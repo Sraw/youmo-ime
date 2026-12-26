@@ -64,7 +64,7 @@ fn one_spelling_each(words: Vec<Text>, rank: impl Fn(&Text) -> (bool, f32)) -> V
             continue;
         };
         let (a, b) = (rank(&groups[g].1), rank(&w));
-        if a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(a.1, b.1)).is_lt() {
+        if a.0.cmp(&b.0).then_with(|| crate::util::java_compare(a.1, b.1)).is_lt() {
             groups[g].1 = w;
         }
     }

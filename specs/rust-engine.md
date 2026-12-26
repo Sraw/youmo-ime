@@ -230,9 +230,8 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    words listed, blocked and held, priors, 双拼), with the model's state and the decoder's candidates and
    completions over it; words as text (libime lines, word packs, likeliest readings, a typed
    history's rows); merged dictionaries both ways (the compiler's bytes of made-up
-   sources, and what the reader reads in them). The table input methods' lookup (`parity/table/`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
-   prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 重码 by the model,
-   keys read as their neighbours). The table session itself (`parity/table-session/`): on the same four tables, with the decoder's fixture as word model and
+   sources, and what the reader reads in them). The table session
+  (`parity/table-session/`): on four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码 (`parity/table/`), with the decoder's fixture as word model and
    pinyin, a typist driving a live session through scenes of settings (auto-commit and empty codes, wildcards,
    end and label keys, pages of three, space picks, habits off and on, the 拼 key and the lookup,
    shared and merged words, held characters, slips, the sentence picker), and after
@@ -498,7 +497,7 @@ per line.
   `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
-  words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`; `TableSession` with its pinyin
+  words, `TextWords`), `table` (`TableDictionary`, `TableSlips`; `TableSession` with its pinyin
   lookup `PinyinLookUp`, words of the user's `SavedPhrases` and the run typed a character at a time `TableRun`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`; the sessions `StrokeSession`, `StrokeLookup` over another
   session and `StrokeFilterSession`, `StrokeFilter` as a session, with the 展开候选 bar's filters: tones, lone characters of the first syllable, each filter's 首字, 逐字 or 任意字 (`StrokeMode`), and a table's

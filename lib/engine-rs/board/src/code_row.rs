@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The code typed above the candidate bar (ime-core's `CodeRow` and `CodeRowHeight`). Its height is tall ([STRIP_DP]) only
+//! The code typed above the candidate bar (ime-core's `CodeRowHeight`). Its height is tall ([STRIP_DP]) only
 //! with the syllable strip, thin ([THIN_DP]) otherwise so full keyboards, tables and English lose nothing; the jump between
 //! the two is accepted. Floating over the app, the keyboard gives it nothing ([keyboard_dp]) and the strip sizes itself
 //! ([strip_dp]).

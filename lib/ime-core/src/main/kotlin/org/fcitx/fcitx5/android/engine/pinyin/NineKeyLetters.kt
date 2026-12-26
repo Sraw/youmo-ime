@@ -62,9 +62,6 @@ class NineKeyLetters private constructor(
         return keys.indexOfFirst { c in it }.let { if (it < 0) c else codes[it] }
     }
 
-    fun sameKey(key: Char, c: Char): Boolean =
-        if (isCode(key)) c in letters(key) else keys.any { c in it && key.lowercaseChar() in it }
-
     /** Codes as their key's first letter, [CHAIZI] as U, the rest lower case: shown and committed so, a grouped code never reaching the user's text. Nine-key digits stay digits. */
     fun asTyped(text: String): String = buildString(text.length) {
         for (c in text) {

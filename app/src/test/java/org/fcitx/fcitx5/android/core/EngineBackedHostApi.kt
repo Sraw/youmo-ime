@@ -50,7 +50,6 @@ class EngineBackedHostApi(
     override suspend fun voiceRemember(ask: VoiceEdits.Ask) = engines.voiceRemember(ask)
     override suspend fun voiceForget(ask: VoiceEdits.Ask) = engines.voiceForget(ask)
     override suspend fun blockUserWord(text: String, pinyin: String) = engines.blockWord(text, pinyin)
-    override suspend fun removeUserWords(words: List<UserWord>) = engines.removeWords(words)
     override suspend fun englishWords() = engines.englishWords()
     override suspend fun addEnglishWord(text: String) = engines.addEnglishWord(text)
     override suspend fun importUserWords(lines: Sequence<String>, fileName: String) = engines.importWords(lines, fileName)

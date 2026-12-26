@@ -106,11 +106,6 @@ impl PickerSections {
         }
         made
     }
-
-    /// The first for an empty list.
-    pub fn category_at(&self, position: usize) -> usize {
-        self.rows.get(position).map_or(0, |r| r.category)
-    }
 }
 
 /// 「最近」 of the two panels, each with its time so clearing recent learning clears them too; nothing shown or kept while

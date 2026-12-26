@@ -186,10 +186,6 @@ impl Keyboard {
         self.typist().method().to_string()
     }
 
-    pub fn has_wubi98(&self) -> bool {
-        self.typist().has_wubi98()
-    }
-
     /// [typist::Typist::set_method]: the reply is what was typed, to go in; nil where it was the input method already.
     pub fn set_method(&self, name: String, learning: bool) -> Result<Option<KeyReply>, TypingError> {
         self.typist().set_method(&name, learning).map(|r| r.map(Into::into)).map_err(failed)

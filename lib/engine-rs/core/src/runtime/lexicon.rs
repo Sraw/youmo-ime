@@ -554,7 +554,7 @@ impl<'d> Lexicon<'d> {
             UserWordKind::Learned => {
                 let home = self.user(learner);
                 let mut own = home.borrow().as_ref().map(|s| s.model.own_words()).unwrap_or_default();
-                own.sort_by(|a, b| crate::phrase::java_compare(b.1, a.1));
+                own.sort_by(|a, b| crate::util::java_compare(b.1, a.1));
                 let mut words: Vec<UserWord> = own
                     .iter()
                     .map(|(e, count)| {

@@ -338,11 +338,6 @@ impl Keyboard {
         self.typist().learned_words().map(|v| v.into_iter().map(Into::into).collect()).map_err(failed)
     }
 
-    /// Forgets a learned word as listed; false if it is not learned.
-    pub fn forget(&self, text: String, pinyin: String) -> Result<bool, TypingError> {
-        self.typist().forget(&text, &pinyin).map_err(failed)
-    }
-
     /// Closes the engine and lets go of the learning store, waiting up to [timeout_ms] for its writes; false if they
     /// outlast it, and then the store is kept until they end: [let_go] before the process may be suspended.
     pub fn close(&self, timeout_ms: u32) -> Result<bool, TypingError> {

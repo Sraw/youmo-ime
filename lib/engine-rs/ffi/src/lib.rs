@@ -1012,10 +1012,6 @@ impl RustEngine {
         self.call(None, |e, _| e.imported_words(batch).into_iter().map(Into::into).collect())
     }
 
-    pub fn export_words(&self) -> Result<Vec<Utf16>, EngineError> {
-        self.call(None, |e, _| e.export_words().iter().map(|w| Utf16::from(w.as_str())).collect())
-    }
-
     pub fn restore_english_correction(&self, time: Time, texts: Vec<Utf16>) -> Result<(), EngineError> {
         self.call(Some(&time), |e, _| e.restore_english_correction(&text::units(texts)))
     }

@@ -227,7 +227,9 @@ mod tests {
     // ime-core's HandwritingMode by the same table, HandwritingModeTest
     #[test]
     fn written_on_by_the_table() {
-        for line in include_str!("../tests/data/handwriting_writable.tsv").lines().filter(|l| !l.starts_with('#')) {
+        let told = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/handwriting_writable.tsv"))
+            .unwrap();
+        for line in told.lines().filter(|l| !l.starts_with('#')) {
             let r: Vec<&str> = line.split('\t').collect();
             let yes = |i: usize| r[i] == "yes";
             let temp = temp_mode(r[4], !yes(5), yes(3));

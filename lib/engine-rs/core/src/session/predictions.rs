@@ -352,7 +352,7 @@ fn id_of<'p>(user: Option<&'p UserModel>, words: Option<&'p ModelWords>) -> impl
 // as much as a sentence model reads; only the last words where nothing is learned
 fn kept(text: &[u16], learning: bool) -> Text {
     if learning {
-        return super::pinyin_session::recent_tail(text);
+        return super::pinyin_session::recent_tail(text).to_vec();
     }
     let from = text.len().saturating_sub(WORDS_KEPT);
     let mut out = &text[from..];

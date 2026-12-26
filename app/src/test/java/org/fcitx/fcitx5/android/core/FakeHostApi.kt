@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.daemon.HostConnection
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -69,7 +68,6 @@ class FakeHostApi : HostApi {
     var enabledIme: Array<InputMethodEntry> = emptyArray()
 
     private val imOptions = mutableMapOf<String, Map<String, String>>()
-    private val punctuationMaps = mutableMapOf<String, List<PunctuationMapEntry>>()
 
     override suspend fun save() {
         calls += "save()"
@@ -208,11 +206,6 @@ class FakeHostApi : HostApi {
         calls += "blockUserWord($text, $pinyin)"
         userWords += UserWord(text, pinyin, UserWord.Kind.BLOCKED)
         return true
-    }
-
-    override suspend fun removeUserWords(words: List<UserWord>) {
-        calls += "removeUserWords(${words.joinToString(",") { it.text }})"
-        userWords -= words.toSet()
     }
 
     val englishWords: MutableList<UserWord> = CopyOnWriteArrayList()
@@ -430,17 +423,6 @@ class FakeHostApi : HostApi {
         // the call last: a test waits for it, then reads the values
         imOptions[im] = values.toMap()
         calls += "setImOptions($im)"
-    }
-
-    override suspend fun punctuationMap(lang: String): List<PunctuationMapEntry> {
-        calls += "punctuationMap($lang)"
-        return punctuationMaps[lang].orEmpty()
-    }
-
-    /** For tests only: no app path saves a table and HostApi has no setter. */
-    suspend fun setPunctuationMap(lang: String, entries: List<PunctuationMapEntry>) {
-        calls += "setPunctuationMap($lang)"
-        punctuationMaps[lang] = entries.toList()
     }
 
     override suspend fun triggerQuickPhrase() {

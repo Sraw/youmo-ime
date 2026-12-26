@@ -37,8 +37,6 @@ object ThemeReader {
         "toolbarIcon",
     )
 
-    val RESERVED_ELEMENTS: Set<String> = emptySet()
-
     /** [appVersion] null: not checked; the app passes its release's base version, not a dev build's `0.6.0-12-gabcdef`. */
     fun theme(source: String, systemColors: SystemColors = SystemColors.NONE, appVersion: String? = null, maxStyles: Int = MAX_STYLES): Parsed<Theme> =
         when (val xml = Xml.parse(source)) {
@@ -67,7 +65,7 @@ object ThemeReader {
         root.children.filter { it.name in order }.zipWithNext().firstOrNull { (x, y) -> order.indexOf(x.name) > order.indexOf(y.name) }
             ?.let { (_, y) -> p.add(y.line, "<${y.name}> is out of order (meta, colors, picture, font, style, icon, sounds, pet)") }
         root.children.filter { it.name !in order }.forEach {
-            if (it.name in RESERVED_ELEMENTS) p.warn(it.line, ignored("<${it.name}>")) else p.add(it.line, "<${it.name}> is not allowed in <theme>")
+            p.add(it.line, "<${it.name}> is not allowed in <theme>")
         }
         val metas = root.all("meta")
         if (metas.size > 1) p.add(metas[1].line, "<meta> given twice")
@@ -385,7 +383,6 @@ object ThemeReader {
 
     // a later version's, or an input method the app lacks (misspelt, a missing table)
     private fun selectorWarnings(el: XmlElement, p: Problems, selectors: List<Selector>) {
-        selectors.mapNotNull { it.reserved }.distinct().forEach { p.warn(el.line, ignored(it)) }
         selectors.flatMap { it.scenes }.filter { it.startsWith("im=") && it.removePrefix("im=") !in Selector.IMS }.distinct()
             .forEach {
                 if (it == "im=$PAD_BOARD") p.warn(el.line, "@$it selects nothing: handwriting is no input method now, it is written over the letters of the one in use")
@@ -547,7 +544,7 @@ object ThemeReader {
     // also a gradient or image bar base, which the bar's view does not draw (only a colour or the picture)
     private fun unreadByBar(selectors: List<Selector>, values: Map<String, Value>, line: Int, p: Problems) {
         val others = selectors.map { it.widget }.distinct()
-            .filter { !readByTable(it) && it !in Selector.RESERVED_WIDGETS }
+            .filter { !readByTable(it) }
         for (w in others) CANDIDATE_ONLY.filter { it in values }.forEach { p.warn(line, "$it= on $w does nothing: only a candidate has it") }
         for (w in others) PREEDIT_ONLY.filter { it in values }.forEach { p.warn(line, "$it= on $w does nothing: only the code being typed (preedit) has it") }
         unplacedBar(selectors, line, p)
@@ -625,7 +622,7 @@ object ThemeReader {
             "tail=".takeIf { "tail" in values },
             "offset=".takeIf { "offset" in values },
         )
-        val widgets = selectors.map { it.widget }.distinct().filter { it !in Selector.RESERVED_WIDGETS }
+        val widgets = selectors.map { it.widget }.distinct()
         for (w in widgets.filter { it != "preview" }) bubbly.forEach { p.warn(line, "$it on $w does nothing: only the preview (the key's bubble) has it") }
         val capped = listOf("depth", "depth-color").filter { it in values }
         for (w in widgets.filter { it != "key" }) capped.forEach { p.warn(line, "$it= on $w does nothing: only a key has a cap") }
@@ -636,8 +633,7 @@ object ThemeReader {
         if ("tail" in values && shape != null && (shape as? Value.Word)?.word != Values.BUBBLE) {
             p.warn(line, "tail= does nothing beside a shape that is no bubble: only a bubble has a tail")
         }
-        val live = selectors.filter { it.widget !in Selector.RESERVED_WIDGETS }
-        if (values["size"] !is Value.Percent || live.all { it.widget == "preview" && it.part == null }) return 0
+        if (values["size"] !is Value.Percent || selectors.all { it.widget == "preview" && it.part == null }) return 0
         values.remove("size")
         p.warn(line, "size= in % is ignored but in a style of the preview alone (the key's bubble): elsewhere a size is a text's, in sp")
         return 1

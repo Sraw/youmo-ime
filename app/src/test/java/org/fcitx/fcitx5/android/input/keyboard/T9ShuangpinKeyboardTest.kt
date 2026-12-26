@@ -126,7 +126,7 @@ class T9ShuangpinKeyboardTest {
             assertEquals(listOf("sha", "sh"), (0..1).map { (items.getChildAt(it) as TextView).contentDescription?.toString() })
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN, composing = true, syllables = listOf("bu", "nu"), id = 2)
             looper.idle()
-            assertEquals(T9Keyboard.labels(T9State()), column())
+            assertEquals(T9Side.labels(T9State()), column())
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()
         }

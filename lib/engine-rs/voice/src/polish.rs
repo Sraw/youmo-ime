@@ -7,7 +7,7 @@
 //! and run again once the labels came.
 
 use crate::jtext::{Text, among, ch, letter, push_code_point, starts_with, u16s};
-use crate::marks::{self, SEAM, unseamed};
+use crate::marks::{self, RECOGNIZED, SEAM, unseamed};
 use crate::numbers::{self, Kind};
 use crate::said;
 use std::collections::{HashMap, HashSet};
@@ -31,10 +31,6 @@ const SOUNDS: &str = "嗯呃额啊唔哦噢欸诶呀哈";
 const WORD_ENDS: &str = ",?!:;.";
 /// Never deleted; 点 among them (三点五).
 pub const NUMBER_CHARS: &str = "一二两三四五六七八九十百千万亿零〇幺点";
-// the marks Fun-ASR writes: those the tagger writes, their ASCII forms, quotes; not ' (don't); and the seam
-const FUN_MARKS: &str = "，。？！、…：；“”,.?!:;\"‘’\u{2063}";
-// a talk's end the recognizer marked itself: its mark stays, whatever it is
-const RECOGNIZED_MARKS: &str = "，。？！、…：；“”,.?!:;\"‘’\u{2063}…";
 
 fn cp_in(c: u32, set: &str) -> bool {
     set.chars().any(|s| s as u32 == c)
@@ -176,7 +172,7 @@ impl VoicePolishTags {
             return None;
         }
         let &last = out.iter().rev().find(|&&c| !crate::jtext::is_ws(c))?;
-        if among(last, RECOGNIZED_MARKS) {
+        if among(last, RECOGNIZED) {
             return None;
         }
         for i in (0..op.len()).rev() {
@@ -469,7 +465,6 @@ fn same(all: &[u32], a: usize, b: usize, n: usize) -> bool {
     (0..n).all(|k| all[a + k] == all[b + k])
 }
 
-// digits the recognizer wrote stay as written and the characters next to them as said: 3十 is no 310
 /// What is between two numbers is not deleted, 343块3毛 becoming 3433毛, but a sound or a 那个 (二零那个二六年).
 fn keep_numbers_apart(text: &[u32], op: &mut [i32]) {
     let numeral = |c: u32| cp_in(c, NUMBER_CHARS) || is_digit(c);
@@ -559,6 +554,7 @@ fn whole_prices(text: &[u32], num: &mut [i32]) {
     }
 }
 
+// digits the recognizer wrote stay as written and the characters next to them as said: 3十 is no 310
 fn beside_digits(text: &[u32], num: &mut [i32], lead: &[u32]) {
     for i in -1..text.len() as isize {
         let digit = if i < 0 { lead.last().is_some_and(|&c| is_digit(c)) } else { is_digit(text[i as usize]) };
@@ -670,7 +666,7 @@ pub fn ascii_marks(raw: &[u16], normed: &[u32]) -> Vec<bool> {
 // a point inside a number or a word (3.5, e.g) is part of it
 fn is_fun_mark(at: usize, length: usize, code: impl Fn(usize) -> u32) -> bool {
     let c = code(at);
-    if c >= 0x10000 || !cp_in(c, FUN_MARKS) {
+    if c >= 0x10000 || !cp_in(c, RECOGNIZED) {
         return false;
     }
     if c != u32::from(b'.') || at == 0 || at + 1 >= length {

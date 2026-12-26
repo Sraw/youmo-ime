@@ -80,7 +80,7 @@ pub type BlockHook<'d> = Box<dyn Fn(&Entry) + 'd>;
 /// The texts a code shows no more.
 pub type UnderCode<'d> = Box<dyn Fn(&Code) -> HashSet<Text> + 'd>;
 
-/// What a table shares with the other Chinese input methods (`table/TableLanguage.kt`): the word model ranking
+/// What a table shares with the other Chinese input methods: the word model ranking
 /// 重码, the user model, 联想, and the sentence models.
 pub struct TableLanguage<'d> {
     pub words: &'d ModelWords<'d>,

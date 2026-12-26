@@ -257,7 +257,8 @@ impl CustomPhrases {
     }
 
     /// `lookup`: each offered phrase's place and text.
-    pub fn lookup(&self, key: &str, now: &Now) -> Vec<(i32, String)> {
+    #[cfg(test)]
+    fn lookup(&self, key: &str, now: &Now) -> Vec<(i32, String)> {
         self.offered_one(key, now).into_iter().map(|o| (o.index, o.text)).collect()
     }
 

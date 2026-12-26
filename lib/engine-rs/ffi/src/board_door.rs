@@ -4,6 +4,7 @@
 //! taken, the code let go, the kept line changed) is queued and taken by the port after the call, as a call back
 //! into Kotlin from inside one could come back into the session while it is borrowed.
 
+use crate::touch_door::thrown;
 use jni_sys::{
     JNI_FALSE, JNIEnv, jboolean, jclass, jint, jintArray, jlong, jmethodID, jobject, jobjectArray, jsize, jstring,
     jvalue,
@@ -288,15 +289,6 @@ pub(crate) unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
         (f.v1_6.GetStringRegion)(env, s, 0, n, out.as_mut_ptr());
         out
     }
-}
-
-/// Whether Kotlin threw inside the call: no object may then be made (CheckJNI, a debug build's, aborts).
-///
-/// # Safety
-/// [env] is the calling thread's.
-unsafe fn thrown(env: *mut JNIEnv) -> bool {
-    // SAFETY: the env's table, on this thread
-    unsafe { ((**env).v1_6.ExceptionCheck)(env) }
 }
 
 /// Null once Kotlin threw: the answer is not read.

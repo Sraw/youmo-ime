@@ -3,8 +3,8 @@
 
 use super::model::{Scorer, SentenceModel};
 use crate::text::Text;
+use crate::util::java_compare;
 use std::cell::RefCell;
-use std::cmp::Ordering;
 use std::rc::{Rc, Weak};
 
 /// `SentencePicker`.
@@ -149,18 +149,6 @@ impl<P: SentencePicker> LargeHandle for Option<P> {
     fn loaded(&mut self) -> Option<&mut dyn SentencePicker> {
         self.get()
     }
-}
-
-/// Java's `Float.compare`: -0 below +0, NaN above everything and equal to itself.
-fn java_compare(a: f32, b: f32) -> Ordering {
-    if a < b {
-        return Ordering::Less;
-    }
-    if a > b {
-        return Ordering::Greater;
-    }
-    let bits = |x: f32| if x.is_nan() { 0x7fc0_0000 } else { x.to_bits() as i32 };
-    bits(a).cmp(&bits(b))
 }
 
 /// `GatedPicker`: `small`'s pick, unless its margin between its first two is under `margin` (and, if `disagreeing`,

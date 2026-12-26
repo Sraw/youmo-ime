@@ -721,7 +721,8 @@ impl Engine {
         .to_string())
     }
 
-    /// 编辑: [word], listed of [kind], made the added word [text] [pinyin]; the old one as it was unless `put`.
+    /// 编辑: [word], listed of [kind], made the added word [text] [pinyin]; the old one as it was unless `put`,
+    /// and on a refusing disk (`refused`), which answers `put` too.
     #[napi(catch_unwind)]
     pub fn edit_word(&self, kind: String, word: UserWord, text: String, pinyin: String) -> Result<WordPutting> {
         self.typist.edit_word(word_kind(&kind)?, &word.into(), &text, &pinyin).map(Into::into).map_err(failed)
@@ -843,12 +844,6 @@ impl Engine {
         self.typist.user_dir_ready()
     }
 
-    /// The messages since the last take, oldest first; each went to hilog as it came.
-    #[napi(catch_unwind)]
-    pub fn take_logs(&self) -> Vec<String> {
-        self.typist.take_logs()
-    }
-
     /// Closes the engine, waiting up to [timeoutMs] for its writes; false if they outlast it.
     #[napi(catch_unwind)]
     pub fn close(&mut self, timeout_ms: u32) -> Result<bool> {
@@ -941,11 +936,6 @@ impl Handwriting {
     #[napi(catch_unwind)]
     pub fn engine(&mut self, engine: Option<&Engine>) {
         self.inner.engine(engine.map(|e| &e.typist));
-    }
-
-    #[napi(catch_unwind)]
-    pub fn loadable(&self) -> bool {
-        self.inner.loadable()
     }
 
     #[napi(catch_unwind)]
@@ -1877,12 +1867,6 @@ pub fn format_phrases(phrases: Vec<CustomPhrase>) -> String {
     typist::phrases_text(&lines)
 }
 
-/// Whether [key] may be a phrase's key: letters alone.
-#[napi(catch_unwind)]
-pub fn is_phrase_key(key: String) -> bool {
-    typist::is_phrase_key(&key)
-}
-
 /// A word as the word page lists it: lastUsed local days since the epoch and idle typing days since (-2147483648
 /// when unknown), order larger for later learned, table the input method of a table's word (empty for pinyin's).
 #[napi(object)]
@@ -1996,12 +1980,6 @@ pub(crate) fn word_kind(name: &str) -> Result<WordKind> {
 #[napi(catch_unwind)]
 pub fn word_reads(text: String, pinyin: String) -> bool {
     typist::word_reads(&text, &pinyin)
-}
-
-/// The scene calls that panicked so far, caught and answered as refusals; each went to hilog with its place and trace.
-#[napi(catch_unwind)]
-pub fn scene_panics() -> u32 {
-    scene::panics()
 }
 
 /// A list imported ([Engine::import_batches]): day days since the epoch, left words not the user's yet.
@@ -2900,34 +2878,6 @@ pub fn layout_gestures(
     swipes: String,
 ) -> Option<layout_page::LayoutGestures> {
     layout_page::gestures(home.as_ref(), &used, &lists, &swipes)
-}
-
-pub struct LayoutChecking {
-    text: String,
-    theme: ThemeText,
-    strict: bool,
-}
-
-impl Task for LayoutChecking {
-    type Output = layouts::LayoutReport;
-    type JsValue = layouts::LayoutReport;
-
-    fn compute(&mut self) -> Result<Self::Output> {
-        let check = || layouts::report(&self.text, Some(&self.theme), self.strict);
-        catch_unwind(AssertUnwindSafe(check)).map_err(|_| failed("the check panicked".into()))
-    }
-
-    fn resolve(&mut self, _env: Env, report: Self::Output) -> Result<Self::JsValue> {
-        Ok(report)
-    }
-}
-
-/// The user's layout's [text] checked off the calling thread, every scene of it built: as an import ([strict]), or as one
-/// already taken. [theme] a theme's text, told of the keys it leaves blank ([dark]: in its dark colours).
-#[napi(catch_unwind)]
-pub fn check_layout(text: String, theme: String, dark: bool, strict: bool) -> AsyncTask<LayoutChecking> {
-    let theme = scene::theme(theme, dark, HashMap::new(), HashMap::new(), None);
-    AsyncTask::new(LayoutChecking { text, theme, strict })
 }
 
 /// The platform's text sizes, told in batches: what [scene_build] answers it lacks, measured and told at once.

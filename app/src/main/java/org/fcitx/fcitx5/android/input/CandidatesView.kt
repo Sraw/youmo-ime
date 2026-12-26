@@ -199,11 +199,7 @@ class CandidatesView(
         shouldUpdatePosition = true
     }
 
-    /**
-     * Shown with nothing typed too, the keyboard button alone beside the cursor. With no cursor told, at
-     * the top right, not the bottom-left stand-in, where it would cover an app's button. Hidden is
-     * INVISIBLE, not GONE: RecyclerView won't update its items when ancestor view is GONE.
-     */
+    /** Shown with nothing typed too, the keyboard button alone. */
     private fun updateVisibility() {
         visibility = VISIBLE
     }

@@ -4,7 +4,7 @@
 use super::merged::Coded;
 use crate::text::Text;
 
-/// What one user lexicon shares with a table (`table/SharedWords.kt`): the user's words coded by its rules, the
+/// What one user lexicon shares with a table: the user's words coded by its rules, the
 /// merged dictionaries' longer-code words, and the blocked words.
 pub trait SharedWords {
     /// `words`: the user's words under codes starting with [prefix].

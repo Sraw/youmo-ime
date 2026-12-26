@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.core
 
 import kotlinx.coroutines.flow.SharedFlow
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -62,7 +61,7 @@ interface HostCached {
 }
 
 /** Every call is dispatched to the fcitx thread, so any coroutine may call. */
-interface HostApi : HostCached, TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationApi, LexiconApi, LearningApi {
+interface HostApi : HostCached, TypingApi, InputMethodsApi, EngineSettingsApi, LexiconApi, LearningApi {
 
     suspend fun save()
 
@@ -199,12 +198,6 @@ interface EngineSettingsApi {
     suspend fun setImOptions(im: String, values: Map<String, String>)
 }
 
-/** Read only: no page edits it any more. */
-interface PunctuationApi {
-
-    suspend fun punctuationMap(lang: String): List<PunctuationMapEntry>
-}
-
 interface LexiconApi {
 
     suspend fun reloadEngine()
@@ -269,8 +262,6 @@ interface LexiconApi {
 
     /** False if it does not read so. */
     suspend fun blockUserWord(text: String, pinyin: String): Boolean
-
-    suspend fun removeUserWords(words: List<UserWord>)
 
     suspend fun englishWords(): List<UserWord>
 

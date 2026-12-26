@@ -4,7 +4,7 @@
 //! Each input method's session from the settings and the user's habits (`SessionFactory.kt`): the pinyin family
 //! with 笔画查字 over full pinyin and 双拼, English, and the tables and 笔画 over the owner's [Shelf]; glide, 笔画筛选
 //! and handwriting over the keys go round them as Kotlin's `make` puts them. With no shelf, the tables and 笔画 are
-//! asked of [Seams], and an [Unported] session stands in where none answers.
+//! [NoSession]s.
 
 use super::LoadError;
 use super::assets::EngineAssets;
@@ -167,25 +167,6 @@ fn coarse_texts(added: &HashSet<Text>) -> HashSet<Text> {
     [coarse_list(), coarse_alone()].into_iter().flat_map(|l| not_added(l, added)).map(|w| u16s(w)).collect()
 }
 
-/// The tables' and 笔画's sessions for an owner that hands in no [Shelf] (`SessionFactory.table`, `stroke`): each gets
-/// the same parts the Kotlin factory passes; None for an [Unported] one.
-pub trait Seams<'d> {
-    /// A table's session (`table(im, s)`): its dictionary, options from [settings], the shared language.
-    fn table(&self, _im: &str, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-        None
-    }
-
-    /// 笔画's (`stroke(s)`): its index and words, a table's language, learning under the strokes.
-    fn stroke(&self, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-        None
-    }
-}
-
-/// No seam answers: every other input method is [Unported].
-pub struct NoSeams;
-
-impl Seams<'_> for NoSeams {}
-
 /// `coarse.txt`: the words never offered unasked (`CoarseWords.LIST`), its `a b + c d` lines spelt out.
 pub fn coarse_list() -> &'static [String] {
     static LIST: OnceLock<Vec<String>> = OnceLock::new();
@@ -213,52 +194,37 @@ pub fn coarse_alone() -> &'static [String] {
 const ALONE: &str = "= ";
 
 fn coarse_lines() -> impl Iterator<Item = &'static str> {
-    include_str!("../../../../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt")
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    include_str!("coarse.txt").lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#'))
 }
 
 /// `SessionFactory.make`: [im]'s session, 笔画筛选 round it where it filters by strokes and handwriting over its
-/// keys outermost; an [Unported] one where neither this port nor a seam makes it; Err for a file it needs that cannot
+/// keys outermost; a [NoSession] where none can be made; Err for a file it needs that cannot
 /// be read, as Kotlin's throws.
-pub fn make<'d>(
-    im: &str,
-    s: &EngineSettings,
-    parts: &Parts<'d>,
-    seams: &dyn Seams<'d>,
-) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
-    made(im, s, parts, seams, true)
+pub fn make<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
+    made(im, s, parts, true)
 }
 
 /// [make] with a file that cannot be read taken as none, for an owner that did not ask first.
-pub fn make_unchecked<'d>(
-    im: &str,
-    s: &EngineSettings,
-    parts: &Parts<'d>,
-    seams: &dyn Seams<'d>,
-) -> Box<dyn EngineSession + 'd> {
-    made(im, s, parts, seams, false).unwrap_or_else(|_| unreachable!("unchecked"))
+pub fn make_unchecked<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Box<dyn EngineSession + 'd> {
+    made(im, s, parts, false).unwrap_or_else(|_| unreachable!("unchecked"))
 }
 
 fn made<'d>(
     im: &str,
     s: &EngineSettings,
     parts: &Parts<'d>,
-    seams: &dyn Seams<'d>,
     checked: bool,
 ) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
     let made: Option<Box<dyn EngineSession + 'd>> = match im {
-        im::STROKE => stroke(s, parts).or_else(|| seams.stroke(s, parts)),
+        im::STROKE => stroke(s, parts),
         im::ENGLISH => Some(Box::new(english(s, parts))),
         _ if im::types_table(im) => {
             let read = table(im, s, parts);
-            let t = if checked { read? } else { read.unwrap_or(None) };
-            t.or_else(|| seams.table(im, s, parts))
+            if checked { read? } else { read.unwrap_or(None) }
         }
         _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
-    let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
+    let made = made.unwrap_or_else(|| Box::new(NoSession { im: im.to_string(), learning: true }));
     let made: Box<dyn EngineSession + 'd> = if im::filters_candidates(im) {
         let filter = stroke_filter(made, s, parts);
         // 笔画's strokes are what it types
@@ -1506,13 +1472,13 @@ impl EngineSession for Typing<'_> {
 
 impl<'d> EngineSession for Lent<'d, StrokeSession<'d>> {}
 
-/// A session this port does not make yet: shows nothing and takes no key, so the host types it.
-pub struct Unported {
+/// An input method no session can be made for: shows nothing and takes no key, so the host types it.
+pub struct NoSession {
     pub im: String,
     learning: bool,
 }
 
-impl Session for Unported {
+impl Session for NoSession {
     fn apply(&mut self, _action: &Action) -> Snapshot {
         super::keyboard::idle()
     }
@@ -1538,7 +1504,7 @@ impl Session for Unported {
     }
 }
 
-impl EngineSession for Unported {}
+impl EngineSession for NoSession {}
 
 #[cfg(test)]
 mod tests {

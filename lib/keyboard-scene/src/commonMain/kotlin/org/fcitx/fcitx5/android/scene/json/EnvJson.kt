@@ -20,8 +20,8 @@ import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 
 /**
- * An [Env] as JSON: how the theme maker's page (060-render-p3 W1's library) says what to draw in, and
- * how the library's tests give it the snapshots' environments. Every member is optional, its default
+ * An [Env] as JSON, read for the tests alone: the snapshots' environments, and what the app writes for Rust (SceneEnvJson),
+ * whose `env_json` is the reader that counts. Every member is optional, its default
  * [Env]'s; a name it does not know is a problem (a page's typo is not drawn as the default silently).
  *
  * `{"width", "height", "density", "landscape", "compact", "floating": text scale or null, "split",

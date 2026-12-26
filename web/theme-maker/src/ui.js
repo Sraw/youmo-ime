@@ -485,7 +485,6 @@
   }
 
   const PREEDIT_DP = 24;
-  /** [room] px of its right left to a pet. */
   /** The bar shown; [room]: what a pet in it takes of its words at their left and right. */
   function barOf(m, room = [0, 0]) {
     if (!env.bar || !theme) return null;
@@ -1561,7 +1560,6 @@
     if (JSON.stringify(showing()) !== shownFor) preview();
   }
 
-  // an error stops it; warnings are the user's to ignore
   let typing = null;
   /** 源码 as it is typed, read now and not a while after the last letter. */
   function typed() {
@@ -1571,6 +1569,7 @@
     if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
   }
 
+  // an error stops it; warnings are the user's to ignore
   let saving = false;
   async function save() {
     if (!history || saving) return;

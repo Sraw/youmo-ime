@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.scene.engine
 
 import org.fcitx.fcitx5.android.scene.KeyState
+import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.scene.layout.Condition
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
@@ -175,9 +176,7 @@ data class Texts(
     val a11ySpace: String = "Space, %1\$s",
 ) {
     companion object {
-        val NINE_LETTERS = mapOf(
-            "2" to "abc", "3" to "def", "4" to "ghi", "5" to "jkl", "6" to "mno", "7" to "pqrs", "8" to "tuv", "9" to "wxyz",
-        )
+        val NINE_LETTERS: Map<String, String> = KeyboardVariant.STANDARD_NINE.mapKeys { it.key.toString() }
     }
 }
 

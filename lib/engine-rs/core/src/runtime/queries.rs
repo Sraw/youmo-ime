@@ -221,7 +221,7 @@ impl<'d> Engines<'d> {
         self.forgotten();
     }
 
-    /// `exportWords`: added `幽默 you'mo`, learned with `~` and a count, blocked with `!`.
+    /// The user's words as the lines [import_words](Self::import_words) reads back (no app exports them so): added `幽默 you'mo`, learned with `~` and a count, blocked with `!`.
     pub fn export_words(&mut self) -> Vec<String> {
         let mut learner = self.parts.learner.borrow_mut();
         self.parts.lexicon.borrow_mut().export_words(&mut learner)
@@ -244,7 +244,7 @@ impl<'d> Engines<'d> {
                 u
             })
             .collect();
-        words.sort_by(|a, b| crate::phrase::java_compare(b.count, a.count).then_with(|| a.text.cmp(&b.text)));
+        words.sort_by(|a, b| crate::util::java_compare(b.count, a.count).then_with(|| a.text.cmp(&b.text)));
         // a set's union in Kotlin: a word counted and kept is listed once
         words.dedup_by(|a, b| a.text == b.text);
         words

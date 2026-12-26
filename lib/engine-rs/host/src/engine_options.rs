@@ -42,9 +42,9 @@ pub const LATIN_WORDS: &str = "LatinWords";
 pub const ABBREVIATIONS: &str = "Abbreviations";
 pub const CANDIDATE_READING: &str = "CandidateReading";
 pub const STROKE_SINGLES: &str = "StrokeSingles";
-/// 笔画筛选方式; Kotlin's host has it too, its engine reads none.
+/// 笔画筛选方式.
 pub const STROKE_MODE: &str = "StrokeMode";
-/// 辅助码's table; Kotlin's host has it too, its engine reads none.
+/// 辅助码's table.
 pub const AUX_CODE: &str = "AuxCode";
 pub const AUX_MODE: &str = "AuxCodeMode";
 /// 候选栏显示「形」.
@@ -186,15 +186,6 @@ enum Entry {
     Group(Group),
 }
 
-impl Entry {
-    fn key(&self) -> &'static str {
-        match self {
-            Entry::Opt(o) => o.key,
-            Entry::Group(g) => g.key,
-        }
-    }
-}
-
 fn flag(on: bool) -> &'static str {
     if on { TRUE } else { FALSE }
 }
@@ -216,7 +207,6 @@ pub struct EngineOptions {
     /// Each table's group by its input method, as androidengine.cpp lists them; 笔画's too: indexes into entries.
     tables: Vec<(&'static str, usize)>,
     values: HashMap<String, String>,
-    scheme_migrated: Option<&'static str>,
     /// Not the user's, which are not read (yet): [EngineSettings::stand_in].
     pub stand_in: bool,
 }
@@ -299,8 +289,7 @@ impl EngineOptions {
             options: vec![order_policy],
             defaults: vec![(ORDER_POLICY, ORDER_BY_USE.to_string())],
         }));
-        let mut options =
-            EngineOptions { entries, tables, values: HashMap::new(), scheme_migrated: None, stand_in: false };
+        let mut options = EngineOptions { entries, tables, values: HashMap::new(), stand_in: false };
         options.reset();
         options
     }
@@ -344,20 +333,26 @@ impl EngineOptions {
         self.value(ENGLISH_SUGGEST) == TRUE
     }
 
-    /// `schemeMigrated`: Some, the config is to be written.
-    pub fn scheme_migrated(&self) -> Option<&'static str> {
-        self.scheme_migrated
+    /// `load`, as the addon does at start (not partial): what it does not say is the default.
+    pub fn load(&mut self, text: &str) {
+        self.reset();
+        let mut tree = ini::read(text);
+        self.topped_as_before(&mut tree);
+        self.load_tree(&tree, false);
     }
 
-    /// `load`, as the addon does at start (not partial): what it does not say is the default. [upgrade]: from
-    /// before 0.5, not yet settled.
-    pub fn load(&mut self, text: &str, upgrade: bool) {
-        self.reset();
-        let tree = ini::read(text);
-        self.load_tree(&tree, false);
-        self.scheme_migrated = settings::settle_scheme(tree.find(SHUANGPIN_PROFILE).map(|n| n.value.as_str()), upgrade);
-        if let Some(m) = self.scheme_migrated {
-            self.values.insert(SHUANGPIN_PROFILE.to_string(), m.to_string());
+    /// AutoSelect once held 顶字 too: a table's in [tree] without its TopOnNext, from before there was one, brings one
+    /// that does as AutoSelect did.
+    pub fn topped_as_before(&self, tree: &mut ConfigTree) {
+        for g in self.entries.iter().filter_map(|e| if let Entry::Group(g) = e { Some(g) } else { None }) {
+            if !g.options.iter().any(|o| o.key == TOP_ON_NEXT) {
+                continue;
+            }
+            let auto = format!("{}/{AUTO_SELECT}", g.key);
+            let top = format!("{}/{TOP_ON_NEXT}", g.key);
+            if let (Some(value), None) = (tree.find(&auto).map(|n| n.value.clone()), tree.find(&top)) {
+                tree.at(&top).value = value;
+            }
         }
     }
 
@@ -379,9 +374,6 @@ impl EngineOptions {
                             }
                         }
                         Self::load_group(&mut self.values, g, node);
-                        if !partial {
-                            Self::topped_as_before(&mut self.values, g, node);
-                        }
                     }
                 }
             }
@@ -395,16 +387,6 @@ impl EngineOptions {
                 values.insert(group.path(o), o.kind.read(&item.value).unwrap_or(o.default.clone()));
             }
         }
-    }
-
-    // AutoSelect once held 顶字 too: a config from before TopOnNext keeps what it did
-    fn topped_as_before(values: &mut HashMap<String, String>, group: &Group, node: &ConfigTree) {
-        let Some(top) = group.options.iter().find(|o| o.key == TOP_ON_NEXT) else { return };
-        if node.find(AUTO_SELECT).is_none() || node.find(TOP_ON_NEXT).is_some() {
-            return;
-        }
-        let auto = values[&format!("{}/{AUTO_SELECT}", group.key)].clone();
-        values.insert(group.path(top), auto);
     }
 
     fn put_option(&self, tree: &mut ConfigTree, o: &Opt) {
@@ -515,39 +497,10 @@ impl EngineOptions {
         })
     }
 
-    fn entry(&self, key: &str) -> &Entry {
-        self.entries.iter().find(|e| e.key() == key).expect("a page's entry")
-    }
-
-    /// `page`, `getConfigForInputMethod`: a table's own at the top beside the shared ones; None without a page.
-    pub fn page(&self, im: &str) -> Option<ConfigTree> {
-        let shown = self.page_of(im)?;
-        let mut tree = ConfigTree::new();
-        for key in shown {
-            match self.entry(key) {
-                Entry::Opt(o) => self.put_option(&mut tree, o),
-                Entry::Group(g) => {
-                    let node = tree.at(g.key);
-                    self.put_group(node, g);
-                    node.implicit = g.options.iter().all(|o| node.find(o.key).is_some_and(|n| n.implicit));
-                }
-            }
-        }
-        // implicit against a fresh table config's defaults
-        if let Some(table) = self.table(im) {
-            for o in &table.options {
-                let node = tree.at(o.key);
-                node.value = self.value(&table.path(o)).to_string();
-                node.implicit = node.value == o.default;
-            }
-        }
-        Some(tree)
-    }
-
     /// `setPage`, `setConfigForInputMethod`, partial: a table's keys into its group, a bad value resets; false
     /// without a page.
     pub fn set_page(&mut self, im: &str, page: &ConfigTree) -> bool {
-        if self.page_of(im).is_none() {
+        if !self.has_page(im) {
             return false;
         }
         if let Some(table) = self.table(im).cloned() {
@@ -557,55 +510,9 @@ impl EngineOptions {
         true
     }
 
-    // EnginePinyinPage and the others
-    fn page_of(&self, im: &str) -> Option<Vec<&'static str>> {
-        Some(match im {
-            im::PINYIN => vec![
-                PAGE_SIZE,
-                PREDICTION,
-                SPACE_PICKS_PREDICTION,
-                EMOJI,
-                SYMBOLS,
-                CHAIZI,
-                BUILT_IN_PHRASES,
-                MODEL_LEVEL,
-                LATIN_WORDS,
-                ABBREVIATIONS,
-                CANDIDATE_READING,
-                STROKE_SINGLES,
-                STROKE_MODE,
-                AUX_CODE,
-                AUX_MODE,
-                AUX_BUTTON,
-                AUX_DIRECT,
-                TONE_MODE,
-                FUZZY_EVEN,
-                FUZZY,
-            ],
-            // 简拼 read, not shown: it greys out unpaired slips
-            im::SHUANGPIN => vec![
-                SHUANGPIN_PROFILE,
-                PAGE_SIZE,
-                PREDICTION,
-                SPACE_PICKS_PREDICTION,
-                EMOJI,
-                SYMBOLS,
-                MODEL_LEVEL,
-                SHUANGPIN_KEYS_SHOWN,
-                ABBREVIATIONS,
-                SHUANGPIN_UNPAIRED_SLIPS,
-                FUZZY,
-            ],
-            im::ENGLISH => vec![ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE],
-            // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
-            im::WUBI | im::WUBI_PINYIN => {
-                vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, MODEL_LEVEL, WUBI_VERSION]
-            }
-            _ if self.table(im).is_some() => {
-                vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, MODEL_LEVEL]
-            }
-            _ => return None,
-        })
+    // the input methods with a page of their own
+    fn has_page(&self, im: &str) -> bool {
+        matches!(im, im::PINYIN | im::SHUANGPIN | im::ENGLISH) || self.table(im).is_some()
     }
 }
 
@@ -618,7 +525,7 @@ mod tests {
 
     fn loaded(text: &str) -> EngineOptions {
         let mut o = EngineOptions::new();
-        o.load(text, false);
+        o.load(text);
         o
     }
 
@@ -769,14 +676,10 @@ mod tests {
             (Some("Names"), Some("None"), None)
         );
         assert!(!o.set_page("not-an-im", &ConfigTree::new()));
-        assert!(o.page("not-an-im").is_none());
         assert!(o.set_page(im::WUBI_PINYIN, &ini::read("WubiVersion=98\n")));
-        assert_eq!(o.page(im::WUBI).unwrap().find(WUBI_VERSION).unwrap().value, "98");
-        assert!(o.page(im::CANGJIE).unwrap().find(WUBI_VERSION).is_none());
         assert!(o.to_settings(ModelLevel::High).wubi98);
         assert!(o.set_page(im::SHUANGPIN, &ConfigTree::of([(SHUANGPIN_KEYS_SHOWN, TRUE)])));
         assert!(o.to_settings(ModelLevel::High).shuangpin_keys_shown);
-        assert!(!o.page(im::SHUANGPIN).unwrap().leaves().iter().any(|(k, _)| k == CHAIZI));
     }
 
     #[test]
@@ -784,18 +687,11 @@ mod tests {
         let text = loaded("Unknown=1\nShuangpinChaizi=False\n[Wubi]\nAutoPhraseLength=4\n").text();
         assert!(!text.contains("Unknown") && !text.contains("AutoPhraseLength") && !text.contains("ShuangpinChaizi"));
         for own in ["ABC", "GB Standard", "own-3f9a1c07"] {
-            for upgrade in [false, true] {
-                let mut o = EngineOptions::new();
-                o.load(&format!("ShuangpinProfile={own}\n"), upgrade);
-                assert_eq!((o.scheme_migrated(), o.get(SHUANGPIN_PROFILE)), (None, Some(own)));
-                assert_eq!(loaded(&o.text()).get(SHUANGPIN_PROFILE), Some(own));
-                assert!(o.set_page(im::SHUANGPIN, &ConfigTree::of([(SHUANGPIN_PROFILE, "own-../x")])));
-                assert_eq!(o.get(SHUANGPIN_PROFILE), Some(XIAOHE));
-            }
+            let mut o = loaded(&format!("ShuangpinProfile={own}\n"));
+            assert_eq!(o.get(SHUANGPIN_PROFILE), Some(own));
+            assert_eq!(loaded(&o.text()).get(SHUANGPIN_PROFILE), Some(own));
+            assert!(o.set_page(im::SHUANGPIN, &ConfigTree::of([(SHUANGPIN_PROFILE, "own-../x")])));
+            assert_eq!(o.get(SHUANGPIN_PROFILE), Some(XIAOHE));
         }
-        let mut up = EngineOptions::new();
-        up.load("", true);
-        assert_eq!((up.get(SHUANGPIN_PROFILE), up.scheme_migrated()), (Some("Ziranma"), Some("Ziranma")));
-        assert!(loaded("").scheme_migrated().is_none());
     }
 }

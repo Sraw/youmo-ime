@@ -771,10 +771,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::factory::Unported;
+    use crate::runtime::factory::NoSession;
     use crate::runtime::im;
 
-    type Filtered = StrokeFilterSession<'static, 'static, Unported>;
+    type Filtered = StrokeFilterSession<'static, 'static, NoSession>;
 
     #[test]
     fn an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all() {

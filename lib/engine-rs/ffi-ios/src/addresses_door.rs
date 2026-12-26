@@ -153,11 +153,6 @@ pub fn forget_addresses(dir: String, address: Option<String>) -> Result<(), Typi
 }
 
 #[uniffi::export]
-pub fn address_data(dir: String) -> Result<AddressData, TypingError> {
-    told(addresses::data(&kept(&dir))).map(|(counts, addresses)| AddressData { counts, addresses })
-}
-
-#[uniffi::export]
 pub fn put_address_data(dir: String, data: AddressData, merge: bool) -> Result<(), TypingError> {
     told(addresses::put(&kept(&dir), &data.counts, &data.addresses, merge)).map(|_| ())
 }

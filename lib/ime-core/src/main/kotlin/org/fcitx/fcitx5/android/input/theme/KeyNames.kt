@@ -5,13 +5,11 @@
 package org.fcitx.fcitx5.android.input.theme
 
 /**
- * Keys a theme can style by name: by place, or a function key by role. Names go into theme files: never changed or
- * removed once released, but a key gone from its board takes its name with it (a theme naming it still reads, styling
- * nothing). The theme maker reads this list.
+ * Keys a theme can style by name, by their place; a function key by its role is keyboard-scene's (`scene.rules.KeyNames`).
+ * Names go into theme files: never changed or removed once released, but a key gone from its board takes its name with
+ * it (a theme naming it still reads, styling nothing). The theme maker reads this list.
  */
 object KeyNames {
-
-    const val ALL = "*"
 
     const val QWERTY = "qwerty"
     const val ZHUYIN = "zhuyin"
@@ -23,12 +21,6 @@ object KeyNames {
     const val NUMBER = "number"
     const val SYMBOLS = "symbols"
     const val EMOJI = "emoji"
-
-    val ROLES: List<String> = listOf(
-        "shift", "backspace", "space", "enter", "confirm", "symbols", "numbers", "back", "lang",
-        "comma", "period", "semicolon", "star", "apostrophe", "reset", "lookup", "lookup-on",
-        "slash", "at", "dot", "domain", "search", "lock", "emoji", "emoticon",
-    )
 
     private val letters = ('a'..'z').map(Char::toString)
 
@@ -52,6 +44,4 @@ object KeyNames {
         SYMBOLS to emptyList(),
         EMOJI to emptyList(),
     )
-
-    fun isRole(key: String) = key in ROLES
 }

@@ -32,14 +32,6 @@ import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editorinfo.EditorInfoWindow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.ClearRecent
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.FloatingToggle
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.HabitsToggle
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.InputMethod
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.Keyboard
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.KeyboardChoice
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.OneHandedToggle
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry.Android.Type.ThemeList
 import org.fcitx.fcitx5.android.input.theme.ThemeColors
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -94,18 +86,20 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
                             bar.press(entry.button, view)
                         }
                     }
-                    is StatusAreaEntry.Android -> when (entry.type) {
-                        InputMethod -> actions.inputMethodSettings()
-                        Keyboard -> actions.keys()
-                        ThemeList -> actions.themes()
-                        OneHandedToggle -> actions.toggleOneHanded()
-                        FloatingToggle -> actions.toggleFloating()
-                        HabitsToggle -> {
+                    is StatusAreaEntry.Android -> when (entry.button) {
+                        ToolbarButton.InputMethodSettings -> actions.inputMethodSettings()
+                        ToolbarButton.KeySettings -> actions.keys()
+                        ToolbarButton.Theme -> actions.themes()
+                        ToolbarButton.OneHanded -> actions.toggleOneHanded()
+                        ToolbarButton.Floating -> actions.toggleFloating()
+                        ToolbarButton.Habits -> {
                             actions.toggleHabits()
                             show(hostEntries)
                         }
-                        ClearRecent -> actions.clearRecent(view)
-                        KeyboardChoice -> actions.chooseKeyboard(view)
+                        ToolbarButton.ClearRecent -> actions.clearRecent(view)
+                        ToolbarButton.Keyboard -> actions.chooseKeyboard(view)
+                        // [entryOf] makes no other
+                        else -> Unit
                     }
                 }
             }
@@ -149,28 +143,22 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
 
     private fun show(entries: List<StatusEntry>) {
         hostEntries = entries
-        // an engine's own no bar can have (unikey's): always here, last
-        val others = entries.filter { e -> ToolbarButton.entries.none { PanelActions.action(it) == e.name } }
-        adapter.entries = (bar.panel(entries).mapNotNull(::entryOf) + others.map { StatusAreaEntry.fromEntry(context, it) }).toTypedArray()
+        adapter.entries = bar.panel(entries).mapNotNull(::entryOf).toTypedArray()
     }
 
     private fun entryOf(button: ToolbarButton): StatusAreaEntry? {
         PanelActions.action(button)?.let { name ->
-            return hostEntries.firstOrNull { it.name == name }?.let { StatusAreaEntry.fromEntry(context, it) }
+            return hostEntries.firstOrNull { it.name == name }?.let { StatusAreaEntry.host(context, button, it) }
         }
         val label = context.getString(ToolbarButtonLooks.of(button).label)
         return when (button) {
-            ToolbarButton.Theme -> StatusAreaEntry.Android(label, ThemeList)
-            ToolbarButton.InputMethodSettings -> StatusAreaEntry.Android(label, InputMethod)
-            ToolbarButton.KeySettings -> StatusAreaEntry.Android(label, Keyboard)
-            ToolbarButton.Keyboard -> StatusAreaEntry.Android(label, KeyboardChoice)
-            ToolbarButton.OneHanded -> StatusAreaEntry.Android(label, OneHandedToggle, active = actions.oneHanded)
-            ToolbarButton.Floating -> StatusAreaEntry.Android(label, FloatingToggle, active = actions.floating)
+            ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.KeySettings, ToolbarButton.Keyboard, ToolbarButton.ClearRecent ->
+                StatusAreaEntry.Android(button, label)
+            ToolbarButton.OneHanded -> StatusAreaEntry.Android(button, label, active = actions.oneHanded)
+            ToolbarButton.Floating -> StatusAreaEntry.Android(button, label, active = actions.floating)
             // off, shown lit: the keyboard is not as the user left it
-            ToolbarButton.Habits -> StatusAreaEntry.Android(
-                if (actions.habitsOn) label else context.getString(R.string.learning_habits_on), HabitsToggle, active = !actions.habitsOn,
-            )
-            ToolbarButton.ClearRecent -> StatusAreaEntry.Android(label, ClearRecent)
+            ToolbarButton.Habits ->
+                StatusAreaEntry.Android(button, if (actions.habitsOn) label else context.getString(R.string.learning_habits_on), active = !actions.habitsOn)
             else -> {
                 val available = bar.available(button)
                 // greyed and said so, as on the bar

@@ -993,7 +993,7 @@
 ### ST-132 [P1] 主题换状态面板和编辑面板的图标；设置页还是自带的
 - **前提**：B0-设置，跟随系统深色模式关；一个主题包带 `theme`、`trad-simp-off`、`punctuation`、`keyboard-settings`、`app-settings`、`clipboard`、`backspace`、`floating-dock`、`floating-resize`、`one-handed-exit`、`touch-keyboard`、`candidates-prev` 的 `<icon>`。
 - **操作**：点这个主题；点开工具栏点 ⋯ 看各格和右上角的齿轮；点中文标点让它关掉再看；点开编辑面板看剪贴板和退格、方向键；打开符号面板看底排的 123、表情面板；开悬浮键盘看条上回到底部和调大小的按钮；开单手模式看旁边空白里的按钮；接实体键盘打字看浮动候选窗的键盘按钮和翻页箭头；进设置页看图标。
-- **预期**：主题、简体、中文标点（开着时）、虚拟键盘的格子和齿轮是主题的图；中文标点关掉后是自带的（`punctuation-off` 没写），其它没写的格子也是自带的；编辑面板的剪贴板、退格是主题的，方向键是自带的；123、表情跟着键上的 `number-pad`、`emoji`；悬浮键盘回到底部、调大小的按钮是主题的；单手模式旁边退出单手的按钮是主题的，左右挪的箭头是自带的；浮动候选窗的键盘按钮和往前翻的箭头是主题的，往后翻的是自带的；设置页里全是自带的。别的输入法自带的开关（比如 unikey 的）不换。
+- **预期**：主题、简体、中文标点（开着时）、虚拟键盘的格子和齿轮是主题的图；中文标点关掉后是自带的（`punctuation-off` 没写），其它没写的格子也是自带的；编辑面板的剪贴板、退格是主题的，方向键是自带的；123、表情跟着键上的 `number-pad`、`emoji`；悬浮键盘回到底部、调大小的按钮是主题的；单手模式旁边退出单手的按钮是主题的，左右挪的箭头是自带的；浮动候选窗的键盘按钮和往前翻的箭头是主题的，往后翻的是自带的；设置页里全是自带的。
 - **JVM**：`BarIconsThemeTest.theStatusPanelsCellsAndGearAreTheThemes`、`BarIconsThemeTest.thePanelsButtonsDoingACommandsJobAreTheThemes`、`BarIconsThemeTest.everyCellHasAName`、`BarIconsThemeTest.theButtonsBesideTheKeysAreTheThemes`、`BarIconsThemeTest.theFloatingCandidateWindowsKeyboardButtonIsTheThemes`；设备上不跑。
 
 ### ST-121 [P1] 通用输入：在键上划三项，下面是「手写」小节
@@ -1698,7 +1698,7 @@
   1. 选中的三个键在预览上有蓝框，下面写着选中的三个键；**更多…** 里「源码里写成」`zhuyin/1, zhuyin/2, zhuyin/q`，三个键都变红，别的键不变。
   2. 加选开着时点 ㄉ 把它去掉（剩两个），点 ㄆ 再去掉一个（只剩 ㄅ）；点最后剩的 ㄅ 它仍选中，「选中的键」仍写它，范围不回到全部键；关掉后点 ㄇ 只选中它一个。
   3. 范围里有「一组键」，选了出现「哪一组」，列出 声母（21 个键）、介音（3 个键）、韵母（13 个键）、声调（4 个键）等，韵母键都有蓝框；写成 `zhuyin/*.final`，这些键都变蓝；导入 App 后注音键盘上也是这些键蓝。没分组的键盘（如 26 键只有地球键的 `alt-text`）范围里只按布局写了的组列。
-- **JVM**：`node --test web/theme-maker/test/form.test.mjs`（`the 按键 panel: its range, scene and state make the select=`：几个键一项一个、`<board>/*.<class>`，引擎读得了）、`maker.test.mjs`（`a board's keys by class are its drawn layout's, and <board>/*.<class> styles those keys`、`a key tapped is picked alone; with 加选 or Shift it is added or dropped, the last one staying picked`）、keyboard-scene 的 `SceneBuilderTest.keyClassesAreTheLayoutsOwn`；`panels-smoke.mjs` 在无头 Chromium 里 Shift 点、加选去掉；导入 App 后的样子要在设备上看。
+- **JVM**：`node --test web/theme-maker/test/form.test.mjs`（`the 按键 panel: its range, scene and state make the select=`：几个键一项一个、`<board>/*.<class>`，引擎读得了）、`maker.test.mjs`（`a board's keys by class are its drawn layout's, and <board>/*.<class> styles those keys`、`a key tapped is picked alone; with 加选 or Shift it is added or dropped, the last one staying picked`）；`panels-smoke.mjs` 在无头 Chromium 里 Shift 点、加选去掉；导入 App 后的样子要在设备上看。
 
 ### ST-265 [P1] 主题里写在部位后面的状态：导入时提醒写 min-app="0.7.1"，照样导入
 - **前提**：B0-设置，**跟随系统深色模式** 关掉；`uat/fixtures/theme-state-after/theme.xml`（内置 Nord 改名 `uat-state-after`，符号面板选中的分类写成 `<style select="picker categories:selected" fill="#404040" color="#ffffff"/>`，没有 `<meta>`）打成包放进「下载」：`cd uat/fixtures/theme-state-after && zip -X /tmp/uat-state-after.theme theme.xml && adb push /tmp/uat-state-after.theme /sdcard/Download/`；再拷一份，把这一行的 `select` 改成 0.7.0 也认的 `picker:selected categories`，`name` 改成 `uat-state-before`，同样打成 `uat-state-before.theme` 放进「下载」。

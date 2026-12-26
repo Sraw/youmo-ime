@@ -6,13 +6,11 @@
 mod choices;
 mod keys;
 
-use choices::named;
 use keys::{or_null, said, same};
 use youmo_board::code_row;
 use youmo_board::finger_menu::{self, InputMethodMenu, MenuRow};
 use youmo_board::notice::{ChipTyping, NoticeState};
 use youmo_board::notice_place::{self, Chip, Docked, Frame, Place, Slide};
-use youmo_board::view_rebuild::{InputViewShown, ViewRebuild};
 
 fn int(s: &str) -> i32 {
     s.parse().unwrap()
@@ -77,20 +75,6 @@ fn chip_typing_as_kotlin() {
         };
         said![goes]
     });
-}
-
-#[test]
-fn views_as_kotlin() {
-    let mut view = InputViewShown::default();
-    same("panels/view-shown", |f| {
-        match f[0] {
-            "new" => view = InputViewShown::default(),
-            "hidden" => view.hidden(),
-            shown => return said![view.shown(shown.ends_with('1'))],
-        }
-        said![""]
-    });
-    same("panels/view-rebuild", |f| said![named(&ViewRebuild::ALL, f[0]).unwrap().ends_composition()]);
 }
 
 fn frame(s: &str) -> Frame {

@@ -104,11 +104,10 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   The golden `lib/engine-rs/parity/editing/session.tsv` drives Rust's own (`youmo-board`'s `fake`) at random against the code in the field.
   `FakeHostApi` (app test sources) cannot be held to the real host (`KotlinHost` needs the engine's data), so keep it dumb:
   store config, record calls, simulate no input.
-- The engine's user files: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
+- The files `ConfigHome` moves: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
   behaves as a disk does (a write needs its directory, a rename replaces, an appender on a file
   renamed over writes no more). Use a `TemporaryFolder` with `JvmFiles` only where the bytes on the
-  disk, a symbolic link or a directory the disk refuses to write are what is tested: the record's
-  byte golden, the upgrade tests, `RecordStore`, `CodedIndex`, `DictionaryFile`.
+  disk, a symbolic link or a directory the disk refuses to write are what is tested.
 - `unitTests.isReturnDefaultValues = false` on purpose: a JVM test that reaches an android.jar stub
   fails loudly. Anything needing the framework runs under Robolectric.
 - Android 10 (API 29, minSdk) must keep working. Every debug Robolectric test runs at SDK 29 and 35
@@ -702,9 +701,9 @@ The `.layout` format and its check are keyboard-scene's, held alike on the JVM a
 `LayoutWriterTest`, `LayoutCheckTest` (every finding's key, by `LayoutCheck.KEYS`, said by the app's strings and the
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
-`LayoutImportTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
+`LayoutImportTest` (an import, its warnings and refusals),
 `CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `KeyShortcutPagesTest`,
-`RenamedKeysTest`; engine-binding's, on the Rust rules: `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
+`RenamedKeysTest`; engine-binding's, on the Rust rules: `LayoutCheckHeightsTest` (the check's heights are the keyboard's), `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.

@@ -2,8 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::grouped::Packed;
-use super::rules::{Keyed, PhraseRules, code_point_count};
+use super::rules::{Keyed, PhraseRules};
 use crate::data::{CodeTable, DataError};
+use crate::text::code_point_count;
 use std::cell::OnceCell;
 use std::ops::Range;
 
@@ -54,7 +55,7 @@ fn utf16(s: &str) -> Vec<u16> {
 /// A wildcard scan stops here (`TableDictionary.MAX_MATCHES`): nobody pages through more.
 pub const MAX_MATCHES: usize = 10_000;
 
-/// A [CodeTable] read as its header says (键码, 码长, 组词规则, the 构词 marker, 规避字符): `table/TableDictionary.kt`.
+/// A [CodeTable] read as its header says (键码, 码长, 组词规则, the 构词 marker, 规避字符).
 pub struct TableDictionary<'a> {
     table: CodeTable<'a>,
     pub keys: CharSet,

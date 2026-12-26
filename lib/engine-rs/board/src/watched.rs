@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The keyboard's own writes told apart from the field's (ime-core's `WatchedEditor`).
+//! The keyboard's own writes told apart from the field's (ime-core's `WatchedEditor`, which Android runs; here for youmo-replay's scripts alone).
 
 use crate::cursor::CursorRange;
 use crate::editor::Editor;

@@ -22,7 +22,6 @@ use youmo_engine::pinyin::LatinWords;
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{Blobs, DirBlobs, EngineAssets, Lazy};
 use youmo_engine::runtime::engines::Engines;
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
@@ -180,8 +179,7 @@ impl World {
             assets = assets.with_models(Lazy::of(self.small), Lazy::of(self.large));
         }
         let clock = Arc::new(StepClock(AtomicI64::new(now)));
-        let mut engines =
-            Engines::new(Rc::new(assets), files, None, clock.clone(), Clock::shared(), silent(), Box::new(NoSeams));
+        let mut engines = Engines::new(Rc::new(assets), files, None, clock.clone(), Clock::shared(), silent());
         let group = TableSettings::default();
         engines.set_settings(EngineSettings {
             prediction: as_set.as_typed,

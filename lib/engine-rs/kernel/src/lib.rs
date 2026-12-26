@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The engine's SIMD [`MatrixKernel`], ported from youmo-matrix's C++ (the app's till v0.7.3). The int8 products are integers, exact in any order, so every loop gives
-//! [`Scalar`]'s bits; the float `times` sums in the scalar kernel's lane order with no fused multiply-add. A binding
-//! passes [`Neon::best`] (or the CPU profile's choice) to `SentenceModel::load_with`.
+//! The engine's SIMD [`MatrixKernel`], ported from youmo-matrix's C++ (the app's till v0.7.3). The int8 products are
+//! integers, exact in any order, so every loop gives [`Scalar`]'s bits. A binding passes [`Neon::best`] (or the CPU profile's choice) to `SentenceModel::load_with`.
 //!
 //! [`Scalar`]: youmo_engine::rerank::kernel::Scalar
 
@@ -139,33 +138,6 @@ fn size(a: usize, b: usize) -> usize {
 }
 
 impl MatrixKernel for Neon {
-    fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
-        self.times_many(q, scales, rows, columns, x, 1, y);
-    }
-
-    fn times_many(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
-        let q = &q[..size(rows, columns)];
-        let x = &x[..size(m, columns)];
-        let y = &mut y[..size(m, rows)];
-        let scales = &scales[..rows];
-        #[cfg(target_arch = "aarch64")]
-        {
-            // SAFETY: the slices are the sizes it reads; NEON is in every arm64 CPU
-            unsafe { neon::times_many(q, columns, x, m, rows, y) };
-            for v in 0..m {
-                for (y, &s) in y[v * rows..(v + 1) * rows].iter_mut().zip(scales) {
-                    *y *= s;
-                }
-            }
-        }
-        #[cfg(not(target_arch = "aarch64"))]
-        {
-            for v in 0..m {
-                kernel::Scalar.times(q, scales, rows, columns, &x[v * columns..], &mut y[v * rows..]);
-            }
-        }
-    }
-
     fn times_many_q8(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
         kernel::times_many_q8_by(q, scales, rows, columns, x, m, y, |q, columns, xq, m, rows, dots| {
             self.dots_q8(q, columns, xq, m, rows, dots);

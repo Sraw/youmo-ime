@@ -145,7 +145,6 @@ class EngineUnavailable(val cause: Throwable) : EngineDoors {
 
     override fun addEnglishWord(text: String): Boolean = none()
 
-
     override fun restoreEnglishCorrection(texts: Collection<String>) = none()
 
     override fun importWords(lines: Sequence<String>, file: String): ImportLayer.Imported = none()
@@ -157,8 +156,6 @@ class EngineUnavailable(val cause: Throwable) : EngineDoors {
     override fun restoreImport(batch: Int): Boolean = none()
 
     override fun importedWords(batch: Int?): List<ImportLayer.Word> = none()
-
-    override fun exportWords(): List<String> = none()
 
     override fun reload() = Unit
 

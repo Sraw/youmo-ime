@@ -6,9 +6,6 @@
 package org.fcitx.fcitx5.android.input.candidates.expanded.window
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ShapeDrawable
-import android.graphics.drawable.shapes.RectShape
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
@@ -100,15 +97,7 @@ class GridExpandedCandidateWindow :
 
     private val barLook by lazy { SceneBar.of(context, theme) }
 
-    private val dividerDrawable by lazy {
-        ShapeDrawable(RectShape()).apply {
-            val intrinsicSize = max(1, context.dp(1))
-            intrinsicWidth = intrinsicSize
-            intrinsicHeight = intrinsicSize
-            // none drawn: its room kept
-            paint.color = barLook.divider?.value ?: Color.TRANSPARENT
-        }
-    }
+    private val dividerDrawable by lazy { SceneBar.divider(context, barLook) }
 
     private fun newDivider() = GridDecoration(dividerDrawable)
 

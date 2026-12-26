@@ -34,7 +34,7 @@ class NumberKeyboardTest {
 
     private fun keyboard() = NumberKeyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark).laidOut()
 
-    // found by its view's name (uat.py, TalkBack's node: KeyNames.BOARD_RESOURCES)
+    // found by its view's name (uat.py, TalkBack's node: board's a11y_tree)
     @Test
     fun theSpaceKeepsItsName() {
         val k = keyboard()

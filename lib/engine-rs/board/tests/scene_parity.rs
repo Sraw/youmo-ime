@@ -176,7 +176,6 @@ fn a11y_as_kotlin() {
             n.clickable,
             n.long_clickable,
             n.clicks(),
-            n.long_clicks(),
         ]
     });
     same("panels/scene-told", |f| {

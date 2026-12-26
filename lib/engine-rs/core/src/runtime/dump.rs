@@ -7,7 +7,6 @@
 use super::assets::{Blobs, EngineAssets, Lazy};
 use super::dump_more::{More, Remake};
 use super::engines::{EngineHost, Engines};
-use super::factory::NoSeams;
 use super::keyboard;
 use super::latin_sync::UserLatin;
 use super::settings::EngineSettings;
@@ -58,15 +57,8 @@ pub fn run_each<'d>(
                 let assets = d.assets(&user_latin, Some(&merged as &dyn super::assets::MergedFiles));
                 let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
                 let clock = Clock::shared();
-                let engines = Engines::new(
-                    assets.clone(),
-                    None,
-                    None,
-                    learn_at.clone(),
-                    clock.clone(),
-                    Arc::new(|_| {}),
-                    Box::new(NoSeams),
-                );
+                let engines =
+                    Engines::new(assets.clone(), None, None, learn_at.clone(), clock.clone(), Arc::new(|_| {}));
                 let mut r = Runner {
                     engines,
                     settings: dump_settings(),
@@ -143,15 +135,8 @@ fn with_engines_on<R>(
 ) -> R {
     read(data, blobs, |d| {
         let user_latin = UserLatin::default();
-        let mut engines = Engines::new(
-            d.assets(&user_latin, merged),
-            files,
-            None,
-            learn_clock,
-            clock,
-            Arc::new(|_| {}),
-            Box::new(NoSeams),
-        );
+        let mut engines =
+            Engines::new(d.assets(&user_latin, merged), files, None, learn_clock, clock, Arc::new(|_| {}));
         engines.set_settings(dump_settings());
         f(&mut engines)
     })
@@ -434,9 +419,8 @@ impl Runner<'_> {
             .clone()
             .map(|(t, s)| Box::new(move || crate::learn::Simplifier::read(&t, &s)) as super::factory::MakeSimplifier);
         let start = Start { install_file: install, app_version: "0.7.0".into(), simplifier, ..Start::default() };
-        let seams = Box::new(NoSeams);
         self.engines =
-            Engines::unstarted(self.assets.clone(), files, Some(additions), learn_at, clock, Arc::new(|_| {}), seams)
+            Engines::unstarted(self.assets.clone(), files, Some(additions), learn_at, clock, Arc::new(|_| {}))
                 .started(start);
         self.engines.set_settings(self.settings.clone());
     }

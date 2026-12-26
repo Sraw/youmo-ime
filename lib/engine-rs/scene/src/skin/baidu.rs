@@ -1,5 +1,5 @@
 //! `BaiduSkin.kt`: a Baidu skin of the classic engine: `.bds` for Android, `.bdi` for iOS. A ZIP of one version at its
-//! top, or `light/` and `dark/` (`.bdi`: `light/skin/`, `dark/skin/`), each with `port/gen_ini.ini` (the panel, the
+//! top, or `light/` and `dark/` (`.bdi`: `light/skin/`, `dark/skin/`), each with `port/gen.ini` (the panel, the
 //! candidate bar), the boards' INI files (`port/py_26.ini`: a key a `[KEYn]` of styles, rectangles and actions),
 //! `port/res/default.css` (styles: an image of an atlas, colours, a sound) and the atlases (`res/<name>.png` cut by
 //! `<name>.til`: a source rectangle and a stretchable inner one, a nine-patch).
@@ -873,7 +873,7 @@ pub fn lay(look: &mut SkinLook, panel: Option<&SkinFill>, bar: Option<&SkinFill>
         look.bar_color = color(bar).or(look.board_color);
         return;
     }
-    // the picture made within MAX_PICTURE_SIDE and MAX_IMAGE_PIXELS (gen_ini.ini's sizes are the skin's word, a few bytes
+    // the picture made within MAX_PICTURE_SIDE and MAX_IMAGE_PIXELS (gen.ini's sizes are the skin's word, a few bytes
     // for 4096×6144): never put together larger than the theme keeps it
     let total = ch as i64 + ph as i64;
     let side = theme::MAX_PICTURE_SIDE as f64;

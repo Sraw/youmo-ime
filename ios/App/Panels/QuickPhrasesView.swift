@@ -80,14 +80,6 @@ struct QuickPhrasesView: View {
         let phrase: QuickPhrase
     }
 
-    private struct MbFile: FileDocument {
-        static let readableContentTypes = [UTType.data]
-        let data: Data
-        init(_ text: String) { data = Data(text.utf8) }
-        init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
-        func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
-    }
-
     @State private var list = QuickPhraseList(entries: [], folders: [], off: [])
     /// Not read, so neither shown nor saved over.
     @State private var unread = false
@@ -100,7 +92,7 @@ struct QuickPhrasesView: View {
     @State private var name = ""
     @State private var deleting: String?
     @State private var importing = false
-    @State private var exported: MbFile?
+    @State private var exported: DataFile?
     @State private var said: Said?
     @Environment(\.scenePhase) private var phase
     // a picked file past it is none of ours
@@ -169,7 +161,7 @@ struct QuickPhrasesView: View {
                     }
                     Button("导入") { importing = true }
                     Button("导出") {
-                        change { exported = MbFile(try $0.exportFile()) }
+                        change { exported = DataFile(Data(try $0.exportFile().utf8)) }
                     }
                 }
                 .disabled(unread)

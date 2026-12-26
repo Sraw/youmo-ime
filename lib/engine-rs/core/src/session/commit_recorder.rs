@@ -161,7 +161,7 @@ impl CommitRecorder {
     /// `followText`: the app's text before the cursor, which the next commit follows.
     pub fn follow_text(&mut self, text: &[u16], cleared: bool, learning: bool) {
         self.cleared = cleared;
-        self.text = if learning { super::pinyin_session::recent_tail(text) } else { Text::new() };
+        self.text = if learning { super::pinyin_session::recent_tail(text).to_vec() } else { Text::new() };
     }
 
     /// `committed`: what the next commit follows.
@@ -170,7 +170,7 @@ impl CommitRecorder {
         self.text = if learning {
             let mut all = self.text.clone();
             all.extend_from_slice(text);
-            super::pinyin_session::recent_tail(&all)
+            super::pinyin_session::recent_tail(&all).to_vec()
         } else {
             Text::new()
         };

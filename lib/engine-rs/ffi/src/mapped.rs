@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io;
 use std::sync::Arc;
 use youmo_engine::data::Bytes;
-use youmo_engine::platform::{Listing, LogFile, LogOutput, UserFiles};
+use youmo_engine::platform::{LogFile, LogOutput, UserFiles};
 
 /// [UserFiles] whose files [map](LogFile::map) by mmap; everything else as the files it wraps.
 pub struct MappedFiles(pub Arc<dyn UserFiles>);
@@ -36,10 +36,6 @@ impl UserFiles for MappedFiles {
 
     fn dirs(&self) -> Vec<String> {
         self.0.dirs()
-    }
-
-    fn listing(&self) -> Option<Listing> {
-        self.0.listing()
     }
 
     fn size(&self) -> u64 {
@@ -103,10 +99,6 @@ impl LogFile for MappedFile {
 
     fn last_modified(&self) -> i64 {
         self.0.last_modified()
-    }
-
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.0.set_last_modified(time)
     }
 
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {

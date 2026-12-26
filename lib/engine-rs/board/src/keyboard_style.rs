@@ -161,31 +161,6 @@ pub fn split_dock_offered(
         })
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Split060 {
-    Auto,
-    Always,
-    Off,
-}
-
-/// A None is not written, its default read.
-pub type Stored = (Option<KeyboardStyle>, Option<Under>);
-
-/// 0.6.0's three settings as each shape, upright then turned, showed them.
-pub fn from_060(split: Split060, one_handed: bool, floating: bool) -> [Stored; 2] {
-    // split held one-handed down in 0.6.0
-    let shown = |splits: bool| {
-        let docked = StyleState::two_handed(splits);
-        let docked = if one_handed && !splits { docked.set(KeyboardStyle::OneHanded) } else { docked };
-        let shown = if floating { docked.set(KeyboardStyle::Floating) } else { docked };
-        (Some(shown.style), Some(shown.under))
-    };
-    // 竖屏 is under 600 dp: 屏幕够宽时 did not split there
-    let portrait = shown(split == Split060::Always);
-    let auto = (floating.then_some(KeyboardStyle::Floating), None);
-    [portrait, if split == Split060::Auto { auto } else { portrait }]
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

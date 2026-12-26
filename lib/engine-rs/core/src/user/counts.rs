@@ -71,10 +71,6 @@ impl Counts {
         i
     }
 
-    pub fn any(&self, mut test: impl FnMut(i64) -> bool) -> bool {
-        self.keys.iter().any(|&k| k != EMPTY && test(k))
-    }
-
     pub fn for_each(&self, mut visit: impl FnMut(i64, f32)) {
         for (i, &k) in self.keys.iter().enumerate() {
             if k != EMPTY {
@@ -85,19 +81,6 @@ impl Counts {
 
     pub fn clear(&mut self) {
         *self = Counts::default();
-    }
-
-    /// Drops the counts [drop] says; seldom done, so a rebuild.
-    pub fn remove_if(&mut self, mut drop: impl FnMut(i64) -> bool) {
-        let len = self.keys.len();
-        let keys = std::mem::replace(&mut self.keys, vec![EMPTY; len]);
-        let values = std::mem::replace(&mut self.values, vec![0.0; keys.len()]);
-        self.size = 0;
-        for (i, &k) in keys.iter().enumerate() {
-            if k != EMPTY && !drop(k) {
-                self.add(k, values[i]);
-            }
-        }
     }
 
     fn resize(&mut self, capacity: usize) {
@@ -123,17 +106,15 @@ mod tests {
     use super::Counts;
 
     #[test]
-    fn counts_grow_and_drop() {
+    fn counts_grow_and_add_up() {
         let mut c = Counts::new();
         for k in 0..200i64 {
             c.add(k << 32 | k, 1.0);
         }
         c.add(5 << 32 | 5, 2.0);
         assert_eq!((c.size, c.get(5 << 32 | 5), c.get(7), c.get_or(7, f32::NAN).is_nan()), (200, 3.0, 0.0, true));
-        c.remove_if(|k| k & 1 == 1);
-        assert_eq!((c.size, c.get(4 << 32 | 4), c.get(5 << 32 | 5)), (100, 1.0, 0.0));
         let mut n = 0;
         c.for_each(|_, v| n += v as i32);
-        assert!(n == 100 && c.any(|k| k == 2 << 32 | 2));
+        assert!(n == 202 && c.get(2 << 32 | 2) > 0.0);
     }
 }

@@ -25,7 +25,7 @@ pub enum Looked {
     Dropped,
 }
 
-/// A table's pinyin lookup (`table/PinyinLookUp.kt`, 反查): [pinyin] reads the keys, each candidate hinted with its
+/// A table's pinyin lookup (反查): [pinyin] reads the keys, each candidate hinted with its
 /// table code. Learned as full pinyin learns it; nothing is pinned or blocked here.
 pub struct PinyinLookUp<'d> {
     pinyin: Box<dyn Session + 'd>,

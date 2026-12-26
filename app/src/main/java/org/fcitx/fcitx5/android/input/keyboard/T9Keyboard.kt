@@ -46,9 +46,6 @@ import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.LetterCaseRule
 import org.fcitx.fcitx5.android.scene.engine.Shift
 import org.fcitx.fcitx5.android.scene.engine.Texts
-import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
-import org.fcitx.fcitx5.android.scene.keys.ScrollItem
-import org.fcitx.fcitx5.android.scene.keys.ScrollLists
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 
 /**
@@ -102,36 +99,6 @@ class T9Keyboard(
         internal const val ENGLISH_TAP_MILLIS = 600L
 
         private fun T9State.offersSyllables() = composing && syllables.isNotEmpty()
-
-        private fun sideShown(state: T9State, english: Boolean, address: AddressKeys) = ScrollLists.shown(
-            kind = ScrollLists.NINE_SIDE,
-            list = null,
-            field = ScrollColumn.fieldOf(address),
-            ime = if (english) "english" else "pinyin",
-            composing = !english && state.offersSyllables(),
-        )
-
-        /** The side column as the defaults have it, for tests: the keyboard's reads the user's lists (ScrollColumns). */
-        internal fun labels(
-            state: T9State,
-            english: Boolean = false,
-            address: AddressKeys = AddressKeys.NONE,
-            marks: Map<String, String> = emptyMap(),
-        ): List<String> = when (val shown = sideShown(state, english, address)) {
-            ScrollLists.Shown.Syllables -> state.syllables
-            is ScrollLists.Shown.Category -> ScrollDefaults.of(shown.id).orEmpty().map { ScrollColumn.text(shown.id, it as ScrollItem.Text, english, marks) }
-        }
-
-        internal fun pick(
-            state: T9State,
-            i: Int,
-            english: Boolean = false,
-            address: AddressKeys = AddressKeys.NONE,
-            marks: Map<String, String> = emptyMap(),
-        ): KeyAction = when (val shown = sideShown(state, english, address)) {
-            ScrollLists.Shown.Syllables -> syllable(state, i)
-            is ScrollLists.Shown.Category -> ScrollColumn.typed(shown.id, ScrollDefaults.of(shown.id).orEmpty()[i], english, marks)!!
-        }
 
         // the list's id: a pick shown before a key replaced the list is dropped
         private fun syllable(state: T9State, i: Int) = KeyAction.SymAction(KeySym(UNICODE + Keyboard.syllableKey(i, state.id).code), KeyStates.Virtual)
@@ -293,7 +260,7 @@ class T9Keyboard(
             return cycled(tap, next, PLACES, punctuation = true) { run[it - PLACES[0]] }
         }
 
-        // [next] replaces what the run's last press committed ([MultiTap.typed]), not the letter before mapped anew
+        // [next] replaces what the run's last press committed ([RustMultiTap.typed]), not the letter before mapped anew
         private fun cycled(tap: RustMultiTap, next: Char?, run: String, punctuation: Boolean = false, text: (Char) -> String): KeyAction.CommitAction {
             val action = if (next == null) {
                 KeyAction.CommitAction(text(run[0]), punctuation = punctuation)

@@ -174,10 +174,7 @@ impl Shows {
 pub(super) struct Owned {
     found_of: Option<u64>,
     found_for: Text,
-    found_in: u64,
     found: Vec<Found>,
-    /// Bumped when the common words change.
-    pub generation: u64,
 }
 
 /// A note for the nine keys of a word's syllables as the preedit shows them.
@@ -730,7 +727,7 @@ impl<'d> PinyinSession<'d> {
     ) -> (Vec<Cand>, HashMap<String, Found>) {
         let key16 = u16s(key);
         let o = &self.owned;
-        if o.found_of != Some(graph.id()) || o.found_for != key16 || o.found_in != o.generation {
+        if o.found_of != Some(graph.id()) || o.found_for != key16 {
             let found = if self.recorder.pressed.glided(self.read_from(), self.input.len()) {
                 Vec::new()
             } else {
@@ -746,7 +743,6 @@ impl<'d> PinyinSession<'d> {
             let o = &mut self.owned;
             o.found_of = Some(graph.id());
             o.found_for = key16;
-            o.found_in = o.generation;
             o.found = found;
         }
         // a word taken off the bar's other readings is not typed

@@ -5,8 +5,8 @@
 //! prefer the one nobody writes. Only hypotheses differing in Chinese characters compete.
 
 use super::{is_han_script, is_punctuation};
-use crate::phrase::java_compare;
 use crate::text::{Text, code_points, is_whitespace};
+use crate::util::java_compare;
 use std::collections::HashSet;
 
 /// `VoiceMarks.SEAM`: where a stretch was cut, the 。 it took the place of.

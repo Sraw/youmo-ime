@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! fcitx's keys: the Kotlin host's `Key.kt` (`KeyStates`, `KeySyms`, `Key`, `KeyCodes`) and `KeyEvent.kt`
-//! (`KeyEvent`, `ForwardKeyEvent`, `InvokeActionEvent`).
+//! fcitx's keys and the events of them.
 
 mod name_table;
 mod unicode_table;

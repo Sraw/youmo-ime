@@ -3,11 +3,11 @@
 
 use super::dictionary::TableDictionary;
 use super::merged::Coded;
-use super::rules::code_point_count;
+use crate::text::code_point_count;
 use std::ops::Range;
 use std::rc::Rc;
 
-/// Texts of two characters or more under their table code (`CodedWords` of `table/SharedWords.kt`): the user's
+/// Texts of two characters or more under their table code: the user's
 /// words as a table types them, none the table has so. Codes in UTF-16 order, as Kotlin's TreeMap keeps them.
 /// Flat, some 25 bytes a word: 100 000 imports in maps and vectors of their own were 15 MB.
 #[derive(Clone, Debug, Default)]

@@ -61,13 +61,13 @@ const OVERLAP: usize = 24;
 const RECENT: usize = 128;
 
 /// `recentTail`: the last [RECENT] units of [text], not starting inside a pair.
-pub fn recent_tail(text: &[u16]) -> Text {
+pub fn recent_tail(text: &[u16]) -> &[u16] {
     if text.len() <= RECENT {
-        return text.to_vec();
+        return text;
     }
     let from = text.len() - RECENT;
     let from = if (0xDC00..0xE000).contains(&text[from]) { from + 1 } else { from };
-    text[from..].to_vec()
+    &text[from..]
 }
 
 /// `readTail`: the last [RECENT] code points of [text], the sentence models' tokens.
@@ -2440,7 +2440,6 @@ impl Session for PinyinSession<'_> {
         self.ranked_only = true;
     }
 
-    // a key the app took (an arrow, Enter) moved the cursor or changed the text with no Context following
     fn last_commit(&self) -> Option<Commit> {
         self.recorder.last_recorded.clone()
     }

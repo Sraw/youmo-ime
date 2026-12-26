@@ -29,12 +29,6 @@ data class Selector(
         (a * WEIGHT + b) * WEIGHT + c
     }
 
-    val reserved: String? = when {
-        widget in RESERVED_WIDGETS -> widget
-        states.any { it in RESERVED_STATES } -> ":" + states.first { it in RESERVED_STATES }
-        else -> null
-    }
-
     /** The bar's button `toolbar/<icon name>` selects: spelled as a key, so apps before 0.8.1 take it for a board they lack. */
     val tool: String? get() = key.takeIf { widget == "key" && board == TOOLBAR }
 
@@ -63,7 +57,6 @@ data class Selector(
         private const val WEIGHT = 100
 
         val SCENES = setOf("compact", "landscape", "floating", "split", "one-handed", "dark", "flat")
-        val RESERVED_WIDGETS = emptySet<String>()
 
         const val TOOLBAR = "toolbar"
         val BAR_WIDGETS = setOf("bar", "candidate", "candidates-divider", "candidates-panel", "preedit", "toolbar")
@@ -71,15 +64,14 @@ data class Selector(
         val WINDOW_WIDGETS = setOf("frame", "handle", "side-button", "split-gap", "navbar")
 
         val PANEL_WIDGETS = setOf("clipboard", "picker", "editing", "voice")
-        val WIDGETS = setOf("keyboard", "popup", "preview", "menu", "panel", "key") + BAR_WIDGETS + WINDOW_WIDGETS + PANEL_WIDGETS + RESERVED_WIDGETS
+        val WIDGETS = setOf("keyboard", "popup", "preview", "menu", "panel", "key") + BAR_WIDGETS + WINDOW_WIDGETS + PANEL_WIDGETS
         val PARTS = setOf("label", "mark", "shortcut", "root", "icon", "hint", "badge")
 
         val PANEL_PARTS = mapOf("picker" to setOf("categories"), "voice" to setOf("mic"))
 
         val CANDIDATE_PARTS = setOf("label", "comment")
 
-        val RESERVED_STATES = emptySet<String>()
-        val STATES = setOf("pressed", "locked", "shifted", "disabled", "selected", "on", "first") + RESERVED_STATES
+        val STATES = setOf("pressed", "locked", "shifted", "disabled", "selected", "on", "first")
 
         val FIELDS = setOf("password", "url", "number", "email")
 

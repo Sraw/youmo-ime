@@ -328,7 +328,7 @@ class PinyinUatTest {
         val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪", "激情", "偷拍")
         // nor, though together.tsv has some of their pairs back, a word of coarse.txt, whole or made with the word before it
         // (艹 itself, put in, is the user's)
-        val lines = File("../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt").readLines()
+        val lines = File("../engine-rs/core/src/runtime/coarse.txt").readLines()
             .filter { it.isNotBlank() && it[0] != '#' }
         val (whole, anywhere) = lines.partition { it.startsWith("= ") }
         // coarse only as a whole candidate: not offered itself, though it may be made with the word before

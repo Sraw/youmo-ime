@@ -187,7 +187,7 @@ class WordHintUatTest {
         var g = grid()
         entry(g).let {
             assertTrue(it.active)
-            assertEquals(BarIcons.WORD_HINT, it.named)
+            assertEquals(BarIcons.WORD_HINT, it.icon)
         }
         val at = (g.adapter as StatusAreaAdapter).entries.indexOfFirst { it is StatusAreaEntry.Bar && it.button == ToolbarButton.WordHint }
         h.tap(g.findViewHolderForAdapterPosition(at)!!.itemView)
@@ -197,7 +197,7 @@ class WordHintUatTest {
         g = grid()
         entry(g).let {
             assertFalse(it.active)
-            assertEquals(BarIcons.WORD_HINT_OFF, it.named)
+            assertEquals(BarIcons.WORD_HINT_OFF, it.icon)
         }
     }
 

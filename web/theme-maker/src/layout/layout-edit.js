@@ -741,9 +741,9 @@
   }
 
   root.YoumoLayoutEdit = {
-    PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, FN_LABEL,
+    MERGED, ACTION_TYPES, ACTION_ARGS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow, spans,
-    freeId, letterKey, groupLabel, spLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
+    freeId, letterKey, groupLabel, spLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, appNamed, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };

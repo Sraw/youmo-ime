@@ -720,7 +720,7 @@ impl PartReadings {
         all.extend(
             singles().map(|(c, node, i)| (c as u32, dictionary.weight(node, i), dictionary.syllable(node) as u16)),
         );
-        all.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(b.1, a.1)));
+        all.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| crate::util::java_compare(b.1, a.1)));
         let runs = || all.chunk_by(|a, b| a.0 == b.0);
         let count = runs().count();
         let (mut chars, mut syllables) = (Vec::with_capacity(count), Vec::with_capacity(count));
@@ -774,7 +774,7 @@ mod flat_tests {
         readings
             .into_iter()
             .map(|(c, mut r)| {
-                r.sort_by(|a, b| crate::phrase::java_compare(b.0, a.0));
+                r.sort_by(|a, b| crate::util::java_compare(b.0, a.0));
                 let mut seen: Vec<&str> = Vec::new();
                 for (_, s) in r {
                     if !seen.contains(&s) {

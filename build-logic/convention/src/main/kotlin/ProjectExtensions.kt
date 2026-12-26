@@ -53,8 +53,6 @@ fun Project.engineSources(): FileCollection {
             include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "ffi/build.rs", "host/src/**", "board/src/**", "scene/src/**",
                 "settings/src/**", "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**", "voice/data/**")
         },
-        // what core reads with include_str!
-        fileTree(root.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
         // what youmo-pack's build.rs reads: the trusted keys and the formats
         fileTree(root.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
         // the built-in layouts and themes scene reads with include_str!

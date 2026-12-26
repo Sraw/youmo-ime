@@ -11,7 +11,9 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.StateListDrawable
+import android.graphics.drawable.shapes.RectShape
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
@@ -38,6 +40,8 @@ import org.fcitx.fcitx5.android.scene.theme.Radius
 import org.fcitx.fcitx5.android.scene.theme.Theme as SceneTheme
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.pressHighlightDrawable
+import splitties.dimensions.dp
+import kotlin.math.max
 
 /**
  * The candidate bar and the expanded candidates as the theme has them. A theme that sets none of it has
@@ -174,6 +178,14 @@ object SceneBar {
     fun label(style: BarLook.LabelStyle?, index: Int): String = BarSample.label(style, index).let { if (it.isEmpty()) it else "$it " }
 
     fun px(context: Context, dp: Double): Int = (dp * density(context)).toInt()
+
+    /** Between two candidates, as wide as a dp; a bar with none drawn keeps its room. */
+    fun divider(context: Context, bar: BarLook): Drawable = ShapeDrawable(RectShape()).apply {
+        val intrinsicSize = max(1, context.dp(1))
+        intrinsicWidth = intrinsicSize
+        intrinsicHeight = intrinsicSize
+        paint.color = bar.divider?.value ?: Color.TRANSPARENT
+    }
 
     private fun density(context: Context) = context.resources.displayMetrics.density
 

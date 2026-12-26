@@ -926,9 +926,6 @@ impl LogFile for HeldAtSync {
     fn last_modified(&self) -> i64 {
         self.file.last_modified()
     }
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.file.set_last_modified(time)
-    }
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {
         Ok(Box::new(HeldOutput { real: self.file.create()?, held: self.held.clone() }))
     }

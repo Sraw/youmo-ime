@@ -51,14 +51,6 @@ impl Backups {
         self.0.begin(&owner).map_err(thrown)
     }
 
-    /// `owner`'s directory on each volume, none for one not there. What an inspect read is by its names in the backup
-    /// under `staging/` of the volume it goes to: `android/external/` on the external storage's, not the first. Only
-    /// all of them together tell what the backup lacks.
-    #[napi(catch_unwind)]
-    pub fn token_dirs(&self, owner: String) -> Result<Vec<Option<String>>> {
-        self.0.token_dirs(&owner).map_err(thrown)
-    }
-
     /// The App is still there, its preview or dialog open: each minute.
     #[napi(catch_unwind)]
     pub fn heartbeat(&self, owner: String) -> Result<()> {
@@ -135,22 +127,10 @@ impl Backups {
         self.0.drop_undo().map_err(thrown)
     }
 
-    /// The directories of old files that restores given up unread left.
-    #[napi(catch_unwind)]
-    pub fn kept_aside(&self) -> Vec<String> {
-        self.0.kept_aside()
-    }
-
     #[napi(catch_unwind)]
     pub fn drop_kept(&self) -> Result<()> {
         self.0.drop_kept().map_err(thrown)
     }
-}
-
-/// A theme's id in a backup, by its name.
-#[napi(catch_unwind)]
-pub fn backup_theme_id(name: String) -> String {
-    theme_id(&name)
 }
 
 /// `youmo_backup::Undone`: a command's or a button's key each, or `space:` and the long press's value; `works_on` whose

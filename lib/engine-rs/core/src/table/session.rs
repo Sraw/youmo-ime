@@ -55,7 +55,7 @@ pub struct TableParts<'d> {
     pub slips: Option<SlipCosts>,
 }
 
-/// A table input method (`table/TableSession.kt`: 五笔, 仓颉 ...), ranked as libime does; with autoSelect a lone
+/// A table input method (五笔, 仓颉 ...), ranked as libime does; with autoSelect a lone
 /// whole-code candidate commits itself, and a key past the longest code or leading nowhere commits the first shown
 /// (顶字). The pinyin key, or every letter while 拼 is on, hands keys to a [PinyinLookUp]. 重码 are ordered by the
 /// models, then by habits; commits are learned under the keys alone.

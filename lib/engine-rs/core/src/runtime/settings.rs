@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The user's input-method settings (`EngineSettings.kt`) and 双拼's stored scheme read anew (`SchemeMigration`).
+//! The user's input-method settings (`EngineSettings.kt`).
 
 use crate::pinyin::own_schemes::OwnSchemes;
 use crate::pinyin::scheme_file::is_id;
@@ -177,40 +177,77 @@ impl PartialEq for EngineSettings {
             v.dedup();
             v
         };
-        let own = |s: &Self| s.own_scheme.map(std::ptr::from_ref);
-        self.shuangpin == o.shuangpin
-            && own(self) == own(o)
-            && self.shuangpin_keys_shown == o.shuangpin_keys_shown
-            && self.shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
-            && set(&self.fuzzy) == set(&o.fuzzy)
-            && self.fuzzy_even == o.fuzzy_even
-            && self.typos == o.typos
-            && self.corrections == o.corrections
-            && self.prediction == o.prediction
-            && self.space_picks_prediction == o.space_picks_prediction
-            && self.emoji == o.emoji
-            && self.symbols == o.symbols
-            && self.chaizi == o.chaizi
-            && self.built_in_phrases == o.built_in_phrases
-            && self.page_size == o.page_size
-            && self.model_level == o.model_level
-            && self.latin_words == o.latin_words
-            && self.abbreviations == o.abbreviations
-            && self.tables == o.tables
-            && self.nine_keys == o.nine_keys
-            && self.own_keys == o.own_keys
-            && self.english_suggest == o.english_suggest
-            && self.english_auto_space == o.english_auto_space
-            && self.english_sentence_caps == o.english_sentence_caps
-            && self.candidate_reading == o.candidate_reading
-            && self.stroke_singles == o.stroke_singles
-            && self.stroke_mode == o.stroke_mode
-            && self.tone_mode == o.tone_mode
-            && self.wubi98 == o.wubi98
-            && self.aux_code == o.aux_code
-            && self.aux_mode == o.aux_mode
-            && self.aux_button == o.aux_button
-            && self.aux_direct == o.aux_direct
+        // every field named, so a new one does not compile until it is compared or left out here
+        let EngineSettings {
+            shuangpin,
+            own_scheme,
+            shuangpin_keys_shown,
+            shuangpin_unpaired_slips,
+            fuzzy,
+            fuzzy_even,
+            typos,
+            corrections,
+            prediction,
+            space_picks_prediction,
+            emoji,
+            symbols,
+            chaizi,
+            built_in_phrases,
+            page_size,
+            model_level,
+            latin_words,
+            abbreviations,
+            tables,
+            nine_keys,
+            own_keys,
+            english_suggest,
+            english_auto_space,
+            english_sentence_caps,
+            candidate_reading,
+            stroke_singles,
+            stroke_mode,
+            tone_mode,
+            wubi98,
+            aux_code,
+            aux_mode,
+            aux_button,
+            aux_direct,
+            stand_in: _,
+        } = self;
+        let own = |s: Option<_>| s.map(std::ptr::from_ref);
+        *shuangpin == o.shuangpin
+            && own(*own_scheme) == own(o.own_scheme)
+            && set(fuzzy) == set(&o.fuzzy)
+            && *shuangpin_keys_shown == o.shuangpin_keys_shown
+            && *shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
+            && *fuzzy_even == o.fuzzy_even
+            && *typos == o.typos
+            && *corrections == o.corrections
+            && *prediction == o.prediction
+            && *space_picks_prediction == o.space_picks_prediction
+            && *emoji == o.emoji
+            && *symbols == o.symbols
+            && *chaizi == o.chaizi
+            && *built_in_phrases == o.built_in_phrases
+            && *page_size == o.page_size
+            && *model_level == o.model_level
+            && *latin_words == o.latin_words
+            && *abbreviations == o.abbreviations
+            && *tables == o.tables
+            && *nine_keys == o.nine_keys
+            && *own_keys == o.own_keys
+            && *english_suggest == o.english_suggest
+            && *english_auto_space == o.english_auto_space
+            && *english_sentence_caps == o.english_sentence_caps
+            && *candidate_reading == o.candidate_reading
+            && *stroke_singles == o.stroke_singles
+            && *stroke_mode == o.stroke_mode
+            && *tone_mode == o.tone_mode
+            && *wubi98 == o.wubi98
+            && *aux_code == o.aux_code
+            && *aux_mode == o.aux_mode
+            && *aux_button == o.aux_button
+            && *aux_direct == o.aux_direct
     }
 }
 
@@ -290,11 +327,4 @@ pub fn own_of(groups: &[&str]) -> Option<NineKeyLetters> {
     }
     let k = NineKeyLetters::custom(groups);
     (k != *NineKeyLetters::g14() && k != *NineKeyLetters::g18()).then_some(k)
-}
-
-/// The scheme [stored] in the config (None for none) becomes; None for nothing to change. 0.4 took 自然码 where none was
-/// said, so a phone from then ([upgrade]) goes on with it.
-pub fn settle_scheme(stored: Option<&str>, upgrade: bool) -> Option<&'static str> {
-    let known = stored.is_some_and(|s| SCHEMES.iter().any(|(n, _)| *n == s) || is_id(s));
-    (upgrade && !known).then_some(ZIRANMA)
 }

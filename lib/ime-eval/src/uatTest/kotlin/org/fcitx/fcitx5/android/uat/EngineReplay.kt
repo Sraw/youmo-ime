@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
@@ -194,7 +195,7 @@ class EngineReplay(
         engines.learning(im, op, core::shownText) { event, index, text -> core.actOnCandidate(index, event, text).also { flush() } }.also { pause() }
 
     /** A glide across [keys]' centres on [layout], as the keyboard hands it to the engine (UatEngines.glide). */
-    fun glide(keys: String, layout: GlideLayout = GlideLayout.QWERTY, shift: Boolean = false) {
+    fun glide(keys: String, layout: GlideLayout = GlideLayouts.QWERTY, shift: Boolean = false) {
         key(symOf(Keyboard.GLIDE), virtual = true, payload = UatEngines.glide(engines, im, keys, layout, shift))
         pause()
     }
@@ -415,8 +416,6 @@ class EngineReplay(
     companion object {
         // X keysyms (fcitx's FcitxKey_*)
         const val SPACE = 0x20
-        const val MINUS = 0x2d
-        const val EQUAL = 0x3d
         const val DELETE = 0x7f
         const val BACKSPACE = 0xff08
         const val TAB = 0xff09
@@ -427,7 +426,6 @@ class EngineReplay(
         const val RIGHT = 0xff53
         const val PAGE_UP = 0xff55
         const val PAGE_DOWN = 0xff56
-        const val END = 0xff57
         const val KP_ENTER = 0xff8d
 
         /** The named keys the cases press, by fcitx's names; [EngineReplayContractTest] holds them to KeySyms. */

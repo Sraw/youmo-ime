@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A merged dictionary's words coded for one table (`table/CodedIndex.kt`): two characters or more, none the table
+//! A merged dictionary's words coded for one table: two characters or more, none the table
 //! has so. File: a header (magic, version, key, code width, count), then records sorted by code length, code, place
 //! (the code NUL-padded to the width, then the place), then a CRC32; big-endian, as Kotlin's streams write it, so
 //! either side reads what the other built. A cache, rebuilt whenever the key differs.
 
 use super::TableDictionary;
 use super::merged::Coded;
-use super::rules::code_point_count;
 use crate::data::Bytes;
 use crate::platform::{LogFile, UserFiles};
+use crate::text::code_point_count;
 use crate::user::dictionary_file::DictionaryFile;
 use std::cmp::Ordering;
 use std::collections::HashMap;

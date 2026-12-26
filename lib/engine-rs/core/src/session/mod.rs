@@ -20,7 +20,7 @@ pub mod nine_keys;
 pub mod offer_rules;
 pub mod pager;
 mod pinyin_read;
-mod pinyin_session;
+pub(crate) mod pinyin_session;
 pub mod prediction_order;
 pub mod predictions;
 pub mod preedit_places;

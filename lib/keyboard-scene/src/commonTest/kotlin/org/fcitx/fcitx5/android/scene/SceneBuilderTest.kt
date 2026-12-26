@@ -51,7 +51,7 @@ class SceneBuilderTest {
         assertEquals(plain.base, scene.base)
     }
 
-    // the maker's cascade check: a key's every property from the style the scene's cascade takes it from
+    // a key's every property from the style the scene's cascade takes it from
     @Test
     fun sourcesAreTheKeysCascade() {
         val t = Fixtures.materialLight
@@ -63,20 +63,6 @@ class SceneBuilderTest {
         val pressed = b.sources(Fixtures.qwerty, emptyMap(), "q", null, setOf("pressed"))
         assertEquals(c.of(q.copy(states = setOf("pressed"))).keys, pressed.keys)
         assertEquals(emptyMap(), b.sources(Fixtures.qwerty, emptyMap(), "none", null, emptySet()))
-    }
-
-    // the maker's 一组键: the classes a layout writes on its keys, by key, a kind not among them
-    @Test
-    fun keyClassesAreTheLayoutsOwn() {
-        val b = SceneBuilder(Fixtures.materialLight, Fixtures.portrait, FakeMeasurer)
-        assertEquals(mapOf("lang" to listOf("alt-text")), b.keyClasses(Fixtures.qwerty, emptyMap()))
-        val grouped = Fixtures.qwertySource
-            .replace("send=\"q\" shortcut=\"full/q\"", "send=\"q\" shortcut=\"full/q\" class=\"initial\"")
-            .replace("send=\"w\" shortcut=\"full/w\"", "send=\"w\" shortcut=\"full/w\" class=\"initial tone\"")
-        assertEquals(
-            mapOf("q" to listOf("initial"), "w" to listOf("initial", "tone"), "lang" to listOf("alt-text")),
-            b.keyClasses(LayoutReader.layout(grouped).ok(), emptyMap()),
-        )
     }
 
     // a theme's cascades kept from scene to scene (TextKeyboard's) make each scene as a fresh one does:
@@ -211,16 +197,5 @@ class SceneBuilderTest {
         assertEquals("fn/space", space.shortcut)
         assertEquals("space", space.sound)
         assertNull(space.label?.takeIf { it.isNotBlank() }, "no input method's name on the panel's space")
-    }
-
-    // what a screen reader's node gives as a key's id: the old views' names, a role each, every role the 26 keys' had one for
-    @Test
-    fun theOldViewsNamesByRole() {
-        assertTrue(KeyNames.ROLES.containsAll(KeyNames.RESOURCES.keys))
-        assertEquals(KeyNames.RESOURCES.size, KeyNames.RESOURCES.values.toSet().size, "a name a role")
-        assertTrue(KeyNames.RESOURCES.values.all { it.matches(Regex("button_[a-z_]+")) })
-        assertEquals("button_caps", KeyNames.RESOURCES["shift"])
-        assertEquals("button_return", KeyNames.RESOURCES["enter"])
-        assertNull(KeyNames.RESOURCES["symbols"], "符 and 123 had none")
     }
 }

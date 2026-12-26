@@ -388,7 +388,7 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
 - **The `HostApi`, by part.** `HostApi` is the host's cached state (`eventFlow`, the input method,
   status area, preedit and panel as last told), `save` and `reloadConfig`, over one interface per
   part: `TypingApi` (keys, candidates, the field, the status area, the engine's typing-time calls),
-  `InputMethodsApi`, `EngineSettingsApi`, `PunctuationApi`, `LexiconApi` (the user's words) and
+  `InputMethodsApi`, `EngineSettingsApi`, `LexiconApi` (the user's words) and
   `LearningApi`. Every call is `suspend` and runs on the host thread.
 - **The `EngineSide` seam.** `KotlinHost` owns its `EngineBridge` (`bridge`, made with it: one per
   host) and takes an `EngineSide`: the engine host, `data()` (fcitx's data directory and whether it is written, `HostConfigDir.settle(DATA)`), `config()` (the config's
@@ -413,8 +413,7 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
 - **Settings pages.** `imOptions(im)` is the page's options by path (`Fuzzy/L_N`) to value, the
   leaves of `EngineOptions.page`, null for an input method with no page. `setImOptions` takes those
   a page shows (`InputMethodSettings.only`) into `EngineOptions.setPage`, a partial load that keeps
-  the rest. `punctuationMap(lang)` is zh_CN's map as entries, another language's empty; the map is
-  read-only (0.6.1 dropped the punctuation page, and with it `setPunctuationMap`).
+  the rest.
 - **Reloading config.** `reloadConfig` reads the module files again. It calls
   `Chttrans.reload(enabled)` (chttrans.cpp:218), then sends the status area out again.
 - **Focus out.** Pinyin's typing is dropped when the field loses focus, as on the native host:

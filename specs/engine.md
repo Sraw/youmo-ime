@@ -680,7 +680,7 @@ short pieces a line, not every piece of it.
   (`restoreImport` by batch). With 100k imported: +23–27 MB retained heap, +0.3–0.5 s to open.
   Import records carry no minute; `LearnLog.fold` dates one as the record before it, so a tail of
   imports alone folds.
-- **Coarse words** (`CoarseWords`, list `coarse.txt` beside it): never predicted, `PENALTY` lower in
+- **Coarse words** (`CoarseWords`, list `core/src/runtime/coarse.txt`): never predicted, `PENALTY` lower in
   the decoder, a candidate with one goes past the first page, English never corrects to one. Once
   the user typed one (committed it once) it is theirs and none of this applies: it is ranked and
   predicted as any word. A coarse character chosen for its syllable was asked for too, and is not held back; a coarse word with a
@@ -1709,7 +1709,7 @@ too: their trie (`UserWords`) is walked alongside the dictionary's, a reading in
 (`PinyinGlide.Spelling`): full pinyin the letters, 双拼 its scheme's two a syllable (微软's
 -ing is on `;`, which a glide path cannot carry: `GlidePath` takes only a..z, so those syllables
 cannot glide, though the unsplit letter keyboard has a `;` key for them), the nine keys
-the letters too, on their digits' keys (`GlideLayout.sameKey`: letters on one key follow without
+the letters too, on their digits' keys (`GlideLayout::same_key`: letters on one key follow without
 the path moving). A table glides its codes (`engine/glide/TableGlide`): its entries walked in code
 order as a trie, a code scored by its likeliest entry under the word model; with 拼 on, full pinyin. `GlideSession` wraps
 each of their sessions (`InputMethodCatalog.glides`: all but handwriting, English its own): `Action.Glide`

@@ -6,7 +6,7 @@
 //! owns it: it holds `Rc`s, so the compiler keeps it where it was made, which Kotlin's `HostThread` checks at run time.
 
 use super::assets::EngineAssets;
-use super::factory::{self, Parts, Seams};
+use super::factory::{self, Parts};
 use super::keyboard::{
     AGAIN, CUSTOM_BLOCK, Keyboard, LOOKUP, PLACES, RECALL, SHUANGPIN_OWN, SHUANGPIN_PLACES, TABLE_LOOKUP, event,
     filter_act, table_board_of,
@@ -71,20 +71,19 @@ pub(super) struct Desk<'d> {
 pub(super) struct Maker<'a, 'd> {
     pub settings: &'a EngineSettings,
     pub parts: &'a Parts<'d>,
-    pub seams: &'a dyn Seams<'d>,
 }
 
 impl<'d> Desk<'d> {
     // `session`: made at first use; one whose file cannot be read stands in as unported, where the door did not
     // make it first
     fn session(&mut self, im: &str, m: &Maker<'_, 'd>) -> &mut Box<dyn EngineSession + 'd> {
-        self.sessions.entry(im.to_string()).or_insert_with(|| factory::make_unchecked(im, m.settings, m.parts, m.seams))
+        self.sessions.entry(im.to_string()).or_insert_with(|| factory::make_unchecked(im, m.settings, m.parts))
     }
 
     // [session] made now if not yet, Err where a file it needs cannot be read (and nothing kept)
     fn made(&mut self, im: &str, m: &Maker<'_, 'd>) -> Result<(), super::LoadError> {
         if !self.sessions.contains_key(im) {
-            let s = factory::make(im, m.settings, m.parts, m.seams)?;
+            let s = factory::make(im, m.settings, m.parts)?;
             self.sessions.insert(im.to_string(), s);
         }
         Ok(())
@@ -155,7 +154,6 @@ impl Left {
 /// `Engines`.
 pub struct Engines<'d> {
     pub(super) parts: Parts<'d>,
-    seams: Box<dyn Seams<'d> + 'd>,
     settings: EngineSettings,
     // whether the settings name a layout's own keyboard, which reads its codes
     own_keys: Option<Rc<NineKeyLetters>>,
@@ -203,10 +201,8 @@ impl<'d> Engines<'d> {
         learn_clock: Arc<dyn LearnClock>,
         clock: Rc<Clock>,
         on_error: OnError,
-        seams: Box<dyn Seams<'d> + 'd>,
     ) -> Self {
-        Self::unstarted(assets, files, additions, learn_clock, clock, on_error, seams)
-            .started(super::upkeep::Start::default())
+        Self::unstarted(assets, files, additions, learn_clock, clock, on_error).started(super::upkeep::Start::default())
     }
 
     /// As [Engines::new], for [Engines::started] to start.
@@ -217,14 +213,12 @@ impl<'d> Engines<'d> {
         learn_clock: Arc<dyn LearnClock>,
         clock: Rc<Clock>,
         on_error: OnError,
-        seams: Box<dyn Seams<'d> + 'd>,
     ) -> Self {
         let learner = Learner::new(files.clone(), learn_clock, on_error.clone());
         let lexicon = Lexicon::new(assets.clone(), files, additions, on_error);
         let parts = Parts::new(assets, lexicon, learner, clock);
         Engines {
             parts,
-            seams,
             settings: EngineSettings::default(),
             own_keys: None,
             pinyin_field: false,
@@ -382,7 +376,7 @@ impl<'d> Engines<'d> {
             im::SHUANGPIN => Some(&mut self.shuangpin),
             _ => self.tables.get_mut(im),
         };
-        let maker = Maker { settings: &self.settings, parts: &self.parts, seams: self.seams.as_ref() };
+        let maker = Maker { settings: &self.settings, parts: &self.parts };
         (pair, Board { desk: &mut self.desk, maker, wrote: Some(&self.wrote_last) })
     }
 

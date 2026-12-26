@@ -7,7 +7,6 @@
 
 use youmo_engine::reading::ReadingStyle;
 
-use crate::floating::coerce_in;
 use crate::pieces::cluster_bounds;
 use crate::text::code_points;
 
@@ -30,23 +29,6 @@ const BAR_SHARE: f32 = 0.5;
 pub const BAR_LEAST: usize = 5;
 // English's words in as many, as Gboard has them
 const ENGLISH_SLOTS: i32 = 3;
-
-/// A hint's reading (候选词注音 off) as large as fits above the characters, [READING_SCALE] at most, `floor` at least; the
-/// bar keeps its height.
-pub fn hint_size(text_size: f32, room: f32, line: f32, floor: f32) -> f32 {
-    let most = text_size * READING_SCALE;
-    coerce_in(room / line, floor.min(most), most)
-}
-
-/// A handwritten character's readings: [READING_SCALE] where they fit, else smaller down to `floor` (the candidate
-/// widened); 0: never smaller.
-pub fn readings_size(text_size: f32, char_width: f32, width: f32, floor: f32) -> f32 {
-    let most = text_size * READING_SCALE;
-    if width <= char_width || floor <= 0.0 {
-        return most;
-    }
-    coerce_in(most * char_width / width, floor.min(most), most)
-}
 
 /// `percent`: the theme's `bar height=`, 80–140; a readings line is added after.
 pub fn height_dp(text_sp: i32, reading: ReadingStyle, percent: f64) -> i32 {
@@ -374,6 +356,18 @@ mod tests {
 
     fn fit(most: usize, total: usize) -> Fit {
         Fit { width: 1000, trailing: 1, least: 0, english: false, listed: total, total: Some(total), fills: true, most }
+    }
+
+    // Swift's own copies, beside its ReadingLine
+    #[test]
+    fn swift_has_the_same_reading_sizes() {
+        let face =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../ios/Keyboard/CandidateFace.swift"))
+                .unwrap();
+        let sizes = [("readingScale", READING_SCALE), ("readingLine", READING_LINE), ("hintFloor", HINT_FLOOR_SP)];
+        for (name, v) in sizes {
+            assert!(face.contains(&format!("{name}: CGFloat = {v}")), "{name}");
+        }
     }
 
     #[test]
