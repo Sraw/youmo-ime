@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The scroll lists the user set, by category (ime-core's `ScrollListStore`): [HEADER] then `category<TAB>kind|text…`
-//! lines, kind `t` a text, `r` one typed as it is (不转中文标点), `c` a command's key, escaped as the swipes' are. Apart
-//! from `key_lists`, whose items are plain texts cut to its 16 by any older version's save.
+//! lines, kind `t` a text, `r` one typed as it is (不转中文标点), `v` one of variables (使用变量), `c` a command's key,
+//! escaped as the swipes' are. Apart from `key_lists`, whose items are plain texts cut to its 16 by any older version's save.
 
 use std::collections::HashSet;
 
@@ -11,18 +11,22 @@ use youmo_scene::keys::scroll_defaults::{self, MERGED, ScrollItem};
 use youmo_scene::kt::{OBuild, OMap, oget, oput};
 use youmo_scene::skin::text::lines;
 
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::keys::scroll_lists;
 
 use crate::key_lists::{ItemMark, clip, is_blank, rejects, trim_end, trimmed, version_of};
 use crate::shortcut::{Group, KeyCommand, escape, unescape};
 
 pub const HEADER: &str = "@1";
+/// Where an item is of variables, which 0.8.0 and before have no kind for: they show the defaults and keep the text.
+const HEADER_VARIABLES: &str = "@2";
 
 /// More than a long press's 16: the list scrolls, and the address one has 13 already.
 pub const MAX_ITEMS: usize = 24;
 
 const TEXT: &str = "t|";
 const AS_IS: &str = "r|";
+const VARIABLES: &str = "v|";
 const COMMAND: &str = "c|";
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -99,12 +103,14 @@ impl ScrollListStore {
         if let Some(text) = &self.newer {
             return text.clone();
         }
-        let mut out = String::from(HEADER);
+        let variables = self.lists.iter().flat_map(|(_, l)| l).any(|i| matches!(i, ScrollItem::Variables(_)));
+        let mut out = String::from(if variables { HEADER_VARIABLES } else { HEADER });
         for (id, items) in &self.lists {
             out += &format!("\n{}", escape(id));
             for item in items {
                 let (kind, text) = match item {
                     ScrollItem::Text { text, as_is } => (if *as_is { AS_IS } else { TEXT }, text),
+                    ScrollItem::Variables(text) => (VARIABLES, text),
                     ScrollItem::Command(key) => (COMMAND, key),
                 };
                 out += &format!("\t{kind}{}", escape(text));
@@ -119,7 +125,7 @@ impl ScrollListStore {
         let Some(version) = lines.next().and_then(|l| version_of(trim_end(l))) else {
             return Self::default();
         };
-        if version > 1 {
+        if version > 2 {
             return Self { newer: Some(text.into()), ..Default::default() };
         }
         let mut lists = OBuild::new();
@@ -139,7 +145,7 @@ impl ScrollListStore {
 /// Only the commands of a swipe's list a tap can run: no 划动选择, no strokes.
 pub fn offered(item: &ScrollItem) -> bool {
     match item {
-        ScrollItem::Text { .. } => true,
+        ScrollItem::Text { .. } | ScrollItem::Variables(_) => true,
         ScrollItem::Command(key) => {
             KeyCommand::of_key(key).is_some_and(|c| c.group() != Group::Stroke && c != KeyCommand::SwipeSelect)
         }
@@ -162,7 +168,7 @@ const EDITOR_COMMAND: char = '\u{0}';
 /// As `PopupEditor` holds it: a text as itself, a command marked off from any text.
 pub fn editor_item(item: &ScrollItem) -> String {
     match item {
-        ScrollItem::Text { text, .. } => text.clone(),
+        ScrollItem::Text { text, .. } | ScrollItem::Variables(text) => text.clone(),
         ScrollItem::Command(key) => format!("{EDITOR_COMMAND}{key}"),
     }
 }
@@ -174,24 +180,42 @@ pub fn command_in(editor_item: &str) -> Option<&str> {
 
 /// `items`' editor strings and their marks, for `PopupEditor::new(…, MAX_ITEMS)`.
 pub fn editing(items: &[ScrollItem]) -> (Vec<String>, Vec<(String, ItemMark)>) {
-    let marks = items
-        .iter()
-        .filter(|i| matches!(i, ScrollItem::Text { as_is: true, .. }))
-        .map(|i| (editor_item(i), ItemMark::AsIs))
-        .collect();
+    let marks = items.iter().filter_map(|i| Some((editor_item(i), mark_of(i)?))).collect();
     (items.iter().map(editor_item).collect(), marks)
 }
 
-/// Back from the editor: `ItemMark::AsIs` is the one mark a scroll list keeps.
+pub fn mark_of(item: &ScrollItem) -> Option<ItemMark> {
+    match item {
+        ScrollItem::Text { as_is: true, .. } => Some(ItemMark::AsIs),
+        ScrollItem::Variables(_) => Some(ItemMark::Variables),
+        _ => None,
+    }
+}
+
+/// `items` as the column shows and types them at `now`; one with no value there (a cut text's) shows nothing.
+pub fn filled(items: &[ScrollItem], now: &Now) -> Vec<ScrollItem> {
+    let fill = |item: &ScrollItem| match item {
+        ScrollItem::Variables(t) => ScrollItem::Text { text: TextVariables::expand(t, now), as_is: true },
+        other => other.clone(),
+    };
+    items.iter().map(fill).collect()
+}
+
+/// Back from the editor: `ItemMark::AsIs` and `ItemMark::Variables` are the marks a scroll list keeps, the latter only
+/// where it fills something in.
 pub fn edited(items: &[String], marks: &[(String, ItemMark)]) -> Vec<ScrollItem> {
     items
         .iter()
         .map(|item| match command_in(item) {
             Some(key) => ScrollItem::Command(key.into()),
-            None => ScrollItem::Text {
-                text: item.clone(),
-                as_is: marks.iter().any(|(t, m)| t == item && *m == ItemMark::AsIs),
-            },
+            None => {
+                let mark = marks.iter().find(|(t, _)| t == item).map(|(_, m)| *m);
+                if mark == Some(ItemMark::Variables) && TextVariables::fills_in(item) {
+                    ScrollItem::Variables(item.clone())
+                } else {
+                    ScrollItem::Text { text: item.clone(), as_is: mark == Some(ItemMark::AsIs) }
+                }
+            }
         })
         .collect()
 }
@@ -202,6 +226,8 @@ fn item_of(stored: &str) -> Option<ScrollItem> {
         Some(text(t, false))
     } else if let Some(t) = stored.strip_prefix(AS_IS) {
         Some(text(t, true))
+    } else if let Some(t) = stored.strip_prefix(VARIABLES) {
+        Some(ScrollItem::Variables(unescape(t)))
     } else {
         stored.strip_prefix(COMMAND).map(|key| ScrollItem::Command(unescape(key)))
     }
@@ -213,13 +239,24 @@ fn cleaned(items: Vec<ScrollItem>) -> Vec<ScrollItem> {
     let mut shown = 0;
     let clipped = items.into_iter().map(|item| match item {
         ScrollItem::Text { text, as_is } => ScrollItem::Text { text: clip(&text, None).into(), as_is },
+        ScrollItem::Variables(text) => {
+            let text = clip(&text, Some(ItemMark::Variables));
+            // one cut short of its variable types itself, as any text
+            if TextVariables::fills_in(text) {
+                ScrollItem::Variables(text.into())
+            } else {
+                ScrollItem::Text { text: clip(text, None).into(), as_is: false }
+            }
+        }
         command => command,
     });
     clipped
         .filter(|item| {
             // a text `copy` and the command copy are two
             let (good, key) = match item {
-                ScrollItem::Text { text, .. } => (!is_blank(text) && !rejects(text), (false, text.clone())),
+                ScrollItem::Text { text, .. } | ScrollItem::Variables(text) => {
+                    (!is_blank(text) && !rejects(text), (false, text.clone()))
+                }
                 ScrollItem::Command(key) => (!is_blank(key), (true, key.clone())),
             };
             if !good || !seen.insert(key) {

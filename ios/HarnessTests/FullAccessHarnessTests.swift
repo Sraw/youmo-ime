@@ -14,6 +14,13 @@ final class FullAccessHarnessTests: HarnessCase {
         for f in all where !f.hasDirectoryPath && f.lastPathComponent != "text.youmopack" && !f.pathComponents.contains("engine") {
             try FileManager.default.setAttributes([.posixPermissions: writable ? 0o644 : 0o444], ofItemAtPath: f.path)
         }
+        guard !writable else { return }
+        // iOS ends the keyboard as the switch is turned, so its log is never still open to write; the same directory
+        // opened again is left as it is, hence another between
+        let other = FileManager.default.temporaryDirectory.appendingPathComponent("journal-other")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        journalOpen(dir: other.path, keyboard: true, verbose: false)
+        Journal.open(keyboard: true)
     }
 
     private func files() -> Set<String> {
@@ -380,6 +387,38 @@ final class FullAccessHarnessTests: HarnessCase {
             let kept = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'emoji-0-' AND label == %@", used)).firstMatch
             XCTAssertFalse(kept.waitForExistence(timeout: 2))
         }
+    }
+
+    /// ＋添加 and an entry's 删除 say why not, and the entry stays; the symbol panel's lock holds for now and says so.
+    // @Uat("SET-24", "QU-331", "QU-332", "PAN-190")
+    func testQuickPhrasesSayWhy() throws {
+        try launch()
+        let book = try QuickPhrases(host: XCTUnwrap(ClipStore.host))
+        let mine = QuickPhrase(key: "yi", content: "甲甲", note: "", folder: "")
+        _ = try book.put(old: nil, phrase: mine, now: ClipStore.now)
+        h.hide()
+        try group(writable: false)
+        h.fullAccess = false
+        h.show()
+        UIPasteboard.general.string = "别处复制的"
+        idleBar()
+        h.controller.panels.act("quick_input")
+        hold(candidate("甲甲"))
+        app.buttons["menu-删除"].tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, FullAccess.deleting)
+        XCTAssertTrue(candidate("甲甲").exists)
+        candidate("＋添加").tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, FullAccess.adding)
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["key-lock"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-lock"].tap()
+        h.advance(0.5)
+        XCTAssertTrue(app.staticTexts["notice"].label.contains(FullAccess.unkept), app.staticTexts["notice"].label)
+        app.buttons["category-ascii"].tap()
+        for _ in 0..<2 { app.buttons["symbol-@"].tap() }
+        XCTAssertEqual(fieldText(), "@@")
+        XCTAssertEqual(try book.list().entries, [mine])
+        XCTAssertEqual(h.settings.writtenWithout, [], "the group's settings")
     }
 
     /// A symbol used is not kept in 最近.

@@ -7,7 +7,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { SceneSize, SceneTheme, TouchAct, TouchPoint } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
-import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
+import { Box, KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { Clock } from '../../../main/ets/ime/Touches';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
@@ -122,7 +122,7 @@ function heardRun(): void {
   }
 }
 
-function realWait(ms: number): Promise<void> {
+export function realWait(ms: number): Promise<void> {
   return new Promise<void>((done: () => void) => {
     setTimeout(done, ms);
   });
@@ -139,7 +139,8 @@ class PageRecord implements ActsView {
   built: (scene: Scene) => void = () => {
     this.builds++;
   };
-  draw: () => void = () => {};
+  draw: (around?: Box) => void = () => {};
+  bare: () => boolean = () => true;
   drawPops: () => void = () => {};
   clearPop: () => void = () => {};
   trail: (line: number[]) => void = () => {};

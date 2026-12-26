@@ -1223,6 +1223,7 @@ impl<'d> PinyinSession<'d> {
             };
             return self.commit(&u16s(&c.text), &words);
         }
+        let c = self.filled_now(c);
         if self.mark().is_some() {
             return self.pick_marked(&c);
         }
@@ -1262,6 +1263,30 @@ impl<'d> PinyinSession<'d> {
         };
         let words = self.piece_words();
         self.commit(&text, &words)
+    }
+
+    /// The variables text [c] was filled in from: a custom phrase, or a built-in one beside a word.
+    fn template_of(&self, c: &Cand) -> Option<String> {
+        if self.predicting || !c.words.contains(&NO_WORD) || self.last_read.common.contains_key(&c.text) {
+            return None;
+        }
+        match self.last_read.placed.get(&c.text) {
+            Some(p) => p.template().map(str::to_string),
+            None => self.p.clock.template(&c.text),
+        }
+    }
+
+    // [c] saying what it says now, still the phrase to what asks of its text
+    fn filled_now(&mut self, c: Cand) -> Cand {
+        let Some(text) = self.template_of(&c).and_then(|t| self.p.clock.typed(&t)).filter(|t| *t != c.text) else {
+            return c;
+        };
+        if let Some(p) = self.last_read.placed.get(&c.text).cloned() {
+            self.last_read.placed.insert(text.clone(), p);
+        } else if let Some(h) = self.last_read.aside.get(&c.text).cloned() {
+            self.last_read.aside.insert(text.clone(), h);
+        }
+        Rc::new(Candidate { text, ..(*c).clone() })
     }
 
     // [c] over all the keys the sentence shown reads its syllables by, a reading ending before a key pressed twice, left
@@ -2292,6 +2317,11 @@ impl Session for PinyinSession<'_> {
         let text = u16s(&c.text);
         (!self.predicting && self.last_read.aside.contains_key(&c.text) && is_one_han(&text))
             .then(|| self.picked_text())
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.sync();
+        self.template_of(&self.at(index)?)
     }
 
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {

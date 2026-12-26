@@ -6,7 +6,7 @@ import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@ki
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
-import { AddressOffer, AddressRead, AsideSince, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, handwritingWritable, tempMode, InputMethods, KeyReply, KeyTap, LearnedItem,
+import { AddressOffer, AddressRead, AddressStrip, AsideSince, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, LiveWord, handwritingWritable, tempMode, InputMethods, KeyReply, KeyTap, LearnedItem,
   FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
@@ -53,6 +53,7 @@ import { keypadKey, oneCharacter, semicolonKey } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolPrefs, SymbolStore } from './Symbols';
+import { NOW } from './LiveVariables';
 import { Clock } from './Touches';
 import { Aside, Piece } from './VoiceLost';
 import { CHANGED_MS } from './VoiceWait';
@@ -187,6 +188,8 @@ export class Shown {
   // the clipboard is over the keys
   @Trace clipboard: boolean = false;
   @Trace candidates: string[] = [];
+  // those of variables, with what each says now
+  live: LiveWord[] = [];
   // beside each candidate (a table's keys still to press), as many or none at all
   @Trace hints: string[] = [];
   @Trace readings: string[][] = [];
@@ -1179,7 +1182,7 @@ export class Typing {
     if (act === 'commit') {
       Typing.pick(held.index, held.text);
     } else if (act === 'copy') {
-      Typing.copy(phrase.content);
+      Typing.copy(Typing.candidateNow(held.index) ?? phrase.content);
     } else if (act === 'edit') {
       Typing.openApp(PHRASES_PAGE, { 'key': phrase.key, 'phrase': phrase.content, 'note': phrase.note });
     } else {
@@ -2494,6 +2497,8 @@ export class Typing {
     if (marks.length === 0) {
       return;
     }
+    NOW.listed();
+    Typing.shown.live = [];
     Typing.shown.candidates = marks;
     Typing.shown.hints = [];
     Typing.shown.readings = [];
@@ -2530,17 +2535,27 @@ export class Typing {
   /** The whole list's candidates from the from-th (the expanded grid); none without an engine. */
   static candidatesFrom(from: number, count: number): CandidatePage {
     if (Typing.marking()) {
-      return { words: Typing.marks.shown().slice(from, from + count), readings: [], hints: [] };
+      return { words: Typing.marks.shown().slice(from, from + count), readings: [], hints: [], live: [] };
     }
     const engine = Typing.shownBy();
     if (engine === undefined) {
-      return { words: [], readings: [], hints: [] };
+      return { words: [], readings: [], hints: [], live: [] };
     }
     try {
       return engine.candidatesRead(from, count);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'candidates: %{public}s', messageOf(e));
-      return { words: [], readings: [], hints: [] };
+      return { words: [], readings: [], hints: [], live: [] };
+    }
+  }
+
+  /** What a candidate of variables says now, by its place in the whole list; null for another. */
+  static candidateNow(index: number): string | null {
+    try {
+      return Typing.shownBy()?.candidateNow(index) ?? null;
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'candidate now: %{public}s', messageOf(e));
+      return null;
     }
   }
 
@@ -2652,6 +2667,8 @@ export class Typing {
     Typing.shown.corrected = reply === undefined ? [] : reply.corrected;
     Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
+    NOW.listed();
+    Typing.shown.live = reply === undefined ? [] : reply.live;
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;
     Typing.shown.hints = reply === undefined ? [] : reply.hints;
     Typing.shown.readings = reply === undefined ? [] : reply.readings;

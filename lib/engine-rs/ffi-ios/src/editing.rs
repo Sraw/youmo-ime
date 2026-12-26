@@ -43,6 +43,9 @@ mod typed_words;
 
 /// For this long after an edit, or a field's start, what the app tells may still be from before it.
 pub const TOLD_WITHIN_MS: i64 = 500;
+/// And for so much longer by each Backspace of a run: an app takes them one at a time, a millisecond or two each on the
+/// simulator, and tells of them after the last.
+pub const PRESS_MS: i64 = 4;
 /// An app that has not spoken against a write for this long took it: ordinary fields never tell of one they take.
 pub const SILENT_MS: i64 = 60;
 /// Backspace takes back a word the app was only silent about no later than this: many fields say nothing of a word they
@@ -306,6 +309,8 @@ pub struct Editing {
     starting: bool,
     /// Till then an edit the app has not told of may still change the field under a new one.
     unsure_until: i64,
+    /// The Backspaces of the last run, sent at once.
+    pressed: u32,
     /// How many code units before the cursor are the engine's, once the app tells [Editing::claim].
     own: usize,
     claim: Option<Claim>,
@@ -369,6 +374,7 @@ impl Editing {
             shown: Context::default(),
             starting: true,
             unsure_until: i64::MIN,
+            pressed: 0,
             own: 0,
             claim: None,
             believed: 0,
@@ -403,6 +409,7 @@ impl Editing {
         self.silence = Silence::Taken;
         self.last = Last::Text;
         self.edited_at = (self.session.clock)();
+        self.pressed = 0;
         self.unsure_until = self.edited_at + TOLD_WITHIN_MS;
         self.session.pairs.forget();
     }
@@ -423,6 +430,11 @@ impl Editing {
     /// The last news let go of a step over a quote's closer by its opener: the engine's count is to start anew.
     pub fn quote_left_open(&self) -> bool {
         self.session.quote_left_open()
+    }
+
+    /// The last [presses] Backspaces went at once.
+    pub fn ran(&mut self, presses: u32) {
+        self.pressed = presses;
     }
 
     /// Whether [news] is of the user's or the app's doing, too late for an answer to the keyboard's own edits, whatever the
@@ -1066,6 +1078,7 @@ impl Editing {
         self.heard = false;
         self.last = last;
         self.edited_at = (self.session.clock)();
+        self.pressed = 0;
     }
 
     fn made(&mut self) -> Vec<Write> {
@@ -1073,7 +1086,7 @@ impl Editing {
     }
 
     fn fresh(&mut self) -> bool {
-        (self.session.clock)() - self.edited_at <= TOLD_WITHIN_MS
+        (self.session.clock)() - self.edited_at <= TOLD_WITHIN_MS + i64::from(self.pressed) * PRESS_MS
     }
 
     /// The field as the edits leave it.

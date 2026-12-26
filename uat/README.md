@@ -203,20 +203,139 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | 只能在设备上 | 模拟器 | 不写 `needs=` | 真窗口和 insets、系统界面（向导、输入法选择框、导航栏、TalkBack）、麦克风、真实体键盘、安装/升级/降级、杀进程、转屏和切应用、锁屏、内存和堆 |
 | 冒烟 | 模拟器，另有 JVM 断言 | 不写 `needs=`，`.md` 有 **JVM** 行并写"设备上留作冒烟" | 每区一条胶水最重的 |
 
-搬到模拟器时（2026-11）设备上跑的是下面这些（redroid 上的 33 条，加上原来单独在模拟器上跑的实体键盘 17 条），之后只零星补过几条（PAN-35、T9-71）。这张表不是全部：之后的用例 JVM 断言什么、设备上还看什么写在各条的 **JVM** 行，现在的条数见下面「现在共 2207 条（P0 241、P1 1677、P2 289）：模拟器上跑 391 条（其中 307 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1816 条（JVM 1191、发版时 40、真机或手工 262、语音 30、增强语音 7、没有语音包 2、鸿蒙 180、iOS 的 XCUITest 36、iOS 的 harness 25、鸿蒙的 harness 43）。
+搬到模拟器时（2026-11）设备上跑的是下面这些（redroid 上的 33 条，加上原来单独在模拟器上跑的实体键盘 17 条），之后只零星补过几条（PAN-35、T9-71）。这张表不是全部：之后的用例 JVM 断言什么、设备上还看什么写在各条的 **JVM** 行，现在的条数见下面「现在共 … 条」一行。
 
-共用 338（P0 25）：预期全由三个平台都跑的 Rust 代码定，那里有测试断言，每个平台不用再各验一遍。规则共用、平台各有一段 458（P0 85）：规则也在那里断言，平台只差自己那一段（点按、输入框、页面），算在下表里。
+| 类 | 用例 |
+|---|---|
+| 只能在设备上（17） | KB-31、LC-01、LC-02、LC-03、LC-08、LC-10、LC-11、LC-13、PR-34、PY-96、SET-01、SET-09、ST-09、ST-26、ST-39、TB-22、TB-41 |
+| 冒烟（13） | KB-01、PY-01、T9-02、EN-02、HW-03、TBL-01、TB-08、PR-03、PR-10、LS-03、QU-01、WD-03、ST-29 |
+| JVM 断言了一部分、设备上照跑（10） | EN-19、TB-23、WD-37、WD-39、WD-42、T9-60、T9-71、PY-109、ST-48、PAN-35 |
+| 实体键盘（17） | HK-01、HK-03、HK-03c、HK-03d、HK-17、HK-24、HK-29、HK-35、HK-36、HK-37、HK-39、HK-40、HK-41、HK-42、HK-43、HK-44、HK-45 |
+
+新用例先想能不能在 JVM 上断言；只有落在"只能在设备上"那几类的才写设备脚本。一条既有引擎半又有界面半时两半各写一个测试，
+不因为"界面那半 JVM 没断言"把整条留在设备上。
+这十条 JVM 上有测试，剩下的那半还在设备上：EN-19 的打字结果（「hello 」「abc hello 」、退格、逗号）JVM 上断言，设备上只看候选栏不出联想词；TB-23 的 Robolectric 转屏不重排已显示的悬浮键盘，JVM 上是转屏后新起的键盘读回位置。WD-37 的读完前不能导入导出 JVM 上断言，设备上走系统的文件选择器、真的导入导出文件；WD-39、WD-42（常用词）的排序和确认框 JVM 上断言，设备上从真的文件选择器导入、导出，看真引擎的候选。T9-60（注音九键）、PY-109（大千）的键盘排列和引擎 JVM 上断言，设备上看真引擎、真数据打出的码行和候选；ST-48（浮条）的出现、位置和触摸区 JVM 上断言，设备上看真窗口里应用的输入框排到哪里、浮条能不能点。PAN-35（数字框打 -）的键盘和发出的键 JVM 上断言，设备上看真的网页框和 EditText 收没收到。T9-71（一个字的文字像键角小字）的画法 JVM 上断言，设备上经设置页真的设好，量真字体画出的墨迹。原先还没搬的 EN-11、PY-87、T9-31 已于 2026-10-31 整条搬到 JVM。ST-26（动画）和 LC-10（引擎重启）要在 main 代码里加口子（IdleUi/InputWindowManager 的动画、HostDaemon 的引擎工厂）才能上 JVM，先算在"只能在设备上"。
+
+平时模拟器跑这些；发版时（`UAT_BUILD=release`）再加上面 `release,scripted:` 的三条大词库用例，`jvm` 的 run 文件也要绿。
+
+## 自动跑（模拟器）
+
+`uat/tools/uat.py` 在 Android 模拟器上照用例操作、读回结果；用例脚本在 `uat/scripts/<文件名>.py`，一个 .md 一个，
+**.md 仍是准绳**：脚本照前提/操作/预期做，做不到就记"阻塞"并写原因，不放宽预期。每条用例都要有脚本：.md 里有、
+脚本里没有的编号，跑的时候记 **阻塞「没有脚本」**，不会从结果里消失。合并过的长用例在每一段前用 `d.step("…")` 起名，
+失败或阻塞时结果写"「那一段」这一步：……"。
+
+有些用例有自己的地方跑，用 `needs=` 标出来；在模拟器上它们不跑、不先重置，结果里不算"跳过"，单列在
+**「在别处跑」**一节（汇总写"另有在别处跑 N 条，不计入"）：
+
+| `needs=` | 在哪跑 | 例子 |
+|---|---|---|
+| `voice:…` | 导入了语音包的 debug 包（默认就是；`--no-voice` 时、发布包上在别处跑：发布包没有片段麦克风） | 12 语音、PR-110 |
+| `voicefun:…` | 导入了增强语音包的 debug 包（`uat.py run --voice-fun`）；这时基础语音包的 `voice:` 用例在别处跑，`voice,either:` 的两种包上都跑 | VO-60、VO-61、VO-64、VO-73–VO-76（either：VO-71、VO-72、VO-77） |
+| `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
+| `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、TBL-43、TBL-103、TBL-110、QU-20、ST-82、ST-85、TB-76、ST-226、ST-229、SET-16、ST-264、LC-39、SET-17、SET-42、SET-43、SET-29、SET-30、SET-31、SET-33、SET-34、SET-35、PR-75、PR-85、PR-87、ST-561 |
+| `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
+| `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252、ST-262、ST-263、KB-142、TB-88、TB-89、ST-25、MN-42、TBL-81、PR-05、TB-92、PR-79、PR-81、PR-82、PR-83、PR-86、PR-89、SP-90、SP-91、SP-92、PY-183、TBL-88、PAN-44、ST-261、ST-265、ST-266、LC-40、HK-54、TB-324、ST-410、ST-480、ST-481、ST-482、ST-483、ST-484、ST-485、ST-486、ST-487、ST-488、ST-532、ST-560、TB-401、SET-45、SET-46 |
+| `ios:…` | iOS 的 XCUITest 和单测（`ios/tools/sim-test.sh`，.md 的 **iOS** 行写是哪几个）：用 `IosDriver` 的步骤做不到的 iOS 自己的用例，`platforms="ios"` | PAN-60、PY-200、TB-110 |
+| `jvm:<测试>` | JVM 上的测试（.md 有 **JVM** 行、脚本里没有这条的，`uat.py` 自动按 jvm 算，测试名从 `@Uat` 读；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29` 的 Robolectric，`:lib:ime-eval:uatTest` 的引擎回放，`:lib:ime-core:test`，`:lib:engine-binding:test`，`:lib:keyboard-scene:jvmTest`，和 lib/engine-rs 的 `cargo test`），`uat.py jvm` 记录 | T9-01、PAN-09、ST-01、MN-20 |
+
+`skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
+
+### 共用的和平台自己的
+
+打出什么字、候选怎么排、手势认成什么、设置存成什么，三个平台用的是同一份 Rust 代码。这样的用例算**共用**，不算安卓的；
+平台之间只比各自要做的那一段。每条用例是下面四种之一：
+
+| 种类 | 怎么认 | 每个平台还要做什么 |
+|---|---|---|
+| 共用 | **预期** 里的每一句都由三个平台都跑的代码定，而且那里有测试断言它。标题写成 `### PY-02 [P0] [共用] 整句` | 不用再做 |
+| 规则共用，平台各有一段 | 那里有测试标了这条的 `@Uat`，但 **预期** 里还有要平台自己做到的：点按送没送到、输入框里真的变没变、键盘和页面上写没写、画没画，这是哪种输入框（密码、网址、不记录）认没认对。标题不加记号 | 各自验自己那一段 |
+| 平台自己的 | 没有共用的测试标它 | 每个有这个功能的平台各自验整条 |
+| 没有这个功能 | `uat/platforms.tsv` 里写着哪个平台没有、为什么 | 不算缺 |
+
+- "三个平台都跑的代码"指 `lib/engine-rs` 里的 backup、board、core、dict、host、kernel、pack、replay、scene、settings、voice、zip
+  （iPhone 没有语音输入，不用 voice），测试写 `// @Uat("…")`；还有 `:lib:ime-eval:uatTest`，它用真数据跑同一个 Rust 引擎和宿主。
+- 只有 ffi、ffi-ohos、voice-ohos、ffi-ios、typist、themes、kept 的测试标着的用例，不算那个平台断言过：它们测的是接口，走不到平台的代码，
+  表里另列「只测了接口」，仍在「还缺」里。
+- 只在安卓的壳里断言的（Robolectric、`KeyboardHarness` 配假引擎）不算共用，看着再像规则也不算：给那条规则在 Rust 里补一个小测试，三个平台就都有了。
+- 平台自己那一段验过没有，看两处：那个平台自己的测试标了这条的 `@Uat`（安卓的 JVM 测试、鸿蒙的 harness、iOS 的 XCTest 和 XCUITest），
+  或者脚本的 `platforms=` 里有它、在它上面真的跑。**iOS** 行只写了测试名的，不表示每一步都断言了，盖住哪几步看那个测试。手工的（`manual:`）、没有脚本的、发版时手动的都不算验过。
+  平台自己的脚本另有编号，盖住安卓哪几条写在 `case(…, covers="TB-08 TB-70")` 里，那几条就算那个平台验过：只写脚本真的断言了其中一段的，
+  新写的在那条用例的 **鸿蒙**（**iOS**）行里说明没盖住哪几步；没有这样一行的，盖住多少看那个脚本。
+- 只有一个平台有的用例，脚本写 `platforms="harmony"` 或 `"ios"`；安卓独有的写进 `platforms.tsv` 的另外两个平台。
+- 功能在一个平台上做出来了，把它从 `platforms.tsv` 拿掉，它就变成那个平台还缺的。
+- 还没做的，原因里写缺口的号（`P9`），`lib/engine-rs/platforms/platforms.tsv` 里要有它那一行；补上以后两处一起删，漏了一处 `cargo test -p youmo-platforms` 就报错。
+- 「还缺」的条数只许减少：`uat.py` 的 `UNSHOWN` 记着每个平台现在几条，多了 `uat.py counts` 就报错，少了要把数字改小。所以新加的用例在三个平台上都要有测试，或者在 `platforms.tsv` 里写明为什么没有。
+
+`uat.py counts`（CI 跑）守着这些：标了 `[共用]` 却没有共用的测试标它、`platforms.tsv` 里写了没有的用例、脚本说在一个平台跑而
+`platforms.tsv` 说它没有、标了 `[共用]` 而 `platforms.tsv` 说有两个平台没有（那是一个平台独有的），都报成问题。`uat.py counts --gaps android|harmony|ios` 按 P0、P1、P2 列出一个平台还缺的。
+
+### 三个平台
+
+脚本对设备只经驱动接口 `Driver` 做事（`uat.py` 的 `DRIVER_STEPS`：点键 `type`/`press`/`space`、读候选 `cands`、选词 `pick`、
+码行 `preedit`、框里的字 `field_text`/`expect_field`、`clear`、`shot`、打开测试页的框 `open_field`、`step`）。Android 的驱动是
+`Device`（adb + Dumper）；`IosDriver` 是 XCUITest 命令循环（`ios/UITests/UatLoop.swift`，命令和回答经文件 `<n>.cmd`/`<n>.out`），
+键、候选、输入框只按无障碍 id 找（`key-<键>`、`cand-<序号>`、`field`、`preedit`），每条用例前重开 App、清掉学到的词；
+`HarmonyDriver` 用 `hdc shell`：`uitest uiInput click` 点、`uitest dumpLayout` 读候选（`cand-<序号>`）、码行（`preedit`）和 App 页的框
+（`try-lines`）；键盘是一块画布，没有逐键的节点，键的位置读键盘自己写进 hilog 的 `key <id>=左,上,右,下`（画布 `keyboard` 里的像素，
+每换一次布局写一遍），每条用例前清掉 App 的数据、重开 App、点框、`ime -s` 切到我们的输入法。清数据分两步：`bm clean -d` 清 App 和键盘自己的沙箱；
+学到的词和设置在数据组里，`bm clean` 不清，由 debug 包自己清（`aa start … --ps uat reset`，`UatReset.ets`），只留文字包。release 包不认这个参数，用例记"阻塞"。
+
+iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄一台自己的模拟器，再
+`uat.py run --platform ios --sim <名字> [--pack <文字包>]`（不写 `--pack` 就用 `app/build/packs/` 里最新的；不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
+（B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-小鹤双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
+
+鸿蒙上跑：给用户的包自带文字包（一个单独的模块，HSP），所以主要的一轮用自带文字包的包；不带的只是开发包，另跑一轮，只跑六条。两轮都要这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。
+
+```sh
+# 主要的一轮：文字包要发布密钥签的（发布的那个文件）；先装 HAP，再装 HSP，反过来盖在旧版上会失败
+TEXT_PACK=<文字包的完整路径> UAT=1 YOUMO_OHOS_PROFILE=agc-debug harmony/tools/build-hap.sh
+hdc uninstall io.github.sraw.youmo
+hdc install -r harmony/entry/build/default/outputs/default/entry-default-signed.hap
+hdc install -r harmony/textpack/build/default/outputs/default/textpack-default-signed.hsp
+hdc shell ime -e io.github.sraw.youmo -f
+HARMONY_TEXT_PACK=<同一个文字包> uat.py run --platform harmony [--hdc <serial>]
+# 不带文字包的一轮：先卸掉，免得上一轮的文字包模块留着；只装 HAP
+UAT=1 YOUMO_OHOS_PROFILE=agc-debug harmony/tools/build-hap.sh
+hdc uninstall io.github.sraw.youmo
+hdc install -r harmony/entry/build/default/outputs/default/entry-default-signed.hap
+hdc shell ime -e io.github.sraw.youmo -f
+HARMONY_TEXT_PACK=<文字包> uat.py run --platform harmony --ids SET-18,SET-19,SET-20,SET-21,SET-22,ST-380 [--hdc <serial>]
+```
+
+装错了包的用例记"阻塞"，写明要哪一种：主要的一轮里 SET-18 到 SET-22 阻塞是正常的（ST-380 两轮都跑：两步和三步各看一遍），SET-41、SET-44 阻塞就是 HSP 没装上。`HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）是用例自己导入的那个：不带文字包的包没有能用的文字包时（第一条用例，或上一条删了它），驱动把它放进「下载」，点「导入文字包」选它；自带的包上 SET-44 拿它试，要和自带的同一版。
+
+手工的几条另要这些包（除了 SET-46 都用 `YOUMO_OHOS_PROFILE=agc-debug`，不用 `UAT=1`）。`packTextPack` 先删掉 `app/build/packs/` 里别的文字包，先把这一版的那个复制到别处，`TEXT_PACK` 指那一份；每编一个包，HAP 和 HSP 都写在同一个地方，编下一个之前先把这两个文件复制出来：
+- SET-42：0.7.3 和这一版，装法写在用例里。
+- SET-43：测试包编的时候加 `YOUMO_OHOS_FEATURES=youmo-pack/test-key`（认测试密钥，不给人用），`TEXT_PACK` 照旧。更新的文字包：把 `app/packs.properties` 的 `text.version` 加 1，`YOUMO_PACK_KEY= ./gradlew :app:packTextPack`（空的就用测试密钥签），再把数字改回去；`app/build/packs/` 里出来的那个也挪到别处，不然下一轮会拿它当最新的。坏的：`head -c 1048576 <它> > cut.youmopack`。用 `hdc file send` 放进手机的「下载」。
+- SET-45：乙就是 SET-43 的测试包。甲：把 `text.version`、`text.format` 都加 1，照上面打出文字包，趁数字没改回去再编一个同样的测试包（`TEXT_PACK` 还是复制出来的这一版的），然后改回去。
+- SET-46：给 `TEXT_PACK`，不写 `YOUMO_OHOS_PROFILE`（没有数据组），先卸再装。
+鸿蒙键盘还没有的基线照 iOS 记"阻塞"，有了再在 `HARMONY_BASES` 里加（拼音换键盘的基线，如 B0-九键，在 `HARMONY_PINYIN_KEYBOARDS`，由设置页选）。
+
+脚本默认只在 Android 上跑；`platforms="android,ios,harmony"` 标的也在另两个平台跑（不在这台设备的平台上的，记"在别处跑"）。
+标了的用例只能用上面那些步骤：不写 `needs=`，基线是 B0 或选了某个输入法、某种键盘的 B0-…，函数里的 `d` 只用来调
+`DRIVER_STEPS`，不交给别的函数（帮手函数可能做了接口以外的事）。`uat.py counts`（CI 跑）把不合这条的标记报成问题；
+`uat.py platforms` 列出还没标、照现在的写法就能标的用例（P0 在前），逐区扩大时从这里挑。现在标了的是 EN-02、EN-27、KB-373、KB-375、PY-01、PY-114、PY-137、QU-01、SP-93、T9-02、T9-70、TBL-01、TBL-90（条数在下面「现在共」那一行）。
+
+三个平台的结果合成一张表：`uat.py matrix [<run> …]`（run 名字或目录，每个平台最多一个；不写就取每个平台最新的那个），
+从各 run 的 `results.json` 读，写 `runs/<日期>-matrix-<git describe>.md`（标了不止 Android 的用例 × Android/iOS/鸿蒙，
+格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
+`dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。表的上面先写共用的条数和每个平台自己那部分的数，和下面 `counts` 的一样。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
+
+现在共 2221 条（P0 242、P1 1689、P2 290）：模拟器上跑 391 条（其中 307 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1830 条（JVM 1199、发版时 40、真机或手工 262、语音 30、增强语音 7、没有语音包 2、鸿蒙 180、iOS 的 XCUITest 36、iOS 的 harness 31、鸿蒙的 harness 43）。
+
+共用 340（P0 26）：预期全由三个平台都跑的 Rust 代码定，那里有测试断言，每个平台不用再各验一遍。规则共用、平台各有一段 463（P0 85）：规则也在那里断言，平台只差自己那一段（点按、输入框、页面），算在下表里。
 
 | 平台自己的那部分 | 该有的 | 已断言 | 还缺 | 还缺里只测了接口的 | 没有这个功能 |
 |---|---|---|---|---|---|
-| 安卓 | 1445（P0 174） | 1224（P0 152） | 221（P0 22） | 1（P0 0） | 38（P0 1） |
-| 鸿蒙 | 1582（P0 188） | 561（P0 175） | 1021（P0 13） | 53（P0 3） | 205（P0 26） |
-| iPhone | 1079（P0 120） | 437（P0 117） | 642（P0 3） | 27（P0 0） | 497（P0 58） |
+| 安卓 | 1451（P0 174） | 1230（P0 152） | 221（P0 22） | 1（P0 0） | 38（P0 1） |
+| 鸿蒙 | 1588（P0 188） | 567（P0 175） | 1021（P0 13） | 53（P0 3） | 205（P0 26） |
+| iPhone | 1091（P0 120） | 449（P0 117） | 642（P0 3） | 27（P0 0） | 497（P0 58） |
 
 | 安卓和它都该有的 | 条数 | 安卓已断言 | 它已断言 |
 |---|---|---|---|
-| 鸿蒙 | 1271（P0 148） | 1096（P0 133） | 313（P0 139） |
-| iPhone | 980（P0 117） | 840（P0 102） | 358（P0 114） |
+| 鸿蒙 | 1277（P0 148） | 1102（P0 133） | 319（P0 139） |
+| iPhone | 986（P0 117） | 846（P0 102） | 364（P0 114） |
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

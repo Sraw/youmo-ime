@@ -97,7 +97,7 @@ class ScrollListStoreTest {
 
     @Test
     fun aLaterVersionsIsReadAsTheDefaultsAndKept() = assertRows(
-        "a later version's, a kind this one does not know" to { laterKept("@2\nnumber\tx|+") },
+        "a later version's, a kind this one does not know" to { laterKept("@3\nnumber\tx|+") },
         "a version past an Int is still a later one" to { laterKept("@99999999999\nnumber\tt|x") },
     )
 

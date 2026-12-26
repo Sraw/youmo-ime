@@ -32,7 +32,11 @@ final class FieldGesturesTests: XCTestCase {
             cursor = before.utf16.count
         }
 
-        var before: String? { late?.0 ?? window.map { String(real.suffix($0)) } ?? shows?(real) ?? real }
+        /// An empty text before the cursor is shown as nil, as the proxy does.
+        var nilWhenEmpty = false
+
+        var before: String? { nilWhenEmpty && shown.isEmpty ? nil : shown }
+        private var shown: String { late?.0 ?? window.map { String(real.suffix($0)) } ?? shows?(real) ?? real }
         /// Before the cursor, whatever the proxy shows.
         var real: String { String(decoding: units[..<cursor], as: UTF16.self) }
         var after: String? {
@@ -82,7 +86,7 @@ final class FieldGesturesTests: XCTestCase {
         private var waiting: [() -> Void] = []
         func backspace(_ times: Int, clearing: Bool) {
             presses.append(times)
-            if answersLate, late == nil { late = (before!, after!) }
+            if answersLate, late == nil { late = (before ?? "", after!) }
             for _ in 0..<times {
                 let b = real
                 let left = app?(b) ?? String(b.dropLast())
@@ -123,14 +127,19 @@ final class FieldGesturesTests: XCTestCase {
             }
         }
         func cleared() -> (presses: Int, kept: Bool) {
-            kept = unkept ? nil : before
+            let own = String((before ?? "").suffix(Int(clearsReach(before: before ?? ""))))
+            kept = unkept ? nil : own
             retypes = false
-            return (before?.count ?? 0, !unkept)
+            return (own.count, !unkept)
         }
         func swiped(_ count: Int) -> Bool {
             kept = unkept ? nil : String(before!.suffix(count))
             retypes = false
             return !unkept
+        }
+        func took(_ count: Int, of before: String) -> Bool {
+            kept = String(before.suffix(count))
+            return true
         }
         private var back = 0
         func clearedAfter(_ text: String) -> Bool {
@@ -531,6 +540,79 @@ final class FieldGesturesTests: XCTestCase {
         gestures(rewritten).command("clear")
         rewritten.answerAll()
         XCTAssertEqual(rewritten.took(), "drop; forget; tell; say 没能全部清除")
+    }
+
+    // @Uat("TB-07")
+    func testNothingGoesThat撤销CannotGiveBack() {
+        let f = Field("前\u{FFFC}二三")
+        let g = FieldGestures(f)
+        g.command("clear")
+        XCTAssertEqual(f.before, "前\u{FFFC}", "up to the picture")
+        XCTAssertTrue(f.took().hasSuffix("say 已清除 撤销"))
+        g.command("restore")
+        XCTAssertEqual(f.before, "前\u{FFFC}二三")
+        g.deleteBegin()
+        g.deleteMove(-4)
+        g.deleteLines(-1)
+        g.deleteEnd()
+        XCTAssertEqual(f.before, "前\u{FFFC}")
+        XCTAssertEqual(f.kept, "二三")
+        _ = f.took()
+        g.command("clear")
+        XCTAssertEqual(f.took(), "drop; say 没有清除，光标前是图片或特殊内容")
+        g.deleteBegin()
+        g.deleteMove(-1)
+        g.deleteEnd()
+        XCTAssertTrue(f.took().hasSuffix("say 没有删除，光标前是图片或特殊内容"))
+        g.deleteBegin()
+        g.deleteMove(-1)
+        g.deleteMove(2)
+        g.deleteEnd()
+        XCTAssertTrue(f.took().hasSuffix("say -"), "taken back")
+        XCTAssertEqual(f.before, "前\u{FFFC}")
+        // a selection the proxy shows in part
+        let long = Field("前")
+        long.selected = String(repeating: "字", count: 400)
+        let h = FieldGestures(long)
+        h.deleteBegin()
+        h.deleteMove(-1)
+        h.deleteEnd()
+        XCTAssertTrue(long.took().hasSuffix("say 没有删除，字都还在"))
+        XCTAssertEqual(long.presses, [])
+    }
+
+    // @Uat("TB-07")
+    func testWhatARunGivenUpTookIsKept() {
+        for shows in [nil, { (all: String) in String(all.suffix(7)) }] {
+            var left = 2
+            let f = Field("一二a@b.com")
+            f.shows = shows
+            f.app = { before in
+                left -= 1
+                return left >= 0 ? String(before.dropLast()) : before
+            }
+            let g = FieldGestures(f)
+            g.command("clear")
+            f.answerAll()
+            XCTAssertNotEqual(f.real, "一二a@b.com")
+            XCTAssertTrue(f.took().hasSuffix("say 没能全部清除 撤销"))
+            XCTAssertEqual(f.real + (f.kept ?? ""), "一二a@b.com")
+        }
+    }
+
+    func testANameAloneInTheFieldTakenWholeIsKept() {
+        for asNil in [false, true] {
+            let f = Field("@张三 ")
+            f.nilWhenEmpty = asNil
+            f.app = { _ in "" }
+            let g = FieldGestures(f)
+            g.deleteBegin()
+            g.deleteMove(-1)
+            g.deleteEnd()
+            f.answerAll()
+            XCTAssertEqual(f.real, "")
+            XCTAssertEqual(f.kept, "@张三 ", "shown as nil: \(asNil)")
+        }
     }
 
     func testOnlyTheTextNearAnAtWaitsForTheApp() {

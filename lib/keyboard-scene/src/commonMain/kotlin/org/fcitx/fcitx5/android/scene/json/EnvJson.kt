@@ -195,11 +195,14 @@ object EnvJson {
         id to items.map { item ->
             val i = Members(item)
             val command = i.nullableString("command", null)
-            val out = if (command != null) {
-                ScrollItem.Command(command)
-            } else {
-                val text = i.nullableString("text", null) ?: throw EnvException(item.line, "an item is {\"text\"} or {\"command\"}")
-                ScrollItem.Text(text, i.bool("asIs", false))
+            val variables = i.nullableString("variables", null)
+            val out = when {
+                command != null -> ScrollItem.Command(command)
+                variables != null -> ScrollItem.Variables(variables)
+                else -> {
+                    val text = i.nullableString("text", null) ?: throw EnvException(item.line, "an item is {\"text\"}, {\"variables\"} or {\"command\"}")
+                    ScrollItem.Text(text, i.bool("asIs", false))
+                }
             }
             i.done()
             out

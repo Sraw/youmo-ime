@@ -96,7 +96,7 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         val fg = look.color.value
         val altFg = look.commentColor.value
         val label = label(index)
-        val whole = candidate.text
+        val whole = candidate.shown
         var cut = -1
         var shownText = whole
         var readings = candidate.readings
@@ -155,6 +155,9 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
             else -> text.text.subSequence(label.length, text.text.length)
         }
     }
+
+    /** [candidate] of variables as it is now, in the room its cell has: the next key's cells take theirs anew. */
+    fun current(candidate: CandidateWord, index: Int, lit: Boolean) = text.inPlace { updateCandidate(candidate, index, lit) }
 
     /** The shown text and what is read out, for tests. */
     internal val drawnText: CharSequence get() = text.text

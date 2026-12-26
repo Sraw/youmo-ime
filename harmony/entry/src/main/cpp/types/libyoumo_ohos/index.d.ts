@@ -5,6 +5,15 @@ export interface CandidatePage {
   readings: string[][];
   /** The small text after each word, as KeyReply's; none where no word has one. */
   hints: string[];
+  /** Those of variables, index from the page's start. */
+  live: LiveWord[];
+}
+
+/** What the index-th of a list's words says now, and the variables text it is filled in from. */
+export interface LiveWord {
+  index: number;
+  text: string;
+  template: string;
 }
 
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
@@ -44,6 +53,8 @@ export interface KeyReply {
   hints: string[];
   /** One per code point of each candidate (候选词注音, or a hint's reading), "" for none; [] when none has any. */
   readings: string[][];
+  /** Those of candidates of variables; a pick names one by its text in candidates. */
+  live: LiveWord[];
   /** Before preedit on the code row: 快速输入's name and hint. */
   aux: string;
   /** 快速输入 is open: candidates are its phrases. */
@@ -345,6 +356,8 @@ export interface TouchAct {
   centres?: number[];
   /** A menu's cells not to be picked. */
   disabled?: number[];
+  /** A 'bubble-text''s of variables. */
+  template?: string;
 }
 
 export interface TouchActs {
@@ -857,6 +870,8 @@ export class Engine {
   candidates(from: number, count: number): string[];
   /** candidates with their readings and hints, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
+  /** What the index-th of candidates says now, of variables; null for another. */
+  candidateNow(index: number): string | null;
   /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
   quickListFolders(): string[];
   /** The candidates (of the whole list) of folder's entries, ＋添加 last. */
@@ -1644,8 +1659,8 @@ export interface KeysState {
 export class KeyResolving {
   setState(state: KeysState): void;
   lists(): KeyList[];
-  /** The user's lists or slots fill in variables: what they show is the minute's. */
-  fillsIn(): boolean;
+  /** The variables texts of the marks drawn. */
+  drawnTemplates(): string[];
   /** The env's marks, as JSON. */
   marks(): string;
   /** The env's alts. */
@@ -1668,11 +1683,34 @@ export interface ScrollCell {
   /** The list it is in and where in it: its menu's place. */
   list: string;
   index: number;
+  /** The variables text label and text were filled in from, or '': what a tap types is filled in then. */
+  template: string;
 }
+
+/** What is on screen filled in from variables, to redraw as it changes: clock yyyyMMddHHmmss, ms since the epoch. */
+export class LiveTexts {
+  constructor();
+  /** by shows templates from now on, none for nothing of variables; clock as read before they were filled in. */
+  show(by: string, templates: string[], clock: number): void;
+  seen(seen: boolean): void;
+  /** Those to draw again. */
+  turn(clock: number): string[];
+  /** From ms to when a text in sight may change; -1: no timer. */
+  wait(ms: number): number;
+}
+
+/** A custom phrase's value as its editor shows it, 使用变量 ticked or not, and as it is stored again. */
+export interface PhraseForm {
+  text: string;
+  ticked: boolean;
+}
+
+export function phraseForm(value: string): PhraseForm;
+export function phraseValue(text: string, ticked: boolean): string;
 
 /** A scroll column's items from scroll_lists; null for the syllables. kind: scroll or nine-side. */
 export function scrollCells(store: string, kind: string, list: string | undefined, field: string, ime: string,
-  composing: boolean, punctuation: Record<string, string>, password: boolean): ScrollCell[] | null;
+  composing: boolean, punctuation: Record<string, string>, password: boolean, clock: number): ScrollCell[] | null;
 
 /** A scroll column's long press menu: op front, edit or remove; enabled false shown faded. */
 export interface ScrollMenuEntry {
@@ -2286,6 +2324,8 @@ export interface QuickPhrase {
   content: string;
   note: string;
   folder: string;
+  /** 使用变量 ticked: content is filled in as it is shown and typed. */
+  variables: boolean;
 }
 
 /** acts: its lines, 'commit', 'copy', 'edit' and 'delete'. */

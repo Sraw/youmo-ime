@@ -91,7 +91,7 @@ struct ClipboardView: View {
         }
         .sheet(item: $editing, onDismiss: { load() }) { e in ClipEditor(id: e.clip, text: e.text) { said = Said(text: $0) } }
         .sheet(item: $phrase) { p in
-            QuickPhraseEditor(old: nil, phrase: QuickPhrase(key: "", content: p.content, note: "", folder: ""), folders: nil) {
+            QuickPhraseEditor(old: nil, phrase: QuickPhrase(key: "", content: p.content, note: "", folder: "", variables: false), folders: nil) {
                 said = Said(text: "已存为快速输入")
             }
         }

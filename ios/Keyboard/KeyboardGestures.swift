@@ -244,11 +244,20 @@ extension KeyboardViewController: GestureField {
 
     func backspace(_ times: Int, clearing: Bool) {
         for _ in 0..<times { backspaceField(kept: !clearing) }
+        fieldRan(presses: UInt32(times))
     }
 
     func next(_ f: @escaping () -> Void) { turn.next(within: Self.answer, f) }
 
-    func forget() { clearsEdited() }
+    func forget() {
+        clearsEdited()
+        offersNothing()
+    }
+
+    /// 撤销 goes from the notice once there is nothing to put back.
+    func offersNothing() {
+        if !clearsKept() { notices.drop(offering: "restore") }
+    }
 
     // how long a Backspace of a few waits for the app's answer
     private static let answer: TimeInterval = 0.06
@@ -273,6 +282,10 @@ extension KeyboardViewController: GestureField {
     func swiped(_ count: Int) -> Bool { clearsSwiped(seen: around, count: UInt32(count), password: password) }
 
     func clearedAfter(_ text: String) -> Bool { clearsAfter(text: text, password: password) }
+
+    func took(_ count: Int, of before: String) -> Bool {
+        clearsSwiped(seen: Around(before: before, selected: "", after: after ?? ""), count: UInt32(count), password: password)
+    }
 
     func restored() -> ClearsBack { clearsRestore(seen: around, typing: typing) }
 

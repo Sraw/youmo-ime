@@ -1903,7 +1903,7 @@
     <string name="quick_phrase_all">全部</string>
     <string name="quick_phrase_unfiled">未分类</string>
     <string name="quick_phrase_keyless_shelf">待补关键词 (%d)</string>
-    <string name="quick_phrase_keyless_banner">有 %d 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。</string>
+    <string name="quick_phrase_keyless_banner">有 %d 条没有关键词，打字找不到，条目都还在。原来用中文关键词的，旧关键词在注释里。点「待补关键词」给它们补上。</string>
     <string name="quick_phrase_folder">目录：%s</string>
     <string name="quick_phrase_folder_pick">放进目录</string>
     <string name="quick_phrase_folder_new">＋目录</string>
@@ -1915,7 +1915,7 @@
     <string name="quick_phrase_folder_exists">已经有这个目录了</string>
     <string name="quick_phrase_folder_reserved">「%s」是固定的分类，换个名字</string>
     <string name="quick_phrase_folder_invalid">目录名不能为空，最多 %d 个字</string>
-    <string name="quick_phrase_import_keyless">%1$s；其中 %2$d 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上</string>
+    <string name="quick_phrase_import_keyless">%1$s；其中 %2$d 条没有英文关键词（原来用中文的，旧关键词在注释里），在「待补关键词」里补上</string>
     <string name="quick_phrase_built_in">自带的</string>
     <string name="quick_phrase_shown">显示</string>
     <string name="quick_phrase_list">列表：在键盘的位置一条条列出</string>

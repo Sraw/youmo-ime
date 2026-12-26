@@ -336,6 +336,31 @@ final class EditingHarnessTests: HarnessCase {
         }
     }
 
+    /// An app takes many Backspaces one at a time and tells of them late: 撤销 waits for that, and its button goes once a
+    /// later news has let go of the text.
+    // @Uat("TB-07")
+    func test撤销StaysAsLongAsItHolds() throws {
+        // no two sentences alike, or the walk could not tell where it is
+        let long = (10..<50).map { "第\($0)句话有八字。" }.joined()
+        for (text, stays) in [(long, true), ("一句。二", false)] {
+            try launch(["-text", text])
+            h.proxy.cut = true
+            h.proxy.tapCursor(at: 0)
+            h.settle()
+            h.advance(1)
+            h.controller.keys.gesture(.command("clear"))
+            XCTAssertTrue(h.until { app.buttons["restore"].exists }, notice)
+            h.advance(0.9)
+            XCTAssertTrue(app.buttons["restore"].exists)
+            h.proxy.tell(.tapCursor)
+            h.settle()
+            XCTAssertEqual(app.buttons["restore"].exists, stays)
+            guard stays else { continue }
+            app.buttons["restore"].tap()
+            XCTAssertTrue(h.until { h.proxy.text == text }, h.proxy.text)
+        }
+    }
+
     /// 撤销 is the memory's alone: without 完全访问 and in a field nothing is learned from too, but for a password's, whose
     /// text after the cursor stays.
     // @Uat("TB-07")

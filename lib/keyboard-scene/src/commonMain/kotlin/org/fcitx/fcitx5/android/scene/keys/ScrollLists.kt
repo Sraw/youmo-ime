@@ -59,6 +59,7 @@ object ScrollLists {
     /** [item] of [category] tapped under [ime]; [marks]: ASCII marks to the input method's 中文标点. */
     fun typed(category: String, item: ScrollItem, ime: String?, marks: Map<String, String> = emptyMap()): Typed = when (item) {
         is ScrollItem.Command -> Typed.Command(item.key)
+        is ScrollItem.Variables -> Typed.Commit(item.text)
         is ScrollItem.Text -> when (category) {
             in MARKED -> when {
                 ime == ENGLISH -> if (item.text.length == 1) Typed.English(item.text) else Typed.Commit(item.text)
@@ -73,6 +74,7 @@ object ScrollLists {
     /** What [item] shows; null for a command, drawn as its icon ([SlotDefaults.icon]). */
     fun label(category: String, item: ScrollItem, ime: String?, marks: Map<String, String> = emptyMap()): String? = when (item) {
         is ScrollItem.Command -> null
+        is ScrollItem.Variables -> item.text
         is ScrollItem.Text -> if (category in MARKED && ime != ENGLISH && !item.asIs) marks[item.text] ?: item.text else item.text
     }
 

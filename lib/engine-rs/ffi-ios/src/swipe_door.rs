@@ -9,7 +9,7 @@ use youmo_board::key_lists::{ItemMark, KeyLists, can_press};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver};
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::pet_stores::Gesture;
-use youmo_board::popup_editor::{PopupEditor, key_code_in, too_long_in};
+use youmo_board::popup_editor::{PopupEditor, key_code_in};
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
 use youmo_board::shortcut::{self, KeyCommand, offers_press, press_keys};
@@ -607,16 +607,16 @@ impl ListEditor {
         self.lock().delete()
     }
 
-    /// [text]'s items added, all or none where one of them no list keeps. In a long press, where the one too long names a
-    /// variable, [text] is a variable text, which may be longer: 使用变量 is ticked for it.
+    /// [text]'s items added, all or none where one of them no list keeps. Where the one too long names a variable,
+    /// [text] is a variable text, which may be longer: 使用变量 is ticked for it.
     pub fn add(&self, text: String, mark: Option<String>) -> ListAdded {
         if let Some(code) = key_code_in(&text) {
             return ListAdded::KeyCode { code: format!("U+{:04X}", code.chars().next().map_or(0, u32::from)) };
         }
         let mut list = self.lock();
         let mut mark = mark.as_deref().and_then(mark_of);
-        if let Some(long) = too_long_in(&text, mark) {
-            if list.menu().is_none() || !TextVariables::fills_in(long) {
+        if let Some(long) = list.too_long_in(&text, mark) {
+            if !TextVariables::fills_in(long) {
                 return ListAdded::TooLong;
             }
             mark = Some(ItemMark::Variables);
@@ -631,7 +631,7 @@ impl ListEditor {
     }
 
     pub fn can_mark(&self, mark: String) -> bool {
-        mark_of(&mark).is_some_and(|m| self.lock().editor().can_mark(m, &punctuation_keys()))
+        mark_of(&mark).is_some_and(|m| self.lock().can_mark(m, &punctuation_keys()))
     }
 
     pub fn toggle(&self, mark: String) {
@@ -1061,10 +1061,11 @@ mod tests {
         assert_eq!(ed.items().last().and_then(|i| i.mark.clone()).as_deref(), Some("v"));
         // the variable of another item makes no long one of it
         assert_eq!(ed.add("${day} zhangsan1990@gmail.com".into(), None), ListAdded::TooLong);
-        assert_eq!(
-            e.scroll_editor("nine".into()).add("zhangsan1990@gmail.com${year}".into(), None),
-            ListAdded::TooLong
-        );
+        // a scroll list's the same
+        let nine = e.scroll_editor("nine".into());
+        assert_eq!(nine.add("zhangsan1990@gmail.com".into(), None), ListAdded::TooLong);
+        assert_eq!(nine.add("${year}，已经到了公司再过去".into(), None), ListAdded::Added);
+        assert_eq!(nine.items().last().and_then(|i| i.mark.clone()).as_deref(), Some("v"));
     }
 
     #[test]

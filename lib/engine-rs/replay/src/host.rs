@@ -79,6 +79,7 @@ fn files(root: &Path, r: DumpReload) -> ModuleFiles {
         content: content.into(),
         note: note.into(),
         folder: String::new(),
+        variables: false,
     };
     let mine = if r.mine {
         vec![mine("https://www.baidu.com", "百度"), mine("https://www.sina.com.cn", "新浪")]

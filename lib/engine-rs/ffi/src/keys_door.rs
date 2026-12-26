@@ -70,7 +70,7 @@ impl In<'_> {
             ways: Ways { up: self.flag(), down: self.flag(), left: self.flag(), right: self.flag() },
             spots: Spots { symbol: self.at(), shortcut: self.at() },
             side_spots: (self.at(), self.at()),
-            minute: self.number(),
+            moment: self.number(),
             // a key Kotlin names that Rust does not is left out, not every key's state with it
             command_texts: Arc::new(
                 self.many(|i| (KeyCommand::of_key(&i.text()), i.text()))
@@ -85,6 +85,7 @@ impl In<'_> {
     fn scroll_item(&mut self) -> ScrollItem {
         match self.number() {
             2 => ScrollItem::Command(self.text()),
+            3 => ScrollItem::Variables(self.text()),
             as_is => ScrollItem::Text { text: self.text(), as_is: as_is == 1 },
         }
     }
@@ -132,6 +133,7 @@ impl Out {
         match item {
             ScrollItem::Text { text, as_is } => self.number(*as_is as i32).text(text),
             ScrollItem::Command(key) => self.number(2).text(key),
+            ScrollItem::Variables(text) => self.number(3).text(text),
         }
     }
 
@@ -307,7 +309,8 @@ impl Resolver {
             },
             6 => o.text(&self.keys.output(&Item::new(String::new()), Some(&i.text()))),
             8 => o.text(&self.keys.pressed(&self.state)),
-            _ => o.flag(self.keys.fills_in()),
+            9 => o.all(&self.keys.drawn_templates(&self.state), |o, t| o.text(t)),
+            _ => o.number(self.keys.rate() as i32),
         }
     }
 
