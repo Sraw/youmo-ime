@@ -58,12 +58,14 @@ struct BoardStyles {
     if (!this.s.appOk) {
       return;
     }
+    const before = this.boards;
     // shown at once: another pick before this one is saved keeps it
     this.boards = boardOwnStyled(this.boards, landscape, board, to);
     this.store?.put(BOARD_STYLES, this.boards)
       .catch((e: Error) => {
         // what is stored: a later pick of the row may be saved
-        this.boards = this.store?.read().style.text(BOARD_STYLES) ?? this.boards;
+        const stored = this.store?.read();
+        this.boards = stored?.appOk ? stored.style.text(BOARD_STYLES) : before;
         hilog.error(0x5970, 'youmo', 'board styles: %{public}s', e.message);
         this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
       });
