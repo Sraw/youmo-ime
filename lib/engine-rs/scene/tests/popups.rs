@@ -680,3 +680,17 @@ fn a_fault_is_a_problem_not_a_throw() {
     ));
     assert!(matches!(b.preview_width("a", 10.0), Parsed::Failed(_)));
 }
+
+// a stranger's layout may write thousands on one key: iOS would draw each character's outline at the press
+#[test]
+fn a_very_long_label_is_cut_in_the_pressed_keys_bubble_and_said_whole() {
+    let e = forms::block();
+    let b = builder(&e, &FixedMeasurer);
+    let long = "龘".repeat(5000);
+    let drawn = "龘".repeat(64);
+    let bubble = ok(b.preview(&long, 60.0, None));
+    assert_eq!(drawn, the_text(single(&bubble)));
+    assert_eq!(long, single(&bubble).a11y);
+    assert_eq!(ok(b.preview(&drawn, 60.0, None)).width, bubble.width);
+    assert_eq!(b.preview_width(&drawn, 20.0), b.preview_width(&long, 20.0));
+}

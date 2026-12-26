@@ -1322,8 +1322,8 @@ in `expanded` is there whichever of the side's rows show, as Android's list is a
 fragment's rows counted at each include, before anything multiplies them; Android has no such bound), so the import refuses it and a
 keyboard with the theme there already draws the app's. Raise them only with the memory of a keyboard measured. What is drawn of any
 board's texts, the user's own too, is bounded in the scene (`content::share`: 64 characters of one, 500 of a board's
-labels, shared evenly; the app's have 62 of labels at most), since iOS draws each character as its outline; the preview and what is
-read aloud keep the whole label. The shells read a board
+labels, shared evenly; the app's have 62 of labels at most), since iOS draws each character as its outline; a pressed key's bubble
+and a menu's words are cut at the same 64, and what is read aloud keeps the whole label. The shells read a board
 once, when it is first shown (iPhone `SceneSources.layout(_:of:)`, after the draw guard's `begin` and again for a theme imported anew, whose
 `ThemeSource.key` is another; HarmonyOS `KeyboardActs.ofTheme`); a layout no scene can be made of is left for the app's
 until the theme changes, and the theme stays: HarmonyOS's areas beside the board (side, filter bar, wide) by `KeyboardActs.areaScene`, on

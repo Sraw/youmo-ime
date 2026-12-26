@@ -110,7 +110,7 @@ pub struct MenuCell {
     pub icon: Option<String>,
 }
 
-use super::content::{Measured, measure};
+use super::content::{DRAWN_TEXT, Measured, measure, readable};
 use super::drawn::{Drawn, Part, PlacedIcon};
 use super::env::Env;
 use super::faces::{self, FaceGeometry};
@@ -234,7 +234,7 @@ impl PopupBuilder<'_> {
     pub fn preview_width(&self, text: &str, size: f64) -> f64 {
         let v = self.values("preview", &States::new());
         let t = TextLook::new(&v, self.theme);
-        measure(self.measurer, text, &t, t.weight(), size).m.advance
+        measure(self.measurer, readable(text, DRAWN_TEXT), &t, t.weight(), size).m.advance
     }
 
     pub fn preview(&self, text: &str, key_width: f64, size: Option<f64>) -> Scene {
@@ -243,7 +243,7 @@ impl PopupBuilder<'_> {
         let text_look = TextLook::new(&v, self.theme);
         let s = look.size();
         let pxs = size.unwrap_or(SYMBOL_DP * self.scale() * self.d()) * s;
-        let m = measure(self.measurer, text, &text_look, text_look.weight(), pxs);
+        let m = measure(self.measurer, readable(text, DRAWN_TEXT), &text_look, text_look.weight(), pxs);
         let width =
             kmax(kmax(self.px(PREVIEW_MIN_WIDTH_DP) * s, key_width * s), m.m.advance.ceil() + 2.0 * self.padding() * s)
                 .ceil();
@@ -504,7 +504,7 @@ impl PopupBuilder<'_> {
                 }
                 None => {
                     let t = TextLook::new(&v, self.theme);
-                    measure(self.measurer, &item.label, &t, t.weight(), keys.size).at(
+                    measure(self.measurer, readable(&item.label, DRAWN_TEXT), &t, t.weight(), keys.size).at(
                         cell.center_x(),
                         cell.center_y(),
                         Part::Label,
