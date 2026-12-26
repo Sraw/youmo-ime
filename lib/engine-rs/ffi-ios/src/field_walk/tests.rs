@@ -281,6 +281,19 @@ fn a_whole_field_is_known_over_its_paragraphs_and_the_cursor_put_back() {
 }
 
 #[test]
+fn a_blank_line_known_from_the_start_is_told_of_on_the_way() {
+    let text = "第一句。第二句😀？\n第二段👨‍👩‍👧长\n\n末段";
+    let (before, after) = (format!("{text}{text}。末句"), "。末句");
+    for page in [false, true] {
+        for shows in [Shows::Sentences, Shows::Window(20)] {
+            let mut f = Field::new(&before, after, page, shows, LATE);
+            assert_eq!(f.cut().text, format!("{before}{after}"), "{page} {shows:?}");
+            assert_eq!(f.all(), "");
+        }
+    }
+}
+
+#[test]
 fn what_cannot_be_known_whole_is_left_alone() {
     let mut f = Field::new("一\n二", "", false, Shows::Paragraph, LATE);
     assert!(!f.cut().done);

@@ -442,6 +442,9 @@ impl Walk {
         let told = self.told.map_or(self.known.len(), |t| t.1);
         if told > self.at {
             self.cross(told, shown)
+        } else if self.known[self.at..].starts_with('\n') {
+            // at a line's end nothing after it is shown: past the break alone, or the app never told of it
+            self.cross(self.at + 1, shown)
         } else if self.known.len() > self.at {
             self.cross(self.known.len(), shown)
         } else {
