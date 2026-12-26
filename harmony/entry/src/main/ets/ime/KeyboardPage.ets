@@ -1178,9 +1178,11 @@ struct KeyboardPage {
     c.translate(-x, -y);
     c.globalAlpha = m.alpha;
     painter.faded = fade * m.alpha;
+    painter.alpha = m.alpha;
     painter.drawAll(k.ops(true));
     c.restore();
     painter.faded = fade;
+    painter.alpha = 1;
   }
 
   // Android's bar over its board: the keyboard's picture where the scene fills the keyboard with it (else the

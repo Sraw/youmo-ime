@@ -127,6 +127,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
 - **鸿蒙：系统字号调大后，键盘上方提示的按钮又点得到了**：提示的字多时，后面的 **去导入**、**撤销** 被挤出屏幕，现在字折行，按钮总是完整的。
 - **鸿蒙：在终端应用里打字和安卓一样了**：HiSH、Termony、RSSH、云枢终端、Electerm、Shell360、LeanTTY、Sshairy 里，中文标点默认半角（切换只管终端），打的命令不学，括号不成对，英文不提示、不改，好几行的内容不粘贴进去、免得当场执行（[说明](docs/faq.md#在终端里)）。
 - **鸿蒙：数字、电话、日期、验证码框里切到英文，也提示单词了**。验证码框里只提示，不改正、不大写，也不学。
@@ -344,6 +345,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- HarmonyOS: with a theme that draws its keys or background from images, a key let go lost its image and the picture behind it and stayed a flat rectangle, and at times several keys did. The images now stay.
 - **HarmonyOS: a notice's button can be tapped at larger system text**: a long notice over the keyboard pushed its **去导入** or **撤销** off the screen; the words now wrap and the button is always whole.
 - **Screen readers say whether one-handed mode and the floating keyboard are on**: HarmonyOS's ⋯ said no state for these nor for handwriting, key sound, vibration and word hints; the iPhone's ⋯ and toolbar said none for one-handed mode.
 - **The chosen cell could not be read in some themes**: in the dark 简蓝 and 素雅 a long press's chosen character was white on white; it now has the colours of a lit button in ⋯. Chosen cells, first candidates and candidate numbers too faint in 清心, 橙风, 墨灰, 奶油 and a few more are a little darker. On Android, HarmonyOS and iPhone.
