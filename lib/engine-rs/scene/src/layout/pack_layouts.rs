@@ -30,6 +30,9 @@ pub const MAX_BYTES: usize = 128 * 1024;
 // ends a keyboard at 60 to 70 MB
 /// A board's or a fragment's most bytes; the app's longest has 5613 (zhuyin).
 pub const MAX_BOARD_BYTES: usize = 64 * 1024;
+/// The most `<` of a board or a fragment, counted before it is read, which takes 40 times its text: what
+/// [MAX_BOARD_CELLS] written with closing tags have, twice over.
+const MAX_BOARD_TAGS: usize = 2000;
 /// The most keys, gaps, places and variants; the app's have 53 at most (zhuyin).
 pub const MAX_BOARD_CELLS: usize = 500;
 /// The most of [size] with each key's defaults written out and each `when=` of an include met with its rows'; the app's
@@ -214,7 +217,8 @@ pub fn app_board(id: &str) -> Option<Board> {
 /// stands for it, as for one that would cost too much ([MAX_BOARD_BYTES], [cost]; Android draws that too). [own]: the
 /// pack's [readable] files.
 pub fn own_board(id: &str, own: &OMap<String, String>) -> Option<KeyDataResult> {
-    let light: OMap<String, String> = own.iter().filter(|(_, t)| t.len() <= MAX_BOARD_BYTES).cloned().collect();
+    let fits = |t: &str| t.len() <= MAX_BOARD_BYTES && t.matches('<').count() <= MAX_BOARD_TAGS;
+    let light: OMap<String, String> = own.iter().filter(|(_, t)| fits(t)).cloned().collect();
     // one of the pack's too large is not the app's instead
     let app = |src: &str| oget(own, src).is_none().then(|| built_in::layout(src).map(Into::into)).flatten();
     let (layout, fragments) = pack_read(oget(&light, id)?, &light, &app)?;

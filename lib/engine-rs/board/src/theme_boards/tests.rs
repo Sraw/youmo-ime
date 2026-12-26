@@ -173,7 +173,12 @@ fn the_list_has_its_place_whichever_of_the_sides_rows_show() {
 
     let asks = ["landscape", "compact", "one-handed"].map(|a| format!("<row when=\"{a}\"><gap width=\"1\"/></row>"));
     let much = near.replace("</keyboard>", &format!("{}</keyboard>", asks.concat()));
-    assert!(Theme::new("asks", &[("expanded-side", much)]).boards().read("Expanded").is_none(), "the app's");
+    let bar = app_text("expanded-bottom", "label=\"全\"", "label=\"都\"");
+    let theme = Theme::new("asks", &[("expanded-side", much.clone())]);
+    assert!(theme.boards().read("Expanded").is_none(), "the app's");
+    let theme = Theme::new("asks-bar", &[("expanded-side", much), ("expanded-bottom", bar)]);
+    let s = scene(&theme.boards().read("Expanded").unwrap(), r#"{"composing":true}"#);
+    assert_eq!((key(&s, "singles").label.as_deref(), ids(&s).len()), (Some("都"), 6), "its bar under the app's side");
 }
 
 // the files a theme of 0.8.0 left, never asked at an import what they cost

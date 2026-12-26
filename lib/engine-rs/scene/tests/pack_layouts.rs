@@ -229,6 +229,10 @@ fn a_board_that_would_cost_too_much_is_not_the_packs() {
     let label = |n: usize| more(&row).replacen("<row", &format!("<defaults label=\"{}\"/><row", "a".repeat(n)), 1);
     assert!(taken(label(100), text("grouped-bottom")));
     assert!(!taken(label(40_000), text("grouped-bottom")), "a long text on every key");
+    // reading takes 40 times the text, so what has too many of anything is not read
+    let marks = |n: usize| more(&"<!---->".repeat(n));
+    assert!(taken(marks(1500), text("grouped-bottom")));
+    assert!(!taken(marks(2000), text("grouped-bottom")));
     let long = |n: usize| more(&format!("<!--{}-->", "a".repeat(n)));
     assert!(taken(long(60_000), text("grouped-bottom")));
     assert!(!taken(long(pack_layouts::MAX_BOARD_BYTES), text("grouped-bottom")));

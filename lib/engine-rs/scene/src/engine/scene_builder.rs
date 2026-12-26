@@ -1,5 +1,5 @@
 //! Kotlin `SceneBuilder`: a layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
-use super::content::{Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
+use super::content::{self, Content, DRAWN_TEXT, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
 use super::expand::{self, ExpandedKey, ExpandedRow, Item};
@@ -232,6 +232,9 @@ impl<'a> SceneBuilder<'a> {
         let keyed: Vec<(&Placed, &ExpandedKey)> =
             placed.iter().filter_map(|p| if let Item::Key(k) = &p.item { Some((p, &**k)) } else { None }).collect();
         let styled: Vec<Styled> = keyed.iter().map(|(_, k)| self.styled(&layout.id, k)).collect();
+        let labels = keyed.iter().zip(&styled);
+        let labels = labels.map(|((_, k), s)| self.content.label_length(k, &self.looks(s.set(&s.states))));
+        self.content.most.set(content::share(&labels.collect::<Vec<_>>()));
         let shaped: Vec<Vec<(States, FaceGeometry)>> =
             keyed.iter().enumerate().map(|(i, (p, k))| self.shaped(p, k, &styled[i])).collect();
         let mut keys: Vec<Prepared> = keyed
@@ -471,11 +474,9 @@ impl<'a> SceneBuilder<'a> {
             ScrollItem::Text { .. } => {
                 let label =
                     scroll_lists::label(id, item, env.input.ime.as_deref(), &env.texts.punctuation).unwrap_or_default();
-                measure(self.measurer, &label, look, look.weight(), size).squeezed(b.width()).at(
-                    b.center_x(),
-                    b.center_y(),
-                    Part::Label,
-                )
+                measure(self.measurer, content::readable(&label, DRAWN_TEXT), look, look.weight(), size)
+                    .squeezed(b.width())
+                    .at(b.center_x(), b.center_y(), Part::Label)
             }
         }
     }

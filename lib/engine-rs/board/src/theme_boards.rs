@@ -70,7 +70,10 @@ impl ThemeBoards {
                 if own_side.is_none() && own_bar.is_none() {
                     return None;
                 }
-                expanded(own_side.or_else(|| app(SIDE))?, own_bar.or_else(|| app(BAR)), backspace_top)?
+                let bar = || own_bar.clone().or_else(|| app(BAR));
+                // a side that asks too much leaves the theme its bar
+                let with_side = own_side.and_then(|side| expanded(side, bar(), backspace_top));
+                with_side.or_else(|| own_bar.as_ref().and_then(|_| expanded(app(SIDE)?, bar(), backspace_top)))?
             }
             None => self.board(NAMED.iter().find(|(n, _)| *n == name).map_or(name, |(_, id)| id))?,
         })
