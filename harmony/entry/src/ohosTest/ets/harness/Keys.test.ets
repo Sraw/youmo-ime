@@ -288,6 +288,38 @@ export default function keysHarnessTest() {
       expect(opened).assertEqual('pages/KeySwipes full/b ');
       expect(other).assertFalse();
     }));
+    // @Uat("KB-551")
+    it('offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain', 0, async () => harnessCase('KeysHarness/offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const held = (back: boolean): string => {
+        const b = h.key('b').hit.bounds;
+        const x = (b.left + b.right) / 2;
+        const y = (b.top + b.bottom) / 2;
+        const f = h.press('b');
+        h.clock.advance(HELD_MS);
+        const popup = present(Array.from(h.acts.popups.values())[0], 'popup');
+        const fingers = present(h.acts.fingers, 'fingers');
+        const seen: number[] = [popup.open.selected()];
+        for (const to of [y, b.bottom + h.acts.px(60)].concat(back ? [y] : [])) {
+          fingers.moved([{ id: f, x: x, y: to }], [], h.clock.now());
+          seen.push(popup.open.selected());
+        }
+        const up = h.acts.popups.size;
+        fingers.up({ id: f, x: x, y: back ? y : b.bottom + h.acts.px(60) }, h.clock.now());
+        h.settle();
+        return `${seen.map((i: number) => i < 0 ? '-' : 'x').join('')} ${up} ${h.acts.popups.size}`;
+      };
+      const out = held(false);
+      const none = field.text;
+      const again = held(true);
+      const one = field.text;
+      h.close();
+      expect(out).assertEqual('xx- 1 0');
+      expect(none).assertEqual('');
+      expect(again).assertEqual('xx-x 1 0');
+      expect(one.length).assertEqual(1);
+    }));
     // @Uat("AX-45")
     it('theReaderEditsAListFromItsKey', 0, async () => harnessCase('KeysHarness/theReaderEditsAListFromItsKey', async () => {
       const h = await KeyboardHarness.typing(new FakeField());

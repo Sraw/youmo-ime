@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import android.view.View
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -13,7 +14,10 @@ import org.fcitx.fcitx5.android.core.directBoot
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
+import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupSceneView
+import org.fcitx.fcitx5.android.input.picker.PickerGridView
+import org.fcitx.fcitx5.android.input.picker.PickerLayout
 import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -30,7 +34,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The pencil over a long press's list, and the editor it opens. */
+/** The pencil over a long press's list with the editor it opens, and the list while the finger is off the key. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
@@ -144,5 +148,70 @@ class KeyListPencilTest {
         h.idle()
         assertEquals(SettingsRoute.KeyList("t9/2"), opened().parcelable<SettingsRoute>(MainActivity.EXTRA_SETTINGS_ROUTE))
         assertEquals(emptyList<String>(), typed())
+    }
+
+    // the letter key's list, the function key's (no preview of its own to put away) and the menu a swipe down opened,
+    // which the way back up leaves
+    @Test
+    @Uat("KB-551")
+    fun offTheKeyTheListStaysAndTheLiftTypesNothing() {
+        for (name in listOf("q", ",")) {
+            harness?.close()
+            start()
+            val key = h.key(name)
+            val b = h.box(key)
+            val dp = h.service.resources.displayMetrics.density
+            for (back in listOf(false, true)) {
+                h.api.calls.clear()
+                h.press(key)
+                h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+                h.move(b.exactCenterX(), b.exactCenterY(), steps = 1)
+                val first = h.popupChoices().single { it.focused }.text
+                h.move(b.exactCenterX(), b.bottom + 60 * dp, steps = 1)
+                assertTrue("$name: the list is still up", h.popupChoices().isNotEmpty())
+                fun down() = KeyboardHarness.all(h.inputView).filterIsInstance<KeyboardCanvasView>().any { c -> c.scene?.keys.orEmpty().any { c.shownPressed(it.id) } }
+                assertTrue("$name: still pressed", down())
+                assertEquals("$name: nothing lit", emptyList<String>(), h.popupChoices().filter { it.focused }.map { it.text })
+                assertEquals("$name: nothing typed on the way", emptyList<String>(), h.api.calls.filter { "sendKey" in it })
+                if (back) {
+                    h.move(b.exactCenterX(), b.exactCenterY(), steps = 1)
+                    assertEquals(first, h.popupChoices().single { it.focused }.text)
+                    assertTrue("$name: pressed as the finger is back", down())
+                }
+                h.move(b.exactCenterX(), if (back) b.exactCenterY() else b.bottom + 60 * dp, steps = 0, lift = true)
+                val typed = h.field.text.toString() + h.api.calls.filter { "sendKey" in it }.joinToString()
+                assertEquals("$name back $back: $typed", back, typed.isNotEmpty())
+                h.after(1000)
+                assertEquals("$name: gone with the lift", emptyList<String>(), h.popupChoices().map { it.text })
+                h.field.setText("")
+            }
+        }
+    }
+
+    // just below its cell, where a tap still counts
+    @Test
+    @Uat("KB-551")
+    fun anEmojisTonesLeftTypeNoEmoji() {
+        start()
+        h.tap(h.described(h.service.getString(R.string.a11y_key_emoji)))
+        h.tap(KeyboardHarness.find<PickerLayout>(h.inputView)!!.tabsUi.root.getChildAt(2))
+        val grid = KeyboardHarness.find<PickerGridView>(h.inputView)!!
+        var thumb: View? = null
+        repeat(30) {
+            thumb = thumb ?: KeyboardHarness.cells(grid).firstOrNull { KeyboardHarness.cellText(it) == "👍" }
+            if (thumb == null) grid.scrollBy(0, grid.height / 3).also { h.relayout() }
+        }
+        val cell = thumb ?: error("no 👍 in the grid")
+        val b = h.box(cell)
+        h.press(cell)
+        h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        h.move(b.exactCenterX(), b.bottom - dp(6f), steps = 1)
+        assertTrue(h.popupChoices().any { it.focused })
+        h.move(b.exactCenterX(), b.bottom + dp(4f), steps = 1)
+        assertTrue(h.popupChoices().isNotEmpty() && h.popupChoices().none { it.focused })
+        h.move(b.exactCenterX(), b.bottom + dp(4f), steps = 0, lift = true)
+        h.after(1000)
+        assertEquals("", h.field.text.toString())
+        assertTrue(h.popupChoices().isEmpty())
     }
 }

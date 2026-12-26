@@ -22,7 +22,6 @@ class PopupKeyboardUi(
     theme: Theme,
     outerBounds: Rect,
     triggerBounds: Rect,
-    onDismissSelf: PopupContainerUi.() -> Unit = {},
     minKeyWidth: Int,
     keyHeight: Int,
     lift: Int,
@@ -36,7 +35,7 @@ class PopupKeyboardUi(
     private val pencil: KeyAction? = null,
     private val onFocusMoved: (View) -> Unit = {},
     private val scenes: PopupScenes,
-) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
+) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds) {
 
     private val builder = scenes.builder()
 
@@ -75,10 +74,7 @@ class PopupKeyboardUi(
         return true
     }
 
-    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {
-        focusedIndex = it
-        onFocusMoved(root)
-    }
+    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene, { focusedIndex = it }, onFocusMoved)
 
     override fun onTrigger(): KeyAction? {
         if (focusedIndex == PopupFocus.PENCIL) return pencil

@@ -63,7 +63,7 @@ object KeySwipeTouch {
         fun commandLabel(command: KeyCommand): String
         fun previewUpdate(key: KeyRef, content: String, words: Boolean = false, shown: Boolean = false)
         fun dismiss(key: KeyRef)
-        fun popupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean
+        fun popupChangeFocus(key: KeyRef, x: Float, y: Float)
         fun popupTrigger(key: KeyRef, cancelled: Boolean): Boolean
     }
 

@@ -502,10 +502,10 @@
 - **预期**：菜单弹在编辑菜单的位置：拼音（灰）、英文、双拼、更多…，手指对着英文，每挪一格轻振一下；直接松开换到英文；右挪一格松开换到双拼；滑回键上松开不换、不打出 q；在灰的那格上松开不换。挪到 **更多…** 松开弹出输入法选择框（下面列着别的应用的键盘）。悬浮时菜单在键盘朝屏幕中间那侧，格数按悬浮键盘的宽（393 dp 手机上是现在的、下一个和 **更多…** 三格），直接松开换到下一个。只启用一个输入法时菜单是它（灰）和 **更多…**，手指对着 **更多…**（JVM 上断言，设备上不跑）。菜单弹不出来时（没有画菜单的地方、放不下），松开弹出输入法选择框，和长按地球键一样（JVM 上断言，设备上不跑）。
 - **JVM**：`InputMethodCommandsHostTest.aSwipeOfChooseInputMethodPicksFromItsMenu`、`withOneInputMethodItsMenuIsItAndMore`、`aMenuThatCannotOpenIsTheGlobesLongPress`（菜单建不出时改成长按地球键的输入法选择框）、`aPickWhilePinyinIsTypedIsTheGlobesTapToo`、`aPickBecomesTheDefault`（选中的成为默认、存下来，和地球键一样）；`PopupComponentTest.aMenuTheEngineCannotMakeIsToldAsNotShown`（引擎画不出菜单时报没弹出，上滑才会改成长按地球键）；格子、起始格、放不下时的取法、行的左右位置见 Rust `finger_menus_as_kotlin`。设备截图见报告。
 
-### KB-115 [P1] 下滑弹出的菜单：往下走不取消，滑回键上取消
+### KB-115 [P1] 下滑弹出的菜单：往下走照样选，滑回键上不选
 - **前提**：B0，输入法里再添加双拼。
 - **操作**：先把 q 的下滑设成 **编辑菜单**，下滑后接着往下走，看菜单；再下滑，一下滑回 q 上。再把 q 的下滑设成 **选输入法**：q 下滑不松手，直接松开；切回拼音再下滑，手指接着往下走到键盘下面再松开；切回拼音再下滑，右挪一格松开；再下滑，一下滑回 q 上松开。
-- **预期**：直接松开换到英文；接着往下走菜单一直在，松开照样换到英文；右挪一格换到双拼（和上滑一样按挪了多远算）；滑回 q 上菜单收起，松开不换、不打出 q。编辑菜单也一样：往下走不收起，滑回键上收起。上滑弹出的菜单照旧（KB-114）。
+- **预期**：直接松开换到英文；接着往下走菜单一直在，松开照样换到英文；右挪一格换到双拼（和上滑一样按挪了多远算）；滑回 q 上菜单还在、没有一项亮着，松开收起，不换、不打出 q。编辑菜单也一样：往下走不收起，滑回键上不选。上滑弹出的菜单照旧（KB-114）。
 - **JVM**：`InputMethodCommandsHostTest.aMenuOpenedByASwipeDownCancelsBackUpOnTheKeyNotGoingOnDown`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`。设备截图见报告。
 
 ### KB-145 [P1] 长按地球键的选择输入法框：去系统输入法设置
@@ -1640,3 +1640,20 @@
 - **JVM**：KeyListPencilTest.aKeyOverTheListOpensItsEditor、letGoWhereItOpenedTheFirstIsTyped、whatHasNoListOfItsOwnHasNoPencil；PopupOverridesFragmentTest.thePencilsKeyIsOpenOnce
 - **Rust**：`popup_open.rs` 的 `the_pencil_is_a_key_over_the_top_row_wherever_across`、`over_two_rows_neither_drawn_picks_the_pencil`；`edited_from_the_keyboard.rs`
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardHarness.thePencilOverAListOpensItsEditor。
+
+### KB-551 [P1] 长按弹出后往下滑出这个键：不选但还开着，滑回来接着选
+
+- **前提**：B0，拼音全键盘。
+- **操作**：
+  1. 按住 `q` 弹出字后，往下滑出这个键，松手；
+  2. 同上往下滑出，再滑回 `q` 上，松手；
+  3. 逗号键照 1、2 各做一次；
+  4. 设成下滑弹编辑菜单的键，下滑弹出菜单后往上滑回键上，松手；再来一次，滑回键上后再往下滑，松手。
+- **预期**：
+  1. 滑出去时弹出的字还在、没有一个亮着、不振动；松手什么也不打，弹出的字收起；
+  2. 滑回来又亮起 `1`，轻振一下，松手打出 `1`；
+  3. 和 `q` 一样；
+  4. 滑回键上时菜单还在、没有一项亮着，松手什么也不做；再往下滑又亮起，松手是亮着的那一项。
+- **JVM**：`KeyListPencilTest.offTheKeyTheListStaysAndTheLiftTypesNothing`、`KeyListPencilTest.anEmojisTonesLeftTypeNoEmoji`、`PopupKeyboardUiTest.backUpOnTheKeyPicksAgainFeltOnce`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`；设备上不跑。
+- **iOS**：KeysUatHarnessTests.testOffTheHeldKeyNothingIsPickedAndBackOnItPicksAgain（进程内，手指由测试给）。
+- **鸿蒙**：KeysHarness.offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain（同上）。
