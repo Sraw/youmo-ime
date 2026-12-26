@@ -2384,8 +2384,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
-        // nowhere on 悬浮语音键盘 for them
-        if (!inputDeviceMgr.isVirtualKeyboard || inputView?.voiceBoard?.shown == true) return null
+        // nowhere on 悬浮语音键盘 for them; asked before its field's keyboard starts, the board up may be the last one's
+        if (!inputDeviceMgr.isVirtualKeyboard || inputView?.voiceBoard?.showsIn(currentInputEditorInfo) == true) return null
         return InlineSuggestionsUi.request(this, ThemeManager.activeTheme)
     }
 

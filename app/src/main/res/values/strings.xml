@@ -648,6 +648,7 @@
     <string name="voice_board_move_right">Move right</string>
     <string name="voice_board_move_first">Back to its first place</string>
     <string name="voice_board_unknown">Not known to this version</string>
+    <string name="voice_board_not_here">The floating voice keyboard isn\'t used in password and number fields</string>
     <string name="voice_board_summary">Two rows floating over the app: the four slots, undo and its place</string>
     <string name="voice_board_slots">The four slots on top</string>
     <string name="voice_board_slot_1">First slot</string>

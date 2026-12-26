@@ -103,14 +103,23 @@ class VoiceBoardTalk(
         }
         status = VoiceCardStatus()
         heard = ""
-        rules.began(service.currentInputConnection?.getSelectedText(0)?.toString().orEmpty())
+        rules.began("")
+        var landed = false
         inputView.hold = this
         VoiceStyle.vibrate(board)
         main.postDelayed(tick, RustVoiceBoard.TAP_MS)
-        val made = VoiceSession(service, inputView.fcitx, ui, asItGoes = false) { act(KeyAction.CommitAction(it, voice = true)) }
+        val made = VoiceSession(service, inputView.fcitx, ui, asItGoes = false) {
+            // read as its first words go in: selected at the press, it may no longer be
+            if (!landed) rules.began(over())
+            landed = true
+            act(KeyAction.CommitAction(it, voice = true))
+        }
         session = made
         made.begin()
     }
+
+    private fun over(): String =
+        if (session?.composes == true) "" else service.currentInputConnection?.getSelectedText(0)?.toString().orEmpty()
 
     private val ui = object : VoiceSession.Ui {
         override fun ready() = cue(status.micOn())
@@ -240,7 +249,7 @@ class VoiceBoardTalk(
 
     private var offered = false
 
-    /** What was said is another field's. */
+    /** What was said is another field's, or the keyboard is put away. */
     fun fieldLeft() {
         rules.forget()
         if (offered) inputView.unsay()

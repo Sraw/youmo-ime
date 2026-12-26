@@ -204,8 +204,21 @@ class VoiceBoardView(
         slides()
         repeatEnabled = true
         keyGesture.holdBegan = { h -> act(KeyAction.BackspaceDownAction(h)) }
-        onRepeatListener = { if (idle) deleted() else press(BACKSPACE) }
+        var deletes = true
+        var pressed = false
+        onRepeatListener = {
+            if (deletes && idle) deleted()
+            else if (!pressed) {
+                pressed = true
+                press(BACKSPACE)
+            }
+        }
         onGestureListener = CustomGestureView.OnGestureListener { _, e ->
+            if (e.type == GestureType.Down) {
+                // pressed in a talk, one press however long it is held: done after it, repeats would delete what stood before
+                deletes = idle
+                pressed = false
+            }
             if (!idle) return@OnGestureListener false
             when (e.type) {
                 GestureType.Down -> act(KeyAction.BeginSelectionSwipeAction)

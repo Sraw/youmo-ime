@@ -681,7 +681,7 @@
 ### VO-123 [P0] 悬浮语音键盘：密码框和数字框里换成平常的键盘
 - **前提**：同 VO-122，悬浮语音键盘开着。
 - **操作**：依次点进密码框、数字框、电话框、日期框，每次再点回聊天框；在密码框里再滑一次「悬浮语音键盘」的命令。
-- **预期**：这些框里是平常的键盘，命令不起作用；回到聊天框又是悬浮语音键盘。
+- **预期**：这些框里是平常的键盘，点命令只在键盘上方说一句「密码框和数字框里不用悬浮语音键盘」；密码框上的自动填充照常出来；回到聊天框又是悬浮语音键盘。
 - **JVM**：`VoiceBoardUatTest.aPasswordsAndANumbersFieldKeepTheOrdinaryKeyboard`；鸿蒙 harness `VoiceBoardHarness/aPasswordAndANumberKeepTheOrdinaryKeyboard`。
 
 ### VO-124 [P0] 悬浮语音键盘外面照常能点
@@ -710,9 +710,9 @@
 
 ### VO-128 [P1] 悬浮语音键盘：说完马上点标点、删除、回车
 - **前提**：同 VO-122，聊天框以外的多行框（句末带「。」）。
-- **操作**：说「我们明天早上八点见」，松开后不等上屏就点 **？**；再说一句，松开马上点删除；再说一句，点回车。
-- **预期**：先出说的字，再做那个键：「我们明天早上八点见。」变成「我们明天早上八点见？」；删掉的是最后一个字；回车在整句之后。
-- **JVM**：`VoiceBoardUatTest.aMarkPressedAfterATalkTakesTheTalksOwnMarksPlace`、`aKeyPressedBesideATalkIsDoneAfterItsText`；鸿蒙 harness `VoiceBoardHarness/aMarkAfterATalkTakesItsOwnMarksPlace`。
+- **操作**：说「我们明天早上八点见」，松开后不等上屏就点 **？**；再说一句，松开马上点删除，再来一次改成按住删除不放；再说一句，点回车。
+- **预期**：先出说的字，再做那个键：「我们明天早上八点见。」变成「我们明天早上八点见？」；删掉的是最后一个字，按住也只删一个，前面的字不动；回车在整句之后。
+- **JVM**：`VoiceBoardUatTest.aMarkPressedAfterATalkTakesTheTalksOwnMarksPlace`、`aKeyPressedBesideATalkIsDoneAfterItsText`、`backspaceHeldBesideATalkIsOnePressOfIt`；鸿蒙 harness `VoiceBoardHarness/aMarkAfterATalkTakesItsOwnMarksPlace`。
 
 ### VO-129 [P1] 悬浮语音键盘：撤销刚说的一段
 - **前提**：同 VO-122；框里先有「前面」。
@@ -748,13 +748,13 @@
 - **前提**：同 VO-122。
 - **操作**：点 **⌄** 收起，再点输入框；换一个应用的输入框；接上实体键盘打几个字，拔掉，再点输入框。
 - **预期**：出来的都是悬浮语音键盘；实体键盘打的字照常进去。
-- **JVM**：`VoiceBoardUatTest.putAwayItComesBackInTheNextField`；鸿蒙 harness `VoiceBoardHarness/putAwayItComesBackInTheNextField`。
+- **JVM**：`VoiceBoardUatTest.putAwayItComesBackInTheNextField`、`hiddenItForgetsWhatWasSaid`；鸿蒙 harness `VoiceBoardHarness/putAwayItComesBackInTheNextField`。
 
 ### VO-135 [P1] 悬浮语音键盘：说着时离开
 - **前提**：同 VO-122。
 - **操作**：说着时分别：点另一个输入框、收起键盘、转屏、来电话；再各来一次，手指停在取消的位置。
 - **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。
-- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`。
+- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`。
 
 ### VO-136 [P1] 悬浮语音键盘：第一次要麦克风权限
 - **前提**：B0（导入了语音包），没给过麦克风权限。
@@ -772,7 +772,7 @@
 - **前提**：框里「明天开会」，选中「明天」。
 - **操作**：说「后天」，松开；点 **撤销**。
 - **预期**：说着时听到的显示在键上，选中的字不动；上屏后是「后天开会」；撤销后是「明天开会」。
-- **JVM**：`VoiceBoardUatTest.overASelectionItsWordsShowOnTheKeyAndUndoPutsTheSelectedTextBack`；鸿蒙 harness `VoiceBoardHarness/overASelectionUndoPutsTheSelectedTextBack`。
+- **JVM**：`VoiceBoardUatTest.overASelectionItsWordsShowOnTheKeyAndUndoPutsTheSelectedTextBack`；鸿蒙 harness `VoiceBoardHarness/overASelectionUndoPutsTheSelectedTextBack`、`VoiceBoardHarness/aSelectionGoneBeforeItsWordsLandIsNotPutBack`。
 
 ### VO-139 [P2] 悬浮语音键盘：读屏
 - **前提**：读屏开着。

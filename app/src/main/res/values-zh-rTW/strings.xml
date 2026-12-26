@@ -637,6 +637,7 @@
     <string name="voice_board_move_right">往右挪</string>
     <string name="voice_board_move_first">放回預設位置</string>
     <string name="voice_board_unknown">這個版本不認識</string>
+    <string name="voice_board_not_here">密碼框和數字框裡不用懸浮語音鍵盤</string>
     <string name="voice_board_summary">浮在 App 上的兩行鍵盤：四個小格、撤銷和位置</string>
     <string name="voice_board_slots">上面的四個小格</string>
     <string name="voice_board_slot_1">第一格</string>

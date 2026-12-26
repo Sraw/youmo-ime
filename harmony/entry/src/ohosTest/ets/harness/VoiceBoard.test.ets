@@ -42,6 +42,7 @@ class FakeVoice implements BoardVoice {
 
   // a talk's text in the field, and the talk over
   says(text: string): void {
+    this.talk?.lands();
     Typing.text(text);
     this.talk?.wrote(text);
     this.talk?.over('');
@@ -103,8 +104,10 @@ export default function voiceBoardHarnessTest() {
       for (const pattern of [inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_NUMBER]) {
         h.switchField(new FakeField(pattern));
         expect(`${VOICE_BOARD.shown} ${STYLE.small !== undefined}`).assertEqual('false false');
+        Typing.shown.said = '';
         VOICE_BOARD.open();
         expect(VOICE_BOARD.shown).assertFalse();
+        expect(Typing.shown.said).assertEqual('密码框和数字框里不用悬浮语音键盘');
         h.switchField(new FakeField());
         expect(VOICE_BOARD.shown).assertTrue();
       }
@@ -267,6 +270,24 @@ export default function voiceBoardHarnessTest() {
       voice.says('后天');
       h.settle();
       expect(field.text).assertEqual('后天开会');
+      Typing.undoAct();
+      expect(field.text).assertEqual('明天开会');
+    }));
+    // @Uat("VO-138")
+    it('aSelectionGoneBeforeItsWordsLandIsNotPutBack', 0, async () => harnessCase('VoiceBoardHarness/aSelectionGoneBeforeItsWordsLandIsNotPutBack', async () => {
+      const field = new FakeField();
+      const voice = new FakeVoice();
+      const h = await board(field, voice);
+      Typing.text('明天开会');
+      field.selectByRangeSync({ start: 0, end: 2 });
+      h.settle();
+      held(h, 400);
+      field.selectByRangeSync({ start: 4, end: 4 });
+      h.settle();
+      VOICE_BOARD.told('up');
+      voice.says('好');
+      h.settle();
+      expect(field.text).assertEqual('明天开会好');
       Typing.undoAct();
       expect(field.text).assertEqual('明天开会');
     }));

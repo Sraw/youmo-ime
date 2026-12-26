@@ -192,6 +192,12 @@ class PetHost private constructor(
     /** Whether the text's cursor is wanted: standing above, shown, in a field. */
     val followsCursor: Boolean get() = above && started && placer.standing != null && view.shown
 
+    /** After another had the cursor's places told, and stopped them. */
+    fun asksCursorAgain() {
+        cursorAsked = false
+        followCursor()
+    }
+
     private fun followCursor() {
         val want = followsCursor
         if (!above || want == cursorAsked) return

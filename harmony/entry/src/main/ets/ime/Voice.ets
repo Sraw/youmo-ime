@@ -64,7 +64,9 @@ export const VOICE_SHOWN: VoiceShown = new VoiceShown();
 
 /** 悬浮语音键盘's side of the talk its key began: told what the talk does by itself. */
 export interface BoardTalk {
-  /** A stretch of it went into the field. */
+  /** A stretch of it is about to go into the field. */
+  lands(): void;
+  /** It went. */
   wrote(text: string): void;
   interrupted(): void;
   /** It listens no more. */
@@ -769,10 +771,14 @@ class VoiceInput implements BoardVoice {
     } else if (t.kind === 'level') {
       this.held.level(VOICE_SHOWN, t.level);
     } else if (t.kind === 'compose') {
+      if (t.text.length > 0) {
+        this.board?.lands();
+      }
       this.took(t.text, Typing.voiceCompose(t.text, t.composing));
       this.lost.composes(Typing.voiceShows());
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
+      this.board?.lands();
       this.took(t.text, Typing.voiceCommit(t.text));
     } else if (t.kind === 'untyped') {
       this.lost.untyped(t.text, Typing.voiceRest);

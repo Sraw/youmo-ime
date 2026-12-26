@@ -1,7 +1,6 @@
 // 悬浮语音键盘, as Android's input/voice/VoiceBoard and VoiceBoardTalk: whether it is in the ordinary keyboard's place, its
 // 说话 key's finger to a talk, the keys pressed beside one, 撤销, its slots and its spot. The rules are board's voice_board;
 // ime/VoiceBoardView.ets draws it.
-import { hilog } from '@kit.PerformanceAnalysisKit';
 import { FloatSpot, VoiceBoardRules, voiceBoardShown, voiceBoardSize, voiceBoardSlots, voiceBoardSpot, voiceBoardStepped } from 'libyoumo_ohos.so';
 import { VOICE_BOARD_ON, voiceSpotKeys } from '../common/StyleSettings';
 import { Clock } from './Touches';
@@ -10,8 +9,6 @@ import { SmallBoard, STYLE } from './KeyboardStyle';
 import { Typing } from './Typing';
 import { BoardTalk, BoardVoice, VOICE, VOICE_SHOWN } from './Voice';
 
-const DOMAIN = 0x5970;
-const TAG = 'youmo';
 const TAP_MS = 300;
 const SLOTS = 4;
 // after the slots' 0 to 3
@@ -49,6 +46,7 @@ export class VoiceBoard implements SmallBoard, BoardTalk {
   // the ordinary keyboard is up for a panel
   private aside: boolean = false;
   private panel: boolean = false;
+  private landed: boolean = false;
   private ticking: number = -1;
   // the text cursor's top and bottom as last told, px of the screen
   private caret: number[] = [];
@@ -62,7 +60,7 @@ export class VoiceBoard implements SmallBoard, BoardTalk {
 
   open(): void {
     if (Typing.inPassword() || Typing.shown.numberField) {
-      hilog.info(DOMAIN, TAG, 'voice board: a password\'s or a number\'s field');
+      Typing.tell('密码框和数字框里不用悬浮语音键盘');
       return;
     }
     if (!this.voice.boardOpens()) {
@@ -152,7 +150,8 @@ export class VoiceBoard implements SmallBoard, BoardTalk {
 
   private start(): void {
     Typing.hush();
-    this.made().began(Typing.selectedNow());
+    this.made().began('');
+    this.landed = false;
     if (!this.voice.beginPressed(this)) {
       this.told('ended');
       return;
@@ -163,6 +162,14 @@ export class VoiceBoard implements SmallBoard, BoardTalk {
   }
 
   // BoardTalk, the voice's
+
+  lands(): void {
+    // read as its first words go in: selected at the press, it may no longer be
+    if (!this.landed) {
+      this.landed = true;
+      this.made().began(Typing.voiceShows().length > 0 ? '' : Typing.selectedNow());
+    }
+  }
 
   wrote(text: string): void {
     this.made().wrote(text);

@@ -105,6 +105,8 @@ fn a_tapped_talk_ends_by_a_tap_by_quiet_or_by_another_apps_sound() {
     let mut t = held();
     t.moved(-CANCEL_DP, 400);
     assert_eq!(t.interrupted(), Some(Act::Drop));
+    assert_eq!(t.interrupted(), Some(Act::Cut));
+    assert_eq!(Talk::default().interrupted(), None);
 }
 
 // @Uat("VO-139")

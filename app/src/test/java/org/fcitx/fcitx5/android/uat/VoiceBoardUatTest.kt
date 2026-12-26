@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -20,6 +21,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustVoiceBoard
 import org.fcitx.fcitx5.android.engine.rs.RustVoiceBoard.Slot
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.floating.FloatingStore
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.voice.VoiceBoardView
@@ -144,9 +146,16 @@ class VoiceBoardUatTest : VoiceTapUat() {
             assertFalse("type $type", up)
             assertEquals(View.VISIBLE, h.keyboard.visibility)
             assertTrue(prefs.voiceBoardOn.getValue())
+            run(KeyCommand.VoiceBoard)
+            assertFalse("type $type", up)
+            assertEquals(listOf(string(R.string.voice_board_not_here)), h.noticeTexts())
         }
         h.start(MULTI_LINE)
         assertTrue(up)
+        // asked for suggestions of the next field, this one's board still up
+        fun next(type: Int) = h.inputView.voiceBoard.showsIn(EditorInfo().apply { inputType = type })
+        assertFalse(next(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))
+        assertTrue(next(MULTI_LINE))
     }
 
     // the hidden keyboard would take the app's touches
@@ -244,6 +253,32 @@ class VoiceBoardUatTest : VoiceTapUat() {
         h.advance(1000)
         assertTrue(text(), "走了" in text())
         assertTrue(h.api.calls.drop(before).any { it.startsWith("sendKey(sym=$BACKSPACE,") })
+    }
+
+    private fun deletes(from: Int) = h.api.calls.drop(from).count { it.startsWith("sendKey(sym=$BACKSPACE,") && "up=false" in it }
+
+    // each repeat used to wait for the text, then deleted what stood before it
+    @Test
+    @Uat("VO-128")
+    fun backspaceHeldBesideATalkIsOnePressOfIt() {
+        open()
+        press()
+        h.advance(80)
+        lift()
+        hears("好的")
+        val before = h.api.calls.size
+        val v = key(R.string.a11y_key_backspace)
+        val finger = h.finger(v, KeyboardHarness.Touch(v.width / 2f, v.height / 2f))
+        h.advance(3000)
+        assertTrue(text(), "好的" in text())
+        assertEquals("held on past the text too", 1, deletes(before))
+        finger.up(KeyboardHarness.Touch(v.width / 2f, v.height / 2f))
+        h.advance(200)
+        assertEquals(1, deletes(before))
+        val again = h.finger(v, KeyboardHarness.Touch(v.width / 2f, v.height / 2f))
+        h.advance(2000)
+        assertTrue("with no talk it repeats", deletes(before) > 3)
+        again.up(KeyboardHarness.Touch(v.width / 2f, v.height / 2f))
     }
 
     @Test
@@ -434,6 +469,62 @@ class VoiceBoardUatTest : VoiceTapUat() {
         assertEquals("后天开会", text().replace("。", ""))
         undo()
         assertEquals("明天开会", text())
+    }
+
+    @Test
+    @Uat("VO-138")
+    fun aSelectionGoneBeforeItsWordsLandIsNotPutBack() {
+        open()
+        h.field.setText("明天开会")
+        h.field.setSelection(0, 2)
+        h.advance(200)
+        press()
+        h.advance(400)
+        h.field.setSelection(4)
+        h.advance(200)
+        hears("好")
+        lift()
+        assertEquals("明天开会好", text().replace("。", ""))
+        undo()
+        assertEquals("明天开会", text())
+    }
+
+    // a mark over the talk's own is only its while the keyboard stays
+    @Test
+    @Uat("VO-134")
+    fun hiddenItForgetsWhatWasSaid() {
+        open()
+        press()
+        h.advance(400)
+        voice.said += "我们明天早上八点见。"
+        lift()
+        h.hide()
+        h.restart()
+        h.advance(100)
+        assertTrue(up)
+        h.tap(keyNamed("？"))
+        h.advance(200)
+        assertEquals("我们明天早上八点见。？", text())
+    }
+
+    @Test
+    @Uat("VO-135")
+    fun turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed() {
+        open()
+        press()
+        h.advance(400)
+        hears("转屏也不丢")
+        h.inLandscape {
+            h.turn()
+            h.advance(1000)
+            assertEquals("转屏也不丢", text().replace("。", ""))
+            assertEquals(-1 to -1, composing())
+            assertEquals(voice.opened, voice.closes)
+            assertNull(h.inputView.hold)
+            assertTrue(up)
+            talk("横着说")
+            assertTrue(text(), "横着说" in text())
+        }
     }
 
     @Test

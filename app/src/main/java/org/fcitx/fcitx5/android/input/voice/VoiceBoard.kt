@@ -10,6 +10,8 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.core.view.isVisible
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustVoiceBoard
@@ -62,7 +64,10 @@ class VoiceBoard(
     val placer: FloatingPlacer? get() = made?.takeIf { shown }
 
     fun open() {
-        if (fieldKeepsKeys(service.startedField)) return VoiceFeature.refused("悬浮语音键盘: a password's or a number's field")
+        if (fieldKeepsKeys(service.startedField)) {
+            inputView.say(context.getString(R.string.voice_board_not_here))
+            return
+        }
         if (!VoiceFeature.packReady(context, open = true)) return
         // no candidates on it: what is typed goes in first
         val address = service.inAddressField
@@ -80,16 +85,19 @@ class VoiceBoard(
         else -> false
     }
 
+    /** Whether [info] has it, asked before the field has started too. */
+    fun showsIn(info: EditorInfo?, password: Boolean = info != null && CapabilityFlags.isPassword(info)): Boolean = RustVoiceBoard.shown(
+        on = prefs.voiceBoardOn.getValue(),
+        aside = aside,
+        voicePack = PackStore.ready(PackKind.VOICE),
+        textPack = PackStore.ready(PackKind.TEXT),
+        onScreen = true,
+        password = password,
+        number = isNumber(info),
+    )
+
     private fun update(info: EditorInfo? = service.startedField) {
-        val show = RustVoiceBoard.shown(
-            on = prefs.voiceBoardOn.getValue(),
-            aside = aside,
-            voicePack = PackStore.ready(PackKind.VOICE),
-            textPack = PackStore.ready(PackKind.TEXT),
-            onScreen = true,
-            password = service.inPasswordField,
-            number = isNumber(info),
-        )
+        val show = showsIn(info, service.inPasswordField)
         if (show) {
             if (made == null) setUp()
             board.follow(info)
@@ -104,6 +112,8 @@ class VoiceBoard(
         inputView.standPet()
         service.voiceBoardChanged()
         askCursor()
+        // told nothing more once the board had its place
+        if (!show) inputView.abovePet?.asksCursorAgain()
     }
 
     // at its first showing: most never open it
@@ -218,6 +228,7 @@ class VoiceBoard(
     /** With the field's own, once the ordinary keyboard has it. */
     fun inputStarted(info: EditorInfo) {
         if (!panelUp()) aside = false
+        away = false
         if (startedIn !== info && !service.sameField(startedIn, info) && made != null) talk.fieldLeft()
         startedIn = info
         update(info)
@@ -226,11 +237,17 @@ class VoiceBoard(
 
     /** [text] was put in the field, a talk's or another's. */
     fun wentIn(text: String, voice: Boolean) {
-        if (made != null) talk.wentIn(text, voice)
+        if (made == null) return
+        talk.wentIn(text, voice)
+        if (away) talk.fieldLeft()
     }
+
+    private var away = false
 
     fun inputFinished() {
         aside = false
+        away = true
+        if (made != null) talk.fieldLeft()
     }
 
     /** A window of the ordinary keyboard, or 123, came or went. */

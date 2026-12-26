@@ -637,6 +637,7 @@
     <string name="voice_board_move_right">往右挪</string>
     <string name="voice_board_move_first">放回默认位置</string>
     <string name="voice_board_unknown">这个版本不认识</string>
+    <string name="voice_board_not_here">密码框和数字框里不用悬浮语音键盘</string>
     <string name="voice_board_summary">浮在 App 上的两行键盘：四个小格、撤销和位置</string>
     <string name="voice_board_slots">上面的四个小格</string>
     <string name="voice_board_slot_1">第一格</string>

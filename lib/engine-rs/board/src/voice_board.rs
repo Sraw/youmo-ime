@@ -175,7 +175,9 @@ impl Talk {
                 Some(Act::StopNow)
             }
             State::Cancel => self.let_go(),
-            State::Idle | State::Ending => None,
+            // the tail would record what took the sound
+            State::Ending => Some(Act::Cut),
+            State::Idle => None,
         }
     }
 
