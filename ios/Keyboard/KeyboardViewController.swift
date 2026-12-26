@@ -510,6 +510,7 @@ final class KeyboardViewController: UIInputViewController {
             }
         case .moved:
             gestures.stop(moved: true)
+            endShare()
             drop()
         }
     }
@@ -674,7 +675,7 @@ final class KeyboardViewController: UIInputViewController {
             say: { [weak c] text, undo in c?.notices.say(text, undo: undo.map { ("撤销", "undo", $0) }) },
             sayOnce: { [weak c] in c?.notices.say($0, lasts: Notices.once) },
             close: { [weak c] in c?.panels.close() },
-            share: { [weak c] in c?.share($0) },
+            share: { [weak c] in c?.share($0, sensitive: $1) },
             changed: { [weak c] in c?.panels.reload() },
             phrases: { [weak c] in c?.panels.phrasesChanged() },
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
@@ -690,8 +691,18 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// In the keyboard's own frame: iOS gives it no other.
-    private func share(_ text: String) {
-        present(UIActivityViewController(activityItems: [text], applicationActivities: nil), animated: true)
+    private func share(_ text: String, sensitive: Bool) {
+        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        // the sheet's 拷贝 puts it unmarked
+        sheet.completionWithItemsHandler = { to, done, _, _ in
+            if sensitive, done, to == .copyToPasteboard { SystemPasteboard.put(text, sensitive: true) }
+        }
+        present(sheet, animated: true)
+    }
+
+    /// The share sheet is over the keys till closed.
+    private func endShare() {
+        if presentedViewController is UIActivityViewController { dismiss(animated: false) }
     }
 
     private func quickInput() {
@@ -822,8 +833,7 @@ final class KeyboardViewController: UIInputViewController {
         if !again {
             panels.close()
             ClipboardPanel.unlock()
-            // the share sheet, over the keys till closed
-            if presentedViewController != nil { dismiss(animated: false) }
+            endShare()
         }
         notices.forget()
         unkeptSaid = false

@@ -2343,7 +2343,8 @@ Rules for settings, all decided:
   Android's `checkGesture`. 快速输入 and Unicode open there; the use of a phrase is not kept (typist, by `learning`). Tests:
   `panels_door/tests.rs`, `BarUatHarnessTests`, `QuickInputHarnessTests`, uat PR-05, QU-13.
 - **iPhone's 分享** (`KeyboardViewController.share`): `UIActivityViewController` presented by the keyboard's controller, which iOS draws
-  in the keyboard's frame. Nothing of the keyboard's is under a finger meanwhile; another field dismisses it (`startField`). Test: uat TB-486.
+  in the keyboard's frame. Nothing of the keyboard's is under a finger meanwhile; another field, or the text around the cursor changed, dismisses it (`endShare`). The sheet's own 拷贝 puts plain text, so a marked clip's is put
+  again with its mark as the sheet tells that it copied. Test: uat TB-486.
 - **iPhone's clipboard** (`ClipOffer`, `ClipTake`, `SystemPasteboard`, `PasteMarks`): iOS tells the user of each read of the pasteboard,
   so it is read only as the panel opens and at a tap (粘贴, the bar's offer). The offer asks what the system answers unsaid, off the main
   thread: `changeCount`, `types`, `detectPatterns` (which match; never `detectValues`, a read). It looks as a field starts; another app's copy

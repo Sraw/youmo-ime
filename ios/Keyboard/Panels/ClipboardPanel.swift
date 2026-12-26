@@ -10,8 +10,8 @@ final class ClipboardPanel: UIView {
         var say: (_ text: String, _ undo: (() -> Void)?) -> Void
         var sayOnce: (String) -> Void
         var close: () -> Void
-        /// The system's share sheet of the text.
-        var share: (String) -> Void
+        /// The system's share sheet of the text; true: of a marked clip.
+        var share: (String, Bool) -> Void
         /// The clips changed, maybe after this panel closed: the one open now shows them.
         var changed: () -> Void
         /// The quick phrases changed: the list open shows them.
@@ -317,7 +317,7 @@ final class ClipboardPanel: UIView {
         case "Split": startSplit(id)
         case "Edit": host.say("在幽默输入法 App 的「剪贴板」里编辑", nil)
         case "SaveQuickPhrase": PhraseActs.save(kept.text, sensitive: kept.sensitive, host)
-        case "Share": host.share(kept.text)
+        case "Share": host.share(kept.text, kept.sensitive)
         case "Favorite":
             change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
             reload()

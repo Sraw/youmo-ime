@@ -224,6 +224,14 @@ final class Toolbar: UIView {
         accessibilityElements = read
     }
 
+    /// The number row is all that is read of the bar.
+    override func accessibilityPerformEscape() -> Bool {
+        guard row != nil else { return super.accessibilityPerformEscape() }
+        fold.askNumberRow(asked: false)
+        setNeedsLayout()
+        return true
+    }
+
     private func showRow(_ at: CGRect?) {
         guard let at else {
             row?.removeFromSuperview()

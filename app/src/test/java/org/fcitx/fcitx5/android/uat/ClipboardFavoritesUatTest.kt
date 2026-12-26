@@ -684,4 +684,25 @@ class ClipboardFavoritesUatTest {
             h.idle()
         }
     }
+
+    // the system's chooser has a copy of its own, which leaves the mark out
+    @Test
+    @Uat("TB-73")
+    fun aDottedEntryCopiedFromTheChooserStaysDotted() {
+        h.start()
+        copiedSensitive("mima1234")
+        h.clipboard()
+        h.described(s(R.string.a11y_sensitive_hidden)).performLongClick()
+        h.idle()
+        h.menuPick(s(R.string.share))
+        h.idle()
+        ClipboardManager.lastClipTimestamp = -1L
+        ClipboardManager.lastEntry = null
+        val system = h.service.getSystemService(android.content.ClipboardManager::class.java)
+        system.setPrimaryClip(ClipData.newPlainText(null, "mima1234"))
+        h.waitFor("the copy stored") { ClipboardManager.lastEntry?.text == "mima1234" }
+        assertTrue(ClipboardManager.lastEntry!!.sensitive)
+        assertTrue(system.primaryClip!!.description.extras.getBoolean("android.content.extra.IS_SENSITIVE"))
+        assertEquals(listOf("mima1234"), texts(favorites = false))
+    }
 }

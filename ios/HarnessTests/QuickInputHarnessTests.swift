@@ -288,6 +288,8 @@ final class QuickInputHarnessTests: HarnessCase {
             func held(_ text: String) throws {
                 if list {
                     let row = try XCTUnwrap(try listed().firstIndex(of: text)), v = try XCTUnwrap(rows)
+                    // a row past the list's end has no cell
+                    v.scrollToRow(at: IndexPath(row: row, section: 0), at: .none, animated: false)
                     v.layoutIfNeeded()
                     hold(app.descendants(matching: 0)["quick-list-\(row)"].firstMatch)
                 } else {

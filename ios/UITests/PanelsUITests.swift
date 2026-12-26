@@ -491,6 +491,8 @@ extension TypingUITests {
     // @Uat("TB-486")
     func testClipboardShare() {
         launch(["-testPanels", "YES", "-fillClips", "2", "-searchField", "YES"])
+        type("nihao")
+        app.buttons["key-space"].tap()
         panel("clipboard")
         let copy = app.cells["拷贝"].firstMatch
         func share() {
@@ -509,9 +511,35 @@ extension TypingUITests {
         copy.tap()
         XCTAssertTrue(app.buttons["clip-back"].waitForExistence(timeout: 5), "shared")
         share()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        XCTAssertTrue(copy.waitForNonExistence(timeout: 5), "the cursor moved")
+        share()
         app.textFields["searchField"].tap()
         XCTAssertTrue(app.buttons["key-space"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(copy.exists)
+    }
+
+    /// 拷贝 in the sheet of a clip shown as dots: copied as marked as it was, no second clip that can be read.
+    // @Uat("TB-486")
+    func testClipboardShareMarked() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        app.buttons["copySecret"].tap()
+        panel("clipboard")
+        allowPaste()
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        cell("clip-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Share"].tap()
+        let copy = app.cells["拷贝"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
+        copy.tap()
+        XCTAssertTrue(app.buttons["clip-back"].waitForExistence(timeout: 5))
+        app.buttons["clip-back"].tap()
+        panel("clipboard")
+        allowPaste()
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        XCTAssertFalse(cell("clip-1").exists, "copied without its mark")
     }
 
     /// A native app's password: hidden it is the system's keyboard's, shown by its eye ours, with 数字行 where the app says
