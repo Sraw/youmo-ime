@@ -68,7 +68,9 @@ final class KeyboardPanels {
     private lazy var copyButton = ClipOffer.button { [weak self] in self?.pasteCopied() }
     private var menu: CandidateMenu?
     private weak var shade: UIView?
-    private var more: MorePanel?
+    private var more: MorePanel? {
+        didSet { covering() }
+    }
     // the candidates ⋯'s command opened it over: others shown, it gives way to them
     private var moreOver: [UInt64]?
     private var keyboardPicker: KeyboardPicker?
@@ -488,6 +490,13 @@ final class KeyboardPanels {
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
+    /// Something may be over the keys that was not, or no more.
+    var covering: () -> Void = {}
+    /// A panel is in the keys' place: a board of its own, or over them.
+    var coversKeys: Bool {
+        clipboard != nil || editing != nil || quickList != nil || more != nil || !["Text", "Number", "EmojiSearch"].contains(keys.board)
+    }
+
     // a notice is said over the toolbar, in the code row
     private var barIdle: Bool { bar.isEmpty && (bar.status ?? "").isEmpty }
 
@@ -498,6 +507,7 @@ final class KeyboardPanels {
         keys.accessibilityElementsHidden = clipboard != nil || editing != nil || quickList != nil
         keys.covered = keys.accessibilityElementsHidden
         listTold()
+        covering()
         if clipboard != nil || editing != nil || quickList != nil {
             bar.cover(nil)
         } else if emoji.board != nil {

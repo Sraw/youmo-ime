@@ -240,6 +240,15 @@ fn of_the_scene() -> Vec<Door> {
         ("function_long_press", Box::new(|| assert_eq!(function_long_press(text("fn/numbers")), ""))),
         ("one_handed", Box::new(|| assert!(!one_handed(text("ONE_HANDED"), text(""))))),
         ("one_handed_toggled", Box::new(|| assert_eq!(one_handed_toggled(text("NORMAL"), text("")).style, "NORMAL"))),
+        ("hand_move", Box::new(|| assert!(hand_move(text("full"), text("left"), false).is_none()))),
+        ("symbol_popup", Box::new(|| assert!(symbol_popup(text("+")).is_empty()))),
+        (
+            "popup_moves",
+            Box::new(|| {
+                let moves = popup_moves(live_theme(), text("{}"), text("popup"), 0, true, false);
+                assert!(moves.coming.is_none() && moves.going.is_none());
+            }),
+        ),
         ("one_handed_place", Box::new(|| assert!(one_handed_place(text("Left"), 393).is_none()))),
     ]
 }

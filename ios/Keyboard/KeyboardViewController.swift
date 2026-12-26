@@ -208,9 +208,13 @@ final class KeyboardViewController: UIInputViewController {
         addPet(bar)
         newsProbe.attach(to: view)
         view.addGestureRecognizer(tapFeel)
+        tapFeel.finger = { [weak self] on, down, there in
+            guard let pet = self?.pet, on?.isDescendant(of: pet) != true else { return }
+            pet.otherFinger(down, others: there.filter { $0?.isDescendant(of: pet) != true }.count)
+        }
         turn.lateChange = { [weak self] in _ = self?.anotherField() }
         self.rows = rows
-        _ = panels
+        panels.covering = { [weak self] in self?.coverPet() }
         sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
         for name in [Notification.Name.NSExtensionHostWillResignActive, .NSExtensionHostDidEnterBackground] {
             NotificationCenter.default.addObserver(self, selector: #selector(hostLeaves), name: name, object: nil)
@@ -256,10 +260,13 @@ final class KeyboardViewController: UIInputViewController {
         nextKeyboard()
     }
 
+    /// The pet is over the keys alone, a panel's search among them.
+    func coverPet() { pet?.covered = rows?.isHidden == true || panels.coversKeys }
+
     /// The gate over the bar and keys, or the keys; the gate view made the first time.
     private func show(_ g: KeyboardGate?) {
         rows?.isHidden = g != nil
-        pet?.isHidden = g != nil
+        coverPet()
         if g == nil && gate == nil { return }
         let v = gate ?? GateView()
         if gate == nil {

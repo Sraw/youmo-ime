@@ -495,4 +495,20 @@ extension TypingUITests {
         XCTAssertTrue(app.buttons["key-space"].waitForNonExistence(timeout: 5), "ours in a password's field")
         step("69-password")
     }
+
+    /// PAN-111: a finger held on a symbol opens its variants, and lifted where it is types the one under it; the harness has
+    /// no gesture recognizers.
+    // @Uat("PAN-111")
+    func testASymbolHeld() {
+        launch()
+        app.buttons["key-symbols"].tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'category-' AND label == '英文'")).firstMatch.tap()
+        let comma = app.buttons["symbol-,"]
+        XCTAssertTrue(comma.waitForExistence(timeout: 5), app.debugDescription)
+        comma.press(forDuration: 0.9)
+        XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), "a variant typed, back at the letters")
+        XCTAssertNotEqual(fieldText(), ",", "the symbol itself, not its variant")
+        XCTAssertEqual(fieldText().count, 1, fieldText())
+    }
+
 }

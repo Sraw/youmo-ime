@@ -227,6 +227,7 @@ struct State {
     lifted_at: (i32, i32),
     snapped: bool,
     last_key_ms: Option<i64>,
+    double_ms: i64,
     password: bool,
     writes: bool,
 }
@@ -552,6 +553,33 @@ impl KeyboardPet {
         )
     }
 
+    /// A finger the pet did not take down ([on]) or up on the keys or the bar: a touch on the pet soon after is typing
+    /// that brushed it.
+    pub fn other_finger(&self, on: bool, now_ms: i64) {
+        crate::panics::calm(
+            || {},
+            || {
+                let mut s = self.state();
+                // no finger's number of the pet's own
+                s.owner.handed_on(if on { Edge::PointerDown } else { Edge::PointerUp }, -1, now_ms);
+                s.last_key_ms = Some(now_ms);
+            },
+        )
+    }
+
+    /// A key, or a finger down off the pet: a tap waiting for a second runs now, before what they do.
+    pub fn tap_now(&self, now_ms: i64) -> PetUp {
+        crate::panics::calm(PetUp::default, || {
+            let mut s = self.state();
+            if s.owner.running {
+                return PetUp::default();
+            }
+            let after = now_ms + s.double_ms;
+            let act = s.owner.gate.timeout(after);
+            s.performed(act, now_ms)
+        })
+    }
+
     /// Whether a finger going down at [x], [y] is the pet's: on its drawn cells where it takes touches, and, over the
     /// keys or the bar, no typing brushing it ([keys_down]: a finger is on the keys).
     pub fn wants(&self, x: f32, y: f32, now_ms: i64, keys_down: bool) -> bool {
@@ -775,6 +803,7 @@ pub fn keyboard_pet(theme: Arc<SceneTheme>, ask: PetAsk) -> Option<Arc<KeyboardP
                 lifted_at: (0, 0),
                 snapped: false,
                 last_key_ms: None,
+                double_ms: ask.double_ms,
                 password: false,
                 writes: false,
             }))))
@@ -969,6 +998,26 @@ mod tests {
         assert!(placed.room_start);
         // no fixed button at the bar's left end: at its edge, the gap's half in
         assert_eq!(placed.left, 6);
+    }
+
+    // @Uat("MN-105")
+    #[test]
+    fn typing_keeps_it_quiet_and_runs_the_tap_that_waits() {
+        let p = pet("keyboard", true, "@1\ntap\tselect_all\ndouble\temoji", "");
+        started(&p);
+        p.place(KEYS, BAR, BAR, 132, false);
+        p.set_cells(vec![PetRect { left: 0, top: 0, right: 30, bottom: 30 }]);
+        let (x, y) = (1100.0, 180.0);
+        // a stroke or a tap on the bar, no key's: 300 ms after it lifts the pet is the user's again
+        p.other_finger(true, 1000);
+        p.other_finger(false, 1100);
+        assert!(!p.wants(x, y, 1399, false));
+        assert!(p.wants(x, y, 1400, false));
+        assert!(p.down(x, y, 1400, false));
+        assert!(p.up(x, y, 1450).wait);
+        assert_eq!(Some("select_all"), p.tap_now(1500).command.as_deref());
+        assert_eq!(PetUp::default(), p.tap_now(1510));
+        assert_eq!(PetUp::default(), p.timeout(1800));
     }
 
     // @Uat("MN-66")
