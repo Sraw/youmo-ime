@@ -6,7 +6,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
-  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, zonesHintColors,
+  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, popupPencilWords, zonesHintColors,
   zonesHintDue, zonesHintShown, toolbarFills } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
@@ -810,7 +810,8 @@ struct KeyboardPage {
       const actions = (key: KeyNode): SpokenAction[] => side ? [] : (this.acts.fingers?.actions(key) ?? []).map((a: SwipeAction) => {
         const action: SpokenAction = { words: a.words, run: () => this.acts.fingers?.runAction(key, a.way) };
         return action;
-      });
+      }).concat(side || !this.acts.listEdited(key) || this.acts.listOf(key) === undefined ? [] :
+        [{ words: popupPencilWords(), run: () => this.acts.editList(key.shortcut ?? '') }]);
       // docked keys start past the room the split leaves at their left
       const left = this.style.splitLeft();
       const keys = spoken(this.spokenKeys, scene.keys, this.acts.shownBoard() === 'Number',

@@ -29,7 +29,7 @@ object Icons {
     /** A key's own (a layout's `icon=`, the keys the app draws an icon on). */
     val KEYS = listOf(
         "backspace", "language", "space", "shift", "shift-once", "shift-locked", "number-pad", "lock", "lock-open",
-        "emoji", "voice", "arrow-upward", "arrow-downward",
+        "emoji", "voice", "arrow-upward", "arrow-downward", "edit",
     )
 
     /**
@@ -88,6 +88,7 @@ object Icons {
         "delete-sweep" to Ink(2.0, 4.0, 22.0, 20.0),
         "delete-word" to Ink(0.0, 3.0, 24.0, 21.0),
         "done" to Ink(3.4, 5.6, 21.0, 19.0),
+        "edit" to Ink(3.0, 2.99, 21.01, 21.0),
         "emoji" to Ink(2.0, 2.0, 22.0, 22.0),
         "enter" to Ink(2.0, 6.0, 21.0, 18.0),
         "field-end" to Ink(5.59, 6.0, 18.0, 18.0),

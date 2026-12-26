@@ -264,6 +264,18 @@ class TablesKeysUatTest {
         assertNull(h.keyWithId(R.id.button_semicolon))
     }
 
+    // no list to pick from: a finger that stirs after the delay still types it
+    @Test
+    @Uat("TBL-50")
+    fun aKeyOfNoListHeldTypesItself() {
+        val erbi = TableKeyboard(InputMethodCatalog.ERBI, setOf(';', '\'', ',', '.', '/', '*'), false, KeyLabels.NONE, null)
+        val h = harness(InputMethodCatalog.ERBI, "二笔", erbi)
+        val b = h.keyWithId(R.id.button_semicolon)!!.bounds
+        h.drag(b, b.exactCenterX() + 1, b.exactCenterY(), holdMs = AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L, steps = 1)
+        assertTrue(h.popupChoices().isEmpty())
+        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("sendKey") && ";" in it })
+    }
+
     // a swipe that types the mark is no code: the key stays, but where one is set to press it
     @Test
     @Uat("TBL-131")

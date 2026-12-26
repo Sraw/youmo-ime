@@ -118,13 +118,7 @@ pub fn phrase_menu(typist: &Typist, index: i32) -> Result<Option<PhraseMenu>, St
     };
     Ok(typist.quick_phrase_at(index)?.map(|f| PhraseMenu {
         acts: candidate_menu::phrase_lines(f.mine).into_iter().filter_map(act).map(Into::into).collect(),
-        phrase: QuickPhrase {
-            key: f.key,
-            content: f.content,
-            note: f.note,
-            folder: f.folder,
-            variables: f.variables,
-        },
+        phrase: QuickPhrase { key: f.key, content: f.content, note: f.note, folder: f.folder, variables: f.variables },
     }))
 }
 

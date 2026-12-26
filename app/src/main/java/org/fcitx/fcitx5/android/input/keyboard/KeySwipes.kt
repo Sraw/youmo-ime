@@ -38,7 +38,7 @@ internal class KeySwipes(
         fun swipeText(def: KeyDef): BaseKeyboard.SwipeChoice
         fun onAction(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard)
         fun onPopupAction(action: PopupAction)
-        fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean
+        fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float)
         fun onPopupTrigger(key: KeyRef, cancelled: Boolean): Boolean
 
         fun lines(steps: Int): List<SpaceCursor.Line>

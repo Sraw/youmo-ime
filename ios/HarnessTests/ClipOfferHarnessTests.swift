@@ -36,6 +36,34 @@ final class ClipOfferHarnessTests: UatHarnessCase {
         XCTAssertFalse(offer.waitForExistence(timeout: 1), "offered again")
     }
 
+    private func toolbar(_ v: UIView) -> Toolbar? {
+        v as? Toolbar ?? v.subviews.lazy.compactMap { self.toolbar($0) }.first
+    }
+
+    /// What a keyboard put away asked is answered as the next one shows: the toolbar there stays open.
+    // @Uat("TB-09")
+    func testAnAnswerForTheKeyboardBeforeLeavesTheToolbarOpen() throws {
+        try start()
+        let before = h.controller.panels
+        h.settings.set(false, forKey: ClipSettings.offersKey)
+        h.hide()
+        h.show()
+        XCTAssertFalse(h.controller.panels === before)
+        copy("散步")
+        if !app.buttons["bar-more"].exists { app.buttons["bar-menu"].tap() }
+        XCTAssertTrue(app.buttons["bar-more"].waitForExistence(timeout: 5), app.debugDescription)
+        // asked by the one before alone
+        h.settings.set(true, forKey: ClipSettings.offersKey)
+        before.lookAtCopied()
+        h.settings.set(false, forKey: ClipSettings.offersKey)
+        XCTAssertFalse(h.until(10) {
+            toolbar(h.controller.view)?.setNeedsLayout()
+            h.settle()
+            return !app.buttons["bar-more"].exists
+        }, app.debugDescription)
+        XCTAssertFalse(offer.exists)
+    }
+
     // @Uat("TB-09")
     func testTheOfferSaysWhatTheCopyLooksLike() throws {
         try start()

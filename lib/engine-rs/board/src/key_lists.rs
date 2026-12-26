@@ -283,6 +283,11 @@ impl KeyLists {
         header(text) == HEADER_1
     }
 
+    /// A later version's: read as none, never written over.
+    pub fn newer(text: &str) -> bool {
+        Self::parse(text, true).is_none() && !Self::needs_migration(text)
+    }
+
     /// None where not this format. A `set` of no items is off (`empty_is_off`; `@1`'s upgrade reads it as is).
     pub fn parse(text: &str, empty_is_off: bool) -> Option<Self> {
         let mut lines = lines(trimmed(text));

@@ -16,6 +16,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
@@ -179,7 +180,11 @@ class PopupSceneView internal constructor(context: Context, painter: (View) -> S
 
     private fun nodes(): List<PopupA11y> {
         val s = scene ?: return emptyList()
-        return nodesRead ?: RustSceneA11y.popupNodes(s, outset.left, outset.top).also { nodesRead = it }
+        return nodesRead ?: RustSceneA11y.popupNodes(s, outset.left, outset.top).map {
+            if (s.keys[it.key].id != PENCIL) return@map it
+            val said = context.getString(R.string.a11y_edit_key_list)
+            PopupA11y(it.key, said, said, it.bounds, it.selected, it.enabled, it.image)
+        }.also { nodesRead = it }
     }
 
     private fun words(key: Int): String? = nodes().find { it.key == key }?.words
@@ -199,3 +204,6 @@ class PopupSceneView internal constructor(context: Context, painter: (View) -> S
 }
 
 private val POPUP_WIDGETS = setOf("popup", "preview", "menu")
+
+// the engine's node of the one over a long press's list
+private const val PENCIL = "popup/edit"

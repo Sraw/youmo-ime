@@ -182,6 +182,9 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     // whether the tabs were made from what fcitx told is on: a restored tab missing then is gone, not late
     private var tabsKnown = false
 
+    // the key the keyboard's pencil was on, until its editor is open or the tabs are known not to have it
+    private var asked: SettingsRoute.KeyList? = null
+
     private var selecting = false
     private val selected = LinkedHashSet<String>()
 
@@ -208,6 +211,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) asked = askedKey(findNavController())
         savedInstanceState ?: return
         val form = savedInstanceState.getString(STATE_PAGE)
         // made first: making the tabs is what sets tabsKnown
@@ -366,6 +370,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         layoutTabs = null
         page = listOfNotNull(restoredForm, page.form).firstNotNullOfOrNull { f -> choices.firstOrNull { it.form == f } } ?: KeyShortcutPages.Full
         if (tabsKnown) restoredForm = null
+        val opening = asked?.let { KeyShortcutPages.placeOf(choices, it.name, it.layout) }?.also { page = it.first }
+        if (opening != null || tabsKnown) asked = null
         val stored = slots
         val user = lists
         wide.apply {
@@ -379,6 +385,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             add(if (selecting) selectionBar(ctx) else actionBar(ctx), lParams(matchParent) { topMargin = ctx.dp(8) })
         }
         activity?.invalidateMenu()
+        opening?.let { (page, key) -> open(page, key) }
     }
 
     private fun keyCard(ctx: Context, stored: SwipeSlots, user: KeyLists): View {
@@ -420,11 +427,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             tag = anchor
             setOnClickListener { onClick() }
         }
-
-    private fun bar(ctx: Context, buttons: List<View>) = FlexboxLayout(ctx).apply {
-        flexWrap = FlexWrap.WRAP
-        buttons.forEach { add(it, FlexboxLayout.LayoutParams(wrapContent, wrapContent).apply { marginEnd = ctx.dp(8) }) }
-    }
 
     private fun actionBar(ctx: Context) = bar(
         ctx,
@@ -649,24 +651,15 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             ctx, label, hint, marked = marked, dimmed = set?.off == true, selected = slotKey in selected, state = state, said = said(slotKey, stored), shortcut = shortcut,
             tag = shared?.let { getString(R.string.shortcut_shared_tag) },
         ).apply {
-            setOnClickListener { tapped(slotKey) { edit(label, slotKey, longPress, shared?.let { getString(R.string.shortcut_shared_with, it) }, Placed(name, boardOf(page, name), titleOf(page))) } }
+            setOnClickListener { tapped(slotKey) { open(page, key) } }
         }
     }
 
-    private data class LongPress(val id: KeyId, val board: String)
-
-    // an app-tab name edits the app's key on the app's board; a name only layouts share uses its layout's board
-    private fun longPressOf(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key, name: String, sharedTab: KeyShortcutPages.Page?): LongPress? = when {
-        page.form != KeyShortcuts.FUNCTION ->
-            LongPress(KeyId.of(name), page.layout?.takeIf { sharedTab == null || sharedTab.layout != null } ?: KeyCaps.defaultBoard(name))
-        KeyDefaults.function(key.label) != null -> LongPress(KeyId.function(key.label), KeyCaps.defaultBoard(key.label))
-        else -> null
+    private fun open(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key) {
+        val (name, slotKey, label) = pageKey(page, key)
+        val shared = page.layout?.let { KeyShortcutPages.sharedWith(page, key.name, pages) }
+        edit(label, slotKey, longPressOf(page, key, name, shared), shared?.let { getString(R.string.shortcut_shared_with, titleOf(it)) }, Placed(name, boardOf(page, name), titleOf(page)))
     }
-
-    private fun resolverOf(ctx: Context, longPress: LongPress) =
-        KeyCaps.resolver(ctx, longPress.board) ?: null.also { Timber.w("no layout %s for the long press editor", longPress.board) }
-
-    private data class PageKey(val name: String, val slotKey: String, val label: String)
 
     // the full keyboard's letters as drawn, lower-case
     private fun pageKey(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key): PageKey = when {
@@ -1464,6 +1457,29 @@ internal fun tooLong(was: String, next: String): Boolean {
     val size = next.toByteArray().size
     return size > KEY_TEXT_MAX && size > was.toByteArray().size
 }
+
+private fun askedKey(nav: NavController): SettingsRoute.KeyList? =
+    nav.currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.KeyList>() }?.toRoute()
+
+private fun bar(ctx: Context, buttons: List<View>) = FlexboxLayout(ctx).apply {
+    flexWrap = FlexWrap.WRAP
+    buttons.forEach { add(it, FlexboxLayout.LayoutParams(wrapContent, wrapContent).apply { marginEnd = ctx.dp(8) }) }
+}
+
+private data class PageKey(val name: String, val slotKey: String, val label: String)
+
+private data class LongPress(val id: KeyId, val board: String)
+
+// an app-tab name edits the app's key on the app's board; a name only layouts share uses its layout's board
+private fun longPressOf(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key, name: String, sharedTab: KeyShortcutPages.Page?): LongPress? = when {
+    page.form != KeyShortcuts.FUNCTION ->
+        LongPress(KeyId.of(name), page.layout?.takeIf { sharedTab == null || sharedTab.layout != null } ?: KeyCaps.defaultBoard(name))
+    KeyDefaults.function(key.label) != null -> LongPress(KeyId.function(key.label), KeyCaps.defaultBoard(key.label))
+    else -> null
+}
+
+private fun resolverOf(ctx: Context, longPress: LongPress) =
+    KeyCaps.resolver(ctx, longPress.board) ?: null.also { Timber.w("no layout %s for the long press editor", longPress.board) }
 
 /** The key on the card tapped: a shared one's list may be another board's, its place is this one's. */
 private data class Placed(val name: String, val board: String, val title: String)
