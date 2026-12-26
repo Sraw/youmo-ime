@@ -44,6 +44,10 @@ class Guard implements DrawGuard {
     this.asked.push('hidden');
     return false;
   }
+
+  stopped(_key: string): boolean {
+    return false;
+  }
 }
 
 // what youmo-themes was asked, and what it answers
@@ -58,9 +62,9 @@ class Doors implements ThemeDoors {
     return this.answer;
   }
 
-  guard(home: string): DrawGuard {
+  guard(home: string, picture: boolean): DrawGuard {
     this.guards++;
-    this.asked.push(`guard ${home}`);
+    this.asked.push(`${picture ? 'picture guard' : 'guard'} ${home}`);
     return new Guard(this.asked);
   }
 
@@ -154,6 +158,19 @@ export default function themesTest() {
       doors.answer = { name: 'pixel', dark: false, dir: '', key: '' };
       expect(keyboard.begin(keyboard.of(new Settings(), false), false)).assertFalse();
       expect(doors.asked[doors.asked.length - 1]).assertEqual('hidden');
+    });
+
+    it('the_moving_pictures_have_a_guard_of_their_own_made_once_in_the_keyboard_alone', 0, () => {
+      const doors = new Doors();
+      const disk = new Disk();
+      disk.there = false;
+      const keyboard = new ThemeShelf(disk, true, doors);
+      expect(keyboard.pictureGuard()).assertUndefined();
+      disk.there = true;
+      keyboard.pictureGuard()?.begin('a', false);
+      keyboard.pictureGuard()?.hidden();
+      expect(new ThemeShelf(disk, false, doors).pictureGuard()).assertUndefined();
+      expect(doors.asked.join(';')).assertEqual('picture guard /group/.;begin a false;hidden');
     });
 
     it('the_keyboards_guard_reads_its_mark_before_the_theme_is_chosen', 0, () => {

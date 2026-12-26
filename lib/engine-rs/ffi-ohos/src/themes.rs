@@ -337,17 +337,27 @@ pub fn theme_key_name(key: String) -> String {
 }
 
 /// The keyboard's alone, made once its data directory `home` is found: a mark it finds there is of a keyboard that
-/// ended drawing (in the app it would be of one drawing now).
+/// ended drawing (in the app it would be of one drawing now). `picture`: of the themes' moving pictures.
 #[napi]
 pub struct ThemeGuard {
     guard: Mutex<Guard>,
+    home: String,
+    name: &'static str,
 }
 
 #[napi]
 impl ThemeGuard {
     #[napi(constructor, catch_unwind)]
-    pub fn new(home: String) -> Self {
-        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), guard::KEYBOARD, guard::KEYBOARD_MOST)) }
+    pub fn new(home: String, picture: bool) -> Self {
+        let (name, most) =
+            if picture { (guard::PICTURE, guard::PICTURE_MOST) } else { (guard::KEYBOARD, guard::KEYBOARD_MOST) };
+        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), name, most)), home, name }
+    }
+
+    /// Whether `key` ended the keyboard too often to be begun again.
+    #[napi(catch_unwind)]
+    pub fn stopped(&self, key: String) -> bool {
+        guard::stopped(Path::new(&self.home), self.name).contains(&key)
     }
 
     fn held<T>(&self, f: impl FnOnce(&mut Guard) -> T) -> T {

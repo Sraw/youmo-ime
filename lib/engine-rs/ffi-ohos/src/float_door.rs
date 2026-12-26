@@ -48,11 +48,16 @@ impl ButtonPlace {
         self.placement.new_field();
     }
 
-    /// Let go at `at` (already [clamp]ed): this field's offset beside the cursor, else the place kept for none.
-    pub fn drop(&mut self, at: Spot, area: &Area) {
-        if let Some(s) = self.placement.drop(at, area) {
-            self.saved = Some(s);
-        }
+    /// The place kept for no cursor as the settings have it: fractions of the screen, a negative one for none.
+    pub fn kept(&mut self, x: f32, y: f32) {
+        self.saved = (x >= 0.0 && y >= 0.0).then_some(Spot { x, y });
+    }
+
+    /// Let go at `at` (already [clamp]ed): this field's offset beside the cursor, else the place for none, to be kept.
+    pub fn drop(&mut self, at: Spot, area: &Area) -> Option<Spot> {
+        let dropped = self.placement.drop(at, area);
+        self.saved = dropped.or(self.saved);
+        dropped
     }
 }
 
@@ -140,9 +145,16 @@ impl HardwarePlace {
         spot(clamp(x as f32, y as f32, (w as f32, h as f32), &area_of(area)))
     }
 
+    /// The place kept for a field that tells no cursor (`keyboard_button_x`, `_y`).
     #[napi(catch_unwind)]
-    pub fn drop(&mut self, x: f64, y: f64, area: Vec<f64>) {
-        self.place.drop(Spot { x: x as f32, y: y as f32 }, &area_of(area));
+    pub fn kept(&mut self, x: f64, y: f64) {
+        self.place.kept(x as f32, y as f32);
+    }
+
+    /// None where the drag was this field's alone, else what to keep.
+    #[napi(catch_unwind)]
+    pub fn drop(&mut self, x: f64, y: f64, area: Vec<f64>) -> Option<WindowSpot> {
+        self.place.drop(Spot { x: x as f32, y: y as f32 }, &area_of(area)).map(spot)
     }
 }
 
@@ -183,5 +195,19 @@ mod tests {
         p.drop(Spot { x: 500.0, y: 1000.0 }, &AREA);
         p.new_field();
         assert_eq!(p.alone(None, (60.0, 40.0), &AREA, 10.0), Spot { x: 500.0, y: 1000.0 });
+    }
+
+    // @Uat("HK-03b")
+    #[test]
+    fn the_place_dropped_at_is_the_next_processes() {
+        let kept = ButtonPlace::default().drop(Spot { x: 500.0, y: 1000.0 }, &AREA).expect("kept");
+        let mut next = ButtonPlace::default();
+        next.kept(kept.x, kept.y);
+        assert_eq!(next.alone(None, (60.0, 40.0), &AREA, 10.0), Spot { x: 500.0, y: 1000.0 }, "the next process's");
+        next.kept(-1.0, -1.0);
+        assert_eq!(next.alone(None, (60.0, 40.0), &AREA, 10.0), Spot { x: 920.0, y: 120.0 }, "none kept");
+        let beside = Cursor { x: 100.0, top: 500.0, bottom: 550.0 };
+        next.alone(Some(beside), (60.0, 40.0), &AREA, 10.0);
+        assert_eq!(next.drop(Spot { x: 300.0, y: 700.0 }, &AREA), None, "a drag beside the cursor is the field's");
     }
 }

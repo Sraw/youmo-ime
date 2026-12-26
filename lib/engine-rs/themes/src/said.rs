@@ -8,7 +8,7 @@ use youmo_scene::skin::{Reason, format, limits};
 use youmo_scene::theme::blank_keys::Blank;
 use youmo_scene::theme::sound_file::{MAX_DECODED, MAX_FILES, Over};
 use youmo_scene::theme::sound_key::SoundKey;
-use youmo_scene::theme::{Theme, reader};
+use youmo_scene::theme::{Theme, animated_webp, reader};
 
 /// A file may hold any number of problems, or a line of any length; the question must stay readable.
 const LISTED: usize = 5;
@@ -165,8 +165,14 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
     if !shows.picture && !o.low_unpictured.is_empty() {
         warnings.push(format!("没有背景图时，按键上的字可能看不清（{}版）", versions(&o.low_unpictured)));
     }
-    if shows.picture && o.animated {
-        warnings.push("动态背景图将显示为静态图".into());
+    if shows.picture && o.drawn_still {
+        warnings.push(format!(
+            "动态背景图将显示为静态图：不是动画 WebP，或超过 {} MB、边长 {} 像素、{} 帧、每秒 {} 帧",
+            mb(animated_webp::MAX_BYTES),
+            animated_webp::MAX_SIDE,
+            animated_webp::MAX_FRAMES,
+            1000 / animated_webp::MIN_FRAME_MS
+        ));
     }
     warnings.extend(o.warnings.iter().cloned());
     if !warnings.is_empty() {

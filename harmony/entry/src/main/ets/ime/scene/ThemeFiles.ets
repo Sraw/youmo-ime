@@ -3,7 +3,7 @@ import { display, LengthMetricsUnit } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { ScenePicture, SvgPath, svgIcon } from 'libyoumo_ohos.so';
+import { ScenePicture, seeThroughDarken, SvgPath, svgIcon } from 'libyoumo_ohos.so';
 import { FAMILY, IconData, IconPath, PaintAssets, Picture } from './ScenePainter';
 
 const DOMAIN = 0x5970;
@@ -16,6 +16,8 @@ export class ThemeFiles implements PaintAssets {
   private readonly families: Map<string, string> = new Map();
   private readonly outlines: Map<string, IconData | null> = new Map();
   private shown: ScenePicture | null = null;
+  // the picture moves behind the canvas
+  private over: boolean = false;
   // the picture made at a size, by its blur and brightness
   private made: Map<string, ImageBitmap> = new Map();
   private madeAt: string = '';
@@ -80,6 +82,12 @@ export class ThemeFiles implements PaintAssets {
     this.forget();
   }
 
+  /** Whether the picture is now moving behind: what shows it only darkens it, no frame blurred. */
+  seeThrough(on: boolean): void {
+    this.over = on;
+    this.forget();
+  }
+
   keep(key: string, make: () => ImageBitmap): ImageBitmap {
     let b = this.kept.get(key);
     if (b === undefined) {
@@ -132,6 +140,15 @@ export class ThemeFiles implements PaintAssets {
     const kept = this.made.get(key);
     if (kept !== undefined) {
       return kept;
+    }
+    if (this.over) {
+      const shade = new OffscreenCanvasRenderingContext2D(1 / density, 1 / density, new RenderingContextSettings(true),
+        LengthMetricsUnit.PX);
+      shade.fillStyle = `rgba(0,0,0,${seeThroughDarken(p.brightness, l) / FULL})`;
+      shade.fillRect(0, 0, 1, 1);
+      const dark = shade.transferToImageBitmap();
+      this.made.set(key, dark);
+      return dark;
     }
     // its size is in vp whatever unit it draws in
     const g = new OffscreenCanvasRenderingContext2D(width / density, height / density, new RenderingContextSettings(true),
