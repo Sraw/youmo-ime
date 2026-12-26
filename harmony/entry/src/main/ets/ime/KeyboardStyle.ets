@@ -5,10 +5,10 @@
 import { inputMethodEngine } from '@kit.IMEKit';
 import { curves, display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { DragStep, FloatingDragDoor, FloatingResize, FloatSize, FloatSpot, floatingGrowsDown, floatingKeptSpot, floatingPlace,
+import { boardSplits, DragStep, FloatingDragDoor, FloatingResize, FloatSize, FloatSpot, floatingGrowsDown, floatingKeptSpot, floatingPlace,
   floatingRoom, floatingShrink, floatingSize, floatingSpot, floatingUnderFinger, HandPlace, keyboardStyleShown, keyboardStyleToggled, oneHandedPlace, SceneTheme,
   screenLandscape, SplitPlace, splitPlace, StoredStyle, WindowLook } from 'libyoumo_ohos.so';
-import { ONE_HANDED_SIDE, SPLIT_DOCK, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
+import { BOARD_STYLES, ONE_HANDED_SIDE, SPLIT_DOCK, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { TouchGuide } from './Speech';
@@ -18,7 +18,6 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 export const FLOATING = 'FLOATING';
 export const ONE_HANDED = 'ONE_HANDED';
-export const SPLIT = 'SPLIT';
 // FloatingHandle.HEIGHT_DP and DOCK_WIDTH_DP
 export const STRIP_DP = 24;
 export const STRIP_BUTTON_DP = 56;
@@ -43,8 +42,10 @@ export class KeyboardStyle {
   @Trace floating: boolean = false;
   // where the scene puts the keys, as its env names it: full, left or right
   @Trace dock: string = 'full';
-  // 分体: the letters split in halves, the other keys docked at a side (split)
+  // the letter keyboard in use splits: the letters in halves, the other keys docked at a side (split)
   @Trace splits: boolean = false;
+  // the style and each board's own, as last settled
+  @Trace settled: string = '';
   // the docked keys' place and the side area, in vp; undefined where the keys take the whole width
   @Trace split: SplitPlace | undefined = undefined;
   // the keyboard's whole width in vp, which one-handed narrows
@@ -143,6 +144,12 @@ export class KeyboardStyle {
     return keyboardStyleShown(s.style, s.under, landscape, this.screenVp()[0]);
   }
 
+  /** Whether the letter keyboard of layout id [board] splits now (KeyboardStyles.splits). */
+  splitsFor(board: string): boolean {
+    const landscape = this.landscape();
+    return boardSplits(this.stored(landscape), landscape, this.screenVp()[0], Typing.styleSettings().text(BOARD_STYLES), board);
+  }
+
   /** The toolbar's or ⋯'s 悬浮键盘 ([to] FLOATING) or 单手模式 (ONE_HANDED). */
   toggle(to: string): void {
     if (to === ONE_HANDED) {
@@ -169,10 +176,12 @@ export class KeyboardStyle {
 
   /**
    * Split: where the keys go for [window] shown (KeyboardActs.splitWindow; [lettersLast] the letters under the expanded
-   * candidates, [narrow] a narrow keyboard of keys), as Android's InputView.placement and WideSidePlacing; none else.
+   * candidates, [narrow] a narrow keyboard of keys, [board] the letter keyboard in use), as
+   * Android's InputView.placement and WideSidePlacing; none else.
    */
-  placeSplit(window: string, lettersLast: boolean, narrow: boolean): void {
-    const p = !this.splits || this.floating || this.wide <= 0 ? undefined :
+  placeSplit(window: string, lettersLast: boolean, narrow: boolean, board: string): void {
+    this.splits = this.splitsFor(board);
+    const p = !this.splits || this.wide <= 0 ? undefined :
       splitPlace(Typing.styleSettings().dock(), Typing.styleSettings().wideSide, window, lettersLast, narrow,
         Math.floor(this.wide + 1e-6), PANEL_ROOM.underLeft, PANEL_ROOM.underRight) ?? undefined;
     const was = this.split;
@@ -243,7 +252,7 @@ export class KeyboardStyle {
     const shown = this.shown();
     const floating = shown === FLOATING;
     this.dock = shown !== ONE_HANDED ? 'full' : Typing.styleSettings().side() === 'Left' ? 'left' : 'right';
-    this.splits = shown === SPLIT;
+    this.settled = `${shown} ${this.landscape()} ${Typing.styleSettings().text(BOARD_STYLES)}`;
     const handFrom = this.handFrom;
     this.handFrom = [];
     if (handFrom.length > 0 && !floating) {

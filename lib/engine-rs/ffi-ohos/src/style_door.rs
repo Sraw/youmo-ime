@@ -4,6 +4,7 @@
 //! and the floating keyboard's size and place (`floating`).
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
+use youmo_board::board_styles::BoardStyles;
 use youmo_board::floating::{self, Bounds, Size, Spot};
 use youmo_board::keyboard_style::{
     KeyboardStyle, STYLE_NAMES as STYLES, StyleState, UNDER_NAMES as UNDERS, default_splits,
@@ -150,11 +151,37 @@ pub fn split_place(
     })
 }
 
-/// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it.
-pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), short_dp: i32, long_dp: i32) -> bool {
+/// Whether the letter keyboard of layout id [board] splits, by its own style ([boards], `board_styles` as stored) or
+/// the shape's; the panels over it go as it does.
+pub fn board_splits((style, under): (&str, &str), landscape: bool, width_dp: i32, boards: &str, board: &str) -> bool {
+    BoardStyles::read(boards).splits(state(style, under, landscape, width_dp), landscape, board)
+}
+
+/// A board's own style by [STYLES]' names, "" for 跟着总的设置.
+pub fn own_style(boards: &str, landscape: bool, board: &str) -> String {
+    let own = BoardStyles::read(boards).own(landscape, board);
+    own.map_or("", |split| if split { "SPLIT" } else { "NORMAL" }).to_string()
+}
+
+/// [boards] with [board]'s own style [to] ("" follows again).
+pub fn own_styled(boards: &str, landscape: bool, board: &str, to: &str) -> String {
+    let mut all = BoardStyles::read(boards);
+    all.set(landscape, board, (!to.is_empty()).then_some(to == "SPLIT"));
+    all.write()
+}
+
+/// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it;
+/// [boards]: `board_styles` as stored.
+pub fn split_dock_offered(
+    portrait: (&str, &str),
+    turned: (&str, &str),
+    short_dp: i32,
+    long_dp: i32,
+    boards: &str,
+) -> bool {
     use youmo_scene::rules::screen_shape::landscape;
     let screens = [(landscape(false, short_dp), short_dp), (landscape(true, long_dp), long_dp)];
-    youmo_board::keyboard_style::split_dock_offered(portrait, turned, screens)
+    youmo_board::keyboard_style::split_dock_offered(portrait, turned, screens, boards)
 }
 
 /// The width the settings page's row for the keyboard upright or in [landscape] goes by, on a screen [short_dp] by
@@ -220,8 +247,32 @@ pub fn split_place_napi(
 
 #[cfg(target_env = "ohos")]
 #[napi(js_name = "splitDockOffered", catch_unwind)]
-pub fn split_dock_offered_napi(portrait: StoredStyle, turned: StoredStyle, short_dp: i32, long_dp: i32) -> bool {
-    split_dock_offered((&portrait.style, &portrait.under), (&turned.style, &turned.under), short_dp, long_dp)
+pub fn split_dock_offered_napi(
+    portrait: StoredStyle,
+    turned: StoredStyle,
+    short_dp: i32,
+    long_dp: i32,
+    boards: String,
+) -> bool {
+    split_dock_offered((&portrait.style, &portrait.under), (&turned.style, &turned.under), short_dp, long_dp, &boards)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "boardSplits", catch_unwind)]
+pub fn board_splits_napi(stored: StoredStyle, landscape: bool, width_dp: i32, boards: String, board: String) -> bool {
+    board_splits((&stored.style, &stored.under), landscape, width_dp, &boards, &board)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "boardOwnStyle", catch_unwind)]
+pub fn own_style_napi(boards: String, landscape: bool, board: String) -> String {
+    own_style(&boards, landscape, &board)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "boardOwnStyled", catch_unwind)]
+pub fn own_styled_napi(boards: String, landscape: bool, board: String, to: String) -> String {
+    own_styled(&boards, landscape, &board, &to)
 }
 
 object! {
@@ -465,15 +516,30 @@ mod tests {
     }
 
     #[test]
+    fn a_board_goes_by_its_own_style_and_the_rest_by_the_shapes() {
+        let normal = ("NORMAL", "NORMAL");
+        let boards = own_styled("", true, "nine", "SPLIT");
+        assert!(board_splits(normal, true, 851, &boards, "nine"));
+        assert!(!board_splits(normal, true, 851, &boards, "qwerty"));
+        assert!(!board_splits(("ONE_HANDED", "NORMAL"), true, 851, &boards, "nine"));
+        assert_eq!(
+            ("SPLIT", ""),
+            (own_style(&boards, true, "nine").as_str(), own_style(&boards, false, "nine").as_str())
+        );
+        assert!(split_dock_offered(normal, normal, 393, 851, &boards));
+        assert_eq!("", own_styled(&boards, true, "nine", ""));
+    }
+
+    #[test]
     fn a_wide_screen_splits_where_nothing_is_stored_and_dock_is_offered() {
         assert_eq!(shown("", "", true, 673), KeyboardStyle::Split, "unfolded upright is laid out turned");
         assert_eq!(shown("", "", false, 393), KeyboardStyle::Normal);
         assert_eq!(shown("", "", true, 599), KeyboardStyle::Normal);
-        assert!(split_dock_offered(("", ""), ("", ""), 393, 851), "a phone on its side splits");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851));
-        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851), "floating over split");
-        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560), "too narrow either way");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841), "unfolded: 竖屏's is never shown");
+        assert!(split_dock_offered(("", ""), ("", ""), 393, 851, ""), "a phone on its side splits");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851, ""));
+        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851, ""), "floating over split");
+        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560, ""), "too narrow either way");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841, ""), "unfolded: 竖屏's is never shown");
     }
 
     #[test]

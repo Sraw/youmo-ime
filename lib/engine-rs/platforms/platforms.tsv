@@ -124,6 +124,7 @@ ios	设置	intro_seen	缺 P110
 ios	设置	handwriting_open	做不到 iPhone 不做手写（用户定）
 ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
 ios	设置	landscape_under_cutout	缺 P111
+ios	设置	board_styles	缺 P111
 ios	设置	split_dock	缺 P111
 ios	设置	wide_side	缺 P111
 ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入

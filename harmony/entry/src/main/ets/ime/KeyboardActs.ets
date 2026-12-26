@@ -7,7 +7,7 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupPencil, sceneTyped, scenePopup,
-  scenePopupKeys, scenePreview, pressOf, pressTaps, spaceHeld, strokeKey, tableExtra } from 'libyoumo_ohos.so';
+  boardId, scenePopupKeys, scenePreview, pressOf, pressTaps, spaceHeld, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
@@ -326,9 +326,15 @@ export class KeyboardActs {
       board === 'Symbol' || isPanel(board) ? 'Picker' : this.lettersShown() ? 'Letters' : 'OtherLayout';
   }
 
-  /** KeyboardWindow.lettersShown: the letters, which split in halves where the others dock. */
+  /** KeyboardWindow.lettersShown: one a split leaves where it is, in halves or whole, where the others dock. */
   lettersShown(): boolean {
-    return this.shownBoard() === 'Text';
+    const own = this.userLayout()?.layout;
+    return own === undefined ? this.shownBoard() === 'Text' : own.onSplit !== 'side';
+  }
+
+  /** KeyboardWindow.styleBoard: the letter keyboard shown or under a panel, by whose own style all of them go. */
+  styleBoard(): string {
+    return this.userLayout(shownBoard('Text', this.shown.letters))?.id ?? boardId(this.shown.letters);
   }
 
   /** KeyboardWindow.narrowShown: a narrow keyboard of keys at [window], not the number pad. */
@@ -415,9 +421,8 @@ export class KeyboardActs {
     return this.shown.im === ENGLISH;
   }
 
-  // the user's layout drawn for the board shown
-  userLayout(): LayoutEntry | undefined {
-    const board = this.shownBoard();
+  // the user's layout drawn for a board, the one shown
+  userLayout(board: string = this.shownBoard()): LayoutEntry | undefined {
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
     const own = Typing.layouts.drawn(board, slot, this.shown.im);
     if (own === undefined || this.refused.has(own)) {
@@ -487,7 +492,7 @@ export class KeyboardActs {
       envOf.density *= STYLE.resize;
     }
     // TextKeyboard alone is built split, as Android's; the others are docked by the page
-    envOf.split = STYLE.splits && !STYLE.floating && this.lettersShown();
+    envOf.split = this.lettersShown() && STYLE.splitsFor(this.styleBoard());
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     // a key set to press `;` or `*` stands for the key of it

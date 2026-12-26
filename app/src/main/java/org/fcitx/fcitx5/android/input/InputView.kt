@@ -341,7 +341,7 @@ class InputView(
 
     @Keep
     private val onStyleChangeListener = ManagedPreference.OnChangeListener<Any> { _, _ ->
-        if (KeyboardStyles.of(floatingController.screenBuilt).let { it.floating == floating && it.splits == floatingController.splitsBuilt }) updateKeyboardSize(slide = true)
+        if (KeyboardStyles.of(floatingController.screenBuilt).let { it.floating == floating } && KeyboardStyles.madeWith(floatingController.screenBuilt) == floatingController.madeWith) updateKeyboardSize(slide = true)
     }
 
     val keyboardView: View
@@ -542,8 +542,9 @@ class InputView(
             val handle = if (floatingHandle != null) dp(FloatingHandle.HEIGHT_DP) else 0
             KeyboardArea.keysHeight(context, codeRowDp, handle, dockedRoom.take(), dockedRoom.bar, keyboardWindow.rowUnits())
         }
-        oneHandedPlaced = placement != null && !floatingController.splitsBuilt
-        placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
+        val splits = splits()
+        oneHandedPlaced = placement != null && !splits
+        placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, splits))
         val keysWide = keysWide(sidePadding)
         val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, keysWide, widePlacing.decide(placement, oneHandedPlaced, windowManager.currentWindow === keyboardWindow, keysWide, cutoutsUnder))
         if (placing == placed) return
@@ -632,6 +633,9 @@ class InputView(
         }
     }
 
+    // the letter keyboard in use, its panels as it: another shown is placed anew, the view the same
+    private fun splits(): Boolean = KeyboardStyles.splits(floatingController.screenBuilt, keyboardWindow.styleBoard)
+
     private fun placement(): SplitKeyboard.Placement? {
         val letters = keyboardWindow.lettersShown
         val kind = when (windowManager.currentWindow) {
@@ -643,7 +647,7 @@ class InputView(
         }
         val docks = SplitKeyboard.docks(kind, lettersLast = letters)
         val dock = ThemeManager.prefs.splitDock.getValue().dock
-        return SplitKeyboard.placement(KeyboardStyles.oneHandedDock(floatingController.screenBuilt), dock, floatingController.splitsBuilt, lettersShown = !docks, TextKeyboard.widthDp(context))
+        return SplitKeyboard.placement(KeyboardStyles.oneHandedDock(floatingController.screenBuilt), dock, splits(), lettersShown = !docks, TextKeyboard.widthDp(context))
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

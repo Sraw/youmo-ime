@@ -97,6 +97,7 @@ const ROWS: Map<string, string> = new Map([
   ['Theme/follow_system_dark_mode', 'settings-follow-dark'],
   ['Theme/keyboard_style_portrait_list', 'settings-keyboard_style_portrait'],
   ['Theme/keyboard_style_landscape_list', 'settings-keyboard_style_landscape'],
+  ['Theme/board_styles_page', 'settings-board-styles'],
   ['Keys/keyboard_long_press_delay_level', 'settings-long-press'],
   ['Keys/swipe_ways', 'settings-swipe-ways'],
   ['Keys/swipe_mark_places', 'settings-swipe-places'],

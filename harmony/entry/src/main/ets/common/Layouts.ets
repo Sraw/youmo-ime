@@ -368,6 +368,27 @@ export function listedFor(c: LayoutChoice, slot: string, all: LayoutEntry[]): La
   return all.filter((e: LayoutEntry) => (e.id === layoutOf(c, slot) && !waits(c, slot)) || ((on.includes(e.id) || e.id === layoutOf(c, slot)) && usable(c, slot, e.layout)));
 }
 
+/** One keyboard of 每个键盘单独设置: its layout id, its name, and whether its layout splits at all. */
+export interface BoardStyleGroup {
+  board: string;
+  name: string;
+  splits: boolean;
+}
+
+// the app's boards, by board_styles' ids
+const STYLED_BOARDS: string[][] = [['qwerty', '26 键'], ['nine', '九键'], ['k14', '14 键'], ['k18', '18 键'], ['luan17', '乱序17'],
+  ['stroke', '笔画'], ['zhuyin', '注音全键盘'], ['zhuyin-nine', '注音九键']];
+
+/** The app's boards, then the user's layouts an input method has, those of [used] marked. One that does not read is drawn
+ * as its base, by whose own style it goes meanwhile. */
+export function boardStyleGroups(c: LayoutChoice, all: LayoutEntry[], used: string[]): BoardStyleGroup[] {
+  const offered = Offered.of(c);
+  const named = (id: string, name: string): string => used.includes(id) ? `${name}（在用）` : name;
+  const own = all.filter((e: LayoutEntry) => e.layout !== undefined && (used.includes(e.id) || SLOTS.some((s: string) => offered.ids(s).includes(e.id) || (layoutOf(c, s) === e.id))));
+  return STYLED_BOARDS.map((b: string[]): BoardStyleGroup => ({ board: b[0], name: named(b[0], b[1]), splits: true }))
+    .concat(own.map((e: LayoutEntry): BoardStyleGroup => ({ board: e.id, name: named(e.id, `${e.name}（自定义）`), splits: e.layout?.onSplit !== 'none' })));
+}
+
 export function keyboardPuts(slot: string, keyboard: string, id: string): LayoutWrite[] {
   if (slot === TABLE) {
     return [[TABLE_LAYOUT, keyboard === CUSTOM ? id : '']];

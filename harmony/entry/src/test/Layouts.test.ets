@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
-  afterScheme, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
+  afterScheme, BoardStyleGroup, boardStyleGroups, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
   layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, sweepLayouts, TABLE
 } from '../main/ets/common/Layouts';
 import { ENGLISH, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, TABLE_SETTINGS, TableSettings } from '../main/ets/common/InputMethods';
@@ -31,7 +31,7 @@ function read(id: string, text: string): UserLayout | null {
   return {
     id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k14' : family === 'luan17' ? 'luan17' : 'qwerty',
     problems: text.endsWith('!') ? [{ line: 3, key: 'newer', args: ['9.9'] }] : [], cells: [], version: '1.0',
-    uses: uses, typedAs: back, ownKeys: family === 'grouped' ? ['ab', 'c'] : [], tables: drawn && family === 'letters' ? ['engine-wubi'] : []
+    uses: uses, typedAs: back, onSplit: id === 'whole' ? 'none' : 'side', ownKeys: family === 'grouped' ? ['ab', 'c'] : [], tables: drawn && family === 'letters' ? ['engine-wubi'] : []
   };
 }
 
@@ -239,6 +239,20 @@ export default function layoutsTest() {
       k.choose(s, 2, f);
       expect(k.shuangpin).assertUndefined();
       expect(`${afterScheme(s, [m]).length} ${drawnSaid(s, ['shuangpin'], m)}`).assertEqual('0 （这里用不了，暂用内置的）');
+    });
+
+    // @Uat("LS-88")
+    it('eachKeyboardsOwnStyleListsTheAppsThenTheUsersAnInputMethodHas', 0, () => {
+      const s = new Settings();
+      s.layoutsOffered = '@1\npinyin a whole';
+      const waits = new LayoutEntry('a', '', undefined);
+      const all = [entry('a', 'nine'), entry('b', 'nine'), entry('whole', 'letters')];
+      const groups = boardStyleGroups(s, all, ['nine', 'a']);
+      expect(groups.map((g: BoardStyleGroup) => g.board).join()).assertEqual('qwerty,nine,k14,k18,luan17,stroke,zhuyin,zhuyin-nine,a,whole');
+      expect(`${groups[1].name} ${groups[8].name} ${groups[9].name}`).assertEqual('九键（在用） 名a（自定义）（在用） 名whole（自定义）');
+      expect(groups.filter((g: BoardStyleGroup) => !g.splits).map((g: BoardStyleGroup) => g.board).join()).assertEqual('whole');
+      // drawn as its base, by whose own style it goes
+      expect(boardStyleGroups(s, [waits], []).length).assertEqual(8);
     });
 
     it('aKeyboardChoiceListsTheLayoutsTurnedOnForItsInputMethod', 0, () => {

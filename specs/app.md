@@ -726,6 +726,14 @@ slides; `ThemeManager` makes nothing anew for them, and the theme's preview rema
 `KeyboardStyleMigration.from060`, the mark `keyboard_style_migrated` copied before the first unlock too; none of
 the three stored, nothing written); their keys stay, for a backup of 0.6.1 brought back into 0.6.0.
 
+Each letter keyboard may have a style of its own, 普通 or 分体, each shape (`board_styles`, a line a board and shape,
+`landscape SPLIT nine`; a board not named follows): the rule is the board crate's `board_styles` alone, asked by the
+layout id a keyboard is drawn with, a user's layout by its own id and never its base's, one that does not read by its
+base's. 悬浮 and 单手 stay one for all. `KeyboardWindow.styleBoard` is the letter keyboard shown or under a panel, so a
+panel goes as the keys it came from; a change of keyboard moves and sizes the same InputView in place, and only another
+set of splits among the settings (`KeyboardStyles.madeWith`) makes a new one. `BoardStylesFragment` lists the boards.
+0.8.0 and the iPhone do not know the key and leave it.
+
 Where the style is 分体 the letters split in two (`TextKeyboard.Split`, sized by
 `SplitKeyboard` in keyboard-scene `scene/rules/`): Gboard's,
 five keys a half, G and V on both (`QWERT|YUIOP`, `ASDFG|GHJKL`, `⇧ZXCV|VBNM⌫`), each half a grid

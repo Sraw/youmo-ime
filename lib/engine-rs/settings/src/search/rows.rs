@@ -362,6 +362,7 @@ pub const ROWS: &[Row] = &[
     row("landscape_under_cutout", "landscape_under_cutout", "landscape_under_cutout_summary", &[]),
     row("keyboard_style_portrait_list", "keyboard_style_portrait", "", KEYBOARD_STYLES),
     row("keyboard_style_landscape_list", "keyboard_style_landscape", "", KEYBOARD_STYLES),
+    row("board_styles_page", "board_styles", "board_styles_summary", &[]),
     row(
         "split_dock",
         "split_dock",

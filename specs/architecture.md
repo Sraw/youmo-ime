@@ -81,7 +81,8 @@ the swap button's; `split_dock_offered` for the settings; `KeyboardStyle.placeSp
 box and draws the area as a second canvas with its own fingers, the letters alone built split by the scene as Android's
 `TextKeyboard`). What a size change keeps and ends is `board::resized`; its `Kept` is the one both use, Android's service through engine-binding's
 `RustResizeKept` (`RustResizedTest` holds it to the steps the Kotlin had) and HarmonyOS through `resized_door` (a field there is its app, ability, pattern, Return's kind,
-capitalize mode and placeholder: IME Kit gives no field id nor name). 分体时其他面板's offer is `keyboard_style::split_dock_offered` on both too.
+capitalize mode and placeholder: IME Kit gives no field id nor name). 分体时其他面板's offer is `keyboard_style::split_dock_offered` on both too, and a board's own style (每个键盘单独设置) `board_styles`: `KeyboardActs.styleBoard` names the
+letter keyboard, `KeyboardStyle.splitsFor` asks.
 
 ## Processes and threads
 

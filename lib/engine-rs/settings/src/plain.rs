@@ -434,6 +434,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("keyboard_style_landscape", Store::Theme, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("keyboard_style_portrait_under", Store::Theme, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("keyboard_style_landscape_under", Store::Theme, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("board_styles", Store::Theme, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("one_handed_side", Store::Theme, Kind::Choice(vec!["Right", "Left"]), text("Right"), EVERY),
         plain("floating_handle", Store::Theme, Kind::Choice(vec!["Bottom", "Top"]), text("Bottom"), EVERY),
         plain("always_show_floating_handle", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),

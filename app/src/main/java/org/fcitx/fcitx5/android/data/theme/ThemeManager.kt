@@ -55,7 +55,7 @@ object ThemeManager {
     }
 
     private val keyboardStyleKeys = with(prefs) {
-        setOf(keyboardStylePortrait.key, keyboardStyleLandscape.key, keyboardStyleUnderPortrait.key, keyboardStyleUnderLandscape.key)
+        setOf(keyboardStylePortrait.key, keyboardStyleLandscape.key, keyboardStyleUnderPortrait.key, keyboardStyleUnderLandscape.key, boardStyles.key)
     }
 
     // a user 3.0 theme of one of these names is moved off it ([clashesBuiltin])

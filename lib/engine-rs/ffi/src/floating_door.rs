@@ -5,12 +5,13 @@
 
 use jni_sys::{JNI_FALSE, JNIEnv, jboolean, jclass, jfloat, jint, jintArray, jlong, jsize};
 use std::ffi::c_void;
+use youmo_board::board_styles::BoardStyles;
 use youmo_board::floating::{self, Resize, Resized, Spot};
 use youmo_board::floating_button::{self as button, Area, FloatingButtonPlacement};
 use youmo_board::floating_drag::{self as drag, Action, FloatingDrag, GripPress};
 use youmo_board::floating_switch::{self as switch, FloatingSwitch, Layout};
 use youmo_board::key_sound::{self, Choice};
-use youmo_board::keyboard_style;
+use youmo_board::keyboard_style::{self, StyleState, default_splits};
 use youmo_board::motion::{Motion, Settings};
 use youmo_board::pet_place::{self as pet, Dock, Place, Room, Theme};
 use youmo_board::pet_stores::{self as stores, Gesture, PetActions, PetSpots};
@@ -63,11 +64,31 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let cells = touch::hit_shape(columns, rows, |c, r| drawn[(r * columns + c) as usize] == u16::from(b'1'));
             o.all(cells, |o, c| o.number(c.left).number(c.top).number(c.right).number(c.bottom))
         }
-        // KeyboardStyles.splitDockOffered: each shape's stored style and under, then the upright and the turned screen
+        // KeyboardStyles.splitDockOffered: each shape's stored style and under, the upright and the turned screen, then
+        // the boards' own styles
         108 => {
             let (style, under, turned, turned_under) = (i.text(), i.text(), i.text(), i.text());
             let screens = [(i.flag(), i.number() as i32), (i.flag(), i.number() as i32)];
-            o.flag(keyboard_style::split_dock_offered((&style, &under), (&turned, &turned_under), screens))
+            o.flag(keyboard_style::split_dock_offered((&style, &under), (&turned, &turned_under), screens, &i.text()))
+        }
+        // board_styles over a shape's stored style and under on a screen: whether a board splits
+        109 => {
+            let (general, landscape) = general_style(i);
+            o.flag(BoardStyles::read(&i.text()).splits(general, landscape, &i.text()))
+        }
+        110 => {
+            let (general, landscape) = general_style(i);
+            o.text(&BoardStyles::read(&i.text()).made_with(general, landscape))
+        }
+        111 => match BoardStyles::read(&i.text()).own(i.flag(), &i.text()) {
+            None => o.number(0),
+            Some(split) => o.number(if split { 2 } else { 1 }),
+        },
+        112 => {
+            let mut boards = BoardStyles::read(&i.text());
+            let (landscape, board, own) = (i.flag(), i.text(), i.number());
+            boards.set(landscape, &board, (own > 0).then_some(own == 2));
+            o.text(&boards.write())
         }
         _ => {
             use Action::*;
@@ -116,6 +137,12 @@ impl Figures<'_> {
     fn side(&mut self) -> Option<Side> {
         usize::try_from(self.int()).ok().map(|s| [Side::Right, Side::Left, Side::Full][s])
     }
+}
+
+/// A shape's 键盘样式 (its style and under as stored, landscape, the screen's width in dp) and whether it is 横屏.
+fn general_style(i: &mut In) -> (StyleState, bool) {
+    let (style, under, landscape, width) = (i.text(), i.text(), i.flag(), i.number() as i32);
+    (StyleState::stored(&style, &under, default_splits(landscape, width)), landscape)
 }
 
 fn six<const N: usize>(values: [f64; N]) -> [f64; 6] {

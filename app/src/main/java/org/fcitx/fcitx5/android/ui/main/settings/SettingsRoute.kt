@@ -18,23 +18,24 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.ui.main.AboutFragment
-import org.fcitx.fcitx5.android.ui.main.IntroListFragment
 import org.fcitx.fcitx5.android.ui.main.DeveloperFragment
+import org.fcitx.fcitx5.android.ui.main.IntroListFragment
 import org.fcitx.fcitx5.android.ui.main.LicensesFragment
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.BackupFragment
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodConfigFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.SharedInputFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.ShuangpinSchemesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.SettingsSearchFragment
+import org.fcitx.fcitx5.android.ui.main.settings.theme.BoardStylesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 
 @Parcelize
@@ -176,6 +177,9 @@ sealed class SettingsRoute : Parcelable {
     data object SwipeMarkPlaces : SettingsRoute()
 
     @Serializable
+    data object BoardStyles : SettingsRoute()
+
+    @Serializable
     data object Gestures : SettingsRoute()
 
     @Serializable
@@ -257,9 +261,8 @@ sealed class SettingsRoute : Parcelable {
             fragment<ToolbarButtonsFragment, ToolbarButtons> {
                 label = ctx.getString(R.string.toolbar_buttons)
             }
-            fragment<SwipeMarkPlacesFragment, SwipeMarkPlaces> {
-                label = ctx.getString(R.string.swipe_mark_places)
-            }
+            fragment<SwipeMarkPlacesFragment, SwipeMarkPlaces> { label = ctx.getString(R.string.swipe_mark_places) }
+            fragment<BoardStylesFragment, BoardStyles> { label = ctx.getString(R.string.board_styles) }
             fragment<GestureSettingsFragment, Gestures> {
                 label = ctx.getString(R.string.gestures)
             }

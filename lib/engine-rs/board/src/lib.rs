@@ -17,6 +17,7 @@ pub mod backspace_swipe;
 pub mod bar_icons;
 pub mod bar_layout;
 pub mod bar_state;
+pub mod board_styles;
 pub mod board_touch;
 pub mod calculation;
 pub mod candidate_menu;

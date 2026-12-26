@@ -556,10 +556,10 @@ struct KeyboardPage {
   private placeSplit(): void {
     const over = this.moreShown() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
     const window = this.acts.splitWindow(this.expanded, this.shown.clipboard, over);
-    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
+    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window), this.acts.styleBoard());
   }
 
-  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.splits', 'style.wide',
+  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.settled', 'style.wide',
     'room.underLeft', 'room.underRight')
   splitShownChanged(): void {
     this.placeSplit();
@@ -1110,7 +1110,7 @@ struct KeyboardPage {
     this.filterPxHeight = px[1];
   }
 
-  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.splits')
+  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.settled')
   styleChanged(): void {
     this.acts.rebuild();
   }

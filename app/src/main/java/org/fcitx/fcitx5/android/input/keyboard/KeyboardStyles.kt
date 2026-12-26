@@ -35,6 +35,22 @@ object KeyboardStyles {
 
     fun of(s: KeyboardArea.Screen): KeyboardStyleState = of(s.landscape, s.widthDp)
 
+    private fun general(s: KeyboardArea.Screen) =
+        RustKeyboardStyles.General(styleKey(s.landscape).getValue(), underKey(s.landscape).getValue(), s.landscape, s.widthDp)
+
+    /** Whether the letter keyboard of layout id [board] splits, by its own style or [s]'s; its panels go as it does. */
+    fun splits(s: KeyboardArea.Screen, board: String): Boolean =
+        RustKeyboardStyles.splits(general(s), prefs.boardStyles.getValue(), board)
+
+    /** Another answer than a view was made with: one of its keyboards splits otherwise. */
+    fun madeWith(s: KeyboardArea.Screen): String? = RustKeyboardStyles.madeWith(general(s), prefs.boardStyles.getValue())
+
+    /** Null: 跟着总的设置. */
+    fun own(landscape: Boolean, board: String): Boolean? = RustKeyboardStyles.own(prefs.boardStyles.getValue(), landscape, board)
+
+    fun setOwn(landscape: Boolean, board: String, splits: Boolean?) =
+        prefs.boardStyles.setValue(RustKeyboardStyles.with(prefs.boardStyles.getValue(), landscape, board, splits))
+
     fun of(ctx: Context): KeyboardStyleState = of(KeyboardArea.screen(ctx))
 
     fun floating(ctx: Context): Boolean = of(ctx).floating
@@ -73,7 +89,7 @@ object KeyboardStyles {
     fun splitDockOffered(ctx: Context): Boolean {
         val (upright, turned) = KeyboardArea.screens(ctx)
         val stored = { landscape: Boolean -> styleKey(landscape).getValue() to underKey(landscape).getValue() }
-        return RustKeyboardStyles.splitDockOffered(stored(false), stored(true), upright.landscape to upright.widthDp, turned.landscape to turned.widthDp)
+        return RustKeyboardStyles.splitDockOffered(stored(false), stored(true), upright.landscape to upright.widthDp, turned.landscape to turned.widthDp, prefs.boardStyles.getValue())
     }
 
     // one edit: the service and the input view read both as either changes

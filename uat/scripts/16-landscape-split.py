@@ -71,6 +71,14 @@ case("LS-69", needs="manual:自定义九键布局展开后的侧区和数字键�
 case("LS-70", needs="manual:带 layouts/wide-pad.xml 的主题包")(lambda d: None)
 case("LS-71", needs="manual:备份往返")(lambda d: None)
 case("LS-72", needs="jvm:FoldableUatTest.aTabletTurnedIsLarge、FoldableUatTest.theOuterScreenHasNoSideArea")(lambda d: None)
+case("LS-83", needs="jvm:FoldableUatTest.aPhoneOnItsSideHasThePadToo、FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo")(lambda d: None)
+case("LS-84", needs="jvm:BoardStylesUatTest.theNineKeysSplitAloneAndEnglishFillsTheWidthInTheSameView、BoardStylesUatTest.aBoardOfItsOwnNormalFillsTheWidthWhileTheRestSplit、"
+     "BoardStylesUatTest.theOtherPanelsAreOfferedForOneBoardsSplit")(lambda d: None)
+case("LS-85", needs="jvm:BoardStylesUatTest.thePanelsGoWithTheLetterKeyboard")(lambda d: None)
+case("LS-86", needs="jvm:BoardStylesUatTest.oneHandedHoldsForEveryBoardAndGivesEachItsOwnBack")(lambda d: None)
+case("LS-87", needs="jvm:BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull、BoardStylesUatTest.aUsersNeverTakesItsBasesOwn、"
+     "BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth、BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn")(lambda d: None)
+case("LS-88", needs="jvm:BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas、BoardStylesPageTest.aBackupBringsEachBoardsOwnBack")(lambda d: None)
 case("LS-44", needs="manual:折叠屏模拟器或 wm size 673×841 dp：展开两个方向都用横屏键盘样式，外屏用竖屏的；没写成脚本")(lambda d: None)
 case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、"
      "ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain")(lambda d: None)

@@ -1446,6 +1446,12 @@
     <string name="landscape_under_cutout">横屏时铺到刘海下面</string>
     <string name="landscape_under_cutout_summary">带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上</string>
     <string name="keyboard_style_landscape">横屏键盘样式</string>
+    <string name="board_styles">每个键盘单独设置</string>
+    <string name="board_styles_summary">26 键、九键这些各选普通或分体，不跟总的样式</string>
+    <string name="board_styles_used">%1$s（在用）</string>
+    <string name="board_styles_follow">跟着总的设置（现在是%1$s）</string>
+    <string name="board_styles_26">26 键</string>
+    <string name="board_styles_never">这个布局不分体</string>
     <string name="keyboard_style_normal">普通</string>
     <string name="keyboard_style_split">分体</string>
     <string name="keyboard_style_floating">悬浮</string>
