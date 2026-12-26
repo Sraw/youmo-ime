@@ -89,7 +89,7 @@ class XunfeiSkin(private val f: SkinFiles) : SkinSource {
         look.candidate = text("Style_Cand_Word_1")
         look.first = text("Style_Cand_Word_1_Focused")
         // its own background is not carried over: on the bar's instead, only where it still reads
-        look.preedit = text("Style_Composing_Key_Fixed")?.takeIf { c -> look.barColor?.let { contrast(c, it) >= MIN_CONTRAST } != false }
+        look.preedit = text("Style_Composing_Key_Fixed")?.takeIf { c -> look.barColor?.let { SkinTheme.contrast(c, it) >= MIN_CONTRAST } != false }
         look.hintFill = fill("Style_Balloon_Amplify")
         look.hintText = text("Style_Balloon_Amplify")
         look.notes += SkinNote.LAYOUT
@@ -153,14 +153,6 @@ class XunfeiSkin(private val f: SkinFiles) : SkinSource {
         private const val MAX_BAR_HEIGHT = 480
         private const val MIN_CONTRAST = 3.0
         private val ANIMATIONS = listOf(SkinNote.FRAME_ANIMATION, SkinNote.KEYBOARD_ANIMATION, SkinNote.ANIMATION)
-
-        private fun contrast(a: Int, b: Int): Double {
-            val la = SkinTheme.lum(a)
-            val lb = SkinTheme.lum(b)
-            return (maxOf(la, lb) + LUM_OFFSET) / (minOf(la, lb) + LUM_OFFSET)
-        }
-
-        private const val LUM_OFFSET = 0.05
 
         private fun capped(ini: Ini): Ini = if (ini.size <= MAX_SECTIONS) ini else ini.entries.take(MAX_SECTIONS).associate { it.key to it.value }
 

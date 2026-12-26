@@ -188,12 +188,12 @@
     <string name="exception_skin_sogou_encrypted">这个搜狗皮肤读不出来（文件可能不完整或是新的格式）</string>
     <string name="exception_skin_sogou_pc">这是搜狗电脑版的皮肤：里面没有键盘可以转换</string>
     <string name="exception_skin_no_keyboard">皮肤里没找到键盘</string>
+    <string name="exception_skin_unusable">这个皮肤转换出来的主题不能用</string>
     <string name="exception_skin_unsupported">%1$s 暂不支持导入</string>
     <string name="skin_format_shouxin">手心输入法的皮肤</string>
     <string name="skin_format_gboard">Gboard 的主题</string>
-    <string name="skin_format_cang">仓输入法的皮肤</string>
+    <string name="skin_format_cang">仓、元书输入法的皮肤</string>
     <string name="skin_format_apk">安装包（APK）里的主题</string>
-    <string name="skin_format_sogou_diy">搜狗的自制皮肤（只有图片和颜色，没有键盘布局）</string>
     <string name="theme_pack_skin_notes">从别的输入法的皮肤转换而来。以下没有转过来：</string>
     <string name="theme_pack_skin_note_layout">按键的位置和大小（用本输入法自己的布局）</string>
     <string name="theme_pack_skin_note_decoration">盖在键盘上的装饰图</string>
@@ -213,7 +213,7 @@
     <string name="theme_pack_skin_note_layout_extra">皮肤里有、本输入法没有的键（%1$s：数字行、工具栏等）</string>
     <string name="theme_pack_skin_note_keyboard_animation">键盘出现时的动画</string>
     <string name="theme_pack_skin_note_frame_animation">帧动画、GIF、Lottie 和视频</string>
-    <string name="theme_pack_skin_note_font">字体（只有字体名、没有字体文件，或字体文件太大）</string>
+    <string name="theme_pack_skin_note_font">字体（只有字体名、没有字体文件，或字体文件读不出、太大）</string>
     <string name="theme_pack_skin_note_toolbar_icons_count">部分工具栏和候选栏的图标（%1$d 个没对上）</string>
     <string name="theme_pack_skin_note_key_icons">部分按键图标（读不出或太大，用了本输入法自带的）</string>
     <string name="theme_pack_skin_note_no_dark">深色版（皮肤只有一套，深色版用它的颜色）</string>

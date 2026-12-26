@@ -32,7 +32,7 @@ fn said_slot(slot: &SwipeSlot) -> String {
 
 #[test]
 fn commands_in_their_order() {
-    for (i, (command, key, _)) in KeyCommand::ALL.into_iter().enumerate() {
+    for (i, (command, key, ..)) in KeyCommand::ALL.into_iter().enumerate() {
         assert_eq!((command as usize, KeyCommand::of_key(key)), (i, Some(command)));
     }
 }

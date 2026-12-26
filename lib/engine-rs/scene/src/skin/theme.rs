@@ -39,12 +39,12 @@ const ACTIVE_DARK: f64 = 0.4;
 const SOLID_ALPHA: i32 = 0x99;
 const GAMMA: f64 = 2.2;
 
+use super::files::SkinPlatform;
 use super::icons::{self as skin_icons, Pressed};
 use super::layout_writer;
 use super::look::{ImageFill, SkinError, SkinFill, SkinKey, SkinLook, SkinNote, SkinSource, Variant};
-use super::pixels::{Pixels, PxBox, alpha};
+use super::pixels::{Pixels, PxBox, alpha, argb_of};
 use crate::kt::{OMap, oget, oput, round_int, take16, trim};
-use crate::layout::check::Sources;
 use crate::theme::{features, raster_icon, reader, values};
 use std::rc::Rc;
 
@@ -121,6 +121,10 @@ struct Planned {
     tinted: bool,
 }
 
+/// A picture as it is stretched and by how much of it a dp is.
+#[derive(PartialEq)]
+struct Drawn(*const Pixels, Option<PxBox>, f64);
+
 /// A skin's looks written as a theme 4.0 pack, for the import's own check to read as any pack. A second version
 /// restates what the first set that it has not, so a light style never shows in the dark; file names are its own,
 /// never a name from the skin.
@@ -128,13 +132,13 @@ pub struct SkinTheme<'s> {
     source: &'s dyn SkinSource,
     decode: &'s dyn Fn(&[u8]) -> Option<Pixels>,
     fallback_name: String,
-    layouts: Option<&'s Sources>,
+    platform: &'s dyn SkinPlatform,
     files: OMap<String, SkinOutput>,
     uses063: bool,
     // a key's mark colours, after the shared `key mark` (as specific as `key mark`, they come later)
     marks: Vec<(String, String)>,
-    // written once, whichever keys have it (Baidu's styles share an atlas's tiles)
-    written: Vec<(Rc<ImageFill>, String)>,
+    // a picture (the reader's one copy of it) as it is stretched: written once, whichever keys have it
+    written: Vec<(Drawn, String)>,
 }
 
 /// The pack's limits (ime-core's ThemeAssetLimits) less what is written regardless: theme.xml, the layouts and those written.
@@ -184,13 +188,13 @@ impl<'s> SkinTheme<'s> {
         source: &'s dyn SkinSource,
         decode: &'s dyn Fn(&[u8]) -> Option<Pixels>,
         fallback_name: &str,
-        layouts: Option<&'s Sources>,
+        platform: &'s dyn SkinPlatform,
     ) -> SkinTheme<'s> {
         SkinTheme {
             source,
             decode,
             fallback_name: fallback_name.to_string(),
-            layouts,
+            platform,
             files: Vec::new(),
             uses063: false,
             marks: Vec::new(),
@@ -219,14 +223,19 @@ impl<'s> SkinTheme<'s> {
             {
                 oput(&mut look.keys, "key.enter".into(), function);
             }
+            legible(&mut look);
             looks.push((*v, look));
         }
         Ok((looks, dark_picture))
     }
 
     pub fn write(mut self) -> Result<SkinConversion, SkinError> {
-        let (looks, dark_board) = self.read_looks()?;
+        let (mut looks, dark_board) = self.read_looks()?;
         let first = looks[0].0;
+        if looks[0].1.font.as_ref().is_some_and(|(_, b)| !self.platform.font_reads(b)) {
+            looks[0].1.font = None;
+            looks[0].1.notes.add(super::look::SkinNote::Font);
+        }
         let main = &looks[0].1;
         let mut notes = super::look::Notes::default();
         for (_, l) in &looks {
@@ -359,7 +368,7 @@ impl<'s> SkinTheme<'s> {
 
     // the boards that take, by id; the rest told of
     fn layouts(&self, main: &SkinLook, notes: &mut super::look::Notes) -> OMap<String, Written> {
-        let Some(sources) = self.layouts else { return Vec::new() };
+        let Some(sources) = self.platform.layout_sources() else { return Vec::new() };
         let mut boards: Vec<&super::look::SkinBoard> = Vec::new();
         for b in main.layouts.iter().filter(|b| layout_writer::IDS.contains(&b.id.as_str())) {
             if !boards.iter().any(|x| x.id == b.id) {
@@ -580,7 +589,14 @@ impl<'s> SkinTheme<'s> {
             &mut out,
             "key",
             &[
-                ("radius", Some(look.radius.map_or("0".into(), |r| format!("{}dp", dp(r))))),
+                (
+                    "radius",
+                    Some(if look.capsule {
+                        "50%".into()
+                    } else {
+                        look.radius.map_or("0".into(), |r| format!("{}dp", dp(r)))
+                    }),
+                ),
                 ("border", s("none")),
                 ("shadow", s("none")),
                 ("color", s("@keyText")),
@@ -628,7 +644,7 @@ impl<'s> SkinTheme<'s> {
             st(&mut out, &sel, &[("color", Some(c))]);
         }
         st(&mut out, "candidate", &[("color", s("@candidateText"))]);
-        st(&mut out, "candidate:first", &[("color", s("@first"))]);
+        st(&mut out, "candidate:first", &[("fill", look.first_fill.map(hex)), ("color", s("@first"))]);
         st(&mut out, "candidate label", &[("color", s("@candidateLabel"))]);
         st(&mut out, "candidate comment", &[("color", s("@candidateComment"))]);
         st(&mut out, "candidates-divider", &[("fill", s("transparent"))]);
@@ -770,11 +786,12 @@ impl<'s> SkinTheme<'s> {
             SkinFill::Color(c) => return hex(*c),
             SkinFill::Image(i) => i,
         };
-        if let Some((_, n)) = self.written.iter().find(|(w, _)| Rc::ptr_eq(w, img)) {
+        let drawn = Drawn(Rc::as_ptr(&img.pixels), img.insets, px);
+        if let Some((_, n)) = self.written.iter().find(|(w, _)| *w == drawn) {
             return n.clone();
         }
-        let n = self.image(img, prefix, sel, which, px);
-        self.written.push((img.clone(), n.clone()));
+        let n = if self.platform.stopped() { "transparent".into() } else { self.image(img, prefix, sel, which, px) };
+        self.written.push((drawn, n.clone()));
         n
     }
 
@@ -839,6 +856,32 @@ fn not_name(s: &str) -> String {
         }
     }
     out.trim_matches('-').to_string()
+}
+
+// a word that is all but its ground's colour (a skin whose own app draws it in another): the letters', else black or white
+fn legible(look: &mut SkinLook) {
+    let board = look.board_color.map_or(DEFAULT_BOARD, opaque);
+    let bar = look.bar_color.map_or(board, opaque);
+    let on = |fill: Option<i32>, under: i32| fill.map_or(under, |f| over(f, under));
+    let read = |c: i32, ground: i32| contrast(over(c, ground), ground) >= MIN_CONTRAST;
+    let seen = |ground: i32, own: Option<i32>| {
+        let plain = if contrast(WHITE, ground) >= contrast(NEAR_BLACK, ground) { WHITE } else { NEAR_BLACK };
+        own.filter(|c| read(*c, ground)).unwrap_or(plain)
+    };
+    let letters = look.key("key").and_then(|k| k.color);
+    for (_, k) in &mut look.keys {
+        let Some(c) = k.color.or(letters) else { continue };
+        let ground = on(drawn_color(k.fill.as_ref()), board);
+        // one wholly transparent is a word the skin hides
+        if !k.drawn && alpha(c) != 0 && !read(c, ground) {
+            k.color = Some(seen(ground, letters));
+        }
+    }
+    let Some(first) = look.first else { return };
+    let ground = on(look.first_fill, bar);
+    if !read(first, ground) {
+        look.first = Some(seen(ground, look.candidate));
+    }
 }
 
 // none where it is the board itself; else at most DARK_PICTURE_SIDE and no larger than the board
@@ -1013,6 +1056,8 @@ fn colors(c: &OMap<&str, String>, dark: bool) -> Vec<String> {
 // a kind of key a skin's first version may tint an icon of, not its letters nor a single one of them
 fn shows_icons(sel: &str) -> bool {
     ["key.function", "key.enter", "key.space", "key[role="].iter().any(|k| sel.starts_with(k))
+        // `nine/2` is letters, `nine/enter` a function key
+        || sel.starts_with("nine/") && !sel.ends_with(|c: char| c.is_ascii_digit())
 }
 
 // the app's own widgets' colours (panels, the clipboard, menus) from the skin's
@@ -1071,6 +1116,17 @@ fn fill_color(f: Option<&SkinFill>) -> Option<i32> {
     }
 }
 
+// of what is drawn of it: the transparent margins are cut off a face ([image])
+fn drawn_color(f: Option<&SkinFill>) -> Option<i32> {
+    match f? {
+        SkinFill::Image(i) => {
+            let b = i.pixels.opaque_bounds()?;
+            i.pixels.crop(b.left, b.top, b.width(), b.height())?.average(true)
+        }
+        f => fill_color(Some(f)),
+    }
+}
+
 /// A file's name with no folder and no suffix (`a/b.c.ssf` → `b.c`), as ime-core's ThemeFileName.base.
 pub fn base_name(file_name: &str) -> &str {
     let name = file_name.rsplit('/').next().unwrap_or(file_name);
@@ -1086,7 +1142,7 @@ fn same_pixels(a: &Pixels, b: &Pixels) -> bool {
 
 /// [s] with no control character and one space for each run of white space.
 pub fn clean(s: &str) -> String {
-    let kept: String = s.chars().filter(|&c| c >= ' ' && c != '\u{7F}').collect();
+    let kept: String = s.chars().filter(|&c| c >= ' ' && !('\u{7F}'..='\u{9F}').contains(&c)).collect();
     let mut out = String::new();
     let mut space = false;
     // Regex("\\s+"): Java's \s is ASCII white space only
@@ -1111,7 +1167,7 @@ pub fn png_bound(width: i32, height: i32) -> i64 {
 }
 
 /// A skin's name as its theme's: [clean], no `/` nor `\` (a theme's name names its folder), not led by a dot, not ending
-/// as the app's names of a version do (`#dark`), at most the theme reader's `MAX_NAME`.
+/// as the app's names of a version do (`#dark`), at most the theme reader's `MAX_NAME`; none of one no one could see.
 pub fn theme_name(s: &str) -> String {
     let c = clean(s).replace(['/', '\\'], "-");
     let mut n = c.trim_start_matches(['.', ' ']).to_string();
@@ -1128,8 +1184,19 @@ pub fn theme_name(s: &str) -> String {
         n.truncate(n.len() - cut);
         n = n.trim_end_matches(crate::kt::is_whitespace).to_string();
     }
-    trim(take16(&n, reader::MAX_NAME)).to_string()
+    let name = trim(take16(&n, reader::MAX_NAME));
+    let seen = |c: char| !crate::kt::is_whitespace(c) && !INVISIBLE.iter().any(|r| r.contains(&c));
+    if name.chars().any(seen) { name.to_string() } else { String::new() }
 }
+
+// the characters that take no room: joiners, directions, the soft hyphen
+const INVISIBLE: [std::ops::RangeInclusive<char>; 5] = [
+    '\u{AD}'..='\u{AD}',
+    '\u{200B}'..='\u{200F}',
+    '\u{202A}'..='\u{202E}',
+    '\u{2060}'..='\u{206F}',
+    '\u{FEFF}'..='\u{FEFF}',
+];
 
 pub fn hex(argb: i32) -> String {
     let a = alpha(argb);
@@ -1150,6 +1217,21 @@ fn solid(argb: i32, board: i32) -> i32 {
     } else {
         board
     }
+}
+
+const LUM_OFFSET: f64 = 0.05;
+const MIN_CONTRAST: f64 = 2.0;
+
+// [c] on [under], an opaque one
+fn over(c: i32, under: i32) -> i32 {
+    let a = alpha(c);
+    let ch = |shift: u32| (((c >> shift) & 0xFF) * a + ((under >> shift) & 0xFF) * (0xFF - a) + 0x7F) / 0xFF;
+    argb_of(0xFF, ch(16), ch(8), ch(0))
+}
+
+pub fn contrast(a: i32, b: i32) -> f64 {
+    let (la, lb) = (lum(a), lum(b));
+    (la.max(lb) + LUM_OFFSET) / (la.min(lb) + LUM_OFFSET)
 }
 
 pub fn lum(argb: i32) -> f64 {

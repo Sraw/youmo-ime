@@ -560,8 +560,13 @@
     const [left, right] = bar.room;
     if (lk.bar) {
       // the words' own ground is the scene's
-      ctx.fillStyle = css(lk.bar);
-      for (const [x, w] of env.bar === 'typing' ? [[0, left], [left + bar.scene.width, right]] : [[0, left + bar.scene.width + right]]) ctx.fillRect(x, 0, w, h);
+      const p = lk.barPicture && state.picture ? state.picture(Math.round(lk.barPicture.blurDp), Math.round(lk.barPicture.brightness)) : null;
+      ctx.fillStyle = css(p ? lk.barPicture.over : lk.bar);
+      for (const [x, w] of env.bar === 'typing' ? [[0, left], [left + bar.scene.width, right]] : [[0, left + bar.scene.width + right]]) {
+        if (w <= 0) continue;
+        if (p) ctx.drawImage(p, x, 0, w, h, x, 0, w, h);
+        if (!p || lk.barPicture.over) ctx.fillRect(x, 0, w, h);
+      }
     }
     ctx.translate(left, 0);
     if (env.bar === 'typing') E.paint(bar.scene, ctx, state);
@@ -1107,6 +1112,14 @@
         return { width: d.width, height: d.height, data: d.data };
       } finally {
         bmp.close();
+      }
+    },
+    async fontReads(bytes) {
+      try {
+        await new FontFace('skin-font', bytes).load();
+        return true;
+      } catch (e) {
+        return false;
       }
     },
     async png(img) {

@@ -194,12 +194,12 @@
     <string name="exception_skin_sogou_encrypted">This Sogou skin cannot be read (the file may be incomplete, or of a newer format)</string>
     <string name="exception_skin_sogou_pc">This is a Sogou skin for computers: it has no keyboard to convert</string>
     <string name="exception_skin_no_keyboard">No keyboard was found in this skin</string>
+    <string name="exception_skin_unusable">The theme this skin was converted to cannot be used</string>
     <string name="exception_skin_unsupported">%1$s cannot be imported yet</string>
     <string name="skin_format_shouxin">Shouxin Input skins</string>
     <string name="skin_format_gboard">Gboard themes</string>
-    <string name="skin_format_cang">Cang Input skins</string>
+    <string name="skin_format_cang">Cang and Yuanshu Input skins</string>
     <string name="skin_format_apk">Themes inside an app (APK)</string>
-    <string name="skin_format_sogou_diy">Sogou\'s self-made skins (pictures and colours only, no key layout)</string>
     <string name="theme_pack_skin_notes">Converted from another keyboard\'s skin. Not carried over:</string>
     <string name="theme_pack_skin_note_layout">The positions and sizes of its keys: the app\'s own layouts are used</string>
     <string name="theme_pack_skin_note_decoration">Pictures laid over the keyboard</string>
@@ -219,7 +219,7 @@
     <string name="theme_pack_skin_note_layout_extra">The skin\'s keys the app does not have (%1$s: a number row, a toolbar and the like)</string>
     <string name="theme_pack_skin_note_keyboard_animation">The keyboard\'s animation as it appears</string>
     <string name="theme_pack_skin_note_frame_animation">Frame animations, GIFs, Lottie and videos</string>
-    <string name="theme_pack_skin_note_font">Its font (a font named with no font file, or a font file too large)</string>
+    <string name="theme_pack_skin_note_font">Its font (a font named with no font file, or a font file that does not open or is too large)</string>
     <string name="theme_pack_skin_note_toolbar_icons_count">Some toolbar and candidate bar icons (%1$d not matched)</string>
     <string name="theme_pack_skin_note_key_icons">Some key icons (unreadable or too large: the app\'s own are used)</string>
     <string name="theme_pack_skin_note_no_dark">A dark version (the skin has one look: the dark version uses its colours)</string>

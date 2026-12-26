@@ -15,10 +15,13 @@ import kotlin.math.roundToInt
  * ([BaiduBdaSkin]: `KEY_<action>[_S<state>][_<variant>]`): a letter, a punctuation mark, or a function code `F<n>`.
  */
 object BaiduNames {
-    /** The kinds of key styled on their own, in the order read (the function keys' before backspace's and shift's, which take theirs where it is the same), each with its theme selector. */
+    /** The kinds of key styled on their own, in the order read (the function keys' before those that take theirs where it is the same), each with its theme selector. */
     enum class Kind(val selector: String) {
         LETTER("key"), FUNCTION("key.function"), SPACE("key.space"), ENTER("key.enter"),
-        BACKSPACE("key[role=backspace]"), SHIFT("key[role=shift]"),
+        BACKSPACE("key[role=backspace]"), SHIFT("key[role=shift]"), LANG("key[role=lang]"), COMMA("key[role=comma]"), PERIOD("key[role=period]");
+
+        /** A function key to the app too: left to that style where the two are one. Its 中/英 key is a letter key's to it. */
+        val function get() = this == BACKSPACE || this == SHIFT || this == COMMA || this == PERIOD
     }
 
     /** A `.bda` key's name split: its action as a classic skin's `CENTER=` has it (a letter in lower case), its state, its variant. */
@@ -32,6 +35,7 @@ object BaiduNames {
 
     private val KINDS = mapOf(
         "F38" to Kind.SPACE, "F39" to Kind.ENTER, "F75" to Kind.ENTER, "F36" to Kind.BACKSPACE, "F10" to Kind.SHIFT, "F11" to Kind.SHIFT,
+        "F15" to Kind.LANG, "F16" to Kind.LANG, "，" to Kind.COMMA, "," to Kind.COMMA, "。" to Kind.PERIOD, "." to Kind.PERIOD,
     )
 
     // the layouts' roles and key ids a code stands for
@@ -51,7 +55,7 @@ object BaiduNames {
         return Key(action, m.groupValues[2].takeIf { it.isNotEmpty() }?.toIntOrNull(), m.groupValues[3].takeIf { it.isNotEmpty() })
     }
 
-    /** A key's kind by its action; null: a key not styled by kind (a punctuation mark, none). */
+    /** A key's kind by its action; null: a key not styled by kind (another mark, none). */
     fun kind(action: String): Kind? = when {
         letter(action) != null -> Kind.LETTER
         else -> KINDS[action] ?: if (action.matches(FUNCTION)) Kind.FUNCTION else null

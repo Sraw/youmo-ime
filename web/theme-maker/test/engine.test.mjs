@@ -717,6 +717,11 @@ test("the bar's sample and the app's views' looks for the maker's preview (M3): 
   assert.ok(l.ok);
   for (const k of ['preedit', 'toolbar', 'frame', 'handle', 'sideButton', 'clipboard', 'picker', 'editing', 'voice']) assert.ok(l.looks[k], k);
   assert.match(l.looks.preedit.color, /^#[0-9a-f]{8}$/);
+  assert.equal(l.looks.barPicture, null);
+  const photo = E.readTheme(read(data, 'material-light.xml').replace('</colors>', '</colors><picture src="p.png" brightness="80%" blur="4dp"><cut orientation="portrait" file="p.png"/></picture>').replace('</theme>', '<style select="bar" fill="picture"/></theme>'), null, null);
+  assert.ok(photo.ok, JSON.stringify(photo.problems));
+  const under = E.looks(photo.theme, env).looks.barPicture;
+  assert.deepEqual([under.blurDp, under.brightness], [4, 80]);
   assert.equal(E.buildBar(light, { width: 1080 }, fixed).ok, false, 'an environment without its height');
 });
 

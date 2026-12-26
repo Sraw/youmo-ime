@@ -1097,6 +1097,19 @@ export function putList(host: string, common: boolean, was: string, text: string
 /** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
 export function pickedText(bytes: Uint8Array): string;
 
+/** An import's phrases to go after the list, how many more had no room, and the most a list is filled to. */
+export interface CustomPhrasesImport {
+  added: CustomPhrase[];
+  over: number;
+  most: number;
+}
+
+/** bytes, a file the user picked, as far as list does not have its phrases yet. Throws for one that is no text. */
+export function importCustomPhrases(list: CustomPhrase[], bytes: Uint8Array): CustomPhrasesImport;
+
+/** The place typed in the phrase page's field: 1 for no number and for 0. */
+export function phraseOrderTyped(typed: string): number;
+
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 
@@ -2648,6 +2661,8 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
+  // whether the user has left the import: a skin's conversion ends, and leaves nothing
+  letGo: () => boolean;
 }
 
 export interface ThemeVersions {
@@ -3273,6 +3288,21 @@ export interface SwipeAdded {
   long: string;
   full: boolean;
 }
+
+/** Of a command its key, name and short mark; of a group of them its key and name, no mark. */
+export interface CommandName {
+  key: string;
+  name: string;
+  mark: string;
+}
+
+export interface CommandNames {
+  commands: CommandName[];
+  groups: CommandName[];
+}
+
+/** Every command there is, those not done here too, and the groups. */
+export function commandNames(): CommandNames;
 
 /** KeyCommand's group (its key: 'edit', 'cursor', 'panel', 'keyboard', 'switch', 'stroke') and its commands' keys. */
 export interface SwipeCommandGroup {

@@ -29,7 +29,7 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
     /** Whether the skin's looks asked for more pixels than they may hold. */
     val tooBig: Boolean get() = heldPixels > SkinLimits.MAX_HELD_PIXELS
 
-    /** Whether an image failed to decode or was past the limits (said to the user once). */
+    /** Whether an image failed to decode, was past the limits or is not there (said to the user once). */
     var imageFailed = false
         private set
 
@@ -37,8 +37,18 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
 
     fun bytes(name: String): ByteArray? = entries[name]
 
-    /** The first of [names] there is. */
-    fun first(vararg names: String): String? = names.firstOrNull { it in entries }
+    // skins are made on systems whose file names have no case: `bg.png` is written for a `BG.PNG`
+    private val byLowerCase by lazy {
+        HashMap<String, String>().also { m -> for (n in entries.keys) m.getOrPut(n.lowercase()) { n } }
+    }
+
+    /** The first of [names] there is, else the first there is in another case. */
+    fun first(vararg names: String): String? = names.firstOrNull { it in entries } ?: names.firstNotNullOfOrNull { byLowerCase[it.lowercase()] }
+
+    /** A picture the skin names is not in it: said as one that does not read is. */
+    fun missing() {
+        imageFailed = true
+    }
 
     /** [name] as text, or "" where it is not there or past [SkinLimits.MAX_TEXT_BYTES]. */
     fun text(name: String?): String {
@@ -88,8 +98,7 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
     }
 
     /**
-     * [face] of an uncompiled `.9.png`: the picture inside its border, cut once however many keys share it. A fill of
-     * its own each time: the theme's files are named by the fill.
+     * [face] of an uncompiled `.9.png`: the picture inside its border, cut once however many keys share it.
      */
     fun nine(name: String?): SkinFill.Image? {
         nines[name]?.let { return SkinFill.Image(it.pixels, it.insets) }

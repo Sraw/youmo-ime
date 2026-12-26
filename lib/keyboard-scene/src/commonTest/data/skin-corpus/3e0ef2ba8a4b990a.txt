@@ -169,7 +169,7 @@ layout	qwerty	6807
   </row>
 </keyboard>
 
-xml	8511
+xml	8667
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Sea Breeze" variants="light dark" version="4.0">
   <meta author="Ann" version="1" min-app="0.6.3" preview="preview.png"/>
@@ -204,6 +204,7 @@ xml	8511
     <color name="background" value="#474f57"/>
     <color name="keyboard" value="#474f57"/>
     <color name="key" value="#333333"/>
+    <color name="keyText" value="#ffffff"/>
     <color name="candidateText" value="#eeeeee"/>
     <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
     <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
@@ -213,7 +214,9 @@ xml	8511
     <color name="keyPressHighlight" value="#33ffffff"/>
     <color name="popupBackground" value="#333333"/>
     <color name="popupText" value="#eeeeee"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
     <color name="clipboardEntry" value="#333333"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
     <color name="toolbarIcon" value="#eeeeee"/>
   </colors>
   <picture src="board.png">
@@ -262,8 +265,8 @@ xml	8511
   <style select="@dark key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 2dp"/>
   <style select="@dark @compact key" inset="1dp 2dp"/>
   <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
-  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#102030"/>
-  <style select="@dark key:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#102030"/>
+  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#ffffff"/>
+  <style select="@dark key:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ffffff"/>
   <style select="@dark key.function" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>
   <style select="@dark key.function:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>
   <style select="@dark key.space" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>

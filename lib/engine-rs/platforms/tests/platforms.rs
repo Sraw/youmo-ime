@@ -465,7 +465,7 @@ fn every_command_is_done_or_answered_for() {
     for p in &PLATFORMS {
         let make = format!("run it where the platform runs the others, and put it in DONE of {}.", p.done_in);
         problems
-            .extend(KeyCommand::ALL.iter().filter_map(|(c, key, _)| held(p, COMMAND, key, p.done.contains(c), &make)));
+            .extend(KeyCommand::ALL.iter().filter_map(|(c, key, ..)| held(p, COMMAND, key, p.done.contains(c), &make)));
     }
     none(problems);
 }

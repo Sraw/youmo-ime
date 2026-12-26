@@ -9,6 +9,7 @@ use youmo_scene::built_in;
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
+use youmo_typist::typist::{Level, to_sink};
 
 const SHOWS: t::said::Shows =
     t::said::Shows {
@@ -33,6 +34,9 @@ pub trait ThemeCodec: Send + Sync {
 
     /// nil: no image, or one past [most] pixels (by its header, before decoding).
     fn image(&self, bytes: Vec<u8>, most: u64) -> Option<ThemePixels>;
+
+    /// Whether the user has left the import: a skin's conversion ends, and leaves nothing.
+    fn let_go(&self) -> bool;
 }
 
 struct Codec(Arc<dyn ThemeCodec>);
@@ -45,6 +49,10 @@ impl t::Codec for Codec {
 
     fn font_reads(&self, file: &Path) -> bool {
         self.0.font_reads(file.to_string_lossy().into_owned())
+    }
+
+    fn let_go(&self) -> bool {
+        self.0.let_go()
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
@@ -189,8 +197,12 @@ impl Themes {
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
         let l = crate::layouts_door::theme_layouts(&self.home).map_err(io)?;
         let how = t::Import { layouts: Some(&l), built_in: false };
-        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
-            .map_err(|r| failed(t::said::refused(&r, &name)))?;
+        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec)).map_err(|r| {
+            if let Some((why, detail)) = r.logged() {
+                to_sink(Level::Warn, &format!("a skin refused: {why}"), detail);
+            }
+            failed(t::said::refused(&r, &name))
+        })?;
         Ok(ThemeOpened {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
@@ -518,6 +530,9 @@ mod layout_tests {
         fn image_opens(&self, _: String) -> bool {
             false
         }
+        fn let_go(&self) -> bool {
+            false
+        }
         fn font_reads(&self, _: String) -> bool {
             false
         }
@@ -591,6 +606,9 @@ mod layout_tests {
     impl ThemeCodec for Short {
         fn image_opens(&self, _: String) -> bool {
             true
+        }
+        fn let_go(&self) -> bool {
+            false
         }
         fn font_reads(&self, _: String) -> bool {
             false

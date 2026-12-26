@@ -34,6 +34,11 @@ pub trait Codec {
 
     fn font_reads(&self, file: &Path) -> bool;
 
+    /// Whether the user has let the import go: a skin's conversion ends at its next picture.
+    fn let_go(&self) -> bool {
+        false
+    }
+
     /// Not premultiplied; none for what is no image, or one past `most` pixels (told by its header, before decoding).
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels>;
 

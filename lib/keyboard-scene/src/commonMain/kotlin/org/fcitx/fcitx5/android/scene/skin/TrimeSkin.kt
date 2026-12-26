@@ -71,51 +71,59 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
         board = keyboard()
     }
 
-    // the largest theme file there that, put together, has colour schemes
+    // the largest theme file there that, put together, has colour schemes; one after it where its letters' board has no
+    // ⌫ or ⏎ (a repository's variants for other devices) and that one's has
     private fun chosen(): Pair<String, RimeCompose.Composed> {
         // a `trime.yaml` beside themes is Trime's own settings copied along
         val tops = candidates(f.names).sortedWith(compareBy<String> { it.equals("trime.yaml", ignoreCase = true) }.thenByDescending { f.bytes(it)?.size ?: 0 })
             .take(MAX_CANDIDATES)
         val main = tops.firstOrNull() ?: throw SkinError(SkinError.Reason.NO_KEYBOARD)
-        var broken = false
-        var mainError: SkinError? = null
+        var error: SkinError? = null
+        var lacking: Pair<String, RimeCompose.Composed>? = null
         for (name in tops) {
             val text = text(name)
-            val tree = SkinYaml.parse(text)
-            if (tree !is Map<*, *>) {
-                broken = broken || name == main
-                continue
-            }
-            val id = idOf(name)
             val composed = try {
-                if (DIRECTIVES.any { it in text } || fileOf("$id.custom") != null) {
-                    // each its own limits: a larger file without colours tried first leaves the theme after it all of them
-                    composedBytes = f.bytes(name)!!.size.toLong()
-                    RimeCompose(::included).compose(tree, id)
-                } else {
-                    RimeCompose.Composed(tree, emptyList())
-                }
+                composed(name, text)
             } catch (e: SkinError) {
-                if (name == main) mainError = e
+                if (name == main) error = e
                 null
             }
-            if (composed != null && (composed.root as? Map<*, *>)?.get("preset_color_schemes") is Map<*, *>) return name to composed
+            val root = (composed?.root as? Map<*, *>)?.takeIf { it["preset_color_schemes"] is Map<*, *> } ?: continue
+            val letters = letterBoards(root)
+            if (letters.any(::whole) || lacking == null && letters.isEmpty()) return name to composed
+            lacking = lacking ?: (name to composed)
         }
-        throw mainError ?: SkinError(if (broken) SkinError.Reason.BROKEN else SkinError.Reason.NO_KEYBOARD, main)
+        return lacking ?: throw error ?: SkinError(SkinError.Reason.NO_KEYBOARD, main)
     }
 
-    // the first letter keyboard `style/keyboards` lists, a Chinese one before an English one: as the app's 26 keys
-    private fun keyboard(): SkinBoard? {
-        val presets = yaml["preset_keyboards"] as? Map<*, *> ?: return null
-        val listed = (style["keyboards"] as? List<*>)?.filterIsInstance<String>() ?: listOf(".default")
-        val boards = listed.take(MAX_KEYBOARDS).mapNotNull { n -> (presets[n.removePrefix(".")] as? Map<*, *>)?.let { it to boxes(it, presets) } }
-            .filter { (_, keys) -> keys.mapNotNull { (it.action as? SkinAction.Letter)?.char }.toSet().containsAll(LETTERS) }
-        val (_, keys) = boards.firstOrNull { (kb, _) -> !truthy(kb["ascii_mode"]) } ?: boards.firstOrNull() ?: return null
-        return SkinBoard("qwerty", listOf(keys), FULL)
+    private fun composed(name: String, text: String): RimeCompose.Composed {
+        val tree = SkinYaml.parse(text) as? Map<*, *> ?: throw SkinError(SkinError.Reason.BROKEN, name)
+        val id = idOf(name)
+        if (DIRECTIVES.none { it in text } && fileOf("$id.custom") == null) return RimeCompose.Composed(tree, emptyList())
+        // each its own limits: a larger file without colours tried first leaves the theme after it all of them
+        composedBytes = f.bytes(name)!!.size.toLong()
+        return RimeCompose(::included).compose(tree, id)
     }
+
+    // the first letter keyboard `style/keyboards` lists, a Chinese one before an English one: as the app's 26 keys; none
+    // without ⌫ and ⏎, which its own app has elsewhere
+    private fun keyboard(): SkinBoard? = letterBoards(yaml).firstOrNull(::whole)?.let { SkinBoard("qwerty", listOf(it), FULL) }
+
+    // the keyboards of all the letters `style/keyboards` lists, Chinese ones first
+    private fun letterBoards(yaml: Map<*, *>): List<List<SkinKeyBox>> {
+        val presets = yaml["preset_keyboards"] as? Map<*, *> ?: return emptyList()
+        val style = yaml["style"] as? Map<*, *> ?: emptyMap<String, Any?>()
+        val listed = (style["keyboards"] as? List<*>)?.filterIsInstance<String>() ?: listOf(".default")
+        return listed.take(MAX_KEYBOARDS).mapNotNull { n -> (presets[n.removePrefix(".")] as? Map<*, *>)?.let { it to boxes(it, yaml, style, presets) } }
+            .filter { (_, keys) -> keys.mapNotNull { (it.action as? SkinAction.Letter)?.char }.toSet().containsAll(LETTERS) }
+            .sortedBy { (kb, _) -> truthy(kb["ascii_mode"]) }.map { it.second }
+    }
+
+    private fun whole(keys: List<SkinKeyBox>): Boolean =
+        NEEDED.all { role -> keys.any { it.action == SkinAction.Role(role) } }
 
     // a keyboard's keys placed as Trime does: left to right in percents of its width, a new row where one would not fit
-    private fun boxes(kb: Map<*, *>, presets: Map<*, *>): List<SkinKeyBox> {
+    private fun boxes(kb: Map<*, *>, yaml: Map<*, *>, style: Map<*, *>, presets: Map<*, *>): List<SkinKeyBox> {
         val imported = (kb["import_preset"] as? String)?.let { presets[it] as? Map<*, *> }
         val keys = kb["keys"] as? List<*> ?: imported?.get("keys") as? List<*> ?: return emptyList()
         val actions = yaml["preset_keys"] as? Map<*, *> ?: emptyMap<String, Any?>()
@@ -207,16 +215,21 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
             keys()
             look.candidate = color("candidate_text_color")
             look.first = color("hilited_candidate_text_color")
+            look.firstFill = color("hilited_candidate_back_color")?.takeIf { it ushr 24 != 0 && it != look.barColor && it != color("candidate_back_color") }
             look.preedit = color("text_color")
             look.hintFill = fill("preview_back_color")
             look.hintText = color("preview_text_color")
-            val h = (style["horizontal_gap"] as? String)?.toDoubleOrNull()
-            val v = (style["vertical_gap"] as? String)?.toDoubleOrNull()
+            val h = SkinText.number(style["horizontal_gap"] as? String)
+            val v = SkinText.number(style["vertical_gap"] as? String)
             if (h != null && v != null) look.inset = (v / 2).roundToInt().coerceIn(0, MAX_INSET) to (h / 2).roundToInt().coerceIn(0, MAX_INSET)
-            (style["round_corner"] as? String)?.toDoubleOrNull()?.let { look.radius = it.coerceIn(0.0, MAX_RADIUS) }
-            (style["key_font"] as? String)?.takeIf { it.isNotBlank() }?.let { font ->
-                val bytes = f.bytes("fonts/$font")?.takeIf { it.size <= SkinLimits.MAX_FONT_BYTES }
-                if (bytes == null) look.notes += SkinNote.FONT else look.font = font.substringAfterLast('/').lowercase() to bytes
+            SkinText.number(style["round_corner"] as? String)?.let(look::corner)
+            // one font, or several, each standing in for what the one before has not: the first there is
+            val fonts = ((style["key_font"] as? List<*>) ?: listOf(style["key_font"])).filterIsInstance<String>().filter { it.isNotBlank() }
+            if (fonts.isNotEmpty()) {
+                look.font = fonts.firstNotNullOfOrNull { font ->
+                    f.first("fonts/$font")?.let(f::bytes)?.takeIf { it.size <= SkinLimits.MAX_FONT_BYTES }?.let { font.substringAfterLast('/').lowercase() to it }
+                }
+                if (look.font == null) look.notes += SkinNote.FONT
             }
             this@TrimeSkin.board?.let { look.layouts.add(it) }
             look.notes += SkinNote.LAYOUT
@@ -275,8 +288,8 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
         private const val ASSUMED_WIDTH = 1080
         private const val MAX_HOPS = 12
         private const val MAX_INSET = 24
-        private const val MAX_RADIUS = 32.0
 
+        private val NEEDED = listOf("backspace", "enter")
         private val LETTERS = ('a'..'z').toSet()
         private const val FULL = 100.0
         private const val ROUNDING = 0.01
@@ -302,7 +315,7 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
             }
         }
 
-        private fun size(v: Any?): Double? = (v as? String)?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }?.coerceAtMost(MAX_KEY_SIZE)
+        private fun size(v: Any?): Double? = SkinText.number(v as? String)?.takeIf { it >= 0 }?.coerceAtMost(MAX_KEY_SIZE)
 
         private fun truthy(v: Any?) = v == "1" || v == "true"
 

@@ -3,6 +3,7 @@ import { preferences } from '@kit.ArkData';
 import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { UNSURE } from '../main/ets/common/Files';
+import { nameCommands } from '../main/ets/common/CommandNames';
 import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, tooManyText, undoneText } from '../main/ets/common/BackupTexts';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
@@ -109,6 +110,7 @@ export default function backupTest() {
 
     // @Uat("PR-143")
     it('names what a restore brought that this keyboard does not do', 0, () => {
+      nameCommands({ commands: [{ key: 'undo', name: '撤销', mark: '撤销' }, { key: 'redo', name: '重做', mark: '重做' }], groups: [] });
       const said = (commands: string[], from: string) => undoneText({ commands: commands, worksOn: 'android' }, from);
       expect(said([], 'android')).assertEqual('');
       expect(said(['undo', 'redo'], 'android')).assertEqual('有 2 个命令这台手机用不了：撤销、重做。都留着，换回安卓照常。');

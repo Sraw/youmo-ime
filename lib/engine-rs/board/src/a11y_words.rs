@@ -3,7 +3,6 @@
 
 //! The Chinese words of the drawn keys for a platform without Android's resources: what [crate::a11y_tree]'s `string` answers.
 
-use crate::key_slots::NAMES;
 use crate::swipe_slots::{SwipeSlot, Way};
 
 /// By the name a layout gives (`a11y_…`), with the app's string of the same words (values-zh-rCN).
@@ -80,9 +79,7 @@ pub fn swipe_action(way: Way, slot: &SwipeSlot) -> String {
     let what = match slot {
         SwipeSlot::Text { label: Some(label), .. } | SwipeSlot::Command { label: Some(label), .. } => label.clone(),
         SwipeSlot::Text { text, .. } => text.clone(),
-        SwipeSlot::Command { command, .. } => {
-            NAMES.iter().find(|(c, _)| c == command).map_or_else(|| command.key().into(), |(_, name)| (*name).into())
-        }
+        SwipeSlot::Command { command, .. } => command.mark().into(),
         SwipeSlot::Press(c) => format!("按键 {c}"),
         SwipeSlot::First | SwipeSlot::Empty => String::new(),
     };

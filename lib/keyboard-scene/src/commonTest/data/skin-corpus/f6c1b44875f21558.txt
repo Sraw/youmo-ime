@@ -189,7 +189,7 @@ layout	qwerty	7983
   </row>
 </keyboard>
 
-xml	4541
+xml	4789
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="light" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.0" preview="preview.png"/>
@@ -236,6 +236,8 @@ xml	4541
   <style select="key.function:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="key.enter" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="key[role=lang]:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="qwerty/q" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="qwerty/q:pressed" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
@@ -265,7 +267,7 @@ xml	4541
   </sounds>
 </theme>
 
-xmlWithLayouts	4541
+xmlWithLayouts	4789
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="light" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.3" preview="preview.png"/>
@@ -312,6 +314,8 @@ xmlWithLayouts	4541
   <style select="key.function:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="key.enter" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="key[role=lang]:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="qwerty/q" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="qwerty/q:pressed" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>

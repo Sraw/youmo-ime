@@ -150,17 +150,11 @@ const RGB_DIGITS: usize = 6;
 const ARGB_DIGITS: usize = 8;
 const OPAQUE: i32 = -0x100_0000;
 
-/// Kotlin's `String.toDoubleOrNull()` (Java's `Double.valueOf` grammar, screened): white space around, a sign, `NaN`,
-/// `Infinity`, a decimal with an exponent, a trailing `f` or `d`; not Rust's `inf` or `nan`. Hexadecimal ones are none here.
+/// Kotlin's `SkinText.number`, a finite one (Java's `Double.valueOf` grammar, screened): white space around, a sign, a
+/// decimal with an exponent, a trailing `f` or `d`. `NaN` in a hand-edited file is no number to round. Hexadecimal ones
+/// are none here.
 pub fn to_double(s: &str) -> Option<f64> {
     let t = s.trim_matches(|c: char| c <= ' ');
-    let body = t.strip_prefix(['+', '-']).unwrap_or(t);
-    if body == "NaN" {
-        return Some(f64::NAN);
-    }
-    if body == "Infinity" {
-        return Some(if t.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY });
-    }
     let t = t.strip_suffix(['f', 'F', 'd', 'D']).unwrap_or(t);
     let body = t.strip_prefix(['+', '-']).unwrap_or(t);
     let mantissa = body.split(['e', 'E']).next().unwrap_or("");
@@ -170,5 +164,5 @@ pub fn to_double(s: &str) -> Option<f64> {
     if !ok {
         return None;
     }
-    t.parse::<f64>().ok()
+    t.parse::<f64>().ok().filter(|d| d.is_finite())
 }

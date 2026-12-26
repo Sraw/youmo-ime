@@ -21,79 +21,6 @@ use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::Popup;
 use youmo_scene::wire::{self, LayoutText};
 
-/// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 69] = [
-    (KeyCommand::SelectAll, "全选"),
-    (KeyCommand::Copy, "复制"),
-    (KeyCommand::Cut, "剪切"),
-    (KeyCommand::Paste, "粘贴"),
-    (KeyCommand::Undo, "撤销"),
-    (KeyCommand::Redo, "重做"),
-    (KeyCommand::Clear, "清除"),
-    (KeyCommand::Restore, "恢复"),
-    (KeyCommand::RepeatCommit, "重复"),
-    (KeyCommand::CursorLeft, "左移"),
-    (KeyCommand::CursorRight, "右移"),
-    (KeyCommand::CursorUp, "上移"),
-    (KeyCommand::CursorDown, "下移"),
-    (KeyCommand::FieldStart, "开头"),
-    (KeyCommand::FieldEnd, "结尾"),
-    (KeyCommand::SelectToStart, "选首"),
-    (KeyCommand::SelectToEnd, "选尾"),
-    (KeyCommand::EditMenu, "编辑"),
-    (KeyCommand::SwipeSelect, "滑选"),
-    (KeyCommand::Panel, "面板"),
-    (KeyCommand::Clipboard, "剪贴"),
-    (KeyCommand::QuickInput, "快速"),
-    (KeyCommand::Emoji, "表情"),
-    (KeyCommand::Voice, "语音"),
-    (KeyCommand::Symbols, "符号"),
-    (KeyCommand::NumberPad, "数字"),
-    (KeyCommand::Chaizi, "拆字"),
-    (KeyCommand::TradSimp, "简繁"),
-    (KeyCommand::FullWidth, "全角"),
-    (KeyCommand::Punctuation, "标点"),
-    (KeyCommand::CandidateReading, "注音"),
-    (KeyCommand::Handwriting, "手写"),
-    (KeyCommand::Floating, "悬浮"),
-    (KeyCommand::ChooseKeyboard, "键盘"),
-    (KeyCommand::SwitchInputMethod, "切换"),
-    (KeyCommand::ChooseInputMethod, "输入法"),
-    (KeyCommand::HideKeyboard, "收起"),
-    (KeyCommand::StrokeHeng, "横"),
-    (KeyCommand::StrokeShu, "竖"),
-    (KeyCommand::StrokePie, "撇"),
-    (KeyCommand::StrokeDian, "点"),
-    (KeyCommand::StrokeZhe, "折"),
-    (KeyCommand::FilterKind, "调笔"),
-    (KeyCommand::Singles, "单"),
-    (KeyCommand::Tone1, "ˉ"),
-    (KeyCommand::Tone2, "ˊ"),
-    (KeyCommand::Tone3, "ˇ"),
-    (KeyCommand::Tone4, "ˋ"),
-    (KeyCommand::Toolbar, "工具"),
-    (KeyCommand::Candidate2, "第二"),
-    (KeyCommand::Candidate3, "第三"),
-    (KeyCommand::NewLine, "换行"),
-    (KeyCommand::DeleteWord, "删词"),
-    (KeyCommand::Kaomoji, "颜文"),
-    (KeyCommand::ClipboardFavorites, "收藏"),
-    (KeyCommand::SwitchLanguage, "中英"),
-    (KeyCommand::ImPinyin, "拼音"),
-    (KeyCommand::ImShuangpin, "双拼"),
-    (KeyCommand::ImWubi, "五笔"),
-    (KeyCommand::ImCangjie, "仓颉"),
-    (KeyCommand::ImZiranma, "自然"),
-    (KeyCommand::ImErbi, "二笔"),
-    (KeyCommand::ImWubiPinyin, "五拼"),
-    (KeyCommand::ImStroke, "笔画"),
-    (KeyCommand::ImEnglish, "英文"),
-    (KeyCommand::OneHanded, "单手"),
-    (KeyCommand::KeySound, "按键音"),
-    (KeyCommand::KeyVibration, "振动"),
-    (KeyCommand::VoiceBoard, "语音盘"),
-];
-
 /// yyyyMMddHHmmss, the local time.
 pub fn now_of(clock: i64) -> Now {
     let two = |from: i64| (clock / from % 100) as i32;
@@ -199,7 +126,7 @@ pub fn marks_listed(
     done: &[KeyCommand],
 ) -> Option<String> {
     let slots = SwipeSlots::parse(swipes);
-    let texts: OMap<KeyCommand, String> = NAMES.map(|(c, name)| (c, name.into())).into();
+    let texts: OMap<KeyCommand, String> = KeyCommand::marks();
     let corners: HashMap<KeyId, Option<String>> = listed(layout, lists, false, &punctuation, clock)
         .into_iter()
         .map(|(name, key)| (KeyId::of(&name), key.corner.clone()))

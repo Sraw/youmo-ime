@@ -3,7 +3,7 @@ import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { voiceBoardOffered, voiceBoardSlots, voiceBoardWith } from 'libyoumo_ohos.so';
 import { CommandTabs } from '../common/CommandTabs';
-import { commandName } from '../common/KeySwipes';
+import { commandName } from '../common/CommandNames';
 import { BLUE, Chevron, GREY, INSETS, MAX_WIDTH, PageBar, SwitchLine, TEXT } from '../common/Look';
 import { SettingsStore, VOICE_BOARD_SLOTS, VOICE_BOARD_UNDO, Writer } from '../common/Settings';
 import { voiceSpotKeys } from '../common/StyleSettings';

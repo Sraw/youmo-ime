@@ -388,7 +388,7 @@ class RimeComposeTest {
             "{label: x}" to SkinAction.None,
         )
         assertRows(rows, { it.first }) { (key, want) ->
-            val yaml = TrimeFixtures.base.replace("{click: Return, width: 15}", "$key, width: 15")
+            val yaml = TrimeFixtures.base.replace("{click: Return, width: 15}", "$key, width: 15}\n      - {click: Return, width: 100}")
                 .replace("BS: {label: del, send: BackSpace}", "BS: {label: del, send: BackSpace}\n  sw: {send: Eisu_toggle, select: symbols}")
             val keys = TrimeSkin(SkinFiles(files("b.trime.yaml" to yaml), SkinFixtures.Platform())).look(Variant.LIGHT).layouts.single().rows.flatten()
             assertEquals(want, keys.first { it.x == 85.0 && it.y == 150.0 }.action)

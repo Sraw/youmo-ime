@@ -504,10 +504,20 @@ fn looks(t: &ThemeRead, env: &Env) -> String {
         Base::Solid(c) => *c,
         Base::Picture { fallback, .. } => *fallback,
     });
+    // the board's picture under the bar as the bar draws it: [bar] is what it averages to
+    let picture = match &bar.base {
+        Some(Base::Picture { blur_dp, brightness, over, .. }) => json::obj([
+            ("blurDp", json::num(Some(*blur_dp))),
+            ("brightness", json::num(Some(*brightness))),
+            ("over", json::color(*over)),
+        ]),
+        _ => json::null(),
+    };
     let underline = bar.preedit.underline.as_ref().map(|u| line(u.width_dp, u.color));
     let border = frame.border.as_ref().map(|b| line(b.width_dp, Some(b.color)));
     json::obj([
         ("bar", json::color(base)),
+        ("barPicture", picture),
         (
             "preedit",
             json::obj([

@@ -127,6 +127,18 @@ impl Group {
             Group::Stroke => "stroke",
         }
     }
+
+    /// Its tab in the commands' picker: short, six in a phone's width.
+    pub fn name(self) -> &'static str {
+        match self {
+            Group::Edit => "编辑",
+            Group::Cursor => "光标",
+            Group::Panel => "面板",
+            Group::Keyboard => "键盘",
+            Group::Switch => "开关",
+            Group::Stroke => "笔画声调",
+        }
+    }
 }
 
 /// `commands` under their groups, in [Group::ALL]'s order, each group's in the order given; a group with none is left
@@ -237,76 +249,78 @@ pub enum KeyCommand {
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 69] = [
-        (KeyCommand::SelectAll, "select_all", Group::Cursor),
-        (KeyCommand::Copy, "copy", Group::Edit),
-        (KeyCommand::Cut, "cut", Group::Edit),
-        (KeyCommand::Paste, "paste", Group::Edit),
-        (KeyCommand::Undo, "undo", Group::Edit),
-        (KeyCommand::Redo, "redo", Group::Edit),
-        (KeyCommand::Clear, "clear", Group::Edit),
-        (KeyCommand::Restore, "restore", Group::Edit),
-        (KeyCommand::RepeatCommit, "repeat_commit", Group::Edit),
-        (KeyCommand::CursorLeft, "cursor_left", Group::Cursor),
-        (KeyCommand::CursorRight, "cursor_right", Group::Cursor),
-        (KeyCommand::CursorUp, "cursor_up", Group::Cursor),
-        (KeyCommand::CursorDown, "cursor_down", Group::Cursor),
-        (KeyCommand::FieldStart, "field_start", Group::Cursor),
-        (KeyCommand::FieldEnd, "field_end", Group::Cursor),
-        (KeyCommand::SelectToStart, "select_to_start", Group::Cursor),
-        (KeyCommand::SelectToEnd, "select_to_end", Group::Cursor),
-        (KeyCommand::EditMenu, "edit_menu", Group::Edit),
-        (KeyCommand::SwipeSelect, "swipe_select", Group::Cursor),
-        (KeyCommand::Panel, "panel", Group::Panel),
-        (KeyCommand::Clipboard, "clipboard", Group::Panel),
-        (KeyCommand::QuickInput, "quick_input", Group::Panel),
-        (KeyCommand::Emoji, "emoji", Group::Panel),
-        (KeyCommand::Voice, "voice", Group::Panel),
-        (KeyCommand::Symbols, "symbols", Group::Panel),
-        (KeyCommand::NumberPad, "number_pad", Group::Panel),
-        (KeyCommand::Chaizi, "chaizi", Group::Panel),
-        (KeyCommand::TradSimp, "trad_simp", Group::Switch),
-        (KeyCommand::FullWidth, "full_width", Group::Switch),
-        (KeyCommand::Punctuation, "punctuation", Group::Switch),
-        (KeyCommand::CandidateReading, "candidate_reading", Group::Switch),
-        (KeyCommand::Handwriting, "handwriting", Group::Switch),
-        (KeyCommand::Floating, "floating", Group::Keyboard),
-        (KeyCommand::ChooseKeyboard, "choose_keyboard", Group::Keyboard),
-        (KeyCommand::SwitchInputMethod, "switch_input_method", Group::Keyboard),
-        (KeyCommand::ChooseInputMethod, "choose_input_method", Group::Keyboard),
-        (KeyCommand::HideKeyboard, "hide_keyboard", Group::Keyboard),
-        (KeyCommand::StrokeHeng, "stroke_h", Group::Stroke),
-        (KeyCommand::StrokeShu, "stroke_s", Group::Stroke),
-        (KeyCommand::StrokePie, "stroke_p", Group::Stroke),
-        (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
-        (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
-        (KeyCommand::FilterKind, "filter_kind", Group::Stroke),
-        (KeyCommand::Singles, "singles", Group::Stroke),
-        (KeyCommand::Tone1, "tone_1", Group::Stroke),
-        (KeyCommand::Tone2, "tone_2", Group::Stroke),
-        (KeyCommand::Tone3, "tone_3", Group::Stroke),
-        (KeyCommand::Tone4, "tone_4", Group::Stroke),
-        (KeyCommand::Toolbar, "toolbar", Group::Keyboard),
-        (KeyCommand::Candidate2, "candidate_2", Group::Edit),
-        (KeyCommand::Candidate3, "candidate_3", Group::Edit),
-        (KeyCommand::NewLine, "new_line", Group::Edit),
-        (KeyCommand::DeleteWord, "delete_word", Group::Edit),
-        (KeyCommand::Kaomoji, "kaomoji", Group::Panel),
-        (KeyCommand::ClipboardFavorites, "clipboard_favorites", Group::Panel),
-        (KeyCommand::SwitchLanguage, "switch_language", Group::Keyboard),
-        (KeyCommand::ImPinyin, "im_pinyin", Group::Keyboard),
-        (KeyCommand::ImShuangpin, "im_shuangpin", Group::Keyboard),
-        (KeyCommand::ImWubi, "im_wubi", Group::Keyboard),
-        (KeyCommand::ImCangjie, "im_cangjie", Group::Keyboard),
-        (KeyCommand::ImZiranma, "im_ziranma", Group::Keyboard),
-        (KeyCommand::ImErbi, "im_erbi", Group::Keyboard),
-        (KeyCommand::ImWubiPinyin, "im_wubi_pinyin", Group::Keyboard),
-        (KeyCommand::ImStroke, "im_stroke", Group::Keyboard),
-        (KeyCommand::ImEnglish, "im_english", Group::Keyboard),
-        (KeyCommand::OneHanded, "one_handed", Group::Keyboard),
-        (KeyCommand::KeySound, "key_sound", Group::Switch),
-        (KeyCommand::KeyVibration, "vibration", Group::Switch),
-        (KeyCommand::VoiceBoard, "voice_board", Group::Keyboard),
+    /// Its key, its group, its name and the short one drawn on a key shown as text ([KeyCommand::mark]). Android has its
+    /// resources for them, English's too, held to these by KeyShortcutLooksTest.
+    pub const ALL: [(KeyCommand, &str, Group, &str, &str); 69] = [
+        (KeyCommand::SelectAll, "select_all", Group::Cursor, "全选", "全选"),
+        (KeyCommand::Copy, "copy", Group::Edit, "复制", "复制"),
+        (KeyCommand::Cut, "cut", Group::Edit, "剪切", "剪切"),
+        (KeyCommand::Paste, "paste", Group::Edit, "粘贴", "粘贴"),
+        (KeyCommand::Undo, "undo", Group::Edit, "撤销", "撤销"),
+        (KeyCommand::Redo, "redo", Group::Edit, "重做", "重做"),
+        (KeyCommand::Clear, "clear", Group::Edit, "清除", "清除"),
+        (KeyCommand::Restore, "restore", Group::Edit, "恢复刚删除的", "恢复"),
+        (KeyCommand::RepeatCommit, "repeat_commit", Group::Edit, "重复上屏", "重复"),
+        (KeyCommand::CursorLeft, "cursor_left", Group::Cursor, "光标左移", "左移"),
+        (KeyCommand::CursorRight, "cursor_right", Group::Cursor, "光标右移", "右移"),
+        (KeyCommand::CursorUp, "cursor_up", Group::Cursor, "光标上移", "上移"),
+        (KeyCommand::CursorDown, "cursor_down", Group::Cursor, "光标下移", "下移"),
+        (KeyCommand::FieldStart, "field_start", Group::Cursor, "光标到开头", "开头"),
+        (KeyCommand::FieldEnd, "field_end", Group::Cursor, "光标到结尾", "结尾"),
+        (KeyCommand::SelectToStart, "select_to_start", Group::Cursor, "选中至文首", "选首"),
+        (KeyCommand::SelectToEnd, "select_to_end", Group::Cursor, "选中至文尾", "选尾"),
+        (KeyCommand::EditMenu, "edit_menu", Group::Edit, "编辑菜单", "编辑"),
+        (KeyCommand::SwipeSelect, "swipe_select", Group::Cursor, "滑选", "滑选"),
+        (KeyCommand::Panel, "panel", Group::Panel, "打开 ⋯ 面板", "面板"),
+        (KeyCommand::Clipboard, "clipboard", Group::Panel, "剪贴板", "剪贴"),
+        (KeyCommand::QuickInput, "quick_input", Group::Panel, "快速输入", "快速"),
+        (KeyCommand::Emoji, "emoji", Group::Panel, "表情", "表情"),
+        (KeyCommand::Voice, "voice", Group::Panel, "语音输入", "语音"),
+        (KeyCommand::Symbols, "symbols", Group::Panel, "符号面板", "符号"),
+        (KeyCommand::NumberPad, "number_pad", Group::Panel, "数字键盘", "数字"),
+        (KeyCommand::Chaizi, "chaizi", Group::Panel, "拆字", "拆字"),
+        (KeyCommand::TradSimp, "trad_simp", Group::Switch, "切简繁", "简繁"),
+        (KeyCommand::FullWidth, "full_width", Group::Switch, "全角", "全角"),
+        (KeyCommand::Punctuation, "punctuation", Group::Switch, "中英文标点", "标点"),
+        (KeyCommand::CandidateReading, "candidate_reading", Group::Switch, "候选词注音", "注音"),
+        (KeyCommand::Handwriting, "handwriting", Group::Switch, "手写", "手写"),
+        (KeyCommand::Floating, "floating", Group::Keyboard, "悬浮键盘", "悬浮"),
+        (KeyCommand::ChooseKeyboard, "choose_keyboard", Group::Keyboard, "切键盘", "键盘"),
+        (KeyCommand::SwitchInputMethod, "switch_input_method", Group::Keyboard, "切输入法", "切换"),
+        (KeyCommand::ChooseInputMethod, "choose_input_method", Group::Keyboard, "选输入法", "输入法"),
+        (KeyCommand::HideKeyboard, "hide_keyboard", Group::Keyboard, "收起键盘", "收起"),
+        (KeyCommand::StrokeHeng, "stroke_h", Group::Stroke, "笔画：横", "横"),
+        (KeyCommand::StrokeShu, "stroke_s", Group::Stroke, "笔画：竖", "竖"),
+        (KeyCommand::StrokePie, "stroke_p", Group::Stroke, "笔画：撇", "撇"),
+        (KeyCommand::StrokeDian, "stroke_n", Group::Stroke, "笔画：点", "点"),
+        (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke, "笔画：折", "折"),
+        (KeyCommand::FilterKind, "filter_kind", Group::Stroke, "切换笔画/声调筛选", "调笔"),
+        (KeyCommand::Singles, "singles", Group::Stroke, "全/单（只列单字）", "单"),
+        (KeyCommand::Tone1, "tone_1", Group::Stroke, "一声", "ˉ"),
+        (KeyCommand::Tone2, "tone_2", Group::Stroke, "二声", "ˊ"),
+        (KeyCommand::Tone3, "tone_3", Group::Stroke, "三声", "ˇ"),
+        (KeyCommand::Tone4, "tone_4", Group::Stroke, "四声", "ˋ"),
+        (KeyCommand::Toolbar, "toolbar", Group::Keyboard, "展开/收起工具栏", "工具"),
+        (KeyCommand::Candidate2, "candidate_2", Group::Edit, "选第二个候选", "第二"),
+        (KeyCommand::Candidate3, "candidate_3", Group::Edit, "选第三个候选", "第三"),
+        (KeyCommand::NewLine, "new_line", Group::Edit, "换行", "换行"),
+        (KeyCommand::DeleteWord, "delete_word", Group::Edit, "删除前一个词", "删词"),
+        (KeyCommand::Kaomoji, "kaomoji", Group::Panel, "颜文字", "颜文"),
+        (KeyCommand::ClipboardFavorites, "clipboard_favorites", Group::Panel, "剪贴板收藏", "收藏"),
+        (KeyCommand::SwitchLanguage, "switch_language", Group::Keyboard, "中英切换", "中英"),
+        (KeyCommand::ImPinyin, "im_pinyin", Group::Keyboard, "切到拼音", "拼音"),
+        (KeyCommand::ImShuangpin, "im_shuangpin", Group::Keyboard, "切到双拼", "双拼"),
+        (KeyCommand::ImWubi, "im_wubi", Group::Keyboard, "切到五笔", "五笔"),
+        (KeyCommand::ImCangjie, "im_cangjie", Group::Keyboard, "切到仓颉", "仓颉"),
+        (KeyCommand::ImZiranma, "im_ziranma", Group::Keyboard, "切到自然码", "自然"),
+        (KeyCommand::ImErbi, "im_erbi", Group::Keyboard, "切到二笔", "二笔"),
+        (KeyCommand::ImWubiPinyin, "im_wubi_pinyin", Group::Keyboard, "切到五笔拼音", "五拼"),
+        (KeyCommand::ImStroke, "im_stroke", Group::Keyboard, "切到笔画", "笔画"),
+        (KeyCommand::ImEnglish, "im_english", Group::Keyboard, "切到英文", "英文"),
+        (KeyCommand::OneHanded, "one_handed", Group::Keyboard, "单手模式", "单手"),
+        (KeyCommand::KeySound, "key_sound", Group::Switch, "按键音", "按键音"),
+        (KeyCommand::KeyVibration, "vibration", Group::Switch, "振动", "振动"),
+        (KeyCommand::VoiceBoard, "voice_board", Group::Keyboard, "悬浮语音键盘", "语音盘"),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -319,6 +333,19 @@ impl KeyCommand {
 
     pub fn group(self) -> Group {
         Self::ALL[self as usize].2
+    }
+
+    pub fn name(self) -> &'static str {
+        Self::ALL[self as usize].3
+    }
+
+    pub fn mark(self) -> &'static str {
+        Self::ALL[self as usize].4
+    }
+
+    /// Every [mark](Self::mark), as the resolver takes them.
+    pub fn marks() -> OMap<KeyCommand, String> {
+        Self::ALL.map(|c| (c.0, c.4.into())).into()
     }
 
     /// `h s p n z`.
@@ -391,7 +418,7 @@ impl KeyCommand {
     }
 }
 
-// `key` and `group` index `ALL` by the discriminant: a variant moved without it would map stored swipes to the wrong key.
+// what reads `ALL` indexes it by the discriminant: a variant moved without it would map stored swipes to the wrong key.
 const _: () = {
     let mut i = 0;
     while i < KeyCommand::ALL.len() {
