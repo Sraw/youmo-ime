@@ -1103,6 +1103,7 @@ impl<'d> EnglishSession<'d> {
         let typed = self.typed_word();
         let kept = self.correction.is_some() && text == typed;
         if self.phrases.at(&self.candidates, index).is_some() {
+            let text = self.phrases.typed(&self.candidates, index).unwrap_or(text);
             self.commit(&text, false, &typed, None, false)
         } else {
             let how = if kept { EnCommit::REVERTED } else { EnCommit::PICKED };
@@ -1647,6 +1648,10 @@ impl Session for EnglishSession<'_> {
             || self.recalled.is_none() && self.blockable(index),
             false,
         )
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.phrases.at(&self.candidates, index)?.template().map(str::to_string)
     }
 
     fn reread(&mut self) -> Option<Snapshot> {

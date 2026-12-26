@@ -7,12 +7,13 @@
 
 use std::collections::HashSet;
 
+use youmo_engine::phrase::TextVariables;
 use youmo_scene::keys::{DefaultList, Item};
 
 use crate::key_lists::ItemMark;
 use crate::key_resolver::{KeyEdit, in_row, leading_row};
 use crate::notice_place::Frame;
-use crate::popup_editor::PopupEditor;
+use crate::popup_editor::{self, PopupEditor};
 use crate::popup_layout::PopupKeysSize;
 use crate::popup_open::{KeysLayout, Listed};
 
@@ -461,6 +462,11 @@ fn filled<'a>(
     fixed.map(|f| (home, f)).into_iter().chain(round.zip(rest)).collect()
 }
 
+// a column keeps 使用变量 only where it fills something in
+fn column_mark(text: &str, mark: Option<ItemMark>) -> Option<ItemMark> {
+    mark.filter(|m| *m != ItemMark::Variables || TextVariables::fills_in(&popup_editor::template(text)))
+}
+
 /// A list its page edits: a key's long press as it pops up, or a scroll list, a column edited in its own order.
 #[derive(Clone, Debug)]
 pub enum ListEditing {
@@ -546,8 +552,22 @@ impl ListEditing {
     pub fn add(&mut self, text: &str, mark: Option<ItemMark>, keys: &HashSet<String>) -> bool {
         match self {
             Self::Menu(m) => m.add(text, mark, keys),
-            Self::Scroll(e) => e.add(text, mark, keys),
+            Self::Scroll(e) => e.add(text, column_mark(text, mark), keys),
         }
+    }
+
+    /// [popup_editor::too_long_in], as [ListEditing::add] takes `mark`.
+    pub fn too_long_in<'t>(&self, text: &'t str, mark: Option<ItemMark>) -> Option<&'t str> {
+        let mark = if let Self::Scroll(_) = self { column_mark(text, mark) } else { mark };
+        popup_editor::too_long_in(text, mark)
+    }
+
+    /// [PopupEditor::can_mark]; in a column 使用变量 only where the item holds one, which is all it keeps.
+    pub fn can_mark(&self, mark: ItemMark, keys: &HashSet<String>) -> bool {
+        let e = self.editor();
+        let holds = |item: usize| TextVariables::fills_in(&e.items()[item]);
+        let column = matches!(self, Self::Scroll(_)) && mark == ItemMark::Variables;
+        e.can_mark(mark, keys) && (!column || e.selected().is_some_and(holds))
     }
 
     /// None in a column, which no key pops up.

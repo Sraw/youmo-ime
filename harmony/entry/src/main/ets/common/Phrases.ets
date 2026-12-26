@@ -35,10 +35,11 @@ export function phraseSwitched(p: PhraseItem, on: boolean): PhraseItem {
   return { key: p.key, order: (on ? 1 : -1) * Math.abs(p.order), value: p.value };
 }
 
-// a row's text: Android's serialize() (one line, its breaks escaped), 20 characters at most
-export function phraseEntry(p: PhraseItem): string {
-  const s = serialized(p);
-  return s.length <= 20 ? s : s.substring(0, 20) + '…';
+// a row's text: Android's serialize() (one line, its breaks escaped), 20 characters at most, and a mark on one of variables;
+// [text] and [variables] as phraseForm of its value
+export function phraseEntry(p: PhraseItem, text: string, variables: boolean): string {
+  const s = serialized({ key: p.key, order: p.order, value: text });
+  return (s.length <= 20 ? s : s.substring(0, 20) + '…') + (variables ? ' · 变量' : '');
 }
 
 // letters alone, lower case, as the engine matches keys

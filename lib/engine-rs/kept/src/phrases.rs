@@ -16,6 +16,8 @@ object! {
         pub content: String,
         pub note: String,
         pub folder: String,
+        /// 使用变量.
+        pub variables: bool,
     }
 }
 
@@ -53,13 +55,14 @@ object! {
 
 impl From<QuickPhraseEntry> for QuickPhrase {
     fn from(e: QuickPhraseEntry) -> Self {
-        Self { key: e.key, content: e.content, note: e.note, folder: e.folder }
+        Self { key: e.key, content: e.content, note: e.note, folder: e.folder, variables: e.variables }
     }
 }
 
 impl From<QuickPhrase> for QuickPhraseEntry {
     fn from(e: QuickPhrase) -> Self {
-        Self { key: e.key, content: e.content, note: e.note, folder: e.folder }
+        let (key, content, note, folder) = (e.key, e.content, e.note, e.folder);
+        Self { key, content, note, folder, ..Self::default() }.ticked(e.variables)
     }
 }
 
@@ -71,6 +74,16 @@ pub fn wrong(e: &QuickPhrase) -> Option<&'static str> {
         Some("content")
     } else {
         (!files::valid_note(&e.note)).then_some("note")
+    }
+}
+
+object! {
+    /// A text saved from the keyboard, or why not. `said`: `saved`, `already` (one has this content), `blank`, `long` or
+    /// `sensitive`; `phrase` the one saved, for its undo.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct SavedPhrase {
+        pub said: String,
+        pub phrase: Option<QuickPhrase>,
     }
 }
 
@@ -162,6 +175,40 @@ impl Phrases {
         self.change(|all| {
             let put = all.put(old.map(Into::into).as_ref(), new.into(), now);
             (put, put, true)
+        })
+    }
+
+    /// 存为快速输入 and ＋添加 where no editor opens: [text] as it is, its keyword left for the page to be given one.
+    /// [sensitive]: a password manager's copy. [note]: the file keeps none with neither a keyword nor one. [folder] where
+    /// there still is one.
+    pub fn save_text(
+        &self,
+        text: &str,
+        sensitive: bool,
+        note: &str,
+        folder: &str,
+        now: i64,
+    ) -> io::Result<SavedPhrase> {
+        if note.trim().is_empty() || !files::valid_note(note) {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let not = |said: &str| SavedPhrase { said: said.into(), phrase: None };
+        if sensitive {
+            return Ok(not("sensitive"));
+        } else if text.trim().is_empty() {
+            return Ok(not("blank"));
+        } else if text.encode_utf16().count() > MAX_CONTENT {
+            return Ok(not("long"));
+        }
+        self.change(|all| {
+            if all.mine.entries.iter().any(|e| e.content == text) {
+                return (not("already"), false, true);
+            }
+            let folder = all.mine.folders.iter().find(|f| *f == folder).cloned().unwrap_or_default();
+            let phrase =
+                QuickPhrase { key: String::new(), content: text.into(), note: note.into(), folder, variables: false };
+            let saved = all.put(None, phrase.clone().into(), now);
+            (SavedPhrase { said: "saved".into(), phrase: Some(phrase) }, saved, true)
         })
     }
 
@@ -268,6 +315,30 @@ mod tests {
         assert!(app.restore(gone.clone()).unwrap());
         assert!(!app.restore(gone).unwrap());
         assert_eq!(keys(&app), ["a", "c", "b"]);
+    }
+
+    #[test]
+    fn a_text_is_saved_once_and_not_a_secret_or_too_long() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = Phrases::new(dir.path().to_str().unwrap());
+        p.put(None, phrase("dz", "幸福路"), 1).unwrap();
+        p.add_folder("工作").unwrap();
+        let said =
+            |text: &str, sensitive, folder: &str| p.save_text(text, sensitive, "键盘上存的", folder, 5).unwrap().said;
+        assert_eq!(said("幸福路", false, ""), "already", "though that one has a keyword");
+        assert_eq!(said("hunter2", true, ""), "sensitive");
+        assert_eq!(said(" \n", false, ""), "blank");
+        assert_eq!(said(&"😀".repeat(MAX_CONTENT / 2 + 1), false, ""), "long");
+        assert_eq!(said(&"字".repeat(MAX_CONTENT), false, ""), "saved");
+        assert_eq!(p.list().unwrap().entries.len(), 2);
+
+        let saved = p.save_text("三点\n开会 ", false, "键盘上存的", "工作", 9).unwrap().phrase.unwrap();
+        assert_eq!((saved.content.as_str(), saved.folder.as_str()), ("三点\n开会 ", "工作"));
+        assert_eq!(p.list().unwrap().entries[0], saved, "read back as it was, the last used");
+        assert_eq!(p.save_text("别处", false, "键盘上存的", "删了的", 10).unwrap().phrase.unwrap().folder, "");
+        assert!(p.save_text("无注", false, " ", "", 11).is_err(), "it would not be read back");
+        assert!(p.remove(saved.clone()).unwrap().is_some());
+        assert!(!p.list().unwrap().entries.contains(&saved));
     }
 
     #[test]

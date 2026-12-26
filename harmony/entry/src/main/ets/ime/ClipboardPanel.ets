@@ -244,6 +244,9 @@ class ClipboardState {
   }
 
   private put(text: string): boolean {
+    if (Typing.runsLines(text)) {
+      return false;
+    }
     const wrote = Typing.text(text, '', false);
     if (wrote !== 'all') {
       Typing.tell(notWhole(wrote));

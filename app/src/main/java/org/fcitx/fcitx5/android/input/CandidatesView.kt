@@ -20,6 +20,7 @@ import android.view.inputmethod.CursorAnchorInfo
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.Size
+import androidx.lifecycle.lifecycleScope
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
@@ -29,6 +30,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustFloatingButton
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
+import org.fcitx.fcitx5.android.input.candidates.LiveCandidates
 import org.fcitx.fcitx5.android.input.candidates.floating.PagedCandidatesUi
 import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement.Area
 import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement.Spot
@@ -140,7 +142,7 @@ class CandidatesView(
         onCandidateAction = { index, text, view -> showCandidateActionMenu(index, text, view) },
         onPrevPage = { fcitx.launchOnReady { it.offsetCandidatePage(-1) } },
         onNextPage = { fcitx.launchOnReady { it.offsetCandidatePage(1) } }
-    )
+    ).also { LiveCandidates(it.root, live, fcitx, service.lifecycleScope) }
 
     // as Gboard's floating button: an app that tells no IME of a tap in its field (Chrome) leaves no other way
     private val keyboardButton = imageView {

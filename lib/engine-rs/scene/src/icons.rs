@@ -64,7 +64,7 @@ pub const COMMANDS: [&str; 60] = [
     "key-sound",
     "vibration",
 ];
-pub const KEYS: [&str; 13] = [
+pub const KEYS: [&str; 14] = [
     "backspace",
     "language",
     "space",
@@ -78,6 +78,7 @@ pub const KEYS: [&str; 13] = [
     "voice",
     "arrow-upward",
     "arrow-downward",
+    EDIT,
 ];
 pub const TOOLBAR: [&str; 22] = [
     "toolbar-expand",
@@ -154,6 +155,8 @@ pub const BAR: [&str; 45] = [
     "lock-open",
 ];
 
+/// The pencil over a long press's keys.
+pub const EDIT: &str = "edit";
 pub const SHORT_TEXT: &str = "short-text";
 
 /// Where an icon's paths are in its 24-unit square.
@@ -171,7 +174,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 105] = [
+pub const INK: [(&str, Ink); 106] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -201,6 +204,7 @@ pub const INK: [(&str, Ink); 105] = [
     ("delete-sweep", Ink(2.0, 4.0, 22.0, 20.0)),
     ("delete-word", Ink(0.0, 3.0, 24.0, 21.0)),
     ("done", Ink(3.4, 5.6, 21.0, 19.0)),
+    ("edit", Ink(3.0, 2.99, 21.01, 21.0)),
     ("emoji", Ink(2.0, 2.0, 22.0, 22.0)),
     ("enter", Ink(2.0, 6.0, 21.0, 18.0)),
     ("field-end", Ink(5.59, 6.0, 18.0, 18.0)),

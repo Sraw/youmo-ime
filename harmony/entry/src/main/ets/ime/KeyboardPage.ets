@@ -6,13 +6,14 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
-  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, zonesHintColors,
+  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, popupPencilWords, zonesHintColors,
   zonesHintDue, zonesHintShown, toolbarFills } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
 import { chooseTones, tonesChosen } from './FilterBar';
-import { cellCommit, KeyResolvings, keysState, scrollShown } from './KeyResolvings';
+import { cellCommit, CornerTurns, KeyResolvings, keysState, nowTyped, scrollShown } from './KeyResolvings';
+import { LIVE, NOW, NowShown } from './LiveVariables';
 import { ColumnMenu, ColumnMenuView, runColumnMenu } from './ScrollMenu';
 import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
@@ -45,7 +46,7 @@ import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
 import { gapItem as columnGapItem, inGap } from './ColumnGap';
-import { DrawnPop, Env, KeyboardActs, minuteNow, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
+import { DrawnPop, Env, KeyboardActs, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
 
@@ -517,6 +518,7 @@ struct KeyboardPage {
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
     this.wideFingers?.cancel();
+    LIVE.gone();
   }
 
   // a large screen's side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
@@ -527,6 +529,7 @@ struct KeyboardPage {
   private wideTouches: KeyTouches | undefined = undefined;
   private wideScene: Scene | undefined = undefined;
   private readonly wideResolvings: KeyResolvings = new KeyResolvings();
+  private wideTurns: CornerTurns | undefined = undefined;
   private widePressed: KeyNode | undefined = undefined;
   private widePx: number[] = [0, 0];
   private wideVp: number[] = [0, 0];
@@ -559,9 +562,12 @@ struct KeyboardPage {
     const p = this.style.split;
     const name = p?.areaKind === 'Pad' ? WIDE_PAD : p?.areaKind === 'Columns' ? WIDE_COLUMNS : '';
     const apps = this.acts.layouts.get(name);
-    if (apps === undefined || this.acts.theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
+    const theme = this.acts.theme;
+    if (apps === undefined || theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
       this.wideScene = undefined;
+      this.wideColumns.forEach((_: ScrollSide, i: number) => LIVE.none(`column:${WIDE_COLUMN + i}`));
       this.wideColumns = [];
+      LIVE.none('wide');
       return;
     }
     const settings = Typing.keySettings();
@@ -569,12 +575,15 @@ struct KeyboardPage {
     this.wideScene = this.acts.areaScene(name, apps, (layout: SceneLayout) => {
       // its keys' marks and the user's swipes on them, as any board's (num/7 is the number pad's 7)
       const keys = this.wideResolvings.of(layout, settings, false);
-      keys?.setState(keysState(settings, false, punctuation, false, undefined));
+      const state = keysState(settings, false, punctuation, false, undefined);
+      keys?.setState(state);
       const env = new Env(this.widePx[0], this.widePx[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
         nameOf(this.shown.im), false, keys === null ? undefined : JSON.parse(keys.marks()) as Object);
       env.texts.shows(punctuation);
       env.texts.alts = keys?.readings() ?? {};
       env.compact = PANEL_ROOM.compact;
+      this.wideTurns = keys === null ? undefined : new CornerTurns(keys, state, env,
+        (json: string) => buildScene(theme, layout, json, this.acts.measurer, (t: Lacking) => this.measure(t)).scene);
       return env;
     });
     const nodes = this.wideScene?.keys ?? [];
@@ -587,6 +596,13 @@ struct KeyboardPage {
         this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
     this.speak();
     this.drawWide();
+    LIVE.show('wide', this.wideTurns?.templates() ?? [], this.wideTurns?.clock ?? 0, () => {
+      if (this.wideScene !== undefined && this.wideTurns !== undefined && this.wideTurns.turned(this.wideScene, () => {}).length > 0) {
+        this.speak();
+        this.drawWide();
+      }
+    });
+    this.wideColumns.forEach((_: ScrollSide, i: number) => this.tellColumn(WIDE_COLUMN + i));
   }
 
   private drawWide(): void {
@@ -658,7 +674,13 @@ struct KeyboardPage {
   private readonly acts: KeyboardActs = new KeyboardActs({
     built: (scene: Scene, settings: Settings, ime: string, punctuation: Record<string, string>) =>
       this.built(scene, settings, ime, punctuation),
-    draw: () => this.draw(),
+    draw: (around?: Box) => {
+      this.draw(around);
+      if (around !== undefined) {
+        this.speak();
+      }
+    },
+    bare: () => this.columnsBare() && !this.shown.quickList,
     drawPops: () => this.drawPops(),
     clearPop: () => this.clearPop(),
     trail: (line: number[]) => this.trail(line),
@@ -690,6 +712,7 @@ struct KeyboardPage {
   private areaVp: number[] = [0, 0];
   @Local pet: PetHost = PET;
   @Local style: KeyboardStyle = STYLE;
+  @Local now: NowShown = NOW;
   private themeText: string = '';
   // the theme themeText is (DrawnTheme.key)
   private themeKey: string = '';
@@ -764,7 +787,8 @@ struct KeyboardPage {
       const actions = (key: KeyNode): SpokenAction[] => side ? [] : (this.acts.fingers?.actions(key) ?? []).map((a: SwipeAction) => {
         const action: SpokenAction = { words: a.words, run: () => this.acts.fingers?.runAction(key, a.way) };
         return action;
-      });
+      }).concat(side || !this.acts.listEdited(key) || this.acts.listOf(key) === undefined ? [] :
+        [{ words: popupPencilWords(), run: () => this.acts.editList(key.shortcut ?? '') }]);
       // docked keys start past the room the split leaves at their left
       const left = this.style.splitLeft();
       const keys = spoken(this.spokenKeys, scene.keys, this.acts.shownBoard() === 'Number',
@@ -1231,6 +1255,7 @@ struct KeyboardPage {
     this.scrollColumns = scene.slots.filter((s) => s.kind === 'scroll')
       .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(scene.keys)), scrollShown(settings, 'scroll', s.list,
         this.shown.field, ime, false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+    this.tellColumns();
     this.placeSplit();
     this.speak();
     this.draw();
@@ -1490,10 +1515,6 @@ struct KeyboardPage {
   showsAgain(): void {
     this.acts.shownAgain();
     this.awaitThemeFrame();
-    // BaseKeyboard.catchUpMinute
-    if (this.acts.builtMinute !== 0 && this.acts.builtMinute !== minuteNow()) {
-      this.acts.rebuild();
-    }
   }
 
   @Monitor('shown.preedit', 'shown.inking')
@@ -1508,7 +1529,7 @@ struct KeyboardPage {
     const ime = this.acts.english() || this.acts.shownBoard() === 'EnglishNine' ? 'english' : '';
     const cells = syllables ? undefined : scrollShown(Typing.keySettings(), 'nine-side', undefined, this.shown.field, ime,
       false, this.acts.punctuation, Typing.inPassword());
-    return cells ?? this.shown.syllables.map((t: string): ScrollCell => ({ label: t, text: t, how: 'syllable', list: '', index: 0 }));
+    return cells ?? this.shown.syllables.map((t: string): ScrollCell => ({ label: t, text: t, how: 'syllable', list: '', index: 0, template: '' }));
   }
 
   private nineSidePicked(i: number, cell: ScrollCell): void {
@@ -1521,7 +1542,8 @@ struct KeyboardPage {
       }
       return;
     }
-    this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(cell.text, cellCommit(cell)));
+    const text = nowTyped(cell.text, cell.template);
+    this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)));
   }
 
   // Android's ScrollRefresh.toStart: another list, or other syllables, from the first item; a list edited keeps its
@@ -1535,6 +1557,40 @@ struct KeyboardPage {
       this.nineShows = shows;
       this.columnScroller(NINE_COLUMN).scrollTo({ xOffset: 0, yOffset: 0 });
     }
+    this.tellColumn(NINE_COLUMN);
+  }
+
+  // the first and last item of each column in view, as its list last said
+  private readonly inView: Map<number, number[]> = new Map();
+
+  private columnSeen(side: number, first: number, last: number): void {
+    this.inView.set(side, [first, last]);
+    this.tellColumn(side);
+  }
+
+  // what a column has in view is kept current, unless a panel is over it
+  private tellColumn(side: number): void {
+    const cells = side === NINE_COLUMN ? (this.nineSlot === undefined ? [] : this.nineSideItems()) : this.columnOf(side)?.cells ?? [];
+    const at = this.inView.get(side) ?? [0, side === NINE_COLUMN ? NINE_SIDE_SHOW : this.columnOf(side)?.show ?? 0];
+    const seen = side >= WIDE_COLUMN || this.acts.view.bare();
+    NOW.labels(`column:${side}`, seen ? cells.slice(at[0], at[1] + 1).map((c: ScrollCell) => c.template) : []);
+  }
+
+  private tellColumns(): void {
+    this.tellColumn(NINE_COLUMN);
+    this.columnsTold = Math.max(this.columnsTold, this.scrollColumns.length);
+    for (let side = 0; side < this.columnsTold; side++) {
+      this.tellColumn(side);
+    }
+  }
+
+  // a board before had this many
+  private columnsTold: number = 0;
+
+  @Monitor('shown.clipboard', 'expanded', 'barState.more', 'editing.open', 'shown.quickList')
+  keysCovered(): void {
+    this.acts.tellCorners();
+    this.tellColumns();
   }
 
   @Builder
@@ -1542,7 +1598,7 @@ struct KeyboardPage {
     List({ scroller: this.columnScroller(NINE_COLUMN) }) {
       ForEach(this.nineSideItems(), (cell: ScrollCell, i: number) => {
         ListItem() {
-          Text(cell.label)
+          Text(this.now.label(cell.template, cell.label))
             .fontSize(SCROLL_TEXT)
             .fontColor(this.color('altKeyText'))
             .textAlign(TextAlign.Center)
@@ -1553,12 +1609,12 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .accessibilityText(cellSaid(cell.how, cell.label, this.shown.syllablesSaid, i))
+            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label), this.shown.syllablesSaid, i))
             .onClick(() => this.nineSidePicked(i, cell))
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
             .id(`nine-side-${i}`)
         }
-      }, (cell: ScrollCell, i: number) => `${this.shown.syllablesId}:${i}:${cell.label}:${cell.how}`)
+      }, (cell: ScrollCell, i: number) => `${this.shown.syllablesId}:${i}:${cell.template || cell.label}:${cell.how}`)
     }
     .position({ x: at.left, y: at.top })
     .width(at.right - at.left)
@@ -1575,6 +1631,7 @@ struct KeyboardPage {
         this.nineSidePicked(i, items[i]);
       }
     })
+    .onScrollIndex((first: number, last: number) => this.columnSeen(NINE_COLUMN, first, last))
     .onScrollStop(() => this.columnRested(NINE_COLUMN, this.nineSideItems().length, NINE_SIDE_SHOW))
     .id('nine-side')
   }
@@ -1898,7 +1955,7 @@ struct KeyboardPage {
     List({ scroller: this.columnScroller(at) }) {
       ForEach(side.cells, (cell: ScrollCell, i: number) => {
         ListItem() {
-          Text(cell.label)
+          Text(this.now.label(cell.template, cell.label))
             .fontSize(SCROLL_TEXT)
             .fontColor(this.color('altKeyText'))
             .textAlign(TextAlign.Center)
@@ -1913,7 +1970,7 @@ struct KeyboardPage {
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(at, i, cell)))
             .id(`side-${cell.label}`)
         }
-      }, (cell: ScrollCell, i: number) => `${i}:${cell.label}:${cell.how}`)
+      }, (cell: ScrollCell, i: number) => `${i}:${cell.template || cell.label}:${cell.how}`)
     }
     .position({ x: side.at.left, y: side.at.top })
     .width(side.at.right - side.at.left)
@@ -1929,6 +1986,7 @@ struct KeyboardPage {
         this.columnPicked(side.cells[i]);
       }
     })
+    .onScrollIndex((first: number, last: number) => this.columnSeen(at, first, last))
     .onScrollStop(() => this.columnRested(at, side.cells.length, Math.max(1, side.show)))
   }
 
@@ -1953,7 +2011,7 @@ struct KeyboardPage {
     if (cell.how === 'keypad') {
       Typing.keypad(cell.text);
     } else {
-      this.acts.typeItem(cell.text, cellCommit(cell));
+      this.acts.typeItem(nowTyped(cell.text, cell.template), cellCommit(cell));
     }
   }
 
@@ -2020,7 +2078,7 @@ struct KeyboardPage {
   }
 
   private pickSymbol(symbol: string): void {
-    if (!Typing.inPassword()) {
+    if (Typing.keepsRecent()) {
       this.symbolStore?.use(symbol, Typing.habits());
       // locked, the panel stays: the recently used are there to go to now
       this.recentEmpty = this.recentShown().length === 0;
@@ -2349,7 +2407,7 @@ struct KeyboardPage {
     List({ scroller: this.columnScroller(WIDE_COLUMN + at) }) {
       ForEach(side.cells, (cell: ScrollCell, i: number) => {
         ListItem() {
-          Text(cell.label)
+          Text(this.now.label(cell.template, cell.label))
             .fontSize(SCROLL_TEXT)
             .fontColor(this.color('altKeyText'))
             .textAlign(TextAlign.Center)
@@ -2364,7 +2422,7 @@ struct KeyboardPage {
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(WIDE_COLUMN + at, i, cell)))
             .id(`wide-${cell.label}`)
         }
-      }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.label}:${cell.how}`)
+      }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.template || cell.label}:${cell.how}`)
     }
     .position({ x: side.at.left, y: side.at.top })
     .width(side.at.right - side.at.left)
@@ -2380,6 +2438,7 @@ struct KeyboardPage {
         this.columnPicked(side.cells[i]);
       }
     })
+    .onScrollIndex((first: number, last: number) => this.columnSeen(WIDE_COLUMN + at, first, last))
     .onScrollStop(() => this.columnRested(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show)))
   }
 }

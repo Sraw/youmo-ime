@@ -18,7 +18,7 @@ import { APP_IMPORTS } from '../common/PackImports';
 import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
 import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
 import {
-  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
   CategoryAsk, CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, isTable, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
@@ -1172,9 +1172,14 @@ struct SettingsPage {
         })
       }, (n: number) => `${n} ${this.auxLacking.length} ${optionIn(this.s.options, AUX_CODE)}`)
       if (optionIn(this.s.options, AUX_CODE) !== AUX_CODE.values[0]) {
+        this.optionSwitch({ title: '候选栏显示「形」', summary: '所有能用辅助码的键盘都管；关掉后实体键盘的 ` 只打标点', option: AUX_BUTTON, value: optionIn(this.s.options, AUX_BUTTON) })
         this.optionRow({
           title: '辅助码方式', summary: '打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」', option: AUX_MODE, choices: FILTER_WAYS,
           value: optionIn(this.s.options, AUX_MODE)
+        })
+        this.optionSwitch({
+          title: '双拼直接接着打', summary: '双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」',
+          option: AUX_DIRECT, value: optionIn(this.s.options, AUX_DIRECT)
         })
       }
       if (optionIn(this.s.options, AUX_CODE) === AUX_IMPORTED) {

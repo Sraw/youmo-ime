@@ -45,6 +45,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTouch
 import org.fcitx.fcitx5.android.input.keys.KeyState
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
@@ -296,7 +297,9 @@ abstract class BaseKeyboard(
         override fun swipeText(def: KeyDef) = def.shortcut?.let { resolving.swipe(it, placeholderOf(def)) } ?: SwipeChoice.BuiltIn
         override fun onAction(action: KeyAction, source: KeyActionListener.Source) = this@BaseKeyboard.onAction(action, source)
         override fun onPopupAction(action: PopupAction) = this@BaseKeyboard.onPopupAction(action)
-        override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) = this@BaseKeyboard.onPopupChangeFocus(key, x, y)
+        override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) {
+            this@BaseKeyboard.onPopupChangeFocus(key, x, y)
+        }
         override fun onPopupTrigger(key: KeyRef, cancelled: Boolean) = this@BaseKeyboard.onPopupTrigger(key, cancelled)
         override fun lines(steps: Int) = this@BaseKeyboard.lines(steps)
         override fun marksChanged() = canvas?.invalidateScene() ?: Unit
@@ -335,14 +338,17 @@ abstract class BaseKeyboard(
             override val kind get() = SwipeFirst.Kind.None
         }
 
-        data class Output(val action: KeyAction, val shown: String, val fresh: (() -> KeyAction)? = null) : SwipeChoice {
+        data class Output(val action: KeyAction, val shown: String, override val live: LiveText? = null) : SwipeChoice {
             override val kind get() = SwipeFirst.Kind.Output
+
+            // filled in as the swipe lifts, not as it began
+            val output: KeyAction get() = live?.let { KeyAction.CommitAction(it.now()) } ?: action
         }
 
         fun typed(builtIn: KeyAction): Pair<KeyAction, KeyActionListener.Source>? = when (this) {
             BuiltIn -> builtIn to KeyActionListener.Source.Keyboard
             None -> null
-            is Output -> (fresh?.invoke() ?: action) to KeyActionListener.Source.Popup
+            is Output -> output to KeyActionListener.Source.Popup
         }
 
         override fun preview(alternative: String): String = when (this) {
@@ -510,7 +516,7 @@ abstract class BaseKeyboard(
                     // do not consume this LongClick gesture
                     false
                 }
-                choosesFromPopup(key)
+                choosesFromPopup(key, longPopup)
             }
             is KeyDef.Popup.Keyboard -> {
                 key.onLongClick { k ->
@@ -520,7 +526,7 @@ abstract class BaseKeyboard(
                     // do not consume this LongClick gesture
                     false
                 }
-                choosesFromPopup(key)
+                choosesFromPopup(key, longPopup)
             }
             is KeyDef.Popup.AltPreview -> {
                 val old = key.gestureListener
@@ -559,11 +565,13 @@ abstract class BaseKeyboard(
         }
     }
 
-    private fun choosesFromPopup(key: KeyHandle) {
+    private fun choosesFromPopup(key: KeyHandle, longPopup: LongPopup) {
         val old = key.gestureListener
         key.keyGesture.swipeEnabled = true
         key.gestureListener = { k, event ->
             when (event.type) {
+                GestureType.Down -> false.also { longPopup.shown = false }
+                // the popup's, if one opened: a finger gone far and back would let go of the key's look, as no tap
                 GestureType.Move -> onPopupChangeFocus(k.ref, event.x, event.y)
                 GestureType.Up -> onPopupTrigger(k.ref, event.cancelled)
                 else -> false
@@ -594,7 +602,7 @@ abstract class BaseKeyboard(
         check(canvas == null) { "drawKeysWithScene called twice" }
         val board = SceneBoard(context, theme, layout) { look, read, width, height -> sharedEnv(sceneEnv(look, read, width, height)).also { sceneInput = it.input } }
         sceneBoard = board
-        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) }.orEmpty() }) { onSceneBuilt(it) }
+        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) + listOfNotNull(if (popupActionListener == null) null else editAction(context, resolving, it.ref.id, drawnLayout)) }.orEmpty() }) { onSceneBuilt(it) }
         releaseAllTouchTargets()
         spaceKeys.removeAll { it is SceneKey }
         view.drawsBase = sceneDrawsBase
@@ -641,13 +649,13 @@ abstract class BaseKeyboard(
         SceneEnvs.of(this, look, theme.isDark, width, height, Input(), marks = keyMarks(layout))
 
     internal fun shownAs(look: ThemeLook, width: Int, height: Int): Pair<SceneLayout, Env>? =
-        // nothing is drawn here: put back the minute [keyMarks] took as drawn, else [catchUpMinute] skips stale keys
-        drawnLayout?.let { val drawn = minuteDrawn; (it to sharedEnv(sceneEnv(look, it, width, height))).also { minuteDrawn = drawn } }
+        // nothing is drawn here: put back what [keyMarks] took as drawn, else [catchUpMoment] skips stale keys
+        drawnLayout?.let { val drawn = marks.drawn; (it to sharedEnv(sceneEnv(look, it, width, height))).also { marks.drawn = drawn } }
 
     protected open val sceneDrawsBase: Boolean get() = true
 
     @CallSuper
-    internal open fun onSceneBuilt(scene: Scene?) = columns.built(scene)
+    internal open fun onSceneBuilt(scene: Scene?) = columns.built(scene).also { marks.built() }
 
     protected open fun sceneString(name: String): String? = null
 
@@ -766,18 +774,16 @@ abstract class BaseKeyboard(
         if (action is PopupAction.ShowKeyboardAction) {
             val named = resolving.popup(action.key.id)
             if (named != null) {
-                named.keyboard?.let { popupActionListener?.onPopupAction(action.copy(keyboard = it)) }
+                named.keyboard?.let { popupActionListener?.onPopupAction(action.copy(keyboard = it.withPencil(pencilOn(resolving, action.key.id, drawnLayout)))) }
                 return
             }
         }
         popupActionListener?.onPopupAction(action)
     }
 
-    private fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-        val changeFocusAction = PopupAction.ChangeFocusAction(key, x, y)
-        popupActionListener?.onPopupAction(changeFocusAction)
-        return changeFocusAction.outResult
-    }
+    /** Whether a popup is up for [key]. */
+    private fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean =
+        PopupAction.ChangeFocusAction(key, x, y).also { popupActionListener?.onPopupAction(it) }.outShown
 
     private fun onPopupTrigger(key: KeyRef, cancelled: Boolean): Boolean {
         if (cancelled) {
@@ -789,7 +795,7 @@ abstract class BaseKeyboard(
         // ask popup keyboard whether there's a pending KeyAction
         onPopupAction(triggerAction)
         val action = triggerAction.outAction ?: return triggerAction.outConsumed
-        onAction(resolving.output(key.id, action), KeyActionListener.Source.Popup)
+        if (!openedList(context, action)) onAction(resolving.output(key.id, action), KeyActionListener.Source.Popup)
         onPopupAction(PopupAction.DismissAction(key))
         return true
     }
@@ -816,7 +822,7 @@ abstract class BaseKeyboard(
         SceneEnvs.watch(onTyping)
         typingChanged()
         showSwipeMarks()
-        catchUpMinute()
+        catchUpMoment()
         keyWriting?.attached()
     }
 
@@ -834,15 +840,12 @@ abstract class BaseKeyboard(
         private set
 
     protected open fun keyState(): KeyState =
-        KeyState(punctuation = keysPunctuation, ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), minute = minuteOfVariables(), commandTexts = KeyShortcutLooks.markTexts(context))
+        KeyState(punctuation = keysPunctuation, ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), moment = marks.moment(), commandTexts = KeyShortcutLooks.markTexts(context))
 
-    // lists filling in variables are made anew each minute; with none, one state for good
-    private fun minuteOfVariables(): Long = if (resolving.resolver()?.fillsIn == true) KeyClock.now() / MINUTE_MS else 0
+    internal val marks = LiveMarks(this, { resolving.resolver() }) { canvas?.invalidateScene() }
 
-    private var minuteDrawn = 0L
-
-    fun catchUpMinute() {
-        if (minuteOfVariables() != minuteDrawn || schemeTexts.moved(keysIm)) canvas?.invalidateScene()
+    fun catchUpMoment() {
+        if (marks.stale || schemeTexts.moved(keysIm)) canvas?.invalidateScene()
     }
 
     protected val schemeTexts = SchemeTexts()
@@ -853,8 +856,9 @@ abstract class BaseKeyboard(
      */
     protected fun keyMarks(layout: SceneLayout): MarkSettings {
         keysLayout = layout
-        val state = keyState().also { minuteDrawn = it.minute }
+        val (clock, state) = KeyClock.calendar() to keyState()
         val resolver = resolving.resolver(layout) ?: return SceneBoard.marks(layout, charShortcutMarks, keysIm, state, keysNineLetters)
+        marks.drawn = LiveMarks.Drawn(state.moment, resolver.drawnTemplates(state), clock)
         return SceneBoard.marks(resolver, charShortcutMarks, state)
     }
 
@@ -917,8 +921,6 @@ private fun withHold(action: KeyAction, hold: RustBackspaceHold): KeyAction =
     if (isBackspace(action)) (action as KeyAction.SymAction).copy(hold = hold) else action
 
 private fun isBackspace(action: KeyAction) = action is KeyAction.SymAction && action.sym.sym == FcitxKeyMapping.FcitxKey_BackSpace
-
-private const val MINUTE_MS = 60_000L
 
 internal fun customLayout(context: Context, custom: String): SceneLayout? =
     SceneLayouts.custom(context, custom.substringBeforeLast('@'), custom.substringAfterLast('@'))

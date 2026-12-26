@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.text.StaticLayout
 import android.text.TextUtils
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
@@ -27,6 +28,7 @@ import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
 import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.host.ConfigHome
+import org.fcitx.fcitx5.android.input.LiveVariables
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
@@ -54,10 +56,13 @@ class PopupItemMarks(
      * Always as many lines so nothing under it moves: a hint with nothing selected, what a variable item types now, else
      * how the selected is dragged; in a scroll list one line, blank for the last.
      */
-    val line: TextView = SteadyLine(ctx, if (menu) listOf(ctx.getString(R.string.long_press_card_line), selected("国".repeat(SHOWN) + "…"), ctx.getString(R.string.long_press_rows_apart)) else emptyList()).apply {
+    val line: TextView get() = steady
+
+    private val steady: SteadyLine = SteadyLine(ctx, if (menu) listOf(ctx.getString(R.string.long_press_card_line), selected("国".repeat(SHOWN) + "…"), ctx.getString(R.string.long_press_rows_apart)) else emptyList()).apply {
         textSize = 12f
         setTextColor(ctx.styledColor(MaterialR.attr.colorOnSurfaceVariant))
         ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+        tick = { selectedTemplate()?.let { text = TextVariableHelp.typedNow(ctx, it, Calendar.getInstance()) } }
     }
 
     private fun selected(item: String) = ctx.getString(R.string.long_press_selected, item)
@@ -143,14 +148,18 @@ class PopupItemMarks(
             button.contentDescription = ctx.getString(title)
             ViewCompat.setStateDescription(button, ctx.getString(if (on) R.string.text_mark_on else R.string.text_mark_off))
         }
-        val template = editor.items.getOrNull(editor.selected)?.takeIf { editor.selectedMark == ItemMark.Variables }
+        val template = selectedTemplate()
+        val at = Calendar.getInstance()
         line.text = when {
-            template != null -> TextVariableHelp.typedNow(ctx, template, Calendar.getInstance())
+            template != null -> TextVariableHelp.typedNow(ctx, template, at)
             editor.selected !in editor.items.indices -> noneSelected()
             menu -> selected(shortened(editor.items[editor.selected]))
             else -> ""
         }
+        steady.shown.show(listOfNotNull(template), at)
     }
+
+    private fun selectedTemplate() = editor.items.getOrNull(editor.selected)?.takeIf { editor.selectedMark == ItemMark.Variables }
 
     // with no first the one letting go types is not one the user set
     private fun noneSelected(): String {
@@ -236,8 +245,24 @@ class PopupItemMarks(
 /** As tall as the longest of [rooms] would be whatever it says, one line with none; more than fits ends in an ellipsis. */
 @SuppressLint("ViewConstructor")
 private class SteadyLine(ctx: Context, private val rooms: List<String>) : AppCompatTextView(ctx) {
+    /** The clock moved on: what it shows of variables is another. */
+    var tick: () -> Unit = {}
+
+    private val live = LiveVariables()
+    val shown = live.source { tick() }
+
     init {
         ellipsize = TextUtils.TruncateAt.END
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        live.seen(visibility == VISIBLE)
+    }
+
+    // a live region, which would say every second
+    override fun sendAccessibilityEventUnchecked(event: AccessibilityEvent) {
+        if (!live.quiet) super.sendAccessibilityEventUnchecked(event)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

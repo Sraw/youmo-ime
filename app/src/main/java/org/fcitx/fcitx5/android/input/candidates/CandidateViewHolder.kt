@@ -10,7 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.HostApi
 
-class CandidateViewHolder(val ui: CandidateItemUi) : RecyclerView.ViewHolder(ui.root) {
+class CandidateViewHolder(val ui: CandidateItemUi) : RecyclerView.ViewHolder(ui.root), LiveCandidates.Cell {
     var idx = -1
         private set
 
@@ -34,6 +34,15 @@ class CandidateViewHolder(val ui: CandidateItemUi) : RecyclerView.ViewHolder(ui.
             candidate = newCandidate
             ui.updateCandidate(newCandidate, newIndex, lit)
         }
+    }
+
+    override val at get() = idx
+
+    override val word get() = candidate
+
+    override fun current(word: CandidateWord) {
+        candidate = word
+        ui.current(word, idx, lit)
     }
 
     /** Its text is left as it is: nobody sees it, and laying out an empty one is work for nothing. */

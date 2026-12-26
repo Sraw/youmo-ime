@@ -370,7 +370,7 @@ extension TypingUITests {
         XCTAssertEqual(opened("preedit").first, first.first, "the keyboard's process ended")
     }
 
-    /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 tells where.
+    /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 says what it saved or why not.
     // @Uat("QU-31")
     func testQuickInput() {
         launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0"])
@@ -398,8 +398,11 @@ extension TypingUITests {
         candidate("home").tap()
         wait("home")
         panel("quick_input")
+        UIPasteboard.general.string = "上门取件"
         candidate("＋添加").tap()
-        XCTAssertEqual(notice, "在幽默输入法 App 的「快速输入」里添加")
+        allowPaste()
+        XCTAssertEqual(notice, "已存为快速输入：上门取件")
+        app.buttons["undo"].tap()
         app.buttons["key-lang"].tap()
         panel("quick_input")
         XCTAssertTrue(candidate("home").waitForExistence(timeout: 5))

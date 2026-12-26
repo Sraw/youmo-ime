@@ -67,7 +67,7 @@ fn texts(items: Option<Vec<ScrollItem>>) -> Option<Vec<String>> {
         v.into_iter()
             .map(|i| match i {
                 ScrollItem::Text { text, .. } => text,
-                ScrollItem::Command(c) => panic!("{c}"),
+                ScrollItem::Command(c) | ScrollItem::Variables(c) => panic!("{c}"),
             })
             .collect()
     })

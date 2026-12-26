@@ -35,6 +35,7 @@ final class BarMarks {
         guard !words.isEmpty else { return told }
         var shown = told
         shown.candidates = words
+        shown.live = []
         shown.predicting = true
         shown.list = [.max, times]
         return shown

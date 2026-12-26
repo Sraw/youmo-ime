@@ -5,6 +5,7 @@
 //! user's habits (`PinyinSession.read`, `decode`, `place`, `Shows`, `Owned`).
 
 use super::coarse_candidates::{CoarseCandidates, word_text};
+use super::direct_aux::DirectRead;
 use super::enforced;
 use super::habit_order::{Ctx, Level, PUT_FIRST};
 use super::long_placing;
@@ -74,6 +75,8 @@ pub(super) struct Read {
     pub offered: Option<Vec<Cand>>,
     // the reading of all the input the preedit shows
     pub best: Option<Cand>,
+    // 双拼直接接着打's reading among the candidates
+    pub direct: Option<DirectRead>,
 }
 
 impl Default for PreeditPlaces {
@@ -131,6 +134,7 @@ impl Read {
             ranks,
             marks: self.marks,
             best: self.best,
+            direct: self.direct,
         }
     }
 
@@ -215,6 +219,7 @@ impl<'d> PinyinSession<'d> {
             self.last_read.places = h.places.clone();
             self.last_read.marks = h.marks.clone();
         }
+        self.read_direct();
     }
 
     fn offer_syllables(&mut self, graph: &SyllableGraph) {
@@ -498,7 +503,7 @@ impl<'d> PinyinSession<'d> {
         let now = || time.unwrap_or_else(|| self.now());
         let word_phrases = |word: &str| {
             if self.p.built_in_phrases && placed.is_empty() {
-                self.p.phrase_book.built_ins_of(word, now)
+                self.p.phrase_book.built_ins_of(word, now).into_iter().map(|o| self.p.clock.fill(o)).collect()
             } else {
                 Vec::new()
             }
@@ -653,6 +658,7 @@ impl<'d> PinyinSession<'d> {
             marks,
             offered,
             best,
+            direct: None,
         };
         if let Some(n) = self.nine_keys.as_mut() {
             for (from, ends, syllables) in notes {
@@ -782,7 +788,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     // the rest of the preedit for [best], with each place's input position: syllables spaced, or `'` where typed
-    fn preedit_of(&self, graph: &SyllableGraph, best: &Cand, notes: &mut Vec<Note>) -> PlacesBuilder {
+    pub(super) fn preedit_of(&self, graph: &SyllableGraph, best: &Cand, notes: &mut Vec<Note>) -> PlacesBuilder {
         let base = self.read_from();
         let mut parts: Vec<Text> = Vec::new();
         let mut ends: Vec<usize> = Vec::new();

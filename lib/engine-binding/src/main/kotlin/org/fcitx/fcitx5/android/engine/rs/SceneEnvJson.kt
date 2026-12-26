@@ -52,6 +52,7 @@ internal object SceneEnvJson {
                                                 str("text", item.text)
                                                 bool("asIs", item.asIs)
                                             }
+                                            is ScrollItem.Variables -> str("variables", item.text)
                                         }
                                     }
                                 }

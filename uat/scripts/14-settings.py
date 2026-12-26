@@ -5833,6 +5833,38 @@ def st591(d):
     return str(facts)
 
 
+@case("ST-681", base="B0-双拼", mutates=True, visual=True)
+def st681(d):
+    """the two ways into the 辅助码, each switched for itself: 形 on the bar, 双拼's last keys without it"""
+    ways = ("候选栏显示「形」", "双拼直接接着打")
+    home(d, "通用输入")
+    choose(d, "辅助码", "鹤形")
+    d.tap_text(ways[1], after=0.8)
+    d.sh("input swipe 540 1500 540 1200 400")
+    time.sleep(0.8)
+    d.shot("full", "辅助码下面三行：候选栏显示「形」开着，辅助码方式，双拼直接接着打")
+    gear(d, "双拼")
+    choose(d, "双拼方案", "小鹤")
+
+    def typed(keys):
+        d.open_page("text")
+        d.switch_im("双拼")
+        d.clear()
+        d.type(keys)
+        return [c.split(" ")[0] for c in d.cands()], d.preedit(), d.screen().find(desc="辅助码", where="ime") is not None
+
+    c, p, form = typed("ulpbf")
+    d.shot("kb", "小鹤 ulpbf：「双拼」第一，编码行 shuang pin ·f，它上方写着码")
+    check(c[:1] == ["双拼"] and p == "shuang pin ·f" and form, f"两个都开：{c[:4]}，编码行「{p}」，形 {form}")
+    seen = {k: typed(k)[:2] for k in ("ulpbv", "ulpbkk", "ulpbfa")}
+    home(d, "通用输入")
+    d.tap_text(ways[0], after=0.8)
+    d.tap_text(ways[1], after=0.8)
+    c, p, form = typed("ulpbf")
+    check("·" not in p and not form, f"两个都关：{c[:4]}，编码行「{p}」，形 {form}")
+    return "；".join(f"{k} {c[:3]}「{p}」" for k, (c, p) in seen.items())
+
+
 case("ST-670", platforms="ios", needs="ios:AppRestUITests 的 testThemeInformation；ThemesTests")(lambda d: None)
 case("ST-671", platforms="ios", needs="ios:AppRestUITests 的 testTheAppTurned")(lambda d: None)
 case("ST-672", platforms="ios", needs="ios:AppRestUITests 的 testDeveloperPage；AboutTests")(lambda d: None)

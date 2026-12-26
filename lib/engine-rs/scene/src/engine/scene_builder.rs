@@ -471,7 +471,7 @@ impl<'a> SceneBuilder<'a> {
                     part: Part::Icon,
                 })
             }
-            ScrollItem::Text { .. } => {
+            ScrollItem::Text { .. } | ScrollItem::Variables(_) => {
                 let label =
                     scroll_lists::label(id, item, env.input.ime.as_deref(), &env.texts.punctuation).unwrap_or_default();
                 measure(self.measurer, content::readable(&label, DRAWN_TEXT), look, look.weight(), size)

@@ -125,7 +125,7 @@ final class PendingInputHarnessTests: HarnessCase {
             try launch(methods: methods, key: "key-symbols")
             let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
             if i == 0 {
-                XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+                XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: "", variables: false),
                                            now: ClipStore.now))
             }
             h.controller.gesture(.command("quick_input"))

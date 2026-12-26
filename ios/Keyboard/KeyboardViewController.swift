@@ -291,6 +291,7 @@ final class KeyboardViewController: UIInputViewController {
         // put away before: no viewWillDisappear comes to tell it
         if view.window == nil, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), false) }
         panels.hostLeaves(background: background)
+        if background { keys.live.seen(false) }
         // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
         turn.drop([.backspace])
@@ -338,6 +339,7 @@ final class KeyboardViewController: UIInputViewController {
         if let leaving { SceneView.numberPad.hostBack(leaving: leaving.which) }
         leaving = nil
         if Typing.shared.owned(by: self) { addresses.resume() }
+        keys.live.seen(keys.window != nil)
         guard view.window != nil else { return }
         turn.run { [weak self] in
             guard let self, !self.anotherField(), self.fieldLeft else { return }
@@ -362,6 +364,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         // here and not as it is put away: the last controller may hear of that after this one's field started
         SceneView.numberPad.hidden()
+        keys.live.seen(keys.window != nil)
         Self.lastCommit.forget()
         leaving = nil
         turn.run { [weak self] in self?.startField() }
@@ -660,7 +663,7 @@ final class KeyboardViewController: UIInputViewController {
         if !Shared.readOnly { self?.keys.touches.feedback.press(sound) }
     }
 
-    private static func clipboardHost(_ c: KeyboardViewController?) -> ClipboardPanel.Host {
+    static func clipboardHost(_ c: KeyboardViewController?) -> ClipboardPanel.Host {
         ClipboardPanel.Host(
             type: { [weak c] text, hidden in
                 c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text, paste: true, hidden: hidden) }
@@ -669,6 +672,7 @@ final class KeyboardViewController: UIInputViewController {
             sayOnce: { [weak c] in c?.notices.say($0, lasts: Notices.once) },
             close: { [weak c] in c?.panels.close() },
             changed: { [weak c] in c?.panels.reload() },
+            phrases: { [weak c] in c?.panels.phrasesChanged() },
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
             password: { [weak c] in c?.traits.password ?? true },
             learned: { [weak c] in c?.learning ?? false },
@@ -690,6 +694,18 @@ final class KeyboardViewController: UIInputViewController {
         keys.board = "Text"
         apply(reply, key: nil)
         if Typing.shared.phrasesUnread { notices.say("自己的快速输入这次没读出，过一会儿再打开") }
+    }
+
+    /// ＋添加: Android's editor is a page of its app, which a keyboard may not open; the text selected goes in, else what
+    /// was last copied.
+    private func addPhrase(folder: String) {
+        guard !Shared.readOnly else { return notices.say(FullAccess.adding) }
+        // a web page's password shown by its eye is no secure field any more
+        guard !password else { return notices.say(PhraseActs.refused["sensitive"] ?? "") }
+        guard let text = proxy.selectedText, !text.isEmpty else { return panels.addCopied(folder: folder) }
+        // the middle of a long selection is not told
+        guard selectionKnown(selected: text), !text.contains("\u{FFFC}") else { return notices.say(PhraseActs.cut) }
+        PhraseActs.save(text, sensitive: false, folder: folder, shows: true, Self.clipboardHost(self))
     }
 
     func showPicker() {
@@ -1219,6 +1235,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         bar.holdsSyllables = keys.rowSyllables
         bar.show(Self.barMarks.over(r))
+        let folder = panels.quickFolder
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
@@ -1229,8 +1246,7 @@ final class KeyboardViewController: UIInputViewController {
         sayUnkept()
         startSentence()
         if wasQuick { Typing.shared.keepPhrases() }
-        // a keyboard may not open its app
-        if r.addPhrase { notices.say("在幽默输入法 App 的「快速输入」里添加") }
+        if r.addPhrase { addPhrase(folder: folder) }
         return true
     }
 }

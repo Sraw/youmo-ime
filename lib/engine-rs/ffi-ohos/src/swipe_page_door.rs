@@ -126,6 +126,11 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
+    pub fn place_of(&self, name: String, layout: Option<String>) -> Option<Vec<u32>> {
+        self.0.place_of(&name, layout.as_deref())
+    }
+
+    #[napi(catch_unwind)]
     pub fn open_key(&mut self, slot_key: String, long_press: String, board: String) -> SwipeKeyOpen {
         self.0.open_key(&slot_key, &long_press, &board)
     }

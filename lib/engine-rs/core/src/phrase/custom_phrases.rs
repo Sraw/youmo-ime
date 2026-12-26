@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{Now, PhraseKeys, TextVariables, kt_lines, len16};
+use super::{Now, PhraseKeys, Rate, TextVariables, kt_lines, len16};
 use crate::text::{Text, u16s};
 use crate::util::LinkedMap;
 use std::cell::OnceCell;
@@ -23,6 +23,32 @@ impl Phrase {
     /// Filled in when offered ([`TextVariables`]).
     pub fn dynamic(&self) -> bool {
         self.value.starts_with('#')
+    }
+
+    /// The value the editor's text is stored as, 使用变量 `ticked` or not. A `#` before a variable is a tick typed by hand,
+    /// as the format has it; before anything else it is itself, which only a text filled in can start with.
+    pub fn value_of(text: &str, ticked: bool) -> String {
+        match text.strip_prefix('#') {
+            _ if ticked => format!("#{text}"),
+            Some(rest) if TextVariables::rate(rest) == Rate::Still => format!("#{}", text.replace('$', "$$")),
+            _ => text.to_string(),
+        }
+    }
+
+    /// What the editor shows of [value]: the text and whether 使用变量 is ticked, [Self::value_of] giving back [value].
+    pub fn form_of(value: &str) -> (String, bool) {
+        let Some(filled) = value.strip_prefix('#') else { return (value.to_string(), false) };
+        let itself = filled.replace("$$", "$");
+        if filled.starts_with('#') && Self::value_of(&itself, false) == value {
+            (itself, false)
+        } else {
+            (filled.to_string(), true)
+        }
+    }
+
+    /// What it is filled in from, where that changes with the time.
+    pub fn template(&self) -> Option<&str> {
+        self.value.strip_prefix('#').filter(|t| TextVariables::rate(t) != Rate::Still)
     }
 }
 
@@ -470,6 +496,34 @@ mod tests {
 
     fn shown(phrases: &CustomPhrases, key: &str) -> Vec<String> {
         phrases.all().iter().filter(|p| p.key == key).map(Phrase::to_string).collect()
+    }
+
+    #[test]
+    fn the_editor_gives_back_every_value_as_it_was() {
+        let shown = |v: &str| Phrase::form_of(v);
+        for (value, text, ticked) in [
+            ("$5", "$5", false),
+            ("#$year年", "$year年", true),
+            ("#标签", "标签", true),
+            ("##标签", "#标签", false),
+            ("##", "#", false),
+            ("#", "", true),
+            ("##a$$b", "#a$b", false),
+            ("##5$", "#5$", true),
+            ("##$year", "#$year", true),
+            ("###", "##", false),
+            ("#$$$$", "$$$$", true),
+        ] {
+            assert_eq!(shown(value), (text.to_string(), ticked), "{value}");
+            assert_eq!(Phrase::value_of(text, ticked), value, "{value}");
+        }
+        // typed new, not ticked
+        assert_eq!(Phrase::value_of("#标签", false), "##标签");
+        assert_eq!(Phrase::value_of("#$year年", false), "#$year年", "ticked by hand, as docs/words.md had it");
+        assert_eq!(Phrase::value_of("#$yaer", false), "##$$yaer");
+        let typed = |v: &str| CustomPhrases::parse(&format!("a,1={v}")).lookup("a", &now());
+        assert_eq!(typed(&Phrase::value_of("#$yaer", false)), at(&[(0, "#$yaer")]));
+        assert_eq!(typed("##标签"), at(&[(0, "#标签")]));
     }
 
     #[test]

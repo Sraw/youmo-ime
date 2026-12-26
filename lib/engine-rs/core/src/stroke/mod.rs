@@ -29,7 +29,7 @@ pub mod word_file;
 mod words;
 
 pub use filter::{
-    CandidateSource, LOOK_AHEAD as FILTER_LOOK_AHEAD, SINGLES as FILTER_SINGLES, StrokeFilter, StrokeMode,
+    AUX_SHOWN, CandidateSource, LOOK_AHEAD as FILTER_LOOK_AHEAD, SINGLES as FILTER_SINGLES, StrokeFilter, StrokeMode,
     StrokeStarts, TONES,
 };
 pub use filter_session::{AUX_KEY, AuxSource, FilterAct, StrokeFilterSession};

@@ -10,6 +10,8 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var moved: () -> Void = {}
     var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private(set) var open = false
+    /// What keeps candidates of variables current, and what the [index]th of the list says now.
+    var live: (variables: LiveVariables, now: (_ index: Int) -> String?)?
 
     /// The page split (`expandedSplit`): a line drawn on its left part past 筛选灵敏度's [lift] (its name) filters,
     /// given to [drawn] as the bar's key of its filter (`stroke-p`, `tone-4`); [tones] the page's 筛选方式 as shown.
@@ -131,6 +133,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         layout.spans = []
         list.reloadData()
         list.removeFromSuperview()
+        tellLive()
     }
 
     func place(_ frame: CGRect, _ look: PanelLook, landscape: Bool) -> UIView {
@@ -228,10 +231,29 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         }
         layout.spans = expandedSpans(columns: UInt32(layout.columns), ems: ems).map(Int.init)
         list.reloadData()
+        guard items.contains(where: { $0.live != nil }) else { return }
+        // its cells are made at the next layout
+        DispatchQueue.main.async { [weak self] in
+            self?.list.layoutIfNeeded()
+            self?.tellLive()
+        }
+    }
+
+    // the cells in sight said as they are now, each in its place
+    private func tellLive() {
+        guard let live else { return }
+        let clock = LiveVariables.clock()
+        let cells = open ? list.indexPathsForVisibleItems.sorted().filter { items.indices.contains($0.item) && items[$0.item].live != nil } : []
+        for at in cells {
+            guard let cell = list.cellForItem(at: at) as? ExpandedCell, let text = live.now(from + at.item) else { continue }
+            cell.turn(text)
+        }
+        live.variables.show("expanded", cells.compactMap { items[$0.item].live?.template }, clock: clock) { [weak self] in self?.tellLive() }
     }
 
     private func checkEnds() {
         guard open else { return }
+        tellLive()
         let bottom = list.contentOffset.y + list.bounds.height >= layout.collectionViewContentSize.height - 1
         let now = (top: list.contentOffset.y <= 0, bottom: bottom && done)
         guard now != ends else { return }
@@ -483,6 +505,13 @@ private final class ExpandedCell: UICollectionViewCell {
         selectedBackgroundView?.backgroundColor = look.color("keyPressHighlight", .systemFill)
         accessibilityLabel = face.accessibilityLabel
         accessibilityValue = hint.isEmpty ? nil : hint
+    }
+
+    /// Its text now, in the room it was listed with.
+    func turn(_ text: String) {
+        guard let face, text != face.accessibilityLabel else { return }
+        face.turn(CandidateWords(text, readings: [], look: face.look), said: text)
+        accessibilityLabel = text
     }
 
     override func layoutSubviews() {

@@ -73,7 +73,7 @@ class RustKeyResolverTest {
         letterCorners = one(),
         ways = KeySwipe.Ways(one(), one()),
         spots = KeyMarks.Spots(KeyMarks.At.entries.random(random), KeyMarks.At.entries.random(random)),
-        minute = random.nextInt(2).toLong(),
+        moment = random.nextInt(2).toLong(),
         commandTexts = if (one()) mapOf(KeyCommand.Copy to "复制", KeyCommand.Voice to "语音") else emptyMap(),
     )
 
@@ -84,7 +84,7 @@ class RustKeyResolverTest {
         val variant = KeyboardVariant(KeyboardVariant.Form.entries.random(random), semicolon = one())
         val (lists, slots) = (KeyLists.parse(lists(names)) ?: KeyLists.Empty) to SwipeSlots.parse(slots(names))
         val rust = RustKeyResolver(variant, lists, slots, nodes, clock)
-        t += rust.fillsIn
+        t += rust.moment(clock.calendar())
         repeat(STATES) {
             val state = state()
             repeat(2) {
@@ -141,7 +141,7 @@ class RustKeyResolverTest {
 
     @Test
     fun aScrollColumnsMenu() = repeat(RUNS) {
-        val store = ScrollListStore.parse(listOf("", "@1", "@1\nnine\tt|a\tr|b\tc|copy\tc|no_such", "@1\nnine\tt|a", "@2\nlater").random(random))
+        val store = ScrollListStore.parse(listOf("", "@1", "@1\nnine\tt|a\tr|b\tc|copy\tc|no_such", "@1\nnine\tt|a", "@3\nlater").random(random))
         val list = listOf("nine", "number", "none").random(random)
         val at = random.nextInt(4)
         val item = store[list].getOrNull(at).takeIf { random.nextInt(5) > 0 } ?: listOf(ScrollItem.Text("a"), ScrollItem.Command("copy")).random(random)

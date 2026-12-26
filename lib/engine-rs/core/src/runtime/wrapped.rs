@@ -18,6 +18,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).apply(action)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        (**self).aux_by_key(on)
+    }
+
     fn reads(&self, c: u16) -> bool {
         (**self).reads(c)
     }
@@ -72,6 +76,10 @@ impl Session for Box<dyn EngineSession + '_> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         (**self).looked_up(index)
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        (**self).template(index)
     }
 
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {

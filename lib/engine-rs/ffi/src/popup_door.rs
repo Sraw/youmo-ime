@@ -17,6 +17,7 @@ use youmo_board::popup_focus::PopupFocus;
 use youmo_board::popup_layout::{self as popup, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
 use youmo_board::preview_label;
 use youmo_board::shortcut::KeyCommand;
+use youmo_board::shortcut_pages;
 use youmo_scene::keys::{Commit, DefaultList, Item};
 
 use crate::jni_door::method;
@@ -81,6 +82,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         87 => o.all(picker::long_press(&i.text()).unwrap_or_default(), |o, s| o.text(s)),
         // whether it draws as one emoji is Kotlin's to see
         88 => o.text(&emoji_tones::preferred(&i.text(), i.number() as usize, |_| true)),
+        90 => o.flag(shortcut_pages::edits_list(&i.text(), i.flag())),
         _ => {
             let others = emoji_tones::others(&i.text(), i.number() as usize, |_| true);
             o.all(others.unwrap_or_default(), |o, e| o.text(&e))
@@ -131,7 +133,8 @@ impl In<'_> {
     fn popup_keys(&mut self) -> PopupKeysLayout {
         let (outer, trigger) = (self.frame(), self.frame());
         let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
-        PopupKeysLayout::new(outer, trigger, size, self.number() as usize, self.number() as usize, self.number() as i32)
+        let (count, split, in_row) = (self.number() as usize, self.number() as usize, self.number() as i32);
+        PopupKeysLayout::new(outer, trigger, size, count, split, in_row).pencil(self.flag())
     }
 }
 
@@ -180,7 +183,7 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
         8 => {
             let mark = i.item_mark();
             let keys: HashSet<String> = i.texts().into_iter().collect();
-            return o.flag(mark.is_some_and(|m| list.editor().can_mark(m, &keys)));
+            return o.flag(mark.is_some_and(|m| list.can_mark(m, &keys)));
         }
         9 => {
             let key = i.menu_key();

@@ -886,10 +886,13 @@ impl<'d> StrokeSession<'d> {
         if !self.composing() {
             return self.pick_prediction(i);
         }
-        let Some(item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
+        let Some(mut item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
             return self.snapshot(Text::new(), true);
         };
         let aside = self.asides.contains(&item.text);
+        if let Some(text) = self.template(i).and_then(|t| self.p.clock.typed(&t)) {
+            item.text = u16s(&text);
+        }
         // one put in unseen corrects nothing
         let first = self.found[if seen { 0 } else { i as usize }].text.clone();
         let how = if i == 0 || !seen { Row::HOW_FIRST } else { Row::HOW_PICKED };
@@ -1401,6 +1404,11 @@ impl Session for StrokeSession<'_> {
         let from = (from.max(0) as usize).min(all.len());
         let to = (from as i64 + count.max(0) as i64).min(all.len() as i64) as usize;
         all[from..to.max(from)].iter().map(|t| Choice { text: t.clone(), ..Choice::default() }).collect()
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        let item = usize::try_from(index).ok().and_then(|i| self.found.get(i)).filter(|_| self.composing())?;
+        if self.asides.contains(&item.text) { self.p.clock.template(&lossy(&item.text)) } else { None }
     }
 
     fn offers(&mut self, index: i32) -> Offers {

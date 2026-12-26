@@ -267,8 +267,10 @@ pub enum TouchAct {
     BubbleCommand {
         command: String,
     },
+    /// [template]: of variables, what [text] is filled in from.
     BubbleText {
         text: String,
+        template: Option<String>,
     },
     BubbleGone,
     Long,
@@ -389,7 +391,8 @@ impl Inner {
             Act::Bubble => TouchAct::Bubble,
             Act::BubbleFirst => TouchAct::BubbleFirst,
             Act::BubbleCommand(command) => TouchAct::BubbleCommand { command: command.into() },
-            Act::BubbleText(text) => TouchAct::BubbleText { text },
+            Act::BubbleText(text) => TouchAct::BubbleText { text, template: None },
+            Act::BubbleVariables { text, template } => TouchAct::BubbleText { text, template: Some(template) },
             Act::BubbleGone => TouchAct::BubbleGone,
             Act::Long => TouchAct::Long,
             Act::PopupMove(x, y) => TouchAct::PopupMove { x, y },
@@ -697,11 +700,7 @@ impl PopupOpen {
 
     /// What to announce of it, [labels] its items'.
     pub fn said(&self, labels: Vec<String>) -> String {
-        calm(String::new, || {
-            let popup = lock(&self.0);
-            let on = popup.selected.and_then(|i| labels.get(i as usize));
-            a11y_words::popup_said(on.map(String::as_str), popup.picked().is_some())
-        })
+        calm(String::new, || lock(&self.0).said(&labels))
     }
 }
 

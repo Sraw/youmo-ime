@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.view.View
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 
 sealed class PopupAction {
@@ -26,6 +27,7 @@ sealed class PopupAction {
         val words: Boolean = false,
         /** Already what the swipe types, so no keyboard puts its letters' case over it (a q whose first is Q read q and typed Q). */
         val shown: Boolean = false,
+        val live: LiveText? = null,
     ) : PopupAction()
 
     data class DismissAction(
@@ -64,13 +66,14 @@ sealed class PopupAction {
         override val key: KeyRef,
         val x: Float,
         val y: Float,
-        var outResult: Boolean = false
+        /** Whether a popup is up for [key]: a long press may have none to show. */
+        var outShown: Boolean = false,
     ) : PopupAction()
 
     data class TriggerAction(
         override val key: KeyRef,
         var outAction: KeyAction? = null,
-        /** Let go over a popup with nothing to pick (a table's roots): no key typed either. */
+        /** Let go over a popup with nothing picked, or nothing to pick (a table's roots): no key typed either. */
         var outConsumed: Boolean = false,
     ) : PopupAction()
 }

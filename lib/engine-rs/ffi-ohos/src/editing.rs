@@ -26,7 +26,7 @@ mod pairs;
 #[path = "unwritten.rs"]
 mod unwritten;
 pub use pairs::Asks;
-pub use unwritten::{Away, aside_now};
+pub use unwritten::{Away, Since, aside_now};
 
 /// A field may tell several moves as one, so a place passed twice can stay predicted; moves are told at once, so after
 /// this only where the cursor stays is still the edits', not a user's move back to a place passed.

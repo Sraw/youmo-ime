@@ -194,6 +194,8 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     symbols = s.symbols,
     auxCode = s.auxCode,
     auxMode = s.auxMode,
+    auxButton = s.auxButton,
+    auxDirect = s.auxDirect,
     toneMode = s.toneMode,
 )
 
@@ -223,7 +225,8 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
-    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode,
+    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode, auxMode = s.auxMode, auxButton = s.auxButton,
+    auxDirect = s.auxDirect, toneMode = s.toneMode,
 )
 
 // ---- learning

@@ -1,6 +1,6 @@
 //! A held candidate's menu and the whole list behind ⌄ for Swift: the typist's `menu`, `candidates` and `pick_at`.
 
-use crate::{KeyReply, Keyboard, TypingError, failed};
+use crate::{KeyReply, Keyboard, LiveWord, TypingError, failed};
 use youmo_board::expanded_layout::{self, Spans};
 use youmo_typist::menu::{MenuDone, MenuLine};
 
@@ -43,6 +43,8 @@ pub struct CandidateRead {
     pub text: String,
     pub readings: Vec<String>,
     pub hint: String,
+    /// Of variables: what it says now; a pick names it by [text].
+    pub live: Option<LiveWord>,
 }
 
 #[uniffi::export]
@@ -109,12 +111,21 @@ impl Keyboard {
         let page = self.typist().candidates_read(from, count).map_err(failed)?;
         let mut readings = page.readings.into_iter();
         let mut hints = page.hints.into_iter();
-        let read = |text| CandidateRead {
+        let mut live = page.live.into_iter().peekable();
+        let read = |(i, text)| CandidateRead {
             text,
+            live: live.next_if(|w| w.index == i).map(|w| LiveWord { index: from + i, ..w.into() }),
             readings: readings.next().unwrap_or_default(),
             hint: hints.next().unwrap_or_default(),
         };
-        Ok(page.words.into_iter().map(read).collect())
+        Ok((0..).zip(page.words).map(read).collect())
+    }
+
+    /// What a candidate of variables says now, none for another: the [index]th of [KeyReply::candidates], or of the whole
+    /// list ([all]).
+    pub fn candidate_now(&self, index: i32, all: bool) -> Result<Option<String>, TypingError> {
+        let typist = self.typist();
+        if all { typist.candidate_now(index) } else { typist.page_word_now(index) }.map_err(failed)
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.

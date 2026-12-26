@@ -81,8 +81,19 @@ final class SettingsSearchTests: XCTestCase {
     func testAHiddenRowIsShownByWhatShowsIt() {
         store(["pinyin_keyboard": .text(text: "Full"), "key_drawing": .text(text: "Off")])
         let all = SettingsFinder(english: false, tableLayouts: false).all()
-        for (row, by) in ["t9_multi_tap": "pinyin_keyboard", "stroke_lift": "key_drawing", "AuxCodeMode": "AuxCode", "FuzzyEven": "Fuzzy"] {
+        for (row, by) in ["t9_multi_tap": "pinyin_keyboard", "stroke_lift": "key_drawing", "AuxCodeMode": "AuxCode", "AuxCodeButton": "AuxCode",
+                         "AuxCodeDirect": "AuxCode", "FuzzyEven": "Fuzzy"] {
             XCTAssertEqual(all.first { $0.row == row }.flatMap(lit), by)
+        }
+    }
+
+    // @Uat("ST-681")
+    func testTheTwoWaysIntoTheAuxCodeAreFoundAndLit() {
+        store(["AuxCode": .text(text: "Hexing")])
+        for (words, row) in ["候选栏显示": "AuxCodeButton", "双拼直接接着打": "AuxCodeDirect", "直接辅助码": "AuxCodeDirect"] {
+            let f = find(words).first
+            XCTAssertEqual(f?.row, row, words)
+            XCTAssertEqual(f.flatMap(lit), row, words)
         }
     }
 

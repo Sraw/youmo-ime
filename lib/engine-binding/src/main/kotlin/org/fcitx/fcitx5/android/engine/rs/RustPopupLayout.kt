@@ -37,9 +37,10 @@ class RustPlaced internal constructor(private val kept: KeyPolicyDoor.Kept, coun
     fun moveTo(x: Float, y: Float): Int = kept.told(0, floats(x, y), 0, PopupFocus.CANCELLED.toLong()).toInt()
 }
 
+/** [pencil]: with the one that edits the list, where there is room for it. */
 @Suppress("LongParameterList")
-class RustPopupKeys(outer: Box, trigger: Box, keyHeight: Int, lift: Int, private val count: Int, split: Int, inRow: Int) {
-    private val keys: Packed.() -> Unit = { box(outer).box(trigger).number(keyHeight).number(lift).number(count).number(split).number(inRow) }
+class RustPopupKeys(outer: Box, trigger: Box, keyHeight: Int, lift: Int, private val count: Int, split: Int, inRow: Int, pencil: Boolean = false) {
+    private val keys: Packed.() -> Unit = { box(outer).box(trigger).number(keyHeight).number(lift).number(count).number(split).number(inRow).flag(pencil) }
 
     val columns: Int
 

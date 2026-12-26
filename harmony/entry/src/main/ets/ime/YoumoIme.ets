@@ -9,6 +9,7 @@ import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
 import { ImeEvents } from './ImeEvents';
 import { STYLE } from './KeyboardStyle';
+import { LIVE } from './LiveVariables';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { Typing } from './Typing';
@@ -138,6 +139,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         VOICE.hidden();
         Typing.shown.showing = false;
         Typing.shown.hides++;
+        LIVE.seen(false);
         Typing.hidden();
         HARDWARE.hidden();
         clipWatchHidden();
@@ -145,6 +147,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       panel.on('show', () => {
         Typing.shown.showing = true;
         Typing.shown.shows++;
+        LIVE.seen(true);
         Typing.shownAgain();
         clipWatchShown(this.context);
         // the settings were read again for the field: a restore's style, or the other shape's

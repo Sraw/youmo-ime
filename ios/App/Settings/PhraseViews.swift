@@ -57,10 +57,11 @@ struct PhrasesView: View {
         List(selection: $picked) {
             Section {
                 ForEach(Array(list.enumerated()), id: \.offset) { at, p in
+                    let form = phraseForm(value: p.value)
                     // beside the switch, not its label: VoiceOver reads a Toggle with its label as the switch alone
                     HStack {
                         Button { editing = Editing(isNew: false, phrase: p) } label: {
-                            SettingLabel(title: p.value, summary: "\(p.key) · 第 \(abs(p.order)) 位").lineLimit(2)
+                            SettingLabel(title: form.text, summary: "\(p.key) · 第 \(abs(p.order)) 位\(form.ticked ? " · 变量" : "")").lineLimit(2)
                                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -68,7 +69,7 @@ struct PhrasesView: View {
                         .allowsHitTesting(picking != .active)
                         .accessibilityHint("编辑")
                         .accessibilityIdentifier("phrase-\(p.key)")
-                        Toggle("启用「\(p.value)」", isOn: Binding(get: { p.order > 0 }, set: { on in
+                        Toggle("启用「\(form.text)」", isOn: Binding(get: { p.order > 0 }, set: { on in
                             var next = list
                             next[at].order = (on ? 1 : -1) * abs(p.order)
                             problem = save(next)
@@ -79,7 +80,7 @@ struct PhrasesView: View {
                     }
                     .swipeActions {
                         Button("删除", role: .destructive) {
-                            problem = save(list.enumerated().filter { $0.offset != at }.map(\.element), said: "已移除 \(p.value)")
+                            problem = save(list.enumerated().filter { $0.offset != at }.map(\.element), said: "已移除 \(form.text)")
                         }
                     }
                 }
@@ -118,7 +119,7 @@ struct PhrasesView: View {
             PhraseEditor(phrase: e.phrase, isNew: e.isNew) { p in
                 var next = list
                 if !e.isNew, let at = next.firstIndex(of: e.phrase) { next[at] = p } else { next.append(p) }
-                return save(next, said: "\(e.isNew ? "已添加" : "已编辑") \(p.value)")
+                return save(next, said: "\(e.isNew ? "已添加" : "已编辑") \(phraseForm(value: p.value).text)")
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { r in
@@ -188,8 +189,16 @@ private struct PhraseEditor: View {
     let isNew: Bool
     /// What went wrong, nil once it is saved: what was typed stays till then.
     let done: (CustomPhrase) -> String?
+    // the value as it is read and typed, and whether it uses variables
+    @State private var form: PhraseForm
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
+
+    init(phrase: CustomPhrase, isNew: Bool, done: @escaping (CustomPhrase) -> String?) {
+        _phrase = State(initialValue: phrase)
+        (self.isNew, self.done) = (isNew, done)
+        _form = State(initialValue: phraseForm(value: phrase.value))
+    }
 
     var body: some View {
         EditSheet(title: isNew ? "添加" : "编辑", problem: problem, done: save) {
@@ -203,7 +212,9 @@ private struct PhraseEditor: View {
                 }), in: 1...99)
             }
             Section("短语") {
-                GrowingField("短语", text: $phrase.value).accessibilityIdentifier("phraseValue")
+                GrowingField("短语", text: $form.text).accessibilityIdentifier("phraseValue")
+                Toggle("使用变量", isOn: $form.ticked).accessibilityIdentifier("phraseVariables")
+                if form.ticked { TextVariableHelp(text: $form.text) }
             }
         }
     }
@@ -211,9 +222,10 @@ private struct PhraseEditor: View {
     private func save() {
         if phrase.key.isEmpty {
             problem = "输入码不能为空"
-        } else if phrase.value.isEmpty {
+        } else if form.text.isEmpty {
             problem = "短语不能为空"
         } else {
+            phrase.value = phraseValue(text: form.text, ticked: form.ticked)
             problem = done(phrase)
             if problem == nil { dismiss() }
         }

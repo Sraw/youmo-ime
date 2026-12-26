@@ -91,6 +91,18 @@ pub struct FontTexts {
     pub text: Vec<String>,
 }
 
+/// What the `index`th of a list's words says now, and the variables text it is filled in from.
+#[napi(object)]
+pub struct LiveWord {
+    pub index: i32,
+    pub text: String,
+    pub template: String,
+}
+
+fn live(words: Vec<typist::LiveWord>) -> Vec<LiveWord> {
+    words.into_iter().map(|w| LiveWord { index: w.index, text: w.text, template: w.template }).collect()
+}
+
 /// What one key or pick does to the field and the bar (`Reply`), with JS's names.
 #[napi(object)]
 pub struct KeyReply {
@@ -117,6 +129,8 @@ pub struct KeyReply {
     pub syllables_said: Vec<String>,
     pub hints: Vec<String>,
     pub readings: Vec<Vec<String>>,
+    /// Those of [candidates] of variables; a pick names one by its text in [candidates].
+    pub live: Vec<LiveWord>,
     pub aux: String,
     pub quick_phrase: bool,
     pub add_phrase: bool,
@@ -155,6 +169,8 @@ pub struct CandidatePage {
     pub readings: Vec<Vec<String>>,
     /// The small text after each word, as [KeyReply]'s; none where no word has one.
     pub hints: Vec<String>,
+    /// Those of variables, `index` from the page's start.
+    pub live: Vec<LiveWord>,
 }
 
 /// A line of a candidate's menu ([menu::MenuLine]).
@@ -225,6 +241,7 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
+            live: live(r.live),
             aux: r.aux,
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
@@ -552,7 +569,13 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn candidates_read(&self, from: i32, count: i32) -> Result<CandidatePage> {
         let page = self.typist.candidates_read(from, count).map_err(failed)?;
-        Ok(CandidatePage { words: page.words, readings: page.readings, hints: page.hints })
+        Ok(CandidatePage { words: page.words, readings: page.readings, hints: page.hints, live: live(page.live) })
+    }
+
+    /// What the [index]th of [candidates] says now, of variables; null for another.
+    #[napi(catch_unwind)]
+    pub fn candidate_now(&self, index: i32) -> Result<Option<String>> {
+        self.typist.candidate_now(index).map_err(failed)
     }
 
     #[napi(catch_unwind)]
@@ -575,6 +598,18 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn set_word_hints(&mut self, on: bool) {
         self.typist.set_word_hints(on);
+    }
+
+    /// [Typist::set_corrects].
+    #[napi(catch_unwind)]
+    pub fn set_corrects(&mut self, on: bool) {
+        self.typist.set_corrects(on);
+    }
+
+    /// [Typist::set_terminal].
+    #[napi(catch_unwind)]
+    pub fn set_terminal(&mut self, on: bool) -> Result<()> {
+        self.typist.set_terminal(on).map_err(failed)
     }
 
     /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run where `ModelLevel` is `Auto`) and [options] by the
@@ -1116,15 +1151,42 @@ fn away(away: editing::Away) -> String {
     match away {
         editing::Away::No => "no",
         editing::Away::Aside => "aside",
+        editing::Away::Unsure => "unsure",
         editing::Away::Yes => "yes",
     }
     .into()
 }
 
-/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text.
+/// [editing::Since].
+#[napi(object)]
+pub struct AsideSince {
+    pub typed: String,
+    pub deleted: i32,
+    pub other: bool,
+    pub stood: bool,
+    pub thrown: Vec<String>,
+    pub lacked: bool,
+    pub sent: bool,
+}
+
+/// A text [Editing::turned_away] put aside, `rest` of it to be offered: `same` the field it was thrown at, `before` and `after` its text as read (1000
+/// on each side), [since] what was done there, [pending] a preview or a word half typed stands in it.
 #[napi(catch_unwind)]
-pub fn aside_now(text: String, now: Option<Utf16String>, same: bool) -> String {
-    away(editing::aside_now(&text, lossy(now).as_deref(), same))
+pub fn aside_now(
+    text: String,
+    rest: String,
+    before: Option<Utf16String>,
+    after: Option<Utf16String>,
+    same: bool,
+    since: AsideSince,
+    pending: bool,
+) -> String {
+    let (before, after) = (lossy(before), lossy(after));
+    let field = before.as_deref().zip(after.as_deref());
+    let AsideSince { typed, deleted, other, stood, thrown, lacked, sent } = since;
+    let since =
+        editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending, thrown, lacked, sent, rest };
+    away(editing::aside_now(&text, field, same, &since))
 }
 
 #[napi]

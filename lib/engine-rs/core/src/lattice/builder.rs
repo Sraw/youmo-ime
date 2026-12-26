@@ -109,8 +109,10 @@ pub(super) struct LatticeBuilder {
     crossings: Crossings,
     cross_from: usize,
     start_from: usize,
+    // the graph's
+    end: usize,
     path: Path,
-    // a word's text for tone_cost, reused: asked per arc once a tone is typed
+    // a word's text for tone_cost and may_end, reused: asked per arc
     tone_text: std::cell::Cell<Vec<u16>>,
 }
 
@@ -129,6 +131,7 @@ impl LatticeBuilder {
             crossings: Crossings::default(),
             cross_from: usize::MAX,
             start_from: 0,
+            end: 0,
             path: Path::default(),
             tone_text: std::cell::Cell::default(),
         }
@@ -150,7 +153,15 @@ impl LatticeBuilder {
         self.arcs.mark(&self.path);
         let n = graph.end();
         let was = self.built_from.take().filter(|w| w.start == graph.start);
-        let changed = was.as_ref().map_or(usize::MAX, |w| graph.same_until(w));
+        let mut changed = was.as_ref().map_or(usize::MAX, |w| graph.same_until(w));
+        // which words may end there is no part of the graph, and is asked again
+        let last_asked = p.last_fits.is_some();
+        if let Some(w) = was.as_ref().filter(|_| last_asked) {
+            changed = changed.min(n).min(w.end());
+        }
+        let was_end = last_asked || was.as_ref().is_some_and(|w| changed == w.end());
+        let is_end = !last_asked && changed == n;
+        self.end = n;
         self.arcs.clear(n);
         self.collected_anew = 0;
         self.collected_on = 0;
@@ -162,7 +173,7 @@ impl LatticeBuilder {
             }
             match &was {
                 None => self.collect_from(p, graph, at),
-                Some(w) if self.last_arcs.read_before(at, changed, changed == w.end(), changed == n) => {
+                Some(_) if self.last_arcs.read_before(at, changed, was_end, is_end) => {
                     self.arcs.copy_from(&self.last_arcs, at)
                 }
                 Some(_) if self.last_arcs.goes_on_from(at, changed) => self.collect_on(p, graph, at, changed),
@@ -508,7 +519,7 @@ impl LatticeBuilder {
         if user_node >= 0 {
             for w in 0..user.word_count(user_node) {
                 let word = user.word(user_node, w);
-                if !user.blocked(word, -1) && self.typed_over(p, word) {
+                if !user.blocked(word, -1) && self.typed_over(p, word) && self.may_end(p, to, word) {
                     let c = cost + coarseness(p, word) + self.tone_cost(p, word);
                     self.arcs.add(to, word, c, word, short, false);
                 }
@@ -578,6 +589,7 @@ impl LatticeBuilder {
                         && user.start_only(word)
                         && !user.blocked(word, -1)
                         && self.typed_over(p, word)
+                        && self.may_end(p, to, word)
                     {
                         self.arcs.add(to, word, c + p.penalties.imported, word, edge_short, true);
                     }
@@ -599,7 +611,7 @@ impl LatticeBuilder {
         for at in first..first + words {
             let word = dict.word_at(at);
             // typed first: over a lone key most words are not, and blocked asks more
-            if self.typed_over(p, word) && !p.user.is_some_and(|u| u.blocked(word, node)) {
+            if self.typed_over(p, word) && !p.user.is_some_and(|u| u.blocked(word, node)) && self.may_end(p, to, word) {
                 let c = cost + dict.weight_at(at) + coarseness(p, word) + self.tone_cost(p, word);
                 self.arcs.add(to, word, c, word, short, false);
             }
@@ -610,6 +622,23 @@ impl LatticeBuilder {
     #[inline]
     fn typed_over(&self, p: &DecoderParts, word: i32) -> bool {
         self.path.alone == 0 || p.user.is_some_and(|u| u.typed(word))
+    }
+
+    // whether [word], ending at [to], may stand there
+    fn may_end(&self, p: &DecoderParts, to: usize, word: i32) -> bool {
+        let Some(fits) = p.last_fits.filter(|_| to == self.end) else { return true };
+        let last = |text: &[u16]| char::decode_utf16(text.iter().copied()).last().and_then(Result::ok);
+        let c = if (word as usize) < p.vocabulary.size() {
+            let mut text = self.tone_text.take();
+            text.clear();
+            p.vocabulary.push_utf16(word as usize, &mut text);
+            let c = last(&text);
+            self.tone_text.set(text);
+            c
+        } else {
+            p.user.and_then(|u| last(&u.text(word)))
+        };
+        c.is_some_and(|c| fits(c.into()))
     }
 
     // a tone typed on the path that a character of [word] lacks
@@ -647,7 +676,7 @@ impl LatticeBuilder {
     ) {
         for w in 0..words {
             let word = merged.word(node, w);
-            if !user.blocked(word, -1) && self.typed_over(p, word) {
+            if !user.blocked(word, -1) && self.typed_over(p, word) && self.may_end(p, to, word) {
                 let c = cost + coarseness(p, word) + self.tone_cost(p, word);
                 self.arcs.add(to, word, c, word, short, false);
             }
@@ -655,7 +684,7 @@ impl LatticeBuilder {
         if words < merged.word_count(node) && user.any_merged_chosen() {
             for w in words..merged.word_count(node) {
                 let word = merged.word(node, w);
-                if user.chosen(word) && !user.blocked(word, -1) {
+                if user.chosen(word) && !user.blocked(word, -1) && self.may_end(p, to, word) {
                     let c = cost + coarseness(p, word) + self.tone_cost(p, word);
                     self.arcs.add(to, word, c, word, short, false);
                 }
@@ -667,7 +696,7 @@ impl LatticeBuilder {
     #[allow(clippy::too_many_arguments)]
     fn look_ahead(&mut self, p: &DecoderParts, kind: Kind, to: usize, node: i32, cost: f32, words: i32, short: bool) {
         // not over a lone key: a longer word never typed would raise the typed one that starts it
-        if self.path.alone > 0 {
+        if self.path.alone > 0 || p.last_fits.is_some() {
             return;
         }
         let dict = p.dictionary;

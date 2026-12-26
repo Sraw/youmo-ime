@@ -18,16 +18,22 @@ let without: boolean = false;
 
 // what a case changed of the process's (the clock, Typing's monitors), put back however it ends: a case that threw
 // must not leave its clock to the next one's
-const undo: (() => void)[] = [];
+const undo: ((() => void) | (() => Promise<void>))[] = [];
 
-/** [f] run when the case ends, passed or not. */
-export function afterCase(f: () => void): void {
+// into the report `aa test` prints too: the log of a busy device loses lines
+function tell(line: string): void {
+  hilog.info(DOMAIN, TAG, '%{public}s', line);
+  abilityDelegatorRegistry.getAbilityDelegator().printSync(line);
+}
+
+/** [f] run when the case ends, passed or not, and waited for: the next case starts after it. */
+export function afterCase(f: (() => void) | (() => Promise<void>)): void {
   undo.push(f);
 }
 
 export async function harnessCase(name: string, body: () => Promise<void> | void): Promise<void> {
   without = false;
-  hilog.info(DOMAIN, TAG, 'HARNESS-RAN %{public}s', name);
+  tell(`HARNESS-RAN ${name}`);
   // a case inside a case puts back its own alone
   const mark = undo.length;
   let thrown: Error | undefined = undefined;
@@ -37,18 +43,18 @@ export async function harnessCase(name: string, body: () => Promise<void> | void
     thrown = e as Error;
   }
   // each step however the others end, the case's own error before theirs
-  undo.splice(mark).reverse().forEach((f: () => void) => {
+  for (const f of undo.splice(mark).reverse()) {
     try {
-      f();
+      await f();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'harness: putting back: %{public}s', (e as Error).message);
       thrown = thrown ?? (e as Error);
     }
-  });
+  }
   if (thrown !== undefined) {
     throw thrown;
   }
-  hilog.info(DOMAIN, TAG, without ? 'HARNESS-WITHOUT %{public}s' : 'HARNESS-DONE %{public}s', name);
+  tell(`${without ? 'HARNESS-WITHOUT' : 'HARNESS-DONE'} ${name}`);
 }
 
 /** What a case cannot run without: missing it fails a strict run, before anything global is changed. */

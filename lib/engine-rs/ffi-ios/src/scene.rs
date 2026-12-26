@@ -230,6 +230,14 @@ impl SceneLayout {
         })
     }
 
+    /// The variables texts drawn on its keys, [on] as [marks]'.
+    pub fn drawn_templates(&self, swipes: String, lists: String, on: Vec<bool>) -> Vec<String> {
+        calm(Vec::new, || {
+            let on = std::array::from_fn(|w| on.get(w).copied().unwrap_or(false));
+            youmo_board::key_slots::drawn_templates(&self.0, &swipes, &lists, on)
+        })
+    }
+
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
     pub fn key_lists(&self, caps: bool) -> Vec<KeyList> {
         calm(Vec::new, || {
@@ -246,6 +254,7 @@ impl SceneLayout {
                         row: l.row.len() as i32,
                         first,
                         focus: l.focus,
+                        templates: Vec::new(),
                     }
                 })
                 .collect()
@@ -328,6 +337,9 @@ pub struct KeyList {
     pub row: i32,
     pub first: i32,
     pub focus: i32,
+    /// By item, the text of variables it was filled in from, empty: none. Empty where no item has any.
+    #[uniffi(default = [])]
+    pub templates: Vec<String>,
 }
 
 /// How a list's item is typed, as Swift reads it.

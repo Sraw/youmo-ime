@@ -9,7 +9,7 @@ final class TextEditPanel: UIView {
     var tapped: (String) -> Void = { _ in }
     /// The last is still on its way: a held arrow leaves out a turn, or it would go on once let go.
     var busy: () -> Bool = { false }
-    /// The bar's row while it is open: 返回 and the title, as Android's bar shows over the window.
+    /// The bar's row while it is open: 返回, the title and 剪贴板, as Android's bar shows over the window.
     let header = UIStackView()
 
     // TextEditingWindow's: a held arrow or ⌫ goes on as a held key does
@@ -25,7 +25,7 @@ final class TextEditPanel: UIView {
     private let radius: [Double]?
     private var arrowHeld = false
 
-    init(look: PanelLook, closed: @escaping () -> Void) {
+    init(look: PanelLook, clipboard: @escaping () -> Void, closed: @escaping () -> Void) {
         radius = look.theme.shell?.editingRadius
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
@@ -42,6 +42,14 @@ final class TextEditPanel: UIView {
         title.textColor = look.text
         header.addArrangedSubview(back)
         header.addArrangedSubview(title)
+        let clips = UIButton(type: .system, primaryAction: UIAction { _ in clipboard() })
+        clips.setImage(look.theme.icon("clipboard", tint: look.quiet), for: .normal)
+        clips.tintColor = look.quiet
+        clips.accessibilityIdentifier = "edit-clipboard"
+        clips.accessibilityLabel = "剪贴板"
+        clips.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        title.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
+        header.addArrangedSubview(clips)
         header.spacing = 4
 
         let lines = UIStackView(arrangedSubviews: ["up", "down"].map { button($0, look, alt: false) })

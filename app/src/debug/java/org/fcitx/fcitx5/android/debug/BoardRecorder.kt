@@ -301,6 +301,7 @@ class BoardRecorder(private val prefs: SharedPreferences, config: Configuration,
             KeyAction.BeginSwipeSelectAction -> BoardDump.act("BeginSwipeSelectAction")
             KeyAction.EndSwipeSelectAction -> BoardDump.act("EndSwipeSelectAction")
             is KeyAction.SwipeSelectAction -> BoardDump.act("SwipeSelectAction", "steps" to action.steps, "lines" to action.lines)
+            is KeyAction.EditListAction -> BoardDump.act("EditListAction", "name" to action.name, "layout" to action.layout)
             is KeyAction.PickerSwitchAction -> BoardDump.act("PickerSwitchAction", "key" to action.key)
             is KeyAction.SpaceLongPressAction -> BoardDump.act("SpaceLongPressAction", "pointer" to action.pointer)
             KeyAction.PanelBackAction -> BoardDump.act("PanelBackAction")

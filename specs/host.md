@@ -232,7 +232,12 @@ goes through the host's panel list, which runs the candidate's `select`. The pag
   its start as no key (`keyless`) with the old key as the note: listed with nothing typed, found by
   none, said on the page (待补关键词) until given a key. A key that was `｜` alone (0.5.x took it) keeps `｜` as its note; an entry with neither key nor note is no entry, read or imported; an import takes each note as `note` keeps it. Notes and folder names keep no whitespace but spaces (`note`), so they read back
   as written; a folder cannot take a shelf's name, case aside (`reservedFolder`). A read never writes; the
-  next change writes version 2. `mine.used` (`#youmo-quickphrase-used-v2`, then
+  next change writes version 2. An entry of variables (使用变量) has a bare line `【变量】` right before its own: fcitx and older
+  builds skip it as they do a folder's and type the entry as it is, so the version stays 2 (one of them that writes the file again
+  drops it). An entry without the line is text whatever `$` it holds. Two entries that differ in it alone are one, and an import
+  leaves the phone's as it is. Its candidate, as a custom phrase's of variables, is its value when listed plus its template
+  (`Candidate.now`): the host asks for the present value to show (`candidate_now`) and commits the one of the pick, however it was
+  picked (tap, Space, a digit, a mark), which is what learning, 重复上屏 and 撤销 see. `mine.used` (`#youmo-quickphrase-used-v2`, then
   `millis<TAB>key｜note<TAB>content escaped as fcitx's value`) keys times by the entry out of its folder,
   so a move keeps its time; one without its first line splits as version 1. Of the user's directory
   only `mine.*` and `*.disable` are read. `mine.mb` is read with a leading UTF-8 BOM dropped; the

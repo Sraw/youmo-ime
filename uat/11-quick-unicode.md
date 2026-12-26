@@ -161,7 +161,7 @@
 ### QU-27 [P0] 升级、旧备份、旧 `.mb`：关键词里的中文转成注释，转不出关键词的列出待补
 - **前提**：0.5.x 存过 `#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`（关键词开头就是中文），用过其中几条。
 - **操作**：装新版覆盖升级（或在新版里恢复 0.5.x 的备份，或导入 0.5.x 导出的 / 电脑上 fcitx5 的 `.mb`）；打开快速输入页；点「待补关键词」，点开「地址」那条补关键词 `dz`；导出。
-- **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条原来的关键词是中文……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
+- **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条没有关键词……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
 - **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` 见 Rust `a_file_of_now_a_build_before_wrote_again_reads_as_it_was_meant_not_with_bars_piled_up`；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」见 Rust `a_key_that_was_a_bar_alone_is_kept_as_its_note_and_one_with_neither_is_no_entry`；5000 字上限和重复见 Rust `version2_keeps_the_content_limit_and_each_entry_once`；设备上的读法见 QU-25。
 
 ### QU-28 [P2] [共用] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
@@ -212,10 +212,28 @@
 ### QU-34 [P1] 快速输入显示成列表：条目在几个目录里时按目录看
 - **前提**：B0；快速输入页打开「列表」；条目：`dz`（注释「家里地址」，没放目录）、`hy`（注释「会议」，目录「工作」）、`hh`（注释「哈哈」，目录「聊天」）、`kh`（注释「客户」，目录「工作」），照这个顺序加。
 - **操作**：长按「符」，看列表上方；点「工作」，看哪个是选中的样子，点回「全部」再看；点「工作」，再点「会议」那一行；再长按「符」，看选中的是哪个；点「工作」后点「＋添加」，看打开的编辑框，返回。长按「符」，点「工作」，不选条目，直接转成横屏再转回来；到快速输入页关掉「列表」，长按「符」，点栏上的「＋添加」，看编辑框，返回，再打开「列表」。把四条都挪进「工作」后再进一次。
-- **预期**：列表上方一排「全部」「未分类」「工作」「聊天」，选中的是「全部」，列出全部四条和「＋添加」；点「工作」后只有「工作」是选中的样子，「全部」不再是，点回「全部」反过来；「工作」里只有「会议」「客户」和「＋添加」（中间隔着的「哈哈」不在）；点「会议」上屏它的内容；再进来又是「全部」。在「工作」里点「＋添加」打开 App 的编辑框，目录已选「工作」（iPhone 上照旧提示去 App 里添加）；转过屏以后从栏上点的「＋添加」，编辑框没有选目录。都在一个目录里时没有这一排。打关键词、候选栏的顺序不变。
+- **预期**：列表上方一排「全部」「未分类」「工作」「聊天」，选中的是「全部」，列出全部四条和「＋添加」；点「工作」后只有「工作」是选中的样子，「全部」不再是，点回「全部」反过来；「工作」里只有「会议」「客户」和「＋添加」（中间隔着的「哈哈」不在）；点「会议」上屏它的内容；再进来又是「全部」。在「工作」里点「＋添加」打开 App 的编辑框，目录已选「工作」（iPhone 上直接存进「工作」，见 QU-331）；转过屏以后从栏上点的「＋添加」，编辑框没有选目录。都在一个目录里时没有这一排。打关键词、候选栏的顺序不变。
 - **JVM**：`QuickPhraseKeyboardUatTest.aListOfEntriesInFoldersShowsOneFolderAtATime`（图 `folders`）；Rust `quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in`、`quick_inputs_list_in_one_folder_has_none_to_view_it_by`；转屏后不记着目录 `QuickPhraseFolderTest.theViewReplacedUnderAFoldersListForgetsTheFolder`；设备上冒烟。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheListIsSeenByFolders、testAListInOneFolderHasNoTabs（QuickInputHarnessTests；`quick-tab-<序号>`，0 是「全部」）；转屏手工照做。
 - **鸿蒙**：手工照做（`quick-tab-<序号>`，0 是「全部」），选中的样子每点一次都看：以前点了别的目录「全部」还画成选中。
+
+### QU-330 [P1] iOS：快速输入的列表往下滑，每条都有注释
+- **前提**：B0，iOS；快速输入页打开「列表」，存了一百多条，有的写了注释有的没写。
+- **操作**：长按「符」，滑到最下面，一路看每行的小字；有目录时点一个目录再看一遍。
+- **预期**：每条都有小字：写了注释的是注释，没写的是关键词；不只是前面几条有。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testNotesAllTheWayDown（QuickInputHarnessTests）。
+
+### QU-331 [P1] iOS：「＋添加」存选中的字，没选中就存刚复制的
+- **前提**：B0，iOS，开了允许完全访问。
+- **操作**：在备忘录里选中一段两行的字，进快速输入点「＋添加」，点提示旁的「撤销」；取消选中，复制别的一段，再点「＋添加」；同一段再点一次；从密码管理器复制一个密码再点；选中上千字再点；清空剪贴板再点；系统问允许粘贴时先不点，再进快速输入，点允许，再点「撤销」；复制超过 1 MB 的字再点；在列表的一个目录里点。关掉允许完全访问再点一次。
+- **预期**：存的是选中的原文（换行也在），提示「已存为快速输入：」加开头几个字，撤销后没有这条，框里的字不变；没选中时存刚复制的，系统问允许粘贴时点允许；重复的说「快速输入里已经有这一条」，密码说「敏感内容不存成快速输入」，网页密码框点眼睛显示出来后也这样说，太长的选区说读不全没存，没东西时说先选中或复制；开着的列表里马上有这条，撤销后没了；太大的和系统没允许的，和点「粘贴」说的一样；目录里点的进那个目录。App 的快速输入页「待补关键词」里有它，注释是「键盘上存的」。没开完全访问时说「没开「允许完全访问」，键盘存不了快速输入：在 App 里添加」，什么都没变。
+- **iOS**：harness 测试 testAddSavesTheSelectionOrTheCopy、testAddSaysWhatAPasteSays、testAPasswordShownIsNotSaved、testTheListIsSeenByFolders（QuickInputHarnessTests）、testQuickPhrasesSayWhy（FullAccessHarnessTests）；Rust `youmo-kept` 的 `a_text_is_saved_once_and_not_a_secret_or_too_long`；系统的询问真机手工看。
+
+### QU-332 [P1] iOS：长按自己的快速输入能删，删了能撤销
+- **前提**：B0，iOS，存了两条快速输入（一条有注释）；开了允许完全访问。
+- **操作**：进快速输入，长按一条，看菜单，点「编辑」；再长按点「删除」，看候选和 App 里；3 秒内点「撤销」；再长按点「上屏」；长按「＋添加」。打开「列表」再做一遍。关掉允许完全访问再删一次。
+- **预期**：菜单是「上屏」「复制」「编辑」「删除」；编辑提示到 App 里做；删除后马上不在了，提示「已删除」，撤销后回到原处，注释还在；这期间 App 里加的别的条目不丢；「＋添加」没有菜单。没开完全访问时说「没开「允许完全访问」，键盘改不了快速输入：在 App 里删」，条目还在。
+- **iOS**：harness 测试 testAnEntryHeldIsDeletedAndPutBack（QuickInputHarnessTests）、testQuickPhrasesSayWhy（FullAccessHarnessTests）。
 
 ### QU-302 [P1] 快速输入里点编码行是移光标，不会退出
 - **前提**：B0，拼音全键盘，编码行在候选栏上方。
@@ -234,7 +252,7 @@
 ### QU-320 [P0] 鸿蒙：导入旧 `.mb`，关键词里的中文转成注释，转不出关键词的列出待补
 - **前提**：鸿蒙，B0；「下载」里有 `.mb`：`#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`。
 - **操作**：**快速输入 → 导入** 选它；键盘上打开快速输入，什么都不打看候选；回页上点「待补关键词 (1)」，点那一条补 `dz`；键盘上快速输入打 dz。
-- **预期**：目录条上面写着「有 1 条原来的关键词是中文，转不出英文关键词……」；三条都在，关键词 `#wz`、注释「百度」「新浪」，另一条写「（没有关键词）」、注释「地址」；什么都不打时键盘上也列出它；补上后「待补关键词」和上面那句没了，打 dz 第一个是「北京市海淀区」。
+- **预期**：目录条上面写着「有 1 条没有关键词……」；三条都在，关键词 `#wz`、注释「百度」「新浪」，另一条写「（没有关键词）」、注释「地址」；什么都不打时键盘上也列出它；补上后「待补关键词」和上面那句没了，打 dz 第一个是「北京市海淀区」。
 
 ### QU-58 [P1] [共用] 快速输入和 Unicode 输入不会同时开着
 - **前提**：B0；**长按数字键** 设为 Unicode 输入。
@@ -248,3 +266,19 @@
 - **预期**：提示已存，列表里有它。
 - **JVM**：`QuickPhraseManagerTest.aPhraseIsSavedThoughWhenItWasUsedIsNot`；设备上不跑。
 - **鸿蒙**：harness `BoardsHarness/aPhraseIsSavedThoughWhenItWasUsedIsNot`。
+
+### QU-340 [P1] 用变量的短语和快速输入：怎么选都打出那一刻的值
+- **前提**：B0；自定义短语 `sj` = `$fullhour:$minute:$second`，勾 **使用变量**，排第 1；快速输入 `hy` 内容 `$month月$day日 周会` 勾上，`mb` 内容 `$month` 不勾。
+- **操作**：拼音打 `sj`，过几秒按空格；再打一次，过几秒点候选；再打一次，过几秒按句号。然后 **重复上屏**、**撤销**。快速输入里选 `hy` 和 `mb`。
+- **预期**：每次打出的都是按下那一刻的时分秒，不是刚列出来时的；重复上屏打的、撤销退掉的就是上次真正打出的那串字。`hy` 打出今天的日期，`mb` 打出 `$month`。长按 `hy` 点 **复制**，粘出来的也是日期，不是 `$month月$day日`。
+- **JVM**：`cargo test`：`a_candidate_of_variables_says_and_types_the_moments_value_however_it_is_picked`、`a_phrase_of_variables_is_typed_and_told_as_at_the_pick`、`a_tables_phrase_of_variables_is_typed_as_at_the_pick`；`QuickPhraseKeyboardUatTest.aPhraseOfVariablesIsCopiedAsItIsNow`。
+- **鸿蒙**：harness `VariablesHarness/aPickOfVariablesTypesThatMoments`。
+- **iOS**：harness 测试 testACandidateKeepsItsRoomAndTypesTheMoments、testAHeldPhraseIsCopiedAsItIsThen。
+
+### QU-341 [P1] 候选栏、快速输入列表里的时间在原位走
+- **前提**：QU-340 的短语和条目；快速输入开着「列表」。
+- **操作**：打 `sj` 不选，看候选几秒；展开候选再看；点它旁边的候选。打开快速输入的列表，看 `hy` 那一行。
+- **预期**：只有那一格的字在变，格子的宽度、旁边候选的位置、次序都不变，点旁边的打出旁边的；列表里写今天的日期，没勾的写 `$month`。
+- **JVM**：`VariablesKeptCurrentUatTest.aCandidateTurnsInItsPlace`；Rust `quick_inputs_entry_of_variables_is_listed_and_typed_as_now_and_one_without_the_tick_as_it_is`。
+- **鸿蒙**：harness `VariablesHarness/quickInputKeepsItsTickAndFillsIn`。
+- **iOS**：harness 测试 testACandidateKeepsItsRoomAndTypesTheMoments、testTheListsRowsTurn。

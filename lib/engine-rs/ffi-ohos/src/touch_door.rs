@@ -111,6 +111,8 @@ pub struct TouchAct {
     pub path: Option<Vec<f64>>,
     pub centres: Option<Vec<f64>>,
     pub disabled: Option<Vec<i32>>,
+    /// A "bubble-text"'s of variables.
+    pub template: Option<String>,
 }
 
 /// A screen reader's action on a key: its swipe `way` (0 up, 1 down, 2 left, 3 right) and the words it is offered by.
@@ -145,6 +147,7 @@ fn told((key, act): (u32, Act)) -> TouchAct {
         Act::BubbleFirst => n("bubble-first", 0),
         Act::BubbleCommand(command) => text("bubble-command", command.into()),
         Act::BubbleText(t) => text("bubble-text", t),
+        Act::BubbleVariables { text: t, template } => TouchAct { template: Some(template), ..text("bubble-text", t) },
         Act::BubbleGone => n("bubble-gone", 0),
         Act::Long => n("long", 0),
         Act::PopupMove(x, y) => at("popup-move", x, y),

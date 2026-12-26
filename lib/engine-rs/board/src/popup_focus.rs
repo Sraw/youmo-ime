@@ -4,11 +4,15 @@
 //! The popup key picked by how far the finger moved since the popup opened, not where it is (ime-core's `PopupFocus`): wide
 //! keys took a whole key's travel to move one. Past a row's ends it stays on the end key.
 
+use youmo_scene::engine::popups::EDIT;
 use youmo_scene::kt::round_int;
 
 const HYSTERESIS: f32 = 0.15;
 /// Less than one: a key's way.
 const STEP: f32 = 0.6;
+/// Of a key's height past the top row, a whole one: a flick up is not to open the settings. Nor is a finger brought onto a
+/// character as drawn, further than its step: the pencil is under the finger too.
+const PENCIL: f32 = 1.0;
 
 /// The pressed key's edge, in [PopupFocus::move_to]'s coordinates, past which nothing is picked.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -38,6 +42,9 @@ pub struct PopupFocus {
     start: (usize, usize),
     step: (f32, f32),
     cancel: Cancel,
+    /// The lower edge of the pencil over the top row ([EDIT]), in [move_to](Self::move_to)'s coordinates, and whether it is picked.
+    pencil: Option<f32>,
+    on_pencil: bool,
     row: usize,
     column: usize,
     /// The first point given, and how far down (or up) from it picks nothing.
@@ -48,7 +55,12 @@ impl PopupFocus {
     /// `start`: its row and column; `key`: a popup key's width and height.
     pub fn new(rows: Vec<Vec<i32>>, start: (usize, usize), key: (i32, i32), cancel: Cancel) -> Self {
         let step = (key.0 as f32 * STEP, key.1 as f32 * STEP);
-        Self { rows, start, step, cancel, row: start.0, column: start.1, from: None }
+        Self { rows, start, step, cancel, pencil: None, on_pencil: false, row: start.0, column: start.1, from: None }
+    }
+
+    /// With the pencil over its top row down to `edge`, picked wherever the finger is across.
+    pub fn with_pencil(self, edge: f32) -> Self {
+        Self { pencil: Some(edge), ..self }
     }
 
     /// The key picked by how far it is from the first point given here; None: cancelled.
@@ -59,6 +71,10 @@ impl PopupFocus {
         if gone > within {
             return None;
         }
+        let over_top = -dy / self.step.1 - (self.rows.len() - 1 - self.start.0) as f32;
+        let slack = if self.on_pencil { HYSTERESIS } else { 0.0 };
+        self.on_pencil =
+            self.pencil.is_some_and(|edge| over_top >= PENCIL / STEP - slack && y < edge + slack * self.step.1 / STEP);
         self.row = settle(self.row, self.start.0 as f32 - dy / self.step.1, self.rows.len());
         self.column = settle(self.column, self.start.1 as f32 + dx / self.step.0, self.rows[self.row].len());
         self.focused()
@@ -66,6 +82,9 @@ impl PopupFocus {
 
     /// The first one before any move; in a gap the nearest, the one toward the first focused on a tie.
     pub fn focused(&self) -> Option<i32> {
+        if self.on_pencil {
+            return Some(EDIT);
+        }
         let filled = self.rows[self.row].iter().enumerate().filter(|(_, slot)| **slot >= 0);
         filled.min_by_key(|(i, _)| (i.abs_diff(self.column), i.abs_diff(self.start.1))).map(|(_, slot)| *slot)
     }
