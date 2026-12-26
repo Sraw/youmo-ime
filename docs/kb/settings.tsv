@@ -249,6 +249,7 @@ VALUE	value:keyboard_style_landscape_list=0	普通		外观 › 大小 › 横屏
 VALUE	value:keyboard_style_landscape_list=1	分体		外观 › 大小 › 横屏键盘样式	分离键盘
 VALUE	value:keyboard_style_landscape_list=2	悬浮		外观 › 大小 › 横屏键盘样式	
 VALUE	value:keyboard_style_landscape_list=3	单手		外观 › 大小 › 横屏键盘样式	单手模式
+SETTING	pref:board_styles_page	每个键盘单独设置	26 键、九键这些各选普通或分体，不跟总的样式	外观 › 大小	
 SETTING	pref:landscape_under_cutout	横屏时铺到刘海下面	带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上	外观 › 大小	
 SETTING	pref:split_dock	分体时其他面板		外观 › 大小	
 VALUE	value:split_dock=Right	靠右		外观 › 大小 › 分体时其他面板	
