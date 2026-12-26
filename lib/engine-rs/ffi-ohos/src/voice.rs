@@ -40,6 +40,8 @@ const FUN_KEEP_MS: u64 = 60 * 1000;
 const LOAD_WAIT_MS: u64 = 30_000;
 /// `VoiceTap.QUIET_MS`: a forgotten talk does not listen on for good.
 const QUIET_MS: i64 = 60_000;
+/// A talk's thread at one thing so long is not coming back: as long as the run itself waits for the last of it.
+const HUNG_MS: i64 = 15_000;
 
 /// Milliseconds of one monotonic clock, the talk's and its events' alike.
 pub fn now_ms() -> i64 {
@@ -936,6 +938,14 @@ struct Talk {
     shows: usize,
     // none once the talk is over
     watch: Option<Watch>,
+    beat: Beat,
+}
+
+// when the talk's thread last got on with something, [now_ms]
+type Beat = Arc<std::sync::atomic::AtomicI64>;
+
+fn beats(beat: &Beat) {
+    beat.store(now_ms(), std::sync::atomic::Ordering::Relaxed);
 }
 
 /// What is kept between talks: the models with Fun's thread, a while after the last.
@@ -1031,6 +1041,7 @@ impl Talk {
         }
         let mut tick = now_ms() + TICK_MS;
         while !self.run.over() {
+            beats(&self.beat);
             let wait = Duration::from_millis((tick - now_ms()).max(0) as u64);
             match self.inbox.recv_timeout(wait) {
                 // no record position read on HarmonyOS yet: the tail counts from the read
@@ -1179,6 +1190,7 @@ impl Talk {
         while let Some(e) = events.pop_front() {
             for op in self.run.push(e) {
                 self.op(op, &mut events);
+                beats(&self.beat);
             }
         }
     }
@@ -1357,12 +1369,26 @@ struct TalkDoor {
     took: String,
     // the last of it left in the field as text, not sent: no caller says so yet, [PreviewWatch] knows gone and away alone
     left: bool,
+    beat: Beat,
 }
 
 impl TalkDoor {
     fn new(to: Sender<In>, from: Receiver<Out>, answers: Sender<(u64, Answer)>) -> Self {
         let (pcm, dropped, composed, took) = Default::default();
-        TalkDoor { to, from, answers, pcm, over: false, seen: 0, takes: 0, dropped, composed, took, left: false }
+        TalkDoor {
+            to,
+            from,
+            answers,
+            pcm,
+            over: false,
+            seen: 0,
+            takes: 0,
+            dropped,
+            composed,
+            took,
+            left: false,
+            beat: Beat::default(),
+        }
     }
 
     // [text] the talk ends on, without what the app took before the talk heard of it
@@ -1426,6 +1452,12 @@ impl Voice {
     /// none); empty when none was ended by a press.
     pub fn talked(&self, to_text: f64) -> String {
         self.talked.as_ref().map(|t| t.said(to_text)).unwrap_or_default()
+    }
+
+    /// The talk on hangs in a model's call: nothing told it is heard, and it would never end by itself.
+    pub fn hung(&self) -> bool {
+        let beat = |t: &TalkDoor| t.beat.load(std::sync::atomic::Ordering::Relaxed);
+        self.talk.as_ref().is_some_and(|t| !t.over && now_ms() - beat(t) >= HUNG_MS)
     }
 
     /// A talk is on.
@@ -1493,6 +1525,9 @@ impl Voice {
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let room = self.room;
+        let beat = Beat::default();
+        beats(&beat);
+        let heard = beat.clone();
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
             // silero, the base stream and the polish run here
             let _busy = crate::VoiceBusy::new();
@@ -1524,6 +1559,7 @@ impl Voice {
                 last_heard: now_ms(),
                 shows: 0,
                 watch: None,
+                beat: heard,
             };
             // as Android's door latches a panic: the talk ends as failed, the microphone closed, not left on
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| talk.run(first))).is_err() {
@@ -1541,7 +1577,7 @@ impl Voice {
             load_over(&self.shelf, id);
         }
         spawned?;
-        self.talk = Some(TalkDoor::new(to, from, answers));
+        self.talk = Some(TalkDoor { beat, ..TalkDoor::new(to, from, answers) });
         self.holding = hold.map(Holding::new);
         Ok(())
     }
@@ -2923,6 +2959,32 @@ mod tests {
         let turns = till_end_listening(&mut v);
         assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
         assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn a_talk_hangs_once_its_thread_has_not_got_on_for_15_s() {
+        let long_ago = |v: &Voice, ms: i64| {
+            v.talk.as_ref().unwrap().beat.store(now_ms() - ms, Ordering::SeqCst);
+        };
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        assert!(!v.hung());
+        v.begin(start(Engine::Base)).unwrap();
+        // its thread ticks on, with nothing told it
+        long_ago(&v, HUNG_MS);
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(!v.hung());
+        v.cancel();
+        // one with no thread at the other end
+        let (to, _inbox) = mpsc::channel();
+        let (_out, from) = mpsc::channel();
+        let (answers, _answered) = mpsc::channel();
+        v.talk = Some(TalkDoor::new(to, from, answers));
+        long_ago(&v, HUNG_MS - 5_000);
+        assert!(!v.hung());
+        long_ago(&v, HUNG_MS);
+        assert!(v.hung());
+        v.cancel();
+        assert!(!v.hung());
     }
 
     // @Uat("VO-96")

@@ -146,6 +146,9 @@ internal class DeviceVoiceModels(
     private var recording: AudioRecord? = null
     @Volatile
     private var micStopped = false
+    // the run asks nothing more of its reads
+    @Volatile
+    private var micDone = false
     @Volatile
     private var sink: VoiceSink? = null
     private val focus = audio?.let { VoiceFocus(it) { sink?.interrupted() } }
@@ -321,8 +324,19 @@ internal class DeviceVoiceModels(
         }
     }
 
-    // from here, not only on the capture thread: its own stop comes after a read that may not return
     override fun stopMicrophone() {
+        micDone = true
+        stopRecording()
+    }
+
+    override fun closeMicrophone() {
+        micStopped = true
+        // the main thread not waiting for the audio service
+        scope.launch { stopRecording() }
+    }
+
+    // from here, not only on the capture thread: its own stop comes after a read that may not return
+    private fun stopRecording() {
         micStopped = true
         recording?.let {
             try {
@@ -337,7 +351,7 @@ internal class DeviceVoiceModels(
     // silero kept past the stop: the run asks for the last windows' scores in the push that stops the microphone
     override fun vad(asks: List<RsVadAsk>): List<RsVadAnswer> = asks.map { ask ->
         RsVadAnswer(ask.forSilero.let(::speech), ask.odds?.let(::odds))
-    }.also { if (micStopped) letGoVads() }
+    }.also { if (micDone) letGoVads() }
 
     // a detector failing on a window is dropped from there (all kept), logged
     private fun speech(window: FloatArray): Boolean? {

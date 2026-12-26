@@ -879,6 +879,12 @@ impl Voice {
         self.inner.talking()
     }
 
+    /// The talk on hangs in a model's call and would never end by itself.
+    #[napi(catch_unwind)]
+    pub fn hung(&self) -> bool {
+        self.inner.hung()
+    }
+
     /// The field about to be let go (inputStop): the talk told to type what shows, and its turns up to that commit
     /// waited for here, a while at most, so they are written before the field goes (`VoiceSession.typeNow`). One turn
     /// "dropped" alone: the talk went with the field (held in the cancel zone), nothing of it typed.

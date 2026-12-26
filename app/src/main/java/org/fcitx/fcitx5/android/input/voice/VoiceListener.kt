@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.voice
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
@@ -27,6 +28,7 @@ import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -89,6 +91,15 @@ class VoiceListener(
     // under [pushLock]: a panicked run answers each push alike till closed, said once
     private var panicked = false
 
+    // the main thread's: the user or the system ended the talk; since then the run has not got on for so many ticks
+    private var ended = false
+    private val waited = AtomicInteger()
+    private val closeMicrophone = Runnable { models.closeMicrophone() }
+
+    // what a run given up answers, should it come back, is no one's
+    @Volatile
+    private var givenUp = false
+
     private val stats = Stats()
 
     /** The models load and the microphone opens; uptime ms of the press, [startedAt], for the log. */
@@ -98,7 +109,44 @@ class VoiceListener(
         models.startMicrophone(this)
     }
 
-    fun push(event: RsVoiceEvent) = serial { pushNow(event) }
+    /** The user's and the field's events from the main thread. */
+    fun push(event: RsVoiceEvent) {
+        when (event) {
+            is RsVoiceEvent.UserStop, is RsVoiceEvent.UserTypeShown -> {
+                ended = true
+                // its tail is over by then, however far behind the run is
+                main.postDelayed(closeMicrophone, MIC_MS)
+            }
+            is RsVoiceEvent.Interrupted, is RsVoiceEvent.UserCancel -> {
+                ended = true
+                models.closeMicrophone()
+            }
+            is RsVoiceEvent.Tick -> if (waited.incrementAndGet() >= HUNG_TICKS && ended) giveUp()
+            else -> Unit
+        }
+        // after: a run that answers at once has its StopMic take the closing back
+        serial { pushNow(event) }
+    }
+
+    // a model's call never coming back holds the run, its own give-up with it: what was heard typed without it
+    private fun giveUp() {
+        ended = false
+        givenUp = true
+        Timber.w("voice: the run hung, the talk ended without it")
+        val (before, kept) = synchronized(uiLock) { (ui.toList() to keptNow(false)).also { ui.clear() } }
+        serial { pushNow(RsVoiceEvent.UserCancel) }
+        val message = if (kept == null) RsMessage.RecognitionFailed else RsMessage.CutShort
+        for (op in before + listOfNotNull(kept) + RsVoiceOp.Stop(message)) out.apply(op)
+    }
+
+    // under [uiLock]: what leaving would type after the ops in [ui], the run not asked; [refused]: another field, or a password
+    private fun keptNow(refused: Boolean): RsVoiceOp.Commit? = when {
+        takes.all { it == RsTaken.AWAY } -> leaving?.let { RsVoiceOp.Commit(it) }
+        // settled and not shown: another field is handed them late, by the run
+        !refused && unseenTyped.isNotEmpty() -> overtaken(leaving.orEmpty())
+        // it may still hold what the app took
+        else -> null
+    }
 
     /**
      * The app did [how] with what composes. Left or gone, what was answered before the run hears of it is not done: it
@@ -157,16 +205,11 @@ class VoiceListener(
      */
     fun leave(field: RsVoiceEvent.FieldInfo): Leave {
         val refused = !field.sameField || field.password
+        models.closeMicrophone()
         if (!pushLock.tryLock(LEAVE_WAIT_MS, TimeUnit.MILLISECONDS)) {
             Timber.w("voice leave: the run busy, told later")
             val (before, kept) = synchronized(uiLock) {
-                val kept = when {
-                    takes.all { it == RsTaken.AWAY } -> leaving?.let { RsVoiceOp.Commit(it) }
-                    // settled and not shown: another field is handed them late, by the run
-                    !refused && unseenTyped.isNotEmpty() -> overtaken(leaving.orEmpty())
-                    // it may still hold what the app took
-                    else -> null
-                }
+                val kept = keptNow(refused)
                 (ui.toList() to kept).also { ui.clear() }
             }
             // read before the run is told of the field, for which it has none
@@ -241,6 +284,7 @@ class VoiceListener(
         try {
             while (true) {
                 val task = tasks.poll() ?: break
+                waited.set(0)
                 try {
                     task()
                 } catch (e: Throwable) {
@@ -267,7 +311,10 @@ class VoiceListener(
         var next = first
         while (true) {
             val ops = pushLock.withLock { if (closed) null else next()?.let(::pushed) } ?: return
-            for (op in ops) runOp(op, pending)
+            for (op in ops) {
+                runOp(op, pending)
+                waited.set(0)
+            }
             next = { pending.removeFirstOrNull() }
         }
     }
@@ -287,7 +334,7 @@ class VoiceListener(
             // a Fun call under way would hold the models' release till it returned on its own
             listOfNotNull(RsVoiceOp.StopMic, RsVoiceOp.AbortFun, kept?.let { RsVoiceOp.Commit(it) }, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
         }
-        val shown = ops.filter(::forMain)
+        val shown = if (givenUp) emptyList() else ops.filter(::forMain)
         // the sound's pushes change what leaving would type only through what they answer; the app taking the text
         // (Taken) and the field (FieldInfo) change it with nothing answered
         val changed = (event !is RsVoiceEvent.Pcm && event !is RsVoiceEvent.Vad) ||
@@ -354,6 +401,7 @@ class VoiceListener(
             is RsVoiceOp.AbortFun -> models.abortFun()
             is RsVoiceOp.RunTagger -> pending += RsVoiceEvent.Tagged(models.tag(op.text.toIntArray()))
             is RsVoiceOp.StopMic -> {
+                main.removeCallbacks(closeMicrophone)
                 models.stopMicrophone()
                 if (stats.capturedAt == 0L) stats.capturedAt = clock()
             }
@@ -508,6 +556,14 @@ class VoiceListener(
         val THREAD: Executor = Executors.newSingleThreadExecutor { Thread(it, "voice-run").apply { isDaemon = true } }
 
         private const val LEAVE_WAIT_MS = 250L
+
+        /** After a lift, as long as the run itself waits for the tail's reads (youmo-voice's GIVE_UP_MS). */
+        @VisibleForTesting
+        internal const val MIC_MS = 1000L
+
+        /** 15 s of the session's ticks, as the run's give-up; ticks, so a process stopped a while is not taken for hung. */
+        @VisibleForTesting
+        internal const val HUNG_TICKS = 300
         private const val HOT_KEPT = 4096
         private const val NS_PER_US = 1_000L
         private const val MEDIAN = 0.5

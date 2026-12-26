@@ -63,6 +63,10 @@ class VoiceListenerTest {
         override fun stopMicrophone() {
             micStops++
         }
+        var micCloses = 0
+        override fun closeMicrophone() {
+            micCloses++
+        }
         // what the recognizer decodes next, on the next sound fed
         val decoded = ArrayDeque<RsVoiceEvent>()
         override fun vad(asks: List<RsVadAsk>) = asks.map { ask ->
@@ -70,7 +74,12 @@ class VoiceListenerTest {
             val loud = ask.forSilero.any { it != 0f }
             RsVadAnswer(loud, ask.odds?.let { if (loud) SPEECH_ODDS else 0f })
         }
-        override fun feed(samples: FloatArray) = decoded.toList().also { decoded.clear() }
+        @Volatile
+        var onFeed = {}
+        override fun feed(samples: FloatArray): List<RsVoiceEvent> {
+            onFeed()
+            return decoded.toList().also { decoded.clear() }
+        }
         override fun finish(padding: Int) = emptyList<RsVoiceEvent>()
         override fun tag(text: IntArray): RsLabels? = null
         override fun decodeFun(call: RsFunCall, sink: VoiceSink) = Unit
@@ -188,6 +197,95 @@ class VoiceListenerTest {
             assertTrue("cut by what the app took", listener.overtaken)
             assertTrue("$shown", shown.last() is RsVoiceOp.Stop)
         }
+    }
+
+    /** A talk whose recognizer's next call does not return till [body] is done, [heard] shown before it. */
+    private fun stuck(heard: String?, body: (VoiceListener, Models, () -> Unit) -> Unit) {
+        val called = CountDownLatch(1)
+        val back = CountDownLatch(1)
+        val pushes = Executors.newSingleThreadExecutor()
+        val models = Models()
+        val listener = VoiceListener(run, models, out, timed = false, pushes, Handler(Looper.getMainLooper())) { 0L }
+        try {
+            listener.push(FIELD)
+            listener.push(RsVoiceEvent.Loaded(baseLoaded))
+            heard?.let { heard(models, listener, RsVoiceEvent.Partial(it)) }
+            pushes.submit {}.get(WAIT_S, TimeUnit.SECONDS)
+            shadowOf(Looper.getMainLooper()).idle()
+            models.onFeed = {
+                called.countDown()
+                back.await(WAIT_S, TimeUnit.SECONDS)
+            }
+            listener.pcm(FloatArray(BLOCK), 0L, 0L, 0L)
+            assertTrue("the recognizer asked", called.await(WAIT_S, TimeUnit.SECONDS))
+            body(listener, models) {
+                back.countDown()
+                repeat(3) { pushes.submit {}.get(WAIT_S, TimeUnit.SECONDS) }
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+        } finally {
+            back.countDown()
+            pushes.shutdown()
+            pushes.awaitTermination(WAIT_S, TimeUnit.SECONDS)
+        }
+    }
+
+    @Test
+    fun theMicrophoneClosesWithoutTheRunASecondAfterTheLift() = stuck("明天") { listener, models, _ ->
+        listener.push(RsVoiceEvent.UserStop(0L))
+        shadowOf(Looper.getMainLooper()).idleFor(VoiceListener.MIC_MS - 1, TimeUnit.MILLISECONDS)
+        assertEquals("the tail is heard", 0, models.micCloses)
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
+        assertEquals(1, models.micCloses)
+        assertEquals("the run has not come to it", 0, models.micStops)
+    }
+
+    @Test
+    fun theMicrophoneClosesAtOnceWhereNoTailIsHeard() {
+        val ends = listOf<(VoiceListener) -> Unit>(
+            { it.push(RsVoiceEvent.UserCancel) }, { it.push(RsVoiceEvent.Interrupted(0L)) }, { it.leave(FIELD) },
+        )
+        for (end in ends) RustVoiceRun(config, Language, jni = false).use { run ->
+            val models = Models()
+            // a thread that never comes to it
+            val listener = VoiceListener(run, models, out, timed = false, {}, Handler(Looper.getMainLooper())) { 0L }
+            end(listener)
+            assertEquals(1, models.micCloses)
+        }
+    }
+
+    @Test
+    fun aRunThatHangsAfterTheStopIsGivenUpWithWhatWasHeardTypedOnce() = stuck("明天") { listener, _, comesBack ->
+        // hung while listened to: the user has not ended it
+        repeat(VoiceListener.HUNG_TICKS) { listener.push(RsVoiceEvent.Tick(0L)) }
+        assertTrue("$shown", shown.none { it is RsVoiceOp.Commit || it is RsVoiceOp.Stop })
+        listener.push(RsVoiceEvent.UserTypeShown(0L))
+        listener.push(RsVoiceEvent.Tick(0L))
+        fun ended() = shown.filter { it is RsVoiceOp.Commit || it is RsVoiceOp.Stop }
+        val given = listOf(RsVoiceOp.Commit("明天"), RsVoiceOp.Stop(RsMessage.CutShort))
+        assertEquals(given, ended())
+        listener.push(RsVoiceEvent.Tick(0L))
+        assertEquals("once", given, ended())
+        shown.clear()
+        comesBack()
+        assertEquals("what it answers is no one's", emptyList<RsVoiceOp>(), shown)
+    }
+
+    @Test
+    fun aRunHungWithNothingHeardSaysRecognizingFailed() = stuck(null) { listener, _, _ ->
+        listener.push(RsVoiceEvent.UserStop(0L))
+        repeat(VoiceListener.HUNG_TICKS) { listener.push(RsVoiceEvent.Tick(0L)) }
+        assertEquals(listOf(RsVoiceOp.Stop(RsMessage.RecognitionFailed)), shown.filter { it is RsVoiceOp.Commit || it is RsVoiceOp.Stop })
+    }
+
+    @Test
+    fun aRunThatGetsOnIsNotGivenUpHoweverManyTicks() {
+        val listener = listener(Models())
+        listener.push(FIELD)
+        listener.push(RsVoiceEvent.UserStop(0L))
+        repeat(2 * VoiceListener.HUNG_TICKS) { listener.push(RsVoiceEvent.Tick(0L)) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("$shown", shown.none { it is RsVoiceOp.Stop })
     }
 
     // the run busy past the leave's wait, not told of either: once, not again as it answers

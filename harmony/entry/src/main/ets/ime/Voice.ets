@@ -17,6 +17,7 @@ import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { VoiceLost } from './VoiceLost';
 import { heatNow, powerModeNow, VoiceHeat } from './VoiceHeat';
+import { VoiceStopped } from './VoiceStopped';
 import { VoiceWait } from './VoiceWait';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
@@ -85,6 +86,7 @@ class VoiceInput {
   private typedAt: number = 0;
   private lost: VoiceLost = new VoiceLost();
   private wait: VoiceWait = new VoiceWait();
+  private stopped: VoiceStopped = new VoiceStopped();
   private readonly heat: VoiceHeat = new VoiceHeat();
   private desk: SpeedDesk = new SpeedDesk();
 
@@ -116,6 +118,7 @@ class VoiceInput {
     if (this.beganAt > 0 && this.stoppedAt === 0) {
       this.stoppedAt = Date.now();
       this.endedBy = by;
+      this.stopped.began(() => this.closeMicrophone(), () => this.voice?.hung() ?? false, () => this.giveUp());
     }
   }
 
@@ -282,6 +285,16 @@ class VoiceInput {
       this.ended('');
     }
     this.lost.leaving = false;
+  }
+
+  // what shows is typed without the talk, which would never answer
+  private giveUp(): void {
+    hilog.warn(DOMAIN, TAG, 'voice: the talk hung, ended without it');
+    this.leave(true);
+    if (this.talking()) {
+      this.voice?.cancel();
+      this.ended('');
+    }
   }
 
   /** The system is short of memory: the models kept for the next talk go now. */
@@ -530,6 +543,7 @@ class VoiceInput {
       capturer.on('audioInterrupt', (e: audio.InterruptEvent) => {
         if (opening === this.opening &&
           (e.hintType === audio.InterruptHint.INTERRUPT_HINT_PAUSE || e.hintType === audio.InterruptHint.INTERRUPT_HINT_STOP)) {
+          this.stopping('停下');
           voice.press('interrupted');
         }
       });
@@ -590,6 +604,7 @@ class VoiceInput {
   // the layer gone and the microphone closed, [said] on the notice bar; of what a hidden keyboard cannot say only the
   // field left is kept for the next
   private ended(said: string): void {
+    this.stopped.over();
     this.heat.close();
     this.closeMicrophone();
     if (this.wait.over()) {
