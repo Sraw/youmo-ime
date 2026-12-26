@@ -927,7 +927,7 @@
 ### KB-130 [P2] 主题给候选设了圆角和内缩时，底色跟主题的形状
 - **前提**：JVM。
 - **操作**：主题的 `candidate` 写 `radius="50%" inset="6dp 2dp"`，`candidate:first` 不写 `fill`。
-- **预期**：开着 **首选加底色** 时，第一个候选的底色是主题的胶囊形状、内缩 6dp 2dp，不是 App 自己的 8dp 圆角。画法和网页主题制作的候选栏预览是同一份 `BarSample`（预览照默认不垫这块底）。
+- **预期**：开着 **首选加底色** 时，第一个候选的底色是主题的胶囊形状、内缩 6dp 2dp，不是 App 自己的 8dp 圆角。画法和网页主题制作的候选栏预览（Rust 的 `bar_sample.rs`）由快照对齐（预览照默认不垫这块底）。
 - **JVM**：keyboard-scene `BarLookTest.theBlockTakesTheCandidatesOwnShape`、`.theSampleBarDrawsTheBlock`。
 
 ### KB-131 [P2] 实体键盘的浮动候选窗：高亮的就是空格会上屏的那个，不另画底色
@@ -948,42 +948,36 @@
 ## 快捷键显示成文字
 
 ### KB-119 [P1] 快捷键勾「显示成文字」：键上画命令的短名，不画图标
-<!-- dev/design/070-swipe-text -->
 - **前提**：B0；**按键 → 按键字符和快捷键** 里点 c，**下滑** 卡片（命令：复制）勾上 **显示成文字**，确定；同样给 v（粘贴）、z（撤销）、x（剪切）、a（全选）的下滑勾上；**九键** 卡片里 2（复制）、8（粘贴）的下滑也勾上。
 - **操作**：回测试页看全键盘；换成九键看 2、8、9；**外观 → 大小与样式** 的 **键盘高度** 选「紧凑」再看全键盘。
 - **预期**：c、v、z、x、a 的左上角（**滑动图标位置** 里下滑的默认）画「复制」「粘贴」「撤销」「剪切」「全选」，颜色、字体和别的快捷键一样，不再画图标；九键 2、8 画「复制」「粘贴」；没勾的键（全键盘的 y、九键的 9）照旧画图标。字清楚，不和字母、右上的小字叠在一起；紧凑时字小一号，放不下的画回图标。下滑照样复制、粘贴。
 - **JVM**：`CommandTextMarksUatTest.aCommandSetAsTextDrawsItsNameTheOthersTheirIcons`（c 画「复制」没有图标、q 设了粘贴画「粘贴」、没设的 v 照旧画图标）；keyboard-scene `CommandTextMarksTest.aCommandsNameIsDrawnWhereItsIconWas`；设备上 `uat.py run KB-119` 截全键盘、九键、紧凑三张图看字清不清楚、叠没叠。
 
 ### KB-120 [P2] 短名放不下：画回这个命令的图标
-<!-- dev/design/070-swipe-text -->
 - **前提**：B0；q 的下滑设成 **选输入法**、勾 **显示成文字**；**键盘高度** 紧凑，**滑动图标位置** 的下滑选底部，键盘样式单手。
 - **操作**：回测试页看 q；再到 **按键字符和快捷键** 点 q 看下滑卡片最下面。
 - **预期**：画不下「输入法」时画选输入法的图标（不是「短文字」的两条线），不挪到别的角；卡片下面写「画不下，键上显示为图标」。短名要压到不足原宽 65% 时也画图标：悬浮键盘上的「输入法」、界面英文时单手键盘上的「Paste」（标准键盘上这两个照样画字）。
 - **JVM**：keyboard-scene `CommandTextMarksTest.aNameWithNoRoomIsTheCommandsIcon`（放不下的名字画成命令自己的图标，fate 是 Sign）、`CommandTextMarksTest.aNameSqueezedPastReadingIsTheCommandsIcon`；app `CommandTextMarksUatTest.aNameSqueezedPastReadingIsTheCommandsIcon`、`CommandTextMarksUatTest.aChineseNameSqueezedPastReadingIsTheIconToo`（Roboto 量）；设备上不跑。
 
 ### KB-121 [P1] 所有命令都显示成文字：哪个键盘、哪种位置都不叠
-<!-- dev/design/070-swipe-text -->
 - **前提**：B0；所有键（字母键的快捷键、退格的清除和恢复、空格的编辑菜单）的命令槽都勾 **显示成文字**，q、w 的下滑再设成 **选输入法**、**选中至文首** 并勾上。
 - **操作**：两个图标位置走遍所有能选的组合，每种键盘（全键盘、九键、14/18 键、双拼九键、乱序17、英文九键、大千、注音九键、五笔、数字键盘、符号页）在标准、紧凑、悬浮、单手、紧凑单手、横屏、横屏紧凑下看。
 - **预期**：没有一个键上两样东西叠在一起（字母、小字、短名、图标）；放不下时键角小字让给短名（你设的先画，和设成文字的槽一样），能放下时不让；竖屏让出的不超过当时量的处数，横屏一处不让。
 - **JVM**：`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingUpright`、`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingTurned`（和 KB-67 同一套量法）；设备上不跑。
 
 ### KB-122 [P2] 功能键也能显示成文字
-<!-- dev/design/070-swipe-text -->
 - **前提**：B0；**按键字符和快捷键 → 功能键** 点退格，**上滑**（清除）勾 **显示成文字**。
 - **操作**：回测试页看退格键。
 - **预期**：退格右上画「清除」，左上照旧是恢复的图标（没勾）；上滑照样清除。
 - **JVM**：`CommandTextMarksUatTest.aFunctionKeysCommandAsTextToo`；设备上不跑。
 
 ### KB-123 [P2] 九键的命令也能显示成文字
-<!-- dev/design/070-swipe-text -->
 - **前提**：B0-九键；**按键字符和快捷键 → 九键** 点 2，**下滑**（复制）勾 **显示成文字**。
 - **操作**：回测试页看 2。
 - **预期**：2 上画「复制」，没有复制的图标。
 - **JVM**：`CommandTextMarksUatTest.theNineKeysDrawTheNameToo`；设备上的样子见 KB-119。
 
 ### KB-141 [P1] 别名（显示为）像自带短名一样画：命令的、文字的
-<!-- dev/design/070-cmd-label -->
 - **前提**：B0；**按键字符和快捷键** 里 c 的 **下滑**（复制）勾 **显示成文字**，**显示为** 写「Copy」；x 的下滑（剪切）勾上、写「剪下来」；v 的下滑（粘贴）勾上、写「打开剪贴板」；m 的下滑选 **文字**，写「电子邮件」，**显示为** 写「邮箱」；z 的下滑（撤销）勾上、不写。
 - **操作**：回测试页看 c、x、v、m、z；按住 c 往下滑过阈值别松手看气泡，松手；按住 m 往下滑看气泡，松手；开着读屏时摸 c、m。
 - **预期**：c 左上画整个「Copy」，x 画整个「剪下来」（地方不够时压窄一点，不截），v 画「打开…」（太长：前两个字加「…」），m 画「邮箱」（不是「电子…」），z 画自带的「撤销」；都没有图标；颜色、字体和快捷键一样，不和字母、右上的小字叠。滑 c 时气泡写「复制」，下滑照样复制；滑 m 时气泡是整段文字，打出「电子邮件」；读屏念「复制」和整段文字，不念别名。功能键、九键上的别名也照这样画。
