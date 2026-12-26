@@ -3,7 +3,7 @@
 use crate::common_words::common_words_text;
 use crate::menu::{MenuLine, TABLES, WORDS};
 use crate::touch::{KeyBox, Tap};
-use crate::typist::{ItemList, Key, Reply, Typist, UserList};
+use crate::typist::{ItemList, Key, Reply, Typist, UserList, list_merged};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -161,6 +161,25 @@ fn a_phrase_and_a_common_word_are_deleted_from_the_held_candidate() {
     assert_eq!(rows[0], (UserList::Phrases, "dz,1=北京\nyx,1=邮箱\n".into(), "yx,1=邮箱\n".into()));
     assert_eq!((rows[1].0, &rows[1].1), (UserList::CommonWords, &common));
     assert!(!rows[1].2.contains('米') && rows[1].2.contains('糸'), "{}", rows[1].2);
+}
+
+// @Uat("WD-43")
+#[test]
+fn a_built_in_date_is_turned_off_in_a_file_that_was_not_there() {
+    let mut t = open("menu-built-in", None);
+    let saved: Arc<Mutex<Vec<(String, String)>>> = Arc::default();
+    let to = saved.clone();
+    t.keep_lists(Some(Box::new(move |_, was, now| {
+        to.lock().unwrap().push((was.into(), now.into()));
+        Ok(())
+    })));
+    let shown = typed(&mut t, "xq").candidates;
+    let at = shown.iter().position(|c| c.starts_with("星期")).unwrap_or_else(|| panic!("{shown:?}"));
+    let id = line(&t.menu(at as i32, &shown[at], true, true).unwrap(), "从自定义短语中删除").id;
+    t.menu_act(id).unwrap();
+    let off = "xq,-2=#星期$weekday_cn\nxq,3=#周$weekday_cn\n";
+    assert_eq!(*saved.lock().unwrap(), [(String::new(), off.to_string())]);
+    assert_eq!(list_merged(UserList::Phrases, "", off, "").unwrap(), off);
 }
 
 // @Uat("WD-43")
@@ -477,6 +496,34 @@ fn a_word_typed_where_the_field_is_not_surely_the_same_is_only_used() {
         f.backspace(t);
     };
     assert_eq!(corrected("moved-elsewhere", elsewhere), "乴义");
+}
+
+// @Uat("PY-64")
+#[test]
+fn a_word_typed_over_a_selection_and_deleted_is_not_used() {
+    let mut t = open("over-selection", None);
+    for _ in 0..3 {
+        t.field("甲", Some(""), false, true, true).unwrap();
+        t.field("甲", Some(""), true, false, true).unwrap();
+        let mut f = Shown { before: "甲".into(), after: String::new() };
+        f.pick(&mut t, "nh", "乭义");
+        t.drop_predictions().unwrap();
+        // no field told: the keyboard's own write
+        f.backspace(&mut t);
+        f.backspace(&mut t);
+        t.reset().unwrap();
+    }
+    t.field("甲", Some(""), false, true, true).unwrap();
+    assert_eq!(typed(&mut t, "nh").candidates[0], "乴义");
+}
+
+// @Uat("PY-64")
+#[test]
+fn only_the_first_backspace_takes_a_selection() {
+    let mut t = open("selection-once", None);
+    t.field("甲", Some(""), true, false, true).unwrap();
+    assert!(t.key(Key::Backspace, true).unwrap().handed_back);
+    assert!(!t.selected);
 }
 
 #[test]

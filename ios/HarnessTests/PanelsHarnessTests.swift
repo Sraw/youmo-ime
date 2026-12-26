@@ -224,6 +224,51 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertFalse(candidate("上海市").exists)
     }
 
+    // 他, then dl's second candidate and 吗, and [back] done to them twice: whether dl gives that one first after 他 then
+    private func learnt(hidden: Bool = false, _ back: (String) -> Void) -> Bool {
+        var word = ""
+        for n in 0..<2 {
+            h.otherField(text: "他") { $0.hidesAfter = hidden }
+            h.advance(0.6)
+            type("dl")
+            if n == 0 { word = app.buttons["cand-1"].label }
+            candidate(word).tap()
+            type("ma")
+            candidate("吗").tap()
+            h.advance(0.6)
+            back(word)
+        }
+        h.otherField(text: "他") { $0.hidesAfter = false }
+        type("dl")
+        return app.buttons["cand-0"].label == word
+    }
+
+    private func moves(_ f: () -> Void) {
+        f()
+        h.settle()
+        h.advance(0.3)
+    }
+
+    // @Uat("PY-64")
+    func testWhatFollowsNotShownIsNotTakenForDeleted() throws {
+        try launch()
+        XCTAssertTrue(learnt(hidden: true) { _ in
+            moves { h.proxy.tapCursor(at: 1) }
+            type("d")
+            app.buttons["key-backspace"].tap()
+        })
+    }
+
+    // @Uat("PY-64")
+    func testBackspacesAfterASelectionsAreCounted() throws {
+        try launch()
+        XCTAssertFalse(learnt { word in
+            moves { h.proxy.select(NSRange(location: 1 + word.utf16.count, length: 1)) }
+            for _ in 0...word.count { app.buttons["key-backspace"].tap() }
+            XCTAssertEqual(h.proxy.text, "他")
+        })
+    }
+
     // @Uat("PY-64")
     func testAWordGoneBackToAndTypedAgainIsLearnedAsChosenThere() throws {
         try launch()

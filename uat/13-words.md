@@ -432,8 +432,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：「糸」的长按菜单里有 **从常用词中删除**，选后提示「已从常用词中删除「糸」」；再打 mzp 时前面只有「米」，没有「糸」；常用词页那行是「米字旁 → 米」；页上改过、存过以后「糸」也没有回来。
 - **JVM**：`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删掉的替换项页上照删、页上再改不放回）、ime-core `LearningMenuTest.theDeleteIsNamedByWhatTheWordIs`（菜单项「从常用词中删除」）；长按菜单和提示在设备上手工看。
 - **iOS、鸿蒙**：一样，自定义短语上是 **从自定义短语中删除**；密码框里不出菜单。App 的页面开着时键盘删了一个，在页面上再改别的，提示「刚在别处改过，再改一次」，不放回去。iPhone 没开「允许完全访问」时，点了只说「没开「允许完全访问」，键盘改不了自定义短语和常用词：在 App 里删」，词还在。
-- **共用**：Rust `a_phrase_and_a_common_word_are_deleted_from_the_held_candidate`、`no_line_takes_a_phrase_out_in_a_field_that_keeps_nothing`、`what_the_keyboard_deletes_goes_from_the_file_as_the_page_left_it_since`、`a_page_does_not_write_over_what_the_keyboard_deleted_since`。
-- **鸿蒙**：harness `CommonHarness/aHeldPhraseOrCommonWordIsDeletedFromItsList`；单测 `a_list_the_keyboard_deleted_from_is_read_again_in_the_app_and_the_keyboard`、`a_list_written_over_as_its_page_read_it_or_not_at_all`。
+- **共用**：Rust `a_phrase_and_a_common_word_are_deleted_from_the_held_candidate`、`no_line_takes_a_phrase_out_in_a_field_that_keeps_nothing`、`what_the_keyboard_deletes_goes_from_the_file_as_the_page_left_it_since`、`a_page_does_not_write_over_what_the_keyboard_deleted_since`、`with_no_file_yet_what_was_read_elsewhere_is_kept_whole`、`a_built_in_date_is_turned_off_in_a_file_that_was_not_there`（从没在 App 里存过短语时，先删自带的日期时间）。
+- **鸿蒙**：harness `CommonHarness/aHeldPhraseOrCommonWordIsDeletedFromItsList`、`CommonHarness/aBuiltInDateDeletedFirstStaysDeletedAndTheAppSavesOverIt`；单测 `a_built_in_phrase_deleted_before_the_app_saved_any_is_read_and_saved_over`、`phrases_of_the_old_key_the_keyboard_deleted_from_are_not_moved_back`、`a_list_the_keyboard_deleted_from_is_read_again_in_the_app_and_the_keyboard`、`a_list_written_over_as_its_page_read_it_or_not_at_all`。
 - **iOS**：PanelsHarnessTests.testAHeldPhraseOrCommonWordIsDeletedFromItsList、FullAccessHarnessTests.testAListIsNotChangedWithoutFullAccess。
 
 ### WD-44 [P1] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉

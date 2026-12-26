@@ -1398,10 +1398,10 @@ export class SettingsStore {
     return s;
   }
 
-  // [file]'s text at generation [gen] (0: [old], its preferences key's); undefined where it does not read, which
-  // is not kept, so the next read tries again
+  // [file]'s text at generation [gen] (0: [old], its preferences key's, but for the phrases the keyboard wrote first, a
+  // built-in one deleted there); undefined where it does not read, which is not kept, so the next read tries again
   private text(file: TextFile, gen: number, old: string): string | undefined {
-    if (gen === 0) {
+    if (gen === 0 && (file !== PHRASES_FILE || !this.data.ready() || this.gone(file))) {
       return old;
     }
     const last = this.texts.get(file.file);
@@ -1438,7 +1438,7 @@ export class SettingsStore {
   // whether [file] is not there at all, rather than not readable for now
   private gone(file: TextFile): boolean {
     try {
-      this.data.read(file.file);
+      this.data.stamp(file.file);
       return false;
     } catch (e) {
       return noFile(e as Error, () => this.data.probe());
@@ -1473,7 +1473,9 @@ export class SettingsStore {
         return Promise.resolve();
       }
       const gen = own(mine.gen, 0);
-      return typeof gen === 'number' && gen > 0 ? this.files.put(this.own(), grouped ? GROUP : undefined, mine.key, '') :
+      // the keyboard's deletion made the phrases' file of the old key's
+      const newer = mine === PHRASES_FILE && !this.gone(mine);
+      return newer || typeof gen === 'number' && gen > 0 ? this.files.put(this.own(), grouped ? GROUP : undefined, mine.key, '') :
         this.put(mine.key, old);
     });
   }

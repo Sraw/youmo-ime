@@ -9,12 +9,12 @@ import { Box, KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { nineSliceCut } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
-import { MenuLine, SceneBarLook, keyStyle, windowScenes } from 'libyoumo_ohos.so';
+import { MenuLine, SceneBarLook, keyStyle, putList, windowScenes } from 'libyoumo_ohos.so';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { Credit, creditsOf } from '../../../main/ets/common/Credits';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { COMMON_WORDS } from '../../../main/ets/common/CommonWords';
-import { PHRASES, phraseTyped } from '../../../main/ets/common/Phrases';
+import { PHRASES, phraseTyped, putOver } from '../../../main/ets/common/Phrases';
 import { AUTO_PAIRS, ENGLISH_AUTO_CAPS, SPACE_MOVES } from '../../../main/ets/common/Settings';
 
 const UP = -1.5;
@@ -371,6 +371,35 @@ export default function commonHarnessTest() {
       expect(seen.join()).assertEqual('已从自定义短语中删除「上海市」 false false,已从常用词中删除「糸」 false false,false');
       expect(s.phrases).assertEqual('yx,1=邮箱\n');
       expect(s.commonWords).assertEqual("# youmo-common-words 1\n米字旁[mi'zi'pang]\t米\n");
+    }));
+
+    // @Uat("WD-43")
+    it('aBuiltInDateDeletedFirstStaysDeletedAndTheAppSavesOverIt', 0, async () => harnessCase('CommonHarness/aBuiltInDateDeletedFirstStaysDeletedAndTheAppSavesOverIt', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      h.type('xq');
+      const dates = Typing.shown.candidates.slice();
+      let gone = '';
+      for (const word of dates.slice(0, 10)) {
+        const line = Typing.menu(dates.indexOf(word), word, false).find((l: MenuLine) => l.label === '从自定义短语中删除');
+        if (line !== undefined) {
+          gone = word;
+          Typing.menuAct(line.id);
+          break;
+        }
+      }
+      h.settle();
+      taps(h, ['backspace', 'backspace']);
+      const read = h.store().read().phrases;
+      const next = `${read}yx,1=邮箱\n`;
+      await h.store().put(PHRASES, next, (home: string) => putOver(putList(`${home}/host`, false, read, next)));
+      h.switchField(new FakeField());
+      h.type('xq');
+      const back = Typing.shown.candidates.includes(gone);
+      taps(h, ['backspace', 'backspace']);
+      h.type('yx');
+      const added = Typing.shown.candidates.includes('邮箱');
+      h.close();
+      expect(`${gone.length > 0} ${read.includes('xq,')} ${back} ${added}`).assertEqual('true true false true');
     }));
 
     // @Uat("PY-64")

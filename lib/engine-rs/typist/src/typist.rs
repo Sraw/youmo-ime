@@ -686,7 +686,7 @@ pub struct Typist {
     // there is text before the cursor, as told or committed ([Typist::field])
     wrote: bool,
     // text is selected in the field, as last told ([Typist::field])
-    selected: bool,
+    pub(crate) selected: bool,
     // the user directory asked for, while it could not be written when the engine opened
     waiting: Option<PathBuf>,
     // what 清除 last dropped ([Typist::retype])
@@ -785,7 +785,8 @@ impl Typist {
             install_file: user_dir.map(|d| d.join("install-id").to_string_lossy().into_owned()),
             app_version: env!("CARGO_PKG_VERSION").to_string(),
             legacy_files: Vec::new(),
-            additions: None,
+            // none told yet, but how one is saved: a built-in date may be the first deleted
+            additions: Some(RsAdditions::default()),
             background: true,
             reads_ahead: false,
             simplifier: false,
@@ -1041,6 +1042,8 @@ impl Typist {
     fn did<const N: usize>(&mut self, outs: [Result<RsHostOut, EngineError>; N]) -> Result<Reply, String> {
         let r = self.told(outs)?;
         self.wrote |= !r.commit.is_empty();
+        // what goes into the field takes the selection's place, English's word as it is typed
+        self.selected &= r.commit.is_empty() && !r.handed_back && !(self.english() && !r.preedit.is_empty());
         Ok(r)
     }
 
@@ -1137,6 +1140,7 @@ impl Typist {
         let shown = self.shown_now();
         if key == Key::Backspace && self.selected && shown.preedit.is_empty() && shown.candidates.is_empty() {
             // it takes the selection, not what is before the cursor: the engine is told of it by the field's text after
+            self.selected = false;
             return Ok(Reply { handed_back: true, ..shown });
         }
         if matches!(key, Key::Picked { .. }) {

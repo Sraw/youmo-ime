@@ -22,14 +22,16 @@ impl Lists {
         Self(Kept::new(PathBuf::from(host).join(DIR)))
     }
 
-    fn read(kept: &Kept, list: UserList) -> io::Result<String> {
-        String::from_utf8(kept.read(name(list))?.unwrap_or_default()).map_err(|_| ErrorKind::InvalidData.into())
+    // None: no file yet, and what the caller read of an older version's is all there is
+    fn read(kept: &Kept, list: UserList) -> io::Result<Option<String>> {
+        let text = kept.read(name(list))?.map(String::from_utf8);
+        text.transpose().map_err(|_| ErrorKind::InvalidData.into())
     }
 
     /// The page's [text], over the file only while that is [was], what the page read; else false, nothing written.
     pub fn put(&self, list: UserList, was: &str, text: &str) -> io::Result<bool> {
         self.0.locked(|kept| {
-            if Self::read(kept, list)? != was {
+            if Self::read(kept, list)?.is_some_and(|t| t != was) {
                 return Ok(false);
             }
             kept.replace(name(list), text.as_bytes()).map(|_| true)
@@ -39,7 +41,8 @@ impl Lists {
     /// The keyboard's change, from [base] to [mine], made to the file as it is now.
     pub fn change(&self, list: UserList, base: &str, mine: &str) -> io::Result<()> {
         self.0.locked(|kept| {
-            let text = list_merged(list, base, mine, &Self::read(kept, list)?).ok_or(ErrorKind::InvalidData)?;
+            let text = list_merged(list, base, mine, Self::read(kept, list)?.as_deref().unwrap_or(base))
+                .ok_or(ErrorKind::InvalidData)?;
             kept.replace(name(list), text.as_bytes())
         })
     }
@@ -86,6 +89,17 @@ mod tests {
         lists.change(list, "dz,1=北京\n", "").unwrap();
         assert!(!lists.put(list, "dz,1=北京\n", "dz,1=北京\nyx,1=邮箱\n").unwrap());
         assert_eq!(text(dir.path(), list), "");
+    }
+
+    // @Uat("WD-43")
+    #[test]
+    fn with_no_file_yet_what_was_read_elsewhere_is_kept_whole() {
+        let dir = tempfile::tempdir().unwrap();
+        let lists = Lists::new(dir.path().to_str().unwrap());
+        lists.change(UserList::Phrases, "dz,1=北京\nyx,1=邮箱\n", "yx,1=邮箱\n").unwrap();
+        assert_eq!(text(dir.path(), UserList::Phrases), "yx,1=邮箱\n");
+        assert!(lists.put(UserList::CommonWords, "older", "newer").unwrap());
+        assert_eq!(text(dir.path(), UserList::CommonWords), "newer");
     }
 
     // @Uat("WD-84")

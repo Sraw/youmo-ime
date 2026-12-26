@@ -587,6 +587,45 @@ export default function settingsTest() {
     });
 
     // @Uat("WD-43")
+    it('a_built_in_phrase_deleted_before_the_app_saved_any_is_read_and_saved_over', 0, async (done: Function) => {
+      const disk = new Disk();
+      disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([[SOUND, true]]));
+      const side = new Process(disk);
+      const app = new SettingsStore(side, Writer.APP, side, unseen());
+      expect(app.read().phrases).assertEqual('');
+      disk.folder.set('host/pinyin/customphrase', 'rq,-1=x\n');
+      const kbSide = new Process(disk);
+      expect(new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen()).read().phrases).assertEqual('rq,-1=x\n');
+      const read = app.read();
+      expect(read.phrases).assertEqual('rq,-1=x\n');
+      expect(read.phrasesOk).assertTrue();
+      const kept = app.put(PHRASES, 'rq,-1=x\na,1=甲\n', (_: string) => {
+        putOver(disk.folder.get('host/pinyin/customphrase') === read.phrases);
+        disk.folder.set('host/pinyin/customphrase', 'rq,-1=x\na,1=甲\n');
+      });
+      side.flush();
+      await kept;
+      expect(app.read().phrases).assertEqual('rq,-1=x\na,1=甲\n');
+      done();
+    });
+
+    // @Uat("WD-43")
+    it('phrases_of_the_old_key_the_keyboard_deleted_from_are_not_moved_back', 0, async (done: Function) => {
+      const disk = new Disk();
+      const stored = new Map<string, preferences.ValueType>([[PHRASES, 'a,1=甲\nb,1=乙\n']]);
+      disk.files.set('group.1516753898738609155/settings', stored);
+      const side = new Process(disk);
+      side.instant = true;
+      const app = new SettingsStore(side, Writer.APP, side, unseen());
+      disk.folder.set('host/pinyin/customphrase', 'b,1=乙\n');
+      expect(app.read().phrases).assertEqual('b,1=乙\n');
+      await app.migrate();
+      expect(app.read().phrases).assertEqual('b,1=乙\n');
+      expect(disk.folder.get('host/pinyin/customphrase')).assertEqual('b,1=乙\n');
+      done();
+    });
+
+    // @Uat("WD-43")
     it('a_list_written_over_as_its_page_read_it_or_not_at_all', 0, async (done: Function) => {
       const disk = new Disk();
       const side = new Process(disk);
