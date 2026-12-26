@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { afterCase, harnessCase } from './Strict';
+import { afterCase, harnessCase, present } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { Piece } from '../../../main/ets/ime/VoiceLost';
 import { VoiceHeat } from '../../../main/ets/ime/VoiceHeat';
@@ -12,6 +12,8 @@ import { nearestEdge, startThatFits } from '../../../main/ets/ime/CodeEdges';
 import { OverApp } from '../../../main/ets/ime/OverApp';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { ExpandedGrid, GRID } from '../../../main/ets/ime/ExpandedGrid';
+import { CANDIDATES } from '../../../main/ets/ime/CandidateBar';
 import { ENGLISH } from '../../../main/ets/common/InputMethods';
 import type { AddressOffer } from 'libyoumo_ohos.so';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
@@ -63,6 +65,24 @@ function bareAlone(_of: Object) {
 @Builder
 function noticeAlone(_of: Object) {
   OverApp()
+}
+
+// the words' cells drawn on the expanded page, as each asks its font
+let cellsMade: number = 0;
+
+@Builder
+function gridAlone(_of: Object) {
+  Column() {
+    ExpandedGrid({
+      measure: (t: string) => t.length * 60,
+      family: () => {
+        cellsMade++;
+        return 'sans-serif';
+      }
+    })
+  }
+  .width('100%')
+  .height(200)
 }
 
 // the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
@@ -1753,6 +1773,41 @@ export default function typingHarnessTest() {
       expect(lefts[0]).assertEqual(0);
       expect(Math.abs(wide[0] - wide[2]) <= 1 && wide[1] > wide[0]).assertTrue();
       expect(wide[0] + wide[1] + wide[2] > ui.vp2px(300)).assertTrue();
+    }));
+    it('theExpandedPageMakesOnlyTheRowsInView', 0, async () => harnessCase('TypingHarness/theExpandedPageMakesOnlyTheRowsInView', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const density = PANEL_ROOM.density;
+      afterCase(() => {
+        PANEL_ROOM.density = density;
+      });
+      PANEL_ROOM.density = h.acts.density;
+      h.type('yi');
+      const measure = (t: string): number => t.length * 60;
+      CANDIDATES.scened(present(h.acts.theme, 'theme'), false);
+      CANDIDATES.layOut(Typing.shown, false, h.acts.pxWidth, measure);
+      GRID.open(0, h.acts.pxWidth, false, measure);
+      while (GRID.rows.length < 60) {
+        const had = GRID.rows.length;
+        GRID.more(measure);
+        if (GRID.rows.length === had) {
+          break;
+        }
+      }
+      const rows = GRID.rows.length;
+      cellsMade = 0;
+      await drawOver(h, wrapBuilder<[Object]>(gridAlone), 'page-grid');
+      let looks = 0;
+      await h.until(() => ++looks > 10, 5000);
+      const words = GRID.rows.reduce((n: number, r) => n + r.places.length, 0);
+      const opened = cellsMade;
+      GRID.list.scrollToIndex(30);
+      looks = 0;
+      await h.until(() => ++looks > 10, 5000);
+      const scrolled = cellsMade - opened;
+      h.close();
+      const few = rows >= 60 && opened > 0 && opened < words / 2 && scrolled > 0 && scrolled < words / 2;
+      // how many, in the failure
+      expect(few ? '' : `${rows} rows, ${words} words: ${opened} made, ${scrolled} more scrolled`).assertEqual('');
     }));
     // @Uat("MN-100")
     it('aNoticesButtonIsWholeOnTheScreenAtTheLargestText', 0, async () => harnessCase('TypingHarness/aNoticesButtonIsWholeOnTheScreenAtTheLargestText',
