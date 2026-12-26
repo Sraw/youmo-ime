@@ -83,9 +83,6 @@ impl ZonesHint {
     }
 }
 
-/// 「再显示一次候选页分区提示」: the next split page shows it.
-pub const UNSEEN: &str = "";
-
 /// The mask's colours from the theme's, ARGB: the left on the accent, the right on the keys' colour, each 75% opaque,
 /// their text black or white, whichever reads; where neither reaches 4.5:1 over what shows through, black on white.
 /// Returned left fill, left text, right fill, right text; [under] the page's background.

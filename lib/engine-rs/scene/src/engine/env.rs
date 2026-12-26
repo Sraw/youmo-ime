@@ -360,10 +360,6 @@ fn way_of(up: bool) -> &'static str {
 }
 
 impl MarkSettings {
-    pub fn is_user(&self, name: Option<&str>, up: bool) -> bool {
-        self.is_user_way(name, way_of(up))
-    }
-
     pub fn of(&self, name: Option<&str>, up: bool) -> MarkContent {
         self.of_way(name, way_of(up))
     }

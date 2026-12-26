@@ -26,10 +26,6 @@ impl XmlElement {
     pub fn all<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a XmlElement> + 'a {
         self.children.iter().filter(move |c| c.name == name)
     }
-
-    pub fn describe(&self) -> String {
-        format!("<{}> at line {}", self.name, self.line)
-    }
 }
 
 /// Kotlin `XmlOffsets`, in bytes of the source (the Kotlin one's are UTF-16 units; only this crate's own edits use them).

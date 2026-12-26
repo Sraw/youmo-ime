@@ -6,13 +6,12 @@ use crate::png::png;
 use crate::{Codec, names};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
-use std::cell::{Cell, OnceCell};
+use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use youmo_engine::text::charset::Charset;
-use youmo_scene::built_in::LAYOUTS;
 use youmo_scene::layout::check::Sources;
-use youmo_scene::layout::pack_layouts::FRAGMENTS;
+use youmo_scene::layout::user;
 use youmo_scene::skin::files::{Entries, SkinPlatform};
 use youmo_scene::skin::pixels::{PixelsImage, SkinImage};
 use youmo_scene::skin::theme::{SkinConversion, SkinOutput};
@@ -32,8 +31,7 @@ fn fail<T>(reason: Reason, detail: &str) -> R<T> {
 
 /// The skin `bytes`, a file named `file_name`, as a theme's files.
 pub fn convert(bytes: &[u8], file_name: &str, codec: &dyn Codec) -> R<SkinConversion> {
-    let platform =
-        Platform { codec, until: Instant::now() + MOST, stopped: Cell::new(false), sources: OnceCell::new() };
+    let platform = Platform { codec, until: Instant::now() + MOST, stopped: Cell::new(false) };
     let converted = converter::convert(&entries(bytes, file_name)?, &platform, file_name);
     if platform.stopped.get() { fail(Reason::Broken, "timed out") } else { converted }
 }
@@ -57,7 +55,6 @@ struct Platform<'a> {
     codec: &'a dyn Codec,
     until: Instant,
     stopped: Cell<bool>,
-    sources: OnceCell<Sources>,
 }
 
 impl Platform<'_> {
@@ -106,11 +103,7 @@ impl SkinPlatform for Platform<'_> {
     }
 
     fn layout_sources(&self) -> Option<&Sources> {
-        Some(self.sources.get_or_init(|| {
-            let all = LAYOUTS.iter().map(|(n, t)| (n.to_string(), t.to_string()));
-            let (fragments, layouts) = all.partition(|(n, _)| FRAGMENTS.contains(&n.as_str()));
-            Sources::new(layouts, fragments)
-        }))
+        Some(user::sources())
     }
 }
 

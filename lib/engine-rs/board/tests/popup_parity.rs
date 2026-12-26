@@ -14,7 +14,7 @@ use youmo_board::popup_focus::PopupFocus;
 use youmo_board::popup_layout::{self, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
 use youmo_board::preview_label;
 use youmo_scene::kt::round_long;
-use youmo_scene::scene::{Op, Scene, TextOp, TextShadow, TextStroke};
+use youmo_scene::scene::{Op, TextOp, TextShadow, TextStroke};
 use youmo_scene::shape::{Rect, Shape};
 use youmo_scene::theme::colors::Argb;
 
@@ -130,7 +130,7 @@ fn editor_as_kotlin() {
         let items: Vec<String> =
             e.items().iter().map(|i| format!("{i} {}", or_null(e.mark(i).map(|m| format!("{m:?}"))))).collect();
         let marks = [ItemMark::Variables, ItemMark::AsIs].map(|m| e.can_mark(m, &keys));
-        let can = [e.can_make_first(), e.can_move_left(), e.can_move_right(), marks[0], marks[1]].map(u8::from);
+        let can = [e.can_make_first(), marks[0], marks[1]].map(u8::from);
         said![said, items.join("|"), or_null(e.first()), e.selected().map_or(-1, |s| s as i32), joined(&can)]
     });
 }
@@ -176,10 +176,7 @@ fn ink_as_kotlin() {
         let ops: Vec<Op> = ops.collect();
         let (w, h) = (num(f[0]), num(f[1]));
         let e = ink_extent::extent(Rect::new(0.0, 0.0, w, h), &ops, 1.5);
-        let mut out: Vec<String> =
-            [e.left, e.top, e.right, e.bottom].iter().map(|v| round_long(v * 1024.0).to_string()).collect();
-        out.push(joined(&ink_extent::popup_outset(&Scene::new(w, h, ops, vec![], vec![]))));
-        out
+        [e.left, e.top, e.right, e.bottom].iter().map(|v| round_long(v * 1024.0).to_string()).collect()
     });
 }
 

@@ -32,7 +32,7 @@ fn a_line_on_the_left_is_the_bars_key_of_its_filter() {
 
 #[test]
 fn the_mask_shows_once_or_twice_where_touched_away_at_once() {
-    let never = ZonesHint::parse(UNSEEN);
+    let never = ZonesHint::parse("");
     assert!(never.due());
     let read = never.shown(None);
     assert_eq!(read.serialize(), "1");

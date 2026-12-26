@@ -64,14 +64,6 @@ impl PopupEditor {
         self.chosen().is_some_and(|item| Some(item) != self.first.as_ref())
     }
 
-    pub fn can_move_left(&self) -> bool {
-        self.selected.is_some_and(|i| i > 0)
-    }
-
-    pub fn can_move_right(&self) -> bool {
-        self.selected.is_some_and(|i| i + 1 < self.items.len())
-    }
-
     /// One mark per item; 不转中文标点 only on an English mark `keys` convert. A variables item longer than [crate::key_lists::MAX_ITEM] keeps its
     /// mark, or it would be cut.
     pub fn can_mark(&self, mark: ItemMark, keys: &HashSet<String>) -> bool {

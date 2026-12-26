@@ -1130,7 +1130,7 @@ from `Snapshot.singles_only`), so a key the engine does not take changes nothing
 is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind::FilterKind`, `Stroke` by default): a line drawn on the
 keys while 笔画/声调筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
 right, ˋ upper left to lower right, ˇ down then up, each from either end; none straight up or down, nor for a leftward ˊ
-or ˋ dipping over a tenth: a ˇ with one arm short) (`FilterKind::in_im`), sent as the bar's
+or ˋ dipping over a tenth: a ˇ with one arm short), sent as the bar's
 tone key; the trail is drawn in the keys' text colour then and the candidate bar shows nothing of it: a screen
 reader alone hears it there, from an empty view under the first word (`CandidateUi.tonesSaid`, iOS's
 `CandidateBar.tonesSaid`, HarmonyOS's `tones-said`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,

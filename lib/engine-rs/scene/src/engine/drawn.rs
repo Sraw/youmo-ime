@@ -56,10 +56,6 @@ pub struct Drawn {
 const SQUEEZE_SLACK: f64 = 1e-6;
 
 impl Drawn {
-    pub fn of_text(text: PlacedText, ink: Rect) -> Drawn {
-        Drawn { texts: vec![text], icons: Vec::new(), ink }
-    }
-
     pub fn of_icon(icon: PlacedIcon) -> Drawn {
         let ink = icon.bx;
         Drawn { texts: Vec::new(), icons: vec![icon], ink }

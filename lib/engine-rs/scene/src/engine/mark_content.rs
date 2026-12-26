@@ -25,10 +25,6 @@ impl MarkContent {
         MarkContent::Text { text: text.into(), shorter, shortest: None, sign, named }
     }
 
-    pub fn is_symbol(&self) -> bool {
-        matches!(self, MarkContent::Symbol(_))
-    }
-
     /// Kotlin `Text.ladder`.
     pub fn ladder(&self) -> Vec<MarkContent> {
         let MarkContent::Text { shorter, shortest, sign, named, .. } = self else { return Vec::new() };

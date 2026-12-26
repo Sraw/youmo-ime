@@ -30,10 +30,6 @@ impl CursorRange {
         *self = if end >= start { CursorRange { start, end } } else { CursorRange { start: end, end: start } };
     }
 
-    pub fn update_to(&mut self, i: i32) {
-        *self = CursorRange { start: i, end: i };
-    }
-
     pub fn offset(&mut self, offset: i32) {
         self.start += offset;
         self.end += offset;
@@ -41,10 +37,6 @@ impl CursorRange {
 
     pub fn contains(&self, other: i32) -> bool {
         (self.start..=self.end).contains(&other)
-    }
-
-    pub fn contains_range(&self, other: &CursorRange) -> bool {
-        self.start <= other.start && other.end <= self.end
     }
 
     pub fn range_equals(&self, start: i32, end: i32) -> bool {

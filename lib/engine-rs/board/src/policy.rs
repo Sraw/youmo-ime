@@ -109,11 +109,6 @@ impl FieldPolicy {
             before: before.unwrap_or_default(),
         })
     }
-
-    /// This app's own dialogs are sensitive: typing a word to add it would otherwise learn its pieces.
-    pub fn own_app(field_package: Option<&str>, own_package: &str) -> bool {
-        field_package == Some(own_package)
-    }
 }
 
 #[cfg(test)]

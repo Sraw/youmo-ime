@@ -219,12 +219,11 @@ fn scenes_parts_and_widgets_of_later_stages() {
     use youmo_scene::theme::selector::{self as selector, Target};
     let set = |s: &[&str]| s.iter().map(|s| s.to_string()).collect::<youmo_scene::theme::selector::Set>();
     assert_eq!(set(&["im=wubi", "field=password"]), sel("@im=wubi @field=password key").scenes);
-    assert_eq!(None, sel("@keyboard=nine key.letter").reserved());
     assert!(no_sel("@field=phone key"));
     assert!(no_sel("@im=Wubi key"));
     assert!(no_sel("@colour=red key"));
     for w in selector::WINDOW_WIDGETS.iter().chain(&selector::PANEL_WIDGETS).chain(&selector::BAR_WIDGETS) {
-        assert_eq!(None, sel(w).reserved(), "{w}");
+        sel(w);
     }
     assert_eq!(Some("categories"), sel("picker:selected categories").part.as_deref());
     // the state after the part, as the format documents it, is the same selector
@@ -238,13 +237,9 @@ fn scenes_parts_and_widgets_of_later_stages() {
     assert!(no_sel("picker mic"), "a voice mask's part");
     assert!(no_sel("clipboard label"), "a key's part");
     assert!(no_sel("frame categories"));
-    assert_eq!(None, sel("candidate comment").reserved());
-    assert_eq!(None, sel("candidate:first label").reserved());
     assert!(no_sel("candidate mark"));
     assert!(no_sel("toolbar label"));
     assert!(no_sel("key:first"), ":first is a candidate's");
-    assert_eq!(None, sel("key:pressed").reserved());
-    assert_eq!(None, sel("@dark key").reserved());
     let src = with_style(&["<style select=\"toolbar, preedit\" fill=\"#123456\"/>"]);
     let w = warnings(&src);
     assert!(w.len() == 1 && w[0].contains("fill= on preedit does nothing"), "{w:?}");
