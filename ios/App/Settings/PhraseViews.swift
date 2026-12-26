@@ -20,9 +20,6 @@ struct DataFile: FileDocument {
 }
 
 enum PhraseEdits {
-    /// Letters alone, lower case, as the engine matches keys.
-    static func key(_ typed: String) -> String { typed.lowercased().filter { $0.isASCII && $0.isLetter } }
-
     /// Where the phrases at the places [picked] of [old] are in [new], the nth of several alike the nth still.
     static func followed(_ picked: Set<Int>, from old: [CustomPhrase], to new: [CustomPhrase]) -> Set<Int> {
         guard !picked.isEmpty, old != new else { return picked }
@@ -204,12 +201,12 @@ private struct PhraseEditor: View {
         EditSheet(title: isNew ? "添加" : "编辑", problem: problem, done: save) {
             Section("输入码") {
                 TextField("只用字母", text: $phrase.key).plainTyping().accessibilityIdentifier("phraseKey")
-                    .changed(phrase.key) { typed in phrase.key = PhraseEdits.key(typed) }
+                    .changed(phrase.key) { typed in phrase.key = phraseKeyTyped(typed: typed) }
             }
             Section("候选位置") {
                 Stepper("第 \(abs(phrase.order)) 位", value: Binding(get: { Int(abs(phrase.order)) }, set: {
                     phrase.order = (phrase.order < 0 ? -1 : 1) * Int32($0)
-                }), in: 1...99)
+                }), in: 1...Int(Int32.max))
             }
             Section("短语") {
                 GrowingField("短语", text: $form.text).accessibilityIdentifier("phraseValue")

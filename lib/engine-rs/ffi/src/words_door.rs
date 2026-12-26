@@ -10,7 +10,7 @@ use crate::owner::map_opened;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use youmo_engine::data::{CharLevels, Level};
-use youmo_engine::phrase::{CommonWords, CustomPhrases, Phrase, Word};
+use youmo_engine::phrase::{CommonWords, CustomPhrases, MAX_PHRASES, Phrase, Word};
 use youmo_engine::pinyin::syllables;
 use youmo_engine::user::rare_choice::{Change, RareChoice};
 use youmo_engine::user::word_lists;
@@ -180,17 +180,50 @@ pub struct RsPhrase {
     pub value: String,
 }
 
-#[uniffi::export]
-pub fn custom_phrases_read(text: String) -> Vec<RsPhrase> {
-    let all = CustomPhrases::parse(&text).all().into_iter();
-    all.map(|p| RsPhrase { key: p.key, order: p.order, value: p.value }).collect()
+impl From<Phrase> for RsPhrase {
+    fn from(p: Phrase) -> Self {
+        RsPhrase { key: p.key, order: p.order, value: p.value }
+    }
+}
+
+fn phrases(list: Vec<RsPhrase>) -> Vec<Phrase> {
+    list.into_iter().map(|p| Phrase { key: p.key, order: p.order, value: p.value }).collect()
 }
 
 #[uniffi::export]
-pub fn custom_phrases_format(phrases: Vec<RsPhrase>) -> String {
-    let phrases: Vec<Phrase> =
-        phrases.into_iter().map(|p| Phrase { key: p.key, order: p.order, value: p.value }).collect();
-    CustomPhrases::format(&phrases)
+pub fn custom_phrases_read(text: String) -> Vec<RsPhrase> {
+    CustomPhrases::parse(&text).all().into_iter().map(Into::into).collect()
+}
+
+#[uniffi::export]
+pub fn custom_phrases_format(list: Vec<RsPhrase>) -> String {
+    CustomPhrases::format(&phrases(list))
+}
+
+/// [youmo_engine::phrase::ImportedPhrases], and the most a list holds.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsPhrasesImported {
+    pub added: Vec<RsPhrase>,
+    pub over: i32,
+    pub most: i32,
+}
+
+/// [text], a file's, over the user's [list].
+#[uniffi::export]
+pub fn custom_phrases_imported(list: Vec<RsPhrase>, text: String) -> RsPhrasesImported {
+    let made = CustomPhrases::imported(&phrases(list), &text);
+    let added = made.added.into_iter().map(Into::into).collect();
+    RsPhrasesImported { added, over: made.over as i32, most: MAX_PHRASES as i32 }
+}
+
+#[uniffi::export]
+pub fn custom_phrase_key_typed(typed: String) -> String {
+    CustomPhrases::key_typed(&typed)
+}
+
+#[uniffi::export]
+pub fn custom_phrase_order_typed(typed: String) -> i32 {
+    CustomPhrases::order_typed(&typed)
 }
 
 /// 生僻字屏蔽's choice, its groups by [Level]'s names.

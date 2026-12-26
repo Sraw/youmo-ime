@@ -28,7 +28,7 @@ pub use common_word_book::{CommonWordBook, SaveWords, Spelling};
 pub use common_words::{
     Also, CommonWords, Found, Guess, Imported, Index, Problem, Read, Skipped, Spell, Word, WordKind,
 };
-pub use custom_phrases::{CustomPhrases, Offered, Phrase};
+pub use custom_phrases::{CustomPhrases, ImportedPhrases, MAX_PHRASES, Offered, Phrase};
 pub use emoji::EmojiData;
 pub use keyed_parts::{CharWeights, KeyedParts};
 pub use phrase_book::{PhraseBook, SavePhrases};
