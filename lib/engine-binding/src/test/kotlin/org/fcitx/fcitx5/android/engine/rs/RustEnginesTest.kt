@@ -507,11 +507,12 @@ class RustEnginesTest {
     }
 
     @Test
-    fun anImportOrOneTakenBackOrPutBackIsWarmedAgain() {
+    fun wordsImportedRestoredOrDeletedAreWarmedAgain() {
         val queued = ArrayList<Runnable>()
         val fake = Fake(
             mutableMapOf(
                 "context" to { _ -> false }, "readAhead" to { _ -> false }, "restoreImport" to { _ -> true },
+                "learning" to { _ -> RsLearningResult.Done(0) },
                 "importWords" to { _ -> RsImported(1uL, 0uL, 0uL, 0uL, 1uL) },
             ),
         )
@@ -529,6 +530,8 @@ class RustEnginesTest {
             "imported" to { engines.importWords(sequenceOf("你好 ni'hao"), "a.txt") },
             "taken back" to { engines.dropImport(1) },
             "put back" to { engines.restoreImport(1) },
+            "cleared" to { engines.learning(null, LearningOp.ClearLearned(all = false)) },
+            "deleted" to { engines.removeWords(emptyList()) },
         )
         for ((what, act) in acts) {
             act()

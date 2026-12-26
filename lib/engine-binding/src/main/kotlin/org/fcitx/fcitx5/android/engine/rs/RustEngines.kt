@@ -327,7 +327,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     // one queued at a time
     private var warming = false
 
-    // the input method the last context named, and those whose warm up has ended since the settings or imports (run out, or
+    // the input method the last context named, and those whose warm up has ended since the settings, imports or learning (run out, or
     // failed: made at first need instead): no door crossed for them again at each context (a JNA call a time)
     private var warmIm: String? = null
     private val warmed = HashSet<String>()
@@ -476,6 +476,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
         thrown?.let { throw it }
         if (result == null) return if (op is LearningOp.UseHabits) LearningResult.Done() else LearningResult.Unavailable
+        // a restore or a clearing lets go of the user's words and what was made of them
+        warmed.clear()
         return learningResultOf(result)
     }
 
@@ -542,7 +544,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun blockWord(text: String, pinyin: String): Boolean = door { rust.blockWord(time(), text.wellFormed(), pinyin.wellFormed()) }
 
-    override fun removeWords(words: Collection<UserWord>) = door { rust.removeWords(time(), words.map(::rsUserWord)) }
+    override fun removeWords(words: Collection<UserWord>) = door { rust.removeWords(time(), words.map(::rsUserWord)) }.also { warmed.clear() }
 
     override fun pinyinOf(text: String): String? = door { rust.pinyinOf(text) }
 
