@@ -243,12 +243,24 @@ fn told(b: &[Button]) -> Vec<BarButton> {
 }
 
 /// The setting [stored] held to the buttons this keyboard [works] with; the others keep their places in the setting.
-/// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`).
-#[uniffi::export]
-pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, menu_hidden: bool) -> BarSlots {
+/// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`). [digits]: the number row is
+/// offered ([`BarFold::offers_number_row`]).
+#[uniffi::export(default(digits = false))]
+pub fn bar_slots(
+    stored: String,
+    works: Vec<String>,
+    row: i32,
+    preferred: i32,
+    menu_hidden: bool,
+    digits: bool,
+) -> BarSlots {
     calm(BarSlots::default, || {
-        let layout = config(&stored).only(has(&works)).layout(&Situation::everything(!menu_hidden));
+        let now = Situation { number_row: digits, ..Situation::everything(!menu_hidden) };
+        let mut layout = config(&stored).only(has(&works)).layout(&now);
         let s = layout.slots(row, preferred, 0);
+        if s.digits {
+            layout.left.push(Button::NumberRow);
+        }
         BarSlots {
             cell: s.cell_px,
             toolbar: told(&s.toolbar),
@@ -349,7 +361,8 @@ pub struct BarMenu {
 }
 
 /// None for what is no button of the bar's.
-#[uniffi::export]
+#[uniffi::export(default(digits = false))]
+#[allow(clippy::too_many_arguments)]
 pub fn bar_menu(
     stored: String,
     works: Vec<String>,
@@ -358,11 +371,12 @@ pub fn bar_menu(
     preferred: i32,
     menu: bool,
     reserved: i32,
+    digits: bool,
 ) -> Option<BarMenu> {
     calm(
         || None,
         || {
-            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
+            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits };
             let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
             Some(BarMenu {
                 here: m.here.map(|p| p.key().into()),
@@ -395,7 +409,7 @@ fn barred(m: Moved, stored: &str) -> BarMoved {
 
 /// [key] put in [place], there before the [at]th beside it, or with none where the menu puts it
 /// (`ToolbarConfig::moved`); none where the bar has no room.
-#[uniffi::export]
+#[uniffi::export(default(digits = false))]
 #[allow(clippy::too_many_arguments)]
 pub fn bar_moved(
     stored: String,
@@ -407,13 +421,14 @@ pub fn bar_moved(
     preferred: i32,
     menu: bool,
     reserved: i32,
+    digits: bool,
 ) -> Option<BarMoved> {
     calm(
         || None,
         || {
             let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
             let at = at.and_then(|at| usize::try_from(at).ok());
-            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
+            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits };
             config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
         },
     )
@@ -554,6 +569,26 @@ impl BarFold {
                 held(&self.0).field_started(password, false);
             },
         )
+    }
+
+    /// The keys' board is the number one, or no more.
+    pub fn layout_switched(&self, number: bool) {
+        calm(|| {}, || held(&self.0).layout_switched(number))
+    }
+
+    /// Whether the toolbar has 数字行: in a password, on a board without digits.
+    pub fn offers_number_row(&self) -> bool {
+        calm(|| false, || held(&self.0).offers_number_row())
+    }
+
+    /// The number row over the bar, or away.
+    pub fn ask_number_row(&self, asked: bool) {
+        calm(|| {}, || held(&self.0).ask_number_row(asked))
+    }
+
+    /// Whether it covers the bar, after [open](Self::open).
+    pub fn number_row_shown(&self) -> bool {
+        calm(|| false, || held(&self.0).shown() == Display::NumberRow)
     }
 
     /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed

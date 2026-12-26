@@ -100,17 +100,20 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("recent_cleared", Box::new(|| assert!(recent_cleared(picks(), 5).texts.is_empty()))),
         (
             "bar_slots",
-            Box::new(|| assert!(bar_slots(text(""), vec![text("emoji")], 390, 44, false).toolbar.is_empty())),
+            Box::new(|| assert!(bar_slots(text(""), vec![text("emoji")], 390, 44, false, false).toolbar.is_empty())),
         ),
         ("bar_spread", Box::new(|| assert!(bar_spread(390.0, 44.0, 2, 1, 0.0, 0.0).is_empty()))),
         ("toolbar_fills", Box::new(|| assert!(!toolbar_fills(true, true, true, true)))),
         ("bar_menu_shown", Box::new(|| assert!(bar_menu_shown(false, false)))),
         ("bar_press_menu", Box::new(|| assert!(!bar_press_menu(text(""), text("emoji"))))),
-        ("bar_menu", Box::new(|| assert!(bar_menu(text(""), vec![], text("emoji"), 390, 44, true, 0).is_none()))),
+        (
+            "bar_menu",
+            Box::new(|| assert!(bar_menu(text(""), vec![], text("emoji"), 390, 44, true, 0, false).is_none())),
+        ),
         (
             "bar_moved",
             Box::new(|| {
-                let moved = bar_moved(text(""), vec![], text("emoji"), text("hidden"), None, 390, 44, true, 0);
+                let moved = bar_moved(text(""), vec![], text("emoji"), text("hidden"), None, 390, 44, true, 0, false);
                 assert!(moved.is_none());
             }),
         ),
@@ -124,6 +127,10 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("BarFold::clip_wake_at", on(&fold, |f| assert_eq!(f.clip_wake_at(), None))),
         ("BarFold::drop_clip", on(&fold, |f| f.drop_clip())),
         ("BarFold::field_started", on(&fold, |f| f.field_started(false))),
+        ("BarFold::layout_switched", on(&fold, |f| f.layout_switched(true))),
+        ("BarFold::offers_number_row", on(&fold, |f| assert!(!f.offers_number_row()))),
+        ("BarFold::ask_number_row", on(&fold, |f| f.ask_number_row(true))),
+        ("BarFold::number_row_shown", on(&fold, |f| assert!(!f.number_row_shown()))),
         ("BarFold::swiped", on(&fold, |f| assert!(!f.swiped(0)))),
         ("panel_layout", Box::new(|| assert_eq!(panel_layout(text("Emoji"), text("<row>"), false, text("")), "<row>"))),
         ("bar_icon", Box::new(|| assert_eq!(bar_icon(text("word_hint"), true), ""))),

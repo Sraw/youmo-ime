@@ -104,6 +104,7 @@ final class KeyboardPanels {
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.oneHanded = { [weak self] in self?.keys.hands.dock != "full" }
+        toolbar.digits = { [weak self] in self?.numberRow() }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         toolbar.backed = { [weak self] in
             guard let self else { return }
@@ -277,9 +278,9 @@ final class KeyboardPanels {
     var addresses: AddressRow { toolbar.addresses }
 
     /// [edits] written to the field of [proxy].
-    func wrote(_ edits: [FieldEdit], in proxy: UITextDocumentProxy) {
+    func wrote(_ edits: [FieldEdit], in proxy: UITextDocumentProxy, password: Bool) {
         offers.before = { [weak proxy] in proxy?.documentContextBeforeInput }
-        offers.wrote(edits, before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput, password: keys.touches.password)
+        offers.wrote(edits, before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput, password: password)
         update()
     }
 
@@ -295,12 +296,38 @@ final class KeyboardPanels {
     func fieldStarted(password: Bool) {
         offers.drop()
         remove(leaving: false)
+        Self.fold.layoutSwitched(number: keys.board == "Number")
         Self.fold.fieldStarted(password: password)
         toolbar.setNeedsLayout()
         copied.forget()
         dropCopied()
         lookAtCopied()
         update()
+    }
+
+    /// The field turned a password's under the keys.
+    func passwordSeen() {
+        Self.fold.fieldStarted(password: true)
+        toolbar.setNeedsLayout()
+        lookAtCopied()
+    }
+
+    // 数字行: the scene's own keys on the bar, its digits typed as the number board's
+    private func numberRow() -> SceneView {
+        let row = SceneView()
+        row.touches.feedback = keys.touches.feedback
+        row.touches.settings = keys.touches.settings
+        row.compact = keys.compact
+        row.keyStyleJson = keys.keyStyleJson
+        row.board = SceneView.numberRow
+        row.otherKey = keys.otherKey
+        row.touching = keys.touching
+        row.tapped = { [weak keys] send, _ in keys?.digit(String(send.dropFirst("sym:".count))) }
+        row.touches.putAway = (bar.lineHeight, { [weak self] in
+            Self.fold.askNumberRow(asked: false)
+            self?.toolbar.setNeedsLayout()
+        })
+        return row
     }
 
     // MARK: what was just copied
@@ -398,6 +425,8 @@ final class KeyboardPanels {
 
     func boardChanged(_ board: String) {
         remove(leaving: false)
+        Self.fold.layoutSwitched(number: board == "Number")
+        toolbar.setNeedsLayout()
         emoji.show(board)
         if emoji.board != nil { host.hush() }
         if !board.hasPrefix(Self.expandedBoard) { expanded.close() }
@@ -532,6 +561,10 @@ final class KeyboardPanels {
             closeMore()
             turn.run { [weak self] in self?.open(key) }
         case Toolbar.more: if more == nil { showMore() } else { closeMore() }
+        case "number_row":
+            closeMore()
+            Self.fold.askNumberRow(asked: true)
+            toolbar.setNeedsLayout()
         case "word_hint": flipWordHint()
         case "key_sound", "vibration": flipFeedback(key)
         case "habits": flipHabits()
@@ -585,7 +618,7 @@ final class KeyboardPanels {
         closeBarMenu()
         let room = toolbar.room
         guard let menu = barMenu(stored: Self.storedBar, works: room.works, key: key, row: room.row, preferred: Int32(Toolbar.button),
-                                 menu: room.menu, reserved: 0) else { return }
+                                 menu: room.menu, reserved: 0, digits: Self.fold.offersNumberRow()) else { return }
         let p = ToolbarMenuPanel(name: ToolbarWorks.name(key), places: menu.places.filter { $0.place != menu.here }, look: look, chosen: { [weak self] place in
             self?.closeBarMenu()
             // read again: the last move may have been undone under the menu
@@ -606,7 +639,7 @@ final class KeyboardPanels {
         defer { if open { showMore() } }
         let room = toolbar.room
         guard let moved = barMoved(stored: before, works: room.works, key: key, place: place, at: nil, row: room.row,
-                                   preferred: Int32(Toolbar.button), menu: room.menu, reserved: 0)
+                                   preferred: Int32(Toolbar.button), menu: room.menu, reserved: 0, digits: Self.fold.offersNumberRow())
         else { return host.say("两边满了，先拿一个下来", nil) }
         let after = moved.stored
         Shared.settings?.set(after, forKey: ToolbarWorks.key)

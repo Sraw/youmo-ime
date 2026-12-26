@@ -109,7 +109,6 @@ extension KeyboardViewController: GestureField {
 
     // 123's long press: characters by code or name; what is typed goes in first, as for 快速输入
     private func unicodeInput() {
-        guard !keys.touches.password else { return }
         panels.close()
         if typing { commitTyped() }
         guard let reply = Typing.shared.unicode(learning: learning) else { return }

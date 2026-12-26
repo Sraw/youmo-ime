@@ -36,6 +36,41 @@ final class QuickInputHarnessTests: HarnessCase {
         XCTAssertFalse(candidate("北京市海淀区").exists)
     }
 
+    /// In a password, shown by its content's kind or by its eye, it works as anywhere, and nothing of its use is kept.
+    // @Uat("QU-13", "QU-32")
+    func testQuickInputAndUnicodeInAPassword() throws {
+        for eye in [false, true] {
+            try launch()
+            if !eye { try phrases([("gh", "https://github.com/", "", ""), ("gg", "https://google.com/", "", "")]) }
+            let host = try XCTUnwrap(ClipStore.host)
+            let kept = { try? FileManager.default.subpathsOfDirectory(atPath: host).sorted()
+                .map { ($0, FileManager.default.contents(atPath: host + "/" + $0)) } }
+            h.otherField { if eye { $0.isSecureTextEntry = true } else { $0.textContentType = .password } }
+            if eye {
+                XCTAssertFalse(h.controller.learning)
+                h.proxy.isSecureTextEntry = false
+            }
+            let before = try XCTUnwrap(kept())
+            quick()
+            type("gg")
+            candidate("https://google.com/").tap()
+            XCTAssertEqual(h.proxy.text, "https://google.com/")
+            ClipStore.later.sync {}
+            let after = try XCTUnwrap(kept())
+            XCTAssertEqual(before.map(\.0), after.map(\.0))
+            XCTAssertEqual(before.map(\.1), after.map(\.1), "its use written")
+
+            app.buttons["key-numbers"].press(forDuration: 0.8)
+            XCTAssertTrue(h.until { preedit.hasPrefix("Unicode") }, app.debugDescription)
+            type("smile")
+            let found = app.buttons["cand-0"]
+            XCTAssertTrue(found.waitForExistence(timeout: 5), app.debugDescription)
+            found.tap()
+            XCTAssertTrue(h.proxy.text.hasPrefix("https://google.com/") && h.proxy.text != "https://google.com/", h.proxy.text)
+            XCTAssertEqual(KeyboardViewController.lastCommit.repeat(password: false, typing: false), "", "重复上屏 has nothing of it")
+        }
+    }
+
     /// Entered from the number board, on the letters: a keyword is typed there, 123 and a digit go on with it, and left
     /// from the numbers it stays on them; left without 123, on the letters it brought.
     // @Uat("QU-33")

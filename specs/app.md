@@ -2333,6 +2333,17 @@ Rules for settings, all decided:
   file that did not read. A new such page goes by it.
 - **A row told to a screen reader**: a list's buttons name their row (`a11y_edit_x`, `a11y_settings_of_x`), and moving, a drag by hand,
   is also two actions on the row (上移, 下移). A move ends the undo offered before it, whose places it changes.
+- **A password on iPhone**: a hidden one, and a web page's shown by its eye, is the system's keyboard's. A native app's shown one is ours
+  and known by its `textContentType` alone (`FieldTraits.password`), or, of a field that turned secret under the keys, by `seenSecret`
+  (nothing learned in the rest of the page, as iOS does not tell its fields apart; the number row, `inPassword`, only while the field's
+  kind is the same). One whose app sets no content type is any field to us. The rules are Android's hidden password's, since here it is the
+  only one there is: `IdleBar` through ffi-ios `BarFold` (`offers_number_row`, `ask_number_row`), `bar_slots(digits)`. The row is a second
+  `SceneView` on `Toolbar` (board `SceneView.numberRow`, layout `number-row.xml`), made as it is asked for and dropped as it goes; its
+  digits go as the number board's (`SceneView.digit`), so the nine keys do not take them for codes, and `SceneTouches.putAway` is
+  Android's `checkGesture`. 快速输入 and Unicode open there; the use of a phrase is not kept (typist, by `learning`). Tests:
+  `panels_door/tests.rs`, `BarUatHarnessTests`, `QuickInputHarnessTests`, uat PR-05, QU-13.
+- **iPhone's 分享** (`KeyboardViewController.share`): `UIActivityViewController` presented by the keyboard's controller, which iOS draws
+  in the keyboard's frame. Nothing of the keyboard's is under a finger meanwhile; another field dismisses it (`startField`). Test: uat TB-486.
 - **iPhone's clipboard** (`ClipOffer`, `ClipTake`, `SystemPasteboard`, `PasteMarks`): iOS tells the user of each read of the pasteboard,
   so it is read only as the panel opens and at a tap (粘贴, the bar's offer). The offer asks what the system answers unsaid, off the main
   thread: `changeCount`, `types`, `detectPatterns` (which match; never `detectValues`, a read). It looks as a field starts; another app's copy

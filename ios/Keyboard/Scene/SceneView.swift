@@ -99,6 +99,9 @@ final class SceneView: UIView {
         }
     }
 
+    /// The bar's row of digits in a password, a view of its own ([KeyboardPanels]).
+    static let numberRow = "NumberRow"
+
     /// The keys a panel is over, `Text` or `Number`, which 返回 shows again.
     private(set) var beneath = "Text"
     /// 数字键盘 kept from field to field, and its lock: past this showing.
@@ -594,7 +597,8 @@ final class SceneView: UIView {
         sceneLayer.sublayers = nil
         let s = Double(scale)
         painter.background = sceneTheme?.theme.colors()["background"] ?? 0
-        painter.add(scene.base, to: sceneLayer, scale: s)
+        // the bar's own ground is under it
+        if board != Self.numberRow { painter.add(scene.base, to: sceneLayer, scale: s) }
         keyLayers = scene.keys.map { k in
             let l = CALayer()
             l.frame = sceneLayer.bounds
@@ -800,13 +804,8 @@ final class SceneView: UIView {
             return
         }
         if send.hasPrefix("sym:KP_") {
-            let k = String(send.dropFirst("sym:".count)), text = Self.keypad[k] ?? String(k.dropFirst("KP_".count))
-            // with a word half typed a digit picks, as Android's
-            if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
-                tapped("keypad:" + text, nil)
-            } else {
-                typed(text)
-            }
+            let k = String(send.dropFirst("sym:".count))
+            digit(Self.keypad[k] ?? String(k.dropFirst("KP_".count)))
             return
         }
         if let text = Self.committed(send) {
@@ -824,6 +823,15 @@ final class SceneView: UIView {
         // 分词 in ⇧'s place, drawn before the typing ended, would type the engine's ‘; the 14 and 18 keys' own always does
         if k.role == "apostrophe", name == "'", !composing, scene?.keys.contains(where: { $0.id == "q" }) == true { return }
         tap(name, touch)
+    }
+
+    /// The number board's [text], and the bar's digits: with a word half typed a digit picks, as Android's.
+    func digit(_ text: String) {
+        if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
+            tapped("keypad:" + text, nil)
+        } else {
+            typed(text)
+        }
     }
 
     private func tap(_ name: String, _ touch: KeyTouch?) {

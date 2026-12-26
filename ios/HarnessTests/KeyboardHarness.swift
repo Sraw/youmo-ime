@@ -446,7 +446,10 @@ final class KeyboardHarness {
     /// Fingers each with its places and times (s from now) in the window's points, as TimedTouches sends them: the first
     /// place where it comes down, the last where it lifts.
     func touches(_ fingers: [TimedFinger]) {
-        guard shown, let scene = controller?.keys else { return XCTFail("no keyboard shown to touch") }
+        guard shown, let keys = controller?.keys else { return XCTFail("no keyboard shown to touch") }
+        // the bar's number row is keys too
+        let first = fingers.first?.first.map { window.hitTest(CGPoint(x: $0.x, y: $0.y), with: nil) } ?? nil
+        let scene = first as? SceneView ?? keys
         let ids = fingers.map { _ in NSObject() }
         var events: [(at: TimeInterval, finger: Int, place: Int)] = []
         for (i, f) in fingers.enumerated() { for p in f.indices { events.append((f[p].at, i, p)) } }

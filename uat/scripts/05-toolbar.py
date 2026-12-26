@@ -2052,6 +2052,7 @@ case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenu
 case("TB-485", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar")(lambda d: None)
 case("TB-470", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testAClipIsSavedAsAQuickPhrase")(lambda d: None)
 case("TB-471", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testTheEditPanelOpensTheClipboard")(lambda d: None)
+case("TB-486", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testClipboardShare；分享到别的 App 在真机上手工看")(lambda d: None)
 
 
 @case("TB-460", base="B0", mutates=True, platforms="harmony")

@@ -88,12 +88,12 @@ fn a_panels_layout_has_its_place_beside_all_its_keys() {
 fn the_bar_shows_what_works_in_androids_order() {
     let works = |w: &[&str]| w.iter().map(|w| w.to_string()).collect::<Vec<_>>();
     let keys = |b: &[BarButton]| b.iter().map(|b| b.key.clone()).collect::<Vec<_>>();
-    let s = bar_slots(String::new(), works(&["hide", "emoji"]), 393, 44, false);
+    let s = bar_slots(String::new(), works(&["hide", "emoji"]), 393, 44, false, false);
     assert!(s.more_only && s.menu);
     assert_eq!(keys(&s.pinned), ["emoji", "hide"]);
-    let s = bar_slots(String::new(), works(&["hide", "emoji", "clipboard"]), 393, 44, false);
+    let s = bar_slots(String::new(), works(&["hide", "emoji", "clipboard"]), 393, 44, false, false);
     assert_eq!((s.more_only, keys(&s.toolbar)), (false, works(&["clipboard", "more"])));
-    let s = bar_slots("undo,|,hide,|,globe".into(), works(&["hide", "globe", "undo"]), 393, 44, true);
+    let s = bar_slots("undo,|,hide,|,globe".into(), works(&["hide", "globe", "undo"]), 393, 44, true, false);
     assert_eq!((s.menu, keys(&s.left), keys(&s.toolbar)), (false, works(&["globe"]), works(&["undo", "more"])));
 }
 
@@ -103,7 +103,8 @@ fn a_button_goes_where_the_menu_says_and_is_refused_where_nothing_fits() {
     let names = ["undo", "redo", "clipboard", "globe", "emoji", "voice", "hide", "word_hint", "quick_input"];
     let works = names.map(String::from).to_vec();
     let moved = |stored: &str, key: &str, place: &str| {
-        bar_moved(stored.into(), works.clone(), key.into(), place.into(), None, 393, 44, true, 0).map(|m| m.stored)
+        bar_moved(stored.into(), works.clone(), key.into(), place.into(), None, 393, 44, true, 0, false)
+            .map(|m| m.stored)
     };
     let keys = |b: &[BarButton]| b.iter().map(|b| b.key.clone()).collect::<Vec<_>>().join(" ");
     assert!(bar_press_menu(String::new(), "globe".into()));
@@ -114,11 +115,11 @@ fn a_button_goes_where_the_menu_says_and_is_refused_where_nothing_fits() {
     let three = moved(&two, "redo", "right").unwrap();
     let full = moved(&moved(&three, "clipboard", "left").unwrap(), "quick_input", "right").unwrap();
     assert_eq!(moved(&full, "word_hint", "left"), None);
-    let menu = bar_menu(full.clone(), works.clone(), "word_hint".into(), 393, 44, true, 0).unwrap();
+    let menu = bar_menu(full.clone(), works.clone(), "word_hint".into(), 393, 44, true, 0, false).unwrap();
     assert_eq!(menu.here.as_deref(), Some("panel"));
     let fits: Vec<&str> = menu.places.iter().filter(|p| p.fits).map(|p| p.place.as_str()).collect();
     assert_eq!(fits, ["panel", "hidden"]);
-    let s = bar_slots(full, works.clone(), 393, 44, false);
+    let s = bar_slots(full, works.clone(), 393, 44, false, false);
     assert!(s.more_only && s.menu && !s.addresses, "the menu key is ⋯");
     let page = bar_page(three, works.clone(), 393, 44, true);
     assert_eq!((keys(&page.left), keys(&page.pinned)), ("globe undo".into(), "redo emoji voice hide".into()));
@@ -128,6 +129,46 @@ fn a_button_goes_where_the_menu_says_and_is_refused_where_nothing_fits() {
     assert!(stepped.stored.starts_with("redo,cursor_move,undo,") && stepped.displaced.is_empty());
     assert!(keys(&bar_page(stepped.stored, works, 393, 44, true).toolbar).starts_with("redo undo "));
     assert!(bar_swiped_across(-40.0, 5.0, 30.0) && !bar_swiped_across(10.0, 0.0, 30.0));
+}
+
+// @Uat("PR-05")
+#[test]
+fn a_passwords_bar_has_the_number_row_where_there_is_room() {
+    let works = |w: &[&str]| w.iter().map(|w| w.to_string()).collect::<Vec<_>>();
+    let keys = |b: &[BarButton]| b.iter().map(|b| b.key.clone()).collect::<Vec<_>>();
+    let s = bar_slots(String::new(), works(&["hide", "emoji", "clipboard"]), 393, 44, false, true);
+    assert_eq!(keys(&s.toolbar), ["number_row", "clipboard", "more"]);
+    let icon = &s.toolbar[0].icon;
+    assert_eq!(icon, "number-row");
+    // room for the menu key, which is ⋯, the sides' and one more
+    let full = "|,undo,redo,emoji,hide,|,globe,clipboard,+quick_input";
+    let all = works(&["undo", "redo", "emoji", "hide", "globe", "clipboard", "quick_input"]);
+    let s = bar_slots(full.into(), all.clone(), 8 * 44, 44, false, true);
+    assert_eq!((s.more_only, keys(&s.left)), (true, works(&["globe", "clipboard", "number_row"])));
+    let s = bar_slots(full.into(), all, 7 * 44, 44, false, true);
+    // else in ⋯'s panel, after the user's own there
+    assert_eq!(
+        (keys(&s.left), &keys(&s.panel)[..2]),
+        (works(&["globe", "clipboard"]), &works(&["quick_input", "number_row"])[..])
+    );
+}
+
+// @Uat("PR-05")
+#[test]
+fn the_number_row_covers_a_passwords_bar_till_put_away() {
+    let fold = BarFold::new();
+    fold.field_started(true);
+    assert!(fold.open(false) && fold.offers_number_row() && !fold.number_row_shown());
+    fold.ask_number_row(true);
+    assert!(!fold.open(false) && fold.number_row_shown());
+    fold.ask_number_row(false);
+    assert!(fold.open(false) && !fold.number_row_shown());
+    fold.layout_switched(true);
+    assert!(!fold.open(false) && !fold.offers_number_row(), "the digits are on the keys");
+    fold.layout_switched(false);
+    fold.ask_number_row(true);
+    fold.field_started(false);
+    assert!(!fold.open(false) && !fold.number_row_shown() && !fold.offers_number_row());
 }
 
 #[test]

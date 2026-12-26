@@ -89,6 +89,9 @@ targetTemplates:
       - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-bottom.xml
         buildPhase: resources
         group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/number-row.xml
+        buildPhase: resources
+        group: Scene
       - path: ../web/theme-maker/generated/youmo-engine-icons.json
         buildPhase: resources
         group: Scene

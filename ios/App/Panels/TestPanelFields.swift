@@ -39,7 +39,9 @@ struct TestPanelFields: View {
     }
 
     var body: some View {
-        if asked {
+        if asked, let kind = UserDefaults.standard.string(forKey: "eyeField") {
+            EyeField(kind: kind).frame(height: 40)
+        } else if asked {
             TextField("明文密码", text: $password)
                 .textContentType(.password)
                 .accessibilityIdentifier("passwordField")
@@ -64,6 +66,24 @@ struct TestPanelFields: View {
                 .accessibilityIdentifier("searchField")
         }
     }
+}
+
+/// A password with an eye beside it, as native apps have it (`-eyeField password`, `newPassword`, `none`: its content type).
+private struct EyeField: UIViewRepresentable {
+    let kind: String
+
+    func makeUIView(context: Context) -> UIStackView {
+        let f = UITextField()
+        f.isSecureTextEntry = true
+        f.borderStyle = .roundedRect
+        f.textContentType = ["password": .password, "newPassword": .newPassword][kind]
+        f.accessibilityIdentifier = "eyeField"
+        let eye = UIButton(type: .system, primaryAction: UIAction(title: "显示密码") { [weak f] _ in f?.isSecureTextEntry.toggle() })
+        eye.accessibilityIdentifier = "eye"
+        return UIStackView(arrangedSubviews: [f, eye])
+    }
+
+    func updateUIView(_: UIStackView, context: Context) {}
 }
 
 /// “…”想要使用“example.com”登录: refused by the test, so nothing is opened.

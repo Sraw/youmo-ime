@@ -65,7 +65,7 @@ final class SceneTouches {
     private var clock: Int64 = 0
     private let trail = CAShapeLayer()
     private var line = CGMutablePath()
-    let feedback = KeyFeedback()
+    var feedback = KeyFeedback()
     var settings = KeySettings() {
         didSet {
             feedback.settings = settings
@@ -83,6 +83,9 @@ final class SceneTouches {
     var password = false
     /// A line break may go into the field.
     var multiLine = false
+    /// The number row put away by a finger that went [far] to the right, as it lifts (Android's NumberRow.checkGesture).
+    var putAway: (far: CGFloat, done: () -> Void)?
+    private var swiping: (id: ObjectIdentifier, from: CGFloat, away: Bool)?
     #if DEBUG
     /// The longest a touch that began took to come here, in ms.
     private(set) var latest = 0
@@ -158,6 +161,7 @@ final class SceneTouches {
         #if DEBUG
         for t in touches { latest = max(latest, Int(KeyClock.now() - ms(t.time))) }
         #endif
+        if putAway != nil, swiping?.away != true, let t = touches.first { swiping = (t.id, t.at.x, false) }
         tellTime()
         // whether something is typed is the touches' TypingClock's, told by [typed]
         let drawn = filters && !password && Self.stroked.contains(view.shownBoard)
@@ -173,6 +177,14 @@ final class SceneTouches {
     /// [time]: the event's, which may be later than each finger's.
     func moved(_ touches: [SceneFinger], time event: TimeInterval) {
         guard let fingers, let first = touches.first else { return }
+        if let putAway, let s = swiping {
+            if !s.away, let t = touches.first(where: { $0.id == s.id }), t.at.x - s.from > putAway.far {
+                swiping?.away = true
+                // the key under it types nothing
+                letGo()
+            }
+            if swiping?.away == true { return }
+        }
         let time = ms(event)
         let gliding = live.glide || strokeLift != nil
         if touches.count == 1, !gliding {
@@ -189,6 +201,12 @@ final class SceneTouches {
 
     func ended(_ touches: [SceneFinger]) {
         guard let fingers else { return }
+        if let s = swiping, s.away {
+            guard touches.contains(where: { $0.id == s.id }) else { return }
+            swiping = nil
+            putAway?.done()
+            return
+        }
         // a swipe's variables are typed as they are now
         tellTime()
         for t in touches.sorted(by: { fingers.order($0.id) < fingers.order($1.id) }) {
@@ -198,6 +216,7 @@ final class SceneTouches {
     }
 
     func cancelled(_ touches: [SceneFinger]) {
+        swiping = nil
         for t in touches { fingers?.lost(t.id) }
     }
 
