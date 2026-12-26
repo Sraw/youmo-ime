@@ -436,10 +436,16 @@ impl KeyResolver {
     }
 
     fn make(&self, id: &KeyId, caps: bool) -> Option<Made> {
-        let d = self.default_of(id, caps);
+        let mut d = self.default_of(id, caps);
         let Some(user) = self.lists.get(id) else {
             return d.map(Made::default_list).filter(|m| !m.items.is_empty());
         };
+        // the user's `;` is the character, 按键 where they said so
+        for i in d.iter_mut().flat_map(|d| d.row.iter_mut().chain(&mut d.symbols)) {
+            if i.commit == Commit::Action(key_defaults::PRESS_SEMICOLON.into()) {
+                i.commit = Commit::AsKey;
+            }
+        }
         if user.off {
             return None;
         }

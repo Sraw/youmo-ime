@@ -578,7 +578,7 @@ struct KeyboardPage {
     const punctuation = this.acts.punctuation;
     this.wideScene = this.acts.areaScene(name, apps, (layout: SceneLayout) => {
       // its keys' marks and the user's swipes on them, as any board's (num/7 is the number pad's 7)
-      const keys = this.wideResolvings.of(layout, settings, false);
+      const keys = this.wideResolvings.of(layout, settings, false, false);
       const state = keysState(settings, false, punctuation, false, undefined);
       keys?.setState(state);
       const env = new Env(this.widePx[0], this.widePx[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',

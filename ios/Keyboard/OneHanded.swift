@@ -29,7 +29,10 @@ final class OneHanded {
     }
 
     /// The room beside the keys, left and right.
-    var moved: ((CGFloat, CGFloat) -> Void)?
+    private(set) var beside: (left: CGFloat, right: CGFloat) = (0, 0) {
+        didSet { if beside != oldValue { moved?() } }
+    }
+    var moved: (() -> Void)?
     // laid out at every layout of the keys: a theme's icon is not drawn again each time
     private var drawn: (theme: ThemeLooks, icon: UIColor)?
 
@@ -49,16 +52,26 @@ final class OneHanded {
     /// at once.
     private func change() {
         guard let keys else { return }
-        let (from, was) = (dock, keys.drawn(span))
+        // over the whole keyboard: a split docks the keys' own view
+        let (from, was) = (side, keys.drawn(span).moved(by: keys.frame.minX))
         show()
-        guard let m = handMove(was: from, now: dock, still: keys.touches.feedback.fx.still) else { return }
-        keys.slide(m, was: was, now: span)
-        slid?(m, was, span)
+        guard let m = handMove(was: from, now: side, still: keys.touches.feedback.fx.still) else { return }
+        let x = keys.frame.minX
+        keys.slide(m, was: was.moved(by: -x), now: span)
+        slid?(m, was, span.moved(by: x))
+    }
+
+    // where the keys are, one-handed or docked by a split
+    private var side: String {
+        guard dock == "full", let keys, let b = keys.split?.beside, b.left != b.right else { return dock }
+        return b.left < b.right ? "left" : "right"
     }
 
     /// As the settings say for the screen's turn now.
     func show() {
         guard let keys else { return }
+        // docked by a split till now, or after this
+        keys.split?.arrange()
         width = keys.bounds.width
         place = SizeStyle.hand(store, landscape: landscape, width: width)
         let left = place?.left == true
@@ -66,7 +79,7 @@ final class OneHanded {
         move.accessibilityLabel = left ? "键盘移到右边" : "键盘移到左边"
         for b in [move, whole] { b.isHidden = place == nil }
         let free = place.map { keys.bounds.width - CGFloat($0.width) } ?? 0
-        moved?(left ? 0 : free, left ? free : 0)
+        beside = left ? (0, free) : (free, 0)
         layout()
         // after the buttons: the scene's build tells VoiceOver of them
         dock = place.map { $0.left ? "left" : "right" } ?? "full"
@@ -78,8 +91,8 @@ final class OneHanded {
 
     /// The toolbar's button, and ⤢.
     func toggle() {
-        let s = oneHandedToggled(style: store?.string(forKey: styleKey) ?? "",
-                                 under: store?.string(forKey: styleKey + "_under") ?? "")
+        let s = oneHandedToggled(stored: SizeStyle.stored(store, landscape: landscape), landscape: landscape,
+                                 width: Int32(keys?.window?.screen.bounds.width ?? 0))
         store?.set(s.style, forKey: styleKey)
         store?.set(s.under, forKey: styleKey + "_under")
         change()

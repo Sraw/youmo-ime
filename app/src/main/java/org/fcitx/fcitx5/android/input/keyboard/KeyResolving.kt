@@ -26,6 +26,7 @@ internal class KeyResolving(private val board: Board) {
         val layout: SceneLayout?
         val im: String
         val nineLetters: Map<Char, String>?
+        fun split(layout: SceneLayout): Boolean
         fun state(): KeyState
     }
 
@@ -42,6 +43,7 @@ internal class KeyResolving(private val board: Board) {
         val layout: SceneLayout,
         val im: String,
         val nineLetters: Map<Char, String>?,
+        val split: Boolean,
         val listsVersion: Int,
         val slots: SwipeSlots,
         val scheme: ShuangpinScheme,
@@ -53,9 +55,9 @@ internal class KeyResolving(private val board: Board) {
     /** Null before a scene's made. */
     fun resolver(layout: SceneLayout? = board.layout): RustKeyResolver? {
         layout ?: return null
-        val now = MadeOf(layout, board.im, board.nineLetters, KeyListsCache.user.versionNow, SwipeSlotsCache.current, EngineState.shuangpinScheme)
+        val now = MadeOf(layout, board.im, board.nineLetters, board.split(layout), KeyListsCache.user.versionNow, SwipeSlotsCache.current, EngineState.shuangpinScheme)
         if (now != madeOf) {
-            made = SceneBoard.resolver(layout, now.im, now.nineLetters)
+            made = SceneBoard.resolver(layout, now.im, now.nineLetters, split = now.split)
             madeOf = now
         }
         return made

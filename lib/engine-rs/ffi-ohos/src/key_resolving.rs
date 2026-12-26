@@ -61,17 +61,19 @@ pub struct Keys {
 }
 
 impl Keys {
-    /// None for a layout not read. `lists`: `key_lists` as stored (none: unset); `semicolon`: 双拼's scheme types `;`;
+    /// None for a layout not read. `lists`: `key_lists` as stored (none: unset); `semicolon`: 双拼's scheme types `;`; `split`: the board
+    /// is in halves;
     /// a swipe running a command not in `done` does nothing and draws nothing, as the keyboard's touches have it.
     pub fn new(
         layout: &LayoutText,
         lists: Option<&str>,
         swipes: &str,
         semicolon: bool,
+        split: bool,
         done: &[KeyCommand],
     ) -> Option<Self> {
         let (variant, nodes) = layout_nodes(layout)?;
-        let variant = youmo_scene::keys::KeyboardVariant { semicolon, ..variant };
+        let variant = youmo_scene::keys::KeyboardVariant { semicolon, split_semicolon: semicolon && split, ..variant };
         let lists = lists.and_then(|l| KeyLists::parse(l, true)).unwrap_or_default();
         let mut slots = SwipeSlots::parse(swipes);
         let names: Vec<String> = nodes.iter().map(|(name, _)| name.clone()).collect();
@@ -323,7 +325,7 @@ mod tests {
     #[test]
     fn the_users_list_is_the_long_press_and_its_first_the_swipe() {
         let own = own(&["7", "8", "9"], First::Literal("8".into()), false);
-        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, false, &crate::scene::DONE).unwrap();
         keys.set_state(state());
         let lists = keys.lists();
         let q = list(&lists, "full/q");
@@ -336,9 +338,15 @@ mod tests {
 
     #[test]
     fn a_key_set_to_press_another_draws_it_and_is_told() {
-        let mut keys =
-            Keys::new(&layout("qwerty"), None, "@1\tfirst-up\nfull/m.up\tpress_u003b", false, &crate::scene::DONE)
-                .unwrap();
+        let mut keys = Keys::new(
+            &layout("qwerty"),
+            None,
+            "@1\tfirst-up\nfull/m.up\tpress_u003b",
+            false,
+            false,
+            &crate::scene::DONE,
+        )
+        .unwrap();
         keys.set_state(state());
         assert_eq!(keys.pressed(), ";");
         assert!(keys.marks().contains(r#""full/m:up": {"symbol": ";"}"#), "{}", keys.marks());
@@ -346,7 +354,7 @@ mod tests {
 
     #[test]
     fn positions_and_ways_go_to_the_scene() {
-        let mut keys = Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), None, "", false, false, &crate::scene::DONE).unwrap();
         keys.set_state(KeysState { up_at: "Bottom".into(), down: false, ..state() });
         let marks = keys.marks();
         assert!(marks.contains(r#""upAt": "bottom", "downAt": "top-left""#), "{marks}");
@@ -365,7 +373,7 @@ mod tests {
     #[test]
     fn a_swipe_of_a_command_not_done_draws_nothing() {
         let own = "@1\tfirst-up\nfull/d.down\tundo\nfull/f.down\tcopy\nfull/g.left\tredo";
-        let mut keys = Keys::new(&layout("qwerty"), None, own, false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), None, own, false, false, &crate::scene::DONE).unwrap();
         keys.set_state(KeysState { left: Some(true), ..state() });
         let marks = keys.marks();
         assert!(marks.contains(r#""full/d:down": {}"#), "{marks}");
@@ -378,7 +386,7 @@ mod tests {
 
     #[test]
     fn a_tables_roots_put_the_letter_in_the_corner() {
-        let mut keys = Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), None, "", false, false, &crate::scene::DONE).unwrap();
         let roots = HashMap::from([("q".to_string(), "金".to_string())]);
         keys.set_state(KeysState { roots: Some(roots), letter_corners: true, ..state() });
         let marks = keys.marks();
@@ -389,10 +397,10 @@ mod tests {
     #[test]
     fn a_list_of_variables_is_filled_in_when_typed() {
         let own = own(&["$day"], First::Default, true);
-        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, false, &crate::scene::DONE).unwrap();
         keys.set_state(KeysState { clock: 20261209101500.0, ..state() });
         assert_eq!(keys.drawn_templates(), ["$day"]);
-        let mut plain = Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap();
+        let mut plain = Keys::new(&layout("qwerty"), None, "", false, false, &crate::scene::DONE).unwrap();
         assert_eq!(plain.drawn_templates(), Vec::<String>::new());
         let lists = keys.lists();
         let q = list(&lists, "full/q");

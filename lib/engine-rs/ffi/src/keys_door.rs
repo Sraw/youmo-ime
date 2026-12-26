@@ -273,7 +273,8 @@ impl Resolver {
     pub(crate) fn new(i: &mut In) -> Self {
         use Form::*;
         let form = [Full, Nine, Grouped14, Grouped18, ZhuyinFull, ZhuyinNine, Number, Panel][i.number() as usize];
-        let variant = KeyboardVariant { form, nine_letters: i.letters(), semicolon: i.flag() };
+        let variant =
+            KeyboardVariant { form, nine_letters: i.letters(), semicolon: i.flag(), split_semicolon: i.flag() };
         let (lists, slots) = (KeyLists::parse(&i.text(), true).unwrap_or_default(), SwipeSlots::parse(&i.text()));
         let nodes = i.many(|i| (i.text(), i.facts()));
         let now = Arc::new(AtomicI64::new(0));

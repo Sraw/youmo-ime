@@ -243,8 +243,14 @@ class SceneBoard(
          * not on each touch. Main thread only: the resolvers' caches are not guarded.
          */
         @MainThread
-        fun resolver(layout: SceneLayout, im: String, nineLetters: Map<Char, String>? = null, slots: SwipeSlots = SwipeSlotsCache.current): RustKeyResolver =
-            resolver(layout, KeyboardVariants.of(layout.layout, im, EngineState.shuangpinScheme, nineLetters, layout.fallback), slots)
+        fun resolver(
+            layout: SceneLayout,
+            im: String,
+            nineLetters: Map<Char, String>? = null,
+            slots: SwipeSlots = SwipeSlotsCache.current,
+            split: Boolean = false,
+        ): RustKeyResolver =
+            resolver(layout, KeyboardVariants.of(layout.layout, im, EngineState.shuangpinScheme, nineLetters, layout.fallback, split), slots)
 
         @MainThread
         fun resolver(layout: SceneLayout, variant: KeyboardVariant, slots: SwipeSlots = SwipeSlotsCache.current): RustKeyResolver {

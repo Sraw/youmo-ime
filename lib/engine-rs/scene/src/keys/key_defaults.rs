@@ -90,7 +90,7 @@ fn made(id: Option<&KeyId>, variant: &KeyboardVariant, node: &NodeFacts, caps: b
         return Some(grouped(&l, first.as_deref()));
     }
     match p.map(|p| p.from.as_str()) {
-        None => typed(node, caps),
+        None => typed(node, caps, variant),
         Some("nine") => {
             let k = id?.key();
             let mut c = k.chars();
@@ -104,8 +104,17 @@ fn made(id: Option<&KeyId>, variant: &KeyboardVariant, node: &NodeFacts, caps: b
     }
 }
 
-fn typed(node: &NodeFacts, caps: bool) -> Option<DefaultList> {
-    let list = node.text.as_ref().filter(|_| node.typing).and_then(|t| preset(t, caps))?;
+/// 按键's send of `;`.
+pub const PRESS_SEMICOLON: &str = "shortcut:press_u003b";
+
+fn typed(node: &NodeFacts, caps: bool, variant: &KeyboardVariant) -> Option<DefaultList> {
+    let text = node.text.as_ref().filter(|_| node.typing)?;
+    let mut list = preset(text, caps)?;
+    if variant.split_semicolon && text.chars().all(|c| c.is_ascii_alphabetic()) {
+        for i in list.row.iter_mut().chain(&mut list.symbols).filter(|i| i.text == ";") {
+            i.commit = Commit::Action(PRESS_SEMICOLON.into());
+        }
+    }
     Some(if node.function { DefaultList::new(list.row, list.symbols, None) } else { list })
 }
 

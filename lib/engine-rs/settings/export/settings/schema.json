@@ -14,7 +14,7 @@
 {"key":"clipboard_suggestion","store":"app","type":"bool","default":true,"page":"clipboard","enabledWhen":{"is":["clipboard_enable",true]},"platforms":["android","ios","ohos"]},
 {"key":"clipboard_clear_urls","store":"app","type":"bool","default":true,"page":"clipboard","enabledWhen":{"is":["clipboard_enable",true]},"platforms":["android","ios","ohos"]},
 {"key":"split_dock","store":"theme","type":"choice","values":["Right","Left","Full"],"default":"Right","page":"theme","enabledWhen":{"fact":"split_dock_offered"},"platforms":["android","ios","ohos"]},
-{"key":"wide_side","store":"theme","type":"choice","values":["Pad","Columns","None"],"default":"Pad","page":"theme","enabledWhen":{"all":[{"fact":"split_dock_offered"},{"not":{"is":["split_dock","Full"]}}]},"platforms":["android","ohos"]},
+{"key":"wide_side","store":"theme","type":"choice","values":["Pad","Columns","None"],"default":"Pad","page":"theme","enabledWhen":{"all":[{"fact":"split_dock_offered"},{"not":{"is":["split_dock","Full"]}}]},"platforms":["android","ios","ohos"]},
 {"key":"toolbar_fills_code_row","store":"theme","type":"bool","default":false,"page":"theme","enabledWhen":{"any":[{"is":["code_row_style","Embedded"]},{"fact":"code_row_inside"}]},"platforms":["android","ios","ohos"]},
 {"key":"follow_system_dark_mode","store":"theme","type":"bool","default":true,"page":"theme","section":"section_day_night","platforms":["android","ios","ohos"]},
 {"key":"light_mode_theme","store":"theme","type":"text","text":"checked","default":"pixel#light","page":"theme","section":"section_day_night","enabledWhen":{"is":["follow_system_dark_mode",true]},"platforms":["android","ios","ohos"]},

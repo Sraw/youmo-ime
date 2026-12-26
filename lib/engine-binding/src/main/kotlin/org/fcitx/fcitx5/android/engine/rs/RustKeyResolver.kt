@@ -76,7 +76,7 @@ class RustKeyResolver(
     private val clock: LearnClock,
 ) {
     private val kept = KeyPolicyDoor.Kept(RESOLVER) {
-        number(variant.form.ordinal).pairs(variant.nineLetters.mapKeys { "${it.key}" }).flag(variant.semicolon)
+        number(variant.form.ordinal).pairs(variant.nineLetters.mapKeys { "${it.key}" }).flag(variant.semicolon).flag(variant.splitSemicolon)
         text(lists.serialize()).text(slots.serialize()).number(nodes.size)
         nodes.forEach { (name, f) -> text(name).facts(f) }
     }

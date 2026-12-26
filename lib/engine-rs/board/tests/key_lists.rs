@@ -14,7 +14,7 @@ use youmo_engine::phrase::Now;
 use youmo_scene::built_in;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
-use youmo_scene::keys::{Form, KeyId, KeyboardVariant, default_marks};
+use youmo_scene::keys::{Commit, Form, KeyId, KeyboardVariant, default_marks};
 use youmo_scene::layout::reader;
 use youmo_scene::parsed::Parsed;
 
@@ -63,6 +63,22 @@ fn the_eighteen_keys_l_shows_its_colon_only_on_a_scheme_that_types_the_semicolon
     // its colon put first gives way to the first item shown
     assert_eq!(Some("L"), first(&l(false, ":")));
     assert_eq!(Some(":"), first(&l(true, ":")));
+}
+
+// @Uat("LS-29")
+#[test]
+fn in_halves_ls_own_list_presses_the_semicolon_and_the_users_types_it() {
+    let commit = |split_semicolon, user: Option<(&[&str], First)>| {
+        let variant = KeyboardVariant { semicolon: true, split_semicolon, ..KeyboardVariant::new(Form::Full) };
+        match &resolved("qwerty", variant, "full/l", user).popup {
+            Some(KeyPopup::Items { items, .. }) => items.iter().find(|i| i.text == ";").map(|i| i.commit.clone()),
+            _ => None,
+        }
+    };
+    let press = format!("shortcut:{}", youmo_board::shortcut::press_key(';'));
+    assert_eq!(Some(Commit::AsKey), commit(false, None));
+    assert_eq!(Some(Commit::Action(press)), commit(true, None));
+    assert_eq!(Some(Commit::AsKey), commit(true, Some((&["L", ";"], First::Default))));
 }
 
 // @Uat("KB-80")

@@ -10,30 +10,35 @@
 - **预期**：字母键分成左右两半，每半每行 5 个键：左 `q w e r t` / `a s d f g` / `⇧ z x c v`，右 `y u i o p` / `g h j k l` / `v b n m ⌫`；中间留空；G、V 两边各一个；底排的空格横跨中间。两半的键一样宽，各自从屏幕边缘排到中间的空白。
 - **JVM**：`LandscapeUatTest.landscapeSplitsTheLetters`（851×393 dp：两边各 5 键、G V 两边都有、键一样宽、空格跨中间；图）；设备上不跑，横屏打字看 LS-03。
 - **鸿蒙**：设备脚本 LC-80（转成横屏后两半的键、宽度、空格）。
+- **iOS**：harness 的 `SplitHarnessTests.testTheLettersGoInTwoHalvesSidewaysAndBothType`。
 
 ### LS-03 [P0] 分体时左右两半都能打字
 - **前提**：B0-横屏。
 - **操作**：用左半边点 w，右半边点 o，右半边点 m，左半边点 e，右半边点 n，点空格。
 - **预期**：框里是「我们」（或 `women` 的首选）。
 - **JVM**：`LandscapeUatTest.bothHalvesType`（w、e 在左半，o、m、n 在右半，依次送 w o m e n 和空格）；设备上留作冒烟（真引擎把 women 出成「我们」，两半的触摸走真窗口）。
+- **iOS**：harness 的 `SplitHarnessTests.testTheLettersGoInTwoHalvesSidewaysAndBothType`。
 
 ### LS-04 [P1] 两边的 G、V 一样
 - **前提**：B0-横屏，切到英文。
 - **操作**：点左半边的 g；点右半边的 g；点左半边的 v；点右半边的 v。
 - **预期**：候选最左是「ggvv」（或改正后的词，右边紧挨着原样 ggvv）：两边的 g、v 打出的字母相同。
 - **JVM**：`LandscapeUatTest.bothGsAndVsTypeTheSame`（英文、两边的 g 发出同一个键、两边的 v 也是；候选由引擎出）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheHalvesTypeAsTheWholeDoes`。
 
 ### LS-05 [P1] 分体时滑动和长按照常
 - **前提**：B0-横屏。
 - **操作**：在右半边的 o 上向上滑；长按左半边的 q 选 `Q`。
 - **预期**：框里是「9Q」。
 - **JVM**：`LandscapeUatTest.swipeAndLongPressOnTheHalves`（右半边 o 上滑发出 9、左半边长按 q 选 Q 发出 Q；上屏由引擎做）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheHalvesTypeAsTheWholeDoes`。
 
 ### LS-09 [P1] 改设置马上生效
 - **前提**：B0-横屏，键盘是分体的。
 - **操作**：展开工具栏点 **…** → **主题**（进到外观），**大小与样式 → 横屏键盘样式** 选"普通"，返回测试页点「普通文本」框。
 - **预期**：键盘不再分体，不用重启应用。
 - **JVM**：`LandscapeUatTest.splitOffTakesAtOnce`（横屏键盘样式改"普通"后回到框里不再分体，G 只有一个）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheDockIsKeptAndFollowsTheSettings`。
 
 ### LS-10 [P1] 设置页的预览跟着分体
 - **前提**：B0-设置，设备横屏。
@@ -46,6 +51,7 @@
 - **操作**：看底排，点 **.com**。
 - **预期**：底排有 `/`、`.`、`.com`，空格横跨中间；框里是「.com」。
 - **JVM**：`LandscapeUatTest.addressFieldSplitBottomRow`（网址框分体底排有 / . .com、空格跨中间，点 .com 上屏）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheHalvesTypeAsTheWholeDoes`。
 
 ## 分体时其他面板靠边
 
@@ -54,42 +60,49 @@
 - **操作**：点 **123**。
 - **预期**：数字键盘缩成单手宽（大约竖屏手机的宽度），靠屏幕右边；它上面的工具栏也跟着缩到同样宽度、同样靠右；左边是空白，空白中间有一个指向左的箭头。
 - **JVM**：`LandscapeUatTest.numbersAtTheRightWithTheirBar`（数字键盘单手宽靠右、工具栏同宽靠右、左边空白里有"移到左边"；图）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-15 [P1] 点箭头换到另一边
 - **前提**：B0-横屏，点了 **123**，数字键盘靠右。
 - **操作**：点左边空白里的箭头；点 **返回** 回字母；转成竖屏再转回横屏；点 **123**；再到 **外观 → 大小与样式** 看 **分体时其他面板**。
 - **预期**：数字键盘和工具栏移到左边，箭头出现在右边空白里并指向右；回字母、转屏以后再点 **123**，数字键盘还在左边；**分体时其他面板** 变成"靠左"。
 - **JVM**：`LandscapeUatTest.theArrowMovesItAcrossAndItStays`（点箭头移到左边、箭头换到右边；回字母、重建键盘（转屏）后数字键盘仍在左；设置值变成"靠左"）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheDockIsKeptAndFollowsTheSettings`。
 
 ### LS-16 [P1] 回到字母键盘又铺满并分体
 - **前提**：B0-横屏，点了 **123**。
 - **操作**：点 **返回**。
 - **预期**：回到分体的字母键盘，工具栏铺满整个宽度，没有箭头。
 - **JVM**：`LandscapeUatTest.lettersAgainFullAndSplit`（回字母后分体、工具栏铺满、没有箭头）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-17 [P1] 符号面板靠边
 - **前提**：B0-横屏。
 - **操作**：点 **符**；点一个符号。
 - **预期**：符号面板靠右、单手宽，分类列在左边，符号排成几列能点到；点了符号后框里出现它，回到分体字母键盘。
 - **JVM**：`LandscapeUatTest.symbolsAtTheSide`（符号面板靠右单手宽，点一个符号上屏并回到分体字母；图）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-18 [P1] 表情面板靠边
 - **前提**：B0-横屏。
 - **操作**：点工具栏的笑脸。
 - **预期**：表情面板靠右、单手宽，能上下滑、点表情能打出。
 - **JVM**：`LandscapeUatTest.emojiAtTheSide`（表情面板靠右单手宽，点表情上屏）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-19 [P1] 剪贴板面板靠边
 - **前提**：B0-横屏，复制过一段文字。
 - **操作**：展开工具栏，点剪贴板。
 - **预期**：剪贴板面板靠右、单手宽，点条目能粘贴，粘贴后回到分体键盘。
 - **JVM**：`LandscapeUatTest.clipboardAtTheSide`（剪贴板面板靠右单手宽，点条目粘贴后回到分体键盘）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-20 [P1] 九键靠边
 - **前提**：B0-横屏，在 **输入法 → 拼音** 里把 **键盘** 选成「九键」。
 - **操作**：点 6 4 4 2 6，点空格。
 - **预期**：九键靠右、单手宽，工具栏 / 候选栏也同宽靠右；框里是「你好」。
 - **JVM**：`LandscapeUatTest.nineKeysAtTheSide`（九键靠右单手宽，点 6 4 4 2 6 发出 5 个键，候选栏同宽靠右；「你好」由引擎出（T9 的 A 类）；图）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheDockIsKeptAndFollowsTheSettings`。
 
 
 ### LS-22 [P1] 选"铺满"
@@ -97,6 +110,7 @@
 - **操作**：点 **123**。
 - **预期**：数字键盘铺满整个宽度，没有箭头。
 - **JVM**：`LandscapeUatTest.fullWidthTakesTheWholeWidth`（"铺满"时数字键盘铺满、没有箭头）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-23 [P1] 两种样式都是普通时"分体时其他面板"不可用
 - **前提**：B0-设置，**竖屏键盘样式**、**横屏键盘样式** 都选"普通"。
@@ -109,18 +123,21 @@
 - **操作**：点 **123**；再点 **符**。
 - **预期**：都铺满宽度，没有箭头。
 - **JVM**：`LandscapeUatTest.portraitPanelsFull`（竖屏数字键盘、符号面板铺满、没有箭头）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testUprightItSplitsOnlyWhereChosen`。
 
 ### LS-24a [P1] 竖屏键盘样式选分体时面板铺满
 - **前提**：B0-设置，**竖屏键盘样式** 选"分体"，**分体时其他面板** 为"靠右"；竖屏手机回测试页点「普通文本」框。
 - **操作**：点 **123**；再点 **符**。
 - **预期**：字母键盘分体，但数字键盘和符号面板都铺满宽度，没有箭头。
 - **JVM**：`LandscapeUatTest.portraitAlwaysSplitPanelsFull`（竖屏键盘样式分体时字母分体，数字键盘、符号面板铺满、没有箭头）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testUprightItSplitsOnlyWhereChosen`。
 
 ### LS-25 [P1] 靠边时数字框直接出靠边的数字键盘
 - **前提**：B0-横屏。
 - **操作**：点「数字」框。
 - **预期**：弹出的数字键盘靠右、单手宽，工具栏同宽。
 - **JVM**：`LandscapeUatTest.numberFieldDocked`（横屏数字框直接出靠右的数字键盘、工具栏同宽）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheDockIsKeptAndFollowsTheSettings`。
 
 ## 横屏其他
 
@@ -129,30 +146,36 @@
 - **操作**：转横屏，回测试页点「普通文本」框。
 - **预期**：键盘上方给应用留出至少 120 dp（输入法窗口里栏的上边到窗口顶），按键被压矮，但每行不矮于 36 dp。（高度随设置变由 ST-10 管；底线的算法由 `KeyboardHeightCapTest` 钉住，各种机型的数见 LS-47–51。）
 - **JVM**：`LandscapeUatTest.tallestLeavesTheApp120dp`（"很高"时栏上方至少 120 dp、键区至少 4 × 36 dp；图）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheTallestSidewaysLeavesTheAppRoom`。
 
 ### LS-28 [P1] 横屏时打字照常出候选
 - **前提**：B0-横屏。
 - **操作**：点 n i h a o。
 - **预期**：候选栏横跨整个宽度，第一个是「你好」。
 - **JVM**：`LandscapeUatTest.candidatesAcrossTheWidth`（假候选横跨整个宽度、第一个是「你好」）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheHalvesTypeAsTheWholeDoes`。
 
 ### LS-29 [P1] 分体时双拼没有 `;` 键，ing 用 L 的长按
 - **前提**：B0-横屏，确认是分体键盘；输入法切到双拼，方案选"微软"。
 - **操作**：看右半边第二行 L 的右边；点 x，长按 l，在弹出里选 `;`，看候选。
-- **预期**：分体时没有单独的 `;` 键，L 和这一行其他键加宽补满，行尾没有空隙；长按 l 选 `;` 被当作韵母 ing，候选里有「性」「星」等读 xing 的字，不打出分号。
-- **JVM**：`LandscapeUatTest.splitShuangpinHasNoSemicolonKey`（微软双拼分体时没有 ; 键、L 的右边和上一排对齐、长按 l 的弹出里有分号；分号当 ing 由引擎管（SP 的 A 类））；设备上不跑。
+- **预期**：分体时没有单独的 `;` 键，L 和这一行其他键加宽补满，行尾没有空隙；长按 l 选 `;` 被当作韵母 ing，候选里有「性」「星」等读 xing 的字，不打出分号。什么都没打时选 `;` 照旧打出「；」；自己改过 L 的列表时，里面的 `;` 照打分号（设成按键的才是 ing）。
+- **JVM**：`LandscapeUatTest.splitShuangpinHasNoSemicolonKey`（微软双拼分体时没有 ; 键、L 的右边和上一排对齐、长按 l 的弹出里有分号）、`LandscapeUatTest.splitShuangpinSpellsIngByLsLongPress`（真的引擎：点 y 再选 `;` 出「应」，测试用的小词库里没有读 xing 的字）；Rust `in_halves_ls_own_list_presses_the_semicolon_and_the_users_types_it`；设备上不跑。
+- **鸿蒙**：harness 的 `DailyHarness/inHalvesLsListSpellsIng`。
+- **iOS**：harness 的 `SplitHarnessTests.testShuangpinsIngIsOnLInHalves`。
 
 ### LS-30 [P1] 14 键在横屏、分体、单手、悬浮下
 - **前提**：B0-横屏。**输入法 → 拼音** 的「键盘」改成「14 键」，回测试页点「普通文本」框。
 - **操作**：看键盘；点 BN UI 看编码行和音节条；转回竖屏，打开单手模式，点 BN UI；关掉单手，打开悬浮键盘，点 BN UI；最后在 **外观** 看主题页的键盘预览，量它的键区高度，和竖屏时停在底部的真键盘比。
 - **预期**：横屏分体时 14 键整块靠一边，一个拇指宽（和九键一样），编码行和音节条跟着它；单手、悬浮下也一样，编码行和音节条随键盘一起放。主题页键盘预览的键区和真键盘的键区一样高（相差不超过 3dp；预览画的是全键盘，按 18dp 的编码行算键盘高度的上限，竖屏碰不到上限）。
 - **JVM**：`LandscapeUatTest.theFourteenKeysAtTheSideWithTheirCodeRow`（横屏分体 14 键靠一边不到半宽，编码行和音节条在它上方，金图 keys14_side）、`LandscapeUatTest.theFourteenKeysOneHandedFloatingAndAsTheThemesPreviewHasThem`（单手、悬浮时编码行和音节条随键盘；主题页预览键区和真键盘差不超过 3dp）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheFourteenAndEighteenKeysDock`。
 
 ### LS-31 [P1] 双拼 18 键在横屏下
 - **前提**：B0-横屏。添加"双拼"，**输入法 → 双拼** 的「键盘」改成「18 键」，回测试页点「普通文本」框，换到双拼。
 - **操作**：看键盘；点 BN IO 看编码行和音节条。
 - **预期**：横屏分体时 18 键和 14 键一样整块靠一边，三行齐全，编码行和音节条跟着它；点 BN IO 后音节条里有 ni。
 - **JVM**：`LandscapeUatTest.theEighteenKeysAtTheSideAsTheFourteen`（18 键靠一边、三行齐全，编码行和音节条跟着，音节条有 ni，金图 keys18_side）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testTheFourteenAndEighteenKeysDock`。
 
 ### LS-32 [P1] 横屏：词卡左右两列，从词卡点开的字卡也是两列；悬浮键盘一列
 - **前提**：B0-横屏，「普通文本」框。
@@ -205,6 +228,7 @@
 - **操作**：点「普通文本」框；点侧区的 7；点 123 再点 7；返回。
 - **预期**：九键靠右，左边贴屏边是数字侧区（左列符号、1–9、符、0、.），两块中间一个换边箭头；两次都上屏 7。点 123 后数字面板照旧靠右、左边空着（面板不出侧区）。
 - **JVM**：`FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad`、`FoldableUatTest.panelsStayDockedWithoutAPad`、`FoldableUatTest.theSideAreaStartsAfterTheSideMargin`；设备上照跑截图。
+- **iOS**：harness 的 `SplitHarnessTests.testTheNineKeysDockWithTheNumberPadAndTheArrowMovesThem`。
 
 ### LS-61 [P0] 打拼音打到一半折叠、展开，编码还在
 - **前提**：同 LS-60。
@@ -225,22 +249,26 @@
 - **操作**：点两块中间的箭头；退出键盘再进设置页看 **分体时其他面板**。
 - **预期**：九键到左边，数字侧区到右边贴屏边；设置页显示靠左。
 - **JVM**：`FoldableUatTest.theSwapButtonMovesTheKeysAndThePadTogether`。
+- **iOS**：harness 的 `SplitHarnessTests.testTheNineKeysDockWithTheNumberPadAndTheArrowMovesThem`。
 
 ### LS-64 [P1] 两侧符号栏：九键居中，左右各一列符号
 - **前提**：同 LS-60，**宽屏时窄键盘旁边** 选两侧符号栏。
 - **操作**：点左列的「，」。
 - **预期**：九键居中，左列 ，。？！符，右列 、：；…123，没有换边箭头；上屏「，」。标点切成半角后左列是 , . ? !，切回来又是中文的。
 - **JVM**：`FoldableUatTest.columnsCentreTheNineKeys`、`FoldableUatTest.theSideAreaStartsAfterTheSideMargin`。
+- **iOS**：harness 的 `SplitHarnessTests.testSymbolColumnsOrNothingBesideTheNineKeys`。
 
 ### LS-65 [P1] 选「空着」：和 0.7.2 一样
 - **前提**：同 LS-60，**宽屏时窄键盘旁边** 选空着。
 - **预期**：九键靠一边，另一边空着只有换边箭头。
 - **JVM**：`FoldableUatTest.noneAndFullLeaveNoSideArea`。
+- **iOS**：harness 的 `SplitHarnessTests.testSymbolColumnsOrNothingBesideTheNineKeys`。
 
 ### LS-66 [P1] 分体时其他面板选铺满：没有侧区，这一项灰掉
 - **前提**：同 LS-60，**分体时其他面板** 选铺满。
 - **预期**：九键铺满、没有侧区；**宽屏时窄键盘旁边** 灰掉。
 - **JVM**：`FoldableUatTest.noneAndFullLeaveNoSideArea`；灰掉看设置页。
+- **iOS**：harness 的 `SplitHarnessTests.testTheDockIsKeptAndFollowsTheSettings`。
 
 ### LS-67 [P1] 单手、悬浮开着：没有侧区
 - **前提**：同 LS-60，开单手或悬浮。
@@ -263,6 +291,7 @@
 - **前提**：同 LS-60，导入一个带 `layouts/wide-pad.xml` 的主题包。
 - **预期**：侧区是主题的那块；换回不带的主题用自带的。
 - **设备**：手动。
+- **iOS**：harness 的 `SplitHarnessTests.testAThemesOwnNumberPad`。
 
 ### LS-71 [P1] 备份往返带上「宽屏时窄键盘旁边」
 - **前提**：设成两侧符号栏，导出备份；改回数字侧区；导入。
@@ -280,30 +309,35 @@
 - **操作**：点「普通文本」框；点侧区的 7；点换边箭头；设置里改成两侧符号栏再看；改成空着再看。再打开 **横屏时铺到刘海下面**，用有刘海的手机往两边各横一次；换成三键导航再看。
 - **预期**：九键靠左，右边贴屏边是数字侧区，中间一个换边箭头，7 上屏，箭头把两块一起换边。两侧符号栏时九键居中，左右各一列标点，没有箭头。空着时和以前一样只有箭头。侧区的键看得清、点得准，不压在刘海、摄像头孔和屏幕侧边的导航键下面。剩下的地方太窄（除去键盘和箭头不到 120 dp）时照旧空着。
 - **JVM**：`FoldableUatTest.aPhoneOnItsSideHasThePadToo`、`FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo`、`FoldableUatTest.theSideAreaStaysOffANavigationBarBesideIt`、`FoldableUatTest.noSideKeyGoesUnderACutoutTheKeysReachUnder`；真的刘海在设备上看。
+- **iOS**：harness 的 `SplitHarnessTests.testTheDockIsKeptAndFollowsTheSettings`。
 
 ### LS-84 [P1] 每个键盘单独设置：只让九键分体，26 键占满宽度
 - **前提**：B0，九键，手机横拿；**横屏键盘样式** 普通，**每个键盘单独设置 → 九键 → 横屏** 分体。
 - **操作**：点「普通文本」框，按 6、4；点 🌐 切到英文，马上按一个字母；再切回来。然后把总的样式选成分体、九键的横屏选成普通，各看一次。
 - **预期**：九键靠一边，旁边是数字侧区；切到英文占满宽度，G 只有一个，马上按的那个字母也打出来，切换时不闪、不重开键盘。反过来时九键占满、英文分成两半。九键选了分体后，**分体时其他面板**、**宽屏时窄键盘旁边** 都能改。
 - **JVM**：`BoardStylesUatTest.theNineKeysSplitAloneAndEnglishFillsTheWidthInTheSameView`、`BoardStylesUatTest.aBoardOfItsOwnNormalFillsTheWidthWhileTheRestSplit`、`BoardStylesUatTest.theOtherPanelsAreOfferedForOneBoardsSplit`。
+- **iOS**：harness 的 `SplitHarnessTests.testTheNineKeysAloneSplit`。
 
 ### LS-85 [P1] 每个键盘单独设置：面板跟着当时的字母键盘
 - **前提**：LS-84 的设置。
 - **操作**：九键上点「123」；切到英文再进数字面板；符号、表情、剪贴板也各从两边进一次。
 - **预期**：从九键进的靠一边，从英文进的占满宽度。
 - **JVM**：`BoardStylesUatTest.thePanelsGoWithTheLetterKeyboard`。
+- **iOS**：harness 的 `SplitHarnessTests.testThePanelsFollowTheLettersTheyWereOpenedFrom`。
 
 ### LS-86 [P1] 每个键盘单独设置：单手、悬浮还是一起的，关掉各回各的
 - **前提**：LS-84 的设置，九键。
 - **操作**：**⋯** 里打开单手模式，再关掉；悬浮键盘同样。
 - **预期**：开着时九键、英文都是单手（悬浮），没有侧区；关掉后九键回到分体、英文回到普通。
 - **JVM**：`BoardStylesUatTest.oneHandedHoldsForEveryBoardAndGivesEachItsOwnBack`。
+- **iOS**：harness 的 `SplitHarnessTests.testOneHandedGoesBackToTheSplit`。
 
 ### LS-87 [P1] 每个键盘单独设置：自己的布局用自己的设置
 - **前提**：导入一个九键的布局，用在拼音；总的样式普通。
 - **操作**：给它的横屏选分体；再只给九键选分体；换一个写了 `on-split="none"` 的；换一个读不出的。
 - **预期**：自己选了分体就靠一边、旁边有侧区，英文照样占满；只给九键选时它不跟；写了 `none` 的分体时也占满；读不出、暂用九键的跟九键的设置。自己分组的布局写了 `on-split="split"`、十个键的行写了 `split="halves"` 的，分体时占满宽度、那一行分成两半。
 - **JVM**：`BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull`、`BoardStylesUatTest.aUsersNeverTakesItsBasesOwn`、`BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth`、`BoardStylesUatTest.groupedKeysThatSplitAreInHalves`、`BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn`。
+- **iOS**：harness 的 `SplitHarnessTests.testAnImportedLayoutGoesByItsOwnStyle`。
 
 ### LS-88 [P1] 每个键盘单独设置：这一页列出哪些键盘；备份带上
 - **前提**：两个自己的布局，一个勾了「用在拼音」，一个哪里都没用；拼音用九键。
@@ -325,6 +359,7 @@
 - **操作**：竖拿点「普通文本」框看键盘；转到横屏再看；再转回竖屏。
 - **预期**：竖拿是普通的整块键盘；横拿分体（G 两边都有）；转回竖屏又是整块。和 0.6.0 默认的样子一样。
 - **JVM**：`KeyboardStyleUatTest.notSetTurnedSplits`（没设过、851 dp 宽横屏：分体）、`KeyboardStyleUatTest.notSetUprightIsWhole`（竖屏：整块铺满）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testUprightItSplitsOnlyWhereChosen`。
 
 ### LS-81 [P1] 来回转屏：每次都换成当时那个方向的样式（Android 12 及以下）
 - **前提**：B0-九键（竖屏、横屏键盘样式都没设过），Android 12 或更低（12L 起系统的做法不同，照样要对），手机横屏宽 ≥ 600 dp。
@@ -343,6 +378,7 @@
 - **操作**：横拿点「普通文本」框；点旁边空白里的箭头；再点斜箭头；转到竖屏看。
 - **预期**：横拿时整个键盘约 420 dp 宽靠一边（第一次靠右），不分体；箭头换到另一边；斜箭头读「退出单手模式」，点了回到分体；竖屏照旧是普通的整块。
 - **JVM**：`KeyboardStyleUatTest.turnedOneHandedAtTheSideRememberedAndBackToSplit`（横屏单手靠记住的左边、不分体，点「退出单手模式」重建后分体，横屏样式存成分体）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testOneHandedGoesBackToTheSplit`。
 
 ### LS-42 [P1] 键盘上切换只改当时那个方向
 - **前提**：B0-横屏（横屏样式没设过、分体）。
@@ -355,6 +391,7 @@
 - **操作**：打 ni 不选；展开工具栏点 **⋯ → 单手模式**；再点一次。
 - **预期**：变成单手（约 420 dp 靠一边，不分体），ni 和候选都还在；再点回到分体，ni 还在；竖屏样式不变。
 - **JVM**：`KeyboardStyleUatTest.splitToOneHandedAndBackKeepsWhatIsTyped`（分体 → 单手 → 分体，各重建一次，没有 `focusOutIn`/`reset`，只写横屏）；设备上不跑。
+- **iOS**：harness 的 `SplitHarnessTests.testOneHandedGoesBackToTheSplit`。
 
 ### LS-44 [P2] 折叠屏、平板：内屏两个方向都用横屏键盘样式
 - **前提**：折叠屏模拟器或 `wm size` 换成 673×841 dp；**竖屏键盘样式** 选"普通"，**横屏键盘样式** 选"悬浮"。
@@ -449,6 +486,12 @@
 - **操作**：在外屏点「普通文本」框，打开符号面板，截图；展开，截图；再折回外屏，截图；再展开，截图；按住一个符号。
 - **预期**：四张图里每个格子的底色都铺满格子，符号在底色正中，不贴在底色右边、不跑出底色；按住时按下的底色也一样大。
 - **设备**：需要鸿蒙折叠屏，没写成脚本。
+
+### LS-90 [P1] iPhone：横过来按键不在刘海、圆角和主屏幕横条下面
+- **前提**：iPhone 真机，有刘海或灵动岛的和带主屏幕按钮的各一台（模拟器看不出手指点不点得到），B0；拼音 26 键，再换九键。
+- **操作**：横过来，点「普通文本」框；点 q、a、p、退格和底排两头的键；九键时点侧区的 7 和换边箭头；往另一边横过来再做一遍。
+- **预期**：系统把键盘放在刘海和圆角里边，最靠边的键整个看得见、点得到；底排不压主屏幕横条，点底排不会回到主屏幕。带主屏幕按钮的 iPhone 键盘铺满屏宽，中间照样分开。
+- **iOS**：真机手动。
 
 ### LS-58 [P1] 打开「横屏时铺到刘海下面」：带刘海或挖孔的手机横过来，键盘铺到刘海那一边的屏幕边上
 - **前提**：B0，**外观 → 大小与样式** 里打开 **横屏时铺到刘海下面**（默认关）；模拟器模拟挖孔屏（`adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.hole`），关掉自动旋转，真的把屏幕转过来（`settings put system user_rotation 1`，再 `3`），不用 B0-横屏的改分辨率。

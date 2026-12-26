@@ -104,6 +104,8 @@ pub struct KeyboardVariant {
     pub form: Form,
     pub nine_letters: Vec<(char, String)>,
     pub semicolon: bool,
+    /// A board in halves, which has no key of `;`, under a scheme that types it: the letters' lists press it.
+    pub split_semicolon: bool,
 }
 
 impl KeyboardVariant {
@@ -112,6 +114,7 @@ impl KeyboardVariant {
             form,
             nine_letters: STANDARD_NINE.iter().map(|(c, s)| (*c, s.to_string())).collect(),
             semicolon: false,
+            split_semicolon: false,
         }
     }
 }

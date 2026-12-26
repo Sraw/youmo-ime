@@ -58,6 +58,8 @@ data class KeyboardVariant(
     val form: Form,
     val nineLetters: Map<Char, String> = STANDARD_NINE,
     val semicolon: Boolean = false,
+    /** A board in halves, which has no key of `;`, under a scheme that types it: the letters' lists press it. */
+    val splitSemicolon: Boolean = false,
 ) {
     enum class Form { Full, Nine, Grouped14, Grouped18, ZhuyinFull, ZhuyinNine, Number, Panel }
 

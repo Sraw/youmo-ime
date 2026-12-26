@@ -45,15 +45,16 @@ impl KeyResolving {
 }
 
 /// [layout]'s keys with `key_lists` ([lists], none where unset) and `key_swipes` ([swipes]); null for a layout not
-/// read. [semicolon]: 双拼's scheme types `;`.
+/// read. [semicolon]: 双拼's scheme types `;`; [split]: the letters are in halves.
 #[napi(catch_unwind)]
 pub fn key_resolving(
     layout: &SceneLayout,
     lists: Option<String>,
     swipes: String,
     semicolon: bool,
+    split: bool,
 ) -> Option<KeyResolving> {
-    Keys::new(&layout.0, lists.as_deref(), &swipes, semicolon, &DONE).map(KeyResolving)
+    Keys::new(&layout.0, lists.as_deref(), &swipes, semicolon, split, &DONE).map(KeyResolving)
 }
 
 /// An item of variables' [template] filled in at [clock] (yyyyMMddHHmmss) as it is typed.
