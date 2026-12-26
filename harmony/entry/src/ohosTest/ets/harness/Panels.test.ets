@@ -13,6 +13,7 @@ import { EDITING } from '../../../main/ets/ime/TextEditPanel';
 import { act } from '../../../main/ets/ime/Toolbar';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { ENABLED_METHODS, ENGLISH, KEYBOARD_PAGES, KEYS_PAGE, PINYIN } from '../../../main/ets/common/InputMethods';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { CODE_ROW, CODE_ROW_IN_FIELD } from '../../../main/ets/common/SizeStyle';
 import { CLIPBOARD, SweepScroll } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
@@ -495,6 +496,35 @@ export default function panelsHarnessTest() {
         expect(typing).assertEqual(' ni hao|');
         expect(picked).assertEqual('你好|');
         expect(hidden).assertEqual('你好|');
+      }));
+    // the field tells where in the code it was tapped; it can mark nothing there, so the strip shows the syllable picked out
+    // @Uat("PY-430")
+    it('aTapInTheFieldsCodeListsItsSyllable', 0, async () => harnessCase('PanelsHarness/aTapInTheFieldsCodeListsItsSyllable',
+      async () => {
+        const field = previewing();
+        const h = await KeyboardHarness.typing(field, settings([CODE_ROW, CODE_ROW_IN_FIELD]));
+        const seen: string[] = [];
+        const tap = (at: number): void => {
+          h.clock.advance(2000);
+          ImeEvents.selectionChanged(at, at);
+          h.settle();
+          seen.push(`${field.text}${field.preview} ${Typing.shown.syllableListed} ${h.preedit().replace('|', '')} ${Typing.shown.candidates[0]}`);
+        };
+        h.type('nihao');
+        const whole = Typing.shown.candidates[0];
+        tap(4);
+        tap(4);
+        tap(1);
+        const at = Typing.shown.candidates.indexOf('泥');
+        Typing.pick(at, '泥');
+        h.settle();
+        const changed = `${field.text}${field.preview} ${Typing.shown.candidates[0]}`;
+        taps(h, ['space']);
+        const written = `${field.text}|${field.preview}`;
+        h.close();
+        expect(whole).assertEqual('你好');
+        expect(seen.join('; ')).assertEqual('ni hao 1 ni hao 好; ni hao -1  你好; ni hao 0 ni hao 你');
+        expect(`${at > 0} ${changed} ${written}`).assertEqual('true 泥 hao 泥好 泥好|');
       }));
     // @Uat("LC-22")
     it('whatIsSelectedStaysWhileTyping', 0, async () => harnessCase('PanelsHarness/whatIsSelectedStaysWhileTyping', async () => {

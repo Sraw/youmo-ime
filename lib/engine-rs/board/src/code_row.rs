@@ -16,6 +16,18 @@ pub fn tap_at(offset: usize, cursor: Option<usize>, aux: usize, preedit: &[u16])
     char::decode_utf16(before.iter().copied()).count()
 }
 
+/// A tap at unit `at` of the code shown in the app's field, `length` units long: whether the syllable there is listed,
+/// as a tap in the row does. The field tells no tap past the end from one at it, so the end is the whole code's.
+pub fn field_tap_lists(at: i32, length: i32) -> bool {
+    at < length
+}
+
+/// Whether the row shows the code though the field has it, where the field can neither mark a syllable nor hold its
+/// cursor amid the code (HarmonyOS's preview text): while one is `listed` or the `cursor` (-1: at the end) is amid it.
+pub fn beside_field(listed: i32, cursor: i32) -> bool {
+    listed >= 0 || cursor >= 0
+}
+
 /// The cursor's margin in the row scrolled to it.
 pub const REVEAL_DP: i32 = 32;
 
@@ -116,6 +128,15 @@ mod tests {
         assert!(!enlarged(true, false, false, -1));
         assert!(!enlarged(true, true, true, 2));
         assert!(!enlarged(false, false, false, 2));
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn a_tap_in_the_fields_code_lists_its_syllable_but_at_the_end() {
+        assert!(field_tap_lists(0, 6) && field_tap_lists(5, 6));
+        assert!(!field_tap_lists(6, 6));
+        assert!(!beside_field(-1, -1));
+        assert!(beside_field(1, -1) && beside_field(-1, 0));
     }
 
     // @Uat("ST-570")

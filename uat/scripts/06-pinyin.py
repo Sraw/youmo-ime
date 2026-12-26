@@ -1393,6 +1393,43 @@ def _tap_end(d):
     d.tap(end.c, 0.8)
 
 
+@case("PY-430", mutates="learn", visual=True)
+def py430(d):
+    lc = script("18-lifecycle")
+    lc.testbed_in_field(d, "types", "text")
+    d.type("nihaoma")
+    whole = d.cands()
+
+    def tap(low, high):
+        f = next(x for x in d.screen().app() if x.rid == "text" and x.pkg == lc.TESTBED)
+        for i in range(1, 40):
+            d.tap((f.b[0] + i * int(6 * d.dpx()), (f.b[1] + f.b[3]) // 2), 0.6)
+            st = lc.tb(d, "text")
+            if low <= st.get("selStart", -1) <= high:
+                return st
+        raise Blocked(f"点不到第 {low}–{high} 位")
+    st = tap(4, 5)
+    listed = d.cands()
+    check(st.get("text") == "ni hao ma" and (st.get("compStart"), st.get("compEnd")) == (0, 9), f"点 hao 后框「{st.get('text')}」")
+    check(_alone(listed), f"点 hao 后候选 {listed[:5]}")
+    d.shot("app", "框里的 hao 有底色")
+    one = first([c for c in listed[1:] if len(c) == 1])
+    d.pick(one)
+    time.sleep(0.6)
+    t = lc.tb(d, "text").get("text") or ""
+    check(t.replace(" ", "") == f"ni{one}ma", f"选「{one}」后框「{t}」")
+    d.shot("app", f"只有中间变成「{one}」")
+    changed = d.cands()
+    tap(len(t) - 1, len(t) - 1)
+    check(_alone(d.cands()), f"点 ma 后候选 {d.cands()[:5]}")
+    tap(len(t), len(t))
+    check(d.cands()[:1] == changed[:1] and changed[:1] != whole[:1], f"点末尾后 {d.cands()[:2]}，原来 {changed[:2]}")
+    d.space()
+    time.sleep(0.6)
+    t = lc.tb(d, "text").get("text") or ""
+    check(len(t) == 3 and t[1] == one, f"空格后框「{t}」")
+
+
 @case("PY-420", base="B0-九键", mutates="learn", visual=True)
 def py420(d):
     t9 = script("03-t9").t9

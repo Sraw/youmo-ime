@@ -1731,6 +1731,13 @@ export class Typing {
   // the cursor or selection moved: what is typed is dropped unless the keyboard's own commit put it there
   static selectionChanged(newBegin: number, newEnd: number): void {
     Typing.heard++;
+    if (newBegin === newEnd && Typing.editing.codeInField()) {
+      const at = Typing.editing.codeTapped(newBegin);
+      if (at >= 0) {
+        Typing.tapCode(at);
+        return;
+      }
+    }
     if (BAR_FOLD.sumCursor(newBegin, newEnd)) {
       SUMS.turns++;
     }
@@ -2732,7 +2739,7 @@ export class Typing {
     Typing.shown.codeSyllables = reply === undefined ? [] : reply.codeSyllables;
     Typing.shown.syllableListed = reply === undefined ? -1 : reply.syllableListed;
     Typing.shown.corrected = reply === undefined ? [] : reply.corrected;
-    Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
+    Typing.shown.code = reply === undefined || !Typing.codeOnStrip() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
     NOW.listed();
     Typing.shown.live = reply === undefined ? [] : reply.live;
@@ -2784,6 +2791,10 @@ export class Typing {
       }
       Typing.tellWriting();
     }
+  }
+
+  private static codeOnStrip(): boolean {
+    return Typing.editing.codeOnStrip(Typing.shown.syllableListed, Typing.shown.codeCursor);
   }
 
   // 编码行「输入框里」: the code as the field's preview text, where the field takes it

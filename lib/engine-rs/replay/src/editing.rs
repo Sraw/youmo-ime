@@ -712,8 +712,8 @@ fn update_name(u: CursorUpdate) -> String {
         CursorUpdate::None => "none".into(),
         CursorUpdate::ResetIfNotEmpty => "reset".into(),
         CursorUpdate::FocusOutIn => "focus".into(),
-        CursorUpdate::MovePreeditCursor { code_point_position, update_index } => {
-            format!("move {code_point_position} {update_index}")
+        CursorUpdate::MovePreeditCursor { code_point_position, lists, update_index } => {
+            format!("{} {code_point_position} {update_index}", if lists { "tap" } else { "move" })
         }
     }
 }

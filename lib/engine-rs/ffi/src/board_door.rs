@@ -722,7 +722,7 @@ unsafe extern "system" fn composed(
     }
 }
 
-/// [CursorUpdate] as [tag, position]: 0 None, 1 ResetIfNotEmpty, 2 MovePreeditCursor, 3 FocusOutIn. Kotlin counts the
+/// [CursorUpdate] as [tag, position]: 0 None, 1 ResetIfNotEmpty, 2 MovePreeditCursor (4: its syllable listed), 3 FocusOutIn. Kotlin counts the
 /// reports itself, for other threads to read during the call.
 ///
 /// # Safety
@@ -743,7 +743,8 @@ unsafe extern "system" fn cursor_update(
             match b.session.on_cursor_update(start, end, composing_start, composing_end) {
                 CursorUpdate::None => [0, 0],
                 CursorUpdate::ResetIfNotEmpty => [1, 0],
-                CursorUpdate::MovePreeditCursor { code_point_position, .. } => [2, code_point_position],
+                CursorUpdate::MovePreeditCursor { code_point_position, lists: false, .. } => [2, code_point_position],
+                CursorUpdate::MovePreeditCursor { code_point_position, .. } => [4, code_point_position],
                 CursorUpdate::FocusOutIn => [3, 0],
             }
         })

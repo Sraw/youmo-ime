@@ -67,6 +67,7 @@ import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.core.ScancodeMapping
 import org.fcitx.fcitx5.android.core.SubtypeManager
+import org.fcitx.fcitx5.android.core.TextFormatFlag
 import org.fcitx.fcitx5.android.core.fromKeyEvent
 import org.fcitx.fcitx5.android.core.keyCode
 import org.fcitx.fcitx5.android.core.metaStateOf
@@ -354,7 +355,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     val codeInFieldNow: Boolean get() = editingSession.codeInField
 
     fun forStrip(panel: HostEvent.InputPanel): HostEvent.InputPanel {
-        val drawn = if (panel.code && codeInFieldNow) panel.copy(preedit = FormattedText.Empty) else panel
+        // Compose and Flutter draw no background in their fields: a syllable listed alone is seen on the strip too
+        val hidden = panel.code && codeInFieldNow && panel.syllableListed < 0
+        val drawn = if (hidden) panel.copy(preedit = FormattedText.Empty) else panel
         val line = keptLine ?: return drawn
         // first, for the row to tell a tap on it (CodeRowUi.notice)
         val aux = drawn.auxDown
@@ -392,11 +395,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private var placedPanel = HostEvent.InputPanel.EMPTY
 
+    /** The code as the field shows it: underlined, and the syllable listed alone marked as the row marks it. */
+    private fun inFieldCode(panel: HostEvent.InputPanel): FormattedText {
+        val code = panel.codeSyllables.getOrNull(panel.syllableListed)?.let(panel.preedit::highlighted) ?: panel.preedit
+        return code.copy(flags = IntArray(code.flags.size) { code.flags[it] or TextFormatFlag.Underline.flag })
+    }
+
     /** A write the field would not take floats the code from then on. */
     private fun placeCode(panel: HostEvent.InputPanel) {
         placedPanel = panel
         editingSession.placeCode(
-            panel.preedit.takeIf { panel.code },
+            inFieldCode(panel).takeIf { panel.code },
             inField = ThemeManager.prefs.codeRow.getValue() == CodeRowStyle.InField,
         ) { it.toSpannedString(highlightColor) }
         syncCodePlace()
@@ -1875,7 +1884,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onViewClicked(focusChanged: Boolean) {
         super.onViewClicked(focusChanged)
         // Backspace starts another run. WebView and Compose editors do not report it
-        if (!focusChanged) clearedText.moved()
+        if (!focusChanged) {
+            clearedText.moved()
+            codeClicked()
+        }
         inputDeviceMgr.evaluateOnViewClicked(this)
     }
 
@@ -2147,6 +2159,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun cursorReported(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         Timber.d("onUpdateSelection: old=[$oldSelStart,$oldSelEnd] new=[$newSelStart,$newSelEnd] cand=[$candidatesStart,$candidatesEnd]")
         BoardLog.sink?.selection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        codeClick?.cancel()
         val update = editingSession.onCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         editingSession.arrows.cursorReported(newSelStart, newSelEnd)
         // fcitx still counts a “ left open (or stepped over) and would make the next quote a lone ”. The
@@ -2245,6 +2258,31 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         pet?.cursorAt(petCursorPoints[0] - decorLocation[0], petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
     }
 
+    // where the code in the field was last tapped
+    private var codeTap = -1
+    private var codeClick: Job? = null
+
+    /** As on the row: a key still queued that changed the code leaves the place nowhere meant. */
+    private fun tapCodeInField() {
+        val at = codeTap
+        val tapped = placedPanel.preedit.toString()
+        postFcitxJob { if (inputPanelCached.preedit.toString() == tapped) tapCode(at) }
+    }
+
+    /**
+     * A tap where the cursor already is moves none, and only onViewClicked tells of it: the syllable listed there is let
+     * go. One that moves it is reported just after the click, with the editor's next frame.
+     */
+    private fun codeClicked() {
+        codeClick?.cancel()
+        if (!editingSession.codeInField || placedPanel.syllableListed < 0) return
+        val panel = placedPanel
+        codeClick = lifecycleScope.launch {
+            delay(CODE_CLICK_MS)
+            if (placedPanel === panel && editingSession.codeInField) tapCodeInField()
+        }
+    }
+
     private fun handleCursorUpdate(update: RustEditing.CursorUpdate) {
         when (update) {
             RustEditing.CursorUpdate.None -> {}
@@ -2260,16 +2298,18 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is RustEditing.CursorUpdate.MovePreeditCursor -> {
                 // only then is a hop back here worth the keys queued behind it on fcitx's thread
                 val codeInField = editingSession.codeInField
+                codeTap = update.codePointPosition
+                if (update.lists) tapCodeInField()
                 postFcitxJob {
                     // onUpdateSelection lags behind fast typing (long-press backspace): only the latest report moves the cursor
                     if (update.updateIndex != editingSession.cursorUpdateIndex) return@postFcitxJob
                     Timber.d("handleCursorUpdate: move fcitx cursor to ${update.codePointPosition}")
-                    moveCursor(update.codePointPosition)
+                    if (!update.lists) moveCursor(update.codePointPosition)
                     if (!codeInField) return@postFcitxJob
                     withContext(Dispatchers.Main) {
                         // the panel placed last, on this thread: one taken on fcitx's may be a key behind
                         val panel = placedPanel
-                        if (panel.code && editingSession.codeInField) editingSession.writeCode(panel.preedit) { it.toSpannedString(highlightColor) }
+                        if (panel.code && editingSession.codeInField) editingSession.writeCode(inFieldCode(panel)) { it.toSpannedString(highlightColor) }
                     }
                 }
             }
@@ -2517,6 +2557,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         private const val ORDER_CHANGED_MS = 8000L
 
         private const val SUM_HELD_MS = 200L
+
+        // past the frame a tap's cursor is told with
+        private const val CODE_CLICK_MS = 100L
 
         private const val SLOW_ANSWER_MS = 500L
         private const val SLOW_KEPT_MS = 10_000L

@@ -42,6 +42,25 @@ data class FormattedText(
 
     fun isNotEmpty() = strings.any { it.isNotEmpty() }
 
+    /** With [range] (String units) marked: the pieces cut at its ends. */
+    fun highlighted(range: IntRange): FormattedText {
+        val texts = ArrayList<String>()
+        val marks = ArrayList<Int>()
+        var at = 0
+        strings.forEachIndexed { i, piece ->
+            val from = (range.first - at).coerceIn(0, piece.length)
+            val to = (range.last + 1 - at).coerceIn(from, piece.length)
+            val lit = flags[i] or TextFormatFlag.HighLight.flag
+            for ((text, flag) in listOf(piece.take(from) to flags[i], piece.substring(from, to) to lit, piece.drop(to) to flags[i])) {
+                if (text.isEmpty()) continue
+                texts += text
+                marks += flag
+            }
+            at += piece.length
+        }
+        return FormattedText(texts.toTypedArray(), marks.toIntArray(), cursor)
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

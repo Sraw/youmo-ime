@@ -1242,6 +1242,16 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
+    pub fn code_on_strip(&self, listed: i32, cursor: i32) -> bool {
+        self.inner.code_on_strip(listed, cursor)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn code_tapped(&mut self, at: i32) -> i32 {
+        self.inner.code_tapped(at)
+    }
+
+    #[napi(catch_unwind)]
     pub fn code_fell_back(&mut self) {
         self.inner.code_fell_back();
     }

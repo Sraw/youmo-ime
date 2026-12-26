@@ -620,8 +620,11 @@ export class Editing {
   startCode(password: boolean, plain: boolean, previews: boolean): void;
   /** 编码行「输入框里」: the code (empty for none) in the field as preview text or out of it; [inField] the setting. */
   placeCode(inField: boolean, code: string): FieldEdit[];
-  /** The code is in the field: the strip shows none. */
   codeInField(): boolean;
+  /** The strip shows the code: none is in the field, or it cannot show there the syllable [listed] or the [cursor] (-1: at its end). */
+  codeOnStrip(listed: number, cursor: number): boolean;
+  /** The field told [at], collapsed: the code point of the code in it tapped, or -1. */
+  codeTapped(at: number): number;
   /** A preview the field would not take: the code floats till the next field. */
   codeFellBack(): void;
   /** What the field gives before its cursor, without the code at its end. */

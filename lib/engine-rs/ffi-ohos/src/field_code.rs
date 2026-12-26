@@ -4,6 +4,7 @@
 //! write here ends it first, and what the field tells or gives of it is taken back to the cursor before it.
 
 use youmo_board::code_route::{CodeInField, Route};
+use youmo_board::code_row::{beside_field, field_tap_lists};
 use youmo_board::field::EditorTraits;
 
 use crate::editing::{Editing, FieldEdit};
@@ -20,6 +21,9 @@ pub(crate) struct FieldCode {
     at: i32,
     /// Places a preview left the cursor at, its own: (where, the cursor before it, when it was gone).
     left: Vec<(i32, i32, i64)>,
+    /// A tap left the field's cursor amid the code: the next [`Editing::place_code`] writes it anew, which puts the
+    /// cursor back at its end, where a read before the cursor and the next tap are told from.
+    tapped: bool,
 }
 
 fn units(text: &str) -> i32 {
@@ -66,7 +70,7 @@ impl Editing {
         let route = self.code.route.decide(in_field, (!code.is_empty()).then_some(&typed[..]), selection, false);
         let now = (self.session.clock)();
         if route == Some(Route::Field) {
-            if code == self.code.text {
+            if code == self.code.text && !std::mem::take(&mut self.code.tapped) {
                 return vec![];
             }
             if self.code.text.is_empty() {
@@ -75,6 +79,7 @@ impl Editing {
                 // the place of the one replaced may yet be told
                 self.code.left.push((self.code.at + units(&self.code.text), self.code.at, now));
             }
+            self.code.tapped = false;
             self.code.text = code.to_string();
             return vec![preview("preview", code)];
         }
@@ -85,9 +90,28 @@ impl Editing {
         vec![preview("preview-end", "")]
     }
 
-    /// Whether the code is in the field: the strip then shows none.
+    /// Whether the code is in the field.
     pub fn code_in_field(&self) -> bool {
         !self.code.text.is_empty()
+    }
+
+    /// Whether the strip shows the code: `listed` and `cursor` as [`beside_field`].
+    pub fn code_on_strip(&self, listed: i32, cursor: i32) -> bool {
+        !self.code_in_field() || beside_field(listed, cursor)
+    }
+
+    /// The field told `at`, collapsed: the code point of the code the user tapped before, or -1 where that is no tap in it.
+    pub fn code_tapped(&mut self, at: i32) -> i32 {
+        let place = at - self.code.at;
+        if !field_tap_lists(place, units(&self.code.text))
+            || place < 0
+            || self.code.base(at, (self.session.clock)()).is_some()
+        {
+            return -1;
+        }
+        self.code.tapped = true;
+        let before: Vec<u16> = self.code.text.encode_utf16().take(place as usize).collect();
+        String::from_utf16_lossy(&before).chars().count() as i32
     }
 
     /// The field would not take a preview: the code floats till the next field.
@@ -164,6 +188,37 @@ mod tests {
         // the next code where that left the cursor
         assert_eq!(kinds(&e.place_code(true, "h")), ["preview h"]);
         assert_eq!(e.place_without_code(7), 6);
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn a_tap_in_the_code_tells_its_place_and_the_code_is_written_anew_after_it() {
+        let now = Rc::new(Cell::new(0));
+        let mut e = opened(&now);
+        assert_eq!(e.code_tapped(5), -1);
+        e.place_code(true, "ni h");
+        e.place_code(true, "ni ha");
+        // its own places, the one before told late among them
+        assert_eq!((e.code_tapped(10), e.code_tapped(9)), (-1, -1));
+        now.set(2000);
+        assert_eq!((e.code_tapped(4), e.code_tapped(11)), (-1, -1));
+        assert_eq!((e.code_tapped(5), e.code_tapped(9)), (0, 4));
+        assert_eq!(kinds(&e.place_code(true, "ni ha")), ["preview ni ha"]);
+        assert!(e.place_code(true, "ni ha").is_empty());
+        assert!(!e.moved(10, 10));
+        assert_eq!(kinds(&e.write("你")), ["preview-end", "insert 你"]);
+        assert_eq!(e.reckoned(), 6);
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn the_strip_shows_the_code_the_field_has_while_a_syllable_is_listed() {
+        let now = Rc::new(Cell::new(0));
+        let mut e = opened(&now);
+        assert!(e.code_on_strip(-1, -1));
+        e.place_code(true, "ni hao");
+        assert!(!e.code_on_strip(-1, -1));
+        assert!(e.code_on_strip(1, 4) && e.code_on_strip(-1, 4));
     }
 
     #[test]

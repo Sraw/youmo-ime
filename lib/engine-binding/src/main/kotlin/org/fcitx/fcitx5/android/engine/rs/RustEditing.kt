@@ -40,8 +40,8 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         /** The cursor moved with nothing composed: fcitx's panel belongs to where it was, so reset it. */
         data object ResetIfNotEmpty : CursorUpdate
 
-        /** Move fcitx's preedit cursor unless [updateIndex] is stale. */
-        data class MovePreeditCursor(val codePointPosition: Int, val updateIndex: Int) : CursorUpdate
+        /** Move fcitx's preedit cursor unless [updateIndex] is stale; [lists]: a tap in the code, its syllable listed too. */
+        data class MovePreeditCursor(val codePointPosition: Int, val lists: Boolean, val updateIndex: Int) : CursorUpdate
 
         /** The cursor left the composition, finished in place: a reset would commit fcitx's preedit at the new cursor. */
         data object FocusOutIn : CursorUpdate
@@ -306,7 +306,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         val u = entry({ IntArray(2) }) { cursorUpdate(handle, port, newSelStart, newSelEnd, candidatesStart, candidatesEnd) }
         return when (u[0]) {
             1 -> CursorUpdate.ResetIfNotEmpty
-            2 -> CursorUpdate.MovePreeditCursor(u[1], index)
+            2, 4 -> CursorUpdate.MovePreeditCursor(u[1], lists = u[0] == 4, index)
             3 -> CursorUpdate.FocusOutIn
             else -> CursorUpdate.None
         }

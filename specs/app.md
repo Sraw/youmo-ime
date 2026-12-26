@@ -2085,6 +2085,22 @@ Every place that ended the engine's preedit in the field goes by `EditingSession
 ours or let go of. The engine's context reads leave the code out (`beforeCode`/`afterCode`). The
 setting asks first (`ManagedPreferenceUi.Confirm`, the list's OK/Cancel note).
 
+A tap on the code in the field picks its syllable out as one on the row does (PY-430,
+dev/design/081-inline-syllable.md). The editor only reports a cursor amid the composing text that no write of ours
+predicted; one an app put there by `setSelection` reads the same and is taken alike, while space's swipe and the
+arrows move the engine's cursor first and are predicted. `code_row::field_tap_lists` (board; both platforms) decides:
+before the code's end the syllable is listed (`tapCode`), at it the whole code comes back (`moveCursor`), as nothing
+tells a tap past the end from one at it. A second tap where the cursor stands moves none and is not reported:
+`onViewClicked` is what tells of it (`codeClicked`), which WebView and Compose do not send, so there the end, another
+syllable or the strip lets go. The syllable listed has the highlight's background in the field
+(`FormattedText.highlighted`), which `EditText` and WebView draw and Compose and Flutter do not, so the strip shows
+the code beside the field's while one is listed (`forStrip`). HarmonyOS's preview text takes no styles, and its cursor
+goes to the end as it is written: `Editing::code_tapped` tells a tap from the places the previews left, the preview is
+written anew after it (a read before the cursor and the next tap want it at the end), and the strip shows the code for
+the cursor amid it too (`code_row::beside_field`, `Editing::code_on_strip`). iOS has no `InField`: a tap in marked
+text removes it all and tells the keyboard nothing.
+Tests: `code_row`, `code_in_field` (board), `field_code` (ffi-ohos), `CodeInFieldUatTest`, `CoreTypesTest`, `PanelsHarness/aTapInTheFieldsCodeListsItsSyllable`.
+
 Pinyin's 18 keys (`Keys18`) are the grouped keyboard over `G18`, sending `Keyboard.pinyin18Key(code)`, a tap
 `Keyboard.pinyin18Tap(code, at)` (a key of one letter too, its place for a slip from it; L; is just L on pinyin); 双拼's 18 keys (`shuangpinKeyboard == Keys18`) the same keyboard with 双拼's
 codes, and 双拼's 14 keys (`Keys14`) the 14 keys' groups sending `Keyboard.shuangpin14Key(code)`, their taps `Keyboard.shuangpinTap(code, at)`; each
