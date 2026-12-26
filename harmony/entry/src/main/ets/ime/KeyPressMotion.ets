@@ -38,7 +38,11 @@ const CURVES: Map<string, number[]> = new Map([
 
 /** [f] (0..1 of the time) eased as [easing] says; linear for a name it lacks. */
 export function eased(easing: string, f: number): number {
-  const c = CURVES.get(easing);
+  return onCurve(CURVES.get(easing), f);
+}
+
+/** [f] (0..1 of the time) on the cubic Bézier of points [c]; linear without one. */
+export function onCurve(c: number[] | undefined, f: number): number {
   if (c === undefined || f <= 0 || f >= 1) {
     return Math.min(1, Math.max(0, f));
   }

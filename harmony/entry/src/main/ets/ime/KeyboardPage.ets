@@ -46,7 +46,7 @@ import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
 import { gapItem as columnGapItem, inGap } from './ColumnGap';
-import { DrawnPop, Env, KeyboardActs, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
+import { DrawnPop, Env, KeyboardActs, nowMs, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
 
@@ -681,7 +681,7 @@ struct KeyboardPage {
       }
     },
     bare: () => this.columnsBare() && !this.shown.quickList,
-    drawPops: () => this.drawPops(),
+    drawPops: (pops: DrawnPop[]) => this.drawPops(pops),
     clearPop: () => this.clearPop(),
     trail: (line: number[]) => this.trail(line),
     pick: (rows: string[], adds: boolean) => {
@@ -1386,14 +1386,9 @@ struct KeyboardPage {
   }
 
   // each finger's, as Android's; a popup over another finger's bubble
-  private drawPops(): void {
+  private drawPops(pops: DrawnPop[]): void {
     this.clearPop();
-    this.acts.bubbles.forEach((b: DrawnPop) => this.drawPop(b));
-    this.acts.popups.forEach((p: OpenPopup) => {
-      if (p.drawn !== undefined) {
-        this.drawPop(p.drawn);
-      }
-    });
+    pops.forEach((p: DrawnPop) => this.drawPop(p));
   }
 
   private clearPop(): void {
@@ -1409,11 +1404,22 @@ struct KeyboardPage {
     painter.width = scene.width;
     painter.height = scene.height;
     this.popCtx.save();
-    this.popCtx.translate(pop.left, pop.top + this.room.above);
+    this.popCtx.translate(0, this.room.above);
+    const m = pop.motion;
+    if (m !== undefined) {
+      const at = m.at(Clock.now());
+      this.popCtx.translate(m.x, m.y + this.acts.px(at[1]));
+      this.popCtx.scale(at[0], at[0]);
+      this.popCtx.translate(-m.x, -m.y);
+      this.popCtx.globalAlpha = at[2];
+      painter.faded = at[2];
+    }
+    this.popCtx.translate(pop.left, pop.top);
     painter.drawAll(scene.base);
     for (const k of scene.keys) {
       painter.drawAll(k.ops(false));
     }
+    painter.faded = 1;
     this.popCtx.restore();
   }
 

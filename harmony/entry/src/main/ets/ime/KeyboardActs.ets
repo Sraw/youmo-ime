@@ -6,7 +6,7 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
-  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupPencil,
+  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupMoves, popupPencil,
   sceneMenu, sceneMenuKeys, sceneTyped, scenePopup, scenePopupKeys, scenePreview, scenePreviewWords, pressOf, pressTaps, spaceHeld, strokeKey,
   tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
@@ -17,6 +17,7 @@ import { CornerTurns, filledIn, KeyResolvings, keysState, nowTyped } from './Key
 import { LIVE, LiveVariables } from './LiveVariables';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KEY_MOTION } from './KeyPressMotion';
+import { PopFrames, PopMotion } from './PopupMotion';
 import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
@@ -97,7 +98,8 @@ export interface ActsView {
   built: (scene: Scene, settings: Settings, ime: string, punctuation: Record<string, string>) => void;
   /** The keys, or those in [around] alone. */
   draw: (around?: Box) => void;
-  drawPops: () => void;
+  /** The popups there now, over one another in this order. */
+  drawPops: (pops: DrawnPop[]) => void;
   clearPop: () => void;
   /** Whether no panel is over the keys. */
   bare: () => boolean;
@@ -1130,12 +1132,88 @@ export class KeyboardActs {
     }
   }
 
+  // let go and still there: at the least time a bubble shows, or fading
+  private readonly leaving: Set<DrawnPop> = new Set();
+  private readonly popFrames: PopFrames = new PopFrames();
+  private lastBubbleAt: number = -Infinity;
+
+  // [p]'s motion from now, about the middle of [key]
+  private comes(p: DrawnPop, widget: string, key: KeyNode, since: number): void {
+    const theme = this.theme;
+    const fx = Typing.settingsNow().fx;
+    const themes = KEY_EFFECTS.on(fx);
+    // a bubble has no motion but the theme's
+    if (theme === undefined || widget === 'preview' && !themes) {
+      return;
+    }
+    const moves = popupMoves(theme, this.envJson, widget, since, themes, fx.noAnimation || KeyFeedback.systemStill);
+    if (moves.coming !== undefined || moves.going !== undefined) {
+      const b = key.bounds;
+      p.motion = new PopMotion(moves, (b.left + b.right) / 2, (b.top + b.bottom) / 2 + this.view.barHeight(), Clock.now());
+    }
+  }
+
+  // [p] gone: at once with no motion, or with a screen reader, whose touch a fading one would still take
+  private leaves(p: DrawnPop): void {
+    if (p.motion?.leaves(Clock.now()) === true && !TouchGuide.on()) {
+      this.leaving.add(p);
+    } else {
+      this.leaving.delete(p);
+    }
+  }
+
+  // a new bubble's: none waits for the last one's leaving
+  private endFades(): void {
+    this.leaving.forEach((p: DrawnPop) => {
+      if (p.stays === -1) {
+        this.leaving.delete(p);
+      }
+    });
+  }
+
+  // those there now: what has faded is gone
+  private popsDrawn(): DrawnPop[] {
+    const now = Clock.now();
+    this.leaving.forEach((p: DrawnPop) => {
+      if (p.stays === -1 && p.motion?.runs(now) !== true) {
+        this.leaving.delete(p);
+      }
+    });
+    const pops: DrawnPop[] = Array.from(this.leaving).concat(Array.from(this.bubbles.values()));
+    this.popups.forEach((p: OpenPopup) => {
+      if (p.drawn !== undefined) {
+        pops.push(p.drawn);
+      }
+    });
+    return pops;
+  }
+
+  // one frame of what moves: whether any still does
+  private popFrame(): boolean {
+    const pops = this.popsDrawn();
+    this.view.drawPops(pops);
+    return moving(pops);
+  }
+
   bubble(at: number, key: KeyNode, text: string | undefined, words: boolean = false, template: string = ''): void {
     // the menu its swipe opened is there instead, as Android's PopupComponent keeps it
     if (this.popups.has(at)) {
       return;
     }
+    const now = Clock.now();
+    // the key's own bubble says something else now: in its place, with no motion of its own
+    let was = this.bubbles.get(at);
+    if (was !== undefined && was.key !== key.id) {
+      this.bubbleLeaves(was);
+      was = undefined;
+    }
     this.bubbles.delete(at);
+    this.leaving.forEach((p: DrawnPop) => {
+      if (p.key === key.id) {
+        Clock.stop(p.stays);
+        this.leaving.delete(p);
+      }
+    });
     // 按键时显示气泡 off: the swipe's bubble too, as Android's
     if (!Typing.keySettings().popupOnKeyPress) {
       return;
@@ -1144,6 +1222,15 @@ export class KeyboardActs {
     if (shown !== undefined) {
       shown.again = template === '' ? undefined : () => this.bubbleOf(key, nowTyped('', template), words)?.scene;
       shown.templates = template === '' ? [] : [template];
+      shown.key = key.id;
+      shown.shownAt = now;
+      if (was === undefined) {
+        this.endFades();
+        this.comes(shown, 'preview', key, now - this.lastBubbleAt);
+      } else {
+        shown.motion = was.motion;
+      }
+      this.lastBubbleAt = now;
       this.bubbles.set(at, shown);
     }
     this.drawPops();
@@ -1151,24 +1238,40 @@ export class KeyboardActs {
 
   // each says what its variables do now
   private drawPops(): void {
-    this.view.drawPops();
-    const shown: DrawnPop[] = Array.from(this.bubbles.values());
-    this.popups.forEach((p: OpenPopup) => {
-      if (p.drawn !== undefined) {
-        shown.push(p.drawn);
-      }
-    });
+    const shown = this.popsDrawn();
+    this.view.drawPops(shown);
+    if (moving(shown)) {
+      this.popFrames.run(() => this.popFrame());
+    }
     const live = shown.filter((p: DrawnPop) => p.templates.length > 0);
     LIVE.show('popups', live.reduce((all: string[], p: DrawnPop) => all.concat(p.templates), []), LiveVariables.clock(), () => {
       live.forEach((p: DrawnPop) => p.scene = p.again?.() ?? p.scene);
-      this.view.drawPops();
+      this.view.drawPops(this.popsDrawn());
     });
   }
 
   bubbleGone(at: number): void {
-    if (this.bubbles.delete(at)) {
+    const b = this.bubbles.get(at);
+    if (b !== undefined) {
+      this.bubbles.delete(at);
+      this.bubbleLeaves(b);
       this.drawPops();
     }
+  }
+
+  // there at least so long, so a quick tap's is seen
+  private bubbleLeaves(b: DrawnPop): void {
+    const stays = bubbleStays(Clock.now() - b.shownAt);
+    if (stays <= 0) {
+      this.leaves(b);
+      return;
+    }
+    this.leaving.add(b);
+    b.stays = Clock.later(() => {
+      b.stays = -1;
+      this.leaves(b);
+      this.drawPops();
+    }, stays);
   }
 
   heldLong(at: number, key: KeyNode): void {
@@ -1256,6 +1359,9 @@ export class KeyboardActs {
       return;
     }
     this.popups.delete(at);
+    if (popup.drawn !== undefined) {
+      this.leaves(popup.drawn);
+    }
     this.drawPops();
     const i = popup.open.picked();
     if (cancelled) {
@@ -1437,7 +1543,8 @@ export class KeyboardActs {
     const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes, list.templates ?? [],
       menuStart === undefined ? undefined : disabled ?? []);
     this.bubbles.delete(at);
-    if (this.remake(popup)) {
+    if (this.remake(popup) && popup.drawn !== undefined) {
+      this.comes(popup.drawn, menuStart === undefined ? 'popup' : 'menu', key, 0);
       this.popups.set(at, popup);
     }
     this.drawPops();
@@ -1455,7 +1562,9 @@ export class KeyboardActs {
       sceneMenu(theme, this.envJson, this.measurer, p.labels, p.commits, p.open.rows()[0], p.open.selected(), off))?.scene;
     const scene = again();
     if (scene !== undefined) {
+      const motion = p.drawn?.motion;
       p.drawn = new DrawnPop(scene, p.open.left(), p.open.top());
+      p.drawn.motion = motion;
       p.drawn.again = again;
       p.drawn.templates = p.templates.filter((t: string) => t !== '');
     }
@@ -1468,6 +1577,9 @@ export class KeyboardActs {
   closePopup(): void {
     this.popups.clear();
     this.bubbles.clear();
+    this.leaving.forEach((p: DrawnPop) => Clock.stop(p.stays));
+    this.leaving.clear();
+    this.popFrames.stop();
     LIVE.none('popups');
     this.view.clearPop();
   }
@@ -1821,6 +1933,10 @@ export class Item {
   }
 }
 
+function moving(pops: DrawnPop[]): boolean {
+  return pops.some((p: DrawnPop) => p.motion?.runs(Clock.now()) === true);
+}
+
 // a long press's keys as shown: its items, where they are and the one under the finger, and the keys' width, height, text size
 export class DrawnPop {
   scene: Scene;
@@ -1829,6 +1945,12 @@ export class DrawnPop {
   // of variables: those it shows, and it drawn with what they say now
   templates: string[] = [];
   again: (() => Scene | undefined) | undefined = undefined;
+  // none: there and gone at once
+  motion: PopMotion | undefined = undefined;
+  // a bubble's: its key, when it showed, and the timer it stays by once let go (-1: none)
+  key: string = '';
+  shownAt: number = 0;
+  stays: number = -1;
 
   constructor(scene: Scene, left: number, top: number) {
     this.scene = scene;

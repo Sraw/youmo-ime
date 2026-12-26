@@ -6,7 +6,7 @@ import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { SceneSize, SceneTheme, TouchAct, TouchPoint } from 'libyoumo_ohos.so';
-import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
+import { ActsView, DrawnPop, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { Box, KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { Clock } from '../../../main/ets/ime/Touches';
@@ -141,8 +141,13 @@ class PageRecord implements ActsView {
   };
   draw: (around?: Box) => void = () => {};
   bare: () => boolean = () => true;
-  drawPops: () => void = () => {};
-  clearPop: () => void = () => {};
+  pops: DrawnPop[] = [];
+  drawPops: (pops: DrawnPop[]) => void = (pops: DrawnPop[]) => {
+    this.pops = pops;
+  };
+  clearPop: () => void = () => {
+    this.pops = [];
+  };
   trail: (line: number[]) => void = () => {};
   pickerAdds: boolean = false;
   pick: (rows: string[], adds: boolean) => void = (rows: string[], adds: boolean) => {

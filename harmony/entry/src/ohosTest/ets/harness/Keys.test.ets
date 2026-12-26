@@ -2,7 +2,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { Want } from '@kit.AbilityKit';
-import { AddressOffer } from 'libyoumo_ohos.so';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { AddressOffer, SceneTheme } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase, present } from './Strict';
@@ -10,7 +11,7 @@ import { Typing } from '../../../main/ets/ime/Typing';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { barNow } from '../../../main/ets/ime/ClipWatch';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
-import { OpenPopup } from '../../../main/ets/ime/KeyboardActs';
+import { DrawnPop, OpenPopup, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 
@@ -93,8 +94,85 @@ function takeOffer(h: KeyboardHarness, text: string): void {
   h.settle();
 }
 
+// the popups drawn now: each its scale, how far below its place and its alpha
+function popsNow(h: KeyboardHarness): string {
+  return h.view.pops.map((p: DrawnPop) => (p.motion?.at(h.clock.now()) ?? [1, 0, 1]).map((v: number) => v.toFixed(2)).join('/')).join(' ');
+}
+
+// the built-in theme with [styles], its popups' motion
+function movingTheme(h: KeyboardHarness): void {
+  const styles = '<style select="preview" appear="rise 100ms" transition="100ms ease-out"/><style select="popup" appear="scale 100ms" transition="100ms ease-out"/></theme>';
+  const res = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager;
+  h.acts.theme = new SceneTheme(textOf(res, 'scene/pixel.xml').replace('</theme>', styles), false, {}, {}, undefined);
+  h.acts.rebuild();
+}
+
 export default function keysHarnessTest() {
   describe('KeysHarness', () => {
+    // @Uat("MN-102")
+    it('aBubbleRisesInAndFadesOutAndNeverWaitsForTheLast', 0, async () =>
+      harnessCase('KeysHarness/aBubbleRisesInAndFadesOutAndNeverWaitsForTheLast', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['popup_on_key_press', true]));
+        movingTheme(h);
+        h.clock.advance(1000);
+        const q = h.press('q');
+        const came = popsNow(h);
+        h.clock.advance(150);
+        const there = popsNow(h);
+        h.lift(q, 'q');
+        const leaving = popsNow(h);
+        const w = h.press('w');
+        const next = popsNow(h);
+        // sooner than the motion takes: neither moves
+        const e = h.press('e');
+        const fast = popsNow(h);
+        h.lift(w, 'w');
+        h.lift(e, 'e');
+        // a quick tap's bubble is seen for its least time, then gone with no fade
+        const kept = h.view.pops.length;
+        h.clock.advance(300);
+        const gone = h.view.pops.length;
+        h.close();
+        expect(came).assertEqual('1.00/12.00/0.00');
+        expect(there).assertEqual('1.00/0.00/1.00');
+        expect(leaving).assertEqual('1.00/0.00/1.00');
+        expect(next).assertEqual('1.00/12.00/0.00');
+        expect(fast.endsWith(' 1.00/0.00/1.00')).assertTrue();
+        expect(kept).assertEqual(2);
+        expect(gone).assertEqual(1);
+      }));
+    // @Uat("MN-102")
+    it('aLongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce', 0, async () =>
+      harnessCase('KeysHarness/aLongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce', async () => {
+        const held = async (moves: boolean, ...pairs: [string, preferences.ValueType][]): Promise<string> => {
+          const h = await KeyboardHarness.typing(new FakeField(), settings(['popup_on_key_press', false], ...pairs));
+          if (moves) {
+            movingTheme(h);
+          }
+          h.clock.advance(1000);
+          const f = h.press('q');
+          let last = '';
+          // to the frame it opens in
+          for (let i = 0; i < HELD_MS && h.view.pops.length === 0; i++) {
+            h.clock.advance(1);
+          }
+          last = popsNow(h);
+          h.clock.advance(200);
+          last += ` ${popsNow(h)}`;
+          h.lift(f, 'q');
+          last += ` ${h.view.pops.length}`;
+          h.close();
+          return last;
+        };
+        const themed = await held(true);
+        const plain = await held(false);
+        const themeOff = await held(true, ['keyboard_motion', false]);
+        const still = await held(true, ['disable_animation', true]);
+        expect(themed).assertEqual('0.60/0.00/0.00 1.00/0.00/1.00 1');
+        expect(plain).assertEqual('0.90/0.00/0.00 1.00/0.00/1.00 0');
+        expect(themeOff).assertEqual(plain);
+        expect(still).assertEqual('1.00/0.00/1.00 1.00/0.00/1.00 0');
+      }));
     // @Uat("KB-01", "KB-18", "TB-01")
     it('lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', 0, async () =>
       harnessCase('KeysHarness/lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', async () => {

@@ -5,6 +5,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Once;
 use std::sync::atomic::{AtomicU32, Ordering};
+use youmo_board::motion::Settings;
+use youmo_board::popup_motion::{self, Moves, Popup};
 use youmo_board::shortcut::KeyCommand;
 use youmo_scene::engine::measure::TextMetrics;
 use youmo_scene::shape::Rect;
@@ -275,6 +277,14 @@ pub fn undone_here(settings: &str, from: &str, layouts: &std::path::Path, button
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: wire::PopupAsk) -> Vec<u8> {
     hook_panics();
     wire::popup(theme, env, sizes, ask, &said)
+}
+
+/// How a popup comes and goes: the theme's way where `themes` lets it play, else the app's own unless `still`.
+pub fn popup_moves(theme: &ThemeText, env: &str, widget: &str, since: i64, themes: bool, still: bool) -> Moves {
+    hook_panics();
+    let Some(popup) = Popup::of(widget) else { return Moves::default() };
+    let motion = themes.then(|| wire::popup_motion(theme, env, widget, &said)).flatten();
+    popup_motion::shown(popup, motion.as_ref(), since, &Settings { disabled: still, ..Settings::default() })
 }
 
 /// A theme's SVG icon as the painter's icon data: its view box, and each path's outline, own colour, rule and alpha.
