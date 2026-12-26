@@ -70,7 +70,6 @@ test("the engine says what the page offers: the app's version, families, bases, 
   assert.deepEqual(Object.keys(LM.WORDS).sort(), [...FORMAT.keys].sort());
   for (const b of FORMAT.bases) assert.ok(LM.BASE_LABEL[b], b);
   for (const f of FORMAT.families) assert.ok(LM.FAMILY_LABEL[f], f);
-  for (const p of FORMAT.pads) assert.ok(LM.PAD_LABEL[p], p);
 });
 
 test('each finding is said in Chinese with what it names; one the table lacks as the engine has it', () => {

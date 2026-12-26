@@ -843,7 +843,7 @@
 
   root.YoumoLib = {
     ThemeError, crc32, writeZip, readZip, readTheme, writeTheme, openZip, lookFiles, entryBreach, imageSize, decodeCaps,
-    decodable, mapFiles, isPlainFileName, entryPath, from21, parseKeyName, resizeInside, imageType, fontType, contentId,
+    decodable, isPlainFileName, entryPath, from21, parseKeyName, resizeInside, imageType, fontType, contentId,
     SkinError, readSkinZip, sogouPlain, raster,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

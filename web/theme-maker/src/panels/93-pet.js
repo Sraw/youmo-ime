@@ -1,6 +1,6 @@
 // 宠物: the theme's one <pet>, a sprite sheet for each kind of key (PetReader's format), its sheets held to the
 // app's PetLimits (youmo-format.json's limits.pet) before they go in and again as the pack is saved (petProblems,
-// which saveProblems calls). The preview plays a state's frames by its fps here only: the keyboard preview draws no pet.
+// which saveProblems calls). The preview here plays a state's frames by its fps; the keyboard preview (ui.js) draws the pet too.
 (function (root) {
   'use strict';
   const panels = root.YoumoPanels;

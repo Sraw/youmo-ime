@@ -238,9 +238,9 @@
     return out;
   }
 
-  // a file refused (youmo-lib's ThemeError codes) in words that say what to do: the theme maker's and the layout page's
   // readZip's words for a ZIP cut short or damaged: a download that stopped part way
   const BROKEN_ZIP = /^not a zip$|central directory|local header|runs past|not the size|more than its zip|^CRC/;
+  // a file refused (youmo-lib's ThemeError codes) in words that say what to do: the theme maker's and the layout page's
   function openError(e) {
     if (e && e.reason) return skinError(e);
     switch (e && e.code) {
@@ -1265,8 +1265,8 @@
   }
 
   root.YoumoMaker = {
-    THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, TABLES, CANGJIE_ROOTS, NINE, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, firstDraft, UNREAD_DRAFT, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
-    withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
+    UNDO_LIMIT, DEVICES, FORMS, BOARDS, ENV, FIELDS, IMES, TABLES, CANGJIE_ROOTS, NINE, ZH_PUNCTUATION,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, firstDraft, UNREAD_DRAFT, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
