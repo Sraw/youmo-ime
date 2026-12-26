@@ -574,6 +574,80 @@ export default function typingHarnessTest() {
         expect(said.join(' / ')).assertEqual(rows.map((r) => `${r[0]}:`).join(' / '));
       }));
     // @Uat("VO-170")
+    it('wordsThatMayBeInAreSaidWithNothingToPutThemInBy', 0,
+      async () => harnessCase('TypingHarness/wordsThatMayBeInAreSaidWithNothingToPutThemInBy', async () => {
+        const leaves = (h: KeyboardHarness): void => {
+          h.hide();
+          ImeEvents.inputStop();
+          h.switchField(new FakeField());
+        };
+        const has = (field: FakeField, text: string, at: number = text.length): void => {
+          field.readable = true;
+          field.text = text;
+          field.start = field.end = at;
+        };
+        const rows: [string[], (h: KeyboardHarness, field: FakeField) => void, string][] = [
+          // never read
+          [['你好'], (h: KeyboardHarness) => {
+            Typing.text('a');
+            leaves(h);
+          }, '可能没上屏：你好|false'],
+          [['你好'], (h: KeyboardHarness) => {
+            Typing.moveCursor(false, -1);
+            leaves(h);
+          }, '可能没上屏：你好|false'],
+          // read once without it, then held up again
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '说');
+            h.clock.advance(1000);
+            field.readable = false;
+            Typing.moveCursor(false, -1);
+            leaves(h);
+          }, '刚才没上屏的：你好|true'],
+          // the cursor moved in a long note
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '说'.repeat(1500), 1200);
+            ImeEvents.selectionChanged(1200, 1200);
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '可能没上屏：你好|false'],
+          // two of them, both taken, or the first alone
+          [['今天', '很好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '今天，很好');
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '|false'],
+          [['今天', '很好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '今天 ');
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '刚才没上屏的：很好|true']
+        ];
+        const seen: string[] = [];
+        for (const row of rows) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          for (const text of row[0]) {
+            Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+            Typing.voiceCommit(text);
+            Typing.voiceEnded();
+            Typing.offerAtNext(text);
+          }
+          field.inserts = 'made';
+          row[1](h, field);
+          const said = Typing.shown.said;
+          seen.push(`${said}|${said.length > 0 && Typing.shown.undoable}`);
+          h.close();
+        }
+        expect(seen.join(' / ')).assertEqual(rows.map((r) => r[2]).join(' / '));
+      }));
+    // @Uat("VO-170")
     it('anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice', 0,
       async () => harnessCase('TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice', async () => {
         const seen: string[] = [];

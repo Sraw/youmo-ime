@@ -640,8 +640,8 @@
 ### VO-170 [P1] 鸿蒙：语音没写进去时又打了字，没写进去的还会提示
 - **前提**：鸿蒙，语音能用。应用卡住、不收字手工做不出来，由自动测试断言；真机上碰到时照预期看。
 - **操作**：点麦克风说「你好」，应用正卡着没回答；接着打「很远」，应用恢复。
-- **预期**：框里没有「你好」时，键盘上方提示「刚才没上屏的：你好」，点 **放到这里** 就补上；框里其实已经有「你好很远」时不提示。应用没恢复前不提示。「你好」晚了才写进去，之后按了回车、发了出去、删了字、挪了光标、又说了一句，都不提示；已经在提示时「你好」出现在框里，提示收起，点 **放到这里** 也不会打两遍。
-- **自动**：harness `TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt`、`TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`、`TypingHarness/aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt`、`TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice`、`TypingHarness/aFieldThatCannotBeReadIsAskedLessAndLess`；youmo-engine-ohos `unwritten::tests::what_was_typed_after_it_does_not_hide_whether_the_field_has_it`、`what_may_be_in_is_not_offered_whatever_was_done_after_it`。
+- **预期**：框里没有「你好」时，键盘上方提示「刚才没上屏的：你好」，点 **放到这里** 就补上；框里其实已经有「你好很远」时不提示。应用没恢复前不提示。「你好」晚了才写进去，之后按了回车、发了出去、删了字、挪了光标、又说了一句，都不提示；打了字或挪了光标、应用一直没恢复就离开了，或在很长的文字里挪了光标，说不准进没进去：提示「可能没上屏：你好」，没有 **放到这里**；说了两句只进去一句的，只提示没进去的那句；已经在提示时「你好」出现在框里，提示收起，点 **放到这里** 也不会打两遍。
+- **自动**：harness `TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt`、`TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`、`TypingHarness/aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt`、`TypingHarness/wordsThatMayBeInAreSaidWithNothingToPutThemInBy`、`TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice`、`TypingHarness/aFieldThatCannotBeReadIsAskedLessAndLess`；youmo-engine-ohos `unwritten::tests::what_was_typed_after_it_does_not_hide_whether_the_field_has_it`、`what_may_be_in_is_not_offered_whatever_was_done_after_it`、`words_that_may_be_in_a_field_never_read_are_said_and_offered_where_a_read_lacked_them`、`of_two_thrown_at_each_is_looked_for_alone`。
 
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。

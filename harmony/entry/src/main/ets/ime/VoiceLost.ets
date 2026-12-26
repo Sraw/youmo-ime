@@ -12,7 +12,7 @@ export interface Aside {
   field: string;
   /** What was done there since, which Typing goes on writing. */
   since: AsideSince;
-  /** Its field, staying, was last read without it. */
+  /** Its field, staying, was last read without it, or with no telling. */
   lacked?: boolean;
 }
 
@@ -26,16 +26,9 @@ function joined(pieces: Piece[]): string {
   return pieces.map((p: Piece) => p.text).join('');
 }
 
-// two put aside in a row are looked for as one: a field that took both ends in the second
 function added(pieces: Piece[], text: string, aside: Aside | undefined): Piece[] {
-  const last: Piece | undefined = pieces[pieces.length - 1];
-  const before = last?.aside;
-  if (aside === undefined || before === undefined) {
-    const one: Piece = { text: text, aside: aside };
-    return pieces.concat([one]);
-  }
-  const both: Piece = { text: last.text + text, aside: { text: before.text + aside.text, field: aside.field, since: before.since } };
-  return pieces.slice(0, -1).concat([both]);
+  const one: Piece = { text: text, aside: aside };
+  return pieces.concat([one]);
 }
 
 // the end of [pieces] that [rest] is

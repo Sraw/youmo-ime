@@ -142,6 +142,8 @@ interface Unwritten {
   aside: Aside | undefined;
   // as it was till then
   was?: Aside;
+  // in or not cannot be told: said, not offered
+  unsure?: boolean;
 }
 
 interface Waited {
@@ -1269,7 +1271,7 @@ export class Typing {
     Typing.shown.act = '撤销';
     Typing.shown.said = said;
     Typing.offering = false;
-    Typing.saying = Clock.later(() => Typing.unsaid(), TouchGuide.stays(ms));
+    Typing.saying = Clock.later(() => Typing.noticeTapped(), TouchGuide.stays(ms));
     TouchGuide.announce(said);
   }
 
@@ -1375,15 +1377,16 @@ export class Typing {
       if (l.aside === undefined) {
         return true;
       }
-      const away = Typing.asideIn(client, l.aside);
+      const away = Typing.asideIn(client, l.aside, l.text);
       const lacked = l.aside.lacked === true;
-      l.aside.lacked = away === 'yes';
-      if (away === 'yes') {
+      const lacks = away === 'yes' || away === 'unsure';
+      l.aside.lacked = lacks;
+      if (lacks) {
         Typing.asideMs = ASIDE_MS;
+        l.aside.since.lacked = away === 'yes';
       }
-      if (away === 'yes' && (starts || lacked)) {
-        l.was = l.aside;
-        l.aside = undefined;
+      if (lacks && (starts || lacked) && !Typing.halfTyped()) {
+        Typing.settled(l, l.aside, away);
       } else if (away !== 'no') {
         Typing.awaitAside();
       }
@@ -1391,9 +1394,26 @@ export class Typing {
     });
   }
 
-  private static tookLate(client: Field, l: Unwritten): boolean {
+  private static settled(l: Unwritten, aside: Aside, away: string): void {
+    l.was = aside;
+    l.aside = undefined;
+    l.unsure = away === 'unsure';
+  }
+
+  // what its field, if it is this one, says by now of one settled
+  private static lateIn(client: Field, l: Unwritten): string {
     const was = l.was;
-    return was !== undefined && Typing.sameAs(was) && Typing.asideIn(client, was) === 'no';
+    return was !== undefined && Typing.sameAs(was) ? Typing.asideIn(client, was, l.text) : 'aside';
+  }
+
+  // whether [l] goes in at the tap: one no longer sure not to be in is said instead
+  private static goesIn(client: Field, l: Unwritten): boolean {
+    const late = Typing.lateIn(client, l);
+    if (late === 'unsure') {
+      l.unsure = true;
+      Typing.unwritten.push(l);
+    }
+    return late !== 'no' && late !== 'unsure';
   }
 
   // an offer on show is taken back once its field has the text, or may
@@ -1402,8 +1422,18 @@ export class Typing {
     if (!Typing.offering || client === undefined) {
       return;
     }
-    const back = Typing.offered.filter((l: Unwritten) => Typing.tookLate(client, l));
-    if (back.length > 0) {
+    const back: Unwritten[] = [];
+    let doubt = false;
+    for (const l of Typing.offered) {
+      const late = Typing.lateIn(client, l);
+      if (late === 'no') {
+        back.push(l);
+      } else if (late === 'unsure' && l.unsure !== true) {
+        l.unsure = true;
+        doubt = true;
+      }
+    }
+    if (back.length > 0 || doubt) {
       Typing.dropOffered(back);
       Typing.unsaid(true);
       Typing.sayUnwritten();
@@ -1417,12 +1447,13 @@ export class Typing {
       Typing.settleAside(Typing.client);
     }
     Typing.aside = undefined;
-    // never read, and something done there since: it may be in
-    Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => l.aside === undefined ||
-      !(l.aside.since.other || l.aside.since.deleted > 0 || l.aside.since.typed.length > 0));
-    Typing.unwritten.forEach((l: Unwritten) => {
-      l.aside = undefined;
-    });
+    for (const l of Typing.unwritten) {
+      if (l.aside !== undefined) {
+        Typing.settled(l, l.aside, asideNow(l.aside.text, l.text, null, null, false, l.aside.since, false));
+      }
+      // another that looks the same, empty, is not it sent
+      l.was = undefined;
+    }
   }
 
   static sayNext(): void {
@@ -1434,22 +1465,30 @@ export class Typing {
       Typing.unwritten = [];
     }
     const ready = Typing.unwritten.filter((l: Unwritten) => l.aside === undefined);
-    const all = ready.map((l: Unwritten) => l.text).join('');
+    const sure = ready.filter((l: Unwritten) => l.unsure !== true);
+    const offered = sure.length > 0 ? sure : ready;
+    const all = offered.map((l: Unwritten) => l.text).join('');
     if (all.length > 0) {
       let from = Math.max(0, all.length - UNWRITTEN_SHOWN);
       if (from > 0 && /^[\uDC00-\uDFFF]/.test(all.charAt(from))) {
         from++;
       }
-      Typing.tell(`刚才没上屏的：${from > 0 ? '…' : ''}${all.substring(from)}`, () => {
-        Typing.dropOffered(ready);
-        const client = Typing.client;
-        const now = ready.filter((l: Unwritten) => client === undefined || !Typing.tookLate(client, l));
-        if (now.length > 0) {
-          Typing.text(now.map((l: Unwritten) => l.text).join(''), '', false);
-        }
-      }, '放到这里', OFFERED_MS);
+      const end = `${from > 0 ? '…' : ''}${all.substring(from)}`;
+      if (sure.length > 0) {
+        Typing.tell(`刚才没上屏的：${end}`, () => {
+          Typing.dropOffered(sure);
+          const client = Typing.client;
+          const now = sure.filter((l: Unwritten) => client === undefined || Typing.goesIn(client, l));
+          if (now.length > 0) {
+            Typing.text(now.map((l: Unwritten) => l.text).join(''), '', false);
+          }
+          Typing.sayUnwritten();
+        }, '放到这里', OFFERED_MS);
+      } else {
+        Typing.tell(`可能没上屏：${end}`, undefined, undefined, OFFERED_MS);
+      }
       Typing.offering = true;
-      Typing.offered = ready;
+      Typing.offered = offered;
     } else if (Typing.nextSaid.length > 0) {
       Typing.tell(Typing.nextSaid);
       Typing.nextSaid = '';
@@ -1528,6 +1567,10 @@ export class Typing {
   /** The notice tapped off its button: gone with what it offers, as Android's. */
   static noticeTapped(): void {
     Typing.unsaid();
+    if (Typing.shown.showing) {
+      // what may be in is said after what is offered
+      Typing.sayUnwritten();
+    }
   }
 
   // what the table's keyboard shows, where it changed
@@ -1896,11 +1939,16 @@ export class Typing {
     return field.length === 0 || aside.field.length === 0 || aside.field === field;
   }
 
-  private static asideIn(client: Field, aside: Aside): string {
+  private static asideIn(client: Field, aside: Aside, rest: string): string {
     const same = Typing.sameAs(aside);
     const sides = same ? Typing.sides(client, ASIDE_READ, ASIDE_READ) : undefined;
-    return asideNow(aside.text, sides?.before ?? null, sides?.after ?? null, same, aside.since,
-      Typing.voicePreviewed || (Typing.wordInField() && Typing.composing()));
+    return asideNow(aside.text, rest, sides?.before ?? null, sides?.after ?? null, same, aside.since,
+      Typing.halfTyped());
+  }
+
+  // a preview or a word half typed stands in the field
+  private static halfTyped(): boolean {
+    return Typing.voicePreviewed || (Typing.wordInField() && Typing.composing());
   }
 
   // a talk's own waits with it till its end
@@ -1923,9 +1971,13 @@ export class Typing {
       Typing.sinces = [];
     }
     Typing.aside = undefined;
+    for (const s of Typing.sinces) {
+      s.thrown.push(text);
+    }
     if (away === 'aside') {
       const at = Typing.editing.selected();
-      const since: AsideSince = { typed: '', deleted: 0, other: false, stood: at !== null && at[0] > 0 };
+      const since: AsideSince = { typed: '', deleted: 0, other: false, stood: at !== null && at[0] > 0,
+        thrown: [], lacked: false };
       Typing.sinces.push(since);
       Typing.asideMs = ASIDE_MS;
       Typing.aside = { text: text, field: Typing.fieldIdentity(), since: since };

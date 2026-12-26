@@ -50,6 +50,8 @@ pub enum Away {
     No,
     /// Not to be told yet: asked again ([aside_now]) once its field can be read or is gone.
     Aside,
+    /// In or not cannot be told: its words are said, with nothing to put them in by.
+    Unsure,
     Yes,
 }
 
@@ -69,44 +71,68 @@ pub struct Since {
     pub stood: bool,
     /// A preview or a word half typed stands in it.
     pub pending: bool,
+    /// Thrown at after it, one after another: each may be in too, or not.
+    pub thrown: Vec<String>,
+    /// The last read found the field without it.
+    pub lacked: bool,
+    /// What of it is to be offered, a preview having left its start there; empty: all of it.
+    pub rest: String,
 }
 
 /// [text] put aside: [same] the field it was thrown at, [field] its text on each side of the cursor. Yes only where it is
-/// sure not to be in: offered then, it would else go in twice.
+/// sure not to be in: offered then, it would else go in twice. Marks and spaces, which an app may change or drop, count
+/// for nothing.
 pub fn aside_now(text: &str, field: Option<(&str, &str)>, same: bool, since: &Since) -> Away {
     let done = since.other || since.deleted > 0 || !since.typed.is_empty();
+    let unread = if since.lacked { Away::Yes } else { Away::Unsure };
     if !same {
-        return if done { Away::No } else { Away::Yes };
+        return if done { unread } else { Away::Yes };
     }
     let Some((before, after)) = field else { return Away::Aside };
-    let left = text.chars().count().saturating_sub(since.deleted);
-    // sent, or taken back: with it or without cannot be told
-    if left == 0 || before.is_empty() && after.is_empty() && (done || since.stood) {
+    if before.is_empty() && after.is_empty() && (done || since.stood) {
         return Away::No;
     }
-    let text = units(&text.chars().take(left).collect::<String>());
-    let text = last(&text);
-    let (before, after) = (units(before), units(after));
-    let at = |t: &[u16]| t.windows(text.len()).rposition(|w| w == text);
-    let has = match before
-        .strip_suffix(&units(&since.typed)[..])
-        .filter(|_| !since.other && !since.pending && since.deleted == 0)
-    {
+    let marks = !text.chars().any(char::is_alphanumeric);
+    let words = |t: &str| t.chars().filter(|c| marks || c.is_alphanumeric()).collect::<Vec<char>>();
+    let left = text.chars().count().saturating_sub(since.deleted);
+    let whole = words(&text.chars().take(left).collect::<String>());
+    if whole.is_empty() {
+        return unread;
+    }
+    // of its start there, more than the preview left tells of a text cut
+    let kept = if since.rest.is_empty() { 0 } else { words(text).len().saturating_sub(words(&since.rest).len()) };
+    let half = whole.len().div_ceil(2).max(2).max(kept + 1);
+    let far = units(before).len().max(units(after).len()) >= ASIDE_READ;
+    let (before, after) = (words(before), words(after));
+    let all = [&before[..], &after[..]].concat();
+    let thrown = since.thrown.iter().map(|t| words(t)).filter(|t| !t.is_empty()).collect::<Vec<_>>();
+    let times = |t: &[char]| all.windows(last(t).len()).filter(|w| *w == last(t)).count();
+    // the same words said again after it are not it
+    let again = thrown.iter().filter(|t| within(t, last(&whole)) && times(t) > 0).count();
+    let anywhere = times(&whole) > again;
+    let typed_alone = !since.other && !since.pending && since.deleted == 0;
+    let (has, maybe) = match before.strip_suffix(&words(&since.typed)[..]).filter(|_| typed_alone) {
         // words after it that were not typed since are older than it, as it is then
         Some(b) => {
-            at(b).is_some_and(|i| !String::from_utf16_lossy(&b[i + text.len()..]).chars().any(char::is_alphanumeric))
-                || at(&after).is_some()
+            let b = thrown.iter().rev().fold(b, |b, t| b.strip_suffix(&t[..]).unwrap_or(b));
+            let cut = ((kept + 1).max(2)..whole.len()).any(|n| b.ends_with(&whole[..n]));
+            (b.ends_with(last(&whole)) || within(&after, last(&whole)), cut || !thrown.is_empty() && anywhere)
         }
-        None => at(&[&before[..], &after[..]].concat()).is_some() || before.len().max(after.len()) >= ASIDE_READ,
+        // half of it, as fewer characters are in many a text
+        None => (anywhere, far || half < whole.len() && within(&all, &whole[..half])),
     };
-    match (has, since.pending) {
+    match (has, maybe) {
         (true, _) => Away::No,
-        (false, true) => Away::Aside,
+        (false, true) => Away::Unsure,
         (false, false) => Away::Yes,
     }
 }
 
-fn last(text: &[u16]) -> &[u16] {
+fn within(text: &[char], part: &[char]) -> bool {
+    text.windows(part.len()).any(|w| w == part)
+}
+
+fn last<T>(text: &[T]) -> &[T] {
     &text[text.len().saturating_sub(CommitCheck::READ as usize)..]
 }
 
@@ -680,8 +706,13 @@ mod tests {
     // @Uat("VO-170")
     #[test]
     fn what_may_be_in_is_not_offered_whatever_was_done_after_it() {
-        let since =
-            |typed: &str, deleted, other| Since { typed: typed.into(), deleted, other, stood: true, pending: false };
+        let since = |typed: &str, deleted, other| Since {
+            typed: typed.into(),
+            deleted,
+            other,
+            stood: true,
+            ..Since::default()
+        };
         let word = Since { pending: true, ..since("", 0, false) };
         let mut wrong = Vec::new();
         for (why, before, after, since, away) in [
@@ -689,11 +720,16 @@ mod tests {
             ("sent", "", "", since("", 0, true), Away::No),
             ("sent by the app's own button", "", "", since("", 0, false), Away::No),
             ("a word half typed after it", "今天很好hel", "", word.clone(), Away::No),
-            ("half typed, and lacking it", "说：hel", "", word, Away::Aside),
+            ("half typed, and lacking it", "说：hel", "", word, Away::Yes),
             ("a space the app added", "今天很好 ", "", since("", 0, false), Away::No),
             ("the same under what was typed", "今天很好 嗯", "", since("嗯", 0, false), Away::No),
             ("its end deleted", "今天很", "", since("", 1, false), Away::No),
-            ("all of it deleted", "说：", "", since("", 4, false), Away::No),
+            ("all of it deleted, or as much else", "说：", "", since("", 4, false), Away::Unsure),
+            ("its mark dropped", "说今天很好", "", since("", 0, false), Away::No),
+            ("spaces put in it", "今天 很好 ", "", since("", 0, false), Away::No),
+            ("cut", "说：今天很", "", since("", 0, false), Away::Unsure),
+            ("cut, and the cursor moved", "今天", "", since("", 0, true), Away::Unsure),
+            ("its first character there before", "说：今", "", since("", 0, false), Away::Yes),
             ("the cursor before it", "", "今天很好", since("", 0, true), Away::No),
             ("the cursor before it, not told", "", "今天很好", since("", 0, false), Away::No),
             ("the cursor in it", "今天", "很好", since("", 0, true), Away::No),
@@ -707,8 +743,59 @@ mod tests {
         }
         assert_eq!(wrong, []);
         let far = "说".repeat(ASIDE_READ);
-        assert_eq!(aside_now("今天很好", Some((&far, "")), true, &since("", 0, true)), Away::No, "past what is read");
-        assert_eq!(aside_now("今天很好", None, false, &since("", 0, true)), Away::No, "another field, none the wiser");
+        assert_eq!(
+            aside_now("今天，很好", Some(("今天很好", "")), true, &since("", 0, false)),
+            Away::No,
+            "its own mark"
+        );
+        let moved = since("", 0, true);
+        assert_eq!(aside_now("今天很好", Some((&far, "")), true, &moved), Away::Unsure, "past what is read");
+        for (now, away) in [("说今天", Away::Yes), ("说今天很", Away::Unsure), ("说今天很好", Away::No)] {
+            let previewed = Since { rest: "很好。".into(), ..since("", 0, false) };
+            assert_eq!(aside_now("今天很好。", Some((now, "")), true, &previewed), away, "a preview had 今天: {now}");
+        }
+        assert_eq!(aside_now("？", Some(("说？", "")), true, &since("", 0, false)), Away::No, "marks alone");
+        assert_eq!(aside_now("？", Some(("说", "")), true, &since("", 0, false)), Away::Yes, "marks alone, not in");
+    }
+
+    // @Uat("VO-170")
+    #[test]
+    fn words_that_may_be_in_a_field_never_read_are_said_and_offered_where_a_read_lacked_them() {
+        let since = |typed: &str, other, lacked| Since { typed: typed.into(), other, lacked, ..Since::default() };
+        for (why, since, away) in [
+            ("nothing done", since("", false, false), Away::Yes),
+            ("a letter typed", since("a", false, false), Away::Unsure),
+            ("the cursor moved", since("", true, false), Away::Unsure),
+            ("a letter typed, read without it", since("a", false, true), Away::Yes),
+            ("the cursor moved, read without it", since("", true, true), Away::Yes),
+        ] {
+            assert_eq!(aside_now("今天很好", None, false, &since), away, "{why}");
+        }
+    }
+
+    // @Uat("VO-170")
+    #[test]
+    fn of_two_thrown_at_each_is_looked_for_alone() {
+        for (now, typed, other, first, second, away) in [
+            ("说：今天", "", false, "今天", "很好", (Away::No, Away::Yes)),
+            ("说：很好", "", false, "今天", "很好", (Away::Yes, Away::No)),
+            ("说：今天很好", "", false, "今天", "很好", (Away::No, Away::No)),
+            ("说：", "", false, "今天", "很好", (Away::Yes, Away::Yes)),
+            ("说：今天，很好。嗯", "嗯", false, "今天", "很好", (Away::No, Away::No)),
+            ("说：今天嗯", "嗯", false, "今天", "很好", (Away::No, Away::Yes)),
+            ("说：今天", "", true, "今天", "很好", (Away::No, Away::Yes)),
+            // the same twice: one of them is offered
+            ("说：今天", "", false, "今天", "今天", (Away::Yes, Away::No)),
+            ("说：今天今天", "", false, "今天", "今天", (Away::No, Away::No)),
+            ("说：今天", "", true, "今天", "今天", (Away::Yes, Away::No)),
+            // the second cut
+            ("说：今天很好", "", false, "今天", "很好呀", (Away::Unsure, Away::Unsure)),
+        ] {
+            let last = Since { typed: typed.into(), other, stood: true, ..Since::default() };
+            let before = Since { thrown: vec![second.into()], ..last.clone() };
+            let of = |text, since: &Since| aside_now(text, Some((now, "")), true, since);
+            assert_eq!((of(first, &before), of(second, &last)), away, "{now} {typed} {other}");
+        }
     }
 
     #[test]

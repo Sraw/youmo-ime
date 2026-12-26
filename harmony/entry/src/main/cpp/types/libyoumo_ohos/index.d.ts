@@ -3809,18 +3809,21 @@ export function voiceSpeedStop(): void;
 export function voiceFieldLeft(partly: boolean): string;
 
 /** What was done in a field since a text was thrown at it: typed and still there, characters deleted past those, anything
- *  else (Return, a command, the cursor moved), and whether it had some text, then or since. */
+ *  else (Return, a command, the cursor moved), whether it had some text, then or since, what was thrown at after it, and
+ *  whether the last read found the field without it. */
 export interface AsideSince {
   typed: string;
   deleted: number;
   other: boolean;
   stood: boolean;
+  thrown: string[];
+  lacked: boolean;
 }
 
-/** A text turnedAway put aside: 'yes' where it is sure not to be in, 'no', or 'aside' still; same: the field it was thrown
- *  at, before and after: its text as read, 1000 on each side of the cursor, pending: a preview or a word half typed stands
+/** A text turnedAway put aside, rest of it to be offered: 'yes' where it is sure not to be in, 'no', 'unsure' (say its words, offer nothing), or 'aside'
+ *  still; same: the field it was thrown at, before and after: its text as read, 1000 on each side of the cursor, pending: a preview or a word half typed stands
  *  in it. */
-export function asideNow(text: string, before: string | null, after: string | null, same: boolean, since: AsideSince,
+export function asideNow(text: string, rest: string, before: string | null, after: string | null, same: boolean, since: AsideSince,
   pending: boolean): string;
 
 /** What of a talk's text is not in a field left with the preview shown, which stays there as text. */

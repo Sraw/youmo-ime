@@ -920,6 +920,15 @@ fn english_is_offered_but_put_in_as_typed_where_it_may_not_correct() {
     assert_eq!(goes(&mut t, Key::Space), (true, "recieve ".into()));
     assert_eq!(goes(&mut t, Key::Char(',')), (true, "recieve,".into()));
     assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+    // a hardware keyboard's space or mark corrects nowhere, and is the app's to type
+    for corrects in [true, false] {
+        t.set_corrects(corrects);
+        for mark in [' ', ','] {
+            assert_eq!(typed(&mut t, "recieve").preedit, "recieve");
+            let (r, taken) = t.hardware_key(mark as i32, 0, false, true).unwrap();
+            assert_eq!((r.commit.as_str(), taken), ("recieve", false), "{mark:?}, corrects: {corrects}");
+        }
+    }
     // a code's field learns nothing either
     t.field("", true, false).unwrap();
     let r = "hel".chars().map(|c| t.key(Key::Char(c), false).unwrap()).last().unwrap();

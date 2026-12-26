@@ -2972,7 +2972,11 @@ resets it and ends the engine's window.
   A text HarmonyOS's `insertTextSync` threw at may be in yet. `aside_now` offers it only where it is sure not to be in,
   as a doubled text is worse than one not offered: with typing alone since (`AsideSince.typed`), the end before it is
   looked at; after a Return, a command, a deletion or the cursor moved, both sides are searched, 1000 characters each,
-  and past those it is not known; a field emptied since was sent; a preview or a word half typed is waited out. In a
+  and past those it is not known; a field emptied since was sent; a preview or a word half typed is waited out. Marks
+  and spaces are left out of the comparing, as apps change them. Of several thrown at, each is looked for alone
+  (`AsideSince.thrown`). Not known (`unsure`: done something in and left before it was ever read, a cursor moved in a
+  long text, two characters or more of its start alone there): its words are said (可能没上屏：…) with no button, so none is
+  lost unawares or put in twice; a field once read without it (`lacked`) has it offered. In a
   field that stays two reads a second apart must lack it, as a busy app may read as it was. One that cannot be read is
   asked after 1, 2, 4 … 30 s, and soon once it tells its cursor. An offer on show goes once its text turns up, and is
   looked for again at the tap. Left as it is: 好 not taken where 你好 stood already reads as in, and is not offered.

@@ -37,8 +37,10 @@ pub fn rest_of(text: &str, shown: &str) -> String {
     if let Some(&end) = shown.get(same..).and_then(<[char]>::last) {
         let near = after_as_much(&text, same, &shown[same..]);
         at = within_number(&text, near, &shown).unwrap_or_else(|| after_tail(&text, &shown, same, near));
-        // 3:00 and 三点钟
-        if matches!(text.get(at), Some('钟' | '整')) && text[at - 1] == '点' && shown.contains(&':') {
+        // 3:00 and 三点钟; 三点整 where it ends there, not 整理's
+        let ends = text.get(at + 1).is_none_or(|c| !c.is_alphanumeric());
+        let whole = text.get(at).is_some_and(|c| *c == '钟' || *c == '整' && ends);
+        if whole && text[at - 1] == '点' && shown.contains(&':') {
             at += 1;
         }
         while text.get(at).is_some_and(|c| matches!(c, '%' | '％') || !end.is_alphanumeric() && !c.is_alphanumeric()) {
@@ -279,6 +281,8 @@ mod tests {
             ("下午3:00开会", "下午三点钟", "开会"),
             ("下午3:00开会", "下午三点整", "开会"),
             ("下午三点钟开会", "下午3:00", "开会"),
+            ("下午三点整理房间", "下午3:00", "整理房间"),
+            ("下午三点整，开会", "下午3:00", "，开会"),
             ("下午3:15出发", "下午三点钟", "3:15出发"),
             ("比分3:2赢了", "比分三比二", "赢了"),
             ("比分三比二赢了", "比分3:2", "赢了"),

@@ -1125,6 +1125,7 @@ fn away(away: editing::Away) -> String {
     match away {
         editing::Away::No => "no",
         editing::Away::Aside => "aside",
+        editing::Away::Unsure => "unsure",
         editing::Away::Yes => "yes",
     }
     .into()
@@ -1137,13 +1138,16 @@ pub struct AsideSince {
     pub deleted: i32,
     pub other: bool,
     pub stood: bool,
+    pub thrown: Vec<String>,
+    pub lacked: bool,
 }
 
-/// A text [Editing::turned_away] put aside: `same` the field it was thrown at, `before` and `after` its text as read (1000
+/// A text [Editing::turned_away] put aside, `rest` of it to be offered: `same` the field it was thrown at, `before` and `after` its text as read (1000
 /// on each side), [since] what was done there, [pending] a preview or a word half typed stands in it.
 #[napi(catch_unwind)]
 pub fn aside_now(
     text: String,
+    rest: String,
     before: Option<Utf16String>,
     after: Option<Utf16String>,
     same: bool,
@@ -1152,8 +1156,8 @@ pub fn aside_now(
 ) -> String {
     let (before, after) = (lossy(before), lossy(after));
     let field = before.as_deref().zip(after.as_deref());
-    let AsideSince { typed, deleted, other, stood } = since;
-    let since = editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending };
+    let AsideSince { typed, deleted, other, stood, thrown, lacked } = since;
+    let since = editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending, thrown, lacked, rest };
     away(editing::aside_now(&text, field, same, &since))
 }
 
