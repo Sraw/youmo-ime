@@ -57,6 +57,7 @@ fn a_sentences_words_are_counted_each_under_its_own_code_and_after_the_one_befor
     assert!(typist.pair("你好", "事"));
 }
 
+// @Uat("TBL-465")
 #[test]
 fn a_word_changed_in_a_sentence_goes_first_by_itself_and_one_picked_by_itself_first_in_a_sentence() {
     let typist = Typist::new();
@@ -114,6 +115,7 @@ fn where_the_user_parted_the_keys_after_a_word_they_are_parted_so_again() {
     assert_eq!(row(&t.act(Action::Step(0))), "gkih wq vb");
 }
 
+// @Uat("TBL-465")
 #[test]
 fn a_sentence_deleted_leaves_the_record_as_before() {
     let typist = Typist::new();
@@ -130,6 +132,7 @@ fn a_sentence_deleted_leaves_the_record_as_before() {
     assert_eq!(record(&typist), before);
 }
 
+// @Uat("TBL-465")
 #[test]
 fn a_field_that_learns_nothing_is_taught_nothing_by_a_sentence() {
     let typist = Typist::new();

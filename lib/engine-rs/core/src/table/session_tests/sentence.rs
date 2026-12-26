@@ -90,6 +90,7 @@ fn one_code_lists_what_it_lists_with_the_option_off() {
     }
 }
 
+// @Uat("TBL-464")
 #[test]
 fn codes_typed_on_end_are_a_sentence_put_in_whole() {
     let typist = Typist::new();
@@ -116,6 +117,7 @@ fn a_sentence_whose_last_code_is_not_done_says_what_is_left() {
     assert_eq!(lossy(&done.hint), "h");
 }
 
+// @Uat("TBL-464")
 #[test]
 fn no_word_goes_over_a_cut() {
     let typist = Typist::new();
@@ -160,6 +162,7 @@ fn every_cut_holds_wherever_it_is_put_in() {
     }
 }
 
+// @Uat("TBL-464")
 #[test]
 fn a_parts_word_chosen_stays_whatever_is_typed_after() {
     let typist = Typist::new();
