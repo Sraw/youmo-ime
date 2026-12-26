@@ -8,7 +8,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupMoves, popupPencil,
   sceneMenu, sceneMenuKeys, sceneTyped, scenePopup, scenePopupKeys, scenePreview, scenePreviewWords, pressOf, pressTaps, spaceHeld, strokeKey,
-  tableExtra } from 'libyoumo_ohos.so';
+  boardId, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
@@ -49,7 +49,7 @@ import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// a large screen's side areas beside the docked keys (Android's WideSideKeyboard)
+// the side areas beside the docked keys (Android's WideSideKeyboard)
 export const WIDE_PAD = 'wide-pad';
 export const WIDE_COLUMNS = 'wide-columns';
 // in the HAP's rawfile, put there by tools/build-hap.sh from keyboard-scene and the theme maker's icons
@@ -337,9 +337,17 @@ export class KeyboardActs {
       board === 'Symbol' || isPanel(board) ? 'Picker' : this.lettersShown() ? 'Letters' : 'OtherLayout';
   }
 
-  /** KeyboardWindow.lettersShown: the letters, which split in halves where the others dock. */
+  /** KeyboardWindow.lettersShown: one a split leaves where it is, in halves or whole, where the others dock. */
   lettersShown(): boolean {
-    return this.shownBoard() === 'Text';
+    const board = this.shownBoard();
+    // a user's number pad or symbols dock as the app's do, whatever they say of a split
+    const own = board === 'Number' || board === 'Symbol' ? undefined : this.userLayout()?.layout;
+    return own === undefined ? board === 'Text' : own.onSplit !== 'side';
+  }
+
+  /** KeyboardWindow.styleBoard: the letter keyboard shown or under a panel, by whose own style all of them go. */
+  styleBoard(): string {
+    return this.userLayout(shownBoard('Text', this.shown.letters))?.id ?? boardId(this.shown.letters);
   }
 
   /** KeyboardWindow.narrowShown: a narrow keyboard of keys at [window], not the number pad. */
@@ -440,9 +448,8 @@ export class KeyboardActs {
     return this.themed.get(name);
   }
 
-  // the user's layout drawn for the board shown
-  userLayout(): LayoutEntry | undefined {
-    const board = this.shownBoard();
+  // the user's layout drawn for a board, the one shown
+  userLayout(board: string = this.shownBoard()): LayoutEntry | undefined {
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
     const own = Typing.layouts.drawn(board, slot, this.shown.im);
     if (own === undefined || this.refused.has(own)) {
@@ -541,7 +548,7 @@ export class KeyboardActs {
       envOf.density *= STYLE.resize;
     }
     // TextKeyboard alone is built split, as Android's; the others are docked by the page
-    envOf.split = STYLE.splits && !STYLE.floating && this.lettersShown();
+    envOf.split = this.lettersShown() && STYLE.splitsFor(this.styleBoard());
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     // a key set to press `;` or `*` stands for the key of it

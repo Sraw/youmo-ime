@@ -522,7 +522,7 @@ struct KeyboardPage {
     LIVE.gone();
   }
 
-  // a large screen's side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
+  // the side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
   private readonly wideCtx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
   private widePainter: ScenePainter | undefined = undefined;
@@ -540,10 +540,11 @@ struct KeyboardPage {
   private placeSplit(): void {
     const over = this.moreShown() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
     const window = this.acts.splitWindow(this.expanded, this.shown.clipboard, over);
-    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
+    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window), this.acts.styleBoard());
   }
 
-  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.splits', 'style.wide')
+  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.settled', 'style.wide',
+    'room.underLeft', 'room.underRight')
   splitShownChanged(): void {
     this.placeSplit();
   }
@@ -616,6 +617,12 @@ struct KeyboardPage {
     painter.height = this.widePx[1];
     this.wideCtx.clearRect(0, 0, this.widePx[0], this.widePx[1]);
     painter.drawAll(scene.base);
+    // the columns' middle is the keyboard's, which this canvas lies over
+    const sides = this.wideSides();
+    if (sides.length > 1) {
+      const px = (vp: number): number => this.getUIContext().vp2px(vp);
+      this.wideCtx.clearRect(px(sides[0]), 0, px(sides[1] - sides[0]), this.widePx[1]);
+    }
     for (const k of scene.keys) {
       painter.drawAll(k.ops(k === this.widePressed));
     }
@@ -1093,7 +1100,7 @@ struct KeyboardPage {
     this.filterPxHeight = px[1];
   }
 
-  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.splits')
+  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.settled')
   styleChanged(): void {
     this.acts.rebuild();
   }
@@ -2294,7 +2301,7 @@ struct KeyboardPage {
       .width('100%')
       .height('100%')
       .padding({ left: `${this.style.splitLeft()}px`, right: `${this.style.splitRight()}px` })
-      // split: the keys docked at a side (Android's board narrowed), a large screen's side area and the swap button
+      // split: the keys docked at a side (Android's board narrowed), the side area and the swap button
       // beside, over the keys' stack, which spans the room it pads
       if (this.style.split !== undefined) {
         this.splitSide()
@@ -2374,7 +2381,20 @@ struct KeyboardPage {
     return this.style.split ?? NO_SPLIT;
   }
 
-  // Android's WideSidePlacing: the pad beside the keys or the columns under them, its scroll column, the swap button
+  // the columns' inner edges in their area, vp; a pad has none
+  private wideSides(): number[] {
+    const p = this.place();
+    return p.areaKind === 'Columns' ? [p.boardX - p.areaX, p.boardX - p.areaX + p.boardWidth] : [];
+  }
+
+  private wideTouched(): Rectangle[] {
+    const sides = this.wideSides();
+    const whole: Rectangle = { x: 0, y: 0, width: '100%', height: '100%' };
+    return sides.length === 0 ? [whole] : [{ x: 0, y: 0, width: sides[0], height: '100%' },
+      { x: sides[1], y: 0, width: this.place().areaWidth - sides[1], height: '100%' }];
+  }
+
+  // Android's WideSidePlacing: the pad beside the keys or the columns at both sides of them, its scroll column, the swap button
   @Builder
   splitSide() {
     if (this.place().areaWidth > 0) {
@@ -2383,6 +2403,7 @@ struct KeyboardPage {
           .id('wide-side')
           .width('100%')
           .height('100%')
+          .responseRegion(this.wideTouched())
           .onAreaChange((_old: Area, now: Area) => {
             this.wideVp = [now.width as number, now.height as number];
             this.widePx = this.pxOf(this.wideVp);
@@ -2406,6 +2427,7 @@ struct KeyboardPage {
       }
       .width(this.place().areaWidth)
       .height('100%')
+      .hitTestBehavior(HitTestMode.None)
       .position({ x: this.place().areaX, y: 0 })
     }
     if (this.place().swapWidth > 0) {

@@ -1,14 +1,14 @@
 //! 分体、悬浮键盘 and 单手模式 for HarmonyOS: board's `keyboard_style` over the settings Android stores it in
 //! (`keyboard_style_portrait`/`_landscape` and `_under`, `one_handed_side`, `split_dock`, `wide_side`), the docked or
-//! one-handed keys' side and width and a large screen's side area (`split_keyboard`, as Android's InputView places them),
+//! one-handed keys' side and width and the side area beside them (`split_keyboard`, as Android's InputView places them),
 //! and the floating keyboard's size and place (`floating`).
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
+use youmo_board::board_styles::BoardStyles;
 use youmo_board::floating::{self, Bounds, Size, Spot};
 use youmo_board::keyboard_style::{
     KeyboardStyle, STYLE_NAMES as STYLES, StyleState, UNDER_NAMES as UNDERS, default_splits,
 };
-use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
 use youmo_scene::rules::split_keyboard::{self, Dock};
 
 // [landscape] as screen_shape::landscape has it, [width_dp] the screen's: a wide one splits where nothing is stored
@@ -69,7 +69,7 @@ object! {
 
 object! {
     /// A split keyboard's keys docked at a side (Android's InputView with its WideSidePlacing), in vp from the left: the
-    /// keys' place; a large screen's side area (`area_kind` `Pad` or `Columns`, none where `area_width` is 0); the room
+    /// keys' place; the side area (`area_kind` `Pad` or `Columns`, none where `area_width` is 0); the room
     /// the swap button is centred in (none where `swap_width` is 0).
     pub struct SplitPlace {
         pub board_x: i32,
@@ -97,9 +97,8 @@ fn window_of(name: &str) -> split_keyboard::Window {
 
 /// Split ([dock] `Right`/`Left`/`Full`, [side] `Pad`/`Columns`/`None` as stored), [window] shown (`Letters`, `OtherLayout`,
 /// `Picker`, `Clipboard`, `ExpandedCandidates`; [letters_last] the letters under the expanded candidates) on a keyboard
-/// [width_dp] wide on a screen [screen_w_dp] by [screen_h_dp]; [narrow]: a narrow keyboard of keys shows (not the
-/// number pad, not a panel). None: the keys take the whole width (the letters split in halves by the scene itself).
-#[allow(clippy::too_many_arguments)]
+/// [width_dp] wide; [narrow]: a narrow keyboard of keys shows (not the number pad, not a panel); [cut]
+/// as split_keyboard::wide has it. None: the keys take the whole width (the letters split in halves by the scene itself).
 pub fn split_place(
     dock: &str,
     side: &str,
@@ -107,8 +106,7 @@ pub fn split_place(
     letters_last: bool,
     narrow: bool,
     width_dp: i32,
-    screen_w_dp: i32,
-    screen_h_dp: i32,
+    cut: (i32, i32),
 ) -> Option<SplitPlace> {
     use split_keyboard::{AreaKind, WideSide};
     let side = match side {
@@ -123,10 +121,9 @@ pub fn split_place(
     };
     let docks = split_keyboard::docks(window_of(window), letters_last);
     let p = split_keyboard::placement(Dock::Full, dock, true, !docks, width_dp)?;
-    let large = screen_class(screen_w_dp, screen_h_dp, Caps::ALL) == ScreenClass::Large;
     let k = p.width_dp;
     let left = p.side == Dock::Left;
-    let wide = split_keyboard::wide(large, side, Some(p), narrow, width_dp);
+    let wide = split_keyboard::wide(side, Some(p), narrow, width_dp, cut);
     let area = wide.and_then(|w| w.area);
     let board_x = wide.map_or(if left { 0 } else { width_dp - k }, |w| w.board_x_dp);
     // the swap button between the keys and a pad, or in the whole room the keys leave; columns have none
@@ -134,7 +131,7 @@ pub fn split_place(
         Some(a) if a.kind == AreaKind::Columns => (0, 0),
         None if wide.is_some() => (0, 0),
         Some(a) if left => (k, a.x_dp - k),
-        Some(a) => (a.width_dp, board_x - a.width_dp),
+        Some(a) => (a.x_dp + a.width_dp, board_x - a.x_dp - a.width_dp),
         None if left => (k, width_dp - k),
         None => (0, width_dp - k),
     };
@@ -154,11 +151,43 @@ pub fn split_place(
     })
 }
 
-/// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it.
-pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), short_dp: i32, long_dp: i32) -> bool {
+/// Whether the letter keyboard of layout id [board] splits, by its own style ([boards], `board_styles` as stored) or
+/// the shape's; the panels over it go as it does.
+pub fn board_splits((style, under): (&str, &str), landscape: bool, width_dp: i32, boards: &str, board: &str) -> bool {
+    BoardStyles::read(boards).splits(state(style, under, landscape, width_dp), landscape, board)
+}
+
+/// A board's own style by [STYLES]' names, "" for 跟着总的设置.
+pub fn own_style(boards: &str, landscape: bool, board: &str) -> String {
+    let own = BoardStyles::read(boards).own(landscape, board);
+    own.map_or("", |split| if split { "SPLIT" } else { "NORMAL" }).to_string()
+}
+
+/// [boards] with [board]'s own style [to] ("" follows again).
+pub fn own_styled(boards: &str, landscape: bool, board: &str, to: &str) -> String {
+    let mut all = BoardStyles::read(boards);
+    all.set(landscape, board, (!to.is_empty()).then_some(to == "SPLIT"));
+    all.write()
+}
+
+/// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it;
+/// [boards]: `board_styles` as stored; [users]: the ids of the user's layouts that split, a line each.
+pub fn split_dock_offered(
+    portrait: (&str, &str),
+    turned: (&str, &str),
+    short_dp: i32,
+    long_dp: i32,
+    boards: &str,
+    users: &str,
+) -> bool {
     use youmo_scene::rules::screen_shape::landscape;
     let screens = [(landscape(false, short_dp), short_dp), (landscape(true, long_dp), long_dp)];
-    youmo_board::keyboard_style::split_dock_offered(portrait, turned, screens)
+    youmo_board::keyboard_style::split_dock_offered(
+        portrait,
+        turned,
+        screens,
+        &BoardStyles::read(boards).only(users).write(),
+    )
 }
 
 /// The width the settings page's row for the keyboard upright or in [landscape] goes by, on a screen [short_dp] by
@@ -209,7 +238,6 @@ pub fn screen_landscape(width_dp: i32, height_dp: i32) -> bool {
 
 #[cfg(target_env = "ohos")]
 #[napi(js_name = "splitPlace", catch_unwind)]
-#[allow(clippy::too_many_arguments)]
 pub fn split_place_napi(
     dock: String,
     side: String,
@@ -217,16 +245,42 @@ pub fn split_place_napi(
     letters_last: bool,
     narrow: bool,
     width_dp: i32,
-    screen_w_dp: i32,
-    screen_h_dp: i32,
+    cut_left: i32,
+    cut_right: i32,
 ) -> Option<SplitPlace> {
-    split_place(&dock, &side, &window, letters_last, narrow, width_dp, screen_w_dp, screen_h_dp)
+    split_place(&dock, &side, &window, letters_last, narrow, width_dp, (cut_left, cut_right))
 }
 
 #[cfg(target_env = "ohos")]
 #[napi(js_name = "splitDockOffered", catch_unwind)]
-pub fn split_dock_offered_napi(portrait: StoredStyle, turned: StoredStyle, short_dp: i32, long_dp: i32) -> bool {
-    split_dock_offered((&portrait.style, &portrait.under), (&turned.style, &turned.under), short_dp, long_dp)
+pub fn split_dock_offered_napi(
+    portrait: StoredStyle,
+    turned: StoredStyle,
+    short_dp: i32,
+    long_dp: i32,
+    boards: String,
+    users: String,
+) -> bool {
+    let (portrait, turned) = ((&*portrait.style, &*portrait.under), (&*turned.style, &*turned.under));
+    split_dock_offered(portrait, turned, short_dp, long_dp, &boards, &users)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "boardSplits", catch_unwind)]
+pub fn board_splits_napi(stored: StoredStyle, landscape: bool, width_dp: i32, boards: String, board: String) -> bool {
+    board_splits((&stored.style, &stored.under), landscape, width_dp, &boards, &board)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "boardOwnStyle", catch_unwind)]
+pub fn own_style_napi(boards: String, landscape: bool, board: String) -> String {
+    own_style(&boards, landscape, &board)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "boardOwnStyled", catch_unwind)]
+pub fn own_styled_napi(boards: String, landscape: bool, board: String, to: String) -> String {
+    own_styled(&boards, landscape, &board, &to)
 }
 
 object! {
@@ -426,20 +480,20 @@ mod tests {
 
     // an unfolded Mate X7 (673 by 841 dp), the nine keys docked right: the pad at the far left, the swap button between
     #[test]
-    fn an_unfolded_screen_is_large_and_its_pad_goes_beside_the_nine_keys() {
-        assert!(split_place("Right", "Pad", "OtherLayout", false, true, 337, 337, 841).is_none(), "folded: a phone");
-        let p = split_place("Right", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
+    fn an_unfolded_screens_pad_goes_beside_the_nine_keys() {
+        assert!(split_place("Right", "Pad", "OtherLayout", false, true, 337, (0, 0)).is_none(), "folded: a phone");
+        let p = split_place("Right", "Pad", "OtherLayout", false, true, 673, (0, 0)).unwrap();
         assert_eq!(("Pad", 0), (p.area_kind.as_str(), p.area_x));
         assert_eq!((p.board_x, p.board_width), (673 - 320, 320));
         assert_eq!((p.swap_x, p.swap_x + p.swap_width), (p.area_width, p.board_x), "between the pad and the keys");
-        let l = split_place("Left", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        let l = split_place("Left", "Pad", "OtherLayout", false, true, 673, (0, 0)).unwrap();
         assert_eq!((l.board_x, l.area_x + l.area_width), (0, 673));
         assert_eq!((l.swap_x, l.swap_x + l.swap_width), (320, l.area_x));
-        let c = split_place("Left", "Columns", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        let c = split_place("Left", "Columns", "OtherLayout", false, true, 673, (0, 0)).unwrap();
         assert_eq!("Columns", c.area_kind);
         assert_eq!(c.board_x, c.area_x + c.area_width / 7, "centred between the columns");
         assert_eq!(0, c.swap_width, "columns have no swap button");
-        let none = split_place("Right", "None", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        let none = split_place("Right", "None", "OtherLayout", false, true, 673, (0, 0)).unwrap();
         assert_eq!(
             ("", 673 - 320, 0, 673 - 320),
             (none.area_kind.as_str(), none.board_x, none.swap_x, none.swap_width)
@@ -449,16 +503,45 @@ mod tests {
     // Android's InputView: the letters split in halves where they are; the panels dock without a pad, centre under columns
     #[test]
     fn what_shows_decides_the_dock() {
-        assert!(split_place("Right", "Pad", "Letters", false, false, 851, 851, 393).is_none());
-        assert!(split_place("Full", "Pad", "OtherLayout", false, true, 851, 851, 393).is_none());
-        let turned = split_place("Right", "Pad", "OtherLayout", false, true, 851, 851, 393).unwrap();
-        assert_eq!(("", 851 - 357), (turned.area_kind.as_str(), turned.board_x), "a phone on its side: no side area");
-        let picker = split_place("Left", "Pad", "Picker", false, false, 673, 673, 841).unwrap();
+        assert!(split_place("Right", "Pad", "Letters", false, false, 851, (0, 0)).is_none());
+        assert!(split_place("Full", "Pad", "OtherLayout", false, true, 851, (0, 0)).is_none());
+        let turned = split_place("Right", "Pad", "OtherLayout", false, true, 851, (0, 0)).unwrap();
+        assert_eq!(
+            ("Pad", 0, 851 - 357),
+            (turned.area_kind.as_str(), turned.area_x, turned.board_x),
+            "a phone on its side"
+        );
+        let columns = split_place("Left", "Columns", "OtherLayout", false, true, 851, (0, 0)).unwrap();
+        assert_eq!(("Columns", (851 - 357) / 2, 0), (columns.area_kind.as_str(), columns.board_x, columns.swap_width));
+        let narrow = split_place("Left", "Pad", "OtherLayout", false, true, 480, (0, 0)).unwrap();
+        assert_eq!(("", 0, 320), (narrow.area_kind.as_str(), narrow.board_x, narrow.swap_x), "no room for the pad");
+        let picker = split_place("Left", "Pad", "Picker", false, false, 673, (0, 0)).unwrap();
         assert_eq!(("", 0, 320), (picker.area_kind.as_str(), picker.board_x, picker.swap_x));
-        let centred = split_place("Left", "Columns", "Clipboard", false, false, 673, 673, 841).unwrap();
+        let centred = split_place("Left", "Columns", "Clipboard", false, false, 673, (0, 0)).unwrap();
         assert_eq!(("", (673 - 320) / 2, 0), (centred.area_kind.as_str(), centred.board_x, centred.swap_width));
-        assert!(split_place("Right", "Pad", "ExpandedCandidates", true, false, 673, 673, 841).is_none());
-        assert!(split_place("Right", "Pad", "ExpandedCandidates", false, false, 673, 673, 841).is_some());
+        assert!(split_place("Right", "Pad", "ExpandedCandidates", true, false, 673, (0, 0)).is_none());
+        assert!(split_place("Right", "Pad", "ExpandedCandidates", false, false, 673, (0, 0)).is_some());
+    }
+
+    #[test]
+    fn a_board_goes_by_its_own_style_and_the_rest_by_the_shapes() {
+        let normal = ("NORMAL", "NORMAL");
+        let boards = own_styled("", true, "nine", "SPLIT");
+        assert!(board_splits(normal, true, 851, &boards, "nine"));
+        assert!(!board_splits(normal, true, 851, &boards, "qwerty"));
+        assert!(!board_splits(("ONE_HANDED", "NORMAL"), true, 851, &boards, "nine"));
+        assert_eq!(
+            ("SPLIT", ""),
+            (own_style(&boards, true, "nine").as_str(), own_style(&boards, false, "nine").as_str())
+        );
+        assert!(split_dock_offered(normal, normal, 393, 851, &boards, ""));
+        // a layout deleted: its line offers nothing and stays through another's change, for when it is imported again
+        let mine = own_styled("", true, "mine", "SPLIT");
+        assert!(split_dock_offered(normal, normal, 393, 851, &mine, "mine"));
+        assert!(!split_dock_offered(normal, normal, 393, 851, &mine, ""));
+        let later = own_styled(&mine, true, "nine", "NORMAL");
+        assert_eq!("SPLIT", own_style(&later, true, "mine"));
+        assert_eq!("", own_styled(&boards, true, "nine", ""));
     }
 
     #[test]
@@ -466,11 +549,14 @@ mod tests {
         assert_eq!(shown("", "", true, 673), KeyboardStyle::Split, "unfolded upright is laid out turned");
         assert_eq!(shown("", "", false, 393), KeyboardStyle::Normal);
         assert_eq!(shown("", "", true, 599), KeyboardStyle::Normal);
-        assert!(split_dock_offered(("", ""), ("", ""), 393, 851), "a phone on its side splits");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851));
-        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851), "floating over split");
-        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560), "too narrow either way");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841), "unfolded: 竖屏's is never shown");
+        assert!(split_dock_offered(("", ""), ("", ""), 393, 851, "", ""), "a phone on its side splits");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851, "", ""));
+        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851, "", ""), "floating over split");
+        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560, "", ""), "too narrow either way");
+        assert!(
+            !split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841, "", ""),
+            "unfolded: 竖屏's is never shown"
+        );
     }
 
     #[test]

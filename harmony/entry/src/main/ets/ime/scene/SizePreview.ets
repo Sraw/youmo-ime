@@ -2,13 +2,13 @@
 // and the room at the sides and under them in the theme's background.
 import { display } from '@kit.ArkUI';
 import {
-  codeStripDp, keyboardRoom, keyboardStyleShown, keyStyle, SceneLayout, SceneTheme, screenLandscape, SizeSettings
+  boardSplits, codeStripDp, keyboardRoom, keyStyle, SceneLayout, SceneTheme, screenLandscape, SizeSettings
 } from 'libyoumo_ohos.so';
 import { INSETS } from '../../common/Look';
 import { CANDIDATE_READING, optionIn } from '../../common/InputMethods';
 import { Settings } from '../../common/Settings';
 import { SYSTEM_ROW } from '../../common/SizeStyle';
-import { styleKey, underKey } from '../../common/StyleSettings';
+import { BOARD_STYLES, styleKey, underKey } from '../../common/StyleSettings';
 import { LayoutPreview, PreviewLook } from './LayoutPreview';
 import { css, IconData, NoAssets, PaintAssets } from './ScenePainter';
 
@@ -68,7 +68,8 @@ export struct SizePreview {
     r.keys = drawn(k.keys);
     r.bottom = drawn(k.bottom + below);
     r.look.compact = k.compact;
-    r.look.split = keyboardStyleShown(st.text(styleKey(landscape)), st.text(underKey(landscape)), landscape, wide) === 'SPLIT';
+    r.look.split = boardSplits({ style: st.text(styleKey(landscape)), under: st.text(underKey(landscape)) }, landscape, wide,
+      st.text(BOARD_STYLES), 'qwerty');
     r.look.keyStyle = keyStyle(z.keyBorder, z.keyHSpacing, z.keyVSpacing, z.keyRadius);
     r.look.zoom = HALF;
     return r;

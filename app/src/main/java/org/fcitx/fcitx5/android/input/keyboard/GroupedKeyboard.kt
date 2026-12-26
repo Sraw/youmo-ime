@@ -248,7 +248,7 @@ class GroupedKeyboard private constructor(
             a11yGrouped = context.getString(R.string.a11y_key_grouped),
             a11ySpace = context.getString(R.string.a11y_key_space_with_ime),
         ).withReturn()
-        return SceneEnvs.of(this, look, theme.isDark, width, height, input = state.input(), texts = texts, marks = keyMarks(layout))
+        return SceneEnvs.of(this, look, theme.isDark, width, height, input = state.input(), split = splitInPlace(layout), texts = texts, marks = keyMarks(layout))
     }
 
     // told before any key is tapped, and again by a keyboard kept while another's own groups were shown. Not as

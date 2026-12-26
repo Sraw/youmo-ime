@@ -6,6 +6,8 @@
 
 use youmo_scene::rules::screen_shape::WIDE_DP;
 
+use crate::board_styles::BoardStyles;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeyboardStyle {
     Normal,
@@ -139,17 +141,24 @@ pub fn default_splits(landscape: bool, width_dp: i32) -> bool {
     landscape && width_dp >= WIDE_DP
 }
 
-/// Android's KeyboardStyles.splitDockOffered, the settings page's 分体时其他面板: either shape splits by its stored style
+/// Android's KeyboardStyles.splitDockOffered, the settings page's 分体时其他面板: a board of its own style (`boards`, as
+/// stored) splits, or either shape by its stored style
 /// ([portrait] then [turned]: style and under), so 键盘停靠 means something. [screens]: the upright screen's then the turned
 /// one's `screen_shape::landscape` and width in dp. Each shape is read as the shape it is asked for at the width of a
 /// screen of that shape; a tablet is 横屏 both ways, so 竖屏's is read at the upright width, where it does not split by
 /// default: the keyboard never shows 竖屏's there.
-pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), screens: [(bool, i32); 2]) -> bool {
-    [false, true].into_iter().any(|landscape| {
-        let width = screens.into_iter().find(|s| s.0 == landscape).unwrap_or(screens[0]).1;
-        let (style, under) = if landscape { turned } else { portrait };
-        StyleState::stored(style, under, default_splits(landscape, width)).offers_split_dock()
-    })
+pub fn split_dock_offered(
+    portrait: (&str, &str),
+    turned: (&str, &str),
+    screens: [(bool, i32); 2],
+    boards: &str,
+) -> bool {
+    BoardStyles::read(boards).any_splits()
+        || [false, true].into_iter().any(|landscape| {
+            let width = screens.into_iter().find(|s| s.0 == landscape).unwrap_or(screens[0]).1;
+            let (style, under) = if landscape { turned } else { portrait };
+            StyleState::stored(style, under, default_splits(landscape, width)).offers_split_dock()
+        })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -186,21 +195,28 @@ mod tests {
     // KeyboardStylesTest.theOtherPanelsWhereSplitIsOrIsUnder's and HarmonyOS's settings page's cases
     #[test]
     fn the_dock_is_offered_where_either_shape_splits() {
-        assert!(split_dock_offered(("", ""), ("", ""), PHONE), "a phone on its side splits");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), PHONE));
-        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), PHONE), "floating over split");
-        assert!(split_dock_offered(("SPLIT", "SPLIT"), ("NORMAL", "NORMAL"), PHONE));
-        assert!(!split_dock_offered(("", ""), ("", ""), [(false, 320), (true, 560)]), "too narrow either way");
+        assert!(split_dock_offered(("", ""), ("", ""), PHONE, ""), "a phone on its side splits");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), PHONE, ""));
+        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), PHONE, ""), "floating over split");
+        assert!(split_dock_offered(("SPLIT", "SPLIT"), ("NORMAL", "NORMAL"), PHONE, ""));
+        assert!(!split_dock_offered(("", ""), ("", ""), [(false, 320), (true, 560)], ""), "too narrow either way");
+    }
+
+    #[test]
+    fn the_dock_is_offered_where_one_board_splits() {
+        let normal = ("NORMAL", "NORMAL");
+        assert!(split_dock_offered(normal, normal, PHONE, "landscape SPLIT nine"));
+        assert!(!split_dock_offered(normal, normal, PHONE, "landscape NORMAL nine"));
     }
 
     // a tablet is 横屏 both ways and shows 横屏's alone: 竖屏's unstored does not split at the upright width
     #[test]
     fn a_tablet_reads_its_upright_shape_as_upright() {
         let tablet = [(true, 800), (true, 1280)];
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), tablet));
-        assert!(split_dock_offered(("", ""), ("", ""), tablet));
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), tablet, ""));
+        assert!(split_dock_offered(("", ""), ("", ""), tablet, ""));
         let unfolded = [(true, 673), (true, 841)];
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), unfolded));
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), unfolded, ""));
     }
 
     #[test]

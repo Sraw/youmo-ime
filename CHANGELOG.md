@@ -29,6 +29,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **手机横屏分体时，九键旁边也有数字侧区了**：以前只有展开的折叠屏和平板有，手机上空着。跟着 **宽屏时窄键盘旁边** 走，不想要就选「空着」，也可以选「两侧符号栏」；14 键、18 键、笔画、注音九键一样。放不下时照旧空着。安卓、鸿蒙。
+- **每个键盘能单独选普通还是分体**：**外观 → 大小与样式** 多了一页 **每个键盘单独设置**，26 键、九键、14 键、18 键、乱序17、笔画、注音全键盘、注音九键，还有自己导入的字母布局，竖屏、横屏各选「跟着总的设置」「普通」「分体」。比如总的选普通、九键横屏选分体：横过来九键旁边有数字区，26 键照样占满、不分成两半。没选过的跟着总的设置，和以前一样。安卓、鸿蒙。
+- **导入的 26 键布局，分体时改成靠一边**：布局文件里没写 `on-split` 的，以前分体时铺满宽度，现在和九键一样靠一边、旁边是数字侧区。想照旧铺满就写 `on-split="none"`，想分成两半写 `on-split="split"`。安卓、鸿蒙。
 - **长按一个键就能改它的长按**：按住键弹出的字上面多了一条画着铅笔的窄条，手指滑到它上面再松手，就打开 **按键字符和快捷键** 里这个键的编辑框。按住不动松手，打出的还是第一个。安卓、鸿蒙都有；iPhone 不允许键盘打开 App，没有这一条（[帮助](docs/keyboard.md)）。
 - **安卓：长按弹出的字，手指往下滑出去不再直接关掉**：滑出去什么也不选，弹出的字还在，滑回来接着选；在外面松手不打字、收起。长按和滑动弹出的菜单也一样。和鸿蒙、iPhone 一致。
 - **鸿蒙、iPhone 的设置能搜索了**：点右上角的 **🔍**（鸿蒙在 App 的 **设置** 页，iPhone 在 App 首页），打设置的名字、选项、快捷命令或常见的别的叫法，点结果就打开那一页、滚到那一行闪一下；返回时搜的字和结果都还在。和安卓一样。
@@ -249,6 +252,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：在剪贴板面板删掉一条后，候选栏不再提示粘贴它；历史上限设成 0 时，面板写明复制的内容不会留下。
 - 鸿蒙：正在写双拼方案时从别的应用打开文件，写了一半的不再丢；从键盘编辑关键词和内容都一样、只有注释不同的快速输入，打开的是点的那条。
 - 鸿蒙：主题里很大的按键图片，圆角和边不再画歪。
+- 鸿蒙：**宽屏时窄键盘旁边** 选「两侧符号栏」时，中间的九键不再看不见、点不到。
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
 - 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
 - 鸿蒙：**关于 → 使用说明** 打开的是这一版的说明。
@@ -285,6 +289,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **The number area beside the nine keys on a phone turned too**: with the split style, only an unfolded foldable or a tablet had it and a phone's other side stayed empty. It follows **宽屏时窄键盘旁边** (**空着** leaves it empty, **两侧符号栏** puts symbol columns either side); the 14 and 18 keys, strokes and zhuyin nine keys too. Where there is no room it stays empty. Android, HarmonyOS.
+- **Each keyboard its own style, normal or split**: **外观 → 大小与样式** has a new page, **每个键盘单独设置**: the 26 keys, the nine, 14 and 18 keys, 乱序17, strokes, zhuyin, zhuyin nine keys and the letter layouts you imported, each upright and turned: follow the general setting, normal or split. With normal in general and split for the nine keys turned, the nine keys have the number area beside them and the 26 keys still fill the width. What you leave alone follows the general setting, as before. Android, HarmonyOS.
+- **Imported 26-key layouts now dock at a side when split**: one whose file has no `on-split` used to fill the width; it now sits at a side as the nine keys do, with the number area beside it. Write `on-split="none"` to fill the width as before, or `on-split="split"` for two halves. Android, HarmonyOS.
 - **HarmonyOS and iPhone have the first-run guide**: how to turn the keyboard on, which input methods to tick, pinyin's keyboard and Shuangpin's scheme, restoring a backup, and a few pages of features, as on Android; someone already typing with it is not led through it after an update. An update is followed by an introduction of its large changes (0.8.0's this time), until **以后不再显示** is ticked; earlier ones are under **关于 → 版本介绍**.
 - **A key's long press can be changed from the key**: over the characters a held key shows there is now a narrow strip with a pencil. Slide up onto it and let go: the key's editor in **按键字符和快捷键** opens. Letting go without moving still types the first character. On Android and HarmonyOS; iPhone does not let a keyboard open its app, so it has no pencil.
 - **Android: sliding down off a held key no longer closes its characters for good**: nothing is picked and they stay open; slide back to pick again, or let go there to type nothing and close them. The menus a long press or a swipe opens do the same. As on HarmonyOS and iPhone.
@@ -475,6 +482,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - HarmonyOS, iPhone: **清掉最近** also takes what was used in that time out of 最近 in the emoji, emoticon and symbol panels, as on Android; it stayed before.
+- HarmonyOS: with **宽屏时窄键盘旁边** on 两侧符号栏 the nine keys between the columns could not be seen or tapped.
 - HarmonyOS: emoji, emoticons and symbols tapped in the app's own boxes (the settings search, an entry being edited) no longer go into 最近, as on Android.
 - HarmonyOS: opening the **基础词库** page mends a damaged file of the merged dictionaries whose words could not be typed; some damage went unseen before.
 - A character half written by hand in a box of a web page no longer goes on in another box whose text is as long. Android only.

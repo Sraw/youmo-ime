@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustCardNav
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.expanded.window.GridExpandedCandidateWindow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
@@ -70,7 +71,7 @@ class WideScreenUatTest {
         assertTrue(s.large)
         assertEquals(s.dp(4 * 56.0), KeyboardArea.requestedHeight(ctx))
         assertTrue("landscape" in scenes())
-        assertTrue(KeyboardArea.splits(s))
+        assertTrue(KeyboardStyles.of(s).splits)
         val (upright, turned) = KeyboardArea.screens(ctx)
         assertTrue(upright.landscape && turned.landscape)
         assertEquals(s.widthDp, KeyboardArea.displayScreen(ctx).widthDp)
@@ -95,7 +96,7 @@ class WideScreenUatTest {
         assertFalse(s.landscape)
         assertEquals(ctx.resources.displayMetrics.heightPixels * 30 / 100, KeyboardArea.requestedHeight(ctx))
         assertFalse("landscape" in scenes())
-        assertFalse(KeyboardArea.splits(s))
+        assertFalse(KeyboardStyles.of(s).splits)
         assertFalse(KeyboardArea.screens(ctx).first.landscape)
     }
 
@@ -106,7 +107,7 @@ class WideScreenUatTest {
         noThemeSizes()
         val s = KeyboardArea.screen(ctx)
         assertTrue(s.landscape)
-        assertTrue(KeyboardArea.splits(s))
+        assertTrue(KeyboardStyles.of(s).splits)
         assertEquals(4 * 56, KeyboardArea.requestedHeight(ctx))
     }
 
@@ -116,7 +117,7 @@ class WideScreenUatTest {
     fun justNarrowerIsUpright() {
         val s = KeyboardArea.screen(ctx)
         assertFalse(s.landscape)
-        assertFalse(KeyboardArea.splits(s))
+        assertFalse(KeyboardStyles.of(s).splits)
         assertEquals(s.widthDp to false, KeyboardArea.displayScreen(ctx).let { it.widthDp to it.landscape })
     }
 
@@ -126,7 +127,7 @@ class WideScreenUatTest {
     fun sixHundredWideIsTurned() {
         val s = KeyboardArea.screen(ctx)
         assertTrue(s.landscape)
-        assertTrue(KeyboardArea.splits(s))
+        assertTrue(KeyboardStyles.of(s).splits)
         assertEquals(s.widthDp to true, KeyboardArea.displayScreen(ctx).let { it.widthDp to it.landscape })
     }
 

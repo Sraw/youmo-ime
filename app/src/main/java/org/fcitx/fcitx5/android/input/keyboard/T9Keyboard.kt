@@ -555,7 +555,7 @@ class T9Keyboard(
                 AutoCaps.Caps.LOCK -> Shift.Lock
             }
         }
-        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, shift = caps, texts = texts, marks = keyMarks(layout).also { nineOne = it.nineOne })
+        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, split = splitInPlace(layout), shift = caps, texts = texts, marks = keyMarks(layout).also { nineOne = it.nineOne })
     }
 
     // last: the scene reads the state above

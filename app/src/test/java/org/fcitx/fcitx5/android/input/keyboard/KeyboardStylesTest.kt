@@ -36,7 +36,7 @@ class KeyboardStylesTest {
         TestStyles.set(KeyboardStyle.FLOATING, landscape = false)
         TestStyles.set(KeyboardStyle.SPLIT, landscape = true)
         assertTrue(KeyboardStyles.of(ctx).floating)
-        assertFalse(KeyboardArea.splits(KeyboardArea.screen(ctx)))
+        assertFalse(KeyboardStyles.of(ctx).splits)
     }
 
     @Test

@@ -11,9 +11,9 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
 /** What the turned keyboard keeps clear of left and right, px: how far in the cutouts [rects] reach, each of the edge it is
- *  nearest; a top corner's is the top's, a bottom one's the side's. Nothing where the keys go [under] them. */
-export function cutoutsBeside(under: boolean, rects: display.Rect[], wide: number, high: number): number[] {
-  if (under || wide <= high) {
+ *  nearest; a top corner's is the top's, a bottom one's the side's. */
+export function cutoutsBeside(rects: display.Rect[], wide: number, high: number): number[] {
+  if (wide <= high) {
     return [0, 0];
   }
   let left = 0;
@@ -45,6 +45,9 @@ export class PanelRoom {
   // turned, the system's buttons stand beside the keyboard, or a cutout the keys keep clear of
   @Trace left: number = 0;
   @Trace right: number = 0;
+  // turned with 横屏时铺到刘海下面, how far in a cutout reaches over the keys, vp: the side area keeps clear of it
+  @Trace underLeft: number = 0;
+  @Trace underRight: number = 0;
   @Trace density: number = 1;
   // 大小与样式: each side's padding and the bottom's, px
   @Trace side: number = 0;
@@ -110,14 +113,11 @@ export class PanelRoom {
     return { left: 0, right: 0, bottom: Math.round(SYSTEM_ROW * screen.densityPixels) };
   }
 
-  // turned, what the keys keep clear of (KeyboardArea.cutoutsBeside)
+  // turned, how far in the cutouts reach (KeyboardArea.cutoutsTurned)
   private async cutouts(screen: display.Display): Promise<number[]> {
-    if (this.underCutout || screen.width <= screen.height) {
-      return [0, 0];
-    }
     try {
       const cut = await screen.getCutoutInfo();
-      return cutoutsBeside(this.underCutout, cut.boundingRects, screen.width, screen.height);
+      return cutoutsBeside(cut.boundingRects, screen.width, screen.height);
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'cutout: %{public}s', JSON.stringify(e));
       return [0, 0];
@@ -162,7 +162,8 @@ export class PanelRoom {
     }
     const screen = display.getDefaultDisplaySync();
     const system = await this.systemRow(panel, screen);
-    const beside = await this.cutouts(screen);
+    const cut = await this.cutouts(screen);
+    const beside = this.underCutout ? [0, 0] : cut;
     const below = system.bottom;
     if (turn !== this.asked || this.held) {
       return;
@@ -171,6 +172,8 @@ export class PanelRoom {
     this.below = below;
     this.left = Math.max(system.left, beside[0]);
     this.right = Math.max(system.right, beside[1]);
+    this.underLeft = this.underCutout ? Math.ceil(Math.max(0, cut[0] - system.left) / this.density) : 0;
+    this.underRight = this.underCutout ? Math.ceil(Math.max(0, cut[1] - system.right) / this.density) : 0;
     this.colorRow();
     const short = Math.min(screen.width, screen.height);
     const long = Math.max(screen.width, screen.height);
