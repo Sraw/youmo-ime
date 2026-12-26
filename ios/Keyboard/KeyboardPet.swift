@@ -206,6 +206,7 @@ final class PetView: UIView {
             motion()
         } else {
             finger = nil
+            others = 0
             timer?.invalidate()
             heldTimer?.invalidate()
             tapTimer?.invalidate()
@@ -318,7 +319,9 @@ final class PetView: UIView {
         self.others = others
         guard let pet else { return }
         pet.otherFinger(on: down, nowMs: Self.nowMs)
-        if down { tapNow() }
+        // once the touch is with the keys, as Android's PetTouch.around: a tap that changes the board lets go of the key,
+        // which else would be the new board's
+        if down { _ = KeyClock.after(0, common: true) { [weak self] in self?.tapNow() } }
     }
 
     // no second tap is coming: the waiting one runs before what the key or the finger does

@@ -13,9 +13,10 @@ enum LayerMotion {
         play(layer, [("opacity", 0 as Float), ("transform", NSValue(caTransform3D: from))], ms: Int64(m.ms), m.curve)
     }
 
-    /// Faded out from where it is; its owner takes it out after.
+    /// Faded out where it is, at its scale of now; its owner takes it out after.
     static func go(_ layer: CALayer, _ m: PopupMove) {
         let from = layer.presentation()?.opacity ?? 1
+        if let t = layer.presentation()?.transform { layer.transform = t }
         layer.removeAnimation(forKey: key)
         layer.opacity = 0
         play(layer, [("opacity", from)], ms: Int64(m.ms), m.curve)

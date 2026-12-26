@@ -178,6 +178,95 @@ final class MotionHarnessTests: UatHarnessCase {
         XCTAssertEqual(ran, 0)
     }
 
+    /// A finger as the recognizer is told of it: no test is given a UITouch.
+    private final class Finger: UITouch {
+        let on: UIView
+        init(_ on: UIView) {
+            self.on = on
+            super.init()
+        }
+        override var view: UIView? { on }
+        override var phase: UITouch.Phase { .began }
+    }
+
+    private final class Down: UIEvent {
+        let finger: UITouch
+        init(_ finger: UITouch) {
+            self.finger = finger
+            super.init()
+        }
+        override func touches(for gesture: UIGestureRecognizer) -> Set<UITouch>? { [finger] }
+    }
+
+    /// The pet's waiting tap opens 数字键盘 as a letter's key goes down: the finger is the letter's, let go of as the board
+    /// changes, and types nothing on the new one.
+    // @Uat("MN-105")
+    func testATapThatChangesTheBoardLeavesTheFingerToTheOldOne() throws {
+        try launch(["-testTheme", "fx-above", "-text", "abc"], methods: "keyboard-us",
+                   options: on + ",pet_actions=@1\\ntap\tnumber_pad\\ndouble\tundo")
+        XCTAssertTrue(h.until { self.h.controller.pet != nil }, app.debugDescription)
+        h.advance(1)
+        let pet = try XCTUnwrap(h.controller.pet), keys = h.controller.keys, x = at("x")
+        pet.tapped()
+        let touch = Finger(keys)
+        // the window's order: its recognizers, then the view touched
+        h.controller.tapFeel.touchesBegan([touch], with: Down(touch))
+        XCTAssertEqual(keys.board, "Text", "before the keys have the finger")
+        let id = ObjectIdentifier(touch), place = keys.convert(x, from: nil)
+        func finger() -> SceneFinger { SceneFinger(id: id, at: place, time: Double(h.clock.now()) / 1000) }
+        keys.touches.began([finger()], down: [id])
+        h.advance(0.01)
+        XCTAssertEqual(keys.board, "Number")
+        h.advance(0.05)
+        keys.touches.ended([finger()])
+        h.advance(1)
+        XCTAssertEqual(fieldText(), "abc")
+        XCTAssertEqual(keys.board, "Number")
+    }
+
+    /// A finger still down as the keyboard goes does not keep the pet from the next tap.
+    // @Uat("MN-105")
+    func testAFingerDownAsTheKeyboardGoesIsForgotten() throws {
+        try launch(["-testTheme", "fx-above", "-text", "abc"], options: on + ",pet_actions=@1\\ntap\tselect_all")
+        XCTAssertTrue(h.until { self.h.controller.pet != nil }, app.debugDescription)
+        h.advance(1)
+        let pet = try XCTUnwrap(h.controller.pet)
+        var ran = 0
+        pet.command = { _ in ran += 1 }
+        pet.otherFinger(true, others: 1)
+        pet.shown(false)
+        pet.shown(true)
+        h.advance(1)
+        pet.tapped()
+        h.advance(1)
+        XCTAssertEqual(ran, 1)
+    }
+
+    /// Let go while it grows, a popup fades at the size it has.
+    // @Uat("MN-103")
+    func testAPopupLetGoWhileItComesKeepsItsSize() throws {
+        try launch()
+        let layer = CALayer()
+        layer.frame = CGRect(x: 0, y: 0, width: 50, height: 50)
+        func now(_ f: () -> Void) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            f()
+            CATransaction.commit()
+        }
+        let m = PopupMove(ms: 4000, scale: 0.6, riseDp: 0, curve: [0, 0, 1, 1])
+        now {
+            h.window.layer.addSublayer(layer)
+            LayerMotion.come(layer, m, about: .zero)
+        }
+        defer { layer.removeFromSuperlayer() }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+        now { LayerMotion.go(layer, m) }
+        XCTAssertGreaterThan(layer.transform.m11, 0.6)
+        XCTAssertLessThan(layer.transform.m11, 0.95)
+        XCTAssertEqual(layer.opacity, 0)
+    }
+
     /// A key pressed within the time of a second tap runs the first before it types.
     // @Uat("MN-105")
     func testAKeyRunsThePetsWaitingTapFirst() throws {
