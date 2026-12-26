@@ -884,21 +884,22 @@ final class KeysUatHarnessTests: UatHarnessCase {
         }
     }
 
-    /// A key's code no engine takes types nothing: the selection stays.
+    /// A private code the engine refuses types nothing: the selection stays.
     // @Uat("ST-720")
-    func testACodeWithNoEngineLeavesTheSelection() throws {
+    func testACodeNoEngineTakesLeavesTheSelection() throws {
         try harness()
         try putLayout("qwerty") {
             $0.replacingOccurrences(of: #"id="comma" role="comma""#, with: #"id="cmd""#)
-                .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: #"label="查" send="lookup""#)
+                .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: #"label="码" send="code:U+E123""#)
         }
         try launch(["-text", "字"], options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty")
-        let engine = Typing.shared.engine
-        Typing.shared.engine = nil
-        defer { Typing.shared.engine = engine }
         h.proxy.select(NSRange(location: 0, length: 1))
+        // closed for memory, its pack gone since: no engine takes the key
+        h.removePack()
+        Typing.shared.close()
         app.buttons["key-cmd"].tap()
         XCTAssertEqual(h.proxy.text, "字")
+        XCTAssertEqual(h.proxy.calls.filter { $0.hasPrefix("insert") }, [])
     }
 
     /// `direction="horizontal"`: a scroll list's items side by side, scrolled left and right.

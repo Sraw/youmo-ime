@@ -133,8 +133,8 @@ final class QuickInputHarnessTests: HarnessCase {
         h.otherField { $0.isSecureTextEntry = true }
         h.proxy.isSecureTextEntry = false
         let ids = { self.h.controller.keys.scene?.keys.map(\.id) ?? [] }
-        quick()
-        app.buttons["key-backspace"].tap()
+        // a password starts in English
+        app.buttons["key-lang"].tap()
         let own = ids()
         XCTAssertFalse(own.contains("g"), "\(own)")
         quick()

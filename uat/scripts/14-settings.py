@@ -4901,7 +4901,13 @@ def st655(d):
 @case("ST-721", mutates=True, platforms="harmony", needs="harmony:布局页和键盘上画出来的滑动列")
 def st721(d):
     d.import_layout(os.path.join(LAYOUTS, "uat-qwerty-scroll.layout"))
-    items = lambda: sorted(([int(v) for v in re.findall(r"-?\d+", n["bounds"])], id) for id, n in uat._layout_nodes(d.hdc.layout(), "side-").items())
+
+    def items():
+        all_ = sorted(([int(v) for v in re.findall(r"-?\d+", n["bounds"])], id) for id, n in _layout_nodes(d.hdc.layout(), "side-").items())
+        wide = max((b[2] - b[0] for b, _ in all_), default=0)
+        # the list's margin, where its content is clipped, still has a sliver of the next one's bounds
+        return [(b, id) for b, id in all_ if b[2] - b[0] > wide // 2]
+
     was = items()
     d.shot("kb", "底排上面一条横的滑动列")
     check(len({(b[1], b[3]) for b, _ in was}) == 1, f"几项不在一行：{was}")
