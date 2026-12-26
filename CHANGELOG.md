@@ -237,6 +237,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：在剪贴板面板删掉一条后，候选栏不再提示粘贴它；历史上限设成 0 时，面板写明复制的内容不会留下。
 - 鸿蒙：正在写双拼方案时从别的应用打开文件，写了一半的不再丢；从键盘编辑关键词和内容都一样、只有注释不同的快速输入，打开的是点的那条。
 - 鸿蒙：主题里很大的按键图片，圆角和边不再画歪。
+- 鸿蒙：**宽屏时窄键盘旁边** 选「两侧符号栏」时，中间的九键不再看不见、点不到。
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
 - 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
 - 鸿蒙：**关于 → 使用说明** 打开的是这一版的说明。
@@ -452,6 +453,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - HarmonyOS, iPhone: **清掉最近** also takes what was used in that time out of 最近 in the emoji, emoticon and symbol panels, as on Android; it stayed before.
+- HarmonyOS: with **宽屏时窄键盘旁边** on 两侧符号栏 the nine keys between the columns could not be seen or tapped.
 - HarmonyOS: opening the **基础词库** page mends a damaged file of the merged dictionaries whose words could not be typed; some damage went unseen before.
 - A character half written by hand in a box of a web page no longer goes on in another box whose text is as long. Android only.
 - **Theme and layout maker pages**: a file dropped in while the page is still reading its draft is no longer replaced by the draft or a new one.
