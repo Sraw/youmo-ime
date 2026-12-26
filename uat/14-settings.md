@@ -1793,7 +1793,7 @@
 - **操作**：点 **123**，看滑动列；左右拖它；点其中一项；长按一项看菜单。
 - **预期**：几项并排，一次看见三个，左右滑，松手停在整格；点哪项打哪项；长按的菜单开在那一项上。
 - **JVM**：`CustomKeyboardTest.aTouchInTheColumnIsItsAloneAndTheSpaceStillMovesTheCursor`。
-- **鸿蒙**：harness `BoardsHarness/anImportedLayoutsScrollListMayGoAcross`（读得出方向）；画法、拖动手工看。
+- **鸿蒙**：harness `BoardsHarness/anImportedLayoutsScrollListMayGoAcross`（读得出方向）；画在哪、拖动、点按：`uat.py run --platform harmony --ids ST-721`（模拟器上导入 `uat-qwerty-scroll.layout`）。
 - **iOS**：harness 测试 testAnImportedLayoutsScrollListMayGoAcross（KeysUatHarnessTests）。
 
 ### ST-338 [P1] 鸿蒙：性能档位等选项很长的行，选项放在标题下面

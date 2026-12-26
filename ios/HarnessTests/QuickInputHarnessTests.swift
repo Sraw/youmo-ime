@@ -126,6 +126,25 @@ final class QuickInputHarnessTests: HarnessCase {
         }
     }
 
+    /// Something over a password shown by its eye takes what is typed away, quick input with it: its own keys then.
+    // @Uat("QU-342")
+    func testQuickInputPutAwayOverAShownPasswordGivesTheKeysBack() throws {
+        try launch(methods: "engine-stroke,keyboard-us", key: "key-reset")
+        h.otherField { $0.isSecureTextEntry = true }
+        h.proxy.isSecureTextEntry = false
+        let ids = { self.h.controller.keys.scene?.keys.map(\.id) ?? [] }
+        quick()
+        app.buttons["key-backspace"].tap()
+        let own = ids()
+        XCTAssertFalse(own.contains("g"), "\(own)")
+        quick()
+        type("gh")
+        h.covered()
+        h.uncovered()
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(ids(), own)
+    }
+
     /// From the symbol panel the letters too, and ← of the open list gives them, not the numbers.
     // @Uat("QU-33")
     func testQuickInputFromTheSymbolsAndItsListGoBackToTheLetters() throws {

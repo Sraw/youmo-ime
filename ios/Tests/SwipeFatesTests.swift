@@ -9,7 +9,7 @@ final class SwipeFatesTests: XCTestCase {
     private var was: [String: Any?] = [:]
 
     override func setUp() {
-        for key in [InputMethod.listKey, "keyboard_height_percent", "keyboard_height_follow_theme", "Wubi/KeyLabels",
+        for key in [InputMethod.listKey, "keyboard_height_percent", "keyboard_height_percent_landscape", "keyboard_height_follow_theme", "Wubi/KeyLabels",
                     "keyboard_style_portrait"] {
             was[key] = Shared.settings?.object(forKey: key)
         }
@@ -43,6 +43,21 @@ final class SwipeFatesTests: XCTestCase {
         let seen = try seen("@1\tfirst-up\nfull/j.down\ttext:好", methods: [InputMethod.wubi, InputMethod.pinyin])
         let note = try XCTUnwrap(seen.note(name: "full/j", up: false))
         XCTAssertEqual(SwipeFates.said(note), "全键盘（五笔）：字根占了位置，键上不显示（滑动照常有效）")
+    }
+
+    /// At 紧凑 the keys show names, and the ways set as names' keys do.
+    // @Uat("ST-106")
+    func testRootsAtCompactLeaveTheWaysDrawn() throws {
+        Shared.settings?.set("Roots", forKey: "Wubi/KeyLabels")
+        Shared.settings?.set(false, forKey: "keyboard_height_follow_theme")
+        Shared.settings?.set(20, forKey: "keyboard_height_percent")
+        Shared.settings?.set(34, forKey: "keyboard_height_percent_landscape")
+        let notes = try ["Roots", "Names"].map { labels in
+            Shared.settings?.set(labels, forKey: "Wubi/KeyLabels")
+            return try seen("@1\tfirst-up\nfull/j.down\ttext:好", methods: [InputMethod.wubi]).note(name: "full/j", up: false)
+        }
+        XCTAssertNotEqual(notes[0]?.roots, true)
+        XCTAssertEqual(notes[0], notes[1])
     }
 
     // @Uat("ST-106")

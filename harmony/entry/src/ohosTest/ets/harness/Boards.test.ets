@@ -676,10 +676,16 @@ export default function boardsHarnessTest() {
             h.tap('backspace');
             h.settle();
           }
-          seen.push(`${row[0]} ${letters} ${code.includes('gh')} ${Typing.shown.quick} ${ids() === own}`);
+          const left = `${letters} ${code.includes('gh')} ${Typing.shown.quick} ${ids() === own}`;
+          Typing.quickPhrase();
+          h.settle();
+          const again = ids() !== own;
+          h.switchField(new FakeField());
+          h.settle();
+          seen.push(`${row[0]} ${left} ${again} ${ids() === own}`);
           h.close();
         }
-        expect(seen.join('; ')).assertEqual(rows.map((r: [string, Map<string, preferences.ValueType>]) => `${r[0]} true true false true`).join('; '));
+        expect(seen.join('; ')).assertEqual(rows.map((r: [string, Map<string, preferences.ValueType>]) => `${r[0]} true true false true true true`).join('; '));
       }));
     // docs/layout-format.md's commands as a key's own tap, and code: whatever Shift is
     // @Uat("ST-720")

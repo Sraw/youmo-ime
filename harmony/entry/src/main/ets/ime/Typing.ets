@@ -4652,6 +4652,7 @@ export class Typing {
     Typing.beforeEmail = undefined;
     Typing.quickListFolder = undefined;
     Typing.heldPhrase = undefined;
+    Typing.tableCompact = false;
     Typing.stopping = false;
     Typing.hidAt = undefined;
     Typing.aside = undefined;

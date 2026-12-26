@@ -884,6 +884,23 @@ final class KeysUatHarnessTests: UatHarnessCase {
         }
     }
 
+    /// A key's code no engine takes types nothing: the selection stays.
+    // @Uat("ST-720")
+    func testACodeWithNoEngineLeavesTheSelection() throws {
+        try harness()
+        try putLayout("qwerty") {
+            $0.replacingOccurrences(of: #"id="comma" role="comma""#, with: #"id="cmd""#)
+                .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: #"label="查" send="lookup""#)
+        }
+        try launch(["-text", "字"], options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty")
+        let engine = Typing.shared.engine
+        Typing.shared.engine = nil
+        defer { Typing.shared.engine = engine }
+        h.proxy.select(NSRange(location: 0, length: 1))
+        app.buttons["key-cmd"].tap()
+        XCTAssertEqual(h.proxy.text, "字")
+    }
+
     /// `direction="horizontal"`: a scroll list's items side by side, scrolled left and right.
     // @Uat("ST-721")
     func testAnImportedLayoutsScrollListMayGoAcross() throws {

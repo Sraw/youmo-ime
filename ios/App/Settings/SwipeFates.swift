@@ -33,10 +33,11 @@ final class SwipeFates: ObservableObject {
         let options = EngineOptions.set(made.map { labelsKey($0.im) }, in: Shared.settings)
         return KeyboardsSeen(seen: zip(made, names).map { m, name in
             let labels = options[labelsKey(m.im)] ?? "None"
+            let size = { (turned: Bool) in turned ? CGSize(width: screen.height, height: screen.width) : screen }
+            let compact = [false, true].map { drawing.compact(size($0), below: below[$0 ? 1 : 0], style: style) }
             let fates = { (turned: Bool) -> [String: KeyFates] in
-                let size = turned ? CGSize(width: screen.height, height: screen.width) : screen
                 do {
-                    return try drawing.fates(m, size, below: below[turned ? 1 : 0], style: style, labels: labels, settings: settings,
+                    return try drawing.fates(m, size(turned), below: below[turned ? 1 : 0], style: style, labels: labels, settings: settings,
                                              swipes: swipes, scheme: scheme)
                 } catch {
                     Shared.log.error("swipe fates: \(String(describing: error), privacy: .private)")
@@ -45,7 +46,8 @@ final class SwipeFates: ObservableObject {
             }
             // named by its input method where two show the same kind
             let label = names.filter { $0 == name }.count > 1 ? "\(name)（\(InputMethod.name(m.im))）" : name
-            return KeyboardFates(label: label, upright: fates(false), turned: fates(true), roots: labels == "Roots" && m.letters == "Text")
+            return KeyboardFates(label: label, upright: fates(false), turned: fates(true), 
+                                 roots: labels == "Roots" && m.letters == "Text" && !compact.contains(true))
         })
     }
 

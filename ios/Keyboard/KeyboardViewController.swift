@@ -309,12 +309,14 @@ final class KeyboardViewController: UIInputViewController {
             addresses.pause()
             // a password's letters are not to be seen in the app switcher
             if keys.composing, keys.touches.password || seenSecret || !turn.changing && traits.password {
+                let wasQuick = bar.shown.quick
                 _ = Typing.shared.reset()
                 bar.show(Typing.Shown.empty)
                 keys.composing = false
                 turn.run { [weak self] in
                     guard let self, !self.fieldLeft else { return }
                     self.drop()
+                    self.quickTurned(from: wasQuick)
                 }
             }
         }

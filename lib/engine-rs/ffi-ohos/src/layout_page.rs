@@ -66,7 +66,7 @@ fn keypad(action: &str) -> bool {
         .is_some_and(|n| (n.len() == 1 && n.as_bytes()[0].is_ascii_digit()) || KEYPAD.contains(&n))
 }
 
-/// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts`.
+/// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts` and layoutTap.
 fn acts(action: &str) -> bool {
     COMMANDS.contains(&action) || typed(action) || keypad(action) || youmo_board::layout_tap::of(action).is_some()
 }

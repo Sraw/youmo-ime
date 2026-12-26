@@ -4898,6 +4898,29 @@ def st655(d):
     return f"q、w 和宠物三样都在，q 上滑「{typed}」；全部恢复默认撤销后再选双击，轻点还在"
 
 
+@case("ST-721", mutates=True, platforms="harmony", needs="harmony:布局页和键盘上画出来的滑动列")
+def st721(d):
+    d.import_layout(os.path.join(LAYOUTS, "uat-qwerty-scroll.layout"))
+    items = lambda: sorted(([int(v) for v in re.findall(r"-?\d+", n["bounds"])], id) for id, n in uat._layout_nodes(d.hdc.layout(), "side-").items())
+    was = items()
+    d.shot("kb", "底排上面一条横的滑动列")
+    check(len({(b[1], b[3]) for b, _ in was}) == 1, f"几项不在一行：{was}")
+    check(all(abs(a[0][2] - b[0][0]) <= 2 for a, b in zip(was, was[1:])), f"几项没有挨着排：{was}")
+    (x0, y0, x1, y1), second = was[1]
+    x, y, wide = (x0 + x1) // 2, (y0 + y1) // 2, x1 - x0
+    # a finger 1.8 items to the left: it rests on a whole one
+    d.hdc.sh(f"uinput -T -m {x + wide * 2} {y} {x + wide // 5} {y} 400")
+    time.sleep(1.2)
+    now = items()
+    check(now[0][1] not in (was[0][1], second), f"左右滑没有动：{was} → {now}")
+    check(abs(now[0][0][0] - was[0][0][0]) <= 2, f"没停在整格：{now}")
+    third = now[1][1].removeprefix("side-")
+    d.hdc.sh(f"uinput -T -c {x} {y}")
+    time.sleep(0.8)
+    check(third in d.field_text(), f"点「{third}」，框里是「{d.field_text()}」")
+    return f"{[i for _, i in was]} → {[i for _, i in now]}，点出「{third}」"
+
+
 case("ST-694", platforms="harmony", needs="harmonyunit:CommonHarness 的 imagesAreWholeAfterAPressFadedOne")(lambda d: None)
 case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
 case("ST-660", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceTakesTurnsWithTheFirst")(lambda d: None)
