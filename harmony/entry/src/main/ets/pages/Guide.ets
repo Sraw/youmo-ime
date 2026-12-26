@@ -10,7 +10,7 @@ import { BaseShelf } from '../common/BaseShelf';
 import { GuideAsk, GuideTurn, GuideWalk, neverAgain, picksNow } from '../common/Guide';
 import { pinyinLayout } from '../common/GuideLayout';
 import { imeCurrent, imeReady, pickKeyboard, Ready, turnOnKeyboard } from '../common/ImeReady';
-import { nameOf, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, WUBI, WUBI_PINYIN } from '../common/InputMethods';
+import { HOME_PAGE, nameOf, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, WUBI, WUBI_PINYIN } from '../common/InputMethods';
 import { kindOf } from '../common/OpenedKind';
 import { CUSTOM, layoutsIn, LayoutWrite, OWN_KEYBOARD } from '../common/Layouts';
 import { nameOf as fileName, OpenedFiles, pageFor } from '../common/OpenedFiles';
@@ -153,7 +153,11 @@ struct Guide {
     }
   }
 
-  private async go(by: number, skipping: boolean = false): Promise<void> {
+  private go(by: number, skipping: boolean = false): void {
+    this.walk?.alone(() => this.turn(by, skipping));
+  }
+
+  private async turn(by: number, skipping: boolean): Promise<void> {
     const walk = this.walk;
     const store = this.store;
     if (walk === undefined || store === undefined) {
@@ -176,7 +180,7 @@ struct Guide {
     const next = this.pages[walk.at() + by];
     if (next === undefined) {
       if (by > 0) {
-        this.end();
+        await this.ended();
       }
       return;
     }
@@ -215,20 +219,34 @@ struct Guide {
   }
 
   private end(): void {
-    this.put(this.walk?.ended() ?? []).catch((e: Error) => hilog.warn(0x5970, 'youmo', 'guide: %{public}s', e.message))
-      .finally(() => this.close(!this.turnedOn() || !this.current));
+    this.walk?.alone(() => this.ended());
+  }
+
+  private async ended(): Promise<void> {
+    try {
+      await this.put(this.walk?.ended() ?? []);
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'guide: %{public}s', (e as Error).message);
+    }
+    this.close(!this.turnedOn() || !this.current);
   }
 
   // nothing comes back in this process
   private leave(): void {
-    this.close(true);
+    this.walk?.alone(async () => this.close(true));
   }
 
   private close(skipped: boolean): void {
     if (skipped && this.walk?.kind !== 'version') {
       GuideTurn.skipped = true;
     }
-    this.getUIContext().getRouter().back();
+    const router = this.getUIContext().getRouter();
+    // the home page was brought up from under this one, and is gone
+    if (router.getLength() === '1') {
+      router.replaceUrl({ url: HOME_PAGE }).catch((e: Error) => hilog.error(0x5970, 'youmo', 'guide: %{public}s', e.message));
+    } else {
+      router.back();
+    }
   }
 
   // 备份全部's file is asked about on its page, what was learned, exported on any phone, on 导入词库's; both come back here

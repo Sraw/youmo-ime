@@ -42,12 +42,13 @@ export interface GuideAsk {
   version?: string;
 }
 
-/** The state kept, judged first where none is: a new install is led, one typed with before told of what is new. */
-export function guideKept(s: Settings, enabled: boolean, importedPack: boolean, put: (puts: Put[]) => void): GuideKept {
+/** The state kept, judged first where none is: a new install is led, one typed with before told of what is new. The keyboard
+ * on or having written says that only where the app is [updated]: a new user may turn it on, and type, first. */
+export function guideKept(s: Settings, enabled: boolean, updated: boolean, importedPack: boolean, put: (puts: Put[]) => void): GuideKept {
   if (s.introSeen !== undefined) {
     return { introSeen: s.introSeen, introNever: s.introNever, guidePending: s.guidePending, guideStep: s.guideStep };
   }
-  const kept = guideClassify(s.written || enabled || listsOf(s.words).at > 0, importedPack);
+  const kept = guideClassify(s.written || updated && (enabled || s.imeWritten) || listsOf(s.words).at > 0, importedPack);
   put([[GUIDE_PENDING, kept.guidePending], [GUIDE_STEP, kept.guideStep], [INTRO_SEEN, kept.introSeen ?? '']]);
   return kept;
 }
@@ -72,6 +73,7 @@ export class GuideWalk {
   picks: GuidePicks;
   layout: string;
   page: string = '';
+  private turning: boolean = false;
 
   constructor(ask: GuideAsk, now: GuidePicks, layout: string, enabled: boolean) {
     this.now = now;
@@ -94,6 +96,19 @@ export class GuideWalk {
   pages(): string[] {
     return this.kind !== 'full' ? this.fixed :
       guideSetup().concat(guidePages(guideFeatures(this.picks, this.now, this.layout), false).map((p: GuideSaid) => FEATURE + p.id));
+  }
+
+  /** [turn], none where one still runs: a second tap while the ticks are written turned past a page. */
+  async alone(turn: () => Promise<void>): Promise<void> {
+    if (this.turning) {
+      return;
+    }
+    this.turning = true;
+    try {
+      await turn();
+    } finally {
+      this.turning = false;
+    }
   }
 
   at(): number {

@@ -49,6 +49,32 @@ extension TypingUITests {
         XCTAssertFalse(app.buttons["method-engine-pinyin"].exists, "the page reads what the guide wrote")
     }
 
+    /// A real backup restored on the page before the ticks, which were touched: 选中文输入法 is the backup's.
+    func testGuideRestoresABackup() {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("app/src/test/resources/backups/xplat/harmony-0.7.2.youmobackup")
+        start(["-guide", "NEW", "-inputMethods", "engine-wubi,keyboard-us", "-pinyinKeyboard", "Full", "-testBackup", file.path], setUp: false)
+        next.tap()
+        titled("添加键盘")
+        next.tap()
+        titled("选中文输入法")
+        app.buttons["guide-engine-shuangpin"].tap()
+        app.buttons["guide-back"].tap()
+        titled("添加键盘")
+        for _ in 0..<4 where !app.buttons["guide-restore"].isHittable { app.swipeUp() }
+        app.buttons["guide-restore"].tap()
+        XCTAssertTrue(app.buttons["backup-restore"].waitForExistence(timeout: 30), app.debugDescription)
+        app.buttons["backup-restore"].tap()
+        let said = app.alerts.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '已恢复'")).firstMatch
+        XCTAssertTrue(said.waitForExistence(timeout: 60), app.debugDescription)
+        app.alerts.buttons["好"].tap()
+        titled("添加键盘")
+        next.tap()
+        titled("选中文输入法")
+        XCTAssertEqual(app.buttons["guide-engine-pinyin"].value as? String, "已选，第 1 个")
+        for im in ["guide-engine-wubi", "guide-engine-shuangpin"] { XCTAssertNotEqual(app.buttons[im].value as? String ?? "", "已选，第 2 个", im) }
+    }
+
     // @Uat("GD-13")
     func testIntroAfterAnUpdateAndFromAbout() {
         start(["-guide", "OLD", "-inputMethods", "engine-pinyin,keyboard-us"])

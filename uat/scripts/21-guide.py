@@ -3,6 +3,7 @@ import os
 import re
 import time
 
+import uat
 from uat import HARMONY_BUNDLE, IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, gear, import_packs, in_picker, pack_files, to_downloads
 
 
@@ -495,3 +496,79 @@ def gd24(d):
     time.sleep(3)
     check(not d._node("guide-title"), "走完以后又出了引导")
     return "引导走完，横屏、深色、系统设置都对"
+
+
+@case("GD-25", base="B0", mutates=True, platforms="harmony")
+def gd25(d):
+    def opened():
+        d.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+        time.sleep(3)
+
+    def back():
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(1.5)
+
+    def there(id, what):
+        end = time.time() + 10
+        while not d._node(id):
+            if time.time() > end:
+                d.shot("full", what)
+                check(False, what)
+            time.sleep(0.5)
+
+    for _ in range(3):
+        # the app just installed now and then does not take it
+        d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE} "
+                 "--ps uat set --ps key guide_pending --ps value true --ps type bool")
+        time.sleep(4)
+        d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        opened()
+        if d._node("guide-title"):
+            break
+    check(d._text("guide-title", "引导页") == "欢迎使用幽默输入法", "没出引导")
+    for want in ("启用输入法", "选为默认输入法", "选中文输入法"):
+        d._tap_node("guide-next")
+        time.sleep(1)
+        check(d._text("guide-title", "引导页") == want, f"没到「{want}」")
+    said = want
+    # in another app the keyboard's microphone, whose notice opens the home page
+    d.testbed("behavior", "address")
+    if not d._node("bar-voice"):
+        # the first tap now and then comes before the page takes it
+        d._tap_node("address")
+    there("bar-voice", "测试台的框里没弹出键盘")
+    # the notice is gone in 3 s, a look at the page takes most of that: looked at once, tapped at its next showing
+    mic, act = uat._middle(d._node("bar-voice")["bounds"]), None
+    for _ in range(4):
+        d._click(*mic)
+        act = d._node("undo-act")
+        if act:
+            break
+    check(act, "点麦克风没有提示")
+    # cut by the screen's edge
+    if int(re.findall(r"-?\d+", act["bounds"])[2]) >= 1320:
+        raise Blocked("系统字号调大了，提示的按钮出了屏，点不到")
+    time.sleep(4)
+    if not d._node("open-settings"):
+        d._click(*mic)
+        time.sleep(0.8)
+        d._click(*uat._middle(act["bounds"]))
+        time.sleep(2)
+    there("open-settings", "没到首页")
+    check(not d._node("guide-title"), "首页还在引导下面")
+    d.hdc.sh("uitest uiInput keyEvent Home")
+    time.sleep(1.5)
+    opened()
+    check(not d._node("guide-title"), "引导上面又出了一个引导")
+    back()
+    check(d._text("guide-title", "引导页") == said, f"返回后不是原来那一页「{said}」")
+    d._tap_node("guide-next")
+    time.sleep(1)
+    d._tap_node("guide-skip")
+    time.sleep(2)
+    check(d._node("open-settings"), "跳过介绍后没到首页")
+    d.hdc.sh("uitest uiInput keyEvent Home")
+    time.sleep(1.5)
+    opened()
+    check(d._node("open-settings"), "走完以后又出了引导")
+    return "首页提到引导上面以后，引导只有一个，关得掉"

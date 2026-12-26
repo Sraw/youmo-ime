@@ -422,8 +422,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   introNever: boolean = false;
   guidePending: boolean = false;
   guideStep: string = '';
-  /** The app or the keyboard has written a setting before. */
+  /** The app has written a setting before; the keyboard has, which being chosen is enough for. */
   written: boolean = false;
+  imeWritten: boolean = false;
   zhuyinTold: boolean = false;
   // SYSTEM_ROWS, -1 where the keyboard was not told yet
   systemRows: number[] = [-1, -1];
@@ -629,7 +630,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.introNever = app(INTRO_NEVER, false) === true;
     s.guidePending = app(GUIDE_PENDING, false) === true;
     s.guideStep = text(app, GUIDE_STEP);
-    s.written = app(WRITTEN, false) === true || ime(WRITTEN, false) === true;
+    s.written = app(WRITTEN, false) === true;
+    s.imeWritten = ime(WRITTEN, false) === true;
     s.systemRows = SYSTEM_ROWS.map((key: string) => {
       const row = ime(key, -1);
       return typeof row === 'number' ? row : -1;

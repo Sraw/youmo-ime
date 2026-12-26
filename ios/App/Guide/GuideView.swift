@@ -4,11 +4,12 @@ import SwiftUI
 struct GuideView: View {
     let tried: Bool
     @ObservedObject private var model = GuideModel.shared
+    @ObservedObject private var backup = BackupModel.shared
     @State private var never = Shared.settings?.bool(forKey: GuideKeys.never) ?? false
 
     var body: some View {
         let pages = model.pages
-        GuidePager(pages: pages, page: model.page, skip: skip, go: { model.go(to: $0) }, skipped: { model.skip() }, end: { model.end() }) {
+        GuidePager(pages: pages, page: model.page, skip: skip, busy: model.restoring, go: { model.go(to: $0) }, skipped: { model.skip() }, end: { model.end() }) {
             switch model.page {
             case "welcome": welcome
             case "enable": GuideEnable(tried: tried)
@@ -17,6 +18,7 @@ struct GuideView: View {
         } above: {
             if let version = model.version { Text("\(version) 新功能").font(.footnote).foregroundStyle(.secondary) }
         } below: {
+            if model.restoring { ProgressView().accessibilityIdentifier("guide-restoring") }
             if model.shown != .full {
                 Toggle("以后不再显示", isOn: $never)
                     .changed(never) { Shared.settings?.set($0, forKey: GuideKeys.never) }
@@ -25,6 +27,8 @@ struct GuideView: View {
                 Text("没添加键盘的话，现在还用不了").font(.footnote).foregroundStyle(.red).accessibilityIdentifier("guide-not-ready")
             }
         }
+        .onAppear { if backup.busy { model.restore(running: true) } }
+        .changed(backup.busy) { model.restore(running: $0) }
     }
 
     private var skip: String? {
@@ -79,6 +83,7 @@ struct GuidePager<Own: View, Above: View, Below: View>: View {
     let page: String
     /// What leaves out this page or the rest; nil where there is nothing to.
     let skip: String?
+    var busy = false
     let go: (String) -> Void
     var skipped: () -> Void = {}
     let end: () -> Void
@@ -140,6 +145,7 @@ struct GuidePager<Own: View, Above: View, Below: View>: View {
                 .accessibilityIdentifier("guide-next")
         }
         .frame(minHeight: 44)
+        .disabled(busy)
     }
 
     private func tell() {
@@ -205,7 +211,13 @@ private struct GuideEnable: View {
             GrowingField("在这里打字", text: $text)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("guide-field")
-            Button("以前用过？从备份恢复") { picking = true }.accessibilityIdentifier("guide-restore")
+            Button("以前用过？从备份恢复") {
+                #if DEBUG
+                // the tests' path past the picker, as on 备份与恢复
+                if let path = UserDefaults.standard.string(forKey: "testBackup") { return restore(URL(fileURLWithPath: path)) }
+                #endif
+                picking = true
+            }.accessibilityIdentifier("guide-restore")
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.data]) { if case .success(let url) = $0 { restore(url) } }
         .alert("不是本输入法的备份", isPresented: $refused) { Button("好") {} }

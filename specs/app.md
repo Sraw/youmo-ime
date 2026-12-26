@@ -2117,9 +2117,10 @@ settings (`common/Guide.ets`, `pages/Guide.ets`, `pages/Intros.ets`; `App/Guide/
 
 - **Pages**: `guide::intros::setup` is each platform's list. No `pack` page: the text pack comes with the app. iPhone has no
   `select` either (🌐 is how one changes there) and no page of voice (`NOT_ON`).
-- **Used before** is what stands there without the guide: any setting written, words the keyboard answered with, the keyboard
-  on. Judged before the app writes its first setting, so the look at the settings comes first at a start. Such a user is
-  taken to have seen `SEEN_BEFORE_INTROS`: 0.8.0's intro comes, 0.7.0's is under 关于 alone.
+- **Used before** is what stands there without the guide: any setting written, words the keyboard answered with. On
+  HarmonyOS the keyboard on, or having written, says it only in an app updated since it was installed: chosen in the
+  system's settings it writes at once, and a new user may do that first.
+  Judged before the app writes its first setting, so the look at the settings comes first at a start. Such a user is taken to have seen `SEEN_BEFORE_INTROS`: 0.8.0's intro comes, 0.7.0's is under 关于 alone.
 - **When**: at a start and a return to the front, over the home page only (an iPhone's
   guide stands in the pages' place, as VoiceOver reads what is under a view drawn over them). A page the keyboard asked for
   and a file opened with the app come first, and nothing pops over them.

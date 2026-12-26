@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { GuideKept, GuidePicks, GuideShows, introVersions } from 'libyoumo_ohos.so';
+import { updatedAt } from '../../../main/ets/common/AppVersion';
 import { GuideAsk, guideKept, guideOpens, GuideTurn, GuideWalk, picksNow } from '../../../main/ets/common/Guide';
 import { ENABLED_METHODS, ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, STROKE, WUBI } from '../../../main/ets/common/InputMethods';
 import { Settings } from '../../../main/ets/common/Settings';
@@ -18,8 +19,8 @@ function opens(kept: GuideKept, enabled: boolean, selected: boolean, skipped: bo
   return guideOpens(kept, now(), enabled, selected, skipped, by, () => 'full');
 }
 
-function judged(s: Settings, enabled: boolean, puts: Puts = []): GuideKept {
-  return guideKept(s, enabled, false, (all: Puts) => {
+function judged(s: Settings, enabled: boolean, puts: Puts = [], updated: boolean = false): GuideKept {
+  return guideKept(s, enabled, updated, false, (all: Puts) => {
     puts.push(...all);
   });
 }
@@ -30,18 +31,24 @@ function walked(ask: GuideAsk, enabled: boolean = false): GuideWalk {
 
 export default function guideHarnessTest() {
   describe('GuideHarness', () => {
-    // @Uat("GD-01", "GD-12", "GD-15", "SET-01")
+    // @Uat("GD-01", "GD-05", "GD-12", "GD-15", "SET-01")
     it('aNewInstallIsLedAndAnUpdateToldWhatIsNew', 0, async () => harnessCase('GuideHarness/aNewInstallIsLedAndAnUpdateToldWhatIsNew', () => {
       const puts: Puts = [];
       const fresh = judged(new Settings(), false, puts);
       expect(JSON.stringify(puts)).assertEqual(JSON.stringify([['guide_pending', true], ['guide_step', ''], ['intro_seen', NEWEST]]));
       expect(opens(fresh, false, false).kind).assertEqual('full');
-      // a setting written, the keyboard on, words answered: each a sign of use before
+      expect(`${updatedAt(1798253945386, 1798253946450)} ${updatedAt(1798253945386, 1798340346450)}`).assertEqual('false true');
+      // the keyboard turned on in the system's settings, and typed with, before the app was ever opened
+      const keyboard = new Settings();
+      keyboard.imeWritten = true;
+      expect(judged(keyboard, true).guidePending).assertTrue();
+      expect(judged(new Settings(), false, [], true).guidePending).assertTrue();
+      // a setting written, the keyboard on in an app updated, words answered: each a sign of use before
       const wrote = new Settings();
       wrote.written = true;
       const typed = new Settings();
       typed.words = JSON.stringify({ at: 5 });
-      [judged(wrote, false), judged(typed, false), judged(new Settings(), true)].forEach((kept: GuideKept) => {
+      [judged(wrote, false), judged(typed, false), judged(keyboard, false, [], true), judged(new Settings(), true, [], true)].forEach((kept: GuideKept) => {
         const shows = opens(kept, true, true);
         expect(`${shows.kind} ${shows.pages.map((p) => p.id).join()} ${shows.seen}`).assertEqual(`intro expanded_zones ${NEWEST}`);
       });
@@ -117,6 +124,29 @@ export default function guideHarnessTest() {
       expect(untouched.picks.ims.join()).assertEqual(STROKE);
       walk.read(restored, 'full');
       expect(walk.picks.ims.join()).assertEqual(`${SHUANGPIN},${WUBI}`);
+    }));
+
+    it('aSecondTapDoesNotTurnTwice', 0, async () => harnessCase('GuideHarness/aSecondTapDoesNotTurnTwice', async () => {
+      const walk = walked({ version: '0.7.0' });
+      let written: () => void = () => {
+      };
+      let turns = 0;
+      const first = walk.alone(async () => {
+        await new Promise<void>((done: () => void) => {
+          written = done;
+        });
+        turns++;
+      });
+      const second = walk.alone(async () => {
+        turns++;
+      });
+      written();
+      await Promise.all([first, second]);
+      expect(turns).assertEqual(1);
+      await walk.alone(async () => {
+        turns++;
+      });
+      expect(turns).assertEqual(2);
     }));
 
     // @Uat("GD-13")

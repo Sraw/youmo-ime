@@ -121,6 +121,43 @@ final class GuideTests: XCTestCase {
         XCTAssertEqual(settings.string(forKey: Shared.pinyinKeyboardKey), "NineKeys")
     }
 
+    func testABackupRestoredReplacesTheTicks() throws {
+        func restores(_ name: String, _ settings: UserDefaults) throws -> Restores {
+            let dir = home.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            return try Restores(dir: dir, settings: settings, launch: Restores.random(), wait: 0, wantStore: {}, pack: { nil })
+        }
+        let theirs = try XCTUnwrap(UserDefaults(suiteName: "\(suite).theirs"))
+        defer { theirs.removePersistentDomain(forName: "\(suite).theirs") }
+        theirs.set(#"["engine-wubi","keyboard-us"]"#, forKey: InputMethod.listKey)
+        let file = home.appendingPathComponent("theirs.youmobackup")
+        _ = try restores("theirs", theirs).export(to: file)
+
+        _ = judged()
+        let model = opened()
+        model.go(to: "ims")
+        model.toggle("engine-shuangpin")
+        model.restore(running: true)
+        model.go(to: "f:stroke_filter")
+        model.skip()
+        model.end()
+        XCTAssertEqual(model.page, "ims", "not turned while it runs")
+        let own = try restores("own", settings)
+        let read = try own.inspect(file)
+        _ = try own.restore(read.id, from: read.preview.platform)
+        model.restore(running: false)
+        XCTAssertEqual(model.picks.ims, ["engine-wubi"])
+        model.toggle("engine-pinyin")
+        model.go(to: "f:stroke_filter")
+        XCTAssertEqual(InputMethod.list(settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "engine-pinyin", "keyboard-us"])
+        // the backup page's work of another kind leaves them
+        model.go(to: "ims")
+        model.toggle("engine-shuangpin")
+        model.restore(running: true)
+        model.restore(running: false)
+        XCTAssertEqual(model.picks.ims, ["engine-wubi", "engine-pinyin", "engine-shuangpin"])
+    }
+
     // @Uat("GD-13")
     func testAnUpdateIsShownTheNewestIntroOnce() {
         _ = judged(tried: true)

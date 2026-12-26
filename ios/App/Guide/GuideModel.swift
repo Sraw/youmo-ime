@@ -46,6 +46,8 @@ final class GuideModel: ObservableObject {
     @Published private(set) var keyboards: [LayoutChoice] = []
     /// Another first page, once the guide is done: what is under it read the settings before they were written.
     @Published private(set) var homes = 0
+    /// A backup is being read or restored over a page whose ticks it may change: no page is turned till then.
+    @Published private(set) var restoring = false
     // pinyin's keyboard now
     @Published private var drawn = "Text"
 
@@ -108,6 +110,7 @@ final class GuideModel: ObservableObject {
 
     /// [writing]: what is ticked, on the way on from 选中文输入法.
     func go(to next: String, writing: Bool = true) {
+        guard !restoring else { return }
         if writing, page == "ims", let at = pages.firstIndex(of: next), let from = pages.firstIndex(of: page), at > from { write() }
         page = next
         if shown == .full { settings()?.set(next, forKey: GuideKeys.step) }
@@ -116,12 +119,14 @@ final class GuideModel: ObservableObject {
 
     /// 跳过 on 选中文输入法 writes nothing.
     func skip() {
+        guard !restoring else { return }
         guard let at = pages.firstIndex(of: page), page != "welcome", !page.hasPrefix(Self.feature), at + 1 < pages.count else { return end() }
         go(to: pages[at + 1], writing: false)
     }
 
     /// 完成, 跳过引导, 跳过介绍: the guide's end has seen the newest intro, its feature pages stood in for it.
     func end() {
+        guard !restoring else { return }
         if shown == .full, let settings = settings() {
             settings.set(false, forKey: GuideKeys.pending)
             settings.set(introVersions().last, forKey: GuideKeys.seen)
@@ -150,6 +155,17 @@ final class GuideModel: ObservableObject {
             }
             done()
         }
+    }
+
+    /// The backup page's work began or ended. What it restored replaces the ticks, touched or not: written on the way on,
+    /// they would undo it.
+    func restore(running: Bool) {
+        guard !running else { return restoring = page == "enable" || page == "ims" }
+        restoring = false
+        guard shown == .full else { return }
+        let was = now
+        read()
+        if now != was { picks = guidePicks(now: now) }
     }
 
     private func write() {

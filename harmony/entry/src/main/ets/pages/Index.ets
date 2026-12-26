@@ -11,6 +11,7 @@ import {
   dataStale, journalNote, PackImport, PackImported, packKind, packReplacing, verifyPacks, voiceDelete, VoiceImport, VoiceImportDone,
   voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
+import { updated } from '../common/AppVersion';
 import { GuideAsk, guideKept, guideOpens, GuideTurn, GUIDE_PAGE, picksNow } from '../common/Guide';
 import { imeCurrent, imeReady, pickKeyboard, Ready, turnOnKeyboard } from '../common/ImeReady';
 import { dropFieldInfo } from '../common/Journal';
@@ -210,6 +211,10 @@ struct Index {
     if (store === undefined || !store.dataReady || !this.looked || !GuideTurn.due || router.getState().path + router.getState().name !== HOME_PAGE) {
       return;
     }
+    // this page brought up over the guide by the keyboard: that one waits under it
+    if (router.getStateByUrl(GUIDE_PAGE).length > 0) {
+      return;
+    }
     const s = store.read();
     // not judged by settings that did not read
     if (!s.appOk || !s.imeOk) {
@@ -218,12 +223,13 @@ struct Index {
     const by = GuideTurn.take();
     const enabled = this.ready === Ready.ON || this.ready === Ready.CURRENT;
     if (s.introSeen === undefined) {
-      hilog.info(0x5970, 'youmo', 'guide: judged, written %{public}s, keyboard on %{public}s', `${s.written}`, `${enabled}`);
+      hilog.info(0x5970, 'youmo', 'guide: judged, written %{public}s, by the keyboard %{public}s, keyboard on %{public}s, updated %{public}s',
+        `${s.written}`, `${s.imeWritten}`, `${enabled}`, `${updated()}`);
     }
     const puts = (all: [string, string | boolean][]): void => all.forEach((p: [string, string | boolean]) => {
       store.put(p[0], p[1]).catch((e: Error) => hilog.warn(0x5970, 'youmo', 'guide: %{public}s', e.message));
     });
-    const kept = guideKept(s, enabled, this.there, puts);
+    const kept = guideKept(s, enabled, updated(), this.there, puts);
     const shows = guideOpens(kept, picksNow(s), enabled, this.current, GuideTurn.skipped, by, () => pinyinLayout(store, s));
     hilog.info(0x5970, 'youmo', 'guide: %{public}s, by %{public}s', shows.kind, by);
     if (shows.kind === 'none') {
