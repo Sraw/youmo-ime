@@ -101,7 +101,6 @@ extension TypingUITests {
         app.buttons["clearNow"].tap()
         XCTAssertTrue(app.staticTexts["已清掉"].waitForExistence(timeout: 15), app.debugDescription)
         back()
-        back()
         open("settings-shared")
         turn("setting-Prediction", true)
         back()
