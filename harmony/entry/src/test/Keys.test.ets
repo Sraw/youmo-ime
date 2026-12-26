@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
 import { cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
-import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
+import { ENGLISH, PINYIN, SHUANGPIN, WUBI } from '../main/ets/common/InputMethods';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
 
 function code(digit: number): string | null {
@@ -57,10 +57,16 @@ export default function keysTest() {
     });
 
     it('fen_ci_is_in_shifts_place_only_while_pinyin_is_typed', 0, () => {
-      expect(separating(PINYIN, 'ni', false) && separating(SHUANGPIN, 'ni', false)).assertTrue();
-      expect(separating(PINYIN, '', false)).assertFalse();
-      expect(separating(ENGLISH, 'ni', false)).assertFalse();
-      expect(separating(PINYIN, '土', true) || separating(SHUANGPIN, '土', true)).assertFalse();
+      expect(separating(PINYIN, 'ni', false, '') && separating(SHUANGPIN, 'ni', false, '')).assertTrue();
+      expect(separating(PINYIN, '', false, '')).assertFalse();
+      expect(separating(ENGLISH, 'ni', false, '')).assertFalse();
+      expect(separating(PINYIN, '土', true, '') || separating(SHUANGPIN, '土', true, '')).assertFalse();
+    });
+
+    it('fen_ci_is_in_shifts_place_for_a_table_only_where_it_is_its_one_key_past_the_letters', 0, () => {
+      expect(separating(WUBI, 'wqvb', false, "'")).assertTrue();
+      expect(separating(WUBI, '', false, "'") || separating(WUBI, '土', true, "'")).assertFalse();
+      expect(separating(WUBI, 'wqvb', false, '') || separating(WUBI, 'wqvb', false, ";'")).assertFalse();
     });
 
     it('the_stroke_boards_wildcard_and_split_show_for_strokes_typed_not_for_what_is_written', 0, () => {
