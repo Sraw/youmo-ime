@@ -1322,7 +1322,7 @@
 - **前提**：B-IF，输入测试台 `types` 页的 `text` 框（鸿蒙：App 的输入测试框）。
 - **操作**：点 n i h a o m a，点框里的 `hao`；点候选里另一个单字；再点 `ma`，点拼音末尾；按空格。
 - **预期**：点了以后框里还是「ni hao ma」，带下划线；键盘上方的小条也显示这行编码、标着 `hao`；安卓框里的 `hao` 还有底色（Compose、Flutter 的框不画）。候选都是 hao 的单字。点字后只有中间变成这个字，候选回到整句，小条收起。点末尾回到整句的候选。空格上屏三个字，中间是选的字，框里没有留下字母，也没有多打一份。网页、Compose 的框一样，在同一个地方再点一下只有原生框会放开。
-- **JVM**：`CodeInFieldUatTest.aTapInsideTheCodeListsItsSyllableAndMarksIt`、`aTapAtTheCodesEndIsTheWholeCodes`，board `code_row`；鸿蒙 `PanelsHarness/aTapInTheFieldsCodeListsItsSyllable`、`PanelsHarness/aCommitToldAfterTheNextCodeIsNoTap`（上屏的字和下一段编码一起写进框里）、`PanelsHarness/aTapToldTwiceIsOne`、`PanelsHarness/aFieldTheAppEmptiedIsNotTapped`。
+- **JVM**：`CodeInFieldUatTest.aTapInsideTheCodeListsItsSyllableAndMarksIt`、`aTapAtTheCodesEndIsTheWholeCodes`、`aTapAtTheFieldsCursorIsWhereTheStripPutIt`，board `code_row`；鸿蒙 `PanelsHarness/aTapInTheFieldsCodeListsItsSyllable`、`PanelsHarness/aCommitToldAfterTheNextCodeIsNoTap`（上屏的字和下一段编码一起写进框里）、`PanelsHarness/aTapToldTwiceIsOne`、`PanelsHarness/aFieldTheAppEmptiedIsNotTapped`。
 
 ### PY-421 [P1] [共用] 改过以后按退格撤销，光标照旧能插字母
 - **前提**：B0-九键。空框。

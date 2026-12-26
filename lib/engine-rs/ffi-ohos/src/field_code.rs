@@ -9,10 +9,10 @@ use youmo_board::field::EditorTraits;
 
 use crate::editing::{Editing, FieldEdit};
 
-/// A field may tell a preview's place late, after the next one or after a write.
+/// Once the field tells where the writes left the cursor, it tells the places they passed no longer than this.
 const TOLD_WITHIN_MS: i64 = 1000;
 
-/// An app held up tells them all only then, the last one's end last: HarmonyOS ends one held up for 6 s.
+/// Till then an app held up may tell them all: HarmonyOS ends one held up for 6 s.
 const HELD_UP_MS: i64 = 6000;
 
 #[derive(Default)]
@@ -22,12 +22,10 @@ pub(crate) struct FieldCode {
     text: String,
     /// The cursor before it.
     at: i32,
-    /// When it went in: what was written just before, a commit, may tell that cursor after it.
-    since: i64,
-    /// Places a preview left the cursor at, its own: (where, the cursor before it, when it was gone).
-    left: Vec<(i32, i32, i64)>,
-    /// When the last preview was written whose end the field has not told yet.
-    untold: Option<i64>,
+    /// Places the writes passed, its own: (where, the cursor before the code there, when written).
+    passed: Vec<(i32, i32, i64)>,
+    /// Till when the field may tell one of them.
+    until: i64,
     /// A tap left the field's cursor amid the code: the next [`Editing::place_code`] writes it anew, which puts the
     /// cursor back at its end, where a read before the cursor and the next tap are told from.
     tapped: bool,
@@ -44,30 +42,31 @@ fn preview(kind: &str, text: &str) -> FieldEdit {
 }
 
 impl FieldCode {
-    /// How long the field may still tell a place its writes passed.
-    fn within(&self, now: i64) -> i64 {
-        if self.untold.is_some_and(|when| now - when <= HELD_UP_MS) { HELD_UP_MS } else { TOLD_WITHIN_MS }
-    }
-
     /// The field's place without a preview in it: `None` where it is a place of none.
     fn base(&self, at: i32, now: i64) -> Option<i32> {
-        let within = self.within(now);
-        if !self.text.is_empty() {
-            let begun = at == self.at && now - self.since <= within;
-            let told = self.tap.is_some_and(|(place, when)| place == at && now - when <= TOLD_WITHIN_MS);
-            if at == self.at + units(&self.text) || begun || told {
-                return Some(self.at);
-            }
+        let end = at == self.at + units(&self.text);
+        if !self.text.is_empty()
+            && (end || self.tap.is_some_and(|(place, when)| place == at && now - when <= TOLD_WITHIN_MS))
+        {
+            return Some(self.at);
         }
-        self.left.iter().find(|&&(place, _, gone)| place == at && now - gone <= within).map(|&(_, base, _)| base)
+        let live = now <= self.until;
+        self.passed.iter().find(|&&(place, _, _)| live && place == at).map(|&(_, base, _)| base)
+    }
+
+    /// A write passes the end of the code there, and its start.
+    fn pass(&mut self, now: i64) {
+        let live = now <= self.until;
+        self.passed.retain(|&(_, _, when)| live && now - when <= HELD_UP_MS);
+        for place in [self.at + units(&self.text), self.at] {
+            self.passed.push((place, self.at, now));
+        }
     }
 
     fn gone(&mut self, now: i64) {
         if !self.text.is_empty() {
-            let within = self.within(now);
-            self.left.retain(|&(_, _, gone)| now - gone <= within);
-            self.left.push((self.at + units(&self.text), self.at, now));
-            self.left.push((self.at, self.at, now));
+            self.pass(now);
+            self.until = self.until.max(now + TOLD_WITHIN_MS);
             self.text.clear();
             self.tap = None;
         }
@@ -88,18 +87,15 @@ impl Editing {
         let route = self.code.route.decide(in_field, (!code.is_empty()).then_some(&typed[..]), selection, false);
         let now = (self.session.clock)();
         if route == Some(Route::Field) {
-            if code == self.code.text && !std::mem::take(&mut self.code.tapped) {
+            let tapped = std::mem::take(&mut self.code.tapped);
+            if code == self.code.text && !tapped {
                 return vec![];
             }
             if self.code.text.is_empty() {
                 self.code.at = selection.start;
-                self.code.since = now;
-            } else {
-                // the place of the one replaced may yet be told
-                self.code.left.push((self.code.at + units(&self.code.text), self.code.at, now));
             }
-            self.code.tapped = false;
-            self.code.untold = Some(now);
+            self.code.pass(now);
+            self.code.until = now + HELD_UP_MS;
             self.code.text = code.to_string();
             return vec![preview("preview", code)];
         }
@@ -164,11 +160,18 @@ impl Editing {
     /// The field told [at], collapsed: `Some(the cursor before a preview)` where a preview of its own left it there,
     /// and `None` where that is not a place the writes made here pass (the field told it out of order).
     pub(crate) fn code_told(&mut self, at: i32) -> Option<Option<i32>> {
-        let base = self.code.base(at, (self.session.clock)())?;
-        if at == self.code.at + units(&self.code.text) {
+        let now = (self.session.clock)();
+        let base = self.code.base(at, now);
+        let rests = if self.code.text.is_empty() {
+            self.session.selection.latest().start
+        } else {
+            self.code.at + units(&self.code.text)
+        };
+        if at == rests {
+            self.code.until = self.code.until.min(now + TOLD_WITHIN_MS);
             self.code.tap = None;
-            self.code.untold = None;
         }
+        let base = base?;
         let s = &self.session.selection;
         Some((s.current.range_equals(base, base) || s.predicts(base, base)).then_some(base))
     }
@@ -184,9 +187,8 @@ impl Editing {
 
     pub(crate) fn forget_code(&mut self) {
         self.code.text.clear();
-        self.code.left.clear();
+        self.code.passed.clear();
         self.code.tap = None;
-        self.code.untold = None;
     }
 }
 
@@ -275,6 +277,7 @@ mod tests {
         now.set(9000);
         assert_eq!(e.code_tap(7), -1);
         assert!(!e.moved(7, 7) && !e.moved(9, 9));
+        now.set(10100);
         assert_eq!(taps(&mut e, 7, "gg"), 0);
     }
 
@@ -291,7 +294,66 @@ mod tests {
             assert_eq!(e.code_tap(at), -1, "{at}");
             assert!(!e.moved(at, at), "{at}");
         }
+        now.set(4100);
         assert_eq!(taps(&mut e, 7, "ni h"), 2);
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn an_older_place_where_the_writes_end_too_is_not_the_last_told() {
+        let now = Rc::new(Cell::new(0));
+        let mut e = opened(&now);
+        // a letter taken back and typed again
+        for code in ["n", "ni", "nih", "ni", "nih"] {
+            e.place_code(true, code);
+        }
+        now.set(3000);
+        for at in [6, 7, 8, 7, 8] {
+            assert_eq!(e.code_tap(at), -1, "{at}");
+            assert!(!e.moved(at, at), "{at}");
+        }
+        now.set(3500);
+        assert_eq!(e.code_tap(7), -1);
+        now.set(4100);
+        assert_eq!(taps(&mut e, 7, "nih"), 2);
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn an_older_place_where_the_next_code_ends_leaves_that_code() {
+        let now = Rc::new(Cell::new(0));
+        let mut e = opened(&now);
+        for code in ["n", "ni", "nih", "niha", "nihao"] {
+            e.place_code(true, code);
+        }
+        e.write("你好");
+        e.place_code(true, "m");
+        e.place_code(true, "ma");
+        now.set(3000);
+        for at in [6, 7, 8, 9, 10, 7, 8, 9] {
+            assert_eq!(e.code_tap(at), -1, "{at}");
+            assert!(!e.moved(at, at), "{at}");
+        }
+        assert!(e.code_in_field());
+        assert_eq!(e.reckoned(), 7);
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn a_code_as_long_as_the_last_is_told_too() {
+        let now = Rc::new(Cell::new(0));
+        let mut e = opened(&now);
+        e.place_code(true, "ni h");
+        e.place_code(true, "ni hao");
+        assert!(!e.moved(11, 11));
+        now.set(500);
+        e.place_code(true, "ni gao");
+        // measured in ArkUI's fields and a web page
+        assert!(!e.moved(11, 11));
+        now.set(1400);
+        assert_eq!(e.code_tap(9), -1);
+        now.set(1600);
+        assert_eq!(taps(&mut e, 9, "ni gao"), 4);
     }
 
     // @Uat("PY-430")
