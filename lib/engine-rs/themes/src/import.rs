@@ -51,6 +51,16 @@ pub enum Refused {
     TooMany(usize),
 }
 
+impl Refused {
+    /// What [said::refused] keeps from the user, for the log: a skin's reason and its detail.
+    pub fn logged(&self) -> Option<String> {
+        match self {
+            Refused::Skin(e) if !e.detail.is_empty() => Some(format!("{}: {}", e.reason.name(), e.detail)),
+            _ => None,
+        }
+    }
+}
+
 impl From<io::Error> for Refused {
     fn from(e: io::Error) -> Self {
         Refused::Io(e)
@@ -426,4 +436,17 @@ fn convert(
         notes.insert(0, (SkinNote::Layout, Vec::new()));
     }
     Ok(notes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_skins_unusable_theme_is_told_to_the_log() {
+        let r = of_skin(Refused::Font("a.ttf".into()));
+        assert!(!said::refused(&r, "x.bds").contains("a.ttf"));
+        assert!(r.logged().is_some_and(|l| l.starts_with("UNUSABLE: ") && l.contains("a.ttf")));
+        assert_eq!(Refused::NotZip.logged(), None);
+    }
 }

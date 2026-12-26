@@ -10,6 +10,7 @@ use std::sync::{Mutex, PoisonError};
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
+use youmo_typist::typist::{Level, to_sink};
 
 const SHOWS: t::said::Shows = t::said::Shows {
     keyboard: "这一版",
@@ -177,8 +178,12 @@ pub fn open_theme(
 ) -> Result<ThemeOpened> {
     let l = layouts(user_layouts);
     let how = t::Import { layouts: Some(&l), built_in };
-    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec })
-        .map_err(|r| thrown(t::said::refused_with_page(&r, &name)))?;
+    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec }).map_err(|r| {
+        if let Some(why) = r.logged() {
+            to_sink(Level::Warn, "a skin refused", &why);
+        }
+        thrown(t::said::refused_with_page(&r, &name))
+    })?;
     Ok(ThemeOpened {
         said: t::said::confirm(&o, &SHOWS),
         dir: o.dir.to_string_lossy().into_owned(),

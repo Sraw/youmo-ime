@@ -9,6 +9,7 @@ use youmo_scene::built_in;
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
+use youmo_typist::typist::{Level, to_sink};
 
 const SHOWS: t::said::Shows =
     t::said::Shows {
@@ -196,8 +197,12 @@ impl Themes {
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
         let l = crate::layouts_door::theme_layouts(&self.home).map_err(io)?;
         let how = t::Import { layouts: Some(&l), built_in: false };
-        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
-            .map_err(|r| failed(t::said::refused(&r, &name)))?;
+        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec)).map_err(|r| {
+            if let Some(why) = r.logged() {
+                to_sink(Level::Warn, "a skin refused", &why);
+            }
+            failed(t::said::refused(&r, &name))
+        })?;
         Ok(ThemeOpened {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
