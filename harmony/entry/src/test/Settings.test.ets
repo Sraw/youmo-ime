@@ -631,11 +631,11 @@ export default function settingsTest() {
       disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([['written', true], [PHRASES, 'dz,1=北京']]));
       const side = new Process(disk);
       side.instant = true;
-      side.locked = true;
+      side.dataFound = false;
       const app = new SettingsStore(side, Writer.APP, side, unseen());
       await app.migrate().catch(() => {});
       expect(disk.files.get('group.1516753898738609155/settings')?.get(PHRASES)).assertEqual('dz,1=北京');
-      side.locked = false;
+      side.dataFound = true;
       await app.migrate();
       expect(disk.folder.get('host/pinyin/customphrase')).assertEqual('dz,1=北京');
       done();
