@@ -103,6 +103,8 @@ struct ThemesPage {
   aboutToDisappear(): void {
     this.filesShown?.release();
     this.imports.letGo();
+    // another file opened replaces the page: a theme it was asking about is given up
+    this.close(false);
   }
 
   onBackPress(): boolean {
