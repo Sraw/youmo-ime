@@ -7,6 +7,7 @@ import { onSpeedWanted } from '../common/VoiceSpeedCalls';
 import { clipWatchHidden, clipWatchShown } from './ClipWatch';
 import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
+import { MOVING } from './MovingPicture';
 import { ImeEvents } from './ImeEvents';
 import { STYLE } from './KeyboardStyle';
 import { LIVE } from './LiveVariables';
@@ -112,6 +113,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     }
     this.offSpeedWanted();
     VOICE.speed('');
+    MOVING.hidden();
     Typing.closeInk();
     Typing.close();
     if (this.panel !== undefined) {
@@ -142,6 +144,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         LIVE.seen(false);
         Typing.hidden();
         HARDWARE.hidden();
+        MOVING.hidden();
         clipWatchHidden();
       });
       panel.on('show', () => {
@@ -149,6 +152,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         Typing.shown.shows++;
         LIVE.seen(true);
         Typing.shownAgain();
+        MOVING.shownAgain();
         clipWatchShown(this.context);
         // the settings were read again for the field: a restore's style, or the other shape's
         if (HARDWARE.fixed()) {

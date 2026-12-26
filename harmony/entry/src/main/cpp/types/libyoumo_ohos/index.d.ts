@@ -2656,7 +2656,10 @@ export const themeKeyName: (key: string) => string;
 
 // the keyboard's alone, made once the data directory is found
 export class ThemeGuard {
-  constructor(home: string);
+  // picture: of the themes' moving pictures, each marked through its first loop
+  constructor(home: string, picture: boolean);
+  // ended the keyboard too often to be begun again
+  stopped(key: string): boolean;
   // before the pack's files are read; true where its frame is to be waited for, then drew
   begin(key: string, landscape: boolean): boolean;
   drew(): void;

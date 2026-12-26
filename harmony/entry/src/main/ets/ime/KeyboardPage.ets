@@ -841,8 +841,6 @@ struct KeyboardPage {
     });
     Typing.inkDrawn = () => this.drawInk();
     KEY_MOTION.redraw = (around: Box) => this.draw(around);
-    MOVING.allowed = () => this.shown.showing && KEY_EFFECTS.on(Typing.settingsNow().fx);
-    MOVING.behind = () => this.acts.scene?.base.some((op) => op instanceof PictureOp) ?? true;
     MOVING.changed = () => this.pictureMoves();
     const res = Typing.resourcesOf();
     if (res === undefined) {

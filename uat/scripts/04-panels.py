@@ -823,7 +823,7 @@ case("PAN-60", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 tes
 
 case("PAN-110", needs="manual:符号面板「拼音」一类的字形（ḿ ň ǹ ǖ 有没有方框）、滑到它、点按和 ⌫；内容由 PickerDataTest 断言")(lambda d: None)
 case("PAN-190", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testTheLockAndTheEmojiPageAreKept，FullAccessHarnessTests 的 testQuickPhrasesSayWhy")(lambda d: None)
-case("PAN-191", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 PanelsHarness 的 whatWasLeftOpenIsThereForTheNextProcess")(lambda d: None)
+case("PAN-191", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 PanelsHarness 的 whatWasLeftOpenIsThereForTheNextProcess；PanelHarness 的 theLoneButtonsPlaceDraggedToIsThereForTheNextProcess")(lambda d: None)
 case("PAN-192", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 PanelsHarness 的 whatIsPickedInTheAppsOwnBoxesIsNotAmongTheRecentlyUsed")(lambda d: None)
 case("PAN-71", platforms="harmony", needs="manual:鸿蒙真机上手工照做：模拟器不振")(lambda d: None)
 case("PAN-70", platforms="harmony",

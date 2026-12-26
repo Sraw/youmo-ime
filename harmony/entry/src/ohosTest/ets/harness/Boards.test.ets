@@ -18,12 +18,14 @@ import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } f
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
-import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
-import { MovingPicture } from '../../../main/ets/ime/MovingPicture';
+import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape } from '../../../main/ets/ime/scene/SceneBytes';
+import { MOVING, MovingPicture } from '../../../main/ets/ime/MovingPicture';
+import { DrawGuard } from '../../../main/ets/common/DrawnTheme';
+import { KEYBOARD_MOTION } from '../../../main/ets/common/FxSettings';
 import { ThemeFiles } from '../../../main/ets/ime/scene/ThemeFiles';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
-import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
+import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey, ThemeGuard } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -67,6 +69,26 @@ function webpFile(name: string, base64: string): string {
   fileIo.writeSync(f.fd, buffer.from(base64, 'base64').buffer);
   fileIo.closeSync(f);
   return file;
+}
+
+// a scene whose ground is the theme's picture
+function pictured(): Scene {
+  const scene: Record<string, Object> = { 'base': [new PictureOp(new Object() as Shape, undefined, undefined, undefined)] };
+  return scene as Object as Scene;
+}
+
+function moving(may: () => boolean, guard: DrawGuard | undefined): MovingPicture {
+  const p = new MovingPicture();
+  p.showing = () => true;
+  p.allowed = may;
+  p.guard = () => guard;
+  return p;
+}
+
+function realWait(ms: number): Promise<void> {
+  return new Promise<void>((done: () => void) => {
+    setTimeout(done, ms);
+  });
 }
 
 const ON_TOP = 'backspace page-up page-down enter';
@@ -824,14 +846,11 @@ export default function boardsHarnessTest() {
     // @Uat("ST-693")
     it('aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs', 0, async () => harnessCase('BoardsHarness/aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs',
       async () => {
-        const wait = (ms: number): Promise<void> => new Promise<void>((done: () => void) => {
-          setTimeout(done, ms);
-        });
         // each frame shown, by its colour, in [ms]; the last one stands
         const seen = async (webp: string, may: () => boolean, ms: number, then: (p: MovingPicture) => Promise<string>): Promise<string> => {
-          const p = new MovingPicture();
-          p.allowed = may;
+          const p = moving(may, undefined);
           p.use('t', webpFile('moving', webp), 80);
+          p.built(pictured());
           const shown = await colours(p, ms);
           const after = await then(p);
           p.end();
@@ -848,17 +867,17 @@ export default function boardsHarnessTest() {
               const c = new Uint8Array(px)[2] > 128 ? 'r' : 'b';
               out += out.endsWith(c) ? '' : c;
             }
-            await wait(5);
+            await realWait(5);
           }
           return out.length > 4 ? `${out.substring(0, 4)}…` : out;
         };
         let may = true;
         const on = await seen(RED_BLUE, () => may, 1500, async (p: MovingPicture) => {
           may = false;
-          await wait(200);
+          await realWait(200);
           const stopped = await colours(p, 300);
           may = true;
-          p.resume();
+          p.shownAgain();
           return `${stopped.length} ${(await colours(p, 1000)).length > 2}`;
         });
         const never = await seen(RED_BLUE, () => false, 400, async () => '');
@@ -868,6 +887,142 @@ export default function boardsHarnessTest() {
         expect(never).assertEqual('r  false');
         expect(once).assertEqual('rb  false');
         expect(wide).assertEqual('  false');
+      }));
+
+    // @Uat("ST-693")
+    it('aMovingPictureIsMarkedThroughItsFirstLoopAndOneThatEndedTheKeyboardIsStill', 0,
+      async () => harnessCase('BoardsHarness/aMovingPictureIsMarkedThroughItsFirstLoopAndOneThatEndedTheKeyboardIsStill', async () => {
+        const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().cacheDir}/moving-guard`;
+        if (fileIo.accessSync(dir)) {
+          fileIo.rmdirSync(dir);
+        }
+        fileIo.mkdirSync(dir);
+        const marked = (): boolean => fileIo.accessSync(`${dir}/theme-moving-drawing`);
+        const file = webpFile('guarded', RED_BLUE);
+        // a keyboard's process: its guard reads the mark the last one left
+        const start = (key: string, shown: boolean): MovingPicture => {
+          const p = moving(() => true, new ThemeGuard(dir, true));
+          p.showing = () => shown;
+          p.use(key, file, 80);
+          p.built(pictured());
+          return p;
+        };
+        // loaded unseen: nothing decoded, nothing marked
+        let p = start('a@1', false);
+        await realWait(200);
+        const unseen = `${p.on} ${marked()}`;
+        // hidden in the first loop, its last frame's wait over or not; shown again, marked till the loop is through
+        let up = true;
+        p.showing = () => up;
+        p.shownAgain();
+        const seen = marked();
+        up = false;
+        p.hidden();
+        const hid = marked();
+        await realWait(200);
+        const stayed = marked();
+        up = true;
+        p.shownAgain();
+        const again = marked();
+        await realWait(600);
+        const through = `${p.on} ${marked()}`;
+        p.end();
+        // the page gone in the first loop
+        p = start('b@1', true);
+        const began = marked();
+        p.end();
+        const gone = marked();
+        // the process ended in it: decoding here goes on, but no loop of 60 ms frames is through yet
+        const dead = start('b@1', true);
+        const mark = fileIo.readTextSync(`${dir}/theme-moving-drawing`);
+        dead.end();
+        const f = fileIo.openSync(`${dir}/theme-moving-drawing`, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+        fileIo.writeSync(f.fd, mark);
+        fileIo.closeSync(f);
+        p = start('b@1', true);
+        await realWait(200);
+        const still = `${p.on} ${marked()}`;
+        p.end();
+        p = start('b@1', true);
+        await realWait(200);
+        const stillLater = p.on;
+        p.end();
+        p = start('b@2', true);
+        await realWait(200);
+        const anew = p.on;
+        p.end();
+        expect(unseen).assertEqual('false false');
+        expect(`${seen} ${hid} ${stayed} ${again}`).assertEqual('true false false true');
+        expect(through).assertEqual('true false');
+        expect(`${began} ${gone}`).assertEqual('true false');
+        expect(`${still} ${stillLater}`).assertEqual('false false false');
+        expect(anew).assertTrue();
+      }));
+
+    // @Uat("ST-693")
+    it('theKeyboardsMovingPictureFollowsEachFieldsSettingsAndTheSceneShown', 0,
+      async () => harnessCase('BoardsHarness/theKeyboardsMovingPictureFollowsEachFieldsSettingsAndTheSceneShown', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const floating = STYLE.floating;
+        afterCase(() => {
+          STYLE.floating = floating;
+          MOVING.end();
+        });
+        STYLE.floating = false;
+        const file = webpFile('b', RED_BLUE);
+        const picture = '</colors><picture src="b.webp" animated="true"><cut orientation="portrait" file="b.webp"/></picture>';
+        const styles = '<style select="keyboard" fill="picture"/><style select="@floating keyboard" fill="@background"/></theme>';
+        const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+        const theme = new SceneTheme(textOf(context.resourceManager, 'scene/pixel.xml').replace('</colors>', picture)
+          .replace('</theme>', styles), false, {}, {}, file.substring(0, file.lastIndexOf('/')));
+        const shown = theme.picture();
+        Typing.shown.showing = false;
+        MOVING.use('harness-moving', shown?.moving, shown?.brightness ?? 0);
+        h.acts.theme = theme;
+        h.acts.rebuild();
+        await realWait(200);
+        const unseen = MOVING.on;
+        Typing.shown.showing = true;
+        MOVING.shownAgain();
+        await realWait(200);
+        // whether another frame comes
+        const moves = async (): Promise<boolean> => {
+          await realWait(200);
+          const before = MOVING.frame;
+          for (let i = 0; i < 40; i++) {
+            await realWait(10);
+            if (MOVING.frame !== before) {
+              return true;
+            }
+          }
+          return false;
+        };
+        const first = await moves();
+        await h.put(KEYBOARD_MOTION, false);
+        h.switchField(new FakeField());
+        h.settle();
+        const off = `${await moves()} ${MOVING.on}`;
+        await h.put(KEYBOARD_MOTION, true);
+        h.switchField(new FakeField());
+        h.settle();
+        const back = await moves();
+        STYLE.floating = true;
+        h.acts.rebuild();
+        const elsewhere = `${MOVING.on} ${await moves()}`;
+        STYLE.floating = false;
+        h.acts.rebuild();
+        const here = await moves();
+        h.hide();
+        const hidden = `${await moves()} ${MOVING.on}`;
+        h.close();
+        expect(shown?.moving).assertEqual(file);
+        expect(unseen).assertFalse();
+        expect(first).assertTrue();
+        expect(off).assertEqual('false true');
+        expect(back).assertTrue();
+        expect(elsewhere).assertEqual('false false');
+        expect(here).assertTrue();
+        expect(hidden).assertEqual('false true');
       }));
 
     // @Uat("ST-693")

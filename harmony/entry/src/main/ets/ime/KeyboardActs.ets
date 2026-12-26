@@ -12,6 +12,7 @@ import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
+import { MOVING } from './MovingPicture';
 import { CornerTurns, filledIn, KeyResolvings, keysState, nowTyped } from './KeyResolvings';
 import { LIVE, LiveVariables } from './LiveVariables';
 import { KEY_EFFECTS } from './KeyEffects';
@@ -572,6 +573,8 @@ export class KeyboardActs {
       EMOJI_PANEL.close();
     }
     const builtAt = nowMs();
+    // first: the view's canvases are see-through over a picture that moves alone
+    MOVING.built(built.scene);
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
     this.tellCorners();
     const shown = this.shownBoard();

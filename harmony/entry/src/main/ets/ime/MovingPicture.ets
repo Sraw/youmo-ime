@@ -3,7 +3,10 @@
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { MovingFrames, movingFrames } from 'libyoumo_ohos.so';
-import { Shown, Typing } from './Typing';
+import { DrawGuard } from '../common/DrawnTheme';
+import { KEY_EFFECTS } from './KeyEffects';
+import { PictureOp, Scene } from './scene/SceneBytes';
+import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -12,6 +15,8 @@ const FULL = 100;
 class Reel {
   readonly frames: MovingFrames;
   running: boolean = false;
+  /** Every frame was decoded once. */
+  whole: boolean = false;
   private readonly source: image.ImageSource;
   private next: number = 0;
   private turns: number = 0;
@@ -46,6 +51,7 @@ class Reel {
       if (this.next >= this.frames.delays.length) {
         this.next = 0;
         this.turns++;
+        this.whole = true;
       }
       return map;
     } finally {
@@ -71,36 +77,62 @@ export class MovingPicture {
   /** A frame is there. Apart from it: what watches this is not drawn again at each. */
   @Trace on: boolean = false;
   @Trace brightness: number = FULL;
-  /** Whether it may go on; asked at each frame. */
-  allowed: () => boolean = () => false;
-  /** Whether the keyboard's own ground is the picture, asked with the first frame. */
-  behind: () => boolean = () => true;
+  /** Whether the keyboard is up; nothing is decoded before. Asked at each frame, as [allowed]. */
+  showing: () => boolean = () => Typing.shown.showing;
+  /** Whether it may go on past its first frame. */
+  allowed: () => boolean = () => KEY_EFFECTS.on(Typing.settingsNow().fx);
+  guard: () => DrawGuard | undefined = () => Typing.themes.pictureGuard();
   /** Told as [on] changes. */
   changed: () => void = () => {};
   private theme: string = '';
   private reel: Reel | undefined = undefined;
+  // the ground of the scene shown is the picture: a style may differ floating or turned
+  private behind: boolean = false;
 
-  /** The picture of the theme by this key; a file undefined, past the limits or not decoded leaves the still one. */
+  /**
+   * The picture of the theme by this key, played once a scene shows it; a file undefined, past the limits, not decoded or
+   * one the keyboard ended decoding leaves the still one.
+   */
   use(key: string, file: string | undefined, brightness: number): void {
     this.brightness = brightness;
-    const theme = `${key}\n${file}`;
+    const theme = `${key} ${file}`;
     if (theme === this.theme) {
       return;
     }
     this.theme = theme;
     this.still();
-    const frames = file === undefined ? null : movingFrames(file);
+    const frames = file === undefined || this.guard()?.stopped(theme) ? null : movingFrames(file);
     if (file !== undefined && frames !== null) {
       this.reel = new Reel(file, frames);
-      this.play(this.reel);
     }
   }
 
-  /** The keyboard shown again: on from where it stopped. */
-  resume(): void {
-    if (this.reel !== undefined && this.allowed()) {
-      this.reel.again();
-      this.play(this.reel);
+  /** The keys' scene built, as it is at each field too, its settings read: on from where it stopped, or away. */
+  built(scene: Scene): void {
+    this.behind = scene.base.some((op) => op instanceof PictureOp);
+    if (this.behind) {
+      this.resume();
+    } else {
+      this.show(undefined);
+    }
+  }
+
+  /** The keyboard shown again: on from where it stopped, one played to its end anew. */
+  shownAgain(): void {
+    this.reel?.again();
+    this.resume();
+  }
+
+  /** An end from here on is not the picture's doing. */
+  hidden(): void {
+    this.guard()?.hidden();
+  }
+
+  private resume(): void {
+    const reel = this.reel;
+    // the first frame stands whatever is allowed, as Android's
+    if (reel !== undefined && this.behind && this.showing() && (!this.on || this.allowed() && !reel.ended())) {
+      this.play(reel);
     }
   }
 
@@ -111,6 +143,7 @@ export class MovingPicture {
   }
 
   private still(): void {
+    this.hidden();
     this.reel?.drop();
     this.reel = undefined;
     this.show(undefined);
@@ -127,7 +160,6 @@ export class MovingPicture {
     }
   }
 
-  // the first frame stands whatever is allowed, as Android's
   private async play(reel: Reel): Promise<void> {
     if (reel.running) {
       return;
@@ -137,21 +169,24 @@ export class MovingPicture {
       do {
         const began = Date.now();
         const ms = reel.delay();
+        const first = this.guard()?.begin(this.theme, false) ?? false;
         const map = await reel.decode();
         if (reel !== this.reel) {
           map.release();
           return;
         }
-        if (!this.on && !this.behind()) {
+        if (this.behind) {
+          this.show(map);
+        } else {
           map.release();
-          this.still();
-          return;
         }
-        this.show(map);
         await new Promise<void>((done: () => void) => {
           setTimeout(done, Math.max(1, ms - (Date.now() - began)));
         });
-      } while (reel === this.reel && !reel.ended() && this.allowed());
+        if (reel === this.reel && first && reel.whole) {
+          this.guard()?.drew();
+        }
+      } while (reel === this.reel && this.behind && this.showing() && !reel.ended() && this.allowed());
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'moving picture drawn still: %{public}s', (e as Error).message);
       if (reel === this.reel) {
@@ -159,6 +194,9 @@ export class MovingPicture {
       }
     } finally {
       reel.running = false;
+      if (reel === this.reel) {
+        this.hidden();
+      }
     }
   }
 }
@@ -168,12 +206,6 @@ export const MOVING: MovingPicture = new MovingPicture();
 @ComponentV2
 export struct MovingGround {
   @Local private moving: MovingPicture = MOVING;
-  @Local private shown: Shown = Typing.shown;
-
-  @Monitor('shown.shows')
-  again(): void {
-    this.moving.resume();
-  }
 
   build() {
     Stack() {

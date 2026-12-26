@@ -300,10 +300,15 @@ floating code strip) it is still. `AnimatedPictureTest`.
 HarmonyOS (`ime/MovingPicture.ets`): `MovingGround` lies under the bar and the keys, whose canvases draw nothing of the picture
 but the darkening (`ThemeFiles.seeThrough`) once a frame is there. One frame at a time is decoded by the file's own times
 (`animated_webp.rs`: Kotlin's limits and `seeThroughDarken`, the delays and the loop count besides), on the system's image
-threads; it stops and starts as `KEY_EFFECTS.on` allows, read with each field, and as the keyboard hides and shows. Measured on
+threads, and only while the keyboard shows and the scene's own ground is the picture (`KeyboardActs.rebuild` tells it each
+scene built, so at each field too, its settings just read: `@floating` or `@landscape` may give another ground); it stops and
+starts as `KEY_EFFECTS.on` allows. The theme's guard (`themes/src/guard.rs`) trusts a theme at its first frame, seconds before
+the last one here is decoded, so the picture has a mark of its own (`theme-moving-drawing`) through its first loop, taken away as
+the keyboard hides or its page goes (`YoumoIme`); one found at a start leaves that file still (`theme-moving-stopped`) till the
+theme is imported anew, and nobody is told. Measured on
 the emulator, 2026-12-25, the keyboard's process with 720x600: 152–153 MB with the still picture, 158–162 MB with 24 frames,
 162–166 MB with 300; 17–60 % of a core while shown, against none, and none hidden or with the screen off. ArkUI's own `Image` of the file took the same, but cannot be stopped.
-`BoardsHarness`.
+`BoardsHarness`, `guard.rs`'s tests, `Themes.test.ets`.
 
 A theme's `<pet>` (063, `input/pet/`, docs/theme-pet.md): `PetHost` puts a `PetView` of its own box over a corner of the keys or at the bar's end (the bar given the room by a margin), told each key through `CommonKeyActionListener.pet` (`PetTriggers`); `PetFrames` decodes the sheets once off the main thread within 6 MB (3 MB on `LowMemory`), `PetMachine` (keyboard-scene) picks each frame, and it stands still with `KeyMotionSwitch` off, hidden over other windows, with the keyboard (the window visibility told, pitfalls.md "A hidden keyboard is told GONE by hand") and as input finishes (not between fields), and till the next start: a keys' window remade with the keyboard down (a setting changed) leaves it hidden. No `<pet>`, nothing made.
 

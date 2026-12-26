@@ -30,6 +30,7 @@ import { Typing } from '../../../main/ets/ime/Typing';
 
 const READY_MS = 5000;
 const KEY_N = 2030;
+const KEY_BACKSPACE = 2055;
 // a red square, 64 by 64
 const SQUARE = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAYklEQVR42u3QMREAAAgAoe9fWnN4MlCApuazBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAgPsWQ4jh0jwfLk0AAAAASUVORK5CYII=';
 
@@ -174,6 +175,35 @@ export default function panelHarnessTest() {
       expect(sizes.length).assertEqual(2);
       expect(sizes[0]).assertEqual(sizes[1]);
     }));
+    // @Uat("PAN-191")
+    it('theLoneButtonsPlaceDraggedToIsThereForTheNextProcess', 0,
+      async () => harnessCase('PanelHarness/theLoneButtonsPlaceDraggedToIsThereForTheNextProcess', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const panel = new FakePanel();
+        await typedOnHardware(h, panel);
+        pressed(KEY_BACKSPACE, 0);
+        h.settle();
+        await h.until(() => HARDWARE.alone(), READY_MS);
+        HARDWARE.relayout();
+        await later();
+        const before = Typing.settingsNow().buttonX;
+        HARDWARE.dragStart(10, 10);
+        HARDWARE.dragTo(60, 110);
+        HARDWARE.dragEnd();
+        const s = Typing.settingsNow();
+        const put = [s.buttonX, s.buttonY];
+        await later();
+        // the settings as a new process has them: its files' alone
+        s.buttonX = -1;
+        s.buttonY = -1;
+        h.switchField(new FakeField());
+        h.settle();
+        const read = [Typing.settingsNow().buttonX, Typing.settingsNow().buttonY];
+        h.close();
+        expect(before).assertEqual(-1);
+        expect(put[0] >= 0 && put[1] > 0).assertTrue();
+        expect(read.join()).assertEqual(put.join());
+      }));
     // @Uat("HK-73")
     it('theWindowsMenuAndLinesShareALowScreen', 0, async () => harnessCase('PanelHarness/theWindowsMenuAndLinesShareALowScreen', () => {
       expect(windowShares(1000, 300, 260).join()).assertEqual('300,260');
