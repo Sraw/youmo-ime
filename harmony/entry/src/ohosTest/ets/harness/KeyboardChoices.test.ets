@@ -3,11 +3,15 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { KeyboardChoice, LayoutPage, LayoutPut, StyleBoard } from 'libyoumo_ohos.so';
+import { FakeField } from './FakeField';
+import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
-import { layoutPageOf } from '../../../main/ets/common/KeyboardChoices';
+import { keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
+import { layoutPageOf, pinyinPuts } from '../../../main/ets/common/KeyboardChoices';
+import { schemeChosen } from '../../../main/ets/common/Schemes';
 import { ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, keyboardPuts, LAYOUTS_OFFERED, LayoutWrite, TABLE_LAYOUT } from '../../../main/ets/common/Layouts';
+import { CUSTOM, keyboardPuts, LAYOUTS_OFFERED, LayoutWrite, SHUANGPIN_KEYBOARD, TABLE_LAYOUT } from '../../../main/ets/common/Layouts';
 import { Settings } from '../../../main/ets/common/Settings';
 
 type Stored = [string, preferences.ValueType];
@@ -45,9 +49,10 @@ function pageOf(home: string, stored: Stored[]): LayoutPage {
 
 export default function keyboardChoicesHarnessTest() {
   describe('KeyboardChoicesHarness', () => {
-    // where the page's own copy of the rule had come to answer otherwise than the engine's, which Android and iOS follow
-    it('aKeyboardIsOfferedMarkedAndStoredAsTheOtherPlatformsDo', 0,
-      async () => harnessCase('KeyboardChoicesHarness/aKeyboardIsOfferedMarkedAndStoredAsTheOtherPlatformsDo', async () => {
+    // the engine's rule, which Android's and iOS's settings follow; Android's 选键盘 ticks the base of a layout that does not
+    // read, where this keyboard's marks the layout as its settings do
+    it('aKeyboardIsOfferedMarkedAndStoredByTheSharedRule', 0,
+      async () => harnessCase('KeyboardChoicesHarness/aKeyboardIsOfferedMarkedAndStoredByTheSharedRule', async () => {
         const custom = (slot: string, id: string): Stored[] => keyboardPuts(slot, CUSTOM, id).map((w: LayoutWrite): Stored => [w[0], w[1]]);
         const under = (scheme: string): Stored => [storedAs(SHUANGPIN_SCHEME), scheme];
         // [why, input method, stored, 'the one marked; the user's listed']
@@ -95,6 +100,41 @@ export default function keyboardChoicesHarnessTest() {
           }
         });
         expect(wrong.join('\n')).assertEqual('');
+      }));
+
+    it('layoutsThatDoNotListForNowHoldUpNoOtherChoice', 0,
+      async () => harnessCase('KeyboardChoicesHarness/layoutsThatDoNotListForNowHoldUpNoOtherChoice', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([
+          [storedAs(SHUANGPIN_SCHEME), 'Luan17'], [LAYOUTS_OFFERED, '@1\nshuangpin my-17']]));
+        const dir = `${h.store().dataFiles.home()}/layouts`;
+        const layout = textOf(abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager, 'scene/luan17.xml')
+          .replace(/id="luan17" name="[^"]*"/, 'id="my-17" name="我十七" based-on="luan17"').replace('family="letters"', 'family="luan17"');
+        const write = (path: string, text: string): void => {
+          const f = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.READ_WRITE);
+          fileIo.writeSync(f.fd, text);
+          fileIo.closeSync(f);
+        };
+        // a file in the directory's place
+        write(dir, '');
+        const unlisted = keyboardsOffered(SHUANGPIN, false);
+        const guide = JSON.stringify(pinyinPuts(h.store(), 'NineKeys'));
+        await h.put(storedAs(SHUANGPIN_SCHEME), 'MS');
+        await h.put(SHUANGPIN_KEYBOARD, 'Keys14');
+        const app = JSON.stringify(schemeChosen(h.store(), h.store().read()));
+        for (const w of keyboardPuts('shuangpin', CUSTOM, 'my-17')) {
+          await h.put(w[0], w[1]);
+        }
+        const own = schemeChosen(h.store(), h.store().read()).length;
+        fileIo.unlinkSync(dir);
+        fileIo.mkdirSync(dir);
+        write(`${dir}/my-17.xml`, layout);
+        // the keyboard's settings as they were: only the listing differs
+        const listed = keyboardsOffered(SHUANGPIN, false);
+        h.close();
+        expect(guide).assertEqual('[["pinyin_keyboard","NineKeys"]]');
+        expect(app).assertEqual('[["shuangpin_keyboard","Keys18"]]');
+        expect(own).assertEqual(0);
+        expect(`${unlisted} ${listed}`).assertEqual('false true');
       }));
 
     // @Uat("LS-88")

@@ -1,5 +1,6 @@
 // 选键盘 in the keyboard (Android's KeyboardPicker): the input method's keyboards, the one in use marked; a pick is
 // written as the settings page writes it (KeyboardPicks) and the keys are drawn anew.
+// A layout chosen that does not read is listed and marked as the settings do; Android's ticks its base there.
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { boardChoices, KeyboardChoice, LayoutPage, LayoutPut } from 'libyoumo_ohos.so';
 import { layoutPageOf, slotOf } from '../common/KeyboardChoices';
@@ -77,8 +78,12 @@ export function keyboardsOffered(im: string, plain: boolean): boolean {
   }
   const of = JSON.stringify([layoutSettings(s), s.layoutsGen]);
   if (of !== asked17) {
+    const page = pageNow();
+    if (page === undefined) {
+      return false;
+    }
+    offered17 = page.keyboards(im) !== null;
     asked17 = of;
-    offered17 = (pageNow()?.keyboards(im) ?? null) !== null;
   }
   return offered17;
 }

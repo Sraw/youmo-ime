@@ -7,7 +7,7 @@ import { ALWAYS_HANDLE, BOARD_STYLES, FLOATING_HANDLE, SPLIT_DOCK, styleKey, STY
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, Engine, KeyboardChoice, KeyboardChoices, LayoutPage, LayoutPut, nearestLevel, RareChars, readLayout, SchemeRow,
+  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, Engine, KeyboardChoice, KeyboardChoices, LayoutPage, LayoutPut, nearestLevel, RareChars, SchemeRow,
   keyboardStylePicked, keyboardStyleRow, splitDockOffered, StoredStyle
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -16,7 +16,7 @@ import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { layoutPageOf } from '../common/KeyboardChoices';
-import { layoutSettings, layoutsIn, LayoutWrite, TABLE_IMS } from '../common/Layouts';
+import { layoutSettings, LayoutWrite, TABLE_IMS } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
@@ -760,12 +760,11 @@ struct SettingsPage {
 
   // the scheme chosen may not offer 双拼's keyboard
   private keepKeyboard(): void {
-    const store = this.store;
     try {
-      schemeChosen(store, this.s, store === undefined ? [] : layoutsIn(store.dataFiles, readLayout))
+      schemeChosen(this.store, this.s)
         .forEach((w: LayoutWrite) => this.put(w[0], w[1]));
     } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+      hilog.warn(DOMAIN, TAG, 'scheme: %{public}s', (e as Error).message);
     }
   }
 

@@ -5,15 +5,15 @@ import { common } from '@kit.AbilityKit';
 import { picker } from '@kit.CoreFileKit';
 import { inputMethod } from '@kit.IMEKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { guideKeyboards, guideMethods, GuideSaid, LayoutPut, readLayout, SchemeRow } from 'libyoumo_ohos.so';
+import { guideKeyboards, guideMethods, GuideSaid, SchemeRow } from 'libyoumo_ohos.so';
 import { BaseShelf } from '../common/BaseShelf';
 import { GuideAsk, GuideTurn, GuideWalk, neverAgain, picksNow } from '../common/Guide';
 import { pinyinLayout } from '../common/GuideLayout';
 import { imeCurrent, imeReady, pickKeyboard, Ready, turnOnKeyboard } from '../common/ImeReady';
 import { HOME_PAGE, nameOf, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, WUBI, WUBI_PINYIN } from '../common/InputMethods';
-import { layoutPageOf } from '../common/KeyboardChoices';
+import { pinyinPuts } from '../common/KeyboardChoices';
 import { kindOf } from '../common/OpenedKind';
-import { CUSTOM, layoutsIn, LayoutWrite, OWN_KEYBOARD } from '../common/Layouts';
+import { CUSTOM, LayoutWrite, OWN_KEYBOARD } from '../common/Layouts';
 import { nameOf as fileName, OpenedFiles, pageFor } from '../common/OpenedFiles';
 import { schemeChosen, schemesOf } from '../common/Schemes';
 import { KEYBOARDS, Settings, SettingsStore, Writer } from '../common/Settings';
@@ -167,8 +167,8 @@ struct Guide {
     if (by > 0 && walk.page === 'ims' && !skipping) {
       let puts: [string, string | boolean][] = [];
       try {
-        puts = walk.writes((keyboard: string) => layoutPageOf(store.dataFiles.home(), store.read()).choose(PINYIN, keyboard)
-          .map((w: LayoutPut): [string, string | boolean] => [w.key, w.value]));
+        puts = walk.writes((keyboard: string) => pinyinPuts(store, keyboard)
+          .map((w: LayoutWrite): [string, string | boolean] => [w[0], w[1] as string]));
         await this.put(puts);
       } catch (e) {
         hilog.error(0x5970, 'youmo', 'guide: %{public}s', (e as Error).message);
@@ -200,7 +200,7 @@ struct Guide {
     let s: Settings = store.read();
     try {
       if (s.scheme !== walk.now.scheme) {
-        this.put(schemeChosen(store, s, layoutsIn(store.dataFiles, readLayout))
+        this.put(schemeChosen(store, s)
           .map((w: LayoutWrite): [string, string | boolean] => [w[0], w[1] as string]))
           .catch((e: Error) => hilog.error(0x5970, 'youmo', 'guide: %{public}s', e.message));
         s = store.read();

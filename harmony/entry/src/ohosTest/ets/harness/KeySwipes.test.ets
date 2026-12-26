@@ -84,6 +84,38 @@ export default function keySwipesHarnessTest() {
       edits.scrollMoved(lists);
       expect(`${s.scrollLists === lists} ${stored()}`).assertEqual('true ');
     }));
+    // as the page does: an action stored, the page left and opened on what the files hold, and the keyboard's next field
+    // @Uat("ST-655")
+    it('whatTheSwipePageStoresIsThereWhenItOpensAgain', 0, async () => harnessCase('KeySwipesHarness/whatTheSwipePageStoresIsThereWhenItOpensAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const opened = (): SwipeEdits => {
+        const edits = new SwipeEdits(h.store().read());
+        edits.open((now: SwipeStored) => new SwipePageDoor(now, {}, {}));
+        return edits;
+      };
+      const save = async (edits: SwipeEdits): Promise<void> => {
+        const w = edits.taken();
+        await h.store().change(w.puts, w.removes);
+      };
+      const first = opened();
+      const door = present(first.door, 'door');
+      door.openKey('full/q', 'full/q', 'qwerty');
+      door.saveKey('full/q', saysText('整句'), saysText('下面'));
+      await save(first);
+      const again = opened();
+      const kept = `${present(again.door, 'door').isSet('full/q', true)} ${again.taken().puts.length}`;
+      h.switchField(field);
+      h.settle();
+      h.swipe('q', 0, UP);
+      h.settle();
+      const swiped = field.text;
+      present(again.door, 'door').resetKey('full/q', 'full/q');
+      await save(again);
+      const reset = present(opened().door, 'door').isSet('full/q', true);
+      h.close();
+      expect(`${kept} ${swiped} ${reset}`).assertEqual('true 0 整句 false');
+    }));
     // @Uat("KB-550")
     it('aKeyHeldOnTheKeyboardIsFoundOnThePage', 0, async () => harnessCase('KeySwipesHarness/aKeyHeldOnTheKeyboardIsFoundOnThePage', async () => {
       const door = new SwipePageDoor(storedOf(new Settings()), {}, {});
