@@ -42,7 +42,7 @@ class VoiceListener(
     private val models: VoiceModels,
     private val out: Out,
     private val timed: Boolean,
-    private val thread: Executor = THREAD,
+    private val thread: Executor = executor,
     private val main: Handler = Handler(Looper.getMainLooper()),
     private val clock: () -> Long = SystemClock::uptimeMillis,
 ) : VoiceSink {
@@ -132,6 +132,7 @@ class VoiceListener(
     private fun giveUp() {
         ended = false
         givenUp = true
+        letGoOf(thread)
         Timber.w("voice: the run hung, the talk ended without it")
         val (before, kept) = synchronized(uiLock) { (ui.toList() to keptNow(false)).also { ui.clear() } }
         serial { pushNow(RsVoiceEvent.UserCancel) }
@@ -553,15 +554,26 @@ class VoiceListener(
          * Every talk's pushes and its base models' decoding, one at a time: the last talk's tail still decoding does not
          * overlap the next one's feeding. The enhanced voice's calls run on FunEngine.thread.
          */
-        val THREAD: Executor = Executors.newSingleThreadExecutor { Thread(it, "voice-run").apply { isDaemon = true } }
+        @Volatile
+        var executor: Executor = voiceRun()
+            private set
+
+        private fun voiceRun(): Executor = Executors.newSingleThreadExecutor { Thread(it, "voice-run").apply { isDaemon = true } }
+
+        // The talks after one that hangs run on another thread. The models are the same ones: a second set would be another
+        // 400 to 700 MB for as long as the hung call lasts, while a recognizer decodes several streams at once. The hung
+        // talk counts as their user till it comes back, so they are not freed under it; its microphone is its own.
+        private fun letGoOf(hung: Executor) {
+            if (hung === executor) executor = voiceRun()
+        }
 
         private const val LEAVE_WAIT_MS = 250L
 
-        /** After a lift, as long as the run itself waits for the tail's reads (youmo-voice's GIVE_UP_MS). */
+        /** After a lift: the 0.3 s tail, read behind by all the record's buffer holds (DeviceVoiceModels' BUFFER_S). */
         @VisibleForTesting
-        internal const val MIC_MS = 1000L
+        internal const val MIC_MS = 2300L
 
-        /** 15 s of the session's ticks, as the run's give-up; ticks, so a process stopped a while is not taken for hung. */
+        /** 15 s of the session's ticks, as the run's give-up. Each sets the next, so a process stopped a while makes one of it. */
         @VisibleForTesting
         internal const val HUNG_TICKS = 300
         private const val HOT_KEPT = 4096

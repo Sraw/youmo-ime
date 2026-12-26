@@ -4242,8 +4242,9 @@ export class Voice {
   field(sameField: boolean, password: boolean, ownsComposing: boolean): void;
   cancel(): void;
   talking(): boolean;
-  /** The talk on hangs in a model's call and would never end by itself. */
-  hung(): boolean;
+  /** How far the talk's thread has got: the same looked at again and again, it hangs in a model's call and would never end
+   *  the talk by itself. 0 with none on. */
+  beats(): number;
   /** The tests' recording (16 kHz mono WAV) in place of the microphone, then the talk stopped as the
    *  quiet stops it. */
   clip(path: string): void;

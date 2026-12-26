@@ -10,7 +10,7 @@ import {
 import { Clock, KeyClock } from '../main/ets/ime/Touches';
 import { Aside, Piece, VoiceLost } from '../main/ets/ime/VoiceLost';
 import { turnedBack } from '../main/ets/common/ListUndo';
-import { VoiceStopped } from '../main/ets/ime/VoiceStopped';
+import { HUNG_LOOKS, MIC_MS, VoiceStopped } from '../main/ets/ime/VoiceStopped';
 import { VoiceWait } from '../main/ets/ime/VoiceWait';
 import {
   linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, writingRowKey, writingRows, WritingRule, writingUnreadSaid
@@ -343,21 +343,30 @@ export default function voiceTest() {
       const clock = new OneTimer();
       Clock.current = clock;
       const did: string[] = [];
-      let hung = false;
+      let beats = 7;
       const stopped = new VoiceStopped();
       stopped.began(() => {
         did.push('closed');
-      }, () => hung, () => {
+      }, () => beats, () => {
         did.push('gave up');
       });
       expect(did.length).assertEqual(0);
-      clock.run();
-      clock.run();
+      for (let i = 1; i < HUNG_LOOKS; i++) {
+        clock.run();
+      }
       expect(did.join()).assertEqual('closed');
-      hung = true;
+      // the first look after a process stopped a while found it no further, the next one does
+      beats++;
+      for (let i = 0; i < HUNG_LOOKS; i++) {
+        clock.run();
+      }
+      expect(did.join()).assertEqual('closed');
       clock.run();
       expect(did.join()).assertEqual('closed,gave up');
-      expect(clock.asked.join()).assertEqual('1000,1000,1000');
+      expect(clock.asked.every((ms: number) => ms === MIC_MS)).assertTrue();
+      const asked = clock.asked.length;
+      clock.run();
+      expect(clock.asked.length).assertEqual(asked);
       Clock.current = was;
     });
 

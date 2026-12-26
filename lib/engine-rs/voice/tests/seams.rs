@@ -46,10 +46,9 @@ impl Tagger for Marking {
 }
 
 fn two_marks(s: &str) -> bool {
-    let all: Vec<char> = s.chars().collect();
-    let mark = |c: &char| "，。？！、：；…".contains(*c);
-    // 「真的？！」 and 「……」 are written so
-    all.windows(2).any(|w| w.iter().all(mark) && !w.iter().all(|c| "？！…".contains(*c)))
+    // 「……」 is one mark, and 「真的？！」 is written so
+    s.split(|c| !"，。？！、：；…".contains(c))
+        .any(|run| run.chars().count() > 1 && !["……", "？！", "！？"].contains(&run))
 }
 
 struct Case {
@@ -158,6 +157,7 @@ fn none(bad: &BTreeSet<String>) {
     assert!(bad.is_empty(), "{} places with two marks, some:\n{}", bad.len(), some.join("\n"));
 }
 
+// @Uat("VO-162")
 #[test]
 fn no_two_marks_meet_where_the_recognizers_and_the_taggers_do() {
     let tags = tags(&golden());
@@ -185,6 +185,7 @@ fn no_two_marks_meet_where_the_recognizers_and_the_taggers_do() {
     none(&bad);
 }
 
+// @Uat("VO-162")
 #[test]
 fn no_two_marks_meet_with_no_polish() {
     let mut bad = BTreeSet::new();

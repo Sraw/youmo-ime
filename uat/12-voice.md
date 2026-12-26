@@ -673,6 +673,18 @@
 - **预期**：两句都在。以前加载时停顿过的，只剩第一句或第二句开头少字。
 - **JVM**：`cargo test`：`voice/tests/run.rs` 的 `two_sentences_said_while_the_models_load_are_both_typed`。
 
+### VO-161 [P1] 识别卡住回不来：麦克风照样关，听到的照样上屏
+- **前提**：语音能用。识别卡死手工做不出来，由自动测试断言；真机上碰到时照预期看。
+- **操作**：说「今天天气」，松开（或点麦克风结束），识别从这时卡住；悬浮语音键盘上再点一下 **？**。来电话、换输入框各做一遍。
+- **预期**：麦克风很快关掉（安卓最多 2.3 秒，鸿蒙 1 秒），来电话、离开输入框时马上关。约 15 秒后「今天天气」上屏、语音结束，提示「最后几个字可能没识别完」；什么都没听到时提示「语音识别出错」；悬浮语音键盘上点过的「？」跟在后面打出来。只是慢、还在往前走的不结束；应用被系统冻结一阵再回来也不会马上结束。安卓上接着再说一次照常能用，卡住的那次后来回来了也不会再打字。
+- **JVM**：`VoiceListenerTest.theMicrophoneClosesWithoutTheRunSoonAfterTheLift`、`.theMicrophoneClosesAtOnceWhereNoTailIsHeard`、`.aRunThatHangsAfterTheStopIsGivenUpWithWhatWasHeardTypedOnce`、`.aRunHungWithNothingHeardSaysRecognizingFailed`、`.aRunThatGetsOnIsNotGivenUpHoweverManyTicks`、`.aTalkAfterOneThatHungRunsWhileItHangsAndIsNotTouchedByItComingBack`；鸿蒙 harness `VoiceHarness/aHungTalkIsGivenUpWithWhatShowsTypedAndSaidSo`、`VoiceHarness/aTalkHungWithNothingHeardSaysRecognizingFailed`、`VoiceHarness/aTalkFarBehindIsNotGivenUp`、`VoiceHarness/theBoardsKeyWaitingForAHungTalkIsStillDone`；`entry/src/test/Voice.test.ets` 的 `a_stopped_talks_microphone_closes_by_itself_and_a_hung_one_is_given_up_once`；`cargo test`：youmo-engine-ohos `voice::tests::a_talks_beats_go_on_till_its_thread_hangs`。
+
+### VO-162 [P1] 两段话接起来的地方只有一个标点
+- **前提**：B0-语音。
+- **操作**：点麦克风说「我们明天早上八点见」，停一秒多，说「你来不来」，再停一下说「嗯，那就这样」，等字出齐再点麦克风结束；说到一半点结束再做一遍。
+- **预期**：说着时和上屏后，两段之间都只有一个标点，没有「，。」「。。」「？？」「……？」；「？！」和「……」照写。
+- **JVM**：`cargo test`：`voice/tests/seams.rs` 的 `no_two_marks_meet_where_the_recognizers_and_the_taggers_do`、`no_two_marks_meet_with_no_polish`。
+
 ### VO-122 [P0] 悬浮语音键盘：按住说、松开上屏
 - **前提**：B0-语音；聊天应用的输入框。
 - **操作**：点工具栏 **⋯** 里的 **悬浮语音键盘**，按住 **按住说话** 说「今天天气很好」，松开；换成深色主题、带背景图的主题再各说一句。

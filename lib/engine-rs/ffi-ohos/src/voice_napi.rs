@@ -888,10 +888,11 @@ impl Voice {
         self.inner.talking()
     }
 
-    /// The talk on hangs in a model's call and would never end by itself.
+    /// How far the talk's thread has got: the same looked at again and again, it hangs in a model's call and would never
+    /// end the talk by itself.
     #[napi(catch_unwind)]
-    pub fn hung(&self) -> bool {
-        self.inner.hung()
+    pub fn beats(&self) -> u32 {
+        self.inner.beats()
     }
 
     /// The field about to be let go (inputStop): the talk told to type what shows, and its turns up to that commit

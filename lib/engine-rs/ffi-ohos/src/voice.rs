@@ -40,8 +40,6 @@ const FUN_KEEP_MS: u64 = 60 * 1000;
 const LOAD_WAIT_MS: u64 = 30_000;
 /// `VoiceTap.QUIET_MS`: a forgotten talk does not listen on for good.
 const QUIET_MS: i64 = 60_000;
-/// A talk's thread at one thing so long is not coming back: as long as the run itself waits for the last of it.
-const HUNG_MS: i64 = 15_000;
 
 /// Milliseconds of one monotonic clock, the talk's and its events' alike.
 pub fn now_ms() -> i64 {
@@ -943,11 +941,11 @@ struct Talk {
     beat: Beat,
 }
 
-// when the talk's thread last got on with something, [now_ms]
-type Beat = Arc<std::sync::atomic::AtomicI64>;
+// goes up as the talk's thread gets on with something; no time, which a stopped process's clock runs on through
+type Beat = Arc<std::sync::atomic::AtomicU32>;
 
 fn beats(beat: &Beat) {
-    beat.store(now_ms(), std::sync::atomic::Ordering::Relaxed);
+    beat.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// What is kept between talks: the models with Fun's thread, a while after the last.
@@ -1461,10 +1459,10 @@ impl Voice {
         self.talked.as_ref().map(|t| t.said(to_text)).unwrap_or_default()
     }
 
-    /// The talk on hangs in a model's call: nothing told it is heard, and it would never end by itself.
-    pub fn hung(&self) -> bool {
-        let beat = |t: &TalkDoor| t.beat.load(std::sync::atomic::Ordering::Relaxed);
-        self.talk.as_ref().is_some_and(|t| !t.over && now_ms() - beat(t) >= HUNG_MS)
+    /// How far the talk's thread has got: no further look after look, it hangs in a model's call, and nothing told it is
+    /// heard.
+    pub fn beats(&self) -> u32 {
+        self.talk.as_ref().map_or(0, |t| t.beat.load(std::sync::atomic::Ordering::Relaxed))
     }
 
     /// A talk is on.
@@ -1533,7 +1531,6 @@ impl Voice {
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let room = self.room;
         let beat = Beat::default();
-        beats(&beat);
         let heard = beat.clone();
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
             // silero, the base stream and the polish run here
@@ -2369,11 +2366,13 @@ mod tests {
         // a decode failing once this much is fed, or panicking
         breaks_at: Option<usize>,
         panics: bool,
+        ms: u64,
     }
 
     impl Stream for FakeStream {
         fn feed(&mut self, samples: &[f32], said: &mut Vec<VoiceEvent>) -> Result<(), String> {
             self.fed += samples.len();
+            std::thread::sleep(Duration::from_millis(self.ms));
             if self.fed >= SAMPLE_RATE / 2 {
                 said.push(VoiceEvent::Partial(self.says.clone()));
             }
@@ -2399,13 +2398,14 @@ mod tests {
         lists: Arc<Mutex<Vec<(String, String)>>>,
         breaks_at: Option<usize>,
         panics: bool,
+        ms: u64,
     }
 
     impl Recognizer for FakeRecognizer {
         fn stream(&mut self, hotwords: &str, blocked: &str) -> Result<Box<dyn Stream>, String> {
             self.lists.lock().unwrap().push((hotwords.into(), blocked.into()));
-            let (breaks_at, panics) = (self.breaks_at, self.panics);
-            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界"), breaks_at, panics }))
+            let (breaks_at, panics, ms) = (self.breaks_at, self.panics, self.ms);
+            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界"), breaks_at, panics, ms }))
         }
     }
 
@@ -2450,6 +2450,8 @@ mod tests {
         load_ms: u64,
         breaks_at: Option<usize>,
         panics: bool,
+        // each decode this slow
+        feed_ms: u64,
         // silero failing after this many windows
         vad_fails_after: Option<usize>,
         loads: AtomicUsize,
@@ -2475,7 +2477,7 @@ mod tests {
                 pack: pack.clone(),
                 recognizer: base.then(|| {
                     let (lists, breaks_at, panics) = (self.lists.clone(), self.breaks_at, self.panics);
-                    Box::new(FakeRecognizer { lists, breaks_at, panics }) as Box<dyn Recognizer>
+                    Box::new(FakeRecognizer { lists, breaks_at, panics, ms: self.feed_ms }) as Box<dyn Recognizer>
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
@@ -2975,29 +2977,24 @@ mod tests {
     }
 
     #[test]
-    fn a_talk_hangs_once_its_thread_has_not_got_on_for_15_s() {
-        let long_ago = |v: &Voice, ms: i64| {
-            v.talk.as_ref().unwrap().beat.store(now_ms() - ms, Ordering::SeqCst);
+    fn a_talks_beats_go_on_till_its_thread_hangs() {
+        let gets_on = |v: &Voice| {
+            let before = v.beats();
+            std::thread::sleep(Duration::from_millis(500));
+            v.beats() != before
         };
-        let mut v = voice(Arc::new(FakeLoader::default()));
-        assert!(!v.hung());
+        let mut v = voice(Arc::new(FakeLoader { feed_ms: 1_500, ..Default::default() }));
         v.begin(start(Engine::Base)).unwrap();
-        // its thread ticks on, with nothing told it
-        long_ago(&v, HUNG_MS);
-        std::thread::sleep(Duration::from_millis(500));
-        assert!(!v.hung());
+        // the thread ticks on with nothing told it
+        assert!(gets_on(&v));
+        talk(&mut v, 40, true);
+        let mut waited = 0;
+        while gets_on(&v) {
+            waited += 1;
+            assert!(waited < 40, "it never came to the recognizer's call");
+        }
         v.cancel();
-        // one with no thread at the other end
-        let (to, _inbox) = mpsc::channel();
-        let (_out, from) = mpsc::channel();
-        let (answers, _answered) = mpsc::channel();
-        v.talk = Some(TalkDoor::new(to, from, answers));
-        long_ago(&v, HUNG_MS - 5_000);
-        assert!(!v.hung());
-        long_ago(&v, HUNG_MS);
-        assert!(v.hung());
-        v.cancel();
-        assert!(!v.hung());
+        assert_eq!(0, v.beats());
     }
 
     // @Uat("VO-96")

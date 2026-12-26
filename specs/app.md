@@ -3122,7 +3122,7 @@ resets it and ends the engine's window.
   no fallback in Kotlin. `VoiceSession` turns
   presses, ticks (every 50 ms) and the field into the run's events and its UI ops into the card and the field.
 - `VoiceListener` is the executor, with no voice state of its own to decide on: every talk's pushes go one at a time
-  on the single-thread executor `voice-run` (`VoiceListener.THREAD`), each push's ops done in order and the events they
+  on the single-thread executor `voice-run` (`VoiceListener.executor`), each push's ops done in order and the events they
   make (the VAD's answers, the stream's segments, the tagger's labels) pushed back before the next queued event. Model
   ops go to `VoiceModels` (on the device `DeviceVoiceModels`: the microphone, silero, sherpa's `XasrDecoding`, Fun-ASR,
   the tagger); UI ops (Show, Compose, Commit, Level, Hint, Stop) are posted to the main thread in order; `Log` ops are
@@ -3132,6 +3132,19 @@ resets it and ends the engine's window.
   one crashes). A model op that throws (an Error too) is pushed as `Failed(RECOGNITION)`; a push that throws (the run's
   panic, the door's or the bindings' error) answers `StopMic`, `AbortFun`, a `Commit` of what leaving would have typed,
   and `Stop(RecognitionFailed)`.
+- The microphone and the talk's end do not wait for that thread, which may be behind or hang in a model's call. The main
+  thread closes the microphone itself (`VoiceModels.closeMicrophone`): at once on a cancel, an interruption or the field
+  left, else `MIC_MS` (2.3 s) after the lift or tap, the 0.3 s tail read behind by all the record's 2 s buffer holds; a run
+  that keeps up has closed it by then. Once the user ended the talk, `HUNG_TICKS` (300 of the session's ticks, 15 s) with
+  nothing done there give it up: `Commit` of `leavingText`, `Stop(CutShort)`, or `Stop(RecognitionFailed)` with nothing
+  heard; what the run answers later is dropped. Ticks and not the clock, which runs on while the process is stopped. The
+  next talks run on a new thread (`letGoOf`) with the same models: a second set would hold 400 to 700 MB more while the
+  call hangs, and a recognizer decodes several streams at once; the hung talk stays counted as the models' user, so they
+  are freed only after it comes back. A recognizer that itself is stuck stays so till the process ends.
+  HarmonyOS (`VoiceStopped.ets`): the microphone 1 s after the stop, at once on an interruption or the field left; then
+  a look each second at `Voice.beats()`, which goes up as the talk's thread gets on, `HUNG_LOOKS` (15) in a row the same
+  give it up (`Voice.ets` `giveUp`: the preview typed, 最后几个字可能没识别完, or 语音识别出错; the floating voice
+  keyboard's waiting keys are done after it). Its next talk waits for the models' room, 2 minutes at most.
 - `leave(field)` (the field being left, its connection about to go; the main thread): waits up to 250 ms for a push under
   way, then pushes the field now (`FieldInfo`) and `Leaving` there; the caller does its UI ops at once, with what was answered before and not yet
   shown, while its model ops (`StopMic` and the like) are queued to `voice-run` behind the tasks already there. When
@@ -3199,7 +3212,9 @@ resets it and ends the engine's window.
   mark (a mark at a pause is the tagger's, its after and num heads: the owner's decision 2026-11-10; the tagger's
   training data, voice-eval `fusion_exp.py`'s `joined`, still has a 「，」 there, retraining is a later task), a
   space between English words or numbers in digits, and a segment that starts with a mark (the recognizer's context
-  outliving the reset) ends the one before with it, not two marks in a row. 语音整理 is always on (no switch; `voice_polish` retired): its
+  outliving the reset) ends the one before with it, not two marks in a row. What `VoiceTalk` gives out has one mark
+  where the recognizer's, the tagger's and the last stretch's meet (`marks::one_each`, `after_mark`; `tests/seams.rs`): ？
+  and ！ before 「……」, that before 。, 。 before a pause, of two pauses the later; 「？！」 and 「……」 stay. 语音整理 is always on (no switch; `voice_polish` retired): its
   `VoicePolishStream` (K = 16, window 64) runs the polish tagger (`VoicePolisher`: ELECTRA-small int8 through
   `OrtModel.runLongs`, its ids and labels by the crate's `VoicePolishVocab`, `voice/polish-tagger.ort` + `.json`; outputs op, after and num) on the text as it grows,
   freezing each character's three labels once 16 characters follow. Numbers are the tagger's: adjacent
@@ -3442,7 +3457,7 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
 - 说话时暂停播放 (`keyboard.voicePausePlayback`, on, 语音输入): music playing was heard as speech (GitHub #7). `VoiceSession.begin`
   hands `DeviceVoiceModels` the AudioManager, or null with the switch off; `VoiceFocus` takes `AUDIOFOCUS_GAIN_TRANSIENT`
   (`USAGE_ASSISTANT`, speech) in `DeviceVoiceModels.capture`, just before `startRecording`, and gives it back as the capture ends
-  (the tail recorded, a read error; `stopMicrophone`) and in `close()` (cancelled, dropped, the field left, a read blocked in the HAL):
+  (the tail recorded, a read error; `stopMicrophone`, `closeMicrophone`) and in `close()` (cancelled, dropped, the field left, a read blocked in the HAL):
   the focus lasts as long as the microphone, not until the text is in. Not `_MAY_DUCK`: ducked music is still heard.
   A `VoiceFocus` is one talk's: a `take` after its `giveBack` does nothing, so a capture starting after a close never
   holds the focus for good. Refused (during a call; or where the system counts a keyboard as background, the

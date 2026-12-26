@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.voice
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCalibration
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsEndMark
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
@@ -230,8 +231,9 @@ class VoiceListenerTest {
         }
     }
 
+    @Uat("VO-161")
     @Test
-    fun theMicrophoneClosesWithoutTheRunASecondAfterTheLift() = stuck("明天") { listener, models, _ ->
+    fun theMicrophoneClosesWithoutTheRunSoonAfterTheLift() = stuck("明天") { listener, models, _ ->
         listener.push(RsVoiceEvent.UserStop(0L))
         shadowOf(Looper.getMainLooper()).idleFor(VoiceListener.MIC_MS - 1, TimeUnit.MILLISECONDS)
         assertEquals("the tail is heard", 0, models.micCloses)
@@ -240,6 +242,7 @@ class VoiceListenerTest {
         assertEquals("the run has not come to it", 0, models.micStops)
     }
 
+    @Uat("VO-161")
     @Test
     fun theMicrophoneClosesAtOnceWhereNoTailIsHeard() {
         val ends = listOf<(VoiceListener) -> Unit>(
@@ -254,6 +257,7 @@ class VoiceListenerTest {
         }
     }
 
+    @Uat("VO-161")
     @Test
     fun aRunThatHangsAfterTheStopIsGivenUpWithWhatWasHeardTypedOnce() = stuck("明天") { listener, _, comesBack ->
         // hung while listened to: the user has not ended it
@@ -271,6 +275,61 @@ class VoiceListenerTest {
         assertEquals("what it answers is no one's", emptyList<RsVoiceOp>(), shown)
     }
 
+    // on the talks' own thread, as the session's
+    @Uat("VO-161")
+    @Test
+    fun aTalkAfterOneThatHungRunsWhileItHangsAndIsNotTouchedByItComingBack() {
+        val hung = VoiceListener.executor
+        val called = CountDownLatch(1)
+        val back = CountDownLatch(1)
+        val main = Handler(Looper.getMainLooper())
+        val first = Models()
+        val next = Models()
+        val nextRun = RustVoiceRun(config, Language, jni = false)
+        fun settled(thread: Executor) = CountDownLatch(1).let {
+            thread.execute(it::countDown)
+            assertTrue("the thread goes on", it.await(WAIT_S, TimeUnit.SECONDS))
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        try {
+            val listener = VoiceListener(run, first, out, timed = false, main = main) { 0L }
+            listener.push(FIELD)
+            listener.push(RsVoiceEvent.Loaded(baseLoaded))
+            heard(first, listener, RsVoiceEvent.Partial("明天"))
+            settled(hung)
+            first.onFeed = {
+                called.countDown()
+                back.await(WAIT_S, TimeUnit.SECONDS)
+            }
+            listener.pcm(FloatArray(BLOCK), 0L, 0L, 0L)
+            assertTrue("the recognizer asked", called.await(WAIT_S, TimeUnit.SECONDS))
+            listener.push(RsVoiceEvent.UserStop(0L))
+            repeat(VoiceListener.HUNG_TICKS) { listener.push(RsVoiceEvent.Tick(0L)) }
+            assertEquals(listOf("明天"), commits)
+            assertEquals("its models let go under its call", 0, first.closes)
+
+            shown.clear()
+            val after = VoiceListener(nextRun, next, out, timed = false, main = main) { 0L }
+            after.push(FIELD)
+            after.push(RsVoiceEvent.Loaded(baseLoaded))
+            heard(next, after, RsVoiceEvent.Partial("后天"))
+            settled(VoiceListener.executor)
+            assertEquals("后天", composed.last())
+
+            val before = shown.size
+            back.countDown()
+            settled(hung)
+            settled(hung)
+            assertEquals("the models let go once it is back", 1, first.closes)
+            assertEquals("typed by the talk given up", before, shown.size)
+            assertEquals("the next talk's microphone", 0, next.micStops + next.micCloses)
+        } finally {
+            back.countDown()
+            nextRun.close()
+        }
+    }
+
+    @Uat("VO-161")
     @Test
     fun aRunHungWithNothingHeardSaysRecognizingFailed() = stuck(null) { listener, _, _ ->
         listener.push(RsVoiceEvent.UserStop(0L))
@@ -278,6 +337,7 @@ class VoiceListenerTest {
         assertEquals(listOf(RsVoiceOp.Stop(RsMessage.RecognitionFailed)), shown.filter { it is RsVoiceOp.Commit || it is RsVoiceOp.Stop })
     }
 
+    @Uat("VO-161")
     @Test
     fun aRunThatGetsOnIsNotGivenUpHoweverManyTicks() {
         val listener = listener(Models())

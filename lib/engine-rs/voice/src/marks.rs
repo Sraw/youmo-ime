@@ -29,30 +29,40 @@ pub const PAUSE_BEFORE: &str = "，、；：";
 /// Where a block's 。 was taken out at a pause inside a sentence: the polish writes its own mark there. Never typed.
 pub const SEAM: u16 = 0x2063;
 
-// written alone or side by side: 真的？！ 等等……？
-const TOGETHER: &str = "？！…";
+// one of each may stand side by side: 真的？！
+const ASKING: &str = "？！";
+
+const DOTS: u16 = '…' as u16;
+const STOP: u16 = '。' as u16;
 
 fn wide(c: u16) -> bool {
     among(c, WIDE_MARKS)
 }
 
 /// One mark for each run of full-width ones: the recognizer's, the tagger's and a stretch's own each put theirs where
-/// two stretches join. A stop goes before a pause, ？ ！ and … before 。, of two pauses the later.
+/// two stretches join. ？ and ！, once each, go before 「……」, which is one mark, that before 。 and 。 before a pause; of two
+/// pauses the later.
 pub fn one_each(s: &[u16]) -> Text {
     let mut out = Text::with_capacity(s.len());
     let mut i = 0;
     while i < s.len() {
         let n = s[i..].iter().take_while(|&&c| wide(c)).count();
         let run = &s[i..i + n];
-        let stop = u16s("。")[0];
+        let has = |c: u16| run.contains(&c);
         if n == 0 {
             out.push(s[i]);
-        } else if run.iter().any(|&c| among(c, TOGETHER)) {
-            out.extend(run.iter().filter(|&&c| among(c, TOGETHER)));
-        } else if run.contains(&stop) {
-            out.push(stop);
+        } else if run.iter().any(|&c| among(c, ASKING)) {
+            let from = out.len();
+            for &c in run.iter().filter(|&&c| among(c, ASKING)) {
+                if !out[from..].contains(&c) {
+                    out.push(c);
+                }
+            }
+        } else if has(DOTS) {
+            let whole = run.windows(2).any(|w| w == [DOTS, DOTS]);
+            out.extend_from_slice(if whole { &[DOTS, DOTS] } else { &[DOTS] });
         } else {
-            out.push(run[n - 1]);
+            out.push(if has(STOP) { STOP } else { run[n - 1] });
         }
         i += n.max(1);
     }

@@ -5,28 +5,34 @@ import { Clock } from './Touches';
 // the tail is over by then, as long as the talk itself waits for its reads (youmo-voice's GIVE_UP_MS)
 export const MIC_MS = 1000;
 
+// looks without the thread getting on: 15 s of them, as the run's own give-up. Looks, so that a process stopped a while is
+// not taken for a talk that hangs
+export const HUNG_LOOKS = 15;
+
 export class VoiceStopped {
   // -1 for none
   private timer: number = -1;
 
-  /** [closes]: the microphone, [MIC_MS] from now whatever the talk is at; then looked at as often whether it [hung], and
-   *  [givesUp] once. */
-  began(closes: () => void, hung: () => boolean, givesUp: () => void): void {
+  /** [closes]: the microphone, [MIC_MS] from now whatever the talk is at. [beats]: how far its thread got, looked at as
+   *  often; [givesUp] once, where [HUNG_LOOKS] in a row found it no further. */
+  began(closes: () => void, beats: () => number, givesUp: () => void): void {
     this.over();
-    this.timer = Clock.later(() => {
-      closes();
-      this.watch(hung, givesUp);
-    }, MIC_MS);
-  }
-
-  private watch(hung: () => boolean, givesUp: () => void): void {
-    this.timer = Clock.later(() => {
+    let last = beats();
+    let still = 0;
+    const look = (): void => {
       this.timer = -1;
-      if (hung()) {
+      const now = beats();
+      still = now === last ? still + 1 : 0;
+      last = now;
+      if (still >= HUNG_LOOKS) {
         givesUp();
       } else {
-        this.watch(hung, givesUp);
+        this.timer = Clock.later(look, MIC_MS);
       }
+    };
+    this.timer = Clock.later(() => {
+      closes();
+      look();
     }, MIC_MS);
   }
 
