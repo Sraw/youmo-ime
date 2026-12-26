@@ -401,12 +401,13 @@ final class Typing {
     var lastTold: String?
     #endif
 
-    func tell(before: String, started: Bool, learning: Bool) {
+    /// [after], [selected]: a commit gone back to is found only by both; nil where the field does not show what follows.
+    func tell(before: String, after: String?, selected: Bool, started: Bool, learning: Bool) {
         #if DEBUG
         lastTold = before
         #endif
         do {
-            try engine?.field(before: before, started: started, learning: learning)
+            try engine?.field(before: before, after: after, selected: selected, started: started, learning: learning)
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
@@ -442,6 +443,7 @@ final class Typing {
             marks = nil
             lastToggles = []
             FontGaps.tell(opened) { [weak self] in self?.engine }
+            if !Shared.readOnly, let host = ClipStore.host { try? opened.keepLists(host: host) }
             keeps = !Shared.readOnly && opened.keeps()
             noteStore(opened, keeps)
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time
@@ -801,9 +803,11 @@ final class Typing {
     }
 
     /// The cursor was moved: what the engine knows of the text before it is of elsewhere, also with nothing on the bar.
-    /// A closed engine knows nothing and is not opened for it.
-    func moved() -> Shown? {
-        engine == nil ? nil : reset()
+    /// A closed engine knows nothing and is not opened for it. [told]: the engine is told the text there next, and finds
+    /// the word gone back to by it; else it starts anew.
+    func moved(told: Bool) -> Shown? {
+        guard engine != nil else { return nil }
+        return told ? call { try $0.moved() } : reset()
     }
 
     func logPanics() { EngineLog.panics() }

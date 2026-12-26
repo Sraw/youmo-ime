@@ -22,7 +22,7 @@ use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::Code;
 pub use youmo_engine::learn::control::TakenBack;
 use youmo_engine::learn::record::kinds;
-use youmo_engine::phrase::{CustomPhrases, Phrase};
+use youmo_engine::phrase::{CommonWords, CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::runtime::keyboard::{GLIDE, INK, event};
@@ -81,7 +81,7 @@ pub fn to_sink(level: Level, class: &str, message: &str) {
 }
 
 /// The engine's files from a pack or a directory; the rest of what it asks answered as a keyboard with no settings
-/// pages would: no custom phrases to save, its messages to the [Sink] and kept for a debug page.
+/// pages would: its messages to the [Sink] and kept for a debug page.
 pub struct PackListener {
     pub(crate) source: DataSource,
     offset_ms: AtomicI32,
@@ -91,14 +91,74 @@ pub struct PackListener {
     // learning set aside unread since the last take ([ErrorKind::KeptAside])
     pub(crate) kept_aside: AtomicUsize,
     // something learned or a list refused by the disk since the last take
-    unkept: AtomicBool,
+    pub(crate) unkept: AtomicBool,
     // what the device's fonts lack, none till told ([Fonts::lack](crate::fonts::Fonts::lack))
     pub(crate) lacking: RwLock<Lacking>,
     // whose address book rides in the backups ([address_backups]); none on memory alone
     pub(crate) user_dir: Option<PathBuf>,
+    lists: Mutex<OwnLists>,
+}
+
+/// The user's own lists that a held candidate can be taken out of, files of the app's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UserList {
+    /// 自定义短语
+    Phrases,
+    /// 常用词
+    CommonWords,
+}
+
+/// Writes a list changed from one text to another, over its file as it is now.
+pub type SaveList = Box<dyn Fn(UserList, &str, &str) -> std::io::Result<()> + Send>;
+
+// how they are written, and each list's text as the file last had it from here
+#[derive(Default)]
+struct OwnLists {
+    save: Option<SaveList>,
+    refused: usize,
+    phrases: String,
+    common_words: String,
+}
+
+/// [mine]'s changes since [base] over [theirs], each the file's text; None for a later version's, not to be saved over.
+pub fn list_merged(list: UserList, base: &str, mine: &str, theirs: &str) -> Option<String> {
+    if list == UserList::Phrases {
+        let of = CustomPhrases::parse;
+        return Some(CustomPhrases::format(&CustomPhrases::merged(&of(base), &of(mine), &of(theirs)).all()));
+    }
+    let of = |text: &str| CommonWords::parse(text, &|_| Default::default()).words;
+    let theirs = of(theirs);
+    (!theirs.newer).then(|| CommonWords::merged(&of(base), &of(mine), &theirs).format())
 }
 
 impl PackListener {
+    // false, and nothing changed, where it is not written: the word stays in the list, to be tried again
+    fn save_list(&self, list: UserList, mine: String) -> bool {
+        let mut own = self.lists.lock().unwrap_or_else(|p| p.into_inner());
+        let base = if list == UserList::Phrases { &own.phrases } else { &own.common_words };
+        let saved = match &own.save {
+            Some(save) => save(list, base, &mine),
+            None => Err(std::io::ErrorKind::PermissionDenied.into()),
+        };
+        if let Err(e) = saved {
+            own.refused += 1;
+            self.keep(Level::Error, "a list not saved", &format!("{:?}", e.kind()));
+            return false;
+        }
+        *(if list == UserList::Phrases { &mut own.phrases } else { &mut own.common_words }) = mine;
+        true
+    }
+
+    /// How many changes of the user's own lists were not written.
+    pub(crate) fn lists_refused(&self) -> usize {
+        self.lists.lock().unwrap_or_else(|p| p.into_inner()).refused
+    }
+
+    fn told_lists(&self, phrases: &str, common_words: &str) {
+        let mut own = self.lists.lock().unwrap_or_else(|p| p.into_inner());
+        (own.phrases, own.common_words) = (phrases.to_string(), common_words.to_string());
+    }
+
     pub(crate) fn keep(&self, level: Level, class: &str, message: &str) {
         if let Some(sink) = SINK.get() {
             sink(level, class, message);
@@ -147,12 +207,12 @@ impl EngineListener for PackListener {
         self.offset_ms.load(Ordering::Relaxed)
     }
 
-    fn save_phrases(&self, _text: String) -> bool {
-        false
+    fn save_phrases(&self, text: String) -> bool {
+        self.save_list(UserList::Phrases, text)
     }
 
-    fn save_common_words(&self, _text: String) -> bool {
-        false
+    fn save_common_words(&self, text: String) -> bool {
+        self.save_list(UserList::CommonWords, text)
     }
 
     fn dictionary_pending(&self) -> bool {
@@ -625,6 +685,8 @@ pub struct Typist {
     terminal: bool,
     // there is text before the cursor, as told or committed ([Typist::field])
     wrote: bool,
+    // text is selected in the field, as last told ([Typist::field])
+    selected: bool,
     // the user directory asked for, while it could not be written when the engine opened
     waiting: Option<PathBuf>,
     // what 清除 last dropped ([Typist::retype])
@@ -701,6 +763,7 @@ impl Typist {
             unsaved: AtomicUsize::new(0),
             kept_aside: AtomicUsize::new(0),
             unkept: AtomicBool::new(false),
+            lists: Mutex::default(),
             lacking: RwLock::default(),
             user_dir: user_dir.map(Path::to_path_buf),
         });
@@ -766,6 +829,7 @@ impl Typist {
             corrects: true,
             terminal: false,
             wrote: false,
+            selected: false,
             waiting,
             cleared: None,
             nine: Mutex::default(),
@@ -1018,16 +1082,25 @@ impl Typist {
 
     /// The text before the cursor where the engine did not put it: a field [started], the cursor moved, text typed past
     /// the engine, an input method switched to. At least its last 64 characters where there are as many; not told for a
-    /// field that must not be read (a password's).
-    pub fn field(&mut self, before: &str, started: bool, learning: bool) -> Result<(), String> {
+    /// field that must not be read (a password's). [after] the cursor as much, None where it is not known: with both what
+    /// was committed is found again, so a word gone back to and typed again is learned as chosen in place of the first.
+    pub fn field(
+        &mut self,
+        before: &str,
+        after: Option<&str>,
+        selected: bool,
+        started: bool,
+        learning: bool,
+    ) -> Result<(), String> {
         // its messages were sent: FieldPolicy's
-        let cleared = before.is_empty() && self.wrote;
+        let cleared = before.is_empty() && after.is_none_or(str::is_empty) && self.wrote;
         self.wrote = !before.is_empty();
+        self.selected = selected;
         // English would offer a word in place of the one before the cursor, which nothing here shows
         let im = if self.english() { String::new() } else { in_host(&self.im).to_string() };
         let before = Utf16::from(before);
         self.engine
-            .context(self.time(), im, before, learning, cleared, started, None, false, true)
+            .context(self.time(), im, before, learning, cleared, started, after.map(Utf16::from), selected, true)
             .map(|_| ())
             .map_err(|e| describe(&e))
     }
@@ -1061,6 +1134,11 @@ impl Typist {
     /// [key] through the host; [learning] false in fields that must not be learned from (passwords).
     pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
+        let shown = self.shown_now();
+        if key == Key::Backspace && self.selected && shown.preedit.is_empty() && shown.candidates.is_empty() {
+            // it takes the selection, not what is before the cursor: the engine is told of it by the field's text after
+            return Ok(Reply { handed_back: true, ..shown });
+        }
         if matches!(key, Key::Picked { .. }) {
             let states = KeyStates::VIRTUAL | KeyStates::PICKED;
             let sent = self.host.send_key(self.time(), key.sym(), states, false, true, 0, None);
@@ -1266,8 +1344,20 @@ impl Typist {
 
     /// The field changed under the keyboard (another field, the cursor moved): what is typed is dropped.
     pub fn reset(&mut self) -> Result<Reply, String> {
+        self.selected = false;
         let reset = self.host.reset(self.time(), true);
         self.told([reset])
+    }
+
+    /// The cursor moved, and [Typist::field] tells at once where to: as [Typist::reset], but with nothing typed the engine
+    /// still knows the field its commits are in. One that does not tell it resets.
+    pub fn moved(&mut self) -> Result<Reply, String> {
+        // English is not told the field's text
+        if self.english() {
+            return self.reset();
+        }
+        let moved = self.host.cursor_left(self.time());
+        self.told([moved])
     }
 
     /// A tap on the code row: the cursor before its code point [at], as `code_row::tap_at` counts.
@@ -1616,7 +1706,17 @@ impl Typist {
             rare_chars: rare_chars.to_string(),
             ..Default::default()
         };
+        self.reload(additions)
+    }
+
+    pub(crate) fn reload(&self, additions: RsAdditions) -> Result<(), String> {
+        self.listener.told_lists(&additions.phrases, &additions.common_words);
         self.engine.reload(self.time(), Some(additions)).map_err(|e| describe(&e))
+    }
+
+    /// How a held candidate is taken out of 自定义短语 or 常用词; None where the keyboard cannot write the app's files.
+    pub fn keep_lists(&self, save: Option<SaveList>) {
+        self.listener.lists.lock().unwrap_or_else(|p| p.into_inner()).save = save;
     }
 
     /// The user directory's lock, for letting go of it after a close that returned false ([StoreLock::let_go]).

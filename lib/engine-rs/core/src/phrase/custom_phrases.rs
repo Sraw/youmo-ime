@@ -420,6 +420,28 @@ impl CustomPhrases {
         Self::new(phrases)
     }
 
+    /// [mine]'s changes since [base] over the file as it is now, [theirs], an editor's save in between kept: a key [mine]
+    /// changed takes [mine]'s order, less what the file lost since, then what it gained; other keys as the file has them.
+    pub fn merged(base: &CustomPhrases, mine: &CustomPhrases, theirs: &CustomPhrases) -> CustomPhrases {
+        let mut phrases = theirs.phrases.clone();
+        let keys: BTreeSet<&String> = base.phrases.keys().chain(mine.phrases.keys()).collect();
+        for k in keys {
+            let (b, m, t) = (base.of(k), mine.of(k), theirs.of(k));
+            if m == b {
+                continue;
+            }
+            let kept = m.iter().filter(|p| !b.contains(p) || t.contains(p));
+            let gained = t.iter().filter(|p| !b.contains(p) && !m.contains(p));
+            let list: Vec<Phrase> = kept.chain(gained).cloned().collect();
+            if list.is_empty() {
+                phrases.remove(k);
+            } else {
+                phrases.insert(k.clone(), list);
+            }
+        }
+        Self::new(phrases)
+    }
+
     /// `format`: as fcitx5-chinese-addons saves them, quoting values it would escape; an empty value is `""`, else
     /// it would take the following lines.
     pub fn format(phrases: &[Phrase]) -> String {

@@ -72,8 +72,9 @@ extension Shared {
     }
 }
 
-/// The word pages' texts in the App Group, each the engine's own format where a backup has it. The app alone
-/// writes them, whole; one that does not read is never written over.
+/// The word pages' texts in the App Group, each the engine's own format where a backup has it. The app
+/// writes them, whole, and the keyboard deletes from 自定义短语 and 常用词 (kept's `Lists`); one that does not read is never
+/// written over.
 enum WordText: String, CaseIterable {
     case phrases = "pinyin/customphrase"
     case commonWords = "pinyin/commonwords.txt"

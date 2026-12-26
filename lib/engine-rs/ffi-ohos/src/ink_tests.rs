@@ -776,7 +776,7 @@ impl Typed {
                 self.ink.restart();
                 let r = self.typist.reset().unwrap();
                 self.field.clear();
-                self.typist.field("", true, self.learning).unwrap();
+                self.typist.field("", None, false, true, self.learning).unwrap();
                 self.does(r, None);
             }
             "learn" => self.learning = f[1] == "1",

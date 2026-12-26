@@ -108,6 +108,13 @@ pub fn common_words_format(words: RsCommonWords) -> String {
     CommonWords::from(words).format()
 }
 
+/// The file's text with [mine]'s changes since [base] made to it as it is now, [theirs] ([CustomPhrases::merged]).
+#[uniffi::export]
+pub fn custom_phrases_merged(base: String, mine: String, theirs: String) -> String {
+    let of = |text: &str| CustomPhrases::parse(text);
+    CustomPhrases::format(&CustomPhrases::merged(&of(&base), &of(&mine), &of(&theirs)).all())
+}
+
 /// [mine]'s changes since [base] laid over [theirs].
 #[uniffi::export]
 pub fn common_words_merged(base: RsCommonWords, mine: RsCommonWords, theirs: RsCommonWords) -> RsCommonWords {

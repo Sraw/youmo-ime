@@ -640,6 +640,10 @@
 - **操作**：打「他」；点 d l 选「带领」；点 m a 点空格（上屏「吗」）；点 ⌫ 三下删掉「带领吗」；点 d i a n l e m a 选「点了吗」，点 **。**；打「他」，点 d l 看候选，选「点了」，点 **。**；打「他」，点 d l。
 - **预期**：第一次「他 dl」第一个不是「点了」，「点了」在「带领」前面（「带领」被删掉不算用过，重打的「点了吗」算在 dl 下改选了一次「点了」）；再选一次「点了」后，它排第一（和重打那次连着两次）。（不用「给」后的「打了」：词库现在在「给」后面就把「打了」排第一，选它不算改选。）
 - **JVM**：`HostReplayUatTest.aSentenceTypedBeforeIsNotToldAfterTheAppsOwnCommits`（整条操作；回放和设备一样（上屏后不告诉引擎前文，dev/design/fcitx-s3-report.md））；设备上不跑。
+- **光标挪回去改**：打「他」，点 d l 选「带领」，点 m a 选「吗」；点一下「带领」后面，点 ⌫ 两下，打 d i a n l e 选「点了」：和上面一样算改选。后面的字变了、选着一段字、看不到后面的字的输入框、应用自己改过文字的，不算改选，只算用过。
+- **共用**：Rust `a_word_gone_back_to_and_typed_again_is_learned_as_chosen_there`、`a_word_typed_where_the_field_is_not_surely_the_same_is_only_used`、`the_cursor_at_the_front_of_a_text_is_no_field_sent`。
+- **鸿蒙**：harness `CommonHarness/aWordGoneBackToAndTypedAgainIsLearnedAsChosenThere`。
+- **iOS**：PanelsHarnessTests.testAWordGoneBackToAndTypedAgainIsLearnedAsChosenThere。
 
 ### PY-68 [P1] 删除、屏蔽、固定都能当场撤销
 <!-- learning: U-82 -->

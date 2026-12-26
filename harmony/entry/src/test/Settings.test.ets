@@ -16,7 +16,7 @@ import {
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
-import { PHRASES } from '../main/ets/common/Phrases';
+import { PHRASES, putOver } from '../main/ets/common/Phrases';
 import { WORD_OPS, WORDS, WORDS_ANSWERED, WORDS_ASKED } from '../main/ets/common/Words';
 import { EXPORT_ASKED } from '../main/ets/common/WordFiles';
 import { BACKUP_ASK, BackupAsk, BackupOp, DELETE, RESTORE, REVERT } from '../main/ets/common/KeptBackups';
@@ -138,6 +138,14 @@ export class Process implements PrefsFiles, DataFiles {
       throw new Error(`${name} unreadable`);
     }
     const text = this.locked ? undefined : this.disk.folder.get(name);
+    if (text === undefined) {
+      throw new CodedError(NO_FILE);
+    }
+    return text;
+  }
+
+  stamp(name: string): string {
+    const text = this.dataFound && !this.locked ? this.disk.folder.get(name) : undefined;
     if (text === undefined) {
       throw new CodedError(NO_FILE);
     }
@@ -560,6 +568,49 @@ export default function settingsTest() {
       // the writer has what it wrote
       expect(app.read().phrases).assertEqual('b,1=乙');
       expect(appSide.reads).assertEqual(0);
+    });
+
+    // @Uat("WD-43")
+    it('a_list_the_keyboard_deleted_from_is_read_again_in_the_app_and_the_keyboard', 0, () => {
+      const disk = new Disk();
+      const appSide = new Process(disk);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
+      app.put(PHRASES, 'a,1=甲\nb,1=乙\n');
+      appSide.flush();
+      const kbSide = new Process(disk);
+      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen());
+      kb.read();
+      // written past both stores, under the app's generation
+      disk.folder.set('host/pinyin/customphrase', 'b,1=乙\n');
+      expect(app.read().phrases).assertEqual('b,1=乙\n');
+      expect(kb.read().phrases).assertEqual('b,1=乙\n');
+    });
+
+    // @Uat("WD-43")
+    it('a_list_written_over_as_its_page_read_it_or_not_at_all', 0, async (done: Function) => {
+      const disk = new Disk();
+      const side = new Process(disk);
+      const app = new SettingsStore(side, Writer.APP, side, unseen());
+      app.put(PHRASES, 'a,1=甲\n');
+      side.flush();
+      const over = (was: string, text: string) => (_: string) => {
+        const same = disk.folder.get('host/pinyin/customphrase') === was;
+        if (same) {
+          disk.folder.set('host/pinyin/customphrase', text);
+        }
+        putOver(same);
+      };
+      const kept = app.put(PHRASES, 'c,1=丙\n', over('a,1=甲\n', 'c,1=丙\n'));
+      side.flush();
+      await kept;
+      expect(app.read().phrases).assertEqual('c,1=丙\n');
+      let said = '';
+      await app.put(PHRASES, 'd,1=丁\n', over('a,1=甲\n', 'd,1=丁\n')).catch((e: Error) => {
+        said = e.message;
+      });
+      expect(said).assertEqual('刚在别处改过，再改一次');
+      expect(app.read().phrases).assertEqual('c,1=丙\n');
+      done();
     });
 
     it('a_text_file_that_does_not_read_is_its_preferences_not_read_and_is_tried_again', 0, () => {

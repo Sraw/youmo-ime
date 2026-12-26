@@ -526,7 +526,7 @@ final class KeyboardViewController: UIInputViewController {
         if !boardTyping { keys.letterKeys?.reset() }
         endMarks()
         fieldDrop()
-        apply(Typing.shared.moved(), key: nil)
+        apply(Typing.shared.moved(told: mayLearn && traits.learned && proxy.documentContextBeforeInput != nil), key: nil)
         tell(started: false)
     }
 
@@ -540,7 +540,10 @@ final class KeyboardViewController: UIInputViewController {
     /// reads no sensitive field; the traits asked again, as a field may turn secret while it is typed in.
     func tell(_ before: String, started: Bool) {
         guard mayLearn, traits.learned else { return }
-        Typing.shared.tell(before: before, started: started, learning: learning)
+        // the field may not show a gesture's own move yet: what follows is then of elsewhere
+        let after = proxy.documentContextBeforeInput == before ? proxy.documentContextAfterInput ?? "" : nil
+        Typing.shared.tell(before: before, after: after, selected: proxy.selectedText?.isEmpty == false, started: started,
+                           learning: learning)
     }
 
     /// English's Shift as the text before the cursor wants it.

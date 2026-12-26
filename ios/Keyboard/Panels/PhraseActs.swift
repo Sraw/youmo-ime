@@ -14,7 +14,9 @@ enum PhraseActs {
 
     /// Below the engine's ids: -1 the first.
     static func lines(_ m: PhraseMenu) -> [HeldLine] {
-        m.acts.enumerated().map { HeldLine(id: Int32(-1 - $0.offset), label: words[$0.element] ?? $0.element, enabled: true, then: []) }
+        m.acts.enumerated().map {
+            HeldLine(id: Int32(-1 - $0.offset), label: words[$0.element] ?? $0.element, enabled: true, listed: false, then: [])
+        }
     }
 
     /// False, and said, where the files do not read or are not written.

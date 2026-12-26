@@ -6,6 +6,13 @@ export const PHRASES = 'custom_phrases';
 // the whole list is written at each save and read by the keyboard at each change
 export const MAX_PHRASES = 5000;
 
+// whether a list's file was still as the page read it, and so written ([putList]): the keyboard deletes from it too
+export function putOver(written: boolean): void {
+  if (!written) {
+    throw new Error('刚在别处改过，再改一次');
+  }
+}
+
 // libyoumo_ohos.so's CustomPhrase, apart so this file loads where the library does not (unit tests)
 export interface PhraseItem {
   key: string;

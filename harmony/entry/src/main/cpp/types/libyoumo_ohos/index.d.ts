@@ -863,7 +863,11 @@ export class Engine {
   tableBoard(): TableBoard | null;
   /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
    *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
-  field(before: string, started: boolean, learning: boolean): void;
+  field(before: string, after: string | null, selected: boolean, started: boolean, learning: boolean): void;
+  /** The cursor moved, and [field] tells at once where to. */
+  moved(): KeyReply;
+  /** 自定义短语 and 常用词 deleted from a held candidate are written under the data group's [host] directory. */
+  keepLists(host: string): void;
   /** Pinyin by the nine keys or by letters; what is typed is dropped. */
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
@@ -1068,6 +1072,9 @@ export function checkCommonWord(text: string, pinyin: string, replacements: stri
 
 /** list as the common words file, the lines file has that are not words kept. Throws for a later version's. */
 export function formatCommonWords(list: CommonWord[], file: string): string;
+/** 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where it is
+ *  no longer [was], what the page read. */
+export function putList(host: string, common: boolean, was: string, text: string): boolean;
 
 /** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
 export function pickedText(bytes: Uint8Array): string;

@@ -431,7 +431,10 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打 mzp，长按候选「糸」，选 **从常用词中删除**；清掉再打 mzp；到 **词库与短语 → 常用词** 看「米字旁」那行，点开它把替换项「米」改成「米 粒」再存（只是随便改一下），回测试页打 mzp。
 - **预期**：「糸」的长按菜单里有 **从常用词中删除**，选后提示「已从常用词中删除「糸」」；再打 mzp 时前面只有「米」，没有「糸」；常用词页那行是「米字旁 → 米」；页上改过、存过以后「糸」也没有回来。
 - **JVM**：`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删掉的替换项页上照删、页上再改不放回）、ime-core `LearningMenuTest.theDeleteIsNamedByWhatTheWordIs`（菜单项「从常用词中删除」）；长按菜单和提示在设备上手工看。
-- **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义短语中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
+- **iOS、鸿蒙**：一样，自定义短语上是 **从自定义短语中删除**；密码框里不出菜单。App 的页面开着时键盘删了一个，在页面上再改别的，提示「刚在别处改过，再改一次」，不放回去。iPhone 没开「允许完全访问」时，点了只说「没开「允许完全访问」，键盘改不了自定义短语和常用词：在 App 里删」，词还在。
+- **共用**：Rust `a_phrase_and_a_common_word_are_deleted_from_the_held_candidate`、`no_line_takes_a_phrase_out_in_a_field_that_keeps_nothing`、`what_the_keyboard_deletes_goes_from_the_file_as_the_page_left_it_since`、`a_page_does_not_write_over_what_the_keyboard_deleted_since`。
+- **鸿蒙**：harness `CommonHarness/aHeldPhraseOrCommonWordIsDeletedFromItsList`；单测 `a_list_the_keyboard_deleted_from_is_read_again_in_the_app_and_the_keyboard`、`a_list_written_over_as_its_page_read_it_or_not_at_all`。
+- **iOS**：PanelsHarnessTests.testAHeldPhraseOrCommonWordIsDeletedFromItsList、FullAccessHarnessTests.testAListIsNotChangedWithoutFullAccess。
 
 ### WD-44 [P1] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉
 - **前提**：B0-设置；在 **词库与短语 → 常用词** 页加两行「木字旁 → 木、米」「米字旁 → 米、糸」（都打 mzp），常用词只有这两行。
@@ -645,8 +648,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-84 [P1] 鸿蒙、iPhone：存不下时，在键盘上屏蔽、固定的词，在 App 里加、删、屏蔽的词不说成做好了
 - **前提**：鸿蒙版或 iPhone 版，B0-设置；手机存储填到写不进（真机上用大文件填满）。
 - **操作**：打 n，长按第一个候选选 **屏蔽**、**确定屏蔽**，看提示和候选；打一个词上屏，看候选栏；iPhone 上再打一个词上屏，不再打字，马上收起键盘再点开；再打一个词上屏，接着打 ni，马上点地球键换到英文。鸿蒙再在 App 的 **设置 → 用户词库** 里加一个词，回去打几个字，再回那一页看。最后清出空间，再打几个字，看那个词还在不在。iPhone 再做一遍存得下的：清出空间后在 App 里往用户词库导入 `user-99k.txt`（99500 个词，见 WD-14o；超过 10 万的导不进），不等它导完就到别的应用里打一个词上屏，收起键盘；回到 App 等它说导入完成，再到那个应用点开键盘。回 App 时已经导完了，说明没赶上：在 **导入的词** 里撤掉这一批重做。
-- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，也没有 **撤销**：那个词还在候选里，清出空间后再屏蔽一次就成。固定、往后排、忘掉学到的一样。一次要记好几条（几个形近的词一起）、存到一半才满、又收不回来的，提示「没全存下：键盘重启后可能只做成一半，请腾出空间」（少见，不专门试）。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次；上屏后没再打字就收起的，再点开时说；点地球键换输入法时说的，换到英文后还留着，过几秒才收）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。iPhone 上导入时打的那个词，再点开键盘时不说「学到的词……存不下」：空间够，只是 App 正用着词库。
-- **JVM**：Rust `an_act_the_disk_refused_is_taken_back_and_can_be_tried_again`（撤销没存下时也说）、`what_a_menu_does_that_the_record_refuses_is_taken_back`、`unkept_learning_is_told_once`；填满存储那一步在设备上手工跑。
+- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，也没有 **撤销**：那个词还在候选里，清出空间后再屏蔽一次就成。固定、往后排、忘掉学到的、从自定义短语或常用词中删除一样。一次要记好几条（几个形近的词一起）、存到一半才满、又收不回来的，提示「没全存下：键盘重启后可能只做成一半，请腾出空间」（少见，不专门试）。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次；上屏后没再打字就收起的，再点开时说；点地球键换输入法时说的，换到英文后还留着，过几秒才收）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。iPhone 上导入时打的那个词，再点开键盘时不说「学到的词……存不下」：空间够，只是 App 正用着词库。
+- **JVM**：Rust `an_act_the_disk_refused_is_taken_back_and_can_be_tried_again`（撤销没存下时也说）、`what_a_menu_does_that_the_record_refuses_is_taken_back`、`unkept_learning_is_told_once`、`a_phrase_not_written_out_stays_and_is_said`、`a_file_that_does_not_read_or_is_a_later_versions_is_left_as_it_is`；填满存储那一步在设备上手工跑。
 - **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`the_engine_is_opened_anew_only_once_nothing_is_being_typed`、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）、testWordsNotSavedAreSaidAtTheNextField（没再打字就收起的，下一个框说）、testWhatMemoryAloneLearnedIsNotSaidToWantRoom（App 用着词库时打的词，不说存不下）。
 - **iOS**：BarUatHarnessTests.testWhatIsSaidOfTheWordsStaysThroughTheKey。

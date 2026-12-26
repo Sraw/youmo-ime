@@ -9,10 +9,11 @@ import { Box, KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { nineSliceCut } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
-import { SceneBarLook, keyStyle, windowScenes } from 'libyoumo_ohos.so';
+import { MenuLine, SceneBarLook, keyStyle, windowScenes } from 'libyoumo_ohos.so';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { Credit, creditsOf } from '../../../main/ets/common/Credits';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { COMMON_WORDS } from '../../../main/ets/common/CommonWords';
 import { PHRASES, phraseTyped } from '../../../main/ets/common/Phrases';
 import { AUTO_PAIRS, ENGLISH_AUTO_CAPS, SPACE_MOVES } from '../../../main/ets/common/Settings';
 
@@ -21,6 +22,14 @@ const LEFT = -1;
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
+}
+
+function filled(text: string): FakeField {
+  const field = new FakeField();
+  field.text = text;
+  field.start = text.length;
+  field.end = text.length;
+  return field;
 }
 
 function taps(h: KeyboardHarness, keys: string[]): void {
@@ -334,6 +343,69 @@ export default function commonHarnessTest() {
       }
       h.close();
       expect(seen.join()).assertEqual('true,false');
+    }));
+
+    // @Uat("WD-43")
+    it('aHeldPhraseOrCommonWordIsDeletedFromItsList', 0, async () => harnessCase('CommonHarness/aHeldPhraseOrCommonWordIsDeletedFromItsList', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      await h.put(PHRASES, 'dz,1=上海市\nyx,1=邮箱\n');
+      await h.put(COMMON_WORDS, "# youmo-common-words 1\n米字旁[mi'zi'pang]\t米\t糸\n");
+      h.switchField(new FakeField());
+      const seen: string[] = [];
+      const cases = [['dz', '上海市', '从自定义短语中删除'], ['mzp', '糸', '从常用词中删除']];
+      for (const c of cases) {
+        h.type(c[0]);
+        const at = Typing.shown.candidates.indexOf(c[1]);
+        const line = Typing.menu(at, c[1], false).find((l: MenuLine) => l.label === c[2]);
+        Typing.menuAct(present(line, c[2]).id);
+        h.settle();
+        seen.push(`${Typing.shown.said} ${Typing.shown.undoable} ${Typing.shown.candidates.includes(c[1])}`);
+        taps(h, Array.from(c[0]).map(() => 'backspace'));
+      }
+      const s = h.store().read();
+      // told the lists anew by the next field: still gone
+      h.switchField(new FakeField());
+      h.type('dz');
+      seen.push(`${Typing.shown.candidates.includes('上海市')}`);
+      h.close();
+      expect(seen.join()).assertEqual('已从自定义短语中删除「上海市」 false false,已从常用词中删除「糸」 false false,false');
+      expect(s.phrases).assertEqual('yx,1=邮箱\n');
+      expect(s.commonWords).assertEqual("# youmo-common-words 1\n米字旁[mi'zi'pang]\t米\n");
+    }));
+
+    // @Uat("PY-64")
+    it('aWordGoneBackToAndTypedAgainIsLearnedAsChosenThere', 0, async () => harnessCase('CommonHarness/aWordGoneBackToAndTypedAgainIsLearnedAsChosenThere', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const pick = (keys: string, word: string): void => {
+        h.type(keys);
+        const at = Typing.shown.candidates.indexOf(word);
+        expect(at >= 0).assertTrue();
+        Typing.pick(at, word);
+        h.settle();
+      };
+      const first = (): string => {
+        h.switchField(filled('他'));
+        h.type('dl');
+        const word = Typing.shown.candidates[0];
+        taps(h, ['backspace', 'backspace']);
+        return word;
+      };
+      const wrong = first();
+      expect(wrong !== '点了').assertTrue();
+      for (let i = 0; i < 2; i++) {
+        const field = filled('他');
+        h.switchField(field);
+        pick('dl', wrong);
+        pick('ma', '吗');
+        field.selectByRangeSync({ start: 1 + wrong.length, end: 1 + wrong.length });
+        h.settle();
+        taps(h, Array.from(wrong).map(() => 'backspace'));
+        pick('dianle', '点了');
+        expect(field.text).assertEqual('他点了吗');
+      }
+      const now = first();
+      h.close();
+      expect(now).assertEqual('点了');
     }));
 
     // @Uat("TB-444")

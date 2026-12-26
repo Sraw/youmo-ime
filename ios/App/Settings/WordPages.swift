@@ -22,17 +22,26 @@ struct TextPage {
 
     mutating func write(_ next: String) throws {
         guard let text else { throw TypingError.Failed(message: "没读出原来的，先不改") }
-        guard try file.read(in: container) == text else { throw TypingError.Failed(message: "刚在别处改过，再改一次") }
-        try file.write(next, in: container)
+        guard try put(next, over: text) else { throw TypingError.Failed(message: "刚在别处改过，再改一次") }
         self.text = next
+    }
+
+    /// Whether the file was still [was], and so written: under the lock the keyboard deletes from 自定义短语 and 常用词 under.
+    private func put(_ next: String, over was: String) throws -> Bool {
+        if file != .rareChars, let container {
+            let host = container.appendingPathComponent(WordText.home).path
+            return try ClipStore.change { try putList(host: host, common: file == .commonWords, was: was, text: next) }
+        }
+        guard try file.read(in: container) == was else { return false }
+        try file.write(next, in: container)
+        return true
     }
 
     /// The text before [undo]'s change written back: what is to be offered still and what to tell. Over that change's own
     /// text alone: the page may have read another's since.
     mutating func takeBack(_ undo: Undo) -> (undo: Undo?, problem: String?) {
         do {
-            guard try file.read(in: container) == undo.over else { return (nil, "没撤销：刚在别处改过") }
-            try file.write(undo.text, in: container)
+            guard let over = undo.over, try put(undo.text, over: over) else { return (nil, "没撤销：刚在别处改过") }
             text = undo.text
             return (nil, nil)
         } catch {
