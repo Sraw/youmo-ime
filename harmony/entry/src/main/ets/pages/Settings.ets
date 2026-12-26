@@ -1,4 +1,4 @@
-// The settings a test build has, under Android's names and defaults (docs/settings.md); the keyboard reads them at
+// The settings, under Android's names and defaults (docs/settings.md); the keyboard reads them at
 // the next field it opens on.
 import { common } from '@kit.AbilityKit';
 import { taskpool } from '@kit.ArkTS';

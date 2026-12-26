@@ -113,8 +113,7 @@ export const DRAWS_STROKES = 'StrokeFilter';
 export const DRAWS_NOTHING = 'Off';
 export const KEY_DRAWINGS: [string, string][] = [[DRAWS_GLIDE, '滑行输入'], [DRAWS_STROKES, '笔画/声调筛选'], [DRAWS_NOTHING, '关']];
 export const STROKE_LIFT = 'stroke_lift';
-// StrokeLift: how far in dp a stroke goes before it is no tap
-// youmo-board's StrokeLift has the numbers, in the pressed key's heights
+// how far a stroke goes before it is no tap: youmo-board's StrokeLift has the numbers, in the pressed key's heights
 export const STROKE_LIFTS: [string, string][] = [['High', '高（0.32 个键高）'], ['Medium', '中（0.48 个键高）'], ['Low', '低（0.8 个键高）']];
 export const STROKE_PLAIN_KEYS = 'stroke_plain_keys';
 export const SWIPE_GUARD_TYPING = 'swipe_guard_typing';
