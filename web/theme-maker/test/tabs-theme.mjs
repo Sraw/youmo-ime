@@ -89,7 +89,55 @@ export async function themed({ b, a, check, second, front, first, STORE, URLS, s
         await a.js(`document.getElementById('dark').click()`);
       }
     }
+    for (const width of [390, 360]) {
+      await b.send('Emulation.setDeviceMetricsOverride', { width, height: 780, deviceScaleFactor: 2, mobile: true });
+      await wait(300);
+      const row = await a.js(`(() => { const s = document.getElementById('env-theme'), w = s.offsetWidth; s.style.maxWidth = 'none'; const need = s.offsetWidth; s.style.maxWidth = ''; return [w, need, Math.max(...[...document.querySelectorAll('#env-bar > *')].map((e) => Math.ceil(e.getBoundingClientRect().right))), document.documentElement.scrollWidth]; })()`);
+      check(row[0] >= row[1] && row[2] <= width && row[3] <= width, width + ' px: 正在做的主题 whole, nothing past the edge: ' + row);
+      await shot(a, 'making-' + width);
+    }
     await b.send('Emulation.clearDeviceMetricsOverride');
+  });
+
+  await part('pictures of its own in the dark, and one that is its own cut', async () => {
+    // the canvas's top left corner, bare ground: the picture there
+    const corner = () => a.js(`[...document.getElementById('preview').getContext('2d').getImageData(1, 1, 1, 1).data].slice(0, 3).join()`);
+    const flat = (colour) => a.js(`(async () => { const c = new OffscreenCanvas(300, 200), g = c.getContext('2d'); g.fillStyle = '${colour}'; g.fillRect(0, 0, 300, 200); return btoa(String.fromCharCode(...new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()))); })()`);
+    const night = example('picture');
+    const at = night.indexOf('<picture'), end = night.indexOf('</picture>') + '</picture>'.length;
+    const own = (name, variant) => `<picture${variant} src="${name}"><cut orientation="portrait" file="${name}"/></picture>`;
+    const files = { 'day.png': await flat('#ff0000'), 'night.png': await flat('#0000ff') };
+    await put(a, night.slice(0, at) + own('day.png', '') + own('night.png', ' variant="dark"') + night.slice(end), { files });
+    await a.js(`window.dispatchEvent(new Event('focus'))`);
+    const red = await a.until(`document.getElementById('preview').getContext('2d').getImageData(1, 1, 1, 1).data[0] === 255`, 'the picture', 8000).then(() => true, () => false);
+    const seen = [await corner()];
+    for (let i = 0; i < 2; i++) { await a.js(`document.getElementById('dark').click()`); await wait(200); seen.push(await corner()); }
+    check(red && seen.join(' ') === '255,0,0 0,0,255 255,0,0', 'a picture that is its own cut drawn, the dark one\'s after 深色 and back: ' + seen.join(' '));
+  });
+
+  await part('a layout draft from before', async () => {
+    await put(a, mint);
+    const old = (theme) => a.js(`(async () => { const M = window.YoumoMaker, s = ${STORE.layout}, d = await M.draft(s); const env = { ...d.env, theme: '${theme}' }; delete env.chosen; await M.keepDraft(s, d.doc, env, [], { id: 'old-' + Math.random() }); })()`);
+    const restored = async () => { if (await a.from(LAYOUT) !== 'ask') throw new Error('not asked'); await a.js(`document.querySelector('#restore-panel button[value=restore]').click()`); await a.until(`!document.getElementById('main').inert`, 'restored'); await wait(800); return choice(); };
+    await old('material');
+    const material = await restored();
+    await old('nord');
+    const nord = await restored();
+    check(material === MAKING && nord === 'nord Nord 1', 'Material in a draft from before is no choice, another theme is: ' + material + ', ' + nord);
+    await choose('making');
+  });
+
+  await part('a read that fails', async () => {
+    await put(a, mint);
+    await a.js(`window.dispatchEvent(new Event('focus'))`);
+    await drawn(a, MINT.light, 'mint');
+    await put(a, mint.replace('value="#1aa37a"', 'value="#d02040"'));
+    // the files' record alone does not answer
+    await a.js(`(() => { const real = window.__get = IDBObjectStore.prototype.get; IDBObjectStore.prototype.get = function (k) { if (String(k).startsWith('draft-files')) throw new Error('试'); return real.call(this, k); }; window.dispatchEvent(new Event('focus')); })()`);
+    await wait(3500);
+    const held = await a.js(share(MINT.light)) > 5;
+    await a.js(`IDBObjectStore.prototype.get = window.__get; window.dispatchEvent(new Event('focus'))`);
+    check(held && await drawn(a, 'd02040', 'the colour since'), 'a draft that could not be read: the one before stays, read on the next look');
   });
 
   await part('another tab', async () => {
@@ -118,6 +166,7 @@ export async function themed({ b, a, check, second, front, first, STORE, URLS, s
       ['damaged', () => put(a, mint.slice(0, 900))],
       ['with files that are none', () => raw(`{ v: 4, doc: { xml: ${JSON.stringify(mint)}, layouts: 7 }, files: 'f', env: 3, at: Date.now(), id: 'x' }`)],
       ['too large', () => put(a, mint.replace('<colors>', '<!--' + 'x'.repeat(LIMIT) + '--><colors>'))],
+      ['with too many bytes of files', () => a.js(`(async () => { const M = window.YoumoMaker, big = new Uint8Array(${23 * 1048576}); if (!await M.keepDraft(${STORE.theme}, M.doc(${JSON.stringify(mint)}, { 'a.bin': big, 'b.bin': big, 'c.bin': big }), M.ENV, [], { id: 'big' })) throw new Error('no draft'); })()`)],
       ['of a later page', () => raw(`{ v: 9, doc: { xml: 5 }, at: Date.now() }`)],
       ['dropped', () => a.js(`window.YoumoMaker.dropDraft(${STORE.theme})`)],
     ]) {
@@ -127,7 +176,7 @@ export async function themed({ b, a, check, second, front, first, STORE, URLS, s
       await write();
       await a.js(`window.dispatchEvent(new Event('focus'))`);
       await a.until(`document.getElementById('env-theme').value === 'material' || ${what === 'with files that are none'}`, what, 8000).catch(() => {});
-      await wait(300);
+      await wait(1500);
       const now = await choice();
       const fits = what === 'with files that are none' ? now === DEFAULT || now === MAKING : now === DEFAULT;
       check(was && fits && await a.js(`!document.getElementById('preview-stage').matches('.stale, .empty')`) && await a.source() === before, 'the theme\'s draft ' + what + ': ' + now + ', the layout as it was');

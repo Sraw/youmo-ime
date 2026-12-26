@@ -577,8 +577,10 @@ when a tab is pressed is in the draft or asked about, and what opens on coming b
 
 The layout page's preview offers the theme maker's draft (正在做的主题, `making` in `src/layout/ui.js`), its choice until another is made; it only reads that draft.
 - The kept choice is `making` also while there is no draft that draws; the default theme is drawn and shown then. So a theme begun later is taken up, and nothing is asked.
+  A draft's environment says `chosen`; one without it is from before this choice was there, and its Material is read as `making`.
 - The layout does not wait for it: a draft that is damaged, past the format's sizes or never answered leaves the default theme.
 - It is read as the page opens and on coming back to the window, by the draft's id (`draftHead`), and again a second later: the other page writes as it is hidden.
+  A read that fails leaves what is shown and is asked again on the next look.
 - The theme's `<layout>`s are not given to the engine. Its picture is laid under the bar and the keys as one, as the app has it, though this page draws no bar.
 `test/tabs-theme.mjs` (run by `tabs-smoke.mjs`) holds this.
 

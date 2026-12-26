@@ -20,7 +20,8 @@
   // not one of E.themes(), so a draft kept with it restores the default
   const OPENED = 'opened';
   const MAKING = 'making'; // the theme maker's draft, the default theme where there is none
-  const newEnv = () => Object.assign({}, LM.ENV, { theme: MAKING });
+  // `chosen`: a draft without it is from before 正在做的主题, its Material never told from a choice
+  const newEnv = () => Object.assign({}, LM.ENV, { theme: MAKING, chosen: true });
 
   let FORMAT = null; // the engine's layoutFormat()
   let history = null; // a document: M.doc(the layout's text)
@@ -498,9 +499,10 @@
     const p = own.theme.info(env.dark).picture;
     const cut = p && own.images[D.cutOf(p, LM.shape(E, env).landscape)];
     if (!cut) return null;
+    if (!own.pictures.has(cut.image)) own.pictures.set(cut.image, new Map());
     const { width, height } = shown.scene;
     const above = E.buildBar(themeOf(LM.ENV.theme), LM.envJson(E, env), E.fixedMeasurer()).scene.height;
-    return D.pictureAt(D.picture(p, cut.image, width, height + above, env.density, own.pictures), 0, above, width, height);
+    return D.pictureAt(D.picture(p, cut.image, width, height + above, env.density, own.pictures.get(cut.image)), 0, above, width, height);
   }
 
   function paintShown() {
@@ -1364,10 +1366,9 @@
     return true;
   }
 
-  // the draft as it is now, null for none that draws: a draft is no file checked on opening, so its sizes are looked at here
-  async function draftTheme() {
+  // null for a draft that does not draw: it is no file checked on opening, so its sizes are looked at here
+  async function draftTheme(d) {
     try {
-      const { doc: d } = await M.draft(themeStore);
       const { themeXmlBytes, totalBytes } = TFORMAT.limits;
       if (new Blob([d.xml]).size > themeXmlBytes || Object.values(d.files).reduce((n, b) => n + b.length, 0) > totalBytes) return null;
       const r = E.readTheme(d.xml, null, null);
@@ -1384,14 +1385,16 @@
     if (!themeStore) return;
     const mine = ++looking;
     let key;
+    let kept = null;
     try {
       const head = await M.draftHead(themeStore);
       key = head && head.key;
+      if (mine !== looking || key === makingKey) return;
+      kept = key && await M.firstDraft(themeStore);
     } catch (e) {
-      return; // not answered: what is here stays
+      return; // not answered: what is here stays, and the next look asks again
     }
-    if (mine !== looking || key === makingKey) return;
-    const next = key && await draftTheme();
+    const next = kept && await draftTheme(kept.doc);
     if (mine !== looking) return letGo(next);
     letGo(making);
     [making, makingKey] = [next, key];
@@ -1693,7 +1696,8 @@
       unread = true;
     }
     const restore = (from) => {
-      env = LM.restoreEnv(from, [...E.themes(), MAKING]);
+      env = Object.assign(LM.restoreEnv(from, [...E.themes(), MAKING]), { chosen: true });
+      if (from && !from.chosen && from.theme === LM.ENV.theme) env.theme = MAKING;
       fillEnv();
       const read = M.oldGroupFaces(kept.doc.xml);
       const d = M.doc(read.xml);
