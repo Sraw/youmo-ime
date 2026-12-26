@@ -127,7 +127,7 @@
     keeping = null;
     if (!history || !(edited || all)) return;
     // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
-    const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
+    const uncut = crops.uncut();
     const doc = history.current;
     const id = writing = T.writing();
     written = (store ? M.keepDraft(store, doc, env, uncut, { id, leaving }) : Promise.resolve(false)).then((ok) => {
@@ -140,99 +140,20 @@
     });
   }
 
-  // the crops let go and not in the theme yet (a big picture takes a while): what is saved or undone waits for them
-  const crops = new Map();
-  let cropping = null; // the run working through them: whether each was cut
-  const CROP_MS = 15000; // a decode may never end
-  const cropKey = (c) => c.orientation + '|' + (c.variant || '');
   const backgroundOps = () => PANELS.find((p) => p.id === 'background').ops;
-  // the picture it was made on is still the one there
-  function cropFits(c) {
-    const p = themeNow() === c.theme && F.picture(history.current.xml, c.variant);
-    return !!p && p.src === c.src && history.current.files[c.src] === c.bytes;
-  }
-  /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
-  function crop(c, ms, done) {
-    const key = cropKey(c);
-    if (crops.has(key)) {
-      clearTimeout(crops.get(key).timer);
-      edited = true; // the draft has it, a restored one's too: written without it
-    }
-    crops.delete(key);
-    const p = F.picture(history.current.xml, c.variant);
-    const was = p && p.cuts[c.orientation] && p.cuts[c.orientation].rect;
-    if (was && c.rect.every((v, i) => Math.abs(v - was[i]) < 0.5)) { keep(); return; }
-    const it = Object.assign({ theme: themeNow(), done, timer: 0 }, c);
-    if (!cropFits(it)) return;
-    crops.set(key, it);
-    edited = true;
-    keepNow();
-    if (ms) it.timer = setTimeout(() => { it.timer = 0; cropping ||= cropAll(); }, ms);
-    else cropping ||= cropAll();
-  }
-  /** A restored draft's crops cut now. Its record has them till they are over, so it is not written here. */
-  function cropAgain(list) {
-    for (const c of list) {
-      const it = Object.assign({}, c, { theme: themeNow(), bytes: history.current.files[c.src], timer: 0, done: () => {}, lost: '上次的裁切没用上，再拖一下' });
-      if (cropFits(it)) crops.set(cropKey(it), it);
-    }
-    if (crops.size) cropping ||= cropAll();
-  }
-  async function cropAll() {
-    let all = true;
-    try {
-      await null;
-      for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
-        const [key, c] = next;
-        let made = null;
-        let limit = 0;
-        try {
-          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { c.stop = ok; limit = setTimeout(ok, CROP_MS, null); })]);
-        } catch (e) {
-          // said below, as one that never ends
-        }
-        clearTimeout(limit);
-        if (crops.get(key) !== c) continue; // let go again meanwhile
-        crops.delete(key);
-        c.done();
-        keep();
-        if (!cropFits(c)) continue;
-        if (made) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
-        else {
-          all = false;
-          toast(c.lost || '裁切没用上，框放回了原处，再拖一下');
-          if (tab === 'background') rebuildSoon(); // the box as the theme has it
-        }
-      }
-    } finally {
-      cropping = null;
-    }
-    return all;
-  }
-  /** The crops let go waited for; false where one could not be cut. */
-  async function cropsDone() {
-    for (const [key, c] of crops) {
-      if (cropFits(c)) continue;
-      // another theme's or picture's since: not waited for
-      clearTimeout(c.timer);
-      crops.delete(key);
-      c.done();
-      if (c.stop) c.stop(null);
-    }
-    if (!crops.size) return true;
-    for (const c of crops.values()) {
-      clearTimeout(c.timer);
-      c.timer = 0;
-    }
-    const words = '正在裁切…';
-    const slow = setTimeout(() => toast(words, 60000), 300);
-    try {
-      return await (cropping ||= cropAll());
-    } finally {
-      clearTimeout(slow);
-      if ($('toast').textContent === words) $('toast').classList.remove('on');
-    }
-  }
+  const crops = window.YoumoCrops.queue({
+    theme: () => themeNow(),
+    picture: (variant) => F.picture(history.current.xml, variant),
+    bytes: (src) => history.current.files[src],
+    cut: (bytes, rect) => cutOf(bytes, rect),
+    put: (c, made) => api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant)),
+    edited: () => { edited = true; },
+    keep,
+    keepNow: () => keepNow(),
+    undrawn: () => { if (tab === 'background') rebuildSoon(); },
+    toast: (...said) => toast(...said),
+    untoast: (words) => { if ($('toast').textContent === words) $('toast').classList.remove('on'); },
+  });
 
   T.page({
     toast,
@@ -1483,7 +1404,7 @@
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     fitImage: T.during(fitImage),
-    crop,
+    crop: crops.add,
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
       const input = $('any-input');
@@ -1596,7 +1517,7 @@
   async function saveNow() {
     typed();
     const theme = themeNow();
-    const cut = await cropsDone();
+    const cut = await crops.done();
     if (themeNow() !== theme) {
       toast('换了主题，刚才点的保存没有做：要存现在这个，再点「保存」');
       return;
@@ -1881,7 +1802,7 @@
       typed();
       const theme = history && themeNow();
       // another theme opened during the wait: the step was not for it
-      if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
+      if (crops.waiting() && (!(await crops.done()) || themeNow() !== theme)) return;
       if (history && history[can]) { history[act](); edited = true; changed(true); }
     };
     $('undo').addEventListener('click', () => step('canUndo', 'undo'));
@@ -2014,7 +1935,7 @@
       history = new M.History(kept.doc);
       [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
       T.takenUp(kept);
-      cropAgain(kept.crops);
+      crops.again(kept.crops);
       await changed(true);
     };
     const unrestored = () => {
