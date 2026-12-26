@@ -97,9 +97,9 @@ env's text, its maps written in one order: whatever else the keys come to be dra
 in the env's marks; as it turns only those keys are changed (`turnCorners`), on HarmonyOS in place, so the kept ones go then. Memory
 running short drops them, the password's number row's too; HarmonyOS lets them go with their theme or layout as well. On the iPhone `SceneView.atOnce` builds once for several settings (a field's start, another input method, an
 engine's reply): in it the scene is still the last one. On HarmonyOS a press draws its own key alone (`KeyNode.drawnIn`, as far as
-any of its faces reaches), all of them where the theme moves pressed keys or the key is no longer in the scene. Short of memory, HarmonyOS's keyboard lets go of its engine too
-while no field is typed into (`Typing.restEngine`): the next field opens another. A theme's still picture is kept at the keyboard's size, the
-decoded original 3 s (`ThemeFiles.restOriginals`).
+any of its faces reaches), all of them where the theme moves it, its press ends other keys' fades or it is no longer in the scene. Short of memory, HarmonyOS's keyboard lets go of its engine too
+while no field is typed into (`Typing.restEngine`): the next field opens another. A theme's still picture is kept at the last three
+sizes asked for (the keys', the bar's, the side area's), the decoded original 3 s (`ThemeFiles.restOriginal`).
 
 ## Processes and threads
 

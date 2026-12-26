@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { Box, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
+import { KEY_MOTION } from '../../../main/ets/ime/KeyPressMotion';
+import { Box, KeyNode, KeyTime, Lacking, PressMotion } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
-import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase, present } from './Strict';
+import { KeyboardHarness, realWait } from './KeyboardHarness';
+import { afterCase, harnessCase, present } from './Strict';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_KEYS, PAGE_WIDTH } from './PageKeys';
 import { KeyboardStyle, STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { preferences } from '@kit.ArkData';
@@ -611,6 +612,29 @@ export default function keyboardActsTest() {
       // the build drew it down
       expect(built.length).assertEqual(0);
       expect(after.length === 1 && after[0] === undefined).assertTrue();
+    }));
+    it('aPressThatEndsAnotherKeysFadeDrawsThemAll', 0, async () => harnessCase('KeyboardActs/aPressThatEndsAnotherKeysFadeDrawsThemAll', async () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      afterCase(() => KEY_MOTION.clear());
+      const press = (id: string, n: number): (Box | undefined)[] => {
+        h.acts.keyAct(h.key(id), { key: 1, kind: 'pressed', x: 0, y: 0, n: n, text: '' });
+        h.acts.acted();
+        return h.view.draws.splice(0);
+      };
+      // a theme that moves some keys only
+      const moves = new PressMotion();
+      moves.fade = new KeyTime(600, 'linear');
+      moves.scale = 0.85;
+      h.key('a').press = moves;
+      // a press soon after another case's has no fade
+      await realWait(650);
+      press('a', 1);
+      press('a', 0);
+      const ends = press('q', 1);
+      const alone = press('q', 0);
+      h.close();
+      expect(ends.length === 1 && ends[0] === undefined).assertTrue();
+      expect(alone.length === 1 && alone[0] !== undefined).assertTrue();
     }));
     it('anotherInputMethodIsBuiltOnceWithItsCapitals', 0, async () => harnessCase('KeyboardActs/anotherInputMethodIsBuiltOnceWithItsCapitals', () => {
       const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);

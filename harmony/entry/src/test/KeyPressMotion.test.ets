@@ -46,8 +46,8 @@ export default function keyPressMotionTest() {
       const e = key('e');
       const s = new KeyPressMotion(false);
       s.pressed(w, true, true, 10000);
-      s.pressed(w, false, true, 10100);
-      s.pressed(e, true, true, 10300);
+      expect(s.pressed(w, false, true, 10100)).assertFalse();
+      expect(s.pressed(e, true, true, 10300)).assertTrue();
       const at = s.at(e, 10300)!;
       expect(at.scale).assertEqual(0.85);
       expect(at.sink).assertEqual(4);

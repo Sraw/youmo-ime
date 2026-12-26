@@ -871,7 +871,9 @@ export class KeyboardActs {
     const first = this.firstOf(key);
     switch (act.kind) {
       case 'pressed':
-        KEY_MOTION.pressed(key, act.n === 1, KEY_EFFECTS.on(Typing.settingsNow().fx), Date.now());
+        if (KEY_MOTION.pressed(key, act.n === 1, KEY_EFFECTS.on(Typing.settingsNow().fx), Date.now())) {
+          this.stale = true;
+        }
         if (act.n === 1) {
           this.pressed.set(act.key, key);
           this.downAt.set(key.id, nowMs());
@@ -1179,7 +1181,7 @@ export class KeyboardActs {
     this.staleAt = [];
   }
 
-  // the key alone is drawn again; all of them where its motion ends others' (endFades), or it is a scene's since gone
+  // the key alone is drawn again; all of them where the theme moves it, or it is a scene's since gone
   private pressDrawn(key: KeyNode): void {
     if (key.press !== undefined || !(this.scene?.keys.includes(key) ?? false)) {
       this.stale = true;

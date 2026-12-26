@@ -82,12 +82,14 @@ export class KeyPressMotion {
     this.framed = framed;
   }
 
-  /** [k] pressed ([on]) or let go at [now] (ms); [allowed]: the switch's answer. Any press counts for the next's speed. */
-  pressed(k: KeyNode, on: boolean, allowed: boolean, now: number): void {
+  /** [k] pressed ([on]) or let go at [now] (ms); [allowed]: the switch's answer. Any press counts for the next's speed.
+   *  Whether it ended other keys' fades, which are then to be drawn again. */
+  pressed(k: KeyNode, on: boolean, allowed: boolean, now: number): boolean {
     const motion: PressMotion | undefined = k.press;
     let m = this.moving.get(keyOf(k));
+    let ended = false;
     if (on) {
-      this.endFades(keyOf(k), now);
+      ended = this.endFades(keyOf(k), now);
       const fast = now - this.lastDown < (motion?.fade?.ms ?? 0);
       this.lastDown = now;
       if (m !== undefined) {
@@ -100,7 +102,7 @@ export class KeyPressMotion {
     }
     if (motion === undefined || m === undefined || !allowed) {
       this.moving.delete(keyOf(k));
-      return;
+      return ended;
     }
     m.bounds = k.bounds;
     m.reach = k.reach();
@@ -117,6 +119,7 @@ export class KeyPressMotion {
       this.change(m, t, now, m.scale, m.sink, 1, 0);
     }
     this.run();
+    return ended;
   }
 
   /** [k]'s pressed face where it is at [now], none where it has no motion (or the switch is off). */
@@ -179,13 +182,16 @@ export class KeyPressMotion {
   }
 
   // a new press ends the other keys' fades at once, as Android's endFades
-  private endFades(pressed: string, now: number): void {
+  private endFades(pressed: string, now: number): boolean {
+    let ended = false;
     this.moving.forEach((m: Moving, key: string) => {
       if (key !== pressed && m.releasing) {
         this.runs(m, now);
         this.done(m);
+        ended = true;
       }
     });
+    return ended;
   }
 
   private run(): void {
