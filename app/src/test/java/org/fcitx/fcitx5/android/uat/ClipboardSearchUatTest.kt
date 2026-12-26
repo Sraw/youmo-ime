@@ -478,11 +478,13 @@ class ClipboardSearchUatTest {
     fun aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard() {
         h.start()
         readings()
+        // the second letter leaves one of them: its results are told from those before
+        h.copied("公行")
         h.copied("公园")
         h.clipboard("公园")
         openSearch()
         type("g")
-        found("one", listOf("公园"))
+        found("both", listOf("公园", "公行"))
         fun openAfter(leave: () -> Unit): Boolean {
             result("公园").performLongClick()
             h.idle()
@@ -494,13 +496,13 @@ class ClipboardSearchUatTest {
             return menu.isShowing
         }
         val typed = openAfter { type("y") }
-        found("still", listOf("公园"))
+        found("one", listOf("公园"))
         val hidden = openAfter { h.hide() }
         h.restart()
         h.clipboard("公园")
         openSearch()
         type("g")
-        found("again", listOf("公园"))
+        found("again", listOf("公园", "公行"))
         val closed = openAfter { h.tap(h.described(s(R.string.clipboard_search))) }
         assertEquals("still up after a letter, the keys hidden, the search closed", listOf(false, false, false), listOf(typed, hidden, closed))
     }
