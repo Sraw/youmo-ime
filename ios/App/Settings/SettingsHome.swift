@@ -194,14 +194,16 @@ struct SettingsPage: View {
     @State private var source: ThemeSource?
     // 自己调's sliders while they are dragged
     @State private var tried: [LevelWrite]?
-    @State private var rows = SettingsPage.read()
+    @State private var rows = SettingsPage.read([])
     @State private var picks = 0
     // 辅助码's schemes the text pack has no table for: shown, not taken
     @State private var auxLacking: [String] = []
     @State private var needsPack = false
 
-    private static func read() -> [String: SettingRow] {
-        settingRows(stored: SettingValues.stored(), facts: [])
+    private static func read(_ sections: [SettingSection]) -> [String: SettingRow] {
+        // the user's layouts are read for it: only where a row goes by it
+        let split = sections.contains { $0.items.contains { $0.id == SizeStyle.dockKey } }
+        return settingRows(stored: SettingValues.stored(), facts: split ? KeyboardStyleRow.facts : [])
     }
 
     private var sizeStyle: SizeStyle { SizeStyle(Shared.settings) }
@@ -251,7 +253,7 @@ struct SettingsPage: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            rows = Self.read()
+            rows = Self.read(sections)
             if rows["AuxCode"] != nil { auxLacking = packAuxCodesLacking(path: Shared.pack?.path ?? "") }
         }
         .alert("这份码表需要文字包 v5", isPresented: $needsPack) { Button("好", role: .cancel) {} }
@@ -270,13 +272,13 @@ struct SettingsPage: View {
         for w in writes {
             if let v = w.value { SettingValues.put(w.key, v) } else { Shared.settings?.removeObject(forKey: w.key) }
         }
-        rows = Self.read()
+        rows = Self.read(sections)
         picks += 1
     }
 
     private func put(_ key: String, _ value: SettingValue) {
         SettingValues.put(key, value)
-        rows = Self.read()
+        rows = Self.read(sections)
         picks += 1
     }
 

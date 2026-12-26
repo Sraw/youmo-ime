@@ -881,7 +881,7 @@
 - **预期**：九键时都是 ⌫ 在最上，26 键时都是 ↑、↓、⌫、⏎。
 - **JVM**：`ExpandedBackspaceUatTest.floatingAndOneHandedAlike`、`ExpandedBackspaceUatTest.turnedAlike`（851 dp 横屏、不分体）、`ExpandedBackspaceUatTest.splitAlike`（横屏分体）；设备上横屏看 KB-136。
 - **鸿蒙**：`BoardsHarness.sideAlikeInEveryStyle`（单手的宽度、横屏、分体、悬浮的键盘各建一次）；页面里的样子手工看。
-- **iOS**：`NineColumnHarnessTests.testTheSideOneHanded`；iPhone 没有悬浮和分体，横屏手工看。
+- **iOS**：`NineColumnHarnessTests.testTheSideOneHanded`；iPhone 没有悬浮，横屏、分体手工看。
 
 ### KB-135 [P2] 自己做的布局：看它的 ⌫ 在哪一行
 - **前提**：B0；导入一个从九键改的布局，把 ⌫ 和 0 换了位置（⌫ 到第三行），设成拼音的键盘。

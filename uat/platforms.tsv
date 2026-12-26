@@ -22,7 +22,8 @@ harmony,ios	KB-53 TB-90	没有接系统的自动填充
 harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-406）
 harmony,ios	PR-07 PR-54	认不出无痕的框
 harmony	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
-ios	LS-58 LS-59	还没做（P111）：横屏时键盘铺到刘海下面
+ios	LS-46	iPhone 横过来都宽过 600，没有这么窄的横屏
+ios	LS-58 LS-59	横屏时系统给键盘留的地方在刘海旁边，铺不过去
 harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-59 VO-67 WD-58 WD-59	还没做（P81）：改错后问要不要记住
 ios	WD-58 WD-59	没有语音输入，也就没有「改错后问要不要记住」
@@ -36,8 +37,8 @@ ios	VO-*	没有语音输入：键盘扩展用不了麦克风
 ios	ST-69 ST-119 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
 ios	HK-* KB-131	没有实体键盘：键盘扩展收不到它的按键
 ios	AX-13 HW-* LC-35 ST-122 ST-123 ST-124 TB-67	没有手写
-ios	LC-18 LS-40 LS-45 LS-67 MN-03 MN-10 MN-11 MN-12 MN-13 TB-22 TB-23 TB-24 TB-32 TB-34 TB-35 TB-36 TB-37 TB-39 TB-53 TB-58 TB-59 TB-60 TB-62 TB-63 TB-91 TB-371	没有悬浮键盘
-ios	LS-01 LS-03 LS-04 LS-05 LS-09 LS-10 LS-13 LS-14 LS-15 LS-16 LS-17 LS-18 LS-19 LS-20 LS-22 LS-23 LS-24a LS-25 LS-29 LS-33 LS-34 LS-35 LS-36 LS-37 LS-38 LS-39 LS-42 LS-43 LS-44 LS-46 LS-49 LS-54 LS-60 LS-61 LS-62 LS-63 LS-64 LS-65 LS-66 LS-69 LS-70 LS-71 LS-72 LS-78 LS-83 LS-84 LS-85 LS-86 LS-87 LS-88 ST-180	还没做（P111）：横屏分成两半和数字侧区；没有折叠屏和平板
+ios	LC-18 LS-40 LS-42 LS-45 LS-67 MN-03 MN-10 MN-11 MN-12 MN-13 TB-22 TB-23 TB-24 TB-32 TB-34 TB-35 TB-36 TB-37 TB-39 TB-53 TB-58 TB-59 TB-60 TB-62 TB-63 TB-91 TB-371	没有悬浮键盘
+ios	LS-33 LS-34 LS-35 LS-36 LS-37 LS-38 LS-44 LS-49 LS-61 LS-62 LS-72 LS-78	没有折叠屏和平板
 ios	MN-34 MN-37 MN-38 MN-39 MN-40	宠物不站到键盘上面，只在候选栏一头
 ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-33 LC-34 PY-122 PY-123 PY-132 SP-61 ST-48 ST-49 ST-50 ST-117 ST-118	键盘画不到自己上面，编码行没有「浮在上方」和「输入框里」
 ios	KB-69 KB-85 KB-116 KB-118 KB-395 TB-451	输入法不能选文字
@@ -69,6 +70,7 @@ ios	ST-653	键盘打不开 App 的页面，对话框不会被换掉
 ios	PR-144	导入资源包和恢复备份各做各的，都不重启 App，不用等
 android	PR-147	iPhone、鸿蒙自己的用例，安卓一直这样
 android,harmony	AX-43	iPhone 自己的用例
+android,harmony	LS-90	iPhone 自己的用例；安卓的刘海见 LS-58、LS-59
 android,harmony	TB-480 TB-481 TB-483 TB-485	iPhone 自己的用例；安卓、鸿蒙的候选栏和提示见 PY-175 一类用例
 android	TB-482	鸿蒙、iPhone 自己的用例：安卓的引擎列候选时就问字体
 android,ios	TB-484	鸿蒙自己的用例；安卓、iPhone 的「编辑菜单」见各自的键盘用例

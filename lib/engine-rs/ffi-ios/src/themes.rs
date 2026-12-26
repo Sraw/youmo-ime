@@ -10,14 +10,10 @@ use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
 
-const SHOWS: t::said::Shows = t::said::Shows {
-    keyboard: "iPhone 键盘",
-    picture: false,
-    sounds: true,
-    pet: true,
-    effects: true,
-    no_boards: &["wide-pad", "wide-columns"],
-};
+const SHOWS: t::said::Shows =
+    t::said::Shows {
+        keyboard: "iPhone 键盘", picture: false, sounds: true, pet: true, effects: true, no_boards: &[]
+    };
 
 /// An image's pixels, RGBA, not premultiplied, row by row.
 #[derive(uniffi::Record)]

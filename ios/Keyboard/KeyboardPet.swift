@@ -255,7 +255,9 @@ final class PetView: UIView {
         (words.origin.y, words.size.height) = (barFrame.minY, barFrame.height)
         if looks.barRoom > 0 { words.size.width -= CGFloat(looks.barRoom) / s }
         let landscape = (window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false
-        let p = pet.place(keys: px(keys.convert(keys.bounds, to: self).inset(by: hands)), words: px(words), bar: px(barFrame),
+        // docked by a split the keys' view is as narrow already
+        let room = (keys.split ?? keys).convert((keys.split ?? keys).bounds, to: self).inset(by: hands)
+        let p = pet.place(keys: px(room), words: px(words), bar: px(barFrame),
                           slot: Int32((bar.endSlot * s).rounded()), landscape: landscape)
         placed = p
         if looks.drags {

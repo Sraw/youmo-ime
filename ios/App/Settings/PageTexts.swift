@@ -94,10 +94,16 @@ extension SettingTexts {
                 ])),
                 SettingItem(id: "candidate_first_block", title: "首选加底色", summary: "打字时，按空格会上屏的那个候选垫一块浅底色"),
             ]),
-            // an iOS keyboard does not float, and its letters do not split yet
-            SettingSection(title: "单手", items: [
+            // an iOS keyboard does not float
+            SettingSection(title: "分体和单手", items: [
                 SettingItem(id: "keyboard_style_portrait_list", title: "竖屏键盘样式", look: .style(key: "keyboard_style_portrait")),
                 SettingItem(id: "keyboard_style_landscape_list", title: "横屏键盘样式", look: .style(key: "keyboard_style_landscape")),
+                SettingItem(id: "board_styles_page", title: "每个键盘单独设置", summary: "26 键、九键这些各选普通或分体，不跟总的样式",
+                            look: .link { AnyView(BoardStylesView()) }),
+                SettingItem(id: "split_dock", title: "分体时其他面板",
+                            look: .plain(names: [("Right", "靠右"), ("Left", "靠左"), ("Full", "铺满")])),
+                SettingItem(id: "wide_side", title: "宽屏时窄键盘旁边",
+                            look: .plain(names: [("Pad", "数字侧区"), ("Columns", "两侧符号栏（键盘居中）"), ("None", "空着")])),
             ]),
             SettingSection(title: "按键样式", items: [
                 SettingItem(id: "key_border_choice", title: "按键边框",

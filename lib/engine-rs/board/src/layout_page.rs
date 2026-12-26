@@ -9,10 +9,11 @@ use std::collections::BTreeMap;
 
 use youmo_engine::runtime::im;
 use youmo_scene::layout::check::{self, Finding, Report};
-use youmo_scene::layout::model::Layout;
+use youmo_scene::layout::model::{Layout, OnSplit};
 use youmo_scene::layout::user;
 use youmo_scene::theme::Theme;
 
+use crate::board_styles::BOARDS;
 use crate::custom_layouts::{self, Installed, MAX_LAYOUTS, SHOWN, Verdict, valid_id};
 use crate::file_gestures;
 use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE, im_of, slot};
@@ -740,6 +741,56 @@ impl<'a> Page<'a> {
         }
         puts
     }
+}
+
+/// A letter keyboard of 每个键盘单独设置: `board` its id in `board_styles`; `splits`: false for one that takes no split.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StyleBoard {
+    pub board: String,
+    pub name: String,
+    pub splits: bool,
+}
+
+/// [BOARDS] as the page names them.
+const BOARD_NAMES: [&str; 8] = ["26 键", "九键", "14 键", "18 键", "乱序17", "笔画", "注音全键盘", "注音九键"];
+
+impl Page<'_> {
+    /// The app's boards, then the user's layouts an input method has, those typed on by [methods] marked. One that does
+    /// not read is drawn as its base, by whose own style it goes meanwhile.
+    pub fn style_boards(&self, methods: &[String]) -> Vec<StyleBoard> {
+        let used: Vec<String> = methods.iter().map(|im| self.style_board(im)).collect();
+        let named =
+            |id: &str, name: String| if used.iter().any(|u| u == id) { format!("{name}（在用）") } else { name };
+        let app = BOARDS.iter().zip(BOARD_NAMES);
+        let app = app.map(|(id, n)| StyleBoard { board: id.to_string(), name: named(id, n.into()), splits: true });
+        let has = |id: &String| {
+            used.contains(id)
+                || SLOTS.iter().any(|s| self.offered.of(s).contains(id) || self.chosen.layout_of(im_of(s)) == Some(id))
+        };
+        let own = self.entries.iter().filter(|e| has(&e.id)).filter_map(|e| {
+            let splits = drawn(e)?.on_split != OnSplit::None;
+            let name = named(&e.id, format!("{}（自定义）", e.name()));
+            Some(StyleBoard { board: e.id.clone(), name, splits })
+        });
+        app.chain(own).collect()
+    }
+
+    // [im]'s keyboard by its id in `board_styles`
+    fn style_board(&self, im: &str) -> String {
+        let shown = im_keyboards::shown(im, &self.chosen, &self.scheme, false);
+        let own = shown.custom.filter(|c| self.here.types(slot(im), c, &self.scheme));
+        own.map_or_else(|| shown.layout.board().into(), |c| c.id.clone())
+    }
+
+    /// The ids of the user's layouts that take a split.
+    pub fn splitting(&self) -> Vec<&str> {
+        let splits = |e: &&Entry| drawn(e).is_some_and(|l| l.on_split != OnSplit::None);
+        self.entries.iter().filter(splits).map(|e| e.id.as_str()).collect()
+    }
+}
+
+fn drawn(e: &Entry) -> Option<&Layout> {
+    e.layout.as_ref().filter(|_| e.problems.is_empty())
 }
 
 fn action(panel: Option<Panel>, own: bool) -> &'static str {

@@ -491,3 +491,26 @@ fn a_nine_key_layout_of_the_users_is_the_nine_keys() {
     assert_eq!((named(&own), named(&nine(&[]))), ("PinyinNine".into(), "Text".into()));
     assert!(!nine(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "azerty")]).nine_drawn(im::PINYIN));
 }
+
+#[test]
+fn every_letter_keyboard_goes_by_a_style_of_its_own() {
+    let mut set = settings(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "azerty")]);
+    let none =
+        example("azerty").replace("on-split=\"split\"", "on-split=\"none\"").replace("id=\"azerty\"", "id=\"whole\"");
+    let entries = || vec![entry("azerty", &example("azerty")), entry("whole", &none), entry("broken", "<keyboard")];
+    let p = page(entries(), &set);
+    let methods = [im::PINYIN, im::STROKE].map(String::from);
+    let of = |p: &Page| -> Vec<(String, String, bool)> {
+        p.style_boards(&methods).into_iter().map(|b| (b.board, b.name, b.splits)).collect()
+    };
+    let shown = of(&p);
+    assert_eq!(shown.iter().map(|b| b.0.as_str()).take(8).collect::<Vec<_>>(), youmo_board::board_styles::BOARDS);
+    assert_eq!((shown[0].1.as_str(), shown[5].1.as_str()), ("26 键", "笔画（在用）"));
+    let name = p.entry("azerty").unwrap().name();
+    assert_eq!(shown[8..], [("azerty".into(), format!("{name}（自定义）（在用）"), true)], "whole: no method has it");
+    assert_eq!(p.splitting(), ["azerty"], "neither one that takes no split nor one that does not read");
+    set.insert("english_keyboard_layout".into(), "whole".into());
+    set.insert("english_keyboard".into(), "Custom".into());
+    let shown = of(&page(entries(), &set));
+    assert!(shown.iter().any(|b| b.0 == "whole" && !b.2), "{shown:?}");
+}

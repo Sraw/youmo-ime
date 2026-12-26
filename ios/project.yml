@@ -77,6 +77,12 @@ targetTemplates:
       - path: ../lib/keyboard-scene/src/commonMain/layouts/number-row.xml
         buildPhase: resources
         group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/wide-pad.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/wide-columns.xml
+        buildPhase: resources
+        group: Scene
       - path: ../web/theme-maker/generated/youmo-engine-icons.json
         buildPhase: resources
         group: Scene
@@ -339,6 +345,8 @@ targets:
         # Shared.group's: the harness gives its own container and settings
         YoumoAppGroup: harness.youmo
         UILaunchScreen: {}
+        # the split keyboard's tests turn it
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeRight]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
     settings:

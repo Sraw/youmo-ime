@@ -85,6 +85,9 @@ case("LS-88", needs="jvm:BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMet
      "BoardStylesUatTest.aLayoutDeletedOffersNothingAndItsChoiceIsThereWhenImportedAgain")(lambda d: None)
 
 
+case("LS-90", platforms="ios", needs="manual:iPhone 真机横过来看、点")(lambda d: None)
+
+
 @case("LS-89", base="B0-九键", platforms="harmony")
 def ls89(d):
     d.settings(keyboard_style_landscape="SPLIT", keyboard_style_landscape_under="SPLIT", split_dock="Left", wide_side="Columns")

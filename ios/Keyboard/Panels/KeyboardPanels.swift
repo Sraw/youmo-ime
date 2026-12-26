@@ -536,6 +536,9 @@ final class KeyboardPanels {
         clipboard != nil || editing != nil || quickList != nil || more != nil || !["Text", "Number", "EmojiSearch"].contains(keys.board)
     }
 
+    /// What is laid over the keys: a page that takes the whole width, the clipboard.
+    var over: (page: Bool, clipboard: Bool) { (more != nil || editing != nil || quickList != nil, clipboard != nil) }
+
     // a notice is said over the toolbar, in the code row
     private var barIdle: Bool { bar.isEmpty && (bar.status ?? "").isEmpty }
 
@@ -948,7 +951,7 @@ final class KeyboardPanels {
 
     /// [overBar]: the bar too, so that a tap there is [v]'s.
     func lay(_ v: UIView, overBar: Bool = false) {
-        guard let root = keys.superview?.superview else { return }
+        guard let root = keys.split?.superview?.superview else { return }
         // a finger on a key under it is let go of
         keys.letGo()
         keys.closeColumnMenu()

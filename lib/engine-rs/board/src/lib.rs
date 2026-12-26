@@ -127,6 +127,7 @@ pub mod scroll_column;
 pub mod scroll_list_menu;
 pub mod scroll_list_store;
 pub mod session;
+pub mod shell_style;
 pub mod shortcut;
 pub mod shortcut_commands;
 pub mod shortcut_pages;

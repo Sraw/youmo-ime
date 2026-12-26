@@ -60,11 +60,12 @@ final class ThemeDrawing {
     }
 
     /// The letters [size] points large as 大小与样式 leaves them.
-    func draw(size: CGSize, compact: Bool, keyStyle: String?, to layer: CALayer) throws {
+    func draw(size: CGSize, compact: Bool, split: Bool, keyStyle: String?, to layer: CALayer) throws {
         guard var env = try JSONSerialization.jsonObject(with: Data(try env(shift: "none", width: size.width).utf8)) as? [String: Any]
         else { return }
         env["height"] = size.height * Self.density
         env["compact"] = compact
+        env["split"] = split
         env["keyStyle"] = try keyStyle.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) }
         try draw("qwerty", env: String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self), pressed: false, to: layer)
     }
@@ -115,7 +116,15 @@ final class ThemeDrawing {
                swipes: String, scheme: String) throws -> [String: KeyFates] {
         let asked = letters(im: m.im, scheme: scheme, shown: m.letters, composing: false)
         let room = style.room(screen: screen, below: below, theme: theme, syllables: asked.rowSyllables)
-        let width = screen.width - 2 * room.side
+        let turned = screen.width > screen.height
+        var width = screen.width - 2 * room.side
+        let splits = boardSplits(stored: SizeStyle.stored(Shared.settings, landscape: turned), landscape: turned, width: Int32(screen.width),
+                                 boards: Shared.settings?.string(forKey: SizeStyle.boardsKey) ?? "", board: m.own?.id ?? m.board)
+        let showing = splitShowing(board: asked.board, stays: m.own?.stays, over: false, clipboard: false, expanded: false)
+        // docked at a side: as narrow as the keyboard makes it
+        if splits, let place = splitPlace(dock: Shared.settings?.string(forKey: SizeStyle.dockKey) ?? "",
+                                          side: Shared.settings?.string(forKey: SizeStyle.wideSideKey) ?? "",
+                                          showing: showing, lettersLast: false, width: Int32(width)) { width = Double(place.boardWidth) }
         guard var env = try JSONSerialization.jsonObject(with: Data(try env(shift: "none", width: width).utf8)) as? [String: Any]
         else { return [:] }
         let english = m.im == InputMethod.english
@@ -124,8 +133,9 @@ final class ThemeDrawing {
         let labelled = m.letters == "Text" && labels != "None"
         env["height"] = room.keys * Self.density
         env["compact"] = room.compact
-        env["landscape"] = screen.width > screen.height
-        env["oneHanded"] = SizeStyle.hand(Shared.settings, landscape: screen.width > screen.height, width: width).map { $0.left ? "left" : "right" } ?? "full"
+        env["landscape"] = turned
+        env["split"] = splits && showing.letters
+        env["oneHanded"] = SizeStyle.hand(Shared.settings, landscape: turned, width: width).map { $0.left ? "left" : "right" } ?? "full"
         env["keyStyle"] = try style.keyStyleJson.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) }
         env["typed"] = sceneTyped(uniqueName: m.im, field: "")
         var input: [String: Any] = ["langKey": true, "ime": asked.ime]
