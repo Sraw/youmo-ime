@@ -532,6 +532,35 @@ fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
     assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last());
 }
 
+// @Uat("VO-62", "VO-96")
+#[test]
+fn leaving_the_field_with_what_a_hot_phone_has_not_shown_says_so() {
+    let hot = |speaking: bool| {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, true);
+        x.fun_silent = true;
+        x.speaking = speaking;
+        x.push(loaded(Engine::Fun));
+        x.push(VoiceEvent::Heat(Tier::PartByPart));
+        x.talk(10);
+        x
+    };
+    for (tapped, same_field) in [(false, true), (true, true), (false, false), (true, false)] {
+        let mut x = hot(true);
+        if tapped {
+            x.push(VoiceEvent::UserTypeShown { now: x.now });
+            assert!(!x.run.over());
+        }
+        x.push(VoiceEvent::FieldInfo { same_field, password: false, owns_composing: same_field });
+        x.push(VoiceEvent::Leaving);
+        assert!(x.committed().is_empty());
+        assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last(), "{tapped} {same_field}");
+    }
+    let mut x = hot(false);
+    x.push(VoiceEvent::Leaving);
+    assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last(), "nothing said");
+}
+
 // the mic tapped by mistake
 // @Uat("VO-96")
 #[test]

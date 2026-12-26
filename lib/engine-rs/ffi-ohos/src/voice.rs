@@ -117,7 +117,7 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
-            // over at once, or once what was said while the models loaded is recognized
+            // over at once, or once what was said while the models loaded, or on a hot phone, and shows nowhere is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
