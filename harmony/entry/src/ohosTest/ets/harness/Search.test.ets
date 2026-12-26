@@ -85,20 +85,31 @@ class App {
     }
     const top = present(seen, 'ability');
     expect(top.context.abilityInfo.name).assertEqual('EntryAbility');
-    afterCase(() => {
-      top.context.terminateSelf();
-    });
+    afterCase(() => App.close(top));
     // in the app's own directory, which the test's context has not; its pages read them as they open
     const store = SettingsStore.of(top.context, Writer.APP);
     // unread till the app has looked for the shared directory
     await reach('the settings', () => store.appValues() !== undefined, 8000);
     await store.change(puts, []);
-    afterCase(() => {
-      store.change([], puts.map((p: [string, preferences.ValueType]) => p[0]));
-    });
+    afterCase(() => store.change([], puts.map((p: [string, preferences.ValueType]) => p[0])));
     const ui = (await window.getLastWindow(top.context)).getUIContext();
     await reach('the first page', () => ui.getFrameNodeById('open-settings') !== null, 10000);
     return new App(top, ui);
+  }
+
+  // till it is gone: the next case would be given it as the one on top, and lose it meanwhile
+  static async close(ability: UIAbility): Promise<void> {
+    const delegator = abilityDelegatorRegistry.getAbilityDelegator();
+    let gone = false;
+    const monitor: abilityDelegatorRegistry.AbilityMonitor = {
+      abilityName: 'EntryAbility', moduleName: 'entry', onAbilityDestroy: () => {
+        gone = true;
+      }
+    };
+    await delegator.addAbilityMonitor(monitor);
+    await ability.context.terminateSelf();
+    await reach('the app closed', () => gone, 8000);
+    await delegator.removeAbilityMonitor(monitor);
   }
 
   there(id: string): boolean {
