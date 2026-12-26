@@ -109,6 +109,7 @@ pub mod policy;
 pub mod popup_editor;
 pub mod popup_focus;
 pub mod popup_layout;
+pub mod popup_motion;
 pub mod popup_open;
 pub mod posted;
 pub mod preview_label;

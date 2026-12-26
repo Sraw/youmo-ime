@@ -15,7 +15,7 @@ use crate::parsed::{Parsed, Problem};
 use crate::scene::{KeyEffect, KeyNode, KeyState, MarkFate, Op, Scene, SlotNode};
 use crate::shape::{PathOp, Rect, Shape};
 use crate::theme::cascade::Cascades;
-use crate::theme::model::SystemColors;
+use crate::theme::model::{Style, SystemColors};
 use crate::theme::pack_check::legible;
 use crate::theme::reader::theme as read_theme;
 use crate::theme::{Argb, Theme, Transition};
@@ -158,7 +158,11 @@ type Kept<T> = RefCell<Vec<(u64, Rc<Result<T, Vec<Problem>>>)>>;
 thread_local! {
     static THEMES: Kept<ThemeRead> = const { RefCell::new(Vec::new()) };
     static LAYOUTS: Kept<LayoutRead> = const { RefCell::new(Vec::new()) };
+    // the theme and environment last asked of, and its popups' motions in [POPUPS]' order
+    static MOTIONS: RefCell<Option<(u64, String, [Option<PopupMotion>; 3])>> = const { RefCell::new(None) };
 }
+
+const POPUPS: [&str; 3] = ["preview", "popup", "menu"];
 
 fn kept<T>(
     of: &'static std::thread::LocalKey<Kept<T>>,
@@ -518,6 +522,38 @@ pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicke
             }
         })
     })
+}
+
+/// How the theme moves [widget] (`preview`, `popup`, `menu`) coming and going, None where it does not: asked at every
+/// bubble, so the environment is read only for a theme that moves its popups, and once for one that stays.
+pub fn popup_motion(theme: &ThemeText, env: &str, widget: &str, panicked: Panicked<'_>) -> Option<PopupMotion> {
+    let read = || {
+        let t = theme_read(theme);
+        let t = t.as_ref().as_ref().ok()?;
+        let moves = |s: &Style| s.values.iter().any(|(k, _)| k == "appear" || k == "transition");
+        let popup = |s: &Style| s.selectors.iter().any(|x| POPUPS.contains(&x.widget.as_str()));
+        if !t.theme.styles.iter().any(|s| moves(s) && popup(s)) {
+            return None;
+        }
+        if let Some(m) = MOTIONS.with_borrow(|kept| {
+            let (id, of, motions) = kept.as_ref()?;
+            (*id == theme.id && of == env).then(|| motions.clone())
+        }) {
+            return Some(m);
+        }
+        let mut e: Env = env_json::read(env).or_null()?;
+        flat_by_choice(&mut e, theme.files_in.is_some());
+        let asking = Asking { known: &Sizes::default(), lacking: RefCell::new(Vec::new()) };
+        let b = SceneBuilder::new(t.theme.clone(), &e, &asking, &Material, Some(&t.cascades));
+        let motions = POPUPS.map(|w| b.popup_motion(w).or_null().flatten());
+        MOTIONS.set(Some((theme.id, env.into(), motions.clone())));
+        Some(motions)
+    };
+    let motions = catch_unwind(AssertUnwindSafe(read)).unwrap_or_else(|p| {
+        panicked(&*p);
+        None
+    })?;
+    POPUPS.iter().position(|w| *w == widget).and_then(|i| motions[i].clone())
 }
 
 /// 按键边框 无边框, where the host says it by `keyStyle` alone: the theme's `@flat` styles hold. An app's own theme says all
@@ -993,6 +1029,23 @@ mod tests {
     }
 
     const ENV: &str = r#"{"width":1080.0,"height":720.0,"density":2.625}"#;
+
+    #[test]
+    fn a_popups_motion_is_the_themes_by_its_environment() {
+        let motion =
+            |t: &ThemeText, env: &str, w: &str| popup_motion(t, env, w, &|_| panic!("no motion could be read"));
+        assert_eq!(None, motion(&qwerty().0, "not read", "popup"));
+        let styles = r#"<style select="popup, preview" appear="rise 90ms" transition="70ms ease-in"/>
+            <style select="@landscape preview" appear="fade 40ms"/></theme>"#;
+        let t = theme(&built_in::theme("pixel").unwrap().replace("</theme>", styles));
+        let appear = |env: &str, w: &str| motion(&t, env, w)?.appear.map(|a| (a.kind, a.ms));
+        assert_eq!(Some(("rise".to_string(), 90)), appear(ENV, "preview"));
+        assert_eq!(Some(("rise".to_string(), 90)), appear(ENV, "popup"));
+        assert_eq!(Some(70), motion(&t, ENV, "popup").and_then(|m| m.going).map(|g| g.ms));
+        assert_eq!(None, appear(ENV, "menu"));
+        let wide = ENV.replace("}", r#","landscape":true}"#);
+        assert_eq!(Some(("fade".to_string(), 40)), appear(&wide, "preview"));
+    }
 
     #[test]
     fn a_build_asks_for_the_sizes_it_lacks_until_it_has_them() {
