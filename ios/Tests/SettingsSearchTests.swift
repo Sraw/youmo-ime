@@ -52,6 +52,7 @@ final class SettingsSearchTests: XCTestCase {
         store(Dictionary(uniqueKeysWithValues: puts.map { ($0.key, .text(text: $0.value)) }))
         XCTAssertNotNil(try LayoutModel.page().keyboards(im: InputMethod.wubi), "not taken for tables: \(id) \(puts)")
         let nine = SettingValue.text(text: "NineKeys")
+        store(Dictionary(uniqueKeysWithValues: ["wubi", "cangjie", "ziranma", "erbi", "wubipinyin"].map { ("\($0)_keyboard", nine) }))
         store(["pinyin_keyboard": nine, "shuangpin_keyboard": nine, "english_keyboard": nine, "key_drawing": .text(text: "StrokeFilter"),
                "AuxCode": .text(text: "Imported"), "Fuzzy/IN_ING": .bool(on: true)])
     }
