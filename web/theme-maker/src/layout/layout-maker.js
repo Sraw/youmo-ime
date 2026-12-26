@@ -211,8 +211,8 @@
     'gap-look': () => '空位（gap）的 look=、class= 不起作用',
     'backspace-top': () => 'backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立',
     'expanded-bottom': () => 'filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用',
-    'table-none': ([lacks]) => '缺 ' + keysOf(lacks) + ' 键，码表不能用；拼音、双拼、英文能用',
-    'table-some': ([im, lacks]) => '缺 ' + keysOf(lacks) + ' 键，' + (TABLES[im] || im) + '不能用，还用全键盘',
+    'table-none': ([lacks]) => '缺 ' + keysOf(lacks) + ' 键，码表不能用',
+    'table-some': ([im, lacks]) => '缺 ' + keysOf(lacks) + ' 键，' + (TABLES[im] || im) + '不能用',
     'row-wide': ([units, room]) => '这一行的键加起来宽 ' + units + '，整行只有 ' + room + '：App 按比例压窄到放得下',
     // the one pad, every number field's
     'pad-lacks': ([, keys]) => '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）',
@@ -222,9 +222,8 @@
     'scroll-tight': () => '滑动列太挤：一项不到 20 dp，减少 show= 或加宽',
   };
 
-  /** Which code tables the checked layout types, and the keys it lacks for the others; '' for a board the apps type no table on. */
+  /** Which code tables the checked layout types, and the keys it lacks for the others; '' for a family no table is typed on. */
   function tablesWords(report) {
-    if (report && report.family !== 'letters' && !report.eachTable) return '';
     const all = Object.entries((report && report.tables) || {}).map(([im, lacks]) => [TABLES[im] || im, lacks]);
     const typed = all.filter(([, lacks]) => !lacks).map(([name]) => name);
     const not = all.filter(([, lacks]) => lacks).map(([name, lacks]) => name + '缺 ' + keysOf(lacks) + ' 键');

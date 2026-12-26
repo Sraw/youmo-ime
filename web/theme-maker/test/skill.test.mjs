@@ -358,7 +358,7 @@ test('a preview is of what was asked for, or says why not', () => {
   refused(/--theme/, mint, 'x.html', '--theme', 'mint');
   refused(/只能用一个/, mint, 'x.html', '--split', '--compact');
   refused(/没有 id 是 nokey 的键/, mint, 'x.html', '--pressed', 'nokey');
-  refused(/不能给|用不了/, layout, 'x.html', '--ime', 'wubi');
+  refused(/不能给|用不了/, layout, 'x.html', '--ime', 'english');
   refused(/--composing/, mint, 'x.html', '--ime', 'english', '--composing');
   refused(/--composing/, mint, 'x.html', '--board', 'number', '--composing');
   refused(/--looking-up/, mint, 'x.html', '--ime', 'wubi', '--looking-up');
@@ -540,10 +540,10 @@ test('the lowest versions SKILL.md gives are those the engine writes', () => {
   const least = (r) => (/min-app="([\d.]+)"/.exec(r) || [])[1];
   const packedLayout = (from) => { const r = run('pack', 'b-' + from + '.layout', 'm-' + from + '.layout'); assert.equal(r.code, 0, r.all); return least(readFileSync(join(dir, 'm-' + from + '.layout'), 'utf8')); };
   const line = s.split('\n').find((l) => l.startsWith('**旧版 App**'));
-  assert.equal(packedLayout('k18'), '0.6.1');
-  assert.equal(packedLayout('qwerty'), '0.6.3');
+  assert.equal(packedLayout('symbols'), '0.6.1');
+  for (const b of ['qwerty', 'k18', 'k14', 'nine']) assert.equal(packedLayout(b), '0.6.3', b);
   for (const b of ['zhuyin', 'zhuyin-nine', 'luan17']) assert.equal(packedLayout(b), '0.7.3');
-  assert.match(line, /布局.*0\.6\.1.*26 键.*0\.6\.3.*注音.*乱序17.*0\.7\.3/);
+  assert.match(line, /布局.*0\.6\.1.*26、18、14 键和九键.*0\.6\.3.*注音.*乱序17.*0\.7\.3/);
   const eighteen = readFileSync(join(dir, 'b-k18.layout'), 'utf8');
   writeFileSync(join(dir, 'b-newer.layout'), eighteen.replace('<include src="grouped-bottom"/>', '<row><key id="sym" kind="function" label="符号" width="20" send="shortcut:symbols" shortcut="b-k18/sym"/></row><include src="grouped-bottom"/>'));
   assert.equal(packedLayout('newer'), '0.8.0');
