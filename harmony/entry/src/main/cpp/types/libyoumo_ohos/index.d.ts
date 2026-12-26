@@ -1092,6 +1092,16 @@ export function putList(host: string, common: boolean, was: string, text: string
 /** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
 export function pickedText(bytes: Uint8Array): string;
 
+/** An import's phrases to go after the list, how many more had no room, and the most a list is filled to. */
+export interface CustomPhrasesImport {
+  added: CustomPhrase[];
+  over: number;
+  most: number;
+}
+
+/** bytes, a file the user picked, as far as list does not have its phrases yet. Throws for one that is no text. */
+export function importCustomPhrases(list: CustomPhrase[], bytes: Uint8Array): CustomPhrasesImport;
+
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 

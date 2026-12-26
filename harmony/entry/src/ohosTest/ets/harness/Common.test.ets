@@ -11,12 +11,13 @@ import { Box, KeyNode, NineSliceOp, PictureOp, Shape } from '../../../main/ets/i
 import { IconData, NoAssets, nineSliceCut, Picture, ScenePainter } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
-import { MenuLine, SceneBarLook, keyStyle, putList, windowScenes } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, importCustomPhrases, MenuLine, SceneBarLook, keyStyle, putList, windowScenes } from 'libyoumo_ohos.so';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { Credit, creditsOf } from '../../../main/ets/common/Credits';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { COMMON_WORDS } from '../../../main/ets/common/CommonWords';
-import { PHRASES, phraseTyped, putOver } from '../../../main/ets/common/Phrases';
+import { importSaid, PhraseItem, PHRASES, phraseTyped, putOver } from '../../../main/ets/common/Phrases';
+import { utf8 } from '../../../main/ets/common/Files';
 import { AUTO_PAIRS, ENGLISH_AUTO_CAPS, SPACE_MOVES } from '../../../main/ets/common/Settings';
 
 const UP = -1.5;
@@ -420,6 +421,19 @@ export default function commonHarnessTest() {
       expect(seen.join()).assertEqual('已从自定义短语中删除「上海市」 false false,已从常用词中删除「糸」 false false,false');
       expect(s.phrases).assertEqual('yx,1=邮箱\n');
       expect(s.commonWords).assertEqual("# youmo-common-words 1\n米字旁[mi'zi'pang]\t米\n");
+    }));
+
+    it('aPhraseFileAddsWhatTheListLacks', 0, async () => harnessCase('CommonHarness/aPhraseFileAddsWhatTheListLacks', () => {
+      const list = customPhrases('dz,-1=北京\n');
+      const file = utf8('dz,1=北京\ndz,2=上海\r\nDZ,2=上海\nml,-1="一\\n二"\n');
+      const made = importCustomPhrases(list, file);
+      expect(formatPhrases(made.added)).assertEqual('dz,2=上海\nml,-1="一\\n二"\n');
+      expect(importSaid(made)).assertEqual('导入了 2 条短语');
+      const full: PhraseItem[] = [];
+      for (let i = 1; i < made.most; i++) {
+        full.push({ key: 'a', order: i, value: 'x' });
+      }
+      expect(importSaid(importCustomPhrases(full, file))).assertEqual('导入了 1 条短语；另有 2 条没导入：导入最多加到 5000 条');
     }));
 
     // @Uat("WD-43")

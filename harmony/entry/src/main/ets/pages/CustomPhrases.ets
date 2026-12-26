@@ -3,10 +3,10 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { customPhrases, formatPhrases, phraseForm, phraseValue, pickedText, putList } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, importCustomPhrases, phraseForm, phraseValue, putList } from 'libyoumo_ohos.so';
 import {
-  FormSave, Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
-  phrasesImported, phraseSwitched, putOver
+  FormSave, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
+  phraseSwitched, putOver
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
@@ -205,9 +205,9 @@ struct CustomPhrasesPage {
         this.toast('文件太大');
         return;
       }
-      const done: Imported = phrasesImported(this.list, customPhrases(pickedText(bytes)));
-      if (done.added > 0) {
-        this.undo.change(done.list, importSaid(done));
+      const done = importCustomPhrases(this.list.slice(), bytes);
+      if (done.added.length > 0) {
+        this.undo.change(this.list.concat(done.added), importSaid(done));
       } else {
         this.toast(importSaid(done));
       }
