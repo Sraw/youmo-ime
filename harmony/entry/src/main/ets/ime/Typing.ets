@@ -724,6 +724,13 @@ export class Typing {
     }
   }
 
+  /** The engine let go of where no field is typed into: the next one opens another. */
+  static restEngine(): void {
+    if (Typing.client === undefined) {
+      Typing.letGo();
+    }
+  }
+
   /** What a key or button does, after what was written before it; action as Handwriting.took's. */
   static inTurn(action: string, f: () => void): void {
     if (Typing.ink === undefined) {

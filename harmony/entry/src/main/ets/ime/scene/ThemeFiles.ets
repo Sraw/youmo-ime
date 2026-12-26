@@ -10,6 +10,8 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const FULL = 100;
 const KEPT_MOST = 128;
+// longer than between two sizes of a floating keyboard being dragged
+const ORIGINAL_KEPT_MS = 3000;
 
 export class ThemeFiles implements PaintAssets {
   private readonly pictures: Map<string, Picture | null> = new Map();
@@ -21,6 +23,7 @@ export class ThemeFiles implements PaintAssets {
   // the picture made at a size, by its blur and brightness
   private made: Map<string, ImageBitmap> = new Map();
   private madeAt: string = '';
+  private rests: number = -1;
   // the painter's own (keep), closed with the decoded images they were made from
   private kept: Map<string, ImageBitmap> = new Map();
   private readonly icons: Record<string, string>;
@@ -114,6 +117,7 @@ export class ThemeFiles implements PaintAssets {
   // the decoded images let go of at once, not at the next collection: a theme's may be tens of megabytes; read again
   // where asked for again
   release(): void {
+    clearTimeout(this.rests);
     this.forget();
     this.dropKept();
     this.pictures.forEach((p: Picture | null) => p?.image.release());
@@ -125,8 +129,7 @@ export class ThemeFiles implements PaintAssets {
     density: number): ImageBitmap | undefined {
     const p = this.shown;
     const file = p === null ? undefined : (width > height ? p.landscape ?? p.portrait : p.portrait ?? p.landscape);
-    const cut = file === undefined ? undefined : this.image(file);
-    if (p === null || cut === undefined || width <= 0 || height <= 0) {
+    if (p === null || file === undefined || width <= 0 || height <= 0) {
       return undefined;
     }
     const at = `${width}x${height}@${density}`;
@@ -141,6 +144,11 @@ export class ThemeFiles implements PaintAssets {
     if (kept !== undefined) {
       return kept;
     }
+    const cut = this.image(file);
+    if (cut === undefined) {
+      return undefined;
+    }
+    this.restOriginals();
     if (this.over) {
       const shade = new OffscreenCanvasRenderingContext2D(1 / density, 1 / density, new RenderingContextSettings(true),
         LengthMetricsUnit.PX);
@@ -171,6 +179,18 @@ export class ThemeFiles implements PaintAssets {
     const made = g.transferToImageBitmap();
     this.made.set(key, made);
     return made;
+  }
+
+  // tens of megabytes, asked for again only at another size, blur or brightness
+  private restOriginals(): void {
+    clearTimeout(this.rests);
+    this.rests = setTimeout(() => [this.shown?.portrait, this.shown?.landscape].forEach((file: string | undefined) => {
+      const p = file === undefined ? undefined : this.pictures.get(file);
+      if (p !== undefined && p !== null) {
+        p.image.release();
+        this.pictures.delete(file!);
+      }
+    }), ORIGINAL_KEPT_MS);
   }
 
   image(file: string): Picture | undefined {

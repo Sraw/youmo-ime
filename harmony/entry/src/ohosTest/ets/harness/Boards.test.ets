@@ -1234,6 +1234,22 @@ export default function boardsHarnessTest() {
         expect(hidden).assertEqual('false true');
       }));
 
+    it('aStillPicturesOwnImageGoesOnceItIsMade', 0, async () => harnessCase('BoardsHarness/aStillPicturesOwnImageGoesOnceItIsMade', async () => {
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const file = webpFile('own', RED_BLUE);
+      const files = new ThemeFiles({}, {}, () => {});
+      files.show({ portrait: file, blurDp: 0, brightness: 100 });
+      const made = present(files.picture(0, 100, 40, 80, density), 'the picture');
+      const own = present(files.image(file), 'its image');
+      const kept = files.image(file) === own;
+      await realWait(3500);
+      const same = files.picture(0, 100, 40, 80, density) === made;
+      const anew = files.image(file) !== own;
+      const another = files.picture(0, 100, 40, 90, density) !== undefined;
+      files.release();
+      expect(`${kept} ${same} ${anew} ${another}`).assertEqual('true true true true');
+    }));
+
     // @Uat("ST-693")
     it('whatShowsAMovingPictureOnlyDarkensIt', 0, async () => harnessCase('BoardsHarness/whatShowsAMovingPictureOnlyDarkensIt', async () => {
       const density = display.getDefaultDisplaySync().densityPixels;
