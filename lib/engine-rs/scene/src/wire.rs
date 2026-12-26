@@ -168,6 +168,30 @@ const POPUPS: [&str; 3] = ["preview", "popup", "menu"];
 
 type PopupMotions = [Option<PopupMotion>; 3];
 
+// a megabyte once its boards are drawn, which none asks for again. Let go of on the thread that drew by it; dropped on
+// another, it goes as later ones push it out
+impl Drop for ThemeText {
+    fn drop(&mut self) {
+        let_go(&THEMES, self.id);
+    }
+}
+
+impl Drop for LayoutText {
+    fn drop(&mut self) {
+        let_go(&LAYOUTS, self.id);
+    }
+}
+
+fn let_go<T>(of: &'static std::thread::LocalKey<Kept<T>>, id: u64) {
+    // no table: the thread is ending
+    let gone = of.try_with(|v| {
+        let mut v = v.try_borrow_mut().ok()?;
+        let i = v.iter().position(|(k, _)| *k == id)?;
+        Some(v.remove(i))
+    });
+    drop(gone);
+}
+
 fn kept<T>(
     of: &'static std::thread::LocalKey<Kept<T>>,
     id: u64,
@@ -1111,6 +1135,23 @@ mod tests {
         let styled = |pack| env_read(&flat, pack).unwrap().key_style.is_some();
         assert_eq!((styled(false), styled(true), styled(false)), (false, true, false));
         assert!(env_read("{", false).is_err() && env_read("{", false).is_err());
+    }
+
+    #[test]
+    fn a_theme_and_a_layout_let_go_of_leave_their_readings() {
+        let kept = || (THEMES.with_borrow(Vec::len), LAYOUTS.with_borrow(Vec::len));
+        let (t, l) = qwerty();
+        scene_build(&t, &l, ENV, &Sizes::default());
+        let (other, _) = qwerty();
+        scene_build(&other, &l, ENV, &Sizes::default());
+        assert_eq!(kept(), (2, 1));
+        drop(t);
+        assert_eq!(kept(), (1, 1));
+        assert_eq!(THEMES.with_borrow(|v| v[0].0), other.id);
+        // on another thread this one's stay
+        std::thread::spawn(move || drop(other)).join().unwrap();
+        drop(l);
+        assert_eq!(kept(), (1, 0));
     }
 
     #[test]
