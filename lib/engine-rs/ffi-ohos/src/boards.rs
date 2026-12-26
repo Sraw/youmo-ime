@@ -48,6 +48,17 @@ pub fn in_quick_input(letters: &str) -> String {
     format!("{:?}", layout_named(letters).in_quick_input())
 }
 
+/// The layout id [shown]'s board is drawn with (`board_styles`' boards).
+pub fn board_id(shown: &str) -> &'static str {
+    layout_named(shown).board()
+}
+
+#[cfg(target_env = "ohos")]
+#[napi_derive_ohos::napi(js_name = "boardId", catch_unwind)]
+pub fn board_id_napi(shown: String) -> String {
+    board_id(&shown).into()
+}
+
 fn layout_named(shown: &str) -> Layout {
     Layout::ALL.into_iter().find(|l| format!("{l:?}") == shown).unwrap_or(Layout::Text)
 }

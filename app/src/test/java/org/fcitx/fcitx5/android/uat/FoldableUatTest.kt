@@ -8,6 +8,8 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.view.View
 import android.widget.TextView
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -45,7 +47,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** An unfolded foldable upright (7.6 in, as the fold76 AVD): the side area beside the nine keys. */
+/** The side area beside the nine keys: an unfolded foldable upright (7.6 in, as the fold76 AVD), a phone on its side, a tablet. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w673dp-h841dp-port-420dpi")
@@ -207,10 +209,76 @@ class FoldableUatTest {
 
     @Test
     @Config(qualifiers = "w851dp-h393dp-land-440dpi")
-    @Uat("LS-34", "LS-72")
-    fun aPhoneOnItsSideSplitsWithoutASideArea() {
+    @Uat("LS-83")
+    fun aPhoneOnItsSideHasThePadToo() {
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Left)
         h.start()
-        assertNull(side())
+        val pad = side() ?: error("no side area")
+        assertEquals(WideSideKeyboard.PAD, pad.layout)
+        val b = board()
+        val p = h.box(pad)
+        assertTrue("$p $b in $width", b.left <= 2 && p.left > b.right && p.right >= width - 2)
+        val density = h.service.resources.displayMetrics.density
+        val low = h.keys(pad).filter { it.label in listOf("1", "5", "9", "0") }.minOf { minOf(it.bounds.height(), it.bounds.width()) / density }
+        assertTrue("a key $low dp", low >= 32)
+        h.tap(sideKey("7"))
+        assertEquals(1, sent().size)
+        h.captureBoard("FoldableUatTest/phone_turned_pad", pad)
+    }
+
+    @Test
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    @Uat("LS-83")
+    fun aPhoneOnItsSideHasTheColumnsToo() {
+        prefs.set(ThemeManager.prefs.wideSide, WideSide.Columns)
+        h.start()
+        assertEquals(WideSideKeyboard.COLUMNS, (side() ?: error("no columns")).layout)
+        val b = board()
+        assertTrue("$b", Math.abs((b.left + b.right) / 2 - width / 2) < width / 20)
+        assertNull(arrow())
+    }
+
+    /** The input view [wide] px across: a window less than the screen, whose navigation bar is at its side. */
+    private fun across(wide: Int) {
+        val v = h.inputView
+        val high = v.height
+        v.measure(View.MeasureSpec.makeMeasureSpec(wide, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(high, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, wide, high)
+    }
+
+    @Test
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    @Uat("LS-83")
+    fun theSideAreaStaysOffANavigationBarBesideIt() {
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Left)
+        h.start()
+        val wide = h.inputView.width - (48 * h.service.resources.displayMetrics.density).toInt()
+        across(wide)
+        val p = h.box(side() ?: error("no side area"))
+        assertTrue("$p in $wide", p.right in wide - 3..wide && p.left > board().right)
+        prefs.set(ThemeManager.prefs.wideSide, WideSide.Columns)
+        across(wide)
+        val c = h.box(side() ?: error("no columns"))
+        assertTrue("$c in $wide", Math.abs(c.left - (wide - c.right)) <= 3)
+    }
+
+    @Test
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    @Uat("LS-83")
+    fun noSideKeyGoesUnderACutoutTheKeysReachUnder() {
+        prefs.set(ThemeManager.prefs.landscapeUnderCutout, true)
+        val cut = 150
+        val turned = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(cut, 0, 0, 0)).build().toWindowInsets()!!
+        h.start()
+        h.inputView.dispatchApplyWindowInsets(turned)
+        h.relayout()
+        val p = h.box(side() ?: error("no side area"))
+        assertTrue("$p", p.left in cut..cut + 3 && board().right >= width - 2)
+        // at the other side only the keyboard is under it
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Left)
+        h.relayout()
+        assertTrue("${board()}", board().left <= 2)
+        assertTrue("${h.box(side()!!)}", h.box(side()!!).right >= width - 2)
     }
 
     @Test

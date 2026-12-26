@@ -235,7 +235,7 @@
 ### VO-78 [P1] 点麦克风结束：屏上显示的马上上屏，不再识别
 - **前提**：B0-语音，多行的「句子」框；基础语音包、增强语音包各做一遍。
 - **操作**：点工具栏的麦克风，说"今天天气很好，我们出去走走"，等最后几个字显示出来再点麦克风；再点麦克风说一遍，说完**马上**点那一层（最后几个字还没显示出来）；再点麦克风，什么都不说，马上点麦克风。
-- **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变（模型还在「加载中…」时点的，见 VO-95）。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
+- **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变（模型还在「加载中…」时点的，见 VO-95；手机发热、省电时用增强语音的，见 VO-62）。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
 - **JVM**：`VoiceTapUatTest.aTapTypesWhatShowsWithNoTailNorLastRecognition`（点了：不续录、不再识别，`finish` 一次都不调，屏上的待定文字补句号上屏，识别器关掉，之后识别器再交来的字不上屏）、`VoiceTapUatTest.aTapBeforeAnythingShowsSaysNothingWasHeard`、`VoiceTapTest.whileListeningATapTypesWhatShowsTheQuietStops`（麦克风、盖层、盖层外点都是马上上屏；一分钟没说话仍是续录后识别）（`:app:testDebugUnitTest`、`:lib:ime-core:test`）、Rust `a_tap_past_what_the_load_held_up_types_what_shows`。
 - **真机（6T）**：两种语音包各点 20 次（长短都有），debug 包或打开 **详细记录日志**：日志 `voice timing: tapToTypedMs`（点下到上屏、那一层开始收起，应在几十毫秒内）；录屏看点下到那一层开始淡出；和 0.7.0 同样说法下点麦克风结束到上屏的时间（基础语音包 `stopToSaidMs`）对比。再按 dev/design/071-work/voice.md「丢字」一节说的，点得早的情况看丢字。
 
@@ -433,6 +433,7 @@
 - **前提**：同 VO-60，**debug** 包。
 - **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，按住空格说 30 秒，松开；② `--method slow --arg 1`、`--method hot --arg on`，再按住空格说 30 秒，松开；③ `--method slow --arg 8`、`hot off`，按住空格连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`（按住说、松开后才有 `stopToSaidMs` 那一行；点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行）。
 - **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，松开后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
+- **点麦克风**：`--method slow --arg 1`、`--method hot --arg on`，先说一遍让模型读进来，再点麦克风说「今天天气很好」，说完**马上**点那一层：那一层留到识别完才收起，整句上屏，不提示「没有听清」。再说一句、停到字显示出来再点：马上上屏、收起（youmo-voice `voice/tests/run.rs` 的 `a_tap_on_a_hot_phone_recognizes_the_part_that_shows_nowhere_yet`）。
 - **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
 - **鸿蒙**：harness `TypingHarness/thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds`、youmo-engine-ohos `voice::tests::a_hot_phone_hears_the_enhanced_voice_part_by_part`。温度到「热」（`ThermalLevel` 3）以上或开着省电模式时说完一段出一段；真机上打开省电模式按住空格说两段，状态行一次「手机有点热，说完一段出一段」。
 

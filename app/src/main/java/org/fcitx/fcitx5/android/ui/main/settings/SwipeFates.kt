@@ -24,19 +24,20 @@ import org.fcitx.fcitx5.android.input.floating.FloatingHandle
 import org.fcitx.fcitx5.android.input.keyboard.BaseKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.CodeRowHeight
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightCap
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardNames
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
-import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.boardOf
 import org.fcitx.fcitx5.android.input.keyboard.canvas.AndroidTextMeasurer
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.keyboard.keyboardCompact
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardNames
 import org.fcitx.fcitx5.android.input.keyboard.keyboardMakers
 import org.fcitx.fcitx5.android.input.keyboard.lettersOf
 import org.fcitx.fcitx5.android.input.keyboard.nameOf
@@ -44,7 +45,7 @@ import org.fcitx.fcitx5.android.input.keyboard.swipeLeftAt
 import org.fcitx.fcitx5.android.input.keyboard.swipeRightAt
 import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
-import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
+import org.fcitx.fcitx5.android.input.keys.KeyState as KeysState
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.MarkFate
@@ -54,9 +55,9 @@ import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
-import timber.log.Timber
-import org.fcitx.fcitx5.android.input.keys.KeyState as KeysState
+import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 import org.fcitx.fcitx5.android.scene.theme.Theme as SceneTheme
+import timber.log.Timber
 
 /** Scenes are built on the page's one thread (its measurer is no other's); [note] says what the page shows. */
 object SwipeFates {
@@ -83,10 +84,10 @@ object SwipeFates {
         val roots: Set<String> = emptySet(),
     )
 
-    private class Shown(val label: String, val keyboard: BaseKeyboard, val ime: InputMethodEntry?, val codeRow: ImKeyboards.Layout, val rootsShown: Boolean)
+    private class Shown(val label: String, val keyboard: BaseKeyboard, val ime: InputMethodEntry?, val codeRow: ImKeyboards.Layout, val rootsShown: Boolean, val own: String)
 
     // [custom]: the user layout it draws, if any
-    private class Made(val ime: InputMethodEntry?, val keyboard: BaseKeyboard, val layout: ImKeyboards.Layout, val roots: Boolean, val custom: String? = null)
+    private class Made(val ime: InputMethodEntry?, val keyboard: BaseKeyboard, val layout: ImKeyboards.Layout, val roots: Boolean, val custom: String?, val own: String)
 
     class Page(private val ctx: Context, imes: List<InputMethodEntry>, tableLabels: Map<String, String?>) {
         private val theme: Theme = ThemeManager.activeTheme
@@ -116,13 +117,13 @@ object SwipeFates {
                 // roots fill only the full keyboard's letters
                 val roots = layout == ImKeyboards.Layout.TEXT && ime != null && ime.uniqueName in InputMethodCatalog.TABLES &&
                     KeyLabels.of(tableLabels[ime.uniqueName].orEmpty()) == KeyLabels.ROOTS && !keyboardCompact()
-                Made(ime, keyboard, layout, roots, ime?.let { RustImKeyboards.shown(it.uniqueName, chosen, scheme).custom?.name })
+                Made(ime, keyboard, layout, roots, ime?.let { RustImKeyboards.shown(it.uniqueName, chosen, scheme).custom?.name }, boardOf(name))
             }
             val names = made.map { it.custom ?: boardName(ctx, it.keyboard.themeBoard) }
             return made.mapIndexed { i, m ->
                 val board = names[i]
                 val label = if (names.count { it == board } > 1 && m.ime != null) "$board（${InputMethodNames.of(ctx, m.ime)}）" else board
-                Shown(label, m.keyboard, m.ime, m.layout, m.roots)
+                Shown(label, m.keyboard, m.ime, m.layout, m.roots, m.own)
             }
         }
 
@@ -141,7 +142,7 @@ object SwipeFates {
                 s.keyboard.onPunctuationUpdate(punctuation)
                 val rows = KeyboardWindow.rowUnits(s.keyboard, look)
                 listOf(upright, turned).mapNotNull { screen ->
-                    val size = size(screen, s.keyboard.themeBoard, s.codeRow, rows)
+                    val size = size(screen, s.own, s.codeRow, rows)
                     val (layout, env) = s.keyboard.shownAs(look, size.width, size.height) ?: return@mapNotNull null
                     // as the keyboard's resolver makes them
                     val marks = SceneBoard.resolver(layout, s.ime?.uniqueName.orEmpty(), KeyCaps.nineLetters(), slots)
@@ -177,9 +178,9 @@ object SwipeFates {
     @VisibleForTesting
     internal data class Size(val width: Int, val height: Int, val floating: Double?, val split: Boolean, val resize: Double = 1.0)
 
-    // as InputView.updateKeyboardSize places it
+    // as InputView.updateKeyboardSize places it; [board] the layout's own id
     @VisibleForTesting
-    internal fun size(s: KeyboardArea.Screen, board: String?, codeRow: ImKeyboards.Layout, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Size {
+    internal fun size(s: KeyboardArea.Screen, board: String, codeRow: ImKeyboards.Layout, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Size {
         val prefs = ThemeManager.prefs
         // each screen by its own shape's 键盘样式
         val style = KeyboardStyles.of(s)
@@ -189,8 +190,8 @@ object SwipeFates {
         }
         val handle = if (prefs.alwaysShowHandle.getValue()) s.dp(FloatingHandle.HEIGHT_DP.toDouble()) else 0
         val height = KeyboardArea.keysHeight(s, RustCodeRowHeight.keyboardDp(codeRow, KawaiiBarComponent.codeRowFloats()), handle, rows = rows)
-        val letters = board == KeyNames.QWERTY
-        val splitting = style.splits
+        val letters = KeyboardStyles.inPlace(board)
+        val splitting = KeyboardStyles.splits(s, board)
         val widthDp = KeyboardArea.widthDp(s, floating = false)
         val placed = SplitKeyboard.placement(KeyboardStyles.oneHandedDock(s), prefs.splitDock.getValue().dock, splitting, letters, widthDp)
         return when {

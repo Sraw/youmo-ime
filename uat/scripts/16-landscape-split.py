@@ -1,6 +1,8 @@
 """uat/16-landscape-split.md (B0-横屏). The .md is the source of truth; each function follows its
 case's 前提/操作/预期. Landscape is the display resized to (as on redroid, whose display did not turn)
 2340x1080 (851 dp wide, Device.rotate), which the app sees as a landscape screen."""
+import re
+
 from uat import Blocked, case, check
 
 
@@ -70,7 +72,39 @@ case("LS-68", platforms="harmony", needs="harmonyunit:KeyboardActs 的 splitLett
 case("LS-69", needs="manual:自定义九键布局展开后的侧区和数字键盘页改的长按")(lambda d: None)
 case("LS-70", needs="manual:带 layouts/wide-pad.xml 的主题包")(lambda d: None)
 case("LS-71", needs="manual:备份往返")(lambda d: None)
-case("LS-72", needs="jvm:FoldableUatTest.aTabletTurnedIsLarge、FoldableUatTest.theOuterScreenHasNoSideArea、FoldableUatTest.aPhoneOnItsSideSplitsWithoutASideArea")(lambda d: None)
+case("LS-72", needs="jvm:FoldableUatTest.aTabletTurnedIsLarge、FoldableUatTest.theOuterScreenHasNoSideArea")(lambda d: None)
+case("LS-83", needs="jvm:FoldableUatTest.aPhoneOnItsSideHasThePadToo、FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo")(lambda d: None)
+case("LS-84", needs="jvm:BoardStylesUatTest.theNineKeysSplitAloneAndEnglishFillsTheWidthInTheSameView、BoardStylesUatTest.aBoardOfItsOwnNormalFillsTheWidthWhileTheRestSplit、"
+     "BoardStylesUatTest.theOtherPanelsAreOfferedForOneBoardsSplit")(lambda d: None)
+case("LS-85", needs="jvm:BoardStylesUatTest.thePanelsGoWithTheLetterKeyboard")(lambda d: None)
+case("LS-86", needs="jvm:BoardStylesUatTest.oneHandedHoldsForEveryBoardAndGivesEachItsOwnBack")(lambda d: None)
+case("LS-87", needs="jvm:BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull、BoardStylesUatTest.aUsersNeverTakesItsBasesOwn、"
+     "BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth、BoardStylesUatTest.groupedKeysThatSplitAreInHalves、"
+     "BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn")(lambda d: None)
+case("LS-88", needs="jvm:BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas、BoardStylesPageTest.aBackupBringsEachBoardsOwnBack、"
+     "BoardStylesUatTest.aLayoutDeletedOffersNothingAndItsChoiceIsThereWhenImportedAgain")(lambda d: None)
+
+
+@case("LS-89", base="B0-九键", platforms="harmony")
+def ls89(d):
+    d.settings(keyboard_style_landscape="SPLIT", keyboard_style_landscape_under="SPLIT", split_dock="Left", wide_side="Columns")
+    try:
+        d.turn(True)
+        d.open_field("text")
+        d.press("5", after=1)
+        code = d.preedit()
+        d.shot("kb", "横屏，九键在两列标点中间")
+        check(code != "", "九键中间的 5 没打出编码")
+        d.clear()
+        # the left column's first of five marks, as wide as a fifth of the nine keys
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", d._node("wide-side")["bounds"]))
+        d._click(x1 + (x2 - x1) // 14, y1 + (y2 - y1) // 10)
+        d.expect_field("，", timeout=3)
+    finally:
+        d.turn(False)
+    return f"5 → {code}；左列第一格 → ，"
+
+
 case("LS-44", needs="manual:折叠屏模拟器或 wm size 673×841 dp：展开两个方向都用横屏键盘样式，外屏用竖屏的；没写成脚本")(lambda d: None)
 case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、"
      "ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain")(lambda d: None)

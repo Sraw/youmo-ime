@@ -199,6 +199,23 @@ fn split_halves_five_keys_each_g_and_v_on_both() {
     assert_eq!(Some("space"), at(&s, e.width / 2.0, e.height - 1.0));
 }
 
+// k14's 100 columns: a row not halved is as much narrower as ten letters are, not squeezed back over the board's width
+#[test]
+fn a_five_key_row_scales_whatever_the_columns() {
+    let e = landscape();
+    let own = test_data("k14.xml")
+        .replace("id=\"k14\"", "id=\"mine\" on-split=\"split\"")
+        .replace("<row>", "<row split=\"halves\">")
+        .replace("<include src=\"grouped-bottom\"/>", "");
+    let s = scene_of(&e, &layout(&own), &material_light());
+    let by = Sizes::new(914).letter * 10.0;
+    near(0.6, by, "ten letters");
+    let left = e.width * (1.0 - by) / 2.0;
+    span(left, e.width * 0.2 * by, key(&s, "r1c1").bounds, "r1c1");
+    edge(e.width - left, key(&s, "r1c5").bounds.right, "r1c5");
+    span(left, e.width * 0.15 * by, key(&s, "apostrophe").bounds, "分词");
+}
+
 #[test]
 fn split_after_keys_follow_the_right_half() {
     let mut e = landscape();
@@ -252,9 +269,10 @@ fn a_halves_row_of_other_than_nine_or_ten_keys_is_scaled() {
     let e = landscape();
     let s = scene_of(&e, &l, &material_light());
     assert!(s.warnings.len() == 1 && s.warnings[0].message.contains("not 9 or 10"), "{:?}", s.warnings);
-    let letter = e.width * Sizes::new(914).letter;
+    // the row as wide as ten letters, eight keys of it
+    let wide = e.width * Sizes::new(914).letter * 10.0 / 8.0;
     for (i, k) in s.keys.iter().enumerate() {
-        span(e.width / 2.0 + (i as f64 - 4.0) * letter, letter, k.bounds, &k.id);
+        span(e.width / 2.0 + (i as f64 - 4.0) * wide, wide, k.bounds, &k.id);
     }
     near(e.width / 2.0, (key(&s, "k4").bounds.right + key(&s, "k5").bounds.left) / 2.0, "middle");
 }

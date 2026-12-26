@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
+import org.fcitx.fcitx5.android.scene.layout.OnSplit
 import org.fcitx.fcitx5.android.scene.layout.TableKeys
 
 /**
@@ -30,6 +31,7 @@ data class CustomChoice(
     val tableKeys: String = "",
     val stamp: String = "",
     val pads: List<String> = emptyList(),
+    val onSplit: OnSplit = OnSplit.Side,
 )
 
 /** Which keyboards each input method offers and which layout the screen shows for it; the app passes the prefs in. */

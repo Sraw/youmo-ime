@@ -119,7 +119,8 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(find("罕见字").first?.page, "RareChars")
         XCTAssertEqual(find("夜间模式").first?.row, "follow_system_dark_mode")
         XCTAssertEqual(find("键盘高度").first?.row, "keyboard_height_level")
-        XCTAssertFalse(find("键盘高度").contains { $0.id.hasPrefix("value:") })
+        // 全部字根's own words name it
+        XCTAssertFalse(find("键盘高度").contains { $0.id.hasPrefix("value:") && !$0.id.contains("/KeyLabels=Roots") })
     }
 
     /// What is in a title bar has no row to light: where it is, is said.

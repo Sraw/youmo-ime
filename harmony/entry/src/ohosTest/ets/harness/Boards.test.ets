@@ -11,6 +11,7 @@ import { drawnOf } from './Offered';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
 import { keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
+import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
@@ -109,6 +110,11 @@ function side(h: KeyboardHarness): string {
 }
 
 // a layout of the app's made the user's own as my-[board], two whole elements of it swapped, and pinyin typed on it
+/** 分体 or 普通, both ways up. */
+function splits(on: boolean): void {
+  [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), on ? 'SPLIT' : 'NORMAL'));
+}
+
 async function ownSwapped(h: KeyboardHarness, board: string, a: RegExp, b: RegExp, gen: number,
   widths: (text: string) => string = (text: string) => text): Promise<void> {
   const text = rawText(board);
@@ -399,20 +405,120 @@ export default function boardsHarnessTest() {
         h.resize(PAGE_WIDTH * 2, PAGE_HEIGHT * 0.8);
         said.push(side(h));
         try {
-          STYLE.splits = true;
+          splits(true);
           h.acts.rebuild();
           said.push(side(h));
-          STYLE.splits = false;
+          splits(false);
           STYLE.floating = true;
           h.resize(PAGE_WIDTH * 0.7, PAGE_HEIGHT * 0.7);
           said.push(side(h));
         } finally {
-          STYLE.splits = false;
+          splits(false);
           STYLE.floating = false;
           h.close();
         }
       }
       expect(said.join('; ')).assertEqual([ON_TOP, ON_TOP, ON_TOP, ON_TOP, BELOW, BELOW, BELOW, BELOW].join('; '));
+    }));
+    // the page's part of it (KeyboardPage.placeSplit), over a phone turned
+    // @Uat("LS-83", "LS-84", "LS-85", "LS-86")
+    it('theNineKeysSplitAloneWithTheSideArea', 0, async () => harnessCase('BoardsHarness/theNineKeysSplitAloneWithTheSideArea', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'NineKeys']));
+      const wide = STYLE.wide;
+      const placed = (): string => {
+        const window = h.acts.splitWindow(false, false, false);
+        STYLE.placeSplit(window, h.acts.lettersShown(), h.acts.narrowShown(window), h.acts.styleBoard());
+        return `${h.acts.styleBoard()} ${STYLE.split === undefined ? 'full' : STYLE.split.areaKind || 'beside'}`;
+      };
+      const said: string[] = [];
+      try {
+        STYLE.wide = 851;
+        splits(false);
+        said.push(placed());
+        Typing.putStyle(BOARD_STYLES, 'portrait SPLIT nine\nlandscape SPLIT nine');
+        said.push(placed());
+        // the panels go with the letter keyboard they came from
+        h.acts.board = 'Number';
+        said.push(placed().split(' ')[0]);
+        h.acts.board = 'Text';
+        english(h);
+        said.push(placed());
+        h.acts.board = 'Number';
+        said.push(placed());
+        h.acts.board = 'Text';
+        [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), 'ONE_HANDED'));
+        said.push(`one-handed ${STYLE.splitsFor('nine')}`);
+        splits(false);
+        said.push(`off ${STYLE.splitsFor('nine')} ${STYLE.splitsFor('qwerty')}`);
+      } finally {
+        Typing.putStyle(BOARD_STYLES, '');
+        STYLE.wide = wide;
+        placed();
+        h.close();
+      }
+      expect(said.join('; ')).assertEqual('nine full; nine Pad; nine; qwerty full; qwerty full; one-handed false; off true false');
+    }));
+    // 横屏时铺到刘海下面: the keys reach under a cutout, the side area does not
+    // @Uat("LS-83")
+    it('noSideKeyGoesUnderACutout', 0, async () => harnessCase('BoardsHarness/noSideKeyGoesUnderACutout', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'NineKeys']));
+      const was = [STYLE.wide, PANEL_ROOM.underLeft, PANEL_ROOM.underRight];
+      const ends = (left: number, right: number): string => {
+        PANEL_ROOM.underLeft = left;
+        PANEL_ROOM.underRight = right;
+        const window = h.acts.splitWindow(false, false, false);
+        STYLE.placeSplit(window, h.acts.lettersShown(), h.acts.narrowShown(window), h.acts.styleBoard());
+        const p = STYLE.split;
+        return p === undefined ? 'none' : `${p.boardX} ${p.areaX + p.areaWidth} ${p.swapX + p.swapWidth === p.areaX}`;
+      };
+      const said: string[] = [];
+      try {
+        STYLE.wide = 851;
+        splits(true);
+        Typing.putStyle(SPLIT_DOCK, 'Left');
+        said.push(ends(0, 0), ends(40, 0), ends(0, 40));
+      } finally {
+        Typing.putStyle(SPLIT_DOCK, 'Right');
+        splits(false);
+        STYLE.wide = was[0];
+        ends(was[1], was[2]);
+        h.close();
+      }
+      expect(said.join('; ')).assertEqual('0 851 true; 0 851 true; 0 811 true');
+    }));
+    // @Uat("LS-87", "LS-88")
+    it('aUsersLayoutGoesByItsOwnStyle', 0, async () => harnessCase('BoardsHarness/aUsersLayoutGoesByItsOwnStyle', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const said: string[] = [];
+      try {
+        splits(false);
+        const backspace = /<key id="backspace"[^>]*\/>/;
+        const zero = /<key id="0"[^>]*\/>/;
+        await ownSwapped(h, 'nine', backspace, zero, 1);
+        Typing.putStyle(BOARD_STYLES, 'portrait SPLIT nine\nlandscape SPLIT nine');
+        said.push(`${h.acts.styleBoard()} ${STYLE.splitsFor(h.acts.styleBoard())} ${h.acts.lettersShown()}`);
+        Typing.putStyle(BOARD_STYLES, 'portrait SPLIT my-nine\nlandscape SPLIT my-nine');
+        said.push(`${STYLE.splitsFor(h.acts.styleBoard())} ${STYLE.splitsFor('qwerty')}`);
+        // it says it does not split: whole and full, whatever the style
+        await ownSwapped(h, 'nine', backspace, zero, 2, (text: string) => text.replace('id="nine" ', 'on-split="none" id="nine" '));
+        said.push(`${h.acts.styleBoard()} ${h.acts.lettersShown()} ${h.acts.splitWindow(false, false, false)}`);
+        // one that does not read is drawn as its base and goes by the base's
+        await ownSwapped(h, 'nine', backspace, zero, 3, (text: string) => text.replace('send="4" shortcut="t9/4"', 'send="lang" shortcut="t9/4"'));
+        said.push(h.acts.styleBoard());
+        // a number pad docks as the app's, whatever its file says
+        await ownSwapped(h, 'number', /<key id="1"[^>]*\/>/, /<key id="2"[^>]*\/>/, 4, (text: string) => text.replace('id="number" ', 'on-split="none" id="number" '));
+        await h.put(NUMBER_LAYOUT, 'my-number');
+        await h.put(LAYOUTS_GEN, 5);
+        h.switchField(new FakeField());
+        h.acts.board = 'Number';
+        said.push(`${h.acts.userLayout()?.id} ${h.acts.lettersShown()}`);
+        h.acts.board = 'Text';
+      } finally {
+        await h.put(NUMBER_LAYOUT, '');
+        Typing.putStyle(BOARD_STYLES, '');
+        h.close();
+      }
+      expect(said.join('; ')).assertEqual('my-nine false false; true false; my-nine true Letters; nine; my-number false');
     }));
     // @Uat("KB-135")
     it('sideFollowsAnOwnLayout', 0, async () => harnessCase('BoardsHarness/sideFollowsAnOwnLayout', async () => {

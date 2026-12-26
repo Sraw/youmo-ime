@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { taskpool } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
-import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, STYLES, underKey, WIDE_SIDE } from '../common/StyleSettings';
+import { ALWAYS_HANDLE, BOARD_STYLES, FLOATING_HANDLE, SPLIT_DOCK, styleKey, STYLES, underKey, WIDE_SIDE } from '../common/StyleSettings';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
@@ -16,7 +16,7 @@ import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
-import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
+import { CUSTOM, idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting, TABLE } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
@@ -684,7 +684,8 @@ struct SettingsPage {
   private splitDockOffered(): boolean {
     try {
       const vp = this.screenVp();
-      return splitDockOffered(this.storedStyle(false), this.storedStyle(true), vp[0], vp[1]);
+      return splitDockOffered(this.storedStyle(false), this.storedStyle(true), vp[0], vp[1], this.s.style.text(BOARD_STYLES),
+        idLines(splitting(this.layouts)));
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', (e as Error).message);
       return false;
@@ -1331,6 +1332,7 @@ struct SettingsPage {
     Column() {
       this.styleRow('竖屏键盘样式', false)
       this.styleRow('横屏键盘样式', true)
+      this.link({ title: '每个键盘单独设置', summary: '26 键、九键这些各选普通或分体，不跟总的样式', id: 'settings-board-styles', go: () => this.open('pages/BoardStyles') })
       this.choiceRow({
         title: '分体时其他面板', summary: '', key: SPLIT_DOCK, choices: [['Right', '靠右'], ['Left', '靠左'], ['Full', '铺满']],
         value: this.s.style.dock(), offered: this.splitDockOffered()

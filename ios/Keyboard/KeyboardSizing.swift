@@ -32,6 +32,7 @@ final class KeyboardSizing {
                                      rows.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.barTop)])
         bar.magnifierHost = view
         keys.hands.moved = { [weak bar] left, right in bar?.beside = (left, right) }
+        keys.hands.slid = { [weak bar] m, was, now in bar?.slide(m, was: was, now: now) }
         bar.codeGrown = { [weak self] on in
             self?.codeGrown = on
             self?.heights()

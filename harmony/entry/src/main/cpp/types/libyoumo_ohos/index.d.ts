@@ -1818,6 +1818,29 @@ export function scenePreview(theme: SceneTheme, envJson: string, measurer: Scene
 /** scenePreview of what a swipe or a long press gives: words fitted, a character large. */
 export function scenePreviewWords(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number): ArrayBuffer;
 
+/** A popup coming (faded in, from scale of its size and riseDp below its place) or going (faded out alone); curve: a cubic Bézier's two points. */
+export interface PopupMove {
+  ms: number;
+  scale: number;
+  riseDp: number;
+  curve: number[];
+}
+
+/** Undefined: at once. */
+export interface PopupMoves {
+  coming?: PopupMove;
+  going?: PopupMove;
+}
+
+/**
+ * How widget (preview, one since ms after the last; popup, menu) comes and goes: the theme's way where themes lets it
+ * play, else the app's own unless still.
+ */
+export function popupMoves(theme: SceneTheme, envJson: string, widget: string, since: number, themes: boolean, still: boolean): PopupMoves;
+
+/** A key's bubble shown since ms ago whose key lifts: how long it stays still, 0 for gone now. */
+export function bubbleStays(since: number): number;
+
 /** A menu's cells' width, height and text size (tag 2: numbers), each cell its label and what it does. */
 export function sceneMenuKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[]): ArrayBuffer;
 
@@ -2242,6 +2265,8 @@ export interface UserLayout {
   tables: string[];
   /** The app's keyboard it is typed as. */
   typedAs: string;
+  /** What a split does to it: split (in halves), side or none. */
+  onSplit: string;
   /** Its letters' groups where they are no keyboard's of the app's. */
   ownKeys: string[];
 }
@@ -3701,7 +3726,7 @@ export const screenLandscape: (widthDp: number, heightDp: number) => boolean;
 
 /**
  * A split keyboard's keys docked at a side, in vp from the left (Android's InputView and WideSidePlacing): the keys'
- * place; a large screen's side area (areaKind Pad or Columns, none where areaWidth is 0); the room the swap button is
+ * place; the side area (areaKind Pad or Columns, none where areaWidth is 0); the room the swap button is
  * centred in (none where swapWidth is 0).
  */
 export interface SplitPlace {
@@ -3717,15 +3742,25 @@ export interface SplitPlace {
 /**
  * dock Right/Left/Full and side Pad/Columns/None as stored; window Letters, OtherLayout, Picker, Clipboard or
  * ExpandedCandidates (lettersLast: the letters under the expanded candidates); narrow: a narrow keyboard of keys shows.
- * null: the keys take the whole width.
+ * cutLeft, cutRight: how far a cutout reaches in under the keys, which the side area keeps clear of. null: the keys take
+ * the whole width.
  */
-export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean, widthDp: number,
-  screenWDp: number, screenHDp: number) => SplitPlace | null;
+export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean,
+  widthDp: number, cutLeft: number, cutRight: number) => SplitPlace | null;
 /** 竖屏键盘样式, 横屏键盘样式 on a screen shortDp by longDp: NORMAL, SPLIT, FLOATING or ONE_HANDED; and what picking one stores. */
 export const keyboardStyleRow: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number) => string;
 export const keyboardStylePicked: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number, to: string) => StoredStyle;
-/** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style. */
-export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number) => boolean;
+/** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style, or a board by its own (boards: board_styles as stored;
+ * users: the ids of the user's layouts that split, a line each). */
+export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number, boards: string,
+  users: string) => boolean;
+/** Whether the letter keyboard of layout id board splits, by its own style or the shape's; the panels over it as it. */
+export const boardSplits: (stored: StoredStyle, landscape: boolean, widthDp: number, boards: string, board: string) => boolean;
+/** A board's own style, NORMAL or SPLIT, '' for 跟着总的设置; and boards with another. */
+export const boardOwnStyle: (boards: string, landscape: boolean, board: string) => string;
+export const boardOwnStyled: (boards: string, landscape: boolean, board: string, to: string) => string;
+/** The layout id a letter keyboard shown is drawn with (PinyinNine: nine). */
+export const boardId: (shown: string) => string;
 
 /** 重复上屏 (board's last_commit). */
 export class LastCommit {

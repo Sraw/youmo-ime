@@ -9,7 +9,6 @@
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ohos	缺口	P81	语音打错改过来后，不问要不要记住
 ohos	缺口	P90	没有动态取色：应用能用的只有作废的 wallpaper.getColors，模拟器上没有这个模块；先在真机试，给不出就写成做不到
-ohos	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -48,10 +47,6 @@ ios	缺口	P25	长按 ⇧ 不锁大写
 ios	缺口	P26	长按滑动列里的一项没有菜单
 ios	缺口	P27	滑动列一重画就回到最上面；两指同按会各打一项
 ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字键盘 pad=full 的键不出现
-ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
-ios	缺口	P92	单手换边直接跳过去
-ios	缺口	P93	长按符号没有变体
-ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
 ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
 ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
@@ -93,6 +88,7 @@ ios	设置	enter_sends	做不到 键盘扩展没有「执行回车键动作」�
 ios	设置	handwriting_open	做不到 iPhone 不做手写（用户定）
 ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
 ios	设置	landscape_under_cutout	缺 P111
+ios	设置	board_styles	缺 P111
 ios	设置	split_dock	缺 P111
 ios	设置	wide_side	缺 P111
 ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入

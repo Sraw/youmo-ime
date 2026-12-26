@@ -173,6 +173,8 @@ final class SceneView: UIView {
     private let sentence = SentenceShift()
     // the scene's layers: the base's, one per key (redone alone when pressed), the slots'
     private let sceneLayer = CALayer()
+    // the keys and the slots' marks over the ground, moved as one by 单手模式
+    private let boardLayer = CALayer()
     private var keyLayers: [CALayer] = []
     // the views the scene leaves its slots empty for: the symbol panel's two, the number board's side column
     private var slotViews: [UIView] = []
@@ -611,16 +613,27 @@ final class SceneView: UIView {
         painter.background = sceneTheme?.theme.colors()["background"] ?? 0
         // the bar's own ground is under it
         if board != Self.numberRow { painter.add(scene.base, to: sceneLayer, scale: s) }
+        boardLayer.frame = bounds
+        boardLayer.sublayers = nil
+        sceneLayer.addSublayer(boardLayer)
         keyLayers = scene.keys.map { k in
             let l = CALayer()
-            l.frame = sceneLayer.bounds
+            l.frame = boardLayer.bounds
             painter.add(k.ops(pressed: false), to: l, scale: s)
-            sceneLayer.addSublayer(l)
+            boardLayer.addSublayer(l)
             return l
         }
-        for slot in scene.slots { painter.add(slot.ops, to: sceneLayer, scale: s) }
+        for slot in scene.slots { painter.add(slot.ops, to: boardLayer, scale: s) }
         CATransaction.commit()
         NSLog("youmo scene: laid out in %.1f ms", Date().timeIntervalSince(started) * 1000)
+    }
+
+    /// Where keys now at [span] are drawn, a move of them still on.
+    func drawn(_ span: LayerMotion.Span) -> LayerMotion.Span { LayerMotion.drawn(span, on: boardLayer) }
+
+    /// The keys, just drawn at [now], come from where they were: their layers alone, nothing drawn again.
+    func slide(_ m: HandMove, was: LayerMotion.Span, now: LayerMotion.Span) {
+        for l in [boardLayer] + slotViews.map(\.layer) { LayerMotion.move(l, m, was: was, now: now) }
     }
 
     // Android's bar over its board: the background colour (and what the theme lays over its picture), then the bar's own
@@ -948,6 +961,16 @@ final class SceneView: UIView {
             list.accessibilityIdentifier = "symbols"
             list.pressed = color("keyPressHighlight")
             list.picked = { [weak self] j in self?.pick(j) }
+            list.actions = { [weak self] j in self?.variants(of: j).map { v in
+                UIAccessibilityCustomAction(name: v) { [weak self] _ in
+                    self?.pick(v)
+                    return self != nil
+                }
+            } ?? [] }
+            let hold = UILongPressGestureRecognizer(target: self, action: #selector(symbolHeld(_:)))
+            hold.minimumPressDuration = Double(touches.settings.longPressMs) / 1000
+            hold.delegate = self
+            list.addGestureRecognizer(hold)
             slotViews.append(list)
             symbolGrid = list
             if let last, lastSymbols.category == symbols.selected {
@@ -1201,11 +1224,46 @@ final class SceneView: UIView {
 
     private func pick(_ j: Int) {
         let shown = shownSymbols.items
-        guard shown.indices.contains(j) else { return }
-        if keepsRecent() { symbols.use(shown[j]) }
-        typed(shown[j])
+        if shown.indices.contains(j) { pick(shown[j]) }
+    }
+
+    private func pick(_ symbol: String) {
+        if keepsRecent() { symbols.use(symbol) }
+        typed(symbol)
         // locked, the panel stays: the recently used are there to go to now
         if locked { showCategories() } else { board = beneath }
+    }
+
+    // none for what was used last, as picked
+    private func variants(of j: Int) -> [String] {
+        guard shownSymbols.category != SymbolPanel.recent, shownSymbols.items.indices.contains(j) else { return [] }
+        return symbolPopup(symbol: shownSymbols.items[j])
+    }
+
+    // held, slid to a variant and let go on it
+    @objc private func symbolHeld(_ g: UILongPressGestureRecognizer) {
+        guard let list = symbolGrid else { return }
+        let at = g.location(in: self)
+        switch g.state {
+        case .began: symbolHeld(at: g.location(in: list))
+        case .changed: symbolSlid(to: at)
+        case .ended, .cancelled, .failed: symbolLet(go: g.state == .ended)
+        default: break
+        }
+    }
+
+    func symbolHeld(at p: CGPoint) {
+        guard let list = symbolGrid, let (j, cell) = list.cell(at: p), shownSymbols.items.indices.contains(j) else { return }
+        let f = convert(cell, from: list), s = scale
+        let key = Box(left: f.minX * s, top: f.minY * s, right: f.maxX * s, bottom: f.maxY * s)
+        if touches.holdSymbol(shownSymbols.items[j], at: key) { list.isScrollEnabled = false }
+    }
+
+    func symbolSlid(to p: CGPoint) { touches.symbolMoved(x: p.x * scale, y: p.y * scale) }
+
+    func symbolLet(go: Bool) {
+        symbolGrid?.isScrollEnabled = true
+        if let v = touches.symbolLifted(cancelled: !go) { pick(v) }
     }
 
     // MARK: accessibility (VoiceOver, and the UI tests' `key-<name>`)
@@ -1277,5 +1335,13 @@ extension UIColor {
     convenience init(argb: UInt32) {
         let c = { (shift: UInt32) in CGFloat((argb >> shift) & 0xFF) / 255 }
         self.init(red: c(16), green: c(8), blue: c(0), alpha: c(24))
+    }
+}
+
+extension SceneView: UIGestureRecognizerDelegate {
+    /// A symbol without variants is no long press: it is typed as it is let go of.
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let list = symbolGrid, g.view === list, g is UILongPressGestureRecognizer else { return super.gestureRecognizerShouldBegin(g) }
+        return list.cell(at: g.location(in: list)).map { !variants(of: $0.item).isEmpty } ?? false
     }
 }

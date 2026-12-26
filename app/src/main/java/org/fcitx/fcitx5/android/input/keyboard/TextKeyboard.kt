@@ -56,9 +56,6 @@ class TextKeyboard(
     private val board: String = LAYOUT,
 ) : BaseKeyboard(context, theme, board), AutoCapsKeys, TypingKeys {
 
-    // split, 双拼's ing is L's long press, and a table's code key has a key of its own
-    private val isSplit = splits(context)
-
     enum class CapsState { None, Once, Lock }
 
     companion object {
@@ -77,8 +74,8 @@ class TextKeyboard(
         // cases, so no letter key to a glide, a stroke, ink or the bubble either
         private fun letterSent(node: KeyNode): Char? = node.actions["send"]?.singleOrNull()?.takeIf { it in 'a'..'z' }
 
-        /** The 键盘样式 of the screen's current shape ([KeyboardStyles]). */
-        fun splits(context: Context): Boolean = KeyboardArea.splits(KeyboardArea.screen(context))
+        /** Whether [board]'s style splits on the screen's current shape ([KeyboardStyles]). */
+        fun splits(context: Context, board: String = LAYOUT): Boolean = KeyboardStyles.splits(KeyboardArea.screen(context), board)
 
         /** Floating: its own. */
         fun widthDp(context: Context): Int = KeyboardArea.widthDp(KeyboardArea.screen(context))
@@ -169,7 +166,7 @@ class TextKeyboard(
         return SceneEnvs.of(
             this, look, theme.isDark, width, height,
             input = state.input(),
-            split = isSplit,
+            split = splitInPlace(layout),
             shift = shift(),
             texts = texts,
             marks = marks,

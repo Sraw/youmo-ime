@@ -344,15 +344,14 @@ export default function panelHarnessTest() {
     it('turnedTheKeysKeepClearOfACutout', 0, async () => harnessCase('PanelHarness/turnedTheKeysKeepClearOfACutout', () => {
       const at = (left: number, top: number, width: number, height: number): display.Rect =>
         ({ left: left, top: top, width: width, height: height });
-      expect(cutoutsBeside(false, [at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('130,0');
-      expect(cutoutsBeside(false, [at(2570, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,130');
-      expect(cutoutsBeside(false, [at(2090, 40, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
-      expect(cutoutsBeside(false, [at(40, 1970, 90, 90)], 2220, 2100).join()).assertEqual('130,0');
-      expect(cutoutsBeside(false, [at(2090, 1980, 90, 90)], 2220, 2100).join()).assertEqual('0,130');
-      expect(cutoutsBeside(false, [at(1065, 1970, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
-      expect(cutoutsBeside(false, [at(580, 40, 90, 90)], 1250, 2700).join()).assertEqual('0,0');
-      expect(cutoutsBeside(true, [at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,0');
-      expect(cutoutsBeside(false, [], 2700, 1250).join()).assertEqual('0,0');
+      expect(cutoutsBeside([at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('130,0');
+      expect(cutoutsBeside([at(2570, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,130');
+      expect(cutoutsBeside([at(2090, 40, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
+      expect(cutoutsBeside([at(40, 1970, 90, 90)], 2220, 2100).join()).assertEqual('130,0');
+      expect(cutoutsBeside([at(2090, 1980, 90, 90)], 2220, 2100).join()).assertEqual('0,130');
+      expect(cutoutsBeside([at(1065, 1970, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
+      expect(cutoutsBeside([at(580, 40, 90, 90)], 1250, 2700).join()).assertEqual('0,0');
+      expect(cutoutsBeside([], 2700, 1250).join()).assertEqual('0,0');
     }));
     // NavigationBarManager: the row in the theme's colours docked, the system's floating
     // @Uat("LS-82")

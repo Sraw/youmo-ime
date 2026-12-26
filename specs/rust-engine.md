@@ -56,7 +56,9 @@ What stays on each platform:
   as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
   recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
   stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
-  `BACKLOG`. The field left before any of it could be typed, a voice heard (`VoiceQuiet::voice`): nothing typed,
+  `BACKLOG`. A phone hot, saving power or slowed counts the same (`FunTalk::unshown`): part by part, what is said shows
+  only as its part ends, whenever the models came. Speech under 250 ms at the tap counts too, though it may be a noise:
+  the end takes it for a part, and it may be a word. The field left before any of it could be typed, a voice heard (`VoiceQuiet::voice`): nothing typed,
   `FieldLeft`, said above the next field's keyboard within 5 minutes (`EngineNotices.toldUntilSeen(keptMs =)`;
   HarmonyOS's `Typing.tellAtNext`, which keeps no other word). Part of it typed, the rest is lost without a word. Android's views made anew over the same field
   (`InputEnd.REMADE`) end the talk too and say only that it was not typed.

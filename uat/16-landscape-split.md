@@ -173,7 +173,7 @@
 ### LS-34 [P1] 折叠屏外屏、手机竖拿不变
 - **前提**：B0，外屏（412 dp 宽）或普通手机竖拿。
 - **操作**：回测试页点「普通文本」框，看键盘。
-- **预期**：和 0.6.0 一样：竖屏的高度（标准档屏高 30%）、间距，字母不分体。外屏、手机横拿分体时九键旁边也不出侧区（只在短边 ≥ 600 dp 的大屏上出）。
+- **预期**：和 0.6.0 一样：竖屏的高度（标准档屏高 30%）、间距，字母不分体。外屏竖拿时九键旁边也不出侧区。
 - **JVM**：`WideScreenUatTest.theOuterScreenIsAPhoneUprightAsBefore`（412×891 dp：不是横屏、屏高 30%、没有 `@landscape`、不分体）、`WideScreenUatTest.theOuterScreensExpandedCandidatesTakeTheUprightColumns`（展开候选是竖屏的 6 列）；设备上不跑。
 
 ### LS-35 [P1] 打开键盘时折叠、展开马上重排
@@ -272,10 +272,53 @@
 ### LS-72 [P2] 平板尺寸竖拿、横拿都按大屏；切回手机尺寸按手机排
 - **前提**：Resizable 模拟器，九键。
 - **操作**：在平板、手机尺寸之间切。
-- **预期**：平板两个方向都有侧区，手机尺寸没有。
-- **JVM**：`FoldableUatTest.aTabletTurnedIsLarge`、`FoldableUatTest.theOuterScreenHasNoSideArea`、`FoldableUatTest.aPhoneOnItsSideSplitsWithoutASideArea`。
+- **预期**：平板两个方向都有侧区；手机尺寸横着有（LS-83），竖着没有。
+- **JVM**：`FoldableUatTest.aTabletTurnedIsLarge`、`FoldableUatTest.theOuterScreenHasNoSideArea`。
+
+### LS-83 [P1] 普通手机横屏分体：九键旁边也有数字侧区、两侧符号栏
+- **前提**：B0，九键，直板手机横拿；**横屏键盘样式** 分体，**分体时其他面板** 靠左，**宽屏时窄键盘旁边** 数字侧区。
+- **操作**：点「普通文本」框；点侧区的 7；点换边箭头；设置里改成两侧符号栏再看；改成空着再看。再打开 **横屏时铺到刘海下面**，用有刘海的手机往两边各横一次；换成三键导航再看。
+- **预期**：九键靠左，右边贴屏边是数字侧区，中间一个换边箭头，7 上屏，箭头把两块一起换边。两侧符号栏时九键居中，左右各一列标点，没有箭头。空着时和以前一样只有箭头。侧区的键看得清、点得准，不压在刘海、摄像头孔和屏幕侧边的导航键下面。剩下的地方太窄（除去键盘和箭头不到 120 dp）时照旧空着。
+- **JVM**：`FoldableUatTest.aPhoneOnItsSideHasThePadToo`、`FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo`、`FoldableUatTest.theSideAreaStaysOffANavigationBarBesideIt`、`FoldableUatTest.noSideKeyGoesUnderACutoutTheKeysReachUnder`；真的刘海在设备上看。
+
+### LS-84 [P1] 每个键盘单独设置：只让九键分体，26 键占满宽度
+- **前提**：B0，九键，手机横拿；**横屏键盘样式** 普通，**每个键盘单独设置 → 九键 → 横屏** 分体。
+- **操作**：点「普通文本」框，按 6、4；点 🌐 切到英文，马上按一个字母；再切回来。然后把总的样式选成分体、九键的横屏选成普通，各看一次。
+- **预期**：九键靠一边，旁边是数字侧区；切到英文占满宽度，G 只有一个，马上按的那个字母也打出来，切换时不闪、不重开键盘。反过来时九键占满、英文分成两半。九键选了分体后，**分体时其他面板**、**宽屏时窄键盘旁边** 都能改。
+- **JVM**：`BoardStylesUatTest.theNineKeysSplitAloneAndEnglishFillsTheWidthInTheSameView`、`BoardStylesUatTest.aBoardOfItsOwnNormalFillsTheWidthWhileTheRestSplit`、`BoardStylesUatTest.theOtherPanelsAreOfferedForOneBoardsSplit`。
+
+### LS-85 [P1] 每个键盘单独设置：面板跟着当时的字母键盘
+- **前提**：LS-84 的设置。
+- **操作**：九键上点「123」；切到英文再进数字面板；符号、表情、剪贴板也各从两边进一次。
+- **预期**：从九键进的靠一边，从英文进的占满宽度。
+- **JVM**：`BoardStylesUatTest.thePanelsGoWithTheLetterKeyboard`。
+
+### LS-86 [P1] 每个键盘单独设置：单手、悬浮还是一起的，关掉各回各的
+- **前提**：LS-84 的设置，九键。
+- **操作**：**⋯** 里打开单手模式，再关掉；悬浮键盘同样。
+- **预期**：开着时九键、英文都是单手（悬浮），没有侧区；关掉后九键回到分体、英文回到普通。
+- **JVM**：`BoardStylesUatTest.oneHandedHoldsForEveryBoardAndGivesEachItsOwnBack`。
+
+### LS-87 [P1] 每个键盘单独设置：自己的布局用自己的设置
+- **前提**：导入一个九键的布局，用在拼音；总的样式普通。
+- **操作**：给它的横屏选分体；再只给九键选分体；换一个写了 `on-split="none"` 的；换一个读不出的。
+- **预期**：自己选了分体就靠一边、旁边有侧区，英文照样占满；只给九键选时它不跟；写了 `none` 的分体时也占满；读不出、暂用九键的跟九键的设置。自己分组的布局写了 `on-split="split"`、十个键的行写了 `split="halves"` 的，分体时占满宽度、那一行分成两半。
+- **JVM**：`BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull`、`BoardStylesUatTest.aUsersNeverTakesItsBasesOwn`、`BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth`、`BoardStylesUatTest.groupedKeysThatSplitAreInHalves`、`BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn`。
+
+### LS-88 [P1] 每个键盘单独设置：这一页列出哪些键盘；备份带上
+- **前提**：两个自己的布局，一个勾了「用在拼音」，一个哪里都没用；拼音用九键。
+- **操作**：打开 **外观 → 大小与样式 → 每个键盘单独设置**；九键横屏选分体，导出备份，改回去，导入。
+- **预期**：先是 App 的八个键盘，再是勾了的那个布局（名字后面「（自定义）」），没用的不列；在用的写「（在用）」；每行默认「跟着总的设置（…）」；写了 `none` 的布局写「这个布局不分体」。导入后九键又是分体。布局删掉后，它选过的不再让 **分体时其他面板** 能改；中间改过别的键盘，再导入同一个布局，选过的还在。
+- **JVM**：`BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas`、`BoardStylesPageTest.aBackupBringsEachBoardsOwnBack`、`BoardStylesUatTest.aLayoutDeletedOffersNothingAndItsChoiceIsThereWhenImportedAgain`。
+- **鸿蒙**：`Layouts` 的 `eachKeyboardsOwnStyleListsTheAppsThenTheUsersAnInputMethodHas`、`StyleSettings` 的 `each_boards_own_style_is_kept_as_stored_for_rust_to_read`、`KeyboardActs` 的 `splitLettersInHalvesOthersDock`。
 
 ## 竖屏、横屏键盘样式
+
+### LS-89 [P1] 鸿蒙：两侧符号栏中间的九键看得见、点得到
+- **前提**：鸿蒙，B0-九键，手机横拿；**横屏键盘样式** 分体，**宽屏时窄键盘旁边** 两侧符号栏。
+- **操作**：点中间的 5；清掉，点左列最上面的「，」。
+- **预期**：5 打出编码；「，」上屏。两列之间的键不被两列盖住。
+- **脚本**：`uat/scripts/16-landscape-split.py`。
 
 ### LS-39 [P1] 默认：竖屏普通、横屏分体
 - **前提**：B0（竖屏、横屏键盘样式都没设过），手机横屏宽 ≥ 600 dp。

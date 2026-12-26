@@ -189,11 +189,11 @@ object KeyCaps {
         return if (key in cache) cache[key] as T else make().also { cache[key] = it }
     }
 
-    /** At key size as InputView makes it upright; a user layout at its base's size. */
+    /** At key size as InputView makes it upright; a user layout as its own family and on-split have it. */
     fun board(ctx: Context, shortcut: String, layout: String = defaultBoard(shortcut)): SceneKeyCell.Board {
         val screen = upright(ctx)
         val base = SceneLayouts.board(ctx, layout)?.fallback ?: layout
-        val size = SwipeFates.size(screen, base, CODE_ROWS[base] ?: ImKeyboards.Layout.TEXT, rowsOf(ctx, layout))
+        val size = SwipeFates.size(screen, layout, CODE_ROWS[base] ?: ImKeyboards.Layout.TEXT, rowsOf(ctx, layout))
         // corners as BaseKeyboard.keyReadings says them; marks are the resolver's
         val alts = if (firstShown()) {
             // keyed by all they depend on: a setting changed within the turn is no stale reading

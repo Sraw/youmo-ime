@@ -1446,6 +1446,12 @@
     <string name="landscape_under_cutout">橫向時鋪到瀏海下面</string>
     <string name="landscape_under_cutout_summary">帶瀏海或挖孔的手機橫過來時，按鍵鋪到瀏海那一邊的螢幕邊上；關著時按鍵讓開瀏海，那一條用鍵盤背景填上</string>
     <string name="keyboard_style_landscape">橫向鍵盤樣式</string>
+    <string name="board_styles">每個鍵盤單獨設定</string>
+    <string name="board_styles_summary">26 鍵、九鍵這些各選普通或分體，不跟總的樣式</string>
+    <string name="board_styles_used">%1$s（使用中）</string>
+    <string name="board_styles_follow">跟著總的設定（%1$s）</string>
+    <string name="board_styles_26">26 鍵</string>
+    <string name="board_styles_never">這個佈局不分體</string>
     <string name="keyboard_style_normal">普通</string>
     <string name="keyboard_style_split">分體</string>
     <string name="keyboard_style_floating">懸浮</string>

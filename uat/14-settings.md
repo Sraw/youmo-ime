@@ -2687,3 +2687,15 @@
 - **预期**：1. 键盘和候选栏后面整张图在动，居中铺满，暗度是主题写的；透出背景的键跟着动，字不闪。收起就停，弹出接着动。2. 三次都停在一帧上。3. 提示「动态背景图将显示为静态图：不是动画 WebP，或超过 4 MB、边长 720 像素、300 帧、每秒 20 帧」，画的是裁好的静态图。
 - **JVM**：`cargo test`：`themes/tests/import.rs` 的 `a_moving_picture_past_its_limits_is_said_to_be_drawn_still`，`scene` 的 `theme::animated_webp::tests`；`themes` 的 `a_picture_is_left_still_by_two_ends_and_moves_again_once_imported_anew`。
 - **鸿蒙**：harness `BoardsHarness/aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs`、`aMovingPictureIsMarkedThroughItsFirstLoopAndOneThatEndedTheKeyboardIsStill`、`theKeyboardsMovingPictureFollowsEachFieldsSettingsAndTheSceneShown`、`whatShowsAMovingPictureOnlyDarkensIt`；耗电在真机上手工看。
+
+### ST-695 [P2] 键盘布局网页：用正在做的主题预览
+- **前提**：电脑浏览器打开主题制作页（同 ST-56，两页从同一个网址开），两页都没有草稿。
+- **操作**：
+  1. 直接打开 **做键盘**，新建 26 键，看预览和 **主题**。
+  2. 到 **做主题**，从示例开始选「夜湖（图片背景）」，改一下 `Q` 的颜色，点 **做键盘**；点 **浅色** 换到深色。
+  3. **主题** 换成 Material，到 **做主题** 再回来；再选 **正在做的主题**。
+  4. 另开一个标签页打开 **做主题**，恢复草稿，改回车键的颜色，回到 **做键盘** 的标签页。
+  5. **文件 › 保存 .layout**，用文本编辑器看文件。
+  6. 手机宽度（390 像素）下再看一遍第 2 步。
+- **预期**：1. 和以前一样按 Material 画，没有 **正在做的主题**。2. 预览是夜湖的样子：图片垫在键下面，`Q` 是改过的颜色；**主题** 选着 **正在做的主题**；深色也照主题的深色画。3. 回来还是 Material；再选就又是夜湖。4. 一两秒内回车键变成新颜色，布局没动。5. 文件里没有主题的东西。6. 一样。
+- **JVM**：没有；由 `web/theme-maker/test/tabs-smoke.mjs`（`tabs-theme.mjs`）在浏览器里查，坏的、太大的、旧版的草稿也在里面。

@@ -163,6 +163,7 @@
 {"key":"keyboard_style_landscape","store":"theme","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
 {"key":"keyboard_style_portrait_under","store":"theme","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
 {"key":"keyboard_style_landscape_under","store":"theme","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
+{"key":"board_styles","store":"theme","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
 {"key":"one_handed_side","store":"theme","type":"choice","values":["Right","Left"],"default":"Right","platforms":["android","ios","ohos"]},
 {"key":"floating_handle","store":"theme","type":"choice","values":["Bottom","Top"],"default":"Bottom","platforms":["android","ios","ohos"]},
 {"key":"always_show_floating_handle","store":"theme","type":"bool","default":false,"platforms":["android","ios","ohos"]},

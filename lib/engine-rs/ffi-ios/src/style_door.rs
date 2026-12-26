@@ -3,7 +3,9 @@
 //! An iOS keyboard neither splits nor floats.
 
 use crate::panics::calm;
+use youmo_board::floating_switch::{Move, board_move};
 use youmo_board::keyboard_style::{KeyboardStyle, StyleState, Under};
+use youmo_board::motion::{Curve, Motion, Settings};
 use youmo_scene::rules::split_keyboard::{self, Dock};
 
 // Kotlin's enum names, as stored
@@ -71,6 +73,37 @@ pub fn keyboard_style_picked(style: String, under: String, one_handed: bool) -> 
     calm(|| StoredStyle { style: style.clone(), under: under.clone() }, || stored(state(&style, &under).set(to)))
 }
 
+/// The keys moved by 单手模式, from `full`, `left` or `right` to another: [widens] from where they were, or slides from
+/// there, over [ms] by [curve] (a cubic Bézier's two points).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct HandMove {
+    pub widens: bool,
+    pub ms: i64,
+    pub curve: Vec<f32>,
+}
+
+/// None: at once, for the same place or with animation off ([still]).
+#[uniffi::export]
+pub fn hand_move(was: String, now: String, still: bool) -> Option<HandMove> {
+    let side = |s: &str| match s {
+        "left" => Some(Dock::Left),
+        "right" => Some(Dock::Right),
+        _ => None,
+    };
+    calm(
+        || None,
+        || {
+            let widens = match board_move(true, true, side(&was), side(&now)) {
+                Move::None => return None,
+                Move::Slide => false,
+                Move::Widen => true,
+            };
+            let ms = Motion::Long.enter(&Settings { disabled: still, ..Settings::default() });
+            (ms > 0).then(|| HandMove { widens, ms, curve: Curve::Move.points().to_vec() })
+        },
+    )
+}
+
 /// The keys' side and width (pt) one-handed at [side] (`one_handed_side`: Right, Left) on a keyboard [width] wide;
 /// none where too narrow to leave room beside them.
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -94,6 +127,16 @@ pub fn one_handed_place(side: String, width: i32) -> Option<HandPlace> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn it_slides_over_and_widens_back_and_animation_off_moves_nothing() {
+        let to = |was: &str, now: &str, still| hand_move(was.into(), now.into(), still).map(|m| (m.widens, m.ms));
+        assert_eq!(Some((false, 150)), to("full", "right", false));
+        assert_eq!(Some((false, 150)), to("right", "left", false));
+        assert_eq!(Some((true, 150)), to("left", "full", false));
+        assert_eq!(None, to("left", "left", false));
+        assert_eq!(None, to("right", "left", true));
+    }
 
     #[test]
     fn the_toolbar_turns_it_on_and_back() {

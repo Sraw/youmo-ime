@@ -5475,6 +5475,7 @@ case("ST-485", needs="manual:主题制作网页；配色页在浏览器上看，
 case("ST-486", needs="manual:主题制作网页；预览在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
 case("ST-487", needs="manual:主题制作网页；手机、电脑浏览器各看一遍，规则由 panels-smoke.mjs 查")(lambda d: None)
 case("ST-488", needs="manual:主题制作网页；网页上做、手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-695", needs="manual:键盘布局网页；用正在做的主题预览，规则由 tabs-smoke.mjs 查")(lambda d: None)
 
 
 def key_sound_themes(d, *names):

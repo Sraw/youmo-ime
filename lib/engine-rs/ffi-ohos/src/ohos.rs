@@ -27,6 +27,8 @@ use youmo_board::finger_menu::cells;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
+use youmo_board::popup_layout::preview_left;
+use youmo_board::popup_motion::Move;
 use youmo_board::preview_label;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::theme_boards;
@@ -2986,6 +2988,51 @@ pub fn scene_preview_words<'e>(
     key_width: f64,
 ) -> Result<ArrayBuffer<'e>> {
     ArrayBuffer::from_data(env, scene::popup(&theme.0, &env_json, &measurer.0, preview_label::ask(text, key_width)))
+}
+
+/// A popup coming (faded in, from [scale] of its size and [rise_dp] below its place) or going (faded out alone).
+#[napi(object)]
+pub struct PopupMove {
+    pub ms: i32,
+    pub scale: f64,
+    pub rise_dp: f64,
+    /// A cubic Bézier's two points.
+    pub curve: Vec<f64>,
+}
+
+impl From<Move> for PopupMove {
+    fn from(m: Move) -> Self {
+        let curve = m.curve.map(f64::from).to_vec();
+        PopupMove { ms: m.ms, scale: m.scale.into(), rise_dp: m.rise_dp.into(), curve }
+    }
+}
+
+/// Undefined: at once.
+#[napi(object)]
+pub struct PopupMoves {
+    pub coming: Option<PopupMove>,
+    pub going: Option<PopupMove>,
+}
+
+/// How [widget] (`preview`, one [since] ms after the last; `popup`, `menu`) comes and goes (the board's `popup_motion`):
+/// the theme's way where [themes] lets it play, else the app's own unless [still].
+#[napi(catch_unwind)]
+pub fn popup_moves(
+    theme: &SceneTheme,
+    env_json: String,
+    widget: String,
+    since: f64,
+    themes: bool,
+    still: bool,
+) -> PopupMoves {
+    let m = scene::popup_moves(&theme.0, &env_json, &widget, since as i64, themes, still);
+    PopupMoves { coming: m.coming.map(Into::into), going: m.going.map(Into::into) }
+}
+
+/// A key's bubble shown [since] ms ago whose key lifts: how long it stays still, 0 for gone now.
+#[napi(catch_unwind)]
+pub fn bubble_stays(since: f64) -> f64 {
+    preview_left(since as i64).unwrap_or(0) as f64
 }
 
 /// A menu's cells' width, height and text size (2: numbers), each cell its label and what it does (`finger_menu::cell`).

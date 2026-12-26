@@ -6,6 +6,9 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 use youmo_board::finger_menu::cells;
+use youmo_board::motion::Settings;
+use youmo_board::popup_layout::preview_left;
+use youmo_board::popup_motion::{self, Move, Popup};
 use youmo_board::preview_label;
 use youmo_board::theme_boards::{self, ThemeBoards};
 use youmo_scene::engine::measure::TextMetrics;
@@ -444,6 +447,55 @@ pub fn scene_preview_words(
     key_width: f64,
 ) -> Vec<u8> {
     wire::popup(&theme.0, &env, &measurer.0, preview_label::ask(text, key_width), &said)
+}
+
+/// A popup coming (faded in, from [scale] of its size and [rise_dp] below its place) or going (faded out alone).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct PopupMove {
+    pub ms: i32,
+    pub scale: f32,
+    pub rise_dp: f32,
+    /// A cubic Bézier's two points.
+    pub curve: Vec<f32>,
+}
+
+impl From<Move> for PopupMove {
+    fn from(m: Move) -> Self {
+        PopupMove { ms: m.ms, scale: m.scale, rise_dp: m.rise_dp, curve: m.curve.to_vec() }
+    }
+}
+
+/// None: at once.
+#[derive(uniffi::Record, Clone, Debug, Default, PartialEq)]
+pub struct PopupMoves {
+    pub coming: Option<PopupMove>,
+    pub going: Option<PopupMove>,
+}
+
+/// How [widget] (`preview`, one [since_ms] after the last; `popup`, `menu`) comes and goes (the board's `popup_motion`):
+/// the theme's way where [themes] lets it play, else the app's own unless [still].
+#[uniffi::export]
+pub fn popup_moves(
+    theme: Arc<SceneTheme>,
+    env: String,
+    widget: String,
+    since_ms: i64,
+    themes: bool,
+    still: bool,
+) -> PopupMoves {
+    calm(PopupMoves::default, || {
+        let Some(popup) = Popup::of(&widget) else { return PopupMoves::default() };
+        let motion = themes.then(|| wire::popup_motion(&theme.0, &env, &widget, &said)).flatten();
+        let settings = Settings { disabled: still, ..Settings::default() };
+        let m = popup_motion::shown(popup, motion.as_ref(), since_ms, &settings);
+        PopupMoves { coming: m.coming.map(Into::into), going: m.going.map(Into::into) }
+    })
+}
+
+/// A key's bubble shown [since_ms] ago whose key lifts: how long it stays still, 0 for gone now.
+#[uniffi::export]
+pub fn bubble_stays(since_ms: i64) -> i64 {
+    preview_left(since_ms).unwrap_or(0)
 }
 
 /// A menu's cells' width, height and text size (2: numbers), each cell its label and what it does (`finger_menu::cell`).

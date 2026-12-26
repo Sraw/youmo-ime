@@ -104,7 +104,7 @@ class PopupMotionTest {
         p.send(PopupAction.PreviewAction(ID, "q", key))
         val b = p.last()
         assertEquals(0f, b.alpha, 0f)
-        assertEquals(b.dp(PopupMoves.RISE_DP).toFloat(), b.translationY, 0f)
+        assertEquals(b.dp(RISE_DP).toFloat(), b.translationY, 0f)
         frames(300)
         assertEquals(1f, b.alpha, 0f)
         assertEquals(0f, b.translationY, 0f)
@@ -123,7 +123,7 @@ class PopupMotionTest {
         // `@landscape` as `@im=` or `@field=`: what changes with the root's size the same
         val p = popups(pack("<style select=\"preview\" appear=\"rise 100ms\"/>", "<style select=\"@landscape preview\" appear=\"fade 100ms\"/>"))
         p.send(PopupAction.PreviewAction(ID, "q", key))
-        assertEquals(p.last().dp(PopupMoves.RISE_DP).toFloat(), p.last().translationY, 0f)
+        assertEquals(p.last().dp(RISE_DP).toFloat(), p.last().translationY, 0f)
         p.send(PopupAction.DismissAction(ID))
         frames(1000)
         RuntimeEnvironment.setQualifiers("+land")
@@ -174,7 +174,7 @@ class PopupMotionTest {
         p.send(PopupAction.ShowKeyboardAction(ID, five, key))
         val keys = p.last()
         assertEquals(1, p.root.childCount)
-        assertEquals(PopupMoves.SCALE_FROM, keys.scaleX, 0f)
+        assertEquals(0.6f, keys.scaleX, 0f)
         assertEquals(0f, keys.alpha, 0f)
         p.send(PopupAction.ChangeFocusAction(ID, 20f, 25f))
         val first = PopupAction.TriggerAction(ID).also { p.send(it) }.outAction
@@ -226,7 +226,7 @@ class PopupMotionTest {
         assertEquals(1, p.root.childCount)
         assertEquals(0f, b.alpha, 0f)
         assertEquals(1f, b.scaleX, 0f)
-        assertEquals(b.dp(PopupMoves.RISE_DP).toFloat(), b.translationY, 0f)
+        assertEquals(b.dp(RISE_DP).toFloat(), b.translationY, 0f)
         frames(300)
         assertEquals(1f, b.alpha, 0f)
     }
@@ -275,6 +275,7 @@ class PopupMotionTest {
     }
 
     private companion object {
+        const val RISE_DP = 12
         val ID = KeyRef.view(1)
         val menu = KeyDef.Popup.Menu(arrayOf(KeyDef.Popup.Menu.Item("Emoji", 0, KeyAction.CommitAction("x"))))
     }
