@@ -137,7 +137,7 @@ final class VariablesHarnessTests: HarnessCase {
         try quick([("sj", "$minute:$second", true)])
         let at = try XCTUnwrap((0..<4).first { app.buttons["cand-\($0)"].label.count == 5 })
         let listed = app.buttons["cand-\(at)"].label
-        app.buttons["cand-\(at)"].press(forDuration: 0.6)
+        hold(app.buttons["cand-\(at)"])
         XCTAssertTrue(app.buttons["menu-复制"].waitForExistence(timeout: 5), app.debugDescription)
         realWait(1.1)
         app.buttons["menu-复制"].tap()
