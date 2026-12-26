@@ -3,14 +3,12 @@
 
 //! A keyboard for each code table: what is stored, what an older version stored, 用在… and what is drawn.
 
-use youmo_board::im_keyboards::{self, EACH, ImKeyboard, Layout, TABLE};
+use youmo_board::im_keyboards::{self, ImKeyboard, Layout, SLOTS};
 use youmo_board::layout_page::{self, Ask, Entry, Here, Page, Puts, Settings};
 use youmo_board::offered_layouts::OfferedLayouts;
 use youmo_engine::runtime::im::{self, CANGJIE, ERBI, WUBI, WUBI_PINYIN, ZIRANMA};
 
-const EACH_TABLE: Here =
-    Here { each_table: true, keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
-const ALIKE: Here = Here { each_table: false, ..EACH_TABLE };
+const HERE: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
 
 const ALL_FOUR: [ImKeyboard; 4] = [ImKeyboard::Full, ImKeyboard::Keys18, ImKeyboard::Keys14, ImKeyboard::NineKeys];
 
@@ -39,7 +37,7 @@ fn settings(set: &[(&str, &str)]) -> Settings {
 }
 
 fn page(set: &Settings) -> Page<'static> {
-    Page::new(entries(), set.clone(), "XIAOHE", "0.8.1", &EACH_TABLE)
+    Page::new(entries(), set.clone(), "XIAOHE", "0.8.1", &HERE)
 }
 
 fn put(set: &mut Settings, puts: Puts) {
@@ -54,7 +52,7 @@ fn of_each(set: &Settings) -> [String; 5] {
 fn drawn(set: &Settings, im: &str) -> (Layout, Option<String>) {
     let layouts = entries();
     let custom = |id: &str| layouts.iter().find(|e| e.id == id)?.choice.clone();
-    let chosen = layout_page::chosen(set, true, custom);
+    let chosen = layout_page::chosen(set, custom);
     let shown = im_keyboards::shown(im, &chosen, "XIAOHE", false);
     (shown.layout, shown.custom.map(|c| c.id.clone()))
 }
@@ -127,15 +125,10 @@ fn a_layout_is_offered_each_table_it_has_the_keys_of_and_says_what_it_lacks_for_
     let mut plain = ok(&[im::PINYIN, im::SHUANGPIN, WUBI, CANGJIE, ZIRANMA, WUBI_PINYIN]);
     plain.push((ERBI, "缺 ; 键".to_string()));
     assert_eq!(asked(&p, "plain"), plain);
-    assert_eq!(asked(&p, "k17"), ok(&EACH.into_iter().filter(|s| *s != im::ENGLISH).collect::<Vec<_>>()));
-    assert_eq!(asked(&p, "azerty"), ok(&EACH));
+    assert_eq!(asked(&p, "k17"), ok(&SLOTS.into_iter().filter(|s| *s != im::ENGLISH).collect::<Vec<_>>()));
+    assert_eq!(asked(&p, "azerty"), ok(&SLOTS));
     let info = p.info("plain").1;
     assert!(info.contains("能用在：拼音、双拼、五笔、仓颉、自然码、五笔拼音的键盘"), "{info}");
-    // the platforms till they draw them: the tables alike, on layouts for letters alone, nothing said of grouped ones
-    let p = Page::new(entries(), Settings::new(), "XIAOHE", "0.8.1", &ALIKE);
-    assert_eq!(asked(&p, "k17"), ok(&[im::PINYIN, im::SHUANGPIN]));
-    assert_eq!(asked(&p, "azerty"), ok(&[im::PINYIN, im::SHUANGPIN, im::ENGLISH, TABLE]));
-    assert!(p.keyboards(WUBI).is_none());
 }
 
 #[test]

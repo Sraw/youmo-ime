@@ -511,7 +511,9 @@ fn drawn_for(p: &Platform, choice: &CustomChoice, text: &str, scheme: &str) -> V
     if p.name == "ohos" {
         let uses = youmo_ohos::layouts::read(text).expect("a layout that reads").uses;
         // Layouts.ets's names of the slots
-        let name = |s: &str| s.trim_start_matches("engine-").replace(im::ENGLISH, "english");
+        let name = |s: &str| {
+            if im::is_table(s) { s.into() } else { s.trim_start_matches("engine-").replace(im::ENGLISH, "english") }
+        };
         let on = |s: &str| uses.iter().any(|u| u.slot == name(s) && u.scheme == scheme && u.usable);
         return im_keyboards::SLOTS.into_iter().filter(|s| on(s)).collect();
     }
@@ -530,12 +532,12 @@ fn drawn_for(p: &Platform, choice: &CustomChoice, text: &str, scheme: &str) -> V
         let keyboard = youmo_ios::ChosenLayouts::new(home(), format!("{}/own", home()));
         keyboard.choose(stored);
         let boards = ["Text", "Nine", "Pinyin14", "ZhuyinFull", "ZhuyinNine", "Luan17"];
-        boards.iter().any(|b| keyboard.drawn(b.to_string(), im_keyboards::im_of(slot).into()).is_some())
+        boards.iter().any(|b| keyboard.drawn(b.to_string(), slot.into()).is_some())
     };
     im_keyboards::SLOTS.into_iter().filter(|s| asked.iter().any(|a| a == s) && draws(s)).collect()
 }
 
-/// The [pairs] of each table choosing for itself, as Android may once it has them.
+/// The [pairs] of each table choosing for itself, as Android has it.
 fn table_pairs(p: &Platform, mut put: impl FnMut(String, bool)) {
     for table in im::TABLES {
         let offered = match p.name {
@@ -550,8 +552,7 @@ fn table_pairs(p: &Platform, mut put: impl FnMut(String, bool)) {
     for (choice, text) in LAYOUTS.iter() {
         let drawn = drawn_for(p, choice, text, if p.name == "ohos" { "" } else { "Xiaohe" });
         for table in im::TABLES.into_iter().filter(|t| im_keyboards::usable(t, choice, "XIAOHE")) {
-            let there = drawn.contains(&table) || drawn.contains(&im_keyboards::TABLE);
-            put(format!("{table}/{}", choice.family), there);
+            put(format!("{table}/{}", choice.family), drawn.contains(&table));
         }
     }
 }
@@ -642,7 +643,7 @@ fn settings_search_calls_a_row_what_its_page_does() {
     for (p, code) in platforms() {
         let table = pages::PLATFORMS.into_iter().find(|t| t.id == p.name).unwrap();
         let level = youmo_settings::device::Level::High;
-        let now = index::Now { language: Language::Chinese, level, table_layouts: true, commands: &[] };
+        let now = index::Now { language: Language::Chinese, level, commands: &[] };
         let said = |title: &str| {
             code.pages
                 .iter()
@@ -698,7 +699,7 @@ fn a_local_switch_a_page_offers_is_found_by_search() {
     for (p, code) in platforms() {
         let table = pages::PLATFORMS.into_iter().find(|t| t.id == p.name).unwrap();
         let level = youmo_settings::device::Level::High;
-        let now = index::Now { language: Language::Chinese, level, table_layouts: true, commands: &[] };
+        let now = index::Now { language: Language::Chinese, level, commands: &[] };
         let entries = index::entries(table, &now);
         for d in schema().iter().filter(|d| d.local && d.platforms.contains(&p.name) && !NOTES.contains(&d.key)) {
             let offered = code.offering(d.key);

@@ -3,9 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { KeyboardAvoidMode } from '@kit.ArkUI';
-import { autoModelLevel, FoundSetting, readLayout, SettingsFinder } from 'libyoumo_ohos.so';
-import { hasKeyboards } from '../common/KeyboardChoices';
-import { LayoutEntry, layoutsIn, TABLE } from '../common/Layouts';
+import { autoModelLevel, FoundSetting, SettingsFinder } from 'libyoumo_ohos.so';
 import { GREY, INSETS, LINE, MAX_WIDTH, PageBar } from '../common/Look';
 import { askOf, FIRST_PAGE, pageUrl } from '../common/SearchPlaces';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
@@ -31,17 +29,6 @@ struct SettingsSearchPage {
     return SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP).read();
   }
 
-  // 码表键盘 is there with a layout for it alone
-  private tableLayouts(s: Settings): boolean {
-    const store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
-    try {
-      return hasKeyboards(s, TABLE, (): LayoutEntry[] => layoutsIn(store.dataFiles, readLayout));
-    } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
-      return false;
-    }
-  }
-
   onPageShow(): void {
     // the list ends over the keyboard, not under it
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
@@ -55,7 +42,7 @@ struct SettingsSearchPage {
     this.shown = true;
     try {
       const from = Date.now();
-      this.finder = new SettingsFinder(false, autoModelLevel(), this.tableLayouts(s));
+      this.finder = new SettingsFinder(false, autoModelLevel());
       hilog.info(DOMAIN, TAG, 'settings search made in %{public}d ms', Date.now() - from);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'settings search: %{public}s', (e as Error).message);

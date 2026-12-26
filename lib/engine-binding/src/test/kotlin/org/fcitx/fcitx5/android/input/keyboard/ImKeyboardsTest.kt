@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
@@ -31,7 +32,7 @@ class ImKeyboardsTest {
         assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL), RustImKeyboards.choices(PINYIN, ziranma))
         assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS), RustImKeyboards.choices(SHUANGPIN, ziranma))
         assertEquals(listOf(FULL, NINE_KEYS), RustImKeyboards.choices(ENGLISH, ziranma))
-        assertEquals(emptyList<ImKeyboard>(), RustImKeyboards.choices(WUBI, ziranma))
+        assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS), RustImKeyboards.choices(WUBI, ziranma))
     }
 
     @Test
@@ -41,6 +42,10 @@ class ImKeyboardsTest {
         assertEquals(Layout.SHUANGPIN18, RustImKeyboards.layoutOf(SHUANGPIN, chosen, ziranma))
         assertEquals(Layout.ENGLISH_NINE, RustImKeyboards.layoutOf(ENGLISH, chosen, ziranma))
         assertEquals(Layout.TEXT, RustImKeyboards.layoutOf(WUBI, chosen, ziranma))
+        for ((k, layout) in listOf(KEYS18 to Layout.TABLE18, KEYS14 to Layout.TABLE14, NINE_KEYS to Layout.TABLE_NINE)) {
+            val one = Chosen(tables = mapOf(WUBI to k))
+            assertEquals(listOf(layout, Layout.TEXT), listOf(WUBI, InputMethodCatalog.CANGJIE).map { RustImKeyboards.layoutOf(it, one, ziranma) })
+        }
         val rows = listOf(
             Triple(PINYIN, FULL, Layout.TEXT),
             Triple(PINYIN, KEYS18, Layout.PINYIN18),

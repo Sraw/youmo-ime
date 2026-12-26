@@ -1,4 +1,4 @@
-{"version":1,"facts":["amplitude_control","split_dock_offered","pinyin_nine_drawn","english_nine_drawn","code_row_inside","user_letter_layouts"],"settings":[
+{"version":1,"facts":["amplitude_control","split_dock_offered","pinyin_nine_drawn","english_nine_drawn","code_row_inside"],"settings":[
 {"key":"haptic_on_keypress","store":"app","type":"choice","values":["FollowingSystem","Enabled","Disabled"],"default":"FollowingSystem","page":"virtual_keyboard","section":"section_sound_and_vibration","platforms":["android","ios","ohos"]},
 {"key":"button_vibration_press_milliseconds","store":"app","type":"int","min":0,"max":100,"step":1,"default":0,"enabledWhen":{"not":{"is":["haptic_on_keypress","Disabled"]}},"platforms":["android","ios","ohos"]},
 {"key":"button_vibration_long_press_milliseconds","store":"app","type":"int","min":0,"max":100,"step":1,"default":0,"enabledWhen":{"not":{"is":["haptic_on_keypress","Disabled"]}},"platforms":["android","ios","ohos"]},
@@ -35,7 +35,7 @@
 {"key":"t9_multi_tap","store":"app","type":"choice","values":["Off","Fast","Medium","Slow"],"default":"Off","page":"im:pinyin","section":"keyboard_nine","platforms":["android","ios","ohos"]},
 {"key":"pinyin_nine_keys","store":"row","type":"text","text":"free","page":"im:pinyin","section":"keyboard_nine","via":"pinyin_keyboard","shownWhen":{"fact":"pinyin_nine_drawn"},"platforms":["android","ios","ohos"]},
 {"key":"english_nine_keys","store":"row","type":"text","text":"free","page":"im:english","section":"keyboard_nine","via":"english_keyboard","shownWhen":{"fact":"english_nine_drawn"},"platforms":["android","ios","ohos"]},
-{"key":"table_keyboard_layout","store":"app","type":"text","text":"free","default":"","page":"im:table","shownWhen":{"fact":"user_letter_layouts"},"platforms":["android","ios","ohos"]},
+{"key":"table_keyboard_layout","store":"app","type":"text","text":"free","default":"","page":"im:table","platforms":["android","ios","ohos"]},
 {"key":"first_run","store":"app","type":"bool","default":true,"platforms":["android"],"local":true},
 {"key":"last_symbol_layout","store":"app","type":"text","text":"free","default":"Symbol","platforms":["android"],"local":true},
 {"key":"last_picker_type","store":"app","type":"text","text":"free","default":"Emoji","platforms":["android","ios","ohos"],"local":true},

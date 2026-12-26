@@ -546,7 +546,7 @@ t9_multi_tap_off	关	Off
 t9_multi_tap_slow	慢（0.9 秒）	Slow (0.9 s)
 t9_multi_tap_summary	快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键	A key pressed again quickly is its next letter (twice, the second), and nothing else; once, the input method still guesses which; off, every press is a key
 table_keyboard	键盘	Keyboard
-table_keyboard_summary	屏幕上打所有码表输入法用的键盘：全键盘，或给码表打开的自定义布局。	The on-screen keyboard every table input method is typed on: the full keyboard, or a layout of your own turned on for them.
+table_keyboard_summary	屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。	The on-screen keyboard this table is typed on. A hardware keyboard still types the full keyboard.
 theme	主题	Theme
 theme_and_size	外观	Look
 tone_mode	声调筛选方式	Tone filter mode

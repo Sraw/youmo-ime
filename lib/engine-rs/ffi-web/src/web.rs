@@ -26,7 +26,7 @@ use youmo_scene::layout::check::{self, Finding, Sources};
 use youmo_scene::layout::key_data::{self, Ignored, Mode};
 use youmo_scene::layout::model::{Fragment, Layout, Part};
 use youmo_scene::layout::pack_layouts::{self, Converted};
-use youmo_scene::layout::{reader, table_keys, writer};
+use youmo_scene::layout::{reader, writer};
 use youmo_scene::parsed::{Parsed, Problem};
 use youmo_scene::rules::screen_shape;
 use youmo_scene::scene::Scene;
@@ -738,7 +738,6 @@ fn check_layout(text: &str, app: &str, theme: Option<&Rc<Theme>>) -> String {
         ("family", json::opt(r.family.as_deref())),
         ("ims", json::texts(&r.ims)),
         ("tables", json::obj(r.tables.iter().map(|(im, lacks)| (*im, json::text(lacks))))),
-        ("eachTable", table_keys::EACH_TABLE.to_string()),
         ("pads", json::texts(&r.pads)),
         ("commits", json::texts(&r.commits)),
         ("minApp", json::text(&r.min_app)),

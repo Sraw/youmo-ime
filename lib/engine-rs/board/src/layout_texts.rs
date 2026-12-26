@@ -11,7 +11,6 @@ use youmo_scene::layout::model::Layout;
 use youmo_scene::layout::table_keys;
 
 use crate::custom_layouts::{Import, SHOWN};
-use crate::im_keyboards::{self, CustomChoice};
 
 /// By the finding's key: the resource's name after `layout_finding_` where that is another, and its text.
 const FINDINGS: [(&str, &str, &str); 34] = [
@@ -51,11 +50,11 @@ const FINDINGS: [(&str, &str, &str); 34] = [
     ("bottom-left", "", "左下角通常是 %1（和 App 自带的一样）"),
 ];
 
-const TABLE_NONE: &str = "缺 %1 键，码表不能用；拼音、双拼、英文能用";
+const TABLE_NONE: &str = "缺 %1 键，码表不能用";
 
 const MORE_FINDINGS: [(&str, &str, &str); 9] = [
     ("table-none", "", TABLE_NONE),
-    ("table-some", "", "缺 %2 键，%1不能用，还用全键盘"),
+    ("table-some", "", "缺 %2 键，%1不能用"),
     ("row-wide", "", "这一行的键加起来比整行宽，按比例压窄到放得下"),
     ("gap-look", "", "空位（gap）的 look=、class= 不起作用"),
     ("backspace-top", "", "backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立"),
@@ -203,16 +202,6 @@ pub(crate) fn table_lacks(lacks: &str) -> String {
     format!("缺 {} 键", table_keys::said(lacks))
 }
 
-/// The tables' row in 用在…, naming those that keep the full keyboard and what they lack.
-pub fn tables_name(name: &str, layout: &CustomChoice) -> String {
-    let lacking = im::TABLES.iter().filter_map(|t| {
-        let lacks = im_keyboards::table_lacks(t, layout);
-        (!lacks.is_empty()).then(|| format!("{}缺 {}", table_name(t), table_keys::said(&lacks)))
-    });
-    let lacking: Vec<String> = lacking.collect();
-    if lacking.is_empty() { name.into() } else { format!("{name}（{}，还用全键盘）", lacking.join("；")) }
-}
-
 /// With its line where it has one (`第 12 行：…`).
 pub fn finding(f: &Finding, own: &OwnLacks) -> String {
     if f.line > 0 { format!("第 {} 行：{}", f.line, words(f, own)) } else { words(f, own) }
@@ -313,8 +302,8 @@ mod tests {
         };
         assert_eq!(said(12, "too-big", &["140000", "131072"]), "第 12 行：文件 140000 字节，超过 128 KB");
         assert_eq!(said(0, "gestures", &["3"]), "长按和滑动请在 App 里设：3 个键上写的不起作用");
-        assert_eq!(said(0, "table-none", &["c;"]), "缺 C、; 键，码表不能用；拼音、双拼、英文能用");
-        assert_eq!(said(0, "table-some", &["engine-erbi", ";*"]), "缺 ;、* 键，二笔不能用，还用全键盘");
+        assert_eq!(said(0, "table-none", &["c;"]), "缺 C、; 键，码表不能用");
+        assert_eq!(said(0, "table-some", &["engine-erbi", ";*"]), "缺 ;、* 键，二笔不能用");
         assert_eq!(said(0, "held-popups", &["nine"]), "这里写的 popups= 不起作用，跟九键一样");
         assert_eq!(said(0, "blank", &["%2", "x"]), "键「%2」在「x」什么都不显示（没有字也没有图标）");
         assert_eq!(said(0, "lacks", &["lang"]), "没有地球键");

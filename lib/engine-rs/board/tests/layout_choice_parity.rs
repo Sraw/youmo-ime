@@ -8,7 +8,7 @@ mod keys;
 use choices::{choice, chosen, constant};
 use keys::{or_null, said, same};
 use youmo_board::custom_layouts::{self, Installed, MAX_LAYOUTS, Verdict};
-use youmo_board::im_keyboards::{self, CustomChoice, ImKeyboard, SLOTS};
+use youmo_board::im_keyboards::{CustomChoice, ImKeyboard, SLOTS};
 use youmo_board::offered_layouts::OfferedLayouts;
 use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, ScrollRefresh, item_at};
@@ -183,7 +183,7 @@ fn offered_layouts_as_kotlin() {
         said![
             or_null(OfferedLayouts::parse(f[0]).map(|o| o.serialize())),
             offered.serialize(),
-            offered.of(im_keyboards::slot(f[7])).join(", "),
+            offered.of(f[7]).join(", "),
             offered.listed(f[7], &chosen, &all).iter().map(|c| c.id.as_str()).collect::<Vec<_>>().join(", "),
             offered.used_by(&chosen, &look.id, Some(look), scheme).join(", "),
             offered.used_by(&chosen, &look.id, None, scheme).join(", "),

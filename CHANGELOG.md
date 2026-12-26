@@ -27,6 +27,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙：长按地球键能换到别的应用的键盘**：框里横线下面是系统里打开了的别的键盘，框下多了 **系统输入法设置**。滑动里的「更多…」也一样。
 - **鸿蒙：工具栏的按键音、振动按钮能用了**：以前点了没反应，设置没有改掉。
 - **长句里点一个音节，候选列出这几个键所有读音的字**：九键打「你好吗」点 `hao`，「高」「感」也在候选里，直接点就行，读音跟着变，前后的字不动；以前要先在左边换成 gao 才找得到。画一笔、点声调也对它们一起筛。现在的字排第一，其余按放进这句话通不通顺排。只想看 hao 的字，点左边第一个 hao。九键、18 键、14 键、乱序17、注音九键、自己分组的键盘和这些键盘上的双拼都有，全键盘不变。安卓、鸿蒙、iPhone 都有（[说明](docs/pinyin.md#打字)）。
+- **五笔这些码表也能用 18 键、14 键、九键和自己分组的键盘打了**：在 **输入法 → 五笔 → 键盘** 里选，或打字时点 **⋯ → 切键盘**；五笔、仓颉、自然码、二笔、五笔拼音各选各的，默认还是全键盘。每一码按它所在的键一次，候选旁写着完整编码，编码那一行右边（九键在左列）能点定字母；**拼** 键用同一块键盘打拼音反查，五笔也有。导入的九键、分组布局打开给码表后也能用。安卓、鸿蒙、iPhone 都有（[说明](docs/other-input-methods.md#在-18-键14-键九键上打码表)）。
 - **悬浮语音键盘**：一小块两行的键盘浮在应用上面，应用不会被顶起来，按住说话、松开上屏，旁边照常能点。空格、删除、回车都在；上面四格一开始是标点和剪贴板，能换成别的标点、一句话或快捷命令；说完能一下撤销整段。点工具栏 **⋯** 里的 **悬浮语音键盘** 打开，也能设在键的滑动、两指手势、宠物上；要先有语音包。安卓、鸿蒙都有（[说明](docs/other-input-methods.md#悬浮语音键盘)）。
 
 ### 小改动
@@ -298,6 +299,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **More commands** for a key's swipe, a scroll list, two fingers or the pet: the **2nd / 3rd candidate**, **Chinese/English**, **switch to a named input method**, **new line** (a line break, not Return), **delete the word before**, **kaomoji**, **clipboard favourites**, **one-handed mode**, **key sound** and **key vibration**. On Android, HarmonyOS and iPhone.
 - iPhone: **hold Return** and let go to break the line, now also where Return is Send (it used to send), as does 换行 in the locked clipboard. An app that itself sends once it sees a line break in the text still does.
 - **HarmonyOS: the toolbar's key sound and vibration buttons work**: a tap did nothing before, the setting never written.
+- **Wubi and the other code tables can be typed on the 18, 14 and nine keys, and on layouts of your own groups**: choose it in **Input methods → Wubi → Keyboard**, or **⋯ → Switch keyboard** while typing. Wubi, Cangjie, Ziranma, Erbi and Wubi Pinyin each keep their own choice; the full keyboard stays the default. Press the key each letter of the code is on once; the full code is shown beside each candidate, and a letter can be fixed at the right of the code row (in the left column on the nine keys). The **拼** key looks characters up by pinyin on the same keyboard, for Wubi too. Imported nine-key and grouped layouts work for the tables as well. On Android, HarmonyOS and iPhone.
 - **A floating voice keyboard**: two rows over the app, which is not pushed up and takes touches all around it. Hold to talk, lift to type; space, delete and Return are there, four places on top hold marks, words of yours or commands, and one tap takes back all that was just said. Open it with **悬浮语音键盘** in the toolbar's **⋯**, or put it on a key's swipe, a two-finger gesture or the pet; it needs the voice pack. Android and HarmonyOS ([more](docs/other-input-methods.md#悬浮语音键盘)).
 
 ### Smaller changes

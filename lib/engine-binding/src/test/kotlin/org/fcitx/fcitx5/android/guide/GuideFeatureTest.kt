@@ -35,7 +35,7 @@ class GuideFeatureTest {
         val chosen = ImKeyboards.Chosen(
             pinyin = if (im == PINYIN) keyboard else ImKeyboard.FULL,
             shuangpin = if (im == SHUANGPIN) keyboard else ImKeyboard.FULL,
-            layouts = custom?.let { mapOf(ImKeyboards.slot(im) to it.id) }.orEmpty(),
+            layouts = custom?.let { mapOf(im to it.id) }.orEmpty(),
             customs = custom?.let { mapOf(it.id to it) }.orEmpty(),
         )
         return availableTo(im, chosen, scheme, RustImKeyboards)

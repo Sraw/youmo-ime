@@ -1414,7 +1414,7 @@ On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 7
 63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
 `table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
 
-**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no platform offers it yet): the input is the keys' codes
+**On keys of several letters** (N44; `TableOptions.grouping`, a `Grouping`): the input is the keys' codes
 (`NineKeyLetters`), a letter told (`TableSession::fix_letter`) or a key of one letter as itself, so a lone `z` or `*` is the wildcard and `zx` is not.
 `table/grouped.rs`'s `Search` keeps, a layer a key, the codes the keys may be that go on to an entry or a word from outside, each with its range of the table; a
 Backspace drops layers, a key adds one. With no grouping none of it runs. `table/grouped_rank.rs` orders them: pinned, then the

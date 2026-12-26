@@ -85,8 +85,8 @@ test('each finding is said in Chinese with what it names; one the table lacks as
   // the full pad is every number field's: said as no kind of field, as the app says it
   assert.equal(LM.words({ key: 'pad-lacks', args: ['full', '- .'] }), '数字键盘缺 - .：数字框里打不出来（比如金额的负号、小数点）');
   assert.equal(LM.words({ key: 'gestures', args: ['2'] }), '长按和滑动请在 App 里设：2 个键上写的不起作用');
-  assert.equal(LM.words({ key: 'table-none', args: ['c'] }), '缺 C 键，码表不能用；拼音、双拼、英文能用');
-  assert.equal(LM.words({ key: 'table-some', args: ['engine-erbi', ';*'] }), '缺 ;、* 键，二笔不能用，还用全键盘');
+  assert.equal(LM.words({ key: 'table-none', args: ['c'] }), '缺 C 键，码表不能用');
+  assert.equal(LM.words({ key: 'table-some', args: ['engine-erbi', ';*'] }), '缺 ;、* 键，二笔不能用');
   assert.equal(LM.words({ key: 'held-letters', args: ['g18/h', 'k18'] }), 'g18/h 是 18 键的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名');
   assert.equal(LM.words({ key: 'held-popups', args: ['k18'] }), '这里写的 popups= 不起作用，跟 18 键一样');
   // a name of Latin letters at both ends spaced on both sides; a Chinese one on neither (R26 F8374, as the app's)
@@ -109,19 +109,19 @@ test('what a board lacks is said with what it costs', () => {
   assert.equal(lacks('hyper'), '少了键：hyper');
 });
 
-// the nine keys with no 0 and a Return two rows tall: saved with the one warning, for the app that takes it
-test('保存 the nine keys lacking 0: no errors, one warning, min-app 0.6.3', () => {
+// the nine keys with no 0 and a Return two rows tall: saved with its warnings, for the app that takes it
+test('保存 the nine keys lacking 0: no errors, what it lacks said, min-app 0.6.3', () => {
   const xml = readFileSync(join(here, '..', '..', '..', 'lib', 'keyboard-scene', 'src', 'commonTest', 'data', 'layout-check', 'nine-big-enter.layout'), 'utf8');
   const r = LM.saveCheck(E, xml, FORMAT.version, material);
   assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.warnings.map((p) => p.message), ['没有数字键 0']);
+  assert.deepEqual(r.warnings.map((p) => p.message), ['没有数字键 0', '缺 ;、,、. 键，二笔不能用']);
   assert.equal(LM.info(r.xml).meta['min-app'], '0.6.3');
   assert.ok(E.checkLayout(r.xml, FORMAT.version, null).ok);
 });
 
 // an older app reads the command as nothing, so the key would be dead there: the layout asks for the app that has it
 test('保存 a key sending 切输入法 or 选输入法: min-app 0.6.3', () => {
-  const base = FORMAT.bases.find((b) => LM.info(LM.saveCheck(E, fresh(b), FORMAT.version, material).xml).meta['min-app'] !== '0.6.3');
+  const base = FORMAT.bases.find((b) => LM.info(LM.saveCheck(E, fresh(b), FORMAT.version, material).xml).meta['min-app'] === '0.6.1');
   for (const name of ['switch_input_method', 'choose_input_method']) {
     // a function key: one that types (letters, space, 分词) takes only its base key's commands
     const xml = fresh(base).replace(/(<key id="backspace"[^>]*?) send="[^"]*"/, `$1 send="shortcut:${name}"`);
@@ -866,7 +866,7 @@ test('keys added and taken out: letters, characters of their own name, the base\
   assert.equal(engineIds(out)[0], 'q w c1 e r t y u i o p (gap)');
   const fns = LE.functionKeys([E.layoutSource('k18'), E.layoutSource('grouped-bottom')]);
   for (const id of ['apostrophe', 'backspace', 'symbols', 'numbers', 'comma', 'space', 'period', 'lang', 'enter']) assert.ok(fns.some((f) => f.id === id), id);
-  assert.ok(!fns.some((f) => /when=/.test(f.text) || f.text.includes('letters=')));
+  assert.ok(!fns.some((f) => /when=/.test(f.text.split('>')[0]) || f.text.includes('letters=')));
   assert.equal(fns.find((f) => f.id === 'backspace').label, '⌫');
   // the include's comma is the board's: a second "comma" the checker refuses
   const source = (s) => E.layoutSource(s);
@@ -978,7 +978,7 @@ test("merging keys leaves no warning of keys it did not touch: the ones a groupe
   assert.deepEqual(unnamed(xml), []);
   const ad = [{ row: 1, index: 0 }, { row: 1, index: 2 }];
   // as the checker sees a grouped board (held to 18 键's names), the keys qwerty has no name for
-  assert.deepEqual(unnamed(LE.merge(xml, ad).xml), ['semicolon', 'star', 'lookup', 'lookup-on']);
+  assert.deepEqual(unnamed(LE.merge(xml, ad).xml), ['lookup', 'lookup-on']);
   const r = LE.merge(xml, ad, null, unnamed);
   assert.deepEqual([...E.checkLayout(r.xml, FORMAT.version, null).warnings].map((w) => w.key), ['split-scaled']);
   assert.match(r.xml, /<key id="lookup"[^>]* shortcut="my-qwerty\/lookup"\/>/);
@@ -1097,13 +1097,13 @@ test('group letters set: the face the group\'s own follows them, a face written 
 test('rows: added, moved, taken out; their height and indent; the app\'s bottom row made the layout\'s own', () => {
   const xml = fresh('k18');
   const parts = (t) => LE.parse(t).parts.map((x) => (x.row ? x.row.cells.length : 'include:' + x.include.a.src)).join(' ');
-  assert.equal(parts(xml), '7 6 7 include:grouped-bottom');
+  assert.equal(parts(xml), '7 8 7 include:grouped-bottom');
   assert.equal(LE.partOfRow(xml, 2), 2);
-  assert.equal(parts(LE.movePart(xml, 3, 0)), 'include:grouped-bottom 7 6 7');
-  assert.equal(parts(LE.movePart(xml, 0, 4)), '6 7 include:grouped-bottom 7');
+  assert.equal(parts(LE.movePart(xml, 3, 0)), 'include:grouped-bottom 7 8 7');
+  assert.equal(parts(LE.movePart(xml, 0, 4)), '8 7 include:grouped-bottom 7');
   assert.equal(LE.movePart(xml, 1, 2), xml, 'to where it is: nothing');
   assert.equal(LE.movePart(LE.movePart(xml, 0, 2), 1, 0), xml, 'moved back: as it was');
-  assert.equal(parts(LE.addRow(xml, 4, '<gap/>')), '7 6 7 include:grouped-bottom 1');
+  assert.equal(parts(LE.addRow(xml, 4, '<gap/>')), '7 8 7 include:grouped-bottom 1');
   assert.equal(parts(LE.removePart(xml, 1)), '7 7 include:grouped-bottom');
   const tall = LE.setRow(xml, 0, { height: '1.2', indent: '0.5' });
   assert.match(tall, /<row height="1.2" indent="0.5">/);
@@ -1192,8 +1192,7 @@ test('码表: each table told the keys a layout lacks as the app\'s check has it
     const xml = puts.split(' | ').filter((p) => p.includes(' => ')).map((p) => p.split(' => ')).reduce((t, [from, to]) => t.replaceAll(from, to), own);
     const r = E.checkLayout(xml, '0.8.1', null);
     assert.equal(Object.values(r.tables).map((l) => l || '-').join(' ') || 'none', lacks, line);
-    said.add(LM.tablesWords({ ...r, eachTable: true }));
-    if (board !== 'qwerty') assert.equal(LM.tablesWords(r), '', 'not till the apps do');
+    said.add(LM.tablesWords(r));
   }
   for (const words of ['', '码表：五笔、仓颉、自然码、二笔、五笔拼音能用', '码表：五笔、仓颉、自然码、五笔拼音能用，二笔缺 ; 键',
     '码表：五笔缺 C 键，仓颉缺 C 键，自然码缺 C 键，二笔缺 C 键，五笔拼音缺 C 键']) assert.ok(said.has(words), words + '\n' + [...said].join('\n'));
@@ -1201,14 +1200,15 @@ test('码表: each table told the keys a layout lacks as the app\'s check has it
 
 test('the examples: 17 键, 小鹤 17 键, AZERTY, 大按键数字键盘, each its name its label, checked clean where it says it is used', () => {
   assert.deepEqual(EXAMPLES.map((x) => [x.id, x.label]), [['k17', '17 键'], ['xiaohe17', '小鹤 17 键'], ['azerty', 'AZERTY'], ['big-number', '大按键数字键盘']]);
-  const used = { k17: [['pinyin', 'shuangpin'], []], xiaohe17: [['pinyin', 'shuangpin'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };
+  const used = { k17: [['pinyin', 'shuangpin', 'table'], []], xiaohe17: [['pinyin', 'shuangpin', 'table'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };
   for (const x of EXAMPLES) {
     assert.ok(x.note, x.id);
     assert.equal(LM.info(x.xml).id, x.id, 'the file is its id');
     const app = x.id === 'xiaohe17' ? '0.8.1' : '0.6.1';
     const r = E.checkLayout(x.xml, app, material);
     assert.deepEqual([...r.errors].map((f) => f.key), [], x.id);
-    assert.deepEqual([...r.warnings].map((f) => f.key), [], x.id + ': not even a warning, as an example');
+    // of the tables, 小鹤 17 键 has no ; for 二笔
+    assert.deepEqual([...r.warnings].map((f) => [f.key, f.args[0]]), x.id === 'xiaohe17' ? [['table-some', 'engine-erbi']] : [], x.id);
     assert.deepEqual([[...r.ims], [...r.pads]], used[x.id], x.id);
     assert.equal(r.minApp, app);
     const m = LM.info(x.xml).meta;

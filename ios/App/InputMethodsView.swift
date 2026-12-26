@@ -169,9 +169,12 @@ struct InputMethodSettings: View {
                    note: "预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按",
                    key: "t9_english_typing", values: [("Predictive", "预测"), ("MultiTap", "连按")])
         }
-        Choice(title: "连按选字母",
-               note: "快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键",
-               key: "t9_multi_tap", values: [("Off", "关"), ("Fast", "快（0.4 秒）"), ("Medium", "中（0.6 秒）"), ("Slow", "慢（0.9 秒）")])
+        // a key of a table's code pressed again is its next one
+        if Self.tables[im] == nil {
+            Choice(title: "连按选字母",
+                   note: "快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键",
+                   key: "t9_multi_tap", values: [("Off", "关"), ("Fast", "快（0.4 秒）"), ("Medium", "中（0.6 秒）"), ("Slow", "慢（0.9 秒）")])
+        }
         Section {
             NavigationLink { NineKeyLettersView() } label: {
                 SettingLabel(title: "按键字母", summary: "自定义每个数字键打出哪些字母，每键最多五个，可以重复")

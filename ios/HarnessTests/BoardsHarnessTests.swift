@@ -27,6 +27,8 @@ final class BoardsHarnessTests: HarnessCase {
                 thenHoldForDuration: 0.1)
     }
 
+    private func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+
     /// 14 keys: one tap a group, 你好 among what they spell; Space takes the first.
     // @From("testGrouped14")
     // @Uat("KB-176")
@@ -38,6 +40,56 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
         candidate("你好").tap()
         until(field, "value == '你好'")
+    }
+
+    /// 五笔 on the 18, 14 and nine keys: 你好, w q v b where each has them (on the nine keys 这么, y p t c, is first of
+    /// the same four), its code taken back, English and back, and 仓颉 on its own full keyboard.
+    // @Uat("TBL-462")
+    func testTableOnKeysOfSeveralLetters() throws {
+        let on = [("Keys18", ["r1c2", "r1c1", "r3c3", "r3c4"], "你好"), ("Keys14", ["r1c1", "r1c1", "r3c2", "r3c3"], "你好"), ("NineKeys", ["9", "7", "8", "2"], "这么")]
+        for (keyboard, keys, word) in on {
+            try launch(methods: "engine-wubi,engine-cangjie,keyboard-us", options: "wubi_keyboard=\(keyboard)", key: "key-\(keys[0])")
+            step("tables-\(keyboard)")
+            XCTAssertTrue(h.elements().contains { $0.object.accessibilityLabel == "拼" }, keyboard)
+            // lit as it is pressed, then out
+            for lit in [true, false] {
+                taps([keyboard != "NineKeys" ? "apostrophe" : lit ? "lookup" : "lookup-on"])
+                XCTAssertEqual(h.controller.keys.method.table?.lookingUp, lit, keyboard)
+            }
+            taps(keys)
+            XCTAssertTrue(candidate(word).waitForExistence(timeout: 5), "\(keyboard) \(app.debugDescription)")
+            XCTAssertGreaterThan(try XCTUnwrap(bar(in: h.controller.view)).shown.syllables.count, 1, "\(keyboard): what the keys may be read as")
+            if keyboard == "NineKeys" { XCTAssertEqual(app.buttons["key-1"].label, "万能") }
+            let typed = try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count
+            taps(["backspace"])
+            XCTAssertLessThan(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count, typed, keyboard)
+            taps([keys[3]])
+            candidate(word).tap()
+            until(field, "value == '\(word)'", keyboard)
+            h.controller.choose(InputMethod.english)
+            XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), keyboard)
+            h.controller.choose(InputMethod.wubi)
+            XCTAssertTrue(app.buttons["key-\(keys[0])"].waitForExistence(timeout: 5), keyboard)
+            taps([keys[0], "backspace"])
+            h.controller.choose("engine-cangjie")
+            XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), keyboard)
+        }
+    }
+
+    /// 二笔's `;` is a key of its own on each, 五笔's keyboards without one.
+    // @Uat("TBL-463")
+    func testErbisMarksOnKeysOfSeveralLetters() throws {
+        for (keyboard, first) in [("Keys18", "r1c1"), ("Keys14", "r1c1"), ("NineKeys", "2")] {
+            try launch(methods: "engine-erbi,engine-wubi", options: "erbi_keyboard=\(keyboard),wubi_keyboard=\(keyboard)", key: "key-\(first)")
+            XCTAssertTrue(app.buttons["key-;"].waitForExistence(timeout: 5), keyboard)
+            taps([first])
+            let before = try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count
+            taps([";"])
+            XCTAssertGreaterThan(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count, before, keyboard)
+            h.controller.choose(InputMethod.wubi)
+            XCTAssertTrue(app.buttons["key-\(first)"].waitForExistence(timeout: 5), keyboard)
+            XCTAssertFalse(app.buttons["key-;"].exists, keyboard)
+        }
     }
 
     /// 注音: ㄋㄧˇ offers 你.
@@ -261,7 +313,6 @@ final class BoardsHarnessTests: HarnessCase {
         }
         // told to the engine: the candidates have their readings
         type("hao")
-        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
         XCTAssertEqual(bar(in: h.controller.view)?.shown.readings.first, ["hǎo"])
         swipe("s")
         XCTAssertTrue(app.buttons["key-1"].waitForExistence(timeout: 5))

@@ -40,8 +40,8 @@ struct BoardStyles {
       const chosen = new ChosenLayouts(readLayout);
       chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
       const used = this.s.methods.map((im: string) => {
-        const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, this.s.scheme, false);
-        return chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '', im)?.id ?? boardId(letters);
+        const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, chosen.tableKeyboard(im), this.s.scheme, false);
+        return chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '')?.id ?? boardId(letters);
       });
       this.groups = boardStyleGroups(this.s, layoutsIn(this.store.dataFiles, readLayout), used);
     } catch (e) {

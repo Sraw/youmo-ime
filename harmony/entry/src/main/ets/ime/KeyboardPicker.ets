@@ -2,7 +2,7 @@
 // written as the settings page writes it (KeyboardPicks) and the keys are drawn anew.
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { readLayout } from 'libyoumo_ohos.so';
-import { keyboardOf, KeyboardsOffered, keyboardsOf, slotOf } from '../common/KeyboardChoices';
+import { keyboardOf, keyboardsOf, slotOf } from '../common/KeyboardChoices';
 import { keyboardPicked, LayoutEntry, layoutsIn } from '../common/Layouts';
 import { Settings } from '../common/Settings';
 import { Typing } from './Typing';
@@ -71,20 +71,9 @@ export class KeyboardPickerState {
 
 export const KEYBOARD_PICKER: KeyboardPickerState = new KeyboardPickerState();
 
-const OFFERED = new KeyboardsOffered();
-
 // the input method has keyboards to choose from here
 export function keyboardsOffered(im: string, plain: boolean): boolean {
-  const slot = slotOf(im);
-  if (slot === undefined || plain) {
-    return false;
-  }
-  try {
-    return OFFERED.of(Typing.settingsNow(), slot, listed);
-  } catch (e) {
-    unlisted(e as Error);
-    return false;
-  }
+  return !plain && slotOf(im) !== undefined;
 }
 
 @ComponentV2

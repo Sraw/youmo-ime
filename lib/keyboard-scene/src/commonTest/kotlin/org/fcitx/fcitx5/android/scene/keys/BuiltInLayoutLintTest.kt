@@ -113,10 +113,13 @@ class BuiltInLayoutLintTest {
             k.attrs.role in setOf("back", "lock", "reading", "lookup", "lookup-on") ||
             k.key.id in setOf("search", "emoji", "emoticon", "page-up", "page-down") ||
             ((k.file == "number.xml" || k.file == "wide-pad.xml") && k.key.id.none { it.isLetterOrDigit() }) ||
-            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star"))
+            k.attrs.role in setOf("semicolon", "star") || nineCode(k)
 
-        // qwerty's ; and * (above), and 注音's keys: a zhuyin face has no room for a corner (rules C, its layouts' defaults)
+        // a table's ; and * (above), and 注音's keys: a zhuyin face has no room for a corner (rules C, its layouts' defaults)
         fun markOffKept(k: Written): Boolean =
-            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) || k.file in setOf("zhuyin.xml", "zhuyin-nine.xml")
+            k.attrs.role in setOf("semicolon", "star") || nineCode(k) || k.file in setOf("zhuyin.xml", "zhuyin-nine.xml")
+
+        // 二笔's on the nine keys: codes, no punctuation keys
+        fun nineCode(k: Written): Boolean = k.file == "nine.xml" && k.attrs.role in setOf("comma", "period")
     }
 }

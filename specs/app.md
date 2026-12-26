@@ -1979,23 +1979,26 @@ from then on the two texts, read as a field starts, at most 5 ms, a swipe's look
 A table may be typed on a `letters` layout with a tap for every key its codes use: `table_keys::TABLES` (Kotlin `TableKeys`):
 五笔 and 五笔拼音 a–y, 自然码 and 仓颉 a–z, 二笔 `;`, `,` and `.` as well. Not asked for: `*`, a wildcard no code has, and 二笔's `/` and `'`, which no board of the app's has a key of. The first's
 are in all the others', so one line, `table-none`, says a layout is no table's, else `table-some` names each table it is not
-for. `im_keyboards::table_lacks` is what 用在… greys and says; a table chosen on a layout lacking its key draws the
-full keyboard (`effective`).
+for. `im_keyboards::table_lacks` is what 用在… greys and says; a table chosen on a layout lacking its key draws what the layout
+stands on (`effective`).
 
-**A keyboard for each table** (N44; decided in Rust, no platform offers it yet). Every table has the full, 18, 14 and nine keys (`im_keyboards::choices`) and the user's
+**A keyboard for each table** (N44, 0.8.1; Android, HarmonyOS, iPhone). Every table has the full, 18, 14 and nine keys (`im_keyboards::choices`) and the user's
 layouts of `letters`, `grouped` and `nine` with all its keys: a group's letters count (the app's 18 keys' `;` beside l not, `NineKeyLetters::for_table`), a nine-key digit is
-its phone letters. One rule for every keyboard, in no way marked as worse on one. `Report.tables` has each table and the keys it lacks; `ims` and the
-warnings of a grouped board do not speak of tables till the platforms draw them, nor does the web page (`LM.tablesWords`, by the report's `eachTable`). `layout-check/tables.tsv` holds the Rust check, the Kotlin
-one and the page to the same answers: a change of `TableKeys` is one of `table_keys.rs` and of that file.
+its phone letters. One rule for every keyboard, in no way marked as worse on one; the full one stays the default. `Report.tables` has each table and the keys it lacks, and `ims` says
+`table` where one at least is typed on it. `layout-check/tables.tsv` holds the Rust check, the Kotlin one and the web page (`LM.tablesWords`) to the same answers: a change of `TableKeys` is one of `table_keys.rs` and of that file.
 *Stored*: `wubi_keyboard`, `cangjie_…`, `ziranma_…`, `erbi_…`, `wubipinyin_…` (`Full`, `Keys18`, `Keys14`, `NineKeys`, `Custom`) and each with `_layout` after it, free text, so a later
-version's value is carried. "" or none stored: the table never chose, and is on `table_keyboard_layout`, the one all of them shared to 0.8.0, which is never rewritten, so that
+version's value is carried (Android: `TableKeyboard` in `AppPrefs`; HarmonyOS: `common/Layouts.ets`; Rust: `layout_page::TABLE_KEYS`). "" or none stored: the table never chose, and is on `table_keyboard_layout`, the one all of them shared to 0.8.0, which is never rewritten, so that
 0.8.0 finds what it had; nothing is moved over at an upgrade. A value not known, or `Custom` of no valid id, is the full keyboard (`layout_page::chosen`). `keyboard_layouts_offered` keeps its
 `table` line and has a line for a table whose list differs (`cangjie id…`, of no id for none), which 0.8.0 keeps as it is. A backup that says anything of the tables' keyboards
 says it of each (`settle_tables`): one of 0.8.0 puts them all on its `table_keyboard_layout` again. 五笔 86 and 98 are one choice.
-*Turned on* by `table_keys::EACH_TABLE`: `Here::each_table` (布局's page and 键盘 of HarmonyOS and iPhone, their doors then reading `TABLE_KEYS` with `KEYS`), the web page's words and `Chosen.tables` (`Some`, those with a choice of their own); `Chosen`'s own
-`choices`, `usable`, `effective`, `customs`, `offers`, `slots` answer as the platform has it: with `None` the tables are one slot, `table`, typed on layouts for letters alone.
-`shown` then answers `Layout::Table18`, `Table14` or `TableNine` (a layout's own groups: `Table14` and the layout), which Kotlin's `Layout` has not yet; the engine's keys: engine.md,
-"On keys of several letters". Tests: board's `tests/table_keyboards.rs`, `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`.
+*Drawn*: `shown` answers `Layout::Table18`, `Table14` or `TableNine` (a layout's own groups: `Table14` and the layout) with the app's `k18`, `k14` and `nine`. In a table (`when="table"`) these draw 拼 in 分词's place (the bottom row on the
+nine keys), and `;`, `*` right of L or `;`, `,`, `.` in the nine keys' bottom row where the table reads them (`table-extra=`); for anyone else the scenes are as they were. While a code is typed the nine keys' 1 reads 万能 (`one_guesses`), or 1 under 自然码, which has no wildcard; while 拼 looks up by pinyin 分词, as pinyin's: the scene's `table` is the table's name (`wubi`, `ziranma`…). Roots or names on: under each `{group:}` and
+`{nine-letters:}` label the engine draws the name of each letter (`expand.rs`, `Expand.kt`), on a user's layout too, never the roots, too many for a key.
+*Typed*: `LetterBoard` (HarmonyOS, iPhone) and Android's `GroupedKeyboard`, `T9Keyboard` with `TableOnKeys` send the core's codes for the board (engine.md, "On keys of several letters"): a tap with its place, a
+held key's lower-case letter and a mark the table reads as itself, 拼, and on the nine keys 1 while a code is typed. A mark is sent so only where the table reads it (`TableKeyboard.keys`, asked of that board's session: `EngineState.tableBoard`):
+as itself it would else be committed as ASCII.
+Tests: board's `tests/table_keyboards.rs`, `letter_board.rs` (its golden rows `table`, which Android's `LetterBoardParityTest` holds its own keyboards to), `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`;
+the harnesses' `aCodeTableTypesOnKeysOfSeveralLetters` and `testTableOnKeysOfSeveralLetters` (TBL-462, TBL-463).
 
 Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
 300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board

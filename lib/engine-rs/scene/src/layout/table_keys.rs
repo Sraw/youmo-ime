@@ -6,10 +6,6 @@ use crate::kt::{OMap, oget};
 
 const LETTERS: &str = "abcdefghijklmnopqrstuvwxyz";
 
-/// Whether each table has a keyboard of its own on HarmonyOS and iPhone (board's `Here::each_table`), as the layout
-/// maker's page then says of layouts of several letters a key.
-pub const EACH_TABLE: bool = false;
-
 /// The keys each table's codes are typed with, by its input method. No key is asked for that no code has (仓颉's and 二笔's
 /// wildcard `*`), nor one no board of the app's has (二笔's `/` and `'`). The first's are in every other's.
 pub const TABLES: [(&str, &str); 5] = [

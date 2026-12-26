@@ -19,9 +19,14 @@
     <key id="r2c6" label="{group:l}" shortcut="g18/l" width="fill" letters="l;">
       <variant when="ime=shuangpin scheme-types=semicolon" label="{group:l;}"/>
     </key>
+    <key id="semicolon" when="table-extra=semicolon" label=";" role="semicolon" send=";" mark="false" width="fill"/>
+    <key id="star" when="table-extra=star" label="*" role="star" send="*" mark="false" width="fill"/>
   </row>
   <row>
-    <key id="apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="15"/>
+    <key id="apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="15">
+      <variant when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" a11y="拼" send="code:U+F0104"/>
+      <variant when="table table-lookup" label="拼" role="lookup" text-size="18" text-style="bold" a11y="拼" send="code:U+F0104"/>
+    </key>
     <key id="r3c1" label="{group:z}" shortcut="g18/z" width="14" letters="z"/>
     <key id="r3c2" label="{group:xc}" shortcut="g18/xc" width="14" letters="xc"/>
     <key id="r3c3" label="{group:v}" shortcut="g18/v" width="14" letters="v"/>

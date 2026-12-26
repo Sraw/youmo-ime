@@ -178,7 +178,8 @@ const INK_REST_MS = 60000;
 // back to a sentence's end, at the cursor
 const CAPS_READ = 64;
 // a table's 拼
-const LOOK_UP = String.fromCodePoint(0xF0104);
+// 拼: the 26 keys', then each board's of several letters a key (keyboard.rs LOOKUP, TABLE_LOOKUP)
+const LOOK_UP: string[] = [0xF0104, 0xF5400, 0xF5401, 0xF5402, 0xF5403].map((c: number) => String.fromCodePoint(c));
 
 @ObservedV2
 export class Shown {
@@ -1618,13 +1619,18 @@ export class Typing {
     }
   }
 
+  private static tableNow(compact: boolean): TableBoard | null {
+    const own = Typing.layouts.ownKeys(slotOf(Typing.engineIm) ?? '').length > 0;
+    return Typing.engine?.tableBoard(compact, Typing.shown.letters, own) ?? null;
+  }
+
   // what the table's keyboard shows, where it changed
   private static tellTable(): void {
     Typing.tableCompact = PANEL_ROOM.compact;
     let board: TableBoard | undefined = undefined;
     if (isTable(Typing.methods.current())) {
       Typing.edit(() => {
-        board = Typing.engine?.tableBoard(Typing.tableCompact) ?? undefined;
+        board = Typing.tableNow(Typing.tableCompact) ?? undefined;
       });
     }
     if (JSON.stringify(board) !== JSON.stringify(Typing.shown.table)) {
@@ -2368,7 +2374,7 @@ export class Typing {
     if (!Typing.run(name, () => engine.key(picked ? `picked:${name}` : name, Typing.learns(), tap), plain, read)) {
       Typing.plain(plain);
     }
-    if (name === LOOK_UP) {
+    if (LOOK_UP.includes(name)) {
       Typing.tellTable();
     }
   }
@@ -3523,9 +3529,11 @@ export class Typing {
   // where keys type themselves (a password's, a one-time code's) they are on English's keyboard, as Android's are
   private static tellBoard(): void {
     const letters = boardShown(Typing.shown.plain ? ENGLISH : Typing.shown.im, Typing.layouts.pinyinKeyboard,
-      Typing.layouts.shuangpinKeyboard, Typing.layouts.englishKeyboard, Typing.shown.scheme, Typing.passwordField);
+      Typing.layouts.shuangpinKeyboard, Typing.layouts.englishKeyboard, Typing.layouts.tableKeyboard(Typing.shown.im), Typing.shown.scheme, Typing.passwordField);
     Typing.shown.letters = Typing.shown.quick ? quickInputLetters(letters) : letters;
     PANEL_ROOM.coded(Typing.shown.letters);
+    // its session, marks and names go by the keyboard
+    Typing.tellTable();
   }
 
   static nineSpells(): boolean {
@@ -4557,7 +4565,7 @@ export class Typing {
       // no keys of its own
       let keys = '';
       Typing.edit(() => {
-        keys = Typing.engine?.tableBoard(false)?.keys ?? '';
+        keys = Typing.tableNow(false)?.keys ?? '';
       });
       return keys.includes(c);
     }

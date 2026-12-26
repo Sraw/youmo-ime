@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.SettingConditions
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
+import org.fcitx.fcitx5.android.data.prefs.TableKeyboard as OnTable
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -232,8 +233,9 @@ object InputMethodSettings {
         val pref: () -> ManagedPreference.PStringLike<T>,
     ) : Titled where T : Enum<T>, T : ManagedPreferenceEnum
 
-    /** One choice for every table; shown only while a user letter layout exists or one is chosen. */
+    /** The table [im]'s own, one never chosen for on what the tables chose alike. */
     class TableKeyboard(
+        val im: String,
         override val key: String,
         @StringRes override val title: Int,
         @StringRes override val summary: Int,
@@ -475,9 +477,11 @@ object InputMethodSettings {
         ),
     )
 
-    private fun table(keys: List<Item> = emptyList()) = listOf(
+    private fun table(im: String, keys: List<Item> = emptyList()) = listOf(
         sharedLink,
-        TableKeyboard(AppPrefs.TABLE_KEYBOARD_LAYOUT, R.string.table_keyboard, R.string.table_keyboard_summary),
+        TableKeyboard(im, AppPrefs.TABLE_KEYBOARD_LAYOUT, R.string.table_keyboard, R.string.table_keyboard_summary),
+        // pressed again a key is the code's next one: no 连按选字母
+        Section(R.string.keyboard_nine, listOf(nineKeyLetters), shown = { drawn(im) == ImKeyboards.Layout.TABLE_NINE }, via = AppPrefs.TABLE_KEYBOARD_LAYOUT),
         Section(
             R.string.im_section_typing, keys + listOf(
                 Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary),
@@ -487,12 +491,11 @@ object InputMethodSettings {
         ),
     )
 
-    private val table = table()
-
     // its own keyboard, no 自动上屏 or 提示: a stroke code is no table's
     private val stroke = listOf(sharedLink)
 
     private val cangjie = table(
+        InputMethodCatalog.CANGJIE,
         listOf(
             Toggle(
                 TableSettings.KEY_LABELS, text(R.string.im_cangjie_roots), R.string.im_cangjie_roots_summary,
@@ -505,36 +508,34 @@ object InputMethodSettings {
     @VisibleForTesting
     internal var wubi98Here: () -> Boolean = PackStore::hasWubi98
 
-    private val wubi = table(
-        listOf(
-            Choice(
-                EngineSettings.WUBI_VERSION, R.string.im_wubi_version, listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98), R.string.im_wubi_version_summary,
-                label = { c, v ->
-                    c.getString(
-                        when {
-                            v != EngineSettings.WUBI_98 -> R.string.im_wubi_version_86
-                            wubi98Here() -> R.string.im_wubi_version_98
-                            else -> R.string.im_wubi_version_98_needs_pack
-                        },
-                    )
-                },
-                nearest = { v -> if (v == EngineSettings.WUBI_98) v else EngineSettings.WUBI_86 },
-                refused = { v -> R.string.im_wubi_version_needs_pack.takeIf { v == EngineSettings.WUBI_98 && !wubi98Here() } },
-            ),
-            Choice(
-                TableSettings.KEY_LABELS, R.string.im_wubi_key_labels, KeyLabels.entries.map { it.key }, R.string.im_wubi_key_labels_summary,
-                label = { c, v ->
-                    c.getString(
-                        when (KeyLabels.of(v)) {
-                            KeyLabels.NAMES -> R.string.im_wubi_key_labels_names
-                            KeyLabels.ROOTS -> R.string.im_wubi_key_labels_roots
-                            else -> R.string.im_wubi_key_labels_none
-                        },
-                    )
-                },
-                // an unknown value reads as 五笔's preset: letters alone
-                nearest = { v -> KeyLabels.of(v)?.key ?: KeyLabels.NONE.key },
-            ),
+    private val wubi = listOf(
+        Choice(
+            EngineSettings.WUBI_VERSION, R.string.im_wubi_version, listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98), R.string.im_wubi_version_summary,
+            label = { c, v ->
+                c.getString(
+                    when {
+                        v != EngineSettings.WUBI_98 -> R.string.im_wubi_version_86
+                        wubi98Here() -> R.string.im_wubi_version_98
+                        else -> R.string.im_wubi_version_98_needs_pack
+                    },
+                )
+            },
+            nearest = { v -> if (v == EngineSettings.WUBI_98) v else EngineSettings.WUBI_86 },
+            refused = { v -> R.string.im_wubi_version_needs_pack.takeIf { v == EngineSettings.WUBI_98 && !wubi98Here() } },
+        ),
+        Choice(
+            TableSettings.KEY_LABELS, R.string.im_wubi_key_labels, KeyLabels.entries.map { it.key }, R.string.im_wubi_key_labels_summary,
+            label = { c, v ->
+                c.getString(
+                    when (KeyLabels.of(v)) {
+                        KeyLabels.NAMES -> R.string.im_wubi_key_labels_names
+                        KeyLabels.ROOTS -> R.string.im_wubi_key_labels_roots
+                        else -> R.string.im_wubi_key_labels_none
+                    },
+                )
+            },
+            // an unknown value reads as 五笔's preset: letters alone
+            nearest = { v -> KeyLabels.of(v)?.key ?: KeyLabels.NONE.key },
         ),
     )
     private fun englishOnNineKeys() = drawn(InputMethodCatalog.ENGLISH) == ImKeyboards.Layout.ENGLISH_NINE
@@ -591,11 +592,11 @@ object InputMethodSettings {
         InputMethodCatalog.SHUANGPIN -> shuangpin
         InputMethodNames.KEYBOARD -> english
         InputMethodCatalog.CANGJIE -> cangjie
-        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> wubi
+        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> table(uniqueName, wubi)
         InputMethodCatalog.STROKE -> stroke
         // a retired route: no input method now, so no page
         InputMethodCatalog.HANDWRITING_RETIRED -> null
-        else -> if (uniqueName.startsWith("engine-")) table else null
+        else -> if (uniqueName.startsWith("engine-")) table(uniqueName) else null
     }
 
     /** Options of other pages these [items] grey by ([Unless]): read again when the page is come back to. */
@@ -836,10 +837,6 @@ object InputMethodSettings {
             }
         }
 
-    /** Reads the layouts: off the main thread where it may read many. */
-    fun tableKeyboardShown(context: Context): Boolean =
-        customEntries(context, InputMethodCatalog.TABLES.keys.first(), EngineState.shuangpinScheme).entries.isNotEmpty()
-
     private fun tableKeyboard(context: Context, item: TableKeyboard, refreshers: MutableList<() -> Unit>) =
         ListPreference(context).apply {
             key = item.key
@@ -848,14 +845,14 @@ object InputMethodSettings {
             isSingleLineTitle = false
             setTitle(item.title)
             dialogTitle = title
-            val im = InputMethodCatalog.TABLES.keys.first()
-            val pref = AppPrefs.getInstance().keyboard.tableKeyboardLayout
+            val im = item.im
             fun refresh() {
-                val customs = customEntries(context, im, EngineState.shuangpinScheme)
-                entries = (listOf(context.getString(R.string.pinyin_keyboard_full)) + customs.entries.map { it.second }).toTypedArray()
-                entryValues = (listOf(FULL_VALUE) + customs.entries.map { it.first }).toTypedArray()
-                value = customs.chosen?.takeIf { pref.getValue().isNotEmpty() } ?: FULL_VALUE
-                isVisible = SettingConditions.shown(item.key, emptyMap(), mapOf("user_letter_layouts" to customs.entries.isNotEmpty()))
+                val scheme = EngineState.shuangpinScheme
+                val offered = RustImKeyboards.choices(im, scheme).map(OnTable::of)
+                val customs = customEntries(context, im, scheme)
+                entries = (offered.map { keyboardLabel(context, it) } + customs.entries.map { it.second }).toTypedArray()
+                entryValues = (offered.map { it.name } + customs.entries.map { it.first }).toTypedArray()
+                value = customs.chosen ?: OnTable.of(AppPrefs.getInstance().keyboard.imKeyboards { null }.of(im)).name
             }
             refresh()
             refreshers += ::refresh
@@ -863,7 +860,8 @@ object InputMethodSettings {
             summaryProvider = Preference.SummaryProvider<ListPreference> { listOfNotNull(it.entry, summary).joinToString("\n") }
             setOnPreferenceChangeListener { _, value ->
                 val id = (value as String).removePrefix(CUSTOM_VALUE).takeIf { value.startsWith(CUSTOM_VALUE) }
-                AppPrefs.getInstance().keyboard.setImKeyboard(im, if (id != null) ImKeyboard.CUSTOM else ImKeyboard.FULL, id)
+                val keyboard = if (id != null) ImKeyboard.CUSTOM else OnTable.valueOf(value).keyboard
+                AppPrefs.getInstance().keyboard.setImKeyboard(im, keyboard, id)
                 refresh()
                 true
             }

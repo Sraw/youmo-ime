@@ -202,10 +202,10 @@ class TextKeyboard(
         super.onDetachedFromWindow()
     }
 
-    // or of another input method's (none of this one's then)
+    // or of another input method's or of keys of several letters (none of this one's then)
     private fun showTable(state: TableKeyboard?) {
         // 全部字根 shown as 键名 at 紧凑 (remade into and out of it)
-        val shown = state?.takeIf { it.im == imeName }?.atHeight(keyboardCompact())
+        val shown = state?.takeIf { it.im == imeName && it.board == null }?.atHeight(keyboardCompact())
         if (shown == table) return
         // another table's roots too: 五笔's 键名 to 仓颉's, both NAMES
         val relabels = shown?.labels != table?.labels || shown?.roots !== table?.roots

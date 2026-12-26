@@ -14,8 +14,8 @@ import { keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
 import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, LAYOUTS_GEN, layoutSettings, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
+import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, LAYOUTS_GEN, layoutSettings, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
@@ -28,6 +28,13 @@ import { ThemeFiles } from '../../../main/ets/ime/scene/ThemeFiles';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
 import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
+
+interface OnKeys {
+  keyboard: string;
+  keys: string[];
+  another: string;
+  word: string;
+}
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -458,6 +465,35 @@ export default function boardsHarnessTest() {
       }
       expect(said.join('; ')).assertEqual('nine full; nine Pad; nine; qwerty full; qwerty full; one-handed false; off true false');
     }));
+    // a table on 18, 14 and nine keys goes by those keys' own style, on the 26 keys by theirs
+    // @Uat("LS-84")
+    it('aTablesKeysGoByTheirBoardsOwn', 0, async () => harnessCase('BoardsHarness/aTablesKeysGoByTheirBoardsOwn', async () => {
+      const said: string[] = [];
+      const wide = STYLE.wide;
+      for (const keyboard of ['Full', 'Keys18', 'Keys14', 'NineKeys']) {
+        const h = await KeyboardHarness.typing(new FakeField(),
+          settings([ENABLED_METHODS, JSON.stringify([WUBI])], ['wubi_keyboard', keyboard]));
+        const placed = (): string => {
+          const window = h.acts.splitWindow(false, false, false);
+          STYLE.placeSplit(window, h.acts.lettersShown(), h.acts.narrowShown(window), h.acts.styleBoard());
+          return STYLE.split === undefined ? 'full' : 'beside';
+        };
+        try {
+          STYLE.wide = 851;
+          splits(false);
+          const before = placed();
+          Typing.putStyle(BOARD_STYLES, 'landscape SPLIT k18\nportrait SPLIT k18\nlandscape SPLIT k14\nportrait SPLIT k14\n' +
+            'landscape SPLIT nine\nportrait SPLIT nine');
+          said.push(`${h.acts.styleBoard()} ${before} ${placed()}`);
+        } finally {
+          Typing.putStyle(BOARD_STYLES, '');
+          STYLE.wide = wide;
+          placed();
+          h.close();
+        }
+      }
+      expect(said.join('; ')).assertEqual('qwerty full full; k18 full beside; k14 full beside; nine full beside');
+    }));
     // 横屏时铺到刘海下面: the keys reach under a cutout, the side area does not
     // @Uat("LS-83")
     it('noSideKeyGoesUnderACutout', 0, async () => harnessCase('BoardsHarness/noSideKeyGoesUnderACutout', async () => {
@@ -537,7 +573,7 @@ export default function boardsHarnessTest() {
       expect(`${lower} ${nine}; ${upper} ${letters}`).assertEqual(`true ${BELOW}; true ${ON_TOP}`);
     }));
     // @Uat("TBL-135")
-    it('theCodeTablesTypeOnALayoutImportedAndChosenForThem', 0, async () => harnessCase('BoardsHarness/theCodeTablesTypeOnALayoutImportedAndChosenForThem', async () => {
+    it('aCodeTableTypesOnALayoutImportedAndChosenForItAlone', 0, async () => harnessCase('BoardsHarness/aCodeTableTypesOnALayoutImportedAndChosenForItAlone', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([WUBI, CANGJIE, ENGLISH])]));
       const home = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness`;
@@ -557,12 +593,12 @@ export default function boardsHarnessTest() {
       const none = keyboardsOffered(WUBI, false);
       await store((await page().save(new Uint8Array(buffer.from(text, 'utf-8').buffer))).puts, 1);
       const asked = page().ask('my-table', true).slots.map((s: LayoutSlot) => s.id);
-      await store(page().ticked('my-table', asked, ['table'], true), 2);
+      await store(page().ticked('my-table', asked, [WUBI], true), 2);
       const swapped = (): boolean => h.key('q').bounds.left > h.key('p').bounds.left;
       const wubi = swapped();
       taps(h, ['w', 'q', 'v', 'b']);
       const said = pick(h, field, '你好', 1);
-      // 五笔 and 仓颉 share it, English keeps the app's
+      // 五笔's alone: 仓颉 and English keep the app's
       Typing.chooseMethod(CANGJIE);
       h.settle();
       const cangjie = `${swapped()} ${h.key('q').label}`;
@@ -578,10 +614,70 @@ export default function boardsHarnessTest() {
       // deleted: the full keyboard, typing on
       await store(page().delete('my-table'), 3);
       const back = swapped();
-      const after = `${keyboardsOffered(WUBI, false)} ${Typing.settingsNow().tableLayout}`;
+      const after = `${keyboardsOffered(WUBI, false)} ${keyboardOfSlot(Typing.settingsNow(), WUBI)}`;
       h.close();
-      expect(`${none} ${asked.includes('table')} ${wubi} ${said}; ${cangjie}; ${english}; ${offered} ${rows}; ${back} ${after}`)
-        .assertEqual(`false true true 你好; true 手; false; true 全键盘,我的 ${CUSTOM} my-table; false false `);
+      expect(`${none} ${asked.filter((s: string) => s.startsWith('engine-')).length} ${wubi} ${said}; ${cangjie}; ${english}; ${offered} ${rows}; ${back} ${after}`)
+        .assertEqual(`true 7 true 你好; false 手; false; true 全键盘,18 键,14 键,九键,我的 ${CUSTOM} my-table; false true ${FULL}`);
+    }));
+    // @Uat("TBL-462")
+    it('aCodeTableTypesOnKeysOfSeveralLetters', 0, async () => harnessCase('BoardsHarness/aCodeTableTypesOnKeysOfSeveralLetters', async () => {
+      const said: string[] = [];
+      // 五笔's 你好, w q v b, where each keyboard has them
+      const on: OnKeys[] = [
+        { keyboard: 'Keys18', keys: ['r1c2', 'r1c1', 'r3c3', 'r3c4'], another: 'r2c5', word: '你好' },
+        { keyboard: 'Keys14', keys: ['r1c1', 'r1c1', 'r3c2', 'r3c3'], another: 'r2c4', word: '你好' },
+        { keyboard: 'NineKeys', keys: ['9', '7', '8', '2'], another: '5', word: '这么' }
+      ];
+      for (const o of on) {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field,
+          settings([ENABLED_METHODS, JSON.stringify([WUBI, CANGJIE, ENGLISH])], ['wubi_keyboard', o.keyboard]));
+        // 拼 lit as it is pressed, then out
+        const lit: boolean[] = [];
+        for (let i = 0; i < 2; i++) {
+          taps(h, [o.keyboard !== 'NineKeys' ? 'apostrophe' : i === 0 ? 'lookup' : 'lookup-on']);
+          lit.push(Typing.shown.table?.lookingUp === true);
+        }
+        taps(h, o.keys);
+        const row = codeSyllables(Typing.shown).length > 1 || Typing.shown.syllables.length > 1;
+        const typed = pick(h, field, o.word, 5);
+        taps(h, [o.another]);
+        const composing = Typing.shown.preedit.length > 0;
+        taps(h, ['backspace']);
+        const gone = Typing.shown.preedit.length;
+        // English there and back, 仓颉 on its own full keyboard
+        Typing.chooseMethod(ENGLISH);
+        h.settle();
+        const letters = h.key('q').label;
+        Typing.chooseMethod(WUBI);
+        h.settle();
+        taps(h, o.keys.slice(0, 1));
+        const again = Typing.shown.preedit.length > 0;
+        taps(h, ['backspace']);
+        Typing.chooseMethod(CANGJIE);
+        h.settle();
+        said.push(`${o.keyboard} ${lit.join()} ${row} ${typed} ${composing} ${gone} ${letters} ${again} ${h.key('q').label}`);
+        h.close();
+      }
+      expect(said.join('; ')).assertEqual(on.map((o: OnKeys) => `${o.keyboard} true,false true ${o.word} true 0 q true 手`).join('; '));
+    }));
+    // @Uat("TBL-463")
+    it('erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', 0, async () => harnessCase('BoardsHarness/erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', async () => {
+      const said: string[] = [];
+      for (const keyboard of ['Keys18', 'Keys14', 'NineKeys']) {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([ERBI, WUBI])],
+          ['erbi_keyboard', keyboard], ['wubi_keyboard', keyboard]));
+        taps(h, [keyboard === 'NineKeys' ? '2' : 'r1c1']);
+        const before = Typing.shown.preedit.length;
+        taps(h, ['semicolon']);
+        const read = Typing.shown.preedit.length > before && field.text.length === 0;
+        Typing.chooseMethod(WUBI);
+        h.settle();
+        said.push(`${read} ${h.scene().keys.some((k: KeyNode) => k.id === 'semicolon')}`);
+        h.close();
+      }
+      expect(said.join()).assertEqual('true false,true false,true false');
     }));
     // @Uat("KB-170")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb170

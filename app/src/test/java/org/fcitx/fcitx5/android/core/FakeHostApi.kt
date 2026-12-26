@@ -22,7 +22,9 @@ import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceSet
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -250,6 +252,13 @@ class FakeHostApi : HostApi {
     val tableKeys = HashMap<String, Set<Char>>()
 
     override suspend fun tableKeys(im: String): Set<Char> = tableKeys[im].orEmpty()
+
+    /** What the engine answers for a table on a keyboard, null for none. */
+    var tableOn: (im: String, board: TableBoard?) -> TableKeyboard? = { _, _ -> null }
+
+    override suspend fun tableShown() {
+        EngineState.tableKeyboardState.value = tableOn(inputMethodEntryCached.uniqueName, EngineState.tableBoard)
+    }
 
     override suspend fun engineContext(
         before: String,

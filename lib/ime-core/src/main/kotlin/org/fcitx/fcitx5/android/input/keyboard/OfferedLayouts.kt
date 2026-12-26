@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 /**
  * Which of the user's layouts each slot's ([ImKeyboards.SLOTS]) keyboard choice lists (⋯ → 切键盘, an input method's 键盘):
  * those 用在… turned on for it, its current one whatever is stored. Stored as [HEADER] then a line a slot, `pinyin id id…`;
+ * a table's own line, `cangjie id…`, once it differs from the tables' one;
  * [parse] never throws.
  */
 class OfferedLayouts private constructor(
@@ -19,20 +20,20 @@ class OfferedLayouts private constructor(
     private val unknown: List<String> = emptyList(),
 ) {
 
-    fun of(slot: String): List<String> = slots[slot].orEmpty()
+    fun of(slot: String): List<String> = slots[slot] ?: if (InputMethodCatalog.hasTableKeys(slot)) slots[ImKeyboards.TABLE].orEmpty() else emptyList()
 
     fun with(slot: String, id: String): OfferedLayouts = if (id in of(slot)) this else put(slot, of(slot) + id)
 
     fun without(slot: String, id: String): OfferedLayouts = if (id !in of(slot)) this else put(slot, of(slot) - id)
 
     /** Deleted, or a file new under an id left behind (a restore that could not bring its file): on nowhere. */
-    fun withoutAnywhere(id: String): OfferedLayouts = ImKeyboards.SLOTS.fold(this) { o, slot -> o.without(slot, id) }
+    fun withoutAnywhere(id: String): OfferedLayouts = OfferedLayouts(slots.mapValues { it.value - id }, unknown)
 
     private fun put(slot: String, ids: List<String>) = OfferedLayouts(slots + (slot to ids), unknown)
 
     /** Those of [all] (in its order) [im]'s keyboard choice lists: on for it, or its current one. Not held to [ImKeyboards.Rules.usable]. */
     fun listed(im: String, chosen: ImKeyboards.Chosen, all: List<CustomChoice>): List<CustomChoice> {
-        val on = of(ImKeyboards.slot(im))
+        val on = of(im)
         val current = chosen.layoutOf(im)
         return all.filter { it.id in on || it.id == current }
     }
@@ -40,7 +41,7 @@ class OfferedLayouts private constructor(
     /** 用在：… under [id]'s card, and 用在…'s ticks: the slots listing it now ([layout] null: one that does not read). */
     fun usedBy(chosen: ImKeyboards.Chosen, id: String, layout: CustomChoice?, scheme: ShuangpinScheme, rules: ImKeyboards.Rules): List<String> =
         ImKeyboards.SLOTS.filter { slot ->
-            chosen.layoutOf(ImKeyboards.imOf(slot)) == id || (id in of(slot) && layout != null && rules.usable(ImKeyboards.imOf(slot), layout, scheme))
+            chosen.layoutOf(slot) == id || (id in of(slot) && layout != null && rules.usable(slot, layout, scheme))
         }
 
     /** What to store, and each slot's keyboard to set ([ImKeyboard.CUSTOM]: [layout]). */
@@ -74,8 +75,7 @@ class OfferedLayouts private constructor(
                 on -> offered = offered.with(slot, layout.id)
                 was -> {
                     offered = offered.without(slot, layout.id)
-                    val im = ImKeyboards.imOf(slot)
-                    if (chosen.layoutOf(im) == layout.id) keyboards[slot] = rules.effective(im, ImKeyboards.baseOf(layout), scheme)
+                    if (chosen.layoutOf(slot) == layout.id) keyboards[slot] = rules.effective(slot, ImKeyboards.baseOf(layout), scheme)
                 }
             }
         }
@@ -84,18 +84,19 @@ class OfferedLayouts private constructor(
 
     fun serialize(): String = buildString {
         append(HEADER)
-        for (slot in ImKeyboards.SLOTS) {
-            val ids = of(slot).ifEmpty { null } ?: continue
-            append('\n').append(NAMES.getValue(slot))
+        for ((slot, name) in NAMES) {
+            // a table's list of its own that is empty is not the tables' one
+            val ids = slots[slot]?.takeIf { it.isNotEmpty() || InputMethodCatalog.hasTableKeys(slot) } ?: continue
+            append('\n').append(name)
             ids.forEach { append(' ').append(it) }
         }
         unknown.forEach { append('\n').append(it) }
     }
 
     override fun equals(other: Any?): Boolean =
-        other is OfferedLayouts && ImKeyboards.SLOTS.all { of(it) == other.of(it) } && other.unknown == unknown
+        other is OfferedLayouts && other.serialize() == serialize()
 
-    override fun hashCode(): Int = ImKeyboards.SLOTS.map(::of).hashCode() * 31 + unknown.hashCode()
+    override fun hashCode(): Int = serialize().hashCode()
 
     override fun toString(): String = "OfferedLayouts(${serialize().replace('\n', '|')})"
 
@@ -108,6 +109,11 @@ class OfferedLayouts private constructor(
             InputMethodCatalog.SHUANGPIN to "shuangpin",
             InputMethodCatalog.ENGLISH to "english",
             ImKeyboards.TABLE to "table",
+            InputMethodCatalog.WUBI to "wubi",
+            InputMethodCatalog.CANGJIE to "cangjie",
+            InputMethodCatalog.ZIRANMA to "ziranma",
+            InputMethodCatalog.ERBI to "erbi",
+            InputMethodCatalog.WUBI_PINYIN to "wubipinyin",
         )
         private val SLOT_OF = NAMES.entries.associate { (slot, name) -> name to slot }
 
@@ -137,7 +143,7 @@ class OfferedLayouts private constructor(
 
         /** Before any was stored (an upgrade, an older backup restored): each slot's current one alone. */
         fun migrate(chosen: ImKeyboards.Chosen): OfferedLayouts = OfferedLayouts(
-            ImKeyboards.SLOTS.mapNotNull { slot -> chosen.layoutOf(ImKeyboards.imOf(slot))?.takeIf(CustomLayoutFiles::validId)?.let { slot to listOf(it) } }.toMap(),
+            (ImKeyboards.SLOTS.filter { !InputMethodCatalog.hasTableKeys(it) || it in chosen.tables } + ImKeyboards.TABLE).mapNotNull { slot -> chosen.layoutOf(slot)?.takeIf(CustomLayoutFiles::validId)?.let { slot to listOf(it) } }.toMap(),
         )
 
         fun read(text: String?, chosen: ImKeyboards.Chosen): OfferedLayouts = parse(text) ?: migrate(chosen)

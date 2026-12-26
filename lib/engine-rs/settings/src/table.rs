@@ -294,10 +294,6 @@ fn conditioned() -> Vec<SettingDef> {
         // the nine keys' section of pinyin's and English's pages, shown while that keyboard draws as the nine keys
         shown(section("pinyin_nine_keys", "im:pinyin"), Cond::Fact("pinyin_nine_drawn"), "pinyin_keyboard"),
         shown(section("english_nine_keys", "im:english"), Cond::Fact("english_nine_drawn"), "english_keyboard"),
-        shown(
-            def("table_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), "im:table", ""),
-            Cond::Fact("user_letter_layouts"),
-            "",
-        ),
+        def("table_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), "im:table", ""),
     ]
 }

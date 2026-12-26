@@ -2,7 +2,6 @@
 own_pinyin_keyboard	拼音键盘	Pinyin keyboard
 own_shuangpin_keyboard	双拼键盘	Shuangpin keyboard
 own_english_keyboard	英文键盘	English keyboard
-own_table_keyboard	码表键盘	Code table keyboard
 own_word_files	导入和导出词库	Import and export words
 own_word_files_summary	支持 .txt、.dict 和搜狗 .scel 文件；整个用户词库可以存成一个文件	.txt, .dict and Sogou .scel files; all your words can be saved as one file
 own_feedback	反馈问题	Report a problem
@@ -24,7 +23,6 @@ own_backup_summary_ohos	设置、词、学到的、短语、主题和布局存�
 own_quick_phrases_summary_ohos	点键盘栏上的「快速输入」，打关键词的开头挑一段存好的文字；什么都不打时列出全部	Tap Quick input on the keyboard's bar and type the start of a keyword to pick a saved text; with nothing typed, all are listed
 own_command_hint	点一个键，在「上滑」或「下滑」的「做什么」里选「命令」，再点下面的「命令」，选 %1$s	Tap a key, choose Command as what Swipe up or Swipe down does, then tap Command below it and pick %1$s
 own_kw_packs	资源包|导入文字包|词典和模型	data pack|import the text pack|dictionaries and models
-own_section_tables	码表	Code tables
 own_intro_swipe_keys_body	上滑打出键角的小字，下滑是快捷键（c 复制、v 粘贴）。可以在 按键 → 按键字符和快捷键 里改成别的命令、一段文字，或换个显示的字。	Swipe up types the small character in the key's corner, swipe down is a shortcut (c copies, v pastes). Change either under Keys → Key characters and shortcuts to another command, a text of your own, or another label.
 own_section_split	分体和单手	Split and one-handed
 own_section_motion	动效和宠物	Motion and pet

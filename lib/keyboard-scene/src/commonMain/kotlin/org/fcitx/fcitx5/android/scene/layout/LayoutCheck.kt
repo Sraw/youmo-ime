@@ -176,7 +176,7 @@ object LayoutCheck {
         warnings += shown.wide
         warnings += ScaledRows.find(layout, fragments, scenes(layout, ims, pads))
         warnings += BoardOnly.findings(layout, ::usesFlag, actions(layout).map { it.second })
-        if (layout.family == "letters") warnings += TableKeys.findings(TableKeys.typed(layout, fragments))
+        if (layout.family in TableKeys.FAMILIES) warnings += TableKeys.findings(TableKeys.typed(layout, fragments))
         if (strict) {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
@@ -543,9 +543,11 @@ object LayoutCheck {
     // the input methods a family types (an object of its own, for the check's size)
     private object Ims {
         // 双拼 on a grouped board of every letter, as the engine's types_all takes it
-        fun of(layout: Layout, fragments: Map<String, Fragment>, sources: Sources): List<String> = when (layout.family) {
-            "letters" -> listOf("pinyin", "shuangpin", "english") + listOfNotNull("table".takeIf { TableKeys.missing(TableKeys.TABLES.keys.first(), TableKeys.typed(layout, fragments)).isEmpty() })
-            "nine" -> listOf("pinyin", "shuangpin", "english")
+        fun of(layout: Layout, fragments: Map<String, Fragment>, sources: Sources): List<String> = typed(layout, sources) +
+            listOfNotNull("table".takeIf { layout.family in TableKeys.FAMILIES && TableKeys.missing(TableKeys.TABLES.keys.first(), TableKeys.typed(layout, fragments)).isEmpty() })
+
+        private fun typed(layout: Layout, sources: Sources): List<String> = when (layout.family) {
+            "letters", "nine" -> listOf("pinyin", "shuangpin", "english")
             "grouped" -> {
                 val groups = groups(layout, baseFragments(layout, sources))
                 val whole = ('a'..'z').all { c -> groups.any { c in it } }

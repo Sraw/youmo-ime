@@ -67,12 +67,19 @@ impl<'d> Engines<'d> {
     }
 
     /// `tableKeyboard`: what table [im]'s keyboard shows, [im] naming its session on keys of several letters for one of
-    /// those; None for other input methods. Code keys only once its session is made. Cached while nothing changes: asked
+    /// those; None for other input methods. Code keys only once a session of the table is made. Cached while nothing changes: asked
     /// on every key.
     pub fn table_keyboard(&mut self, im: &str) -> Option<TableKeyboard> {
         let (table, method) = self.settings().table_method_of(im)?;
         let on = self.parts.tables.look_up_mode(table).get();
-        let session = self.desk.sessions.get(im).map(|s| std::ptr::from_ref(&**s).cast::<()>() as usize);
+        // before a first key on these its own is not made: the marks are the table's, on whatever keyboard
+        let made = im::table_board(im).map_or(im, |(listed, _)| listed);
+        let session = self
+            .desk
+            .sessions
+            .get(im)
+            .or_else(|| self.desk.sessions.get(made))
+            .map(|s| std::ptr::from_ref(&**s).cast::<()>() as usize);
         let key = LastTableKeyboard { im: im.to_string(), session, settings: self.settings_made };
         if let Some((last, k)) = &self.last_table_keyboard
             && *last == key

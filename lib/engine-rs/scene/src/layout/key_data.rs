@@ -203,12 +203,17 @@ pub fn of_in(
     let looks_up = rows.iter().any(|(row, under)| {
         row.cells.iter().any(|c| matches!(c, Cell::Key(k) if looks_up_attrs(&k.attrs.over(&row.defaults.over(under)))))
     });
+    let varies = rows
+        .iter()
+        .flat_map(|(row, _)| &row.cells)
+        .any(|c| matches!(c, Cell::Key(k) if k.variants.iter().any(|v| looks_up_attrs(&v.attrs))));
     let mut r = Reading {
         own,
         all,
         mode: if mode == Mode::Pack && LISTED.contains(&id) { Mode::Own } else { mode },
         form: default_marks::variant_of(layout, Some(shape)).form,
         looks_up,
+        parts_by_look_up: layout.family == "grouped" && !looks_up && !varies,
         ignored: Vec::new(),
     };
     let parts: Vec<Part> = layout
@@ -240,6 +245,8 @@ struct Reading {
     mode: Mode,
     form: Form,
     looks_up: bool,
+    // 拼 goes where 分词 is: a grouped layout with a key for it alone keeps both
+    parts_by_look_up: bool,
     ignored: Vec<Ignored>,
 }
 
@@ -316,7 +323,10 @@ impl Reading {
 
     fn key(&mut self, file: &str, written: &Key, under: &KeyAttrs) -> Key {
         let a = written.attrs.over(under);
-        let k = look_up_moved(written, &a, self.looks_up);
+        let mut k = look_up_moved(written, &a, self.looks_up);
+        if self.parts_by_look_up && separates(&a) {
+            k.variants.splice(0..0, look_ups());
+        }
         let key_name = a.shortcut.clone().unwrap_or_else(|| k.id.clone());
         match self.take(&a, Some(&k.id), k.letters.is_some()) {
             Taken::Written(place) => {
@@ -428,6 +438,32 @@ fn looks_up_attrs(a: &KeyAttrs) -> bool {
 fn shifts(a: &KeyAttrs) -> bool {
     a.role.as_deref() == Some("shift")
         || a.role.is_none() && matches!(oget(&a.actions, "send").map(String::as_str), Some("caps" | "caps:lock"))
+}
+
+fn separates(a: &KeyAttrs) -> bool {
+    a.role.as_deref() == Some("apostrophe") && oget(&a.actions, "send").is_some_and(|s| s == "'")
+}
+
+/// 分词 under a table with 拼, on and off, as the app's k14 writes it; the first that holds is drawn.
+fn look_ups() -> [Variant; 2] {
+    let on = |on: bool| {
+        let mut terms = vec![on_table(false, "table"), on_table(false, TABLE_LOOKUP)];
+        terms.extend(on.then(|| on_table(false, "looking-up")));
+        let label = || Some(Text::Literal("拼".into()));
+        let attrs = KeyAttrs {
+            label: label(),
+            a11y: label(),
+            role: Some(if on { "lookup-on" } else { "lookup" }.into()),
+            kind: on.then(|| "enter".into()),
+            face: on.then_some(Face::Keep),
+            text_size: Some(18.0),
+            bold: Some(true),
+            actions: vec![("send".into(), LOOK_UP.into())],
+            ..KeyAttrs::default()
+        };
+        Variant { condition: Condition { any_of: vec![terms] }, attrs, line: 0 }
+    };
+    [on(true), on(false)]
 }
 
 /// Which tables have 拼 is the engine's, not a layout's: one written before `table-lookup` shows 拼 where it would do

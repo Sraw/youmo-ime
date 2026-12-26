@@ -117,7 +117,8 @@ abstract class YoumoEngineTask : DefaultTask() {
                 "(function () {",
                 "'use strict';",
                 // Kotlin's UMD finds a module of its own here: the page's global is this file's to set
-                "const SKINS = (function (module, exports, define) {",
+                // a function: run by engine.js where a skin or a 3.0 theme first asks for it
+                "const skinsModule = () => (function (module, exports, define) {",
                 packed(skins.get().asFile.readText()),
                 "return module.exports;",
                 "})({ exports: {} }, {}).YoumoSkins;",

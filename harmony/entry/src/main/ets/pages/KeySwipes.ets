@@ -54,9 +54,9 @@ const SHARED_TAG = '共用';
 const SHARED_TAG_SIZE = '9fp';
 // the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
 const SHOWN_BOARDS: Record<string, string> = {
-  'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'EnglishNine': 'nine',
+  'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'TableNine': 'nine', 'EnglishNine': 'nine',
   'Luan17': 'layout:luan17', 'Shuangpin17': 'layout:luan17', 'Stroke': 'layout:stroke', 'Pinyin14': 'k14',
-  'Shuangpin14': 'k14', 'Pinyin18': 'k18', 'Shuangpin18': 'k18', 'ZhuyinNine': 'zhuyin-nine', 'ZhuyinFull': 'zhuyin'
+  'Shuangpin14': 'k14', 'Table14': 'k14', 'Table18': 'k18', 'Pinyin18': 'k18', 'Shuangpin18': 'k18', 'ZhuyinNine': 'zhuyin-nine', 'ZhuyinFull': 'zhuyin'
 };
 // SwipeFates.boardName, by the page's board
 const BOARD_LABELS: Record<string, string> = {
@@ -258,7 +258,7 @@ struct KeySwipesPage {
       schemeRead(this.store, this.s.scheme);
       const chosen = new ChosenLayouts(readLayout);
       chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
-      const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english, chosen.table], text);
+      const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english].concat(Array.from(chosen.tables.values())), text);
       this.door = new SwipePageDoor(storedOf(this.s), layouts, fragments, tabs);
       this.boardTexts = layouts;
       this.fragments = fragments;
@@ -473,9 +473,9 @@ struct KeySwipesPage {
   private imeBoardsOf(chosen: ChosenLayouts): ImeBoard[] {
     const made: ImeBoard[] = [];
     this.s.methods.forEach((im: string) => {
-      const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, this.s.scheme,
-        false);
-      const own = chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '', im);
+      const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard,
+        chosen.tableKeyboard(im), this.s.scheme, false);
+      const own = chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '');
       const board = own !== undefined ? `layout:${own.id}` : SHOWN_BOARDS[letters] ?? 'qwerty';
       const tab = this.layoutTabs.find((l: SwipeLayoutTab) => `layout:${l.id}` === board);
       // roots fill only the full keyboard's letters

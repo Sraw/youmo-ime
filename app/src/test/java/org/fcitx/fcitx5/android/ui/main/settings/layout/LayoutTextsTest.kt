@@ -46,8 +46,8 @@ class LayoutTextsTest {
         assertEquals("文件 140000 字节，超过 128 KB", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "too-big", listOf("140000", "131072"))))
         assertEquals("左下角通常是 符、返回（和 App 自带的一样）", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "bottom-left", listOf("symbols back"))))
         assertEquals("长按和滑动请在 App 里设：3 个键上写的不起作用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "gestures", listOf("3"))))
-        assertEquals("缺 C、; 键，码表不能用；拼音、双拼、英文能用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "table-none", listOf("c;"))))
-        assertEquals("缺 ;、* 键，二笔不能用，还用全键盘", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "table-some", listOf("engine-erbi", ";*"))))
+        assertEquals("缺 C、; 键，码表不能用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "table-none", listOf("c;"))))
+        assertEquals("缺 ;、* 键，二笔不能用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "table-some", listOf("engine-erbi", ";*"))))
         // every board of the app's by its name, never its id; a space between 18 键 and the Chinese around it
         assertEquals("第 30 行：g18/h 是 18 键的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名", LayoutTexts.finding(zh(), LayoutCheck.Finding(30, "held-letters", listOf("g18/h", "k18"))))
         assertEquals("这里写的 popups= 不起作用，跟 18 键一样", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "held-popups", listOf("k18"))))

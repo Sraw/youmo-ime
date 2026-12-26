@@ -52,6 +52,8 @@ class ExpandTest {
     fun whatIsTypedIsTheThemesScenes() {
         val typed = env.copy(input = Input(ime = "table", table = "wubi", field = "password"), board = "nine")
         assertEquals(setOf("im=table", "im=wubi", "field=password", "keyboard=nine"), typed.scenes - env.scenes.filterNot { it.startsWith("im=") }.toSet())
+        // keys of several letters tell the table alone
+        assertEquals(setOf("im=table", "im=wubi"), env.copy(input = Input(ime = null, table = "wubi")).scenes.filter { it.startsWith("im=") }.toSet())
         assertEquals(setOf("im=pinyin"), env.scenes.filter { '=' in it }.toSet(), "a text field and no board: the input method alone")
         assertEquals(setOf("im=shuangpin", "field=url"), env.copy(input = Input(ime = "shuangpin", field = "url")).scenes.filter { '=' in it }.toSet())
         assertEquals(emptySet(), env.copy(input = Input(ime = null, field = null)).scenes.filter { '=' in it }.toSet())

@@ -48,6 +48,7 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
@@ -112,6 +113,7 @@ class RustEnginesTest {
         val of98 = engines.tableKeyboard(wubi)!!
         assertSame("98's roots", RustTables.roots(wubi, wubi98 = true), of98.roots)
         assertFalse(of98 === first)
+        for (board in TableBoard.entries) assertSame("$board", of98.roots, engines.tableKeyboard(wubi + board.session)!!.roots)
         answer = answer.copy(lookingUp = false)
         assertFalse(engines.tableKeyboard(wubi)!!.lookingUp)
     }

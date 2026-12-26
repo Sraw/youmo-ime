@@ -16,15 +16,11 @@ final class SettingsSearch: ObservableObject {
     private static func methods() -> [String] { InputMethod.list(Shared.settings?.string(forKey: InputMethod.listKey)) }
 
     init() {
-        // 码表's 键盘 row is there with a layout for it alone
-        LayoutModel.shared.keyboards(InputMethod.wubi) { [weak self] r in
-            let layouts = ((try? r.get()) ?? nil) != nil
-            DispatchQueue.global(qos: .userInitiated).async {
-                let made = SettingsFinder(english: false, tableLayouts: layouts)
-                DispatchQueue.main.async {
-                    self?.finder = made
-                    self?.find()
-                }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let made = SettingsFinder(english: false)
+            DispatchQueue.main.async {
+                self?.finder = made
+                self?.find()
             }
         }
     }

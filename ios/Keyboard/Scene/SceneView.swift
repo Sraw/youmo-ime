@@ -41,6 +41,10 @@ final class SceneView: UIView {
     var letterKeys: LetterKeys? {
         didSet { typingChars = scene.flatMap(chars) }
     }
+    /// The table typed with as the keys show it now, on the keyboard [letters]; nil for another input method.
+    func tableShown(letters: String) -> TableBoard? {
+        Typing.shared.table(compact: compact, shown: letters, own: letterKeys?.ownGroups().isEmpty == false)
+    }
     /// English's nine keys guess the word.
     var spells = false
     /// [letterKeys]' typing character of each key drawn, for the taps between neighbours.
@@ -525,7 +529,7 @@ final class SceneView: UIView {
         let keys = touches.settings, caps = shift != "none", clock = LiveVariables.clock()
         lists = Dictionary(layout.keyLists(caps: caps, semicolon: board == "Text" && look.semicolon, split: halves).map { ($0.name, $0) }) { a, _ in a }
         for l in layout.userKeyLists(caps: caps, lists: keys.keyLists, punctuation: punctuation, clock: clock) { lists[l.name] = l }
-        let table = board == "Text" ? method.table : nil
+        let table = self.board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
         var input: [String: Any] = ["langKey": langKey, "ime": look.ime, "composing": look.composing, "field": method.field]
         if board == "Number" { input["pad"] = "full" }
@@ -535,7 +539,7 @@ final class SceneView: UIView {
             ? layout.pressed(swipes: keys.keySwipes, lists: keys.keyLists, on: on) : ""
         if look.semicolon, !pressed.contains(";") { input["schemeTypes"] = ["semicolon"] }
         if look.ime == "table" {
-            input["table"] = "table"
+            input["table"] = method.im.replacingOccurrences(of: "engine-", with: "")
             input["roots"] = labelled
             input["tableLookUp"] = table?.lookUpKey ?? false
             input["lookingUp"] = table?.lookingUp ?? false
@@ -562,12 +566,13 @@ final class SceneView: UIView {
         let ones = nineOne(punctuation: punctuation, lists: keys.keyLists, scroll: keys.scrollLists,
                            english: method.im == InputMethod.english, field: method.field)
         nineOneMarks = ones
+        let letters = shownBoard == "Text"
         let marks = { (clock: Int64) -> Any? in
             var marks: Any?
             if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clock,
                                        on: on, positions: keys.places)?.data(using: .utf8) {
                 marks = try? JSONSerialization.jsonObject(with: text)
-                if labelled { marks = Self.labelled(marks, all: allRoots) }
+                if labelled, letters { marks = Self.labelled(marks, all: allRoots) }
             }
             return ones.isEmpty ? marks : (marks as? [String: Any] ?? [:]).merging(["nineOne": ones]) { _, one in one }
         }

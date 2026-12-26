@@ -29,6 +29,7 @@ final class SceneSources {
         let files = [("Text", "qwerty"), ("Symbol", "symbols"), ("Number", "number"), ("Nine", "nine"), ("Stroke", "stroke"),
                      ("Luan17", "luan17"), ("Pinyin14", "k14"), ("Shuangpin14", "k14"), ("Pinyin18", "k18"),
                      ("Shuangpin18", "k18"), ("ShuangpinNine", "nine"), ("EnglishNine", "nine"), ("ZhuyinNine", "zhuyin-nine"),
+                     ("Table14", "k14"), ("Table18", "k18"), ("TableNine", "nine"),
                      ("ZhuyinFull", "zhuyin"), (SceneView.numberRow, "number-row"),
                      (SceneView.widePad, "wide-pad"), (SceneView.wideColumns, "wide-columns")]
         let fragments = text("grouped-bottom").map { ["grouped-bottom": $0] } ?? [:]

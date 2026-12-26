@@ -220,9 +220,9 @@ final class BarUatHarnessTests: UatHarnessCase {
         app.buttons["keyboard-Keys18"].tap()
         XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5))
         to("五笔")
-        more()
-        XCTAssertFalse(app.buttons["more-keyboard"].exists)
-        app.buttons["more-close"].tap()
+        XCTAssertEqual(Set(listed()), ["Full", "Keys18", "Keys14", "NineKeys"])
+        XCTAssertTrue(app.buttons["keyboard-Full"].isSelected, "双拼's pick is its own")
+        app.buttons["keyboard-cancel"].tap()
         to("拼音")
         XCTAssertTrue(app.buttons["key-reset"].exists, "the nine keys still pinyin's")
     }
@@ -251,19 +251,21 @@ final class BarUatHarnessTests: UatHarnessCase {
         try eachRow(rows, { $0.0 }) { im, options, layout, key in
             try harness()
             try putLayout("number")
-            let slot = im == "engine-wubi" ? "table" : "shuangpin"
+            let slot = im == "engine-wubi" ? "wubi" : "shuangpin"
             h.settings.set("@1\n\(slot) my-number my-\(layout)", forKey: "keyboard_layouts_offered")
             try launch(methods: "\(im),keyboard-us", options: options, key: key)
-            XCTAssertFalse(offered(), "\(im): a number pad types none of its letters")
+            // 五笔 has the app's four without one of the user's
+            let own = im == "engine-wubi" ? 4 : 1
+            XCTAssertEqual(offered(), own > 1, "\(im): a number pad types none of its letters")
             try putLayout(layout) { layout == "luan17" ? $0.replacingOccurrences(of: "family=\"letters\"", with: "family=\"luan17\"") : $0 }
-            XCTAssertFalse(KeyboardPicker.offered(im, scheme: Typing.shared.scheme), "\(im): not read again in this field")
+            XCTAssertEqual(KeyboardPicker.offered(im, scheme: Typing.shared.scheme), own > 1, "\(im): not read again in this field")
             h.otherField()
             XCTAssertTrue(offered(), "\(im): \(app.debugDescription)")
             more()
             app.buttons["more-keyboard"].tap()
             XCTAssertTrue(app.buttons["keyboard-cancel"].waitForExistence(timeout: 5), app.debugDescription)
             let names = h.elements().map(\.id).filter { $0.hasPrefix("keyboard-") && !["keyboard-cancel", "keyboard-picker"].contains($0) }
-            XCTAssertEqual(names.count, 2, "\(im): \(names)")
+            XCTAssertEqual(names.count, own + 1, "\(im): \(names)")
             XCTAssertTrue(app.buttons["keyboard-Full"].isSelected, "\(im): \(names)")
             app.buttons["keyboard-cancel"].tap()
         }

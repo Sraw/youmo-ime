@@ -48,8 +48,8 @@ fn strs(s: &[&str]) -> Vec<String> {
 #[test]
 fn each_checks_clean_where_it_says_it_is_used() {
     let used = [
-        ("k17", "0.6.1", strs(&["pinyin", "shuangpin"]), strs(&[])),
-        ("xiaohe17", "0.8.1", strs(&["pinyin", "shuangpin"]), strs(&[])),
+        ("k17", "0.6.1", strs(&["pinyin", "shuangpin", "table"]), strs(&[])),
+        ("xiaohe17", "0.8.1", strs(&["pinyin", "shuangpin", "table"]), strs(&[])),
         ("azerty", "0.6.1", strs(&["pinyin", "shuangpin", "english", "table"]), strs(&[])),
         ("big-number", "0.6.1", strs(&[]), strs(&["full"])),
     ];
@@ -57,7 +57,9 @@ fn each_checks_clean_where_it_says_it_is_used() {
     for (id, app, ims, pads) in used {
         let r = check::check(&example(id), &s, app, Some(&material_light()), true);
         assert!(r.errors.is_empty(), "{id}: {:?}", r.errors);
-        assert!(r.warnings.is_empty(), "{id}: {:?}", r.warnings);
+        // 二笔's `;` is no key of a 双拼 layout's
+        let told: Vec<&str> = r.warnings.iter().map(|w| w.key.as_str()).collect();
+        assert_eq!(told, if id == "xiaohe17" { vec!["table-some"] } else { vec![] }, "{id}: {:?}", r.warnings);
         assert_eq!((ims, pads), (r.ims, r.pads), "{id}");
         assert_eq!(app, r.min_app, "{id}");
     }

@@ -44,8 +44,8 @@ class ExampleLayoutsTest {
     @Test
     fun eachChecksCleanWhereItSaysItIsUsed() {
         val used = mapOf(
-            "k17" to (listOf("pinyin", "shuangpin") to emptyList()),
-            "xiaohe17" to (listOf("pinyin", "shuangpin") to emptyList()),
+            "k17" to (listOf("pinyin", "shuangpin", "table") to emptyList()),
+            "xiaohe17" to (listOf("pinyin", "shuangpin", "table") to emptyList()),
             "azerty" to (listOf("pinyin", "shuangpin", "english", "table") to emptyList()),
             "big-number" to (emptyList<String>() to listOf("full")),
         )
@@ -53,7 +53,8 @@ class ExampleLayoutsTest {
             val app = if (id == "xiaohe17") "0.8.1" else "0.6.1"
             val r = LayoutCheck.check(example(id), sources, app, Fixtures.materialLight)
             assertEquals(emptyList(), r.errors, id)
-            assertEquals(emptyList(), r.warnings, id)
+            // 二笔's `;` is no key of a 双拼 layout's
+            assertEquals(if (id == "xiaohe17") listOf(LayoutCheck.Finding(0, "table-some", listOf("engine-erbi", ";"))) else emptyList(), r.warnings, id)
             assertEquals(used.getValue(id), r.ims to r.pads, id)
             assertEquals(app, r.minApp, id)
         }

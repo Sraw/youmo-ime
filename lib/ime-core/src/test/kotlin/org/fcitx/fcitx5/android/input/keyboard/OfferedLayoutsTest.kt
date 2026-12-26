@@ -52,10 +52,10 @@ class OfferedLayoutsTest {
 
     @Test
     fun anIdNoFileCanHaveIsDroppedAndASlotOfALaterVersionKeptAsItWas() {
-        val o = offered("@1\npinyin ../x my-k14  my-k14\nzhuyin z1\n\nwubi")
+        val o = offered("@1\npinyin ../x my-k14  my-k14\nzhuyin z1\n\ncantonese")
         assertEquals(listOf("my-k14"), o.of(PINYIN))
-        assertEquals("@1\npinyin my-k14\nzhuyin z1\nwubi", o.serialize())
-        assertEquals("@1\npinyin my-k14 my-qwerty\nzhuyin z1\nwubi", o.with(PINYIN, "my-qwerty").serialize())
+        assertEquals("@1\npinyin my-k14\nzhuyin z1\ncantonese", o.serialize())
+        assertEquals("@1\npinyin my-k14 my-qwerty\nzhuyin z1\ncantonese", o.with(PINYIN, "my-qwerty").serialize())
     }
 
     @Test

@@ -90,7 +90,8 @@ impl In<'_> {
 
     fn typist(&mut self) -> Typist {
         match self.number() {
-            0 => Typist::Pinyin,
+            // 3: a table's, whose keys were asked as the layout was chosen
+            0 | 3 => Typist::Pinyin,
             n => Typist::Shuangpin { semicolon: n == 2 },
         }
     }

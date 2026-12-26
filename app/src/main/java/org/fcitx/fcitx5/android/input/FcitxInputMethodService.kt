@@ -497,6 +497,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         prefs.keyboard.shuangpinKeyboardLayout,
         prefs.keyboard.englishKeyboardLayout,
         prefs.keyboard.tableKeyboardLayout,
+        *prefs.keyboard.eachTableKeyboard.values.toTypedArray(),
+        *prefs.keyboard.eachTableKeyboardLayout.values.toTypedArray(),
         // the symbol panel's layout is read as it opens, not here
         prefs.keyboard.numberKeyboardLayout,
         prefs.keyboard.swipeUpPosition,
@@ -738,6 +740,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 replaceInputView(ThemeManager.activeTheme, start = true)
             }
         }
+        lifecycleScope.launch { followTableBoard() }
         lifecycleScope.launch {
             HostDaemon.restarts.drop(1).collect { refocus() }
         }
@@ -785,6 +788,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         lastKnownConfig = Configuration(super.getResources().configuration)
         placeByCutout(lastKnownConfig)
     }
+
+    // the table's 拼, names and marks are its session's for the keyboard shown, not asked of the engine till a key
+    private suspend fun followTableBoard(): Nothing = EngineState.tableBoardState.collect { postFcitxJob { tableShown() } }
 
     /**
      * The window's default cutout mode keeps it out of a cutout beside the keys, leaving a strip of the app there. Upright

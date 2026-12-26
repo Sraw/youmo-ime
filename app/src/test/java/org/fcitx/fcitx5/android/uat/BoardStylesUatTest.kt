@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
+import org.fcitx.fcitx5.android.data.prefs.TableKeyboard
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -203,6 +204,27 @@ class BoardStylesUatTest {
         h.start()
         assertTrue(full())
         assertNull(side())
+    }
+
+    /** A table on 18, 14 and nine keys goes by those keys' own style, on the 26 keys by theirs. */
+    @Test
+    @Uat("LS-84")
+    fun aTablesKeysGoByTheirBoardsOwn() {
+        TestStyles.set(KeyboardStyle.NORMAL, landscape = true)
+        listOf("k18", "k14", "nine").forEach { own(it, true) }
+        h.start()
+        try {
+            val split = listOf(TableKeyboard.Full, TableKeyboard.Keys18, TableKeyboard.Keys14, TableKeyboard.NineKeys).map {
+                keys.setImKeyboard(InputMethodCatalog.WUBI, it.keyboard)
+                switch(KeyboardHarness.PINYIN)
+                switch(KeyboardHarness.PINYIN.copy(uniqueName = InputMethodCatalog.WUBI))
+                h.start()
+                !full() && side() != null
+            }
+            assertEquals(listOf(false, true, true, true), split)
+        } finally {
+            keys.setImKeyboard(InputMethodCatalog.WUBI, ImKeyboard.FULL)
+        }
     }
 
     @Test

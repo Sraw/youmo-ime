@@ -81,8 +81,8 @@ object InputMethodCatalog {
         // never typed as they are, nor reaching the field
         PINYIN -> readsCode(PINYIN, c) || separates(c, composing)
         STROKE -> readsCode(STROKE, c) || composing && (c == StrokeKeys.WILDCARD.code || c == StrokeKeys.SEPARATOR.code)
-        // with nothing typed a table key is text: through the table 二笔's / would be 、
-        else -> composing && c <= Char.MAX_VALUE.code && c.toChar() in tableKeys()
+        // a mark: with nothing typed a table key is text: through the table 二笔's / would be 、
+        else -> readsCode(im, c) || composing && c <= Char.MAX_VALUE.code && c.toChar() in tableKeys()
     }
 
     /**
@@ -91,6 +91,7 @@ object InputMethodCatalog {
      */
     fun readsCode(im: String, c: Int): Boolean = when {
         c in Keyboard.CHAIZI_U -> im == Keyboard.chaiziIm(c)
+        Keyboard.isTable(c) -> im in TABLES
         Keyboard.isTap(c) && KeyedKeyboards.shuangpinKeyed(c) != null -> im == SHUANGPIN
         Keyboard.isTap(c) || c in NineKeyLetters.CUSTOM_BLOCK || c in Keyboard.PINYIN_NINE || c in Keyboard.PINYIN_18 || c in Keyboard.ZHUYIN_NINE || c in Keyboard.ZHUYIN_FULL -> im == PINYIN
         c in Keyboard.SHUANGPIN_14 || c in Keyboard.SHUANGPIN_OWN -> im == SHUANGPIN
@@ -103,7 +104,7 @@ object InputMethodCatalog {
     }
 
     /** A grouped keyboard's code: never text for a field. */
-    fun isCode(c: Int): Boolean = c in NineKeyLetters.CODES || c in NineKeyLetters.CUSTOM_BLOCK || Keyboard.isTap(c) || c in Keyboard.KEYED_CODES
+    fun isCode(c: Int): Boolean = c in NineKeyLetters.CODES || c in NineKeyLetters.CUSTOM_BLOCK || Keyboard.isTap(c) || Keyboard.isTable(c) || c in Keyboard.KEYED_CODES
 
     // with nothing typed ' is the app's: through the engine it would become ‘
     private fun separates(c: Int, composing: Boolean) = composing && c == '\''.code

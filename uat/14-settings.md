@@ -575,12 +575,12 @@
 - **预期**：主题没有宠物时，**轻点**、**双击**、**划一下** 三行是灰的，卡片上写「当前主题没有宠物：换成带宠物的主题后才用得上」。选用那个主题后三行能点；轻点设成全选后那一行描边，卡片右上角是 1。全部恢复默认以后轻点回到「不做什么」、不描边，角上没有数，宠物拖过的位置不变；点 ↶ 后轻点又是「全选」、角上又是 1。手势是更新的版本设的（这一版读不全）时全部恢复默认不动它们（只在 JVM 上断言）。
 - **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnWhereverThePetStands`（角上、候选栏右边、开关关掉的上方宠物三行都能点）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
 
-### ST-194 [P2] 码表的 键盘 一行：有带码表键的导入布局时才搜得到
-- **前提**：B0-设置。
-- **操作**：点 🔍，输入「键盘」，看结果里有没有码表的；**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`（改自 26 键，带码表要的 `;`、`*` 键），「现在就用在」先都不勾、点 **先不用**，再搜「键盘」；点它的卡片 → **用在…** 勾 **码表**，再搜「键盘」，点五笔下面那条；返回，删掉这个布局，再搜。
-- **预期**：没有导入布局时结果里没有码表页的「键盘」（那一行这时不显示）；导入了但没给码表打开时也没有；给码表打开后五个码表页各有一条「键盘」，点五笔那条打开五笔的设置页，**键盘** 那一行显示着；删掉布局后又搜不到。
-- **JVM**：`SettingsIndexTest.theTablesKeyboardIsFoundWhileALayoutOfTheUsersOnForThemHasItsKeys`（没有用户布局时搜不到；有带码表键的布局、没给码表打开时也搜不到；打开后五个码表页各一条，每页上这一行都显示；删掉后又没有）；设备上不跑。
-- **iOS、鸿蒙**：iPhone 五个码表页各一条；鸿蒙只有一条 **码表键盘**。iOS：`SettingsSearchTests.testTheTablesKeyboardWithALayoutForItAlone`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
+### ST-194 [P2] 码表的 键盘 一行：每个码表页都有，搜得到
+- **前提**：B0-设置；添加 5 个码表。
+- **操作**：点 🔍，输入「键盘」，点五笔下面那条；换成 18 键，返回看仓颉的 **键盘**。
+- **预期**：五个码表页各有一条「键盘」，点五笔那条打开五笔的设置页，那一行有 全键盘、18 键、14 键、九键；换了五笔的，仓颉还是全键盘。
+- **JVM**：`SettingsIndexTest.eachTablesKeyboardIsFound`；设备上不跑。
+- **iOS、鸿蒙**：iOS：`SettingsSearchTests.testEachTablesKeyboard`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
 
 ### ST-48 [P0] 编码行浮在键盘上方：打字时出现，点得到，浮条外点到应用
 - **前提**：B0（新装，**外观 → 大小与样式 → 编码行** 是默认的「浮在键盘上方」）。

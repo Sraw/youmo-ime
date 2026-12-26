@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
 import org.fcitx.fcitx5.android.engine.rs.RustNineKeyShift
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
@@ -63,6 +64,7 @@ class T9Keyboard(
     private val english: Boolean = false,
     private val shuangpin: Boolean = false,
     private val semicolon: Boolean,
+    forTable: Boolean = false,
     /** `id@stamp` ([customLayout]); null for the app's. */
     private val custom: String? = null,
 ) : BaseKeyboard(context, theme, themeBoard = KeyNames.NINE), AutoCapsKeys, TypingKeys {
@@ -77,6 +79,8 @@ class T9Keyboard(
 
         const val ShuangpinPlainName = "T9ShuangpinPlain"
 
+        const val TableName = "T9Table"
+
         const val LAYOUT = "nine"
 
         internal val ONES = listOf(",", ".", "?", "!")
@@ -86,12 +90,12 @@ class T9Keyboard(
          * theme's picture or a layout's own label).
          */
         internal fun ones(label: String?, nineOne: List<String>, marks: Map<String, String>): List<String> =
-            nineOne.takeIf { it.isNotEmpty() && (label == it.joinToString("") || label?.startsWith(SEPARATOR) == true) } ?: ONES.map { marks[it] ?: it }
+            nineOne.takeIf { it.isNotEmpty() && (label == it.joinToString("") || label != null && COMPOSING_ONE.any(label::startsWith)) } ?: ONES.map { marks[it] ?: it }
 
         private const val PLACES = "0123"
 
         // typed before the frame that takes it off the key
-        private const val SEPARATOR = "分词"
+        private val COMPOSING_ONE = listOf("分词", "万能")
 
         private const val APOSTROPHE = "'"
 
@@ -168,6 +172,23 @@ class T9Keyboard(
             val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
             val code = key.isDigit() && typing || key in '2'..'9' && letters.letters(key).isNotEmpty()
             return if (code) KeyAction.SymAction(KeySym(UNICODE + Keyboard.pinyinNineKey(key)), KeyStates.Virtual, (action as KeyAction.HostKeyAction).touch) else action
+        }
+
+        /**
+         * A 码表's: 1 while [typing] is a key of the code, the wildcard but in 自然码; a digit with no letters then ends the code, the first
+         * candidate and the digit typed.
+         */
+        internal fun tableCoded(action: KeyAction, typing: Boolean, letters: NineKeyLetters, table: TableOnKeys): KeyAction {
+            val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
+            return when {
+                key in '2'..'9' && letters.letters(key).isNotEmpty() -> {
+                    val at = (action as KeyAction.HostKeyAction).touch?.let { it.dx + 0.5f } ?: 0.5f
+                    KeyAction.SymAction(KeySym(UNICODE + Keyboard.tableTap(TableBoard.NINE, key, at)), KeyStates.Virtual, action.touch)
+                }
+                key == '1' && typing -> table.asItself(key)
+                key.isDigit() && typing -> chosen(key)
+                else -> action
+            }
         }
 
         internal fun codeOf(digit: Char, touch: Touch? = null) =
@@ -360,7 +381,7 @@ class T9Keyboard(
     private fun isTypingKey(action: KeyAction) = when (action) {
         is KeyAction.HostKeyAction -> action.act.singleOrNull()?.let { it in '2'..'9' && letters.letters(it).isNotEmpty() } == true
         is KeyAction.SymAction -> (action.sym.sym - UNICODE).let { c ->
-            c in Keyboard.LETTERS || shuangpin && (c in Keyboard.SHUANGPIN_TAPS_NINE || c in NineKeyLetters.NINE_SP_BLOCK)
+            c in Keyboard.LETTERS || c in Keyboard.TABLE_TAPS_NINE || shuangpin && (c in Keyboard.SHUANGPIN_TAPS_NINE || c in NineKeyLetters.NINE_SP_BLOCK)
         }
         else -> false
     }
@@ -373,9 +394,11 @@ class T9Keyboard(
         show(T9State())
     }
 
+    private val table: TableOnKeys? = if (forTable) TableOnKeys({ TableBoard.NINE }) { canvas?.invalidateScene() } else null
+
     private var scope: CoroutineScope? = null
 
-    private val ownIm = if (shuangpin) InputMethodCatalog.SHUANGPIN else InputMethodCatalog.PINYIN
+    private val ownIm get() = if (table != null) imeName else if (shuangpin) InputMethodCatalog.SHUANGPIN else InputMethodCatalog.PINYIN
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -433,15 +456,19 @@ class T9Keyboard(
         val time = pressed?.takeIf { it.digit == key }?.time ?: SystemClock.uptimeMillis()
         pressed = null
         if (english) return onEnglish(action, key, source, time)
+        table?.sent(action, source)?.let {
+            multiTap.reset()
+            return super.onAction(it, source)
+        }
         val ones = shownOnes()
         val out = if (shuangpin) {
             resolveShuangpin(action, source, multiTap, time, typing, semicolon, ones)
         } else {
-            resolve(action, source, multiTap, time, typing, letters, ones)
+            resolve(action, source, multiTap, time, typing, letters, ones).let { if (table == null) it else tableCoded(it, typing, letters, table) }
         }
         // 1 right after it is the separator, though the engine has not told of the typing yet
         if (isTypingKey(out)) typing = true
-        super.onAction(offering(key, if (shuangpin) out else coded(out, typing, letters), source), source)
+        super.onAction(offering(key, if (shuangpin || table != null) out else coded(out, typing, letters), source), source)
     }
 
     /** As the host is told: `CapabilityFlags`. */
@@ -478,9 +505,15 @@ class T9Keyboard(
 
     override fun onAttach() {
         super.onAttach()
+        table?.attached()
         if (!english) return
         shift.reset()
         canvas?.invalidateScene()
+    }
+
+    override fun onDetach() {
+        table?.detached()
+        super.onDetach()
     }
 
     /** Not by this keyboard's commit: 1 next is a symbol of its own, not one replacing a ， before the cursor. */
@@ -531,15 +564,16 @@ class T9Keyboard(
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
         super.onInputMethodUpdate(ime)
         showInputMethodName(ime)
+        table?.typed(ime.uniqueName)
     }
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
-        val state = TextBoardState(semicolonScheme = shuangpin && semicolon, langKey = showLangSwitchKey.getValue(), holdVoice = holdsToTalk)
+        val state = TextBoardState(semicolonScheme = shuangpin && semicolon, langKey = showLangSwitchKey.getValue(), holdVoice = holdsToTalk).let { table?.state(it) ?: it }
         val base = state.input()
         val input = base.copy(ime = if (english) "english" else base.ime, composing = columnState.composing)
         val texts = Texts(
             alts = keyReadings(layout),
-            other = schemeTexts.toDraw(keysIm),
+            other = table?.names().orEmpty() + schemeTexts.toDraw(keysIm),
             imeName = shownImeName.orEmpty(),
             letterCase = LetterCaseRule.forIme(letterCase.case, english),
             nineLetters = ('2'..'9').associate { d -> d.toString() to lettersOn(d, letters, english, shuangpin).let { if (english && shift.upper) it.uppercase() else it } },

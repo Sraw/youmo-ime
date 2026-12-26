@@ -84,7 +84,8 @@ object KeyData {
         val rows = layout.parts.filterIsInstance<Row>().map { it to layout.defaults } +
             fragments.values.flatMap { f -> f.rows.map { it to f.defaults.over(layout.defaults) } }
         val looksUp = rows.any { (row, under) -> row.cells.any { it is Key && it.attrs.over(row.defaults.over(under)).looksUp() } }
-        val r = Reading(own, all, mode == Mode.Own || id in LISTED, DefaultMarks.variantOf(layout, shape).form, looksUp)
+        val varies = rows.any { (row, _) -> row.cells.any { c -> c is Key && c.variants.any { it.attrs.looksUp() } } }
+        val r = Reading(own, all, mode == Mode.Own || id in LISTED, DefaultMarks.variantOf(layout, shape).form, looksUp, layout.family == "grouped" && !looksUp && !varies)
         val parts = layout.parts.map { p -> if (p is Row) r.row(id, p, layout.defaults) else p }
         val frags = fragments.mapValues { (src, f) ->
             Fragment(f.id, f.defaults.holding(NONE), f.rows.map { r.row(src, it, f.defaults.over(layout.defaults)) })
@@ -100,6 +101,8 @@ object KeyData {
         val keepOwn: Boolean,
         val form: KeyboardVariant.Form,
         val looksUp: Boolean,
+        // 拼 goes where 分词 is: a grouped layout with a key for it alone keeps both
+        val partsByLookUp: Boolean,
     ) {
         val ignored = LinkedHashSet<Ignored>()
 
@@ -133,7 +136,7 @@ object KeyData {
 
         fun key(file: String, written: Key, under: KeyAttrs): Key {
             val a = written.attrs.over(under)
-            val k = lookUpMoved(written, a, looksUp)
+            val k = lookUpMoved(written, a, looksUp).let { if (partsByLookUp && a.separates()) it.lookingUp() else it }
             val t = take(a, k.id, k.letters != null)
             // a corner written as the app draws it at its name's place (0.6.0's k18 wrote each): no notice of it
             val corner = t.place?.takeIf { it >= 0 && t.held.alt == null }?.let { KeyDefaults.corner(form, it) }
@@ -188,6 +191,21 @@ object KeyData {
     private fun KeyAttrs.looksUp() = role == "lookup" || role == "lookup-on" || actions["send"] == LOOK_UP
 
     private fun KeyAttrs.shifts() = role == "shift" || role == null && actions["send"].let { it == "caps" || it == "caps:lock" }
+
+    private fun KeyAttrs.separates() = role == "apostrophe" && actions["send"] == "'"
+
+    // 分词 under a table with 拼, on and off, as the app's k14 writes it; the first that holds is drawn
+    private fun Key.lookingUp() = Key(id, condition, attrs, popup, menu, line, LOOK_UPS + variants, letters, lean, place)
+
+    private val LOOK_UPS = listOf(true, false).map { on ->
+        val terms = listOf(ON_TABLE, Condition.Term(TABLE_LOOKUP, null, false)) + if (on) listOf(Condition.Term("looking-up", null, false)) else emptyList()
+        val label = Text.Literal("拼")
+        val attrs = KeyAttrs(
+            label = label, a11y = label, role = if (on) "lookup-on" else "lookup", kind = if (on) "enter" else null,
+            face = if (on) Face.Keep else null, textSize = 18.0, bold = true, actions = mapOf("send" to LOOK_UP),
+        )
+        Variant(Condition(listOf(terms)), attrs, 0)
+    }
 
     /**
      * Which tables have 拼 is the engine's (二笔, 仓颉, 自然码; 五笔 looks up behind z), not a layout's: one written before

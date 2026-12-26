@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.engine.table
 
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
+
 /** What table [im]'s keyboard shows: its non-letter code [keys] (二笔's `;',./`, a wildcard), whether 拼 is on, and its [roots] per [labels]. */
 data class TableKeyboard(
     val im: String,
@@ -13,6 +15,8 @@ data class TableKeyboard(
     val roots: TableRoots?,
     /** Whether it has a 拼 key; 五笔 and 五笔拼音 have ⇧ there. */
     val lookUpKey: Boolean = true,
+    /** The keys of several letters it is of, null the 26 keys. */
+    val board: TableBoard? = null,
 ) {
     val labelled: Boolean get() = labels != KeyLabels.NONE && roots != null
 

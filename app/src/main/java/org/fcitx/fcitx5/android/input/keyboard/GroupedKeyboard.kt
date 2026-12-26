@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
@@ -48,6 +49,7 @@ class GroupedKeyboard private constructor(
     private val builtInWire: (Char) -> Int,
     private val builtInSemicolon: Boolean,
     private val grouping: Grouping,
+    forTable: Boolean,
 ) : BaseKeyboard(context, theme, themeBoard = layoutOf(builtInLetters)), TypingKeys {
 
     constructor(
@@ -58,7 +60,7 @@ class GroupedKeyboard private constructor(
         semicolon: Boolean = true,
         typist: SceneGroups.Typist = SceneGroups.Typist.PINYIN,
         custom: String? = null,
-    ) : this(context, theme, letters, wire, semicolon, grouping(context, letters, typist, custom = custom))
+    ) : this(context, theme, letters, wire, semicolon, grouping(context, letters, typist, custom = custom), typist == SceneGroups.Typist.TABLE)
 
     // not the app's own of its id, drawn where the engine refused the pack's (SceneBoard.ownLayout): those
     // keys are the built-in groups'
@@ -89,6 +91,10 @@ class GroupedKeyboard private constructor(
 
         const val NameShuangpin14 = "GroupedShuangpin14"
 
+        const val NameTable14 = "GroupedTable14"
+
+        const val NameTable18 = "GroupedTable18"
+
         internal class Grouping(val letters: NineKeyLetters, val own: List<String>?, val layout: SceneLayout?, val ownWire: (Char) -> Int = Char::code)
 
         internal fun grouping(context: Context, builtIn: NineKeyLetters, typist: SceneGroups.Typist, log: Boolean = true, custom: String? = null): Grouping {
@@ -97,7 +103,11 @@ class GroupedKeyboard private constructor(
             val groups = RustSceneGroups(shown.layout, shown.fragments)
             return when (val taken = groups.taken(builtIn, typist)) {
                 SceneGroups.Taken.BuiltIn -> Grouping(NineKeyLetters.custom(groups.written), null, shown)
-                is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown, if (typist == SceneGroups.Typist.PINYIN) Char::code else Keyboard::shuangpinOwnKey)
+                is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown, when (typist) {
+                    SceneGroups.Typist.PINYIN -> Char::code
+                    SceneGroups.Typist.TABLE -> { c -> Keyboard.tableTap(TableBoard.OWN, c) }
+                    else -> Keyboard::shuangpinOwnKey
+                })
                 is SceneGroups.Taken.Refused -> {
                     // a settings page asks on each refresh ([KeyboardLabels]): only the keyboard made logs it
                     if (log) Timber.e("scene layout %s: %s", id, taken.why)
@@ -115,7 +125,7 @@ class GroupedKeyboard private constructor(
         internal fun tapped(action: KeyAction, at: Float, letters: NineKeyLetters, leaning: Set<String>, down: Float = Float.NaN): KeyAction {
             val sym = (action as? KeyAction.SymAction)?.sym?.sym ?: return action
             val wired = sym - UNICODE
-            val c = Keyboard.keyedChar(wired) ?: wired.takeIf { it in 0..Char.MAX_VALUE.code }?.toChar() ?: return action
+            val c = Keyboard.keyedChar(wired) ?: Keyboard.tappedCode(wired) ?: wired.takeIf { it in 0..Char.MAX_VALUE.code }?.toChar() ?: return action
             // a one-letter key weighs nothing itself, but where it was tapped weighs a key it slipped from (T9Segmenter)
             val leans = letters.isCode(c) && (letters.letters(c) in leaning || leaning.isNotEmpty() && !letters.weighs(c))
             val own = c.code in NineKeyLetters.CUSTOM_BLOCK
@@ -196,7 +206,13 @@ class GroupedKeyboard private constructor(
         super.onPopupAction(shown)
     }
 
+    private val table: TableOnKeys? = if (!forTable) null else TableOnKeys(
+        board = { if (ownDrawn) TableBoard.OWN else if (builtInLetters == NineKeyLetters.G14) TableBoard.KEYS14 else TableBoard.KEYS18 },
+        changed = { canvas?.invalidateScene() },
+    )
+
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) {
+        table?.sent(action, source)?.let { return super.onAction(it, source) }
         super.onAction(resolve(action, source, chaiziU), source)
     }
 
@@ -226,6 +242,7 @@ class GroupedKeyboard private constructor(
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
         super.onInputMethodUpdate(ime)
         showInputMethodName(ime)
+        table?.typed(ime.uniqueName)
     }
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
@@ -234,10 +251,10 @@ class GroupedKeyboard private constructor(
             address = address,
             langKey = showLangSwitchKey.getValue(),
             holdVoice = holdsToTalk,
-        )
+        ).let { table?.state(it) ?: it }
         val texts = Texts(
             alts = keyReadings(layout),
-            other = schemeTexts.toDraw(keysIm),
+            other = table?.names().orEmpty() + schemeTexts.toDraw(keysIm),
             imeName = shownImeName.orEmpty(),
             letterCase = letterCase.case,
             comma = mapped(","),
@@ -257,12 +274,14 @@ class GroupedKeyboard private constructor(
         super.onAttach()
         attached = true
         tellOwnKeys()
+        table?.attached()
     }
 
     private var attached = false
 
     override fun onDetach() {
         attached = false
+        table?.detached()
         super.onDetach()
     }
 
@@ -273,7 +292,9 @@ class GroupedKeyboard private constructor(
 
     override fun onSceneBuilt(scene: Scene?) {
         super.onSceneBuilt(scene)
-        if (attached) tellOwnKeys()
+        if (!attached) return
+        tellOwnKeys()
+        table?.tell()
     }
 
     // last: the scene reads the state above

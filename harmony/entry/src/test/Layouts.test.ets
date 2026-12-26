@@ -2,10 +2,10 @@ import { describe, expect, it } from '@ohos/hypium';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
   afterScheme, BoardStyleGroup, boardStyleGroups, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
-  layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, splitting, sweepLayouts, TABLE
+  layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, splitting, sweepLayouts, TABLE_IMS, tableKeyboardKey, tableLayoutKey
 } from '../main/ets/common/Layouts';
-import { ENGLISH, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, TABLE_SETTINGS, TableSettings } from '../main/ets/common/InputMethods';
-import { hasKeyboards, keyboardLine, keyboardOf, KeyboardsOffered, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
+import { CANGJIE, ENGLISH, ERBI, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, WUBI } from '../main/ets/common/InputMethods';
+import { keyboardLine, keyboardOf, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -20,18 +20,20 @@ function read(id: string, text: string): UserLayout | null {
   const back = family === 'nine' ? NINE_KEYS : family === 'grouped' ? 'Keys14' : FULL;
   const uses: LayoutUse[] = [];
   ['', 'MS', 'Luan17'].forEach((scheme: string) => SLOTS.forEach((slot: string) => {
-    const grouped = slot === 'pinyin' || (slot === 'shuangpin' && scheme === '');
+    const grouped = slot === 'pinyin' || (slot === 'shuangpin' && scheme === '') || TABLE_IMS.includes(slot);
+    // 二笔's ; is on none of them
+    const lacks = slot === ERBI;
     uses.push({
       // 乱序17's alone is 双拼's under 乱序17
       scheme: scheme, slot: slot, usable: family === 'luan17' ? drawn && slot === 'shuangpin' && scheme === 'Luan17' :
-        drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped) && (slot !== TABLE || family === 'letters'),
+        drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped) && !lacks,
       back: family !== 'grouped' || grouped ? back : slot === 'shuangpin' && scheme === 'MS' ? 'Keys18' : FULL
     });
   }));
   return {
     id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k14' : family === 'luan17' ? 'luan17' : 'qwerty',
     problems: text.endsWith('!') ? [{ line: 3, key: 'newer', args: ['9.9'] }] : [], cells: [], version: '1.0',
-    uses: uses, typedAs: back, onSplit: id === 'whole' ? 'none' : 'side', ownKeys: family === 'grouped' ? ['ab', 'c'] : [], tables: drawn && family === 'letters' ? ['engine-wubi'] : []
+    uses: uses, typedAs: back, onSplit: id === 'whole' ? 'none' : 'side', ownKeys: family === 'grouped' ? ['ab', 'c'] : [], tables: drawn ? TABLE_IMS.filter((im: string) => im !== ERBI) : []
   };
 }
 
@@ -83,6 +85,11 @@ function put(s: Settings, writes: LayoutWrite[]): void {
       'shuangpin_keyboard': 'shuangpinKeyboard', 'shuangpin_keyboard_layout': 'shuangpinLayout', 'english_keyboard_layout': 'englishLayout', 'table_keyboard_layout': 'tableLayout', 'number_keyboard_layout': 'numberLayout', 'symbols_panel_layout': 'symbolsLayout',
       'keyboard_layouts_offered': 'layoutsOffered'
     };
+    const table = TABLE_IMS.find((im: string) => w[0] === tableKeyboardKey(im) || w[0] === tableLayoutKey(im));
+    if (table !== undefined) {
+      (w[0] === tableKeyboardKey(table) ? s.tableKeyboards : s.tableLayouts)[table] = w[1] as string;
+      return;
+    }
     Reflect.set(s, keys[w[0]], w[1]);
   });
 }
@@ -132,11 +139,12 @@ export default function layoutsTest() {
       const f = new Files();
       f.write(layoutFile('a'), 'a:letters');
       const s = new Settings();
-      put(s, keyboardPicked(s, TABLE, FULL, `${CUSTOM} a`));
+      put(s, keyboardPicked(s, WUBI, FULL, `${CUSTOM} a`));
+      put(s, keyboardPicked(s, ERBI, FULL, `${CUSTOM} a`));
       const k = new ChosenLayouts(reader);
       expect(k.choose(s, 0, f)).assertTrue();
-      expect(k.drawn('Text', TABLE, 'engine-wubi')?.id).assertEqual('a');
-      expect(k.drawn('Text', TABLE, 'engine-erbi')).assertUndefined();
+      expect(k.drawn('Text', WUBI)?.id).assertEqual('a');
+      expect(k.drawn('Text', ERBI)).assertUndefined();
     });
 
     it('theKeyboardDrawsTheOneChosenAndReadsItOnceWhileItsFileIsAsItWas', 0, () => {
@@ -314,28 +322,30 @@ export default function layoutsTest() {
       expect(drawn.join(' ')).assertEqual(SLOTS.map((slot: string) => `true ${slot}`).join(' '));
     });
 
-    it('the码表ShareOneLayoutAndGoBackToTheFullKeyboard', 0, () => {
+    it('each码表HasItsOwnKeyboardAndOneThatNeverChoseTheirOldOne', 0, () => {
       const f = new Files();
       f.write(layoutFile('a'), 'a:letters');
       f.write(layoutFile('n'), 'n:nine');
-      const a = entry('a', 'letters');
+      const all = [entry('a', 'letters'), entry('n', 'nine')];
       const s = new Settings();
+      // up to 0.8.0: one layout of the full keyboard for them all
+      s.tableLayout = 'a';
       s.layoutsOffered = '@1\ntable a';
-      expect(listedFor(s, TABLE, [a, entry('n', 'nine')]).map((e: LayoutEntry) => e.id).join()).assertEqual('a');
-      put(s, keyboardPicked(s, TABLE, FULL, `${CUSTOM} a`));
       const k = new ChosenLayouts(reader);
       expect(k.choose(s, 1, f)).assertTrue();
-      // the letters alone, no other input method's
-      expect([k.drawn('Text', TABLE)?.id, k.drawn('Symbol', TABLE)?.id, k.drawn('Text', 'pinyin')?.id].join()).assertEqual('a,,');
-      // replaced by one of another family, then deleted: the app's
-      f.write(layoutFile('a'), 'a:nine');
-      expect(k.choose(s, 2, f)).assertTrue();
-      expect(k.drawn('Text', TABLE)).assertUndefined();
-      expect(drawnSaid(s, [TABLE], entry('a', 'letters!'))).assertEqual('（这个版本读不了，暂用内置的）');
-      expect(drawnSaid(s, [TABLE], entry('a', 'nine'))).assertEqual('（这里用不了，暂用内置的）');
-      put(s, keyboardPicked(s, TABLE, `${CUSTOM} a`, FULL));
-      expect(s.tableLayout).assertEqual('');
-      expect(keyboardPicked(s, TABLE, FULL, FULL).length).assertEqual(0);
+      expect([k.drawn('Text', WUBI)?.id, k.drawn('Text', CANGJIE)?.id, k.drawn('Text', 'pinyin')?.id].join()).assertEqual('a,a,');
+      expect(listedFor(s, WUBI, all).map((e: LayoutEntry) => e.id).join()).assertEqual('a');
+      // 五笔 on the 18 keys, 仓颉 as it was
+      put(s, keyboardPicked(s, WUBI, `${CUSTOM} a`, 'Keys18'));
+      expect(k.choose(s, 1, f)).assertTrue();
+      expect([k.tableKeyboard(WUBI), k.drawn('Text', WUBI)?.id, k.drawn('Text', CANGJIE)?.id].join()).assertEqual('Keys18,,a');
+      put(s, keyboardPicked(s, WUBI, 'Keys18', `${CUSTOM} n`));
+      expect(k.choose(s, 1, f)).assertTrue();
+      expect([k.tableKeyboard(WUBI), k.drawn('Nine', WUBI)?.id, k.drawn('Nine', CANGJIE)?.id].join()).assertEqual('NineKeys,n,');
+      expect(drawnSaid(s, [WUBI], entry('n', 'nine!'))).assertEqual('（这个版本读不了，暂用内置的）');
+      put(s, keyboardPicked(s, CANGJIE, `${CUSTOM} a`, FULL));
+      k.choose(s, 1, f);
+      expect(k.drawn('Text', CANGJIE)).assertUndefined();
     });
 
     // 九键's rows, shown while one is
@@ -352,47 +362,27 @@ export default function layoutsTest() {
       expect(onNineKeys(s, 'english', layouts)).assertFalse();
       s.englishKeyboard = NINE_KEYS;
       expect(onNineKeys(s, 'english', layouts)).assertTrue();
+      expect(onNineKeys(s, WUBI, layouts)).assertFalse();
+      s.tableKeyboards[WUBI] = NINE_KEYS;
+      expect([WUBI, CANGJIE].map((im: string) => onNineKeys(s, im, layouts)).join()).assertEqual('true,false');
     });
 
-    it('every码表ChoosesUnderTheOneSlotAnd笔画UnderNone', 0, () => {
+    it('every码表ChoosesForItselfAnd笔画NotAtAll', 0, () => {
       expect([PINYIN, SHUANGPIN, ENGLISH].map((im: string) => slotOf(im)).join()).assertEqual('pinyin,shuangpin,english');
-      expect(TABLE_SETTINGS.map((t: TableSettings) => slotOf(t.im)).join()).assertEqual(TABLE_SETTINGS.map(() => TABLE).join());
+      expect(TABLE_IMS.map((im: string) => slotOf(im)).join()).assertEqual(TABLE_IMS.join());
       expect(slotOf(STROKE)).assertUndefined();
     });
 
-    it('theToolbarReadsTheLayoutsOnceAChangeHoweverOftenTheInputMethodIsSwitched', 0, () => {
-      const f = new Files();
-      f.write(layoutFile('a'), 'a:letters');
+    it('a码表sChoiceWhoseFileIsGoneIsStillListedAndAnotherPickedOverIt', 0, () => {
       const s = new Settings();
-      s.layoutsOffered = '@1\ntable a';
-      const offered = new KeyboardsOffered();
-      const asked = (slot: string): string => `${offered.of(s, slot, () => layoutsIn(f, reader))} ${f.reads}`;
-      expect([TABLE, 'english', TABLE, 'pinyin', TABLE].map(asked).join()).assertEqual('true 1,true 1,true 1,true 1,true 1');
-      s.layoutsGen = 2;
-      expect(asked(TABLE)).assertEqual('true 2');
-      // not listed for now: asked again
-      s.layoutsGen = 3;
-      let threw = false;
-      try {
-        offered.of(s, TABLE, () => {
-          throw new Error('busy');
-        });
-      } catch (e) {
-        threw = true;
-      }
-      expect(`${threw} ${asked(TABLE)}`).assertEqual('true true 3');
-    });
-
-    it('the码表sChoiceWhoseFileIsGoneIsStillListedAndTheFullKeyboardPickedOverIt', 0, () => {
-      const s = new Settings();
-      expect(hasKeyboards(s, TABLE, () => [])).assertFalse();
-      put(s, keyboardPuts(TABLE, CUSTOM, 'gone'));
-      expect(hasKeyboards(s, TABLE, () => [])).assertTrue();
-      const shown = keyboardOf(s, TABLE, []);
+      const own = keyboardsOf(s, WUBI, []).map((k: string[]) => k[0]).join();
+      expect(own).assertEqual('Full,Keys18,Keys14,NineKeys');
+      put(s, keyboardPuts(WUBI, CUSTOM, 'gone'));
+      const shown = keyboardOf(s, WUBI, []);
       expect(shown.join()).assertEqual(`${CUSTOM} gone,gone（读不出，暂用内置的）`);
-      expect(keyboardsOf(s, TABLE, []).map((k: string[]) => k[0]).join()).assertEqual(`${FULL},${CUSTOM} gone`);
-      put(s, keyboardPicked(s, TABLE, shown[0], FULL));
-      expect(`${s.tableLayout} ${hasKeyboards(s, TABLE, () => [])}`).assertEqual(' false');
+      expect(keyboardsOf(s, WUBI, []).map((k: string[]) => k[0]).join()).assertEqual(`${own},${CUSTOM} gone`);
+      put(s, keyboardPicked(s, WUBI, shown[0], FULL));
+      expect(keyboardOf(s, WUBI, [])[0]).assertEqual(FULL);
     });
 
     it('drawnSaidTellsWhereTheAppsKeyboardIsDrawnInPlaceOfTheChosenLayout', 0, () => {

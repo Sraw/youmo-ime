@@ -428,7 +428,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /**
          * The layout of the user's each input method chose where its keyboard is [ImKeyboard.CUSTOM], by its id
-         * (061-custom-layout §5.2): pinyin's, 双拼's, English's; and the tables' one ("": the full keyboard, Q6). Left
+         * (061-custom-layout §5.2): pinyin's, 双拼's, English's; and the tables' one ("": the full keyboard, Q6), kept for those never chosen for by themselves. Left
          * as they are where the file stops reading (§4.4: its base drawn meanwhile); set anew as it is deleted.
          */
         val pinyinKeyboardLayout = string(PINYIN_KEYBOARD_LAYOUT, "")
@@ -436,9 +436,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val englishKeyboardLayout = string(ENGLISH_KEYBOARD_LAYOUT, "")
         val tableKeyboardLayout = string(TABLE_KEYBOARD_LAYOUT, "")
 
-        /** Each table's own keyboard, then its own layout ("": never chosen, [tableKeyboardLayout] says it), carried for backups: no page sets one yet. */
-        val eachTableKeyboard = TABLE_KEYBOARDS.map { string(it, "") }
-        val eachTableKeyboardLayout = TABLE_KEYBOARDS.map { string("${it}_layout", "") }
+        /** Each table's own keyboard, then its own layout ("": never chosen, [tableKeyboardLayout] says it), by its input method. */
+        val eachTableKeyboard = InputMethodCatalog.TABLES.keys.zip(TABLE_KEYBOARDS.map { string(it, "") }).toMap()
+        val eachTableKeyboardLayout = InputMethodCatalog.TABLES.keys.zip(TABLE_KEYBOARDS.map { string("${it}_layout", "") }).toMap()
 
         /**
          * Which of the user's layouts each input method's keyboard choice lists ([OfferedLayouts]; "": never stored). Here, not in
@@ -484,12 +484,13 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         fun drawnPanelLayout(panel: PanelLayouts.Panel, custom: (String) -> CustomChoice? = CustomKeyboards::choice): CustomChoice? =
             panelLayout(panel).getValue().takeIf { it.isNotEmpty() }?.let { id -> PanelLayouts.drawn(panel, runCatching { custom(id) }.getOrNull()) }
 
-        // [slot]'s ([ImKeyboards.slot]) layout of the user's
+        // [slot]'s ([ImKeyboards.SLOTS], ImKeyboards.TABLE) layout of the user's
         private fun layoutPref(slot: String) = when (slot) {
             InputMethodCatalog.PINYIN -> pinyinKeyboardLayout
             InputMethodCatalog.SHUANGPIN -> shuangpinKeyboardLayout
             InputMethodCatalog.ENGLISH -> englishKeyboardLayout
-            else -> tableKeyboardLayout
+            ImKeyboards.TABLE -> tableKeyboardLayout
+            else -> eachTableKeyboardLayout.getValue(slot)
         }
 
         /**
@@ -498,15 +499,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          * read again where it changed).
          */
         fun imKeyboards(custom: (String) -> CustomChoice? = CustomKeyboards::choice): ImKeyboards.Chosen {
-            val layouts = ImKeyboards.SLOTS.associateWith { layoutPref(it).getValue() }.filterValues { it.isNotEmpty() }
+            val layouts = (ImKeyboards.SLOTS + ImKeyboards.TABLE).associateWith { layoutPref(it).getValue() }.filterValues { it.isNotEmpty() }
             val chosen = ImKeyboards.Chosen(
                 pinyinKeyboard.getValue().keyboard,
                 shuangpinKeyboard.getValue().keyboard,
                 englishKeyboard.getValue().keyboard,
                 if (ImKeyboards.TABLE in layouts) ImKeyboard.CUSTOM else ImKeyboard.FULL,
+                eachTableKeyboard.mapNotNull { (im, k) -> TableKeyboard.stored(k.getValue())?.let { im to it } }.toMap(),
                 layouts,
             )
-            val used = ImKeyboards.SLOTS.mapNotNull { slot -> layouts[slot]?.takeIf { slot == ImKeyboards.TABLE || chosen.of(slot) == ImKeyboard.CUSTOM } }.toSet()
+            val used = layouts.filterKeys { chosen.of(it) == ImKeyboard.CUSTOM }.values.toSet()
             // one that throws as it is read is one that does not read: its base drawn, never the keyboard (and the IME) gone
             return chosen.copy(customs = used.mapNotNull { id -> runCatching { custom(id) }.getOrNull()?.let { id to it } }.toMap())
         }
@@ -514,18 +516,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** [im]'s keyboard set to [keyboard], one it offers (ImKeyboards.choices); [layout] the id of the user's layout where it is [ImKeyboard.CUSTOM]. */
         fun setImKeyboard(im: String, keyboard: ImKeyboard, layout: String? = null) {
             if (keyboard == ImKeyboard.CUSTOM) {
-                val slot = ImKeyboards.slot(im)
                 // read before the change: where none is stored yet, the one it replaces stays listed
                 val offered = offeredLayouts()
-                layoutPref(slot).setValue(requireNotNull(layout))
-                setOfferedLayouts(offered.with(slot, layout))
+                layoutPref(im).setValue(requireNotNull(layout))
+                setOfferedLayouts(offered.with(im, layout))
             }
             when {
                 im == InputMethodCatalog.PINYIN -> pinyinKeyboard.setValue(PinyinKeyboard.of(keyboard))
                 im == InputMethodCatalog.SHUANGPIN -> shuangpinKeyboard.setValue(ShuangpinKeyboard.of(keyboard))
                 im == InputMethodCatalog.ENGLISH -> englishKeyboard.setValue(EnglishKeyboard.of(keyboard))
-                // the tables' one choice: the full keyboard, or the layout of the user's set above
-                InputMethodCatalog.hasTableKeys(im) && keyboard != ImKeyboard.CUSTOM -> tableKeyboardLayout.setValue("")
+                InputMethodCatalog.hasTableKeys(im) -> eachTableKeyboard.getValue(im).setValue(TableKeyboard.of(keyboard).name)
             }
         }
 
@@ -1317,6 +1317,24 @@ enum class ShuangpinKeyboard(override val stringRes: Int, val keyboard: ImKeyboa
 
     companion object {
         fun of(keyboard: ImKeyboard) = entries.first { it.keyboard == keyboard }
+    }
+}
+
+/** A 码表's on-screen keyboard ([ImKeyboard]), "" where never chosen. Kept by name: never rename one. */
+enum class TableKeyboard(override val stringRes: Int, val keyboard: ImKeyboard) : ManagedPreferenceEnum {
+    Full(R.string.pinyin_keyboard_full, ImKeyboard.FULL),
+    Keys18(R.string.keyboard_18, ImKeyboard.KEYS18),
+    Keys14(R.string.pinyin_keyboard_14, ImKeyboard.KEYS14),
+    NineKeys(R.string.keyboard_nine, ImKeyboard.NINE_KEYS),
+
+    // a layout of the user's: which one, eachTableKeyboardLayout
+    Custom(R.string.keyboard_custom, ImKeyboard.CUSTOM);
+
+    companion object {
+        fun of(keyboard: ImKeyboard) = entries.first { it.keyboard == keyboard }
+
+        /** What is stored; one this version does not know is the full keyboard, null for never chosen. */
+        fun stored(name: String): ImKeyboard? = if (name.isEmpty()) null else entries.firstOrNull { it.name == name }?.keyboard ?: ImKeyboard.FULL
     }
 }
 

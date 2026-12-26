@@ -125,6 +125,25 @@ final class SplitHarnessTests: UatHarnessCase {
         XCTAssertLessThan(middle, 20, "the 26 keys stay one block")
     }
 
+    /// A table on 18, 14 and nine keys docks as those keys do and goes by their own style; on the 26 keys by theirs.
+    // @Uat("LS-64", "LS-84")
+    func testATablesKeysDockAndGoByTheirBoardsOwn() throws {
+        let normal = "keyboard_style_landscape=NORMAL,keyboard_style_landscape_under=NORMAL"
+        for (keyboard, board, first) in [("Keys18", "k18", "r1c1"), ("Keys14", "k14", "r1c1"), ("NineKeys", "nine", "2")] {
+            try launch(methods: "engine-wubi,keyboard-us", options: "wubi_keyboard=\(keyboard)", key: "key-\(first)")
+            XCTAssertLessThan(keys.frame.width, width * 0.6, keyboard)
+            XCTAssertNotNil(split.side, keyboard)
+            try launch(methods: "engine-wubi,keyboard-us", options: "wubi_keyboard=\(keyboard),\(normal)", key: "key-\(first)")
+            XCTAssertEqual(keys.frame, split.bounds, keyboard)
+            put("board_styles", "landscape SPLIT \(board)")
+            XCTAssertLessThan(keys.frame.width, width * 0.6, keyboard)
+            XCTAssertNotNil(split.side, keyboard)
+        }
+        try launch(methods: "engine-wubi,keyboard-us", options: "wubi_keyboard=Full,\(normal)", key: "key-q")
+        put("board_styles", "landscape SPLIT nine")
+        XCTAssertLessThan(middle, 20, "the 26 keys stay one block")
+    }
+
     /// 宽屏时窄键盘旁边's other two, and no second scene where nothing is beside the keys.
     // @Uat("LS-64", "LS-65")
     func testSymbolColumnsOrNothingBesideTheNineKeys() throws {

@@ -107,6 +107,7 @@ impl Env {
                     add(format!("im={i}"));
                 }
                 if let Some(t) = &self.input.table {
+                    add("im=table".into());
                     add(format!("im={t}"));
                 }
                 if let Some(f) = self.input.field.as_ref().filter(|f| selector::FIELDS.contains(&f.as_str())) {

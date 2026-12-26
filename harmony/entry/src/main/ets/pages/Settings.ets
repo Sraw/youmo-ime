@@ -15,13 +15,13 @@ import { readWhole } from '../common/Files';
 import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
-import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
-import { CUSTOM, idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting, TABLE } from '../common/Layouts';
+import { keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
+import { idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting, TABLE_IMS } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
   CategoryAsk, CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
-  ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, isTable, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
@@ -740,6 +740,7 @@ struct SettingsPage {
   tableRows(t: TableSettings, options: string[][]) {
     this.section(nameOf(t.im))
     Column() {
+      this.keyboards({ title: '键盘', summary: '屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。', slot: t.im })
       if (t.im === WUBI || t.im === WUBI_PINYIN) {
         this.optionRow({
           title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打', option: WUBI_VERSION, choices: this.wubiVersions(),
@@ -951,6 +952,10 @@ struct SettingsPage {
     .margin({ top: 8 })
   }
 
+  private nineOf(slots: string[]): boolean {
+    return slots.some((slot: string) => onNineKeys(this.s, slot, this.layouts));
+  }
+
   // 输入法: the list, then each input method's own rows as Android's InputMethodSettings
   @Builder
   methods() {
@@ -969,13 +974,16 @@ struct SettingsPage {
     }
     .attributeModifier(CARD)
 
-    if (onNineKeys(this.s, 'pinyin', this.layouts) || onNineKeys(this.s, 'english', this.layouts)) {
+    if (this.nineOf(['pinyin', 'english'].concat(TABLE_IMS.filter((im: string) => this.s.methods.includes(im))))) {
       this.section('九键')
       Column() {
-        this.choiceRow({
-          title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
-          value: this.s.multiTap, offered: true
-        })
+        // a key of a table's code pressed again is its next one
+        if (this.nineOf(['pinyin', 'english'])) {
+          this.choiceRow({
+            title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
+            value: this.s.multiTap, offered: true
+          })
+        }
         if (onNineKeys(this.s, 'english', this.layouts)) {
           this.choiceRow({
             title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按', key: T9_ENGLISH,
@@ -1009,15 +1017,6 @@ struct SettingsPage {
           value: optionIn(this.s.options, SHUANGPIN_KEYS_SHOWN)
         })
         this.unpairedSlips()
-      }
-      .attributeModifier(CARD)
-    }
-    if (this.s.methods.some(isTable) && hasKeyboards(this.s, TABLE, () => this.layouts)) {
-      this.section('码表')
-      Column() {
-        this.keyboards({
-          title: '码表键盘', summary: '屏幕上打所有码表输入法用的键盘：全键盘，或给码表打开的自定义布局', slot: TABLE
-        })
       }
       .attributeModifier(CARD)
     }

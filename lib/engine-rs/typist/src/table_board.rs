@@ -21,14 +21,28 @@ pub struct TableBoard {
     pub looking_up: bool,
 }
 
+/// The table's session on the keyboard `shown`; None on the 26 keys.
+fn table_board_of(shown: &str, own: bool) -> Option<im::TableBoard> {
+    match shown {
+        "Table14" | "Table18" if own => Some(im::TableBoard::Own),
+        "Table18" => Some(im::TableBoard::Keys18),
+        "Table14" => Some(im::TableBoard::Keys14),
+        "TableNine" => Some(im::TableBoard::Nine),
+        _ => None,
+    }
+}
+
 impl Typist {
     /// The table typed with, as its keyboard shows it; None for another input method. [compact]: 紧凑 height, where two
-    /// lines of roots are unreadable: names instead, the setting kept.
-    pub fn table_board(&self, compact: bool) -> Result<Option<TableBoard>, String> {
-        let Some(k) = self.engine.table_keyboard(self.method().to_string()).map_err(|e| describe(&e))? else {
+    /// lines of roots are unreadable: names instead, the setting kept; as on keys of several letters, `shown` their
+    /// keyboard (board's `Layout`, by name) and `own` whether a layout's own groups.
+    pub fn table_board(&self, compact: bool, shown: &str, own: bool) -> Result<Option<TableBoard>, String> {
+        let on = table_board_of(shown, own).and_then(|board| im::table_on(self.method(), board));
+        let asked = on.unwrap_or(self.method()).to_string();
+        let Some(k) = self.engine.table_keyboard(asked).map_err(|e| describe(&e))? else {
             return Ok(None);
         };
-        let labels = if compact && k.labels == "ROOTS" { "NAMES" } else { &*k.labels };
+        let labels = if (compact || on.is_some()) && k.labels == "ROOTS" { "NAMES" } else { &*k.labels };
         let roots = match self.method() {
             _ if labels == "NONE" || !k.has_roots => None,
             im::CANGJIE => Some(TableRoots::cangjie()),

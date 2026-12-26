@@ -73,7 +73,7 @@ final class KeyboardSizing {
         if keys.compact != r.compact {
             keys.compact = r.compact
             // a table's keys may show something else at another height
-            if keys.method.table != nil { keys.method.table = Typing.shared.table(compact: r.compact) }
+            if keys.method.table != nil { keys.method.table = keys.tableShown(letters: keys.method.letters) }
         }
         showBlock()
         bar?.syllablesInWords = r.syllablesInWords

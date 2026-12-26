@@ -17,8 +17,24 @@ export const SHUANGPIN_KEYBOARD = 'shuangpin_keyboard';
 export const SHUANGPIN_LAYOUT = 'shuangpin_keyboard_layout';
 export const ENGLISH_KEYBOARD = 'english_keyboard';
 export const ENGLISH_LAYOUT = 'english_keyboard_layout';
-// the 码表's one choice, '' the full keyboard
+// the 码表's one choice before each had its own, '' the full keyboard: one not chosen for since is still on it
 export const TABLE_LAYOUT = 'table_keyboard_layout';
+// each 码表 by its input method, and what the settings and OfferedLayouts call it
+export const TABLES: Map<string, string> = new Map([
+  ['engine-wubi', 'wubi'], ['engine-cangjie', 'cangjie'], ['engine-ziranma', 'ziranma'], ['engine-erbi', 'erbi'],
+  ['engine-wubipinyin', 'wubipinyin']
+]);
+export const TABLE_IMS: string[] = Array.from(TABLES.keys());
+
+export function tableKeyboardKey(im: string): string {
+  return `${TABLES.get(im)}_keyboard`;
+}
+
+export function tableLayoutKey(im: string): string {
+  return `${tableKeyboardKey(im)}_layout`;
+}
+
+export const TABLE_KEYS: string[] = TABLE_IMS.map(tableKeyboardKey).concat(TABLE_IMS.map(tableLayoutKey));
 export const NUMBER_LAYOUT = 'number_keyboard_layout';
 export const SYMBOLS_LAYOUT = 'symbols_panel_layout';
 export const LAYOUTS_OFFERED = 'keyboard_layouts_offered';
@@ -32,10 +48,10 @@ export const CUSTOM = 'Custom';
 const MAX_ID = 32;
 const OFFERED_HEADER = '@1';
 
-// the slot every 码表 shares
-export const TABLE = 'table';
+// the slot every 码表 shared, still a line of [LAYOUTS_OFFERED]
+const TABLE = 'table';
 // what a layout is chosen for, as OfferedLayouts stores them: the 布局 page offers these alone (ffi-ohos's boards::SLOTS)
-export const SLOTS: string[] = ['pinyin', 'shuangpin', 'english', TABLE];
+export const SLOTS: string[] = ['pinyin', 'shuangpin', 'english'].concat(TABLE_IMS);
 // 双拼's scheme with a keyboard of its own: a layout chosen for 双拼 waits for another
 export const OWN_KEYBOARD = 'Luan17';
 // the family of a layout made from 乱序17
@@ -70,6 +86,9 @@ export interface LayoutChoice {
   englishKeyboard: string;
   englishLayout: string;
   tableLayout: string;
+  // by the input method, '' where never chosen
+  tableKeyboards: Record<string, string>;
+  tableLayouts: Record<string, string>;
   numberLayout: string;
   symbolsLayout: string;
   layoutsOffered: string;
@@ -158,18 +177,24 @@ export function layoutSettings(c: LayoutChoice): Record<string, string> {
     [PINYIN_LAYOUT, c.pinyinLayout], [SHUANGPIN_LAYOUT, c.shuangpinLayout], [ENGLISH_LAYOUT, c.englishLayout], [TABLE_LAYOUT, c.tableLayout],
     [LAYOUTS_OFFERED, c.layoutsOffered], [NUMBER_LAYOUT, c.numberLayout], [SYMBOLS_LAYOUT, c.symbolsLayout]
   ];
+  TABLE_IMS.forEach((im: string) => set.push([tableKeyboardKey(im), c.tableKeyboards[im] ?? ''], [tableLayoutKey(im), c.tableLayouts[im] ?? '']));
   set.filter((kv: string[]) => kv[1].length > 0).forEach((kv: string[]) => all[kv[0]] = kv[1]);
   return all;
 }
 
+// a 码表 no keyboard was chosen for by itself: on the one they shared
+function shares(c: LayoutChoice, slot: string): boolean {
+  return slot === TABLE || (TABLES.has(slot) && (c.tableKeyboards[slot] ?? '').length === 0);
+}
+
 export function keyboardOf(c: LayoutChoice, slot: string): string {
-  return slot === TABLE ? (c.tableLayout.length > 0 ? CUSTOM : FULL) : slot === 'english' ? c.englishKeyboard : slot === 'shuangpin' ? c.shuangpinKeyboard : c.pinyinKeyboard;
+  return shares(c, slot) ? (c.tableLayout.length > 0 ? CUSTOM : FULL) : TABLES.has(slot) ? c.tableKeyboards[slot] : slot === 'english' ? c.englishKeyboard : slot === 'shuangpin' ? c.shuangpinKeyboard : c.pinyinKeyboard;
 }
 
 // the layout [slot] chose, '' for a keyboard of the app's
 export function layoutOf(c: LayoutChoice, slot: string): string {
   return keyboardOf(c, slot) !== CUSTOM ? '' : slot === 'english' ? c.englishLayout :
-    slot === 'shuangpin' ? c.shuangpinLayout : slot === TABLE ? c.tableLayout : c.pinyinLayout;
+    slot === 'shuangpin' ? c.shuangpinLayout : shares(c, slot) ? c.tableLayout : TABLES.has(slot) ? c.tableLayouts[slot] ?? '' : c.pinyinLayout;
 }
 
 function waits(c: LayoutChoice, slot: string): boolean {
@@ -216,11 +241,13 @@ export class ChosenLayouts {
   pinyinKeyboard: string = FULL;
   shuangpinKeyboard: string = FULL;
   englishKeyboard: string = FULL;
-  // drawn in place of the app's board: pinyin's, 双拼's, English's letters (a password's too), the 码表's, the panels'
+  // drawn in place of the app's board: pinyin's, 双拼's, English's letters (a password's too), the panels'
   pinyin: LayoutEntry | undefined = undefined;
   shuangpin: LayoutEntry | undefined = undefined;
   english: LayoutEntry | undefined = undefined;
-  table: LayoutEntry | undefined = undefined;
+  // each 码表's, by its input method
+  readonly tables: Map<string, LayoutEntry> = new Map();
+  private readonly tableKeyboards: Map<string, string> = new Map();
   number: LayoutEntry | undefined = undefined;
   symbols: LayoutEntry | undefined = undefined;
 
@@ -235,27 +262,33 @@ export class ChosenLayouts {
       this.kept.clear();
       this.gen = gen;
     }
-    const was = [this.pinyin, this.shuangpin, this.english, this.table, this.number, this.symbols];
+    const was = this.all();
     const pinyin = this.entry(layoutOf(c, 'pinyin'), files);
     this.pinyin = usable(c, 'pinyin', pinyin?.layout) ? pinyin : undefined;
     const shuangpin = this.entry(layoutOf(c, 'shuangpin'), files);
     this.shuangpin = usable(c, 'shuangpin', shuangpin?.layout) ? shuangpin : undefined;
     const english = this.entry(layoutOf(c, 'english'), files);
     this.english = usable(c, 'english', english?.layout) ? english : undefined;
-    const table = this.entry(layoutOf(c, TABLE), files);
-    this.table = usable(c, TABLE, table?.layout) ? table : undefined;
     const typed = (slot: string, chosen: string, drawn: LayoutEntry | undefined, l: UserLayout | undefined): string =>
       chosen !== CUSTOM ? chosen : drawn?.layout?.typedAs ?? baseOf(c, slot, l);
     this.pinyinKeyboard = typed('pinyin', c.pinyinKeyboard, this.pinyin, pinyin?.layout);
     this.shuangpinKeyboard = typed('shuangpin', c.shuangpinKeyboard, this.shuangpin, shuangpin?.layout);
     this.englishKeyboard = typed('english', c.englishKeyboard, this.english, english?.layout);
+    TABLE_IMS.forEach((im: string) => {
+      const table = this.entry(layoutOf(c, im), files);
+      this.tables.delete(im);
+      if (table !== undefined && usable(c, im, table.layout)) {
+        this.tables.set(im, table);
+      }
+      this.tableKeyboards.set(im, typed(im, keyboardOf(c, im), this.tables.get(im), table?.layout));
+    });
     const panel = (p: string): LayoutEntry | undefined => {
       const e = this.entry(panelLayout(c, p), files);
       return panelDraws(p, e?.layout) ? e : undefined;
     };
     this.number = panel('number');
     this.symbols = panel('symbols');
-    return [this.pinyin, this.shuangpin, this.english, this.table, this.number, this.symbols]
+    return this.all()
       .some((e: LayoutEntry | undefined, i: number) => e !== was[i]);
   }
 
@@ -283,31 +316,42 @@ export class ChosenLayouts {
     }
   }
 
+  private all(): (LayoutEntry | undefined)[] {
+    return [this.pinyin, this.shuangpin, this.english, this.number, this.symbols].concat(TABLE_IMS.map((im: string) => this.tables.get(im)));
+  }
+
+  /** What [im] types on where it is a 码表, as [pinyinKeyboard]. */
+  tableKeyboard(im: string): string {
+    return this.tableKeyboards.get(im) ?? FULL;
+  }
+
   get nine(): boolean {
     return this.pinyinKeyboard === NINE_KEYS;
   }
 
   // [slot]'s layout's own groups of the letters, for the engine; none where it types as the app's
   ownKeys(slot: string): string[] {
-    return (slot === 'shuangpin' ? this.shuangpin : this.pinyin)?.layout?.ownKeys ?? [];
+    return (slot === 'shuangpin' ? this.shuangpin : this.tables.get(slot) ?? (TABLES.has(slot) ? undefined : this.pinyin))?.layout?.ownKeys ?? [];
   }
 
   // the one drawn for [board] (shownBoard's), [slot]'s input method typed with; '' for one that takes none
-  // [im] is it: a 码表 is drawn on a layout only with every key of its own
-  drawn(board: string, slot: string, im: string = ''): LayoutEntry | undefined {
+  drawn(board: string, slot: string): LayoutEntry | undefined {
     if (board === 'Number') {
       return this.number;
     }
     if (board === 'Symbol') {
       return this.symbols;
     }
-    const letters = slot === 'english' ? this.english : slot === 'shuangpin' ? this.shuangpin : slot === 'pinyin' ? this.pinyin :
-      slot === TABLE && (im === '' || this.table?.layout?.tables.includes(im)) ? this.table : undefined;
+    const letters = slot === 'english' ? this.english : slot === 'shuangpin' ? this.shuangpin : slot === 'pinyin' ? this.pinyin : this.tables.get(slot);
     const family = board === 'Text' ? 'letters' : board === 'Luan17' ? 'luan17' : board === 'ZhuyinFull' ? 'zhuyin' : board === 'ZhuyinNine' ? 'zhuyin-nine' :
-      board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin)1[48]$/.test(board) ? 'grouped' : '';
+      board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin|Table)1[48]$/.test(board) ? 'grouped' : '';
     return family !== '' && letters?.layout?.family === family ? letters : undefined;
   }
 }
+
+// each slot by its name in the stored text
+const STORED: Map<string, string> = new Map(['pinyin', 'shuangpin', 'english', TABLE].map((s: string): [string, string] => [s, s])
+  .concat(TABLE_IMS.map((im: string): [string, string] => [TABLES.get(im) as string, im])));
 
 // OfferedLayouts: which layouts each input method's keyboard choice lists, as 用在… turned them on
 export class Offered {
@@ -326,13 +370,19 @@ export class Offered {
     const slots: Map<string, string[]> = new Map();
     const unknown: string[] = [];
     if (lines[0].trim() !== OFFERED_HEADER) {
-      SLOTS.forEach((s: string) => slots.set(s, [layoutOf(c, s)].filter(validId)));
+      SLOTS.forEach((s: string) => {
+        if (!shares(c, s)) {
+          slots.set(s, [layoutOf(c, s)].filter(validId));
+        }
+      });
+      slots.set(TABLE, [c.tableLayout].filter(validId));
       return new Offered(slots, unknown);
     }
     lines.slice(1).forEach((line: string) => {
       const words = line.trim().split(' ').filter((w: string) => w.length > 0);
-      if (SLOTS.includes(words[0])) {
-        slots.set(words[0], Array.from(new Set((slots.get(words[0]) ?? []).concat(words.slice(1).filter(validId)))));
+      const slot = STORED.get(words[0]);
+      if (slot !== undefined) {
+        slots.set(slot, Array.from(new Set((slots.get(slot) ?? []).concat(words.slice(1).filter(validId)))));
       } else if (words.length > 0) {
         unknown.push(line.trim());
       }
@@ -341,23 +391,29 @@ export class Offered {
   }
 
   ids(slot: string): string[] {
-    return this.slots.get(slot) ?? [];
+    return this.slots.get(slot) ?? (TABLES.has(slot) ? this.ids(TABLE) : []);
   }
 
   turn(slot: string, id: string, on: boolean): void {
+    // a 码表 changed gets a list of its own
+    if (this.ids(slot).includes(id) === on) {
+      return;
+    }
     const rest = this.ids(slot).filter((i: string) => i !== id);
-    this.slots.set(slot, on ? (this.ids(slot).includes(id) ? this.ids(slot) : rest.concat([id])) : rest);
+    this.slots.set(slot, on ? rest.concat([id]) : rest);
   }
 
   // deleted, or new under an id left behind: on nowhere
   without(id: string): string {
-    SLOTS.forEach((s: string) => this.turn(s, id, false));
+    Array.from(this.slots.keys()).forEach((s: string) => this.turn(s, id, false));
     return this.text();
   }
 
   text(): string {
-    return [OFFERED_HEADER].concat(SLOTS.filter((s: string) => this.ids(s).length > 0)
-      .map((s: string) => `${s} ${this.ids(s).join(' ')}`), this.unknown).join('\n');
+    // a 码表's own list that is empty is not the one they shared
+    return [OFFERED_HEADER].concat(Array.from(STORED.keys())
+      .filter((name: string) => (this.slots.get(STORED.get(name) as string) ?? []).length > 0 || this.slots.has(STORED.get(name) as string) && TABLES.has(STORED.get(name) as string))
+      .map((name: string) => [name].concat(this.ids(STORED.get(name) as string)).join(' ')), this.unknown).join('\n');
   }
 }
 
@@ -400,10 +456,7 @@ export function boardStyleGroups(c: LayoutChoice, all: LayoutEntry[], used: stri
 }
 
 export function keyboardPuts(slot: string, keyboard: string, id: string): LayoutWrite[] {
-  if (slot === TABLE) {
-    return [[TABLE_LAYOUT, keyboard === CUSTOM ? id : '']];
-  }
-  const keys = slot === 'english' ? [ENGLISH_LAYOUT, ENGLISH_KEYBOARD] :
+  const keys = TABLES.has(slot) ? [tableLayoutKey(slot), tableKeyboardKey(slot)] : slot === 'english' ? [ENGLISH_LAYOUT, ENGLISH_KEYBOARD] :
     slot === 'shuangpin' ? [SHUANGPIN_LAYOUT, SHUANGPIN_KEYBOARD] : [PINYIN_LAYOUT, PINYIN_KEYBOARD];
   // the layout first: 'Custom' is never there without it
   const layout: LayoutWrite[] = keyboard === CUSTOM ? [[keys[0], id]] : [];

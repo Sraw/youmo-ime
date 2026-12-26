@@ -221,16 +221,16 @@ fn im_keyboards_as_kotlin() {
         let shown = im_keyboards::shown(im, &chosen, scheme, password);
         let typed = im_keyboards::typed_with(im, &chosen, scheme);
         said![
-            im_keyboards::slot(im),
+            if im::is_table(im) { im_keyboards::TABLE } else { im },
             constant(chosen.of(im)),
             or_null(chosen.layout_of(im)),
-            chosen.choices(im, scheme).iter().map(constant).collect::<Vec<_>>().join(", "),
-            ids(chosen.customs(im, scheme, &all)),
-            chosen.offers(im, scheme, &all),
+            im_keyboards::choices(im, scheme).iter().map(constant).collect::<Vec<_>>().join(", "),
+            ids(all.iter().filter(|c| im_keyboards::usable(im, c, scheme)).collect()),
+            im_keyboards::offers(im, scheme, &all),
             kept(im_keyboards::grouped_as(&look)),
             constant(im_keyboards::base_of(Some(&look))),
-            constant(chosen.effective(im, kinds[0], scheme, Some(&look))),
-            constant(chosen.effective(im, kinds[1], scheme, None)),
+            constant(im_keyboards::effective(im, kinds[0], scheme, Some(&look))),
+            constant(im_keyboards::effective(im, kinds[1], scheme, None)),
             kept(im_keyboards::fallback(im, kinds[0], scheme, Some(&look))),
             kept(im_keyboards::fallback(im, kinds[1], scheme, None)),
             slots(im_keyboards::after_delete(&chosen, &look.id, Some(&look), scheme)),

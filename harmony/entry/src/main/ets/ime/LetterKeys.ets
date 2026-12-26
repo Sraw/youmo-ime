@@ -25,6 +25,7 @@ export class LetterKeys {
       this.madeFor = this.drawn;
       this.board = LetterBoard.of(letters, Typing.shown.scheme, Typing.multiTapMs(), this.drawn, nine);
     }
+    this.board?.setTableKeys(Typing.shown.table?.keys ?? '');
     return this.board;
   }
 

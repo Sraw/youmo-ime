@@ -65,7 +65,7 @@ pub enum Layout {
 }
 
 impl Layout {
-    /// In Kotlin's order, which has the tables' not yet.
+    /// In Kotlin's order.
     pub const ALL: [Self; 15] = [
         Self::Text,
         Self::Pinyin14,
@@ -102,9 +102,8 @@ pub struct Chosen {
     pub english: ImKeyboard,
     /// The tables' one choice, all they had before each had its own.
     pub table: ImKeyboard,
-    /// Each table's own by its input method, one not in it still typed on [table](Self::table); None where the platform
-    /// has them choose alike.
-    pub tables: Option<OMap<String, ImKeyboard>>,
+    /// Each table's own by its input method, one not in it still typed on [table](Self::table).
+    pub tables: OMap<String, ImKeyboard>,
     /// By the slot, or the table that has its own.
     pub layouts: OMap<String, String>,
     pub customs: OMap<String, CustomChoice>,
@@ -123,57 +122,16 @@ impl Chosen {
     }
 
     fn own(&self, table: &str) -> Option<ImKeyboard> {
-        oget(self.tables.as_ref()?, table).copied()
-    }
-
-    /// Whose keyboards are chosen here: [SLOTS], or [EACH].
-    pub fn slots(&self) -> &'static [&'static str] {
-        if self.tables.is_some() { &EACH } else { &SLOTS }
-    }
-
-    pub fn slot<'a>(&self, im: &'a str) -> &'a str {
-        if self.tables.is_some() { im } else { slot(im) }
+        oget(&self.tables, table).copied()
     }
 
     pub fn layout_of(&self, im: &str) -> Option<&str> {
-        let whose = if self.own(im).is_some() { im } else { slot(im) };
+        let whose = if im::is_table(im) && self.own(im).is_none() { TABLE } else { im };
         oget(&self.layouts, whose).filter(|_| self.of(im) == ImKeyboard::Custom).map(String::as_str)
     }
 
     pub fn custom_of(&self, im: &str) -> Option<&CustomChoice> {
         oget(&self.customs, self.layout_of(im)?)
-    }
-
-    // the tables choosing alike have the full keyboard, and the user's layouts for letters
-    fn alike(&self, im: &str) -> bool {
-        self.tables.is_none() && im::is_table(im)
-    }
-
-    /// [choices], as this platform has them.
-    pub fn choices(&self, im: &str, scheme: &str) -> &'static [ImKeyboard] {
-        if self.alike(im) { &[] } else { choices(im, scheme) }
-    }
-
-    /// [usable], as this platform has it.
-    pub fn usable(&self, im: &str, layout: &CustomChoice, scheme: &str) -> bool {
-        (!self.alike(im) || layout.family == LETTERS) && usable(im, layout, scheme)
-    }
-
-    /// [effective], as this platform has it.
-    pub fn effective(&self, im: &str, chosen: ImKeyboard, scheme: &str, custom: Option<&CustomChoice>) -> ImKeyboard {
-        match effective(im, chosen, scheme, custom.filter(|c| self.usable(im, c, scheme) || !self.alike(im))) {
-            k if self.alike(im) && k != ImKeyboard::Custom => ImKeyboard::Full,
-            k => k,
-        }
-    }
-
-    pub fn customs<'a>(&self, im: &str, scheme: &str, all: &'a [CustomChoice]) -> Vec<&'a CustomChoice> {
-        all.iter().filter(|c| self.usable(im, c, scheme)).collect()
-    }
-
-    /// Whether there is anything to choose.
-    pub fn offers(&self, im: &str, scheme: &str, all: &[CustomChoice]) -> bool {
-        !self.choices(im, scheme).is_empty() || !self.customs(im, scheme, all).is_empty()
     }
 }
 
@@ -188,13 +146,11 @@ pub fn typed_on<'c>(kind: &str, customs: &'c OMap<String, CustomChoice>) -> Opti
     customs.iter().map(|(_, c)| c).find(|c| of(c)).map(|c| c.name.as_str())
 }
 
+/// Under it a table never chosen for is stored, as every table was up to 0.8.0.
 pub const TABLE: &str = "table";
 
-/// Where the tables choose alike.
-pub const SLOTS: [&str; 4] = [im::PINYIN, im::SHUANGPIN, im::ENGLISH, TABLE];
-
-/// Where each table chooses for itself.
-pub const EACH: [&str; 8] =
+/// Whose keyboards are chosen.
+pub const SLOTS: [&str; 8] =
     [im::PINYIN, im::SHUANGPIN, im::ENGLISH, im::WUBI, im::CANGJIE, im::ZIRANMA, im::ERBI, im::WUBI_PINYIN];
 
 const LETTERS: &str = "letters";
@@ -205,17 +161,13 @@ const ZHUYIN_NINE: &str = "zhuyin-nine";
 const LUAN17: &str = "luan17";
 const OWN_17: &str = "LUAN17";
 
-pub fn slot(im: &str) -> &str {
-    if im::is_table(im) { TABLE } else { im }
-}
-
-/// The tables choose alike; the first stands for them, as a layout with its keys missing types none of them.
-pub fn im_of(slot: &str) -> &str {
-    if slot == TABLE { im::TABLES[0] } else { slot }
-}
-
 pub(crate) fn types_semicolon(scheme: &str) -> bool {
     ShuangpinScheme::named(scheme).is_some_and(|s| s.types(u16::from(b';')))
+}
+
+/// Whether `im` has anything to choose, `all` the user's layouts.
+pub fn offers(im: &str, scheme: &str, all: &[CustomChoice]) -> bool {
+    !choices(im, scheme).is_empty() || all.iter().any(|c| usable(im, c, scheme))
 }
 
 /// Every table's the same. None for 双拼 under a scheme with a keyboard of its own. 双拼's 14 keys not under a scheme that types
@@ -349,7 +301,7 @@ pub fn after_delete(
 ) -> Vec<(&'static str, ImKeyboard)> {
     let base = base_of(layout);
     // unjudged: the base as it is, judged by the scheme back
-    let back = |slot| if unjudged(slot, scheme) { base } else { chosen.effective(im_of(slot), base, scheme, None) };
+    let back = |slot| if unjudged(slot, scheme) { base } else { effective(slot, base, scheme, None) };
     used_by(chosen, id).into_iter().map(|slot| (slot, back(slot))).collect()
 }
 
@@ -364,19 +316,19 @@ pub fn after_replace(
     let mut back = after_delete(chosen, id, Some(layout), scheme);
     // 乱序17's under another scheme waits for 乱序17
     let waits = |slot: &str| slot == im::SHUANGPIN && layout.drawn && layout.family == LUAN17;
-    back.retain(|(slot, _)| !unjudged(slot, scheme) && !waits(slot) && !chosen.usable(im_of(slot), layout, scheme));
+    back.retain(|(slot, _)| !unjudged(slot, scheme) && !waits(slot) && !usable(slot, layout, scheme));
     back
 }
 
 /// 用在：… under its card.
 pub fn used_by(chosen: &Chosen, id: &str) -> Vec<&'static str> {
-    chosen.slots().iter().copied().filter(|s| chosen.layout_of(im_of(s)) == Some(id)).collect()
+    SLOTS.into_iter().filter(|s| chosen.layout_of(s) == Some(id)).collect()
 }
 
-/// Each once in [Chosen::slots]' order: those 按键字符和快捷键 has a tab for.
+/// Each once in [SLOTS]' order: those 按键字符和快捷键 has a tab for.
 pub fn in_use<'a>(chosen: &'a Chosen, scheme: &str) -> Vec<&'a CustomChoice> {
     let mut out: Vec<&CustomChoice> = Vec::new();
-    for custom in chosen.slots().iter().filter_map(|s| shown(im_of(s), chosen, scheme, false).custom) {
+    for custom in SLOTS.iter().filter_map(|s| shown(s, chosen, scheme, false).custom) {
         if out.iter().all(|c| c.id != custom.id) {
             out.push(custom);
         }
@@ -384,18 +336,17 @@ pub fn in_use<'a>(chosen: &'a Chosen, scheme: &str) -> Vec<&'a CustomChoice> {
     out
 }
 
-/// 用在… of its card, and the question after its import, where the tables choose alike.
+/// 用在… of its card, and the question after its import.
 pub fn usable_by(layout: &CustomChoice, scheme: &str) -> Vec<&'static str> {
-    SLOTS.into_iter().filter(|s| Chosen::default().usable(im_of(s), layout, scheme)).collect()
+    SLOTS.into_iter().filter(|s| usable(s, layout, scheme)).collect()
 }
 
 /// `on`: it; else, where it was its keyboard, as [after_delete]; None to leave as it is.
 pub fn ticked(chosen: &Chosen, slot: &str, layout: &CustomChoice, on: bool, scheme: &str) -> Option<ImKeyboard> {
-    let im = im_of(slot);
     if on {
         return Some(ImKeyboard::Custom);
     }
-    (chosen.layout_of(im) == Some(&layout.id)).then(|| chosen.effective(im, base_of(Some(layout)), scheme, None))
+    (chosen.layout_of(slot) == Some(&layout.id)).then(|| effective(slot, base_of(Some(layout)), scheme, None))
 }
 
 /// What an input method's keys were typed on, for retyping.
@@ -435,7 +386,7 @@ pub fn shown<'a>(im: &str, chosen: &'a Chosen, scheme: &str, password: bool) -> 
         return Shown { layout: Layout::Shuangpin17, custom };
     }
     let custom = chosen.custom_of(im);
-    let keyboard = chosen.effective(im, chosen.of(im), scheme, custom);
+    let keyboard = effective(im, chosen.of(im), scheme, custom);
     let Some(custom) = custom.filter(|_| keyboard == ImKeyboard::Custom) else {
         return Shown { layout: built_in(im, keyboard, password), custom: None };
     };

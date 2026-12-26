@@ -314,9 +314,9 @@
 ### LS-84 [P1] 每个键盘单独设置：只让九键分体，26 键占满宽度
 - **前提**：B0，九键，手机横拿；**横屏键盘样式** 普通，**每个键盘单独设置 → 九键 → 横屏** 分体。
 - **操作**：点「普通文本」框，按 6、4；点 🌐 切到英文，马上按一个字母；再切回来。然后把总的样式选成分体、九键的横屏选成普通，各看一次。
-- **预期**：九键靠一边，旁边是数字侧区；切到英文占满宽度，G 只有一个，马上按的那个字母也打出来，切换时不闪、不重开键盘。反过来时九键占满、英文分成两半。九键选了分体后，**分体时其他面板**、**宽屏时窄键盘旁边** 都能改。
-- **JVM**：`BoardStylesUatTest.theNineKeysSplitAloneAndEnglishFillsTheWidthInTheSameView`、`BoardStylesUatTest.aBoardOfItsOwnNormalFillsTheWidthWhileTheRestSplit`、`BoardStylesUatTest.theOtherPanelsAreOfferedForOneBoardsSplit`。
-- **iOS**：harness 的 `SplitHarnessTests.testTheNineKeysAloneSplit`。
+- **预期**：九键靠一边，旁边是数字侧区；切到英文占满宽度，G 只有一个，马上按的那个字母也打出来，切换时不闪、不重开键盘。反过来时九键占满、英文分成两半。九键选了分体后，**分体时其他面板**、**宽屏时窄键盘旁边** 都能改。五笔等码表用 18 键、14 键、九键时，各按那一种键盘的设置；用 26 键时按 26 键的。
+- **JVM**：`BoardStylesUatTest.theNineKeysSplitAloneAndEnglishFillsTheWidthInTheSameView`、`BoardStylesUatTest.aBoardOfItsOwnNormalFillsTheWidthWhileTheRestSplit`、`BoardStylesUatTest.theOtherPanelsAreOfferedForOneBoardsSplit`、`BoardStylesUatTest.aTablesKeysGoByTheirBoardsOwn`。
+- **iOS**：harness 的 `SplitHarnessTests.testTheNineKeysAloneSplit`、`SplitHarnessTests.testATablesKeysDockAndGoByTheirBoardsOwn`。
 
 ### LS-85 [P1] 每个键盘单独设置：面板跟着当时的字母键盘
 - **前提**：LS-84 的设置。

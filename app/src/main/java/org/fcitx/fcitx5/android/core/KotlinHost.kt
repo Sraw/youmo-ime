@@ -275,6 +275,7 @@ class KotlinHost(
     override suspend fun dropImport(batch: Int) = withContext(dispatcher) { bridge.engines.dropImport(batch) }
     override suspend fun restoreImport(batch: Int) = withContext(dispatcher) { bridge.engines.restoreImport(batch) }
     override suspend fun tableKeys(im: String) = withContext(dispatcher) { bridge.tableKeys(im) }
+    override suspend fun tableShown() = onHost { bridge.tableShown(inputMethodEntryCached.uniqueName) }
 
     override suspend fun engineContext(
         before: String,

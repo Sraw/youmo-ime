@@ -42,7 +42,8 @@ class RustKeyPoliciesTest {
         val look = all.random(random)
         val kinds = List(4) { if (one()) ImKeyboard.CUSTOM else ImKeyboard.entries.random(random) }
         val layouts = ImKeyboards.SLOTS.filter { random.nextInt(4) > 0 }.associateWith { IDS.random(random) }
-        val chosen = ImKeyboards.Chosen(kinds[0], kinds[1], kinds[2], kinds[3], layouts, all.filter { random.nextInt(5) > 0 }.associateBy { it.id })
+        val tables = ImKeyboards.SLOTS.drop(3).filter { one() }.associateWith { ImKeyboard.entries.random(random) }
+        val chosen = ImKeyboards.Chosen(kinds[0], kinds[1], kinds[2], kinds[3], tables, layouts = layouts, customs = all.filter { random.nextInt(5) > 0 }.associateBy { it.id })
         val password = one()
         t += listOf(
             RustImKeyboards.choices(im, scheme), RustImKeyboards.ownKeyboard(scheme), RustImKeyboards.usable(im, look, scheme), RustImKeyboards.customs(im, scheme, all),

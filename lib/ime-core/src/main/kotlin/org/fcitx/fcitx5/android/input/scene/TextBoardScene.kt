@@ -31,6 +31,8 @@ data class TextBoardState(
     val semicolonScheme: Boolean = false,
     /** 确定 in Return's place while a code is typed. */
     val table: Boolean = false,
+    /** Which it is, as `table=` names it: the nine keys' 1 is 自然码's own. */
+    val tableName: String = "table",
     /** TableKeyboard.lookUpKey: its 拼 key in Shift's place. */
     val tableLookUp: Boolean = false,
     /** The board's `table_extra`: `semicolon` or `star`. */
@@ -53,7 +55,7 @@ data class TextBoardState(
             else -> "pinyin"
         },
         schemeTypes = if (semicolonScheme) setOf("semicolon") else emptySet(),
-        table = if (table) "table" else null,
+        table = if (table) tableName else null,
         roots = roots,
         tableLookUp = table && tableLookUp,
         tableExtra = tableExtra,
