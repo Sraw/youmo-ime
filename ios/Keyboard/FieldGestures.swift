@@ -50,6 +50,8 @@ protocol GestureField: AnyObject {
     func clearedAfter(_ text: String) -> Bool
     /// ⌫'s swipe is to take [count] characters before the cursor, or the selection: kept for [restored].
     func swiped(_ count: Int) -> Bool
+    /// A run given up had taken the last [count] characters of [before] all the same: kept for [restored].
+    func took(_ count: Int, of before: String) -> Bool
     /// 恢复's text and the move after it ([back]), or what was typed to be typed again ([retype]).
     func restored() -> ClearsBack
     /// [restored]'s text in again.
@@ -86,6 +88,10 @@ final class FieldGestures {
     private var column: Int32 = -1
     // ⌫ swiped: the field's text as the swipe began, and how many of its last characters go at the lift
     private var swipe: (before: String, selected: String, after: String, count: Int)?
+    // why ⌫'s swipe takes nothing, for the lift to say
+    private var stuck: String?
+    // a run is stopped by a move not the keyboard's: what it took is of a place left
+    private var elsewhere = false
     // the notice's, its middle left out where longer
     private static let said = 16
 
@@ -126,6 +132,8 @@ final class FieldGestures {
         run = nil
         walking = nil
         guard moved else { return }
+        elsewhere = true
+        defer { elsewhere = false }
         r?.done(false)
         w?(WalkFound(done: false, text: "", presses: 0, column: -1))
     }
@@ -298,20 +306,36 @@ final class FieldGestures {
     }
 
     func deleteBegin() {
+        stuck = nil
         swipe = field.before.map { (before: $0, selected: field.selected ?? "", after: field.after ?? "", count: 0) }
     }
 
     /// A proxy selects nothing: what the lift would delete is said instead. [steps] left negative.
     func deleteMove(_ steps: Int) {
         guard var s = swipe else { return }
-        s.count = min(max(s.count - steps, 0), s.selected.isEmpty ? s.before.count : 1)
+        let wanted = max(s.count - steps, 0)
+        s.count = min(wanted, most(s))
+        if wanted == 0 { stuck = nil }
         take(s)
+    }
+
+    // how much 撤销 could give back: not a picture, nor a selection not shown whole. A password's is not kept anyway
+    private func most(_ s: (before: String, selected: String, after: String, count: Int)) -> Int {
+        if field.password { return s.selected.isEmpty ? s.before.count : 1 }
+        if s.selected.isEmpty {
+            let most = Int(clearsReach(before: s.before))
+            stuck = most == 0 && !s.before.isEmpty ? "没有删除，光标前是图片或特殊内容" : nil
+            return most
+        }
+        let known = selectionKnown(selected: s.selected)
+        stuck = known ? nil : "没有删除，字都还在"
+        return known ? 1 : 0
     }
 
     /// The swipe's free end [lines] down, up negative, as far as the proxy showed them.
     func deleteLines(_ lines: Int) {
         guard var s = swipe, s.selected.isEmpty else { return }
-        s.count = Int(swipeLines(text: s.before, count: UInt32(s.count), lines: Int32(lines)))
+        s.count = min(Int(swipeLines(text: s.before, count: UInt32(s.count), lines: Int32(lines))), most(s))
         take(s)
     }
 
@@ -329,7 +353,8 @@ final class FieldGestures {
     func deleteEnd() {
         guard let s = swipe else { return }
         swipe = nil
-        field.say(nil, restore: false)
+        field.say(stuck, restore: false)
+        stuck = nil
         // not what was said any more: nothing goes; the proxy may show more or less of the same text
         guard s.count > 0, (field.selected ?? "") == s.selected, let now = field.before, (field.after ?? "") == s.after,
               now == s.before || (now.hasSuffix(s.before.suffix(s.count)) && (now.hasSuffix(s.before) || s.before.hasSuffix(now)))
@@ -338,7 +363,7 @@ final class FieldGestures {
         _ = field.swiped(s.count)
         let left = s.selected.isEmpty ? String(now.dropLast(s.count)) : now
         erase(s.count, to: s.selected.isEmpty ? left : nil) { [weak self] reached in
-            if !reached { self?.field.forget() }
+            if !reached { _ = self?.keptOf(now) }
             self?.field.tell(before: reached ? left : nil)
         }
     }
@@ -418,16 +443,31 @@ final class FieldGestures {
         let selected = field.selected ?? ""
         let shown = field.before ?? ""
         if selected.isEmpty, shown.isEmpty { return clearAfter() }
-        let left = selected.isEmpty ? "" : shown
         let cleared = field.cleared()
-        guard cleared.presses > 0 else { return }
-        // 恢复 only once all is gone: what is left would be there twice
-        erase(cleared.presses, to: selected.isEmpty ? "" : nil) { [weak self] reached in
-            guard let self else { return }
-            if !reached { field.forget() }
-            field.tell(before: reached ? left : nil)
-            field.say(reached ? "已清除" : "没能全部清除", restore: reached && cleared.kept)
+        guard cleared.presses > 0 else {
+            return field.say(selected.isEmpty ? "没有清除，光标前是图片或特殊内容" : "没有清除，字都还在", restore: false)
         }
+        // up to a picture alone
+        let left = selected.isEmpty ? String(shown.dropLast(cleared.presses)) : shown
+        // 恢复 only once all is gone: what is left would be there twice
+        erase(cleared.presses, to: selected.isEmpty ? left : nil) { [weak self] reached in
+            guard let self else { return }
+            let kept = reached ? cleared.kept : keptOf(shown)
+            field.tell(before: reached ? left : nil)
+            field.say(reached ? "已清除" : "没能全部清除", restore: kept)
+        }
+    }
+
+    // a run given up took some of [before], the text shown as it began: that much is kept, or nothing where it is not known
+    private func keptOf(_ before: String) -> Bool {
+        field.forget()
+        guard !elsewhere else { return false }
+        // nil: an empty field
+        let now = field.before ?? ""
+        // the proxy may show more before it by now
+        let left = now.isEmpty ? 0 : (0...before.count).reversed().first { now.hasSuffix(before.prefix($0)) } ?? 0
+        guard left < before.count, left > 0 || now.isEmpty else { return false }
+        return field.took(before.count - left, of: before)
     }
 
     // the cursor at the field's start: all after it, which is walked to
@@ -451,7 +491,7 @@ final class FieldGestures {
     // (an @ of a chat, a number's spacing), or the presses counted would delete text before it, never shown. [done]:
     // whether the text before the cursor came to [to]; not called for a run stopped
     private func erase(_ times: Int, to: String?, done: @escaping (Bool) -> Void) {
-        let risky: (Character) -> Bool = { ["@", "\u{FFFC}", "\u{2005}"].contains($0) }
+        let risky: (Character) -> Bool = { ["@", "\u{2005}"].contains($0) }
         guard let to, let from = field.before, field.numbers || from.contains(where: risky) else {
             field.backspace(times, clearing: true)
             return done(true)

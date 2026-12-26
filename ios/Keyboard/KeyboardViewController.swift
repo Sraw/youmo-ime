@@ -484,7 +484,9 @@ final class KeyboardViewController: UIInputViewController {
         panels.fieldMoved(in: proxy)
         // a password not told of yet is not the address before it
         if !seenSecret { addresses.seen(around) }
-        switch fieldTold(seen: around, news: news) {
+        let told = fieldTold(seen: around, news: news)
+        offersNothing()
+        switch told {
         case .own:
             quoteFell(fieldQuoteLeftOpen())
             startSentence()
@@ -752,7 +754,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     func write(_ edits: [FieldEdit]) {
-        if !deleting, !edits.isEmpty { clearsEdited() }
+        if !deleting, !edits.isEmpty { forget() }
         // a run on one nine key goes on only over its own last letter
         if !boardTyping { keys.letterKeys?.reset() }
         if !edits.isEmpty { endMarks() }

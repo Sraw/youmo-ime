@@ -153,6 +153,12 @@ pub fn field_blind() -> bool {
     calm(false, |f| f.blind())
 }
 
+/// The last [presses] Backspaces were one run, which the app may take longer to tell of.
+#[uniffi::export]
+pub fn field_ran(presses: u32) {
+    calm((), |f| f.ran(presses));
+}
+
 #[uniffi::export]
 pub fn field_told(seen: Around, news: FieldNews) -> FieldTold {
     let news = match news {

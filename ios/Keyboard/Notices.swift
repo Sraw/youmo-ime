@@ -41,6 +41,11 @@ final class Notices {
         if said, !holding, !steady || !bar.shown.preedit.isEmpty { clear() }
     }
 
+    /// Gone where it offers [id], which has nothing to do any more.
+    func drop(offering id: String) {
+        if bar.notice?.taps.contains(where: { $0.id == id }) == true { clear() }
+    }
+
     /// What is shown goes, a panel's tabs coming over it.
     func hush() { clear() }
 
