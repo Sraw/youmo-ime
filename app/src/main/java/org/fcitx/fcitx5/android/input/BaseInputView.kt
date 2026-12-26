@@ -64,6 +64,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
 import org.fcitx.fcitx5.android.engine.rs.RustCardNav
 import org.fcitx.fcitx5.android.engine.rs.RustChipTyping
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
+import org.fcitx.fcitx5.android.engine.rs.RustPopupMotion
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -78,10 +79,11 @@ import org.fcitx.fcitx5.android.input.learning.CandidateMenu
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.CardNav
 import org.fcitx.fcitx5.android.input.popup.CharCardLayout
+import org.fcitx.fcitx5.android.input.popup.PopupMoves
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.fcitx.fcitx5.android.utils.navbarFrameHeight
-import org.fcitx.fcitx5.android.utils.popIn
+import org.fcitx.fcitx5.android.utils.motionSettings
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
@@ -705,7 +707,8 @@ abstract class BaseInputView(
         menuGrown++
         val at = IntArray(2).also(decor::getLocationOnScreen)
         val from = IntArray(2).also(pressed::getLocationOnScreen)
-        decor.popIn((from[0] + pressed.width / 2 - at[0]).toFloat(), (from[1] + pressed.height / 2 - at[1]).toFloat())
+        val coming = RustPopupMotion.shown("menu", null, 0L, motionSettings()).coming ?: return
+        PopupMoves.come(decor, coming, (from[0] + pressed.width / 2 - at[0]).toFloat(), (from[1] + pressed.height / 2 - at[1]).toFloat())
     }
 
     private fun ListAdapter.widest(parent: ViewGroup): Int {

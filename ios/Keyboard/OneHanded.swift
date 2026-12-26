@@ -37,6 +37,25 @@ final class OneHanded {
     private var landscape: Bool { (keys?.window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false }
     private var styleKey: String { SizeStyle.styleKey(landscape: landscape) }
 
+    /// The keys moved: the bar's line with them.
+    var slid: ((HandMove, _ was: LayerMotion.Span, _ now: LayerMotion.Span) -> Void)?
+
+    private var span: LayerMotion.Span {
+        guard let place else { return LayerMotion.Span(left: 0, width: width) }
+        return LayerMotion.Span(left: place.left ? 0 : width - CGFloat(place.width), width: CGFloat(place.width))
+    }
+
+    /// Turned on or off, or to the other side: the keys come from where they were, a screen turned or a field are there
+    /// at once.
+    private func change() {
+        guard let keys else { return }
+        let (from, was) = (dock, keys.drawn(span))
+        show()
+        guard let m = handMove(was: from, now: dock, still: keys.touches.feedback.fx.still) else { return }
+        keys.slide(m, was: was, now: span)
+        slid?(m, was, span)
+    }
+
     /// As the settings say for the screen's turn now.
     func show() {
         guard let keys else { return }
@@ -63,12 +82,12 @@ final class OneHanded {
                                  under: store?.string(forKey: styleKey + "_under") ?? "")
         store?.set(s.style, forKey: styleKey)
         store?.set(s.under, forKey: styleKey + "_under")
-        show()
+        change()
     }
 
     private func moveOver() {
         store?.set(place?.left == true ? "Right" : "Left", forKey: SizeStyle.sideKey)
-        show()
+        change()
     }
 
     /// In the room beside the keys, one over the other about its middle, in the theme's colours; placed anew where the

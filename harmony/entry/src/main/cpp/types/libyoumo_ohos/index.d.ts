@@ -1814,6 +1814,29 @@ export function scenePreview(theme: SceneTheme, envJson: string, measurer: Scene
 /** scenePreview of what a swipe or a long press gives: words fitted, a character large. */
 export function scenePreviewWords(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number): ArrayBuffer;
 
+/** A popup coming (faded in, from scale of its size and riseDp below its place) or going (faded out alone); curve: a cubic Bézier's two points. */
+export interface PopupMove {
+  ms: number;
+  scale: number;
+  riseDp: number;
+  curve: number[];
+}
+
+/** Undefined: at once. */
+export interface PopupMoves {
+  coming?: PopupMove;
+  going?: PopupMove;
+}
+
+/**
+ * How widget (preview, one since ms after the last; popup, menu) comes and goes: the theme's way where themes lets it
+ * play, else the app's own unless still.
+ */
+export function popupMoves(theme: SceneTheme, envJson: string, widget: string, since: number, themes: boolean, still: boolean): PopupMoves;
+
+/** A key's bubble shown since ms ago whose key lifts: how long it stays still, 0 for gone now. */
+export function bubbleStays(since: number): number;
+
 /** A menu's cells' width, height and text size (tag 2: numbers), each cell its label and what it does. */
 export function sceneMenuKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[]): ArrayBuffer;
 

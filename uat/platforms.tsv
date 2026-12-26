@@ -72,6 +72,8 @@ android,harmony	AX-43	iPhone 自己的用例
 android,harmony	TB-480 TB-481 TB-483 TB-485	iPhone 自己的用例；安卓、鸿蒙的候选栏和提示见 PY-175 一类用例
 android	TB-482	鸿蒙、iPhone 自己的用例：安卓的引擎列候选时就问字体
 android,ios	TB-484	鸿蒙自己的用例；安卓、iPhone 的「编辑菜单」见各自的键盘用例
+android,ios	MN-102	鸿蒙自己的用例；安卓见 PopupMotionTest，iPhone 见 MN-103
+android,harmony	MN-103 MN-104 MN-105 PAN-111	iPhone 自己的用例；鸿蒙的弹出动画见 MN-102，别的安卓、鸿蒙早就有
 android,ios	AX-44	鸿蒙自己的用例；安卓见 MN-42，iPhone 见 MN-74
 android,ios	LS-82	鸿蒙自己的用例；安卓的导航栏见 ST-261，iPhone 的那一排在键盘外面
 ios	KB-550 AX-45	系统不许键盘打开 App，长按弹出的字上面没有铅笔

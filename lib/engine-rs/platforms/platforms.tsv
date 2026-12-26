@@ -14,7 +14,6 @@ ohos	缺口	P79	导入的布局里横着的滑动列画成竖的
 ohos	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
 ohos	缺口	P81	语音打错改过来后，不问要不要记住
 ohos	缺口	P90	没有动态取色：应用能用的只有作废的 wallpaper.getColors，模拟器上没有这个模块；先在真机试，给不出就写成做不到
-ohos	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -58,10 +57,6 @@ ios	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 �
 ios	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
 ios	缺口	P79	导入的布局里横着的滑动列画成竖的
 ios	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
-ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
-ios	缺口	P92	单手换边直接跳过去
-ios	缺口	P93	长按符号没有变体
-ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
 ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
 ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方

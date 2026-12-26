@@ -22,6 +22,32 @@ pub enum Curve {
     Move,
 }
 
+/// A cubic Bézier's two points from (0, 0) to (1, 1), as every platform's own animations take it.
+pub type Points = [f32; 4];
+
+pub const LINEAR: Points = [0.0, 0.0, 1.0, 1.0];
+
+impl Curve {
+    pub fn points(self) -> Points {
+        match self {
+            Self::Enter => [0.05, 0.7, 0.1, 1.0],
+            Self::Exit => [0.3, 0.0, 0.8, 0.15],
+            Self::Move => [0.2, 0.0, 0.0, 1.0],
+        }
+    }
+}
+
+/// A theme's `transition=` easing by its name, CSS's; [LINEAR] for another.
+pub fn easing(name: &str) -> Points {
+    match name {
+        "ease" => [0.25, 0.1, 0.25, 1.0],
+        "ease-in" => [0.42, 0.0, 1.0, 1.0],
+        "ease-out" => [0.0, 0.0, 0.58, 1.0],
+        "ease-in-out" => [0.42, 0.0, 0.58, 1.0],
+        _ => LINEAR,
+    }
+}
+
 /// `system_scale`: the system's animation scale, 0 with 移除动画; `disabled`: 关闭动画.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Settings {

@@ -5,7 +5,7 @@
 use crate::panics::calm;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
-use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
+use youmo_board::picker::{self, EmojiSearchQuery, Outcome, RecentItems};
 use youmo_board::posted::NEVER;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::toolbar::{self, Button, Moved, Own, Place, Room, Situation, ToolbarConfig};
@@ -28,6 +28,12 @@ pub struct EmojiGroup {
 /// `emoji.data`, as the emoji panel lists and searches it.
 #[derive(uniffi::Object)]
 pub struct EmojiBook(EmojiData);
+
+/// What a symbol of the symbol panel gives held (its half or full width other, its kin); none for one without.
+#[uniffi::export]
+pub fn symbol_popup(symbol: String) -> Vec<String> {
+    calm(Vec::new, || picker::long_press(&symbol).unwrap_or_default().iter().map(|s| s.to_string()).collect())
+}
 
 #[uniffi::export]
 impl EmojiBook {

@@ -19,7 +19,7 @@ import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
 import { KEY_MOTION, Moved } from './KeyPressMotion';
 import { MOVING, MovingGround } from './MovingPicture';
-import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene } from './scene/SceneBytes';
+import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene, reachOf } from './scene/SceneBytes';
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
 import { nameOf } from '../common/InputMethods';
@@ -47,7 +47,7 @@ import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
 import { gapItem as columnGapItem, inGap } from './ColumnGap';
-import { DrawnPop, Env, KeyboardActs, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
+import { DrawnPop, Env, KeyboardActs, nowMs, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
 
@@ -61,8 +61,6 @@ const NINE_COLUMN = -1;
 // the wide side area's columns are the menu's sides from here
 const WIDE_COLUMN = 1000;
 const THEME_FRAME_MS = 100;
-// past a key's bounds: its shadow's blur, as far as a moving key's frame is drawn again
-const MOTION_REACH = 24;
 const ICONS = 'scene/youmo-engine-icons.json';
 const BAR_ICONS = 'scene/youmo-bar-icons.json';
 // the expanded candidates' side keys (page up and down, Backspace, Return), as Android's ExpandedCandidateLayout
@@ -516,6 +514,7 @@ struct KeyboardPage {
     Typing.pageGone();
     KEY_MOTION.clear();
     MOVING.end();
+    this.acts.closePopup();
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
@@ -683,7 +682,7 @@ struct KeyboardPage {
       }
     },
     bare: () => this.columnsBare() && !this.shown.quickList,
-    drawPops: () => this.drawPops(),
+    drawPops: (pops: DrawnPop[]) => this.drawPops(pops),
     clearPop: () => this.clearPop(),
     trail: (line: number[]) => this.trail(line),
     pick: (rows: string[], adds: boolean) => {
@@ -1125,9 +1124,9 @@ struct KeyboardPage {
     painter.pictureHeight = painter.pictureTop + this.acts.pxHeight;
     painter.alpha = 1;
     const c = this.ctx;
-    const into = (b: Box): boolean => around === undefined ||
-      (b.right + MOTION_REACH > around.left && b.left - MOTION_REACH < around.right &&
-        b.bottom + MOTION_REACH > around.top && b.top - MOTION_REACH < around.bottom);
+    const into = (b: Box, reach: number): boolean => around === undefined ||
+      (b.right + reach > around.left && b.left - reach < around.right &&
+        b.bottom + reach > around.top && b.top - reach < around.bottom);
     if (around !== undefined) {
       c.save();
       c.beginPath();
@@ -1142,7 +1141,7 @@ struct KeyboardPage {
     const allowed = KEY_EFFECTS.on(Typing.settingsNow().fx);
     const now = Date.now();
     for (const k of scene.keys) {
-      if (!into(k.bounds)) {
+      if (!into(k.bounds, k.reach())) {
         continue;
       }
       const fade = this.shown.writing && this.acts.writesOn(k) ? this.written?.faded ?? 1 : 1;
@@ -1162,7 +1161,7 @@ struct KeyboardPage {
     }
     painter.faded = 1;
     for (const s of scene.slots) {
-      if (into(s.bounds)) {
+      if (into(s.bounds, reachOf(s.bounds, s.ops))) {
         painter.drawAll(s.ops);
       }
     }
@@ -1406,14 +1405,9 @@ struct KeyboardPage {
   }
 
   // each finger's, as Android's; a popup over another finger's bubble
-  private drawPops(): void {
+  private drawPops(pops: DrawnPop[]): void {
     this.clearPop();
-    this.acts.bubbles.forEach((b: DrawnPop) => this.drawPop(b));
-    this.acts.popups.forEach((p: OpenPopup) => {
-      if (p.drawn !== undefined) {
-        this.drawPop(p.drawn);
-      }
-    });
+    pops.forEach((p: DrawnPop) => this.drawPop(p));
   }
 
   private clearPop(): void {
@@ -1429,11 +1423,24 @@ struct KeyboardPage {
     painter.width = scene.width;
     painter.height = scene.height;
     this.popCtx.save();
-    this.popCtx.translate(pop.left, pop.top + this.room.above);
+    this.popCtx.translate(0, this.room.above);
+    const m = pop.motion;
+    if (m !== undefined) {
+      const at = m.at(Clock.now());
+      this.popCtx.translate(m.x, m.y + this.acts.px(at[1]));
+      this.popCtx.scale(at[0], at[0]);
+      this.popCtx.translate(-m.x, -m.y);
+      this.popCtx.globalAlpha = at[2];
+      painter.faded = at[2];
+      painter.alpha = at[2];
+    }
+    this.popCtx.translate(pop.left, pop.top);
     painter.drawAll(scene.base);
     for (const k of scene.keys) {
       painter.drawAll(k.ops(false));
     }
+    painter.faded = 1;
+    painter.alpha = 1;
     this.popCtx.restore();
   }
 
