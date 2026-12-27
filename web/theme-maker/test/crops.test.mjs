@@ -53,6 +53,30 @@ test('a crop asked while one runs waits its turn; both are put in, in the order 
   assert.deepEqual([p.put, p.over, p.queue.waiting()], [[['portrait', 'A'], ['landscape', 'B']], [10, 20], false]);
 });
 
+test('three crops let go: put in in that order', async (t) => {
+  const p = page(t);
+  p.crop([0, 0, 10, 5]);
+  await settle();
+  p.crop([0, 0, 20, 5], { orientation: 'landscape' });
+  p.crop([0, 0, 30, 5], { variant: 'dark' });
+  for (let i = 0; i < 3; i++) {
+    p.cuts[i].ok('ABC'[i]);
+    await settle();
+  }
+  assert.deepEqual([p.put, p.over], [[['portrait', 'A'], ['landscape', 'B'], ['portrait', 'C']], [10, 20, 30]]);
+});
+
+test('a crop waited for and cut soon: 「正在裁切…」 is not said, then or later', async (t) => {
+  const p = page(t);
+  p.crop([0, 0, 10, 5]);
+  const done = p.queue.done();
+  await p.tick(200);
+  p.cuts[0].ok('A');
+  assert.equal(await done, true);
+  await p.tick(1000);
+  assert.deepEqual(p.said, ['off 正在裁切…']);
+});
+
 test('a crop let go again while it runs: the first is dropped, the second put in', async (t) => {
   const p = page(t);
   p.crop([0, 0, 10, 5]);

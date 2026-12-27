@@ -69,7 +69,10 @@
     let composed = null;
     let waiting = false;
     edit.addEventListener('compositionstart', (e) => { composed = e.target; });
-    edit.addEventListener('compositionend', () => { composed = null; if (waiting) rebuildSoon(); });
+    const composedOver = () => { composed = null; if (waiting) rebuildSoon(); };
+    edit.addEventListener('compositionend', composedOver);
+    // a field the page sets in the middle of a word (undo) gets no compositionend in Chromium
+    edit.addEventListener('focusout', composedOver);
 
     // redrawn a task later: on touch the old field's change fires inside the next tap's mousedown, before focus moves
     let rebuilding = null;
