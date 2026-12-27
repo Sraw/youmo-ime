@@ -488,7 +488,9 @@ function itself 7–300 ns.
   than Android's is for the UAT cases.
 - `board` (`youmo-board`): over `core`, `scene` and `settings`, with `unicode-segmentation` and `unicode-properties`. The keyboard half's editing, ported from ime-core's `input/`,
   text in UTF-16 code units: `text` (code points over code units), `cursor` (`CursorRange`, `CursorTracker`), the
-  `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`
+  `Editor` trait (`InputEditor`), `field_model` (`FieldModel`, `BaseInputConnection`'s rules for a commit, a deletion and
+  the spans: the iPhone's field between a write and what the app tells of it, `ffi-ios`'s `editing`) and
+  `fake::FakeEditor`, a port of ime-core's testFixtures one, that model recording its calls; `field`
   (`EditorTraits`, `EditorKeyPolicy`'s return and arrows, `ContextReads`), `forwarded` (`ForwardedKeys`,
   `StickyMetaState`), `code_route` (`CodeInField`); each held by
   golden files in `parity/editing/`. Android drives it through

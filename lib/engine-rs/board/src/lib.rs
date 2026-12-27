@@ -44,6 +44,7 @@ pub mod expanded_zones;
 pub mod fake;
 pub mod field;
 pub mod field_code;
+pub mod field_model;
 pub mod field_track;
 pub mod file_gestures;
 pub mod filter_kind;
