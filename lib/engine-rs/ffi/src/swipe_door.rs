@@ -26,6 +26,7 @@ use youmo_scene::keys::KeyId;
 use crate::board_door::{string, units};
 use crate::board_touch_door::{boxed, release};
 use crate::jni_door::method;
+use crate::policy_door::{In, Out};
 use crate::touch_door::{Lent, bind, guarded, ids, thrown};
 
 // RustKeySwipes' codes
@@ -394,6 +395,12 @@ impl Target for &Caller<'_> {
 unsafe fn swipes<'a>(handle: jlong) -> &'a Swipes {
     // SAFETY: as above
     unsafe { &*(handle as usize as *const Swipes) }
+}
+
+/// RustSwipeThresholds'.
+pub(crate) fn thresholds(i: &mut In) -> Out {
+    let t = Thresholds::of(i.float());
+    Out::default().all([t.swipe, t.disabled, t.select, t.line], |o, px| o.text(&px.to_string()))
 }
 
 unsafe extern "system" fn make(

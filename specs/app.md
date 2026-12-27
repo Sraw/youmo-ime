@@ -631,7 +631,7 @@ Right of what is known to be in the field a step is tried alone, the steps after
 editor reports it (`reportedSelection`, `selectionSettled`), as one past the end is ignored; one
 given up (the finger back off it) or still unreported at the lift is no longer predicted
 (`forgetSelection`), one reported by then kept for the next touch's anchor. Slid up or down after its first sideways step, the free end moves a screen line a vertical step (the
-space's `CrossSteps` and `spaceLineStep`, gated by `SpaceCursor.vertical` as the space's): the editor
+space's `CrossSteps` and the board's `Thresholds::line`, gated by `SpaceCursor.vertical` as the space's): the editor
 moves it itself, `FcitxInputMethodService.extendLine` sending shift+DPAD (`sendShifted`) through the
 space's `sendLine` (its reads, `SpaceCursor.sendable`/`toEdge`, `LineRush`), the selection first set
 from the anchor (`EditingSession.selectFrom`) where the free end is the left one and no line is on its

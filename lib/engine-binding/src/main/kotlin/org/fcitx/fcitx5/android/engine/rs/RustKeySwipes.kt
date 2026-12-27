@@ -30,10 +30,7 @@ import kotlin.math.abs
  */
 @Suppress("TooManyFunctions")
 class RustKeySwipes<F : SwipeFirst>(
-    private val threshold: Float,
-    private val disabledThreshold: Float,
-    private val selectThreshold: Float,
-    private val lineStep: Float,
+    private val thresholds: SwipeThresholds,
     private val calendar: () -> Calendar,
     private val slotsText: () -> String,
     private val port: KeySwipeTouch.Port,
@@ -66,7 +63,7 @@ class RustKeySwipes<F : SwipeFirst>(
         if (!TouchLibrary.loaded) return false
         TouchLibrary.checkThread()
         if (handle == 0L) {
-            val made = make(threshold, disabledThreshold, selectThreshold, lineStep)
+            val made = with(thresholds) { make(swipe, disabled, select, line) }
             handle = made
             Cleaner.getCleaner().register(this) { release(made) }
         }

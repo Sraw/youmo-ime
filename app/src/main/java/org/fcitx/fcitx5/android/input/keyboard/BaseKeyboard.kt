@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
+import org.fcitx.fcitx5.android.engine.rs.SwipeThresholds
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.GestureType
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -67,7 +68,6 @@ import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
-import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.below
 import splitties.views.dsl.constraintlayout.bottomOfParent
 import splitties.views.dsl.constraintlayout.lParams
@@ -105,7 +105,7 @@ abstract class BaseKeyboard(
         spaceKeys.forEach { it.swipesCursor(v, sidewaysStep(v)) }
     }
 
-    private fun sidewaysStep(on: Boolean) = if (on) selectionSwipeThreshold else disabledSwipeThreshold
+    private fun sidewaysStep(on: Boolean) = if (on) thresholds.select else thresholds.disabled
 
     private val spaceLongPress = prefs.keyboard.spaceKeyLongPressBehavior
 
@@ -282,16 +282,9 @@ abstract class BaseKeyboard(
 
     var popupActionListener: PopupActionListener? = null
 
-    private val selectionSwipeThreshold = dp(10f)
-    private val inputSwipeThreshold = dp(36f)
+    private val thresholds = SwipeThresholds.of(resources.displayMetrics.density)
 
-    // a rather large threshold effectively disables swipe of the direction
-    private val disabledSwipeThreshold = dp(800f)
-
-    // well over a sideways step, so a slide's drift moves no line
-    private val spaceLineStep = dp(28f)
-
-    private val swipes = KeySwipes(this, inputSwipeThreshold, disabledSwipeThreshold, selectionSwipeThreshold, spaceLineStep, object : KeySwipes.Keyboard {
+    private val swipes = KeySwipes(this, thresholds, object : KeySwipes.Keyboard {
         override val inPasswordField get() = this@BaseKeyboard.inPasswordField
         override val charShortcutMarks get() = this@BaseKeyboard.charShortcutMarks
         override fun swipeText(def: KeyDef) = def.shortcut?.let { resolving.swipe(it, placeholderOf(def)) } ?: SwipeChoice.BuiltIn
@@ -411,9 +404,9 @@ abstract class BaseKeyboard(
         g.longPressFeedbackEnabled = spaceLongPressTakesTouch(spaceLongPress.getValue(), PackStore.ready(PackKind.VOICE), inPasswordField)
         g.swipeEnabled = spaceSwipeMoveCursor.getValue()
         g.swipeRepeatEnabled = true
-        g.swipeThresholdX = selectionSwipeThreshold
-        g.swipeThresholdY = disabledSwipeThreshold
-        g.crossStepY = spaceLineStep
+        g.swipeThresholdX = thresholds.select
+        g.swipeThresholdY = thresholds.disabled
+        g.crossStepY = thresholds.line
         spaceSwipeMoveCursor.getValue().let { key.swipesCursor(it, sidewaysStep(it)) }
         key.gestureListener = { _, event ->
             when (event.type) {
@@ -450,9 +443,9 @@ abstract class BaseKeyboard(
         val g = key.keyGesture
         g.swipeEnabled = true
         g.swipeRepeatEnabled = true
-        g.swipeThresholdX = selectionSwipeThreshold
-        g.swipeThresholdY = disabledSwipeThreshold
-        g.crossStepY = spaceLineStep
+        g.swipeThresholdX = thresholds.select
+        g.swipeThresholdY = thresholds.disabled
+        g.crossStepY = thresholds.line
         key.gestureListener = { _, event ->
             when (event.type) {
                 // must stay reachable: it resets what a cancelled swipe left behind

@@ -257,6 +257,7 @@ fn answer(op: jint, i: &mut In) -> Out {
         540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
         541..550 => layouts_door::answer(op, i),
         551 => o.all(ones_marks(&i.text(), &i.texts(), &i.pairs()), |o, m| o.text(&m)),
+        1000 => crate::swipe_door::thresholds(i),
         _ => panel_door::answer(op, i),
     }
 }
