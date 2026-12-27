@@ -167,7 +167,7 @@ export class VoiceBoard implements SmallBoard, BoardTalk {
     // read as its first words go in: selected at the press, it may no longer be
     if (!this.landed) {
       this.landed = true;
-      this.made().began(Typing.voiceShows().length > 0 ? '' : Typing.selectedNow());
+      this.made().began(Typing.voice.shows().length > 0 ? '' : Typing.selectedNow());
     }
   }
 
@@ -265,7 +265,7 @@ export class VoiceBoard implements SmallBoard, BoardTalk {
   lines(): string[] {
     const heard = VOICE_SHOWN.heard;
     // what the field shows of it is not said twice
-    const tail = heard.length === 0 || Typing.voiceShows().length > 0 ? '' : heard.length > TAIL ? `…${heard.substring(heard.length - TAIL)}` : heard;
+    const tail = heard.length === 0 || Typing.voice.shows().length > 0 ? '' : heard.length > TAIL ? `…${heard.substring(heard.length - TAIL)}` : heard;
     const status = VOICE_SHOWN.status === HEARING ? '' : VOICE_SHOWN.status;
     switch (this.state) {
       case 'cancel':

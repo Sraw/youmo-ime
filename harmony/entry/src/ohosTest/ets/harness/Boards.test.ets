@@ -21,13 +21,16 @@ import { LANG_KEY, Settings } from '../../../main/ets/common/Settings';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape, SlotNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { SmallBoard } from '../../../main/ets/ime/SmallBoard';
+import { Clock } from '../../../main/ets/ime/Touches';
+import { IconData, NoAssets } from '../../../main/ets/ime/scene/ScenePainter';
 import { MOVING, MovingPicture } from '../../../main/ets/ime/MovingPicture';
 import { DrawGuard, NATIVE } from '../../../main/ets/common/DrawnTheme';
 import { KEYBOARD_MOTION } from '../../../main/ets/common/FxSettings';
 import { ThemeFiles } from '../../../main/ets/ime/scene/ThemeFiles';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
-import { KeyboardChoice, LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
+import { KeyboardChoice, LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey, TouchAct, TouchPoint } from 'libyoumo_ohos.so';
 
 interface OnKeys {
   keyboard: string;
@@ -1467,6 +1470,43 @@ export default function boardsHarnessTest() {
       files.release();
       expect(still).assertEqual(100);
       expect(over.join()).assertEqual('50,0,0');
+    }));
+
+    // the expanded candidates' side keys, their filter bar and the wide side area are each one of these
+    it('aBoardBesideTheKeysDrawsAndHearsItsTaps', 0, async () => harnessCase('BoardsHarness/aBoardBesideTheKeysDrawsAndHearsItsTaps', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const told: string[] = [];
+      let drawn = 0;
+      const board = new SmallBoard({
+        act: (key: KeyNode, act: TouchAct) => told.push(`${act.kind} ${key.id} ${act.n}`),
+        under: () => {
+          drawn++;
+        }
+      });
+      board.touchedAt(PAGE_DENSITY, () => h.acts.live(), () => h.acts.fieldNow());
+      board.draw();
+      expect(`${board.laidOut} ${drawn}`).assertEqual('false 0');
+      board.px = [240, 600];
+      board.paintsAt(PAGE_DENSITY, new Map<string, IconData>(), new NoAssets());
+      const layout = new SceneLayout(textOf(present(Typing.resourcesOf(), 'resources'), 'scene/expanded-side.xml'), h.acts.fragments);
+      board.shows(h.acts.areaScene('expanded-side', layout, () => h.acts.sideEnv(240, 600, PAGE_DENSITY, [true, true])),
+        (k: KeyNode) => h.acts.touchKey(k, '', undefined));
+      board.draw();
+      expect(`${board.laidOut} ${drawn}`).assertEqual('true 1');
+      const b = present(board.scene?.keys.find((k: KeyNode) => k.id === 'page-down'), 'page-down').hit.bounds;
+      const at: TouchPoint = { id: 1, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+      const fingers = present(board.fingers, 'fingers');
+      fingers.down(at, Clock.now(), [1]);
+      expect(told.splice(0).filter((t: string) => t.startsWith('pressed')).join()).assertEqual('pressed page-down 1');
+      expect(drawn).assertEqual(2);
+      h.clock.advance(40);
+      fingers.up(at, Clock.now());
+      expect(told.splice(0).join()).assertEqual('pressed page-down 0,click page-down 0');
+      expect(drawn).assertEqual(3);
+      fingers.down(at, Clock.now(), [1]);
+      told.splice(0);
+      board.cancel();
+      expect(told.filter((t: string) => t.startsWith('pressed')).join()).assertEqual('pressed page-down 0');
     }));
   });
 }

@@ -474,12 +474,12 @@ function itself 7–300 ns.
 - 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
   `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
   drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for
-  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `Typing.ets` alone: `voiceAskNow` is the
+  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `FieldVoice.ets` alone: `askNow` is the
   switch and the field, `saidText` tells of a talk's text on its way and in (typed as a hung talk is given up or the field is
-  left too, so none is counted twice), `voiceEnded` hands the whole over, `wentIn` reports everything else, and the field is
+  left too, so none is counted twice), `ended` hands the whole over, `Typing.wentIn` reports everything else, and the field is
   read for the question by a timer after the key, never on its path. The spoken text leaves the engine as input ends, as
   another field starts without that, and as the field becomes one that does not ask or 不用我的输入习惯 is turned on in it
-  (`voiceAskReset`); a talk's stretches reach it only where the field asks (`Voice.turn`'s `now`). A word is saved by a tap
+  (`askReset`); a talk's stretches reach it only where the field asks (`Voice.turn`'s `now`). A word is saved by a tap
   alone; how often it asked and that the hint was said are saved as they show. Nothing is asked over what is being typed:
   remembering resets the typist. HarmonyOS names no field and tells none that wants no learning:
   two boxes alike are told apart by their text alone, and number, phone, date and one-time-code fields count as sensitive,

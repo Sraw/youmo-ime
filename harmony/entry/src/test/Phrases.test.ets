@@ -2,7 +2,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import {
   escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, PhraseItem, phrasesEdited
 } from '../main/ets/common/Phrases';
-import { Getter, Settings } from '../main/ets/common/Settings';
+import { Settings } from '../main/ets/common/Settings';
+import { Getter } from '../main/ets/common/SettingsFiles';
 import { preferences } from '@kit.ArkData';
 
 function p(key: string, order: number, value: string): PhraseItem {

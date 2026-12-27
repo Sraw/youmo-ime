@@ -149,12 +149,12 @@ export default function terminalHarnessTest() {
     it('aTalkGoesInWholeAtItsEnd', 0, async () => harnessCase('TerminalHarness/aTalkGoesInWholeAtItsEnd', async () => {
       const field = terminal();
       const h = await KeyboardHarness.typing(field);
-      Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
-      Typing.voiceCompose('', '你');
-      Typing.voiceCompose('', '你好');
+      Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+      Typing.voice.compose('', '你');
+      Typing.voice.compose('', '你好');
       const calls = field.calls.join();
-      Typing.voiceCommit('你好');
-      Typing.voiceEnded();
+      Typing.voice.commit('你好');
+      Typing.voice.ended();
       const text = field.text;
       h.close();
       expect(calls).assertEqual('');

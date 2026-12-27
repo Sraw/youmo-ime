@@ -4,10 +4,11 @@ import { FrameCallback, LengthMetricsUnit, display } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
-import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
-  ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
-  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, popupPencilWords, zonesHintColors,
-  zonesHintDue, zonesHintShown, toolbarFills } from 'libyoumo_ohos.so';
+import {
+  CardHead, Engine, gridWidth, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer, ScenePickerLook, SceneSize, SceneTheme, SceneWritten,
+  TouchAct, TouchPoint, symbolPopup, syllableKey, scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit,
+  expandedZones, popupPencilWords, zonesHintColors, zonesHintDue, zonesHintShown, toolbarFills
+} from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
@@ -28,7 +29,8 @@ import { OtherKeyboard, otherKeyboards, switchKeyboard } from './OtherKeyboards'
 import { cellSaid } from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
 import { SpokenAction, SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speech';
-import { Clock, KeyFingers, TouchDoors } from './Touches';
+import { Clock, KeyFingers } from './Touches';
+import { SmallBoard } from './SmallBoard';
 import { DrawnTheme } from '../common/DrawnTheme';
 import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './KeyboardPicker';
 import { MorePanel, togglePanel, Toolbar, toolbarBare, TOOLBAR, ToolbarState } from './Toolbar';
@@ -92,7 +94,6 @@ struct KeyboardPage {
   @Local shown: Shown = Typing.shown;
   @Local voiceShown: VoiceShown = VOICE_SHOWN;
   @Local editing: EditingState = EDITING;
-  private sideFingers: KeyFingers<KeyNode> | undefined = undefined;
 
   private typing: boolean = false;
 
@@ -142,22 +143,14 @@ struct KeyboardPage {
   expandedChanged(): void {
     CANDIDATES.expanded(this.expanded);
     if (!this.expanded) {
-      this.sideFingers?.cancel();
-      this.filterFingers?.cancel();
+      this.side.cancel();
+      this.filterBar.cancel();
     } else {
       Typing.ink?.wipe();
     }
   }
   private sideLayout: SceneLayout | undefined = undefined;
-  private readonly sideCtx: CanvasRenderingContext2D =
-    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
-  private sidePainter: ScenePainter | undefined = undefined;
-  private sideScene: Scene | undefined = undefined;
-  private sidePressed: KeyNode | undefined = undefined;
-  private sidePxWidth: number = 0;
-  private sidePxHeight: number = 0;
-  // in vp as laid out: a density's change alone, which no area change tells, makes their px anew
-  private sideVp: number[] = [0, 0];
+  private readonly side: SmallBoard = new SmallBoard({ act: (key: KeyNode, act: TouchAct) => this.sideAct(key, act) });
   private gridPages: boolean[] = [false, false];
 
   private toggleGrid(): void {
@@ -288,15 +281,7 @@ struct KeyboardPage {
   // the bar's: what it filters by, 单, and whether tones show beside 调/笔 (strokes else)
   @Local filters: number = 0;
   private filterLayout: SceneLayout | undefined = undefined;
-  private readonly filterCtx: CanvasRenderingContext2D =
-    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
-  private filterPainter: ScenePainter | undefined = undefined;
-  private filterScene: Scene | undefined = undefined;
-  private filterPressed: KeyNode | undefined = undefined;
-  private filterFingers: KeyFingers<KeyNode> | undefined = undefined;
-  private filterPxWidth: number = 0;
-  private filterPxHeight: number = 0;
-  private filterVp: number[] = [0, 0];
+  private readonly filterBar: SmallBoard = new SmallBoard({ act: (key: KeyNode, act: TouchAct) => this.filterAct(key, act) });
 
   private tonesShown(): boolean {
     const context = Typing.contextOf();
@@ -304,43 +289,25 @@ struct KeyboardPage {
   }
 
   private buildFilters(): void {
-    if (!this.expanded || this.filters === 0 || this.acts.theme === undefined || this.filterPxWidth <= 0 || this.filterPxHeight <= 0) {
+    if (!this.expanded || this.filters === 0 || this.acts.theme === undefined || !this.filterBar.laidOut) {
       return;
     }
-    const env = new Env(this.filterPxWidth, this.filterPxHeight, this.getUIContext().vp2px(1), this.shown.dark, 'none',
+    const env = new Env(this.filterBar.px[0], this.filterBar.px[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
       '', false, undefined);
     env.input.composing = this.typing && !this.shown.predicting;
     env.input.filterKinds = this.filters === 2;
     env.input.filterStrokes = true;
     env.input.filterTones = this.tonesShown();
     env.input.filterSingles = this.shown.singlesOnly;
-    this.filterScene = this.acts.areaScene('expanded-bottom', this.filterLayout, () => env);
-    const keys = this.filterScene?.keys ?? [];
-    this.filterFingers?.keys(keys, keys.map((k: KeyNode) => this.acts.touchKey(k, '', undefined)));
+    this.filterBar.shows(this.acts.areaScene('expanded-bottom', this.filterLayout, () => env),
+      (k: KeyNode) => this.acts.touchKey(k, '', undefined));
     this.speak();
-    this.drawFilters();
-  }
-
-  private drawFilters(): void {
-    const scene = this.filterScene;
-    const painter = this.filterPainter;
-    if (scene === undefined || painter === undefined) {
-      return;
-    }
-    painter.width = this.filterPxWidth;
-    painter.height = this.filterPxHeight;
-    this.filterCtx.clearRect(0, 0, this.filterPxWidth, this.filterPxHeight);
-    for (const k of scene.keys) {
-      painter.drawAll(k.ops(k === this.filterPressed));
-    }
+    this.filterBar.draw();
   }
 
   // each to the engine as a key of the host's own: the filter is the session's
   private filterAct(key: KeyNode, act: TouchAct): void {
     switch (act.kind) {
-      case 'pressed':
-        this.filterPressed = act.n === 1 ? key : undefined;
-        break;
       case 'feel':
         KeyFeedback.press(key.sound, key.kind, key.ownSound);
         break;
@@ -378,35 +345,19 @@ struct KeyboardPage {
 
   // ExpandedCandidateLayout.Keyboard: its page keys faded where the grid goes no further that way
   private buildSide(): void {
-    if (!this.expanded || this.acts.theme === undefined || this.sidePxWidth <= 0 || this.sidePxHeight <= 0) {
+    if (!this.expanded || this.acts.theme === undefined || !this.side.laidOut) {
       return;
     }
-    const env = this.acts.sideEnv(this.sidePxWidth, this.sidePxHeight, this.getUIContext().vp2px(1), this.gridPages);
-    this.sideScene = this.acts.areaScene('expanded-side', this.sideLayout, () => env);
-    const keys = this.sideScene?.keys ?? [];
-    this.sideFingers?.keys(keys, keys.map((k: KeyNode) => this.acts.touchKey(k, k.role === 'backspace' ? 'backspace' : '', undefined)));
+    const env = this.acts.sideEnv(this.side.px[0], this.side.px[1], this.getUIContext().vp2px(1), this.gridPages);
+    this.side.shows(this.acts.areaScene('expanded-side', this.sideLayout, () => env),
+      (k: KeyNode) => this.acts.touchKey(k, k.role === 'backspace' ? 'backspace' : '', undefined));
     this.speak();
-    this.drawSide();
-  }
-
-  private drawSide(): void {
-    const scene = this.sideScene;
-    const painter = this.sidePainter;
-    if (scene === undefined || painter === undefined) {
-      return;
-    }
-    painter.width = this.sidePxWidth;
-    painter.height = this.sidePxHeight;
-    this.sideCtx.clearRect(0, 0, this.sidePxWidth, this.sidePxHeight);
-    for (const k of scene.keys) {
-      painter.drawAll(k.ops(k === this.sidePressed));
-    }
+    this.side.draw();
   }
 
   private sideAct(key: KeyNode, act: TouchAct): void {
     switch (act.kind) {
       case 'pressed':
-        this.sidePressed = act.n === 1 ? key : undefined;
         this.acts.pressedOn(this.acts.sideDown, act);
         break;
       case 'feel':
@@ -452,16 +403,15 @@ struct KeyboardPage {
         }
       })
       if (this.filters !== 0) {
-        Canvas(this.filterCtx)
+        Canvas(this.filterBar.ctx)
           .width('100%')
           .height(`${filterBarHeight(CANDIDATES.row?.height ?? 0)}px`)
           .onReady(() => this.buildFilters())
           .onAreaChange((_old: Area, now: Area) => {
-            this.filterVp = [now.width as number, now.height as number];
-            this.filtersSized();
+            this.laidOut(this.filterBar, now);
             this.buildFilters();
           })
-          .onTouch((event: TouchEvent) => this.touched(event, this.filterFingers))
+          .onTouch((event: TouchEvent) => this.touched(event, this.filterBar.fingers))
           .id('filter-bar')
       }
     }
@@ -487,16 +437,15 @@ struct KeyboardPage {
       }
       .width(`${gridWidth(this.acts.pxWidth)}px`)
       .height('100%')
-      Canvas(this.sideCtx)
+      Canvas(this.side.ctx)
         .layoutWeight(1)
         .height('100%')
         .onReady(() => this.buildSide())
         .onAreaChange((_old: Area, now: Area) => {
-          this.sideVp = [now.width as number, now.height as number];
-          this.sideSized();
+          this.laidOut(this.side, now);
           this.buildSide();
         })
-        .onTouch((event: TouchEvent) => this.touched(event, this.sideFingers))
+        .onTouch((event: TouchEvent) => this.touched(event, this.side.fingers))
     }
     .width('100%')
     .height('100%')
@@ -516,24 +465,31 @@ struct KeyboardPage {
     MOVING.end();
     this.acts.closePopup();
     this.acts.fingers?.cancel();
-    this.sideFingers?.cancel();
-    this.filterFingers?.cancel();
-    this.wideFingers?.cancel();
+    this.boards.forEach((b: SmallBoard) => b.cancel());
     LIVE.gone();
   }
 
   // the side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
-  private readonly wideCtx: CanvasRenderingContext2D =
-    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
-  private widePainter: ScenePainter | undefined = undefined;
-  private wideFingers: KeyFingers<KeyNode> | undefined = undefined;
-  private wideTouches: KeyTouches | undefined = undefined;
-  private wideScene: Scene | undefined = undefined;
+  private readonly wide: SmallBoard = new SmallBoard({
+    act: (key: KeyNode, act: TouchAct) => this.wideAct(key, act),
+    under: (painter: ScenePainter, scene: Scene) => {
+      painter.drawAll(scene.base);
+      // the columns' middle is the keyboard's, which this canvas lies over
+      const sides = this.wideSides();
+      if (sides.length > 1) {
+        const px = (vp: number): number => this.getUIContext().vp2px(vp);
+        this.wide.ctx.clearRect(px(sides[0]), 0, px(sides[1] - sides[0]), this.wide.px[1]);
+      }
+    },
+    over: (painter: ScenePainter, scene: Scene) => {
+      for (const sl of scene.slots) {
+        painter.drawAll(sl.ops);
+      }
+    }
+  });
+  private readonly boards: SmallBoard[] = [this.side, this.filterBar, this.wide];
   private readonly wideResolvings: KeyResolvings = new KeyResolvings();
   private wideTurns: CornerTurns | undefined = undefined;
-  private widePressed: KeyNode | undefined = undefined;
-  private widePx: number[] = [0, 0];
-  private wideVp: number[] = [0, 0];
   @Local wideColumns: ScrollSide[] = [];
 
   // what shows decides where the keys go (InputView.placement): the window, the letters last, a narrow keyboard
@@ -551,7 +507,7 @@ struct KeyboardPage {
 
   @Monitor('style.split')
   splitPlaced(): void {
-    this.wideFingers?.cancel();
+    this.wide.cancel();
     if (this.columnMenu.side >= WIDE_COLUMN) {
       this.columnMenu.close();
     }
@@ -565,8 +521,8 @@ struct KeyboardPage {
     const name = p?.areaKind === 'Pad' ? WIDE_PAD : p?.areaKind === 'Columns' ? WIDE_COLUMNS : '';
     const apps = this.acts.layouts.get(name);
     const theme = this.acts.theme;
-    if (apps === undefined || theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
-      this.wideScene = undefined;
+    if (apps === undefined || theme === undefined || !this.wide.laidOut) {
+      this.wide.scene = undefined;
       this.wideColumns.forEach((_: ScrollSide, i: number) => LIVE.none(`column:${WIDE_COLUMN + i}`));
       this.wideColumns = [];
       LIVE.none('wide');
@@ -574,12 +530,12 @@ struct KeyboardPage {
     }
     const settings = Typing.keySettings();
     const punctuation = this.acts.punctuation;
-    this.wideScene = this.acts.areaScene(name, apps, (layout: SceneLayout) => {
+    const scene = this.acts.areaScene(name, apps, (layout: SceneLayout) => {
       // its keys' marks and the user's swipes on them, as any board's (num/7 is the number pad's 7)
       const keys = this.wideResolvings.of(layout, settings, false, false);
       const state = keysState(settings, false, punctuation, false, undefined);
       keys?.setState(state);
-      const env = new Env(this.widePx[0], this.widePx[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
+      const env = new Env(this.wide.px[0], this.wide.px[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
         nameOf(this.shown.im), false, keys === null ? undefined : JSON.parse(keys.marks()) as Object);
       env.texts.shows(punctuation);
       env.texts.alts = keys?.readings() ?? {};
@@ -588,54 +544,28 @@ struct KeyboardPage {
         (json: string) => buildScene(theme, layout, json, this.acts.measurer, (t: Lacking) => this.measure(t)).scene);
       return env;
     });
-    const nodes = this.wideScene?.keys ?? [];
-    this.wideTouches?.setSwipes(settings.keySwipes);
-    this.wideFingers?.keys(nodes, nodes.map((k: KeyNode) => this.acts.touchKey(k, '', k.shortcut)));
+    this.wide.touches?.setSwipes(settings.keySwipes);
+    this.wide.shows(scene, (k: KeyNode) => this.acts.touchKey(k, '', k.shortcut));
     const ui = this.getUIContext();
     const vp = (b: Box): Box => new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
-    this.wideColumns = (this.wideScene?.slots ?? []).filter((s) => s.kind === 'scroll')
-      .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(nodes)), scrollShown(settings, 'scroll', s.list,
+    this.wideColumns = (scene?.slots ?? []).filter((s) => s.kind === 'scroll')
+      .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(scene?.keys ?? [])), scrollShown(settings, 'scroll', s.list,
         this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1), s.across));
     this.speak();
-    this.drawWide();
+    this.wide.draw();
     LIVE.show('wide', this.wideTurns?.templates() ?? [], this.wideTurns?.clock ?? 0, () => {
-      if (this.wideScene !== undefined && this.wideTurns !== undefined && this.wideTurns.turned(this.wideScene, () => {}).length > 0) {
+      if (this.wide.scene !== undefined && this.wideTurns !== undefined && this.wideTurns.turned(this.wide.scene, () => {}).length > 0) {
         this.speak();
-        this.drawWide();
+        this.wide.draw();
       }
     });
     this.wideColumns.forEach((_: ScrollSide, i: number) => this.tellColumn(WIDE_COLUMN + i));
-  }
-
-  private drawWide(): void {
-    const scene = this.wideScene;
-    const painter = this.widePainter;
-    if (scene === undefined || painter === undefined) {
-      return;
-    }
-    painter.width = this.widePx[0];
-    painter.height = this.widePx[1];
-    this.wideCtx.clearRect(0, 0, this.widePx[0], this.widePx[1]);
-    painter.drawAll(scene.base);
-    // the columns' middle is the keyboard's, which this canvas lies over
-    const sides = this.wideSides();
-    if (sides.length > 1) {
-      const px = (vp: number): number => this.getUIContext().vp2px(vp);
-      this.wideCtx.clearRect(px(sides[0]), 0, px(sides[1] - sides[0]), this.widePx[1]);
-    }
-    for (const k of scene.keys) {
-      painter.drawAll(k.ops(k === this.widePressed));
-    }
-    for (const sl of scene.slots) {
-      painter.drawAll(sl.ops);
-    }
   }
 
   // ordinary keys: a tap is the board's own key's (the pad's 7 the number pad's), a swipe its command or text
   private wideAct(key: KeyNode, act: TouchAct): void {
     switch (act.kind) {
       case 'pressed':
-        this.widePressed = act.n === 1 ? key : undefined;
         this.acts.pressedOn(this.acts.wideDown, act);
         break;
       case 'feel':
@@ -667,9 +597,7 @@ struct KeyboardPage {
 
   // the page's own part of letting go: KeyboardActs lets go of the keys' fingers and popup
   private letGoPage(): void {
-    this.sideFingers?.cancel();
-    this.filterFingers?.cancel();
-    this.wideFingers?.cancel();
+    this.boards.forEach((b: SmallBoard) => b.cancel());
     this.expanded = false;
     this.picker = [];
     KEYBOARD_PICKER.close();
@@ -774,7 +702,7 @@ struct KeyboardPage {
 
   @Monitor('expanded')
   speak(): void {
-    const scene = this.expanded ? this.sideScene : this.acts.scene;
+    const scene = this.expanded ? this.side.scene : this.acts.scene;
     if (!TouchGuide.on() || scene === undefined) {
       if (this.spokenKeys.length > 0) {
         this.spokenKeys = [];
@@ -792,7 +720,7 @@ struct KeyboardPage {
         this.acts.keyAct(key, act);
       }
     };
-    const filters = side ? this.filterScene : undefined;
+    const filters = side ? this.filterBar.scene : undefined;
     try {
       // a side's keys have no swipes of their own
       const actions = (key: KeyNode): SpokenAction[] => side ? [] : (this.acts.fingers?.actions(key) ?? []).map((a: SwipeAction) => {
@@ -803,14 +731,14 @@ struct KeyboardPage {
       // docked keys start past the room the split leaves at their left
       const left = this.style.splitLeft();
       const keys = spoken(this.spokenKeys, scene.keys, this.acts.shownBoard() === 'Number',
-        (side ? this.acts.pxWidth - this.sidePxWidth : 0) + left, this.barPxHeight, click, actions);
+        (side ? this.acts.pxWidth - this.side.px[0] : 0) + left, this.barPxHeight, click, actions);
       const filtered = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
-        false, left, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
+        false, left, this.barPxHeight + this.side.px[1], (key: KeyNode): void => {
           const b = key.bounds;
           KeyFeedback.press(key.sound, key.kind, key.ownSound);
           this.filterAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
         }, () => [], 'filter:'));
-      const wide = this.wideScene;
+      const wide = this.wide.scene;
       const area = this.style.split;
       this.spokenKeys = side || wide === undefined || area === undefined ? filtered : filtered.concat(spoken(this.spokenKeys,
         wide.keys, false, this.getUIContext().vp2px(area.areaX), this.barPxHeight, (key: KeyNode): void => {
@@ -864,54 +792,16 @@ struct KeyboardPage {
     const icons = this.icons;
     this.painter = new ScenePainter(this.ctx, icons, density);
     this.popPainter = new ScenePainter(this.popCtx, icons, density);
-    this.sidePainter = new ScenePainter(this.sideCtx, icons, density);
-    this.filterPainter = new ScenePainter(this.filterCtx, icons, density);
-    this.widePainter = new ScenePainter(this.wideCtx, icons, density);
-    [this.painter, this.popPainter, this.sidePainter, this.filterPainter, this.widePainter].forEach((p: ScenePainter) => {
-      p.assets = this.themeAssets ?? new NoAssets();
-    });
+    const assets = this.themeAssets ?? new NoAssets();
+    this.painter.assets = assets;
+    this.popPainter.assets = assets;
+    this.boards.forEach((b: SmallBoard) => b.paintsAt(density, icons, assets));
   }
 
-  // the other boards' fingers, whose slop is in px of the density they are made at
+  // the slop is in px of the density they are made at
   private fingersAt(density: number): void {
-    this.sideFingers?.cancel();
-    this.filterFingers?.cancel();
-    this.wideFingers?.cancel();
     try {
-      const live = (): TouchLive => this.acts.live();
-      const field = (): string => this.acts.fieldNow();
-      // what failed can quote what was typed
-      const failed = (e: Object): void => {
-        hilog.error(DOMAIN, TAG, 'touch: %{private}s', (e as Error).message);
-      };
-      const side: TouchDoors<KeyNode> = {
-        live: live,
-        act: (key: KeyNode, act: TouchAct) => this.sideAct(key, act),
-        board: () => {},
-        field: field,
-        failed: failed,
-        done: () => this.drawSide()
-      };
-      this.sideFingers = new KeyFingers<KeyNode>(new KeyTouches(density), Clock.current, side);
-      const filters: TouchDoors<KeyNode> = {
-        live: live,
-        act: (key: KeyNode, act: TouchAct) => this.filterAct(key, act),
-        board: () => {},
-        field: field,
-        failed: failed,
-        done: () => this.drawFilters()
-      };
-      this.filterFingers = new KeyFingers<KeyNode>(new KeyTouches(density), Clock.current, filters);
-      const wide: TouchDoors<KeyNode> = {
-        live: live,
-        act: (key: KeyNode, act: TouchAct) => this.wideAct(key, act),
-        board: () => {},
-        field: field,
-        failed: failed,
-        done: () => this.drawWide()
-      };
-      this.wideTouches = new KeyTouches(density);
-      this.wideFingers = new KeyFingers<KeyNode>(this.wideTouches, Clock.current, wide);
+      this.boards.forEach((b: SmallBoard) => b.touchedAt(density, () => this.acts.live(), () => this.acts.fieldNow()));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'touch: %{public}s', (e as Error).message);
     }
@@ -996,7 +886,7 @@ struct KeyboardPage {
       this.themeAssets = own ? new ThemeFiles(theme.fonts(), theme.icons(), (family: string, file: string) => {
         fonts.registerFont({ familyName: family, familySrc: `file://${file}` });
       }) : undefined;
-      [this.painter, this.popPainter, this.sidePainter, this.filterPainter, this.widePainter].forEach((p: ScenePainter | undefined) => {
+      [this.painter, this.popPainter, ...this.boards.map((b: SmallBoard) => b.painter)].forEach((p: ScenePainter | undefined) => {
         if (p !== undefined) {
           p.assets = this.themeAssets ?? new NoAssets();
         }
@@ -1090,9 +980,9 @@ struct KeyboardPage {
     this.acts.rebuild();
     // the other boards' new fingers have no keys until built, and their canvases' px are the old density's
     if (anew) {
-      this.sideSized();
-      this.filtersSized();
-      this.widePx = this.pxOf(this.wideVp);
+      this.boards.forEach((b: SmallBoard) => {
+        b.px = this.pxOf(b.vp);
+      });
       this.buildSide();
       this.buildFilters();
       this.buildWide();
@@ -1104,16 +994,9 @@ struct KeyboardPage {
     return [Math.round(ui.vp2px(vp[0])), Math.round(ui.vp2px(vp[1]))];
   }
 
-  private sideSized(): void {
-    const px = this.pxOf(this.sideVp);
-    this.sidePxWidth = px[0];
-    this.sidePxHeight = px[1];
-  }
-
-  private filtersSized(): void {
-    const px = this.pxOf(this.filterVp);
-    this.filterPxWidth = px[0];
-    this.filterPxHeight = px[1];
+  private laidOut(board: SmallBoard, now: Area): void {
+    board.vp = [now.width as number, now.height as number];
+    board.px = this.pxOf(board.vp);
   }
 
   @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.settled')
@@ -1214,9 +1097,7 @@ struct KeyboardPage {
     this.themeAssets?.seeThrough(MOVING.on);
     this.drawBar();
     this.draw();
-    this.drawSide();
-    this.drawFilters();
-    this.drawWide();
+    this.boards.forEach((b: SmallBoard) => b.draw());
   }
 
   // Android's bar over its board: the keyboard's picture where the scene fills the keyboard with it (else the
@@ -1647,49 +1528,6 @@ struct KeyboardPage {
     this.tellColumns();
   }
 
-  @Builder
-  nineSide(at: Box, face: Box) {
-    List({ scroller: this.columnScroller(NINE_COLUMN) }) {
-      ForEach(this.nineSideItems(), (cell: ScrollCell, i: number) => {
-        ListItem() {
-          Text(this.now.label(cell.template, cell.label))
-            .fontSize(SCROLL_TEXT)
-            .fontColor(this.color('altKeyText'))
-            .textAlign(TextAlign.Center)
-            .maxLines(1)
-            .width('100%')
-            .height((face.bottom - face.top) / NINE_SIDE_SHOW)
-            .stateStyles({
-              pressed: { .backgroundColor(this.color('keyPressHighlight')) },
-              normal: { .backgroundColor(Color.Transparent) }
-            })
-            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label), this.shown.syllablesSaid, i))
-            .onClick(() => this.nineSidePicked(i, cell))
-            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
-            .id(`nine-side-${i}`)
-        }
-      }, (cell: ScrollCell, i: number) => `${this.shown.syllablesId}:${i}:${cell.template || cell.label}:${cell.how}`)
-    }
-    .position({ x: at.left, y: at.top })
-    .width(at.right - at.left)
-    .height(at.bottom - at.top)
-    .padding(faceInside(at, face))
-    .clipContent(ContentClipMode.CONTENT_ONLY)
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
-    .onTouchIntercept((e: TouchEvent) => this.gapTouched(NINE_COLUMN, e))
-    .onClick((e: ClickEvent) => {
-      const items = this.nineSideItems();
-      const i = this.gapItem(NINE_COLUMN, items.length, NINE_SIDE_SHOW, e.y);
-      if (i >= 0) {
-        this.nineSidePicked(i, items[i]);
-      }
-    })
-    .onScrollIndex((first: number, last: number) => this.columnSeen(NINE_COLUMN, first, last))
-    .onScrollStop(() => this.columnRested(NINE_COLUMN, this.nineSideItems().length, NINE_SIDE_SHOW))
-    .id('nine-side')
-  }
-
   // 选择输入法's rows, the enabled input methods; empty while it is not shown
   @Local picker: string[] = [];
   // under them, the other apps' keyboards turned on
@@ -2003,11 +1841,12 @@ struct KeyboardPage {
     return this.symbolStore?.shown(Typing.habits()) ?? [];
   }
 
-  // Android's ScrollColumn: the items in the alt keys' text, so many in view, a tap types one as it is
+  // Android's ScrollColumn, the nine keys' side (NINE_COLUMN), the scene's or the wide area's: the items in the alt keys'
+  // text, so many in view, a tap types one as it is
   @Builder
   scrollColumn(side: ScrollSide, at: number) {
     List({ scroller: this.columnScroller(at) }) {
-      ForEach(side.cells, (cell: ScrollCell, i: number) => {
+      ForEach(this.columnCells(side, at), (cell: ScrollCell, i: number) => {
         ListItem() {
           Text(this.now.label(cell.template, cell.label))
             .fontSize(SCROLL_TEXT)
@@ -2020,11 +1859,14 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .onClick(() => this.columnPicked(cell))
+            // a new list at every reply: read by the syllables alone, or every column is drawn again at each key
+            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label),
+              cell.how === 'syllable' ? this.shown.syllablesSaid : [], i))
+            .onClick(() => this.columnPicked(at, i, cell))
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(at, i, cell)))
-            .id(`side-${cell.label}`)
+            .id(at === NINE_COLUMN ? `nine-side-${i}` : `${at >= WIDE_COLUMN ? 'wide' : 'side'}-${cell.label}`)
         }
-      }, (cell: ScrollCell, i: number) => `${i}:${cell.template || cell.label}:${cell.how}`)
+      }, (cell: ScrollCell, i: number) => `${at === NINE_COLUMN ? this.shown.syllablesId : at}:${i}:${cell.template || cell.label}:${cell.how}`)
     }
     .listDirection(side.across ? Axis.Horizontal : Axis.Vertical)
     .position({ x: side.at.left, y: side.at.top })
@@ -2036,13 +1878,20 @@ struct KeyboardPage {
     .edgeEffect(EdgeEffect.None)
     .onTouchIntercept((e: TouchEvent) => this.gapTouched(at, e))
     .onClick((e: ClickEvent) => {
-      const i = this.gapItem(at, side.cells.length, Math.max(1, side.show), side.across ? e.x : e.y);
+      const cells = this.columnCells(side, at);
+      const i = this.gapItem(at, cells.length, side.show, side.across ? e.x : e.y);
       if (i >= 0) {
-        this.columnPicked(side.cells[i]);
+        this.columnPicked(at, i, cells[i]);
       }
     })
     .onScrollIndex((first: number, last: number) => this.columnSeen(at, first, last))
-    .onScrollStop(() => this.columnRested(at, side.cells.length, Math.max(1, side.show)))
+    .onScrollStop(() => this.columnRested(at, this.columnCells(side, at).length, side.show))
+    .id(at === NINE_COLUMN ? 'nine-side' : `column-${at}`)
+  }
+
+  // the nine keys' change as the syllables do, read as they are drawn
+  private columnCells(side: ScrollSide, at: number): ScrollCell[] {
+    return at === NINE_COLUMN ? this.nineSideItems() : side.cells;
   }
 
   // stopped between two items, an end showed half of one: on to the nearest whole one
@@ -2080,7 +1929,11 @@ struct KeyboardPage {
   }
 
   // a scroll column's item tapped: typed as it is
-  private columnPicked(cell: ScrollCell): void {
+  private columnPicked(side: number, i: number, cell: ScrollCell): void {
+    if (side === NINE_COLUMN) {
+      this.nineSidePicked(i, cell);
+      return;
+    }
     KeyFeedback.press();
     if (cell.how === 'keypad') {
       Typing.keypad(cell.text);
@@ -2332,7 +2185,7 @@ struct KeyboardPage {
           }
           // a builder keeps the values it was first given: made anew where the slot moves (a fold, a turn)
           ForEach(this.nineSlot === undefined ? [] : [this.nineSlot], (at: Box) => {
-            this.nineSide(at, this.nineFace ?? at)
+            this.scrollColumn(new ScrollSide(at, this.nineFace ?? at, [], NINE_SIDE_SHOW, false), NINE_COLUMN)
           }, (at: Box) => `${at.left}:${at.top}:${at.right}:${at.bottom}:${JSON.stringify(this.nineFace)}`)
         }
         if (this.shown.clipboard) {
@@ -2449,19 +2302,18 @@ struct KeyboardPage {
   splitSide() {
     if (this.place().areaWidth > 0) {
       Stack() {
-        Canvas(this.wideCtx)
+        Canvas(this.wide.ctx)
           .id('wide-side')
           .width('100%')
           .height('100%')
           .responseRegion(this.wideTouched())
           .onAreaChange((_old: Area, now: Area) => {
-            this.wideVp = [now.width as number, now.height as number];
-            this.widePx = this.pxOf(this.wideVp);
+            this.laidOut(this.wide, now);
             this.buildWide();
           })
-          .onTouch((event: TouchEvent) => this.touched(event, this.wideFingers))
+          .onTouch((event: TouchEvent) => this.touched(event, this.wide.fingers))
         ForEach(this.wideColumns, (side: ScrollSide, i: number) => {
-          this.wideColumn(side, i)
+          this.scrollColumn(side, WIDE_COLUMN + i)
         }, (side: ScrollSide, i: number) => `${i}:${JSON.stringify(side)}`)
         // the area's own coordinates: the menu beside its column there
         if (this.columnMenu.cell !== undefined && this.columnMenu.side >= WIDE_COLUMN &&
@@ -2499,48 +2351,6 @@ struct KeyboardPage {
       .height('100%')
       .position({ x: this.place().swapX, y: 0 })
     }
-  }
-
-  // the pad's side column (number pad's): a tap types an item as it is, as the scene's scroll columns
-  @Builder
-  wideColumn(side: ScrollSide, at: number) {
-    List({ scroller: this.columnScroller(WIDE_COLUMN + at) }) {
-      ForEach(side.cells, (cell: ScrollCell, i: number) => {
-        ListItem() {
-          Text(this.now.label(cell.template, cell.label))
-            .fontSize(SCROLL_TEXT)
-            .fontColor(this.color('altKeyText'))
-            .textAlign(TextAlign.Center)
-            .maxLines(1)
-            .width(side.across ? (side.face.right - side.face.left) / side.show : '100%')
-            .height(side.across ? '100%' : (side.face.bottom - side.face.top) / side.show)
-            .stateStyles({
-              pressed: { .backgroundColor(this.color('keyPressHighlight')) },
-              normal: { .backgroundColor(Color.Transparent) }
-            })
-            .onClick(() => this.columnPicked(cell))
-            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(WIDE_COLUMN + at, i, cell)))
-            .id(`wide-${cell.label}`)
-        }
-      }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.template || cell.label}:${cell.how}`)
-    }
-    .listDirection(side.across ? Axis.Horizontal : Axis.Vertical)
-    .position({ x: side.at.left, y: side.at.top })
-    .width(side.at.right - side.at.left)
-    .height(side.at.bottom - side.at.top)
-    .padding(faceInside(side.at, side.face))
-    .clipContent(ContentClipMode.CONTENT_ONLY)
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
-    .onTouchIntercept((e: TouchEvent) => this.gapTouched(WIDE_COLUMN + at, e))
-    .onClick((e: ClickEvent) => {
-      const i = this.gapItem(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show), side.across ? e.x : e.y);
-      if (i >= 0) {
-        this.columnPicked(side.cells[i]);
-      }
-    })
-    .onScrollIndex((first: number, last: number) => this.columnSeen(WIDE_COLUMN + at, first, last))
-    .onScrollStop(() => this.columnRested(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show)))
   }
 }
 interface BarIconsFile {
