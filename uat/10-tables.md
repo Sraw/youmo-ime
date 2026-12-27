@@ -355,7 +355,7 @@
 - **前提**：B0-笔画。
 - **操作**：设置 → 按键 → 按键字符和快捷键，看顶上的卡片；点 **笔画**，点 丨。然后在 **输入法** 里去掉笔画，再看卡片；在设置搜索里搜「笔画」。
 - **预期**：添加了笔画时 **功能键** 前面有 **笔画** 卡片，画着 一 丨 丿 / 丶 乛 * / 、 ， 。 和右列的 0：卡片和标签页的小图都按键盘上的列排，、 ， 。 在 一 丨 丿 正下方，0 单占右边一列，这一行不比上两行宽出去（不是各行居中）；丨 的对话框列表是 A B C 2 a b c…（和九键 2 一样）。在这里改不影响九键，改九键也不影响这里。去掉笔画后卡片不见；搜索「笔画」能找到这张卡片，没添加时结果写「未添加」。
-- **JVM**：ime-core `KeyShortcutPagesTest.strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt` + app `PopupOverridesLayoutTabTest.strokeHasATabOfItsOwnKeysWhileItIsAdded`（只在添加时有卡片、列表和九键同、改的是 `stroke/n`）、`SettingsIndexTest.strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot`、`SettingsPagesTest.strokesTabIsRevealedOnceStrokeIsAdded`（添加后搜索能翻到这张卡片）；设备上照跑（卡片和对话框）。
+- **JVM**：ime-core `KeyShortcutPagesTest.strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt` + app `PopupOverridesLayoutTabTest.strokeHasATabOfItsOwnKeysWhileItIsAdded`（只在添加时有卡片、， 。 画成中文标点、列表和九键同、改的是 `stroke/n`）、`KeyCapsBoardTest.theCapsPunctuationIsTheKeyboardsOwn`（各键盘的标点键、九键的 1 和键角都和键盘画的一样，英文是半角）、`SettingsIndexTest.strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot`、`SettingsPagesTest.strokesTabIsRevealedOnceStrokeIsAdded`（添加后搜索能翻到这张卡片）；设备上照跑（卡片和对话框）。
 
 ### TBL-70 [P1] 升级时九键 1～9 和 0 改过的设置复制给笔画一次
 - **前提**：0.6.3 里改过九键几个键的长按或上下滑（比如关掉 2 的长按、给 0 设上滑），升级到 0.7.0。

@@ -8,13 +8,14 @@ import { fileIo } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   readLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeCommandGroup, SwipeSlotData,
-  SwipeStored, SwipeTab, PetActionsRead, petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet, pressOffered
+  SwipeStored, SwipeTab, PetActionsRead, petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet, pressOffered,
+  punctuationMarks
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { KeyNode } from '../ime/scene/SceneBytes';
 import { css, IconData } from '../ime/scene/ScenePainter';
 import { CapBoard, KeyCap } from './SwipeCaps';
-import { drawnBoards, FUNCTION_FORM, SwipeBoards } from './SwipeBoards';
+import { drawnBoards, FUNCTION_FORM, MarksOf, SwipeBoards } from './SwipeBoards';
 import { MenuStage } from './MenuStage';
 import { menuLine } from '../common/MenuStageRules';
 import { ChosenLayouts } from '../common/Layouts';
@@ -224,7 +225,8 @@ struct KeySwipesPage {
       chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
       const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english].concat(Array.from(chosen.tables.values())), text);
       this.edits.open((now: SwipeStored) => new SwipePageDoor(now, layouts, fragments, tabs));
-      this.drawing = new SwipeBoards(this.s, layouts, fragments, tabs, chosen, this.measureCtx, this.getUIContext().vp2px(1));
+      this.drawing = new SwipeBoards(this.s, layouts, fragments, tabs, chosen, this.measureCtx, this.getUIContext().vp2px(1),
+        punctuationMarks(this.store.dataFiles.path('config')));
       this.loadTheme(text);
       this.refresh();
       this.openAsked();
@@ -307,12 +309,12 @@ struct KeySwipesPage {
     if (!this.measureReady || t === undefined || door === undefined || theme === undefined || this.drawing === undefined) {
       return;
     }
-    const marks = (b: string): string | null => door.marks(b, clockOf(new Date()));
+    const marks = (b: string, p: Record<string, string>): string | null => door.marks(b, clockOf(new Date()), p);
     this.boards = this.drawing.capsOf(t, theme, this.dark, marks);
     this.fates = this.fatesNow(marks);
   }
 
-  private fatesNow(marksOf: (board: string) => string | null): FatesOf[] {
+  private fatesNow(marksOf: MarksOf): FatesOf[] {
     return this.theme === undefined ? [] : this.drawing?.fates(this.theme, this.dark, marksOf) ?? [];
   }
 
@@ -606,7 +608,7 @@ struct KeySwipesPage {
     }
     const up = this.up.data();
     const down = this.down.data();
-    const seen = this.fatesNow((b: string) => door.marksTrying(b, clockOf(new Date()), k.slotKey, up, down));
+    const seen = this.fatesNow((b: string, p: Record<string, string>) => door.marksTrying(b, clockOf(new Date()), p, k.slotKey, up, down));
     const name = this.shortcutOf(t, k);
     const set = door.wouldSet(k.slotKey, up, down);
     this.upNote = this.wayShown(true) && set[0] ? fateNote(seen, name, true) ?? '' : '';

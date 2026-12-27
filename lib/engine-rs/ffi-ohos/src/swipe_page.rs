@@ -415,9 +415,10 @@ impl SwipeDoor {
     }
 
     /// The env's `marks` for `board`'s scene, its keys' corners as the page's lists and swipes make them (KeyCaps.onBoard):
-    /// the ways as switched on and placed, a variable as at `clock` (yyyyMMddHHmmss, local); None where it does not read.
-    pub fn marks(&self, board: &str, clock: i64) -> Option<String> {
-        self.marks_of(board, clock, self.page.slots())
+    /// the ways as switched on and placed, a mark as
+    /// `punctuation` has it typed (none in English), a variable as at `clock` (yyyyMMddHHmmss, local); None where it does not read.
+    pub fn marks(&self, board: &str, clock: i64, punctuation: HashMap<String, String>) -> Option<String> {
+        self.marks_of(board, clock, punctuation, self.page.slots())
     }
 
     /// [Self::marks] with `slot_key`'s ways as the key dialog holds them, not yet saved (PopupOverridesFragment.notes'
@@ -426,6 +427,7 @@ impl SwipeDoor {
         &self,
         board: &str,
         clock: i64,
+        punctuation: HashMap<String, String>,
         slot_key: &str,
         up: &SwipeSlotData,
         down: &SwipeSlotData,
@@ -433,7 +435,7 @@ impl SwipeDoor {
         let mut slots = self.page.slots();
         slots.set(slot_key, true, up.slot()?);
         slots.set(slot_key, false, down.slot()?);
-        self.marks_of(board, clock, slots)
+        self.marks_of(board, clock, punctuation, slots)
     }
 
     /// Whether the key's up or down is the user's, not the preset's: what is told of how it is drawn is of those alone.
@@ -450,11 +452,18 @@ impl SwipeDoor {
         vec![slots.is_set(slot_key, true), slots.is_set(slot_key, false)]
     }
 
-    fn marks_of(&self, board: &str, clock: i64, slots: SwipeSlots) -> Option<String> {
+    fn marks_of(
+        &self,
+        board: &str,
+        clock: i64,
+        punctuation: HashMap<String, String>,
+        slots: SwipeSlots,
+    ) -> Option<String> {
         let mut r = self.resolver_at(board, Box::new(move || now_of(clock)), slots)?;
         let s = self.page.stored();
         let sides = &self.sides;
         let state = KeyState {
+            punctuation: std::sync::Arc::new(punctuation.into_iter().collect()),
             ways: Ways {
                 up: s.up,
                 down: s.down,

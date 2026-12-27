@@ -21,6 +21,9 @@ class CapTexts {
   back: string = '返回';
   returnIcon: string = 'enter';
   returnLabel: string = '回车';
+  comma: string = ',';
+  period: string = '.';
+  punctuation: Record<string, string> = {};
 }
 
 class CapEnv {
@@ -60,17 +63,21 @@ export class CapBoard {
   }
 }
 
-/** [layout] built with [marks] (the door's, null for the layout's own); measured on [ctx]. Empty where it does not build.
+/** [layout] built with [marks] (the door's, null for the layout's own), its marks as [punctuation] has them typed; measured
+ *  on [ctx]. Empty where it does not build.
  *  [compact] (KeyboardRoom's) and [keyStyle] (keyStyle's JSON) as the keyboard's env has them. */
 export function capBoard(ctx: CanvasRenderingContext2D, theme: SceneTheme, layout: SceneLayout, marks: string | null,
-  number: boolean, width: number, height: number, density: number, dark: boolean, compact: boolean = false,
+  punctuation: Record<string, string>, number: boolean, width: number, height: number, density: number, dark: boolean, compact: boolean = false,
   keyStyle: string | null = null): CapBoard {
   const board = new CapBoard(width, height);
   try {
-    const own = marks ?? layout.marks({});
+    const own = marks ?? layout.marks(punctuation);
     const env = new CapEnv(width, height, density, dark, number ? 'full' : undefined,
       own === null ? undefined : JSON.parse(own) as Object);
     env.compact = compact;
+    env.texts.comma = punctuation[','] ?? ',';
+    env.texts.period = punctuation['.'] ?? '.';
+    env.texts.punctuation = punctuation;
     env.keyStyle = keyStyle === null ? undefined : JSON.parse(keyStyle) as Object;
     board.env = JSON.stringify(env);
     const scene = buildScene(theme, layout, board.env, new SceneMeasurer(),

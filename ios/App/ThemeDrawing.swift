@@ -1,6 +1,11 @@
 import Foundation
 import QuartzCore
 
+extension Shared {
+    /// What each punctuation key types under a Chinese input method, as the keyboard's 中英文标点 was left.
+    static var punctuation: [String: String] { punctuationMarks(config: container?.appendingPathComponent("config").path) }
+}
+
 /// A theme drawn in the app as the keyboard draws it: its engine, its painter, an iPhone's keys. Throws where the
 /// keyboard would fall back to the built-in theme.
 final class ThemeDrawing {
@@ -34,13 +39,17 @@ final class ThemeDrawing {
         painter.background = theme.colors()["background"] ?? 0
     }
 
-    private func env(shift: String, width: CGFloat = size.width) throws -> String {
+    /// The marks of 中英文标点 as built in: a preview's; [Shared.punctuation] the user's.
+    private static let marks = punctuationMarks(config: nil)
+
+    private func env(shift: String, width: CGFloat = size.width, marks: [String: String] = ThemeDrawing.marks) throws -> String {
         let env: [String: Any] = [
             "width": width * Self.density, "height": Self.size.height * Self.density, "density": Self.density,
             "dark": source.dark, "shift": shift, "input": ["langKey": true, "ime": "pinyin"],
             // as nothing set: a preview's keys are the app's
-            "marks": ["nineOne": nineOne(punctuation: [:], lists: "", scroll: "", english: false, field: "")],
-            "texts": ["imeName": "拼音", "back": "返回", "returnLabel": "换行", "returnIcon": "enter", "comma": "，", "period": "。"],
+            "marks": ["nineOne": nineOne(punctuation: marks, lists: "", scroll: "", english: false, field: "")],
+            "texts": ["imeName": "拼音", "back": "返回", "returnLabel": "换行", "returnIcon": "enter",
+                      "comma": marks[","] ?? ",", "period": marks["."] ?? ".", "punctuation": marks],
         ]
         return String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self)
     }
@@ -95,7 +104,7 @@ final class ThemeDrawing {
 
     /// The board [slotKey]'s key is on (`t9/5`), or [own], a user's layout's text, upright and [width] points wide.
     func keyboard(of slotKey: String, in own: String? = nil, width: CGFloat) throws -> (scene: Scene, env: String) {
-        let env = try env(shift: "none", width: width)
+        let env = try env(shift: "none", width: width, marks: Shared.punctuation)
         let layout: SceneLayout
         if let own {
             layout = userSceneLayout(text: own)
@@ -125,9 +134,11 @@ final class ThemeDrawing {
         if splits, let place = splitPlace(dock: Shared.settings?.string(forKey: SizeStyle.dockKey) ?? "",
                                           side: Shared.settings?.string(forKey: SizeStyle.wideSideKey) ?? "",
                                           showing: showing, lettersLast: false, width: Int32(width)) { width = Double(place.boardWidth) }
-        guard var env = try JSONSerialization.jsonObject(with: Data(try env(shift: "none", width: width).utf8)) as? [String: Any]
-        else { return [:] }
         let english = m.im == InputMethod.english
+        // English types its own
+        let punctuation = english ? [:] : Shared.punctuation
+        guard var env = try JSONSerialization.jsonObject(with: Data(try env(shift: "none", width: width, marks: punctuation).utf8)) as? [String: Any]
+        else { return [:] }
         let layout = m.text.map { userSceneLayout(text: $0) }
             ?? SceneLayout(layout: builtInLayoutText(id: m.board) ?? "", fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])
         let labelled = m.letters == "Text" && labels != "None"
@@ -146,9 +157,7 @@ final class ThemeDrawing {
         texts["imeName"] = InputMethod.name(m.im)
         // each name is one character: which one makes no difference to the room
         if labelled { texts["other"] = Dictionary(uniqueKeysWithValues: "abcdefghijklmnopqrstuvwxyz".map { ("root:\($0)", "国") }) }
-        if english { texts.merge(["comma": ",", "period": "."]) { $1 } }
         env["texts"] = texts
-        let punctuation = english ? [:] : [",": "，", ".": "。", "?": "？", "!": "！", ":": "：", ";": "；"]
         let ways = SwipeKeysView.ways(), store = Shared.settings
         let places = [settings.upAt, settings.downAt, store?.string(forKey: "swipe_left_position") ?? "Left",
                       store?.string(forKey: "swipe_right_position") ?? "Right"]

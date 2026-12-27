@@ -2914,6 +2914,8 @@ export interface BarSpot {
 export const barSpread: (row: number, cell: number, left: number, right: number, petStart: number, petEnd: number) => BarSpot[];
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
+/** What each punctuation key types under a Chinese input method, as the keyboard's 中英文标点 was left under [config]. */
+export const punctuationMarks: (config: string) => Record<string, string>;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;
@@ -3357,10 +3359,11 @@ export class SwipePageDoor {
   constructor(stored: SwipeStored, layouts: Record<string, string>, fragments: Record<string, string>, tabs?: SwipeLayoutTab[]);
   stored(): SwipeStored;
   tabs(): SwipeTab[];
-  /** The env's marks for a board's scene (board as a key's): the page's lists and swipes, variables at clock. */
-  marks(board: string, clock: number): string | null;
+  /** The env's marks for a board's scene (board as a key's): the page's lists and swipes, variables at clock, marks as
+   *  punctuation has them typed ({} in English). */
+  marks(board: string, clock: number, punctuation: Record<string, string>): string | null;
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
-  marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
+  marksTrying(board: string, clock: number, punctuation: Record<string, string>, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
   /** Whether the key's way is the user's, not the preset's. */
   isSet(slotKey: string, up: boolean): boolean;
   /** isSet of up, then down, as the key dialog holds them. */
@@ -3581,8 +3584,8 @@ export function addressSuffixEntry(email: boolean, typed: string): string | null
 
 /** A phone's letters of 2–9. */
 export function nineLettersStandard(): string[];
-/** What 1 shows with nothing typed, with key_lists and scroll_lists as stored; empty: ,.?!. */
-export function nineOne(lists: string, scroll: string): string[];
+/** What 1 shows with nothing typed, with key_lists and scroll_lists as stored, marks as punctuation has them typed; empty: ,.?!. */
+export function nineOne(punctuation: Record<string, string>, lists: string, scroll: string): string[];
 /** t9_letters with key digit's (its character code) letters typed: a–z, each once, at most five; none typed, a phone's. */
 export function nineLettersEdited(text: string, digit: number, typed: string): string;
 /** The letters a–z on no key. */

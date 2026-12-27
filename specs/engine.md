@@ -874,8 +874,8 @@ short pieces a line, not every piece of it.
   is swallowed with the code as it was, as every key ending the input is after an aux code, and any other such key
   commits the inner session's own first. What goes in for the user before something else (`event::COMMIT_FIRST`, the
   app's `commitAndReset` and `Typist::commit_first`; handwriting's first stroke alike, `InkOver::put_typed`) is the first
-  candidate, then the first of what it leaves to the end (双拼's U with nothing found under it goes in as
-  typed); after a pick of the start, strokes and tones that keep none of the rest are dropped alone and the picked text never is. The preedit is the inner one, a space, the strokes
+  candidate, then the first of what it leaves to the end (双拼's U or 全拼's u with nothing found under it goes
+  in as typed; space or a digit leaves the code there); after a pick of the start, strokes and tones that keep none of the rest are dropped alone and the picked text never is. The preedit is the inner one, a space, the strokes
   (`Strokes.shown`). `youmo-eval strokes <pinyin.data> <stroke.data> <set> [--first-char] [--scheme t9]
   [--tier low|medium|high --models <dir>]` times it (the first character typed by
   the sample's exact reading, samples without one left out, an untimed warm-up first): on

@@ -1341,35 +1341,6 @@ def py344(d):
     return f"「{x}」固定：guoxian {after[:2]}，guo'xi'an {split[:2]}"
 
 
-@case("PY-345", base="B0-设置", mutates=True)
-def py345(d):
-    words = script("13-words")
-    words.add_word(d, "油墨后")
-    # a hand-added word with homophones (幽默, 油墨 on youmo) is not kept; pinned, it is
-    words.add_word(d, "有膜")
-    d.open_page("text")
-    d.type("youmo")
-    if "有膜" not in _words(d.cands()):
-        raise Blocked(f"加了「有膜」后 youmo 的候选栏上没有它：{d.cands()}")
-    d.long_pick("有膜")
-    d.tap_text("固定首位", where="all", scroll=False, after=0.8)
-    d.bksp(5)
-    d.type("youmo")
-    pinned = _words(d.cands())
-    d.bksp(5)
-    d.type("youmohou")
-    c = _words(d.cands())
-    d.clear()
-    check(c[:1] == ["油墨后"] and pinned[:1] == ["有膜"], f"加了「油墨后」、固定「有膜」后 youmo {pinned[:3]}，youmohou {c[:4]}")
-    if len(c) < 2 or not c[1].startswith("有膜"):
-        # 油墨后 over the whole input overlaps the pin, and each sentence read you mo|hou
-        # settles to it (有膜 gives way), so no sentence with 有膜 is put in; pins whose words are not over the whole
-        # input (老师 + 过人 on laoshizhongguoren, 老师 + 到了 on laoshizhidaole) leave the list as read: the beam holds
-        # no sentence split as the second needs. The rule is asserted on fixture data (see the .md)
-        raise Blocked(f"真实数据造不出两个不重叠、本来第一只带一个的照用词：youmohou {c[:4]}")
-    return f"youmohou {c[:3]}"
-
-
 case("PY-372", needs="manual:删除固定过的词、撤销、重启后再打；规则由 Rust 的测试断言")(lambda d: None)
 
 

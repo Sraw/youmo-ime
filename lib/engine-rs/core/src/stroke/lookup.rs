@@ -244,7 +244,8 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
             return self.leave(vec![self.key], false);
         }
         let at = self.pager.at(index);
-        if at >= 0 { self.pick(at) } else { self.snapshot() }
+        // a key with nothing listed leaves the code; only `pick` lets it go in as typed
+        if at >= 0 && self.found.has(at, &*self.blocked) { self.pick(at) } else { self.snapshot() }
     }
 
     fn pick(&mut self, index: i32) -> Snapshot {

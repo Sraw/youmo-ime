@@ -156,20 +156,21 @@ def tbl11(d):
         d.type(",")
         d.clear()
         d.type("uiw")
-        d.cands()
+        # the open list leaves out what the bar shows
+        on_bar = "赣江公" in words(d.cands())
         expand(d)
         d.shot("kb", "u i w 展开的候选")
-        return in_grid(d, "赣江公")
+        return in_grid(d, "赣江公"), on_bar
 
-    whole = gan()
-    check(whole, "uiw 的候选里没有「赣江公」")
+    whole, _ = gan()
+    check(whole, "uiw 展开的候选里没有「赣江公」")
     d.hold(whole.c, 900)
     time.sleep(0.8)
     d.tap_text("删除", where="all", scroll=False, after=0.8)
     if d.screen().find(text="确定", where="all"):
         d.tap_text("确定", where="all", scroll=False, after=0.8)
     d.clear()
-    check(not gan(), "删掉后再打一遍，uiw 的候选里又有「赣江公」")
+    check(not any(gan()), "删掉后再打一遍，uiw 的候选里又有「赣江公」")
     d.clear()
     d.switch_im("拼音")
     d.type("liming")
