@@ -80,7 +80,7 @@ object Values {
     private val DP = Regex("(-?[0-9]+(\\.[0-9]+)?)dp|0")
     private val SP = Regex("([0-9]+(\\.[0-9]+)?)sp")
     private val PCT = Regex("([0-9]+(\\.[0-9]+)?)%")
-    // "system" is a name like any other: Kotlin/JS takes the first alternative that starts a match, so "system|…" refused "systemui"
+    // "system" is a name like any other: as an alternative of its own it would start a match of "systemui"
     private val FONT = Regex("[a-zA-Z][a-zA-Z0-9_-]{0,31}")
     private val IMAGE = Regex("image\\(([^,()]+), ?([0-9]{1,4}) ([0-9]{1,4}) ([0-9]{1,4}) ([0-9]{1,4})(?:, ?([1-8])x)?(?:, ?(.+))?\\)")
     private val PICTURE = Regex("picture(?:\\(([0-9]{1,2}(?:\\.[0-9]+)?)dp, ?([0-9]{1,3}(?:\\.[0-9]+)?)%(?:, ?(.+))?\\))?")
@@ -133,7 +133,7 @@ object Values {
         fun read(raw: String): List<ColorExpr>?
     }
 
-    // anchored: Kotlin/JS matches a whole value by the first alternative that starts one, so "ease" would end "ease-out"
+    // anchored: "ease" starts a match of "ease-out" too
     private fun form(pattern: String): Reserved = Regex("(?:$pattern)$").let { r -> Reserved { if (r.matches(it)) emptyList() else null } }
 
     /** Later-version properties: read where well-formed, ignored with a warning, so a newer app's theme still imports. */

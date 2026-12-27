@@ -588,7 +588,7 @@
     const pet = env.panel ? null : YoumoPet.placeIn(d.xml, FORMAT.limits.pet, {
       width: scene.width, bar: above, keys: scene.height, density: env.density, tall: (env.landscape ? Math.min(env.w, env.h) : Math.max(env.w, env.h)) - scene.height - above,
     });
-    const drawPet = pet && YoumoPet.resting(d, L, FORMAT.limits.pet, preview);
+    const drawPet = pet && YoumoPet.resting(d, E, L, FORMAT.limits.pet, preview);
     try {
       bar = barOf(m.ok ? m.measurer : null, drawPet ? pet.room : undefined);
       popup = popupOf(m.ok ? m.measurer : null);

@@ -14,9 +14,6 @@
   // dragged only standing above (tapped anywhere): elsewhere offered no row, one there already shown to be taken out
   const ABOVE_ONLY = ['drag'];
   const RESTING = ['idle', 'sleep'];
-  // PetMachine's: asleep this long after the last key, a looping sleep this many rounds before it stops
-  const SLEEP_MS = 30000;
-  const SLEEP_ROUNDS = 3;
   const ALIGNS = [['top-end', '右上'], ['top-start', '左上'], ['bottom-end', '右下'], ['bottom-start', '左下']];
   const SIDES = [['top-end', '右边'], ['top-start', '左边']];
   const PLACES = [['keyboard', '键盘的角上'], ['bar-end', '候选栏右边'], ['above', '站在键盘上面（探到 App 上）']];
@@ -64,21 +61,26 @@
     return { frames, columns, rows: Math.ceil(frames / Math.max(columns, 1)), fps, loop };
   }
 
-  /** What is wrong with [name]'s sheet [file] of [bytes] by PetLimits.check, in words, or null. */
-  function sheetProblem(L, lim, name, file, bytes, s) {
+  const stateFor = (s, lim) => ({ name: get(s, 'name'), ...numbers(s, lim) });
+
+  /** What is wrong with [name]'s sheet [file] of [bytes], as the app's PetLimits.check has it, in words, or null. */
+  function sheetProblem(E, L, lim, name, file, bytes, s) {
     const at = '宠物 ' + name + ' 的 ' + file;
     const r = panels.raster(L, bytes);
     if (!r) return at + ' 不是 PNG 或 WebP';
-    if (r.animated) return at + ' 是动图：帧图要是静态的，一帧一格排在一张图上';
-    if (bytes.length > lim.sheetBytes) return at + ' 有 ' + Math.ceil(bytes.length / 1024) + ' KB，最多 ' + lim.sheetBytes / 1024 + ' KB';
-    if (!r.size) return at + ' 不是 App 认得的图片';
-    const [w, h] = r.size;
-    const n = numbers(s, lim);
-    if (Math.max(w, h) > lim.sheetSide) return at + ' 是 ' + w + '×' + h + ' px，边长最多 ' + lim.sheetSide + ' px';
-    if (w % n.columns) return at + ' 宽 ' + w + ' px，不能分成 ' + n.columns + ' 列';
-    if (h % n.rows) return at + ' 高 ' + h + ' px，不能分成 ' + n.rows + ' 行';
-    if (Math.max(w / n.columns, h / n.rows) > lim.frameSide) return at + ' 每帧 ' + w / n.columns + '×' + h / n.rows + ' px，最多 ' + lim.frameSide + ' px';
-    return null;
+    const [width, height] = r.size || [0, 0];
+    const wrong = E.petSheet({ ...stateFor(s, lim), name }, width, height, bytes.length, !!r.animated);
+    if (!wrong) return null;
+    const [a, b] = wrong.args;
+    switch (wrong.id) {
+      case 'animated': return at + ' 是动图：帧图要是静态的，一帧一格排在一张图上';
+      case 'bytes': return at + ' 有 ' + Math.ceil(a / 1024) + ' KB，最多 ' + lim.sheetBytes / 1024 + ' KB';
+      case 'side': return at + ' 是 ' + a + '×' + b + ' px，边长最多 ' + lim.sheetSide + ' px';
+      case 'columns': return at + ' 宽 ' + a + ' px，不能分成 ' + b + ' 列';
+      case 'rows': return at + ' 高 ' + a + ' px，不能分成 ' + b + ' 行';
+      case 'frame': return at + ' 每帧 ' + a + '×' + b + ' px，最多 ' + lim.frameSide + ' px';
+      default: return at + ' 不是 App 认得的图片';
+    }
   }
 
   // the [frames, columns] a [w] × [h] sheet most likely holds: a row of square frames, a column of them, a grid of
@@ -97,46 +99,10 @@
   }
 
   /**
-   * What the keyboard shows [ms] after one key that plays [name], none after it (PetMachine's rules): `{state, frame,
-   * next}`, next the ms its frame next changes, null where it never does.
-   */
-  function showing(pet, lim, name, ms) {
-    const has = (x) => !!stateOf(pet, x);
-    const n = (x) => numbers(stateOf(pet, x), lim);
-    let state = has(name) ? name : 'idle';
-    let start = 0;
-    let held = false;
-    const sleepAt = () => (has('sleep') && state !== 'sleep' ? SLEEP_MS : Infinity);
-    const boundary = (k) => start + Math.ceil((k * 1000) / n(state).fps);
-    const end = () => {
-      const s = n(state);
-      if (held || state === 'idle') return Infinity;
-      if (state === 'sleep') return boundary(s.frames * (s.loop ? SLEEP_ROUNDS : 1));
-      return state === 'wake' || !s.loop ? boundary(s.frames) : Infinity;
-    };
-    for (;;) {
-      const e = end();
-      const asleep = sleepAt();
-      if (asleep <= ms && asleep <= e) {
-        [state, start, held] = ['sleep', asleep, false];
-        continue;
-      }
-      if (e > ms) break;
-      if (state === 'sleep') held = true;
-      else [state, start] = ['idle', e];
-    }
-    const s = n(state);
-    const k = Math.floor(((ms - start) * s.fps) / 1000);
-    const turns = !held && (s.frames > 1 || end() !== Infinity);
-    const next = Math.min(turns ? boundary(k + 1) : Infinity, sleepAt());
-    return { state, frame: held ? s.frames - 1 : k % s.frames, next: next === Infinity ? null : next };
-  }
-
-  /**
    * The sheets of the pet the app reads, held to PetLimits as the app's import holds them (PetFiles): a file missing
    * or wrong refuses the pack. A <pet> the engine leaves out ([read]'s warning) the app copies nothing of, so no error.
    */
-  function petProblems(L, lim, read0, d) {
+  function petProblems(E, L, lim, read0, d) {
     const pet = read(d.xml);
     if (!pet || !lim || (read0.warnings || []).some((w) => /^<pet> left out/.test(w.message))) return [];
     const out = [];
@@ -145,7 +111,7 @@
       const file = get(s, 'sheet');
       if (!NAMES.includes(name) || !file) continue;
       const bytes = d.files[file];
-      const why = bytes ? sheetProblem(L, lim, name, file, bytes, s) : '缺少文件 ' + file;
+      const why = bytes ? sheetProblem(E, L, lim, name, file, bytes, s) : '缺少文件 ' + file;
       if (why) out.push({ level: 'error', line: 0, message: why });
     }
     return out;
@@ -190,7 +156,7 @@
      * made where it has none; its frames and columns guessed from the sheet's size, a state's own kept where they
      * still cut it into square frames or the sheet is the size of the one it replaces. Throws why where the app refuses it.
      */
-    setSheet(d, L, lim, name, file, bytes) {
+    setSheet(d, E, L, lim, name, file, bytes) {
       const r = panels.raster(L, bytes);
       if (!r || !r.size) throw new Error(file + ' 不是 PNG 或 WebP');
       if (r.animated) throw new Error(file + ' 是动图：帧图要是静态的，一帧一格排在一张图上');
@@ -203,7 +169,7 @@
       const [w, h] = r.size;
       const base = old ? put(old, 'sheet', kept) : [['name', name], ['sheet', kept]];
       const counted = ([f, c]) => put(put(base, 'frames', f), 'columns', c);
-      const fits = (s) => !sheetProblem(L, lim, name, kept, bytes, s);
+      const fits = (s) => !sheetProblem(E, L, lim, name, kept, bytes, s);
       const square = (s) => { const n = numbers(s, lim); return w / n.columns === h / n.rows; };
       const was = old && d.files[get(old, 'sheet')] && panels.raster(L, d.files[get(old, 'sheet')]);
       const sameSize = !!(was && was.size && was.size[0] === w && was.size[1] === h);
@@ -211,7 +177,7 @@
       const state = tries.find(fits);
       if (!state) {
         const row = Math.min(w / h, lim.frames);
-        throw new Error(sheetProblem(L, lim, name, kept, bytes, old ? base : counted(w % h === 0 ? [row, row] : [1, 1])));
+        throw new Error(sheetProblem(E, L, lim, name, kept, bytes, old ? base : counted(w % h === 0 ? [row, row] : [1, 1])));
       }
       files[kept] = bytes;
       const states = old ? pet.states.map((s) => (s === old ? state : s)) : pet.states.concat([state]);
@@ -292,12 +258,14 @@
       sheets[x] = bytes ? await bitmap(api.lib, lim, bytes) : null;
     }));
     if (mine !== run || !sheets[name]) return;
+    const states = pet.states.filter((s) => NAMES.includes(get(s, 'name'))).map((s) => stateFor(s, lim));
     const t0 = Date.now();
     const step = () => {
       // the tab drawn anew: nothing shows this canvas; the theme changed: its new still is drawn, not this one's cut
       if (mine !== run || !canvas.isConnected || api.doc() !== d) return;
       const ms = Date.now() - t0;
-      const at = showing(pet, lim, name, ms);
+      const at = api.engine.petFrame(states, name, ms);
+      if (!at) return;
       if (sheets[at.state]) draw(canvas, sheets[at.state], numbers(stateOf(pet, at.state), lim), at.frame);
       playing = at.next == null ? null : setTimeout(step, at.next - ms);
     };
@@ -341,11 +309,11 @@
   // the resting pet's sheet, decoded or being so
   let still = { bytes: null, bmp: null };
   /** [d]'s pet at rest drawn by the `(ctx, box)` answered; null where it has none yet ([again] once it is decoded). */
-  function resting(d, L, lim, again) {
+  function resting(d, E, L, lim, again) {
     const pet = read(d.xml);
     const idle = pet && stateOf(pet, 'idle');
     const bytes = idle && d.files[get(idle, 'sheet')];
-    if (!bytes || sheetProblem(L, lim, 'idle', get(idle, 'sheet'), bytes, idle)) return null;
+    if (!bytes || sheetProblem(E, L, lim, 'idle', get(idle, 'sheet'), bytes, idle)) return null;
     if (still.bytes !== bytes) {
       const mine = still = { bytes, bmp: null };
       bitmap(L, lim, bytes).then((b) => { if (still === mine && b) { mine.bmp = b; again(); } });
@@ -354,7 +322,7 @@
     return bmp && ((c, box) => drawIn(c, bmp, numbers(idle, lim), 0, box.left, box.top, box.side, box.feet));
   }
 
-  root.YoumoPet = { placeIn, resting, petProblems, numbers, sheetProblem, showing, play, stop, release };
+  root.YoumoPet = { placeIn, resting, petProblems, numbers, play, stop, release };
 
   function render(el, api) {
     const { h, row, select, number } = panels.ui;
@@ -372,7 +340,7 @@
       const f = await api.pickFile('.png,.webp,image/png,image/webp');
       if (!f) return;
       const picked = new Uint8Array(f.bytes);
-      apply((x) => ops.setSheet(x, api.lib, lim, name, f.name, picked));
+      apply((x) => ops.setSheet(x, api.engine, api.lib, lim, name, f.name, picked));
     };
     if (!pet) {
       el.append(row('平时', h('button', { type: 'button', textContent: '选帧图…', on: { click: () => pick('idle') } })));
@@ -402,7 +370,7 @@
     const idleSheet = idle && d.files[get(idle, 'sheet')];
     // the canvas in the page: an earlier draw's stays there when the tab is only brought up to date
     if (idleSheet) bitmap(api.lib, lim, idleSheet).then((b) => b && decoded.has(idleSheet) && draw(canvas.isConnected ? canvas : document.querySelector('#tab-pet canvas.pet-preview') || canvas, b, numbers(idle, lim), 0));
-    const problems = petProblems(api.lib, lim, { warnings: [] }, d);
+    const problems = petProblems(api.engine, api.lib, lim, { warnings: [] }, d);
     for (const [name, label] of STATES) {
       const s = stateOf(pet, name);
       const aboveOnly = place !== 'above' && ABOVE_ONLY.includes(name);

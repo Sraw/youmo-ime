@@ -25,7 +25,7 @@ class Writer {
   opt(v, write) { this.bool(v != null); if (v != null) write(v); return this; }
   list(items, write) { this.i32(items.length); items.forEach(write); return this; }
   map(entries) { return this.list(entries, ([k, v]) => this.text(k).text(v)); }
-  done() { return this.bytes.slice(0, this.at); }
+  written() { return this.bytes.subarray(0, this.at); }
 }
 
 const UTF8 = new TextEncoder();

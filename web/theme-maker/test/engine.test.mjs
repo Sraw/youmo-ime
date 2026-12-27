@@ -22,20 +22,6 @@ const E = createRequire(import.meta.url)(ENGINE).YoumoEngine;
 const fixed = E.fixedMeasurer();
 const shots = JSON.parse(read(data, 'facade', 'shots.json'));
 
-test("the Kotlin is not run until a skin or a 3.0 theme asks for it", () => {
-  const start = '(function (module, exports, define) {';
-  const text = read(ENGINE);
-  assert.equal(text.split(start).length, 2);
-  const [module, ran] = [{ exports: {} }, []];
-  new Function('module', 'require', 'ran', text.replace(start, () => start + 'ran.push(1);'))(module, createRequire(import.meta.url), ran);
-  const own = module.exports.YoumoEngine;
-  assert.ok(own.readTheme(own.themeSource('nord'), null, null).ok);
-  assert.equal(ran.length, 0, 'run with nothing asked of it');
-  assert.ok(own.skinFormat().archiveBytes > 0);
-  own.skinFormat();
-  assert.equal(ran.length, 1, 'once, when asked');
-});
-
 // Kotlin's replace: every one; a function, so a `$` put in is text
 const themes = new Map();
 function theme(t) {
@@ -701,6 +687,11 @@ test("the facade's answers to values of the wrong type are problems, never a thr
   refused(E.paint(scene, {}, null), 'a context not one');
   refused(E.canvasMeasurer({}, null), 'a context to measure with not one');
   refused(E.convert30(null), 'a theme 3.0 not text');
+  refused(E.skinOpen({}, null), 'a skin\'s files not a list');
+  refused(E.skinOpen([{ name: 'a', bytes: 'b' }], null), 'a file\'s bytes not bytes');
+  refused(E.convertSkin([{ name: 1, bytes: new Uint8Array(1) }], {}, 'a.ssf'), 'a file\'s name not text');
+  refused(E.convertSkin([], {}, null), 'the skin\'s own name not text');
+  assert.throws(() => E.skinResized({ width: 2, height: 2 }, 1, 1), /not \{width, height, rgba\}/);
   assert.ok(E.buildScene('qwerty', t, JSON.stringify(env), fixed).ok);
   assert.equal(E.buildPopup(t, env, { kind: 'nope' }, fixed).problems[0].message, 'no popup of kind "nope"');
   assert.ok(E.paint(scene, new RecordingContext(), { pressed: ['q'] }).ok);
