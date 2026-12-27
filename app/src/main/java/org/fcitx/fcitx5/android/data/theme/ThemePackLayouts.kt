@@ -29,8 +29,6 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
 
     override val key: String get() = "$PREFIX${pack.file}@${pack.stamp}"
 
-    override fun text(id: String): String? = read(File(pack.dir, ThemePackFiles.LAYOUTS), id)
-
     /** Held to what the app's [id] must have to be typed on; its held and swiped actions are the app keys' (主题只管外观). */
     override fun drawn(id: String): Answer<LayoutDrawn>? = drawn(File(pack.dir, ThemePackFiles.LAYOUTS), id)
 

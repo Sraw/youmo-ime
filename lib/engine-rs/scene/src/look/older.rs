@@ -19,8 +19,8 @@ pub enum Refused {
     Json,
     /// Kotlin `UnknownVersion`: a later build's file, or no version of ours.
     Version(String),
-    /// A field an older version has to have is not there or not what it is to be.
-    Older,
+    /// A field an older version has to have is not there, by its name, or not what it is to be.
+    Older(Option<&'static str>),
     /// [reader]'s, without lines: they are not the file's (Kotlin reads the text rewritten).
     Look(Vec<String>),
 }
@@ -59,18 +59,18 @@ impl Element {
     fn content(&self) -> Result<&Units, Refused> {
         match self {
             Element::Quoted(s) | Element::Bare(s) => Ok(s),
-            _ => Err(Refused::Older),
+            _ => Err(Refused::Older(None)),
         }
     }
 
     fn int(&self) -> Result<i32, Refused> {
-        number(self.content()?).and_then(|n| n.try_into().ok()).ok_or(Refused::Older)
+        number(self.content()?).and_then(|n| n.try_into().ok()).ok_or(Refused::Older(None))
     }
 
     fn bool(&self) -> Result<bool, Refused> {
         // Kotlin's ignoreCase compares capitals, and ſ has S's
         let word = encoded(self.content()?).replace('ſ', "s").to_ascii_lowercase();
-        word.parse().map_err(|_| Refused::Older)
+        word.parse().map_err(|_| Refused::Older(None))
     }
 
     fn write(&self, out: &mut Units) {
@@ -105,7 +105,7 @@ impl Element {
 }
 
 fn file(root: Element) -> Result<(ThemeLookFile, bool), Refused> {
-    let Element::Object(mut members) = root else { return Err(Refused::Older) };
+    let Element::Object(mut members) = root else { return Err(Refused::Older(None)) };
     let version = match find(&members, "version") {
         Some(v) => encoded(v.content()?),
         None => "1.0".into(),
@@ -134,18 +134,28 @@ const POPUP_LIGHT: i32 = 0xffee_eeee_u32 as i32;
 
 /// Kotlin's `strategies` in one: a colour a later version added is what was drawn in its place before.
 fn older(members: &[(Units, Element)], version: &str) -> Result<ThemeLookFile, Refused> {
-    let get = |name: &str| find(members, name).ok_or(Refused::Older);
-    let dark = get("isDark")?.bool()?;
+    let get = |name: &'static str| find(members, name).ok_or(Refused::Older(Some(name)));
     let picture = find(members, "backgroundImage");
+    let pictured = picture.is_some_and(|p| !matches!(p, Element::Bare(w) if is(w, "null")));
+    // the first one missing is told of, in the order Kotlin's steps asked for them
+    let first: &[&'static str] = match version {
+        "1.0" if pictured => {
+            &["isDark", "keyTextColor", "accentKeyBackgroundColor", "accentKeyTextColor", "altKeyTextColor"]
+        }
+        "1.0" => &["barColor", "keyTextColor", "accentKeyBackgroundColor", "accentKeyTextColor", "altKeyTextColor"],
+        "2.0" => &["keyTextColor", "altKeyTextColor"],
+        _ => &[],
+    };
+    for name in first {
+        get(name)?;
+    }
     let mut palette = Palette([0; COLORS.len()]);
     for (at, (name, _)) in COLORS.iter().enumerate() {
         let from = match (*name, version) {
             ("candidateTextColor" | "candidateLabelColor", "1.0" | "2.0") => "keyTextColor",
             ("candidateCommentColor", "1.0" | "2.0") => "altKeyTextColor",
-            ("popupBackgroundColor", "1.0")
-                if picture.is_some_and(|p| !matches!(p, Element::Bare(w) if is(w, "null"))) =>
-            {
-                palette.0[at] = if dark { POPUP_DARK } else { POPUP_LIGHT };
+            ("popupBackgroundColor", "1.0") if pictured => {
+                palette.0[at] = if get("isDark")?.bool()? { POPUP_DARK } else { POPUP_LIGHT };
                 continue;
             }
             ("popupBackgroundColor", "1.0") => "barColor",
@@ -159,12 +169,13 @@ fn older(members: &[(Units, Element)], version: &str) -> Result<ThemeLookFile, R
         palette.0[at] = get(from)?.int()?;
     }
     let picture = if let Some(Element::Object(image)) = picture { Some(cut(image)?) } else { None };
-    Ok(ThemeLookFile { name: get("name")?.content()?.clone(), dark, look: default_look(palette, picture) })
+    let name = get("name")?.content()?.clone();
+    Ok(ThemeLookFile { name, dark: get("isDark")?.bool()?, look: default_look(palette, picture) })
 }
 
 fn cut(image: &[(Units, Element)]) -> Result<Picture, Refused> {
     let int = |from: &[(Units, Element)], name: &str, none| find(from, name).map_or(Ok(none), Element::int);
-    let path = |name: &str| find(image, name).ok_or(Refused::Older)?.content().cloned();
+    let path = |name: &'static str| find(image, name).ok_or(Refused::Older(Some(name)))?.content().cloned();
     let rect = match find(image, "cropRect") {
         Some(Element::Object(r)) => Some(Box4 {
             left: int(r, "left", -1)?,
@@ -175,8 +186,9 @@ fn cut(image: &[(Units, Element)]) -> Result<Picture, Refused> {
         _ => None,
     };
     let turn = int(image, "cropRotation", 0)?;
-    let portrait = Crop::new(path("croppedFilePath")?, rect, turn).map_err(|_| Refused::Older)?;
-    Picture::new(path("srcFilePath")?, portrait, None, int(image, "brightness", 70)?, 0).map_err(|_| Refused::Older)
+    let src = path("srcFilePath")?;
+    let portrait = Crop::new(path("croppedFilePath")?, rect, turn).map_err(|_| Refused::Older(None))?;
+    Picture::new(src, portrait, None, int(image, "brightness", 70)?, 0).map_err(|_| Refused::Older(None))
 }
 
 /// kotlinx's `consumeNumericLiteralFully` over a value's text: a whole number, in quotes of its own or not, its exponent

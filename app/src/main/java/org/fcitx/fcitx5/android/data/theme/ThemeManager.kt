@@ -29,6 +29,8 @@ import org.fcitx.fcitx5.android.utils.snapshot
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 import java.io.IOException
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 object ThemeManager {
 
@@ -95,6 +97,8 @@ object ThemeManager {
      * slot was renamed.
      */
     private fun finishReplacements(atStart: Boolean = false): Boolean {
+        // nothing is listed: not for want of the pack or the theme
+        if (!SceneFiles.loaded) return false
         val recorded = runCatching { ThemeFilesManager.replacing() }.getOrElse {
             Timber.w(it, "Themes replaced by packs not read")
             return false
@@ -144,7 +148,7 @@ object ThemeManager {
     private var crashConsulted = false
 
     private fun packsListed() {
-        if (crashConsulted || !ThemeFilesManager.writable) return
+        if (crashConsulted || !ThemeFilesManager.writable || !SceneFiles.loaded) return
         crashConsulted = true
         PackDrawGuard.crashed()?.let(::packCrashed)
     }
@@ -167,6 +171,7 @@ object ThemeManager {
     /** A user theme named as a built-in (`monokai`) is resaved under a UUID; then 0.5's names migrated. Whether a setting changed. */
     @VisibleForTesting
     internal fun listCustomThemes(prefs: ThemePrefs): Pair<List<Theme.Custom>, Boolean> {
+        if (!SceneFiles.loaded) return emptyList<Theme.Custom>() to false
         var changed = false
         val themes = ThemeFilesManager.moveClashing(
             ThemeFilesManager.listThemes(prefs.legacyLook()),
@@ -306,6 +311,9 @@ object ThemeManager {
         if (refuseIfNotSettled()) return false
         try {
             ThemeFilesManager.saveThemeFiles(theme)
+        } catch (e: EngineNotLoaded) {
+            appContext.toast(e.localizedMessage, Toast.LENGTH_LONG)
+            return false
         } catch (e: IOException) {
             // a full disk: file and list as they were; the message is an app-files path, so the user is told in words
             Timber.w(e, "Theme ${theme.name} not saved")
@@ -459,9 +467,9 @@ object ThemeManager {
         }
     }
 
-    // not while unsettled or an older theme is unsaved
+    // not while unsettled or an older theme is unsaved, nor where the user's themes are not read
     private fun settleKeyStyle() {
-        if (!ThemeFilesManager.writable || ThemeFilesManager.rewriteFailed) return
+        if (!ThemeFilesManager.writable || ThemeFilesManager.rewriteFailed || !SceneFiles.loaded) return
         val slots = listOf(prefs.normalModeTheme, prefs.lightModeTheme, prefs.darkModeTheme).map { p ->
             ThemeLookMigration.Slot(get = p::getValue, set = { p.setValue(it) })
         }

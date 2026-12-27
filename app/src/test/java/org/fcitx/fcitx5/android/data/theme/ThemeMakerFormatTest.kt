@@ -142,7 +142,7 @@ class ThemeMakerFormatTest {
     fun theTypesAreWhatTheAppReadsAndWrites() {
         val seen = HashSet<String>()
         for (theme in looks()) {
-            val file = Json.parseToJsonElement(Json.encodeToString(CustomThemeSerializer, theme)).jsonObject
+            val file = Json.parseToJsonElement(CustomThemeSerializer.write(theme)).jsonObject
             assertEquals("version", file.keys.first())
             walk(JsonObject(file - "version"), "ThemeFile", theme.name, seen)
             assertTrue(read(file) is Parsed.Ok)
@@ -229,7 +229,7 @@ class ThemeMakerFormatTest {
                 BuiltinThemeFiles.LEGACY.keys + BuiltinThemeFiles.RETIRED.keys + ThemeManager.BuiltinPackNames.sorted()
             put("builtinNames", JsonArray(clash.distinct().map(::JsonPrimitive)))
             put("defaults", buildJsonObject {
-                val defaults = Json.parseToJsonElement(Json.encodeToString(CustomThemeSerializer, defaultsTheme)).jsonObject
+                val defaults = Json.parseToJsonElement(CustomThemeSerializer.write(defaultsTheme)).jsonObject
                 put("keys", defaults.getValue("keys"))
                 put("text", defaults.getValue("text"))
             })
@@ -277,7 +277,7 @@ class ThemeMakerFormatTest {
 
     private val fromWeb get() = ThemeMakerTestdata.file("from-web.theme").readBytes()
 
-    private val themeJson get() = Json.decodeFromString(CustomThemeSerializer, ThemeMakerTestdata.file("theme.json").readText())
+    private val themeJson get() = CustomThemeSerializer.read(ThemeMakerTestdata.file("theme.json").readText()).first
 
     @Test
     fun whatThePageExportsImportsAsTheThemeItMade() {
@@ -287,7 +287,7 @@ class ThemeMakerFormatTest {
         assertEquals(themeJson, theme.copy(look = theme.look.mapFiles { File(it).name }))
         val zip = entries(fromWeb)
         // the page writes the file as the app does, to the byte
-        assertEquals(Json.encodeToString(CustomThemeSerializer, themeJson), zip.getValue("full.json").decodeToString())
+        assertEquals(CustomThemeSerializer.write(themeJson), zip.getValue("full.json").decodeToString())
         for (path in theme.look.files()) assertArrayEquals(path, zip.getValue(File(path).name), File(path).readBytes())
         assertEquals(theme.look.files().map { File(it).name }.toSet() + "full.json", zip.keys)
     }

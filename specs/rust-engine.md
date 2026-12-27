@@ -630,8 +630,7 @@ function itself 7–300 ns.
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
   `skin_door` (UniFFI) converts a skin for the app on a thread of its own that asks through a queue (specs/app.md).
   `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
-  `ask` of a question's number, its arguments' bytes and a file's; the app asks those of layouts, not yet those of themes and
-  looks): a layout read, checked, made ready to draw
+  `ask` of a question's number, its arguments' bytes and a file's; the app asks all but the skins', whose looks Kotlin still makes): a layout read, checked, made ready to draw
   (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`; a user's that is
   refused as it would be drawn, which the list of layouts shows), its rows and its
   thumbnail; a pack's layouts converted; a theme read, asked for its later builds and for the keys it leaves blank; 3.0's
@@ -649,8 +648,8 @@ function itself 7–300 ns.
   `VoiceListener` is its executor: it pushes on one thread, does the model ops (`VoiceModels`; the device's
   `DeviceVoiceModels`, the JVM tests' `FakeRecognizer`) and hands the UI's ops to `VoiceSession` on the main thread.
   `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their
-  scenes (engine-binding's `RustScenes`; `RustPopups` the popups'; `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
-  the building thread (a pack's theme as read, with its directory for the paths `ThemePackFiles.drawn` gives its files;
+  scenes (engine-binding's `RustScenes`; `RustPopups` the popups'; `RustScenesTest`): a theme and a layout handed over once each, the theme as its file's text (`Theme.source`), and read on
+  the building thread (a pack's theme with its directory, for the paths `ThemePackFiles.drawn` gives its files;
   a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts; one the platform drops on that thread goes at once, a theme drawn being about 1 MB. Android's are dropped by the cleaner, on another, where they stay till later ones push them out), the env as `EnvJson` (the last one read kept too, by its whole text and whether a pack is drawn: every key's bubble asks of the board's), text sizes told in
   batches: a build that met a text `SceneMeasurer` does not know answers the ones it lacked, which Kotlin measures and
   tells before building again (two builds on a new measurer for most boards, ten for the split emoji panel, one
@@ -852,15 +851,15 @@ function itself 7–300 ns.
   show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
   the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
   (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).
-  - `look/`: a theme 3.0 (the json before theme.xml), which nothing calls yet: Android's and the page's are still
+  - `look/`: a theme 3.0 (the json before theme.xml), Android's; the page's is still
     Kotlin's. `reader` reads its json strictly (`ThemeLookReader`), `writer` writes it (`write` as `ThemeLookWriter`,
     `saved` as Android's file has it, which differs only in how control characters are escaped), `theme` makes it a theme 4.0
-    (`LookTheme`), `older` reads a file as Android does (`CustomThemeSerializer`: kotlinx's looser JSON, 1.0–2.1
+    (`LookTheme`), `older` reads a file as Android does (kotlinx's looser JSON, 1.0–2.1
     brought to 3.0) and says why not in four kinds, no sentence. Names stay UTF-16 until written: JSON can name half a
     surrogate pair, which tells two keys apart in Kotlin and is `?` in its files. Limits: a 3.0 file's are Kotlin's
     (1,000,000 characters, 32 deep, a string 4,096, `Keys::MAX_OVERRIDES` or the caller's); `older` takes 4,000,000
     characters before its white space goes, where Kotlin has only its memory, and 400 deep as kotlinx does.
-    A change to a rule here changes Kotlin's (`scene/look/`, `CustomThemeSerializer`) with it, and the golden of specs/testing.md.
+    A change to a rule here changes Kotlin's (`scene/look/`) with it, and the golden of specs/testing.md.
 - `eval` (`youmo-eval`): the measurements: typing the sets on each keyboard, the learning, voice's, the releases' reports
   (its usage lists the commands; lib/ime-eval holds the sets and scripts).
 - `dict` (`youmo-dict`): the engine data's compilers, which the app's build runs.

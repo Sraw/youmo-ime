@@ -113,7 +113,7 @@ class SceneBoard(
     private fun envOf(look: ThemeLook, layout: SceneLayout, width: Int, height: Int, keyStyle: KeyStyleOver?): Env =
         SceneTrace.section("env") { env(look, layout, width, height).copy(board = layout.id, base = layout.stylesOf, keyStyle = keyStyle) }
 
-    private fun scene(layout: SceneLayout, sceneTheme: SceneTheme, measurer: TextMeasurer, env: Env, pack: Pair<SceneTheme, String>?): Scene? {
+    private fun scene(layout: SceneLayout, sceneTheme: SceneTheme, measurer: TextMeasurer, env: Env, pack: String?): Scene? {
         // the same values make the same scene: asked again for nothing that shows, it is the last one
         scenesKept.lastOrNull { it.theme === sceneTheme && it.layout === layout && it.measurer === measurer && it.env == env }?.let { return it.scene }
         scenesMade++

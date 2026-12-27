@@ -112,9 +112,6 @@ object CustomKeyboards {
         lister.submit {}.get(LISTED_WAIT_S, TimeUnit.SECONDS)
     }
 
-    /** Null where there is none or it does not read. */
-    fun text(id: String): String? = fileOf(id)?.takeIf { it.isFile }?.let(CustomLayouts::text)
-
     // null for an id no file can have (a restored or hand-edited pref: fileName would throw, on the fcitx thread too)
     private fun fileOf(id: String): File? =
         id.takeIf(CustomLayoutFiles::validId)?.let { File(dir(), CustomLayoutFiles.fileName(it)) }

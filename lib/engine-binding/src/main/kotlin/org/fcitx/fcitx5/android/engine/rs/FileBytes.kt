@@ -120,7 +120,7 @@ internal class FileIn(bytes: ByteArray) {
 
     fun problems(): List<Problem> = list { Problem(int(), text()) }
 
-    private companion object {
+    companion object {
         const val FORMAT = 1
     }
 }

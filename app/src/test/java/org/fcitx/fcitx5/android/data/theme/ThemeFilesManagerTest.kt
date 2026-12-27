@@ -76,8 +76,8 @@ private val DERIVED = setOf("keyBorderColor", "keyHintColor", "toolbarIconColor"
 
 // the 2.1 json of [json]'s theme: listing saves it again as current
 private fun older(json: String): String {
-    val theme = Json.decodeFromString(CustomThemeSerializer, json)
-    val colours = Json.parseToJsonElement(Json.encodeToString(CustomThemeSerializer, theme)).jsonObject
+    val theme = CustomThemeSerializer.read(json).first
+    val colours = Json.parseToJsonElement(CustomThemeSerializer.write(theme)).jsonObject
         .getValue("palette").jsonObject
     return buildJsonObject {
         put("version", "2.1")
@@ -122,7 +122,7 @@ class ThemeFilesManagerTest {
     private val real = ThemeFilesManager.probe
 
     private fun theme(name: String, cropped: String, src: String) =
-        Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomBackground(name, cropped, src))
+        CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomBackground(name, cropped, src))
 
     private fun zip(vararg entries: Pair<String, String>) = zipOf(*entries).inputStream()
 
@@ -134,7 +134,7 @@ class ThemeFilesManagerTest {
 
     @Test
     fun aThemeNamedLikeAPathIsRefused() {
-        val json = Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomNoBackground("../x"))
+        val json = CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomNoBackground("../x"))
         assertTrue(ThemeFilesManager.importTheme(zip("x.json" to json)).isFailure)
         assertFalse(File(dir.parentFile, "x.json").exists())
     }
@@ -204,7 +204,7 @@ class ThemeFilesManagerTest {
             "s", File(dir, "s-cropped.png").apply { writeText("") }.path, File(dir, "s-src").apply { writeText("") }.path
         )
         ThemeFilesManager.saveThemeFiles(theme)
-        val saved = Json.decodeFromString(CustomThemeSerializer, File(dir, "s.json").readText()).backgroundImage!!
+        val saved = CustomThemeSerializer.read(File(dir, "s.json").readText()).first.backgroundImage!!
         assertEquals("s-cropped.png" to "s-src", saved.croppedFilePath to saved.srcFilePath)
         assertEquals(listOf(theme), ThemeFilesManager.listThemes())
     }
@@ -225,7 +225,7 @@ class ThemeFilesManagerTest {
     @Test
     fun themesSavedAgainByAMigrationKeepTheirOrder() {
         for ((name, modified) in listOf("a" to 1_000_000_000_000, "b" to 2_000_000_000_000)) {
-            val json = Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomNoBackground(name))
+            val json = CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomNoBackground(name))
             File(dir, "$name.json").apply { writeText(older(json)) }.setLastModified(modified)
         }
         assertEquals(listOf("b", "a"), ThemeFilesManager.listThemes().map { it.name })
@@ -263,8 +263,8 @@ class ThemeFilesManagerTest {
             assertFalse(ThemeManager.saveTheme(theme))
             assertFalse(ThemeManager.deleteTheme(theme.name))
             assertEquals(before, ThemeManager.getAllThemes().map { it.name })
-            assertTrue(ThemeFilesManager.importTheme(zip("t.json" to Json.encodeToString(CustomThemeSerializer, theme))).isFailure)
-            val json = older(Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomNoBackground("o")))
+            assertTrue(ThemeFilesManager.importTheme(zip("t.json" to CustomThemeSerializer.write(theme))).isFailure)
+            val json = older(CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomNoBackground("o")))
             val file = File(HostConfigDir.inUse(ConfigHome.THEME).dir.apply { mkdirs() }, "o.json").apply { writeText(json) }
             assertEquals(listOf("o"), ThemeFilesManager.listThemes().map { it.name })
             assertEquals(json, file.readText())
@@ -296,7 +296,7 @@ class ThemeFilesManagerTest {
         "$name-fn.png" to "32x32", "$name-font.ttf" to "font",
     )
 
-    private fun json(theme: Theme.Custom) = Json.encodeToString(CustomThemeSerializer, theme)
+    private fun json(theme: Theme.Custom) = CustomThemeSerializer.write(theme)
 
     // deleting a theme must not delete a file another theme names too
     @Test

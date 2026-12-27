@@ -1169,8 +1169,8 @@
   2. 导入 `uat-k17-no-m.layout`，看确认框，用在 **拼音**；到测试页看键盘，按 BN IO HJK A IO 打。
   3. 导入 `uat-symbols-no-grid.layout`，问「现在就用作符号面板吗？」时点 **用**；到测试页打几个字，点 **符**，点 ⌫，再点「回去」。
 - **预期**：
-  1. 确认框只有一条提醒「没有数字键 0」，没有错误；导入后键盘就是这块：右列没有 0，回车占两行。64426 的候选第一个是「你好」，点了上屏；点回车下半换行；123 的数字键盘有 0，打得出 0。
-  2. 确认框只提醒「没有字母 m（密码框里也用这块键盘）」；键盘画的是这块 17 键（第 3 行 M 的地方空着），不是自带的 18 键；「你好」在前三个候选里。
+  1. 确认框有两条提醒「没有数字键 0」「缺 ;、,、. 键，二笔不能用」，没有错误；导入后键盘就是这块：右列没有 0，回车占两行。64426 的候选第一个是「你好」，点了上屏；点回车下半换行；123 的数字键盘有 0，打得出 0。
+  2. 确认框提醒「没有字母 m（密码框里也用这块键盘）」「缺 M 键，码表不能用」；键盘画的是这块 17 键（第 3 行 M 的地方空着），不是自带的 18 键；「你好」在前三个候选里。
   3. 确认框只提醒「没有符号格子的位置：没有符号可选」；面板上分类栏在，格子那块空着，什么都不盖在键上；⌫ 删掉一个字，「回去」回到字母键盘。
 - **JVM**：`LayoutImportTest.theUatsLayoutsLackingKeysAreTakenAndTold`（三个文件导入、各只提醒少了什么）、`LayoutLacksTest.theNineKeysWithNoZeroAreTakenWithOneWarning`、`LayoutLacksTest.whatABoardLacksIsToldOnceAndTaken`、`CustomKeyboardTest.oneLackingKeysIsDrawnAsItIs`、`GroupedKeyboardOwnGroupsTest.theSampleLackingALetterIsDrawnAsItIs`、`CustomPanelTest.aPanelWithoutTheGridHidesItAndItsKeysAreTapped`。
 

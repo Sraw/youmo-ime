@@ -26,10 +26,10 @@ import timber.log.Timber
 
 /**
  * Where a keyboard's layout XML text is read from, by id (`qwerty`, `k14`, a fragment's `grouped-bottom`);
- * null for none. Ids are kept as they are: a theme's styles name them.
+ * null for none, and from a source whose [drawn] reads for itself. Ids are kept as they are: a theme's styles name them.
  */
 interface LayoutSource {
-    fun text(id: String): String?
+    fun text(id: String): String? = null
 
     /** Each source its own, the same each time it is made: a changed pack is read again by its key alone. */
     val key: String
@@ -140,8 +140,6 @@ internal fun Env.placing(): Env = copy(texts = NO_TEXTS, marks = NO_MARKS, state
  * whole with the base drawn instead. What it does not write is its base's. The engine's answer is the one it was chosen by.
  */
 class CustomLayoutSource(private val id: String, private val stamp: String) : LayoutSource {
-    override fun text(id: String): String? = if (id == this.id) CustomKeyboards.text(id) else null
-
     override val key: String = "$PREFIX$id@$stamp"
 
     override fun drawn(id: String): Answer<LayoutDrawn>? = if (id == this.id) CustomKeyboards.drawn(id, stamp) else null

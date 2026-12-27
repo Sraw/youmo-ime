@@ -6,10 +6,15 @@ package org.fcitx.fcitx5.android.data.theme
 
 import android.content.res.Resources
 import androidx.annotation.RawRes
+import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.scene.look.LookTheme
+import org.fcitx.fcitx5.android.scene.look.Palette
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 
 /**
  * Theme 4.0 files from keyboard-scene's src/commonMain/themes (the web reads them too), copied as raw resources
@@ -72,15 +77,40 @@ object BuiltinThemeFiles {
     fun legacyName(ref: String): String? = LEGACY.entries.firstOrNull { it.value == ref }?.key
 
     fun load(resources: Resources, system: SystemColors, files: List<Pair<String, Int>> = FILES): List<Theme.Builtin> =
-        files.flatMap { (name, raw) -> read(text(resources, raw), system).also { check(it.first().file == name) { "${it.first().file} in the file of $name" } } }
+        if (!SceneFiles.loaded) unread(files.map { it.first }) else files.flatMap { (name, raw) -> read(text(resources, raw), system).also { check(it.first().file == name) { "${it.first().file} in the file of $name" } } }
+
+    /** The files' themes where no library reads them, all in Pixel's colours: the list, the settings' names and the views need them. */
+    @VisibleForTesting
+    internal fun unread(files: List<String>): List<Theme.Builtin> = files.flatMap { name ->
+        val versions = if (name == AMOLED_BLACK) listOf(true) else listOf(false, true)
+        versions.map { dark ->
+            Theme.Builtin(ref(name, dark, versions.size > 1), dark, name, followsSystem = name == MONET, if (dark) PIXEL_DARK else PIXEL_LIGHT)
+        }
+    }
+
+    // the file's, held to it by a test
+    private val PIXEL_LIGHT = Palette(
+        0xffeeeeee.toInt(), 0xffeeeeee.toInt(), 0xfffafafa.toInt(), 0xffffffff.toInt(), 0xff212121.toInt(), 0xff212121.toInt(), 0xff212121.toInt(),
+        0xff6e6e6e.toInt(), 0xffe1e1e1.toInt(), 0xff6e6e6e.toInt(), 0xff4285f4.toInt(), 0xffffffff.toInt(), 0x1f000000, 0xffc2c2c2.toInt(),
+        0xffeeeeee.toInt(), 0xff212121.toInt(), 0xffdbdbdb.toInt(), 0x1f000000, 0xffffffff.toInt(), 0xff5e97f6.toInt(), 0xffffffff.toInt(),
+    )
+    private val PIXEL_DARK = Palette(
+        0xff2d2d2d.toInt(), 0xff373737.toInt(), 0xff2d2d2d.toInt(), 0xff464646.toInt(), 0xfffafafa.toInt(), 0xfffafafa.toInt(), 0xfffafafa.toInt(),
+        0xffacacac.toInt(), 0xff373737.toInt(), 0xffacacac.toInt(), 0xff5e97f6.toInt(), 0xffffffff.toInt(), 0x33ffffff, 0xff252525.toInt(),
+        0xff373737.toInt(), 0xfffafafa.toInt(), 0xff4a4a4a.toInt(), 0x1fffffff, 0xff464646.toInt(), 0xff5e97f6.toInt(), 0xfffafafa.toInt(),
+    )
 
     fun text(resources: Resources, @RawRes raw: Int): String = resources.openRawResource(raw).use { it.readBytes().decodeToString() }
 
     /** Light first. An unreadable one is a build bug: thrown, not shown as no theme. */
     fun read(text: String, system: SystemColors): List<Theme.Builtin> {
-        val theme = when (val t = ThemeReader.theme(text, system)) {
-            is Parsed.Ok -> t.value
-            is Parsed.Failed -> error("a built-in theme does not read: ${t.problems}")
+        val theme = when (val a = SceneFiles.themeRead(text, system, appVersion = null, LookTheme.MAX_STYLES)) {
+            is Answer.Of -> when (val t = a.value) {
+                is Parsed.Ok -> t.value
+                is Parsed.Failed -> error("a built-in theme does not read: ${t.problems}")
+            }
+            is Answer.Broken -> error("a built-in theme does not read: ${a.why}")
+            Answer.NoLibrary -> throw EngineNotLoaded()
         }
         val paired = theme.variants.size > 1
         return listOf(false, true).filter { it in theme.variants }.map { dark ->

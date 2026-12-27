@@ -200,7 +200,7 @@ object SceneFiles {
                 textOpt(appVersion)
                 int(maxStyles)
             },
-        ) { parsed { theme(system) } }
+        ) { parsed { theme(system, text) } }
 
     /** Whether it is a later app's, and not only broken. */
     fun themeLater(text: String, appVersion: String?): Answer<Boolean> =

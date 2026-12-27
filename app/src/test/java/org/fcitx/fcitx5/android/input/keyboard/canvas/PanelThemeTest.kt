@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.rs.LookXml
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardEntryUi
 import org.fcitx.fcitx5.android.input.editing.TextEditingButton
 import org.fcitx.fcitx5.android.input.keyboard.KeyInk
@@ -101,7 +102,7 @@ class PanelThemeTest {
         val faint = Theme.Custom("faint", false, light.copy(palette = light.palette.copy(keyTextColor = 0x80212121.toInt())))
         // a 3.0 theme's says its own: Return's colours (LookTheme)
         assertEquals(Argb(light.palette.accentKeyTextColor), ScenePanels.picker(ctx, faint, side = true).selected.color)
-        SceneThemes.source = { _, _, _ -> "<theme/>" }
+        SceneThemes.source = { _, _, _ -> LookXml("<theme/>", emptyMap()) }
         assertEquals(Argb(0xff212121.toInt()), ScenePanels.picker(ctx, faint, side = true).selected.color)
         assertEquals(Argb(0xff212121.toInt()), ScenePanels.picker(ctx, faint, side = false).selected.color)
     }
@@ -210,7 +211,7 @@ class PanelThemeTest {
         everything()
         assertEquals(0xff990000.toInt() to 2f, ScenePanels.ink(ctx, theme))
         SceneThemes.source = { look, name, dark ->
-            LookTheme.xml(look, name, dark).replace("</theme>", "<style select=\"handwriting/pad\" ink-color=\"#ffffffff\" ink-width=\"2dp\"/>\n</theme>")
+            LookXml(LookTheme.xml(look, name, dark).replace("</theme>", "<style select=\"handwriting/pad\" ink-color=\"#ffffffff\" ink-width=\"2dp\"/>\n</theme>"), emptyMap())
         }
         assertEquals(theme.keyTextColor to 2f, ScenePanels.ink(ctx, theme))
     }

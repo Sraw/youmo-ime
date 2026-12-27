@@ -11,6 +11,7 @@ import java.nio.ByteOrder
 import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneLayout
+import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneMeasurer
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneSize
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneTheme
@@ -53,7 +54,6 @@ import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.scene.theme.Cascades
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
 import org.fcitx.fcitx5.android.scene.theme.Theme
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -64,7 +64,7 @@ class RustScenesTest {
     private val src = File(System.getProperty("scene.src"))
 
     private val themes: List<Theme> = File(src, "commonMain/themes").listFiles()!!.sorted().flatMap { f ->
-        val t = (ThemeReader.theme(f.readText()) as Parsed.Ok).value
+        val t = (read(f.readText()) as Parsed.Ok).value
         t.variants.map { t.variant(it) }
     }
 
@@ -239,7 +239,7 @@ class RustScenesTest {
         val unlinked = object : AbstractMap<String, Argb>() {
             override val entries: Set<Map.Entry<String, Argb>> get() = throw UnsatisfiedLinkError("no youmo_engine_ffi")
         }
-        val theme = themes.first().let { Theme(it.name, it.dark, it.version, it.colors, it.styles, it.fonts, it.icons, it.picture, systemColors = SystemColors(unlinked, unlinked)) }
+        val theme = themes.first().let { Theme(it.name, it.dark, it.version, it.colors, it.styles, it.fonts, it.icons, it.picture, systemColors = SystemColors(unlinked, unlinked), source = it.source) }
         try {
             assertTrue(rust(theme, layout("qwerty"), envs.first()) is Parsed.Failed)
             assertTrue(RustScenes.unloaded is UnsatisfiedLinkError)
@@ -312,7 +312,7 @@ class RustScenesTest {
                     "<sounds><sound key=\"keys\" src=\"q.wav\"><key select=\"qwerty/q\" src=\"q.wav\"/></sound></sounds>",
                 ).joinToString("\n", postfix = "\n</theme>"),
             )
-        val read = ThemeReader.theme(text).let { it as? Parsed.Ok ?: error("$it") }.value.let { it.variant(it.variants.first()) }
+        val read = read(text).let { it as? Parsed.Ok ?: error("$it") }.value.let { it.variant(it.variants.first()) }
         val drawn = read.withPaths { File(dir, it).path }
         val system = SystemColors(
             mapOf("primary" to Argb(0xff123456.toInt()), "surface-container" to Argb(0xff654321.toInt())),
@@ -320,12 +320,12 @@ class RustScenesTest {
         )
         val monet = File(src, "commonMain/themes/monet.xml").readText()
         val coloured = listOf(SystemColors.NONE, system).map { sc ->
-            (ThemeReader.theme(monet, sc) as Parsed.Ok).value.let { t -> t.variants.map { t.variant(it) } }
+            (read(monet, sc) as Parsed.Ok).value.let { t -> t.variants.map { t.variant(it) } }
         }
         val l = layout("qwerty")
         for (env in envs) {
             val k = (kotlin(drawn, l, env) as Parsed.Ok).value
-            val r = (RustScenes.build(drawn, texts(l), env, FixedMeasurer, pack = read to dir.path) as Parsed.Ok).value
+            val r = (RustScenes.build(drawn, texts(l), env, FixedMeasurer, pack = dir.path) as Parsed.Ok).value
             assertEquals("pack $env", SceneText.of(k), SceneText.of(r))
             assertEquals("pack $env", whole(k), whole(r))
             assertEquals("q.wav", r.keys.first { it.id == "q" }.ownSound?.let { File(it).name })
@@ -372,7 +372,7 @@ class RustScenesTest {
         // the binding's own share: the env's JSON, the call, the bytes read back; and the builds a measurer new to the
         // scene takes, each telling Rust the sizes it lacked
         val (t0, l0) = themes.first() to layouts.first { it.first.id == "qwerty" }
-        val st = SceneTheme(org.fcitx.fcitx5.android.scene.theme.ThemeWriter.write(t0), t0.dark, emptyMap(), emptyMap(), null)
+        val st = SceneTheme(t0.source!!, t0.dark, emptyMap(), emptyMap(), null)
         val sl = SceneLayout(LayoutWriter.write(l0.first), emptyMap())
         val sm = SceneMeasurer()
         val e0 = SceneEnvJson.write(envs.first())
@@ -420,4 +420,7 @@ class RustScenesTest {
     private companion object {
         const val ROUNDS = 8
     }
+
+    private fun read(text: String, system: SystemColors = SystemColors.NONE) =
+        (SceneFiles.themeRead(text, system, appVersion = null, LookTheme.MAX_STYLES) as Answer.Of).value
 }

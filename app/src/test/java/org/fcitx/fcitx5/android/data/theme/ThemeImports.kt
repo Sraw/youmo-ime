@@ -39,7 +39,7 @@ fun ThemeFilesManager.exportJson(theme: Theme.Custom, dest: OutputStream): Resul
             }
             val named = theme.copy(look = theme.look.mapFiles { File(it).name })
             zip.putNextEntry(ZipEntry("${named.name}.json"))
-            zip.write(Json.encodeToString(CustomThemeSerializer, named).encodeToByteArray())
+            zip.write(CustomThemeSerializer.write(named).encodeToByteArray())
             zip.closeEntry()
         }
     }

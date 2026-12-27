@@ -72,7 +72,7 @@ object SwipeFates {
         // a table's every root on the letters: its letters' ways drawn nowhere
         internal val rootsShown: Boolean,
         internal val ways: Set<Boolean>,
-        internal val pack: Pair<SceneTheme, String>?,
+        internal val pack: String?,
     )
 
     /** Fates by shortcut name; null, no scene made. [roots]: keys a shape code's roots fill, their ways drawn nowhere. */

@@ -89,7 +89,7 @@ class LookParityTest {
      */
     private fun answer(text: String): String {
         val read = ThemeLookReader.read(text)
-        val app = runCatching { Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, text) }
+        val app = runCatching { CustomThemeSerializer.read(text) }
         val theme = (read as? Parsed.Ok)?.value
             ?: app.getOrNull()?.first?.let { ThemeLookFile(it.name, it.isDark, it.look) }
         val said = if (read is Parsed.Failed) read.problems.joinToString("; ") else "ok"
@@ -98,13 +98,15 @@ class LookParityTest {
             fields += LookTheme.xml(theme.look, LookTheme.themeName(theme.name), theme.dark)
             fields += LookTheme.fileNames(theme.look).entries.joinToString("\n") { (path, name) -> "$path $name" }
             fields += ThemeLookWriter.write(theme)
-            fields += Json.encodeToString(CustomThemeSerializer, Theme.Custom(theme.name, theme.dark, theme.look))
+            fields += CustomThemeSerializer.write(Theme.Custom(theme.name, theme.dark, theme.look))
         }
         return fields.joinToString("\t", transform = ::escaped)
     }
 
     private fun refusal(e: Throwable): String = when {
         e is CustomThemeSerializer.UnknownVersion -> "version ${e.version}"
+        // a 1.0-2.1 file's
+        e.message.orEmpty().endsWith("is missing in the map.") || e.message == "a field is not what it is to be" -> "older"
         // kotlinx's own, whose class is internal
         e::class.java.simpleName == "JsonDecodingException" -> "json"
         e is SerializationException -> "look ${e.message}"

@@ -2388,8 +2388,9 @@ def st175(d):
     answer_pack(d, with_layouts=False)
     use_theme(d)
     d.step("当作升级后第一次启动")
-    # the test page's browser stopped too: left on top, its field takes the keyboard as the IME binds and the notice is said there
-    out = d.sh(f"run-as {PKG} rm no_backup/theme-layouts-listed; am force-stop {PKG}; am force-stop org.chromium.webview_shell")
+    # the test page's browser stopped, and first: left on top, its field brings the app's keyboard back as it starts and the
+    # notice is said there
+    out = d.sh(f"am force-stop org.chromium.webview_shell; run-as {PKG} rm no_backup/theme-layouts-listed; am force-stop {PKG}")
     check("No such file" not in out, f"标记文件不在（第一次启动没写？）：{out.strip()[:120]}")
     # a force-stop drops the current keyboard to the system's, and then the launcher opens the guide's two steps
     ensure_ime(d)
@@ -3276,7 +3277,7 @@ def import_told(d, name, title, use):
 def st197(d):
     d.step("九键大回车：没有 0")
     told = import_told(d, "uat-nine-big-enter", "UAT 九键大回车", "拼音")
-    check(told == ["没有数字键 0"], f"确认框的提醒不是只有「没有数字键 0」：{told}")
+    check(told == ["没有数字键 0", "缺 ;、,、. 键，二笔不能用"], f"确认框的提醒不是「没有数字键 0」和二笔不能用：{told}")
     d.open_page("sentence")   # an empty textarea: Return is 换行
     k = d.keys(refresh=True)
     check("0" not in k and all(c in k for c in "123456789"), f"键盘不是九键大回车（1–9 有、0 没有）：{sorted(k)}")
@@ -3300,7 +3301,7 @@ def st197(d):
     check(zero == "0", f"123 里点 0 打出 {zero!r}")
     d.step("17 键缺 M")
     told = import_told(d, "uat-k17-no-m", "UAT 17 键缺 M", "拼音")
-    check(told == ["没有字母 m（密码框里也用这块键盘）"], f"确认框的提醒不是只有缺 m：{told}")
+    check(told == ["没有字母 m（密码框里也用这块键盘）", "缺 M 键，码表不能用"], f"确认框的提醒不是缺 m 和码表不能用：{told}")
     d.open_page("text")
     k = d.keys(refresh=True)
     check("hjk" in k and "m" not in k, f"键盘不是缺 M 的 17 键（有 HJK，没有 M）：{sorted(k)}")

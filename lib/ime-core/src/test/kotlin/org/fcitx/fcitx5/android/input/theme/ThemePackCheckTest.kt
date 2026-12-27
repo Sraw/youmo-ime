@@ -57,8 +57,8 @@ class ThemePackCheckTest {
 
     @Test
     fun keysLeftBlankAreFoundAsTheEngineDrawsThem() {
-        assertEquals(emptyList<BlankKeys.Blank>(), ThemePackCheck.hidesRequired(theme(), boards))
-        fun found(style: String) = ThemePackCheck.hidesRequired(theme(styles = style), boards).size
+        assertEquals(emptyList<BlankKeys.Blank>(), BlankKeys.find(theme(), boards))
+        fun found(style: String) = BlankKeys.find(theme(styles = style), boards).size
         // every key, the function keys, the space, by role or by name: found
         assertEquals(1, found("""<style select="key" hidden="true"/>"""))
         assertEquals(1, found("""<style select="key.function" hidden="true"/>"""))
@@ -109,11 +109,11 @@ class ThemePackCheckTest {
         val scenes = (1..10).flatMap { listOf("im=s$it", "keyboard=k$it") } + listOf("dark", "flat", "compact", "landscape")
         val many = scenes.joinToString("") { """<style select="@$it */comma" fill="#ff000000"/>""" }
         val start = System.nanoTime()
-        assertEquals(listOf(BlankKeys.TOO_MANY), ThemePackCheck.hidesRequired(theme(styles = many), boards))
+        assertEquals(listOf(BlankKeys.TOO_MANY), BlankKeys.find(theme(styles = many), boards))
         // and soon: the sets counted as they are made, not all made first; nor many values of one scene
         val many2 = (1..120).joinToString("") { """<style select="@im=x$it */comma" fill="#ff000000"/>""" } +
             (1..40).joinToString("") { """<style select="@keyboard=k$it */comma" fill="#ff000000"/>""" }
-        assertEquals(listOf(BlankKeys.TOO_MANY), ThemePackCheck.hidesRequired(theme(styles = many2), boards))
+        assertEquals(listOf(BlankKeys.TOO_MANY), BlankKeys.find(theme(styles = many2), boards))
         val ms = (System.nanoTime() - start) / 1_000_000
         assertTrue("$ms ms", ms < CHECK_BUDGET_MS)
     }
@@ -125,9 +125,9 @@ class ThemePackCheckTest {
         val xml = File("../keyboard-scene/src/commonMain/themes/amoled-black.xml").readText()
             .replace("</theme>", scenes.joinToString("") { """<style select="@$it */comma" fill="#ff000000"/>""" } + "</theme>")
         val t = (ThemeReader.theme(xml) as Parsed.Ok).value
-        ThemePackCheck.hidesRequired(t, boards)
+        BlankKeys.find(t, boards)
         val start = System.nanoTime()
-        assertEquals(emptyList<BlankKeys.Blank>(), ThemePackCheck.hidesRequired(t, boards))
+        assertEquals(emptyList<BlankKeys.Blank>(), BlankKeys.find(t, boards))
         val ms = (System.nanoTime() - start) / 1_000_000
         assertTrue("$ms ms", ms < CHECK_BUDGET_MS)
     }
@@ -139,7 +139,7 @@ class ThemePackCheckTest {
         val own = BlankKeys.Board((LayoutReader.layout(text) as Parsed.Ok).value, boards.first().fragments)
         val styles = """<style select="*/enter" fill="image(e.png, 0 0 0 0, 3x)"/><style select="qwerty/go" fill="#ffffffff"/>""" +
             """<style select="*/enter label, */enter icon" hidden="true"/>"""
-        assertEquals(listOf("qwerty/go"), ThemePackCheck.hidesRequired(theme(styles = styles), listOf(own)).map { "${it.board}/${it.key}" })
+        assertEquals(listOf("qwerty/go"), BlankKeys.find(theme(styles = styles), listOf(own)).map { "${it.board}/${it.key}" })
     }
 
     @Test

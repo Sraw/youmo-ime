@@ -28,6 +28,8 @@ class Theme(
     val tintedIcons: Set<String> = emptySet(),
     val pet: org.fcitx.fcitx5.android.scene.pet.Pet? = null,
     val keySounds: List<KeySound> = emptyList(),
+    /** The file's text it was read from, handed to the engine that draws it; null for one made of values. */
+    val source: String? = null,
 ) {
     /** The picture this version draws. */
     val shownPicture: Picture? get() = if (dark) darkPicture ?: picture else picture
@@ -64,7 +66,7 @@ class Theme(
         this
     } else {
         val drawn = if (dark) darkColors ?: baseColors else baseColors
-        Theme(name, dark, version, drawn, styles, fonts, icons, picture, variants, baseColors, darkColors, meta, systemColors, soundFiles, darkPicture, tintedIcons, pet, keySounds)
+        Theme(name, dark, version, drawn, styles, fonts, icons, picture, variants, baseColors, darkColors, meta, systemColors, soundFiles, darkPicture, tintedIcons, pet, keySounds, source)
     }
 
     /** Every file it draws named through [path] (a pack's directory), the rest as it is; one place, so a field added is not dropped. */
@@ -85,7 +87,7 @@ class Theme(
         return Theme(
             name, dark, version, colors, styles, fonts.mapValues { path(it.value) }, icons.mapValues { path(it.value) }, picture?.at(), variants,
             baseColors, darkColors, meta, systemColors, soundFiles.map { (key, file) -> key to path(file) }, darkPicture?.at(), tintedIcons, pet?.withPaths(path),
-            keySounds.map { KeySound(it.selectors, path(it.file)) },
+            keySounds.map { KeySound(it.selectors, path(it.file)) }, source,
         )
     }
 }
