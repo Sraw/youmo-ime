@@ -6,6 +6,7 @@
 
 use super::EngineSession;
 use super::im::{self, TableBoard};
+use crate::handwriting::session::NO_PIECE;
 use crate::pinyin::{CHAIZI, NineKeyLetters, ZhuyinKeys};
 use crate::session::{Action, Context, Snapshot};
 use crate::stroke::{FilterAct, StrokeKeys, Strokes};
@@ -768,9 +769,6 @@ impl Keyboard {
     }
 }
 
-/// `HandwritingSession.NO_PIECE`.
-pub const NO_PIECE: i32 = -1;
-
 // `Char.digitToIntOrNull`: any Unicode decimal digit, its value; the BMP's run in tens from their zero
 fn digit_value(c: u16) -> Option<i32> {
     let is = |x: u16| crate::text::is_digit(x as u32);
@@ -796,14 +794,7 @@ fn step(key_sym: i32) -> Option<Action> {
 
 // [code_points] into [text] in UTF-16 units, capped at its end
 fn utf16_offset(text: &[u16], code_points: i32) -> usize {
-    let mut n = 0;
-    let mut i = 0;
-    while i < text.len() && n < code_points.max(0) {
-        let pair = (0xD800..0xDC00).contains(&text[i]) && i + 1 < text.len() && (0xDC00..0xE000).contains(&text[i + 1]);
-        i += if pair { 2 } else { 1 };
-        n += 1;
-    }
-    i
+    offset_by_code_points(text, 0, code_point_count(text).min(code_points.max(0) as usize))
 }
 
 #[cfg(test)]
@@ -899,6 +890,8 @@ mod tests {
         assert_eq!((back, at), (code, 1.0));
         assert_eq!(keyed_char(pinyin_nine_key(b'5' as u16)), Some(b'5' as u16));
         assert_eq!(utf16_offset(&[0xD83D, 0xDE00, b'a' as u16], 1), 2);
+        assert_eq!(utf16_offset(&[0xD83D, 0xDE00, b'a' as u16], 9), 3);
+        assert_eq!(utf16_offset(&[b'a' as u16], -1), 0);
     }
 
     // a hundred candidates `c0`..`c99`, asked from the host's side alone

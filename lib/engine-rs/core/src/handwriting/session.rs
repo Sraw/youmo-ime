@@ -20,6 +20,7 @@ use crate::session::retype::{Keyed, Match, Retype};
 use crate::session::{
     Action, Choice, CommitJournal, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
 };
+use crate::table::code_points;
 use crate::text::{Text, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
 use crate::user::{Entry, UserModel, UserScorer};
@@ -516,7 +517,7 @@ impl<'d> HandwritingSession<'d> {
         if !learning || !self.p.habits.learns() {
             return self.journaled(|j, r| j.committed(r, &sentence.text, None, learning, None));
         }
-        let chars = split(&sentence.text);
+        let chars: Vec<Text> = code_points(&sentence.text).into_iter().map(<[u16]>::to_vec).collect();
         let first = self.sentences.first().map(|s| last_character(&s.text).to_vec()).unwrap_or_default();
         let inks: Vec<Rc<InkReading>> = self.read_written().iter().map(|w| w.reading.clone()).collect();
         let each = chars.len() == inks.len();
@@ -706,19 +707,6 @@ impl<'d> HandwritingSession<'d> {
 
 fn user_entry(e: &super::Entry) -> Entry {
     Entry { text: e.text.clone(), syllables: e.syllables.clone() }
-}
-
-// the text's code points, a string each (`PhraseRules.codePoints`)
-fn split(text: &[u16]) -> Vec<Text> {
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < text.len() {
-        let pair = (0xD800..0xDC00).contains(&text[i]) && i + 1 < text.len() && (0xDC00..0xE000).contains(&text[i + 1]);
-        let n = if pair { 2 } else { 1 };
-        out.push(text[i..i + n].to_vec());
-        i += n;
-    }
-    out
 }
 
 impl Session for HandwritingSession<'_> {

@@ -8,7 +8,7 @@ use super::Context;
 use crate::learn::Commit;
 use crate::learn::log::UNDOABLE;
 use crate::text::marks::is_mark;
-use crate::text::{Text, code_point_count, code_points};
+use crate::text::{Text, code_point_count, code_points, offset_by_code_points};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -28,23 +28,8 @@ pub struct Entry {
 
 impl Entry {
     fn shown(&self) -> Text {
-        if self.left == self.length {
-            return self.text.clone();
-        }
-        let mut at = 0;
-        for _ in 0..self.left {
-            at += if is_high(self.text[at]) && at + 1 < self.text.len() && is_low(self.text[at + 1]) { 2 } else { 1 };
-        }
-        self.text[..at].to_vec()
+        self.text[..offset_by_code_points(&self.text, 0, self.left)].to_vec()
     }
-}
-
-fn is_high(c: u16) -> bool {
-    (0xD800..0xDC00).contains(&c)
-}
-
-fn is_low(c: u16) -> bool {
-    (0xDC00..0xE000).contains(&c)
 }
 
 type E = Rc<RefCell<Entry>>;

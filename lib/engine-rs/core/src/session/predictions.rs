@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::commit_recorder::without_last;
 use super::prediction_order::{self, Offer, Rank};
 use super::{ById, Cand, Offer as Pressed, Offers, Pager, Why, offer_rules};
 use crate::data::NO_WORD;
 use crate::lattice::{MAX_WORD, ModelScores, Predictor, TextWords, previous, spaces_as_commas};
 use crate::learn::{Code, Commit, Habits, Row, Word, Words};
-use crate::text::{Text, u16s};
+use crate::text::{Text, u16s, without_last};
 use crate::user::continuations::{Found, tail};
 use crate::user::{Entry, UserModel};
 

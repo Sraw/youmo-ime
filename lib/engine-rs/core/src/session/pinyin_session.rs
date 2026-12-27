@@ -34,7 +34,7 @@ use crate::pinyin::{
 };
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
-use crate::text::{Text, code_point_count, is_letter, lossy, u16s};
+use crate::text::{Text, code_point_count, is_letter, lossy, u16s, without_last};
 use crate::user::{Entry, HabitCounts, LearningUse, UserModel, UserScorer};
 use crate::util::LinkedMap;
 use std::cell::{Cell, OnceCell, RefCell};
@@ -1124,14 +1124,14 @@ impl<'d> PinyinSession<'d> {
     fn backspace(&mut self) -> Snapshot {
         if self.input.is_empty() {
             // what was committed here is context only as far as it is left
-            let learn_text = commit_recorder::without_last(&self.recorder.text);
+            let learn_text = without_last(&self.recorder.text);
             self.recording(|r, _| r.backspace());
             if self.recent.is_empty() {
                 self.drop_context();
                 self.clear();
                 self.recorder.text = learn_text;
             } else {
-                let before = commit_recorder::without_last(&self.recent);
+                let before = without_last(&self.recent);
                 let (cleared, ranked_only) = (self.recorder.cleared, self.ranked_only);
                 self.take_text(&before, cleared, &learn_text);
                 self.ranked_only = ranked_only;
