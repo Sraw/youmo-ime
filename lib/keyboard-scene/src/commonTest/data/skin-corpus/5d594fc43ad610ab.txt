@@ -22,7 +22,7 @@ bytes	sound-letter.wav	7100	ec0b330cf3090f0d
 image	l-key-n.png	150	168	2097152	false	217d388d57979e65
 image	l-key-p.png	150	168	2097152	false	1c6c533928b013e5
 image	l-key-function-n.png	150	168	2097152	false	c8c92126c9089da5
-layout	qwerty	7328
+layout	qwerty	7407
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -91,8 +91,8 @@ layout	qwerty	7328
     <key id="star" when="table-extra=star" label="*" role="star" send="*" mark="false" split="after" width="1"/>
   </row>
   <row split="halves">
-    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.5"/>
-    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.5"/>
+    <key id="shift" when="!table !composing, table !table-lookup !composing, table !table-lookup !table-extra" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.5"/>
+    <key id="apostrophe" when="composing !table, composing table-extra=apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.5"/>
     <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.5"/>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.5"/>
     <key id="z" label="{case:z}" send="z" shortcut="full/z" width="1">
@@ -157,7 +157,7 @@ layout	qwerty	7328
   </row>
 </keyboard>
 
-layout	k18	4825
+layout	k18	4880
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="k18" name="18 键" family="grouped" columns="100">
   <meta min-app="0.6.3"/>
@@ -186,7 +186,7 @@ layout	k18	4825
   <row>
     <key id="apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="16.6">
       <variant when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" a11y="拼" send="code:U+F0104"/>
-      <variant when="table table-lookup" label="拼" role="lookup" text-size="18" text-style="bold" a11y="拼" send="code:U+F0104"/>
+      <variant when="table table-lookup !composing, table table-lookup !table-extra=apostrophe" label="拼" role="lookup" text-size="18" text-style="bold" a11y="拼" send="code:U+F0104"/>
     </key>
     <key id="r3c1" label="{group:z}" shortcut="g18/z" width="14" letters="z"/>
     <key id="r3c2" label="{group:xc}" shortcut="g18/xc" width="14" letters="xc"/>
