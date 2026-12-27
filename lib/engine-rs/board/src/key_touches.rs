@@ -30,11 +30,6 @@ use youmo_scene::keys::KeyId;
 #[cfg(test)]
 mod tests;
 
-// BaseKeyboard's, in dp
-const SWIPE: f32 = 36.0;
-const STEP: f32 = 10.0;
-const OFF: f32 = 800.0;
-const LINE: f32 = 28.0;
 // ViewConfiguration's touch slop
 const SLOP: f32 = 8.0;
 // GlideInput's: a stroke's keys cancelled before their swipe or long press
@@ -306,19 +301,13 @@ pub const NO_KEY: u32 = 0;
 impl Touches {
     /// `density`: px a dp; `done`: what the platform has a way to do, a swipe of any other command doing nothing.
     pub fn new(density: f32, done: &'static [KeyCommand]) -> Self {
-        let thresholds = Thresholds {
-            swipe: SWIPE * density,
-            disabled: OFF * density,
-            select: STEP * density,
-            line: LINE * density,
-        };
         Self {
             density,
             done,
             slots: Vec::new(),
             made: 0,
             fingers: Vec::new(),
-            swipes: KeySwipeTouch::new(thresholds),
+            swipes: KeySwipeTouch::new(Thresholds::of(density)),
             back: BackspaceSwipe::default(),
             selecting: false,
             set: Arc::default(),
@@ -395,24 +384,24 @@ impl Touches {
         if let Some(name) = &spec.shortcut {
             empty_lacking(&mut self.set, name, self.done);
         }
-        let px = |dp: f32| dp * self.density;
+        let far = Thresholds::of(self.density);
         let sideways = spec.kind != Kind::Plain;
         let swipe = SwipeKey {
             shortcut: spec.shortcut.clone(),
             own_swipe: spec.shortcut.is_none() && spec.first,
             both_ways: sideways,
         };
-        let mut gesture = KeyGesture::new(px(SLOP));
+        let mut gesture = KeyGesture::new(SLOP * self.density);
         let s = gesture.settings();
         if sideways {
             s.swipe = true;
             s.swipe_repeat = true;
-            s.swipe_threshold_x = px(STEP);
-            s.swipe_threshold_y = px(OFF);
+            s.swipe_threshold_x = far.select;
+            s.swipe_threshold_y = far.disabled;
             s.repeat = spec.kind == Kind::Backspace;
         }
         if matches!(spec.kind, Kind::Space | Kind::Backspace) {
-            s.cross_step_y = px(LINE);
+            s.cross_step_y = far.line;
         }
         self.swipes.attach(s, &swipe);
         let swipes = s.swipe;
@@ -665,6 +654,7 @@ impl Touches {
         // one popup shows at a time
         let long_elsewhere = self.slots.iter().enumerate().any(|(at, s)| at != i && s.long);
         let guarded = self.typing_down && stroke_key(&self.slots[i].spec);
+        let far = Thresholds::of(self.density);
         let slot = &mut self.slots[i];
         let s = slot.gesture.settings();
         s.long_press = slot.spec.long;
@@ -672,11 +662,11 @@ impl Touches {
         // a key of no swipe (.com) is told the finger's moves for its popup alone
         if !slot.swipes {
             s.swipe = slot.spec.picks;
-            (s.swipe_threshold_x, s.swipe_threshold_y) = (OFF * self.density, OFF * self.density);
+            (s.swipe_threshold_x, s.swipe_threshold_y) = (far.disabled, far.disabled);
         }
         if slot.spec.kind == Kind::Space {
             s.swipe_repeat = live.space_moves;
-            s.swipe_threshold_x = if live.space_moves { STEP } else { OFF } * self.density;
+            s.swipe_threshold_x = if live.space_moves { far.select } else { far.disabled };
         }
         let mut key = Held {
             done: self.done,

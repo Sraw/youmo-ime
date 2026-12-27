@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.input.picker
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.phrase.EmojiData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +17,15 @@ class PickerDataTest {
     /** A group with no tab would be dropped from the emoji panel whole, and nothing would say so. */
     @Test
     fun eachEmojiGroupHasATab() {
-        assertEquals(EmojiData.GROUPS.toSet(), PickerData.EmojiCategories.keys)
+        val engine = File("../lib/engine-rs/core/src/phrase/emoji.rs").readText().substringAfter("GROUPS").substringAfter("[\"").substringBefore(']')
+        assertEquals(engine.split(',').map { it.trim(' ', '"') }.toSet(), PickerData.EmojiCategories.keys)
+    }
+
+    @Test
+    fun theEmojiFilesGroupsAreItsLinesOfAnAtSign() {
+        val file = "# a header\n@smileys\t😀 ☺️\n@flags\t🏁\n@none\n哈哈\t😃 😄\tha ha\n"
+        assertEquals(listOf("smileys" to listOf("😀", "☺️"), "flags" to listOf("🏁")), PickerData.emojiGroups(file))
+        assertEquals(emptyList<Pair<String, List<String>>>(), PickerData.emojiGroups(""))
     }
 
     // kept by the category's id; one no longer listed, none

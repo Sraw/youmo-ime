@@ -76,16 +76,10 @@ class KeyLists private constructor(
         return KeyLists(t, copied)
     }
 
-    /** 恢复此键默认. */
-    fun without(ids: Collection<KeyId>): KeyLists = KeyLists(lists.filterKeys { it !in ids }, copied)
-
     /** [list] as it is, cleaned as [parse] cleans a line: `with` compares with a default and drops an `off` where there is none. */
     fun plus(id: KeyId, list: UserList): KeyLists = KeyLists(lists + (id to cleaned(list)), copied)
 
     fun copied(name: String): KeyLists = KeyLists(lists, copied + name)
-
-    /** 全部恢复默认: no list, the copies still done. */
-    fun cleared(): KeyLists = KeyLists(emptyMap(), copied)
 
     fun serialize(): String = buildString {
         val marked = lists.values.any { it.marks.isNotEmpty() }

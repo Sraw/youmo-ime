@@ -89,8 +89,6 @@ enum class SwipeOrientation(val key: String) {
     FirstUp("first-up"),
     FirstDown("first-down");
 
-    val flipped: SwipeOrientation get() = if (this == FirstUp) FirstDown else FirstUp
-
     companion object {
         fun ofKey(key: String): SwipeOrientation? = entries.firstOrNull { it.key == key }
     }
@@ -162,55 +160,6 @@ class SwipeSlots private constructor(
         val kept = from.later[wayName(old, way)] ?: return this
         return SwipeSlots(orientation, table, copied, later + (to to kept))
     }
-
-    /** 恢复默认. */
-    fun without(keys: Collection<String>): SwipeSlots {
-        val names = keys.flatMap { k -> SwipeWay.entries.map { wayName(k, it) } }.toSet()
-        return SwipeSlots(orientation, table.filterKeys { it !in names }, copied, later - names)
-    }
-
-    /** [up] null all four, as the board crate's `set_all`: 设为长按首选、设为空. */
-    fun withAll(keys: Collection<String>, up: Boolean?, slot: SwipeSlot): SwipeSlots = withAll(keys, up?.let(SwipeWay::of), slot)
-
-    /** [way] null all four; a function key's left and right left alone (it has none). */
-    fun withAll(keys: Collection<String>, way: SwipeWay?, slot: SwipeSlot): SwipeSlots =
-        keys.fold(this) { s, k ->
-            SwipeWay.entries.filter { (way == null || it == way) && (it.vertical || !isFunction(k)) }.fold(s) { t, w -> t.with(k, w, slot) }
-        }
-
-    fun flipped(keys: Collection<String>): SwipeSlots =
-        keys.fold(this) { s, k ->
-            val up = s.resolve(k, true)
-            val down = s.resolve(k, false)
-            s.with(k, true, down).with(k, false, up).withLater(later.filterKeys { it.substringBeforeLast('.') == k }.mapKeys { turned(it.key) })
-        }
-
-    /** Character keys by flipping the orientation; [functionKeys] each swapped explicitly (their presets have their own ways). */
-    fun flippedAll(functionKeys: Collection<String>): SwipeSlots {
-        val fns = (functionKeys + (keys + later.keys.map { it.substringBeforeLast('.') }).filter(::isFunction)).toSet()
-        val now = fns.associateWith { resolve(it, true) to resolve(it, false) }
-        val swapped = LinkedHashMap<String, SwipeSlot>()
-        table.forEach { (name, slot) ->
-            val key = name.substringBeforeLast('.')
-            if (isFunction(key)) return@forEach
-            swapped[turned(name)] = slot
-        }
-        return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied)) { s, (k, ways) ->
-            s.with(k, true, ways.second).with(k, false, ways.first)
-        }.withLater(later.mapKeys { turned(it.key) })
-    }
-
-    // a way with one has no slot set: it reads as its preset
-    private fun withLater(added: Map<String, Later>) = SwipeSlots(orientation, table - added.keys, copied, later + added)
-
-    // left and right have no preset to flip with the orientation
-    private fun turned(name: String) = when (SwipeWay.ofName(name)) {
-        SwipeWay.Up -> wayName(name.substringBeforeLast('.'), SwipeWay.Down)
-        SwipeWay.Down -> wayName(name.substringBeforeLast('.'), SwipeWay.Up)
-        else -> name
-    }
-
-    fun applied(orientation: SwipeOrientation): SwipeSlots = SwipeSlots(orientation, emptyMap(), copied)
 
     fun copied(name: String): SwipeSlots = SwipeSlots(orientation, table, copied + name, later)
 

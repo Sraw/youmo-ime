@@ -64,7 +64,7 @@ class RenamedKeysTest {
             assertEquals(mark, SwipeSlot.Empty, slots.resolve(off.second, false))
             assertEquals(false, slots.isSet(copied.second, false))
             // set on the old key afterwards: the old key's alone
-            assertEquals(mark, null to null, RustKeySettings.copied(copy, list.without(listOf(KeyId(off.second))).serialize(), s))
+            assertEquals(mark, null to null, RustKeySettings.copied(copy, list.with(KeyId(off.second), null, null).serialize(), s))
         }
     }
 
@@ -152,11 +152,11 @@ class RenamedKeysTest {
     fun theMarkOutlivesEveryChangeAndARenamedPack() {
         val marked = KeyLists.parse(KeyLists.Empty.copied("luan17").serialize())!!
         assertEquals(setOf("luan17"), marked.copied)
-        assertEquals(setOf("luan17"), marked.with(KeyId("full/a"), UserList(false, listOf("x")), null).without(listOf(KeyId("full/a"))).cleared().copied)
+        assertEquals(setOf("luan17"), marked.with(KeyId("full/a"), UserList(false, listOf("x")), null).with(KeyId("full/a"), null, null).copied)
         val renamed = RustKeySettings.renamedLists(marked.with(KeyId("fn/mine"), UserList(false, listOf("x")), null).serialize(), renames)
         assertEquals(setOf("luan17"), KeyLists.parse(renamed)!!.copied)
         val slots = SwipeSlots.parse(SwipeSlots.Default.copied("luan17").serialize())
-        assertEquals(setOf("luan17"), slots.with("fn/mine", true, SwipeSlot.Empty).without(listOf("fn/mine")).flippedAll(emptyList()).applied(slots.orientation).copied)
+        assertEquals(setOf("luan17"), slots.with("fn/mine", true, SwipeSlot.First).copied)
         val renamedSlots = RustKeySettings.renamedSwipes(slots.with("full/q", true, SwipeSlot.Text("x")).serialize(), mapOf("full/q" to "t1234abcd-k18/r1c1"))
         assertEquals(setOf("luan17"), SwipeSlots.parse(renamedSlots!!).copied)
     }

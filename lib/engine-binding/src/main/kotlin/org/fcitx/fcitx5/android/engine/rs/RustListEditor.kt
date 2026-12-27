@@ -8,7 +8,10 @@ import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyEdit
 import org.fcitx.fcitx5.android.input.keys.KeyLists
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
+import org.fcitx.fcitx5.android.scene.keys.KeyId
 
 /**
  * A key's long press, edited where it pops up, or a scroll list, a column, as settings edit it, by the board crate's
@@ -134,13 +137,34 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
         Grid(left, top, rows, rows[row][column], List(number()) { Spot(number(), number()) })
     }
 
+    /**
+     * A key's dialog's OK, [chosen] its swipes and this its long press, opened on [start] and [default]: the list untouched
+     * while it is as it started, and none kept where it is the default.
+     */
+    @Suppress("LongParameterList")
+    fun save(now: RustKeyPage.Stored, slotKey: String, chosen: Map<SwipeWay, SwipeSlot>, id: KeyId, start: KeyEdit, default: DefaultList?): RustKeyPage.Outcome? =
+        with(RustKeyPage) {
+            unlessPanicked(null) { kept.call(SAVE) { stored(now).chosen(slotKey, chosen).text(id.name).started(start).default(default) }?.outcome() }
+        }
+
     companion object {
         /** [start] and [default] as the key's resolver gave them. */
         fun menu(start: KeyEdit, default: DefaultList?) =
-            RustListEditor(start.items, start.first, start.user?.marks.orEmpty().filterKeys { it in start.items }, KeyLists.MAX_ITEMS) {
-                flag(true).flag(start.user?.off == false).flag(default != null)
-                default?.let { d -> texts(d.row.map { it.text }).texts(d.symbols.map { it.text }).text(d.first?.text) }
+            RustListEditor(start.items, start.first, start.marks(), KeyLists.MAX_ITEMS) {
+                flag(true).flag(start.user?.off == false).default(default)
             }
+
+        private fun Packed.default(default: DefaultList?) = flag(default != null).apply {
+            default?.let { d -> texts(d.row.map { it.text }).texts(d.symbols.map { it.text }).text(d.first?.text) }
+        }
+
+        private fun Packed.started(start: KeyEdit): Packed {
+            val marks = start.marks()
+            texts(start.items).text(start.first).number(marks.size)
+            return apply { marks.forEach { (item, mark) -> text(item).number(mark.ordinal) } }
+        }
+
+        private fun KeyEdit.marks() = user?.marks.orEmpty().filterKeys { it in items }
 
         fun scroll(items: List<String>, marks: Map<String, ItemMark>, max: Int) = RustListEditor(items, null, marks, max) { flag(false) }
 
@@ -161,5 +185,6 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
         private const val COLUMNS = 9
         private const val PLACE = 10
         private const val STEPS = 11
+        private const val SAVE = 12
     }
 }

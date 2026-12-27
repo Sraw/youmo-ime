@@ -339,7 +339,7 @@ impl SwipeSlots {
         self.later.retain(|(name, _)| !names.contains(name));
     }
 
-    /// `up` None all four, as ime-core's `withAll`: 设为长按首选、设为空.
+    /// `up` None all four: 设为长按首选、设为空.
     pub fn set_all(&mut self, keys: &[&str], up: Option<bool>, slot: &SwipeSlot) {
         self.set_all_ways(keys, up.map(Way::of_up), slot);
     }
