@@ -95,6 +95,36 @@ impl Charset {
         String::from_utf16_lossy(&self.decode(bytes))
     }
 
+    /// GB18030 as Android's `String` reads it: a broken character's lead byte is lost alone, never the `=`, digit or
+    /// letter after it, which the JDK's takes with it.
+    pub fn gb18030_of_a_file(bytes: &[u8]) -> String {
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut rest = bytes;
+        while !rest.is_empty() {
+            let read = match gb18030(rest, usize::MAX) {
+                Step::One(c, n) => {
+                    out.push(c);
+                    n
+                }
+                Step::Two(h, l, n) => {
+                    out.extend([h, l]);
+                    n
+                }
+                _ => {
+                    out.push(REPLACEMENT);
+                    match rest {
+                        [0x81..=0xFE, 0x30..=0x39, 0x81..=0xFE, 0x30..=0x39, ..] => 4,
+                        [0x81..=0xFE, 0x30..=0x39, 0x81..=0xFE] => 3,
+                        [0x81..=0xFE, 0x30..=0x39] | [0x81..=0xFE, 0x40..=0x7E | 0x80..=0xFF, ..] => 2,
+                        _ => 1,
+                    }
+                }
+            };
+            rest = &rest[read..];
+        }
+        String::from_utf16_lossy(&out)
+    }
+
     /// A decoder that reports malformed input: None for any.
     pub fn decode_strict(self, bytes: &[u8]) -> Option<Text> {
         let mut out = Vec::with_capacity(bytes.len());
@@ -486,6 +516,25 @@ mod tests {
 
     fn d(cs: Charset, b: &[u8]) -> String {
         String::from_utf16_lossy(&cs.decode(b))
+    }
+
+    // the answers of `String(bytes, GB18030)` on Android 10 and 16
+    #[test]
+    fn a_broken_character_of_a_file_takes_nothing_after_it() {
+        for (bytes, text) in [
+            (&[0xD6, 0xD0, b'=', 0x81, b'=', b'1'][..], "中=\u{FFFD}=1"),
+            (&[0x81, 0xFF], "\u{FFFD}"),
+            (&[0xFF, 0x51, 0xB4, 0xF7], "\u{FFFD}Q戴"),
+            (&[0xD8, 0xD1, 0x9D, 0x3F, 0xEC, 0x7C], "匮\u{FFFD}?靯"),
+            (&[0x82, 0x30, 0x4F, 0xA1, 0xE7], "\u{FFFD}0O＄"),
+            (&[0xB2, 0x35, 0x62, 0xA1], "\u{FFFD}5b\u{FFFD}"),
+            (&[0xFF, 0x4B, 0xFE, 0x36, 0x4E], "\u{FFFD}K\u{FFFD}6N"),
+            (&[0x81, 0x30], "\u{FFFD}"),
+            (&[0x81, 0x30, 0x81], "\u{FFFD}"),
+            (&[0x81, 0x30, 0x81, 0x30], "\u{80}"),
+        ] {
+            assert_eq!(Charset::gb18030_of_a_file(bytes), text, "{bytes:02X?}");
+        }
     }
 
     #[test]
