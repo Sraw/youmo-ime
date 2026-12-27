@@ -180,7 +180,7 @@ read and the collector is lost): the input panel, input method and status area, 
 candidate list (`HostApi.candidatesCached`; `CandidatesView` the page, `pagedCached`), never only
 what later events bring. `KotlinHost.stop` empties the caches, so a view made after a restart shows
 no dead engine's state. Why it is made anew is `ViewRebuild` (ime-core): a setting
-(`recreateInputViewPrefs`, the candidates' prefs, any theme pref but floating) first ends what was
+(`KeyboardRebuilds`: `recreateInputViewPrefs`, the candidates' prefs, any theme pref but floating) first ends what was
 typed as leaving the field does (`focusOutIn`: pinyin's code dropped, the field's composing text,
 English's word committed, what is written over the keys put in; user, 2026-10-27 and 2026-10-31), so no code typed on the
 14 keys reaches the full keyboard's session and no code row is left over an empty bar; then it tells
@@ -200,7 +200,7 @@ away needs that call too. HarmonyOS does the same in `KeyboardActs.command` (`ty
 process's memory on every platform and goes with it; on the iPhone, which names no app, `StickyPad` (ffi-ios `sticky_door`) lets
 it go once the host was left, no word came of its return and a field not seen before starts.
 
-A setting only the keys read (`remakeKeyboardsPrefs`: each input method's keyboard, 九键's letters and
+A setting only the keys read (`KeyboardRebuilds.remakeKeyboardsPrefs`: each input method's keyboard, 九键's letters and
 symbols, the marks' places, the long presses, the letters' case) does not make the view anew: `InputView.remakeKeyboards` ends what was typed the same way, drops
 `KeyboardWindow`'s keyboards and the bar's number row (`IdleUi.remakeNumberRow`) and shows the letters as a new view does, folds the bar's toolbar, starts the
 field again and replays the engine's state (`onStartHandleFcitxEvent`), which picks the letters and the
@@ -699,7 +699,7 @@ A mark with no room in its slot is not moved to another corner (S4e): it is draw
 
 滑动图标位置's page (`SwipeMarkPlacesFragment`, its `SwipePlacesView` a big key) holds the four places (`swipe_left_position` 左侧 and `swipe_right_position` 右侧 too) and never lets two ways on share one but 不显示 (Rust `key_marks::mark_places` through `RustKeySettings.markPlaces`: a place another way on holds greyed and named; a way off holds none); a left or right mark meeting another way's place (an import) is not drawn; two stored in one place (an import, a backup) are read apart by `KeyMarks.settled`, the up (上滑) way's mark yielding top for bottom on its side, 底部 to top right (`swipeSpots()` is what every key and preview reads), and stored so at the next start (`AppPrefs.dropRetired` → `settleMarkPositions`).
 
-All four are in the service's `remakeKeyboardsPrefs`: the keyboards (the bar's number row too) are made anew as any changes (`KeyMarksUatTest.eitherChangedTheKeyboardIsMadeAnew`). (0.5.1's testers saw the symbols pushed bottom right, then the shortcuts there after 滑动 changed ways: placement followed the swipe; `KeyMarksUatTest` holds the first open to what any setting change leaves, `KeyMarksTest` every combination.)
+All four are in `KeyboardRebuilds.remakeKeyboardsPrefs`: the keyboards (the bar's number row too) are made anew as any changes (`KeyMarksUatTest.eitherChangedTheKeyboardIsMadeAnew`). (0.5.1's testers saw the symbols pushed bottom right, then the shortcuts there after 滑动 changed ways: placement followed the swipe; `KeyMarksUatTest` holds the first open to what any setting change leaves, `KeyMarksTest` every combination.)
 
 我的双拼方案 (`ShuangpinSchemesFragment`, HarmonyOS `pages/Schemes.ets`, iOS `SchemesView`) draws what `board`'s `scheme_page`
 says, through each platform's scheme door: rows, key maps, what a file says before it is taken, what an import would replace.
@@ -713,7 +713,7 @@ A layout that does not read is told by its `min-app` first where that is newer (
 五笔's 全部字根 leaves the letters' shortcuts unmarked (`TextKeyboard.charShortcutMarks`: its roots start in the top left corner), shown as 键名 at 紧凑 though (`TableKeyboard.atHeight`, HarmonyOS's and iOS's `Typist::table_board(compact)`, the setting kept); at 键盘高度 紧凑 (`is_compact`, `keyboard_sizes.rs`, read as the keys
 are made by `keyboardCompact()`) the symbol never under the letter, the shortcuts drawn as anywhere, smaller, and the keys' text 0.9 (`KeyTextScale`, the smaller of it and floating's, times a resized floating keyboard's `resize`; 大千's symbols 0.9 again, its layout's `compact-text-scale`, cut off on a 360 dp phone otherwise). The service
 makes the keys anew only when a height change crosses into or out of 紧凑 (`compactBuilt`; a keyboard style's change
-only where it changes the style built, `screenBuilt`/`styleBuilt`, `keyboardStyleListener`, `ViewRebuild.STYLE`); the theme page's preview does the same in `recalculateSize`.
+only where it changes the style built, `KeyboardRebuilds.keyboardStyleListener`, `ViewRebuild.STYLE`); the theme page's preview does the same in `recalculateSize`.
 
 A key's glyph (label, icon) and its marks (shortcut icons and texts, a letter's symbol; a text of one grapheme cluster (`clusterEnds`: ❤️ with its VS16, a flag, a ZWJ emoji, a letter and its combining marks) is drawn in the symbol's look and class, left out with the symbols, its text's look the first step down, `Content.marks`, `SceneBuilder.roomless`) keep apart only where their ink meets (an app icon's ink is its paths' bounds, not its square: `Icons.INK`, each drawable's, held to it by the app's `SceneIconsTest.eachIconsInkIsItsDrawablesPaths`; one the theme draws its own of, its whole square, `Content.themed`; so the number pad's ⌫, 18 of its 24 units down, draws 清除 at 顶部 and 恢复 at 底部 over and under it at 矮), worked out by the scene engine as it builds a key's content (`KeyMarkYield`, run from `Content`; 060-render-p2 S4e):
 
@@ -1921,7 +1921,7 @@ The prefs are `AppPrefs.keyboard.pinyinKeyboard` (`PinyinKeyboard`: `Full`, `Key
 `NineKeys`; `Full`/`Keys14` stored as in 0.4; pinyin's 18 keys show `L`, no `;`, which only
 微软 双拼 reads: `GroupedKeyboard(semicolon = false)`), `shuangpinKeyboard` (`ShuangpinKeyboard`, the same
 four) and `englishKeyboard` (`EnglishKeyboard`: `Full`, `NineKeys`, key `english_keyboard`, never
-following pinyin's); each is in `recreateInputViewPrefs`. The router's IM stays `engine-pinyin` on
+following pinyin's); each is in `remakeKeyboardsPrefs`. The router's IM stays `engine-pinyin` on
 every pinyin keyboard. The ⋯ panel's 「切键盘」 entry is `KeyboardPicker` (`show(anchor)`): the current
 input method's `choices`, the one in use ticked; a pick sets that input method's pref, so the view is
 rebuilt at once. No entry where there is no choice (a table with no usable layout of the user's; 双拼 under 乱序17).

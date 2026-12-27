@@ -61,7 +61,7 @@ class PanelActions(
     val habitsOn get() = useHabits.getValue()
 
     // each shape its own 键盘样式: not the screen there is now, a turn's view not yet made
-    private val screen get() = service.screenBuilt ?: KeyboardArea.screen(context)
+    private val screen get() = service.rebuilds.screenBuilt ?: KeyboardArea.screen(context)
 
     val floating get() = KeyboardStyles.of(screen).floating
 
@@ -97,11 +97,11 @@ class PanelActions(
     fun toggleOneHanded(fromBar: Boolean = false) {
         val s = screen
         val madeBefore = KeyboardStyles.madeWith(s)
-        if (fromBar) service.focusAfterStyleRebuild = ToolbarButton.OneHanded
+        if (fromBar) service.rebuilds.focusAfterStyleRebuild = ToolbarButton.OneHanded
         try {
             KeyboardStyles.toggleOneHanded(s)
         } finally {
-            service.focusAfterStyleRebuild = null
+            service.rebuilds.focusAfterStyleRebuild = null
         }
         val rebuilt = KeyboardStyles.madeWith(s) != madeBefore
         if (!fromBar && !rebuilt) windowManager.attachWindow(KeyboardWindow)
