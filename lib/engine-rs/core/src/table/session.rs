@@ -20,8 +20,7 @@ use crate::phrase::{EmojiCandidates, Now, PhraseBook};
 use crate::pinyin::{KEY_DP, Touch, syllables};
 use crate::reading::WordReading;
 use crate::session::field_journal::Record;
-use crate::session::predictions::Parts;
-use crate::session::predictions::Predictions;
+use crate::session::predictions::{Gone, Parts, Predictions};
 use crate::session::table_habit_order::{self as habit_order, Ranks};
 use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
@@ -520,7 +519,11 @@ impl<'d> TableSession<'d> {
     fn pick_offered(&mut self, index: i32) -> Snapshot {
         let n = self.self_emoji.len() as i32;
         if index >= n {
-            let Some(text) = self.predicting(|p, parts, _| p.pick(parts, index - n)) else {
+            let Some(text) = self.predicting(|p, parts, _| {
+                let text = p.pick(parts, index - n)?;
+                p.predict(parts);
+                Some(text)
+            }) else {
                 return self.snapshot(Text::new(), true);
             };
             let (picked, learning) = (self.predictions.picked.clone(), self.learning);
@@ -1230,32 +1233,15 @@ impl<'d> TableSession<'d> {
         self.snapshot(Text::new(), true)
     }
 
-    // `Predictions.press` a step at a time, the user's model let go between them: a block reaches it at home
     fn press(&mut self, index: i32, offer: Offer) -> bool {
-        let Some(c) = usize::try_from(index).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
-            return false;
-        };
         let blocks = self.language.as_ref().is_some_and(|l| l.block.is_some());
-        if !self.predicting(|p, parts, view| p.offers(parts, index, blocks, &|t| view.blockable(t))).has(offer) {
-            return false;
-        }
-        let text = u16s(&c.text);
-        if let Some(f) = self.predictions.phrase_of(&c) {
-            // a whole phrase: its count alone, here and in the tables
-            let whole = f.whole.clone();
-            self.habits().forget_phrase(&whole);
-        } else if offer == Offer::Forget {
-            if let Some(l) = &self.language {
-                (l.forgotten)(&text);
-            }
-        } else if let Some(e) = self.predicting(|p, parts, _| p.entry(parts.predictor.as_deref(), index))
-            && let Some(b) = self.language.as_ref().and_then(|l| l.block.as_ref())
-        {
-            b(&e);
-        }
-        // or the next pick would learn it again, as the word before it
-        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
-            self.predictions.last_entry = None;
+        let gone = self.predicting(|p, parts, view| p.press(parts, index, offer, blocks, &|t| view.blockable(t)));
+        // the user's model is at home again, where a block reaches it
+        match (&gone, &self.language) {
+            (None, _) => return false,
+            (Some(Gone::Word(text)), Some(l)) => (l.forgotten)(text),
+            (Some(Gone::Blocked(e)), Some(TableLanguage { block: Some(block), .. })) => block(e),
+            _ => {}
         }
         self.predict_now();
         true

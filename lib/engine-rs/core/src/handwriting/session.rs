@@ -15,7 +15,7 @@ use crate::learn::{Code, Commit, Habits, Row, Word, Words};
 use crate::rerank::SentencePicker;
 use crate::session::field_journal::Record;
 use crate::session::offer_rules;
-use crate::session::predictions::{ModelWords, Parts, Predictions};
+use crate::session::predictions::{Gone, ModelWords, Parts, Predictions};
 use crate::session::retype::{Keyed, Match, Retype};
 use crate::session::{
     Action, Choice, CommitJournal, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
@@ -593,7 +593,7 @@ impl<'d> HandwritingSession<'d> {
             let handled = !self.predictions.offered.is_empty();
             return self.snapshot(Text::new(), handled);
         };
-        // the pick's counts reach the model only now: offered again over the counts the Kotlin one offered with
+        // the pick's counts reach the model before what follows is offered
         self.sync();
         self.with_predictions(|pr, parts| pr.predict(parts));
         let (learning, picked) = (self.learning, self.predictions.picked.clone());
@@ -630,28 +630,18 @@ impl<'d> HandwritingSession<'d> {
         }
     }
 
-    // the forget or block reaches the model after the press: offered again as the Kotlin one offers after it
     fn press_prediction(&mut self, index: i32, offer: Offer) -> bool {
-        let has_block = self.p.block.is_some();
-        let mut forgot: Option<Text> = None;
-        let mut blocked: Option<Entry> = None;
-        let pressed = self.with_predictions(|pr, parts| {
-            let mut forgotten = |t: &[u16]| forgot = Some(t.to_vec());
-            let mut block = |e: &Entry| blocked = Some(e.clone());
-            let block: Option<&mut dyn FnMut(&Entry)> = if has_block { Some(&mut block) } else { None };
-            pr.press(parts, index, offer, &|_| true, &mut forgotten, block)
-        });
-        if let Some(t) = forgot {
-            (self.p.forgotten)(&t);
+        let blocks = self.p.block.is_some();
+        match self.with_predictions(|pr, parts| pr.press(parts, index, offer, blocks, &|_| true)) {
+            None => return false,
+            Some(Gone::Phrase) => {}
+            Some(Gone::Word(text)) => (self.p.forgotten)(&text),
+            Some(Gone::Blocked(e)) => self.block(&e),
         }
-        if let Some(e) = blocked {
-            self.block(&e);
-        }
-        if pressed {
-            self.sync();
-            self.with_predictions(|pr, parts| pr.predict(parts));
-        }
-        pressed
+        // the forget or block reaches the model before the 联想 are made anew
+        self.sync();
+        self.with_predictions(|pr, parts| pr.predict(parts));
+        true
     }
 
     fn take_back(&mut self) -> Snapshot {

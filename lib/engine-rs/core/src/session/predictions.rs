@@ -26,6 +26,16 @@ pub struct Parts<'p, 'a, 'd> {
     pub learning: bool,
 }
 
+/// What a long press took away ([Predictions::press]).
+pub enum Gone {
+    /// A whole phrase, forgotten already.
+    Phrase,
+    /// A word for the caller to forget.
+    Word(Text),
+    /// A word for the caller to block.
+    Blocked(Entry),
+}
+
 /// `Predictions`: 联想 and the text before the cursor it goes on from, shared by the input methods: [offered] in
 /// the user's order ([prediction_order]); none without a predictor or while not learning.
 #[derive(Default)]
@@ -240,8 +250,9 @@ impl Predictions {
         usize::try_from(index).ok().and_then(|i| self.offered.get(i))
     }
 
-    /// `pick`.
-    pub fn pick(&mut self, p: &mut Parts, index: i32) -> Option<Text> {
+    /// `pick`: the prediction at [index] put in and recorded. The caller offers what follows ([predict](Self::predict)),
+    /// the record in the user's model first where it is to count there.
+    pub fn pick(&mut self, p: &Parts, index: i32) -> Option<Text> {
         let c = self.at(index)?.clone();
         let entry = self.entry(p.predictor.as_deref(), index);
         let first = self.offered.first().map(|f| u16s(&f.text)).unwrap_or_default();
@@ -265,7 +276,6 @@ impl Predictions {
             }
         };
         self.wrote(&text, entry, p.learning);
-        self.predict(p);
         Some(text)
     }
 
@@ -290,34 +300,34 @@ impl Predictions {
         )
     }
 
-    /// `press`: a long press's [offer] on the prediction at [index].
+    /// `press`: a long press's [offer] on the prediction at [index]; None where it is not offered. The caller forgets or
+    /// blocks what it names, then offers anew.
     pub fn press(
         &mut self,
-        p: &mut Parts,
+        p: &Parts,
         index: i32,
         offer: Pressed,
+        blocks: bool,
         blockable: &dyn Fn(&[u16]) -> bool,
-        forgotten: &mut dyn FnMut(&[u16]),
-        block: Option<&mut dyn FnMut(&Entry)>,
-    ) -> bool {
-        let Some(c) = self.at(index).cloned() else { return false };
-        if !self.offers(p, index, block.is_some(), blockable).has(offer) {
-            return false;
+    ) -> Option<Gone> {
+        let c = self.at(index)?.clone();
+        if !self.offers(p, index, blocks, blockable).has(offer) {
+            return None;
+        }
+        let text = u16s(&c.text);
+        // or the next pick would learn it again, as the word before it
+        if self.last_entry.as_ref().is_some_and(|e| e.text == text) {
+            self.last_entry = None;
         }
         if let Some(f) = self.phrase_of(&c) {
             // a whole phrase: its count alone, here and in the tables
-            p.habits.forget_phrase(&f.whole.clone());
-        } else if offer == Pressed::Forget {
-            forgotten(&u16s(&c.text));
-        } else if let (Some(e), Some(b)) = (self.entry(p.predictor.as_deref(), index), block) {
-            b(&e);
+            p.habits.forget_phrase(&f.whole);
+            return Some(Gone::Phrase);
         }
-        // or the next pick would learn it again, as the word before it
-        if self.last_entry.as_ref().is_some_and(|e| e.text == u16s(&c.text)) {
-            self.last_entry = None;
+        if offer == Pressed::Forget {
+            return Some(Gone::Word(text));
         }
-        self.predict(p);
-        true
+        self.entry(p.predictor.as_deref(), index).map(Gone::Blocked)
     }
 
     /// `why`: the prediction's code: after the word the predictor went on from.

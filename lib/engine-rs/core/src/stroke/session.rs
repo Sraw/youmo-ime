@@ -16,7 +16,7 @@ use crate::learn::state::MAX_FORMED;
 use crate::learn::{Code, Commit, Habits, ImportedWords, Row, Word};
 use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
-use crate::session::predictions::{ModelWords, Parts, Predictions};
+use crate::session::predictions::{Gone, ModelWords, Parts, Predictions};
 use crate::session::table_habit_order::{self, Ranks};
 use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
@@ -1065,34 +1065,12 @@ impl<'d> StrokeSession<'d> {
         self.sync();
     }
 
-    // `Predictions.pick`, the record reaching the user's model before the next 联想 reads it
+    // the record reaches the user's model before the next 联想 reads it
     fn pick_prediction(&mut self, i: i32) -> Snapshot {
-        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
+        let Some(text) = self.predicting(|pr, p| pr.pick(p, i)) else {
             let handled = !self.predictions.offered.is_empty();
             return self.snapshot(Text::new(), handled);
         };
-        let text = u16s(&c.text);
-        self.predicting(|pr, p| {
-            let entry = pr.entry(p.predictor.as_deref(), i);
-            let first = pr.offered.first().map(|f| u16s(&f.text)).unwrap_or_default();
-            pr.picked = if pr.after.is_empty() {
-                None
-            } else {
-                let after = pr.after.clone();
-                match pr.phrase_of(&c).map(|f| f.whole.clone()) {
-                    None => {
-                        let code = crate::session::prediction_order::code(&after);
-                        let words = crate::session::prediction_order::words(&text).list;
-                        pr.record(p, code, words, b'D' as u16, &first, after)
-                    }
-                    Some(_) if !p.learning || !p.habits.learns() => None,
-                    Some(whole) => p
-                        .habits
-                        .record_continued(vec![crate::session::prediction_order::row(&text, &after, &first)], &whole),
-                }
-            };
-            pr.wrote(&text, entry, p.learning);
-        });
         self.sync();
         self.predicting(|pr, p| pr.predict(p));
         let picked = self.predictions.picked.clone();
@@ -1164,32 +1142,20 @@ impl<'d> StrokeSession<'d> {
         self.entry_of(text).or_else(own).or_else(|| habit_counts::entry(text, &(self.p.reading_of)(text)?))
     }
 
-    // `Predictions.press`, the user's model blocked in place before the 联想 are made anew
     fn press_prediction(&mut self, i: i32, offer: Offer) -> bool {
-        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
-            return false;
-        };
         let blocks = self.p.block.is_some();
-        if !self.predicting(|pr, p| pr.offers(p, i, blocks, &|_| true)).has(offer) {
-            return false;
-        }
-        let text = u16s(&c.text);
-        if let Some(f) = self.predictions.phrase_of(&c) {
-            // a whole phrase: its count alone, here and in the tables
-            let whole = f.whole.clone();
-            self.habits().forget_phrase(&whole);
-        } else if offer == Offer::Forget {
-            (self.p.forgotten)(&text);
-        } else if let Some(e) = self.predicting(|pr, p| pr.entry(p.predictor.as_deref(), i)) {
-            if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
-                b(&mut u.model, &e);
+        match self.predicting(|pr, p| pr.press(p, i, offer, blocks, &|_| true)) {
+            None => return false,
+            Some(Gone::Phrase) => {}
+            Some(Gone::Word(text)) => (self.p.forgotten)(&text),
+            Some(Gone::Blocked(e)) => {
+                if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
+                    b(&mut u.model, &e);
+                }
             }
         }
+        // the user's model first, then the 联想 made anew of it
         self.sync();
-        // or the next pick would learn it again, as the word before it
-        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
-            self.predictions.last_entry = None;
-        }
         self.predicting(|pr, p| pr.predict(p));
         true
     }
