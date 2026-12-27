@@ -347,15 +347,19 @@ export function exportFor(doors: FileDoors, mail: FileMail, files: MailFiles, no
   return put(EXPORT_DONE, mail.exportDone);
 }
 
+// the outcomes of which the engine has something
+const IMPORTED: string[] = ['words', 'restored', 'undropped', 'unsaved'];
+
 // the keyboard's imports, each begun once: that it began is on the disk before it starts, so a file that ends the
 // keyboard does not end it again at every field
 export class Imports {
   private running: number = 0;
   private finished: number = 0;
 
-  // true once one was imported, if not all of it on the disk ('unsaved'); [live] false when the engine closed, or the request was
-  // dropped, while the mark was written
-  async run(doors: FileDoors, mail: FileMail, files: MailFiles, live: () => boolean, put: MailPut): Promise<boolean> {
+  // true once one was imported, if not all of it on the disk ('unsaved'); [live] false when the engine closed, the request was
+  // dropped or something was typed while the mark was written; [changed]: it is imported, before anything else can be typed
+  async run(doors: FileDoors, mail: FileMail, files: MailFiles, live: () => boolean, put: MailPut,
+    changed: () => void = () => {}): Promise<boolean> {
     const ask = importToDo(mail);
     if (ask === undefined || ask.id === this.running || ask.id === this.finished || !doors.keeps()) {
       return false;
@@ -367,7 +371,7 @@ export class Imports {
         mail.importTried = ask.id;
         await put(IMPORT_TRIED, ask.id);
         if (!live()) {
-          throw new Error('the engine closed, or it is not wanted any more');
+          throw new Error('the engine closed or has something typed, or it is not wanted any more');
         }
       } catch (e) {
         // not begun: for a later field. Dropped by a clear, another may have begun since, whose mark this is not to take
@@ -384,6 +388,9 @@ export class Imports {
         done.outcome = 'failed';
       }
       this.running = 0;
+      if (IMPORTED.includes(done.outcome)) {
+        changed();
+      }
     }
     this.finished = ask.id;
     const asked = importsAsked(mail).map((a: ImportAsk) => a.id);
@@ -401,7 +408,7 @@ export class Imports {
     } catch (e) {
       failed(e as Error);
     }
-    return ['words', 'restored', 'undropped', 'unsaved'].includes(done.outcome);
+    return IMPORTED.includes(done.outcome);
   }
 }
 
@@ -478,7 +485,8 @@ export function importStatus(m: FileMail): string {
 
 function importSaid(ask: ImportAsk, done: ImportResult | undefined): string {
   if (done === undefined) {
-    return `${ask.name}：下次打开键盘时导入`;
+    // the keyboard may be open, with something typed that it waits for
+    return `${ask.name}：键盘打开、没在打字时导入`;
   }
   const d = done.done;
   const said = d.outcome === 'words' ?

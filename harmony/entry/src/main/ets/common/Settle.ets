@@ -157,8 +157,9 @@ export class Settler {
   private autoBackup: boolean | undefined = undefined;
   // it has what the disk refused, and another is to be opened
   private inMemory: boolean = false;
-  // the lists wait for LIST_MS to pass
+  // the lists, an import wait for LIST_MS to pass
   private listing: boolean = false;
+  private importing: boolean = false;
 
   constructor(doors: SettleDoors, host: SettleHost, imports: Imports) {
     this.doors = doors;
@@ -275,24 +276,32 @@ export class Settler {
     }
   }
 
-  // the first import waiting, then those after it, each with the engine and the lists as the one before left them
+  // the first import waiting, then those after it, each with the engine and the lists as the one before left them; none
+  // while something is typed, which goes with the engine's sessions
   private importNext(s: Settings, mail: Mailbox, put: MailPut): void {
     const store = mail.store;
     const first = importToDo(s)?.id;
     if (first === undefined) {
       return;
     }
+    if (!this.host.idle()) {
+      this.importLater(mail, put);
+      return;
+    }
+    let typed = false;
     // dropped by a clear while its mark is written, it is not to come in after that
-    const wanted = (): boolean => this.host.live() &&
-      importsAsked(this.host.settings()).some((a: ImportAsk) => a.id === first);
-    this.imports.run(this.doors, s, store.mailFiles, wanted, put).then((changed: boolean) => {
+    const wanted = (): boolean => {
+      typed = !this.host.idle();
+      return !typed && this.host.live() && importsAsked(this.host.settings()).some((a: ImportAsk) => a.id === first);
+    };
+    // the candidates of before it at once: a key typed while its end is written is the next word's
+    const dropped = (): void => this.host.dropTyped();
+    this.imports.run(this.doors, s, store.mailFiles, wanted, put, dropped).then((changed: boolean) => {
       if (!this.host.live()) {
         return;
       }
       const now = this.host.settings();
       if (changed) {
-        // what was typed while the mark was written went with the engine's sessions; the lists as it left them
-        this.host.dropTyped();
         if (importResult(s)?.done.outcome === 'unsaved' && this.hasOnDiskAlone(mail)) {
           return;
         }
@@ -307,23 +316,64 @@ export class Settler {
       if (!now.imeOk) {
         return;
       }
-      if (changed) {
+      // the lists as it left them
+      if (changed && this.host.idle()) {
         this.words(now, mail, put);
+      } else if (changed) {
+        this.listLater(mail, put);
       }
-      // the app may have cleared meanwhile, which drops those it would undo: they are not to come in before it
-      const fresh = mail.store.read();
-      if (fresh.appOk) {
-        // those left are for after it
-        if (clearToDo(fresh).length > 0) {
-          return;
-        }
-        now.importAsked = fresh.importAsked;
+      if (this.clearedSince(now, mail)) {
+        return;
       }
       // the same one still there is another call's, or for a later field; one not all on the disk waits for another engine
       if (!this.inMemory && importToDo(now) !== undefined && importToDo(now)?.id !== first) {
         this.importNext(now, mail, put);
       }
-    }).catch(failed('word files'));
+    }).catch((e: Error) => {
+      // a field begun as the mark was written has it: the import would be taken for one that ended the keyboard
+      const now = this.host.settings();
+      if (now.importTried === first) {
+        now.importTried = s.importTried;
+      }
+      if (typed) {
+        this.importLater(mail, put);
+      } else {
+        failed('word files')(e);
+      }
+    });
+  }
+
+  // the app may have cleared meanwhile, which drops the imports it would undo: those left in [s] are for after it
+  private clearedSince(s: Settings, mail: Mailbox): boolean {
+    const fresh = mail.store.read();
+    if (!fresh.appOk) {
+      return false;
+    }
+    if (clearToDo(fresh).length > 0) {
+      return true;
+    }
+    s.importAsked = fresh.importAsked;
+    return false;
+  }
+
+  private importLater(mail: Mailbox, put: MailPut): void {
+    if (this.importing) {
+      return;
+    }
+    this.importing = true;
+    this.host.later(() => {
+      this.importing = false;
+      const s = this.host.settings();
+      // asked again at the next field; an export not done yet, or an engine to be opened anew, goes before it
+      if (!this.host.live() || !s.appOk || !s.imeOk || this.inMemory || exportToDo(s)) {
+        return;
+      }
+      if (!this.host.idle()) {
+        this.importLater(mail, put);
+      } else if (!this.clearedSince(s, mail)) {
+        this.importNext(s, mail, put);
+      }
+    }, LIST_MS);
   }
 
   // another engine: this one has the word already, so asking for it again would not write it. The op stays marked done,
@@ -371,12 +421,15 @@ export class Settler {
   private words(s: Settings, mail: Mailbox, put: MailPut): void {
     if (opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0 || (s.wordsAnswered === '' && s.wordsAsked !== '')) {
       this.wordsNow(s, mail, put);
-    } else if (s.wordsAsked !== s.wordsAnswered && !this.listing) {
+    } else if (s.wordsAsked !== s.wordsAnswered) {
       this.listLater(mail, put);
     }
   }
 
   private listLater(mail: Mailbox, put: MailPut): void {
+    if (this.listing) {
+      return;
+    }
     this.listing = true;
     this.host.later(() => {
       this.listing = false;

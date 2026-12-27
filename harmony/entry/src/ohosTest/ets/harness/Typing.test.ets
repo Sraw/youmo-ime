@@ -15,7 +15,9 @@ import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../m
 import { ExpandedGrid, GRID } from '../../../main/ets/ime/ExpandedGrid';
 import { CANDIDATES } from '../../../main/ets/ime/CandidateBar';
 import { ENGLISH } from '../../../main/ets/common/InputMethods';
-import type { AddressOffer } from 'libyoumo_ohos.so';
+import { storeFree } from '../../../main/ets/common/StoreCalls';
+import { AddressOffer, prepareImport } from 'libyoumo_ohos.so';
+import { IMPORT_ASKED, ImportAsk, importFile, importsToDo } from '../../../main/ets/common/WordFiles';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { inputMethodEngine } from '@kit.IMEKit';
@@ -2013,6 +2015,118 @@ export default function typingHarnessTest() {
       afterCase(() => kept.save([['emoji', found]]));
       const lacking = await offered('😄');
       expect(`${drawn} ${lacking}`).assertEqual('true false');
+    }));
+    // as after a restore, for which the app has the keyboard let go of the learning: opening the engine at the field's
+    // start holds the main thread, and the first keys may come before the field's cursor, or what it has selected
+    // @Uat("PR-149")
+    it('keysTypedBeforeTheFieldTellsItsCursorAreKept', 0, async () => harnessCase('TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const rows: string[] = [];
+      for (const at of [['', '0', '0'], ['你好', '2', '2'], ['你好', '0', '2']]) {
+        ImeEvents.inputStop();
+        expect(await storeFree(h.engineDir())).assertTrue();
+        const field = new FakeField();
+        field.text = at[0];
+        field.start = Number(at[1]);
+        field.end = Number(at[2]);
+        h.field = field;
+        ImeEvents.attributeChanged(field.getEditorAttributeSync());
+        ImeEvents.inputStart(field);
+        ImeEvents.keyboardShow();
+        h.settle();
+        h.tap('d');
+        ImeEvents.selectionChanged(field.start, field.end);
+        ImeEvents.selectionChanged(field.start, field.end);
+        h.settle();
+        h.tap('z');
+        h.settle();
+        rows.push(h.preedit().replace(/[ |']/g, ''));
+        // the user's own move still ends it
+        ImeEvents.selectionChanged(1, 1);
+        rows.push(h.preedit());
+      }
+      expect(rows.join()).assertEqual('dz,,dz,,dz,');
+    }));
+    // 编码行「输入框里」: on the strip over a selection, the text selected still there; else in the field
+    // @Uat("PR-149")
+    it('theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField', 0, async () => harnessCase('TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map([['code_row_style', 'InField']]));
+      const field = new FakeField(undefined, undefined, '', '', true);
+      field.text = '你好';
+      field.start = 2;
+      field.end = 2;
+      h.field = field;
+      ImeEvents.attributeChanged(field.getEditorAttributeSync());
+      ImeEvents.inputStart(field);
+      ImeEvents.keyboardShow();
+      h.settle();
+      h.tap('d');
+      // an app that selects as its field is focused has the cursor told before
+      ImeEvents.selectionChanged(2, 2);
+      field.start = 0;
+      ImeEvents.selectionChanged(0, 2);
+      h.settle();
+      h.tap('z');
+      h.settle();
+      const rows: string[] = [h.preedit().replace(/[ |']/g, ''), `${field.text}${field.preview}`];
+      h.tap('space');
+      h.settle();
+      rows.push(`${field.text.length > 0 && !field.text.includes('你好')}`);
+      h.tap('d');
+      h.settle();
+      rows.push(field.preview);
+      expect(rows.join()).assertEqual('dz,你好,true,d');
+    }));
+    // a restore asks for the learning each second till it has it
+    // @Uat("PR-149")
+    it('keysTypedAsTheEngineIsLetGoAreKeptInOrder', 0, async () => harnessCase('TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const rows: string[] = [];
+      const code = (): string => h.preedit().replace(/[ |']/g, '');
+      // mid-word it is not let go
+      h.tap('n');
+      const asked = storeFree(h.engineDir());
+      await h.wait(300);
+      h.type('i');
+      rows.push(code());
+      // nor under a finger, whose key is typed at the lift
+      h.tap('space');
+      h.settle();
+      const down = h.press('h');
+      await h.wait(900);
+      h.lift(down, 'h');
+      rows.push(code());
+      h.tap('space');
+      h.settle();
+      // idle: gone, and the next keys have another
+      rows.push(`${await asked}`);
+      h.type('dz');
+      rows.push(code());
+      expect(rows.join()).assertEqual('ni,h,true,dz');
+    }));
+    // @Uat("WD-138")
+    it('keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter', 0, async () => harnessCase('TypingHarness/keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map(), new Map([['picked.txt', '你浩萌\tni hao meng\n']]));
+      const files = h.store().mailFiles;
+      const picked = fileIo.openSync(files.path('picked.txt'));
+      const found = await prepareImport(picked.fd, 'picked.txt', files.path(importFile(5)));
+      fileIo.closeSync(picked);
+      const ask: ImportAsk = { id: 5, name: 'picked.txt', words: found.words };
+      await h.put(IMPORT_ASKED, JSON.stringify(ask));
+      const first = new FakeField();
+      h.switchField(first);
+      // its mark is on the way to the disk
+      h.tap('n');
+      await h.wait(50);
+      h.type('ihao');
+      const typed = h.preedit().replace(/[ |']/g, '');
+      const waits = importsToDo(h.store().read()).length;
+      h.tap('space');
+      h.settle();
+      await h.until(() => importsToDo(h.store().read()).length === 0, 10000);
+      h.type('nihaomeng');
+      expect(`${typed} ${waits} ${first.text} ${Typing.shown.candidates.includes('你浩萌')}`).assertEqual('nihao 1 你好 true');
     }));
     it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {
       let measures = 0;

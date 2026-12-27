@@ -196,6 +196,7 @@ class Keyboard {
 
   holds: boolean = false;
   waiting: (() => void)[] = [];
+  dropped: () => void = () => {};
 
   /** What waits now is run. */
   passed(): void {
@@ -209,6 +210,7 @@ class Keyboard {
       settings: () => this.settings,
       dropTyped: () => {
         this.did.push('typed dropped');
+        this.dropped();
       },
       clearSymbols: () => {
         this.did.push('symbols');
@@ -995,6 +997,71 @@ export default function settleTest() {
       expect(p.listed()).assertEqual('import,typed dropped');
     });
 
+    // @Uat("WD-138")
+    it('a_key_typed_while_an_import_is_begun_puts_it_off', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.field();
+      // its mark on the way to the disk
+      k.typing = true;
+      await written();
+      expect(p.did.join()).assertEqual('');
+      expect(k.waiting.length).assertEqual(1);
+      k.passed();
+      expect(k.waiting.length).assertEqual(1);
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('甲.txt：导入完成')).assertTrue();
+    });
+
+    // @Uat("WD-138")
+    it('an_import_put_off_in_a_field_begun_as_its_mark_was_written_is_done', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.field();
+      // it reads the mark
+      k.field();
+      k.typing = true;
+      await written();
+      expect(p.did.join()).assertEqual('');
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('甲.txt：导入完成')).assertTrue();
+    });
+
+    // @Uat("WD-138")
+    it('a_key_typed_as_an_import_ends_is_kept_and_the_next_waits', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt', '乙.txt');
+      // once the import is over, before its end is on the disk
+      k.dropped = () => {
+        k.typing = true;
+      };
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      k.dropped = () => {};
+      k.typing = false;
+      k.passed();
+      await written();
+      k.passed();
+      expect(p.did.join()).assertEqual('import,typed dropped,import,typed dropped');
+      expect(p.listed()).assertEqual(p.did.join());
+    });
+
     it('imports_asked_for_one_after_another_are_all_done_at_the_next_field', 0, async () => {
       const p = new Phone();
       const k = p.keyboard();
@@ -1108,7 +1175,10 @@ export default function settleTest() {
       importing(p, '甲.txt', '乙.txt');
       const k = p.keyboard();
       k.doors.outcome = 'unsaved';
-      k.typing = true;
+      // typed as it ends: another engine would take that with it
+      k.dropped = () => {
+        k.typing = true;
+      };
       k.field();
       await written();
       expect(p.did.join()).assertEqual('import,typed dropped');

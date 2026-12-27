@@ -771,3 +771,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：导入它，屏蔽「汪晓明」；删掉这次导入，在 **屏蔽的词** 里恢复它，撤销删除（或再导入一次），打 wangxiaoming。反过来：撤掉导入时把它加进屏蔽，再撤销。手动加同一个词、删掉它，再各做一遍。
 - **预期**：恢复了的打得出，屏蔽着的打不出；不管手动加过、导入过几次，屏蔽着的都不出现。
 - **JVM**：Rust `a_block_made_or_lifted_while_its_import_is_taken_back_holds_once_it_is_imported_again`、`a_word_added_imported_blocked_and_taken_off_in_any_order_is_offered_as_the_lists_say`（加、导入、屏蔽、恢复、删掉、撤销的随机顺序，每步和重开后都对照名单）；设备上不跑。
+
+### WD-138 [P1] 鸿蒙：导入词库的同时打字，打的字不丢
+- **前提**：鸿蒙，B0；一个上万词的 `.txt` 词库，再备一个小的。
+- **操作**：在 App 里导入这两个，马上点一个输入框打 nihao，慢慢打，不停下；打完选字，等几秒，回 App 看导入结果。
+- **预期**：n i h a o 五个字母都在，候选照常；打着字时不导入，选完字以后两个都写「导入完成」，词打得出。
+- **自动**：harness `TypingHarness/keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter`；`entry/src/test/Settle.test.ets` 的 `a_key_typed_while_an_import_is_begun_puts_it_off`、`an_import_put_off_in_a_field_begun_as_its_mark_was_written_is_done`、`a_key_typed_as_an_import_ends_is_kept_and_the_next_waits`。

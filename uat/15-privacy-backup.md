@@ -603,3 +603,9 @@
 - **操作**：关掉 **候选栏显示「形」**，打开 **双拼直接接着打**，**备份全部**，两项改回来，恢复。在没动过这两项的手机上恢复一份 0.8.0 的备份（开着辅助码，没有这两项）。
 - **预期**：第一次恢复后一关一开；0.8.0 的恢复后「形」开着、直接接着打关着。这份新备份恢复到 0.8.0 上，这两项不认识，跳过，别的照常。
 - **JVM**：Rust `the_two_ways_into_the_aux_code_are_switched_apart`、`a_backup_carries_the_two_ways_into_the_aux_code`。
+
+### PR-149 [P1] 鸿蒙：恢复备份后马上打字，按下的键都在
+- **前提**：鸿蒙，B0；**学习备份** 里存过一份。
+- **操作**：在 App 里从备份恢复，马上点一个输入框，键盘一出来就打 dz；在空的框、有字的框、一点进去就全选着字的框（浏览器的地址栏）里各做一遍。再打到一半时让 App 去恢复（分屏）。**编码行** 选「输入框里」，全选着字的框再做一遍。
+- **预期**：编码行是 d z，两个字母都在，先后不变；打到一半的编码还在。打完以后点框里别的地方，编码照旧清掉。「输入框里」时，全选着字的框里编码在键盘上方，选中的字到上屏才换掉。
+- **自动**：harness `TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept`、`TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder`、`TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField`；youmo-engine-ohos `editing::tests` 的 `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`、`what_an_app_selects_as_its_field_is_focused_is_no_move`，`field_code::tests::a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`。

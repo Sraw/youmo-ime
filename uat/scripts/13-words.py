@@ -1604,3 +1604,6 @@ def wd132(d):
 
 
 case("WD-135", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPhrasesPickedDeletedAndTakenBack、testPhrasePicksFollowTheList")(lambda d: None)
+
+
+case("WD-138", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter")(lambda d: None)
