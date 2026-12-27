@@ -195,7 +195,7 @@ def kb85(d):
     st.key_dialog(d, "q")
     st.dialog_way(d, "上滑", "命令")
     if not d.screen().find(text="滑选", where="all"):
-        d.tap_text("换", scroll=False, after=0.8)
+        st.command_change(d, "上滑")
         st.command_tab(d, "滑选")
     d.tap_text("滑选", where="all", scroll=False, after=0.6)
     st.dialog_ok(d)
@@ -694,11 +694,7 @@ def q_up_command(d, command, note, way="上滑", key="q"):
     st.slots_tab(d, "全键盘")
     st.key_dialog(d, key)
     st.dialog_way(d, way, "命令")
-    s = d.screen()
-    change = [n for n in s.app() if n.text == "换"]
-    if len(change) != 1:
-        raise Blocked(f"{way}卡片里的「换」不是一个：{s.texts()[-16:]}")
-    d.tap(change[0].c, 0.8)
+    st.command_change(d, way)
     st.command_tab(d, command)
     s = d.wait(lambda s: s if any(n.text == command for n in s.app()) else None, 5, what=f"命令列表里的{command}")
     listed = [n.text for n in s.app() if n.text]
@@ -738,16 +734,33 @@ def kb113(d):
     return f"无地球键；上滑 {was} → {one} → {two}"
 
 
+def finger(d, *steps):
+    """Device.touch for a finger that slides at once: `input` is a process a step, and on a busy machine its key's long
+    press comes before the slide is far enough, so an emulator's touchscreen is written to"""
+    if not d.serial.startswith("emulator-"):
+        d.touch(*steps)
+        return
+    run = []
+    for st in (*steps, ("sleep", 0)):
+        if st[0] != "sleep":
+            run.append((st[0][0], round(st[1]), round(st[2])))
+            continue
+        if run:
+            script("03-t9").fast_touch(d, run)
+            run = []
+        time.sleep(st[1])
+
+
 def im_menu_held(d, dx_dp=0.0, back=False):
     """q slid up past the threshold and held, then [dx_dp] sideways (or [back] down onto q): the menu's
     texts as the screen reads them, and the lift's point"""
     q = d.keys(refresh=True)["q"]
     p = d.dpx()
     top = q[1] - 60 * p
-    d.touch(("down", *q), *[("move", q[0], q[1] - dy * p) for dy in (15, 30, 45, 60)], ("sleep", 0.2),
+    finger(d, ("down", *q), *[("move", q[0], q[1] - dy * p) for dy in (15, 30, 45, 60)], ("sleep", 0.2),
             ("move", q[0] + dx_dp * p, top), ("sleep", 0.3))
     if back:
-        d.touch(("move", q[0], q[1]), ("sleep", 0.2))
+        finger(d, ("move", q[0], q[1]), ("sleep", 0.2))
     return d.screen(), ((q[0], q[1]) if back else (q[0] + dx_dp * p, top))
 
 
@@ -775,7 +788,7 @@ def kb114(d):
     s, at = im_menu_held(d)
     cells = menu_cells(s)
     d.shot("full", "q 上滑不松手：输入法菜单，拼音灰、手指对着下一个")
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     first = im_name(d)
     check(cells[:1] == ["拼音"] and cells[-1:] == ["更多…"] and len(cells) == 4, f"菜单格子 {cells}")
@@ -784,19 +797,19 @@ def kb114(d):
     back_to_pinyin(d)
     s, at = im_menu_held(d, dx_dp=60)
     d.shot("full", "右挪一格")
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     moved = im_name(d)
     check(moved == cells[2], f"右挪一格松开换到「{moved}」，菜单 {cells}")
 
     s, at = im_menu_held(d, back=True)
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     kept, typed = im_name(d), d.field_text() or ""
     check(kept == moved and typed == "", f"滑回键上松开后是「{kept}」，框里「{typed}」")
 
     s, at = im_menu_held(d, dx_dp=400)
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     s = d.screen()
     picker = s.find(text="选择输入法", where="all")
@@ -811,7 +824,7 @@ def kb114(d):
     s, at = im_menu_held(d)
     floating_cells = menu_cells(s)
     d.shot("full", "悬浮键盘：输入法菜单在键盘朝屏幕中间那侧")
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     after = im_name(d)
     # a row as wide as the floating keyboard: fewer cells, the current one first and 更多… last
@@ -825,7 +838,7 @@ def down_menu(d, *moves):
     q = d.keys(refresh=True)["q"]
     p = d.dpx()
     at = lambda dx, dy: (q[0] + dx * p, q[1] + dy * p)
-    d.touch(("down", *q), *[("move", *at(0, dy)) for dy in (15, 30, 45)], ("sleep", 0.3),
+    finger(d, ("down", *q), *[("move", *at(0, dy)) for dy in (15, 30, 45)], ("sleep", 0.3),
             *[step for m in moves for step in (("move", *at(*m)), ("sleep", 0.25))])
     return d.screen(), at(*moves[-1]) if moves else at(0, 45)
 
@@ -841,14 +854,15 @@ def kb115(d):
     s, at = down_menu(d, (0, 160))
     d.shot("full", "下滑出编辑菜单，接着往下走：菜单还在")
     on = [n.text for n in s.nodes if n.text in edit and not n.key]
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(0.8)
     s, at = down_menu(d, (0, 0))
-    d.shot("full", "下滑出编辑菜单，一下滑回 q 上：菜单收起")
-    off = [n.text for n in s.nodes if n.text in edit and not n.key]
-    d.touch(("up", *at))
+    d.shot("full", "下滑出编辑菜单，一下滑回 q 上：菜单还在，没有一项亮着")
+    back_on = [n.text for n in s.nodes if n.text in edit and not n.key]
+    finger(d, ("up", *at))
     time.sleep(0.8)
-    check(len(on) == 5 and not off, f"编辑菜单往下走 {on}，滑回 q 上 {off}")
+    closed = not [n.text for n in d.screen().nodes if n.text in edit and not n.key]
+    check(len(on) == 5 and back_on == on and closed, f"编辑菜单往下走 {on}，滑回 q 上 {back_on}，松开后{'收起' if closed else '还在'}")
 
     q_up_command(d, "选输入法", "命令列表：选输入法", way="下滑")
     d.open_page("text")
@@ -856,7 +870,7 @@ def kb115(d):
     back_to_pinyin(d)
     s, at = down_menu(d)
     cells = menu_cells(s)
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     first = im_name(d)
     check(len(cells) == 4 and first == cells[1], f"下滑直接松开换到「{first}」，菜单 {cells}")
@@ -865,7 +879,7 @@ def kb115(d):
     s, at = down_menu(d, (0, 80), (0, 160))
     d.shot("full", "下滑出输入法菜单后手指接着往下走：菜单还在")
     kept_open = len(menu_cells(s)) == 4
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     drift = im_name(d)
     check(kept_open and drift == cells[1], f"接着往下走后菜单 {menu_cells(s)}，松开换到「{drift}」")
@@ -873,19 +887,20 @@ def kb115(d):
     back_to_pinyin(d)
     s, at = down_menu(d, (60, 80))
     d.shot("full", "下滑后右挪一格")
-    d.touch(("up", *at))
+    finger(d, ("up", *at))
     time.sleep(1.0)
     side = im_name(d)
     check(side == cells[2], f"右挪一格松开换到「{side}」，菜单 {cells}")
 
     s, at = down_menu(d, (0, 0))
-    d.shot("full", "下滑出输入法菜单后一下滑回 q 上：菜单收起")
-    gone = not menu_cells(s)
-    d.touch(("up", *at))
+    d.shot("full", "下滑出输入法菜单后一下滑回 q 上：菜单还在，没有一项亮着")
+    stays = menu_cells(s)
+    finger(d, ("up", *at))
     time.sleep(1.0)
     back, typed = im_name(d), d.field_text() or ""
-    check(gone and back == side and typed == "", f"滑回键上：菜单 {menu_cells(s)}，松开后「{back}」，框里「{typed}」")
-    return f"编辑菜单往下走 {len(on)} 格还在、滑回收起；下滑菜单 {cells}：松开 {first}，往下走仍 {drift}，右挪 {side}，滑回不变"
+    closed = not menu_cells(d.screen())
+    check(len(stays) == 4 and closed and back == side and typed == "", f"滑回键上：菜单 {stays}，松开后{'收起' if closed else '还在'}、「{back}」，框里「{typed}」")
+    return f"编辑菜单往下走 {len(on)} 格还在、滑回也在、松开收起；下滑菜单 {cells}：松开 {first}，往下走仍 {drift}，右挪 {side}，滑回不变"
 
 
 @case("KB-145", mutates=True, visual=True)
@@ -1196,8 +1211,9 @@ def nine_expanded(d):
     bk = keys.get("backspace")
     if not bk:
         raise Blocked("九键上没有 ⌫")
-    tap_key(d, "6", 0.3)
-    tap_key(d, "4", 0.6)
+    # by their letters: turned, the number area beside the keyboard has a 6 and a 4 of the same ids
+    d.press("mno", after=0.3)
+    d.press("ghi", after=0.6)
     script("05-toolbar").ime(d, desc="展开候选词列表")
     time.sleep(0.6)
     return bk[0]
