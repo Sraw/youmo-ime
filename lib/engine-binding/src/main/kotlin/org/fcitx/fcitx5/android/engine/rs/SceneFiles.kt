@@ -230,7 +230,8 @@ object SceneFiles {
     fun soundRead(name: String, file: ByteArray): Answer<Parsed<SoundFile.Info>> =
         asked(SOUND_READ, { text(name) }, file) { parsed { SoundFile.Info(SoundFile.Format.entries[tag()], int(), int(), int()) } }
 
-    @Suppress("TooGenericExceptionCaught")
+    // no library is an answer of its own
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     private inline fun <T> asked(op: Int, args: FileOut.() -> Unit, file: ByteArray? = null, read: FileIn.() -> T): Answer<T> = try {
         if (!TouchLibrary.loaded) {
             Answer.NoLibrary

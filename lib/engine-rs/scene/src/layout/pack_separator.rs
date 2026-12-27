@@ -422,12 +422,16 @@ mod tests {
     // a rewrite that would draw another width, or both at once, or 分词 where Shift was not, is not given
     #[test]
     fn the_check_after_finds_what_would_be_drawn_otherwise() {
-        let v060 = include_str!("../../../../keyboard-scene/src/commonTest/data/qwerty-060.xml");
+        let v060 = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../keyboard-scene/src/commonTest/data/qwerty-060.xml"
+        ))
+        .unwrap();
         let app = pack_layouts::app_board("qwerty").unwrap();
         let texts = Texts { own: &|_| None, app: &|id| crate::built_in::layout(id).map(Into::into) };
-        let original = reader::layout(v060).or_null().unwrap();
+        let original = reader::layout(&v060).or_null().unwrap();
         let check = |t: &str| checked(t.into(), &original, &Vec::new(), &texts, &app, &["shift".into()]);
-        let Rewrite::Done(good) = add_separator(v060, &texts, &app) else { panic!("kept") };
+        let Rewrite::Done(good) = add_separator(&v060, &texts, &app) else { panic!("kept") };
         assert!(check(&good).is_ok());
         for (was, is) in [
             ("width=\"1.5\" label=\"分词\"", "width=\"2\" label=\"分词\""),

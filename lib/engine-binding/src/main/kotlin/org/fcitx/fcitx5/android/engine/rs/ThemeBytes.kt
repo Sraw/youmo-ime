@@ -167,8 +167,9 @@ private fun FileIn.segments(): List<ShapePath.Segment> = list {
 }
 
 internal fun FileIn.icon(): SvgSubset.Icon {
-    val (width, height, x, y) = List(4) { number() }
-    return SvgSubset.Icon(width, height, list { SvgSubset.Path(segments(), flag(), number(), opt(::argb)) }, x, y)
+    // its paths are its third and come last
+    val box = List(4) { number() }
+    return SvgSubset.Icon(box[0], box[1], list { SvgSubset.Path(segments(), flag(), number(), opt(::argb)) }, box[2], box[3])
 }
 
 internal fun FileIn.blank() = BlankKeys.Blank(text(), text(), texts().toSet(), list { KeyState.entries[tag()] }.toSet())
