@@ -1,5 +1,6 @@
 //! The page's questions answered on the host; the snapshots through the module itself are web/theme-maker's
 //! engine.test.mjs.
+use youmo_engine_web::skins::SkinPage;
 use youmo_engine_web::web::Web;
 use youmo_scene::built_in;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
@@ -15,9 +16,20 @@ fn text(s: &str) -> Vec<u8> {
     [&(s.len() as i32).to_le_bytes()[..], s.as_bytes()].concat()
 }
 
+struct NoSkins;
+
+impl SkinPage for NoSkins {
+    fn legacy_text(&self, _bytes: &[u8]) -> String {
+        unreachable!()
+    }
+    fn late(&self) -> bool {
+        unreachable!()
+    }
+}
+
 /// Its JSON and what follows it.
 fn ask(web: &mut Web, name: &str, rest: &[u8]) -> (String, Vec<u8>) {
-    let a = web.answer(&[&text(name)[..], rest].concat(), &FixedMeasurer);
+    let a = web.answer(&[&text(name)[..], rest].concat(), &FixedMeasurer, &NoSkins);
     let n = i32::from_le_bytes(a[..4].try_into().unwrap()) as usize;
     (String::from_utf8(a[4..4 + n].to_vec()).unwrap(), a[4 + n..].to_vec())
 }
@@ -88,7 +100,7 @@ fn a_previews_scenes_are_each_kept_for_their_text_and_keys() {
     // the page's measurer, not the fixed one: each build measures again
     let page = |id: &str| [vec![0, 0, 0], text(id), theme(built_in::theme("pixel").unwrap()), text(ENV)].concat();
     let (mut web, sizes) = (Web::default(), Counted::default());
-    let mut asked = |name: &str, rest: &[u8]| web.answer(&[&text(name)[..], rest].concat(), &sizes);
+    let mut asked = |name: &str, rest: &[u8]| web.answer(&[&text(name)[..], rest].concat(), &sizes, &NoSkins);
     asked("scene", &page("qwerty"));
     asked("scene", &page("k18"));
     let built = sizes.0.get();
@@ -104,7 +116,7 @@ fn the_scene_asked_least_lately_is_the_one_built_again() {
     let page = |id: &str| [vec![0, 0, 0], text(id), theme(built_in::theme("pixel").unwrap()), text(ENV)].concat();
     let (mut web, sizes) = (Web::default(), Counted::default());
     let mut asked = |name: &str, id: &str| {
-        web.answer(&[&text(name)[..], &page(id)].concat(), &sizes);
+        web.answer(&[&text(name)[..], &page(id)].concat(), &sizes, &NoSkins);
         sizes.0.get()
     };
     for id in ["qwerty", "k18", "k14", "nine"] {

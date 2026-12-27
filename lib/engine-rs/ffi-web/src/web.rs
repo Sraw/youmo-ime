@@ -4,6 +4,7 @@
 //! The page holds a theme or a layout as its file's text and sends it each time, so there is nothing to free and a new
 //! instance answers as the last did; the last few read are kept by their text.
 use crate::json;
+use crate::skins::{self, SkinPage};
 use std::cell::OnceCell;
 use std::rc::Rc;
 use std::sync::OnceLock;
@@ -28,6 +29,7 @@ use youmo_scene::layout::model::{Fragment, Layout, Part};
 use youmo_scene::layout::pack_layouts::{self, Converted};
 use youmo_scene::layout::{reader, writer};
 use youmo_scene::parsed::{Parsed, Problem};
+use youmo_scene::pet;
 use youmo_scene::rules::screen_shape;
 use youmo_scene::scene::Scene;
 use youmo_scene::scene_text;
@@ -35,6 +37,7 @@ use youmo_scene::shape::Rect;
 use youmo_scene::theme::cascade::Cascades;
 use youmo_scene::theme::colors::ColorExpr;
 use youmo_scene::theme::model::{Meta, SystemColors};
+use youmo_scene::theme::pack_check;
 use youmo_scene::theme::reader as theme_reader;
 use youmo_scene::theme::selector::Set;
 use youmo_scene::theme::writer as theme_writer;
@@ -53,27 +56,27 @@ const BAR_PADDING_DP: f64 = 9.0;
 const BAR_MIN_DP: f64 = 32.0;
 
 /// A request being read; the page's own code writes them, so one that does not read is a bug, not a user's file.
-struct Ask<'a>(&'a [u8]);
+pub(crate) struct Ask<'a>(&'a [u8]);
 
 impl<'a> Ask<'a> {
-    fn bytes(&mut self) -> &'a [u8] {
+    pub(crate) fn bytes(&mut self) -> &'a [u8] {
         let n = self.i32() as usize;
         let (a, b) = self.0.split_at(n);
         self.0 = b;
         a
     }
 
-    fn u8(&mut self) -> u8 {
+    pub(crate) fn u8(&mut self) -> u8 {
         let v = self.0[0];
         self.0 = &self.0[1..];
         v
     }
 
-    fn bool(&mut self) -> bool {
+    pub(crate) fn bool(&mut self) -> bool {
         self.u8() != 0
     }
 
-    fn i32(&mut self) -> i32 {
+    pub(crate) fn i32(&mut self) -> i32 {
         let (a, b) = self.0.split_at(4);
         self.0 = b;
         i32::from_le_bytes(a.try_into().expect("four bytes"))
@@ -85,7 +88,7 @@ impl<'a> Ask<'a> {
         f64::from_le_bytes(a.try_into().expect("eight bytes"))
     }
 
-    fn text(&mut self) -> String {
+    pub(crate) fn text(&mut self) -> String {
         String::from_utf8_lossy(self.bytes()).into_owned()
     }
 
@@ -93,7 +96,7 @@ impl<'a> Ask<'a> {
         self.bool().then(|| read(self))
     }
 
-    fn list<T>(&mut self, mut read: impl FnMut(&mut Self) -> T) -> Vec<T> {
+    pub(crate) fn list<T>(&mut self, mut read: impl FnMut(&mut Self) -> T) -> Vec<T> {
         (0..self.i32()).map(|_| read(self)).collect()
     }
 
@@ -200,13 +203,13 @@ fn kept<A: PartialEq, T>(
     r
 }
 
-/// What the page is answered: JSON, and a scene's bytes.
-struct Answer {
-    json: String,
-    scene: Option<Vec<u8>>,
+/// What the page is answered: JSON, and the bytes after it, a scene's or a skin's files'.
+pub(crate) struct Answer {
+    pub(crate) json: String,
+    pub(crate) bytes: Option<Vec<u8>>,
 }
 
-type Answered<T> = Result<T, Vec<Problem>>;
+pub(crate) type Answered<T> = Result<T, Vec<Problem>>;
 
 fn parsed<T>(p: Parsed<T>) -> Answered<T> {
     match p {
@@ -215,15 +218,15 @@ fn parsed<T>(p: Parsed<T>) -> Answered<T> {
     }
 }
 
-fn problem(message: impl Into<String>) -> Vec<Problem> {
+pub(crate) fn problem(message: impl Into<String>) -> Vec<Problem> {
     vec![Problem::new(0, message)]
 }
 
-fn failed(problems: &[Problem]) -> String {
+pub(crate) fn failed(problems: &[Problem]) -> String {
     json::obj([("ok", "false".into()), ("problems", json::problems(problems)), ("warnings", json::list([]))])
 }
 
-fn ok<const N: usize>(warnings: &[Problem], members: [(&str, String); N]) -> String {
+pub(crate) fn ok<const N: usize>(warnings: &[Problem], members: [(&str, String); N]) -> String {
     let said = [("ok", "true".into()), ("problems", json::list([])), ("warnings", json::problems(warnings))];
     json::obj(said.into_iter().chain(members))
 }
@@ -754,6 +757,51 @@ fn check_layout(text: &str, app: &str, theme: Option<&Rc<Theme>>) -> String {
     ])
 }
 
+/// A pet's state as the page has it written, its numbers what no reader refuses.
+fn pet_state(a: &mut Ask<'_>) -> Option<(pet::Name, pet::PetState)> {
+    let name = pet::Name::of(&a.text());
+    // as many digits as the page reads
+    let mut number = || a.i32().clamp(1, 999_999);
+    let (frames, columns, fps) = (number(), number(), number());
+    let looped = a.bool();
+    name.map(|n| (n, pet::PetState { sheet: String::new(), frames, columns, fps, looped }))
+}
+
+/// What the keyboard shows some ms after one key that plays a state, none after it: the state, its frame, and when the
+/// frame next changes (null: never).
+fn pet_frame(a: &mut Ask<'_>) -> String {
+    let states: Vec<_> = a.list(pet_state).into_iter().flatten().collect();
+    let (name, at) = (pet::Name::of(&a.text()), a.f64() as i64);
+    let pet = pet::Pet {
+        place: pet::Place::Keyboard,
+        align: pet::Align::TopEnd,
+        size_dp: pet::DEFAULT_SIZE_DP,
+        offset_x_dp: 0.0,
+        offset_y_dp: 0.0,
+        states,
+    };
+    let Some(mut machine) = pet::machine::PetMachine::new(&pet) else { return json::null() };
+    machine.play(name.unwrap_or(pet::Name::Idle), 0);
+    let frame = machine.frame(at);
+    let next = machine.next_frame_at_ms(at);
+    json::obj([
+        ("state", json::text(machine.current().id())),
+        ("frame", pet::machine::frame_of(frame).to_string()),
+        ("next", if next == pet::machine::NONE { json::null() } else { next.to_string() }),
+    ])
+}
+
+/// What is wrong with a state's sheet: its id and its numbers, or null.
+fn pet_sheet(a: &mut Ask<'_>) -> String {
+    let state = pet_state(a);
+    let (w, h, bytes, animated) = (a.i32(), a.i32(), a.i32(), a.bool());
+    let fault = state.and_then(|(_, s)| pet::fault(&s, w, h, bytes.into(), animated));
+    fault.map_or_else(json::null, |f| {
+        let args = json::list(f.args().iter().map(i64::to_string));
+        json::obj([("id", json::text(f.id())), ("args", args)])
+    })
+}
+
 fn convert_pack_layout(a: &mut Ask<'_>) -> String {
     let (theme, id, text, fragments, app) = (a.text(), a.text(), a.text(), a.map(), a.text());
     let meta = a.opt(|a| Meta {
@@ -785,15 +833,17 @@ pub struct Web {
 }
 
 impl Web {
-    /// `page`: the page's text sizes, for a scene not asked in the fixed ones.
-    pub fn answer(&mut self, request: &[u8], page: &dyn TextMeasurer) -> Vec<u8> {
+    /// `page`: the page's text sizes, for a scene not asked in the fixed ones; `skins`: what a skin's conversion asks.
+    pub fn answer(&mut self, request: &[u8], page: &dyn TextMeasurer, skins: &dyn SkinPage) -> Vec<u8> {
         let mut a = Ask(request);
         let name = a.text();
-        let answer = self.asked(&name, &mut a, page).unwrap_or_else(|p| Answer { json: failed(&p), scene: None });
-        let mut out = Vec::with_capacity(answer.json.len() + answer.scene.as_ref().map_or(0, Vec::len) + 4);
+        let answer = self.asked(&name, &mut a, page, skins);
+        let answer = answer.unwrap_or_else(|p| Answer { json: failed(&p), bytes: None });
+        let after = answer.bytes.unwrap_or_default();
+        let mut out = Vec::with_capacity(answer.json.len() + after.len() + 4);
         out.extend_from_slice(&(answer.json.len() as i32).to_le_bytes());
         out.extend_from_slice(answer.json.as_bytes());
-        out.extend(answer.scene.into_iter().flatten());
+        out.extend_from_slice(&after);
         out
     }
 
@@ -805,7 +855,7 @@ impl Web {
         kept(&mut self.layouts, KEPT_LAYOUTS, a.layout(), read_layout)
     }
 
-    fn asked(&mut self, name: &str, a: &mut Ask<'_>, page: &dyn TextMeasurer) -> Answered<Answer> {
+    fn asked(&mut self, name: &str, a: &mut Ask<'_>, page: &dyn TextMeasurer, skin: &dyn SkinPage) -> Answered<Answer> {
         let json = match name {
             "scene" => return self.scene(a, page),
             "text" => {
@@ -899,15 +949,28 @@ impl Web {
             "newer" => theme_reader::newer(&a.text(), &a.text()).to_string(),
             "layouts" => json::texts(sources().layouts.iter().map(|(id, _)| id)),
             "layoutSource" => json::opt(source(&a.text()).map(String::as_str)),
-            // what a skin's layouts are held to, for the converter that is still Kotlin's
-            "layoutSources" => {
-                json::obj([("layouts", json::map(&sources().layouts)), ("fragments", json::map(&sources().fragments))])
-            }
             "themes" => json::texts(built_in::THEMES.map(|(id, _)| id)),
             "themeSource" => json::opt(built_in::theme(&a.text())),
+            "lowContrast" => {
+                let t = self.theme(a);
+                let t = t.as_ref().as_ref().map_err(Clone::clone)?;
+                let versions =
+                    |dark: Vec<bool>| json::texts(dark.into_iter().map(|d| if d { "dark" } else { "light" }));
+                let bare = pack_check::low_contrast_bare(&t.theme);
+                json::obj([("drawn", versions(pack_check::low_contrast(&t.theme))), ("bare", versions(bare))])
+            }
+            "petFrame" => pet_frame(a),
+            "petSheet" => pet_sheet(a),
+            "skinLimits" => skins::limits(),
+            "skinUnsupported" => skins::unsupported(a),
+            "skinTaken" => skins::taken(a),
+            "skinOpen" => return Ok(skins::open(a, skin)),
+            "convertSkin" => return Ok(skins::convert(a, skin, sources())),
+            "skinResized" => return skins::resized(a),
+            "convert30" => skins::convert30(&a.text()),
             _ => panic!("no question {name:?}"),
         };
-        Ok(Answer { json, scene: None })
+        Ok(Answer { json, bytes: None })
     }
 
     /// Each property's winning style, or each key's own `class=` names, where the env shows the layout.
@@ -939,7 +1002,7 @@ impl Web {
     fn scene(&mut self, a: &mut Ask<'_>, page: &dyn TextMeasurer) -> Answered<Answer> {
         let (scene, warnings, env) = self.build(a.0, page)?;
         let json = ok(&warnings, [("slots", slots(&scene, &env)), ("density", json::num(Some(env.density)))]);
-        Ok(Answer { json, scene: Some(wire::scene_bytes(&scene)) })
+        Ok(Answer { json, bytes: Some(wire::scene_bytes(&scene)) })
     }
 
     fn shown(&mut self, ask: &[u8], page: &dyn TextMeasurer) -> Answered<Rc<Scene>> {

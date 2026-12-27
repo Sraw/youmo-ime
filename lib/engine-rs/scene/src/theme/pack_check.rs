@@ -108,13 +108,22 @@ pub const MIN_CONTRAST: f64 = 3.0;
 
 /// Light (false) and dark (true) versions under [MIN_CONTRAST]: warned of, not refused.
 pub fn low_contrast(theme: &Theme) -> Vec<bool> {
+    faint(theme, |_, key| key)
+}
+
+/// As [low_contrast], the keys as a platform that draws no picture has them (iOS): over the background's colour.
+pub fn low_contrast_bare(theme: &Theme) -> Vec<bool> {
+    faint(theme, |v, key| over(key, oget(&v.colors, "background").map_or(-1, |c| c.0)))
+}
+
+fn faint(theme: &Theme, ground: impl Fn(&Theme, i32) -> i32) -> Vec<bool> {
     [false, true]
         .into_iter()
         .filter(|&dark| theme.has_variant(dark))
         .filter(|&dark| {
             let v = theme.variant(dark);
             match (oget(&v.colors, "keyText"), oget(&v.colors, "key")) {
-                (Some(text), Some(key)) => contrast_ratio(text.0, key.0) < MIN_CONTRAST,
+                (Some(text), Some(key)) => contrast_ratio(text.0, ground(&v, key.0)) < MIN_CONTRAST,
                 _ => false,
             }
         })

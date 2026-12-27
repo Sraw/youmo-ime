@@ -102,6 +102,19 @@ fn words_hard_to_read_on_their_keys_are_found_by_version() {
 }
 
 #[test]
+fn without_its_picture_a_key_is_over_the_background() {
+    let glass = theme("", "", "", "", &[("keyText", "#ffffff"), ("key", "#80000000"), ("background", "#ffffff")]);
+    assert!(pack_check::low_contrast(&glass).is_empty());
+    // half black over white: 128 grey, 3.9:1; a quarter: 1.8:1
+    assert!(pack_check::low_contrast_bare(&glass).is_empty());
+    let clear = theme("", "", "", "", &[("keyText", "#ffffff"), ("key", "#40000000"), ("background", "#ffffff")]);
+    assert_eq!(
+        (Vec::<bool>::new(), vec![false]),
+        (pack_check::low_contrast(&clear), pack_check::low_contrast_bare(&clear))
+    );
+}
+
+#[test]
 fn the_contrast_ratio_is_wcags() {
     assert!((pack_check::contrast_ratio(0xff000000_u32 as i32, 0xffffffff_u32 as i32) - 21.0).abs() < 1e-9);
     // a translucent accent reads as what it makes of the background: 3.2:1 drawn, not 9:1
