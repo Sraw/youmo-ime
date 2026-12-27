@@ -18,14 +18,12 @@ class ReadingLineTest {
         val rows = File("../../harmony/entry/src/test/ReadingLine.test.ets").readLines().filter { it.startsWith("  '") && '|' in it }
         assertTrue("${rows.size}", rows.size > 10)
         for (row in rows) {
-            val (advances, widths, gap, width, textLeft, lefts) = row.substringAfter('\'').substringBefore('\'').split('|')
-                .map { f -> f.split(' ').map { it.toFloatOrNull() ?: Float.NaN }.toFloatArray() }
-            val p = ReadingLine.place(advances, widths, gap[0])
-            assertEquals(row, width[0], p.width, 1e-4f)
-            assertEquals(row, textLeft[0], p.textLeft, 1e-4f)
-            assertArrayEquals(row, lefts, p.readingLefts, 1e-4f)
+            val f = row.substringAfter('\'').substringBefore('\'').split('|')
+                .map { n -> n.split(' ').map { it.toFloatOrNull() ?: Float.NaN }.toFloatArray() }
+            val p = ReadingLine.place(f[0], f[1], f[2][0])
+            assertEquals(row, f[3][0], p.width, 1e-4f)
+            assertEquals(row, f[4][0], p.textLeft, 1e-4f)
+            assertArrayEquals(row, f[5], p.readingLefts, 1e-4f)
         }
     }
-
-    private operator fun <T> List<T>.component6() = this[5]
 }

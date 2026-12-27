@@ -4,14 +4,13 @@
 use crate::boards;
 use crate::layouts::LayoutCell;
 use std::collections::HashMap;
-use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use youmo_board::custom_layouts::valid_id;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
 use youmo_board::layout_store::LayoutStore;
 use youmo_board::panel_layouts::Panel;
-use youmo_scene::layout::{pack_layouts, user};
+use youmo_scene::layout::user;
 use youmo_scene::wire::{self, ThemeText};
 use youmo_themes::APP_VERSION;
 
@@ -332,6 +331,8 @@ fn cell(c: user::Cell) -> LayoutCell {
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+    use std::fs;
+    use youmo_scene::layout::pack_layouts;
 
     fn example(id: &str) -> String {
         let path = format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR"));
