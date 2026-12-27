@@ -195,7 +195,7 @@ data class TableSettings(
     val keyLabels: KeyLabels? = null,
     /** 顶字: a key that cannot go on commits the first candidate. */
     val topOnNext: Boolean? = null,
-    /** 整句连打: codes typed on end are a sentence. 五笔's alone. */
+    /** 整句连打: codes typed on end are a sentence. 五笔's and 五笔拼音's, each its own. */
     val sentence: Boolean? = null,
 ) {
     companion object {

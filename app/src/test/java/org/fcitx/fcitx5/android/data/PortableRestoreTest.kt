@@ -282,11 +282,11 @@ class PortableRestoreTest {
     fun wholeSentencesGoesWithABackupAndOneWithoutItLeavesThePhones() {
         val phones = listOf("from", "to").map { phone(it) }
         val confs = phones.map { File(it.config, EngineOptions.PATH).apply { parentFile!!.mkdirs() } }
-        confs[0].writeText(EngineOptions().apply { set("Wubi/Sentence", EngineOptions.TRUE) }.text())
+        confs[0].writeText(EngineOptions().apply { set("WubiPinyin/Sentence", EngineOptions.TRUE) }.text())
         val to = PhoneSettings(rawPrefs(), phones[1].config)
-        fun on() = EngineOptions().apply { load(confs[1].readText()) }["Wubi/Sentence"]
+        fun on(group: String = "WubiPinyin") = EngineOptions().apply { load(confs[1].readText()) }["$group/Sentence"]
         to.writeSettings(PhoneSettings(rawPrefs(), phones[0].config).carried().settingsJson)
-        assertEquals("True", on())
+        assertEquals("each table's its own", "True" to "False", on() to on("Wubi"))
         to.writeSettings("""{"v":1,"values":{"Wubi/Hint":false}}""")
         assertEquals("a backup of 0.8.0", "True", on())
     }

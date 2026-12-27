@@ -82,6 +82,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         option("Erbi/OrderPolicy", Kind::Choice(vec!["No", "Freq", "Fast"]), text("No")),
         option("WubiPinyin/AutoSelect", Kind::Bool, Value::Bool(true)),
         option("WubiPinyin/TopOnNext", Kind::Bool, Value::Bool(true)),
+        option("WubiPinyin/Sentence", Kind::Bool, Value::Bool(false)),
         option("WubiPinyin/Hint", Kind::Bool, Value::Bool(true)),
         option("WubiPinyin/OrderPolicy", Kind::Choice(vec!["No", "Freq", "Fast"]), text("No")),
         option("WubiPinyin/KeyLabels", Kind::Choice(vec!["None", "Names", "Roots"]), text("None")),
