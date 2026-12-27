@@ -22,7 +22,6 @@ mod pinyin;
 mod random;
 mod reads;
 mod sets;
-mod stroke_recall;
 mod stroke_sentences;
 mod strokes;
 mod table;
@@ -441,13 +440,6 @@ const COMMANDS: &[Command] = &[
         operands: (3, usize::MAX),
         options: "strokes limit page misses",
         run: stroke_sentences::command,
-    },
-    Command {
-        name: "stroke-recall",
-        usage: "<data dir> <text.txt or set.tsv>... [--limit <lines>]",
-        operands: (2, usize::MAX),
-        options: "limit",
-        run: stroke_recall::command,
     },
     Command {
         name: "readings",

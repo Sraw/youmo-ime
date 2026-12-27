@@ -22,6 +22,7 @@ use youmo_engine::learn::clock::LearnClock;
 use youmo_engine::learn::control::learning_control::SharedLog;
 use youmo_engine::learn::control::learning_menu::{self, Row};
 use youmo_engine::learn::control::learning_op::{BlockScope, CandidateAct, Menu, MenuItem, OnCandidate, Why, WordKind};
+use youmo_engine::learn::control::lexicon_view::{Ask, WordPlaces};
 use youmo_engine::learn::control::{BackupOp, BackupResult, LearningControl, LearningOp, Span, lexicon_view};
 use youmo_engine::learn::habit_ranker::Tier;
 use youmo_engine::learn::log::LogOptions;
@@ -791,8 +792,9 @@ impl Runner {
         let arranged: Vec<String> = [(false, false), (true, false), (false, true), (true, true)]
             .iter()
             .map(|&(recent, unused)| {
-                let a = lexicon_view::arrange(&dated, recent, unused);
-                a.iter().map(|w| lossy(&w.text)).collect::<Vec<_>>().join(",")
+                let page = WordPlaces::new(dated.iter().map(|w| (lossy(&w.text), lossy(&w.pinyin), w.order, w.idle)));
+                let a = page.listed(Ask { query: "", recent_first: recent, unused_only: unused });
+                a.places.iter().map(|&i| lossy(&dated[i as usize].text)).collect::<Vec<_>>().join(",")
             })
             .collect();
         format!("{};;{}", shown.join(","), arranged.join(";"))

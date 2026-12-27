@@ -182,7 +182,6 @@ def pr110(d):
     return f"长按空格没有听，划 mingtian 候选 {c[:3]}，框里「{box}」；ni 划一撇前后都是「{code}」{was[:3]}"
 
 
-case("PR-112", needs="manual:笔画逐字打成的词随清掉最近删掉；规则由 Rust 的测试断言")(lambda d: None)
 case("PR-113", needs="manual:删掉导入的词后恢复备份；规则由 Rust 的测试断言")(lambda d: None)
 
 

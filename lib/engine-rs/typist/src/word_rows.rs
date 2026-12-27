@@ -9,18 +9,11 @@ use crate::menu::TABLES;
 use crate::typist::{CutShort, WordKind, WordRow};
 use std::collections::{HashMap, HashSet};
 use youmo_engine::learn::clock::civil;
-use youmo_engine::learn::control::lexicon_view::UNUSED_DAYS;
+pub use youmo_engine::learn::control::lexicon_view::Ask;
+use youmo_engine::learn::control::lexicon_view::WordPlaces;
 
 // what a row does not know of its word's uses
 const UNKNOWN: i32 = i32::MIN;
-
-/// What the page asks for: what is typed in its search field, and its two checks (blocked and English words have neither).
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Ask<'a> {
-    pub query: &'a str,
-    pub recent_first: bool,
-    pub unused_only: bool,
-}
 
 /// The [places] listed, in order, and what the line over them says.
 #[derive(Clone, Debug, PartialEq)]
@@ -32,10 +25,7 @@ pub struct Listing {
 pub struct WordRows {
     kind: WordKind,
     rows: Vec<WordRow>,
-    // each row's text and pinyin as a search reads them
-    keys: Vec<(String, String)>,
-    // the places, latest learned first
-    recent: Vec<u32>,
+    places: WordPlaces,
     // a word's lines of the tables that cannot type it
     cut_short: HashMap<String, String>,
     // 英文词库's alone: by place, whether the word is never corrected
@@ -44,10 +34,8 @@ pub struct WordRows {
 
 impl WordRows {
     pub fn new(kind: WordKind, rows: Vec<WordRow>) -> WordRows {
-        let keys = rows.iter().map(|w| (search_key(&w.text), search_key(&w.pinyin))).collect();
-        let mut recent: Vec<u32> = (0..rows.len() as u32).collect();
-        recent.sort_by_key(|&i| std::cmp::Reverse(rows[i as usize].order));
-        WordRows { kind, rows, keys, recent, cut_short: HashMap::new(), english: None }
+        let places = WordPlaces::new(rows.iter().map(|w| (&w.text, &w.pinyin, w.order, w.idle)));
+        WordRows { kind, rows, places, cut_short: HashMap::new(), english: None }
     }
 
     pub fn english(rows: Vec<EnglishRow>) -> WordRows {
@@ -93,30 +81,19 @@ impl WordRows {
         self.rows.iter().map(|w| w.text.as_str()).collect()
     }
 
-    /// Android's `searchWords` over `LexiconView.arrange`.
+    /// A blocked or an English word has neither of [Ask]'s checks.
     pub fn listed(&self, ask: Ask) -> Listing {
         let dated = self.kind != WordKind::Blocked && self.english.is_none();
-        let shown = |&i: &u32| !(dated && ask.unused_only) || unused(&self.rows[i as usize]);
-        let mut words: Vec<u32> = if dated && ask.recent_first {
-            self.recent.iter().copied().filter(shown).collect()
-        } else {
-            (0..self.rows.len() as u32).filter(shown).collect()
-        };
-        let all = words.len();
-        let key = search_key(ask.query);
-        if !key.is_empty() {
-            let of = |i: &u32| &self.keys[*i as usize];
-            words.retain(|i| of(i).0.contains(&key) || of(i).1.contains(&key));
-            // those starting with it first, each part in its order
-            words.sort_by_key(|i| !(of(i).0.starts_with(&key) || of(i).1.starts_with(&key)));
-        }
+        let ask = Ask { recent_first: dated && ask.recent_first, unused_only: dated && ask.unused_only, ..ask };
+        let listed = self.places.listed(ask);
+        let all = listed.all;
         let said = match () {
             _ if all == 0 && !self.rows.is_empty() => format!("没有很久没用的 · 共 {} 个", self.rows.len()),
             _ if all == 0 => "还没有词".to_string(),
-            _ if key.is_empty() => format!("共 {all} 个"),
-            _ => format!("找到 {} 个，共 {all} 个", words.len()),
+            _ if !listed.searched => format!("共 {all} 个"),
+            _ => format!("找到 {} 个，共 {all} 个", listed.places.len()),
         };
-        Listing { places: words, said }
+        Listing { places: listed.places, said }
     }
 
     /// The lines under the word at [place]: its pinyin and uses, the tables that cannot type it, its [held] characters
@@ -177,15 +154,6 @@ impl WordRows {
 
 fn times(w: &WordRow) -> i64 {
     w.count.round().max(1.0) as i64
-}
-
-fn unused(w: &WordRow) -> bool {
-    w.idle != UNKNOWN && w.idle >= UNUSED_DAYS
-}
-
-// Android's `searchKey`: don't as dont, pinyin however spaced
-fn search_key(s: &str) -> String {
-    s.to_lowercase().chars().filter(|c| !c.is_whitespace() && *c != '\'').collect()
 }
 
 fn day(local: i32) -> String {

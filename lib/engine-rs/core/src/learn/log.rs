@@ -955,13 +955,6 @@ impl LearnLog {
         }
     }
 
-    /// [word] typed a character at a time in 笔画, gone with the commit [by] that wrote its last one.
-    pub fn run_typed(&mut self, word: Text, by: Option<i64>) {
-        let seq = by.filter(|by| self.undoable.contains_key(by)).unwrap_or(0);
-        let stamp = self.stamp(false);
-        self.typed(LearnRecord::RunTyped { seq, minute: stamp.minute, day: stamp.day, words: vec![word] });
-    }
-
     /// A word [im]'s table remembers under [code], from today.
     pub fn remember_table_word(&mut self, im: &[u16], code: &[u16], text: &[u16]) {
         let stamp = self.stamp(false);
@@ -982,7 +975,7 @@ impl LearnLog {
     }
 
     /// What is learned of [text]: a word of the user's deleted, never learned back with no pick of it; any other
-    /// (the dictionary's, one only recalled) has its uses and order alone gone and is learned again as it is typed, its pins kept.
+    /// (the dictionary's, one put in once) has its uses and order alone gone and is learned again as it is typed, its pins kept.
     pub fn forget(&mut self, text: &[u16]) {
         let theirs = self.state.mine.contains_key(text)
             || self.added.contains(text)

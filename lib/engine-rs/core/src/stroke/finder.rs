@@ -61,11 +61,6 @@ pub trait StrokeUser {
         Arc::default()
     }
 
-    /// `Habits.typedApart`: those only typed a character at a time, never picked.
-    fn typed_apart(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
-        Arc::default()
-    }
-
     /// `Habits.used(code)`, then `Habits.pinned(code)`: what was picked or pinned under [pattern].
     fn used(&self, _pattern: &[u16]) -> Vec<Vec<u16>> {
         Vec::new()
@@ -139,9 +134,6 @@ const MAX_LOOKED: usize = 3000;
 const OWN_FIRST: usize = 2;
 // a pattern of a stroke a character matches many: the most used lead, the rest wait for the dictionary's best
 const TYPED_FIRST: usize = 4;
-// one only recalled from characters typed apart, never picked, may be any two neighbours (才烧): so many of the
-// dictionary's, then so many of these, so that the dictionary's first five stay and one is on the first page of ten
-const APART_AMONG: [(usize, usize); 2] = [(5, 1), (4, 3)];
 // how many sentences are listed
 const SENTENCES: usize = 10;
 // sentences, first parts' words and first characters before the rest of each: some of all on a page of seven, and a
@@ -298,10 +290,7 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             // each first character looked up once: the user's may be tens of thousands
             let mut firsts = FirstMatches::new(self.words, &parts);
             let mut fits = |t: &[u16]| firsts.matches(t) && ok(t);
-            let mut matching =
-                |texts: Arc<Vec<Vec<u16>>>| -> Vec<Vec<u16>> { texts.iter().filter(|t| fits(t)).cloned().collect() };
-            let typed = matching(self.user.typed_whole(parts.len()));
-            let apart = matching(self.user.typed_apart(parts.len()));
+            let typed: Vec<Vec<u16>> = self.user.typed_whole(parts.len()).iter().filter(|t| fits(t)).cloned().collect();
             // the user's typed most first, a few ahead of the dictionary's
             let mine = self.user.own_words(parts.len(), &mut fits);
             let imported = self.user.imported(parts.len(), &mut fits);
@@ -325,14 +314,8 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let mut texts = Listed::default();
             typed.iter().take(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
-            let (mut top, mut apart) = (ahead.iter(), apart.iter());
-            for (dictionary, recalled) in APART_AMONG {
-                top.by_ref().take(dictionary).for_each(|t| texts.add(t));
-                apart.by_ref().take(recalled).for_each(|t| texts.add(t));
-            }
-            top.for_each(|t| texts.add(t));
+            ahead.iter().for_each(|t| texts.add(t));
             typed.iter().skip(TYPED_FIRST).for_each(|t| texts.add(t));
-            apart.for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
             // after all the dictionary's, as a table has them

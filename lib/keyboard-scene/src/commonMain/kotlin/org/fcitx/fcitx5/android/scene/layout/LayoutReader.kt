@@ -506,7 +506,7 @@ object LayoutReader {
         Regex("(sym|picker|shortcut):[A-Za-z0-9_.-]*"),
         Regex("layout:[A-Za-z0-9_.-]+"),
         Regex("emoji-search:(on|off)"),
-        // the longer name first: Kotlin/JS matches the first alternative that starts a match, then wants it whole
+        // the longer name first: the first alternative that starts a match is the one taken
         Regex("action:(zhuyin-slot|zhuyin|tone-[1-5]|page-up|page-down|stroke-any|stroke-split|stroke-clear|stroke-zero|stroke-[hspnz]|filter-singles|filter-kind|filter-clear)"),
         Regex("commit:.+"),
         Regex("code:U\\+[0-9A-F]{4,6}"),

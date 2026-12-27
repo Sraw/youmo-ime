@@ -12,15 +12,18 @@ use crate::table::{PRESETS, dictionary, session};
 use crate::table_grouped::{KEYS, groups};
 use crate::{Result, ensure, fail, read, write_lines};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
+use youmo_engine::lattice::char_readings_of;
 use youmo_engine::learn::record::kinds;
-use youmo_engine::pinyin::NineKeyLetters;
+use youmo_engine::pinyin::{NineKeyLetters, syllables};
 use youmo_engine::session::{Action, Context, Session};
-use youmo_engine::table::{Grouping, NoShared, TableDictionary, TableLanguage, TableOptions, TableSession, TableUser};
-use youmo_engine::text::{Text, code_point_count, lossy, u16s};
+use youmo_engine::table::{
+    Grouping, NoShared, SharedWords, TableDictionary, TableLanguage, TableOptions, TableSession, TableUser,
+};
+use youmo_engine::text::{Text, code_point_count, code_points, lossy, u16s};
 
 /// How a sentence is typed: its words by the shortest code each is first of, by their longest, or a character at a time by
 /// theirs; mixed, every other word as in full, the rest as in short. A word the table lacks is typed in the fewest it has.
@@ -248,6 +251,52 @@ impl Typist {
     }
 }
 
+/// The user's words learned so far, by the table's rules, as the app shares them.
+#[derive(Default)]
+struct Learned(RefCell<BTreeMap<Text, Vec<Text>>>);
+
+impl Learned {
+    fn read(&self, user: &EvalUser, table: &TableDictionary) {
+        let log = user.log();
+        let mut own: BTreeMap<Text, Vec<Text>> = BTreeMap::new();
+        for text in log.state().mine.keys() {
+            if let Some(code) = table.encode(text).filter(|c| !table.contains(c, text)) {
+                own.entry(code).or_default().push(text.clone());
+            }
+        }
+        own.values_mut().for_each(|w| w.sort());
+        *self.0.borrow_mut() = own;
+    }
+}
+
+impl SharedWords for Learned {
+    fn words(&self, prefix: &[u16]) -> Vec<(Text, Text)> {
+        let own = self.0.borrow();
+        let own = own.range(prefix.to_vec()..).take_while(|(c, _)| c.starts_with(prefix));
+        own.flat_map(|(c, words)| words.iter().map(|w| (c.clone(), w.clone()))).collect()
+    }
+
+    fn mine(&self, code: &[u16]) -> Vec<(Text, Text)> {
+        self.0.borrow().get(code).into_iter().flatten().map(|w| (code.to_vec(), w.clone())).collect()
+    }
+
+    fn under(&self, codes: &[Text]) -> Vec<(Text, Text)> {
+        self.mine_under(codes)
+    }
+
+    fn leads_anywhere(&self, prefix: &[u16]) -> bool {
+        !self.words(prefix).is_empty()
+    }
+
+    fn blocked(&self, _: &[u16]) -> bool {
+        false
+    }
+
+    fn blockable(&self, _: &[u16]) -> bool {
+        false
+    }
+}
+
 // [table]'s own, on [keys]
 fn options_of(table: &str, keys: &str) -> Result<TableOptions> {
     let Some(preset) = PRESETS.iter().find(|p| p.0 == table) else { return fail(format!("no table {table}")) };
@@ -358,11 +407,23 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         language.scored_by_user = true;
         language.habits = user.habits.clone();
         language.kind = kinds::table(&u16s(name));
-        let mut s = session(&typist.dictionary, &options, Some(language), None, Rc::new(NoShared));
+        let readings = char_readings_of(&data.dictionary, &data.vocabulary);
+        language.pinyin = Box::new(move |t| {
+            let each = code_points(t).map(|c| Some(syllables().spelling(*readings.get(&c)?.first()?)));
+            Some(u16s(&each.collect::<Option<Vec<_>>>()?.join(" ")))
+        });
+        let learned = Rc::new(Learned::default());
+        let mut s = session(&typist.dictionary, &options, Some(language), None, learned.clone());
         for pass in 1..=learns {
-            let went: Vec<_> = samples.iter().map(|x| typist.sentence(&mut s, letters, x, how, true)).collect();
+            let mut went = Vec::with_capacity(samples.len());
+            for x in &samples {
+                learned.read(&user, &typist.dictionary);
+                went.push(typist.sentence(&mut s, letters, x, how, true));
+            }
             told(how, &format!("{half} {pass}"), &went);
         }
+        learned.read(&user, &typist.dictionary);
+        println!("words learned: {}", user.log().state().mine.len());
         if let Some(other) = other {
             let went: Vec<_> = others.iter().map(|x| typist.sentence(&mut s, letters, x, how, false)).collect();
             told(how, &format!("{other} after"), &went);

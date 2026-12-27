@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.input.keyboard
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
 
-/** Stored by name. 0.6.0's fourth, 键盘手写, is the toolbar's 手写 (AppPrefs.migrateKeyHandwriting). */
+/** Stored by name. 0.6.0's fourth, 键盘手写, is the toolbar's 手写 (PrefsMigration.migrateKeyHandwriting). */
 enum class KeyDrawing(override val stringRes: Int) : ManagedPreferenceEnum {
     Glide(R.string.glide_typing),
     StrokeFilter(R.string.stroke_filter),

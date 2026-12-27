@@ -20,7 +20,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 class BaiduBdaTest {
-    private fun skin(files: Map<String, ByteArray>) = BaiduBdaSkin(SkinFiles(files, SkinFixtures.Platform()))
+    private fun skin(files: Map<String, ByteArray>): BaiduBdaSkin {
+        SkinCorpus.hold(files)
+        return BaiduBdaSkin(SkinFiles(files, SkinFixtures.Platform()))
+    }
 
     private fun convert(files: Map<String, ByteArray>) = SkinFixtures.convertWith(skin(files))
 

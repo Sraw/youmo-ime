@@ -29,6 +29,7 @@ import kotlin.test.assertTrue
 class XunfeiSkinTest {
     private fun skin(files: Map<String, ByteArray>, platform: SkinPlatform = SkinFixtures.Platform()): XunfeiSkin {
         assertTrue(XunfeiSkin.accepts(files.keys), "not taken: ${files.keys}")
+        SkinCorpus.hold(files)
         return XunfeiSkin(SkinFiles(files, platform))
     }
 

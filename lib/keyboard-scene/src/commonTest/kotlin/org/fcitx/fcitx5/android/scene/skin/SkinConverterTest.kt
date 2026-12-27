@@ -334,6 +334,7 @@ class SkinConverterTest {
         // a few bytes of gen.ini asking for a 4096×6144 board: put together within the picture's bounds
         val files = baidu()
         files["port/gen.ini"] = text("[PANEL]\nSIZE=4096,4096\nBACK_STYLE=4,5\n[CAND]\nLAYOUT_NAME=cand1\nVIEW_RECT=0,0,4096,2048\n")
+        SkinCorpus.hold(files)
         val board = assertNotNull(BaiduSkin(SkinFiles(files, SkinFixtures.Platform())).look(Variant.LIGHT).board)
         assertTrue(board.width <= SkinTheme.MAX_PICTURE_SIDE && board.height <= SkinTheme.MAX_PICTURE_SIDE, "${board.width}x${board.height}")
         assertTrue(board.width.toLong() * board.height <= SkinLimits.MAX_IMAGE_PIXELS * 101 / 100, "${board.width}x${board.height}")

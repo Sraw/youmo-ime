@@ -925,9 +925,11 @@ test('letters hard to read: warned of as the app warns on import, by version, an
   assert.equal(M.contrast([255, 0, 0, 0], [255, 0, 0, 0]), 1);
   assert.equal(Math.round(M.contrast([255, 0, 0, 0], [255, 255, 255, 255])), 21);
   // the key's own colour says enough, the ground it lets through on an iPhone does not
-  const theme = (picture) => ({ info: () => ({ variants: ['light'], picture, colors: { keyText: '#ffffffff', key: '#33000000', background: '#ffffffff' } }) });
-  assert.deepEqual(M.faint(theme({})), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
-  assert.deepEqual(M.faint(theme(null)), [], 'no picture: nothing the phones draw apart');
+  const glass = F.setColor(F.setColor(F.setColor(xml, 'keyText', '#ffffff', 'light'), 'key', '#40000000', 'light'), 'background', '#ffffff', 'light');
+  const faint = (text) => M.faint(E, E.readTheme(text, null, null).theme);
+  assert.deepEqual(faint(glass), [], 'no picture: nothing the phones draw apart');
+  const pictured = glass.replace(/<\/colors>(?![\s\S]*<\/colors>)/, '</colors><picture src="p.png"><cut orientation="portrait" file="p.png"/></picture>');
+  assert.deepEqual(faint(pictured), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
 });
 
 test('how a word reads: its strokes against what is under them, the worst fifth; nothing of it seen is 1', () => {

@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.rs.RustKeySwipes
+import org.fcitx.fcitx5.android.engine.rs.SwipeThresholds
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.popup.PopupAction
@@ -21,11 +22,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 /** Apart from [BaseKeyboard], which makes the keys and has the rest of their touch; the decisions are [RustKeySwipes]'. */
 internal class KeySwipes(
     private val board: View,
-    threshold: Float,
-    disabledThreshold: Float,
-    /** A character there as far as one it deletes. */
-    selectThreshold: Float,
-    lineStep: Float,
+    thresholds: SwipeThresholds,
     private val keyboard: Keyboard,
     private val typing: KeyboardTyping? = null,
 ) {
@@ -49,7 +46,7 @@ internal class KeySwipes(
 
     private val prefs = AppPrefs.getInstance()
 
-    private val touch = RustKeySwipes<BaseKeyboard.SwipeChoice>(threshold, disabledThreshold, selectThreshold, lineStep, KeyClock::calendar, prefs.internal.keySwipes::getValue, object : KeySwipeTouch.Port {
+    private val touch = RustKeySwipes<BaseKeyboard.SwipeChoice>(thresholds, KeyClock::calendar, prefs.internal.keySwipes::getValue, object : KeySwipeTouch.Port {
         override val inPasswordField get() = keyboard.inPasswordField
         override val slots get() = SwipeSlotsCache.current
         override val ways get() = swipeWays()

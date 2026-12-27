@@ -73,26 +73,34 @@ class InstallTest(unittest.TestCase):
 
     def test_an_install_without_hdcs_words_of_success_ends_the_run_and_says_why(self):
         for says in [FAILED + "install no space", "[Fail]Not match target founded, check connect-key please", "msg:error: x"]:
-            for said in self.stopped(["list", "install"], says):
+            for said in self.stopped(["list", "uninstall", "install"], says):
                 self.assertIn(says, said)
-            for said in self.stopped(["list", "install", "install"], DONE, says):
+            for said in self.stopped(["list", "uninstall", "install", "install"], DONE, says):
                 self.assertIn(says, said)
-        for said in self.stopped(["list", "install"], ""):
+        for said in self.stopped(["list", "uninstall", "install"], ""):
             self.assertIn("not installed", said)
         # one of the two went on, or one alone is told of
         for says in [f"{FAILED}|{DONE}", f"{DONE}|"]:
-            for said in self.stopped(["list", "install"], says):
+            for said in self.stopped(["list", "uninstall", "install"], says):
                 self.assertIn("not installed", said)
 
-    def test_a_hap_signed_otherwise_is_taken_off_an_emulator_and_the_run_goes_on(self):
+    def test_an_emulators_app_is_taken_off_first_and_our_keyboard_chosen(self):
         for script in ["replay.sh", "harness.sh"]:
-            for second in [(), (DONE,)]:
-                with self.subTest(script=script, second=second):
-                    calls, _ = self.calls(script, *second, OTHERWISE, DONE)
-                    self.assertEqual(["list", "install", *["install"] * len(second), "uninstall", "install", "install", "shell"],
-                                     [verb(c) for c in calls][:6 + len(second)])
-                    # none asked of whichever device is there
-                    self.assertEqual([], [c for c in calls[1:] if not c.startswith(f"-t {EMULATOR} ")])
+            with self.subTest(script=script):
+                calls, result = self.calls(script, DONE)
+                self.assertEqual(["list", "uninstall", "install", "install", "shell", "shell", "shell"], [verb(c) for c in calls])
+                # none asked of whichever device is there
+                self.assertEqual([], [c for c in calls[1:] if not c.startswith(f"-t {EMULATOR} ")])
+                # the stub names no keyboard in use: no test ran
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("our keyboard is not the one in use", result.stderr)
+
+    def test_a_phones_app_is_not_taken_off_before_a_good_install(self):
+        for script in ["replay.sh", "harness.sh"]:
+            with self.subTest(script=script):
+                calls, _ = self.calls(script, DONE, targets=[PHONE])
+                self.assertEqual(["list", "install", "install"], [verb(c) for c in calls][:3])
+                self.assertNotIn("uninstall", [verb(c) for c in calls])
 
     def test_a_phone_keeps_its_app_and_what_it_learned(self):
         for said in self.stopped(["list", "install"], OTHERWISE, DONE, targets=[PHONE]):

@@ -34,6 +34,15 @@ object SkinCorpus {
         return result
     }
 
+    /** [files] in the corpus too, for a test that reads them by their reader alone: what is made of them, or why nothing. */
+    fun hold(files: Map<String, ByteArray>) {
+        try {
+            convert(files, SkinFixtures.Platform(), "file")
+        } catch (_: SkinError) {
+            // recorded as any other
+        }
+    }
+
     // only the fixtures' platforms, which the Rust test makes too
     private fun kind(p: SkinPlatform): String? = when (p::class) {
         SkinFixtures.Platform::class -> "plain\t${(p as SkinFixtures.Platform).maxPixels}"

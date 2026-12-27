@@ -170,10 +170,6 @@ fn a_word_typed_split_twice_is_the_users_and_pinyin_types_it_one_typed_a_charact
                 e.keys(STROKE, "hshnpn");
                 assert_eq!(e.pick(STROKE, "拟"), "拟");
             }
-            // recalled by 分词 either way, the last typed apart too; 好拟 is in no dictionary
-            e.keys(STROKE, "zp'h");
-            assert!(e.listed(STROKE).contains(&"好拟".to_string()), "split: {split}");
-            e.reset(STROKE);
             // the model has it too, so it is listed and the tables type it
             let learned = e.user_words(UserWordKind::Learned);
             assert_eq!(learned.iter().any(|w| text(&w.text) == "好拟"), mine, "split: {split}");
@@ -288,31 +284,9 @@ fn typed_apart(e: &mut Engines<'_>, word: &str) {
 
 // @Uat("TBL-107")
 #[test]
-fn recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_next_four() {
-    ten_words().run(|e| {
-        for word in ["木子", "木丑", "木寅", "木卯"] {
-            typed_apart(e, word);
-        }
-        let places = |e: &mut Engines<'_>| {
-            let shown = e.afresh(STROKE, "h's").concat();
-            e.reset(STROKE);
-            shown.replace('木', "")[..13 * 3].to_string()
-        };
-        assert_eq!(places(e), "甲乙丙丁戊卯己庚辛壬寅丑子");
-        e.afresh(STROKE, "h's");
-        e.pick(STROKE, "木丑");
-        e.reset(STROKE);
-        assert_eq!(places(e), "丑甲乙丙丁戊卯己庚辛壬寅子", "picked: the user's own");
-    });
-}
-
-// @Uat("TBL-107")
-#[test]
 fn of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too() {
     let disk = Disk::new();
     let w = ten_words().on(disk.files());
-    w.run(|e| ["木子", "木丑"].iter().for_each(|word| typed_apart(e, word)));
-    // picked whole, 丑's use as one typed apart before
     w.run(|e| {
         for word in ["木卯", "木寅"] {
             e.afresh(STROKE, "h's");
@@ -324,8 +298,6 @@ fn of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too() {
         w.run(|e| {
             let shown = e.afresh(STROKE, "h's");
             assert_eq!(shown[..2], ["木寅", "木卯"], "day {day}");
-            let at = |text: &str| shown.iter().position(|t| t == text);
-            assert_eq!((at("木丑"), at("木子")), (Some(7), Some(12)), "day {day}: {shown:?}");
             e.reset(STROKE);
             // the day's first commit folds the days before
             e.keys(PINYIN, "mu");
@@ -335,44 +307,22 @@ fn of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too() {
     }
 }
 
-#[test]
-fn a_word_the_lexicon_has_keeps_its_place_though_typed_a_character_at_a_time() {
-    ten_words().run(|e| {
-        let at = |e: &mut Engines<'_>| {
-            let shown = e.afresh(STROKE, "h's");
-            e.reset(STROKE);
-            shown.iter().position(|t| t == "木辰")
-        };
-        let before = at(e);
-        typed_apart(e, "木辰");
-        assert_eq!((before, at(e)), (Some(10), Some(10)));
-    });
-}
-
 // @Uat("TBL-106")
 #[test]
-fn a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character() {
-    for (erased, recalled) in [(0, true), (2, true), (3, false), (4, false)] {
-        ten_words().run(|e| {
-            e.reset(STROKE);
-            e.context(STROKE, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
-            for (key, c) in [("h", "木"), ("s", "卯")] {
-                e.keys(STROKE, key);
-                assert_eq!(e.pick(STROKE, c), c);
-            }
-            assert_eq!(e.pick(STROKE, "丙丁"), "丙丁", "联想");
-            let field = Context { after: Some(Vec::new()), ..Context::of(u16s("木卯丙丁")) };
-            e.context(STROKE, &field, true);
-            for _ in 0..erased {
-                e.on_event(STROKE, event::BACKSPACE, 0, true, None);
-            }
-            // deletions are settled by the next action
-            e.reset(STROKE);
+fn characters_typed_one_at_a_time_change_nothing_of_what_a_split_lists() {
+    // 木辰 is the lexicon's, 木子 is not
+    ten_words().run(|e| {
+        let listed = |e: &mut Engines<'_>| {
             let shown = e.afresh(STROKE, "h's");
-            // recalled after five of the lexicon's, else made of the two characters after them all
-            assert_eq!(shown[5] == "木卯", recalled, "erased {erased}: {shown:?}");
-        });
-    }
+            e.reset(STROKE);
+            shown
+        };
+        let before = listed(e);
+        for word in ["木辰", "木子", "木子"] {
+            typed_apart(e, word);
+            assert_eq!(listed(e), before, "{word}");
+        }
+    });
 }
 
 // 你 and 好 as [World::new] has them, and 拟, which no word has after 好

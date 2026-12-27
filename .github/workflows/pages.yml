@@ -1,8 +1,8 @@
 name: Pages
 
 # The theme maker (web/theme-maker/index.html, one file that needs nothing else) on GitHub Pages:
-# web/ without the tests, at https://<owner>.github.io/<repo>/theme-maker/, its index.html and
-# layout/index.html assembled here from src/ and generated/ with the engine put in (lib/keyboard-scene's
+# web/ without the tests, at https://<owner>.github.io/<repo>/theme-maker/, its index.html,
+# layout/index.html and convert/index.html assembled here from src/ and generated/ with the engine put in (lib/keyboard-scene's
 # youmoEngine: tools/assemble.mjs --engine; the assembled pages are not in git, R25 B12).
 # Published only when its own test passes, so a page that reads or writes theme files unlike the app
 # never goes up.
@@ -21,16 +21,17 @@ on:
       - "lib/keyboard-scene/**"
       - "lib/engine-rs/scene/**"
       - "lib/engine-rs/ffi-web/**"
+      - "lib/engine-rs/skin-zip/**"
+      - "lib/engine-rs/zip/**"
       - "lib/engine-rs/Cargo.*"
       - "lib/engine-rs/rust-toolchain.toml"
       - ".github/actions/setup-build/**"
-      # what the engine is built with: the Kotlin version, the build's own plugins
+      # what the engine is built with: Gradle, its plugins, the build's own
       - "gradle/libs.versions.toml"
       - "gradle/wrapper/**"
       - "build-logic/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"
-      - "kotlin-js-store/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -74,7 +75,7 @@ jobs:
 
       # the site: web/ as it is, the page's tests, sources, tools, fonts, examples and generated blocks (all in
       # index.html), dev pages and build left out (index.html is all it needs), its index.html the page with its
-      # engine; the layout maker beside it at layout/ (061-custom-layout §12), with its engine and examples
+      # engine; the skins' page at convert/; the layout maker beside it at layout/ (061-custom-layout §12), with its engine and examples
       # (examples/layouts/, in its index.html too); the skill for AI agents is packed from skill/, at the address the
       # pages and docs/theme-maker.md give
       - name: Pack the site
@@ -98,6 +99,7 @@ jobs:
           grep -q 'id="youmo-layout-maker"' _site/theme-maker/layout/index.html
           grep -q 'id="youmo-layout-examples"' _site/theme-maker/layout/index.html
           grep -q "globalThis\['youmo-engine'\] = engine;" _site/theme-maker/layout/index.html
+          grep -q "globalThis\['youmo-engine'\] = engine;" _site/theme-maker/convert/index.html
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v4

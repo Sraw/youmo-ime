@@ -5,9 +5,10 @@
 package org.fcitx.fcitx5.android.input.picker
 
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.phrase.EmojiData
+import org.fcitx.fcitx5.android.engine.rs.RustEmojiWords
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.io.IOException
@@ -153,17 +154,25 @@ object PickerData {
 
     /** Read from the engine's emoji data: a new Unicode release is a new download in the build, not a list written here. */
     val Emoji: List<Pair<Category, Array<String>>> by lazy {
-        EmojiWords.groups.mapNotNull { (id, emoji) -> EmojiCategories[id]?.let { it to emoji.toTypedArray() } }
+        emojiGroups(emojiFile).mapNotNull { (id, emoji) -> EmojiCategories[id]?.let { it to emoji.toTypedArray() } }
     }
 
-    val EmojiWords: EmojiData by lazy {
+    val EmojiWords by lazy { RustEmojiWords(emojiFile) }
+
+    private val emojiFile: String by lazy {
         try {
-            appContext.assets.open(InputMethodCatalog.EMOJI_DATA).use { EmojiData.read(it.reader().readText()) }
+            appContext.assets.open(InputMethodCatalog.EMOJI_DATA).use { it.reader().readText() }
         } catch (e: IOException) {
             Timber.w(e, "no emoji panel")
-            EmojiData.EMPTY
+            ""
         }
     }
+
+    // read here, not by the library: the panel is shown where that did not load too
+    @VisibleForTesting
+    internal fun emojiGroups(file: String): List<Pair<String, List<String>>> = file.lineSequence().filter { it.startsWith('@') }
+        .map { it.substring(1).split('\t') }.filter { it.size > 1 }
+        .map { (id, emoji) -> id to emoji.split(' ').filter(String::isNotEmpty) }.toList()
 
     val Emoticon: List<Pair<Category, Array<String>>> = listOf(
         Category("(^_^)") to arrayOf(

@@ -78,6 +78,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
+/** What a backup restores of `key_swipes` and `key_lists`, in bytes. */
+private const val KEY_TEXT_MAX = 131_072
+
 class PopupOverridesFragmentTest {
 
     // a 14-key code typed in the editor would be typed as that key
@@ -105,19 +108,6 @@ class PopupOverridesFragmentTest {
         assertEquals("U+F8DB", shownCode(g14("bn")))
         assertEquals("⒜", shownCode("⒜"))
         assertEquals("U+F0200", shownCode(String(Character.toChars(0xF0200))))
-    }
-
-    // a backup restores key_swipes up to 131072 bytes: a save that grows it past is refused, one that shrinks it is not
-    @Test
-    fun aSaveGrowingTheSwipesPastWhatABackupRestoresIsRefused() {
-        val long = SwipeSlot.Text("长".repeat(200))
-        val keys = listOf("full", "luan17", "own").flatMap { b -> ('a'..'z').map { "$b/$it" } }
-        val full = keys.fold(SwipeSlots.Default) { s, key -> SwipeWay.entries.fold(s) { t, way -> t.with(key, way, long) } }
-        assertTrue(full.serialize().toByteArray().size > KEY_TEXT_MAX)
-        fun refused(was: SwipeSlots, next: SwipeSlots) = tooLong(was.serialize(), next.serialize())
-        assertTrue(refused(SwipeSlots.Default, full))
-        assertFalse(refused(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
-        assertFalse(refused(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
     }
 
     @RunWith(RobolectricTestRunner::class)
@@ -426,7 +416,7 @@ class PopupOverridesFragmentTest {
             pick(1)
             (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
-            assertEquals(SwipeSlots.Default.applied(SwipeOrientation.FirstDown), slots())
+            assertEquals(SwipeSlots.parse("@1\tfirst-down"), slots())
             undo()
             assertEquals(edited, slots())
         }

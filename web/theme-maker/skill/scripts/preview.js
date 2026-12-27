@@ -10,36 +10,6 @@
   const D = root.YoumoDrawn;
   const job = root.youmoJob;
   const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
-  const css = (c) => (c ? '#' + c.slice(3) + c.slice(1, 3) : null);
-
-  async function assetsOf(E, d) {
-    const images = {};
-    const fonts = {};
-    for (const [name, bytes] of Object.entries(d.files)) {
-      try {
-        if (/\.(png|jpe?g|webp)$/i.test(name)) {
-          const image = await createImageBitmap(new Blob([bytes]));
-          images[name] = { image, width: image.width, height: image.height };
-        } else if (/\.(ttf|otf)$/i.test(name)) {
-          const face = new FontFace('youmo-file-' + L.contentId(bytes), bytes);
-          await face.load();
-          document.fonts.add(face);
-          fonts[name] = face.family;
-        }
-      } catch (e) { /* not decoded: drawn without, `check` says what is wrong with the file */ }
-    }
-    const families = {};
-    for (const e of F.elements(d.xml, 'font')) {
-      const a = Object.fromEntries(e.attrs);
-      if (a.name && fonts[a.src]) families[a.name] = fonts[a.src];
-    }
-    return { images, fonts: families };
-  }
-
-  function toolbar(E, ctx, looks, w, h, dp, icons, theme) {
-    if (looks.bar) { ctx.fillStyle = css(looks.bar); ctx.fillRect(0, 0, w, h); }
-    D.tools(E, ctx, looks.toolbar, { icons, w, h, dp, theme, turned: (name) => (icons[name] === job.icons[name] && job.barIcons.turned[name]) || 0 });
-  }
 
   // where a pet stands, near enough to judge it by: the app's own places leave out buttons and safe edges
   function petOn(ctx, d, images, dp, w, top, barH, h) {
@@ -76,53 +46,13 @@
 
   /** One keyboard of [shot], full size. */
   function draw(E, d, own, assets, shot) {
-    const e = shot.env;
-    const board = shot.board === '@own' ? own : shot.board;
-    const measurer = E.canvasMeasurer(canvasOf(1, 1).getContext('2d'), assets.fonts).measurer;
-    const r = M.check(E, d, board, e, measurer);
-    if (!r.scene) throw new Error(shot.title + ' 画不出：' + r.problems.map((p) => p.message).join('；'));
-    const { scene, theme } = r;
-    const dp = e.density;
-    const info = theme.info(shot.dark);
-    const icons = M.iconsOf(E, job.icons, d, new WeakMap(), assets.images, job.format.limits.iconBytes);
-    const barIcons = M.iconsOf(E, Object.assign({}, job.icons, job.barIcons.toolbarFallback), d, new WeakMap(), assets.images, job.format.limits.iconBytes);
-    const bar = shot.bar ? E.buildBar(theme, e, measurer) : null;
-    const looks = E.looks(theme, e).looks;
-    const barH = bar && bar.ok ? bar.scene.height : 0;
-    // the app lays the picture under the bar and the keyboard as one
-    const cut = assets.images[D.cutOf(info.picture, !!e.landscape)];
-    const picture = cut ? D.picture(info.picture, cut.image, scene.width, barH + scene.height, dp) : null;
-    const state = { icons, images: assets.images, fonts: assets.fonts };
-    const at = (x, y, w, h) => ({ ...state, ...(picture ? { picture: D.pictureAt(picture, x, y, w, h) } : {}) });
     const pet = F.elements(d.xml, 'pet')[0];
-    const above = pet && Object.fromEntries(pet.attrs).place === 'above' ? ABOVE_DP * dp : 0;
-    const c = canvasOf(scene.width, above + barH + scene.height);
-    const ctx = c.getContext('2d');
-    if (above) { ctx.fillStyle = shot.dark ? '#121212' : '#ffffff'; ctx.fillRect(0, 0, c.width, above); }
-    ctx.translate(0, above);
-    if (barH) {
-      const under = canvasOf(scene.width, scene.height);
-      E.paint(scene, under.getContext('2d'), at(0, barH, scene.width, scene.height));
-      // a fill goes on under the bar: the keyboard's top row stands for it
-      ctx.drawImage(picture ? picture(null, null) : under, 0, 0, scene.width, picture ? barH : 1, 0, 0, scene.width, barH);
-      if (shot.bar === 'typing') E.paint(bar.scene, ctx, at(0, 0, scene.width, barH));
-      else toolbar(E, ctx, looks, scene.width, barH, dp, barIcons, theme);
-    }
-    ctx.save();
-    ctx.translate(0, barH);
-    const keys = scene.json().keys;
-    E.paint(scene, ctx, { ...at(0, barH, scene.width, scene.height), pressed: shot.pressed });
-    if (shot.show) {
-      const k = keys.find((x) => x.id === shot.pressed) || keys[Math.floor(keys.length / 3)];
-      const p = D.popup(E, theme, e, shot.show, k, scene, measurer);
-      if (p) {
-        ctx.translate(p.x, p.y);
-        E.paint(p.scene, ctx, at(p.x, barH + p.y, p.scene.width, p.scene.height));
-      }
-    }
-    ctx.restore();
-    petOn(ctx, d, assets.images, dp, scene.width, 0, barH, barH + scene.height);
-    return c;
+    const above = pet && Object.fromEntries(pet.attrs).place === 'above' ? ABOVE_DP * shot.env.density : 0;
+    const { canvas, barH } = D.keyboard(E, d, assets, { ...shot, board: shot.board === '@own' ? own : shot.board, above }, { icons: job.icons, barIcons: job.barIcons, iconBytes: job.format.limits.iconBytes });
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, above);
+    petOn(ctx, d, assets.images, shot.env.density, canvas.width, 0, barH, canvas.height - above);
+    return canvas;
   }
 
   /** The pet's sheets, each state's frames in a row: what moves is judged by its frames. */
@@ -156,7 +86,7 @@
     await Promise.all([...document.fonts].map((f) => f.load()));
     const d = M.exampleDoc({ xml: job.xml, files: job.files, layouts: job.layouts });
     const own = job.own ? E.readOwnLayout(job.own).layout : null;
-    const assets = await assetsOf(E, d);
+    const assets = await D.assets(L, F, d);
     const { columns, scale, list } = job.shots;
     const drawn = list.map((shot) => ({ title: shot.title, c: draw(E, d, own, assets, shot) }));
     if (list.length > 1) {

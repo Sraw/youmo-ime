@@ -37,6 +37,7 @@ use crate::notice_door;
 use crate::panel_door;
 use crate::popup_door;
 use crate::scene_door;
+use crate::swipe_page_door;
 use crate::touch_door::{bind, guarded};
 
 /// Kotlin's `Packed`: each value its length (two units, -1 for none) and its text.
@@ -257,6 +258,9 @@ fn answer(op: jint, i: &mut In) -> Out {
         540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
         541..550 => layouts_door::answer(op, i),
         551 => o.all(ones_marks(&i.text(), &i.texts(), &i.pairs()), |o, m| o.text(&m)),
+        1000 => crate::swipe_door::thresholds(i),
+        1010..=1018 => swipe_page_door::answer(op, i),
+        1019 => swipe_page_door::saved(i, None),
         _ => panel_door::answer(op, i),
     }
 }

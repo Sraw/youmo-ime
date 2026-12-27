@@ -164,7 +164,7 @@ class LayoutListFragmentTest {
                     return views.isNotEmpty()
                 }
                 assertTrue(said(R.string.layout_info_unreadable_holds))
-                AppPrefs.getInstance().moveLayoutGestures()
+                AppPrefs.getInstance().migration.moveLayoutGestures()
                 assertFalse("held back", marked())
                 page.delete(entry)
                 until("asked") { st.idle(); ShadowDialog.getLatestDialog().isShowing }

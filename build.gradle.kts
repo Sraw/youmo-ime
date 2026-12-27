@@ -1,9 +1,5 @@
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
-
 plugins {
-    // the root's `clean` is base's: Kotlin/JS applies base's lifecycle to the root, and one registered here clashed
+    // the root's `clean`
     base
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -16,13 +12,6 @@ plugins {
     alias(libs.plugins.detekt) apply false
     // applies detekt to every Android/JVM Kotlin module, see DetektConventionPlugin
     id("youmo.detekt")
-}
-
-// node is fetched from the repository settings.gradle.kts declares, not one Kotlin/JS would add
-allprojects {
-    for (type in listOf(NodeJsRootPlugin::class.java, NodeJsPlugin::class.java)) {
-        plugins.withType(type) { the<NodeJsEnvSpec>().downloadBaseUrl.set(null as String?) }
-    }
 }
 
 // What a change must pass, for CI and the local full run.
@@ -38,7 +27,7 @@ tasks.register("verifyCore") {
 }
 tasks.register("verifyScene") {
     group = "verification"
-    description = "The drawing engine (JVM, JS) and the theme maker's build of it"
+    description = "The drawing engine in Kotlin and the theme maker's build of the Rust one"
     dependsOn(":lib:keyboard-scene:check", ":lib:keyboard-scene:youmoEngine")
 }
 tasks.register("verifyApp") {

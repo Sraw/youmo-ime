@@ -64,6 +64,7 @@ fn codes_and_pinyin_typed_on_end_are_one_sentence() {
     }
 }
 
+// @Uat("TBL-467")
 #[test]
 fn one_code_or_pinyin_going_on_lists_what_it_lists_with_the_option_off() {
     let off = TableOptions { auto_select: false, top_on_next: false, ..TableOptions::wubi_pinyin() };
@@ -100,6 +101,7 @@ fn a_part_lists_its_words_by_the_code_and_by_pinyin() {
     assert_eq!((row(&s).as_str(), first(&mut t).as_str()), ("gkih'阿", "事阿"));
 }
 
+// @Uat("TBL-467")
 #[test]
 fn pinyin_not_done_at_the_end_is_a_part_of_its_own() {
     for letters in [None, Some(nine())] {
@@ -222,4 +224,27 @@ fn whatever_is_typed_no_key_is_lost() {
             assert!(s.syllable_listed < places.len() as i32 && s.cursor <= s.preedit.len() as i32, "{pressed:?}");
         }
     }
+}
+
+#[test]
+fn what_is_put_in_twice_whole_codes_and_pinyin_mixed_is_the_users_word() {
+    let typist = Typist::new();
+    let mut parts = typist.parts(&table(), TableOptions::wubi_pinyin().in_sentences());
+    parts.language.as_mut().unwrap().pinyin = Box::new(|_| Some(u16s("shi zai")));
+    let mut t = typist.with(&table(), parts);
+    for time in 1..=2 {
+        t.keys("gkih'zai");
+        hold(&mut t, 1);
+        pick(&mut t, "再");
+        assert_eq!(lossy(&t.act(Action::Select(0)).commit), "事再");
+        t.act(Action::Reset);
+        assert_eq!(typist.habits.mine_order(&u16s("事再")) >= 0, time == 2, "{time}");
+    }
+    // no word is cut out of characters put in one after another
+    for keys in ["gkih", "wqvb"] {
+        t.keys(keys);
+        t.act(Action::Select(0));
+        t.act(Action::Reset);
+    }
+    assert!(typist.habits.mine_order(&u16s("事你好")) < 0);
 }

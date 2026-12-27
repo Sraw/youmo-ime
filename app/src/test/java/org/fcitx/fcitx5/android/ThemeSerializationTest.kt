@@ -32,7 +32,7 @@ class ThemeSerializationTest {
         Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, this)
 
     /** A theme document at each known schema version: adding a version means one entry plus one test. */
-    private object Fixtures {
+    internal object Fixtures {
 
         val v1 = """
             {
