@@ -4,11 +4,12 @@ use napi_derive_ohos::napi;
 use youmo_board::pending_input;
 use youmo_board::shortcut::{offers_press, press_keys};
 
-/// Whether [key] types itself in a URL's or a mail's field (a digit would pick, `_` be ——); the input method's own
-/// keys are the caller's to keep.
+/// Whether [key] types itself in a URL's or a mail's field (a digit would pick, `_` be ——), not one [im] types with
+/// (`reads_as_key`; none for a keypad's); [semicolon]: 双拼's scheme types on ;.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
-pub fn types_as_is(key: String) -> bool {
-    pending_input::types_as_is(&key, true, |_| false)
+pub fn types_as_is(key: String, im: String, semicolon: bool, composing: bool, table_keys: String) -> bool {
+    let reads = |c: char| pending_input::reads_as_key(c, &im, semicolon, composing, &table_keys);
+    pending_input::types_as_is(&key, true, reads)
 }
 
 /// Whether an address's field takes a swipe's or a long press's [key] as it is, after the code as typed.
@@ -61,13 +62,18 @@ pub fn drawn_input(im: String, board: String, semicolon: bool, typed: bool, writ
 mod tests {
     use super::*;
 
+    fn as_is(key: &str, im: &str) -> bool {
+        types_as_is(key.into(), im.into(), true, true, "/".into())
+    }
+
     #[test]
     fn marks_and_digits_type_themselves_letters_and_space_do_not() {
         for key in ["_", "?", "=", "-", "1", "#", ":", "&", "/", "@"] {
-            assert!(types_as_is(key.into()), "{key}");
+            assert!(as_is(key, ""), "{key}");
         }
         for key in ["a", "Z", " ", ".com", "", "\u{E000}"] {
-            assert!(!types_as_is(key.into()), "{key:?}");
+            assert!(!as_is(key, ""), "{key:?}");
         }
+        assert!(!as_is(";", "engine-shuangpin") && as_is(";", "engine-pinyin") && !as_is("/", "engine-wubi"));
     }
 }

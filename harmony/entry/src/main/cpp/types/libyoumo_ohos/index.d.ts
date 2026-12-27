@@ -2962,9 +2962,9 @@ export function restoredUndone(settingsJson: string, from: string, layouts: stri
  *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
 export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;
 
-/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——); the input method's own keys
- *  are the caller's to keep. */
-export function typesAsIs(key: string): boolean;
+/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——), not one im types with: a 双拼
+ *  scheme's ; and, while composing, the divider, the strokes' wildcard and a table's keys; im '': a keypad's. */
+export function typesAsIs(key: string, im: string, semicolon: boolean, composing: boolean, tableKeys: string): boolean;
 export const pressOffered: (slotKey: string, letters: boolean) => string[];
 export const pressOf: (name: string) => string | null;
 export const pressTaps: (form: string) => boolean;

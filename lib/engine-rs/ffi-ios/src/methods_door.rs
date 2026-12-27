@@ -335,16 +335,11 @@ pub fn quick_input_letters(letters: String) -> String {
 }
 
 /// Whether [key] goes into a URL's or an email's field as it is (`pending_input::types_as_is`: a digit would pick, `_`
-/// be ——), not one [im] types with (InputMethodCatalog.readsAsKey): the nine keys' digits, a 双拼 [scheme]'s ; and, while
-/// [composing], the divider, the strokes' wildcard and a table's own [table_keys].
+/// be ——), not one [im] types with (`reads_as_key`).
 #[uniffi::export]
 pub fn types_as_is(key: String, im: String, scheme: String, composing: bool, table_keys: String) -> bool {
-    let reads = |c: char| match c {
-        '0'..='9' if im == im::T9 => true,
-        ';' if semicolon_key(&im, scheme_name(&scheme)) => true,
-        _ if im::is_table(&im) => composing && table_keys.contains(c),
-        _ => composing && (c == '\'' || c == '*' && im == im::STROKE),
-    };
+    let semicolon = semicolon_key(&im, scheme_name(&scheme));
+    let reads = |c: char| pending_input::reads_as_key(c, &im, semicolon, composing, &table_keys);
     calm(|| false, || pending_input::types_as_is(&key, true, reads))
 }
 

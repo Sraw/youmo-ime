@@ -15,7 +15,7 @@ import {
   newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs,
   pickedAsIs
 } from 'libyoumo_ohos.so';
-import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
+import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { undrawnFound } from '../common/AppEngine';
 import { appVersion } from '../common/AppVersion';
@@ -52,7 +52,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { FIELD_READ, applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
   typedText, withCursor, FieldAround } from './FieldWord';
 import { Ink } from './Ink';
-import { keypadKey, oneCharacter, semicolonKey } from './KeyRules';
+import { keypadKey, oneCharacter } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolPrefs, SymbolStore } from './Symbols';
@@ -4243,31 +4243,22 @@ export class Typing {
   // CommonKeyActionListener.typedAsIs: a keypad's types itself; a code key (no plain) is the engine's
   private static typedAsIs(name: string, plain: string): boolean {
     if (name.startsWith('keypad:')) {
-      return typesAsIs(plain);
+      return typesAsIs(plain, '', false, false, '');
     }
-    return name === plain && typesAsIs(name) && !Typing.readsAsKey(name);
-  }
-
-  // InputMethodCatalog.readsAsKey: a 双拼 scheme's own ; (微软's); while typing, pinyin's ', a table's own keys, and the
-  // strokes' wildcard and divider
-  private static readsAsKey(c: string): boolean {
-    const im = Typing.methods.current();
-    if (c === ';' && semicolonKey(im, Typing.shown.semicolon)) {
-      return true;
-    }
-    if (!Typing.composing()) {
+    if (name !== plain) {
       return false;
     }
-    if (isTable(im)) {
+    const im = Typing.methods.current();
+    const composing = Typing.composing();
+    let keys = '';
+    if (composing && isTable(im) && typesAsIs(name, '', false, false, '')) {
       // asked now: the keyboard's copy was told before the session was made where the settings or the words changed, with
       // no keys of its own
-      let keys = '';
       Typing.edit(() => {
         keys = Typing.tableNow(false)?.keys ?? '';
       });
-      return keys.includes(c);
     }
-    return c === "'" || im === STROKE && c === '*';
+    return typesAsIs(name, im, Typing.shown.semicolon, composing, keys);
   }
 
   // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,

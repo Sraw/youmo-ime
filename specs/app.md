@@ -1878,7 +1878,7 @@ Its rules:
 Address fields swap the comma and the full stop for `/` or `@` and `.com` (`AddressKeys`); a key's
 digit or symbol goes in there as it is, what is typed committed as typed
 (`RustKeyRules.typesAsIs`, in `CommonKeyActionListener`), but for a key the input method
-types with (`InputMethodCatalog.readsAsKey`: the nine keys' digits, the `;` of every 双拼 scheme whose layout types it (微软), the pinyins' `'` and a
+types with (`InputMethodCatalog.readsAsKey`, HarmonyOS's and iPhone's `pending_input::reads_as_key`: the nine keys' digits, the `;` of every 双拼 scheme whose layout types it (微软), the pinyins' `'` and a
 table's keys, 二笔's `;`, while something is typed, the table's from `Engines.tableKeys`); the nine
 keys' separator and multi-tap are in `T9Keyboard` with decisions in `MultiTap`, `NineKeys`; its column is the
 `nine-side` slot's `ScrollColumn` (above), `T9Keyboard` giving it the syllables and the English state.
