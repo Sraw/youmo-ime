@@ -96,7 +96,7 @@ class SkinKindsTest {
 
     @Test
     fun qqsSkinIsSogousWithoutItsTheme() {
-        val c = SkinConverter.convert(sogou() - "phoneTheme.ini" - "time.ini", SkinFixtures.Platform(), "Bear.qisx")
+        val c = convert(sogou() - "phoneTheme.ini" - "time.ini", fallback = "Bear.qisx")
         assertEquals("Bear", c.name)
     }
 

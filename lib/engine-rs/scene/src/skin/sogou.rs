@@ -668,7 +668,7 @@ impl Reader<'_, '_> {
     // an ICON= picture, not transparent.png (the symbol in the face); a name not read is said
     fn icon(&self, value: Option<&str>, look: &mut SkinLook) -> Option<Rc<Pixels>> {
         let name = value.map(trim).filter(|n| !n.is_empty() && !transparent(n))?;
-        let px = self.f().pixels(self.drawn(name).as_deref());
+        let px = self.f().pixels(self.file(Some(name)).as_deref());
         if px.is_none() {
             look.notes.add(SkinNote::KeyIcons);
         }
@@ -708,7 +708,7 @@ impl Reader<'_, '_> {
         if !image_name(n) || transparent(n) {
             return None;
         }
-        self.f().pixels(self.file(Some(n)).as_deref())
+        self.f().pixels(self.drawn(n).as_deref())
     }
 
     // a letter's picture on the 26 keys (keys.ini FG_IMAGES, or its own ICON=) as a sticker; any other said
