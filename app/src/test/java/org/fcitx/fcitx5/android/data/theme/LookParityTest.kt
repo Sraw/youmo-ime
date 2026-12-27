@@ -46,7 +46,8 @@ class LookParityTest {
         val answers = File(dir, "looks.tsv")
         if (run != null || System.getProperty("parity.record") == "true") {
             val count = System.getenv("LOOKS_COUNT")?.toInt() ?: COMMITTED
-            val cases = (real() + LookCases.edges() + LookCases.random(count)).distinct()
+            val cases = (real() + LookCases.edges() + LookCases.random(count) +
+                listOfNotNull(run?.let { LookCases.long() })).distinct()
             dir.mkdirs()
             input.writeText(cases.joinToString("") { escaped(it) + "\n" })
             answers.writeText(cases.joinToString("") { answer(it) + "\n" })

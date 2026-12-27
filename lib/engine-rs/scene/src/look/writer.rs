@@ -4,7 +4,7 @@ use crate::kt::encoded;
 
 /// Kotlin `ThemeLookWriter.write`.
 pub fn write(file: &ThemeLookFile) -> String {
-    encoded(&units(file))
+    encoded(&written(file, false))
 }
 
 /// The file Android saves (`CustomThemeSerializer`): [write]'s, but written through kotlinx, which has short escapes
@@ -13,11 +13,7 @@ pub fn saved(file: &ThemeLookFile) -> String {
     encoded(&written(file, true))
 }
 
-pub(super) fn units(file: &ThemeLookFile) -> Units {
-    written(file, false)
-}
-
-fn written(file: &ThemeLookFile, short: bool) -> Units {
+pub(super) fn written(file: &ThemeLookFile, short: bool) -> Units {
     let mut o = Out { units: Vec::new(), first: true, short };
     let look = &file.look;
     o.obj(|o| {

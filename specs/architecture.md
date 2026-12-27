@@ -77,7 +77,8 @@ other by the tests.
 - A keyboard may not use the microphone nor open its app: there is no voice, and what must be set in the app is said, with where.
 - Memory: `MemoryWatch` is told what is left after each key and asked between words. Short of it, it has the engine closed and
   opened again, then runs HIGH as MEDIUM, each once a process and never back. Anything kept for the process's life counts
-  against the limit (`Shared.footprint`, what the system ends a process by).
+  against the limit (`Shared.footprint`, what the system ends a process by). How it is measured, and how an end for memory
+  is told from a crash: [testing.md](testing.md#the-iphone-keyboards-memory).
 - A name kept before the shared schema is moved once by `SettingsMigration`, run by the app and the keyboard, whichever starts first.
 
 ### Decided for three platforms

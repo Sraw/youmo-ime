@@ -61,6 +61,12 @@ pub const BURIED_ROW: i8 = 53;
 pub const TABLE_BLOCK_ROW: i8 = 65;
 pub const DATE_ROW: i8 = 80;
 
+/// What 0.8.0 wrote of words typed in 笔画 a character at a time, no longer learned: read as nothing and left out of
+/// every file written anew. The numbers are never another record's.
+pub fn retired(kind: i8) -> bool {
+    matches!(kind, RUN_TYPED | RUN_ROW)
+}
+
 /// [record] as one log record; an event, or a row that names no kind. Panics for a row naming a kind, as Kotlin's
 /// `error`, and for a text too long to write.
 pub fn encode(record: &LearnRecord) -> Vec<u8> {
@@ -104,7 +110,6 @@ fn type_of(record: &LearnRecord) -> i8 {
         ImportUndo { .. } => IMPORT_UNDO,
         Absorbed { .. } => ABSORBED,
         FirstsMoved { .. } => FIRSTS_MOVED,
-        RunTyped { .. } => RUN_TYPED,
         _ => row_type(record),
     }
 }
@@ -133,7 +138,6 @@ fn row_type(record: &LearnRecord) -> i8 {
         PhraseRow { .. } => PHRASE_ROW,
         DemoteRow { .. } => DEMOTE_ROW,
         FirstsMovedRow => FIRSTS_MOVED_ROW,
-        RunRow { .. } => RUN_ROW,
         BuriedRow { .. } => BURIED_ROW,
         Unknown { kind, .. } => *kind,
         _ => panic!("not a row: {record:?}"),
@@ -223,13 +227,6 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
                 o.int(*from);
             }
         }
-        RunTyped { seq, minute, day, words } => {
-            o.long(*seq);
-            o.int(*minute);
-            o.int(*day);
-            o.short(words.len() as i32);
-            words.iter().for_each(|w| o.utf(w));
-        }
         TableBlock { minute, im, code, text, on } => {
             o.int(*minute);
             o.utf(im);
@@ -276,7 +273,7 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
         _ => {
             row_fields(o, r, kind);
             // past 0.7.3's fields, so of a row alone: one absorbed is followed by the next with nothing between
-            if let WordUseRow { last, .. } | RunRow { last, .. } = r
+            if let WordUseRow { last, .. } = r
                 && *last != 0
             {
                 o.long(*last);
@@ -329,10 +326,6 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
             o.int(*last_day);
         }
         FirstsMovedRow => {}
-        RunRow { text, uses, .. } => {
-            o.utf(text);
-            days(o, uses);
-        }
         DemoteRow { code: c, text, reading } => {
             code(o, c);
             o.utf(text);
@@ -534,11 +527,14 @@ impl Reader {
         &self.named
     }
 
-    /// None for a [KIND] row; one that does not read is [LearnRecord::Unknown], its fields as they are.
+    /// None for a [KIND] row and one [retired]; one that does not read is [LearnRecord::Unknown], its fields as they are.
     pub fn decode(&mut self, kind: i8, fields: &[u8]) -> Option<LearnRecord> {
+        if retired(kind) {
+            return None;
+        }
         let mut input = DataIn::new(fields);
         let mut read = if kind >= HEAD { self.row(kind, &mut input) } else { self.event(kind, &mut input).map(Some) };
-        if let Ok(Some(LearnRecord::WordUseRow { last, .. } | LearnRecord::RunRow { last, .. })) = &mut read {
+        if let Ok(Some(LearnRecord::WordUseRow { last, .. })) = &mut read {
             *last = input.long().unwrap_or(0);
         }
         read.unwrap_or_else(|_| Some(LearnRecord::Unknown { kind, fields: fields.to_vec() }))
@@ -633,11 +629,6 @@ impl Reader {
                 let kept = list(n, || Ok((i.utf()?, i.int()?)))?;
                 FirstsMoved { minute, tables, kept }
             }
-            RUN_TYPED => {
-                let (seq, minute, day) = (i.long()?, i.int()?, i.int()?);
-                let n = i.unsigned_short()?;
-                RunTyped { seq, minute, day, words: list(n, || i.utf())? }
-            }
             _ => Unknown { kind, fields: i.rest().to_vec() },
         })
     }
@@ -702,7 +693,6 @@ impl Reader {
             PHRASE_ROW => PhraseRow { text: i.utf()?, count: i.int()?, last_day: i.int()? },
             DEMOTE_ROW => DemoteRow { code: read_code(i)?, text: i.utf()?, reading: i.utf()? },
             FIRSTS_MOVED_ROW => FirstsMovedRow,
-            RUN_ROW => RunRow { text: i.utf()?, uses: read_days(i)?, last: 0 },
             BURIED_ROW => BuriedRow { text: i.utf()? },
             _ => Unknown { kind, fields: i.rest().to_vec() },
         }))
@@ -975,7 +965,6 @@ mod tests {
             (16, R::PhraseForget { minute, text: u16s("你好呀亲爱的") }),
             (17, R::TableForget { minute, im, code: keys, text }),
             (18, R::Demote { minute, day, code: code(), text: u16s("是"), reading, on: true }),
-            (19, R::RunTyped { seq: 7, minute, day, words: vec![u16s("甜王"), u16s("𬌗王")] }),
             (
                 20,
                 R::FirstsMoved { minute, tables: vec![u16s("tb:wbx"), u16s("tb:cj")], kept: vec![(u16s("tb:wbx"), 3)] },
@@ -1030,7 +1019,6 @@ mod tests {
             (48, R::WordUseRow { text: name().0, reading: name().1, uses: DayCounts::of(&[(2, 1), (3, 2)]), last: 0 }),
             (49, R::PhraseRow { text: u16s("你好呀亲爱的"), count: 3, last_day: 2 }),
             (50, R::DemoteRow { code: code("qp", "shi"), text: u16s("是"), reading: u16s("shi") }),
-            (51, R::RunRow { text: u16s("甜王"), uses: DayCounts::of(&[(2, 1), (3, 2)]), last: 7 }),
             (52, R::FirstsMovedRow),
             (53, R::BuriedRow { text: u16s("读取") }),
             (65, R::TableBlockRow { im, code: keys, text }),

@@ -489,6 +489,19 @@ fn aiff_becomes_wav() {
     assert!(sound::aiff_to_wav(b"FORMxxxxWAVE").is_none());
 }
 
+// SkinPartsTest.eightBitSamplesAreMovedExactly: AIFF's 8-bit is signed, WAV's unsigned; a theme's is 16-bit
+#[test]
+fn eight_bit_samples_are_moved_exactly() {
+    let signed: [i8; 7] = [-128, -127, -1, 0, 1, 126, 127];
+    let mut a = aiff("AIFF", "NONE", 8, 7, 22050);
+    let at = a.len() - 7;
+    a[at..].copy_from_slice(&signed.map(|v| v as u8));
+    let w = sound::aiff_to_wav(&a).unwrap();
+    assert_eq!(w[w.len() - 7..], [0, 1, 127, 128, 129, 254, 255]);
+    let out = sound::fit_wav(&w).unwrap();
+    assert_eq!(out[out.len() - 14..], [0, 0x80, 0, 0x81, 0, 0xFF, 0, 0, 0, 1, 0, 0x7E, 0, 0x7F]);
+}
+
 // xorshift: the same bytes every run
 struct Rnd(u64);
 

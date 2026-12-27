@@ -452,7 +452,9 @@ A command is added there, then where each platform says and does it, each of whi
 - its name and mark in Android's `KeyShortcutLooks` and strings, which are English too (`KeyShortcutLooksTest` holds the Chinese to Rust's), and the name in the web's `layout-edit.js`. HarmonyOS (`CommandNames.ets`)
   and iOS (`CommandNames.swift`) read Rust's once through `command_names`; a key they do not find is a later version's;
 - what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
-  One a platform cannot do stays out of `DONE` and gets a line with why in `platforms/platforms.tsv`.
+  One a platform cannot do, or does not yet, stays out of `DONE` and gets a line with why in `platforms/platforms.tsv`.
+  HarmonyOS's `DONE` is in `ffi-ohos/src/scene.rs`, iPhone's in `ffi-ios/src/touch_door.rs`. Android has none: its pickers
+  offer every command, so one is made for Android too before it ships, or Android gets such a list first.
 
 An app that does not know a stored key does nothing for it and keeps the line, so a newer backup goes through an older app and back.
 
@@ -2597,8 +2599,12 @@ Rules for settings, all decided:
    reads it by `common/Settings.ets` and shows it on its page under `pages/`; iPhone reads it by `ios/Keyboard/KeySettings.swift` (or
    `ios/Shared/KeyboardSettings.swift`) and shows it in `ios/App/Settings/`. One a platform lacks is a line of
    `lib/engine-rs/platforms/platforms.tsv`, or `cargo test -p youmo-platforms` fails.
+   `SETTINGS_RECORD=1 cargo test -p youmo-settings` writes the schema's export anew. A backup carries the row by itself.
 3. Engine behaviour: add an option to `EngineOptions`, a field of `EngineSettings` it fills in `toSettings`, show it
-   with an `Item` in `InputMethodSettings`; `nearest` maps old or odd stored values to a shown one.
+   with an `Item` in `InputMethodSettings`; `nearest` maps old or odd stored values to a shown one. In Rust: the host's
+   `engine_options.rs`, the core's `runtime/settings.rs` and `runtime/factory.rs`, `ffi/src/convert.rs` with the binding's `RustConvert.kt`,
+   its row in `settings/src/engine.rs`; then HarmonyOS's `common/InputMethods.ets` and iPhone's `InputMethodsView.swift`.
+   The INI goldens take it by hand ([host.md](host.md)).
 4. Strings: `values/strings.xml` (English) and `values-zh-rCN`, `values-zh-rTW`, all three;
    there are no others. Write the summary as what the user gets, not how it works.
 5. Test the decision beside it. A new page is a line in `SettingsPages`; a row or control on a page drawn by
@@ -2607,7 +2613,9 @@ Rules for settings, all decided:
    HarmonyOS and the iPhone search `lib/engine-rs/settings`' own index: a row in `search/rows.rs` and its place in
    `search/pages.rs`, in Android's words (`search/words.tsv`, written by a test from Android's strings).
    HarmonyOS's page of it is `common/SearchPlaces.ets`'s.
-6. Describe it in `docs/settings.md`.
+6. Describe it in `docs/settings.md`, then write the bot's list anew: `./gradlew :app:testDebugUnitTest --tests
+   '*BotKbSettingsExportTest' -PupdateBotKb` (without it that test fails), and check `python3 docs/kb/tools/build_kb.py --check`.
+   The columns, and what there is written by hand: [docs/kb/README.md](../docs/kb/README.md).
 
 **开发者 on HarmonyOS** (`pages/Developer`, `pages/Logs`, from 关于; ffi-ohos `journal.rs`). An app cannot read hilog back, so
 the app and the keyboard each keep a log of their own in the data group, two halves of 128 KiB, and 实时日志 shows both by
@@ -2946,7 +2954,8 @@ most; a ZIP holding one skin file and no skin of its own as that one, of several
 scan; `SkinLimits`: 64 MB file, 5000 entries, 32 MB an entry and 128 MB in all as they inflate, a zipped `.flex`'s
 counted with the ZIP's own, ratio 200 past 1 MB, no encrypted entries, a name with `..`, a leading `/` or a drive
 refused), converted by keyboard-scene's `SkinConverter` (`AndroidSkinCodec` decodes and writes PNG; an image past
-12 M pixels not decoded; `SkinFiles` keeps decoded images up to 12 M pixels in all, then lets them go; a keyboard
+12 M pixels not decoded; `SkinFiles` keeps decoded images for reuse up to 12 M pixels in all, then lets them go, while the pictures a look itself
+holds may be twice that, `MAX_HELD_PIXELS`, past which the skin is refused; a keyboard
 picture shrunk before the bar is put on it, so a board is never past 4096 a side; an `OutOfMemoryError` or
 `StackOverflowError` all the same a refusal, as a backstop), then its
 `theme.xml` and files written under the converter's own names into the same `theme-import/<uuid>` and checked and
@@ -2959,6 +2968,12 @@ layouts the confirmation offers with 「一起导入」 unticked (`ThemeListFrag
 `commit(withLayouts)` leaves `layouts/` out and the theme's own `min-app`). The theme maker's web page converts skins
 with the same code (`YoumoEngine.skinUnpack`, `skinOpen`, `convertSkin`; docs/theme-maker.md), and so does the skins' page
 beside it (`src/convert/`; specs/testing.md, The skins' page).
+A new format is a reader in both converters' `READERS` (the first that accepts the files reads them, so `accepts` is
+narrow), and its extension in every list: `ThemeFileName.SKIN_EXTENSIONS` and `SkinZip`'s `INNER`; `SKINS` in
+`lib/engine-rs/skin-zip/src/names.rs` and `INNER` in its `lib.rs`; `SKIN_EXTENSIONS` in `web/theme-maker/src/maker.js`. The words that
+name the formats: `exception_theme_filename`, `exception_skin_unknown`, `themes/src/said.rs`, the web's pages. No system
+is told of a skin's extension, as each is of `.theme` (`AndroidManifest.xml`, `module.json5`, `ios/project.yml`): a skin is
+picked in the app.
 
 Some Baidu skins went through tools against unpacking: their files are plain, the ZIP's fields are spoiled, and Baidu's
 own reader takes them. Rust's reader (`youmo-skin-zip`: HarmonyOS and iPhone through `youmo-themes`, the web pages
@@ -3261,7 +3276,9 @@ resets it and ends the engine's window.
   anything was recorded, and the user chose to show it rather than record before the press (no pre-roll: the
   status bar's microphone dot would flash on every space). Not after the stop or a drop (the session's guard).
 - 2 s of nothing but zeroes (`VoiceOnset.silent`, the privacy toggle off or the capture taken) say 麦克风没有声音
-  (the user's rule), back to 正在听 at the first sound.
+  (the user's rule), back to 正在听 at the first sound. Android's words are `voice_hold_silent`, HarmonyOS's in `CardStatus`
+  (`ffi-ohos/src/voice.rs`) and again in `LISTENING` (`common/VoiceHeld.ets`), which knows by them a line come after the lift:
+  left with other words, that line takes 识别中…'s place. `Voice.test.ets` and `uat/scripts/12-voice.py` have them too.
 - The cue's vibration and the voice ticks go through `VoiceStyle.vibrate` → `InputFeedbacks.hapticFeedback`, so
   they follow 按键时振动, its length and strength.
 - The microphone is read from the moment it opens, never waiting on the models: `DeviceVoiceModels`' capture
@@ -3922,3 +3939,5 @@ have it from the app's own copy, `Locales.picked`, as the settings' row does, an
 phone's are picked again; a backup restores the app's copy, not appcompat's own, so each start hands appcompat the app's, `AppLanguage.handStored`) and nothing else: `androidResources.localeFilters` drops libraries'
 other translations. The host's own texts (the status area's toggles, tips, the input method name
 overlay, the default group's name) are app string resources too (`AppHostStrings`); there is no gettext.
+HarmonyOS and iPhone speak 简体中文 alone, their words written in the ArkTS, the Swift and the Rust that says them
+(ffi-ohos, ffi-ios, `themes/src/said.rs`), not in resource files: look for a sentence in all three.

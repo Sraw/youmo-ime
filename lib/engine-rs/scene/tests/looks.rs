@@ -2,7 +2,7 @@
 //! made-up ones and spoiled ones. `LOOKS_RUN=<dir>` holds the larger run it wrote there too.
 use youmo_scene::kt::encoded;
 use youmo_scene::look::older::{self, Refused};
-use youmo_scene::look::{Keys, ThemeLookFile, reader, theme, writer};
+use youmo_scene::look::{COLORS, Keys, ThemeLookFile, reader, theme, writer};
 use youmo_scene::parsed::Parsed;
 
 /// Kotlin LookParityTest's `answer`.
@@ -69,6 +69,14 @@ fn a_text_past_what_is_taken_is_refused_before_it_is_read() {
     assert_eq!(older::read(&old), Err(Refused::Json));
     assert_eq!(older::read(&old[..older::MAX_UNITS]), Err(Refused::Json));
     assert!(reader::read(&plain().replace('{', &format!("{{{}", " ".repeat(1_000_000))), 400).or_null().is_none());
+}
+
+// Kotlin's answer, of LookCases.long: refused for the name, not for the length its lines would come to as `\u000a`
+#[test]
+fn an_older_theme_goes_into_30_with_short_escapes() {
+    let colours: String = COLORS.iter().map(|(name, _)| format!(r#""{name}":0,"#)).collect();
+    let text = format!(r#"{{{colours}"isDark":true,"version":"2.1","name":"{}"}}"#, r"\n".repeat(170_000));
+    assert_eq!(older::read(&text), Err(Refused::Look(vec!["a string over 4096 characters".into()])));
 }
 
 // quadratic in Kotlin: a file of a megabyte is to end in no more than a moment

@@ -302,8 +302,6 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
   (`--spell 0,1`); which of those the table has not are no words, by the labels (`word<TAB>W|P|X`: a word, a whole phrase,
   a piece; one with no label is counted apart and in no share); and the codes that put their one entry in by themselves in the table
   alone and no more with these words, also for `--own` made-up ones.
-- `stroke-recall <data> <text>...`: by 笔画 the first two thirds of each text a character at a time, then words of the last third by 分词,
-  1 to 3 strokes a character: the places of the lexicon's, beside a keyboard nothing was typed with, and of the words recalled.
 - `stroke-sentences <pinyin.data> <stroke.data> <set.tsv>...`: each sentence by 分词, `--strokes` of each character (`all`: written out): how often it is
   first and in five, how often its first word is on a page of `--page`, the time of a key at 6 and 12 parts and of a pick that leaves 11.
 - `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
@@ -437,6 +435,18 @@ reading the field's text back. In Chrome, read a field through DevTools (`adb fo
 localabstract:chrome_devtools_remote`, then `Runtime.evaluate` over the page's websocket): exact,
 composing text included. A web field's `autocomplete="off"` reaches the input method as
 `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, which English takes as any other field (words offered, corrected and capitalised by the settings).
+
+### The iPhone keyboard's memory
+
+- **Ended for memory, or crashed?** A crash leaves a report named `YoumoKeyboard` with a stack, read with the dSYM kept in
+  `releases/`. The system's end for memory leaves none, only a JetsamEvent in the phone's 分析与改进 data. Before it the
+  keyboard's journal (实时日志, kept with 完全访问 alone) has `memory warning` or `memory short` with the MB left.
+- **The gate**: `CONFIGURATION=Release ios/tools/sim-test.sh <pack> test5Levels,test5LevelsHeavy,testShowings`.
+  The run fails when a step's dirty and swapped memory passes `LEVEL_LIMIT_MB` (60, under the 77 MB an iPhone 11 on
+  iOS 26.4 allows). Not judged by the footprint: its peak was 32 to 45 MB for the same code, by what the Mac had swapped out.
+- A simulator has no limit and tells the keyboard of none left, so what passes there is tried on a phone too.
+  What the keyboard does when short is `testMemoryShort`'s, in a Debug build alone, which `-testMemoryLeftMB` gives a number to run
+  short of, and `MemoryWatchTests`'.
 
 ## User acceptance tests (`uat/`)
 
@@ -768,7 +778,7 @@ are read by Kotlin's platform and handed over, so both have the same pixels; a q
   written again); the corpus's skins, their texts, names and bytes spoiled (theme.xml, files, layouts, warnings, refusals);
   Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step.
 - `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
-  `-Psameness.count=3000` for more, before a change of either code is merged.
+  `-Psameness.count=3000` is the proof (some 20 minutes with real skins): run it before a change of either code is merged.
 - `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference
   is told by the case's number only.
 - Where they differ, the cases and both answers stay in `lib/engine-binding/build/sameness/<name>/`; `<name>.txt` beside it
@@ -830,7 +840,9 @@ regenerate without a checkout of fcitx:
 - Quick input, Unicode and the INI rules: `lib/ime-core/tools/host-golden` and `tools/fcitx-ini` compile
   fcitx5's own code at 442edbc9, fetched by `tools/upstream.sh` (GitHub tarball, SHA-256 pinned; also
   fcitx5-chinese-addons 0d3fd040), and write `src/test/resources/host/{charselect,quickphrase}-*.tsv` and
-  `host/ini/` (specs/host.md). Rerun by hand: `build.sh <out>` then `gen.py`.
+  `host/ini/` (specs/host.md). Rerun by hand: `build.sh <out>` then `gen.py`,
+  but not `fcitx-ini`'s over the whole set: it would drop the options added since, which are written into the files by hand
+  (specs/host.md, the golden files under `host/ini`).
 - OpenCC: `lib/ime-eval/tools/opencc/build.sh <work>` builds OpenCC ver.1.2.0 from its tarball
   (SHA-256 pinned; its `.ocd2` came out byte-identical to those 0.3.x shipped), and `golden.py <work>`
   runs `opencc -c <config>` for all 14 shipped configs over every dictionary key of the release, every
