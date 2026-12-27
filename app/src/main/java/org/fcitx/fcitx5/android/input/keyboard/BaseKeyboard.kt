@@ -917,8 +917,8 @@ private fun withHold(action: KeyAction, hold: RustBackspaceHold): KeyAction =
 
 private fun isBackspace(action: KeyAction) = action is KeyAction.SymAction && action.sym.sym == FcitxKeyMapping.FcitxKey_BackSpace
 
-internal fun customLayout(context: Context, custom: String): SceneLayout? =
-    SceneLayouts.custom(context, custom.substringBeforeLast('@'), custom.substringAfterLast('@'))
+internal fun customLayout(custom: String): SceneLayout? =
+    SceneLayouts.custom(custom.substringBeforeLast('@'), custom.substringAfterLast('@'))
 
 private fun placeholderOf(def: KeyDef): (String) -> KeyAction? = (def as? SceneKeyDef)?.placeholder ?: { null }
 

@@ -4,12 +4,20 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import java.io.File
+import java.lang.reflect.Modifier
+import java.util.zip.ZipInputStream
+import kotlin.random.Random
 import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
+import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.fcitx.fcitx5.android.input.theme.ThemePackCheck
+import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.Expand
+import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.Input
+import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.keys.DefaultMarks
 import org.fcitx.fcitx5.android.scene.layout.Fragment
 import org.fcitx.fcitx5.android.scene.layout.Include
@@ -21,6 +29,7 @@ import org.fcitx.fcitx5.android.scene.layout.LayoutWriter
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
 import org.fcitx.fcitx5.android.scene.layout.PackSeparator
 import org.fcitx.fcitx5.android.scene.layout.TableKeys
+import org.fcitx.fcitx5.android.scene.look.KeyKind
 import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.look.RandomLooks
 import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
@@ -33,11 +42,8 @@ import org.fcitx.fcitx5.android.scene.theme.RasterIcon
 import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.scene.theme.SvgSubset
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
+import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.fcitx.fcitx5.android.scene.theme.ThemeReader
-import java.io.File
-import java.lang.reflect.Modifier
-import java.util.zip.ZipInputStream
-import kotlin.random.Random
 
 /** One question of [SceneFiles] beside Kotlin's own answer, both written out by [dump]. */
 class DoorCase(val what: String, val input: String, val kotlin: String, val rust: String)
@@ -205,8 +211,7 @@ object LayoutDoorSameness {
             // the packs write the boards a user picks too, which only their ids tell
             door("app", text, { told(app(id, text)) }) { told(SceneFiles.layoutDrawn(id, text, SceneFiles.From.APP, version)) },
             door("rows", text, { rows(text, env(Random(i))) }) {
-                val at = SceneEnvJson.write(env(Random(i)))
-                SceneFiles.layoutRows(LayoutDrawn.Texts(text, UserFiles.fragments), at)
+                SceneFiles.layoutRows(LayoutDrawn.Texts(text, UserFiles.fragments), env(Random(i)))
             },
             door("cells", text, { cells(text).map(::rounded) }) { SceneFiles.layoutCells(text).map { all -> all.map(::rounded) } },
             convert(text, pack, version, r),
@@ -221,18 +226,18 @@ object LayoutDoorSameness {
         val layout = (LayoutReader.layout(bare(text)) as? Parsed.Ok)?.value ?: return not()
         val instead = LayoutCheck.baseId(layout, UserFiles.sources)
         val findings = LayoutCheck.loaded(layout, UserFiles.sources, version)
-        val fragments = fragments(layout, emptyMap())
-        if (fragments == null || findings.isNotEmpty()) {
-            // as CustomLayoutChoices does
-            val there = layout.parts.filterIsInstance<Include>().mapNotNull { inc -> UserFiles.sources.fragment(inc.src)?.let { inc.src to it } }.toMap()
-            return not(findings, instead, LayoutDrawn.Refused(layout, there, TableKeys.typed(layout, there)))
-        }
+        val whole = fragments(layout, emptyMap())
+        val fragments = whole ?: layout.parts.filterIsInstance<Include>().mapNotNull { inc -> UserFiles.sources.fragment(inc.src)?.let { inc.src to it } }.toMap()
         val base = layout.basedOn ?: id
         val shape = instead ?: id
         val held = KeyData.of(id, layout, fragments, KeyData.Mode.Own, layout.basedOn, shape = shape)
         val nodes = DefaultMarks.ownNodes(held.layout, held.fragments, base) { app[it] }
         val typed = TableKeys.typed(held.layout, held.fragments)
-        return done(held, base, shape, nodes, typed, TableKeys.of(held.layout, held.fragments))
+        // what keyboards are chosen by was read of the layout as written
+        check(typed == TableKeys.typed(layout, fragments))
+        check(SceneGroups.of(layout, fragments) == SceneGroups.of(held.layout, held.fragments))
+        val done = done(held, base, shape, nodes, typed, TableKeys.of(held.layout, held.fragments))
+        return if (whole == null || findings.isNotEmpty()) not(findings, instead, done) else done.also { check(instead != null) }
     }
 
     private fun pack(id: String, written: String, pack: Map<String, String>): LayoutDrawn {
@@ -270,7 +275,7 @@ object LayoutDoorSameness {
         LayoutDrawn.Texts(LayoutWriter.write(held.layout), held.fragments.mapValues { LayoutWriter.write(it.value) }),
     )
 
-    private fun not(findings: List<LayoutCheck.Finding> = emptyList(), fallback: String? = null, refused: LayoutDrawn.Refused? = null) =
+    private fun not(findings: List<LayoutCheck.Finding> = emptyList(), fallback: String? = null, refused: LayoutDrawn.Done? = null) =
         LayoutDrawn.Not("", emptyList(), findings, fallback, refused)
 
     // why is for the log
@@ -297,9 +302,18 @@ object LayoutDoorSameness {
         return (Expand.rows(layout, fragments, env) as? Parsed.Ok)?.value?.map { it.height }
     }
 
+    // a theme of nothing but what a theme file must have: only where the keys go is asked
+    private val PLAIN = Theme("thumbnail", false, "4.0", ThemeReader.REQUIRED_COLORS.associateWith { Argb(0) }, emptyList(), emptyMap(), emptyMap(), null)
+
     private fun cells(text: String): List<LayoutThumbnail.Cell> {
         val layout = (LayoutReader.layout(bare(text)) as? Parsed.Ok)?.value ?: return emptyList()
-        return LayoutThumbnail.cells(layout, fragments(layout, emptyMap()) ?: return emptyList())
+        val pads = if (layout.family == "number") layout.pads ?: listOf("full") else emptyList()
+        val env = LayoutCheck.scenes(layout, emptyList(), pads).first().env
+        val s = (SceneBuilder(PLAIN, env, FixedMeasurer).build(layout, fragments(layout, emptyMap()) ?: return emptyList()) as? Parsed.Ok)?.value
+        if (s == null || s.width <= 0 || s.height <= 0) return emptyList()
+        fun cell(b: Box, kind: KeyKind) =
+            LayoutThumbnail.Cell((b.left / s.width).toFloat(), (b.top / s.height).toFloat(), (b.right / s.width).toFloat(), (b.bottom / s.height).toFloat(), kind)
+        return s.keys.map { cell(it.bounds, LayoutThumbnail.kind(it.kind)) } + s.slots.map { cell(it.bounds, KeyKind.Function) }
     }
 
     // shares taken in floats and in doubles

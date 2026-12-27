@@ -118,7 +118,7 @@ class SceneBoard(
         scenesKept.lastOrNull { it.theme === sceneTheme && it.layout === layout && it.measurer === measurer && it.env == env }?.let { return it.scene }
         scenesMade++
         // looks worked out for the last scene are kept for the next: Shift's makes only what it changed
-        val built = SceneTrace.section("build") { RustScenes.build(sceneTheme, layout.layout, layout.fragments, env, measurer, pack) }
+        val built = SceneTrace.section("build") { RustScenes.build(sceneTheme, layout.texts, env, measurer, pack) }
         return when (built) {
             is Parsed.Ok -> built.value.also {
                 scenesKept.addLast(Made(sceneTheme, layout, measurer, env, it))
@@ -135,7 +135,7 @@ class SceneBoard(
     // not carried to a field or state it did not happen in
     @VisibleForTesting
     internal class RefusedIn(val layout: SceneLayout, env: Env) {
-        val placing: Env = env.copy(texts = NO_TEXTS, marks = NO_MARKS, states = emptyMap())
+        val placing: Env = env.placing()
 
         override fun equals(other: Any?): Boolean = other is RefusedIn && layout === other.layout && placing == other.placing
 
@@ -167,9 +167,6 @@ class SceneBoard(
         // a scene is made a layout at a time, so one keyboard of a theme may be refused and another not; the
         // popups and cells follow the one shown ([drawnTheme])
         private val keysRefused = LinkedHashSet<Triple<String, ThemeLook, String>>()
-
-        private val NO_TEXTS = Texts()
-        private val NO_MARKS = MarkSettings()
 
         // one per environment, so more than a theme's looks: the last KEPT_REFUSED used, so states in use are never dropped and redone
         @VisibleForTesting
@@ -250,7 +247,7 @@ class SceneBoard(
             slots: SwipeSlots = SwipeSlotsCache.current,
             split: Boolean = false,
         ): RustKeyResolver =
-            resolver(layout, KeyboardVariants.of(layout.layout, im, EngineState.shuangpinScheme, nineLetters, layout.fallback, split), slots)
+            resolver(layout, KeyboardVariants.of(layout.form, im, EngineState.shuangpinScheme, nineLetters, split), slots)
 
         @MainThread
         fun resolver(layout: SceneLayout, variant: KeyboardVariant, slots: SwipeSlots = SwipeSlotsCache.current): RustKeyResolver {

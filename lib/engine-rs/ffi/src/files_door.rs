@@ -120,11 +120,7 @@ fn answer(op: i32, i: &mut In<'_>, file: Option<&[u8]>, o: &mut Out) -> R<()> {
                     o.list(&not.problems, |o, p| o.text(&p.to_string()));
                     bytes::findings(o, &not.findings);
                     o.text_opt(not.fallback.as_ref());
-                    o.opt(not.refused.as_ref(), |o, r| {
-                        bytes::layout(o, &r.layout);
-                        bytes::fragments(o, &r.fragments);
-                        o.text(&r.typed);
-                    });
+                    o.opt(not.refused.as_ref(), |o, d| d.write(o));
                 }
             }
         }
@@ -271,14 +267,8 @@ struct NotDrawn {
     problems: Vec<Problem>,
     findings: Vec<Finding>,
     fallback: Option<String>,
-    refused: Option<Box<Refused>>,
-}
-
-/// A user's layout that reads, for the choice its list has of it still.
-struct Refused {
-    layout: Layout,
-    fragments: OMap<String, Fragment>,
-    typed: String,
+    /// A user's that reads: its list shows and previews it all the same.
+    refused: Option<Box<Drawn>>,
 }
 
 impl From<String> for NotDrawn {
@@ -307,6 +297,9 @@ struct Drawn {
     tables: Vec<(&'static str, String)>,
 }
 
+/// Why a pack's file that is one is no layout, as `ThemePackLayouts` knows it by.
+const A_FRAGMENT: &str = "a fragment";
+
 const PACK: i32 = 0;
 const OWN: i32 = 1;
 const APP: i32 = 2;
@@ -321,7 +314,11 @@ fn drawn(id: &str, text: &str, from: i32, version: &str, own: &OMap<String, Stri
     }
     let own = if pack { readable(own) } else { Vec::new() };
     let text = if pack { pack_layouts::aliased(id, bare(text)) } else { bare(text).to_string() };
-    let layout = read_or("does not read".into(), reader::layout(&text))?;
+    let layout =
+        read_or("does not read".into(), reader::layout(&text)).map_err(|not| match reader::fragment(&text) {
+            Parsed::Ok { .. } if pack => A_FRAGMENT.to_string().into(),
+            _ => not,
+        })?;
     let mut fragments: OMap<String, Fragment> = Vec::new();
     let mut lacks = None;
     for p in &layout.parts {
@@ -343,6 +340,7 @@ fn drawn(id: &str, text: &str, from: i32, version: &str, own: &OMap<String, Stri
     }
     let (mut base, mut fallback) = (id.to_string(), id.to_string());
     let mut held = None;
+    let mut refused = None;
     if pack {
         let app = pack_layouts::app_board(id);
         let app_fragments = app.as_ref().map(|a| &a.fragments).unwrap_or(&Vec::new()).clone();
@@ -358,9 +356,7 @@ fn drawn(id: &str, text: &str, from: i32, version: &str, own: &OMap<String, Stri
         let findings = check::loaded(&layout, user::sources(), version);
         if not.is_some() || !findings.is_empty() {
             let not = not.unwrap_or_else(|| "not taken".to_string().into());
-            let typed = table_keys::typed(&layout, &fragments);
-            let refused = Some(Box::new(Refused { layout, fragments, typed }));
-            return Err(NotDrawn { findings, fallback: instead, refused, ..not });
+            refused = Some(NotDrawn { findings, fallback: instead.clone(), ..not });
         }
         let based_on = layout.based_on.as_deref();
         base = based_on.unwrap_or(id).into();
@@ -383,7 +379,11 @@ fn drawn(id: &str, text: &str, from: i32, version: &str, own: &OMap<String, Stri
     } else {
         Vec::new()
     };
-    Ok(Drawn { layout, fragments, base, fallback, nodes, form, ignored, typed, tables })
+    let drawn = Drawn { layout, fragments, base, fallback, nodes, form, ignored, typed, tables };
+    match refused {
+        Some(not) => Err(NotDrawn { refused: Some(Box::new(drawn)), ..not }),
+        None => Ok(drawn),
+    }
 }
 
 impl Drawn {

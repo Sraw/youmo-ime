@@ -4,10 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.layout
 
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 
 /** A read and strictly checked `.layout` import: refused with its first [SHOWN] errors, refused for too many layouts, or one to confirm. */
 object LayoutImport {
@@ -33,18 +31,15 @@ object LayoutImport {
         ) : Verdict
     }
 
-    /** [report] is [text]'s strict check. */
-    fun judge(text: String, report: LayoutCheck.Report, installed: List<Installed>): Verdict {
+    /** [report] is its strict check, [layout] the same text read. */
+    fun judge(layout: Layout?, report: LayoutCheck.Report, installed: List<Installed>): Verdict {
         if (!report.ok) return Verdict.Refused(report.errors.take(SHOWN), (report.errors.size - SHOWN).coerceAtLeast(0))
         // a report without errors is of a layout that reads
-        val layout = layout(text) ?: return Verdict.Refused(listOf(LayoutCheck.Finding(0, "read", listOf("no layout"))), 0)
+        layout ?: return Verdict.Refused(listOf(LayoutCheck.Finding(0, "read", listOf("no layout"))), 0)
         val replaces = installed.firstOrNull { it.id == layout.id }
         if (replaces == null && installed.size >= CustomLayoutFiles.MAX_LAYOUTS) return Verdict.TooMany(CustomLayoutFiles.MAX_LAYOUTS)
         return Verdict.Ok(layout, report, replaces, report.commits.take(SHOWN), (report.commits.size - SHOWN).coerceAtLeast(0))
     }
-
-    /** Its byte-order mark aside, as the check reads it. */
-    fun layout(text: String): Layout? = (LayoutReader.layout(text.removePrefix(BOM)) as? Parsed.Ok)?.value
 
     /** Its name as shown, [LayoutCheck.plain]. */
     fun installed(layout: Layout): Installed = Installed(layout.id, LayoutCheck.plain(layout.name), layout.meta?.version)
@@ -53,5 +48,4 @@ object LayoutImport {
     fun appVersion(versionName: String?): String = versionName ?: ANY_VERSION
 
     private const val ANY_VERSION = "999999"
-    private const val BOM = "﻿"
 }

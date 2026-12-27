@@ -13,13 +13,11 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.data.layout.CustomLayouts
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutTexts
 import org.fcitx.fcitx5.android.scene.theme.Meta
 import org.fcitx.fcitx5.android.scene.skin.SkinNote
@@ -85,17 +83,12 @@ object ThemePackDialogs {
         if (sounds.isNotEmpty()) out += ctx.getString(R.string.theme_pack_sounds, sounds.joinToString(listSeparator(ctx)) { ctx.getString(it) })
         if (staged.warnings.isNotEmpty()) out += ctx.getString(R.string.theme_pack_warnings) + "\n" + staged.warnings.joinToString("\n") { "· $it" }
         if (pack.notes.isNotEmpty()) {
-            // each board's layout parsed once, though several notes name it
-            val names = HashMap<String, String>()
-            val name = { id: String -> names.getOrPut(id) { builtInName(id) ?: id } }
+            // as the app's own layout of that id is named, and so a pack's
+            val name = { id: String -> SceneLayouts.builtIn(ctx, id)?.layout?.name ?: id }
             out += ctx.getString(R.string.theme_pack_skin_notes) + "\n" + pack.notes.entries.joinToString("\n") { (note, args) -> "· " + skinNote(ctx, note, args, name) }
         }
         return out.joinToString("\n")
     }
-
-    // the name the app's own layout of that id has, as a pack's layouts are named
-    private fun builtInName(id: String): String? =
-        CustomLayouts.sources.layouts[id]?.let { (LayoutReader.layout(it) as? Parsed.Ok)?.value?.name }
 
     // a count the reader did not give is left unsaid
     private fun skinNote(ctx: Context, note: SkinNote, args: List<String>, name: (String) -> String): String {

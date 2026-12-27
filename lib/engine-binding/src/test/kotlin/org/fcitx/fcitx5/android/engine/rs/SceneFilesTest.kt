@@ -4,7 +4,10 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import java.lang.reflect.Modifier
+import kotlin.random.Random
 import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.look.RandomLooks
 import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
@@ -15,8 +18,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.lang.reflect.Modifier
-import kotlin.random.Random
 
 /** What [SceneFiles] answers where there is no value; the values themselves are SceneSamenessTest's. */
 class SceneFilesTest {
@@ -26,7 +27,7 @@ class SceneFilesTest {
         "layoutRead" to { SceneFiles.layoutRead("") },
         "layoutCheck" to { SceneFiles.layoutCheck("", "0.8.1") },
         "layoutDrawn" to { SceneFiles.layoutDrawn("qwerty", "", SceneFiles.From.OWN, "0.8.1") },
-        "layoutRows" to { SceneFiles.layoutRows(LayoutDrawn.Texts("", emptyMap()), "{}") },
+        "layoutRows" to { SceneFiles.layoutRows(LayoutDrawn.Texts("", emptyMap()), Env(1.0, 1.0, 1.0)) },
         "layoutCells" to { SceneFiles.layoutCells("") },
         "packConvert" to { SceneFiles.packConvert("a", null, "qwerty", "", emptyMap(), "0.8.1") },
         "packSeparator" to { SceneFiles.packSeparator("", emptyMap()) },

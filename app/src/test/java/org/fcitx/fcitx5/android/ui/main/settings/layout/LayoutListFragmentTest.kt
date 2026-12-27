@@ -4,19 +4,23 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.layout
 
-import java.io.ByteArrayOutputStream
-import androidx.activity.result.ActivityResultLauncher
-import android.net.Uri
-import android.content.Intent
 import android.app.Activity
 import android.content.DialogInterface
+import android.content.Intent
+import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -34,8 +38,9 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
-import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.uat.withoutLibrary
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -54,10 +59,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
-import java.io.File
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executor
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -138,6 +139,18 @@ class LayoutListFragmentTest {
             assertEquals(0, opened)
         } finally {
             st.close()
+        }
+    }
+
+    @Test
+    fun withoutTheLibraryALayoutIsNotSaidToBeUnreadable() {
+        SettingsHarness().use { st ->
+            val page = page(st)
+            CustomLayouts.forgetAll()
+            withoutLibrary { page.info(CustomLayouts.list(layouts).single()) }
+            val views = ArrayList<View>()
+            shownDialog(st).window!!.decorView.findViewsWithText(views, st.s(R.string.engine_unavailable_here), View.FIND_VIEWS_WITH_TEXT)
+            assertEquals(1, views.size)
         }
     }
 

@@ -81,7 +81,7 @@ class GroupedKeyboard private constructor(
 
         internal fun grouping(context: Context, builtIn: NineKeyLetters, typist: SceneGroups.Typist, log: Boolean = true, custom: String? = null): Grouping {
             val id = layoutOf(builtIn)
-            val shown = custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, id) ?: return Grouping(builtIn, null, null)
+            val shown = custom?.let(::customLayout) ?: SceneLayouts.of(context, id) ?: return Grouping(builtIn, null, null)
             val groups = RustSceneGroups(shown.layout, shown.fragments)
             return when (val taken = groups.taken(builtIn, typist)) {
                 SceneGroups.Taken.BuiltIn -> Grouping(NineKeyLetters.custom(groups.written), null, shown)

@@ -43,6 +43,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -55,7 +56,11 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.sent
+import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.engine.Env
+import org.fcitx.fcitx5.android.scene.engine.Input
+import org.fcitx.fcitx5.android.scene.engine.Texts
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
@@ -68,6 +73,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -456,17 +462,42 @@ class CustomKeyboardTest {
         assertTrue(mine.drawn)
         assertEquals("k18", mine.basedOn)
         assertEquals(ImKeyboard.KEYS18, ImKeyboards.baseOf(mine))
-        val drawn = SceneLayouts.custom(context, mine.id, mine.stamp)!!
+        val drawn = SceneLayouts.custom(mine.id, mine.stamp)!!
         assertEquals("styles and marks of, styles of, drawn in its place", listOf("qwerty", "qwerty", "k18"), listOf(drawn.base, drawn.stylesOf, drawn.fallback))
         // 18 keys typed; the 11th group's corner is the 18 keys' `(`, not 14's `~`, on the keyboard and in the editor alike
-        assertEquals(KeyboardVariant.Form.Grouped18, KeyboardVariants.of(drawn.layout, "", ShuangpinScheme.ZIRANMA, shape = drawn.fallback).form)
+        assertEquals(KeyboardVariant.Form.Grouped18, KeyboardVariants.of(drawn.form, "", ShuangpinScheme.ZIRANMA).form)
         val h = KeyId.of("g18/h")
         assertEquals("(", SceneBoard.resolver(drawn, InputMethodCatalog.PINYIN).defaultOf(h)?.first?.text)
         assertEquals("(", KeyCaps.resolver(context, mine.id)!!.defaultOf(h)?.first?.text)
         assertEquals("grouped", SceneLayouts.builtIn(context, drawn.fallback)!!.layout.family)
         // replaced by one of another family since made: not drawn by a stamp it no longer has
         File(dir, "my-k18.xml").writeText(BuiltInLayouts(context).text("qwerty")!!.replaceFirst("id=\"qwerty\"", "id=\"my-k18\""))
-        assertNull(SceneLayouts.custom(context, mine.id, mine.stamp + "x"))
+        assertNull(SceneLayouts.custom(mine.id, mine.stamp + "x"))
+    }
+
+    // the main thread waits for the engine once a layout: chosen, drawn and drawn again by one answer, its rows by another
+    @Test
+    fun aLayoutIsAskedOfTheEngineOnce() {
+        own("mine")
+        SceneLayouts.invalidate()
+        CustomKeyboards.forget("mine")
+        var asked = 0
+        TouchLibrary.answerInTests = { asked++; true }
+        try {
+            val stamp = CustomKeyboards.choice("mine")!!.stamp
+            assertEquals(1, asked)
+            val drawn = SceneLayouts.custom("mine", stamp)!!
+            assertSame(drawn, SceneLayouts.custom("mine", stamp))
+            assertEquals(1, asked)
+            val env = Env(1080.0, 720.0, 2.625, input = Input())
+            assertEquals(4.0, drawn.rowUnits(env), 0.0)
+            assertEquals(2, asked)
+            // what the keys show changed: its rows are the same
+            drawn.rowUnits(env.copy(texts = Texts(imeName = "双拼"), states = mapOf("shift" to setOf(KeyState.Shifted))))
+            assertEquals(2, asked)
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
     }
 
     // a settings cap of the user's layout takes its base's theme styles, as SceneBoard does, not only its own id's

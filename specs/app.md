@@ -1244,9 +1244,9 @@ How long the pen stays up before a piece is done (`InkPad.finishMillis`) is the 
 pen up. The recognizer skips a read only for a newer one of the same piece.
 
 What draws is the Rust scene engine (`lib/engine-rs/scene`): the keys, the key cells and the swipe-fates page by `RustScenes.build`,
-the popups by `RustPopups`, a layout's thumbnail by `LayoutThumbnail`. Everywhere on this page `SceneBuilder`, `Content`, `KeyMarkYield`,
+the popups by `RustPopups`, a layout's thumbnail by `SceneFiles.layoutCells`. Everywhere on this page `SceneBuilder`, `Content`, `KeyMarkYield`,
 `Popups` and `Faces` name the Rust files of those names (`engine/scene_builder.rs`, `engine/content.rs`, `rules/key_mark_yield.rs` …).
-keyboard-scene's Kotlin of the same names draws nothing in the app: it checks layouts and themes and is held to Rust's by the
+keyboard-scene's Kotlin of the same names draws nothing in the app: it checks themes and is held to Rust's by the
 tests. Change the Rust, then the Kotlin.
 
 The 060 redraw (`input/keyboard/canvas/`; the only drawing since 060-render-p2 S8a, which deleted the
@@ -1432,8 +1432,8 @@ theme 4.0 pack is in use, `ThemePackLayouts` (key `theme:<file>@<theme.xml's tim
 again; a theme change makes the input view anew) reads its `layouts/<id>.xml`, only for an id the app has outside the
 boards the user picks among their own layouts (`PackLayouts.replaces`, commonMain, the theme maker's rule too: a pack
 replaces 注音's, the emoji panel's…, never adds one; since 0.6.1 its `qwerty`, `k14`, `k18`, `nine`, `number`, `symbols`,
-`KeyData.LISTED`, are layouts of the user's instead, below), and refuses (`LayoutSource.refuses`, logged once,
-the app's drawn) one that is not as typable as the app's of that id (`ThemePackLayouts.judge`: its `id` and `family`,
+`KeyData.LISTED`, are layouts of the user's instead, below), and refuses (`LayoutDrawn.Not`, logged once,
+the app's drawn) one that is not as typable as the app's of that id (scene `pack_layouts`: its `id` and `family`,
 and every slot kind, function key of role backspace/enter/lang and digit key the app's has, its includes in place:
 `LayoutCheck.kept`, and a `letters` board's a–z by id, `LayoutCheck.lettersLacking`; the custom layouts' whole check
 `LayoutCheck.check`, the maker's page through the JS `checkLayout`, only warns of what a board lacks (`lacks`, told once
@@ -1441,6 +1441,17 @@ each by `LayoutLacks`, a number board's digits by what they type; such a file is
 type: a key of a base key's id typing a text that key types is left out, another text or a key of its own listed; `LayoutWriter` writes a layout back as canonical text, `writeLayout` on the page); a
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
+
+Every layout the app has is read by Rust (engine-binding's `SceneFiles`, specs/rust-engine.md); Kotlin's `LayoutReader`,
+`LayoutCheck.check`, `KeyData.of`, `PackLayouts.convert` and `PackSeparator` are called by the tests and the skins alone.
+`LayoutSource.drawn(id)` is the one question of a layout to draw, `SceneFiles.layoutDrawn` with where it is from (`From.APP`,
+`PACK` with the pack's fragments, `OWN`); its answer has all the app draws and types by (key data, fragments, base, fallback,
+form, key nodes, the groups' and tables' keys) and the text given back to `RustScenes`. `SceneLayouts` keeps it, so the
+second draw asks nothing; `SceneLayout.rowUnits` keeps the last env's rows, by what a `when=` can ask alone (`Env.placing`).
+Where the library did not load (`SceneFiles.loaded`) the user's files are neither read, written nor deleted and not said to be
+unreadable: their cards have their id and 信息 `engine_unavailable_here`, an import says that too
+(`CustomLayouts.Opened.NoEngine`), and what is done once a phone (`ThemeSeparators`, `ThemeLayoutsToList`) returns before it
+touches its markers, for a start that can (`CustomLayoutsTest`, `ThemeSeparatorMigrationTest`, `LayoutListFragmentTest`).
 
 On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
 names (`ThemeBoards.layout`, `themeBoardLayout`), judged by scene `pack_layouts::own_board`, or nothing, and then the app's is drawn;
@@ -1464,7 +1475,7 @@ space and Return, a pack's keys lose every face). A swipe's bubble (`preview_lab
 (`finger_menu::cells`) are Rust's too. Tests: `theme_boards/tests.rs`, themes `tests/import.rs`, `ThemeBoardsHarnessTests`, harness `KeyboardActs`.
 
 A pack's boards of `KeyData.LISTED` become layouts of the user's (061-custom-layout §11, `ThemeLayoutsToList`, app
-`data/layout/`): `PackLayouts.convert` (commonMain, the web engine's `convertPackLayout` too) judges one as a layout the user
+`data/layout/`): `SceneFiles.packConvert` (scene `pack_layouts`, the web engine's `convertPackLayout` too) judges one as a layout the user
 imports (0.6.3, P9: reads, its includes read, `judge(typable = false)`: id and family; the loose check of §3.2, what it
 lacks a `lacks` warning; a number board's pads as written, one without `pads=` those it serves, else `full`), id `t<FNV-1a of the theme name, 8 hex>-<board>`,
 `based-on` the board, named 「theme · own name」 within 24, the pack's `grouped-bottom` written in, key names the rule
@@ -1519,17 +1530,16 @@ thread; nothing of a pack read yet, so no cache is stale), at the first start th
 imported after); a restore of this app's backup older than 0.6.1 (`metadata.versionCode` < 5130) adds its packs to
 `noBackupFilesDir/theme-separator-restored`, done at the start after (a pack of a name on it imported before then is
 taken off; the first start, doing all, clears it). Each pack's file is rewritten in place as text
-(`PackSeparator.addSeparator`, commonMain: Shift's `when=` and a 分词 key after it, every other byte kept; the XML
+(`SceneFiles.packSeparator`, scene `pack_separator`: Shift's `when=` and a 分词 key after it, every other byte kept; the XML
 reader's `offsets` say where), only where it reads, is judged as before, and drawn in each of composing × table shows
 exactly one of the two as wide; staged in `v4/.saving/sep-*`, renamed over. It never throws: a pack that fails is left
 as it was and the marker written all the same (`ThemeSeparatorMigrationTest`, `PackSeparatorTest`). One taken is read as the app
-takes a theme's (主题只管外观, 061-custom-layout §19; `LayoutSource.keyData`, `KeyData.Mode.Pack`, applied in
-`SceneLayouts.load`): what its keys do held or swiped (`<popup>`, `<menu>`, `alt=`, `long-press`/`swipe-up`/`swipe-down`/
+takes a theme's (主题只管外观, 061-custom-layout §19; `SceneFiles.From.PACK`, scene `key_data`'s `Mode::Pack`): what its keys do held or swiped (`<popup>`, `<menu>`, `alt=`, `long-press`/`swipe-up`/`swipe-down`/
 `double-tap`, on keys, variants and defaults, and the keyboard's `popups=`) is the app's key's of the same name
 (`BuiltInKeyData`, generated from the layouts and held to them by `BuiltInKeyDataTest`; a key of no name the app's of its
 id on that board), a group key's corner place the app's key's of its name; what is written of them is not taken. Its
 place, look, tap, group letters, role, name, `repeat=` and `swipe-axis=` stay the pack's. The boards 0.6.1 moves to
-custom layouts (`KeyData.LISTED`) are read as those are, `Mode.Own`. `SceneLayouts.of` drops what was
+custom layouts (`KeyData.LISTED`) are read as those are, `From.OWN`. `SceneLayouts.of` drops what was
 read of other sources once the source's key changes. The keyboard choices (the input method pages, ⋯'s 键盘) name
 the theme's layout a keyboard is drawn with (`KeyboardLabels`, `keyboard_themed`, `注音（主题：大字注音）`, the name cut
 at 24 characters; since 0.6.1 only 注音's two boards can be a pack's, the others' being layouts of the user's, `PackLayouts.replaces`); ids stay as the theme format names the boards (`k14/r1c1`,
@@ -1941,8 +1951,10 @@ Layouts of the user's as keyboards (061-custom-layout §5, L3; what a platform's
 ffi-ohos's `the_slots_offered_are_those_the_keyboard_draws`, ffi-ios's `a_layout_is_drawn_in_every_slot_the_page_offers`). `ImKeyboard.CUSTOM` with a string pref per slot
 (`pinyin_keyboard_layout`, `shuangpin_…`, `english_…`, and the tables' one `table_keyboard_layout`, "" the full
 keyboard: the tables' only choice); `PinyinKeyboard`/`ShuangpinKeyboard`/`EnglishKeyboard` gained `Custom`. The app's
-`data/layout/CustomKeyboards.choice(id)` reads a file once a stamp (`"$mtime-$size"`) into a `CustomChoice` through
-ime-core's `CustomLayoutChoices.of`, which holds it again to `LayoutCheck.loaded` (what needs no scene: version,
+`data/layout/CustomLayouts.read(file)` asks Rust of a file once while its time and size are the same, and its card, its
+choice and its keyboard are all of that one answer (`CustomKeyboardTest.aLayoutIsAskedOfTheEngineOnce`). `CustomKeyboards.choice(id)`
+makes it a `CustomChoice` of the stamp `"$mtime-$size"` through engine-binding's `CustomLayoutChoices.of`; Rust holds it
+again to scene `layout::user`'s rules (what needs no scene: version,
 identity, limits, includes, targets, its base board exists, names, the groups' shape, `hidden-chars`, `command`; a
 board lacking keys is drawn as it is, a grouped one lacking letters on its own groups, `Groups.shape` alone asked by
 `NineKeyLetters.problem` and `SceneGroups.letters`); one that fails is
@@ -1951,9 +1963,9 @@ board lacking keys is drawn as it is, a grouped one lacking letters on its own g
 `Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14 or SHUANGPIN14) and the
 `CustomChoice`. `KeyboardWindow` names such a keyboard `<built-in name>|<id>@<stamp>` (`KeyboardNames`), its maker
 given the `id@stamp`; `TextKeyboard`, `T9Keyboard` and `GroupedKeyboard` draw `SceneLayouts.custom` (source key
-`custom:<id>@<stamp>`, `CustomLayoutSource`, whose `refuses` is `CustomKeyboards.refusal`: the read refused where its
-id, stamp, family or based-on is not the `CustomChoice`'s) in place of their own, the base where it is refused (the
-layout's own `based-on`, `CustomKeyboards.baseOf`: a board of its family, whatever the input method's built-in one); `SceneLayout.base` (based-on) is what `KeyboardVariants`, `ownLayout` and the marks go by.
+`custom:<id>@<stamp>`, `CustomLayoutSource`: `CustomKeyboards.drawn`, none where the file is no longer the stamp's) in place
+of their own, the base where it is refused (`LayoutDrawn.Not.fallback`: a board of its family, whatever the input method's
+built-in one or its `based-on`; `Not.refused` is the layout as it would be drawn, for its card); `SceneLayout.base` (based-on) is what `ownLayout` and the marks go by, `form` what `KeyboardVariants` does.
 双拼 on a reordered G18/G14 set is drawn as the layout has it and typed as the built-in keyboard (L4: `SceneGroups.taken`
 takes the set; `grouped_as` asks `SceneGroups.letters`, the one rule). The
 picker's `offered()` and the settings' lists add the usable ones as `Custom:<id>` 「17 键（自定义）」, the chosen one
@@ -2015,8 +2027,8 @@ layout's literal or binding argument, a literal's first line), form `layout:<id>
 names the first other tab with the name, whose caps there carry 共用 and whose editor says 和「18 键」共用, its list
 started and defaulted on the app's board of the name (`KeyCaps.defaultBoard`). Such a tab draws and resolves on the
 layout itself (`SceneLayouts.board`: built-in, else `custom(id, stamp)` where drawn), sized by its base. A key of one of
-the app's names is the app's key: a user's layout's `SceneLayout.nodes` are `DefaultMarks.ownNodes`, those names'
-nodes the app's board's (`DefaultMarks.appBoard` from the base KeyData took, `CustomKeyboards.baseOf`), so its long press and corner never follow its
+the app's names is the app's key: a user's layout's `SceneLayout.nodes` are scene `default_marks::own_nodes`, those names'
+nodes the app's board's (the fallback's), so its long press and corner never follow its
 `letters=` or `alt=` (the layout maker's `defaultMarks` alike). An own name's defaults are the app's
 key's of the same letter where its name ends in one (`wubi3/q`, `KeyId::own_letter`), its letters' list for a group key, else none.
 `LayoutCheck`'s `gestures` warning says how many keys of the file write any long press, swipe, double tap or corner (one

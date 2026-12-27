@@ -160,7 +160,7 @@ object SwipeFates {
     }
 
     fun made(job: Job): Seen {
-        val built = RustScenes.build(job.theme, job.layout.layout, job.layout.fragments, job.env, job.measurer, job.pack)
+        val built = RustScenes.build(job.theme, job.layout.texts, job.env, job.measurer, job.pack)
         val scene = when (built) {
             is Parsed.Ok -> built.value
             is Parsed.Failed -> return Seen(job.label, job.landscape, null, job.ways).also { Timber.e("swipe fates: no scene of %s: %s", job.layout.id, built.problems) }

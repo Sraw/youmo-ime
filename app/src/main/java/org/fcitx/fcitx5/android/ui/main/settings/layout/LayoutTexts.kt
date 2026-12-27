@@ -12,7 +12,6 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.TableKeys
 
 /** A check's findings in words (every [LayoutCheck.KEYS], as the web maker has them), uses, 信息, import confirm and refusal. */
 object LayoutTexts {
@@ -72,6 +71,9 @@ object LayoutTexts {
         "scroll-tight" to R.string.layout_finding_scroll_tight,
     )
 
+    /** A table's keys a layout lacks, as a page names them: `C、;`. */
+    fun keysSaid(keys: String): String = keys.uppercase().toList().joinToString("、")
+
     private fun words(ctx: Context, f: LayoutCheck.Finding): String {
         val a = f.args
         val sep = ctx.getString(R.string.list_separator)
@@ -82,8 +84,8 @@ object LayoutTexts {
             // an app key and its board by the name its key page has
             "held-letters" -> ctx.getString(R.string.layout_finding_held_letters, a.getOrElse(0) { "" }, spaced(ctx, appBoard(ctx, a.getOrElse(1) { "" })))
             "held-popups" -> ctx.getString(R.string.layout_finding_held_popups, spaced(ctx, appBoard(ctx, a.getOrElse(0) { "" })))
-            "table-none" -> ctx.getString(R.string.layout_finding_table_none, TableKeys.said(a.getOrElse(0) { "" }))
-            "table-some" -> ctx.getString(R.string.layout_finding_table_some, InputMethodNames.of(ctx, a.getOrElse(0) { "" }, a.getOrElse(0) { "" }), TableKeys.said(a.getOrElse(1) { "" }))
+            "table-none" -> ctx.getString(R.string.layout_finding_table_none, keysSaid(a.getOrElse(0) { "" }))
+            "table-some" -> ctx.getString(R.string.layout_finding_table_some, InputMethodNames.of(ctx, a.getOrElse(0) { "" }, a.getOrElse(0) { "" }), keysSaid(a.getOrElse(1) { "" }))
             // [pad, items]: the one pad, every number field's
             "pad-lacks" -> ctx.getString(R.string.layout_finding_full_lacks, a.getOrElse(1) { "" })
             "lacks" -> lacks(ctx, a)

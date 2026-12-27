@@ -5,8 +5,10 @@
 package org.fcitx.fcitx5.android.input.layout
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport.Installed
 import org.fcitx.fcitx5.android.input.layout.LayoutImport.Verdict
+import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -16,14 +18,13 @@ import java.io.File
 
 class LayoutImportTest {
 
-    private val dir = File(CustomLayoutFilesTest.LAYOUTS)
-    private val boards = dir.listFiles()!!.filter { it.name.endsWith(".xml") }.associate { it.name.removeSuffix(".xml") to it.readText() }
-    private val sources = LayoutCheck.Sources(boards - "grouped-bottom", boards.filterKeys { it == "grouped-bottom" })
+    private val boards = File(System.getProperty("scene.src"), "commonMain/layouts").listFiles()!!.associate { it.nameWithoutExtension to it.readText() }
+    private val uat = File(System.getProperty("repo.dir"), "uat/fixtures/layouts")
 
     private fun own(id: String, named: String = "my-$id") = boards.getValue(id).replaceFirst("id=\"$id\"", "id=\"$named\" based-on=\"$id\"")
 
     private fun judge(text: String, installed: List<Installed> = emptyList(), app: String = "0.6.1") =
-        LayoutImport.judge(text, LayoutCheck.check(text, sources, app), installed)
+        LayoutImport.judge((SceneFiles.layoutRead(text).orNull() as? Parsed.Ok)?.value, SceneFiles.layoutCheck(text, app).orNull()!!, installed)
 
     @Test
     fun aLayoutWithNoErrorIsConfirmedNamedAsItIs() {
@@ -84,7 +85,7 @@ class LayoutImportTest {
     @Test
     @Uat("ST-148", "ST-149")
     fun theUatsLayoutsAreJudgedAsItSays() {
-        fun fixture(name: String) = File("../../uat/fixtures/layouts/$name.layout").readText()
+        fun fixture(name: String) = File(uat, "$name.layout").readText()
         val first = judge(fixture("uat-qwerty-1.0")) as Verdict.Ok
         assertEquals(listOf("哈哈"), first.commits)
         assertEquals("1.0", first.layout.meta!!.version)
@@ -98,7 +99,7 @@ class LayoutImportTest {
     @Test
     @Uat("ST-170", "ST-172")
     fun theUatsPanelLayoutsAreTakenWithNoWarning() {
-        fun fixture(name: String) = File("../../uat/fixtures/layouts/$name.layout").readText()
+        fun fixture(name: String) = File(uat, "$name.layout").readText()
         val numbers = judge(fixture("uat-number-1.0")) as Verdict.Ok
         // pads="full phone" of 0.7.0: the phone's field has the full pad now
         assertEquals(listOf("full"), numbers.layout.pads)
@@ -112,7 +113,7 @@ class LayoutImportTest {
     @Test
     @Uat("ST-197")
     fun theUatsLayoutsLackingKeysAreTakenAndTold() {
-        fun lacks(name: String) = (judge(File("../../uat/fixtures/layouts/$name.layout").readText(), app = "0.6.3") as Verdict.Ok).report.warnings
+        fun lacks(name: String) = (judge(File(uat, "$name.layout").readText(), app = "0.6.3") as Verdict.Ok).report.warnings
             .filter { it.key == "lacks" }.map { it.args }
         assertEquals(listOf(listOf("digits", "0")), lacks("uat-nine-big-enter"))
         assertEquals(listOf(listOf("letters", "m")), lacks("uat-k17-no-m"))
@@ -123,7 +124,7 @@ class LayoutImportTest {
     @Test
     @Uat("ST-225")
     fun theUatsNumberBoardWithANineColumnIsToldItsFullPadLacksTheMinus() {
-        val ok = judge(File("../../uat/fixtures/layouts/uat-number-nine-column.layout").readText(), app = "0.6.3") as Verdict.Ok
+        val ok = judge(File(uat, "uat-number-nine-column.layout").readText(), app = "0.6.3") as Verdict.Ok
         assertEquals(listOf(LayoutCheck.Finding(0, "pad-lacks", listOf("full", "-"))), ok.report.warnings)
     }
 
@@ -131,7 +132,7 @@ class LayoutImportTest {
     @Test
     @Uat("ST-188")
     fun theUatsLayoutOfNamesIsTakenItsHeldKeyTold() {
-        val ok = judge(File("../../uat/fixtures/layouts/uat-names.layout").readText()) as Verdict.Ok
+        val ok = judge(File(uat, "uat-names.layout").readText()) as Verdict.Ok
         assertEquals(listOf(LayoutCheck.Finding(0, "gestures", listOf("2"))), ok.report.warnings.filter { it.key == "gestures" })
         assertEquals(listOf("哈"), ok.commits)
     }
@@ -140,7 +141,7 @@ class LayoutImportTest {
     @Test
     @Uat("ST-180")
     fun theUatsSplitRowThatCannotBeHalvedIsTakenWithAWarning() {
-        val split = judge(File("../../uat/fixtures/layouts/uat-split-1.0.layout").readText()) as Verdict.Ok
+        val split = judge(File(uat, "uat-split-1.0.layout").readText()) as Verdict.Ok
         assertEquals(listOf("split-scaled"), split.report.warnings.map { it.key })
         assertEquals("8", split.report.warnings.single().args[0])
         assertEquals(emptyList<String>(), split.commits)
