@@ -90,8 +90,9 @@ final class HarnessSelfTests: HarnessCase {
         autoreleasepool {
             let c = KeyboardViewController()
             c.loadViewIfNeeded()
-            XCTAssertFalse(c.keys.isDescendant(of: c.view))
-            XCTAssertNil(c.pet)
+            // UIKit puts two empty ones of its own in a UIInputView
+            let views = c.view.subviews.filter { String(describing: Swift.type(of: $0)) != "_UIInputViewContent" }
+            XCTAssertEqual(views, [])
             gone = c
         }
         XCTAssertNil(gone)

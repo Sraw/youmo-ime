@@ -5,8 +5,8 @@ extension TypingUITests {
     /// Safari's address bar is an address field: `https://` and `www.` on the bar, a host's suffixes after it, no
     /// capital at the start.
     // @Uat("KB-347")
-    func testSafarisAddressBar() {
-        guard #available(iOS 16.4, *) else { return XCTFail("an address cannot be opened in Safari") }
+    func testSafarisAddressBar() throws {
+        guard #available(iOS 16.4, *) else { throw XCTSkip("no address can be opened in Safari before iOS 16.4") }
         // ours the last used: it comes up in Safari too
         launch()
         app.terminate()
@@ -15,19 +15,30 @@ extension TypingUITests {
         // nobody listens here, the address stays
         safari.open(URL(string: "http://127.0.0.1:9/")!)
         defer { safari.terminate() }
-        let bar = safari.textFields.firstMatch
-        if !bar.waitForExistence(timeout: 5) {
-            let address = safari.buttons.matching(NSPredicate(format: "identifier CONTAINS 'URL' OR label CONTAINS '地址' OR label CONTAINS 'Address'")).firstMatch
-            XCTAssertTrue(address.waitForExistence(timeout: 10), safari.debugDescription)
-            address.tap()
-        } else {
-            bar.tap()
+        func tapBar() {
+            let bar = safari.textFields.firstMatch
+            if !bar.waitForExistence(timeout: 5) {
+                let address = safari.buttons.matching(NSPredicate(format: "identifier CONTAINS 'URL' OR label CONTAINS '地址' OR label CONTAINS 'Address'")).firstMatch
+                XCTAssertTrue(address.waitForExistence(timeout: 10), safari.debugDescription)
+                address.tap()
+            } else {
+                bar.tap()
+            }
+            XCTAssertTrue(safari.buttons["key-lang"].waitForExistence(timeout: 10), safari.debugDescription)
         }
-        XCTAssertTrue(safari.buttons["key-lang"].waitForExistence(timeout: 10), safari.debugDescription)
+        tapBar()
         let first = safari.buttons["address-0"]
         // the address is selected: nothing to put beside it, as on Android
         XCTAssertFalse(first.waitForExistence(timeout: 2), "offered beside a selection")
         safari.buttons["ClearTextButton"].tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 10), safari.debugDescription)
+        // a new tab's bar is empty as it is tapped
+        safari.open(URL(string: "http://127.0.0.1:9/")!)
+        for id in ["TabOverviewButton", "NewTabButton"] {
+            XCTAssertTrue(safari.buttons[id].waitForExistence(timeout: 10), safari.debugDescription)
+            safari.buttons[id].tap()
+        }
+        tapBar()
         XCTAssertTrue(first.waitForExistence(timeout: 10), safari.debugDescription)
         let labels = (0..<4).map { safari.buttons["address-\($0)"] }.filter(\.exists).map(\.label)
         XCTAssertTrue(labels.contains("https://") && labels.contains("www."), "\(labels)")

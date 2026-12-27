@@ -277,7 +277,9 @@ When iOS starts the keyboard's process anew (after its end with the keyboard up)
 unshown and make another. iOS 27.2's simulator never frees the dropped one if its root has something visible in auto layout by
 then; a bare `UIInputViewController` with one button does the same, and emptying it in `didMove(toParent: nil)` is too late.
 Kept, it still hears the host's calls and holds a bar and keys, one for each such process. So `KeyboardViewController`
-puts its views in at the first `viewWillAppear` (`fill`), not in `viewDidLoad`.
+puts its views in at the first `viewWillAppear` (`fill`), not in `viewDidLoad`. It also cured the first showing
+of a process: with the views in at `viewDidLoad` the keys were drawn squashed (297 pt of 391) for some 70 ms. The full height
+comes as soon as before (recorded on the simulator, medians of 30: 1.27 s and 1.24 s after the globe's row).
 
 ### An iPhone's proxy shows a few sentences and does not say so
 
