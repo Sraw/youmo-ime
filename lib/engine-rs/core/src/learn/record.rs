@@ -338,9 +338,6 @@ pub enum LearnRecord {
     // 0.7.3's table firsts, learned with no word before, made firsts anywhere under [kept]'s kinds from that code
     // length on and dropped elsewhere in [tables]; once per record, as 调频 was set then.
     FirstsMoved { minute: i32, tables: Vec<Text>, kept: Vec<(Text, i32)> },
-    // Words of characters 笔画 typed one at a time, the last of them commit [seq]: recalled by 分词 in 笔画 alone, no
-    // word of the user's.
-    RunTyped { seq: i64, minute: i32, day: i32, words: Vec<Text> },
     Head(Head),
     StatRow { code: Code, words: Words, uses: DayCounts, corrections: DayCounts, older: i32, first_seq: i64 },
     FirstRow { code: Code, prev: Text, value: First },
@@ -360,11 +357,9 @@ pub enum LearnRecord {
     Cut,
     BatchRow { id: i32, file: Text, local_day: i32, count: i32 },
     ImportedRow { batch: i32, order: i32, text: Text, reading: Text },
-    // [last], as a [RunRow]'s: the commit it was last put in whole by, 0 not known, for the order of one day's.
+    // [last]: the commit it was last put in whole by, 0 not known, for the order of one day's.
     WordUseRow { text: Text, reading: Text, uses: DayCounts, last: i64 },
     DateRow { day: i32, local_day: i32 },
-    // A [RunTyped]'s word.
-    RunRow { text: Text, uses: DayCounts, last: i64 },
     // [FirstsMoved] was done.
     FirstsMovedRow,
     // A word the user deleted: never learned again with no pick of it.
@@ -445,8 +440,7 @@ impl LearnRecord {
             | EnCorrect { minute, .. }
             | Restored { minute }
             | Absorbed { minute, .. }
-            | FirstsMoved { minute, .. }
-            | RunTyped { minute, .. } => Some(*minute),
+            | FirstsMoved { minute, .. } => Some(*minute),
             _ => None,
         }
     }
