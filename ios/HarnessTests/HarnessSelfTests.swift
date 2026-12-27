@@ -82,6 +82,22 @@ final class HarnessSelfTests: HarnessCase {
         }
     }
 
+    /// A controller loaded and dropped unshown, as iOS does while the process starts, is freed. iOS itself keeps one with
+    /// auto layout in its root by then, which no harness sees: so nothing of ours is in its root.
+    func testAControllerDroppedUnshownIsFreed() throws {
+        try harness()
+        weak var gone: KeyboardViewController?
+        autoreleasepool {
+            let c = KeyboardViewController()
+            c.loadViewIfNeeded()
+            // UIKit puts two empty ones of its own in a UIInputView
+            let views = c.view.subviews.filter { String(describing: Swift.type(of: $0)) != "_UIInputViewContent" }
+            XCTAssertEqual(views, [])
+            gone = c
+        }
+        XCTAssertNil(gone)
+    }
+
     /// The keyboard's ⌄ (hide_keyboard) puts it away in a later turn, as dismissKeyboard does: not inside the tap.
     func testHideKeyboardLater() throws {
         try launch()
