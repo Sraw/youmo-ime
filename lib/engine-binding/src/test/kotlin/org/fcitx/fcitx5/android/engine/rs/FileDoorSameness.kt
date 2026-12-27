@@ -219,10 +219,14 @@ object LayoutDoorSameness {
     // as SceneLayouts.load does
     private fun own(id: String, text: String, version: String): LayoutDrawn {
         val layout = (LayoutReader.layout(bare(text)) as? Parsed.Ok)?.value ?: return not()
-        val fragments = fragments(layout, emptyMap()) ?: return not()
         val instead = LayoutCheck.baseId(layout, UserFiles.sources)
         val findings = LayoutCheck.loaded(layout, UserFiles.sources, version)
-        if (findings.isNotEmpty()) return not(findings, instead)
+        val fragments = fragments(layout, emptyMap())
+        if (fragments == null || findings.isNotEmpty()) {
+            // as CustomLayoutChoices does
+            val there = layout.parts.filterIsInstance<Include>().mapNotNull { inc -> UserFiles.sources.fragment(inc.src)?.let { inc.src to it } }.toMap()
+            return not(findings, instead, LayoutDrawn.Refused(layout, there, TableKeys.typed(layout, there)))
+        }
         val base = layout.basedOn ?: id
         val shape = instead ?: id
         val held = KeyData.of(id, layout, fragments, KeyData.Mode.Own, layout.basedOn, shape = shape)
@@ -266,10 +270,11 @@ object LayoutDoorSameness {
         LayoutDrawn.Texts(LayoutWriter.write(held.layout), held.fragments.mapValues { LayoutWriter.write(it.value) }),
     )
 
-    private fun not(findings: List<LayoutCheck.Finding> = emptyList(), fallback: String? = null) = LayoutDrawn.Not("", emptyList(), findings, fallback)
+    private fun not(findings: List<LayoutCheck.Finding> = emptyList(), fallback: String? = null, refused: LayoutDrawn.Refused? = null) =
+        LayoutDrawn.Not("", emptyList(), findings, fallback, refused)
 
     // why is for the log
-    private fun told(d: LayoutDrawn): LayoutDrawn = if (d is LayoutDrawn.Not) not(d.findings, d.fallback) else d
+    private fun told(d: LayoutDrawn): LayoutDrawn = if (d is LayoutDrawn.Not) not(d.findings, d.fallback, d.refused) else d
 
     private fun told(a: Answer<LayoutDrawn>): Answer<LayoutDrawn> = a.map(::told)
 

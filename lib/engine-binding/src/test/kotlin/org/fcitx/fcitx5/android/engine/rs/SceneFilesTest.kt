@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.look.RandomLooks
 import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
 import org.fcitx.fcitx5.android.scene.theme.BlankKeys
@@ -68,6 +69,19 @@ class SceneFilesTest {
         assertEquals(BlankKeys.RULE, SceneFiles.blankRule().orNull())
         assertTrue(SceneFiles.lookRaised("{\"name\":\"a\",\"version\":\"9.0\"}").orNull() is LookRaised.UnknownVersion)
         assertSame(LookRaised.NotJson, SceneFiles.lookRaised("{").orNull())
+    }
+
+    @Test
+    fun aRefusedLayoutOfTheUsersTellsWhatItsListShows() {
+        fun own(text: String) = SceneFiles.layoutDrawn("u-a", text, SceneFiles.From.OWN, "0.8.1").orNull() as LayoutDrawn.Not
+        val head = "<keyboard xmlns=\"https://youmo-ime/layout/1\""
+        for (more in listOf("", """<include src="none"/>""")) {
+            val not = own("""$head id="u-a" based-on="qwerty" name="我的" family="letters"><meta min-app="99.0.0"/><row><key id="a" kind="letter"/></row>$more</keyboard>""")
+            assertTrue(not.findings.isNotEmpty())
+            val refused = not.refused!!
+            assertEquals(listOf("我的", "letters", 1), refused.layout.run { listOf(name, family, parts.filterIsInstance<Row>().size) })
+        }
+        assertEquals(null, own(head).refused)
     }
 
     @Test

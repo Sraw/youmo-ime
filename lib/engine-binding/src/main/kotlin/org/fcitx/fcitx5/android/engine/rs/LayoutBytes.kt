@@ -141,7 +141,7 @@ internal fun FileIn.findings(): List<LayoutCheck.Finding> = list { LayoutCheck.F
 internal fun FileIn.report() = LayoutCheck.Report(findings(), findings(), textOpt(), texts(), texts(), texts(), text(), textMap())
 
 internal fun FileIn.drawn(): LayoutDrawn = if (tag() != 0) {
-    LayoutDrawn.Not(text(), texts(), findings(), textOpt())
+    LayoutDrawn.Not(text(), texts(), findings(), textOpt(), opt { LayoutDrawn.Refused(layout(), fragments(), text()) })
 } else {
     LayoutDrawn.Done(
         layout = layout(),

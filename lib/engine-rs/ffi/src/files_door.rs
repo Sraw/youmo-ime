@@ -74,7 +74,7 @@ fn kept(deep: bool, f: impl FnOnce(&mut Out) -> R<()> + Send) -> Vec<u8> {
             let mut out = Out(vec![FORMAT, ANSWERED]);
             f(&mut out).map(|()| out.0)
         }))
-        .unwrap_or_else(|p| Err(crate::error::caught(&*p).1))
+        .unwrap_or_else(|p| Err(crate::scene::panicked(&*p).1))
     };
     let done = if deep {
         std::thread::scope(|s| {
@@ -120,6 +120,11 @@ fn answer(op: i32, i: &mut In<'_>, file: Option<&[u8]>, o: &mut Out) -> R<()> {
                     o.list(&not.problems, |o, p| o.text(&p.to_string()));
                     bytes::findings(o, &not.findings);
                     o.text_opt(not.fallback.as_ref());
+                    o.opt(not.refused.as_ref(), |o, r| {
+                        bytes::layout(o, &r.layout);
+                        bytes::fragments(o, &r.fragments);
+                        o.text(&r.typed);
+                    });
                 }
             }
         }
@@ -266,11 +271,19 @@ struct NotDrawn {
     problems: Vec<Problem>,
     findings: Vec<Finding>,
     fallback: Option<String>,
+    refused: Option<Box<Refused>>,
+}
+
+/// A user's layout that reads, for the choice its list has of it still.
+struct Refused {
+    layout: Layout,
+    fragments: OMap<String, Fragment>,
+    typed: String,
 }
 
 impl From<String> for NotDrawn {
     fn from(why: String) -> Self {
-        NotDrawn { why, problems: Vec::new(), findings: Vec::new(), fallback: None }
+        NotDrawn { why, problems: Vec::new(), findings: Vec::new(), fallback: None, refused: None }
     }
 }
 
@@ -310,15 +323,23 @@ fn drawn(id: &str, text: &str, from: i32, version: &str, own: &OMap<String, Stri
     let text = if pack { pack_layouts::aliased(id, bare(text)) } else { bare(text).to_string() };
     let layout = read_or("does not read".into(), reader::layout(&text))?;
     let mut fragments: OMap<String, Fragment> = Vec::new();
+    let mut lacks = None;
     for p in &layout.parts {
         if let Part::Include(i) = p
             && oget(&fragments, i.src.as_str()).is_none()
         {
             let text = oget(&own, i.src.as_str()).cloned().or_else(|| app_text(&i.src));
-            let text = text.ok_or_else(|| format!("no fragment {}", i.src))?;
-            let read = read_or(format!("fragment {} does not read", i.src), reader::fragment(&text))?;
-            oput(&mut fragments, i.src.clone(), read);
+            let read = text
+                .ok_or_else(|| format!("no fragment {}", i.src).into())
+                .and_then(|text| read_or(format!("fragment {} does not read", i.src), reader::fragment(&text)));
+            match read {
+                Ok(read) => oput(&mut fragments, i.src.clone(), read),
+                Err(not) => lacks = lacks.or(Some(not)),
+            }
         }
+    }
+    if let Some(not) = lacks.take_if(|_| from != OWN) {
+        return Err(not);
     }
     let (mut base, mut fallback) = (id.to_string(), id.to_string());
     let mut held = None;
@@ -332,13 +353,14 @@ fn drawn(id: &str, text: &str, from: i32, version: &str, own: &OMap<String, Stri
         held = Some(key_data::of(id, &layout, &fragments, Mode::Pack, None, None));
     } else if from == OWN {
         let instead = check::base_id(&layout, user::sources());
-        if layout.id != id {
-            let why = format!("its id is {}, its file's {id}", layout.id);
-            return Err(NotDrawn { fallback: instead, ..why.into() });
-        }
+        let misnamed = || (layout.id != id).then(|| format!("its id is {}, its file's {id}", layout.id).into());
+        let not = lacks.or_else(misnamed);
         let findings = check::loaded(&layout, user::sources(), version);
-        if !findings.is_empty() {
-            return Err(NotDrawn { findings, fallback: instead, ..String::from("not taken").into() });
+        if not.is_some() || !findings.is_empty() {
+            let not = not.unwrap_or_else(|| "not taken".to_string().into());
+            let typed = table_keys::typed(&layout, &fragments);
+            let refused = Some(Box::new(Refused { layout, fragments, typed }));
+            return Err(NotDrawn { findings, fallback: instead, refused, ..not });
         }
         let based_on = layout.based_on.as_deref();
         base = based_on.unwrap_or(id).into();
@@ -503,7 +525,9 @@ mod tests {
     #[test]
     fn a_panic_is_an_answer_on_either_thread() {
         for deep in [false, true] {
+            let before = crate::scene::scene_panics();
             let said = kept(deep, |_| panic!("out of room"));
+            assert!(crate::scene::scene_panics() > before, "counted");
             assert_eq!(&said[..2], [FORMAT, BROKEN]);
             let why = String::from_utf8(said[6..].to_vec()).unwrap();
             assert!(why.contains("out of room") && why.contains("files_door.rs"), "{why}");

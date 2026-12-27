@@ -21,9 +21,10 @@ pub fn scene_panics() -> u32 {
     PANICS.load(Ordering::Relaxed)
 }
 
-fn panicked(payload: &(dyn std::any::Any + Send)) -> String {
+/// A caught panic counted: its message, and with where and the backtrace.
+pub(crate) fn panicked(payload: &(dyn std::any::Any + Send)) -> (String, String) {
     PANICS.fetch_add(1, Ordering::Relaxed);
-    crate::error::caught(payload).0
+    crate::error::caught(payload)
 }
 
 /// A theme as its file's text (ThemeWriter's), the version drawn and the system's colours its `system()` takes; [files_in]
@@ -194,7 +195,7 @@ impl SceneMeasurer {
 /// whose trace is left for the next door that catches on this thread.
 fn door(call: impl FnOnce(wire::Panicked<'_>) -> Vec<u8>) -> Vec<u8> {
     crate::error::hook_panics();
-    let out = call(&panicked);
+    let out = call(&|p| panicked(p).0);
     if crate::error::forget_last() {
         PANICS.fetch_add(1, Ordering::Relaxed);
     }

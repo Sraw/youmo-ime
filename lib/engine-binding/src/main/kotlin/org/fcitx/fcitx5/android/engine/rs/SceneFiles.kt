@@ -57,7 +57,17 @@ sealed interface LayoutDrawn {
     class Texts(val layout: String, val fragments: Map<String, String>)
 
     /** [why] with [problems] for the log, [findings] for the user; [fallback] the board drawn in its place, where it says one. */
-    class Not(val why: String, val problems: List<String>, val findings: List<LayoutCheck.Finding>, val fallback: String?) : LayoutDrawn
+    class Not(
+        val why: String,
+        val problems: List<String>,
+        val findings: List<LayoutCheck.Finding>,
+        val fallback: String?,
+        /** A user's that reads. */
+        val refused: Refused?,
+    ) : LayoutDrawn
+
+    /** What the list of a user's layouts tells of one all the same: its name, family and keys' groups. [typed] as [Done]'s. */
+    class Refused(val layout: Layout, val fragments: Map<String, Fragment>, val typed: String)
 }
 
 /** An older theme's json. */

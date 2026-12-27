@@ -619,7 +619,7 @@ function itself 7–300 ns.
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the
   library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app). `preloadRustEngine`
-  loads it for JNI before JNA is asked, so `files_door` answers while JNA still starts. `board_door` is the board crate's editing session for the service (engine-binding's
+  loads it for JNI and starts JNA on a second thread beside it, so `files_door` answers while JNA still starts. `board_door` is the board crate's editing session for the service (engine-binding's
   `RustEditing`), over the same plain JNI: the field reached back through `RustEditing.Port` inside each call, what the
   session tells queued and told after it, a call from inside another refused, a cursor report that comes inside one
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
@@ -627,12 +627,13 @@ function itself 7–300 ns.
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
   `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
   `ask` of a question's number, its arguments' bytes and a file's; the app does not call it yet): a layout read, checked, made ready to draw
-  (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`), its rows and its
+  (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`; a user's that is
+  refused with what the list of layouts still tells of it), its rows and its
   thumbnail; a pack's layouts converted; a theme read, asked for its later builds and for the keys it leaves blank; 3.0's
   json read, written, an older one raised to it, and its theme as XML; an icon, a picture's header, a sound. The values
   cross as `files_bytes`' little-endian bytes, read into the Kotlin classes (`LayoutBytes`, `ThemeBytes`), the
   arguments at most 8 MB and a file 32 MB, both weighed before they are copied; no reference is kept past the call.
-  `Answer` tells a value (a file that does not read is one, `Parsed.Failed`) from `Broken` (a panic, counted; a question over its
+  `Answer` tells a value (a file that does not read is one, `Parsed.Failed`) from `Broken` (a panic, counted with the scenes' in `scenePanics`; a question over its
   size) and from `NoLibrary`, and nothing is thrown. The questions that walk scenes (check, thumbnail, conversion, blank keys) run on
   a thread of 16 MB; the rest hold on a caller's of 512 KB (`files_door`'s tests, scene's `shallow_stack`).
   `voice_door` binds `youmo-voice`'s `VoiceRun` for Android (engine-binding's `RustVoiceRun`): one talk's run behind a
