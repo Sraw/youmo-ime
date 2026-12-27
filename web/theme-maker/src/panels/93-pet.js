@@ -75,7 +75,7 @@
     switch (wrong.id) {
       case 'animated': return at + ' 是动图：帧图要是静态的，一帧一格排在一张图上';
       case 'bytes': return at + ' 有 ' + Math.ceil(a / 1024) + ' KB，最多 ' + lim.sheetBytes / 1024 + ' KB';
-      case 'side': return at + ' 是 ' + a + '×' + b + ' px，边长最多 ' + lim.sheetSide + ' px';
+      case 'side': return at + ' 是 ' + width + '×' + height + ' px，边长最多 ' + lim.sheetSide + ' px';
       case 'columns': return at + ' 宽 ' + a + ' px，不能分成 ' + b + ' 列';
       case 'rows': return at + ' 高 ' + a + ' px，不能分成 ' + b + ' 行';
       case 'frame': return at + ' 每帧 ' + a + '×' + b + ' px，最多 ' + lim.frameSide + ' px';

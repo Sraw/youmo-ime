@@ -75,6 +75,8 @@ pub extern "C" fn request(len: usize) -> *mut u8 {
             }));
             State { web: Web::default(), request: Vec::new(), answer: Vec::new() }
         });
+        // let go first: a skin's is tens of megabytes
+        (s.request, s.answer) = (Vec::new(), Vec::new());
         s.request = vec![0; len];
         s.request.as_mut_ptr()
     })
@@ -85,8 +87,6 @@ pub extern "C" fn request(len: usize) -> *mut u8 {
 pub extern "C" fn answer() -> *const u8 {
     STATE.with_borrow_mut(|s| {
         let s = s.as_mut().expect("a request");
-        // let go first: a skin's is tens of megabytes
-        s.answer = Vec::new();
         s.answer = s.web.answer(&s.request, &Page, &Page);
         s.answer.as_ptr()
     })

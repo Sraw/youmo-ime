@@ -633,7 +633,7 @@ browser's `TextDecoder` through an import, and `late` ends one past its 60 s. Th
 the letters hard to read are the engine's answers as well (`petFrame`, `petSheet`, `lowContrast`), the words the page's.
 wasm cannot unwind: a panic traps, that question answers `ok: false` with what it said, and the next has a new instance
 (one is kept made, as an old Chromium makes none at once on the page's thread). A skin it falls over is told as a broken
-file, after once more without key layouts (the app leaves only a bad one out); an instance grown past 64 MB by a skin is
+file, after once more without key layouts (the app leaves only a bad one out), or, where it had no more memory, as a skin too big (`MEMORY`); an instance grown past 64 MB by a skin is
 not kept, as its memory never shrinks.
 `./gradlew :lib:keyboard-scene:youmoEngine` (cargo with rustup's `wasm32-unknown-unknown`) writes
 `build/youmo-engine/youmo-engine.js`: the module gzipped in base64 and the three scripts in one (indents and
@@ -792,7 +792,7 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
   backups built in memory, `v052()`, imported through `UserDataManager.import`, restarted, reset, and
   before the first unlock; `uat/fixtures/upgrade/` holds only v0.3.x and v0.4.0 backups).
 - The web page and the app agree: keyboard-scene `DefaultMarksTest` compares `DefaultMarks.of` for every built-in
-  layout with `src/commonTest/data/default-marks/<layout>.json` on the JVM and in node (recorded with
+  layout with `src/commonTest/data/default-marks/<layout>.json` on the JVM (recorded with
   `-Psnapshots.record=true`). The app has no test of its own holding `KeyResolver.marks` with no user settings to the same json: the resolver
   and the page share keyboard-scene `keys/` (`KeyDefaults`, `SlotDefaults`), which is what keeps them alike.
 - Lint: keyboard-scene `BuiltInLayoutLintTest` reads only the built-in `layouts/` (a theme's own layouts may keep the
