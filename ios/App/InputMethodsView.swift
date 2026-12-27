@@ -206,7 +206,7 @@ struct InputMethodSettings: View {
         }
         Switch(title: "再按接不上的键时顶第一个上屏", note: "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", key: top, shown: topShown)
         if im == InputMethod.wubi {
-            Switch(title: "整句连打", note: "一路打下去，自己断字，空格上屏整句；打满四码不自动上屏", key: "\(t.group)/Sentence")
+            Switch(title: "整句连打", note: "一路打下去，自己断字，空格上屏整句；打满四码不自动上屏。打开时直接学你打出的词，关着时由引擎猜词来学", key: "\(t.group)/Sentence")
         }
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint")
     }

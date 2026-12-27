@@ -740,3 +740,9 @@
 - **操作**：连打两个编码，把第二段换成候选里另一个，上屏；同样的再来一次，再打第三次；单独打第二个编码。另打一句，上屏后马上全部删掉，再打同一句。在密码框和无痕里各来一遍。
 - **预期**：第三次不用改就是改过的；头一个词后面单独打第二个编码，也是它在最前。删掉的那句不算学过。密码框、无痕里打的不记。
 - **JVM**：Rust `a_word_changed_in_a_sentence_goes_first_by_itself_and_one_picked_by_itself_first_in_a_sentence`、`a_sentence_deleted_leaves_the_record_as_before`、`a_field_that_learns_nothing_is_taught_nothing_by_a_sentence`；设备上不跑。
+
+### TBL-466 [P1] [共用] 五笔整句连打：同样的 2～4 个字上屏两次成你的词，不从句子里切词
+- **前提**：同 TBL-464，学过的清空；框里不记录习惯时另来一遍。
+- **操作**：连打「汪」「小明」两个编码，空格上屏「汪小明」，清空，按组词规则打它的编码看候选；再打一遍、看一遍。换 98 版按 98 的编码打，换拼音打 wangxiaoming；连打「我找汪小明」看编码行。再打一个五个字以上的句子，中间夹着另一个新词，两遍；另分两次上屏「徐」「静」。打一遍新词马上删掉，再打一遍。关掉 **整句连打**，逐字打「徐」「静」，点 `，`。
+- **预期**：第一次后没有「汪小明」，第二次后 86、98、拼音都打得出，句子里它是一段。长句中间的、分两次上屏的都不成词。删掉的那遍不算。关掉后逐字打的照旧一次就学（TBL-11）。密码框、无痕里打的不算；删除、屏蔽过的不再学回来。
+- **JVM**：Rust `what_is_put_in_twice_whole_is_the_users_word_as_in_pinyin`、`what_is_deleted_or_typed_where_nothing_is_learned_is_no_time_it_was_put_in`、`nothing_is_cut_out_of_what_is_typed_code_by_code_either`、`a_word_put_in_twice_in_a_sentence_is_typed_by_its_code_in_both_versions_and_in_pinyin`、`turned_on_or_off_or_the_table_changed_in_a_run_nothing_of_it_is_learned`；设备上不跑。

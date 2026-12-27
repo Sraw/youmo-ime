@@ -222,7 +222,7 @@ fn an_imported_word_comes_after_the_tables_first_and_the_users_own() {
     assert_eq!(t.session.why(1).and_then(|w| w.tier), Some(Tier::Imported));
 }
 
-fn one_import(typist: &Typist) {
+pub(super) fn one_import(typist: &Typist) {
     typist.log.lock().unwrap().imports(vec![
         LearnRecord::ImportBatch { id: 1, file: u16s("词.txt"), local_day: 0, count: 1 },
         LearnRecord::Imported { batch: 1, order: 0, text: u16s("人山"), reading: u16s("ren shan") },

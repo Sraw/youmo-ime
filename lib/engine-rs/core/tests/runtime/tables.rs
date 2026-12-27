@@ -864,6 +864,78 @@ fn wubis_codes_typed_on_end_are_a_sentence_where_told_a_glide_among_them() {
     });
 }
 
+// 家家 the table's, 甜 after it no dictionary's; the two versions code them otherwise
+fn sweet_home(wubi98: bool, sentence: bool) -> (World, EngineSettings) {
+    let mut w = sweet_king();
+    let rules = [("e2", "p11+p12+p21+p22"), ("e3", "p11+p21+p31+p32"), ("a4", "p11+p21+p31+n11")];
+    let coded = |file: &str, entries: &[(&str, &str)], w: &mut World| {
+        w.put_table(file, table("abcdefghijklmnopqrstuvwxy", 4, &rules, entries));
+    };
+    coded("wbx.data", &[SWEET, KING, HOME, ("ppqq", "家家")], &mut w);
+    coded("wbx98.data", &[("aaaa", "甜"), ("bbbb", "王"), ("cccc", "家"), ("ccdd", "家家")], &mut w);
+    (w, in_sentences(wubi98, sentence))
+}
+
+fn in_sentences(wubi98: bool, sentence: bool) -> EngineSettings {
+    let table = TableSettings { sentence: Some(sentence), auto_select: Some(false), ..TableSettings::default() };
+    EngineSettings { wubi98, ..wubi_settings(table) }
+}
+
+// @Uat("TBL-466")
+#[test]
+fn a_word_put_in_twice_in_a_sentence_is_typed_by_its_code_in_both_versions_and_in_pinyin() {
+    for (wubi98, keys) in [(false, "ppqqtttt "), (true, "ccddaaaa ")] {
+        let (mut w, settings) = sweet_home(wubi98, true);
+        w.settings = settings;
+        w.run(|e| {
+            let new = "家家甜";
+            for time in 1..=2 {
+                assert_eq!(text(&e.keys(WUBI, keys).commit), new);
+                e.reset(WUBI);
+                assert_eq!(e.words(UserWordKind::Learned) == [new], time == 2, "{time}");
+                assert_eq!(has(&e.afresh(PINYIN, "jiajiatian"), new) && types(e, "pptt", new), time == 2 && !wubi98);
+                e.reset(PINYIN);
+            }
+            // one word of a sentence now
+            for (version, code, sentence) in [(false, "pptt", "ggggpptt"), (true, "ccaa", "bbbbccaa")] {
+                e.set_settings(in_sentences(version, true));
+                assert!(types(e, code, new), "{version}");
+                let s = e.keys(WUBI, sentence);
+                assert_eq!(
+                    (e.listed(WUBI)[0].as_str(), text(&s.preedit)),
+                    ("王家家甜", format!("{} {code}", &sentence[..4]))
+                );
+                e.reset(WUBI);
+            }
+            e.keys(PINYIN, "jiajiatian");
+            assert!(has(&e.listed(PINYIN), new));
+        });
+    }
+}
+
+// @Uat("TBL-466")
+#[test]
+fn turned_on_or_off_or_the_table_changed_in_a_run_nothing_of_it_is_learned() {
+    let changes = [
+        ("on", (false, false), (false, true)),
+        ("off", (false, true), (false, false)),
+        ("another table", (false, false), (true, false)),
+    ];
+    for (why, before, after) in changes {
+        let (mut w, settings) = sweet_home(before.0, before.1);
+        w.settings = settings;
+        w.run(|e| {
+            typed_from_a_start(e, WUBI, &[SWEET]);
+            e.set_settings(in_sentences(after.0, after.1));
+            let king = if after.0 { ("bbbb", "王") } else { KING };
+            assert_eq!(text(&e.keys(WUBI, &format!("{} ", king.0)).commit), "王", "{why}");
+            e.reset(WUBI);
+            e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
+            assert!(e.words(UserWordKind::Learned).is_empty(), "{why}");
+        });
+    }
+}
+
 #[test]
 fn a_glide_a_long_sentence_has_no_room_for_types_nothing() {
     let mut w = fcu_world();

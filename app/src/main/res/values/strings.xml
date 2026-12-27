@@ -1204,7 +1204,7 @@
     <string name="im_top_on_next">Commit the first when a key cannot go on</string>
     <string name="im_top_on_next_summary">A key past a full code or leading nowhere commits the first candidate</string>
     <string name="im_sentence">Type whole sentences</string>
-    <string name="im_sentence_summary">Type codes on end and they are parted into words. Space commits the sentence, and a full code does not commit by itself</string>
+    <string name="im_sentence_summary">Type codes on end and they are parted into words. Space commits the sentence, and a full code does not commit by itself. On, the words you type are learned as they are; off, the engine guesses them from what you type</string>
     <string name="im_hint">Show the keys left</string>
     <string name="im_hint_summary">Next to each candidate, the rest of its code</string>
     <string name="im_cangjie_roots">Roots on the keys</string>

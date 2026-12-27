@@ -3,8 +3,10 @@
 
 //! 整句连打 and the learning record: what a sentence teaches its codes, and what it reads by them.
 
+use super::learning::one_import;
 use super::sentence::{TABLE, first, hold, listed, pick, row, sentences, typing};
 use super::*;
+use crate::text::code_point_count;
 
 fn put_in(t: &mut Typing, keys: &str) -> String {
     let s = t.keys(&format!("{keys} "));
@@ -162,18 +164,130 @@ fn a_word_put_last_under_its_code_is_read_only_where_no_other_is() {
     assert_eq!(codes_list(&mut t, "gkihaaaa"), "事式式");
 }
 
-// characters typed on end make the word they make typed one by one
+fn names() -> Dictionary {
+    dictionary(&[
+        "wa 乵",
+        "vb 交",
+        "hh 乭",
+        "ps 人",
+        "kkkk 乵亵",
+        "xx 丁",
+        "yy 訂",
+        "qq 亵",
+        "ll 山",
+        "hhps 乭人",
+        "yyxx 訂丁",
+    ])
+}
+
+fn typing_names(typist: &Typist, shared: Given, options: TableOptions) -> Typing {
+    let table = names();
+    let mut parts = TableParts { shared: Rc::new(shared), ..typist.parts(&table, options) };
+    let l = parts.language.as_mut().unwrap();
+    l.pinyin = Box::new(|t| Some(u16s(&vec!["ren"; code_point_count(t)].join(" "))));
+    l.simplify = Box::new(|t| u16s(&lossy(t).replace('訂', "交").replace('丁', "乵")));
+    typist.with(&table, parts)
+}
+
+fn mine(typist: &Typist, text: &str) -> bool {
+    typist.habits.mine_order(&u16s(text)) >= 0
+}
+
+// a new field the app says is empty: what is deleted there is known
+fn empty_field(t: &mut Typing) {
+    let after = Some(Text::new());
+    t.act(Action::Context(Context { host: true, started: true, said: true, after, ..Context::of(Text::new()) }));
+}
+
+// the words told of that are the user's after each of [times] the [keys] are put in
+fn learned(typist: &Typist, t: &mut Typing, keys: &str, word: &str, times: usize) -> Vec<bool> {
+    let each = |_| {
+        put_in(t, keys);
+        mine(typist, word)
+    };
+    (0..times).map(each).collect()
+}
+
+// @Uat("TBL-466")
 #[test]
-fn characters_of_a_sentence_make_a_word_as_typed_apart() {
-    let table = dictionary(&["wa 乵", "vb 交", "hh 乭", "ps 人", "kkkk 乵亵"]);
-    // parted by 分词 or not
-    for keys in ["wavb ", "wa'vb "] {
+fn what_is_put_in_twice_whole_is_the_users_word_as_in_pinyin() {
+    type Before = fn(&Typist);
+    type Row = (&'static str, Before, Given, &'static str, &'static str, [bool; 2]);
+    let nothing: Before = |_| {};
+    let delete: Before = |t| t.habits.delete(&u16s("乭乵亵"));
+    let block: Before = |t| {
+        let code = Code::new(kinds::table(&u16s("wubi")), names().encode(&u16s("乭乵亵")).unwrap());
+        t.habits.block_under(&code, &u16s("乭乵亵"), true);
+    };
+    let none = Given::default;
+    // (why, before, the other input methods' words, keys, the word, whether it is the user's after each time)
+    let rows: [Row; 12] = [
+        ("a character and a word", nothing, none(), "hh'kkkk", "乭乵亵", [false, true]),
+        ("characters alone, parted or not", nothing, none(), "wavb", "乵交", [false, true]),
+        ("the same parted", nothing, none(), "wa'vb", "乵交", [false, true]),
+        ("two words", nothing, none(), "kkkk'kkkk", "乵亵乵亵", [false, true]),
+        ("five characters", nothing, none(), "kkkk'kkkk'ps", "乵亵乵亵人", [false, false]),
+        ("a new word inside a longer sentence", nothing, none(), "kkkk'wa'vb'ps", "乵交", [false, false]),
+        ("the table's own", nothing, none(), "hh'ps", "乭人", [false, false]),
+        ("deleted", delete, none(), "hh'kkkk", "乭乵亵", [false, false]),
+        ("blocked", nothing, Given { blocked: vec!["乭乵亵"], ..none() }, "hh'kkkk", "乭乵亵", [false, false]),
+        ("blocked under its code", block, none(), "hh'kkkk", "乭乵亵", [false, false]),
+        ("traditional, learned simplified", nothing, none(), "xx'yy", "乵交", [false, true]),
+        ("traditional, the table's own", nothing, none(), "yy'xx", "交乵", [false, false]),
+    ];
+    agree(rows.map(|(why, before, shared, keys, word, expected)| {
         let typist = Typist::new();
-        let mut parts = typist.parts(&table, sentences());
-        parts.language.as_mut().unwrap().pinyin = Box::new(|_| Some(u16s("ren ren")));
-        let mut t = typist.with(&table, parts);
-        t.keys(keys);
+        before(&typist);
+        let mut t = typing_names(&typist, shared, sentences());
+        (why, learned(&typist, &mut t, keys, word, 2), expected.to_vec())
+    }));
+}
+
+// @Uat("TBL-466")
+#[test]
+fn what_is_deleted_or_typed_where_nothing_is_learned_is_no_time_it_was_put_in() {
+    let word = "乭乵亵";
+    let typist = Typist::new();
+    let mut t = typing_names(&typist, Given::default(), sentences());
+    let pending = || typist.habits.pending_reading(&u16s(word)).map(|r| lossy(&r));
+    for _ in 0..2 {
+        empty_field(&mut t);
+        t.keys("hh'kkkk ");
+        assert_eq!(pending().as_deref(), Some("ren ren ren"));
+        t.delete(3);
         t.act(Action::Reset);
-        assert!(typist.habits.mine_order(&u16s("乵交")) >= 0, "{keys}");
+        assert_eq!((pending(), mine(&typist, word)), (None, false));
     }
+    t.session.set_learning(false);
+    assert_eq!(learned(&typist, &mut t, "hh'kkkk", word, 2), [false, false]);
+    assert_eq!(pending(), None);
+    t.session.set_learning(true);
+    put_in(&mut t, "hh'kkkk");
+    // the time that made it a word taken back, the one before stands
+    empty_field(&mut t);
+    t.keys("hh'kkkk ");
+    assert!(mine(&typist, word));
+    t.delete(3);
+    t.act(Action::Reset);
+    assert_eq!((pending().is_some(), mine(&typist, word)), (true, false));
+}
+
+// @Uat("TBL-466")
+#[test]
+fn nothing_is_cut_out_of_what_is_typed_code_by_code_either() {
+    for (options, expected) in [(sentences(), false), (kept(), true)] {
+        let typist = Typist::new();
+        let mut t = typing_names(&typist, Given::default(), options);
+        t.keys("wa vb ");
+        t.act(Action::Reset);
+        assert_eq!(mine(&typist, "乵交"), expected);
+    }
+}
+
+#[test]
+fn an_import_put_in_a_part_at_a_time_is_the_users_the_second_time_too() {
+    let typist = Typist::new();
+    one_import(&typist);
+    let mut t = typing_names(&typist, Given::default(), sentences());
+    assert_eq!(learned(&typist, &mut t, "ps'll", "人山", 2), [false, true]);
 }
