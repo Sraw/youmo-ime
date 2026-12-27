@@ -266,7 +266,8 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
         .collect()
 }
 
-// each record's start and its end after the CRC, without those [retired]: what is written of the log drops them
+// each record's start and its end after the CRC, without those [retired]; a tail copied whole keeps them till the next
+// fold
 fn spans(log: &[u8]) -> Vec<(usize, usize)> {
     let mut spans = Vec::new();
     // an emptied mark is RecordStore's, not a record: skipped, as LearnLog's walk does

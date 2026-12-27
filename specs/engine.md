@@ -1586,8 +1586,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   keeps (0.7.3 left it there), nor a hand-added word the record has not as theirs: the list it stood in is a file of its own, so the log does not tell
   its deletion from a dictionary's word's. `LearnState::replay`, by which every log is read, also has an `Absorbed` of 0.7.3's 记住 (`remembered`, a `TableWordRow`) lift a burial. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
   笔画, handwriting or a prediction, none of them read by keys typed, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time teach no word, as in pinyin (`StrokeSession` has no `TableRun`). 0.8.0 kept words of them
-  as event `RunTyped` 19 and snapshot row 51 (`records::retired`): `Reader::decode` answers none for either, in a backup too, so they are gone from the file at its next fold or
-  rewrite (`log_rewrites::spans`); the numbers stay taken. `WordUseRow` ends with the commit the text was last put in by, for the order of one day's. Picks are `KeyedRows` of kind `tb:strokes`.
+  as event `RunTyped` 19 and snapshot row 51 (`records::retired`): `Reader::decode` answers none for either, in a backup too, so they are gone from the file at a later fold or
+  rewrite (`log_rewrites::spans`; a tail copied whole keeps them once more); the numbers stay taken. `WordUseRow` ends with the commit the text was last put in by, for the order of one day's. Picks are `KeyedRows` of kind `tb:strokes`.
 - **Speed.** `youmo-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
   [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
