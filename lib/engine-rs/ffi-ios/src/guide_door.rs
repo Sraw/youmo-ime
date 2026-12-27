@@ -4,6 +4,7 @@
 
 use crate::search_door::language;
 use youmo_board::guide_picks::{self as picks, Picks};
+use youmo_engine::runtime::im;
 use youmo_pack::guide_page;
 use youmo_settings::guide::{self, Decision, Entry, GuideState, intros};
 use youmo_settings::schema::IOS;
@@ -171,6 +172,22 @@ pub fn intro_versions() -> Vec<String> {
 #[uniffi::export]
 pub fn version_intro(version: String, english: bool) -> Vec<GuideSaid> {
     said(intros::whole(IOS, &version), english)
+}
+
+/// An input method the user can have ([`im::LISTED`](youmo_engine::runtime::im::LISTED)).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct MethodSaid {
+    pub id: String,
+    pub name: String,
+    /// A line under its name where one is added.
+    pub about: String,
+}
+
+/// Every one there is, in the order they are listed.
+#[uniffi::export]
+pub fn method_table() -> Vec<MethodSaid> {
+    let said = |m: &im::Listed| MethodSaid { id: m.id.into(), name: m.name.into(), about: m.about.into() };
+    crate::panics::calm(Vec::new, || im::LISTED.iter().map(said).collect())
 }
 
 /// 选中文输入法's rows.

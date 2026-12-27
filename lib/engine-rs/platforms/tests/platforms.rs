@@ -640,6 +640,8 @@ const PUT_TOGETHER: [&str; 5] = ["小鹤", "微软", "首道", "乱序17", "自�
 fn settings_search_calls_a_row_what_its_page_does() {
     use youmo_settings::search::{index, pages, words::Language};
     let mut problems = Vec::new();
+    // the iPhone reads the input methods' names from Rust
+    let method = |name: &str| youmo_engine::runtime::im::LISTED.iter().any(|m| m.name == name);
     for (p, code) in platforms() {
         let table = pages::PLATFORMS.into_iter().find(|t| t.id == p.name).unwrap();
         let level = youmo_settings::device::Level::High;
@@ -653,7 +655,10 @@ fn settings_search_calls_a_row_what_its_page_does() {
         let mut names = HashSet::new();
         for e in index::entries(table, &now) {
             for name in e.path.iter().chain([&e.title]) {
-                if names.insert(name.clone()) && !said(name) && !PUT_TOGETHER.contains(&name.as_str()) {
+                if names.insert(name.clone())
+                    && !(said(name) || p.name == "ios" && method(name))
+                    && !PUT_TOGETHER.contains(&name.as_str())
+                {
                     problems.push(format!("{}: no page says {name} ({})", p.name, e.id));
                 }
             }
@@ -721,4 +726,37 @@ fn every_command_done_is_found() {
     };
     let done = PLATFORMS.iter().flat_map(|p| p.done.iter().map(move |c| (p, c)));
     none(done.filter(|(_, c)| !titled(c)).map(|(p, c)| format!("{}: {} has no title", p.name, c.key())).collect());
+}
+
+/// Android's and HarmonyOS's input methods are Rust's, in its order, and say in Chinese what the iPhone shows from there.
+#[test]
+fn every_platform_names_the_input_methods_as_rust_does() {
+    use youmo_engine::runtime::im::LISTED;
+    let strings = text("app/src/main/res/values-zh-rCN/strings.xml");
+    let said = |name: &str| {
+        let after = strings.split_once(&format!("name=\"{name}\">")).unwrap_or_else(|| panic!("{name}")).1;
+        after.split('<').next().unwrap()
+    };
+    let catalog = text("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/InputMethodCatalog.kt");
+    let rows = catalog.split_once("= listOf(\n        ListedInputMethod(").unwrap().1.split_once("\n    )").unwrap().0;
+    let mut listed = rows.split(" ListedInputMethod(");
+    for m in LISTED {
+        let mut row = listed.next().unwrap_or_else(|| panic!("{} is not listed", m.id)).splitn(3, ", ");
+        assert!(catalog.contains(&format!("const val {} = \"{}\"", row.next().unwrap(), m.id)), "{}", m.id);
+        assert_eq!(format!("\"{}\"", m.label), row.next().unwrap());
+        let string = if m.id == "keyboard-us" { "im_english".into() } else { m.id.replace("engine-", "im_") };
+        assert_eq!((m.name, m.about), (said(&string), said(&format!("{string}_about"))));
+    }
+    assert_eq!(None, listed.next());
+
+    let harmony = text("harmony/entry/src/main/ets/common/InputMethods.ets");
+    // [[PINYIN, '拼音'], ...], each id by its constant
+    let table = |name: &str| -> Vec<(&str, &str)> {
+        let rows = harmony.split_once(&format!("const {name}: string[][] = [")).unwrap().1.split_once("]];").unwrap().0;
+        let pair = |row| str::split_once(row, ", '").unwrap();
+        let id = |of: &str| harmony.split_once(&format!("const {of} = '")).unwrap().1.split('\'').next().unwrap();
+        rows.split('[').skip(1).map(pair).map(|(of, said)| (id(of), said.split('\'').next().unwrap())).collect()
+    };
+    assert_eq!(LISTED.map(|m| (m.id, m.name)).to_vec(), table("INPUT_METHODS"));
+    assert_eq!(LISTED.map(|m| (m.id, m.about)).to_vec(), table("ABOUTS"));
 }

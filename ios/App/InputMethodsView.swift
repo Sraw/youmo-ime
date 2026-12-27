@@ -42,7 +42,7 @@ struct InputMethodsView: View {
                         Button { save { $0.append(im) } } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(InputMethod.name(im))
-                                if let about = InputMethod.abouts[im] {
+                                if let about = InputMethod.about(im) {
                                     Text(about).font(.footnote).foregroundStyle(.secondary)
                                 }
                             }

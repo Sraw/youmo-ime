@@ -450,7 +450,8 @@ function itself 7–300 ns.
   ids, and what is said under a result. The texts are `search/words.tsv`, copied from `strings.xml` (`PARITY_RECORD=1
   cargo test -p youmo-settings the_words_are_androids` after a string changed) and `own_words.tsv` for what Android has
   none for. **A setting added to the schema** needs a line in `rows.rs` and a place in `pages.rs` for each platform it is
-  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The guide:
+  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The input methods' ids,
+  names and lines are `im::LISTED` (the engine crate's): the iPhone shows them from there, Android's strings and HarmonyOS's table are held to them. The guide:
   `guide::intros`, held to Android's `IntroPages.kt`. The doors are `search_door.rs` and `guide_door.rs` in `ffi-ios` and
   `ffi-ohos`; no screen calls the guide's yet.
 - **The settings search of HarmonyOS and iPhone** only draws what `search::index` finds and goes there. A result names

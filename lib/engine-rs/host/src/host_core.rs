@@ -23,7 +23,7 @@ use crate::input_contexts::{DEFAULT_CAPACITY, InputContexts, Switch, SwitchReaso
 use crate::key::{ForwardKeyEvent, InvokeAction, InvokeActionEvent, Key, KeyEvent, KeyStates, KeySyms, UNICODE};
 use crate::key_pipeline::{KeyPipeline, KeyStages};
 use crate::key_router::{
-    EngineCandidateList, EngineWord, HostStrings, KeyRouter, PunctuationMarks, RouterHost, RouterOptions, Typed,
+    self, EngineCandidateList, EngineWord, HostStrings, KeyRouter, PunctuationMarks, RouterHost, RouterOptions, Typed,
     is_chinese,
 };
 use crate::module_configs;
@@ -38,25 +38,11 @@ pub const INFO_MILLIS: i64 = 1000;
 pub const GROUP_INFO_DELAY: i64 = 30;
 const BULK_FIRST: i32 = 16;
 
-/// `InputMethodCatalog.LISTED`: name, label, language.
-const LISTED: [(&str, &str, &str); 9] = [
-    (im::PINYIN, "拼", "zh_CN"),
-    (im::SHUANGPIN, "双", "zh_CN"),
-    (im::WUBI, "五", "zh_CN"),
-    (im::CANGJIE, "倉", "zh_CN"),
-    (im::ZIRANMA, "自", "zh_CN"),
-    (im::ERBI, "二", "zh_CN"),
-    (im::WUBI_PINYIN, "五", "zh_CN"),
-    (im::STROKE, "笔", "zh_CN"),
-    (im::ENGLISH, "En", "en"),
-];
-
-fn listed(name: &str) -> Option<&'static (&'static str, &'static str, &'static str)> {
-    LISTED.iter().find(|l| l.0 == name)
-}
-
 fn current_im(name: &str) -> CurrentIm<'_> {
-    CurrentIm { name: Some(name), language: listed(name).map(|l| l.2) }
+    CurrentIm {
+        name: Some(name),
+        language: im::listed(name).map(|l| if key_router::is_chinese(l.id) { "zh_CN" } else { "en" }),
+    }
 }
 
 /// What the host core is made with besides the engine and the modules.
@@ -76,7 +62,7 @@ pub struct HostSetup {
 impl HostSetup {
     /// What the engines list, as [Self::new] takes it.
     pub fn available() -> Vec<String> {
-        LISTED.iter().map(|l| l.0.to_string()).collect()
+        im::LISTED.iter().map(|l| l.id.to_string()).collect()
     }
 
     pub fn new(profile: Profile) -> Self {
@@ -1205,7 +1191,7 @@ impl<'e> HostCore<'e> {
     /// `Instance::activateInputMethod`.
     fn activate_input_method(&mut self, uid: i32) {
         let im = self.contexts.input_method_of(uid);
-        let chinese = listed(&im).is_some_and(|l| l.2 == "zh_CN");
+        let chinese = key_router::is_chinese(&im);
         if let Some(m) = self.s.modules.as_mut() {
             let mut told = Vec::new();
             m.activated(uid, chinese, &mut told);
@@ -1223,7 +1209,7 @@ impl<'e> HostCore<'e> {
             return;
         }
         let im = self.contexts.input_method_of(uid);
-        let display = listed(&im).map_or(im.clone(), |l| l.1.to_string());
+        let display = im::listed(&im).map_or(im.clone(), |l| l.label.to_string());
         let Some(ic) = self.contexts.get_mut(uid) else { return };
         let serial = ic.serial;
         ic.panel.overlay_message = display.clone();

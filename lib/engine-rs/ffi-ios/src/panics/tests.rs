@@ -525,6 +525,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("layout_tap", Box::new(|| assert!(crate::unicode_door::layout_tap("newline".into()).is_none()))),
+        ("method_table", Box::new(|| assert!(crate::guide_door::method_table().is_empty()))),
         (
             "quick_input_letters",
             Box::new(|| assert_eq!(crate::methods_door::quick_input_letters("Stroke".into()), "Stroke")),
