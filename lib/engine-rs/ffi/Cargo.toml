@@ -15,13 +15,13 @@ crate-type = ["cdylib", "lib"]
 default = ["binding"]
 # Android's binding: the UniFFI exports and the JNI doors. Without it the crate is the engine over mapped files alone,
 # as typist uses it where there is no JVM (Windows)
-binding = ["dep:uniffi", "dep:jni-sys"]
+binding = ["dep:uniffi", "dep:jni-sys", "dep:youmo-backup", "dep:youmo-board"]
 # test seams for debug and benchmark builds (the slowed writes, the replay): not in a release binding
 debug-seams = ["dep:youmo-replay"]
 
 [dependencies]
-youmo-backup = { path = "../backup" }
-youmo-board = { path = "../board" }
+youmo-backup = { path = "../backup", optional = true }
+youmo-board = { path = "../board", optional = true }
 youmo-engine = { path = "../core" }
 youmo-engine-kernel = { path = "../kernel" }
 youmo-host = { path = "../host" }

@@ -520,7 +520,8 @@ mod tests {
             o.int(0);
         });
         assert_eq!(answered(LAYOUT_DRAWN, &good, None)[1], ANSWERED);
-        for op in LAYOUT_READ..=BLANK_RULE + 1 {
+        // but BLANK_RULE's, which has none
+        for op in (LAYOUT_READ..BLANK_RULE).chain([BLANK_RULE + 1]) {
             assert_eq!(answered(op, &[], None)[..2], [FORMAT, BROKEN], "{op}");
             // a length past the end, and one below none
             for n in [i32::MAX, -1] {
