@@ -55,9 +55,9 @@ import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.learn.control.LexiconView
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.ImportedText
+import org.fcitx.fcitx5.android.engine.user.WordPlaces
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
@@ -105,7 +105,8 @@ class UserWordListFragment : Fragment(), HoldsTyped {
     private var noPredict: TextView? = null
     private var tableBlocks: TextView? = null
 
-    private var all = emptyList<UserWord>()
+    private var places = WordPlaces(emptyList())
+    private val all get() = places.words
 
     // why the words did not load (no engine, no text pack): the count line says it, a search too, not "no words"
     @StringRes
@@ -287,10 +288,10 @@ class UserWordListFragment : Fragment(), HoldsTyped {
     private fun load() {
         lifecycleScope.launch {
             // no engine: said where the count goes (no toast as well), not an empty list
-            all = onFcitx("Reading user words failed", toastsWhy = false) { source.words(this) }.getOrElse {
+            places = WordPlaces(onFcitx("Reading user words failed", toastsWhy = false) { source.words(this) }.getOrElse {
                 missing = engineMissing(requireContext())?.also { why -> countView.text = getString(why) }
                 return@launch
-            }
+            })
             missing = null
             // off the main thread (runOnReady runs on the caller's)
             if (marksRare) rare = withContext(Dispatchers.IO) { RareCharsManager.marks() }
@@ -344,15 +345,14 @@ class UserWordListFragment : Fragment(), HoldsTyped {
         val owner = viewLifecycleOwnerLiveData.value ?: return
         filtering = owner.lifecycleScope.launch {
             if (!immediately) delay(SEARCH_DELAY)
-            val q = searchKey(query)
-            val words = if (source.dated) LexiconView.arrange(all, recentFirst, unusedOnly) else all
-            shown = if (q.isEmpty()) words else withContext(Dispatchers.Default) { searchWords(words, q) }
+            val listed = withContext(Dispatchers.Default) { places.listed(query, source.dated && recentFirst, source.dated && unusedOnly) }
+            shown = listed.words
             adapter.notifyDataSetChanged()
             countView.text = missing?.let { getString(it) } ?: when {
-                words.isEmpty() && all.isNotEmpty() -> getString(R.string.learning_filter_unused_none, all.size)
-                words.isEmpty() -> getString(R.string.word_list_empty)
-                q.isEmpty() -> resources.getQuantityString(R.plurals.word_list_count, words.size, words.size)
-                else -> getString(R.string.word_list_found, shown.size, words.size)
+                listed.all == 0 && all.isNotEmpty() -> getString(R.string.learning_filter_unused_none, all.size)
+                listed.all == 0 -> getString(R.string.word_list_empty)
+                !listed.searched -> resources.getQuantityString(R.plurals.word_list_count, listed.all, listed.all)
+                else -> getString(R.string.word_list_found, shown.size, listed.all)
             }
         }
     }
@@ -387,7 +387,7 @@ class UserWordListFragment : Fragment(), HoldsTyped {
             try {
                 val undo = viewModel.fcitx.runOnReady { sayIfNotKept(R.string.learning_change_refused) { source.remove(this, words) } }
                 selected.removeAll(words.toSet())
-                all = words()
+                places = WordPlaces(words())
                 filter(immediately = true)
                 selectionChanged()
                 if (undo != LearningResult.NO_UNDO) offerUndo(words.size, undo)
@@ -807,8 +807,6 @@ internal object EnglishWords : WordSource(
     }
 }
 
-private val SEARCH_IGNORED = Regex("[\\s']")
-
 /** A row's menu, as string ids in order; [held] the word's characters the rare-character filter holds back. */
 internal fun wordActions(source: WordSource, word: UserWord, held: List<String>): List<Int> = buildList {
     if (held.isNotEmpty()) add(if (held.size == 1) R.string.rare_allow_one else R.string.rare_allow_these)
@@ -816,20 +814,4 @@ internal fun wordActions(source: WordSource, word: UserWord, held: List<String>)
     if (source == EnglishWords && word.neverCorrected) add(R.string.english_restore_correction)
     if (word.voiceAlways) add(R.string.voice_always_cancel)
     add(source.removeLabel)
-}
-
-internal fun searchKey(query: String): String = query.trim().lowercase().replace(SEARCH_IGNORED, "")
-
-/** Read as a key is (don't as dont, pinyin however spaced); prefix matches first. */
-internal fun searchWords(words: List<UserWord>, key: String): List<UserWord> {
-    val (starting, within) = words.mapNotNull { word ->
-        val text = searchKey(word.text)
-        val pinyin = searchKey(word.pinyin)
-        when {
-            text.startsWith(key) || pinyin.startsWith(key) -> word to true
-            key in text || key in pinyin -> word to false
-            else -> null
-        }
-    }.partition { it.second }
-    return starting.map { it.first } + within.map { it.first }
 }

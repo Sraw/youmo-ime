@@ -36,6 +36,7 @@ mod notice_door;
 mod opened_file_door;
 mod owner;
 mod pack_door;
+mod pages_door;
 mod panel_door;
 mod policy_door;
 mod popup_door;
