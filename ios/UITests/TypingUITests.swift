@@ -1283,6 +1283,9 @@ final class TypingUITests: XCTestCase {
     /// A web field corrects as any other; a full one (`<input maxlength>`) refuses the word and tells the keyboard nothing:
     /// what is left of the older text then.
     func testEnglishFullWebField() {
+        // another test's 句首自动大写 off is gone at the next launch
+        start(["-fieldCaps", "never"])
+        app.terminate()
         XCTAssertEqual(webTyped("recieve", "", older: "", keys: []), ["Recieve"], "an empty one starts a sentence")
         app.terminate()
         // iOS tells a web field's older text or does not, by its own timing: the slip starts small after it, else as a
