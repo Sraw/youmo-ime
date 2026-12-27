@@ -21,7 +21,10 @@ object SceneConsts {
 
     fun strings(file: String, name: String): List<String> {
         val list = Regex("const $name: \\[&str; [0-9]+\\] =\\s*\\[([^\\]]*)\\]").find(source(file))?.groupValues?.get(1) ?: error("no $name in $file")
-        // an item may be another constant's name
-        return Regex("\"([^\"]+)\"|[A-Z_]+").findAll(list).map { it.groupValues[1].ifEmpty { one(file, it.value) } }.toList()
+        // an item may be another constant's name, of this file or of one beside it
+        val files = listOf(file) + File(src, file).parentFile.listFiles()!!.filter { it.extension == "rs" }.map { it.relativeTo(src).path }
+        return Regex("\"([^\"]+)\"|[A-Z_]+").findAll(list.replace(Regex("//.*"), "")).map { item ->
+            item.groupValues[1].ifEmpty { one(files.first { "const ${item.value}: &str" in source(it) }, item.value) }
+        }.toList()
     }
 }
