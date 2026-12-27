@@ -114,7 +114,7 @@ menu key's tap (`IdleBar::swiped`). The `panel` command (`CommonKeyActionListene
 in the theme's colours, over the panel's buttons and the hidden (`ToolbarEditor`; `ToolbarRow`, `ToolbarGrid`): the crate's `page` says what is where, `held_over` where a held button would go, `moved` and
 `stepped` what is stored, `ToolbarPlaceMenu` does by taps all a drag does. The editor follows the finger in its own `dispatchTouchEvent`, for the view a drag began on is laid anew under it;
 a bar's button lifts as it is moved, one in the panel by a long press, for a move there scrolls. Undos go with the page, and when the stored list changed beside it.
-A bar arranged before 手写 was on the list (0.6.0's, `RustBarRules.handwritingNeverOffered`) gets it after 表情 at the start (`AppPrefs.offerHandwriting`, in `dropRetired`). It asks the library only for a bar that was arranged and does not answer by itself, so a default install does not load it on the main thread. The ⋯ panel's own actions live in `PanelActions`, called by
+A bar arranged before 手写 was on the list (0.6.0's, `RustBarRules.handwritingNeverOffered`) gets it after 表情 at the start (`PrefsMigration.offerHandwriting`, in `AppPrefs.dropRetired`). It asks the library only for a bar that was arranged and does not answer by itself, so a default install does not load it on the main thread. The ⋯ panel's own actions live in `PanelActions`, called by
 `StatusAreaWindow` and the bar's buttons alike. A new panel entry that should be a button too is a
 `ToolbarButton`, its `ToolbarButtonLooks`, its icon in `BarIcons.of` (a name a theme may replace; `Icons.TOOLBAR` if new), its action in `PanelActions`, and a branch in
 `KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same), and its place in the crate's `toolbar::PANEL` (each platform's own list) if the panel has it from the start.
@@ -124,7 +124,7 @@ without it needs a line in `platforms.tsv`, or `every_button_works_or_is_answere
 简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, in the panel by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells).
 单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where youmo-host's `input_context::NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL, email or terminal; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone, Terminal for a field of no class, and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS` or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page's menu says it is English's alone (`ToolbarPlaceMenu.note`).
 The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (the crate's default: 表情, 手写,
-语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
+语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `PrefsMigration.pinHandwriting`), offered where
 `HandwritingMode.offered` (not English, not a password). There it keeps its place whatever is shown, but is lit or tapped only while
 `HandwritingMode.writable` (youmo-board's `handwriting::writable`, HarmonyOS's `Shown.handwritable`): letters on the keys, no quick input or
 Unicode over them, no touch exploration; else greyed, the tap saying which (HW-54). Both are held to `board/tests/data/handwriting_writable.tsv`. On Android
@@ -506,11 +506,11 @@ popup, the first (what an up or down way that types the first, the focus, the co
 slots and marks, cached per variant and `KeyLists.version`, the state (Shift, a table's roots, the punctuation map,
 password, ways, places) mapped on top; an item's commit is the default item's of the same text, else the key's default
 symbols' (the nine key 1's are `AsKey` too, through the punctuation map as the comma's). `KeyOutput.of(item)` → `KeyOutput.toKeyAction()` (app, `KeyOutputs.kt`) is the one commit path
-for `PopupKeyboardUi` and `KeySwipes`. `KeyListsCache` (app) reads `key_lists`; `AppPrefs.dropRetired`'s
+for `PopupKeyboardUi` and `KeySwipes`. `KeyListsCache` (app) reads `key_lists`; `PrefsMigration`'s
 `migrateKeyLists` (`key_lists_migration`, pure) makes it once from 0.5's `popup_overrides` and
 `t9_symbols` when it is missing or has no `@n` head (or beta3's `@1`, no longer upgraded: migrated over), through `@1` to `@2` (`key_lists_migration::upgrade`:
 九键's symbols put under its row as the editor shows it, by the user's 按键字母, the first 16 items kept in list order; its first its default's;
-`KeyLists.needsMigration`: a later version's `@4` is kept as it is, read as no lists, never migrated over), leaving the old keys for a downgrade (not in `AppPrefs.RETIRED`: a 0.5 backup may still bring them); `key_lists` is a
+`KeyLists.needsMigration`: a later version's `@4` is kept as it is, read as no lists, never migrated over), leaving the old keys for a downgrade (not in `PrefsMigration.RETIRED`: a 0.5 backup may still bring them); `key_lists` is a
 plain `string` (not `hidden`, or a backup's import would reset it and the old keys come back) and is copied to device
 encrypted storage, where before the first unlock the cache migrates the old keys in memory. The settings' editor
 (按键字符和快捷键, eight keyboards' cards over one card of the picked board's keys, the 九键 one replacing 0.5's 按键长按) draws the current theme's layouts,
@@ -562,7 +562,7 @@ Every key has two slots, up and down, and a character key two more, left and rig
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
 each the long press's first, a command, 按键 (`press_<letter>`, `press_u003b` and the like: another key's tap, code and all, `SwipeSlot.Press`; no key shared with the nine keys offers it), a text or nothing (left and right empty in every preset). A character a swipe or a long press picks is sent with `KeyState.Picked` (iOS and HarmonyOS name it `picked:`): while typing, letters, digits and marks go in after the first candidate, no code and no pick, but 注音's symbols and tones (`Typist`'s rule; English as before); 滑动方向 (`SwipeWaysRow`, one multi-select over `swipe_up`, `swipe_down`, `swipe_left`, `swipe_right`, the last two off by default)
 switches a way on or off; 滑行输入 picked in 在键上划 takes left and right (`KeySwipe.Ways.effective`, by the setting, not the keyboard shown). 0.5's 滑动 (`SwipeLayers`), `key_shortcuts` and the two places are migrated
-once (the board crate's `swipe_slots`, from `AppPrefs.dropRetired`; an upgrade keeps 0.5's default, shortcuts up; where the Rust library does not load
+once (the board crate's `swipe_slots`, from `PrefsMigration`; an upgrade keeps 0.5's default, shortcuts up; where the Rust library does not load
 they wait for a start that does, nothing stored over them meanwhile).
 `KeySwipe` (the board crate's `key_swipe.rs`, through `RustKeySwipes`) decides the lift: an empty slot, a first with no character, or a way off, is a
 tap; swiped past and back, a cancel. A tap that slides off its key, swipes on or off: a key that types
@@ -1132,9 +1132,9 @@ Keys there are typed as they are, and a finger sliding across them never starts 
 
 The same touch is a stroke or a tone (笔画/声调筛选, any Chinese input method's but 笔画's: `im::filters_by_strokes`) where that is chosen instead: one setting,
 `AppPrefs.keyboard.keyDrawing` (`KeyDrawing`: Off, Glide, StrokeFilter; 0.6.0's Handwriting is read as Off,
-the toolbar's 手写 pinned and the user told once, `AppPrefs.migrateKeyHandwriting`), so the two are never both on and English glides none while strokes are
+the toolbar's 手写 pinned and the user told once, `PrefsMigration.migrateKeyHandwriting`), so the two are never both on and English glides none while strokes are
 chosen. 0.5's two switches (`glide_typing`, 0.4's key too, and `stroke_filter`) move over at the
-start (`AppPrefs.migrateKeyDrawing`, a backup's at the start after its import): glide if it was on,
+start (`PrefsMigration.migrateKeyDrawing`, a backup's at the start after its import): glide if it was on,
 else strokes if they were, else off (both on, which only a backup or a hand edit holds, is glide),
 the two old keys dropped. The page's row is an `AppChoice` whose summary is the choice alone.
 `GlideInput` decides at the finger's down (`strokes`): the switch, a word field, pinyin typed (the board crate's `TypingClock`,
@@ -2042,7 +2042,7 @@ start after a kill between two writes, changes nothing the user set since. A 0.8
 so a restore moves again, never over what the backup set. A layout or a directory not read for now stops it without the mark, to be tried
 again (Android `CustomLayouts.texts`); a file that is no layout does not. While it does, 信息 of the one unread says that
 deleting it lets the others' move (`layout_page.rs` `UNREAD_HOLDS`, Android `layout_info_unreadable_holds`), and a delete runs it. Run by Android
-`AppPrefs.moveLayoutGestures` (each start and restore, both texts in one edit), iPhone `SettingsMigration.moveLayoutGestures`
+`PrefsMigration.moveLayoutGestures` (each start and restore, both texts in one edit), iPhone `SettingsMigration.moveLayoutGestures`
 (the app's start, a restore's end; swipes stored first, then lists; the keyboard only reads, computing the same in memory
 till the app has run), HarmonyOS `LayoutGestures.ets` (the keyboard's settings read, the pages, `Restores.over`).
 
@@ -2089,7 +2089,7 @@ Mac busy) at 100, 200 and 300 keys: the import's check 332, 737, 740 ms; first d
 text was measured yet; a scene made again 8, 9, 17 ms (4 at 40 keys); a key's press drawn after 50, 74, 49 ms.
 `wire.rs`'s `Sizes` keeps a measurer's text sizes up to twice what one scene needed, not only `KEPT_SIZES`: 300 keys of
 different texts that shrink to fit ask for some 12,000, and with a fixed cap every build measured them again (815 ms, not 17).
-Tests: `layout_check.rs`, `key_data_of.rs`, `file_gestures.rs` and the first two's Kotlin twins, `AppPrefsTest`, iPhone `SettingsMigrationTests`, uat KB-495, ST-600 to ST-602.
+Tests: `layout_check.rs`, `key_data_of.rs`, `file_gestures.rs` and the first two's Kotlin twins, `AppPrefsTest`, `PrefsMigrationTest`, iPhone `SettingsMigrationTests`, uat KB-495, ST-600 to ST-602.
 
 The 14 keys (`GroupedKeyboard`, `GroupedKeyboard.Name14`) are 拼音's touch keyboard when
 `pinyinKeyboard` is `Keys14`.

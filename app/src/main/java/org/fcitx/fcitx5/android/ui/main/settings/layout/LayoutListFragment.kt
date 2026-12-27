@@ -522,7 +522,7 @@ class LayoutListFragment : Fragment() {
         val ctx = requireContext()
         val layout = entry.layout
         if (layout == null) {
-            val holds = AppPrefs.getInstance().unmovedGestures() != null && CustomLayouts.holdsBack(entry.file)
+            val holds = AppPrefs.getInstance().migration.unmovedGestures() != null && CustomLayouts.holdsBack(entry.file)
             dialog(ctx, entry.id, ctx.getString(if (holds) R.string.layout_info_unreadable_holds else R.string.layout_info_unreadable), null).setPositiveButton(android.R.string.ok, null).owned()
             return
         }
@@ -574,7 +574,7 @@ class LayoutListFragment : Fragment() {
                         PanelLayouts.usedBy(prefs.panelLayouts(), entry.id).forEach { prefs.panelLayout(it).setValue("") }
                         prefs.setOfferedLayouts(prefs.offeredLayouts().withoutAnywhere(entry.id))
                         // one not read may have held the others' gestures back
-                        withContext(Dispatchers.IO) { AppPrefs.getInstance().moveLayoutGestures() }
+                        withContext(Dispatchers.IO) { AppPrefs.getInstance().migration.moveLayoutGestures() }
                     }
                     (parentFragment as? ThemeFragment)?.previewLayout(null)
                     reload()
