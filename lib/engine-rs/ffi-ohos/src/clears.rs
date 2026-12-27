@@ -406,6 +406,17 @@ mod tests {
         assert!(e.restore(sides("一二三五", ""), false).nothing);
     }
 
+    // as Android's: the app may have put another text there that reads the same
+    #[test]
+    fn a_run_does_not_come_back_once_the_app_started_the_field_again() {
+        let mut e = at(4, 4);
+        e.deleting(sides("一二三四", ""));
+        e.backspace(Some("一二三四"));
+        e.moved(3, 3);
+        assert!(e.same_field(crate::editing::Read { before: Some("一二三"), cursor: Some(3) }));
+        assert!(e.restore(sides("一二三", ""), false).nothing);
+    }
+
     // @Uat("KB-511")
     #[test]
     fn a_word_goes_before_the_field_tells_anything_and_comes_back() {

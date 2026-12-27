@@ -652,6 +652,32 @@ export default function keySwipesHarnessTest() {
       expect(`${lines}|${line}`).assertEqual('xiao|我们|gy|我们');
       expect(field.text).assertEqual('我们');
     }));
+    // @Uat("KB-511")
+    it('aPasswordsDeletionsAreNotPutBack', 0, async () => harnessCase('KeySwipesHarness/aPasswordsDeletionsAreNotPutBack', async () => {
+      const seen: string[] = [];
+      const h = await KeyboardHarness.typing(new FakeField());
+      for (const pattern of [inputMethodEngine.PATTERN_TEXT, inputMethodEngine.PATTERN_PASSWORD]) {
+        for (const command of ['backspace', 'delete_word']) {
+          const field = new FakeField(pattern);
+          field.text = 'mima ok';
+          field.start = field.end = field.text.length;
+          h.switchField(field);
+          h.settle();
+          if (command === 'backspace') {
+            Typing.key('backspace');
+          } else {
+            h.acts.command(command);
+          }
+          h.settle();
+          const left = field.text;
+          h.acts.command('restore');
+          h.settle();
+          seen.push(`${left}>${field.text}`);
+        }
+      }
+      h.close();
+      expect(seen.join('|')).assertEqual('mima o>mima ok|mima >mima ok|mima o>mima o|mima o>mima o');
+    }));
     // @Uat("KB-513", "KB-514")
     it('panelsAndSwitchesByCommand', 0, async () => harnessCase('KeySwipesHarness/panelsAndSwitchesByCommand', async () => {
       const slots = ['full/q.down\tone_handed', 'full/w.down\tkey_sound', 'full/e.down\tclipboard_favorites', 'full/r.down\tkaomoji',

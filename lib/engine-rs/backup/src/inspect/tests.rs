@@ -916,6 +916,21 @@ fn no_more_layouts_than_the_phone_holds() {
 }
 
 #[test]
+fn a_theme_the_phone_has_is_replaced_however_many_there_are() {
+    let ph = phone();
+    let dir = ext(ph.dir.path()).join("theme/v4");
+    // with the one of its own
+    for n in 1..100 {
+        fs::create_dir_all(dir.join(format!("p{n}"))).unwrap();
+    }
+    let items = ["mine", "new"].map(|i| Item { id: Some(i.into()), ..it("theme", &format!("themes/{i}/")) }).to_vec();
+    let texts = ["mine", "new"].map(theme_named);
+    let entries = [("themes/mine/theme.xml", texts[0].as_bytes()), ("themes/new/theme.xml", texts[1].as_bytes())];
+    let p = previewed(&written("android", &[], items, &entries), &ph);
+    assert_eq!(p.skip, [skip(Some(ItemKind::Theme), SkipReason::TooMany, 1, &["new"])]);
+}
+
+#[test]
 fn two_files_for_one_place_refuse_the_backup() {
     let ph = phone();
     let phrases = it("customphrase", "data/pinyin/customphrase");
@@ -1491,6 +1506,18 @@ fn a_restored_schemes_name_is_numbered_where_another_has_it() {
     assert_eq!(here, want.map(|(i, n)| (i.to_string(), n.to_string())));
     schemes(&ph).delete(ids[1]).unwrap();
     assert_eq!(schemes(&ph).name_of(ids[1]).unwrap().0, "同名 3");
+}
+
+// the phone's own backup put back
+#[test]
+fn a_restored_scheme_the_phone_has_keeps_its_name() {
+    let ph = phone();
+    let mine = scheme("own-00000001", "我的双拼", 'L');
+    schemes(&ph).keep(&scheme_file::read(mine.as_bytes()).unwrap(), "", own_schemes::Place::New).unwrap();
+    let path = format!("{SCHEMES}own-00000001.youmosp");
+    let zip = written("ios", &[], vec![it("shuangpin", &path)], &[(&path, mine.as_bytes())]);
+    restored_on(&zip, &ph);
+    assert_eq!(names_of(&ph), [("own-00000001".to_string(), "我的双拼".to_string())]);
 }
 
 fn quick(ph: &Phone) -> Vec<String> {

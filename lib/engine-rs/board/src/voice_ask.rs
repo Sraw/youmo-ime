@@ -262,6 +262,22 @@ mod tests {
         }
     }
 
+    // the last of the talk's text on its way as the one before's comes in: handed over whole, not without its end
+    #[test]
+    fn a_commit_of_the_talk_before_does_not_hand_this_one_over_early() {
+        let mut ask = VoiceAsk::default();
+        ask.began();
+        let first = ask.posting();
+        assert_eq!(ask.ended(), None);
+        ask.began();
+        let second = ask.posting();
+        assert_eq!(land(&mut ask, second, "我找"), None);
+        ask.posting();
+        assert_eq!(ask.ended(), None);
+        assert_eq!(land(&mut ask, first, "旧"), None);
+        assert_eq!(land(&mut ask, second, "徐静"), Some(u("我找徐静")));
+    }
+
     #[test]
     fn a_talk_part_of_whose_text_was_dropped_is_not_handed_over_the_next_is() {
         let mut ask = VoiceAsk::default();

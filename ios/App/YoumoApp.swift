@@ -40,7 +40,7 @@ struct YoumoApp: App {
             // a run's 滑动方向 gone with it: the next starts on the defaults
             let swipeWays = ["swipe_up", "swipe_down", "swipe_left", "swipe_right"]
             let keyboards = ["shuangpin_keyboard", "english_keyboard", "t9_multi_tap", "t9_english_typing", "toolbar_buttons"]
-                + SizeKeys.all
+                + SizeKeys.all + [Shared.englishAutoCapsKey]
             for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists"] + keyboards + swipeWays where k != Shared.modelLevelKey {
                 Shared.settings?.removeObject(forKey: k)
             }

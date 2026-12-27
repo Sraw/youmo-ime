@@ -347,6 +347,20 @@ fn a_mark_that_takes_back_englishs_space_steps_over_the_closer() {
     }
 }
 
+// as Android's: what it put in there may not be ours any more
+#[test]
+fn a_closer_is_not_stepped_over_once_the_app_started_the_field_again() {
+    let typed = |again: bool| {
+        let mut f = Field::new("|", Takes::All, Tells::Each);
+        f.type_all("(你", 100);
+        assert!(!again || f.e.same_field(Read { before: Some("(你"), cursor: Some(2) }));
+        f.type_all(")", 100);
+        f.shown()
+    };
+    assert_eq!(typed(false), "(你)|");
+    assert_eq!(typed(true), "(你)|)");
+}
+
 #[test]
 fn a_run_takes_back_only_its_own_letter() {
     for tells in TELLS {
