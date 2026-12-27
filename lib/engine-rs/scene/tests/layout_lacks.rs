@@ -253,6 +253,7 @@ fn what_060_refused_is_its_judges_kinds() {
 }
 
 // Kotlin ScaledRowsTest: a split="halves" row of other than 9 or 10 keys to halve is told, once, with its keys and scene
+// @Uat("ST-180")
 #[test]
 fn a_split_row_that_cannot_be_halved_is_told() {
     let q = qwerty();
