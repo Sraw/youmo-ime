@@ -103,7 +103,7 @@ fn loads_models_as_recorded() {
         let bytes: Vec<u8> =
             (0..f[1].len() / 2).map(|i| u8::from_str_radix(&f[1][2 * i..2 * i + 2], 16).unwrap()).collect();
         match SentenceModel::load(&bytes, false) {
-            Ok(m) => format!("ok\t{}\t{}\t{}", m.window(), esc(&m.license), esc(&m.attribution)),
+            Ok(m) => format!("ok\t{}\t{}\t{}", m.window(), esc(&u16s(&m.license)), esc(&u16s(&m.attribution))),
             Err(e) => format!("error\t{}", esc(&u16s(&e.0))),
         }
     });
@@ -170,7 +170,7 @@ impl<'m> Script<'m> {
         match f[0] {
             "model" => {
                 let m = &self.models[f[1]];
-                format!("{}\t{}\t{}", m.window(), esc(&m.license), esc(&m.attribution))
+                format!("{}\t{}\t{}", m.window(), esc(&u16s(&m.license)), esc(&u16s(&m.attribution)))
             }
             "encode" => self.models[f[1]].encode(&unesc(f[2])).iter().map(u32::to_string).collect::<Vec<_>>().join(","),
             "scorer" => {
