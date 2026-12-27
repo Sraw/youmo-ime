@@ -9,6 +9,12 @@ export interface ImportRun {
   cancel(): void;
 }
 
+/** An import's end: what to say of it, and whether a pack was put there. */
+export interface ImportEnd {
+  said: string;
+  imported: boolean;
+}
+
 @ObservedV2
 export class OneImport {
   @Trace running: boolean = false;
@@ -28,9 +34,8 @@ export class OneImport {
     }
   }
 
-  // [begin]: the import, ending with what to say of it; the picked file is closed ([close]) as soon as that has its own
-  // descriptor. False while another runs
-  protected async only(run: ImportRun, close: () => void, begin: () => Promise<string>): Promise<boolean> {
+  // [begin]: the import; the picked file is closed ([close]) as soon as that has its own descriptor. False while another runs
+  protected async only(run: ImportRun, close: () => void, begin: () => Promise<ImportEnd>): Promise<boolean> {
     if (this.running) {
       OneImport.closed(close);
       return false;
@@ -43,13 +48,18 @@ export class OneImport {
       this.progress = run.progress();
     }, PROGRESS_MS);
     try {
-      let importing: Promise<string>;
+      let importing: Promise<ImportEnd>;
       try {
         importing = begin();
       } finally {
         OneImport.closed(close);
       }
-      this.said = await importing;
+      const end = await importing;
+      // in one go with [running]: a page asked again by [packs] looks at that too
+      if (end.imported) {
+        this.packs++;
+      }
+      this.said = end.said;
     } catch (e) {
       this.said = `导入失败：${(e as Error).message}`;
     } finally {

@@ -1,6 +1,6 @@
 // The app's side of the text pack: its import (OneImport), and what is said of it.
 import { PackImported } from 'libyoumo_ohos.so';
-import { ImportRun, OneImport } from './OneImport';
+import { ImportEnd, ImportRun, OneImport } from './OneImport';
 
 export const PART_NAME = 'text.youmopack.part';
 
@@ -13,13 +13,12 @@ export interface PackRun extends ImportRun {
 export class PackImports extends OneImport {
   // [own]: the version of the app's own pack, 0 for none
   start(run: PackRun, file: number, close: () => void, dir: string, free: number, own: number): Promise<boolean> {
-    return this.only(run, close, async () => {
+    return this.only(run, close, async (): Promise<ImportEnd> => {
       const made = await run.run(file, dir, free, own);
-      if (made.outcome === 'imported') {
-        this.packs++;
-      }
-      return made.outcome === 'imported' ? (made.newer > 0 ? `文字包：已用 v${made.version} 替换了更新的 v${made.newer}` :
+      const imported = made.outcome === 'imported';
+      const said = imported ? (made.newer > 0 ? `文字包：已用 v${made.version} 替换了更新的 v${made.newer}` :
         `已导入文字包 v${made.version}`) : made.outcome === 'cancelled' ? '已取消，原来的文字包没动' : `导入失败：${made.said}`;
+      return { said: said, imported: imported };
     });
   }
 

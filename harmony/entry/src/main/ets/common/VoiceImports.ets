@@ -1,5 +1,5 @@
 // The app's side of the voice pack: its import (OneImport), and what is said of it.
-import { ImportRun, OneImport } from './OneImport';
+import { ImportEnd, ImportRun, OneImport } from './OneImport';
 
 // libyoumo_ohos's VoiceImportDone and VoiceImport, apart so this file loads where the library does not (unit tests)
 export interface VoiceDone {
@@ -34,12 +34,9 @@ export function voiceDoneSaid(done: VoiceDone): string {
 @ObservedV2
 export class VoiceImports extends OneImport {
   start(run: VoiceRun, file: number, close: () => void, root: string, free: number): Promise<boolean> {
-    return this.only(run, close, async () => {
+    return this.only(run, close, async (): Promise<ImportEnd> => {
       const done = await run.run(file, 0, -1, root, free);
-      if (done.outcome === 'imported') {
-        this.packs++;
-      }
-      return voiceDoneSaid(done);
+      return { said: voiceDoneSaid(done), imported: done.outcome === 'imported' };
     });
   }
 

@@ -109,6 +109,31 @@ export default function openedHarnessTest() {
       expect(heard.sort().join()).assertEqual('packs,packs,running,running,said,said');
     }));
 
+    // a page looks at the packs again as [packs] changes, and not while an import runs; its @Monitor is a microtask
+    it('anImportIsOverAsItsPacksChange', 0, async () => harnessCase('OpenedHarness/anImportIsOverAsItsPacksChange', async () => {
+      const read: string[] = [];
+      const text = (): void => {
+        read.push(`text ${APP_IMPORTS.running} ${APP_IMPORTS.said.length > 0}`);
+      };
+      const voice = (): void => {
+        read.push(`voice ${VOICE_IMPORTS.running} ${VOICE_IMPORTS.said.length > 0}`);
+      };
+      UIUtils.addMonitor(APP_IMPORTS, 'packs', text);
+      UIUtils.addMonitor(VOICE_IMPORTS, 'packs', voice);
+      afterCase(() => {
+        UIUtils.clearMonitor(APP_IMPORTS, 'packs', text);
+        UIUtils.clearMonitor(VOICE_IMPORTS, 'packs', voice);
+        APP_IMPORTS.said = '';
+        VOICE_IMPORTS.said = '';
+      });
+      await APP_IMPORTS.start(new TextRun(Promise.resolve()), 3, () => {}, '/group', 1, 0);
+      await VOICE_IMPORTS.start(new BaseVoiceRun(Promise.resolve()), 3, () => {}, '/group', 1);
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 50);
+      });
+      expect(read.join()).assertEqual('text false true,voice false true');
+    }));
+
     // as the system resolves them; the keyboard's own files, whatever way another app writes them
     it('onlyAFileFromOutsideIsOpened', 0, async () => harnessCase('OpenedHarness/onlyAFileFromOutsideIsOpened', () => {
       const taken = (uri: string): string => `${openedUri(VIEW_DATA, uri, 'io.github.sraw.youmo', pathOf, linked) !== undefined} ${uri} ${pathOf(uri)}`;
