@@ -25,19 +25,10 @@ table, quick phrase tables, `charselectdata`) are in `app/src/main/host-assets/p
 tables fetch upstream fcitx5 442edbc9 and chinese-addons 0d3fd040 by `lib/ime-core/tools/upstream.sh`
 (GitHub tarballs, SHA-256 pinned, cached).
 
-`lib/keyboard-scene` is Kotlin Multiplatform, its JS tests run in node. Kotlin/JS downloads Node.js
-itself; the repository's repositories are set in `settings.gradle.kts` only (`FAIL_ON_PROJECT_REPOS`),
-so nodejs.org is declared there as an ivy repository for `org.nodejs:node` alone, the root build
-turns off the plugin's own repository (`downloadBaseUrl` null), and node's archives are in
-`gradle/verification-metadata.xml` (darwin and linux, arm64 and x64: add a platform's hash there to
-run the JS tests on it). npm, not yarn (`kotlin.js.yarn=false`), and its test packages (mocha and
-friends) are pinned with their integrity hashes by `kotlin-js-store/package-lock.json` (its
-packages are named by the JS target's `outputModuleName`, `youmo-engine`: renaming it means
-`./gradlew kotlinUpgradePackageLock`). The root build applies `base` because the Kotlin/JS plugin
-wants the root's `clean`. The JS target is also a library (`binaries.library()`, UMD, ES classes,
-whole-program output), the skin and 3.0 converters alone: `:lib:keyboard-scene:youmoEngine` puts it and the Rust
+`lib/keyboard-scene` is Kotlin Multiplatform with the JVM alone as its target; the repository's repositories are
+set in `settings.gradle.kts` only (`FAIL_ON_PROJECT_REPOS`). `:lib:keyboard-scene:youmoEngine` puts the Rust
 engine's wasm module (`cargoWebEngine`: `lib/engine-rs/ffi-web`, cargo's profile `web`, rustup's
-`wasm32-unknown-unknown`, which setup-build's `wasm` adds) in the theme maker's engine file,
+`wasm32-unknown-unknown`, which setup-build's `wasm` adds) and the page's three scripts in the theme maker's engine file,
 which is not committed: `web/theme-maker/tools/assemble.mjs --engine` puts it in the page where the
 page is built (the Pages workflow; the node tests, in memory), so CI builds it before them
 (specs/testing.md, the engine in the page).

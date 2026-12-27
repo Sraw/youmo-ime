@@ -24,13 +24,12 @@ on:
       - "lib/engine-rs/Cargo.*"
       - "lib/engine-rs/rust-toolchain.toml"
       - ".github/actions/setup-build/**"
-      # what the engine is built with: the Kotlin version, the build's own plugins
+      # what the engine is built with: Gradle, its plugins, the build's own
       - "gradle/libs.versions.toml"
       - "gradle/wrapper/**"
       - "build-logic/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"
-      - "kotlin-js-store/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

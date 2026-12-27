@@ -817,7 +817,8 @@ function itself 7–300 ns.
   JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what
   the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.
 - `ffi-web` (`youmo-engine-web`): the Scene for the theme maker's page as a wasm module (specs/testing.md, the engine in
-  the page); `skin/`, which must unwind, is left out of a wasm build.
+  the page), `skins.rs` its skins' and 3.0 themes' questions. It alone has `youmo-scene`'s `sealed-skins` (Sogou's key),
+  so no other crate may depend on it.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
   `SceneText` byte for byte as Kotlin's on the snapshots.
   A layout's check (`layout/check.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
