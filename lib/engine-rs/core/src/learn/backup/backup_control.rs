@@ -408,10 +408,7 @@ impl<'a> BackupControl<'a> {
             let tables: HashSet<&Text> = b.table_words.keys().map(|k| &k.2).collect();
             let added: HashSet<&Text> = backup.added.iter().map(|w| &w.text).collect();
             let learned = |t: &Text| {
-                !b.imports.places_of(t).is_empty()
-                    || b.word_uses.contains_key(t)
-                    || b.runs.contains_key(t)
-                    || b.pending.contains_key(t)
+                !b.imports.places_of(t).is_empty() || b.word_uses.contains_key(t) || b.pending.contains_key(t)
             };
             let theirs =
                 |t: &&Text| b.mine.contains_key(*t) || tables.contains(*t) || !added.contains(*t) && learned(t);

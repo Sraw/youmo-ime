@@ -600,30 +600,24 @@ fn last_used(e: &mut Engines) -> Vec<(String, i32)> {
 }
 
 /// What [l] has of [word] but the words added by hand: imported, waiting for a second commit, how many times used
-/// whole, typed apart.
-fn had(l: &LearnLog, word: &str) -> [i32; 4] {
+/// whole.
+fn had(l: &LearnLog, word: &str) -> [i32; 3] {
     let (s, t) = (l.state(), u16s(word));
     let uses = s
         .word_uses
         .get(&t)
         .map_or(0, |readings| readings.values().map(|c| (0..c.len()).map(|i| c.count(i)).sum::<i32>()).sum());
-    [
-        i32::from(!s.imports.places_of(&t).is_empty()),
-        i32::from(s.pending.contains_key(&t)),
-        uses,
-        i32::from(s.runs.contains_key(&t)),
-    ]
+    [i32::from(!s.imports.places_of(&t).is_empty()), i32::from(s.pending.contains_key(&t)), uses]
 }
 
 // @Uat("PR-113")
 #[test]
 fn what_was_learned_of_a_word_deleted_here_is_not_back_with_a_backup_unless_the_user_has_it_again() {
-    const IMPORTED: [i32; 4] = [1, 0, 0, 0];
-    const WAITING: [i32; 4] = [0, 1, 1, 0];
+    const IMPORTED: [i32; 3] = [1, 0, 0];
+    const WAITING: [i32; 3] = [0, 1, 1];
     // used twice: a count restored short fails
-    const USED: [i32; 4] = [0, 0, 2, 0];
-    const APART: [i32; 4] = [0, 0, 0, 1];
-    const NONE: [i32; 4] = [0; 4];
+    const USED: [i32; 3] = [0, 0, 2];
+    const NONE: [i32; 3] = [0; 3];
     // (why, the word, what the backup has of it, what there is once it is restored)
     let rows = [
         ("an import not deleted", "尼好", IMPORTED, IMPORTED),
@@ -631,10 +625,9 @@ fn what_was_learned_of_a_word_deleted_here_is_not_back_with_a_backup_unless_the_
         ("one deleted, imported again and that batch taken back", "你尼", IMPORTED, IMPORTED),
         ("one waiting for its second commit, deleted", "好拟", WAITING, NONE),
         ("one used whole, deleted", "你拟", USED, NONE),
-        ("one typed apart, deleted", "拟你", APART, NONE),
         ("deleted, the backup's added by hand", "拟好", USED, USED),
         ("deleted, then added by hand here", "好好", USED, USED),
-        ("deleted, then imported here", "你你", USED, [1, 0, 2, 0]),
+        ("deleted, then imported here", "你你", USED, [1, 0, 2]),
     ];
     let old = Disk::new();
     old.earlier(|l| {
@@ -653,7 +646,6 @@ fn what_was_learned_of_a_word_deleted_here_is_not_back_with_a_backup_unless_the_
                 l.record(vec![whole(text, reading, Row::DICTIONARY)], &[], &[]).unwrap();
             }
         }
-        l.run_typed(u16s("拟你"), None);
     });
     let (copy, saved) = World::new().on(old.files()).run(|e| {
         let list = ["妮浩 ni'hao", "尼好 ni'hao", "你尼 ni'ni"].map(String::from);
@@ -1220,7 +1212,8 @@ fn the_first_characters_typed_since_the_keyboard_started_are_learned_whole_too()
 }
 
 // @Uat("TBL-11", "TBL-66")
-// 家家甜王, 家家|甜|王 to the model: 甜王 however the run ends, and the whole where nothing is known to follow it
+// 家家甜王, 家家|甜|王 to the model: 甜王 however the run ends, and the whole where nothing is known to follow it; by
+// 笔画 nothing
 #[test]
 fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
     type Ends = fn(&World, &mut Engines<'_>, &str);
@@ -1231,12 +1224,12 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
         let im = if arg == event::RESET_LEAVE { PINYIN } else { im };
         e.context(im, &Context { cleared, started, after: Some(Vec::new()), ..Context::of(u16s(before)) }, true);
     }
-    // (how, whether 五笔 learns the whole, whether 笔画 does, whose session goes with a switch)
-    let rows: [(&str, Ends, bool, bool); 14] = [
-        ("Enter, which sends", |_, e, im| told(e, im, (event::ENTER, 0), "", true, false), true, true),
-        ("Enter, a new line", |_, e, im| told(e, im, (event::ENTER, 0), "家家甜王\n", false, false), true, true),
-        ("the send button", |_, e, im| told(e, im, RESET, "", true, false), true, true),
-        ("another field", |_, e, im| told(e, im, RESET, "", false, true), true, true),
+    // (how, whether the whole is learned)
+    let rows: [(&str, Ends, bool); 14] = [
+        ("Enter, which sends", |_, e, im| told(e, im, (event::ENTER, 0), "", true, false), true),
+        ("Enter, a new line", |_, e, im| told(e, im, (event::ENTER, 0), "家家甜王\n", false, false), true),
+        ("the send button", |_, e, im| told(e, im, RESET, "", true, false), true),
+        ("another field", |_, e, im| told(e, im, RESET, "", false, true), true),
         (
             "another field, which learns nothing",
             |_, e, im| {
@@ -1244,10 +1237,9 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
                 e.context(im, &Context { started: true, ..Context::of(Vec::new()) }, false);
             },
             true,
-            true,
         ),
-        ("the keyboard closed", |_, e, im| e.reset(im), false, false),
-        ("shown in the field again", |_, e, im| told(e, im, RESET, "家家甜王", false, true), true, true),
+        ("the keyboard closed", |_, e, im| e.reset(im), false),
+        ("shown in the field again", |_, e, im| told(e, im, RESET, "家家甜王", false, true), true),
         (
             "another input method, then sent",
             |_, e, im| {
@@ -1255,7 +1247,6 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
                 told(e, PINYIN, RESET, "", true, false);
             },
             true,
-            false,
         ),
         (
             "another input method, typed on in",
@@ -1266,12 +1257,10 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
                 told(e, PINYIN, RESET, "", true, false);
             },
             false,
-            false,
         ),
         (
             "another input method for good",
             |_, e, im| told(e, im, (event::RESET, event::RESET_LEAVE), "", true, false),
-            false,
             false,
         ),
         (
@@ -1281,7 +1270,6 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
                 told(e, im, RESET, "", true, false);
             },
             true,
-            true,
         ),
         (
             "a prediction picked",
@@ -1290,40 +1278,29 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
                 told(e, im, RESET, "", true, false);
             },
             false,
-            false,
         ),
-        ("an emoji put in", |_, e, im| told(e, im, RESET, "家家甜王😀", false, false), true, true),
-        (
-            "a phrase or what voice heard put in",
-            |_, e, im| told(e, im, RESET, "家家甜王今晚到。", false, false),
-            false,
-            false,
-        ),
+        ("an emoji put in", |_, e, im| told(e, im, RESET, "家家甜王😀", false, false), true),
+        ("a phrase or what voice heard put in", |_, e, im| told(e, im, RESET, "家家甜王今晚到。", false, false), false),
     ];
     let mut wrong = Vec::new();
-    for (how, ends, wubi, strokes) in rows {
+    for (how, ends, whole) in rows {
         let w = sweet_king();
         w.run(|e| {
             typed_from_a_start(e, WUBI, &[HOME, HOME, SWEET, KING]);
             ends(&w, e, WUBI);
             let words = e.words(UserWordKind::Learned);
             let has = ["甜王", "家家甜王"].map(|word| words.contains(&word.to_string()));
-            if has != [true, wubi] {
+            if has != [true, whole] {
                 wrong.push(format!("五笔, {how}: {words:?}"));
             }
         });
-        let disk = Disk::new();
-        let w = sweet_king().on(disk.files());
+        let w = sweet_king();
         w.run(|e| {
             typed_from_a_start(e, STROKE, &[("nnzh", "家"), ("nnzh", "家"), ("phspnhsshh", "甜"), ("hhsh", "王")]);
             ends(&w, e, STROKE);
-            assert!(e.afresh(STROKE, "ph'hh").contains(&"甜王".to_string()), "{how}");
-        });
-        // 分词 puts the whole together of 家家 and 甜王 anyway
-        disk.earlier(|l| {
-            let runs: Vec<String> = l.state().runs.keys().map(|t| text(t)).collect();
-            if runs.contains(&"家家甜王".to_string()) != strokes {
-                wrong.push(format!("笔画, {how}: {runs:?}"));
+            let words = e.words(UserWordKind::Learned);
+            if !words.is_empty() {
+                wrong.push(format!("笔画, {how}: {words:?}"));
             }
         });
     }

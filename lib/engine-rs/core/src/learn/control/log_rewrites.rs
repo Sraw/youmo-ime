@@ -7,7 +7,7 @@
 use crate::learn::DayCounts;
 use crate::learn::log::{replay, write_snapshot};
 use crate::learn::record::{EnCommit, LearnRecord, en_word};
-use crate::learn::records::{FORMAT, Reader, SnapshotWriter, encode};
+use crate::learn::records::{FORMAT, Reader, SnapshotWriter, encode, retired};
 use crate::learn::state::{Gone, LearnState};
 use crate::store::{EMPTIED, RecordFormat};
 use crate::text::Text;
@@ -16,9 +16,8 @@ use std::collections::{HashMap, HashSet};
 /// A restore's day offsets, a record type this build keeps unread (`BackupMerge.ORIGIN`).
 pub const ORIGIN: i8 = 73;
 
-/// 清掉最近: [log] without commits at or after [cut], their undos, the words tables remembered then and those typed a
-/// character at a time; the snapshot, other user acts (a word deleted stays so) and unknown records stay. False if
-/// nothing to take out.
+/// 清掉最近: [log] without commits at or after [cut], their undos and the words tables remembered then; the snapshot,
+/// other user acts (a word deleted stays so) and unknown records stay. False if nothing to take out.
 pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
     let spans = spans(log);
     let mut reader = Reader::new();
@@ -45,10 +44,7 @@ pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
         }
         // in the log after the commit it takes back, so that one is known by now
         let undone = matches!(r, Some(LearnRecord::Undo { undone_seq, .. }) if gone.contains(undone_seq));
-        // one a commit ended goes with it whatever its own minute: with the commit's undo gone, a word backspaced would
-        // come back
-        let run = matches!(r, Some(LearnRecord::RunTyped { seq, minute, .. }) if *minute >= cut || gone.contains(seq));
-        keep[i] = seq.is_none() && !undone && !run && !remembered(r, cut);
+        keep[i] = seq.is_none() && !undone && !remembered(r, cut);
     }
     if keep.iter().all(|&k| k) {
         return false;
@@ -199,12 +195,13 @@ pub fn unpacked(bytes: &[u8]) -> Option<Vec<LearnRecord>> {
     if !bytes.starts_with(&FORMAT.header()) {
         return None;
     }
-    let spans = spans(bytes);
-    if spans.last().map_or(RecordFormat::HEADER_SIZE, |s| s.1) != bytes.len() {
+    let mut whole = RecordFormat::HEADER_SIZE;
+    FORMAT.spans(bytes, &mut |_, end| whole = end);
+    if whole != bytes.len() {
         return None;
     }
     let mut reader = Reader::new();
-    Some(spans.into_iter().filter_map(|s| decode(bytes, s, &mut reader)).collect())
+    Some(spans(bytes).into_iter().filter_map(|s| decode(bytes, s, &mut reader)).collect())
 }
 
 /// 清空学到的: the snapshot rows that stay. Deliberate user acts stay (own words with uses zeroed, pins, predictions
@@ -226,7 +223,6 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | BarRow { .. }
             | EnPairRow { .. }
             | WordUseRow { .. }
-            | RunRow { .. }
             | DateRow { .. }
             | PhraseRow { .. } => None,
             EnWordRow { word, flags, .. } => {
@@ -265,18 +261,19 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | Imported { .. }
             | ImportUndo { .. }
             | Absorbed { .. }
-            | FirstsMoved { .. }
-            | RunTyped { .. } => (!all).then_some(r),
+            | FirstsMoved { .. } => (!all).then_some(r),
         })
         .collect()
 }
 
-// each record's start and its end after the CRC
+// each record's start and its end after the CRC, without those [retired]; a tail copied whole keeps them till the next
+// fold
 fn spans(log: &[u8]) -> Vec<(usize, usize)> {
     let mut spans = Vec::new();
     // an emptied mark is RecordStore's, not a record: skipped, as LearnLog's walk does
     FORMAT.spans(log, &mut |start, end| {
-        if log[start + 4] as i8 != EMPTIED {
+        let kind = log[start + 4] as i8;
+        if kind != EMPTIED && !retired(kind) {
             spans.push((start, end));
         }
     });
@@ -311,17 +308,6 @@ mod tests {
         assert!(clear_since(&log, 100, &mut cleared));
         let left: Vec<String> = replay(&cleared).table_words.keys().map(|k| lossy(&k.2)).collect();
         assert_eq!(left, ["李明", "张明"]);
-    }
-
-    #[test]
-    fn a_word_a_cleared_commit_ended_goes_with_it_though_stamped_before() {
-        let (rows, takes) = (Vec::new(), Vec::new());
-        let commit = Commit { seq: 7, minute: 100, day: 1, local_day: 1, flags: 0, rows, takes, continued: Vec::new() };
-        let typed = |text: &str, seq| LearnRecord::RunTyped { seq, minute: 99, day: 1, words: vec![u16s(text)] };
-        let log = [LearnRecord::Commit(commit), typed("甲子", 7), typed("乙丑", 0)].map(|r| encode(&r)).concat();
-        let mut cleared = Vec::new();
-        assert!(clear_since(&[FORMAT.header(), log].concat(), 100, &mut cleared));
-        assert_eq!(replay(&cleared).runs.keys().map(|t| lossy(t)).collect::<Vec<_>>(), ["乙丑"]);
     }
 
     // contract: 0.7.3's forgets, which do not say whose word it was

@@ -42,11 +42,11 @@ fn in_set(set: &str, text: &[u16]) -> bool {
     text.len() == 1 && set.encode_utf16().any(|c| c == text[0])
 }
 
-pub(super) fn no_start(text: &[u16]) -> bool {
+fn no_start(text: &[u16]) -> bool {
     in_set(NO_START, text)
 }
 
-pub(super) fn no_end(text: &[u16]) -> bool {
+fn no_end(text: &[u16]) -> bool {
     in_set(FUNCTION_WORDS, text) || in_set(NO_END_MORE, text)
 }
 
