@@ -1653,6 +1653,16 @@ def dialog_way(d, way, option):
     d.tap(opts[0].c, 0.4)
 
 
+def command_change(d, way):
+    """the open card [way]'s 换 beside 命令 tapped (按键 has a 换 of its own): the commands' list, a dialog over the key's"""
+    s = d.screen()
+    row = next((n for n in s.app() if n.cls.endswith("RadioButton") and n.text.startswith("命令")), None)
+    change = next((n for n in s.app() if n.text == "换" and row and row.b[1] <= n.c[1] <= row.b[3]), None)
+    if not change:
+        raise Blocked(f"{way}卡片里命令那一行没有「换」：{s.texts()[-16:]}")
+    d.tap(change.c, 0.8)
+
+
 def dialog_text(d, way, pinyin, word):
     """上滑 or 下滑 set to the text [word], typed as [pinyin] and picked from the candidates"""
     ed = dialog_text_field(d, way)
@@ -2142,12 +2152,7 @@ def st120(d):
     slots_tab(d, "九键")
     key_dialog(d, "3")
     dialog_way(d, "上滑", "命令")
-    # its 换 (the only one on screen: 下滑's card folded) opens the commands' own list, a dialog over the key's
-    s = d.screen()
-    change = [n for n in s.app() if n.text == "换"]
-    if len(change) != 1:
-        raise Blocked(f"上滑卡片里的「换」不是一个：{s.texts()[-16:]}")
-    d.tap(change[0].c, 0.8)
+    command_change(d, "上滑")
     command_tab(d, "笔画：折")
     s = d.wait(lambda s: s if any(n.text == "笔画：折" for n in s.app()) else None, 5, what="命令列表里的笔画")
     strokes = [t for t in ("笔画：横", "笔画：竖", "笔画：撇", "笔画：点", "笔画：折") if any(n.text == t for n in s.app())]
@@ -3416,7 +3421,7 @@ def st178(d):
     check(d.wait_text("导入布局 AZERTY？", timeout=8, where="all"), f"没出导入确认：{d.screen().texts('all')[:10]}")
     d.tap_text("导入", where="all", scroll=False, after=3.0)
     check(d.wait_text("现在就用在", timeout=6, where="all", contains=True), f"导入后没问现在就用在哪：{d.screen().texts('all')[:10]}")
-    for im in ("拼音", "双拼", "英文", "五笔等码表"):
+    for im in ("拼音", "双拼", "英文", "五笔", "仓颉", "自然码", "二笔", "五笔拼音"):
         check(d.screen().find(text=im, where="all"), f"现在就用在 里没有{im}")
     for im in ("拼音", "英文"):
         d.tap_text(im, where="all", scroll=False, after=0.5)
@@ -3631,8 +3636,8 @@ const L = globalThis.YoumoLib, M = globalThis.YoumoMaker, F = globalThis.YoumoFo
 const pet = globalThis.YoumoPanels.find((p) => p.id === 'pet').ops;
 let d = M.fromBuiltin(E, 'nord');
 d = { ...d, xml: M.withName(d.xml, 'uat-web-pet') };
-d = pet.setSheet(d, L, lim, 'idle', 'idle.png', new Uint8Array(fs.readFileSync(idle)));
-d = pet.setSheet(d, L, lim, 'typing', 'typing.png', new Uint8Array(fs.readFileSync(typing)));
+d = pet.setSheet(d, E, L, lim, 'idle', 'idle.png', new Uint8Array(fs.readFileSync(idle)));
+d = pet.setSheet(d, E, L, lim, 'typing', 'typing.png', new Uint8Array(fs.readFileSync(typing)));
 d = pet.setState(d, 'typing', 'fps', '2');
 const m = M.withMinApp(E, d);
 fs.writeFileSync(out, M.save(L, m.doc).bytes);
