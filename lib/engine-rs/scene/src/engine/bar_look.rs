@@ -1,4 +1,4 @@
-//! Kotlin `BarLook`: the candidate bar's look out of a theme, for the app's own bar to draw.
+//! The candidate bar's look out of a theme, for the app's own bar to draw.
 use crate::kt::{oget, round_int};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascade, Cascades};
@@ -247,7 +247,7 @@ fn tint(c: Argb, alpha: f64) -> Argb {
     Argb::of(round_int(c.alpha() as f64 * alpha), c.red(), c.green(), c.blue())
 }
 
-/// Kotlin `BarLook.blocked`: a first candidate the theme leaves unfilled gets a tint of the accent, or else of the
+/// A first candidate the theme leaves unfilled gets a tint of the accent, or else of the
 /// text, that shows on the bar and keeps the words readable.
 pub fn blocked(
     look: &CandidateLook,

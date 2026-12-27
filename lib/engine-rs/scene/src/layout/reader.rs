@@ -1,4 +1,4 @@
-//! Kotlin `LayoutReader`: a layout file read and checked; what depends on the environment is the engine's to check.
+//! A layout file read and checked; what depends on the environment is the engine's to check.
 use super::model::*;
 use crate::keys::{KeyId, scroll_defaults};
 use crate::kt::{OMap, len16, oput, trim};
@@ -127,7 +127,6 @@ fn app_version(s: &str) -> bool {
     p.len() == 3 && p.iter().all(|x| pat::digits(x, 1, 4))
 }
 
-/// Kotlin `LayoutReader.layout(source)`.
 pub fn layout(source: &str) -> Parsed<Layout> {
     match xml::parse(source, false) {
         Parsed::Failed(p) => Parsed::Failed(p),
@@ -157,7 +156,7 @@ fn namespace(a: &mut Attributes<'_>) {
     }
 }
 
-/// Kotlin `LayoutReader.layout(root)`: whatever goes wrong reading it is a problem of the file.
+/// Whatever goes wrong reading it is a problem of the file.
 pub fn layout_of(root: &XmlElement) -> Parsed<Layout> {
     crate::parsed::safely("the layout could not be read", root.line, || read_layout(root))
 }
@@ -854,7 +853,6 @@ fn look(a: &mut Attributes<'_>) -> KeyAttrs {
     }
 }
 
-/// Kotlin `LayoutReader.text`.
 pub fn text(raw: &str) -> Option<Text> {
     if !raw.contains(['{', '}']) {
         return Some(Text::Literal(raw.to_string()));
@@ -946,7 +944,6 @@ const ACTION_WORDS: [&str; 21] = [
     "filter-clear",
 ];
 
-/// Kotlin `LayoutReader.action`.
 pub fn action(raw: &str) -> Option<String> {
     let name_chars = |s: &str| s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'-');
     let mut chars = raw.chars();

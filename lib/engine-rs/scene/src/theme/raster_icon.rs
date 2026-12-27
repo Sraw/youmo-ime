@@ -1,4 +1,4 @@
-//! Kotlin `RasterIcon`: a theme's PNG or WebP, its size read from its header without decoding a pixel.
+//! A theme's PNG or WebP, its size read from its header without decoding a pixel.
 pub const MAX_SIDE: i32 = 256;
 pub const MAX_BYTES: usize = 128 * 1024;
 pub const MAX_STICKER_SIDE: i32 = 512;

@@ -33,7 +33,6 @@ import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
 import org.fcitx.fcitx5.android.scene.layout.Row
-import org.fcitx.fcitx5.android.scene.theme.BlankKeys
 import org.fcitx.fcitx5.android.ui.main.settings.KeyCaps
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutTexts
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemePackDialogs
@@ -129,9 +128,8 @@ class ThemePackLayoutsTest {
         assertEquals(1, ThemePackFiles.blankChecks)
         // a stamp of an earlier blank-key rule: checked again once, then restamped
         val source = File(pack.dir, ThemePackFiles.THEME_XML).readText()
-        // the engine's rule is Kotlin's: a stamp of before the engine read themes stands
-        assertEquals(ThemePackFiles.stampOf(File(pack.dir), source, rule = BlankKeys.RULE), File(pack.dir, ".checked").readText())
-        File(pack.dir, ".checked").writeText(ThemePackFiles.stampOf(File(pack.dir), source, rule = BlankKeys.RULE - 1))
+        assertEquals(ThemePackFiles.stampOf(File(pack.dir), source, rule = blankRule), File(pack.dir, ".checked").readText())
+        File(pack.dir, ".checked").writeText(ThemePackFiles.stampOf(File(pack.dir), source, rule = blankRule - 1))
         ThemePackFiles.forgetListings()
         repeat(2) { ThemeFilesManager.listPacks() }
         assertEquals(2, ThemePackFiles.blankChecks)
@@ -146,12 +144,14 @@ class ThemePackLayoutsTest {
         }
     }
 
+    private val blankRule = SceneFiles.blankRule().orNull()!!
+
     // a pack bringing its own stamp, keys blank: checked all the same, refused
     @Test
     fun aPacksOwnStampIsNotTrusted() {
         val blank = nord.replace("name=\"nord\"", "name=\"forged\"").replace("</theme>", """<style select="key" hidden="true"/></theme>""")
         val md = MessageDigest.getInstance("SHA-256")
-        md.update("${BlankKeys.RULE}\n$blank".toByteArray())
+        md.update("${blankRule}\n$blank".toByteArray())
         val stamp = md.digest().joinToString("") { "%02x".format(it) }
         val bytes = ByteArrayOutputStream().also { out ->
             ZipOutputStream(out).use { zip ->

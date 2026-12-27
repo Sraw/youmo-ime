@@ -32,10 +32,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
 import org.fcitx.fcitx5.android.input.keyboard.canvas.drawn
 import org.fcitx.fcitx5.android.input.keyboard.canvas.keepPicture
-import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.BarLook
-import org.fcitx.fcitx5.android.scene.engine.BarSample
 import org.fcitx.fcitx5.android.scene.look.BarBase
 import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.theme.Argb
@@ -54,6 +51,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -397,8 +395,8 @@ class BarThemeTest {
         assertTrue(shown === text(plain.ui.root as ViewGroup).text)
     }
 
-    // structure, not pixels: each box within a pixel and each colour the same as the engine's sample bar; a bar
-    // with more behind stretches each candidate, no narrower than the sample's
+    // structure, not pixels: each box within a pixel and each colour as the engine lays its sample bar for the theme page
+    // (bar_sample.rs, written out here); a bar with more behind stretches each candidate, no narrower
     @Test
     fun theBarsViewsAreTheEnginesSampleBar() {
         for ((name, styles) in listOf("none" to null, "capsules" to CAPSULES, "dotted" to DOTTED)) {
@@ -411,37 +409,38 @@ class BarThemeTest {
 
     private fun sampleBar(what: String, stretched: Boolean) = KeyboardHarness().use { h ->
         h.start()
-        val samples = listOf(0, 3, 2).map { BarSample.SAMPLES[it] }
-        assertTrue(samples[1].comment.isNotEmpty())
-        h.shown(samples.map { CandidateWord("", it.words, it.comment) }, total = if (stretched) samples.size + 1 else samples.size)
+        val samples = listOf("幽默" to "", "油墨" to "yóu mò", "有" to "")
+        h.shown(samples.map { (words, comment) -> CandidateWord("", words, comment) }, total = if (stretched) samples.size + 1 else samples.size)
         val rv = bar(h)
         val items = items(rv)
         val theme = ThemeManager.activeTheme
         val look = SceneBar.of(h.service, theme)
-        val m = BarSample.Metrics(
-            width = rv.width.toDouble(), height = rv.height.toDouble(), density = h.service.resources.displayMetrics.density.toDouble(),
-            textSize = text(items[0]).textSize.toDouble(), paddingDp = KawaiiBarComponent.candidatePaddingDp().toDouble(),
-            minWidthDp = CandidateSpacing.TOUCH_FLOOR_DP.toDouble(),
-        )
-        val scene: Scene = BarSample.scene(look, m, AndroidTextMeasurer(SceneFonts(ThemeManager.shownLook(theme))), samples)
+        val density = h.service.resources.displayMetrics.density
+        fun px(dp: Double) = (dp * density).toInt()
+        val paddingDp = KawaiiBarComponent.candidatePaddingDp().toDouble()
+        val (padLeft, padRight) = px(look.padding?.left ?: paddingDp) to px(look.padding?.right ?: paddingDp)
+        val measurer = AndroidTextMeasurer(SceneFonts(ThemeManager.shownLook(theme)))
         assertEquals(what, samples.size, items.size)
-        val left0 = items[0].left
-        for ((i, key) in scene.keys.withIndex()) {
+        var x = 0
+        for ((i, s) in samples.withIndex()) {
+            val item = look.candidate(first = i == 0, selected = false)
+            val label = look.labelStyle?.of(i).orEmpty()
+            val runs = listOf(if (label.isEmpty()) "" to 0 else "$label " to item.labelColor.value, s.first to item.color.value, if (s.second.isEmpty()) "" to 0 else " ${s.second}" to item.commentColor.value)
+                .filter { it.first.isNotEmpty() }
+            val text = runs.joinToString("") { it.first }
+            val wide = ceil(measurer.measure(text, item.font ?: "system", item.weight ?: 400, text(items[i]).textSize.toDouble()).advance).toInt()
+            val width = maxOf(wide + padLeft + padRight, px(CandidateSpacing.TOUCH_FLOOR_DP.toDouble()))
             val v = items[i]
-            val box = "$what $i: ${key.bounds} vs ${v.left - left0}+${v.width}"
+            val box = "$what $i: $x+$width vs ${v.left - items[0].left}+${v.width}"
             if (stretched) {
-                assertTrue(box, v.width >= key.bounds.width - 1)
+                assertTrue(box, v.width >= width - 1)
             } else {
-                assertTrue(box, abs(key.bounds.left - (v.left - left0)) <= 1 && abs(key.bounds.width - v.width) <= 1)
+                assertTrue(box, abs(x - (v.left - items[0].left)) <= 1 && abs(width - v.width) <= 1)
             }
-            val ops = key.faces.getValue(emptySet())
-            ops.filterIsInstance<Op.Fill>().singleOrNull()?.let { fill ->
-                near(fill.color.value, drawn(v).getPixel(v.width / 2, (fill.shape.bounds.top + 2).toInt()), "$what $i's fill")
-            }
-            // the comment's space is the sample's run's, no span of the view's: the runs compared trimmed
-            val texts = ops.filterIsInstance<Op.Text>().map { it.text.trim() to it.color.value }
-            assertEquals("$what $i's text", texts, runs(text(v)).map { (t, c) -> t.trim() to c })
-            assertEquals("$what $i's whole text", ops.filterIsInstance<Op.Text>().joinToString("") { it.text }, text(v).text.toString())
+            item.fill?.let { near(it.value, drawn(v).getPixel(v.width / 2, px((item.inset ?: look.inset).top) + 2), "$what $i's fill") }
+            assertEquals("$what $i's text", runs.map { (t, c) -> t.trim() to c }, runs(text(v)).map { (t, c) -> t.trim() to c })
+            assertEquals("$what $i's whole text", text, text(v).text.toString())
+            x += width + px(look.gapDp) + maxOf(1, px(1.0))
         }
     }
 

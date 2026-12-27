@@ -1,9 +1,8 @@
-//! Kotlin `Selector.kt`: one selector of a `<style select>`, weighed as CSS weighs it.
+//! One selector of a `<style select>`, weighed as CSS weighs it.
 use std::collections::BTreeSet;
 
 pub type Set = BTreeSet<String>;
 
-/// Kotlin `Selector`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Selector {
     pub scenes: Set,
@@ -17,7 +16,6 @@ pub struct Selector {
     pub part: Option<String>,
 }
 
-/// Kotlin `Selector.Target`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Default)]
 pub struct Target {
     pub widget: String,

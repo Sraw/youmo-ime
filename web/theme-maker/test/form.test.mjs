@@ -500,7 +500,7 @@ test('the 背景 panel: the dark version\'s own picture written after the light 
   assert.ok(!b.darkPictureOffered(nord), 'no light picture yet');
   assert.ok(!b.darkPictureOffered(P.colors.ops.dark(light, false).xml), 'no dark version');
   const both = b.setPicture(light, pic(5), 'dark');
-  assert.ok(both.xml.indexOf('<picture src="picture.png"') < both.xml.indexOf('<picture variant="dark" src="picture-dark.png"'), 'light first, as ThemeWriter writes them');
+  assert.ok(both.xml.indexOf('<picture src="picture.png"') < both.xml.indexOf('<picture variant="dark" src="picture-dark.png"'), 'light first, as the engine writes them');
   assert.deepEqual(F.picture(both.xml, 'dark'), { src: 'picture-dark.png', brightness: 100, blur: 0, cuts: { portrait: { file: 'picture-dark-portrait.png', rect: [0, 0, 100, 50] } } });
   assert.equal(F.picture(both.xml).src, 'picture.png');
   assert.deepEqual(Object.keys(both.files).sort(), ['picture-dark-portrait.png', 'picture-dark.png', 'picture-portrait.png', 'picture.png']);

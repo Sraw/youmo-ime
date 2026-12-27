@@ -1,4 +1,4 @@
-//! Kotlin `LookTheme`: a theme 3.0's look as a theme 4.0, its files named by their names alone (4.0 takes no path).
+//! A theme 3.0's look as a theme 4.0, its files named by their names alone (4.0 takes no path).
 use super::*;
 use crate::kt::encoded;
 use crate::rules::key_names;
@@ -35,13 +35,12 @@ pub fn xml(file: &ThemeLookFile) -> Result<String, String> {
     crate::theme::writer::write(&theme(&file.look, &theme_name(&file.name), file.dark))
 }
 
-/// Kotlin `LookTheme.themeName`.
 pub fn theme_name(name: &[u16]) -> Units {
     let name = cut(name, MAX_NAME);
     if name.iter().all(|c| blank(*c)) { "theme".encode_utf16().collect() } else { name.to_vec() }
 }
 
-/// Kotlin `LookTheme.fileNames`: each file of [look] and its name in the pack, numbered where another took the name
+/// Each file of [look] and its name in the pack, numbered where another took the name
 /// (`a~2.png`), so two images of one name in two folders stay two.
 pub fn file_names(look: &ThemeLook) -> Vec<(&Units, Units)> {
     let mut taken = HashSet::new();
@@ -87,7 +86,7 @@ fn cut(s: &[u16], n: usize) -> &[u16] {
     if (0xD800..0xDC00).contains(&s[n - 1]) { &s[..n - 1] } else { &s[..n] }
 }
 
-/// Kotlin `LookTheme.candidateFont`: the candidates' font and weight, none where neither is set.
+/// The candidates' font and weight, none where neither is set.
 pub fn candidate_font(text: &Text) -> Option<(&'static str, i32)> {
     match text.candidate_font {
         Some(_) => Some((CANDIDATE_FONT, text.candidate_weight)),
@@ -95,7 +94,6 @@ pub fn candidate_font(text: &Text) -> Option<(&'static str, i32)> {
     }
 }
 
-/// Kotlin `LookTheme.theme`.
 pub fn theme(look: &ThemeLook, name: &[u16], dark: bool) -> model::Theme {
     let keys = &look.keys;
     let names: HashMap<&Units, String> = file_names(look).into_iter().map(|(p, n)| (p, encoded(&n))).collect();
@@ -303,7 +301,7 @@ fn singles(keys: &Keys) -> Vec<Single> {
         .collect()
 }
 
-/// Kotlin's `groupBy`: the groups in the order each came first.
+/// The groups in the order each came first.
 fn grouped<K: Hash + Eq + Clone>(items: impl Iterator<Item = (K, Selector)>) -> Vec<(K, Vec<Selector>)> {
     let mut at: HashMap<K, usize> = HashMap::new();
     let mut out: Vec<(K, Vec<Selector>)> = Vec::new();

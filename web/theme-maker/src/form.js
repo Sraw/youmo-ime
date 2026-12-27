@@ -323,7 +323,7 @@
   }
 
   /**
-   * The <picture> of [variant] changed in place, keeping what the form does not know; a new one goes where ThemeWriter
+   * The <picture> of [variant] changed in place, keeping what the form does not know; a new one goes where the engine's writer
    * writes it (the light one before the dark). `gone`: files nothing names any more.
    */
   function setPicture(xml, p, variant = null) {

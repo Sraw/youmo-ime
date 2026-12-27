@@ -1,4 +1,4 @@
-//! `BaiduBdaSkin.kt`: a Baidu `.bda` skin, the newer engine's: a ZIP of `Info.txt`, pictures `res/<id>.png` and
+//! A Baidu `.bda` skin, the newer engine's: a ZIP of `Info.txt`, pictures `res/<id>.png` and
 //! `port/appearanceConfig`, a protobuf ([proto_wire]) of image, text and colour styles by number and panels of keys by
 //! name (`KEY_Q`, `KEY_F39_S21`, [baidu_names]) pointing at them. One version, no key positions: the 26-key pinyin
 //! panel's styles are read as [baidu] reads a classic board's. Frame animations (GIF, APNG, video) are said, never decoded.

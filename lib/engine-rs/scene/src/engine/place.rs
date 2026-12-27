@@ -1,4 +1,4 @@
-//! Kotlin `Place` and `Placed`: expanded rows laid out in a board's box, a pixel apart.
+//! Expanded rows laid out in a board's box, a pixel apart.
 use super::env::Env;
 use super::expand::{ExpandedRow, Item};
 use crate::layout::model::{OnSplit, RowSplit, Width};

@@ -1,4 +1,4 @@
-//! Kotlin ThemeTest's versions, colours, metadata and reserved names.
+//! A theme's versions, colours, metadata and reserved names.
 mod common;
 use common::{material_light, material_light_source, ok, problems, warnings, with_style};
 use youmo_scene::kt::{OMap, oget};

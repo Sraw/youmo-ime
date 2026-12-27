@@ -1,6 +1,5 @@
-//! The skin parts a hostile skin reaches first, as the Kotlin tests that call them directly have them (ProtoWireTest,
-//! SkinPartsTest, SkinIconsTest; SkinYaml, SkinJson, RimeCompose and SkinLayoutWriter are compared call by call in
-//! skin_corpus.rs), and the sizes a crafted file can make: each held to a time.
+//! The skin parts a hostile skin reaches first, called directly (yaml, json, rime_compose and layout_writer are called
+//! one by one in skin_corpus.rs), and the sizes a crafted file can make: each held to a time.
 #[path = "common/skins.rs"]
 mod skins;
 
@@ -371,17 +370,9 @@ fn wav(ms: i32, rate: i32, channels: i32) -> Vec<u8> {
     out
 }
 
-// SoundSamples.kt's [name], as tests/sound_file.rs reads it
 fn sample(name: &str) -> Vec<u8> {
-    let src = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../keyboard-scene/src/commonTest/kotlin/org/fcitx/fcitx5/android/scene/SoundSamples.kt"
-    ))
-    .expect("samples");
-    let at = src.find(&format!("val {name}: ByteArray = hex(")).expect(name);
-    let body = &src[at..at + src[at..].find("\n    )").expect("closed")];
-    let hex: String = body.split('"').skip(1).step_by(2).collect();
-    (0..hex.len() / 2).map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).expect("hex")).collect()
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../keyboard-scene/src/commonTest/data/sounds");
+    std::fs::read(format!("{dir}/{name}")).expect(name)
 }
 
 #[test]
@@ -399,8 +390,8 @@ fn sounds_as_a_theme_takes_them() {
     assert_eq!(le(24, 4) * sound_file::MAX_MS / 1000, (long.len() as i64 - 44) / le(32, 2));
     assert!(sound::convert("x.flac", &short).is_none());
     assert!(sound::convert("x.wav", &[0; 100]).is_none());
-    assert_eq!(Some("sound.ogg".to_string()), sound::convert("....ogg", &sample("VORBIS")).map(|s| s.0));
-    assert_eq!(Some("b.mp3".to_string()), sound::convert("A/B.mp3", &sample("MP3_PLAIN")).map(|s| s.0));
+    assert_eq!(Some("sound.ogg".to_string()), sound::convert("....ogg", &sample("vorbis.ogg")).map(|s| s.0));
+    assert_eq!(Some("b.mp3".to_string()), sound::convert("A/B.mp3", &sample("plain.mp3")).map(|s| s.0));
     assert!(sound::convert("x.ogg", &[0; 200]).is_none());
 }
 
@@ -437,7 +428,7 @@ fn same_fills_by_pixels_and_insets() {
     assert!(patch::same(Some(&a), Some(&a)), "one instance");
 }
 
-// SkinPartsTest.aiff: an AIFF of a click, [frames] of mono PCM at [rate]
+// an AIFF of a click, [frames] of mono PCM at [rate]
 fn aiff(form: &str, comp: &str, bits: i32, frames: i32, rate: i32) -> Vec<u8> {
     let data: Vec<u8> = (0..frames * bits / 8).map(|i| (i % 50) as u8).collect();
     let comm = if form == "AIFC" { 22 } else { 18 };
@@ -489,7 +480,7 @@ fn aiff_becomes_wav() {
     assert!(sound::aiff_to_wav(b"FORMxxxxWAVE").is_none());
 }
 
-// SkinPartsTest.eightBitSamplesAreMovedExactly: AIFF's 8-bit is signed, WAV's unsigned; a theme's is 16-bit
+// AIFF's 8-bit is signed, WAV's unsigned; a theme's is 16-bit
 #[test]
 fn eight_bit_samples_are_moved_exactly() {
     let signed: [i8; 7] = [-128, -127, -1, 0, 1, 126, 127];
@@ -773,7 +764,6 @@ fn a_resize_past_the_limit_is_refused() {
     Pixels::filled(1, 1, 0xFF336699u32 as i32).resized(100_000, 100_000);
 }
 
-// Kotlin's SkinPartsTest and SkinFormatsTest hold the same
 #[test]
 fn a_tall_strip_stretched_wide_goes_down_first() {
     let (dark, light) = (0xFF102030u32 as i32, 0xFFF0E0D0u32 as i32);

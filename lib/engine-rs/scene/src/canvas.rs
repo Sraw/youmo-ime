@@ -1,7 +1,7 @@
 //! A lone key cell's layout, as the settings draw one.
 use crate::layout::model::{Cell, Key, KeyAttrs, Layout, OnSplit, Part, Row, RowSplit};
 
-/// Kotlin `SceneKeyCell.KEY`: a cell's lone key, its row and layout.
+/// A cell's lone key, its row and layout.
 pub const KEY: &str = "key";
 
 /// Kotlin `SceneKeyCell.build`'s layout: the one key, of the cell's attributes.

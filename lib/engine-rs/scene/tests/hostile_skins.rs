@@ -1,5 +1,5 @@
 //! Skins and themes made to take the memory, the stack or minutes of whoever imports them: refused, or read as far as a
-//! real one goes. Kotlin's twins are in SkinHostileTest and XmlTest.
+//! real one goes.
 
 use std::rc::Rc;
 use youmo_scene::layout::check::Sources;
@@ -82,6 +82,7 @@ fn levels(v: &Y) -> usize {
     1 + under.unwrap_or(0)
 }
 
+// @Uat("ST-101")
 #[test]
 fn aliases_built_on_each_other_go_no_deeper_than_what_is_written_out() {
     let open = "[".repeat(60);
@@ -100,6 +101,7 @@ fn aliases_built_on_each_other_go_no_deeper_than_what_is_written_out() {
     assert_eq!(levels(&v), 4);
 }
 
+// @Uat("ST-101")
 #[test]
 fn references_put_together_past_what_yaml_reads_are_refused() {
     // each composed one at the bottom of the next: fifty-five levels a reference
@@ -129,6 +131,7 @@ fn a_keys_name_longer_than_any_real_one_is_no_keys() {
     }
 }
 
+// @Uat("ST-54")
 #[test]
 fn an_element_of_more_attributes_than_any_has_is_refused() {
     let of = |n: usize| format!("<a{}/>", (0..n).map(|i| format!(" xmlns:a{i}=\"u\"")).collect::<String>());
@@ -137,6 +140,7 @@ fn an_element_of_more_attributes_than_any_has_is_refused() {
     assert!(p[0].message.contains(&format!("over {MAX_ATTRIBUTES} attributes")), "{:.200}", p[0].message);
 }
 
+// @Uat("ST-54")
 #[test]
 fn a_theme_of_more_selectors_than_any_has_is_refused() {
     let of = |n: usize| {

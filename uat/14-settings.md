@@ -166,9 +166,9 @@
 ### ST-101 [P1] 主题：导入别的输入法的皮肤（百度 .bds），坏的皮肤说清原因
 - **前提**：B0-设置，**外观 → 大小与样式** 里 **跟随系统深色模式** 关掉；"下载"里有脚本现做的百度皮肤 `uat-skin.bds`（不放第三方皮肤：面板是蓝色，字母键是橙色的图，名字「UAT 皮肤」，作者 `uat`）和一个坏的 `uat-bad.ssf`（开头是搜狗加密皮肤的 `Skin` 头，后面是乱码）。
 - **操作**：**主题 → 新增主题** 选 `uat-skin.bds`，看确认框，点 **导入**；在主题列表里点它，回测试页看键盘，按住空格和一个字母看键；**大小与样式** 的 **键盘高度** 选 **紧凑** 再看，再改回 **标准**。**新增主题** 选脚本用同样的文件另打的 `uat-skin-mac.zip`（像 macOS 访达压缩一个文件夹那样：文件都在一个顶层文件夹里，带 `__MACOSX/` 和 `._` 开头的项），看到确认框后按返回。再 **新增主题** 选 `uat-bad.ssf`。
-- **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。（仅 JVM）皮肤和内置主题同名（「奶油」）：名字自动变成「奶油（皮肤）」再导入，再导入一次替换自己；`.theme` 文件照旧提示重名、不导入。
+- **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `a_zip_of_one_flex_made_by_finder_is_unpacked_like_any_other`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。（仅 JVM）皮肤和内置主题同名（「奶油」）：名字自动变成「奶油（皮肤）」再导入，再导入一次替换自己；`.theme` 文件照旧提示重名、不导入。
 - 另：环境变量 `UAT_SKINS=<目录>` 指向一批真皮肤（`.bds`、`.bdi`、`.ssf`、同文的 `.yaml`、FlorisBoard 的 `.flex`、装着它们的 `.zip`，不进仓库）时，每个都导入一次：收下的选用后截 26 键、九键、符号面板三张图，再删掉；拒绝的截下提示。图要人看，脚本只查导入成没成。
-- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。同名的皮肤：`ThemeSkinImportTest.aSkinNamedAsABuiltInThemeIsToldApart`、`themes/tests/import.rs` 的 `a_skin_of_a_built_ins_name_is_told_apart_and_a_theme_of_it_refused`。
+- **JVM**：故意做坏的皮肤由 Rust `hostile_skins.rs` 查：`pictures_past_what_a_look_may_hold_are_refused_as_too_big`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliases_built_on_each_other_go_no_deeper_than_what_is_written_out` 和 `references_put_together_past_what_yaml_reads_are_refused`（同文主题一层套一层，不闪退）、`every_case_converts_as_held`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`every_case_converts_as_held`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。同名的皮肤：`ThemeSkinImportTest.aSkinNamedAsABuiltInThemeIsToldApart`、`themes/tests/import.rs` 的 `a_skin_of_a_built_ins_name_is_told_apart_and_a_theme_of_it_refused`。
 - **iOS**：`youmo-themes` 的 `tests/import.rs`（同一份 Rust 转换，同文的转成主题，坏的、不支持的说清原因）、`ThemesTests.testTheSkinCodec`。
 
 ### ST-35 [P1] App 里不做主题：新增主题导入或去网页制作，长按看信息、导出或删除
@@ -199,13 +199,13 @@
 - **前提**：B0-设置，模拟器、debug 包，**跟随系统深色模式** 关；「下载」里有 `uat-shift060.theme`、`uat-shift060b.theme`（内置 Nord 改名，带 `uat/fixtures/theme-shift060/qwerty.xml`：0.6.0 内置的 26 键原文，⇧ 写 `when="!table"`，没有分词键；脚本 `push_shift060_pack` 打包）。
 - **操作**：导入 `uat-shift060`（确认框里 **一起导入** 去掉勾）并选用，测试页打 `xi` 看 ⇧ 那格。`adb shell run-as <包名> rm no_backup/theme-separator-added no_backup/theme-layouts-listed`、`am force-stop <包名>`（等于从 0.6.0 升级后第一次启动），看 **外观 → 布局**，再打 `xi`，点那格，再打 `an`，看编码行；换五笔打一个码、换英文打 `he`，看那格。再导入 `uat-shift060b`（**一起导入** 勾着），**外观 → 布局** 点「uat-shift060b · 旧 26 键」→ **用在…** 勾 **拼音**、点 **确定**（0.6.3 起主题带的布局要这样打开才进拼音的 **键盘**，勾上就换成它），打 `xi`。导出 `uat-shift060`，解开看 `layouts/qwerty.xml`。
 - **预期**：导入后打字时那格是「分词」：0.6.1 起主题带的 26 键不再顶替（061-custom-layout §11），画的是自带的。重启后包里的 26 键先改上分词，再放进 外观 → 布局（「uat-shift060 · 旧 26 键」），拼音、英文、码表换成用它（ST-175）；打字时那格是「分词」，编码 `xi'an`；五笔、英文时是 ⇧。后导入的 `uat-shift060b` 放进列表的那块照包里写的，没有分词键，拼音选它打字时那格仍是 ⇧，点了字母变大写。导出的文件里 ⇧ 是 `when="!table !composing"`，紧跟一行分词键（`when="composing !table"`），其余和原文一字不差。
-- **JVM**：`ThemeSeparatorMigrationTest`（改完的那块转成自己的布局时带着分词、改一次、`theme.xml` 时间不变、之后导入的不改、新装直接记下、存储不可写时不做、一个包出错其余照改、中途被杀下次接着改、启动中途出 Error 只多跑一次、不是 UTF-8 的不改、BOM 保留、连 BOM 改完超限的不改、App 不用的文件不改、导出带着改后的）；keyboard-scene `PackSeparatorTest`（0.6.0 的 26 键改完等于现在内置的、条件穷举、照抄的属性、各种写法、行条件、两个 ⇧（按键条件和按行条件）、包自己片段里的 ⇧ 不改、不改的情况、改完的检查）；设备上脚本 `st143` 查导入后、重启后、之后导入的三处和 `xi'an`，**五笔、英文时是 ⇧ 和导出那步手工看**（脚本不查）。
+- **JVM**：`ThemeSeparatorMigrationTest`（改完的那块转成自己的布局时带着分词、改一次、`theme.xml` 时间不变、之后导入的不改、新装直接记下、存储不可写时不做、一个包出错其余照改、中途被杀下次接着改、启动中途出 Error 只多跑一次、不是 UTF-8 的不改、BOM 保留、连 BOM 改完超限的不改、App 不用的文件不改、导出带着改后的）；Rust `pack_separator.rs`（0.6.0 的 26 键改完等于现在内置的、条件穷举、照抄的属性、各种写法、行条件、两个 ⇧（按键条件和按行条件）、包自己片段里的 ⇧ 不改、不改的情况、改完的检查）；设备上脚本 `st143` 查导入后、重启后、之后导入的三处和 `xi'an`，**五笔、英文时是 ⇧ 和导出那步手工看**（脚本不查）。
 
 ### ST-51 [P1] 键盘高度：紧凑
 - **前提**：B0-设置，**外观 → 大小与样式**；**按键 → 按键字符和快捷键** 里把 q 的下滑设成文字「你好」。
 - **操作**：**键盘高度** 先选"矮"，回测试页看；再选"紧凑"，看预览，再回测试页看全键盘、九键、14 键、五笔，横屏也看；**按键 → 滑动图标位置** 的上滑选"底部"再看；再选回"标准"。
 - **预期**：列表里"紧凑"在最前。选"矮"键盘只变矮、不重新生成；选"紧凑"预览和键盘都变矮，键上的字小一号，小字照样在 **滑动图标位置** 里上滑选的地方（默认右上；"底部"不放字母下面，改在右上、右下、左上、左下里第一个下滑图标没占的角；"不显示"仍然没有），快捷键照样画在左上角（下滑的默认）、小一号：q 右上 1、左上缩小的「你好」，下滑打出「你好」；退格右上清除、左上恢复（各在上滑、下滑的位置）。字没有被切掉，也不和键角的图标叠在一起（注音全键盘的 ㄌ 和剪刀图标分开）。悬浮时字取悬浮和紧凑中小的那个，悬浮、单手的窄键上字母和两角的标记也不叠（d 和 +、x 和剪刀），字母不挪、同一行在同一条基线上，让开的是标记（挪进角里、必要时缩小，图标不小于约 7 dp），还不够时字母整体略小一点；按 Shift 看大写也一样，字母大小一致；横屏也一样变矮、字小一号。键上下之间的缝比标准高度时窄（内置主题 3 dp 一边，和左右的一样宽），键比只是变矮时高一点（ST-95）。选回"标准"一切复原。
-- **JVM**：`CompactKeyboardUatTest`（字 0.9、底部在右上、右下、左上、左下里第一个空角（小字、快捷键一样）且都画出来、快捷键也画在左上、退格两个都画、只在进出紧凑时重新生成、预览跟着变、悬浮取小且每个字母和小字不相交、字母不动同行同基线同大小、小字挪进角里再缩小、大写时字母统一缩小，单手同样；横屏）；`ZhuyinShortcutsUatTest`（大千标准高度：符号一个都不挪，碰到符号的图标让进角里）；`AutoScaleTextViewTest`（`inkBounds` 与实际画出的像素差 2 px 内）；keyboard-scene `KeyMarkYieldTest`（字怎样让开角上的东西，字母键的小字怎样让开字母）；`KeyCapsTest`（设置里的键：小字在上滑图标位置选的角，底部在紧凑时取右上、右下、左上、左下里第一个空角）；`CompactKeyboardScreenshotTest`（每种键盘竖屏、横屏的截图，注音再加 360×740 小屏，全键盘加悬浮、单手（各加 Shift 大写）、深色、横屏分体）；设备上不跑。
+- **JVM**：`CompactKeyboardUatTest`（字 0.9、底部在右上、右下、左上、左下里第一个空角（小字、快捷键一样）且都画出来、快捷键也画在左上、退格两个都画、只在进出紧凑时重新生成、预览跟着变、悬浮取小且每个字母和小字不相交、字母不动同行同基线同大小、小字挪进角里再缩小、大写时字母统一缩小，单手同样；横屏）；`ZhuyinShortcutsUatTest`（大千标准高度：符号一个都不挪，碰到符号的图标让进角里）；`AutoScaleTextViewTest`（`inkBounds` 与实际画出的像素差 2 px 内）；Rust `key_mark_yield.rs`（字怎样让开角上的东西，字母键的小字怎样让开字母）；`KeyCapsTest`（设置里的键：小字在上滑图标位置选的角，底部在紧凑时取右上、右下、左上、左下里第一个空角）；`CompactKeyboardScreenshotTest`（每种键盘竖屏、横屏的截图，注音再加 360×740 小屏，全键盘加悬浮、单手（各加 Shift 大写）、深色、横屏分体）；设备上不跑。
 
 ### ST-11 [P1] 两侧边距、底部边距
 - **前提**：B0-设置，**大小与样式**。
@@ -253,7 +253,7 @@
 - **前提**：B0-设置；"下载"里放三个主题文件，都从 `web/theme-maker/test/testdata/` 来：`from-app-2.1.theme` 原样；`newer.theme` 是 `from-app.theme` 解开后把 `from-app.json` 里的 `"version":"3.0"` 改成 `"version":"9.0"`、改名 `newer.json` 再打包；`missing.theme` 是 `from-app.theme` 删掉 `from-app-portrait.png` 后再打包。
 - **操作**：**主题 → 新增主题** 依次导入 `newer.theme`、`missing.theme`、`from-app-2.1.theme`，每次看提示和主题列表。
 - **预期**：`newer.theme` 提示「这个主题是更新版本的幽默输入法做的（主题格式 9.0），更新输入法后才能用」，`missing.theme` 提示「主题缺少它用到的文件：from-app-portrait.png」，两次主题列表都不多出主题；`from-app-2.1.theme` 导入成功，列表里多一个「old」，选用后键盘照常画出它的图。
-- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；选择器太多、一个元素的属性太多、场景和状态乘起来太多的 `theme.xml` 由 keyboard-scene `XmlTest.aThemeOfMoreSelectorsThanAnyHasIsRefused`、`XmlTest.anElementOfMoreAttributesThanAnyHasIsRefused`、`BlankKeysTest.manySelectorsInManyScenesAndStatesAreRefusedBeforeTheyAreAsked` 查，都是马上拒绝；设备上不跑。
+- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；选择器太多、一个元素的属性太多、场景和状态乘起来太多的 `theme.xml` 由 Rust `a_theme_of_more_selectors_than_any_has_is_refused`、`an_element_of_more_attributes_than_any_has_is_refused`、`many_selectors_in_many_scenes_and_states_are_refused_before_they_are_asked` 查，都是马上拒绝；设备上不跑。
 
 ### ST-55 [P2] 已装的主题缺了图片或字体：不列出，提示一次
 - **前提**：B0-设置；"下载"里放 `web/theme-maker/test/testdata/from-app.theme`，**主题 → 新增主题** 导入它（列表里多一个主题）。
@@ -611,7 +611,7 @@
 - **前提**：B0-设置；**外观 → 大小与样式** 里 **跟随系统深色模式** 关掉。"下载"里有 `uat-layouts.theme`（脚本做）：内置 Nord 的 `theme.xml`（`lib/keyboard-scene/src/commonMain/themes/nord.xml`，`name` 改成 `uat-layouts`），`layouts/` 里四个文件：`qwerty.xml` 是自带 26 键把 `name` 改成「主题 26 键」、q 键的 `send` 改成 `commit:你好`；`k18.xml` 是自带 18 键把 `name` 改成「主题 18 键」；`nine.xml` 是自带九键把 `name` 改成「主题九键」、0 键换成同宽的空隙；`k14.xml` 只有 `<keyboard/>`（读不出）。
 - **操作**：**主题 → 新增主题** 选它，看确认框（**一起导入** 勾着），点 **导入**；在主题列表里点它。回测试页用拼音点 q；看 **输入法 → 拼音** 的 **键盘** 的选项。看 **外观 → 布局**，点「uat-layouts · 主题 26 键」卡片的 **用在…** 勾 **拼音**、点 **确定**，回测试页点 q。**输入法 → 拼音** 的 **键盘** 打开看选项。删掉这个主题和三张卡片，把手机转成横屏，再选它导入：在确认框里往下滚到 **一起导入**，取消勾选，点 **导入**。
 - **预期**：确认框写「这个主题带 3 个布局：uat-layouts · 主题 26 键、uat-layouts · 主题 18 键、uat-layouts · 主题九键，导入后在 外观 → 布局 里，要用时点它 → 用在…。」，下面有勾着的 **一起导入**；有一行「uat-layouts · 主题九键 缺键（在 外观 → 布局 里照样能用）：」，下面一行「· 没有数字键 0」（0.6.3 起主题包的布局和自己导入的一样，缺键只提醒）；另一行「不会使用的布局（读不出、缺键盘必需的键，或不是已有的键盘）：k14」；没有「此主题包含自定义布局」那一行（这几块不再顶替）。用这个主题时拼音仍是自带全键盘，点 q 是拼音的 q；**输入法 → 拼音** 的 **键盘**（和 ⋯ → 切键盘 同一份）里没有这三块（0.6.3 起要 **用在…** 打开）。布局页字母键盘段里有「uat-layouts · 主题 26 键」「uat-layouts · 主题 18 键」「uat-layouts · 主题九键」三张卡片（九键和自带的一样在字母键盘段），没有 k14 的。用在拼音上后点 q 框里是「你好」。键盘选项里没有「（主题：…）」，有「uat-layouts · 主题 26 键（自定义）」。确认框里还有一行「其中 1 个动作直接输入布局里写的文字。」（q 的 `commit:你好`）。同一个主题再导入一次（新版）时确认框写「替换已有的『uat-layouts · 主题 26 键』…」；那块之后改过的不写、不替换，新版另存为「…-2」（只在 JVM 上断言）。横屏时确认框能滚到 **一起导入**，勾选框整个显示、点得到（不被说明文字挤掉）；取消勾选后只导入主题，布局页没有这三张卡片。横屏这一段脚本不跑，JVM 上断言，设备上手工看。布局列表已满（100 块）时再导入带布局的主题，主题照样导入，提示「它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。」（只在 JVM 上断言）。
-- **JVM**：`ThemePackDialogsTest.whatIsUnderALongTextIsReachedOnALowScreen`（横屏低屏：长说明下面的 **一起导入** 滚得到、整个显示）、`ThemeLayoutsToListTest.onePackImportedUntickedIsRecordedNotListed`（不勾 **一起导入**：只记下，不放进列表）、`ThemePackLayoutsTest.theImportTellsTheLayoutsItWouldList`（确认框列出放进去的布局和其中写死文字的动作数、缺键的照样列并逐条写出缺什么、不合格的列为不用、包里的底排不算没用的片段）、`ThemeLayoutsToListTest.aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（从 0.6.0 升级或恢复它的备份时缺键的那块只放进列表、不换上去；缺字母的全键盘也一样，缺字母的 14/18 键 0.6.0 画的是它，照样换上：`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`、keyboard-scene `PackConvertTest.whatLacking060RefusedTheBoardForIsMarked`）、`ThemeLayoutsToListTest.anImportListsAloneOnceAndOneImportedAgainUpdatesTheSameLayout`（一起导入只放进列表不换选择、同一个包不重复放、再导入新版更新同一个布局、记录里每个包只留最新一行）、`ThemeLayoutsToListTest.aPackImportedAgainReplacesOnlyTheLayoutItMadeAsItIs`（确认框说替换哪块；用户改过的、别的主题撞上散列的、用户自己同 id 的都不覆盖，新版另存 `-2`）、`ThemeLayoutsToListTest.aListFullTakesNoNewOneThePackRecordedAllTheSame`（满了不放新的，确认框先说，导入后提示没有全部放进去）；ime-core `CustomLayoutFilesTest`（替换还是另存的判断、记录的读写和去重）；keyboard-scene `PackConvertTest`（怎么转：id、名字、based-on、抄片段、改不合规的键名（含 `<defaults>` 给的）、比 App 新的不转、0.6.0 数字键盘写上它能用的全部 pad、数写死文字的动作，JVM 和 JS 一样）；设备上走一遍导入、布局页、用在拼音上、点按。
+- **JVM**：`ThemePackDialogsTest.whatIsUnderALongTextIsReachedOnALowScreen`（横屏低屏：长说明下面的 **一起导入** 滚得到、整个显示）、`ThemeLayoutsToListTest.onePackImportedUntickedIsRecordedNotListed`（不勾 **一起导入**：只记下，不放进列表）、`ThemePackLayoutsTest.theImportTellsTheLayoutsItWouldList`（确认框列出放进去的布局和其中写死文字的动作数、缺键的照样列并逐条写出缺什么、不合格的列为不用、包里的底排不算没用的片段）、`ThemeLayoutsToListTest.aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（从 0.6.0 升级或恢复它的备份时缺键的那块只放进列表、不换上去；缺字母的全键盘也一样，缺字母的 14/18 键 0.6.0 画的是它，照样换上：`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`、Rust `what_lacking_060_refused_the_board_for_is_marked`）、`ThemeLayoutsToListTest.anImportListsAloneOnceAndOneImportedAgainUpdatesTheSameLayout`（一起导入只放进列表不换选择、同一个包不重复放、再导入新版更新同一个布局、记录里每个包只留最新一行）、`ThemeLayoutsToListTest.aPackImportedAgainReplacesOnlyTheLayoutItMadeAsItIs`（确认框说替换哪块；用户改过的、别的主题撞上散列的、用户自己同 id 的都不覆盖，新版另存 `-2`）、`ThemeLayoutsToListTest.aListFullTakesNoNewOneThePackRecordedAllTheSame`（满了不放新的，确认框先说，导入后提示没有全部放进去）；ime-core `CustomLayoutFilesTest`（替换还是另存的判断、记录的读写和去重）；Rust `pack_layouts.rs`（怎么转：id、名字、based-on、抄片段、改不合规的键名（含 `<defaults>` 给的）、比 App 新的不转、0.6.0 数字键盘写上它能用的全部 pad、数写死文字的动作，JVM 和 JS 一样）；设备上走一遍导入、布局页、用在拼音上、点按。
 
 ### ST-79 [P2] 主题包只给九键的回车键换图片，全键盘的回车键不变
 - **前提**：B0-设置，**跟随系统深色模式** 关掉；一个 4.0 主题包：按键样式 `@keyboard=nine */enter` 不显示字、给九键的回车键一张自己的图片，其他不改。
@@ -649,7 +649,7 @@
 - **前提**：三个 4.0 主题包，按键音分别是 `uat/fixtures/theme-sounds-icons/bad/` 的 `opus.ogg`（Opus）、`long.wav`（2 秒）、`wav-named.mp3`（WAV 内容、扩展名 `.mp3`）。
 - **操作**：逐个导入。
 - **预期**：都被拒绝，提示「主题的按键音不合格…」并说出原因，什么都不留下。
-- **JVM**：keyboard-scene `SoundFileTest.realOggs`（Opus 被拒）、`SoundFileTest.shared`（时长、扩展名和内容）；`ThemePackImportTest.aKeySoundNotTakenIsRefused`。
+- **JVM**：Rust `real_oggs`（Opus 被拒）、`shared`（时长、扩展名和内容）；`ThemePackImportTest.aKeySoundNotTakenIsRefused`。
 
 ### ST-89 [P1] 三种格式的按键音在 Android 10 上载入并放出（先 youmo29，再 API 34+）
 - **前提**：debug 版；按键音 **启用**，按键音音色 **跟随主题**；**跟随系统深色模式** 关掉。"下载"里有 `uat-sounds-icons.theme`：`uat/fixtures/theme-sounds-icons/` 的 `theme.xml`、四个 SVG 和五个声音打成的包（脚本的 `push_icons_pack(d, sounds=True)`；`short.mp3` 不放进去）。五个声音参数各不相同：`letter.wav` 16 位 44.1 kHz 单声道，`function.wav` 8 位 8 kHz 单声道，`space.ogg` Vorbis 48 kHz 双声道，`enter.ogg` Vorbis 8 kHz 单声道，`backspace.mp3` MPEG-1 44.1 kHz 双声道带 Xing。
@@ -661,13 +661,13 @@
 - **前提**：B0-设置；**跟随系统深色模式** 关掉；"下载"里有 `uat-sounds-icons.theme`，同 ST-89 但不带 `<sounds>` 和声音文件（脚本的 `push_icons_pack(d)`）。
 - **操作**：**主题 → 新增主题** 导入并选用它；在测试页 `#text` 看退格、Shift 和空格；在 `#long`（多行框，回车是换行）看回车；回 `#text` 依次按住退格、回车、Shift 看按下的样子和气泡（有气泡时）；脚本按住 Shift 片刻、松开后是单次，隔一秒再点一次回到未按，再隔一秒点一次又是单次，最后点回未按（两次点在长按时间内是双击，锁定）；脚本跑完后手工快速点两下 Shift 看锁定；长按回车打开键盘里画的菜单（只有 Emoji 一项）；在 `#search` 看回车和工具栏；`adb shell cmd uimode night yes` 把系统切到深色（**跟随系统深色模式** 仍关着：两版的主题包自己跟着系统换），在 `#long` 再看一遍，再 `cmd uimode night no`；最后长按这个主题 **删除**，回 `#text` 再看。
 - **预期**：退格是主题的 Material 风格退格（`viewBox="0 -960 960 960"`，画在键中间）；换行时的回车是主题的宽箭头，等比缩小居中（不被拉扁）；Shift 未按时是主题的箭头，下面一横是橙色、不跟 `icon-color` 变；Shift 单次、锁定和搜索框里的回车（主题没换这三个）是自带图标；空格上画着星，星中间半透明的红圆不跟 `icon-color` 变，按下时也不变色。按住退格、回车、Shift 时键上仍是主题的图标（有气泡时气泡上也是）；回车的菜单用主题的颜色画，里面的 Emoji 是自带图标（主题没换 `emoji`；内置布局的长按弹出和菜单里没有退格、回车、Shift，它们换不换由 JVM 查）；工具栏仍是自带图标。深色版同样（是这个主题的深色版，不是内置深色主题）。删掉主题后换回内置主题，四个键都是自带图标，空格上没有红色。
-- **JVM**：`PackIconsTest`（app）、`web/theme-maker/test/painter.test.mjs`（node：写死颜色的半透明路径、等比居中）、`SvgSubsetTest`、`IconPathTest`；模拟器上脚本只断言空格上星的红色（选用后有、删掉后没有），其余按上面的顺序截图给人看：未按、多行框的回车、按住三个键、松开 Shift 后的单次、再点的未按和单次、回车菜单、搜索框和工具栏、深色版、删掉后。
+- **JVM**：`PackIconsTest`（app）、`web/theme-maker/test/painter.test.mjs`（node：写死颜色的半透明路径、等比居中）、`svg_subset.rs`、`icon_path.rs`；模拟器上脚本只断言空格上星的红色（选用后有、删掉后没有），其余按上面的顺序截图给人看：未按、多行框的回车、按住三个键、松开 Shift 后的单次、再点的未按和单次、回车菜单、搜索框和工具栏、深色版、删掉后。
 
 ### ST-91 [P2] 坏的图标和声音导入被拒，各说出原因
 - **前提**：B0-设置；按 ST-89 的包改出几个包，每个只坏一处，坏的文件在 `uat/fixtures/theme-sounds-icons/bad/`：`big.wav`（超过 100 KB，约 113 KB）、`deep.wav`（24 位 PCM）、`junk-tail.mp3`（帧后面有不认识的数据）当某一类的声音；`no-fill.svg`（全部 `fill="none"`）、`zero-opacity.svg`（全部在 `opacity="0"` 的组里）当退格图标。（Opus、2 秒长、扩展名和内容不符的声音见 ST-88。）
 - **操作**：逐个导入。
 - **预期**：每个都被拒绝，什么都不留下；提示里说出原因：声音超过 100 KB、只收 8/16 位 PCM、文件尾有不认识的数据；图标没有要画的东西（每条路径都不填充、透明或只有移动）。
-- **JVM**：`SoundFileTest`、`SvgSubsetTest`（keyboard-scene）、`ThemePackImportTest`（app）。
+- **JVM**：`sound_file.rs`、`svg_subset.rs`（keyboard-scene）、`ThemePackImportTest`（app）。
 
 ### ST-92 [P2] 主题制作网页：换的图标画在预览上；按键音标签选文件、试听、提示
 - **不在 0.5.x 跑**：只在电脑浏览器上手工跑。
@@ -693,13 +693,13 @@
 - **前提**：B0-设置；**跟随系统深色模式** 关掉；"下载"里有制作页示例「薄荷（动效）」导出的 `.theme`（`web/theme-maker/examples/mint`，在制作页打开后导出）。
 - **操作**：**主题 → 新增主题** 导入它，点它；回测试页按住一个字母键再松开，看按键；再快速连打五个字母，看按键和气泡。回 **外观 → 大小与样式** 关掉 **键盘动效**，再按一次；打开 **键盘动效**、打开 **禁用动画**，再按一次；最后把两项改回去。
 - **预期**：动效开着时，按住的键缩小一点、往下沉一点，松开时按下的颜色渐渐褪去（约 160 毫秒）；快速连打时每个按下的键仍直接缩小、下沉（不渐变），气泡直接出现、消失，不淡入淡出。关掉 **键盘动效** 或打开 **禁用动画** 后，按下、松开都是直接变化，不缩放、不下沉、不渐隐；改回去后又有动效。
-- **JVM**：设置与动效的规则见 `KeyboardCanvasViewTest`、`MotionTest`（lib/keyboard-scene 的 `scene.MotionTest` 和 lib/ime-core 的 `input.motion.MotionTest`）；动效看的是画面，真机或模拟器上手工跑，不在自动跑里。
+- **JVM**：设置与动效的规则见 `KeyboardCanvasViewTest`、youmo-scene 的 `motion.rs`；动效看的是画面，真机或模拟器上手工跑，不在自动跑里。
 
 ### ST-74 [P1] 主题包自带字母分组的键盘上打拼音
 - **前提**：B0-设置；"下载"里有 0.6.0 的示例主题包「薄荷 17 键」（带自己的 `layouts/k18.xml`；0.6.1 起网页示例拆成「薄荷（动效）」主题和布局制作页的「17 键」，旧包留作测试数据 `lib/keyboard-scene/src/commonTest/data/mint-k17`，把 `theme.xml` 和 `layouts/k18.xml` 打成 zip 改名 `.theme`），导入（**一起导入** 勾着）并选用；**外观 → 布局** 点「薄荷 17 键 · 17 键」→ **用在…** 勾 **拼音**、点 **确定**，拼音就换成它（0.6.1 起主题带的 17 键放在 外观 → 布局 里，不再顶替 18 键；0.6.3 起要 **用在…** 打开才进拼音的 **键盘**）。
 - **操作**：回测试页按分组打 n i h a o（H 和 JK 并成了一个键），看候选；点「你好」。再打一次，长按候选「你好」选 **固定首位**；打开 **词库与短语 → 用户词库 → 固定的词** 看这一条。
 - **预期**：键盘是 17 键（H、JK 一个键）；长按 HJK 弹出的是 h、j、k（它转成了自己的键，不跟自带 18 键的 H 走），**外观 → 布局** 导入这块时的确认框和卡片信息里没有「g18/h 是 18 键的键」的提醒；「你好」在前三个候选里，点了上屏「你好」；固定的词里这一条标「拼音 自己的分组」，按键按这块布局的键组显示，不是自带 18 键的分组。
-- **JVM**：主题带的布局转成自己的布局见 `ThemeLayoutsToListTest`、keyboard-scene `PackConvertTest`（HJK 改名、长按 hjk：`aKeyOfTheAppsNameWithLettersOfItsOwnIsAKeyOfItsOwn`）；按布局的分组打拼音、学到的按键显示没有 JVM 测试，真机或模拟器上手工跑，不在自动跑里。
+- **JVM**：主题带的布局转成自己的布局见 `ThemeLayoutsToListTest`、Rust `pack_layouts.rs`（HJK 改名、长按 hjk：`a_key_of_the_apps_name_with_letters_of_its_own_is_a_key_of_its_own`）；按布局的分组打拼音、学到的按键显示没有 JVM 测试，真机或模拟器上手工跑，不在自动跑里。
 
 ### ST-67 [P0] 升级后键盘大小不变；新装和没改过的跟随主题
 - **前提**：两台（或先后两次）：A 装 0.5.x，**键盘高度** 选「很高」、**键盘底部边距** 选「贴底」，两侧边距不动；B 装 0.5.x 什么都不改。"下载"里有 0.6.0 的 APK。
@@ -776,7 +776,7 @@
 - **前提**：B0-设置。
 - **操作**：先回测试页看全键盘（标准高度）。**外观 → 大小与样式**：看 **按键样式** 里的几项；**键盘高度** 选「紧凑」，回测试页看全键盘；**输入法 → 拼音** 的 **键盘** 选「九键」，回测试页看；再选回「全键盘」。**大小与样式 → 按键样式**：**纵向间距** 选「宽松」，回测试页看；**横向间距** 选「宽松」，再看。
 - **预期**：**按键样式** 里有 **横向间距**、**纵向间距** 两项（没有一项叫 **按键间距** 的），默认「跟随主题」。标准高度时 w 和 s 两个键面之间的上下缝约 14 dp（一边 7 dp），q 和 w 之间的左右缝约 6 dp。紧凑时上下缝约 6 dp（缩到四成：一边 3 dp），左右缝不变，键面比上下缝不变时高（每个键约多 8 dp）；九键也一样，上下缝窄、键高。纵向选宽松后紧凑时上下缝约 8 dp（9 dp 的四成取整 4 dp 一边），左右不变；横向选宽松后左右缝约 10 dp，上下不变。
-- **JVM**：`KeySpacingMigrationTest`（0.5.2 的一项按键间距升级后两项都是那一档，恢复那时的备份一样）、`KeyStyleThemeTest.aChoiceIsOverTheThemeAndFollowingIsTheThemesOwn`（横向、纵向各盖自己那一半）、`ThemePrefsTest.theKeyStyleSectionIsItsFourAndALine`；keyboard-scene `LookThemeTest.atCompactTheRowsAreCloser`、`theCompactGapIsFortyPercentToTheNearestDp`；ime-core `KeyStyleChoiceTest.eachDirectionOfTheGapIsOverItsHalfOnly`；设备上量缝、截图（全键盘、九键）。
+- **JVM**：`KeySpacingMigrationTest`（0.5.2 的一项按键间距升级后两项都是那一档，恢复那时的备份一样）、`KeyStyleThemeTest.aChoiceIsOverTheThemeAndFollowingIsTheThemesOwn`（横向、纵向各盖自己那一半）、`ThemePrefsTest.theKeyStyleSectionIsItsFourAndALine`；Rust `at_compact_the_rows_are_closer`、`the_compact_gap_is_forty_percent_to_the_nearest_dp`；ime-core `KeyStyleChoiceTest.eachDirectionOfTheGapIsOverItsHalfOnly`；设备上量缝、截图（全键盘、九键）。
 
 ### ST-160 [P2] 纵向间距「很紧凑」：上下缝和横向紧凑一样窄
 - **前提**：B0-设置。
@@ -788,7 +788,7 @@
 - **前提**：B0-设置；主题选内置的 **国风·天青**。
 - **操作**：回测试页看全键盘；**外观 → 大小与样式 → 按键样式**：**横向间距** 选「宽松」、**纵向间距** 选「紧凑」，回测试页看全键盘（回车也看）；换成横屏再看；**键盘高度** 选「紧凑」再看；两项改回「跟随主题」再看；**按键圆角** 选「直角」再看，改回；**按键边框** 选「无边框」再看，改回。再换 **霓虹赛博**、**机械键帽**（纵向选「宽松」）、**多巴胺**（无边框）、一个导入的 `.theme` 包各做一遍。
 - **预期**：跟随主题时键缝是包里的（天青左右各 3 dp、上下各 5 dp，回车更大）；选了档后所有键（包括回车）左右各 5 dp、上下各 5 dp（横屏上下 3 dp，紧凑时上下 2 dp），和内置 Material 主题选同样档位时一样；改回跟随主题后回到包里的。直角时所有键都是直角；无边框时所有键（空格、回车、多巴胺上了色的那排字母键都在内）都没有键面、描边、阴影。机械键帽纵向宽松时键下面仍比上面多 2 dp。
-- **JVM**：设备脚本只跑天青、Material、多巴胺的竖屏标准高度，横屏、紧凑、霓虹赛博、机械键帽、导入的 `.theme` 包手工看（结果里列出）；`PackKeyStyleTest`（12 个内置包每种键在竖屏、横屏、紧凑下都取设置的那一档；无边框时每个包、每种形态的所有键都没有键面、描边、阴影、厚度；圆角）、keyboard-scene `KeyStyleOverTest`（按角色、按键名选的样式，样式先后，按下状态，无边框时转换皮肤的键面图片也去掉）；设备上截图对比。
+- **JVM**：设备脚本只跑天青、Material、多巴胺的竖屏标准高度，横屏、紧凑、霓虹赛博、机械键帽、导入的 `.theme` 包手工看（结果里列出）；`PackKeyStyleTest`（12 个内置包每种键在竖屏、横屏、紧凑下都取设置的那一档；无边框时每个包、每种形态的所有键都没有键面、描边、阴影、厚度；圆角）、Rust `sounds_key_style.rs`（按角色、按键名选的样式，样式先后，按下状态，无边框时转换皮肤的键面图片也去掉）；设备上截图对比。
 
 ### ST-105 [P1] 主题列表每张卡片下面有主题名
 - **前提**：B0-设置；导入过一个名字很长的 `.theme` 包。
@@ -859,7 +859,7 @@
 - **前提**：B0-设置，360 dp 宽（`wm density 480`），**按键 → 滑动图标位置** 的下滑选 **底部**，键盘高度 **紧凑**，单手开。
 - **操作**：**按键字符和快捷键** 选 **全键盘**，点 j，展开 **下滑** 卡片选文字，打「现在怎么样了」，等一下；点 **确定**，看页面键下面；再点 j 把文字改成「好」。手工再做一组（脚本不做）：关掉单手、键盘高度回 **标准**，**滑动方向** 勾上左、右，给 j 的左滑、右滑设命令「复制」「粘贴」，下滑设文字「现在怎么样了」；看下滑卡片的说明，再横屏回测试页看 j 键。
 - **预期**：下滑卡片最下面一行灰字说键上实际画成什么（如「画不下，键上显示为图标」，竖拿横拿不同时两个都说，如「竖拿显示为图标，横拿照常显示」）；页面键下面有「j 下滑：……」同一句；改成「好」后停一下那行字消失。回测试页 j 键上画的和说的一样，竖屏、横屏（转过来看）都一样；悬浮、九键（退格下滑设长文字）也一样。五笔「按键显示」选全部字根时，字母键的槽说「字根占了位置，键上不显示（滑动照常有效）」，不说「画不下」。手工那组：说明写的就是横屏时 j 上实际画的（左右的标记横屏时挪到角上，不算画不下）；j 上下滑文字整段画得出来时不出说明。
-- **JVM**：`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`（固定字宽的量具）、`theNoteNamesTheKeyboardThatDrawsTheWayWorst`、`theNoteSaysEachRungAndBothOrientations`、`SwipeFatesParityUatTest`（设置页算的和键盘画的一致：常规、单手、悬浮、横屏分体、九键退格；下滑关着或位置选「不显示」时不说）、`SwipeTextsDrawnTest.eachKeySaysHowItsSetWayIsDrawn`；设备上跑（截图）。
+- **JVM**：`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`（固定字宽的量具）、`theNoteNamesTheKeyboardThatDrawsTheWayWorst`、`theNoteSaysEachRungAndBothOrientations`、`SwipeFatesParityUatTest`（设置页算的和键盘画的一致：常规、单手、悬浮、横屏分体、九键退格；下滑关着或位置选「不显示」时不说）、`each_key_says_how_its_set_way_is_drawn`；设备上跑（截图）。
 - **iPhone**：`SwipeFatesTests`；一样的话，写在页面键下面和对话框那个方向的下面。
 
 ### ST-610 [P1] [共用] 鸿蒙、iPhone 的备份恢复后，乱序17、笔画的键不多出改动
@@ -1024,7 +1024,7 @@
 - **前提**：B0-注音全键盘；**外观 → 大小与样式** 的 **跟随系统深色模式** 关。一个主题包（Nord 改名 `uat-zhuyin-held`），带 `layouts/zhuyin.xml`：内置的注音全键盘，ㄅ（`shortcut="zyfull/1"`）上加了 `alt="!"` 和 `swipe-up="commit:ㄅㄅ"`（0.6.0 的包可以这样写）。
 - **操作**：先在测试页看 ㄅ 的键角、在 ㄅ 上向上滑；**外观 → 主题 → 新增主题 → 导入主题文件** 选这个包，看确认框，点 **导入**，点这个主题；回测试页看 ㄅ 的键角、在 ㄅ 上向上滑。
 - **预期**：确认框写「此主题包含自定义布局：zhuyin……」，另有一行「主题自带的布局里有 2 处长按、角标、滑动的写法不起作用：0.6.1 起主题只管样子，这些由 按键 → 按键字符和快捷键 管。」；能导入。换上后 ㄅ 的键角和上滑打出的跟换主题前一样（内置的），不画 `!`、不打 ㄅㄅ。
-- **JVM**：`ThemePackLayoutsTest.aPacksZhuyinKeysAreHeldAndSwipedAsTheAppsTheUsersFirstKept`（报告 3 处不起作用、`commit:` 只数换过之后的；键的上滑是内置的，键角和首选等于内置的，用户设过首选的键用用户的）、`ThemePackLayoutsTest.theImportTellsTheKeyboardsUsedAndTheirCommitsEvenOnesWrittenAsReferences`（确认框那一行）、keyboard-scene 的 `KeyDataTest`；设备上跑。
+- **JVM**：`ThemePackLayoutsTest.aPacksZhuyinKeysAreHeldAndSwipedAsTheAppsTheUsersFirstKept`（报告 3 处不起作用、`commit:` 只数换过之后的；键的上滑是内置的，键角和首选等于内置的，用户设过首选的键用用户的）、`ThemePackLayoutsTest.theImportTellsTheKeyboardsUsedAndTheirCommitsEvenOnesWrittenAsReferences`（确认框那一行）、keyboard-scene 的 `key_data_of.rs`；设备上跑。
 
 ### ST-147 [P1] 外观 → 布局：三段列出自带的布局，点卡片只在预览里换
 - **前提**：B0-设置；没导入过布局。
@@ -1121,27 +1121,27 @@
 - **前提**：B0-设置；网页布局编辑器从 26 键新建，把字母键合并成 18 键那样的分组，保存（文件里写 `based-on="qwerty"`、`family="grouped"`），导入手机，用在拼音上；主题里全键盘和 18 键的键样式不同。
 - **操作**：在网页上看预览的键样式、角标；导入时看确认框；到测试页用拼音看键、长按一个字母分组键；看 **外观 → 布局** 这张卡片的预览。
 - **预期**：手机上的键样式、角标、长按候选是全键盘（`qwerty`）的，和网页预览一致，不是 18 键的；只有跟键形有关的默认（分组键的键角、18 键 L 键的 `:`）按 18 键（它自己那一族）；确认框和网页检查里「… 是…的键，这里写的长按、角标、滑动不起作用」写的是全键盘；卡片预览和键盘画的一样。手机画不出它时退回 18 键（它自己那一族的底稿），不画带死分组键的全键盘。
-- **JVM**：`CustomKeyboardTest.oneBasedOnABoardOfAnotherFamilyFallsBackToItsOwnFamilys`（样式和角标取 qwerty 的，键形默认（键角、18 键 L 的 `:`）取 k18 的，画不出时退回 k18）、`LayoutListFragmentTest.aCardBasedOnAnotherFamilysBoardIsPreviewedAsTheKeyboardDrawsIt`（卡片预览）、keyboard-scene `LayoutCheckTest.aGroupedLayoutOnTheTwentySixKeysIsHeldToTheEighteenButToldOfItsOwnBase`（「是全键盘的键」）；网页那半是 node 测试 `web/theme-maker/test/engine.test.mjs`（a grouped layout on the 26 keys…；不在 `uat.py jvm` 读的结果里）；设备上不跑。
+- **JVM**：`CustomKeyboardTest.oneBasedOnABoardOfAnotherFamilyFallsBackToItsOwnFamilys`（样式和角标取 qwerty 的，键形默认（键角、18 键 L 的 `:`）取 k18 的，画不出时退回 k18）、`LayoutListFragmentTest.aCardBasedOnAnotherFamilysBoardIsPreviewedAsTheKeyboardDrawsIt`（卡片预览）、Rust `a_grouped_layout_on_the_twenty_six_keys_is_held_to_the_eighteen_but_told_of_its_own_base`（「是全键盘的键」）；网页那半是 node 测试 `web/theme-maker/test/engine.test.mjs`（a grouped layout on the 26 keys…；不在 `uat.py jvm` 读的结果里）；设备上不跑。
 
 ### ST-350 [P1] 从注音大千改的布局：导入后用在拼音，按注音打
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-zhuyin-1.0.layout`（从注音大千改来，ㄅ 和 ㄆ 对调）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**；问「现在就用在 拼音 上吗？」时点 **用**；看卡片在哪一段、下面写什么；到测试页用拼音看键盘第一行，点第一行最左边的键，再点回车；看 **输入法 → 拼音 → 键盘**。
 - **预期**：确认框写「导入布局 UAT 注音？」和「能用在：拼音的键盘」；只问拼音（双拼、英文、码表用不了注音布局）。卡片在 **字母键盘** 段，下面写「用在：拼音」。拼音的键盘是导入的注音布局：第一行最左边是 ㄆ（App 的注音大千那里是 ㄅ），点了码行是 ㄆ，回车把 ㄆ 原样上屏，框里是「ㄆ」；拼音的 **键盘** 写「UAT 注音（自定义）」。
-- **JVM**：`CustomKeyboardTest.aZhuyinLayoutIsDrawnOnTheZhuyinKeyboards`（注音大千、注音九键改的画在 App 注音键盘的位置，键按键上的符号打）、`ZhuyinLayoutCheckTest.aZhuyinBoardIsTypedByPinyinAndLacksItsSymbols`（缺了注音符号、声调时提醒，要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎的码行）。
+- **JVM**：`CustomKeyboardTest.aZhuyinLayoutIsDrawnOnTheZhuyinKeyboards`（注音大千、注音九键改的画在 App 注音键盘的位置，键按键上的符号打）、`a_zhuyin_board_is_typed_by_pinyin_and_lacks_its_symbols`（缺了注音符号、声调时提醒，要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎的码行）。
 - **设备**：模拟器。
 
 ### ST-360 [P1] 从乱序17 改的布局：方案是乱序17 时用在双拼，按它打；换方案时等着
 - **前提**：B0-双拼，没导入过布局；**输入法 → 双拼** 的 **方案** 是"乱序17"；「下载」里有 `uat/fixtures/layouts/uat-luan17-1.0.layout`（从乱序17 改来，第一行头两个键 HP 和 Sh 对调）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**；问「现在就用在 双拼 上吗？」时点 **用**；看卡片在哪一段、下面写什么；到测试页用双拼看第一行头两个键，打 `njhb`；看 **输入法 → 双拼 → 键盘**；把 **方案** 改成"小鹤"，回测试页看键盘；再改回"乱序17"看键盘。
 - **预期**：确认框写「导入布局 UAT 乱序17？」和「能用在：双拼的键盘」。卡片在 **字母键盘** 段，下面写「用在：双拼」。双拼的键盘是导入的布局：第一行最左边是 Sh、第二个是 HP（App 的乱序17 是 HP、Sh）；`njhb` 首选「你好」。双拼的 **键盘** 一行出现，写「UAT 乱序17（自定义）」，选项是「乱序17」和它。改成小鹤：键盘是 26 键；改回乱序17：又是导入的布局（Sh 在最左）。方案不是乱序17 时导入，不问用在哪里，提示「双拼方案是乱序17 时才能用「UAT 乱序17」」。
-- **JVM**：`CustomKeyboardTest.aLuan17LayoutIsDrawnOnLuan17sBoard`（画在乱序17 的位置，别的方案下是全键盘）、`InputMethodSettingsScreenTest.aLuan17LayoutIsChosenUnderLuan17`（键盘一行的选项，换方案时选择留着）、keyboard-scene `Luan17LayoutCheckTest`（只给双拼、缺键提醒、要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎）。
+- **JVM**：`CustomKeyboardTest.aLuan17LayoutIsDrawnOnLuan17sBoard`（画在乱序17 的位置，别的方案下是全键盘）、`InputMethodSettingsScreenTest.aLuan17LayoutIsChosenUnderLuan17`（键盘一行的选项，换方案时选择留着）、Rust `layout_check.rs`（只给双拼、缺键提醒、要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎）。
 - **设备**：模拟器。
 
 ### ST-170 [P1] 导入数字键盘布局并用上：各种数字框都用它
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-1.0.layout`（1 键上写「壹」，打出的仍是 1；`pads="full phone"`，0.7.0 的写法，`phone` 算作 `full`）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，看确认框，点 **导入**；问「现在就用作数字键盘吗？」时点 **用**；看卡片；到测试页普通框点 **123**，点「壹」；再到电话框、数字框，输入测试台的日期框看数字键盘。
 - **预期**：确认框写「能用在：数字键盘」。导入后问「现在就用作数字键盘吗？」（不问用在哪些输入法），点 **用** 后提示「数字键盘现在用「UAT 数字」」，「UAT 数字」卡片在数字键盘段，下写「用在：数字键盘」。普通框点 123 出的数字键盘 1 键写「壹」，点了打出 1；电话框、数字框、日期框（各种数字框都用 123 那块，0.7.1 起电话、日期框也是）的数字键盘也是它，1 键写「壹」。
-- **JVM**：`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`、`CustomPanelTest.aNumberBoardIsMadeOnceForEveryField`、`CustomPanelTest.aBoardImportedForTheMergedPadsIsTheFullOnes`、keyboard-scene `NumberPadsTest.anOlderCopyWithTheMergedPadsConditionsIsLaidOutAsTheAppsPad`、`KeyboardNamesTest`、`LayoutImportTest.theUatsPanelLayoutsAreTakenWithNoWarning`、`PanelLayoutsTest`。
+- **JVM**：`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`、`CustomPanelTest.aNumberBoardIsMadeOnceForEveryField`、`CustomPanelTest.aBoardImportedForTheMergedPadsIsTheFullOnes`、Rust `an_older_copy_with_the_merged_pads_conditions_is_laid_out_as_the_apps_pad`、`KeyboardNamesTest`、`LayoutImportTest.theUatsPanelLayoutsAreTakenWithNoWarning`、`PanelLayoutsTest`。
 
 ### ST-171 [P1] 点卡片「数字键盘用这个」：换回内置的、再换上
 - **前提**：B0-设置；导入了 `uat-number-1.0.layout`，导入后点了 **先不用**。
@@ -1172,13 +1172,13 @@
   1. 确认框有两条提醒「没有数字键 0」「缺 ;、,、. 键，二笔不能用」，没有错误；导入后键盘就是这块：右列没有 0，回车占两行。64426 的候选第一个是「你好」，点了上屏；点回车下半换行；123 的数字键盘有 0，打得出 0。
   2. 确认框提醒「没有字母 m（密码框里也用这块键盘）」「缺 M 键，码表不能用」；键盘画的是这块 17 键（第 3 行 M 的地方空着），不是自带的 18 键；「你好」在前三个候选里。
   3. 确认框只提醒「没有符号格子的位置：没有符号可选」；面板上分类栏在，格子那块空着，什么都不盖在键上；⌫ 删掉一个字，「回去」回到字母键盘。
-- **JVM**：`LayoutImportTest.theUatsLayoutsLackingKeysAreTakenAndTold`（三个文件导入、各只提醒少了什么）、`LayoutLacksTest.theNineKeysWithNoZeroAreTakenWithOneWarning`、`LayoutLacksTest.whatABoardLacksIsToldOnceAndTaken`、`CustomKeyboardTest.oneLackingKeysIsDrawnAsItIs`、`GroupedKeyboardOwnGroupsTest.theSampleLackingALetterIsDrawnAsItIs`、`CustomPanelTest.aPanelWithoutTheGridHidesItAndItsKeysAreTapped`。
+- **JVM**：`LayoutImportTest.theUatsLayoutsLackingKeysAreTakenAndTold`（三个文件导入、各只提醒少了什么）、`the_nine_keys_with_no_zero_are_taken_with_one_warning`、`what_a_board_lacks_is_told_once_and_taken`、`CustomKeyboardTest.oneLackingKeysIsDrawnAsItIs`、`GroupedKeyboardOwnGroupsTest.theSampleLackingALetterIsDrawnAsItIs`、`CustomPanelTest.aPanelWithoutTheGridHidesItAndItsKeysAreTapped`。
 
 ### ST-175 [P1] 升级到 0.6.1：正在用的主题带的 18 键放进 外观 → 布局，拼音换成它，看到的不变，提示一次
 - **前提**：B0-设置，模拟器、debug 包，**跟随系统深色模式** 关；「下载」里有 0.6.0 的示例主题包「薄荷 17 键」（同 ST-74，脚本用 `lib/keyboard-scene/src/commonTest/data/mint-k17` 打包成 `uat-mint.theme`）；**输入法 → 拼音** 的 **键盘** 选「18 键」。
 - **操作**：导入它（**一起导入** 去掉勾）并选用；`adb shell run-as <包名> rm no_backup/theme-layouts-listed`、`am force-stop <包名>`（等于从 0.6.0 升级后第一次启动）；看 **外观 → 布局**、**输入法 → 拼音 → 键盘**；到测试页点「普通文本」框看键盘上方；用拼音按 17 键的分组打 n i h a o。再 `am force-stop` 一次，回测试页。
 - **预期**：第一次弹出键盘时提示「主题「uat-mint」带的17 键已放进 外观 → 布局，拼音正在用」，停约 4 秒，只这一次（再重启不再提示）。转换在后台，启动不卡；转完前弹出的键盘先是自带的 18 键，转完自己换成 17 键（布局页等转换和换选择都做完才列出，脚本在这之后才看选择和键盘）。主题带数字键盘时，数字键盘的选择同时换上，但要到下一次开始打字才用它（L5），第一次弹出的数字键盘可能还是自带的。转换中途应用被关，下次启动接着做（最多 3 次）。布局页有「uat-mint · 17 键」，卡片下写「用在：拼音」；拼音的 **键盘** 是「uat-mint · 17 键（自定义）」，键盘是 17 键（H、JK 一个键），和 0.6.0 用这个主题时一样，「你好」在前三个候选里。双拼选着 18 键时不换（17 键的分组双拼打不了，0.6.0 里双拼画的也是自带的 18 键；只在 JVM 上断言）。主题的那块缺 ⌫、回车、地球键或数字（比如 17 键少了 ⌫，0.6.0 不用它、画的是自带的）时只放进列表，拼音仍是「18 键」，不提示；只缺 ⇧ 的 26 键 0.6.0 照用，英文照样换上（只在 JVM 上断言）。缺字母的 26 键（比如删掉了 `q` 键，0.6.0 读不出那块、画的是自带的）也只放进列表、不换上、不提示；缺字母的 14 键、18 键 0.6.0 画的是它，照样换上（只在 JVM 上断言）。
-- **JVM**：`ThemeLayoutsToListTest.atTheFirstStartThePacksBoardsAreListedAndThoseChosenSwitchedOnce`（放进列表、拼音英文码表换上、双拼不换、没在用的主题只放进列表、提示的字、只一次）、`aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（缺 ⌫ 的那块只放进列表、不换、不提示；只缺 ⇧ 的照样换）、`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`（缺字母的 26 键只放进列表、不换；按 keyboard-scene `PackConvertTest.whatLacking060RefusedTheBoardForIsMarked` 标出的 0.6.0 拒收的那块，缺字母的 14/18 键不算）、`ThemeLayoutsToListTest.aStartThatEndedInTheMiddleIsTriedAgainThreeTimesAtMost`（启动中途被杀，下次接着做并换上；第 3 次还没做完就放弃）、`aStartCountsItsTry`、`theStartListsOffTheMainThreadAndSwitchesOnItAfter`（后台转换、之后主线程换上；之间什么都没换、键名设置没拷、导入只等转换、这期间恢复记下的留给下次）、`aStartKilledBetweenItsListingAndItsSwitchSwitchesAtTheNext`（转完、换之前被杀，标记都没写，下次按记录的 id 换上）、`theSwitchIsPlannedOnTheSettingsAsItIsMade`（换时按当时的设置算）、`aPanelSetToALayoutGoneCountsAsNone`（数字键盘选的布局已删，按没选算）、`KotlinHostTest.theThemeLayoutsChosenAreToldOnce`（提示看到为止、只一次）、`EngineNoticesTest.newsUntilSeenSaysTheTimeItAsks`；ime-core `ThemeLayoutSwitchTest`（每个输入法换不换：显示的那块、双拼的分组、微软双拼没有 14 键、码表要额外键、数字和符号）；设备上走一遍重启、提示、布局页和打字。
+- **JVM**：`ThemeLayoutsToListTest.atTheFirstStartThePacksBoardsAreListedAndThoseChosenSwitchedOnce`（放进列表、拼音英文码表换上、双拼不换、没在用的主题只放进列表、提示的字、只一次）、`aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（缺 ⌫ 的那块只放进列表、不换、不提示；只缺 ⇧ 的照样换）、`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`（缺字母的 26 键只放进列表、不换；按 Rust `what_lacking_060_refused_the_board_for_is_marked` 标出的 0.6.0 拒收的那块，缺字母的 14/18 键不算）、`ThemeLayoutsToListTest.aStartThatEndedInTheMiddleIsTriedAgainThreeTimesAtMost`（启动中途被杀，下次接着做并换上；第 3 次还没做完就放弃）、`aStartCountsItsTry`、`theStartListsOffTheMainThreadAndSwitchesOnItAfter`（后台转换、之后主线程换上；之间什么都没换、键名设置没拷、导入只等转换、这期间恢复记下的留给下次）、`aStartKilledBetweenItsListingAndItsSwitchSwitchesAtTheNext`（转完、换之前被杀，标记都没写，下次按记录的 id 换上）、`theSwitchIsPlannedOnTheSettingsAsItIsMade`（换时按当时的设置算）、`aPanelSetToALayoutGoneCountsAsNone`（数字键盘选的布局已删，按没选算）、`KotlinHostTest.theThemeLayoutsChosenAreToldOnce`（提示看到为止、只一次）、`EngineNoticesTest.newsUntilSeenSaysTheTimeItAsks`；ime-core `ThemeLayoutSwitchTest`（每个输入法换不换：显示的那块、双拼的分组、微软双拼没有 14 键、码表要额外键、数字和符号）；设备上走一遍重启、提示、布局页和打字。
 
 ### ST-193 [P2] 升级时主题带的 18 键改了键名：在旧键上设的长按关闭、上滑跟着新键走
 - **前提**：同 ST-175（0.6.0 的「薄荷 17 键」导入并选用、拼音的 **键盘** 是「18 键」），升级前先在 **按键 → 按键字符和快捷键** 的 18 键里：点 H，把 **长按菜单** 关掉，**上滑** 选「文字」填 `嗨`，确定；点 JK，把长按列表删到只剩 k，确定。
@@ -1196,32 +1196,32 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有 `web/theme-maker/examples/layouts/k17.layout`（网页键盘布局页「从示例开始」的 17 键原文件）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，看确认框，点 **导入**；在「现在就用在」里勾 **拼音**，点 **确定**；到测试页用拼音看键盘；点 **HJK**、再点 **A**，看候选；点空格。
 - **预期**：确认框「导入布局 17 键？」，能用在拼音、双拼的键盘，没有要注意的地方。「现在就用在」里有拼音和双拼。拼音的键盘第二行是 A、SD、FG、HJK、L 五个键（没有单独的 H、JK），第一、三行和 18 键一样；点 HJK、A 后预编辑是 ha、ja、ka 里的一个，有中文候选，空格上屏一个汉字。
-- **JVM**：`ExampleLayoutsTest.eachChecksCleanWhereItSaysItIsUsed`、`ExampleLayoutsTest.eachDrawnInEveryFormAsHeld`（keyboard-scene，JVM 和 JS）、`GroupedKeyboardOwnGroupsTest`（自己分组的键盘把组告诉引擎）；网页：`test/layout-maker.test.mjs`（17 键的结构、从示例新建）。
+- **JVM**：`each_checks_clean_where_it_says_it_is_used`、`each_drawn_in_every_form_as_held`（keyboard-scene，JVM 和 JS）、`GroupedKeyboardOwnGroupsTest`（自己分组的键盘把组告诉引擎）；网页：`test/layout-maker.test.mjs`（17 键的结构、从示例新建）。
 
 ### ST-178 [P1] 网页示例「AZERTY」：拼音、英文都用它
 - **前提**：B0-设置，没导入过布局；「下载」里有 `web/theme-maker/examples/layouts/azerty.layout`。
 - **操作**：导入它，「现在就用在」里勾 **拼音**、**英文**，点 **确定**；到测试页用拼音看键盘，点 N、I，看候选，点空格；切到英文，点 A、Z、N 后面的 **'**。
 - **预期**：「现在就用在」列出拼音、双拼、英文、五笔等码表。键盘第一行从左是 A Z E R T Y U I O P，第二行 Q S D F G H J K L M，第三行 W X C V B N 后面一个 **'**。拼音点 N、I 有中文候选，空格上屏汉字；英文打出 `az'`。
-- **JVM**：`ExampleLayoutsTest.eachChecksCleanWhereItSaysItIsUsed`（拼音、双拼、英文、码表都能用，没有警告）、`ExampleLayoutsTest.eachDrawnInEveryFormAsHeld`（分体时第三行分成两半不缩小）；网页：`test/layout-maker.test.mjs`（AZERTY 的行，双拼、码表时出 `;` `*`）。
+- **JVM**：`each_checks_clean_where_it_says_it_is_used`（拼音、双拼、英文、码表都能用，没有警告）、`each_drawn_in_every_form_as_held`（分体时第三行分成两半不缩小）；网页：`test/layout-maker.test.mjs`（AZERTY 的行，双拼、码表时出 `;` `*`）。
 
 ### ST-179 [P1] 网页示例「大按键数字键盘」：123、小数框、电话框都用它
 - **前提**：B0-设置，没导入过布局；「下载」里有 `web/theme-maker/examples/layouts/big-number.layout`（不写 `pads=`：123 和各种数字框）。
 - **操作**：导入它，看确认框，问「现在就用作数字键盘吗？」时点 **用**；到测试页普通框点 **123**，看键盘，点 1、2、⌫、5；再到小数框（`#decimal`）、电话框看数字键盘。
 - **预期**：确认框写「能用在：数字键盘」。卡片下写「用在：数字键盘」。123 打开的是它：一行四个键（1 2 3 ⌫），回车竖着占两行，左下是 **符**、**返回**，没有 `=`、`,`；点 1、2、⌫、5 打出 15。小数框也是它，6 右边是 `.` 和 `-`；电话框也是它（0.7.1 起，回车占两行）。
-- **JVM**：`ExampleLayoutsTest.eachChecksCleanWhereItSaysItIsUsed`、`ExampleLayoutsTest.eachDrawnInEveryFormAsHeld`（每种输入框各画一次）、`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`；网页：`test/layout-maker.test.mjs`（大按键数字键盘的几何和 pads）。
+- **JVM**：`each_checks_clean_where_it_says_it_is_used`、`each_drawn_in_every_form_as_held`（每种输入框各画一次）、`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`；网页：`test/layout-maker.test.mjs`（大按键数字键盘的几何和 pads）。
 
 ### ST-180 [P2] 导入分体时分不成两半的布局：确认框警告这一行会整行缩小
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-split-1.0.layout`（26 键，`on-split="split"`，第一行 Q、W 写 `split="after"`，`split="halves"` 的这一行只剩 8 个键可分）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，看确认框；点 **导入**，问「现在就用在」时点 **先不用**。
 - **预期**：确认框标题「导入布局 UAT 分体？」，能导入（不是错误），「注意：」下面一条「分体时这一行在「360dp」有 8 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小」（台湾正体同义）。导入后列表里有「UAT 分体」。网页键盘布局页打开这个文件，「问题」里同样有这条警告。
-- **JVM**：keyboard-scene `ScaledRowsTest.aSplitRowThatCannotBeHalvedIsTold`（JVM 和 JS：几个键、哪一行、只在分体的键盘、`split="after"` 不算、主题包的布局也警告）、engine-binding `LayoutImportTest.theUatsSplitRowThatCannotBeHalvedIsTakenWithAWarning`（这个文件的判定）、app `LayoutTextsTest`（每个检查结果都有说法）；网页 `test/layout-maker.test.mjs`（每个检查结果都有说法）。
+- **JVM**：Rust `a_split_row_that_cannot_be_halved_is_told`（JVM 和 JS：几个键、哪一行、只在分体的键盘、`split="after"` 不算、主题包的布局也警告）、engine-binding `LayoutImportTest.theUatsSplitRowThatCannotBeHalvedIsTakenWithAWarning`（这个文件的判定）、app `LayoutTextsTest`（每个检查结果都有说法）；网页 `test/layout-maker.test.mjs`（每个检查结果都有说法）。
 
 ### ST-185 [P1] 按键字符和快捷键：正在用的布局多一张卡片，同名键写「共用」
 <!-- 061-custom-layout §9 (L6) -->
 - **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：文件里上滑写「哈哈」，长按写「嘿」，都不起作用）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；**按键 → 按键字符和快捷键**，看顶上的卡片；点「UAT 键名」；看 `WE`、`HJK`、`哈` 三个键；点 `WE`，看对话框顶上，取消；点 `哈`，看长按菜单和上滑。
 - **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单是空的，上滑是默认的「长按首选」，不是文件里的「哈哈」；`HJK` 的长按菜单是 h、j、k。
-- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
+- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`key_data_of.rs`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
 
 ### ST-186 [P2] 按键字符和快捷键：导入了没用的布局没有卡片
 - **前提**：B0-设置；「下载」里有 `uat-names.layout`。
@@ -1239,7 +1239,7 @@
 - **前提**：B0-设置；「下载」里有 `uat-names.layout`（它的 `WE` 用 18 键的名字 `g18/we`，又写了下滑「我们」；`哈` 写了上滑「哈哈」和长按「嘿」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；到测试页用拼音在 `WE` 上下滑。
 - **预期**：确认框能导入，要注意的地方里写「长按和滑动请在 App 里设：2 个键上写的不起作用」，会直接打出的文字只有「哈」。导入后 `WE` 下滑做的是 18 键 `WE` 的下滑（默认是快捷键），不打出「我们」；`哈` 上滑、长按都不打出别的。
-- **JVM**：`LayoutImportTest.theUatsLayoutOfNamesIsTakenItsHeldKeyTold`、`LayoutCheckTest.whatAFileWritesHeldOrSwipedIsToldOnce`、`LayoutTextsTest`；用了自带键名又写了不同分组字母的另提醒「……长按跟它走，不按这里写的字母……」：`LayoutCheckTest.aKeyOfTheAppsNameIsTheAppsKeyEachToldAndPopupsToo`。
+- **JVM**：`LayoutImportTest.theUatsLayoutOfNamesIsTakenItsHeldKeyTold`、`what_a_file_writes_held_or_swiped_is_told_once`、`LayoutTextsTest`；用了自带键名又写了不同分组字母的另提醒「……长按跟它走，不按这里写的字母……」：`a_key_of_the_apps_name_is_the_apps_key_each_told_and_popups_too`。
 
 ### ST-189 [P1] 键盘布局网页：从 18 键新建，合并 H 和 JK，导入 App 后能打
 - **前提**：电脑浏览器打开键盘布局页（Pages 站点的 https://sraw.github.io/youmo-ime/theme-maker/layout/，或照 ST-56 组装后的 `web/theme-maker/build/layout/index.html`）；手机上 B0-设置。
@@ -1295,7 +1295,7 @@
   - Shift 一次、锁定各是各的图；锁定时按住 Shift 仍是锁定那张，不闪出没上档时的按下图（按下图只在没上档时用；单次时按住也一样，只在 JVM 上断言：设备上按住超过长按时间就锁定了）；
   - 换行的回车是皮肤的那张；搜索框里是 App 自带的搜索图标（百度皮肤「搜索」那张这一版不转，主题只有 `enter` 这一张，别的动作照旧画自带的）；
   - 信息里主题格式那一行写需要 0.6.3。
-- **JVM**：`SkinImportUatTest.rasterIconsAndThePressedIconAreTheSkins`（五个图标各是皮肤那张图的颜色、退格按下用 `content` 换成 `backspace-pressed`、`min-app="0.6.3"`）、keyboard-scene `SkinThemeFeaturesTest.aShiftsPressedPictureIsOnlyTheUnshiftedOnes`（Shift 有按下图时另写 `:shifted:pressed`、`:locked:pressed` 用单次、锁定的图）；设备上留作冒烟（`14-settings.py` 截图量退格、Shift、回车上皮肤图标的颜色，第一次按住退格量按下那张的颜色，锁定时按住 Shift 量锁定那张的颜色，信息里有 0.6.3）。
+- **JVM**：`SkinImportUatTest.rasterIconsAndThePressedIconAreTheSkins`（五个图标各是皮肤那张图的颜色、退格按下用 `content` 换成 `backspace-pressed`、`min-app="0.6.3"`）、Rust `shifts_pressed_picture_is_only_the_unshifted_ones`（Shift 有按下图时另写 `:shifted:pressed`、`:locked:pressed` 用单次、锁定的图）；设备上留作冒烟（`14-settings.py` 截图量退格、Shift、回车上皮肤图标的颜色，第一次按住退格量按下那张的颜色，锁定时按住 Shift 量锁定那张的颜色，信息里有 0.6.3）。
 
 ### ST-202 [P2] 工具栏、候选栏的位图图标
 - **前提**：脚本现做的 `uat-skin-toolbar.bdi`：带 3 张能对上的工具栏图（表情、剪贴板、设置）和 1 张对不上的（「搜索」），每张都有 `Select` 版。
@@ -1315,10 +1315,10 @@
 - **JVM**：`SkinImportUatTest.anEncryptedSogouSkinImportsLikeItsPlainCopy`（测试里用 `javax.crypto` 真加密；两个包转出的文件逐字节一样、确认框一样；截短的容器提示「这个搜狗皮肤读不出来……」）；设备上留作冒烟（`14-settings.py`，要 node）。
 
 ### ST-204 [P2] 搜狗皮肤带的字体
-- **前提**：脚本现做的 `uat-sogou-font.ssf`：`TYPEFACE` 指向皮肤里的一个小字体（`web/theme-maker/test/testdata/tiny.ttf`）。另一份没有现成文件，只在 JVM 上现做（`SogouSkinFontTest.aFontTooBigOrMissingIsSaid` 里的皮肤）：字母键样式写 `TYPEFACE=gone.ttf`，皮肤里没有这个文件，只带符号键样式用的 `res_typeface/symbols.ttf`。
+- **前提**：脚本现做的 `uat-sogou-font.ssf`：`TYPEFACE` 指向皮肤里的一个小字体（`web/theme-maker/test/testdata/tiny.ttf`）。另一份没有现成文件，只在 JVM 上现做（`every_case_converts_as_held` 里的皮肤）：字母键样式写 `TYPEFACE=gone.ttf`，皮肤里没有这个文件，只带符号键样式用的 `res_typeface/symbols.ttf`。
 - **操作**：导入、选用，看 26 键；长按这个主题 → **导出**。再导入第二份，看确认框的「以下没有转过来」，选用，看 26 键，导出。
 - **预期**：字母用这个字体画；导出的包里有这个字体。第二份（只在 JVM 上断言）：确认框的「以下没有转过来」列出字体（只有字体名、没有字体文件那一条）；字母用 App 的字体画，不拿皮肤里的 `symbols.ttf` 顶替；导出的包里没有 `<font>`、没有字体文件。
-- **JVM**：`SkinImportUatTest.aSogouSkinsFontDrawsTheLettersAndIsExported`（`theme.xml` 有 `<font>`、按键用它，导出的包里有字体文件）、keyboard-scene `SogouSkinFontTest.aFontTooBigOrMissingIsSaid`（字母键指向 `gone.ttf`、皮肤里只有 `symbols.ttf`：没有 `<font>`，记下字体那条说明）；设备上不跑。
+- **JVM**：`SkinImportUatTest.aSogouSkinsFontDrawsTheLettersAndIsExported`（`theme.xml` 有 `<font>`、按键用它，导出的包里有字体文件）、Rust `every_case_converts_as_held`（字母键指向 `gone.ttf`、皮肤里只有 `symbols.ttf`：没有 `<font>`，记下字体那条说明）；设备上不跑。
 
 ### ST-205 [P1] 皮肤的键位：默认不勾
 - **前提**：脚本现做的 `uat-skin-layout.bds`：26 键之外还有一块九键（九键没画 0，0 的位置是表情键）。
@@ -1338,7 +1338,7 @@
   - 长按 Q、看键角，和自带的一样（跟着 App 走）；
   - 主题的最低版本是 0.6.3；
   - 皮肤的九键没画 0，九键照样列出，确认框「以下没有转过来」里有一行「九键里皮肤没画、布局里也没放——没有数字键 0」，不再另列「缺键」那行。
-- **JVM**：`SkinImportUatTest.checkedSkinLayoutsAreListedAndKeepTheAppsKeys`（包里有 `layouts/qwerty.xml`、`min-app="0.6.3"`、布局里不写皮肤的长按和角标、经 `ThemeLayoutsToList` 后 `CustomLayouts.list` 按确认框的名字列出两块）、`ThemeSkinImportTest.aSkinsBoardsLackingKeysAreListedAsTheUsersOwnAndTold`（缺 0 的九键、缺 ⇧ 的 26 键照样列出，说明里各一行，最低版本 0.6.3）；各状态下每行的宽度由 `SkinLayoutWriterTest` 查；设备上不跑（排在真机上的样子要用真实输入法做的皮肤，仓库里不放）。
+- **JVM**：`SkinImportUatTest.checkedSkinLayoutsAreListedAndKeepTheAppsKeys`（包里有 `layouts/qwerty.xml`、`min-app="0.6.3"`、布局里不写皮肤的长按和角标、经 `ThemeLayoutsToList` 后 `CustomLayouts.list` 按确认框的名字列出两块）、`ThemeSkinImportTest.aSkinsBoardsLackingKeysAreListedAsTheUsersOwnAndTold`（缺 0 的九键、缺 ⇧ 的 26 键照样列出，说明里各一行，最低版本 0.6.3）；各状态下每行的宽度由 `skin_corpus.rs` 查；设备上不跑（排在真机上的样子要用真实输入法做的皮肤，仓库里不放）。
 
 ### ST-207 [P1] 百度 `.bda`
 - **前提**：脚本现做的 `uat-skin.bda`：紫色背景，青色键面，键面是九宫格图，带一个 GIF 资源。
@@ -1349,13 +1349,13 @@
 - **JVM**：`SkinImportUatTest.aBdaSkinImportsWithItsNineSliceFaces`（背景是紫色；键面图四周透明的边裁掉、按内框九宫格拉伸，中间是青色；说明里有帧动画）；设备上不跑。
 
 ### ST-208 [P2] 同文：用 include、patch 写的主题
-- **前提**：脚本现做的 `uat-trime-include.zip`，里面有 `base.yaml` 和 `uat.trime.yaml`。后者只有 `__include: base:/` 和一个 `__patch`（把按键颜色改成红色），还引用了一个 `trime:/` 的东西。另一份像从 GitHub 下载的整个同文主题仓库：同样的 `base.yaml`、`uat.trime.yaml`，加上 `jsonnet/x.jsonnet` 和一个比 `uat.trime.yaml` 大、没有 `preset_color_schemes` 的 `big.trime.yaml`；这份没有现成文件，JVM 上分两半现做（带 `jsonnet/` 的同文主题在 `SkinWiringTest.formatsToldApartAreSaidSoByName`，更大的没有配色的 `big.trime.yaml` 在 `RimeComposeTest.eachThemeFileTriedHasLimitsOfItsOwn`）。
+- **前提**：脚本现做的 `uat-trime-include.zip`，里面有 `base.yaml` 和 `uat.trime.yaml`。后者只有 `__include: base:/` 和一个 `__patch`（把按键颜色改成红色），还引用了一个 `trime:/` 的东西。另一份像从 GitHub 下载的整个同文主题仓库：同样的 `base.yaml`、`uat.trime.yaml`，加上 `jsonnet/x.jsonnet` 和一个比 `uat.trime.yaml` 大、没有 `preset_color_schemes` 的 `big.trime.yaml`；这份没有现成文件，JVM 上分两半现做（带 `jsonnet/` 的同文主题在 `every_case_converts_as_held`，更大的没有配色的 `big.trime.yaml` 在 `every_case_converts_as_held`）。
 - **操作**：导入第一份；再导入第二份。
 - **预期**：
   - 能导入，按键是红色；
   - 说明里有「引用了同文自带或包里没有的配置（1 处）」；
   - 第二份（只在 JVM 上断言）也能导入，按键是红色：有 `jsonnet/` 但有同文的 `*.trime.yaml`，按同文主题读，不提示「仓输入法的皮肤暂不支持导入」；更大的没有配色的 `big.trime.yaml` 不占后面那份的读取上限，不提示主题坏了。
-- **JVM**：`SkinImportUatTest.aTrimeThemeOfIncludesAndPatchesImports`、keyboard-scene `SkinWiringTest.formatsToldApartAreSaidSoByName`（带 `jsonnet/` 的同文主题照样转，没有同文文件的才是仓输入法）、`RimeComposeTest.eachThemeFileTriedHasLimitsOfItsOwn`（每个候选主题文件各有自己的读取上限：前面更大的、没有配色的不让后面能用的判成坏的）；设备上不跑。
+- **JVM**：`SkinImportUatTest.aTrimeThemeOfIncludesAndPatchesImports`、Rust `every_case_converts_as_held`（带 `jsonnet/` 的同文主题照样转，没有同文文件的才是仓输入法）、`every_case_converts_as_held`（每个候选主题文件各有自己的读取上限：前面更大的、没有配色的不让后面能用的判成坏的）；设备上不跑。
 
 ### ST-209 [P2] 深色版背景图
 - **前提**：B0-设置；脚本现做的 `uat-skin-dark.bds`：`light/` 的背景是蓝色，`dark/` 的背景是黑色。
@@ -1370,7 +1370,7 @@
   - 字母键显示皮肤的图，没有和 App 自己画的字母叠在一起；
   - 按住 Q 时换成按下的那张；
   - 换到九键，是 App 画的字母，颜色是皮肤的。
-- **JVM**：`SkinImportUatTest.letterStickersReplaceTheLettersOnTwentySixKeysOnly`（26 个字母各有 `st-<字母>.png`、`st-<字母>-p.png`，贴纸只写在 `qwerty/<字母>` 上，`min-app="0.6.3"`）；贴纸的画法、手写时跟着字一起淡由 `ThemeStickerTest`、`StickerCacheTest` 查；设备上不跑。
+- **JVM**：`SkinImportUatTest.letterStickersReplaceTheLettersOnTwentySixKeysOnly`（26 个字母各有 `st-<字母>.png`、`st-<字母>-p.png`，贴纸只写在 `qwerty/<字母>` 上，`min-app="0.6.3"`）；贴纸的画法、手写时跟着字一起淡由 `sticker.rs`、`StickerCacheTest` 查；设备上不跑。
 
 ### ST-211 [P2] 讯飞 `.it`
 - **前提**：脚本照商店的结构现做的 `uat-skin.it`（顶层目录、`theme_info.ini`、`480/`、`720/`）：深蓝背景，白色的字，按下时键面变亮。
@@ -1408,10 +1408,10 @@
 - **JVM**：web/theme-maker 的 `skin-import.test.mjs`（`sea.bds` 转出 0.6.0、`warm.ssf` 转出 0.6.3、勾上键位 0.6.3）；App 一侧 `SkinImportUatTest.plainConversionsKeepMinApp060AndNewOnesWrite063`（普通转换照旧写 `min-app="0.6.0"`，用了位图图标的写 `0.6.3`；导出后在版本名 0.6.2 下前者收下、后者拒收并提到 0.6.3）；装 0.6.2 的那一半只能在设备上（安装、降级）手工跑。
 
 ### ST-214 [P2] 暂不支持的格式给出明确提示
-- **前提**：脚本现做 4 个文件：一个手心形状的 zip（`skin.json` 加 `light/res/skin.proto`）、一个 Gboard 形状的 zip（`metadata.json` 加 `style_sheet_md2.css`）、一个 `x.cskin`、一个只有 `AndroidManifest.xml` 和 `resources.arsc` 的 `x.apk`。另两个没有现成文件，只在 JVM 上现做（`SkinWiringTest.formatsToldApartAreSaidSoByName` 里的）：一个顶层是两对同名的 `Ink.zip`、`Ink` 和 `Moss.zip`、`Moss`（Gboard 主题合集的样子）的 zip；一个百度皮肤 `.bds`，顶层多了一对同名的 `x` 和 `x.zip`（别的格式的皮肤里带着的）。
+- **前提**：脚本现做 4 个文件：一个手心形状的 zip（`skin.json` 加 `light/res/skin.proto`）、一个 Gboard 形状的 zip（`metadata.json` 加 `style_sheet_md2.css`）、一个 `x.cskin`、一个只有 `AndroidManifest.xml` 和 `resources.arsc` 的 `x.apk`。另两个没有现成文件，只在 JVM 上现做（`every_case_converts_as_held` 里的）：一个顶层是两对同名的 `Ink.zip`、`Ink` 和 `Moss.zip`、`Moss`（Gboard 主题合集的样子）的 zip；一个百度皮肤 `.bds`，顶层多了一对同名的 `x` 和 `x.zip`（别的格式的皮肤里带着的）。
 - **操作**：逐个导入。
 - **预期**：前四个分别提示「手心输入法的皮肤暂不支持导入」「Gboard 的主题暂不支持导入」「仓、元书输入法的皮肤暂不支持导入」（`.hskin` 也是）「安装包（APK）里的主题暂不支持导入」；没有一个提示「只能导入主题文件和……」；主题列表不变。两对同名 zip 的那个提示「Gboard 的主题暂不支持导入」、带 `x`、`x.zip` 的百度皮肤照常导入（这两个只在 JVM 上断言）。带 `jsonnet/` 的同文主题仓库按同文导入，见 ST-208。
-- **JVM**：`SkinImportUatTest.unsupportedSkinsSayWhichAndAreNotImported`、keyboard-scene `SkinWiringTest.formatsToldApartAreSaidSoByName`（顶层成对的 `<名字>.zip` 和同名文件是 Gboard 主题合集，别的格式的皮肤里带着的不算；带 `jsonnet/` 又有同文 `*.trime.yaml` 的是同文）；设备上不跑。
+- **JVM**：`SkinImportUatTest.unsupportedSkinsSayWhichAndAreNotImported`、Rust `every_case_converts_as_held`（顶层成对的 `<名字>.zip` 和同名文件是 Gboard 主题合集，别的格式的皮肤里带着的不算；带 `jsonnet/` 又有同文 `*.trime.yaml` 的是同文）；设备上不跑。
 
 ### ST-215 [P2] 网页做宠物
 - **前提**：B0-设置；脚本现画两组帧图（idle 紫、typing 红，见 [MN-28](19-motion-notices.md)）。
@@ -1430,13 +1430,13 @@
 - **前提**：B0-设置，**跟随系统深色模式** 关掉；脚本现做的 `uat-apng.theme`：内置 Nord 的主题（同 MN-28 用的那份），加 `<meta min-app="0.6.3"/>` 和 `<icon name="backspace" src="icon-backspace.png"/>`，`icon-backspace.png` 是两帧的 APNG（第一帧红、第二帧蓝，每帧 0.5 秒，循环）。
 - **操作**：导入、选用，在「普通文本」框看退格键，隔 1 秒再看一次。
 - **预期**：导入时不报错、不提示图片格式不对；退格键上是红色的方块（第一帧），两次都是红的，不变蓝（不播动画；见 docs/theme-format.md 的 `<icon>` 一节）。
-- **JVM**：keyboard-scene `ThemeRasterIconTest.aPngWithAnAcTLChunkStillReadsDrawnByItsFirstFrame`（带 acTL 的 PNG 照样读出大小、不算动画、不报问题）；设备上跑（`14-settings.py` 用 Pillow 现做 APNG，截图量退格键上的颜色）。
+- **JVM**：Rust `a_png_with_an_ac_tl_chunk_still_reads_drawn_by_its_first_frame`（带 acTL 的 PNG 照样读出大小、不算动画、不报问题）；设备上跑（`14-settings.py` 用 Pillow 现做 APNG，截图量退格键上的颜色）。
 
-### ST-217 [P2] 键面占满了包的皮肤照样导入，放不下的图标、字母图片用 App 自带的
-- **前提**：没有现成文件，只在 JVM 上现做（`SkinThemeFeaturesTest.everyIconAndStickerFitsThePackWithOrWithoutKeyFaces` 里的皮肤）：26 键里 24 个字母键各有常态、按下两张 512×512 的键面图（共 48 张，按导入上限算约 50 MB），另带 App 认得的每一个按键和工具栏图标（常态、按下各一张）和 26 个画成图片的字母。
+### ST-217 [P2] [共用] 键面占满了包的皮肤照样导入，放不下的图标、字母图片用 App 自带的
+- **前提**：没有现成文件，只在 JVM 上现做（Rust `every_icon_and_sticker_fits_the_pack_with_or_without_key_faces`）：26 键里 24 个字母键各有常态、按下两张 512×512 的键面图（共 48 张，按导入上限算约 50 MB），另带 App 认得的每一个按键和工具栏图标（常态、按下各一张）和 26 个画成图片的字母。
 - **操作**：导入，看确认框；选用，看 26 键和工具栏。
 - **预期**：能导入，不提示主题太大；48 张键面都在，字母键画皮肤的键面；包里放不下的图标和字母图片不写进主题，确认框「以下没有转过来」里列出放不下的那几类（「部分按键图标（读不出或太大，用了本输入法自带的）」「部分工具栏和候选栏的图标」「部分画成图片的字母（只取了颜色）」中拿掉了哪类就列哪类，至少一类），这些键和工具栏画 App 自带的图标，字母照常写字（这一句 JVM 不断言：放不下的图标没有写进主题，画的时候就用自带的，和别的缺图标的主题一样）；整个主题包在导入上限里（300 个文件、64 MB）。键面、字体、声音先算进包里，剩下的地方依次放深色背景图、常态图标、按下的图标、字母图片，放不下的从后面拿掉。
-- **JVM**：keyboard-scene `SkinThemeFeaturesTest.everyIconAndStickerFitsThePackWithOrWithoutKeyFaces`（先有 48 张最大的键面：键面全在，文件数和字节都在包的上限里，放不下的记进说明，不拒绝导入；没有键面时图标和字母图片都放得下）、`SkinThemeFeaturesTest.whatThePackHasNoRoomForIsLeftOutInItsOrderAndToldOf`（按深色背景图、常态图标、按下的图标、字母图片的顺序放，放不下的各记一条说明）；设备上不跑（脚本不做这么大的皮肤）。
+- **JVM**：Rust `every_icon_and_sticker_fits_the_pack_with_or_without_key_faces`（先有 48 张最大的键面：键面全在，文件数和字节都在包的上限里，放不下的记进说明，不拒绝导入；没有键面时图标和字母图片都放得下）、`what_the_pack_has_no_room_for_is_left_out_in_its_order_and_told_of`（按深色背景图、常态图标、按下的图标、字母图片的顺序放，放不下的各记一条说明）；设备上不跑（脚本不做这么大的皮肤）。
 
 ### ST-196 [P2] 开发者「清空剪贴板数据库」连收藏一起清
 - **前提**：B0-设置，复制「公园」并收藏。
@@ -1498,7 +1498,7 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-nine-column.layout`（App 的数字键盘，`pads="full phone datetime"`（0.7.0 的写法，都算作 `full`），左边的滑动列写 `list="nine"`）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，看确认框。
 - **预期**：确认框只有一条提醒「数字键盘缺 -：数字框里打不出来（比如金额的负号、小数点）」（九键那一类没有 `-`，`.` 有键）；`pads=` 里的 `phone`、`datetime` 不提醒（App 当作 `full` 读，只有网页编辑器提示一句）；照样能导入。
-- **JVM**：engine-binding `LayoutImportTest.theUatsNumberBoardWithANineColumnIsToldItsFullPadLacksTheMinus`；规则见 keyboard-scene `ScrollCheckTest.aScrollColumnHoldsWhatAPadLacks`；设备上不跑。
+- **JVM**：engine-binding `LayoutImportTest.theUatsNumberBoardWithANineColumnIsToldItsFullPadLacksTheMinus`；规则见 Rust `a_scroll_column_holds_what_a_pad_lacks`；设备上不跑。
 
 ### ST-226 [P1] 升级到 0.6.3：每个输入法的键盘选单只留下正在用的导入布局
 - **前提**：装着 0.6.2，**外观 → 布局** 里有一个主题带的「uat-layouts · 主题 18 键」和自己导入的 `uat-qwerty-1.0.layout`；拼音选着主题 18 键，英文选着 uat-qwerty，双拼是 App 的全键盘。
@@ -1626,11 +1626,11 @@
   6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 128 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
 - **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒，**打开 .layout…** 选的大文件只读开头 64 KB 多一个字节就按大小拒；`layout-smoke.mjs` 在布局制作页 **打开文件…** 一个超过 64 MB 的 zip，不读就按大小拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。
 
-### ST-260 [P2] 主题按组给注音键上色：声母、介音、韵母、声调
+### ST-260 [P2] [共用] 主题按组给注音键上色：声母、介音、韵母、声调
 - **前提**：B0-注音全键盘；网页主题制作做一个主题，加上 `<style select="zhuyin/*.initial" fill="#e53935"/>`、`<style select="zhuyin/*.tone" fill="#1e88e5"/>`、`<style select="zhuyin-nine/*.tone" fill="#43a047"/>`，导出后在 **外观 → 主题** 里导入、选用。
 - **操作**：看注音全键盘；再换成 B0-注音九键看。
 - **预期**：全键盘上 21 个声母键（ㄅ … ㄙ）是红的，ˇ ˋ ˊ ˙ 四个声调键是蓝的，介音 ㄧ ㄨ ㄩ 和韵母键还是原来的颜色；注音九键左边一列 ˉ ˊ ˇ ˋ 是绿的，别的键不变。
-- **JVM**：keyboard-scene `ZhuyinGroupsTest`（全键盘每个 class 正好选中那一组的键，四组合起来 41 个键；九键只有声调键有 class；别的键盘没有这几个 class）；画出来的样子在设备上看。
+- **JVM**：Rust `each_class_of_the_full_board_is_its_group_alone`、`the_nine_keys_tones_are_a_class_their_mixed_groups_none`（全键盘每个 class 正好选中那一组的键，四组合起来 41 个键；九键只有声调键有 class；别的键盘没有这几个 class）；画出来的样子在设备上看。
 
 ### ST-261 [P1] 有背景图的主题，键盘下面的导航栏接着键盘最下面的颜色
 - **前提**：B0；**外观 → 主题** 里新建一个自定义主题，背景用一张上浅下深（最下面一行明显不是主题底色）的图片，选用；再准备一个网页主题制作做的主题（从 Material 新建，只加一张同样上浅下深的背景图，`keyboard` 的填充保持纯色，导出后导入）；手机用三键导航（系统设置里），另在三星 One UI 7（Android 15）或 ColorOS/OxygenOS 的手机上各做一次。
@@ -1677,13 +1677,13 @@
   1. 确认框里「注意：」下面有一行「· line 8: the theme uses what 0.7.1 added, which an older app refuses or draws wrong: write min-app="0.7.1"」，点 **导入** 照样导入；符号面板左边亮着的「箭头」是深灰 #404040 的底、白字（量截图相差不超过 8/255）。
   2. 确认框里没有这一行（没有别的提醒时没有「注意：」）。
   3. 第一个存下的 `theme.xml` 里有 `<meta min-app="0.7.1"/>`（或 `<meta>` 带 `min-app="0.7.1"`）；第二个没有 `min-app`。
-- **JVM**：keyboard-scene `ThemeMinAppTest.aStateAfterThePartNeedsTheNewest`、`ThemeMinAppTest.aStateAfterThePartIsFoundInAnyListedSelector`（部位后面带状态的写法要 0.7.1，`picker:selected categories` 不要）、`PanelLooksTest.thePickerATheme`（两种写法一样读）；`node --test web/theme-maker/test/maker.test.mjs`（`a state written after the part gets min-app 0.7.1 (0.7.0 refuses the whole theme for it); the 0.7.0 spelling nothing`）；确认框和面板上的颜色在设备上手工看。
+- **JVM**：Rust `a_state_after_the_part_needs_the_newest`、`a_state_after_the_part_is_found_in_any_listed_selector`（部位后面带状态的写法要 0.7.1，`picker:selected categories` 不要）、`PanelLooksTest.thePickerATheme`（两种写法一样读）；`node --test web/theme-maker/test/maker.test.mjs`（`a state written after the part gets min-app 0.7.1 (0.7.0 refuses the whole theme for it); the 0.7.0 spelling nothing`）；确认框和面板上的颜色在设备上手工看。
 
 ### ST-266 [P1] 主题：三个色标的渐变键盘底，色标画在写的位置
 - **前提**：B0-设置，**跟随系统深色模式** 关掉；`uat/fixtures/theme-three-stops/theme.xml`（内置 Nord 改名 `uat-three-stops`，`<style select="keyboard" fill="linear(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)"/>`）打成包放进「下载」：`cd uat/fixtures/theme-three-stops && zip -X /tmp/uat-three-stops.theme theme.xml && adb push /tmp/uat-three-stops.theme /sdcard/Download/`。三键导航的模拟器一台，另在三星 One UI 7（Android 15）这样由系统给导航栏上色的手机上做一次。（`web/theme-maker/examples/gradient` 的「晚霞」只有 0% 和 100% 两个色标，修前修后画得一样，看不出这一条。）
 - **操作**：**主题 → 新增主题** 导入它，选用；回测试页点「普通文本」框，截图，看键缝里露出的键盘底和键盘下面的导航栏；电脑浏览器在主题制作页 **文件 › 打开文件…** 打开同一个 `theme.xml`，看预览。
 - **预期**：键盘底从左到右是红 → 绿 → 蓝：最左边红，正中间是纯绿（#00ff00，量截图键盘最下一行中间相差不超过 8/255），最右边蓝；不是只看得到红蓝两头、绿挤在一边或没有绿；和制作页的预览一样。导航栏那一条是正中间的绿（系统给导航栏上色的手机上也是绿，相差不超过 8/255），导航栏按钮跟着它的深浅变色。
-- **JVM**：app `WindowThemeTest.theKeysAreDrawnEndingOnTheColourUnderThem`（同一个渐变：画出来的键盘最下一行中间就是导航栏和边距用的 #00ff00）、keyboard-scene `GeometryGuardsTest.aGradientsStopsArePlacedAsTheThemeWritesThem`（渐变的色标换成 0..1、按 CSS 的次序夹住）；画出来的样子在设备上手工看。
+- **JVM**：app `WindowThemeTest.theKeysAreDrawnEndingOnTheColourUnderThem`（同一个渐变：画出来的键盘最下一行中间就是导航栏和边距用的 #00ff00）、Rust `a_gradients_stops_are_placed_as_the_theme_writes_them`（渐变的色标换成 0..1、按 CSS 的次序夹住）；画出来的样子在设备上手工看。
 
 ### ST-267 [P1] 鸿蒙：导入、使用和删除主题
 - **前提**：B0，鸿蒙。
@@ -2337,7 +2337,7 @@
 - **前提**：B0-设置；「下载」里有同一个脚本做的 `uat-key-sounds-files.theme`（65 个文件）、`uat-key-sounds-long.theme`（44 个，每个解码后 188 KB）、`uat-key-sounds-max.theme`（64 个，合计 7.7 MB）。
 - **操作**：逐个导入。
 - **预期**：前两个被拒绝，什么都不留下，提示分别说按键音文件超过 64 个、解码后加起来超过 8 MB；最后一个能导入，选用后打字正常、声音照放。
-- **JVM**：`ThemePackImportTest.aThemeOfTooManyKeySoundsIsRefused`、`ThemeSoundsTest.filesPastTheLimitsAreNotLoaded`、`ThemeSoundsIconsTest`。
+- **JVM**：`ThemePackImportTest.aThemeOfTooManyKeySoundsIsRefused`、`ThemeSoundsTest.filesPastTheLimitsAreNotLoaded`、`sounds_key_style.rs`。
 
 ### ST-532 [P2] 主题制作网页：给单个按键配声音
 - **前提**：同 ST-480 打开制作页，从 Nord 新建；电脑上有 `a.wav`、`s.wav`、`nosuch.wav` 三个短声音；手机装着 0.8.0。
@@ -2671,25 +2671,25 @@
 - **前提**：JVM 上现做：一个自制皮肤（`phoneTheme.ini`、`1080/skin.ini`、几张图），一个只有 `[WALLPAPER]` 和文字样式的皮肤。手工看时用自己手机里的。
 - **操作**：**外观 → 主题 → 新增主题 → 导入主题文件**，选它；导入后选用，看 26 键和九键。
 - **预期**：确认框写着皮肤自己的名字，不说有键位；自制的用它的背景、按键图（按下换图）、字色，按键图全透明时露出背景；只有壁纸的，按键没有底，按住时有一层半透明的（深色字配白的、浅色字配黑的）。壁纸图不在文件里的提示「皮肤里没找到键盘」。安卓、鸿蒙、iPhone、网页一样（iPhone 不画背景图）。
-- **JVM**：keyboard-scene `SkinKindsTest`；Rust 的 `skin_corpus` 把同样的文件转一遍，逐字节对上。
+- **JVM**：Rust `skin_corpus.rs`；Rust 的 `skin_corpus` 把同样的文件转一遍，逐字节对上。
 
 ### ST-731 [P2] [共用] 子文件夹里的皮肤、讯飞模板做的、QQ 的
 - **前提**：JVM 上现做：同文主题在 `rime/` 里的仓库 zip、FlorisBoard 主题在子文件夹里又带着 `pnpm-lock.yaml` 的、装着两个 `.flex`（一个只有键位）的、按讯飞规范做的 `.it`、`.qisx`。
 - **操作**：逐个导入。
 - **预期**：都转成主题；几个文件夹里都有时取最外面的；两个 `.flex` 的取有主题的那个。
-- **JVM**：keyboard-scene `SkinKindsTest`、ime-core `SkinZipTest.skinFilesByTheirKind`；Rust `youmo-themes` 的 `a_theme_among_several_flex_files`；网页 `skin-import.test.mjs`。
+- **JVM**：Rust `skin_corpus.rs`、ime-core `a_skins_files_are_by_their_kind`；Rust `youmo-themes` 的 `a_theme_among_several_flex_files`；网页 `skin-import.test.mjs`。
 
 ### ST-732 [P1] [共用] 皮肤的样子：字母图的大小、单独画了的键、看不清的字
 - **前提**：JVM 上现做：百度皮肤（字母是小图、中/英键和逗号句号另有颜色、第一个键是盖满键盘的图），搜狗皮肤（中/英、符号、数字、九键上几个键另有图），同文、FlorisBoard 各一个。
 - **操作**：导入、选用，看 26 键和九键。
 - **预期**：字母图和在百度里一样大、位置一样，不撑满键；另画的键用自己的样子；盖满键盘的图在背景里；同文首选候选有底色；和底色几乎一样的字换成字母键的颜色或黑白（按裁掉透明边以后的键面算，键面上看得清的不换）。没有退格或回车的同文键盘不当键位导入。
-- **JVM**：keyboard-scene `SkinLooksTest`；Rust 的 `skin_corpus`。
+- **JVM**：Rust `skin_looks.rs`；Rust 的 `skin_corpus`。
 
 ### ST-733 [P1] [共用] 有毛病的皮肤：能转的转，少了什么说清楚
 - **前提**：JVM 上现做：圆角 50 的、字体文件是坏的、图片不在文件里的、图片、按键音、键盘文件的名字大小写不一样的、几个 .flex 里有一个坏的、名字全是看不见的字符的、一张图用在二十几个键上的。
 - **操作**：逐个导入。
 - **预期**：都导入成功；坏字体、缺的图写在「以下没有转过来」里；大小写不一样的照样有；坏的 .flex 跳过，用下一个，全是坏的说「皮肤文件损坏了，或者不是皮肤」；没有名字的用文件名；一张图只存一份。转出的主题过不了检查时说「这个皮肤转换出来的主题不能用」。
-- **JVM**：keyboard-scene `SkinFaultsTest`、app `ThemeSkinImportTest`；Rust `youmo-themes` 的 `a_skins_font_the_system_does_not_open_is_left_out`。
+- **JVM**：Rust `skin_refusals.rs`、app `ThemeSkinImportTest`；Rust `youmo-themes` 的 `a_skins_font_the_system_does_not_open_is_left_out`。
 
 ### ST-734 [P2] 鸿蒙、iOS：导入到一半离开主题页
 - **前提**：鸿蒙或 iOS；一个转换要好几秒的大皮肤。

@@ -230,7 +230,7 @@ class PopupComponent :
     /** Null where none, or where nothing may move now ([KeyMotionSwitch], asked only of a theme that moves). */
     private fun motionOf(widget: String): PopupMotion? {
         val s = scenes.takeIf { it.ready && it.moves } ?: return null.also { motions = null }
-        // an Env is a value: read once per theme's scenes in an environment, not a SceneBuilder per bubble
+        // an Env is a value: read once per theme's scenes in an environment, not once per bubble
         val env = s.env()
         val known = motions?.takeIf { it.scenes == s && it.env == env }?.byWidget
             ?: HashMap<String, PopupMotion?>().also { motions = MotionCache(s, env, it) }

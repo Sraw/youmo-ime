@@ -8,19 +8,17 @@ import java.io.File
 import java.lang.management.ManagementFactory
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneLayout
-import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneMeasurer
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneSize
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneTheme
 import org.fcitx.fcitx5.android.engine.rs.ffi.sceneBuild
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.KeyState
+import org.fcitx.fcitx5.android.pack.TestPacks
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Scene
-import org.fcitx.fcitx5.android.scene.SceneText
 import org.fcitx.fcitx5.android.scene.SlotNode
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
@@ -30,54 +28,47 @@ import org.fcitx.fcitx5.android.scene.engine.LetterCase
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
 import org.fcitx.fcitx5.android.scene.engine.MenuCell
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.engine.Shift
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
 import org.fcitx.fcitx5.android.scene.engine.Texts
-import org.fcitx.fcitx5.android.scene.json.EnvJson
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.scene.layout.Face
-import org.fcitx.fcitx5.android.scene.layout.Fragment
-import org.fcitx.fcitx5.android.scene.layout.Include
 import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
-import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
-import org.fcitx.fcitx5.android.scene.layout.LayoutWriter
-import org.fcitx.fcitx5.android.scene.layout.OnSplit
 import org.fcitx.fcitx5.android.scene.layout.Row
-import org.fcitx.fcitx5.android.scene.layout.RowSplit
 import org.fcitx.fcitx5.android.scene.layout.Text
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 import org.fcitx.fcitx5.android.scene.theme.Argb
-import org.fcitx.fcitx5.android.scene.theme.Cascades
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
 import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Rule
 import org.junit.Test
 
-/** The Rust scene through the binding is the Kotlin SceneBuilder's, value for value: every built-in theme × layout × env. */
+/** What the binding makes of the Rust scenes: every built-in theme × layout × env. The scenes themselves are the Rust crate's own snapshots'. */
 class RustScenesTest {
+    @get:Rule
+    val t = Told()
+
     private val src = File(System.getProperty("scene.src"))
 
     private val themes: List<Theme> = File(src, "commonMain/themes").listFiles()!!.sorted().flatMap { f ->
-        val t = (read(f.readText()) as Parsed.Ok).value
-        t.variants.map { t.variant(it) }
+        val read = TestScenes.theme(f.readText())
+        read.variants.map { read.variant(it) }
     }
 
-    private fun layout(id: String): Pair<Layout, Map<String, Fragment>> {
-        val l = (LayoutReader.layout(File(src, "commonMain/layouts/$id.xml").readText()) as Parsed.Ok).value
-        val f = l.parts.filterIsInstance<Include>().associate {
-            it.src to (LayoutReader.fragment(File(src, "commonMain/layouts/${it.src}.xml").readText()) as Parsed.Ok).value
+    private fun text(id: String) = File(src, "commonMain/layouts/$id.xml").readText()
+
+    // the same instance each time, as the app keeps them
+    private val layouts: Map<String, LayoutDrawn.Texts> = File(src, "commonMain/layouts").listFiles()!!.sorted().map { it.nameWithoutExtension }
+        .filter { "<keyboard" in text(it) }.associateWith { id ->
+            LayoutDrawn.Texts(text(id), Regex("<include src=\"([^\"]*)\"").findAll(text(id)).map { it.groupValues[1] }.associateWith(::text))
         }
-        return l to f
-    }
 
-    private val layouts = File(src, "commonMain/layouts").listFiles()!!.sorted()
-        .filter { it.readText().contains("<keyboard") }.map { layout(it.nameWithoutExtension) }
+    private val qwerty = layouts.getValue("qwerty")
 
     // flat beside the key style's own, as Android says both: told by that alone, Rust draws for iPhone and HarmonyOS
     private val rich = Env(
@@ -103,85 +94,47 @@ class RustScenesTest {
         rich.copy(typed = null, board = null, base = null),
     )
 
-    // kept per theme, as the app's SceneThemes keeps them
-    private val cascades = HashMap<Theme, Cascades>()
+    private fun rust(t: Theme, l: LayoutDrawn.Texts, env: Env, m: TextMeasurer = FixedMeasurer) = RustScenes.build(t, l, env, m)
 
-    private fun kotlin(t: Theme, l: Pair<Layout, Map<String, Fragment>>, env: Env, m: TextMeasurer = FixedMeasurer) =
-        SceneBuilder(t, env, m, cascades = cascades.getOrPut(t) { Cascades(t) }).build(l.first, l.second)
-
-    private val written = IdentityHashMap<Layout, LayoutDrawn.Texts>()
-
-    // as the engine wrote it, the same instance each time
-    private fun texts(l: Pair<Layout, Map<String, Fragment>>): LayoutDrawn.Texts =
-        written.getOrPut(l.first) { LayoutDrawn.Texts(LayoutWriter.write(l.first), l.second.mapValues { LayoutWriter.write(it.value) }) }
-
-    private fun rust(t: Theme, l: Pair<Layout, Map<String, Fragment>>, env: Env, m: TextMeasurer = FixedMeasurer) =
-        RustScenes.build(t, texts(l), env, m)
-
-    // data classes compared exactly; SceneText too, for a readable difference
-    private fun whole(s: Scene): List<Any?> = listOf(
-        s.width, s.height, s.base, s.board, s.preview, s.popups, s.warnings,
-        s.slots.map { listOf(it.kind, it.id, it.bounds, it.ops, it.ink, it.list, it.direction, it.show) },
-        s.keys.map {
-            listOf(
-                it.id, it.copy, it.kind, it.role, it.shape, it.bounds, it.hit, it.anchor, it.up, it.states, it.faces, it.a11y, it.actions,
-                it.label, it.alt, it.altRaw, it.popup, it.menu, it.sound, it.ownSound, it.shortcut, it.letters, it.lean, it.face, it.margin, it.motion,
-                it.fates, it.head, it.content,
-            )
-        },
-    )
+    // all of [of]'s answer, in a digest
+    private fun told(what: String, of: Parsed<Any?>) {
+        t += "$what " + if (of is Parsed.Ok) dump(of.value).let { "${it.length} ${TestPacks.sha256(it.toByteArray()).take(DIGITS)}" } else "refused"
+    }
 
     @Test
-    fun envWrittenReadsBackTheSame() {
-        (envs + rich).forEach { assertEquals(Parsed.Ok(it), EnvJson.read(SceneEnvJson.write(it))) }
-    }
+    fun anEnvIsWrittenWhole() = (envs + rich).forEach { t += SceneEnvJson.write(it) }
 
     // a chat app's own label for its return key, cut inside an emoji
     @Test
     fun halfACharacterInAnAppsTextDrawsAll() {
-        val l = layout("qwerty")
-        val env = envs.first().let { it.copy(texts = it.texts.copy(returnLabel = "发\uD83D")) }
-        fun drawn(s: Parsed<Scene>) = whole((s as Parsed.Ok).value)
-        assertEquals(drawn(kotlin(themes.first(), l, env.copy(texts = env.texts.copy(returnLabel = "发?")))), drawn(rust(themes.first(), l, env)))
+        fun drawn(label: String) = rust(themes.first(), qwerty, envs.first().let { it.copy(texts = it.texts.copy(returnLabel = label)) })
+        assertEquals(dump((drawn("发?") as Parsed.Ok).value), dump((drawn("发\uD83D") as Parsed.Ok).value))
     }
 
     @Test
     fun everyBuiltInScene() {
-        var compared = 0
-        for (t in themes) for (l in layouts) for (env in envs) {
-            val k = kotlin(t, l, env)
-            val r = rust(t, l, env)
-            val what = "${t.name}/${t.dark} ${l.first.id} $env"
-            when (k) {
-                is Parsed.Ok -> {
-                    val rs = (r as? Parsed.Ok)?.value ?: error("$what: Rust refused: $r")
-                    assertEquals(what, SceneText.of(k.value), SceneText.of(rs))
-                    assertEquals(what, whole(k.value), whole(rs))
-                    compared++
-                }
-                is Parsed.Failed -> assertTrue("$what: Kotlin refused, Rust did not", r is Parsed.Failed)
+        var drawn = 0
+        themes.forEachIndexed { i, theme ->
+            for ((id, l) in layouts) envs.forEachIndexed { e, env ->
+                val r = rust(theme, l, env)
+                if (r is Parsed.Ok) drawn++
+                told("$i $id $e", r)
             }
         }
-        assertTrue("$compared", compared >= themes.size * layouts.size * envs.size / 2)
+        assertTrue("$drawn", drawn >= themes.size * layouts.size * envs.size / 2)
     }
 
     // SceneKeyCell's: one key, with what no layout file can say (a literal brace, a Float's many decimals)
     @Test
     fun aKeyCell() {
-        val keys = layout("qwerty").first.parts.filterIsInstance<Row>().flatMap { it.cells }.filterIsInstance<Key>().take(6).map { it.attrs } +
+        val keys = TestScenes.layout(text("qwerty")).parts.filterIsInstance<Row>().flatMap { it.cells }.filterIsInstance<Key>().take(6).map { it.attrs } +
             KeyAttrs(label = Text.Literal("{^_^}"), kind = "letter", textSize = 19.2f.toDouble(), face = Face.None, margin = false, a11y = Text.Literal("{"))
         for (attrs in keys) {
-            val cell = Layout(
-                "key", "key", "key", 1.0, OnSplit.None, KeyAttrs(),
-                listOf(Row(null, 0.0, 0.0, 1.0, null, RowSplit.Halves, KeyAttrs(), listOf(Key("key", null, attrs, null, emptyList(), 0)), 0)),
-                preview = false,
-                popups = false,
-            )
-            val env = Env(160.0, 160.0, 2.625)
-            val r = RustScenes.cell(themes.first(), attrs, env, FixedMeasurer)
+            val r = RustScenes.cell(themes.first(), attrs, Env(160.0, 160.0, 2.625), FixedMeasurer)
             assertTrue("$attrs: $r", r is Parsed.Ok)
-            assertEquals("$attrs", whole((kotlin(themes.first(), cell to emptyMap(), env) as Parsed.Ok).value), whole((r as Parsed.Ok).value))
+            told("cell", r)
         }
+        assertEquals("{^_^}", (RustScenes.cell(themes.first(), keys.last(), Env(160.0, 160.0, 2.625), FixedMeasurer) as Parsed.Ok).value.keys.single().label)
     }
 
     // PopupScenes': a preview, a long press's keys and a menu, each asked as the app asks
@@ -189,37 +142,21 @@ class RustScenesTest {
     fun everyBuiltInPopup() {
         val labels = listOf("a", "á", "à", "â", "ä", "ã", "å", "ā", "{")
         val cells = listOf(MenuCell("复制", "copy"), MenuCell("粘贴", null), MenuCell("全选很长很长的一项", "select_all"))
-        for (t in themes) for (env in envs) {
-            val k = SceneBuilder(t, env, FixedMeasurer, cascades = cascades.getOrPut(t) { Cascades(t) })
-            val r = RustScenes.popups(t, env, FixedMeasurer)
-            val what = "${t.name}/${t.dark} $env"
-            fun same(a: Parsed<Any?>, b: Parsed<Any?>) = when (a) {
-                is Parsed.Ok -> {
-                    val x = a.value
-                    val y = (b as? Parsed.Ok ?: error("$what: Rust refused: $b")).value
-                    if (x is Scene && y is Scene) {
-                        assertEquals(what, SceneText.of(x), SceneText.of(y))
-                        assertEquals(what, whole(x), whole(y))
-                    } else {
-                        assertEquals(what, x, y)
-                    }
-                }
-                is Parsed.Failed -> assertTrue("$what: Kotlin refused, Rust did not", b is Parsed.Failed)
-            }
-            same(k.preview("a", 96.0), r.preview("a", 96.0))
-            same(k.preview("很长的预览", 96.0, 40.0), r.preview("很长的预览", 96.0, 40.0))
-            for (w in listOf("popup", "preview", "menu")) same(k.popupMotion(w), r.popupMotion(w))
-            same(k.previewWordsSize(), r.previewWordsSize())
-            same(k.previewPadding(), r.previewPadding())
-            same(k.previewWidth("候选词", 42.0), r.previewWidth("候选词", 42.0))
-            val keys = k.popupKeys(labels, 5, 600.0)
-            same(keys, r.popupKeys(labels, 5, 600.0))
-            same(k.popupKeys(labels, 3, null, 80.0, 100.0), r.popupKeys(labels, 3, null, 80.0, 100.0))
-            val pk = (keys as Parsed.Ok).value
+        for (theme in themes) for (env in envs) {
+            val r = RustScenes.popups(theme, env, FixedMeasurer)
+            told("preview", r.preview("a", 96.0))
+            told("preview", r.preview("很长的预览", 96.0, 40.0))
+            for (w in listOf("popup", "preview", "menu")) told("motion $w", r.popupMotion(w))
+            told("words", r.previewWordsSize())
+            told("padding", r.previewPadding())
+            told("width", r.previewWidth("候选词", 42.0))
+            val keys = r.popupKeys(labels, 5, 600.0)
+            told("keys", keys)
+            told("keys", r.popupKeys(labels, 3, null, 80.0, 100.0))
             val rows = listOf(listOf(5, 6, 7, 8), listOf(0, 1, 2, 3, 4))
-            for (sel in listOf(-1, 0, 7)) same(k.popup(labels, rows, pk, sel), r.popup(labels, rows, pk, sel))
-            same(k.menuKeys(cells), r.menuKeys(cells))
-            same(k.menu(cells, listOf(2, 0, 1), 1, setOf(2)), r.menu(cells, listOf(2, 0, 1), 1, setOf(2)))
+            for (sel in listOf(-1, 0, 7)) told("popup $sel", r.popup(labels, rows, (keys as Parsed.Ok).value, sel))
+            told("menu keys", r.menuKeys(cells))
+            told("menu", r.menu(cells, listOf(2, 0, 1), 1, setOf(2)))
         }
     }
 
@@ -227,9 +164,9 @@ class RustScenesTest {
     fun aMeasurerThatThrowsRefusesTheScene() {
         val broken = TextMeasurer { _, _, _, _ -> error("no font") }
         assertTrue(RustScenes.popups(themes.first(), envs.first(), broken).preview("a", 96.0) is Parsed.Failed)
-        assertTrue(rust(themes.first(), layout("qwerty"), envs.first(), broken) is Parsed.Failed)
+        assertTrue(rust(themes.first(), qwerty, envs.first(), broken) is Parsed.Failed)
         // not latched: the next scene is made
-        assertTrue(rust(themes.first(), layout("qwerty"), envs.first()) is Parsed.Ok)
+        assertTrue(rust(themes.first(), qwerty, envs.first()) is Parsed.Ok)
     }
 
     // review 3: a library that does not load refuses every scene from then on, never a throw into the keyboard. Thrown as
@@ -241,9 +178,9 @@ class RustScenesTest {
         }
         val theme = themes.first().let { Theme(it.name, it.dark, it.version, it.colors, it.styles, it.fonts, it.icons, it.picture, systemColors = SystemColors(unlinked, unlinked), source = it.source) }
         try {
-            assertTrue(rust(theme, layout("qwerty"), envs.first()) is Parsed.Failed)
+            assertTrue(rust(theme, qwerty, envs.first()) is Parsed.Failed)
             assertTrue(RustScenes.unloaded is UnsatisfiedLinkError)
-            assertTrue(rust(themes.first(), layout("qwerty"), envs.first()) is Parsed.Failed)
+            assertTrue(rust(themes.first(), qwerty, envs.first()) is Parsed.Failed)
             assertTrue(RustScenes.popups(themes.first(), envs.first(), FixedMeasurer).previewPadding() is Parsed.Failed)
         } finally {
             RustScenes.unloaded = null
@@ -255,9 +192,9 @@ class RustScenesTest {
     fun aMeasurersLinkageErrorIsNotTheLibrarys() {
         val missing = TextMeasurer { _, _, _, _ -> throw NoSuchMethodError("Paint.measureText") }
         try {
-            assertTrue(rust(themes.first(), layout("qwerty"), envs.first(), missing) is Parsed.Failed)
+            assertTrue(rust(themes.first(), qwerty, envs.first(), missing) is Parsed.Failed)
             assertEquals(null, RustScenes.unloaded)
-            assertTrue(rust(themes.first(), layout("qwerty"), envs.first()) is Parsed.Ok)
+            assertTrue(rust(themes.first(), qwerty, envs.first()) is Parsed.Ok)
         } finally {
             RustScenes.unloaded = null
         }
@@ -285,14 +222,13 @@ class RustScenesTest {
 
     @Test
     fun aRefusedLayoutIsRefused() {
-        val l = layout("qwerty")
-        val broken = Layout(l.first.id, l.first.name, l.first.family, l.first.columns, l.first.onSplit, l.first.defaults, listOf(Include("none", null, 1)))
-        assertTrue(rust(themes.first(), broken to emptyMap(), envs.first()) is Parsed.Failed)
+        val broken = LayoutDrawn.Texts(qwerty.layout.replace("</keyboard>", "<include src=\"none\"/></keyboard>"), emptyMap())
+        assertTrue(rust(themes.first(), broken, envs.first()) is Parsed.Failed)
     }
 
-    // whole() and SceneBytes name each field: one added to Kotlin's nodes must be added there too, not left at its default
+    // SceneBytes names each field: one added to a node must be added there too, not left at its default
     @Test
-    fun wholeNamesEveryField() {
+    fun everyFieldIsNamed() {
         fun params(c: Class<*>) = c.constructors.filter { k -> k.parameterTypes.none { it.simpleName == "DefaultConstructorMarker" } }.maxOf { it.parameterCount }
         assertEquals(listOf(9, 29, 8), listOf(Scene::class.java, KeyNode::class.java, SlotNode::class.java).map(::params))
     }
@@ -312,7 +248,7 @@ class RustScenesTest {
                     "<sounds><sound key=\"keys\" src=\"q.wav\"><key select=\"qwerty/q\" src=\"q.wav\"/></sound></sounds>",
                 ).joinToString("\n", postfix = "\n</theme>"),
             )
-        val read = read(text).let { it as? Parsed.Ok ?: error("$it") }.value.let { it.variant(it.variants.first()) }
+        val read = TestScenes.theme(text).let { it.variant(it.variants.first()) }
         val drawn = read.withPaths { File(dir, it).path }
         val system = SystemColors(
             mapOf("primary" to Argb(0xff123456.toInt()), "surface-container" to Argb(0xff654321.toInt())),
@@ -320,21 +256,17 @@ class RustScenesTest {
         )
         val monet = File(src, "commonMain/themes/monet.xml").readText()
         val coloured = listOf(SystemColors.NONE, system).map { sc ->
-            (read(monet, sc) as Parsed.Ok).value.let { t -> t.variants.map { t.variant(it) } }
+            TestScenes.theme(monet, sc).let { read -> read.variants.map { read.variant(it) } }
         }
-        val l = layout("qwerty")
         for (env in envs) {
-            val k = (kotlin(drawn, l, env) as Parsed.Ok).value
-            val r = (RustScenes.build(drawn, texts(l), env, FixedMeasurer, pack = dir.path) as Parsed.Ok).value
-            assertEquals("pack $env", SceneText.of(k), SceneText.of(r))
-            assertEquals("pack $env", whole(k), whole(r))
+            val r = (RustScenes.build(drawn, qwerty, env, FixedMeasurer, pack = dir.path) as Parsed.Ok).value
+            told("pack", Parsed.Ok(r))
             assertEquals("q.wav", r.keys.first { it.id == "q" }.ownSound?.let { File(it).name })
-            assertTrue("the pack's files drawn", SceneText.of(r).contains(File(dir, "st-q.png").path))
-            for ((plain, t) in coloured[0].zip(coloured[1])) {
-                val kc = (kotlin(t, l, env) as Parsed.Ok).value
-                val rc = (rust(t, l, env) as Parsed.Ok).value
-                assertEquals("system ${t.dark} $env", whole(kc), whole(rc))
-                assertTrue("the system's colours drawn", whole(rc) != whole((rust(plain, l, env) as Parsed.Ok).value))
+            assertTrue("the pack's files drawn", File(dir, "st-q.png").path in dump(r))
+            for ((plain, theme) in coloured[0].zip(coloured[1])) {
+                val rc = (rust(theme, qwerty, env) as Parsed.Ok).value
+                told("system ${theme.dark}", Parsed.Ok(rc))
+                assertTrue("the system's colours drawn", dump(rc) != dump((rust(plain, qwerty, env) as Parsed.Ok).value))
             }
         }
     }
@@ -347,33 +279,31 @@ class RustScenesTest {
         assertTrue(runCatching { SceneBytes.read(refused + 0) { _, _, _, _, _ -> } }.isFailure)
     }
 
-    /** Per scene, Kotlin's then Rust's through the binding: time, bytes allocated, the measurer's calls; `-Pscene.bench=true`. */
+    /** Per scene through the binding: time, bytes allocated, the measurer's calls; `-Pscene.bench=true`. */
     @Test
     fun timed() {
         assumeTrue(System.getProperty("scene.bench") == "true")
         val bean = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-        val cases = themes.take(4).flatMap { t -> layouts.map { t to it } }
-        val out = StringBuilder("engine\tround\tscenes\tms_per_scene\tbytes_per_scene\tmeasures_per_scene\n")
-        for (name in listOf("kotlin", "rust")) {
-            // one measurer throughout, as the app keeps one a theme
-            val calls = AtomicInteger()
-            val m = TextMeasurer { text, font, weight, size -> calls.incrementAndGet(); FixedMeasurer.measure(text, font, weight, size) }
-            repeat(ROUNDS) { round ->
-                calls.set(0)
-                val env = envs.first().copy(shift = if (round % 2 == 0) Shift.None else Shift.Once)
-                val bytes = bean.getThreadAllocatedBytes(Thread.currentThread().id)
-                val start = System.nanoTime()
-                cases.forEach { (t, l) -> if (name == "kotlin") kotlin(t, l, env, m) else rust(t, l, env, m) }
-                val ms = (System.nanoTime() - start) / 1e6 / cases.size
-                val b = (bean.getThreadAllocatedBytes(Thread.currentThread().id) - bytes) / cases.size
-                out.append("$name\t$round\t${cases.size}\t${"%.3f".format(ms)}\t$b\t${calls.get() / cases.size}\n")
-            }
+        val cases = themes.take(4).flatMap { theme -> layouts.values.map { theme to it } }
+        val out = StringBuilder("round\tscenes\tms_per_scene\tbytes_per_scene\tmeasures_per_scene\n")
+        // one measurer throughout, as the app keeps one a theme
+        val calls = AtomicInteger()
+        val m = TextMeasurer { text, font, weight, size -> calls.incrementAndGet(); FixedMeasurer.measure(text, font, weight, size) }
+        repeat(ROUNDS) { round ->
+            calls.set(0)
+            val env = envs.first().copy(shift = if (round % 2 == 0) Shift.None else Shift.Once)
+            val bytes = bean.getThreadAllocatedBytes(Thread.currentThread().id)
+            val start = System.nanoTime()
+            cases.forEach { (theme, l) -> rust(theme, l, env, m) }
+            val ms = (System.nanoTime() - start) / 1e6 / cases.size
+            val b = (bean.getThreadAllocatedBytes(Thread.currentThread().id) - bytes) / cases.size
+            out.append("$round\t${cases.size}\t${"%.3f".format(ms)}\t$b\t${calls.get() / cases.size}\n")
         }
         // the binding's own share: the env's JSON, the call, the bytes read back; and the builds a measurer new to the
         // scene takes, each telling Rust the sizes it lacked
-        val (t0, l0) = themes.first() to layouts.first { it.first.id == "qwerty" }
+        val t0 = themes.first()
         val st = SceneTheme(t0.source!!, t0.dark, emptyMap(), emptyMap(), null)
-        val sl = SceneLayout(LayoutWriter.write(l0.first), emptyMap())
+        val sl = SceneLayout(qwerty.layout, emptyMap())
         val sm = SceneMeasurer()
         val e0 = SceneEnvJson.write(envs.first())
         var rounds = 0
@@ -404,23 +334,17 @@ class RustScenesTest {
             read += d - c
             check(j.isNotEmpty())
         }
-        out.append("parts ${l0.first.id}\tjson_us ${json / n / 1000}\tcall_us ${call / n / 1000}\tread_us ${read / n / 1000}\tcold_builds $rounds\n")
-        // one qwerty scene on a measurer new to it: Kotlin's measure calls, and the texts Rust asks for
-        val qwerty = layouts.first { it.first.id == "qwerty" }
-        for (name in listOf("kotlin", "rust")) {
-            val calls = AtomicInteger()
-            val m = TextMeasurer { text, font, weight, size -> calls.incrementAndGet(); FixedMeasurer.measure(text, font, weight, size) }
-            if (name == "kotlin") kotlin(themes.first(), qwerty, envs.first(), m) else rust(themes.first(), qwerty, envs.first(), m)
-            out.append("cold qwerty\t$name\tmeasures ${calls.get()}\n")
-        }
+        out.append("parts qwerty\tjson_us ${json / n / 1000}\tcall_us ${call / n / 1000}\tread_us ${read / n / 1000}\tcold_builds $rounds\n")
+        // the texts one scene asks a measurer new to it for
+        calls.set(0)
+        rust(t0, qwerty, envs.first(), TextMeasurer { text, font, weight, size -> m.measure(text, font, weight, size) })
+        out.append("cold qwerty\tmeasures ${calls.get()}\n")
         File("build/scene-bench.tsv").writeText(out.toString())
         println(out)
     }
 
     private companion object {
         const val ROUNDS = 8
+        const val DIGITS = 16
     }
-
-    private fun read(text: String, system: SystemColors = SystemColors.NONE) =
-        (SceneFiles.themeRead(text, system, appVersion = null, LookTheme.MAX_STYLES) as Answer.Of).value
 }

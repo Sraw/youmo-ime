@@ -96,7 +96,7 @@ impl In<'_> {
         }
     }
 
-    /// Kotlin's `NineKeyLetters`: built in by its name, else its groups and whether a layout's own.
+    /// Built in by its name, else its groups and whether a layout's own.
     pub(crate) fn nine_keys(&mut self) -> youmo_engine::pinyin::NineKeyLetters {
         nine_keys(&match self.maybe() {
             Some(name) => RsNineKeys::Named { name },

@@ -26,7 +26,7 @@ on:
       - opened
       - reopened
       - synchronize
-  # no paths-ignore of "**.md": tests read Markdown too (ThemeFormatDocTest docs/theme-format.md, `uat.py counts`
+  # no paths-ignore of "**.md": tests read Markdown too (theme_format_doc.rs docs/theme-format.md, `uat.py counts`
   # uat/), and a commit of documents alone runs fast from the build cache
   push:
     branches:
@@ -259,8 +259,8 @@ jobs:
           wasm: "true"
 
       # verifyScene (the root build.gradle.kts):
-      # :lib:keyboard-scene, the keyboard's drawing engine in Kotlin: `check` runs its tests on the JVM,
-      # the scene snapshots compared, the API level guard and the coverage floors.
+      # :lib:keyboard-scene, the drawing engine's values as the app has them: `check` runs its tests on the JVM,
+      # the API level guard and the coverage floors.
       # `youmoEngine`: the Rust engine as the theme maker page has it (060-render-p3 W1; not in git: the
       # page's tests below put it in the page, as pages.yml does, and hold it to the snapshots).
       - name: Run the drawing engine's tests and build the makers' engine

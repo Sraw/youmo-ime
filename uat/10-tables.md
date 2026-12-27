@@ -210,13 +210,13 @@
 - **前提**：B0-二笔；再添加 **仓颉**、**自然码**、**五笔**。
 - **操作**：二笔里点「拼」键（在 Shift 的位置），看键（截图）；点 h a o，看编码栏和候选，点「好」；点 n i，选「你」；再点「拼」，点 w c h。清空，点 h a o 再点「拼」。清空，自然码里点「拼」，点 n i h a o，选「你」（只选了前半），再点「拼」。清空，点「拼」，点 x i ' a n，再点「拼」。切到仓颉，点「拼」再点 h a o。切到五笔，看 Shift 的位置，点 z h a o。
 - **预期**：「拼」打开后键变深色；h a o 编码栏前面有「拼」，候选里有「好」，旁边是它的二笔编码；选完「拼」还开着，n i 照样反查，框里是「好你」。再点「拼」键恢复浅色，wch 第一个是「汪」，编码栏前面没有「拼」。先打 hao 再点「拼」：这几码转成拼音反查。nihao 选了「你」再关「拼」：「你」上屏，编码栏是编码 hao（不加「拼」），不自动上屏，nihao 不学成全拼。xi'an 再关「拼」：什么也不上屏，编码栏是 xian，`'` 去掉。仓颉同样能反查出「好」。五笔没有「拼」键，那里是 ⇧（TBL-47a）；z 引导的反查照旧一次一个词，编码栏前面也有「拼」。切走再切回来，「拼」的开关保持。
-- **JVM**：`TablesUatTest.theLookUpKeyLooksUpByPinyinTillPressedAgain`（:lib:ime-eval:uatTest，真数据，整个宿主）（二笔开着时 hao 有「好」、编码栏以「拼」开头、选后还开着、关后 wch 第一个「汪」；先打码再开转成反查；自然码 nihao 选「你」后关，「你」上屏、编码栏 hao；xi'an 关后不上屏、编码栏 xian；五笔 z 反查一次一个词；仓颉反查出「好」；五笔、五笔拼音按反查键不反查）+ `TablesKeysUatTest.theLookUpKeyIsInShiftsPlaceAndDarkWhileOn`（二笔「拼」代替 Shift，点它发出反查键，开着时是深色，Roborazzi 金图） + /+ keyboard-scene `ExpandTest`、`SnapshotTest`（`table-lookup` 标记）；设备上不跑。
+- **JVM**：`TablesUatTest.theLookUpKeyLooksUpByPinyinTillPressedAgain`（:lib:ime-eval:uatTest，真数据，整个宿主）（二笔开着时 hao 有「好」、编码栏以「拼」开头、选后还开着、关后 wch 第一个「汪」；先打码再开转成反查；自然码 nihao 选「你」后关，「你」上屏、编码栏 hao；xi'an 关后不上屏、编码栏 xian；五笔 z 反查一次一个词；仓颉反查出「好」；五笔、五笔拼音按反查键不反查）+ `TablesKeysUatTest.theLookUpKeyIsInShiftsPlaceAndDarkWhileOn`（二笔「拼」代替 Shift，点它发出反查键，开着时是深色，Roborazzi 金图） + /+ Rust `expand.rs`、`snapshots.rs`（`table-lookup` 标记）；设备上不跑。
 
 ### TBL-47a [P1] 五笔、五笔拼音的 ⇧
 - **前提**：B0-五笔。空框。
 - **操作**：看 Shift 的位置；点 ⇧，看键（截图），点 a。点 i g，看 ⇧ 还在不在，点 ⇧，点 a。
 - **预期**：那里是 ⇧ 不是「拼」。⇧ 亮着时字母键显示大写字母；点 a 框里进「A」，⇧ 自己熄掉。打着 ig 时 ⇧ 仍在；点 ⇧ 再点 a，先上屏「汪」，再进「A」，框里是「A汪A」。
-- **JVM**：`TablesKeysUatTest.wubiHasShiftWhereTheLookUpKeyWas`（五笔有 ⇧ 没有「拼」，打编码时也在，亮着时键上是大写字母，Roborazzi 金图）+ keyboard-scene `KeyDataTest.anOlderPacksLookUpKeyShowsWhereTheAppsDoes`、`PackSeparatorTest.theFileOf060BecomesTheAppsOwnTwoPlacesChanged`（以前的主题包也是 ⇧，二笔、仓颉是「拼」）、`TextBoardSceneTest`；设备上跑。
+- **JVM**：`TablesKeysUatTest.wubiHasShiftWhereTheLookUpKeyWas`（五笔有 ⇧ 没有「拼」，打编码时也在，亮着时键上是大写字母，Roborazzi 金图）+ Rust `an_older_packs_look_up_key_shows_where_the_apps_does`、`the_file_of_060_becomes_the_apps_own_two_places_changed`（以前的主题包也是 ⇧，二笔、仓颉是「拼」）、`TextBoardSceneTest`；设备上跑。
 - **iOS**：BoardsUatHarnessTests.testWubisShift。
 
 ### TBL-48 [P1] 码表打字时回车键写「确定」

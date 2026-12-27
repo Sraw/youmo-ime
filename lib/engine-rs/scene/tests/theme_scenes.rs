@@ -1,4 +1,4 @@
-//! Kotlin ThemeScenesTest: what is typed as a theme's scenes, the cascades they make, the keyboard's size.
+//! What is typed as a theme's scenes, the cascades they make, the keyboard's size.
 mod common;
 use common::*;
 use std::rc::Rc;

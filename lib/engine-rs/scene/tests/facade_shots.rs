@@ -1,18 +1,18 @@
-//! Kotlin FacadeShotsTest: the shots' asks as facade/shots.json writes them, each environment reading back as itself.
-//! aTheme30IsMade40ForTheLibrary is among looks.rs's cases.
+//! facade/: what the theme maker's tests draw through the library and hold to the snapshots, written here.
 mod common;
-use common::{forms, shots, test_data};
+use common::{hold_data, ok, shots, test_data};
 use youmo_scene::engine::env::{Env, Input, MarkSettings, Shift, Texts};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::icons::SHORT_TEXT;
 use youmo_scene::json::env_json::{self, AT};
 use youmo_scene::keys::scroll_defaults::ScrollItem;
+use youmo_scene::kt::encoded;
 use youmo_scene::parsed::Parsed;
 use youmo_scene::rules::key_marks::At;
 use youmo_scene::rules::split_keyboard::Dock;
 use youmo_scene::scene::KeyState;
 
-// ------------------------------------------------------------------ Kotlin FacadeShots, the JSON written
+// ------------------------------------------------------------------ the JSON written
 
 fn str(s: &str) -> String {
     let mut o = String::from("\"");
@@ -143,7 +143,7 @@ fn marks(m: &MarkSettings, d: &MarkSettings) -> String {
     ])
 }
 
-/// Kotlin `FacadeShots.env`: [env] as EnvJson reads it, only what is not the default.
+/// [env] as EnvJson reads it, only what is not the default.
 fn env(env: &Env) -> String {
     let d = Env::new(env.width, env.height, env.density);
     let states = env.states.iter().map(|(k, v)| {
@@ -198,7 +198,7 @@ fn env(env: &Env) -> String {
     ])
 }
 
-/// Kotlin `FacadeShots.request`: the popup asks of snapshots.rs's popup_text as the library's buildPopup takes them.
+/// The popup asks of snapshots.rs's popup_text as the library's buildPopup takes them.
 fn request(ask: &str, env: &Env) -> String {
     let s = |v: &str| Some(str(v));
     let ints = |v: &[i32]| Some(arr(v.iter().map(|i| i.to_string()).collect()));
@@ -247,89 +247,56 @@ fn request(ask: &str, env: &Env) -> String {
     }
 }
 
-/// Kotlin `Shots.popups`: name, ask, environment (snapshots.rs's every_popup).
-fn popups() -> Vec<(String, &'static str, Env)> {
-    let all = forms::all();
-    let mut out = Vec::new();
-    for form in ["block", "flat", "floating"] {
-        let env = forms::form(form);
-        for ask in ["preview-symbol", "preview-words", "keys", "menu-icons", "menu-words"] {
-            out.push((format!("popup-{ask}-{form}"), ask, env.clone()));
-        }
-    }
-    for name in ["preview-bubble", "preview-bubble-large-up", "preview-path", "keys-selected-border"] {
-        let ask = if name.starts_with("keys") { "keys" } else { "preview-symbol" };
-        out.push((format!("popup-{name}-block"), ask, all[0].1.clone()));
-    }
-    out
-}
-
-// the file's theme member of a line: the Rust shots hold the theme read, not its source (snapshots.rs's
-// the_facade_shots_read_and_draw_the_same holds each source to its drawing)
-fn theme_of(line: &str) -> &str {
-    let from = line.find("\"theme\": ").expect("a theme") + "\"theme\": ".len();
-    let to = line.find(", \"env\": ").expect("an env");
-    &line[from..to]
-}
-
-fn name_of(line: &str) -> &str {
-    let from = "{\"name\": \"".len();
-    &line[from..from + line[from..].find('"').expect("a name")]
-}
-
-// contract: the files web/theme-maker/test/engine.test.mjs reads (shots.json), each shot's environment as written here
+// contract: the file web/theme-maker/test/engine.test.mjs draws through the library
 #[test]
 fn the_shots_are_written_for_the_library() {
-    let text = test_data("facade/shots.json");
-    let lines: Vec<&str> = text.lines().collect();
-    let split = lines.iter().position(|l| *l == "\"popups\": [").expect("popups");
-    assert_eq!(["{", "\"shots\": ["], lines[..2]);
-    assert_eq!(["],", "\"popups\": ["], lines[split - 1..=split]);
-    assert_eq!(["]", "}"], lines[lines.len() - 2..]);
-    let drawn = shots::drawn();
-    let shot_lines = &lines[2..split - 1];
-    assert_eq!(83, shot_lines.len());
-    // Shots.all is the forms' few and every states', looks' and shapes' shot, in Shots.drawn's order
-    let mut at = 0;
-    for (i, line) in shot_lines.iter().enumerate() {
-        let line = line.strip_suffix(',').unwrap_or(line);
-        let name = name_of(line);
-        let k = at
-            + drawn[at..].iter().position(|d| d.0 == name).unwrap_or_else(|| panic!("{name} in Shots.drawn's order"));
-        at = k + 1;
-        let (_, board, e, _) = &drawn[k];
-        let want = obj(vec![
-            ("name", Some(str(name))),
+    let theme = |t: &shots::Source| {
+        let styles = t.styles.iter().map(|s| str(s)).collect();
+        obj(vec![
+            ("file", Some(str(t.file))),
+            ("styles", (!t.styles.is_empty()).then(|| arr(styles))),
+            ("fonts", (!t.fonts.is_empty()).then(|| str(t.fonts))),
+        ])
+    };
+    let shots = shots::all().into_iter().map(|(name, board, e, t)| {
+        obj(vec![
+            ("name", Some(str(&name))),
             ("board", Some(str(board))),
-            ("theme", Some(theme_of(line).to_string())),
-            ("env", Some(env(e))),
-        ]);
-        assert_eq!(line, want, "shot {i}: {name}");
-    }
-    let named: Vec<&str> = shot_lines.iter().map(|l| name_of(l)).collect();
-    for (n, ..) in shots::states().into_iter().chain(shots::looks()).chain(shots::shapes()) {
-        assert!(named.contains(&n), "{n} written");
-    }
-    let popup_lines = &lines[split + 1..lines.len() - 2];
-    let popups = popups();
-    assert_eq!(popups.len(), popup_lines.len());
-    for ((name, ask, e), line) in popups.iter().zip(popup_lines) {
-        let line = line.strip_suffix(',').unwrap_or(line);
-        let want = obj(vec![
-            ("name", Some(str(name))),
-            ("theme", Some(theme_of(line).to_string())),
-            ("env", Some(env(e))),
-            ("request", Some(request(ask, e))),
-        ]);
-        assert_eq!(line, want, "{name}");
-    }
+            ("theme", Some(theme(&t))),
+            ("env", Some(env(&e))),
+        ])
+    });
+    let popups = shots::popups().into_iter().map(|(name, ask, e, t)| {
+        obj(vec![
+            ("name", Some(str(&name))),
+            ("theme", Some(theme(&t))),
+            ("env", Some(env(&e))),
+            ("request", Some(request(ask, &e))),
+        ])
+    });
+    let lines = |l: Vec<String>| l.join(",\n");
+    let text = format!(
+        "{{\n\"shots\": [\n{}\n],\n\"popups\": [\n{}\n]\n}}\n",
+        lines(shots.collect()),
+        lines(popups.collect())
+    );
+    hold_data(&[("facade/shots.json".to_string(), text)]);
+}
+
+// contract: what web/theme-maker/test/engine.test.mjs holds the library's convert30 of the same theme to
+#[test]
+fn a_theme_30_is_made_40_for_the_library() {
+    use youmo_scene::look::{reader, theme};
+    let file = ok(reader::read(&test_data("look-3.0.json"), usize::MAX));
+    let names = theme::file_names(&file.look).iter().map(|(p, n)| format!("{} {}\n", encoded(p), encoded(n))).collect();
+    let xml = theme::xml(&file).expect("a theme");
+    hold_data(&[("facade/look-3.0.xml".to_string(), xml), ("facade/look-3.0-files.txt".to_string(), names)]);
 }
 
 // each environment as written reads back as itself: what the library builds in is the shot's
 #[test]
 fn every_environment_reads_back_as_itself() {
-    let envs =
-        shots::drawn().into_iter().map(|(n, _, e, _)| (n, e)).chain(popups().into_iter().map(|(n, _, e)| (n, e)));
+    let envs = shots::drawn().into_iter().chain(shots::popups()).map(|(n, _, e, _)| (n, e));
     let wrong: Vec<String> = envs
         .filter(|(_, e)| !matches!(env_json::read(&env(e)), Parsed::Ok { ref value, .. } if value == e))
         .map(|(n, _)| n)

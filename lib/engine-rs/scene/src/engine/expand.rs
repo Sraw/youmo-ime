@@ -42,7 +42,7 @@ pub enum Item {
     Key(Rc<ExpandedKey>),
     Gap(Gap),
     Slot(Slot),
-    /// Kotlin `SplitRoom`: the room between a split row's halves.
+    /// The room between a split row's halves.
     SplitRoom,
 }
 

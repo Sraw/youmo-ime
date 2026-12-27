@@ -1,5 +1,5 @@
-//! Why a skin is not converted, and the limits it is held to: what Kotlin's SogouContainerTest, SkinWiringTest,
-//! SkinKindsTest and SkinFaultsTest say beside their conversions (those are the corpus's, skin_corpus.rs).
+//! Why a skin is not converted, and the limits it is held to: the conversions themselves are the
+//! corpus's (skin_corpus.rs).
 #[path = "common/skins.rs"]
 mod skins;
 

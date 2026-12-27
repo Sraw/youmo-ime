@@ -58,7 +58,16 @@ data class BarLook(
     enum class LabelStyle(val xml: String) {
         None("none"), Number("number"), Dot("dot");
 
+        /** What stands before the words of the candidate at [index] (from 0); empty where nothing. */
+        fun of(index: Int): String = when (this) {
+            Number -> "${index + 1}"
+            Dot -> DOT
+            None -> ""
+        }
+
         companion object {
+            private const val DOT = "•"
+
             fun of(xml: String): LabelStyle? = entries.firstOrNull { it.xml == xml }
         }
     }

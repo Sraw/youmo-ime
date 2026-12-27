@@ -1,4 +1,4 @@
-//! Kotlin `WindowLooks`: what a theme says about the window around the keys (floating frame, handle, side buttons,
+//! What a theme says about the window around the keys (floating frame, handle, side buttons,
 //! navigation bar), for each platform's window code.
 use super::paint;
 use crate::kt::oget;

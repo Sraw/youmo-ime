@@ -1,4 +1,4 @@
-//! Kotlin `Paint`: a key's look and content as ops.
+//! A key's look and content as ops.
 use super::drawn::{Drawn, Part};
 use super::faces::FaceGeometry;
 use crate::kt::oget;

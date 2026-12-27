@@ -7,12 +7,10 @@ package org.fcitx.fcitx5.android.input.layout
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
 import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.fcitx.fcitx5.android.scene.layout.TableKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -53,7 +51,7 @@ class CustomLayoutChoicesTest {
         val noZ = own("qwerty").replace("send=\"z\"", "send=\"commit:z\"")
         assertEquals(setOf(InputMethodCatalog.CANGJIE, InputMethodCatalog.ZIRANMA, InputMethodCatalog.ERBI), lacks(noZ).keys)
         val noC = own("qwerty").replace("send=\"c\"", "send=\"commit:c\"")
-        assertEquals(TableKeys.TABLES.mapValues { "c" }, lacks(noC))
+        assertEquals(listOf(InputMethodCatalog.WUBI, InputMethodCatalog.CANGJIE, InputMethodCatalog.ZIRANMA, InputMethodCatalog.ERBI, InputMethodCatalog.WUBI_PINYIN).associateWith { "c" }, lacks(noC))
         // a key whose tap is 按键 ; types it, what the file writes for a swipe does not
         fun with(key: String) = bare.replaceFirst("<key id=\"star\"", "$key<key id=\"star\"")
         assertEquals(emptyMap<String, String>(), lacks(with("<key id=\"s1\" label=\";\" send=\"shortcut:press_u003b\"/>")))

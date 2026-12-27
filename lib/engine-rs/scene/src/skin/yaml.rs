@@ -1,4 +1,4 @@
-//! `SkinYaml.kt`: the part of YAML that Trime's themes are written in, read as plain data: block mappings and sequences
+//! The part of YAML that Trime's themes are written in, read as plain data: block mappings and sequences
 //! by indentation, flow `{…}` and `[…]` (over lines too), quoted and plain scalars, `|` and `>` blocks, comments,
 //! anchors and aliases, `<<` merges. Every scalar is a string; `~` and `null` none. Lenient: a line it cannot place is
 //! skipped, never an error; held to [MAX_DEPTH], aliases' values too. An alias is the anchored value itself (an `Rc`), never a copy; a `<<`
@@ -315,7 +315,7 @@ impl Parser {
     }
 }
 
-// Kotlin's `drop(n)`: past the first n UTF-16 units
+// Past the first n UTF-16 units
 fn drop16(s: &str, n: usize) -> &str {
     let mut units = 0;
     for (i, c) in s.char_indices() {

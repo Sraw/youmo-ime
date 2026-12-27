@@ -1,4 +1,4 @@
-//! Kotlin `CustomThemeSerializer`: a theme's json as Android saves and imports it, of any version, brought to 3.0. Its
+//! A theme's json as Android saves and imports it, of any version, brought to 3.0. Its
 //! text is read as kotlinx.serialization's `Json` reads it, looser than ours (a key twice: the last; a bare word a
 //! value), and what comes of it is held to [reader]'s rules.
 use super::*;
@@ -17,7 +17,7 @@ const MAX_DEPTH: usize = 400;
 pub enum Refused {
     /// Not JSON, or over [MAX_UNITS].
     Json,
-    /// Kotlin `UnknownVersion`: a later build's file, or no version of ours.
+    /// A later build's file, or no version of ours.
     Version(String),
     /// A field an older version has to have is not there, by its name, or not what it is to be.
     Older(Option<&'static str>),
@@ -25,7 +25,7 @@ pub enum Refused {
     Look(Vec<String>),
 }
 
-/// Kotlin `CustomThemeSerializer.WithMigrationStatus`: the theme, and whether it was brought up from an older version.
+/// The theme, and whether it was brought up from an older version.
 pub fn read(source: &str) -> Result<(ThemeLookFile, bool), Refused> {
     let s: Units = source.encode_utf16().take(MAX_UNITS + 1).collect();
     if s.len() > MAX_UNITS {
@@ -38,7 +38,7 @@ pub fn read(source: &str) -> Result<(ThemeLookFile, bool), Refused> {
     if r.peek() == End { Ok(file) } else { Err(Refused::Json) }
 }
 
-/// Kotlin's `JsonElement`: `null` is the bare word.
+/// `null` is the bare word.
 #[derive(Clone, Debug)]
 enum Element {
     Object(OMap<Units, Element>),

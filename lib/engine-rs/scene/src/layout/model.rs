@@ -1,9 +1,8 @@
-//! Kotlin `Layout.kt`, `Condition.kt`, `Groups.kt`, `LegacyNumberKeys.kt`: a keyboard as layout-1.xsd writes it.
+//! A keyboard as layout-1.xsd writes it.
 use crate::kt::{OMap, oplus};
 use crate::parsed::Parsed;
 use std::fmt;
 
-/// Kotlin `Layout`.
 #[derive(Clone, Debug)]
 pub struct Layout {
     pub id: String,
@@ -21,7 +20,6 @@ pub struct Layout {
 }
 
 impl Layout {
-    /// Kotlin `Layout.with`.
     pub fn with(&self, defaults: KeyAttrs, parts: Vec<Part>, popups: bool) -> Layout {
         Layout { defaults, parts, popups, ..self.clone() }
     }
@@ -138,7 +136,6 @@ impl Cell {
     }
 }
 
-/// Kotlin `Key`.
 #[derive(Clone, Debug)]
 pub struct Key {
     pub id: String,
@@ -169,7 +166,7 @@ fn kt_len(s: &str) -> usize {
     crate::kt::len16(s)
 }
 
-/// Kotlin `Letters`: a key's letters, rows apart by a space.
+/// A key's letters, rows apart by a space.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Letters {
     pub rows: Vec<String>,
@@ -198,7 +195,6 @@ pub struct Gap {
     pub line: i32,
 }
 
-/// Kotlin `Slot`.
 #[derive(Clone, Debug)]
 pub struct Slot {
     pub id: Option<String>,
@@ -314,7 +310,6 @@ impl KeyAttrs {
     }
 }
 
-/// Kotlin `Popup`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Popup {
     pub from: String,
@@ -330,7 +325,7 @@ pub struct MenuItem {
     pub action: String,
 }
 
-/// Kotlin `Text`: a literal or a binding the environment fills.
+/// A literal or a binding the environment fills.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Text {
     Literal(String),
@@ -359,7 +354,7 @@ pub mod text {
     pub const ICONS: [&str; 4] = ["shift-icon", "return-icon", "hold-badge", "lock-icon"];
 }
 
-/// Kotlin `Condition`: groups split by ", " are "or", a group's terms by spaces "and", `!` "not".
+/// Groups split by ", " are "or", a group's terms by spaces "and", `!` "not".
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Condition {
     pub any_of: Vec<Vec<Term>>,
@@ -394,7 +389,6 @@ impl fmt::Display for Condition {
     }
 }
 
-/// Kotlin `Condition.Facts`.
 pub trait Facts {
     fn has(&self, name: &str, values: Option<&[String]>) -> bool;
 }
@@ -475,7 +469,7 @@ impl Condition {
     }
 }
 
-/// Kotlin `Groups`: what a grouped keyboard's letters must be.
+/// What a grouped keyboard's letters must be.
 pub mod groups {
     pub const MAX: usize = 5;
     pub const CUSTOM_MAX: usize = 30;
@@ -508,7 +502,6 @@ pub mod groups {
     }
 }
 
-/// Kotlin `LegacyNumberKeys.SENDS`.
 pub const LEGACY_NUMBER_SENDS: [(&str, &str); 11] = [
     ("+", "sym:KP_Add"),
     ("-", "sym:KP_Subtract"),

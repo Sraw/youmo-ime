@@ -116,7 +116,7 @@ signKeyPwd=...
 | `lib/funasr` | 增强语音包的识别运行库（Fun-ASR，llama.cpp） |
 | `harmony/` | 鸿蒙 App，构建方法见 [harmony/README.md](harmony/README.md) |
 | `ios/` | iPhone App 和键盘，用 `ios/tools/build.sh` 构建 |
-| `lib/keyboard-scene` | 布局、主题文件和旧皮肤的读写（Kotlin 多平台）：安卓 App 用；网页只用它转换 3.0 主题和皮肤，画键盘用的是 `lib/engine-rs/scene` 编成的 wasm |
+| `lib/keyboard-scene` | 画键盘用的数据（Kotlin 多平台）：内置布局和主题文件，安卓 App 从 `lib/engine-rs/scene` 拿到的布局、主题和画面的值；读写、检查和绘制都在 `lib/engine-rs/scene`，网页用它编成的 wasm |
 | `web/theme-maker` | 网页主题制作页；推到 `main` 且改了 `web/`、`lib/keyboard-scene/` 等时，`.github/workflows/pages.yml` 把它发布到 GitHub Pages（仓库 Pages 来源要设为 GitHub Actions） |
 | `lib/handwriting` | 手写识别的运行库（onnxruntime 和一个小 JNI）和处理器的核心、指令探测（`libyoumo-cpu`） |
 | `lib/ime-eval` | 评测：用测试集模拟打字，算首选正确率等指标 |
@@ -249,7 +249,7 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 | `lib/funasr` | The enhanced voice pack's recognizer runtime (Fun-ASR on llama.cpp) |
 | `harmony/` | The HarmonyOS app; [harmony/README.md](harmony/README.md) says how it is built |
 | `ios/` | The iPhone app and keyboard, built by `ios/tools/build.sh` |
-| `lib/keyboard-scene` | Layout and theme files and other keyboards' skins, read and written (Kotlin Multiplatform), for the Android app; the web pages only convert themes 3.0 and skins with it, and draw with `lib/engine-rs/scene` as wasm |
+| `lib/keyboard-scene` | The keyboard's drawing data (Kotlin Multiplatform): the built-in layout and theme files, and the values the Android app gets from `lib/engine-rs/scene`, which reads, checks, writes and draws them all; the web pages use it as wasm |
 | `web/theme-maker` | The web theme maker; a push to `main` touching `web/`, `lib/keyboard-scene/` and the like publishes it to GitHub Pages through `.github/workflows/pages.yml` (the repository's Pages source set to GitHub Actions) |
 | `lib/handwriting` | The handwriting recognizers' runtime (onnxruntime and a small JNI) and the CPU's cores and instructions probed (`libyoumo-cpu`) |
 | `lib/ime-eval` | Evaluation: types the test sets and measures top-1 accuracy and more |

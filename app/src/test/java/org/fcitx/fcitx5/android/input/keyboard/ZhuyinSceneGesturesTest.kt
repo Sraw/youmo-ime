@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.text.InputType
 import android.view.View
 import android.widget.EditText
@@ -27,7 +28,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -325,7 +325,7 @@ class ZhuyinSceneGesturesTest {
             // each class at most its cap smaller: the same scale on all three, whatever the height
             val size = shown.drop(4).associate { it.substringBeforeLast(' ') to it.substringAfterLast(' ').toFloat() }
             val group = size.getValue("ㄅㄉㄚ")
-            val shrink = (1 - KeyMarkYield.MAX_CLASS_SHRINK).toFloat()
+            val shrink = (1 - SceneConsts.number("rules/key_mark_yield.rs", "MAX_CLASS_SHRINK")).toFloat()
             for ((text, dp) in listOf("ˇ" to 20f, "?" to 23f)) {
                 val nominal = group / 18f * dp
                 assertTrue("level $level: $text in $shown", size.getValue(text) in nominal * shrink - SIZE_SLACK..nominal / shrink + SIZE_SLACK)
@@ -466,7 +466,7 @@ class ZhuyinSceneGesturesTest {
             val sizes = run {
                 harness(InputType.TYPE_CLASS_TEXT).use { h -> listOf("ㄅ", "ˇ", "ㄥ").map { h.key(it).textSize(it)!! } }
             }
-            // the 0.9 itself is pinned by keyboard-scene's ContentTest
+            // the 0.9 itself is pinned by Rust's content.rs
             assertEquals("level $level: $sizes", 1, sizes.toSet().size)
         }
     }

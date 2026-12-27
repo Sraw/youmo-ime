@@ -39,7 +39,7 @@ const KEPT_LAYOUTS: usize = 16;
 // scene is made, never between the builds of one (they would ask again for what was told)
 pub const KEPT_SIZES: usize = 4096;
 
-/// A theme as its file's text (ThemeWriter's), the version drawn and the system's colours its `system()` takes;
+/// A theme as its file's text (the writer's), the version drawn and the system's colours its `system()` takes;
 /// [files_in] a pack's directory, its files named by their paths there (a path is not a name a theme file may give).
 pub struct ThemeText {
     id: u64,
@@ -465,7 +465,7 @@ fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {
 /// What a panic caught in a build is called in its refusal; the binding counts and logs it its own way.
 pub type Panicked<'a> = &'a dyn Fn(&(dyn Any + Send)) -> String;
 
-/// Kotlin `SceneBuilder(theme, env, measurer, cascades = …).build(layout, fragments)`: [env] as EnvJson's; the
+/// [env] as env_json reads it; the
 /// scene's bytes (SceneBytes), the problems that refused it, or the texts [sizes] is to be told first.
 pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, panicked: Panicked<'_>) -> Vec<u8> {
     answered(theme, env, sizes, panicked, Bytes::scene, |t, env, asking| {
@@ -487,7 +487,7 @@ pub fn scene_bytes(scene: &Scene) -> Vec<u8> {
     out.0
 }
 
-/// What Kotlin `SceneBuilder`'s popup methods are asked, each answered as its own value (see [Bytes::popup]).
+/// What the popup methods are asked, each answered as its own value (see [Bytes::popup]).
 pub enum PopupAsk {
     Preview {
         text: String,
@@ -535,7 +535,7 @@ pub enum PopupAsk {
     },
 }
 
-/// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [build] answers.
+/// The popup methods, as [build] answers.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicked: Panicked<'_>) -> Vec<u8> {
     answered(theme, env, sizes, panicked, Bytes::popup, |t, env, asking| {
         let b = SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades));

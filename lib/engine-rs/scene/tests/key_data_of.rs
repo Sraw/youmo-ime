@@ -1,4 +1,4 @@
-//! Kotlin layout/KeyDataTest: what a theme's layout writes of a key held or swiped gives way to the app's key of its
+//! What a theme's layout writes of a key held or swiped gives way to the app's key of its
 //! name; a user's layout keeps it.
 mod common;
 use common::forms::{self, fragments};
@@ -549,6 +549,7 @@ fn shown(l: &Layout, input: Input) -> Vec<String> {
 }
 
 // a pack written without `table-lookup` puts 拼 on every table: 五笔 must keep ⇧, not get a 拼 that does nothing
+// @Uat("TBL-47a")
 #[test]
 fn an_older_packs_look_up_key_shows_where_the_apps_does() {
     let text = writer::write(&forms::layout("qwerty"))

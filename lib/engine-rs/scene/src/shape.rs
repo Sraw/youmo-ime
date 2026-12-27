@@ -1,4 +1,4 @@
-//! Kotlin `Shape.kt`: boxes, points and the two shapes a key can have.
+//! Boxes, points and the two shapes a key can have.
 
 /// Kotlin `Box`, px.
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
@@ -99,14 +99,12 @@ pub fn coerce_in(v: f64, lo: f64, hi: f64) -> f64 {
     }
 }
 
-/// Kotlin `Point`.
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub struct Point {
     pub x: f64,
     pub y: f64,
 }
 
-/// Kotlin `Shape.Path.Op`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PathOp {
     MoveTo(f64, f64),
@@ -114,7 +112,6 @@ pub enum PathOp {
     Close,
 }
 
-/// Kotlin `Shape`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Shape {
     /// A rounded rectangle; radii top left, top right, bottom right, bottom left.

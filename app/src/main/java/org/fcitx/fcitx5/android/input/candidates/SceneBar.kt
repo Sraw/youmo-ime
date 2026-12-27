@@ -26,7 +26,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.input.theme.ThemeColors
 import org.fcitx.fcitx5.android.scene.engine.BarLook
-import org.fcitx.fcitx5.android.scene.engine.BarSample
 import org.fcitx.fcitx5.android.scene.engine.CandidateLook
 import org.fcitx.fcitx5.android.scene.engine.PreeditLook
 import org.fcitx.fcitx5.android.scene.engine.ToolIconSizes
@@ -175,7 +174,7 @@ object SceneBar {
     }
 
     /** Empty where nothing. */
-    fun label(style: BarLook.LabelStyle?, index: Int): String = BarSample.label(style, index).let { if (it.isEmpty()) it else "$it " }
+    fun label(style: BarLook.LabelStyle?, index: Int): String = style?.of(index).let { if (it.isNullOrEmpty()) "" else "$it " }
 
     fun px(context: Context, dp: Double): Int = (dp * density(context)).toInt()
 

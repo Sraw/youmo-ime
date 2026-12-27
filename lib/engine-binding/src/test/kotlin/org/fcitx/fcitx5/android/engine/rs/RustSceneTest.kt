@@ -18,7 +18,6 @@ import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Point
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.Shape
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.layout.Letters
 import org.fcitx.fcitx5.android.scene.layout.MenuItem
 import org.fcitx.fcitx5.android.scene.layout.Popup
@@ -150,11 +149,11 @@ class RustSceneTest {
     fun aLayoutsGroups() {
         val dir = File(System.getProperty("scene.src"), "commonMain/layouts")
         val texts = dir.listFiles()!!.sorted().associate { it.nameWithoutExtension to it.readText() }
-        val fragments = texts.mapNotNull { (id, t) -> (LayoutReader.fragment(t) as? Parsed.Ok)?.let { id to it.value } }.toMap()
+        val fragments = texts.filterValues { "<fragment" in it }.mapValues { TestScenes.fragment(it.value) }
         // also a layout of other groups, of none that fit, and of one that does not lean
         val others = texts.getValue("k14").let { t -> listOf(t.replaceFirst("letters=\"qw\"", "letters=\"q\""), t.replaceFirst("letters=\"qw\"", "letters=\"qw\" lean=\"off\"")) }
         var own = 0
-        for (layout in (texts.values + others).mapNotNull { (LayoutReader.layout(it) as? Parsed.Ok)?.value }) {
+        for (layout in ((texts - fragments.keys).values + others).mapNotNull { (SceneFiles.layoutRead(it).orNull() as? Parsed.Ok)?.value }) {
             val groups = RustSceneGroups(layout, fragments)
             t += groups.ids to groups.written
             for (expected in listOf(NineKeyLetters.STANDARD, NineKeyLetters.G14, NineKeyLetters.G18, NineKeyLetters.NINE_SP)) {

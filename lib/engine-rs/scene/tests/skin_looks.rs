@@ -1,5 +1,4 @@
-//! Looks made here, without a skin's files, written as themes: what of a skin a theme and its pack have room for, as
-//! Kotlin's SkinThemeFeaturesTest and SkinLooksTest have them.
+//! Looks made here, without a skin's files, written as themes: what of a skin a theme and its pack have room for.
 #[path = "common/skins.rs"]
 mod skins;
 
@@ -176,6 +175,7 @@ fn a_keys_icons_and_the_pressed_ones() {
 }
 
 // `:pressed` selects a shifted or locked one too: those keep their own picture
+// @Uat("ST-201")
 #[test]
 fn shifts_pressed_picture_is_only_the_unshifted_ones() {
     let mut l = look(false);

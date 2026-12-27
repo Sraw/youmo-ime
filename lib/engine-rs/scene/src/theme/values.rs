@@ -1,10 +1,9 @@
-//! Kotlin `Values.kt`: what a style's property values are, read.
+//! What a style's property values are, read.
 use super::colors::{ColorExpr, split_top};
 use super::shape_path::ShapePath;
 use crate::kt::trim;
 use crate::pat;
 
-/// Kotlin `Fill`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Fill {
     Solid(ColorExpr),
@@ -69,7 +68,6 @@ pub enum Shown {
     Icon(String),
 }
 
-/// Kotlin `Value`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
     OfShown(Shown),
@@ -241,7 +239,6 @@ pub fn grip_size(property: &str, raw: &str) -> Option<f64> {
 pub const FOLLOW: &str = "follow";
 pub const NONE: &str = "none";
 
-/// Kotlin `Values.read`.
 pub fn read(property: &str, raw: &str) -> Option<Value> {
     match property {
         "fill" => fill(raw).map(Value::OfFill),
@@ -492,7 +489,6 @@ pub fn stroke(raw: &str) -> Option<Border> {
     Some(Border { width, color: Some(ColorExpr::parse(c)?) })
 }
 
-/// Kotlin `Values.dp`.
 pub fn dp(raw: &str, max: f64, signed: bool) -> Option<f64> {
     if !pat::len(raw) {
         return None;
@@ -510,7 +506,6 @@ pub fn percent(raw: &str) -> Option<f64> {
     pat::percent(raw).then(|| raw[..raw.len() - 1].parse().ok()).flatten()
 }
 
-/// Kotlin `Values.fill`.
 pub fn fill(raw: &str) -> Option<Fill> {
     if let Some(c) = ColorExpr::parse(raw) {
         return Some(Fill::Solid(c));

@@ -1,4 +1,4 @@
-//! Kotlin `MarkContent` (Env.kt): what a key's swipe mark shows.
+//! What a key's swipe mark shows.
 use crate::icons::SHORT_TEXT;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -18,14 +18,12 @@ pub enum MarkContent {
 }
 
 impl MarkContent {
-    /// Kotlin `Text(text, shorter, sign = SIGN, named = sign != SIGN)`.
     pub fn text(text: impl Into<String>, shorter: Option<String>, sign: Option<String>) -> MarkContent {
         let sign = sign.unwrap_or_else(|| SHORT_TEXT.to_string());
         let named = sign != SHORT_TEXT;
         MarkContent::Text { text: text.into(), shorter, shortest: None, sign, named }
     }
 
-    /// Kotlin `Text.ladder`.
     pub fn ladder(&self) -> Vec<MarkContent> {
         let MarkContent::Text { shorter, shortest, sign, named, .. } = self else { return Vec::new() };
         let mut out = Vec::new();

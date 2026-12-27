@@ -1,4 +1,4 @@
-//! Kotlin Fixtures.kt and Files.kt: the test data, the material-light theme and qwerty, the phone upright.
+//! The test data, the material-light theme and qwerty, the phone upright.
 #![allow(dead_code)]
 pub mod forms;
 use std::cell::Cell;
@@ -20,6 +20,7 @@ use youmo_scene::parsed::Parsed;
 use youmo_scene::scene::{Op, Scene, TextOp};
 use youmo_scene::shape::{Rect, Shape};
 use youmo_scene::theme::Theme;
+use youmo_scene::theme::colors::Argb;
 use youmo_scene::theme::reader::theme_plain;
 
 pub const DENSITY: f64 = 2.625;
@@ -28,7 +29,7 @@ pub fn src() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src")
 }
 
-/// Kotlin `testData`: the test data, else a built-in layout or theme of that name.
+/// The test data, else a built-in layout or theme of that name.
 pub fn test_data(name: &str) -> String {
     for dir in ["commonTest/data", "commonMain/layouts", "commonMain/themes"] {
         if let Ok(t) = std::fs::read_to_string(src().join(dir).join(name)) {
@@ -36,6 +37,14 @@ pub fn test_data(name: &str) -> String {
         }
     }
     panic!("no {name}")
+}
+
+/// Holds each text to its file of the test data, by name; `PARITY_RECORD=1` writes them.
+pub fn hold_data(texts: &[(String, String)]) {
+    let of = |name: &str| &texts.iter().find(|t| t.0 == name).expect("a name").1;
+    youmo_golden::each(texts.iter().map(|t| t.0.as_str()), |name| {
+        youmo_golden::hold_bytes(src().join("commonTest/data").join(name), of(name).as_bytes())
+    });
 }
 
 pub fn ok<T>(p: Parsed<T>) -> T {
@@ -167,17 +176,15 @@ pub fn names(i: &[(String, bool, bool)]) -> Vec<&str> {
     i.iter().map(|x| x.0.as_str()).collect()
 }
 
-/// Kotlin `Fixtures.compact`.
 pub fn compact() -> Env {
     Env { height: 576.0, compact: true, ..portrait() }
 }
 
-/// Kotlin `Fixtures.floating`.
 pub fn floating() -> Env {
     Env { width: 787.5, height: 612.0, floating: Some(0.85), ..portrait() }
 }
 
-/// Kotlin `Fixtures.presetMarks`: the function keys' commands as built in, the long press's first up, with the full
+/// The function keys' commands as built in, the long press's first up, with the full
 /// keyboard's letters'. No firsts.
 pub fn preset_marks() -> OMap<String, MarkContent> {
     let ids = ('a'..='z').map(|c| KeyId(format!("full/{c}"))).chain(["space", "backspace"].map(KeyId::function));
@@ -207,12 +214,11 @@ pub fn icon_boxes_of(ops: &[Op]) -> Vec<(String, Rect)> {
         .collect()
 }
 
-/// Kotlin `Fixtures.ink`: an icon's ink, else its box.
+/// An icon's ink, else its box.
 pub fn ink(name: &str, bx: &Rect) -> Rect {
     icons::ink(name).map_or(*bx, |i| i.of(bx))
 }
 
-/// Kotlin `Fixtures.near`.
 pub fn near(e: f64, a: f64, what: &str) {
     assert!((e - a).abs() < 0.01, "{what}: expected {e}, was {a}");
 }
@@ -223,6 +229,23 @@ pub fn face(s: &Scene, id: &str) -> Rect {
         Shape::Rect(b, _) => *b,
         x => panic!("{x:?}"),
     }
+}
+
+/// [top] over [under].
+pub fn over(top: Argb, under: Argb) -> Argb {
+    let a = top.alpha() as f64 / 255.0;
+    let mix = |t: i32, u: i32| (t as f64 * a + u as f64 * (1.0 - a)).round() as i32;
+    Argb::of(255, mix(top.red(), under.red()), mix(top.green(), under.green()), mix(top.blue(), under.blue()))
+}
+
+/// WCAG 2's contrast ratio.
+pub fn contrast(x: Argb, y: Argb) -> f64 {
+    let lin = |v: i32| {
+        let c = v as f64 / 255.0;
+        if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+    };
+    let lum = |c: Argb| 0.2126 * lin(c.red()) + 0.7152 * lin(c.green()) + 0.0722 * lin(c.blue());
+    (lum(x).max(lum(y)) + 0.05) / (lum(x).min(lum(y)) + 0.05)
 }
 
 pub mod shots;
@@ -254,7 +277,7 @@ pub fn panic_message(e: &(dyn std::any::Any + Send)) -> String {
     e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default()
 }
 
-/// Kotlin `assertRows`: [check] run on every row, a failing one not hiding the rows after it; one failure naming
+/// [check] run on every row, a failing one not hiding the rows after it; one failure naming
 /// each failed row by its [why].
 pub fn assert_rows<R>(rows: impl IntoIterator<Item = R>, why: impl Fn(&R) -> String, check: impl Fn(&R)) {
     let rows: Vec<R> = rows.into_iter().collect();

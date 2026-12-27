@@ -1,4 +1,4 @@
-//! `SogouSkin.kt`: a Sogou phone skin (`.ssf`, a plain ZIP): `phoneTheme.ini` (name, author), `time.ini` (periods of the
+//! A Sogou phone skin (`.ssf`, a plain ZIP): `phoneTheme.ini` (name, author), `time.ini` (periods of the
 //! day, each a folder), `<width>/[<period>/]phoneSkin.ini` (the background under bar and keys, the bar's, key faces by
 //! class, single keys `Key_<X>`, text colours `TextStyle_*`), an image section's `NORMAL=file.png,left,right,top,bottom`
 //! and `default/` (sounds, fonts). Where the keys are is `<width>/port/26.ini` and `9.ini` ([boards]). The day's period

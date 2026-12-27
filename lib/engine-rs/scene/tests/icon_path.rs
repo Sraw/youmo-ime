@@ -1,4 +1,4 @@
-//! Kotlin IconPathTest: an icon's path data made absolute, and its refusals.
+//! An icon's path data made absolute, and its refusals.
 use youmo_scene::theme::icon_path::{self, MAX_ARC_CUBICS, MAX_NUMBERS, Read, java_double};
 use youmo_scene::theme::shape_path::Segment::{self, Close, Cubic, Line, Move, Quad};
 

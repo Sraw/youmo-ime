@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
+import org.fcitx.fcitx5.android.uat.Pixels
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -20,8 +22,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinNote
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinTold
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.skin.Pixels
-import org.fcitx.fcitx5.android.scene.skin.SkinTheme
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import org.fcitx.fcitx5.android.uat.SkinUatSamples
 import org.fcitx.fcitx5.android.uat.SkinUatSamples.Spoil
@@ -435,9 +435,10 @@ class ThemeSkinImportTest : ThemePackFixture() {
 
     @Test
     fun theConvertersShareOfAPackIsThePacks() {
-        assertEquals(ThemeAssetLimits.MAX_ENTRIES.toLong(), SkinTheme.MAX_PACK_ENTRIES.toLong())
-        assertEquals(ThemeAssetLimits.MAX_TOTAL_BYTES, SkinTheme.MAX_PACK_BYTES)
-        assertEquals(ThemeAssetLimits.MAX_THEME_XML_BYTES, SkinTheme.MAX_THEME_XML_BYTES)
+        fun share(of: String) = SceneConsts.number("skin/theme.rs", of).toLong()
+        assertEquals(ThemeAssetLimits.MAX_ENTRIES.toLong(), share("MAX_PACK_ENTRIES"))
+        assertEquals(ThemeAssetLimits.MAX_TOTAL_BYTES, share("MAX_PACK_BYTES"))
+        assertEquals(ThemeAssetLimits.MAX_THEME_XML_BYTES, share("MAX_THEME_XML_BYTES"))
     }
 
     @Test

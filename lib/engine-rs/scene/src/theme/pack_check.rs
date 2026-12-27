@@ -1,5 +1,4 @@
-//! Kotlin `ThemePackCheck` (ime-core) with the `Contrast.ratio` it asks: what a theme pack names and holds, and what an
-//! import warns of.
+//! What a theme pack names and holds, and what an import warns of.
 use super::blank_keys::{self, Blank, Board};
 use super::model::Theme;
 use super::values::{Fill, NONE, Value};
@@ -130,7 +129,7 @@ fn faint(theme: &Theme, ground: impl Fn(&Theme, i32) -> i32) -> Vec<bool> {
         .collect()
 }
 
-/// Kotlin `Contrast.ratio`: a translucent colour reads as what it makes of the background.
+/// A translucent colour reads as what it makes of the background.
 pub fn contrast_ratio(a: i32, b: i32) -> f64 {
     let la = luminance(over(a, b));
     let lb = luminance(b);
@@ -140,7 +139,7 @@ pub fn contrast_ratio(a: i32, b: i32) -> f64 {
 /// WCAG AA: 14 sp bold is not large text.
 const TEXT: f64 = 4.5;
 
-/// Kotlin `Contrast.legible`: as it is where it reads on [background] (alpha too), else a tenth at a time toward
+/// As it is where it reads on [background] (alpha too), else a tenth at a time toward
 /// [toward], or black or white where that does not read either.
 pub fn legible(colour: i32, background: i32, toward: i32) -> i32 {
     const BLACK: i32 = 0xff00_0000_u32 as i32;

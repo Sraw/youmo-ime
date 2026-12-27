@@ -228,7 +228,7 @@
     return { type, size: size && size[0] > 0 && size[1] > 0 ? size : null, animated: type === 'webp' && bytes.length > 20 && String.fromCharCode(...bytes.slice(12, 16)) === 'VP8X' && (bytes[20] & 0x02) !== 0 };
   }
 
-  // the app's ThemeMakerFormatTest holds the youmo-format block to the fields ThemeLookReader reads
+  // the app's ThemeMakerFormatTest holds the youmo-format block to the fields the engine reads
 
   function typeOf(v) {
     if (v === null) return 'null';

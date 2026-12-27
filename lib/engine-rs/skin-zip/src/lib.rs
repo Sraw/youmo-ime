@@ -1,4 +1,4 @@
-//! Another input method's skin file unpacked in memory (Kotlin `SkinZip`): the app's import's and the theme maker's page's.
+//! Another input method's skin file unpacked in memory: the app's import's and the theme maker's page's.
 //! A skin is hostile input: names are only keys, and one leading out of it (`..`, `/x`, `C:`) is refused, not cleaned;
 //! sizes are counted as it inflates.
 

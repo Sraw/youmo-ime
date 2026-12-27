@@ -33,7 +33,7 @@ fn fixtures_read() {
     }
 }
 
-// Kotlin ThemeTest.aThemeOfEveryLaterStageImports: a theme written for a later stage still imports
+// A theme written for a later stage still imports
 #[test]
 fn a_theme_of_every_later_stage_imports() {
     use youmo_scene::theme::colors::Argb;

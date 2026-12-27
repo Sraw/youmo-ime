@@ -1,4 +1,4 @@
-//! Kotlin `PresetLists`: the long presses built in by a key's character.
+//! The long presses built in by a key's character.
 use std::collections::HashMap;
 use std::sync::OnceLock;
 

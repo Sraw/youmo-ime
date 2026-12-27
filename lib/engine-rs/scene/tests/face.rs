@@ -1,4 +1,4 @@
-//! Kotlin FaceTest: rules B §2 (KeyFaceGeometry) as Faces has it, and the layers Paint draws.
+//! Rules B §2 (KeyFaceGeometry) as Faces has it, and the layers Paint draws.
 mod common;
 use common::*;
 use std::rc::Rc;

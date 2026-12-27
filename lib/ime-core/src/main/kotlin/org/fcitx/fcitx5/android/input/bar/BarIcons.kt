@@ -8,7 +8,7 @@ package org.fcitx.fcitx5.android.input.bar
  * The icons outside a keyboard's scene, by the names a theme's `<icon>` replaces; one table, so no view names its
  * own. A button doing a command's job has its name (`undo`, `hide-keyboard`), so a theme replaces both. Without the
  * name, [Icon.fallback] (which may differ from the key's). Names are written here, not made of [ToolbarButton.key]
- * (a preference value); a test holds them to the scene's `Icons.ALL`.
+ * (a preference value); a test holds them to the scene's (Rust's icons.rs).
  */
 object BarIcons {
 

@@ -1,4 +1,4 @@
-//! Kotlin LayoutLacksTest: a board lacking keys only warns; what cannot be drawn and the basic limits stay errors.
+//! A board lacking keys only warns; what cannot be drawn and the basic limits stay errors.
 use std::path::PathBuf;
 use youmo_scene::layout::check::{self, Finding, Report, Sources};
 use youmo_scene::layout::{lacks, pack_layouts, reader};
@@ -93,6 +93,7 @@ fn thirteen_groups() -> String {
         .collect()
 }
 
+// @Uat("ST-197")
 #[test]
 fn the_nine_keys_with_no_zero_are_taken_with_one_warning() {
     let r = check_with(&test_data("layout-check/nine-big-enter.layout"), true, "0.6.3");
@@ -103,6 +104,7 @@ fn the_nine_keys_with_no_zero_are_taken_with_one_warning() {
     assert_eq!("0.6.3", r.min_app);
 }
 
+// @Uat("ST-197")
 #[test]
 fn what_a_board_lacks_is_told_once_and_taken() {
     let q = qwerty();
@@ -252,7 +254,7 @@ fn what_060_refused_is_its_judges_kinds() {
     assert!(!check::refused_by_060("letters", &Finding::new(0, "blank", vec!["letters".into()])));
 }
 
-// Kotlin ScaledRowsTest: a split="halves" row of other than 9 or 10 keys to halve is told, once, with its keys and scene
+// A split="halves" row of other than 9 or 10 keys to halve is told, once, with its keys and scene
 // @Uat("ST-180")
 #[test]
 fn a_split_row_that_cannot_be_halved_is_told() {

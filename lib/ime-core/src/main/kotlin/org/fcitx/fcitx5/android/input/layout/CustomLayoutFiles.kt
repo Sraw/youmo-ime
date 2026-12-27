@@ -37,7 +37,7 @@ object CustomLayoutFiles {
     const val MAX_CONVERTED_LINE = 256
     const val MAX_CONVERTED_LINES = (MAX_CONVERTED_BYTES / (MAX_CONVERTED_LINE + 1)).toInt()
 
-    // LayoutReader's IDENT, which a <keyboard id> must match to read at all
+    // the layout reader's IDENT (Rust's reader.rs), which a <keyboard id> must match to read at all
     private val ID = Regex("[a-z0-9]+(-[a-z0-9]+)*")
 
     fun validId(id: String): Boolean = id.length <= LayoutCheck.MAX_ID && ID.matches(id)

@@ -1,4 +1,4 @@
-//! Kotlin `Drawn`, `PlacedText`, `PlacedIcon` and `Part`: a key's content placed, before its look paints it.
+//! A key's content placed, before its look paints it.
 use super::measure::TextMeasurer;
 use crate::rules::key_mark_yield::{Grows, Ink};
 use crate::shape::Rect;
@@ -134,7 +134,6 @@ impl Drawn {
     }
 }
 
-/// Kotlin `Drawn.grows`.
 pub struct DrawnGrows<'a> {
     drawn: &'a Drawn,
     measurer: &'a dyn TextMeasurer,

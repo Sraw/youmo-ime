@@ -11,11 +11,11 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.engine.rs.Answer
 import org.fcitx.fcitx5.android.engine.rs.SceneFiles
+import org.fcitx.fcitx5.android.scene.theme.Meta
 import org.fcitx.fcitx5.android.scene.theme.RasterIcon
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.input.theme.ThemePackCheck
 import org.fcitx.fcitx5.android.scene.Parsed
-import org.fcitx.fcitx5.android.scene.layout.PackLayouts
 import org.fcitx.fcitx5.android.scene.layout.PackSeparator
 import org.fcitx.fcitx5.android.scene.look.Crop
 import org.fcitx.fcitx5.android.scene.look.Insets
@@ -31,7 +31,6 @@ import org.fcitx.fcitx5.android.scene.theme.BlankKeys
 import org.fcitx.fcitx5.android.scene.theme.Fill
 import org.fcitx.fcitx5.android.scene.theme.Selector
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.theme.Value
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -175,7 +174,7 @@ object ThemePackFiles {
 
     /** Null [appVersion]: a dev build, which takes all. */
     fun minAppRefused(minApp: String, appVersion: String?): Boolean =
-        appVersion != null && ThemeReader.newer(minApp, appVersion)
+        appVersion != null && Meta.newer(minApp, appVersion)
 
     fun laterBuilds(dir: File, appVersion: String?): Boolean = runCatching {
         File(dir, THEME_XML).takeIf { it.length() <= ThemeAssetLimits.MAX_THEME_XML_BYTES }?.readText()?.removePrefix(BOM)

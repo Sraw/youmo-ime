@@ -541,6 +541,22 @@ class ThemeFilesManagerTest {
         assertEquals(appContext.getString(R.string.exception_theme_version, "3.1"), e.localizedMessage)
     }
 
+    // its fault is English, for the log
+    @Test
+    fun aSpoiledThemeIsToldInTheUsersWords() {
+        val saved = json(TestThemes.TransparentDark.deriveCustomNoBackground("s"))
+        val spoiled = mapOf(
+            "a colour of 2.1 missing" to """{"name":"s","isDark":true,"version":"2.1"}""",
+            "a field of 3.0 missing" to saved.replace("\"bar\":", "\"bars\":"),
+            "a word for a number" to saved.replace(Regex("\"keyColor\":-?[0-9]+|\"barColor\":-?[0-9]+"), "\"barColor\":\"red\""),
+            "cut short" to saved.dropLast(9),
+        )
+        for ((case, text) in spoiled) {
+            val e = ThemeFilesManager.importTheme(zip("s.json" to text)).exceptionOrNull()!!
+            assertEquals(case, appContext.getString(R.string.exception_theme_unreadable), e.localizedMessage)
+        }
+    }
+
     @Test
     fun anImportCutShortLeavesTheThemeItWouldReplaceWhole() {
         ThemeFilesManager.importTheme(zip("r.json" to json(full("r")), *files("r"))).getOrThrow()

@@ -1,4 +1,4 @@
-//! Kotlin `look/`: a theme 3.0 (the json before theme.xml), read ([reader]), written ([writer]), made a theme 4.0
+//! A theme 3.0 (the json before theme.xml), read ([reader]), written ([writer]), made a theme 4.0
 //! ([theme]), and the versions before it brought to it ([older]).
 pub mod older;
 pub mod reader;
@@ -12,7 +12,6 @@ use std::collections::HashSet;
 /// ([crate::kt::encoded]) only as it is written.
 pub type Units = Vec<u16>;
 
-/// Kotlin `ThemeLookFile`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ThemeLookFile {
     pub name: Units,
@@ -20,7 +19,7 @@ pub struct ThemeLookFile {
     pub look: ThemeLook,
 }
 
-/// Kotlin `ThemeLook`: made by its `new`, as each part with a range is, whose Err is Kotlin's `require` message.
+/// Made by its `new`, as each part with a range is, whose Err is Kotlin's `require` message.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ThemeLook {
     pub palette: Palette,
@@ -257,7 +256,7 @@ impl Gap {
         Ok(Self { h, v, h_land, v_land })
     }
 
-    /// Kotlin `Gap.compact`: 40 % of it, rounded, 1 at least of any gap there is.
+    /// 40 % of it, rounded, 1 at least of any gap there is.
     pub fn compact(dp: i32) -> i32 {
         if dp <= 0 { 0 } else { ((dp * 40 + 50) / 100).max(1) }
     }
@@ -323,7 +322,6 @@ pub struct Text {
     pub key_scale: i32,
 }
 
-/// Kotlin `LookDefaults.TEXT`'s.
 const CANDIDATE_WEIGHT: i32 = 400;
 
 impl Text {
@@ -348,7 +346,7 @@ fn in_brightness(v: i32) -> Result<(), String> {
     if (0..=100).contains(&v) { Ok(()) } else { Err(format!("brightness {v} out of 0..100")) }
 }
 
-/// Kotlin `LookDefaults.look`: [palette] and the picture under the keyboard if there is one, the rest as the key style
+/// [palette] and the picture under the keyboard if there is one, the rest as the key style
 /// settings before 3.0 drew by default.
 pub fn default_look(palette: Palette, picture: Option<Picture>) -> ThemeLook {
     let plain = KindStyle { fill: KeyFill::Color, pressed: KeyPressed::Darken };

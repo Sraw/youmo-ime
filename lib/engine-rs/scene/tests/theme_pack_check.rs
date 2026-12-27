@@ -1,4 +1,4 @@
-//! Kotlin ThemePackCheckTest (ime-core): what a theme pack names, each by what it is, and its words hard to read.
+//! What a theme pack names, each by what it is, and its words hard to read.
 //! The Kotlin test's theme is the default look's; here the test data's material-light, which names no file either.
 use std::path::PathBuf;
 use std::rc::Rc;

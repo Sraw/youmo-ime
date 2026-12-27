@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,7 +82,7 @@ class ThemePackListingTest : ThemePackFixture() {
         // a later build's, unread here: kept, said so
         val later = listOf(
             xml(meta = """<meta min-app="99.0.0"/>""", styles = "<later/>"),
-            """<theme xmlns="${ThemeReader.NAMESPACE}" name="mine" version="5.0"><sound/></theme>""",
+            """<theme xmlns="https://youmo-ime/theme/4" name="mine" version="5.0"><sound/></theme>""",
         )
         for (text in later) {
             File(packs, "mine/theme.xml").writeText(text)

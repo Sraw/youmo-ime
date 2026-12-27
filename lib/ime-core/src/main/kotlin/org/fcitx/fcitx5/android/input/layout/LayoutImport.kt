@@ -44,7 +44,7 @@ object LayoutImport {
     /** Its name as shown, [LayoutCheck.plain]. */
     fun installed(layout: Layout): Installed = Installed(layout.id, LayoutCheck.plain(layout.name), layout.meta?.version)
 
-    /** [LayoutCheck.check]'s `min-app`: a dev build (no release version) takes all. */
+    /** The check's `min-app`: a dev build (no release version) takes all. */
     fun appVersion(versionName: String?): String = versionName ?: ANY_VERSION
 
     private const val ANY_VERSION = "999999"

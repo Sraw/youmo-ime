@@ -117,6 +117,9 @@ fun Test.unitTestSettings() {
     systemProperty("scene.src", rootProject.file("lib/keyboard-scene/src").path)
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonTest/data")).withPropertyName("sceneTestData")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+    // SceneConsts
+    inputs.dir(rootProject.file("lib/engine-rs/scene/src")).withPropertyName("sceneConsts")
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     // a change there is a reason to run again, not an up-to-date skip
     inputs.dir(rootProject.file("web/theme-maker")).withPropertyName("themeMaker")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
@@ -401,6 +404,7 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(testFixtures(project(":lib:ime-core")))
+    testImplementation(testFixtures(project(":lib:engine-binding")))
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.core)

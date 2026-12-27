@@ -1,4 +1,4 @@
-//! Kotlin PanelLooksTest: the panels, `clipboard`, `picker`, `editing`, `voice`, and the handwriting pad's ink and grid.
+//! The panels, `clipboard`, `picker`, `editing`, `voice`, and the handwriting pad's ink and grid.
 mod common;
 use common::{forms, material_light, material_light_source, ok, problems, qwerty, theme, warnings, with_style};
 use std::rc::Rc;

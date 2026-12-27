@@ -1,4 +1,4 @@
-//! Kotlin ThemeTest's selector and cascade cases: specificity, escapes, slots, the cascade's order and the parts'
+//! Selectors and cascades: specificity, escapes, slots, the cascade's order and the parts'
 //! inheritance.
 mod common;
 use common::{material_light, ok, with_style};

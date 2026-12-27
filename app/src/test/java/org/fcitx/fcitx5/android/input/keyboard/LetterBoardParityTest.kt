@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.os.SystemClock
 import java.io.File
 import java.time.Duration
@@ -27,7 +28,6 @@ import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Point
 import org.fcitx.fcitx5.android.scene.Shape
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.layout.Letters
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
@@ -74,7 +74,7 @@ class LetterBoardParityTest {
         }
     }
 
-    private val own = RustSceneGroups(read(LayoutReader.layout(File("../lib/keyboard-scene/src/commonTest/data/k17.xml").readText())), bottom())
+    private val own = RustSceneGroups(TestScenes.layout(File("../lib/keyboard-scene/src/commonTest/data/k17.xml").readText()), bottom())
 
     private val onGroups = HashMap<String, RustLetterBoard>()
 

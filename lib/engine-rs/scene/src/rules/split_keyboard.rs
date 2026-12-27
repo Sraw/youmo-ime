@@ -1,4 +1,4 @@
-//! Kotlin `SplitKeyboard`.
+//! Split keyboard.
 pub const HALF_KEYS: usize = 5;
 pub const KEY_DP: i32 = 48;
 pub const MIN_GAP: f64 = 0.12;

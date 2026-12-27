@@ -1,4 +1,4 @@
-//! Kotlin `SceneBuilder`: a layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
+//! A layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
 use super::content::{self, Content, DRAWN_TEXT, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
@@ -600,7 +600,7 @@ impl<'a> SceneBuilder<'a> {
         }
     }
 
-    /// Kotlin `blanks`: the keys of [roles] that some state set leaves with nothing on them, no label or icon shown and
+    /// The keys of [roles] that some state set leaves with nothing on them, no label or icon shown and
     /// no picture; [expanded] keeps each form's keys across calls, as the scene sets tried share them. Its key is the
     /// form alone: shared only between envs of one `input` and `shift` (the blank check's), which the expansion reads.
     pub fn blanks(
@@ -663,7 +663,7 @@ impl<'a> SceneBuilder<'a> {
         out
     }
 
-    /// Kotlin `keyClasses`: each key's own classes, for the theme editor.
+    /// Each key's own classes, for the theme editor.
     pub fn key_classes(&self, layout: &Layout, fragments: &OMap<String, Fragment>) -> OMap<String, Vec<String>> {
         self.expanded_keys(layout, fragments)
             .into_iter()
@@ -672,7 +672,7 @@ impl<'a> SceneBuilder<'a> {
             .collect()
     }
 
-    /// Kotlin `sources`: which style set each value of a key's part, for the theme editor.
+    /// Which style set each value of a key's part, for the theme editor.
     pub fn sources(
         &self,
         layout: &Layout,
@@ -1196,7 +1196,6 @@ fn class_of(c: &KeyContent, cls: GlyphClass, index: usize) -> i32 {
     }
 }
 
-/// Kotlin `Env.scrollCategory`.
 pub fn scroll_category(env: &Env, kind: &str, list: Option<&str>) -> Option<String> {
     if kind != SCROLL && kind != scroll_lists::NINE_SIDE {
         return None;
@@ -1208,7 +1207,6 @@ pub fn scroll_category(env: &Env, kind: &str, list: Option<&str>) -> Option<Stri
     }
 }
 
-/// Kotlin `Env.scrollList`.
 pub fn scroll_list(env: &Env, id: &str) -> Vec<ScrollItem> {
     env.scroll_items.as_ref().and_then(|m| oget(m, id).cloned()).or_else(|| scroll_defaults::of(id)).unwrap_or_default()
 }

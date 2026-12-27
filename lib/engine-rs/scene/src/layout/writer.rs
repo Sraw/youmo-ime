@@ -1,4 +1,4 @@
-//! Kotlin `LayoutWriter`: a layout back into layout XML that reads back to the same layout.
+//! A layout back into layout XML that reads back to the same layout.
 use super::model::{
     Cell, DEFAULT_SHOW, Direction, Face, Fragment, Gap, Key, KeyAttrs, Layout, OnSplit, Part, Row, RowSplit, Slot,
     Text, Width,
@@ -237,7 +237,7 @@ fn width(w: &Width) -> String {
     }
 }
 
-/// Kotlin `LayoutWriter.number`: whole numbers as a Long, the rest as plain decimals.
+/// Whole numbers as a Long, the rest as plain decimals.
 pub fn number(v: f64) -> String {
     if v == v.floor() {
         return (v as i64).to_string();

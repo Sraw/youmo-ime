@@ -1,4 +1,4 @@
-//! Kotlin `ThemeReader`: a theme file read and checked, theme-4.xsd's rules plus what an import checks beyond them.
+//! A theme file read and checked, theme-4.xsd's rules plus what an import checks beyond them.
 use super::colors::{Argb, ColorExpr};
 use super::features;
 use super::model::{KeySound, Meta, Picture, Style, SystemColors, Theme};
@@ -16,9 +16,9 @@ use std::rc::Rc;
 
 pub const NAMESPACE: &str = "https://youmo-ime/theme/4";
 pub const MAX_STYLES: usize = 1000;
-/// A pack's, Kotlin's `LookTheme.MAX_STYLES`: an App theme's single keys each with a face of their own, written as 4.0.
+/// A pack's, `LookTheme.MAX_STYLES` in the app: an App theme's single keys each with a face of their own, written as 4.0.
 pub const PACK_MAX_STYLES: usize = 4100;
-/// A theme's selectors over all of its styles, Kotlin's `ThemeReader.MAX_SELECTORS`: each is asked of every key drawn.
+/// A theme's selectors over all of its styles, each is asked of every key drawn.
 pub const MAX_SELECTORS: usize = 20_000;
 const MAX_FONTS: usize = 4;
 const MAX_ICONS: usize = 200;
@@ -91,7 +91,6 @@ fn preview_ok(s: &str) -> bool {
         && it.all(|c| !bad(c))
 }
 
-/// Kotlin `ThemeReader.theme(source, …)`.
 pub fn theme(source: &str, system: &SystemColors, app_version: Option<&str>, max_styles: usize) -> Parsed<Theme> {
     match xml::parse(source, false) {
         Parsed::Failed(p) => Parsed::Failed(p),
@@ -112,7 +111,7 @@ pub(super) fn distinct<T: Clone + Eq + Hash>(v: impl IntoIterator<Item = T>) -> 
     v.into_iter().filter(|x| seen.insert(x.clone())).collect()
 }
 
-/// Kotlin `ThemeReader.theme(root, …)`: a theme comes from anywhere, so whatever goes wrong reading it is a problem.
+/// A theme comes from anywhere, so whatever goes wrong reading it is a problem.
 pub fn theme_of(
     root: &XmlElement,
     system: &SystemColors,

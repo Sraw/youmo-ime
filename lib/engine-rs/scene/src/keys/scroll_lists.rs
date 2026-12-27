@@ -1,4 +1,4 @@
-//! Kotlin `ScrollLists`: which list a scroll column shows, and what its items type.
+//! Which list a scroll column shows, and what its items type.
 use super::scroll_defaults::{self as defaults, ScrollItem};
 use crate::kt::{OMap, oget};
 use crate::layout::model::LEGACY_NUMBER_SENDS;

@@ -4,9 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.learning
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.input.Contrast
-import org.fcitx.fcitx5.android.scene.Parsed
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -23,7 +22,7 @@ class NoticeActionsTest {
             val pack = File("src/main/res/raw/builtin_theme_${id.replace('-', '_')}.theme")
             val text = if (pack.isFile) ZipFile(pack).use { it.getInputStream(it.getEntry("theme.xml")).bufferedReader().readText() }
             else File("../lib/keyboard-scene/src/commonMain/themes/$id.xml").readText()
-            val colors = (ThemeReader.theme(text) as Parsed.Ok).value.variant(version == "dark").colors
+            val colors = TestScenes.theme(text).variant(version == "dark").colors
             fun of(name: String) = colors.getValue(name).value
             "%s\t%s\t%08x".format(id, version, Contrast.legible(of("accentKey"), of("popupBackground"), of("popupText")))
         })

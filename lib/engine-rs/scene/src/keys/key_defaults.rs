@@ -1,9 +1,9 @@
-//! Kotlin `KeyDefaults` and `NodeFacts`: every key's long press as built in.
+//! Every key's long press as built in.
 use super::{Commit, DefaultList, Form, Item, KeyId, KeyboardVariant, preset_lists};
 use crate::layout::model::Popup;
 use crate::layout::reader;
 
-/// Kotlin `NodeFacts`: what a layout's key tells its default long press.
+/// What a layout's key tells its default long press.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct NodeFacts {
     pub text: Option<String>,

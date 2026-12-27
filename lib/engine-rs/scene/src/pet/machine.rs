@@ -1,4 +1,4 @@
-//! Kotlin `PetMachine`: which frame of which state a pet shows, from the kinds of key pressed and the time, which the
+//! Which frame of which state a pet shows, from the kinds of key pressed and the time, which the
 //! caller passes: no clock of its own. A state the pet lacks is never entered; one played through goes back to idle;
 //! asleep after [SLEEP_MS] without a key. Lifted (dragged), it plays drag or holds its frame, keys and sleep ignored.
 use super::{Name, Pet, Trigger, fps};

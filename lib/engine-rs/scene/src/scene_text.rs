@@ -1,4 +1,4 @@
-//! Kotlin `SceneText`: a [Scene] as text, for snapshots, written the same on every platform.
+//! A [Scene] as text, for snapshots, written the same on every platform.
 use crate::kt::round_long;
 use crate::scene::{KeyEffect, KeyNode, Op, Scene};
 use crate::shape::{PathOp, Rect, Shape};
@@ -107,7 +107,7 @@ fn key(o: &mut String, k: &KeyNode) {
     }
 }
 
-/// Kotlin's `String.compareTo`: by UTF-16 units.
+/// By UTF-16 units.
 pub fn cmp16(a: &str, b: &str) -> std::cmp::Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }

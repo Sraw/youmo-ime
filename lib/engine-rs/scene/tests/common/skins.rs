@@ -1,4 +1,4 @@
-//! What the skins' tests and examples/sameness.rs share: a conversion told as Kotlin's SkinCorpus tells it.
+//! What the skins' tests share: a conversion told as skin-corpus/ holds it.
 #![allow(dead_code)]
 use std::fs;
 use std::path::Path;
@@ -54,7 +54,6 @@ fn text(out: &mut String, head: &str, t: &str) {
     out.push_str(&format!("{head}\t{}\n{t}\n", t.len()));
 }
 
-/// SkinCorpus.result.
 fn result(c: &SkinConversion) -> String {
     let mut out = format!("name\t{}\n", c.name);
     for (k, v) in &c.notes.0 {

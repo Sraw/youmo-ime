@@ -1,4 +1,4 @@
-//! `ProtoWire.kt`: Protocol Buffers' wire format read by hand, without a schema: a message is its fields by number, a
+//! Protocol Buffers' wire format read by hand, without a schema: a message is its fields by number, a
 //! length-delimited one read as a message, a string or bytes as the caller asks. A skin's message is hostile input: it
 //! is held to [MAX_DEPTH] nested messages, [MAX_FIELDS] fields in all, varints of at most 10 bytes and lengths within
 //! the message around them; past any of them, or on a group (wire types 3 and 4), it is a broken skin.
@@ -142,7 +142,7 @@ impl<'w, 'a> Message<'w, 'a> {
         Ok(self.field(number)?.and_then(|f| self.string_of(&f)))
     }
 
-    /// Kotlin's `decodeToString`: a malformed sequence is U+FFFD.
+    /// A malformed sequence is U+FFFD.
     pub fn string_of(&self, f: &Field) -> Option<String> {
         (f.kind == LENGTH).then(|| String::from_utf8_lossy(&self.wire.bytes[f.from..f.to]).into_owned())
     }

@@ -1,4 +1,4 @@
-//! Kotlin keys/BuiltInLayoutLintTest: the built-in layouts leave every key's long press, swipe and corner to its name.
+//! The built-in layouts leave every key's long press, swipe and corner to its name.
 mod common;
 use common::{ok, src, test_data};
 use youmo_scene::keys::{FUNCTION, KeyId};

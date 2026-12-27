@@ -1,4 +1,4 @@
-//! `SkinText.kt`: the text files of a skin (INI files and their colours). They are hand-edited and come from anywhere,
+//! The text files of a skin (INI files and their colours). They are hand-edited and come from anywhere,
 //! so the reading forgives what it can and never fails: a line that is not `key=value` or `[section]` is skipped, keys
 //! before any section are dropped, a section written twice is one, and the first value of a key wins.
 
@@ -31,7 +31,7 @@ fn utf16(b: &[u8], little: bool) -> String {
     String::from_utf16_lossy(&units)
 }
 
-/// Kotlin's `lineSequence()`: split at `\r\n`, `\n` or `\r`.
+/// Split at `\r\n`, `\n` or `\r`.
 pub fn lines(text: &str) -> impl Iterator<Item = &str> {
     let mut rest = Some(text);
     std::iter::from_fn(move || {
@@ -128,7 +128,7 @@ pub fn ints(value: Option<&str>, count: usize) -> Option<Vec<i32>> {
     parts[..count].iter().map(|p| to_int(p).filter(|n| (-MAX_COORD..=MAX_COORD).contains(n))).collect()
 }
 
-/// Kotlin's `String.toIntOrNull()`: a sign, then decimal digits of any script (`１０８０` is 1080).
+/// A sign, then decimal digits of any script (`１０８０` is 1080).
 pub fn to_int(s: &str) -> Option<i32> {
     if s.is_empty() || s == "+" || s == "-" {
         return None;

@@ -1,4 +1,4 @@
-//! Kotlin `ThemeLookReader`: a theme file 3.0's json as a look. Every field is there, none more, `null` written where one
+//! A theme file 3.0's json as a look. Every field is there, none more, `null` written where one
 //! may be none; the first thing wrong ends it, a problem with its line.
 use super::*;
 use crate::json::{self, JsonValue};
@@ -10,7 +10,7 @@ pub const VERSION: &str = "3.0";
 type Json = JsonValue<Units>;
 type R<T> = Result<T, (i32, String)>;
 
-/// Kotlin `ThemeLookReader.read`; [max_overrides]: the single keys taken at most ([Keys::MAX_OVERRIDES] unless the
+/// [max_overrides]: the single keys taken at most ([Keys::MAX_OVERRIDES] unless the
 /// caller refuses more itself).
 pub fn read(source: &str, max_overrides: usize) -> Parsed<ThemeLookFile> {
     read_units(source.encode_utf16().collect(), max_overrides)

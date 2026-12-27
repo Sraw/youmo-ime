@@ -448,7 +448,7 @@ typing guard (`edits`), the pet's list and 设置's search all read it, and any 
 A command is added there, then where each platform says and does it, each of which a test or the compiler asks for:
 
 - its mirror in ime-core's `KeyCommand` (same order), its icon in `scene/src/icons.rs` and `Icons.kt`
-  (`slot_defaults::icon` where its name differs), its key in `check/features.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
+  (`slot_defaults::icon` where its name differs), its key in `check/features.rs`'s newest list, so an older app says which version a layout needs;
 - its name and mark in Android's `KeyShortcutLooks` and strings, which are English too (`KeyShortcutLooksTest` holds the Chinese to Rust's), and the name in the web's `layout-edit.js`. HarmonyOS (`CommandNames.ets`)
   and iOS (`CommandNames.swift`) read Rust's once through `command_names`; a key they do not find is a later version's;
 - what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
@@ -684,7 +684,7 @@ editor's report lags is cleared, not kept. A field kept from learning (`Password
 an app's own `restartInput` is another input, its clears forgotten. The
 marks on a key are placed by `KeyMarks` in slots of its face (`KeyMarks.Slot`: the corners, the edges' middles, under the
 label), on the keyboard and on 按键字符和快捷键's keys (`KeyCaps`) alike:
-滑动图标位置's four settings, one a way, with one list of places (`KeyMarkPosition`, `KeyMarks.At`: 右上 右下 左上 左下 顶部 底部 左侧 右侧 不显示 (左侧 and 右侧, the edges' middles, drawn by the Rust scene alone, as none by keyboard-scene's); 顶部 added in 0.6.1: the top edge's middle for a symbol and a shortcut alike, the label not moved; on low keys a corner as 底部 is (底部 the first of 右上 右下 左上 左下 the other's is not, 顶部 of 右上 左上 右下 左下: `KeyMarks.lowOrder`), a 顶部 and a 底部 there each its own edge's right corner, a character key's and a function key's alike, `KeyMarks.onKeys`. Stored by name: a build before 0.6.1 reads 「Top」 as unknown, the default): up (`AppPrefs.keyboard.swipeUpPosition`, key `swipe_up_position`, top right; once the setting 上滑图标位置), down (`swipeDownPosition`, top left; once 下滑图标位置), left (`swipe_left_position`, 左侧) and right (`swipe_right_position`, 右侧), each way's slot drawn at its own (`SceneMarks.settings`, keyboard-scene's `Content.charSlots`: a first as the corner symbol, a command an icon or its name (显示成文字, below), a text its first two graphemes and 「…」, `KeyMarkText` (a first too: one rule, `SceneMarks.symbol`, the whole typed and said; a 0.5 backup's long presses drew whole over the next keys till R24); a way off draws nothing).
+滑动图标位置's four settings, one a way, with one list of places (`KeyMarkPosition`, `KeyMarks.At`: 右上 右下 左上 左下 顶部 底部 左侧 右侧 不显示 (左侧 and 右侧, the edges' middles); 顶部 added in 0.6.1: the top edge's middle for a symbol and a shortcut alike, the label not moved; on low keys a corner as 底部 is (底部 the first of 右上 右下 左上 左下 the other's is not, 顶部 of 右上 左上 右下 左下: `KeyMarks.lowOrder`), a 顶部 and a 底部 there each its own edge's right corner, a character key's and a function key's alike, `KeyMarks.onKeys`. Stored by name: a build before 0.6.1 reads 「Top」 as unknown, the default): up (`AppPrefs.keyboard.swipeUpPosition`, key `swipe_up_position`, top right; once the setting 上滑图标位置), down (`swipeDownPosition`, top left; once 下滑图标位置), left (`swipe_left_position`, 左侧) and right (`swipe_right_position`, 右侧), each way's slot drawn at its own (`SceneMarks.settings`, keyboard-scene's `Content.charSlots`: a first as the corner symbol, a command an icon or its name (显示成文字, below), a text its first two graphemes and 「…」, `KeyMarkText` (a first too: one rule, `SceneMarks.symbol`, the whole typed and said; a 0.5 backup's long presses drew whole over the next keys till R24); a way off draws nothing).
 
 A command set 显示成文字 (`SwipeSlot.Command.asText`) is drawn as its short name, `KeyShortcutLooks.mark` passed in as `KeyState.commandTexts` (`KeyShortcutLooks.markTexts`, one map a language, the last few kept: KeyState is compared on every resolve, and the keyboard and the settings may ask in two languages in turn), drawn as a text is (squeezed to a share of the cell; `Drawn.markAt` squeezes it a hair more where the snapped cell's squeeze comes out wider than the place settled on the loose one, else it met the symbol beside it), `MarkContent.Text.sign` its own icon where the name has no room or would be squeezed under 0.65 of itself (`Content.LEAST_NAME_SQUEEZE`; measured on a 393 dp phone: 「输入法」 0.68 docked, 0.59 floating, 「Paste」 0.80 docked, 0.63 one-handed; 紧凑 「输入法」 0.74 at 0.9 the size (its text scale), landscape 紧凑 0.96, the mark class shrunk on none of them, so the floor is on the width alone; a text the user set is squeezed any amount, as before), then left out; a command with no name in the language keeps its icon (English's strokes: a lone Latin letter in a corner reads as the key's own).
 It is stored as a line of its own after the command's, `full/c.down.look<TAB>text`, which 0.6.3 skips (it reads only names ending in .up or .down) and so draws the command's icon.
@@ -709,7 +709,7 @@ A layout's `{sp-keys:qw}` and `{sp-hint:q}` read `Texts.other["sp-hint:q"]`, whi
 `scheme_page::key_hints` while 双拼 is typed; both scene engines compose the second line (`Expand.spKeys`, `expand::sp_keys`).
 A layout that does not read is told by its `min-app` first where that is newer (`laterBuild`, `later_build`): 0.8.0 calls
 `{sp-keys}` a mistake. The web preview has no typing engine: its table (`SP_KEYS` of layout-maker.js) is held to it by a test of `board`.
-中文键盘字母大小写 (`AppPrefs.keyboard.letterCase`, key `letter_case`, `LetterCaseChoice`: 总是小写 / 跟随 Shift / 总是大写, default 跟随 Shift) cases a Chinese input method's letter faces and press bubbles only; what is typed and Shift are untouched. The decision is keyboard-scene's pure `LetterCaseRule` (`forIme`: English always follows Shift, its case being what it types; `upper`: the setting, Shift's state, `shiftless` for 九键 and 14/18 键, which show capitals following Shift; `keepUppercase`, which the app always passes false). The keyboards pass it as `Texts.letterCase`; `Expand` reads it in `{case:x}`, `{nine-letters:N}` and `{group:qw}` (k14/k18's group faces); a key's screen reader text is the label as 跟随 Shift shows it, so it reads the same whichever is chosen. `TextKeyboard`/`GroupedKeyboard`/`T9Keyboard` case their bubbles by the same rule; `KeyCaps.board` (`SceneKeyCell.Board.letterCase`) and the 九键 letters page show it too. A table's letter with no root (`{root:x}` empty in `Texts.other`) falls back to `{case:x}`. In `remakeKeyboardsPrefs`. Held by `LetterCaseRuleTest`, `ExpandTest`, `LetterCaseScreenshotTest`.
+中文键盘字母大小写 (`AppPrefs.keyboard.letterCase`, key `letter_case`, `LetterCaseChoice`: 总是小写 / 跟随 Shift / 总是大写, default 跟随 Shift) cases a Chinese input method's letter faces and press bubbles only; what is typed and Shift are untouched. The decision is keyboard-scene's pure `LetterCaseRule` (`forIme`: English always follows Shift, its case being what it types; `upper`: the setting, Shift's state, `shiftless` for 九键 and 14/18 键, which show capitals following Shift; `keepUppercase`, which the app always passes false). The keyboards pass it as `Texts.letterCase`; `Expand` reads it in `{case:x}`, `{nine-letters:N}` and `{group:qw}` (k14/k18's group faces); a key's screen reader text is the label as 跟随 Shift shows it, so it reads the same whichever is chosen. `TextKeyboard`/`GroupedKeyboard`/`T9Keyboard` case their bubbles by the same rule; `KeyCaps.board` (`SceneKeyCell.Board.letterCase`) and the 九键 letters page show it too. A table's letter with no root (`{root:x}` empty in `Texts.other`) falls back to `{case:x}`. In `remakeKeyboardsPrefs`. Held by `scene/tests/small_scenes.rs` and `expand.rs`, `LetterCaseScreenshotTest`.
 五笔's 全部字根 leaves the letters' shortcuts unmarked (`TextKeyboard.charShortcutMarks`: its roots start in the top left corner), shown as 键名 at 紧凑 though (`TableKeyboard.atHeight`, HarmonyOS's and iOS's `Typist::table_board(compact)`, the setting kept); at 键盘高度 紧凑 (`is_compact`, `keyboard_sizes.rs`, read as the keys
 are made by `keyboardCompact()`) the symbol never under the letter, the shortcuts drawn as anywhere, smaller, and the keys' text 0.9 (`KeyTextScale`, the smaller of it and floating's, times a resized floating keyboard's `resize`; 大千's symbols 0.9 again, its layout's `compact-text-scale`, cut off on a 360 dp phone otherwise). The service
 makes the keys anew only when a height change crosses into or out of 紧凑 (`compactBuilt`; a keyboard style's change
@@ -981,7 +981,7 @@ One BarLook is worked out for a bar and handed to its holders (`HorizontalCandid
 `PagingCandidateViewAdapter.bar`, `PagedCandidatesUi`). `CandidateViewHolder` draws a holder bound at another index again where its
 look or label differs (the first's own look, its number). The candidate's size is still 候选字号's
 (the bar's height and the grid's rows follow it): a theme's `size` there is warned of, not read.
-`BarThemeTest` holds the views to the theme, and to `BarSample.scene` (the engine's sample bar, its
+`BarThemeTest` holds the views to the theme, and to the expected boxes and colours of `engine/bar_sample.rs` (the engine's sample bar, its
 snapshots `bar-*.txt`): each candidate's box within a pixel, its fill and colours the same, of a theme of
 none of it, pills and a dotted one, a candidate with a comment among them. The sample is the bar at its words'
 own widths; with more behind ⌄ (`CandidateSpacing.stretches`), the app stretches each candidate, which the
@@ -1039,7 +1039,7 @@ with a shadow (`FloatingCorners`; users asked for both). Frame and handle are th
 width and height), read through `SceneWindow` from the engine's `WindowLooks`, whose defaults are the
 rules the app worked out itself before: the radius is the keys' radius plus their
 least margin to the edge (`WindowLooks.cornerDp`, held to theme 3.0's `FloatingKeyboard.cornerDp` at
-every radius and margin by keyboard-scene's `WindowDefaultsTest`; the nested-corner rule: the curve runs
+every radius and margin by `scene/tests/look_theme.rs`; the nested-corner rule: the curve runs
 alongside the corner keys' and clips none), square where the keys are (按键圆角 直角, the owner's one setting for corners); the
 handle is a shade of the bar towards the key text (`WindowLooks.handleColor`), as some themes'
 bar is the keyboard's colour (on top; at the bottom it is the keyboard's own); the grip 36×4 dp of
@@ -1245,18 +1245,17 @@ pen up. The recognizer skips a read only for a newer one of the same piece.
 
 What draws is the Rust scene engine (`lib/engine-rs/scene`): the keys, the key cells and the swipe-fates page by `RustScenes.build`,
 the popups by `RustPopups`, a layout's thumbnail by `SceneFiles.layoutCells`. Everywhere on this page `SceneBuilder`, `Content`, `KeyMarkYield`,
-`Popups` and `Faces` name the Rust files of those names (`engine/scene_builder.rs`, `engine/content.rs`, `rules/key_mark_yield.rs` …).
-keyboard-scene's Kotlin of the same names draws nothing in the app: it checks themes and is held to Rust's by the
-tests. Change the Rust, then the Kotlin.
+`Popups`, `Faces`, `LayoutReader`, `LayoutWriter`, `LayoutCheck`, `PackLayouts`, `DefaultMarks`, `ThemeReader` and
+`BlankKeys` name the Rust files of those names (`engine/scene_builder.rs`, `engine/content.rs`, `rules/key_mark_yield.rs` …).
 
 The 060 redraw (`input/keyboard/canvas/`; the only drawing since 060-render-p2 S8a, which deleted the
 key views and the 开发者 → 新绘制键盘 switch, its stored key retired): `TextKeyboard` (qwerty.xml) and, since 060-render-p2 S4a, `GroupedKeyboard` (the 14
 and 18 keys: k14.xml, k18.xml, their bottom row grouped-bottom.xml), since S4b `NumberKeyboard` (number.xml,
 its three pads by `when="pad=…"`) and, since S4c, `ZhuyinKeyboard`'s 大千
 (zhuyin.xml) and, since S4d, its 注音九键 (zhuyin-nine.xml) draw their keys with a `KeyboardCanvasView`,
-no view a key — the next paragraph but one says how a keyboard moves. The canvas draws the scene the Rust engine makes (`RustScenes`) of its layout in the look converted by keyboard-scene's
-`LookTheme` (`scene/look/`) (a 3.0 single key's name the selector of that key, written by `ThemeWriter` with what selectors read escaped: `zhuyin/,` its comma
-key, `number/.` the decimal point (a 3.0 theme's `number/*` still reads and, the signs being the column's items since 0.6.3, styles no key); a board's key of a role, `qwerty/shift`, has on its own styles what it does not set of the role's `*/shift`, as 3.0's `KeyStyleResolver` drew it, and a key of a face of its own and no pressed one its kind's pressed face by its name; the look's files named as theme 4 takes a file's name (`LookTheme.fileNames`: `a (1).png` is `a__1_.png`, at most 128 characters, numbered where two meet), the theme's name cut to 64; `ScenePainter`: one `RenderNode` a key a face, both kept in the tree and a press only their alpha, since a node left out of a frame loses its recording; a
+no view a key — the next paragraph but one says how a keyboard moves. The canvas draws the scene the Rust engine makes (`RustScenes`) of its layout in the look made a theme 4.0 by
+its `look/theme.rs` (a 3.0 single key's name the selector of that key, written with what selectors read escaped: `zhuyin/,` its comma
+key, `number/.` the decimal point (a 3.0 theme's `number/*` still reads and, the signs being the column's items since 0.6.3, styles no key); a board's key of a role, `qwerty/shift`, has on its own styles what it does not set of the role's `*/shift`, as 3.0's `KeyStyleResolver` drew it, and a key of a face of its own and no pressed one its kind's pressed face by its name; the look's files named as theme 4 takes a file's name (`a (1).png` is `a__1_.png`, at most 128 characters, numbered where two meet), the theme's name cut to 64; `ScenePainter`: one `RenderNode` a key a face, both kept in the tree and a press only their alpha, since a node left out of a frame loses its recording; a
 software canvas, a screenshot's, gets the ops drawn straight); `TextKeyboard.scene` builds the
 `Env` from its state (`TextBoardState`, `SceneMarks`, the texts) through `SceneEnvs.of`, which adds
 what every keyboard's has alike (size, density, landscape, compact, floating's text scale in the input
@@ -1304,11 +1303,11 @@ painter `missed` and the view invalidated once it is (as a key image). Gone, too
 nothing), logged once till the icons are let go. `PackIconDrawable` rasters it once at the size it shows (the canvas's
 scale applied) in the tint, a path's own colour kept and faded by the tint's alpha, placed by `SvgSubset.Icon.fit`
 (uniform, centred) as the web's `CanvasPainter.icon` places it. Why not on the main thread (060-theme-sounds-icons §2.4):
-on youmo29 (API 29 emulator, a dex of keyboard-scene run with `app_process`) 15 worst-case icons (64 KB of arcs, 20 000
+on youmo29 (API 29 emulator, its reader then in Kotlin, a dex run with `app_process`) 15 worst-case icons (64 KB of arcs, 20 000
 numbers, 11 400 cubics each) read and made Paths in 786 ms the first time, 220 ms warm, against a frame's 16 ms.
 Outside the scene (061-toolbar-icons) the same icons are drawn by `BarIcons` (ime-core `input/bar/`), the one table of
 the bar's, the candidate bar's, the clipboard strip's, the floating strip's, the status panel's and the editing panel's
-icons: each a `BarIcons.Icon(name, fallback)`, a name among `Icons.ALL` (`Icons.TOOLBAR`, `Icons.PANEL` for those of their
+icons: each a `BarIcons.Icon(name, fallback)`, a name among `icons.rs`'s lists (`Icons.TOOLBAR`, `Icons.PANEL` for those of their
 own; a button doing a shortcut command's job has the command's name) and the place's own image (`Fallback`, the drawable of
 `ToolbarButtonLooks.drawable`), which may differ from the key's of the name (`hide-keyboard`, `choose-keyboard`).
 `BarIconDrawables.of` gives the theme's `PackIconDrawable` in the place's tint and size, the fallback where the theme has
@@ -1442,16 +1441,14 @@ type: a key of a base key's id typing a text that key types is left out, another
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
 
-Every layout and theme the app has is read by Rust (engine-binding's `SceneFiles`, specs/rust-engine.md); Kotlin's
-`LayoutReader`, `LayoutCheck.check`, `KeyData.of`, `PackLayouts.convert`, `PackSeparator` and `ThemeReader` are called by the
-tests and the skins alone.
+Every layout and theme the app has is read by Rust (engine-binding's `SceneFiles`, specs/rust-engine.md).
 `LayoutSource.drawn(id)` is the one question of a layout to draw, `SceneFiles.layoutDrawn` with where it is from (`From.APP`,
 `PACK` with the pack's fragments, `OWN`); its answer has all the app draws and types by (key data, fragments, base, fallback,
 form, key nodes, the groups' and tables' keys) and the text given back to `RustScenes`. `SceneLayouts` keeps it, so the
 second draw asks nothing; `SceneLayout.rowUnits` keeps the last env's rows, by what a `when=` can ask alone (`Env.placing`).
 Where the library did not load (`SceneFiles.loaded`) the user's files are neither read, written nor deleted and not said to be
 unreadable: their cards have their id, 信息 says `engine_unavailable_here` and a long press still offers 删除; an import says that too
-(`CustomLayouts.Opened.NoEngine`), as does a restore of the layouts it left (`RestoreTexts.layoutsLeft`), and what is done once a phone (`ThemeSeparators`, `ThemeLayoutsToList`) returns before it
+(`CustomLayouts.Opened.NoEngine`), and what is done once a phone (`ThemeSeparators`, `ThemeLayoutsToList`) returns before it
 touches its markers, for a start that can (`CustomLayoutsTest`, `ThemeSeparatorMigrationTest`, `LayoutListFragmentTest`).
 
 On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
@@ -1485,7 +1482,7 @@ renamed `<id>/<key id>`, a group key of one of the app's names writing letters o
 LayoutCheck's held finds it) `<id>/<its letters>` (0.6.0's 17 keys' HJK on `g18/h`: a key of its own, its long press
 its letters' as 0.6.0 drew it, since a user's layout's key of the app's name is the app's key), and the user's
 `key_lists`/`key_swipes` under the old copied under the new (`RustKeySettings.renamedLists`); not made where its own `<meta min-app>` is newer than the app; a number board's pads as above (`forPads`:
-without `pads=` written for `LayoutReader.PADS` but those it lacks a key of, none of them: `full`; with `pads=` as
+without `pads=` written for the reader's `PADS` but those it lacks a key of, none of them: `full`; with `pads=` as
 written; what a pad lacks a warning); `Done.commits` its new `commit:` texts (§13, counted in the import's confirmation). Where it goes:
 `CustomLayoutFiles.target` (ime-core, pure; L7 review S2) over the layout the pack's last conversion of the board made
 where that file's digest is the one recorded (an update, the confirmation says 「替换已有的『…』」), else the default
@@ -1534,10 +1531,10 @@ taken off; the first start, doing all, clears it). Each pack's file is rewritten
 (`SceneFiles.packSeparator`, scene `pack_separator`: Shift's `when=` and a 分词 key after it, every other byte kept; the XML
 reader's `offsets` say where), only where it reads, is judged as before, and drawn in each of composing × table shows
 exactly one of the two as wide; staged in `v4/.saving/sep-*`, renamed over. It never throws: a pack that fails is left
-as it was and the marker written all the same (`ThemeSeparatorMigrationTest`, `PackSeparatorTest`). One taken is read as the app
+as it was and the marker written all the same (`ThemeSeparatorMigrationTest`, `scene/tests/pack_separator.rs`). One taken is read as the app
 takes a theme's (主题只管外观, 061-custom-layout §19; `SceneFiles.From.PACK`, scene `key_data`'s `Mode::Pack`): what its keys do held or swiped (`<popup>`, `<menu>`, `alt=`, `long-press`/`swipe-up`/`swipe-down`/
 `double-tap`, on keys, variants and defaults, and the keyboard's `popups=`) is the app's key's of the same name
-(`BuiltInKeyData`, generated from the layouts and held to them by `BuiltInKeyDataTest`; a key of no name the app's of its
+(`key_data::built_in_boards`, made of the built-in layouts, held in `parity/keys/built-in-boards.tsv`; a key of no name the app's of its
 id on that board), a group key's corner place the app's key's of its name; what is written of them is not taken. Its
 place, look, tap, group letters, role, name, `repeat=` and `swipe-axis=` stay the pack's. The boards 0.6.1 moves to
 custom layouts (`KeyData.LISTED`) are read as those are, `From.OWN`. `SceneLayouts.of` drops what was
@@ -1628,7 +1625,7 @@ Every number field has it (`NumberPad.of`), a phone's and a date's too since 0.7
 with its own column and gaps): what a field declares (decimal, signed, a PIN, a phone) is often not what it takes, the
 one column holds the phone's and the date's signs, and a field drops what it refuses. A user's board naming the older
 pads (0.6.2's `digits`, `signed`, `decimal`, `signed-decimal`, 0.7.0's `phone`, `datetime`) in `pads=` is read as for
-`full` (`LayoutReader.MERGED_PADS`, with a reader warning); a key `when="pad=…"` of them never holds (a reader warning
+`full` (the reader's `MERGED_PADS`, with a reader warning); a key `when="pad=…"` of them never holds (a reader warning
 too), so an older copy of number.xml lays out as its full pad did; a board lacking `-` or `.` is warned of (`pad-lacks`). The board has one
 id, `number`, as the theme names the board (P3 styles `number/<key>`), each pad's
 own `NumberKeyboard` drawing it. Its digits, `=` and `.` are `sym:KP_…`: the `action:` table sends
@@ -1642,7 +1639,7 @@ canvas alone, `NumberSceneGesturesTest`). ⌫ is right of 3, as on the nine keys
 right of 0 `.`; number.xml has no gap since 0.7.1. A place a layout has no key for is a `<gap>`:
 drawn nothing, the keyboard's fill showing (0.6.1, user 2026-11-13: 0.6.0 drew a faded key's face there, which
 the 按键样式's spacing left bigger than the keys), no touch, no node. A 0.6.0 layout's `<gap look=…>` still reads
-and is drawn nothing all the same, a theme pack's number.xml too (`NumberPadsTest`). The space is still `button_mini_space` to TalkBack (`KeyNames.BOARD_RESOURCES`, read by board).
+and is drawn nothing all the same, a theme pack's number.xml too (`scene/tests/number_pads.rs`). The space is still `button_mini_space` to TalkBack (`KeyNames.BOARD_RESOURCES`, read by board).
 Since 0.6.1 (user 2026-11-14 Q1-A, Q3-1) the pads are on the nine keys' frame,
 columns 16 / 22 / 22 / 22 / 18, and the bottom row's first two places are the letter boards': `符` first (the
 nine keys' key: `kind="function"`, its look and words), then the way back where the letters have 123 (`返回`,
@@ -1742,7 +1739,7 @@ tests read. A named key's corner is its long press's first as the resolver has i
 `KeyResolver`: the user's `key_lists` over `KeyDefaults`, shown as the punctuation maps it, the letter
 itself under a table's labels), drawn as the mark of the way its slot is the first's (`MarkSettings.shortcuts`,
 `BaseKeyboard.keyMarks`) and said from `Texts.alts` (`BaseKeyboard.keyReadings`, only where a way draws it);
-the layouts write no `alt=` of their own (BuiltInLayoutLintTest); a table's roots or
+the layouts write no `alt=` of their own (`built_in_layout_lint.rs`); a table's roots or
 names replace the letter through `when="roots"` and `{root:x}` (`SceneLetters.roots` of
 `TableKeyboard.label`), in two lines at 0.55 above three roots, as the views drew them. A table's 确定
 is `{confirm}`, the app's `key_confirm` (OK in English), as the view's text.
@@ -2041,7 +2038,7 @@ name (`Made.custom`).
 
 A layout file says where keys are, how they look and what a tap types (`send=`); what a key does held, swiped or tapped
 twice is the app's settings alone, on every platform, so that one page says what a key does and a layout shared with others
-brings none of its maker's habits. `key_data::of` (keyboard-scene's `KeyData.of`) reads a file's
+brings none of its maker's habits. `key_data::of` reads a file's
 `long-press=`, `swipe-up=`, `swipe-down=`, `double-tap=`, `alt=`, `<popup>`, `<menu>` and `popups=` and drops them in
 `Mode::Own` (a custom layout) as in `Mode::Pack` (a theme's); `alt="{sp-hint:…}"`, a 双拼 key's finals, is a label and stays.
 What follows a key's role stays (`by_role`): 🌐's picker, ⇧'s double tap for caps, 返回's lock on the number board, the space
@@ -2069,7 +2066,7 @@ with a long press and a swipe each fit. On the Mac, a release
 build (`what_the_move_costs`): 1, 5 and 100 layouts of 40 keys 0.8, 4.9 and 72 ms, of 300 keys 7, 24 and 68 ms (full by then), and
 from then on the two texts, read as a field starts, at most 5 ms, a swipe's lookup 5 µs.
 
-A table may be typed on a `letters` layout with a tap for every key its codes use: `table_keys::TABLES` (Kotlin `TableKeys`):
+A table may be typed on a `letters` layout with a tap for every key its codes use: `table_keys::TABLES`:
 五笔 and 五笔拼音 a–y, 自然码 and 仓颉 a–z, 二笔 `;`, `,` and `.` as well. Not asked for: `*`, a wildcard no code has, and 二笔's `/` and `'`, which no board of the app's has a key of. The first's
 are in all the others', so one line, `table-none`, says a layout is no table's, else `table-some` names each table it is not
 for. `im_keyboards::table_lacks` is what 用在… greys and says; a table chosen on a layout lacking its key draws what the layout
@@ -2093,7 +2090,7 @@ as itself it would else be committed as ASCII.
 Tests: board's `tests/table_keyboards.rs`, `letter_board.rs` (its golden rows `table`, which Android's `LetterBoardParityTest` holds its keyboards to), `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`;
 the harnesses' `aCodeTableTypesOnKeysOfSeveralLetters` and `testTableOnKeysOfSeveralLetters` (TBL-462, TBL-463).
 
-Limits (`layout/check/`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
+Limits (`layout/check/`, `LayoutCheck.kt`, the reader's in `reader.rs`; the web page takes them from the wasm):
 300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board
 is narrowed to it, indents and keys alike (`place.rs` `squeeze`, `Place.kt`), and told (`row-wide`). A file using what 0.8.0 refuses gets
 `min-app` 0.8.1 (`FEATURES`: `limits-081`, `row-wide`), so 0.8.0 answers with 需要幽默输入法 0.8.1 或更新 (past 64 KB too, by the text's size in `check`; 0.8.0 looks at the size first and says it is too big, unless a theme around it says the version); changing a limit
@@ -2659,12 +2656,12 @@ A custom theme is `files/host-theme/<name>.json` and the files it names beside i
 (a picture's source and its portrait and landscape cuts, key images, fonts). The json is format
 **3.0**: `version` first, then `name`, `isDark`, `palette` (24 colours: the 21 of 2.1 and
 `keyBorderColor`, `keyHintColor`, `toolbarIconColor`), `picture` (or null), `base`, `bar`, `keys`,
-`text`. It is keyboard-scene's `ThemeLook` (`scene/look/`, with `LookDefaults` and `LookTheme`: the web converts 3.0 with the same code) one to one, read and written by the Rust scene's `look/`
+`text`. It is keyboard-scene's `ThemeLook` (`scene/look/`, with `LookDefaults`) one to one, read and written by the Rust scene's `look/`
 (`CustomThemeSerializer` over `SceneFiles.lookRaised` and `lookSaved`): no field has a default, a field
 missing or not known is an error, and so is a value out of range (`ThemeLook`'s own rules). The text is read as JSON
-first (a key twice: the last; a byte order mark refused; what is none is refused in kotlinx's words, read again for them),
-then its fields (a number in quotes or `8e0` for an int refused), within limits (1,000,000 characters, a string 4,096,
-32 deep), which saved themes and imports all pass. In a Parcel it is `LookBytes`, the values alone. `keys.overrides` maps a key's name
+first (a key twice: the last; a byte order mark refused), then its fields (a number in quotes or `8e0` for an int
+refused), within limits (1,000,000 characters, a string 4,096, 32 deep), which saved themes and imports all pass. The
+user is told in one line that a file does not read (`exception_theme_unreadable`), its fault in the log. In a Parcel it is `LookBytes`, the values alone. `keys.overrides` maps a key's name
 (`KeyNames`: `<board>/<key>`, `*/<role>` for a function key on every board) to its own fill,
 pressed face and label; a name no board here has (a later build's board) is read, kept and drawn
 by none. A key's style is its board's own name, then `*/` (roles only), then its kind's; each field
@@ -2692,7 +2689,7 @@ not saved leaves its slot and every setting for the next start. A Monet theme in
 
 0.5.2 had one spacing, `key_spacing_choice`: `ThemePrefs.migrateKeySpacing` (from `ThemeManager.prefs`, at every start, so a restored backup's too) moves it into both, each the same level by name, a stored one kept, the old key dropped (`KeySpacingMigrationTest`). The levels are stored by enum name, so one added keeps the others' meaning: 纵向's 很紧凑 (`VeryCompact`, 0.6.1, `KeyStyleChoice.V_VERY_COMPACT`, 2 dp upright and on its side, as 横向's 紧凑) is up and down only, and a version without it reads it as following and writes 跟随主题 back over it (`readOrReset`): reset there, not kept.
 
-At the keyboard height 紧凑 the room above and below a key is `Gap.vCompact`/`vLandCompact` (keyboard-scene, `Gap.COMPACT_V_PERCENT` of it), which `LookTheme` writes as `@compact key` and `@compact @landscape key` insets, so it holds for the theme's gap and a chosen level alike, and the keys get the room (the board's height is the level's); the built-in theme files carry the two lines (`BuiltinThemeEquivalenceTest`).
+At the keyboard height 紧凑 the room above and below a key is `Gap.vCompact`/`vLandCompact` (40 % of it), which the engine's `look/theme.rs` writes as `@compact key` and `@compact @landscape key` insets, so it holds for the theme's gap and a chosen level alike, and the keys get the room (the board's height is the level's); the built-in theme files carry the two lines (`scene/tests/look_theme.rs`).
 
 A 4.0 pack gets the key style settings key by key in the scene (`Env.keyStyle`, below), the vertical level shrunk at 紧凑 by `Gap.compact` there too; at 跟随主题 it is drawn as its file says and its author writes `@compact key`.
 
@@ -2708,7 +2705,7 @@ answer there, and the gap becomes 做不到.
 
 A style property added to format 4 goes into both readers, as Android reads and writes themes with Kotlin's and every platform draws
 with Rust's: `PROPERTIES` and the value's check in `theme/values.rs` and `Values.kt`, both writers, `cascade.rs` where it is asked for, and
-which parts read it in both `ThemeReader`s (elsewhere it is warned of); then `docs/theme-format.md`, which `ThemeFormatDocTest` holds to the
+which parts read it in the reader (elsewhere it is warned of); then `docs/theme-format.md`, which `ThemeFormatDocTest` holds to the
 code, and the theme maker's panel and skill.
 
 All the keyboard draws reads `ThemeManager.shownLook(theme)`: the theme's look under the 按键样式 settings (the theme's own when all follow it; one cached look, the same object while the theme's look and the settings stay, as `ThemeAssets` keys on it). Every reader under `input/` and the theme page's preview use it, even those that read colours only, so a guard test (`KeyStyleThemeTest`) can forbid `.look` there. A theme's thumbnail, export, save and the migration read `Theme.look`, the theme's own.
@@ -2805,9 +2802,9 @@ import of such a name refused. The names the settings had for the dropped ones (
 and `LEGACY`'s 0.5 names of them) move to the closest built-in pack (`ThemePrefs.migrateThemeRefs`) and stay
 reserved (`ThemeManager.clashesBuiltin`). Picked in the list while following the system (`ThemeSlots`), a theme
 of two versions sets each slot its version, one of one version both slots. `BuiltinThemeFiles` reads them (`ThemeManager.BuiltinThemes`, Monet's first): each
-version a `Theme.Builtin` of that version's 24 colours (ThemeReader.REQUIRED_COLORS; the native code reads
+version a `Theme.Builtin` of that version's 24 colours (`reader.rs`'s `REQUIRED_COLORS`; the native code reads
 those as before) drawn as `LookDefaults` with them, which is what the files' styles say
-(keyboard-scene's `BuiltinThemeEquivalenceTest`: every version × board × the six forms a theme's scenes tell apart × popup, scene text alike). Monet's colours are `system(role, fallback)`: `ThemeMonet.systemColors` gives the roles from
+(`scene/tests/look_theme.rs`: every built-in theme draws as its colours with the default look). Monet's colours are `system(role, fallback)`: `ThemeMonet.systemColors` gives the roles from
 Android 14 (the light bar `surface-container-highest`, the dark `surface-container-high`), on 12 and 13
 the palette tones 0.5 approximated them with (every role, the two 0.5 had none for, the light high and
 the dark highest, the tones nearest Material's between their neighbours), before 12 none (the fallbacks: 0.5's static MD3 colours);
@@ -3004,8 +3001,7 @@ skin's name and author (no suffix: a name clash replaces, as a pack's does), but
 boards come as layouts the confirmation offers with 「一起导入」 unticked (`ThemeListFragment`: `isChecked =
 !pack.fromSkin`; `commit(withLayouts)` leaves `layouts/` out and the theme's own `min-app`). HarmonyOS's and the
 iPhone's apps convert by `youmo-themes` too, the theme maker's web page and the skins' page beside it (`src/convert/`;
-specs/testing.md, The skins' page) by `ffi-web` (docs/theme-maker.md). Kotlin's reader and converter (ime-core's `SkinZip`,
-keyboard-scene's `scene/skin/`) serve no app: `SceneSamenessTest` holds the two to each other.
+specs/testing.md, The skins' page) by `ffi-web` (docs/theme-maker.md).
 
 Sogou's sealed skins are opened with a published key. It is behind the features `sealed-skins`, which the app's Gradle
 builds and `ffi-web` alone turn on; the iPhone's and HarmonyOS's libraries must hold neither key nor decryption (export

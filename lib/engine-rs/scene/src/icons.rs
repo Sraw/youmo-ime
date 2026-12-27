@@ -1,4 +1,4 @@
-//! Kotlin `Icons`: the icons a scene names that the app draws.
+//! The icons a scene names that the app draws.
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
@@ -211,7 +211,7 @@ pub const INK: [(&str, Ink); 107] = [
     ("enter", Ink(2.0, 6.0, 21.0, 18.0)),
     ("field-end", Ink(5.59, 6.0, 18.0, 18.0)),
     ("field-start", Ink(6.0, 6.0, 18.41, 18.0)),
-    ("filter-kind", Ink(4.0, 5.0, 18.25, 17.3)),
+    ("filter-kind", Ink(4.0, 5.0, 18.25, 19.0)),
     ("floating", Ink(1.0, 1.0, 23.0, 23.0)),
     ("floating-dock", Ink(4.0, 3.0, 20.0, 21.0)),
     ("floating-resize", Ink(3.0, 3.0, 21.0, 21.0)),
@@ -290,7 +290,6 @@ pub fn ink(name: &str) -> Option<Ink> {
     INK.iter().find(|(n, _)| *n == name).map(|(_, i)| *i)
 }
 
-/// Kotlin `Icons.ALL`.
 pub fn is_icon(name: &str) -> bool {
     RETURN.contains(&name)
         || KEYS.contains(&name)

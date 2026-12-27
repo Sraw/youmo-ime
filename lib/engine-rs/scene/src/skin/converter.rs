@@ -1,4 +1,4 @@
-//! `SkinConverter.kt`: another input method's skin made a theme 4.0 pack: the skin's files, unpacked in memory by the
+//! Another input method's skin made a theme 4.0 pack: the skin's files, unpacked in memory by the
 //! platform, to `theme.xml` and its files, which the import then checks as any pack's.
 
 use super::files::{Entries, SkinFiles, SkinPlatform};

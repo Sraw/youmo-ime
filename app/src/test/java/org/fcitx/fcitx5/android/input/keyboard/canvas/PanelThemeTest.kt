@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.Uat
 import android.app.Activity
 import android.graphics.Bitmap
@@ -32,7 +33,6 @@ import org.fcitx.fcitx5.android.input.picker.PickerTabsUi
 import org.fcitx.fcitx5.android.input.voice.VoiceGlass
 import org.fcitx.fcitx5.android.input.voice.VoiceStyle
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
-import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.look.PressEffect
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.junit.Assert.assertEquals
@@ -211,7 +211,7 @@ class PanelThemeTest {
         everything()
         assertEquals(0xff990000.toInt() to 2f, ScenePanels.ink(ctx, theme))
         SceneThemes.source = { look, name, dark ->
-            LookXml(LookTheme.xml(look, name, dark).replace("</theme>", "<style select=\"handwriting/pad\" ink-color=\"#ffffffff\" ink-width=\"2dp\"/>\n</theme>"), emptyMap())
+            LookXml(TestScenes.themeXml(look, name, dark).replace("</theme>", "<style select=\"handwriting/pad\" ink-color=\"#ffffffff\" ink-width=\"2dp\"/>\n</theme>"), emptyMap())
         }
         assertEquals(theme.keyTextColor to 2f, ScenePanels.ink(ctx, theme))
     }

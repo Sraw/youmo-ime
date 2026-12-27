@@ -1,6 +1,5 @@
-//! Kotlin `KeyData` and `BuiltInKeyData`: what a key does held or swiped is the app's key of its name's, never a theme
-//! pack's layout's. Kotlin keeps the app's boards as generated source; here they are made of the built-in layouts once,
-//! which BuiltInKeyDataTest holds that source to anyway.
+//! What a key does held or swiped is the app's key of its name's, never a theme
+//! pack's layout's. The app's boards are made of the built-in layouts once.
 use super::model::*;
 use super::reader;
 use crate::built_in;
@@ -87,7 +86,7 @@ pub struct KeyDataResult {
     pub ignored: Vec<Ignored>,
 }
 
-/// Kotlin `BuiltInKeyData.BOARDS`, by id, in id order.
+/// The app's boards, by id, in id order.
 pub fn built_in_boards() -> &'static Vec<(String, Board)> {
     static B: OnceLock<Vec<(String, Board)>> = OnceLock::new();
     B.get_or_init(|| {
@@ -151,7 +150,7 @@ enum Taken {
     Written(Option<i32>),
 }
 
-/// Kotlin `KeyData.of`: `<defaults>` are laid on each key first. A group key's corner is judged by [shape].
+/// `<defaults>` are laid on each key first. A group key's corner is judged by [shape].
 pub fn of(
     id: &str,
     layout: &Layout,
@@ -380,7 +379,6 @@ impl Reading {
     }
 }
 
-/// Kotlin `KeyData.board`.
 pub fn board(layout: &Layout, fragments: &OMap<String, Fragment>) -> Board {
     let mut named: OMap<String, Held> = Vec::new();
     let mut unnamed: OMap<String, Held> = Vec::new();

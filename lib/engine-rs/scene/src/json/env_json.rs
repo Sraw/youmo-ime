@@ -1,4 +1,4 @@
-//! Kotlin `EnvJson`: an Env from JSON, every member checked, for the tools and tests that hand an engine its world.
+//! An Env from JSON, every member checked, for the tools and tests that hand an engine its world.
 use super::{JsonValue, parse};
 use crate::engine::env::{Env, Input, KeyStyleOver, LetterCase, Level, MarkSettings, Shift, Texts};
 use crate::engine::mark_content::MarkContent;
@@ -347,7 +347,7 @@ fn string_list(v: &JsonValue) -> R<Vec<String>> {
     }
 }
 
-/// Kotlin `Members`: an object's members, each taken once; one left over is refused.
+/// An object's members, each taken once; one left over is refused.
 struct Members<'a> {
     line: i32,
     left: Vec<&'a (String, JsonValue)>,

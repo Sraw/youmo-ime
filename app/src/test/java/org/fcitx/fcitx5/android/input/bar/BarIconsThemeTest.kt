@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
+import org.fcitx.fcitx5.android.scene.SceneIconNames
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -43,7 +44,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePainter
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
-import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -411,9 +411,9 @@ class BarIconsThemeTest {
 
     @Test
     fun everyCellHasAName() {
-        for (button in ToolbarButton.entries) assertTrue(button.name, BarIcons.of(button).name in Icons.ALL)
+        for (button in ToolbarButton.entries) assertTrue(button.name, BarIcons.of(button).name in SceneIconNames.ALL)
         for (button in listOf(ToolbarButton.TradSimp, ToolbarButton.Punctuation, ToolbarButton.FullWidth)) {
-            for (on in listOf(true, false)) assertTrue("$button $on", BarIcons.of(button, on).name in Icons.ALL)
+            for (on in listOf(true, false)) assertTrue("$button $on", BarIcons.of(button, on).name in SceneIconNames.ALL)
         }
     }
 

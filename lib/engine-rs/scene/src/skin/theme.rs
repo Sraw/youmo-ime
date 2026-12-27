@@ -1,4 +1,4 @@
-//! `SkinTheme.kt`: a [SkinSource]'s looks written as a theme 4.0 pack: `theme.xml`, its pictures, sounds and font.
+//! A [SkinSource]'s looks written as a theme 4.0 pack: `theme.xml`, its pictures, sounds and font.
 
 pub const MIN_APP: &str = "0.6.0";
 pub const BOARD: &str = "board.png";

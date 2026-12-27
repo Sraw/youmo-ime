@@ -20,7 +20,7 @@ class Theme(
     val darkColors: Map<String, Argb>? = null,
     val meta: Meta? = null,
     val systemColors: SystemColors = SystemColors.NONE,
-    /** A key this version does not know too: its file is kept and [ThemeWriter] writes them back as they are. */
+    /** A key this version does not know too: its file is kept. */
     val soundFiles: List<Pair<String, String>> = emptyList(),
     /** `<picture variant="dark">`, drawn by the dark version in place of [picture]. */
     val darkPicture: Picture? = null,
@@ -35,19 +35,6 @@ class Theme(
     val shownPicture: Picture? get() = if (dark) darkPicture ?: picture else picture
 
     val sounds: Map<SoundKey, String> by lazy { soundFiles.mapNotNull { (k, f) -> SoundKey.of(k)?.let { it to f } }.toMap() }
-
-    /** The file [key] alone plays: of the heaviest selector that names it, the later of two, as styles go. */
-    fun keySound(key: Selector.Target): String? {
-        var best: String? = null
-        var weight = -1
-        for (k in keySounds) for (s in k.selectors) {
-            if (s.specificity >= weight && s.selects(key)) {
-                weight = s.specificity
-                best = k.file
-            }
-        }
-        return best
-    }
 
     // once, not a function object each colour
     private val variable: (String) -> Argb? = colors::get
@@ -111,4 +98,18 @@ class Style(val selectors: List<Selector>, val values: Map<String, Value>, val o
 /** [animated]: an animated WebP the keyboard plays (its cuts the still one), not blurred. */
 class Picture(val src: String, val brightness: Double, val blurDp: Double, val cuts: Map<String, String>, val animated: Boolean = false)
 
-data class Meta(val author: String?, val version: String?, val license: String?, val minApp: String?, val preview: String?)
+data class Meta(val author: String?, val version: String?, val license: String?, val minApp: String?, val preview: String?) {
+    companion object {
+        /** Whether [version] is newer than [app]; either not three numbers: false, it cannot tell. */
+        fun newer(version: String, app: String): Boolean {
+            val x = numbers(version) ?: return false
+            val y = numbers(app) ?: return false
+            return x.indices.firstOrNull { x[it] != y[it] }?.let { x[it] > y[it] } ?: false
+        }
+
+        private fun numbers(version: String): List<Int>? =
+            version.removePrefix("v").substringBefore('-').takeIf(APP_VERSION::matches)?.split('.')?.map(String::toInt)
+
+        private val APP_VERSION = Regex("[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}")
+    }
+}

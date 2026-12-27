@@ -1,4 +1,4 @@
-//! Kotlin PopupsTest: the key preview bubble, the long press's keys and the edit menu.
+//! The key preview bubble, the long press's keys and the edit menu.
 mod common;
 use common::*;
 use std::cell::RefCell;
@@ -381,6 +381,7 @@ fn labelled<'a>(s: &'a Scene, label: &str) -> &'a KeyNode {
     k[0]
 }
 
+// @Uat("KB-93")
 #[test]
 fn a_label_too_wide_is_shrunk_then_cut_and_said_whole() {
     let e = forms::block();
@@ -538,6 +539,7 @@ fn states(v: &[KeyState]) -> youmo_scene::scene::States {
 }
 
 // KB-105
+// @Uat("KB-105")
 #[test]
 fn a_menus_cell_in_focus_is_larger_and_returns_colour_one_disabled_faded() {
     let e = forms::block();
@@ -569,6 +571,7 @@ fn a_menus_cell_in_focus_is_larger_and_returns_colour_one_disabled_faded() {
 }
 
 // KB-105: the cell in focus disabled still Return's colour, faded, so the pick shows though it does nothing
+// @Uat("KB-105")
 #[test]
 fn a_menus_cell_in_focus_that_is_disabled_keeps_returns_colour_faded() {
     let e = forms::block();

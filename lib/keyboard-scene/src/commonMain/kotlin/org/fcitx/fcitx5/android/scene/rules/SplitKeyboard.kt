@@ -7,15 +7,6 @@ package org.fcitx.fcitx5.android.scene.rules
 /** The letters keyboard split in two for the thumbs, as Gboard splits it; widths are shares of the keyboard's width. */
 object SplitKeyboard {
 
-    const val HALF_KEYS = 5
-
-    const val KEY_DP = 48
-
-    const val MIN_GAP = 0.12
-    const val MAX_GAP = 0.4
-
-    private const val LETTER = 0.1
-
     /** Across a wide screen the keys at its middle are out of either thumb's reach, so the other boards go to a side. */
     enum class Dock { RIGHT, LEFT, FULL }
 
@@ -99,18 +90,5 @@ object SplitKeyboard {
         Window.OTHER_LAYOUT, Window.PICKER, Window.CLIPBOARD -> true
         Window.EXPANDED_CANDIDATES -> !lettersLast
         Window.LETTERS, Window.OTHER -> false
-    }
-
-    class Sizes(widthDp: Int) {
-        val gap: Double = (1 - 2.0 * HALF_KEYS * KEY_DP / widthDp.coerceAtLeast(1)).coerceIn(MIN_GAP, MAX_GAP)
-
-        val letter: Double = (1 - gap) / 2 / HALF_KEYS
-
-        fun width(width: Double): Double = width / LETTER * letter
-
-        fun <K> row(left: List<K>, right: List<K>, gap: K): List<Pair<K, Double>> {
-            require(left.size == HALF_KEYS && right.size == HALF_KEYS) { "a half of other than $HALF_KEYS keys" }
-            return left.map { it to letter } + (gap to this.gap) + right.map { it to letter }
-        }
     }
 }

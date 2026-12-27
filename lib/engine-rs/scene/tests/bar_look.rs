@@ -1,4 +1,4 @@
-//! Kotlin BarLookTest: the candidate bar and the expanded candidates (BarLook), and the sample bar (BarSample).
+//! The candidate bar and the expanded candidates (BarLook), and the sample bar (BarSample).
 mod common;
 use common::*;
 use std::rc::Rc;
@@ -153,6 +153,7 @@ fn a_themes_candidates_read() {
 }
 
 // KB-127: 首选加底色: the accent's tint, rounded and inset on a bar of square candidates
+// @Uat("KB-127")
 #[test]
 fn the_first_has_a_block_where_the_theme_sets_it_none() {
     let l = light();
@@ -168,6 +169,7 @@ fn the_first_has_a_block_where_the_theme_sets_it_none() {
 }
 
 // KB-127: deep-blue's accent #2196f3 at 28% on its #1565c0 is 1.197 to 1: the words' white at 14% instead
+// @Uat("KB-127")
 #[test]
 fn the_block_is_the_texts_tint_where_the_accent_is_not_seen() {
     let deep_blue = Rc::new(ok(theme_plain(&test_data("deep-blue.xml"))).variant(true));
@@ -194,6 +196,7 @@ fn the_block_is_the_texts_tint_where_the_accent_is_not_seen() {
 }
 
 // KB-127: the first's words on the block keep 3:1, or no worse than on the bar where that was lower: a lighter tint, else none
+// @Uat("KB-127")
 #[test]
 fn the_firsts_words_read_on_the_block() {
     let words = CandidateLook { color: argb(0xFF00796B), ..light().plain };
@@ -215,22 +218,8 @@ fn the_firsts_words_read_on_the_block() {
     assert_eq!(None, none.first.radius, "no block, no shape of its own");
 }
 
-fn over(top: Argb, under: Argb) -> Argb {
-    let a = top.alpha() as f64 / 255.0;
-    let mix = |t: i32, u: i32| (t as f64 * a + u as f64 * (1.0 - a)).round() as i32;
-    Argb::of(255, mix(top.red(), under.red()), mix(top.green(), under.green()), mix(top.blue(), under.blue()))
-}
-
-fn contrast(x: Argb, y: Argb) -> f64 {
-    let lin = |v: i32| {
-        let c = v as f64 / 255.0;
-        if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
-    };
-    let lum = |c: Argb| 0.2126 * lin(c.red()) + 0.7152 * lin(c.green()) + 0.0722 * lin(c.blue());
-    (lum(x).max(lum(y)) + 0.05) / (lum(x).min(lum(y)) + 0.05)
-}
-
 // KB-127: every built-in theme's block seen against what is behind its bar, and its words read on it
+// @Uat("KB-127")
 #[test]
 fn the_built_in_themes_blocks_are_seen() {
     for file in
@@ -262,6 +251,7 @@ fn the_built_in_themes_blocks_are_seen() {
 }
 
 // KB-129: a theme's own fill on the first, or on every candidate, is its look: no block over it; transparent is none
+// @Uat("KB-129")
 #[test]
 fn a_themes_own_first_fill_is_kept_and_transparent_is_none() {
     let own = theme(&["<style select=\"candidate:first\" fill=\"#00897b\"/>"]);
@@ -285,6 +275,7 @@ fn a_themes_own_first_fill_is_kept_and_transparent_is_none() {
 const PILL: &str = "<style select=\"candidate\" radius=\"50%\" inset=\"6dp 2dp\"/>";
 
 // KB-130
+// @Uat("KB-130")
 #[test]
 fn the_block_takes_the_candidates_own_shape() {
     let l = look(&theme(&[PILL]));
@@ -338,6 +329,7 @@ fn text_ops(ops: &[Op]) -> Vec<TextOp> {
 }
 
 // KB-130
+// @Uat("KB-130")
 #[test]
 fn the_sample_bar_draws_the_block() {
     let s = sample_scene(&light(), &[sample("有"), sample("油")]);

@@ -1,4 +1,4 @@
-//! Kotlin PackSeparatorTest: a pack's qwerty.xml of before 0.6.1 given the app's 分词 in Shift's place while pinyin is
+//! A pack's qwerty.xml of before 0.6.1 given the app's 分词 in Shift's place while pinyin is
 //! typed, two places of its text changed, the rest as it was.
 use youmo_scene::built_in;
 use youmo_scene::engine::env::{Env, Input};
@@ -57,6 +57,7 @@ fn whens(l: &Layout) -> Vec<String> {
         .collect()
 }
 
+// @Uat("TBL-47a")
 #[test]
 fn the_file_of_060_becomes_the_apps_own_two_places_changed() {
     let out = done(V060);

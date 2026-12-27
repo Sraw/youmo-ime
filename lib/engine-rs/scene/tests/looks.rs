@@ -1,11 +1,10 @@
-//! Themes 3.0 and older, held to Kotlin's answers (the app's LookParityTest, which records them): every theme there is,
-//! made-up ones and spoiled ones. `LOOKS_RUN=<dir>` holds the larger run it wrote there too.
+//! Themes 3.0 and older, held to what they were read as: every theme there is,
+//! made-up ones and spoiled ones.
 use youmo_scene::kt::encoded;
 use youmo_scene::look::older::{self, Refused};
 use youmo_scene::look::{COLORS, Keys, ThemeLookFile, reader, theme, writer};
 use youmo_scene::parsed::Parsed;
 
-/// Kotlin LookParityTest's `answer`.
 fn answer(text: &str) -> Vec<String> {
     let read = reader::read(text, Keys::MAX_OVERRIDES);
     let app = older::read(text);
@@ -37,12 +36,9 @@ fn answer(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn the_answers_are_kotlins() {
+fn older_themes_read_as_they_did() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/looks");
-    let run = std::env::var("LOOKS_RUN").ok();
-    for dir in std::iter::once(dir).chain(run.as_deref()) {
-        youmo_golden::hold_fields(dir, "looks", |line| answer(line[0]));
-    }
+    youmo_golden::hold_fields(dir, "looks", |line| answer(line[0]));
 }
 
 fn plain() -> String {
@@ -71,7 +67,7 @@ fn a_text_past_what_is_taken_is_refused_before_it_is_read() {
     assert!(reader::read(&plain().replace('{', &format!("{{{}", " ".repeat(1_000_000))), 400).or_null().is_none());
 }
 
-// Kotlin's answer, of LookCases.long: refused for the name, not for the length its lines would come to as `\u000a`
+// refused for the name, not for the length its lines would come to as `\u000a`
 #[test]
 fn an_older_theme_goes_into_30_with_short_escapes() {
     let colours: String = COLORS.iter().map(|(name, _)| format!(r#""{name}":0,"#)).collect();

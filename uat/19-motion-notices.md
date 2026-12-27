@@ -125,7 +125,7 @@
 - **前提**：B0-设置，**跟随系统深色模式** 关掉；脚本现做的百度皮肤 `uat-skin-press.bds`：退格按下时缩到 90%、255 ms（放在退格上：字母键按住时有气泡盖着键面）。
 - **操作**：导入、选用；按住退格。到 **外观 → 大小与样式** 关掉 **键盘动效**，再按住退格；最后把它打开。
 - **预期**：开着时按住的退格比松开时窄，约九成，动画很短（不超过 80 ms）；关掉后不缩。
-- **JVM**：转换出的 `press-scale`、`transition`（最长 80 ms）由 `BaiduClassicTest` 断言，这个样本只在退格上写由 `SkinImportUatTest.aSkinsPressShrinkComesOverOnBackspace` 断言；按下后缩没缩在设备上看（动画，同 ST-26，`19-motion-notices.py` 截图量退格键面的宽度）。
+- **JVM**：转换出的 `press-scale`、`transition`（最长 80 ms）由 `skin_corpus.rs` 断言，这个样本只在退格上写由 `SkinImportUatTest.aSkinsPressShrinkComesOverOnBackspace` 断言；按下后缩没缩在设备上看（动画，同 ST-26，`19-motion-notices.py` 截图量退格键面的宽度）。
 
 ## 宠物
 

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -18,11 +19,7 @@ import org.fcitx.fcitx5.android.scene.Shape.Path.Op.Close
 import org.fcitx.fcitx5.android.scene.Shape.Path.Op.LineTo
 import org.fcitx.fcitx5.android.scene.Shape.Path.Op.MoveTo
 import org.fcitx.fcitx5.android.scene.engine.Env
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
-import org.fcitx.fcitx5.android.scene.getOr
-import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.theme.Argb
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,10 +53,10 @@ class CapPictureTest {
 
     @Test
     fun aPathKeyWithAnInnerShadowAndADepth() {
-        val theme = ThemeReader.theme(LookTheme.xml(look, "t4b", false).replace("</theme>", "$styles\n</theme>")).getOr { error("$it") }
+        val theme = TestScenes.theme(TestScenes.themeXml(look, "t4b", false).replace("</theme>", "$styles\n</theme>"))
         val fonts = SceneFonts(look)
         val layout = requireNotNull(SceneLayouts.of(context, "qwerty"))
-        val scene = SceneBuilder(theme, env, AndroidTextMeasurer(fonts)).build(layout.layout, layout.fragments).getOr { error("$it") }
+        val scene = TestScenes.scene(theme, layout.texts, env, AndroidTextMeasurer(fonts))
         val b = Bitmap.createBitmap(scene.width.roundToInt(), scene.height.roundToInt(), Bitmap.Config.ARGB_8888)
         b.eraseColor(BACKGROUND)
         val ops = scene.keys.flatMap { k -> k.ops(false).filter { it !is Op.Text && it !is Op.Icon } }
