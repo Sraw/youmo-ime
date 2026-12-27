@@ -2799,14 +2799,22 @@ class HarmonyDriver(Driver):
         self._click(*_middle(node["bounds"]))
         time.sleep(0.6)
 
+    def open_bar(self):
+        """the toolbar opened where it is shut: › tapped until its ⋯ is there, as a loaded emulator can hold the finger's
+        lift back past 长按延迟, and › held does nothing"""
+        for _ in range(3):
+            # the toolbar left open has its ⋯: › would shut it
+            layout = self.hdc.layout()
+            if self._node("bar-more", layout) or not self._node("bar-menu", layout):
+                return
+            self._tap_node("bar-menu")
+
     def bar(self, key):
         """the idle bar's button of key tapped: on the bar, in the toolbar shut, or behind ⋯"""
-        for opener in ("bar-menu", "bar-more"):
-            if self._node(f"bar-{key}"):
-                break
-            # the toolbar left open has its ⋯: › would shut it
-            if self._node(opener) and not (opener == "bar-menu" and self._node("bar-more")):
-                self._tap_node(opener)
+        if not self._node(f"bar-{key}"):
+            self.open_bar()
+        if not self._node(f"bar-{key}") and self._node("bar-more"):
+            self._tap_node("bar-more")
         self._tap_node(f"bar-{key}" if self._node(f"bar-{key}") else f"more-{key}")
 
     def fill(self, id, text, over=False):

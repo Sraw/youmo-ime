@@ -1312,8 +1312,7 @@ def tb123(d):
 
 def _open_more(d):
     if not d._node("more-panel"):
-        if not d._node("bar-more"):
-            d._tap_node("bar-menu")
+        d.open_bar()
         d._tap_node("bar-more")
         d._await("more-settings", "⋯ 的面板")
 
@@ -1455,7 +1454,8 @@ def tb127(d):
     time.sleep(1)
     layout = d.hdc.layout()
     said = (d._node("said", layout) or {}).get("text", "")
-    if d.field_text() == "pasted":
+    # of the same look: the notice is gone in 3 s, and a look takes one or more on a loaded machine
+    if (d._node(d.field, layout) or {}).get("text") == "pasted":
         check("没贴上" not in said, f"贴上了还说「{said}」")
         return "贴上了，没有提示"
     check("没贴上" in said, f"没贴上，提示条说「{said}」")
