@@ -1178,3 +1178,61 @@ fn each_table_is_told_the_keys_a_layout_lacks_the_same_everywhere() {
         assert!(said.is_empty() || ims == table_keys::TABLES.map(|(im, _)| im));
     }
 }
+
+// the check draws one of the scenes alike by `Asks` and no other: rows or a drawing that read more of the input would
+// leave a mistake untold
+#[test]
+fn scenes_alike_to_the_check_are_drawn_alike() {
+    use youmo_scene::engine::env::{Env, Input};
+    use youmo_scene::engine::expand::{self, Asks};
+    use youmo_scene::engine::measure::{FixedMeasurer, Material};
+    use youmo_scene::engine::scene_builder::SceneBuilder;
+    let mut theme =
+        youmo_scene::theme::reader::theme_plain(&test_data("material-light.xml")).or_null().expect("a theme");
+    theme.styles = Vec::new().into();
+    let theme = std::rc::Rc::new(theme);
+    let s = sources();
+    let bindings = r#"<key id="b1" label="{nine-letters:5}"/><key id="b2" label="{group:qw}"/>
+        <key id="b3" label="{sp-keys:qw}"/><key id="b4" label="x" badge="{hold-badge}"/><key id="b5" icon="{shift-icon}" a11y="s"/>"#;
+    let mut texts: Vec<String> = BOARDS.iter().map(|b| own(b)).collect();
+    texts.push(with_row(bindings, &qwerty()));
+    let include = "<include src=\"grouped-bottom\"";
+    let some = own("k18").replacen(include, &format!("{include} when=\"!scheme=Xiaohe\""), 1);
+    assert!(some.contains("!scheme=Xiaohe"));
+    texts.push(some);
+    texts.push(every());
+    let (mut all, mut drawn) = (0, 0);
+    for text in &texts {
+        let parsed = reader::layout(text);
+        let layout = parsed.value().unwrap_or_else(|| panic!("{:?}", parsed.problems()));
+        let fragments = check::base_fragments(layout, &s);
+        let ims = ["pinyin", "shuangpin", "english", "table"].map(String::from);
+        let asks = Asks::new(layout, &fragments);
+        let mut seen: Vec<((Vec<bool>, Env), String)> = Vec::new();
+        let mut scenes = check::scenes(layout, &ims, layout.pads.as_deref().unwrap_or(&[]));
+        // what the check itself never sets
+        for (roots, hold_voice) in [(false, false), (true, false), (false, true)] {
+            let mut env = scenes[0].env.clone();
+            env.texts.other = vec![("root:q".into(), "金".into())];
+            (env.input.roots, env.input.hold_voice) = (roots, hold_voice);
+            scenes.push(check::Scene { name: format!("roots {roots} hold-voice {hold_voice}"), env });
+        }
+        for scene in scenes {
+            let rows = expand::rows(layout, &fragments, &scene.env, None);
+            let builder = SceneBuilder::new(theme.clone(), &scene.env, &FixedMeasurer, &Material, None);
+            let built = builder.build(layout, &fragments);
+            assert!(format!("{:?}", builder.build_of(layout, &fragments, &rows)) == format!("{built:?}"));
+            let shown = format!("{rows:?}\n{built:?}");
+            let board = (asks.of(&scene.env), Env { input: Input::default(), ..scene.env.clone() });
+            all += 1;
+            match seen.iter().find(|(b, _)| *b == board) {
+                Some((_, first)) => assert!(*first == shown, "{} {}", layout.id, scene.name),
+                None => {
+                    drawn += 1;
+                    seen.push((board, shown));
+                }
+            }
+        }
+    }
+    assert!(drawn * 2 < all, "{drawn} of {all}");
+}

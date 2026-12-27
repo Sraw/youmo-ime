@@ -3,10 +3,11 @@ use super::env::{Env, LetterCase, Shift, Texts, letter_case};
 use crate::keys::nine_one;
 use crate::kt::{OMap, oget};
 use crate::layout::model::{
-    Cell, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width, text::SP_KEYS,
+    Cell, Condition, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width, text::SP_KEYS,
 };
 use crate::parsed::{Parsed, Problems};
 use crate::scene::KeyState;
+use std::rc::Rc;
 
 #[derive(Clone, Debug)]
 pub struct ExpandedRow {
@@ -38,7 +39,7 @@ impl ExpandedKey {
 
 #[derive(Clone, Debug)]
 pub enum Item {
-    Key(Box<ExpandedKey>),
+    Key(Rc<ExpandedKey>),
     Gap(Gap),
     Slot(Slot),
     /// Kotlin `SplitRoom`: the room between a split row's halves.
@@ -79,8 +80,50 @@ impl Facts for SideFacts<'_> {
     }
 }
 
-fn shows(c: Option<&crate::layout::model::Condition>, facts: &dyn Facts) -> bool {
+fn shows(c: Option<&Condition>, facts: &dyn Facts) -> bool {
     c.is_none_or(|c| c.holds(facts))
+}
+
+/// What [rows] reads of an [Env]'s input for one layout: of two envs otherwise alike, equal answers mean equal rows.
+/// Not with `marks.nine_one` set, where they read `input.field` too: the check, which asks, never sets it.
+/// Whatever a binding below comes to read of the input belongs in [Asks::of].
+pub struct Asks<'a>(Vec<&'a Condition>);
+
+impl<'a> Asks<'a> {
+    pub fn new(layout: &'a Layout, fragments: &'a OMap<String, Fragment>) -> Asks<'a> {
+        let mut out = Vec::new();
+        for part in &layout.parts {
+            let rows: &[Row] = match part {
+                Part::Row(r) => std::slice::from_ref(r),
+                Part::Include(i) => {
+                    out.extend(i.condition.as_ref());
+                    oget(fragments, i.src.as_str()).map_or(&[], |f| &f.rows)
+                }
+            };
+            for r in rows {
+                out.extend(r.condition.as_ref());
+                for c in &r.cells {
+                    out.extend(c.condition());
+                    if let Cell::Key(k) = c {
+                        out.extend(k.variants.iter().map(|v| &v.condition));
+                    }
+                }
+            }
+        }
+        let mut asked: Vec<&Condition> = Vec::new();
+        for c in out {
+            if !asked.contains(&c) {
+                asked.push(c);
+            }
+        }
+        Asks(asked)
+    }
+
+    pub fn of(&self, env: &Env) -> Vec<bool> {
+        let i = &env.input;
+        let bindings = [i.roots, i.hold_voice, i.ime.as_deref() == Some("english")];
+        self.0.iter().map(|c| c.holds(env)).chain(bindings).collect()
+    }
 }
 
 pub fn rows(
@@ -135,7 +178,7 @@ pub fn rows(
             }
         }
     }
-    p.result(|| out.clone())
+    p.result(|| out)
 }
 
 fn row(row: &Row, file_defaults: &KeyAttrs, env: &Env, facts: &dyn Facts, p: &mut Problems) -> Option<ExpandedRow> {
@@ -148,7 +191,7 @@ fn row(row: &Row, file_defaults: &KeyAttrs, env: &Env, facts: &dyn Facts, p: &mu
             Cell::Key(k) => {
                 let attrs = k.attrs.over(&defaults);
                 let v = k.variants.iter().find(|v| v.condition.holds(facts)).map(|v| v.attrs.over(&attrs));
-                Item::Key(Box::new(key(k, v.unwrap_or(attrs), env)))
+                Item::Key(Rc::new(key(k, v.unwrap_or(attrs), env)))
             }
             Cell::Gap(g) => Item::Gap(g.clone()),
             Cell::Slot(s) => Item::Slot(s.clone()),
@@ -202,6 +245,7 @@ fn beside_the_column(rows: &mut [ExpandedRow], env: &Env) {
         if let Item::Key(k) = item
             && shows_nine_ones_marks(&k.attrs)
         {
+            let k = Rc::make_mut(k);
             let label = env.marks.nine_one.concat();
             if k.attrs.a11y.is_none() {
                 k.a11y = spoken(&k.attrs, k.key.letters.is_some(), Some(&label), k.alt.as_deref(), &env.texts);
