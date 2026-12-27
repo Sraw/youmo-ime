@@ -1039,7 +1039,8 @@ def tb96(d):
 
 @case("TB-315", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
 def tb315(d):
-    link, clean = "https://www.google.com/search?q=youmo&utm_source=x", "https://www.google.com/search?q=youmo"
+    # short: its first three pieces stand in one row at any screen's text size
+    link, clean = "https://qq.com/search?q=youmo&utm_source=x", "https://qq.com/search?q=youmo"
     harmony_clip(d, link)
     d.bar("clipboard")
     d._tap_node("clip-paste")
@@ -1309,25 +1310,54 @@ def tb123(d):
     return "hello, "
 
 
-def _more_cell(d, key):
-    """⋯'s panel open, its cell of key's text ('' where there is none)"""
+def _open_more(d):
     if not d._node("more-panel"):
         if not d._node("bar-more"):
             d._tap_node("bar-menu")
         d._tap_node("bar-more")
         d._await("more-settings", "⋯ 的面板")
+
+
+def _more_cell(d, key):
+    """⋯'s panel open, its cell of key's text ('' where there is none)"""
+    _open_more(d)
     return "".join(_texts(d.hdc.layout(), f"more-{key}"))
+
+
+def _cell_seen(d, key):
+    """⋯'s panel open, its cell of key as a finger's owner sees it: 「繁体」亮 or 「繁体」不亮 ('' where there is none).
+    The layout has no accessibilityText; lit is the circle drawn behind the icon, whose own shapes are paths"""
+    _open_more(d)
+    cell = _under(d.hdc.layout(), f"more-{key}")
+    if not cell:
+        return ""
+    lit = any(n.get("attributes", {}).get("type") == "Circle" for n in _nodes(cell))
+    return f"「{''.join(t for t in _layout_texts(cell)[1:] if t)}」{'亮' if lit else '不亮'}"
+
+
+def _in_more(d, key):
+    """the middle of ⋯'s cell of key; one past the panel's end, which a finger cannot reach, fails the case"""
+    layout = d.hdc.layout()
+    cell, panel = d._node(f"more-{key}", layout), d._node("more-panel", layout)
+    check(cell and panel, f"⋯ 里没有 {key}")
+    x, y = _middle(cell["bounds"])
+    end = int(re.findall(r"-?\d+", panel["bounds"])[3])
+    check(y < end, f"⋯ 里「{cell.get('text')}」那一格 {cell['bounds']} 在面板外（面板到 {end}），点不到")
+    return x, y
+
+
+def _nodes(node):
+    return [node] + [n for c in node.get("children", []) for n in _nodes(c)]
+
+
+def _under(layout, id):
+    """the layout's node of id with its children, None where there is none"""
+    return next((n for n in _nodes(layout) if n.get("attributes", {}).get("id") == id), None)
 
 
 def _texts(node, id):
     """the texts under the layout's node of id, none where there is none"""
-    stack = [node]
-    while stack:
-        n = stack.pop()
-        if n.get("attributes", {}).get("id") == id:
-            return [t for t in _layout_texts(n) if t]
-        stack.extend(n.get("children", []))
-    return []
+    return [t for t in _layout_texts(_under(node, id) or {}) if t]
 
 
 def _first(d, typed):
@@ -1340,25 +1370,26 @@ def _first(d, typed):
 @case("TB-124", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁",
       covers="TB-15")
 def tb124(d):
-    cell = _more_cell(d, "trad_simp")
-    check("已关" in cell, f"⋯ 里那一格是「{cell}」")
+    cell = _cell_seen(d, "trad_simp")
+    check(cell == "「繁体」不亮", f"⋯ 里那一格：{cell}")
     d._tap_node("more-trad_simp")
     time.sleep(0.6)
-    after = _more_cell(d, "trad_simp")
-    check("已开" in after, f"点后那一格是「{after}」")
+    after = _cell_seen(d, "trad_simp")
+    check(after == "「繁体」亮", f"点后那一格：{after}")
     d.shot("kb", "⋯ 里点成繁体")
     d._tap_node("bar-more")
     first = _first(d, "zhongguo")
     check(first == "中國", f"繁体时 zhongguo 的首选「{first}」")
     d.restart("text")
     first2 = _first(d, "zhongguo")
-    kept = _more_cell(d, "trad_simp")
-    check(first2 == "中國" and "已开" in kept, f"重开后首选「{first2}」，那一格「{kept}」")
+    kept = _cell_seen(d, "trad_simp")
+    check(first2 == "中國" and kept == "「繁体」亮", f"重开后首选「{first2}」，那一格：{kept}")
     d._tap_node("more-trad_simp")
     time.sleep(0.6)
+    off = _cell_seen(d, "trad_simp")
     d._tap_node("bar-more")
     back = _first(d, "zhongguo")
-    check(back == "中国", f"点回简体后首选「{back}」")
+    check(back == "中国" and off == "「繁体」不亮", f"点回简体后首选「{back}」，那一格：{off}")
     return f"{first} → 重开 {first2} → {back}"
 
 
@@ -1440,30 +1471,33 @@ case("TB-110", platforms="ios", needs="iosunit:TypingHarnessTests 的 testToolba
 
 @case("TB-301", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
 def tb301(d):
-    punct, width = _more_cell(d, "punctuation"), _more_cell(d, "full_width")
-    check("已开" in punct and "已关" in width, f"⋯ 里两格是「{punct}」「{width}」")
-    d._tap_node("more-punctuation")
-    time.sleep(0.6)
-    after = _more_cell(d, "punctuation")
-    check("已关" in after, f"点后那一格是「{after}」")
+    punct, width = _cell_seen(d, "punctuation"), _cell_seen(d, "full_width")
+    check(punct == "「中文标点」亮" and width == "「全角」不亮", f"⋯ 里两格：{punct}、{width}")
+    d._click(*_in_more(d, "punctuation"))
+    time.sleep(1.2)
+    after = _cell_seen(d, "punctuation")
+    check(after == "「中文标点」不亮", f"点后那一格：{after}")
     d._tap_node("bar-more")
     d.type(",")
     typed = d.field_text()
     d.restart("text")
     d.type(",")
-    kept, cell = d.field_text(), _more_cell(d, "punctuation")
-    check(typed == "," and kept == "," and "已关" in cell, f"英文标点打出「{typed}」，重开后「{kept}」，那一格「{cell}」")
+    kept, cell = d.field_text(), _cell_seen(d, "punctuation")
+    check(typed == "," and kept == "," and cell == "「中文标点」不亮", f"英文标点打出「{typed}」，重开后「{kept}」，那一格：{cell}")
     d._tap_node("more-full_width")
     time.sleep(0.6)
-    wide = _more_cell(d, "full_width")
+    wide = _cell_seen(d, "full_width")
     d._tap_node("bar-more")
     d.type(".")
     dot = d.field_text()
     _more_cell(d, "full_width")
     d._tap_node("more-full_width")
     time.sleep(0.6)
-    d._tap_node("more-punctuation")
-    check("已开" in wide and dot == ",．", f"那一格「{wide}」，句号键后框里「{dot}」")
+    d._click(*_in_more(d, "punctuation"))
+    time.sleep(1.2)
+    back = _cell_seen(d, "punctuation"), _cell_seen(d, "full_width")
+    check(wide == "「全角」亮" and dot == ",．", f"那一格：{wide}，句号键后框里「{dot}」")
+    check(back == ("「中文标点」亮", "「全角」不亮"), f"点回来后两格：{back}")
     return f"「{typed}」→ 重开「{kept}」，全角「{dot}」"
 
 
@@ -1616,10 +1650,10 @@ def tb312(d):
 
 @case("TB-313", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的简繁")
 def tb313(d):
-    cell = _more_cell(d, "habits")
+    cell = _cell_seen(d, "habits")
     d._tap_node("more-habits")
     off = _said(d, "已不用我的输入习惯")
-    lit = _more_cell(d, "habits")
+    lit = _cell_seen(d, "habits")
     d._tap_node("more-habits")
     on = _said(d, "已恢复用我的输入习惯")
     _more_cell(d, "clear_recent")
@@ -1631,7 +1665,7 @@ def tb313(d):
     asked = [t for t in _layout_texts(d.hdc.layout()) if "学到的？" in (t or "")]
     d._tap_node("clear-confirm")
     cleared = _said(d, "已清掉")
-    check("不用我的输入习惯" in cell and "恢复我的输入习惯" in lit, f"那一格：{cell} → {lit}")
+    check(cell == "「不用我的输入习惯」不亮" and lit == "「恢复我的输入习惯」亮", f"那一格：{cell} → {lit}")
     check("在 ⋯ 里恢复" in off and "已恢复" in on, f"提示：{off} / {on}")
     check(asked == ["清掉最近 1 小时学到的？"] and cleared == "已清掉", f"问：{asked}，提示：{cleared}")
     return f"不用 → 恢复；{asked[0]} → {cleared}"
@@ -1728,6 +1762,9 @@ def tb320(d):
     _style(d, "one_handed")
     again = _bounds(d, "one-handed-move")
     check(again and again[0] >= full[0] + (full[2] - full[0]) * 3 // 4, f"再开单手，按钮在 {again}（键应在左边）")
+    lit = _cell_seen(d, "one_handed")
+    d._tap_node("bar-more")
+    check(lit == "「单手模式」亮", f"单手时 ⋯ 里那一格：{lit}")
     # last: the words offered after it take the bar's menu key
     d.type("nihao ")
     typed = d.field_text()
@@ -1753,9 +1790,10 @@ def tb321(d):
     check(strip is not None, "悬浮后没有拖动条")
     width = strip[2] - strip[0]
     check(width < (docked[2] - docked[0]) * 0.9, f"悬浮宽 {width}，停靠时 {docked[2] - docked[0]}")
-    lit = _more_cell(d, "floating")
+    lit = _cell_seen(d, "floating")
     one = _more_cell(d, "one_handed")
     d._tap_node("bar-more")
+    check(lit == "「悬浮键盘」亮", f"悬浮时 ⋯ 里那一格：{lit}")
     check(one == "", f"悬浮时 ⋯ 里还有「{one}」")
     grip = ((strip[0] + strip[2]) // 2, (strip[1] + strip[3]) // 2)
     _drag(d, grip, (grip[0], grip[1] - 900))
@@ -1769,7 +1807,7 @@ def tb321(d):
     d.restart("text")
     again = _bounds(d, "floating-strip")
     check(again and abs(again[1] - moved[1]) < 20 and abs(again[0] - moved[0]) < 20, f"重新弹出在 {again}，收起前 {moved}")
-    return f"宽 {width}/{docked[2] - docked[0]}，拖到 {moved}，再弹出 {again}；「{typed}」；⋯「{lit}」"
+    return f"宽 {width}/{docked[2] - docked[0]}，拖到 {moved}，再弹出 {again}；「{typed}」；⋯{lit}"
 
 
 @case("TB-322", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘")
@@ -1930,8 +1968,8 @@ def tb378(d):
     d.bar("clipboard")
     (x1, top, x2, bottom), panel = cards()[0][0], box(d._node("clipboard"))
     x, y = (x1 + x2) // 2, panel[3] - 100
-    # slowly and stopped: no fling. Half the first row or more goes out of sight
-    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y - (bottom - top) // 2 - 40} 2500")
+    # slowly (200 px/s, uitest's least): no fling. Half the first row or more goes out of sight
+    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y - (bottom - top) // 2 - 40} 200")
     time.sleep(1.5)
     card, text = cards()[0]
     check(card[1] == panel[1] and card[3] - card[1] < bottom - top - 20, f"没滚到半截：{card}，面板 {panel}")
@@ -2082,12 +2120,13 @@ def tb461(d):
 def tb462(d):
     left, top, right, bottom = _bounds(d, "bar-hide")
     x, y, high = (left + right) // 2, (top + bottom) // 2, bottom - top
-    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x - 3 * high} {y} 600")
+    # 200 ms, less than 长按延迟: where the emulator holds a touch's events back, a slower one opens the button's menu
+    d.hdc.sh(f"uinput -T -m {x} {y} {x - 3 * high} {y} 200")
     time.sleep(1)
     check(d._node("bar-hide") or d._node("bar-back"), "横着划，键盘收起了")
     if not d._node("bar-hide"):
         raise Blocked("横划后栏上没有 ⌄")
-    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y + 2 * high} 600")
+    d.hdc.sh(f"uinput -T -m {x} {y} {x} {y + 2 * high} 200")
     time.sleep(1.5)
     check(not d._node("bar-hide"), "往下滑，键盘没收起")
     return "往下滑收起，横划不收"

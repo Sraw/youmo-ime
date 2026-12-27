@@ -2108,6 +2108,7 @@ HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-
 HARMONY_PINYIN_KEYBOARDS = {"B0-九键": "九键"}
 HARMONY_BASES.update({b: HARMONY_BASES["B0"] for b in HARMONY_PINYIN_KEYBOARDS})
 HARMONY_FIELDS = {"text": "try-lines", "url": "try-url", "email": "try-email"}
+TRY_FIELDS = {*HARMONY_FIELDS.values(), "try-number"}
 # the HarmonyOS testbed (harmony-testbed/, uat/TESTBED-harmony.md) and its built, unsigned HAP
 HARMONY_TESTBED = "io.github.sraw.youmo.testbed"
 HARMONY_TESTBED_HAP = os.path.join(REPO, "harmony-testbed/entry/build/default/outputs/default/entry-default-unsigned.hap")
@@ -2459,7 +2460,17 @@ class HarmonyDriver(Driver):
             node = self._node(self.field)
         if not node:
             raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
-        self._click(*_middle(node["bounds"]))
+        # the page may move between the look and the tap (it scrolls as the keyboard comes, its first card changes
+        # height), and another field gets the tap: once more then
+        for _ in range(4):
+            self._click(*_middle(node["bounds"]))
+            time.sleep(0.4)
+            fields = _layout_nodes(self.hdc.layout(), "try-")
+            wrong = [k for k, a in fields.items() if a.get("focused") == "true" and k in TRY_FIELDS and k != self.field]
+            if not wrong:
+                return
+            node = fields.get(self.field, node)
+        raise Blocked(f"点了四次「{name}」框，焦点还在 {wrong}")
 
     def testbed(self, page="", field=None):
         """the testbed at one page ("" its list), installed from its built HAP where missing; field: the id of the field
@@ -2779,9 +2790,12 @@ class HarmonyDriver(Driver):
         return self._text("try-told", "读 App 收到的字")
 
     def _tap_node(self, id):
-        node = self._node(id)
-        if not node:
-            raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+        # what opened it may still be moving in, and on a loaded machine a dump comes back without the keyboard
+        end = time.time() + 3
+        while not (node := self._node(id)):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+            time.sleep(0.3)
         self._click(*_middle(node["bounds"]))
         time.sleep(0.6)
 
@@ -2811,7 +2825,15 @@ class HarmonyDriver(Driver):
     def _back_home(self):
         """from a page of the app to its home page"""
         for _ in range(6):
-            if self._node("open-settings"):
+            layout = self.hdc.layout()
+            if self._node("open-settings", layout):
+                break
+            if any(self._node(id, layout) for id in ("pack-import", *HARMONY_FIELDS.values())):
+                # there, scrolled to the field: another Back, once the keyboard is away, would leave the app
+                if self._node("keyboard", layout) or self._node("gate", layout):
+                    self.hdc.sh("uitest uiInput keyEvent Back")
+                    time.sleep(0.6)
+                self._scroll_to("open-settings", back=True)
                 break
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.8)
