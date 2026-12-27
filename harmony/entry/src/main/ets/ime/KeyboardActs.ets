@@ -6,8 +6,8 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
-  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyListsNewer, keyStyle, layoutTap,
-  methodMenu, popupMoves, popupPencil,
+  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyBubbles, keyListsNewer,
+  keyMenu, keyStyle, layoutTap, methodMenu, popupMoves, popupPencil,
   sceneMenu, sceneMenuKeys, sceneTyped, scenePopup, scenePopupKeys, scenePreview, scenePreviewWords, pressOf, pressTaps, spaceHeld, strokeKey,
   boardId, drawnInput, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
@@ -20,7 +20,6 @@ import { LIVE, LiveVariables } from './LiveVariables';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KEY_MOTION } from './KeyPressMotion';
 import { PopFrames, PopMotion } from './PopupMotion';
-import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
 import { inOrder, SCENES } from './scene/KeptScenes';
@@ -737,7 +736,8 @@ export class KeyboardActs {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || this.locksHeld(key) || send === 'sym:space' && this.spaceHeld() !== null || keyMenu(key.menu).items.length > 0;
+      k.picks || this.locksHeld(key) || send === 'sym:space' && this.spaceHeld() !== null ||
+      key.menu.length > 0 && keyMenu(key.menu).items.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
@@ -1478,7 +1478,7 @@ export class KeyboardActs {
 
   // SceneBehavior.content: a letter's face, another typing key's character
   bubbleText(key: KeyNode): string | undefined {
-    if (this.scene?.preview === false || !bubbles(key)) {
+    if (this.scene?.preview === false || !keyBubbles(key.role, key.kind, key.label, key.actions.get('preview'))) {
       return undefined;
     }
     if (key.kind === 'letter') {

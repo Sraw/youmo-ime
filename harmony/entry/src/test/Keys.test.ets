@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
 import { cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, shownBoard, strokeBy, strokeLetters, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
-import { keyMenu } from '../main/ets/ime/KeyPopups';
 import { PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 
 function code(digit: number): string | null {
@@ -97,13 +96,6 @@ export default function keysTest() {
       expect(returnFace('search', true).icon).assertEqual('enter');
       expect(returnFace('enter', false).icon).assertEqual('enter');
       expect(returnFace('whatever', false).label).assertEqual('回车');
-    });
-  });
-  describe('keyMenu', () => {
-    it('returns_menu_is_newline_under_the_finger_then_emoji', 0, () => {
-      const menu = keyMenu(['newline', 'picker:', 'lookup']);
-      expect(menu.items.join(',')).assertEqual('换行,表情');
-      expect(menu.commits.join(',')).assertEqual('command:newline,command:emoji');
     });
   });
   describe('cellSaid', () => {

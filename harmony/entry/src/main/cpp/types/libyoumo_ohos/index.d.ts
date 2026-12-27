@@ -3011,6 +3011,17 @@ export interface LayoutTap {
 /** null: another action. */
 export function layoutTap(action: string): LayoutTap | null;
 
+/** A key's `<menu>` as its popup lists it: an action done nowhere here is left out. */
+export interface KeyMenu {
+  items: string[];
+  commits: string[];
+}
+
+export function keyMenu(actions: string[]): KeyMenu;
+
+/** Whether a key shows a bubble; preview: its layout's word on it. */
+export function keyBubbles(role: string | undefined, kind: string, label: string | undefined, preview: string | undefined): boolean;
+
 /** 性能档位 自动: 'LOW', 'MEDIUM' or 'HIGH', as Android's DeviceProfile decides from the CPU's facts (read once). */
 export function autoModelLevel(): string;
 

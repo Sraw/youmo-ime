@@ -4,7 +4,7 @@
 use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use youmo_scene::keys::KeyId;
-use youmo_scene::keys::key_defaults::FUNCTION_ACTIONS;
+use youmo_scene::keys::key_defaults::{self, FUNCTION_ACTIONS};
 
 #[uniffi::export]
 impl Keyboard {
@@ -42,6 +42,26 @@ pub fn layout_tap(action: String) -> Option<LayoutTap> {
             })
         },
     )
+}
+
+/// A key's `<menu>` as its popup lists it.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct KeyMenu {
+    pub items: Vec<String>,
+    pub commits: Vec<String>,
+}
+
+#[uniffi::export]
+pub fn key_menu(actions: Vec<String>) -> KeyMenu {
+    let menu = calm(Vec::new, || youmo_board::layout_tap::menu(&actions));
+    let (items, commits) = menu.into_iter().map(|(i, c)| (i.to_string(), c.to_string())).unzip();
+    KeyMenu { items, commits }
+}
+
+/// Whether a key shows a bubble; [preview]: its layout's word on it.
+#[uniffi::export]
+pub fn key_bubbles(role: Option<String>, kind: String, label: Option<String>, preview: Option<String>) -> bool {
+    calm(|| false, || key_defaults::typing(role.as_deref(), Some(&kind), label.as_deref(), preview.as_deref()))
 }
 
 fn function_action(id: &str) -> Option<&'static str> {

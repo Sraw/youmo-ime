@@ -525,6 +525,11 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("layout_tap", Box::new(|| assert!(crate::unicode_door::layout_tap("newline".into()).is_none()))),
+        ("key_menu", Box::new(|| assert!(crate::unicode_door::key_menu(vec!["newline".into()]).items.is_empty()))),
+        (
+            "key_bubbles",
+            Box::new(|| assert!(!crate::unicode_door::key_bubbles(None, "letter".into(), Some("q".into()), None))),
+        ),
         ("method_table", Box::new(|| assert!(crate::guide_door::method_table().is_empty()))),
         (
             "quick_input_letters",
