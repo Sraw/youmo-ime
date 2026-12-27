@@ -1464,7 +1464,7 @@
 - **操作**：依次在「我们去吃饭」「hello world 」「你好，」「好😀」「用iPhone」「a user_name」「me@site.com」后面 Q 下滑；再滑到框空，再滑一次。选中两个字，Q 下滑。打 `ni` 不选，Q 下滑。切英文打 `hel`，Q 下滑再恢复。表情搜索、剪贴板搜索里打几个字母，用 ⌫ 的滑动或宠物删、恢复。密码框、终端框里 Q 下滑。删过后滑 **恢复刚删除的**。
 - **预期**：去掉「吃饭」、`world ` 连空格、「，」、「😀」、`iPhone`、`user_name`、`site.com`；空框里没有反应。选中的只删选中的。打着字时只清掉编码，框里不动；英文的 `hel` 删掉、恢复又回来。搜索里删和恢复的是搜索的字母，框里不动。密码框、终端里只删一个字符。恢复把删的放回来。
 - **JVM**：`ShortcutCommandsHostTest.theWordBeforeGoesAndComesBack`、`anEnglishWordBeingTypedComesBack`、`aFieldThatTellsNoTextHasOneCharacterDeleted`，`PanelKeysUatTest.theWordBeforeInTheSearchIsItsQuery`，`ClipboardSearchUatTest.theWordBeforeInTheSearchIsItsQuery`，youmo-board 的 `a_chinese_word_goes_as_the_model_has_it_and_a_character_without_one`、`a_latin_word_a_number_a_mark_and_an_emoji_go_whole`、`a_line_break_goes_alone_and_the_start_of_the_field_gives_nothing`；设备上不跑。
-- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`、`testTheWordBeforeInASearch`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`、`KeySwipesHarness/theWordBeforeInASearch`。
+- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`、`testTheWordBeforeInASearch`，`EditingHarnessTests.testAPasswordsDeletionsAreNotPutBack`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`、`KeySwipesHarness/theWordBeforeInASearch`、`KeySwipesHarness/aPasswordsDeletionsAreNotPutBack`。
 
 ### KB-512 [P0] 换行：从不发送
 - **前提**：B0；Q 下滑设成 **换行**。

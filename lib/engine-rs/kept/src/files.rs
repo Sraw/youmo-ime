@@ -17,6 +17,12 @@ pub struct Kept {
     locked_reads: bool,
 }
 
+// the tests' step in between the lock's file opened and locked
+#[cfg(test)]
+thread_local! {
+    static OPENED: std::cell::Cell<Option<Box<dyn FnOnce()>>> = const { std::cell::Cell::new(None) };
+}
+
 impl Kept {
     pub fn new(dir: PathBuf) -> Self {
         Self { dir, locked_reads: cfg!(target_env = "ohos") }
@@ -57,6 +63,8 @@ impl Kept {
                 }
                 opened => opened?,
             };
+            #[cfg(test)]
+            OPENED.with(|probe| probe.take().map(|f| f()));
             match lock.try_lock() {
                 Ok(()) => {
                     let ours = lock.metadata()?;
@@ -129,6 +137,24 @@ mod tests {
         };
         assert_eq!(read(false), Ok(None), "iOS");
         assert_eq!(read(true), Err(ErrorKind::WouldBlock), "HarmonyOS");
+    }
+
+    // the app and the keyboard at once: one would write over the other's change
+    #[test]
+    fn a_lock_whose_file_was_deleted_as_it_was_taken_is_waited_for_anew() {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = Kept::new(dir.path().into());
+        let other = kept.clone();
+        OPENED.set(Some(Box::new(move || {
+            fs::remove_file(other.path(".lock")).unwrap();
+            let held = other.hold().unwrap();
+            std::thread::spawn(move || {
+                sleep(Duration::from_millis(50));
+                other.replace("a", b"the other's").unwrap();
+                drop(held);
+            });
+        })));
+        assert_eq!(kept.locked(|k| k.read("a")).unwrap().as_deref(), Some(&b"the other's"[..]));
     }
 
     #[test]

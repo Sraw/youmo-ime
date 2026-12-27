@@ -145,4 +145,15 @@ mod tests {
             assert_eq!((told.before, told.cleared), (u(context), cleared), "{why}");
         }
     }
+
+    #[test]
+    fn the_text_of_a_password_or_private_field_is_not_even_read() {
+        for (password, sensitive) in [(true, false), (false, true)] {
+            let mut p = FieldPolicy::default();
+            p.focus_another("login", password, sensitive);
+            let read = || -> Option<Vec<u16>> { panic!("read: password {password}, sensitive {sensitive}") };
+            let told = p.told(read, read, true, false).unwrap();
+            assert_eq!((told.before, told.after, told.said), (u(""), None, false));
+        }
+    }
 }

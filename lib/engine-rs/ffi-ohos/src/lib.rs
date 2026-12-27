@@ -95,6 +95,8 @@ mod layout_page;
 #[cfg(target_env = "ohos")]
 mod layout_page_door;
 pub mod layouts;
+#[cfg(test)]
+mod left_method_tests;
 #[cfg(target_env = "ohos")]
 mod live_texts_door;
 #[cfg(target_env = "ohos")]

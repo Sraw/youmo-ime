@@ -170,9 +170,10 @@ export default function openedHarnessTest() {
       fileIo.writeSync(file.fd, SKIN);
       fileIo.closeSync(file);
       const layouts: ThemeLayouts = { texts: {}, made: {} };
-      // before it began (the picker or the copy still open), and as it runs
+      // before it began (the picker or the copy still open), as it is asked, and as it runs: by turns of this thread, which
+      // hears of the task's end only once it lets go of the turn, as on the clock a slow phone's timer comes after that end
       const told: string[] = [];
-      for (const wait of [-1, 0, 1]) {
+      for (const wait of [-1, 0, 20]) {
         const page = new ThemeImport();
         if (wait < 0) {
           page.letGo();
@@ -182,8 +183,8 @@ export default function openedHarnessTest() {
         }, () => {
           told.push('let go');
         });
-        if (wait > 0) {
-          await new Promise<void>((done: () => void) => setTimeout(done, wait));
+        for (let i = 0; i < wait; i++) {
+          await Promise.resolve();
         }
         page.letGo();
         await opening;

@@ -573,6 +573,19 @@ fn a_staged_file_gone_is_not_an_emptied_one() {
 }
 
 #[test]
+fn a_staged_file_cut_short_is_not_put_in_place() {
+    let ph = start();
+    let before = own(&ph);
+    ready(&ph, "a").unwrap();
+    let staged = ph.dir.path().join("ext/.youmo-restore/a/staging/data/pinyin/customphrase");
+    let whole = fs::read(&staged).unwrap();
+    fs::write(&staged, &whole[..whole.len() - 1]).unwrap();
+    assert_eq!(prepare(&ph.roots, &tok("a"), &local(""), vec![]), Err(Refusal::ReadAgain));
+    assert_eq!(commit(&ph.roots, &tok("a")), Err(Refusal::ReadAgain));
+    assert_eq!(own(&ph), before);
+}
+
+#[test]
 fn a_volume_gone_and_back() {
     let ph = start();
     let p = ph.dir.path();
