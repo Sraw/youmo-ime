@@ -42,6 +42,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).picks_by_digit()
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        (**self).has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         (**self).learning()
     }

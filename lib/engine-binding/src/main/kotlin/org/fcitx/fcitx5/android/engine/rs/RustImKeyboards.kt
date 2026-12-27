@@ -157,9 +157,9 @@ object RustKeyRules {
     fun picks(command: KeyCommand, typing: Boolean, english: Boolean): Int? =
         KeyPolicyDoor.ask(PICKS) { text(command.key).flag(typing).flag(english) }?.number()?.takeIf { it >= 0 }
 
-    /** The layouts' name of the key shown beside the letters for one of a table's [keys], none where a key is set to press it. */
-    fun tableExtra(keys: Set<Char>, pressed: String): String? =
-        KeyPolicyDoor.ask(TABLE_EXTRA) { text(keys.joinToString("")).text(pressed) }?.all { text() }?.firstOrNull()
+    /** The layouts' name of the key shown beside the letters for one of a table's [keys], none where a key is set to press it; [written]: the full keyboard is written on, so Shift stays. */
+    fun tableExtra(keys: Set<Char>, pressed: String, written: Boolean = false): String? =
+        KeyPolicyDoor.ask(TABLE_EXTRA) { text(keys.joinToString("")).text(pressed).flag(written) }?.all { text() }?.firstOrNull()
 
     fun addressKeys(traits: EditorTraits): AddressKeys =
         KeyPolicyDoor.ask(ADDRESS) { flag(traits.isUri).flag(traits.isEmail) }?.let { AddressKeys.entries[it.number()] } ?: AddressKeys.NONE

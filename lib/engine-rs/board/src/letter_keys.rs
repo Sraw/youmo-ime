@@ -45,10 +45,11 @@ const EXTRA_KEYS: [(char, &str); 2] = [(';', "semicolon"), ('*', "star")];
 
 /// The key beside the letters for one of a table's code `keys` no letter types, by the layouts' name (`table-extra`): a
 /// swipe that types it is no code. None where the table has none, or a key of the keyboard is set to press it
-/// (`pressed`). 分词, in Shift's place as pinyin has it, stays whatever is pressed.
-pub fn table_extra(keys: &str, pressed: &str) -> Option<&'static str> {
+/// (`pressed`). 分词, in Shift's place as pinyin has it, stays whatever is pressed, but not where the letters are
+/// `written` on: a stroke may start at Shift with the character half read.
+pub fn table_extra(keys: &str, pressed: &str, written: bool) -> Option<&'static str> {
     let shown = EXTRA_KEYS.iter().find(|(c, _)| keys.contains(*c) && !pressed.contains(*c)).map(|(_, name)| *name);
-    shown.or(table_separates(keys).then_some("apostrophe"))
+    shown.or((table_separates(keys) && !written).then_some("apostrophe"))
 }
 
 /// Whether `im` types a final on `;`: 双拼 under 微软's `scheme`. Its key is shown but where one is set to press it, as
@@ -67,10 +68,12 @@ mod tests {
         assert!(separates(im::WUBI, true, "'"));
         assert!(!separates(im::WUBI, true, "") && !separates(im::WUBI, false, "'"));
         assert!(!shift_separates(im::PINYIN, im::WUBI, true, ""));
-        assert_eq!([table_extra("'", ""), table_extra("'", "'")], [Some("apostrophe"); 2]);
+        assert_eq!([table_extra("'", "", false), table_extra("'", "'", false)], [Some("apostrophe"); 2]);
+        // written on, Shift stays; 二笔's key is no Shift's
+        assert_eq!([table_extra("'", "", true), table_extra(";'", "", true)], [None, Some("semicolon")]);
         // 二笔's `'` is its own
         assert_eq!(
-            [table_extra(";'", ""), table_extra(";'", ";"), table_extra("", "")],
+            [table_extra(";'", "", false), table_extra(";'", ";", false), table_extra("", "", false)],
             [Some("semicolon"), None, None]
         );
         assert!(!separates(im::ERBI, true, ";'"));

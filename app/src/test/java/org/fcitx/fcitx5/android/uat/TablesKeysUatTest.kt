@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.res.Configuration
+import android.graphics.Rect
+import android.view.MotionEvent
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -178,6 +180,32 @@ class TablesKeysUatTest {
             // 整句连打 off again: ⇧ stays while a code is typed
             h.told(TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NONE, null, lookUpKey = false))
             assertEquals(listOf("shift"), leftKey())
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
+    }
+
+    // the table's keys come with its first answer, after the word was said to be typed
+    @Test
+    @Uat("TBL-464")
+    fun shiftDownBeforeTheTablesFirstAnswerIsTheSeparatorOnceThatIsInItsPlace() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", null)
+        try {
+            val shift = h.describedKey("Shift")
+            val place = Rect(shift.bounds)
+            val upAt = h.at(shift)
+            val finger = h.Finger { intArrayOf(place.left, place.top) }
+            finger.send(MotionEvent.ACTION_DOWN, upAt)
+            h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("wqvb"), intArrayOf(0), 4), FormattedText.Empty, FormattedText.Empty)
+            EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI, composing = true)
+            h.typed("wqvb")
+            h.told(TableKeyboard(InputMethodCatalog.WUBI, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false))
+            h.keyNamed("apostrophe")
+            val from = h.api.calls.size
+            finger.up(upAt)
+            h.idle()
+            val sent = h.api.calls.drop(from)
+            assertTrue(sent.toString(), sent.any { it.startsWith("sendKey") && "'" in it })
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()
         }

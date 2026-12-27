@@ -710,6 +710,15 @@ export default function boardsHarnessTest() {
       taps(h, ['w', 'q']);
       taps(h, ['apostrophe', 'v']);
       const parted = h.preedit();
+      taps(h, ['backspace', 'backspace', 'backspace', 'backspace']);
+      // written on, Shift stays: a stroke may start there
+      const written: string[] = [];
+      taps(h, ['w', 'q']);
+      for (let i = 0; i < 2; i++) {
+        Typing.flipHandwriting();
+        h.settle();
+        written.push(`${Typing.shown.writing} ${on('shift')} ${on('apostrophe')}`);
+      }
       h.close();
       // on the 14 keys 分词 takes 拼's place while a code is typed
       const grouped = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([WUBI])],
@@ -722,6 +731,7 @@ export default function boardsHarnessTest() {
       expect(`${idle} ${separator}`).assertEqual('true false true');
       expect(`${listed} ${changed} ${put}`).assertEqual('就是 true true');
       expect(parted).assertEqual("wq'v");
+      expect(written.join()).assertEqual('true true false,false false true');
       expect(cut).assertEqual('true false');
     }));
     // @Uat("TBL-463")

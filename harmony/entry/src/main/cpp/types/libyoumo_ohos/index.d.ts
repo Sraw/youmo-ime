@@ -2964,7 +2964,7 @@ export const pressOffered: (slotKey: string, letters: boolean) => string[];
 export const pressOf: (name: string) => string | null;
 export const pressTaps: (form: string) => boolean;
 export const pickedAsIs: (key: string) => boolean;
-export const tableExtra: (keys: string, pressed: string) => string | null;
+export const tableExtra: (keys: string, pressed: string, written: boolean) => string | null;
 
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */

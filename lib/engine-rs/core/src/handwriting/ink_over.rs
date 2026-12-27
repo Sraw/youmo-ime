@@ -393,6 +393,10 @@ impl<S: Session> Session for InkOver<'_, S> {
         !self.inking() && self.session.picks_by_digit()
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
     }

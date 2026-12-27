@@ -47,12 +47,12 @@ export function clockOf(d: Date): number {
 }
 
 /**
- * ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`), or a table whose
- * code [keys] past the letters are 分词 alone (整句连打); not while the keys
- * are written on, where a stroke may start at Shift with the character half read.
+ * ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`; a table's is
+ * `tableExtra`'s to say); not while the keys are written on, where a stroke may start at Shift with the character half
+ * read.
  */
-export function separating(im: string, preedit: string, writing: boolean, keys: string): boolean {
-  return !writing && (im === PINYIN || im === SHUANGPIN || keys === "'") && preedit.length > 0;
+export function separating(im: string, preedit: string, writing: boolean): boolean {
+  return !writing && (im === PINYIN || im === SHUANGPIN) && preedit.length > 0;
 }
 
 /** 笔画's * and 、 are 通配 and 分词 while strokes are typed: a tap puts what is written in and types them as they are. */

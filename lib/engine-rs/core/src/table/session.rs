@@ -10,7 +10,7 @@ use super::options::TableOptions;
 use super::ranking::{Env, Ranking};
 use super::rules;
 use super::saved::SavedPhrases;
-use super::session_sentence::{CUT, Sentence};
+use super::session_sentence::{CUT, LONGEST, Sentence};
 use super::shared::SharedWords;
 use super::slips::{SlipCosts, SlipHooks, TableSlips};
 use crate::learn::keyed_rows::{self, Pick};
@@ -895,7 +895,8 @@ impl<'d> TableSession<'d> {
         if self.cuts(c) {
             return self.cut();
         }
-        if self.options.sentence && self.is_code(c) && !self.input_empty() && !self.sentence_takes(c) {
+        let dead = self.dead_guess() && self.is_code(c);
+        if self.options.sentence && self.is_code(c) && !self.input_empty() && !dead && !self.sentence_takes(c) {
             return self.snapshot(Text::new(), true);
         }
         let starts_look_up = self.starts_look_up(c);
@@ -919,7 +920,7 @@ impl<'d> TableSession<'d> {
             return self.left(key, c, text);
         }
         let mut commit = Text::new();
-        if self.options.top_on_next && self.typing_at_end() && self.ends_code(c) {
+        if dead || self.options.top_on_next && self.typing_at_end() && self.ends_code(c) {
             commit = self.auto_commit();
             // the nine keys' 1 guesses in a code alone, and the one it was read in is in
             if self.input_empty() && self.one_types(key) {
@@ -1075,7 +1076,7 @@ impl<'d> TableSession<'d> {
         self.snapshot(commit, true)
     }
 
-    fn typing_at_end(&self) -> bool {
+    pub(super) fn typing_at_end(&self) -> bool {
         !self.input_empty() && self.cursor == self.input.len()
     }
 
@@ -1110,7 +1111,7 @@ impl<'d> TableSession<'d> {
     }
 
     // a phrase first means only phrases: a key never commits those
-    fn has_entry(&self) -> bool {
+    pub(super) fn has_entry(&self) -> bool {
         self.at(0).is_some_and(|i| i.phrase.is_none())
     }
 
@@ -1562,11 +1563,15 @@ impl<'d> TableSession<'d> {
         }
         let letters = self.letters_shown();
         let env = self.env();
-        let mut ranking = self.ranking.borrow_mut();
         let (from, size) = (self.pager.from(), self.pager.size);
-        let shown = ranking.page(from as usize, size as usize, &env);
+        // let go before a sentence's row, which asks for candidates of its own
+        let (shown, has_next, total) = {
+            let mut ranking = self.ranking.borrow_mut();
+            let shown = ranking.page(from as usize, size as usize, &env);
+            let has_next = ranking.get((from + size) as usize, &env).is_some();
+            (shown, has_next, ranking.size())
+        };
         let wild = self.wild();
-        let has_next = ranking.get((from + size) as usize, &env).is_some();
         let hints = if !self.options.hint || shown.is_empty() {
             Vec::new()
         } else {
@@ -1586,7 +1591,7 @@ impl<'d> TableSession<'d> {
         // roots spell a key a character, so the places are the keys'
         s.preedit_marks = self.slips.as_ref().map(|r| r.places(self.input.len())).unwrap_or_default();
         s.hints = hints;
-        s.total = ranking.size();
+        s.total = total;
         s.first = from;
         s.actionable = !shown.is_empty();
         s.labels = self.options.selection_keys.clone();
@@ -1637,6 +1642,10 @@ fn parted(code: &str, count: usize, so_far: &mut Vec<i32>, ways: &mut Vec<Vec<i3
 }
 
 impl Session for TableSession<'_> {
+    fn has_room(&self, keys: usize) -> bool {
+        !self.options.sentence || self.input_empty() || self.input.len() + keys <= LONGEST
+    }
+
     fn apply(&mut self, action: &Action) -> Snapshot {
         let verified = self.journal.journal.verified();
         self.written_by = None;

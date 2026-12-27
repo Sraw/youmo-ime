@@ -574,7 +574,7 @@ export class KeyboardActs {
       Object.keys(this.shown.schemeHints).sort().forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
     }
     const typing = this.shown.preedit.length > 0;
-    envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing, this.shown.table?.keys ?? '');
+    envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing);
     if (this.shownBoard() === 'Stroke') {
       envOf.input.ime = 'stroke';
       envOf.input.composing = strokesTyped(this.shown.preedit, this.shown.inking);
@@ -586,7 +586,7 @@ export class KeyboardActs {
       envOf.input.roots = labelled;
       envOf.input.tableLookUp = table?.lookUpKey ?? false;
       envOf.input.lookingUp = table?.lookingUp ?? false;
-      envOf.input.tableExtra = tableExtra(table?.keys ?? '', pressed) ?? undefined;
+      envOf.input.tableExtra = tableExtra(table?.keys ?? '', pressed, this.shown.writing && this.shownBoard() === 'Text') ?? undefined;
       if (table !== undefined) {
         Object.keys(table.labels).sort().forEach((c: string) => envOf.texts.other[`root:${c}`] = table.labels[c]);
       }
@@ -1831,7 +1831,7 @@ export class KeyboardActs {
   private separatorTook(shift: KeyNode): boolean {
     this.preeditChanged();
     const keys = this.scene?.keys ?? [];
-    return separating(this.shown.im, this.shown.preedit, false, this.shown.table?.keys ?? '') && keys.some((k: KeyNode) => k.id === 'apostrophe') &&
+    return this.shown.preedit.length > 0 && keys.some((k: KeyNode) => k.id === 'apostrophe') &&
       !keys.some((k: KeyNode) => k.id === shift.id);
   }
 

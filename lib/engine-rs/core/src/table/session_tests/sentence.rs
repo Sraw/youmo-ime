@@ -371,3 +371,104 @@ fn a_code_with_a_cut_after_it_goes_on_to_no_longer_one() {
     t.keys("'");
     assert!(!listed(&mut t).contains(&"你好事".to_string()));
 }
+
+const EIGHTEEN: [&str; 18] =
+    ["qw", "er", "ty", "u", "io", "p", "as", "df", "gh", "jk", "l", "z", "xc", "v", "bn", "m", "", ""];
+const SEVENTEEN: [&str; 17] =
+    ["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "z", "x", "cv", "b", "n", "m", ""];
+const FOURTEEN: [&str; 14] = ["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"];
+
+fn on_keys(typist: &Typist, groups: &[&str]) -> (Typing, NineKeyLetters) {
+    let groups: Vec<&str> = groups.iter().copied().filter(|g| !g.is_empty()).collect();
+    let letters = NineKeyLetters::custom(&groups);
+    let grouping = Grouping { letters: letters.clone(), by_place: false, picked_char: None };
+    // letters to tell apart, on the nine keys and on two to a key
+    let entries: Vec<&str> = TABLE.into_iter().chain(["b 了", "s 本"]).collect();
+    let options = TableOptions { grouping: Some(Arc::new(grouping)), ..sentences() };
+    (typist.session(&dictionary(&entries), options), letters)
+}
+
+fn tell(t: &mut Typing, shown: &Snapshot, letter: &str) -> Snapshot {
+    let index = shown.syllables.iter().position(|l| lossy(l) == letter).expect("on the strip") as i32;
+    t.act(Action::Syllable { index, of: Action::ANY })
+}
+
+#[test]
+fn a_letter_told_of_a_part_listed_is_the_parts() {
+    let typist = Typist::new();
+    for groups in [&NINE[..], &FOURTEEN[..]] {
+        let (mut t, letters) = on_keys(&typist, groups);
+        for c in u16s("gkih") {
+            t.act(Action::key(letters.key(c)));
+        }
+        t.act(Action::key(CUT));
+        t.act(Action::key(letters.key(u16::from(b'a'))));
+        let s = hold(&mut t, 1);
+        let last = lossy(s.syllables.last().expect("a strip"));
+        let s = tell(&mut t, &s, &last);
+        assert_eq!((row(&s), s.syllable_listed), (format!("gkih'{last}"), 1));
+    }
+    let (mut t, letters) = on_keys(&typist, &NINE);
+    let s = t.act(Action::key(letters.key(u16::from(b'a'))));
+    tell(&mut t, &s, "b");
+    t.act(Action::key(CUT));
+    for c in u16s("gkih") {
+        t.act(Action::key(letters.key(c)));
+    }
+    let s = hold(&mut t, 0);
+    assert_eq!((row(&s).as_str(), s.syllable_listed), ("b'gkih", 0));
+}
+
+#[test]
+fn whatever_is_pressed_on_keys_of_several_letters_the_rows_places_are_in_it() {
+    let boards: [&[&str]; 4] = [&NINE, &FOURTEEN, &SEVENTEEN, &EIGHTEEN];
+    let mut random = crate::util::JavaRandom::new(81);
+    let mut below = move |n: usize| (random.next_double() * n as f64) as usize;
+    let mut told = [0; 4];
+    for session in 0..1200 {
+        let typist = Typist::new();
+        let board = session % boards.len();
+        let (mut t, letters) = on_keys(&typist, boards[board]);
+        let mut s = t.act(Action::Reset);
+        let mut pressed = Vec::new();
+        for _ in 0..24 {
+            let listed = s.syllable_listed >= 0 && !s.syllables.is_empty();
+            let action = match if listed { 5 + below(11) } else { below(16) } {
+                0..=5 => Action::key(letters.key(u16s("wqvbgkihatr")[below(11)])),
+                6 => Action::key(CUT),
+                7 => Action::Step(below(3) as i32 - 1),
+                8..=10 if !listed && !s.preedit_syllables.is_empty() => {
+                    Action::Tap(s.preedit_syllables[below(s.preedit_syllables.len())].0)
+                }
+                8..=13 if !s.syllables.is_empty() => {
+                    told[board] += i32::from(listed);
+                    Action::Syllable { index: below(s.syllables.len()) as i32, of: s.syllables_id }
+                }
+                14 if s.total > 0 => Action::Pick(below(s.total.min(5) as usize) as i32),
+                _ => Action::Backspace,
+            };
+            pressed.push(action.clone());
+            s = t.act(action);
+            let places = &s.preedit_syllables;
+            assert!(places.iter().all(|&(a, b)| 0 <= a && a <= b && (b as usize) < s.preedit.len()), "{pressed:?}");
+            assert!(s.syllable_listed < places.len() as i32 && s.cursor <= s.preedit.len() as i32, "{pressed:?}");
+        }
+    }
+    assert!(told.iter().all(|&n| n > 20), "letters told in a part: {told:?}");
+}
+
+#[test]
+fn a_full_wildcard_code_no_word_reads_gives_way_to_the_next_key() {
+    let typist = Typist::new();
+    let mut t = typing(&typist, sentences());
+    let s = t.keys("gzva");
+    assert_eq!((row(&s).as_str(), listed(&mut t).len()), ("gzva", 0));
+    let s = t.keys("g");
+    assert_eq!((lossy(&s.commit).as_str(), row(&s).as_str(), first(&mut t).as_str()), ("", "g", "一"));
+    // a key put in the middle of it mends nothing, and 分词 has no word to part it from
+    let mut t = typing(&typist, sentences());
+    t.keys("gzva");
+    assert_eq!(row(&t.keys("'")), "gzva");
+    t.act(Action::Step(-1));
+    assert_eq!(row(&t.keys("g")), "gzva");
+}

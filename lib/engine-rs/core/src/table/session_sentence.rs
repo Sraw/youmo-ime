@@ -583,6 +583,16 @@ impl<'d> TableSession<'d> {
         true
     }
 
+    /// A full code with a wildcard no word reads, left as it is: no sentence can have it, so the next key drops it.
+    pub(super) fn dead_guess(&self) -> bool {
+        self.options.sentence
+            && !self.sentence.on
+            && self.wild()
+            && self.typing_at_end()
+            && self.input.len() >= self.table.max_length
+            && !self.has_entry()
+    }
+
     /// Whether a sentence takes [c]: [LONGEST] keys, and no wildcard.
     pub(super) fn sentence_takes(&self, c: u16) -> bool {
         let past = self.sentence.on || self.input.len() >= self.table.max_length;

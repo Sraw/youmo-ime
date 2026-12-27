@@ -652,6 +652,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.session.unseen(on);
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
     }

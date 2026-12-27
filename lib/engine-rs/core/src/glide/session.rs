@@ -209,6 +209,8 @@ impl<'d, S: Session> GlideSession<'d, S> {
             None
         } else if self.last.as_ref().is_none_or(|l| !l.candidates) {
             self.taken_back()
+        } else if !self.session.has_room(best.keys.len()) {
+            return self.session.apply(&Action::Step(0));
         } else {
             let s = self.session.apply(&self.between);
             commit.extend_from_slice(&s.commit);
@@ -394,6 +396,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
 
     fn picks_by_digit(&self) -> bool {
         self.session.picks_by_digit()
+    }
+
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
     }
 
     fn learning(&self) -> bool {

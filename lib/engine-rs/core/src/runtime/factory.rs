@@ -586,6 +586,10 @@ impl Session for MadeOnUse<'_> {
         self.session().tops(c)
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.made.borrow().as_ref().is_none_or(|m| m.has_room(keys))
+    }
+
     fn learning(&self) -> bool {
         self.learning
     }
@@ -1371,6 +1375,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn picks_by_digit(&self) -> bool {
         self.session.picks_by_digit()
+    }
+
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
     }
 
     fn learning(&self) -> bool {
