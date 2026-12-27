@@ -824,6 +824,15 @@ function itself 7–300 ns.
   show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
   the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
   (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).
+  - `look/`: a theme 3.0 (the json before theme.xml), which nothing calls yet: Android's and the page's are still
+    Kotlin's. `reader` reads its json strictly (`ThemeLookReader`), `writer` writes it (`write` as `ThemeLookWriter`,
+    `saved` as Android's file has it, which differs only in how control characters are escaped), `theme` makes it a theme 4.0
+    (`LookTheme`), `older` reads a file as Android does (`CustomThemeSerializer`: kotlinx's looser JSON, 1.0–2.1
+    brought to 3.0) and says why not in four kinds, no sentence. Names stay UTF-16 until written: JSON can name half a
+    surrogate pair, which tells two keys apart in Kotlin and is `?` in its files. Limits: a 3.0 file's are Kotlin's
+    (1,000,000 characters, 32 deep, a string 4,096, `Keys::MAX_OVERRIDES` or the caller's); `older` takes 4,000,000
+    characters before its white space goes, where Kotlin has only its memory, and 400 deep as kotlinx does.
+    A change to a rule here changes Kotlin's (`scene/look/`, `CustomThemeSerializer`) with it, and the golden of specs/testing.md.
 - `eval` (`youmo-eval`): the measurements: typing the sets on each keyboard, the learning, voice's, the releases' reports
   (its usage lists the commands; lib/ime-eval holds the sets and scripts).
 - `dict` (`youmo-dict`): the engine data's compilers, which the app's build runs.

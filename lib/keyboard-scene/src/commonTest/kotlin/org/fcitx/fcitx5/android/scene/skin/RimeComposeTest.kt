@@ -18,6 +18,11 @@ import kotlin.test.assertTrue
 class RimeComposeTest {
     private fun root(c: RimeCompose.Composed) = c.root as Map<*, *>
 
+    private fun trimeSkin(files: Map<String, ByteArray>): TrimeSkin {
+        SkinCorpus.hold(files)
+        return TrimeSkin(SkinFiles(files, SkinFixtures.Platform()))
+    }
+
     private fun broken(main: String, vararg others: Pair<String, String>) {
         val e = assertFailsWith<SkinError> { compose(main, *others) }
         assertEquals(SkinError.Reason.BROKEN, e.reason)
@@ -331,7 +336,7 @@ class RimeComposeTest {
 
     @Test
     fun theFirstLetterKeyboardIsTheLayout() {
-        val skin = TrimeSkin(SkinFiles(files("wave.trime.yaml" to TrimeFixtures.wave, "base.yaml" to TrimeFixtures.base), SkinFixtures.Platform()))
+        val skin = trimeSkin(files("wave.trime.yaml" to TrimeFixtures.wave, "base.yaml" to TrimeFixtures.base))
         val board = skin.look(Variant.LIGHT).layouts.single()
         assertEquals("qwerty", board.id)
         val keys = board.rows.flatten()
@@ -344,7 +349,7 @@ class RimeComposeTest {
         // the bottom row's switches the other way round from the app's: written in the skin's order
         val swapped = TrimeFixtures.base.replace("Keyboard_symbols, width: 12", "Keyboard_x, width: 12")
             .replace("Keyboard_number, width: 12", "Keyboard_symbols, width: 12").replace("Keyboard_x, width: 12", "Keyboard_number, width: 12")
-        val other = TrimeSkin(SkinFiles(files("b.trime.yaml" to swapped), SkinFixtures.Platform()))
+        val other = trimeSkin(files("b.trime.yaml" to swapped))
         assertEquals("qwerty", other.look(Variant.LIGHT).layouts.single().id)
         val o = convertWith(other)
         assertEquals(setOf("qwerty"), o.layouts.keys)
@@ -356,22 +361,22 @@ class RimeComposeTest {
         val english = TrimeFixtures.base.substringAfter("  default:\n").replace("ascii_mode: 0", "ascii_mode: 1")
             .replace("Shift_L, width: 15", "Shift_L, width: 20").replace("BS, width: 15", "BS, width: 10")
         val yaml = TrimeFixtures.base.replace("keyboards: [.default, number]", "keyboards: [english, number, .default]") + "  english:\n" + english
-        val keys = TrimeSkin(SkinFiles(files("b.trime.yaml" to yaml), SkinFixtures.Platform())).look(Variant.LIGHT).layouts.single().rows.flatten()
+        val keys = trimeSkin(files("b.trime.yaml" to yaml)).look(Variant.LIGHT).layouts.single().rows.flatten()
         assertEquals(15.0, keys.first { it.action == SkinAction.Role("shift") }.w)
         // only English: that one
         val only = yaml.replace("keyboards: [english, number, .default]", "keyboards: [english]")
-        val shift = TrimeSkin(SkinFiles(files("b.trime.yaml" to only), SkinFixtures.Platform())).look(Variant.LIGHT).layouts.single().rows.flatten()
+        val shift = trimeSkin(files("b.trime.yaml" to only)).look(Variant.LIGHT).layouts.single().rows.flatten()
         assertEquals(20.0, shift.first { it.action == SkinAction.Role("shift") }.w)
     }
 
     @Test
     fun noLetterKeyboardNoLayout() {
         val yaml = TrimeFixtures.base.replace("keyboards: [.default, number]", "keyboards: [number]")
-        val look = TrimeSkin(SkinFiles(files("b.trime.yaml" to yaml), SkinFixtures.Platform())).look(Variant.LIGHT)
+        val look = trimeSkin(files("b.trime.yaml" to yaml)).look(Variant.LIGHT)
         assertTrue(look.layouts.isEmpty())
         assertTrue(SkinNote.LAYOUT in look.notes)
         val noKeyboards = TrimeFixtures.base.substringBefore("preset_keyboards:")
-        assertTrue(TrimeSkin(SkinFiles(files("b.trime.yaml" to noKeyboards), SkinFixtures.Platform())).look(Variant.LIGHT).layouts.isEmpty())
+        assertTrue(trimeSkin(files("b.trime.yaml" to noKeyboards)).look(Variant.LIGHT).layouts.isEmpty())
     }
 
     @Test
@@ -390,7 +395,7 @@ class RimeComposeTest {
         assertRows(rows, { it.first }) { (key, want) ->
             val yaml = TrimeFixtures.base.replace("{click: Return, width: 15}", "$key, width: 15}\n      - {click: Return, width: 100}")
                 .replace("BS: {label: del, send: BackSpace}", "BS: {label: del, send: BackSpace}\n  sw: {send: Eisu_toggle, select: symbols}")
-            val keys = TrimeSkin(SkinFiles(files("b.trime.yaml" to yaml), SkinFixtures.Platform())).look(Variant.LIGHT).layouts.single().rows.flatten()
+            val keys = trimeSkin(files("b.trime.yaml" to yaml)).look(Variant.LIGHT).layouts.single().rows.flatten()
             assertEquals(want, keys.first { it.x == 85.0 && it.y == 150.0 }.action)
         }
     }

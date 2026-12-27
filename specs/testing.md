@@ -709,8 +709,10 @@ What holds the library to the app:
   `SkinJson`, `RimeCompose` and `SkinLayoutWriter` (`SkinCorpus`) are written to `commonTest/data/skin-corpus` by
   `jvmTest -Psnapshots.record=true` and compared otherwise, so a Kotlin change not recorded anew fails there;
   `scene/tests/skin_corpus.rs` makes each again byte for byte (`SKIN_CASE=<stem>`, `SKIN_ALL=1`, `SKIN_DUMP=<dir>`) and
-  converts the corpus cut and flipped; `scene/tests/skin_parts.rs` holds the other parts as ProtoWireTest, SkinPartsTest
-  and SkinIconsTest do, and 10⁵-key texts to a time.
+  converts the corpus cut and flipped. A Kotlin test that reads a skin by its reader alone puts it in the corpus with
+  `SkinCorpus.hold`. What no conversion shows is Rust's to test itself: `skin_refusals.rs` (why a skin is refused, the
+  sealed container, limits), `skin_looks.rs` (looks made by hand, the pack's room), `skin_parts.rs` (ProtoWireTest,
+  SkinPartsTest, SkinIconsTest and the readers' own parts, 10⁵-key texts held to a time), `hostile_skins.rs`.
 - `node web/theme-maker/dev/serve.mjs` serves `dev/engine.html`, a preview of any board, theme,
   size and form drawn by the engine; development only, never published.
 
@@ -726,6 +728,36 @@ engine-binding's, on the Rust rules: `OfferedLayoutsTest` (what is stored and li
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.
+
+## Themes 3.0's golden files
+
+`lib/engine-rs/parity/looks/`: `looks-in.txt` (a theme file's text a line) and `looks.tsv` (what is made of it: the
+reader's word, the app's, theme.xml, its files' names, the json written and as the app saves it), recorded from Kotlin by the
+app's `LookParityTest` and held to by it and by `lib/engine-rs/scene/tests/looks.rs`. The cases (`LookCases`): every theme 3.0
+and older in the repository, the edges of each limit, and made-up themes (`RandomLooks`), whole and spoiled.
+
+- Anew: `./gradlew :app:testDebugUnitTest --tests '*LookParityTest' -Pparity.record=true`.
+- A larger run, kept out of the repository: the same command with `LOOKS_RUN=<dir> LOOKS_COUNT=20000 … --rerun`, then
+  `LOOKS_RUN=<dir> cargo test -p youmo-scene --test looks`.
+
+## Rust and Kotlin give the same skins and themes 3.0
+
+The golden files hold the cases someone thought of; `SceneSamenessTest` (engine-binding) makes new ones, while both codes
+are there. It writes a folder of cases and what Kotlin makes of each, `lib/engine-rs/scene/examples/sameness.rs` (built by
+`cargoSameness`) answers the same cases, and the two are compared line by line. Pictures, fonts and texts of an older encoding
+are read by Kotlin's platform and handed over, so both have the same pixels; a question Kotlin did not ask is a difference too.
+
+- Compared: themes 3.0 made up and written by `ThemeLookWriter`, half of them spoiled (what is read, the 4.0 theme, the json
+  written again); the corpus's skins, their texts, names and bytes spoiled (theme.xml, files, layouts, warnings, refusals);
+  Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step.
+- `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
+  `-Psameness.count=3000` for more, before a change of either code is merged.
+- `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference
+  is told by the case's number only.
+- Where they differ, the cases and both answers stay in `lib/engine-binding/build/sameness/<name>/`; `<name>.txt` beside it
+  counts what came of the cases, to see that not all of them are refused.
+- Another part (layouts, themes 4.0, key data): a `SceneSamenessTest.Part` that gives the cases and Kotlin's answers, a
+  test holding it, and its kind in the program's `match`.
 
 ## The keys' golden table (060-keys-unify)
 
