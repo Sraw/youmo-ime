@@ -760,3 +760,40 @@ fn every_platform_names_the_input_methods_as_rust_does() {
     assert_eq!(LISTED.map(|m| (m.id, m.name)).to_vec(), table("INPUT_METHODS"));
     assert_eq!(LISTED.map(|m| (m.id, m.about)).to_vec(), table("ABOUTS"));
 }
+
+/// HarmonyOS names a backup's kinds and why one is left by strings, where a new one falls silently to 别的内容 or 这个平台没有;
+/// it and the iPhone say them as Android's Chinese does, but for the kind that is Android's own.
+#[test]
+fn every_platform_names_what_a_backup_holds() {
+    let door = text("lib/engine-rs/backup/door/door.rs");
+    let of = |name: &str| -> Vec<&str> {
+        let list = door.split_once(&format!("{name} {{")).unwrap().1.split_once('}').unwrap().0;
+        list.split(',').map(str::trim).filter(|v| !v.is_empty()).collect()
+    };
+    let strings = text("app/src/main/res/values-zh-rCN/strings.xml");
+    let harmony = text("harmony/entry/src/main/ets/common/BackupTexts.ets");
+    let ios = text("ios/App/Backup/BackupTexts.swift");
+    let quoted = |code: &str, before: &str, quote: char| {
+        code.split_once(before).and_then(|c| Some(c.1.split_once(quote)?.0.to_string())).unwrap_or_default()
+    };
+    for kind in of("BackupKind of ItemKind") {
+        let snake: String = kind
+            .chars()
+            .flat_map(|c| [if c.is_uppercase() { "_" } else { "" }.into(), c.to_lowercase().to_string()])
+            .collect();
+        let camel = kind[..1].to_lowercase() + &kind[1..];
+        let said = [
+            quoted(&strings, &format!("name=\"backup_item{snake}\">"), '<'),
+            quoted(&harmony, &format!("'{kind}': '"), '\''),
+            quoted(&ios, &format!("case .{camel}: return \""), '"'),
+        ];
+        assert!(
+            !said.contains(&String::new()) && (kind == "Android" || said.iter().all(|s| *s == said[0])),
+            "{kind}: {said:?}"
+        );
+    }
+    for reason in of("BackupSkipReason of SkipReason") {
+        let default = ["NotOnThisPlatform", "NoLearningAccess"].contains(&reason);
+        assert!(default || harmony.contains(&format!("case '{reason}':")), "{reason}");
+    }
+}
