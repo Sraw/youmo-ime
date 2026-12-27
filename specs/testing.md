@@ -438,6 +438,18 @@ localabstract:chrome_devtools_remote`, then `Runtime.evaluate` over the page's w
 composing text included. A web field's `autocomplete="off"` reaches the input method as
 `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, which English takes as any other field (words offered, corrected and capitalised by the settings).
 
+### The iPhone keyboard's memory
+
+- **Ended for memory, or crashed?** A crash leaves a report named `YoumoKeyboard` with a stack, read with the dSYM kept in
+  `releases/`. The system's end for memory leaves none, only a JetsamEvent in the phone's 分析与改进 data. Before it the
+  keyboard's journal (实时日志, kept with 完全访问 alone) has `memory warning` or `memory short` with the MB left.
+- **The gate**: `CONFIGURATION=Release ios/tools/sim-test.sh <pack> test5Levels,test5LevelsHeavy,testShowings`.
+  The run fails when a step's dirty and swapped memory passes `LEVEL_LIMIT_MB` (60, under the 77 MB an iPhone 11 on
+  iOS 26.4 allows). Not judged by the footprint: its peak was 32 to 45 MB for the same code, by what the Mac had swapped out.
+- A simulator has no limit and tells the keyboard of none left, so what passes there is tried on a phone too.
+  What the keyboard does when short is `testMemoryShort`'s, in a Debug build alone, which `-testMemoryLeftMB` gives a number to run
+  short of, and `MemoryWatchTests`'.
+
 ## User acceptance tests (`uat/`)
 
 What a user does and sees, case by case, each on its own from a stated baseline (B0: reset, pinyin and
@@ -781,7 +793,9 @@ regenerate without a checkout of fcitx:
 - Quick input, Unicode and the INI rules: `lib/ime-core/tools/host-golden` and `tools/fcitx-ini` compile
   fcitx5's own code at 442edbc9, fetched by `tools/upstream.sh` (GitHub tarball, SHA-256 pinned; also
   fcitx5-chinese-addons 0d3fd040), and write `src/test/resources/host/{charselect,quickphrase}-*.tsv` and
-  `host/ini/` (specs/host.md). Rerun by hand: `build.sh <out>` then `gen.py`.
+  `host/ini/` (specs/host.md). Rerun by hand: `build.sh <out>` then `gen.py`,
+  but not `fcitx-ini`'s over the whole set: it would drop the options added since, which are written into the files by hand
+  (specs/host.md, the golden files under `host/ini`).
 - OpenCC: `lib/ime-eval/tools/opencc/build.sh <work>` builds OpenCC ver.1.2.0 from its tarball
   (SHA-256 pinned; its `.ocd2` came out byte-identical to those 0.3.x shipped), and `golden.py <work>`
   runs `opencc -c <config>` for all 14 shipped configs over every dictionary key of the release, every

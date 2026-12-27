@@ -374,6 +374,9 @@ on the host from upstream fcitx5 at 442edbc9 (`tools/upstream.sh`) with the form
 table (`lib/ime-core/tools/fcitx-ini/options.inc`, `androidengine.h`'s as of `native-last`), including the
 v0.3.0–0.3.2 devices' `androidengine.conf` from
 `uat/fixtures/upgrade`.
+A new engine option goes by hand into the cases' `in.ini`, `saved.ini` and `pages.ini`: `options.inc` does not have it, and
+`gen.py` over the whole set would drop those added so far (`EngineOptionsGoldenTest`'s header; `engine_options_golden.rs` reads
+the same files).
 
 ## The app's side: `KotlinHost`
 

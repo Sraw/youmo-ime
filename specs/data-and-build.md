@@ -193,6 +193,13 @@ The curated decisions: `add.tsv` (new words with readings), `reject.tsv` (never 
 `misreadings.tsv`, `char-readings.tsv` (a character's readings removed, added or weighed, one at a time), `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words` with `latin-case.tsv` (which of its words are names). See `lexicon/README.md` for how a candidate is judged and how a
 batch is curated. A word in either list is never put before a curator again.
 
+The others are read as the engine's data is compiled, so a change is in the next `:app:packTextPack`. `add.tsv` reaches it only
+packed, as a `words-*` release. To try new words before one: pack them as `curated` in `engine-data.sh` does (over a
+release's `candidates.tsv`; a word not in it goes in too), put the file in `.gradle/engine-downloads/` under the path
+`WORDS` names, its SHA-256 in `WORDS`, and build; commit neither.
+A test-signed pack is taken by Android's debug builds and the iOS simulator; HarmonyOS's library, a debug build's too, takes
+one only when built with `YOUMO_OHOS_FEATURES=youmo-pack/test-key`, never given to users.
+
 ## Resource packs
 
 Decided by the owner for 0.6.0: the APK carries no dictionary or

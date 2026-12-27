@@ -94,8 +94,8 @@ need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulat
 - `unitTests.isReturnDefaultValues = false` on purpose: a JVM test that reaches an android.jar
   stub should fail loudly. Anything needing the framework runs under Robolectric.
 - `HostApi` (its parts `TypingApi`, `EngineSettingsApi.imOptions` and friends) is `suspend` and runs on the fcitx thread.
-  Do not add `runBlocking` on the main thread; `HostConnection.runImmediately` is for cached
-  reads and `eventFlow` only.
+  Do not wait for it on the main thread: `HostConnection.cached` reads what the host keeps, `runOnReady` asks it from a
+  coroutine. `runImmediately` blocks, and is for the save as the phone shuts down only.
 - detekt findings are frozen in `config/detekt/baseline-*.xml`. New code must not add to them;
   don't regenerate the baseline just to silence a new finding.
 - Comments are short and say *why* only (a bug that bit, an Android quirk, a hidden coupling): one sentence,

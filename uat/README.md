@@ -241,6 +241,9 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
+`uat.py harmony-unit` 只认干净的当前提交：先提交，再跑 `harmony/tools/harness.sh`，再记录；带未提交改动跑的（`-dirty`）和别的提交的结果都不收。
+它记的是全部 `needs=harmonyunit` 的用例，没有结果的记"阻塞"，命令以失败结束。所以只跑一条（`harness.sh <类>/<用例>`）是写测试时用的，要留记录就整套跑。
+
 ### 共用的和平台自己的
 
 打出什么字、候选怎么排、手势认成什么、设置存成什么，三个平台用的是同一份 Rust 代码。这样的用例算**共用**，不算安卓的；
