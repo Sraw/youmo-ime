@@ -147,14 +147,9 @@ mod tests {
         let other = kept.clone();
         OPENED.set(Some(Box::new(move || {
             fs::remove_file(other.path(".lock")).unwrap();
-            let held = other.hold().unwrap();
-            std::thread::spawn(move || {
-                sleep(Duration::from_millis(50));
-                other.replace("a", b"the other's").unwrap();
-                drop(held);
-            });
+            std::mem::forget(other.hold().unwrap());
         })));
-        assert_eq!(kept.locked(|k| k.read("a")).unwrap().as_deref(), Some(&b"the other's"[..]));
+        assert_eq!(kept.hold().map_err(|e| e.kind()).err(), Some(ErrorKind::WouldBlock));
     }
 
     #[test]
