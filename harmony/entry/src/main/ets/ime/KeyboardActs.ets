@@ -786,24 +786,8 @@ export class KeyboardActs {
   }
 
   // what a key does, after what was written before it
-  inTurn(action: string, f: () => void, types?: boolean): void {
-    Typing.inTurn(action, f, types);
-  }
-
-  /** What [send], a key's or a command's, does: a hide first of all, over the keys that wait for the engine. */
-  sendInTurn(action: string, send: string, f: () => void): void {
-    const own = send.replace(/^(action:)+/, '');
-    const tap = layoutTap(own);
-    const command = /^(shortcut|command):/.test(own) ? own.substring(own.indexOf(':') + 1) : tap?.command ?? '';
-    if (command === 'hide_keyboard') {
-      Typing.dropHeld();
-    }
-    this.inTurn(action, f, command !== '' ? pressOf(command) !== null : tap !== null || keypadBy(own) !== undefined ||
-      this.inkAction(own) === 'engine' || own !== 'sym:BackSpace' && typedBy(own) !== undefined);
-  }
-
-  commandInTurn(name: string): void {
-    this.sendInTurn('other', `command:${name}`, () => this.command(name));
+  inTurn(action: string, f: () => void): void {
+    Typing.inTurn(action, f);
   }
 
   inkAction(send: string): string {
@@ -812,12 +796,7 @@ export class KeyboardActs {
 
   itemInTurn(text: string, commit: string): void {
     const engine = commit === 'key' || commit.startsWith('action:shortcut:press_');
-    const act = (): void => this.typeItem(text, commit, true);
-    if (/^(action|command):/.test(commit)) {
-      this.sendInTurn(engine ? 'engine' : 'other', commit, act);
-    } else {
-      this.inTurn(engine ? 'engine' : 'other', act, !commit.startsWith('method:'));
-    }
+    this.inTurn(engine ? 'engine' : 'other', () => this.typeItem(text, commit, true));
   }
 
   inkAct(ink: Ink, act: TouchAct): void {
@@ -850,7 +829,7 @@ export class KeyboardActs {
       return;
     }
     if (act.kind === 'two-finger') {
-      this.commandInTurn(act.text);
+      this.inTurn('other', () => this.command(act.text));
       return;
     }
     const line = act.path ?? [];
@@ -913,14 +892,14 @@ export class KeyboardActs {
         break;
       case 'click':
         PET.key(key.actions.get('send') ?? '');
-        this.sendInTurn(this.inkAction(key.actions.get('send') ?? ''), key.actions.get('send') ?? '', () => {
+        this.inTurn(this.inkAction(key.actions.get('send') ?? ''), () => {
           this.downX = act.x;
           this.downY = act.y;
           this.act(key, key.actions.get('send') ?? '');
         });
         break;
       case 'double-tap':
-        this.sendInTurn('other', key.actions.get('double-tap') ?? '', () => this.act(key, key.actions.get('double-tap') ?? ''));
+        this.inTurn('other', () => this.act(key, key.actions.get('double-tap') ?? ''));
         break;
       case 'bubble':
         this.bubble(act.key, key, (this.board === 'Text' ? this.letterKeys.peek(this.shown.letters, key, this.downAt.get(key.id) ?? nowMs()) : null) ??
@@ -956,7 +935,7 @@ export class KeyboardActs {
         }
         break;
       case 'command':
-        this.commandInTurn(act.text);
+        this.inTurn('other', () => this.command(act.text));
         break;
       case 'press':
         this.inTurn('engine', () => this.press(act.text));
@@ -1166,7 +1145,7 @@ export class KeyboardActs {
     } else if (act.kind === 'delete-end') {
       this.inTurn('other', () => Typing.deleteSelected());
     } else if (act.kind === 'reset') {
-      this.inTurn('engine', () => Typing.drop(), false);
+      this.inTurn('engine', () => Typing.drop());
     } else if (act.kind === 'select-begin') {
       this.inTurn('other', () => Typing.beginSwipeSelect());
     } else if (act.kind === 'select') {
@@ -1356,7 +1335,7 @@ export class KeyboardActs {
       } else if (held === 'ToggleActivate') {
         this.inTurn('other', () => Typing.switchFirst());
       } else if (held === 'ShowPicker') {
-        this.inTurn('other', () => this.pickMethod());
+        this.pickMethod();
       } else if (held === HOLD_TALKS && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
         this.holdAt = at;
         this.holdY = undefined;
@@ -1364,24 +1343,25 @@ export class KeyboardActs {
       return;
     }
     if (key.actions.get('send') === 'lang') {
-      this.commandInTurn('choose_input_method');
+      this.lettersForSwitch();
+      this.pickMethod();
       return;
     }
     if (this.locksHeld(key)) {
-      this.inTurn('other', () => this.lockNumbers());
+      this.lockNumbers();
       return;
     }
     const held = functionLongPress(key.id);
     if (held === 'caps:lock') {
-      this.inTurn('other', () => this.act(key, held));
+      this.act(key, held);
       return;
     }
     if (held === 'unicode') {
-      this.inTurn('other', () => Typing.unicode());
+      Typing.unicode();
       return;
     }
     if (held === 'quickphrase') {
-      this.inTurn('other', () => Typing.quickPhrase());
+      Typing.quickPhrase();
       return;
     }
     const roots = this.rootsOf(key);

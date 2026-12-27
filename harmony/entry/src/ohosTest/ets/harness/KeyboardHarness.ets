@@ -261,7 +261,7 @@ export class KeyboardHarness {
   /** The keyboard with the real engine and the app's own text pack, typing into [field] once the engine is open; with
    *  [files], by name, in a data group's directory; [late], [field] starts before that directory is found. */
   static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map(),
-    files?: Map<string, string>, late: boolean = false, meanwhile?: (h: KeyboardHarness) => void): Promise<KeyboardHarness> {
+    files?: Map<string, string>, late: boolean = false): Promise<KeyboardHarness> {
     const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
     need(ownPack(context), 'the text pack (build-hap.sh TEXT_PACK, its HSP installed)');
     // the event loop turns between cases: run on in one task, they are a main thread stuck, which the system kills
@@ -301,7 +301,6 @@ export class KeyboardHarness {
     h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
     h.switchField(field);
-    meanwhile?.(h);
     await h.until(() => Typing.shown.opens > 0 && Typing.shown.gate === undefined, OPEN_MS);
     h.settle();
     return h;

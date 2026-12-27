@@ -149,10 +149,6 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         Typing.shown.showing = false;
         Typing.shown.hides++;
         LIVE.seen(false);
-        // the hardware keyboard's window takes the panel over
-        if (HARDWARE.fixed()) {
-          Typing.dropHeld();
-        }
         Typing.hidden();
         HARDWARE.hidden();
         MOVING.hidden();

@@ -244,13 +244,6 @@ function works(shown: Shown): string[] {
 
 /** A button's tap. */
 export function act(key: string, openPanel: (send: string) => void): void {
-  if (key === 'hide') {
-    Typing.dropHeld();
-  }
-  Typing.behindHeld(() => pressed(key, openPanel));
-}
-
-function pressed(key: string, openPanel: (send: string) => void): void {
   if (key === 'voice') {
     TOOLBAR.more = false;
     VOICE.tap();

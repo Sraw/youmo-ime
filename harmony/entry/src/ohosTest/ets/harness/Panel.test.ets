@@ -30,7 +30,6 @@ import { Typing } from '../../../main/ets/ime/Typing';
 
 const READY_MS = 5000;
 const KEY_N = 2030;
-const KEY_I = 2025;
 const KEY_BACKSPACE = 2055;
 // a red square, 64 by 64
 const SQUARE = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAYklEQVR42u3QMREAAAgAoe9fWnN4MlCApuazBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAAAECBAgQIECAgPsWQ4jh0jwfLk0AAAAASUVORK5CYII=';
@@ -175,20 +174,6 @@ export default function panelHarnessTest() {
       expect(idle).assertTrue();
       expect(sizes.length).assertEqual(2);
       expect(sizes[0]).assertEqual(sizes[1]);
-    }));
-    it('hardwareKeysWaitForTheEngineInTurnWithTheScreensKeys', 0, async () => harnessCase('PanelHarness/hardwareKeysWaitForTheEngineInTurnWithTheScreensKeys', async () => {
-      const field = new FakeField();
-      let before = '';
-      HARDWARE.setPanel(asPanel(new FakePanel()));
-      afterCase(() => HARDWARE.leave());
-      const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
-        k.tap('n');
-        pressed(KEY_I, 0x69);
-        pressed(KEY_N, 0x6E);
-        pressed(KEY_BACKSPACE, 0);
-        before = `${Typing.shown.opens}${field.text}`;
-      });
-      expect(`${before} ${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('0  ni');
     }));
     // @Uat("PAN-191")
     it('theLoneButtonsPlaceDraggedToIsThereForTheNextProcess', 0,

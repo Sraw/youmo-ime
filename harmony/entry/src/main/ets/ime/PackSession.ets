@@ -22,8 +22,6 @@ const KEEP_TRIES = 3;
 // while another engine is still closing on it: what is learned meanwhile is lost, so the wait is short; not for ever
 const KEEP_MS = 200;
 const KEEP_LOOKS = 150;
-// the longest a key waits for the data directory to be found
-const HOLD_MS = 500;
 // from the engine's opening to the delete of what an import left of no use: past the first keys
 const SPARE_MS = 3000;
 
@@ -65,11 +63,6 @@ export class PackSession {
   private readonly watch: PackWatch = new PackWatch();
   private status: string = '';
   private finding: boolean = false;
-  // the keys pressed meanwhile, in order; not for ever
-  private held: (() => void)[] = [];
-  // each batch of them has a wait of its own
-  private batch: number = 0;
-  private heldLong: boolean = false;
   // a good pack did not open in this field: not tried again at each key
   private failed: boolean = false;
   private keepTries: number = 0;
@@ -310,45 +303,6 @@ export class PackSession {
     }, KEEP_MS);
   }
 
-  /** What a key does while the data directory is looked for, kept for the engine that opens then. False: done as it comes.
-   *  What types nothing is kept only behind something kept. */
-  hold(act: () => void, types: boolean = true): boolean {
-    if (!this.finding || this.heldLong || (!types && this.held.length === 0)) {
-      return false;
-    }
-    if (this.held.push(act) === 1) {
-      const batch = ++this.batch;
-      this.host.later(() => {
-        if (batch === this.batch) {
-          this.heldLong = this.finding;
-          this.giveHeld();
-        }
-      }, HOLD_MS);
-    }
-    return true;
-  }
-
-  /** Another field: the last one's keys are not typed into it, nor is its wait theirs. */
-  dropHeld(): void {
-    this.held = [];
-    this.heldLong = false;
-    this.batch++;
-  }
-
-  private giveHeld(): void {
-    const held = this.held;
-    this.held = [];
-    this.batch++;
-    // one that throws takes none of the others with it
-    held.forEach((act: () => void) => {
-      try {
-        act();
-      } catch (e) {
-        hilog.error(DOMAIN, TAG, 'a key held: %{public}s', (e as Error).message);
-      }
-    });
-  }
-
   private find(): void {
     if (this.finding) {
       return;
@@ -369,8 +323,6 @@ export class PackSession {
         this.look();
         this.host.openInField();
       }
-      this.heldLong = false;
-      this.giveHeld();
     });
   }
 

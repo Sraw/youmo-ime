@@ -577,11 +577,11 @@ struct KeyboardPage {
         break;
       case 'click': {
         const send = key.actions.get('send') ?? '';
-        this.acts.sendInTurn(this.acts.inkAction(send), send, () => this.acts.act(key, send));
+        this.acts.inTurn(this.acts.inkAction(send), () => this.acts.act(key, send));
         break;
       }
       case 'command':
-        this.acts.commandInTurn(act.text);
+        this.acts.inTurn('other', () => this.acts.command(act.text));
         break;
       case 'press':
         this.acts.inTurn('engine', () => this.acts.press(act.text));
@@ -1478,7 +1478,7 @@ struct KeyboardPage {
       return;
     }
     const text = nowTyped(cell.text, cell.template);
-    this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)), true);
+    this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)));
   }
 
   // Android's ScrollRefresh.toStart: another list, or other syllables, from the first item; a list edited keeps its
@@ -1943,10 +1943,9 @@ struct KeyboardPage {
     }
     KeyFeedback.press();
     if (cell.how === 'keypad') {
-      this.acts.inTurn('other', () => Typing.keypad(cell.text), true);
+      Typing.keypad(cell.text);
     } else {
-      const text = nowTyped(cell.text, cell.template);
-      this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)), true);
+      this.acts.typeItem(nowTyped(cell.text, cell.template), cellCommit(cell));
     }
   }
 
@@ -2016,18 +2015,16 @@ struct KeyboardPage {
   }
 
   private pickSymbol(symbol: string): void {
-    Typing.behindHeld(() => {
-      if (Typing.keepsRecent()) {
-        this.symbolStore?.use(symbol, Typing.habits());
-        // locked, the panel stays: the recently used are there to go to now
-        this.recentEmpty = this.recentShown().length === 0;
-      }
-      Typing.text(symbol);
-      if (!this.acts.locked) {
-        this.acts.fingers?.cancel();
-        this.acts.closeSymbols();
-      }
-    });
+    if (Typing.keepsRecent()) {
+      this.symbolStore?.use(symbol, Typing.habits());
+      // locked, the panel stays: the recently used are there to go to now
+      this.recentEmpty = this.recentShown().length === 0;
+    }
+    Typing.text(symbol);
+    if (!this.acts.locked) {
+      this.acts.fingers?.cancel();
+      this.acts.closeSymbols();
+    }
   }
 
   // a card or the gate is over the keyboard: a reader finds nothing under it

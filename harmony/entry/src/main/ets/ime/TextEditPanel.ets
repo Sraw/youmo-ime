@@ -75,10 +75,6 @@ const SAID: Map<string, string> = new Map([
 const REPEATS: string[] = ['left', 'up', 'right', 'down', 'backspace'];
 
 function act(key: string): void {
-  Typing.behindHeld(() => edit(key));
-}
-
-function edit(key: string): void {
   const s = EDITING;
   const selected = Typing.selecting();
   const arrow = ARROWS.get(key);

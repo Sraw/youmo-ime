@@ -718,34 +718,12 @@ export class Typing {
   }
 
   /** What a key or button does, after what was written before it; action as Handwriting.took's. */
-  static inTurn(action: string, f: () => void, types: boolean = action === 'engine'): void {
-    // the data directory still looked for: what a key would type itself is the engine's once it opens
-    if (Typing.hold(f, types)) {
-      return;
-    }
+  static inTurn(action: string, f: () => void): void {
     if (Typing.ink === undefined) {
       f();
     } else {
       Typing.ink.key(action, f);
     }
-  }
-
-  /** Whether [f] waits for the engine's first opening: PackSession.hold. */
-  static hold(f: () => void, types: boolean): boolean {
-    return Typing.engine === undefined && Typing.client !== undefined && !Typing.plainField &&
-      (Typing.session?.hold(f, types) ?? false);
-  }
-
-  /** What a button or a panel's pick does, behind the keys that wait for the engine. */
-  static behindHeld(f: () => void): void {
-    if (!Typing.hold(f, false)) {
-      f();
-    }
-  }
-
-  /** The keyboard hidden: what waits is not typed. */
-  static dropHeld(): void {
-    Typing.session?.dropHeld();
   }
 
   static closeInk(): void {
@@ -917,10 +895,6 @@ export class Typing {
     // before the settings, whose change of input method reads the field: not a password
     Typing.fieldAgain = same && !Typing.toldAnother;
     Typing.toldAnother = false;
-    // nothing typed yet by which goesOn could know the field: what it tells of itself has to do
-    if (!Typing.fieldAgain || Typing.attribute?.windowId !== attribute?.windowId) {
-      Typing.session?.dropHeld();
-    }
     Typing.attributes(attribute, goesOn);
     Typing.checkField(same);
     Typing.trySettings();
@@ -1668,8 +1642,6 @@ export class Typing {
       return;
     }
     Typing.toldAnother = Typing.toldAnother || Typing.resizedField(Typing.attribute) !== Typing.resizedField(attribute);
-    // as the code is: it may be a password's now
-    Typing.session?.dropHeld();
     // first: an email's field may switch to English, which would put the code in there
     Typing.ink?.restart();
     Typing.endInput(false);
@@ -2162,7 +2134,6 @@ export class Typing {
     Typing.voice.askReset();
     Typing.endAddresses();
     if (!(Typing.kept?.finishing(Clock.now()) ?? false)) {
-      Typing.session?.dropHeld();
       Typing.leaving();
       Typing.edit(() => Typing.editing.forgetUnwritten());
       Typing.showKept();

@@ -1700,8 +1700,8 @@ read again) keeps the place; the nine keys' syllables and a category changed sta
 a theme, a setting) starts over too: its columns are new views.
 HarmonyOS (`KeyboardPage.fieldStarted`) and iPhone (`SceneView.fieldStarted`) go by the same rule, and by the last start only, a new
 process's first being another field. IME Kit names no field, so there it is the same where all it tells of itself is alike
-(`Typing.sameField`, as the number keyboard's keeping): boxes of a page alike in app, kind, Return and placeholder are one. It may tell another field's attributes before that field's
-start (`toldAnother`), which alone would find them its own. On iPhone it is the
+(`Typing.sameField`, as the number keyboard's keeping): boxes of a page alike in app, kind, Return and placeholder are one. It may
+tell another field's attributes before that field's start (`toldAnother`), which alone would find them its own. On iPhone it is the
 same document and kind (`StickyPad::same_field`). A list made anew starts where `ColumnPlaces` has it at rest (HarmonyOS), and
 `columnsLeft` keeps the places past the controller, each showing being another (iPhone; not a pad's beside the keys).
 Tests: `ColumnGap.test.ets`, `TypingHarness/theFieldStartedAgainIsToldFromAnother`,
@@ -3205,27 +3205,10 @@ before anything is told is on the strip (`blind`), as over a selection known: in
 `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`, `what_an_app_selects_as_its_field_is_focused_is_no_move`,
 `field_code.rs`'s `a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`.
 
-A new keyboard process finds the data directory, and with it the pack, by an asynchronous call. A key pressed meanwhile would type
-itself (`d` in the field, `z` alone to the engine: dz with z's candidates), so `Typing.hold` gives it to `PackSession.hold`, which runs what it
-holds in order once the engine is open or the look has failed, and after 0.5 s (`HOLD_MS`) at the latest. Without a pack, before the first
-unlock or where it did not open, letters type themselves as ever.
-
-- With nothing held, only what types waits: a key the engine reads or a text, a hardware keyboard's character too. ⌫, a board, a panel
-  and a command act at once.
-- With something held, all that follows on the keyboard waits behind it, in order: ⌫, ⇧, boards, panels and what is picked in them, the
-  toolbar (`Typing.behindHeld`).
-- A hide comes first, and drops what is held. So does another field, and one whose attributes change (it may be a password's now). The
-  same field started again keeps it: the same attributes and window, as nothing is typed yet by which `goesOn` could tell.
-
-On the emulator the directory is known 5-10 ms after it is asked for, before the keys are drawn (80 ms before, 240 ms with the
-machine loaded), so the hold is for a system that answers late.
-
-On Android a key is a job that waits for the host (`postFcitxJob`, `runOnReady`), in order; on iPhone the engine opens on the main
-thread, in the key's own call where it was closed (`Typing.call`). Tests: `PackSession.test.ets`; `TypingHarness`'s
-`keysTypedBeforeTheEngineFirstOpensAreItsInOrder`, `keysHeldForTheEngineAreNotTypedIntoAPassword`,
-`keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnotherWindows`, `aBoardAndBackspaceActAtOnceWithNothingHeldElseInTurn`,
-`aPanelsPickComesBehindTheKeysHeld`, `aKeyboardHiddenDropsTheKeysHeld`, `aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt`;
-`PanelHarness/hardwareKeysWaitForTheEngineInTurnWithTheScreensKeys`.
+A new HarmonyOS keyboard process knows its data directory, and with it the pack, before its keys can be pressed: `YoumoIme.onCreate`
+asks for it (`Typing.setStore`) before it makes the panel, whose page comes only after `createPanel` and `setUiContent`. Nothing
+enforces it: on the emulator, in ten starts, four with the machine loaded, it was known 76 ms or more before the keys were drawn. So no
+key waits for it.
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.

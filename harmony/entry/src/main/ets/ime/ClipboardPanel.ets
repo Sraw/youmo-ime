@@ -285,7 +285,7 @@ class ClipboardState {
   }
 
   newLine(): void {
-    Typing.behindHeld(() => Typing.newline());
+    Typing.newline();
   }
 
   private done(): void {
@@ -995,7 +995,7 @@ export struct ClipboardPanel {
             .borderRadius(cornersOf(this.look.shell?.clipboardRadius, 8))
             .backgroundColor(this.card())
             .onTouch(pressFeel)
-            .onClick(() => Typing.behindHeld(() => this.s.paste(c.item.id)))
+            .onClick(() => this.s.paste(c.item.id))
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
               KeyFeedback.buzz(true);
               this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.page[0]?.id === c.item.id) };
@@ -1156,7 +1156,7 @@ export struct ClipboardPanel {
                 .borderRadius(cornersOf(this.look.shell?.clipboardRadius, 8))
                 .backgroundColor(this.card())
                 .onTouch(pressFeel)
-                .onClick(() => Typing.behindHeld(() => this.s.paste(h.id)))
+                .onClick(() => this.s.paste(h.id))
                 .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
                   KeyFeedback.buzz(true);
                   this.s.menu = { id: h.id, favorite: h.favorite, actions: h.actions };

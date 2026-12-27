@@ -427,5 +427,4 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
 - **The first key after a cold start.** A key sent before the host is ready is lost, as on the native
   host of 0.3.x, which let "nihao" through raw on a cold start followed at once by `input text`, 3 times
   out of 3. The frontend queued nothing before ready (androidfrontend.cpp has no key queue), and the
-  host does the same. It is ready in about 420-650 ms. The keyboard's own keys, touched or hardware, are jobs that
-  wait for it (`postFcitxJob`, `runOnReady`) and are kept, in order.
+  host does the same. It is ready in about 420-650 ms.
