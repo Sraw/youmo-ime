@@ -5,10 +5,12 @@
 package org.fcitx.fcitx5.android.data.theme
 
 import android.content.Context
+import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.LayoutSource
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.layout.Fragment
@@ -18,7 +20,6 @@ import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
 import org.fcitx.fcitx5.android.scene.layout.KeyData
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
 import org.fcitx.fcitx5.android.scene.layout.Row
 import java.io.File
@@ -30,11 +31,8 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
 
     override fun text(id: String): String? = read(File(pack.dir, ThemePackFiles.LAYOUTS), id)
 
-    override fun refuses(id: String, layout: Layout, fragments: Map<String, Fragment>): String? =
-        judge(id, layout, fragments, SceneLayouts.builtIn(context, id))
-
-    // 主题只管外观: held and swiped actions are the app keys'
-    override val keyData: KeyData.Mode get() = KeyData.Mode.Pack
+    /** Held to what the app's [id] must have to be typed on; its held and swiped actions are the app keys' (主题只管外观). */
+    override fun drawn(id: String): Answer<LayoutDrawn>? = drawn(File(pack.dir, ThemePackFiles.LAYOUTS), id)
 
     /** [ignored]: held/swiped actions not taken; [listed]: the layouts 「一起导入」 would make, [lacking] what those lack. */
     class Report(
@@ -55,7 +53,6 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
         const val PREFIX = "theme:"
         private const val BOM = "\uFEFF"
 
-
         fun current(context: Context): LayoutSource =
             (ThemeManager.activeOrNull as? Theme.Pack)?.let { ThemePackLayouts(context, it) } ?: BuiltInLayouts(context)
 
@@ -67,9 +64,12 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
             return PackLayouts.aliased(id, file.readText().removePrefix(BOM))
         }
 
-        /** Shared with the theme maker page. */
-        fun judge(id: String, layout: Layout, fragments: Map<String, Fragment>, app: SceneLayout?): String? =
-            PackLayouts.judge(id, layout, fragments, app?.layout, app?.fragments.orEmpty())
+        /** The texts of those a pack's layouts include. */
+        fun fragments(dir: File): Map<String, String> = PackLayouts.FRAGMENTS.mapNotNull { src -> read(dir, src)?.let { src to it } }.toMap()
+
+        /** Null where the pack in [dir] stands for no board of the app's by [id]. */
+        fun drawn(dir: File, id: String): Answer<LayoutDrawn>? =
+            read(dir, id)?.let { SceneFiles.layoutDrawn(id, it, SceneFiles.From.PACK, CustomKeyboards.appVersion, fragments(dir)) }
 
         fun commits(layout: Layout, fragments: Map<String, Fragment>): Int = commits(
             listOf(layout.defaults) + fragments.values.map { it.defaults },
@@ -87,32 +87,25 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
         }
 
         private sealed interface Taken {
-            class Yes(val layout: Layout, val fragments: Map<String, Fragment>, val ignored: List<KeyData.Ignored>) : Taken
+            class Yes(val drawn: LayoutDrawn.Done) : Taken
 
             /** [why] null for a fragment (told unless a used keyboard includes it). */
             class Not(val why: String?) : Taken
         }
 
-        private fun taken(dir: File, id: String, app: (String) -> SceneLayout?, appText: (String) -> String?): Taken {
-            val text = read(dir, id) ?: return Taken.Not(if (PackLayouts.replaces(id)) "does not read" else "not a keyboard of the app")
-            val layout = (LayoutReader.layout(text) as? Parsed.Ok)?.value
-                ?: return Taken.Not("does not read".takeIf { LayoutReader.fragment(text) !is Parsed.Ok })
-            val fragments = HashMap<String, Fragment>()
-            for (src in layout.parts.filterIsInstance<Include>().map { it.src }.distinct()) {
-                val f = (read(dir, src) ?: appText(src))?.let { (LayoutReader.fragment(it) as? Parsed.Ok)?.value }
-                    ?: return Taken.Not("its fragment $src does not read")
-                fragments[src] = f
+        private fun taken(dir: File, id: String): Taken = when (val a = drawn(dir, id)) {
+            null -> Taken.Not(if (PackLayouts.replaces(id)) "does not read" else "not a keyboard of the app")
+            Answer.NoLibrary -> Taken.Not("the engine library is not loaded")
+            is Answer.Broken -> Taken.Not(a.why)
+            is Answer.Of -> when (val d = a.value) {
+                is LayoutDrawn.Done -> Taken.Yes(d)
+                is LayoutDrawn.Not -> Taken.Not(d.why.takeIf { it != LayoutDrawn.A_FRAGMENT })
             }
-            judge(id, layout, fragments, app(id))?.let { return Taken.Not(it) }
-            // a pack's board is of its own id whatever based-on= says
-            return KeyData.of(id, layout, fragments, KeyData.Mode.Pack, basedOn = null).let { Taken.Yes(it.layout, it.fragments, it.ignored) }
         }
 
         fun report(
             dir: File,
             files: List<String>,
-            app: (String) -> SceneLayout?,
-            appText: (String) -> String?,
             listed: List<Pair<String, PackLayouts.Converted>> = emptyList(),
         ): Report {
             val used = ArrayList<String>()
@@ -134,13 +127,13 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
                 }
                 if (c is PackLayouts.Converted.Not) unused += id to c.why
                 if (c != null) continue
-                when (val r = taken(dir, id, app, appText)) {
+                when (val r = taken(dir, id)) {
                     is Taken.Not -> r.why?.let { unused += id to it }
                     is Taken.Yes -> {
                         used += id
-                        commits += commits(r.layout, emptyMap())
-                        ignored += r.ignored
-                        r.fragments.filterKeys { read(dir, it) != null }.forEach { (src, f) -> included[src] = f }
+                        commits += commits(r.drawn.layout, emptyMap())
+                        ignored += r.drawn.ignored
+                        r.drawn.fragments.filterKeys { read(dir, it) != null }.forEach { (src, f) -> included[src] = f }
                     }
                 }
             }
@@ -155,7 +148,7 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
 
         private fun includes(file: File): List<String> {
             val text = file.takeIf { it.isFile && it.length() <= ThemeAssetLimits.MAX_LAYOUT_BYTES }?.readText()?.removePrefix(BOM) ?: return emptyList()
-            return (LayoutReader.layout(text) as? Parsed.Ok)?.value?.parts?.filterIsInstance<Include>()?.map { it.src }.orEmpty()
+            return (SceneFiles.layoutRead(text).orNull() as? Parsed.Ok)?.value?.parts?.filterIsInstance<Include>()?.map { it.src }.orEmpty()
         }
     }
 }

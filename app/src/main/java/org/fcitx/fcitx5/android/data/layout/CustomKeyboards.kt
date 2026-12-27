@@ -7,11 +7,12 @@ package org.fcitx.fcitx5.android.data.layout
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutChoices
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
-import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import timber.log.Timber
 import java.io.File
@@ -20,11 +21,11 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * The user's layouts as keyboards: each read from its file, held to [CustomLayoutChoices], cached by mtime and size so a
+ * The user's layouts as keyboards: each as its file reads ([CustomLayouts.read]), kept by mtime and size so a
  * replaced file is reread ([CustomChoice.stamp]). Asked on the main and fcitx threads: one stat a call when unchanged.
  */
 object CustomKeyboards {
-    private class Kept(val modified: Long, val size: Long, val choice: CustomChoice?, val problems: List<LayoutCheck.Finding>)
+    private class Kept(val read: CustomLayouts.Read, val choice: CustomChoice?, val problems: List<LayoutCheck.Finding>)
 
     private val kept = HashMap<String, Kept>()
 
@@ -49,33 +50,32 @@ object CustomKeyboards {
     private val lister by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, LISTER).apply { isDaemon = true } } }
 
     /** Its `min-app=`s (a dev build: any). */
-    private val appVersion: String get() = LayoutImport.appVersion(ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME))
+    val appVersion: String get() = LayoutImport.appVersion(ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME))
 
-    /** [layout] as it would be chosen once saved: an import asks it before the file is there. */
-    fun choiceOf(layout: Layout): CustomChoice = CustomLayoutChoices.of(layout, CustomLayouts.sources, appVersion, "").choice
-
-    /** [CustomChoice.drawn] false where refused; null where there is no such file or it does not read. */
-    @Synchronized
-    fun choice(id: String): CustomChoice? {
-        val file = fileOf(id) ?: return null
-        val modified = file.lastModified()
-        val size = file.length()
-        if (!file.isFile) {
-            kept.remove(id)
-            return null
-        }
-        return kept(id, file, modified, size).choice
-    }
+    /** [CustomChoice.drawn] false where refused; null where there is no such file, it does not read or the engine did not load. */
+    fun choice(id: String): CustomChoice? = kept(id)?.choice
 
     /** As last read; empty where drawn or unreadable. */
+    fun problems(id: String): List<LayoutCheck.Finding> = kept(id)?.problems.orEmpty()
+
+    /** By table, those of its keys [id] lacks, for 用在… to say; none where it is no layout for letters or not drawn. */
+    fun tableLacks(id: String): Map<String, String> = (kept(id)?.read?.drawn as? LayoutDrawn.Done)?.tables.orEmpty()
+
+    /** As it was chosen by its file at [stamp], for its keyboard; null where that is gone or replaced since. */
+    fun drawn(id: String, stamp: String): Answer<LayoutDrawn>? =
+        kept(id)?.takeIf { it.choice?.stamp == stamp }?.read?.drawn?.let { Answer.Of(it) }
+
     @Synchronized
-    fun problems(id: String): List<LayoutCheck.Finding> {
-        val file = fileOf(id)?.takeIf { it.isFile } ?: return emptyList()
-        return kept(id, file, file.lastModified(), file.length()).problems
+    private fun kept(id: String): Kept? {
+        val read = fileOf(id)?.let(CustomLayouts::read) ?: return null.also { kept.remove(id) }
+        return kept[id]?.takeIf { it.read === read } ?: make(id, read).also { kept[id] = it }
     }
 
-    private fun kept(id: String, file: File, modified: Long, size: Long): Kept =
-        kept[id]?.takeIf { it.modified == modified && it.size == size } ?: read(id, file, modified, size).also { kept[id] = it }
+    private fun make(id: String, read: CustomLayouts.Read): Kept {
+        val not = read.drawn as? LayoutDrawn.Not
+        if (not != null) Timber.w("layout %s not drawn: %s", id, not)
+        return Kept(read, read.drawn?.let { CustomLayoutChoices.of(it, "${read.modified}-${read.size}") }, not?.findings.orEmpty())
+    }
 
     /** Reads each new or changed file (thumbnail made, checked): off the main thread where many. */
     fun all(): List<CustomChoice> = CustomLayouts.list(dir()).mapNotNull { choice(it.id) }
@@ -112,23 +112,6 @@ object CustomKeyboards {
         lister.submit {}.get(LISTED_WAIT_S, TimeUnit.SECONDS)
     }
 
-    /**
-     * Why it is not drawn as its file was at [stamp]: another id, family or base than chosen by (the file replaced in
-     * between), or [LayoutCheck.loaded]'s finding; null where drawn.
-     */
-    fun refusal(id: String, stamp: String, layout: Layout): String? {
-        if (layout.id != id) return "its id is ${layout.id}, its file's $id"
-        val chosen = choice(id) ?: return "its file does not read"
-        if (chosen.stamp != stamp) return "its file changed since: ${chosen.stamp}, not $stamp"
-        val base = baseOf(layout)
-        if (layout.family != chosen.family || base != chosen.basedOn) return "a ${layout.family} on $base, chosen as a ${chosen.family} on ${chosen.basedOn}"
-        val problems = runCatching { LayoutCheck.loaded(layout, CustomLayouts.sources, appVersion) }.getOrElse { return it.toString() }
-        return problems.takeIf { it.isNotEmpty() }?.joinToString { "${it.key} ${it.args} (line ${it.line})" }
-    }
-
-    /** Of its own family ([LayoutCheck.baseId]). */
-    fun baseOf(layout: Layout): String? = LayoutCheck.baseId(layout, CustomLayouts.sources)
-
     /** Null where there is none or it does not read. */
     fun text(id: String): String? = fileOf(id)?.takeIf { it.isFile }?.let(CustomLayouts::text)
 
@@ -136,20 +119,11 @@ object CustomKeyboards {
     private fun fileOf(id: String): File? =
         id.takeIf(CustomLayoutFiles::validId)?.let { File(dir(), CustomLayoutFiles.fileName(it)) }
 
-    private fun read(id: String, file: File, modified: Long, size: Long): Kept {
-        val none = Kept(modified, size, null, emptyList())
-        val layout = CustomLayouts.text(file)?.let { t -> runCatching { LayoutImport.layout(t) }.getOrNull() }?.takeIf { it.id == id }
-            ?: return none.also { Timber.w("layout %s does not read", id) }
-        val read = runCatching { CustomLayoutChoices.of(layout, CustomLayouts.sources, appVersion, "$modified-$size") }
-            .onFailure { Timber.w(it, "layout %s not taken", id) }.getOrNull() ?: return none
-        if (read.problems.isNotEmpty()) Timber.w("layout %s not drawn: %s", id, read.problems.joinToString { "${it.key} ${it.args}" })
-        return Kept(modified, size, read.choice, read.problems)
-    }
-
     /** Reread next asked (a test; a layout deleted). */
     @Synchronized
     fun forget(id: String? = null) {
         if (id == null) kept.clear() else kept.remove(id)
+        CustomLayouts.forgetRead(id?.let { File(dir(), CustomLayoutFiles.fileName(it)) })
     }
 
     private const val LISTED_WAIT_S = 10L

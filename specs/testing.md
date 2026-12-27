@@ -751,9 +751,9 @@ The `.layout` format and its check are keyboard-scene's, held by its tests: `Lay
 `LayoutWriterTest`, `LayoutCheckTest` (every finding's key, by `LayoutCheck.KEYS`, said by the app's strings and the
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
-`LayoutImportTest` (an import, its warnings and refusals),
-`CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `KeyShortcutPagesTest`;
-engine-binding's, on the Rust rules: `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `RenamedKeysTest`, `LayoutCheckHeightsTest` (the check's heights are the keyboard's), `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
+`CustomLayoutFilesTest`, `KeyShortcutPagesTest`;
+engine-binding's, on the Rust rules: `LayoutImportTest` (an import, its warnings and refusals), `RestorableLayoutsTest`,
+`CustomLayoutChoicesTest`, `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `RenamedKeysTest`, `LayoutCheckHeightsTest` (the check's heights are the keyboard's), `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.

@@ -454,7 +454,7 @@ class TextKeyboard(
     init {
         // hidden until an input method says it types on it: shown, every A row had an 11th key at a cold start
         showSemicolonKey()
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, board))
+        drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, board))
     }
 }
 

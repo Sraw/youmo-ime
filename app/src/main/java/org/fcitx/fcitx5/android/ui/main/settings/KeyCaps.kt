@@ -48,7 +48,6 @@ import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
-import org.fcitx.fcitx5.android.scene.keys.DefaultMarks
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
@@ -138,7 +137,7 @@ object KeyCaps {
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
     fun resolver(ctx: Context, layout: String): RustKeyResolver? = SceneLayouts.board(ctx, layout)?.let {
-        SceneBoard.resolver(it, KeyboardVariant(DefaultMarks.variantOf(it.layout, it.fallback).form, nineLetters(), semicolon = true))
+        SceneBoard.resolver(it, KeyboardVariant(it.form, nineLetters(), semicolon = true))
     }
 
     fun nineLetters(): Map<Char, String> = KeyListsCache.nineLettersOf(AppPrefs.getInstance().keyboard.t9Letters.getValue())
@@ -151,9 +150,7 @@ object KeyCaps {
 
     // built-in boards' row counts do not depend on size; once a turn, not per cap
     private fun rowsOf(ctx: Context, layout: String): Double = thisTurn(listOf(ROWS, layout)) {
-        SceneLayouts.board(ctx, layout)?.let {
-            KeyboardHeightCap.rowUnits(it.layout, it.fragments, Env(1.0, 1.0, ctx.resources.displayMetrics.density.toDouble()))
-        } ?: KeyboardHeightCap.DEFAULT_ROWS
+        SceneLayouts.board(ctx, layout)?.rowUnits(Env(1.0, 1.0, ctx.resources.displayMetrics.density.toDouble())) ?: KeyboardHeightCap.DEFAULT_ROWS
     }
 
     // upright whatever way the page is turned, as the page's notes have it

@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
+import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.theme.BuiltinPacks
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
@@ -90,6 +91,7 @@ class InterfaceCostsTest {
         assumeNotNull(InstrumentationRegistry.getArguments().getString("costs"))
         // first what only a new process shows
         customLayout()
+        restoredLayouts()
         emoji()
         packs()
         host()
@@ -104,6 +106,21 @@ class InterfaceCostsTest {
         Log.i(TAG, "done")
     }
 
+    /** A backup's 20 layouts of 26 keys put back, off the main thread as a restore does: the process's first, then again. */
+    private fun restoredLayouts() {
+        val from = File(app.cacheDir, "costs-backup").apply { deleteRecursively(); mkdirs() }
+        val to = File(app.cacheDir, "costs-restored")
+        val text = BuiltInLayouts(app).text("qwerty")!!
+        for (i in 1..RESTORED) File(from, "costs-$i.xml").writeText(text.replaceFirst("id=\"qwerty\"", "id=\"costs-$i\" based-on=\"qwerty\""))
+        fun once(): Long {
+            to.deleteRecursively()
+            return ns { check(CustomLayouts.restore(from, to, null).isEmpty()) }
+        }
+        told("layouts.restore first", listOf(once()))
+        told("layouts.restore", List(RESTORES) { once() })
+        listOf(from, to).forEach { it.deleteRecursively() }
+    }
+
     private fun customLayout() {
         val dir = File(app.cacheDir, "costs-layouts").apply { deleteRecursively(); mkdirs() }
         val text = BuiltInLayouts(app).text("qwerty")!!.replaceFirst("id=\"qwerty\"", "id=\"costs\" based-on=\"qwerty\"")
@@ -113,7 +130,7 @@ class InterfaceCostsTest {
         onMain {
             var stamp = ""
             told("layout.choice", listOf(ns { stamp = CustomKeyboards.choice("costs")!!.also { check(it.drawn) }.stamp }))
-            told("layout.scene", listOf(ns { checkNotNull(SceneLayouts.custom(app, "costs", stamp)) }))
+            told("layout.scene", listOf(ns { checkNotNull(SceneLayouts.custom("costs", stamp)) }))
         }
         CustomKeyboards.dir = was
         dir.deleteRecursively()
@@ -269,5 +286,7 @@ class InterfaceCostsTest {
         const val KEYS = 100
         const val CELLS = 200
         const val CHECKED_WAIT_NS = 30_000_000_000L
+        const val RESTORED = 20
+        const val RESTORES = 5
     }
 }

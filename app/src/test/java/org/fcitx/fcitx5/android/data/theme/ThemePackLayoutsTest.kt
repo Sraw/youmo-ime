@@ -4,17 +4,22 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardVariants
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardLabels
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
@@ -26,7 +31,6 @@ import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant.Form
 import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
 import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.theme.BlankKeys
@@ -44,11 +48,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.security.MessageDigest
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /** Since 0.6.1 only boards the user does not pick among their own are drawn from the pack; its `qwerty`… become user layouts. */
 @RunWith(RobolectricTestRunner::class)
@@ -182,9 +181,9 @@ class ThemePackLayoutsTest {
         // based-on="k18" makes it no 18 keys
         val k14 = builtIn.text("k14")!!.replaceFirst("<keyboard ", "<keyboard based-on=\"k18\" ")
         val made = ThemeLayoutsToList.convert(packLayouts(mapOf("k14.xml" to k14)), "mine", null).single().second as PackLayouts.Converted.Done
-        val layout = (LayoutReader.layout(made.text) as Parsed.Ok).value
+        val layout = (SceneFiles.layoutRead(made.text).orNull() as Parsed.Ok).value
         assertEquals("k14", layout.basedOn)
-        assertEquals(Form.Grouped14, KeyboardVariants.of(layout, InputMethodCatalog.PINYIN, EngineState.shuangpinScheme, shape = "k14").form)
+        assertEquals(Form.Grouped14, (CustomLayouts.drawn(layout.id, made.text).orNull() as LayoutDrawn.Done).form)
     }
 
     private fun packLayouts(layouts: Map<String, String>): File = File(appContext.cacheDir, "pack-layouts").apply {
@@ -260,7 +259,7 @@ class ThemePackLayoutsTest {
         assertTrue(text, text.contains(appContext.resources.getQuantityString(R.plurals.theme_pack_layouts_listed, 2, 2, report.listed.joinToString(appContext.getString(R.string.list_separator)))))
         // what its keys write for a swipe is not typed, nor counted
         assertEquals(0, report.listedCommits)
-        val made = PackLayouts.convert("薄荷", null, "qwerty", qwerty, emptyMap(), CustomLayouts.sources, "0.6.1") as PackLayouts.Converted.Done
+        val made = SceneFiles.packConvert("薄荷", null, "qwerty", qwerty, emptyMap(), "0.6.1").orNull() as PackLayouts.Converted.Done
         assertEquals(listOf(LayoutCheck.Finding(0, "gestures", listOf("3"))), made.problems.filter { it.key == "gestures" })
         assertTrue(opened("none", mapOf("zhuyin.xml" to zhuyin())).staged.layoutReport.listed.isEmpty())
         // one lacking keys: listed as a user's own would be, what it lacks said
@@ -322,16 +321,13 @@ class ThemePackLayoutsTest {
 
     @Test
     fun aLayoutMissingWhatItsKeyboardNeedsOrOfAnotherIdIsTheApps() {
-        val app = SceneLayouts.builtIn(appContext, "qwerty")!!
-        fun judged(text: String) = ThemePackLayouts.judge("qwerty", (LayoutReader.layout(text) as Parsed.Ok).value, app.fragments, app)
-        assertNull(judged(qwerty()))
-        assertEquals("its id is k14", judged(qwerty().replace("id=\"qwerty\"", "id=\"k14\"")))
-        assertEquals("it has no key [backspace]", judged(qwerty().replace("role=\"backspace\" ", "")))
-        val nine = SceneLayouts.builtIn(appContext, "nine")!!
-        val noFive = builtIn.text("nine")!!.replace("id=\"5\"", "id=\"five\"")
-        assertEquals("it has no key [5]", ThemePackLayouts.judge("nine", (LayoutReader.layout(noFive) as Parsed.Ok).value, nine.fragments, nine))
-        val noSide = builtIn.text("nine")!!.replace("kind=\"nine-side\"", "kind=\"symbol-grid\"")
-        assertTrue(ThemePackLayouts.judge("nine", (LayoutReader.layout(noSide) as Parsed.Ok).value, nine.fragments, nine)!!.startsWith("it has no slot"))
+        fun refused(id: String, text: String) =
+            (ThemePackLayouts.drawn(packLayouts(mapOf("$id.xml" to text)), id)!!.orNull() as? LayoutDrawn.Not)?.why
+        assertNull(refused("zhuyin", zhuyin()))
+        assertEquals("its id is k14", refused("zhuyin", zhuyin().replace("id=\"zhuyin\"", "id=\"k14\"")))
+        assertEquals("it has no key [backspace]", refused("zhuyin", zhuyin().replace("role=\"backspace\" ", "")))
+        assertEquals("it has no key [5]", refused("wide-pad", builtIn.text("wide-pad")!!.replace("id=\"5\"", "id=\"five\"")))
+        assertTrue(refused("stroke", builtIn.text("stroke")!!.replace("kind=\"nine-side\"", "kind=\"symbol-grid\""))!!.startsWith("it has no slot"))
         inUse("mine", mapOf("zhuyin.xml" to zhuyin().replace("role=\"backspace\" ", "")))
         assertSame(SceneLayouts.builtIn(appContext, "zhuyin"), SceneLayouts.of(appContext, "zhuyin"))
     }

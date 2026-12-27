@@ -6,9 +6,12 @@ package org.fcitx.fcitx5.android.ui.main.settings.layout
 
 import android.content.Context
 import android.content.res.Configuration
+import java.util.Locale
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
+import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.Assert.assertEquals
@@ -19,7 +22,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.Locale
 
 /** Every finding the check makes has its string. */
 @RunWith(RobolectricTestRunner::class)
@@ -85,7 +87,7 @@ class LayoutTextsTest {
     // replacing one an input method cannot type on now: said under the line of what it replaces
     @Test
     fun aReplacementSaysWhatGoesBack() {
-        val layout = LayoutImport.layout(BuiltInLayouts(appContext).text("k18")!!.replaceFirst("id=\"k18\"", "id=\"mine\" based-on=\"k18\""))!!
+        val layout = (SceneFiles.layoutRead(BuiltInLayouts(appContext).text("k18")!!.replaceFirst("id=\"k18\"", "id=\"mine\" based-on=\"k18\"")).orNull() as Parsed.Ok).value
         val report = LayoutCheck.Report(emptyList(), emptyList(), "grouped", listOf("pinyin"), emptyList(), emptyList(), "0.6.1")
         val ok = LayoutImport.Verdict.Ok(layout, report, LayoutImport.Installed("mine", "我的", null), emptyList(), 0)
         val back = zh().getString(R.string.layout_import_goes_back, "双拼", zh().getString(R.string.layout_goes_back, "双拼", "18 键"))

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
 import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.NodeFacts
 import org.fcitx.fcitx5.android.scene.layout.Fragment
@@ -39,6 +40,9 @@ sealed interface Answer<out T> {
 
 /** A layout with all the keyboard asks of it, read once. */
 sealed interface LayoutDrawn {
+    /** As it is drawn, or a refused one of the user's would be; null where it does not read. */
+    val shown: Done?
+
     /** [layout] and [fragments] with their keys' data, [texts] the two as files again; the rest as the app's `SceneLayout` has them. */
     class Done(
         val layout: Layout,
@@ -52,7 +56,9 @@ sealed interface LayoutDrawn {
         val typed: String,
         val tables: Map<String, String>,
         val texts: Texts,
-    ) : LayoutDrawn
+    ) : LayoutDrawn {
+        override val shown: Done get() = this
+    }
 
     class Texts(val layout: String, val fragments: Map<String, String>)
 
@@ -62,12 +68,18 @@ sealed interface LayoutDrawn {
         val problems: List<String>,
         val findings: List<LayoutCheck.Finding>,
         val fallback: String?,
-        /** A user's that reads. */
-        val refused: Refused?,
-    ) : LayoutDrawn
+        /** A user's that reads: its list shows and previews it all the same. A fragment it lacks is not in it. */
+        val refused: Done?,
+    ) : LayoutDrawn {
+        override val shown: Done? get() = refused
 
-    /** What the list of a user's layouts tells of one all the same: its name, family and keys' groups. [typed] as [Done]'s. */
-    class Refused(val layout: Layout, val fragments: Map<String, Fragment>, val typed: String)
+        override fun toString(): String = "$why $problems $findings"
+    }
+
+    companion object {
+        /** [Not.why] of a pack's file that is a fragment (files_door.rs's `A_FRAGMENT`). */
+        const val A_FRAGMENT = "a fragment"
+    }
 }
 
 /** An older theme's json. */
@@ -95,6 +107,9 @@ class ThemeSource(val text: String, val dark: Boolean, val system: SystemColors)
  */
 object SceneFiles {
     enum class From { PACK, OWN, APP }
+
+    /** Whether the library loaded: the same for the process's life. */
+    val loaded: Boolean get() = TouchLibrary.loaded
 
     fun layoutRead(text: String): Answer<Parsed<Layout>> = asked(LAYOUT_READ, { text(text) }) { parsed { layout() } }
 
@@ -127,14 +142,14 @@ object SceneFiles {
             },
         ) { drawn() }
 
-    /** Its rows' heights in [env] (`SceneEnvJson`); null where it does not expand. */
-    fun layoutRows(texts: LayoutDrawn.Texts, env: String): Answer<List<Double>?> =
+    /** Its rows' heights in [env]; null where it does not expand. */
+    fun layoutRows(texts: LayoutDrawn.Texts, env: Env): Answer<List<Double>?> =
         asked(
             LAYOUT_ROWS,
             {
                 text(texts.layout)
                 texts(texts.fragments)
-                text(env)
+                text(SceneEnvJson.write(env))
             },
         ) { opt { list { number() } } }
 

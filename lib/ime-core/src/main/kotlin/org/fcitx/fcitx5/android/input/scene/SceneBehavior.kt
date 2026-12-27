@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.scene
 
 import org.fcitx.fcitx5.android.core.CoreLog
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 
 /** A layout action (LayoutReader's ACTION_PATTERNS) as what it does; [Placeholder]s map by the keyboard's own table. */
@@ -40,6 +39,11 @@ sealed interface SceneAction {
     data class Group(val letters: String) : SceneAction
 
     companion object {
+        private const val HEX = 16
+        private const val MAX_CODE_POINT = 0x10FFFF
+        private val SURROGATES = 0xD800..0xDFFF
+        private val CODE_LENGTH = 6..8
+
         private val NAMED = Regex("([a-z-]+):(.*)")
 
         /** Null for anything outside the vocabulary (logged: the reader lets none through). */
@@ -56,13 +60,17 @@ sealed interface SceneAction {
             return named(raw, kind, arg).also { if (it == null) CoreLog.e("scene action: \"$raw\" is none the app has") }
         }
 
+        // U+ and four to six capital hex digits, a scalar value, as the reader takes it
+        private fun codePoint(arg: String): Int? = arg.takeIf { it.startsWith("U+") && it.length in CODE_LENGTH }
+            ?.substring(2)?.takeIf { d -> d.all { it in '0'..'9' || it in 'A'..'F' } }?.toInt(HEX)
+            ?.takeIf { it <= MAX_CODE_POINT && it !in SURROGATES }
+
         private fun named(raw: String, kind: String, arg: String): SceneAction? = when (kind) {
             "sym" -> Sym(arg)
             "layout" -> arg.ifEmpty { null }?.let(::Layout)
             "picker" -> Picker(arg.ifEmpty { null })
             "commit" -> Commit(arg)
-            // a scalar value: U+10FFFF at most, no surrogate (the reader's own test)
-            "code" -> LayoutReader.codePoint(raw)?.let(::Code)
+            "code" -> codePoint(arg)?.let(::Code)
             "keypad" -> arg.toIntOrNull()?.takeIf { it in 0..9 }?.let(::Keypad)
             "caps" -> if (arg == "lock") Caps(true) else null
             "shortcut" -> Shortcut(arg)

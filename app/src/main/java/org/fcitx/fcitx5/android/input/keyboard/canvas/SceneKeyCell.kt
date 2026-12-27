@@ -210,7 +210,7 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
             .let { if (b.floating != null || b.split) it.copy(floating = b.floating ?: it.floating, split = b.split, density = it.density * b.resize) else it }
         val measurer = this.measurer
         val scene = boards.lastOrNull { it.theme === t && it.layout === layout && it.measurer === measurer && it.env == env }?.scene
-            ?: when (val s = RustScenes.build(t, layout.layout, layout.fragments, env, measurer, SceneThemes.packOf(theme))) {
+            ?: when (val s = RustScenes.build(t, layout.texts, env, measurer, SceneThemes.packOf(theme))) {
                 is Parsed.Ok -> s.value.also {
                     boardsMade++
                     boards.addLast(OnBoard(t, layout, measurer, env, it))

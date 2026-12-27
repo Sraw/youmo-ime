@@ -50,21 +50,20 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
+import org.fcitx.fcitx5.android.engine.rs.ThemeSource
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardLabels
 import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
+import org.fcitx.fcitx5.android.input.layout.CustomLayoutChoices
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
-import org.fcitx.fcitx5.android.scene.layout.KeyData
-import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.TableKeys
+import org.fcitx.fcitx5.android.scene.theme.ThemeWriter
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.settings.exportTo
@@ -217,18 +216,19 @@ class LayoutListFragment : Fragment() {
         val chosen = prefs.imKeyboards()
         val offered = prefs.offeredLayouts(chosen)
         val scheme = EngineState.shuangpinScheme
-        val own = CustomLayouts.list(context = ctx).map { e ->
-            val scene = e.layout?.let { scene(ctx, e.id, it, e.fragments) }
+        val own = CustomLayouts.list().map { e ->
+            // as the keyboard draws it, or would one refused
+            val scene = e.shown?.let { SceneLayout(e.id, it, users = true) }
             val panel = PanelLayouts.listedUnder(e.family, e.id, panels)
             val used = panel != null && panels[panel] == e.id
-            val unread = panel != null && used && PanelLayouts.unread(panel, e.id, CustomKeyboards.choice(e.id))
+            val unread = panel != null && used && !e.noLibrary && PanelLayouts.unread(panel, e.id, CustomKeyboards.choice(e.id))
             val usedBy = offered.usedBy(chosen, e.id, e.layout?.let { CustomKeyboards.choice(e.id) }, scheme)
             Item.Card(e.id, e.name, e, scene, e.cells, usedBy, panel, used, unread)
         }
         // the app's: where none is chosen, or the chosen one is no card of it (file gone, another family now): said so
         fun builtIn(id: String): Item.Card? {
             val scene = SceneLayouts.parseBuiltIn(ctx, id) ?: return null
-            val cells = runCatching { LayoutThumbnail.cells(scene.layout, scene.fragments) }.getOrDefault(emptyList())
+            val cells = SceneFiles.layoutCells(scene.texts.layout).orNull().orEmpty()
             val panel = PanelLayouts.Panel.of(scene.layout.family)
             val missing = panel != null && PanelLayouts.missing(panel, panels, own.associate { it.id to it.panel })
             val used = panel != null && (panels[panel].isNullOrEmpty() || missing)
@@ -249,21 +249,6 @@ class LayoutListFragment : Fragment() {
         return out
     }
 
-    // as the keyboard will draw it. Made on IO with [context] given, never the fragment's, which may be gone (requireContext threw)
-    private fun scene(context: Context, id: String, layout: Layout, fragments: Map<String, org.fcitx.fcitx5.android.scene.layout.Fragment>): SceneLayout {
-        val basedOn = layout.basedOn
-        val fallback = runCatching { CustomKeyboards.baseOf(layout) }.getOrNull() ?: id
-        val held = runCatching { KeyData.of(id, layout, fragments, KeyData.Mode.Own, basedOn, shape = fallback) }.getOrNull()
-        // read anew, not through the keyboards' main-thread cache: this runs on IO
-        val ctx = context.applicationContext
-        val app: (String) -> SceneLayout? = { b -> SceneLayouts.parseBuiltIn(ctx, b) }
-        return if (held != null) {
-            SceneLayout(id, held.layout, held.fragments, basedOn ?: id, app, fallback)
-        } else {
-            SceneLayout(id, layout, fragments, basedOn ?: id, app, fallback)
-        }
-    }
-
     private fun addLayout() {
         val ctx = requireContext()
         LayoutAddMenu.show(ctx) { importLauncher.launch("*/*") }
@@ -276,13 +261,15 @@ class LayoutListFragment : Fragment() {
         val ctx = requireContext()
         // made here, SceneThemes keeps its own on the main thread
         val active = ThemeManager.activeTheme
-        val sceneTheme = SceneThemes.of(active, ThemeManager.shownLook(active))
+        val sceneTheme = SceneThemes.packOf(active)?.first ?: SceneThemes.of(active, ThemeManager.shownLook(active))
         lifecycleScope.withLoadingDialog(ctx) {
             // any failure is said, never a crash: the provider (IOException, SecurityException) or a file made to throw the reader
             val opened = runCatching {
                 withContext(Dispatchers.IO) {
+                    // a theme that cannot be written draws no keyboard either: no blank keys to tell of
+                    val theme = sceneTheme?.let { t -> runCatching { ThemeSource(ThemeWriter.write(t), t.dark, t.systemColors) }.getOrNull() }
                     ctx.contentResolver.openInputStreamOrThrow(uri).use {
-                        CustomLayouts.open(it, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), sceneTheme)
+                        CustomLayouts.open(it, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), theme)
                     }
                 }
             }.getOrElse { e ->
@@ -296,19 +283,18 @@ class LayoutListFragment : Fragment() {
             when (opened) {
                 CustomLayouts.Opened.TooBig -> own(ctx.importErrorDialog(R.string.layout_import_too_big))
                 CustomLayouts.Opened.NotText -> own(ctx.importErrorDialog(R.string.layout_import_not_text))
+                CustomLayouts.Opened.NoEngine -> own(ctx.importErrorDialog(R.string.engine_unavailable_here))
                 is CustomLayouts.Opened.Judged -> when (val v = opened.verdict) {
                     is LayoutImport.Verdict.Refused -> dialog(ctx, ctx.getString(R.string.layout_import_refused), LayoutTexts.refused(ctx, v), null)
                         .setPositiveButton(android.R.string.ok, null).owned()
                     is LayoutImport.Verdict.TooMany -> own(ctx.importErrorDialog(R.string.layout_import_too_many, v.max))
                     is LayoutImport.Verdict.Ok -> {
-                        // fragments read and key data held off the main thread
-                        val layout = v.layout
-                        val preview = withContext(Dispatchers.IO) {
-                            runCatching { CustomLayouts.fragments(layout, ctx)?.let { scene(ctx, layout.id, layout, it) } }.getOrNull()
-                        }
+                        val id = v.layout.id
+                        val preview = opened.drawn?.shown?.let { SceneLayout(id, it, users = true) }
                         // input methods on the one it replaces that cannot type on it: said here, sent back once saved
-                        val back = if (v.replaces == null) emptyMap() else withContext(Dispatchers.IO) {
-                            RustImKeyboards.afterReplace(AppPrefs.getInstance().keyboard.imKeyboards(), layout.id, CustomKeyboards.choiceOf(layout), EngineState.shuangpinScheme)
+                        val choice = opened.drawn?.takeIf { v.replaces != null }?.let { CustomLayoutChoices.of(it, "") }
+                        val back = if (choice == null) emptyMap() else withContext(Dispatchers.IO) {
+                            RustImKeyboards.afterReplace(AppPrefs.getInstance().keyboard.imKeyboards(), id, choice, EngineState.shuangpinScheme)
                         }
                         confirm(ctx, opened.text, v, preview, back)
                     }
@@ -480,8 +466,9 @@ class LayoutListFragment : Fragment() {
     }
 
     private fun sayTablesRefused(list: ListView, layout: CustomChoice) {
+        val tables = CustomKeyboards.tableLacks(layout.id)
         for (table in InputMethodCatalog.TABLES.keys) {
-            val lacks = ImKeyboards.tableLacks(table, layout)
+            val lacks = tables[table].orEmpty()
             if (lacks.isNotEmpty()) list.addFooterView(refusedRow(list, table, lacks), null, false)
         }
     }
@@ -490,14 +477,14 @@ class LayoutListFragment : Fragment() {
     private fun refusedRow(list: ListView, table: String, lacks: String): View =
         (layoutInflater.inflate(android.R.layout.simple_list_item_multiple_choice, list, false) as TextView).apply {
             val ctx = list.context
-            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, table), ctx.getString(R.string.layout_use_table_lacks, TableKeys.said(lacks)))
+            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, table), ctx.getString(R.string.layout_use_table_lacks, LayoutTexts.keysSaid(lacks)))
             isEnabled = false
         }
 
     private fun actions(card: Item.Card) {
         val entry = card.entry ?: return
         val ctx = requireContext()
-        val items = if (entry.layout == null) {
+        val items = if (entry.layout == null && !entry.noLibrary) {
             arrayOf(ctx.getString(R.string.theme_info), ctx.getString(R.string.delete))
         } else {
             arrayOf(ctx.getString(R.string.theme_info), ctx.getString(R.string.export), ctx.getString(R.string.delete))
@@ -521,6 +508,10 @@ class LayoutListFragment : Fragment() {
     internal fun info(entry: CustomLayouts.Entry, card: Item.Card? = null) {
         val ctx = requireContext()
         val layout = entry.layout
+        if (entry.noLibrary) {
+            dialog(ctx, entry.id, ctx.getString(R.string.engine_unavailable_here), null).setPositiveButton(android.R.string.ok, null).owned()
+            return
+        }
         if (layout == null) {
             val holds = AppPrefs.getInstance().migration.unmovedGestures() != null && CustomLayouts.holdsBack(entry.file)
             dialog(ctx, entry.id, ctx.getString(if (holds) R.string.layout_info_unreadable_holds else R.string.layout_info_unreadable), null).setPositiveButton(android.R.string.ok, null).owned()
@@ -530,7 +521,7 @@ class LayoutListFragment : Fragment() {
             // as taken (import or restore): the text read again (the list keeps none)
             val report = withContext(Dispatchers.IO) {
                 CustomLayouts.text(entry.file)?.let { text ->
-                    runCatching { LayoutCheck.check(text, CustomLayouts.sources, LayoutImport.appVersion(null), strict = false) }.getOrNull()
+                    SceneFiles.layoutCheck(text, LayoutImport.appVersion(null), strict = false).orNull()
                 }
             }
             dialog(ctx, entry.name, LayoutTexts.info(ctx, layout, report), card?.scene).setPositiveButton(android.R.string.ok, null).owned()
@@ -695,7 +686,7 @@ class LayoutListFragment : Fragment() {
                     // the theme's look over the layout's keys; none of the theme's own marks
                     dynamicIcon.visibility = View.GONE
                     keys.background = ThemeThumbnailKeys(ThemeManager.shownLook(theme), ctx.resources.displayMetrics.density, ctx.dp(THUMBNAIL_BAR_DP).toFloat(), item.cells)
-                    name.text = if (item.entry != null && item.entry.layout == null) ctx.getString(R.string.layout_unreadable, item.name) else item.name
+                    name.text = if (item.entry != null && item.entry.layout == null && !item.entry.noLibrary) ctx.getString(R.string.layout_unreadable, item.name) else item.name
                     holder.usedBy?.text = usedBy(ctx, item)
                     root.setOnClickListener { select(item) }
                     root.setOnLongClickListener {

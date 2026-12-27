@@ -626,9 +626,10 @@ function itself 7–300 ns.
   it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
   `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
-  `ask` of a question's number, its arguments' bytes and a file's; the app does not call it yet): a layout read, checked, made ready to draw
+  `ask` of a question's number, its arguments' bytes and a file's; the app asks those of layouts, not yet those of themes and
+  looks): a layout read, checked, made ready to draw
   (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`; a user's that is
-  refused with what the list of layouts still tells of it), its rows and its
+  refused as it would be drawn, which the list of layouts shows), its rows and its
   thumbnail; a pack's layouts converted; a theme read, asked for its later builds and for the keys it leaves blank; 3.0's
   json read, written, an older one raised to it, and its theme as XML; an icon, a picture's header, a sound. The values
   cross as `files_bytes`' little-endian bytes, read into the Kotlin classes (`LayoutBytes`, `ThemeBytes`), the

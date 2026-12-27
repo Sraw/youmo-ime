@@ -9,6 +9,8 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.scene.theme.RasterIcon
 import org.fcitx.fcitx5.android.scene.theme.SvgSubset
@@ -359,7 +361,7 @@ object ThemePackFiles {
         val warnings = read.warnings.map { it.toString() } +
             listOfNotNull(checks.lowContrast(ThemePackCheck.lowContrast(theme)), still?.let { checks.animatedStill() })
         val listed = ThemeLayoutsToList.staged(File(from, LAYOUTS), theme.name, theme.meta, LayoutImport.appVersion(checks.appVersion))
-        val report = ThemePackLayouts.report(File(from, LAYOUTS), layouts, { SceneLayouts.parseBuiltIn(appContext, it) }, BuiltInLayouts(appContext)::text, listed.listed)
+        val report = ThemePackLayouts.report(File(from, LAYOUTS), layouts, listed.listed)
             .listing(listed.replaced, listed.notFitting)
         return Staged(theme, source, from, present(from, files), layouts, report, warnings, files.preview?.let { File(from, it) })
     }
@@ -595,7 +597,7 @@ object ThemePackFiles {
     }
 
     /** Gives an old pack's qwerty the app's 分词 (once); not for non-UTF-8 files, whose other bytes would not round-trip. */
-    internal fun addSeparator(themes: File, dir: File, app: SceneLayout, appText: (String) -> String?): String? {
+    internal fun addSeparator(themes: File, dir: File): String? {
         val layouts = File(dir, LAYOUTS)
         val file = File(layouts, SEPARATED)
         if (!file.isFile) return "no $SEPARATED"
@@ -604,9 +606,15 @@ object ThemePackFiles {
         val text = bytes.decodeToString()
         if (!text.encodeToByteArray().contentEquals(bytes)) return "not UTF-8"
         val bom = if (text.startsWith(BOM)) BOM else ""
-        val rewrite = PackSeparator.addSeparator(text.removePrefix(BOM), { ThemePackLayouts.read(layouts, it) }, appText, app.layout, app.fragments)
-        if (rewrite is PackSeparator.Rewrite.Kept) return rewrite.why
-        val out = (bom + (rewrite as PackSeparator.Rewrite.Done).text).encodeToByteArray()
+        val rewrite = when (val a = SceneFiles.packSeparator(text, ThemePackLayouts.fragments(layouts))) {
+            is Answer.Of -> a.value
+            is Answer.Broken -> return a.why
+            Answer.NoLibrary -> return "the engine library is not loaded"
+        }
+        val out = when (rewrite) {
+            is PackSeparator.Rewrite.Kept -> return rewrite.why
+            is PackSeparator.Rewrite.Done -> bom + rewrite.text
+        }.encodeToByteArray()
         // the mark counted, as PackLayouts.readable counts it
         if (out.size > ThemeAssetLimits.MAX_LAYOUT_BYTES) return "over the limit rewritten"
         // not UUID's: SecureRandom made at a cold start for this alone

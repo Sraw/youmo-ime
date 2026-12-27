@@ -107,7 +107,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         fun rowUnits(keyboard: BaseKeyboard, look: ThemeLook): Double {
             val (layout, env) = keyboard.shownAs(look, keyboard.width.coerceAtLeast(1), keyboard.height.coerceAtLeast(1))
                 ?: return KeyboardHeightCap.DEFAULT_ROWS
-            return KeyboardHeightCap.rowUnits(layout.layout, layout.fragments, env)
+            return layout.rowUnits(env)
         }
     }
 

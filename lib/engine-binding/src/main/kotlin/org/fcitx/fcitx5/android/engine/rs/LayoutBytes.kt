@@ -141,23 +141,25 @@ internal fun FileIn.findings(): List<LayoutCheck.Finding> = list { LayoutCheck.F
 internal fun FileIn.report() = LayoutCheck.Report(findings(), findings(), textOpt(), texts(), texts(), texts(), text(), textMap())
 
 internal fun FileIn.drawn(): LayoutDrawn = if (tag() != 0) {
-    LayoutDrawn.Not(text(), texts(), findings(), textOpt(), opt { LayoutDrawn.Refused(layout(), fragments(), text()) })
+    LayoutDrawn.Not(text(), texts(), findings(), textOpt(), opt(::done))
 } else {
-    LayoutDrawn.Done(
-        layout = layout(),
-        fragments = fragments(),
-        base = text(),
-        fallback = text(),
-        nodes = list {
-            text() to NodeFacts(textOpt(), textOpt(), flag(), opt(::popup), textOpt(), textOpt(), int(), flag(), flag())
-        },
-        form = KeyboardVariant.Form.entries[tag()],
-        ignored = list { KeyData.Ignored(text(), int(), text(), text()) },
-        typed = text(),
-        tables = textMap(),
-        texts = LayoutDrawn.Texts(text(), textMap()),
-    )
+    done()
 }
+
+private fun FileIn.done() = LayoutDrawn.Done(
+    layout = layout(),
+    fragments = fragments(),
+    base = text(),
+    fallback = text(),
+    nodes = list {
+        text() to NodeFacts(textOpt(), textOpt(), flag(), opt(::popup), textOpt(), textOpt(), int(), flag(), flag())
+    },
+    form = KeyboardVariant.Form.entries[tag()],
+    ignored = list { KeyData.Ignored(text(), int(), text(), text()) },
+    typed = text(),
+    tables = textMap(),
+    texts = LayoutDrawn.Texts(text(), textMap()),
+)
 
 internal fun FileIn.converted(): PackLayouts.Converted = if (!flag()) {
     PackLayouts.Converted.Not(text())

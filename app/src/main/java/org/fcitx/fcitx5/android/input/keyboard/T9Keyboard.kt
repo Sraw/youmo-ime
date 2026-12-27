@@ -382,6 +382,6 @@ class T9Keyboard(
 
     // last: the scene reads the state above
     init {
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, LAYOUT))
+        drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, LAYOUT))
     }
 }

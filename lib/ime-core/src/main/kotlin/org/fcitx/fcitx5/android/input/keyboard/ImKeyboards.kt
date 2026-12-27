@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.fcitx.fcitx5.android.scene.layout.OnSplit
-import org.fcitx.fcitx5.android.scene.layout.TableKeys
 
 /**
  * An on-screen keyboard an input method is typed on. The app stores its own enums' names (PinyinKeyboard and
@@ -103,10 +102,6 @@ object ImKeyboards {
     }
 
     fun has14(scheme: ShuangpinScheme): Boolean = !scheme.types(';')
-
-    /** The keys of the table [im] a layout lacks, for 用在… to say; empty where it has them or is no layout for letters; in the board crate `table_lacks`. */
-    fun tableLacks(im: String, layout: CustomChoice): String =
-        if (layout.drawn && layout.family in TableKeys.FAMILIES) TableKeys.missing(im, layout.tableKeys) else ""
 
     /** What is drawn in a layout's place where it cannot be, or once deleted; full for none. */
     fun baseOf(layout: CustomChoice?): ImKeyboard = when (layout?.basedOn) {

@@ -4,6 +4,12 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import java.io.File
+import java.lang.management.ManagementFactory
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.IdentityHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneLayout
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneMeasurer
 import org.fcitx.fcitx5.android.engine.rs.ffi.SceneSize
@@ -36,6 +42,7 @@ import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutReader
+import org.fcitx.fcitx5.android.scene.layout.LayoutWriter
 import org.fcitx.fcitx5.android.scene.layout.OnSplit
 import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.layout.RowSplit
@@ -51,11 +58,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
-import java.io.File
-import java.lang.management.ManagementFactory
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.util.concurrent.atomic.AtomicInteger
 
 /** The Rust scene through the binding is the Kotlin SceneBuilder's, value for value: every built-in theme × layout × env. */
 class RustScenesTest {
@@ -107,8 +109,14 @@ class RustScenesTest {
     private fun kotlin(t: Theme, l: Pair<Layout, Map<String, Fragment>>, env: Env, m: TextMeasurer = FixedMeasurer) =
         SceneBuilder(t, env, m, cascades = cascades.getOrPut(t) { Cascades(t) }).build(l.first, l.second)
 
+    private val written = IdentityHashMap<Layout, LayoutDrawn.Texts>()
+
+    // as the engine wrote it, the same instance each time
+    private fun texts(l: Pair<Layout, Map<String, Fragment>>): LayoutDrawn.Texts =
+        written.getOrPut(l.first) { LayoutDrawn.Texts(LayoutWriter.write(l.first), l.second.mapValues { LayoutWriter.write(it.value) }) }
+
     private fun rust(t: Theme, l: Pair<Layout, Map<String, Fragment>>, env: Env, m: TextMeasurer = FixedMeasurer) =
-        RustScenes.build(t, l.first, l.second, env, m)
+        RustScenes.build(t, texts(l), env, m)
 
     // data classes compared exactly; SceneText too, for a readable difference
     private fun whole(s: Scene): List<Any?> = listOf(
@@ -317,7 +325,7 @@ class RustScenesTest {
         val l = layout("qwerty")
         for (env in envs) {
             val k = (kotlin(drawn, l, env) as Parsed.Ok).value
-            val r = (RustScenes.build(drawn, l.first, l.second, env, FixedMeasurer, pack = read to dir.path) as Parsed.Ok).value
+            val r = (RustScenes.build(drawn, texts(l), env, FixedMeasurer, pack = read to dir.path) as Parsed.Ok).value
             assertEquals("pack $env", SceneText.of(k), SceneText.of(r))
             assertEquals("pack $env", whole(k), whole(r))
             assertEquals("q.wav", r.keys.first { it.id == "q" }.ownSound?.let { File(it).name })
@@ -365,7 +373,7 @@ class RustScenesTest {
         // scene takes, each telling Rust the sizes it lacked
         val (t0, l0) = themes.first() to layouts.first { it.first.id == "qwerty" }
         val st = SceneTheme(org.fcitx.fcitx5.android.scene.theme.ThemeWriter.write(t0), t0.dark, emptyMap(), emptyMap(), null)
-        val sl = SceneLayout(org.fcitx.fcitx5.android.scene.layout.LayoutWriter.write(l0.first), emptyMap())
+        val sl = SceneLayout(LayoutWriter.write(l0.first), emptyMap())
         val sm = SceneMeasurer()
         val e0 = SceneEnvJson.write(envs.first())
         var rounds = 0

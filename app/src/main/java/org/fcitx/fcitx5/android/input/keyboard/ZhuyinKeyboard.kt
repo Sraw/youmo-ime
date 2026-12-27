@@ -190,6 +190,6 @@ class ZhuyinKeyboard(
 
     // last: the scene reads the state above
     init {
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, layoutOf(nine)))
+        drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, layoutOf(nine)))
     }
 }

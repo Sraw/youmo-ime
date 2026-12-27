@@ -24,10 +24,7 @@ import org.fcitx.fcitx5.android.scene.engine.PopupKeys
 import org.fcitx.fcitx5.android.scene.engine.PopupMotion
 import org.fcitx.fcitx5.android.scene.engine.Popups
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
-import org.fcitx.fcitx5.android.scene.layout.Fragment
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
-import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.LayoutWriter
 import org.fcitx.fcitx5.android.scene.layout.Text
 import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.fcitx.fcitx5.android.scene.theme.ThemeWriter
@@ -48,22 +45,19 @@ object RustScenes {
 
     // by the pack's theme too: the same theme handed over first without its pack would name its files wrongly
     private val themes = ArrayDeque<Pair<Pair<Theme, Theme?>, SceneTheme>>()
-    private val layouts = ArrayDeque<Pair<Pair<Layout, Map<String, Fragment>>, SceneLayout>>()
+    private val layouts = ArrayDeque<Pair<LayoutDrawn.Texts, SceneLayout>>()
     private val measurers = ArrayDeque<Pair<TextMeasurer, SceneMeasurer>>()
 
     /** [pack]: where [theme] is a pack's, the theme as read and its directory, by whose paths [theme] names its files. */
     fun build(
         theme: Theme,
-        layout: Layout,
-        fragments: Map<String, Fragment>,
+        layout: LayoutDrawn.Texts,
         env: Env,
         measurer: TextMeasurer,
         pack: Pair<Theme, String>? = null,
     ): Parsed<Scene> =
         built(theme, pack, env, measurer) {
-            kept(layouts, layout to fragments, KEPT_LAYOUTS) {
-                SceneLayout(LayoutWriter.write(layout), fragments.mapValues { (_, f) -> LayoutWriter.write(f) })
-            }
+            kept(layouts, layout, KEPT_LAYOUTS) { SceneLayout(layout.layout, layout.fragments) }
         }
 
     /** SceneKeyCell's one key of [attrs], made as it is: no file could say all a grid's cell may have. */

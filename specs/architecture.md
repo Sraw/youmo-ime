@@ -54,7 +54,7 @@ never throws, depth 64; `SkinJson`: null for what is no JSON), no library.
 
 Its Rust port, `lib/engine-rs/scene` (specs/rust-engine.md), builds every scene the app draws: the keyboards, key
 cells, popups, the swipe-fates page and the layout thumbnails (`RustScenes`, through the engine's binding), and the web makers',
-as wasm. The Kotlin `SceneBuilder` is left for checking layouts and themes (`LayoutCheck`, `BlankKeys`); the two are held to each
+as wasm. The Kotlin `SceneBuilder` is left for checking themes (`BlankKeys`); the two are held to each
 other by the tests.
 
 ### The iPhone's files

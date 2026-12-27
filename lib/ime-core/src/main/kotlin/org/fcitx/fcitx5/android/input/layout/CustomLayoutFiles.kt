@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.layout
 
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
+import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
 import java.io.InputStream
@@ -99,15 +100,15 @@ object CustomLayoutFiles {
     /**
      * Whether a restore puts a backup's [fileName] in: a layout of the id its name says, of a listed family, an id no
      * built-in board or key name prefix has, passing the non-strict check (a board lacking keys is restored, as imported).
+     * [read] and [check] ask the engine of its text, null where that broke.
      */
-    fun restorable(fileName: String, bytes: ByteArray, sources: LayoutCheck.Sources, appVersion: String): Boolean {
+    fun restorable(fileName: String, bytes: ByteArray, read: (String) -> Layout?, check: (String) -> LayoutCheck.Report?): Boolean {
         val id = idOf(fileName) ?: return false
         if (bytes.size > MAX_BYTES) return false
         val text = decode(bytes) ?: return false
-        // a backup is untrusted: what throws reading or checking it is one not restored
-        val layout = runCatching { LayoutImport.layout(text) }.getOrNull() ?: return false
+        val layout = read(text) ?: return false
         if (layout.id != id || layout.family !in LayoutCheck.FAMILIES) return false
-        val report = runCatching { LayoutCheck.check(text, sources, appVersion, strict = false) }.getOrNull() ?: return false
+        val report = check(text) ?: return false
         return report.ok && report.warnings.none { it.key in NOT_RESTORED }
     }
 
