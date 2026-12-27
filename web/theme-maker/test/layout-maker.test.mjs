@@ -483,6 +483,7 @@ test('a condition in words, every one the app\'s boards use', () => {
   assert.match(LM.whenWords('scheme=MS', 'letters'), /哪个时候都不出现/);
   for (const odd of ['__proto__=a', 'constructor', 'ime=constructor', 'field=toString']) assert.equal(typeof LM.whenWords(odd), 'string');
   assert.equal(LM.whenWords('ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon'), '输入法是用 ; 键的双拼（如微软）时，并且双拼方案要用 ; 键时，并且键盘不分体时；或者码表要用 ; 键时');
+  assert.equal(LM.whenWords('table !table-extra, composing table-extra=apostrophe'), '用五笔、仓颉这类码表时，并且码表不用字母以外的键时；或者正在打字、还没选字时，并且码表要用 分词 键时');
   for (const base of FORMAT.bases) {
     for (const m of source(base).matchAll(/ when="([^"]*)"/g)) assert.doesNotMatch(LM.whenWords(m[1]), /满足/, m[1]);
   }
