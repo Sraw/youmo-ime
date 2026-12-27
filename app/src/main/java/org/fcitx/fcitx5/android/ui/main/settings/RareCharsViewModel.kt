@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.CharLevels
+import org.fcitx.fcitx5.android.engine.user.RareCells
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.ui.rare.RareEdits
@@ -54,9 +55,8 @@ class RareCharsViewModel : ViewModel() {
      * the page is left ([unreadable]: nothing changed or saved).
      */
     class Page(
-        val grid: RareGrid,
+        val cells: RareCells,
         val levels: CharLevels,
-        val sorted: Map<CharLevel, IntArray>,
         val shown: Map<CharLevel, IntArray>,
         val unshown: Map<CharLevel, Int>,
         val samples: Map<CharLevel, List<String>>,
@@ -65,8 +65,9 @@ class RareCharsViewModel : ViewModel() {
     ) {
         val readOnly: Boolean get() = unreadable || edits.readOnly
 
-        /** [sorted]'s count, not RareGrid.count's full pass, asked twice a card a step. */
-        fun total(level: CharLevel): Int = sorted[level]?.size ?: grid.count(level)
+        val grid: RareGrid get() = cells.grid
+
+        fun total(level: CharLevel): Int = cells.sorted.getValue(level).size
 
         /** Its first reading's first letter. */
         fun letterOf(cell: Int): Char = grid.spelling(cell).first()
@@ -136,13 +137,13 @@ class RareCharsViewModel : ViewModel() {
 
         /** Cells the phone cannot draw are left out and counted. */
         fun page(grid: RareGrid, levels: CharLevels, choice: RareChoice, unreadable: Boolean, hasGlyph: (String) -> Boolean): Page {
-            val sorted = grid.sorted()
-            val shown = sorted.mapValues { (_, cells) -> cells.filter { hasGlyph(String(Character.toChars(grid.chars[it]))) }.toIntArray() }
-            val unshown = sorted.mapValues { (level, cells) -> cells.size - shown.getValue(level).size }
+            val cells = RareCells(grid, levels)
+            val shown = cells.sorted.mapValues { (_, cells) -> cells.filter { hasGlyph(String(Character.toChars(grid.chars[it]))) }.toIntArray() }
+            val unshown = cells.sorted.mapValues { (level, all) -> all.size - shown.getValue(level).size }
             val samples = shown.mapValues { (level, cells) ->
                 RareSamples.of(level, cells.map { String(Character.toChars(grid.chars[it])) }, hasGlyph)
             }
-            return Page(grid, levels, sorted, shown, unshown, samples, RareEdits(grid, levels, choice), unreadable)
+            return Page(cells, levels, shown, unshown, samples, RareEdits(cells, levels, choice), unreadable)
         }
     }
 }
@@ -168,6 +169,6 @@ internal suspend fun rareSummary(ctx: Context, grid: suspend () -> RareGrid?): S
         Timber.w(e, "rare characters: no grid")
         null
     } ?: return null
-    val held = withContext(Dispatchers.Default) { RareEdits.heldCount(read, levels, choice) }
+    val held = withContext(Dispatchers.Default) { RareEdits(RareCells(read, levels), levels, choice).heldCount() }
     return ctx.getString(R.string.rare_chars_held, NumberFormat.getIntegerInstance().format(held))
 }

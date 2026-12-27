@@ -330,7 +330,7 @@ impl RsCharLevels {
 
     /// [choice] with [changes] applied in turn; an error for one a later version wrote.
     pub fn changed(&self, choice: RsRareChoice, changes: Vec<RsRareChange>) -> Result<RsRareChoice, DictionaryError> {
-        let levels = self.read().ok_or_else(|| DictionaryError::Damaged { reason: "character levels".into() })?;
+        let levels = self.table()?;
         let change = |c: RsRareChange| match c {
             RsRareChange::On { on } => Some(Change::On(on)),
             RsRareChange::Group { level, held } => Level::named(&level).map(|l| Change::Group(l, held)),
@@ -344,6 +344,10 @@ impl RsCharLevels {
 }
 
 impl RsCharLevels {
+    pub(crate) fn table(&self) -> Result<CharLevels<'_>, DictionaryError> {
+        self.read().ok_or_else(|| DictionaryError::Damaged { reason: "character levels".into() })
+    }
+
     fn read(&self) -> Option<CharLevels<'_>> {
         CharLevels::open(&self.bytes, false).ok()
     }

@@ -6,12 +6,14 @@ package org.fcitx.fcitx5.android.ui.rare
 
 import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.CharLevels
+import org.fcitx.fcitx5.android.engine.user.RareCells
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
-import org.fcitx.fcitx5.android.engine.user.RareGrid
 
 /** 生僻字屏蔽's page as edited: [changes] over the choice read, saved on stop over the file as it is then; each but the switch undoable. */
-class RareEdits(private val grid: RareGrid, private val levels: CharLevels, read: RareChoice) {
+class RareEdits(private val cells: RareCells, private val levels: CharLevels, read: RareChoice) {
+
+    private val grid get() = cells.grid
 
     var choice: RareChoice = read
         private set
@@ -75,16 +77,14 @@ class RareEdits(private val grid: RareGrid, private val levels: CharLevels, read
 
     enum class Box { ALL, SOME, NONE }
 
-    // held cells by level, counted once a choice: the page asks a dozen times a step, each over some 35,000 cells
+    // held cells by level, counted once a choice: the page asks a dozen times a step
     private var countedFor: RareChoice? = null
     private var counts = IntArray(0)
 
     private fun counts(): IntArray {
         val c = choice
         if (countedFor !== c) {
-            val n = IntArray(CharLevel.entries.size)
-            for (i in 0 until grid.size) if (held(i)) n[grid.level(i).ordinal]++
-            counts = n
+            counts = cells.held(c)
             countedFor = c
         }
         return counts
@@ -96,48 +96,11 @@ class RareEdits(private val grid: RareGrid, private val levels: CharLevels, read
         val held = heldIn(level)
         return when (held) {
             0 -> Box.NONE
-            grid.count(level) -> Box.ALL
+            cells.sorted[level]?.size -> Box.ALL
             else -> Box.SOME
         }
     }
 
     /** 「已屏蔽 N 个字」: off counts none, whatever the phone can draw. */
     fun heldCount(): Int = if (!choice.on || choice.newer) 0 else counts().sum()
-
-    companion object {
-        private const val ASCII = 0x7F
-
-        /** The settings list's subtitle count. */
-        fun heldCount(grid: RareGrid, levels: CharLevels, choice: RareChoice): Int = RareEdits(grid, levels, choice).heldCount()
-
-        /** A spelling's cells, or the character pasted. */
-        fun search(query: String, grid: RareGrid, levels: CharLevels, sorted: Map<CharLevel, IntArray>): Found {
-            val q = query.trim()
-            if (q.isEmpty()) return Found.Cells(emptyList())
-            val cp = q.codePointAt(0)
-            // one character not a Latin letter: pasted, found as itself; else a spelling
-            if (Character.charCount(cp) == q.length && cp > ASCII) {
-                return when (val level = levels.of(cp)) {
-                    null -> Found.NotOurs(cp)
-                    CharLevel.L1, CharLevel.L2 -> Found.Common(cp)
-                    else -> grid.indexOf(cp).let { if (it >= 0) Found.Cells(listOf(it)) else Found.NoCell(cp, level) }
-                }
-            }
-            return Found.Cells(grid.find(q, sorted))
-        }
-    }
-
-    sealed class Found {
-        /** None: nothing read so. */
-        data class Cells(val cells: List<Int>) : Found()
-
-        /** 一级 or 二级: 「常用字，不能屏蔽」. */
-        data class Common(val codePoint: Int) : Found()
-
-        /** 「不是这里管的字」. */
-        data class NotOurs(val codePoint: Int) : Found()
-
-        /** Its group's, but no reading known: no cell, held with its group. */
-        data class NoCell(val codePoint: Int, val level: CharLevel) : Found()
-    }
 }
