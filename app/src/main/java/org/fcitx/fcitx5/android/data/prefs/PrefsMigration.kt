@@ -46,7 +46,7 @@ class PrefsMigration(private val prefs: AppPrefs, private val sharedPreferences:
      * backup restored (an import) being read at the next.
      */
     fun run() {
-        // gone with the old drawing (060-render-p2 S8): 0.6's betas' switch of the redraw, vivo's touch routing to
+        // gone with the old drawing: 0.6's betas' switch of the redraw, vivo's touch routing to
         // the key views (the scene's keys always take their touches so), and 扩大按键触摸区 (the engine always
         // gives a key its cell to the edge); voice_polish, the voice's 整理 switch, gone with it always on; and
         // last_candidate_reading, the 注音 style 0.6.0's handwriting pad's 注 key turned back on, gone with the pad;
@@ -92,10 +92,10 @@ class PrefsMigration(private val prefs: AppPrefs, private val sharedPreferences:
 
     /**
      * 0.5's long presses ([POPUP_OVERRIDES], [T9_SYMBOLS]; beta2's [KEY_POPUPS] no longer read) as [AppPrefs.Internal.keyLists]
-     * (060-keys-unify §4.3), through `@1` to `@2` (060-row-unlock §5, its rows by the user's 按键字母):
+     * through `@1` to `@2` (its rows by the user's 按键字母):
      * run while it is neither `@2` nor later (never stored, a 0.5 or beta backup restored), once. A stored `@1` (a beta's) is not
      * kept: rebuilt from 0.5's as if none were stored. A later version's (`@4`) left as it is. The old ones kept as
-     * they are, for a downgrade (§4.4).
+     * they are, for a downgrade.
      */
     private fun migrateKeyLists() {
         val sp = sharedPreferences
@@ -215,7 +215,7 @@ class PrefsMigration(private val prefs: AppPrefs, private val sharedPreferences:
     }
 
     /**
-     * 0.6.0's 在键上划 = 键盘手写 as 关, the toolbar's 手写 pinned for it (061-handwriting-toolbar §6.2): not turned
+     * 0.6.0's 在键上划 = 键盘手写 as 关, the toolbar's 手写 pinned for it: not turned
      * on, as one that wrote on the keys only now and then would find the letters not typing. The stored name is
      * read as it is, not through [KeyDrawing], which no longer has it. Told once ([AppPrefs.Internal.keyHandwritingUnseen]).
      */
@@ -261,7 +261,7 @@ class PrefsMigration(private val prefs: AppPrefs, private val sharedPreferences:
     }
 
     private companion object {
-        // 0.4's: English on the nine keys while 九键's 中/英 had brought it there, gone with the key (I1)
+        // 0.4's: English on the nine keys while 九键's 中/英 had brought it there, gone with the key
         const val ENGLISH_ON_NINE_KEYS = "english_on_nine_keys"
         val RETIRED = listOf(
             ENGLISH_ON_NINE_KEYS, "canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "last_candidate_reading",
@@ -269,7 +269,7 @@ class PrefsMigration(private val prefs: AppPrefs, private val sharedPreferences:
             "calculation_replaces_sum",
         )
 
-        // before an unticked button's name in [Internal.toolbarButtons]
+        // before an unticked button's name in [AppPrefs.Internal.toolbarButtons]
         const val HIDDEN_BUTTON = "-"
 
         // 0.5's swipe setting, and 0.5.1's that took its place
