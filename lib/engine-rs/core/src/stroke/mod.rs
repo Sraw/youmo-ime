@@ -95,11 +95,6 @@ impl StrokeKeys {
     }
 }
 
-/// Text as the Kotlin engine's `String`: UTF-16 units.
-pub(crate) fn utf16(s: &str) -> Vec<u16> {
-    s.encode_utf16().collect()
-}
-
 #[cfg(test)]
 mod session_tests;
 
