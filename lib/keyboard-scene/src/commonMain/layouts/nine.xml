@@ -65,9 +65,9 @@
          send="layout:Number" shortcut="numbers"/>
     <!-- 码表的 拼；二笔的 ; , . 也只在它要的时候才有，别的输入法的底行不变 -->
     <key id="lookup" role="lookup" kind="function" width="9" label="拼" text-size="18" text-style="bold"
-         send="code:U+F0104" when="table table-lookup !looking-up">
-      <!-- 五笔打开整句连打后，打编码时是 分词 -->
-      <variant when="composing table-extra=apostrophe" label="分词" text-size="16" a11y="a11y_key_separator" role="apostrophe" send="'"/>
+         send="code:U+F0104" when="table table-lookup !looking-up, table !table-lookup table-extra=apostrophe">
+      <!-- 五笔打开整句连打后，打编码时是 分词；五笔拼音没有 拼，一直是 分词 -->
+      <variant when="composing table-extra=apostrophe, !table-lookup table-extra=apostrophe" label="分词" text-size="16" a11y="a11y_key_separator" role="apostrophe" send="'"/>
     </key>
     <key id="lookup-on" role="lookup-on" kind="enter" face="keep" width="9" label="拼" text-size="18" text-style="bold"
          send="code:U+F0104" when="table table-lookup looking-up"/>

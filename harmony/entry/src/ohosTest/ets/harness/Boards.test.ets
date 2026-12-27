@@ -14,7 +14,7 @@ import { layoutPageOf } from '../../../main/ets/common/KeyboardChoices';
 import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
+import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI, WUBI_PINYIN } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, keyboardPuts, LAYOUTS_GEN, LayoutWrite, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY, Settings } from '../../../main/ets/common/Settings';
@@ -736,6 +736,28 @@ export default function boardsHarnessTest() {
       expect(parted).assertEqual("wq'v");
       expect(written.join()).assertEqual('true true false,false false true');
       expect(cut).assertEqual('true false');
+    }));
+    // @Uat("TBL-467")
+    it('wubiPinyinIsTypedInWholeSentences', 0, async () => harnessCase('BoardsHarness/wubiPinyinIsTypedInWholeSentences', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([WUBI_PINYIN])],
+        ['engine/WubiPinyin/Sentence', 'True']));
+      taps(h, 'trwudzhongguoipnu'.split(''));
+      const code = h.preedit();
+      const first = Typing.shown.candidates[0];
+      const separator = h.scene().keys.some((k: KeyNode) => k.id === 'apostrophe');
+      // zhongguo's part listed alone
+      const row = Typing.shown.codeSyllables;
+      Typing.tapCode(Array.from(Typing.shown.preedit.substring(0, row[2 * 2 + 1] + 1)).length);
+      h.settle();
+      const listed = Typing.shown.candidates[0];
+      Typing.pick(0, listed);
+      h.settle();
+      taps(h, ['space']);
+      const put = field.text;
+      h.close();
+      expect(`${code} ${first} ${separator} ${listed}`).assertEqual('trwu d zhongguo ipnu 我们在中国学习 true 中国');
+      expect(put).assertEqual('我们在中国学习');
     }));
     // @Uat("TBL-463")
     it('erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', 0, async () => harnessCase('BoardsHarness/erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', async () => {

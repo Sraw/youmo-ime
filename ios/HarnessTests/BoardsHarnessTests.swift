@@ -107,6 +107,21 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertNotEqual(h.controller.keys.method.table?.lookingUp, true)
     }
 
+    /// 五笔拼音's 整句连打: codes and pinyin in one sentence, on the nine keys 分词 beside space.
+    // @Uat("TBL-467")
+    func testWubiPinyinTypedInSentences() throws {
+        try launch(methods: "engine-wubipinyin", options: "WubiPinyin/Sentence=True", key: "key-q")
+        taps("trwudzhongguoipnu".map(String.init))
+        XCTAssertTrue(candidate("我们在中国学习").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit, "trwu d zhongguo ipnu")
+        XCTAssertTrue(app.buttons["key-'"].exists)
+        taps(["space"])
+        until(field, "value == '我们在中国学习'")
+        try launch(methods: "engine-wubipinyin", options: "WubiPinyin/Sentence=True,wubipinyin_keyboard=NineKeys", key: "key-9")
+        taps(["9", "7", "'", "8"])
+        XCTAssertTrue(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.contains("'"))
+    }
+
     /// 二笔's `;` is a key of its own on each, 五笔's keyboards without one.
     // @Uat("TBL-463")
     func testErbisMarksOnKeysOfSeveralLetters() throws {

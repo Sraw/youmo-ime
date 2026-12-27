@@ -107,8 +107,14 @@ const WUBI_ROWS: &[&str] =
 const CANGJIE_ROWS: &[&str] = &["Cangjie/KeyLabels", "Cangjie/AutoSelect", "Cangjie/TopOnNext", "Cangjie/Hint"];
 const ZIRANMA_ROWS: &[&str] = &["Ziranma/AutoSelect", "Ziranma/TopOnNext", "Ziranma/Hint"];
 const ERBI_ROWS: &[&str] = &["Erbi/AutoSelect", "Erbi/TopOnNext", "Erbi/Hint"];
-const WUBI_PINYIN_ROWS: &[&str] =
-    &["WubiVersion", "WubiPinyin/KeyLabels", "WubiPinyin/AutoSelect", "WubiPinyin/TopOnNext", "WubiPinyin/Hint"];
+const WUBI_PINYIN_ROWS: &[&str] = &[
+    "WubiVersion",
+    "WubiPinyin/KeyLabels",
+    "WubiPinyin/AutoSelect",
+    "WubiPinyin/TopOnNext",
+    "WubiPinyin/Sentence",
+    "WubiPinyin/Hint",
+];
 
 const SHARED_ALL: Section = section(
     "shared_section_all",

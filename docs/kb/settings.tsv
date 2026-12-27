@@ -75,6 +75,7 @@ VALUE	value:KeyLabels=Names@engine-wubipinyin	键名（王土大木工…）		�
 VALUE	value:KeyLabels=Roots@engine-wubipinyin	全部字根（键盘高度紧凑时显示键名）		输入法 › 五笔拼音 › 输入 › 按键显示	
 SETTING	pref:AutoSelect@engine-wubipinyin	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 五笔拼音 › 输入	
 SETTING	pref:TopOnNext@engine-wubipinyin	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔拼音 › 输入	
+SETTING	pref:Sentence@engine-wubipinyin	整句连打	一路打下去，自己断字，空格上屏整句；打满四码不自动上屏。打开时直接学你打出的词，关着时由引擎猜词来学	输入法 › 五笔拼音 › 输入	
 SETTING	pref:Hint@engine-wubipinyin	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔拼音 › 输入	
 PAGE	page:InputMethodConfig/engine-stroke	笔画		输入法	
 PAGE	page:InputMethodConfig/keyboard-us	英文		输入法	

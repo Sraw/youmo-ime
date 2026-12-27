@@ -593,8 +593,7 @@ object InputMethodSettings {
         InputMethodCatalog.SHUANGPIN -> shuangpin
         InputMethodNames.KEYBOARD -> english
         InputMethodCatalog.CANGJIE -> cangjie
-        InputMethodCatalog.WUBI -> table(uniqueName, wubi, listOf(sentences))
-        InputMethodCatalog.WUBI_PINYIN -> table(uniqueName, wubi)
+        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> table(uniqueName, wubi, listOf(sentences))
         InputMethodCatalog.STROKE -> stroke
         // a retired route: no input method now, so no page
         InputMethodCatalog.HANDWRITING_RETIRED -> null

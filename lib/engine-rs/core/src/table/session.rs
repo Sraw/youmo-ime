@@ -126,8 +126,8 @@ impl<'d> TableSession<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, mut p: TableParts<'d>) -> Self {
         // what such keys give is a guess: a lone one waits, whole or not
         p.options.auto_select &= p.options.grouping.is_none();
-        // with nothing to weigh words by there is no telling a sentence, nor where pinyin is typed among the codes
-        p.options.sentence &= p.language.is_some() && table.pinyin_marker.is_none();
+        // with nothing to weigh words by there is no telling a sentence
+        p.options.sentence &= p.language.is_some();
         if p.options.sentence {
             // the codes by text, which a sentence asks for, made here and not as a key waits
             table.code_of(&[]);
@@ -879,7 +879,7 @@ impl<'d> TableSession<'d> {
             return self.cut();
         }
         let dead = self.dead_guess() && self.is_code(c);
-        if self.options.sentence && self.is_code(c) && !self.input_empty() && !dead && !self.sentence_takes(c) {
+        if self.options.sentence && self.is_code(c) && !self.input_empty() && !dead && !self.sentence_takes(key, c) {
             return self.snapshot(Text::new(), true);
         }
         let starts_look_up = self.starts_look_up(c);
@@ -943,7 +943,7 @@ impl<'d> TableSession<'d> {
         self.options.matching_key.filter(|_| self.one_types(c) && !self.input_empty()).unwrap_or(c)
     }
 
-    fn one_types(&self, c: u16) -> bool {
+    pub(super) fn one_types(&self, c: u16) -> bool {
         self.options.grouping.as_ref().is_some_and(|g| g.letters.separator == Some(c))
     }
 
@@ -1027,7 +1027,7 @@ impl<'d> TableSession<'d> {
     fn type_into(&mut self, c: u16, tap: Vec<f32>, committed: Text) -> Snapshot {
         let mut commit = committed;
         let past = self.options.sentence && (self.sentence.on || self.input.len() >= self.table.max_length);
-        if past && !self.guess_taken() {
+        if past && !self.guess_taken(Some(c)) {
             return self.snapshot(commit, true);
         }
         // a full code mended: the key has nowhere to go

@@ -38,9 +38,7 @@ impl Item {
 
 /// `entryItem`: the table's entry [index] as a candidate.
 pub fn entry_item(table: &TableDictionary, index: usize) -> Item {
-    let code = table.code(index);
-    let pinyin = table.is_pinyin(index);
-    let code = if pinyin { code[1..].to_vec() } else { code };
+    let (code, pinyin) = (table.keys_of(index), table.is_pinyin(index));
     Item { code, text: table.text(index), index: Some(index), pinyin, emoji: false, phrase: None }
 }
 

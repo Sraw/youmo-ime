@@ -65,6 +65,8 @@ pub struct TableDictionary<'a> {
     construct: Option<u16>,
     /// The pinyin-entry marker (五笔拼音's `@`); None where the table names one but has no such entries.
     pub pinyin_marker: Option<u16>,
+    /// The keys of the longest pinyin entry; 0 with none.
+    spelt_length: usize,
     ignored: CharSet,
     // built on first use, as libime does
     reverse: OnceCell<Reverse>,
@@ -93,6 +95,11 @@ impl<'a> TableDictionary<'a> {
         sorted_keys.dedup();
         let construct = single(table.header("构词"));
         let pinyin_marker = single(table.header("拼音")).filter(|&m| !table.prefix_range(&[m]).is_empty());
+        let spelt_length = pinyin_marker.map_or(0, |m| {
+            let told = table.header("拼音长度").and_then(|l| l.parse().ok()).filter(|&l| l > 0);
+            let read = || table.prefix_range(&[m]).map(|i| table.code_length(i) - 1).max().unwrap_or(0);
+            told.unwrap_or_else(read)
+        });
         let ignored = CharSet::of(&table.header("规避字符").map(utf16).unwrap_or_default());
         Ok(TableDictionary {
             keys: CharSet::of(&key_chars),
@@ -101,6 +108,7 @@ impl<'a> TableDictionary<'a> {
             sorted_keys,
             construct,
             pinyin_marker,
+            spelt_length,
             ignored,
             table,
             reverse: OnceCell::new(),
@@ -145,6 +153,16 @@ impl<'a> TableDictionary<'a> {
 
     pub fn code(&self, index: usize) -> Vec<u16> {
         self.table.code(index)
+    }
+
+    /// The keys entry [index] is typed by: a pinyin entry's have no marker.
+    pub fn keys_of(&self, index: usize) -> Vec<u16> {
+        self.code(index).split_off(usize::from(self.is_pinyin(index)))
+    }
+
+    /// The most keys a code or a pinyin entry is typed by.
+    pub fn longest(&self) -> usize {
+        self.max_length.max(self.spelt_length)
     }
 
     pub fn text(&self, index: usize) -> Vec<u16> {
@@ -258,6 +276,16 @@ impl<'a> TableDictionary<'a> {
             return range.collect();
         }
         range.filter(|&i| self.table.code_length(i) == pinyin.len() + 1).collect()
+    }
+
+    /// The pinyin entries spelt [pinyin] whole.
+    pub fn spelt(&self, pinyin: &[u16]) -> Range<usize> {
+        self.pinyin_marker.map_or(0..0, |m| self.table.exact_range(&[&[m], pinyin].concat()))
+    }
+
+    /// The pinyin entries whose spelling starts with [pinyin].
+    pub fn spelt_from(&self, pinyin: &[u16]) -> Range<usize> {
+        self.pinyin_marker.map_or(0..0, |m| self.table.prefix_range(&[&[m], pinyin].concat()))
     }
 
     /// Whether [match_pinyin](Self::match_pinyin) finds any.

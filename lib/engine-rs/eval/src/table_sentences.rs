@@ -28,6 +28,9 @@ use youmo_engine::text::{Text, code_point_count, code_points, lossy, u16s};
 /// How a sentence is typed: its words by the shortest code each is first of, by their longest, or a character at a time by
 /// theirs; mixed, every other word as in full, the rest as in short. A word the table lacks is typed in the fewest it has.
 const CODES: [&str; 4] = ["short", "full", "chars", "mixed"];
+/// The same where the table has pinyin too (五笔拼音), the rest of the words by their short codes: every fourth word in
+/// pinyin, every other, all.
+const PINYIN: [(&str, usize); 3] = [("some", 4), ("half", 2), ("pinyin", 1)];
 const FIVE: usize = 5;
 /// How far a word wanted is looked for among those of its keys.
 const LISTED: i32 = 200;
@@ -52,22 +55,32 @@ struct Typist {
     words: Words,
     /// A text to its codes, the shortest first, and whether it is the code's first.
     codes: HashMap<Text, Vec<(Text, bool)>>,
+    /// A text to how it is spelt, where most, and its place there.
+    spelt: HashMap<Text, (usize, Text)>,
 }
 
 impl Typist {
     fn new(table: &str, pinyin: &str) -> Result<Self> {
         let dictionary = dictionary(table)?;
         let mut codes: HashMap<Text, Vec<(Text, bool)>> = HashMap::new();
+        let mut spelt: HashMap<Text, (usize, Text)> = HashMap::new();
+        let mut place = 0;
         for i in 0..dictionary.size() {
             let code = dictionary.code(i);
-            if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
+            place = if i > 0 && dictionary.code(i - 1) == code { place + 1 } else { 0 };
+            if dictionary.is_pinyin(i) {
+                let spelling = spelt.entry(dictionary.text(i)).or_insert((place, dictionary.keys_of(i)));
+                if place < spelling.0 {
+                    *spelling = (place, dictionary.keys_of(i));
+                }
+            } else if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
                 let first = i == 0 || dictionary.code(i - 1) != code;
                 codes.entry(dictionary.text(i)).or_default().push((code, first));
             }
         }
         codes.values_mut().for_each(|c| c.sort_by_key(|c| c.0.len()));
         let data = engine::data(pinyin)?;
-        Ok(Typist { dictionary, words: text_words(data, engine::index(data)), codes })
+        Ok(Typist { dictionary, words: text_words(data, engine::index(data)), codes, spelt })
     }
 
     fn language<'a>(&'a self, pinyin: &str, models: Option<&'a Models>) -> Result<TableLanguage<'a>> {
@@ -113,9 +126,15 @@ impl Typist {
             let words = ends.windows(2).map(|w| self.fewest(&text[w[0]..w[1]], false));
             words.collect::<Option<Vec<_>>>()?.concat()
         };
-        let way = |at: usize| if how == "mixed" { CODES[at % 2] } else { how };
+        let way = |at: usize| match how {
+            "mixed" => CODES[at % 2],
+            _ if CODES.contains(&how) => how,
+            _ => "short",
+        };
         let coded = |(at, w): (usize, Text)| {
-            let code = self.code(&w, way(at))?.clone();
+            let pinyin = PINYIN.iter().any(|&(name, every)| name == how && at % every == every - 1);
+            let spelling = self.spelt.get(&w).filter(|_| pinyin).map(|s| &s.1);
+            let code = spelling.or_else(|| self.code(&w, way(at)))?.clone();
             Some((w, code))
         };
         words.into_iter().enumerate().map(coded).collect()
@@ -368,7 +387,8 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         _ => Vec::new(),
     };
     for how in codes.split(',') {
-        ensure!(CODES.contains(&how), "{how}: not one of {}", CODES.join(", "));
+        let known = CODES.contains(&how) || PINYIN.iter().any(|p| p.0 == how && options.pinyin_key.is_none());
+        ensure!(known, "{how}: not one of {}, or some, half, pinyin with --table wubipinyin", CODES.join(", "));
         if learns == 0 {
             let went = dealt(&samples, o.threads()?, |mine| {
                 let typist = Typist::new(&operands[0], &operands[1])?;
@@ -433,13 +453,15 @@ mod tests {
 
     #[test]
     fn every_code_alone_lists_what_it_lists_with_the_option_off() {
-        for (file, table) in [("wbx", "wubi"), ("wbx98", "wubi98")] {
+        let tables = [("wbx", "wubi"), ("wbx98", "wubi98"), ("wbpy", "wubipinyin"), ("wbpy98", "wubipinyin98")];
+        for (file, table) in tables {
             let typist = typist(file);
             for keys in ["26", "18", "17", "14", "9"] {
                 let off = TableOptions { auto_select: false, top_on_next: false, ..options_of(table, keys).unwrap() };
                 let (mut a, mut b) = (typing(&typist, &off.clone().in_sentences()), typing(&typist, &off));
                 let letters = off.grouping.as_ref().map(|g| &g.letters);
                 let mut codes: Vec<Text> = typist.codes.values().flatten().map(|c| c.0.clone()).collect();
+                codes.extend(typist.spelt.values().map(|s| s.1.clone()));
                 codes.iter_mut().flatten().for_each(|c| *c = letters.map_or(*c, |l| l.key(*c)));
                 codes.sort();
                 codes.dedup();

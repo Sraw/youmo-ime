@@ -140,6 +140,7 @@ pub const ROWS: &[Row] = &[
     row("Erbi/Hint", "im_hint", "im_hint_summary", &[]),
     row("WubiPinyin/AutoSelect", "im_auto_select", "im_auto_select_summary", &[]),
     row("WubiPinyin/TopOnNext", "im_top_on_next", "im_top_on_next_summary", &[]),
+    row("WubiPinyin/Sentence", "im_sentence", "im_sentence_summary", &[]),
     row("WubiPinyin/Hint", "im_hint", "im_hint_summary", &[]),
     row("EnglishSuggest", "im_word_hint", "im_word_hint_summary", &[]),
     row("EnglishAutoSpace", "im_auto_space", "im_auto_space_summary", &[]),
