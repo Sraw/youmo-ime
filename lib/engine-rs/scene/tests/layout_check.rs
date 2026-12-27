@@ -1196,6 +1196,10 @@ fn scenes_alike_to_the_check_are_drawn_alike() {
         <key id="b3" label="{sp-keys:qw}"/><key id="b4" label="x" badge="{hold-badge}"/><key id="b5" icon="{shift-icon}" a11y="s"/>"#;
     let mut texts: Vec<String> = BOARDS.iter().map(|b| own(b)).collect();
     texts.push(with_row(bindings, &qwerty()));
+    let include = "<include src=\"grouped-bottom\"";
+    let some = own("k18").replacen(include, &format!("{include} when=\"!scheme=Xiaohe\""), 1);
+    assert!(some.contains("!scheme=Xiaohe"));
+    texts.push(some);
     texts.push(every());
     let (mut all, mut drawn) = (0, 0);
     for text in &texts {
@@ -1205,7 +1209,15 @@ fn scenes_alike_to_the_check_are_drawn_alike() {
         let ims = ["pinyin", "shuangpin", "english", "table"].map(String::from);
         let asks = Asks::new(layout, &fragments);
         let mut seen: Vec<((Vec<bool>, Env), String)> = Vec::new();
-        for scene in check::scenes(layout, &ims, layout.pads.as_deref().unwrap_or(&[])) {
+        let mut scenes = check::scenes(layout, &ims, layout.pads.as_deref().unwrap_or(&[]));
+        // what the check itself never sets
+        for (roots, hold_voice) in [(false, false), (true, false), (false, true)] {
+            let mut env = scenes[0].env.clone();
+            env.texts.other = vec![("root:q".into(), "金".into())];
+            (env.input.roots, env.input.hold_voice) = (roots, hold_voice);
+            scenes.push(check::Scene { name: format!("roots {roots} hold-voice {hold_voice}"), env });
+        }
+        for scene in scenes {
             let rows = expand::rows(layout, &fragments, &scene.env, None);
             let builder = SceneBuilder::new(theme.clone(), &scene.env, &FixedMeasurer, &Material, None);
             let built = builder.build(layout, &fragments);

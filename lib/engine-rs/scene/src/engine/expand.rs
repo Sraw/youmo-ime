@@ -85,6 +85,7 @@ fn shows(c: Option<&Condition>, facts: &dyn Facts) -> bool {
 }
 
 /// What [rows] reads of an [Env]'s input for one layout: of two envs otherwise alike, equal answers mean equal rows.
+/// Not with `marks.nine_one` set, where they read `input.field` too: the check, which asks, never sets it.
 /// Whatever a binding below comes to read of the input belongs in [Asks::of].
 pub struct Asks<'a>(Vec<&'a Condition>);
 
