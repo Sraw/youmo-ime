@@ -551,7 +551,7 @@ final class TypingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
-    private func waitFor(_ e: XCUIElement, _ format: String, _ note: String = "") {
+    func waitFor(_ e: XCUIElement, _ format: String, _ note: String = "") {
         let there = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: e)
         XCTAssertEqual(XCTWaiter.wait(for: [there], timeout: 5), .completed, "\(note) \(format): \(e.exists ? e.label : "not there")")
     }

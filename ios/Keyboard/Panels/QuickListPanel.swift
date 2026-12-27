@@ -19,7 +19,7 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     private var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private var engine: QuickFolders = .none
     private let tabs = UIStackView()
-    private let tabRow = UIScrollView()
+    private let tabRow = ButtonScroll()
     private var folders: [String] = []
     // nil: 全部; the candidates (of the whole list) of the one chosen
     private(set) var folder: String?

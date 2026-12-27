@@ -700,7 +700,14 @@ def pr90(d):
     clip = _harmony_clip(d)
     check(clip == "收藏", f"安卓的备份恢复后剪贴板收藏第一条是「{clip}」")
     d.type("youmohou")
-    learned = d.cands()[1]
+    # once the bar stands still: the sentence model puts its order in after the first words are shown
+    shown = d.cands()
+    for _ in range(10):
+        time.sleep(0.8)
+        was, shown = shown, d.cands()
+        if was == shown:
+            break
+    learned = shown[1]
     # twice, as the engine puts a choice first at its second time; left in the field: deleted right away, it would not
     # be learned
     d.pick(learned)

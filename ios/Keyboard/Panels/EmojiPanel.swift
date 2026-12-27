@@ -494,7 +494,7 @@ private final class TonePicker: UIView {
 private final class EmojiSearchLine: UIView {
     var picked: (String) -> Void = { _ in }
     private let typed = UILabel()
-    private let scroll = UIScrollView()
+    private let scroll = ButtonScroll()
     private let row = UIStackView()
 
     override init(frame: CGRect) {

@@ -50,7 +50,7 @@ final class KeyboardPicker: UIView {
             if now { b.accessibilityTraits.insert(.selected) }
             list.addArrangedSubview(b)
         }
-        let scroll = UIScrollView()
+        let scroll = ButtonScroll()
         scroll.plainInKeyboard()
         scroll.addSubview(list)
         let cancel = UIButton(type: .system, primaryAction: UIAction { _ in picked(nil) })

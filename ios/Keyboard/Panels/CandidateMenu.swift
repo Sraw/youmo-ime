@@ -7,7 +7,7 @@ final class CandidateMenu: UIView {
 
     private static let fits = UILayoutPriority(740)
     private let lines = UIStackView()
-    private let scroll = UIScrollView()
+    private let scroll = ButtonScroll()
     private let look: PanelLook
     private let act: (Int32) -> Void
     private let closed: () -> Void

@@ -40,7 +40,7 @@ final class MethodPicker: UIView {
             hint.textColor = color("keyText", .label)
             list.addArrangedSubview(hint)
         }
-        let scroll = UIScrollView()
+        let scroll = ButtonScroll()
         scroll.plainInKeyboard()
         scroll.addSubview(list)
         let cancel = UIButton(type: .system, primaryAction: UIAction { _ in picked(nil) })

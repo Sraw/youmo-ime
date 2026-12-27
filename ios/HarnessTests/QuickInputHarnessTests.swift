@@ -193,7 +193,7 @@ final class QuickInputHarnessTests: HarnessCase {
 
     /// The list by its entries' folders: 全部 first, one chosen at a time, each folder its own entries; opened again on
     /// 全部. All in one folder: no row of them.
-    // @Uat("QU-34")
+    // @Uat("QU-34", "TB-488")
     func testTheListIsSeenByFolders() throws {
         try launch()
         let all = [("dz", "幸福路 1 号", "家里地址", ""), ("hy", "三点开会", "会议", "工作"), ("hh", "哈哈哈哈", "哈哈", "聊天"),
@@ -203,6 +203,9 @@ final class QuickInputHarnessTests: HarnessCase {
         quick()
         XCTAssertTrue(app.buttons["quick-tab-0"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(tabs(), ["全部", "未分类", "工作", "聊天"])
+        let tab = try XCTUnwrap(h.find("quick-tab-1") as? UIButton)
+        let row = try XCTUnwrap(sequence(first: tab as UIView, next: \.superview).first { $0 is UIScrollView } as? UIScrollView)
+        XCTAssertTrue(row.touchesShouldCancel(in: tab), "a finger on a tab does not scroll them")
         XCTAssertEqual(chosen(), ["全部"])
         let whole = try listed()
         XCTAssertEqual(Set(whole), Set(all.map(\.1) + ["＋添加"]))
