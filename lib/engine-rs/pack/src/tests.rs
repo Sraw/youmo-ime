@@ -365,6 +365,30 @@ fn stored_entries_are_read_as_javas_reads_them() {
     assert_eq!(import_fresh(&pack), ImportResult::Refused(Refusal::BadFile("engine/pinyin.data".into())));
 }
 
+// tampered with by hand: the zip's own checksums right, the signature the real manifest's
+#[test]
+fn a_file_changed_with_the_zips_checksum_made_right_is_refused() {
+    let other = PINYIN.iter().map(|b| b ^ 1).collect::<Vec<_>>();
+    let manifest = manifest_json("text", 2, built::TEXT_FORMAT, FILES);
+    let sig = SigningKey::from_bytes(&test_seed()).sign(&manifest).to_bytes();
+    let pack = |pinyin: &[u8], deflate| {
+        let entries = [("manifest.json", &manifest[..]), ("manifest.sig", &sig), (FILES[0].0, pinyin), FILES[1]];
+        crate::testing::any_zip(&entries, deflate, deflate)
+    };
+    for deflate in [false, true] {
+        assert!(matches!(import_fresh(&pack(PINYIN, deflate)), ImportResult::Imported { .. }), "{deflate}");
+        let r = import_fresh(&pack(&other, deflate));
+        assert_eq!(r, ImportResult::Refused(Refusal::BadFile("engine/pinyin.data".into())), "{deflate}");
+        // the iPhone's and HarmonyOS's way in
+        let dir = scratch("check-tampered");
+        let (picked, out) = (dir.join("in.zip"), dir.join("text.youmopack"));
+        std::fs::write(&picked, pack(&other, deflate)).unwrap();
+        let r = built::checker().begin(&picked).and_then(|c| c.write_to(&out));
+        assert_eq!(r, Err(Refusal::BadFile("engine/pinyin.data".into())), "{deflate}");
+        assert!(!out.exists(), "{deflate}");
+    }
+}
+
 #[test]
 fn an_unknown_method_fails_on_reading_the_entry() {
     let mut pack = signed_any(&[("engine/pinyin.data", PINYIN)], false, false);

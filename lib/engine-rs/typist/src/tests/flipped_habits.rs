@@ -189,6 +189,8 @@ fn the_menu_does_what_it_says_after_a_flip() {
                 }
             }
             assert!(listed(&t)[2] > 0, "屏蔽 is there either way");
+            // the next open is of the same files, and refused while these are written
+            assert!(t.close(5000).unwrap());
         }
     }
 }

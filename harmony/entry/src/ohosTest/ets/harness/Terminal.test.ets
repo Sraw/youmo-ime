@@ -7,6 +7,7 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase } from './Strict';
 import { CLIP_HINT, takeClipHint } from '../../../main/ets/ime/ClipWatch';
+import { Ink } from '../../../main/ets/ime/Ink';
 import { Typing } from '../../../main/ets/ime/Typing';
 
 const TERMINAL = 'je.jia.termony';
@@ -27,6 +28,29 @@ function taps(h: KeyboardHarness, keys: string[]): void {
 
 export default function terminalHarnessTest() {
   describe('TerminalHarness', () => {
+    // a terminal's: a password asked for there looks like any text
+    // @Uat("HW-09")
+    it('whatIsHalfWrittenInATerminalIsNotOfferedInTheNextField', 0,
+      async () => harnessCase('TerminalHarness/whatIsHalfWrittenInATerminalIsNotOfferedInTheNextField', async () => {
+        const seen: string[] = [];
+        for (const inTerminal of [false, true]) {
+          const h = await KeyboardHarness.typing(inTerminal ? terminal() : new FakeField(), new Map([['handwriting_pause', 'Slowest']]));
+          if (!Typing.shown.handwriting) {
+            Typing.flipHandwriting();
+          }
+          const ink = Typing.ink as Ink;
+          ink.down(80, 150);
+          ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
+          ink.up();
+          await h.until(() => Typing.composing(), 10000);
+          const read = Typing.composing();
+          h.switchField(new FakeField());
+          h.settle();
+          seen.push(`${read} ${Typing.shown.said}`);
+          h.close();
+        }
+        expect(seen.join('|')).assertEqual('true 刚才没上屏的：一|true ');
+      }));
     // @Uat("TM-01", "TM-05", "TM-14")
     it('marksAreHalfWidthAndABracketGoesInAlone', 0, async () => harnessCase('TerminalHarness/marksAreHalfWidthAndABracketGoesInAlone',
       async () => {

@@ -805,6 +805,22 @@ fn every_method_types_and_a_switch_commits_what_is_typed_as_return_does() {
 }
 
 #[test]
+fn a_switch_between_pinyins_letters_and_its_nine_keys_commits_what_is_typed() {
+    let mut t = Typist::open(&pack("nine-switch"), None, ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    let r = t.set_method(im::T9, true).unwrap().unwrap();
+    assert_eq!((r.commit.as_str(), r.preedit.as_str(), r.candidates.len()), ("ni", "", 0));
+    let entered = [Key::Char(nine_key(6).unwrap()), Key::Char(nine_key(4).unwrap()), Key::Enter];
+    let entered = entered.map(|k| t.key(k, true).unwrap())[2].commit.clone();
+    for k in [6, 4] {
+        t.key(Key::Char(nine_key(k).unwrap()), true).unwrap();
+    }
+    let r = t.set_method(im::PINYIN, true).unwrap().unwrap();
+    assert_eq!((r.commit, r.preedit.as_str(), r.candidates.len()), (entered, "", 0));
+    assert_eq!(typed(&mut t, "wo").preedit, "wo");
+}
+
+#[test]
 fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
     let data = std::fs::read(fixture()).unwrap();
     let p = scratch("half").join("text.youmopack");

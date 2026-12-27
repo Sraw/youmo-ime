@@ -558,3 +558,21 @@ fn the_word_as_typed_offered_in_place_of_its_correction_is_not_one_to_block() {
         assert_eq!(w.pick(ENGLISH, 0), "teh");
     });
 }
+
+// typed right later, in the same place
+#[test]
+fn a_correction_taken_back_is_not_offered_again_on_a_tap() {
+    let tapped = |w: &mut World<'_, '_>, back: bool| {
+        w.afresh(ENGLISH);
+        assert_eq!(lossy(&w.keys(ENGLISH, "then teh ").commit), "the ");
+        if back {
+            assert_eq!(lossy(&w.event(ENGLISH, event::BACKSPACE, 0).preedit), "teh");
+            (0..3).for_each(|_| drop(w.event(ENGLISH, event::BACKSPACE, 0)));
+            assert_eq!(lossy(&w.keys(ENGLISH, "the ").commit), "the ");
+        }
+        w.context(ENGLISH, "then the");
+        strings(&w.event(ENGLISH, event::CHAR, RECALL).candidates)
+    };
+    run(&halves(), With::default(), |w| assert_eq!(tapped(w, false), ["teh"]));
+    run(&halves(), With::default(), |w| assert!(!tapped(w, true).contains(&"teh".to_string())));
+}

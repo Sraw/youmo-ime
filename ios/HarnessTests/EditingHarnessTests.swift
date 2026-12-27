@@ -388,6 +388,28 @@ final class EditingHarnessTests: HarnessCase {
         h.fullAccess = true
     }
 
+    /// A password's letters deleted, one or a word's worth of them, are not kept: 恢复 would show them.
+    // @Uat("KB-511")
+    func testAPasswordsDeletionsAreNotPutBack() throws {
+        for command in ["backspace", "delete_word"] {
+            for secret in [false, true] {
+                try launch(["-text", "mima ok"])
+                h.otherField { if secret { $0.isSecureTextEntry = true } }
+                h.settle()
+                h.proxy.appSets("mima ok")
+                h.settle()
+                h.advance(1)
+                if command == "backspace" { h.controller.press(KeyPress(name: command)) } else { h.controller.keys.gesture(.command(command)) }
+                h.settle()
+                let left = h.proxy.text
+                XCTAssertLessThan(left.count, 7, "\(command) \(secret)")
+                h.controller.keys.gesture(.command("restore"))
+                h.settle()
+                XCTAssertEqual(h.proxy.text, secret ? left : "mima ok", "\(command) \(secret)")
+            }
+        }
+    }
+
     /// The proxy's guess told as the keyboard moves the cursor is not the app's answer.
     // @Uat("KB-520")
     func testAGuessIsNoAnswer() throws {

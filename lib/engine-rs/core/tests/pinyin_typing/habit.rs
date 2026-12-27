@@ -3,7 +3,7 @@
 
 //! Candidates ranked by the user's habits: what follows the first, pins, forgetting, expiry.
 
-use crate::boards::{code, first, on, plain, word};
+use crate::boards::{code, first, on, plain, shuangpin, word};
 use crate::typist::{Learner, Lexicon, Typist, before, few_words, lexicon, shown};
 use youmo_engine::glide::pinyin_glide::{GlideUser, PinyinGlide, Spelling};
 use youmo_engine::glide::{GlideLayout, Weights};
@@ -11,7 +11,7 @@ use youmo_engine::lattice::Penalties;
 use youmo_engine::learn::record::kinds;
 use youmo_engine::learn::{Code, Habits, Row};
 use youmo_engine::pinyin::PinyinSegmenter;
-use youmo_engine::session::{Action, Offer, Session};
+use youmo_engine::session::{Action, Offer, PinyinParts, Session};
 use youmo_engine::text::{lossy, u16s};
 
 const DAY: i64 = 24 * 60;
@@ -113,6 +113,22 @@ fn a_word_of_the_start_is_pinned_under_its_own_keys() {
     assert_eq!(lossy(&pinned.text), "你好");
     assert!(l.habits.pinned(&Code::new(u16s(kinds::FULL), u16s("nihaoma"))).is_none());
     assert_eq!(s.all("nihao")[0], "你好");
+}
+
+// 双拼: a lone key offers only words typed or chosen, a pinned one from then on
+#[test]
+fn a_word_just_pinned_is_offered_for_the_rest_of_the_keys_as_when_typed_again() {
+    let l = Learner::new(few_words());
+    let mut p = PinyinParts::new(l.lexicon.data, l.lexicon.index, shuangpin("XIAOHE", None, &[]));
+    p.page_size = 40;
+    p.prediction = false;
+    p.learn_to = l.learn_to("sp:XIAOHE");
+    let mut s = l.typist(p);
+    let page = shown(&s.keys("nihcnih"));
+    let pinned = shown(&s.act(Action::Pin(at(&page, "拟") as i32)));
+    s.act(Action::Reset);
+    assert!(!page.contains(&"你好拟ih".to_string()) && pinned.contains(&"你好拟ih".to_string()), "{pinned:?}");
+    assert_eq!(pinned, s.all("nihcnih"));
 }
 
 #[test]

@@ -699,13 +699,18 @@ fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {
 #[test]
 fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users() {
     type Before = fn(&Typist);
+    type Blocked = &'static [&'static str];
     let delete: Before = |t| t.habits.delete(&u16s("乵交"));
-    // (why, whether the table has 丁訂, what was done before, its uses, whether 乵交 is the user's after)
-    let rows: [(&str, bool, Before, i32, bool); 5] = [
-        ("the table's own", true, |_| {}, 1, false),
+    // (why, whether the table has 丁訂, what is blocked everywhere, what was done before, its uses, whether 乵交 is the
+    // user's after)
+    let rows: [(&str, bool, Blocked, Before, i32, bool); 7] = [
+        ("the table's own", true, &[], |_| {}, 1, false),
+        ("blocked everywhere as the table writes it", true, &["丁訂"], |_| {}, 0, false),
+        ("blocked everywhere simplified, in pinyin", true, &["乵交"], |_| {}, 0, false),
         (
             "blocked under its code",
             true,
+            &[],
             |t| {
                 let code = Code::new(kinds::table(&u16s("wubi")), u16s("wavb"));
                 t.habits.block_under(&code, &u16s("丁訂"), true);
@@ -713,21 +718,23 @@ fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_i
             0,
             false,
         ),
-        ("deleted as it is simplified", true, delete, 0, false),
-        ("not the table's: its code would never offer it", false, |_| {}, 0, false),
+        ("deleted as it is simplified", true, &[], delete, 0, false),
+        ("not the table's: its code would never offer it", false, &[], |_| {}, 0, false),
         (
             "nor is it a use of the user's, simplified",
             false,
+            &[],
             |t| t.log.lock().unwrap().make_mine(&u16s("乵交"), &u16s("ren ren")),
             0,
             true,
         ),
     ];
-    agree(rows.map(|(why, listed, before, uses, mine)| {
+    agree(rows.map(|(why, listed, blocked, before, uses, mine)| {
         let typist = Typist::new();
         before(&typist);
         let table = dictionary(&["wa 丁", "vb 訂", "wavb 丁訂"][..if listed { 3 } else { 2 }]);
-        let mut parts = typist.parts(&table, kept());
+        let shared = Rc::new(Given { blocked: blocked.to_vec(), ..Given::default() });
+        let mut parts = TableParts { shared, ..typist.parts(&table, kept()) };
         let simplifier = Simplifier::read("訂\t交\n丁\t乵 丁\n".as_bytes(), b"");
         parts.language.as_mut().unwrap().simplify = Box::new(move |t| simplifier.simplify(t));
         reading_any(&mut parts);
