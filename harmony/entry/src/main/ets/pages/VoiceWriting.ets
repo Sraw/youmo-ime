@@ -8,7 +8,8 @@ import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
 import { FormSave, ListSaves } from '../common/Phrases';
-import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../common/Settings';
+import { SettingsStore, VOICE_UNIT_SYMBOLS, Writer } from '../common/Settings';
+import { VOICE_WRITING } from '../common/SettingsFiles';
 import {
   linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, WritingRow, writingRowKey, writingRows, writingUnreadSaid
 } from '../common/VoiceWriting';

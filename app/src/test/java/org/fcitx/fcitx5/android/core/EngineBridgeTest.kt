@@ -60,6 +60,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -433,6 +434,11 @@ class EngineBridgeTest {
     class Made {
 
         private val bridge = EngineBridge()
+
+        @Before
+        fun packs() {
+            TestShelves.use()
+        }
 
         // nothing made files/engine, so the learning record could not open (ENOENT) and learning died with the host
         @Test

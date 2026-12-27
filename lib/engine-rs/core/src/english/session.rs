@@ -21,7 +21,7 @@ use crate::lattice::CoarseWords;
 use crate::learn::EnCommit;
 use crate::pinyin::{NineKeyLetters, Touch};
 use crate::session::{Action, Choice, Context, ERASED, GlidePath, Offers, Pager, Session, Snapshot, offer_rules};
-use crate::text::{Text, is_letter, is_letter_or_digit, is_whitespace, marks::is_mark, u16s};
+use crate::text::{Text, is_letter, is_letter_or_digit, is_whitespace, marks::is_mark, u16s, without_last};
 use crate::util::java_compare;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -178,16 +178,6 @@ fn end_of(text: &[u16]) -> Text {
     let room = CONTEXT_CHARS.saturating_sub(kept.len());
     let tail = &text[end..];
     cat(kept, &tail[..tail.len().min(room)])
-}
-
-/// `withoutLast`: one code point off.
-fn without_last(text: &[u16]) -> Text {
-    let n = text.len();
-    if n == 0 {
-        return Vec::new();
-    }
-    let pair = n >= 2 && (0xDC00..0xE000).contains(&text[n - 1]) && (0xD800..0xDC00).contains(&text[n - 2]);
-    text[..n - if pair { 2 } else { 1 }].to_vec()
 }
 
 /// `endsInCluster`: a combining mark, ZWJ, anything outside the BMP, or a CR: an editor's Backspace may not take it

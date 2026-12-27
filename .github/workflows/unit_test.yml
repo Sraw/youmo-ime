@@ -101,6 +101,8 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --all-targets --all-features -- -D warnings
+          # without Android's binding, as the desktops take it
+          cargo clippy --locked -p youmo-engine-ffi --no-default-features -- -D warnings
 
       # a skin's deepest includes on a 1 MB stack, with the optimisation the app's builds have (debug frames are larger);
       # here, not in the rust job: verifyCore's binding has compiled the crates in this profile
@@ -296,6 +298,11 @@ jobs:
       - name: Run the makers' tabs smoke test
         if: success() || failure()
         run: node web/theme-maker/test/tabs-smoke.mjs "$(command -v google-chrome || command -v chromium)"
+
+      # the skins' page: a skin chosen, shown, saved, handed to the maker
+      - name: Run the skins' page's smoke test
+        if: success() || failure()
+        run: node web/theme-maker/test/convert-smoke.mjs "$(command -v google-chrome || command -v chromium)"
 
       - name: Annotate test failures
         if: failure()

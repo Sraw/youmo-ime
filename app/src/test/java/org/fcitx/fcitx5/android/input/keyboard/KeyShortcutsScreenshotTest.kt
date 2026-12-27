@@ -70,7 +70,7 @@ class KeyShortcutsScreenshotTest {
     @Test
     fun theFirstDownDrawsItAtTheDownPlace() {
         // the places are the ways' (上滑 top right, 下滑 top left): flipped, the symbol top left
-        prefs.internal.keySwipes.setValue(SwipeSlots.Default.applied(SwipeOrientation.FirstDown).serialize())
+        prefs.internal.keySwipes.setValue("@1\t${SwipeOrientation.FirstDown.key}")
         shot("first_down")
     }
 

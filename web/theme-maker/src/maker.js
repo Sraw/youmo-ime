@@ -986,12 +986,10 @@
   /** What the page says once it filled min-app= in. */
   const minAppNotice = (version) => '用到了 ' + version + ' 的写法，已把最低版本设为 ' + version;
 
-  // ---- another input method's skin, converted by the engine (SkinConverter), its files unpacked and decoded here ----
+  // ---- another input method's skin, converted by the engine (SkinConverter), its files decoded here ----
 
   /** ThemeFileName.SKIN_EXTENSIONS: what is opened as another input method's skin. */
   const SKIN_EXTENSIONS = ['bds', 'bdi', 'bda', 'ssf', 'it', 'flex', 'yaml', 'yml', 'zip', 'qisx', 'cskin', 'hskin', 'sxi', 'apk', 'pack'];
-  // SkinZip.INNER: a skin's own file that is a ZIP
-  const INNER = ['flex', 'bds', 'bdi', 'bda', 'ssf', 'it'];
   const extension = (name) => {
     const leaf = name.slice(name.lastIndexOf('/') + 1);
     const dot = leaf.lastIndexOf('.');
@@ -1108,34 +1106,6 @@
     return s && s[0] > 0 && s[1] > 0 ? s : null;
   }
 
-  // SkinZip.readSkin: a lone YAML or Sogou container as itself; a ZIP holding one skin file and nothing a reader takes of its own, that one unpacked; of several .flex, the first with a theme
-  async function readSkin(E, L, lim, bytes, fileName) {
-    if (bytes.length > lim.archiveBytes) throw new L.SkinError('TOO_BIG');
-    const name = fileName.slice(fileName.lastIndexOf('/') + 1);
-    if (['yaml', 'yml'].includes(extension(name))) {
-      if (bytes.length > lim.textBytes) throw new L.SkinError('TOO_BIG');
-      return [{ name, bytes }];
-    }
-    if (isContainer(bytes)) return [{ name, bytes }];
-    const entries = await L.readSkinZip(bytes, lim);
-    const files = entries.filter((e) => !macFile(e.name));
-    const inners = files.filter((e) => INNER.includes(extension(e.name)));
-    if (!inners.length || files.some((e) => e.name === 'extension.json') || E.skinTaken(files.map((e) => e.name))) return entries;
-    const left = lim.totalBytes - entries.reduce((n, e) => n + e.bytes.length, 0);
-    if (inners.length === 1) return isContainer(inners[0].bytes) ? entries : L.readSkinZip(inners[0].bytes, lim, left);
-    // several: a FlorisBoard repository's theme beside its keyboard layouts
-    if (inners.length > 8 || inners.some((e) => extension(e.name) !== 'flex')) return entries;
-    let opened = false, first = null;
-    for (const e of [...inners].sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      // a broken one is passed over for the next, and told where none opens
-      const inside = await L.readSkinZip(e.bytes, lim, left).catch((x) => { if (!(x instanceof L.SkinError)) throw x; first ??= x; return null; });
-      if (inside && E.skinTaken(inside.map((x) => x.name))) return inside;
-      opened ||= inside !== null;
-    }
-    if (!opened && first) throw first;
-    return entries;
-  }
-
   // SkinConverter.open's container: the one file, or the one .ssf, where it is Sogou's
   function containerOf(entries) {
     const own = entries.filter((e) => !macFile(e.name));
@@ -1156,7 +1126,9 @@
     // a format told apart by its name alone is not read at all
     const unsupported = E.skinUnsupported(fileName, null);
     if (unsupported) throw new L.SkinError('UNSUPPORTED', unsupported);
-    let entries = await readSkin(E, L, lim, bytes, fileName);
+    const file = E.skinUnpack(bytes, fileName);
+    if (!file.ok) throw new L.SkinError(file.reason || 'BROKEN', file.detail || '');
+    let entries = file.entries;
     // a container found again once one is opened (a ZIP's .ssf in a folder) opened too, twice at most
     for (let round = 0; round < 2; round++) {
       const c = containerOf(entries);
@@ -1232,6 +1204,26 @@
     return doc(d.xml === from ? to : d.xml, d.files, layouts);
   }
 
+  // the file of the skins' page (convert/) on its way to this one's: a store of its own, as the draft's holds the draft alone
+  const handStore = (idb) => idbStore(idb(), 'youmo-skin-convert');
+  /** [file] left for the maker to open, with its layouts or not; whether it is there. [idb]: gives the browser's indexedDB, or throws. */
+  async function handSkin(idb, file, layouts) {
+    try {
+      await handStore(idb).write((t) => t.put('skin', { file, layouts }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  /** What [handSkin] left, taken out: `{file, layouts}`, null for none. */
+  async function handedSkin(idb) {
+    try {
+      return await handStore(idb).write(async (t) => { const v = await t.get('skin'); await t.remove('skin'); return v || null; });
+    } catch (e) {
+      return null;
+    }
+  }
+
   /** An example (the page's youmo-examples block: `{id, label, note, xml, files: {name: base64}, layouts}`) as a document. */
   function exampleDoc(ex) {
     const files = Object.create(null);
@@ -1289,6 +1281,6 @@
   root.YoumoMaker = {
     UNDO_LIMIT, DEVICES, FORMS, BOARDS, ENV, FIELDS, IMES, TABLES, CANGJIE_ROOTS, NINE, ZH_PUNCTUATION,
     doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, firstDraft, UNREAD_DRAFT, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
-    withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
+    withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText, handSkin, handedSkin,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

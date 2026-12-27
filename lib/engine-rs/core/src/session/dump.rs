@@ -22,6 +22,7 @@ use crate::pinyin::{
 use crate::reading::{CandidateReadings, ReadingStyle};
 use crate::rerank::reranker::{LIMIT, WEIGHT};
 use crate::rerank::{GatedPicker, Reranker, SentenceModel, SentencePicker};
+use crate::table::LookUpSession;
 use crate::text::{Text, lossy, u16s};
 use crate::user::UserModel;
 use std::cell::OnceCell;

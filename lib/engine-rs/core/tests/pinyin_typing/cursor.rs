@@ -10,6 +10,7 @@ use std::rc::Rc;
 use youmo_engine::runtime::EngineSession;
 use youmo_engine::runtime::keyboard::{Keyboard, event};
 use youmo_engine::session::{Action, Choice, Offers, Session, Snapshot};
+use youmo_engine::table::LookUpSession;
 use youmo_engine::text::u16s;
 
 // the code line and the cursor, -1 at its end

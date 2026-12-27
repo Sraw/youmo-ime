@@ -65,7 +65,7 @@ pub const KEYS_SWAPPED: &str = "KEYS_SWAPPED";
 pub const AUTO_SELECT: &str = "AutoSelect";
 /// `TableSettings.TOP_ON_NEXT`: 顶字, once part of [AUTO_SELECT].
 pub const TOP_ON_NEXT: &str = "TopOnNext";
-/// `TableSettings.SENTENCE`: 整句连打, 五笔's alone.
+/// `TableSettings.SENTENCE`: 整句连打, 五笔's and 五笔拼音's, each its own.
 pub const SENTENCE: &str = "Sentence";
 pub const HINT: &str = "Hint";
 pub const ORDER_POLICY: &str = "OrderPolicy";
@@ -280,7 +280,7 @@ impl EngineOptions {
                 let all = [KeyLabels::None, KeyLabels::Names, KeyLabels::Roots].map(key_labels_key);
                 options.push(opt(KEY_LABELS, names(&all), key_labels_key(o.key_labels)));
             }
-            if method.im == im::WUBI {
+            if [im::WUBI, im::WUBI_PINYIN].contains(&method.im) {
                 options.push(opt(SENTENCE, Kind::Flag, FALSE));
             }
             tables.push((method.im, entries.len()));

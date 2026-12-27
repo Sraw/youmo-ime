@@ -65,7 +65,7 @@ mod tests {
     #[test]
     fn a_table_typed_in_sentences_has_separator_in_shifts_place_while_typed() {
         let separates = |im: &str, composing, keys: &str| shift_separates(im, im, composing, keys);
-        assert!(separates(im::WUBI, true, "'"));
+        assert!(separates(im::WUBI, true, "'") && separates(im::WUBI_PINYIN, true, "'"));
         assert!(!separates(im::WUBI, true, "") && !separates(im::WUBI, false, "'"));
         assert!(!shift_separates(im::PINYIN, im::WUBI, true, ""));
         assert_eq!([table_extra("'", "", false), table_extra("'", "'", false)], [Some("apostrophe"); 2]);

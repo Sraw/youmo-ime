@@ -13,6 +13,7 @@
 //! [`StrokeFilterSession`] (笔画筛选 over another's).
 
 pub mod aux_code;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod filter;
 mod filter_session;
@@ -21,6 +22,7 @@ mod index;
 pub mod lookup;
 mod sentence;
 mod session;
+#[cfg(feature = "golden")]
 pub mod session_dump;
 mod shape;
 mod strokes;
@@ -91,11 +93,6 @@ impl StrokeKeys {
     pub fn is_screen_key(c: u16) -> bool {
         Self::CHARS.contains(&c)
     }
-}
-
-/// Text as the Kotlin engine's `String`: UTF-16 units.
-pub(crate) fn utf16(s: &str) -> Vec<u16> {
-    s.encode_utf16().collect()
 }
 
 #[cfg(test)]

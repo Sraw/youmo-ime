@@ -290,21 +290,7 @@ class KeyMarksEverywhereUatTest {
         places.filter { it != symbol || it == KeyMarkPosition.None }.map { symbol to it }
     }
 
-    // The two settings make the keyboard anew; under Robolectric each old one (3 MB) stays, its scrollbar fade waiting in
-    // the paused main looper, and the full run ran out of memory. Here the scene is made again instead. The field read by
-    // name: renamed, this fails loudly
-    private fun noRebuilds(h: KeyboardHarness) {
-        val field = h.service.javaClass.getDeclaredField("recreateInputViewListener").apply { isAccessible = true }
-        @Suppress("UNCHECKED_CAST")
-        val rebuild = field.get(h.service) as ManagedPreference.OnChangeListener<Any>
-        val keyboard = AppPrefs.getInstance().keyboard
-        @Suppress("UNCHECKED_CAST")
-        listOf(keyboard.swipeUpPosition, keyboard.swipeDownPosition)
-            .forEach { (it as ManagedPreference<Any>).unregisterOnChangeListener(rebuild) }
-    }
-
     private fun check(board: Board, mode: Mode, h: KeyboardHarness) {
-        noRebuilds(h)
         var keys = 0
         for ((symbolAt, shortcutAt) in legal) {
             prefs.set(AppPrefs.getInstance().keyboard.swipeUpPosition, symbolAt)

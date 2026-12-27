@@ -287,10 +287,12 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
   the 26 keys (`simple`). `--typing table` with no `--keys` is `table`'s own typist, and gives its numbers (a test holds it to them). `--tier low|medium`, `--picked-char <log10>|off` (the sentence model's
   weight a character, or not asked), `--hand` with `--by-place`, `--half` to tune on one half and report the other, `--scan <n>`: what random keys list against a scan of the whole table,
   and the time of keys after wildcards. `--own <n>`: with n words of the user's own, with `--learned` the record's; `--merged <n>`: with a dictionary of n words merged in; `--top off`: 顶字 off.
-- `table-sentences <table.data> <pinyin.data> <set> --table wubi|wubi98 [--keys 26|18|17|14|9|<rows>] [--codes short,full,chars,mixed] [--tier low|medium|high --models <dir>]`: 整句连打, each sentence's codes typed on end through its session after
+- `table-sentences <table.data> <pinyin.data> <set> --table wubi|wubi98|wubipinyin|wubipinyin98 [--keys 26|18|17|14|9|<rows>] [--codes short,full,chars,mixed,some,half,pinyin] [--tier low|medium|high --models <dir>]`: 整句连打, each sentence's codes typed on end through its session after
   the text before: the sentence first and among five, keys a character, a key's time, and that of a key put in the middle of the sentence and of its Backspace. `short`: each word by the shortest code it is first of; `full`: by its longest; `chars`: a character at a time by its longest; `mixed`: every other word as in `full`. `--type <keys>`: the row and the candidates after each key.
   Held on the held-out half at the medium tier, 86 and 98: `short` 80% first, `full` 85.5%, `chars` 96.5%. `mixed` has no line: it is there to see what the charge for words typed the other way than most costs one who types both ways, about a point. Keys of several letters have none either.
-  `--learn <times>` types the half so many times over in one session that learns, each sentence read wrong put right by 分词 and by tapping its parts, then the other half once, nothing put in. The third time `short` on 26 keys stays at 95% or more, and the other half within a point of what it is unlearned.
+  五笔拼音's table takes `some`, `half` and `pinyin` too: every fourth word, every other and all in the table's pinyin, the rest as in `short`. They have no line; they are there to see that `SPELT` breaks nothing. On the held-out half at the medium tier, 86, 26 keys: `short` 82.7%, `full` 91.4%, `some` 77.8%, `half` 74.3%, `pinyin` 68.1%, its first five 83.4% (98 within 3 points);
+  on the nine keys `short` 22% as 五笔's, `pinyin` 32%. A key costs what 五笔's does on the same keys: 95% within 1.2 ms on the 26 keys and 2.5 ms on nine, the slowest 5.5 ms, on the Mac busy with other work.
+  `--learn <times>` types the half so many times over in one session that learns, each sentence read wrong put right by 分词 and by tapping its parts, then the other half once, nothing put in. What is put in twice is the user's word from then on, as in the app; how many came to be is said at the end. The third time `short` on 26 keys stays at 95% or more, and the other half within a point of what it is unlearned.
 - `table-blind <data> <text>...`: one who knows a table's fixed order by heart (the table alone: no habits, no model)
   types 20,000 characters a text at each tier, and what goes in wrong is counted per 1,000 characters, 简码 (one or
   two keys) and longer codes apart, with the words not first in the table that are first now and the codes that no longer put themselves in. The typists: one learning nothing, one
@@ -550,14 +552,14 @@ input, so a change to the page reruns it. Nothing in those blocks is edited by h
 Two pages: `index.html`, the maker (060-render-p3 M1) (`src/`: `page.html` with slots for the rest,
 `style.css`, `maker.js`: the document, held to the engine by `test/maker.test.mjs`, `form.js` and
 `panels/*.js`: the editing's forms (M2: one file a tab, put in as one script in their names' order),
-held to the engine by `test/form.test.mjs`, `drawn.js`: the picture, toolbar and pop-ups as drawn, for the page and the skill, `crops.js`: the crops let go and not cut yet, what is saved or undone waiting for them, their timing held by `test/crops.test.mjs`, `form-dom.js`: a tab drawn again under the field being typed in, for both pages, `ui.js`: the page), and `examples/` (`examples.json` and a folder of each example, put in the
+held to the engine by `test/form.test.mjs`, `drawn.js`: the picture, toolbar and pop-ups as drawn, for the page and the skill, and a whole keyboard with its bar, for the skill and the skins' page, `browser.js`: what the pages ask of the browser (a skin's pictures decoded, a file saved, the fonts), `crops.js`: the crops let go and not cut yet, what is saved or undone waiting for them, their timing held by `test/crops.test.mjs`, `form-dom.js`: a tab drawn again under the field being typed in, for both pages, `ui.js`: the page), and `examples/` (`examples.json` and a folder of each example, put in the
 maker's `youmo-examples` block); and `layout/index.html`, the layout maker (061-custom-layout §12; `src/layout/`: its `page.html`, `style.css`, `layout-maker.js`, `layout-edit.js`, `ui.js`, with the maker's engine, `lib.js`, the theme file's format, `form.js`, `form-dom.js` and `maker.js`: a `.theme` opened is read as the maker reads it), its examples `examples/layouts/` (`layouts.json` and a `.layout` each, put in its `youmo-layout-examples` block as they are, with `name=` as the label; `ExampleLayoutsTest` in keyboard-scene checks each clean and holds its scenes, upright, turned, compact and split, the number one in each of its pads, to `src/commonTest/data/example-layouts/` on the JVM and in node). The maker and the layout maker run `src/lib.js` (everything the tests hold to the app's
 3.0 file and zip). Neither page is in git (R25 B12): `node web/theme-maker/tools/assemble.mjs` makes
 them from their sources (`web/theme-maker/.gitignore` keeps them out): the sources put in, each page's
 generated blocks read from `generated/<id>.json` (each carries only the ones its `page.html` has a slot
 for: the maker `youmo-format`, `youmo-engine-icons`, `youmo-bar-icons` and `youmo-examples` (from `examples/`), the layout maker `youmo-layout-examples`, `youmo-format`,
 `youmo-engine-icons` and the engine), and the
-Content-Security-Policy's `script-src` set to each script's SHA-256 (eleven on the maker, eleven on the layout maker;
+Content-Security-Policy's `script-src` set to each script's SHA-256 (twelve on the maker and on the layout maker, seven on the skins' page;
 nothing else runs, a script not hashed is refused). The pages' tests (`maker.test.mjs`, `layout-maker.test.mjs` for the layout page) assemble them in memory and fails
 when a generated block is missing or the CSP's hashes are not its scripts'. Commit `src/` and
 `generated/`; CI, the tests and `dev/serve.mjs` assemble the pages.
@@ -637,7 +639,7 @@ as `wire.rs`'s bytes, the encoding Android's and HarmonyOS's painters read. The 
 text and sends it each time, the last few read kept in the module, so there is nothing to free. `web/theme-maker/src/engine/`
 is the page's side: `bytes.js` (the encoding), `canvas.js` (`CanvasMeasurer`, measureText's boxes; `CanvasPainter`,
 ScenePainter op for op) and `engine.js` (`YoumoEngine`, which checks the page's values). Another input method's skin and a
-theme 3.0 are converted there too (`skins.rs`): the page unzips, decrypts Sogou's container (WebCrypto), decodes pictures
+theme 3.0 are converted there too (`skins.rs`; the file is unpacked by `youmo-skin-zip`, the apps' own reader): the page decrypts Sogou's container (WebCrypto), decodes pictures
 and writes PNGs; a conversion lacking a picture answers `wanted` and is asked again with it, GB18030 is read by the
 browser's `TextDecoder` through an import, and `late` ends one past its 60 s. The pet's preview, its sheets' limits and
 the letters hard to read are the engine's answers as well (`petFrame`, `petSheet`, `lowContrast`), the words the page's.
@@ -653,7 +655,7 @@ has `'wasm-unsafe-eval'` for it (Chrome 97, Firefox 102, Safari 16; unpacking it
 113, Safari 16.4). The engine is not
 in git: the page assembled without `--engine` has `NO_ENGINE` (a comment) in its `youmo-engine` script. `node web/theme-maker/tools/assemble.mjs --engine [out]` writes
 the page with the build's engine in that script and the CSP's hash of it (`out`: `build/index.html`,
-not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/theme-maker/` (the layout maker at `/theme-maker/layout/`, so the pages' links to each other work). The
+not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/theme-maker/` (the layout maker at `/theme-maker/layout/`, the skins' page at `/theme-maker/convert/`, so the pages' links to each other work). The
 four subset fonts (`fonts/`, `tools/subset-fonts.py`: Roboto and Noto Sans CJK SC from Robolectric's
 runtime, cut to what a keyboard shows, 160 KB) are in git, in a `youmo-fonts` style as data URLs: they
 depend on no engine code, as `youmo-engine-icons` depends on the app's drawables only. The page's test
@@ -661,6 +663,18 @@ holds the page assembled without it to `NO_ENGINE`, and the page assembled with 
 memory) to the build, to its budget (`format.test.mjs`), to its scripts and their hashes, and to the other but for that script; CI builds
 the engine and assembles the page before the node tests, in the `web` job and the Pages workflow.
 A page that uses the engine needs it put in: opened straight from the repository, `index.html` has none.
+
+#### The skins' page (`src/convert/`, `/theme-maker/convert/`)
+
+A skin file chosen or dropped, converted and shown, its `.theme` saved or the maker opened with it: for who only wants the
+conversion. No rule of its own: `M.openSkin`, `skinLayouts`, `save` and the words are `maker.js`'s, the drawing `drawn.js`'s
+`keyboard`, the engine the makers'; what a skin's file is refused for is always said as a skin's (`openSkin`, not `open`: a
+`.theme` is none). The conversion holds the page's thread, so 正在转换 is painted first, its ring turned by a transform
+alone; the keyboards are drawn one at a time. The night is shown where it looks other than the day. 去制作页接着改
+leaves the file itself in a store of its own (`handSkin`, `youmo-skin-convert`; the draft's store would lose the draft) and
+goes to `../#skin`; the maker takes it out (`handedSkin`), asks about its draft first as ever, then opens the file as one
+dropped; a browser that keeps nothing stays here and says to download it. `node web/theme-maker/test/convert-smoke.mjs` (CI's `web` job) drives it at 360 and 1280 px, light and dark
+(`SHOTS=<folder>` for its pictures, `SKIN=<file>` for those of one more); its size is held by `format.test.mjs`.
 
 What holds the library to the app:
 - `FacadeShotsTest` (commonTest) writes `data/facade/shots.json`: how each snapshot was asked for (the
@@ -708,7 +722,7 @@ What holds the library to the app:
   with the public key, sealed in a ZIP and plain, an iFlytek `.it`, a Trime theme on its `__include`, a Finder ZIP,
   a 仓 `.cskin`), each converted and opened as the app converts it, the sealed and the plain alike, the notes and
   errors in the app's words, the layouts' box not ticked, a broken `.theme` not taken for a skin, ZIPs as skin tools
-  write them, and the pixel and byte budgets. `pet.test.mjs` (the same): the 宠物 panel's `<pet>` read by the engine,
+  write them and as they spoil them against unpacking (`SPOILS`, a test each), and the pixel and byte budgets. `pet.test.mjs` (the same): the 宠物 panel's `<pet>` read by the engine,
   its sheets held to `PetLimits` as the app's import holds them, a theme with a pet saved with `min-app` 0.6.3 (one
   standing on the keyboard, 0.7.0).
   `panels-smoke.mjs` also drops `sea.bds` on the page (新建 open, or another dialog: each closed while it converts),
@@ -755,7 +769,7 @@ and older in the repository, the edges of each limit, and made-up themes (`Rando
 - A larger run, kept out of the repository: the same command with `LOOKS_RUN=<dir> LOOKS_COUNT=20000 … --rerun`, then
   `LOOKS_RUN=<dir> cargo test -p youmo-scene --test looks`.
 
-## Rust and Kotlin give the same skins and themes 3.0
+## Rust and Kotlin give the same skins, themes and layouts
 
 The golden files hold the cases someone thought of; `SceneSamenessTest` (engine-binding) makes new ones, while both codes
 are there. It writes a folder of cases and what Kotlin makes of each, `lib/engine-rs/scene/examples/sameness.rs` (built by
@@ -764,14 +778,21 @@ are read by Kotlin's platform and handed over, so both have the same pixels; a q
 
 - Compared: themes 3.0 made up and written by `ThemeLookWriter`, half of them spoiled (what is read, the 4.0 theme, the json
   written again); the corpus's skins, their texts, names and bytes spoiled (theme.xml, files, layouts, warnings, refusals);
-  Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step.
+  Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step; a layout's corner marks. What the
+  themes crate does to a skin's file is `lib/engine-rs/themes/examples/files_sameness.rs`' part: its ZIP unpacked, GB18030
+  characters, a PNG written (its pixels read again). A ZIP some skins spoil against unpacking (marked as encrypted
+  but plain by its sums, a lying count of files, a size not told) Rust has to read as Kotlin does the honest one; one that is
+  not plain both refuse.
+- `SceneFiles`' answers beside Kotlin's own, value by value (`FileDoorSameness.kt`, no program in between): the layouts,
+  themes, icons and sounds of the app, the web page and the tests, whole and spoiled. An icon's numbers to nine places: an
+  arc's sines differ in their last bit from machine to machine.
 - `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
   `-Psameness.count=3000` is the proof (some 20 minutes with real skins): run it before a change of either code is merged.
 - `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference
   is told by the case's number only.
 - Where they differ, the cases and both answers stay in `lib/engine-binding/build/sameness/<name>/`; `<name>.txt` beside it
   counts what came of the cases, to see that not all of them are refused.
-- Another part (layouts, themes 4.0, key data): a `SceneSamenessTest.Part` that gives the cases and Kotlin's answers, a
+- Another part: a `SceneSamenessTest.Part` that gives the cases and Kotlin's answers, a
   test holding it, and its kind in the program's `match`.
 
 ## The keys' golden table (060-keys-unify)

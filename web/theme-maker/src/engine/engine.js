@@ -537,8 +537,13 @@ const YoumoEngine = {
   /** The id of a format told apart by [fileName] and [names] (none: by the name alone) and not converted, else null. */
   skinUnsupported: (fileName, list) => value('skinUnsupported', (w) => w.text(text(fileName, 'fileName')).list(names(list), (n) => w.text(n))),
 
-  /** Whether a reader takes the files [list] as they are: a ZIP that is a skin, not one holding one. */
-  skinTaken: (list) => value('skinTaken', (w) => w.list(names(list), (n) => w.text(n))),
+  /** The skin file [bytes], named [fileName], unpacked as the apps' import does: `{ok, entries: [{name, bytes}]}`, else `{ok: false, reason, detail}`. */
+  skinUnpack: (bytes, fileName) => checked(() => {
+    const [own, file] = [bytesOf(bytes, 'bytes'), text(fileName, 'fileName')];
+    const { json, rest } = askSkin('skinUnpack', (w) => w.blob(own).text(file));
+    letGo();
+    return json.ok ? { ...json, entries: json.entries.map(({ name, at }) => ({ name, bytes: rest.subarray(...at) })) } : json;
+  }),
 
   /**
    * [entries] (`[{name, bytes}]`, a skin's files) as a reader takes them: `{ok, entries}`, else `{ok: false, reason,

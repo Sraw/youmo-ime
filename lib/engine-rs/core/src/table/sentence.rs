@@ -13,7 +13,7 @@ use std::rc::Rc;
 
 /// Word sequences kept at a key.
 const BEAM: usize = 32;
-/// The words kept of runs of keys, past which they are looked up anew.
+/// The words kept of runs of keys, past which those of no run typed now go.
 const KEPT: usize = 8192;
 /// What a word the user put first after the word before it adds (log10): picked over another twice running, and once.
 /// More, and it parts the sentences it does not belong in.
@@ -61,7 +61,7 @@ impl Word {
 
     pub fn code(&self, table: &TableDictionary) -> Text {
         match &self.of {
-            Of::Entry(i) => table.code(*i as usize),
+            Of::Entry(i) => table.keys_of(*i as usize),
             Of::Outside(w) => w.0.clone(),
         }
     }
@@ -213,7 +213,9 @@ impl Graph {
     /// The runs of [cells] whose words are not known yet, to be [told](Self::tell) before they are [read](Self::read).
     pub fn unknown(&mut self, cells: &[Cell], longest: usize) -> Vec<Vec<Cell>> {
         if self.known.values().map(|r| r.words.len()).sum::<usize>() > KEPT {
-            self.known.clear();
+            let typed: HashSet<Vec<u32>> =
+                (1..=cells.len()).flat_map(|to| Self::runs(cells, to, longest)).map(run_of).collect();
+            self.known.retain(|run, _| typed.contains(run));
         }
         let same = self.cells.iter().zip(cells).take_while(|(a, b)| a == b).count();
         // the shorter first, which the longer go on from
@@ -270,9 +272,16 @@ impl Graph {
 
     fn joined(&self, to: usize, runs: &[Rc<Run>], scorer: &impl WordScorer) -> Vec<Sequence> {
         let mut best: Vec<Sequence> = Vec::with_capacity(BEAM + 1);
+        let mut scores = Vec::new();
         for (k, run) in runs.iter().enumerate().filter(|(_, r)| !r.words.is_empty()) {
             let from = to - k - 1;
-            for (back, (score, last, context)) in self.sequences(from, scorer).into_iter().enumerate() {
+            let before = self.sequences(from, scorer);
+            // a word scores the same after all that leave the same context, and the scorer is what takes the time
+            scores.clear();
+            scores.resize(before.len() * run.words.len(), None);
+            for (back, &(score, last, context)) in before.iter().enumerate() {
+                let same = before.iter().position(|b| (b.1.1, b.2.0) == (last.1, context.0)).unwrap_or(back);
+                let scores = &mut scores[same * run.words.len()..];
                 if let Some(word) = run.always {
                     // worth what the likeliest there is: the keys are parted here as often as they were
                     let score = score + most(run, scorer, last, context);
@@ -285,7 +294,7 @@ impl Graph {
                     if best.len() == BEAM && score + w.extra <= best[BEAM - 1].score {
                         continue;
                     }
-                    let score = score + w.score_after(scorer, last, context);
+                    let score = score + *scores[word].get_or_insert_with(|| w.score_after(scorer, last, context));
                     if best.len() == BEAM && score <= best[BEAM - 1].score {
                         continue;
                     }
@@ -549,5 +558,22 @@ mod tests {
             }
         }
         assert!(checked > 300, "{checked}");
+    }
+
+    #[test]
+    fn past_what_is_kept_a_key_put_in_looks_up_the_runs_it_is_in_alone() {
+        let mut d = Dice(1);
+        let mut graph = Graph::default();
+        let keys = |keys: &[u16]| keys.iter().map(|&k| cell(k)).collect::<Vec<_>>();
+        let many = vec![word(&mut d, &[1], 100); KEPT / 8];
+        for typed in [keys(&[1, 2, 3, 4, 5, 6]), keys(&[1, 9, 2, 3, 4, 5, 6])] {
+            for run in graph.unknown(&typed, LONGEST) {
+                assert!(typed.len() == 6 || run.iter().any(|c| c.key == 9), "{run:?}");
+                graph.tell(&run, Run { words: many.clone(), ..Run::default() });
+            }
+        }
+        // what is typed no more goes
+        graph.unknown(&keys(&[1, 2]), LONGEST);
+        assert_eq!(graph.known.len(), 2);
     }
 }

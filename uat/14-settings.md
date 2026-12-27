@@ -573,7 +573,7 @@
 - **前提**：B0-设置（内置主题，没有宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
 - **操作**：**按键 → 按键字符和快捷键**，点最后一张 **宠物** 卡片，看三行和卡片上的说明。再从 下载 导入并选用 `uat-pet-above.theme`，回到宠物卡片，把 **轻点** 设成「全选」；点右上角 ⋮ → **全部恢复默认**，确定；再点标题栏的 ↶。
 - **预期**：主题没有宠物时，**轻点**、**双击**、**划一下** 三行是灰的，卡片上写「当前主题没有宠物：换成带宠物的主题后才用得上」。选用那个主题后三行能点；轻点设成全选后那一行描边，卡片右上角是 1。全部恢复默认以后轻点回到「不做什么」、不描边，角上没有数，宠物拖过的位置不变；点 ↶ 后轻点又是「全选」、角上又是 1。手势是更新的版本设的（这一版读不全）时全部恢复默认不动它们（只在 JVM 上断言）。
-- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnWhereverThePetStands`（角上、候选栏右边、开关关掉的上方宠物三行都能点）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
+- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnWhereverThePetStands`（角上、候选栏右边、开关关掉的上方宠物三行都能点）、engine-binding `RustKeyPageTest.resetAllLeavesTheSwipesAndALaterVersionsStores`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
 
 ### ST-194 [P2] 码表的 键盘 一行：每个码表页都有，搜得到
 - **前提**：B0-设置；添加 5 个码表。
@@ -1582,7 +1582,7 @@
 - **前提**：B0-设置；c 的下滑勾了 **显示成文字**。
 - **操作**：**按键字符和快捷键** 下面点 **翻转上下滑**，回测试页看 c；再选 **预设** 里的「上滑长按首选、下滑快捷键」。
 - **预期**：翻转后 c 的上滑是复制、仍画「复制」；选预设后所有键的命令都画回图标。
-- **JVM**：ime-core `SwipeSlotsTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`（单键翻转、全部翻转、取消勾选、预设）；设备上不跑。
+- **JVM**：engine-binding `RustKeyPageTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`（单键翻转、全部翻转、取消勾选、预设）；设备上不跑。
 
 ### ST-239 [P2] 备份恢复带着「显示成文字」；退回 0.6.3 命令还在、画图标
 - **前提**：B0-设置；c 的下滑勾了 **显示成文字**，做一份备份。
@@ -1600,7 +1600,7 @@
 - **前提**：B0-设置；c 的下滑勾了 **显示成文字**、**显示为** 写「拷」；m 的下滑是文字「我的邮箱是 s@x.y」、**显示为** 写「邮箱」；做一份备份。
 - **操作**：重置后从备份恢复，看 c、m；单键翻转 c、m，**翻转上下滑**；再装只认「显示成文字」的 0.7.0 测试包 2 和 0.6.3，分别恢复同一份备份看 c、m。
 - **预期**：恢复后 c 仍画「拷」、m 画「邮箱」；翻转后别名跟着换边。测试包 2 上 c 画「复制」，0.6.3 上画复制的图标；两个版本上 m 都画「我的…」、下滑打出整段文字；没有崩溃、没有别的键变样。没写过别名的旧设置升级后照旧。
-- **JVM**：ime-core `SwipeSlotsTest.aLabelIsALineOfItsOwnThatOlderBuildsSkip`（别名单占一行 `full/c.up.label`、转义，去掉这一行读出的是显示成文字的命令，再去掉 `.look` 是原来的命令，没有 `.label` 的旧数据照读）、`SwipeSlotsTest.aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped`（长按首选、空的别名丢掉）、`SwipeSlotsTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`；设备上旧版本那半发版时手动。
+- **JVM**：ime-core `SwipeSlotsTest.aLabelIsALineOfItsOwnThatOlderBuildsSkip`（别名单占一行 `full/c.up.label`、转义，去掉这一行读出的是显示成文字的命令，再去掉 `.look` 是原来的命令，没有 `.label` 的旧数据照读）、`SwipeSlotsTest.aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped`（长按首选、空的别名丢掉）、engine-binding `RustKeyPageTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`；设备上旧版本那半发版时手动。
 
 ### ST-245 [P1] 文字的「显示为」：键上画别名，换成命令、空不带过去
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -1722,7 +1722,7 @@
 - **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。防解包的百度皮肤（内容没加密，只是 zip 的标记改乱了）和真加密的 zip 由 Rust 测试现做。
 - **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。
 - **预期**：加密的：iOS 提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，鸿蒙提示「这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。防解包的百度皮肤照常导入；里面有文件真加密了的，提示「皮肤里有加密或用读不了的方式压缩的文件」。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
-- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）；防解包的和真加密的 zip：`a_skin_spoiled_against_unpacking_is_read`、`an_encrypted_entry_is_still_refused`。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
+- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）；防解包的和真加密的 zip：`youmo-skin-zip` 的 `a_skin_spoiled_against_unpacking_is_read`、`an_encrypted_entry_is_still_refused`。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
 
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
 - **前提**：B0，鸿蒙。
@@ -2696,3 +2696,9 @@
 - **操作**：选它导入，还没出确认框就返回上一页；再进主题页。
 - **预期**：不弹确认框，主题列表不变，没有留下文件；马上能再导入别的。离开主题页不影响从别的 App 打开的主题文件。鸿蒙：确认框开着时从别的 App 再打开一个主题文件，先前那个不留文件。
 - **JVM**：Rust `youmo-themes` 的 `a_skin_let_go_stops_and_leaves_nothing`；页面那一半手工。
+
+### ST-735 [P2] 网页：皮肤转换页
+- **前提**：手机和电脑的浏览器各一；一个百度或搜狗手机版皮肤，一个有深色的更好；一个不能转的（`.cskin` 或随便一个文件）。
+- **操作**：打开 https://sraw.github.io/youmo-ime/theme-maker/convert/ （也从制作页 **新建** 里的 **皮肤转换** 点过去），点 **选择皮肤文件** 选皮肤，电脑上再拖一个进页面；勾、不勾 **带上皮肤的键位** 各点一次 **下载 .theme**，导入 App；点 **去制作页接着改**；再回来选不能转的那个。手机上左右划一划。
+- **预期**：选文件时皮肤不是灰的。选了马上显示「正在转换……」，然后是名字、26 键和九键的预览（皮肤有深色的，浅色、深色都有）和没转过来的部分；带键位的才有勾选框，默认不勾，勾上预览换成皮肤的键位。下载的主题能导入，样子和预览一样，勾了的才带键位。制作页里直接是这个皮肤，不用再选文件；制作页有草稿时先问要不要恢复。后选的换掉先选的。不能转的说明原因，和制作页的话一样。360 宽的手机上没有左右滚动。
+- **浏览器**：`node web/theme-maker/test/convert-smoke.mjs`（360、1280 宽，浅色、深色）；手机上选文件、导入 App 手工看。

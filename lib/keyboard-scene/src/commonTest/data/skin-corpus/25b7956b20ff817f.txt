@@ -190,7 +190,7 @@ layout	qwerty	8062
   </row>
 </keyboard>
 
-layout	nine	4236
+layout	nine	4318
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="nine" name="九键" family="nine" columns="100">
   <meta min-app="0.6.3"/>
@@ -241,8 +241,8 @@ layout	nine	4236
   <row indent="0.5">
     <key id="symbols" label="符" kind="function" role="symbols" text-size="16" text-style="bold" send="layout:Symbol" shortcut="symbols" width="17"/>
     <key id="numbers" label="123" kind="function" role="numbers" text-size="16" text-style="bold" send="layout:Number" shortcut="numbers" width="16"/>
-    <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="9">
-      <variant when="composing table-extra=apostrophe" label="分词" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'"/>
+    <key id="lookup" when="table table-lookup !looking-up, table !table-lookup table-extra=apostrophe" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="9">
+      <variant when="composing table-extra=apostrophe, !table-lookup table-extra=apostrophe" label="分词" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'"/>
     </key>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="9"/>
     <key id="semicolon" when="table-extra=semicolon" label=";" kind="function" role="semicolon" send=";" mark="false" width="6"/>

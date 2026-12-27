@@ -8,7 +8,9 @@
 pub mod assets;
 pub mod background;
 pub mod card;
+#[cfg(feature = "golden")]
 pub mod dump;
+#[cfg(feature = "golden")]
 pub mod dump_more;
 pub mod engines;
 pub mod extensions;
@@ -63,6 +65,50 @@ pub mod im {
     pub const WUBI98: &str = "engine-wubi98";
     pub const WUBI_PINYIN98: &str = "engine-wubipinyin98";
     pub const ENGLISH: &str = "keyboard-us";
+
+    /// An input method the user can have. The iPhone shows these names and lines; Android's strings, being in three languages,
+    /// and HarmonyOS's table, whose unit tests run without this library, are held to them by youmo-platforms' tests.
+    #[derive(Clone, Copy, Debug)]
+    pub struct Listed {
+        pub id: &'static str,
+        /// What a hardware keyboard's window shows of it.
+        pub label: &'static str,
+        pub name: &'static str,
+        /// A line under its name where one is added.
+        pub about: &'static str,
+    }
+
+    const fn row(id: &'static str, label: &'static str, name: &'static str, about: &'static str) -> Listed {
+        Listed { id, label, name, about }
+    }
+
+    /// `InputMethodCatalog.LISTED`, in its order: English last.
+    pub const LISTED: [Listed; 9] = [
+        row(PINYIN, "拼", "拼音", "全拼、简拼，整句出字；可换九键、14 键、18 键"),
+        row(SHUANGPIN, "双", "双拼", "一个字两个键（小鹤、自然码、微软、首道、乱序17），整句出字"),
+        row(WUBI, "五", "五笔", "字形码，86 版或 98 版"),
+        row(CANGJIE, "倉", "仓颉", "字形码"),
+        row(ZIRANMA, "自", "自然码", "码表式的自然码：每个字按双拼加字形码，按码表出字，没有整句"),
+        row(ERBI, "二", "二笔", "字形码"),
+        row(WUBI_PINYIN, "五", "五笔拼音", "五笔编码和全拼混着打"),
+        row(STROKE, "笔", "笔画", "按横竖撇点折打字，不会拼音也能用"),
+        row(ENGLISH, "En", "英文", "一次打一个词，有单词提示和改正"),
+    ];
+
+    /// All of [LISTED] but English.
+    pub const CHINESE: [&str; LISTED.len() - 1] = {
+        let mut ids = [""; LISTED.len() - 1];
+        let mut i = 0;
+        while i < ids.len() {
+            ids[i] = LISTED[i].id;
+            i += 1;
+        }
+        ids
+    };
+
+    pub fn listed(id: &str) -> Option<&'static Listed> {
+        LISTED.iter().find(|l| l.id == id)
+    }
 
     /// `TABLES`' names.
     pub const TABLES: [&str; 5] = [WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN];

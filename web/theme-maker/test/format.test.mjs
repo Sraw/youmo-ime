@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
-import { assemble, blockOf, ENGINE, engineText, fontFaces, FONTS, GENERATED, generated, NO_ENGINE } from '../tools/assemble.mjs';
+import { assemble, blockOf, CONVERT_SRC, ENGINE, engineText, fontFaces, FONTS, GENERATED, generated, NO_ENGINE } from '../tools/assemble.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const data = join(here, 'testdata');
@@ -318,10 +318,18 @@ test("the page made without --engine holds no engine; the page built holds the b
   const engine = blockOf(built(), 'youmo-engine');
   assert.equal(engine, engineText(), 'the page built has another engine');
   // no minifier without npm here: held some 10 KB above its size (zlibs differ by a few) so that it grows only on purpose
-  assert.ok(Buffer.byteLength(engine) <= 945_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
+  assert.ok(Buffer.byteLength(engine) <= 968_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
   assert.match(engine, /globalThis\['youmo-engine'\] = engine;/);
   const rest = (page) => page.replace(/<script id="youmo-engine">[\s\S]*?<\/script>/, '').replace(/script-src [^;]*;/, '');
   assert.equal(rest(built()), rest(html));
+});
+
+test("the skins' page holds the same engine, its scripts hashed, and is no bigger than its budget", () => {
+  const page = assemble(CONVERT_SRC, ENGINE);
+  assert.equal(blockOf(page, 'youmo-engine'), engineText());
+  for (const id of ['lib', 'form', 'maker', 'browser', 'drawn']) assert.equal(blockOf(page, 'youmo-' + id), blockOf(built(), 'youmo-' + id), id);
+  assert.ok(Buffer.byteLength(page) <= 1_405_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.match(blockOf(page, 'youmo-ui'), /M\.openSkin\(/);
 });
 
 test("the page's fonts are fonts/, each family's two weights, put in whole", () => {
@@ -397,7 +405,7 @@ test('an image is decoded only within what it may be: the source a photo, a cut 
 });
 
 test('each page runs only its own scripts, by their hashes, without the engine and as built', () => {
-  for (const [what, page, count] of [['the page', html, 11], ['the page built', built(), 11]]) {
+  for (const [what, page, count] of [['the page', html, 12], ['the page built', built(), 12], ['the skins\' page', assemble(CONVERT_SRC, ENGINE), 7]]) {
     const m = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page);
     assert.ok(m, 'no CSP meta in ' + what);
     const csp = m[1];

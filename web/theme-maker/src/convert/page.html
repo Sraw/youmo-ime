@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- nothing leaves the browser, as on the maker's page -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src blob: data:; style-src 'unsafe-inline'; script-src 'wasm-unsafe-eval' {{script-hashes}}; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>幽默输入法 · 皮肤转换</title>
+<style>
+{{base-css}}
+{{css}}
+</style>
+<style id="youmo-fonts">
+{{fonts}}
+</style>
+</head>
+<body>
+<header id="head">
+  <h1>皮肤转换</h1>
+  <a href="../">做主题</a>
+</header>
+<main>
+  <section id="pick">
+    <p class="lead">把别的输入法的皮肤转成幽默输入法的主题。文件只在这个浏览器里转换，不会上传。</p>
+    <!-- no accept: Android's picker greys out a suffix with no MIME type of its own, and an iPhone's one it does not know -->
+    <input id="skin-input" class="sr" type="file">
+    <label id="drop" for="skin-input"><b>选择皮肤文件</b><span class="on-computer">或者拖进页面</span></label>
+    <p class="muted">百度 .bds、.bdi、.bda，搜狗手机版 .ssf，讯飞 .it，QQ .qisx，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip</p>
+  </section>
+  <p id="busy" role="status" hidden><i aria-hidden="true"></i>正在转换……</p>
+  <p id="refused" role="alert" hidden></p>
+  <div id="done" hidden>
+    <section id="made">
+      <h2 id="name" tabindex="-1"></h2>
+      <label id="layouts-row" class="check"><input type="checkbox" id="layouts"> 带上皮肤的键位</label>
+      <p id="layouts-text" class="muted"></p>
+      <div class="acts">
+        <button type="button" id="save" class="primary">下载 .theme</button>
+        <button type="button" id="edit">去制作页接着改</button>
+      </div>
+      <p id="not-handed" role="alert" hidden></p>
+      <p class="muted">在手机上打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件（iPhone 上是 外观 → 导入主题文件）。</p>
+    </section>
+    <section id="shots" aria-label="预览"></section>
+    <section id="left-out">
+      <p id="notes-head"></p>
+      <ul id="notes"></ul>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="youmo-format">
+{{youmo-format}}
+</script>
+<script type="application/json" id="youmo-engine-icons">
+{{youmo-engine-icons}}
+</script>
+<script type="application/json" id="youmo-bar-icons">
+{{youmo-bar-icons}}
+</script>
+<script id="youmo-engine">
+{{engine}}
+</script>
+<script id="youmo-lib">
+{{lib}}
+</script>
+<script id="youmo-form">
+{{form}}
+</script>
+<script id="youmo-maker">
+{{maker}}
+</script>
+<script id="youmo-browser">
+{{browser}}
+</script>
+<script id="youmo-drawn">
+{{drawn}}
+</script>
+<script id="youmo-ui">
+{{ui}}
+</script>
+</body>
+</html>

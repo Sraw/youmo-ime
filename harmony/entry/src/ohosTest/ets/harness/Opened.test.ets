@@ -1,4 +1,5 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { UIUtils } from '@kit.ArkUI';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
 import { CLIPBOARD_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../../../main/ets/common/InputMethods';
@@ -7,7 +8,9 @@ import { kindOf } from '../../../main/ets/common/OpenedKind';
 import { takesPlace } from '../../../main/ets/common/QuickPhrases';
 import { opened as openedHere } from '../../../main/ets/common/ThemeCodec';
 import { ThemeImport, ThemeTasks } from '../../../main/ets/common/ThemeImports';
-import { ThemeLayouts } from 'libyoumo_ohos.so';
+import { APP_IMPORTS, PackRun } from '../../../main/ets/common/PackImports';
+import { VOICE_IMPORTS, VoiceDone, VoiceRun } from '../../../main/ets/common/VoiceImports';
+import { PackImported, ThemeLayouts } from 'libyoumo_ohos.so';
 import { afterCase, harnessCase } from './Strict';
 
 const SKIN = 'config_version: "1"\nname: 我的同文\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    name: 白天\n' +
@@ -23,6 +26,47 @@ function pageOf(name: string, text: string): string {
   return pageFor(kindOf(fileUri.getUriFromPath(path)));
 }
 
+// imports half done until [ended]
+class TextRun implements PackRun {
+  private readonly ended: Promise<void>;
+
+  constructor(ended: Promise<void>) {
+    this.ended = ended;
+  }
+
+  async run(): Promise<PackImported> {
+    await this.ended;
+    return { outcome: 'imported', version: 2, newer: 0, said: '' };
+  }
+
+  progress(): number {
+    return 0.5;
+  }
+
+  cancel(): void {
+  }
+}
+
+class BaseVoiceRun implements VoiceRun {
+  private readonly ended: Promise<void>;
+
+  constructor(ended: Promise<void>) {
+    this.ended = ended;
+  }
+
+  async run(): Promise<VoiceDone> {
+    await this.ended;
+    return { outcome: 'imported', engine: 'base', version: 4, said: '' };
+  }
+
+  progress(): number {
+    return 0.5;
+  }
+
+  cancel(): void {
+  }
+}
+
 export default function openedHarnessTest() {
   describe('OpenedHarness', () => {
     // @Uat("ST-372", "SP-125", "ST-535", "ST-536", "ST-537", "GD-23")
@@ -34,6 +78,60 @@ export default function openedHarnessTest() {
       expect(pageOf('opened.youmosp', 'a=a')).assertEqual('pages/Schemes');
       expect(pageOf('opened.youmobackup', '')).assertEqual('pages/Backup');
       expect(pageOf('opened.md', '几行字')).assertEqual(NOT_ONE);
+    }));
+
+    // the home page's rows are drawn by these alone
+    it('aPackImportsStateIsHeardByItsPage', 0, async () => harnessCase('OpenedHarness/aPackImportsStateIsHeardByItsPage', async () => {
+      const heard: string[] = [];
+      const hear = (m: IMonitor): void => m.dirty.forEach((p: string) => heard.push(p));
+      const state = ['running', 'progress', 'said', 'packs'];
+      UIUtils.addMonitor(APP_IMPORTS, state, hear, { isSynchronous: true });
+      UIUtils.addMonitor(VOICE_IMPORTS, state, hear, { isSynchronous: true });
+      afterCase(() => {
+        UIUtils.clearMonitor(APP_IMPORTS, state, hear);
+        UIUtils.clearMonitor(VOICE_IMPORTS, state, hear);
+        APP_IMPORTS.said = '';
+        VOICE_IMPORTS.said = '';
+      });
+      let end = (): void => {};
+      const ended = new Promise<void>((done: () => void) => {
+        end = done;
+      });
+      const text = APP_IMPORTS.start(new TextRun(ended), 3, () => {}, '/group', 1, 0);
+      const voice = VOICE_IMPORTS.start(new BaseVoiceRun(ended), 3, () => {}, '/group', 1);
+      expect(heard.join()).assertEqual('running,running');
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 300);
+      });
+      expect(heard.splice(0).join()).assertEqual('running,running,progress,progress');
+      end();
+      await Promise.all([text, voice]);
+      expect(heard.sort().join()).assertEqual('packs,packs,running,running,said,said');
+    }));
+
+    // a page looks at the packs again as [packs] changes, and not while an import runs; its @Monitor is a microtask
+    it('anImportIsOverAsItsPacksChange', 0, async () => harnessCase('OpenedHarness/anImportIsOverAsItsPacksChange', async () => {
+      const read: string[] = [];
+      const text = (): void => {
+        read.push(`text ${APP_IMPORTS.running} ${APP_IMPORTS.said.length > 0}`);
+      };
+      const voice = (): void => {
+        read.push(`voice ${VOICE_IMPORTS.running} ${VOICE_IMPORTS.said.length > 0}`);
+      };
+      UIUtils.addMonitor(APP_IMPORTS, 'packs', text);
+      UIUtils.addMonitor(VOICE_IMPORTS, 'packs', voice);
+      afterCase(() => {
+        UIUtils.clearMonitor(APP_IMPORTS, 'packs', text);
+        UIUtils.clearMonitor(VOICE_IMPORTS, 'packs', voice);
+        APP_IMPORTS.said = '';
+        VOICE_IMPORTS.said = '';
+      });
+      await APP_IMPORTS.start(new TextRun(Promise.resolve()), 3, () => {}, '/group', 1, 0);
+      await VOICE_IMPORTS.start(new BaseVoiceRun(Promise.resolve()), 3, () => {}, '/group', 1);
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 50);
+      });
+      expect(read.join()).assertEqual('text false true,voice false true');
     }));
 
     // as the system resolves them; the keyboard's own files, whatever way another app writes them

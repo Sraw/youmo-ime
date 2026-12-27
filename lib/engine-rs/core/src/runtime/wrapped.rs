@@ -9,7 +9,7 @@ use crate::glide::GlideSession;
 use crate::handwriting::InkOver;
 use crate::learn::Commit;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, GlidePath, HandedBack, Offers, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, GlidePath, Offers, Session, Snapshot, Why};
 use crate::stroke::{FilterAct, StrokeFilterSession};
 use crate::text::Text;
 
@@ -148,10 +148,6 @@ impl Session for Box<dyn EngineSession + '_> {
 
     fn tapped(&mut self, s: Snapshot) -> Snapshot {
         (**self).tapped(s)
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        (**self).hand_back()
     }
 }
 

@@ -7,8 +7,8 @@ package org.fcitx.fcitx5.android.input.voice
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.fcitx.fcitx5.android.BuildConfig
+import org.fcitx.fcitx5.android.engine.rs.RustFunPhone
 import org.fcitx.fcitx5.android.funasr.FunAsr
-import org.fcitx.fcitx5.android.input.voice.funasr.FunCores
 import org.fcitx.fcitx5.android.input.voice.funasr.FunPace
 import org.fcitx.fcitx5.android.input.voice.funasr.FunRecognizer
 import org.fcitx.fcitx5.android.input.voice.funasr.FunResult
@@ -58,7 +58,7 @@ object FunEngine {
     // the fastest cores by their top clock: a little core holds every tick back; unreadable, the threads go anywhere
     private fun cores(): Long {
         val freqs = LongArray(minOf(CPUS, Long.SIZE_BITS)) { maxFreq(it) }
-        return FunCores.pick(freqs, if (freqs.size == Long.SIZE_BITS) -1L else (1L shl freqs.size) - 1, THREADS)
+        return RustFunPhone.fastestCores(freqs, if (freqs.size == Long.SIZE_BITS) -1L else (1L shl freqs.size) - 1, THREADS)
     }
 
     private fun maxFreq(cpu: Int): Long = try {

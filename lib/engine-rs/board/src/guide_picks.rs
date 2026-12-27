@@ -4,8 +4,7 @@ use crate::im_keyboards::{Chosen, ImKeyboard, Layout, choices, shown};
 use youmo_engine::runtime::im;
 
 /// The page's rows: the Chinese input methods, as the input method list orders them.
-pub const LISTED: [&str; 8] =
-    [im::PINYIN, im::SHUANGPIN, im::WUBI, im::CANGJIE, im::ZIRANMA, im::ERBI, im::WUBI_PINYIN, im::STROKE];
+pub const LISTED: [&str; 8] = im::CHINESE;
 
 /// `GuideFeature` but `EVERYONE`: 笔画筛选; 拆字 in pinyin typed letter by letter; in pinyin on grouped keys, the key
 /// list's U; in 双拼, on every keyboard of its.

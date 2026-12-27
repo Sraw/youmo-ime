@@ -131,7 +131,7 @@ class InputMethodSettingsTest {
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + AppPrefs.TABLE_KEYBOARD_LAYOUT + InputMethodSettings.T9_LETTERS + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
-            .mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI) keys + TableSettings.SENTENCE else keys }
+            .mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + TableSettings.SENTENCE else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->
             val keys = keys(page)

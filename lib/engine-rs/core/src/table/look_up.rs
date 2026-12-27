@@ -4,7 +4,7 @@
 use crate::learn::Commit;
 use crate::pinyin::NineKeyLetters;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offer, Offers, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, Context, Offer, Offers, Session, Snapshot, Why};
 use crate::text::Text;
 
 /// How a step of the lookup ended (`PinyinLookUp.Ends`): the table's to turn into a snapshot.
@@ -25,10 +25,24 @@ pub enum Looked {
     Dropped,
 }
 
+/// A session a lookup reads by.
+pub trait LookUpSession: Session {
+    /// `handBack`: what is typed ended with nothing learned of what was not picked.
+    fn hand_back(&mut self) -> HandedBack;
+}
+
+/// `HandedBack`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HandedBack {
+    pub picked: Text,
+    pub record: Option<Commit>,
+    pub keys: Text,
+}
+
 /// A table's pinyin lookup (反查): [pinyin] reads the keys, each candidate hinted with its
 /// table code. Learned as full pinyin learns it; nothing is pinned or blocked here.
 pub struct PinyinLookUp<'d> {
-    pinyin: Box<dyn Session + 'd>,
+    pinyin: Box<dyn LookUpSession + 'd>,
     labels: Text,
     // the keys of several letters it is typed on
     letters: Option<NineKeyLetters>,
@@ -44,7 +58,7 @@ fn is_letter(c: u16) -> bool {
 }
 
 impl<'d> PinyinLookUp<'d> {
-    pub fn new(pinyin: Box<dyn Session + 'd>, labels: Text, letters: Option<NineKeyLetters>) -> Self {
+    pub fn new(pinyin: Box<dyn LookUpSession + 'd>, labels: Text, letters: Option<NineKeyLetters>) -> Self {
         PinyinLookUp { pinyin, labels, letters, on: false, key: None, keys: Text::new(), looked_up: None }
     }
 

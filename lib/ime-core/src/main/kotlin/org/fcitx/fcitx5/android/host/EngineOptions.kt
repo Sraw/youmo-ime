@@ -106,7 +106,7 @@ class EngineOptions {
     // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
     private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (im, method) ->
         val labels = listOfNotNull(method.keyLabels?.let(::keyLabels))
-        val options = tableOptions + labels + if (im == InputMethodCatalog.WUBI) listOf(sentence) else emptyList()
+        val options = tableOptions + labels + if (im in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN)) listOf(sentence) else emptyList()
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
     } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 

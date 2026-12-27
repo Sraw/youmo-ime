@@ -199,7 +199,7 @@ class TextBoardSceneTest {
         val preset = SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
         assertEquals(MarkContent.Icon("select-all"), preset.shortcuts["full/a:down"])
         assertEquals(MarkContent.Icon("cursor-move"), preset.shortcuts["fn/space:up"])
-        val flipped = SceneMarks.settings(SwipeSlots.Default.flippedAll(listOf("fn/space")), KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
+        val flipped = SceneMarks.settings(SwipeSlots.parse("@1\tfirst-down\nfn/space.up\tnone\nfn/space.down\tedit_menu"), KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
         assertFalse(flipped.firstUp)
         assertEquals(MarkContent.Icon("select-all"), flipped.shortcuts["full/a:up"])
         assertEquals(MarkContent.Icon("cursor-move"), flipped.shortcuts["fn/space:down"])

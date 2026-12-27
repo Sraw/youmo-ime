@@ -12,19 +12,25 @@ use crate::table::{PRESETS, dictionary, session};
 use crate::table_grouped::{KEYS, groups};
 use crate::{Result, ensure, fail, read, write_lines};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
+use youmo_engine::lattice::char_readings_of;
 use youmo_engine::learn::record::kinds;
-use youmo_engine::pinyin::NineKeyLetters;
+use youmo_engine::pinyin::{NineKeyLetters, syllables};
 use youmo_engine::session::{Action, Context, Session};
-use youmo_engine::table::{Grouping, NoShared, TableDictionary, TableLanguage, TableOptions, TableSession, TableUser};
-use youmo_engine::text::{Text, code_point_count, lossy, u16s};
+use youmo_engine::table::{
+    Grouping, NoShared, SharedWords, TableDictionary, TableLanguage, TableOptions, TableSession, TableUser,
+};
+use youmo_engine::text::{Text, code_point_count, code_points, lossy, u16s};
 
 /// How a sentence is typed: its words by the shortest code each is first of, by their longest, or a character at a time by
 /// theirs; mixed, every other word as in full, the rest as in short. A word the table lacks is typed in the fewest it has.
 const CODES: [&str; 4] = ["short", "full", "chars", "mixed"];
+/// The same where the table has pinyin too (五笔拼音), the rest of the words by their short codes: every fourth word in
+/// pinyin, every other, all.
+const PINYIN: [(&str, usize); 3] = [("some", 4), ("half", 2), ("pinyin", 1)];
 const FIVE: usize = 5;
 /// How far a word wanted is looked for among those of its keys.
 const LISTED: i32 = 200;
@@ -49,22 +55,32 @@ struct Typist {
     words: Words,
     /// A text to its codes, the shortest first, and whether it is the code's first.
     codes: HashMap<Text, Vec<(Text, bool)>>,
+    /// A text to how it is spelt, where most, and its place there.
+    spelt: HashMap<Text, (usize, Text)>,
 }
 
 impl Typist {
     fn new(table: &str, pinyin: &str) -> Result<Self> {
         let dictionary = dictionary(table)?;
         let mut codes: HashMap<Text, Vec<(Text, bool)>> = HashMap::new();
+        let mut spelt: HashMap<Text, (usize, Text)> = HashMap::new();
+        let mut place = 0;
         for i in 0..dictionary.size() {
             let code = dictionary.code(i);
-            if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
+            place = if i > 0 && dictionary.code(i - 1) == code { place + 1 } else { 0 };
+            if dictionary.is_pinyin(i) {
+                let spelling = spelt.entry(dictionary.text(i)).or_insert((place, dictionary.keys_of(i)));
+                if place < spelling.0 {
+                    *spelling = (place, dictionary.keys_of(i));
+                }
+            } else if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
                 let first = i == 0 || dictionary.code(i - 1) != code;
                 codes.entry(dictionary.text(i)).or_default().push((code, first));
             }
         }
         codes.values_mut().for_each(|c| c.sort_by_key(|c| c.0.len()));
         let data = engine::data(pinyin)?;
-        Ok(Typist { dictionary, words: text_words(data, engine::index(data)), codes })
+        Ok(Typist { dictionary, words: text_words(data, engine::index(data)), codes, spelt })
     }
 
     fn language<'a>(&'a self, pinyin: &str, models: Option<&'a Models>) -> Result<TableLanguage<'a>> {
@@ -110,9 +126,15 @@ impl Typist {
             let words = ends.windows(2).map(|w| self.fewest(&text[w[0]..w[1]], false));
             words.collect::<Option<Vec<_>>>()?.concat()
         };
-        let way = |at: usize| if how == "mixed" { CODES[at % 2] } else { how };
+        let way = |at: usize| match how {
+            "mixed" => CODES[at % 2],
+            _ if CODES.contains(&how) => how,
+            _ => "short",
+        };
         let coded = |(at, w): (usize, Text)| {
-            let code = self.code(&w, way(at))?.clone();
+            let pinyin = PINYIN.iter().any(|&(name, every)| name == how && at % every == every - 1);
+            let spelling = self.spelt.get(&w).filter(|_| pinyin).map(|s| &s.1);
+            let code = spelling.or_else(|| self.code(&w, way(at)))?.clone();
             Some((w, code))
         };
         words.into_iter().enumerate().map(coded).collect()
@@ -229,6 +251,52 @@ impl Typist {
     }
 }
 
+/// The user's words learned so far, by the table's rules, as the app shares them.
+#[derive(Default)]
+struct Learned(RefCell<BTreeMap<Text, Vec<Text>>>);
+
+impl Learned {
+    fn read(&self, user: &EvalUser, table: &TableDictionary) {
+        let log = user.log();
+        let mut own: BTreeMap<Text, Vec<Text>> = BTreeMap::new();
+        for text in log.state().mine.keys() {
+            if let Some(code) = table.encode(text).filter(|c| !table.contains(c, text)) {
+                own.entry(code).or_default().push(text.clone());
+            }
+        }
+        own.values_mut().for_each(|w| w.sort());
+        *self.0.borrow_mut() = own;
+    }
+}
+
+impl SharedWords for Learned {
+    fn words(&self, prefix: &[u16]) -> Vec<(Text, Text)> {
+        let own = self.0.borrow();
+        let own = own.range(prefix.to_vec()..).take_while(|(c, _)| c.starts_with(prefix));
+        own.flat_map(|(c, words)| words.iter().map(|w| (c.clone(), w.clone()))).collect()
+    }
+
+    fn mine(&self, code: &[u16]) -> Vec<(Text, Text)> {
+        self.0.borrow().get(code).into_iter().flatten().map(|w| (code.to_vec(), w.clone())).collect()
+    }
+
+    fn under(&self, codes: &[Text]) -> Vec<(Text, Text)> {
+        self.mine_under(codes)
+    }
+
+    fn leads_anywhere(&self, prefix: &[u16]) -> bool {
+        !self.words(prefix).is_empty()
+    }
+
+    fn blocked(&self, _: &[u16]) -> bool {
+        false
+    }
+
+    fn blockable(&self, _: &[u16]) -> bool {
+        false
+    }
+}
+
 // [table]'s own, on [keys]
 fn options_of(table: &str, keys: &str) -> Result<TableOptions> {
     let Some(preset) = PRESETS.iter().find(|p| p.0 == table) else { return fail(format!("no table {table}")) };
@@ -319,7 +387,8 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         _ => Vec::new(),
     };
     for how in codes.split(',') {
-        ensure!(CODES.contains(&how), "{how}: not one of {}", CODES.join(", "));
+        let known = CODES.contains(&how) || PINYIN.iter().any(|p| p.0 == how && options.pinyin_key.is_none());
+        ensure!(known, "{how}: not one of {}, or some, half, pinyin with --table wubipinyin", CODES.join(", "));
         if learns == 0 {
             let went = dealt(&samples, o.threads()?, |mine| {
                 let typist = Typist::new(&operands[0], &operands[1])?;
@@ -338,11 +407,23 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         language.scored_by_user = true;
         language.habits = user.habits.clone();
         language.kind = kinds::table(&u16s(name));
-        let mut s = session(&typist.dictionary, &options, Some(language), None, Rc::new(NoShared));
+        let readings = char_readings_of(&data.dictionary, &data.vocabulary);
+        language.pinyin = Box::new(move |t| {
+            let each = code_points(t).map(|c| Some(syllables().spelling(*readings.get(&c)?.first()?)));
+            Some(u16s(&each.collect::<Option<Vec<_>>>()?.join(" ")))
+        });
+        let learned = Rc::new(Learned::default());
+        let mut s = session(&typist.dictionary, &options, Some(language), None, learned.clone());
         for pass in 1..=learns {
-            let went: Vec<_> = samples.iter().map(|x| typist.sentence(&mut s, letters, x, how, true)).collect();
+            let mut went = Vec::with_capacity(samples.len());
+            for x in &samples {
+                learned.read(&user, &typist.dictionary);
+                went.push(typist.sentence(&mut s, letters, x, how, true));
+            }
             told(how, &format!("{half} {pass}"), &went);
         }
+        learned.read(&user, &typist.dictionary);
+        println!("words learned: {}", user.log().state().mine.len());
         if let Some(other) = other {
             let went: Vec<_> = others.iter().map(|x| typist.sentence(&mut s, letters, x, how, false)).collect();
             told(how, &format!("{other} after"), &went);
@@ -372,13 +453,15 @@ mod tests {
 
     #[test]
     fn every_code_alone_lists_what_it_lists_with_the_option_off() {
-        for (file, table) in [("wbx", "wubi"), ("wbx98", "wubi98")] {
+        let tables = [("wbx", "wubi"), ("wbx98", "wubi98"), ("wbpy", "wubipinyin"), ("wbpy98", "wubipinyin98")];
+        for (file, table) in tables {
             let typist = typist(file);
             for keys in ["26", "18", "17", "14", "9"] {
                 let off = TableOptions { auto_select: false, top_on_next: false, ..options_of(table, keys).unwrap() };
                 let (mut a, mut b) = (typing(&typist, &off.clone().in_sentences()), typing(&typist, &off));
                 let letters = off.grouping.as_ref().map(|g| &g.letters);
                 let mut codes: Vec<Text> = typist.codes.values().flatten().map(|c| c.0.clone()).collect();
+                codes.extend(typist.spelt.values().map(|s| s.1.clone()));
                 codes.iter_mut().flatten().for_each(|c| *c = letters.map_or(*c, |l| l.key(*c)));
                 codes.sort();
                 codes.dedup();

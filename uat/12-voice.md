@@ -435,7 +435,7 @@
 - **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，按住空格说 30 秒，松开；② `--method slow --arg 1`、`--method hot --arg on`，再按住空格说 30 秒，松开；③ `--method slow --arg 8`、`hot off`，按住空格连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`（按住说、松开后才有 `stopToSaidMs` 那一行；点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行）。
 - **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，松开后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
 - **点麦克风**：`--method slow --arg 1`、`--method hot --arg on`，先说一遍让模型读进来，再点麦克风说「今天天气很好」，说完**马上**点那一层：那一层留到识别完才收起，整句上屏，不提示「没有听清」。再说一句、停到字显示出来再点：马上上屏、收起（youmo-voice `voice/tests/run.rs` 的 `a_tap_on_a_hot_phone_recognizes_the_part_that_shows_nowhere_yet`）。
-- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 `heat_tier` 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
 - **鸿蒙**：harness `TypingHarness/thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds`、youmo-engine-ohos `voice::tests::a_hot_phone_hears_the_enhanced_voice_part_by_part`。温度到「热」（`ThermalLevel` 3）以上或开着省电模式时说完一段出一段；真机上打开省电模式按住空格说两段，状态行一次「手机有点热，说完一段出一段」。
 
 ### VO-63 [P1] 增强语音包：识别正在跑时松手、取消、换输入框、收起键盘

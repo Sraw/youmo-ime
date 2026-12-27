@@ -11,6 +11,7 @@ mod grouped;
 mod learning;
 mod sentence;
 mod sentence_learning;
+mod sentence_pinyin;
 mod slips;
 
 use super::*;

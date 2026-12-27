@@ -95,7 +95,7 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   where the library did not load, every call throwing its `EngineUnavailableException`; the app holds an `EngineDoors`
   and never knows which. What the binding throws comes out as `DataFormatException`, `IOException` or the pack's own exception. Values the app keeps past the call or reads on other
   threads cross by value, made with ime-core's public factories: `VoiceHomophones.of(words, own, chars, added)`
-  (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page), and
+  (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page; `RareCells` sorts and searches it), and
   `VoiceEdits.Ask` with its `cells`.
 - **The one engine**: `EngineBridge` makes it through `EngineSlot` (ime-core), one a process; `RustEngineSetup`
   (`app/src/main`) loads its library ahead on a thread of its own as the application starts, and deletes what a P5
@@ -415,6 +415,9 @@ cases, over 8 million lines, identical; the counts are in this page at the tag `
 
 ### Running the checks
 
+The `dump` modules, `session::script` and `stand_in` are compiled with `youmo-engine`'s `golden` feature alone: the tests',
+`youmo-replay`'s and `youmo-eval`'s, never an app's.
+
 ```
 cd lib/engine-rs && cargo test                       # unit tests and the golden files
 PARITY_RECORD=1 cargo test                           # the golden files anew after a deliberate change; read git diff
@@ -447,7 +450,8 @@ function itself 7–300 ns.
   ids, and what is said under a result. The texts are `search/words.tsv`, copied from `strings.xml` (`PARITY_RECORD=1
   cargo test -p youmo-settings the_words_are_androids` after a string changed) and `own_words.tsv` for what Android has
   none for. **A setting added to the schema** needs a line in `rows.rs` and a place in `pages.rs` for each platform it is
-  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The guide:
+  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The input methods' ids,
+  names and lines are `im::LISTED` (the engine crate's): the iPhone shows them from there, Android's strings and HarmonyOS's table are held to them. The guide:
   `guide::intros`, held to Android's `IntroPages.kt`. The doors are `search_door.rs` and `guide_door.rs` in `ffi-ios` and
   `ffi-ohos`; no screen calls the guide's yet.
 - **The settings search of HarmonyOS and iPhone** only draws what `search::index` finds and goes there. A result names
@@ -471,12 +475,12 @@ function itself 7–300 ns.
 - 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
   `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
   drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for
-  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `Typing.ets` alone: `voiceAskNow` is the
+  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `FieldVoice.ets` alone: `askNow` is the
   switch and the field, `saidText` tells of a talk's text on its way and in (typed as a hung talk is given up or the field is
-  left too, so none is counted twice), `voiceEnded` hands the whole over, `wentIn` reports everything else, and the field is
+  left too, so none is counted twice), `ended` hands the whole over, `Typing.wentIn` reports everything else, and the field is
   read for the question by a timer after the key, never on its path. The spoken text leaves the engine as input ends, as
   another field starts without that, and as the field becomes one that does not ask or 不用我的输入习惯 is turned on in it
-  (`voiceAskReset`); a talk's stretches reach it only where the field asks (`Voice.turn`'s `now`). A word is saved by a tap
+  (`askReset`); a talk's stretches reach it only where the field asks (`Voice.turn`'s `now`). A word is saved by a tap
   alone; how often it asked and that the hint was said are saved as they show. Nothing is asked over what is being typed:
   remembering resets the typist. HarmonyOS names no field and tells none that wants no learning:
   two boxes alike are told apart by their text alone, and number, phone, date and one-time-code fields count as sensitive,
@@ -488,7 +492,9 @@ function itself 7–300 ns.
   than Android's is for the UAT cases.
 - `board` (`youmo-board`): over `core`, `scene` and `settings`, with `unicode-segmentation` and `unicode-properties`. The keyboard half's editing, ported from ime-core's `input/`,
   text in UTF-16 code units: `text` (code points over code units), `cursor` (`CursorRange`, `CursorTracker`), the
-  `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`
+  `Editor` trait (`InputEditor`), `field_model` (`FieldModel`, `BaseInputConnection`'s rules for a commit, a deletion and
+  the spans: the iPhone's field between a write and what the app tells of it, `ffi-ios`'s `editing`) and
+  `fake::FakeEditor`, a port of ime-core's testFixtures one, that model recording its calls; `field`
   (`EditorTraits`, `EditorKeyPolicy`'s return and arrows, `ContextReads`), `forwarded` (`ForwardedKeys`,
   `StickyMetaState`), `code_route` (`CodeInField`); each held by
   golden files in `parity/editing/`. Android drives it through
@@ -533,7 +539,7 @@ function itself 7–300 ns.
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `habit_ranker`, `commit_rows`, `keyed_rows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `log_rewrites`, `LearningOp`, `LearningMenu`,
-  `LexiconView`, `backup_ops`; `backup`: `learn_backup`, `backup_merge`, `Backups`, `BackupControl`, `RestoreStash`, the
+  `lexicon_view`, `backup_ops`; `backup`: `learn_backup`, `backup_merge`, `Backups`, `BackupControl`, `RestoreStash`, the
   word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`Engines` behind
   `EngineHost`'s typing door and `LearningOp`'s management door, `EngineAssets` with the files handed in at start,
   `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `factory` (the pinyin family, 笔画查字
@@ -554,7 +560,7 @@ function itself 7–300 ns.
   `LibimeTrie` and a `Zstd` decoder of its own; fcitx's quoted values and the JVM's float and
   double text in `source_text`; `DictionaryFormat`'s analysis and `DictionaryCompiler`, which every platform's imports go through),
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
-  share: `Pager`, `Predictions`, `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
+  share: `Pager`, `Predictions`, `SpacePicks` (when a space takes a 联想), `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `long_placing`, `CoarseCandidates`,
   `offer_rules`, `aside_blocks`, `table_habit_order`, `TableRun`; `PinyinSession` for full pinyin, 双拼, the nine
   keys, grouped keyboards and 注音, with the layer prior and the sentence reranker (候选词注音 is the dump's, as
@@ -584,7 +590,8 @@ function itself 7–300 ns.
   bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
   widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
   and `cargo bench -p youmo-engine-kernel` times them on the models' shapes.
-- `ffi` (`youmo-engine-ffi`, a cdylib): the engine bound for Android and the JVM tests by UniFFI, one exported
+- `ffi` (`youmo-engine-ffi`, a cdylib; what Android and the JVM bind is its feature `binding`, on by default, so another
+  platform's crate can use the rest without it): the engine bound for Android and the JVM tests by UniFFI, one exported
   `RustEngine` whose methods are `EngineDoors`' (texts cross as UTF-16, lone surrogates kept). It owns the mapped
   files and the engine over them as layered self-cells (`owner`), maps what the app's `EngineListener` opens (a
   descriptor and an offset, a pack's file or the APK's asset), keeps the engine on the thread that made it and lends
@@ -614,12 +621,24 @@ function itself 7–300 ns.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the
-  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app). `board_door` is the board crate's editing session for the service (engine-binding's
+  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app). `preloadRustEngine`
+  loads it for JNI and starts JNA on a second thread beside it, so `files_door` answers while JNA still starts. `board_door` is the board crate's editing session for the service (engine-binding's
   `RustEditing`), over the same plain JNI: the field reached back through `RustEditing.Port` inside each call, what the
   session tells queued and told after it, a call from inside another refused, a cursor report that comes inside one
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
   it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
+  `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
+  `ask` of a question's number, its arguments' bytes and a file's; the app does not call it yet): a layout read, checked, made ready to draw
+  (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`; a user's that is
+  refused with what the list of layouts still tells of it), its rows and its
+  thumbnail; a pack's layouts converted; a theme read, asked for its later builds and for the keys it leaves blank; 3.0's
+  json read, written, an older one raised to it, and its theme as XML; an icon, a picture's header, a sound. The values
+  cross as `files_bytes`' little-endian bytes, read into the Kotlin classes (`LayoutBytes`, `ThemeBytes`), the
+  arguments at most 8 MB and a file 32 MB, both weighed before they are copied; no reference is kept past the call.
+  `Answer` tells a value (a file that does not read is one, `Parsed.Failed`) from `Broken` (a panic, counted with the scenes' in `scenePanics`; a question over its
+  size) and from `NoLibrary`, and nothing is thrown. The questions that walk scenes (check, thumbnail, conversion, blank keys) run on
+  a thread of 16 MB; the rest hold on a caller's of 512 KB (`files_door`'s tests, scene's `shallow_stack`).
   `voice_door` binds `youmo-voice`'s `VoiceRun` for Android (engine-binding's `RustVoiceRun`): one talk's run behind a
   mutex, the engine's answers through the `VoiceLanguage` callback (the app's `VoiceRunLanguage` over `Engines`),
   the user's words as an `RsVoiceSet` the engine made; samples cross as little-endian bytes (`Samples`, a
@@ -772,6 +791,9 @@ function itself 7–300 ns.
   exported (`harmony/tools/build-voice.sh`). Empty on the host.
 - `themes` (`youmo-themes`): the user's themes where the app keeps them by id (iOS, HarmonyOS; Android's `ThemeFilesManager`
   keeps them by name): listed, imported, exported, restored; the platform decodes images and opens fonts (`Codec`).
+- `skin-zip` (`youmo-skin-zip`): another input method's skin file unpacked in memory, a ZIP spoiled against unpacking too
+  (specs/app.md); for `themes` and `ffi-web`, so it takes the GB18030 table from its caller (the engine's, the browser's) and
+  not `core`, which the page's wasm must not carry. `names`: which picked files are themes and which skins.
 - `golden`: the reading and recording of the golden files under `parity/`, for the crates' tests.
 - `kept` (`youmo-kept`): the quick phrases (`phrases`, Android's files) and the clipboard's items (`clips`) where the app
   and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
@@ -823,7 +845,7 @@ function itself 7–300 ns.
   so no other crate may depend on it.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
   `SceneText` byte for byte as Kotlin's on the snapshots.
-  A layout's check (`layout/check.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
+  A layout's check (`layout/check/scenes.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
   show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
   the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
   (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).

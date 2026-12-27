@@ -41,7 +41,7 @@ val cargoWebEngine = tasks.register<Exec>("cargoWebEngine") {
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "ffi-web/src/**", "scene/src/**") },
+        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "ffi-web/src/**", "scene/src/**", "skin-zip/src/**", "zip/src/**") },
         // the built-in layouts and themes scene reads with include_str!
         fileTree("src/commonMain") { include("layouts/*.xml", "themes/*.xml") },
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")

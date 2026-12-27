@@ -54,16 +54,7 @@ sealed interface KeyPopup {
 }
 
 /** As the settings' editor starts it: [first] null for none, [user] null when unset. */
-data class KeyEdit(val items: List<String>, val first: String?, val user: UserList?) {
-    companion object {
-        /** `*` for the list's first item, `!` for none, else the item. */
-        fun firstToStore(first: String?, items: List<String>): First = when (first) {
-            null -> First.None
-            UserList.firstOf(First.Default, items) -> First.Default
-            else -> First.Literal(first)
-        }
-    }
-}
+data class KeyEdit(val items: List<String>, val first: String?, val user: UserList?)
 
 /** [first]: what 长按首选 types, the corner shows and the long press opens on; [corner] as a screen reader says it. */
 data class ResolvedKey(

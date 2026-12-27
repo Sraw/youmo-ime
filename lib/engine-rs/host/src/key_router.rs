@@ -182,17 +182,13 @@ pub const OFFER_ACTIONS: [(Offer, i32); 8] = [
 
 /// `ListedInputMethod.chinese`.
 pub fn is_chinese(im_name: &str) -> bool {
-    LISTED_CHINESE.contains(&im_name)
+    im::CHINESE.contains(&im_name)
 }
 
 /// `composesText`: what `im_name` types is the text itself, shown in the app.
 pub fn composes_text(im_name: &str) -> bool {
     im_name == im::ENGLISH
 }
-
-/// `InputMethodCatalog.LISTED`'s Chinese input methods.
-pub const LISTED_CHINESE: [&str; 8] =
-    [im::PINYIN, im::SHUANGPIN, im::WUBI, im::CANGJIE, im::ZIRANMA, im::ERBI, im::WUBI_PINYIN, im::STROKE];
 
 /// `InputMethodCatalog.isCode`: a grouped keyboard's code, never text for a field.
 pub fn is_code(c: i32) -> bool {

@@ -812,7 +812,7 @@ class KotlinHost(
         if (!retired.changed || directBoot) return retired.copy(changed = false)
         val prefs = AppPrefs.getInstance()
         if (!prefs.internal.handwritingRetired.getValue()) {
-            prefs.pinHandwriting()
+            prefs.migration.pinHandwriting()
             if (retired.moved) prefs.internal.handwritingOpen.setValue(true)
             prefs.internal.handwritingRetired.setValue(true)
         }

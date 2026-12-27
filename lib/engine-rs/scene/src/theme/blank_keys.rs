@@ -15,6 +15,8 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 pub const REQUIRED_ROLES: [&str; 4] = ["shift", "backspace", "space", "enter"];
+/// Bumped when what is found changes: a pack checked under another rule is checked again (Android's stamp).
+pub const RULE: i32 = 5;
 const FORMS: [&str; 7] = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
 const MAX_SCENE_SETS: usize = 512;
 // scene sets a board is asked in × state sets × the selectors each is asked of: refused past it too

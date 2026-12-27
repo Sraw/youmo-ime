@@ -286,7 +286,7 @@ impl Keys {
     pub const MAX_RADIUS_DP: i32 = 24;
     pub const MAX_OVERRIDES: usize = 400;
 
-    fn checked(self) -> Result<Self, String> {
+    pub fn checked(self) -> Result<Self, String> {
         let held = [
             ("radiusDp", self.radius_dp, Self::MAX_RADIUS_DP),
             ("borderDp", self.border_dp, MAX_BORDER_DP),
@@ -327,7 +327,7 @@ pub struct Text {
 const CANDIDATE_WEIGHT: i32 = 400;
 
 impl Text {
-    fn checked(self) -> Result<Self, String> {
+    pub fn checked(self) -> Result<Self, String> {
         if [self.key_weight, self.candidate_weight].iter().any(|w| ![300, 400, 700].contains(w)) {
             return Err("a weight not in [300, 400, 700]".into());
         }

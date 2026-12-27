@@ -4,10 +4,11 @@
 //! 整句连打 in a [TableSession]: what is typed past one code is a sentence, its codes shown apart, each changed alone.
 
 use super::dictionary::TableDictionary;
-use super::grouped::{Grouping, Lexicon, Live, Search, Taps, against, exact};
+use super::grouped::{Grouping, Layer, Lexicon, Search, Taps, against, exact};
 use super::merged::{Found, Item, MergedOrder};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
+use super::rules;
 use super::saved::is_saved;
 use super::sentence::{Before, Cell, Graph, Of, Reading, Run, Way, Word};
 use super::session::{Fixed, TableSession};
@@ -15,10 +16,12 @@ use crate::data::NO_WORD;
 use crate::lattice::{CoarseWords, previous};
 use crate::learn::habits::Firsts;
 use crate::learn::keyed_rows::{self, Pick};
-use crate::learn::{Commit, Row};
+use crate::learn::state::MAX_FORMED;
+use crate::learn::{Code, Commit, Row};
+use crate::pinyin::syllables;
 use crate::session::Snapshot;
 use crate::session::preedit_places::{PlacesBuilder, PreeditPlaces};
-use crate::text::{Text, code_point_count};
+use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::UserScorer;
 use crate::user::scorer::DEFAULT_WEIGHT;
 use std::collections::HashSet;
@@ -36,6 +39,8 @@ const MIXED: f32 = 1.0;
 /// What a character is worth as the model chooses: codes of as many keys read as more or fewer characters, which pinyin's
 /// syllables never do, and a sum of log probabilities leans to the fewer.
 const PICKED_CHAR: f32 = 0.5;
+/// A word typed in pinyin where codes are typed too (log10): the table lists a code's own words first.
+const SPELT: f32 = -0.5;
 /// A character the word model lacks: its `<unk>` is likelier than most words.
 const UNKNOWN: f32 = -10.0;
 /// A run's words read: a code's are 49 at most, those of keys of several letters thousands.
@@ -47,6 +52,8 @@ const UNFINISHED: usize = 2;
 const READ_BY_MODEL: usize = 5;
 /// The words a last code may go on to are looked at up to this many: past it the keys say too little.
 const LOOKED: usize = 1024;
+/// Of a syllable not typed whole, the first this many of each it may be.
+const OF_SYLLABLE: usize = 4;
 
 /// The word chosen for the keys [from] to [to].
 #[derive(Clone, Debug)]
@@ -157,12 +164,36 @@ impl Sentence {
 impl<'d> TableSession<'d> {
     /// Whether what is typed is a sentence: past one code, parted, or no code at all.
     fn reads_sentence(&self) -> bool {
+        // pinyin goes on past the longest code
+        let long = self.input.len() > self.table.max_length && self.table.pinyin_marker.is_none();
         self.options.sentence
             && !self.input.is_empty()
-            && (self.input.len() > self.table.max_length
+            && (long
                 || !self.sentence.cuts.is_empty()
                 || !self.sentence.pieces.is_empty()
-                || !self.wild() && !self.leads_anywhere(&self.input))
+                || !self.guess_waits(None) && !self.leads_anywhere(&self.input))
+    }
+
+    /// Whether what is typed, [next] going in at the cursor, is one code with a wildcard: 五笔拼音's `z` is a letter
+    /// where some pinyin starts with it.
+    fn guess_waits(&self, next: Option<u16>) -> bool {
+        if self.sentence.on || !self.wild() {
+            return false;
+        }
+        let mut keys = self.input.clone();
+        next.into_iter().for_each(|c| keys.insert(self.cursor, c));
+        let letter = |at: usize| (at + 1..=keys.len()).any(|to| self.spells(&keys[at..to], to == keys.len()));
+        self.table.pinyin_marker.is_none()
+            || (0..keys.len()).any(|at| Some(keys[at]) == self.options.matching_key && !letter(at))
+    }
+
+    // whether [keys] spell some pinyin entry, or ([starts]) start one
+    fn spells(&self, keys: &[u16], starts: bool) -> bool {
+        let table = &self.table;
+        if self.options.grouping.is_none() {
+            return !(if starts { table.spelt_from(keys) } else { table.spelt(keys) }).is_empty();
+        }
+        self.read(keys, |l| l.spelt.iter().any(|l| starts || !exact(table, l, keys.len() + 1).is_empty()))
     }
 
     /// The candidates of what is typed, a sentence's or a part's.
@@ -171,6 +202,12 @@ impl<'d> TableSession<'d> {
             return self.rank(&self.input.clone());
         }
         self.sentence.on = self.reads_sentence();
+        // one pinyin word of many keys: read as it is typed, not all of it at the key that makes it a sentence
+        if self.options.sentence && !self.sentence.on && self.input.len() > self.table.max_length {
+            let mut graph = std::mem::take(&mut self.sentence.graph);
+            self.read_into(&mut graph, self.sentence.cells(&self.input, &self.taps));
+            self.sentence.graph = graph;
+        }
         if self.sentence.on { self.rank_sentence() } else { self.rank(&self.input.clone()) }
     }
 
@@ -206,8 +243,15 @@ impl<'d> TableSession<'d> {
         };
         let unknown = parts.iter().filter(|&&p| p == NO_WORD).count() as f32;
         extra += unknown * (UNKNOWN - l.words.model().score1(NO_WORD));
+        if self.is_spelt(&of) {
+            return Word { of, id, parts, extra: extra + SPELT, way: Way::Only };
+        }
         let way = self.way_of(&of, typed);
         Word { of, id, parts, extra, way }
+    }
+
+    fn is_spelt(&self, of: &Of) -> bool {
+        matches!(of, Of::Entry(i) if self.table.is_pinyin(*i as usize))
     }
 
     fn way_of(&self, of: &Of, typed: usize) -> Way {
@@ -223,21 +267,22 @@ impl<'d> TableSession<'d> {
     }
 
     // the codes [keys] of several letters may be
-    fn live(&mut self, grouping: &Grouping, keys: &[u16]) -> Vec<Live> {
+    fn live(&mut self, grouping: &Grouping, keys: &[u16]) -> Layer {
         let saved = self.saved.by_code();
         let from = Lexicon {
             grouping,
             table: &self.table,
-            wildcard: self.options.matching_key,
+            // none in a sentence
+            wildcard: None,
             saved: &saved,
             shared: &*self.shared,
         };
         let searches = &mut self.sentence.searches;
         let at = if keys.len() > 1 { searches.iter().position(|s| s.leads_to(keys)) } else { None };
         let mut search = at.map_or_else(Search::default, |at| searches.remove(at));
-        let live = search.of(keys, &from).coded.clone();
+        let live = search.of(keys, &from).clone();
         searches.push(search);
-        if searches.len() > self.table.max_length {
+        if searches.len() > self.table.longest() {
             searches.remove(0);
         }
         live
@@ -250,17 +295,17 @@ impl<'d> TableSession<'d> {
         let saved = self.saved.by_code();
         let mut codes: Vec<Text> = Vec::new();
         let mut entries: Vec<Range<usize>> = Vec::new();
+        let mut spelt: Vec<Range<usize>> = Vec::new();
         if let Some(grouping) = self.options.grouping.clone() {
-            // of a wildcard nothing: it is none in a sentence
-            if self.options.matching_key.is_some_and(|w| keys.contains(&w)) {
-                return Vec::new();
-            }
-            for live in self.live(&grouping, &keys) {
+            let live = self.live(&grouping, &keys);
+            spelt.extend(live.spelt.iter().map(|l| exact(&self.table, l, keys.len() + 1)));
+            for live in live.coded {
                 entries.push(exact(&self.table, &live, keys.len()));
                 codes.push(live.code);
             }
         } else {
             entries.push(self.table.table().exact_range(&keys));
+            spelt.push(self.table.spelt(&keys));
             codes.push(keys.clone());
         }
         let here = self.keyed(&self.filed(&keys));
@@ -274,20 +319,31 @@ impl<'d> TableSession<'d> {
             .filter(|(_, t)| shown(t))
             .map(|(c, t)| (Of::Outside(Rc::new((c, t.clone()))), t, true))
             .collect();
+        let of_code = |i: &usize| (*i, self.table.text(*i));
         for entries in entries {
-            let texts = entries.map(|i| (i, self.table.text(i))).filter(|(_, t)| shown(t));
+            let texts = entries.map(|i| of_code(&i)).filter(|(_, t)| shown(t));
             words.extend(texts.enumerate().map(|(at, (i, t))| (Of::Entry(i as u32), t, at == 0)));
+        }
+        // the likeliest of a spelling first, as the table has them; none is typed shorter than it is
+        for spelt in spelt {
+            let texts = spelt.map(|i| of_code(&i)).filter(|(_, t)| shown(t)).take(WORDS);
+            words.extend(texts.map(|(i, t)| (Of::Entry(i as u32), t, true)));
         }
         let l = self.language.as_ref().expect("a language");
         if words.len() > WORDS {
             let texts: Vec<Text> = words.iter().map(|w| w.1.clone()).collect();
-            let mut scored: Vec<_> = l.log_probs_alone(&texts).into_iter().zip(words).collect();
+            let mut scored: Vec<_> = l.log_probs_alone(&texts).into_iter().zip(words).enumerate().collect();
             if keys.len() < self.table.max_length {
-                scored.iter_mut().filter(|(_, w)| !w.2).for_each(|(s, _)| *s += NOT_FIRST);
+                scored.iter_mut().filter(|(_, (_, w))| !w.2).for_each(|(_, (s, _))| *s += NOT_FIRST);
             }
-            scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+            scored.iter_mut().filter(|(_, (_, w))| self.is_spelt(&w.0)).for_each(|(_, (s, _))| *s += SPELT);
+            scored.sort_by(|(_, a), (_, b)| b.0.total_cmp(&a.0));
             scored.truncate(WORDS);
-            words = scored.into_iter().map(|(_, w)| w).collect();
+            // on a key a letter one or two keys' are listed in the table's order
+            if self.options.grouping.is_none() {
+                scored.sort_by_key(|(at, _)| *at);
+            }
+            words = scored.into_iter().map(|(_, (_, w))| w).collect();
         }
         let tapped = taps.iter().any(|t| !t.is_empty());
         let word = |(of, text, first): (Of, Text, bool)| {
@@ -308,8 +364,22 @@ impl<'d> TableSession<'d> {
 
     // [words_of](Self::words_of) [cells], and what of them the user put first: as their code alone would list it
     fn run_of(&mut self, cells: &[Cell], firsts: &Firsts) -> Run {
-        let mut words = self.words_of(cells);
         let keys: Text = cells.iter().map(|c| c.key).collect();
+        // most long runs are no pinyin, and no code is so long
+        if keys.len() > self.table.max_length {
+            // by the searches kept for runs: the session's own is the whole input's
+            let spelt = match self.options.grouping.clone() {
+                Some(g) => {
+                    let live = self.live(&g, &keys);
+                    live.spelt.iter().any(|l| !exact(&self.table, l, keys.len() + 1).is_empty())
+                }
+                None => self.spells(&keys, false),
+            };
+            if !spelt {
+                return Run::default();
+            }
+        }
+        let mut words = self.words_of(cells);
         let filed = self.filed(&keys);
         let pinned = self.habits().pinned(&self.keyed(&filed)).map(|w| w.text);
         let demoted = self.demoted_here(&filed);
@@ -350,9 +420,16 @@ impl<'d> TableSession<'d> {
         if let Some(at) = words.iter().position(|w| w.text(&self.table) == text) {
             return Some(at);
         }
-        let code = self.table.code_of(text).filter(|c| c.len() >= keys.len())?;
         let blocked = (self.language.as_ref()?.blocked_under)(&self.keyed(filed));
-        if self.filed(&code[..keys.len()]) != filed || self.hidden(&blocked, text) || self.shared.blocked(text) {
+        if self.hidden(&blocked, text) || self.shared.blocked(text) {
+            return None;
+        }
+        if let Some(i) = self.spelt_entry(keys, text) {
+            words.push(self.word_of(Of::Entry(i as u32), text, keys.len(), 0.0));
+            return Some(words.len() - 1);
+        }
+        let code = self.table.code_of(text).filter(|c| c.len() >= keys.len())?;
+        if self.filed(&code[..keys.len()]) != filed {
             return None;
         }
         let entry = self.table.table().exact_range(&code).find(|&i| self.table.text(i) == text);
@@ -364,6 +441,17 @@ impl<'d> TableSession<'d> {
         };
         words.push(self.word_of(of, text, keys.len(), 0.0));
         Some(words.len() - 1)
+    }
+
+    // the pinyin entry of [text] that [keys] spell
+    fn spelt_entry(&self, keys: &[u16], text: &[u16]) -> Option<usize> {
+        let table = &self.table;
+        table.pinyin_marker?;
+        let of = |mut range: Range<usize>| range.find(|&i| table.table().text_is(i, text));
+        if self.options.grouping.is_none() {
+            return of(table.spelt(keys));
+        }
+        self.read(keys, |l| l.spelt.iter().find_map(|l| of(exact(table, l, keys.len() + 1))))
     }
 
     fn typed_before(&self, text: &[u16]) -> bool {
@@ -385,7 +473,7 @@ impl<'d> TableSession<'d> {
     // reads what is typed and lists it
     fn rank_sentence(&mut self) -> Ranking<'d> {
         let table = self.table.clone();
-        let longest = table.max_length;
+        let longest = table.longest();
         let mut graph = std::mem::take(&mut self.sentence.graph);
         self.read_into(&mut graph, self.sentence.cells(&self.input, &self.taps));
         let from = self.sentence.begun(self.input.len());
@@ -401,7 +489,11 @@ impl<'d> TableSession<'d> {
             let (text, words) = part(&s.words);
             listed.push(Listed { text, to: end, words, left: Text::new() });
         }
-        for (reading, left) in self.unfinished(&graph, &table) {
+        let unfinished = self.unfinished(&graph, &table);
+        if self.sentence.row.is_empty() {
+            self.sentence.row = unfinished.first().map(|(r, _)| r.words.clone()).unwrap_or_default();
+        }
+        for (reading, left) in unfinished {
             let (text, words) = part(&reading.words);
             listed.push(Listed { text, to: end, words, left });
         }
@@ -436,7 +528,7 @@ impl<'d> TableSession<'d> {
 
     // [cells] read into [graph], after the text before
     fn read_into(&mut self, graph: &mut Graph, cells: Vec<Cell>) {
-        let longest = self.table.max_length;
+        let longest = self.table.longest();
         let unknown = graph.unknown(&cells, longest);
         if !unknown.is_empty() {
             let firsts = self.habits().firsts_of(&self.kind());
@@ -488,31 +580,47 @@ impl<'d> TableSession<'d> {
     fn unfinished(&mut self, graph: &Graph, table: &TableDictionary) -> Vec<(Reading, Text)> {
         let end = self.input.len();
         let mut all: Vec<(Reading, Text)> = Vec::new();
+        // the keys at the end are no word yet: pinyin, as every letter else is some code's
+        let open = table.pinyin_marker.is_some() && graph.readings(end, 1, table).is_empty();
         // a code with 分词 after it is done
-        if self.sentence.cuts.contains(&end) {
+        if self.sentence.cuts.contains(&end) && !open {
             return all;
         }
-        for from in end.saturating_sub(table.max_length - 1)..end - 1 {
+        // with pinyin so many ends may be begun that they share what is looked at, the longest first
+        let mut looked = 0;
+        for from in end.saturating_sub(table.longest() - 1)..end - usize::from(!open) {
             let run = &graph.cells()[from..];
             if run.iter().any(|c| c.chosen.is_some()) || run[1..].iter().any(|c| c.cut) {
                 continue;
             }
             let Some(start) = graph.readings(from, 1, table).pop() else { continue };
             let keys: Text = run.iter().map(|c| c.key).collect();
-            let codes: Vec<Range<usize>> = match self.options.grouping.clone() {
-                Some(g) => self.live(&g, &keys).into_iter().map(|l| l.range).collect(),
-                None => vec![table.table().prefix_range(&keys)],
+            let mut spellings = vec![keys.clone()];
+            let mut codes: Vec<Range<usize>> = match self.options.grouping.clone() {
+                Some(g) => {
+                    let live = self.live(&g, &keys);
+                    spellings = live.spelt.iter().map(|l| l.code.clone()).collect();
+                    live.coded.into_iter().chain(live.spelt).map(|l| l.range).collect()
+                }
+                None => vec![table.table().prefix_range(&keys), table.spelt_from(&keys)],
             };
-            let l = self.language.as_ref().expect("a language");
-            if codes.iter().map(ExactSizeIterator::len).sum::<usize>() > LOOKED {
-                continue;
+            let of_these = codes.iter().map(ExactSizeIterator::len).sum::<usize>();
+            if looked + of_these > LOOKED {
+                if !open {
+                    continue;
+                }
+                codes = syllables_from(table, &spellings);
+            } else if table.pinyin_marker.is_some() {
+                looked += of_these;
             }
+            let l = self.language.as_ref().expect("a language");
             let after = graph.last_words(from);
-            let entries = codes.into_iter().flatten().filter(|&i| table.code_length(i) > keys.len());
+            let length = |i: usize| table.code_length(i) - usize::from(table.is_pinyin(i));
+            let entries = codes.into_iter().flatten().filter(|&i| length(i) > keys.len());
             let mut best: Vec<(f32, usize)> = entries
                 .map(|i| (i, l.words.id(&table.text(i))))
                 .filter(|&(_, id)| id != NO_WORD)
-                .map(|(i, id)| (l.words.model().score1(id), i))
+                .map(|(i, id)| (l.words.model().score1(id) + if table.is_pinyin(i) { SPELT } else { 0.0 }, i))
                 .collect();
             best.sort_by(|a, b| b.0.total_cmp(&a.0));
             let here = self.keyed(&self.filed(&keys));
@@ -520,9 +628,9 @@ impl<'d> TableSession<'d> {
             let coarse = |t: &[u16]| l.coarse.as_ref().is_some_and(|c| c.has_text(t));
             let shown = |t: &[u16]| !self.hidden(&blocked, t) && !self.shared.blocked(t) && !coarse(t);
             for (_, i) in best.into_iter().filter(|&(_, i)| shown(&table.text(i))).take(UNFINISHED) {
-                let word = self.word_of(Of::Entry(i as u32), &table.text(i), table.code_length(i), 0.0);
+                let word = self.word_of(Of::Entry(i as u32), &table.text(i), length(i), 0.0);
                 let score = start.score + self.scores(&[&word], after)[0];
-                let left = table.code(i)[keys.len()..].to_vec();
+                let left = table.keys_of(i).split_off(keys.len());
                 let mut words = start.words.clone();
                 words.push((from, end, word));
                 all.push((Reading { score, words, ..Reading::default() }, left));
@@ -557,8 +665,8 @@ impl<'d> TableSession<'d> {
     pub(super) fn cut(&mut self) -> Snapshot {
         let at = self.cursor;
         let beside = self.sentence.pieces.iter().any(|p| p.from <= at && at <= p.to);
-        let guesses = !self.sentence.on && self.wild();
-        if at > 0 && !beside && !self.sentence.cuts.contains(&at) && self.guess_taken() {
+        let guesses = self.guess_waits(None);
+        if at > 0 && !beside && !self.sentence.cuts.contains(&at) && self.guess_taken(None) {
             // a code guessed at is one word already
             if !guesses {
                 let place = self.sentence.cuts.partition_point(|&c| c < at);
@@ -569,10 +677,10 @@ impl<'d> TableSession<'d> {
         self.snapshot(Text::new(), true)
     }
 
-    /// A code with a wildcard is its first candidate once something follows it, a sentence having none; false where it
-    /// has no candidate, or is not left yet.
-    pub(super) fn guess_taken(&mut self) -> bool {
-        if self.sentence.on || !self.wild() {
+    /// A code with a wildcard is its first candidate once something, a key or 分词, follows it, a sentence having none;
+    /// false where it has no candidate, or is not left yet.
+    pub(super) fn guess_taken(&mut self, next: Option<u16>) -> bool {
+        if !self.guess_waits(next) {
             return true;
         }
         let first = self.at(0).filter(|i| !i.as_text() && self.cursor == self.input.len());
@@ -586,17 +694,17 @@ impl<'d> TableSession<'d> {
     /// A full code with a wildcard no word reads, left as it is: no sentence can have it, so the next key drops it.
     pub(super) fn dead_guess(&self) -> bool {
         self.options.sentence
-            && !self.sentence.on
-            && self.wild()
+            && self.guess_waits(None)
             && self.typing_at_end()
             && self.input.len() >= self.table.max_length
             && !self.has_entry()
     }
 
-    /// Whether a sentence takes [c]: [LONGEST] keys, and no wildcard.
-    pub(super) fn sentence_takes(&self, c: u16) -> bool {
+    /// Whether a sentence takes [c], typed by [key]: [LONGEST] keys, and no wildcard but where it is pinyin's letter.
+    pub(super) fn sentence_takes(&self, key: u16, c: u16) -> bool {
         let past = self.sentence.on || self.input.len() >= self.table.max_length;
-        !past || self.input.len() < LONGEST && Some(c) != self.options.matching_key
+        let guesses = Some(c) == self.options.matching_key;
+        !past || self.input.len() < LONGEST && !(guesses && (self.table.pinyin_marker.is_none() || self.one_types(key)))
     }
 
     /// A key went in at [at], or out of it.
@@ -691,14 +799,16 @@ impl<'d> TableSession<'d> {
         let shown = if as_read { Vec::new() } else { self.read_alone() };
         let mut prev = self.word_before();
         let keys = self.keys_pressed();
-        let mut rows = LearnedRows { kind: self.kind(), ..LearnedRows::default() };
-        for (from, to, word) in words {
+        let new = self.new_word(words, &text);
+        let origin = new.as_ref().map_or(Row::DICTIONARY, |n| n.1);
+        let mut rows = LearnedRows { kind: self.kind(), origin, ..LearnedRows::default() };
+        for (k, (from, to, word)) in words.iter().enumerate() {
             let piece = self.sentence.pieces.iter().find(|p| (p.from, p.to) == (*from, *to));
             let (guessed, aside) = piece.map_or((false, false), |p| (p.guessed, p.aside));
             let text = word.text(&table);
             if aside {
                 rows.end();
-                self.put_in.push((text, std::mem::take(&mut prev)));
+                prev = Text::new();
                 continue;
             }
             // where it was read otherwise, what of the sentence stood over its keys
@@ -712,12 +822,17 @@ impl<'d> TableSession<'d> {
             let pick = Pick { keys, text: text.clone(), how, shown: stood, own, prev: prev.clone() };
             // the keys of a wildcard's word are not its code
             let pick = (!guessed).then_some(pick);
+            if let Some((read, _)) = &new {
+                rows.word(pick, read[k].clone(), &prev);
+                prev = read[k].text.clone();
+                continue;
+            }
             let said = self.simplify(&text);
             match self.import_of(&text).filter(|_| matches!(word.of, Of::Outside(_))) {
-                Some(e) => rows.import(pick, crate::learn::Word::new(text.clone(), e.spelled()), &prev),
+                Some(e) => rows.import(pick, crate::learn::Word::new(text, e.spelled()), &prev),
                 None => rows.word(pick, crate::learn::Word::new(said.clone(), Text::new()), &prev),
             }
-            self.put_in.push((text, std::mem::replace(&mut prev, said)));
+            prev = said;
         }
         rows.end();
         self.clear();
@@ -730,6 +845,48 @@ impl<'d> TableSession<'d> {
         }
         self.wrote_down(&text, commit);
         text
+    }
+
+    // [words], [text] together, each as it reads, and where the whole is from, if it is what pinyin makes the user's once
+    // put in twice: a few characters the table has no code for and the user not as a word
+    fn new_word(&self, words: &[(usize, usize, Word)], text: &[u16]) -> Option<(Vec<crate::learn::Word>, i32)> {
+        let word = self.simplify(text);
+        let length = code_point_count(&word);
+        let aside = self.sentence.pieces.iter().any(|p| p.aside);
+        if aside || words.len() < 2 || length > MAX_FORMED || code_point_count(text) != length {
+            return None;
+        }
+        let h = self.habits();
+        if h.mine_order(&word) >= 0 || self.unwanted(&word, text, false) {
+            return None;
+        }
+        let l = self.language.as_ref()?;
+        let import = self.import_of(&word);
+        for typed in [text, &word] {
+            let Some((code, listed)) = self.coded(typed) else { continue };
+            if listed || (l.blocked_under)(&Code::new(self.kind(), self.filed(&code))).contains(typed) {
+                return None;
+            }
+            if import.is_none() && self.shared.under(&[code]).iter().any(|w| w.1 == word) {
+                return None;
+            }
+        }
+        let (reading, origin) = match import {
+            Some(e) => (e.spelled(), Row::IMPORTED),
+            // put in once in pinyin, it was read there
+            None => (h.pending_reading(&word).or_else(|| (l.pinyin)(&word))?, Row::NONE),
+        };
+        let syllables: Vec<&[u16]> = reading.split(|&c| c == b' ' as u16).collect();
+        if syllables.len() != length {
+            return None;
+        }
+        let mut read = rules::code_points(&word).into_iter().zip(syllables);
+        let table = &*self.table;
+        let each = words.iter().map(|w| {
+            let (chars, syllables): (Vec<_>, Vec<_>) = read.by_ref().take(code_point_count(&w.2.text(table))).unzip();
+            crate::learn::Word::new(chars.concat(), syllables.join(&u16::from(b' ')))
+        });
+        Some((each.collect(), origin))
     }
 
     // the words read of the keys alone: nothing chosen but what a wildcard stands for, no place told
@@ -753,7 +910,8 @@ impl<'d> TableSession<'d> {
             return self.grouped_own_first(keys, prev);
         }
         let blocked = (self.language.as_ref()?.blocked_under)(&self.keyed(keys));
-        let mut texts = self.table.table().exact_range(keys).map(|i| self.table.text(i));
+        let entries = self.table.table().exact_range(keys).chain(self.table.spelt(keys));
+        let mut texts = entries.map(|i| self.table.text(i));
         texts.find(|t| !self.hidden(&blocked, t) && !self.shared.blocked(t))
     }
 
@@ -984,11 +1142,24 @@ impl<'d> TableSession<'d> {
     }
 }
 
+/// The first entries of each whole syllable one of [spellings] starts, for more words than are read one by one.
+fn syllables_from(table: &TableDictionary, spellings: &[Text]) -> Vec<Range<usize>> {
+    let all = syllables();
+    let of = |start: &Text| {
+        let start = lossy(start);
+        let on = (0..all.count() as i32).map(|id| all.spelling(id)).filter(move |s| s.starts_with(&start));
+        on.map(|s| table.spelt(&u16s(s))).map(|r| r.start..r.end.min(r.start + OF_SYLLABLE))
+    };
+    spellings.iter().flat_map(of).collect()
+}
+
 /// The rows a sentence is learned as: its words' own under their keys, and its words after one another, apart where
 /// what is not learned or an import stands between.
 #[derive(Default)]
 struct LearnedRows {
     kind: Text,
+    // of the words after one another
+    origin: i32,
     picks: Vec<Pick>,
     whole: Vec<crate::learn::Word>,
     prev: Text,
@@ -1012,6 +1183,6 @@ impl LearnedRows {
 
     fn end(&mut self) {
         let (picks, whole) = (std::mem::take(&mut self.picks), std::mem::take(&mut self.whole));
-        self.all.extend(keyed_rows::of(&self.kind, &picks, &whole, &self.prev, Row::DICTIONARY));
+        self.all.extend(keyed_rows::of(&self.kind, &picks, &whole, &self.prev, self.origin));
     }
 }

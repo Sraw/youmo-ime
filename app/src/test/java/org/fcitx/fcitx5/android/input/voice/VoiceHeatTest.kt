@@ -27,7 +27,7 @@ class VoiceHeatTest {
     private val power = ApplicationProvider.getApplicationContext<Context>().getSystemService(PowerManager::class.java)
 
     @Test
-    fun theReadingGoesThroughFunHeat() {
+    fun aReadingSaysTheTier() {
         fun row(why: String, status: Int, headroom: Float?, powerSave: Boolean, want: Tier) =
             why to { assertEquals(why, want, VoiceHeat.Reading(status, headroom, powerSave).tier) }
         assertRows(

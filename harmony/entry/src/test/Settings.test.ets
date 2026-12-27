@@ -9,12 +9,16 @@ import { preferences } from '@kit.ArkData';
 import { NO_FILE } from '../main/ets/common/Files';
 import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
-  CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearNotes, clearRequest, clearsAll, clearStatus,
-  clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME, mailWaits,
-  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, TextRead, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
-  READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
-  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, VOICE_ASK, VOICE_ASK_HINTED, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
+  CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, HANDWRITING_OPEN,
+  HAPTIC, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT,
+  SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter, READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS,
+  TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE, VOICE_UNIT_SYMBOLS, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES,
+  VOICE_ASK, VOICE_ASK_HINTED, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
+import {
+  clearAsk, clearLearnedFor, clearMessage, clearNotes, clearRequest, clearsAll, clearStatus, clearToDo, mailWaits
+} from '../main/ets/common/ClearLearned';
+import { Getter, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, TextRead, VOICE_WRITING, VOICE_WRITING_GEN } from '../main/ets/common/SettingsFiles';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES, putOver } from '../main/ets/common/Phrases';
 import { WORD_OPS, WORDS, WORDS_ANSWERED, WORDS_ASKED } from '../main/ets/common/Words';
@@ -268,6 +272,7 @@ export default function settingsTest() {
       const keys = TABLE_SETTINGS.map((t: TableSettings) => t.options().map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' '));
       expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/TopOnNext=True Wubi/Sentence=False Wubi/Hint=True Wubi/OrderPolicy=No');
       expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/TopOnNext=True Cangjie/Hint=False Cangjie/OrderPolicy=No');
+      expect(keys[4]).assertEqual('WubiPinyin/KeyLabels=None WubiPinyin/AutoSelect=True WubiPinyin/TopOnNext=True WubiPinyin/Sentence=False WubiPinyin/Hint=True WubiPinyin/OrderPolicy=No');
       expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/TopOnNext=True Erbi/Hint=False Erbi/OrderPolicy=No');
       const set: Map<string, preferences.ValueType> = new Map([['engine/Wubi/KeyLabels', 'Roots'], ['engine/Cangjie/KeyLabels', 'None']]);
       expect(JSON.stringify(settingsOf(set).options)).assertEqual('[["Wubi/KeyLabels","Roots"],["Cangjie/KeyLabels","None"]]');

@@ -8,7 +8,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import org.fcitx.fcitx5.android.input.voice.funasr.FunHeat
+import org.fcitx.fcitx5.android.engine.rs.RustFunPhone
 import org.fcitx.fcitx5.android.input.voice.funasr.Tier
 
 /**
@@ -19,7 +19,7 @@ class VoiceHeat(private val power: PowerManager, private val headroom: () -> Flo
 
     /** [headroom]: null where there is none, NaN when asked too often. */
     class Reading(val status: Int, val headroom: Float?, val powerSave: Boolean) {
-        val tier: Tier get() = FunHeat.tier(status, headroom, powerSave)
+        val tier: Tier get() = RustFunPhone.tier(status, headroom, powerSave)
     }
 
     fun read(headroom: Float? = headroom()) = Reading(

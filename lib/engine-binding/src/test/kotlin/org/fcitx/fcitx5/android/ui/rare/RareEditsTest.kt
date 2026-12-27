@@ -9,8 +9,11 @@ import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
 import org.fcitx.fcitx5.android.engine.data.levels
 import org.fcitx.fcitx5.android.engine.user.GridChar
+import org.fcitx.fcitx5.android.engine.user.RareCells
+import org.fcitx.fcitx5.android.engine.user.RareCells.Found
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
+import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.engine.user.rareGridOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +21,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 生僻字屏蔽's page logic: the edits and the search. */
+/** 生僻字屏蔽's page logic: the cells' order, the search and the edits. */
 class RareEditsTest {
 
     private val levels = TestCharLevels.levels
@@ -40,14 +43,25 @@ class RareEditsTest {
         ),
         unread = mapOf(CharLevel.EXT to 1),
     )
-    private val sorted = grid.sorted()
-    private fun at(cp: Int) = grid.indexOf(cp)
+    private val cells = RareCells(grid, levels)
+    private fun at(cp: Int) = grid.chars.indexOf(cp)
+
+    @Test
+    fun theCellsAreSortedByGroupAndFirstReading() = assertRows(
+        "each group's in order of first reading, tone, code point" to {
+            assertEquals(listOf(0x9F97, out), cells.sorted.getValue(CharLevel.OUT).map { grid.chars[it] })
+            assertEquals(listOf(ext, 0x20000), cells.sorted.getValue(CharLevel.EXT).map { grid.chars[it] })
+        },
+        "every group, as GRID has them" to { assertEquals(CharLevel.GRID, cells.sorted.keys.toList()) },
+        "a polyphone's readings, the first first" to { assertEquals(listOf("da", "ta"), grid.readings(at(out)).map { it.spelling }) },
+        "a grid of none: no cell" to { assertEquals(0, RareCells(RareGrid.EMPTY, levels).sorted.values.sumOf { it.size }) },
+    )
 
     @Test
     fun thePagesEditsAreLaidOverTheChoiceAsMade() {
         val read = RareChoice.parse("# youmo-rare-chars 1\non\t1\ngroups\tEXT\n")
         // each row its own page: one shared hung a row's numbers on the rows before
-        fun edits() = RareEdits(grid, levels, read)
+        fun edits() = RareEdits(cells, levels, read)
         assertRows(
             "as read: 扩展 B all held, the others none" to {
                 val edits = edits()
@@ -116,7 +130,7 @@ class RareEditsTest {
                 assertEquals(2, edits.heldIn(CharLevel.OUT))
             },
             "a later version's file: nothing changes" to {
-                val newer = RareEdits(grid, levels, RareChoice.parse("# youmo-rare-chars 2\non\t1\n"))
+                val newer = RareEdits(cells, levels, RareChoice.parse("# youmo-rare-chars 2\non\t1\n"))
                 assertTrue(newer.readOnly)
                 assertThrows(IllegalStateException::class.java) { newer.toggle(at(ext)) }
             },
@@ -125,13 +139,15 @@ class RareEditsTest {
 
     @Test
     fun aSearchFindsASpellingOrThePastedCharacter() = assertRows(
-        "a spelling: its cells" to { assertEquals(RareEdits.Found.Cells(listOf(at(TestCharLevels.AT_8104))), search("ben")) },
-        "the character pasted: its cell" to { assertEquals(RareEdits.Found.Cells(listOf(at(ext))), search(s(ext))) },
-        "一级: common, no cell" to { assertEquals(RareEdits.Found.Common('的'.code), search("的")) },
-        "not ours" to { assertEquals(RareEdits.Found.NotOurs('〇'.code), search("〇")) },
-        "its group's, no reading" to { assertEquals(RareEdits.Found.NoCell(noReading, CharLevel.EXT), search(s(noReading))) },
-        "nothing typed: nothing" to { assertEquals(RareEdits.Found.Cells(emptyList()), search(" ")) },
+        "a spelling: its cells" to { assertEquals(Found.Cells(listOf(at(TestCharLevels.AT_8104))), search("ben")) },
+        "the character pasted: its cell" to { assertEquals(Found.Cells(listOf(at(ext))), search(s(ext))) },
+        "一级: common, no cell" to { assertEquals(Found.Common('的'.code), search("的")) },
+        "not ours" to { assertEquals(Found.NotOurs('〇'.code), search("〇")) },
+        "its group's, no reading" to { assertEquals(Found.NoCell(noReading, CharLevel.EXT), search(s(noReading))) },
+        "nothing typed: nothing" to { assertEquals(Found.Cells(emptyList()), search(" ")) },
+        "any reading, toneless, across the groups" to { assertEquals(Found.Cells(listOf(at(0x9F97), at(out), at(ext))), search("da")) },
+        "in capitals, its second reading" to { assertEquals(Found.Cells(listOf(at(out))), search("TA")) },
     )
 
-    private fun search(q: String) = RareEdits.search(q, grid, levels, sorted)
+    private fun search(q: String) = cells.search(q)
 }

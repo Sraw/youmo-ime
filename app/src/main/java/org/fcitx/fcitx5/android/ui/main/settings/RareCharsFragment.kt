@@ -38,6 +38,7 @@ import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,6 +46,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.data.CharLevel
+import org.fcitx.fcitx5.android.engine.user.RareCells.Found
 import org.fcitx.fcitx5.android.ui.cards.CardColumns
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -60,7 +62,6 @@ import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.ui.rare.DragRange
 import org.fcitx.fcitx5.android.ui.rare.RareEdits
 import org.fcitx.fcitx5.android.ui.rare.RareEdits.Box
-import org.fcitx.fcitx5.android.ui.rare.RareEdits.Found
 import org.fcitx.fcitx5.android.ui.rare.RareLayout
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.item
@@ -104,6 +105,10 @@ class RareCharsFragment : Fragment(), SearchAnchors {
     private var page: Page? = null
     private var layout = RareLayout(emptyList())
     private var found = emptyMap<CharLevel, Int>()
+    private var search: Job? = null
+
+    @VisibleForTesting
+    internal val searching get() = search?.isActive == true
     private var drag: DragRange? = null
     // a long press with no finger down (a screen reader's, a held Enter) is no drag, which only a lift ends
     private var fingerDown = false
@@ -310,12 +315,13 @@ class RareCharsFragment : Fragment(), SearchAnchors {
             State.Unavailable -> status.setText(R.string.rare_chars_unavailable)
             is State.Ready -> if (page !== state.page) {
                 page = state.page
-                relayout(state.page)
-                val opened = viewModel.opened
-                if (opened != null) {
-                    restoreScroll(opened)
-                } else if (viewModel.query.isNotBlank()) {
-                    viewModel.scroll?.let { list.layoutManager?.onRestoreInstanceState(it) }
+                relayout(state.page) {
+                    val opened = viewModel.opened
+                    if (opened != null) {
+                        restoreScroll(opened)
+                    } else if (viewModel.query.isNotBlank()) {
+                        viewModel.scroll?.let { list.layoutManager?.onRestoreInstanceState(it) }
+                    }
                 }
                 requireActivity().invalidateMenu()
             }
@@ -466,33 +472,50 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         (list.layoutManager as GridLayoutManager).scrollToPositionWithOffset(at.coerceIn(0, maxOf(0, layout.size - 1)), offset)
     }
 
-    private fun relayout(page: Page) {
+    private fun relayout(page: Page, then: () -> Unit = {}) {
         // a drag's positions are the old rows'
         drag = null
+        search?.cancel()
         val query = viewModel.query
         val opened = viewModel.opened
+        if (opened == null && query.isNotBlank()) {
+            // tens of thousands of cells: what was found before stays till then
+            search = viewLifecycleOwner.lifecycleScope.launch {
+                val result = try {
+                    withContext(Dispatchers.Default) { page.cells.search(query) }
+                } catch (e: IOException) {
+                    Timber.w(e, "rare characters: not searched")
+                    null
+                }
+                drag = null
+                message.visibility = View.GONE
+                lay(foundGroups(page, query, result))
+                then()
+            }
+            return
+        }
         message.visibility = View.GONE
         found = emptyMap()
-        val groups = when {
-            opened != null -> listOf(RareLayout.Group(opened, page.shown.getValue(opened), page::letterOf, open = true, head = false))
-            query.isBlank() -> emptyList()
-            else -> when (val result = RareEdits.search(query, page.grid, page.levels, page.sorted)) {
-                is Found.Cells -> {
-                    if (result.cells.isEmpty()) say(getString(R.string.rare_chars_none_found, query.trim()))
-                    RareLayout.ORDER.mapNotNull { level ->
-                        result.cells.filter { page.grid.level(it) == level }.takeIf { it.isNotEmpty() }
-                            ?.let { RareLayout.Group(level, it.toIntArray(), page::letterOf, true) }
-                    }.also { groups -> found = groups.associate { it.level to it.cells.size } }
-                }
-                is Found.Common -> emptyList<RareLayout.Group>().also { say(getString(R.string.rare_chars_common, text(result.codePoint))) }
-                is Found.NotOurs -> emptyList<RareLayout.Group>().also { say(getString(R.string.rare_chars_not_ours, text(result.codePoint))) }
-                is Found.NoCell -> emptyList<RareLayout.Group>().also {
-                    say(getString(R.string.rare_chars_no_cell, text(result.codePoint), getString(groupName(result.level))))
-                }
-            }
+        lay(if (opened == null) emptyList() else listOf(RareLayout.Group(opened, page.shown.getValue(opened), page::letterOf, open = true, head = false)))
+        then()
+    }
+
+    private fun foundGroups(page: Page, query: String, result: Found?): List<RareLayout.Group> {
+        when (result) {
+            null -> say(getString(R.string.engine_unavailable_here))
+            is Found.Cells -> if (result.cells.isEmpty()) say(getString(R.string.rare_chars_none_found, query.trim()))
+            is Found.Common -> say(getString(R.string.rare_chars_common, text(result.codePoint)))
+            is Found.NotOurs -> say(getString(R.string.rare_chars_not_ours, text(result.codePoint)))
+            is Found.NoCell -> say(getString(R.string.rare_chars_no_cell, text(result.codePoint), getString(groupName(result.level))))
         }
+        val cells = (result as? Found.Cells)?.cells.orEmpty().groupBy(page.grid::level)
+        found = cells.mapValues { it.value.size }
+        return RareLayout.ORDER.mapNotNull { level -> cells[level]?.let { RareLayout.Group(level, it.toIntArray(), page::letterOf, true) } }
+    }
+
+    private fun lay(groups: List<RareLayout.Group>) {
         layout = RareLayout(groups)
-        scroller.letters = if (opened != null) layout.letters else emptyList()
+        scroller.letters = if (viewModel.opened != null) layout.letters else emptyList()
         adapter.notifyDataSetChanged()
     }
 

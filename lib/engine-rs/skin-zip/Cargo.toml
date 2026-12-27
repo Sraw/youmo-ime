@@ -1,0 +1,19 @@
+[package]
+name = "youmo-skin-zip"
+description = "Another input method's skin file unpacked in memory, a ZIP spoiled against unpacking too: for the apps' import and the theme maker's page"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_skin_zip"
+
+[dependencies]
+miniz_oxide = "0.9"
+youmo-scene = { path = "../scene" }
+youmo-zip = { path = "../zip" }
+
+[lints]
+workspace = true

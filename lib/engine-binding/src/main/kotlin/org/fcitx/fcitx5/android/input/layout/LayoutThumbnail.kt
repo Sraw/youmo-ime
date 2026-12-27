@@ -33,7 +33,7 @@ object LayoutThumbnail {
         return keys + slots
     }
 
-    private fun kind(kind: String): KeyKind = when (kind) {
+    internal fun kind(kind: String): KeyKind = when (kind) {
         "letter" -> KeyKind.Letter
         "space" -> KeyKind.Space
         "enter" -> KeyKind.Enter

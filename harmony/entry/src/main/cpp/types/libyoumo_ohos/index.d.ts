@@ -2362,7 +2362,7 @@ export interface StyleBoard {
 }
 
 /** 布局's page over the data directory's layouts/<id>.xml and the settings as they were when it was made: one for each
- *  listing, question or change. Writes go through <id>.xml.tmp, as DataFiles' do. */
+ *  listing, question or change. Writes go through .saving-<pid>.xml.tmp. */
 export class LayoutPage {
   /** home the data directory; settings the stored text of each of the page's keys (the keyboards, the layouts,
    *  keyboard_layouts_offered), those not set left out; scheme 双拼's as stored. Throws where the files cannot
@@ -2962,14 +2962,21 @@ export function restoredUndone(settingsJson: string, from: string, layouts: stri
  *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
 export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;
 
-/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——); the input method's own keys
- *  are the caller's to keep. */
-export function typesAsIs(key: string): boolean;
+/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——), not one im types with: a 双拼
+ *  scheme's ; and, while composing, the divider, the strokes' wildcard and a table's keys; im '': a keypad's. */
+export function typesAsIs(key: string, im: string, semicolon: boolean, composing: boolean, tableKeys: string): boolean;
 export const pressOffered: (slotKey: string, letters: boolean) => string[];
 export const pressOf: (name: string) => string | null;
 export const pressTaps: (form: string) => boolean;
 export const pickedAsIs: (key: string) => boolean;
 export const tableExtra: (keys: string, pressed: string, written: boolean) => string | null;
+
+/** The scene's ime and composing on [board]; [typed]: a code is; [written]: on its keys, by hand. */
+export interface DrawnInput {
+  ime: string;
+  composing: boolean;
+}
+export const drawnInput: (im: string, board: string, semicolon: boolean, typed: boolean, written: boolean) => DrawnInput;
 
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
@@ -3003,6 +3010,17 @@ export interface LayoutTap {
 
 /** null: another action. */
 export function layoutTap(action: string): LayoutTap | null;
+
+/** A key's `<menu>` as its popup lists it: an action done nowhere here is left out. */
+export interface KeyMenu {
+  items: string[];
+  commits: string[];
+}
+
+export function keyMenu(actions: string[]): KeyMenu;
+
+/** Whether a key shows a bubble; preview: its layout's word on it. */
+export function keyBubbles(role: string | undefined, kind: string, label: string | undefined, preview: string | undefined): boolean;
 
 /** 性能档位 自动: 'LOW', 'MEDIUM' or 'HIGH', as Android's DeviceProfile decides from the CPU's facts (read once). */
 export function autoModelLevel(): string;

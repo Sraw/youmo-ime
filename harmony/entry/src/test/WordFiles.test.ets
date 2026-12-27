@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
-import { clearAsk, clearNotes, Settings } from '../main/ets/common/Settings';
+import { Settings } from '../main/ets/common/Settings';
+import { clearAsk, clearNotes } from '../main/ets/common/ClearLearned';
 import {
   batchDetail, EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportAgain, exportAnswer, Exported, exportFor, exportFound, exportLet, exportName, ExportQuestion, exportQuestion, exportReady, exportRemakes, exportResult, ExportResult, exportSaid, exportStatus,
   exportToDo, exportUnsaved, FileDoors, FileMail, IMPORT_ASKED, LET_GO, MAKE, REMAKE, SAVE,

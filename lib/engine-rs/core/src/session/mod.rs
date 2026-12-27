@@ -10,6 +10,7 @@ pub mod commit_journal;
 pub mod commit_recorder;
 pub mod demotions;
 mod direct_aux;
+#[cfg(feature = "golden")]
 pub mod dump;
 pub mod enforced;
 pub mod field_journal;
@@ -27,7 +28,9 @@ pub mod preedit_places;
 pub mod pressed_keys;
 pub mod reading;
 pub mod retype;
+#[cfg(feature = "golden")]
 pub mod script;
+pub(crate) mod space_picks;
 mod stood;
 pub mod table_habit_order;
 pub mod table_run;
@@ -275,27 +278,10 @@ pub trait Session {
     fn tapped(&mut self, s: Snapshot) -> Snapshot {
         s
     }
-
-    /// `handBack`: what is typed ended with nothing learned of what was not picked.
-    fn hand_back(&mut self) -> HandedBack {
-        let was = self.learning();
-        self.set_learning(false);
-        let keys = self.apply(&Action::CommitRaw).commit;
-        self.set_learning(was);
-        HandedBack { picked: Text::new(), record: None, keys }
-    }
 }
 
 /// `Session.ERASED`: what the app typed for a Backspace it did itself.
 pub const ERASED: u16 = 0x08;
-
-/// `HandedBack`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct HandedBack {
-    pub picked: Text,
-    pub record: Option<Commit>,
-    pub keys: Text,
-}
 
 /// `Offer`: what a long press may offer, by its bit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

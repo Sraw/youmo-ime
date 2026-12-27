@@ -29,14 +29,13 @@ import { rareHeld } from '../common/RareChars';
 import { Restores } from '../common/Restores';
 import { schemeChosen, schemeRead, schemesOf } from '../common/Schemes';
 import {
-  clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_GLIDE, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
-  FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
-  Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_GUARD_TYPING, SWIPE_WAYS, USE_HABITS,
-  LANG_KEY, SPACE_HOLDS, SPACE_LONG_PRESS,
-  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, ENTER_SENDS, DOUBLE_SPACE, DOUBLE_SPACES,
-  LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
-  NO_SHARED_DATA, Writer, DISABLED
+  DRAWS_GLIDE, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
+  HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES, Settings, SettingsStore, ThemeChoice, SOUND,
+  SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_GUARD_TYPING, SWIPE_WAYS, USE_HABITS, LANG_KEY, SPACE_HOLDS, SPACE_LONG_PRESS,
+  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, ENTER_SENDS, DOUBLE_SPACE, DOUBLE_SPACES, LETTER_CASE, LETTER_CASES,
+  POPUP_ON_KEY_PRESS, NO_SHARED_DATA, Writer, DISABLED
 } from '../common/Settings';
+import { clearAsk, clearMessage, clearNotes, clearStatus } from '../common/ClearLearned';
 import { BUZZ_KEYS, BUZZ_LEVELS, BUZZ_NAMES, FOLLOW_THEME, KEY_SOUND_SOURCE, SOUND_VOLUME } from '../common/FxSettings';
 import { AUTO_BACKUP } from '../common/KeptBackups';
 import { exportFailed, exportReady, exportUnsaved, sweepFiles, working } from '../common/WordFiles';
@@ -796,7 +795,7 @@ struct SettingsPage {
         title: '再按接不上的键时顶第一个上屏', summary: '编码打满或下一个键接不上时，先把第一个候选上屏（顶字）', option: t.topOnNext, value: topOnNextIn(options, t)
       })
       if (t.sentence !== undefined) {
-        this.optionSwitch({ title: '整句连打', summary: '一路打下去，自己断字，空格上屏整句；打满四码不自动上屏', option: t.sentence, value: optionIn(options, t.sentence) })
+        this.optionSwitch({ title: '整句连打', summary: '一路打下去，自己断字，空格上屏整句；打满四码不自动上屏。打开时直接学你打出的词，关着时由引擎猜词来学', option: t.sentence, value: optionIn(options, t.sentence) })
       }
       this.optionSwitch({ title: '显示编码提示', summary: '在每个候选旁显示还要按的键', option: t.hint, value: optionIn(options, t.hint) })
     }

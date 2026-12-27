@@ -240,6 +240,37 @@ class TablesKeysUatTest {
         }
     }
 
+    // it has no 拼 to give its place back to
+    @Test
+    @Uat("TBL-467")
+    fun wubiPinyinTypedInSentencesHasSeparatorOnKeysOfSeveralLetters() {
+        val rows = listOf(
+            Triple(ImKeyboard.KEYS14, TableBoard.KEYS14, "apostrophe"),
+            Triple(ImKeyboard.KEYS18, TableBoard.KEYS18, "apostrophe"),
+            Triple(ImKeyboard.NINE_KEYS, TableBoard.NINE, "lookup"),
+        )
+        try {
+            assertRows(rows, { "${it.first}" }) { (keyboard, board, id) ->
+                h?.close()
+                AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.WUBI_PINYIN, keyboard)
+                val h = harness(InputMethodCatalog.WUBI_PINYIN, "五笔拼音", null)
+                h.told(TableKeyboard(InputMethodCatalog.WUBI_PINYIN, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false, board = board))
+                val idle = Rect(h.keyNamed(id).bounds)
+                EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI_PINYIN, composing = true)
+                h.typed("wqvb")
+                val key = h.keyNamed(id)
+                assertEquals("分词", key.label)
+                assertEquals(idle, Rect(key.bounds))
+                val from = h.api.calls.size
+                h.tap(key)
+                h.idle()
+                assertTrue(h.api.calls.drop(from).any { it.startsWith("sendKey") && "'" in it })
+            }
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
+    }
+
     @Test
     @Uat("TBL-48")
     fun returnSaysConfirmWhileATableHasACode() {

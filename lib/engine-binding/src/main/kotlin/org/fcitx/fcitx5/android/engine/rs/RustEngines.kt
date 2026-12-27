@@ -63,15 +63,20 @@ import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import org.fcitx.fcitx5.android.engine.learn.backup.AddressData as BackupAddresses
 
 /**
- * Loads the library and checks the binding's checksums (some 40 ms on a phone), and binds [JniDoor]'s natives: on a
- * thread of the caller's ahead of the first engine, which then starts without them.
+ * On a thread of the caller's ahead of the first engine, which then starts without them: the library with the doors'
+ * natives, which the main thread may be waiting for to read a layout or a theme, and the binding's checksums through
+ * JNA (some 40 ms on a phone).
  */
 fun preloadRustEngine() {
-    libraryReady()
+    // beside: an engine and a theme wait for the second alone. Its failure is thrown here, not on its thread
+    val jna = FutureTask { libraryReady() }
+    thread(name = "engine-preload-jna", block = jna::run)
     JniDoor.load()
+    jna.get()
 }
 
 /**

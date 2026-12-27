@@ -23,6 +23,8 @@ class RareChoice private constructor(private val of: RsRareChoice) {
     val block: Set<Int> = of.block.toSet()
     val newer: Boolean get() = of.newer
 
+    internal fun <T> read(block: (RsRareChoice) -> T): T = block(of)
+
     /** Whether [codePoint] in [level] is held back: never L1, L2 or ungrouped; else [block] holds, [allow] lets through (both: held), else its group. */
     fun holds(codePoint: Int, level: CharLevel?): Boolean = when {
         level == null || level !in CharLevel.GRID -> false

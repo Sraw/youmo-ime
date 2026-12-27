@@ -1,7 +1,8 @@
 // The settings' preference files in memory, each test's own: the test process's context opens no preferences (IME
 // Kit's stage-only calls refuse it), and the app's real files are not a test's to change.
 import { preferences } from '@kit.ArkData';
-import { Getter, GROUP, IME_FILE, PrefsFiles, WRITTEN } from '../../../main/ets/common/Settings';
+import { IME_FILE, WRITTEN } from '../../../main/ets/common/Settings';
+import { Getter, GROUP, PrefsFiles } from '../../../main/ets/common/SettingsFiles';
 
 // the app's settings file, as the app first writes it (its name is Settings.ets's own)
 const APP_FILE = 'settings';

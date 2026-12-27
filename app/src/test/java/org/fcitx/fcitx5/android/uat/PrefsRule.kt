@@ -92,7 +92,7 @@ class PrefsRule : ExternalResource() {
     fun setLayers(choice: SwipeLayersChoice) {
         val k = AppPrefs.getInstance().keyboard
         val r = RustKeySettings.swipes(choice.layers, upgraded = true, shortcuts = "", k.swipeUpPosition.getValue().at, k.swipeDownPosition.getValue().at)!!
-        set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.applied(SwipeSlots.parse(r.slots).orientation).serialize())
+        set(AppPrefs.getInstance().internal.keySwipes, "@1\t${SwipeSlots.parse(r.slots).orientation.key}")
         setWays(r.up, r.down)
         set(k.swipeUpPosition, KeyMarkPosition.of(r.upAt))
         set(k.swipeDownPosition, KeyMarkPosition.of(r.downAt))

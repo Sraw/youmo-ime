@@ -10,7 +10,7 @@ use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_board::marked;
-use youmo_board::letter_keys::{self, semicolon_key, shift_separates};
+use youmo_board::letter_keys::{self, semicolon_key};
 use youmo_board::pending_input;
 use youmo_board::shortcut::KeyCommand;
 use youmo_engine::runtime::im;
@@ -315,21 +315,12 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
                 other => format!("{other:?}"),
             };
             let semicolon = semicolon_key(&im, scheme);
-            let table = im::is_table(&im);
-            // TextBoardState.input: no other 双拼 is one to the keys
-            let ime = match im.as_str() {
-                _ if semicolon => "shuangpin",
-                _ if table => "table",
-                im::STROKE => "stroke",
-                im::ENGLISH => "english",
-                _ => "pinyin",
-            };
-            let told = table || matches!(layout, Layout::PinyinNine | Layout::Stroke | Layout::EnglishNine);
+            let drawn = youmo_board::drawn::drawn(&im, &board, semicolon, composing, false);
             Letters {
                 board,
-                ime: ime.into(),
+                ime: drawn.ime.into(),
                 semicolon,
-                composing: if told { composing } else { shift_separates(&im, &im, composing, "") },
+                composing: drawn.composing,
                 row_syllables: code_row::holds_syllables(layout),
             }
         },
@@ -344,16 +335,11 @@ pub fn quick_input_letters(letters: String) -> String {
 }
 
 /// Whether [key] goes into a URL's or an email's field as it is (`pending_input::types_as_is`: a digit would pick, `_`
-/// be ——), not one [im] types with (InputMethodCatalog.readsAsKey): the nine keys' digits, a 双拼 [scheme]'s ; and, while
-/// [composing], the divider, the strokes' wildcard and a table's own [table_keys].
+/// be ——), not one [im] types with (`reads_as_key`).
 #[uniffi::export]
 pub fn types_as_is(key: String, im: String, scheme: String, composing: bool, table_keys: String) -> bool {
-    let reads = |c: char| match c {
-        '0'..='9' if im == im::T9 => true,
-        ';' if semicolon_key(&im, scheme_name(&scheme)) => true,
-        _ if im::is_table(&im) => composing && table_keys.contains(c),
-        _ => composing && (c == '\'' || c == '*' && im == im::STROKE),
-    };
+    let semicolon = semicolon_key(&im, scheme_name(&scheme));
+    let reads = |c: char| pending_input::reads_as_key(c, &im, semicolon, composing, &table_keys);
     calm(|| false, || pending_input::types_as_is(&key, true, reads))
 }
 
