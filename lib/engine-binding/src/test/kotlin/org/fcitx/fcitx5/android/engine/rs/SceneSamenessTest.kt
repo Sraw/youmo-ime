@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -22,6 +23,9 @@ class SceneSamenessTest {
 
     interface Part {
         val kind: String
+
+        /** The example that answers it. */
+        val program: String get() = "sameness"
 
         /** Whose names and texts are not for a log. */
         val private: Boolean get() = false
@@ -44,6 +48,56 @@ class SceneSamenessTest {
 
     @Test
     fun sealedSogouSkins() = hold("sogou", SogouSameness)
+
+    @Test
+    fun layoutsAsked() = asked("layouts-asked", LayoutDoorSameness::case)
+
+    @Test
+    fun themesAsked() = asked("themes-asked", ThemeDoorSameness::case)
+
+    @Test
+    fun looksAsked() = asked("looks-asked", LookDoorSameness::case)
+
+    @Test
+    fun iconsAndSoundsAsked() = asked("media-asked", MediaDoorSameness::case)
+
+    // [SceneFiles]' answers beside Kotlin's; those that differ are written out, input first
+    private fun asked(name: String, cases: (Int) -> List<DoorCase>) {
+        val folder = File(work, name).apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val held = sortedMapOf<String, Int>()
+        val differ = ArrayList<String>()
+        for (i in 0 until count) {
+            for (c in cases(i)) {
+                held.merge("${c.what} ${c.kotlin.takeWhile { it.isLetter() }}", 1, Int::plus)
+                if (c.kotlin == c.rust) continue
+                differ += "${c.what} $i"
+                File(folder, "${c.what}-$i.txt").writeText("${c.input}\n==== Kotlin\n${c.kotlin}\n==== Rust\n${c.rust}\n")
+            }
+        }
+        File(work, "$name.txt").writeText(held.entries.joinToString("") { (what, n) -> "$n\t$what\n" })
+        assertTrue("${differ.size} of ${held.values.sum()} differ, in $folder: ${differ.take(DIFFER_TOLD)}", differ.isEmpty())
+    }
+
+    @Test
+    fun defaultMarks() = hold("marks", MarkSameness)
+
+    @Test
+    fun skinZips() = hold("zips", ZipSameness)
+
+    /** Java's table; Android's was held to it on emulators of 10 and 16. */
+    @Test
+    fun oldChineseTexts() = hold("gb18030", Gb18030Sameness)
+
+    @Test
+    fun pictures() {
+        val folder = SamenessFolder(File(work, "png")).apply { clear() }
+        val pictures = List(count) { PngSameness.picture(it) }
+        val made = made(PngSameness, folder.dir, pictures.map { PngSameness.case(it, folder) })
+        for ((i, png) in made.withIndex()) assertArrayEquals("picture $i", pictures[i].argb, PngSameness.read(png).argb)
+    }
 
     @Test
     fun realSkins() {
@@ -75,14 +129,9 @@ class SceneSamenessTest {
     }
 
     private fun compare(part: Part, dir: File, run: List<Case>, before: Int) {
-        File(dir, "cases.txt").writeText(run.joinToString("") { line(listOf(part.kind) + it.fields) })
+        val made = made(part, dir, run)
         val kotlin = File(dir, "kotlin.txt")
         kotlin.writeText(run.joinToString("") { line(it.answer) })
-        val p = ProcessBuilder(System.getProperty("sameness.program"), dir.path).redirectErrorStream(true).start()
-        val said = p.inputStream.bufferedReader().readText()
-        assertEquals(said, 0, p.waitFor())
-        val made = File(dir, "rust.txt").readLines()
-        assertEquals("$dir: lines", run.size, made.size)
         // read back: half a surrogate pair is written `?`
         val differ = kotlin.readLines().zip(made).withIndex().filter { (_, v) -> v.first != v.second }
         assertTrue(
@@ -92,8 +141,17 @@ class SceneSamenessTest {
         )
     }
 
+    // Rust's answers, a line a case
+    private fun made(part: Part, dir: File, run: List<Case>): List<String> {
+        File(dir, "cases.txt").writeText(run.joinToString("") { line(listOf(part.kind) + it.fields) })
+        val p = ProcessBuilder(File(System.getProperty("sameness.programs"), part.program).path, dir.path).redirectErrorStream(true).start()
+        val said = p.inputStream.bufferedReader().readText()
+        assertEquals(said, 0, p.waitFor())
+        return File(dir, "rust.txt").readLines().also { assertEquals("$dir: lines", run.size, it.size) }
+    }
+
     // `ok`, `name`, or why not
-    private fun outcome(c: Case) = c.answer[0].substringBefore('\n').split('\t').take(2).let { if (it[0] == "error") it[1] else it[0] }.take(OUTCOME)
+    private fun outcome(c: Case) = (c.answer[0].substringBefore('\n').split('\t') + c.answer.getOrElse(1) { "" }).let { if (it[0] == "error") it[1] else it[0] }.take(OUTCOME)
 
     private fun difference(part: Part, kotlin: String, rust: String): String {
         val at = kotlin.commonPrefixWith(rust).length
@@ -107,6 +165,7 @@ class SceneSamenessTest {
     private companion object {
         const val RUN = 100
         const val TOLD = 5
+        const val DIFFER_TOLD = 20
         const val NEAR = 80
         const val OUTCOME = 40
 

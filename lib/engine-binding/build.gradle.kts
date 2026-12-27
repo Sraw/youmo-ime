@@ -64,18 +64,22 @@ val cargoBackupCli = tasks.register<Exec>("cargoBackupCli") {
 }
 
 // SceneSamenessTest holds Kotlin's scene engine to its answers
-val samenessProgram = engineRs.file("target/android-dev/examples/sameness")
+val samenessPrograms = listOf("sameness", "files_sameness").map { engineRs.file("target/android-dev/examples/$it") }
 val cargoSameness = tasks.register<Exec>("cargoSameness") {
-    description = "The scene crate's examples/sameness.rs built for this machine, for the JVM tests."
+    description = "The examples of the scene and themes crates SceneSamenessTest runs, built for this machine."
     mustRunAfter(cargoHostFfi, cargoBackupCli)
     workingDir = engineRs.asFile
     commandLine(
-        cargo, "build", "--locked", "--profile", "android-dev", "--example", "sameness", "-p", "youmo-scene", "--features", "sealed-skins",
+        cargo, "build", "--locked", "--profile", "android-dev", "--example", "sameness", "--example", "files_sameness",
+        "-p", "youmo-scene", "-p", "youmo-themes", "--features", "youmo-scene/sealed-skins",
     )
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+    // what is in no library the app has
+    inputs.files(fileTree(engineRs) { include("themes/src/**", "golden/src/**", "*/examples/**") })
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("examples")
     inputs.files(cargoSources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
     inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
-    outputs.file(samenessProgram)
+    outputs.files(samenessPrograms)
 }
 
 val bindings = layout.buildDirectory.dir("generated/uniffi")
@@ -169,9 +173,13 @@ tasks.test {
     // SceneSamenessTest: how many made-up cases of a part, and a folder of real skins
     systemProperty("sameness.count", providers.gradleProperty("sameness.count").getOrElse("100"))
     inputs.property("skins", providers.environmentVariable("YOUMO_SKINS").orElse(""))
-    systemProperty("sameness.program", samenessProgram.asFile.path)
+    systemProperty("sameness.programs", samenessPrograms.first().asFile.parent)
     systemProperty("sameness.dir", layout.buildDirectory.dir("sameness").get().asFile.path)
-    inputs.file(samenessProgram).withPathSensitivity(PathSensitivity.NONE).withPropertyName("sameness")
+    inputs.files(samenessPrograms).withPathSensitivity(PathSensitivity.NONE).withPropertyName("sameness")
+    // the files users have had, to spoil
+    systemProperty("repo.dir", rootDir.path)
+    inputs.files(fileTree(rootDir) { include("uat/fixtures/layouts/**", "uat/fixtures/theme-sounds-icons/**", "web/theme-maker/examples/**", "web/theme-maker/test/testdata/**", "app/src/main/res/raw/*.theme") })
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("userFiles")
     testLogging { events("failed") }
     filter { excludeTestsMatching("*.HostSandboxesTest") }
     dependsOn(hostSandboxes)

@@ -27,6 +27,20 @@ pub fn no_more(path: impl AsRef<Path>) {
     assert!(!path.exists(), "{}: past the last one held, its test's range is to go on to it", path.display());
 }
 
+/// The folder the first argument names holds cases.txt, a case a line (its kind, then its fields, apart by tabs,
+/// escaped): `answer` of each written to rust.txt, on the same line.
+pub fn answer_cases(answer: impl Fn(&str, &[String], &Path) -> Vec<String>) {
+    let dir = std::path::PathBuf::from(std::env::args_os().nth(1).expect("a folder of cases"));
+    let mut out = String::new();
+    for case in std::fs::read_to_string(dir.join("cases.txt")).unwrap().lines() {
+        let fields: Vec<String> = case.split('\t').map(unescape).collect();
+        let made: Vec<String> = answer(&fields[0], &fields[1..], &dir).iter().map(|s| escape(s)).collect();
+        out.push_str(&made.join("\t"));
+        out.push('\n');
+    }
+    std::fs::write(dir.join("rust.txt"), out).unwrap();
+}
+
 /// Holds `actual` to the golden file at `path`, line by line; the first line that differs is told, not the whole file.
 #[track_caller]
 pub fn hold(path: impl AsRef<Path>, actual: &str) {

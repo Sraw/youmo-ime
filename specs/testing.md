@@ -740,7 +740,7 @@ and older in the repository, the edges of each limit, and made-up themes (`Rando
 - A larger run, kept out of the repository: the same command with `LOOKS_RUN=<dir> LOOKS_COUNT=20000 … --rerun`, then
   `LOOKS_RUN=<dir> cargo test -p youmo-scene --test looks`.
 
-## Rust and Kotlin give the same skins and themes 3.0
+## Rust and Kotlin give the same skins, themes and layouts
 
 The golden files hold the cases someone thought of; `SceneSamenessTest` (engine-binding) makes new ones, while both codes
 are there. It writes a folder of cases and what Kotlin makes of each, `lib/engine-rs/scene/examples/sameness.rs` (built by
@@ -749,14 +749,19 @@ are read by Kotlin's platform and handed over, so both have the same pixels; a q
 
 - Compared: themes 3.0 made up and written by `ThemeLookWriter`, half of them spoiled (what is read, the 4.0 theme, the json
   written again); the corpus's skins, their texts, names and bytes spoiled (theme.xml, files, layouts, warnings, refusals);
-  Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step.
+  Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step; a layout's corner marks. What the
+  themes crate does to a skin's file is `lib/engine-rs/themes/examples/files_sameness.rs`' part: its ZIP unpacked, GB18030
+  characters, a PNG written (its pixels read again).
+- `SceneFiles`' answers beside Kotlin's own, value by value (`FileDoorSameness.kt`, no program in between): the layouts,
+  themes, icons and sounds of the app, the web page and the tests, whole and spoiled. An icon's numbers to nine places: an
+  arc's sines differ in their last bit from machine to machine.
 - `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
   `-Psameness.count=3000` for more, before a change of either code is merged.
 - `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference
   is told by the case's number only.
 - Where they differ, the cases and both answers stay in `lib/engine-binding/build/sameness/<name>/`; `<name>.txt` beside it
   counts what came of the cases, to see that not all of them are refused.
-- Another part (layouts, themes 4.0, key data): a `SceneSamenessTest.Part` that gives the cases and Kotlin's answers, a
+- Another part: a `SceneSamenessTest.Part` that gives the cases and Kotlin's answers, a
   test holding it, and its kind in the program's `match`.
 
 ## The keys' golden table (060-keys-unify)

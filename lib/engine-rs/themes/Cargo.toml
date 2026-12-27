@@ -23,6 +23,7 @@ sealed-skins = ["youmo-scene/sealed-skins"]
 
 [dev-dependencies]
 tempfile = "3"
+youmo-golden = { path = "../golden" }
 
 [lints]
 workspace = true
