@@ -30,6 +30,7 @@ pub mod reading;
 pub mod retype;
 #[cfg(feature = "golden")]
 pub mod script;
+pub(crate) mod space_picks;
 mod stood;
 pub mod table_habit_order;
 pub mod table_run;

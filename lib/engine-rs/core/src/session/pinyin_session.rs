@@ -13,6 +13,7 @@ use super::marked::{Before, Fixed, Mark};
 use super::nine_keys::NineKeys;
 use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, semicolon_read, separates, u_alone};
 use super::predictions::{ModelWords, Parts, Predictions};
+use super::space_picks::SpacePicks;
 use super::stood::Stood;
 use super::{
     Action, BlockScope, ById, Cand, Choice, Clock, Context, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
@@ -50,9 +51,6 @@ pub const LETTER_SAID: &str = "字母 ";
 
 /// `PinyinSession.DEFAULT_PAGE_SIZE`.
 pub const DEFAULT_PAGE_SIZE: usize = 5;
-
-// predictions shown less than this: a space is a space (two quick spaces after a pick add no unseen word)
-const SPACE_PICK_AFTER_MS: i64 = 300;
 
 // as long as the text the context is read from, so a match is not chance
 const OVERLAP: usize = 24;
@@ -512,8 +510,7 @@ pub struct PinyinSession<'d> {
     pub(super) pager: Pager,
     pub(super) predicting: bool,
     learning: bool,
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     pub(super) longs: RefCell<LinkedMap<ById, Shown>>,
     pub(super) shows: RefCell<Shows>,
     pub(super) owned: Owned,
@@ -530,6 +527,7 @@ impl<'d> PinyinSession<'d> {
         }
         let words = TextWords::new(&data.model, p.index, ModelScores(&data.model));
         let page_size = p.page_size as i32;
+        let space = SpacePicks::new(p.space_picks_prediction);
         PinyinSession {
             words,
             user,
@@ -558,8 +556,7 @@ impl<'d> PinyinSession<'d> {
             pager: Pager::new(page_size),
             predicting: false,
             learning: true,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             longs: RefCell::new(LinkedMap::new()),
             shows: RefCell::new(Shows::default()),
             owned: Owned::default(),
@@ -713,23 +710,18 @@ impl<'d> PinyinSession<'d> {
         self.decoder = None;
     }
 
-    fn space_takes(&self) -> i32 {
-        if !self.predicting {
-            return -1;
+    // the prediction a space takes: the first with a letter in it
+    fn space_takes(&self) -> Option<i32> {
+        if !(self.space.open() && self.predicting && self.input.is_empty()) {
+            return None;
         }
-        self.last_read
-            .candidates
-            .iter()
-            .position(|c| u16s(&c.text).iter().any(|&u| is_letter(u as u32)))
-            .map_or(-1, |i| i as i32)
+        let word = |c: &Cand| u16s(&c.text).iter().any(|&u| is_letter(u as u32));
+        self.last_read.candidates.iter().position(word).map(|i| i as i32)
     }
 
-    fn space_picks_now(&self) -> bool {
-        self.p.space_picks_prediction
-            && self.predicting
-            && self.input.is_empty()
-            && !self.space_picked
-            && self.space_takes() >= 0
+    // the predictions shown, read only for 空格上屏联想词
+    fn round(&self) -> Option<Vec<String>> {
+        (self.space.on() && self.predicting).then(|| self.texts())
     }
 
     fn texts(&self) -> Vec<String> {
@@ -1019,7 +1011,7 @@ impl<'d> PinyinSession<'d> {
 
     fn type_key(&mut self, typed: u16, glided: bool, at: f32, touch: Option<Touch>) -> Snapshot {
         // a space that takes a prediction was picked before this ([Self::apply]): in their first moments it is a space
-        if self.ends_input(typed) || typed == b' ' as u16 && self.space_picks_now() {
+        if self.ends_input(typed) || typed == b' ' as u16 && self.space_takes().is_some() {
             return self.leave();
         }
         let from = self.read_from();
@@ -2236,38 +2228,28 @@ pub(super) fn reranked(
 impl Session for PinyinSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
-        // read only for 空格上屏联想词
-        let spp = self.p.space_picks_prediction;
-        let was = (spp && self.predicting).then(|| self.texts());
+        let was = self.round();
         let at = self.p.clock.uptime.get();
-        let space = matches!(action, Action::Key { char, .. } if *char == b' ' as u16);
-        let picks = space && self.space_picks_now() && at - self.predictions_at >= SPACE_PICK_AFTER_MS;
-        let s = if picks {
-            self.recording(|r, _| r.settle());
-            let i = self.space_takes();
-            self.pick(i)
-        } else {
+        let picks = self.space.takes(action, at).then(|| self.space_takes()).flatten();
+        let s = match picks {
+            Some(i) => {
+                self.recording(|r, _| r.settle());
+                self.pick(i)
+            }
             // still picked while the space after a pick is applied: its endsInput must not read it
-            self.applied(action)
+            None => self.applied(action),
         };
         // the field's report of the pick's commit is no new step: the next space is still a space
         if !matches!(action, Action::Context(_)) {
-            self.space_picked = picks;
+            self.space.applied(picks.is_some());
         }
-        // each new round of predictions, a tapped one's next too: a space right after it is still a space
-        if spp && self.predicting && Some(self.texts()) != was {
-            self.predictions_at = at;
-        }
-        if !(spp && self.predicting) {
+        let now = self.round();
+        if now.is_none() {
             return s;
         }
-        let now = self.space_picks_now();
-        Snapshot {
-            space_picks: if now { self.space_takes() } else { -1 },
-            space_marks: true,
-            space_picks_in: if now { 0.max(self.predictions_at + SPACE_PICK_AFTER_MS - at) } else { 0 },
-            ..s
-        }
+        // a tapped one's next too: a space right after it is still a space
+        self.space.round(&was, now, at);
+        self.space.marked(s, self.space_takes(), at)
     }
 
     fn ends_input(&self, c: u16) -> bool {
@@ -2279,7 +2261,7 @@ impl Session for PinyinSession<'_> {
         let reads_key = self.p.segmenter.reads(c) && (!self.input.is_empty() || ZhuyinKeys::tone_of(c) == 0);
         let one_separates = self.nine_keys.as_ref().is_some_and(|n| n.one_separates);
         let space = b' ' as u16;
-        c == space && self.space_picks_now()
+        c == space && self.space_takes().is_some()
             || reads_key
             || c == CHAIZI && self.input.is_empty() && self.p.chaizi.key() == c
             || !self.input.is_empty() && separates(c, one_separates)

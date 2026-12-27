@@ -21,6 +21,7 @@ use crate::pinyin::{KEY_DP, Touch, syllables};
 use crate::reading::WordReading;
 use crate::session::field_journal::Record;
 use crate::session::predictions::{Gone, Parts, Predictions};
+use crate::session::space_picks::SpacePicks;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
 use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
@@ -36,8 +37,6 @@ use std::sync::Arc;
 
 /// A space this soon after a self-commit is swallowed (ms).
 const SPACE_TAKEN_MS: i64 = 1000;
-/// Predictions shown less than this: a space is a space (ms).
-const SPACE_PICK_AFTER_MS: i64 = 300;
 
 /// What a [TableSession] is made of beyond its table (`TableSession`'s constructor): the pinyin session its lookup
 /// reads with, the remembered and shared words, the language, the clock, the custom phrases, whether 拼 is on (the
@@ -97,8 +96,7 @@ pub struct TableSession<'d> {
     word_before: Option<WordBefore>,
     // the commit this action's text was learned as
     written_by: Option<i64>,
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     pub(super) ranked: Ranks,
     self_emoji: Vec<Text>,
     self_committed: Text,
@@ -142,6 +140,7 @@ impl<'d> TableSession<'d> {
         let labels = p.options.selection_keys.clone();
         let letters = p.options.grouping.as_ref().map(|g| g.letters.clone());
         let journal = FieldJournal::default();
+        let space = SpacePicks::new(p.options.space_picks_prediction);
         TableSession {
             table,
             pager: Pager::new(p.options.page_size as i32),
@@ -173,8 +172,7 @@ impl<'d> TableSession<'d> {
             put_in: Vec::new(),
             word_before: None,
             written_by: None,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             ranked: Ranks::new(),
             self_emoji: Vec::new(),
             self_committed: Text::new(),
@@ -553,58 +551,42 @@ impl<'d> TableSession<'d> {
 impl<'d> TableSession<'d> {
     // a space now takes the first prediction, unless it follows a self-commit or a space that took one
     fn space_takes(&self) -> bool {
-        self.options.space_picks_prediction
+        self.space.open()
             && self.input_empty()
             && !self.looking_up()
             && !self.predictions.offered.is_empty()
-            && !self.space_picked
             && self.committed_itself_at.is_none()
     }
 
     fn space_apply(&mut self, action: &Action) -> Snapshot {
         let was = self.shown_texts();
-        let picks_space = matches!(action, Action::Key { char: 0x20, .. }) && self.space_takes();
         let at = self.uptime();
-        let s = if picks_space && at - self.predictions_at >= SPACE_PICK_AFTER_MS {
+        let s = if self.space.takes(action, at) && self.space_takes() {
             let learning = self.learning;
             self.journaled(|j, r| j.before(r, action, learning));
             self.committed_itself_at = None;
             let n = self.self_emoji.len() as i32;
             let s = self.pick_offered(n);
-            self.space_picked = true;
+            self.space.applied(true);
             s
         } else {
-            self.space_picked = false;
+            self.space.applied(false);
             self.acted(action)
         };
-        self.new_round(was, at);
+        self.space.round(&was, self.shown_texts(), at);
         s
     }
 
     fn shown_texts(&self) -> Option<Vec<Text>> {
-        (self.options.space_picks_prediction && self.offering()).then(|| self.offered_texts())
+        (self.space.on() && self.offering()).then(|| self.offered_texts())
     }
 
-    fn new_round(&mut self, was: Option<Vec<Text>>, at: i64) {
-        if self.options.space_picks_prediction && self.offering() && Some(self.offered_texts()) != was {
-            self.predictions_at = at;
-        }
-    }
-
-    // the bar draws as first what a space takes; in the first 0.3 s a space is still a space, so the mark waits
     fn marked(&self, s: Snapshot) -> Snapshot {
-        let shown = self.options.space_picks_prediction && self.input_empty() && !self.predictions.offered.is_empty();
-        if !shown {
+        if !(self.space.on() && self.input_empty() && !self.predictions.offered.is_empty()) {
             return s;
         }
-        let takes = self.space_takes();
-        let space_picks_in = if takes { (self.predictions_at + SPACE_PICK_AFTER_MS - self.uptime()).max(0) } else { 0 };
-        Snapshot {
-            space_picks: if takes { self.self_emoji.len() as i32 } else { -1 },
-            space_marks: true,
-            space_picks_in,
-            ..s
-        }
+        let first = self.space_takes().then_some(self.self_emoji.len() as i32);
+        self.space.marked(s, first, self.uptime())
     }
 }
 

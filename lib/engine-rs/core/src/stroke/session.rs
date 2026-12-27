@@ -17,6 +17,7 @@ use crate::learn::{Code, Commit, Habits, ImportedWords, Row, Word};
 use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
 use crate::session::predictions::{Gone, ModelWords, Parts, Predictions};
+use crate::session::space_picks::SpacePicks;
 use crate::session::table_habit_order::{self, Ranks};
 use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
@@ -41,7 +42,6 @@ pub const IDLE_SPLIT: u16 = 0x3001;
 pub const SHOWN_WILDCARD: u16 = 0xFF0A;
 // the first ones the text before reorders, the rest as the frequencies have them
 const RERANKED: usize = 64;
-const SPACE_PICK_AFTER_MS: i64 = 300;
 
 /// `StrokeSession.Options`.
 #[derive(Clone, Copy, Debug)]
@@ -252,8 +252,7 @@ pub struct StrokeSession<'d> {
     // the commit this action's text was learned as
     written_by: Option<i64>,
     // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     own: RefCell<OwnWords>,
     // what the pattern's parts were found to be, for its next key
     spans: RefCell<Spans>,
@@ -262,6 +261,7 @@ pub struct StrokeSession<'d> {
 impl<'d> StrokeSession<'d> {
     pub fn new(p: StrokeParts<'d>, user: Option<UserSide<'d>>) -> Self {
         let pager = Pager::new(p.options.page_size as i32);
+        let space = SpacePicks::new(p.options.space_picks_prediction);
         StrokeSession {
             p,
             user,
@@ -284,8 +284,7 @@ impl<'d> StrokeSession<'d> {
             kept: false,
             run: TableRun::default(),
             written_by: None,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             own: RefCell::new(OwnWords::default()),
             spans: RefCell::default(),
         }
@@ -1212,30 +1211,19 @@ impl<'d> StrokeSession<'d> {
     }
 
     fn space_takes(&self) -> bool {
-        self.p.options.space_picks_prediction
-            && !self.composing()
-            && !self.predictions.offered.is_empty()
-            && !self.space_picked
+        self.space.open() && !self.composing() && !self.predictions.offered.is_empty()
     }
 
-    fn space_picks(&self, action: &Action) -> bool {
-        matches!(action, Action::Key { char: 0x20, .. })
-            && self.space_takes()
-            && self.now() - self.predictions_at >= SPACE_PICK_AFTER_MS
+    // the predictions shown, read only for 空格上屏联想词
+    fn round(&self) -> Option<Vec<Text>> {
+        (self.space.on() && !self.predictions.offered.is_empty()).then(|| self.offered_texts())
     }
 
-    // the bar draws as first what a space takes; in its first moments a space is still a space
     fn marked(&self, s: Snapshot) -> Snapshot {
-        if !self.p.options.space_picks_prediction || self.composing() || self.predictions.offered.is_empty() {
+        if !self.space.on() || self.composing() || self.predictions.offered.is_empty() {
             return s;
         }
-        let takes = self.space_takes();
-        Snapshot {
-            space_picks: if takes { 0 } else { -1 },
-            space_marks: true,
-            space_picks_in: if takes { (self.predictions_at + SPACE_PICK_AFTER_MS - self.now()).max(0) } else { 0 },
-            ..s
-        }
+        self.space.marked(s, self.space_takes().then_some(0), self.now())
     }
 
     fn unoffer(&mut self, handled: bool) -> Snapshot {
@@ -1323,26 +1311,23 @@ impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
         self.written_by = None;
-        let was = self.offered_texts();
+        let was = self.round();
         let verified = self.journal.journal.verified();
         let split = !self.pieces.is_empty() || self.held.is_some() || self.pattern.contains(&StrokeKeys::SEPARATOR);
         let learning = self.learning;
-        let s = if self.space_picks(action) {
+        let s = if self.space.takes(action, self.now()) && self.space_takes() {
             self.record(|j, r| j.before(r, action, learning));
             let s = self.pick_prediction(0);
-            self.space_picked = true;
+            self.space.applied(true);
             s
         } else {
-            self.space_picked = false;
+            self.space.applied(false);
             self.record(|j, r| j.before(r, action, learning));
             self.act(action)
         };
         self.sync();
         self.ran(action, &s, verified, split);
-        if self.p.options.space_picks_prediction && !self.predictions.offered.is_empty() && self.offered_texts() != was
-        {
-            self.predictions_at = self.now();
-        }
+        self.space.round(&was, self.round(), self.now());
         self.marked(s)
     }
 
