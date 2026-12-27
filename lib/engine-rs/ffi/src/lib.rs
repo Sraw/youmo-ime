@@ -27,6 +27,10 @@ mod dictionary_door;
 mod edit_door;
 mod error;
 #[cfg(feature = "binding")]
+mod files_bytes;
+#[cfg(feature = "binding")]
+mod files_door;
+#[cfg(feature = "binding")]
 mod floating_door;
 #[cfg(feature = "binding")]
 mod fun_hints_door;

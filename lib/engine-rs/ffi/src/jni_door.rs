@@ -430,6 +430,7 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
             || !crate::floating_door::register(env)
             || !crate::panel_door::register(env)
             || !crate::voice_door::register(env)
+            || !crate::files_door::register(env)
         {
             return JNI_ERR;
         }

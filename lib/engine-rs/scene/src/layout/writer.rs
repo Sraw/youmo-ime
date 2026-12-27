@@ -1,6 +1,7 @@
 //! Kotlin `LayoutWriter`: a layout back into layout XML that reads back to the same layout.
 use super::model::{
-    Cell, DEFAULT_SHOW, Direction, Face, Gap, Key, KeyAttrs, Layout, OnSplit, Part, Row, RowSplit, Slot, Text, Width,
+    Cell, DEFAULT_SHOW, Direction, Face, Fragment, Gap, Key, KeyAttrs, Layout, OnSplit, Part, Row, RowSplit, Slot,
+    Text, Width,
 };
 use super::reader::{NAMESPACE, SCROLL, SCROLL_FACE, SCROLL_LOOK};
 use crate::kt::oget;
@@ -59,6 +60,17 @@ pub fn write(layout: &Layout) -> String {
         }
     }
     o + "</keyboard>\n"
+}
+
+/// A fragment as its file: what `reader::fragment` reads back as the same.
+pub fn write_fragment(fragment: &Fragment) -> String {
+    let mut o = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    open(&mut o, "", "fragment", &vec![("xmlns", Some(NAMESPACE.into())), ("id", Some(fragment.id.clone()))]);
+    defaults(&mut o, "  ", &fragment.defaults);
+    for r in &fragment.rows {
+        row(&mut o, r);
+    }
+    o + "</fragment>\n"
 }
 
 fn row(o: &mut String, row: &Row) {

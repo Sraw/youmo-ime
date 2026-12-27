@@ -582,7 +582,8 @@ function itself 7–300 ns.
   bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
   widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
   and `cargo bench -p youmo-engine-kernel` times them on the models' shapes.
-- `ffi` (`youmo-engine-ffi`, a cdylib): the engine bound for Android and the JVM tests by UniFFI, one exported
+- `ffi` (`youmo-engine-ffi`, a cdylib; what Android and the JVM bind is its feature `binding`, on by default, so another
+  platform's crate can use the rest without it): the engine bound for Android and the JVM tests by UniFFI, one exported
   `RustEngine` whose methods are `EngineDoors`' (texts cross as UTF-16, lone surrogates kept). It owns the mapped
   files and the engine over them as layered self-cells (`owner`), maps what the app's `EngineListener` opens (a
   descriptor and an offset, a pack's file or the APK's asset), keeps the engine on the thread that made it and lends
@@ -612,12 +613,23 @@ function itself 7–300 ns.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the
-  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app). `board_door` is the board crate's editing session for the service (engine-binding's
+  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app). `preloadRustEngine`
+  loads it for JNI before JNA is asked, so `files_door` answers while JNA still starts. `board_door` is the board crate's editing session for the service (engine-binding's
   `RustEditing`), over the same plain JNI: the field reached back through `RustEditing.Port` inside each call, what the
   session tells queued and told after it, a call from inside another refused, a cursor report that comes inside one
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
   it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
+  `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
+  `ask` of a question's number, its arguments' bytes and a file's; the app does not call it yet): a layout read, checked, made ready to draw
+  (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`), its rows and its
+  thumbnail; a pack's layouts converted; a theme read, asked for its later builds and for the keys it leaves blank; 3.0's
+  json read, written, an older one raised to it, and its theme as XML; an icon, a picture's header, a sound. The values
+  cross as `files_bytes`' little-endian bytes, read into the Kotlin classes (`LayoutBytes`, `ThemeBytes`), the
+  arguments at most 8 MB and a file 32 MB, both weighed before they are copied; no reference is kept past the call.
+  `Answer` tells a value (a file that does not read is one, `Parsed.Failed`) from `Broken` (a panic, counted; a question over its
+  size) and from `NoLibrary`, and nothing is thrown. The questions that walk scenes (check, thumbnail, conversion, blank keys) run on
+  a thread of 16 MB; the rest hold on a caller's of 512 KB (`files_door`'s tests, scene's `shallow_stack`).
   `voice_door` binds `youmo-voice`'s `VoiceRun` for Android (engine-binding's `RustVoiceRun`): one talk's run behind a
   mutex, the engine's answers through the `VoiceLanguage` callback (the app's `VoiceRunLanguage` over `Engines`),
   the user's words as an `RsVoiceSet` the engine made; samples cross as little-endian bytes (`Samples`, a
