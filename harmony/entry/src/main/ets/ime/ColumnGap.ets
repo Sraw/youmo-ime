@@ -24,3 +24,24 @@ export function gapItem(y: number, listTop: number, faceTop: number, tall: numbe
   const i = Math.floor(along / item);
   return i >= 0 && i < count ? i : -1;
 }
+
+/** Where each column came to rest, past its list's going (another board, a panel over the keys): a list made anew
+ *  starts there. By the column and the list it shows; one of no name (the syllables) keeps none. */
+export class ColumnPlaces {
+  private readonly places: Map<string, number> = new Map();
+
+  rested(side: number, list: string | undefined, item: number): void {
+    if (list !== undefined && list.length > 0) {
+      this.places.set(`${side}:${list}`, item);
+    }
+  }
+
+  first(side: number, list: string | undefined): number {
+    return this.places.get(`${side}:${list ?? ''}`) ?? 0;
+  }
+
+  /** Another field: every column from its first item. */
+  toStart(): void {
+    this.places.clear();
+  }
+}

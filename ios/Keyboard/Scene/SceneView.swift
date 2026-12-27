@@ -127,7 +127,8 @@ final class SceneView: UIView {
         ownPad = own
         let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document, kind: kind)
         beneath = own || kept ? "Number" : "Text"
-        columnsToStart()
+        startsFields = true
+        if Self.numberPad.sameField() { columnsAgain() } else { columnsToStart() }
         board = beneath
         touches.feedback.themeSounds.fieldStarted()
     }
@@ -193,6 +194,9 @@ final class SceneView: UIView {
     private var columns: [Column] = []
     // what each column showed and how far down, past its keyboard's going
     private var columnPlaces: [String: (shows: String, row: CGFloat)] = [:]
+    // the same past the controller's going, each showing being another: the keys' alone, not a pad's beside them
+    private static var columnsLeft: [String: (shows: String, row: CGFloat)] = [:]
+    private var startsFields = false
     private var columnIcons: [String: UIImage] = [:]
     private static let mostIcons = 24
     private var columnMenuView: ColumnMenuView?
@@ -1146,7 +1150,12 @@ final class SceneView: UIView {
         c.view.fingers = ColumnFingers(longPressMs: { [weak self] in self?.touches.settings.longPressMs ?? 300 },
                                        items: { [weak c] in c.map { c in c.items.map { "\(c.shows ?? "") \($0.stored)" } } ?? [] },
                                        open: { [weak self, weak c] i in c.flatMap { self?.openMenu($0, i) } ?? false })
-        c.view.scrolled = { [weak self, weak c] in c.map { self?.tell($0) } }
+        c.view.scrolled = { [weak self, weak c] in
+            guard let self, let c else { return }
+            tell(c)
+            // put away, it is laid out for no size
+            if startsFields, window != nil, let shows = c.shows { Self.columnsLeft[c.key] = (shows, c.view.row) }
+        }
         c.view.actions = { [weak self, weak c] i in
             guard let self, let c, let menu = menu(c, i) else { return [] }
             return menu.entries().filter(\.enabled).map { e in
@@ -1178,18 +1187,28 @@ final class SceneView: UIView {
                           said: syllables.said.indices.contains(i) ? syllables.said[i] : nil)
         } : items.enumerated().map { i, item in shown(item, id: c.nine ? "nine-side-\(i)" : "scroll-\(item.stored)", color: color) },
             keepOffset: same)
-        if let kept {
-            c.view.row = CGFloat(scrollRestItem(scrolled: Float(kept), itemSize: 1, count: UInt32(items.count),
-                                                show: UInt32(c.view.resting ?? 1)))
-        }
+        if let kept { put(c, at: kept) }
         tell(c)
+    }
+
+    private func put(_ c: Column, at row: CGFloat) {
+        c.view.row = CGFloat(scrollRestItem(scrolled: Float(row), itemSize: 1, count: UInt32(c.items.count),
+                                            show: UInt32(c.view.resting ?? 1)))
     }
 
     /// Another field, or keys made anew: every column at its top, a menu open put away.
     private func columnsToStart() {
         closeColumnMenu()
         columnPlaces = [:]
+        if startsFields { Self.columnsLeft = [:] }
         for c in columns { c.view.row = 0 }
+    }
+
+    /// The same field again: every column where it was left.
+    private func columnsAgain() {
+        closeColumnMenu()
+        columnPlaces.merge(Self.columnsLeft) { $1 }
+        for c in columns { if let left = columnPlaces[c.key], left.shows == c.shows { put(c, at: left.row) } }
     }
 
     private static let scrollLists = "scroll_lists"

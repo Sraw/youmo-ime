@@ -327,6 +327,7 @@ fn of_the_choices(home: &str) -> Vec<Door> {
         ("MarkOffers::pick", on(&offers, |o| assert!(o.pick(0).is_none()))),
         ("MarkOffers::end", on(&offers, |o| assert!(!o.end()))),
         ("StickyPad::locked", on(&pad, |p| assert!(!p.locked()))),
+        ("StickyPad::same_field", on(&pad, |p| assert!(!p.same_field()))),
         ("StickyPad::field_started", on(&pad, |p| assert!(!p.field_started(true, true, None, text(""))))),
         ("StickyPad::shown", on(&pad, |p| p.shown(true, true))),
         ("StickyPad::hidden", on(&pad, |p| p.hidden())),

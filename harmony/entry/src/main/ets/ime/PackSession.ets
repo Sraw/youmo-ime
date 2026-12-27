@@ -22,6 +22,8 @@ const KEEP_TRIES = 3;
 // while another engine is still closing on it: what is learned meanwhile is lost, so the wait is short; not for ever
 const KEEP_MS = 200;
 const KEEP_LOOKS = 150;
+// the longest a key waits for the data directory to be found
+const HOLD_MS = 2000;
 // from the engine's opening to the delete of what an import left of no use: past the first keys
 const SPARE_MS = 3000;
 
@@ -63,6 +65,9 @@ export class PackSession {
   private readonly watch: PackWatch = new PackWatch();
   private status: string = '';
   private finding: boolean = false;
+  // the keys pressed meanwhile, in order; not for ever
+  private held: (() => void)[] = [];
+  private heldLong: boolean = false;
   // a good pack did not open in this field: not tried again at each key
   private failed: boolean = false;
   private keepTries: number = 0;
@@ -303,6 +308,31 @@ export class PackSession {
     }, KEEP_MS);
   }
 
+  /** A key's act while the data directory is looked for: kept for the engine that opens then. False: done as it comes. */
+  hold(act: () => void): boolean {
+    if (!this.finding || this.heldLong) {
+      return false;
+    }
+    if (this.held.push(act) === 1) {
+      this.host.later(() => {
+        this.heldLong = this.finding;
+        this.giveHeld();
+      }, HOLD_MS);
+    }
+    return true;
+  }
+
+  /** Another field: the last one's keys are not typed into it. */
+  dropHeld(): void {
+    this.held = [];
+  }
+
+  private giveHeld(): void {
+    const held = this.held;
+    this.held = [];
+    held.forEach((act: () => void) => act());
+  }
+
   private find(): void {
     if (this.finding) {
       return;
@@ -323,6 +353,8 @@ export class PackSession {
         this.look();
         this.host.openInField();
       }
+      this.heldLong = false;
+      this.giveHeld();
     });
   }
 

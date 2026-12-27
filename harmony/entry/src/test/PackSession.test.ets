@@ -205,6 +205,56 @@ export default function packSessionTest() {
       done();
     });
 
+    it('keys_pressed_while_the_directory_is_looked_for_are_the_engines_in_order', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.there = 'a';
+      k.packs.found = false;
+      let typed = '';
+      const press = (c: string): void => {
+        const act = (): void => {
+          k.key();
+          typed += k.on === undefined ? `(${c})` : c;
+        };
+        if (!k.session.hold(act)) {
+          act();
+        }
+      };
+      k.field();
+      press('d');
+      press('z');
+      expect(typed).assertEqual('');
+      await soon();
+      expect(typed).assertEqual('dz');
+      press('w');
+      expect(typed).assertEqual('dzw');
+      done();
+    });
+
+    it('keys_wait_for_the_directory_no_longer_than_they_may_and_go_to_no_other_field', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.there = 'a';
+      k.packs.found = false;
+      k.finds = false;
+      let typed = '';
+      k.field();
+      expect(k.session.hold(() => typed += 'a')).assertTrue();
+      k.tick();
+      expect(typed).assertEqual('a');
+      expect(k.session.hold(() => typed += 'b')).assertFalse();
+      // not found: they type themselves
+      await soon();
+      k.key();
+      expect(k.session.hold(() => typed += 'c')).assertTrue();
+      await soon();
+      expect(typed).assertEqual('ac');
+      k.key();
+      expect(k.session.hold(() => typed += 'd')).assertTrue();
+      k.session.dropHeld();
+      await soon();
+      expect(typed).assertEqual('ac');
+      done();
+    });
+
     it('a_look_for_the_directory_that_throws_is_made_again', 0, async (done: Function) => {
       const k = new Keyboard();
       k.packs.there = 'a';

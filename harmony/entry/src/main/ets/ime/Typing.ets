@@ -719,6 +719,10 @@ export class Typing {
 
   /** What a key or button does, after what was written before it; action as Handwriting.took's. */
   static inTurn(action: string, f: () => void): void {
+    // the data directory still looked for: what a key would type itself is the engine's once it opens
+    if (Typing.engine === undefined && Typing.client !== undefined && !Typing.plainField && Typing.session?.hold(f)) {
+      return;
+    }
     if (Typing.ink === undefined) {
       f();
     } else {
@@ -818,6 +822,15 @@ export class Typing {
     return Typing.terminalField;
   }
 
+  private static fieldAgain: boolean = false;
+  // IME Kit tells another field's attributes before its start, which then finds them the last known
+  private static toldAnother: boolean = false;
+
+  /** The field started is the last one again: IME Kit names none, so where all it tells of itself is alike. */
+  static sameField(): boolean {
+    return Typing.fieldAgain;
+  }
+
   static inField(): boolean {
     return Typing.client !== undefined;
   }
@@ -882,8 +895,11 @@ export class Typing {
       Typing.endInput(goesOn);
     }
     Typing.starts++;
+    Typing.session?.dropHeld();
     const same = attribute !== undefined && Typing.resizedField(Typing.attribute) === Typing.resizedField(attribute);
     // before the settings, whose change of input method reads the field: not a password
+    Typing.fieldAgain = same && !Typing.toldAnother;
+    Typing.toldAnother = false;
     Typing.attributes(attribute, goesOn);
     Typing.checkField(same);
     Typing.trySettings();
@@ -1630,6 +1646,7 @@ export class Typing {
     if (attributesSame(Typing.attribute, attribute)) {
       return;
     }
+    Typing.toldAnother = Typing.toldAnother || Typing.resizedField(Typing.attribute) !== Typing.resizedField(attribute);
     // first: an email's field may switch to English, which would put the code in there
     Typing.ink?.restart();
     Typing.endInput(false);
@@ -2118,6 +2135,7 @@ export class Typing {
 
   // the field went away: as on a cursor move; one a fold finishes keeps its code for its return
   static detach(): void {
+    Typing.session?.dropHeld();
     Typing.voice.previewed = false;
     Typing.voice.askReset();
     Typing.endAddresses();
@@ -4518,6 +4536,7 @@ export class Typing {
     Typing.filesDir = '';
     Typing.resources = undefined;
     Typing.attribute = undefined;
+    Typing.toldAnother = false;
     Typing.asTypedField = true;
     Typing.terminalField = false;
     Typing.codeField = false;

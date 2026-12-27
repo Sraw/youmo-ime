@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { gapItem, inGap } from '../main/ets/ime/ColumnGap';
+import { ColumnPlaces, gapItem, inGap } from '../main/ets/ime/ColumnGap';
 
 // a list 10 px above its face 200 px tall, 4 items of 50 px to a face
 const LIST_TOP = 0;
@@ -9,6 +9,18 @@ const SHOW = 4;
 
 export default function columnGapTest() {
   describe('columnGap', () => {
+    it('aColumnMadeAnewStartsWhereItCameToRestAndAnotherFieldsAtItsFirst', 0, () => {
+      const places = new ColumnPlaces();
+      places.rested(0, 'number', 4);
+      places.rested(-1, 'nine', 2);
+      // the syllables, no list of the user's
+      places.rested(-1, undefined, 3);
+      places.rested(-1, '', 3);
+      expect([places.first(0, 'number'), places.first(-1, 'nine'), places.first(-1, undefined), places.first(0, 'url'),
+        places.first(1, 'number')].join()).assertEqual('4,2,0,0,0');
+      places.toStart();
+      expect(places.first(0, 'number') + places.first(-1, 'nine')).assertEqual(0);
+    });
     it('aTapPicksTheItemInSight', 0, () => {
       // why, y from the list's top, list top, face top, scrolled by, items, the item picked (-1 none)
       const rows: [string, number, number, number, number, number, number][] = [

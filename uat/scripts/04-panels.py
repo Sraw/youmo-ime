@@ -930,7 +930,9 @@ def pan91(d):
     d.shot("kb", "左列滑下去")
     d._tap_node("side-%")
     # a sliver of it at the column's foot is not where a finger goes, nor its middle its own
-    if "(" not in column()[0]:
+    for _ in range(3):
+        if "(" in column()[0]:
+            break
         down()
     d._tap_node("side-(")
     d.expect_field("%()")
@@ -944,8 +946,19 @@ def pan91(d):
     d.field = "ime_previous"
     d._keys = None
     another, _ = column()
+    down()
+    left, _ = column()
+    # the keyboard hidden, the same field tapped
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    d._tap_node("ime_previous")
+    time.sleep(1)
+    d._keys = None
+    numbers()
+    again, _ = column()
     check(first[:4] == ["+", "-", "*", "/"], f"左列一开始是 {first}")
     check({"%", ",", ":"} & set(second) and second[0] != "+", f"滑下去后是 {second}")
     check(moved[0] != "+", f"换框之前左列没滑下去：{moved}")
     check(another[:4] == ["+", "-", "*", "/"], f"换到下一个框，左列是 {another}")
-    return f"{first} → {second}；下一个框 {another}"
+    check(left[0] != "+" and again == left, f"收起再点同一个框，左列是 {again}，收起前 {left}")
+    return f"{first} → {second}；下一个框 {another}；收起再点它 {again}"
