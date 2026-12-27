@@ -20,6 +20,31 @@ extension TypingUITests {
     // a plain one stays 1 s, no longer than a first look takes: read it in tests launched with -testUndoSeconds
     private var notice: String { app.staticTexts["notice"].waitForExistence(timeout: 3) ? app.staticTexts["notice"].label : "" }
 
+    /// ⋯'s rows are more than its room: a finger down on one of its buttons, which cover it, scrolls them, and taps none.
+    // @Uat("TB-487")
+    func testTheMorePanelIsScrolledByAFingerOnAButton() {
+        // on its side: and low, two rows are more than there is
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        launch(options: "keyboard_height_follow_theme=false,keyboard_height_percent_landscape=30")
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+        app.buttons["bar-more"].tap()
+        let close = app.buttons["more-close"], first = app.buttons["more-quick_input"], last = app.buttons["more-punctuation"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5), app.debugDescription)
+        step("150-more-top")
+        let foot = close.frame, from = first.frame
+        XCTAssertFalse(last.isHittable, "all fit")
+        let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: from.midX, dy: from.maxY - 5))
+        for _ in 0..<3 { finger.press(forDuration: 0.02, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -60))) }
+        step("151-more-end")
+        XCTAssertTrue(close.exists, "a button was tapped")
+        XCTAssertEqual(close.frame, foot)
+        XCTAssertTrue(last.isHittable, app.debugDescription)
+        XCTAssertLessThan(last.frame.maxY, foot.minY + 1)
+        last.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["toolbar-menu-cancel"].waitForExistence(timeout: 3), app.debugDescription)
+    }
+
     /// The system's question about a paste from another app, if it asks, answered.
     @discardableResult
     private func allowPaste(_ allow: Bool = true, within s: TimeInterval = 4) -> Bool {

@@ -299,6 +299,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙、iPhone：注音、笔画、乱序17 上打开快速输入，键盘换成 26 键**，能打英文关键词了，退出后换回原来的键盘。和安卓一样。
 - **鸿蒙、iPhone：导入的布局里，这些键点了有反应了**：换输入法、快速输入、Unicode、换行，和原样打出一个字符的键（`code:`，不随 Shift 变）。左右滑的滑动列也照布局画成横的，以前画成竖的。
 - 鸿蒙、iPhone：五笔选了 **全部字根**、键盘高度是 **紧凑** 时，键上改显示键名，字根不再挤成一团；换回别的高度又是全部字根。和安卓一样。
+- 鸿蒙、iPhone：**⋯** 面板里按钮多、键盘低或横屏时，最后一排露不全、点不到（iPhone 上手指从按钮上往上滑，滑不动，还会点到那个按钮）；现在放得下就每排矮一点，放不下就往上滑，和安卓一样。
 
 ### Main changes
 
@@ -539,6 +540,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **HarmonyOS, iPhone: quick input opened on Zhuyin, stroke or Luan17 keys changes to the 26 keys**, so its English keywords can be typed, and goes back when you leave it. As on Android.
 - **HarmonyOS, iPhone: more keys of an imported layout work when tapped**: choosing an input method, quick input, Unicode, a new line, and a key that types one character as it is (`code:`, whatever Shift is). A scroll list that goes left and right is drawn that way too, no longer up and down.
 - HarmonyOS, iPhone: Wubi's **全部字根** at the **紧凑** keyboard height shows the key names, where the roots were squeezed together; at any other height the roots are back. As on Android.
+- HarmonyOS, iPhone: with many buttons in **⋯**, a low keyboard or the screen on its side, the last row was cut off and could not be tapped (on iPhone a drag up from a button did not scroll, and tapped it). The rows are lower where that shows all of them, and else the panel scrolls, as on Android.
 
 ---
 

@@ -81,3 +81,4 @@ ios	KB-550 AX-45	系统不许键盘打开 App，长按弹出的字上面没有�
 android,harmony	QU-330 QU-331 QU-332 TB-470 TB-471 TB-486 PAN-190	iPhone 自己的用例；安卓、鸿蒙的快速输入、剪贴板见 QU-20 一类用例，鸿蒙的锁和表情页见 PAN-191
 android,ios	PAN-191 PAN-192	鸿蒙自己的用例；iPhone 见 PAN-190、PAN-60
 android,ios	ST-693	鸿蒙自己的用例；安卓的动态背景见 ST-93；iPhone 不显示背景图
+android	TB-487	鸿蒙、iPhone 的用例；安卓的 ⋯ 面板放得下就排矮、放不下就滚动，见 `LooksScreenshotTest`

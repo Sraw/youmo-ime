@@ -6,7 +6,8 @@ import {
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
 import {
-  BAR_BUTTON, BAR_NAMES, BAR_TOGGLES, BAR_WORKS, barChoice, barDropRefused, barLit, barMovedSaid, barName, barStateSaid, barWithPins
+  BAR_BUTTON, BAR_NAMES, BAR_TOGGLES, BAR_WORKS, barChoice, barDropRefused, barLit, barMovedSaid, barName, barStateSaid, barWithPins,
+  MORE_GAP, MORE_ROW, moreLit, moreRow
 } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, KEYS_PAGE, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
@@ -698,8 +699,8 @@ export struct Toolbar {
   }
 }
 
-// a button on in ⋯, on a ground as Android's
-const LIT = 36;
+// a cell's name in ⋯
+const NAME_FONT = 12;
 
 /** ⋯'s panel: the buttons the bar has no room for or does not show, and the app's settings. */
 @ComponentV2
@@ -710,6 +711,8 @@ export struct MorePanel {
   @Local shown: Shown = Typing.shown;
   @Local state: ToolbarState = TOOLBAR;
   @Local saved: boolean = true;
+  @Local high: number = 0;
+  @Local noticeHigh: number = 0;
 
   aboutToAppear(): void {
     this.saved = Typing.learningSaved();
@@ -753,6 +756,9 @@ export struct MorePanel {
     }
     .width('100%')
     .height('100%')
+    .onSizeChange((_old: SizeOptions, now: SizeOptions) => {
+      this.high = now.height as number;
+    })
     .onDisAppear(() => {
       this.state.clearing = '';
       this.state.pressing = '';
@@ -819,49 +825,67 @@ export struct MorePanel {
     .id('clear-recent-ask')
   }
 
+  // a name's one line, with room for what hangs under it
+  private nameLine(): number {
+    const ui = this.getUIContext();
+    return ui.px2vp(ui.fp2px(NAME_FONT * 1.4));
+  }
+
+  @Computed
+  get row(): number {
+    return moreRow(this.high - (this.saved ? 0 : this.noticeHigh), this.cells(this.state.turns).length, this.nameLine());
+  }
+
   @Builder
   cellsShown() {
-    if (this.saved) {
-      this.grid()
-    } else {
-      Scroll() {
-        Column() {
+    Scroll() {
+      Column() {
+        if (!this.saved) {
           Text(NOT_SAVED).fontSize(12).fontColor(colorOf(this.colors, 'keyText')).width('100%')
-            .padding({ left: 16, right: 16, top: 8, bottom: 8 }).id('more-not-saved')
-          this.grid()
+            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+            .onSizeChange((_old: SizeOptions, now: SizeOptions) => {
+              this.noticeHigh = now.height as number;
+            })
+            .id('more-not-saved')
         }
+        this.grid()
       }
-      .align(Alignment.Top)
-      .scrollBar(BarState.Off)
-      .width('100%')
-      .height('100%')
-      .backgroundColor(colorOf(this.colors, 'background'))
     }
+    .align(Alignment.Top)
+    .scrollBar(BarState.Off)
+    .width('100%')
+    .height('100%')
+    .backgroundColor(colorOf(this.colors, 'background'))
+    .id('more-panel')
   }
 
   @Builder
   grid() {
     Flex({ wrap: FlexWrap.Wrap }) {
       ForEach(this.cells(this.state.turns), (b: BarButton) => {
-        Column({ space: 2 }) {
+        Column({ space: MORE_GAP }) {
           Stack() {
             if (isOn(b.key, this.shown)) {
-              Circle().width(LIT).height(LIT).fill(colorOf(this.colors, 'genericActiveBackground'))
+              Circle().width('100%').height('100%').fill(colorOf(this.colors, 'genericActiveBackground'))
             }
             BarIcon({
               icon: this.icons.get(b.icon), side: BAR_ICON,
               color: isOn(b.key, this.shown) ? colorOf(this.colors, 'genericActiveForeground') : lit(b.key, this.shown, this.colors)
             })
           }
-          .width(LIT)
-          .height(LIT)
+          .width(moreLit(this.row, this.nameLine()))
+          .height(moreLit(this.row, this.nameLine()))
           Text(named(b.key, this.shown))
-            .fontSize(12)
+            .fontSize(NAME_FONT)
+            // a low row has room for one line: a long name smaller
+            .maxLines(this.row < MORE_ROW ? 1 : Infinity)
+            .minFontSize(this.row < MORE_ROW ? 8 : NAME_FONT)
+            .maxFontSize(NAME_FONT)
             .fontColor(colorOf(this.colors, 'keyText'))
         }
         .justifyContent(FlexAlign.Center)
         .width('25%')
-        .height(72)
+        .height(this.row)
         .accessibilityGroup(true)
         .accessibilityText(said(b.key, this.shown) ?? named(b.key, this.shown))
         .opacity(faint(b.key, this.shown))
@@ -881,8 +905,5 @@ export struct MorePanel {
       }, (b: BarButton) => `${b.key}:${b.icon}:${said(b.key, this.shown)}`)
     }
     .width('100%')
-    .height(this.saved ? '100%' : 'auto')
-    .backgroundColor(colorOf(this.colors, 'background'))
-    .id('more-panel')
   }
 }

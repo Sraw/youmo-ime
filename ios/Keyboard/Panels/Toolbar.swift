@@ -409,10 +409,28 @@ final class MorePanel: UIView {
 
     private let closed: () -> Void
     private let hold = ButtonHold()
+    private let look: PanelLook
+    private var made: [(button: UIButton, cell: Cell, height: NSLayoutConstraint)] = []
+    private let all: UIStackView
+    private let rows = UIStackView()
+    private var row: CGFloat = 0
+
+    /// A row as ever: a name in two lines under a lit button's ground.
+    private static var usual: CGFloat { max(72, 42 + 2 * UIFont.panel(12).lineHeight) }
+    /// A low one's: a smaller ground over a name in one line.
+    private static let lowLit: CGFloat = 30
+    private static var least: CGFloat { lowLit + 6 + UIFont.panel(12).lineHeight }
+
+    /// How high a row of [count] is in [room], by Android's rule (StatusAreaGrid): as ever where all fit, lower to fit
+    /// them, but never under [least], else as ever and scrolled.
+    static func rowHeight(_ room: CGFloat, rows count: Int) -> CGFloat {
+        let each = (room / CGFloat(max(1, count))).rounded(.down)
+        return each >= least && each < usual ? each : usual
+    }
 
     // a button on, on a ground as Android's
-    private static func lit(_ icon: String, _ look: PanelLook) -> UIImage? {
-        let ink = look.color("genericActiveForeground", .white), side: CGFloat = 36
+    private static func lit(_ icon: String, _ look: PanelLook, side: CGFloat) -> UIImage? {
+        let ink = look.color("genericActiveForeground", .white)
         guard let image = look.theme.icon(icon, tint: ink) else { return nil }
         return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { r in
             look.color("genericActiveBackground", .tintColor).setFill()
@@ -425,11 +443,12 @@ final class MorePanel: UIView {
     /// [held]: a cell's long press, by its key. [saved]: what is learned reaches the disk.
     init(_ cells: [Cell], look: PanelLook, saved: Bool, held: @escaping (String) -> Void, closed: @escaping () -> Void) {
         self.closed = closed
+        self.look = look
+        all = UIStackView(arrangedSubviews: [rows])
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
         accessibilityIdentifier = "more-panel"
         accessibilityViewIsModal = true
-        let rows = UIStackView()
         rows.axis = .vertical
         for from in stride(from: 0, to: cells.count, by: 4) {
             let row = UIStackView()
@@ -440,22 +459,7 @@ final class MorePanel: UIView {
                     continue
                 }
                 let cell = cells[i]
-                var c = UIButton.Configuration.plain()
-                c.image = cell.on ? Self.lit(cell.icon, look) : cell.icon.isEmpty ? UIImage(systemName: "info.circle") : look.theme.icon(cell.icon, tint: look.quiet)
-                c.imagePlacement = .top
-                // the ground's edge takes the gap's room
-                c.imagePadding = cell.on ? 0 : 6
-                c.contentInsets.top = 0
-                // 不用我的输入习惯 in two lines on a 375 pt screen, in the largest text
-                c.contentInsets.leading = 1
-                c.contentInsets.trailing = 1
-                c.contentInsets.bottom = cell.on ? 6 : 0
-                var name = AttributedString(cell.name)
-                name.font = .panel(12)
-                name.foregroundColor = look.text
-                c.attributedTitle = name
-                c.baseForegroundColor = look.quiet
-                let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in
+                let b = UIButton(configuration: .plain(), primaryAction: UIAction { [weak self] _ in
                     if self?.hold.ended() != true { cell.act() }
                 })
                 hold.on(b) { held(cell.key) }
@@ -466,8 +470,9 @@ final class MorePanel: UIView {
                     held(cell.key)
                     return true
                 }]
-                // a name in two lines under a lit button's ground
-                b.heightAnchor.constraint(equalToConstant: max(72, 42 + 2 * UIFont.panel(12).lineHeight)).isActive = true
+                let height = b.heightAnchor.constraint(equalToConstant: Self.usual)
+                height.isActive = true
+                made.append((b, cell, height))
                 row.addArrangedSubview(b)
             }
             rows.addArrangedSubview(row)
@@ -486,7 +491,7 @@ final class MorePanel: UIView {
         close.setTitleColor(look.text, for: .normal)
         close.accessibilityIdentifier = "more-close"
         close.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        let all = UIStackView(arrangedSubviews: [rows, told])
+        all.addArrangedSubview(told)
         if !saved {
             // Android's learning_not_saving
             let line = UILabel()
@@ -500,9 +505,54 @@ final class MorePanel: UIView {
         all.axis = .vertical
         all.spacing = 8
         lay(all, over: close, insets: UIEdgeInsets(top: 12, left: 8, bottom: 0, right: 8), spacing: 4)
+        dress(Self.usual)
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, let scroll = all.superview, let close = subviews.last else { return }
+        // what is under and over the rows: the line of the settings, the notice
+        let others = all.arrangedSubviews.filter { $0 !== rows }.reduce(0) {
+            $0 + $1.systemLayoutSizeFitting(CGSize(width: scroll.bounds.width, height: 0), withHorizontalFittingPriority: .required,
+                                            verticalFittingPriority: .fittingSizeLevel).height + all.spacing
+        }
+        let room = bounds.height - scroll.frame.minY - 4 - close.bounds.height - others
+        dress(Self.rowHeight(room, rows: rows.arrangedSubviews.count))
+    }
+
+    /// The cells for a row that high; where it is a low one, a name in one line, smaller where it is long.
+    private func dress(_ high: CGFloat) {
+        guard high != row else { return }
+        row = high
+        let low = high < Self.usual, width = bounds.width / 4 - 8
+        for (b, cell, height) in made {
+            height.constant = high
+            var c = UIButton.Configuration.plain()
+            c.image = cell.on ? Self.lit(cell.icon, look, side: low ? Self.lowLit : 36)
+                : cell.icon.isEmpty ? UIImage(systemName: "info.circle") : look.theme.icon(cell.icon, tint: look.quiet)
+            c.imagePlacement = .top
+            // the ground's edge takes the gap's room
+            c.imagePadding = cell.on ? 0 : low ? 3 : 6
+            c.contentInsets.top = 0
+            // 不用我的输入习惯 in two lines on a 375 pt screen, in the largest text
+            c.contentInsets.leading = 1
+            c.contentInsets.trailing = 1
+            c.contentInsets.bottom = cell.on && !low ? 6 : 0
+            var name = AttributedString(cell.name), font = UIFont.panel(12)
+            if low {
+                let long = (cell.name as NSString).size(withAttributes: [.font: font]).width
+                if long > width { font = font.withSize(font.pointSize * width / long) }
+                c.titleLineBreakMode = .byClipping
+            }
+            name.font = font
+            name.foregroundColor = look.text
+            c.attributedTitle = name
+            c.baseForegroundColor = look.quiet
+            b.configuration = c
+        }
+    }
 
     override func accessibilityPerformEscape() -> Bool {
         closed()

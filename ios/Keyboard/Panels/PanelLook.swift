@@ -190,7 +190,7 @@ extension UIView {
     /// [content] from the top, scrolled where the keyboard is too low for it (an iPhone SE, on its side), over [foot],
     /// always in sight.
     func lay(_ content: UIView, over foot: UIView, insets: UIEdgeInsets, spacing: CGFloat) {
-        let scroll = UIScrollView()
+        let scroll = ButtonScroll()
         scroll.plainInKeyboard()
         scroll.addSubview(content)
         addSubview(scroll)
@@ -215,6 +215,11 @@ extension UIView {
             foot.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -insets.bottom),
         ])
     }
+}
+
+/// Scrolled by a finger that comes down on a button too, which UIKit leaves to the button: buttons cover these.
+final class ButtonScroll: UIScrollView {
+    override func touchesShouldCancel(in view: UIView) -> Bool { true }
 }
 
 extension UIScrollView {

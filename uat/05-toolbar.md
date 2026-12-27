@@ -1195,6 +1195,13 @@
 - **预期**：提示写在编码行上，不挡图标；工具栏的按钮都在、左右位置和收起后一样，⌄ 不挪，键盘高度不变；⋯ 打得开。**撤销** 有效；点提示的字，提示收起。占满编码行时，图标在提示期间往下让出那一行，收起后回到中间。
 - **iOS**：ToolbarExtrasHarnessTests.testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar。
 
+### TB-487 [P1] 鸿蒙、iPhone：⋯ 面板里按钮再多，每个都点得到
+- **前提**：B0；工具栏是默认的（⋯ 里有十三格）；再在 **工具栏按钮** 里把按钮都放进面板，弄成十七格以上。
+- **操作**：键盘高度平常、最低、横屏、悬浮各一次：打开 **⋯**，看最后一排；手指从一个按钮上按下，往上滑到底，点最后一格；再滑到底，长按最后一排的一格。
+- **预期**：鸿蒙平常高度下十三格四排（iPhone 十二格三排）一屏放得下，每排矮一点，名字都写全、不出格子；放不下时每排还是原来那么高，往上滑看得到最后一排的整格，点了有用，长按出挪位置的菜单；滑的时候不会点到按钮、也不弹菜单。栏上的 ⋯ 和 ⌄ 不动。iPhone 的 **关闭** 一直在面板最下面。
+- **鸿蒙**：harness `TypingHarness/everyCellOfMoreIsReachedHoweverLowTheKeys`；单测 `BarButtons.test.ets` 的 `mores_rows_are_lower_where_that_shows_all_of_them_and_else_as_ever`。
+- **iOS**：`PanelsUITests.testTheMorePanelIsScrolledByAFingerOnAButton`；harness 测试 testMoresRowsAreLowerWhereThatShowsThemAll。
+
 ### TB-460 [P2] 鸿蒙：工具栏的「按键设置」按钮打开设置里的按键页
 - **前提**：B0，鸿蒙；**工具栏按钮** 里把「按键设置」放到栏上。
 - **操作**：点栏上的「按键设置」。

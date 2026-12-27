@@ -1335,14 +1335,21 @@ def _cell_seen(d, key):
 
 
 def _in_more(d, key):
-    """the middle of ⋯'s cell of key; one past the panel's end, which a finger cannot reach, fails the case"""
-    layout = d.hdc.layout()
-    cell, panel = d._node(f"more-{key}", layout), d._node("more-panel", layout)
-    check(cell and panel, f"⋯ 里没有 {key}")
-    x, y = _middle(cell["bounds"])
-    end = int(re.findall(r"-?\d+", panel["bounds"])[3])
-    check(y < end, f"⋯ 里「{cell.get('text')}」那一格 {cell['bounds']} 在面板外（面板到 {end}），点不到")
-    return x, y
+    """the middle of ⋯'s cell of key, the panel scrolled to it; one a finger cannot reach fails the case"""
+    for turn in range(8):
+        layout = d.hdc.layout()
+        cell, panel = d._node(f"more-{key}", layout), d._node("more-panel", layout)
+        check(panel, "⋯ 的面板没开")
+        left, top, right, end = map(int, re.findall(r"-?\d+", panel["bounds"]))
+        x, y = _middle(cell["bounds"]) if cell else (0, 0)
+        if top < y < end:
+            return x, y
+        # one wholly out of sight is not in the layout: looked for down to the end, then up
+        down = y >= end if cell else turn < 4
+        a, b = (end - 40, top + 40) if down else (top + 40, end - 40)
+        d.hdc.sh(f"uinput -T -m {(left + right) // 2} {a} {(left + right) // 2} {b} 500")
+        time.sleep(1)
+    check(False, f"⋯ 里没有 {key}，或滑不到它")
 
 
 def _nodes(node):
@@ -2086,6 +2093,8 @@ case("TB-480", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongC
 case("TB-481", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongCodeFollowsTheCursorAndIsDragged")(lambda d: None)
 case("TB-482", platforms="harmony,ios", needs="iosunit,harmonyunit,manual:BarUatHarnessTests 的 testWhatNoFontDrawsIsNoCandidate；鸿蒙 harness 的 TypingHarness 的 whatNoFontDrawsIsNoCandidate；老系统的真机上看一眼")(lambda d: None)
 case("TB-483", platforms="ios", needs="iosunit:OrderNoticeHarnessTests 的 testHowLongANoticeStays")(lambda d: None)
+case("TB-487", platforms="harmony,ios",
+     needs="harmonyunit,ios,manual:鸿蒙 harness 的 TypingHarness 的 everyCellOfMoreIsReachedHoweverLowTheKeys；ios/tools/sim-test.sh 的 testTheMorePanelIsScrolledByAFingerOnAButton；悬浮手工看")(lambda d: None)
 case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenuWithNoKeyOpensThePage")(lambda d: None)
 case("TB-485", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar")(lambda d: None)
 case("TB-470", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testAClipIsSavedAsAQuickPhrase")(lambda d: None)
