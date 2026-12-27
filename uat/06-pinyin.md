@@ -1084,7 +1084,7 @@
 
 ### PY-121 [P1] 候选词注音：查不到声调的生僻字标不带调的读音，没读音的候选和别的对齐
 - **前提**：B0-设置；在 **通用输入** 里把 **候选词注音** 选「拼音」，回测试页（脚本从这里开始，自己选）。
-- **操作**：打 lo，点 ⌄ 展开候选，找到有 囖 的那页，截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 lo 翻到同一页。
+- **操作**：打 lo，看候选栏里有没有 囖（通常排在前几个），点 ⌄ 展开候选（栏里没有就找到有它的那页），都截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 lo，看同样两处。
 - **预期**：拼音下 囖 上方是不带声调的 lo（它的声调查不到：词典把它收在 lo 下，声调表里没有这个读音），别的字照旧带声调；每一行里所有字的底边在一条线上，没有哪个格子的字比旁边高；表情这种没读音的候选也和有读音的候选底边对齐。注音符号下这个字不标（不带调的注音会被读成一声），字仍和旁边对齐；拆字、笔画查字出的这类字，注音符号下读音提示同样不标。悬浮候选窗（实体键盘）里没读音的候选（表情、「iPhone」这种英文）和有读音的一样高、底边对齐：看图（JVM 上悬浮候选窗只断言没读音的汉字「好」和有读音的「你」，表情、英文只在设备的图上看）。用户 2026-11-14 定。
 - **JVM**：app `CandidateReadingsUatTest.aCandidateOfNoReadingStandsOnItsNeighboursBaseline`（候选栏，拼音和注音；图 `unread_pinyin_port`）、`ReadingBaselineTest.aGridCellOfNoReadingStandsOnItsNeighboursBaseline`（展开候选）、`ReadingBaselineTest.aFloatingCandidateOfNoReadingIsAsTallAndOnTheSameBaseline`（悬浮候选窗：只排没读音的汉字「好」和有读音的「你」，SDK 29 和 35 各跑一次，只守住算法：Robolectric 的字体没有不同高度的回退字体，撤掉修复也照过，Android 10–12 上的实际效果看 youmo29 上的截图，见 PY-121a；表情、英文不在里面，看设备的图）；真数据里的读音见 `:lib:ime-eval:uatTest` 的 `PinyinReadingUatTest.aCharacterOfNoKnownToneReadsToneless`（打 lo：拼音 囖 是 lo、春 是 chūn；注音 囖 不标、春 是 ㄔㄨㄣ）；读音本身已在 JVM 上用真数据断言，设备上照跑只看对齐（截图：每行的字底边在一条线上，没读音的候选和旁边的一样高；悬浮候选窗里的表情和英文只有这里看）。
 - **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirReadings`（拼音、注音都标，拼音时高一行）；没读音的和旁边对齐看图。

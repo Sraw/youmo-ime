@@ -454,7 +454,7 @@ case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCo
 @case("PY-121", base="B0-设置", mutates=True, visual=True)
 def py121(d):
     """the readings are drawn, not in the bar's accessibility: the machine finds the character of no
-    known tone under lo in the expanded list, the shots show its toneless lo (none in zhuyin) and each row's
+    known tone under lo in the bar or the expanded list, the shots show its toneless lo (none in zhuyin) and each row's
     characters on one line; and the floating window's emoji and word in English as tall as the candidates
     with readings, their bottoms aligned"""
     rare = ("囖",)
@@ -471,13 +471,16 @@ def py121(d):
             choose(d, "候选词注音", "注音符号")
             d.open_page("text")
         d.type("lo")
-        d.cands()
+        # what the bar has room for is not in the expanded list again
+        found = [c for c in rare if c in d.cands()]
+        if found:
+            d.shot("kb", f"{style}：候选栏里的 囖 " + ("上方是不带声调的 lo，别的字带调" if style == "拼音" else "不标注音")
+                   + "；字底边在一条线上")
         b = d.screen().find(desc="展开候选词列表", where="ime")
         if not b:
             raise Blocked("lo 的候选栏没有「展开候选词列表」")
         d.tap(b.c, 0.6)
-        found = []
-        for _ in range(15):
+        for _ in range(0 if found else 15):
             s = d.screen()
             grid = s.find(rid="expanded_candidate_view", where="ime")
             texts = [n.text.split(" ", 1)[0] for n in (grid.walk() if grid else []) if n.cls == "TextView" and n.text]
@@ -488,9 +491,9 @@ def py121(d):
             if not nxt or not nxt.enabled:
                 break
             d.tap(nxt.c, 0.5)
-        check(found, f"{style}：lo 的展开候选里没翻到 {'、'.join(rare)}")
-        d.shot("kb", f"{style}：{'、'.join(found)} " + ("上方是不带声调的 lo，别的字带调" if style == "拼音" else "不标注音")
-               + "；每一行的字底边在一条线上")
+        check(found, f"{style}：lo 的候选栏和展开候选里没找到 {'、'.join(rare)}")
+        d.shot("kb", f"{style}：展开候选，每一行的字底边在一条线上（囖 在这里的话，"
+               + ("上方是不带声调的 lo）" if style == "拼音" else "不标注音）"))
         if style == "拼音":
             d.clear()
             d.type("haha")
@@ -510,7 +513,7 @@ def py121(d):
             finally:
                 d.kb("down")
                 time.sleep(3)
-    return f"翻到 {'、'.join(found)}，读音和对齐看图"
+    return f"找到 {'、'.join(found)}，读音和对齐看图"
 
 
 case("PY-121a", needs="manual:youmo29（API 29）上测试页打不开（WebView shell 要 API 34+）：在输入测试台 types 页的 text 框接 emu-keyboard.sh 的实体键盘手工跑，看悬浮候选窗的图")(lambda d: None)

@@ -635,6 +635,10 @@ def phrase_menu(d, item):
 
 @case("WD-37", base="B0-设置", mutates=True)
 def wd37(d):
+    def rows(s=None):
+        # the drawn text alone: the row's box and buttons say it too
+        return sum(n.text == DZ for n in (s or d.screen()).app())
+
     d.step("前提")
     dz(d)
     push(d, "phrases.txt")
@@ -649,13 +653,13 @@ def wd37(d):
     undo = bar.find(text="撤销")
     check(not bar.find(contains="已添加"), f"没有「已添加」：{shown}")
     check(undo, f"提示条带撤销：{shown}")
-    check(sum("北京市海淀区" in t for t in shown) == 1, f"导入后 dz 只有一条：{shown}")
+    check(rows(bar) == 1, f"导入后 dz 只有一条：{shown}")
     check(any("上海" in t for t in shown), f"导入后有 sh →「上海」：{shown}")
     d.step("撤销")
     d.tap(undo.c, 0.8)
     shown = d.all_texts()
     check(not any("上海" in t for t in shown), f"撤销后 sh 没了：{shown}")
-    check(sum("北京市海淀区" in t for t in shown) == 1, f"撤销后 dz 还在：{shown}")
+    check(rows() == 1, f"撤销后 dz 还在：{shown}")
     d.shot("full", "撤销后：只少了 sh")
     d.step("再导入一次")
     phrase_menu(d, "导入")
@@ -665,12 +669,12 @@ def wd37(d):
     d.shot("full", "导入后页底一个提示条：导入了 1 条短语 / 撤销",
            png=d.adb("exec-out", "screencap", "-p", binary=True))
     shown = d.all_texts()
-    check(any("上海" in t for t in shown) and sum("北京市海淀区" in t for t in shown) == 1, f"再导入后列表 {shown}")
+    check(any("上海" in t for t in shown) and rows() == 1, f"再导入后列表 {shown}")
     d.step("离开再回来")
     d.back()
     home(d, "词库与短语", "自定义短语")
     shown = d.all_texts()
-    check(any("上海" in t for t in shown) and sum("北京市海淀区" in t for t in shown) == 1, f"回来后列表 {shown}")
+    check(any("上海" in t for t in shown) and rows() == 1, f"回来后列表 {shown}")
     c = page_cands(d, "sh")
     d.clear()
     check(first(c) == "上海", f"sh {c[:3]}")

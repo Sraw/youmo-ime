@@ -9,7 +9,7 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::{NineKeyLetters, ShuangpinScheme, syllables};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::SHUANGPIN;
-use youmo_engine::runtime::keyboard::{event, keyboard_of_code};
+use youmo_engine::runtime::keyboard::{CHAIZI_KEYBOARDS, CHAIZI_U, event, keyboard_of_code};
 use youmo_engine::runtime::settings::{EngineSettings, SCHEMES};
 use youmo_engine::session::Action;
 use youmo_engine::text::u16s;
@@ -77,6 +77,29 @@ fn a_space_or_digit_right_after_the_capital_goes_in_after_it() {
                     "{name} {c}"
                 );
             }
+        });
+    }
+}
+
+// @Uat("SP-81")
+#[test]
+fn the_capital_goes_in_before_what_a_long_press_or_a_paste_puts_after_it() {
+    world(scheme("Ziranma")).run(|e| {
+        // the capital alone, and strokes no character has
+        for keys in ["U", "Uhhhhhhhhhhhhhhhh"] {
+            assert!(!e.keys(SHUANGPIN, keys).preedit.is_empty(), "{keys}");
+            let after = e.press(SHUANGPIN, event::COMMIT_FIRST, 0);
+            assert_eq!((text(&after.commit).as_str(), after.preedit.len()), (keys, 0));
+        }
+    });
+    // the other keyboards' U, which find no strokes
+    let keys = CHAIZI_KEYBOARDS.iter().enumerate().map(|(at, k)| ("Ziranma", k.1, k.0, CHAIZI_U.0 + at as i32));
+    for (name, im, keyboard, key) in keys.chain([("Luan17", SHUANGPIN, SHUANGPIN, 'U' as i32)]) {
+        world(scheme(name)).run(|e| {
+            let before = e.press(im, event::CHAR, key);
+            assert_eq!(text(&before.preedit), "U", "{keyboard}");
+            let after = e.press(im, event::COMMIT_FIRST, 0);
+            assert_eq!((text(&after.commit).as_str(), after.preedit.len()), ("U", 0), "{name} {keyboard}");
         });
     }
 }

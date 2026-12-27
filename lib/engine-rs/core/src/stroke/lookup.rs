@@ -163,11 +163,7 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
             Action::Pick(i) => self.pick(*i),
             Action::NextPage => self.turn(self.pager.page() + 1),
             Action::PreviousPage => self.turn(self.pager.page() - 1),
-            Action::CommitRaw => {
-                let mut raw = vec![self.key];
-                raw.extend_from_slice(&self.input);
-                self.leave(raw, true)
-            }
+            Action::CommitRaw => self.leave(self.raw(), true),
             Action::Reset | Action::Context(_) => {
                 self.end(Text::new(), true);
                 self.pinyin_apply(action)
@@ -203,12 +199,12 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
         if self.pinyin_key(c) {
             return self.back_to_pinyin(c);
         }
-        let first = self.found.at(0, &*self.blocked).unwrap_or_else(|| {
-            let mut raw = vec![self.key];
-            raw.extend_from_slice(&self.input);
-            raw
-        });
+        let first = self.found.at(0, &*self.blocked).unwrap_or_else(|| self.raw());
         self.leave(first, false)
+    }
+
+    fn raw(&self) -> Text {
+        [&[self.key], &self.input[..]].concat()
     }
 
     /// `toPinyin`: a letter ends the lookup, its keys and the letter typed into pinyin anew.
@@ -252,7 +248,10 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
     }
 
     fn pick(&mut self, index: i32) -> Snapshot {
-        let Some(text) = self.found.at(index, &*self.blocked) else { return self.snapshot() };
+        let Some(text) = self.found.at(index, &*self.blocked) else {
+            // the first asked for with none listed: what is typed goes in before what follows it (`commit_first`)
+            return if index == 0 { self.leave(self.raw(), true) } else { self.snapshot() };
+        };
         let after = (self.follow)(&mut self.pinyin, &text);
         self.idle = after.preedit.is_empty();
         self.end(text, true)

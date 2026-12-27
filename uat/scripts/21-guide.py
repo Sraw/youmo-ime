@@ -382,14 +382,18 @@ def gd12(d):
     as_upgrade(d)
     d.step("升级后打开")
     open_app(d)
-    s = on(d, "长句联想", "跳过介绍", timeout=15)
+    s = on(d, "跳过介绍", timeout=15)
     check(not reads(s, "欢迎使用幽默输入法"), "升级后出的是完整引导")
-    check(not any(n.rid == "version_label" for n in s.app()), "只有一版却写了版本号")
-    titles = ["长句联想"]
-    button(d, "下一步")
-    s = on(d, "跳过介绍")
-    titles.append(next((n.text for n in s.app() if n.rid == "title_text"), ""))
-    check(not reads(s, "双拼也能拆字") and s.find(text="完成"), f"第二页是 {s.texts()[:8]}")
+    titles = []
+    for _ in range(8):
+        texts = {n.rid: n.text for n in s.app()}
+        titles.append((texts.get("version_label", ""), texts.get("title_text", "")))
+        if s.find(text="完成"):
+            break
+        button(d, "下一步")
+        s = on(d, "跳过介绍")
+    check(titles == [("0.8.0 新功能", "展开候选分左右"), ("0.7.0 新功能", "长句联想"), ("0.7.0 新功能", "增强语音包和语音写法")],
+          f"介绍的页是 {titles}")
     button(d, "完成", after=1.5)
     s = d.screen()
     check(d.at_home(s), f"看完是 {s.texts()[:8]}")

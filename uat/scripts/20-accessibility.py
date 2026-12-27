@@ -146,7 +146,7 @@ def ax12(d):
     d.hold(c.c, 900)
     time.sleep(0.8)
     s = d.screen()
-    menu = [n for n in s.nodes if n.pkg == PKG and n.clickable and n.b not in before and (n.text or n.desc)]
+    menu = [n for n in s.nodes if n.pkg == PKG and n.clickable and n.b not in before and words(n)]
     check(len(menu) >= 2, f"长按后的菜单只有 {[words(n) for n in menu]}")
     # the screen (B0: portrait), not a box made of the menu's own nodes, which every one is inside
     w, h = map(int, d.sh("wm size").strip().splitlines()[-1].split()[-1].split("x"))
