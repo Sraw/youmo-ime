@@ -1478,9 +1478,20 @@ fn shown(layout: &Layout, fragments: &OMap<String, Fragment>, scenes: &[Scene]) 
     let mut tight: OMap<i32, Finding> = Vec::new();
     let mut wide: OMap<i32, Finding> = Vec::new();
     let theme = plain_theme();
+    let asks = expand::Asks::new(layout, fragments);
+    let mut seen: Vec<(Vec<bool>, Env)> = Vec::new();
     for scene in scenes {
-        let built =
-            SceneBuilder::new(theme.clone(), &scene.env, &FixedMeasurer, &Material, None).build(layout, fragments);
+        // drawn once for every input that shows the same keys at the same size: beside the rows, the drawing reads none of
+        // the input where the theme has no styles. A pad is told of by name, so each is looked at
+        let new_pad = scene.env.input.pad.as_ref().is_some_and(|p| oget(&pad_needs, p.as_str()).is_none());
+        let board = (asks.of(&scene.env), Env { input: Input::default(), ..scene.env.clone() });
+        if !new_pad && seen.contains(&board) {
+            continue;
+        }
+        seen.push(board);
+        let rows = expand::rows(layout, fragments, &scene.env, None);
+        let built = SceneBuilder::new(theme.clone(), &scene.env, &FixedMeasurer, &Material, None)
+            .build_of(layout, fragments, &rows);
         for p in built.problems() {
             let k = (p.line, p.message.clone());
             if oget(&errors, &k).is_none() {
@@ -1493,7 +1504,7 @@ fn shown(layout: &Layout, fragments: &OMap<String, Fragment>, scenes: &[Scene]) 
                 wide.push((w.line, found(w.line, ROW_WIDE, &units)));
             }
         }
-        let Some(rows) = expand::rows(layout, fragments, &scene.env, None).or_null() else { continue };
+        let Some(rows) = rows.or_null() else { continue };
         let items = || rows.iter().flat_map(|r| &r.items);
         let keys: Vec<&ExpandedKey> = items()
             .filter_map(|i| match i {

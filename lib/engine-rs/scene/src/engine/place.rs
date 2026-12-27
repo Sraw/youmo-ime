@@ -132,7 +132,7 @@ pub fn rows(
         }
         kept.extend(new_kept);
     }
-    p.result(|| out.clone())
+    p.result(|| out)
 }
 
 fn fixed_of(laid: &Laid) -> f64 {

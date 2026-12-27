@@ -158,7 +158,20 @@ impl<'a> SceneBuilder<'a> {
 
     /// Never panics: an engine fault is a problem too, so a bad imported file cannot take the keyboard down.
     pub fn build(&self, layout: &Layout, fragments: &OMap<String, Fragment>) -> Parsed<Scene> {
-        safely("the scene could not be built", 0, || self.scene(layout, fragments))
+        safely("the scene could not be built", 0, || self.scene(layout, &self.expand(layout, fragments)))
+    }
+
+    /// [build] where [rows], the layout's as `expand::rows` has them for this env and no split side, are at hand.
+    pub fn build_of(
+        &self,
+        layout: &Layout,
+        fragments: &OMap<String, Fragment>,
+        rows: &Parsed<Vec<ExpandedRow>>,
+    ) -> Parsed<Scene> {
+        if self.env.split || padless(layout, self.env) || !self.env.marks.nine_one.is_empty() {
+            return self.build(layout, fragments);
+        }
+        safely("the scene could not be built", 0, || self.scene(layout, rows))
     }
 
     pub fn preview(&self, text: &str, key_width: f64, size: Option<f64>) -> Parsed<Scene> {
@@ -213,19 +226,19 @@ impl<'a> SceneBuilder<'a> {
         safely(&format!("the {what} could not be built"), 0, || Parsed::ok(make(&self.popups())))
     }
 
-    fn scene(&self, layout: &Layout, fragments: &OMap<String, Fragment>) -> Parsed<Scene> {
+    fn scene(&self, layout: &Layout, rows: &Parsed<Vec<ExpandedRow>>) -> Parsed<Scene> {
         let env = self.env;
         let mut warnings = Problems::new();
         if padless(layout, env) {
             warnings.add(0, "a number pad with no pad= given: the full pad");
         }
         let placement = self.placement(layout);
-        let rows = match self.expand(layout, fragments) {
+        let rows = match rows {
             Parsed::Ok { value, .. } => value,
-            Parsed::Failed(p) => return Parsed::Failed(p),
+            Parsed::Failed(p) => return Parsed::Failed(p.clone()),
         };
         let board = self.board(placement);
-        let placed = match place::rows(&rows, layout.columns, layout.on_split, env, Some(board), &mut warnings, true) {
+        let placed = match place::rows(rows, layout.columns, layout.on_split, env, Some(board), &mut warnings, true) {
             Parsed::Ok { value, .. } => value,
             Parsed::Failed(p) => return Parsed::Failed(p),
         };
@@ -243,7 +256,7 @@ impl<'a> SceneBuilder<'a> {
             .map(|(i, (p, k))| self.prepare(p, k, &styled[i], &shaped[i], Some(&mut warnings), &Vec::new()))
             .collect();
         let cells: Vec<Placed> =
-            match place::rows(&rows, layout.columns, layout.on_split, env, Some(board), &mut Problems::new(), false) {
+            match place::rows(rows, layout.columns, layout.on_split, env, Some(board), &mut Problems::new(), false) {
                 Parsed::Ok { value, .. } => value.into_iter().filter(|p| matches!(p.item, Item::Key(_))).collect(),
                 Parsed::Failed(p) => return Parsed::Failed(p),
             };
@@ -522,7 +535,7 @@ impl<'a> SceneBuilder<'a> {
             if sets.iter().any(|x: &StateLooks| x.states == s) {
                 continue;
             }
-            let whole = Target {
+            let mut target = Target {
                 board: Some(board.into()),
                 key: Some(key.key.id.clone()),
                 role: key.attrs.role.clone(),
@@ -531,8 +544,14 @@ impl<'a> SceneBuilder<'a> {
                 base: self.env.base.clone(),
                 ..Target::widget("key")
             };
-            let key_v = self.over(c.of(&whole));
-            let parts = PARTS.iter().map(|p| c.of(&Target { part: Some(p.xml().into()), ..whole.clone() })).collect();
+            let key_v = self.over(c.of(&target));
+            let parts = PARTS
+                .iter()
+                .map(|p| {
+                    target.part = Some(p.xml().into());
+                    c.of(&target)
+                })
+                .collect();
             sets.push(StateLooks { states: s, key: key_v, parts });
         }
         let own_sound = if self.theme.key_sounds.is_empty() {
@@ -557,7 +576,7 @@ impl<'a> SceneBuilder<'a> {
                 .into_iter()
                 .flat_map(|r| r.items)
                 .filter_map(|i| match i {
-                    expand::Item::Key(k) => Some(*k),
+                    expand::Item::Key(k) => Some(Rc::unwrap_or_clone(k)),
                     _ => None,
                 })
                 .collect(),

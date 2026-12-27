@@ -25,6 +25,7 @@ pub struct Cascade {
     // scenes checked once here, not per target; a selector and its style's index
     index: HashMap<Bucket, Vec<(usize, usize)>>,
     named: HashSet<String>,
+    none: Values,
     looked: RefCell<HashMap<Target, Values>>,
     kept: RefCell<HashMap<&'static str, Rc<dyn Any>>>,
 }
@@ -66,11 +67,21 @@ impl Cascade {
             }
         }
         let named = index.keys().filter_map(|b| b.key.clone()).collect();
-        Cascade { theme, index, named, looked: RefCell::new(HashMap::new()), kept: RefCell::new(HashMap::new()) }
+        Cascade {
+            theme,
+            index,
+            named,
+            none: Values::default(),
+            looked: RefCell::new(HashMap::new()),
+            kept: RefCell::new(HashMap::new()),
+        }
     }
 
     /// Cached and shared by every caller.
     pub fn of(&self, target: &Target) -> Values {
+        if self.index.is_empty() {
+            return self.none.clone();
+        }
         let general = self.general(target);
         if let Some(v) = self.looked.borrow().get(&general) {
             return v.clone();

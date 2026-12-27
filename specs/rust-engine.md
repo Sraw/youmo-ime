@@ -820,6 +820,10 @@ function itself 7–300 ns.
   the page); `skin/`, which must unwind, is left out of a wasm build.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
   `SceneText` byte for byte as Kotlin's on the snapshots.
+  A layout's check (`layout/check.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
+  show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
+  the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
+  (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).
 - `eval` (`youmo-eval`): the measurements: typing the sets on each keyboard, the learning, voice's, the releases' reports
   (its usage lists the commands; lib/ime-eval holds the sets and scripts).
 - `dict` (`youmo-dict`): the engine data's compilers, which the app's build runs.
