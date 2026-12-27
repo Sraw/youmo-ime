@@ -5,6 +5,7 @@
 //! phrase, unicode. The host is reset after either way.
 
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
+use youmo_engine::runtime::im;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Resolution {
@@ -40,6 +41,19 @@ pub fn types_as_is(key: &str, address: bool, reads: impl FnOnce(char) -> bool) -
         || c.general_category_group() == GeneralCategoryGroup::Letter
         || c.general_category() == GeneralCategory::PrivateUse;
     !goes_through && !reads(c)
+}
+
+/// Whether [im] types with the mark or digit [key], in [types_as_is]: the nine keys' digits, a 双拼 scheme's ;
+/// ([semicolon]: it types on one) and, while [composing], the divider, the strokes' wildcard and a table's own
+/// [table_keys]. Android's is `InputMethodCatalog.readsAsKey`, which knows its grouped keyboards' codes and the user's
+/// own schemes' keys too.
+pub fn reads_as_key(key: char, im: &str, semicolon: bool, composing: bool, table_keys: &str) -> bool {
+    match key {
+        '0'..='9' if im == im::T9 => true,
+        ';' if semicolon && im == im::SHUANGPIN => true,
+        _ if im::is_table(im) => composing && table_keys.contains(key),
+        _ => composing && (key == '\'' || key == '*' && im == im::STROKE),
+    }
 }
 
 /// Whether an address's field takes a swipe's or a long press's `key` as it is, after the code as typed: a letter, a digit

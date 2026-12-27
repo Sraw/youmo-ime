@@ -292,7 +292,7 @@ final class SceneTouches {
             def: ([k.id] + k.actions.map { "\($0.key)=\($0.value)" }.sorted()).joined(separator: " "),
             // a path's box stands for the path: no layout here has one
             hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
-            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !KeyPopups.menu(k.menu).items.isEmpty
+            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !k.menu.isEmpty && !keyMenu(actions: k.menu).items.isEmpty
                 || locks(k) || Self.locksCaps(k) || kind == .space && spaceHeld(stored: settings.spaceHold) != nil,
             picks: picks, doubleTap: k.actions["double-tap"] != nil,
             bubble: bubbleText(k) != nil, letters: letters, stroked: Self.nines.contains(view.shownBoard) && send == "1",
@@ -408,7 +408,7 @@ final class SceneTouches {
         } else if let command = Self.longCommand(k) {
             view.gesture(.command(command))
         } else if !k.menu.isEmpty {
-            let menu = KeyPopups.menu(k.menu)
+            let menu = keyMenu(actions: k.menu)
             guard !menu.items.isEmpty else { return }
             openPopup(n, k.bounds, KeyList(name: k.id, items: menu.items, commits: menu.commits, row: 0, first: -1, focus: 0),
                       menu: (0, false, []))
@@ -510,7 +510,8 @@ final class SceneTouches {
 
     // SceneBehavior.content: a letter's face, another typing key's character
     private func bubbleText(_ k: KeyNode) -> String? {
-        guard settings.bubbles, view.scene?.preview != false, KeyPopups.bubbles(k) else { return nil }
+        guard settings.bubbles, view.scene?.preview != false,
+              keyBubbles(role: k.role, kind: k.kind, label: k.label, preview: k.actions["preview"]) else { return nil }
         if k.kind == "letter" { return k.label }
         let send = k.actions["send"] ?? ""
         if let text = SceneView.committed(send) { return text }

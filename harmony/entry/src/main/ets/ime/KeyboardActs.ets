@@ -6,10 +6,10 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
-  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyListsNewer, keyStyle, layoutTap,
-  methodMenu, popupMoves, popupPencil,
+  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyBubbles, keyListsNewer,
+  keyMenu, keyStyle, layoutTap, methodMenu, popupMoves, popupPencil,
   sceneMenu, sceneMenuKeys, sceneTyped, scenePopup, scenePopupKeys, scenePreview, scenePreviewWords, pressOf, pressTaps, spaceHeld, strokeKey,
-  boardId, tableExtra } from 'libyoumo_ohos.so';
+  boardId, drawnInput, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
@@ -20,14 +20,13 @@ import { LIVE, LiveVariables } from './LiveVariables';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KEY_MOTION } from './KeyPressMotion';
 import { PopFrames, PopMotion } from './PopupMotion';
-import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
 import { inOrder, SCENES } from './scene/KeptScenes';
 import { ENGLISH, isTable, KEY_SWIPES_PAGE, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  shownBoard, strokeBy, strokeLetters, tapOn, typedBy, typedOf, TypingKey, letterSends,
   writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
@@ -566,23 +565,21 @@ export class KeyboardActs {
     }
     envOf.split = split;
     envOf.texts.alts = inOrder(keys?.readings() ?? {});
-    envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
+    const typing = this.shown.preedit.length > 0;
+    const onTable = isTable(this.shown.im) && !this.shown.plain;
+    // a plain field has no table's keys
+    const drawn = drawnInput(onTable || !isTable(this.shown.im) ? this.shown.im : '', this.shownBoard(), semicolon, typing,
+      this.shownBoard() === 'Stroke' ? this.shown.inking : this.shown.writing);
+    envOf.input.ime = drawn.ime;
+    envOf.input.composing = drawn.composing;
     // a key set to press `;` or `*` stands for the key of it
     const pressed = this.shownBoard() === 'Text' && (semicolon || table !== undefined) ? keys?.pressed() ?? '' : '';
     envOf.input.schemeTypes = semicolon && !pressed.includes(';') ? ['semicolon'] : [];
     if (this.shown.im === SHUANGPIN && !this.shown.plain) {
       Object.keys(this.shown.schemeHints).sort().forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
     }
-    const typing = this.shown.preedit.length > 0;
-    envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing);
-    if (this.shownBoard() === 'Stroke') {
-      envOf.input.ime = 'stroke';
-      envOf.input.composing = strokesTyped(this.shown.preedit, this.shown.inking);
-    }
-    if (isTable(this.shown.im) && !this.shown.plain) {
-      envOf.input.ime = 'table';
+    if (onTable) {
       envOf.input.table = this.shown.im.replace('engine-', '');
-      envOf.input.composing = typing;
       envOf.input.roots = labelled;
       envOf.input.tableLookUp = table?.lookUpKey ?? false;
       envOf.input.lookingUp = table?.lookingUp ?? false;
@@ -590,10 +587,6 @@ export class KeyboardActs {
       if (table !== undefined) {
         Object.keys(table.labels).sort().forEach((c: string) => envOf.texts.other[`root:${c}`] = table.labels[c]);
       }
-    }
-    if (this.shownBoard() === 'EnglishNine') {
-      envOf.input.ime = 'english';
-      envOf.input.composing = typing;
     }
     envOf.input.field = this.shown.field;
     envOf.input.langKey = settings.langKey;
@@ -743,7 +736,8 @@ export class KeyboardActs {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || this.locksHeld(key) || send === 'sym:space' && this.spaceHeld() !== null || keyMenu(key.menu).items.length > 0;
+      k.picks || this.locksHeld(key) || send === 'sym:space' && this.spaceHeld() !== null ||
+      key.menu.length > 0 && keyMenu(key.menu).items.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
@@ -1484,7 +1478,7 @@ export class KeyboardActs {
 
   // SceneBehavior.content: a letter's face, another typing key's character
   bubbleText(key: KeyNode): string | undefined {
-    if (this.scene?.preview === false || !bubbles(key)) {
+    if (this.scene?.preview === false || !keyBubbles(key.role, key.kind, key.label, key.actions.get('preview'))) {
       return undefined;
     }
     if (key.kind === 'letter') {

@@ -33,6 +33,17 @@ pub fn of(action: &str) -> Option<LayoutTap> {
     }
 }
 
+/// The items of a key's `<menu>` a shell of its own popups lists: the words shown (Android's zh-CN names) and the
+/// `command:` each picks. An action done nowhere there is left out.
+pub fn menu(actions: &[String]) -> Vec<(&'static str, &'static str)> {
+    let item = |a: &String| match a.as_str() {
+        "newline" => Some(("换行", "command:newline")),
+        "picker:" => Some(("表情", "command:emoji")),
+        _ => None,
+    };
+    actions.iter().filter_map(item).collect()
+}
+
 fn code_tap(key: char) -> Option<LayoutTap> {
     let private = matches!(key as u32, 0xE000..=0xF8FF | 0xF0000..);
     Some(LayoutTap::Code { key, plain: if private { String::new() } else { key.to_string() } })
@@ -41,6 +52,12 @@ fn code_tap(key: char) -> Option<LayoutTap> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn returns_menu_is_newline_under_the_finger_then_emoji() {
+        let items = menu(&["newline", "picker:", "lookup"].map(String::from));
+        assert_eq!(items, [("换行", "command:newline"), ("表情", "command:emoji")]);
+    }
 
     // @Uat("ST-720")
     #[test]

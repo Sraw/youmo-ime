@@ -450,7 +450,8 @@ function itself 7–300 ns.
   ids, and what is said under a result. The texts are `search/words.tsv`, copied from `strings.xml` (`PARITY_RECORD=1
   cargo test -p youmo-settings the_words_are_androids` after a string changed) and `own_words.tsv` for what Android has
   none for. **A setting added to the schema** needs a line in `rows.rs` and a place in `pages.rs` for each platform it is
-  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The guide:
+  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The input methods' ids,
+  names and lines are `im::LISTED` (the engine crate's): the iPhone shows them from there, Android's strings and HarmonyOS's table are held to them. The guide:
   `guide::intros`, held to Android's `IntroPages.kt`. The doors are `search_door.rs` and `guide_door.rs` in `ffi-ios` and
   `ffi-ohos`; no screen calls the guide's yet.
 - **The settings search of HarmonyOS and iPhone** only draws what `search::index` finds and goes there. A result names
@@ -491,7 +492,9 @@ function itself 7–300 ns.
   than Android's is for the UAT cases.
 - `board` (`youmo-board`): over `core`, `scene` and `settings`, with `unicode-segmentation` and `unicode-properties`. The keyboard half's editing, ported from ime-core's `input/`,
   text in UTF-16 code units: `text` (code points over code units), `cursor` (`CursorRange`, `CursorTracker`), the
-  `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`
+  `Editor` trait (`InputEditor`), `field_model` (`FieldModel`, `BaseInputConnection`'s rules for a commit, a deletion and
+  the spans: the iPhone's field between a write and what the app tells of it, `ffi-ios`'s `editing`) and
+  `fake::FakeEditor`, a port of ime-core's testFixtures one, that model recording its calls; `field`
   (`EditorTraits`, `EditorKeyPolicy`'s return and arrows, `ContextReads`), `forwarded` (`ForwardedKeys`,
   `StickyMetaState`), `code_route` (`CodeInField`); each held by
   golden files in `parity/editing/`. Android drives it through
@@ -842,7 +845,7 @@ function itself 7–300 ns.
   so no other crate may depend on it.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
   `SceneText` byte for byte as Kotlin's on the snapshots.
-  A layout's check (`layout/check.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
+  A layout's check (`layout/check/scenes.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
   show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
   the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
   (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).

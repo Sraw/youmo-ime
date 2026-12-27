@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use youmo_engine::runtime::im;
 use youmo_scene::layout::check::{self, Finding, Report};
 use youmo_scene::layout::model::{Layout, OnSplit};
+use youmo_scene::layout::pack_layouts::MAX_BYTES;
 use youmo_scene::layout::user;
 use youmo_scene::theme::Theme;
 
@@ -429,6 +430,20 @@ impl<'a> Page<'a> {
         }
     }
 
+    /// The app's own, then the user's; with each what its thumbnail is drawn of, and a file's text where it reads.
+    pub fn cards(&self) -> Vec<(Card, Option<&Layout>, Option<String>)> {
+        const APP: [&str; 7] = ["qwerty", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols"];
+        let app = APP.iter().filter_map(|b| {
+            let l = user::sources().layout(b)?;
+            Some((self.built_in(b, &l.name), Some(l), None))
+        });
+        let own = self.entries.iter().map(|e| {
+            let drawn = e.layout.as_ref().filter(|_| e.problems.is_empty());
+            (self.card(e), drawn, drawn.map(|_| e.text.clone()))
+        });
+        app.chain(own).collect()
+    }
+
     fn installed(&self) -> Vec<Installed> {
         let none = |e: &Entry| Installed { id: e.id.clone(), name: e.id.clone(), version: None };
         self.entries.iter().map(|e| e.layout.as_ref().map_or_else(|| none(e), custom_layouts::installed)).collect()
@@ -445,6 +460,18 @@ impl<'a> Page<'a> {
             commits: Vec::new(),
             min_app: String::new(),
         })
+    }
+
+    /// A picked file's bytes, as [Self::open].
+    pub fn open_file(&self, bytes: &[u8], theme: Option<&std::rc::Rc<Theme>>) -> Opened {
+        let refused = |said: &str| Opened::Refused { title: "导入错误", said: said.into() };
+        if bytes.len() > MAX_BYTES {
+            return refused("文件超过 128 KB，布局不会这么大");
+        }
+        match std::str::from_utf8(bytes) {
+            Ok(text) => self.open(text, theme),
+            Err(_) => refused("这个文件不是布局（不是 UTF-8 文本）"),
+        }
     }
 
     /// An import asked about, nothing changed. Off the main thread: it builds every scene.

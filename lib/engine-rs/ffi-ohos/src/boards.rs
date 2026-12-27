@@ -107,8 +107,7 @@ pub fn board(kind: &str, scheme: &str, multi_tap_ms: i64, drawn: Option<&str>, n
 
 /// The letters of 2–9 as `t9_letters` [text] has them; anything not eight keys as on a phone.
 pub fn nine_letters(text: &str) -> Vec<String> {
-    let letters = NineKeyLetters::parse(text);
-    (b'2'..=b'9').map(|d| String::from_utf16_lossy(letters.letters(u16::from(d)))).collect()
+    NineKeyLetters::parse(text).phone_keys()
 }
 
 /// A press as ArkTS writes it: `key` through the engine, `plain` what it types where that fails; or `text` past it.

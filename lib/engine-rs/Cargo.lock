@@ -1284,6 +1284,7 @@ dependencies = [
 name = "youmo-board"
 version = "0.1.0"
 dependencies = [
+ "tempfile",
  "unicode-properties",
  "unicode-segmentation",
  "youmo-engine",

@@ -25,8 +25,9 @@
 use std::collections::VecDeque;
 use unicode_segmentation::UnicodeSegmentation;
 use youmo_board::auto_pairs::mark_of;
-use youmo_board::context::{Context, ContextCaret};
+use youmo_board::context::Context;
 use youmo_board::editor::Editor;
+use youmo_board::field_model::FieldModel;
 use youmo_board::session::EditingSession;
 use youmo_board::text::length_of_last;
 
@@ -155,11 +156,11 @@ fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
 
-/// The session's writes, kept for the platform, and the field as they leave it. [ContextCaret]'s own edits are not used: they
-/// are the least change of the text, which beside a run of the same character starts with a move of the cursor, and
-/// where the platform leaves it is not known in time for a deletion.
+/// The session's writes, kept for the platform as they were made, and the field as they leave it: the least change of the
+/// text would beside a run of the same character start with a move of the cursor, and where the platform leaves it is
+/// not known in time for a deletion.
 struct Writes {
-    field: ContextCaret,
+    field: FieldModel,
     made: Vec<Write>,
 }
 
@@ -171,8 +172,7 @@ impl Editor for Writes {
     fn commit_text(&mut self, text: &[u16], new_cursor_position: i32) -> bool {
         // nothing typed over the selection: deleteBackward takes it whole
         self.made.push(if text.is_empty() { Write::Delete } else { Write::Insert(String::from_utf16_lossy(text)) });
-        self.field.commit_text(text, new_cursor_position);
-        self.field.take_edits();
+        self.field.put(text, new_cursor_position, false);
         true
     }
 
@@ -180,26 +180,29 @@ impl Editor for Writes {
     /// which the proxy, having no deletion forward, takes by a step over it and a deletion.
     fn delete_surrounding_text(&mut self, before: i32, after: i32, in_code_points: bool) {
         if after > 0 {
-            let next = self.field.text_after_cursor(2).unwrap_or_default();
-            let n = youmo_board::text::code_points(&next).next().map_or(0, |c| if c > 0xffff { 2 } else { 1 });
+            let n = youmo_board::text::code_points(self.field.after_cursor(2))
+                .next()
+                .map_or(0, |c| if c > 0xffff { 2 } else { 1 });
             if n == 0 {
                 return;
             }
             self.made.extend([Write::Move(n as i32), Write::Delete]);
-            self.field.delete_surrounding_text(0, after, in_code_points);
+            self.field.delete_around(0, after, in_code_points);
         } else {
             self.made.push(Write::Delete);
-            self.field.delete_surrounding_text(before, 0, false);
+            self.field.delete_around(before, 0, false);
         }
-        self.field.take_edits();
+        // deleteBackward leaves no selection
+        let (_, focus) = self.field.selection();
+        self.field.select(focus, focus);
     }
 
     fn text_before_cursor(&mut self, length: i32) -> Option<Vec<u16>> {
-        self.field.text_before_cursor(length)
+        Some(self.field.before_cursor(length).to_vec())
     }
 
     fn text_after_cursor(&mut self, length: i32) -> Option<Vec<u16>> {
-        self.field.text_after_cursor(length)
+        Some(self.field.after_cursor(length).to_vec())
     }
 
     // what is typed is shown on the bar, never composed in the field
@@ -207,13 +210,12 @@ impl Editor for Writes {
 
     /// Only a cursor's move, as pairs make: nothing here selects.
     fn set_selection(&mut self, start: i32, end: i32) {
-        let at = self.field.text_before_cursor(i32::MAX).map_or(0, |b| b.len() as i32);
+        let at = self.field.before_cursor(i32::MAX).len() as i32;
         if start != end || start == at {
             return;
         }
         self.made.push(Write::Move(start - at));
         self.field.set_selection(start, end);
-        self.field.take_edits();
     }
 
     fn finish_composing_text(&mut self) {}
@@ -352,7 +354,7 @@ impl Default for Editing {
 impl Editing {
     /// On [clock]'s time: a replay's or a test's never reads the keyboard's, which another test may be moving.
     pub(crate) fn clocked(clock: Box<dyn FnMut() -> i64>) -> Self {
-        let writes = Writes { field: ContextCaret::new(true), made: Vec::new() };
+        let writes = Writes { field: FieldModel::new(&[], 0, true), made: Vec::new() };
         // whole: the proxy takes any length
         let mut session = EditingSession::with(writes, usize::MAX, Box::new(|_| {}));
         session.clock = clock;
@@ -1107,14 +1109,16 @@ impl Editing {
             .filter(|field| shows(field, seen))
             .map(|field| seen.before.len() as i32 - field.before.len() as i32)
             .filter(|by| *by != 0);
-        self.session.editor.field = ContextCaret::new(true);
+        let start = seen.before.len() as i32;
+        let end = start + seen.selected.len() as i32;
+        let mut field = FieldModel::new(&[&seen.before[..], &seen.selected, &seen.after].concat(), start, true);
+        field.select(start, end);
+        self.session.editor.field = field;
         if let Some(by) = shift {
             self.session.pairs.shift(by);
-            let at = seen.before.len() as i32;
-            self.session.selection.reset_to(at, at + seen.selected.len() as i32);
+            self.session.selection.reset_to(start, end);
         }
-        let (start, end, composing_start, composing_end) = self.session.editor.field.observed(seen);
-        self.session.on_cursor_update(start, end, composing_start, composing_end);
+        self.session.on_cursor_update(start, end, -1, -1);
         // also where it is as it last was: the predictions of edits it did not take go
         self.session.selection.reset_to(start, end);
         self.selected.clone_from(&seen.selected);

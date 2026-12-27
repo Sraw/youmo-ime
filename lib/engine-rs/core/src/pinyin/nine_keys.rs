@@ -233,6 +233,29 @@ impl NineKeyLetters {
         if keys.len() == STANDARD_KEYS.len() { Self::of(&keys) } else { Self::standard().clone() }
     }
 
+    /// Its letters of 2–9.
+    pub fn phone_keys(&self) -> Vec<String> {
+        (b'2'..=b'9').map(|d| String::from_utf16_lossy(self.letters(u16::from(d)))).collect()
+    }
+
+    /// `t9_letters` [text] with key [digit]'s (its character code) letters [typed]: a–z, each once, at most five; none
+    /// typed, a phone's (the field's hint), not a key typing nothing. None where every key is a phone's.
+    pub fn edited(text: &str, digit: u32, typed: &str) -> String {
+        let mut all = Self::parse(text).phone_keys();
+        if let Some(k) = digit.checked_sub(u32::from(b'2')).map(|k| k as usize).filter(|k| *k < all.len()) {
+            let mine = Self::of(&[typed]).phone_keys().swap_remove(0);
+            all[k] = if mine.is_empty() { STANDARD_KEYS[k].into() } else { mine };
+        }
+        let made = Self::of(&all.iter().map(String::as_str).collect::<Vec<_>>());
+        if &made == Self::standard() { String::new() } else { made.phone_keys().join(",") }
+    }
+
+    /// The letters a–z on no key of [text]'s: a pinyin with one cannot be typed.
+    pub fn missing(text: &str) -> String {
+        let all = Self::parse(text).phone_keys().concat();
+        ('a'..='z').filter(|c| !all.contains(*c)).collect()
+    }
+
     /// From [keys], 2's first, each normalized (a–z, lower case, each once, at most five); missing keys as on a
     /// phone.
     pub fn of(keys: &[&str]) -> Self {

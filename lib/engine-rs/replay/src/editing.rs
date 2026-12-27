@@ -8,7 +8,6 @@ use std::rc::Rc;
 use youmo_board::arrows::ArrowKeys;
 use youmo_board::code_route::{CodeInField, Route, takes};
 use youmo_board::commit_check::CommitCheck;
-use youmo_board::context::{Context, ContextCaret, Edit};
 use youmo_board::cursor::{CursorRange, CursorTracker};
 use youmo_board::editor::Editor;
 use youmo_board::fake::FakeEditor;
@@ -38,7 +37,6 @@ pub(crate) const CASES: &[Case] = &[
     ("editing/session", editing_session),
     ("editing/posted", posted),
     ("editing/delayed", posted),
-    ("editing/context", context_caret),
 ];
 
 const TRIM: usize = 6;
@@ -1076,73 +1074,6 @@ fn posted(lines: &[&str]) -> Vec<String> {
     let mut run = SessionRun::new();
     run.posted = Some(Posted::default());
     lines.iter().map(|line| run.line(line)).collect()
-}
-
-fn context_caret(lines: &[&str]) -> Vec<String> {
-    let mut c = ContextCaret::new(false);
-    lines
-        .iter()
-        .map(|line| {
-            let f: Vec<&str> = line.split(' ').collect();
-            let i = |k: usize| f[k].parse::<i32>().unwrap();
-            let s = |k: usize| untok(f[k]);
-            let read = |r: Option<Vec<u16>>| r.map_or_else(|| "null".into(), |t| esc(&t));
-            let out = match f[0] {
-                "new" => {
-                    c = ContextCaret::new(i(1) == 1);
-                    "-".into()
-                }
-                "commit" => c.commit_text(&s(1), i(2)).to_string(),
-                "compose" => {
-                    c.set_composing_text(&s(1), i(2));
-                    "-".into()
-                }
-                "select" => {
-                    c.set_selection(i(1), i(2));
-                    "-".into()
-                }
-                "finish" => {
-                    c.finish_composing_text();
-                    "-".into()
-                }
-                "region" => {
-                    c.set_composing_region(i(1), i(2));
-                    "-".into()
-                }
-                "delete" => {
-                    c.delete_surrounding_text(i(1), i(2), i(3) == 1);
-                    "-".into()
-                }
-                "batch" => {
-                    c.begin_batch();
-                    let r = c.commit_text(&s(1), 1);
-                    c.set_composing_text(&s(2), 1);
-                    c.end_batch();
-                    r.to_string()
-                }
-                "seen" => {
-                    let (a, b, cs, ce) = c.observed(&Context { before: s(1), selected: s(2), after: s(3) });
-                    format!("{a} {b} {cs} {ce}")
-                }
-                "before" => read(c.text_before_cursor(i(1))),
-                "after" => read(c.text_after_cursor(i(1))),
-                _ => panic!("{line}"),
-            };
-            let edits: Vec<String> = c
-                .take_edits()
-                .iter()
-                .map(|e| match e {
-                    Edit::Move(by) => format!("move {by}"),
-                    Edit::Delete(gone) => format!("delete {}", tok(gone)),
-                    Edit::Insert(t) => format!("insert {}", tok(t)),
-                    Edit::Mark { text, cursor } => format!("mark {} {cursor}", tok(text)),
-                    Edit::Unmark => "unmark".into(),
-                })
-                .collect();
-            let around = format!("{} {}", read(c.text_before_cursor(100)), read(c.text_after_cursor(100)));
-            format!("{out}\t{}\t{around}", edits.join(" ; "))
-        })
-        .collect()
 }
 
 #[cfg(test)]

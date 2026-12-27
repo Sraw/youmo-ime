@@ -4,50 +4,29 @@
 use crate::panics::calm;
 use youmo_engine::pinyin::NineKeyLetters;
 
-// 2–9, Android's `serialize`: as many keys, comma-separated
-const KEYS: usize = 8;
-
-fn read(text: &str) -> NineKeyLetters {
-    NineKeyLetters::parse(text)
-}
-
-fn keys(l: &NineKeyLetters) -> Vec<String> {
-    (b'2'..=b'9').map(|d| String::from_utf16_lossy(l.letters(u16::from(d)))).collect()
-}
-
-// Android's `serialize`: none where every key is a phone's
-fn kept(l: &NineKeyLetters) -> String {
-    if l == NineKeyLetters::standard() { String::new() } else { keys(l).join(",") }
-}
-
 /// The letters of 2–9 as `t9_letters` [text] has them; anything not eight keys as on a phone.
 #[uniffi::export]
 pub fn nine_letters(text: String) -> Vec<String> {
-    calm(Vec::new, || keys(&read(&text)))
+    calm(Vec::new, || NineKeyLetters::parse(&text).phone_keys())
 }
 
 /// A phone's letters of 2–9.
 #[uniffi::export]
 pub fn nine_letters_standard() -> Vec<String> {
-    keys(NineKeyLetters::standard())
+    NineKeyLetters::standard().phone_keys()
 }
 
 /// `t9_letters` [text] with key [digit]'s letters [typed]: a–z, each once, at most five; none typed, a phone's (the
 /// field's hint), not a key typing nothing.
 #[uniffi::export]
 pub fn nine_letters_edited(text: String, digit: u8, typed: String) -> String {
-    let mut all = keys(&read(&text));
-    let Some(k) = digit.checked_sub(b'2').map(usize::from).filter(|k| *k < KEYS) else { return kept(&read(&text)) };
-    let mine = keys(&NineKeyLetters::of(&[typed.as_str()])).swap_remove(0);
-    all[k] = if mine.is_empty() { nine_letters_standard().swap_remove(k) } else { mine };
-    kept(&NineKeyLetters::of(&all.iter().map(String::as_str).collect::<Vec<_>>()))
+    NineKeyLetters::edited(&text, u32::from(digit), &typed)
 }
 
 /// The letters a–z on no key of [text]'s: a pinyin with one cannot be typed.
 #[uniffi::export]
 pub fn nine_letters_missing(text: String) -> String {
-    let all = keys(&read(&text)).concat();
-    ('a'..='z').filter(|c| !all.contains(*c)).collect()
+    NineKeyLetters::missing(&text)
 }
 
 #[cfg(test)]

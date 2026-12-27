@@ -1,8 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
-import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
-import { keyMenu } from '../main/ets/ime/KeyPopups';
+import { cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, shownBoard, strokeBy, strokeLetters, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 
 function code(digit: number): string | null {
   return `code${digit}`;
@@ -56,19 +55,6 @@ export default function keysTest() {
       expect(['stroke/0', 'retype', 'backspace', 'space', undefined].some((k) => strokeLetters(k, true).length > 0)).assertFalse();
     });
 
-    it('fen_ci_is_in_shifts_place_only_while_pinyin_is_typed', 0, () => {
-      expect(separating(PINYIN, 'ni', false) && separating(SHUANGPIN, 'ni', false)).assertTrue();
-      expect(separating(PINYIN, '', false)).assertFalse();
-      expect(separating(ENGLISH, 'ni', false)).assertFalse();
-      expect(separating(PINYIN, '土', true) || separating(SHUANGPIN, '土', true)).assertFalse();
-    });
-
-    it('the_stroke_boards_wildcard_and_split_show_for_strokes_typed_not_for_what_is_written', 0, () => {
-      expect(strokesTyped('一丿', false)).assertTrue();
-      expect(strokesTyped('一', true)).assertFalse();
-      expect(strokesTyped('', false)).assertFalse();
-    });
-
     it('a_nine_keys_digit_swiped_to_or_held_goes_as_a_keypads', 0, () => {
       // not the digit's own key: the engine would spell by it
       expect(typedOf('8', 'keypad:8', true).key).assertEqual('keypad:8');
@@ -110,13 +96,6 @@ export default function keysTest() {
       expect(returnFace('search', true).icon).assertEqual('enter');
       expect(returnFace('enter', false).icon).assertEqual('enter');
       expect(returnFace('whatever', false).label).assertEqual('回车');
-    });
-  });
-  describe('keyMenu', () => {
-    it('returns_menu_is_newline_under_the_finger_then_emoji', 0, () => {
-      const menu = keyMenu(['newline', 'picker:', 'lookup']);
-      expect(menu.items.join(',')).assertEqual('换行,表情');
-      expect(menu.commits.join(',')).assertEqual('command:newline,command:emoji');
     });
   });
   describe('cellSaid', () => {

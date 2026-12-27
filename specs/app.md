@@ -448,7 +448,7 @@ typing guard (`edits`), the pet's list and 设置's search all read it, and any 
 A command is added there, then where each platform says and does it, each of which a test or the compiler asks for:
 
 - its mirror in ime-core's `KeyCommand` (same order), its icon in `scene/src/icons.rs` and `Icons.kt`
-  (`slot_defaults::icon` where its name differs), its key in `check.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
+  (`slot_defaults::icon` where its name differs), its key in `check/features.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
 - its name and mark in Android's `KeyShortcutLooks` and strings, which are English too (`KeyShortcutLooksTest` holds the Chinese to Rust's), and the name in the web's `layout-edit.js`. HarmonyOS (`CommandNames.ets`)
   and iOS (`CommandNames.swift`) read Rust's once through `command_names`; a key they do not find is a later version's;
 - what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
@@ -759,7 +759,8 @@ the key's bubble kept inside the keyboard (`rootsOf`), and its 拼 key (shown da
 While pinyin or 双拼 is typed, or 五笔 or 五笔拼音 with 整句连打 on (the board crate's `shift_separates`, `letter_keys.rs`: the keyboard's input method's own answer in
 `EngineState.syllables`, as the nine keys' 1) 分词 stands in Shift's place: qwerty.xml's `apostrophe` key (the 14 keys'
 label, reading and `separator` swipes, sending `'`), `TextBoardState.separating`; `TextKeyboard.showSeparator` asks a
-scene only when that flips. While the letters are written on (手写) Shift stays, as a stroke may start there: `shift_separates` is not told of typing, and `table_extra` gives a table no `apostrophe`. 分词's own `'` (`TextKeyboard.pressed`: the `apostrophe` key's tap, told from then on by identity; a theme's plain `'` key types as any key, Shift once used up) is sent untouched, Shift's
+scene only when that flips. While the letters are written on (手写) Shift stays, as a stroke may start there: `shift_separates` is not told of typing, and `table_extra` gives a table no `apostrophe`. The scene's `ime` and `composing` of this
+on HarmonyOS and iPhone are one function's, youmo-board's `drawn::drawn`. 分词's own `'` (`TextKeyboard.pressed`: the `apostrophe` key's tap, told from then on by identity; a theme's plain `'` key types as any key, Shift once used up) is sent untouched, Shift's
 state neither used nor changed, and nothing is sent once nothing is typed any more (`HostKeyAction.whileTyping`: a finger keeps the key it went down on,
 SceneTouch's Pointer, and another's space may have ended the typing), so typing done Shift is back as it was left. A tap that went down on Shift before the swap and is
 lifted on 分词 is 分词's too, only where the scene shows the `apostrophe` key: a theme's or user's qwerty without it keeps
@@ -1556,7 +1557,7 @@ keysyms by name, `layout:`, `picker:` (alone, the page shown last), `commit:`, `
 code of the symbol the key shows and `action:tone-1`…`tone-5` a tone's (`ZhuyinKeyboard.placeholder`, which
 reads 注音九键's too: a group's code by the symbols it shows, its tones, `zhuyin-slot` the separator while typing and
 the comma key else; its groups write no `letters=` but `<popup from="group"/>`, their symbols the long press, made by the key's name `zy9/N` (`KeyDefaults.zhuyinGroup`, through the resolver);
-which command a layout's word is and what `code:` types on HarmonyOS and iOS: youmo-board's `layout_tap::of`); anything
+which command a layout's word is and what `code:` types on HarmonyOS and iOS: youmo-board's `layout_tap::of`; the items of Return's `<menu>` there, `layout_tap::menu`); anything
 else logged and doing nothing: `code:` a scalar value (U+10FFFF at most, no surrogate), `layout:` a name,
 `emoji-search:` on or off, the reader and `SceneAction.of` the same test; a `send=` that reads as nothing
 is no tap, not its group's code). A key that does the same in a scene made anew keeps its `SceneKey`.
@@ -1877,7 +1878,7 @@ Its rules:
 Address fields swap the comma and the full stop for `/` or `@` and `.com` (`AddressKeys`); a key's
 digit or symbol goes in there as it is, what is typed committed as typed
 (`RustKeyRules.typesAsIs`, in `CommonKeyActionListener`), but for a key the input method
-types with (`InputMethodCatalog.readsAsKey`: the nine keys' digits, the `;` of every 双拼 scheme whose layout types it (微软), the pinyins' `'` and a
+types with (`InputMethodCatalog.readsAsKey`, HarmonyOS's and iPhone's `pending_input::reads_as_key`: the nine keys' digits, the `;` of every 双拼 scheme whose layout types it (微软), the pinyins' `'` and a
 table's keys, 二笔's `;`, while something is typed, the table's from `Engines.tableKeys`); the nine
 keys' separator and multi-tap are in `T9Keyboard` with decisions in `MultiTap`, `NineKeys`; its column is the
 `nine-side` slot's `ScrollColumn` (above), `T9Keyboard` giving it the syllables and the English state.
@@ -2079,7 +2080,7 @@ as itself it would else be committed as ASCII.
 Tests: board's `tests/table_keyboards.rs`, `letter_board.rs` (its golden rows `table`, which Android's `LetterBoardParityTest` holds its keyboards to), `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`;
 the harnesses' `aCodeTableTypesOnKeysOfSeveralLetters` and `testTableOnKeysOfSeveralLetters` (TBL-462, TBL-463).
 
-Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
+Limits (`layout/check/`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
 300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board
 is narrowed to it, indents and keys alike (`place.rs` `squeeze`, `Place.kt`), and told (`row-wide`). A file using what 0.8.0 refuses gets
 `min-app` 0.8.1 (`FEATURES`: `limits-081`, `row-wide`), so 0.8.0 answers with 需要幽默输入法 0.8.1 或更新 (past 64 KB too, by the text's size in `check`; 0.8.0 looks at the size first and says it is too big, unless a theme around it says the version); changing a limit

@@ -41,6 +41,13 @@ fn its_own_edits_are_not_moves_and_a_tap_is() {
 }
 
 #[test]
+fn a_deletion_beside_a_selection_leaves_none() {
+    let (mut e, _) = field(&at("a👍", "👍", ""));
+    assert_eq!(said(e.replace("(", "👍", &at("a👍", "👍", ""))), "< +(");
+    assert_eq!(e.field(), at("a👍(", "", ""));
+}
+
+#[test]
 fn englishs_word_is_typed_and_corrected_in_the_field() {
     let (mut e, t) = field(&at("x ", "", ""));
     let mut seen = at("x ", "", "");
