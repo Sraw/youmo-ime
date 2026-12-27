@@ -2971,6 +2971,13 @@ export const pressTaps: (form: string) => boolean;
 export const pickedAsIs: (key: string) => boolean;
 export const tableExtra: (keys: string, pressed: string, written: boolean) => string | null;
 
+/** The scene's ime and composing on [board]; [typed]: a code is; [written]: on its keys, by hand. */
+export interface DrawnInput {
+  ime: string;
+  composing: boolean;
+}
+export const drawnInput: (im: string, board: string, semicolon: boolean, typed: boolean, written: boolean) => DrawnInput;
+
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
 export function doubleSpaceSecond(composing: boolean, before: number): string;

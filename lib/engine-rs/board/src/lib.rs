@@ -35,6 +35,7 @@ pub mod cursor;
 pub mod custom_layouts;
 pub mod decimal;
 pub mod double_space;
+pub mod drawn;
 pub mod edit_plan;
 pub mod editor;
 pub mod emoji_tones;

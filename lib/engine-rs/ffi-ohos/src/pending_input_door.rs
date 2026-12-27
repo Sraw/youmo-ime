@@ -43,6 +43,20 @@ pub fn table_extra(keys: String, pressed: String, written: bool) -> Option<Strin
     youmo_board::letter_keys::table_extra(&keys, &pressed, written).map(Into::into)
 }
 
+/// The scene's `ime` and `composing`.
+#[cfg_attr(target_env = "ohos", napi(object))]
+pub struct DrawnInput {
+    pub ime: String,
+    pub composing: bool,
+}
+
+/// What the scene of [board] is told of [im] ([drawn](youmo_board::drawn::drawn)).
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn drawn_input(im: String, board: String, semicolon: bool, typed: bool, written: bool) -> DrawnInput {
+    let drawn = youmo_board::drawn::drawn(&im, &board, semicolon, typed, written);
+    DrawnInput { ime: drawn.ime.into(), composing: drawn.composing }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
