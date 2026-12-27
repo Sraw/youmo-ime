@@ -621,8 +621,8 @@ nowhere to go, never for a hold. Change a choice: `hold.rs`, `SpaceLongPressBeha
 `Boards.test.ets`, `BoardsHarnessTests`, `SpaceLongPressNextImTest`.
 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
-backspace's selection gets from `KeyGestureRecognizer`) go to `CommonKeyActionListener`'s
-`SwipeSelection` (the board crate's, through `RustSwipeSelection`), which begins after what is typed is committed (`afterPendingInput`) and
+backspace's selection gets from `KeyGestureRecognizer`) go to `FieldSwipeSelection` (from `CommonKeyActionListener`), over
+the `SwipeSelection` (the board crate's, through `RustSwipeSelection`), which begins after what is typed is committed (`afterPendingInput`) and
 the editor reported it (`whenSelectionSettled`: `RustEditing.settle`, its time-outs a `MainWake` on the main looper; woken by the report, a fifth of a second at most; the steps meanwhile
 kept), reads the field around the selection once (`readAround`, not in a password)
 to step a grapheme a step (the read dropped where its cursor is not the tracked one, or is only the

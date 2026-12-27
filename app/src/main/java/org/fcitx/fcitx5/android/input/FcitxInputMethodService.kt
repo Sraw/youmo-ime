@@ -1077,7 +1077,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val lineRush = RustLineRush()
 
     /** The selection is first set from [anchor] to [head] where [head] is the left end, unless [anchored]. */
-    fun extendLine(line: SpaceCursor.Line, anchor: Int, head: Int, anchored: Boolean = false): Boolean {
+    fun extendLine(line: SpaceCursor.Line, anchor: Int, head: Int, anchored: Boolean): Boolean {
         currentInputConnection ?: return false
         if (head < anchor && !anchored) editingSession.selectFrom(anchor, head)
         return sendLine(line, CursorRange(anchor, head))
@@ -1501,6 +1501,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     fun cancelSelection() = editingSession.cancelSelection()
 
     fun select(start: Int, end: Int) = editingSession.select(start, end)
+
+    fun dropTyped() {
+        postFcitxJob { reset(drop = true) }
+    }
 
     // none where the read is placed by the tracked cursor (below Android 12) and a predicted selection is not yet reported
     fun readForSwipeSelect(): ClearedText.Read? {
