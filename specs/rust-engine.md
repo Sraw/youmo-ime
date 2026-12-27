@@ -95,7 +95,7 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   where the library did not load, every call throwing its `EngineUnavailableException`; the app holds an `EngineDoors`
   and never knows which. What the binding throws comes out as `DataFormatException`, `IOException` or the pack's own exception. Values the app keeps past the call or reads on other
   threads cross by value, made with ime-core's public factories: `VoiceHomophones.of(words, own, chars, added)`
-  (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page), and
+  (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page; `RareCells` sorts and searches it), and
   `VoiceEdits.Ask` with its `cells`.
 - **The one engine**: `EngineBridge` makes it through `EngineSlot` (ime-core), one a process; `RustEngineSetup`
   (`app/src/main`) loads its library ahead on a thread of its own as the application starts, and deletes what a P5
@@ -533,7 +533,7 @@ function itself 7–300 ns.
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `habit_ranker`, `commit_rows`, `keyed_rows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `log_rewrites`, `LearningOp`, `LearningMenu`,
-  `LexiconView`, `backup_ops`; `backup`: `learn_backup`, `backup_merge`, `Backups`, `BackupControl`, `RestoreStash`, the
+  `lexicon_view`, `backup_ops`; `backup`: `learn_backup`, `backup_merge`, `Backups`, `BackupControl`, `RestoreStash`, the
   word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`Engines` behind
   `EngineHost`'s typing door and `LearningOp`'s management door, `EngineAssets` with the files handed in at start,
   `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `factory` (the pinyin family, 笔画查字

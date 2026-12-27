@@ -515,8 +515,9 @@ plain `string` (not `hidden`, or a backup's import would reset it and the old ke
 encrypted storage, where before the first unlock the cache migrates the old keys in memory. The settings' editor
 (按键字符和快捷键, eight keyboards' cards over one card of the picked board's keys, the 九键 one replacing 0.5's 按键长按) draws the current theme's layouts,
 starts a key from the resolver (`SceneBoard.resolver` with the variant given: `semicolon = true`, the user's 按键字母,
-so 18 键's L shows its `:`), every item moved, deleted and made the first alike, and saves the whole list through
-`KeyLists.with`. A long press is edited where it pops up (`MenuStage`, HarmonyOS's `MenuStage.ets`, the iPhone's `MenuStage.swift`):
+so 18 键's L shows its `:`), every item moved, deleted and made the first alike. What the page's own actions make of the settings
+(预设, 翻转上下滑, 多选's, a key's 确定 and 恢复, 全部恢复默认, 撤销; refused past what a backup restores) is `youmo-board`'s
+`swipe_editor` on all three: Android's through `RustKeyPage`, given the settings as stored each time, writing those that changed. A long press is edited where it pops up (`MenuStage`, HarmonyOS's `MenuStage.ets`, the iPhone's `MenuStage.swift`):
 its rows laid out by the keyboard's own popup over the key on the ordinary upright board, drawn pale. What an action does is
 `youmo-board`'s `menu_editor` on all three (Android through `RustListEditor`): it keeps the places seen and works back the order to
 store that pops up so, so a swap or a step moves the two alone; letters and digits (the row under the finger) and symbols do not
@@ -2517,8 +2518,9 @@ Rules for settings, all decided:
 - **生僻字屏蔽** (`RareCharsFragment`, 词库与短语's row after 常用词)
   is neither store: its file `pinyin/rarechars.txt` (`RareCharsManager`, engine-binding's `RareChoice` over the core's `rare_choice.rs`) is read
   by the engine at `reloadEngine`. The page copies the grid off the engine in one `HostApi.rareGrid`,
-  sorts it and drops what `Paint.hasGlyph` cannot draw off the main thread (`RareCharsViewModel`,
-  kept over a turn), keeps its edits in engine-binding's `RareEdits` (the core's `rare_edits.rs`; `DragRange` for the drag, `RareLayout`
+  drops what `Paint.hasGlyph` cannot draw and sorts it off the main thread (`RareCharsViewModel`,
+  kept over a turn), and lays the search's groups out off it too: the core's `rare_grid.rs` holds the cells, sorts and searches
+  them (engine-binding's `RareCells`), the page draws. It keeps its edits in engine-binding's `RareEdits` (the core's `rare_edits.rs`; `DragRange` for the drag, `RareLayout`
   for the rows; `RareLayout.ORDER` lists the groups held by default first, 扩展区, so the page turned on shows
   a group with characters held at its top; the file and the grid keep `Level.GRID`'s order), and saves them laid over the file as it then is at `onStop`, then reloads the
   engine; no edit, no save. A later version's file, or one not read, makes the page read-only. The
@@ -3076,8 +3078,9 @@ name in it; it skips this one and says so. Only another platform's restore reads
 `android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
 (`<name>.disable`), which 0.7.3 skips and says so.
 
-The word pages of iPhone and HarmonyOS (`WordListView`, `pages/WordList.ets`) list through `typist::word_rows::WordRows`: search,
-sort, the long-unused filter and what each row says are its, Android's own `LexiconView` the measure. A removal
+The word pages of all three list through the core's `lexicon_view::WordPlaces`: search, sort and the long-unused filter are its.
+Android asks it by engine-binding's `WordPlaces`, off the main thread; iPhone and HarmonyOS (`WordListView`, `pages/WordList.ets`)
+through `typist::word_rows::WordRows`, which says each row too. A removal
 (`Typist::remove_words`) gives a text that undoes it (`runtime/removal.rs`): the log records it wrote, the words' rows as they
 were, and the places of what it took off the word lists. `undo_removal` rewrites the log without those records wherever they
 lie, so what was learned since stays; once the hourly fold has taken them in, the rows are put back beside the deletion; after
@@ -3519,7 +3522,7 @@ resets it and ends the engine's window.
 ### Voice: the enhanced pack (Fun-ASR-Nano)
 
 With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
-`cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` or `_RUNNING_CRITICAL`, or from
+`cpuinfo_max_freq` through `youmo-voice`'s `pick_cores`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` or `_RUNNING_CRITICAL`, or from
 `TRIM_MEMORY_BACKGROUND` up (`VoiceEngine.trimLetsGo`; `onLowMemory` too), when no talk holds it. the run takes a talk as `youmo-voice`'s `FunTalk`: the capture thread sends each window with silero's odds
 (a second instance of the APK's silero v6.3, `VoiceEngine.takeOddsVad`, on the high-passed copy (`VoiceRead`, **Quiet**), through `youmo-voice`'s `VoiceOdds`: each window with the 64
 samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wrapper feeds v5 and v6.3 alike and noise-eval's `Silero5`
@@ -3600,7 +3603,7 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
   is neither learnt from nor slow, nor breaks a run of slow calls (`FunCalibration.tick`'s `paced_ms`): its speed is the
   one asked for. At a target no wider than the line (a slow phone's, the interval stretched) it is learnt as any. No setting; below API 31 nothing changes.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
-  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk. HarmonyOS's `VoiceHeat.ets` reads the thermal
+  `youmo-voice`'s `heat_tier`, then `FunTalk.heat`, which only lowers it for the talk. HarmonyOS's `VoiceHeat.ets` reads the thermal
   level (callback, and every 10 s) and the power mode, which tells no change; `voice.rs`'s `phone_tier` gives them to the
   same rule: `HOT` and above is Android's MODERATE, as both are where an app is to lower what is not critical, and the
   three saving modes are battery saver. It has no headroom.
