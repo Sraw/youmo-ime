@@ -244,8 +244,10 @@ final class KeyboardViewController: UIInputViewController {
         sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
     }
 
-    // UIKit (iOS 27's simulator) lets go of the controller of each showing but never of its view, an empty one
-    // neither: what is in it taken out, or every showing leaves a keyboard's views and bitmaps behind
+    override func loadView() { view = KeyboardRoot() }
+
+    // a root the system holds on to (it was never let go while it was a UIInputView: KeyboardRoot) keeps none of the
+    // keyboard's views and bitmaps
     deinit {
         let root = rows?.superview
         rows?.removeFromSuperview()

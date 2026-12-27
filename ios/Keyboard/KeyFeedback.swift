@@ -2,9 +2,11 @@ import AudioToolbox
 import CoreHaptics
 import UIKit
 
-// what UIDevice.playInputClick asks of the keyboard's view
-extension UIInputView: UIInputViewAudioFeedback {
-    public var enableInputClicksWhenVisible: Bool { true }
+/// The keyboard's root. Not the UIInputView UIKit makes itself: one made and let go is never freed (iOS 27.2, with nothing
+/// in it either), and each showing left one with its layout engine, some 50 KB.
+final class KeyboardRoot: UIView, UIInputViewAudioFeedback {
+    // what UIDevice.playInputClick asks of the keyboard's view
+    var enableInputClicksWhenVisible: Bool { true }
 }
 
 /// A key's buzz and sound (the theme's, else a click), each by its 跟随系统设置 / 启用 / 禁用.
