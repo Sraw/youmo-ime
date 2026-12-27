@@ -119,7 +119,7 @@ fn file(root: Element) -> Result<(ThemeLookFile, bool), Refused> {
             Element::Object(members).write(&mut text);
             text
         }
-        "2.1" | "2.0" | "1.0" => writer::units(&older(&members, &version)?),
+        "2.1" | "2.0" | "1.0" => writer::written(&older(&members, &version)?, true),
         _ => return Err(Refused::Version(version)),
     };
     match reader::read_units(text, usize::MAX) {
