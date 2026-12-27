@@ -13,8 +13,8 @@ const NO_START: &str = "的地得了着过是在我你他她它和与跟就也�
 const NO_END_MORE: &str = "说要会能去来有啦嘛嘞滴";
 const NUMERALS: &str = "一二三四五六七八九十百千万两零";
 
-/// A character of a run, and the commit that wrote it, if one was learned.
-pub type Typed = (Text, Option<i64>);
+/// A character of a run, the commit that wrote it, if one was learned, and the word before it.
+pub type Typed = (Text, Option<i64>, Text);
 
 /// `TableRun`.
 #[derive(Default)]
@@ -108,8 +108,16 @@ fn left_whole(c: &Context, run: &[Typed]) -> bool {
 }
 
 impl TableRun {
-    /// `followed`: what [action] did ([s], learned as commit [by]) to the run.
-    pub fn followed(&mut self, action: &Action, s: &Snapshot, verified: bool, composing: bool, by: Option<i64>) {
+    /// `followed`: what [action] did ([s], learned as commit [by] after the word [prev]) to the run.
+    pub fn followed(
+        &mut self,
+        action: &Action,
+        s: &Snapshot,
+        verified: bool,
+        composing: bool,
+        by: Option<i64>,
+        prev: Text,
+    ) {
         let glide = matches!(action, Action::Key { glided: true, .. });
         // a glided key starting the next code (顶字) commits a code it is no part of
         let glided_commit = self.glided || glide && !composing;
@@ -140,7 +148,7 @@ impl TableRun {
                 if glided_commit {
                     self.end()
                 } else {
-                    self.committed(&s.commit, by)
+                    self.committed(&s.commit, by, prev)
                 }
             }
             _ => {}
@@ -154,13 +162,18 @@ impl TableRun {
         self.glided = composing && (glide || self.glided && s.commit.is_empty());
     }
 
+    /// A word of a sentence just put in, told before [followed](Self::followed) is told of the rest; a glide's ends the run.
+    pub fn word_committed(&mut self, text: &[u16], by: Option<i64>, prev: Text) {
+        if self.glided { self.end() } else { self.committed(text, by, prev) }
+    }
+
     /// `committed`: one Han character goes on the run, anything else ends it.
-    pub fn committed(&mut self, text: &[u16], by: Option<i64>) {
+    pub fn committed(&mut self, text: &[u16], by: Option<i64>, prev: Text) {
         if !is_han(text) {
             return self.end_with(text);
         }
         if self.run.len() < RUN {
-            self.run.push((text.to_vec(), by));
+            self.run.push((text.to_vec(), by, prev));
         }
         self.count += 1;
     }
@@ -273,7 +286,7 @@ mod tests {
 
         fn tell_in(&mut self, action: Action, commit: &str, handled: bool, composing: bool, verified: bool) {
             let s = Snapshot::new(u16s(commit), Text::new(), Vec::new(), 0, false, false, handled, false);
-            self.run.followed(&action, &s, verified, composing, None);
+            self.run.followed(&action, &s, verified, composing, None, Text::new());
             self.ended.extend(self.run.ended.take().map(text_of));
             self.alone.extend(self.run.alone.take().map(text_of));
         }
@@ -349,7 +362,7 @@ mod tests {
                         delete_before: 1,
                         ..Snapshot::new(u16s("天"), Text::new(), Vec::new(), 0, false, false, true, false)
                     };
-                    t.run.followed(&Action::Select(0), &deletes, true, false, None);
+                    t.run.followed(&Action::Select(0), &deletes, true, false, None, Text::new());
                     t.tell(Action::Select(0), "", true, false);
                 },
                 &["山水", "人家"],
@@ -543,10 +556,10 @@ mod tests {
     fn a_run_ends_with_what_is_left_of_it_and_only_its_first_characters() {
         let ended = |typed: &str, deleted: usize, then: &str| {
             let mut r = TableRun::default();
-            typed.chars().for_each(|c| r.committed(&u16s(&c.to_string()), None));
+            typed.chars().for_each(|c| r.committed(&u16s(&c.to_string()), None, Text::new()));
             (0..deleted).for_each(|_| r.deleted());
-            then.chars().for_each(|c| r.committed(&u16s(&c.to_string()), None));
-            r.committed(&u16s("a"), None);
+            then.chars().for_each(|c| r.committed(&u16s(&c.to_string()), None, Text::new()));
+            r.committed(&u16s("a"), None, Text::new());
             r.ended.map(|e| e.iter().map(|c| String::from_utf16_lossy(&c.0)).collect::<String>())
         };
         assert_eq!(ended("中国人民", 0, ""), Some("中国人民".into()));

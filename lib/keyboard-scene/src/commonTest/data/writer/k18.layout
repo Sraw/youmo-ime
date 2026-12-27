@@ -25,7 +25,7 @@
   <row>
     <key id="apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="15">
       <variant when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" a11y="拼" send="code:U+F0104"/>
-      <variant when="table table-lookup" label="拼" role="lookup" text-size="18" text-style="bold" a11y="拼" send="code:U+F0104"/>
+      <variant when="table table-lookup !composing, table table-lookup !table-extra=apostrophe" label="拼" role="lookup" text-size="18" text-style="bold" a11y="拼" send="code:U+F0104"/>
     </key>
     <key id="r3c1" label="{group:z}" shortcut="g18/z" width="14" letters="z"/>
     <key id="r3c2" label="{group:xc}" shortcut="g18/xc" width="14" letters="xc"/>

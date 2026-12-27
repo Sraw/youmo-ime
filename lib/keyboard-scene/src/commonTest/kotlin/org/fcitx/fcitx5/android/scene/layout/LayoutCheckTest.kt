@@ -35,7 +35,7 @@ class LayoutCheckTest {
     private val every = own("number").replaceFirst("family=\"number\"", "family=\"number\" pads=\"${LayoutReader.PADS.joinToString(" ")}\"")
 
     // as 0.6.2 shipped it, before the lookup key's switch: what each feature alone asks
-    private val qwerty062 = qwerty.replace(", table !table-lookup", "").replace(" table-lookup", "")
+    private val qwerty062 = qwerty.replace(", table !table-lookup !composing, table !table-lookup !table-extra", "").replace(" table-lookup", "")
 
     private fun check(text: String, strict: Boolean = true, app: String = "0.6.1") = LayoutCheck.check(text, sources, app, strict = strict)
 

@@ -1025,7 +1025,7 @@ impl<'d> StrokeSession<'d> {
         if split && !s.commit.is_empty() {
             self.run.end();
         } else {
-            self.run.followed(action, s, verified, self.composing(), self.written_by);
+            self.run.followed(action, s, verified, self.composing(), self.written_by, Text::new());
         }
         self.learn_runs();
     }

@@ -348,9 +348,10 @@ impl<'d> TableSession<'d> {
         if rankable.len() < 2 {
             return order;
         }
-        let context = self.predictions.context(self.learning);
+        let context = self.read_before();
+        let before = self.ranked_before();
         let l = self.language.as_mut().expect("a language");
-        let (prev2, prev) = previous(&l.words.last_two(&self.predictions.ranked_after()));
+        let (prev2, prev) = previous(&l.words.last_two(&before));
         let texts: Vec<Text> = rankable.iter().map(|&k| table.text(kinds[k].expect("a kind"))).collect();
         let scores = l.log_probs(&texts, prev2, prev);
         let mut by_score: Vec<usize> = (0..rankable.len()).collect();

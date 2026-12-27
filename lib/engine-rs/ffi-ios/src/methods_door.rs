@@ -329,7 +329,7 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
                 board,
                 ime: ime.into(),
                 semicolon,
-                composing: if told { composing } else { shift_separates(&im, &im, composing) },
+                composing: if told { composing } else { shift_separates(&im, &im, composing, "") },
                 row_syllables: code_row::holds_syllables(layout),
             }
         },
@@ -364,10 +364,10 @@ pub fn picked_as_is(key: String) -> bool {
 }
 
 /// The key beside the letters for one of a table's [keys] none of the keyboard is set to press ([pressed]), by the
-/// layouts' name; nil for none.
+/// layouts' name; nil for none. The iPhone's keys are never written on.
 #[uniffi::export]
 pub fn table_extra(keys: String, pressed: String) -> Option<String> {
-    calm(|| None, || letter_keys::table_extra(&keys, &pressed).map(Into::into))
+    calm(|| None, || letter_keys::table_extra(&keys, &pressed, false).map(Into::into))
 }
 
 /// The field's `autocapitalizationType`.

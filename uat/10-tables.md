@@ -726,3 +726,17 @@
 - **JVM**：`LetterBoardParityTest.theSharedLetterBoardSendsWhatTheAppsKeyboardsDo`；Rust `every_press_sends_what_androids_does`。
 - **iOS**：BoardsHarnessTests.testErbisMarksOnKeysOfSeveralLetters。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem。
+
+### TBL-464 [P1] 五笔整句连打：断字、点一段改、分词、关掉
+- **前提**：B0-五笔（86），空框，全键盘；**输入法 → 五笔** 打开 **整句连打**。再换 14 键来一遍。
+- **操作**：打 `itdutkbyijgsknyetr`，不按空格，看编码行和候选；点编码行里的 `yijg`，从候选里选第二个；按空格。再打 `wqvb`，看 ⇧ 的位置，按 **分词**，再打 `gkih`，按空格。没在打字时点 ⇧。回设置关掉 **整句连打**，再打 `wqvb` 和一个五码的。
+- **预期**：打满四码不自己上屏，编码行断成 `i tdut kb yijg skny et r`，第一个候选是「不知道啊就是可以用的」（14 键上不一定第一）。点一段时它亮起，候选只列这几个键的字词；选了只换这一段。空格上屏整句。打编码时 ⇧ 是「分词」，按了编码行里多一个 `'`；没在打字时是 ⇧，照旧大写；14 键上是「拼」的位置，没在打字时是「拼」。全键盘开着手写时 ⇧ 一直是 ⇧。关掉后和以前一样自动上屏、顶字，⇧ 不变成分词。
+- **JVM**：`TablesKeysUatTest.wubiTypedInSentencesHasSeparatorInShiftsPlace`、`wubiTypedInSentencesHasSeparatorInTheLookUpKeysPlaceOnKeysOfSeveralLetters`；Rust `codes_typed_on_end_are_a_sentence_put_in_whole`、`a_parts_word_chosen_stays_whatever_is_typed_after`、`no_word_goes_over_a_cut`。
+- **iOS**：BoardsHarnessTests.testWubiTypedInSentences。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/wubiIsTypedInWholeSentences。
+
+### TBL-465 [P1] [共用] 五笔整句连打：改过的记住，删掉整句就不算
+- **前提**：同 TBL-464，学过的清空。
+- **操作**：连打两个编码，把第二段换成候选里另一个，上屏；同样的再来一次，再打第三次；单独打第二个编码。另打一句，上屏后马上全部删掉，再打同一句。在密码框和无痕里各来一遍。
+- **预期**：第三次不用改就是改过的；头一个词后面单独打第二个编码，也是它在最前。删掉的那句不算学过。密码框、无痕里打的不记。
+- **JVM**：Rust `a_word_changed_in_a_sentence_goes_first_by_itself_and_one_picked_by_itself_first_in_a_sentence`、`a_sentence_deleted_leaves_the_record_as_before`、`a_field_that_learns_nothing_is_taught_nothing_by_a_sentence`；设备上不跑。

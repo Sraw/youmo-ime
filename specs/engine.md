@@ -1287,7 +1287,7 @@ cursor then the pinyin's);
 letter: the pinyin first, then what the wildcard finds, and picks, pins and blocks go under the keys typed). The keyboard's 拼 key (`Action.LookUp`,
 `Keyboard.LOOKUP`) turns a lookup mode on and off for a table with `TableOptions.lookUpKey` (二笔, 仓颉,
 自然码: the scene's `table-lookup` flag puts 拼 in ⇧'s place; 五笔 keeps `z` alone and 五笔拼音, whose pinyin
-mixes in anyway, none, both showing ⇧, whose capitals go in as they are and end a code by 顶字; each
+mixes in anyway, none, both showing ⇧ (分词 while a code is typed with 整句连打 on, on the grouped and nine keys in 拼's place: `TableKeyboard.keys` is `'` then, which `table_extra` answers `apostrophe` to), whose capitals go in as they are and end a code by 顶字; each
 table's pinyin session is made as it first looks up: `SessionFactory.MadeOnUse`): on, every letter looks up
 (`PinyinLookUp.start(first =)`), a pick leaving it on; a code of letters typed when it is pressed goes
 into a lookup (one with a wildcard or `;` stays a code), a lookup it started back into a code (`drop`:
@@ -1452,6 +1452,19 @@ deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lo
 拼 is on every such keyboard but 五笔拼音's (`table_keyboard(<session>).look_up_key`); the 18 keys' `z` starts one for 五笔 too. It reads pinyin off the same keys (`T9Segmenter`), and turned on or off amid a code
 takes the keys over. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
 A run typed a character at a time is ranked, to see what its keys list first, after the word before the run and without the sentence model, which would cost the key that ends it.
+
+*整句连打* (`TableOptions::in_sentences`; `TableSettings.sentence`, 五笔's 86 and 98 alone: `Wubi/Sentence`, off by default; 自动上屏 and 顶字 keep their values and do nothing meanwhile). Codes are typed on end with no space, on the 26 keys and on keys of several letters.
+Nothing commits itself and nothing is topped. One code lists exactly what it lists with 自动上屏 and 顶字 off; past the longest code, parted by 分词, or leading nowhere, what is typed is a sentence (`TableSession::reads_sentence`).
+`table/sentence.rs` is its word graph: the words of every run of keys up to the longest code, joined by the word model in a beam of 32, each key going on from the last, a change in the middle from there.
+A run's words (`session_sentence.rs`, `words_of`) are the table's and the user's of that very code, those blocked, hidden or withheld left out, the likeliest 64. A word costs 2 (log10) more by a code that lists another first where it has a longer one; one the model has no word for is its parts;
+a word a sentence never puts in unasked costs `CoarseWords::PENALTY`. Of the beam's sentences each word typed the other way than most, by its whole code among short ones or the reverse, costs 1. The sentence model chooses among the best five, a character worth 0.5: codes of as many keys read as more or fewer characters, and the model leans to the fewer.
+Listed are three sentences, two whose last code is not done yet with what is left of it as the hint, then the words the sentence may start with; one of those picked is chosen, and once every key has its word all goes in. Its rows offer nothing to a long press.
+What is learned is one record with single codes (`put_sentence`): each word is counted under its own code after the word before it, as the first where the sentence was put in as read, else as picked over what the keys alone read there; the words in order go to 联想; characters one after another make a word as typed apart. It is one commit, taken back whole as the sentence is deleted, with no kind of row older versions lack.
+A sentence reads by that record too (`run_of`): a word pinned under its code stands for all of its keys, one put last there is read only where no other is, and one put first after the word before it (`Habits::firsts_of`) adds 2 (log10), 1 where it was picked once, which counts only against other ways to part the keys. Words of codes shorter than 2 keys, 3 on keys of several letters, add nothing: they are the starts of too many codes. The model chooses among the readings that keep those of the first.
+The code row is the first sentence's codes apart, a chosen word as itself, 分词 as `'`. A tap on one lists it alone, ranked after the sentence before it, and there a letter is told and a long press pins, blocks or puts last as for one code; a pick changes that part alone, and it stays whatever is typed after. The same tap, a key or Backspace goes back to the sentence.
+`'` is 分词 while something is typed, no word going over it. Backspace takes a cut or a choice before the key. `z` (the nine keys' `1`) is a wildcard in one code and does nothing in a sentence; a code with one becomes the word it shows as the next key comes, or, whole with no word, goes as that key starts the next. No tap is read as the key beside it inside a sentence. It takes 64 keys at most. A glide goes on with it, 分词 before what is glided, all of its keys or, past the 64, none (`Session::has_room`).
+Where some keys have no word, a mark (and a space with nothing left to pick) puts in what reads, then the rest as letters, in the order typed: nothing is lost, and nothing goes to the app before it.
+`youmo-eval table-sentences` measures it (specs/testing.md).
 
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
 五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables

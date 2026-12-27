@@ -754,10 +754,10 @@ gap between the halves filling what is left, so that half is six keys while one 
 the corner; 仓颉's by default, 五笔's 键名 or all its roots as its page says) and on a long press, in
 the key's bubble kept inside the keyboard (`rootsOf`), and its 拼 key (shown dark while `lookingUp`) in Shift's place, sending `Keyboard.LOOKUP`. While a code is typed
 (`ReturnKeyAppearance.composing`) 确定 (Return's action) stands in Return's place.
-While pinyin or 双拼 is typed (the board crate's `shift_separates`, `letter_keys.rs`: the keyboard's input method's own answer in
+While pinyin or 双拼 is typed, or 五笔 with 整句连打 on (the board crate's `shift_separates`, `letter_keys.rs`: the keyboard's input method's own answer in
 `EngineState.syllables`, as the nine keys' 1) 分词 stands in Shift's place: qwerty.xml's `apostrophe` key (the 14 keys'
 label, reading and `separator` swipes, sending `'`), `TextBoardState.separating`; `TextKeyboard.showSeparator` asks a
-scene only when that flips. 分词's own `'` (`TextKeyboard.pressed`: the `apostrophe` key's tap, told from then on by identity; a theme's plain `'` key types as any key, Shift once used up) is sent untouched, Shift's
+scene only when that flips. While the letters are written on (手写) Shift stays, as a stroke may start there: `shift_separates` is not told of typing, and `table_extra` gives a table no `apostrophe`. 分词's own `'` (`TextKeyboard.pressed`: the `apostrophe` key's tap, told from then on by identity; a theme's plain `'` key types as any key, Shift once used up) is sent untouched, Shift's
 state neither used nor changed, and nothing is sent once nothing is typed any more (`HostKeyAction.whileTyping`: a finger keeps the key it went down on,
 SceneTouch's Pointer, and another's space may have ended the typing), so typing done Shift is back as it was left. A tap that went down on Shift before the swap and is
 lifted on 分词 is 分词's too, only where the scene shows the `apostrophe` key: a theme's or user's qwerty without it keeps

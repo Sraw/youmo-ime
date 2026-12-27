@@ -37,10 +37,10 @@ pub fn press_taps(form: String) -> bool {
 }
 
 /// The key beside the letters for one of a table's [keys] none of the keyboard is set to press ([pressed]), by the
-/// layouts' name; null for none.
+/// layouts' name; null for none. [written]: the full keyboard is written on.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
-pub fn table_extra(keys: String, pressed: String) -> Option<String> {
-    youmo_board::letter_keys::table_extra(&keys, &pressed).map(Into::into)
+pub fn table_extra(keys: String, pressed: String, written: bool) -> Option<String> {
+    youmo_board::letter_keys::table_extra(&keys, &pressed, written).map(Into::into)
 }
 
 #[cfg(test)]

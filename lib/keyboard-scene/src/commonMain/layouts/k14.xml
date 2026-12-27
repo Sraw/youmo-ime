@@ -30,10 +30,10 @@
   <row>
     <key id="apostrophe" role="apostrophe" kind="function" width="15" label="分词" text-size="16" a11y="a11y_key_separator"
          send="'" shortcut="separator">
-      <!-- 码表有拼音反查时，分词 的位置是 拼 -->
+      <!-- 码表有拼音反查时，分词 的位置是 拼；五笔打开整句连打后，打编码时是 分词 -->
       <variant when="table table-lookup looking-up" label="拼" a11y="拼" role="lookup-on" kind="enter" face="keep"
                text-size="18" text-style="bold" send="code:U+F0104"/>
-      <variant when="table table-lookup" label="拼" a11y="拼" role="lookup" text-size="18" text-style="bold" send="code:U+F0104"/>
+      <variant when="table table-lookup !composing, table table-lookup !table-extra=apostrophe" label="拼" a11y="拼" role="lookup" text-size="18" text-style="bold" send="code:U+F0104"/>
     </key>
     <key id="r3c1" width="17.5" label="{group:zx}" letters="zx" shortcut="g14/zx"/>
     <key id="r3c2" width="17.5" label="{group:cv}" letters="cv" shortcut="g14/cv"/>

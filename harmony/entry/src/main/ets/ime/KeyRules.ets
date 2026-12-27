@@ -47,8 +47,9 @@ export function clockOf(d: Date): number {
 }
 
 /**
- * ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`); not while the keys
- * are written on, where a stroke may start at Shift with the character half read.
+ * ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`; a table's is
+ * `tableExtra`'s to say); not while the keys are written on, where a stroke may start at Shift with the character half
+ * read.
  */
 export function separating(im: string, preedit: string, writing: boolean): boolean {
   return !writing && (im === PINYIN || im === SHUANGPIN) && preedit.length > 0;

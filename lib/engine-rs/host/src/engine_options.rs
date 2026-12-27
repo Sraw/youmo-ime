@@ -65,6 +65,8 @@ pub const KEYS_SWAPPED: &str = "KEYS_SWAPPED";
 pub const AUTO_SELECT: &str = "AutoSelect";
 /// `TableSettings.TOP_ON_NEXT`: 顶字, once part of [AUTO_SELECT].
 pub const TOP_ON_NEXT: &str = "TopOnNext";
+/// `TableSettings.SENTENCE`: 整句连打, 五笔's alone.
+pub const SENTENCE: &str = "Sentence";
 pub const HINT: &str = "Hint";
 pub const ORDER_POLICY: &str = "OrderPolicy";
 pub const KEY_LABELS: &str = "KeyLabels";
@@ -278,6 +280,9 @@ impl EngineOptions {
                 let all = [KeyLabels::None, KeyLabels::Names, KeyLabels::Roots].map(key_labels_key);
                 options.push(opt(KEY_LABELS, names(&all), key_labels_key(o.key_labels)));
             }
+            if method.im == im::WUBI {
+                options.push(opt(SENTENCE, Kind::Flag, FALSE));
+            }
             tables.push((method.im, entries.len()));
             let defaults = vec![(HINT, flag(o.hint).to_string())];
             entries.push(Entry::Group(Group { key: method.group, options, defaults }));
@@ -442,6 +447,7 @@ impl EngineOptions {
                 TableSettings {
                     auto_select: at(AUTO_SELECT).map(|v| v == TRUE),
                     top_on_next: at(TOP_ON_NEXT).map(|v| v == TRUE),
+                    sentence: at(SENTENCE).map(|v| v == TRUE),
                     hint: at(HINT).map(|v| v == TRUE),
                     order_by_use: Some(at(ORDER_POLICY).expect("every table's") != NO_ORDER),
                     key_labels: at(KEY_LABELS).map(str::to_string),
@@ -544,11 +550,13 @@ mod tests {
         let t = |auto_select: Option<bool>, hint, by_use, labels: Option<&str>| TableSettings {
             auto_select,
             top_on_next: auto_select,
+            sentence: None,
             hint,
             order_by_use: Some(by_use),
             key_labels: labels.map(str::to_string),
         };
-        assert_eq!(s.tables["Wubi"], t(Some(true), Some(false), true, Some("None")));
+        let wubi = TableSettings { sentence: Some(false), ..t(Some(true), Some(false), true, Some("None")) };
+        assert_eq!(s.tables["Wubi"], wubi);
         let groups: Vec<&str> = s.tables.keys().map(String::as_str).collect();
         assert_eq!(groups, ["Cangjie", "Erbi", "Stroke", "Wubi", "WubiPinyin", "Ziranma"]);
         assert_eq!(s.tables[STROKE_GROUP], t(None, None, true, None));

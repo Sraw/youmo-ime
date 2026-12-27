@@ -230,6 +230,7 @@
 {"key":"WubiVersion","store":"engine","type":"choice","values":["86","98"],"default":"86","platforms":["android","ios","ohos"]},
 {"key":"Wubi/AutoSelect","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"Wubi/TopOnNext","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
+{"key":"Wubi/Sentence","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos"]},
 {"key":"Wubi/Hint","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"Wubi/OrderPolicy","store":"engine","type":"choice","values":["No","Freq","Fast"],"default":"No","platforms":["android","ios","ohos"]},
 {"key":"Wubi/KeyLabels","store":"engine","type":"choice","values":["None","Names","Roots"],"default":"None","platforms":["android","ios","ohos"]},

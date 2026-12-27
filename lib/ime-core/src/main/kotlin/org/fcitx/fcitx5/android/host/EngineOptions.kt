@@ -94,6 +94,7 @@ class EngineOptions {
     // libime table's keys; the engine orders by use alike for Freq and Fast
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
     private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
+    private val sentence = Option(TableSettings.SENTENCE, Flag, FALSE)
     private val hint = Option(TableSettings.HINT, Flag, TRUE)
     // 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by, and to tell whom it was off
     private val orderPolicy = Option(TableSettings.ORDER_POLICY, Names(listOf(NO_ORDER, "Freq", "Fast")), NO_ORDER)
@@ -103,8 +104,9 @@ class EngineOptions {
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
 
     // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
-    private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
-        val options = method.keyLabels?.let { tableOptions + keyLabels(it) } ?: tableOptions
+    private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (im, method) ->
+        val labels = listOfNotNull(method.keyLabels?.let(::keyLabels))
+        val options = tableOptions + labels + if (im == InputMethodCatalog.WUBI) listOf(sentence) else emptyList()
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
     } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
@@ -240,6 +242,7 @@ class EngineOptions {
                 group.key to TableSettings(
                     autoSelect = values["${group.key}/${autoSelect.key}"]?.let { it == TRUE },
                     topOnNext = values["${group.key}/${topOnNext.key}"]?.let { it == TRUE },
+                    sentence = values["${group.key}/${sentence.key}"]?.let { it == TRUE },
                     hint = values["${group.key}/${hint.key}"]?.let { it == TRUE },
                     orderByUse = values.getValue(path(group, orderPolicy)) != NO_ORDER,
                     keyLabels = values["${group.key}/${TableSettings.KEY_LABELS}"]?.let(KeyLabels::of),

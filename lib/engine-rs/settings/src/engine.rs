@@ -61,6 +61,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         option("WubiVersion", Kind::Choice(vec!["86", "98"]), text("86")),
         option("Wubi/AutoSelect", Kind::Bool, Value::Bool(true)),
         option("Wubi/TopOnNext", Kind::Bool, Value::Bool(true)),
+        option("Wubi/Sentence", Kind::Bool, Value::Bool(false)),
         option("Wubi/Hint", Kind::Bool, Value::Bool(true)),
         // a table's OrderPolicy is 0.7.3's 调频, on no page now: a phone's and an old backup's, for the engine to move the old
         // firsts by

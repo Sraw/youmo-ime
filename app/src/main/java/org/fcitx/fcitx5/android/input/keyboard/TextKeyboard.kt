@@ -213,6 +213,8 @@ class TextKeyboard(
         // another table's roots relabel the swipe marks too
         canvas?.invalidateScene()
         if (relabels) showSwipeMarks()
+        // its keys may come after the word was said to be typed
+        separating = separates(EngineState.syllables.value)
         showSemicolonKey()
     }
 
@@ -222,7 +224,7 @@ class TextKeyboard(
 
     private fun showSemicolonKey() {
         keysPressed = keyResolver()?.pressed(keyState()).orEmpty()
-        extraKey = table?.let { RustKeyRules.tableExtra(it.keys, keysPressed) }
+        extraKey = table?.let { RustKeyRules.tableExtra(it.keys, keysPressed, writes) }
         canvas?.invalidateScene()
     }
 
@@ -286,9 +288,12 @@ class TextKeyboard(
     }
 
     // written on, Shift stays: a stroke may start there with the character half read
-    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes)
+    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes, table?.keys.orEmpty())
 
-    override fun onWritesChanged() = showSeparator(separates(EngineState.syllables.value))
+    override fun onWritesChanged() {
+        showSeparator(separates(EngineState.syllables.value))
+        showSemicolonKey()
+    }
 
     private fun transformPunctuation(p: String) = keysPunctuation.getOrDefault(p, p)
 

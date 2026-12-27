@@ -22,6 +22,8 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -396,31 +398,38 @@ class KeyHandwritingUatTest {
         assertEquals(emptyList<String>(), keysSent())
     }
 
-    // 土's last stroke starts at Shift, its first two read and shown as typed by then
-    @Uat("HW-43")
+    // 土's last stroke starts at Shift, its first two read and shown as typed by then; 整句连打's 分词 waits as pinyin's does
+    @Uat("HW-43", "TBL-464")
     @Test
     fun shiftIsWrittenOnWithACharacterHalfWritten() {
-        harness()
-        try {
-            draw(h.key("t"))
-            until("read") { inks().isNotEmpty() }
-            EngineState.syllablesState.value = EngineState.SyllableState(KeyboardHarness.PINYIN.uniqueName, composing = true)
-            h.idle()
-            h.api.calls.clear()
-            val b = h.box(h.describedKey("Shift"))
-            h.drag(h.describedKey("Shift"), b.exactCenterX() + 4 * b.width(), b.exactCenterY())
-            until("read") { inks().isNotEmpty() }
-            assertEquals(2, board().keyInkForTest!!.pad.finished.size)
-            assertEquals(emptyList<String>(), keysSent())
-            // what is written stays typed once 手写 is off: 分词 from then on, Shift again with 手写
-            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, false)
-            h.idle()
-            h.keyNamed("apostrophe")
-            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
-            h.idle()
-            h.describedKey("Shift")
-        } finally {
-            EngineState.syllablesState.value = EngineState.SyllableState()
+        val wubi = InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN")
+        for (im in listOf(KeyboardHarness.PINYIN, wubi)) {
+            open?.close()
+            harness(im)
+            try {
+                EngineState.tableKeyboardState.value = TableKeyboard(wubi.uniqueName, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false)
+                draw(h.key("t"))
+                until("read") { inks().isNotEmpty() }
+                h.emit(HostEvent.InputPanel(FormattedText(arrayOf("人"), intArrayOf(0), 1), FormattedText.Empty, FormattedText.Empty))
+                EngineState.syllablesState.value = EngineState.SyllableState(im.uniqueName, composing = true)
+                h.idle()
+                h.api.calls.clear()
+                val b = h.box(h.describedKey("Shift"))
+                h.drag(h.describedKey("Shift"), b.exactCenterX() + 4 * b.width(), b.exactCenterY())
+                until("read") { inks().isNotEmpty() }
+                assertEquals(2, board().keyInkForTest!!.pad.finished.size)
+                assertEquals(emptyList<String>(), keysSent())
+                // what is written stays typed once 手写 is off: 分词 from then on, Shift again with 手写
+                prefs.set(AppPrefs.getInstance().internal.handwritingOpen, false)
+                h.idle()
+                h.keyNamed("apostrophe")
+                prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+                h.idle()
+                h.describedKey("Shift")
+            } finally {
+                EngineState.syllablesState.value = EngineState.SyllableState()
+                EngineState.tableKeyboardState.value = null
+            }
         }
     }
 

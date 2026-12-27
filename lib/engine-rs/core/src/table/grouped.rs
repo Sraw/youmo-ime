@@ -205,6 +205,11 @@ impl Search {
         self.layers.clear();
     }
 
+    /// Whether it holds what all of [keys] but the last may be.
+    pub fn leads_to(&self, keys: &[u16]) -> bool {
+        self.keys.starts_with(&keys[..keys.len() - 1])
+    }
+
     /// The layer of [keys], those of the keys before kept.
     pub fn of(&mut self, keys: &[u16], from: &Lexicon) -> &Layer {
         let shared = from.shared.held();

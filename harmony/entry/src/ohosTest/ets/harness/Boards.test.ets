@@ -685,6 +685,55 @@ export default function boardsHarnessTest() {
       }
       expect(said.join('; ')).assertEqual(on.map((o: OnKeys) => `${o.keyboard} true,false true ${o.word} true 0 q true 手`).join('; '));
     }));
+    // @Uat("TBL-464")
+    it('wubiIsTypedInWholeSentences', 0, async () => harnessCase('BoardsHarness/wubiIsTypedInWholeSentences', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([WUBI])],
+        ['engine/Wubi/Sentence', 'True']));
+      const on = (id: string): boolean => h.scene().keys.some((k: KeyNode) => k.id === id);
+      const idle = on('shift');
+      taps(h, 'itdutkbyijgsknyetr'.split(''));
+      const code = h.preedit();
+      const first = Typing.shown.candidates[0];
+      const separator = `${on('shift')} ${on('apostrophe')}`;
+      // 就是's part listed alone, its second word taken
+      const row = Typing.shown.codeSyllables;
+      Typing.tapCode(Array.from(Typing.shown.preedit.substring(0, row[2 * 3 + 1] + 1)).length);
+      h.settle();
+      const listed = Typing.shown.candidates[0];
+      const second = Typing.shown.candidates[1];
+      Typing.pick(1, second);
+      h.settle();
+      const changed = Typing.shown.candidates[0] === first.replace('就是', second);
+      taps(h, ['space']);
+      const put = field.text === first.replace('就是', second);
+      taps(h, ['w', 'q']);
+      taps(h, ['apostrophe', 'v']);
+      const parted = h.preedit();
+      taps(h, ['backspace', 'backspace', 'backspace', 'backspace']);
+      // written on, Shift stays: a stroke may start there
+      const written: string[] = [];
+      taps(h, ['w', 'q']);
+      for (let i = 0; i < 2; i++) {
+        Typing.flipHandwriting();
+        h.settle();
+        written.push(`${Typing.shown.writing} ${on('shift')} ${on('apostrophe')}`);
+      }
+      h.close();
+      // on the 14 keys 分词 takes 拼's place while a code is typed
+      const grouped = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([WUBI])],
+        ['engine/Wubi/Sentence', 'True'], ['wubi_keyboard', 'Keys14']));
+      taps(grouped, ['r1c1', 'r1c1', 'apostrophe', 'r3c2']);
+      const cut = `${grouped.preedit().includes("'")} ${Typing.shown.table?.lookingUp}`;
+      grouped.close();
+      expect(code).assertEqual('i tdut kb yijg skny et r');
+      expect(first).assertEqual('不知道啊就是可以用的');
+      expect(`${idle} ${separator}`).assertEqual('true false true');
+      expect(`${listed} ${changed} ${put}`).assertEqual('就是 true true');
+      expect(parted).assertEqual("wq'v");
+      expect(written.join()).assertEqual('true true false,false false true');
+      expect(cut).assertEqual('true false');
+    }));
     // @Uat("TBL-463")
     it('erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', 0, async () => harnessCase('BoardsHarness/erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', async () => {
       const said: string[] = [];

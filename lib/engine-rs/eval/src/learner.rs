@@ -49,7 +49,7 @@ pub struct EvalUser {
     /// None while a session has it.
     pub side: Option<UserSide<'static>>,
     log: Arc<Mutex<LearnLog>>,
-    habits: Arc<LogHabits>,
+    pub habits: Arc<LogHabits>,
     clock: Arc<StepClock>,
     /// The words added by hand, in the order added.
     pub added: Arc<Mutex<Vec<Text>>>,

@@ -7,7 +7,8 @@
 //! weights for the 重码 ([`TextWords`](crate::lattice::TextWords)). The session itself is [`TableSession`]: keys, picks,
 //! 顶字, the pinyin lookup ([`PinyinLookUp`]), habits, 联想, what is learned of characters typed one at a time, and the words an older version remembered
 //! ([`SavedPhrases`]). On keys of several letters ([`Grouping`]) the keys typed may be several codes at once: `grouped`
-//! keeps those the table goes on from, `grouped_rank` orders what they give.
+//! keeps those the table goes on from, `grouped_rank` orders what they give. With 整句连打 on, codes typed on end are a sentence: `sentence` joins the words the runs of keys
+//! may be, `session_sentence` is what the session does with it.
 
 pub mod coded_index;
 pub(crate) mod coded_words;
@@ -22,8 +23,10 @@ mod ranking;
 mod roots;
 mod rules;
 mod saved;
+mod sentence;
 mod session;
 mod session_rank;
+mod session_sentence;
 #[cfg(test)]
 pub(crate) mod session_tests;
 mod shared;

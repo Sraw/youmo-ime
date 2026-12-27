@@ -217,7 +217,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let command = KeyCommand::of_key(&i.text());
             o.number(command.and_then(|c| shortcut::picks(c, i.flag(), i.flag())).unwrap_or(-1))
         }
-        34 => o.all(table_extra(&i.text(), &i.text()), Out::text),
+        34 => o.all(table_extra(&i.text(), &i.text(), i.flag()), Out::text),
         // 滑动图标位置: the four ways on and their places in; each of the nine places and its way, or -1, out
         32 => {
             let on: [bool; 4] = std::array::from_fn(|_| i.flag());

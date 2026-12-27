@@ -136,7 +136,7 @@ impl<'d> TableSession<'d> {
         let codes = if layer.wild.is_some() { Vec::new() } else { layer.codes() };
         let (mut found, queues) = self.shown_exactly(&layer, keys.len(), &saved, &codes, &blocked_here);
         let table = &*self.table.clone();
-        let context = self.predictions.context(self.learning);
+        let context = self.read_before();
         let mut placed = self.by_weight(keys, queues, &found, self.words_before(), Some(&context));
         let spelt = (0..found.size()).filter(|&at| found.spelt(at));
         if found.guessed {
@@ -315,7 +315,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn words_before(&self) -> (i32, i32) {
-        self.language.as_ref().map_or((-1, -1), |l| previous(&l.words.last_two(&self.predictions.ranked_after())))
+        self.language.as_ref().map_or((-1, -1), |l| previous(&l.words.last_two(&self.ranked_before())))
     }
 
     // [text] under a code the keys go on to: its own code, else the first found among them
@@ -355,6 +355,9 @@ impl<'d> TableSession<'d> {
     /// The code row's: the first candidate's code as far as typed, a wildcard as itself; with none, each key's first
     /// letter.
     pub(super) fn letters_shown(&self) -> Text {
+        if self.whole_shown() {
+            return self.sentence_letters();
+        }
         let Some(g) = &self.options.grouping else { return self.input.clone() };
         let first = (0..).map_while(|i| self.at(i)).find(|i| !i.as_text()).filter(|i| i.code.len() >= self.input.len());
         let typed = |(at, &key): (usize, &u16)| match (g.letters.letters(key).first(), &first) {
@@ -368,7 +371,7 @@ impl<'d> TableSession<'d> {
     /// The first key that may still be several letters, by the codes, words and custom phrases the keys go on to, and
     /// those letters; [matching_key](super::TableOptions::matching_key) never, which told as a letter is the wildcard.
     pub fn open_key(&self) -> Option<(usize, Text)> {
-        let letters = &self.options.grouping.as_ref()?.letters;
+        let letters = &self.options.grouping.as_ref().filter(|_| !self.whole_shown())?.letters;
         let first = self.input.iter().position(|&k| letters.is_code(k))?;
         let mut may = self.read(&self.input, |l| l.letters(&self.table, self.input.len()));
         for key in self.phrases.offered(false).leading(&self.each_may(&self.input)) {

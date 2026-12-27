@@ -419,6 +419,8 @@ pub struct RsTableSettings {
     pub key_labels: Option<String>,
     #[uniffi(default = None)]
     pub top_on_next: Option<bool>,
+    #[uniffi(default = None)]
+    pub sentence: Option<bool>,
 }
 
 /// `EngineSettings`, enums by their Kotlin entries' names (`Z_ZH`, `HIGH`, `PINYIN`); a table's by its group (`Wubi`),
@@ -502,6 +504,7 @@ impl From<&RsSettings> for EngineSettings {
                             order_by_use: t.order_by_use,
                             key_labels: t.key_labels.clone(),
                             top_on_next: t.top_on_next,
+                            sentence: t.sentence,
                         },
                     )
                 })
@@ -561,6 +564,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
                     order_by_use: t.order_by_use,
                     key_labels: t.key_labels.clone(),
                     top_on_next: t.top_on_next,
+                    sentence: t.sentence,
                 };
                 (k.clone(), t)
             })

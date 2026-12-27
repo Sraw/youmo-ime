@@ -22,7 +22,7 @@ pub type SameCodes = (Text, Vec<(String, Text)>);
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableKeyboard {
     pub im: String,
-    /// The non-letter keys it reads.
+    /// The non-letter keys it reads: 分词 too where whole sentences are typed.
     pub keys: BTreeSet<u16>,
     pub looking_up: bool,
     pub labels: KeyLabels,
@@ -94,7 +94,8 @@ impl<'d> Engines<'d> {
         let mut keys = BTreeSet::new();
         if session.is_some() {
             let read = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()).unwrap_or_default();
-            keys.extend(read.into_iter().chain(options.matching_key).filter(|&c| !is_letter(c)));
+            let parted = options.sentence.then_some(crate::pinyin::SEPARATOR);
+            keys.extend(read.into_iter().chain(options.matching_key).chain(parted).filter(|&c| !is_letter(c)));
         }
         let k = TableKeyboard {
             im: im.to_string(),

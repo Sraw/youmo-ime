@@ -847,6 +847,47 @@ fn a_table_word_picked_twice_after_a_word_is_first_after_it_alone_short_codes_to
     });
 }
 
+#[test]
+fn wubis_codes_typed_on_end_are_a_sentence_where_told_a_glide_among_them() {
+    let of = |on| wubi_settings(TableSettings { sentence: on, ..TableSettings::default() });
+    fcu_world().run(|e| {
+        for on in [None, Some(false)] {
+            e.set_settings(of(on));
+            assert_eq!(text(&e.keys(WUBI, "fcub").commit), "去", "{on:?}: as it is without");
+            e.reset(WUBI);
+        }
+        e.set_settings(of(Some(true)));
+        let s = e.keys(WUBI, "fcub");
+        assert_eq!(
+            (text(&s.commit), text(&s.preedit), e.listed(WUBI)[0].clone()),
+            ("".into(), "fcu b".into(), "去了".into())
+        );
+        let s = e.sent(WUBI, GLIDE, &glide_of(&[("fcu", "去")]));
+        assert_eq!((text(&s.commit), text(&s.preedit)), ("".into(), "fcu b'fcu".into()));
+        assert_eq!(text(&e.keys(WUBI, " ").commit), "去了去");
+        // after one code too, which would run on into the glide's
+        e.keys(WUBI, "b");
+        let s = e.sent(WUBI, GLIDE, &glide_of(&[("fcu", "去")]));
+        assert_eq!((text(&s.preedit), text(&e.keys(WUBI, " ").commit)), ("b'fcu".into(), "了去".into()));
+    });
+}
+
+#[test]
+fn a_glide_a_long_sentence_has_no_room_for_types_nothing() {
+    let mut w = fcu_world();
+    w.settings = wubi_settings(TableSettings { sentence: Some(true), ..TableSettings::default() });
+    w.run(|e| {
+        e.keys(WUBI, &"fcub".repeat(15));
+        let glide = |e: &mut Engines<'_>| e.sent(WUBI, GLIDE, &glide_of(&[("fcu", "去")]));
+        // 63 keys of the 64 there may be
+        let full = text(&glide(e).preedit);
+        assert!(full.ends_with("'fcu"), "{full}");
+        let s = glide(e);
+        assert_eq!((text(&s.preedit), s.commit.is_empty(), s.handled), (full, true, true));
+        assert_eq!(text(&e.keys(WUBI, " ").commit), "去了".repeat(15) + "去");
+    });
+}
+
 // 白 and 要: the word before, as the lexicon reads it
 fn fcu_world() -> World {
     let mut w = World::of(Pinyin::new().word("白", -2.0, "bai").word("要", -2.0, "yao"));

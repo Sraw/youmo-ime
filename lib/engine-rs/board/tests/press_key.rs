@@ -138,10 +138,10 @@ fn a_tables_own_marks_stay_on_a_key_whatever_a_swipe_types() {
     use youmo_board::letter_keys::table_extra;
     // 二笔's codes, 仓颉's; a key set to press one stands in for it, a swipe that types it does not
     for (codes, name) in [(";',./", "semicolon"), ("*", "star")] {
-        assert_eq!(table_extra(codes, ""), Some(name));
-        assert_eq!(table_extra(codes, &codes[..1]), None);
+        assert_eq!(table_extra(codes, "", false), Some(name));
+        assert_eq!(table_extra(codes, &codes[..1], false), None);
     }
-    assert_eq!(table_extra("abc", ""), None);
+    assert_eq!(table_extra("abc", "", false), None);
 }
 
 // long presses and swipes are 按键字符和快捷键's alone: what a layout's file writes for a way down is nothing

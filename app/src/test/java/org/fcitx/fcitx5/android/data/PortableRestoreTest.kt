@@ -279,6 +279,19 @@ class PortableRestoreTest {
     }
 
     @Test
+    fun wholeSentencesGoesWithABackupAndOneWithoutItLeavesThePhones() {
+        val phones = listOf("from", "to").map { phone(it) }
+        val confs = phones.map { File(it.config, EngineOptions.PATH).apply { parentFile!!.mkdirs() } }
+        confs[0].writeText(EngineOptions().apply { set("Wubi/Sentence", EngineOptions.TRUE) }.text())
+        val to = PhoneSettings(rawPrefs(), phones[1].config)
+        fun on() = EngineOptions().apply { load(confs[1].readText()) }["Wubi/Sentence"]
+        to.writeSettings(PhoneSettings(rawPrefs(), phones[0].config).carried().settingsJson)
+        assertEquals("True", on())
+        to.writeSettings("""{"v":1,"values":{"Wubi/Hint":false}}""")
+        assertEquals("a backup of 0.8.0", "True", on())
+    }
+
+    @Test
     fun settingsNotWrittenAreWrittenAtTheNextStart() {
         val phone = inUse()
         val conf = File(phone.config, EngineOptions.PATH)

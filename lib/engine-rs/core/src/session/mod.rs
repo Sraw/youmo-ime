@@ -160,6 +160,11 @@ pub trait Session {
         false
     }
 
+    /// Whether [keys] more would all go into the input: a glide goes in whole or not at all.
+    fn has_room(&self, _keys: usize) -> bool {
+        true
+    }
+
     fn learning(&self) -> bool;
 
     fn set_learning(&mut self, on: bool);

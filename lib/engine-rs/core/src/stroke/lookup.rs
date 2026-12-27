@@ -345,6 +345,10 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         if self.looking { !self.reads(c) } else { !(c == self.key && self.idle) && self.pinyin.ends_input(c) }
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.pinyin.has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         self.pinyin.learning()
     }

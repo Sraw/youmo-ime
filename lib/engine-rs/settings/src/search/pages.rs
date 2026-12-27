@@ -102,7 +102,8 @@ const WUBI_PINYIN: &str = "engine-wubipinyin";
 const STROKE: &str = "engine-stroke";
 const ENGLISH: &str = "keyboard-us";
 
-const WUBI_ROWS: &[&str] = &["WubiVersion", "Wubi/KeyLabels", "Wubi/AutoSelect", "Wubi/TopOnNext", "Wubi/Hint"];
+const WUBI_ROWS: &[&str] =
+    &["WubiVersion", "Wubi/KeyLabels", "Wubi/AutoSelect", "Wubi/TopOnNext", "Wubi/Sentence", "Wubi/Hint"];
 const CANGJIE_ROWS: &[&str] = &["Cangjie/KeyLabels", "Cangjie/AutoSelect", "Cangjie/TopOnNext", "Cangjie/Hint"];
 const ZIRANMA_ROWS: &[&str] = &["Ziranma/AutoSelect", "Ziranma/TopOnNext", "Ziranma/Hint"];
 const ERBI_ROWS: &[&str] = &["Erbi/AutoSelect", "Erbi/TopOnNext", "Erbi/Hint"];
