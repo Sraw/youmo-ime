@@ -903,6 +903,8 @@ def pan90(d):
 
 @case("PAN-91", base="B0", platforms="harmony", needs="harmony:鸿蒙的数字键盘左列")
 def pan91(d):
+    missed = 0
+
     def column():
         """the side column's items in sight, from the top"""
         got = uat._layout_nodes(d.hdc.layout(), "side-")
@@ -911,12 +913,18 @@ def pan91(d):
         return sorted(boxes, key=lambda k: boxes[k][1]), boxes
 
     def down():
-        _, boxes = column()
+        nonlocal missed
+        was, boxes = column()
         x = next((b[0] + b[2]) // 2 for b in boxes.values())
         top, bottom = min(b[1] for b in boxes.values()), max(b[3] for b in boxes.values())
         # by less than the column's height, and slowly: no item may go past unseen
-        d.hdc.sh(f"uitest uiInput swipe {x} {bottom - 30} {x} {top + (bottom - top) // 3} 600")
-        time.sleep(1.2)
+        for _ in range(3):
+            d.hdc.sh(f"uitest uiInput swipe {x} {bottom - 30} {x} {top + (bottom - top) // 3} 600")
+            time.sleep(1.2)
+            if column()[0] != was:
+                return
+            # a swipe the emulator did not take
+            missed += 1
 
     def numbers():
         d.press("numbers", after=1)
@@ -930,7 +938,9 @@ def pan91(d):
     d.shot("kb", "左列滑下去")
     d._tap_node("side-%")
     # a sliver of it at the column's foot is not where a finger goes, nor its middle its own
-    if "(" not in column()[0]:
+    for _ in range(3):
+        if "(" in column()[0]:
+            break
         down()
     d._tap_node("side-(")
     d.expect_field("%()")
@@ -944,8 +954,21 @@ def pan91(d):
     d.field = "ime_previous"
     d._keys = None
     another, _ = column()
+    # those before may be the column's end
+    missed = 0
+    down()
+    left, _ = column()
+    # the keyboard hidden, the same field tapped
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    d._tap_node("ime_previous")
+    time.sleep(1)
+    d._keys = None
+    numbers()
+    again, _ = column()
     check(first[:4] == ["+", "-", "*", "/"], f"左列一开始是 {first}")
     check({"%", ",", ":"} & set(second) and second[0] != "+", f"滑下去后是 {second}")
     check(moved[0] != "+", f"换框之前左列没滑下去：{moved}")
     check(another[:4] == ["+", "-", "*", "/"], f"换到下一个框，左列是 {another}")
-    return f"{first} → {second}；下一个框 {another}"
+    check(left[0] != "+" and again == left, f"收起再点同一个框，左列是 {again}，收起前 {left}")
+    return f"{first} → {second}；下一个框 {another}；收起再点它 {again}；收起前没划动 {missed} 次"

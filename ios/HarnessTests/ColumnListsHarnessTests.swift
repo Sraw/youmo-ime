@@ -171,6 +171,31 @@ final class ColumnListsHarnessTests: HarnessCase {
         XCTAssertEqual(try column().row, 0, accuracy: 0.05)
     }
 
+    /// The keyboard hidden and shown in the same field, a controller made anew: the column where it was left; at its top
+    /// in another field, and in a new process.
+    // @Uat("PAN-36")
+    func testTheColumnStaysInTheSameFieldShownAgain() throws {
+        try launch(nine: true, options: Self.own)
+        func again(_ field: () -> Void = {}) throws -> CGFloat {
+            h.hide()
+            field()
+            h.show()
+            app.buttons["key-numbers"].tap()
+            return try column().row
+        }
+        app.buttons["key-numbers"].tap()
+        try column().row = 4
+        h.settle()
+        XCTAssertEqual(try again(), 4, accuracy: 0.05)
+        XCTAssertEqual(try again(), 4, accuracy: 0.05)
+        XCTAssertEqual(try again { h.proxy.another() }, 0, accuracy: 0.05)
+        try column().row = 4
+        h.settle()
+        h.relaunch()
+        app.buttons["key-numbers"].tap()
+        XCTAssertEqual(try column().row, 0, accuracy: 0.05, "a new process")
+    }
+
     /// Two fingers on the column pick nothing; the next one alone does.
     // @Uat("KB-117")
     func testTwoFingersOnTheColumn() throws {

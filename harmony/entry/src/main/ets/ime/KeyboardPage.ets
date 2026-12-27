@@ -50,7 +50,7 @@ import { VOICE_BOARD, VoiceBoard } from './VoiceBoard';
 import { VoiceBoardView } from './VoiceBoardView';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
-import { gapItem as columnGapItem, inGap } from './ColumnGap';
+import { ColumnPlaces, gapItem as columnGapItem, inGap } from './ColumnGap';
 import { DrawnPop, Env, KeyboardActs, nowMs, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
@@ -685,6 +685,7 @@ struct KeyboardPage {
   @Local columnMenu: ColumnMenu = new ColumnMenu();
   private readonly columnScrollers: Scroller[] = [];
   private readonly wideScrollers: Scroller[] = [];
+  private readonly places: ColumnPlaces = new ColumnPlaces();
   // the side's categories, the recently used first (SymbolPanel.RECENT); the one shown and its symbols, the recently
   // used as they were when it was shown, so a pick does not move them under the finger
   private readonly categories: SymbolCategory[] = [RECENT_CATEGORY, ...SYMBOLS];
@@ -1415,10 +1416,13 @@ struct KeyboardPage {
     this.barState.more = false;
     this.barState.turns++;
     this.widths.clear();
-    // Android's ScrollColumns.toStart: a new field's columns from their first item, its marks the same list or not
-    this.nineShows = '';
-    this.columnScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
-    this.wideScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
+    // Android's ScrollColumns.toStart: another field's columns from their first item, its marks the same list or not
+    if (!Typing.sameField()) {
+      this.nineShows = '';
+      this.places.toStart();
+      this.columnScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
+      this.wideScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
+    }
     // told again: the driver clears the log, and this process may be from before
     this.loggedKeys = '';
     this.acts.rebuild();
@@ -1490,6 +1494,7 @@ struct KeyboardPage {
     const shows = syllables ? `s:${cells.map((c: ScrollCell) => c.label).join('\n')}` : `l:${cells[0]?.list ?? ''}`;
     if (shows !== this.nineShows) {
       this.nineShows = shows;
+      this.places.rested(NINE_COLUMN, cells[0]?.list, 0);
       this.columnScroller(NINE_COLUMN).scrollTo({ xOffset: 0, yOffset: 0 });
     }
     this.tellColumn(NINE_COLUMN);
@@ -1845,7 +1850,7 @@ struct KeyboardPage {
   // text, so many in view, a tap types one as it is
   @Builder
   scrollColumn(side: ScrollSide, at: number) {
-    List({ scroller: this.columnScroller(at) }) {
+    List({ scroller: this.columnScroller(at), initialIndex: this.places.first(at, this.columnShows(at)) }) {
       ForEach(this.columnCells(side, at), (cell: ScrollCell, i: number) => {
         ListItem() {
           Text(this.now.label(cell.template, cell.label))
@@ -1903,7 +1908,9 @@ struct KeyboardPage {
     const h = this.columnLength(side, at) / show;
     const scroller = this.columnScroller(side);
     const now = this.columnScrolled(side);
-    const to = scrollRestItem(now, h, count, show) * h;
+    const item = scrollRestItem(now, h, count, show);
+    this.places.rested(side, this.columnShows(side), item);
+    const to = item * h;
     if (Math.abs(to - now) > 0.5) {
       const across = this.columnAcross(side);
       scroller.scrollTo({ xOffset: across ? to : 0, yOffset: across ? 0 : to, animation: { duration: Typing.settingsNow().fx.lasts(COLUMN_REST_MS) } });

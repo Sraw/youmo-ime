@@ -2201,6 +2201,19 @@ export default function typingHarnessTest() {
       rows.push(code());
       expect(rows.join()).assertEqual('ni,h,true,dz');
     }));
+    it('theFieldStartedAgainIsToldFromAnother', 0, async () => harnessCase('TypingHarness/theFieldStartedAgainIsToldFromAnother', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const rows: boolean[] = [Typing.sameField()];
+      h.hide();
+      h.switchField(field);
+      rows.push(Typing.sameField());
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL));
+      rows.push(Typing.sameField());
+      h.switchField(field);
+      rows.push(Typing.sameField());
+      expect(rows.join()).assertEqual('false,true,false,false');
+    }));
     // @Uat("WD-138")
     it('keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter', 0, async () => harnessCase('TypingHarness/keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter', async () => {
       const h = await KeyboardHarness.typing(new FakeField(), new Map(), new Map([['picked.txt', '你浩萌\tni hao meng\n']]));

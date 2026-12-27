@@ -1695,6 +1695,14 @@ alike in all are one and it left and come back to starts anew. A native list's r
 quantity fields) are one field too: moving between them keeps the place. A list changed in place (a delete, 中文标点, the items
 read again) keeps the place; the nine keys' syllables and a category changed start over. A keyboard remade (a turn,
 a theme, a setting) starts over too: its columns are new views.
+HarmonyOS (`KeyboardPage.fieldStarted`) and iPhone (`SceneView.fieldStarted`) go by the same rule, and by the last start only, a new
+process's first being another field. IME Kit names no field, so there it is the same where all it tells of itself is alike
+(`Typing.sameField`, as the number keyboard's keeping): boxes of a page alike in app, kind, Return and placeholder are one. It may
+tell another field's attributes before that field's start (`toldAnother`), which alone would find them its own. On iPhone it is the
+same document and kind (`StickyPad::same_field`). A list made anew starts where `ColumnPlaces` has it at rest (HarmonyOS), and
+`columnsLeft` keeps the places past the controller, each showing being another (iPhone; not a pad's beside the keys).
+Tests: `ColumnGap.test.ets`, `TypingHarness/theFieldStartedAgainIsToldFromAnother`,
+`ColumnListsHarnessTests.testTheColumnStaysInTheSameFieldShownAgain`.
 
 Any key in the `:disabled` state is faded the same way by the engine (`SceneBuilder.node`: every op of the face,
 words and marks at `Popups.DISABLED_ALPHA`), and `SceneTouch.Pointer` takes no press on it (no tap, no long press,
@@ -3191,6 +3199,11 @@ before anything is told is on the strip (`blind`), as over a selection known: in
 `TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField`, `editing.rs`'s
 `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`, `what_an_app_selects_as_its_field_is_focused_is_no_move`,
 `field_code.rs`'s `a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`.
+
+A new HarmonyOS keyboard process knows its data directory, and with it the pack, before its keys can be pressed: `YoumoIme.onCreate`
+asks for it (`Typing.setStore`) before it makes the panel, whose page comes only after `createPanel` and `setUiContent`. Nothing
+enforces it: on the emulator, in ten starts, four with the machine loaded, it was known 76 ms or more before the keys were drawn. So no
+key waits for it.
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.

@@ -226,6 +226,7 @@
 - **操作**：在普通框点 **123**；看左列；往下滑左列；点 `%`、`(`；清空，打 `12*3=`。再到测试台 `form` 页：点 `form_text`、**123**，把左列滑下去，按 →| 到 `form_text2` 看左列；在 `form_text2` 把左列滑下去，收起键盘，再点 `form_text2`（这时是字母键盘）、点 **123** 看左列。再到测试台 `webview` 页：点 `w_text`、123，把左列滑下去，点网页上方的「restartInput（网页）」看左列；再点 `w_search` 看左列。
 - **预期**：左列一开始是 `+ - * /`，往下滑有 `% , : ( ) #`；列里的符号和九键左列一个样子（字色是主题的功能键字色）；点 `%`、`(` 上屏 `%()`（括号成对默认开着，补上 `)`）；`12*3=` 照打出来（应用自己算的出计算结果）。→| 到 `form_text2` 还是数字键盘，左列回到 `+ - * /`；收起再点同一个 `form_text2`，左列停在原处（中间没到过别的框；去过别的框再回来算新的开始，回到 `+ - * /`）。网页（没设 id 的 WebView）restartInput 后左列停在原处，点 `w_search` 回到 `+ - * /`。
 - **JVM**：`NumberColumnTest.theFullPadsColumnShowsTheOperatorsFirst`、`.aTapTypesAsThePadsKeysDid`、`.anotherFieldShowsTheColumnFromItsStart`、`.aNumberKeyboardKeptForLaterOpensFromItsStartInAnotherField`、`.aFieldRestartedKeepsWhereTheColumnWas`（应用的框、没设 id 的 WebView restartInput 后停在原处）、`.theSameFieldLeftAndComeBackToKeepsWhereTheColumnWas`（收起再点同一个框）、`ScrollColumnMenuTest.theNineKeysColumnStaysPutThrough123AndBack`、`.aListEditedInPlaceKeepsItsPlace`、`.punctuationSwitchedUnderAHeldItemKeepsItsTap`（按着列里一项时切了中英标点，松手照打）；设备上照跑：真的计算器框。
+- **iOS**：ColumnListsHarnessTests.testTheColumnStaysInTheSameFieldShownAgain。鸿蒙见 PAN-91。
 
 ### PAN-37 [P1] 拼音打字中点左列的 +，和以前的 + 键一样
 - **前提**：B0-拼音。
@@ -365,10 +366,11 @@
 - **操作**：点 **符**，看左边的分类，往下滑到底；点「中文」分类，点「《」；点 ⌫；再点 **符** 看左边；「括号」分类里逐个点 ❨ （ ❲ ❴ 「 【，每点一个后点 ⌫。
 - **预期**：分类依次是常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角、拼音；点「《」后框里是「《》」，面板关掉回到字母；一下 ⌫ 两个都没了；用过以后最上面多一个「最近」；括号都这样。
 
-### PAN-91 [P0] 鸿蒙：数字键盘左列先露出 + - * /，按 →| 换框还是数字键盘，左列回到开头
+### PAN-91 [P0] 鸿蒙：数字键盘左列先露出 + - * /，按 →| 换框还是数字键盘，左列回到开头；收起再点同一个框停在原处
 - **前提**：鸿蒙，B0；输入测试台「回车键」页。
-- **操作**：点 `ime_next`、**123**，看左列；往下滑，点 `%`、`(`；删光；左列滑下去，按 →| 到 `ime_previous` 看左列。
-- **预期**：一开始是 + - * /，往下有 % , : ( ) #；框里是 `%()`；换到下一个框还是数字键盘，左列回到 + - * /。
+- **操作**：点 `ime_next`、**123**，看左列；往下滑，点 `%`、`(`；删光；左列滑下去，按 →| 到 `ime_previous` 看左列；再把左列滑下去，收起键盘，点 `ime_previous`、**123** 看左列。
+- **预期**：一开始是 + - * /，往下有 % , : ( ) #；框里是 `%()`；换到下一个框还是数字键盘，左列回到 + - * /；收起再点同一个框，左列停在收起前的地方。
+- **鸿蒙**：单元测试 ColumnGap.test.ets 的 aColumnMadeAnewStartsWhereItCameToRestAndAnotherFieldsAtItsFirst。
 
 ### PAN-190 [P1] iOS：符号面板的锁、上次停的表情页都记得住
 - **前提**：B0，iOS，开了允许完全访问。
