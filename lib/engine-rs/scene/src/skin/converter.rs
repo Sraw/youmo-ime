@@ -120,7 +120,7 @@ fn cang(names: &[&str]) -> bool {
     names.iter().any(|n| n.starts_with("jsonnet/") || n.contains("/jsonnet/")) && !super::trime::is_theme(names)
 }
 
-fn leaf(n: &str) -> &str {
+pub(super) fn leaf(n: &str) -> &str {
     n.rsplit('/').next().unwrap_or(n)
 }
 

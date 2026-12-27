@@ -9,6 +9,7 @@
 //! decoration, not taken. The pinyin boards' key positions are the look's layouts, which the theme fits the app's on.
 
 use super::baidu_names::{self as names, Kind};
+use super::converter::leaf;
 use super::files::SkinFiles;
 use super::look::{
     ImageFill, Reason, SkinBoard, SkinError, SkinFill, SkinIcon, SkinKey, SkinKeyBox, SkinLook, SkinNote, SkinSource,
@@ -17,7 +18,8 @@ use super::look::{
 use super::pixels::{Pixels, PxBox};
 use super::text::{self, Ini, sec, to_int, val};
 use super::{icons, sound, theme};
-use crate::kt::{OMap, first_max_by, first_min_by, len16, oget, round_int, trim};
+use crate::kt::{OBuild, OMap, first_max_by, first_min_by, len16, oget, round_int, trim};
+use crate::pat::dot;
 use crate::scene_text::cmp16;
 use crate::theme::sound_key::SoundKey;
 use std::cell::{Cell, RefCell};
@@ -40,15 +42,15 @@ const EXPAND_ICON: &str = "candidates-expand";
 const MAX_PRESS_MS: i32 = 80;
 const MAX_INSET_DP: i32 = 24;
 const OVERLAP: f64 = 1.05;
-const DEFAULT_WIDTH: i32 = 1080;
-const MIN_WIDTH: i32 = 100;
-const MAX_SIDE: i32 = 4096;
-const PANEL_RATIO: f64 = 0.56;
+pub const DEFAULT_WIDTH: i32 = 1080;
+pub const MIN_WIDTH: i32 = 100;
+pub const MAX_SIDE: i32 = 4096;
+pub const PANEL_RATIO: f64 = 0.56;
 // a key's side at most, for a picture laid on it; a panel's with one laid over it; how much of the panel that covers
 const MAX_KEY: i32 = 1024;
 const MAX_BACKDROP: i32 = 2048;
 const BACKDROP: f64 = 0.9;
-const BAR_RATIO: f64 = 0.11;
+pub const BAR_RATIO: f64 = 0.11;
 const GREY: i32 = 0xFF808080u32 as i32;
 const BOARDS: [&str; 4] = ["py_26.ini", "py_9.ini", "py_18.ini", "py_14.ini"];
 const ANIM_KEYS: [&str; 3] = ["ANIM_STYLE", "BACK_ANIM_STYLE", "FORE_ANIM_STYLE"];
@@ -56,14 +58,6 @@ const ANIM_KEYS: [&str; 3] = ["ANIM_STYLE", "BACK_ANIM_STYLE", "FORE_ANIM_STYLE"
 /// Whether [names] are a Baidu classic skin's.
 pub fn accepts(names: &[&str]) -> bool {
     names.iter().any(|n| n.ends_with(GEN))
-}
-
-fn leaf(n: &str) -> &str {
-    n.rsplit('/').next().unwrap_or(n)
-}
-
-fn dot(c: char) -> bool {
-    !matches!(c, '\n' | '\r' | '\u{85}' | '\u{2028}' | '\u{2029}')
 }
 
 // Regex("toolbarMenuItem_(.+)_(Normal|Select)(_.*)?\\.png") matched whole: its name and state
@@ -120,12 +114,33 @@ fn on_key(p: Pixels, key: &Sec, offset: Option<&str>) -> Pixels {
     out
 }
 
+/// A skin's name and author by its `Info.txt` (the first there of [at]), key=value lines under a section or none, and
+/// the first there of [previews].
+pub struct Info {
+    pub name: String,
+    pub author: String,
+    pub preview: Option<Vec<u8>>,
+}
+
+impl Info {
+    pub fn new(f: &SkinFiles, at: &[&str], previews: &[&str]) -> Info {
+        let txt = f.text(f.first(at));
+        let mut meta = OBuild::new();
+        for line in text::lines(&txt) {
+            if let Some(eq) = line.find('=').filter(|e| *e > 0) {
+                meta.put_new(trim(&line[..eq]).to_string(), trim(&line[eq + 1..]).to_string());
+            }
+        }
+        let said = |k: &str| meta.get(k).cloned().unwrap_or_default();
+        let preview = f.first(previews).and_then(|n| f.bytes(n)).map(<[u8]>::to_vec);
+        Info { name: said("Name"), author: said("Author"), preview }
+    }
+}
+
 pub struct BaiduSkin<'f> {
     f: &'f SkinFiles<'f>,
     roots: OMap<Variant, String>,
-    name: String,
-    author: String,
-    preview: Option<Vec<u8>>,
+    info: Info,
 }
 
 impl<'f> BaiduSkin<'f> {
@@ -143,20 +158,8 @@ impl<'f> BaiduSkin<'f> {
             }
         }
         let at = format!("{}Info.txt", found[0]);
-        let info = f.first(&["Info.txt", &at]).map(str::to_string);
-        let txt = f.text(info.as_deref());
-        // Info.txt is key=value lines, under a section or none
-        let mut meta = crate::kt::OBuild::new();
-        for line in text::lines(&txt) {
-            if let Some(eq) = line.find('=').filter(|e| *e > 0) {
-                meta.put_new(trim(&line[..eq]).to_string(), trim(&line[eq + 1..]).to_string());
-            }
-        }
-        let name: String = meta.get("Name").cloned().unwrap_or_default();
-        let author: String = meta.get("Author").cloned().unwrap_or_default();
         let (d1, d2) = (format!("{}demo.png", found[0]), format!("{}port/demo.png", found[0]));
-        let preview = f.first(&["demo.png", &d1, &d2]).and_then(|n| f.bytes(n)).map(<[u8]>::to_vec);
-        Ok(BaiduSkin { f, roots, name, author, preview })
+        Ok(BaiduSkin { f, roots, info: Info::new(f, &["Info.txt", &at], &["demo.png", &d1, &d2]) })
     }
 
     fn reader(&self, r: &str, primary: bool) -> Reader<'_, 'f> {
@@ -180,13 +183,13 @@ impl<'f> BaiduSkin<'f> {
 
 impl SkinSource for BaiduSkin<'_> {
     fn name(&self) -> String {
-        self.name.clone()
+        self.info.name.clone()
     }
     fn author(&self) -> String {
-        self.author.clone()
+        self.info.author.clone()
     }
     fn preview(&self) -> Option<Vec<u8>> {
-        self.preview.clone()
+        self.info.preview.clone()
     }
     fn variants(&self) -> Vec<Variant> {
         self.roots.iter().map(|(v, _)| *v).collect()
@@ -423,13 +426,9 @@ impl Reader<'_, '_> {
             }
         }
         self.letter_pictures(look, &pictures);
-        self.style_kinds(look, &keys, pw);
-        let base = look.key(KEY).cloned().ok_or_else(|| SkinError::new(Reason::NoKeyboard))?;
-        if look.key(LETTER).is_some() {
-            look.put_key(KEY, without(&base));
-        }
+        style_kinds(look, &keys, |k| (k.kind, &k.back), |k, sized| Ok(self.key(k, sized, pw)))?;
         let rects: Vec<Vec<i32>> = letters.iter().filter_map(|k| text::ints(val(k.key, "VIEW_RECT"), RECT)).collect();
-        look.inset = inset(&rects, base.fill.as_ref(), pw);
+        look.inset = inset(&rects, look.key(KEY).and_then(|k| k.fill.as_ref()), pw);
         Ok(())
     }
 
@@ -454,40 +453,7 @@ impl Reader<'_, '_> {
         })
     }
 
-    // each kind's most common face as its style
-    fn style_kinds(&self, look: &mut SkinLook, keys: &[Keyed], pw: i32) {
-        let mut function: Option<(String, SkinKey)> = None;
-        for kind in Kind::ALL {
-            let list: Vec<&Keyed> = keys.iter().filter(|k| k.kind == kind).collect();
-            if list.is_empty() {
-                continue;
-            }
-            let mut counts: OMap<&str, usize> = Vec::new();
-            for k in &list {
-                match counts.iter_mut().find(|(b, _)| *b == k.back) {
-                    Some((_, n)) => *n += 1,
-                    None => counts.push((&k.back, 1)),
-                }
-            }
-            let back = first_max_by(counts.iter(), |(_, n)| *n).expect("a key").0;
-            let k = list.iter().find(|k| k.back == back).expect("a key");
-            let sized: Vec<&Keyed> = if kind == Kind::Letter { list.clone() } else { vec![k] };
-            let key = self.key(k, kind, &sized, pw);
-            if kind == Kind::Function {
-                function = Some((back.to_string(), key.clone()));
-            }
-            if as_function(kind, back, &key, function.as_ref()) {
-                continue;
-            }
-            look.put_key(kind.selector(), key.clone());
-            // the letters' size and weight on letters alone, not on the function keys under `key`
-            if kind == Kind::Letter && (key.scale.is_some() || key.weight.is_some()) {
-                look.put_key(LETTER, key);
-            }
-        }
-    }
-
-    fn key(&self, k: &Keyed, kind: Kind, sized: &[&Keyed], pw: i32) -> SkinKey {
+    fn key(&self, k: &Keyed, sized: &[&Keyed], pw: i32) -> SkinKey {
         let (nm, hl) = self.face(Some(&k.back));
         let (color, pressed_color) = self.label(Some(k.fore));
         let (mark, pressed_mark) = self.mark(Some(k.fore));
@@ -499,7 +465,7 @@ impl Reader<'_, '_> {
         let press = self.press(k.key, pw as f64 / theme::DP_ACROSS);
         let first = styles(Some(k.fore)).first().copied();
         let weight = names::weight(self.sv(first, "FONT_WEIGHT").and_then(|w| to_int(trim(w))));
-        let mut key = SkinKey::new(nm, hl, color, pressed_color, kind != Kind::Letter);
+        let mut key = SkinKey::new(nm, hl, color, pressed_color, k.kind != Kind::Letter);
         key.mark_color = mark;
         key.pressed_mark_color = pressed_mark;
         key.scale = scale.and_then(|s| s.percent);
@@ -900,13 +866,46 @@ fn inset(rects: &[Vec<i32>], fill: Option<&SkinFill>, pw: i32) -> Option<(i32, i
     Some((dp(gap(pitch_y, vh, ih, bx.height())), dp(gap(pitch_x, vw, iw, bx.width()))))
 }
 
-// backspace and shift as the other function keys: one style for them all
-pub fn as_function(kind: Kind, back: &str, key: &SkinKey, function: Option<&(String, SkinKey)>) -> bool {
-    kind.function() && function.is_some_and(|(b, k)| b == back && same(k, key))
+/// Each kind's most common face as its style: [of] a key its kind and back, [style] a key's, its text's size by those given.
+pub fn style_kinds<K, B: PartialEq>(
+    look: &mut SkinLook,
+    keys: &[K],
+    of: impl Fn(&K) -> (Kind, &B),
+    style: impl Fn(&K, &[&K]) -> R<SkinKey>,
+) -> R<()> {
+    let mut function: Option<(&B, SkinKey)> = None;
+    for kind in Kind::ALL {
+        let list: Vec<&K> = keys.iter().filter(|k| of(k).0 == kind).collect();
+        // each back's first key
+        let mut counts: Vec<(&K, usize)> = Vec::new();
+        for k in &list {
+            match counts.iter_mut().find(|(c, _)| of(c).1 == of(k).1) {
+                Some((_, n)) => *n += 1,
+                None => counts.push((k, 1)),
+            }
+        }
+        let Some((k, _)) = first_max_by(counts, |(_, n)| *n) else { continue };
+        let key = style(k, if kind == Kind::Letter { &list } else { std::slice::from_ref(&k) })?;
+        // backspace, shift and the marks as the function keys: one style for them all
+        if kind.function() && function.as_ref().is_some_and(|(b, f)| *b == of(k).1 && same(f, &key)) {
+            continue;
+        }
+        if kind == Kind::Function {
+            function = Some((of(k).1, key.clone()));
+        }
+        // the letters' size and weight on letters alone, not on the function keys under `key`
+        if kind == Kind::Letter && (key.scale.is_some() || key.weight.is_some()) {
+            look.put_key(KEY, SkinKey { scale: None, weight: None, ..key.clone() });
+            look.put_key(LETTER, key);
+        } else {
+            look.put_key(kind.selector(), key);
+        }
+    }
+    look.key(KEY).map(|_| ()).ok_or_else(|| SkinError::new(Reason::NoKeyboard))
 }
 
-/// A kind's style that is the function keys' but for what only it says.
-pub fn same(a: &SkinKey, b: &SkinKey) -> bool {
+// a kind's style that is the function keys' but for what only it says
+fn same(a: &SkinKey, b: &SkinKey) -> bool {
     a.color == b.color
         && a.mark_color == b.mark_color
         && a.pressed_mark_color == b.pressed_mark_color
@@ -915,10 +914,6 @@ pub fn same(a: &SkinKey, b: &SkinKey) -> bool {
         && a.press_scale == b.press_scale
         && a.transition_ms == b.transition_ms
         && a.press_sink == b.press_sink
-}
-
-fn without(k: &SkinKey) -> SkinKey {
-    SkinKey { scale: None, weight: None, ..k.clone() }
 }
 
 /// The bar's background ([ch] high, none at 0) over the keyboard's, one picture; translucent (iOS blur skins) laid on its own mean.
