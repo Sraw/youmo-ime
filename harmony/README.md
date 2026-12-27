@@ -24,7 +24,7 @@ Fun-ASR's calibration is kept in the data group (`voice-calibration.txt`).
 | `entry/src/main/module.json5` | the app's ability and the `inputMethod` extension with its subtype (`profile/input_method_config.json`) |
 | `entry/src/main/ets/ime/YoumoIme.ets` | the extension: the panel, `inputStart`/`inputStop` |
 | `entry/src/main/ets/ime/Typing.ets` | keys to the engine, its reply written into the field (`InputClient`) as youmo-board's editing session (`Editing`) says |
-| `entry/src/main/ets/ime/KeyboardPage.ets` | the keyboard: the bar, and the Rust engine's scene on a canvas (taps hit-test its keys) |
+| `entry/src/main/ets/ime/KeyboardPage.ets`, `ime/SmallBoard.ets` | the keyboard: the bar, and the Rust engine's scene on a canvas (taps hit-test its keys); a board beside the keys (the expanded candidates' side keys and filter bar, the wide side area) is a `SmallBoard`: its canvas, scene, painter and fingers |
 | `entry/src/main/ets/ime/Speech.ets` | the drawn keys for the screen reader: a transparent node a key over the canvas, there only while touches explore (`TouchGuide`), its words from youmo-board's `a11y_tree` (`keysSaid`); a double tap held reaches the canvas as a finger |
 | `entry/src/main/ets/ime/scene/` | the scene's bytes read (`SceneBytes`, as engine-binding's) and drawn (`ScenePainter`, as web/theme-maker's `CanvasPainter`) |
 | `entry/src/main/resources/rawfile/scene/` | the built-in themes (all but monet), layouts (`tools/build-hap.sh` names them) and app icons, copied by `tools/build-hap.sh`, not committed |
