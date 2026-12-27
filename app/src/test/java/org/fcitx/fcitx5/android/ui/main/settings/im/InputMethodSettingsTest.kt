@@ -131,6 +131,7 @@ class InputMethodSettingsTest {
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + AppPrefs.TABLE_KEYBOARD_LAYOUT + InputMethodSettings.T9_LETTERS + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
+            .mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI) keys + TableSettings.SENTENCE else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->
             val keys = keys(page)
@@ -197,7 +198,7 @@ class InputMethodSettingsTest {
             corrections.flags.map { it.name },
         )
         assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.name }.sorted())
-        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT, InputMethodSettings.T9_LETTERS) }.sorted())
+        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION + TableSettings.SENTENCE).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT, InputMethodSettings.T9_LETTERS) }.sorted())
     }
 
     // the text pack's tables are refused while it lacks them; 自然码's and the user's own never are
