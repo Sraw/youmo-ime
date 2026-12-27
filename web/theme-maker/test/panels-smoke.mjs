@@ -493,7 +493,7 @@ async function main() {
     const theme = await drop('nord.theme', skins['sea.bds'].subarray(0, 200));
     check(/^打不开这个文件：/.test(theme.said) && !/皮肤/.test(theme.said), 'a broken .theme: the theme\'s own words: ' + theme.said);
     const cang = await drop('lotus.cskin', skins['lotus.cskin']);
-    check(cang.said === '打不开这个文件：仓输入法的皮肤 暂不支持导入', '.cskin: ' + cang.said);
+    check(cang.said === '打不开这个文件：仓、元书输入法的皮肤 暂不支持导入', '.cskin: ' + cang.said);
 
     // 文件 › 打开文件… filters by no type (Android greys out a .theme otherwise): the file is checked once picked
     const pickOpen = async (name, bytesExpr) => {
