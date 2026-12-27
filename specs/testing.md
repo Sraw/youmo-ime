@@ -722,6 +722,17 @@ engine-binding's, on the Rust rules: `OfferedLayoutsTest` (what is stored and li
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.
 
+## Themes 3.0's golden files
+
+`lib/engine-rs/parity/looks/`: `looks-in.txt` (a theme file's text a line) and `looks.tsv` (what is made of it: the
+reader's word, the app's, theme.xml, its files' names, the json written and as the app saves it), recorded from Kotlin by the
+app's `LookParityTest` and held to by it and by `lib/engine-rs/scene/tests/looks.rs`. The cases (`LookCases`): every theme 3.0
+and older in the repository, the edges of each limit, and made-up themes, whole and spoiled.
+
+- Anew: `./gradlew :app:testDebugUnitTest --tests '*LookParityTest' -Pparity.record=true`.
+- A larger run, kept out of the repository: the same command with `LOOKS_RUN=<dir> LOOKS_COUNT=20000 … --rerun`, then
+  `LOOKS_RUN=<dir> cargo test -p youmo-scene --test looks`.
+
 ## The keys' golden table (060-keys-unify)
 
 Every key's long press, first and marks on every keyboard is one reviewed table,
