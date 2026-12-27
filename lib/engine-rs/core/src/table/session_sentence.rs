@@ -4,7 +4,7 @@
 //! 整句连打 in a [TableSession]: what is typed past one code is a sentence, its codes shown apart, each changed alone.
 
 use super::dictionary::TableDictionary;
-use super::grouped::{Grouping, Layer, Lexicon, Live, Search, Taps, against, exact};
+use super::grouped::{Grouping, Layer, Lexicon, Search, Taps, against, exact};
 use super::merged::{Found, Item, MergedOrder};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
