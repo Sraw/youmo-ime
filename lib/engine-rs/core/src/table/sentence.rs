@@ -61,7 +61,7 @@ impl Word {
 
     pub fn code(&self, table: &TableDictionary) -> Text {
         match &self.of {
-            Of::Entry(i) => table.code(*i as usize),
+            Of::Entry(i) => table.keys_of(*i as usize),
             Of::Outside(w) => w.0.clone(),
         }
     }

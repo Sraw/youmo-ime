@@ -487,7 +487,7 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "table-sentences",
-        usage: "<table.data> <pinyin.data> <set.tsv> --table <preset> [--keys 26|18|17|14|9|<rows by /, keys by ,>] [--codes short,full,chars,mixed] [--tier low|medium|high --models <dir>] [--half tune|held-out] [--limit <n>] [--threads <n>] [--misses <out.tsv>] [--type <codes>] [--learn <times>]",
+        usage: "<table.data> <pinyin.data> <set.tsv> --table <preset> [--keys 26|18|17|14|9|<rows by /, keys by ,>] [--codes short,full,chars,mixed,some,half,pinyin] [--tier low|medium|high --models <dir>] [--half tune|held-out] [--limit <n>] [--threads <n>] [--misses <out.tsv>] [--type <codes>] [--learn <times>]",
         operands: (3, 3),
         options: "table keys codes tier models half limit threads misses type learn",
         run: table_sentences::command,

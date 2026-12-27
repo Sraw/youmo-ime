@@ -19,7 +19,7 @@ use youmo_engine::learn::{LearnLog, LearnRecord, Row, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::EngineHost;
 use youmo_engine::runtime::assets::files;
-use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, T9, WUBI98, ZHUYIN_NINE, ZIRANMA};
+use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, T9, WUBI_PINYIN, WUBI98, ZHUYIN_NINE, ZIRANMA};
 use youmo_engine::runtime::keyboard::{AGAIN, GLIDE, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
 use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
@@ -869,6 +869,38 @@ fn wubis_codes_typed_on_end_are_a_sentence_where_told_a_glide_among_them() {
         e.keys(WUBI, "b");
         let s = e.sent(WUBI, GLIDE, &glide_of(&[("fcu", "去")]));
         assert_eq!((text(&s.preedit), text(&e.keys(WUBI, " ").commit)), ("b'fcu".into(), "了去".into()));
+    });
+}
+
+/// 五笔's switch is not 五笔拼音's nor the reverse, each for the version typed.
+#[test]
+fn wubi_and_wubi_pinyin_are_typed_in_sentences_each_by_its_own_switch() {
+    let codes = [("fcu", "去"), ("b", "了"), ("b", "子")];
+    let mut w = fcu_world();
+    let spelt = [&codes[..], &[("@bai", "白")]].concat();
+    for (wubi_file, pinyin_file) in [("wbx.data", "wbpy.data"), ("wbx98.data", "wbpy98.data")] {
+        w.put_table(wubi_file, wubi(&codes));
+        w.put_table(pinyin_file, wubi_pinyin(&spelt));
+    }
+    w.run(|e| {
+        for wubi98 in [false, true] {
+            for (group, at) in [("Wubi", 0), ("WubiPinyin", 1)] {
+                let on = TableSettings { sentence: Some(true), ..TableSettings::default() };
+                let tables = [(group.to_string(), on)].into();
+                e.set_settings(EngineSettings { tables, wubi98, ..EngineSettings::default() });
+                let whole = [WUBI, WUBI_PINYIN].map(|im| {
+                    e.reset(im);
+                    let s = e.keys(im, "fcub");
+                    s.commit.is_empty() && e.listed(im)[0] == "去了"
+                });
+                assert_eq!(whole, [at == 0, at == 1], "98 {wubi98}: {group}");
+            }
+        }
+        // 五笔拼音's takes pinyin among the codes
+        e.reset(WUBI_PINYIN);
+        e.keys(WUBI_PINYIN, "fcubaib");
+        assert_eq!(e.listed(WUBI_PINYIN)[0], "去白了");
+        assert_eq!(e.keys(WUBI_PINYIN, " ").commit, u16s("去白了"));
     });
 }
 

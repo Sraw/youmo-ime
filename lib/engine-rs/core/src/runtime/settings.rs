@@ -60,7 +60,7 @@ pub struct TableSettings {
     pub key_labels: Option<String>,
     /// 顶字 (`TableOptions::top_on_next`).
     pub top_on_next: Option<bool>,
-    /// 整句连打 (`TableOptions::in_sentences`), 五笔's alone: off unless told.
+    /// 整句连打 (`TableOptions::in_sentences`), 五笔's and 五笔拼音's, each its own: off unless told.
     pub sentence: Option<bool>,
 }
 

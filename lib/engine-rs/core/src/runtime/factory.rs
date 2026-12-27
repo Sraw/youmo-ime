@@ -239,8 +239,8 @@ fn made<'d>(
     Ok(if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made })
 }
 
-/// 五笔's settings, 86's and 98's.
-const WUBI_GROUP: &str = "Wubi";
+/// The settings of the tables typed in whole sentences, each 86's and 98's: 五笔, and 五笔拼音.
+const IN_SENTENCES: [&str; 2] = ["Wubi", "WubiPinyin"];
 
 /// `tableOptions(method, s)`: as [s] sets them; key labels only where the table has roots.
 pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
@@ -259,7 +259,7 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
         o.key_labels = l;
     }
     // the two it stands in for keep their values, for when it is off again
-    if t.sentence == Some(true) && method.group == WUBI_GROUP { o.in_sentences() } else { o }
+    if t.sentence == Some(true) && IN_SENTENCES.contains(&method.group) { o.in_sentences() } else { o }
 }
 
 /// What placing a table's guesses is told a character is worth (log10), measured with the sentence model.
