@@ -19,7 +19,7 @@ What stays on each platform:
   loads; their results reach the engine as a payload. The microphone, silero and the polish tagger too, run by each
   platform's executor of `youmo-voice`'s ops, and the UI's state (`VoiceCardStatus`, `VoiceTap` and the rest).
 - **In Kotlin on Android, though the crates have it too**: `input/`'s gestures and key policy where no door
-  carries them, `lib/keyboard-scene` for the popups and thumbnails,
+  carries them, `lib/keyboard-scene` for checking layouts and themes and converting skins (`scene` draws),
   `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
   files. ime-core's `engine/` and `host/` hold only the plain values that pass through the doors, and these.
 - **HarmonyOS's voice** asks for QoS `USER_INTERACTIVE` (`VoiceBusy`, `voice_user_waits`) on the talk's and the
@@ -194,7 +194,9 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   off.
 - **Bindings**: UniFFI for Kotlin (Android) and Swift (iOS), measured against a hand-written `jni`
   layer before it ships; napi-ohos for
-  HarmonyOS (rustc's ohos targets); wasm for the web makers (`ffi-web`). The desktops' C ABI is not here yet. Android gets a `.so` per built ABI from cargo-ndk: arm64-v8a by default,
+  HarmonyOS (rustc's ohos targets), each exported function with `catch_unwind` (`ffi-ohos/tests/caught.rs` fails without
+  it) and declared by hand in `index.d.ts`, held to the exports by `python3 harmony/tools/test_doors.py`, which compares
+  names, members and fields but not arguments; wasm for the web makers (`ffi-web`). The desktops' C ABI is not here yet. Android gets a `.so` per built ABI from cargo-ndk: arm64-v8a by default,
   x86_64 too where `-PbuildABI` asks for it (CI's emulator jobs).
 - **Mapped data**: the core borrows `&[u8]` (`PinyinData<'a>`); the binding crate owns the mmap and the
   data together (self_cell), so the core has no `unsafe`.

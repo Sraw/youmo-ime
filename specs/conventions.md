@@ -18,9 +18,10 @@
   compatibility shims for it. Change whatever should change; prefer the proper fix over a shim.
 - **Licences.** Nothing research-only or non-commercial ships, and nothing that ships is trained on
   it (LCCC only measures, and helps choose parameters such as the model's mix weight). Check a
-  dataset's README/data card as well as its LICENSE, and a model's training data. One exception,
+  dataset's README/data card as well as its LICENSE, and a model's training data. Two exceptions,
   disclosed: the voice packs' polish tagger is trained from non-commercial data, so a
-  voice pack is licensed for non-commercial use only (data-and-build.md "Licences of what ships").
+  voice pack is licensed for non-commercial use only, and the text pack has 魔然's 辅助码 table, CC BY-NC-SA, left out of
+  iPhone's (data-and-build.md "Licences of what ships", "The engine's data").
 - **Privacy.** Nothing is read from or learned in sensitive fields (the board crate's `policy.rs`; the address bar
   reads around the cursor to suggest and keeps nothing, app.md "Permissions and privacy"); a backup is a
   plain zip, so what an app marks sensitive stays out of it.
@@ -30,8 +31,8 @@
 - **Where:** decisions in `lib/engine-rs` with values passed in, so that the three platforms decide alike; `lib/ime-core`
   has the values and what only Android decides; each platform's app reads state and applies results (see [architecture.md](architecture.md#where-logic-goes)).
 - **All three platforms at once.** A new setting, command, button or keyboard is made on Android, HarmonyOS and iPhone in the
-  same change. What one cannot have, or has not yet, is a line of `lib/engine-rs/platforms/platforms.tsv` with the reason
-  or the gap's number; `cargo test -p youmo-platforms` fails without it, and again once the line is out of date. What the
+  same change. An exception is what a platform cannot do, or a gap with a number that is to be filled; it is a line of
+  `lib/engine-rs/platforms/platforms.tsv` with the reason or that number (its head says how); `cargo test -p youmo-platforms` fails without it, and again once the line is out of date. What the
   app's pages alone read counts as unread: the keyboard has to. A page
   offers only what the keyboard asks the same shared rule about (`im_keyboards::choices`, `usable`; `layout_page::Here`),
   never a list of its own, and a harness test picks each choice and looks at what is drawn (`drawnOf` in HarmonyOS's
@@ -69,7 +70,8 @@
 
 User-facing text says what the user gets, in their words, not how it works ("错拼和按偏的键", not
 "enable typo model"). Chinese is the first language: write `values-zh-rCN` with care, then
-`values-zh-rTW` and English `values`. Keep the three in step: there are no others.
+`values-zh-rTW` and English `values`. Keep the three in step: there are no others. HarmonyOS and iPhone have 简体中文
+alone, written in their code (app.md "Strings and languages").
 
 ## Commits
 
@@ -98,7 +100,7 @@ with a reason, not ignored.
 - `README.md`, for users: what the app is, its features, the measured accuracy, releases and plans,
   data and licences (bilingual). `BUILDING.md`: building, the data releases, signing, where code is.
 - `docs/`: the user's manual, in Chinese: every feature and every setting. A change to behaviour or
-  a setting updates it in the same commit.
+  a setting updates it in the same commit. `docs/kb/settings.tsv` and `toolbar.tsv` are generated (app.md "Adding a setting").
 - `specs/`: this, for whoever changes the code. Keep it true as you change the code.
 - `CLAUDE.md`: the one-page summary for agents; it links here.
 - `PRIVACY.md`: what the app reads, keeps and asks for; changes with any permission or data change.

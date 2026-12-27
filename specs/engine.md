@@ -387,7 +387,10 @@ its learning still its own), and handwriting and the tables keep the text before
    candidates are ranked by them (`habit_ranker`, through `session/HabitOrder`): the user's first
    under (code, word before) after two corrections, a word corrected to twice and used more than
    the decoder's first across the words before, then the words used there, the user's own words,
-   the decoder's; a pin in front. A glided input (`PressedKeys.glided`) has no keys: its picks are filed under the
+   the decoder's; a pin in front. Text kept as letters (`Item.letters`: a Latin word, keys as typed) is put first by no
+   correction, so use brings it to second at most; where the decoder has it first, only the user's first there passes it. What deleting,
+   屏蔽 and 往后排 do is under [Long press on a candidate](#long-press-on-a-candidate); that a deleted word stays away, and what
+   brings it back, under 笔画's [After](#笔画-the-stroke-input-method), pinyin's rule too. A glided input (`PressedKeys.glided`) has no keys: its picks are filed under the
    words' full pinyin (`CommitRecorder.code`), and its levels, pins and demotions under the full pinyin its letters
    spell exactly (`HabitOrder.code`; 双拼's and the nine keys' glides too), so a glide ranks as tapping that 全拼
    does; a fuzzy-read word picked there is filed under its own reading. A word demoted there (往后排, `LearnState.demoted`, event `Demote` 18, row

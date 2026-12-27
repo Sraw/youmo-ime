@@ -413,9 +413,13 @@ sets beside the canvas's own); stickers, raster icons and `KeyEffects` set their
 - A downgrade to 0.3.2 lists no `.txt.gz`: imported base dictionaries are hidden there (the files
   stay; 0.3.2 deletes `merged.ymd` v2 and the `.ymc`s) and come back on re-upgrade; a same-name
   import made in 0.3.2 wins then (its `.txt` is converted over the `.gz`).
-- The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or bumping
-  `clbdb`'s version makes 0.6.2 and before, restoring a newer backup, drop the whole clipboard: they
-  fall back destructively on a downgrade.
+- The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or raising
+  `clbdb`'s version makes any older app that opens the file drop the whole clipboard (`fallbackToDestructiveMigrationOnDowngrade`):
+  the version stays 4 unless the owner accepts that loss.
+  An entity changed without a new version is worse: new installs work, and Room's identity check refuses every user's file.
+  `ClipboardDatabaseMigrationTest` holds each exported schema (`app/schemas/`) to its `shipped` hash; never change a hash there.
+  The favourites in a backup are JSON of their own: an app ignores a field it does not know, so one is added without raising
+  `DATA_V`, which would have older apps refuse the backup.
 - Room's `PagingSource` (room-paging 2.8, `LimitOffsetPagingSource`) lets by a change that Room reports while its
   first load runs: a load that read before the commit stays valid, and the clipboard panel listed a deleted entry (or
   missed an undone one) till the next change. `ClipboardManager` invalidates every page it handed out after each of its
