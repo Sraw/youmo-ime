@@ -740,3 +740,17 @@
 - **操作**：连打两个编码，把第二段换成候选里另一个，上屏；同样的再来一次，再打第三次；单独打第二个编码。另打一句，上屏后马上全部删掉，再打同一句。在密码框和无痕里各来一遍。
 - **预期**：第三次不用改就是改过的；头一个词后面单独打第二个编码，也是它在最前。删掉的那句不算学过。密码框、无痕里打的不记。
 - **JVM**：Rust `a_word_changed_in_a_sentence_goes_first_by_itself_and_one_picked_by_itself_first_in_a_sentence`、`a_sentence_deleted_leaves_the_record_as_before`、`a_field_that_learns_nothing_is_taught_nothing_by_a_sentence`；设备上不跑。
+
+### TBL-467 [P1] 五笔拼音整句连打：编码和拼音混着打，点一段两种都列，没打完的拼音，z
+- **前提**：五笔拼音，空框，全键盘；**输入法 → 五笔拼音** 打开 **整句连打**，五笔的不开。再换 14 键、九键各来一遍。
+- **操作**：打 `trwudzhongguoipnu`，看编码行和候选；点编码行里的 `zhongguo`，看候选；选「中国」，按空格。打 `trwuzho`，看编码行；接着打 `ngguo`。打 `wqzai`，看候选。单打 `wqvb`、`zhong`、`nihao`、`gzih`，每打一键看候选。打 `trwu`，按 **分词**，打 `a`，点 `a` 那段看候选。换到五笔打 `trwu` 再打 `ipnu`。
+- **预期**：编码行断成 `trwu d zhongguo ipnu`，第一个是「我们在中国学习」（14 键上不一定第一）。点一段时候选只列这几个键的，五笔编码的在前，拼音的在后。没打完的 `zho` 自己是一段，不当成打错，也不自己上屏。`wqzai` 第一个是「你在」。单打一个编码、一个拼音时候选和关着 **整句连打** 时一样，`gzih` 的 `z` 照旧是万能键。`a` 那段里「工」和「阿」都有。打编码时 ⇧ 是「分词」；14 键、18 键、九键没有「拼」，那里一直是「分词」。五笔没开，照旧自动上屏。
+- **JVM**：`TablesKeysUatTest.wubiPinyinTypedInSentencesHasSeparatorOnKeysOfSeveralLetters`；Rust `codes_and_pinyin_typed_on_end_are_one_sentence`、`one_code_or_pinyin_going_on_lists_what_it_lists_with_the_option_off`、`a_part_lists_its_words_by_the_code_and_by_pinyin`、`pinyin_not_done_at_the_end_is_a_part_of_its_own`、`a_z_pinyin_starts_with_is_a_letter_and_no_wildcard_past_one_code`、`wubi_and_wubi_pinyin_are_typed_in_sentences_each_by_its_own_switch`。
+- **iOS**：BoardsHarnessTests.testWubiPinyinTypedInSentences。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/wubiPinyinIsTypedInWholeSentences。
+
+### TBL-468 [P1] [共用] 五笔拼音整句连打：句子里改选的拼音字记住
+- **前提**：同 TBL-467，学过的清空。
+- **操作**：打 `trwuzai`，把 `zai` 那段换成「再」，空格上屏；同样的再来一次，再打第三次；上屏「我们」以后单独打 `zai`。
+- **预期**：第三次不用改就是「再」；「我们」后面单独打 `zai` 也是它在最前。
+- **JVM**：Rust `a_word_picked_in_pinyin_is_learned_under_its_keys_and_read_by_them`；设备上不跑。
