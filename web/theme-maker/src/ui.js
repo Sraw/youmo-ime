@@ -984,7 +984,7 @@
     for (const d of document.querySelectorAll('dialog[open]')) if (d.id !== 'busy') d.close();
     const slow = setTimeout(() => $('busy').showModal(), 2000);
     try {
-      const { doc, notes, skin: converted } = await M.open(E, L, FORMAT, new Uint8Array(await f.arrayBuffer()), f.name, B.skinIo);
+      const { doc, notes, skin: converted } = await M.open(E, L, FORMAT, await B.bytesOf(f), f.name, B.skinIo);
       skin = converted || null;
       fromSkin = new WeakSet();
       if (skin) fromSkin.add(doc);

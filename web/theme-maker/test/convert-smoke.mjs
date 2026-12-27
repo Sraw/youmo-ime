@@ -108,6 +108,9 @@ async function main() {
     }
 
     await open();
+    for (let i = 0; i < 2; i++) for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    const ringed = await js(`[document.activeElement.id, ...[...document.querySelectorAll('#pick > *')].filter((e) => !e.matches('input') && getComputedStyle(e).outlineStyle === 'solid').map((e) => e.id)]`);
+    check(String(ringed) === 'skin-input,drop', 'by Tab, the box alone is ringed: ' + ringed);
     const notes = () => js(`[...document.querySelectorAll('#notes li')].map((l) => l.textContent)`);
     await convert('sea.bds', skins['sea.bds']);
     check(String(await shown()) === '26 键,九键', 'one alike by day and by night: each keyboard once: ' + await shown());
@@ -128,6 +131,9 @@ async function main() {
     await js(`(() => { const i = document.getElementById('skin-input'); Object.defineProperty(i, 'files', { configurable: true, value: [{ name: 'film.zip', size: 65 * 1024 * 1024 }] }); i.dispatchEvent(new Event('change')); delete i.files; })()`);
     await over();
     check(await words('refused') === '皮肤文件超过 64 MB', 'one too big, not read: ' + await words('refused'));
+    await js(`(() => { const i = document.getElementById('skin-input'); Object.defineProperty(i, 'files', { configurable: true, value: [{ name: 'gone.bds', size: 9, arrayBuffer: () => Promise.reject(new DOMException('The requested file could not be read', 'NotReadableError')) }] }); i.dispatchEvent(new Event('change')); delete i.files; })()`);
+    await over();
+    check(await words('refused') === '读不到这个文件（可能被移走或改过了），请重新选一次', 'one gone since it was chosen: ' + await words('refused'));
     // two at once: the last chosen
     await choose('warm.ssf', skins['warm.ssf']);
     await choose('sea.bds', skins['sea.bds']);
@@ -147,6 +153,13 @@ async function main() {
     await until(`!document.getElementById('shots').matches('.stale')`, 'drawn with its key places');
     const with_ = await layouts();
     check(without[0] === name + '.theme' && !without[1].length && with_[1].includes('layouts/qwerty.xml'), 'the .theme saved, its key places only where ticked: ' + JSON.stringify([without, with_]));
+
+    // a browser that keeps nothing: said here, the skin still shown
+    await js(`window.__idb = Object.getOwnPropertyDescriptor(window, 'indexedDB'); Object.defineProperty(window, 'indexedDB', { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } }); document.getElementById('edit').click()`);
+    await until(`!document.getElementById('not-handed').hidden`, 'why the maker is not opened');
+    await wait(300);
+    check(await js(`location.pathname.endsWith('/convert/') && !document.getElementById('done').hidden`), 'not handed on: ' + await words('not-handed'));
+    await js(`void Object.defineProperty(window, 'indexedDB', window.__idb)`);
 
     // on to the maker: the same skin, nothing chosen again; a draft there asked about first
     const maker = `location.pathname === '/theme-maker/' && !!window.YoumoMaker && document.getElementById('source').value`;

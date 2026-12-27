@@ -12,7 +12,7 @@ main p { margin: 0; }
 #drop b { padding: 10px 22px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 15px; }
 #drop span { color: var(--muted); font-size: 13px; }
 #drop:hover, .dragging #drop { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
-#skin-input:focus-visible ~ *, #pick:has(#skin-input:focus-visible) #drop { outline: 2px solid var(--accent); outline-offset: 2px; }
+#skin-input:focus-visible + #drop { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* a skin converted or refused: the next one is asked for in a line */
 .used #drop { flex-direction: row; gap: 12px; min-height: 0; padding: 10px; }
 .used #drop b { background: var(--soft); color: var(--ink); }
@@ -32,6 +32,7 @@ main p { margin: 0; }
 .check[hidden] { display: none; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .acts button { flex: 1 1 auto; min-height: 44px; }
+#not-handed { margin: 0; color: var(--err); }
 #shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; transition: opacity .15s; }
 #shots.stale { opacity: .45; }
 #shots figure { margin: 0; }

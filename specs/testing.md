@@ -661,7 +661,7 @@ conversion. No rule of its own: `M.openSkin`, `skinLayouts`, `save` and the word
 alone; the keyboards are drawn one at a time. The night is shown where it looks other than the day. 去制作页接着改
 leaves the file itself in a store of its own (`handSkin`, `youmo-skin-convert`; the draft's store would lose the draft) and
 goes to `../#skin`; the maker takes it out (`handedSkin`), asks about its draft first as ever, then opens the file as one
-dropped. `node web/theme-maker/test/convert-smoke.mjs` (CI's `web` job) drives it at 360 and 1280 px, light and dark
+dropped; a browser that keeps nothing stays here and says to download it. `node web/theme-maker/test/convert-smoke.mjs` (CI's `web` job) drives it at 360 and 1280 px, light and dark
 (`SHOTS=<folder>` for its pictures, `SKIN=<file>` for those of one more); its size is held by `format.test.mjs`.
 
 What holds the library to the app:

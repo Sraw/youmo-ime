@@ -31,6 +31,15 @@
     },
   } : null;
 
+  /** A file's bytes; one moved or changed since it was chosen fails in the browser's own words, English. */
+  async function bytesOf(file) {
+    try {
+      return new Uint8Array(await file.arrayBuffer());
+    } catch (e) {
+      throw new Error('读不到这个文件（可能被移走或改过了），请重新选一次');
+    }
+  }
+
   function download(name, bytes) {
     const a = document.createElement('a');
     // a browser adds no .zip to a name it takes for a zip
@@ -50,5 +59,5 @@
     ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
     : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
 
-  root.YoumoBrowser = { skinIo, download, fonts, noEngine };
+  root.YoumoBrowser = { skinIo, bytesOf, download, fonts, noEngine };
 })(window);

@@ -46,7 +46,7 @@
       await painted();
       // its size first: a video is not read whole to be refused
       if (file.size > E.skinFormat().archiveBytes) throw new L.SkinError('TOO_BIG');
-      const made = await M.openSkin(E, L, new Uint8Array(await file.arrayBuffer()), file.name, B.skinIo);
+      const made = await M.openSkin(E, L, await B.bytesOf(file), file.name, B.skinIo);
       const note = made.notes[0];
       const { doc } = M.withMinApp(E, made.doc) || made;
       const wrong = M.saveProblems(E, L, FORMAT, doc).find((p) => p.level === 'error');
@@ -55,6 +55,7 @@
       shown = { file, doc, skin: made.skin };
       $('name').textContent = M.themeName(doc.xml);
       $('layouts').checked = false;
+      $('not-handed').hidden = true;
       $('layouts-row').hidden = !note.layouts.length;
       $('layouts-text').textContent = note.layouts.length ? M.skinLayoutsText(note.layouts) : '';
       $('left-out').hidden = !note.lines.length;
@@ -148,8 +149,12 @@
     B.download(name, bytes);
   });
   $('edit').addEventListener('click', async () => {
-    const kept = await M.handSkin(() => window.indexedDB, shown.file, $('layouts').checked);
-    location.href = kept ? '../#skin' : '../';
+    if (await M.handSkin(() => window.indexedDB, shown.file, $('layouts').checked)) {
+      location.href = '../#skin';
+      return;
+    }
+    $('not-handed').textContent = '这个浏览器没法把皮肤带到制作页，请先下载 .theme，再到制作页打开它。';
+    $('not-handed').hidden = false;
   });
   document.documentElement.dataset.ready = '';
 })();
