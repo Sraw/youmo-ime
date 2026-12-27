@@ -5576,6 +5576,7 @@ case("ST-561", needs="release:要 0.7.3 正式包和 uat-key-sounds.theme；发�
 case("ST-562", platforms="ios", needs="manual:iOS 恢复安卓上只拖了横屏底部边距的备份，看键盘底边")(lambda d: None)
 
 
+case("ST-735", needs="manual:网页的皮肤转换页；手机上选文件、导入 App 手工看，其余由 convert-smoke.mjs 查")(lambda d: None)
 case("ST-560", needs="manual:制作网页的两个标签；手机、电脑浏览器各看一遍，规则由 tabs-smoke.mjs 查")(lambda d: None)
 case("ST-576", platforms="android,harmony",
      needs="manual:照片背景和栏底色的接缝、换的时候闪不闪、宠物和长按菜单的位置，要人眼看")(lambda d: None)

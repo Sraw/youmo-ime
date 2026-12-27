@@ -5,6 +5,7 @@ use youmo_engine_web::skins::SkinPage;
 use youmo_engine_web::web::Web;
 use youmo_scene::built_in;
 use youmo_scene::engine::measure::FixedMeasurer;
+use youmo_zip::ZipWriter;
 
 /// A page whose old text is told by its length, late once it was asked `left` times.
 struct Page {
@@ -161,13 +162,38 @@ fn a_skins_files_are_told_by_name_and_a_containers_come_as_bytes() {
 }
 
 #[test]
-fn a_format_not_converted_is_told_by_name_and_a_folder_of_a_skin_found() {
+fn a_format_not_converted_is_told_by_name() {
     let names = |n: &[&str]| list(&n.iter().map(|n| text(n)).collect::<Vec<_>>());
     assert_eq!(ask("skinUnsupported", &[text("a.cskin"), names(&[])].concat()).0, r#""cang""#);
     assert_eq!(ask("skinUnsupported", &[text("a.ssf"), names(&[])].concat()).0, "null");
-    assert_eq!(ask("skinTaken", &names(&["me/phoneTheme.ini"])).0, "true");
-    assert_eq!(ask("skinTaken", &names(&["me/a.ssf"])).0, "false");
     assert!(ask("skinLimits", &[]).0.starts_with(r#"{"archiveBytes":67108864,"entries":5000,"#));
+}
+
+#[test]
+fn a_skins_file_is_unpacked_its_old_names_read_by_the_page() {
+    let zip = |name: &str| {
+        let mut z = ZipWriter::new(Vec::new());
+        z.deflated("a.txt", &b"hello"[..]).unwrap();
+        z.deflated(name, &b"x"[..]).unwrap();
+        z.finish().unwrap()
+    };
+    let unpack = |b: &[u8]| ask("skinUnpack", &[blob(b), text("x.zip")].concat());
+    let (json, bytes) = unpack(&zip("b"));
+    assert!(json.contains(r#""entries":[{"name":"a.txt","at":[0,5]},{"name":"b","at":[5,6]}]"#), "{json}");
+    assert_eq!(bytes, b"hellox");
+    // no UTF-8, and not said to be: the page's word for it, which has line breaks
+    let mut old = zip("zz");
+    for i in 0..old.len() - 4 {
+        match &old[i..i + 4] {
+            b"PK\x03\x04" => old[i + 7] &= !8,
+            b"PK\x01\x02" => old[i + 9] &= !8,
+            [b'z', b'z', ..] => old[i..i + 2].copy_from_slice(&[0xD6, 0xD0]),
+            _ => {}
+        }
+    }
+    let said = unpack(&old).0;
+    assert!(said.contains("UNSAFE_NAME") && said.contains("旧字2"), "{said}");
+    assert!(unpack(b"text").0.contains(r#""reason":"NOT_ZIP""#));
 }
 
 #[test]

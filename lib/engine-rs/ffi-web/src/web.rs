@@ -963,7 +963,7 @@ impl Web {
             "petSheet" => pet_sheet(a),
             "skinLimits" => skins::limits(),
             "skinUnsupported" => skins::unsupported(a),
-            "skinTaken" => skins::taken(a),
+            "skinUnpack" => return Ok(skins::unpack(a, skin)),
             "skinOpen" => return Ok(skins::open(a, skin)),
             "convertSkin" => return Ok(skins::convert(a, skin, sources())),
             "skinResized" => return skins::resized(a),

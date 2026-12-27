@@ -1,0 +1,49 @@
+/* the skins' page (convert/), over the maker's style.css: one column on a phone, the previews beside the rest on a computer */
+:root { --pages: 0px; }
+html, body { height: auto; }
+body { display: block; min-height: 100vh; }
+#head { display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#head h1 { margin: 0; font-size: 16px; }
+#head a { display: flex; align-items: center; min-height: 40px; color: var(--accent); }
+main { max-width: 1120px; margin: 0 auto; padding: 16px 16px max(32px, env(safe-area-inset-bottom)); }
+main p { margin: 0; }
+#pick { display: flex; flex-direction: column; gap: 10px; }
+#drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 168px; padding: 16px; background: var(--panel); border: 2px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#drop b { padding: 10px 22px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 15px; }
+#drop span { color: var(--muted); font-size: 13px; }
+#drop:hover, .dragging #drop { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+#skin-input:focus-visible ~ *, #pick:has(#skin-input:focus-visible) #drop { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a skin converted or refused: the next one is asked for in a line */
+.used #drop { flex-direction: row; gap: 12px; min-height: 0; padding: 10px; }
+.used #drop b { background: var(--soft); color: var(--ink); }
+@media (pointer: coarse) { .on-computer { display: none; } }
+#busy, #refused { margin-top: 16px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+#busy { display: flex; align-items: center; gap: 10px; }
+#busy[hidden] { display: none; }
+/* a transform alone: it turns on while the conversion holds the page's thread */
+#busy i { width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: turn .9s linear infinite; will-change: transform; }
+@keyframes turn { to { transform: rotate(1turn); } }
+#refused { border-left: 4px solid var(--err); overflow-wrap: anywhere; }
+#done { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+#done[hidden] { display: none; }
+#made { display: flex; flex-direction: column; gap: 10px; }
+#name { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.check[hidden] { display: none; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts button { flex: 1 1 auto; min-height: 44px; }
+#shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; transition: opacity .15s; }
+#shots.stale { opacity: .45; }
+#shots figure { margin: 0; }
+#shots canvas { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+#shots figcaption { padding-top: 4px; color: var(--muted); font-size: 12px; text-align: center; }
+#left-out { font-size: 13px; }
+#left-out ul { margin: 6px 0 0; padding-left: 18px; }
+#left-out li { padding: 2px 0; }
+@media (min-width: 900px) {
+  main { padding: 24px 24px 40px; }
+  #done { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 28px; margin-top: 24px; }
+  #shots { grid-column: 2; grid-row: 1 / 3; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #shots.single { grid-template-columns: minmax(0, 480px); }
+}
+@media (prefers-reduced-motion: reduce) { #busy i { animation-duration: 3s; } #shots { transition: none; } }

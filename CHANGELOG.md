@@ -33,6 +33,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **网页上的 [皮肤转换](https://sraw.github.io/youmo-ime/theme-maker/convert/)**：选一个别的输入法的皮肤（百度、搜狗手机版、讯飞、QQ、FlorisBoard、同文），就转成幽默输入法的主题：看浅色、深色的预览和没转过来的部分，下载 `.theme`，或者去制作页接着改。文件只在浏览器里转换，不会上传。
 - **编码行选「输入框里（实验性）」时，也能点一个音节单独改**：点框里带下划线的拼音，点到的音节标出来，候选换成它的字，选一个只改这一个音节，和点键盘上方的编码行一样；标着的时候键盘上方也显示这行编码。鸿蒙以前点框里的拼音，拼音会全部清掉；安卓上框里的拼音以前没有下划线，点到中间以后再点末尾光标也不动，都修好了。安卓、鸿蒙；iPhone 没有「输入框里」。
 - **搜狗的自制皮肤和只换壁纸的皮肤能导入了**（`.ssf`）：按键样子、壁纸、字色转过来，键位用 App 自己的。照讯飞规范自己做的 `.it`、QQ 输入法的 `.qisx`、主题放在子文件夹里的 GitHub 仓库也能导入。网页制作页一样。
 - **手机横屏分体时，九键旁边也有数字侧区了**：以前只有展开的折叠屏和平板有，手机上空着。跟着 **宽屏时窄键盘旁边** 走，不想要就选「空着」，也可以选「两侧符号栏」；14 键、18 键、笔画、注音九键一样。放不下时照旧空着。安卓、鸿蒙。
@@ -145,7 +146,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **导入的皮肤更像原来的样子**：百度画成图片的字母不再撑满整个键；中/英键、逗号句号键和搜狗单独画了的键用它自己的样子；百度盖满键盘的那张图不再丢掉；按键图标和原来一样大；同文首选候选的底色、FlorisBoard 单独写的退格、符号键转过来；和底色混在一起看不清的字换成看得清的。
 - 有几类皮肤原来导入不了，或导入后主题不能用：圆角太大、字体文件是坏的、名字全是看不见的字符、图片名大小写不一致。现在能导入，少了的写在「以下没有转过来」里。同文的键盘没有退格或回车时不再当键位导入。
 - 导入很大的皮肤时内存占得少了；鸿蒙、iPhone 上导入到一半离开主题页，转换会停下，不留下东西。
-- 鸿蒙、iPhone：有些百度皮肤为了防解包改乱了压缩包的标记，以前导入不了，现在能导入。真正加密的仍然导入不了，会说明原因。
+- 鸿蒙、iPhone 和网页制作页：有些百度皮肤为了防解包改乱了压缩包的标记，以前导入不了，现在能导入。真正加密的仍然导入不了，会说明原因。
 - 鸿蒙：导入加密的搜狗皮肤时，说明可以先在网页的主题制作页里转。元书的 `.hskin` 说的是暂不支持，不再说没找到键盘。
 - 网页制作页：主题带背景图时，预览里「工具栏」那一条也画出背景图，不再是一块纯色。
 - 网页制作页：用输入法打字、还没选字时页面正好重画，打到一半的拼音不再留在字前面。
@@ -315,6 +316,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **[Skin converter](https://sraw.github.io/youmo-ime/theme-maker/convert/) on the web**: choose another keyboard's skin (Baidu, Sogou for phones, iFlytek, QQ, FlorisBoard, Trime) and it becomes a theme of this one: a preview by day and by night, what could not be converted, the `.theme` to download, or on to the theme maker with it. The file stays in the browser; nothing is uploaded.
 - **Sogou's self-made skins and those that only change the wallpaper import** (`.ssf`): their keys' looks, wallpaper and text colours, on the app's own layouts. So do an iFlytek `.it` made from its published template, QQ's `.qisx`, and a GitHub repository with its theme in a subfolder. The web maker too.
 - **The number area beside the nine keys on a phone turned too**: with the split style, only an unfolded foldable or a tablet had it and a phone's other side stayed empty. It follows **宽屏时窄键盘旁边** (**空着** leaves it empty, **两侧符号栏** puts symbol columns either side); the 14 and 18 keys, strokes and zhuyin nine keys too. Where there is no room it stays empty. Android, HarmonyOS.
 - **Each keyboard its own style, normal or split**: **外观 → 大小与样式** has a new page, **每个键盘单独设置**: the 26 keys, the nine, 14 and 18 keys, 乱序17, strokes, zhuyin, zhuyin nine keys and the letter layouts you imported, each upright and turned: follow the general setting, normal or split. With normal in general and split for the nine keys turned, the nine keys have the number area beside them and the 26 keys still fill the width. What you leave alone follows the general setting, as before. Android, HarmonyOS.
@@ -397,7 +399,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Imported skins look more like themselves**: Baidu's letters drawn as pictures no longer fill the key; the 中/英 key, comma and period and Sogou's keys with a picture of their own keep it; a Baidu picture laid over the whole keyboard is no longer dropped; key icons keep their size; Trime's ground under the first candidate and FlorisBoard's own ⌫ and symbols keys come over; words the colour of their ground are made readable.
 - Skins that did not import, or whose theme was refused, do now: corners too large, a broken font file, a name of invisible characters, pictures named in another case; what is missing is listed. A Trime keyboard without ⌫ or ⏎ is no longer imported as a layout.
 - Importing a large skin takes less memory; on HarmonyOS and iPhone, leaving the theme page half-way stops the conversion and leaves nothing behind.
-- HarmonyOS, iPhone: some Baidu skins protected against unpacking, with the marks of their ZIP spoiled, could not be imported; now they can. Truly encrypted ones are still refused, with the reason.
+- HarmonyOS, iPhone and the web maker: some Baidu skins protected against unpacking, with the marks of their ZIP spoiled, could not be imported; now they can. Truly encrypted ones are still refused, with the reason.
 - HarmonyOS: an encrypted Sogou skin's refusal says it can be converted on the web page first. A 元书 `.hskin` is said to be unsupported, not without a keyboard.
 - Web maker: with a background picture, the preview's toolbar shows it too instead of a plain colour.
 - Web maker: when the form is redrawn while an input method is still composing, the letters typed so far no longer stay in front of the word.

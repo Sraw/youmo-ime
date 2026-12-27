@@ -20,6 +20,7 @@
   const M = window.YoumoMaker;
   const D = window.YoumoDrawn;
   const T = window.YoumoTabs;
+  const B = window.YoumoBrowser;
   const F = window.YoumoForm;
   const PANELS = window.YoumoPanels || [];
   const json = (id) => JSON.parse(document.getElementById(id).textContent);
@@ -954,35 +955,6 @@
     if (f) await openBytes(f);
   }
 
-  // the browser's image codec for a skin's pictures, null where it has none; a 2D canvas keeps premultiplied pixels, so a
-  // nearly transparent one's colour is rounded where the app's decoder keeps it exact
-  const skinIo = typeof DecompressionStream === 'function' && typeof OffscreenCanvas === 'function' && globalThis.crypto && crypto.subtle ? {
-    async decode(bytes) {
-      const bmp = await createImageBitmap(new Blob([bytes]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-      try {
-        const g = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d', { willReadFrequently: true });
-        g.drawImage(bmp, 0, 0);
-        const d = g.getImageData(0, 0, bmp.width, bmp.height);
-        return { width: d.width, height: d.height, data: d.data };
-      } finally {
-        bmp.close();
-      }
-    },
-    async fontReads(bytes) {
-      try {
-        await new FontFace('skin-font', bytes).load();
-        return true;
-      } catch (e) {
-        return false;
-      }
-    },
-    async png(img) {
-      const c = new OffscreenCanvas(img.width, img.height);
-      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.rgba), img.width, img.height), 0, 0);
-      return new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
-    },
-  } : null;
-
   let skin = null; // the skin opened last: its layouts added or taken out by the banner's check box
   let skinClosed = false;
   // the documents of that skin's conversion and the edits of them, undone and redone alike: the banner is theirs alone
@@ -1012,7 +984,7 @@
     for (const d of document.querySelectorAll('dialog[open]')) if (d.id !== 'busy') d.close();
     const slow = setTimeout(() => $('busy').showModal(), 2000);
     try {
-      const { doc, notes, skin: converted } = await M.open(E, L, FORMAT, new Uint8Array(await f.arrayBuffer()), f.name, skinIo);
+      const { doc, notes, skin: converted } = await M.open(E, L, FORMAT, new Uint8Array(await f.arrayBuffer()), f.name, B.skinIo);
       skin = converted || null;
       fromSkin = new WeakSet();
       if (skin) fromSkin.add(doc);
@@ -1479,14 +1451,7 @@
       if (answer !== 'save') return;
     }
     const { name, bytes } = M.save(L, d);
-    const a = document.createElement('a');
-    // a browser adds no .zip to a name it takes for a zip
-    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    B.download(name, bytes);
     showSaved(name, d);
   }
 
@@ -1825,17 +1790,24 @@
   let starting = false;
   let drops = 0;
   let unread = false; // the draft could not be read: none is kept
+  let handed = null; // the skins' page's file, opened once the draft is asked about
+  async function openHanded() {
+    if (!handed) return;
+    await openBytes(handed.file);
+    if (!skin) $('new-panel').showModal();
+    else if (handed.layouts) api.apply((d) => M.skinLayouts(d, skin, true));
+  }
   async function start() {
     if (!E) {
-      // a browser too old to read the engine's script leaves no 'youmo-engine' either
-      document.body.textContent = !globalThis['youmo-engine-left-out']
-        ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
-        : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
+      document.body.textContent = B.noEngine();
       return;
     }
-    // where they do not load, the fallback font: measured the same, a little off from the phone's
-    fontsLoaded = Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')])).catch(() => null);
+    fontsLoaded = B.fonts();
     wire();
+    if (location.hash === '#skin') {
+      window.history.replaceState(null, '', location.pathname + location.search);
+      handed = await M.handedSkin(() => window.indexedDB);
+    }
     await fontsLoaded;
     let kept = null;
     try {
@@ -1915,10 +1887,10 @@
     fillEnvForm();
     const first = M.fromBuiltin(E, 'material');
     set(M.doc(M.withName(first.xml, NEW_NAME)), { fresh: true });
-    $('new-panel').showModal();
+    if (!handed) $('new-panel').showModal();
     if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
   starting = true;
-  start().finally(() => { starting = false; });
+  start().finally(() => { starting = false; }).then(openHanded);
 })();
