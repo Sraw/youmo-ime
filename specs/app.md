@@ -2962,8 +2962,9 @@ with the same code (`YoumoEngine.skinOpen`, `convertSkin`; docs/theme-maker.md).
 
 Some Baidu skins went through tools against unpacking: their files are plain, the ZIP's fields are spoiled, and Baidu's
 own reader takes them. Rust's reader (`youmo-themes`, `skins.rs`: HarmonyOS, iPhone) takes them too; `SkinZip` (Android,
-the web page) does not yet. Its rules: the end record's counts and directory length are not used, the directory is
-walked by its signatures; a size or offset of 0xFFFFFFFF comes from the ZIP64 field, a size else from the local header,
+the web page) does not yet. Its rules: the directory is walked by its signatures, not by the end record's counts and
+length; where these are wrong and the directory leaves a file out, the local headers are scanned (where they are right,
+it was deleted); a streamed local header's 0 is no size; a size or offset of 0xFFFFFFFF comes from the ZIP64 field, a size else from the local header,
 and without an offset the local headers are scanned; there the descriptor bit is not trusted, what follows the data
 decides; an entry marked encrypted is plain only if it reads to its last byte with the size and CRC-32 a header gives,
 else it is refused as encrypted (no encryption is broken, no password asked). The limits hold on every one of these ways,

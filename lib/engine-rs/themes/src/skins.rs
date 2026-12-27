@@ -7,6 +7,7 @@ use crate::{Codec, names};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
 use std::cell::Cell;
+use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 use std::rc::Rc;
@@ -184,11 +185,11 @@ const UTF8: u16 = 0x800;
 const ELSEWHERE: u32 = u32::MAX;
 
 fn u16_(b: &[u8], at: usize) -> u16 {
-    b.get(at..at + 2).map_or(0, |x| u16::from_le_bytes([x[0], x[1]]))
+    at.checked_add(2).and_then(|end| b.get(at..end)).map_or(0, |x| u16::from_le_bytes([x[0], x[1]]))
 }
 
 fn u32_(b: &[u8], at: usize) -> u32 {
-    b.get(at..at + 4).map_or(0, |x| u32::from_le_bytes([x[0], x[1], x[2], x[3]]))
+    at.checked_add(4).and_then(|end| b.get(at..end)).map_or(0, |x| u32::from_le_bytes([x[0], x[1], x[2], x[3]]))
 }
 
 // `inflated`: a local scan's entry whose size comes after its data, inflated already to find where it ends
@@ -257,12 +258,36 @@ fn unzip(b: &[u8], budget: i64) -> R<Entries> {
     if out.is_empty() { fail(Reason::NotZip, "") } else { Ok(out) }
 }
 
-// none where there is none to read, or one whose entries' places are not known. The end's count is not trusted
+/// The packed size of the entry whose data is at `data`, by its local header's `packed`; none where that is not to be
+/// believed.
+fn known(b: &[u8], data: usize, packed: Option<usize>, flags: u16, method: u16, name: &str) -> Option<usize> {
+    let (flagged, marked) = (flags & DESCRIPTOR != 0, flags & ENCRYPTED != 0);
+    let after = |n| past_descriptor(b, data + n, flagged);
+    // a 0 no header follows: true of a last entry with other bytes behind it, not where more of the ZIP comes
+    let last = || {
+        let part = |w: &[u8]| matches!(u32_(w, 0), LOCAL | CENTRAL | END | DESCRIPTOR_SIG);
+        !flagged && !marked && !b[data..].windows(4).any(part)
+    };
+    packed.filter(|&n| match n {
+        _ if n > b.len() - data => false,
+        0 if name.ends_with('/') => after(0).is_some() || last(),
+        // no deflated stream is empty; a stored one's 0 may stand for a size not told
+        0 if method == 8 => false,
+        0 if flagged => after(0).is_some_and(|q| q > data),
+        0 => after(0).is_some() || last(),
+        _ => !flagged || after(n).is_some(),
+    })
+}
+
+// none where there is none to read, or one whose entries' places are not known, or that leaves files out. The end's
+// count is not trusted
 fn central(b: &[u8]) -> R<Option<Vec<Packed>>> {
     let Some(last) = b.len().checked_sub(22) else { return Ok(None) };
     let Some(end) = (last.saturating_sub(0xFFFF)..=last).rev().find(|&i| u32_(b, i) == END) else { return Ok(None) };
     let (count, mut p) = (usize::from(u16_(b, end + 10)), u32_(b, end + 16) as usize);
     let mut out = Vec::new();
+    let from = p;
+    let mut starts = HashSet::new();
     let mut read = 0;
     while p < end && u32_(b, p) == CENTRAL {
         if out.len() as i32 >= limits::MAX_ENTRIES {
@@ -277,21 +302,36 @@ fn central(b: &[u8]) -> R<Option<Vec<Packed>>> {
         let [size, packed, at] = fields([24, 20, 42].map(|o| u32_(b, p + o)), wide);
         let Some(at) = at.filter(|&at| at < b.len() && u32_(b, at) == LOCAL) else { return Ok(None) };
         let (data, local_packed, sum) = local(b, at);
-        let Some(packed) = packed.or(local_packed) else { return Ok(None) };
-        if b.len().checked_sub(data).is_none_or(|rest| packed > rest) {
-            return Ok(None);
-        }
+        let Some(rest) = b.len().checked_sub(data) else { return Ok(None) };
+        let crc = u32_(b, p + 16);
+        let by_local = || {
+            let empty = name.ends_with('/') || (crc == 0 && size.unwrap_or(0) == 0);
+            known(b, data, local_packed, flags | u16_(b, at + 6), method, &name).filter(|&n| n > 0 || empty)
+        };
+        let Some(packed) = packed.or_else(by_local).filter(|&n| n <= rest) else { return Ok(None) };
         // entries may share their data: not read over and over
         read += packed as i64;
         if read > limits::MAX_ARCHIVE_BYTES {
             return fail(Reason::UnpackedTooBig, &name);
         }
-        let sums = vec![(size, u32_(b, p + 16)), sum];
+        let sums = vec![(size, crc), sum];
         out.push(Packed { name, flags, method, data, packed, inflated: None, sums });
+        starts.insert(at);
         p = next;
     }
     let whole = p == end || out.len() == count || u32_(b, p) == END64;
+    // where the end is right about it, what it leaves out was deleted
+    let right = [u16_(b, end + 8), u16_(b, end + 10)].iter().all(|&n| usize::from(n) == out.len())
+        && u32_(b, end + 12) as usize == p.saturating_sub(from);
+    let whole = whole && (right || !leaves_out(b, &out, &starts, count));
     Ok((whole && !out.is_empty()).then_some(out))
+}
+
+/// Whether the file has an entry that is none of `listed`, at `starts`: first of all, or after one of them.
+fn leaves_out(b: &[u8], listed: &[Packed], starts: &HashSet<usize>, count: usize) -> bool {
+    let first = if u32_(b, 0) == LOCAL { !starts.contains(&0) } else { count > listed.len() };
+    let next = |e: &Packed| past_descriptor(b, e.data + e.packed, e.flags & DESCRIPTOR != 0);
+    first || listed.iter().filter_map(next).any(|p| u32_(b, p) == LOCAL && !starts.contains(&p))
 }
 
 /// Past the descriptor an entry's data may have at `p`, whatever its flag (`flagged`) says: where a header or the end
@@ -321,18 +361,7 @@ fn scan(b: &[u8], budget: i64) -> R<Vec<Packed>> {
             return fail(Reason::NotZip, "");
         }
         let name = name(&b[p + 30..p + 30 + usize::from(u16_(b, p + 26))], flags)?;
-        let known = packed.filter(|&n| {
-            let after = |n| past_descriptor(b, data + n, flagged);
-            match n {
-                _ if n > b.len() - data => false,
-                // no deflated stream is empty; a stored one's 0 may stand for a size not told
-                0 if method == 8 => false,
-                0 if marked && !flagged => after(0).is_some(),
-                0 if flagged => name.ends_with('/') || after(0).is_some_and(|q| q > data),
-                _ => !flagged || after(n).is_some(),
-            }
-        });
-        let (packed, inflated) = match known {
+        let (packed, inflated) = match known(b, data, packed, flags, method, &name) {
             Some(n) => (n, None),
             // a deflated stream ends itself, a stored one cannot be found
             None if method != 8 => return fail(Reason::NotZip, ""),
@@ -364,11 +393,14 @@ fn told(b: &[u8], end: usize, used: usize, sum: (Option<usize>, u32), bytes: &[u
     let at = if u32_(b, end) == DESCRIPTOR_SIG { end + 4 } else { end };
     let descriptor =
         u32_(b, at + 4) as usize == used && proven(&[(Some(u32_(b, at + 8) as usize), u32_(b, at))], bytes);
-    descriptor || (sum.1 != 0 && proven(&[sum], bytes))
+    // a size not given: where the stream ends the entry has to end too
+    let ends = sum.0.is_some() || past_descriptor(b, end, false).is_some();
+    descriptor || (sum.1 != 0 && ends && proven(&[sum], bytes))
 }
 
+// a size not given is none to differ from
 fn proven(sums: &[(Option<usize>, u32)], bytes: &[u8]) -> bool {
-    sums.iter().any(|&(size, sum)| size == Some(bytes.len()) && sum == crc32(bytes))
+    sums.iter().any(|&(size, sum)| size.is_none_or(|n| n == bytes.len()) && sum == crc32(bytes))
 }
 
 fn unpack(b: &[u8], e: &Packed, left: i64) -> R<Vec<u8>> {
@@ -384,9 +416,14 @@ fn unpack(b: &[u8], e: &Packed, left: i64) -> R<Vec<u8>> {
     if e.flags & ENCRYPTED == 0 {
         return Ok(read?.0);
     }
+    // zeros everywhere are also what a header says that tells no size
+    let empty = || {
+        let zeros = e.sums.iter().all(|&(size, crc)| size.unwrap_or(0) == 0 && crc == 0);
+        zeros && past_descriptor(b, e.data, e.flags & DESCRIPTOR != 0).is_some()
+    };
     // only marked so, against unpacking, if it reads as plain to its last byte
     match read {
-        Ok((bytes, used)) if used == e.packed && proven(&e.sums, &bytes) => Ok(bytes),
+        Ok((bytes, used)) if used == e.packed && proven(&e.sums, &bytes) && (e.packed > 0 || empty()) => Ok(bytes),
         _ => fail(Reason::Encrypted, &e.name),
     }
 }
@@ -525,6 +562,9 @@ mod tests {
         // the directory's sizes and offset 0xFFFFFFFF; with a ZIP64 field that holds them
         elsewhere: bool,
         wide: bool,
+        // the directory's sizes alone 0xFFFFFFFF, its offset right; the local header's sizes so
+        no_sizes: bool,
+        local_no_sizes: bool,
         // ZipCrypto's work: 12 bytes before the data, none of it plain
         encrypted: bool,
     }
@@ -551,7 +591,11 @@ mod tests {
                 b.extend((name.len() as u16).to_le_bytes());
             };
             b.extend(LOCAL.to_le_bytes());
-            let sums = if o.streamed { [0; 3] } else { [crc, packed, size] };
+            let sums = match o {
+                Odd { streamed: true, .. } => [0; 3],
+                Odd { local_no_sizes: true, .. } => [crc, ELSEWHERE, ELSEWHERE],
+                _ => [crc, packed, size],
+            };
             put(&mut b, &[20, flags(o.marked.0), method, 0, 0], sums);
             b.extend([0, 0]);
             b.extend(name.as_bytes());
@@ -561,7 +605,11 @@ mod tests {
                 sig.into_iter().chain([crc, packed, size]).for_each(|x| b.extend(x.to_le_bytes()));
             }
             dir.extend(CENTRAL.to_le_bytes());
-            let [p, s, offset] = if o.elsewhere { [ELSEWHERE; 3] } else { [packed, size, at] };
+            let [p, s, offset] = match o {
+                Odd { elsewhere: true, .. } => [ELSEWHERE; 3],
+                Odd { no_sizes: true, .. } => [ELSEWHERE, ELSEWHERE, at],
+                _ => [packed, size, at],
+            };
             put(&mut dir, &[20, 20, flags(o.marked.1), method, 0, 0], [crc, p, s]);
             dir.extend((if o.wide { 32u16 } else { 0 }).to_le_bytes());
             dir.extend([0; 10]);
@@ -760,6 +808,89 @@ mod tests {
             // and not even a local header first
             b[0] = 0;
             assert_eq!(reason(entries(&b, "x.bds")), Reason::NotZip);
+        }
+    }
+
+    #[test]
+    fn a_streamed_local_headers_zeros_are_no_size() {
+        let marks = [(false, false), (false, true), (true, true)];
+        for (marked, flagged, signed) in
+            marks.iter().flat_map(|&m| [(m, true, true), (m, true, false), (m, false, true)])
+        {
+            let o = Odd { marked, flagged, descriptor: Some(signed), streamed: true, no_sizes: true, ..Odd::default() };
+            reads(&both(&o, false, None), &format!("{marked:?} {flagged} {signed}"));
+            let stored = odd(&[("port/a.ini", TEXT, Odd { stored: true, ..o.clone() }), ("b.png", &[9; 300], o)], None);
+            assert_eq!(reason(entries(&stored, "x.bds")), Reason::NotZip, "{marked:?} {flagged} {signed}");
+        }
+        // the directory's sums zeroed too: an encrypted file does not come out empty, a file that is empty does
+        let o = Odd { marked: (true, true), stored: true, streamed: true, ..Odd::default() };
+        let mut b = odd(&[("a.ini", TEXT, Odd { encrypted: true, ..o.clone() })], None);
+        let dir = b.windows(4).position(|w| w == CENTRAL.to_le_bytes()).unwrap();
+        b[dir + 16..dir + 28].fill(0);
+        assert_eq!(reason(entries(&b, "x.bds")), Reason::Encrypted);
+        let e = entries(&odd(&[("a.ini", b"", o.clone()), ("b", b"", o)], None), "x.bds").unwrap();
+        assert_eq!((e.get("a.ini"), e.get("b")), (Some(&b""[..]), Some(&b""[..])));
+    }
+
+    #[test]
+    fn files_the_directory_leaves_out_are_found() {
+        for end in [None, Some((0, 0, 0)), Some((9, 9, 9))] {
+            let good = both(&Odd::default(), false, end);
+            let dir = good.windows(4).position(|w| w == CENTRAL.to_le_bytes()).unwrap();
+            let second = dir + 46 + "port/a.ini".len();
+            let mut skipped = good.clone();
+            let at = good.len() - 6;
+            skipped[at..at + 4].copy_from_slice(&(second as u32).to_le_bytes());
+            reads(&skipped, "the first record passed over");
+            let mut covered = good.clone();
+            covered[dir + 32..dir + 34].copy_from_slice(&((good.len() - 22 - second) as u16).to_le_bytes());
+            reads(&covered, "the second in the first one's comment");
+        }
+        // the lying count happens to be that of the records left
+        let mut lying = both(&Odd::default(), false, Some((2, 1, 112)));
+        let dir = lying.windows(4).position(|w| w == CENTRAL.to_le_bytes()).unwrap();
+        lying[dir + 32] = 46 + 5;
+        reads(&lying, "one record, as one of the counts says");
+        // what a tool deleted from the directory, its end right, stays so
+        let mut deleted = both(&Odd::default(), false, None);
+        let dir = deleted.windows(4).position(|w| w == CENTRAL.to_le_bytes()).unwrap();
+        deleted.drain(dir..dir + 56);
+        let end = deleted.len() - 22;
+        deleted[end + 8..end + 16].copy_from_slice(&[1, 0, 1, 0, 46 + 5, 0, 0, 0]);
+        assert_eq!(entries(&deleted, "x.bds").unwrap().names().collect::<Vec<_>>(), ["b.png"]);
+    }
+
+    #[test]
+    fn a_folder_said_to_be_deflated_is_passed_over() {
+        for (flagged, descriptor) in [(false, None), (true, None), (true, Some(true)), (true, Some(false))] {
+            let o = Odd { elsewhere: true, ..Odd::default() };
+            let folder = Odd { stored: true, flagged, descriptor, ..o.clone() };
+            let files: [(&str, &[u8], Odd); 3] =
+                [("port/", b"", folder), ("port/a.ini", TEXT, o.clone()), ("b.png", &[9; 300], o)];
+            let mut b = odd(&files, None);
+            b[8] = 8;
+            reads(&b, &format!("{flagged} {descriptor:?}"));
+        }
+    }
+
+    #[test]
+    fn an_offset_past_every_index_is_read_as_nothing() {
+        for at in [usize::MAX, usize::MAX - 1, usize::MAX - 3] {
+            assert_eq!((u16_(b"PK", at), u32_(b"PK", at)), (0, 0));
+        }
+        let mut b = both(&Odd::default(), false, None);
+        let at = b.len() - 6;
+        b[at..at + 4].fill(0xFF);
+        reads(&b, "by the local headers");
+    }
+
+    #[test]
+    fn one_whose_size_no_header_gives_is_proven_by_its_crc() {
+        for (elsewhere, no_sizes) in [(true, false), (false, true)] {
+            let o = Odd { marked: (true, true), elsewhere, no_sizes, local_no_sizes: true, ..Odd::default() };
+            reads(&both(&o, false, None), "plain");
+            let b = both(&Odd { encrypted: true, ..o }, false, None);
+            assert_eq!(reason(entries(&b, "x.bds")), Reason::Encrypted);
         }
     }
 }
