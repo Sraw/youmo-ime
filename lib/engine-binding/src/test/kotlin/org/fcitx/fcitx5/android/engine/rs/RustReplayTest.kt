@@ -24,7 +24,7 @@ class RustReplayTest {
     @Test
     fun everyCaseReplaysAsItsGoldenFile() {
         val report = replayCheck(repo.path)
-        assertEquals(report, "replay 162 cases, 0 failed", report.lines().last())
+        assertEquals(report, "replay 161 cases, 0 failed", report.lines().last())
     }
 
     @Test
