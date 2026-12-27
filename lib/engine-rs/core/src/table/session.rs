@@ -4,7 +4,7 @@
 use super::dictionary::TableDictionary;
 use super::grouped::{Search, Taps};
 use super::language::TableLanguage;
-use super::look_up::{Looked, PinyinLookUp};
+use super::look_up::{LookUpSession, Looked, PinyinLookUp};
 use super::merged::Item;
 use super::options::TableOptions;
 use super::ranking::{Env, Ranking};
@@ -45,7 +45,7 @@ const SPACE_PICK_AFTER_MS: i64 = 300;
 /// engine's, kept across sessions), and what reading a tap as a neighbour key costs.
 pub struct TableParts<'d> {
     pub options: TableOptions,
-    pub pinyin: Option<Box<dyn Session + 'd>>,
+    pub pinyin: Option<Box<dyn LookUpSession + 'd>>,
     /// The table's, shared by its sessions.
     pub saved: Rc<SavedPhrases<'d>>,
     pub shared: Rc<dyn SharedWords + 'd>,

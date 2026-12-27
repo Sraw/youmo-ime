@@ -9,7 +9,7 @@ use super::filter::{CandidateSource, StrokeFilter, StrokeMode, TONES};
 use crate::learn::Commit;
 use crate::pinyin::NineKeyLetters;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, HandedBack, Offers, Pager, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, Offers, Pager, Session, Snapshot, Why};
 use crate::text::{Text, u16s};
 use std::rc::Rc;
 
@@ -765,10 +765,6 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
 
     fn rank_after(&mut self, before: &[u16]) {
         self.session.rank_after(before);
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        self.session.hand_back()
     }
 }
 

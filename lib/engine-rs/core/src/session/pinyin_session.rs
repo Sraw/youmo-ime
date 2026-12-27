@@ -15,8 +15,7 @@ use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, s
 use super::predictions::{ModelWords, Parts, Predictions};
 use super::stood::Stood;
 use super::{
-    Action, BlockScope, ById, Cand, Choice, Clock, Context, HandedBack, Offer, Offers, Pager, Session, Snapshot, Why,
-    offer_rules,
+    Action, BlockScope, ById, Cand, Choice, Clock, Context, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
@@ -34,6 +33,7 @@ use crate::pinyin::{
 };
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
+use crate::table::{HandedBack, LookUpSession};
 use crate::text::{Text, code_point_count, is_letter, lossy, u16s, without_last};
 use crate::user::{Entry, HabitCounts, LearningUse, UserModel, UserScorer};
 use crate::util::LinkedMap;
@@ -2456,7 +2456,9 @@ impl Session for PinyinSession<'_> {
     fn piece_held(&self) -> Option<usize> {
         self.held.as_ref().filter(|h| h.mark.is_none()).map(|_| self.pieces.len())
     }
+}
 
+impl LookUpSession for PinyinSession<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.put_back_read();
         self.sync();

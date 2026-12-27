@@ -277,27 +277,10 @@ pub trait Session {
     fn tapped(&mut self, s: Snapshot) -> Snapshot {
         s
     }
-
-    /// `handBack`: what is typed ended with nothing learned of what was not picked.
-    fn hand_back(&mut self) -> HandedBack {
-        let was = self.learning();
-        self.set_learning(false);
-        let keys = self.apply(&Action::CommitRaw).commit;
-        self.set_learning(was);
-        HandedBack { picked: Text::new(), record: None, keys }
-    }
 }
 
 /// `Session.ERASED`: what the app typed for a Backspace it did itself.
 pub const ERASED: u16 = 0x08;
-
-/// `HandedBack`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct HandedBack {
-    pub picked: Text,
-    pub record: Option<Commit>,
-    pub keys: Text,
-}
 
 /// `Offer`: what a long press may offer, by its bit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

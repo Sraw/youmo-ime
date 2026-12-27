@@ -6,7 +6,7 @@
 use super::{Strokes, TextTo};
 use crate::learn::Commit;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offer, Offers, Pager, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, Context, Offer, Offers, Pager, Session, Snapshot, Why};
 use crate::text::{Text, u16s};
 use std::collections::HashSet;
 
@@ -442,19 +442,5 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
 
     fn rank_after(&mut self, before: &[u16]) {
         self.pinyin.rank_after(before);
-    }
-
-    // a lookup's keys as typed; else pinyin's, after which the key starts a lookup again
-    fn hand_back(&mut self) -> HandedBack {
-        if self.looking {
-            let was = self.learning();
-            self.set_learning(false);
-            let keys = self.apply(&Action::CommitRaw).commit;
-            self.set_learning(was);
-            return HandedBack { picked: Text::new(), record: None, keys };
-        }
-        let h = self.pinyin.hand_back();
-        self.idle = true;
-        h
     }
 }

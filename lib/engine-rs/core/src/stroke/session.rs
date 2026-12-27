@@ -21,8 +21,8 @@ use crate::session::table_habit_order::{self, Ranks};
 use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, FieldJournal, HandedBack, Offer, Offers, Pager, Session, Snapshot, UserSide,
-    Why, offer_rules,
+    Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
+    offer_rules,
 };
 use crate::table::OfWord;
 use crate::text::{Text, code_point_count, lossy, u16s};
@@ -519,7 +519,7 @@ impl<'d> StrokeSession<'d> {
         }
         self.put_back();
         let shown = self.shown_pattern();
-        let (picked, _) = self.put_pieces(false);
+        let picked = self.put_pieces(false);
         self.clear();
         // text of its own in the field, or deleting it would take back the word before
         let learning = self.learning;
@@ -529,12 +529,12 @@ impl<'d> StrokeSession<'d> {
     }
 
     // the pieces, [alone] in their commit a short word as pinyin's
-    fn put_pieces(&mut self, alone: bool) -> (Text, Option<Commit>) {
+    fn put_pieces(&mut self, alone: bool) -> Text {
         let learned = self.picks_learned();
         let before = self.predicting(|pr, p| pr.word_before(p));
         let (picked, mut rows, chosen) = self.pieces_wrote();
         if picked.is_empty() {
-            return (picked, None);
+            return picked;
         }
         // as put has it: a short one alone counts towards the user's, a longer one chosen is the user's whatever follows
         let short = code_point_count(&picked) <= MAX_FORMED;
@@ -546,8 +546,8 @@ impl<'d> StrokeSession<'d> {
         let commit = if learned { self.learned(rows) } else { None };
         let learning = self.learning;
         self.written_by = commit.as_ref().map(|c| c.seq);
-        self.record(|j, r| j.committed(r, &picked, commit.clone(), learning, None));
-        (picked, commit)
+        self.record(|j, r| j.committed(r, &picked, commit, learning, None));
+        picked
     }
 
     // one picked in private: nothing of the commit is learned, as pinyin has it
@@ -867,7 +867,7 @@ impl<'d> StrokeSession<'d> {
                 self.update();
             }
             if self.composing() && self.found.is_empty() {
-                let (picked, _) = self.put_pieces(true);
+                let picked = self.put_pieces(true);
                 self.clear();
                 return self.snapshot(picked, true);
             }
@@ -1503,14 +1503,6 @@ impl Session for StrokeSession<'_> {
 
     fn piece_held(&self) -> Option<usize> {
         self.held.as_ref().map(|_| self.pieces.len())
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        self.put_back();
-        let keys = self.shown_pattern();
-        let (picked, record) = self.put_pieces(true);
-        self.clear();
-        HandedBack { picked, record, keys }
     }
 
     fn passed_on(&mut self) {

@@ -9,7 +9,8 @@ use youmo_engine::learn::habits::LogHabits;
 use youmo_engine::learn::{LearnRecord, Take};
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::NineKeyLetters;
-use youmo_engine::session::{Action, Context, HandedBack, Session};
+use youmo_engine::session::{Action, Context, Session};
+use youmo_engine::table::{HandedBack, LookUpSession};
 use youmo_engine::text::{Text, lossy, u16s};
 
 fn letters() -> (Learner, Typist) {

@@ -274,8 +274,8 @@ c	宄	嵓	垗	幤	崻
 h	shi	a	ni	hao	hao
 >key	;
 =	宄		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	儹	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	p
@@ -331,8 +331,8 @@ c	儕	哸	巬	嬃	妴
 h	de	ni	wo	zhong	wo
 >key	;
 =	儕		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	啾	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	n
@@ -357,8 +357,8 @@ h	a	ba	wo	ba	zhong
 Q	削	a	
 >key	;
 =	削		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	啾	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -391,8 +391,8 @@ c	喈	坢
 h	zhong	
 >raw
 =	uhnhsz		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	啾	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -476,8 +476,8 @@ h	wo	ni	a	zhong	de
 ?unblock	hhpsh	勷
 >select	1
 =	偞		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	偞	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -514,8 +514,8 @@ c	冦	妺	巆	圡	孧
 h	ni	de	ni	ni	wo
 >select	2
 =	巆		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	巆	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -560,8 +560,8 @@ c	帀	嵷	吝	倿	伉
 h	ni	hao	wo	ni	zhong
 >raw
 =	uhnn		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	寪	0	0	-1	0	0	-1	0	0
 >context	寅	-
 =			0	0	0	1	0	0	0	0	寅	0	0	-1	0	0	-1	0	0
 >key	u
@@ -623,8 +623,8 @@ c	uuhs	UUHS	uuhsuuhs
 c	uuhs	UUHS	uuhsuuhs
 >pick	2
 =	uuhsuuhs		0	0	0	1	0	0	0	0	偳	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	偳	0	0	-1	0	0	-1	0	0
 >key	h
 =		h	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
 c	h	H	hh
@@ -672,8 +672,8 @@ Q	0
 >select	4
 =		au	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
 c	au	AU	auau
-?handback
-Q		au	-
+>reset
+=			0	0	0	1	0	0	0	0	偳	0	0	-1	0	0	-1	0	0
 >context	剤	-
 =			0	0	0	1	0	0	0	0	剤	0	0	-1	0	0	-1	0	0
 >key	u
@@ -744,8 +744,8 @@ h	shi
 Q	UNDER_CODE
 >key	 
 =	堄		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	塦	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -771,8 +771,8 @@ h	wo	hao	a	ba	wo
 >key	c
 =		uch	0	0	0	1	0	3	0	0	塦	0	0	2	0	0	-1	0	0
 c	uch	UCH	uchuch
-?handback
-Q		uch	-
+>reset
+=			0	0	0	1	0	0	0	0	塦	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -903,8 +903,8 @@ c	onuh	ONUH	onuhonuh
 >select	4
 =		onuh	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
 c	onuh	ONUH	onuhonuh
-?handback
-Q		onuh	-
+>reset
+=			0	0	0	1	0	0	0	0	儹	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -955,8 +955,8 @@ c	味	否	喷	娪	嬍
 h	wo	wo	shi	ni	wo
 >raw
 =	uhhz		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	儋	0	0	-1	0	0	-1	0	0
 >key	o
 =		o	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
 c	o	O	oo
@@ -980,8 +980,8 @@ c	ouhsss	OUHSSS	ouhsssouhsss
 c	ouhsssn	OUHSSSN	ouhsssnouhsssn
 >key	 
 =	ouhsssn		0	0	0	0	0	0	0	0	儋	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	儋	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1146,8 +1146,8 @@ c	帀	嵷	吝	倿	伉
 h	ni	hao	wo	ni	zhong
 >key	 
 =	帀		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	垭	0	0	-1	0	0	-1	0	0
 >key	u
 =		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1191,8 +1191,8 @@ c	auhp	AUHP	auhpauhp
 ?unblock	hp	auhp
 >reset
 =			0	0	0	1	0	0	0	0	囸	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	囸	0	0	-1	0	0	-1	0	0
 >key	h
 =		h	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
 c	h	H	hh
@@ -1332,8 +1332,8 @@ h	ni	ni	ni	a	hao	ba
 >key	c
 =		vchn	0	0	0	1	0	3	0	0	儕	0	0	2	0	0	-1	0	0
 c	vchn	VCHN	vchnvchn
-?handback
-Q		vchn	-
+>reset
+=			0	0	0	1	0	0	0	0	儕	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1346,8 +1346,8 @@ c	嗢	奆	岽	哸	儕	価
 h	wo	hao	wo	ni	de	a
 >select	0
 =	嗢		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1409,8 +1409,8 @@ c	naovhphh	NAOVHPHH	naovhphhnaovhphh
 c	naovhphh	NAOVHPHH	naovhphhnaovhphh
 >key	 
 =	naovhphh		0	0	0	0	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
 >key	h
 =		h	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
 c	h	H	hh
@@ -1447,8 +1447,8 @@ Q	haavhhppphaavhhppp
 c	haavhhppp	HAAVHHPPP	haavhhppphaavhhppp
 >pick	1
 =	HAAVHHPPP		0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1628,8 +1628,8 @@ Q	匐	a
 Q	刅	zhong	
 >raw
 =	vhhssp		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	决	0	0	-1	0	0	-1	0	0
 >key	a
 =		a	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
 c	a	A	aa
@@ -1726,8 +1726,8 @@ Q	1
 >select	3
 =		ivhnh	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
 c	ivhnh	IVHNH	ivhnhivhnh
-?handback
-Q		ivhnh	-
+>reset
+=			0	0	0	1	0	0	0	0	冡	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1827,8 +1827,8 @@ c	巸	咻	嬃	巠	剺	剛
 h	ni	de	zhong	zhong	wo	a
 >select	1
 =	咻		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	咻	0	0	-1	0	0	-1	0	0
 >key	n
 =		n	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
 c	n	N	nn
@@ -1871,8 +1871,8 @@ Q
 Q	0
 >pick	5
 =	儹		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	儹	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -1887,8 +1887,8 @@ h	ni	de	zhong	zhong	wo	a
 Q	1
 >pick	4
 =	剺		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	剺	0	0	-1	0	0	-1	0	0
 >key	i
 =		i	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
 c	i	I	ii
@@ -1982,8 +1982,8 @@ Q	峢	ba
 Q	0	0	0	1
 >raw
 =	vh		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	傍	0	0	-1	0	0	-1	0	0
 >key	i
 =		i	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
 c	i	I	ii
@@ -2007,8 +2007,8 @@ c	ivs	IVS	ivsivs
 >key	a
 =		ivsa	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
 c	ivsa	IVSA	ivsaivsa
-?handback
-Q		ivsa	-
+>reset
+=			0	0	0	1	0	0	0	0	傍	0	0	-1	0	0	-1	0	0
 >context	婦	-
 =			0	0	0	1	0	0	0	0	婦	0	0	-1	0	0	-1	0	0
 >key	v
@@ -2153,8 +2153,8 @@ c	削	噒	峢	嘦	以	儹
 h	a	ba	ba	zhong	shi	wo
 >key	;
 =	削		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	叺	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	z
@@ -2201,8 +2201,8 @@ Q	1
 Q	-
 >reset
 =			0	0	0	1	0	0	0	0	圔	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	圔	0	0	-1	0	0	-1	0	0
 >context	啫	-
 =			0	0	0	1	0	0	0	0	啫	0	0	-1	0	0	-1	0	0
 >key	o
@@ -2239,8 +2239,8 @@ h	ni	de	zhong	zhong	wo	a
 Q	
 >select	0
 =	巸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	巸	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -2314,8 +2314,8 @@ c	vhavh	VHAVH	vhavhvhavh
 c	vhavh	VHAVH	vhavhvhavh
 >key	 
 =	vhavh		0	0	0	0	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
 >key	n
 =		n	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
 c	n	N	nn
@@ -2340,8 +2340,8 @@ c	nohvhnn	NOHVHNN	nohvhnnnohvhnn
 >select	3
 =		nohvhnn	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
 c	nohvhnn	NOHVHNN	nohvhnnnohvhnn
-?handback
-Q		nohvhnn	-
+>reset
+=			0	0	0	1	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
 >key	i
 =		i	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
 c	i	I	ii
@@ -2392,8 +2392,8 @@ c	嗂	尚	偎	倗	壑	丗
 h	shi	a	ba	shi	ba	zhong
 >select	2
 =	偎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	偎	0	0	-1	0	0	-1	0	0
 >key	v
 =		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -2419,8 +2419,8 @@ c	帐	岵	唔	妳	屽	侚
 h	hao	ni	shi	zhong	zhong	shi
 >raw
 =	vs		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	偎	0	0	-1	0	0	-1	0	0
 >key	n
 =		n	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
 c	n	N	nn
@@ -2511,8 +2511,8 @@ c	嘿	厉	壩	咗	喰	司
 h	de	zhong	a	ba	zhong	ni
 >key	 
 =	嘿		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
 >key	a
 =		a	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
 c	a	A	aa
@@ -2606,8 +2606,8 @@ c	u	U	uu
 c	uz	UZ	uzuz
 >reset
 =			0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
 >key	a
 =		a	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
 c	a	A	aa
@@ -2648,8 +2648,8 @@ c	aouhaiuhns	AOUHAIUHNS	aouhaiuhnsaouhaiuhns
 c	aouhaiuhnsz	AOUHAIUHNSZ	aouhaiuhnszaouhaiuhnsz
 >raw
 =	aouhaiuhnsz		0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
 >key	o
 =		o	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
 c	o	O	oo

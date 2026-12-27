@@ -1278,25 +1278,14 @@ fn what_is_picked_goes_in_with_the_rest_and_is_learned_with_it() {
     let mut d = two_picked(&typist);
     d.keys("zzzzzzzz");
     assert_eq!(lossy(&d.act(Action::key(b'x' as u16)).commit), "乵亵");
-    // another app's field takes the picks, and the strokes as they show
-    let mut d = two_picked(&typist);
-    let back = d.session.hand_back();
-    assert_eq!((lossy(&back.picked), lossy(&back.keys), back.record.is_some()), ("乵亵".into(), "丨".into(), true));
-    assert_eq!(d.session.picks_held(), 0);
-    // with the cursor at a pick too, all of them
-    let mut d = two_picked(&typist);
-    d.act(Action::Cursor(1));
-    let back = d.session.hand_back();
-    assert_eq!((lossy(&back.picked), lossy(&back.keys)), ("乵亵".into(), "丨".into()));
 }
 
 // five and more, as a key's after a readable rest has them: the user's at once, put in alone or by Enter
 #[test]
 fn five_picks_that_go_in_with_nothing_after_them_are_a_word() {
-    let rows: [(&str, &str, Change); 4] = [
+    let rows: [(&str, &str, Change); 3] = [
         ("the rest read before a key", "'nz", |d| _ = d.keys("a")),
         ("the rest unread before a key", "", |d| _ = d.keys("zzzzzzzza")),
-        ("the rest back in the field as keys", "", |d| _ = d.session.hand_back()),
         ("the rest by Enter", "", |d| _ = d.act(Action::CommitRaw)),
     ];
     agree(rows.map(|(why, rest, end)| {
@@ -1332,9 +1321,8 @@ fn what_goes_in_for_the_user_at_a_piece_gone_back_to_is_of_its_list() {
 
 #[test]
 fn picks_that_go_in_with_nothing_after_them_count_towards_a_word() {
-    let rows: [(&str, Change, bool); 3] = [
+    let rows: [(&str, Change, bool); 2] = [
         ("the rest unread before a key", |d| _ = d.keys("zzzzzza"), true),
-        ("the rest back in the field as keys", |d| _ = d.session.hand_back(), true),
         ("the rest by Enter", |d| _ = d.act(Action::CommitRaw), false),
     ];
     agree(rows.map(|(why, end, word)| {
@@ -1474,14 +1462,6 @@ fn a_date_in_characters_is_no_word_nor_a_part_of_one() {
     d.pick("", "人乭");
     assert_eq!(lossy(&d.pick("", "交").commit), "人乭交");
     unlearned(&typist, &["人乭", "人乭交"]);
-    // a piece before what goes back in the field as keys
-    let mut d = dated(&typist);
-    d.pick("szh'pn's", "交");
-    d.pick("", "乵");
-    d.act(Action::Cursor(2));
-    d.pick("", "人乭");
-    assert_eq!(lossy(&d.session.hand_back().picked), "交人乭");
-    unlearned(&typist, &["人乭", "交人乭"]);
 }
 
 // a password field's or incognito's part is never learned, as pinyin has it
