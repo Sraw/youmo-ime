@@ -1859,7 +1859,9 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label), this.shown.syllablesSaid, i))
+            // a new list at every reply: read by the syllables alone, or every column is drawn again at each key
+            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label),
+              cell.how === 'syllable' ? this.shown.syllablesSaid : [], i))
             .onClick(() => this.columnPicked(at, i, cell))
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(at, i, cell)))
             .id(at === NINE_COLUMN ? `nine-side-${i}` : `${at >= WIDE_COLUMN ? 'wide' : 'side'}-${cell.label}`)
