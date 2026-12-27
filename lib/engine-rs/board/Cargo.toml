@@ -18,6 +18,7 @@ youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
 
 [dev-dependencies]
+tempfile = "3"
 youmo-golden = { path = "../golden" }
 
 [lints]

@@ -5,13 +5,11 @@ use crate::boards;
 use crate::layouts::LayoutCell;
 use std::collections::HashMap;
 use std::fs;
-use std::io::{self, ErrorKind, Read, Write};
+use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
-use std::time::UNIX_EPOCH;
 use youmo_board::custom_layouts::valid_id;
-use youmo_board::file_gestures;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
+use youmo_board::layout_store::LayoutStore;
 use youmo_board::panel_layouts::Panel;
 use youmo_scene::layout::{pack_layouts, user};
 use youmo_scene::wire::{self, ThemeText};
@@ -71,50 +69,8 @@ fn acts(action: &str) -> bool {
     COMMANDS.contains(&action) || typed(action) || keypad(action) || youmo_board::layout_tap::of(action).is_some()
 }
 
-fn dir(home: &Path) -> PathBuf {
-    home.join("layouts")
-}
-
-fn file(home: &Path, id: &str) -> PathBuf {
-    dir(home).join(format!("{id}.xml"))
-}
-
-fn stamp(m: &fs::Metadata) -> String {
-    let at = m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis());
-    format!("{at}-{}", m.len())
-}
-
-/// None: not there. One too big or not text reads as a file with nothing in it.
-fn entry(home: &Path, id: &str) -> Option<Entry> {
-    let read = || -> io::Result<(String, String)> {
-        let f = fs::File::open(file(home, id))?;
-        let stamp = stamp(&f.metadata()?);
-        let mut bytes = Vec::new();
-        f.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
-        if bytes.len() > pack_layouts::MAX_BYTES {
-            bytes.clear();
-        }
-        Ok((String::from_utf8(bytes).unwrap_or_default(), stamp))
-    };
-    match read() {
-        Ok((text, stamp)) => Some(Entry::of(id, Some(text), &stamp, APP_VERSION)),
-        Err(e) if e.kind() == ErrorKind::NotFound => None,
-        Err(_) => Some(Entry::of(id, None, "", APP_VERSION)),
-    }
-}
-
-// `<id>.xml` alone: a `.xml.tmp` is a write going on, or one the page sweeps
-fn ids(home: &Path) -> io::Result<Vec<String>> {
-    let files = match fs::read_dir(dir(home)) {
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
-        files => files?,
-    };
-    let mut out = Vec::new();
-    for f in files {
-        let name = f?.file_name().to_string_lossy().into_owned();
-        out.extend(name.strip_suffix(".xml").filter(|id| valid_id(id)).map(String::from));
-    }
-    Ok(out)
+fn store(home: &Path) -> LayoutStore {
+    LayoutStore::new(home, APP_VERSION)
 }
 
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
@@ -124,36 +80,9 @@ pub struct LayoutGestures {
     pub swipes: String,
 }
 
-/// `key_lists` and `key_swipes` with what 0.8.0 took from the user's layouts in [home] moved in, those of [used] first;
-/// None where there is nothing to do, or a file does not read for now.
+/// [LayoutStore::gestures] of the user's layouts in [home].
 pub fn gestures(home: &Path, used: &[String], lists: &str, swipes: &str) -> Option<LayoutGestures> {
-    if file_gestures::done(lists, swipes) {
-        return None;
-    }
-    let mut ids = ids(home).ok()?;
-    ids.sort_by_key(|id| (!used.contains(id), id.clone()));
-    let texts = ids
-        .iter()
-        .filter_map(|id| entry(home, id))
-        .map(|e| (!e.waits).then_some(e.text))
-        .collect::<Option<Vec<_>>>()?;
-    file_gestures::moved(lists, swipes, &texts).map(|(lists, swipes)| LayoutGestures { lists, swipes })
-}
-
-// whole or not at all, through `<id>.xml.tmp` as Settings.ets's DataFiles writes: the keyboard reads it
-fn write(home: &Path, id: &str, text: &str) -> io::Result<()> {
-    if !valid_id(id) {
-        return Err(ErrorKind::InvalidInput.into());
-    }
-    static SAVING: Mutex<()> = Mutex::new(());
-    let _one = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
-    fs::create_dir_all(dir(home))?;
-    let path = file(home, id);
-    let temp = dir(home).join(format!("{id}.xml.tmp"));
-    let mut f = fs::File::create(&temp)?;
-    f.write_all(text.as_bytes())?;
-    f.sync_all()?;
-    fs::rename(temp, path)
+    store(home).gestures(used, lists, swipes).map(|(lists, swipes)| LayoutGestures { lists, swipes })
 }
 
 /// A setting to store, a text.
@@ -284,13 +213,13 @@ impl LayoutPage {
             .into_iter()
             .filter(|(k, _)| page::KEYS.iter().chain(&page::TABLE_KEYS).chain(&page::READ).any(|key| key == k))
             .collect();
-        let entries = ids(&home)?.iter().filter_map(|id| entry(&home, id)).collect();
+        let entries = store(&home).entries()?;
         Ok(LayoutPage { page: Page::new(entries, set, boards::scheme_in_app(scheme), APP_VERSION, &HERE), home })
     }
 
     pub fn cards(&self) -> Vec<LayoutCard> {
         let card =
-            |c: page::Card, layout: Option<&youmo_scene::layout::model::Layout>, text: Option<String>| LayoutCard {
+            |(c, layout, text): (page::Card, Option<&youmo_scene::layout::model::Layout>, Option<String>)| LayoutCard {
                 cells: layout.map(user::cells).unwrap_or_default().into_iter().map(cell).collect(),
                 panel: c.panel.map_or("", Panel::family).into(),
                 id: c.id,
@@ -300,29 +229,12 @@ impl LayoutPage {
                 action: c.action.into(),
                 text,
             };
-        // the keyboard's own
-        let app =
-            ["qwerty", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols"].into_iter().filter_map(|b| {
-                let l = user::sources().layout(b)?;
-                Some(card(self.page.built_in(b, &l.name), Some(l), None))
-            });
-        let own = self.page.entries.iter().map(|e| {
-            let drawn = e.layout.as_ref().filter(|_| e.problems.is_empty());
-            card(self.page.card(e), drawn, drawn.map(|_| e.text.clone()))
-        });
-        app.chain(own).collect()
+        self.page.cards().into_iter().map(card).collect()
     }
 
     /// A picked file's bytes; nothing is stored. [theme]: told of the keys it leaves blank. Every scene is built.
     pub fn open(&self, bytes: &[u8], theme: Option<&ThemeText>) -> LayoutOpened {
-        let refused = |said: &str| LayoutOpened { id: String::new(), title: "导入错误".into(), said: said.into() };
-        if bytes.len() > pack_layouts::MAX_BYTES {
-            return refused("文件超过 128 KB，布局不会这么大");
-        }
-        let Ok(text) = std::str::from_utf8(bytes) else {
-            return refused("这个文件不是布局（不是 UTF-8 文本）");
-        };
-        match self.page.open(text, theme.and_then(wire::theme_of).as_ref()) {
+        match self.page.open_file(bytes, theme.and_then(wire::theme_of).as_ref()) {
             Opened::Refused { title, said } => LayoutOpened { id: String::new(), title: title.into(), said },
             Opened::Ok { id, title, said } => LayoutOpened { id, title, said },
         }
@@ -335,7 +247,7 @@ impl LayoutPage {
         if o.id.is_empty() {
             return Err(o.said);
         }
-        write(&self.home, &o.id, text).map_err(|e| said(&e))?;
+        store(&self.home).write(&o.id, text).map_err(|e| said(&e))?;
         Ok(self.page.saved(&o.id, text).into())
     }
 
@@ -386,10 +298,7 @@ impl LayoutPage {
         if !valid_id(id) {
             return Err("没有这个布局".into());
         }
-        match fs::remove_file(file(&self.home, id)) {
-            Err(e) if e.kind() != ErrorKind::NotFound => return Err(said(&e)),
-            _ => {}
-        }
+        store(&self.home).delete(id).map_err(|e| said(&e))?;
         Ok(puts(self.page.deleted(id)))
     }
 
@@ -491,8 +400,8 @@ mod tests {
             )
         };
         let put = |id: &str, text: &str| {
-            fs::create_dir_all(dir(home.path())).unwrap();
-            fs::write(file(home.path(), id), text).unwrap();
+            fs::create_dir_all(home.path().join("layouts")).unwrap();
+            fs::write(store(home.path()).file(id), text).unwrap();
         };
         put("aa", &key("aa", "A"));
         put("bb", &key("bb", "B"));
@@ -502,13 +411,13 @@ mod tests {
         assert_eq!(gestures(home.path(), &[], &moved.lists, &moved.swipes), None);
 
         // a file there but not read: not taken for one that wrote nothing
-        fs::create_dir(file(home.path(), "cc")).unwrap();
+        fs::create_dir(store(home.path()).file("cc")).unwrap();
         assert_eq!(gestures(home.path(), &["bb".into()], "", ""), None);
-        fs::remove_dir(file(home.path(), "cc")).unwrap();
+        fs::remove_dir(store(home.path()).file("cc")).unwrap();
         put("cc", "no layout");
         assert_eq!(gestures(home.path(), &["bb".into()], "", ""), Some(moved), "one that is none is no reason to wait");
         let unlisted = tempfile::tempdir().unwrap();
-        fs::write(dir(unlisted.path()), "no directory").unwrap();
+        fs::write(unlisted.path().join("layouts"), "no directory").unwrap();
         assert_eq!(gestures(unlisted.path(), &[], "", ""), None);
     }
 
