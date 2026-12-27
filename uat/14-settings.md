@@ -1719,10 +1719,10 @@
 - **iOS**：单测 AboutTests 的 testTheSourceIsTheTagsOfThisBuild；包里的标签对不对由 `ios/tools/release-check.py` 看，推没推由 `release.sh upload` 看；打开网页发版时手工看。
 
 ### ST-406 [P1] 鸿蒙、iOS：加密的搜狗皮肤导入不了，说清楚
-- **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。
+- **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。防解包的百度皮肤（内容没加密，只是 zip 的标记改乱了）和真加密的 zip 由 Rust 测试现做。
 - **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。
-- **预期**：加密的：iOS 提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，鸿蒙提示「这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
-- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
+- **预期**：加密的：iOS 提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，鸿蒙提示「这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。防解包的百度皮肤照常导入；里面有文件真加密了的，提示「皮肤里有加密或用读不了的方式压缩的文件」。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
+- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）；防解包的和真加密的 zip：`a_skin_spoiled_against_unpacking_is_read`、`an_encrypted_entry_is_still_refused`。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
 
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
 - **前提**：B0，鸿蒙。
