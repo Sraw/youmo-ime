@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.behavior
 import android.content.Context
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFailure
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupHow
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
@@ -62,9 +63,12 @@ internal object RestoreTexts {
         if (skip.examples.isEmpty()) line else "$line (${skip.examples.joinToString(", ")}${if (skip.count > skip.examples.size) "…" else ""})"
     }
 
-    /** Before the rest: a toast shows two lines. */
-    fun layoutsLeft(ctx: Context, names: List<String>): String =
-        if (names.isEmpty()) "" else ctx.getString(R.string.restore_layouts_left, names.joinToString(ctx.getString(R.string.portable_item_separator))) + "\n"
+    /** Before the rest: a toast shows two lines. Without the engine none reads, and these are ids. */
+    fun layoutsLeft(ctx: Context, names: List<String>): String {
+        if (names.isEmpty()) return ""
+        val why = if (SceneFiles.loaded) "" else ctx.getString(R.string.engine_unavailable_here) + "\n"
+        return why + ctx.getString(R.string.restore_layouts_left, names.joinToString(ctx.getString(R.string.portable_item_separator))) + "\n"
+    }
 
     /** What a restore of the backup just made will lack, a line each; a setting only on another platform: Android has its file whole. */
     fun lacks(ctx: Context, lacks: List<BackupLacks>): String = lacks.filter { it.kind != BackupKind.SETTINGS || it.why == BackupWhy.BAD_VALUE }.joinToString("\n") {

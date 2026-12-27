@@ -1296,7 +1296,7 @@ A theme's `<icon>` (060-theme-sounds-icons §2) is drawn in place of the app's o
 `PackIcons.of(theme)` of the theme the keys are actually drawn in (`SceneBoard.drawnTheme`; the built-in's, none, where they
 fell back), made with the painter in `SceneBoard.drawn` (carried by `KeyboardCanvasView.Drawn`, the painter made anew when the
 look or the icons change), `PopupScenes` and `SceneKeyCell`. A file is read the first time an icon of it is drawn, on
-`ThemeAssets`' decode thread (`ThemeAssets.runner`): its length checked first (64 KB), then `SvgSubset.read` (the import's
+`ThemeAssets`' decode thread (`ThemeAssets.runner`): its length checked first (64 KB), then `SceneFiles.iconRead` (`SvgSubset`'s rules in the Rust scene; the import's
 checks again: a restored backup's pack was never held to them) and its `IconPath` segments made `android.graphics.Path`s,
 kept by path on the main thread (the last 256, every keyboard's). Till it is in, the app's icon of that name is drawn, the
 painter `missed` and the view invalidated once it is (as a key image). Gone, too long or broken: the app's icon (none:
@@ -1441,15 +1441,16 @@ type: a key of a base key's id typing a text that key types is left out, another
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
 
-Every layout the app has is read by Rust (engine-binding's `SceneFiles`, specs/rust-engine.md); Kotlin's `LayoutReader`,
-`LayoutCheck.check`, `KeyData.of`, `PackLayouts.convert` and `PackSeparator` are called by the tests and the skins alone.
+Every layout and theme the app has is read by Rust (engine-binding's `SceneFiles`, specs/rust-engine.md); Kotlin's
+`LayoutReader`, `LayoutCheck.check`, `KeyData.of`, `PackLayouts.convert`, `PackSeparator` and `ThemeReader` are called by the
+tests and the skins alone.
 `LayoutSource.drawn(id)` is the one question of a layout to draw, `SceneFiles.layoutDrawn` with where it is from (`From.APP`,
 `PACK` with the pack's fragments, `OWN`); its answer has all the app draws and types by (key data, fragments, base, fallback,
 form, key nodes, the groups' and tables' keys) and the text given back to `RustScenes`. `SceneLayouts` keeps it, so the
 second draw asks nothing; `SceneLayout.rowUnits` keeps the last env's rows, by what a `when=` can ask alone (`Env.placing`).
 Where the library did not load (`SceneFiles.loaded`) the user's files are neither read, written nor deleted and not said to be
-unreadable: their cards have their id and 信息 `engine_unavailable_here`, an import says that too
-(`CustomLayouts.Opened.NoEngine`), and what is done once a phone (`ThemeSeparators`, `ThemeLayoutsToList`) returns before it
+unreadable: their cards have their id, 信息 says `engine_unavailable_here` and a long press still offers 删除; an import says that too
+(`CustomLayouts.Opened.NoEngine`), as does a restore of the layouts it left (`RestoreTexts.layoutsLeft`), and what is done once a phone (`ThemeSeparators`, `ThemeLayoutsToList`) returns before it
 touches its markers, for a start that can (`CustomLayoutsTest`, `ThemeSeparatorMigrationTest`, `LayoutListFragmentTest`).
 
 On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
@@ -2657,12 +2658,12 @@ A custom theme is `files/host-theme/<name>.json` and the files it names beside i
 (a picture's source and its portrait and landscape cuts, key images, fonts). The json is format
 **3.0**: `version` first, then `name`, `isDark`, `palette` (24 colours: the 21 of 2.1 and
 `keyBorderColor`, `keyHintColor`, `toolbarIconColor`), `picture` (or null), `base`, `bar`, `keys`,
-`text`. It is keyboard-scene's `ThemeLook` (`scene/look/`, with `LookDefaults` and `LookTheme`: the web converts 3.0 with the same code) one to one, read by keyboard-scene's `ThemeLookReader` and written by its
-`ThemeLookWriter` (the web's maker reads with the same reader), through `CustomThemeSerializer`: no field has a default, a field
-missing or not known is an error, and so is a value out of range (`ThemeLook`'s own rules). kotlinx reads the text
-first (a key twice: the last; a byte order mark refused), then the reader its fields (a number in quotes or `8e0` for
-an int refused), through keyboard-scene's `Json` and its limits (1,000,000 characters, a string 4,096, 32 deep),
-which saved themes, imports and a Parcel all pass. `keys.overrides` maps a key's name
+`text`. It is keyboard-scene's `ThemeLook` (`scene/look/`, with `LookDefaults` and `LookTheme`: the web converts 3.0 with the same code) one to one, read and written by the Rust scene's `look/`
+(`CustomThemeSerializer` over `SceneFiles.lookRaised` and `lookSaved`): no field has a default, a field
+missing or not known is an error, and so is a value out of range (`ThemeLook`'s own rules). The text is read as JSON
+first (a key twice: the last; a byte order mark refused; what is none is refused in kotlinx's words, read again for them),
+then its fields (a number in quotes or `8e0` for an int refused), within limits (1,000,000 characters, a string 4,096,
+32 deep), which saved themes and imports all pass. In a Parcel it is `LookBytes`, the values alone. `keys.overrides` maps a key's name
 (`KeyNames`: `<board>/<key>`, `*/<role>` for a function key on every board) to its own fill,
 pressed face and label; a name no board here has (a later build's board) is read, kept and drawn
 by none. A key's style is its board's own name, then `*/` (roles only), then its kind's; each field
@@ -2854,6 +2855,14 @@ over. A json of the theme's name that is not listed is replaced, its files with 
 of it missing), except a later build's: kept, the import refused (`exception_theme_newer_kept`). A
 later build's format imported is refused in the user's words (`CustomThemeSerializer.UnknownVersion`).
 
+Where the engine library did not load (`SceneFiles.loaded`) nothing is known of a theme's file, so none is listed, checked,
+written, renamed or deleted, nor called broken, and what a start does to them (the packs' 分词 and layouts, a replacement not
+finished, the old key style settings, a pack that never drew) waits for one that can, its markers and records as they were; the
+settings keep the names of themes not listed (`ManagedThemePreference`). The four built-in ones are there, by the same
+references, each in Pixel's colours (`BuiltinThemeFiles.unread`); an import, an export or a save says `engine_unavailable_here`
+(`EngineNotLoaded`). `StartWithoutLibraryTest` holds the user's folder, the settings and the marks to this, and the next start to
+what one with the library all along leaves.
+
 Every write is whole or not at all: a theme's json and an import's files are written in `.saving/` in
 the theme dir (a directory: no import's file can be one there, no listing reads one), synced, then
 renamed into place (a migration's json given its old time first), the dir synced after (where the
@@ -2873,7 +2882,7 @@ one that does not read (told once, `user_data_unreadable`), leaving its file as 
 
 What a theme author may write (elements, selectors, properties, limits) is [docs/theme-format.md](../docs/theme-format.md); keep it true with any change to the reader or the import's limits.
 
-A pack is `files/host-theme/v4/<name>/`: its `theme.xml` (keyboard-scene's theme format 4, `ThemeReader`), the
+A pack is `files/host-theme/v4/<name>/`: its `theme.xml` (theme format 4, `SceneFiles.themeRead`), the
 files it names (picture and cuts, `image()` fills, fonts, icons, the `<meta preview>`) and `layouts/*.xml`
 (`ThemePackFiles`). Each version of it (`variants`) is a `Theme.Pack` named as a built-in's are, `<name>#light`;
 one of no variants is `<name>`. Its keys, bar and popups are the engine's drawing of its own file (`Pack.drawn`:
@@ -2923,11 +2932,11 @@ metered as above; a folder but `layouts/` or `__MACOSX/`, or one in `layouts/`, 
 asked (`ThemePackFiles.check`; `ThemeAssetLimits`): `theme.xml` read at this app's version (refused: does not
 read, the first five problems with their lines; `min-app` newer, said as such (`ThemePackFiles.minAppVersion`: a pre-release `0.6.0-beta1` compared as 0.6.0, a development build's `-<n>-g<hash>` or `-untagged` not checked); Shift, Backspace,
 Space or Enter left blank, its words and icon hidden and its face no image, as the engine resolves the key
-(`BlankKeys`, `SceneBuilder.blanks`) on the app's boards and the pack's own, by role, in every union of at most three
+(`SceneFiles.themeBlank`, scene `blank`) on the app's boards and the pack's own, by role, in every union of at most three
 key styles' scene sets and state sets (exact: the three deciding styles win there too; sets the app is never in at
 once skipped; past 512 scene sets refused, `exception_theme_too_many_scenes`), said as `board/key`;
-`ThemePackCheck.hidesRequired`, the theme maker's `blankKeys` too; a pack that passes keeps a `.checked` stamp,
-a hash of theme.xml, its layouts, `BlankKeys.RULE` and the build, so a listing checks only a pack without one), at most 1 MB, `LookTheme.MAX_STYLES` (4100: a 3.0
+the theme maker's `blankKeys` too; a pack that passes keeps a `.checked` stamp,
+a hash of theme.xml, its layouts, the rule's number (`SceneFiles.blankRule`) and the build, so a listing checks only a pack without one), at most 1 MB, `LookTheme.MAX_STYLES` (4100: a 3.0
 theme of 400 single keys written as 4.0) styles, 4 fonts, 200 icons (the reader's); its name plain, not
 `.`-led, not ending `#light`/`#dark`, no built-in's file or reference, no 0.5 name
 (`ThemePackFiles.builtinClash`). A 3.0 theme of the user's named by one of its references is replaced by it
@@ -2942,7 +2951,7 @@ pack; a theme named `mine` replaced by a pack `mine` of two versions, the slots 
 the same lightness, `mine#dark`, and the copy for before the first unlock is synced; then its json and the files
 no other theme names are deleted, not where the slots were not written: tried again at the next listing, the
 3.0 theme found by its name till then), while a 3.0 import named as a built-in theme, a 0.5 name the settings move to one, or a pack's reference is saved as `<name>-N` (`importJson`; `Imported.renamedFrom`, told by a toast, 060-pending-decisions). A folder of its name there but not listed is refused only where its
-`theme.xml` is a later build's (`ThemeReader.laterBuilds`: a format past 4.x, or a newer `min-app`;
+`theme.xml` is a later build's (`SceneFiles.themeLater`: a format past 4.x, or a newer `min-app`;
 `exception_theme_newer_kept`; a `theme.xml` past 1 MB is not read for it, so not); any other (one that no longer reads, misses a file, hides required text, past
 the packs listed) is replaced, as it could not be deleted otherwise. A new pack past `ThemeAssetLimits.MAX_PACKS` (100) too
 (`exception_theme_packs`). Every file it names inside its folder (never `theme.xml`) and present; pictures
@@ -3010,8 +3019,7 @@ built-in's name, hiding the required keys' labels, or missing a file, leaving it
 again in the process while `theme.xml`, `.checked` and `layouts/` keep their times and sizes and the system's colours stay
 (`ThemePackFiles.Passed`; that its other files are there is looked at each time); the parses of the newest 16 are kept. Delete (either
 version) removes the folder. Export writes `theme.xml`, its files by name, then `layouts/`; a 3.0 theme
-exports as `LookTheme.theme` of its look through `ThemeWriter` (`ThemePackFiles.of`, its files named by
-`LookTheme.fileNames`, its candidates' font and weight as T6a's `candidate` style), Monet's as its
+exports as the theme 4.0 of its look (`SceneFiles.lookXml` in `ThemePackFiles.of`, its files by the names it gives them, its candidates' font and weight as T6a's `candidate` style), Monet's as its
 colours now. Backups take `v4/` with the themes; a restore replaces each pack the backup has whole (the phone's folder of
 its name deleted first, `RestorePlan`), the phone's others kept; an older build restoring
 one lists json only. A 3.0 theme whose source photo is past `MAX_PICTURE_SIDE` exports with its portrait cut

@@ -171,7 +171,7 @@ class ThemePackImportTest : ThemePackFixture() {
 
     @Test
     fun aTheme30IsImportedAtOnceAsBefore() {
-        val json = Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomNoBackground("old"))
+        val json = CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomNoBackground("old"))
         val opened = open(zip("old.json" to json)).getOrThrow() as ThemeFilesManager.Opened.Json
         assertTrue(opened.imported.created)
         assertTrue(File(dir, "old.json").isFile)
@@ -312,7 +312,7 @@ class ThemePackImportTest : ThemePackFixture() {
         // a user 3.0 theme imported over a pack: the settings would name both by it, so saved as another
         opened(sample()).commit().getOrThrow()
         ThemeManager.refreshThemes()
-        val again = Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomNoBackground("mine#dark"))
+        val again = CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomNoBackground("mine#dark"))
         val imported = ThemeFilesManager.importTheme(zip("t.json" to again).inputStream()).getOrThrow()
         assertEquals("mine#dark-1" to "mine#dark", imported.theme.name to imported.renamedFrom)
     }
@@ -321,7 +321,7 @@ class ThemePackImportTest : ThemePackFixture() {
     @Test
     fun aTheme30OfABuiltInsNameIsSavedUnderAnother() {
         fun import(name: String) = ThemeFilesManager.importTheme(
-            zip("t.json" to Json.encodeToString(CustomThemeSerializer, TestThemes.TransparentDark.deriveCustomNoBackground(name))).inputStream(),
+            zip("t.json" to CustomThemeSerializer.write(TestThemes.TransparentDark.deriveCustomNoBackground(name))).inputStream(),
         ).getOrThrow().also { ThemeManager.refreshThemes() }
         val first = import("monokai")
         assertEquals("monokai-1" to "monokai", first.theme.name to first.renamedFrom)

@@ -26,7 +26,6 @@ import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Shape
 import org.fcitx.fcitx5.android.scene.TextStroke
 import org.fcitx.fcitx5.android.scene.look.Insets
-import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.look.NineSlice
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import java.lang.ref.WeakReference
@@ -55,7 +54,7 @@ class ScenePainter(
     // once
     private var waiting = false
 
-    private val files: Map<String, String> = LookTheme.fileNames(look).entries.associate { (path, name) -> name to path }
+    private val files: Map<String, String> = SceneThemes.filesOf(look)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val picture = PicturePaint()

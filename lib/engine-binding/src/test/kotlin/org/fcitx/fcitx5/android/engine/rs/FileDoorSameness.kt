@@ -10,7 +10,6 @@ import java.util.zip.ZipInputStream
 import kotlin.random.Random
 import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
-import org.fcitx.fcitx5.android.input.theme.ThemePackCheck
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.Env
@@ -361,14 +360,16 @@ object ThemeDoorSameness {
         val bare = text.removePrefix(BOM)
         val theme = (ThemeReader.theme(bare, system, null, Int.MAX_VALUE) as? Parsed.Ok)?.value
         return listOfNotNull(
-            door("theme", text, { ThemeReader.theme(bare, system, version, most) }) { SceneFiles.themeRead(text, system, version, most) },
+            door("theme", text, { ThemeReader.theme(bare, system, version, most) }) { SceneFiles.themeRead(text, system, version, most) }
+                // Kotlin's reader does not keep the text
+                .let { DoorCase(it.what, it.input, it.kotlin, it.rust.replace("source=${dump(text)}", "source=null")) },
             LATER.random(r).let { (was, later) -> bare.replace(was, later) }.let { asked ->
                 door("later", asked, { ThemeReader.laterBuilds(asked, version) }) { SceneFiles.themeLater(asked, version) }
             },
             // slow in Kotlin
             theme?.takeIf { i < UserFiles.themes.size || i % BLANK_EACH == 0 }?.let {
                 val pack = if (r.nextBoolean()) emptyMap() else mapOf("zhuyin" to UserFiles.builtIn.getValue("zhuyin").replace("kind=\"letter\"", "kind=\"function\""))
-                door("blank", text, { ThemePackCheck.hidesRequired(theme, PackLayouts.drawn(LayoutDoorSameness.boards, pack, UserFiles.builtIn::get)) }) {
+                door("blank", text, { BlankKeys.find(theme, PackLayouts.drawn(LayoutDoorSameness.boards, pack, UserFiles.builtIn::get)) }) {
                     SceneFiles.themeBlank(text, system, pack)
                 }
             },

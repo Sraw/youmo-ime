@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.LookXml
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.CandidateSpacing
@@ -107,7 +108,7 @@ class BarThemeTest {
             }
         }
         prefs.set(ThemeManager.prefs.candidateFirstBlock, false)
-        SceneThemes.source = { _, _, _ -> "not a theme" }
+        SceneThemes.source = { _, _, _ -> LookXml("not a theme", emptyMap()) }
         val theme = ThemeManager.activeTheme
         assertEquals(SceneBar.plain(theme, block = false), SceneBar.of(ctx, theme))
         val ui = CandidateItemUi(ctx, theme)

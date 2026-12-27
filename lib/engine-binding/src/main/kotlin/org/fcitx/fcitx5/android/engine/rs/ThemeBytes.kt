@@ -52,8 +52,8 @@ import org.fcitx.fcitx5.android.scene.look.Picture as LookPicture
 
 // each in files_bytes.rs's order
 
-/** [system]: those it was read with, which the answer leaves out. */
-internal fun FileIn.theme(system: SystemColors): Theme = Theme(
+/** [system] and [source]: those it was read with and from, which the answer leaves out. */
+internal fun FileIn.theme(system: SystemColors, source: String): Theme = Theme(
     name = text(),
     dark = flag(),
     version = text(),
@@ -72,6 +72,7 @@ internal fun FileIn.theme(system: SystemColors): Theme = Theme(
     tintedIcons = texts().toSet(),
     pet = opt(::pet),
     keySounds = list { KeySound(list(::selector), text()) },
+    source = source,
 )
 
 private fun FileIn.colors(): Map<String, Argb> = list { text() to argb() }.toMap()

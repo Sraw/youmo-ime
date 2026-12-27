@@ -27,9 +27,9 @@ import org.robolectric.RobolectricTestRunner
 
 class ThemeSerializationTest {
 
-    private fun Theme.Custom.toJson() = Json.encodeToString(CustomThemeSerializer, this)
+    private fun Theme.Custom.toJson() = CustomThemeSerializer.write(this)
     private fun String.toCustomTheme() =
-        Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, this)
+        CustomThemeSerializer.read(this)
 
     /** A theme document at each known schema version: adding a version means one entry plus one test. */
     internal object Fixtures {
@@ -287,7 +287,7 @@ class ThemeSerializationTest {
         )
 
         private fun String.toCustomTheme() =
-            Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, this)
+            CustomThemeSerializer.read(this)
 
         private val Theme.Custom.crop get() = backgroundImage!!.cropRect!!
 
@@ -299,7 +299,7 @@ class ThemeSerializationTest {
         @Test
         fun theCropSurvivesARoundTrip() {
             val theme = withCrop.toCustomTheme().first
-            val again = Json.encodeToString(CustomThemeSerializer, theme).toCustomTheme().first
+            val again = CustomThemeSerializer.write(theme).toCustomTheme().first
             Assert.assertEquals(theme, again)
             Assert.assertEquals(Rect(10, 20, 300, 400), again.crop)
         }

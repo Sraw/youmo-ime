@@ -129,6 +129,8 @@ class ThemePackLayoutsTest {
         assertEquals(1, ThemePackFiles.blankChecks)
         // a stamp of an earlier blank-key rule: checked again once, then restamped
         val source = File(pack.dir, ThemePackFiles.THEME_XML).readText()
+        // the engine's rule is Kotlin's: a stamp of before the engine read themes stands
+        assertEquals(ThemePackFiles.stampOf(File(pack.dir), source, rule = BlankKeys.RULE), File(pack.dir, ".checked").readText())
         File(pack.dir, ".checked").writeText(ThemePackFiles.stampOf(File(pack.dir), source, rule = BlankKeys.RULE - 1))
         ThemePackFiles.forgetListings()
         repeat(2) { ThemeFilesManager.listPacks() }

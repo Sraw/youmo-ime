@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.theme
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 class ManagedThemePreference(
     sharedPreferences: SharedPreferences,
@@ -27,7 +28,9 @@ class ManagedThemePreference(
         } ?: defaultValue
 
     override fun putValueTo(editor: SharedPreferences.Editor) {
-        editor.putString(key, getValue().name)
+        // no user theme is listed without the library: the name kept, not the default's
+        val kept = if (SceneFiles.loaded) null else runCatching { sharedPreferences.getString(key, null) }.getOrNull()
+        editor.putString(key, kept ?: getValue().name)
     }
 
 }

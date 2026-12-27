@@ -8,7 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import java.io.File
-import org.fcitx.fcitx5.android.scene.look.LookTheme
+import org.fcitx.fcitx5.android.engine.rs.LookXml
 import org.junit.rules.ExternalResource
 
 /** [SceneThemes.source] as a test sets it, the real one put back after the test. */
@@ -16,7 +16,9 @@ class SceneThemesRule : ExternalResource() {
     private val real = SceneThemes.source
 
     fun styled(vararg styles: String) {
-        SceneThemes.source = { look, name, dark -> LookTheme.xml(look, name, dark).replace("</theme>", styles.joinToString("\n", postfix = "\n</theme>")) }
+        SceneThemes.source = { look, name, dark ->
+            real(look, name, dark).let { LookXml(it.xml.replace("</theme>", styles.joinToString("\n", postfix = "\n</theme>")), it.fileNames) }
+        }
     }
 
     fun real() {

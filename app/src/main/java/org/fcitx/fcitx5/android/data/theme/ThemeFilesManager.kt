@@ -51,6 +51,8 @@ import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 object ThemeFilesManager {
 
@@ -94,7 +96,7 @@ object ThemeFilesManager {
     }
 
     private fun stageJson(theme: Theme.Custom, modified: Long? = null) =
-        stage { it.write(Json.encodeToString(CustomThemeSerializer, theme.withFileNames()).encodeToByteArray()) }
+        stage { it.write(CustomThemeSerializer.write(theme.withFileNames()).encodeToByteArray()) }
             .also { temp -> modified?.let(temp::setLastModified) }
 
     // whole or not at all: a cut-short writeText (full disk, power cut) left an empty file and the theme lost
@@ -176,6 +178,7 @@ object ThemeFilesManager {
     private var packsSwept = false
 
     fun listPacks(builtins: List<Theme.Builtin> = ThemeManager.BuiltinThemes): List<Theme.Pack> {
+        if (!SceneFiles.loaded) return emptyList()
         // not while an import writes in SAVING: the first sweep can come from an import's packPlaced listing
         sweepPacksOnce()
         return ThemePackFiles.list(dir, builtins)
@@ -215,6 +218,8 @@ object ThemeFilesManager {
     /** Newest first; an older theme is resaved as 3.0 with [legacy] keys, a 3.0 theme never changed by them. */
     fun listThemes(legacy: LegacyLook? = null): MutableList<Theme.Custom> {
         rewriteFailed = false
+        // none read, so none moved, saved again or said to be broken
+        if (!SceneFiles.loaded) return mutableListOf()
         synchronized(writes) {
             if (writable && !swept && writing == 0) {
                 swept = true
@@ -227,7 +232,7 @@ object ThemeFilesManager {
             .sortedByDescending { it.lastModified() }
             .mapNotNull decode@{
                 val (theme, migrated) = runCatching {
-                    Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, it.readText())
+                    CustomThemeSerializer.read(it.readText())
                 }.getOrElse { e ->
                     // one that did not read (a later build's, cut short) is left as it is: nothing writes a theme not listed
                     EngineNotices.failedOnce(R.string.user_data_unreadable)
@@ -269,7 +274,7 @@ object ThemeFilesManager {
     // never over an existing file (no hard link: Android's sepolicy denies `link`); a same-theme copy at [named] is deleted
     private fun movedTo(file: File, theme: Theme.Custom, named: File): Boolean = synchronized(writes) {
         if (named.exists()) {
-            val same = runCatching { Json.decodeFromString(CustomThemeSerializer, named.readText()) == theme }.getOrDefault(false)
+            val same = runCatching { CustomThemeSerializer.read(named.readText()).first == theme }.getOrDefault(false)
             if (same) {
                 file.delete()
                 Timber.w("Theme file ${file.absolutePath} deleted: a copy of ${named.name}")
@@ -593,6 +598,8 @@ object ThemeFilesManager {
     internal var skinCodec: SkinCodec = AndroidSkinCodec
 
     private fun <T : Opened> unpacked(use: (File) -> T): T {
+        // said as that, not as a broken file
+        if (!SceneFiles.loaded) throw EngineNotLoaded()
         // also clears what a closed dialog left (an hour old): the IME process may live for days
         val stale = System.currentTimeMillis() - STALE_UNPACKED_MS
         unpacking.listFiles()?.forEach { if (!unpackingSwept || it.lastModified() < stale) it.deleteRecursively() }
@@ -676,10 +683,7 @@ object ThemeFilesManager {
 
     private fun readJson(extracted: List<File>, themes: List<Theme>): ReadJson {
         val jsonFile = themeJson(extracted)
-        val (read, migrated) = Json.decodeFromString(
-            CustomThemeSerializer.WithMigrationStatus,
-            jsonFile.readText()
-        )
+        val (read, migrated) = CustomThemeSerializer.read(jsonFile.readText())
         ThemeAssetLimits.look(read.look)?.let(::refused)
         if (!isPlainFileName(read.name)) errorRuntime(R.string.invalid_value)
         // a taken name gets `-1`, `-2`…: neither the app nor the user can rename a theme
@@ -699,7 +703,7 @@ object ThemeFilesManager {
         val oldTheme = read.replaces
         val newCreated = oldTheme == null
         val unlisted = if (oldTheme == null) themeFile(decoded).takeIf { it.isFile }?.let { file ->
-            runCatching { Json.decodeFromString(CustomThemeSerializer, file.readText()) }.onFailure {
+            runCatching { CustomThemeSerializer.read(file.readText()).first }.onFailure {
                 if (it is CustomThemeSerializer.UnknownVersion) errorRuntime(R.string.exception_theme_newer_kept)
             }.getOrNull()
         } else null

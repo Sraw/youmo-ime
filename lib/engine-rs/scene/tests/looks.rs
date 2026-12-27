@@ -18,7 +18,7 @@ fn answer(text: &str) -> Vec<String> {
         Ok((_, false)) => "ok".into(),
         Err(Refused::Json) => "json".into(),
         Err(Refused::Version(v)) => format!("version {v}"),
-        Err(Refused::Older) => "older".into(),
+        Err(Refused::Older(_)) => "older".into(),
         Err(Refused::Look(said)) => format!("look {}", said.join("; ")),
     };
     let mut out = vec![said, app_said];

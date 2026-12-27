@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.VisibleForTesting
 import java.io.File
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.input.bar.BarIcons
@@ -30,9 +31,12 @@ import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import org.fcitx.fcitx5.android.scene.theme.Cascades
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
 import org.fcitx.fcitx5.android.scene.theme.Theme
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import timber.log.Timber
 import org.fcitx.fcitx5.android.data.theme.Theme as AppTheme
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.LookXml
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
+import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
 
 /** `system` the system's font, a pack's ([files]) by name, at the weight asked; null the default one. */
 class SceneFonts(private val look: ThemeLook, private val files: Map<String, String> = emptyMap()) {
@@ -185,15 +189,24 @@ object SceneThemes {
 
     private val made = lruMap<Triple<ThemeLook, String, Boolean>, Made>(KEPT)
 
+    private val files = lruMap<ThemeLook, Map<String, String>>(KEPT)
+
     // not read nor logged again at every scene; a look edited is another look, read
     private val refused = lruMap<Triple<ThemeLook, String, Boolean>, Unit>(KEPT)
 
     /** A test's own, one setting more than a look can; the themes kept forgotten as it is set. */
     @VisibleForTesting
-    internal var source: (ThemeLook, String, Boolean) -> String = LookTheme::xml
+    internal var source: (ThemeLook, String, Boolean) -> LookXml = { look, name, dark ->
+        when (val a = SceneFiles.lookXml(ThemeLookFile(name, dark, look))) {
+            is Answer.Of -> a.value
+            is Answer.Broken -> error(a.why)
+            Answer.NoLibrary -> throw EngineNotLoaded()
+        }
+    }
         set(value) {
             field = value
             made.clear()
+            files.clear()
             refused.clear()
             packs.clear()
         }
@@ -213,16 +226,19 @@ object SceneThemes {
         val key = Triple(look, name, dark)
         made[key]?.let { return it.theme }
         if (refused.containsKey(key)) return null
+        if (!SceneFiles.loaded) return null
         // writing it can throw (a broken 3.0 theme): refused as an unreadable look, not a crash in onDraw or layout
         val xml = runCatching { source(look, name, dark) }
             .onFailure { Timber.e(it, "scene theme $name: not written") }
             .getOrNull()
-        val t = xml?.let { ThemeReader.theme(it, maxStyles = LookTheme.MAX_STYLES) }
+        val read = xml?.let { SceneFiles.themeRead(it.xml, SystemColors.NONE, appVersion = null, LookTheme.MAX_STYLES) }
+        val t = read?.orNull()
         if (t is Parsed.Ok) {
             made[key] = Made(t.value)
+            files[look] = xml.paths()
             return t.value
         }
-        if (t is Parsed.Failed) Timber.e("scene theme $name: ${t.problems}")
+        if (read != null) Timber.e("scene theme $name: ${(t as? Parsed.Failed)?.problems ?: (read as? Answer.Broken)?.why}")
         refused[key] = Unit
         return null
     }
@@ -230,14 +246,23 @@ object SceneThemes {
     /** A look names its files by path, so a theme's file written over in place changes no look. */
     fun forgetAll() {
         made.clear()
+        files.clear()
         refused.clear()
         packs.clear()
         ScenePainter.forgetIcons()
         SceneBoard.forgetLooks()
     }
 
-    /** A pack's theme as read and its directory, by whose paths [of] names its files: what the Rust scene reads. */
-    fun packOf(theme: AppTheme): Pair<Theme, String>? = (theme as? AppTheme.Pack)?.let { it.scene to File(it.dir).path }
+    /** A pack's directory, by whose paths [of] names its files: what the Rust scene reads. */
+    fun packOf(theme: AppTheme): String? = (theme as? AppTheme.Pack)?.let { File(it.dir).path }
+
+    /** The paths of [look]'s files by the names its theme gives them; a pack's are drawn by their paths. */
+    fun filesOf(look: ThemeLook): Map<String, String> = files.getOrPut(look) {
+        if (look.files().isEmpty() || !SceneFiles.loaded) return emptyMap()
+        runCatching { source(look, "files", false).paths() }.getOrDefault(emptyMap())
+    }
+
+    private fun LookXml.paths() = fileNames.entries.associate { (path, file) -> file to path }
 
     /** A theme not kept, new ones. */
     fun cascades(theme: Theme): Cascades =

@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.LookXml
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardCanvasViewTest
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.engine.Input
@@ -82,7 +83,7 @@ class SceneCellFallBackTest {
     @Test
     fun aThemeNotConvertedPopupsAndCellsTheBuiltIns() {
         val t = custom()
-        SceneThemes.source = { look, name, dark -> if (name == t.name) "<theme/>" else LookTheme.xml(look, name, dark) }
+        SceneThemes.source = { look, name, dark -> LookXml(if (name == t.name) "<theme/>" else LookTheme.xml(look, name, dark), emptyMap()) }
         val lines = logged {
             assertEquals(builtIn.name, SceneBoard.drawnTheme(t).name)
             assertTrue(PopupScenes(View(context), t).ready)
@@ -155,7 +156,7 @@ class SceneCellFallBackTest {
     @Test
     fun theBuiltInRefusedTooNothing() {
         val t = custom()
-        SceneThemes.source = { _, _, _ -> "<theme/>" }
+        SceneThemes.source = { _, _, _ -> LookXml("<theme/>", emptyMap()) }
         assertFalse(PopupScenes(View(context), t).ready)
         assertEquals(emptyList<Op>(), cell(t).drawn())
     }

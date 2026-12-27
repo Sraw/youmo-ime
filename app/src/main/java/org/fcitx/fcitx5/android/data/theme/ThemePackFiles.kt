@@ -11,9 +11,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.engine.rs.Answer
 import org.fcitx.fcitx5.android.engine.rs.SceneFiles
-import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.scene.theme.RasterIcon
-import org.fcitx.fcitx5.android.scene.theme.SvgSubset
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.input.theme.ThemePackCheck
 import org.fcitx.fcitx5.android.scene.Parsed
@@ -28,6 +26,7 @@ import org.fcitx.fcitx5.android.scene.look.Palette
 import org.fcitx.fcitx5.android.scene.look.Picture
 import org.fcitx.fcitx5.android.scene.look.Text
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
+import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
 import org.fcitx.fcitx5.android.scene.theme.BlankKeys
 import org.fcitx.fcitx5.android.scene.theme.Fill
 import org.fcitx.fcitx5.android.scene.theme.Selector
@@ -36,8 +35,6 @@ import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.theme.Value
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.fcitx.fcitx5.android.utils.errorRuntime
@@ -57,6 +54,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
 import org.fcitx.fcitx5.android.scene.theme.Theme as SceneTheme
 
 /**
@@ -90,8 +88,12 @@ object ThemePackFiles {
         is Parsed.Failed -> error("a pack does not read: ${t.problems.take(SHOWN)}")
     }
 
-    private fun parse(source: String, appVersion: String? = null) =
-        ThemeReader.theme(source.removePrefix(BOM), systemColors, appVersion, LookTheme.MAX_STYLES)
+    private fun parse(source: String, appVersion: String? = null): Parsed<SceneTheme> =
+        when (val a = SceneFiles.themeRead(source.removePrefix(BOM), systemColors, appVersion, LookTheme.MAX_STYLES)) {
+            is Answer.Of -> a.value
+            is Answer.Broken -> Parsed.Failed(0, a.why)
+            Answer.NoLibrary -> throw EngineNotLoaded()
+        }
 
     /** One that no longer reads is drawn as the built-in theme and the user told, never thrown where the keyboard draws. */
     fun scene(dir: String, dark: Boolean): SceneTheme = runCatching { (readListed(dir) ?: read(File(dir, THEME_XML).readText())).variant(dark) }
@@ -177,7 +179,7 @@ object ThemePackFiles {
 
     fun laterBuilds(dir: File, appVersion: String?): Boolean = runCatching {
         File(dir, THEME_XML).takeIf { it.length() <= ThemeAssetLimits.MAX_THEME_XML_BYTES }?.readText()?.removePrefix(BOM)
-    }.getOrNull()?.let { ThemeReader.laterBuilds(it, appVersion) } == true
+    }.getOrNull()?.let { SceneFiles.themeLater(it, appVersion).orNull() } == true
 
     /** A build past a tag (`0.5.2-791-gabc1234`) is checked against nothing, so packs for the next version can be tried. */
     fun minAppVersion(versionName: String): String? = versionName.takeUnless { DEV_BUILD.containsMatchIn(it) }
@@ -197,6 +199,8 @@ object ThemePackFiles {
 
     /** Newest first by `theme.xml`'s time; a pack an import would refuse is left out and told. Kill leftovers swept first. */
     fun list(themes: File, builtins: List<Theme.Builtin>): List<Theme.Pack> {
+        // none read, so none asked of nor said to be broken
+        if (!SceneFiles.loaded) return emptyList()
         val root = folder(themes)
         val dirs = root.listFiles(FileFilter { it.isDirectory && !it.name.startsWith(".") }).orEmpty()
             .sortedByDescending { File(it, THEME_XML).lastModified() }.take(ThemeAssetLimits.MAX_PACKS)
@@ -204,8 +208,7 @@ object ThemePackFiles {
         passed.keys.removeAll { File(it).parentFile == root && it !in shown }
         val drawn = dirs.take(LISTED_KEPT).mapTo(HashSet()) { it.path }
         lastListed.keys.removeAll { File(it).parentFile == root && it !in drawn }
-        val builtIn = lazy { builtInBoards() }
-        return dirs.flatMap { listed(it, builtins, builtIn, keep = it.path in drawn) }
+        return dirs.flatMap { listed(it, builtins, keep = it.path in drawn) }
     }
 
     /** What a listing found of a pack that passed: while none of its files read for it changed, it is not read again. */
@@ -241,7 +244,7 @@ object ThemePackFiles {
         sync(root)
     }
 
-    private fun listed(dir: File, builtins: List<Theme.Builtin>, builtIn: Lazy<List<SceneLayout>>, keep: Boolean): List<Theme.Pack> {
+    private fun listed(dir: File, builtins: List<Theme.Builtin>, keep: Boolean): List<Theme.Pack> {
         val files = filesOf(dir)
         passed[dir.path]?.takeIf { it.files == files }?.let { p ->
             // its pictures and fonts are not read here, only that they are there
@@ -261,7 +264,7 @@ object ThemePackFiles {
             name != dir.name -> return skipped(dir, "is named $name", R.string.user_data_unreadable)
             badName(name) || builtinClash(name, theme.variants, builtins) -> return skipped(dir, "has a built-in's name", R.string.user_data_unreadable)
         }
-        val refused = refusedByRecheck(dir, theme, source, builtIn)
+        val refused = refusedByRecheck(dir, source)
         if (refused == true) return skipped(dir, "leaves keys blank", R.string.user_data_unreadable)
         val required = ThemePackCheck.files(theme).required
         val missing = required.firstOrNull { !inside(dir, it) }
@@ -346,7 +349,7 @@ object ThemePackFiles {
         val theme = read.value
         // held to their limits before the blank-key check reads them all
         val layouts = checkLayouts(File(from, LAYOUTS), checks)
-        blankKeys(from, theme, source, lazy { builtInBoards() }, trustStamp = false).firstOrNull()?.let {
+        blankKeys(from, source, trustStamp = false).firstOrNull()?.let {
             if (it == BlankKeys.TOO_MANY) errorRuntime(R.string.exception_theme_too_many_scenes)
             errorRuntime(R.string.exception_theme_hidden_required, it.toString())
         }
@@ -394,7 +397,7 @@ object ThemePackFiles {
         val sounds = files.sounds.map { n ->
             val f = File(from, n)
             ThemeAssetLimits.soundSize(f.length())?.let(checks.refused)
-            when (val read = SoundFile.read(n, f.readBytes())) {
+            when (val read = SceneFiles.soundRead(n, f.readBytes()).parsed()) {
                 is Parsed.Ok -> read.value
                 is Parsed.Failed -> errorRuntime(R.string.exception_theme_sound, read.problems.first().message)
             }
@@ -405,14 +408,14 @@ object ThemePackFiles {
     private fun icon(f: File, checks: Checks) {
         if (RasterIcon.named(f.name)) return raster(f, ThemeAssetLimits::rasterIcon, checks)
         ThemeAssetLimits.icon(f.length())?.let(checks.refused)
-        SvgSubset.check(f.readText()).firstOrNull()?.let { errorRuntime(R.string.exception_theme_icon, "${f.name}: $it") }
+        (SceneFiles.iconRead(f.readText()).parsed() as? Parsed.Failed)?.problems?.firstOrNull()?.let { errorRuntime(R.string.exception_theme_icon, "${f.name}: $it") }
     }
 
     // its length before it is read (a header of one pixel stands in), then its header: the bytes alone say its size and whether it moves
     private fun raster(f: File, limit: (Long, RasterIcon.Header?) -> ThemeAssetLimits.Breach?, checks: Checks) {
         val length = f.length()
         limit(length, RasterIcon.Header(1, 1, false))?.let(checks.refused)
-        limit(length, RasterIcon.header(f.readBytes()))?.let(checks.refused)
+        limit(length, SceneFiles.rasterHeader(f.readBytes()).orNull())?.let(checks.refused)
     }
 
     // a sticker the pack lacks is drawn as what it hides, and is neither copied nor exported
@@ -427,15 +430,23 @@ object ThemePackFiles {
         return all.map { it.name }.sorted()
     }
 
-    internal fun boards(dir: File, builtInLayouts: List<SceneLayout> = builtInBoards()): List<BlankKeys.Board> {
+    /** The first required key [source] hides, on the app's boards and the pack's own in [dir]. */
+    private fun hidden(dir: File, source: String): List<BlankKeys.Blank> {
         val own = File(dir, LAYOUTS)
         val texts = BuiltInLayouts.RAW.keys.mapNotNull { id -> ThemePackLayouts.read(own, id)?.let { id to it } }.toMap()
-        return PackLayouts.drawn(builtInLayouts.map { BlankKeys.Board(it.layout, it.fragments, it.id) }, texts) { BuiltInLayouts(appContext).text(it) }
+        return when (val a = SceneFiles.themeBlank(source.removePrefix(BOM), systemColors, texts)) {
+            is Answer.Of -> a.value
+            is Answer.Broken -> throw IOException("its keys not looked at: ${a.why}")
+            Answer.NoLibrary -> throw EngineNotLoaded()
+        }
     }
 
-    // keyboards only: a fragment read as a layout is refused
-    private fun builtInBoards(): List<SceneLayout> =
-        (BuiltInLayouts.RAW.keys - BuiltInLayouts.FRAGMENTS).mapNotNull { SceneLayouts.parseBuiltIn(appContext, it) }
+    // a file it broke on is refused as one that does not read
+    private fun <T> Answer<Parsed<T>>.parsed(): Parsed<T> = when (this) {
+        is Answer.Of -> value
+        is Answer.Broken -> Parsed.Failed(0, why)
+        Answer.NoLibrary -> throw EngineNotLoaded()
+    }
 
     @VisibleForTesting
     internal var blankChecks = 0
@@ -443,9 +454,7 @@ object ThemePackFiles {
     /** A passing pack is stamped so a listing (up to 100 packs) skips the check; an app update rechecks only what changed. */
     private fun blankKeys(
         dir: File,
-        theme: SceneTheme,
         source: String,
-        builtIn: Lazy<List<SceneLayout>>,
         trustStamp: Boolean = true,
         want: String = stampOf(dir, source),
     ): List<BlankKeys.Blank> {
@@ -454,13 +463,13 @@ object ThemePackFiles {
         if (trustStamp && stamp.isFile && stamp.readText() == want) return emptyList()
         stamp.delete()
         blankChecks++
-        val found = ThemePackCheck.hidesRequired(theme, boards(dir, builtIn.value))
+        val found = hidden(dir, source)
         if (found.isEmpty()) runCatching { stamp.writeText(want) }.onFailure { Timber.w(it, "cannot stamp ${dir.name}") }
         return found
     }
 
     /** A stale stamp is rechecked off the main thread, the pack listed meanwhile (null); [onRefused] reloads the list. */
-    private fun refusedByRecheck(dir: File, theme: SceneTheme, source: String, builtIn: Lazy<List<SceneLayout>>): Boolean? {
+    private fun refusedByRecheck(dir: File, source: String): Boolean? {
         val want = stampOf(dir, source)
         val stamp = File(dir, CHECKED)
         if (stamp.isFile && runCatching { stamp.readText() }.getOrNull() == want) return false
@@ -468,7 +477,7 @@ object ThemePackFiles {
         if (asked.put(key, want) != want) {
             val listing = Thread.currentThread()
             recheck(Runnable {
-                val found = runCatching { blankKeys(dir, theme, source, builtIn, want = want) }
+                val found = runCatching { blankKeys(dir, source, want = want) }
                     .onFailure { Timber.w(it, "Theme pack ${dir.name} not checked again") }.getOrNull()
                 if (found.isNullOrEmpty()) return@Runnable
                 refused[key] = want
@@ -498,7 +507,7 @@ object ThemePackFiles {
     internal var onRefused: () -> Unit = { ContextCompat.getMainExecutor(appContext).execute { ThemeManager.refreshThemes() } }
 
     @VisibleForTesting
-    internal fun stampOf(dir: File, source: String, rule: Int = BlankKeys.RULE): String {
+    internal fun stampOf(dir: File, source: String, rule: Int = blankRule): String {
         val md = MessageDigest.getInstance("SHA-256")
         md.update("$rule ${builtInHash()}\n${source.removePrefix(BOM)}".toByteArray())
         File(dir, LAYOUTS).listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }.forEach {
@@ -506,6 +515,15 @@ object ThemePackFiles {
             md.update(it.readBytes())
         }
         return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    // the engine's, one for the process
+    private val blankRule by lazy {
+        when (val a = SceneFiles.blankRule()) {
+            is Answer.Of -> a.value
+            is Answer.Broken -> throw IOException(a.why)
+            Answer.NoLibrary -> throw EngineNotLoaded()
+        }
     }
 
     /** Once a process. */
@@ -670,5 +688,9 @@ object ThemePackFiles {
     }
 
     fun of(look: ThemeLook, name: String, dark: Boolean): Pair<String, Map<String, String>> =
-        LookTheme.xml(look, name, dark) to LookTheme.fileNames(look)
+        when (val a = SceneFiles.lookXml(ThemeLookFile(name, dark, look))) {
+            is Answer.Of -> a.value.xml to a.value.fileNames
+            is Answer.Broken -> throw IOException("theme $name not written as 4.0: ${a.why}")
+            Answer.NoLibrary -> throw EngineNotLoaded()
+        }
 }

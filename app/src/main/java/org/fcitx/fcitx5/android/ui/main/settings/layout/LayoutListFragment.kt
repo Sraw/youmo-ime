@@ -63,7 +63,6 @@ import org.fcitx.fcitx5.android.input.layout.CustomLayoutChoices
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
-import org.fcitx.fcitx5.android.scene.theme.ThemeWriter
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.settings.exportTo
@@ -261,13 +260,13 @@ class LayoutListFragment : Fragment() {
         val ctx = requireContext()
         // made here, SceneThemes keeps its own on the main thread
         val active = ThemeManager.activeTheme
-        val sceneTheme = SceneThemes.packOf(active)?.first ?: SceneThemes.of(active, ThemeManager.shownLook(active))
+        val sceneTheme = SceneThemes.of(active, ThemeManager.shownLook(active))
         lifecycleScope.withLoadingDialog(ctx) {
             // any failure is said, never a crash: the provider (IOException, SecurityException) or a file made to throw the reader
             val opened = runCatching {
                 withContext(Dispatchers.IO) {
-                    // a theme that cannot be written draws no keyboard either: no blank keys to tell of
-                    val theme = sceneTheme?.let { t -> runCatching { ThemeSource(ThemeWriter.write(t), t.dark, t.systemColors) }.getOrNull() }
+                    // a theme not read draws no keyboard either: no blank keys to tell of
+                    val theme = sceneTheme?.let { t -> t.source?.let { ThemeSource(it, t.dark, t.systemColors) } }
                     ctx.contentResolver.openInputStreamOrThrow(uri).use {
                         CustomLayouts.open(it, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), theme)
                     }
