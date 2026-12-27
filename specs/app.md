@@ -448,7 +448,7 @@ typing guard (`edits`), the pet's list and 设置's search all read it, and any 
 A command is added there, then where each platform says and does it, each of which a test or the compiler asks for:
 
 - its mirror in ime-core's `KeyCommand` (same order), its icon in `scene/src/icons.rs` and `Icons.kt`
-  (`slot_defaults::icon` where its name differs), its key in `check.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
+  (`slot_defaults::icon` where its name differs), its key in `check/features.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
 - its name and mark in Android's `KeyShortcutLooks` and strings, which are English too (`KeyShortcutLooksTest` holds the Chinese to Rust's), and the name in the web's `layout-edit.js`. HarmonyOS (`CommandNames.ets`)
   and iOS (`CommandNames.swift`) read Rust's once through `command_names`; a key they do not find is a later version's;
 - what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
@@ -2079,7 +2079,7 @@ as itself it would else be committed as ASCII.
 Tests: board's `tests/table_keyboards.rs`, `letter_board.rs` (its golden rows `table`, which Android's `LetterBoardParityTest` holds its keyboards to), `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`;
 the harnesses' `aCodeTableTypesOnKeysOfSeveralLetters` and `testTableOnKeysOfSeveralLetters` (TBL-462, TBL-463).
 
-Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
+Limits (`layout/check/`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
 300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board
 is narrowed to it, indents and keys alike (`place.rs` `squeeze`, `Place.kt`), and told (`row-wide`). A file using what 0.8.0 refuses gets
 `min-app` 0.8.1 (`FEATURES`: `limits-081`, `row-wide`), so 0.8.0 answers with 需要幽默输入法 0.8.1 或更新 (past 64 KB too, by the text's size in `check`; 0.8.0 looks at the size first and says it is too big, unless a theme around it says the version); changing a limit
