@@ -45,7 +45,13 @@ pub trait Codec {
     /// AES-256-CBC with PKCS#7 by `skin::files::SOGOU_KEY` and `SOGOU_IV`; none where the padding is wrong, or from a
     /// codec without the cipher (the iPhone's, which the workspace's `--all-features` builds with this on).
     #[cfg(feature = "sealed-skins")]
-    fn unseal(&self, _sealed: &[u8]) -> Option<Vec<u8>> {
+    fn unseal(&self, _sealed: &[u8]) -> Option<Box<dyn std::io::Read + '_>> {
         None
+    }
+
+    /// How large the files of a sealed skin may be: a phone low on memory takes less than the limit.
+    #[cfg(feature = "sealed-skins")]
+    fn most_unsealed(&self) -> i32 {
+        i32::MAX
     }
 }

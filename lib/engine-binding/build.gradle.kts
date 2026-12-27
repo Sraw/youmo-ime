@@ -40,8 +40,8 @@ val cargoSources = engineSources()
 val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     description = "The Rust engine's binding (youmo-engine-ffi) built for this machine, for the JVM tests and uniffiBindings."
     workingDir = engineRs.asFile
-    // debug-seams: the bindings generated from this build name the debug builds' seams (slowEngineWrites)
-    commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--lib", "-p", "youmo-engine-ffi", "--features", "debug-seams")
+    // sealed-skins: as the app's own build has it. debug-seams: the bindings generated from this build name the debug builds' seams (slowEngineWrites)
+    commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--lib", "-p", "youmo-engine-ffi", "--features", "debug-seams,sealed-skins")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.files(cargoSources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")

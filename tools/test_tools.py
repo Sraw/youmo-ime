@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PINNED = re.search(r'^channel = "([0-9.]+)"$', (REPO / "lib/engine-rs/rust-toolchain.toml").read_text(), re.M)[1]
@@ -49,6 +50,55 @@ class ToolsTest(unittest.TestCase):
             (self.dir / "lib/rustlib" / target).mkdir(parents=True)
         run = self.check_platforms(PINNED)
         self.assertEqual(1, run.returncode, run.stdout + run.stderr)
+
+    def sealed(self, want, *files):
+        return subprocess.run([REPO / "tools/check-sealed.sh", want, *files], capture_output=True, text=True)
+
+    def test_the_key_of_sogous_skins_is_found_in_every_form(self):
+        source = (REPO / "lib/engine-rs/scene/src/skin/files.rs").read_text()
+        key, iv = (re.search(rf'{name}: &str = "(\w+)"', source)[1] for name in ["SOGOU_KEY", "SOGOU_IV"])
+        file = self.dir / "lib.so"
+        package = self.dir / "a.app"
+        for form in [str.encode, lambda s: s.lower().encode(), bytes.fromhex]:
+            file.write_bytes(b"\x7fELF" + form(key) + b"\0" + form(iv))
+            with zipfile.ZipFile(self.dir / "inner.hap", "w", zipfile.ZIP_DEFLATED) as z:
+                z.write(file, "libs/lib.so")
+            with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
+                z.write(self.dir / "inner.hap", "inner.hap")
+            for at in [file, package]:
+                self.assertEqual(0, self.sealed("in", at).returncode)
+                run = self.sealed("out", at)
+                self.assertEqual(1, run.returncode)
+                self.assertIn("SOGOU_KEY is in", run.stderr)
+                self.assertIn("SOGOU_IV is in", run.stderr)
+        # one of the two is one too many, and not enough
+        file.write_bytes(b"\x7fELF" + iv.encode())
+        self.assertEqual((1, 1), (self.sealed("in", file).returncode, self.sealed("out", file).returncode))
+        # in pieces
+        for form, long in [(str.encode, 8), (bytes.fromhex, 16)]:
+            for piece in [key[-long:], iv[-long:], key[2 * long:3 * long]]:
+                file.write_bytes(b"\x7fELF" + form(piece))
+                self.assertEqual((1, 1), (self.sealed("in", file).returncode, self.sealed("out", file).returncode))
+        file.write_bytes(b"\x7fELF" + key[:7].encode())
+        self.assertEqual((1, 0), (self.sealed("in", file).returncode, self.sealed("out", file).returncode))
+
+    def test_what_cannot_be_looked_in_does_not_pass(self):
+        (self.dir / "empty").mkdir()
+        cut = self.dir / "cut.hap"
+        cut.write_bytes(b"PK\3\4 cut")
+        nothing, words = self.dir / "nothing.so", self.dir / "words.txt"
+        nothing.write_bytes(b"")
+        words.write_text("no library")
+        holder = self.dir / "empty.hap"
+        with zipfile.ZipFile(holder, "w") as z:
+            z.writestr("libs/lib.so", b"")
+        folder = self.dir / "app"
+        folder.mkdir()
+        (folder / "lib.dylib").write_bytes(b"")
+        for at in [self.dir / "none", self.dir / "empty", cut, nothing, words, holder, folder]:
+            for want in ["in", "out"]:
+                self.assertEqual(1, self.sealed(want, at).returncode, at)
+        self.assertNotEqual(0, self.sealed("out").returncode)
 
     def tarball(self, root):
         """curl's stub gives a tree under [root], and sha256sum's finds it as pinned"""

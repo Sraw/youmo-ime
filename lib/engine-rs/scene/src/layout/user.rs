@@ -17,7 +17,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-/// `CustomLayouts.sources`: the app's boards and fragments.
+/// The app's boards and fragments.
 pub fn sources() -> &'static Sources {
     static S: OnceLock<Sources> = OnceLock::new();
     S.get_or_init(|| {

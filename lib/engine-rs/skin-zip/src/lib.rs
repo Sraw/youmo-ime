@@ -25,6 +25,15 @@ fn fail<T>(reason: Reason, detail: &str) -> R<T> {
     Err(SkinError::with(reason, detail))
 }
 
+fn copied(b: &[u8], name: &str) -> R<Vec<u8>> {
+    let mut out = Vec::new();
+    if out.try_reserve_exact(b.len()).is_err() {
+        return fail(Reason::UnpackedTooBig, name);
+    }
+    out.extend_from_slice(b);
+    Ok(out)
+}
+
 /// A lone YAML theme (Trime's) or Sogou container as itself; a ZIP holding one skin file ([INNER]: one zipped itself)
 /// and nothing a reader takes of its own as that one's.
 pub fn entries(b: &[u8], file_name: &str, legacy: Legacy<'_>) -> R<Entries> {
@@ -32,7 +41,7 @@ pub fn entries(b: &[u8], file_name: &str, legacy: Legacy<'_>) -> R<Entries> {
         return fail(Reason::TooBig, "");
     }
     let name = file_name.rsplit('/').next().unwrap_or(file_name);
-    let alone = |b: &[u8]| Ok([(name.to_string(), b.to_vec())].into_iter().collect());
+    let alone = |b: &[u8]| Ok([(name.to_string(), copied(b, "")?)].into_iter().collect());
     if names::is_yaml(name) {
         return if b.len() > limits::MAX_TEXT_BYTES { fail(Reason::TooBig, "") } else { alone(b) };
     }
@@ -317,7 +326,7 @@ fn unpack(b: &[u8], e: &Packed, left: i64) -> R<Vec<u8>> {
     let cap = limits::MAX_ENTRY_BYTES.min(left);
     let read = match e.method {
         0 if e.packed as i64 > cap => fail(Reason::UnpackedTooBig, &e.name),
-        0 => Ok((data.to_vec(), e.packed)),
+        0 => Ok((copied(data, &e.name)?, e.packed)),
         8 => inflated_of(data, Some(e.packed), cap, &e.name),
         // Encrypted's case too, as its sentence says: a file encrypted or packed in a way not read
         _ => fail(Reason::Encrypted, &e.name),
@@ -344,6 +353,10 @@ fn inflated_of(b: &[u8], packed: Option<usize>, cap: i64, name: &str) -> R<(Vec<
     let mut state = Box::<DecompressorOxide>::default();
     let (mut out, mut used, mut len) = (Vec::new(), 0, 0);
     loop {
+        // a failed allocation would end the process
+        if out.try_reserve(64 << 10).is_err() {
+            return fail(Reason::UnpackedTooBig, name);
+        }
         out.resize(len + (64 << 10), 0);
         let (status, read, wrote) = decompress(&mut state, &b[used..], &mut out, len, flags);
         used += read;

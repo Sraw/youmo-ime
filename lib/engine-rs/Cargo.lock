@@ -1318,7 +1318,9 @@ version = "0.1.0"
 dependencies = [
  "jni-sys",
  "memmap2",
+ "miniz_oxide",
  "self_cell",
+ "tempfile",
  "uniffi",
  "youmo-backup",
  "youmo-board",
@@ -1329,7 +1331,9 @@ dependencies = [
  "youmo-replay",
  "youmo-scene",
  "youmo-settings",
+ "youmo-themes",
  "youmo-voice",
+ "youmo-zip",
 ]
 
 [[package]]

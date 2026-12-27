@@ -2963,43 +2963,63 @@ no keyboard used includes), how many held or swiped settings they write are not 
 
 Skins of other input methods (`ThemeFilesManager.openSkin`, picked by `ThemeFileName.isSkinFile`: `ThemeFileName.SKIN_EXTENSIONS`,
 `.bds`, `.bdi`, `.bda`, `.ssf`, `.it`, `.flex`, `.yaml`/`.yml`, `.zip`, `.qisx`, and `.cskin`, `.hskin`, `.sxi`, `.apk`, `.pack` only to be
-told they are not supported, an APK by its name before it is read): read whole into memory by `SkinZip.readSkin` (a lone YAML as itself, 1 MB at
-most; a ZIP holding one skin file and no skin of its own as that one, of several `.flex` the first with a theme (a broken one passed over); a `.zip` that is no skin refused with
-`exception_theme_filename`, as a theme exported under the old name most likely is) and unpacked there by `SkinZip` (ime-core; central directory, else a local-header
-scan; `SkinLimits`: 64 MB file, 5000 entries, 32 MB an entry and 128 MB in all as they inflate, a zipped `.flex`'s
-counted with the ZIP's own, ratio 200 past 1 MB, no encrypted entries, a name with `..`, a leading `/` or a drive
-refused), converted by keyboard-scene's `SkinConverter` (`AndroidSkinCodec` decodes and writes PNG; an image past
-12 M pixels not decoded; `SkinFiles` keeps decoded images for reuse up to 12 M pixels in all, then lets them go, while the pictures a look itself
-holds may be twice that, `MAX_HELD_PIXELS`, past which the skin is refused; a keyboard
-picture shrunk before the bar is put on it, so a board is never past 4096 a side; an `OutOfMemoryError` or
-`StackOverflowError` all the same a refusal, as a backstop), then its
-`theme.xml` and files written under the converter's own names into the same `theme-import/<uuid>` and checked and
-offered by the same `pack()` as a pack's; `Opened.Pack.notes` (`SkinNote`) are listed in the confirmation as not
-carried over. `SkinError.Reason` maps to `exception_skin_*` (`UNSUPPORTED` with the format's `skin_format_*`). The theme keeps the skin's name and author (no suffix:
-a name clash replaces, as a pack's does). `SkinImport` bounds a conversion: past 60 s (`maxMillis`) or with its thread
-interrupted (`ThemeFilesManager.opening` runs it interruptible on the IO threads; the import let go, a pack it made is
-discarded) its codec stops it at the next image, tile or text, refused as a broken file. A skin's boards come as
-layouts the confirmation offers with 「一起导入」 unticked (`ThemeListFragment`: `isChecked = !pack.fromSkin`;
-`commit(withLayouts)` leaves `layouts/` out and the theme's own `min-app`). The theme maker's web page converts skins
-with the same code (`YoumoEngine.skinUnpack`, `skinOpen`, `convertSkin`; docs/theme-maker.md), and so does the skins' page
-beside it (`src/convert/`; specs/testing.md, The skins' page).
-A new format is a reader in both converters' `READERS` (the first that accepts the files reads them, so `accepts` is
-narrow), and its extension in every list: `ThemeFileName.SKIN_EXTENSIONS` and `SkinZip`'s `INNER`; `SKINS` in
+told they are not supported, an APK by its name before it is read) are converted by the crates every platform has:
+`youmo-themes`' `skins::write` through `ffi`'s `skin_door` (engine-binding's `RustSkins`, the app's `SkinImport`).
+`youmo-skin-zip` unpacks the file in memory (a lone YAML as itself, 1 MB at most; a ZIP holding one skin file and no
+skin of its own as that one, of several `.flex` the first with a theme, a broken one passed over; a `.zip` that is no skin
+refused with `exception_theme_filename`, as a theme exported under the old name most likely is; central directory, else a
+local-header scan; the scene crate's `skin::limits`: 64 MB file, 5000 entries, 32 MB an entry and 128 MB in all as they
+inflate, a zipped `.flex`'s counted with the ZIP's own, ratio 200 past 1 MB, no encrypted entries, a name with `..`, a
+leading `/` or a drive refused); the scene crate's `skin::converter` makes a theme of it (`SkinFiles` keeps decoded images
+for reuse up to 12 M pixels in all, then lets them go, while the pictures a look itself holds may be twice that,
+`MAX_HELD_PIXELS`, past which the skin is refused; a keyboard picture shrunk before the bar is put on it, so a board is
+never past 4096 a side); `skins::write` writes `theme.xml`, the files, the pictures as PNG and the layouts under the
+converter's own names into the import's `theme-import/<uuid>`, where the same `pack()` as a pack's checks and offers them.
+
+The job asks, the app answers. The conversion has a thread of its own (16 MB of stack: a deep file is no overflow) and
+calls nothing of Java's: `RustSkins.convert` polls `next` and answers what it wants by `AndroidSkinCodec`: a picture
+decoded (one past 12 M pixels is not), a font tried, a Sogou container decrypted, whether a name is a built-in theme's.
+What it wants looked at is a file in the import's folder, and pixels go back a strip at a time, so neither heap holds a
+skin twice. Memory a file asks for is reserved so that a refusal, not an abort, comes of too much of it
+(`UnpackedTooBig`); a panic on the thread is told as a broken file; an `OutOfMemoryError` or `StackOverflowError` in the app's part
+is a refusal too (`SkinImport.backstop`). A file that is not written ends it as `theme_not_saved` (`SkinNotSaved`), not as
+a picture or container that does not read; a panic's trace goes to the log (`CoreLog`), without what its message quotes. A phone low on memory takes half as much of a sealed skin (64 MB).
+
+It ends at 60 s (`SkinImport.maxMillis`: `next` refuses then, whatever the thread is at) and when the import is let go
+(`ThemeFilesManager.opening` runs it interruptible on the IO threads; a pack it made is discarded). The job closed, the
+thread stops at its next picture, text or file and clears the folder, if the app has not.
+
+`Opened.Pack.notes` (`RsSkinNote`) are listed in the confirmation as not carried over. `RsSkinRefusal` maps to
+`exception_skin_*` (`Unsupported` with the format's `skin_format_*`), its numbers the crate's limits. The theme keeps the
+skin's name and author (no suffix: a name clash replaces, as a pack's does), but not a built-in theme's name. A skin's
+boards come as layouts the confirmation offers with 「一起导入」 unticked (`ThemeListFragment`: `isChecked =
+!pack.fromSkin`; `commit(withLayouts)` leaves `layouts/` out and the theme's own `min-app`). HarmonyOS's and the
+iPhone's apps convert by `youmo-themes` too, the theme maker's web page and the skins' page beside it (`src/convert/`;
+specs/testing.md, The skins' page) by `ffi-web` (docs/theme-maker.md). Kotlin's reader and converter (ime-core's `SkinZip`,
+keyboard-scene's `scene/skin/`) serve no app: `SceneSamenessTest` holds the two to each other.
+
+Sogou's sealed skins are opened with a published key. It is behind the features `sealed-skins`, which the app's Gradle
+builds and `ffi-web` alone turn on; the iPhone's and HarmonyOS's libraries must hold neither key nor decryption (export
+compliance). `tools/check-sealed.sh` looks for the key, whole or in pieces, in what was built (a file that is no library or package
+does not pass): CI finds it in Android's library and the
+page's wasm and must not in the other two's, and the two release scripts refuse a package it is in.
+
+A new format is a reader in the converter's `READERS`, Kotlin's too while it is there (the first that accepts the files
+reads them, so `accepts` is narrow), and its extension in every list: `ThemeFileName.SKIN_EXTENSIONS`; `SKINS` in
 `lib/engine-rs/skin-zip/src/names.rs` and `INNER` in its `lib.rs`; `SKIN_EXTENSIONS` in `web/theme-maker/src/maker.js`. The words that
 name the formats: `exception_theme_filename`, `exception_skin_unknown`, `themes/src/said.rs`, the web's pages. No system
 is told of a skin's extension, as each is of `.theme` (`AndroidManifest.xml`, `module.json5`, `ios/project.yml`): a skin is
 picked in the app.
 
 Some Baidu skins went through tools against unpacking: their files are plain, the ZIP's fields are spoiled, and Baidu's
-own reader takes them. Rust's reader (`youmo-skin-zip`: HarmonyOS and iPhone through `youmo-themes`, the web pages
-through `ffi-web`) takes them too; `SkinZip` (Android) does not yet. Its rules: the directory is walked by its signatures, not by the end record's counts and
+own reader takes them. So does `youmo-skin-zip`. Its rules: the directory is walked by its signatures, not by the end record's counts and
 length; where a count is wrong and the directory leaves a file out, the local headers are scanned, the directory kept if
 that fails (where both counts are right, the file was deleted); a streamed local header's 0 is no size; a size or offset of 0xFFFFFFFF comes from the ZIP64 field, a size else from the local header,
 and without an offset the local headers are scanned; there the descriptor bit is not trusted, what follows the data
 decides; an entry marked encrypted is plain only if it reads to its last byte with the size and CRC-32 a header gives,
 else it is refused as encrypted (no encryption is broken, no password asked). The limits hold on every one of these ways,
 and entries sharing their data are read up to 64 MB in all. Tests: the ZIPs `odd` makes in its `tests.rs`, one per trick
-and combined; the page's, one per trick (`SPOILS` in `make-skin-fixtures.mjs`).
+and combined; the app's (`SkinUatSamples.spoiled`, ST-736) and the page's (`SPOILS` in `make-skin-fixtures.mjs`), one per trick.
 
 Placing (`ThemePackFiles.place`) copies it into `v4/.saving/new-<uuid>/`, each file synced, renames an old
 pack of the name aside into `v4/.saving/old-<uuid>/<name>`, renames the new one into place, syncs `v4/`, and

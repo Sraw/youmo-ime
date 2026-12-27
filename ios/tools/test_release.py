@@ -9,6 +9,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,7 @@ import zipfile
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
+KEYS = "lib/engine-rs/scene/src/skin/files.rs"
 spec = importlib.util.spec_from_file_location("release_check", TOOLS / "release-check.py")
 rc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rc)
@@ -423,6 +425,9 @@ class SignTest(ScriptCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("print('checked')\n" if text is None else f"#!/bin/bash\n{text}\n" if name.endswith(".sh") else text + "\n")
             path.chmod(0o755)
+        for name in ["tools/check-sealed.sh", KEYS]:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / name, self.repo / name)
         (self.repo / ".gitignore").write_text("build/\n")
         self.commit()
         self.git("tag", self.tag)
@@ -433,13 +438,16 @@ class SignTest(ScriptCase):
         self.list = self.file("list", "")
         self.login = f"{self.dir}/log in.keychain-db"
         self.lists(self.login)
+        with zipfile.ZipFile(self.dir / "made.ipa", "w") as z:
+            z.writestr("Payload/Youmo.app/Youmo", "code")
         for name, script in {
             "codesign": "true", "gradle": '[ -z "${DURING:-}" ] || eval "$DURING"', "xcrun": f'echo "$@" >> "{self.dir}/asked"',
             "xcodebuild": """if [ "$1" = -version ]; then echo Xcode; elif [ "$1" = archive ]; then
                 app=ios/build/release/Youmo.xcarchive/Products/Applications/Youmo.app
                 mkdir -p $app/PlugIns/YoumoKeyboard.appex
+                printf "code ${KEY:-}" > $app/PlugIns/YoumoKeyboard.appex/YoumoKeyboard
                 for d in $app $app/PlugIns/YoumoKeyboard.appex; do plutil -create xml1 $d/Info.plist; plutil -insert YoumoAppGroup -string g $d/Info.plist; done
-              else printf ipa > ios/build/release/Youmo.ipa; echo "$@" > "$T/export"; fi""",
+              else cp "$T/made.ipa" ios/build/release/Youmo.ipa; echo "$@" > "$T/export"; fi""",
             # what release.sh and the stub above ask of it, for a Linux without one
             "plutil": """exec python3 - "$@" <<'PY'
 import plistlib, sys
@@ -489,10 +497,18 @@ PY""",
         code, said = self.sign()
         self.assertEqual(code, 0, said)
         self.assertCleared()
-        self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'ipa').hexdigest()} {self.tag}\n")
+        self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256((self.dir / 'made.ipa').read_bytes()).hexdigest()} {self.tag}\n")
         self.assertEqual((self.dir / "kept").read_text(), f"ios 1.2.3 10115.0 {self.ipa} {self.ipa.parent}/Youmo.xcarchive/dSYMs\n")
         self.assertNotIn("authentication", (self.dir / "export").read_text(), "nothing asked of Apple")
         self.assertIn("add", (self.dir / "calls").read_text().split())
+
+    def test_the_key_of_sogous_skins_is_not_signed(self):
+        key = re.search(r'SOGOU_KEY: &str = "(\w+)"', (REPO / KEYS).read_text())[1]
+        code, said = self.sign(KEY=key)
+        self.assertEqual(code, 1, said)
+        self.assertIn("Sogou's SOGOU_KEY is in", said)
+        self.assertFalse(self.note().exists())
+        self.assertCleared()
 
     # M1: a list that cannot be read was put back empty, the login keychain gone from it
     def test_a_search_list_that_cannot_be_read(self):

@@ -43,7 +43,7 @@ impl Codec for Plain {
         None
     }
     #[cfg(feature = "sealed-skins")]
-    fn unseal(&self, _: &[u8]) -> Option<Vec<u8>> {
+    fn unseal(&self, _: &[u8]) -> Option<Box<dyn std::io::Read>> {
         None
     }
 }
@@ -645,7 +645,7 @@ fn with_sealed_skins_the_codec_opens_the_cipher_text() {
         fn image(&self, _: &[u8], _: u64) -> Option<Pixels> {
             None
         }
-        fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
+        fn unseal(&self, sealed: &[u8]) -> Option<Box<dyn std::io::Read>> {
             self.0.lock().unwrap().push(sealed.to_vec());
             None
         }
@@ -713,6 +713,17 @@ fn a_skins_font_the_system_does_not_open_is_left_out() {
         !files.iter().any(|f| f.to_string_lossy().contains("font") || f.to_string_lossy().ends_with(".ttf")),
         "{files:?}"
     );
+}
+
+#[test]
+fn a_font_that_is_not_written_is_the_storages_failure() {
+    let p = Phone::new();
+    let dir = tempfile::tempdir().unwrap();
+    fs::create_dir(dir.path().join(".font")).unwrap();
+    let skin = fs::read(p.file("a.zip", &refs(&trime_with("", &[0])))).unwrap();
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    let end = youmo_themes::skins::write(skin, "a.zip", dir.path(), true, &Plain, until, |_| false);
+    assert!(matches!(end, Err(Refused::Io(_))));
 }
 
 #[test]

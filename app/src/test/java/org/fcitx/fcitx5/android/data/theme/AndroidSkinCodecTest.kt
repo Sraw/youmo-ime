@@ -6,51 +6,81 @@ package org.fcitx.fcitx5.android.data.theme
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.scene.skin.Pixels
+import org.fcitx.fcitx5.android.uat.SkinUatSamples
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.zip.CRC32
+import javax.crypto.Cipher
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AndroidSkinCodecTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private fun file(bytes: ByteArray): File = folder.newFile().apply { writeBytes(bytes) }
+
+    private fun picture(bytes: ByteArray, most: Long = 100) = AndroidSkinCodec.picture(file(bytes), most)
+
     @Test
-    fun pixelsRoundTrip() {
-        // opaque colours and a transparent corner: not premultiplied either way
+    fun aPicturesRowsAreItsColours() {
+        // opaque colours and a transparent corner: not premultiplied
         val p = Pixels(5, 4, IntArray(20) { if (it == 0) 0 else 0xFF000000.toInt() or (it * 0x0A0B0C) })
-        val png = AndroidSkinCodec.png(p)
-        assertEquals("PNG", String(png, 1, 3))
-        val img = AndroidSkinCodec.image(png)!!
-        assertEquals(5 to 4, img.width to img.height)
-        assertEquals(0, img.pixels(0, 0, 1, 1)[0, 0] ushr 24)
-        assertArrayEquals(p.crop(1, 1, 3, 2)!!.argb, img.pixels(1, 1, 3, 2).argb)
+        picture(SkinUatSamples.png(p))!!.use { read ->
+            assertEquals(5 to 4, read.width to read.height)
+            fun argb(b: ByteArray) = IntArray(b.size / 4).also { ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(it) }
+            assertArrayEquals(p.argb, argb(read.rows(0, 4)))
+            assertArrayEquals(p.argb.copyOfRange(5, 15), argb(read.rows(1, 2)))
+        }
     }
 
     @Test
     fun aHugeImageIsNotDecoded() {
         // refused from its size alone
-        assertNull(AndroidSkinCodec.image(header(5000, 5000)))
-        assertNull(AndroidSkinCodec.image("not an image".toByteArray()))
+        assertNull(picture(header(5000, 5000), 24_999_999))
+        assertNull(picture("not an image".toByteArray()))
     }
 
     @Test
-    fun whatIsNoFontDoesNotRead() {
-        assertFalse(AndroidSkinCodec.fontReads("not a font".toByteArray()))
-        assertFalse(AndroidSkinCodec.fontReads(ByteArray(0)))
+    fun aFontReadsOnlyWhereItIsOne() {
+        assertTrue(AndroidSkinCodec.fontReads(file(SkinUatSamples.font)))
+        assertFalse(AndroidSkinCodec.fontReads(file("not a font".toByteArray())))
+        assertFalse(AndroidSkinCodec.fontReads(file(ByteArray(0))))
     }
 
     @Test
-    fun legacyTextIsGb18030() {
-        assertEquals("名", AndroidSkinCodec.legacyText(byteArrayOf(0xC3.toByte(), 0xFB.toByte())))
+    fun whatIsSealedIsDecryptedWholeOrNotAtAll() {
+        val key = ByteArray(32) { it.toByte() }
+        val iv = ByteArray(16) { (it * 3).toByte() }
+        val plain = ByteArray(200_000) { (it * 31 % 251).toByte() }
+        val sealed = Cipher.getInstance("AES/CBC/PKCS5Padding").run {
+            init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
+            doFinal(plain)
+        }
+        val into = File(folder.root, "plain")
+        fun opens(b: ByteArray) = AndroidSkinCodec.unseal(file(b), into, key, iv)
+        assertTrue(opens(sealed))
+        assertArrayEquals(plain, into.readBytes())
+        assertFalse(opens(sealed.copyOf(sealed.size - 5)))
+        assertFalse(opens(sealed.copyOf(sealed.size - 16)))
+        assertFalse(opens(sealed.copyOf().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() }))
     }
 
     // a PNG of its signature, an IHDR of [w]×[h] and IEND: what a header read sees

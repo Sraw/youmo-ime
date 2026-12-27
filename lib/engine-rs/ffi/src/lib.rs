@@ -80,6 +80,8 @@ mod scene_door;
 mod scheme_door;
 mod settings_door;
 #[cfg(feature = "binding")]
+mod skin_door;
+#[cfg(feature = "binding")]
 mod swipe_door;
 #[cfg(feature = "binding")]
 mod swipe_page_door;

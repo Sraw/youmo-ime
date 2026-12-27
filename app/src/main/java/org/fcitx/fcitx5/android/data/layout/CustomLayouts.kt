@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.engine.rs.Answer
 import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
 import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.engine.rs.ThemeSource
-import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
@@ -129,13 +128,6 @@ object CustomLayouts {
         runCatching { file.inputStream().use { CustomLayoutFiles.read(it) } }
             .onFailure { Timber.w(it, "layout %s unread", file.name) }.getOrNull()
             .let { (it as? CustomLayoutFiles.Read.Text)?.text }
-
-    /** The app's own, for the skins, which are still converted in Kotlin (AndroidSkinCodec). */
-    val sources: LayoutCheck.Sources by lazy {
-        val app = BuiltInLayouts(appContext)
-        val texts = BuiltInLayouts.RAW.keys.associateWith { app.text(it).orEmpty() }
-        LayoutCheck.Sources(texts.filterKeys { it !in BuiltInLayouts.FRAGMENTS }, texts.filterKeys { it in BuiltInLayouts.FRAGMENTS })
-    }
 
     sealed interface Opened {
         data object TooBig : Opened

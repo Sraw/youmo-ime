@@ -111,6 +111,16 @@ jobs:
         working-directory: lib/engine-rs
         run: cargo test --locked --profile android-dev -p youmo-scene --test skin_parts deep_includes
 
+      # built for the runner: what goes into the crates does not differ by target, and the releases' scripts look at the
+      # libraries they ship. The binding verifyCore built has the key, so it is one that can be found
+      - name: Check that the iPhone's and HarmonyOS's libraries are without the key of Sogou's skins
+        if: success() || failure()
+        working-directory: lib/engine-rs
+        run: |
+          ../../tools/check-sealed.sh in target/android-dev/libyoumo_engine_ffi.so
+          cargo build --locked --profile android-dev --lib -p youmo-engine-ios -p youmo-engine-ohos
+          ../../tools/check-sealed.sh out target/android-dev/libyoumo_ios.a target/android-dev/libyoumo_ohos.so
+
       # ffi-ohos's N-API glue is built for HarmonyOS alone, so the steps above never compile it: linted for its target,
       # which needs no SDK to check (OHOS_NDK_HOME only names where a link would look)
       - name: Lint the HarmonyOS binding
@@ -255,6 +265,10 @@ jobs:
       # page's tests below put it in the page, as pages.yml does, and hold it to the snapshots).
       - name: Run the drawing engine's tests and build the makers' engine
         run: ./gradlew --build-cache --continue verifyScene
+
+      # the page opens Sogou's encrypted skins, as the Android app does
+      - name: Check that the key of Sogou's skins is in the makers' engine
+        run: tools/check-sealed.sh in lib/engine-rs/target/wasm32-unknown-unknown/web/youmo_engine_web.wasm
 
       # ffi-web's exports are built for the theme maker's page alone (youmoEngine, above): linted for its target
       - name: Lint the theme maker's binding

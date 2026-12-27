@@ -313,6 +313,91 @@ def baidu_skin(path, finder=False):
                 z.writestr(f"__MACOSX/{head}/._{base}", b"\x00\x05\x16\x07" + bytes(80))
 
 
+def spoiled_skin(path, how):
+    """[baidu_skin]'s file as a tool against unpacking leaves it, all six at once where [how] is all; `encrypted`: in truth"""
+    import io
+    import struct
+    plain = tempfile.NamedTemporaryFile(suffix=".bds")
+    baidu_skin(plain.name)
+
+    class Stream(io.RawIOBase):
+        """not to be sought in: zipfile writes each file's sizes after it, as the flags' bit 3 says"""
+        def __init__(self):
+            self.out = bytearray()
+
+        def writable(self):
+            return True
+
+        def write(self, b):
+            self.out += b
+            return len(b)
+
+    does = {how} if how != "all" else {"marked", "elsewhere", "count", "descriptor", "folder"}
+    made = Stream()
+    with zipfile.ZipFile(plain.name) as src, zipfile.ZipFile(made, "w", zipfile.ZIP_DEFLATED) as z:
+        if "folder" in does:
+            z.writestr(zipfile.ZipInfo("Info.txt/"), b"")
+        for n in src.namelist():
+            z.writestr(n, src.read(n))
+    b = made.out
+    end = len(b) - 22
+    at = struct.unpack_from("<I", b, end + 16)[0]
+    while at < end:
+        packed, _, name, extra, comment = struct.unpack_from("<IIHHH", b, at + 20)
+        local = struct.unpack_from("<I", b, at + 42)[0]
+        for flags in (at + 8, local + 6):
+            if does & {"marked", "encrypted"}:
+                b[flags] |= 1
+            if "descriptor" in does:
+                b[flags] &= ~8
+        if "encrypted" in does:
+            data = local + 30 + sum(struct.unpack_from("<HH", b, local + 26))
+            for i in range(data, data + min(16, packed)):
+                b[i] ^= 0xA5
+        if "elsewhere" in does:
+            for field in (20, 24, 42):
+                struct.pack_into("<I", b, at + field, 0xFFFFFFFF)
+        at += 46 + name + extra + comment
+    if "count" in does:
+        struct.pack_into("<HH", b, end + 8, 1, 1)
+    with open(path, "wb") as f:
+        f.write(b)
+
+
+def bad_skins():
+    """files no skin's importer may fall over: each name, its extension and bytes"""
+    import io
+    import random
+
+    def packed(files):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+            for n, data in files.items():
+                z.writestr(n, data)
+        return out.getvalue()
+
+    with tempfile.NamedTemporaryFile(suffix=".bds") as f:
+        baidu_skin(f.name)
+        whole = open(f.name, "rb").read()
+    yield "cut", "bds", whole[:len(whole) // 2]
+    r = random.Random(1)
+    for i in range(3):
+        b = bytearray(whole)
+        for _ in range(40):
+            b[r.randrange(len(b))] = r.randrange(256)
+        yield f"changed{i}", "bds", bytes(b)
+    deep = "[" * 200000 + "]" * 200000
+    yield "deep-yaml", "yaml", ("style: " + deep + "\npreset_color_schemes: {}\n").encode()
+    yield "deep-json", "flex", packed({"extension.json": deep, "stylesheets/a.json": '{"a":' * 100000 + "1" + "}" * 100000})
+    inner = whole
+    for _ in range(50):
+        inner = packed({"a.bds": inner})
+    yield "deep-zip", "zip", inner
+    yield "bomb", "bds", packed({"res/a.png": bytes(30 << 20), "port/gen.ini": "[PANEL]"})
+    yield "bombs", "bds", packed({f"res/{i}.png": bytes(1 << 20) for i in range(200)})
+    yield "sealed", "ssf", b"Skin\x03\0\0\0" + bytes(r.randrange(256) for _ in range(4096))
+
+
 def skin_colours(d):
     """how much of the keyboard is the skin's orange (the keys) and blue (the panel)"""
     x0, y0, x1, y1 = kb_box(d)
@@ -4776,6 +4861,62 @@ def st335(d):
     check("振动强度 强" in strong, f"选强后：{strong}")
     check(len(typed) > 0, f"选强后打 a 没有候选：{typed}")
     return f"振动强度默认系统默认，选强后写强，a 照常有候选 {typed[:3]}"
+
+
+@case("ST-736", base="B0-设置", mutates=True, platforms="android")
+def st736(d):
+    app = d.sh(f"pidof {PKG}").split()
+    check(app, "App 没在运行")
+
+    def asked(path, name, ext):
+        """offered to be imported or not, and what the dialog says"""
+        push_file(d, path, f"uat-736.{ext}")
+        # a picker still running lists the recent files it had
+        d.sh("am force-stop com.google.android.documentsui")
+        import_theme(d, f"uat-736.{ext}", confirm=False)
+        offer = d.wait(lambda s: s.find(contains="？", where="app") or s.find(contains="皮肤", where="app")
+                       if not s.find(text="新增主题", where="app") else None, timeout=30, what=f"{name} 的确认框或提示")
+        return "？" in offer.text, " ".join(d.screen().texts("all"))
+
+    tmp = tempfile.mkdtemp()
+    taken, refused = [], []
+    try:
+        for how in ("marked", "elsewhere", "count", "descriptor", "folder", "all", "encrypted"):
+            d.step(f"防解包：{how}")
+            path = os.path.join(tmp, "a.bds")
+            spoiled_skin(path, how)
+            offered, said = asked(path, how, "bds")
+            d.shot("full", f"{how}")
+            if how == "encrypted":
+                check(not offered and "加密" in said, f"真加密的没有说明白：{said[:200]}")
+                d.back(after=1.0)
+                continue
+            check(offered and "UAT 皮肤" in said, f"{how} 没有弹出导入确认框：{said[:200]}")
+            d.tap_text("导入", where="all", scroll=False, after=3.0)
+            appearance_tab(d, "主题")
+            item = custom_item(d)
+            check(item, f"{how} 导入后主题列表里没有它")
+            taken.append(how)
+            if how == "all":
+                d.tap(item.c, 1.5)
+                d.open_page("text")
+                d.shot("kb", "防解包的皮肤选用后")
+            delete_custom(d)
+        for name, ext, data in bad_skins():
+            d.step(f"坏文件：{name}")
+            path = os.path.join(tmp, "b")
+            with open(path, "wb") as f:
+                f.write(data)
+            offered, said = asked(path, name, ext)
+            d.shot("full", name)
+            refused.append(f"{name} {'能读的部分' if offered else '拒绝'}")
+            d.back(after=1.0)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        d.sh("rm -f /sdcard/Download/uat-736.*")
+    now = d.sh(f"pidof {PKG}").split()
+    check(now == app, f"App 的进程换过：{app} → {now}")
+    return f"导入了 {len(taken)} 种防解包的，真加密的拒绝；坏文件 {'、'.join(refused)}；App 没有退出过"
 
 
 case("ST-290", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbarPage")(lambda d: None)
