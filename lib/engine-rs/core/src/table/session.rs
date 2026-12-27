@@ -1643,7 +1643,7 @@ fn parted(code: &str, count: usize, so_far: &mut Vec<i32>, ways: &mut Vec<Vec<i3
 
 impl Session for TableSession<'_> {
     fn has_room(&self, keys: usize) -> bool {
-        !self.options.sentence || self.input_empty() || self.input.len() + keys <= LONGEST
+        !self.options.sentence || self.input_empty() || self.sentence_keys() + keys <= LONGEST
     }
 
     fn apply(&mut self, action: &Action) -> Snapshot {

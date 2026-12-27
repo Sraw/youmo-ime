@@ -885,6 +885,11 @@ fn a_glide_a_long_sentence_has_no_room_for_types_nothing() {
         let s = glide(e);
         assert_eq!((text(&s.preedit), s.commit.is_empty(), s.handled), (full, true, true));
         assert_eq!(text(&e.keys(WUBI, " ").commit), "去了".repeat(15) + "去");
+        // nor with one of its parts listed, whose keys are few
+        let row = text(&e.keys(WUBI, &("fcu".repeat(20) + "bb")).preedit);
+        assert_eq!(e.press(WUBI, event::TAP, 5).syllable_listed, 1);
+        let s = glide(e);
+        assert_eq!((text(&s.preedit), s.commit.is_empty(), s.handled), (row, true, true));
     });
 }
 
