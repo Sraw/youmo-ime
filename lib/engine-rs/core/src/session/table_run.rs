@@ -162,11 +162,6 @@ impl TableRun {
         self.glided = composing && (glide || self.glided && s.commit.is_empty());
     }
 
-    /// A word of a sentence just put in, told before [followed](Self::followed) is told of the rest; a glide's ends the run.
-    pub fn word_committed(&mut self, text: &[u16], by: Option<i64>, prev: Text) {
-        if self.glided { self.end() } else { self.committed(text, by, prev) }
-    }
-
     /// `committed`: one Han character goes on the run, anything else ends it.
     pub fn committed(&mut self, text: &[u16], by: Option<i64>, prev: Text) {
         if !is_han(text) {
