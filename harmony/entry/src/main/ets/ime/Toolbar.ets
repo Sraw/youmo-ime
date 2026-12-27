@@ -244,6 +244,13 @@ function works(shown: Shown): string[] {
 
 /** A button's tap. */
 export function act(key: string, openPanel: (send: string) => void): void {
+  if (key === 'hide') {
+    Typing.dropHeld();
+  }
+  Typing.behindHeld(() => pressed(key, openPanel));
+}
+
+function pressed(key: string, openPanel: (send: string) => void): void {
   if (key === 'voice') {
     TOOLBAR.more = false;
     VOICE.tap();
@@ -291,7 +298,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   } else if (key === 'emoji') {
     openPanel(Typing.settingsNow().lastPicker);
   } else if (key === 'clipboard') {
-    Typing.inTurn('other', () => Typing.openClipboard(), 'view');
+    Typing.inTurn('other', () => Typing.openClipboard());
   } else if (key === 'quick_input') {
     Typing.inTurn('other', () => Typing.quickPhrase());
   } else if (key === 'handwriting') {

@@ -54,7 +54,7 @@ import { FIELD_READ, applied, beforeCommand, beforeGlide, beforeMove, dropTyped,
 import { Ink } from './Ink';
 import { keypadKey, oneCharacter } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
-import { HeldOn, noEngineSaid, PackSession, SessionHost } from './PackSession';
+import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolPrefs, SymbolStore } from './Symbols';
 import { NOW } from './LiveVariables';
 import { Clock } from './Touches';
@@ -718,10 +718,9 @@ export class Typing {
   }
 
   /** What a key or button does, after what was written before it; action as Handwriting.took's. */
-  static inTurn(action: string, f: () => void, kind: string = action === 'engine' ? 'types' : '', on?: HeldOn): void {
-    // the data directory still looked for: what a key would type itself is the engine's once it opens. A panel, another
-    // board or the keyboard hidden ('view') does not wait, and ⌫ takes back the last key that does
-    if (action === 'backspace' ? Typing.takeBackHeld() : kind !== 'view' && Typing.hold(f, kind === 'types', on)) {
+  static inTurn(action: string, f: () => void, types: boolean = action === 'engine'): void {
+    // the data directory still looked for: what a key would type itself is the engine's once it opens
+    if (Typing.hold(f, types)) {
       return;
     }
     if (Typing.ink === undefined) {
@@ -732,21 +731,21 @@ export class Typing {
   }
 
   /** Whether [f] waits for the engine's first opening: PackSession.hold. */
-  static hold(f: () => void, types: boolean, on?: HeldOn): boolean {
+  static hold(f: () => void, types: boolean): boolean {
     return Typing.engine === undefined && Typing.client !== undefined && !Typing.plainField &&
-      (Typing.session?.hold(f, types, on) ?? false);
+      (Typing.session?.hold(f, types) ?? false);
   }
 
-  static holding(): boolean {
-    return Typing.session?.holding() ?? false;
+  /** What a button or a panel's pick does, behind the keys that wait for the engine. */
+  static behindHeld(f: () => void): void {
+    if (!Typing.hold(f, false)) {
+      f();
+    }
   }
 
+  /** The keyboard hidden: what waits is not typed. */
   static dropHeld(): void {
     Typing.session?.dropHeld();
-  }
-
-  static takeBackHeld(): boolean {
-    return Typing.session?.takeBack() ?? false;
   }
 
   static closeInk(): void {
@@ -919,7 +918,7 @@ export class Typing {
     Typing.fieldAgain = same && !Typing.toldAnother;
     Typing.toldAnother = false;
     // nothing typed yet by which goesOn could know the field: what it tells of itself has to do
-    if (!Typing.fieldAgain) {
+    if (!Typing.fieldAgain || Typing.attribute?.windowId !== attribute?.windowId) {
       Typing.session?.dropHeld();
     }
     Typing.attributes(attribute, goesOn);
@@ -3086,7 +3085,6 @@ export class Typing {
   static hideKeyboard(): void {
     const hide = (): void => {
       Typing.leaving();
-      Typing.hold(() => Typing.leaving(), false);
       Typing.controller?.hide().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'hide: %{public}s', e.message));
     };
     // after what is being read
@@ -4384,13 +4382,8 @@ export class Typing {
       return;
     }
     Typing.hush();
-    const finish = (): void => {
-      if (Typing.shownBy() !== undefined) {
-        Typing.finish();
-      }
-    };
-    if (!Typing.hold(finish, false)) {
-      finish();
+    if (Typing.shownBy() !== undefined) {
+      Typing.finish();
     }
     Typing.shown.clipboard = true;
   }

@@ -23,7 +23,7 @@ const KEEP_TRIES = 3;
 const KEEP_MS = 200;
 const KEEP_LOOKS = 150;
 // the longest a key waits for the data directory to be found
-const HOLD_MS = 2000;
+const HOLD_MS = 500;
 // from the engine's opening to the delete of what an import left of no use: past the first keys
 const SPARE_MS = 3000;
 
@@ -60,32 +60,13 @@ export function noEngineSaid(unreadable: boolean, status: string): string {
   return unreadable ? '现在还做不了：先解锁手机' : status.length > 0 ? status : '现在还做不了';
 }
 
-// what a key pressed before the engine first opens is to find as it was: [before] sets the board and Shift it was
-// pressed on, [after] puts back those shown now
-export interface HeldOn {
-  before: () => void;
-  after: () => void;
-}
-
-// [key]: it types, so ⌫ takes it back
-class Held {
-  readonly act: () => void;
-  readonly key: boolean;
-
-  constructor(act: () => void, key: boolean) {
-    this.act = act;
-    this.key = key;
-  }
-}
-
 export class PackSession {
   private readonly host: SessionHost;
   private readonly watch: PackWatch = new PackWatch();
   private status: string = '';
   private finding: boolean = false;
   // the keys pressed meanwhile, in order; not for ever
-  private held: Held[] = [];
-  private heldOn: HeldOn | undefined = undefined;
+  private held: (() => void)[] = [];
   // each batch of them has a wait of its own
   private batch: number = 0;
   private heldLong: boolean = false;
@@ -329,14 +310,13 @@ export class PackSession {
     }, KEEP_MS);
   }
 
-  /** A key's act while the data directory is looked for: kept for the engine that opens then. False: done as it comes.
-   *  One that types nothing ([key] false) is kept only behind one that does. */
-  hold(act: () => void, key: boolean = true, on?: HeldOn): boolean {
-    if (!this.finding || this.heldLong || (!key && !this.holding())) {
+  /** What a key does while the data directory is looked for, kept for the engine that opens then. False: done as it comes.
+   *  What types nothing is kept only behind something kept. */
+  hold(act: () => void, types: boolean = true): boolean {
+    if (!this.finding || this.heldLong || (!types && this.held.length === 0)) {
       return false;
     }
-    if (this.held.push(new Held(act, key)) === 1) {
-      this.heldOn = on;
+    if (this.held.push(act) === 1) {
       const batch = ++this.batch;
       this.host.later(() => {
         if (batch === this.batch) {
@@ -348,46 +328,19 @@ export class PackSession {
     return true;
   }
 
-  holding(): boolean {
-    return this.held.length > 0;
-  }
-
-  /** ⌫: the last key kept goes, and with none left what is behind them is done. False: none is, and ⌫ is the field's. */
-  takeBack(): boolean {
-    let last = this.held.length - 1;
-    while (last >= 0 && !this.held[last].key) {
-      last--;
-    }
-    if (last < 0) {
-      return false;
-    }
-    this.held.splice(last, 1);
-    if (!this.held.some((h: Held) => h.key)) {
-      this.giveHeld();
-    }
-    return true;
-  }
-
   /** Another field: the last one's keys are not typed into it, nor is its wait theirs. */
   dropHeld(): void {
     this.held = [];
-    this.heldOn = undefined;
     this.heldLong = false;
     this.batch++;
   }
 
   private giveHeld(): void {
     const held = this.held;
-    const on = this.heldOn;
     this.held = [];
-    this.heldOn = undefined;
     this.batch++;
-    if (held.length === 0) {
-      return;
-    }
-    const acts = held.map((h: Held) => h.act);
     // one that throws takes none of the others with it
-    [on?.before ?? ((): void => {})].concat(acts, [on?.after ?? ((): void => {})]).forEach((act: () => void) => {
+    held.forEach((act: () => void) => {
       try {
         act();
       } catch (e) {

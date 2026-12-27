@@ -303,7 +303,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone：选键盘、换输入法、长按候选的菜单、表情搜索的结果、邮箱和网址后缀、快速输入的分类，手指从按钮上滑也滚得动了；以前滑不动，还会点到那个按钮。
 - iPhone：键盘刚启动后第一次弹出时，不再先闪一下压扁的按键。
 - 鸿蒙、iPhone：数字键盘、九键的左列滑下去后，收起键盘再点同一个框，左列停在原处，不再回到开头，和安卓一样。
-- 鸿蒙：键盘刚启动、词库还没打开时按的头几个键（实体键盘也一样），不再当字母直接打进框里，词库打开后接着组词。
+- 鸿蒙：键盘刚启动时要是词库开得慢，先按的几个键（实体键盘也一样）不再当字母直接打进框里，等词库打开接着组词，最多等半秒。
 
 ### Main changes
 
@@ -547,7 +547,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS, iPhone: with many buttons in **⋯**, a low keyboard or the screen on its side, the last row was cut off and could not be tapped (on iPhone a drag up from a button did not scroll, and tapped it). The rows are lower where that shows all of them, and else the panel scrolls, as on Android.
 - iPhone: the lists of keyboards and of input methods, a held candidate's menu, the emoji found, the email and web address endings and the folders of quick input scroll by a finger that comes down on a button, which it tapped before.
 - HarmonyOS, iPhone: the left column of the number and nine-key keyboards stays where you scrolled it when the keyboard is hidden and the same field is tapped again, as on Android.
-- HarmonyOS: the first keys pressed as the keyboard starts, before its dictionary is open, on the screen or a hardware keyboard, are no longer typed as plain letters; they go into the word once it opens.
+- HarmonyOS: when the dictionary is slow to open as the keyboard starts, the first keys, on the screen or a hardware keyboard, are no longer typed as plain letters; they wait for it, half a second at most, and go into the word.
 
 ---
 

@@ -120,15 +120,6 @@ export interface ActsView {
   heard: (key: KeyNode, act: TouchAct) => void;
 }
 
-// what these change is shown at once, whatever waits for the engine
-const VIEW_COMMANDS: string[] = ['hide_keyboard', 'symbols', 'number_pad', 'emoji', 'clipboard', 'toolbar', 'panel', 'edit_menu',
-  'choose_input_method', 'choose_keyboard', 'kaomoji', 'clipboard_favorites', 'voice_board', 'floating', 'one_handed'];
-
-interface PressedOn {
-  board: string;
-  shift: string;
-}
-
 export class KeyboardActs {
   readonly view: ActsView;
   // what a finger held is let go of, unacted: the field under it ended or changed
@@ -795,71 +786,24 @@ export class KeyboardActs {
   }
 
   // what a key does, after what was written before it
-  inTurn(action: string, f: () => void, kind?: string): void {
-    const holding = Typing.holding();
-    if (holding) {
-      Typing.inTurn(action, f, kind);
-    } else {
-      const on = this.boardNow();
-      let live = on;
-      Typing.inTurn(action, f, kind, {
-        before: () => {
-          live = this.boardNow();
-          this.putBack(on);
-        },
-        after: () => {
-          if (live.board !== on.board) {
-            this.putBack(live);
-          }
-        }
-      });
-    }
-    // the keys held were pressed on the board before, those after them on this one
-    if (holding && kind === 'view') {
-      const now = this.boardNow();
-      Typing.hold(() => this.putBack(now), false);
-    }
+  inTurn(action: string, f: () => void, types?: boolean): void {
+    Typing.inTurn(action, f, types);
   }
 
-  private boardNow(): PressedOn {
-    return { board: this.board, shift: this.shift };
-  }
-
-  private putBack(on: PressedOn): void {
-    if (on.board !== this.board || on.shift !== this.shift) {
-      this.board = on.board;
-      this.shift = on.shift;
-      this.rebuild();
+  /** What [send], a key's or a command's, does: a hide first of all, over the keys that wait for the engine. */
+  sendInTurn(action: string, send: string, f: () => void): void {
+    const own = send.replace(/^(action:)+/, '');
+    const tap = layoutTap(own);
+    const command = /^(shortcut|command):/.test(own) ? own.substring(own.indexOf(':') + 1) : tap?.command ?? '';
+    if (command === 'hide_keyboard') {
+      Typing.dropHeld();
     }
-  }
-
-  // whether what a key sends types, only changes what is shown, or neither: Typing.inTurn's kind
-  private sendKind(send: string): string {
-    if (send.startsWith('shortcut:')) {
-      const name = send.substring('shortcut:'.length);
-      return pressOf(name) !== null ? 'types' : this.commandKind(name);
-    }
-    if (send.startsWith('layout:') || send === 'panel-back' || send === 'panel-lock' ||
-      panelBoard(send, Typing.settingsNow().lastPicker) !== undefined) {
-      return 'view';
-    }
-    const tap = layoutTap(send);
-    if (tap !== null) {
-      return tap.command === '' ? 'types' : this.commandKind(tap.command);
-    }
-    return this.inkAction(send) === 'engine' || typedBy(send) !== undefined || keypadBy(send) !== undefined ? 'types' : '';
-  }
-
-  private commandKind(name: string): string {
-    return VIEW_COMMANDS.includes(name) ? 'view' : '';
-  }
-
-  clickInTurn(send: string, f: () => void): void {
-    this.inTurn(this.inkAction(send), f, this.sendKind(send));
+    this.inTurn(action, f, command !== '' ? pressOf(command) !== null : tap !== null || keypadBy(own) !== undefined ||
+      this.inkAction(own) === 'engine' || own !== 'sym:BackSpace' && typedBy(own) !== undefined);
   }
 
   commandInTurn(name: string): void {
-    this.inTurn('other', () => this.command(name), this.commandKind(name));
+    this.sendInTurn('other', `command:${name}`, () => this.command(name));
   }
 
   inkAction(send: string): string {
@@ -868,9 +812,12 @@ export class KeyboardActs {
 
   itemInTurn(text: string, commit: string): void {
     const engine = commit === 'key' || commit.startsWith('action:shortcut:press_');
-    const kind = commit.startsWith('command:') ? this.commandKind(commit.substring('command:'.length)) :
-      commit.startsWith('method:') ? '' : commit.startsWith('action:') ? this.sendKind(commit.substring('action:'.length)) : 'types';
-    this.inTurn(engine ? 'engine' : 'other', () => this.typeItem(text, commit, true), kind);
+    const act = (): void => this.typeItem(text, commit, true);
+    if (/^(action|command):/.test(commit)) {
+      this.sendInTurn(engine ? 'engine' : 'other', commit, act);
+    } else {
+      this.inTurn(engine ? 'engine' : 'other', act, !commit.startsWith('method:'));
+    }
   }
 
   inkAct(ink: Ink, act: TouchAct): void {
@@ -966,14 +913,14 @@ export class KeyboardActs {
         break;
       case 'click':
         PET.key(key.actions.get('send') ?? '');
-        this.clickInTurn(key.actions.get('send') ?? '', () => {
+        this.sendInTurn(this.inkAction(key.actions.get('send') ?? ''), key.actions.get('send') ?? '', () => {
           this.downX = act.x;
           this.downY = act.y;
           this.act(key, key.actions.get('send') ?? '');
         });
         break;
       case 'double-tap':
-        this.inTurn('other', () => this.act(key, key.actions.get('double-tap') ?? ''), this.sendKind(key.actions.get('double-tap') ?? ''));
+        this.sendInTurn('other', key.actions.get('double-tap') ?? '', () => this.act(key, key.actions.get('double-tap') ?? ''));
         break;
       case 'bubble':
         this.bubble(act.key, key, (this.board === 'Text' ? this.letterKeys.peek(this.shown.letters, key, this.downAt.get(key.id) ?? nowMs()) : null) ??
@@ -1219,7 +1166,7 @@ export class KeyboardActs {
     } else if (act.kind === 'delete-end') {
       this.inTurn('other', () => Typing.deleteSelected());
     } else if (act.kind === 'reset') {
-      this.inTurn('engine', () => Typing.drop(), '');
+      this.inTurn('engine', () => Typing.drop(), false);
     } else if (act.kind === 'select-begin') {
       this.inTurn('other', () => Typing.beginSwipeSelect());
     } else if (act.kind === 'select') {
@@ -1409,7 +1356,7 @@ export class KeyboardActs {
       } else if (held === 'ToggleActivate') {
         this.inTurn('other', () => Typing.switchFirst());
       } else if (held === 'ShowPicker') {
-        this.pickMethod();
+        this.inTurn('other', () => this.pickMethod());
       } else if (held === HOLD_TALKS && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
         this.holdAt = at;
         this.holdY = undefined;
@@ -1417,12 +1364,11 @@ export class KeyboardActs {
       return;
     }
     if (key.actions.get('send') === 'lang') {
-      this.lettersForSwitch();
-      this.pickMethod();
+      this.commandInTurn('choose_input_method');
       return;
     }
     if (this.locksHeld(key)) {
-      this.lockNumbers();
+      this.inTurn('other', () => this.lockNumbers());
       return;
     }
     const held = functionLongPress(key.id);
@@ -1730,13 +1676,8 @@ export class KeyboardActs {
   }
 
   private typedIn(): void {
-    const commit = (): void => {
-      if (Typing.composing()) {
-        Typing.commitFirst();
-      }
-    };
-    if (!Typing.hold(commit, false)) {
-      commit();
+    if (Typing.composing()) {
+      Typing.commitFirst();
     }
   }
 

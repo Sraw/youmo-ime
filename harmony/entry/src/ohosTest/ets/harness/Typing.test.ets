@@ -14,6 +14,7 @@ import { OverApp } from '../../../main/ets/ime/OverApp';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { choose, MorePanel, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { ExpandedGrid, GRID } from '../../../main/ets/ime/ExpandedGrid';
+import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { CANDIDATES } from '../../../main/ets/ime/CandidateBar';
 import { ENGLISH } from '../../../main/ets/common/InputMethods';
 import { storeFree } from '../../../main/ets/common/StoreCalls';
@@ -2228,9 +2229,9 @@ export default function typingHarnessTest() {
       });
       expect(`${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('a ');
     }));
-    it('keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnother', 0, async () => harnessCase('TypingHarness/keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnother', async () => {
+    it('keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnotherWindows', 0, async () => harnessCase('TypingHarness/keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnotherWindows', async () => {
       const field = new FakeField();
-      const first = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      const first = new FakeField(undefined, undefined, undefined, undefined, undefined, undefined, 2);
       const h = await KeyboardHarness.typing(first, new Map(), undefined, true, (k: KeyboardHarness) => {
         k.tap('x');
         k.switchField(field);
@@ -2240,36 +2241,49 @@ export default function typingHarnessTest() {
       });
       expect(`${first.text}${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual(' ni');
     }));
-    it('aBoardOpensAtOnceOverTheKeysHeldAndBackspaceTakesTheLastBack', 0, async () => harnessCase('TypingHarness/aBoardOpensAtOnceOverTheKeysHeldAndBackspaceTakesTheLastBack', async () => {
+    it('aBoardAndBackspaceActAtOnceWithNothingHeldElseInTurn', 0, async () => harnessCase('TypingHarness/aBoardAndBackspaceActAtOnceWithNothingHeldElseInTurn', async () => {
       const field = new FakeField();
-      let boards = '';
+      field.insertTextSync('ab');
+      let before = '';
       const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
         k.tap('numbers');
         k.settle();
-        boards = k.acts.board;
+        before = k.acts.board;
         k.tap('back');
+        k.tap('backspace');
         k.settle();
         k.type('nix');
         k.tap('backspace');
         k.tap('numbers');
         k.settle();
-        boards += ` ${k.acts.board} ${Typing.shown.opens}`;
+        before += ` ${k.acts.board} ${field.text} ${Typing.shown.opens}`;
       });
-      expect(`${boards} ${h.acts.board} [${field.text}] ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('Number Number 0 Number [] ni');
+      expect(`${before} ${h.acts.board} ${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('Number Text a 0 Number a ni');
     }));
-    it('aKeyboardHiddenOverTheKeysHeldPutsInWhatTheyType', 0, async () => harnessCase('TypingHarness/aKeyboardHiddenOverTheKeysHeldPutsInWhatTheyType', async () => {
+    it('aPanelsPickComesBehindTheKeysHeld', 0, async () => harnessCase('TypingHarness/aPanelsPickComesBehindTheKeysHeld', async () => {
+      const field = new FakeField();
+      let before = '';
+      const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
+        k.type('ni');
+        EMOJI_PANEL.pick('😀');
+        before = field.text;
+      });
+      expect(`${before} ${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual(' 你😀 ');
+    }));
+    it('aKeyboardHiddenDropsTheKeysHeld', 0, async () => harnessCase('TypingHarness/aKeyboardHiddenDropsTheKeysHeld', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
         k.type('ni');
         k.acts.commandInTurn('hide_keyboard');
       });
-      expect(`${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('你 ');
+      expect(`${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual(' ');
     }));
     it('aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt', 0, async () => harnessCase('TypingHarness/aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
         k.tap('n');
-        k.hold('shift', 600);
+        // long enough for a long press, within HOLD_MS
+        k.hold('shift', 400);
       });
       // 分词 stands in ⇧'s place in a word
       expect(`${h.preedit().replace(/[ |]/g, '')} ${h.acts.shift}`).assertEqual("n' none");

@@ -3205,25 +3205,26 @@ before anything is told is on the strip (`blind`), as over a selection known: in
 `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`, `what_an_app_selects_as_its_field_is_focused_is_no_move`,
 `field_code.rs`'s `a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`.
 
-A new keyboard process finds the data directory, and with it the pack, only by an asynchronous call. A key pressed meanwhile would
-type itself (`d` in the field, `z` alone to the engine: dz with z's candidates), so `Typing.inTurn` gives it to `PackSession.hold`, which runs
-what it holds in order, on the board and Shift each was pressed on, once the engine is open or the look has failed, and after 2 s (`HOLD_MS`)
-at the latest. Without a pack, before the first unlock or where it did not open, letters type themselves as ever.
+A new keyboard process finds the data directory, and with it the pack, by an asynchronous call. A key pressed meanwhile would type
+itself (`d` in the field, `z` alone to the engine: dz with z's candidates), so `Typing.hold` gives it to `PackSession.hold`, which runs what it
+holds in order once the engine is open or the look has failed, and after 0.5 s (`HOLD_MS`) at the latest. Without a pack, before the first
+unlock or where it did not open, letters type themselves as ever.
 
-- What types waits, a hardware keyboard's characters too. ⌫ takes back the last key held; with none held it deletes in the field at once.
-- A panel, another board, the keyboard hidden (`KeyboardActs.sendKind`'s `view`) never waits. What it does to a word being typed (its first
-  candidate put in, by 123 or a hide) is done behind the keys held.
-- Anything else, as Shift, a cursor move or another input method, changes what the keys after it do: it waits behind a key held, and is
-  done at once where none is.
-- Another field, and a field whose attributes change (it may be a password's now), drops the keys held; the same field started again
-  keeps them. It is known by its attributes alone (`Typing.sameField`): nothing is typed yet by which `goesOn` could tell, so two boxes of a
-  window alike in all of them, placeholder too, are taken as one.
+- With nothing held, only what types waits: a key the engine reads or a text, a hardware keyboard's character too. ⌫, a board, a panel
+  and a command act at once.
+- With something held, all that follows on the keyboard waits behind it, in order: ⌫, ⇧, boards, panels and what is picked in them, the
+  toolbar (`Typing.behindHeld`).
+- A hide comes first, and drops what is held. So does another field, and one whose attributes change (it may be a password's now). The
+  same field started again keeps it: the same attributes and window, as nothing is typed yet by which `goesOn` could tell.
+
+On the emulator the directory is known 5-10 ms after it is asked for, before the keys are drawn (80 ms before, 240 ms with the
+machine loaded), so the hold is for a system that answers late.
 
 On Android a key is a job that waits for the host (`postFcitxJob`, `runOnReady`), in order; on iPhone the engine opens on the main
 thread, in the key's own call where it was closed (`Typing.call`). Tests: `PackSession.test.ets`; `TypingHarness`'s
 `keysTypedBeforeTheEngineFirstOpensAreItsInOrder`, `keysHeldForTheEngineAreNotTypedIntoAPassword`,
-`keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnother`, `aBoardOpensAtOnceOverTheKeysHeldAndBackspaceTakesTheLastBack`,
-`aKeyboardHiddenOverTheKeysHeldPutsInWhatTheyType`, `aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt`;
+`keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnotherWindows`, `aBoardAndBackspaceActAtOnceWithNothingHeldElseInTurn`,
+`aPanelsPickComesBehindTheKeysHeld`, `aKeyboardHiddenDropsTheKeysHeld`, `aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt`;
 `PanelHarness/hardwareKeysWaitForTheEngineInTurnWithTheScreensKeys`.
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused

@@ -181,10 +181,12 @@ export class EmojiState {
 
   pick(text: string): void {
     this.held = [];
-    if (Typing.keepsRecent()) {
-      this.store()?.use(text, Typing.habits());
-    }
-    Typing.text(text);
+    Typing.behindHeld(() => {
+      if (Typing.keepsRecent()) {
+        this.store()?.use(text, Typing.habits());
+      }
+      Typing.text(text);
+    });
   }
 
   // a key of the search's own board; false where it is the field's

@@ -36,15 +36,17 @@ const EDGE = 8;
 const WIDE = 420;
 const NARROW = 200;
 const BACKSPACE = 2055;
-// Space, Return and the number pad's: with no character of their own, in turn behind keys that wait for the engine
+// with no character of their own, in turn behind keys that wait for the engine
 const SPACE = 2050;
 const RETURNS = [2054, 2119];
-const WAITS_BEHIND = [SPACE].concat(RETURNS);
+const WAITS_BEHIND = [BACKSPACE, SPACE].concat(RETURNS);
 
 // a key taken to wait for an engine that did not open: the app's by then, typed for it
 function unheard(k: KeyFacts): void {
   if (RETURNS.includes(k.code)) {
     Typing.key('enter');
+  } else if (k.code === BACKSPACE) {
+    Typing.key('backspace');
   } else {
     Typing.text(k.code === SPACE ? ' ' : String.fromCodePoint(k.unicodeChar));
   }
@@ -206,26 +208,20 @@ export class Hardware {
           return own.length > 0 ? Typing.text(own) !== 'none' : engines;
         };
         // before the engine first opens, in turn with the screen's keys; the app's own were it not to open
-        const waits = !up && (typesCharacter(facts) || Typing.holding() && WAITS_BEHIND.includes(code));
-        if (!up && code === BACKSPACE && Typing.takeBackHeld()) {
-          took = true;
-        } else if (waits && Typing.hold(() => {
+        const waits = !up && (typesCharacter(facts) || WAITS_BEHIND.includes(code));
+        took = waits && Typing.hold(() => {
           if (!typed()) {
             unheard(facts);
           }
-        }, true)) {
-          took = true;
-        } else {
-          took = typed();
-        }
+        }, typesCharacter(facts)) || typed();
       }
     }
     const taken = press.consumed || this.keys.engineTook(code, up, took);
     if (!taken) {
       Typing.changedPast(up);
     }
-    if (press.action !== 0 && !Typing.hold(() => this.switchIm(press.action), false)) {
-      this.switchIm(press.action);
+    if (press.action !== 0) {
+      Typing.behindHeld(() => this.switchIm(press.action));
     }
     return taken;
   }

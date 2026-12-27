@@ -36,7 +36,7 @@ export class EditingState {
   /** The bar's 剪贴板: its panel in this one's place. */
   toClipboard(): void {
     this.close();
-    Typing.inTurn('other', () => Typing.openClipboard(), 'view');
+    Typing.inTurn('other', () => Typing.openClipboard());
   }
 
   /** A finger on an arrow or ⌫ ([down]), or gone from it: after the click this touch makes, if any. */
@@ -75,6 +75,10 @@ const SAID: Map<string, string> = new Map([
 const REPEATS: string[] = ['left', 'up', 'right', 'down', 'backspace'];
 
 function act(key: string): void {
+  Typing.behindHeld(() => edit(key));
+}
+
+function edit(key: string): void {
   const s = EDITING;
   const selected = Typing.selecting();
   const arrow = ARROWS.get(key);

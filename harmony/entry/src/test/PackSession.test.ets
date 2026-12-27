@@ -255,27 +255,19 @@ export default function packSessionTest() {
       done();
     });
 
-    it('what_types_nothing_waits_only_behind_a_key_and_backspace_takes_the_last_key_back', 0, async (done: Function) => {
+    it('what_types_nothing_waits_only_behind_a_key', 0, async (done: Function) => {
       const k = new Keyboard();
       k.packs.there = 'a';
       k.packs.found = false;
       let typed = '';
       k.field();
       expect(k.session.hold(() => typed += '^', false)).assertFalse();
-      expect(k.session.takeBack()).assertFalse();
-      k.session.hold(() => typed += 'n');
-      k.session.hold(() => typed += '^', false);
-      k.session.hold(() => typed += 'i');
-      expect(k.session.takeBack()).assertTrue();
+      expect(k.session.hold(() => typed += 'n')).assertTrue();
+      expect(k.session.hold(() => typed += '^', false)).assertTrue();
+      expect(k.session.hold(() => typed += 'i')).assertTrue();
       expect(typed).assertEqual('');
-      // the last one gone: what waited behind it need not
-      expect(k.session.takeBack()).assertTrue();
-      expect(typed).assertEqual('^');
-      expect(k.session.takeBack()).assertFalse();
-      k.session.hold(() => typed += 'h');
-      k.session.hold(() => typed += '!', false);
       await soon();
-      expect(typed).assertEqual('^h!');
+      expect(typed).assertEqual('n^i');
       done();
     });
 
@@ -303,13 +295,13 @@ export default function packSessionTest() {
       k.packs.found = false;
       let typed = '';
       k.field();
-      k.session.hold(() => typed += 'a', true, { before: () => typed += '<', after: () => typed += '>' });
+      k.session.hold(() => typed += 'a');
       k.session.hold(() => {
         throw new Error('b');
       });
       k.session.hold(() => typed += 'c');
       await soon();
-      expect(typed).assertEqual('<ac>');
+      expect(typed).assertEqual('ac');
       done();
     });
 
