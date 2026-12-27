@@ -42,6 +42,16 @@ fn on<T>(p: &Path, dir: &Path, f: impl FnOnce(&mut Typist) -> T) -> T {
 // @Uat("WD-126")
 #[test]
 fn a_removal_is_undone_whole_by_a_later_engine_and_what_was_learned_since_stays() {
+    let minute = || std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() / 60;
+    // what is learned keeps its minute: the two logs are alike only if one minute saw both
+    while {
+        let began = minute();
+        undone_by_a_later_engine(&|| minute() == began)
+    } {}
+}
+
+/// Whether it is to be done again, as [comparable] said no.
+fn undone_by_a_later_engine(comparable: &dyn Fn() -> bool) -> bool {
     let p = pack("undone-later");
     let dir = scratch("undone-later-user");
     let (kept, removed) = (dir.join("kept"), dir.join("removed"));
@@ -65,12 +75,16 @@ fn a_removal_is_undone_whole_by_a_later_engine_and_what_was_learned_since_stays(
     on(&p, &kept, |t| learn(t, "七乩"));
     assert_ne!(state(&removed), state(&kept));
     on(&p, &removed, |t| assert_eq!(t.undo_removal(gone.undo.as_ref().unwrap()).unwrap(), TakenBack::Done));
+    if !comparable() {
+        return true;
+    }
     assert_eq!(state(&removed), state(&kept), "as if never removed");
     let rows = |dir: &Path| on(&p, dir, |t| learned(t));
     assert_eq!(rows(&removed), rows(&kept));
     on(&p, &removed, |t| {
         assert_eq!(t.undo_removal(gone.undo.as_ref().unwrap()).unwrap(), TakenBack::Gone, "once");
     });
+    false
 }
 
 // @Uat("WD-126")
