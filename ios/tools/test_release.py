@@ -438,6 +438,8 @@ class SignTest(ScriptCase):
         self.list = self.file("list", "")
         self.login = f"{self.dir}/log in.keychain-db"
         self.lists(self.login)
+        with zipfile.ZipFile(self.dir / "made.ipa", "w") as z:
+            z.writestr("Payload/Youmo.app/Youmo", "code")
         for name, script in {
             "codesign": "true", "gradle": '[ -z "${DURING:-}" ] || eval "$DURING"', "xcrun": f'echo "$@" >> "{self.dir}/asked"',
             "xcodebuild": """if [ "$1" = -version ]; then echo Xcode; elif [ "$1" = archive ]; then
@@ -445,7 +447,7 @@ class SignTest(ScriptCase):
                 mkdir -p $app/PlugIns/YoumoKeyboard.appex
                 printf "code ${KEY:-}" > $app/PlugIns/YoumoKeyboard.appex/YoumoKeyboard
                 for d in $app $app/PlugIns/YoumoKeyboard.appex; do plutil -create xml1 $d/Info.plist; plutil -insert YoumoAppGroup -string g $d/Info.plist; done
-              else printf ipa > ios/build/release/Youmo.ipa; echo "$@" > "$T/export"; fi""",
+              else cp "$T/made.ipa" ios/build/release/Youmo.ipa; echo "$@" > "$T/export"; fi""",
             # what release.sh and the stub above ask of it, for a Linux without one
             "plutil": """exec python3 - "$@" <<'PY'
 import plistlib, sys
@@ -495,7 +497,7 @@ PY""",
         code, said = self.sign()
         self.assertEqual(code, 0, said)
         self.assertCleared()
-        self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'ipa').hexdigest()} {self.tag}\n")
+        self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256((self.dir / 'made.ipa').read_bytes()).hexdigest()} {self.tag}\n")
         self.assertEqual((self.dir / "kept").read_text(), f"ios 1.2.3 10115.0 {self.ipa} {self.ipa.parent}/Youmo.xcarchive/dSYMs\n")
         self.assertNotIn("authentication", (self.dir / "export").read_text(), "nothing asked of Apple")
         self.assertIn("add", (self.dir / "calls").read_text().split())

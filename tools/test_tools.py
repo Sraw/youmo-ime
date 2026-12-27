@@ -72,16 +72,30 @@ class ToolsTest(unittest.TestCase):
                 self.assertIn("SOGOU_KEY is in", run.stderr)
                 self.assertIn("SOGOU_IV is in", run.stderr)
         # one of the two is one too many, and not enough
-        file.write_bytes(iv.encode())
+        file.write_bytes(b"\x7fELF" + iv.encode())
         self.assertEqual((1, 1), (self.sealed("in", file).returncode, self.sealed("out", file).returncode))
-        file.write_bytes(b"\x7fELF" + key[:12].encode())
+        # in pieces
+        for form, long in [(str.encode, 8), (bytes.fromhex, 16)]:
+            for piece in [key[-long:], iv[-long:], key[2 * long:3 * long]]:
+                file.write_bytes(b"\x7fELF" + form(piece))
+                self.assertEqual((1, 1), (self.sealed("in", file).returncode, self.sealed("out", file).returncode))
+        file.write_bytes(b"\x7fELF" + key[:7].encode())
         self.assertEqual((1, 0), (self.sealed("in", file).returncode, self.sealed("out", file).returncode))
 
     def test_what_cannot_be_looked_in_does_not_pass(self):
         (self.dir / "empty").mkdir()
         cut = self.dir / "cut.hap"
         cut.write_bytes(b"PK\3\4 cut")
-        for at in [self.dir / "none", self.dir / "empty", cut]:
+        nothing, words = self.dir / "nothing.so", self.dir / "words.txt"
+        nothing.write_bytes(b"")
+        words.write_text("no library")
+        holder = self.dir / "empty.hap"
+        with zipfile.ZipFile(holder, "w") as z:
+            z.writestr("libs/lib.so", b"")
+        folder = self.dir / "app"
+        folder.mkdir()
+        (folder / "lib.dylib").write_bytes(b"")
+        for at in [self.dir / "none", self.dir / "empty", cut, nothing, words, holder, folder]:
             for want in ["in", "out"]:
                 self.assertEqual(1, self.sealed(want, at).returncode, at)
         self.assertNotEqual(0, self.sealed("out").returncode)

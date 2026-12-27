@@ -320,6 +320,27 @@ fn no_bad_file_gets_past_the_door() {
     }
 }
 
+/// A picture the storage has no room for is no picture that does not read.
+#[test]
+fn a_file_that_is_not_written_ends_it_as_the_storages_failure() {
+    let (skin, file) = corpus::case(BAIDU);
+    let phone = Phone::new();
+    fs::create_dir(phone.folder.join(".picture")).unwrap();
+    let end = ended(&phone.job(&file, &zip(&skin), 60_000), "");
+    assert!(matches!(end, RsSkinStep::Failed { .. }), "{end:?}");
+    assert_eq!(phone.left(), [".picture"]);
+}
+
+#[test]
+fn a_panic_is_told_for_the_log_without_what_it_quotes() {
+    crate::error::hook_panics();
+    let name = "my skin";
+    let step = to_its_end(|| panic!("no such picture: '{name}'"));
+    let RsSkinStep::Panicked { trace } = step else { panic!("{step:?}") };
+    assert!(trace.contains("skin_tests.rs") && trace.contains("no such picture"), "{trace}");
+    assert!(!trace.contains(name), "{trace}");
+}
+
 /// The app's cipher, as a test has it: the inflated length and zlib data are what a container decrypts to.
 #[cfg(feature = "sealed-skins")]
 mod sealed {
@@ -360,6 +381,14 @@ mod sealed {
 
     fn stated(len: usize, zlib: &[u8]) -> Vec<u8> {
         [&(len as u32).to_le_bytes()[..], zlib].concat()
+    }
+
+    #[test]
+    fn a_container_that_is_not_written_is_none_that_does_not_open() {
+        let phone = Phone::new();
+        fs::create_dir(phone.folder.join(".sealed")).unwrap();
+        let end = ended(&phone.job("a.ssf", &[&b"Skin\x03\0\0\0"[..], SEALED].concat(), 60_000), "");
+        assert!(matches!(end, RsSkinStep::Failed { .. }), "{end:?}");
     }
 
     // @Uat("ST-406")

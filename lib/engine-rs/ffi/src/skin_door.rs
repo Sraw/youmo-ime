@@ -6,13 +6,14 @@
 //! decoded, a font tried, a container decrypted) and waits, and [SkinJob::next] hands that over. The app is given files,
 //! not bytes, and gives pixels a strip at a time: neither side holds a skin twice.
 
-use std::fs;
+use std::cell::RefCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
+use std::{fs, io};
 use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::pixels::Pixels;
 use youmo_scene::skin::{Reason, SkinError, converter, format, limits};
@@ -190,9 +191,13 @@ pub enum RsSkinStep {
     Refused {
         why: RsSkinRefusal,
     },
-    /// the phone's storage failed
+    /// the phone's storage failed, full most likely
     Failed {
         reason: String,
+    },
+    /// it panicked: no more is told of it than a log may hold
+    Panicked {
+        trace: String,
     },
 }
 
@@ -276,7 +281,11 @@ impl SkinJob {
                 }
             },
         };
-        if let RsSkinStep::Done { .. } | RsSkinStep::Refused { .. } | RsSkinStep::Failed { .. } = &step {
+        if let RsSkinStep::Done { .. }
+        | RsSkinStep::Refused { .. }
+        | RsSkinStep::Failed { .. }
+        | RsSkinStep::Panicked { .. } = &step
+        {
             *app = App::Ended(step.clone());
         }
         step
@@ -340,11 +349,8 @@ fn started(bytes: Vec<u8>, c: Conversion) -> App {
     let (answers, from_app) = channel();
     let run = move || {
         let folder = c.folder.clone();
-        let asking = Asking { steps: to_app, answers: from_app, conversion: c };
-        let end = catch_unwind(AssertUnwindSafe(|| asking.convert(bytes))).unwrap_or_else(|p| {
-            crate::scene::panicked(&*p);
-            broken()
-        });
+        let asking = Asking { steps: to_app, answers: from_app, conversion: c, failed: RefCell::new(None) };
+        let end = to_its_end(|| asking.convert(bytes));
         // the app closed the job and cleared the folder, which files may have come into since
         if asking.steps.send(end).is_err() {
             _ = fs::remove_dir_all(folder);
@@ -352,8 +358,14 @@ fn started(bytes: Vec<u8>, c: Conversion) -> App {
     };
     match std::thread::Builder::new().name("skin".into()).stack_size(STACK).spawn(run) {
         Ok(_) => App::Running { steps, answers, picture: None },
-        Err(e) => App::Ended(RsSkinStep::Failed { reason: e.to_string() }),
+        // no memory for one more
+        Err(_) => App::Ended(refused(SkinError::new(Reason::UnpackedTooBig))),
     }
+}
+
+fn to_its_end(convert: impl FnOnce() -> RsSkinStep) -> RsSkinStep {
+    let caught = |p: Box<dyn std::any::Any + Send>| RsSkinStep::Panicked { trace: crate::scene::panicked(&*p).1 };
+    catch_unwind(AssertUnwindSafe(convert)).unwrap_or_else(caught)
 }
 
 /// The conversion's end, on its thread.
@@ -361,13 +373,16 @@ struct Asking {
     steps: Sender<RsSkinStep>,
     answers: Receiver<Answer>,
     conversion: Conversion,
+    /// a file for the app that was not written: it ends the conversion, which would take it for one that does not read
+    failed: RefCell<Option<io::Error>>,
 }
 
 impl Asking {
     fn convert(&self, bytes: Vec<u8>) -> RsSkinStep {
         let c = &self.conversion;
         let own = |name: &str| self.yes(RsSkinStep::Name { name: name.into() });
-        match skins::write(bytes, &c.file_name, &c.folder, true, self, c.until, own) {
+        let made = skins::write(bytes, &c.file_name, &c.folder, true, self, c.until, own);
+        match self.failed.take().map_or(made, |e| Err(Refused::Io(e))) {
             Ok(w) => RsSkinStep::Done { skin: w.into() },
             Err(Refused::Skin(e)) => refused(e),
             Err(Refused::Io(e)) => RsSkinStep::Failed { reason: e.to_string() },
@@ -388,6 +403,11 @@ impl Asking {
     fn file(&self, name: &str) -> PathBuf {
         self.conversion.folder.join(name)
     }
+
+    fn written(&self, file: &Path, bytes: &[u8]) -> bool {
+        let done = fs::write(file, bytes);
+        done.map_err(|e| self.failed.replace(Some(e))).is_ok()
+    }
 }
 
 fn said(path: &Path) -> String {
@@ -404,12 +424,14 @@ impl Codec for Asking {
     }
 
     fn let_go(&self) -> bool {
-        self.conversion.stop.load(Ordering::Relaxed)
+        self.conversion.stop.load(Ordering::Relaxed) || self.failed.borrow().is_some()
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
         let file = self.file(".picture");
-        fs::write(&file, bytes).ok()?;
+        if !self.written(&file, bytes) {
+            return None;
+        }
         let read = self.asked(RsSkinStep::Picture { file: said(&file), most_pixels: most as i64 });
         _ = fs::remove_file(&file);
         read.filter(|a| a.yes)?.picture
@@ -419,7 +441,9 @@ impl Codec for Asking {
     fn unseal(&self, sealed: &[u8]) -> Option<Box<dyn std::io::Read + '_>> {
         use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
         let (file, into) = (self.file(".sealed"), self.file(".plain"));
-        fs::write(&file, sealed).ok()?;
+        if !self.written(&file, sealed) {
+            return None;
+        }
         let opened = self.yes(RsSkinStep::Sealed {
             file: said(&file),
             into: said(&into),

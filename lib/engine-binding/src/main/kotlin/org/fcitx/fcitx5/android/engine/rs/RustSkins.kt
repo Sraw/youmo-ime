@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkin
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinRefusal
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinStep
@@ -34,6 +35,9 @@ interface SkinPicture : Closeable {
 
 class SkinRefused(val why: RsSkinRefusal) : Exception("$why")
 
+/** The phone's storage took no more. */
+class SkinNotSaved(reason: String?, cause: Throwable? = null) : IOException(reason, cause)
+
 /** Another input method's skin as a theme's files, by `youmo-themes`. Throws a [LinkageError] where the library does not load. */
 object RustSkins {
     /** [millis] to convert it in; [unsealed]: how large the files of a sealed one may be, where less than the format's limit. */
@@ -41,8 +45,8 @@ object RustSkins {
 
     /**
      * [src], a file named [fileName], into [folder], an empty one of the import's own; [src] is closed, and not read where the
-     * name alone tells it is not converted. [own]: whether a name is one of the app's own themes'. Throws a [SkinRefused], and
-     * an [IOException] where the storage fails. Interrupted, it stops, broken; [folder] is the caller's to delete.
+     * name alone tells it is not converted. [own]: whether a name is one of the app's own themes'. Throws a [SkinRefused], a
+     * [SkinNotSaved], and [src]'s [IOException]. Interrupted, it stops, broken; [folder] is the caller's to delete.
      */
     fun convert(src: InputStream, fileName: String, folder: File, most: Most, codec: SkinCodec, own: (String) -> Boolean): RsSkin =
         SkinJob(fileName, folder.path, most.millis.toUInt(), most.unsealed).use { job ->
@@ -54,11 +58,15 @@ object RustSkins {
                     is RsSkinStep.Working -> Unit
                     is RsSkinStep.Picture -> job.answer(shown(job, codec.picture(File(step.file), step.mostPixels)))
                     is RsSkinStep.Font -> job.answer(codec.fontReads(File(step.file)))
-                    is RsSkinStep.Sealed -> job.answer(codec.unseal(File(step.file), File(step.into), hex(step.key), hex(step.iv)))
+                    is RsSkinStep.Sealed -> job.answer(unsealed(step, codec))
                     is RsSkinStep.Name -> job.answer(own(step.name))
                     is RsSkinStep.Done -> made = step.skin
                     is RsSkinStep.Refused -> throw SkinRefused(step.why)
-                    is RsSkinStep.Failed -> throw IOException(step.reason)
+                    is RsSkinStep.Failed -> throw SkinNotSaved(step.reason)
+                    is RsSkinStep.Panicked -> {
+                        CoreLog.e("a skin's conversion panicked: ${step.trace}")
+                        throw SkinRefused(RsSkinRefusal.Broken)
+                    }
                 }
             }
             made
@@ -82,6 +90,12 @@ object RustSkins {
         }
         taken
     } ?: false
+
+    private fun unsealed(step: RsSkinStep.Sealed, codec: SkinCodec): Boolean = try {
+        codec.unseal(File(step.file), File(step.into), hex(step.key), hex(step.iv))
+    } catch (e: IOException) {
+        throw SkinNotSaved(e.message, e)
+    }
 
     private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(2 * it, 2 * it + 2).toInt(HEX).toByte() }
 

@@ -41,6 +41,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.CountDownLatch
 
 /** Another input method's skin converted and taken as a 4.0 pack; skins made here (none third-party in the repo). */
@@ -159,6 +160,21 @@ class ThemeSkinImportTest : ThemePackFixture() {
         for (how in Spoil.entries - Spoil.ENCRYPTED) assertEquals("$how", plain, files(SkinUatSamples.spoiled(whole, how)))
         val encrypted = SkinUatSamples.spoiled(whole, Spoil.ENCRYPTED)
         assertEquals(appContext.getString(R.string.exception_skin_encrypted), skinRefusal(encrypted))
+    }
+
+    @Test
+    fun aFullStorageIsSaidAsSuchAndLeavesNothing() {
+        val full = appContext.getString(R.string.theme_not_saved)
+        // the next picture has nowhere to go
+        ThemeFilesManager.skinCodec = object : SkinCodec by realCodec {
+            override fun picture(file: File, mostPixels: Long) = realCodec.picture(file, mostPixels).also { file.delete() && file.mkdir() }
+        }
+        assertEquals(full, skinRefusal(baidu()))
+        ThemeFilesManager.skinCodec = object : SkinCodec by realCodec {
+            override fun unseal(sealed: File, into: File, key: ByteArray, iv: ByteArray): Boolean = throw IOException("write failed: ENOSPC")
+        }
+        assertEquals(full, skinRefusal(SkinUatSamples.sogouSealed(SkinUatSamples.sogou()), "a.ssf"))
+        assertEquals(emptyList<String>(), unpacking.list().orEmpty().toList())
     }
 
     @Test

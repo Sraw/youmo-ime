@@ -716,6 +716,17 @@ fn a_skins_font_the_system_does_not_open_is_left_out() {
 }
 
 #[test]
+fn a_font_that_is_not_written_is_the_storages_failure() {
+    let p = Phone::new();
+    let dir = tempfile::tempdir().unwrap();
+    fs::create_dir(dir.path().join(".font")).unwrap();
+    let skin = fs::read(p.file("a.zip", &refs(&trime_with("", &[0])))).unwrap();
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    let end = youmo_themes::skins::write(skin, "a.zip", dir.path(), true, &Plain, until, |_| false);
+    assert!(matches!(end, Err(Refused::Io(_))));
+}
+
+#[test]
 fn a_skin_of_corners_no_theme_may_have_is_a_theme() {
     let p = Phone::new();
     for r in ["25", "50", "NaN"] {

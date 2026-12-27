@@ -3,9 +3,9 @@
 
 use crate::png::png;
 use crate::{Codec, Refused};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::fs::{self, File};
-use std::io::Write;
+use std::io::{self, Write};
 use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -49,7 +49,7 @@ pub fn write(
     until: Instant,
     own: impl Fn(&str) -> bool,
 ) -> Result<Written, Refused> {
-    let mut c = convert(bytes, file_name, codec, until, to).map_err(Refused::Skin)?;
+    let mut c = convert(bytes, file_name, codec, until, to)?;
     // its name is in the file, out of the user's reach
     if own(&c.name) {
         c = c.told_apart();
@@ -84,14 +84,24 @@ pub fn write(
     Ok(Written { names, notes, with_layouts })
 }
 
-fn convert(bytes: Vec<u8>, file_name: &str, codec: &dyn Codec, until: Instant, scratch: &Path) -> R<SkinConversion> {
-    let platform = Platform { codec, until, stopped: Cell::new(false), scratch };
-    let files = entries(&bytes, file_name)?;
+fn convert(
+    bytes: Vec<u8>,
+    file_name: &str,
+    codec: &dyn Codec,
+    until: Instant,
+    scratch: &Path,
+) -> Result<SkinConversion, Refused> {
+    let platform = Platform { codec, until, stopped: Cell::new(false), scratch, failed: RefCell::new(None) };
+    let files = entries(&bytes, file_name).map_err(Refused::Skin)?;
     // its files are held now: not both
     drop(bytes);
     let converted = converter::convert(&files, &platform, file_name);
+    if let Some(e) = platform.failed.take() {
+        return Err(Refused::Io(e));
+    }
     // asked once more: one of colours alone reads no picture
-    if platform.stopped.get() || platform.late() { fail(Reason::Broken, "timed out") } else { converted }
+    let late = platform.stopped.get() || platform.late();
+    if late { fail(Reason::Broken, "timed out") } else { converted }.map_err(Refused::Skin)
 }
 
 /// An image as PNG, halved till within its bytes where it may be (a picture, the preview).
@@ -114,12 +124,14 @@ struct Platform<'a> {
     until: Instant,
     stopped: Cell<bool>,
     scratch: &'a Path,
+    /// the storage's, which ends the conversion: a font not written is none that does not read
+    failed: RefCell<Option<io::Error>>,
 }
 
 impl Platform<'_> {
     // past its time nothing more is read, and [convert] refuses what came of it
     fn late(&self) -> bool {
-        if Instant::now() > self.until || self.codec.let_go() {
+        if Instant::now() > self.until || self.codec.let_go() || self.failed.borrow().is_some() {
             self.stopped.set(true);
         }
         self.stopped.get()
@@ -172,7 +184,8 @@ impl SkinPlatform for Platform<'_> {
     // the system reads a font by its file
     fn font_reads(&self, bytes: &[u8]) -> bool {
         let at = self.scratch.join(".font");
-        let reads = fs::write(&at, bytes).is_ok() && self.codec.font_reads(&at);
+        let written = fs::write(&at, bytes).map_err(|e| self.failed.replace(Some(e))).is_ok();
+        let reads = written && self.codec.font_reads(&at);
         let _ = fs::remove_file(&at);
         reads
     }
@@ -206,7 +219,8 @@ fn inflated(from: &mut dyn std::io::Read, len: usize) -> R<Option<Vec<u8>>> {
         wrote += n;
         match status {
             TINFLStatus::Done => return Ok((wrote == len).then_some(out)),
-            TINFLStatus::NeedsMoreInput if at == filled => {}
+            // the output full, and only its end unread: more is wanted all the same
+            TINFLStatus::NeedsMoreInput | TINFLStatus::HasMoreOutput if at == filled && filled > 0 => {}
             _ => return Ok(None),
         }
     }
@@ -237,6 +251,69 @@ mod tests {
             b[at + flags + 1] &= !8;
         }
         assert!(entries(&b, "x.zip").unwrap().contains("中.png"));
+    }
+
+    /// A sealed skin's zlib data over the edges of what is read at a time: whole it is taken, a byte short it is not.
+    #[cfg(feature = "sealed-skins")]
+    #[test]
+    fn zlib_data_is_read_to_its_end_wherever_that_falls() {
+        use miniz_oxide::deflate::compress_to_vec_zlib;
+        // a few at a time, as a file may give them
+        struct Few<'a>(&'a [u8], usize);
+        impl io::Read for Few<'_> {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                let n = self.0.len().min(self.1).min(buf.len());
+                buf[..n].copy_from_slice(&self.0[..n]);
+                self.0 = &self.0[n..];
+                Ok(n)
+            }
+        }
+        let read = |z: &[u8], len: usize, few: usize| inflated(&mut Few(z, few), len).unwrap();
+        let mut x = 0x9E37_79B9u32;
+        let noise: Vec<u8> = std::iter::repeat_with(|| {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            x as u8
+        })
+        .take(200 << 10)
+        .collect();
+        // of 256 values, stored; of 16, packed to half; and one that repeats
+        let half: Vec<u8> = noise.iter().map(|b| b & 15).collect();
+        let text: Vec<u8> = noise.iter().enumerate().map(|(i, b)| if i % 9 < 5 { b & 63 } else { 7 }).collect();
+        const CHUNK: usize = 64 << 10;
+        for (what, data, level) in [("noise", &noise, 1), ("half", &half, 6), ("text", &text, 6)] {
+            for edge in [CHUNK, 2 * CHUNK] {
+                // the plain length whose zlib data ends about there
+                let end = |n: usize| compress_to_vec_zlib(&data[..n], level).len();
+                let (mut low, mut high) = (0, data.len());
+                while high - low > 1 {
+                    let mid = (low + high) / 2;
+                    if end(mid) < edge { low = mid } else { high = mid }
+                }
+                if high == data.len() {
+                    continue;
+                }
+                for n in high.saturating_sub(24)..(high + 24).min(data.len()) {
+                    let z = compress_to_vec_zlib(&data[..n], level);
+                    assert!(read(&z, n, usize::MAX).as_deref() == Some(&data[..n]), "{what} {n}: {}", z.len());
+                    for cut in [1, 2, 4, 5, 9, z.len().saturating_sub(edge), z.len() / 2] {
+                        let short = &z[..z.len() - cut];
+                        assert!(cut == 0 || read(short, n, usize::MAX).is_none(), "{what} {n} cut by {cut}");
+                    }
+                    assert!(read(&z, n - 1, usize::MAX).is_none(), "{what} {n}: longer than said");
+                    assert!(read(&z, n + 1, usize::MAX).is_none(), "{what} {n}: shorter than said");
+                }
+            }
+            // its last bytes in reads of their own, the output full
+            for n in (1..40).chain([1 << 15, (72 << 10) + 5, (72 << 10) + 6]) {
+                let z = compress_to_vec_zlib(&data[..n], level);
+                for few in [1, 7, z.len() - 1, z.len() - 4, z.len() - 5] {
+                    assert!(read(&z, n, few).as_deref() == Some(&data[..n]), "{what} {n} by {few}");
+                    assert!(read(&z[..z.len() - 1], n, few).is_none(), "{what} {n} by {few}, cut");
+                }
+            }
+        }
     }
 
     #[test]

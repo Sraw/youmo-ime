@@ -8,6 +8,7 @@ import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.engine.rs.RustSkins
+import org.fcitx.fcitx5.android.engine.rs.SkinNotSaved
 import org.fcitx.fcitx5.android.engine.rs.SkinRefused
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkin
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinFormat
@@ -35,6 +36,9 @@ internal object SkinImport {
             errorRuntime(R.string.exception_theme_filename, fileName)
         }
         refused(e.why)
+    } catch (e: SkinNotSaved) {
+        Timber.w(e, "A skin's files are not written")
+        errorRuntime(R.string.theme_not_saved)
     }
 
     /** OOM or stack overflow becomes a refusal: a crafted skin must not take the input method down. */

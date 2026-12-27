@@ -2968,8 +2968,9 @@ calls nothing of Java's: `RustSkins.convert` polls `next` and answers what it wa
 decoded (one past 12 M pixels is not), a font tried, a Sogou container decrypted, whether a name is a built-in theme's.
 What it wants looked at is a file in the import's folder, and pixels go back a strip at a time, so neither heap holds a
 skin twice. Memory a file asks for is reserved so that a refusal, not an abort, comes of too much of it
-(`UnpackedTooBig`); a panic on the thread is a broken file; an `OutOfMemoryError` or `StackOverflowError` in the app's part
-is a refusal too (`SkinImport.backstop`). A phone low on memory takes half as much of a sealed skin (64 MB).
+(`UnpackedTooBig`); a panic on the thread is told as a broken file; an `OutOfMemoryError` or `StackOverflowError` in the app's part
+is a refusal too (`SkinImport.backstop`). A file that is not written ends it as `theme_not_saved` (`SkinNotSaved`), not as
+a picture or container that does not read; a panic's trace goes to the log (`CoreLog`), without what its message quotes. A phone low on memory takes half as much of a sealed skin (64 MB).
 
 It ends at 60 s (`SkinImport.maxMillis`: `next` refuses then, whatever the thread is at) and when the import is let go
 (`ThemeFilesManager.opening` runs it interruptible on the IO threads; a pack it made is discarded). The job closed, the
@@ -2986,7 +2987,8 @@ keyboard-scene's `scene/skin/`) serve no app: `SceneSamenessTest` holds the two 
 
 Sogou's sealed skins are opened with a published key. It is behind the features `sealed-skins`, which the app's Gradle
 builds and `ffi-web` alone turn on; the iPhone's and HarmonyOS's libraries must hold neither key nor decryption (export
-compliance). `tools/check-sealed.sh` looks for the key in what was built: CI finds it in Android's library and the
+compliance). `tools/check-sealed.sh` looks for the key, whole or in pieces, in what was built (a file that is no library or package
+does not pass): CI finds it in Android's library and the
 page's wasm and must not in the other two's, and the two release scripts refuse a package it is in.
 
 A new format is a reader in the converter's `READERS`, Kotlin's too while it is there (the first that accepts the files

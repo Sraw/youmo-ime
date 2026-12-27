@@ -76,7 +76,7 @@ class CheckTest(Case):
         with zipfile.ZipFile(path, "w") as z:
             for n, text in whole.items():
                 if n not in without:
-                    z.writestr(n, text)
+                    z.writestr(n, "\x7fELF\n" + text if n.endswith(".so") else text)
         return path
 
     def pack(self, version=4, seed=None, handwriting=True, damage=False):
