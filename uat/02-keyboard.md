@@ -1021,7 +1021,7 @@
 - **前提**：B0，iOS 模拟器。
 - **操作**：打开 Safari，点地址栏，看候选栏；在英文键盘上滑行 h-e-l-l-o；清掉后打 github，看候选栏；再回到 App 的「普通文本」框滑行 h-e-l-l-o。
 - **预期**：地址栏的栏上给 `https://`、`www.`；打完主机名后给 `.com` 等后缀；有网址用的标点那一列；滑行不出整词，也没有单词提示；首字母不大写。回到普通文本框后滑行照常出词。
-- **iOS**：XCUITest testSafarisAddressBar（模拟器的 Safari：栏上有 `https://`、`www.`，换到英文打 github 后有 `.com`，首字母不大写）；滑行、标点列和回到普通文本框手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
+- **iOS**：XCUITest testSafarisAddressBar（模拟器的 Safari，先开一个网址：点地址栏后网址是选中的，栏上不给；清掉后栏上有 `https://`、`www.`，换到英文打 github 后有 `.com`，首字母不大写）；滑行、标点列和回到普通文本框手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
 
 ### KB-472 [P1] iOS：要数字和标点的框先出数字键盘，能换到字母打中文
 - **前提**：B0，iOS；网页里的数字框（`<input type=number>`，键盘类型是 `numbersAndPunctuation`）。

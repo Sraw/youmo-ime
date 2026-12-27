@@ -209,9 +209,6 @@ final class KeyboardViewController: UIInputViewController {
             self?.sizing?.shown(colors: colors)
             self?.showPet()
         }
-        view.addSubview(rows)
-        addPet(bar)
-        newsProbe.attach(to: view)
         view.addGestureRecognizer(tapFeel)
         tapFeel.finger = { [weak self] on, down, there in
             guard let pet = self?.pet, on?.isDescendant(of: pet) != true else { return }
@@ -223,7 +220,6 @@ final class KeyboardViewController: UIInputViewController {
             self?.keys.split?.arrange()
             self?.coverPet()
         }
-        sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
         for name in [Notification.Name.NSExtensionHostWillResignActive, .NSExtensionHostDidEnterBackground] {
             NotificationCenter.default.addObserver(self, selector: #selector(hostLeaves), name: name, object: nil)
         }
@@ -235,6 +231,17 @@ final class KeyboardViewController: UIInputViewController {
                                                object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(settingNotKept), name: ReadOnlySettings.changedNote,
                                                object: nil)
+    }
+
+    /// The views go in as the keyboard first appears, not as it loads: as its process starts iOS may make a controller,
+    /// drop it unshown and make another, and one with auto layout in its root by then is never freed (iOS 27.2's
+    /// simulator, a bare UIInputViewController with one button too), nor its bar, its keys and what it observes.
+    private func fill() {
+        guard sizing == nil, let rows else { return }
+        view.addSubview(rows)
+        addPet(bar)
+        newsProbe.attach(to: view)
+        sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
     }
 
     // UIKit (iOS 27's simulator) lets go of the controller of each showing but never of its view, an empty one
@@ -374,6 +381,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        fill()
         Shared.keyboardShown()
         #if DEBUG
         life("viewWillAppear")

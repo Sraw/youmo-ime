@@ -6,11 +6,14 @@ extension TypingUITests {
     /// capital at the start.
     // @Uat("KB-347")
     func testSafarisAddressBar() {
+        guard #available(iOS 16.4, *) else { return XCTFail("an address cannot be opened in Safari") }
         // ours the last used: it comes up in Safari too
         launch()
         app.terminate()
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        safari.launch()
+        // a page's address in the bar whatever another test left there (关于's 备案号 opens one, which Safari may keep):
+        // nobody listens here, the address stays
+        safari.open(URL(string: "http://127.0.0.1:9/")!)
         defer { safari.terminate() }
         let bar = safari.textFields.firstMatch
         if !bar.waitForExistence(timeout: 5) {
@@ -20,7 +23,11 @@ extension TypingUITests {
         } else {
             bar.tap()
         }
+        XCTAssertTrue(safari.buttons["key-lang"].waitForExistence(timeout: 10), safari.debugDescription)
         let first = safari.buttons["address-0"]
+        // the address is selected: nothing to put beside it, as on Android
+        XCTAssertFalse(first.waitForExistence(timeout: 2), "offered beside a selection")
+        safari.buttons["ClearTextButton"].tap()
         XCTAssertTrue(first.waitForExistence(timeout: 10), safari.debugDescription)
         let labels = (0..<4).map { safari.buttons["address-\($0)"] }.filter(\.exists).map(\.label)
         XCTAssertTrue(labels.contains("https://") && labels.contains("www."), "\(labels)")

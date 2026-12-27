@@ -271,6 +271,14 @@ it is (a paste lost on a restart is rare and harmless); mind it when one of them
 The host holds the config and the engine holds its logs open; replacing them under a running process
 leaves it writing to the old files. A restore stops the host, replaces, then restarts the process.
 
+### An iPhone keyboard's root stays empty until it first appears
+
+When iOS starts the keyboard's process anew (after its end with the keyboard up), it may make a controller, load it, drop it
+unshown and make another. iOS 27.2's simulator never frees the dropped one if its root has something visible in auto layout by
+then; a bare `UIInputViewController` with one button does the same, and emptying it in `didMove(toParent: nil)` is too late.
+Kept, it still hears the host's calls and holds a bar and keys, one for each such process. So `KeyboardViewController`
+puts its views in at the first `viewWillAppear` (`fill`), not in `viewDidLoad`.
+
 ### An iPhone's proxy shows a few sentences and does not say so
 
 `UITextDocumentProxy` gives the sentence the cursor is in and a few before it (after it, nothing at a line's end though
