@@ -1,4 +1,4 @@
-//! Kotlin `TableKeys`: which code tables a layout has every key of.
+//! Which code tables a layout has every key of.
 use super::check;
 use super::model::*;
 use crate::engine::expand::{self, Item};

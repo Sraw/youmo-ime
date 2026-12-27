@@ -23,7 +23,6 @@ import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.scene.engine.Input
-import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.ui.main.settings.theme.KeyboardPreviewUi
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -137,7 +136,6 @@ class WideScreenUatTest {
         val theme = ThemeManager.activeTheme
         val env = SceneEnvs.of(View(ctx), ThemeManager.shownLook(theme), theme.isDark, 1000, 700, Input())
         assertTrue(env.landscape)
-        assertEquals(KeyMarks.At.TopRight, KeyMarks.onKeys(KeyMarks.At.Bottom, KeyMarks.At.TopLeft, env.landscape, compact = false).symbol)
         val card = RustCardNav(CandidateCard.Looked(CharCard("行", emptyList(), null, null, null, null)))
         val twoColumns = card.twoColumns(KeyboardArea.landscape(ctx), floating = false, paged = false)
         assertTrue(twoColumns)

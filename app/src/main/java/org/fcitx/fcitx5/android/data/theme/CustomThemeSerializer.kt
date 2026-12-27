@@ -6,8 +6,6 @@ package org.fcitx.fcitx5.android.data.theme
 
 import android.os.Parcel
 import kotlinx.parcelize.Parceler
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.rs.Answer
 import org.fcitx.fcitx5.android.engine.rs.LookBytes
@@ -16,6 +14,7 @@ import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
 import org.fcitx.fcitx5.android.utils.appContext
+import timber.log.Timber
 import java.io.IOException
 import org.fcitx.fcitx5.android.core.EngineNotLoaded
 
@@ -34,15 +33,20 @@ object CustomThemeSerializer {
             is LookRaised.Done -> raised.file.let { Theme.Custom(it.name, it.dark, it.look) } to raised.older
             is LookRaised.UnknownVersion -> throw UnknownVersion(raised.version, knownVersions)
             // no line: what was read is the file rewritten on one line
-            is LookRaised.Not -> throw SerializationException(raised.problems.joinToString("; "))
-            LookRaised.NotJson -> {
-                // for its words, which say where
-                Json.parseToJsonElement(text)
-                throw SerializationException("not JSON")
-            }
+            is LookRaised.Not -> throw Unreadable(raised.problems.joinToString("; "))
+            LookRaised.NotJson -> throw Unreadable("not JSON")
         }
-        is Answer.Broken -> throw SerializationException(a.why)
+        is Answer.Broken -> throw Unreadable(a.why)
         Answer.NoLibrary -> throw EngineNotLoaded()
+    }
+
+    /** [detail] is English, for the log: the user is told only that the file is none that reads. */
+    class Unreadable(detail: String) : IllegalStateException(detail) {
+        init {
+            Timber.w("theme json not read: $detail")
+        }
+
+        override fun getLocalizedMessage(): String = runCatching { appContext.getString(R.string.exception_theme_unreadable) }.getOrDefault(message.orEmpty())
     }
 
     /** The localized message is read only on demand, so a JVM test needs no app. */

@@ -166,8 +166,8 @@ def kb351(d):
 
 
 case("KB-105", needs="jvm:SwipePopupScreenshotTest.uprightOnTheCanvas、SwipePopupScreenshotTest.compactOnTheCanvas、SwipePopupScreenshotTest.floatingOnTheCanvas、"
-     "SwipePopupScreenshotTest.turnedOnTheCanvas、KeyShortcutsScreenshotTest.theEditMenuOverTheSpace、BuiltinThemeEquivalenceTest.theMenusCellInFocusStandsOutInEveryBuiltInTheme、"
-     "PopupsTest.aMenusCellInFocusIsLargerAndReturnsColourOneDisabledFaded、PopupsTest.aMenusCellInFocusThatIsDisabledKeepsReturnsColourFaded")(lambda d: None)
+     "SwipePopupScreenshotTest.turnedOnTheCanvas、KeyShortcutsScreenshotTest.theEditMenuOverTheSpace、youmo-scene 的 the_menus_cell_in_focus_stands_out_in_every_built_in_theme、"
+     "a_menus_cell_in_focus_is_larger_and_returns_colour_one_disabled_faded、a_menus_cell_in_focus_that_is_disabled_keeps_returns_colour_faded")(lambda d: None)
 
 
 def testbed_field(d, rid, page="types"):
@@ -1389,7 +1389,7 @@ def kb129(d):
     return f"新装没有底色、开关关着，说明「{told[-1]}」；打开有底色，关掉又没有"
 
 
-case("KB-130", needs="jvm:BarLookTest.theBlockTakesTheCandidatesOwnShape、BarLookTest.theSampleBarDrawsTheBlock")(lambda d: None)
+case("KB-130", needs="jvm:BarLookTest.theBlockTakesTheCandidatesOwnShape、youmo-scene 的 the_sample_bar_draws_the_block")(lambda d: None)
 
 
 @case("KB-131", base="B0-实体", visual=True)

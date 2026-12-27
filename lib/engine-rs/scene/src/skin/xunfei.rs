@@ -1,4 +1,4 @@
-//! `XunfeiSkin.kt`: an iFlytek (讯飞) shop skin (`.it`, a plain ZIP), as five real ones from the shop show it:
+//! An iFlytek (讯飞) shop skin (`.it`, a plain ZIP), as five real ones from the shop show it:
 //! `theme_info.ini` (name, author, `PREVIEW`), at the top or in the one folder all is in, and per screen size a folder
 //! named by its short side holding `layout/style.ini` (styles by name: an image section's name, `TEXT_COLOR`,
 //! `BG_COLOR`), `layout/image.ini` (`[Image_*]`: a file of `res/` and its stretchable band, `X_DIVS`, `Y_DIVS`) and

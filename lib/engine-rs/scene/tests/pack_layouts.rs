@@ -1,4 +1,4 @@
-//! Kotlin PackLayoutsTest and PackConvertTest: a pack's boards drawn only where the app would draw them, and made the
+//! A pack's boards drawn only where the app would draw them, and made the
 //! user's own alike everywhere (the example pack's file byte for byte).
 use std::path::PathBuf;
 use youmo_scene::keys::{Form, KeyId, KeyboardVariant, default_marks, key_defaults};
@@ -147,8 +147,6 @@ fn args_of(f: &[Finding], key: &str) -> Vec<Vec<String>> {
     f.iter().filter(|w| w.key == key).map(|w| w.args.clone()).collect()
 }
 
-// PackLayoutsTest
-
 fn including(src: &str) -> String {
     test_data("qwerty.xml").replace("</keyboard>", &format!("  <include src=\"{src}\"/>\n</keyboard>"))
 }
@@ -251,6 +249,7 @@ fn a_packs_luan17_is_judged_by_the_apps_seventeen_letters() {
     );
 }
 
+// @Uat("KB-142")
 #[test]
 fn an_old_packs_luan17_is_read_with_its_keys_own_names() {
     let app = layout(&test_data("luan17.xml"));
@@ -281,8 +280,6 @@ fn only_the_files_the_app_reads_are_the_packs() {
     let wide = "字".repeat(pack_layouts::MAX_BYTES / 3 + 1);
     assert!(pack_layouts::readable(&vec![("qwerty".into(), wide)], has).is_empty());
 }
-
-// PackConvertTest
 
 #[test]
 fn the_hash_is_fnv1a_of_the_utf8() {
@@ -321,7 +318,7 @@ fn the_example_pack_makes_the_same_file_everywhere() {
     assert_eq!(format!("t{}-k18", pack_layouts::hash("薄荷 17 键")), c.id);
     assert_eq!("薄荷 17 键 · 17 键", c.name);
     assert_eq!(renames(&[("g18/h", &format!("{}/hjk", c.id))]), c.renames);
-    assert_eq!(test_data("convert/k17-motion.layout"), c.text);
+    youmo_golden::hold_bytes(src().join("commonTest/data/convert/k17-motion.layout"), c.text.as_bytes());
     let read = layout(&c.text);
     assert_eq!(Some("k18".to_string()), read.based_on);
     assert_eq!(
@@ -472,6 +469,7 @@ fn the_id_it_is_given_is_the_one_made_and_its_keys_named_under() {
     assert_eq!(format!("t{}-k18", pack_layouts::hash("薄荷")), pack_layouts::id_of("薄荷", "k18"));
 }
 
+// @Uat("ST-74")
 #[test]
 fn a_key_of_the_apps_name_with_letters_of_its_own_is_a_key_of_its_own() {
     let c = done(convert(&k17()));
@@ -593,6 +591,7 @@ fn a_packs_letters_board_lacking_a_letter_is_made_and_told() {
     assert_eq!(vec![vec!["letters", "q"]], args_of(&as_qwerty(&drop_key_with_body(&app, "q")).problems, "lacks"));
 }
 
+// @Uat("ST-175", "ST-72")
 #[test]
 fn what_lacking_060_refused_the_board_for_is_marked() {
     let qwerty = test_data("qwerty.xml");
@@ -616,7 +615,7 @@ fn the_name_is_within_the_limit_and_shows_nothing_unseen() {
     assert_eq!(None, layout(&bare.text).meta);
 }
 
-// Kotlin's `(shortcut\s*=\s*["'])full/`: Java's \s is ASCII only
+// Java's \s is ASCII only
 #[test]
 fn a_luan17_shortcut_is_aliased_across_ascii_spaces_only() {
     use youmo_scene::layout::pack_layouts::aliased;

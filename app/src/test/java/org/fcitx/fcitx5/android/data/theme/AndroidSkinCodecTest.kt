@@ -4,8 +4,8 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import org.fcitx.fcitx5.android.uat.Pixels
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.scene.skin.Pixels
 import org.fcitx.fcitx5.android.uat.SkinUatSamples
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

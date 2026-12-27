@@ -1,4 +1,4 @@
-//! Kotlin `SoundFile`: a theme's key sound, held to Ogg Vorbis, 8/16-bit PCM WAV or MP3 of up to a second, every length
+//! A theme's key sound, held to Ogg Vorbis, 8/16-bit PCM WAV or MP3 of up to a second, every length
 //! and offset checked against the bytes left before it is read.
 use super::vorbis;
 use crate::parsed::{Parsed, Problem};

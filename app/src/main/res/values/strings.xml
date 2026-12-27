@@ -99,6 +99,7 @@
     <string name="exception_dict_filename">The filename extension of %1$s does not indicate a dict</string>
     <string name="exception_dict_no_words">%1$s has no word this input method can read</string>
     <string name="exception_theme_json">Unable to find theme json</string>
+    <string name="exception_theme_unreadable">This theme file is damaged, or it is not a theme</string>
     <string name="exception_theme_name_clash">Theme name clashes with builtin themes</string>
     <string name="exception_theme_file">The theme names a file it does not have: %1$s</string>
     <string name="exception_theme_image">The theme\'s image %1$s cannot be read</string>

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.layout
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
@@ -34,7 +35,7 @@ class LayoutTextsTest {
 
     @Test
     fun everyFindingOfTheCheckIsSaidInWordsOfItsOwn() {
-        for (key in LayoutCheck.KEYS) {
+        for (key in SceneConsts.strings("layout/check/mod.rs", "KEYS")) {
             assertNotNull(key, LayoutTexts.string(key))
             for (ctx in listOf(appContext, zh())) {
                 val text = LayoutTexts.finding(ctx, sample(key))

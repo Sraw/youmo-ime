@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import androidx.preference.PreferenceManager
 import kotlinx.serialization.json.Json
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -23,7 +25,6 @@ import org.fcitx.fcitx5.android.scene.look.Keys
 import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.look.NineSlice
 import org.fcitx.fcitx5.android.scene.look.Picture
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeCards
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemePackDialogs
 import org.fcitx.fcitx5.android.utils.appContext
@@ -42,7 +43,6 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
-
 
 /** A theme 4.0 pack: shown first, taken whole, refused for what the engine or a safe import cannot take. */
 @RunWith(RobolectricTestRunner::class)
@@ -265,7 +265,7 @@ class ThemePackImportTest : ThemePackFixture() {
     fun aKeySoundNotTakenIsRefused() {
         val withSound = xml(icons = """<sounds><sound key="letter" src="tap.wav"/></sounds>""")
         assertTrue(refusal(zip("theme.xml" to withSound, "tap.wav" to "not a sound"))!!.startsWith(appContext.getString(R.string.exception_theme_sound, "")))
-        // too long, other format, not its own name: SoundFileTest
+        // too long, other format, not its own name: Rust's sound_file.rs
         nothingLeft()
     }
 
@@ -573,7 +573,7 @@ class ThemePackImportTest : ThemePackFixture() {
         ThemeFilesManager.exportTheme(custom, out).getOrThrow()
         val pack = opened(out.toByteArray())
         // drawn as LookTheme draws the 3.0 theme
-        assertEquals(LookTheme.xml(custom.look, "c", true), pack.staged.source)
+        assertEquals(TestScenes.themeXml(custom.look, "c", true), pack.staged.source)
         assertEquals(mapOf(LookTheme.KEY_FONT to "k.ttf", LookTheme.CANDIDATE_FONT to "c.ttf"), pack.staged.theme.fonts)
         val imported = pack.commit().getOrThrow().single()
         assertEquals(custom.look.palette, imported.look.palette)
@@ -598,7 +598,7 @@ class ThemePackImportTest : ThemePackFixture() {
         val out = ByteArrayOutputStream()
         ThemeFilesManager.exportTheme(custom, out).getOrThrow()
         val pack = opened(out.toByteArray())
-        assertTrue("${pack.staged.theme.styles.size}", pack.staged.theme.styles.size > ThemeReader.MAX_STYLES)
+        assertTrue("${pack.staged.theme.styles.size}", pack.staged.theme.styles.size > SceneConsts.number("theme/reader.rs", "MAX_STYLES"))
         val imported = pack.commit().getOrThrow().single()
         assertEquals(listOf(imported), ThemeFilesManager.listPacks())
         assertEquals(custom.look.palette, imported.look.palette)

@@ -9,9 +9,7 @@ import kotlin.random.Random
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.layout.Row
-import org.fcitx.fcitx5.android.scene.look.RandomLooks
 import org.fcitx.fcitx5.android.scene.look.ThemeLookFile
-import org.fcitx.fcitx5.android.scene.theme.BlankKeys
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,7 +17,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What [SceneFiles] answers where there is no value; the values themselves are SceneSamenessTest's. */
+/** What [SceneFiles] answers where there is no value; the values themselves are [SceneFilesValuesTest]'s. */
 class SceneFilesTest {
     private val look = ThemeLookFile("a", false, RandomLooks.look(Random(1)))
 
@@ -67,7 +65,6 @@ class SceneFilesTest {
     fun aBadFileIsNotAMissingLibrary() {
         for ((name, ask) in questions) assertTrue("$name: ${dump(ask())}", ask() is Answer.Of || name == "themeBlank")
         assertTrue(SceneFiles.layoutRead("").orNull() is Parsed.Failed)
-        assertEquals(BlankKeys.RULE, SceneFiles.blankRule().orNull())
         assertTrue(SceneFiles.lookRaised("{\"name\":\"a\",\"version\":\"9.0\"}").orNull() is LookRaised.UnknownVersion)
         assertSame(LookRaised.NotJson, SceneFiles.lookRaised("{").orNull())
     }

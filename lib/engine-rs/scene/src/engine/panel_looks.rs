@@ -1,4 +1,4 @@
-//! Kotlin `PanelLooks`: what a theme says about the app's panels (clipboard, emoji picker, editing, voice,
+//! What a theme says about the app's panels (clipboard, emoji picker, editing, voice,
 //! handwriting pad), for each platform's panel code.
 use super::bar_look::BarLook;
 use super::window_looks::WindowLooks;

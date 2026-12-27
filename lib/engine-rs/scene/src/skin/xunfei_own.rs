@@ -1,4 +1,4 @@
-//! `XunfeiOwnSkin.kt`: an iFlytek (讯飞) skin made by hand from its published template (《皮肤制作规范》; a `.it` too):
+//! An iFlytek (讯飞) skin made by hand from its published template (《皮肤制作规范》; a `.it` too):
 //! `info.ini` (name, author, `Preview_Image`) and `<width>/style.ini`, `<width>/image.ini`, `<width>/res/`. Styles are
 //! numbered, a key's own as `[<key>,<style>]`: `NM_`, `PS_` `Image` (`[Image<n>]`: `SRC`, `Scale` the band stretched,
 //! left, top, right, bottom) or `Color`. It places no keys: the app's layouts.

@@ -1,4 +1,4 @@
-//! Kotlin PetMachineTest: the pet's states by kind of key and time, each played once and back to idle, asleep after
+//! The pet's states by kind of key and time, each played once and back to idle, asleep after
 //! 30 s, nothing scheduled where nothing moves.
 use youmo_scene::pet::machine::{NONE, PetMachine, frame_of, state_of};
 use youmo_scene::pet::{Align, Name, Pet, PetState, Place, Trigger};

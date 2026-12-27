@@ -1,4 +1,4 @@
-//! Kotlin LayoutCheckTest: one check for the app's import and the layout maker's page, its reports byte for byte.
+//! One check for the app's import and the layout maker's page, its reports byte for byte.
 use std::path::PathBuf;
 use youmo_scene::layout::check::{self, Finding, Report, Sources};
 use youmo_scene::layout::{pack_layouts, reader, table_keys};
@@ -437,8 +437,7 @@ fn the_reports_are_the_snapshots() {
         let r = check::check(t, &s, "0.6.1", None, true);
         assert!(r.errors.iter().chain(&r.warnings).all(|f| check::KEYS.contains(&f.key.as_str())), "{:?}", r.warnings);
     }
-    let committed = test_data("layout-check/reports.txt");
-    assert_eq!(committed, text);
+    youmo_golden::hold_bytes(src().join("commonTest/data/layout-check/reports.txt"), text.as_bytes());
 }
 
 fn warnings(text: &str) -> Vec<String> {
@@ -548,6 +547,7 @@ fn a_themes_board_made_one_of_the_list_is_held_only_to_what_060_refused() {
     }
 }
 
+// @Uat("KB-135")
 #[test]
 fn the_features_table_is_the_readers() {
     let q = qwerty062();
@@ -601,6 +601,7 @@ fn the_features_table_is_the_readers() {
     assert!(!check::features(&nine).contains(&"rows-middle"));
 }
 
+// @Uat("KB-135")
 #[test]
 fn backspace_top_on_a_board_of_its_own_is_told_not_checked_as_on() {
     let nine = own("nine")
@@ -1011,6 +1012,7 @@ fn thirteen_groups() -> String {
         .collect()
 }
 
+// @Uat("ST-188")
 #[test]
 fn what_a_file_writes_held_or_swiped_is_told_once() {
     let q = qwerty();
@@ -1030,6 +1032,7 @@ fn what_a_file_writes_held_or_swiped_is_told_once() {
     assert_eq!(gestures("1"), told(&bare, "gestures"));
 }
 
+// @Uat("ST-188")
 #[test]
 fn a_key_of_the_apps_name_is_the_apps_key_each_told_and_popups_too() {
     let q = qwerty();
@@ -1086,6 +1089,7 @@ fn a_name_given_elsewhere_holds_nothing_unseen_either() {
     }
 }
 
+// @Uat("ST-192")
 #[test]
 fn a_grouped_layout_on_the_twenty_six_keys_is_held_to_the_eighteen_but_told_of_its_own_base() {
     let grouped = own("k18").replace("based-on=\"k18\"", "based-on=\"qwerty\"");
@@ -1245,4 +1249,15 @@ fn scenes_alike_to_the_check_are_drawn_alike() {
         }
     }
     assert!(drawn * 2 < all, "{drawn} of {all}");
+}
+
+#[test]
+fn a_full_width_space_is_a_character_like_another() {
+    for key in [
+        "<key id=\"x\u{3000}2\" label=\"\u{3000}\" send=\"commit:\u{3000}\"/>",
+        "<key id=\"x2\" label=\"\u{3000}\" send=\"commit:\u{3000}\" shortcut=\"own/x\u{3000}2\"/>",
+    ] {
+        let text = qwerty().replacen("</row>", &format!("{key}</row>"), 1);
+        assert!(errors(&text).is_empty(), "{key}: {:?}", errors(&text));
+    }
 }

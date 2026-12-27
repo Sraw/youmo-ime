@@ -1,4 +1,4 @@
-//! Kotlin `Json`: a strict JSON reader for the app's own files (env, look themes), with the line each value starts on
+//! A strict JSON reader for the app's own files (env, look themes), with the line each value starts on
 //! and the same refusals and messages; read in UTF-16 units, as Kotlin counts its limits.
 pub mod env_json;
 

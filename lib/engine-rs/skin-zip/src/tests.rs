@@ -67,6 +67,32 @@ fn a_theme_among_several_flex_files() {
     assert!(e.contains("a.flex") && e.contains("b.flex"));
 }
 
+// @Uat("ST-731")
+#[test]
+fn a_skins_files_are_by_their_kind() {
+    assert_eq!(entries(b"name: x\n", "dl/t.trime.yaml").unwrap().names().collect::<Vec<_>>(), ["t.trime.yaml"]);
+    assert_eq!(reason(entries(&vec![b'#'; limits::MAX_TEXT_BYTES + 1], "big.yaml")), Reason::TooBig);
+    let flex = zip(&[("extension.json", b"{}"), ("stylesheets/a.json", b"{}")]);
+    // a download: a folder with one .flex in it
+    let e = entries(&zip(&[("theme-main/README.md", b"x"), ("theme-main/a.flex", &flex)]), "theme-main.zip").unwrap();
+    assert!(e.contains("stylesheets/a.json"));
+    assert!(
+        entries(&zip(&[("extension.json", b"{}"), ("old/a.flex", &flex)]), "x.flex").unwrap().contains("old/a.flex")
+    );
+}
+
+#[test]
+fn a_zip_of_one_flex_made_by_finder_is_unpacked_like_any_other() {
+    let flex = zip(&[("extension.json", b"{}"), ("stylesheets/a.json", b"{}")]);
+    // neither a second .flex nor an extension of the outer ZIP's own
+    for (mac, bytes) in [("__MACOSX/._ink.flex", &[0, 5, 22, 7][..]), ("._extension.json", &[0])] {
+        assert!(
+            entries(&zip(&[("ink.flex", &flex), (mac, bytes)]), "ink.zip").unwrap().contains("stylesheets/a.json"),
+            "{mac}"
+        );
+    }
+}
+
 #[test]
 fn a_name_leading_out_and_a_bomb_are_refused() {
     for n in ["../a", "a/../../b", "/a", "C:/a", "a\\..\\b"] {

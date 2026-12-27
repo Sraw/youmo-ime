@@ -911,7 +911,7 @@
 - **操作**：打 shi，点 ⌄ 展开候选，看表格下面那一排；点 ˋ；点 **调** 换成 **笔**，点 丿；点 **全**；点 ×；收起再展开；按 ⌫ 到拼音删完，再打 shi 展开。
 - **预期**：底栏从左到右 全、调、ˉ ˊ ˇ ˋ、×，比候选的一行矮一点，横跨整页（右边一列上面）。全、调（和 单、笔）的字比候选的字小（14dp），不撑满键；ˉ ˊ ˇ ˋ 和换 **笔** 后的 一丨丿丶乛 按画出来的样子在键的上下正中，不偏在键的上半截（鸿蒙版、iPhone 版同一套画法）。点 ˋ 编码行成 `shi ˋ`，只留四声的（是、事、市…），这一页留着；换 **笔** 后同一处是 一丨丿丶乛，下次展开还是笔；点 丿 再筛（`shi ˋ丿`）。点 **全** 变 **单**（画成回车键的颜色），只列单字；× 清掉声调和笔画、**单** 还在；收起再展开 **单** 还在；拼音删完再打，又是 **全**。候选区上下拖翻页，点候选上屏，长按弹菜单。
 - **再试**：打 changcheng 点 **单**：只列 chang 的字（长、常、场…）。打 chang 点 ˇ：「长」留着；点 × 再点 ˊ：「长」也留着（单字照所有声调）。打 yinhang 点 ˊ ˊ：「银行」在。打 de 点 ˉ：「的」留着（轻声哪个调都留）。设置 **笔画筛选方式** 选「逐字」，打 zhongguo 点 **笔**、丨 丨：「中国」在。
-- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAndTonesStrokeTonesAloneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）；底栏的字号和居中：场景快照 `expanded-bottom-tones` 和 `LoneMarkInkTest.aLoneToneMarkOrStrokeIsCentredByItsInk`（单个声调符号、笔画按墨迹居中，三个平台共用）。
+- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAndTonesStrokeTonesAloneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）；底栏的字号和居中：场景快照 `expanded-bottom-tones` 和 `a_lone_tone_mark_or_stroke_is_centred_by_its_ink`（单个声调符号、笔画按墨迹居中，三个平台共用）。
 - **设备**：`uat/tools/uat.py` 跑 shi ˋ、单、× 那几步，展开后截底栏的图看字号和声调居中（笔画那一排手工看）。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testFilterBar（四声筛、× 后单只列单字、点照旧选）；`ffi-ios` 的 `the_expanded_page_has_the_bar_under_the_list_and_its_keys`。
 

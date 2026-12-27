@@ -1,5 +1,6 @@
-//! The Kotlin skin tests' conversions (lib/keyboard-scene's SkinCorpus, data/skin-corpus) converted again here: each
-//! result, theme.xml and files and notes, byte for byte the Kotlin one.
+//! The held conversions of skins (lib/keyboard-scene's data/skin-corpus), byte for byte: each case a file of its input,
+//! whose bytes are in blobs/, then `===` and what is made of it, theme.xml and files and notes, or why nothing; parts/
+//! holds the calls of a reader alone, a line each. A new case is a file with its input, recorded.
 #[path = "common/skins.rs"]
 mod skins;
 
@@ -24,7 +25,7 @@ fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonTest/data/skin-corpus")
 }
 
-/// SkinFixtures.Platform: images in the test's own format (`IMG`, width, height, ARGB ints).
+/// Images in the test's own format (`IMG`, width, height, ARGB ints).
 struct Plain {
     max_pixels: i64,
     sealed: bool,
@@ -46,7 +47,7 @@ impl SkinPlatform for Plain {
         Some(self.sources)
     }
 
-    /// SogouFixtures.Sealed: the payload masked.
+    /// The payload masked.
     fn sogou_plain(&self, c: &[u8], max_bytes: i32) -> Result<Option<Vec<u8>>, SkinError> {
         if !self.sealed {
             return Ok(None);
@@ -66,8 +67,8 @@ impl SkinPlatform for Plain {
     }
 }
 
-fn run(case: &str) -> (String, String) {
-    let (input, expected) = case.split_once("\n===\n").unwrap();
+/// The case of [input] with what is made of it now.
+fn run(input: &str) -> String {
     let mut platform = Plain { max_pixels: 0, sealed: false, sources: app_layouts() };
     let mut file = String::new();
     let mut entries = Entries::new();
@@ -95,60 +96,31 @@ fn run(case: &str) -> (String, String) {
         let read = reader::theme(xml, &SystemColors::default(), None, reader::PACK_MAX_STYLES);
         assert!(matches!(&read, Parsed::Ok { .. }), "{xml}\n{read:?}");
     }
-    (expected.to_string(), got)
+    format!("{input}\n===\n{got}")
 }
 
-// @Uat("ST-730", "ST-731", "ST-732", "ST-733")
+// @Uat("ST-730", "ST-731", "ST-732", "ST-733", "ST-101", "ST-204", "ST-208", "ST-214")
 #[test]
-fn every_case_converts_as_kotlin() {
+fn every_case_converts_as_held() {
     count_panics();
     let only = std::env::var("SKIN_CASE").ok();
-    let mut ran = 0;
     let mut names: Vec<PathBuf> = fs::read_dir(corpus())
         .unwrap()
         .map(|e| e.unwrap().path())
         .filter(|p| p.extension().is_some_and(|e| e == "txt"))
         .collect();
     names.sort();
-    let mut failed = Vec::new();
-    for p in &names {
-        let stem = p.file_stem().unwrap().to_string_lossy().to_string();
-        if only.as_ref().is_some_and(|o| *o != stem) {
-            continue;
-        }
-        ran += 1;
-        let (want, got) = run(&fs::read_to_string(p).unwrap());
-        if let Ok(d) = std::env::var("SKIN_DUMP") {
-            fs::write(PathBuf::from(d).join(&stem), &got).unwrap();
-        }
-        if want != got {
-            let diff = want
-                .lines()
-                .zip(got.lines())
-                .position(|(a, b)| a != b)
-                .unwrap_or(want.lines().count().min(got.lines().count()));
-            let w = want.lines().nth(diff).unwrap_or("<end>").chars().take(160).collect::<String>();
-            let g = got.lines().nth(diff).unwrap_or("<end>").chars().take(160).collect::<String>();
-            failed.push(format!("{stem} line {diff}:\n  kotlin {w}\n  rust   {g}"));
-        }
-    }
-    let total = ran;
-    if let Some(o) = &only {
-        assert_eq!(ran, 1, "no case {o}");
-    }
-    if !failed.is_empty() {
-        let shown: Vec<&String> =
-            failed.iter().take(if std::env::var("SKIN_ALL").is_ok() { usize::MAX } else { 12 }).collect();
-        panic!(
-            "{} of {total} differ:\n{}",
-            failed.len(),
-            shown.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n")
-        );
-    }
-    assert!(only.is_some() || total > 500, "{total} cases");
+    names.retain(|p| only.as_ref().is_none_or(|o| p.ends_with(format!("{o}.txt"))));
+    assert!(!names.is_empty(), "no case {only:?}");
+    let texts: Vec<String> = names.iter().map(|p| p.display().to_string()).collect();
+    youmo_golden::each(texts.iter().map(String::as_str), |p| {
+        let case = fs::read_to_string(p).unwrap();
+        youmo_golden::hold_bytes(p, run(case.split_once("\n===\n").expect("its input ends").0).as_bytes());
+    });
+    assert!(only.is_some() || names.len() > 500, "{} cases", names.len());
 }
 
-// SkinCorpus.esc: a field of a part's line
+// a field of a part's line
 fn esc(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -191,7 +163,7 @@ fn strings(l: &[String]) -> String {
     format!("[{}]", l.iter().map(|s| quoted(s)).collect::<Vec<_>>().join(","))
 }
 
-// SkinCorpus.tree of a YAML tree
+// a YAML tree in a part's line
 fn yaml_tree(y: &Y) -> String {
     match y.as_deref() {
         None => "~".into(),
@@ -248,7 +220,7 @@ fn board(f: &[String]) -> SkinBoard {
     SkinBoard { id: f[0].clone(), rows, width: double(&f[1]) }
 }
 
-// a part's result as SkinCorpus.part writes it
+// a part's result, in its line's last fields
 fn part(kind: &str, f: &[String]) -> Vec<String> {
     match kind {
         "yaml" => vec![yaml_tree(&yaml::parse(&f[0]))],
@@ -281,33 +253,21 @@ fn part(kind: &str, f: &[String]) -> Vec<String> {
 }
 
 #[test]
-fn every_part_call_as_kotlin() {
+fn every_part_call_as_held() {
     count_panics();
-    let mut failed = Vec::new();
     let mut total = 0;
     for kind in ["yaml", "json", "compose", "layout"] {
-        let text = fs::read_to_string(corpus().join("parts").join(format!("{kind}.txt"))).unwrap();
-        for (n, line) in text.lines().enumerate() {
+        let path = corpus().join("parts").join(format!("{kind}.txt"));
+        // how many of the line's fields are its input, those, then what is made of them
+        youmo_golden::hold_lines(&path, &path, |line| {
             total += 1;
             let f: Vec<&str> = line.split('\t').collect();
             let count: usize = f[0].parse().unwrap();
             let input: Vec<String> = f[1..=count].iter().map(|x| unesc(x)).collect();
-            let got =
-                f[..=count].iter().map(|x| x.to_string()).chain(part(kind, &input)).collect::<Vec<_>>().join("\t");
-            if got != line {
-                let at = got.chars().zip(line.chars()).take_while(|(a, b)| a == b).count();
-                let cut = |s: &str| s.chars().skip(at.saturating_sub(40)).take(120).collect::<String>();
-                failed.push(format!("{kind}.txt line {}:\n  kotlin {}\n  rust   {}", n + 1, cut(line), cut(&got)));
-            }
-        }
+            let made = part(kind, &input);
+            f[..=count].iter().copied().chain(made.iter().map(String::as_str)).collect::<Vec<_>>().join("\t")
+        });
     }
-    let shown = failed.iter().take(if std::env::var("SKIN_ALL").is_ok() { usize::MAX } else { 12 });
-    assert!(
-        failed.is_empty(),
-        "{} of {total} differ:\n{}",
-        failed.len(),
-        shown.cloned().collect::<Vec<_>>().join("\n")
-    );
     assert!(total > 3000, "{total} calls");
 }
 

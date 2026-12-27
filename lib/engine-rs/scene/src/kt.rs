@@ -166,7 +166,6 @@ pub fn same(a: f64, b: f64) -> bool {
     (a.is_nan() && b.is_nan()) || a.to_bits() == b.to_bits()
 }
 
-/// Kotlin `coerceAtLeast`.
 pub fn at_least(v: f64, least: f64) -> f64 {
     if v < least { least } else { v }
 }

@@ -1,4 +1,4 @@
-//! `SkinIcons.kt`: a skin's icons as the app's: their names, whether they are one colour, how their pressed one differs.
+//! A skin's icons as the app's: their names, whether they are one colour, how their pressed one differs.
 
 use super::look::SkinIcon;
 use super::pixels::{Pixels, PxBox, alpha, argb_of};

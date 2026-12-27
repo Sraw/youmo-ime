@@ -1,6 +1,5 @@
-//! youmo-ime's keyboard drawing engine in Rust: a port of `lib/keyboard-scene` (Kotlin Multiplatform), item for item, so
-//! Android, HarmonyOS, iOS and the web draw one `Scene` from one layout and one theme.
-//! Every item names the Kotlin one it ports; `SceneText` comes out byte for byte as the Kotlin one's.
+//! youmo-ime's keyboard drawing engine in Rust: Android, HarmonyOS, iOS and the web draw one
+//! `Scene` from one layout and one theme. Written first in Kotlin, whose rounding and text rules it keeps ([kt]).
 pub mod built_in;
 pub mod canvas;
 pub mod categories;

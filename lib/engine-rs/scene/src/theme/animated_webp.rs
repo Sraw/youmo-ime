@@ -1,4 +1,4 @@
-//! Kotlin `AnimatedWebp` and `ThemeAssetLimits.animated`: whether a theme's animated picture plays, by its header read
+//! Whether a theme's animated picture plays, by its header read
 //! chunk head by chunk head, no frame decoded.
 use std::io::{Read, Seek, SeekFrom};
 
@@ -94,7 +94,7 @@ fn le(b: &[u8]) -> u32 {
     b.iter().rev().fold(0, |n, b| n << 8 | *b as u32)
 }
 
-/// Kotlin `PictureWindow.seeThroughDarken`: over a playing picture shown at `board` % a key is see-through, darkened so
+/// Over a playing picture shown at `board` % a key is see-through, darkened so
 /// much (%) to show it at `brightness`; darkened only.
 pub fn darken(board: f64, brightness: f64) -> f64 {
     if board <= 0.0 || brightness >= board { 0.0 } else { 100.0 - brightness * 100.0 / board }
@@ -133,7 +133,6 @@ mod tests {
         assert_eq!(of(sample(10, 720, &[50; 300], 0)).map(|h| (h.delays.len(), h.plays)), Some((300, 0)));
     }
 
-    // Kotlin ThemeAssetLimitsTest's
     #[test]
     fn past_a_limit_or_no_animated_webp_is_drawn_still() {
         assert_eq!(of(sample(721, 10, &[50], 0)), None, "side");

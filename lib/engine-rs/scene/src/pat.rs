@@ -1,5 +1,5 @@
-//! The few patterns the Kotlin readers wrote as regexes, by hand: whole-string matches as `Regex.matches`, no
-//! dependency (the engine's crates have none), each named for the Kotlin pattern it stands for.
+//! The readers' few patterns, by hand: whole-string matches, no dependency (the engine's crates have none), each named
+//! for the regex it stands for.
 
 /// `[0-9]{lo,hi}`.
 pub fn digits(s: &str, lo: usize, hi: usize) -> bool {

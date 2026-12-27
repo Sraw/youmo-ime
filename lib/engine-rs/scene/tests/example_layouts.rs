@@ -1,8 +1,8 @@
-//! Kotlin layout/ExampleLayoutsTest and GroupsTest: the layout maker's examples, each checked clean and drawn as the app
+//! The layout maker's examples, each checked clean and drawn as the app
 //! draws a layout of the user's; a grouped keyboard's letters.
 mod common;
 use common::forms::{self, fragments};
-use common::{material_light, ok, src, test_data};
+use common::{hold_data, material_light, ok, src, test_data};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
 use youmo_scene::engine::scene_builder::SceneBuilder;
@@ -45,6 +45,7 @@ fn strs(s: &[&str]) -> Vec<String> {
     s.iter().map(|s| s.to_string()).collect()
 }
 
+// @Uat("ST-177", "ST-178", "ST-179")
 #[test]
 fn each_checks_clean_where_it_says_it_is_used() {
     let used = [
@@ -109,20 +110,17 @@ fn shots() -> Vec<(String, Option<String>)> {
     out
 }
 
+// @Uat("ST-177", "ST-178", "ST-179")
 #[test]
 fn each_drawn_in_every_form_as_held() {
-    let shots: Vec<(String, String)> = shots().into_iter().filter_map(|(n, t)| t.map(|t| (n, t))).collect();
-    let failed: Vec<String> = shots
-        .iter()
-        .filter(|(name, text)| test_data(&format!("example-layouts/{name}.txt")) != *text)
-        .map(|(name, _)| format!("example-layouts/{name}.txt differs"))
-        .collect();
-    assert!(failed.is_empty(), "{failed:?}");
-    let mut written: Vec<String> = shots.iter().map(|(n, _)| format!("{n}.txt")).collect();
+    let shots = shots().into_iter().filter_map(|(n, t)| Some((format!("example-layouts/{n}.txt"), t?)));
+    let shots: Vec<(String, String)> = shots.collect();
+    hold_data(&shots);
+    let mut written: Vec<String> = shots.iter().map(|(n, _)| n.clone()).collect();
     written.sort();
     let mut held: Vec<String> = std::fs::read_dir(src().join("commonTest/data/example-layouts"))
         .unwrap()
-        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .map(|e| format!("example-layouts/{}", e.unwrap().file_name().to_string_lossy()))
         .collect();
     held.sort();
     assert_eq!(written, held, "a snapshot no shot writes");

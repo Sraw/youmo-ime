@@ -1,4 +1,4 @@
-//! Kotlin `LayoutCheck` (with its file's `Sight`, `heldData`, `hiddenNames`, `appKeys`): whether a `.layout` may be
+//! Whether a `.layout` may be
 //! imported or saved, one check shared by the app and the layout maker; not strict (a pack's converted layout), only what
 //! the old app refused is an error.
 use super::key_data::{self, Mode};
@@ -78,7 +78,7 @@ impl Report {
     }
 }
 
-/// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
+/// Every [Finding] key: the app's strings and the page's table must word each (layout_check.rs holds it).
 pub const KEYS: [&str; 43] = [
     // errors
     "read",
@@ -397,7 +397,7 @@ pub(crate) fn digit_ids(c: &[&Cell]) -> Vec<String> {
     out
 }
 
-/// Kotlin's `DIGIT.matches`: one of 0 to 9.
+/// One of 0 to 9.
 pub(crate) fn is_digit(s: &str) -> bool {
     s.len() == 1 && s.as_bytes()[0].is_ascii_digit()
 }

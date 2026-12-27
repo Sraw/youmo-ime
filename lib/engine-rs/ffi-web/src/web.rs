@@ -727,7 +727,7 @@ fn blanks(theme: &Rc<Theme>, files: OMap<String, String>) -> String {
     json::texts(found.iter().map(|b| if *b == blank_keys::Blank::too_many() { "*".into() } else { b.to_string() }))
 }
 
-/// The marks a layout draws with no user setting, firsts shown as `punctuation` maps them: EnvJson's `marks`.
+/// The marks a layout draws with no user setting, firsts shown as `punctuation` maps them: env_json's `marks`.
 fn marks(l: &LayoutRead, punctuation: &OMap<String, String>) -> String {
     let nodes = if l.own {
         default_marks::own_nodes(&l.layout, &l.fragments, l.layout.based_on.as_deref(), &app_board)

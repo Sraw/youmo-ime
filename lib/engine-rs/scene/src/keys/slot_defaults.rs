@@ -1,4 +1,4 @@
-//! Kotlin `SlotDefaults`: every key's two swipe slots as built in.
+//! Every key's two swipe slots as built in.
 use super::{KeyId, STANDARD_NINE};
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -726,27 +726,28 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
   assert.deepEqual(lacks(nine), []);
   assert.deepEqual(lacks(nine.replace('kind="nine-side"', 'kind="symbol-grid"')), [['nine-side']]);
   assert.deepEqual(lacks(nine.replace('role="backspace"', '')), [['backspace']]);
-  // each why the Kotlin gives, read from it: one added there and not here comes out in English
-  const kotlin = (f) => readFileSync(join(here, '..', '..', '..', 'lib', 'keyboard-scene', 'src', 'commonMain', 'kotlin', 'org', 'fcitx', 'fcitx5', 'android', 'scene', 'layout', f), 'utf8');
-  const fun = (text, file, name) => {
-    const m = new RegExp('fun ' + name + '\\([\\s\\S]*?\\n    }\\n').exec(text);
-    assert.ok(m, file + ': no fun ' + name + '( closed by a "    }" line');
+  // each why the engine gives, read from its source: one added there and not here comes out in English
+  const rust = (f) => readFileSync(join(here, '..', '..', '..', 'lib', 'engine-rs', 'scene', 'src', 'layout', ...f.split('/')), 'utf8');
+  const fun = (file, name) => {
+    const m = new RegExp('\nfn ' + name + '\\([\\s\\S]*?\n}\n').exec(rust(file).replace(/^pub /gm, ''));
+    assert.ok(m, file + ': no fn ' + name + '( closed by a "}" line');
     return m[0];
   };
-  const literal = '"((?:\\$\\{[^}]*\\}|[^"\\\\]|\\\\.)*)"';
-  const pack = kotlin('PackLayouts.kt');
-  const found = (what, list, least) => {
+  const found = (what, text, before, least) => {
+    const list = [...text.matchAll(new RegExp(before + '"((?:[^"\\\\]|\\\\.)*)"', 'g'))].map((m) => m[1]);
     assert.ok(new Set(list).size >= least, what + ': ' + new Set(list).size + ' whys read, fewer than its ' + least + ': ' + list.join(' | '));
     return list;
   };
   // the floors are each one's current distinct whys (one fewer means the pattern no longer finds one)
+  const some = 'Some\\(format!\\(';
   const whys = new Set([
-    ...found('PackLayouts Converted.Not', [...pack.matchAll(new RegExp('Converted\\.Not\\(' + literal, 'g'))].map((m) => m[1]), 6),
-    ...found('PackLayouts.judge', [...fun(pack, 'PackLayouts.kt', 'judge').matchAll(new RegExp('return ' + literal, 'g'))].map((m) => m[1]), 3),
-    ...found('LayoutCheck.kept', [...fun(kotlin('LayoutCheck.kt'), 'LayoutCheck.kt', 'kept').matchAll(new RegExp('return ' + literal, 'g'))].map((m) => m[1].replace('$it', '[$it]')), 2),
+    ...found('convert', fun('pack_layouts.rs', 'convert'), '(?:not\\(|Converted::Not\\(format!\\()', 6),
+    ...found('judge', fun('pack_layouts.rs', 'judge'), some, 4),
+    ...found('refused', fun('pack_layouts.rs', 'refused'), some, 1),
+    ...found('kept', fun('check/mod.rs', 'kept'), some, 2).map((w) => w.replace(/\{\w+\}/, '[$&]')),
   ]);
   for (const w of whys) {
-    const said = LM.refusal(w.replace(/\$\{[^}]*\}|\$\w+/g, 'k18'));
+    const said = LM.refusal(w.replace(/\{[^}]*\}/g, 'k18'));
     assert.doesNotMatch(said.replaceAll('k18', '').replaceAll('App', '').replace(/[a-z-]+=/g, ''), /[A-Za-z]{3,}/, w);
   }
   assert.deepEqual(LM.saveCheck(E, boards[0].text, FORMAT.version, theme).errors, []);

@@ -1,4 +1,4 @@
-//! What the skins' tests and examples/sameness.rs share: a conversion told as Kotlin's SkinCorpus tells it.
+//! What the skins' tests share: a conversion told as skin-corpus/ holds it.
 #![allow(dead_code)]
 use std::fs;
 use std::path::Path;
@@ -26,7 +26,7 @@ pub fn picture(b: &[u8]) -> Option<Pixels> {
     Some(Pixels::with(w, h, (0..size as usize).map(|i| be32(b, 8 + 4 * i)).collect()))
 }
 
-// the app's layouts and fragments, as SkinFixtures.appLayouts reads them
+// the app's layouts and fragments
 pub fn app_layouts() -> &'static Sources {
     thread_local! {
         static SOURCES: &'static Sources = {
@@ -54,7 +54,6 @@ fn text(out: &mut String, head: &str, t: &str) {
     out.push_str(&format!("{head}\t{}\n{t}\n", t.len()));
 }
 
-/// SkinCorpus.result.
 fn result(c: &SkinConversion) -> String {
     let mut out = format!("name\t{}\n", c.name);
     for (k, v) in &c.notes.0 {
@@ -170,7 +169,7 @@ pub fn case(stem: &str) -> (Entries, String) {
     (entries, file)
 }
 
-/// SkinFixtures.Platform: pictures in the corpus's own format, the app's layouts.
+/// Pictures in the corpus's own format, the app's layouts.
 pub struct Fixtures;
 
 impl SkinPlatform for Fixtures {

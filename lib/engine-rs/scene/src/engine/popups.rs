@@ -1,4 +1,4 @@
-//! Kotlin `Popups` / `PopupBuilder` (in part: what the board's scene needs of it).
+//! Popups.
 use crate::kt::round_int;
 use crate::scene::{Op, TextOp};
 use crate::theme::colors::Argb;
@@ -131,7 +131,7 @@ use crate::theme::values::{BUBBLE, Value};
 /// width and the padding (px), as the last measures them.
 pub type FitWords = fn(&str, f64, f64, f64, f64, &mut dyn FnMut(&str, f64) -> f64) -> (String, f64);
 
-/// Kotlin `PopupBuilder`: a key's preview, its long press's keys and a menu, each its own scene.
+/// A key's preview, its long press's keys and a menu, each its own scene.
 pub struct PopupBuilder<'a> {
     pub theme: &'a Theme,
     pub env: &'a Env,

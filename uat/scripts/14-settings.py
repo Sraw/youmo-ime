@@ -1071,8 +1071,8 @@ def st350(d):
     return f"拼音 g {pinyin['g']}，英文 g {english['g']}、f {english['f']}"
 
 
-case("ST-265", needs="manual:uat/fixtures/theme-state-after 打包导入看确认框里的 min-app 提醒和符号面板的颜色，再在主题制作网页存一次；规则由 ThemeMinAppTest 和 node --test 查")(lambda d: None)
-case("ST-266", needs="manual:uat/fixtures/theme-three-stops 打包导入，截图看渐变的三个色标和导航栏颜色，和制作页预览比；画法由 WindowThemeTest、GeometryGuardsTest 查")(lambda d: None)
+case("ST-265", needs="manual:uat/fixtures/theme-state-after 打包导入看确认框里的 min-app 提醒和符号面板的颜色，再在主题制作网页存一次；规则由 theme_min_app.rs 和 node --test 查")(lambda d: None)
+case("ST-266", needs="manual:uat/fixtures/theme-three-stops 打包导入，截图看渐变的三个色标和导航栏颜色，和制作页预览比；画法由 WindowThemeTest、geometry_guards.rs 查")(lambda d: None)
 case("ST-57", needs="manual:分屏下主题页预览和键盘同时要毛玻璃图")(lambda d: None)
 case("ST-58", needs="manual:要一个平铺大圆角主题文件（从 from-app.theme 改出来，见用例），键角、边框、间距、候选栏要人眼看")(lambda d: None)
 
@@ -1450,10 +1450,10 @@ case("ST-84", needs="manual:要从 from-app.theme 改出 monokai.theme；规则�
 case("ST-85", needs="release:要打 v0.6.0-beta1 标签构建的包；发测试版时跑，规则由 ThemePackMinAppTest 查")(lambda d: None)
 case("ST-86", needs="manual:要听各类键的声音、看 logcat 的 theme sound；包用 push_icons_pack(d, sounds=True)")(lambda d: None)
 case("ST-87", needs="manual:要听系统按键音和主题声音的区别；规则由 youmo-board 的 key_sound 测试查")(lambda d: None)
-case("ST-88", needs="manual:要逐个打 bad/ 里坏声音的主题包导入；规则由 SoundFileTest 查")(lambda d: None)
+case("ST-88", needs="manual:要逐个打 bad/ 里坏声音的主题包导入；规则由 sound_file.rs 查")(lambda d: None)
 case("ST-94", needs="manual:要自己打一个 height=\"15%\" 的主题包导入；规则由 keyboard-scene 的主题读取查")(lambda d: None)
 case("ST-89", needs="manual:要在 youmo29（API 29）和 API 34+ 上各走一遍，看 logcat 的 theme sound … status=0、真机上听")(lambda d: None)
-case("ST-91", needs="manual:要逐个打 bad/ 里坏文件的主题包导入；规则由 SoundFileTest、SvgSubsetTest、ThemePackImportTest 查")(lambda d: None)
+case("ST-91", needs="manual:要逐个打 bad/ 里坏文件的主题包导入；规则由 sound_file.rs、svg_subset.rs、ThemePackImportTest 查")(lambda d: None)
 case("ST-92", needs="manual:主题制作网页；在电脑浏览器上手工跑（图标预览、按键音试听）")(lambda d: None)
 case("ST-93", needs="manual:主题制作网页；在电脑浏览器上手工跑（选动画 WebP 做背景，导入 App 看）")(lambda d: None)
 
@@ -3130,7 +3130,7 @@ def st164(d):
 
 case("ST-192", needs="jvm:CustomKeyboardTest.oneBasedOnABoardOfAnotherFamilyFallsBackToItsOwnFamilys、"
                      "LayoutListFragmentTest.aCardBasedOnAnotherFamilysBoardIsPreviewedAsTheKeyboardDrawsIt、"
-                     "LayoutCheckTest.aGroupedLayoutOnTheTwentySixKeysIsHeldToTheEighteenButToldOfItsOwnBase")(lambda d: None)
+                     "youmo-scene 的 a_grouped_layout_on_the_twenty_six_keys_is_held_to_the_eighteen_but_told_of_its_own_base")(lambda d: None)
 
 
 

@@ -1,4 +1,4 @@
-//! Kotlin rules/WideSideTest: the large screen's class, and what sits beside a docked narrow keyboard.
+//! The large screen's class, and what sits beside a docked narrow keyboard.
 use youmo_scene::rules::screen_shape::{Caps, ScreenClass, large_short_side, screen_class};
 use youmo_scene::rules::split_keyboard::{self as split, Area, AreaKind, Dock, Placement, Wide, WideSide};
 

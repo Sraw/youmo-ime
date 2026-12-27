@@ -299,7 +299,7 @@
   - 小锁的颜色是主题的 `key:locked badge`（[主题格式](../docs/theme-format.md) 的部位 `badge`、状态 `:locked`），默认主题是强调色；主题把它写成别的颜色时小锁跟着变（默认是强调色只在 JVM 上查；改了色的主题在网页主题制作里做一个、锁上看一次）。
   - （只在 JVM 上查）0.6.3 以前自己导入的数字键盘布局，返回旁边带单独的锁键（`role="lock"`）：点锁键照样锁上，锁键图标换成锁上的、读屏读「解锁」，再点解开。
   - （只在 JVM 上查）自己的数字键盘布局里 返回 右上角已有角标（比如上滑的快捷图标）时，小锁画在左上角；两个上角都有角标时锁画在左上角，那个角标不画。
-- **JVM**：`StickyNumbersUatTest.theLockKeepsThroughHidingAndLetterFields`（长按返回锁上、不回字母）、`.held返回IsSaidAndShown`、`CustomPanelTest.aNumberLayoutsOwnLockKeyStillLocks`（自己布局里单独的锁键：点了锁上，图标换成锁上的，读「解锁」）；keyboard-scene `NumberPadsTest.locked返回WearsALockInItsCorner`（锁着时返回在 `:locked` 状态，右上角一把小锁，字不挪）、`.theAppsLookTintsTheLockTheAccent`（默认主题小锁是强调色）、`.theLockTakesTheTopCornerLeftFree`（右上角有角标时锁在左上角，两角都有时盖掉左上角那个；这三条不在 `uat.py jvm` 的结果里）；设备上跑。
+- **JVM**：`StickyNumbersUatTest.theLockKeepsThroughHidingAndLetterFields`（长按返回锁上、不回字母）、`.held返回IsSaidAndShown`、`CustomPanelTest.aNumberLayoutsOwnLockKeyStillLocks`（自己布局里单独的锁键：点了锁上，图标换成锁上的，读「解锁」）；Rust `locked_返回_wears_a_lock_in_its_corner`（锁着时返回在 `:locked` 状态，右上角一把小锁，字不挪）、`the_default_look_tints_a_locked_number_pads_lock_the_accent`（默认主题小锁是强调色）、`the_lock_takes_the_top_corner_left_free`（右上角有角标时锁在左上角，两角都有时盖掉左上角那个）；设备上跑。
 - **iOS**：`StickyPadHarnessTests`：第 1、2、3、5、6 步，经过密码框以后，从数字键盘打开符号面板点一个再回来、同一网页里换到邮箱框、切输入法、布局自带的锁键、收起键盘以后再换 App；拉下控制中心时键盘被系统放掉、换了新的一块也还锁着；第 10 步的控制中心 XCUITest testTheLockedNumbersThroughControlCentre（键盘开着、收起后各一次，再点没用过的框）；第 7–9 步手工（iPhone 不告诉键盘是哪个 App：离开过 App 以后，用过的那个框还锁着，点到别的框解开）。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.theNumberPadStaysAcrossFieldsAndItsLockThroughHiding`（第 1–3、5–7 步：锁上、收起再点框、邮箱框、解锁、换应用）。转屏、回桌面、最近任务、通知栏和小锁的样子没有测试，手工看。
 

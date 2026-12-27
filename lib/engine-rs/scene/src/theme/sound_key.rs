@@ -1,4 +1,4 @@
-//! Kotlin `SoundKey`: the classes of key a theme's `<sound key=…>` gives a sound to.
+//! The classes of key a theme's `<sound key=…>` gives a sound to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum SoundKey {
     Letter,

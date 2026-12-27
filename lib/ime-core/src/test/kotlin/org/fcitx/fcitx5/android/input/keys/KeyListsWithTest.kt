@@ -5,9 +5,10 @@
 package org.fcitx.fcitx5.android.input.keys
 
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.scene.keys.DefaultList
+import org.fcitx.fcitx5.android.scene.keys.Item
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
-import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -16,9 +17,8 @@ class KeyListsWithTest {
     private val q = KeyId("full/q")
     private val one = KeyId("t9/1")
     private val two = KeyId("t9/2")
-    private val nine = KeyboardVariant(KeyboardVariant.Form.Nine)
-    private val pinyinOne = KeyDefaults.nine('1', nine)
-    private val pinyinTwo = KeyDefaults.nine('2', nine)
+    private val pinyinOne = listOf("，", "。", "1").map(::Item).let { DefaultList(it, emptyList(), it.first()) }
+    private val pinyinTwo = KeyDefaults.grouped("abc", "2")
 
     // compared by the first resolved, not as stored: a key's default stores `:2` or `!`, never `*`
     @Test
@@ -26,7 +26,7 @@ class KeyListsWithTest {
         val d = KeyDefaults.preset("q")
         val texts = pinyinTwo.items.map { it.text }
         val group = KeyId("zy9/1")
-        val zhuyin = KeyDefaults.zhuyinGroup("ㄅㄉㄚ")!!
+        val zhuyin = DefaultList(listOf("ㄅ", "ㄉ", "ㄚ", "@").map(::Item), emptyList(), null)
         assertRows(
             "q's default" to { assertNull(KeyLists.Empty.with(q, UserList(false, listOf("1", "Q")), d)[q]) },
             "q's default reordered: kept" to {

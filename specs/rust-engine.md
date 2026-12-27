@@ -19,7 +19,7 @@ What stays on each platform:
   loads; their results reach the engine as a payload. The microphone, silero and the polish tagger too, run by each
   platform's executor of `youmo-voice`'s ops, and the UI's state (`VoiceCardStatus`, `VoiceTap` and the rest).
 - **In Kotlin on Android, though the crates have it too**: `input/`'s gestures and key policy where no door
-  carries them, `lib/keyboard-scene` for checking layouts and themes (`scene` draws and converts skins),
+  carries them, `lib/keyboard-scene`'s cascade for the app's own views, its keys' names and default lists and the pet's machine,
   `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
   files. ime-core's `engine/` and `host/` hold only the plain values that pass through the doors, and these.
 - **HarmonyOS's voice** asks for QoS `USER_INTERACTIVE` (`VoiceBusy`, `voice_user_waits`) on the talk's and the
@@ -650,7 +650,7 @@ function itself 7–300 ns.
   `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their
   scenes (engine-binding's `RustScenes`; `RustPopups` the popups'; `RustScenesTest`): a theme and a layout handed over once each, the theme as its file's text (`Theme.source`), and read on
   the building thread (a pack's theme with its directory, for the paths `ThemePackFiles.drawn` gives its files;
-  a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts; one the platform drops on that thread goes at once, a theme drawn being about 1 MB. Android's are dropped by the cleaner, on another, where they stay till later ones push them out), the env as `EnvJson` (the last one read kept too, by its whole text and whether a pack is drawn: every key's bubble asks of the board's), text sizes told in
+  a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts; one the platform drops on that thread goes at once, a theme drawn being about 1 MB. Android's are dropped by the cleaner, on another, where they stay till later ones push them out), the env as json (`json/env_json.rs`; the last one read kept too, by its whole text and whether a pack is drawn: every key's bubble asks of the board's), text sizes told in
   batches: a build that met a text `SceneMeasurer` does not know answers the ones it lacked, which Kotlin measures and
   tells before building again (two builds on a new measurer for most boards, ten for the split emoji panel, one
   after; no callback, whose JNA vtable is one class loader's), the `Scene` answered as bytes `SceneBytes` reads into
@@ -845,14 +845,14 @@ function itself 7–300 ns.
 - `ffi-web` (`youmo-engine-web`): the Scene for the theme maker's page as a wasm module (specs/testing.md, the engine in
   the page), `skins.rs` its skins' and 3.0 themes' questions. It turns on `youmo-scene`'s `sealed-skins` (Sogou's key),
   so no other crate may depend on it; `ffi` has the feature too, off by default, for Android's builds alone.
-- `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
-  `SceneText` byte for byte as Kotlin's on the snapshots.
+- `scene` (`youmo-scene`): the keyboard's drawing engine: layouts, themes and skins read, checked, written and drawn, for every platform;
+  `SceneText` is its snapshots' words.
   A layout's check (`layout/check/scenes.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
   show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
   the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
   (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).
-  - `look/`: a theme 3.0 (the json before theme.xml), Android's; the page's is still
-    Kotlin's. `reader` reads its json strictly (`ThemeLookReader`), `writer` writes it (`write` as `ThemeLookWriter`,
+  - `look/`: a theme 3.0 (the json before theme.xml), Android's and the page's.
+    `reader` reads its json strictly, `writer` writes it (`write` as the page's file has it,
     `saved` as Android's file has it, which differs only in how control characters are escaped), `theme` makes it a theme 4.0
     (`LookTheme`), `older` reads a file as Android does (kotlinx's looser JSON, 1.0–2.1
     brought to 3.0) and says why not in four kinds, no sentence. Names stay UTF-16 until written: JSON can name half a

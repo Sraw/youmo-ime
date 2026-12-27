@@ -1,4 +1,4 @@
-//! `BaiduNames.kt`: Baidu's names for keys, shared by its classic skins (a key's `CENTER=` action) and `.bda`
+//! Baidu's names for keys, shared by its classic skins (a key's `CENTER=` action) and `.bda`
 //! (`KEY_<action>[_S<state>][_<variant>]`): a letter, a punctuation mark, or a function code `F<n>`.
 
 use super::look::SkinAction;

@@ -14,7 +14,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRestore
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkip
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupWhy
-import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,9 +58,6 @@ class RestoreTextsTest {
     fun theLayoutsLeftOutComeFirstByName() = assertRows(
         "none" to { assertEquals("", RestoreTexts.layoutsLeft(ctx, emptyList())) },
         "two" to { assertEquals("没有恢复的布局：我的、k18\n", RestoreTexts.layoutsLeft(ctx, listOf("我的", "k18"))) },
-        "without the engine" to {
-            withoutLibrary { assertEquals("输入引擎没能加载，这里现在用不了\n没有恢复的布局：k18\n", RestoreTexts.layoutsLeft(ctx, listOf("k18"))) }
-        },
     )
 
     // a theme setting's theme is told of itself

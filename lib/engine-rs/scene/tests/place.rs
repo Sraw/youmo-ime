@@ -1,4 +1,4 @@
-//! Kotlin PlaceTest: where each key of a board goes, and what it takes of the touches.
+//! Where each key of a board goes, and what it takes of the touches.
 mod common;
 use common::*;
 use youmo_scene::engine::env::Env;

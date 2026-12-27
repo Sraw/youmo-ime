@@ -27,7 +27,7 @@ pub(crate) fn panicked(payload: &(dyn std::any::Any + Send)) -> (String, String)
     crate::error::caught(payload)
 }
 
-/// A theme as its file's text (ThemeWriter's), the version drawn and the system's colours its `system()` takes; [files_in]
+/// A theme as its file's text (the writer's), the version drawn and the system's colours its `system()` takes; [files_in]
 /// a pack's directory, its files named by their paths there (a path is not a name a theme file may give).
 #[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct SceneTheme(ThemeText);
@@ -202,7 +202,7 @@ fn door(call: impl FnOnce(wire::Panicked<'_>) -> Vec<u8>) -> Vec<u8> {
     out
 }
 
-/// Kotlin `SceneBuilder(theme, env, measurer, cascades = …).build(layout, fragments)`: [env] as EnvJson's; the
+/// [env] as env_json reads it; the
 /// scene's bytes (SceneBytes), the problems that refused it, or the texts [measurer] is to be told first.
 #[cfg_attr(feature = "binding", uniffi::export)]
 pub fn scene_build(
@@ -221,7 +221,7 @@ pub struct PopupCell {
     pub icon: Option<String>,
 }
 
-/// What Kotlin `SceneBuilder`'s popup methods are asked, each answered as its own value (wire's `PopupAsk`).
+/// What the popup methods are asked, each answered as its own value (wire's `PopupAsk`).
 #[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum PopupAsk {
     Preview { text: String, key_width: f64, size: Option<f64> },
@@ -239,7 +239,7 @@ fn menu_cells(cells: Vec<PopupCell>) -> Vec<MenuCell> {
     cells.into_iter().map(|c| MenuCell { label: c.label, icon: c.icon }).collect()
 }
 
-/// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [scene_build] answers.
+/// The popup methods, as [scene_build] answers.
 #[cfg_attr(feature = "binding", uniffi::export)]
 pub fn scene_popup(theme: Arc<SceneTheme>, env: String, measurer: Arc<SceneMeasurer>, ask: PopupAsk) -> Vec<u8> {
     let ask = match ask {

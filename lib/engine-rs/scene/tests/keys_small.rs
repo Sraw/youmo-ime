@@ -1,4 +1,4 @@
-//! Kotlin keys/KeyIdTest, SlotDefaultsTest and ScrollListsTest.
+//! Key id, slot defaults, scroll lists.
 use youmo_scene::keys::KeyId;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists::{self, Shown, Typed};

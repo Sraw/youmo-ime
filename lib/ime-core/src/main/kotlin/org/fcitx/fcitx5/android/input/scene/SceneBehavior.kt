@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.input.scene
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 
-/** A layout action (LayoutReader's ACTION_PATTERNS) as what it does; [Placeholder]s map by the keyboard's own table. */
+/** A layout action (the layout reader's action patterns) as what it does; [Placeholder]s map by the keyboard's own table. */
 sealed interface SceneAction {
     data class Key(val text: String) : SceneAction
 

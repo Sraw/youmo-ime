@@ -986,7 +986,7 @@
   /** What the page says once it filled min-app= in. */
   const minAppNotice = (version) => '用到了 ' + version + ' 的写法，已把最低版本设为 ' + version;
 
-  // ---- another input method's skin, converted by the engine (SkinConverter), its files decoded here ----
+  // ---- another input method's skin, converted by the engine, its files decoded here ----
 
   /** ThemeFileName.SKIN_EXTENSIONS: what is opened as another input method's skin. */
   const SKIN_EXTENSIONS = ['bds', 'bdi', 'bda', 'ssf', 'it', 'flex', 'yaml', 'yml', 'zip', 'qisx', 'cskin', 'hskin', 'sxi', 'apk', 'pack'];
@@ -1106,7 +1106,7 @@
     return s && s[0] > 0 && s[1] > 0 ? s : null;
   }
 
-  // SkinConverter.open's container: the one file, or the one .ssf, where it is Sogou's
+  // the converter's container: the one file, or the one .ssf, where it is Sogou's
   function containerOf(entries) {
     const own = entries.filter((e) => !macFile(e.name));
     const ssf = own.filter((e) => e.name.toLowerCase().endsWith('.ssf'));

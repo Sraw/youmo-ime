@@ -9,7 +9,8 @@ compiled is not done.
 | Layer | Where | Run | For |
 |---|---|---|---|
 | ime-core unit tests | `lib/ime-core/src/test` | `./gradlew :lib:ime-core:check` (tests + animal-sniffer + Kover floors) | every decision Kotlin still makes; milliseconds each |
-| Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (on the JVM; animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
+| Drawing engine tests | `lib/engine-rs/scene/tests` | `cargo test -p youmo-scene` | parsing, cascade, placement, hit, marks, layouts' and themes' checks, skins; scene snapshots in `lib/keyboard-scene/src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; the layout maker's examples in block only), the texts written (`data/writer`, `data/look-theme`) and the skins' corpus, written by `PARITY_RECORD=1 cargo test -p youmo-scene` and compared otherwise |
+| The app's values of it | `lib/keyboard-scene/src/{commonTest,jvmTest}` | `./gradlew :lib:keyboard-scene:check` (animal-sniffer, Kover floors 90/60) | the cascade asked by the app's own views, names and default lists, the pet's machine; layouts, themes and scenes read by the Rust engine through `TestScenes` (engine-binding's test fixtures) |
 | App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `TinyEngine`, is the same) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*TextSceneWiringTest' --tests '*NineSceneGesturesTest'` |
 | App JVM tests at minSdk | `app/src/test` | `./gradlew :app:testDebugUnitTestAt29` | the same tests at SDK 29, Android 10, which must keep working (below) |
 | Engine UAT replay (counted as shared by the three platforms) | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx); each class has the `UserFileErrors` rule, by which an error of the user's files fails the case that made it |
@@ -542,8 +543,8 @@ the Pages workflow run it) loads `src/lib.js` as the page runs it and holds it t
 0.6.3; the file stays as it was).
 `ThemeMakerFormatTest` (app JVM) closes the loop: `from-web.theme` imports as `theme.json`, and an app
 export of it imports the same; and the maker's generated block `youmo-format` (the file's version, every
-type's fields in the order written, held to what keyboard-scene's `ThemeLookReader` reads and its
-`ThemeLookWriter` writes: each field there, none left out, none more, every kind of each sealed type and
+type's fields in the order written, held to what the engine's `look/reader.rs` reads and its
+`look/writer.rs` writes: each field there, none left out, none more, every kind of each sealed type and
 every value met; the limits; the defaults) is what the app has, through `ThemeMakerTestdata.block`, which
 `-PupdateThemeMaker` lets write it, to `web/theme-maker/generated/<id>.json` (in git; the pages read
 them from there). The test task takes `web/theme-maker` as an
@@ -553,7 +554,7 @@ Two pages: `index.html`, the maker (060-render-p3 M1) (`src/`: `page.html` with 
 `style.css`, `maker.js`: the document, held to the engine by `test/maker.test.mjs`, `form.js` and
 `panels/*.js`: the editing's forms (M2: one file a tab, put in as one script in their names' order),
 held to the engine by `test/form.test.mjs`, `drawn.js`: the picture, toolbar and pop-ups as drawn, for the page and the skill, and a whole keyboard with its bar, for the skill and the skins' page, `browser.js`: what the pages ask of the browser (a skin's pictures decoded, a file saved, the fonts), `crops.js`: the crops let go and not cut yet, what is saved or undone waiting for them, their timing held by `test/crops.test.mjs`, `form-dom.js`: a tab drawn again under the field being typed in, for both pages, `ui.js`: the page), and `examples/` (`examples.json` and a folder of each example, put in the
-maker's `youmo-examples` block); and `layout/index.html`, the layout maker (061-custom-layout §12; `src/layout/`: its `page.html`, `style.css`, `layout-maker.js`, `layout-edit.js`, `ui.js`, with the maker's engine, `lib.js`, the theme file's format, `form.js`, `form-dom.js` and `maker.js`: a `.theme` opened is read as the maker reads it), its examples `examples/layouts/` (`layouts.json` and a `.layout` each, put in its `youmo-layout-examples` block as they are, with `name=` as the label; `ExampleLayoutsTest` in keyboard-scene checks each clean and holds its scenes, upright, turned, compact and split, the number one in each of its pads, to `src/commonTest/data/example-layouts/` on the JVM and in node). The maker and the layout maker run `src/lib.js` (everything the tests hold to the app's
+maker's `youmo-examples` block); and `layout/index.html`, the layout maker (061-custom-layout §12; `src/layout/`: its `page.html`, `style.css`, `layout-maker.js`, `layout-edit.js`, `ui.js`, with the maker's engine, `lib.js`, the theme file's format, `form.js`, `form-dom.js` and `maker.js`: a `.theme` opened is read as the maker reads it), its examples `examples/layouts/` (`layouts.json` and a `.layout` each, put in its `youmo-layout-examples` block as they are, with `name=` as the label; `scene/tests/example_layouts.rs` checks each clean and holds its scenes, upright, turned, compact and split, the number one in each of its pads, to `src/commonTest/data/example-layouts/` on the JVM and in node). The maker and the layout maker run `src/lib.js` (everything the tests hold to the app's
 3.0 file and zip). Neither page is in git (R25 B12): `node web/theme-maker/tools/assemble.mjs` makes
 them from their sources (`web/theme-maker/.gitignore` keeps them out): the sources put in, each page's
 generated blocks read from `generated/<id>.json` (each carries only the ones its `page.html` has a slot
@@ -633,7 +634,7 @@ icons in the size the theme gives, a blurred picture whole to its edges).
 The page carries the Rust drawing engine: `lib/engine-rs/ffi-web`, `youmo-scene` as a wasm module (no wasm-bindgen: a
 request's bytes in, an answer's out, and the page's text sizes asked for through one import). `web.rs` answers every
 question (read a theme 4 or a layout with problems as values, build a scene, a popup or the bar in an environment given
-as EnvJson, check, convert and write layouts, the built-in layouts and themes, and where a key gets each property
+as its json, check, convert and write layouts, the built-in layouts and themes, and where a key gets each property
 (`sources`, the maker's cascade check) and its own `class=` names (`keyClasses`, the maker's 一组键)); a scene comes back
 as `wire.rs`'s bytes, the encoding Android's and HarmonyOS's painters read. The page holds a theme or a layout as its
 text and sends it each time, the last few read kept in the module, so there is nothing to free. `web/theme-maker/src/engine/`
@@ -677,10 +678,10 @@ dropped; a browser that keeps nothing stays here and says to download it. `node 
 (`SHOTS=<folder>` for its pictures, `SKIN=<file>` for those of one more); its size is held by `format.test.mjs`.
 
 What holds the library to the app:
-- `FacadeShotsTest` (commonTest) writes `data/facade/shots.json`: how each snapshot was asked for (the
-  board, the environment as EnvJson, the theme as a recipe of a test file, its styles and fonts; a
+- `scene/tests/facade_shots.rs` writes `data/facade/shots.json`: how each snapshot was asked for (the
+  board, the environment's json, the theme as a recipe of a test file, its styles and fonts; a
   popup's request), and `data/facade/look-3.0.xml`/`look-3.0-files.txt`: the test theme 3.0 made 4.0
-  by `LookTheme`. Recorded with the snapshots (`-Psnapshots.record=true`), compared otherwise.
+  by `look/theme.rs`. Recorded with the snapshots (`PARITY_RECORD=1`), compared otherwise.
 - `web/theme-maker/test/engine.test.mjs` (node, needs the built engine; CI's `web` job runs it
   with format.test.mjs) builds every snapshot through the facade from shots.json and compares
   `scene.text()` with it, converts look-3.0.json, writes a theme, reads layouts with and without
@@ -727,34 +728,29 @@ What holds the library to the app:
   standing on the keyboard, 0.7.0).
   `panels-smoke.mjs` also drops `sea.bds` on the page (新建 open, or another dialog: each closed while it converts),
   then the sealed Sogou skin, the `.cskin` and a broken `.theme`.
-- The app's side of a skin: keyboard-scene's `commonTest/…/scene/skin/` (each reader's fixtures and tests, `SkinFormatsTest`,
-  `SkinWiringTest`, `SkinLayoutWriterTest`, `SkinIconsTest`, `SogouContainerTest`, `RimeComposeTest`, `ProtoWireTest`),
-  the door's own (`lib/engine-rs/ffi/src/skin_tests.rs`: each refusal, the time, a close, bad files), the app's `ThemeSkinImportTest`,
+- The app's side of a skin: the door's own (`lib/engine-rs/ffi/src/skin_tests.rs`: each refusal, the time, a close, bad files), the app's `ThemeSkinImportTest`,
   `AndroidSkinCodecTest` (pictures, AES), `ThemeImportLayoutsTest`, and
   `uat/SkinImportUatTest` (ST-200–211, ST-213, ST-214 on samples `SkinUatSamples` makes in memory: the converted
   `theme.xml`, the pixels of the files it writes, the confirmation's text, the export, `ThemeLayoutsToList` into
   `CustomLayouts`, the 0.6.0/0.6.3 `min-app` and an older app's refusal). A real skin, which the repository never
   holds, is tried by hand: `UAT_SKINS=<dir>` for ST-101 on a device.
-- The Rust port of a skin (`lib/engine-rs/scene/src/skin/`): those tests' conversions and their direct calls of `SkinYaml`,
-  `SkinJson`, `RimeCompose` and `SkinLayoutWriter` (`SkinCorpus`) are written to `commonTest/data/skin-corpus` by
-  `jvmTest -Psnapshots.record=true` and compared otherwise, so a Kotlin change not recorded anew fails there;
-  `scene/tests/skin_corpus.rs` makes each again byte for byte (`SKIN_CASE=<stem>`, `SKIN_ALL=1`, `SKIN_DUMP=<dir>`) and
-  converts the corpus cut and flipped. A Kotlin test that reads a skin by its reader alone puts it in the corpus with
-  `SkinCorpus.hold`. What no conversion shows is Rust's to test itself: `skin_refusals.rs` (why a skin is refused, the
-  sealed container, limits), `skin_looks.rs` (looks made by hand, the pack's room), `skin_parts.rs` (ProtoWireTest,
-  SkinPartsTest, SkinIconsTest and the readers' own parts, 10⁵-key texts held to a time), `hostile_skins.rs`.
+- A skin's conversion (`lib/engine-rs/scene/src/skin/`): skins of every format, and direct calls of `yaml`, `json`,
+  `rime_compose` and `layout_writer`, are in `lib/keyboard-scene/src/commonTest/data/skin-corpus` with what comes of each.
+  `scene/tests/skin_corpus.rs` makes each again byte for byte (`PARITY_RECORD=1` writes them anew, `SKIN_CASE=<stem>` makes one) and
+  converts the corpus cut and flipped. What no conversion shows: `skin_refusals.rs` (why a skin is refused, the
+  sealed container, limits), `skin_looks.rs` (looks made by hand, the pack's room), `skin_parts.rs` (the readers' own parts, 10⁵-key texts held to a time), `hostile_skins.rs`.
 - `node web/theme-maker/dev/serve.mjs` serves `dev/engine.html`, a preview of any board, theme,
   size and form drawn by the engine; development only, never published.
 
 ## Custom layouts (061-custom-layout L1–L8)
 
-The `.layout` format and its check are keyboard-scene's, held by its tests: `LayoutReaderTest`,
-`LayoutWriterTest`, `LayoutCheckTest` (every finding's key, by `LayoutCheck.KEYS`, said by the app's strings and the
-page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
-a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
+The `.layout` format and its check are the scene crate's, held by its tests: `layout_reader.rs`, `layout_writer.rs`,
+`layout_check.rs` (every finding's key, said by the app's strings and the page's table), `layout_lacks.rs`
+(`split-scaled` too), `pack_layouts.rs` (a theme pack's board made a layout of the user's), `example_layouts.rs` (the
+page's examples). ime-core holds what the app decides with them:
 `CustomLayoutFilesTest`, `KeyShortcutPagesTest`;
 engine-binding's, on the Rust rules: `LayoutImportTest` (an import, its warnings and refusals), `RestorableLayoutsTest`,
-`CustomLayoutChoicesTest`, `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `RenamedKeysTest`, `LayoutCheckHeightsTest` (the check's heights are the keyboard's), `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
+`CustomLayoutChoicesTest`, `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `RenamedKeysTest`, `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.
@@ -762,41 +758,18 @@ engine-binding's, on the Rust rules: `LayoutImportTest` (an import, its warnings
 ## Themes 3.0's golden files
 
 `lib/engine-rs/parity/looks/`: `looks-in.txt` (a theme file's text a line) and `looks.tsv` (what is made of it: the
-reader's word, the app's, theme.xml, its files' names, the json written and as the app saves it), recorded from Kotlin by the
-app's `LookParityTest` and held to by it and by `lib/engine-rs/scene/tests/looks.rs`. The cases (`LookCases`): every theme 3.0
-and older in the repository, the edges of each limit, and made-up themes (`RandomLooks`), whole and spoiled.
+reader's word, the app's, theme.xml, its files' names, the json written and as the app saves it), held to by
+`lib/engine-rs/scene/tests/looks.rs`. The cases: every theme 3.0 and older in the repository, the edges of each limit, and
+made-up themes, whole and spoiled. `looks.tsv` anew: `PARITY_RECORD=1 cargo test -p youmo-scene --test looks`.
 
-- Anew: `./gradlew :app:testDebugUnitTest --tests '*LookParityTest' -Pparity.record=true`.
-- A larger run, kept out of the repository: the same command with `LOOKS_RUN=<dir> LOOKS_COUNT=20000 … --rerun`, then
-  `LOOKS_RUN=<dir> cargo test -p youmo-scene --test looks`.
+## Rust's values through the app's door
 
-## Rust and Kotlin give the same skins, themes and layouts
-
-The golden files hold the cases someone thought of; `SceneSamenessTest` (engine-binding) makes new ones, while both codes
-are there. It writes a folder of cases and what Kotlin makes of each, `lib/engine-rs/scene/examples/sameness.rs` (built by
-`cargoSameness`) answers the same cases, and the two are compared line by line. Pictures, fonts and texts of an older encoding
-are read by Kotlin's platform and handed over, so both have the same pixels; a question Kotlin did not ask is a difference too.
-
-- Compared: themes 3.0 made up and written by `ThemeLookWriter`, half of them spoiled (what is read, the 4.0 theme, the json
-  written again); the corpus's skins, their texts, names and bytes spoiled (theme.xml, files, layouts, warnings, refusals);
-  Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step; a layout's corner marks. What the
-  themes crate does to a skin's file is `lib/engine-rs/themes/examples/files_sameness.rs`' part: its ZIP unpacked, GB18030
-  characters, a PNG written (its pixels read again). A ZIP some skins spoil against unpacking (marked as encrypted
-  but plain by its sums, a lying count of files, a size not told) Rust has to read as Kotlin does the honest one; one that is
-  not plain both refuse.
-- `SceneFiles`' answers beside Kotlin's own, value by value (`FileDoorSameness.kt`, no program in between): the layouts,
-  themes, icons and sounds of the app, the web page and the tests, whole and spoiled. An icon's numbers to nine places: an
-  arc's sines differ in their last bit from machine to machine.
-- A skin's file through the door the app uses (`SkinDoorSameness`: `RustSkins` beside `SkinZip` and `SkinConverter`): the
-  corpus's, whole, spoiled and sealed. A file Rust alone reads, being spoiled against unpacking, is no difference.
-- `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
-  `-Psameness.count=3000` is the proof (some 20 minutes with real skins): run it before a change of either code is merged.
-- `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference
-  is told by the case's number only.
-- Where they differ, the cases and both answers stay in `lib/engine-binding/build/sameness/<name>/`; `<name>.txt` beside it
-  counts what came of the cases, to see that not all of them are refused.
-- Another part: a `SceneSamenessTest.Part` that gives the cases and Kotlin's answers, a
-  test holding it, and its kind in the program's `match`.
+Kotlin's own readers, writers, checkers and converters are gone (0.8.1): the Rust scene crate alone has them, and its golden
+files are made anew by it. What the app gets of it is held in `:lib:engine-binding:test` by the digest of every answer,
+`src/test/resources/told/` (`SceneFilesValuesTest`: each question of `SceneFiles` over the app's, the page's and the tests'
+layouts, themes, icons and sounds, whole and spoiled; `RustScenesTest`: every built-in board and popup), written by
+`-Ptold.record=true`. A test that needs a layout, theme or scene has it from `TestScenes`, a constant with no door from
+`SceneConsts` (ime-core's test fixtures), which reads the Rust source.
 
 ## The keys' golden table (060-keys-unify)
 
@@ -814,7 +787,7 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
   golden table says why in its commit message.
 - The resolver (`youmo-board`'s `key_resolver`) is held to `lib/engine-rs/parity/keys/key-resolver.tsv`, recorded from the
   Kotlin one that passed this table: every key of every board as built in, and under made-up lists. Of the table itself only
-  its names are read (keyboard-scene's `BuiltInKeyDataTest`). App
+  its names are read (`scene/tests/layout_small.rs`; what each built-in board's keys hold is `parity/keys/built-in-boards.tsv`). App
   `KeysEverywhereUatTest` holds what the keyboards really pop up and draw to hand-written expectations, and
   `DisplayIsTypedUatTest` the real popups to the resolver's result: neither reads the table.
 - The format and the migration: `KeyListsFormatTest` (every rule of the grammar), `KeyIdRoundTripTest` (every name the
@@ -825,16 +798,16 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
   beta1 prefs in `tests/keys-migration/` to `@1`; the golden `key-lists-migration.tsv` has `upgrade`'s `@1` → `@2`), app `KeyListsUpgradeTest` (0.5.2
   backups built in memory, `v052()`, imported through `UserDataManager.import`, restarted, reset, and
   before the first unlock; `uat/fixtures/upgrade/` holds only v0.3.x and v0.4.0 backups).
-- The web page and the app agree: keyboard-scene `DefaultMarksTest` compares `DefaultMarks.of` for every built-in
-  layout with `src/commonTest/data/default-marks/<layout>.json` on the JVM (recorded with
-  `-Psnapshots.record=true`). The app has no test of its own holding `KeyResolver.marks` with no user settings to the same json: the resolver
+- The web page and the app agree: `scene/tests/default_marks.rs` compares the default marks of every built-in
+  layout with `src/commonTest/data/default-marks/<layout>.json` (recorded with
+  `PARITY_RECORD=1`). The app has no test of its own holding `KeyResolver.marks` with no user settings to the same json: the resolver
   and the page share keyboard-scene `keys/` (`KeyDefaults`, `SlotDefaults`), which is what keeps them alike.
-- Lint: keyboard-scene `BuiltInLayoutLintTest` reads only the built-in `layouts/` (a theme's own layouts may keep the
+- Lint: `scene/tests/built_in_layout_lint.rs` reads only the built-in `layouts/` (a theme's own layouts may keep the
   old attributes): no `swipe-up`/`alt` on a character key, no `<popup>`/`long-press`/`swipe-up` on a function key, no
   `mark="false"` but on the address keys, qwerty's `;` and `*` and 注音's two layouts (`zhuyin.xml`, `zhuyin-nine.xml`:
-  no room for a corner) (`markOffKept`), a `shortcut=` on every editable key that `KeyId.of` reads but the address keys,
+  no room for a corner) (`mark_off_kept`), a `shortcut=` on every editable key that `KeyId.of` reads but the address keys,
   `number-row.xml`, `emoji-search.xml`, the roles back/lock/reading/lookup, the keys search/emoji/emoticon/page-up/page-down,
-  the number pad's operator keys and qwerty's `;`/`*` (`unnamedKept`).
+  the number pad's operator keys and qwerty's `;`/`*` (`unnamed_kept`).
 
 ## Golden files from upstream fcitx
 

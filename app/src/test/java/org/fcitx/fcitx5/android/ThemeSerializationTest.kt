@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android
 
 import android.graphics.Rect
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -244,7 +243,7 @@ class ThemeSerializationTest {
             "a base of no known type" to written.at("base") { JsonObject(it + ("type" to JsonPrimitive("video"))) },
         )
         assertRows(refused.entries, { it.key }) { (case, json) ->
-            Assert.assertThrows(case, SerializationException::class.java) { json.toString().toCustomTheme() }
+            Assert.assertThrows(case, CustomThemeSerializer.Unreadable::class.java) { json.toString().toCustomTheme() }
         }
     }
 

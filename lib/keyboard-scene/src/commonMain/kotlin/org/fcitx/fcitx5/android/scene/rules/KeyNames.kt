@@ -13,9 +13,6 @@ object KeyNames {
         "slash", "at", "dot", "domain", "search", "lock", "emoji", "emoticon",
     )
 
-    /** The action that locks a panel, tapped or held: a key holding it is drawn and read in the lock's state. */
-    const val PANEL_LOCK = "panel-lock"
-
     /** The board of a theme's single key that is a function key on every board (`*`/backspace). */
     const val ALL = "*"
 
@@ -38,7 +35,4 @@ object KeyNames {
 
     /** Whether [key] is a function key's role, which `*`/[key] styles on every board. */
     fun isRole(key: String): Boolean = key in ROLES
-
-    /** The letters the 26 keys are named by. */
-    val LETTERS: List<String> = ('a'..'z').map(Char::toString)
 }

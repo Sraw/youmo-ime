@@ -8,8 +8,8 @@ import java.util.Base64
 import java.util.zip.Deflater
 import java.util.zip.GZIPOutputStream
 
-// The keyboard's drawing engine in Kotlin, which lib/engine-rs/scene is held to: the app's tests run it on the JVM. The
-// theme maker's page has the Rust one, made here (youmoEngine).
+// What the app's own views and settings know of a keyboard's scene, theme and layout: the values the Rust engine
+// (lib/engine-rs/scene) answers with, and Android's own rules. The theme maker's page has that engine, made here (youmoEngine).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.animalsniffer)
@@ -27,6 +27,11 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+        // the looks' tests read their themes as the app does
+        jvmTest.dependencies {
+            implementation(project.dependencies.testFixtures(project(":lib:engine-binding")))
+            implementation(libs.jna)
         }
     }
 }
@@ -111,36 +116,16 @@ dependencies {
     signature(variantOf(libs.gummyBears.api29) { artifactType("signature") })
 }
 
-// told where by a system property, so no absolute path is compiled into anything
-val themeDoc = rootProject.layout.projectDirectory.file("docs/theme-format.md")
-val testData: String = layout.projectDirectory.dir("src/commonTest/data").asFile.absolutePath
-
-// read by path, not off the classpath, so a changed layout or snapshot reruns the tests
-val recording = providers.gradleProperty("snapshots.record").getOrElse("false") == "true"
-tasks.withType<AbstractTestTask>().configureEach {
-    inputs.dir(layout.projectDirectory.dir("src/commonTest/data"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("sceneTestData")
-    inputs.dir(layout.projectDirectory.dir("src/commonMain/layouts"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("sceneLayouts")
-    inputs.dir(layout.projectDirectory.dir("src/commonMain/themes"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("sceneThemes")
-    inputs.dir(rootProject.file("web/theme-maker/examples/layouts"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("layoutExamples")
-    inputs.file(rootProject.file("lib/ime-core/src/test/resources/keys-golden.tsv"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("keysGolden")
-    if (recording) outputs.upToDateWhen { false }
-}
-
+val hostLib = engineRs.dir("target/android-dev")
 tasks.withType<Test>().configureEach {
-    systemProperty("snapshots.record", providers.gradleProperty("snapshots.record").getOrElse("false"))
-    systemProperty("scene.testData", testData)
-    systemProperty("scene.themeDoc", themeDoc.asFile.absolutePath)
-    inputs.file(themeDoc).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("themeDoc")
+    dependsOn(":lib:engine-binding:cargoHostFfi")
+    systemProperty("jna.library.path", hostLib.asFile.path)
+    inputs.file(hostLib.file(System.mapLibraryName("youmo_engine_ffi"))).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+    // read by path, so a changed theme reruns the tests
+    systemProperty("scene.testData", layout.projectDirectory.dir("src/commonTest/data").asFile.path)
+    inputs.file("src/commonTest/data/material-light.xml").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneTestData")
+    systemProperty("scene.layouts", layout.projectDirectory.dir("src/commonMain/layouts").asFile.path)
+    inputs.dir("src/commonMain/layouts").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneLayouts")
     testLogging {
         events("failed")
     }

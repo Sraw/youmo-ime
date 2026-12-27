@@ -1,4 +1,4 @@
-//! `SkinLook.kt`: what a reader makes of a skin ([SkinLook] per variant), the notes told the user, the errors.
+//! What a reader makes of a skin ([SkinLook] per variant), the notes told the user, the errors.
 
 use super::icons;
 use super::pixels::{Pixels, PxBox};
@@ -49,7 +49,7 @@ impl SkinFill {
     }
 }
 
-/// Kotlin's `==`: colours by value, images by identity.
+/// Colours by value, images by identity.
 impl PartialEq for SkinFill {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
@@ -212,7 +212,7 @@ impl SkinLook {
     }
 }
 
-/// Kotlin's `Char.lowercaseChar()`: one char, itself where its lower case is more than one.
+/// One char, itself where its lower case is more than one.
 pub fn lowercase_char(c: char) -> char {
     let mut l = c.to_lowercase();
     match (l.next(), l.next()) {

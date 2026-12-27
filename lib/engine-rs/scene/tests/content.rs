@@ -1,10 +1,10 @@
-//! Kotlin ContentTest: what a key's face draws and where, its marks as the settings and the room have them.
+//! What a key's face draws and where, its marks as the settings and the room have them.
 mod common;
 use common::*;
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 use youmo_scene::engine::content::{
-    DRAWN_TEXT, ROOTS_INSET_DP, ROOTS_LINES_SCALE, SHORTCUT_ICON_COMPACT_DP, SYMBOL_DP,
+    DRAWN_TEXT, Measured, ROOTS_INSET_DP, ROOTS_LINES_SCALE, SHORTCUT_ICON_COMPACT_DP, SYMBOL_DP,
 };
 use youmo_scene::engine::drawn::to_ink;
 use youmo_scene::engine::env::{Env, Input, MarkSettings};
@@ -1066,4 +1066,46 @@ fn a_board_draws_no_more_characters_than_a_keyboard_has_the_memory_for() {
     assert_eq!(drawn(&[format!("a{}", "\u{301}".repeat(1000))])[0].chars().count(), DRAWN_TEXT);
     let lines = drawn(&["龘\n".repeat(1000)]);
     assert!(lines[0].chars().count() <= DRAWN_TEXT, "{}", lines[0].len());
+}
+
+// a font sets ˉ ˊ ˇ ˋ high in the em, over a letter, and 乛 where it falls in a character: by the font's extent they sat
+// at the key's top
+// @Uat("PY-145")
+#[test]
+fn a_lone_tone_mark_or_stroke_is_centred_by_its_ink() {
+    struct High;
+    impl TextMeasurer for High {
+        fn measure(&self, text: &str, font: &str, weight: i32, size: f64) -> TextMetrics {
+            let m = FixedMeasurer.measure(text, font, weight, size);
+            if !["ˉ", "ˊ", "ˇ", "ˋ", "乛"].contains(&text) {
+                return m;
+            }
+            TextMetrics { ink: Rect::new(m.ink.left, -size, m.ink.right, -0.8 * size), ..m }
+        }
+    }
+    for (tones, ids) in [(true, vec!["tone-1", "tone-2", "tone-3", "tone-4"]), (false, vec!["stroke-z"])] {
+        let mut env = common::forms::env("expanded-bottom", &common::forms::block());
+        (env.input.composing, env.input.filter_kinds, env.input.filter_strokes) = (true, true, true);
+        env.input.filter_tones = tones;
+        let b = SceneBuilder::new(common::material_light(), &env, &High, &Material, None);
+        let s = common::ok(b.build(&common::forms::layout("expanded-bottom"), &common::forms::fragments()));
+        for id in ids {
+            let t = &common::texts(&s, id)[0];
+            let ink = High.measure(&t.text, &t.font, t.weight, t.size).ink;
+            let off = common::face(&s, id).center_y() - (t.baseline + (ink.top + ink.bottom) / 2.0);
+            assert!(off.abs() <= 0.5, "{id}: {off}");
+        }
+    }
+}
+
+// a font without the glyph measures no ink: the font's extent, not a box of no height at the baseline
+#[test]
+fn a_lone_mark_with_no_ink_keeps_the_fonts_extent() {
+    let inked = TextMetrics { advance: 10.0, ink: Rect::new(1.0, -18.0, 9.0, -14.0), top: -20.0, bottom: 5.0 };
+    let empty = TextMetrics { ink: Rect::new(0.0, 0.0, 0.0, 0.0), ..inked };
+    let of = |mark: &str, m: TextMetrics| Measured::new(mark, m, 23.0, "sans", 400, 1.0, 0.0, None).bx;
+    for mark in ["ˇ", "乛"] {
+        assert_eq!(Rect::new(1.0, -18.0, 9.0, -14.0), of(mark, inked), "{mark}");
+        assert_eq!(Rect::new(0.0, -20.0, 0.0, 5.0), of(mark, empty), "{mark}");
+    }
 }

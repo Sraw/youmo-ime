@@ -1,6 +1,5 @@
-//! Kotlin `ScrollDefaults`: the scroll lists' categories and each one's built-in items.
+//! The scroll lists' categories and each one's built-in items.
 
-/// Kotlin `ScrollItem`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ScrollItem {
     Text {

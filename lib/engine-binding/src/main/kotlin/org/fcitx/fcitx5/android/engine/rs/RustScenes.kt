@@ -29,7 +29,7 @@ import org.fcitx.fcitx5.android.scene.layout.Text
 import org.fcitx.fcitx5.android.scene.theme.Theme
 
 /**
- * The keyboard's scenes, built by the Rust scene engine (lib/engine-rs/scene): what `SceneBuilder.build` answers.
+ * The keyboard's scenes, built by the Rust scene engine (lib/engine-rs/scene).
  * A theme and a layout are handed over once each (by instance: the app keeps its own) as their files' text; the text
  * sizes a build lacks are measured here and told to Rust, kept per measurer.
  */
@@ -82,9 +82,9 @@ object RustScenes {
 
     private fun cellText(t: Text) = CellText(if (t is Text.Literal) t.text else t.toString(), t is Text.Binding)
 
-    /** A popup's scenes and sizes, as `SceneBuilder(theme, env, measurer)`'s popup methods answer: one env, theme and measurer. */
+    /** A popup's scenes and sizes: one env, theme and measurer. */
     fun popups(theme: Theme, env: Env, measurer: TextMeasurer, pack: String? = null): RustPopups =
-        // no popup is of the board's size, and the view asking may not be laid out yet (EnvJson wants sizes above 0)
+        // no popup is of the board's size, and the view asking may not be laid out yet (the engine wants sizes above 0)
         RustPopups(theme, SceneEnvJson.write(env.copy(width = env.width.coerceAtLeast(1.0), height = env.height.coerceAtLeast(1.0))), env.density, measurer, pack)
 
     class RustPopups internal constructor(

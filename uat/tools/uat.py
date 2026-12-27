@@ -5367,7 +5367,7 @@ def run_harmony(a, cases):
 
 # the test sources `uat.py jvm` reads @Uat from
 JVM_ROOTS = [os.path.join(REPO, p) for p in ("app/src/test", "lib/ime-core/src/test", "lib/engine-binding/src/test",
-                                             "lib/ime-eval/src/uatTest", "lib/keyboard-scene/src/commonTest")]
+                                             "lib/ime-eval/src/uatTest", "lib/keyboard-scene/src/commonTest", "lib/keyboard-scene/src/jvmTest")]
 # the Rust tests it reads // @Uat from, and the `cargo test` output their results come from
 CARGO_ROOTS = [os.path.join(REPO, "lib/engine-rs")]
 CARGO_LOG = "lib/engine-rs/target/test.log"
@@ -6003,7 +6003,7 @@ REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
 # each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
-UNSHOWN = {"android": 220, "harmony": 1016, "ios": 638}
+UNSHOWN = {"android": 220, "harmony": 1014, "ios": 636}
 
 
 def crate_problems(root):

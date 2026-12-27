@@ -1,4 +1,4 @@
-//! Kotlin `PetLimits`: what a pet's sheets may be.
+//! What a pet's sheets may be.
 use super::{Name, Pet, PetState};
 
 pub const MAX_SHEET_BYTES: i64 = 512 * 1024;
@@ -15,7 +15,6 @@ pub const MAX_OFFSET_DP: f64 = 32.0;
 pub const MAX_SINK_DP: f64 = 32.0;
 pub const ROOM_TIMES: i32 = 4;
 
-/// Kotlin `PetLimits.FORMAT`.
 pub const FORMAT: [(&str, i64); 12] = [
     ("sheetBytes", MAX_SHEET_BYTES),
     ("sheetSide", MAX_SHEET_SIDE as i64),

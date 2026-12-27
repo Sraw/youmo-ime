@@ -487,7 +487,7 @@
 - **前提**：B0，输入框里有字；主题依次换成 Material 浅色、Material 深色、Deep Blue（再看一个自己的 3.0 主题更好）；Android 12+ 的 Monet（动态取色）也看一眼。
 - **操作**：空格上滑不松手，左右挪到全选、剪切、复制、撤销；在密码框里同样上滑，挪到复制。
 - **预期**：没选的格子是长按弹出的底色、图标是长按弹出的字色，手指所在的那一格是回车键的颜色（白色或主题的回车字色图标），一眼看得出选的是哪一格，挪到哪格哪格变色；选中的格子比别的大一点、形状不变。密码框里复制、剪切是淡的，挪上去时那一格仍是回车色、只是淡下去，看得出选中了但不能用。
-- **JVM**：画出来的样子见 `SwipePopupScreenshotTest` 的 `edit_menu_*` 金样（`uprightOnTheCanvas`、`compactOnTheCanvas`、`floatingOnTheCanvas`、`turnedOnTheCanvas`）和 `KeyShortcutsScreenshotTest.theEditMenuOverTheSpace`（选中「粘贴」）；每个内置主题浅色深色里选中格和其它格的底色对比不低于 1.6:1 见 keyboard-scene `BuiltinThemeEquivalenceTest.theMenusCellInFocusStandsOutInEveryBuiltInTheme`；格子的颜色、大小、不能用的淡下去见 keyboard-scene `PopupsTest.aMenusCellInFocusIsLargerAndReturnsColourOneDisabledFaded`，选中的那格不能用时仍是回车色、只是淡下去见 `PopupsTest.aMenusCellInFocusThatIsDisabledKeepsReturnsColourFaded`；3.0 主题换算见 keyboard-scene `LookThemeTextTest`（data/look-theme，不在 `uat.py jvm` 的结果里）。设备截图见报告。
+- **JVM**：画出来的样子见 `SwipePopupScreenshotTest` 的 `edit_menu_*` 金样（`uprightOnTheCanvas`、`compactOnTheCanvas`、`floatingOnTheCanvas`、`turnedOnTheCanvas`）和 `KeyShortcutsScreenshotTest.theEditMenuOverTheSpace`（选中「粘贴」）；每个内置主题浅色深色里选中格和其它格的底色对比不低于 1.6:1 见 Rust `the_menus_cell_in_focus_stands_out_in_every_built_in_theme`；格子的颜色、大小、不能用的淡下去见 Rust `a_menus_cell_in_focus_is_larger_and_returns_colour_one_disabled_faded`，选中的那格不能用时仍是回车色、只是淡下去见 `a_menus_cell_in_focus_that_is_disabled_keeps_returns_colour_faded`；3.0 主题换算见 Rust `look_theme.rs`（data/look-theme，不在 `uat.py jvm` 的结果里）。设备截图见报告。
 
 ### KB-113 [P1] 关掉地球键，用滑动切输入法
 - **前提**：B0，输入法里启用拼音和英文；**按键 → 显示语言切换键** 关掉；**按键字符和快捷键** 里把 q 的上滑设成 **切输入法**。
@@ -549,19 +549,19 @@
 - **前提**：B0-设置，上滑、下滑、两个图标位置都是默认。
 - **操作**：**按键 → 滑动图标位置** 的下滑选「顶部」，回测试页看 z 和退格；再把下滑选「底部」、上滑选「顶部」，看 z、q 和退格；键盘高度选矮，在数字框里看数字键盘的退格；横屏再看一次；都改回默认。
 - **预期**：下滑「顶部」：z 的撤销图标在键的上边中间，「，」还在右上；退格的恢复在上边中间、清除在右上。上滑「顶部」、下滑「底部」：z 的「，」在上边中间、字母 z 位置不变（不像「底部」那样把字母往上挪），撤销在下边中间；q 的 1 在上边中间；退格的清除在上边中间、恢复在下边中间。键盘高度矮时数字键盘的退格清除在上、恢复在下，两个都画，退格图标仍在键的正中，不被挤到一边，三个不叠。横屏键太矮：顶部的改到右上、底部的改到右下：「，」在右上，撤销在右下；退格的清除在右上、恢复在右下。再把两项对调（上滑「底部」、下滑「顶部」），横屏看 z：撤销在右上、「，」在右下，按各自的边放（和退格的规则一样）。最后上滑改回右上、下滑仍是「顶部」，横屏看 z 和退格：撤销在左上（右上有「，」，顶部按右上、左上、右下、左下挑第一个空角），退格的清除在右上、恢复在左上。没有两个标记叠在一起。
-- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.aPlaceAnotherWayOnHasIsGreyedAndSaysWhich`（放大的键上有「顶部」）；keyboard-scene `BackspaceMarksTest.backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides`（各键盘、各形态、矮的数字键盘：标记在上下或对角两边时退格图标不挪，按图标画出来的线条量不叠；矮的数字键盘一顶一底两个都画）；`SceneIconsTest.eachIconsInkIsItsDrawablesPaths`（每个图标的线条范围和 App 的图标文件一致）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
+- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.aPlaceAnotherWayOnHasIsGreyedAndSaysWhich`（放大的键上有「顶部」）；Rust `backspaces_icon_stays_where_it_is_between_marks_on_opposite_sides`（各键盘、各形态、矮的数字键盘：标记在上下或对角两边时退格图标不挪，按图标画出来的线条量不叠；矮的数字键盘一顶一底两个都画）；`SceneIconsTest.eachIconsInkIsItsDrawablesPaths`（每个图标的线条范围和 App 的图标文件一致）；画法见 `a_symbol_at_the_top_is_the_top_edges_middle_the_label_where_it_was`、`a_text_at_the_top_is_kept_between_the_corners_on_its_edge`（顶部的文字不碰右上的小字）、Rust `the_top_is_the_top_edges_middle_for_either_way`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
 
 ### KB-67 [P1] 什么设置下键上的字、小字、快捷键图标都不叠在一起
 - **前提**：任意。
 - **操作**：**滑动图标位置** 里上滑、下滑的每种能选的组合（9×9 去掉两项相同的，都选不显示可以，共 73 种），在全键盘、九键、14 键、18 键、双拼九键 / 14 / 18、英文九键、大千、注音九键、乱序17、五笔两行字根、五笔键名、笔画（空闲和打字两种键面）、数字键盘、符号页上看，键盘高度标准和紧凑、悬浮、单手、横屏都看。
-- **预期**：每个键上字（或图标）、键角小字、快捷键图标两两不叠。同一类东西整个键盘一样大；碰上时：标记在自己的角里挪（不换到别的角），再字那一类整个键盘一起缩小（最多 6%），再标记那一类一起缩小（最小到 0.875）；还碰上就不画这个标记（先省默认的，后省自己设过的；各按功能键下滑的、快捷键、键角小字的次序；自己设的文字放不下先画成一个字加「…」，再不行画两条横线的图标；只有一个字、画得像键角小字的，先画回快捷键文字的大小，见 KB-72、T9-71），滑动照常能打出它。默认设置下角标符号一个不省（KeyMarksEverywhereUatTest 打印 left out (0)，它只数角标符号；只差不到半个像素的不算碰上）；图标按画出来的线条量，不按四周的方框。默认设置下悬浮的各键盘 ⌫ 的清除、恢复都画（keyboard-scene `BackspaceMarksTest`）；功能键的标记照上面的次序会省：下滑图标在左下时悬浮的大千、注音九键省「恢复」，大千下滑图标在底部时省快捷键图标。
-- **JVM**：`KeyMarksEverywhereUatTest.noKeyDrawsTwoThingsOverEachOtherUpright`、`noKeyDrawsTwoThingsOverEachOtherTurned`（上面每种键盘的每个键 × 73 种组合 × 标准 / 紧凑 / 悬浮 / 单手 / 紧凑单手 / 横屏 / 横屏紧凑，系统字号不影响，按画出来的墨迹量，两两不相交，省掉的标记打印出来）；`KeyMarksScreenshotTest.noRoomAnotherCornerOfTheKey`（紧凑单手全键盘右下、五笔左下，悬浮大千底部的图；测试名是旧规则（换到另一个角）留下的，现在图里标记只在自己的角里挪、放不下就不画，不换角）；keyboard-scene `KeyMarkYieldTest`（让的次序）。
+- **预期**：每个键上字（或图标）、键角小字、快捷键图标两两不叠。同一类东西整个键盘一样大；碰上时：标记在自己的角里挪（不换到别的角），再字那一类整个键盘一起缩小（最多 6%），再标记那一类一起缩小（最小到 0.875）；还碰上就不画这个标记（先省默认的，后省自己设过的；各按功能键下滑的、快捷键、键角小字的次序；自己设的文字放不下先画成一个字加「…」，再不行画两条横线的图标；只有一个字、画得像键角小字的，先画回快捷键文字的大小，见 KB-72、T9-71），滑动照常能打出它。默认设置下角标符号一个不省（KeyMarksEverywhereUatTest 打印 left out (0)，它只数角标符号；只差不到半个像素的不算碰上）；图标按画出来的线条量，不按四周的方框。默认设置下悬浮的各键盘 ⌫ 的清除、恢复都画（Rust `backspace_command_marks.rs`）；功能键的标记照上面的次序会省：下滑图标在左下时悬浮的大千、注音九键省「恢复」，大千下滑图标在底部时省快捷键图标。
+- **JVM**：`KeyMarksEverywhereUatTest.noKeyDrawsTwoThingsOverEachOtherUpright`、`noKeyDrawsTwoThingsOverEachOtherTurned`（上面每种键盘的每个键 × 73 种组合 × 标准 / 紧凑 / 悬浮 / 单手 / 紧凑单手 / 横屏 / 横屏紧凑，系统字号不影响，按画出来的墨迹量，两两不相交，省掉的标记打印出来）；`KeyMarksScreenshotTest.noRoomAnotherCornerOfTheKey`（紧凑单手全键盘右下、五笔左下，悬浮大千底部的图；测试名是旧规则（换到另一个角）留下的，现在图里标记只在自己的角里挪、放不下就不画，不换角）；Rust `key_mark_yield.rs`（让的次序）。
 
 ### KB-68 [P2] 中文键盘字母大小写三档
 - **前提**：拼音（全键盘）、英文都已启用。
 - **操作**：**按键 → 中文键盘字母大小写** 依次选总是大写、总是小写、跟随 Shift，每次回到测试页看全键盘拼音的字母、按一下 Shift 再看、按住 q 看气泡、打一个 q；切到英文看；拼音键盘换成 14 键、九键各看一遍；开 TalkBack 摸 q、QW、2。
 - **预期**：不用重开键盘就变。总是大写：拼音字母大写，Shift 关着也是，气泡 Q，打出 q；总是小写：Shift 开着字母也是小写（Shift 键自己是亮的），气泡 q，打出 Q；跟随 Shift：和以前一样。14 键、九键的字母组按设置大小写（跟随 Shift 时大写）。英文怎么选都跟着 Shift。键角小字不变。TalkBack 读法三档一样。设置页 **按键字符和快捷键** 的键、主题预览跟着变。
-- **JVM**：`LetterCaseScreenshotTest`（全键盘总是大写、总是小写 + Shift 开、跟随 Shift 开；14 键、九键总是小写；英文不受影响；读屏文字不变；气泡）；keyboard-scene `LetterCaseRuleTest`、`ExpandTest.letterCaseSettingCasesTheLetterFacesOnly`、`aScreenReaderHearsTheLetterAsFollowingShiftShowsIt`（这三个在 `:lib:keyboard-scene:check` 里跑，`uat.py jvm` 不记录）。
+- **JVM**：`LetterCaseScreenshotTest`（全键盘总是大写、总是小写 + Shift 开、跟随 Shift 开；14 键、九键总是小写；英文不受影响；读屏文字不变；气泡）；keyboard-scene `LetterCaseRuleTest`、`letter_case_setting_cases_the_letter_faces_only`、`a_screen_reader_hears_the_letter_as_following_shift_shows_it`（这三个在 `:lib:keyboard-scene:check` 里跑，`uat.py jvm` 不记录）。
 
 ### KB-69 [P1] 快捷键「滑选」：滑到后左右挪按字选，松手留着
 - **前提**：B0，上滑、下滑是默认，**按键字符和快捷键** 里把 Q 的 **上滑** 设成命令 **滑选**；**按键 → 长按和滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
@@ -589,7 +589,7 @@
 - **前提**：B0；**按键字符和快捷键** 里把 j 和 k 的下滑都设成文字「现在怎么样了」；手机宽 360 dp（模拟器 `wm density 480`）。
 - **操作**：**滑动图标位置** 的下滑依次选默认左上、底部，每次回测试页看 j、k；键盘高度选紧凑并开单手、悬浮各看一次；再把 a 的下滑设成文字「你好」，**滑动图标位置** 的上滑选左下、下滑选底部，看 a。
 - **预期**：j、k 上都有下滑的标记：放得下画「现在…」，放不下画「现…」，再放不下画一个两条横线的图标（上长下短，和别的快捷键图标一样大）；字和别的键的快捷键字一样大，别的键的标记不跟着缩小，字母不挪位置（整个键盘的字母可能小一点，最多 6%）；连这个图标都放不下才不画。只有一个字的文字（比如「好」）画得像键角小字，放不下时先画回快捷键文字的大小，再画图标（T9-71）。a 上自己设的「你好」碰上默认的 `@` 时，省的是 `@`。滑动都照常打出全文。
-- **JVM**：keyboard-scene `SwipeTextsDrawnTest`（每种键盘、每种高度、每个位置，1–3 个字，另一方向关着和开着默认标记；k 放得下时不画短；一个键画短时别的键不变）；ime-core `SwipeSlotsTest.aMarkShorterIsItsFirstCharacterAndAnEllipsis`。
+- **JVM**：Rust `swipe_texts_drawn.rs`（每种键盘、每种高度、每个位置，1–3 个字，另一方向关着和开着默认标记；k 放得下时不画短；一个键画短时别的键不变）；ime-core `SwipeSlotsTest.aMarkShorterIsItsFirstCharacterAndAnEllipsis`。
 
 ### KB-73 [P0] 所有键盘的 ， 长按相同
 - **前提**：B0（新装或恢复默认），中文标点。
@@ -736,7 +736,7 @@
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q，添加 `13895801474` 并设为首选，确定。
 - **操作**：看页面上的 q；回测试页看 q 的键角，上滑 q。
 - **预期**：页面上和键盘上 q 的键角都画「13…」，在自己的键面里，不伸到旁边的键上；上滑 q 打出整串 `13895801474`。
-- **JVM**：画出来比键面宽的角标不画由 keyboard-scene `LongMarksStayOnTheirKeyTest` 查（不在 `uat.py jvm` 的结果里）；设备上看键角、打出整串。
+- **JVM**：画出来比键面宽的角标不画由 Rust `mark_places.rs` 查（不在 `uat.py jvm` 的结果里）；设备上看键角、打出整串。
 
 ### KB-88 [P2] 光标前读不到的应用里退格上滑清除、下滑恢复
 - **前提**：B0；装了输入测试台（uat/TESTBED.md），打开它的 `behavior`（模拟应用行为）页，点 `null_before` 框（应用不给光标前的字：`getTextBeforeCursor` 这些都返回 null）。
@@ -748,27 +748,27 @@
 - **前提**：B0-九键。
 - **操作**：记下九键上 1–9、⌫、回车、**符**、**123** 的位置；点 **123**；再点 **返回**。
 - **预期**：数字键盘上 1–9、⌫（右上角）、回车、**符**（底排第一格，灰底、字同九键）都和九键上同一个位置、同样大小；九键左边那一列的位置，数字键盘上也是一列（运算符，上下滑），同样宽；**返回** 从刚才 **123** 的左边起，占 1 4 7 那一列（0.6.1，用户 2026-11-14，dev/design/061-layout-survey.md Q1-A、Q3-1；0.6.3 底排和数字对齐，用户 2026-11-23）；0 在 8 正下方、. 在 9 正下方，同宽。点 **返回** 回到九键，各键位置不变。
-- **JVM**：`T9UatTest.going123FromTheNineKeysMovesNoKey`（九键的 1–9、⌫、回车、符 和数字键盘的同名键位置相同，返回从 123 的左边起、宽到和 1 的右边齐（盖住 123，占 1 4 7 那一列），键上写「符」和「返回」，返回后九键不变）；keyboard-scene `NumberPadsTest.everyPadSitsOnTheNineKeysFrame`（七种数字键盘 × 各种形态都和九键同格子，返回在 1、0 在 8 正下方，. 在 9 正下方（电话键盘那一格是空的）；不在 `uat.py jvm` 的结果里）；设备上比较两块键盘的键位，并查返回、0、. 和上面的 1、8、9 左右对齐。
+- **JVM**：`T9UatTest.going123FromTheNineKeysMovesNoKey`（九键的 1–9、⌫、回车、符 和数字键盘的同名键位置相同，返回从 123 的左边起、宽到和 1 的右边齐（盖住 123，占 1 4 7 那一列），键上写「符」和「返回」，返回后九键不变）；Rust `every_pad_sits_on_the_nine_keys_frame`（七种数字键盘 × 各种形态都和九键同格子，返回在 1、0 在 8 正下方，. 在 9 正下方（电话键盘那一格是空的）；不在 `uat.py jvm` 的结果里）；设备上比较两块键盘的键位，并查返回、0、. 和上面的 1、8、9 左右对齐。
 - **iOS**：FlowsUatHarnessTests.testTheNumberPadsKeysWhereTheNineKeysAre。
 
 ### KB-91 [P1] 符号面板底排：返回、123、锁
 - **前提**：B0。
 - **操作**：点 **符**，看底排；点底排第二格的 **123**；在数字键盘上点 **符**；再点符号面板的 **返回**。
 - **预期**：符号面板底排从左到右是 **返回**、**123**、锁、空格、⌫、回车：**返回** 在字母键盘 **符** 的那一格，**123** 是第二格，写「123」、灰底，和字母键盘上的 **123** 一样（0.6.1，Q4-a）。点 **123** 打开数字键盘；数字键盘上点 **符** 又是符号面板，点 **返回** 回到数字键盘（回到来的那块键盘）。
-- **JVM**：`KeyboardUatTest.theSymbolPanelsRowIsBackThen123ThenTheLock`（底排次序、返回 和 123 的字、123 打开数字键盘）；keyboard-scene `NumberPadsTest.theSymbolPanelsBottomRowIsBackThen123ThenTheLock`（各种形态的次序，123 的字、键类和读屏同字母键盘；不在 `uat.py jvm` 的结果里）；设备上看底排、走一遍。
+- **JVM**：`KeyboardUatTest.theSymbolPanelsRowIsBackThen123ThenTheLock`（底排次序、返回 和 123 的字、123 打开数字键盘）；Rust `the_symbol_panels_bottom_row_is_back_then_123_then_the_lock`（各种形态的次序，123 的字、键类和读屏同字母键盘；不在 `uat.py jvm` 的结果里）；设备上看底排、走一遍。
 - **iOS**：FlowsUatHarnessTests.testTheSymbolsBottomRow。
 
 ### KB-92 [P1] 返回键都写「返回」
 - **前提**：B0，测试页的「电话」框（`tel`）。
 - **操作**：看弹出的数字键盘底排第二格；点它；点工具栏的表情，看面板底排第一格；点 `:-)` 进颜文字，再看底排第一格。
 - **预期**：电话框的数字键盘、表情面板、颜文字面板上回到字母键盘的键都写「返回」，不再写 ABC（和符号面板一样，0.6.1，Q2）；读屏也念「返回」。点电话框数字键盘的 **返回** 回到字母键盘。
-- **JVM**：`PanelUatTest.everyWayBackSaysBack`（数字框、电话框、123 进的数字键盘、表情、颜文字、符号面板的返回键都是 `picker_back`，没有 ABC）；keyboard-scene `NumberPadsTest.everyWayBackSays返回`、`SceneBuilderTest.keysAreReadAsTheyWere`（读屏念「返回」）；设备上看一遍。
+- **JVM**：`PanelUatTest.everyWayBackSaysBack`（数字框、电话框、123 进的数字键盘、表情、颜文字、符号面板的返回键都是 `picker_back`，没有 ABC）；Rust `every_way_back_says_返回`、`keys_are_read_as_they_were`（读屏念「返回」）；设备上看一遍。
 
 ### KB-93 [P1] 长按列表里「使用变量」的一项显示并打出今天的日期
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q，勾输入框旁的 **使用变量**，点 **插入变量**，选 `${weekday_cn}`（框里是 `${weekday_cn}`，下面写「现在打出：」和今天星期几），点 **添加**，确定。
 - **操作**：看页面上 q 键帽上的「变量」小标记；回测试页长按 q，看弹出；选那一项。
 - **预期**：键帽下边写「变量」，读屏念「…，变量」；弹出里那一项是今天的值（如「六」），不是 `${weekday_cn}`；选了打出今天的值（061-text-variables §2.3）。值太长时弹出里先缩小字号，到最小还放不下就截断加「…」，读屏念整段；键角是前两个字加「…」。
-- **JVM**：`TextVariablesUatTest.anItemOfVariablesShowsAndTypesToday`（`$month月$day日`：键角「前两个字…」，弹出今天的值，选了打出）、`TextVariablesUatTest.aLongValueIsCutInItsCellAndSaidWhole`（长的值截断加「…」、读屏念整段）、keyboard-scene `PopupsTest.aLabelTooWideIsShrunkThenCutAndSaidWhole`（不在 `uat.py jvm` 的结果里）；设备上走设置页和长按。
+- **JVM**：`TextVariablesUatTest.anItemOfVariablesShowsAndTypesToday`（`$month月$day日`：键角「前两个字…」，弹出今天的值，选了打出）、`TextVariablesUatTest.aLongValueIsCutInItsCellAndSaidWhole`（长的值截断加「…」、读屏念整段）、Rust `a_label_too_wide_is_shrunk_then_cut_and_said_whole`（不在 `uat.py jvm` 的结果里）；设备上走设置页和长按。
 
 ### KB-94 [P1] 上下滑的文字槽「使用变量」：滑出那一刻的时间
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 w，**下滑** 选 **文字**，填 `${fullhour}:${minute}`，勾它下面的 **使用变量**（下面写「现在打出：」和现在的时间），确定；**上下滑** 开着。
@@ -863,7 +863,7 @@
 - **前提**：B0-九键。
 - **操作**：点 6 4（ni），点候选栏右边的 ⌄ 展开候选；看右边一列；点这一列最上面的键。再把 **输入法 → 拼音 → 键盘** 换成注音九键，打一个音展开候选看右边一列。
 - **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。笔画键盘的 ⌫ 也在最上一行，同样是 ⌫ 在最上（KB-137）。
-- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（九键、注音九键、笔画、数字；乱序17 不是），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
+- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `the_boards_of_backspace_on_top_are_the_nine_keys_the_strokes_and_the_numbers_in_every_form`（九键、注音九键、笔画、数字；乱序17 不是），一列的顺序是 `the_column_has_backspace_first_over_such_a_board_the_others_in_their_order_below`；设备上看 KB-136。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.sideFollowsTheKeyboardsBackspace`（九键、注音九键、笔画、数字键盘；一列键由 `KeyboardActs.sideEnv` 建，页面用的也是它）；真窗口里的样子和点它删字手工看。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 `NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace`（真的点 ⌄）。
 
@@ -871,7 +871,7 @@
 - **前提**：B0，在 **输入法** 里添加双拼。
 - **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；再在 **输入法 → 双拼** 里把 **方案** 选成乱序17、换到双拼 打一个音展开看一次；最后换回九键再展开一次。
 - **预期**：这五种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
-- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）、keyboard-scene `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（⌫ 在最上的只有九键、注音九键、笔画和数字，乱序17 不在里面）；设备上 26 键看 TB-51。
+- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）、Rust `the_boards_of_backspace_on_top_are_the_nine_keys_the_strokes_and_the_numbers_in_every_form`（⌫ 在最上的只有九键、注音九键、笔画和数字，乱序17 不在里面）；设备上 26 键看 TB-51。
 - **鸿蒙**：同 KB-132 的测试（九键 → 英文 26 键 → 九键 → 数字键盘在同一次打开里换）。
 - **iOS**：同 KB-132 的测试。
 
@@ -887,7 +887,7 @@
 - **前提**：B0；导入一个从九键改的布局，把 ⌫ 和 0 换了位置（⌫ 到第三行），设成拼音的键盘。
 - **操作**：打一个音，展开候选，看右边一列。
 - **预期**：这块键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎（反过来，自己做的 26 键把 ⌫ 放到第一行，展开候选的 ⌫ 也到最上）。
-- **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`，反过来的是 `ExpandedBackspaceUatTest.anOwnTwentySixKeysWithBackspaceOnTopHasTheColumnsOnTop`（⌫ 和 q 换位）；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `LayoutCheckTest.theFeaturesTableIsTheReaders`，自己的键盘布局写了它只给警告、照样能存见 `LayoutCheckTest.backspaceTopOnABoardOfItsOwnIsToldNotCheckedAsOn`；设备上不跑。
+- **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`，反过来的是 `ExpandedBackspaceUatTest.anOwnTwentySixKeysWithBackspaceOnTopHasTheColumnsOnTop`（⌫ 和 q 换位）；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `the_features_table_is_the_readers`，自己的键盘布局写了它只给警告、照样能存见 `backspace_top_on_a_board_of_its_own_is_told_not_checked_as_on`；设备上不跑。
 - **鸿蒙**：`BoardsHarness.sideFollowsAnOwnLayout`（两个方向）。
 - **iOS**：`NineColumnHarnessTests.testTheSideFollowsAnOwnLayout`（两个方向）。
 
@@ -901,7 +901,7 @@
 - **前提**：B0-笔画（见 10-tables.md 的笔画一节）。
 - **操作**：点 丨 乛 一，点候选栏右边的 ⌄ 展开候选，截图。
 - **预期**：右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和笔画键盘上的 ⌫ 在同一边（笔画键盘的 ⌫ 在最上一行，和九键一样）。展开前的笔画键盘上，乛 丶 和 一 丨 丿 一样在键的上下正中（不偏在键的上半截）。
-- **JVM**：`BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（笔画在 ⌫ 在最上的键盘里）；设备上看真窗口里的样子。
+- **JVM**：`the_boards_of_backspace_on_top_are_the_nine_keys_the_strokes_and_the_numbers_in_every_form`（笔画在 ⌫ 在最上的键盘里）；设备上看真窗口里的样子。
 
 ## 首选加底色
 
@@ -922,13 +922,13 @@
 - **前提**：B0（新装，没动过这个开关）。
 - **操作**：打 `nihao` 看候选栏；到 **外观 → 大小与样式** 看 **首选加底色**，打开它，回来打 `nihao`；再关掉它，回来打 `nihao`。
 - **预期**：新装时第一个候选和别的一样没有底色；开关默认关着，说明是「打字时，按空格会上屏的那个候选垫一块浅底色」；打开后第一个候选有底色，关掉后又没有。主题给 `candidate:first` 设了 `fill` 时开关关着也照主题画，写 `fill="transparent"` 的不画（JVM）。网页主题制作的预览照默认不垫（JVM）。
-- **JVM**：keyboard-scene `BarLookTest.aThemesOwnFirstFillIsKeptAndTransparentIsNone`、`SnapshotTest`（`bar-default` 没有底色）；app `BarThemeTest.theSwitchIsOffTillTurnedOn`；设备上看开关和新装、打开、关掉的样子。
+- **JVM**：keyboard-scene `BarLookTest.aThemesOwnFirstFillIsKeptAndTransparentIsNone`、`snapshots.rs`（`bar-default` 没有底色）；app `BarThemeTest.theSwitchIsOffTillTurnedOn`；设备上看开关和新装、打开、关掉的样子。
 
 ### KB-130 [P2] 主题给候选设了圆角和内缩时，底色跟主题的形状
 - **前提**：JVM。
 - **操作**：主题的 `candidate` 写 `radius="50%" inset="6dp 2dp"`，`candidate:first` 不写 `fill`。
 - **预期**：开着 **首选加底色** 时，第一个候选的底色是主题的胶囊形状、内缩 6dp 2dp，不是 App 自己的 8dp 圆角。画法和网页主题制作的候选栏预览（Rust 的 `bar_sample.rs`）由快照对齐（预览照默认不垫这块底）。
-- **JVM**：keyboard-scene `BarLookTest.theBlockTakesTheCandidatesOwnShape`、`.theSampleBarDrawsTheBlock`。
+- **JVM**：keyboard-scene `BarLookTest.theBlockTakesTheCandidatesOwnShape`、Rust `the_sample_bar_draws_the_block`。
 
 ### KB-131 [P2] 实体键盘的浮动候选窗：高亮的就是空格会上屏的那个，不另画底色
 - **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
@@ -951,13 +951,13 @@
 - **前提**：B0；**按键 → 按键字符和快捷键** 里点 c，**下滑** 卡片（命令：复制）勾上 **显示成文字**，确定；同样给 v（粘贴）、z（撤销）、x（剪切）、a（全选）的下滑勾上；**九键** 卡片里 2（复制）、8（粘贴）的下滑也勾上。
 - **操作**：回测试页看全键盘；换成九键看 2、8、9；**外观 → 大小与样式** 的 **键盘高度** 选「紧凑」再看全键盘。
 - **预期**：c、v、z、x、a 的左上角（**滑动图标位置** 里下滑的默认）画「复制」「粘贴」「撤销」「剪切」「全选」，颜色、字体和别的快捷键一样，不再画图标；九键 2、8 画「复制」「粘贴」；没勾的键（全键盘的 y、九键的 9）照旧画图标。字清楚，不和字母、右上的小字叠在一起；紧凑时字小一号，放不下的画回图标。下滑照样复制、粘贴。
-- **JVM**：`CommandTextMarksUatTest.aCommandSetAsTextDrawsItsNameTheOthersTheirIcons`（c 画「复制」没有图标、q 设了粘贴画「粘贴」、没设的 v 照旧画图标）；keyboard-scene `CommandTextMarksTest.aCommandsNameIsDrawnWhereItsIconWas`；设备上 `uat.py run KB-119` 截全键盘、九键、紧凑三张图看字清不清楚、叠没叠。
+- **JVM**：`CommandTextMarksUatTest.aCommandSetAsTextDrawsItsNameTheOthersTheirIcons`（c 画「复制」没有图标、q 设了粘贴画「粘贴」、没设的 v 照旧画图标）；Rust `a_commands_name_is_drawn_where_its_icon_was`；设备上 `uat.py run KB-119` 截全键盘、九键、紧凑三张图看字清不清楚、叠没叠。
 
 ### KB-120 [P2] 短名放不下：画回这个命令的图标
 - **前提**：B0；q 的下滑设成 **选输入法**、勾 **显示成文字**；**键盘高度** 紧凑，**滑动图标位置** 的下滑选底部，键盘样式单手。
 - **操作**：回测试页看 q；再到 **按键字符和快捷键** 点 q 看下滑卡片最下面。
 - **预期**：画不下「输入法」时画选输入法的图标（不是「短文字」的两条线），不挪到别的角；卡片下面写「画不下，键上显示为图标」。短名要压到不足原宽 65% 时也画图标：悬浮键盘上的「输入法」、界面英文时单手键盘上的「Paste」（标准键盘上这两个照样画字）。
-- **JVM**：keyboard-scene `CommandTextMarksTest.aNameWithNoRoomIsTheCommandsIcon`（放不下的名字画成命令自己的图标，fate 是 Sign）、`CommandTextMarksTest.aNameSqueezedPastReadingIsTheCommandsIcon`；app `CommandTextMarksUatTest.aNameSqueezedPastReadingIsTheCommandsIcon`、`CommandTextMarksUatTest.aChineseNameSqueezedPastReadingIsTheIconToo`（Roboto 量）；设备上不跑。
+- **JVM**：Rust `a_name_with_no_room_is_the_commands_icon`（放不下的名字画成命令自己的图标，fate 是 Sign）、`a_name_squeezed_past_reading_is_the_commands_icon`；app `CommandTextMarksUatTest.aNameSqueezedPastReadingIsTheCommandsIcon`、`CommandTextMarksUatTest.aChineseNameSqueezedPastReadingIsTheIconToo`（Roboto 量）；设备上不跑。
 
 ### KB-121 [P1] 所有命令都显示成文字：哪个键盘、哪种位置都不叠
 - **前提**：B0；所有键（字母键的快捷键、退格的清除和恢复、空格的编辑菜单）的命令槽都勾 **显示成文字**，q、w 的下滑再设成 **选输入法**、**选中至文首** 并勾上。
@@ -981,7 +981,7 @@
 - **前提**：B0；**按键字符和快捷键** 里 c 的 **下滑**（复制）勾 **显示成文字**，**显示为** 写「Copy」；x 的下滑（剪切）勾上、写「剪下来」；v 的下滑（粘贴）勾上、写「打开剪贴板」；m 的下滑选 **文字**，写「电子邮件」，**显示为** 写「邮箱」；z 的下滑（撤销）勾上、不写。
 - **操作**：回测试页看 c、x、v、m、z；按住 c 往下滑过阈值别松手看气泡，松手；按住 m 往下滑看气泡，松手；开着读屏时摸 c、m。
 - **预期**：c 左上画整个「Copy」，x 画整个「剪下来」（地方不够时压窄一点，不截），v 画「打开…」（太长：前两个字加「…」），m 画「邮箱」（不是「电子…」），z 画自带的「撤销」；都没有图标；颜色、字体和快捷键一样，不和字母、右上的小字叠。滑 c 时气泡写「复制」，下滑照样复制；滑 m 时气泡是整段文字，打出「电子邮件」；读屏念「复制」和整段文字，不念别名。功能键、九键上的别名也照这样画。
-- **JVM**：`CommandTextMarksUatTest.aUsersOwnLabelIsDrawnOnEveryBoard`（全键盘 c、x、v、m，退格的清除，九键 2）；keyboard-scene `CommandTextMarksTest.aUsersAliasIsDrawnAsANameThenCutThenItsSign`（三个字画全，太长的截成两个字加「…」，窄键盘上画命令自己的图标或文字的两条横线）；设备上 `uat.py run KB-141` 截键盘和两个气泡看。
+- **JVM**：`CommandTextMarksUatTest.aUsersOwnLabelIsDrawnOnEveryBoard`（全键盘 c、x、v、m，退格的清除，九键 2）；Rust `a_users_alias_is_drawn_as_a_name_then_cut_then_its_sign`（三个字画全，太长的截成两个字加「…」，窄键盘上画命令自己的图标或文字的两条横线）；设备上 `uat.py run KB-141` 截键盘和两个气泡看。
 
 ## 乱序17 的键
 
@@ -989,7 +989,7 @@
 - **前提**：B0-双拼，**方案** 选"乱序17"。
 - **操作**：**按键 → 按键字符和快捷键** 的全键盘页把 H 的长按改成 `H ! h`、上滑改成文字 okay；回测试页看乱序17 的 HP 键，长按它；再在乱序17 页把 HP 的长按改成 `P ? p`，换到全键盘（方案换回小鹤）看 H；回到乱序17 页看 D 的列表，删掉 U，保存，回测试页长按 D；再在 D 上点 **恢复此键默认**。
 - **预期**：改全键盘的 H 不影响 HP 键（角标、长按、上滑照旧），改 HP 也不影响全键盘的 H；乱序17 页里 D 的列表是 `+ D ð U`，带框的是 `+`；删了 U 存下后长按 D 没有 U（这块键盘就没有拆字入口），恢复默认后 U 回来。全键盘的 D 一直是 `+ D ð`。JVM 上还有：主题包里自带的旧 `luan17.xml`（键名写的是 `full/*`）读入时当成 `luan17/*`，照样替换内置的；用户自己的布局不能用 `luan17` 这个名字。
-- **JVM**：keyboard-scene `PackLayoutsTest.anOldPacksLuan17IsReadWithItsKeysOwnNames`、`BuiltInLayoutLintTest`；app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（乱序17 页只在双拼开着、方案是乱序17 时有，D 的列表带 U）；设备上手工跑（还没写成脚本：乱序17 页改键、删 U、恢复默认）。
+- **JVM**：Rust `an_old_packs_luan17_is_read_with_its_keys_own_names`、`built_in_layout_lint.rs`；app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（乱序17 页只在双拼开着、方案是乱序17 时有，D 的列表带 U）；设备上手工跑（还没写成脚本：乱序17 页改键、删 U、恢复默认）。
 - **iOS**：KeysUatHarnessTests.testLuan17sKeysHaveTheirOwnSettings（全键盘 H 的上滑不到 HP 键，D 的列表带 U）。
 
 ### KB-143 [P1] 升级时把全键盘改过的设置复制到乱序17 一次

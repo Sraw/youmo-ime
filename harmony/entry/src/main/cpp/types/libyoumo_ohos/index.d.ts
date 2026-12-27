@@ -1817,7 +1817,7 @@ export class SceneMeasurer {
   tell(sizes: SceneSize[]): void;
 }
 
-/** The scene of layout in theme for envJson (EnvJson's) as bytes, the encoding Android's SceneBytes reads: the format
+/** The scene of layout in theme for envJson (env_json's) as bytes, the encoding Android's SceneBytes reads: the format
  *  (1), then tag 0 and the scene, 1 and the problems that refused it, or 2 and the texts measurer is to be told before
  *  asking again. */
 export function sceneBuild(theme: SceneTheme, layout: SceneLayout, envJson: string, measurer: SceneMeasurer): ArrayBuffer;

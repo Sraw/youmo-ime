@@ -1,4 +1,4 @@
-//! Kotlin ThemeFormatDocTest: docs/theme-format.md's tables, which theme authors read, are the engine's own lists.
+//! Docs/theme-format.md's tables, which theme authors read, are the engine's own lists.
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use youmo_scene::icons;

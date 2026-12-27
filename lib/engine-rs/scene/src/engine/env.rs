@@ -1,4 +1,4 @@
-//! Kotlin `Env`, `Input`, `Texts`, `MarkSettings`, `Shift`, `LetterCase` and `KeyStyleOver`: what the scene is built for.
+//! What the scene is built for.
 use super::mark_content::MarkContent;
 use crate::keys::scroll_defaults::ScrollItem;
 use crate::kt::{OMap, oget};
@@ -79,7 +79,7 @@ impl Env {
         oget(&self.states, id).cloned().unwrap_or_default()
     }
 
-    /// Kotlin `scenes`: a LinkedHashSet, order as added.
+    /// A LinkedHashSet, order as added.
     pub fn scenes(&self) -> Vec<String> {
         let mut s: Vec<String> = Vec::new();
         let mut add = |x: String| {
@@ -249,7 +249,6 @@ pub enum LetterCase {
     Upper,
 }
 
-/// Kotlin `LetterCaseRule`.
 pub mod letter_case {
     use super::{LetterCase, Shift};
 
@@ -374,7 +373,7 @@ impl MarkSettings {
     }
 }
 
-/// Kotlin `Gap.compact` (look/ThemeLook): a 3.0 theme's top and bottom shrunk on a compact board.
+/// A 3.0 theme's top and bottom shrunk on a compact board.
 pub fn gap_compact(dp: i32) -> i32 {
     if dp <= 0 { 0 } else { 1.max((dp * 40 + 50) / 100) }
 }
@@ -385,7 +384,7 @@ pub struct Level {
     pub landscape: i32,
 }
 
-/// Kotlin `KeyStyleOver`: the user's key style laid over a theme's.
+/// The user's key style laid over a theme's.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct KeyStyleOver {
     pub across: Option<Level>,

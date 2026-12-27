@@ -1,4 +1,4 @@
-//! Kotlin pet/ThemePetTest: a pet is what 0.6.3 added: the theme says min-app 0.6.3, and an older app refuses it rather
+//! A pet is what 0.6.3 added: the theme says min-app 0.6.3, and an older app refuses it rather
 //! than drop it unsaid.
 mod common;
 use common::{material_light, material_light_source, ok, warnings};

@@ -51,16 +51,23 @@ dependencies {
     // the drawing engine: a theme's look and the keyboards' state in its words (input/scene)
     api(project(":lib:keyboard-scene"))
     testImplementation(libs.junit)
+    // layouts, themes and scenes read by the Rust engine, as the app has them
+    testImplementation(testFixtures(project(":lib:engine-binding")))
+    testImplementation(libs.jna)
 }
 
+val hostLib = rootProject.file("lib/engine-rs/target/android-dev/" + System.mapLibraryName("youmo_engine_ffi"))
 tasks.withType<Test>().configureEach {
-    // the engine's example layouts and themes, which input/scene's tests build scenes of
-    val sceneData = rootProject.file("lib/keyboard-scene/src/commonTest/data")
-    systemProperty("scene.data", sceneData.absolutePath)
-    inputs.dir(sceneData).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneData")
-    // and the layouts the app draws, which they read beside it (SceneData)
-    inputs.dir(rootProject.file("lib/keyboard-scene/src/commonMain/layouts")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneLayouts")
+    dependsOn(":lib:engine-binding:cargoHostFfi")
+    systemProperty("jna.library.path", hostLib.parent)
+    inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+    val scene = rootProject.file("lib/keyboard-scene/src")
+    systemProperty("scene.src", scene.path)
+    inputs.dir(File(scene, "commonTest/data")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneData")
     // the other files tests read by path, as inputs so an edit reruns them
+    inputs.dir(rootProject.file("lib/keyboard-scene/src/commonMain/layouts")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneLayouts")
+    // SceneConsts
+    inputs.dir(rootProject.file("lib/engine-rs/scene/src")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneConsts")
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonMain/themes")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneThemes")
     inputs.dir(rootProject.file("uat/fixtures/layouts")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
     inputs.file(rootProject.file("docs/words.md")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("wordsDoc")

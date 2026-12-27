@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -29,8 +31,6 @@ import org.fcitx.fcitx5.android.scene.look.NineSlice
 import org.fcitx.fcitx5.android.scene.look.Picture
 import org.fcitx.fcitx5.android.scene.look.PressEffect
 import org.fcitx.fcitx5.android.scene.look.Text
-import org.fcitx.fcitx5.android.scene.look.ThemeLookReader
-import org.fcitx.fcitx5.android.scene.pet.PetLimits
 import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -59,7 +59,7 @@ class ThemeMakerFormatTest {
 
     private val pretty = Json { prettyPrint = true }
 
-    /** Every theme file type by the page's names, as keyboard-scene's ThemeLookReader/Writer handle them. */
+    /** Every theme file type by the page's names, as the Rust engine reads and writes them. */
     private val types = Json.parseToJsonElement(
         """
         {
@@ -83,6 +83,15 @@ class ThemeMakerFormatTest {
         """,
     ).jsonObject
 
+    // the page's names of the pet's limits
+    private fun petLimits(): Map<String, JsonPrimitive> {
+        return listOf(
+            "sheetBytes" to "MAX_SHEET_BYTES", "sheetSide" to "MAX_SHEET_SIDE", "frameSide" to "MAX_FRAME_SIDE", "frames" to "MAX_FRAMES",
+            "totalFrames" to "MAX_TOTAL_FRAMES", "fps" to "MAX_FPS", "restingFps" to "MAX_RESTING_FPS", "minSizeDp" to "MIN_SIZE_DP", "maxSizeDp" to "MAX_SIZE_DP",
+            "offsetDp" to "MAX_OFFSET_DP", "sinkDp" to "MAX_SINK_DP", "roomTimes" to "ROOM_TIMES",
+        ).associate { (page, const) -> page to JsonPrimitive(SceneConsts.number("pet/limits.rs", const).toInt()) }
+    }
+
     private val defaultsTheme get() = Theme.Custom("defaults", false, LookDefaults.look(TestThemes.PixelDark.look.palette))
 
     // looks covering every sealed kind and enum value: theme.json's, the defaults', a bar of each other kind with the ripple
@@ -93,7 +102,7 @@ class ThemeMakerFormatTest {
         }
     }
 
-    private fun read(file: JsonObject) = ThemeLookReader.read(file.toString())
+    private fun read(file: JsonObject) = SceneFiles.lookRead(file.toString()).orNull()!!
 
     // fields exactly those of its type, in order; each sealed kind and enum value met put in [seen]
     private fun walk(value: JsonElement, type: String, at: String, seen: MutableSet<String>) {
@@ -210,7 +219,7 @@ class ThemeMakerFormatTest {
         put("soundFiles", SoundFile.MAX_FILES)
         put("soundsDecoded", SoundFile.MAX_DECODED)
         put("themeXmlBytes", ThemeAssetLimits.MAX_THEME_XML_BYTES)
-        put("pet", JsonObject(PetLimits.FORMAT.mapValues { JsonPrimitive(it.value) }))
+        put("pet", JsonObject(petLimits()))
     }
 
     @Test

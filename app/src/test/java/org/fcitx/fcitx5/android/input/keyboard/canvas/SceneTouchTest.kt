@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -24,12 +25,8 @@ import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.scene.KeyNode
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.Env
-import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.Input
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.TestStyles
 import org.junit.Assert.assertEquals
@@ -325,18 +322,17 @@ class SceneTouchTest {
             val kb = h.textKeyboard()
             val theme = TestThemes.PixelLight
             val look = ThemeManager.shownLook(theme)
-            val layout = LayoutReader.layout(
-                "<keyboard xmlns=\"${LayoutReader.NAMESPACE}\" id=\"t\" name=\"t\" family=\"symbols\" columns=\"3\">" +
+            val layout =
+                "<keyboard xmlns=\"${TestScenes.LAYOUT_NAMESPACE}\" id=\"t\" name=\"t\" family=\"symbols\" columns=\"3\">" +
                     "<row><key id=\"a\" label=\"a\"/><key id=\"tall\" label=\"t\" rows=\"2\"/><key id=\"b\" label=\"b\"/></row>" +
-                    "<row><key id=\"c\" label=\"c\"/><key id=\"d\" label=\"d\"/></row></keyboard>",
-            ).let { (it as Parsed.Ok).value }
+                    "<row><key id=\"c\" label=\"c\"/><key id=\"d\" label=\"d\"/></row></keyboard>"
             val canvas = KeyboardCanvasView(
                 h.inputView.context, BoardImages(),
                 object : KeyboardCanvasView.Host {
                     override fun scene(width: Int, height: Int): KeyboardCanvasView.Drawn {
                         val env = Env(width.toDouble(), height.toDouble(), 2.75, input = Input())
-                        val built = SceneBuilder(checkNotNull(SceneThemes.of(theme, look)), env, FixedMeasurer).build(layout)
-                        return KeyboardCanvasView.Drawn((built as Parsed.Ok).value, look, SceneFonts(look))
+                        val built = TestScenes.scene(checkNotNull(SceneThemes.of(theme, look)), layout, env)
+                        return KeyboardCanvasView.Drawn(built, look, SceneFonts(look))
                     }
 
                     override fun key(node: KeyNode) = null

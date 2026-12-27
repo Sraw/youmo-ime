@@ -1,4 +1,4 @@
-//! Kotlin `PackLayouts`: a theme pack's layouts, read as the app reads them and made the user's own.
+//! A theme pack's layouts, read as the app reads them and made the user's own.
 use super::check::{self, AppKeys, Finding, Report, Sources};
 use super::key_data::{self, KeyDataResult, Mode};
 use super::model::*;

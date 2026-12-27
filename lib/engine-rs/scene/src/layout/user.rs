@@ -279,6 +279,7 @@ mod tests {
     }
 
     // a binding this build does not know is told as a later app's, not as a mistake
+    // @Uat("SP-121")
     #[test]
     fn a_later_builds_binding_asks_for_an_update() {
         let text = file("web/theme-maker/examples/layouts/azerty.layout").replacen("{case:a}", "{later:a}", 1);

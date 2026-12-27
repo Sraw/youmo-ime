@@ -22,7 +22,6 @@ import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutTexts
 import org.fcitx.fcitx5.android.scene.theme.Meta
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import splitties.dimensions.dp
 import java.io.File
 
@@ -33,7 +32,7 @@ object ThemePackDialogs {
         meta?.author?.let { ctx.getString(R.string.theme_info_author, it) },
         meta?.version?.let { ctx.getString(R.string.theme_info_version, it) },
         meta?.license?.let { ctx.getString(R.string.theme_info_license, it) },
-        meta?.minApp?.takeIf { ThemeReader.newer(it, FIRST_4_0_APP) }
+        meta?.minApp?.takeIf { Meta.newer(it, FIRST_4_0_APP) }
             ?.let { ctx.getString(R.string.theme_info_format_min_app, format, it) }
             ?: ctx.getString(R.string.theme_info_format, format),
     )

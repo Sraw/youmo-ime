@@ -48,7 +48,7 @@ pub const SCREENS: [Screen; 5] = [
 ];
 
 /// The numbers are the board's (`keyboard_sizes`), which this crate cannot read: board's keyboard_sizes_parity test keeps
-/// them in step, engine-binding's LayoutCheckHeightsTest the Kotlin ones.
+/// them in step.
 pub fn keys_dp(s: &Screen, compact: bool) -> i32 {
     if !screen_shape::landscape(s.turned, s.width_dp) {
         s.tall_dp * (if compact { COMPACT_PERCENT } else { NORMAL_PERCENT }) / PERCENT

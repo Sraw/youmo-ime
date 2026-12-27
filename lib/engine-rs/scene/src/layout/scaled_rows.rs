@@ -1,4 +1,4 @@
-//! Kotlin `ScaledRows`: LayoutCheck's `split-scaled` warning, a `split="halves"` row that, split, has other than 9 or 10
+//! LayoutCheck's `split-scaled` warning, a `split="halves"` row that, split, has other than 9 or 10
 //! keys to halve in one of the scenes it is checked in. The engine scales such a row instead of halving it (a scene's
 //! warning only), so the user, who meant halves, is told: its line, the keys it has there and that scene's name, once a row.
 use super::check::{Finding, Scene};

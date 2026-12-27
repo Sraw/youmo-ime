@@ -68,7 +68,7 @@ sealed class Theme : Parcelable {
 
     /**
      * A version of a keyboard-scene built-in theme file, drawn as LookDefaults with its 24 colours, which is what the file's
-     * styles say (BuiltinThemeEquivalenceTest). [name] is the settings' reference (`pixel#dark`). Monet's colours
+     * styles say (Rust's look_theme.rs). [name] is the settings' reference (`pixel#dark`). Monet's colours
      * ([followsSystem]) are the system's; its keys may keep the pre-3.0 key style (ThemeLookMigration).
      */
     @Parcelize
@@ -113,7 +113,7 @@ sealed class Theme : Parcelable {
 
     /**
      * A theme 4.0 pack version in `v4/<file>/` ([dir]); [stamp] its `theme.xml` time (a reimport is another theme). Keys,
-     * bar and popups are drawn from the file ([scene], read when first drawn; no text kept); views round them take [look].
+     * bar and popups are drawn from the file ([scene], read when first drawn); views round them take [look].
      */
     @Parcelize
     data class Pack(

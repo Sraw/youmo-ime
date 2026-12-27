@@ -45,7 +45,7 @@ class LayoutImportTest {
     fun errorsRefuseItTheFirstFiveShown() {
         // seven keys whose label is too long
         var text = own("qwerty")
-        for (k in "qwertyu") text = text.replaceFirst("<key id=\"$k\" label=\"{case:$k}\"", "<key id=\"$k\" label=\"${"长".repeat(LayoutCheck.MAX_LABEL + 1)}\"")
+        for (k in "qwertyu") text = text.replaceFirst("<key id=\"$k\" label=\"{case:$k}\"", "<key id=\"$k\" label=\"${"长".repeat(17)}\"")
         val v = judge(text) as Verdict.Refused
         assertEquals(LayoutImport.SHOWN, v.errors.size)
         assertTrue(v.errors.all { it.key == "label-long" })

@@ -414,7 +414,7 @@ fn said(payload: &(dyn Any + Send)) -> String {
     }
 }
 
-/// The scene of [layout] in [theme] for [env] (EnvJson's) as bytes, the encoding Android's SceneBytes reads: tag 0
+/// The scene of [layout] in [theme] for [env] (env_json's) as bytes, the encoding Android's SceneBytes reads: tag 0
 /// and the scene, 1 and the problems that refused it, 2 and the texts [measurer] is to be told before asking again.
 #[uniffi::export]
 pub fn scene_build(
@@ -826,7 +826,7 @@ mod tests {
     }
 }
 
-/// A theme's `@im=` and `@field=` scenes for the input method in use and the field (EnvJson's `typed`), as Android's
+/// A theme's `@im=` and `@field=` scenes for the input method in use and the field (env_json's `typed`), as Android's
 /// keyboard has them: a table's name and every 双拼 scheme too, where `input.ime` says only the keyboard's kind.
 #[uniffi::export]
 pub fn scene_typed(unique_name: String, field: Option<String>) -> Vec<String> {

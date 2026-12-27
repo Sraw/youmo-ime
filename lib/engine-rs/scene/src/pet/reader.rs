@@ -1,4 +1,4 @@
-//! Kotlin `PetReader`: a theme's `<pet>` read; anything wrong with it is a warning and no pet.
+//! A theme's `<pet>` read; anything wrong with it is a warning and no pet.
 use super::{Align, Name, Pet, PetState, Place, limits};
 use crate::parsed::{Parsed, Problems};
 use crate::scene_text::n;

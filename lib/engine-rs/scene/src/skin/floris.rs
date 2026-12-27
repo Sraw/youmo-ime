@@ -1,4 +1,4 @@
-//! `FlorisSkin.kt`: a FlorisBoard theme extension (`.flex`, a ZIP): `extension.json` lists its themes,
+//! A FlorisBoard theme extension (`.flex`, a ZIP): `extension.json` lists its themes,
 //! `stylesheets/<id>.json` is each one's Snygg v2 stylesheet (selector → properties, CSS values, `@defines` variables).
 //! The first light theme and the first dark one are the two versions; a theme is dark where it says `isNight`, or where
 //! its window's background is dark; where that leaves none light, one that says it is not the night's is the light one. Written from the stylesheet schema (Apache-2.0), none of FlorisBoard's code.
@@ -391,7 +391,7 @@ fn margin(v: Option<&str>) -> Option<(i32, i32)> {
     Some((vertical, horizontal))
 }
 
-/// Kotlin's `split(Regex("\\s+"))`: a leading run gives an empty first part, a trailing one an empty last.
+/// A leading run gives an empty first part, a trailing one an empty last.
 pub fn split_space(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;

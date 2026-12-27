@@ -1,4 +1,4 @@
-//! Kotlin `Sight`: what the eye takes a key's text for, and which characters it does not see.
+//! What the eye takes a key's text for, and which characters it does not see.
 use crate::categories::{self, Cat};
 use crate::kt::{is_whitespace, trim};
 

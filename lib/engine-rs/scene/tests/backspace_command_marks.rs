@@ -1,4 +1,4 @@
-//! Kotlin BackspaceMarksTest, CommandTextMarksTest.
+//! Backspace marks, command text marks.
 mod common;
 use common::*;
 use std::collections::BTreeSet;
@@ -140,6 +140,7 @@ fn a_floating_boards_backspace_one_over_the_other_keeps_both_its_icons_their_cla
     }
 }
 
+// @Uat("KB-89")
 #[test]
 fn backspaces_icon_stays_where_it_is_between_marks_on_opposite_sides() {
     // between marks on opposite sides ⌫ stays where it is drawn without them and they give way (tightest: the number pad
@@ -204,7 +205,7 @@ fn backspaces_icon_stays_where_it_is_between_marks_on_opposite_sides() {
 }
 
 // A command's slot drawn as its short name: as a set text is, its own icon where the name has no room.
-// SwipeTextsDrawnTest's: a 360 dp phone
+// a 360 dp phone
 const NARROW: f64 = 3.0;
 
 fn named(text: &str, icon: &str) -> MarkContent {
@@ -252,6 +253,7 @@ fn the_ladder_is_the_commands_icon_alone() {
     );
 }
 
+// @Uat("KB-119")
 #[test]
 fn a_commands_name_is_drawn_where_its_icon_was() {
     let c = key("block", "full/c", named("复制", "content-copy"), At::TopLeft, None);
@@ -262,6 +264,7 @@ fn a_commands_name_is_drawn_where_its_icon_was() {
     assert!(drawn(&icon).contains(&"content-copy".into()));
 }
 
+// @Uat("KB-120")
 #[test]
 fn a_name_with_no_room_is_the_commands_icon() {
     let j = key("compact", "full/j", named("现在怎么样", "content-paste"), At::Bottom, Some(NARROW));
@@ -271,6 +274,7 @@ fn a_name_with_no_room_is_the_commands_icon() {
 }
 
 // FakeMeasurer's 0.6 em advance: 「Paste」 is squeezed to 0.68 of itself on a phone's key, past 0.65 one-handed
+// @Uat("KB-120")
 #[test]
 fn a_name_squeezed_past_reading_is_the_commands_icon() {
     let block = key("block", "full/c", named("Paste", "content-paste"), At::TopLeft, None);
@@ -288,6 +292,7 @@ fn a_name_squeezed_past_reading_is_the_commands_icon() {
 
 // the label's ladder as a set text's, its last rung the command's icon, not the short-text sign; squeezed
 // a user's alias, a command's or a text's, reads as a name: whole, squeezed only so far, then cut, then the sign
+// @Uat("KB-141")
 #[test]
 fn a_users_alias_is_drawn_as_a_name_then_cut_then_its_sign() {
     for sign in ["content-paste", SHORT_TEXT] {

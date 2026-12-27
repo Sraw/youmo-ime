@@ -1,4 +1,4 @@
-//! Kotlin `Content`, `KeyContent`, `MarkDrawn`, `Looks` and `Measured`: what a key shows, measured and placed.
+//! What a key shows, measured and placed.
 use super::drawn::{Drawn, Part, PlacedIcon, PlacedText, to_ink};
 use super::env::Env;
 use super::expand::{ExpandedKey, shows_nine_ones_marks};
@@ -67,7 +67,7 @@ pub struct KeyContent {
     pub own: bool,
 }
 
-/// Kotlin `Looks`: a key's text looks by part.
+/// A key's text looks by part.
 pub struct Looks<'a> {
     pub of: Box<dyn Fn(Part) -> TextLook<'a> + 'a>,
 }
@@ -159,7 +159,6 @@ pub struct Run {
     pub offset: f64,
 }
 
-/// Kotlin `Content.Measured`.
 #[derive(Clone, Debug)]
 pub struct Measured {
     pub text: String,
@@ -269,7 +268,7 @@ pub fn readable(text: &str, most: usize) -> &str {
     &text[..cluster_ends(cut).into_iter().rev().find(|e| *e <= end).unwrap_or(end)]
 }
 
-/// Kotlin `Content.measure`: a text cut in runs by script, each measured in its font.
+/// A text cut in runs by script, each measured in its font.
 pub fn measure(measurer: &dyn TextMeasurer, text: &str, look: &TextLook<'_>, weight: i32, size: f64) -> Measured {
     let spacing = look.letter_spacing();
     let font = look.font();
@@ -503,7 +502,7 @@ impl<'a> Content<'a> {
         }
     }
 
-    /// Kotlin `Content.icon`: the icon a key draws by its look (a theme's return icon by the field's action).
+    /// The icon a key draws by its look (a theme's return icon by the field's action).
     pub fn icon(&self, key: &ExpandedKey, looks: &Looks<'_>, drawn: &str) -> String {
         let returned = if returns(key) {
             return_action(&self.env.texts.return_icon).and_then(|a| looks.icon().return_icon(a))
@@ -1199,7 +1198,7 @@ fn slot_box(slot: Slot, w: f64, h: f64, content: &Rect, h_pad: f64, v_pad: f64) 
 mod tests {
     use super::*;
 
-    // Kotlin's LoneMarkInkTest: a lone mark is centred by its ink, and by the font's extent where it has none
+    // A lone mark is centred by its ink, and by the font's extent where it has none
     #[test]
     fn a_lone_mark_is_boxed_by_its_ink_or_the_fonts_extent_without_one() {
         let inked = TextMetrics { advance: 10.0, ink: Rect::new(1.0, -18.0, 9.0, -14.0), top: -20.0, bottom: 5.0 };

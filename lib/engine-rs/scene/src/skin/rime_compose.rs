@@ -1,4 +1,4 @@
-//! `RimeCompose.kt`: the part of Rime's config compiler that puts a theme's YAML files together, over [yaml]'s trees:
+//! The part of Rime's config compiler that puts a theme's YAML files together, over [yaml]'s trees:
 //! `__include: file:/path` (a trailing `?` optional), then the node's own keys over it, `__merge`, `__append`, `__patch`
 //! and last `<file>.custom.yaml`'s `patch:`; a key's `/+` appends or merges, `/=` replaces; `@N`, `@last`, `@next`,
 //! `@before N`, `@after N` index a list. Written from Rime's documentation of its config format, none of its code.

@@ -8,7 +8,7 @@ package org.fcitx.fcitx5.android.input.theme
 object ThemeFileName {
     const val EXTENSION = "theme"
 
-    /** `cskin`, `hskin`, `sxi`, `apk`, `pack` only to be told they are not supported (SkinConverter.unsupported), not "no theme file". */
+    /** `cskin`, `hskin`, `sxi`, `apk`, `pack` only to be told they are not supported (the converter's `unsupported`), not "no theme file". */
     val SKIN_EXTENSIONS = setOf("bds", "bdi", "bda", "ssf", "it", "flex", "yaml", "yml", "zip", "qisx", "cskin", "hskin", "sxi", "apk", "pack")
 
     /** A picked file's display name; the extension's case aside. */
@@ -23,9 +23,6 @@ object ThemeFileName {
         val dot = name?.lastIndexOf('.') ?: return false
         return dot > 0 && name.substring(dot + 1).lowercase() in SKIN_EXTENSIONS
     }
-
-    /** A Trime theme's: read as text, not unpacked. */
-    fun isYaml(name: String?): Boolean = name != null && extension(name).let { it == "yaml" || it == "yml" }
 
     /** A skin's download, or a theme exported under the old name. */
     fun isZip(name: String?): Boolean = name != null && extension(name) == "zip"

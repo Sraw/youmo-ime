@@ -1,4 +1,4 @@
-//! Kotlin ThemeStickerTest: a key's sticker, a PNG or still WebP over its face.
+//! A key's sticker, a PNG or still WebP over its face.
 mod common;
 use common::*;
 use std::rc::Rc;

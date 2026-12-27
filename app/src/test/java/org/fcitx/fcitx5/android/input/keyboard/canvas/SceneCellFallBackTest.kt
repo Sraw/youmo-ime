@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.app.Activity
 import android.view.View
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -17,7 +18,6 @@ import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.Part
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
 import org.fcitx.fcitx5.android.scene.layout.Text
-import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,7 +83,7 @@ class SceneCellFallBackTest {
     @Test
     fun aThemeNotConvertedPopupsAndCellsTheBuiltIns() {
         val t = custom()
-        SceneThemes.source = { look, name, dark -> LookXml(if (name == t.name) "<theme/>" else LookTheme.xml(look, name, dark), emptyMap()) }
+        SceneThemes.source = { look, name, dark -> LookXml(if (name == t.name) "<theme/>" else TestScenes.themeXml(look, name, dark), emptyMap()) }
         val lines = logged {
             assertEquals(builtIn.name, SceneBoard.drawnTheme(t).name)
             assertTrue(PopupScenes(View(context), t).ready)

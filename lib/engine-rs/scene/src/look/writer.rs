@@ -1,8 +1,7 @@
-//! Kotlin `ThemeLookWriter`: a look as theme file 3.0's json, compact, every field in the format's order.
+//! A look as theme file 3.0's json, compact, every field in the format's order.
 use super::*;
 use crate::kt::encoded;
 
-/// Kotlin `ThemeLookWriter.write`.
 pub fn write(file: &ThemeLookFile) -> String {
     encoded(&written(file, false))
 }

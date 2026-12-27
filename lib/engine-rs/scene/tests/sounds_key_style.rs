@@ -1,4 +1,4 @@
-//! Kotlin ThemeSoundsIconsTest, KeyStyleOverTest.
+//! Theme sounds icons, key style over.
 mod common;
 use common::*;
 use std::rc::Rc;
@@ -284,7 +284,7 @@ fn a_shared_cascade_keeps_each_key_styles_and_forms_own_looks() {
     assert_eq!(key(&ks_scene(&t, None, &portrait()), "a").faces, key(&built(None, &portrait()), "a").faces);
 }
 
-// ------------------------------------------------------------------ Kotlin SkinFixtures: a Baidu and a Sogou skin
+// ------------------------------------------------------------------ a Baidu and a Sogou skin
 
 mod skin_fixtures {
     use std::path::Path;
@@ -396,7 +396,7 @@ mod skin_fixtures {
         out
     }
 
-    /// Kotlin `SkinFixtures.baidu()`: one version at the top, Android's way.
+    /// One version at the top, Android's way.
     pub fn baidu() -> Entries {
         let mut f = Entries::new();
         f.put("Info.txt".into(), text("[Info]\nName=Sea Breeze\nAuthor=Ann\nVersion=1\n"));
@@ -455,7 +455,7 @@ mod skin_fixtures {
         f
     }
 
-    /// Kotlin `SkinFixtures.sogou()`: a day period and a night one.
+    /// A day period and a night one.
     pub fn sogou() -> Entries {
         let mut f = Entries::new();
         f.put("phoneTheme.ini".into(), text("[General]\nskin_name=Warm Orange\nskin_author=Bo\nskin_version=1\n"));
@@ -511,7 +511,7 @@ mod skin_fixtures {
         youmo_scene::skin::sogou::SogouSkin::new(&f).unwrap().look(Variant::Light).unwrap()
     }
 
-    /// Kotlin `SkinFixtures.read(SkinFixtures.convert(files))`: converted, its theme.xml read with no problem or warning.
+    /// Converted, its theme.xml read with no problem or warning.
     pub fn converted(files: &Entries) -> Rc<Theme> {
         let c = converter::convert(files, &Platform(app_layouts()), "file").unwrap_or_else(|e| panic!("{e:?}"));
         match theme(&c.theme_xml, &SystemColors::default(), Some("0.6.3"), MAX_STYLES) {
@@ -660,4 +660,10 @@ fn a_themes_sounds_are_held_to_a_number_and_a_size_decoded() {
     assert_eq!(None, over(&vec![info(1, 44100, 1000); 64]));
     assert_eq!(Some(Over::Files), over(&vec![info(1, 8000, 10); 65]));
     assert_eq!(Some(Over::Decoded), over(&vec![info(2, 48000, 1000); 46]));
+}
+
+// @Uat("ST-95")
+#[test]
+fn the_compact_gap_is_forty_percent_to_the_nearest_dp() {
+    assert_eq!([0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 24].map(gap_compact), [0, 1, 1, 1, 2, 2, 2, 3, 4, 4, 10]);
 }

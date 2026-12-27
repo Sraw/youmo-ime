@@ -1,4 +1,4 @@
-//! `SogouDiySkin.kt`: a skin made in Sogou's own skin maker (搜狗自制皮肤): `phoneTheme.ini` (name, author, preview) and
+//! A skin made in Sogou's own skin maker (搜狗自制皮肤): `phoneTheme.ini` (name, author, preview) and
 //! for each screen width `<width>/skin.ini`: `[KeyboardBg] pic` under the bar and the keys, a key face `key_name` with
 //! `layout_horizontal`/`layout_vertical` (a mode, then the two edges a stretch keeps), `text_color`, `_Press` its
 //! pressed look, the bar's colours, and in some a picture drawn on a key (`fore_name`, `fore_char_name` a letter's).

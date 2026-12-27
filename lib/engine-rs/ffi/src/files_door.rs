@@ -190,7 +190,7 @@ fn answer(op: i32, i: &mut In<'_>, file: Option<&[u8]>, o: &mut Out) -> R<()> {
                 let (tag, said) = match not {
                     older::Refused::Json => (1, Vec::new()),
                     older::Refused::Version(v) => (2, vec![v]),
-                    // kotlinx's words, as the app has always shown them
+                    // for the app's log
                     older::Refused::Older(gone) => (
                         3,
                         vec![gone.map_or("a field is not what it is to be".into(), |k| {

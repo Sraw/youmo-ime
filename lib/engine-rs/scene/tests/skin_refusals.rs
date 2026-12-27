@@ -1,5 +1,5 @@
-//! Why a skin is not converted, and the limits it is held to: what Kotlin's SogouContainerTest, SkinWiringTest,
-//! SkinKindsTest and SkinFaultsTest say beside their conversions (those are the corpus's, skin_corpus.rs).
+//! Why a skin is not converted, and the limits it is held to: the conversions themselves are the
+//! corpus's (skin_corpus.rs).
 #[path = "common/skins.rs"]
 mod skins;
 
@@ -18,7 +18,7 @@ const BAIDU: &str = "147b5e4cf6739efe";
 const BDA: &str = "24c3efb9809624c5";
 const SOGOU: &str = "3bb176d88981e4a5";
 
-/// SogouFixtures.Sealed: the payload masked, its length before it; [asked] what may be inflated.
+/// The payload masked, its length before it; [asked] what may be inflated.
 #[derive(Default)]
 struct Sealed {
     asked: Cell<i32>,
@@ -52,7 +52,7 @@ fn word(n: usize) -> [u8; 4] {
     (n as u32).to_le_bytes()
 }
 
-// SogouFixtures.payload: [slots] offsets, which [index] makes from the entries' own
+// a payload: [slots] offsets, which [index] makes from the entries' own
 fn payload(entries: &[(&str, &[u8])], slots: usize, index: impl Fn(&[usize]) -> Vec<usize>) -> Vec<u8> {
     let from = 8 + 4 * slots;
     let (mut offsets, mut bodies) = (Vec::new(), Vec::new());

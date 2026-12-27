@@ -1,4 +1,4 @@
-//! Kotlin GroupsTest, LoadedLayoutReadsTest and BuiltInKeyDataTest's rules of the names.
+//! A layout's groups, what a loaded one reads, and the rules of the keys' names.
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use youmo_scene::layout::key_data::{self, built_in_boards};

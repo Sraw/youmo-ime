@@ -1,4 +1,4 @@
-//! Kotlin ExpandTest: includes, `when=`, bindings, defaults.
+//! Includes, `when=`, bindings, defaults.
 mod common;
 use common::*;
 use std::collections::BTreeSet;
@@ -305,6 +305,7 @@ fn a_row_with_nothing_shown_is_a_problem() {
     assert!(problem(rows(&l, &portrait())).contains("nothing shown"));
 }
 
+// @Uat("KB-68")
 #[test]
 fn letter_case_setting_cases_the_letter_faces_only() {
     let env = portrait();
@@ -359,6 +360,7 @@ fn a_key_of_several_letters_shows_what_double_pinyin_has_on_them() {
     .is_none());
 }
 
+// @Uat("KB-68")
 #[test]
 fn a_screen_reader_hears_the_letter_as_following_shift_shows_it() {
     let l = layout(&format!(

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.popup
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.graphics.Paint
 import android.graphics.Rect
 import android.view.View
@@ -20,9 +21,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
 import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
-import org.fcitx.fcitx5.android.scene.engine.Popups
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -70,7 +69,6 @@ class PopupKeyboardUiTest {
             scenes = PopupScenes(View(context), TestThemes.PixelDark),
         )
     }
-
 
     private fun PopupKeyboardUi.scene(): Scene = (root as PopupSceneView).scene!!
 
@@ -400,7 +398,7 @@ class PopupKeyboardUiTest {
             assertTrue("${label.text}: $text in ${ui.keyWidth}", text + 12 <= ui.keyWidth)
             assertEquals(label.text, ceil(text).toInt(), label.drawn.toInt())
             // Robolectric's density is 1
-            assertEquals(label.text, Popups.KEY_TEXT_DP.toFloat(), label.size)
+            assertEquals(label.text, SceneConsts.number("engine/popups.rs", "KEY_TEXT_DP").toFloat(), label.size)
         }
     }
 

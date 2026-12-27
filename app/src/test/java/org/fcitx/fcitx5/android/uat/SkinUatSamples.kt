@@ -5,8 +5,6 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Bitmap
-import org.fcitx.fcitx5.android.scene.skin.Pixels
-import org.fcitx.fcitx5.android.scene.skin.SkinPlatform
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
@@ -255,7 +253,7 @@ internal object SkinUatSamples {
     /** [plain] in Sogou's container: AES-CBC with its public key, as Sogou's own skins are. */
     fun sogouSeal(plain: ByteArray): ByteArray {
         val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(hex(SkinPlatform.SOGOU_KEY), "AES"), IvParameterSpec(hex(SkinPlatform.SOGOU_IV)))
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(hex("5236461AD38503669045162879033623DDBE6F03FF04E3CAD57FFCA350E49ED9"), "AES"), IvParameterSpec(hex("E07AAD35E090AA038A51FD05DF8C5D0F")))
         return "Skin".toByteArray() + byteArrayOf(2, 0, 0, 0) + cipher.doFinal(plain)
     }
 

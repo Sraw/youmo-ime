@@ -19,7 +19,7 @@ case("MN-42", base="B0-设置", needs="manual:两根手指同时按和 TalkBack 
 @case("MN-27", base="B0-设置", mutates=True)
 def mn27(d):
     """a skin's press shrink (backspace's, to 90%) drawn with 键盘动效 on, not with it off; its press-scale and
-    transition are BaiduClassicTest's"""
+    transition are skin_corpus.rs's"""
     s14 = sys.modules["uat_14_settings"]
     s14.appearance_tab(d, "大小与样式")
     d.switch("跟随系统深色模式", False)

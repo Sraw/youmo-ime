@@ -1,7 +1,7 @@
-//! Kotlin `scene.keys`: a key's one name, its default lists, swipes and marks.
+//! A key's one name, its default lists, swipes and marks.
 pub mod scroll_defaults;
 
-/// Kotlin `KeyId`: a key's one name (`full/q`, `fn/comma`).
+/// A key's one name (`full/q`, `fn/comma`).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct KeyId(pub String);
 
@@ -38,7 +38,6 @@ impl KeyId {
     }
 }
 
-/// Kotlin `Commit`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Commit {
     AsKey,
@@ -47,7 +46,6 @@ pub enum Commit {
     Action(String),
 }
 
-/// Kotlin `Item`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Item {
     pub text: String,
@@ -60,7 +58,6 @@ impl Item {
     }
 }
 
-/// Kotlin `DefaultList`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DefaultList {
     pub row: Vec<Item>,
@@ -82,7 +79,6 @@ impl DefaultList {
     }
 }
 
-/// Kotlin `KeyboardVariant.Form`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Form {
     Full,
@@ -98,7 +94,6 @@ pub enum Form {
 pub const STANDARD_NINE: [(char, &str); 8] =
     [('2', "abc"), ('3', "def"), ('4', "ghi"), ('5', "jkl"), ('6', "mno"), ('7', "pqrs"), ('8', "tuv"), ('9', "wxyz")];
 
-/// Kotlin `KeyboardVariant`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KeyboardVariant {
     pub form: Form,

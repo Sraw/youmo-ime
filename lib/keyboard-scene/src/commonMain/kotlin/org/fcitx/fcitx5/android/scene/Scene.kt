@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.scene.layout.Popup
 import org.fcitx.fcitx5.android.scene.layout.Slot
 import org.fcitx.fcitx5.android.scene.theme.Argb
 
-/** What the engine makes of a layout, a theme and an environment, in px: plain data, the same on the JVM and in JS. */
+/** What the Rust engine makes of a layout, a theme and an environment, in px: plain data. */
 class Scene(
     val width: Double,
     val height: Double,
@@ -99,11 +99,7 @@ data class Motion(
     val pressScale: Double = 1.0,
     val pressSink: Double = 0.0,
     val effect: KeyEffect? = null,
-) {
-    companion object {
-        const val MAX_PRESS_MS = 80
-    }
-}
+)
 
 sealed interface KeyEffect {
     val file: String

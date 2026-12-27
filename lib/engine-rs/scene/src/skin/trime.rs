@@ -1,4 +1,4 @@
-//! `TrimeSkin.kt`: a Trime (同文) theme: a `*.trime.yaml`, alone or in a ZIP with its `backgrounds/`, `fonts/` and the
+//! A Trime (同文) theme: a `*.trime.yaml`, alone or in a ZIP with its `backgrounds/`, `fonts/` and the
 //! files it `__include`s or `__patch`es ([RimeCompose] puts them together first). Read: `name`, `author`, `style`, one
 //! scheme of `preset_color_schemes` with its `dark_scheme` (or, a dark one, its `light_scheme`) and the first letter
 //! keyboard `style/keyboards` lists. Written from the format's documentation, none of Trime's code.

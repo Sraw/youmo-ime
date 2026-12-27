@@ -1,4 +1,4 @@
-//! Kotlin theme/ThemeDarkPictureTest: `<picture variant="dark">`, the dark version's own picture.
+//! `<picture variant="dark">`, the dark version's own picture.
 mod common;
 use common::{material_light_source, ok, problems, warnings};
 use std::rc::Rc;

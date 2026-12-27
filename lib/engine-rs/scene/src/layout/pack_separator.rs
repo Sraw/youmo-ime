@@ -1,4 +1,4 @@
-//! Kotlin `PackSeparator`: a pre-0.6.1 theme pack's qwerty.xml given the app's 分词 in its Shift's place while pinyin or
+//! A pre-0.6.1 theme pack's qwerty.xml given the app's 分词 in its Shift's place while pinyin or
 //! 双拼 is typed. Two places of its text changed, every other byte as it was (the writer would not keep its comments), so
 //! 0.6.0 reads it as before.
 use super::model::*;

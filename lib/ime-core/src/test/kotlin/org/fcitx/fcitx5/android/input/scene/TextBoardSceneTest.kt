@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.scene
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
@@ -15,16 +16,13 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.Icons
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.layout.Include
 import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,7 +34,7 @@ class TextBoardSceneTest {
     // the keys qwerty.xml shows for [state], in order
     private fun keys(state: TextBoardState, split: Boolean = false): List<String> {
         val env = SceneData.portrait.copy(input = state.input(), split = split)
-        val scene = (SceneBuilder(theme, env, SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value
+        val scene = TestScenes.scene(theme, SceneData.read("qwerty.xml"), env)
         return scene.keys.map { it.id }.distinct()
     }
 
@@ -87,8 +85,8 @@ class TextBoardSceneTest {
         assertFalse("apostrophe" in keys(TextBoardState(table = true, composing = true, separating = true)))
         assertFalse("apostrophe" in keys(TextBoardState(composing = true)))
         val env = SceneData.portrait.copy(input = TextBoardState(separating = true).input())
-        val scene = (SceneBuilder(theme, env, SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value
-        val plain = (SceneBuilder(theme, SceneData.portrait.copy(input = TextBoardState().input()), SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value
+        val scene = TestScenes.scene(theme, SceneData.read("qwerty.xml"), env)
+        val plain = TestScenes.scene(theme, SceneData.read("qwerty.xml"), SceneData.portrait.copy(input = TextBoardState().input()))
         val separator = scene.keys.single { it.id == "apostrophe" }
         assertEquals(plain.keys.single { it.id == "shift" }.bounds, separator.bounds)
         assertEquals("分词", separator.label)
@@ -115,12 +113,12 @@ class TextBoardSceneTest {
         for (c in asking) {
             val others = c.anyOf.flatten().filter { it.name != "composing" && it.name != "table" }.map { it.copy(negated = false) }.distinct()
             for (set in 0 until (1 shl others.size)) {
-                fun holds(composing: Boolean) = c.holds { name, values ->
-                    when (name) {
+                fun holds(composing: Boolean) = c.anyOf.any { all ->
+                    all.all { it.negated != when (it.name) {
                         "composing" -> composing
                         "table" -> false
-                        else -> others.indexOfFirst { it.name == name && it.values == values }.let { set and (1 shl it) != 0 }
-                    }
+                        else -> others.indexOf(it.copy(negated = false)).let { set and (1 shl it) != 0 }
+                    } }
                 }
                 assertEquals("$c", holds(false), holds(true))
             }
@@ -144,7 +142,7 @@ class TextBoardSceneTest {
         val state = TextBoardState(table = true, roots = true)
         assertTrue(state.input().roots)
         val env = SceneData.portrait.copy(input = state.input(), texts = SceneData.portrait.texts.copy(alts = ('a'..'z').associate { "full/$it" to "$it" }, other = roots))
-        val g = (SceneBuilder(theme, env, SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value.keys.first { it.id == "g" }
+        val g = TestScenes.scene(theme, SceneData.read("qwerty.xml"), env).keys.first { it.id == "g" }
         assertEquals(wubi.label('g'), g.label)
         assertEquals("g", g.alt)
     }
