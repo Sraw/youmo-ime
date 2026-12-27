@@ -127,7 +127,7 @@
     keeping = null;
     if (!history || !(edited || all)) return;
     // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
-    const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
+    const uncut = crops.uncut();
     const doc = history.current;
     const id = writing = T.writing();
     written = (store ? M.keepDraft(store, doc, env, uncut, { id, leaving }) : Promise.resolve(false)).then((ok) => {
@@ -140,99 +140,20 @@
     });
   }
 
-  // the crops let go and not in the theme yet (a big picture takes a while): what is saved or undone waits for them
-  const crops = new Map();
-  let cropping = null; // the run working through them: whether each was cut
-  const CROP_MS = 15000; // a decode may never end
-  const cropKey = (c) => c.orientation + '|' + (c.variant || '');
   const backgroundOps = () => PANELS.find((p) => p.id === 'background').ops;
-  // the picture it was made on is still the one there
-  function cropFits(c) {
-    const p = themeNow() === c.theme && F.picture(history.current.xml, c.variant);
-    return !!p && p.src === c.src && history.current.files[c.src] === c.bytes;
-  }
-  /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
-  function crop(c, ms, done) {
-    const key = cropKey(c);
-    if (crops.has(key)) {
-      clearTimeout(crops.get(key).timer);
-      edited = true; // the draft has it, a restored one's too: written without it
-    }
-    crops.delete(key);
-    const p = F.picture(history.current.xml, c.variant);
-    const was = p && p.cuts[c.orientation] && p.cuts[c.orientation].rect;
-    if (was && c.rect.every((v, i) => Math.abs(v - was[i]) < 0.5)) { keep(); return; }
-    const it = Object.assign({ theme: themeNow(), done, timer: 0 }, c);
-    if (!cropFits(it)) return;
-    crops.set(key, it);
-    edited = true;
-    keepNow();
-    if (ms) it.timer = setTimeout(() => { it.timer = 0; cropping ||= cropAll(); }, ms);
-    else cropping ||= cropAll();
-  }
-  /** A restored draft's crops cut now. Its record has them till they are over, so it is not written here. */
-  function cropAgain(list) {
-    for (const c of list) {
-      const it = Object.assign({}, c, { theme: themeNow(), bytes: history.current.files[c.src], timer: 0, done: () => {}, lost: '上次的裁切没用上，再拖一下' });
-      if (cropFits(it)) crops.set(cropKey(it), it);
-    }
-    if (crops.size) cropping ||= cropAll();
-  }
-  async function cropAll() {
-    let all = true;
-    try {
-      await null;
-      for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
-        const [key, c] = next;
-        let made = null;
-        let limit = 0;
-        try {
-          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { c.stop = ok; limit = setTimeout(ok, CROP_MS, null); })]);
-        } catch (e) {
-          // said below, as one that never ends
-        }
-        clearTimeout(limit);
-        if (crops.get(key) !== c) continue; // let go again meanwhile
-        crops.delete(key);
-        c.done();
-        keep();
-        if (!cropFits(c)) continue;
-        if (made) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
-        else {
-          all = false;
-          toast(c.lost || '裁切没用上，框放回了原处，再拖一下');
-          if (tab === 'background') rebuildSoon(); // the box as the theme has it
-        }
-      }
-    } finally {
-      cropping = null;
-    }
-    return all;
-  }
-  /** The crops let go waited for; false where one could not be cut. */
-  async function cropsDone() {
-    for (const [key, c] of crops) {
-      if (cropFits(c)) continue;
-      // another theme's or picture's since: not waited for
-      clearTimeout(c.timer);
-      crops.delete(key);
-      c.done();
-      if (c.stop) c.stop(null);
-    }
-    if (!crops.size) return true;
-    for (const c of crops.values()) {
-      clearTimeout(c.timer);
-      c.timer = 0;
-    }
-    const words = '正在裁切…';
-    const slow = setTimeout(() => toast(words, 60000), 300);
-    try {
-      return await (cropping ||= cropAll());
-    } finally {
-      clearTimeout(slow);
-      if ($('toast').textContent === words) $('toast').classList.remove('on');
-    }
-  }
+  const crops = window.YoumoCrops.queue({
+    theme: () => themeNow(),
+    picture: (variant) => F.picture(history.current.xml, variant),
+    bytes: (src) => history.current.files[src],
+    cut: (bytes, rect) => cutOf(bytes, rect),
+    put: (c, made) => api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant)),
+    edited: () => { edited = true; },
+    keep,
+    keepNow: () => keepNow(),
+    undrawn: () => { if (tab === 'background') form.rebuildSoon(); },
+    toast: (...said) => toast(...said),
+    untoast: (words) => { if ($('toast').textContent === words) $('toast').classList.remove('on'); },
+  });
 
   T.page({
     toast,
@@ -271,43 +192,8 @@
     return loadAssets(d).then((current) => { if (current) { preview(); refreshTab(external); } });
   }
 
-  // Ctrl+Z there is the field's own undo, and only its text survives a rebuild
-  let dirty = null;
-
-  const typedIn = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|range|color|file)$/.test(el.type)));
-  const CONTROLS = 'input, select, textarea, button';
-
-  // keeps [to]'s nodes; false where the controls differ (the tab is redrawn); [skip] keeps the field being typed in
-  function sync(to, from, skip) {
-    if (to.nodeType !== from.nodeType || to.nodeName !== from.nodeName) return false;
-    if (to.nodeType === Node.TEXT_NODE) { if (to.data !== from.data) to.data = from.data; return true; }
-    if (to.nodeType !== Node.ELEMENT_NODE) return true;
-    // a control's handlers hold what it was drawn for: where that differs the part is replaced, never kept with stale handlers
-    const what = (e) => (e.matches('label.row') ? e.querySelector('.what')?.textContent ?? null : null);
-    if (to.dataset.key !== from.dataset.key || what(to) !== what(from)) {
-      if (to.contains(skip)) return false;
-      to.replaceWith(from);
-      return true;
-    }
-    const kids = to.childNodes.length === from.childNodes.length;
-    if (!to.matches(CONTROLS) && !to.querySelector(CONTROLS) && !from.querySelector(CONTROLS)) {
-      if (!kids || !to.isEqualNode(from)) to.replaceWith(from);
-      return true;
-    }
-    if (!kids || (to.tagName === 'INPUT' && to.type !== from.type)) return false;
-    // read before the children: an <option> synced across is moved out of [from], and its value with it
-    const value = 'value' in from ? from.value : undefined;
-    const checked = from.checked;
-    for (let i = from.childNodes.length - 1; i >= 0; i--) if (!sync(to.childNodes[i], from.childNodes[i], skip)) return false;
-    if (to.className !== from.className) to.className = from.className;
-    if (to.matches(CONTROLS) && to !== skip) {
-      if (value !== undefined && to.value !== value) to.value = value;
-      if (to.checked !== checked) to.checked = checked;
-      to.disabled = from.disabled;
-      to.title = from.title;
-    }
-    return true;
-  }
+  const { typedIn } = window.YoumoFormDom;
+  const form = window.YoumoFormDom.keeper($('edit'), { tab: () => $('tab-' + tab), show: () => showTab() });
 
   // values change in place, never the tab under the user: a redrawn tab took the tapped field, its focus or typing
   function refreshTab(external = false) {
@@ -321,39 +207,7 @@
       showTab();
       return;
     }
-    const active = document.activeElement;
-    const skip = !external && el.contains(active) && typedIn(active) && active === dirty ? active : null;
-    const key = el.contains(active) && active.matches(CONTROLS) ? controlKey(active) : null;
-    const same = el.childNodes.length === fresh.childNodes.length && [...fresh.childNodes].every((n, i) => sync(el.childNodes[i], n, skip));
-    if (!same) { rebuildSoon(); return; }
-    if (key && !el.contains(document.activeElement)) {
-      const again = [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-      if (again) again.focus({ preventScroll: true });
-    }
-  }
-
-  // redrawn a task later: on touch the old field's change fires inside the next tap's mousedown, before focus moves
-  let rebuilding = null;
-  function rebuildSoon() {
-    clearTimeout(rebuilding);
-    rebuilding = setTimeout(() => {
-      const a = document.activeElement;
-      const typed = typedIn(a) && a === dirty && $('tab-' + tab).contains(a) ? { value: a.value, from: a.selectionStart, to: a.selectionEnd, key: controlKey(a) } : null;
-      showTab();
-      const b = document.activeElement;
-      if (typed && typedIn(b) && controlKey(b) === typed.key && b.value !== typed.value) {
-        b.value = typed.value;
-        dirty = b;
-        try { b.setSelectionRange(typed.from, typed.to); } catch (e) { /* a number field has no caret */ }
-      }
-    }, 0);
-  }
-
-  function controlKey(c) {
-    const row = c.closest('label.row, .group, p, li, tr');
-    const what = row && row.querySelector('.what');
-    const inRow = row ? [...row.querySelectorAll(CONTROLS)].indexOf(c) : -1;
-    return c.tagName + '|' + (what ? what.textContent : '') + '|' + inRow + '|' + (what ? '' : c.textContent || c.type);
+    form.update(fresh, external);
   }
 
   // decoded only where the header says the app would take it: pack bytes are untrusted, and a huge decode kills the tab
@@ -1207,26 +1061,36 @@
   }
 
 
+  /** [bmp], or its part [rect], drawn [w] × [h]: the canvas, and whether any pixel of it is see-through. */
+  function drawnAt(bmp, w, h, [l, t, r, b] = [0, 0, bmp.width, bmp.height]) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const g = canvas.getContext('2d');
+    g.drawImage(bmp, l, t, r - l, b - t, 0, 0, w, h);
+    const seeThrough = () => {
+      const px = g.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 255) return true;
+      return false;
+    };
+    return { canvas, seeThrough };
+  }
+
+  /** The bytes of [canvas] as [type]; null where the browser does not write it. */
+  async function encoded(canvas, type, quality) {
+    const blob = await new Promise((ok) => canvas.toBlob(ok, type, quality));
+    return blob && blob.type === type ? new Uint8Array(await blob.arrayBuffer()) : null;
+  }
+
   // decoded upright (EXIF); JPEG, or PNG where any pixel is see-through. A bitmap [bytes] stays the caller's to close
   async function encodePicture(bytes, sizeOf, quality, rect = null, jpg = false) {
     const given = bytes instanceof ImageBitmap;
     const bmp = given ? bytes : await createImageBitmap(new Blob([bytes]));
     const opaque = given ? jpg : L.imageType(bytes) === 'jpg';
     try {
-      const [l, t, r, b] = rect || [0, 0, bmp.width, bmp.height];
-      const [w, h] = sizeOf(r - l, b - t);
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const g = c.getContext('2d');
-      g.drawImage(bmp, l, t, r - l, b - t, 0, 0, w, h);
-      let alpha = false;
-      if (!opaque) {
-        const px = g.getImageData(0, 0, w, h).data;
-        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
-      }
+      const from = rect || [0, 0, bmp.width, bmp.height];
+      const { canvas, seeThrough } = drawnAt(bmp, ...sizeOf(from[2] - from[0], from[3] - from[1]), from);
+      const alpha = !opaque && seeThrough();
       const type = alpha ? 'png' : 'jpg';
-      const blob = await new Promise((ok) => c.toBlob(ok, alpha ? 'image/png' : 'image/jpeg', quality));
+      const blob = await new Promise((ok) => canvas.toBlob(ok, alpha ? 'image/png' : 'image/jpeg', quality));
       return { bytes: new Uint8Array(await blob.arrayBuffer()), type };
     } finally {
       if (!given) bmp.close();
@@ -1247,19 +1111,12 @@
     let bmp;
     try { bmp = await createImageBitmap(new Blob([bytes])); } catch (e) { return bytes; }
     try {
-      const blob = (c, t, q) => new Promise((ok) => c.toBlob(ok, t, q)).then((b) => (b && b.type === t ? b.arrayBuffer().then((a) => new Uint8Array(a)) : null));
       let out = bytes;
       for (let s = side; s >= 16; s = Math.floor(s * 0.8)) {
-        const [w, h] = L.resizeInside(bmp.width, bmp.height, s, s);
-        const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-        const g = c.getContext('2d');
-        g.drawImage(bmp, 0, 0, w, h);
-        const px = g.getImageData(0, 0, w, h).data;
-        let alpha = false;
-        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
-        const tries = jpg && !alpha ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
+        const { canvas, seeThrough } = drawnAt(bmp, ...L.resizeInside(bmp.width, bmp.height, s, s));
+        const tries = jpg && !seeThrough() ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
         for (const [t, q] of tries) {
-          const made = await blob(c, t, q);
+          const made = await encoded(canvas, t, q);
           if (made) out = made;
           if (made && made.length <= max) return made;
         }
@@ -1427,14 +1284,9 @@
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
     previewImage: T.during(async (width, bytes = Infinity) => {
       const c = $('preview');
-      const encode = async (w, type, q) => {
+      const encode = (w, type, q) => {
         const k = Math.min(1, w / c.width);
-        const o = document.createElement('canvas');
-        o.width = Math.max(1, Math.round(c.width * k));
-        o.height = Math.max(1, Math.round(c.height * k));
-        o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
-        const blob = await new Promise((ok) => o.toBlob(ok, type, q));
-        return blob && blob.type === type ? new Uint8Array(await blob.arrayBuffer()) : null;
+        return encoded(drawnAt(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))).canvas, type, q);
       };
       let out = await encode(width, 'image/png');
       for (let w = width; out && out.length > bytes && w >= 120; w = Math.round(w * 0.8)) {
@@ -1483,7 +1335,7 @@
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     fitImage: T.during(fitImage),
-    crop,
+    crop: crops.add,
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
       const input = $('any-input');
@@ -1559,16 +1411,14 @@
     if (!panel || !history) return;
     const el = $('tab-' + tab);
     const scroll = $('edit').scrollTop;
-    // found by row and place (controlKey), not index: rows added or removed shift that
-    const key = el.contains(document.activeElement) && document.activeElement.matches(CONTROLS) ? controlKey(document.activeElement) : null;
-    el.textContent = '';
-    try {
-      panel.render(el, api);
-    } catch (e) {
-      el.textContent = '这一页出错了：' + (e.message || e);
-    }
-    const again = key && [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-    if (again) again.focus({ preventScroll: true });
+    form.redraw(() => {
+      el.textContent = '';
+      try {
+        panel.render(el, api);
+      } catch (e) {
+        el.textContent = '这一页出错了：' + (e.message || e);
+      }
+    });
     $('edit').scrollTop = scroll;
     if (JSON.stringify(showing()) !== shownFor) preview();
   }
@@ -1596,7 +1446,7 @@
   async function saveNow() {
     typed();
     const theme = themeNow();
-    const cut = await cropsDone();
+    const cut = await crops.done();
     if (themeNow() !== theme) {
       toast('换了主题，刚才点的保存没有做：要存现在这个，再点「保存」');
       return;
@@ -1881,17 +1731,11 @@
       typed();
       const theme = history && themeNow();
       // another theme opened during the wait: the step was not for it
-      if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
+      if (crops.waiting() && (!(await crops.done()) || themeNow() !== theme)) return;
       if (history && history[can]) { history[act](); edited = true; changed(true); }
     };
     $('undo').addEventListener('click', () => step('canUndo', 'undo'));
     $('redo').addEventListener('click', () => step('canRedo', 'redo'));
-    $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
-    $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
-    // typed back to what it was: no change event, so the field is let go on leaving it
-    let focusValue = null;
-    $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
-    $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       if (e.key.toLowerCase() === 's' && !e.shiftKey && !e.altKey) {
@@ -1902,7 +1746,7 @@
         save();
         return;
       }
-      if (e.target === $('source') || e.target === dirty) return;
+      if (e.target === $('source') || form.typing(e.target)) return;
       // the save would write what it checked, not what an undo made
       if (document.querySelector('dialog[open]')) return;
       // Shift and Caps Lock make it 'Z'
@@ -2014,7 +1858,7 @@
       history = new M.History(kept.doc);
       [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
       T.takenUp(kept);
-      cropAgain(kept.crops);
+      crops.again(kept.crops);
       await changed(true);
     };
     const unrestored = () => {

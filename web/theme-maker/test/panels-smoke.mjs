@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
 import { aiTip } from './ai-tip.mjs';
+import { composing, THEME } from './composing.mjs';
 import { newcomer } from './newcomer.mjs';
 import { usability } from './usability.mjs';
 import { late } from './late.mjs';
@@ -492,7 +493,7 @@ async function main() {
     const theme = await drop('nord.theme', skins['sea.bds'].subarray(0, 200));
     check(/^打不开这个文件：/.test(theme.said) && !/皮肤/.test(theme.said), 'a broken .theme: the theme\'s own words: ' + theme.said);
     const cang = await drop('lotus.cskin', skins['lotus.cskin']);
-    check(cang.said === '打不开这个文件：仓输入法的皮肤 暂不支持导入', '.cskin: ' + cang.said);
+    check(cang.said === '打不开这个文件：仓、元书输入法的皮肤 暂不支持导入', '.cskin: ' + cang.said);
 
     // 文件 › 打开文件… filters by no type (Android greys out a .theme otherwise): the file is checked once picked
     const pickOpen = async (name, bytesExpr) => {
@@ -854,6 +855,7 @@ async function main() {
     await aiTip({ b, js, check, url, what: '主题' });
     await usability({ b, js, check, url });
     await late({ b, js, check, url });
+    await composing({ b, js, check, url, ...THEME });
   } finally {
     await b.close();
     server.close();

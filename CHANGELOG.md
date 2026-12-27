@@ -146,6 +146,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 导入很大的皮肤时内存占得少了；鸿蒙、iPhone 上导入到一半离开主题页，转换会停下，不留下东西。
 - 鸿蒙：导入加密的搜狗皮肤时，说明可以先在网页的主题制作页里转。元书的 `.hskin` 说的是暂不支持，不再说没找到键盘。
 - 网页制作页：主题带背景图时，预览里「工具栏」那一条也画出背景图，不再是一块纯色。
+- 网页制作页：用输入法打字、还没选字时页面正好重画，打到一半的拼音不再留在字前面。
 - **鸿蒙：语音说过的话不再留在键盘的内存里**：以前最近说的 4000 字以内一直留着，直到键盘关掉（没有存下来，也没有拿去学）。现在只有会问「要不要记住」的输入框才留，离开输入框就清掉；密码、验证码、数字、电话、日期这些框里说的不留。
 - 分体键盘上用微软双拼，长按 L 选 `;` 现在打得出 ing 了（以前打出的是分号）；什么都没打时还是「；」。
 - 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
@@ -396,6 +397,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Importing a large skin takes less memory; on HarmonyOS and iPhone, leaving the theme page half-way stops the conversion and leaves nothing behind.
 - HarmonyOS: an encrypted Sogou skin's refusal says it can be converted on the web page first. A 元书 `.hskin` is said to be unsupported, not without a keyboard.
 - Web maker: with a background picture, the preview's toolbar shows it too instead of a plain colour.
+- Web maker: when the form is redrawn while an input method is still composing, the letters typed so far no longer stay in front of the word.
 - **HarmonyOS: what you said by voice no longer stays in the keyboard's memory**: the last 4,000 characters or fewer were held until the keyboard closed (never saved, never learned from). They are now held only in a field where it may ask to remember a word, and dropped as you leave it; nothing said in a password, code, number, phone or date field is held.
 - On split keyboards with Microsoft double pinyin, holding L and picking `;` spells ing (it typed a semicolon). With nothing typed it is still ；.
 - HarmonyOS: with a theme that draws its keys or background from images, a key let go lost its image and the picture behind it and stayed a flat rectangle, and at times several keys did. The images now stay.
