@@ -154,6 +154,18 @@ class RustKeyPageTest {
     }
 
     @Test
+    fun aPanicChangesNothing() {
+        TouchLibrary.answerInTests = { error("a test's panic") }
+        try {
+            assertNull(RustKeyPage.flipAll(now))
+            assertNull(RustKeyPage.save(now, "full/q", mapOf(SwipeWay.Up to SwipeSlot.Empty)))
+            assertEquals(now, RustKeyPage.undone(now, now, cards = false, now))
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
+    }
+
+    @Test
     fun flippingSelectedKeysSwapsTheirOwnSlots() {
         val s = SwipeSlots.Default.with("full/q", up = false, Text("Q")).flipped(listOf("full/a", "full/q", space))
         assertEquals(selectAll, s.resolve("full/a", up = true))

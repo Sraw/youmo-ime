@@ -1243,10 +1243,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (!runsLines(text)) commitOverEngine(text, typed = true)
     }
 
-    /**
-     * Read off the field, however its digits got there; the editor has the commit by then, its commands in order.
-     * [reported]: read once the field told its cursor, so where it has no sum any more the one offered goes.
-     */
     private val sumAfterBackspace = SumAfterBackspace(object : SumAfterBackspace.Field {
         override val told get() = selection.latest.rangeEquals(selection.current)
         override val settled get() = selection.settled
@@ -1254,6 +1250,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         override fun offer() = offerCalculation(reported = true)
     }, lifecycleScope)
 
+    /**
+     * Read off the field, however its digits got there; the editor has the commit by then, its commands in order.
+     * [reported]: read once the field told its cursor, so where it has no sum any more the one offered goes.
+     */
     private fun offerCalculation(reported: Boolean) {
         val worked = RustBarRules.calculation(
             fieldPolicy.sensitive,

@@ -4,13 +4,18 @@
  */
 package org.fcitx.fcitx5.android.ui.rare
 
+import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.CharLevels
 import org.fcitx.fcitx5.android.engine.user.RareCells
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
+import java.io.IOException
 
-/** 生僻字屏蔽's page as edited: [changes] over the choice read, saved on stop over the file as it is then; each but the switch undoable. */
+/**
+ * 生僻字屏蔽's page as edited: [changes] over the choice read, saved on stop over the file as it is then; each but the switch
+ * undoable. Counted as it is made: @throws IOException where the engine cannot.
+ */
 class RareEdits(private val cells: RareCells, private val levels: CharLevels, read: RareChoice) {
 
     private val grid get() = cells.grid
@@ -78,14 +83,19 @@ class RareEdits(private val cells: RareCells, private val levels: CharLevels, re
     enum class Box { ALL, SOME, NONE }
 
     // held cells by level, counted once a choice: the page asks a dozen times a step
-    private var countedFor: RareChoice? = null
-    private var counts = IntArray(0)
+    private var countedFor = read
+    private var counts = cells.held(read)
 
     private fun counts(): IntArray {
         val c = choice
         if (countedFor !== c) {
-            counts = cells.held(c)
             countedFor = c
+            try {
+                counts = cells.held(c)
+            } catch (e: IOException) {
+                // the last count stays: a tap on the page has nowhere to throw to
+                CoreLog.e("rare characters: not counted: $e")
+            }
         }
         return counts
     }

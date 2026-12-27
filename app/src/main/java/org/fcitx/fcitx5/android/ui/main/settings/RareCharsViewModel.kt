@@ -169,6 +169,11 @@ internal suspend fun rareSummary(ctx: Context, grid: suspend () -> RareGrid?): S
         Timber.w(e, "rare characters: no grid")
         null
     } ?: return null
-    val held = withContext(Dispatchers.Default) { RareEdits(RareCells(read, levels), levels, choice).heldCount() }
+    val held = try {
+        withContext(Dispatchers.Default) { RareEdits(RareCells(read, levels), levels, choice).heldCount() }
+    } catch (e: IOException) {
+        Timber.w(e, "rare characters: not counted")
+        return null
+    }
     return ctx.getString(R.string.rare_chars_held, NumberFormat.getIntegerInstance().format(held))
 }

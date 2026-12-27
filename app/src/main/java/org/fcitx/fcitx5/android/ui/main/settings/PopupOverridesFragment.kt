@@ -81,6 +81,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.styledColor
+import org.fcitx.fcitx5.android.utils.toast
 import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
@@ -216,7 +217,9 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val before = stored()
         val done = act(before)
         if (done?.tooLong == true) return false.also { sayTooLong() }
-        if (done != null && done.stored != before) {
+        // nothing changed, and the dialog still has what was typed
+        if (done == null) return false.also { context?.toast(R.string.engine_unavailable_here) }
+        if (done.stored != before) {
             store(before, done.stored)
             undo = Step(before, done.stored, cards, sides())
             view?.let { v -> Snackbar.make(v, R.string.swipe_changed, Snackbar.LENGTH_LONG).setAction(R.string.undo) { undoLast() }.show() }

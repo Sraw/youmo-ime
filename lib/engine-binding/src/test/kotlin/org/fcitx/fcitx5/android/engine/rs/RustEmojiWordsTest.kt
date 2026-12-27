@@ -17,4 +17,14 @@ class RustEmojiWordsTest {
         assertEquals(emptyList<String>(), words.search(""))
         assertEquals(emptyList<String>(), RustEmojiWords("").search("xiao"))
     }
+
+    @Test
+    fun aSearchThatPanicsFindsNone() {
+        TouchLibrary.answerInTests = { error("a test's panic") }
+        try {
+            assertEquals(emptyList<String>(), RustEmojiWords("笑\t😄\txiao\n").search("xiao"))
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
+    }
 }

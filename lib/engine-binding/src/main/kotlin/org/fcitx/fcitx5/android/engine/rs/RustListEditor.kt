@@ -143,7 +143,9 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
      */
     @Suppress("LongParameterList")
     fun save(now: RustKeyPage.Stored, slotKey: String, chosen: Map<SwipeWay, SwipeSlot>, id: KeyId, start: KeyEdit, default: DefaultList?): RustKeyPage.Outcome? =
-        with(RustKeyPage) { kept.call(SAVE) { stored(now).chosen(slotKey, chosen).text(id.name).started(start).default(default) }?.outcome() }
+        with(RustKeyPage) {
+            unlessPanicked(null) { kept.call(SAVE) { stored(now).chosen(slotKey, chosen).text(id.name).started(start).default(default) }?.outcome() }
+        }
 
     companion object {
         /** [start] and [default] as the key's resolver gave them. */

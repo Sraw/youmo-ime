@@ -481,7 +481,12 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         if (opened == null && query.isNotBlank()) {
             // tens of thousands of cells: what was found before stays till then
             search = viewLifecycleOwner.lifecycleScope.launch {
-                val result = withContext(Dispatchers.Default) { page.cells.search(query) }
+                val result = try {
+                    withContext(Dispatchers.Default) { page.cells.search(query) }
+                } catch (e: IOException) {
+                    Timber.w(e, "rare characters: not searched")
+                    null
+                }
                 drag = null
                 message.visibility = View.GONE
                 lay(foundGroups(page, query, result))
@@ -495,8 +500,9 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         then()
     }
 
-    private fun foundGroups(page: Page, query: String, result: Found): List<RareLayout.Group> {
+    private fun foundGroups(page: Page, query: String, result: Found?): List<RareLayout.Group> {
         when (result) {
+            null -> say(getString(R.string.engine_unavailable_here))
             is Found.Cells -> if (result.cells.isEmpty()) say(getString(R.string.rare_chars_none_found, query.trim()))
             is Found.Common -> say(getString(R.string.rare_chars_common, text(result.codePoint)))
             is Found.NotOurs -> say(getString(R.string.rare_chars_not_ours, text(result.codePoint)))

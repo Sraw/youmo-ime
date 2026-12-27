@@ -345,10 +345,16 @@ class UserWordListFragment : Fragment(), HoldsTyped {
         val owner = viewLifecycleOwnerLiveData.value ?: return
         filtering = owner.lifecycleScope.launch {
             if (!immediately) delay(SEARCH_DELAY)
-            val listed = withContext(Dispatchers.Default) { places.listed(query, source.dated && recentFirst, source.dated && unusedOnly) }
-            shown = listed.words
+            val listed = try {
+                withContext(Dispatchers.Default) { places.listed(query, source.dated && recentFirst, source.dated && unusedOnly) }
+            } catch (e: IOException) {
+                Timber.w(e, "user words: not searched")
+                null
+            }
+            shown = listed?.words.orEmpty()
             adapter.notifyDataSetChanged()
             countView.text = missing?.let { getString(it) } ?: when {
+                listed == null -> getString(R.string.engine_unavailable_here)
                 listed.all == 0 && all.isNotEmpty() -> getString(R.string.learning_filter_unused_none, all.size)
                 listed.all == 0 -> getString(R.string.word_list_empty)
                 !listed.searched -> resources.getQuantityString(R.plurals.word_list_count, listed.all, listed.all)

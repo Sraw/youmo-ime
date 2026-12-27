@@ -13,7 +13,7 @@ import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 
-/** 按键字符和快捷键's actions on its settings, by the board crate's `swipe_editor`; each null where the library did not load, but for [resetAll]. */
+/** 按键字符和快捷键's actions on its settings, by the board crate's `swipe_editor`; each null where the library did not load or its code panicked, but for [resetAll]. */
 object RustKeyPage {
 
     /** The settings the page edits, as stored; [lists] null where not yet migrated (an old backup imported, migrated at the next start). */
@@ -52,12 +52,15 @@ object RustKeyPage {
 
     /** What 撤销 of a step from [before] to [after] stores over [now], null where something changed since; [cards]: it reset the cards of no keys too. */
     fun undone(before: Stored, after: Stored, cards: Boolean, now: Stored): Stored? {
-        val read = KeyPolicyDoor.ask(UNDONE) { stored(before).stored(after).flag(cards).stored(now) } ?: return before.takeIf { now == after }
-        return if (read.flag()) read.stored() else null
+        val without = before.takeIf { now == after }
+        return unlessPanicked(without) {
+            val read = KeyPolicyDoor.ask(UNDONE) { stored(before).stored(after).flag(cards).stored(now) } ?: return without
+            if (read.flag()) read.stored() else null
+        }
     }
 
     private inline fun act(op: Int, now: Stored, values: Packed.() -> Unit): Outcome? =
-        KeyPolicyDoor.ask(op) { stored(now); values() }?.outcome()
+        unlessPanicked(null) { KeyPolicyDoor.ask(op) { stored(now); values() }?.outcome() }
 
     internal fun Packed.stored(s: Stored) =
         text(s.swipes).text(s.lists).flag(s.up).flag(s.down).number(s.upAt.ordinal).number(s.downAt.ordinal).text(s.scroll).text(s.pet)

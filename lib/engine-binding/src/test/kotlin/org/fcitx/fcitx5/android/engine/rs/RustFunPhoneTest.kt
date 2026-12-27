@@ -25,4 +25,15 @@ class RustFunPhoneTest {
         assertEquals(0b1100L, RustFunPhone.fastestCores(freqs, -1L, 2))
         assertEquals(0L, RustFunPhone.fastestCores(freqs, 0L, 2))
     }
+
+    @Test
+    fun aPanicLeavesThePhoneCoolAndTheThreadsFree() {
+        TouchLibrary.answerInTests = { error("a test's panic") }
+        try {
+            assertEquals(Tier.STREAM, RustFunPhone.tier(2, null, true))
+            assertEquals(0L, RustFunPhone.fastestCores(longArrayOf(1, 2), -1L, 1))
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
+    }
 }

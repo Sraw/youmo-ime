@@ -12,5 +12,5 @@ class RustEmojiWords(text: String) {
     private val rust by lazy { if (TouchLibrary.loaded) RsEmojiWords(text) else null }
 
     /** Emoji of words [query] spells: in full (`xiao`), a word's start (`xiaol`), or syllable starts (`dz`); in that order, fewer syllables first. */
-    fun search(query: String): List<String> = rust?.search(query).orEmpty()
+    fun search(query: String): List<String> = unlessPanicked(emptyList()) { rust?.search(query).orEmpty() }
 }
