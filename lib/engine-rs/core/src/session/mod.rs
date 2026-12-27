@@ -10,6 +10,7 @@ pub mod commit_journal;
 pub mod commit_recorder;
 pub mod demotions;
 mod direct_aux;
+#[cfg(feature = "golden")]
 pub mod dump;
 pub mod enforced;
 pub mod field_journal;
@@ -27,6 +28,7 @@ pub mod preedit_places;
 pub mod pressed_keys;
 pub mod reading;
 pub mod retype;
+#[cfg(feature = "golden")]
 pub mod script;
 mod stood;
 pub mod table_habit_order;

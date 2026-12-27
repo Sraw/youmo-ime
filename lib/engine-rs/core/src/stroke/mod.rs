@@ -13,6 +13,7 @@
 //! [`StrokeFilterSession`] (笔画筛选 over another's).
 
 pub mod aux_code;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod filter;
 mod filter_session;
@@ -21,6 +22,7 @@ mod index;
 pub mod lookup;
 mod sentence;
 mod session;
+#[cfg(feature = "golden")]
 pub mod session_dump;
 mod shape;
 mod strokes;

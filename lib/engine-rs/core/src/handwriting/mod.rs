@@ -6,12 +6,14 @@
 //! as an [`InkReading`].
 
 mod decoder;
+#[cfg(feature = "golden")]
 pub mod dump;
 pub mod fdlibm;
 pub mod features;
 pub mod ink_over;
 pub mod recognizer;
 pub mod session;
+#[cfg(feature = "golden")]
 pub mod session_dump;
 
 pub use decoder::{ALTERNATIVES, BEAM, BEST, Decoding, HandwritingDecoder, Held, INK_WEIGHT, Memory, Sentence};
