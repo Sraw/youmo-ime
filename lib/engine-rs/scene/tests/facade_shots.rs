@@ -1,5 +1,5 @@
 //! Kotlin FacadeShotsTest: the shots' asks as facade/shots.json writes them, each environment reading back as itself.
-//! Not ported: aTheme30IsMade40ForTheLibrary (the look package, which stays in Kotlin, xplat.md 1.3).
+//! aTheme30IsMade40ForTheLibrary is among looks.rs's cases.
 mod common;
 use common::{forms, shots, test_data};
 use youmo_scene::engine::env::{Env, Input, MarkSettings, Shift, Texts};

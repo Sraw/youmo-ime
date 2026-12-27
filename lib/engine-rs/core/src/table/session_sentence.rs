@@ -8,6 +8,7 @@ use super::grouped::{Grouping, Lexicon, Live, Search, Taps, against, exact};
 use super::merged::{Found, Item, MergedOrder};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
+use super::rules;
 use super::saved::is_saved;
 use super::sentence::{Before, Cell, Graph, Of, Reading, Run, Way, Word};
 use super::session::{Fixed, TableSession};
@@ -15,7 +16,8 @@ use crate::data::NO_WORD;
 use crate::lattice::{CoarseWords, previous};
 use crate::learn::habits::Firsts;
 use crate::learn::keyed_rows::{self, Pick};
-use crate::learn::{Commit, Row};
+use crate::learn::state::MAX_FORMED;
+use crate::learn::{Code, Commit, Row};
 use crate::session::Snapshot;
 use crate::session::preedit_places::{PlacesBuilder, PreeditPlaces};
 use crate::text::{Text, code_point_count};
@@ -691,14 +693,16 @@ impl<'d> TableSession<'d> {
         let shown = if as_read { Vec::new() } else { self.read_alone() };
         let mut prev = self.word_before();
         let keys = self.keys_pressed();
-        let mut rows = LearnedRows { kind: self.kind(), ..LearnedRows::default() };
-        for (from, to, word) in words {
+        let new = self.new_word(words, &text);
+        let origin = new.as_ref().map_or(Row::DICTIONARY, |n| n.1);
+        let mut rows = LearnedRows { kind: self.kind(), origin, ..LearnedRows::default() };
+        for (k, (from, to, word)) in words.iter().enumerate() {
             let piece = self.sentence.pieces.iter().find(|p| (p.from, p.to) == (*from, *to));
             let (guessed, aside) = piece.map_or((false, false), |p| (p.guessed, p.aside));
             let text = word.text(&table);
             if aside {
                 rows.end();
-                self.put_in.push((text, std::mem::take(&mut prev)));
+                prev = Text::new();
                 continue;
             }
             // where it was read otherwise, what of the sentence stood over its keys
@@ -712,12 +716,17 @@ impl<'d> TableSession<'d> {
             let pick = Pick { keys, text: text.clone(), how, shown: stood, own, prev: prev.clone() };
             // the keys of a wildcard's word are not its code
             let pick = (!guessed).then_some(pick);
+            if let Some((read, _)) = &new {
+                rows.word(pick, read[k].clone(), &prev);
+                prev = read[k].text.clone();
+                continue;
+            }
             let said = self.simplify(&text);
             match self.import_of(&text).filter(|_| matches!(word.of, Of::Outside(_))) {
-                Some(e) => rows.import(pick, crate::learn::Word::new(text.clone(), e.spelled()), &prev),
+                Some(e) => rows.import(pick, crate::learn::Word::new(text, e.spelled()), &prev),
                 None => rows.word(pick, crate::learn::Word::new(said.clone(), Text::new()), &prev),
             }
-            self.put_in.push((text, std::mem::replace(&mut prev, said)));
+            prev = said;
         }
         rows.end();
         self.clear();
@@ -730,6 +739,48 @@ impl<'d> TableSession<'d> {
         }
         self.wrote_down(&text, commit);
         text
+    }
+
+    // [words], [text] together, each as it reads, and where the whole is from, if it is what pinyin makes the user's once
+    // put in twice: a few characters neither the table nor the user has as a word
+    fn new_word(&self, words: &[(usize, usize, Word)], text: &[u16]) -> Option<(Vec<crate::learn::Word>, i32)> {
+        let word = self.simplify(text);
+        let length = code_point_count(&word);
+        let aside = self.sentence.pieces.iter().any(|p| p.aside);
+        if aside || words.len() < 2 || length > MAX_FORMED || code_point_count(text) != length {
+            return None;
+        }
+        let h = self.habits();
+        if h.mine_order(&word) >= 0 || self.unwanted(&word, text, false) {
+            return None;
+        }
+        let l = self.language.as_ref()?;
+        let import = self.import_of(&word);
+        for typed in [text, &word] {
+            let Some((code, listed)) = self.coded(typed) else { continue };
+            if listed || (l.blocked_under)(&Code::new(self.kind(), self.filed(&code))).contains(typed) {
+                return None;
+            }
+            if import.is_none() && self.shared.under(&[code]).iter().any(|w| w.1 == word) {
+                return None;
+            }
+        }
+        let (reading, origin) = match import {
+            Some(e) => (e.spelled(), Row::IMPORTED),
+            // put in once in pinyin, it was read there
+            None => (h.pending_reading(&word).or_else(|| (l.pinyin)(&word))?, Row::NONE),
+        };
+        let syllables: Vec<&[u16]> = reading.split(|&c| c == b' ' as u16).collect();
+        if syllables.len() != length {
+            return None;
+        }
+        let mut read = rules::code_points(&word).into_iter().zip(syllables);
+        let table = &*self.table;
+        let each = words.iter().map(|w| {
+            let (chars, syllables): (Vec<_>, Vec<_>) = read.by_ref().take(code_point_count(&w.2.text(table))).unzip();
+            crate::learn::Word::new(chars.concat(), syllables.join(&u16::from(b' ')))
+        });
+        Some((each.collect(), origin))
     }
 
     // the words read of the keys alone: nothing chosen but what a wildcard stands for, no place told
@@ -989,6 +1040,8 @@ impl<'d> TableSession<'d> {
 #[derive(Default)]
 struct LearnedRows {
     kind: Text,
+    // of the words after one another
+    origin: i32,
     picks: Vec<Pick>,
     whole: Vec<crate::learn::Word>,
     prev: Text,
@@ -1012,6 +1065,6 @@ impl LearnedRows {
 
     fn end(&mut self) {
         let (picks, whole) = (std::mem::take(&mut self.picks), std::mem::take(&mut self.whole));
-        self.all.extend(keyed_rows::of(&self.kind, &picks, &whole, &self.prev, Row::DICTIONARY));
+        self.all.extend(keyed_rows::of(&self.kind, &picks, &whole, &self.prev, self.origin));
     }
 }

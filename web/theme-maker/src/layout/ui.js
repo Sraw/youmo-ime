@@ -11,6 +11,7 @@
   const LE = window.YoumoLayoutEdit;
   const F = window.YoumoForm;
   const D = window.YoumoDrawn;
+  const B = window.YoumoBrowser;
   const $ = (id) => document.getElementById(id);
   const ICONS = JSON.parse($('youmo-engine-icons').textContent);
   const EXAMPLES = JSON.parse($('youmo-layout-examples').textContent);
@@ -1373,13 +1374,7 @@
     }
     set(r.xml);
     const name = LM.fileName(r.xml);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/octet-stream' }));
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    B.download(name, r.xml);
     toast('已保存 ' + name);
     if (told) return;
     told = true;
@@ -1618,19 +1613,13 @@
   let unread = false; // the draft could not be read: none is kept
   async function start() {
     if (!E) {
-      // a browser too old to read the engine's script leaves no 'youmo-engine' either
-      document.body.textContent = !globalThis['youmo-engine-left-out']
-        ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
-        : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
+      document.body.textContent = B.noEngine();
       return;
     }
     FORMAT = E.layoutFormat();
     wire();
     lookAtMaking(); // not waited for: the layout opens whatever becomes of it
-    try {
-      await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
-    } catch (e) {
-    }
+    await B.fonts();
     let kept = null;
     try {
       kept = store && await M.firstDraft(store);

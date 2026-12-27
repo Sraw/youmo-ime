@@ -86,6 +86,15 @@ impl PetMachine {
         self.enter(IDLE, now_ms);
     }
 
+    /// The theme maker's: [name] from its first frame, any state the pet has, as one key of its own would play it.
+    pub fn play(&mut self, name: Name, now_ms: i64) {
+        self.shown(now_ms);
+        if self.has(index(name)) {
+            self.enter(index(name), now_ms);
+            self.then = IDLE;
+        }
+    }
+
     /// Hidden: stopped where it is, no time kept.
     pub fn hidden(&mut self) {
         self.shown = false;
@@ -149,7 +158,7 @@ impl PetMachine {
         let frames = s.frames;
         let k = self.elapsed(now_ms) * self.fps[self.state] / SECOND;
         // a drag not looping stays on its last frame till the pet is put down
-        let drag_over = self.state == DRAG && !s.looped && k >= frames;
+        let drag_over = self.lifted && !s.looped && k >= frames;
         let f = if self.held || drag_over { frames - 1 } else { k % frames };
         self.frozen = ((self.state as i32) << STATE_SHIFT) | f as i32;
         self.frozen
@@ -163,7 +172,7 @@ impl PetMachine {
         self.advance(now_ms);
         let s = self.sheet();
         let k = self.elapsed(now_ms) * self.fps[self.state] / SECOND;
-        let over = self.state == DRAG && !s.looped && k >= s.frames - 1;
+        let over = self.lifted && !s.looped && k >= s.frames - 1;
         let turns = !self.held && !over && (s.frames > 1 || self.end() != i64::MAX);
         let frame = if turns { self.boundary(k + 1) } else { i64::MAX };
         let sleep = self.sleep_at();
@@ -203,7 +212,7 @@ impl PetMachine {
     // when the state's playing ends; idle and a looping one's never
     fn end(&self) -> i64 {
         let s = self.sheet();
-        let rounds = if self.held || self.state == IDLE || self.state == DRAG {
+        let rounds = if self.held || self.state == IDLE || self.lifted {
             return i64::MAX;
         } else if self.state == SLEEP {
             if s.looped { SLEEP_ROUNDS } else { 1 }

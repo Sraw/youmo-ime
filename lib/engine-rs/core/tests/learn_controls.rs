@@ -18,7 +18,7 @@ use youmo_engine::learn::control::learning_control::{ALL, Files, SharedLog, Take
 use youmo_engine::learn::control::log_rewrites;
 use youmo_engine::learn::control::{LearningControl, Span};
 use youmo_engine::learn::record::{kinds, words};
-use youmo_engine::learn::records::{FORMAT, encode};
+use youmo_engine::learn::records::{self, FORMAT, encode};
 use youmo_engine::learn::{Code, LearnLog, LearnRecord, LearnState, LogOptions, Row, log};
 use youmo_engine::platform::{LogFile, StdFile};
 use youmo_engine::store::EMPTIED;
@@ -850,29 +850,29 @@ fn a_start_deletes_the_staged_file_an_older_version_left() {
     assert!(log.state().buried.contains(&u16s("指导")));
 }
 
-// @Uat("PR-112")
+// contract: 0.8.0's record of 甜王 typed in 笔画 a character at a time, an event and a snapshot's row
+// @Uat("TBL-106")
 #[test]
-fn a_clear_of_the_recent_takes_the_words_typed_a_character_at_a_time_in_it() {
-    let runs = |s: &LearnState| {
-        let mut words: Vec<String> = s.runs.keys().map(|t| String::from_utf16_lossy(t)).collect();
-        words.sort();
-        words
-    };
-    let mut s = Scene::new();
-    let typed = |s: &Scene, word: &str, by: Option<i64>| s.log().run_typed(u16s(word), by);
-    let seq = s.guide();
-    typed(&s, "甲子", Some(seq));
-    s.clock.minutes(60);
-    let seq = s.guide();
-    typed(&s, "乙丑", Some(seq));
-    typed(&s, "丙寅", None);
-    let seq = s.guide();
-    typed(&s, "丁卯", Some(seq));
-    assert!(s.log().undo(seq));
-    assert_eq!(runs(s.log().state()), ["丙寅", "乙丑", "甲子"], "丁卯 backspaced");
-    assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some());
-    assert_eq!(runs(s.log().state()), ["甲子"]);
-    assert_eq!(runs(&s.filed()), ["甲子"]);
+fn the_words_0_8_0_kept_of_strokes_typed_apart_are_read_as_nothing_and_gone_once_the_record_is_written_anew() {
+    let sweet = [&[0, 6][..], "甜王".as_bytes()].concat();
+    let typed = [&1i64.to_be_bytes()[..], &[0, 0, 0, 9, 0, 0, 0, 1, 0, 1], &sweet].concat();
+    let row = [&sweet[..], &[0, 1, 0, 0, 0, 1, 0, 2], &1i64.to_be_bytes()].concat();
+    let old = [FORMAT.record(records::RUN_ROW, &row), FORMAT.record(records::RUN_TYPED, &typed)].concat();
+    let holds = |s: &Scene| s.dir.log().windows(6).any(|w| w == "甜王".as_bytes());
+    let rewrites: [fn(&mut Scene); 2] = [
+        |s| assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some()),
+        |s| assert!(s.control.clear_learned(false, &mut |_| {}).unwrap()),
+    ];
+    for rewrite in rewrites {
+        let s = Scene::guided();
+        let (rows, log) = (dump(s.log().state()), [s.dir.log(), old.clone()].concat());
+        std::fs::write(s.dir.0.join(log::FILE), log).unwrap();
+        let mut s = s.reopened(Refusing::default());
+        assert!(holds(&s));
+        assert_eq!(dump(s.log().state()), rows);
+        rewrite(&mut s);
+        assert!(!holds(&s));
+    }
 }
 
 // the lines of the file beside the record, its header left out

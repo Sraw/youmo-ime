@@ -1,0 +1,15 @@
+platform	plain	12582912
+file	file
+in	Info.txt	704cc17f4023dd3f
+in	res/10.png	7920d8c0e16de666
+in	res/11.png	e689486ea5f14866
+in	res/12.png	15d7de1eb7c5ad06
+in	res/20.png	056948b665bf21a4
+in	res/21.png	830e45c30ad421e4
+in	res/30.png	056948b665bf21a4
+in	res/40.png	056948b665bf21a4
+in	res/50.png	e88959183b85a0b2
+in	res/1.png	0bdee2b2e5018614
+in	port/appearanceConfig	d664fbf322c69785
+===
+error	NO_KEYBOARD	

@@ -516,19 +516,19 @@
 - **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
 - **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现；手写里屏蔽一个多音字、从联想里屏蔽「大夫」也一样；**屏蔽的词** 里「大夫」每个读音一行，恢复任一行，拼音、五笔、笔画里都回来。
-- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_deleted_is_not_recalled_again_typed_again_nor_the_users_picked_by_its_characters`、`a_split_word_is_the_users_as_it_is_learned_simplified`（繁体输出时分词打出的词按简体记，删除、屏蔽对得上）；设备上不跑。
+- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_word_put_in_once_and_deleted_is_not_the_users_picked_again_by_its_characters`、`a_split_word_is_the_users_as_it_is_learned_simplified`（繁体输出时分词打出的词按简体记，删除、屏蔽对得上）；设备上不跑。
 
-### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
+### TBL-106 [P1] [共用] 笔画里一个字一个字打出的字不记成词；用分词打两次才记，和拼音一样
 - **前提**：B0-笔画。空框。
-- **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。空框里打 丨 乛 一 丨 分词 * 丿 乛 丨（* 是通配），看候选，不选字，直接按数字键 0，看 **自动学到的词**；清空，再打同样的笔画。
-- **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个都是词典的词；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。带通配的那次候选全是单字（「中」第一），没有词；按 0 后框里「中孕0」，「中孕」不算你的词：自动学到的词里没有它，再打同样的笔画第一个还是「中」。一句里有手动加过的词，没等选、按别的键整句上屏的，不算用过它（只在 JVM 上断言）。
-- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`、`a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character`（联想结尾的一段）、`a_key_ending_a_split_counts_only_what_was_shown_towards_a_short_word`（按别的键结束分词）、`the_users_own_word_in_a_sentence_put_in_unseen_as_a_key_ends_a_split_is_no_use_of_it`（这样上屏的一句里有手动加的词）；设备上不跑。
+- **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一；清空，按 `，` 断开后照样再来一遍。看 **自动学到的词**。再用分词打「甜王」（两个字的笔画打全）上屏两次，看 **自动学到的词**，打 丿 一 分词 一，切到拼音打 t i a n w a n g。空框里打 丨 乛 一 丨 分词 * 丿 乛 丨（* 是通配），看候选，不选字，直接按数字键 0，看 **自动学到的词**；清空，再打同样的笔画。
+- **预期**：逐字打过以后第一页还是没有「甜王」，候选和打之前一样，自动学到的词里也没有。用分词上屏两次后自动学到的词里有「甜王」，笔画里它排第一，拼音里也有。全程没有提示条。带通配的那次候选全是单字（「中」第一），没有词；按 0 后框里「中孕0」，「中孕」不算你的词：自动学到的词里没有它，再打同样的笔画第一个还是「中」。一句里有手动加过的词，没等选、按别的键整句上屏的，不算用过它（只在 JVM 上断言）。从 0.8.0 升级、恢复 0.8.0 的备份以后，那时逐字打记下的词不再出现（只在 JVM 上断言）。
+- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeTeachNoWordASplitTwiceDoes`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_teach_nothing_the_same_word_split_twice_is_the_users`、`characters_typed_one_at_a_time_change_nothing_of_what_a_split_lists`、`the_words_0_8_0_kept_of_strokes_typed_apart_are_read_as_nothing_and_gone_once_the_record_is_written_anew`、`the_words_0_8_0_kept_of_strokes_typed_apart_are_left_out_of_its_backup`、`a_key_ending_a_split_counts_only_what_was_shown_towards_a_short_word`（按别的键结束分词）、`the_users_own_word_in_a_sentence_put_in_unseen_as_a_key_ends_a_split_is_no_use_of_it`（这样上屏的一句里有手动加的词）；设备上不跑。
 
 ### TBL-107 [P1] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
 - **前提**：B0-笔画。空框；用户词库里手动加「交𬌗」（读音随意）。
-- **操作**：逐字打「人」「乭」，按。；再逐字打「人」「乵」，按。。打 丿 分词 看候选，长按「人乵」看 **为什么排在这**。打「交」的前几笔 分词 「𬌗」的前几笔（一 乛 …）。逐字打「𬌗」「王」，再用分词打它们。
-- **预期**：「人乵」在「人乭」前面，都在词典的头几个词后面（没用分词选过）；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出。
-- **JVM**：Rust `twenty_words_the_same_strokes_start_list_the_last_typed_first`、`the_users_own_then_the_dictionarys_then_those_typed_apart_the_last_of_the_same_count_first`、`recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_next_four`、`of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too`、`a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part`，真数据 `StrokeInputUatTest.aWordWithACharacterOfTwoUnitsIsRecalledBySplit`（:lib:ime-eval:uatTest）；设备上不跑。
+- **操作**：打 丿丶 分词 一一 选「人乭」，再打 丿丶 分词 丿丶 选「人乵」。打 丿 分词 看候选，长按「人乵」看 **为什么排在这**。打「交」的前几笔 分词 「𬌗」的前几笔（一 乛 …）。用分词打「𬌗」「王」选「𬌗王」，再换几笔打它。
+- **预期**：「人乵」第一、「人乭」第二，词典的词在后面；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出，换几笔打「𬌗王」排第一。
+- **JVM**：Rust `twenty_words_the_same_strokes_start_list_the_last_typed_first`、`those_put_in_whole_the_last_of_the_same_count_first_then_the_users_own_then_the_dictionarys`、`of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too`、`a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part`，真数据 `StrokeInputUatTest.aWordWithACharacterOfTwoUnitsIsFirstOncePutIn`（:lib:ime-eval:uatTest）；设备上不跑。
 
 ### TBL-110 [P1] 从 0.7.3 升级：用过、没开调频的码表，第一次再用时提示一次候选怎么排；别人都不提示
 - **前提**：同 TBL-103（五笔开着调频、二笔没开，都用过）；另用笔画打过字、关掉了它的 **调频**。
@@ -740,3 +740,9 @@
 - **操作**：连打两个编码，把第二段换成候选里另一个，上屏；同样的再来一次，再打第三次；单独打第二个编码。另打一句，上屏后马上全部删掉，再打同一句。在密码框和无痕里各来一遍。
 - **预期**：第三次不用改就是改过的；头一个词后面单独打第二个编码，也是它在最前。删掉的那句不算学过。密码框、无痕里打的不记。
 - **JVM**：Rust `a_word_changed_in_a_sentence_goes_first_by_itself_and_one_picked_by_itself_first_in_a_sentence`、`a_sentence_deleted_leaves_the_record_as_before`、`a_field_that_learns_nothing_is_taught_nothing_by_a_sentence`；设备上不跑。
+
+### TBL-466 [P1] [共用] 五笔整句连打：同样的 2～4 个字上屏两次成你的词，不从句子里切词
+- **前提**：同 TBL-464，学过的清空；框里不记录习惯时另来一遍。
+- **操作**：连打「汪」「小明」两个编码，空格上屏「汪小明」，清空，按组词规则打它的编码看候选；再打一遍、看一遍。换 98 版按 98 的编码打，换拼音打 wangxiaoming；连打「我找汪小明」看编码行。再打一个五个字以上的句子，中间夹着另一个新词，两遍；另分两次上屏「徐」「静」。打一遍新词马上删掉，再打一遍。关掉 **整句连打**，逐字打「徐」「静」，点 `，`。
+- **预期**：第一次后没有「汪小明」，第二次后 86、98、拼音都打得出，句子里它是一段。长句中间的、分两次上屏的都不成词。删掉的那遍不算。关掉后逐字打的照旧一次就学（TBL-11）。密码框、无痕里打的不算；删除、屏蔽过的不再学回来。
+- **JVM**：Rust `what_is_put_in_twice_whole_is_the_users_word_as_in_pinyin`、`what_is_deleted_or_typed_where_nothing_is_learned_is_no_time_it_was_put_in`、`nothing_is_cut_out_of_what_is_typed_code_by_code_either`、`a_word_put_in_twice_in_a_sentence_is_typed_by_its_code_in_both_versions_and_in_pinyin`、`turned_on_or_off_or_the_table_changed_in_a_run_nothing_of_it_is_learned`；设备上不跑。

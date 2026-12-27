@@ -8,8 +8,8 @@ import java.util.Base64
 import java.util.zip.Deflater
 import java.util.zip.GZIPOutputStream
 
-// The keyboard's drawing engine in Kotlin, which lib/engine-rs/scene is held to: the app's tests run it on the JVM; its
-// skin and 3.0 converters are the theme maker's page's too, in JS.
+// The keyboard's drawing engine in Kotlin, which lib/engine-rs/scene is held to: the app's tests run it on the JVM. The
+// theme maker's page has the Rust one, made here (youmoEngine).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.animalsniffer)
@@ -24,27 +24,11 @@ kotlin {
             freeCompilerArgs.add("-Xjdk-release=11")
         }
     }
-    js {
-        // ContentTest's px-by-px sweeps build a few thousand scenes: past mocha's 2 s
-        nodejs { testTask { useMocha { timeout = "120s" } } }
-        // one UMD file a page loads with a script element; not the browser target, whose webpack and karma the page does not need
-        outputModuleName.set("youmo-engine")
-        binaries.library()
-        compilerOptions {
-            moduleKind.set(org.jetbrains.kotlin.gradle.dsl.JsModuleKind.MODULE_UMD)
-            useEsClasses.set(true)
-        }
-    }
     sourceSets {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
     }
-}
-
-val engineLink = tasks.named<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile>("compileProductionLibraryKotlinJs") {
-    // one name for the link and the klibs is a compiler error
-    compilerOptions.freeCompilerArgs.add("-Xir-module-name=youmo-engine")
 }
 
 val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
@@ -57,7 +41,7 @@ val cargoWebEngine = tasks.register<Exec>("cargoWebEngine") {
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "ffi-web/src/**", "scene/src/**") },
+        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "ffi-web/src/**", "scene/src/**", "skin-zip/src/**", "zip/src/**") },
         // the built-in layouts and themes scene reads with include_str!
         fileTree("src/commonMain") { include("layouts/*.xml", "themes/*.xml") },
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
@@ -66,8 +50,7 @@ val cargoWebEngine = tasks.register<Exec>("cargoWebEngine") {
 }
 
 tasks.register<YoumoEngineTask>("youmoEngine") {
-    description = "The theme maker's library, one script: the wasm module, what is still Kotlin's, and the page's side of both."
-    skins.set(layout.file(engineLink.flatMap { it.destinationDirectory }.map { it.file("youmo-engine.js").asFile }))
+    description = "The theme maker's library, one script: the wasm module and the page's side of it."
     wasm.fileProvider(cargoWebEngine.map { it.outputs.files.singleFile })
     val src = rootProject.layout.projectDirectory.dir("web/theme-maker/src/engine")
     page.from(src.file("bytes.js"), src.file("canvas.js"), src.file("engine.js"))
@@ -76,10 +59,6 @@ tasks.register<YoumoEngineTask>("youmoEngine") {
 
 /** A script element's text, and a node module: `youmo-engine`'s `{YoumoEngine, ready}`. */
 abstract class YoumoEngineTask : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val skins: RegularFileProperty
-
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val wasm: RegularFileProperty
@@ -116,12 +95,6 @@ abstract class YoumoEngineTask : DefaultTask() {
             listOf(
                 "(function () {",
                 "'use strict';",
-                // Kotlin's UMD finds a module of its own here: the page's global is this file's to set
-                // a function: run by engine.js where a skin or a 3.0 theme first asks for it
-                "const skinsModule = () => (function (module, exports, define) {",
-                packed(skins.get().asFile.readText()),
-                "return module.exports;",
-                "})({ exports: {} }, {}).YoumoSkins;",
                 "const WASM = '" + Base64.getEncoder().encodeToString(gzipped(wasm.get().asFile)) + "';",
                 page.files.joinToString("\n") { packed(it.readText().replace(JSDOC, "")) },
                 "if (typeof module === 'object' && module.exports) module.exports = engine;",
@@ -133,22 +106,14 @@ abstract class YoumoEngineTask : DefaultTask() {
     }
 }
 
-// a lock that does not match fails the build, and so does a run that would write one where none is committed
-rootProject.extensions.configure<org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension> {
-    reportNewPackageLock.set(true)
-}
-
 dependencies {
     // minSdk 29; keep in step with minSdk and ime-core's
     signature(variantOf(libs.gummyBears.api29) { artifactType("signature") })
 }
 
-// told where by a system property (JVM) or the environment (node), so no absolute path is compiled into anything
+// told where by a system property, so no absolute path is compiled into anything
 val themeDoc = rootProject.layout.projectDirectory.file("docs/theme-format.md")
 val testData: String = layout.projectDirectory.dir("src/commonTest/data").asFile.absolutePath
-tasks.withType<org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest>().configureEach {
-    environment("SCENE_TEST_DATA", testData)
-}
 
 // read by path, not off the classpath, so a changed layout or snapshot reruns the tests
 val recording = providers.gradleProperty("snapshots.record").getOrElse("false") == "true"
@@ -172,7 +137,6 @@ tasks.withType<AbstractTestTask>().configureEach {
 }
 
 tasks.withType<Test>().configureEach {
-    // JVM only: the JS run then compares with what the JVM wrote, so the two agree or fail
     systemProperty("snapshots.record", providers.gradleProperty("snapshots.record").getOrElse("false"))
     systemProperty("scene.testData", testData)
     systemProperty("scene.themeDoc", themeDoc.asFile.absolutePath)

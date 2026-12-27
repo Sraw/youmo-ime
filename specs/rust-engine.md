@@ -772,6 +772,9 @@ function itself 7–300 ns.
   exported (`harmony/tools/build-voice.sh`). Empty on the host.
 - `themes` (`youmo-themes`): the user's themes where the app keeps them by id (iOS, HarmonyOS; Android's `ThemeFilesManager`
   keeps them by name): listed, imported, exported, restored; the platform decodes images and opens fonts (`Codec`).
+- `skin-zip` (`youmo-skin-zip`): another input method's skin file unpacked in memory, a ZIP spoiled against unpacking too
+  (specs/app.md); for `themes` and `ffi-web`, so it takes the GB18030 table from its caller (the engine's, the browser's) and
+  not `core`, which the page's wasm must not carry. `names`: which picked files are themes and which skins.
 - `golden`: the reading and recording of the golden files under `parity/`, for the crates' tests.
 - `kept` (`youmo-kept`): the quick phrases (`phrases`, Android's files) and the clipboard's items (`clips`) where the app
   and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
@@ -819,13 +822,23 @@ function itself 7–300 ns.
   JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what
   the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.
 - `ffi-web` (`youmo-engine-web`): the Scene for the theme maker's page as a wasm module (specs/testing.md, the engine in
-  the page); `skin/`, which must unwind, is left out of a wasm build.
+  the page), `skins.rs` its skins' and 3.0 themes' questions. It alone has `youmo-scene`'s `sealed-skins` (Sogou's key),
+  so no other crate may depend on it.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
   `SceneText` byte for byte as Kotlin's on the snapshots.
   A layout's check (`layout/check.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that
   show the same rows at the same size: a restore checks many layouts, on a phone. `expand::Asks` says what the rows read of
   the input, so a binding or condition that comes to read more of it changes there too, as does the drawing's own
   (`tests/layout_check.rs`, `scenes_alike_to_the_check_are_drawn_alike`, draws each and compares).
+  - `look/`: a theme 3.0 (the json before theme.xml), which nothing calls yet: Android's and the page's are still
+    Kotlin's. `reader` reads its json strictly (`ThemeLookReader`), `writer` writes it (`write` as `ThemeLookWriter`,
+    `saved` as Android's file has it, which differs only in how control characters are escaped), `theme` makes it a theme 4.0
+    (`LookTheme`), `older` reads a file as Android does (`CustomThemeSerializer`: kotlinx's looser JSON, 1.0–2.1
+    brought to 3.0) and says why not in four kinds, no sentence. Names stay UTF-16 until written: JSON can name half a
+    surrogate pair, which tells two keys apart in Kotlin and is `?` in its files. Limits: a 3.0 file's are Kotlin's
+    (1,000,000 characters, 32 deep, a string 4,096, `Keys::MAX_OVERRIDES` or the caller's); `older` takes 4,000,000
+    characters before its white space goes, where Kotlin has only its memory, and 400 deep as kotlinx does.
+    A change to a rule here changes Kotlin's (`scene/look/`, `CustomThemeSerializer`) with it, and the golden of specs/testing.md.
 - `eval` (`youmo-eval`): the measurements: typing the sets on each keyboard, the learning, voice's, the releases' reports
   (its usage lists the commands; lib/ime-eval holds the sets and scripts).
 - `dict` (`youmo-dict`): the engine data's compilers, which the app's build runs.

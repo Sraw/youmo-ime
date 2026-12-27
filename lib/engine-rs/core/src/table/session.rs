@@ -92,8 +92,6 @@ pub struct TableSession<'d> {
     predictor_after: Text,
     journal: FieldJournal,
     words: TableRun,
-    // the words of the sentence this action put in, each with the word before it
-    pub(super) put_in: Vec<(Text, Text)>,
     // the last word before worked out, and what of
     word_before: Option<WordBefore>,
     // the commit this action's text was learned as
@@ -171,7 +169,6 @@ impl<'d> TableSession<'d> {
             predictor_after: Text::new(),
             journal,
             words: TableRun::default(),
-            put_in: Vec::new(),
             word_before: None,
             written_by: None,
             predictions_at: 0,
@@ -386,25 +383,15 @@ impl TableLanguageView<'_, '_> {
 // the words of runs typed a character at a time, and the emoji after a self-commit
 impl<'d> TableSession<'d> {
     // the run [action] went on or ended, learned from as it ends; [prev]: the word before [action]
-    fn ran(&mut self, action: &Action, s: Snapshot, verified: bool, prev: Text) -> Snapshot {
-        let composing = !self.input_empty();
+    fn ran(&mut self, action: &Action, s: &Snapshot, verified: bool, prev: Text) {
+        // typed whole at a commit, words need no cutting out: [new_word](Self::new_word)
+        if self.options.sentence {
+            return;
+        }
         let by = self.written_by;
-        let words = std::mem::take(&mut self.put_in);
-        if words.is_empty() {
-            self.words.followed(action, &s, verified, composing, by, by.map(|_| prev).unwrap_or_default());
-            self.learn_runs();
-            return s;
-        }
-        let sentence: usize = words.iter().map(|w| w.0.len()).sum();
-        for (word, prev) in words {
-            self.words.word_committed(&word, by, prev);
-            self.learn_runs();
-        }
-        // a mark that put it in
-        let rest = Snapshot { commit: s.commit[sentence..].to_vec(), ..s.clone() };
-        self.words.followed(action, &rest, verified, composing, by, Text::new());
+        let composing = !self.input_empty();
+        self.words.followed(action, s, verified, composing, by, by.map(|_| prev).unwrap_or_default());
         self.learn_runs();
-        s
     }
 
     fn learn_runs(&mut self) {
@@ -442,9 +429,7 @@ impl<'d> TableSession<'d> {
             let word = chars[at.clone()].concat();
             let typed: Text = run[at.clone()].iter().flat_map(|c| c.0.iter().copied()).collect();
             let mine = h.mine_order(&word) >= 0;
-            // a word deleted stays in the record as such, the user's again or not
-            let deleted = h.buried(&word) && !mine && self.shared.added_at(&word).is_none();
-            if deleted || self.shared.blocked(&word) || self.shared.blocked(&typed) {
+            if self.unwanted(&word, &typed, mine) {
                 continue;
             }
             let by = run[at.clone()].iter().rev().find_map(|c| c.1);
@@ -452,13 +437,26 @@ impl<'d> TableSession<'d> {
         }
     }
 
+    // whether [word], [typed] so, was deleted or is blocked everywhere
+    pub(super) fn unwanted(&self, word: &[u16], typed: &[u16], mine: bool) -> bool {
+        // a word deleted stays in the record as such, the user's again or not
+        let deleted = self.habits().buried(word) && !mine && self.shared.added_at(word).is_none();
+        deleted || self.shared.blocked(word) || self.shared.blocked(typed)
+    }
+
+    // the code [typed] goes by as a word, and whether the table has it there
+    pub(super) fn coded(&self, typed: &[u16]) -> Option<(Text, bool)> {
+        let table = &*self.table;
+        let full = table.encode(typed).filter(|c| c.len() == table.max_length)?;
+        let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, typed));
+        Some((listed.unwrap_or(&full).to_vec(), listed.is_some()))
+    }
+
     // [word] as it is learned, [typed] as the table has it; [prev] the word before it, as a pick's; [by]: the commit
     // that wrote the word's end, deleted with which it is taken back
     fn learn_word(&mut self, word: &[u16], typed: &[u16], mine: bool, prev: &[u16], by: Option<i64>) {
+        let Some((code, listed)) = self.coded(typed) else { return };
         let table = &*self.table.clone();
-        let Some(full) = table.encode(typed).filter(|c| c.len() == table.max_length) else { return };
-        let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, typed));
-        let code = listed.unwrap_or(&full).to_vec();
         let kind = self.kind();
         let Some(l) = self.language.as_ref() else { return };
         // what was learned before is counted first: written over, it would have the whole state copied for it
@@ -467,11 +465,11 @@ impl<'d> TableSession<'d> {
             return;
         }
         // written otherwise simplified, it would be the user's under a code it is not typed by
-        if listed.is_none() && typed != word {
+        if !listed && typed != word {
             return;
         }
         let h = self.habits();
-        if listed.is_none() && !mine {
+        if !listed && !mine {
             if let Some(reading) = (l.pinyin)(word) {
                 h.make_mine_of_run(word, &reading, by);
             }
@@ -1651,7 +1649,7 @@ impl Session for TableSession<'_> {
         self.written_by = None;
         let prev = if self.learning { self.word_before() } else { Text::new() };
         let s = self.space_apply(action);
-        let s = self.ran(action, s, verified, prev);
+        self.ran(action, &s, verified, prev);
         self.marked(s)
     }
 

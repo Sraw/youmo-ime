@@ -243,15 +243,13 @@ jobs:
       - name: Set up the build
         uses: ./.github/actions/setup-build
         with:
-          npm: "true"
           rust: host
           wasm: "true"
 
       # verifyScene (the root build.gradle.kts):
-      # :lib:keyboard-scene, the keyboard's drawing engine (Kotlin Multiplatform): `check` runs its
-      # tests on the JVM and on node (the JS build, node fetched by Gradle, SHA-256 checked), the
-      # scene snapshots compared on both, the API level guard and the coverage floors on the JVM.
-      # `youmoEngine`: the engine as the theme maker page has it (060-render-p3 W1; not in git: the
+      # :lib:keyboard-scene, the keyboard's drawing engine in Kotlin: `check` runs its tests on the JVM,
+      # the scene snapshots compared, the API level guard and the coverage floors.
+      # `youmoEngine`: the Rust engine as the theme maker page has it (060-render-p3 W1; not in git: the
       # page's tests below put it in the page, as pages.yml does, and hold it to the snapshots).
       - name: Run the drawing engine's tests and build the makers' engine
         run: ./gradlew --build-cache --continue verifyScene
@@ -298,6 +296,11 @@ jobs:
       - name: Run the makers' tabs smoke test
         if: success() || failure()
         run: node web/theme-maker/test/tabs-smoke.mjs "$(command -v google-chrome || command -v chromium)"
+
+      # the skins' page: a skin chosen, shown, saved, handed to the maker
+      - name: Run the skins' page's smoke test
+        if: success() || failure()
+        run: node web/theme-maker/test/convert-smoke.mjs "$(command -v google-chrome || command -v chromium)"
 
       - name: Annotate test failures
         if: failure()
