@@ -45,14 +45,14 @@ pub fn theme_name(name: &[u16]) -> Units {
 /// (`a~2.png`), so two images of one name in two folders stay two.
 pub fn file_names(look: &ThemeLook) -> Vec<(&Units, Units)> {
     let mut taken = HashSet::new();
-    // the number to try first of a name: those before it are taken, and a scan from 1 for each of many files is long
-    let mut next: HashMap<Units, usize> = HashMap::new();
+    // the number to try first of a name as cut: those before it are taken, and a scan from 1 for each of many files is long
+    let mut next: HashMap<(Units, Units), usize> = HashMap::new();
     let numbered = |path: &[u16]| {
         let name = safe(path);
         let dot = name.iter().rposition(|c| *c == u16::from(b'.'));
         let dot = dot.filter(|d| *d > 0 && name.len() - d <= MAX_EXTENSION).unwrap_or(name.len());
         let (stem, extension) = name.split_at(dot);
-        let n = next.entry(name.clone()).or_insert(1);
+        let n = next.entry((cut(stem, MAX_FILE - extension.len()).to_vec(), extension.to_vec())).or_insert(1);
         loop {
             let number: Units = if *n == 1 { Vec::new() } else { format!("~{n}").encode_utf16().collect() };
             let made = [cut(stem, MAX_FILE - extension.len() - number.len()), &number, extension].concat();
