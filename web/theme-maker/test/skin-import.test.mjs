@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -346,4 +347,93 @@ test('a font the browser does not open is left out and said', async () => {
   const { doc, notes } = await openSkin('font.ssf', skin, io);
   assert.doesNotMatch(doc.xml, /<font|font="skin"/);
   assert.ok(notes[0].lines.includes(M.SKIN_NOTES.FONT));
+});
+
+/** The engine with `answer(question, last)` run before each answer, `last` the request's last byte: what it throws, the engine falls by. */
+function engineWith(answer, clock = performance) {
+  const made = [];
+  const wasm = {
+    Module: WebAssembly.Module,
+    Instance: class {
+      constructor(m, i) {
+        const e = new WebAssembly.Instance(m, i).exports;
+        let of = [0, 0];
+        made.push(this);
+        this.exports = {
+          memory: e.memory, answer_len: e.answer_len,
+          request: (n) => (of = [e.request(n), n])[0],
+          answer: () => {
+            const b = new Uint8Array(e.memory.buffer, ...of);
+            answer(new TextDecoder().decode(b.subarray(4, 4 + b[0])), b[b.length - 1]);
+            return e.answer();
+          },
+        };
+      }
+    },
+  };
+  const module = { exports: {} };
+  new Function('WebAssembly', 'performance', 'module', 'require', readFileSync(ENGINE, 'utf8'))(wasm, clock, module, createRequire(import.meta.url));
+  return { engine: module.exports.YoumoEngine, made };
+}
+const opened = (engine, name) => M.open(engine, L, FORMAT, file(name), name, nodeIo);
+
+test('a skin the engine falls over is a broken skin, in words, and the next one converts', async () => {
+  let falls = true;
+  const { engine, made } = engineWith((question) => { if (falls && question === 'convertSkin') throw new WebAssembly.RuntimeError('memory access out of bounds'); });
+  const e = await opened(engine, 'sea.bds').then(() => assert.fail('converted'), (x) => x);
+  assert.equal(e.reason, 'BROKEN');
+  assert.equal(M.openError(e), string('exception_skin_not_zip'));
+  falls = false;
+  assert.equal((await opened(engine, 'sea.bds')).doc.xml, (await openSkin('sea.bds')).doc.xml);
+  assert.equal(made.length, 3, 'one for each fall and one after');
+});
+
+test('a key layout the engine falls over is left out and said, the skin the same without it', async () => {
+  const { engine } = engineWith((question, last) => { if (question === 'convertSkin' && last) throw new WebAssembly.RuntimeError('memory access out of bounds'); });
+  const [whole, without] = [await openSkin('sea.bds'), await opened(engine, 'sea.bds')];
+  assert.ok(Object.keys(whole.skin.layouts).length > 0);
+  assert.deepEqual(Object.keys(without.skin.layouts), []);
+  assert.equal(without.doc.xml, whole.doc.xml);
+  assert.deepEqual(without.doc.files, whole.doc.files);
+  assert.ok(without.notes[0].lines.includes(string('theme_pack_skin_note_layout')), without.notes[0].lines.join('\n'));
+});
+
+test('a skin the memory has no room for is told as that, and the next one converts', async () => {
+  const words = '这个皮肤太大，浏览器内存不够';
+  // the module's memory held to 128 MB; past the 2 GB one allocation takes, the same file many times over
+  const said = execFileSync(process.execPath, ['--wasm-max-mem-pages=2048', '-e', `
+    const { YoumoEngine: E } = require(${JSON.stringify(ENGINE)});
+    const files = (n) => Array.from({ length: n }, (_, i) => ({ name: i + '.bin', bytes: new Uint8Array(24 << 20) }));
+    const one = new Uint8Array(100 << 20);
+    console.log(JSON.stringify([
+      E.convertSkin(files(4), {}, 'a.ssf'), E.skinOpen(files(6), {}), E.convertSkin(Array.from({ length: 30 }, (_, i) => ({ name: i + '', bytes: one })), {}, 'a.ssf'),
+      E.convertSkin([{ name: 'a', bytes: new Uint8Array(9) }], {}, 'a.txt'),
+    ].map((r) => r.reason)));`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const reasons = JSON.parse(said);
+  assert.deepEqual(reasons.slice(0, 3), ['MEMORY', 'MEMORY', 'MEMORY']);
+  assert.ok(!['MEMORY', 'BROKEN'].includes(reasons[3]), reasons[3]);
+  assert.equal(M.skinError({ reason: 'MEMORY' }), words);
+
+  // the page's own: an array the browser has no room for
+  let asked = 0;
+  const { engine } = engineWith((question) => { if (question === 'convertSkin') { asked++; throw new RangeError('Array buffer allocation failed'); } });
+  const e = await opened(engine, 'sea.bds').then(() => assert.fail('converted'), (x) => x);
+  assert.equal(M.openError(e), words);
+  assert.equal(asked, 1, 'not tried again without its layouts');
+});
+
+test('a skin past its minute is given up', async () => {
+  let now = 0;
+  const { engine } = engineWith(() => {}, { now: () => (now += 61_000) });
+  await assert.rejects(opened(engine, 'sea.bds'), (e) => e.reason === 'BROKEN' && /timed out/.test(e.detail));
+});
+
+test("what a big skin took of the engine's memory is not kept", async () => {
+  const { engine, made } = engineWith(() => {});
+  const big = zipOf([...Object.entries(sogou()), ['big.bin', randomBytes(20 << 20)]]);
+  assert.ok((await M.open(engine, L, FORMAT, big, 'big.ssf', nodeIo)).doc.xml);
+  const after = made.length;
+  assert.ok(after > 1, 'let go');
+  await opened(engine, 'sea.bds');
+  assert.equal(made.length, after, 'a small one keeps its own');
 });

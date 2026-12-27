@@ -114,7 +114,7 @@ class ThemeTest {
         assertEquals(Radius(List(4) { 4.0 }), Values.radius("4dp"))
         assertEquals(true, Values.radius("50%")?.half)
         assertEquals(0.0, Values.radius("0")?.corners?.first())
-        // Kotlin/JS refused a name that only began with "system"
+        // a name that only begins with "system"
         assertEquals(Value.Word("systemui"), Values.read("font", "systemui"))
         assertEquals(Value.Word("system"), Values.read("font", "system"))
         assertEquals(1.0, Values.shadow("0 1dp 0 @keyShadow")?.dy)

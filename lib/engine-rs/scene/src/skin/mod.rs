@@ -2,8 +2,9 @@
 //! hostile input: every length and coordinate in it is held to the files there, an image decoded only within
 //! [limits::MAX_IMAGE_PIXELS], and no name in it becomes a file's name.
 
-// a hostile skin's panic is caught (converter, layout_writer); under abort it would end the input method's process
-#[cfg(panic = "abort")]
+// a hostile skin's panic is caught (converter, layout_writer); under abort it would end the input method's process. The
+// web's wasm has no unwinding: there a panic traps and the page goes on with a new instance
+#[cfg(all(panic = "abort", not(target_arch = "wasm32")))]
 compile_error!("skin/ catches a hostile skin's panics with catch_unwind: build with panic = \"unwind\"");
 
 pub mod baidu;

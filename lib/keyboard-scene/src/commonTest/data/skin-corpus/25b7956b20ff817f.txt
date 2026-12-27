@@ -30,7 +30,7 @@ image	l-key-p.png	98	148	2097152	false	14185e7502f13da5
 image	l-key-function-n.png	98	148	2097152	false	fb2576ead0328df5
 image	l-key-enter-n.png	98	148	2097152	false	b58bf1e32c9e1ba5
 image	l-qwerty-q-n.png	98	148	2097152	false	69aa5176e8a629a5
-layout	qwerty	7983
+layout	qwerty	8062
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -113,8 +113,8 @@ layout	qwerty	7983
     <key id="star" when="table-extra=star" label="*" role="star" send="*" mark="false" split="after" width="1"/>
   </row>
   <row split="halves">
-    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.4"/>
-    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.4"/>
+    <key id="shift" when="!table !composing, table !table-lookup !composing, table !table-lookup !table-extra" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.4"/>
+    <key id="apostrophe" when="composing !table, composing table-extra=apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.4"/>
     <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.4"/>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.4"/>
     <gap width="0.1"/>
@@ -190,7 +190,7 @@ layout	qwerty	7983
   </row>
 </keyboard>
 
-layout	nine	4086
+layout	nine	4236
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="nine" name="九键" family="nine" columns="100">
   <meta min-app="0.6.3"/>
@@ -241,7 +241,9 @@ layout	nine	4086
   <row indent="0.5">
     <key id="symbols" label="符" kind="function" role="symbols" text-size="16" text-style="bold" send="layout:Symbol" shortcut="symbols" width="17"/>
     <key id="numbers" label="123" kind="function" role="numbers" text-size="16" text-style="bold" send="layout:Number" shortcut="numbers" width="16"/>
-    <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="9"/>
+    <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="9">
+      <variant when="composing table-extra=apostrophe" label="分词" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'"/>
+    </key>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="9"/>
     <key id="semicolon" when="table-extra=semicolon" label=";" kind="function" role="semicolon" send=";" mark="false" width="6"/>
     <key id="comma" when="table-extra=semicolon" label="," kind="function" role="comma" send="," mark="false" width="6"/>

@@ -420,8 +420,7 @@ diagonal, 10–200%; `particles(file, count ≤ 12, spread ≤ 64dp, ms)`; 1–6
 `ThemeAssetLimits`; decoded with the key images, `ThemePackFiles.images`) is recorded once into a node; a ripple is a node at the
 key's face clipped to it (a rounded rectangle of one radius by its outline, `RenderNode.setClipToOutline`; another shape by its
 path, even-odd, recorded in the node at each press: an outline's path clips from API 33 alone) round a node drawing the image (filtered), scaled 0 → the radius (ease-out) and fading; a particle is a node drawing the image (3 of
-its file's px a dp, however it was decoded) flying to its end (`KeyEffect.Particles.ends`, seeded by the view's press count: the same presses, the same flights,
-JVM and JS alike) and fading. Pools of at most 8 ripples and 48 particles, the one taken longest ago taken past them; the fading nodes drawn with no layer
+its file's px a dp, however it was decoded) flying to its end (`KeyEffect.Particles.ends`, seeded by the view's press count: the same presses, the same flights) and fading. Pools of at most 8 ripples and 48 particles, the one taken longest ago taken past them; the fading nodes drawn with no layer
 of their own (`setHasOverlappingRendering(false)`); made at the first effect played (none for a theme without effects); one `TimeAnimator` while any
 plays whose frames set alpha, scale and translation alone (trace `canvas anim`), ended when none does. Effects play on every press,
 typed fast too (unlike the press scale and the release fade: the pools bound them), where `KeyMotionSwitch` says keys may move;
@@ -1463,7 +1462,7 @@ space and Return, a pack's keys lose every face). A swipe's bubble (`preview_lab
 (`finger_menu::cells`) are Rust's too. Tests: `theme_boards/tests.rs`, themes `tests/import.rs`, `ThemeBoardsHarnessTests`, harness `KeyboardActs`.
 
 A pack's boards of `KeyData.LISTED` become layouts of the user's (061-custom-layout §11, `ThemeLayoutsToList`, app
-`data/layout/`): `PackLayouts.convert` (commonMain, the JS engine's `convertPackLayout` too) judges one as a layout the user
+`data/layout/`): `PackLayouts.convert` (commonMain, the web engine's `convertPackLayout` too) judges one as a layout the user
 imports (0.6.3, P9: reads, its includes read, `judge(typable = false)`: id and family; the loose check of §3.2, what it
 lacks a `lacks` warning; a number board's pads as written, one without `pads=` those it serves, else `full`), id `t<FNV-1a of the theme name, 8 hex>-<board>`,
 `based-on` the board, named 「theme · own name」 within 24, the pack's `grouped-bottom` written in, key names the rule

@@ -9,7 +9,7 @@ compiled is not done.
 | Layer | Where | Run | For |
 |---|---|---|---|
 | ime-core unit tests | `lib/ime-core/src/test` | `./gradlew :lib:ime-core:check` (tests + animal-sniffer + Kover floors) | every decision Kotlin still makes; milliseconds each |
-| Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (the same tests on the JVM and in node, animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
+| Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (on the JVM; animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
 | App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `TinyEngine`, is the same) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*TextSceneWiringTest' --tests '*NineSceneGesturesTest'` |
 | App JVM tests at minSdk | `app/src/test` | `./gradlew :app:testDebugUnitTestAt29` | the same tests at SDK 29, Android 10, which must keep working (below) |
 | Engine UAT replay (counted as shared by the three platforms) | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx); each class has the `UserFileErrors` rule, by which an error of the user's files fails the case that made it |
@@ -638,12 +638,17 @@ as EnvJson, check, convert and write layouts, the built-in layouts and themes, a
 as `wire.rs`'s bytes, the encoding Android's and HarmonyOS's painters read. The page holds a theme or a layout as its
 text and sends it each time, the last few read kept in the module, so there is nothing to free. `web/theme-maker/src/engine/`
 is the page's side: `bytes.js` (the encoding), `canvas.js` (`CanvasMeasurer`, measureText's boxes; `CanvasPainter`,
-ScenePainter op for op) and `engine.js` (`YoumoEngine`, which checks the page's values). Skins and themes 3.0 are still
-converted by `lib/keyboard-scene`'s Kotlin/JS (`jsMain`'s `YoumoSkins`, behind `YoumoEngine`'s `convert30` and `skin…`, run when one of them is first asked for).
+ScenePainter op for op) and `engine.js` (`YoumoEngine`, which checks the page's values). Another input method's skin and a
+theme 3.0 are converted there too (`skins.rs`): the page unzips, decrypts Sogou's container (WebCrypto), decodes pictures
+and writes PNGs; a conversion lacking a picture answers `wanted` and is asked again with it, GB18030 is read by the
+browser's `TextDecoder` through an import, and `late` ends one past its 60 s. The pet's preview, its sheets' limits and
+the letters hard to read are the engine's answers as well (`petFrame`, `petSheet`, `lowContrast`), the words the page's.
 wasm cannot unwind: a panic traps, that question answers `ok: false` with what it said, and the next has a new instance
-(one is kept made, as an old Chromium makes none at once on the page's thread).
+(one is kept made, as an old Chromium makes none at once on the page's thread). A skin it falls over is told as a broken
+file, after once more without key layouts (the app leaves only a bad one out), or, where it had no more memory, as a skin too big (`MEMORY`); an instance grown past 64 MB by a skin is
+not kept, as its memory never shrinks.
 `./gradlew :lib:keyboard-scene:youmoEngine` (cargo with rustup's `wasm32-unknown-unknown`) writes
-`build/youmo-engine/youmo-engine.js`: the module gzipped in base64, the Kotlin/JS and the three scripts in one (indents and
+`build/youmo-engine/youmo-engine.js`: the module gzipped in base64 and the three scripts in one (indents and
 comments dropped, `<!--` and `</` escaped), node's `require` of it ready at once, a page's global `youmo-engine` once
 its `ready` is (`ui.js` awaits it; undefined where the browser cannot run it, which the page then says). The page's CSP
 has `'wasm-unsafe-eval'` for it (Chrome 97, Firefox 102, Safari 16; unpacking it needs `DecompressionStream`: Firefox
@@ -730,7 +735,7 @@ What holds the library to the app:
 
 ## Custom layouts (061-custom-layout L1–L8)
 
-The `.layout` format and its check are keyboard-scene's, held alike on the JVM and in JS: `LayoutReaderTest`,
+The `.layout` format and its check are keyboard-scene's, held by its tests: `LayoutReaderTest`,
 `LayoutWriterTest`, `LayoutCheckTest` (every finding's key, by `LayoutCheck.KEYS`, said by the app's strings and the
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
@@ -799,7 +804,7 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
   backups built in memory, `v052()`, imported through `UserDataManager.import`, restarted, reset, and
   before the first unlock; `uat/fixtures/upgrade/` holds only v0.3.x and v0.4.0 backups).
 - The web page and the app agree: keyboard-scene `DefaultMarksTest` compares `DefaultMarks.of` for every built-in
-  layout with `src/commonTest/data/default-marks/<layout>.json` on the JVM and in node (recorded with
+  layout with `src/commonTest/data/default-marks/<layout>.json` on the JVM (recorded with
   `-Psnapshots.record=true`). The app has no test of its own holding `KeyResolver.marks` with no user settings to the same json: the resolver
   and the page share keyboard-scene `keys/` (`KeyDefaults`, `SlotDefaults`), which is what keeps them alike.
 - Lint: keyboard-scene `BuiltInLayoutLintTest` reads only the built-in `layouts/` (a theme's own layouts may keep the

@@ -1,10 +1,7 @@
 // YoumoEngine, the theme maker's library: the Rust engine (lib/engine-rs/ffi-web, WASM: its module gzipped, in base64)
-// draws and checks, skins() (lib/keyboard-scene's YoumoSkins) converts skins and 3.0 themes. Here the page's values are
-// checked and written as the engine's bytes. Fallible answers are `{ok, problems: [{line, message}], warnings, …}`,
-// never a throw: a user's file is data. The plain ones throw only on a wrongly typed value, the page's fault.
-let skinsRun = null;
-// not as the page opens: most who come never open a skin or a 3.0 theme
-const skins = () => (skinsRun ??= skinsModule());
+// draws, checks and converts skins and 3.0 themes. Here the page's values are checked and written as the engine's bytes.
+// Fallible answers are `{ok, problems: [{line, message}], warnings, …}`, never a throw: a user's file is data. The plain
+// ones throw only on a wrongly typed value, the page's fault.
 const DEFAULT_FAMILY = '"Youmo Latin", "Youmo Han", sans-serif';
 
 class NotOfType extends Error {}
@@ -50,17 +47,28 @@ let spare = null;
 let preparing = false;
 let measuring = null;
 let faultSaid = '';
+// a skin's conversion, a crafted one's too, ends by then: SkinPlatform.stopped
+let until = Infinity;
+const SKIN_MS = 60_000;
+// memory an instance grew to for a skin is never given back while it runs
+const KEPT_BYTES = 64 << 20;
 
 function imports() {
   const own = { exports: null };
-  const read = (at, n) => FROM_UTF8.decode(new Uint8Array(own.exports.memory.buffer, at, n));
+  const read = (at, n) => FROM_UTF8.decode(new Uint8Array(own.exports.memory.buffer, at >>> 0, n));
   own.page = {
     measure(textAt, textLen, fontAt, fontLen, weight, size, out) {
       const m = measuring.measure(read(textAt, textLen), read(fontAt, fontLen), weight, size);
       // the view after the measure, as memory may have grown since the last
       const view = new DataView(own.exports.memory.buffer);
-      m.forEach((v, i) => view.setFloat64(out + 8 * i, v, true));
+      m.forEach((v, i) => view.setFloat64((out >>> 0) + 8 * i, v, true));
     },
+    legacy_text(at, n) {
+      own.text = UTF8.encode(new TextDecoder('gb18030').decode(new Uint8Array(own.exports.memory.buffer, at >>> 0, n)));
+      return own.text.length;
+    },
+    take_text(out) { new Uint8Array(own.exports.memory.buffer).set(own.text, out >>> 0); },
+    late: () => (performance.now() > until ? 1 : 0),
     fault(at, n) {
       const said = read(at, n);
       console.error(said);
@@ -96,11 +104,15 @@ async function prepareSpare() {
   }
 }
 
-/** Question [name] as [write] writes what it takes: `{json, rest}`, the answer and a scene's bytes. */
+/** Whether what stopped the engine is memory it could not have: Rust's allocator says nothing before its trap, a panic does. */
+const outOfMemory = (e) => (faultSaid ? /capacity overflow/.test(faultSaid) : /unreachable|out of memory|allocation/i.test(e.message));
+
+/** Question [name] as [write] writes what it takes: `{json, rest}`, the answer and the bytes after it; `rest` null where the engine fell, `memory` whether for want of it. */
 function ask(name, write = () => {}) {
   const w = new Writer().text(name);
   write(w);
-  const request = w.done();
+  const request = w.written();
+  const length = request.reduce((n, b) => n + b.length, 0);
   try {
     if (!running) {
       running = spare || instanceNow();
@@ -108,9 +120,11 @@ function ask(name, write = () => {}) {
       prepareSpare();
     }
     const e = running;
-    const at = e.request(request.length);
-    new Uint8Array(e.memory.buffer, at, request.length).set(request);
-    const from = e.answer();
+    // the buffer after the call, which may grow the memory; an address past 2 GB comes negative
+    const at = e.request(length) >>> 0;
+    const into = new Uint8Array(e.memory.buffer, at, length);
+    request.reduce((n, b) => (into.set(b, n), n + b.length), 0);
+    const from = e.answer() >>> 0;
     const bytes = new Uint8Array(e.memory.buffer, from, e.answer_len()).slice();
     const n = new DataView(bytes.buffer).getInt32(0, true);
     return { json: JSON.parse(FROM_UTF8.decode(bytes.subarray(4, 4 + n))), rest: bytes.subarray(4 + n) };
@@ -119,8 +133,28 @@ function ask(name, write = () => {}) {
     running = null;
     prepareSpare();
     const said = faultSaid || e.message || String(e);
+    const memory = outOfMemory(e);
     faultSaid = '';
-    return { json: failed('the engine failed: ' + said), rest: null };
+    return { json: failed('the engine failed: ' + said), rest: null, memory };
+  }
+}
+
+/** A question of a skin's: `{json, rest}`, the engine's fall told as a broken file, which is what such a skin is, or as one too big for the memory there is. */
+function askSkin(name, write) {
+  until = performance.now() + SKIN_MS;
+  try {
+    const { json, rest, memory } = ask(name, write);
+    return rest ? { json, rest } : { json: { ...json, reason: memory ? 'MEMORY' : 'BROKEN', detail: json.problems[0].message }, rest };
+  } finally {
+    until = Infinity;
+  }
+}
+
+/** The next question has an instance of its own where a skin's took this one past what is worth keeping. */
+function letGo() {
+  if (running && running.memory.buffer.byteLength > KEPT_BYTES) {
+    running = null;
+    prepareSpare();
   }
 }
 
@@ -269,6 +303,36 @@ function popupWriter(r) {
   }
   return wrong('no popup of kind "' + r.kind + '"');
 }
+
+// ------------------------------------------------------------------ skins
+
+const names = (list) => (list == null ? [] : array(list, 'names').map((n, i) => text(n, 'names[' + i + ']')));
+
+/** A skin's files `[{name, bytes}]` as the engine takes them. */
+function entriesWriter(entries) {
+  const own = array(entries, 'entries').map((e, i) => [text(member(e, 'name'), 'entries[' + i + '].name'), bytesOf(member(e, 'bytes'), 'entries[' + i + '].bytes')]);
+  return { own, write: (w) => w.list(own, ([n, b]) => w.text(n).blob(b)) };
+}
+
+/** `{width, height, data}` (RGBA, ImageData's), or null where it is not one. */
+function imageOf(d, what) {
+  const data = member(d, 'data');
+  if (data == null || typeof member(d, 'width') !== 'number' || typeof member(d, 'height') !== 'number') return null;
+  return { width: whole(d.width, 'width'), height: whole(d.height, 'height'), data: bytesOf(data, what) };
+}
+
+/** What the page read of a skin's file: an image, a font (`{font: whether it opens}`), or null, neither. */
+function readWriter(name, d) {
+  const font = member(d, 'font');
+  if (font !== null) return (w) => w.text(name).u8(2).bool(font !== false);
+  const image = imageOf(d, 'decoded ' + name);
+  return (w) => (image ? w.text(name).u8(1).i32(image.width).i32(image.height).blob(image.data) : w.text(name).u8(0));
+}
+
+const rgbaOf = (rest, [from, to]) => new Uint8ClampedArray(rest.buffer, rest.byteOffset + from, to - from);
+
+// a pet's state as the page has it written (its panel's `numbers`)
+const petState = (w, s) => w.text(text(s.name, 'state')).i32(whole(s.frames, 'frames')).i32(whole(s.columns, 'columns')).i32(whole(s.fps, 'fps')).bool(s.loop);
 
 function families(fonts) {
   const own = new Map(fonts == null ? [] : keysOf(fonts, 'fonts').map((k) => [k, text(fonts[k], 'fonts.' + k)]));
@@ -462,13 +526,83 @@ const YoumoEngine = {
   writeLayout: (layout) => value('writeLayout', layoutWriter(layout)),
 
   /** `{ok, problems, xml, name, dark, files: [[path in the 3.0 file, name in the 4.0]]}`. */
-  convert30: (json) => skins().convert30(json),
-  skinFormat: () => skins().skinFormat(),
-  skinUnsupported: (fileName, names) => skins().skinUnsupported(fileName, names),
-  skinTaken: (names) => skins().skinTaken(names),
-  skinOpen: (entries, prepared) => skins().skinOpen(entries, prepared),
-  convertSkin: (entries, decoded, fileName) => skins().convertSkin(entries, decoded, fileName, value('layoutSources')),
-  skinResized: (image, width, height) => skins().skinResized(image, width, height),
+  convert30: (json) => checked(() => {
+    const source = text(json, 'json');
+    return ask('convert30', (w) => w.text(source)).json;
+  }),
+
+  /** What a skin's file is held to before the engine has it, and Sogou's cipher in hex. */
+  skinFormat: () => value('skinLimits'),
+
+  /** The id of a format told apart by [fileName] and [names] (none: by the name alone) and not converted, else null. */
+  skinUnsupported: (fileName, list) => value('skinUnsupported', (w) => w.text(text(fileName, 'fileName')).list(names(list), (n) => w.text(n))),
+
+  /** Whether a reader takes the files [list] as they are: a ZIP that is a skin, not one holding one. */
+  skinTaken: (list) => value('skinTaken', (w) => w.list(names(list), (n) => w.text(n))),
+
+  /**
+   * [entries] (`[{name, bytes}]`, a skin's files) as a reader takes them: `{ok, entries}`, else `{ok: false, reason,
+   * detail}`. [prepared] `{name: payload}` (no prototype: a name is a skin's): a Sogou container's, decrypted and
+   * inflated by the page (WebCrypto is asynchronous), `"too-big"` where its stated length is past what is left to open.
+   */
+  skinOpen: (entries, prepared) => checked(() => {
+    const files = entriesWriter(entries);
+    const plain = Object.entries(prepared || {}).filter(([, p]) => p != null).map(([n, p]) => [n, typeof p === 'string' ? null : bytesOf(p, 'prepared ' + n)]);
+    const { json, rest } = askSkin('skinOpen', (w) => { files.write(w).list(plain, ([n, p]) => w.text(n).opt(p, (b) => w.blob(b))); });
+    if (!json.ok) {
+      letGo();
+      return json;
+    }
+    const given = new Map([...files.own].reverse());
+    return { ...json, entries: json.entries.map(({ name, of: from, at }) => ({ name, bytes: at ? rest.subarray(...at) : given.get(from) })) };
+  }),
+
+  /**
+   * [entries] as [skinOpen] gave them, converted; [decoded] by name what the page read of its files: an image as
+   * `{width, height, data}` (RGBA not premultiplied, ImageData's), a font as `{font: whether it opens}`, null what reads
+   * as neither; [fileName] the file's own name. Files asked for that [decoded] does not tell of are all that is
+   * answered, `{ok: false, wanted: [name]}`: to be read and asked again, so a skin's other pictures never are.
+   * `{ok, name, themeXml, themeXmlWithLayouts, files: [{name, bytes} | {name, width, height, rgba, maxBytes, shrink}],
+   * layouts: [{id, xml}], notes: [{id, args}]}`, else `{ok: false, reason, detail}`.
+   */
+  convertSkin: (entries, decoded, fileName) => checked(() => {
+    const files = entriesWriter(entries);
+    const file = text(fileName, 'fileName');
+    const read = Object.keys(decoded).filter((n) => decoded[n] !== undefined).map((n) => readWriter(n, decoded[n]));
+    const convert = (layouts) => askSkin('convertSkin', (w) => { files.write(w).list(read, (one) => one(w)).text(file).bool(layouts); });
+    let { json, rest } = convert(true);
+    // the app catches what a bad key layout throws and leaves only the layout out; wasm falls whole
+    if (!rest && json.reason !== 'MEMORY') ({ json, rest } = convert(false));
+    if (!json.wanted) letGo();
+    if (!json.ok) return json;
+    return { ...json, files: json.files.map(({ at, ...f }) => (f.width ? { ...f, rgba: rgbaOf(rest, at) } : { ...f, bytes: rest.slice(...at) })) };
+  }),
+
+  /** [image] (`{width, height, rgba}`, as [convertSkin] gives one) at [width]×[height], as the app halves a skin's picture. */
+  skinResized(image, width, height) {
+    const own = image && imageOf({ width: image.width, height: image.height, data: image.rgba }, 'rgba');
+    if (!own) wrong('image: not {width, height, rgba}');
+    const [toWidth, toHeight] = [whole(width, 'width'), whole(height, 'height')];
+    const { json, rest } = askSkin('skinResized', (w) => w.i32(own.width).i32(own.height).blob(own.data).i32(toWidth).i32(toHeight));
+    letGo();
+    if (json.problems) throw Object.assign(new Error(json.problems[0].message), { reason: json.reason });
+    return { ...json, rgba: rgbaOf(rest, [0, rest.length]) };
+  },
+
+  /** The versions (`light`, `dark`) of [theme] whose letters the app says are hard to read: as `drawn`, and `bare`, without its picture. */
+  lowContrast: (theme) => value('lowContrast', (w) => themeOf(theme).write(w)),
+
+  /**
+   * What the keyboard shows [ms] after one key that plays [name], none after it: `{state, frame, next}`, next the ms its
+   * frame next changes, null where it never does; null for a pet without idle. [states]: `[{name, frames, columns, fps, loop}]`.
+   */
+  petFrame: (states, name, ms) =>
+    value('petFrame', (w) => w.list(array(states, 'states'), (s) => petState(w, s)).text(text(name, 'name')).f64(number(ms, 'ms'))),
+
+  /** What the app refuses [state]'s sheet for, `{id, args}`, or null: [width]×[height] px (0: no image), [bytes] long. */
+  petSheet: (state, width, height, bytes, animated) =>
+    // a PNG's header can say a side past an i32: past every limit all the same
+    value('petSheet', (w) => petState(w, state).i32(whole(Math.min(width, 0x7fffffff), 'width')).i32(whole(Math.min(height, 0x7fffffff), 'height')).i32(whole(bytes, 'bytes')).bool(animated)),
 };
 
 const engine = { YoumoEngine, ready: null };

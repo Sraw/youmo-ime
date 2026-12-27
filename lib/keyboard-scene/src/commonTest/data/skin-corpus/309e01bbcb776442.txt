@@ -23,7 +23,7 @@ image	preview.png	400	300	512000	true	04521ca7dd6513a5
 image	l-key-n.png	105	118	2097152	false	b49db0926d1ee9ed
 image	l-key-p.png	105	118	2097152	false	5d7eabec24c1136d
 image	l-key-function-n.png	105	118	2097152	false	3d8601e904d3d115
-layout	qwerty	6939
+layout	qwerty	7018
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -147,8 +147,8 @@ layout	qwerty	6939
       </menu>
     </key>
     <key id="backspace" icon="backspace" kind="function" role="backspace" a11y="a11y_key_backspace" sound="delete" send="sym:BackSpace" swipe-axis="both" repeat="true" shortcut="backspace" width="0.39"/>
-    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="0.39"/>
-    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="0.39"/>
+    <key id="shift" when="!table !composing, table !table-lookup !composing, table !table-lookup !table-extra" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="0.39"/>
+    <key id="apostrophe" when="composing !table, composing table-extra=apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="0.39"/>
     <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="0.39"/>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="0.39"/>
   </row>
