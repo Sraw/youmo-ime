@@ -1,7 +1,7 @@
 import UIKit
 
 /// 网址/邮箱后缀 in the folded toolbar's empty room (Android's AddressStrip in emptyBar), scrolled sideways.
-final class AddressRow: UIScrollView {
+final class AddressRow: ButtonScroll {
     var tapped: (AddressOffer) -> Void = { _ in }
     private let row = UIStackView()
     private(set) var offers: [AddressOffer] = []

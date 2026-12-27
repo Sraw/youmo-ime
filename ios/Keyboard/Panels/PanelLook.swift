@@ -218,7 +218,7 @@ extension UIView {
 }
 
 /// Scrolled by a finger that comes down on a button too, which UIKit leaves to the button: buttons cover these.
-final class ButtonScroll: UIScrollView {
+class ButtonScroll: UIScrollView {
     override func touchesShouldCancel(in view: UIView) -> Bool { true }
 }
 

@@ -1202,6 +1202,12 @@
 - **鸿蒙**：harness `TypingHarness/everyCellOfMoreIsReachedHoweverLowTheKeys`；单测 `BarButtons.test.ets` 的 `mores_rows_are_lower_where_that_shows_all_of_them_and_else_as_ever`。
 - **iOS**：`PanelsUITests.testTheMorePanelIsScrolledByAFingerOnAButton`；harness 测试 testMoresRowsAreLowerWhereThatShowsThemAll。
 
+### TB-488 [P1] iPhone：选键盘、换输入法这些列表，手指从按钮上滑也滚得动
+- **前提**：B0，iPhone；键盘高度调到最低、横屏；**输入法** 里加满九种。
+- **操作**：依次打开 **⋯ → 切键盘**、长按 🌐 的 **选择输入法**、长按候选的菜单、表情搜索（打 `xiao`）、邮箱框里的后缀、快速输入列表的分类：手指从一个按钮上按下，顺着列表滑，松开；再轻点一项（手指稍微晃一下）。
+- **预期**：列表跟着滑，不点到按下的那一项；轻点照样选中，长按照旧。
+- **iOS**：UI 测试 `testTheKeyboardPickerIsScrolledByAFingerOnAButton`、`testTheMethodPickerIsScrolledByAFingerOnAButton`、`testTheCandidateMenuIsScrolledByAFingerOnALine`、`testTheFoundEmojiAreScrolledByAFingerOnOne`、`testTheAddressEndingsAreScrolledByAFingerOnOne`，一屏放得下的列表手指滑一点仍算点：`testAListThatFitsLeavesASlippingFingerToTheButton`；快速输入的分类见 harness 测试 testTheListIsSeenByFolders。
+
 ### TB-460 [P2] 鸿蒙：工具栏的「按键设置」按钮打开设置里的按键页
 - **前提**：B0，鸿蒙；**工具栏按钮** 里把「按键设置」放到栏上。
 - **操作**：点栏上的「按键设置」。

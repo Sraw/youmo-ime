@@ -638,4 +638,134 @@ extension TypingUITests {
         XCTAssertEqual(fieldText().count, 1, fieldText())
     }
 
+    // MARK: lists of buttons, which a finger that comes down on a button scrolls
+
+    private static let low = "keyboard_height_follow_theme=false,keyboard_height_percent_landscape=30"
+
+    /// A finger down on [first] and away by [by]: its list, which [open] tells of, goes along, and nothing is tapped.
+    private func scrolls(_ first: XCUIElement, by: CGVector, open: XCUIElement, _ shot: String) {
+        XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
+        step(shot)
+        let at = first.frame, from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.midX, dy: at.midY))
+        from.press(forDuration: 0.02, thenDragTo: from.withOffset(by))
+        XCTAssertTrue(open.exists, "\(shot): a button was tapped")
+        // one scrolled out of sight is not there
+        XCTAssertTrue(!first.exists || abs(first.frame.minX - at.minX) + abs(first.frame.minY - at.minY) > 15, "\(shot): not scrolled")
+    }
+
+    /// One of the buttons named [prefix]… in sight once the list has come to rest: a tap on a gliding one only stops it.
+    private func inSight(_ prefix: String, but: [String] = [], in list: XCUIElement? = nil) -> XCUIElement {
+        Thread.sleep(forTimeInterval: 2)
+        let all = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).allElementsBoundByIndex
+        guard let b = all.last(where: { !but.contains($0.identifier) && !$0.isSelected && $0.isHittable && list?.frame.contains($0.frame) != false }) else {
+            XCTFail("no \(prefix) in sight: \(app.debugDescription)")
+            return app
+        }
+        return app.buttons[b.identifier]
+    }
+
+    /// A tap of a finger that is not quite still.
+    private func wobble(_ b: XCUIElement) {
+        let c = b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        c.press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 4, dy: 4)))
+    }
+
+    // @Uat("TB-488")
+    func testTheKeyboardPickerIsScrolledByAFingerOnAButton() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        launch(options: Self.low)
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+        app.buttons["bar-more"].tap()
+        app.buttons["more-keyboard"].tap()
+        let lines = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'keyboard-' AND identifier != 'keyboard-cancel'"))
+        let cancel = app.buttons["keyboard-cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5), app.debugDescription)
+        let first = app.buttons[lines.element(boundBy: 0).identifier]
+        scrolls(first, by: CGVector(dx: 0, dy: -45), open: cancel, "152-keyboards")
+        wobble(inSight("keyboard-", but: ["keyboard-cancel"]))
+        waitFor(cancel, "exists == false", "a tap that wobbles picks")
+    }
+
+    // @Uat("TB-488")
+    func testTheMethodPickerIsScrolledByAFingerOnAButton() {
+        XCUIDevice.shared.orientation = .portrait
+        launch(methods: "engine-pinyin,keyboard-us,engine-shuangpin,engine-wubi,engine-wubipinyin,engine-cangjie,engine-ziranma,engine-erbi,engine-stroke")
+        app.buttons["key-lang"].press(forDuration: 1)
+        scrolls(app.buttons["pick-engine-shuangpin"], by: CGVector(dx: 0, dy: -60), open: app.buttons["pick-cancel"], "153-methods")
+        let one = inSight("pick-", but: ["pick-cancel", "pick-system"]), name = one.label
+        wobble(one)
+        waitFor(app.buttons["pick-cancel"], "exists == false", "a tap that wobbles picks")
+        XCTAssertEqual(method, name)
+    }
+
+    /// Nothing to scroll: a finger that slips on a button taps it, as it always did.
+    // @Uat("TB-488")
+    func testAListThatFitsLeavesASlippingFingerToTheButton() {
+        XCUIDevice.shared.orientation = .portrait
+        launch()
+        app.buttons["key-lang"].press(forDuration: 1)
+        let us = app.buttons["pick-keyboard-us"]
+        XCTAssertTrue(us.waitForExistence(timeout: 5), app.debugDescription)
+        let c = us.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        c.press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 0, dy: -20)))
+        waitFor(app.buttons["pick-cancel"], "exists == false", "the slip picks")
+        XCTAssertEqual(method, "英文")
+    }
+
+    // @Uat("TB-488")
+    func testTheCandidateMenuIsScrolledByAFingerOnALine() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        launch(options: Self.low)
+        type("shi")
+        XCTAssertTrue(app.buttons["cand-2"].waitForExistence(timeout: 5))
+        app.buttons["cand-2"].press(forDuration: 0.8)
+        let outside = app.buttons["menu-outside"]
+        XCTAssertTrue(outside.waitForExistence(timeout: 5), app.debugDescription)
+        // a tap on it closes the menu
+        let first = app.buttons["menu-固定首位"]
+        scrolls(first, by: CGVector(dx: 0, dy: -45), open: outside, "154-candidate-menu")
+        outside.tap()
+        app.buttons["cand-2"].press(forDuration: 0.8)
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        wobble(first)
+        waitFor(outside, "exists == false", "a tap that wobbles is one")
+    }
+
+    // @Uat("TB-488")
+    func testTheFoundEmojiAreScrolledByAFingerOnOne() {
+        XCUIDevice.shared.orientation = .portrait
+        launch()
+        panel("emoji")
+        XCTAssertTrue(app.buttons["key-search"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-search"].tap()
+        XCTAssertTrue(app.buttons["key-x"].waitForExistence(timeout: 5), app.debugDescription)
+        type("xiao")
+        let first = app.buttons["emoji-found-2"]
+        XCTAssertTrue(app.buttons["emoji-found-3"].waitForExistence(timeout: 5), app.debugDescription)
+        let empty = fieldText()
+        scrolls(first, by: CGVector(dx: -60, dy: 0), open: app.staticTexts["emoji-query"], "155-emoji-found")
+        XCTAssertEqual(fieldText(), empty, "an emoji was typed")
+        let shown = inSight("emoji-found-"), emoji = shown.label
+        wobble(shown)
+        wait(emoji)
+    }
+
+    // @Uat("TB-488")
+    func testTheAddressEndingsAreScrolledByAFingerOnOne() {
+        XCUIDevice.shared.orientation = .portrait
+        // a copy another test left would be offered in their place
+        UIPasteboard.general.items = []
+        launch(["-fieldKeyboard", "email"], key: "key-n")
+        // shown where the toolbar is folded, which an earlier test may have left open
+        if app.buttons["bar-more"].waitForExistence(timeout: 2) { app.buttons["bar-menu"].tap() }
+        let first = app.buttons["address-1"]
+        let empty = fieldText()
+        scrolls(first, by: CGVector(dx: -60, dy: 0), open: app.buttons["address-0"], "156-addresses")
+        XCTAssertEqual(fieldText(), empty, "an ending was typed")
+        let shown = inSight("address-", in: app.scrollViews["address-row"]), text = shown.label
+        wobble(shown)
+        wait(text)
+    }
 }
