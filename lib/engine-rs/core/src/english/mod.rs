@@ -14,12 +14,14 @@ pub mod chars;
 mod corrections;
 mod data;
 mod decoder;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod glide_decoder;
 mod misspellings;
 mod nine_key_words;
 mod phrases;
 mod session;
+#[cfg(feature = "golden")]
 pub mod session_dump;
 pub mod text;
 mod typed_keys;

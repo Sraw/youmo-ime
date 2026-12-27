@@ -4,6 +4,7 @@ import {
   BackupCaps, BackupLocal, BackupOwn, BackupPending, BackupPreview, BackupRoots, Backups, BackupStep, BackupSummary, BackupUndoInfo, Engine
 } from 'libyoumo_ohos.so';
 import { learningCopy, LearningEngine, onLearning } from './LearningEngine';
+import { ran } from './Turns';
 
 export interface Exported {
   summary: BackupSummary;
@@ -111,15 +112,6 @@ function tellTask(roots: BackupRoots, launch: string, what: string, name: string
       break;
     default:
       throw new Error(what);
-  }
-}
-
-// a task's error comes back with its class before the message
-async function ran(task: Promise<Object>): Promise<Object> {
-  try {
-    return await task;
-  } catch (e) {
-    throw new Error((e as Error).message.replace(/^(\w*Error: )+/, ''));
   }
 }
 

@@ -22,10 +22,10 @@ use super::filter::{LOOK_AHEAD, SINGLES};
 use super::words::MAX_LOOKED;
 use super::{
     CandidateSource, NoUser, StrokeFilter, StrokeFinder, StrokeIndex, StrokeKeys, StrokeWords, Strokes, lookup_found,
-    utf16,
 };
 use crate::data::{PinyinData, WordIndex};
 use crate::lattice::{ModelScores, TextWords};
+use crate::text::u16s;
 use std::fmt::Write;
 
 /// What a dump reads: the data and what is made of it once.
@@ -89,7 +89,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
         match self.mode {
             Mode::Session => self.session(line, out),
             Mode::Lookup => {
-                let found = lookup_found(self.parts.strokes, &utf16(line), |_| false);
+                let found = lookup_found(self.parts.strokes, &u16s(line), |_| false);
                 write_list(out, found.iter().map(Vec::as_slice), self.limit);
             }
             Mode::Filter => self.filter(line, out)?,
@@ -111,7 +111,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
                     _ => return Err(format!("no mode {arg}")),
                 }
             }
-            "before" => self.before = if arg == "-" { Vec::new() } else { utf16(arg) },
+            "before" => self.before = if arg == "-" { Vec::new() } else { u16s(arg) },
             "limit" => self.limit = number()?,
             "keys" => {}
             "look-ahead" => self.look_ahead = number()?,
@@ -125,7 +125,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
 
     fn session(&self, pattern: &str, out: &mut String) {
         // typed by the screen's keys, read back as the session reads them
-        let typed: Vec<u16> = utf16(pattern)
+        let typed: Vec<u16> = u16s(pattern)
             .into_iter()
             .map(|c| match Strokes::KEYS.iter().position(|&k| k == c) {
                 Some(i) => StrokeKeys::pattern_char(StrokeKeys::CHARS[i]).unwrap_or(c),
@@ -141,9 +141,9 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
 
     fn filter(&self, line: &str, out: &mut String) -> Result<(), String> {
         let (drawn, list) = line.split_once('\t').ok_or_else(|| format!("no candidates: {line}"))?;
-        let mut source = Listed(list.split(' ').filter(|t| !t.is_empty()).map(utf16).collect());
+        let mut source = Listed(list.split(' ').filter(|t| !t.is_empty()).map(u16s).collect());
         let mut filter = StrokeFilter::new(Some(self.parts.strokes), self.look_ahead, self.singles);
-        utf16(drawn).into_iter().for_each(|c| filter.stroke(c));
+        u16s(drawn).into_iter().for_each(|c| filter.stroke(c));
         let mut shown = Vec::new();
         while let Some((_, text)) = filter.kept_at(&mut source, shown.len()) {
             shown.push(text.to_vec());
@@ -153,7 +153,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
     }
 
     fn index_lines(&self, pattern: &str, out: &mut String) {
-        let p = utf16(pattern);
+        let p = u16s(pattern);
         if p.contains(&StrokeKeys::SEPARATOR) {
             let parts: Vec<Vec<u16>> = p.split(|&c| c == StrokeKeys::SEPARATOR).map(<[u16]>::to_vec).collect();
             for (i, w) in self.parts.words.find(&parts, self.most).take(self.limit).enumerate() {

@@ -255,13 +255,13 @@ export default function voiceAskHarnessTest() {
       for (const pattern of [inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_DATETIME,
         inputMethodEngine.PATTERN_ONE_TIME_CODE, inputMethodEngine.PATTERN_PASSWORD]) {
         h.switchField(new FakeField(pattern));
-        expect(`${pattern} ${Typing.voiceAskNow().sensitive}`).assertEqual(`${pattern} true`);
+        expect(`${pattern} ${Typing.voice.askNow().sensitive}`).assertEqual(`${pattern} true`);
         says(h, SAID);
         h.clock.advance(READ_MS);
         expect(notice()).assertEqual('');
       }
       h.switchField(new FakeField());
-      expect(Typing.voiceAskNow().sensitive).assertFalse();
+      expect(Typing.voice.askNow().sensitive).assertFalse();
       expect(retyped(h, SAID, 'xujing', '徐婧')).assertEqual(ASKS);
     }));
     // @Uat("VO-47")

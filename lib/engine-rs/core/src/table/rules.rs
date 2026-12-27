@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use crate::data::DataError;
+use crate::text::offset_by_code_points;
 
 struct Part {
     from_end: bool,
@@ -108,22 +109,13 @@ fn parse(name: &str, value: &str) -> Result<Rule, DataError> {
 /// `PhraseRules.codePoints`: [text] cut into its code points, a lone surrogate one of its own.
 pub fn code_points(text: &[u16]) -> Vec<&[u16]> {
     let mut out = Vec::new();
-    let mut i = 0;
-    while i < text.len() {
-        let pair = i + 1 < text.len() && is_high(text[i]) && is_low(text[i + 1]);
-        let next = if pair { i + 2 } else { i + 1 };
-        out.push(&text[i..next]);
-        i = next;
+    let mut rest = text;
+    while !rest.is_empty() {
+        let (one, after) = rest.split_at(offset_by_code_points(rest, 0, 1));
+        out.push(one);
+        rest = after;
     }
     out
-}
-
-fn is_high(c: u16) -> bool {
-    (0xd800..0xdc00).contains(&c)
-}
-
-fn is_low(c: u16) -> bool {
-    (0xdc00..0xe000).contains(&c)
 }
 
 #[cfg(test)]

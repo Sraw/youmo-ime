@@ -5,85 +5,16 @@
 
 #include "door.h"
 
-#include <cerrno>
-#include <cstdio>
 #include <cstring>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
+#include "../ort/model.h"
 
-#include <onnxruntime_cxx_api.h>
+using namespace youmo_ort;
 
 namespace {
-
-Ort::Env &env() {
-    // never destroyed: exit() would do it while the voice's thread runs the model
-    static auto *e = new Ort::Env(ORT_LOGGING_LEVEL_ERROR, "voice");
-    return *e;
-}
-
-class Mapping {
-    void *start = MAP_FAILED;
-
-public:
-    size_t size = 0;
-    const char *data = nullptr;
-
-    explicit Mapping(const char *path) {
-        int fd = open(path, O_RDONLY | O_CLOEXEC);
-        if (fd < 0) throw std::runtime_error(std::string("the tagger's file: ") + strerror(errno));
-        struct stat s{};
-        if (fstat(fd, &s) != 0 || s.st_size <= 0) {
-            close(fd);
-            throw std::runtime_error("the tagger's file is empty or unreadable");
-        }
-        size = static_cast<size_t>(s.st_size);
-        start = mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0);
-        close(fd);
-        if (start == MAP_FAILED) throw std::runtime_error(std::string("mapping the tagger: ") + strerror(errno));
-        data = static_cast<const char *>(start);
-    }
-
-    ~Mapping() {
-        if (start != MAP_FAILED) munmap(start, size);
-    }
-
-    Mapping(const Mapping &) = delete;
-    Mapping &operator=(const Mapping &) = delete;
-};
-
-// as Android's OrtModel (lib/handwriting's ort-jni.cpp): prepacking copies the weights, and crashes on bytes used in place
-Ort::SessionOptions options(int32_t threads) {
-    Ort::SessionOptions o;
-    o.SetIntraOpNumThreads(threads);
-    o.SetInterOpNumThreads(1);
-    o.AddConfigEntry("session.intra_op.allow_spinning", "0");
-    o.DisableCpuMemArena();
-    o.AddConfigEntry("session.load_model_format", "ORT");
-    o.AddConfigEntry("session.use_ort_model_bytes_directly", "1");
-    o.AddConfigEntry("session.use_ort_model_bytes_for_initializers", "1");
-    o.AddConfigEntry("session.disable_prepacking", "1");
-    return o;
-}
-
-// no C++ exception may cross into the caller, which is not C++
-template<typename F>
-bool guarded(char *why, size_t size, F f) {
-    try {
-        f();
-        return true;
-    } catch (const std::exception &e) {
-        if (why && size > 0) snprintf(why, size, "%s", e.what());
-    } catch (...) {
-        if (why && size > 0) snprintf(why, size, "unknown error");
-    }
-    return false;
-}
 
 // fa.cpp lets C++ exceptions out (an allocation for the 700 MB pack's weights, the tokenizer's): through the table
 // they would reach Rust and abort the process, so each becomes the call's own failure
@@ -150,7 +81,7 @@ struct youmo_voice_tagger {
     std::vector<std::string> outputs;
 
     youmo_voice_tagger(const char *path, int32_t threads)
-            : bytes(path), session(env(), bytes.data, bytes.size, options(threads)) {
+            : bytes(path), session(env("voice"), bytes.data, bytes.size, options(threads)) {
         Ort::AllocatorWithDefaultOptions alloc;
         if (session.GetInputCount() != 1 ||
             session.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64) {

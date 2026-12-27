@@ -12,7 +12,7 @@ use youmo_engine::lattice::{
 };
 use youmo_engine::learn::habit_ranker::Tier;
 use youmo_engine::learn::{Code, Habits, Off, Row, Words};
-use youmo_engine::session::predictions::{ModelWords, Parts, Predictions, WORDS_KEPT};
+use youmo_engine::session::predictions::{Gone, ModelWords, Parts, Predictions, WORDS_KEPT};
 use youmo_engine::session::{Action, Clock, Offer, Session, UserSide, prediction_order};
 use youmo_engine::text::{Text, lossy, u16s};
 use youmo_engine::user::UserModel;
@@ -89,7 +89,9 @@ impl Foretelling {
     }
 
     fn pick(&mut self, index: i32) -> Option<String> {
-        self.with(|p, parts| p.pick(parts, index)).map(|t| lossy(&t))
+        let picked = self.with(|p, parts| p.pick(parts, index)).map(|t| lossy(&t));
+        self.with(|p, parts| p.predict(parts));
+        picked
     }
 
     // [text] picked after 你
@@ -439,15 +441,17 @@ fn a_long_press_forgets_what_was_learned_of_a_prediction_or_blocks_it() {
     assert_eq!(f.offers(0), [Offer::Block]);
     let press = |f: &mut Foretelling, offer: Offer| {
         let (mut forgotten, mut blocked) = (Vec::new(), Vec::new());
-        let habits = f.l.habits.clone();
-        let done = f.with(|p, parts| {
-            let mut forget = |t: &[u16]| {
-                forgotten.push(lossy(t));
-                habits.forget(t);
-            };
-            let mut block = |e: &youmo_engine::user::Entry| blocked.push(lossy(&e.text));
-            p.press(parts, 0, offer, &|_| true, &mut forget, Some(&mut block))
-        });
+        let gone = f.with(|p, parts| p.press(parts, 0, offer, true, &|_| true));
+        let done = gone.is_some();
+        match gone {
+            Some(Gone::Word(t)) => {
+                forgotten.push(lossy(&t));
+                f.l.habits.forget(&t);
+            }
+            Some(Gone::Blocked(e)) => blocked.push(lossy(&e.text)),
+            Some(Gone::Phrase) | None => {}
+        }
+        f.with(|p, parts| p.predict(parts));
         (done, forgotten, blocked)
     };
     assert_eq!(press(&mut f, Offer::Forget), (false, vec![], vec![]));

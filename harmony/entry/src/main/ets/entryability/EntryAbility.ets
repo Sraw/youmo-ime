@@ -11,7 +11,8 @@ import { kindOf } from '../common/OpenedKind';
 import { inGroup, linked, NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf } from '../common/OpenedFiles';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
 import { Restores } from '../common/Restores';
-import { GROUP, SettingsStore, Writer } from '../common/Settings';
+import { SettingsStore, Writer } from '../common/Settings';
+import { GROUP } from '../common/SettingsFiles';
 import { asksUat, uatDo, uatLook, uatPage, uatTurn } from './UatReset';
 import { INSETS } from '../common/Look';
 

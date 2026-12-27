@@ -16,11 +16,12 @@ use crate::learn::state::MAX_FORMED;
 use crate::learn::{Code, Commit, Habits, ImportedWords, Row, Word};
 use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
-use crate::session::predictions::{ModelWords, Parts, Predictions};
+use crate::session::predictions::{Gone, ModelWords, Parts, Predictions};
+use crate::session::space_picks::SpacePicks;
 use crate::session::table_habit_order::{self, Ranks};
 use crate::session::{
-    Action, BlockScope, Choice, Clock, FieldJournal, HandedBack, Offer, Offers, Pager, Session, Snapshot, UserSide,
-    Why, offer_rules,
+    Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
+    offer_rules,
 };
 use crate::table::OfWord;
 use crate::text::{Text, code_point_count, lossy, u16s};
@@ -39,7 +40,6 @@ pub const IDLE_SPLIT: u16 = 0x3001;
 pub const SHOWN_WILDCARD: u16 = 0xFF0A;
 // the first ones the text before reorders, the rest as the frequencies have them
 const RERANKED: usize = 64;
-const SPACE_PICK_AFTER_MS: i64 = 300;
 
 /// `StrokeSession.Options`.
 #[derive(Clone, Copy, Debug)]
@@ -246,8 +246,7 @@ pub struct StrokeSession<'d> {
     // of lists not shown
     unseen: bool,
     // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     own: RefCell<OwnWords>,
     // what the pattern's parts were found to be, for its next key
     spans: RefCell<Spans>,
@@ -256,6 +255,7 @@ pub struct StrokeSession<'d> {
 impl<'d> StrokeSession<'d> {
     pub fn new(p: StrokeParts<'d>, user: Option<UserSide<'d>>) -> Self {
         let pager = Pager::new(p.options.page_size as i32);
+        let space = SpacePicks::new(p.options.space_picks_prediction);
         StrokeSession {
             p,
             user,
@@ -276,8 +276,7 @@ impl<'d> StrokeSession<'d> {
             unseen: false,
             ending: false,
             kept: false,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             own: RefCell::new(OwnWords::default()),
             spans: RefCell::default(),
         }
@@ -511,7 +510,7 @@ impl<'d> StrokeSession<'d> {
         }
         self.put_back();
         let shown = self.shown_pattern();
-        let (picked, _) = self.put_pieces(false);
+        let picked = self.put_pieces(false);
         self.clear();
         // text of its own in the field, or deleting it would take back the word before
         let learning = self.learning;
@@ -521,12 +520,12 @@ impl<'d> StrokeSession<'d> {
     }
 
     // the pieces, [alone] in their commit a short word as pinyin's
-    fn put_pieces(&mut self, alone: bool) -> (Text, Option<Commit>) {
+    fn put_pieces(&mut self, alone: bool) -> Text {
         let learned = self.picks_learned();
         let before = self.predicting(|pr, p| pr.word_before(p));
         let (picked, mut rows, chosen) = self.pieces_wrote();
         if picked.is_empty() {
-            return (picked, None);
+            return picked;
         }
         // as put has it: a short one alone counts towards the user's, a longer one chosen is the user's whatever follows
         let short = code_point_count(&picked) <= MAX_FORMED;
@@ -537,8 +536,8 @@ impl<'d> StrokeSession<'d> {
         }
         let commit = if learned { self.learned(rows) } else { None };
         let learning = self.learning;
-        self.record(|j, r| j.committed(r, &picked, commit.clone(), learning, None));
-        (picked, commit)
+        self.record(|j, r| j.committed(r, &picked, commit, learning, None));
+        picked
     }
 
     // one picked in private: nothing of the commit is learned, as pinyin has it
@@ -853,7 +852,7 @@ impl<'d> StrokeSession<'d> {
                 self.update();
             }
             if self.composing() && self.found.is_empty() {
-                let (picked, _) = self.put_pieces(true);
+                let picked = self.put_pieces(true);
                 self.clear();
                 return self.snapshot(picked, true);
             }
@@ -1005,34 +1004,12 @@ impl<'d> StrokeSession<'d> {
         }
     }
 
-    // `Predictions.pick`, the record reaching the user's model before the next 联想 reads it
+    // the record reaches the user's model before the next 联想 reads it
     fn pick_prediction(&mut self, i: i32) -> Snapshot {
-        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
+        let Some(text) = self.predicting(|pr, p| pr.pick(p, i)) else {
             let handled = !self.predictions.offered.is_empty();
             return self.snapshot(Text::new(), handled);
         };
-        let text = u16s(&c.text);
-        self.predicting(|pr, p| {
-            let entry = pr.entry(p.predictor.as_deref(), i);
-            let first = pr.offered.first().map(|f| u16s(&f.text)).unwrap_or_default();
-            pr.picked = if pr.after.is_empty() {
-                None
-            } else {
-                let after = pr.after.clone();
-                match pr.phrase_of(&c).map(|f| f.whole.clone()) {
-                    None => {
-                        let code = crate::session::prediction_order::code(&after);
-                        let words = crate::session::prediction_order::words(&text).list;
-                        pr.record(p, code, words, b'D' as u16, &first, after)
-                    }
-                    Some(_) if !p.learning || !p.habits.learns() => None,
-                    Some(whole) => p
-                        .habits
-                        .record_continued(vec![crate::session::prediction_order::row(&text, &after, &first)], &whole),
-                }
-            };
-            pr.wrote(&text, entry, p.learning);
-        });
         self.sync();
         self.predicting(|pr, p| pr.predict(p));
         let picked = self.predictions.picked.clone();
@@ -1103,32 +1080,20 @@ impl<'d> StrokeSession<'d> {
         self.entry_of(text).or_else(own).or_else(|| habit_counts::entry(text, &(self.p.reading_of)(text)?))
     }
 
-    // `Predictions.press`, the user's model blocked in place before the 联想 are made anew
     fn press_prediction(&mut self, i: i32, offer: Offer) -> bool {
-        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
-            return false;
-        };
         let blocks = self.p.block.is_some();
-        if !self.predicting(|pr, p| pr.offers(p, i, blocks, &|_| true)).has(offer) {
-            return false;
-        }
-        let text = u16s(&c.text);
-        if let Some(f) = self.predictions.phrase_of(&c) {
-            // a whole phrase: its count alone, here and in the tables
-            let whole = f.whole.clone();
-            self.habits().forget_phrase(&whole);
-        } else if offer == Offer::Forget {
-            (self.p.forgotten)(&text);
-        } else if let Some(e) = self.predicting(|pr, p| pr.entry(p.predictor.as_deref(), i)) {
-            if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
-                b(&mut u.model, &e);
+        match self.predicting(|pr, p| pr.press(p, i, offer, blocks, &|_| true)) {
+            None => return false,
+            Some(Gone::Phrase) => {}
+            Some(Gone::Word(text)) => (self.p.forgotten)(&text),
+            Some(Gone::Blocked(e)) => {
+                if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
+                    b(&mut u.model, &e);
+                }
             }
         }
+        // the user's model first, then the 联想 made anew of it
         self.sync();
-        // or the next pick would learn it again, as the word before it
-        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
-            self.predictions.last_entry = None;
-        }
         self.predicting(|pr, p| pr.predict(p));
         true
     }
@@ -1185,30 +1150,19 @@ impl<'d> StrokeSession<'d> {
     }
 
     fn space_takes(&self) -> bool {
-        self.p.options.space_picks_prediction
-            && !self.composing()
-            && !self.predictions.offered.is_empty()
-            && !self.space_picked
+        self.space.open() && !self.composing() && !self.predictions.offered.is_empty()
     }
 
-    fn space_picks(&self, action: &Action) -> bool {
-        matches!(action, Action::Key { char: 0x20, .. })
-            && self.space_takes()
-            && self.now() - self.predictions_at >= SPACE_PICK_AFTER_MS
+    // the predictions shown, read only for 空格上屏联想词
+    fn round(&self) -> Option<Vec<Text>> {
+        (self.space.on() && !self.predictions.offered.is_empty()).then(|| self.offered_texts())
     }
 
-    // the bar draws as first what a space takes; in its first moments a space is still a space
     fn marked(&self, s: Snapshot) -> Snapshot {
-        if !self.p.options.space_picks_prediction || self.composing() || self.predictions.offered.is_empty() {
+        if !self.space.on() || self.composing() || self.predictions.offered.is_empty() {
             return s;
         }
-        let takes = self.space_takes();
-        Snapshot {
-            space_picks: if takes { 0 } else { -1 },
-            space_marks: true,
-            space_picks_in: if takes { (self.predictions_at + SPACE_PICK_AFTER_MS - self.now()).max(0) } else { 0 },
-            ..s
-        }
+        self.space.marked(s, self.space_takes().then_some(0), self.now())
     }
 
     fn unoffer(&mut self, handled: bool) -> Snapshot {
@@ -1295,23 +1249,20 @@ fn predictor<'a, 'd>(
 impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
-        let was = self.offered_texts();
+        let was = self.round();
         let learning = self.learning;
-        let s = if self.space_picks(action) {
+        let s = if self.space.takes(action, self.now()) && self.space_takes() {
             self.record(|j, r| j.before(r, action, learning));
             let s = self.pick_prediction(0);
-            self.space_picked = true;
+            self.space.applied(true);
             s
         } else {
-            self.space_picked = false;
+            self.space.applied(false);
             self.record(|j, r| j.before(r, action, learning));
             self.act(action)
         };
         self.sync();
-        if self.p.options.space_picks_prediction && !self.predictions.offered.is_empty() && self.offered_texts() != was
-        {
-            self.predictions_at = self.now();
-        }
+        self.space.round(&was, self.round(), self.now());
         self.marked(s)
     }
 
@@ -1433,14 +1384,6 @@ impl Session for StrokeSession<'_> {
 
     fn piece_held(&self) -> Option<usize> {
         self.held.as_ref().map(|_| self.pieces.len())
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        self.put_back();
-        let keys = self.shown_pattern();
-        let (picked, record) = self.put_pieces(true);
-        self.clear();
-        HandedBack { picked, record, keys }
     }
 
     fn passed_on(&mut self) {

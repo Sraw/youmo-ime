@@ -8,7 +8,9 @@
 pub mod assets;
 pub mod background;
 pub mod card;
+#[cfg(feature = "golden")]
 pub mod dump;
+#[cfg(feature = "golden")]
 pub mod dump_more;
 pub mod engines;
 pub mod extensions;

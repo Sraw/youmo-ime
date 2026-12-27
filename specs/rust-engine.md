@@ -415,6 +415,9 @@ cases, over 8 million lines, identical; the counts are in this page at the tag `
 
 ### Running the checks
 
+The `dump` modules, `session::script` and `stand_in` are compiled with `youmo-engine`'s `golden` feature alone: the tests',
+`youmo-replay`'s and `youmo-eval`'s, never an app's.
+
 ```
 cd lib/engine-rs && cargo test                       # unit tests and the golden files
 PARITY_RECORD=1 cargo test                           # the golden files anew after a deliberate change; read git diff
@@ -471,12 +474,12 @@ function itself 7–300 ns.
 - 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
   `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
   drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for
-  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `Typing.ets` alone: `voiceAskNow` is the
+  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `FieldVoice.ets` alone: `askNow` is the
   switch and the field, `saidText` tells of a talk's text on its way and in (typed as a hung talk is given up or the field is
-  left too, so none is counted twice), `voiceEnded` hands the whole over, `wentIn` reports everything else, and the field is
+  left too, so none is counted twice), `ended` hands the whole over, `Typing.wentIn` reports everything else, and the field is
   read for the question by a timer after the key, never on its path. The spoken text leaves the engine as input ends, as
   another field starts without that, and as the field becomes one that does not ask or 不用我的输入习惯 is turned on in it
-  (`voiceAskReset`); a talk's stretches reach it only where the field asks (`Voice.turn`'s `now`). A word is saved by a tap
+  (`askReset`); a talk's stretches reach it only where the field asks (`Voice.turn`'s `now`). A word is saved by a tap
   alone; how often it asked and that the hint was said are saved as they show. Nothing is asked over what is being typed:
   remembering resets the typist. HarmonyOS names no field and tells none that wants no learning:
   two boxes alike are told apart by their text alone, and number, phone, date and one-time-code fields count as sensitive,
@@ -556,7 +559,7 @@ function itself 7–300 ns.
   `LibimeTrie` and a `Zstd` decoder of its own; fcitx's quoted values and the JVM's float and
   double text in `source_text`; `DictionaryFormat`'s analysis and `DictionaryCompiler`, which every platform's imports go through),
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
-  share: `Pager`, `Predictions`, `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
+  share: `Pager`, `Predictions`, `SpacePicks` (when a space takes a 联想), `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `long_placing`, `CoarseCandidates`,
   `offer_rules`, `aside_blocks`, `table_habit_order`, `TableRun`; `PinyinSession` for full pinyin, 双拼, the nine
   keys, grouped keyboards and 注音, with the layer prior and the sentence reranker (候选词注音 is the dump's, as

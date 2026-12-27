@@ -2,9 +2,9 @@
 // where the engine's library does not (unit tests).
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { noFile } from './Files';
-import {
-  CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
-} from './Settings';
+import { CLEAR_DONE, CLEARED_AT, Settings, SettingsStore } from './Settings';
+import { clearGivenUp, clearLearnedFor, clearsAll, clearToDo } from './ClearLearned';
+import { DataFiles } from './SettingsFiles';
 import {
   exportFailed, exportFor, exportToDo, FileDoors, ImportAsk, importResult, Imports, importsAsked, importToDo, MailPut
 } from './WordFiles';

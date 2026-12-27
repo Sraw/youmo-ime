@@ -7,7 +7,7 @@
 use super::coarse_candidates::{CoarseCandidates, word_text};
 use super::direct_aux::DirectRead;
 use super::enforced;
-use super::habit_order::{Ctx, Level, PUT_FIRST};
+use super::habit_order::{Ctx, Level, Ordered, PUT_FIRST};
 use super::long_placing;
 use super::pinyin_session::{NINE_KEYS_SEPARATOR, PinyinSession, with_decoder};
 use super::prediction_order::Rank;
@@ -77,6 +77,27 @@ pub(super) struct Read {
     pub best: Option<Cand>,
     // 双拼直接接着打's reading among the candidates
     pub direct: Option<DirectRead>,
+}
+
+/// What [PinyinSession::listed] made of a reading, for the snapshot to show.
+struct Listed {
+    key: String,
+    time: Option<Now>,
+    placed: HashMap<String, Phrase>,
+    ordered: Ordered,
+    /// The list before the letters themselves or a piece gone back to go first.
+    placed_order: Vec<Cand>,
+    /// Where the dictionary's word put before an import came from.
+    dictionary_next: Option<usize>,
+    held: Vec<Cand>,
+    demoted: HashSet<ById>,
+    /// The letters taken off the bar, all of the input fixed by them.
+    spelt: Option<String>,
+    shown_order: Vec<Cand>,
+    offered: Option<Vec<Cand>>,
+    shown_common: HashMap<String, Found>,
+    aside: HashMap<String, String>,
+    unsettled: bool,
 }
 
 impl Default for PreeditPlaces {
@@ -397,6 +418,12 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn place(&mut self, decoded: Rc<Decoded>, time: Option<Now>) {
+        let listed = self.listed(&decoded, time);
+        self.show(decoded, listed);
+    }
+
+    // the list as shown: each rule reorders what the one before left, so where one goes in is its place here
+    fn listed(&mut self, decoded: &Decoded, time: Option<Now>) -> Listed {
         let from = self.read_from();
         let rest = self.input.len() - from;
         let key = lossy(&self.input[from..]);
@@ -472,7 +499,7 @@ impl<'d> PinyinSession<'d> {
         }
         in_blocks(&mut ordered.list);
         // by keys read before the phrases and emoji go in: theirs are places in the list as shown
-        let mut read = self.with_long(&ordered, &decoded, rest);
+        let mut read = self.with_long(&ordered, decoded, rest);
         by_keys_read(&mut read);
         let pinned = ordered.pinned();
         // a phrase of order k a place down where a pin leads: the pin stays first
@@ -541,7 +568,7 @@ impl<'d> PinyinSession<'d> {
         let same = with_aside.aside.is_empty();
         let listed = if same { read_placed } else { with_phrases(&with_aside.candidates) };
         let held = if same { read_held } else { coarse.held(asked, &listed, page, &kept) };
-        let mut aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
+        let aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
         // the common words' replacements first, a pin after them
         let ordered_list = coarse.order(&listed, page, &held);
         let (mut common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
@@ -592,6 +619,47 @@ impl<'d> PinyinSession<'d> {
             };
             shown_order.insert(0, c);
         }
+        // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
+        let unsettled = !held.is_empty() && listed.len() - held.len() < page
+            || !demoted.is_empty() && placed_order.len() < page + demoted.len() + low;
+        Listed {
+            key,
+            time,
+            placed,
+            ordered,
+            placed_order,
+            dictionary_next,
+            held,
+            demoted,
+            spelt,
+            shown_order,
+            offered,
+            shown_common,
+            aside,
+            unsettled,
+        }
+    }
+
+    // [listed] shown: the preedit, its places and its marks go by it
+    fn show(&mut self, decoded: Rc<Decoded>, listed: Listed) {
+        let Listed {
+            key,
+            time,
+            placed,
+            ordered,
+            placed_order,
+            dictionary_next,
+            held,
+            demoted,
+            spelt,
+            shown_order,
+            offered,
+            shown_common,
+            mut aside,
+            unsettled,
+        } = listed;
+        let graph = decoded.graph.clone();
+        let rest = self.input.len() - self.read_from();
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; one not
         // demoted if there is
         let fits = |c: &&Cand| c.end == rest && !holds(&held, c);
@@ -613,7 +681,6 @@ impl<'d> PinyinSession<'d> {
                     .map(|c| through_end(c, graph.end()))
             });
         let aside_first = shown_order.first().map(|c| c.text.clone()).filter(|t| aside.contains_key(t));
-        let ranks = ordered.ranks.clone();
         let mut notes = Vec::new();
         let shown = self.preedit(&graph, best.as_ref(), &key, aside_first.as_deref(), &mut notes);
         // Enter puts in the keys as read without 拆字: the parts' spelling is no reading of them
@@ -634,9 +701,6 @@ impl<'d> PinyinSession<'d> {
             .collect();
         let mut preedit = picked;
         preedit.extend_from_slice(&rest_shown);
-        // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
-        let unsettled = !held.is_empty() && listed.len() - held.len() < page
-            || !demoted.is_empty() && placed_order.len() < page + demoted.len() + low;
         if let Some(t) = spelt {
             aside.insert(t, String::new());
         }
@@ -651,7 +715,7 @@ impl<'d> PinyinSession<'d> {
             places,
             unsettled,
             aside,
-            ranks,
+            ranks: ordered.ranks,
             marks,
             offered,
             best,
@@ -699,7 +763,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     // the user's sentences shown last, by candidate: their readings are longer than the input, so no walk finds them
-    fn with_long(&self, ordered: &super::habit_order::Ordered, decoded: &Decoded, rest: usize) -> Vec<Cand> {
+    fn with_long(&self, ordered: &Ordered, decoded: &Decoded, rest: usize) -> Vec<Cand> {
         let level = decoded.levels.iter().find(|l| l.end == rest).filter(|_| !decoded.long.is_empty());
         let habits = self.recorder.habits.clone();
         let pinned = level.and_then(|l| habits.pinned(&l.code)).map(|w| lossy(&w.text));

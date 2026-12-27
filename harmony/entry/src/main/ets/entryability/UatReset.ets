@@ -12,7 +12,8 @@ import { window } from '@kit.ArkUI';
 import { introVersions, learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
 import { PACK_NAME } from '../common/Packs';
 import { WORDS } from '../common/Words';
-import { APP_FILE, GROUP, IME_FILE, INTRO_SEEN, SettingsStore, Writer, WRITTEN } from '../common/Settings';
+import { APP_FILE, IME_FILE, INTRO_SEEN, SettingsStore, Writer, WRITTEN } from '../common/Settings';
+import { GROUP } from '../common/SettingsFiles';
 
 const WAIT_MS = 5000;
 const STEP_MS = 100;
