@@ -7,3 +7,12 @@ export function inTurn<T>(work: () => Promise<T>): Promise<T> {
   last = turn.then(() => {}, () => {});
   return turn;
 }
+
+// a task's error comes back with its class before the message
+export async function ran(task: Promise<Object>): Promise<Object> {
+  try {
+    return await task;
+  } catch (e) {
+    throw new Error((e as Error).message.replace(/^(\w*Error: )+/, ''));
+  }
+}
