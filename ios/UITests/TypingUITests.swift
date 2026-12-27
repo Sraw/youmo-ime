@@ -307,6 +307,8 @@ final class TypingUITests: XCTestCase {
     /// 6 s): the keyboard lets go at once and types from memory meanwhile, a prediction tapped then is typed (not
     /// lost to a reopen under it), and once the app lets go a reset has the store again: what is learned is kept.
     func test7StoreWanted() {
+        // what an earlier test copied would be offered in the bar's place
+        UIPasteboard.general.items = []
         launch(["-holdStoreMs", "6000"])
         type("nihao")
         app.buttons["key-space"].tap()
