@@ -70,7 +70,8 @@ fn a_theme_among_several_flex_files() {
 #[test]
 fn a_name_leading_out_and_a_bomb_are_refused() {
     for n in ["../a", "a/../../b", "/a", "C:/a", "a\\..\\b"] {
-        assert_eq!(reason(entries(&zip(&[(n, b"x")]), "x.zip")), Reason::UnsafeName, "{n}");
+        let e = entries(&zip(&[(n, b"x")]), "x.zip").err().expect(n);
+        assert_eq!((e.reason, e.detail), (Reason::UnsafeName, n.replace('\\', "/")));
     }
     assert_eq!(reason(entries(&zip(&[("a", &vec![0; 8 << 20])]), "x.zip")), Reason::UnpackedTooBig);
 }
@@ -486,4 +487,11 @@ fn a_directory_is_kept_where_the_scan_fails() {
     for end in [(2, 2, 7), (0, 0, 0), (1, 2, 107), (0xFFFF, 0xFFFF, 107)] {
         reads(&with_a_deleted(("gone", b"old", old.clone()), end), &format!("{end:?}"));
     }
+}
+
+#[test]
+fn a_copy_from_before_the_start_is_a_broken_file() {
+    // a literal `a`, then three bytes copied from four before
+    let b = [0x4B, 0x04, 0x62, 0x00, 0x00];
+    assert!(matches!(inflated_of(&b, Some(b.len()), 100, "a"), Err(e) if e.reason == Reason::NotZip));
 }

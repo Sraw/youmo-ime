@@ -76,7 +76,7 @@ impl SkinPlatform for Platform<'_> {
     }
 
     fn legacy_text(&self, bytes: &[u8]) -> String {
-        if self.late() { String::new() } else { Charset::Gb18030.string(bytes) }
+        if self.late() { String::new() } else { Charset::gb18030_of_a_file(bytes) }
     }
 
     // without it the trait's none: the container refused as SogouEncrypted
@@ -119,7 +119,7 @@ impl SkinPlatform for Platform<'_> {
 
 /// [youmo_skin_zip::entries], a name in the old Chinese encoding read by the engine's table.
 pub fn entries(b: &[u8], file_name: &str) -> R<Entries> {
-    youmo_skin_zip::entries(b, file_name, &|raw| Charset::Gb18030.string(raw))
+    youmo_skin_zip::entries(b, file_name, &|raw| Charset::gb18030_of_a_file(raw))
 }
 
 #[cfg(test)]

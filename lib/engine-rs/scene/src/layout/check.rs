@@ -1306,8 +1306,8 @@ pub fn scenes(layout: &Layout, ims: &[String], pads: &[String]) -> Vec<Scene> {
     let first = pad_inputs.first().map(|(_, i)| i.clone()).unwrap_or_default();
     // only the side column is ever drawn with it on, and in every form the app draws the column in
     let backspace_top = layout.family == EXPANDED_SIDE && features(layout).contains(&BACKSPACE_TOP);
-    // the bar while typing as the app draws it for each kind of input method: pinyin's tones or strokes with the key
-    // between, either list; a table's strokes; 笔画's none
+    // the bar while typing as the app draws it for each kind of input method: tones beside 调/笔, strokes with 单 on,
+    // 笔画's tones alone
     let bar = layout.family == EXPANDED_BOTTOM;
     let mut form = |name: String, at: &dyn Fn(Input) -> Env| {
         out.push(Scene { name: name.clone(), env: at(first.clone()) });
@@ -1318,19 +1318,14 @@ pub fn scenes(layout: &Layout, ims: &[String], pads: &[String]) -> Vec<Scene> {
             });
         }
         if bar {
-            let forms = [
-                ("tones", true, true, true, false),
-                ("strokes", true, true, false, true),
-                ("table", false, true, false, false),
-                ("stroke", false, false, false, true),
-            ];
-            for (n, kinds, strokes, tones, singles) in forms {
+            let forms = [("tones", true, true, false), ("strokes", true, false, true), ("stroke", false, true, true)];
+            for (n, kinds, tones, singles) in forms {
                 out.push(Scene {
                     name: format!("{name} {n}"),
                     env: at(Input {
                         composing: true,
                         filter_kinds: kinds,
-                        filter_strokes: strokes,
+                        filter_strokes: true,
                         filter_tones: tones,
                         filter_singles: singles,
                         ..first.clone()

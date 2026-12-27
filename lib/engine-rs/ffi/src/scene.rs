@@ -16,24 +16,25 @@ use youmo_scene::wire::{self, LayoutText, Sizes, ThemeText};
 static PANICS: AtomicU32 = AtomicU32::new(0);
 
 /// The scene calls that panicked so far, caught and answered as refusals (the debug provider's `scenePanics`).
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn scene_panics() -> u32 {
     PANICS.load(Ordering::Relaxed)
 }
 
-fn panicked(payload: &(dyn std::any::Any + Send)) -> String {
+/// A caught panic counted: its message, and with where and the backtrace.
+pub(crate) fn panicked(payload: &(dyn std::any::Any + Send)) -> (String, String) {
     PANICS.fetch_add(1, Ordering::Relaxed);
-    crate::error::caught(payload).0
+    crate::error::caught(payload)
 }
 
 /// A theme as its file's text (ThemeWriter's), the version drawn and the system's colours its `system()` takes; [files_in]
 /// a pack's directory, its files named by their paths there (a path is not a name a theme file may give).
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct SceneTheme(ThemeText);
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl SceneTheme {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new(
         text: String,
         dark: bool,
@@ -48,32 +49,32 @@ impl SceneTheme {
 }
 
 /// A layout and the fragments it includes, each as its file's text (LayoutWriter's), or a key cell's one key.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct SceneLayout(LayoutText);
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl SceneLayout {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new(layout: String, fragments: HashMap<String, String>) -> Arc<Self> {
         Arc::new(SceneLayout(LayoutText::new(layout, fragments)))
     }
 
     /// Kotlin `SceneKeyCell.build`'s layout of [attrs].
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn cell(attrs: CellAttrs) -> Arc<Self> {
         Arc::new(SceneLayout(LayoutText::cell(attrs.key_attrs())))
     }
 }
 
 /// A text of a key: as it is, or a binding (`{name}`, `{name:arg}`) to be read.
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct CellText {
     pub text: String,
     pub binding: bool,
 }
 
 /// Kotlin `KeyAttrs` but its width (a cell's is the cell's); [face] by its XML name.
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct CellAttrs {
     pub rows: Option<i32>,
     pub label: Option<CellText>,
@@ -96,7 +97,7 @@ pub struct CellAttrs {
     pub split_after: Option<bool>,
 }
 
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct CellAction {
     pub name: String,
     pub value: String,
@@ -149,7 +150,7 @@ impl CellAttrs {
 }
 
 /// A text measured by the platform: Kotlin `TextMeasurer.measure` with its letter spacing (0: none) and the answer.
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct SceneSize {
     pub text: String,
     pub font: String,
@@ -167,12 +168,12 @@ pub struct SceneSize {
 
 /// The platform's text sizes, told in batches ([scene_build] answers what it lacks) rather than asked one by one: a
 /// callback each would cross the binding per text, and through JNA its vtable is the last class loader's.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct SceneMeasurer(Sizes);
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl SceneMeasurer {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new() -> Arc<Self> {
         Arc::new(SceneMeasurer(Sizes::default()))
     }
@@ -194,7 +195,7 @@ impl SceneMeasurer {
 /// whose trace is left for the next door that catches on this thread.
 fn door(call: impl FnOnce(wire::Panicked<'_>) -> Vec<u8>) -> Vec<u8> {
     crate::error::hook_panics();
-    let out = call(&panicked);
+    let out = call(&|p| panicked(p).0);
     if crate::error::forget_last() {
         PANICS.fetch_add(1, Ordering::Relaxed);
     }
@@ -203,7 +204,7 @@ fn door(call: impl FnOnce(wire::Panicked<'_>) -> Vec<u8>) -> Vec<u8> {
 
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …).build(layout, fragments)`: [env] as EnvJson's; the
 /// scene's bytes (SceneBytes), the problems that refused it, or the texts [measurer] is to be told first.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn scene_build(
     theme: Arc<SceneTheme>,
     layout: Arc<SceneLayout>,
@@ -214,14 +215,14 @@ pub fn scene_build(
 }
 
 /// A menu's cell: Kotlin `MenuCell`.
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct PopupCell {
     pub label: String,
     pub icon: Option<String>,
 }
 
 /// What Kotlin `SceneBuilder`'s popup methods are asked, each answered as its own value (wire's `PopupAsk`).
-#[derive(uniffi::Enum)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum PopupAsk {
     Preview { text: String, key_width: f64, size: Option<f64> },
     Motion { widget: String },
@@ -239,7 +240,7 @@ fn menu_cells(cells: Vec<PopupCell>) -> Vec<MenuCell> {
 }
 
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [scene_build] answers.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn scene_popup(theme: Arc<SceneTheme>, env: String, measurer: Arc<SceneMeasurer>, ask: PopupAsk) -> Vec<u8> {
     let ask = match ask {
         PopupAsk::Preview { text, key_width, size } => wire::PopupAsk::Preview { text, key_width, size },

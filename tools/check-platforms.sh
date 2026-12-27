@@ -37,6 +37,8 @@ rust() (
   check() { "$CARGO" check --locked "$@"; }
   check --all-targets -p youmo-engine-ffi -p youmo-engine-ios -p youmo-engine-ohos
   check -p youmo-engine-ffi --target aarch64-linux-android
+  # without Android's binding, as the desktops take it
+  check -p youmo-engine-ffi --no-default-features
   check -p youmo-engine-ios --target aarch64-apple-ios
   check -p youmo-engine-ohos --target aarch64-unknown-linux-ohos
 )

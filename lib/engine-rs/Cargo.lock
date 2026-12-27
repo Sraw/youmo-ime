@@ -1509,6 +1509,7 @@ dependencies = [
  "tempfile",
  "youmo-backup",
  "youmo-engine",
+ "youmo-golden",
  "youmo-scene",
  "youmo-skin-zip",
  "youmo-zip",

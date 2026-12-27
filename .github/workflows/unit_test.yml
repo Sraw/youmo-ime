@@ -101,6 +101,8 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --all-targets --all-features -- -D warnings
+          # without Android's binding, as the desktops take it
+          cargo clippy --locked -p youmo-engine-ffi --no-default-features -- -D warnings
 
       # a skin's deepest includes on a 1 MB stack, with the optimisation the app's builds have (debug frames are larger);
       # here, not in the rust job: verifyCore's binding has compiled the crates in this profile

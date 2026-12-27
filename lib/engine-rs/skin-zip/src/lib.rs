@@ -4,8 +4,8 @@
 
 pub mod names;
 
-use miniz_oxide::inflate::stream::{InflateState, inflate};
-use miniz_oxide::{DataFormat, MZFlush, MZStatus};
+use miniz_oxide::inflate::TINFLStatus;
+use miniz_oxide::inflate::core::{DecompressorOxide, decompress, inflate_flags};
 use std::collections::HashSet;
 use youmo_scene::scene_text::cmp16;
 use youmo_scene::skin::files::Entries;
@@ -339,20 +339,26 @@ fn unpack(b: &[u8], e: &Packed, left: i64) -> R<Vec<u8>> {
 
 // `packed` is the ratio's base; none (a local scan's): the bytes read so far. And the bytes read
 fn inflated_of(b: &[u8], packed: Option<usize>, cap: i64, name: &str) -> R<(Vec<u8>, usize)> {
-    let mut state = InflateState::new_boxed(DataFormat::Raw);
-    let (mut out, mut used, mut buf) = (Vec::new(), 0, vec![0; 64 << 10]);
+    // into the whole file's bytes: miniz_oxide lets a copy from before their start through in a window it wraps
+    let flags = inflate_flags::TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF;
+    let mut state = Box::<DecompressorOxide>::default();
+    let (mut out, mut used, mut len) = (Vec::new(), 0, 0);
     loop {
-        let r = inflate(&mut state, &b[used..], &mut buf, MZFlush::None);
-        used += r.bytes_consumed;
-        out.extend_from_slice(&buf[..r.bytes_written]);
-        let size = out.len() as i64;
+        out.resize(len + (64 << 10), 0);
+        let (status, read, wrote) = decompress(&mut state, &b[used..], &mut out, len, flags);
+        used += read;
+        len += wrote;
+        let size = len as i64;
         let most = packed.unwrap_or(used) as i64 * i64::from(limits::MAX_RATIO);
         if size > cap || (size > limits::RATIO_FROM && size > most) {
             return fail(Reason::UnpackedTooBig, name);
         }
-        match r.status {
-            Ok(MZStatus::StreamEnd) => return Ok((out, used)),
-            Ok(_) if r.bytes_consumed + r.bytes_written > 0 => {}
+        match status {
+            TINFLStatus::Done => {
+                out.truncate(len);
+                return Ok((out, used));
+            }
+            TINFLStatus::HasMoreOutput => {}
             // broken, or the data ran out before the stream's end: never taken as whole
             _ => return fail(Reason::NotZip, name),
         }
@@ -366,7 +372,7 @@ fn name(raw: &[u8], flags: u16, legacy: Legacy<'_>) -> R<String> {
         Err(_) if flags & UTF8 != 0 => String::from_utf8_lossy(raw).into_owned(),
         Err(_) => legacy(raw),
     };
-    names::inside(&text).ok_or_else(|| SkinError::with(Reason::UnsafeName, text))
+    names::inside(&text).ok_or_else(|| SkinError::with(Reason::UnsafeName, text.replace('\\', "/")))
 }
 
 #[cfg(test)]

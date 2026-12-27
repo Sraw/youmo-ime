@@ -7,12 +7,13 @@ mod skins;
 
 use std::cell::RefCell;
 use std::fs;
-use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use youmo_golden::{escape, unescape};
+use youmo_scene::built_in;
+use youmo_scene::keys::default_marks;
 use youmo_scene::kt::encoded;
 use youmo_scene::layout::check::Sources;
+use youmo_scene::layout::reader as layout_reader;
 use youmo_scene::look::{Keys, reader, theme, writer};
 use youmo_scene::parsed::Parsed;
 use youmo_scene::skin::files::{Entries, SkinPlatform};
@@ -20,16 +21,8 @@ use youmo_scene::skin::pixels::{PixelsImage, SkinImage};
 use youmo_scene::skin::{Reason, SkinError};
 
 fn main() {
-    let dir = PathBuf::from(std::env::args_os().nth(1).expect("sameness <folder>"));
     skins::count_panics();
-    let cases = fs::read_to_string(dir.join("cases.txt")).unwrap();
-    let mut out = BufWriter::new(fs::File::create(dir.join("rust.txt")).unwrap());
-    for case in cases.lines() {
-        let fields: Vec<String> = case.split('\t').map(unescape).collect();
-        let made: Vec<String> = answer(&fields[0], &fields[1..], &dir).iter().map(|s| escape(s)).collect();
-        writeln!(out, "{}", made.join("\t")).unwrap();
-    }
-    out.flush().unwrap();
+    youmo_golden::answer_cases(answer);
 }
 
 fn answer(kind: &str, fields: &[String], dir: &Path) -> Vec<String> {
@@ -37,6 +30,7 @@ fn answer(kind: &str, fields: &[String], dir: &Path) -> Vec<String> {
         "look" => look(&fields[0]),
         "skin" => skin(fields, dir),
         "sogou-key" => sogou_key(),
+        "marks" => marks(&fields[0]),
         _ => panic!("no case of kind {kind}"),
     }
 }
@@ -54,6 +48,15 @@ fn look(text: &str) -> Vec<String> {
         names.iter().map(|(p, n)| format!("{} {}", encoded(p), encoded(n))).collect::<Vec<_>>().join("\n"),
         writer::write(&file),
     ]
+}
+
+/// A layout's corner marks before any setting, as the app's files of them are written.
+fn marks(text: &str) -> Vec<String> {
+    let Some(layout) = layout_reader::layout(text).or_null() else { return vec!["does not read".into()] };
+    let bottom = layout_reader::fragment(built_in::layout("grouped-bottom").unwrap()).or_null().unwrap();
+    let nodes = default_marks::nodes(&layout, &vec![("grouped-bottom".into(), bottom)]);
+    let variant = default_marks::variant_of(&layout, None);
+    [true, false].map(|up| default_marks::json(&default_marks::shortcuts(&variant, &Vec::new(), up, &nodes))).into()
 }
 
 /// A skin: its file's name, then each of its files' names and hashes.

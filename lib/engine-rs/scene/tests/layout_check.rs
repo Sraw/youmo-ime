@@ -157,6 +157,8 @@ fn a_grouped_board_of_every_letter_is_shuangpins_however_few_its_keys() {
         check(&format!("{}<row>{keys}</row>{}", &k18[..start], &k18[end..])).ims
     };
     assert_eq!(vec!["pinyin", "shuangpin", "table"], of(&["abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"]));
+    let no_q = ["ab", "cd", "ef", "gh", "ij", "kl", "mn", "op", "rs", "tu", "vw", "xyz"];
+    assert_eq!(vec!["pinyin"], of(&no_q));
 }
 
 #[test]
@@ -254,6 +256,7 @@ fn own_luan17() -> String {
     own("luan17").replacen("family=\"letters\"", "family=\"luan17\"", 1)
 }
 
+// @Uat("ST-360")
 #[test]
 fn a_luan17_board_is_typed_by_shuangpin_and_lacks_its_keys() {
     let r = check(&own_luan17());
@@ -274,6 +277,7 @@ fn a_luan17_board_is_typed_by_shuangpin_and_lacks_its_keys() {
     assert_eq!(Some("luan17".into()), check::base_id(&reader::layout(&on_qwerty).or_null().unwrap(), &sources()));
 }
 
+// @Uat("ST-350")
 #[test]
 fn a_zhuyin_board_is_typed_by_pinyin_and_lacks_its_symbols() {
     for id in ["zhuyin", "zhuyin-nine"] {
@@ -679,6 +683,10 @@ fn the_bar_is_checked_with_its_tones_and_with_its_strokes() {
     assert!(!tones.is_empty() && tones.len() == strokes.len());
     assert!(tones.iter().all(|s| s.env.input.filter_tones && s.env.input.filter_kinds && !s.env.input.filter_singles));
     assert!(strokes.iter().all(|s| !s.env.input.filter_tones && s.env.input.filter_singles));
+    // 笔画 types by strokes: its bar has the tones alone, and no key between
+    let own = bar.iter().filter(|s| s.name.ends_with(" stroke")).collect::<Vec<_>>();
+    assert!(own.len() == tones.len() && !bar.iter().any(|s| s.name.ends_with(" table")));
+    assert!(own.iter().all(|s| s.env.input.filter_strokes && s.env.input.filter_tones && !s.env.input.filter_kinds));
     let qwerty = check::scenes(&reader::layout(&qwerty()).or_null().unwrap(), &["pinyin".into()], &[]);
     assert!(qwerty.iter().all(|s| !s.env.input.filter_kinds));
 }

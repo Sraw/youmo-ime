@@ -63,6 +63,7 @@ struct Region {
 }
 
 /// A file the app [opened], mapped.
+#[cfg(feature = "binding")]
 pub(crate) fn map_opened(opened: Answer, path: &str) -> io::Result<Bytes> {
     region_of(opened, path)?.map(path)
 }
