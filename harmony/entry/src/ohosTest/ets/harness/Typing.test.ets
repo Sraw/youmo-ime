@@ -12,7 +12,7 @@ import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge, startThatFits } from '../../../main/ets/ime/CodeEdges';
 import { OverApp } from '../../../main/ets/ime/OverApp';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
-import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { choose, MorePanel, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { ExpandedGrid, GRID } from '../../../main/ets/ime/ExpandedGrid';
 import { CANDIDATES } from '../../../main/ets/ime/CandidateBar';
 import { ENGLISH } from '../../../main/ets/common/InputMethods';
@@ -26,7 +26,8 @@ import { preferences } from '@kit.ArkData';
 import { fileIo } from '@kit.CoreFileKit';
 import { Want } from '@kit.AbilityKit';
 import { ComponentContent, FrameNode, UIContext, window } from '@kit.ArkUI';
-import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { abilityDelegatorRegistry, Driver } from '@kit.TestKit';
+import { BAR_TOGGLES, BAR_WORKS } from '../../../main/ets/common/BarButtons';
 
 // 连按两下空格打出 「。」
 const FULL_STOP: Map<string, preferences.ValueType> = new Map<string, preferences.ValueType>([['double_space', 'FullStop']]);
@@ -88,16 +89,39 @@ function gridAlone(_of: Object) {
   .height(200)
 }
 
+class MoreRoom {
+  high: number = 0;
+}
+
+@Builder
+function moreAlone(room: Object) {
+  Column() {
+    MorePanel()
+  }
+  .width('100%')
+  .height((room as MoreRoom).high)
+}
+
+// where a node is in the window, in px: left, top, right, bottom; the part of it in sight or not
+function placeOf(ui: UIContext, id: string): number[] {
+  const node = present(ui.getFrameNodeById(id), id);
+  const at = node.getPositionToWindow();
+  const size = node.getMeasuredSize();
+  const x = ui.vp2px(at.x);
+  const y = ui.vp2px(at.y);
+  return [x, y, x + size.width, y + size.height];
+}
+
 // the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
 async function drawBar(h: KeyboardHarness): Promise<UIContext> {
   return drawOver(h, wrapBuilder<[Object]>(barAlone), 'bar-hide');
 }
 
-async function drawOver(h: KeyboardHarness, what: WrappedBuilder<[Object]>, shows: string): Promise<UIContext> {
+async function drawOver(h: KeyboardHarness, what: WrappedBuilder<[Object]>, shows: string, given: Object = new Object()): Promise<UIContext> {
   const delegator = abilityDelegatorRegistry.getAbilityDelegator();
   const top = await delegator.getCurrentTopAbility();
   const ui = (await window.getLastWindow(top.context)).getUIContext();
-  const content = new ComponentContent<Object>(ui, what, new Object());
+  const content = new ComponentContent<Object>(ui, what, given);
   ui.getOverlayManager().addComponentContent(content);
   afterCase(() => {
     ui.getOverlayManager().removeComponentContent(content);
@@ -1995,6 +2019,77 @@ export default function typingHarnessTest() {
       h.close();
       expect(said).assertEqual('主题放进展开栏了，剪贴板挪到了面板');
       expect(open).assertTrue();
+    }));
+    // by real fingers: a cell the panel cuts off can be neither tapped nor held
+    // @Uat("TB-487")
+    it('everyCellOfMoreIsReachedHoweverLowTheKeys', 0, async () => harnessCase('TypingHarness/everyCellOfMoreIsReachedHoweverLowTheKeys', async () => {
+      const keys = BAR_WORKS.filter((k: string) => k !== 'hide' && !BAR_TOGGLES.includes(k));
+      const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([
+        ['toolbar_buttons', `|,hide,+,${keys.map((k: string) => `+${k}`).join()}`]]));
+      const was: [string[], number, boolean, number] = [TOOLBAR.works, TOOLBAR.room, TOOLBAR.menu, TOOLBAR.reserved];
+      afterCase(() => {
+        TOOLBAR.works = was[0];
+        TOOLBAR.room = was[1];
+        TOOLBAR.menu = was[2];
+        TOOLBAR.reserved = was[3];
+        TOOLBAR.pressing = '';
+        TOOLBAR.pressingInPanel = false;
+      });
+      TOOLBAR.room = 360;
+      TOOLBAR.menu = true;
+      TOOLBAR.reserved = 0;
+      const driver = Driver.create();
+      const wrong: string[] = [];
+      const rows: string[] = [];
+      // the keys as high as they come, at their lowest, and on a screen on its side
+      for (const high of [244, 160, 189]) {
+        for (const cells of [13, 17]) {
+          const shown = keys.slice(0, cells - 1).concat('settings');
+          TOOLBAR.works = shown.concat('hide');
+          const room = new MoreRoom();
+          room.high = high;
+          await harnessCase(`TypingHarness/more-${high}-${cells}`, async () => {
+            const on = await drawOver(h, wrapBuilder<[Object]>(moreAlone), 'more-settings', room);
+            let looks = 0;
+            await h.until(() => ++looks > 10, 5000);
+            const panel = placeOf(on, 'more-panel');
+            const middle = (key: string): [number, number] => {
+              const b = placeOf(on, `more-${key}`);
+              return [Math.round((b[0] + b[2]) / 2), Math.round((b[1] + b[3]) / 2)];
+            };
+            const inside = (key: string): boolean => middle(key)[1] > panel[1] && middle(key)[1] < panel[3];
+            // from the top down, as the panel orders them
+            shown.sort((a: string, b: string) => middle(a)[1] - middle(b)[1]);
+            const first = placeOf(on, `more-${shown[0]}`);
+            rows.push(`${Math.round(on.px2vp(first[3] - first[1]))}`);
+            const x = Math.round((panel[0] + panel[2]) / 2);
+            let swipes = 0;
+            for (const key of shown) {
+              while (!inside(key) && swipes < 6) {
+                swipes++;
+                await driver.swipe(x, Math.round(panel[3] - 20), x, Math.round(panel[1] + 20), 600);
+                await driver.delayMs(700);
+              }
+              if (!inside(key) || TOOLBAR.pressing.length > 0) {
+                wrong.push(`${high} ${cells} ${key} ${middle(key)} of ${panel} ${TOOLBAR.pressing}`);
+              }
+            }
+            // held where it came to rest, the last row
+            const held = shown.filter((k: string) => k !== 'settings' && inside(k)).pop() ?? '';
+            const at = middle(held);
+            await driver.longClick(at[0], at[1]);
+            await h.until(() => TOOLBAR.pressing.length > 0, 3000);
+            if (TOOLBAR.pressing !== held || !TOOLBAR.pressingInPanel) {
+              wrong.push(`${high} ${cells} held ${held}: ${TOOLBAR.pressing}`);
+            }
+            TOOLBAR.pressing = '';
+          });
+        }
+      }
+      h.close();
+      expect(wrong.join('; ')).assertEqual('');
+      // thirteen in four lower rows; else as ever and scrolled
+      expect(rows.join(' ')).assertEqual('61 72 72 72 72 72');
     }));
     // @Uat("TB-482")
     it('whatNoFontDrawsIsNoCandidate', 0, async () => harnessCase('TypingHarness/whatNoFontDrawsIsNoCandidate', async () => {

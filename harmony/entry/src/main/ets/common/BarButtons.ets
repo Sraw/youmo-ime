@@ -38,6 +38,28 @@ export function barLit(key: string, on: boolean): boolean {
   return on && !BAR_TOGGLES.includes(key);
 }
 
+// ⋯'s panel, in vp: a row as ever, the ground of a button on in it and in a low one, the room around that and the name
+export const MORE_ROW = 72;
+export const MORE_LIT = 36;
+const MORE_LOW_LIT = 30;
+export const MORE_GAP = 2;
+export const MORE_ACROSS = 4;
+
+/**
+ * How high a row of ⋯'s [cells] is in [high], by Android's rule (StatusAreaGrid): as ever where all fit, lower to fit
+ * them, but never under what a name of one [line] takes, else as ever and scrolled.
+ */
+export function moreRow(high: number, cells: number, line: number): number {
+  // whole: rounded up to pixels, the rows would be a pixel too high together
+  const each = Math.floor(high / Math.max(1, Math.ceil(cells / MORE_ACROSS)));
+  return each >= MORE_LOW_LIT + 3 * MORE_GAP + line && each < MORE_ROW ? each : MORE_ROW;
+}
+
+/** The ground of a button on, in a [row] that high. */
+export function moreLit(row: number, line: number): number {
+  return row >= MORE_LIT + 3 * MORE_GAP + line ? MORE_LIT : MORE_LOW_LIT;
+}
+
 /** What a screen reader says of a button that is a switch, wherever it stands. */
 export function barStateSaid(name: string, on: boolean): string {
   return `${name}，${on ? '已开' : '已关'}`;

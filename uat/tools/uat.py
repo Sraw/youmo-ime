@@ -2108,6 +2108,7 @@ HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-
 HARMONY_PINYIN_KEYBOARDS = {"B0-九键": "九键"}
 HARMONY_BASES.update({b: HARMONY_BASES["B0"] for b in HARMONY_PINYIN_KEYBOARDS})
 HARMONY_FIELDS = {"text": "try-lines", "url": "try-url", "email": "try-email"}
+TRY_FIELDS = {*HARMONY_FIELDS.values(), "try-number"}
 # the HarmonyOS testbed (harmony-testbed/, uat/TESTBED-harmony.md) and its built, unsigned HAP
 HARMONY_TESTBED = "io.github.sraw.youmo.testbed"
 HARMONY_TESTBED_HAP = os.path.join(REPO, "harmony-testbed/entry/build/default/outputs/default/entry-default-unsigned.hap")
@@ -2459,7 +2460,17 @@ class HarmonyDriver(Driver):
             node = self._node(self.field)
         if not node:
             raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
-        self._click(*_middle(node["bounds"]))
+        # the page may move between the look and the tap (it scrolls as the keyboard comes, its first card changes
+        # height), and another field gets the tap: once more then
+        for _ in range(4):
+            self._click(*_middle(node["bounds"]))
+            time.sleep(0.4)
+            fields = _layout_nodes(self.hdc.layout(), "try-")
+            wrong = [k for k, a in fields.items() if a.get("focused") == "true" and k in TRY_FIELDS and k != self.field]
+            if not wrong:
+                return
+            node = fields.get(self.field, node)
+        raise Blocked(f"点了四次「{name}」框，焦点还在 {wrong}")
 
     def testbed(self, page="", field=None):
         """the testbed at one page ("" its list), installed from its built HAP where missing; field: the id of the field
@@ -2779,20 +2790,31 @@ class HarmonyDriver(Driver):
         return self._text("try-told", "读 App 收到的字")
 
     def _tap_node(self, id):
-        node = self._node(id)
-        if not node:
-            raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+        # what opened it may still be moving in, and on a loaded machine a dump comes back without the keyboard
+        end = time.time() + 3
+        while not (node := self._node(id)):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+            time.sleep(0.3)
         self._click(*_middle(node["bounds"]))
         time.sleep(0.6)
 
+    def open_bar(self):
+        """the toolbar opened where it is shut: › tapped until its ⋯ is there, as a loaded emulator can hold the finger's
+        lift back past 长按延迟, and › held does nothing"""
+        for _ in range(3):
+            # the toolbar left open has its ⋯: › would shut it
+            layout = self.hdc.layout()
+            if self._node("bar-more", layout) or not self._node("bar-menu", layout):
+                return
+            self._tap_node("bar-menu")
+
     def bar(self, key):
         """the idle bar's button of key tapped: on the bar, in the toolbar shut, or behind ⋯"""
-        for opener in ("bar-menu", "bar-more"):
-            if self._node(f"bar-{key}"):
-                break
-            # the toolbar left open has its ⋯: › would shut it
-            if self._node(opener) and not (opener == "bar-menu" and self._node("bar-more")):
-                self._tap_node(opener)
+        if not self._node(f"bar-{key}"):
+            self.open_bar()
+        if not self._node(f"bar-{key}") and self._node("bar-more"):
+            self._tap_node("bar-more")
         self._tap_node(f"bar-{key}" if self._node(f"bar-{key}") else f"more-{key}")
 
     def fill(self, id, text, over=False):
@@ -2811,7 +2833,15 @@ class HarmonyDriver(Driver):
     def _back_home(self):
         """from a page of the app to its home page"""
         for _ in range(6):
-            if self._node("open-settings"):
+            layout = self.hdc.layout()
+            if self._node("open-settings", layout):
+                break
+            if any(self._node(id, layout) for id in ("pack-import", *HARMONY_FIELDS.values())):
+                # there, scrolled to the field: another Back, once the keyboard is away, would leave the app
+                if self._node("keyboard", layout) or self._node("gate", layout):
+                    self.hdc.sh("uitest uiInput keyEvent Back")
+                    time.sleep(0.6)
+                self._scroll_to("open-settings", back=True)
                 break
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.8)
@@ -3022,7 +3052,12 @@ class HarmonyDriver(Driver):
         first case alone waits for it, and one after a case that deleted it"""
         # under the steps, below a phone's screen while there are steps left to explain
         self._scroll_to("pack-import")
-        state = (self._node("pack-state") or {}).get("text", "")
+        # the page looks for the pack as it opens, and says nothing till it has looked
+        for _ in range(20):
+            state = (self._node("pack-state") or {}).get("text", "")
+            if state and state != "文字包现在读不了":
+                break
+            time.sleep(0.5)
         # Index.ets's words for a build without the data group; with no pack of its own the keyboard only gates, a case would fail on nothing of its own
         if state.startswith("读不到和键盘共用的数据"):
             self._scroll_to("open-settings", back=True)

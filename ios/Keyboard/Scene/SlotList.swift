@@ -2,7 +2,7 @@ import UIKit
 
 /// What the scene leaves a slot empty for and the host fills (Android's PickerLayout, ScrollColumn): items in lanes of
 /// one height, scrolled up and down (or a row of them left and right), a tap telling [picked] the item's index.
-final class SlotList: UIScrollView {
+final class SlotList: ButtonScroll {
     struct Item: Equatable {
         var text: String
         var id: String
@@ -104,9 +104,6 @@ final class SlotList: UIScrollView {
         return super.hitTest(CGPoint(x: min(max(point.x, b.minX + inset.x), b.maxX - 1), y: min(max(point.y, b.minY + inset.y), b.maxY - 1)),
                              with: event)
     }
-
-    // a drag begun on a button scrolls: a scroll view leaves a control its touch, and the grid is all buttons
-    override func touchesShouldCancel(in view: UIView) -> Bool { true }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 

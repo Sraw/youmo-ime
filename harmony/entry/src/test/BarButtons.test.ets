@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { BarPlace } from 'libyoumo_ohos.so';
-import { BAR_NAMES, BAR_PLACES, barChoice, barDropRefused, barLit, barMovedSaid, barRefusedRow, barStateSaid, barSteppedSaid, barWantsTwo, barWithPins, barWordsFit } from '../main/ets/common/BarButtons';
+import { BAR_NAMES, BAR_PLACES, barChoice, barDropRefused, barLit, barMovedSaid, barRefusedRow, barStateSaid, barSteppedSaid, barWantsTwo, barWithPins, barWordsFit, MORE_LIT, MORE_ROW, moreLit, moreRow } from '../main/ets/common/BarButtons';
 
 export default function barButtonsTest() {
   describe('BarButtons', () => {
@@ -60,6 +60,17 @@ export default function barButtonsTest() {
     it('the_bar_does_not_light_the_engines_toggles', 0, () => {
       expect(['trad_simp', 'full_width', 'punctuation', 'one_handed'].map((k: string) => barLit(k, true)).join(' ')).assertEqual('false false false true');
       expect(barLit('one_handed', false)).assertFalse();
+    });
+
+    // @Uat("TB-487")
+    it('mores_rows_are_lower_where_that_shows_all_of_them_and_else_as_ever', 0, () => {
+      const line = 16.8;
+      // twelve in the usual keys, thirteen, seventeen, thirteen in low keys and on its side
+      expect([[244, 12], [244, 13], [244, 17], [180, 13], [189, 13], [189, 12], [189, 8]].map((c: number[]) => moreRow(c[0], c[1], line)).join(' '))
+        .assertEqual(`72 61 72 72 72 63 72`);
+      // a larger text's name needs more room
+      expect(moreRow(244, 13, 30)).assertEqual(MORE_ROW);
+      expect([72, 61, 55].map((row: number) => moreLit(row, line)).join(' ')).assertEqual(`${MORE_LIT} ${MORE_LIT} 30`);
     });
 
     it('the_globe_has_a_name', 0, () => {

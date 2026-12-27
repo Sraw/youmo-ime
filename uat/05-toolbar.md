@@ -787,8 +787,8 @@
 
 ### TB-315 [P1] 鸿蒙：剪贴板去链接跟踪、滑选切词、分享、左滑删除
 - **前提**：B0，鸿蒙，普通文本框，剪贴板历史开着、「去除链接跟踪」开着（默认）；没允许读取剪贴板（没声明 `READ_PASTEBOARD` 的包，或刚装好还没允许）。
-- **操作**：复制 `https://www.google.com/search?q=youmo&utm_source=x`，开剪贴板点 **粘贴**；再开剪贴板看「最近」第一条；长按它点 **切词**，从第一块横着滑到第三块，点上屏；再开剪贴板长按第一条点 **分享**，看系统分享面板，返回；回到输入框开剪贴板，把第一条往左滑走。
-- **预期**：粘贴上屏的是复制的原样（带 utm_source）；「最近」里记的是去掉跟踪参数的 `https://www.google.com/search?q=youmo`；滑过的三块按顺序选中，上屏的是这三块连起来的原文；菜单里有「分享」，点了弹出系统的分享面板（经由幽默 App 打开，键盘自己打不开）；左滑后这一条删掉，上方提示「已删除 1 项」带撤销。分享时这一条已经被删（手工难做：在键盘上点分享、App 正起来时在另一处删掉同一条），App 提示「这一条已经删除」，不弹分享面板；做不出时按设备上不可达记。同安卓 ClipboardWindow 和 ClipboardChunksWindow。
+- **操作**：复制 `https://qq.com/search?q=youmo&utm_source=x`，开剪贴板点 **粘贴**；再开剪贴板看「最近」第一条；长按它点 **切词**，从第一块横着滑到第三块，点上屏；再开剪贴板长按第一条点 **分享**，看系统分享面板，返回；回到输入框开剪贴板，把第一条往左滑走。
+- **预期**：粘贴上屏的是复制的原样（带 utm_source）；「最近」里记的是去掉跟踪参数的 `https://qq.com/search?q=youmo`；滑过的三块按顺序选中，上屏的是这三块连起来的原文；菜单里有「分享」，点了弹出系统的分享面板（经由幽默 App 打开，键盘自己打不开）；左滑后这一条删掉，上方提示「已删除 1 项」带撤销。分享时这一条已经被删（手工难做：在键盘上点分享、App 正起来时在另一处删掉同一条），App 提示「这一条已经删除」，不弹分享面板；做不出时按设备上不可达记。同安卓 ClipboardWindow 和 ClipboardChunksWindow。
 - **设备**：分享这一步在模拟器和真机上各手工跑一次（键盘经 App 打开分享，App 只认自己的 uid）。
 
 ### TB-340 [P1] 鸿蒙：允许读取剪贴板后，复制的内容自动记下，候选栏提示一键上屏
@@ -1194,6 +1194,19 @@
 - **操作**：点输入框，提示还在时看工具栏，点 **⋯**，关上；等提示收起。长按工具栏上的 **剪贴板**，选 **左边**，点提示旁的 **撤销**。再说一次提示，点它的字。打开 **工具栏占满编码行** 重来一遍。
 - **预期**：提示写在编码行上，不挡图标；工具栏的按钮都在、左右位置和收起后一样，⌄ 不挪，键盘高度不变；⋯ 打得开。**撤销** 有效；点提示的字，提示收起。占满编码行时，图标在提示期间往下让出那一行，收起后回到中间。
 - **iOS**：ToolbarExtrasHarnessTests.testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar。
+
+### TB-487 [P1] 鸿蒙、iPhone：⋯ 面板里按钮再多，每个都点得到
+- **前提**：B0；工具栏是默认的（⋯ 里有十三格）；再在 **工具栏按钮** 里把按钮都放进面板，弄成十七格以上。
+- **操作**：键盘高度平常、最低、横屏、悬浮各一次：打开 **⋯**，看最后一排；手指从一个按钮上按下，往上滑到底，点最后一格；再滑到底，长按最后一排的一格。
+- **预期**：鸿蒙平常高度下十三格四排（iPhone 十二格三排）一屏放得下，每排矮一点，名字都写全、不出格子；放不下时每排还是原来那么高，往上滑看得到最后一排的整格，点了有用，长按出挪位置的菜单；滑的时候不会点到按钮、也不弹菜单。栏上的 ⋯ 和 ⌄ 不动。iPhone 的 **关闭** 一直在面板最下面。
+- **鸿蒙**：harness `TypingHarness/everyCellOfMoreIsReachedHoweverLowTheKeys`；单测 `BarButtons.test.ets` 的 `mores_rows_are_lower_where_that_shows_all_of_them_and_else_as_ever`。
+- **iOS**：`PanelsUITests.testTheMorePanelIsScrolledByAFingerOnAButton`；harness 测试 testMoresRowsAreLowerWhereThatShowsThemAll。
+
+### TB-488 [P1] iPhone：选键盘、换输入法这些列表，手指从按钮上滑也滚得动
+- **前提**：B0，iPhone；键盘高度调到最低、横屏；**输入法** 里加满九种。
+- **操作**：依次打开 **⋯ → 切键盘**、长按 🌐 的 **选择输入法**、长按候选的菜单、表情搜索（打 `xiao`）、邮箱框里的后缀、快速输入列表的分类：手指从一个按钮上按下，顺着列表滑，松开；再轻点一项（手指稍微晃一下）。
+- **预期**：列表跟着滑，不点到按下的那一项；轻点照样选中，长按照旧。
+- **iOS**：UI 测试 `testTheKeyboardPickerIsScrolledByAFingerOnAButton`、`testTheMethodPickerIsScrolledByAFingerOnAButton`、`testTheCandidateMenuIsScrolledByAFingerOnALine`、`testTheFoundEmojiAreScrolledByAFingerOnOne`、`testTheAddressEndingsAreScrolledByAFingerOnOne`，一屏放得下的列表手指滑一点仍算点：`testAListThatFitsLeavesASlippingFingerToTheButton`；快速输入的分类见 harness 测试 testTheListIsSeenByFolders。
 
 ### TB-460 [P2] 鸿蒙：工具栏的「按键设置」按钮打开设置里的按键页
 - **前提**：B0，鸿蒙；**工具栏按钮** 里把「按键设置」放到栏上。

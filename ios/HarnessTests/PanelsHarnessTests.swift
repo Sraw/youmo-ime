@@ -371,6 +371,34 @@ final class PanelsHarnessTests: HarnessCase {
         panelsFitLowKeys()
     }
 
+    /// ⋯'s rows are lower where that shows all of them, each name whole in one line; else as ever and scrolled.
+    // @Uat("TB-487")
+    func testMoresRowsAreLowerWhereThatShowsThemAll() throws {
+        let names = Toolbar.names.values.sorted()
+        // three rows in the usual keys, one more; two and three on its side
+        for (count, high, lower) in [(8, 258, false), (12, 258, true), (17, 258, false), (17, 420, true), (8, 190, true), (12, 190, false)] {
+            let cells = (0..<count).map { MorePanel.Cell(key: "\($0)", name: $0 == 0 ? "不用我的输入习惯" : names[$0 % names.count], icon: "edit", on: $0 % 2 == 0, act: {}) }
+            let p = MorePanel(cells, look: PanelLook(), saved: true, held: { _ in }, closed: {})
+            p.frame = CGRect(x: 0, y: 0, width: 375, height: high)
+            let box = UIView(frame: p.frame)
+            box.addSubview(p)
+            box.layoutIfNeeded()
+            p.setNeedsLayout()
+            box.layoutIfNeeded()
+            func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
+            let scroll = try XCTUnwrap(p.subviews.compactMap { $0 as? UIScrollView }.first), said = "\(count) in \(high)"
+            let b = try XCTUnwrap(all(p).first { $0.accessibilityIdentifier == "more-0" } as? UIButton)
+            XCTAssertEqual(b.bounds.height < 72, lower, "\(said): \(b.bounds.height)")
+            XCTAssertEqual(scroll.contentSize.height > scroll.bounds.height + 0.5, count > 8 && !lower, "\(said): \(scroll.contentSize.height) in \(scroll.bounds.height)")
+            XCTAssertTrue(scroll.touchesShouldCancel(in: b), "a finger on a button does not scroll")
+            for case let c as UIButton in all(p) where lower && c.accessibilityIdentifier?.hasPrefix("more-") == true && c.accessibilityIdentifier != "more-close" {
+                let l = try XCTUnwrap(c.titleLabel)
+                XCTAssertLessThan(l.bounds.height, 1.5 * l.font.lineHeight + 4, "\(said): \(l.text ?? "") in two lines")
+                XCTAssertTrue(c.bounds.insetBy(dx: -0.5, dy: -0.5).contains(l.convert(l.bounds, to: c)), "\(said): \(l.text ?? "") past its cell")
+            }
+        }
+    }
+
     private func panelsFitLowKeys() {
         let look = PanelLook()
         let room = CGRect(x: 0, y: 0, width: 375, height: 216)

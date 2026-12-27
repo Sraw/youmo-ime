@@ -2168,8 +2168,8 @@ class FakeMethodsApp(FakeHdc):
         return ""
 
 
-def _node(id, bounds, text=None, children=()):
-    a = {"id": id, "bounds": bounds}
+def _node(id, bounds, text=None, children=(), **more):
+    a = {"id": id, "bounds": bounds, **more}
     if text is not None:
         a["text"] = text
     return {"attributes": a, "children": list(children)}
@@ -2477,6 +2477,66 @@ class HarmonyDriverTest(unittest.TestCase):
                 sys.modules["uat_14_settings"]._harmony_setting(d, "engine/Wubi/Hint")
             d._tap_node("settings-engine/Wubi/Hint")
         self.assertLess(app.clicks()[-1][1], 2856 * 0.85)
+
+    def test_a_field_the_page_moved_from_under_the_tap_is_tapped_again(self):
+        class Page(FakeHdc):
+            """the page scrolls 300 px between the first look and the tap, which 网址 gets (PR-90)"""
+            top, focused = 1190, None
+
+            def layout(self):
+                return _node("", "[0,0][1320,2856]", children=[
+                    _node(id, f"[98,{self.top + y}][1222,{self.top + y + 200}]", focused=str(self.focused == id).lower())
+                    for id, y in (("try-lines", 0), ("try-url", 300))])
+
+            def sh(self, cmd):
+                if cmd.startswith("uitest uiInput click"):
+                    self.top = 890
+                    y = int(cmd.split()[4]) - self.top
+                    self.focused = "try-lines" if y < 200 else "try-url"
+                return super().sh(cmd)
+        app = Page()
+        with mock.patch.object(uat.time, "sleep"):
+            uat.HarmonyDriver("x", hdc=app).open_field("text")
+        self.assertEqual(("try-lines", 2), (app.focused, len(app.clicks())))
+
+    def test_a_pack_the_page_has_not_looked_for_yet_is_not_imported(self):
+        app = FakeImportApp("", "导入失败：应用自带的文字包（v5）不比这个（v5）旧，不用导入")
+
+        def sleep(_):
+            app.state = "随应用自带，v5（331 MB）"
+        with mock.patch.object(uat.time, "sleep"), mock.patch.object(uat.HarmonyDriver, "_scroll_to"):
+            uat.time.sleep.side_effect = sleep
+            uat.HarmonyDriver("x", hdc=app)._import_pack()
+        self.assertEqual((0, []), (app.at, app.sent))
+
+    def test_a_node_not_there_yet_is_waited_for(self):
+        app = FakeHdc()
+        looks = [{}, {}, _node("", "[0,0][1320,2856]", children=[_node("bar-more", "[10,10][20,20]")])]
+        app.layout = lambda: looks.pop(0)
+        with mock.patch.object(uat.time, "sleep"):
+            uat.HarmonyDriver("x", hdc=app)._tap_node("bar-more")
+        self.assertEqual([(15, 15)], app.clicks())
+
+    def test_a_home_page_scrolled_to_its_field_is_not_left(self):
+        class Home(FakeHdc):
+            top, backs = -300, 0
+
+            def layout(self):
+                rows = [_node("try-lines", f"[98,{self.top + 1190}][1222,{self.top + 1490}]")]
+                if self.top >= 0:
+                    rows.append(_node("open-settings", "[1110,221][1264,375]"))
+                return _node("", "[0,0][1320,2856]", children=rows)
+
+            def sh(self, cmd):
+                if "keyEvent Back" in cmd:
+                    self.backs += 1
+                if cmd.startswith("uitest uiInput swipe"):
+                    self.top = 0
+                return super().sh(cmd)
+        app = Home()
+        with mock.patch.object(uat.time, "sleep"):
+            uat.HarmonyDriver("x", hdc=app)._back_home()
+        self.assertEqual((0, 0), (app.top, app.backs))
 
     def test_the_text_pack_is_imported_where_the_app_has_none(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(uat.time, "sleep"):

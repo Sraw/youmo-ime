@@ -1127,7 +1127,8 @@ def lc81(d):
         d._tap_node("bar-menu")
     d._tap_node("bar-more")
     d._await("more-trad_simp", "⋯ 的面板", 5)
-    x = [uat._middle(d._node(k)["bounds"]) for k in ("more-trad_simp", "more-punctuation")]
+    toolbar = uat.script("05-toolbar")
+    x = [toolbar._in_more(d, k) for k in ("trad_simp", "punctuation")]
     # within a second of the taps
     d.hdc.sh("; ".join(f"uitest uiInput click {a} {o}" for a, o in x) + f"; aa force-stop {b}")
     killed()
@@ -1135,12 +1136,8 @@ def lc81(d):
     d.expect_field("國家")
     d.type(",")
     d.expect_field("國家,")
-    if not d._node("bar-more"):
-        d._tap_node("bar-menu")
-    d._tap_node("bar-more")
-    d._await("more-trad_simp", "⋯ 的面板", 5)
-    said = [(d._node(f"more-{k}") or {}).get("text", "") for k in ("trad_simp", "punctuation")]
+    said = [toolbar._cell_seen(d, k) for k in ("trad_simp", "punctuation")]
     d.shot("kb", "杀掉后 ⋯ 里还是繁体、英文标点")
     check(learned.index(word) < c.index(word) if word in learned else False, f"学到的「{word}」没了：{c[:3]} → {learned}")
-    check("已开" in said[0] and "已关" in said[1], f"⋯ 里是 {said}")
+    check(said == ["「繁体」亮", "「中文标点」不亮"], f"⋯ 里是 {said}")
     return f"「{word}」学到的还在 {learned}；改的 {said} 马上杀掉也还在"
