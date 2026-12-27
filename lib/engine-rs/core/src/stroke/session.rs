@@ -19,8 +19,6 @@ use crate::session::field_journal::Record;
 use crate::session::predictions::{Gone, ModelWords, Parts, Predictions};
 use crate::session::space_picks::SpacePicks;
 use crate::session::table_habit_order::{self, Ranks};
-use crate::session::table_run::{TableRun, Typed};
-use crate::session::table_run_words;
 use crate::session::{
     Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
     offer_rules,
@@ -247,10 +245,6 @@ pub struct StrokeSession<'d> {
     kept: bool,
     // of lists not shown
     unseen: bool,
-    // the characters typed one at a time: their words are 分词's to recall
-    run: TableRun,
-    // the commit this action's text was learned as
-    written_by: Option<i64>,
     // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
     space: SpacePicks,
     own: RefCell<OwnWords>,
@@ -282,8 +276,6 @@ impl<'d> StrokeSession<'d> {
             unseen: false,
             ending: false,
             kept: false,
-            run: TableRun::default(),
-            written_by: None,
             space,
             own: RefCell::new(OwnWords::default()),
             spans: RefCell::default(),
@@ -544,7 +536,6 @@ impl<'d> StrokeSession<'d> {
         }
         let commit = if learned { self.learned(rows) } else { None };
         let learning = self.learning;
-        self.written_by = commit.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &picked, commit, learning, None));
         picked
     }
@@ -652,11 +643,6 @@ impl<'d> StrokeSession<'d> {
             self.pieces.extend(after.next());
             self.pattern = joined(after.as_slice().iter().map(|p| &p.keys).chain([&h.rest]));
             self.cursor = 0;
-        }
-        if typed == StrokeKeys::SEPARATOR {
-            // what was typed just before can be recalled by this very word
-            self.run.end();
-            self.learn_runs();
         }
         // a list still of the pattern before it
         let split = typed == StrokeKeys::SEPARATOR && self.cursor == self.pattern.len() && !self.found.is_empty();
@@ -946,7 +932,6 @@ impl<'d> StrokeSession<'d> {
         let commit = if learned { self.learned(rows) } else { None };
         let entry = self.entry_of(&item.text);
         let learning = self.learning;
-        self.written_by = commit.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &text, commit, learning, None));
         self.predictions.wrote(&item.text, entry, learning);
         self.clear();
@@ -1019,51 +1004,6 @@ impl<'d> StrokeSession<'d> {
         }
     }
 
-    // the run [action] went on or ended; [split]: typed split before it, whose parts are a word's already
-    fn ran(&mut self, action: &Action, s: &Snapshot, verified: bool, split: bool) {
-        if split && !s.commit.is_empty() {
-            self.run.end();
-        } else {
-            self.run.followed(action, s, verified, self.composing(), self.written_by, Text::new());
-        }
-        self.learn_runs();
-    }
-
-    // the words of the runs just ended that 分词 could not type yet, for it alone
-    fn learn_runs(&mut self) {
-        let (ended, alone) = (self.run.ended.take(), self.run.alone.take());
-        if let Some(run) = &ended {
-            self.learn_run(run, false);
-        }
-        if let Some(run) = &alone {
-            self.learn_run(run, true);
-        }
-    }
-
-    fn learn_run(&mut self, run: &[Typed], alone: bool) {
-        let h = self.habits();
-        if !self.learning || !h.learns() {
-            return;
-        }
-        let user = self.model();
-        let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
-        let ends = self.p.words.boundaries(&chars.concat());
-        let found = if alone {
-            table_run_words::whole(&chars, &ends).into_iter().collect()
-        } else {
-            table_run_words::recalled(&chars, &ends)
-        };
-        for at in found {
-            let word = (self.p.simplify)(&chars[at.clone()].concat());
-            // the lexicon's 分词 has already, but for one with a character past the BMP, which it lists under no strokes
-            let listed = self.p.words.id(&word) != NO_WORD && !word.iter().any(|c| (0xD800..0xE000).contains(c));
-            if !listed && !h.buried(&word) && !user.is_some_and(|u| u.has_own_text(&word) || u.blocks_text(&word)) {
-                h.run_typed(word, run[at].iter().rev().find_map(|c| c.1));
-            }
-        }
-        self.sync();
-    }
-
     // the record reaches the user's model before the next 联想 reads it
     fn pick_prediction(&mut self, i: i32) -> Snapshot {
         let Some(text) = self.predicting(|pr, p| pr.pick(p, i)) else {
@@ -1074,7 +1014,6 @@ impl<'d> StrokeSession<'d> {
         self.predicting(|pr, p| pr.predict(p));
         let picked = self.predictions.picked.clone();
         let learning = self.learning;
-        self.written_by = picked.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &text, picked, learning, None));
         self.pager.reset();
         self.snapshot(text, true)
@@ -1310,10 +1249,7 @@ fn predictor<'a, 'd>(
 impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
-        self.written_by = None;
         let was = self.round();
-        let verified = self.journal.journal.verified();
-        let split = !self.pieces.is_empty() || self.held.is_some() || self.pattern.contains(&StrokeKeys::SEPARATOR);
         let learning = self.learning;
         let s = if self.space.takes(action, self.now()) && self.space_takes() {
             self.record(|j, r| j.before(r, action, learning));
@@ -1326,7 +1262,6 @@ impl Session for StrokeSession<'_> {
             self.act(action)
         };
         self.sync();
-        self.ran(action, &s, verified, split);
         self.space.round(&was, self.round(), self.now());
         self.marked(s)
     }
@@ -1343,11 +1278,6 @@ impl Session for StrokeSession<'_> {
     }
 
     fn set_learning(&mut self, on: bool) {
-        // a run is learned from by the field it was typed in, never by the one focused as it ends
-        if on != self.learning {
-            self.run.leave();
-            self.learn_runs();
-        }
         self.learning = on;
     }
 
@@ -1410,7 +1340,7 @@ impl Session for StrokeSession<'_> {
             return why;
         }
         // the order knows uses under these strokes alone: a word listed for being typed or the user's says so
-        let tier = if [h.typed_whole(length), h.typed_apart(length)].iter().any(|t| t.contains(&item.text)) {
+        let tier = if h.typed_whole(length).contains(&item.text) {
             Tier::Alone
         } else if self.own.borrow().has(&item.text) {
             Tier::Mine
@@ -1457,8 +1387,6 @@ impl Session for StrokeSession<'_> {
     }
 
     fn passed_on(&mut self) {
-        self.run.reset();
-        self.learn_runs();
         let r = Record { habits: self.p.habits.as_ref(), simplify: &*self.p.simplify };
         self.journal.passed_on(&r);
         self.sync();
@@ -1604,10 +1532,6 @@ impl StrokeUser for Learned<'_, '_> {
 
     fn typed_whole(&self, n: usize) -> Arc<Vec<Text>> {
         self.habits.typed_whole(n)
-    }
-
-    fn typed_apart(&self, n: usize) -> Arc<Vec<Text>> {
-        self.habits.typed_apart(n)
     }
 
     fn used(&self, pattern: &[u16]) -> Vec<Text> {

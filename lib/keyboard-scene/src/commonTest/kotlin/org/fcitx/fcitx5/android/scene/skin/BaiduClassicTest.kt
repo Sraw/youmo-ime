@@ -29,7 +29,10 @@ class BaiduClassicTest {
 
     private fun SkinConversion.has(select: String, attr: String) = assertTrue(lines(select).any { attr in it }, "$attr on $select in\n$themeXml")
 
-    private fun skin(files: Map<String, ByteArray>) = BaiduSkin(SkinFiles(files, SkinFixtures.Platform()))
+    private fun skin(files: Map<String, ByteArray>): BaiduSkin {
+        SkinCorpus.hold(files)
+        return BaiduSkin(SkinFiles(files, SkinFixtures.Platform()))
+    }
 
     private fun look(files: Map<String, ByteArray>) = skin(files).look(Variant.LIGHT)
 

@@ -7,7 +7,7 @@ mod drawn;
 pub mod guard;
 mod import;
 mod layouts;
-pub mod names;
+pub use youmo_skin_zip::names;
 pub mod png;
 pub mod said;
 pub mod skins;

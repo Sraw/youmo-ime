@@ -230,7 +230,8 @@ class ScriptCase(Case):
         super().setUp()
         self.repo = self.dir / "repo"
         versions = "build-logic/convention/src/main/kotlin/Versions.kt"
-        for name in ["ios/tools/release.sh", "ios/tools/version.sh", versions]:
+        pins = "build-logic/convention/src/main/kotlin/EngineDataPlugin.kt"
+        for name in ["ios/tools/release.sh", "ios/tools/version.sh", versions, pins]:
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / name, self.repo / name)
         (self.repo / versions).write_text('const val baseVersionName = "1.2.3"\n')

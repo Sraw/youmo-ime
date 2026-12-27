@@ -250,6 +250,24 @@ fn lifted_with_drag_it_plays_drag_till_put_down() {
 }
 
 #[test]
+fn played_a_state_goes_on_as_after_its_key_a_drag_no_finger_holds_too() {
+    let drag = |looped| (Name::Drag, st("d.png", 3, 3, 10, looped));
+    let mut m = shown(&[idle(), drag(false), sleep()]);
+    m.play(Name::Drag, 0);
+    assert_eq!((Name::Drag, 2), at(&mut m, 200));
+    assert_eq!(300, m.next_frame_at_ms(200));
+    assert_eq!((Name::Idle, 0), at(&mut m, 300));
+    assert_eq!((Name::Sleep, 0), at(&mut m, 30_000));
+    m.play(Name::Sleep, 60_000);
+    assert_eq!((Name::Sleep, 1), at(&mut m, 60_500));
+    m.play(Name::Typing, 70_000);
+    assert_eq!((Name::Idle, 0), at(&mut m, 70_000));
+    let mut looping = shown(&[idle(), drag(true)]);
+    looping.play(Name::Drag, 0);
+    assert_eq!((Name::Drag, 0), at(&mut looping, 60_000));
+}
+
+#[test]
 fn no_frame_is_no_state() {
     assert_eq!(None, state_of(-1));
     assert_eq!(None, state_of(i32::MAX));

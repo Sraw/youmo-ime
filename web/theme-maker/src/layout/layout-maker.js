@@ -342,12 +342,12 @@
     table: ['用五笔、仓颉这类码表时', '不用码表时'], roots: ['键上显示字根时', '键上不显示字根时'], compact: ['键盘变紧凑时', '键盘不紧凑时'], landscape: ['手机横着时', '手机竖着时'],
     split: ['键盘分体时', '键盘不分体时'], floating: ['键盘悬浮时', '键盘不悬浮时'], 'one-handed': ['单手模式时', '不是单手模式时'], voice: ['能语音输入时', '不能语音输入时'],
     'hold-voice': ['开了按住说话时', '没开按住说话时'], 'lang-key': ['开了切换键（地球）时', '没开切换键（地球）时'], composing: ['正在打字、还没选字时', '没在打字时'],
-    'looking-up': ['正在用拼音反查时', '没在反查时'], 'table-lookup': ['码表能用拼音反查时', '码表不能反查时'], shifted: ['按了 ⇧ 时', '没按 ⇧ 时'], 'caps-lock': ['大写锁定时', '没有大写锁定时'],
+    'looking-up': ['正在用拼音反查时', '没在反查时'], 'table-lookup': ['码表能用拼音反查时', '码表不能反查时'], 'table-extra': ['码表要用字母以外的键时', '码表不用字母以外的键时'], shifted: ['按了 ⇧ 时', '没按 ⇧ 时'], 'caps-lock': ['大写锁定时', '没有大写锁定时'],
   };
   const VALUE_WORD = {
     field: (v) => '在' + v.map((x) => (Object.hasOwn(FIELD_WORD, x) ? FIELD_WORD[x] : x)).join('或') + '里',
     'scheme-types': (v) => '双拼方案要用 ' + v.map((x) => (x === 'semicolon' ? ';' : x)).join('、') + ' 键',
-    table: (v) => '码表是 ' + v.join(' 或 '), 'table-extra': (v) => '码表要用 ' + v.map((x) => ({ star: '*', semicolon: ';' })[x] || x).join('、') + ' 键',
+    table: (v) => '码表是 ' + v.join(' 或 '), 'table-extra': (v) => '码表要用 ' + v.map((x) => ({ star: '*', semicolon: ';', apostrophe: '分词' })[x] || x).join('、') + ' 键',
     action: (v) => '回车键是 ' + v.join(' 或 '), 'split-side': (v) => '在分体的' + v.map((x) => ({ left: '左', right: '右' })[x] || x).join('、') + '半边', pad: (v) => '数字键盘是 ' + v.join(' 或 '),
   };
   /** A when= in words: when the key of a [family] board is there. */

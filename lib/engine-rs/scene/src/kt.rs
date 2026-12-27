@@ -6,6 +6,11 @@ pub fn len16(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
 }
 
+/// A string's text as the JVM encodes it: half a surrogate pair, which UTF-8 has no form of, is `?`.
+pub fn encoded(units: &[u16]) -> String {
+    char::decode_utf16(units.iter().copied()).map(|c| c.unwrap_or('?')).collect()
+}
+
 /// The first [n] UTF-16 units at most, a pair they would split left out: past [n] a reader held to it refuses it, and a
 /// half is no character. `String.take(n)` where none is split.
 pub fn take16(s: &str, n: usize) -> &str {

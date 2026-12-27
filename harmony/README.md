@@ -119,7 +119,7 @@ $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p module=entry@default -p
 
 The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The types ArkTS
 compiles against (`entry/src/main/cpp/types/*/index.d.ts`) are written by hand; `tools/test_doors.py` (in CI) holds their
-names, members and fields to what the Rust exports, not the arguments. The typist on
+names, members and fields to what the Rust exports, not the arguments (`python3 harmony/tools/test_doors.py`). The typist on
 a real pack: `cargo run --release -p youmo-engine-ohos --example type -- <text.youmopack> nihao zhongguo`.
 youmo-replay's cases through the N-API binding (every layer's answers byte for byte as `cargo test`, and the
 keyboard's own doors as Android's)
@@ -144,7 +144,10 @@ the app gives none and they read the process's own. A case's settings go in as t
 change: `english_auto_caps` off). KeyboardPage's `@Monitor`s on `Typing.shown` are V2's and run once the code that changed
 a field has ended; the harness hears the same fields and runs what the page's would at the same point (in `settle()` and
 between the virtual clock's timers), once each, and not for a field back as it was.
-`harmony/tools/harness.sh [unit|<Class>/<case>]` builds both HAPs, runs every harness case strictly (one that does not
+A case is `it('<case>', 0, async () => harnessCase('<Class>/<case>', …))`, its name used once over all classes, its class
+called in `entry/src/ohosTest/ets/test/List.test.ets`.
+`harmony/tools/harness.sh [unit|<Class>|<Class>/<case>]` builds both HAPs (`HARNESS_NO_BUILD=1` takes the last built;
+`HDC_SERIAL` names the device), runs every harness case strictly (one that does not
 reach its end fails; none run fails) and writes each one's outcome to `entry/build/harness-results.tsv`;
 `uat/tools/uat.py harmony-unit` records the uat cases they assert by `// @Uat` (their `needs=harmonyunit`). A tap lands
 on the key the scene drawn for the page has there (the harness builds that scene itself; `sceneIsThePages` holds it to
