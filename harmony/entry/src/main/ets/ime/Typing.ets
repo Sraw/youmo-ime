@@ -26,12 +26,11 @@ import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import { withLayoutGestures } from '../common/LayoutGestures';
 import { schemeRead } from '../common/Schemes';
 import {
-  CLIP_PAGE_LEFT, DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, LAST_PICKER, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
-  SYSTEM_ROWS,
-  ZHUYIN_TOLD,
-  VOICE_ASK_HINTED, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, ZONES_HINT,
-  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
+  CLIP_PAGE_LEFT, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, LAST_PICKER, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore,
+  Writer, SYSTEM_ROWS, ZHUYIN_TOLD, VOICE_ASK_HINTED, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, ZONES_HINT, MULTI_TAPS, USE_HABITS, HAPTIC, SOUND,
+  TOOLBAR_BUTTONS
 } from '../common/Settings';
+import { DataFiles } from '../common/SettingsFiles';
 import { BUTTON_X, BUTTON_Y, SYMBOLS_LOCKED } from '../common/KeyboardPicks';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';

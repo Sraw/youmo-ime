@@ -8,7 +8,8 @@ import { CLIPBOARD_PAGE, HOME_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../main/et
 import { SCHEMES_PAGE } from '../main/ets/common/OpenedFiles';
 import { keypadKey } from '../main/ets/ime/KeyRules';
 import { QuickRow, rowsAt, rowsUpTo } from '../main/ets/ime/QuickRows';
-import { CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_UNLIMITED, Getter, Settings, settingsAfter } from '../main/ets/common/Settings';
+import { CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_UNLIMITED, Settings, settingsAfter } from '../main/ets/common/Settings';
+import { Getter } from '../main/ets/common/SettingsFiles';
 import { preferences } from '@kit.ArkData';
 import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
 

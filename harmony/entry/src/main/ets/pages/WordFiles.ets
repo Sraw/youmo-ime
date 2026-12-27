@@ -10,7 +10,8 @@ import { BaseShelf } from '../common/BaseShelf';
 import { saveCopy } from '../common/Files';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { kindOf } from '../common/OpenedKind';
-import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
+import { NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
+import { clearToDo } from '../common/ClearLearned';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
   exportToDo, IMPORT_ASKED, ImportAsk, importAskedToo, importConfirm, importFile, importResult, importsAsked, importStatus, importToDo, LET_GO, MAKE, nextId,

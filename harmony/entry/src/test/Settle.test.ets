@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { PHRASES } from '../main/ets/common/Phrases';
-import {
-  clearAsk, clearNotes, clearStatus, clearToDo, FUZZY, HAPTIC, SeenFiles, Settings, settingsAfter, SettingsStore, USE_HABITS, Writer
-} from '../main/ets/common/Settings';
+import { FUZZY, HAPTIC, Settings, settingsAfter, SettingsStore, USE_HABITS, Writer } from '../main/ets/common/Settings';
+import { clearAsk, clearNotes, clearStatus, clearToDo } from '../main/ets/common/ClearLearned';
+import { SeenFiles } from '../main/ets/common/SettingsFiles';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../main/ets/common/Settle';
 import { COMMON_WORDS } from '../main/ets/common/CommonWords';
 import { NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
