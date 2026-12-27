@@ -3052,7 +3052,12 @@ class HarmonyDriver(Driver):
         first case alone waits for it, and one after a case that deleted it"""
         # under the steps, below a phone's screen while there are steps left to explain
         self._scroll_to("pack-import")
-        state = (self._node("pack-state") or {}).get("text", "")
+        # the page looks for the pack as it opens, and says nothing till it has looked
+        for _ in range(20):
+            state = (self._node("pack-state") or {}).get("text", "")
+            if state and state != "文字包现在读不了":
+                break
+            time.sleep(0.5)
         # Index.ets's words for a build without the data group; with no pack of its own the keyboard only gates, a case would fail on nothing of its own
         if state.startswith("读不到和键盘共用的数据"):
             self._scroll_to("open-settings", back=True)

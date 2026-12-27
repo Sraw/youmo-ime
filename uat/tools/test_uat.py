@@ -2499,6 +2499,16 @@ class HarmonyDriverTest(unittest.TestCase):
             uat.HarmonyDriver("x", hdc=app).open_field("text")
         self.assertEqual(("try-lines", 2), (app.focused, len(app.clicks())))
 
+    def test_a_pack_the_page_has_not_looked_for_yet_is_not_imported(self):
+        app = FakeImportApp("", "导入失败：应用自带的文字包（v5）不比这个（v5）旧，不用导入")
+
+        def sleep(_):
+            app.state = "随应用自带，v5（331 MB）"
+        with mock.patch.object(uat.time, "sleep"), mock.patch.object(uat.HarmonyDriver, "_scroll_to"):
+            uat.time.sleep.side_effect = sleep
+            uat.HarmonyDriver("x", hdc=app)._import_pack()
+        self.assertEqual((0, []), (app.at, app.sent))
+
     def test_a_node_not_there_yet_is_waited_for(self):
         app = FakeHdc()
         looks = [{}, {}, _node("", "[0,0][1320,2856]", children=[_node("bar-more", "[10,10][20,20]")])]
