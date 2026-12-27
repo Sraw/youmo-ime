@@ -29,20 +29,23 @@ use youmo_engine::voice::edits::{Ask, Reply};
 use youmo_engine::voice::homophones::{VoiceHomophones, Word};
 
 /// The time a door brings: the wall clock's ms, `uptimeMillis`, and the zone's offset at now.
-#[derive(Clone, Copy, Debug, uniffi::Record)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct Time {
     pub now: i64,
     pub uptime: i64,
     pub offset: i32,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct Range {
     pub first: i32,
     pub last: i32,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSnapshot {
     pub commit: Utf16,
     pub preedit: Utf16,
@@ -103,7 +106,8 @@ impl From<Snapshot> for RsSnapshot {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsChoice {
     pub text: Utf16,
     pub hint: Utf16,
@@ -116,7 +120,8 @@ impl From<Choice> for RsChoice {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsNear {
     pub char: u16,
     pub nx: f32,
@@ -126,7 +131,8 @@ pub struct RsNear {
     pub stacked: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsTouch {
     pub dx: f32,
     pub dy: f32,
@@ -170,13 +176,15 @@ impl From<Touch> for RsTouch {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsInkReading {
     pub texts: Vec<Utf16>,
     pub scores: Vec<f64>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsGlideKey {
     pub char: u16,
     pub x: f32,
@@ -184,7 +192,8 @@ pub struct RsGlideKey {
 }
 
 /// `glide.Glide`: the path's points as x, y pairs, over the layout's keys and their centres.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsGlidePath {
     pub path: Vec<f32>,
     pub keys: Vec<RsGlideKey>,
@@ -214,7 +223,8 @@ impl From<GlidePath> for RsGlidePath {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsGlideReading {
     pub keys: Utf16,
     pub word: Utf16,
@@ -222,7 +232,8 @@ pub struct RsGlideReading {
     pub pinyin: Utf16,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsContext {
     pub before: Utf16,
     pub cleared: bool,
@@ -235,7 +246,8 @@ pub struct RsContext {
 }
 
 /// `Action`, each subclass a variant.
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsAction {
     Key { char: u16, glided: bool, at: f32, touch: Option<RsTouch>, caps_lock: bool },
     Backspace,
@@ -386,7 +398,8 @@ impl From<Action> for RsAction {
 
 /// `NineKeyLetters`: one of the built-in keyboards by name (nine, g14, g18, ninesp, zhuyin, dachen), the nine keys
 /// regrouped (`of`), or a layout's own (`custom`).
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsNineKeys {
     Named { name: String },
     Nine { groups: Vec<String> },
@@ -411,21 +424,23 @@ pub(crate) fn nine_keys(k: &RsNineKeys) -> NineKeyLetters {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsTableSettings {
     pub auto_select: Option<bool>,
     pub hint: Option<bool>,
     pub order_by_use: Option<bool>,
     pub key_labels: Option<String>,
-    #[uniffi(default = None)]
+    #[cfg_attr(feature = "binding", uniffi(default = None))]
     pub top_on_next: Option<bool>,
-    #[uniffi(default = None)]
+    #[cfg_attr(feature = "binding", uniffi(default = None))]
     pub sentence: Option<bool>,
 }
 
 /// `EngineSettings`, enums by their Kotlin entries' names (`Z_ZH`, `HIGH`, `PINYIN`); a table's by its group (`Wubi`),
 /// its key labels by `KeyLabels.key` (`Roots`).
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSettings {
     pub shuangpin: String,
     pub shuangpin_keys_shown: bool,
@@ -450,10 +465,10 @@ pub struct RsSettings {
     pub own_keys: Option<Vec<String>>,
     pub english_suggest: bool,
     /// 自动加空格.
-    #[uniffi(default = true)]
+    #[cfg_attr(feature = "binding", uniffi(default = true))]
     pub english_auto_space: bool,
     /// 句首自动大写.
-    #[uniffi(default = true)]
+    #[cfg_attr(feature = "binding", uniffi(default = true))]
     pub english_sentence_caps: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
@@ -461,7 +476,7 @@ pub struct RsSettings {
     pub stroke_mode: String,
     pub wubi98: bool,
     /// 符号候选.
-    #[uniffi(default = false)]
+    #[cfg_attr(feature = "binding", uniffi(default = false))]
     pub symbols: bool,
     /// 辅助码: `Off`, `Ziranma` or `Imported`.
     pub aux_code: String,
@@ -594,7 +609,8 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
 
 // ---- learning
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsCandidateAct {
     Menu,
     Delete,
@@ -623,21 +639,24 @@ impl From<RsCandidateAct> for CandidateAct {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsOnCandidate {
     pub act: RsCandidateAct,
     pub index: i32,
     pub text: Utf16,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsSpan {
     TenMinutes,
     Hour,
     Today,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsListed {
     Pins,
     NoPredict,
@@ -645,13 +664,15 @@ pub enum RsListed {
     Demoted,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCode {
     pub kind: Utf16,
     pub keys: Utf16,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsListedItem {
     pub code: Option<RsCode>,
     pub prev: Utf16,
@@ -687,7 +708,8 @@ impl From<RsListedItem> for ListedItem {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsUserWordKind {
     Added,
     Learned,
@@ -714,7 +736,8 @@ impl From<UserWordKind> for RsUserWordKind {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsUserWord {
     pub text: Utf16,
     pub pinyin: Utf16,
@@ -767,7 +790,8 @@ pub fn user_words(v: Vec<RsUserWord>) -> Vec<UserWord> {
 }
 
 /// `BackupOp`.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsBackupOp {
     Kept,
     Delete { name: String },
@@ -795,7 +819,8 @@ impl From<RsBackupOp> for BackupOp {
 }
 
 /// `LearningOp`.
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsLearningOp {
     OnCandidate { on: RsOnCandidate },
     OnPage { on: RsOnCandidate },
@@ -856,7 +881,8 @@ impl From<RsLearningOp> for LearningOp {
 }
 
 /// `WordKind`, `MenuItem`, `BlockScope` and `Tier` by their Kotlin enum names.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsWhy {
     pub tier: Option<String>,
     pub uses: i32,
@@ -867,7 +893,8 @@ pub struct RsWhy {
     pub demoted: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsMenu {
     pub text: Utf16,
     pub kind: String,
@@ -876,7 +903,8 @@ pub struct RsMenu {
     pub scope: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsOverview {
     pub mine: i32,
     pub added: i32,
@@ -888,7 +916,8 @@ pub struct RsOverview {
     pub demoted: i32,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsBackupHead {
     pub time: i64,
     pub day: i32,
@@ -897,7 +926,8 @@ pub struct RsBackupHead {
     pub version: Utf16,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsBackupInfo {
     pub name: String,
     pub head: RsBackupHead,
@@ -905,7 +935,8 @@ pub struct RsBackupInfo {
     pub size: i64,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsBackupResult {
     pub ok: bool,
     pub backups: Vec<RsBackupInfo>,
@@ -943,7 +974,8 @@ impl From<BackupResult> for RsBackupResult {
 }
 
 /// `LearningResult`.
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsLearningResult {
     Unavailable,
     Done { undo: i64 },
@@ -1043,7 +1075,8 @@ impl From<LearningResult> for RsLearningResult {
 
 // ---- cards
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCardReading {
     pub syllable: i32,
     pub tone: Option<i32>,
@@ -1061,7 +1094,8 @@ impl From<CardReading> for RsCardReading {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCharRow {
     pub pinyin: String,
     pub zhuyin: String,
@@ -1069,14 +1103,16 @@ pub struct RsCharRow {
     pub in_word: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsPart {
     pub text: String,
     pub pinyin: Option<String>,
 }
 
 /// `CharCard`; the stroke order as `StrokeShape` names (`HZG`).
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCharCard {
     pub text: String,
     pub readings: Vec<RsCharRow>,
@@ -1108,7 +1144,8 @@ impl From<CharCard> for RsCharCard {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsWordRow {
     pub text: String,
     pub pinyin: String,
@@ -1118,7 +1155,8 @@ pub struct RsWordRow {
     pub reading: Option<RsCardReading>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsWordCard {
     pub text: String,
     pub pinyin: Vec<String>,
@@ -1146,7 +1184,8 @@ fn word_card(w: WordCard) -> RsWordCard {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsCandidateCard {
     Looked { card: RsCharCard },
     Char { line: String, card: RsCharCard },
@@ -1168,7 +1207,8 @@ impl From<CandidateCard> for RsCandidateCard {
 // ---- tables
 
 /// `TableKeyboard`: the key labels by name (NONE, NAMES, ROOTS); its roots are the app's own table of [im].
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsTableKeyboard {
     pub im: String,
     pub keys: Vec<u16>,
@@ -1179,7 +1219,8 @@ pub struct RsTableKeyboard {
 }
 
 /// A letter key's root by name, and all it has.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsKeyRoots {
     pub key: u16,
     pub name: Option<String>,
@@ -1187,7 +1228,7 @@ pub struct RsKeyRoots {
 }
 
 /// The roots of the table [name] types with, 98's where [wubi98]; none for a table without any.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn table_roots(name: String, wubi98: bool) -> Vec<RsKeyRoots> {
     let table = im::table_of(&name, wubi98);
     let Some(roots) = table_method(table).and_then(|m| (m.options)().roots) else { return Vec::new() };
@@ -1217,13 +1258,15 @@ impl From<TableKeyboard> for RsTableKeyboard {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSameCode {
     pub im: String,
     pub code: Utf16,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSameCodes {
     pub text: Utf16,
     pub codes: Vec<RsSameCode>,
@@ -1231,7 +1274,8 @@ pub struct RsSameCodes {
 
 // ---- the user's words, imports
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsImported {
     pub added: u64,
     pub blocked: u64,
@@ -1252,7 +1296,8 @@ impl From<Imported> for RsImported {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsImportWord {
     pub text: Utf16,
     pub pinyin: Utf16,
@@ -1265,7 +1310,8 @@ impl From<ImportWord> for RsImportWord {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsImportBatch {
     pub id: i32,
     pub file: Utf16,
@@ -1280,32 +1326,37 @@ impl From<ImportBatch> for RsImportBatch {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsWordCount {
     pub kind: RsUserWordKind,
     pub count: u64,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCharSyllables {
     pub char: u32,
     pub syllables: Vec<i32>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsTextOf {
     pub text: Utf16,
     pub value: Option<Utf16>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsBoundaries {
     pub text: Utf16,
     pub ends: Vec<u32>,
 }
 
 /// A reading of the grid's characters: `hang`, 2, `háng`.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsGridReading {
     pub spelling: String,
     pub tone: i32,
@@ -1313,7 +1364,8 @@ pub struct RsGridReading {
 }
 
 /// Kotlin's `RareGrid`, by its arrays: a cell's readings are places in [readings](Self::readings), each once there.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsRareGrid {
     pub chars: Vec<i32>,
     pub levels: Vec<u8>,
@@ -1352,7 +1404,8 @@ impl From<RareGrid> for RsRareGrid {
 
 // ---- voice
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsVoiceWord {
     pub text: Utf16,
     pub readings: Vec<Vec<i32>>,
@@ -1361,7 +1414,8 @@ pub struct RsVoiceWord {
 
 /// `VoiceHomophones` as a value: [words] in order, the first [added] the user's added ones, [own] every word of the
 /// user's. The characters' readings cross apart, once an engine (`voice_chars`).
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsHomophones {
     pub words: Vec<RsVoiceWord>,
     pub own: Vec<Utf16>,
@@ -1393,7 +1447,8 @@ pub fn homophones(
     VoiceHomophones::new(words, own, chars, h.added as usize)
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsAsk {
     pub word: Utf16,
     pub pinyin: Utf16,
@@ -1437,7 +1492,8 @@ impl From<RsAsk> for Ask {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsReply {
     pub open: bool,
     pub ask: Option<RsAsk>,
