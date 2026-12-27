@@ -1291,7 +1291,7 @@ mixes in anyway, none, both showing ⇧ (分词 while a code is typed with 整�
 table's pinyin session is made as it first looks up: `SessionFactory.MadeOnUse`): on, every letter looks up
 (`PinyinLookUp.start(first =)`), a pick leaving it on; a code of letters typed when it is pressed goes
 into a lookup (one with a wildcard or `;` stays a code), a lookup it started back into a code (`drop`:
-`Session.handBack`, the pieces picked put in and learned as a pick, the code keys after them the code
+`LookUpSession::hand_back`, the pieces picked put in and learned as a pick, the code keys after them the code
 as typed, up to the longest, nothing of them committed or learned).
 The mode (`TableSession.LookUpMode`) is held per input method by the `SessionFactory`, so it outlives
 sessions made anew; `Snapshot.lookingUp` marks any lookup and `KeyRouter` puts 拼 (`LOOKING_UP`)
