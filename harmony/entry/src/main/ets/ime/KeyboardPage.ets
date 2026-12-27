@@ -1528,49 +1528,6 @@ struct KeyboardPage {
     this.tellColumns();
   }
 
-  @Builder
-  nineSide(at: Box, face: Box) {
-    List({ scroller: this.columnScroller(NINE_COLUMN) }) {
-      ForEach(this.nineSideItems(), (cell: ScrollCell, i: number) => {
-        ListItem() {
-          Text(this.now.label(cell.template, cell.label))
-            .fontSize(SCROLL_TEXT)
-            .fontColor(this.color('altKeyText'))
-            .textAlign(TextAlign.Center)
-            .maxLines(1)
-            .width('100%')
-            .height((face.bottom - face.top) / NINE_SIDE_SHOW)
-            .stateStyles({
-              pressed: { .backgroundColor(this.color('keyPressHighlight')) },
-              normal: { .backgroundColor(Color.Transparent) }
-            })
-            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label), this.shown.syllablesSaid, i))
-            .onClick(() => this.nineSidePicked(i, cell))
-            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
-            .id(`nine-side-${i}`)
-        }
-      }, (cell: ScrollCell, i: number) => `${this.shown.syllablesId}:${i}:${cell.template || cell.label}:${cell.how}`)
-    }
-    .position({ x: at.left, y: at.top })
-    .width(at.right - at.left)
-    .height(at.bottom - at.top)
-    .padding(faceInside(at, face))
-    .clipContent(ContentClipMode.CONTENT_ONLY)
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
-    .onTouchIntercept((e: TouchEvent) => this.gapTouched(NINE_COLUMN, e))
-    .onClick((e: ClickEvent) => {
-      const items = this.nineSideItems();
-      const i = this.gapItem(NINE_COLUMN, items.length, NINE_SIDE_SHOW, e.y);
-      if (i >= 0) {
-        this.nineSidePicked(i, items[i]);
-      }
-    })
-    .onScrollIndex((first: number, last: number) => this.columnSeen(NINE_COLUMN, first, last))
-    .onScrollStop(() => this.columnRested(NINE_COLUMN, this.nineSideItems().length, NINE_SIDE_SHOW))
-    .id('nine-side')
-  }
-
   // 选择输入法's rows, the enabled input methods; empty while it is not shown
   @Local picker: string[] = [];
   // under them, the other apps' keyboards turned on
@@ -1884,11 +1841,12 @@ struct KeyboardPage {
     return this.symbolStore?.shown(Typing.habits()) ?? [];
   }
 
-  // Android's ScrollColumn: the items in the alt keys' text, so many in view, a tap types one as it is
+  // Android's ScrollColumn, the nine keys' side (NINE_COLUMN), the scene's or the wide area's: the items in the alt keys'
+  // text, so many in view, a tap types one as it is
   @Builder
   scrollColumn(side: ScrollSide, at: number) {
     List({ scroller: this.columnScroller(at) }) {
-      ForEach(side.cells, (cell: ScrollCell, i: number) => {
+      ForEach(this.columnCells(side, at), (cell: ScrollCell, i: number) => {
         ListItem() {
           Text(this.now.label(cell.template, cell.label))
             .fontSize(SCROLL_TEXT)
@@ -1901,11 +1859,12 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .onClick(() => this.columnPicked(cell))
+            .accessibilityText(cellSaid(cell.how, this.now.label(cell.template, cell.label), this.shown.syllablesSaid, i))
+            .onClick(() => this.columnPicked(at, i, cell))
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(at, i, cell)))
-            .id(`side-${cell.label}`)
+            .id(at === NINE_COLUMN ? `nine-side-${i}` : `${at >= WIDE_COLUMN ? 'wide' : 'side'}-${cell.label}`)
         }
-      }, (cell: ScrollCell, i: number) => `${i}:${cell.template || cell.label}:${cell.how}`)
+      }, (cell: ScrollCell, i: number) => `${at === NINE_COLUMN ? this.shown.syllablesId : at}:${i}:${cell.template || cell.label}:${cell.how}`)
     }
     .listDirection(side.across ? Axis.Horizontal : Axis.Vertical)
     .position({ x: side.at.left, y: side.at.top })
@@ -1917,13 +1876,20 @@ struct KeyboardPage {
     .edgeEffect(EdgeEffect.None)
     .onTouchIntercept((e: TouchEvent) => this.gapTouched(at, e))
     .onClick((e: ClickEvent) => {
-      const i = this.gapItem(at, side.cells.length, Math.max(1, side.show), side.across ? e.x : e.y);
+      const cells = this.columnCells(side, at);
+      const i = this.gapItem(at, cells.length, side.show, side.across ? e.x : e.y);
       if (i >= 0) {
-        this.columnPicked(side.cells[i]);
+        this.columnPicked(at, i, cells[i]);
       }
     })
     .onScrollIndex((first: number, last: number) => this.columnSeen(at, first, last))
-    .onScrollStop(() => this.columnRested(at, side.cells.length, Math.max(1, side.show)))
+    .onScrollStop(() => this.columnRested(at, this.columnCells(side, at).length, side.show))
+    .id(at === NINE_COLUMN ? 'nine-side' : `column-${at}`)
+  }
+
+  // the nine keys' change as the syllables do, read as they are drawn
+  private columnCells(side: ScrollSide, at: number): ScrollCell[] {
+    return at === NINE_COLUMN ? this.nineSideItems() : side.cells;
   }
 
   // stopped between two items, an end showed half of one: on to the nearest whole one
@@ -1961,7 +1927,11 @@ struct KeyboardPage {
   }
 
   // a scroll column's item tapped: typed as it is
-  private columnPicked(cell: ScrollCell): void {
+  private columnPicked(side: number, i: number, cell: ScrollCell): void {
+    if (side === NINE_COLUMN) {
+      this.nineSidePicked(i, cell);
+      return;
+    }
     KeyFeedback.press();
     if (cell.how === 'keypad') {
       Typing.keypad(cell.text);
@@ -2213,7 +2183,7 @@ struct KeyboardPage {
           }
           // a builder keeps the values it was first given: made anew where the slot moves (a fold, a turn)
           ForEach(this.nineSlot === undefined ? [] : [this.nineSlot], (at: Box) => {
-            this.nineSide(at, this.nineFace ?? at)
+            this.scrollColumn(new ScrollSide(at, this.nineFace ?? at, [], NINE_SIDE_SHOW, false), NINE_COLUMN)
           }, (at: Box) => `${at.left}:${at.top}:${at.right}:${at.bottom}:${JSON.stringify(this.nineFace)}`)
         }
         if (this.shown.clipboard) {
@@ -2341,7 +2311,7 @@ struct KeyboardPage {
           })
           .onTouch((event: TouchEvent) => this.touched(event, this.wide.fingers))
         ForEach(this.wideColumns, (side: ScrollSide, i: number) => {
-          this.wideColumn(side, i)
+          this.scrollColumn(side, WIDE_COLUMN + i)
         }, (side: ScrollSide, i: number) => `${i}:${JSON.stringify(side)}`)
         // the area's own coordinates: the menu beside its column there
         if (this.columnMenu.cell !== undefined && this.columnMenu.side >= WIDE_COLUMN &&
@@ -2379,48 +2349,6 @@ struct KeyboardPage {
       .height('100%')
       .position({ x: this.place().swapX, y: 0 })
     }
-  }
-
-  // the pad's side column (number pad's): a tap types an item as it is, as the scene's scroll columns
-  @Builder
-  wideColumn(side: ScrollSide, at: number) {
-    List({ scroller: this.columnScroller(WIDE_COLUMN + at) }) {
-      ForEach(side.cells, (cell: ScrollCell, i: number) => {
-        ListItem() {
-          Text(this.now.label(cell.template, cell.label))
-            .fontSize(SCROLL_TEXT)
-            .fontColor(this.color('altKeyText'))
-            .textAlign(TextAlign.Center)
-            .maxLines(1)
-            .width(side.across ? (side.face.right - side.face.left) / side.show : '100%')
-            .height(side.across ? '100%' : (side.face.bottom - side.face.top) / side.show)
-            .stateStyles({
-              pressed: { .backgroundColor(this.color('keyPressHighlight')) },
-              normal: { .backgroundColor(Color.Transparent) }
-            })
-            .onClick(() => this.columnPicked(cell))
-            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(WIDE_COLUMN + at, i, cell)))
-            .id(`wide-${cell.label}`)
-        }
-      }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.template || cell.label}:${cell.how}`)
-    }
-    .listDirection(side.across ? Axis.Horizontal : Axis.Vertical)
-    .position({ x: side.at.left, y: side.at.top })
-    .width(side.at.right - side.at.left)
-    .height(side.at.bottom - side.at.top)
-    .padding(faceInside(side.at, side.face))
-    .clipContent(ContentClipMode.CONTENT_ONLY)
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
-    .onTouchIntercept((e: TouchEvent) => this.gapTouched(WIDE_COLUMN + at, e))
-    .onClick((e: ClickEvent) => {
-      const i = this.gapItem(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show), side.across ? e.x : e.y);
-      if (i >= 0) {
-        this.columnPicked(side.cells[i]);
-      }
-    })
-    .onScrollIndex((first: number, last: number) => this.columnSeen(WIDE_COLUMN + at, first, last))
-    .onScrollStop(() => this.columnRested(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show)))
   }
 }
 interface BarIconsFile {
