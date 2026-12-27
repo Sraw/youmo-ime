@@ -2,7 +2,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase, present } from './Strict';
-import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
+import { VoiceHooks } from '../../../main/ets/ime/FieldVoice';
+import { Typing } from '../../../main/ets/ime/Typing';
 import { Piece } from '../../../main/ets/ime/VoiceLost';
 import { VoiceHeat } from '../../../main/ets/ime/VoiceHeat';
 import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
@@ -201,15 +202,15 @@ export default function typingHarnessTest() {
             same = kept;
           }, taken: () => {}
         };
-        Typing.voiceBegan(talk);
-        const shown = Typing.voiceCompose('', '今天');
+        Typing.voice.began(talk);
+        const shown = Typing.voice.compose('', '今天');
         const next = new FakeField(inputMethodEngine.PATTERN_EMAIL);
         next.text = '今天';
         next.start = next.end = 2;
         next.preview = '今天';
         h.switchField(next);
         h.clock.advance(100);
-        const took = Typing.voiceCommit('今天');
+        const took = Typing.voice.commit('今天');
         const calls = next.calls.filter((c: string) => c.startsWith('insert'));
         const left = next.preview;
         h.close();
@@ -230,19 +231,19 @@ export default function typingHarnessTest() {
           ImeEvents.attributeChanged(new FakeField(pattern, key).getEditorAttributeSync());
           h.settle();
         };
-        Typing.voiceBegan({
+        Typing.voice.began({
           field: '', restarted: (same: boolean, owns: boolean) => {
             told.push(`${same} ${owns}`);
           }, taken: () => {}
         });
-        Typing.voiceCompose('', '今天');
+        Typing.voice.compose('', '今天');
         turns(inputMethodEngine.ENTER_KEY_TYPE_SEND);
-        const goesOn = Typing.voiceCompose('今天', '天气');
-        Typing.voiceCompose('天气', '');
+        const goesOn = Typing.voice.compose('今天', '天气');
+        Typing.voice.compose('天气', '');
         turns(inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED);
-        const took = Typing.voiceCommit('很好');
+        const took = Typing.voice.commit('很好');
         turns(inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, inputMethodEngine.PATTERN_EMAIL);
-        const elsewhere = Typing.voiceCommit('不去');
+        const elsewhere = Typing.voice.commit('不去');
         const text = field.text;
         h.close();
         expect(goesOn && took && !elsewhere).assertTrue();
@@ -263,7 +264,7 @@ export default function typingHarnessTest() {
         const starts = async (waits: number): Promise<string> => {
           const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEXT));
           let kept = true;
-          Typing.voiceBegan({
+          Typing.voice.began({
             field: '', restarted: (same: boolean) => {
               kept = same;
             }, taken: () => {}
@@ -274,7 +275,7 @@ export default function typingHarnessTest() {
             h.clock.advance(waits);
           }
           h.switchField(next);
-          const took = Typing.voiceCommit('今天');
+          const took = Typing.voice.commit('今天');
           h.close();
           return `${kept} ${took} ${next.text}`;
         };
@@ -323,8 +324,8 @@ export default function typingHarnessTest() {
     it('whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut', 0, async () => harnessCase('TypingHarness/whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField());
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
-        Typing.voiceCompose('', '今天');
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.voice.compose('', '今天');
         const next = new FakeField(inputMethodEngine.PATTERN_URI);
         next.text = 'example.com';
         next.end = next.text.length;
@@ -343,14 +344,14 @@ export default function typingHarnessTest() {
         let taken = 0;
         h.type('nihao');
         Typing.commitFirst();
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {
           taken++;
         } });
-        Typing.voiceCompose('', '今天');
+        Typing.voice.compose('', '今天');
         h.clock.advance(100);
-        Typing.voiceCompose('', '今天天气');
+        Typing.voice.compose('', '今天天气');
         h.clock.advance(100);
-        Typing.voiceCommit('今天天气不错');
+        Typing.voice.commit('今天天气不错');
         h.clock.advance(100);
         const text = field.text;
         h.close();
@@ -368,10 +369,10 @@ export default function typingHarnessTest() {
         for (const goes of ['hidden', 'then hidden', 'has it', 'ends', 'held up', 'refuses']) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
-          Typing.voiceCompose('', begun);
-          const shown = Typing.voiceShows();
+          Typing.voice.compose('', begun);
+          const shown = Typing.voice.shows();
           if (goes === 'refuses') {
             field.inserts = 'throws';
           } else {
@@ -380,9 +381,9 @@ export default function typingHarnessTest() {
           if (goes === 'hidden') {
             h.hide();
           }
-          const took = Typing.voiceCommit(whole);
-          const rest = Typing.voiceRest(whole, shown);
-          Typing.voiceEnded();
+          const took = Typing.voice.commit(whole);
+          const rest = Typing.voice.rest(whole, shown);
+          Typing.voice.ended();
           if (!took) {
             Typing.offerAtNext(rest);
           }
@@ -413,14 +414,14 @@ export default function typingHarnessTest() {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
         const pieces: Piece[] = [];
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
         field.inserts = 'throws';
         for (const text of ['今天', '很好']) {
-          Typing.voiceCommit(text);
+          Typing.voice.commit(text);
           pieces.push({ text: text, aside: Typing.voiceAside() });
           field.readable = false;
         }
-        Typing.voiceEnded();
+        Typing.voice.ended();
         h.hide();
         Typing.offerPieces(pieces);
         field.readable = true;
@@ -440,12 +441,12 @@ export default function typingHarnessTest() {
         const held = async (then: (h: KeyboardHarness, field: FakeField, has: (now: string) => void) => void): Promise<string> => {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
           field.inserts = 'throws';
           field.readable = false;
-          Typing.voiceCommit(text);
-          Typing.voiceEnded();
+          Typing.voice.commit(text);
+          Typing.voice.ended();
           Typing.offerAtNext(text);
           then(h, field, (now: string) => {
             field.readable = true;
@@ -504,12 +505,12 @@ export default function typingHarnessTest() {
         for (const taken of ['no', 'yes', 'late']) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
           field.inserts = 'throws';
           field.readable = false;
-          Typing.voiceCommit('你好');
-          Typing.voiceEnded();
+          Typing.voice.commit('你好');
+          Typing.voice.ended();
           Typing.offerAtNext('你好');
           h.switchField(field);
           // the app takes calls again, what was typed goes in, and only then can it be read
@@ -570,8 +571,8 @@ export default function typingHarnessTest() {
             field.start = field.end = 1;
           }],
           ['the next talk\'s preview', (_h: KeyboardHarness, field: FakeField) => {
-            Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
-            Typing.voiceCompose('', '今天');
+            Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+            Typing.voice.compose('', '今天');
             field.text = '你好今天';
             field.start = field.end = 4;
           }]
@@ -580,12 +581,12 @@ export default function typingHarnessTest() {
         for (const row of rows) {
           const field = new FakeField(undefined, row[0] === 'Return' ? inputMethodEngine.ENTER_KEY_TYPE_SEND : undefined, '', '', true);
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
           field.inserts = 'throws';
           field.readable = false;
-          Typing.voiceCommit('你好');
-          Typing.voiceEnded();
+          Typing.voice.commit('你好');
+          Typing.voice.ended();
           Typing.offerAtNext('你好');
           field.inserts = 'made';
           field.text = '你好';
@@ -685,9 +686,9 @@ export default function typingHarnessTest() {
           field.inserts = 'throws';
           field.readable = false;
           for (const text of row[0]) {
-            Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
-            Typing.voiceCommit(text);
-            Typing.voiceEnded();
+            Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+            Typing.voice.commit(text);
+            Typing.voice.ended();
             Typing.offerAtNext(text);
           }
           field.inserts = 'made';
@@ -705,12 +706,12 @@ export default function typingHarnessTest() {
         for (const told of [true, false]) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
           field.inserts = 'throws';
           field.readable = false;
-          Typing.voiceCommit('你好');
-          Typing.voiceEnded();
+          Typing.voice.commit('你好');
+          Typing.voice.ended();
           Typing.offerAtNext('你好');
           field.inserts = 'made';
           field.readable = true;
@@ -735,12 +736,12 @@ export default function typingHarnessTest() {
       async () => {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
         Typing.shown.showing = true;
         field.inserts = 'throws';
         field.readable = false;
-        Typing.voiceCommit('你好');
-        Typing.voiceEnded();
+        Typing.voice.commit('你好');
+        Typing.voice.ended();
         Typing.offerAtNext('你好');
         field.reads.splice(0);
         const at: number[] = [];
@@ -797,15 +798,15 @@ export default function typingHarnessTest() {
         field.insertTextSync('明天下午三点开会');
         h.settle();
         h.clock.advance(100);
-        Typing.voiceBegan({ field: '', restarted: (_same: boolean, kept: boolean) => {
+        Typing.voice.began({ field: '', restarted: (_same: boolean, kept: boolean) => {
           owns = kept;
         }, taken: () => {} });
         field.selectByRangeSync({ start: 2, end: 6 });
         h.settle();
         h.clock.advance(100);
-        Typing.voiceCompose('', '上午');
+        Typing.voice.compose('', '上午');
         const kept = field.text;
-        Typing.voiceCommit('上午九点');
+        Typing.voice.commit('上午九点');
         const text = field.text;
         h.close();
         expect(owns).assertFalse();
@@ -1403,7 +1404,7 @@ export default function typingHarnessTest() {
         field.insertTextSync('明天下午三点开会');
         h.settle();
         h.clock.advance(100);
-        Typing.voiceBegan({ field: '', restarted: (_same: boolean, owns: boolean) => {
+        Typing.voice.began({ field: '', restarted: (_same: boolean, owns: boolean) => {
           told.push(owns);
         }, taken: () => {} });
         field.selectByRangeSync({ start: 2, end: 6 });
