@@ -848,7 +848,7 @@ impl<'d> TableSession<'d> {
     }
 
     // [words], [text] together, each as it reads, and where the whole is from, if it is what pinyin makes the user's once
-    // put in twice: a few characters neither the table nor the user has as a word
+    // put in twice: a few characters the table has no code for and the user not as a word
     fn new_word(&self, words: &[(usize, usize, Word)], text: &[u16]) -> Option<(Vec<crate::learn::Word>, i32)> {
         let word = self.simplify(text);
         let length = code_point_count(&word);
