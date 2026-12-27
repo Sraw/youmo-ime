@@ -36,7 +36,7 @@ export class EditingState {
   /** The bar's 剪贴板: its panel in this one's place. */
   toClipboard(): void {
     this.close();
-    Typing.inTurn('other', () => Typing.openClipboard());
+    Typing.inTurn('other', () => Typing.openClipboard(), 'view');
   }
 
   /** A finger on an arrow or ⌫ ([down]), or gone from it: after the click this touch makes, if any. */

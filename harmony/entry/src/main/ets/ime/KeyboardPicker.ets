@@ -53,9 +53,10 @@ export class KeyboardPickerState {
       // ViewRebuild::Setting: none of it goes in, nor is one keyboard's code read by the next's; after what is still
       // being read of a character written
       Typing.inTurn('other', () => {
+        Typing.dropHeld();
         Typing.retype();
         Typing.pickKeyboard(puts);
-      });
+      }, 'view');
     }
   }
 }

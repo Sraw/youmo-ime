@@ -577,11 +577,11 @@ struct KeyboardPage {
         break;
       case 'click': {
         const send = key.actions.get('send') ?? '';
-        this.acts.inTurn(this.acts.inkAction(send), () => this.acts.act(key, send));
+        this.acts.clickInTurn(send, () => this.acts.act(key, send));
         break;
       }
       case 'command':
-        this.acts.inTurn('other', () => this.acts.command(act.text));
+        this.acts.commandInTurn(act.text);
         break;
       case 'press':
         this.acts.inTurn('engine', () => this.acts.press(act.text));
@@ -1478,7 +1478,7 @@ struct KeyboardPage {
       return;
     }
     const text = nowTyped(cell.text, cell.template);
-    this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)));
+    this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)), 'types');
   }
 
   // Android's ScrollRefresh.toStart: another list, or other syllables, from the first item; a list edited keeps its
@@ -1943,9 +1943,10 @@ struct KeyboardPage {
     }
     KeyFeedback.press();
     if (cell.how === 'keypad') {
-      Typing.keypad(cell.text);
+      this.acts.inTurn('other', () => Typing.keypad(cell.text), 'types');
     } else {
-      this.acts.typeItem(nowTyped(cell.text, cell.template), cellCommit(cell));
+      const text = nowTyped(cell.text, cell.template);
+      this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(text, cellCommit(cell)), 'types');
     }
   }
 

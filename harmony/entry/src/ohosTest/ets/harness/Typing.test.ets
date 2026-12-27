@@ -2216,6 +2216,64 @@ export default function typingHarnessTest() {
       h.settle();
       expect(`${before} ${code} ${field.text}`).assertEqual('0 nihao 你好');
     }));
+    it('keysHeldForTheEngineAreNotTypedIntoAPassword', 0, async () => harnessCase('TypingHarness/keysHeldForTheEngineAreNotTypedIntoAPassword', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
+        k.tap('n');
+        k.tap('i');
+        ImeEvents.attributeChanged(new FakeField(inputMethodEngine.PATTERN_PASSWORD).getEditorAttributeSync());
+        k.settle();
+        k.tap('a');
+        ImeEvents.attributeChanged(field.getEditorAttributeSync());
+      });
+      expect(`${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('a ');
+    }));
+    it('keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnother', 0, async () => harnessCase('TypingHarness/keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnother', async () => {
+      const field = new FakeField();
+      const first = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      const h = await KeyboardHarness.typing(first, new Map(), undefined, true, (k: KeyboardHarness) => {
+        k.tap('x');
+        k.switchField(field);
+        k.tap('n');
+        k.tap('i');
+        k.switchField(field);
+      });
+      expect(`${first.text}${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual(' ni');
+    }));
+    it('aBoardOpensAtOnceOverTheKeysHeldAndBackspaceTakesTheLastBack', 0, async () => harnessCase('TypingHarness/aBoardOpensAtOnceOverTheKeysHeldAndBackspaceTakesTheLastBack', async () => {
+      const field = new FakeField();
+      let boards = '';
+      const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
+        k.tap('numbers');
+        k.settle();
+        boards = k.acts.board;
+        k.tap('back');
+        k.settle();
+        k.type('nix');
+        k.tap('backspace');
+        k.tap('numbers');
+        k.settle();
+        boards += ` ${k.acts.board} ${Typing.shown.opens}`;
+      });
+      expect(`${boards} ${h.acts.board} [${field.text}] ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('Number Number 0 Number [] ni');
+    }));
+    it('aKeyboardHiddenOverTheKeysHeldPutsInWhatTheyType', 0, async () => harnessCase('TypingHarness/aKeyboardHiddenOverTheKeysHeldPutsInWhatTheyType', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
+        k.type('ni');
+        k.acts.commandInTurn('hide_keyboard');
+      });
+      expect(`${field.text} ${h.preedit().replace(/[ |']/g, '')}`).assertEqual('你 ');
+    }));
+    it('aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt', 0, async () => harnessCase('TypingHarness/aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, new Map(), undefined, true, (k: KeyboardHarness) => {
+        k.tap('n');
+        k.hold('shift', 600);
+      });
+      // 分词 stands in ⇧'s place in a word
+      expect(`${h.preedit().replace(/[ |]/g, '')} ${h.acts.shift}`).assertEqual("n' none");
+    }));
     it('theFieldStartedAgainIsToldFromAnother', 0, async () => harnessCase('TypingHarness/theFieldStartedAgainIsToldFromAnother', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);

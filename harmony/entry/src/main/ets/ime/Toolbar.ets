@@ -291,7 +291,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   } else if (key === 'emoji') {
     openPanel(Typing.settingsNow().lastPicker);
   } else if (key === 'clipboard') {
-    Typing.inTurn('other', () => Typing.openClipboard());
+    Typing.inTurn('other', () => Typing.openClipboard(), 'view');
   } else if (key === 'quick_input') {
     Typing.inTurn('other', () => Typing.quickPhrase());
   } else if (key === 'handwriting') {

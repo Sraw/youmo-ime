@@ -3207,11 +3207,24 @@ before anything is told is on the strip (`blind`), as over a selection known: in
 
 A new keyboard process finds the data directory, and with it the pack, only by an asynchronous call. A key pressed meanwhile would
 type itself (`d` in the field, `z` alone to the engine: dz with z's candidates), so `Typing.inTurn` gives it to `PackSession.hold`, which runs
-what it holds in order once the engine is open or the look has failed, and after 2 s (`HOLD_MS`) at the latest; another field drops it. Without a pack,
-before the first unlock or where it did not open, letters type themselves as ever. On Android a key is a job that waits for the host
-(`postFcitxJob`, `runOnReady`), in order; on iPhone the engine opens on the main thread, in the key's own call where it was
-closed (`Typing.call`). Tests: `PackSession.test.ets`' `keys_pressed_while_the_directory_is_looked_for_are_the_engines_in_order`,
-`TypingHarness/keysTypedBeforeTheEngineFirstOpensAreItsInOrder`.
+what it holds in order, on the board and Shift each was pressed on, once the engine is open or the look has failed, and after 2 s (`HOLD_MS`)
+at the latest. Without a pack, before the first unlock or where it did not open, letters type themselves as ever.
+
+- What types waits, a hardware keyboard's characters too. ⌫ takes back the last key held; with none held it deletes in the field at once.
+- A panel, another board, the keyboard hidden (`KeyboardActs.sendKind`'s `view`) never waits. What it does to a word being typed (its first
+  candidate put in, by 123 or a hide) is done behind the keys held.
+- Anything else, as Shift, a cursor move or another input method, changes what the keys after it do: it waits behind a key held, and is
+  done at once where none is.
+- Another field, and a field whose attributes change (it may be a password's now), drops the keys held; the same field started again
+  keeps them. It is known by its attributes alone (`Typing.sameField`): nothing is typed yet by which `goesOn` could tell, so two boxes of a
+  window alike in all of them, placeholder too, are taken as one.
+
+On Android a key is a job that waits for the host (`postFcitxJob`, `runOnReady`), in order; on iPhone the engine opens on the main
+thread, in the key's own call where it was closed (`Typing.call`). Tests: `PackSession.test.ets`; `TypingHarness`'s
+`keysTypedBeforeTheEngineFirstOpensAreItsInOrder`, `keysHeldForTheEngineAreNotTypedIntoAPassword`,
+`keysHeldForTheEngineOutliveTheSameFieldStartedAgainButNotAnother`, `aBoardOpensAtOnceOverTheKeysHeldAndBackspaceTakesTheLastBack`,
+`aKeyboardHiddenOverTheKeysHeldPutsInWhatTheyType`, `aShiftHeldOverAKeyHeldIsWhatItWouldBeAfterIt`;
+`PanelHarness/hardwareKeysWaitForTheEngineInTurnWithTheScreensKeys`.
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.

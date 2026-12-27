@@ -255,6 +255,64 @@ export default function packSessionTest() {
       done();
     });
 
+    it('what_types_nothing_waits_only_behind_a_key_and_backspace_takes_the_last_key_back', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.there = 'a';
+      k.packs.found = false;
+      let typed = '';
+      k.field();
+      expect(k.session.hold(() => typed += '^', false)).assertFalse();
+      expect(k.session.takeBack()).assertFalse();
+      k.session.hold(() => typed += 'n');
+      k.session.hold(() => typed += '^', false);
+      k.session.hold(() => typed += 'i');
+      expect(k.session.takeBack()).assertTrue();
+      expect(typed).assertEqual('');
+      // the last one gone: what waited behind it need not
+      expect(k.session.takeBack()).assertTrue();
+      expect(typed).assertEqual('^');
+      expect(k.session.takeBack()).assertFalse();
+      k.session.hold(() => typed += 'h');
+      k.session.hold(() => typed += '!', false);
+      await soon();
+      expect(typed).assertEqual('^h!');
+      done();
+    });
+
+    it('the_wait_of_keys_dropped_is_not_the_next_ones', 0, () => {
+      const k = new Keyboard();
+      k.packs.there = 'a';
+      k.packs.found = false;
+      k.finds = false;
+      let typed = '';
+      k.field();
+      k.session.hold(() => typed += 'a');
+      const first = k.timers;
+      k.timers = [];
+      k.session.dropHeld();
+      k.session.hold(() => typed += 'b');
+      first.forEach((f: () => void) => f());
+      expect(typed).assertEqual('');
+      k.tick();
+      expect(typed).assertEqual('b');
+    });
+
+    it('a_key_held_that_throws_takes_none_of_the_others_with_it', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.there = 'a';
+      k.packs.found = false;
+      let typed = '';
+      k.field();
+      k.session.hold(() => typed += 'a', true, { before: () => typed += '<', after: () => typed += '>' });
+      k.session.hold(() => {
+        throw new Error('b');
+      });
+      k.session.hold(() => typed += 'c');
+      await soon();
+      expect(typed).assertEqual('<ac>');
+      done();
+    });
+
     it('a_look_for_the_directory_that_throws_is_made_again', 0, async (done: Function) => {
       const k = new Keyboard();
       k.packs.there = 'a';
