@@ -18,6 +18,8 @@ import org.junit.Test
 
 class SwipeSlotsTest {
 
+    private val firstDown = SwipeSlots.parse("@1\tfirst-down")
+
     private val selectAll = Command(KeyCommand.SelectAll)
     private val copy = Command(KeyCommand.Copy)
     private val space = SwipeSlots.functionKey("space")
@@ -35,7 +37,7 @@ class SwipeSlotsTest {
 
     @Test
     fun aFunctionKeyHasItsOwnPresetsEitherOrientation() {
-        for (s in listOf(SwipeSlots.Default, SwipeSlots.Default.applied(SwipeOrientation.FirstDown))) {
+        for (s in listOf(SwipeSlots.Default, firstDown)) {
             assertEquals(Command(KeyCommand.EditMenu), s.resolve(space, up = true))
             assertEquals(Empty, s.resolve(space, up = false))
             assertEquals(Command(KeyCommand.Clear), s.resolve(backspace, up = true))
@@ -45,7 +47,7 @@ class SwipeSlotsTest {
 
     @Test
     fun firstDownSwapsTheCharacterKeysPresets() {
-        val s = SwipeSlots.Default.applied(SwipeOrientation.FirstDown)
+        val s = firstDown
         assertEquals(selectAll, s.resolve("full/a", up = true))
         assertEquals(First, s.resolve("full/a", up = false))
     }
@@ -62,7 +64,7 @@ class SwipeSlotsTest {
 
     @Test
     fun roundTripsThroughText() {
-        val s = SwipeSlots.Default.applied(SwipeOrientation.FirstDown)
+        val s = firstDown
             .with("full/q", up = false, Text("a\tb\nc\\d\re"))
             .with("full/a", up = true, Empty)
             .with("t9/5", up = false, copy)
@@ -103,50 +105,6 @@ class SwipeSlotsTest {
     fun aLongTextIsClipped() {
         val s = SwipeSlots.parse("full/a.up\ttext:" + "字".repeat(KeyShortcut.MAX_TEXT + 5))
         assertEquals(KeyShortcut.MAX_TEXT, (s.resolve("full/a", up = true) as Text).text.length)
-    }
-
-    @Test
-    fun flippingSelectedKeysSwapsTheirOwnSlots() {
-        val s = SwipeSlots.Default.with("full/q", up = false, Text("Q")).flipped(listOf("full/a", "full/q", space))
-        assertEquals(selectAll, s.resolve("full/a", up = true))
-        assertEquals(First, s.resolve("full/a", up = false))
-        assertEquals(Text("Q"), s.resolve("full/q", up = true))
-        assertEquals(First, s.resolve("full/q", up = false))
-        assertEquals(Command(KeyCommand.EditMenu), s.resolve(space, up = false))
-        assertEquals(Empty, s.resolve(space, up = true))
-        assertEquals("others as they were", First, s.resolve("full/s", up = true))
-        assertEquals("flipped twice is as it was", SwipeSlots.Default.with("full/q", up = false, Text("Q")), s.flipped(listOf("full/a", "full/q", space)))
-    }
-
-    @Test
-    fun flippingAllSwapsEveryKeyTheOrientationToo() {
-        val fns = listOf(space, backspace)
-        val before = SwipeSlots.Default.with("full/q", up = false, Text("Q")).with("t9/5", up = true, copy)
-        val s = before.flippedAll(fns)
-        assertEquals(SwipeOrientation.FirstDown, s.orientation)
-        assertEquals(selectAll, s.resolve("full/a", up = true))
-        assertEquals(First, s.resolve("full/a", up = false))
-        assertEquals(Text("Q"), s.resolve("full/q", up = true))
-        assertEquals(copy, s.resolve("t9/5", up = false))
-        assertEquals(Command(KeyCommand.EditMenu), s.resolve(space, up = false))
-        assertEquals(Command(KeyCommand.Restore), s.resolve(backspace, up = true))
-        assertEquals(Command(KeyCommand.Clear), s.resolve(backspace, up = false))
-        assertEquals("flipped twice is as it was", before, s.flippedAll(fns))
-    }
-
-    @Test
-    fun batchSetsAndResets() {
-        val keys = listOf("full/a", "full/b")
-        val empty = SwipeSlots.Default.withAll(keys, up = null, Empty)
-        keys.forEach {
-            assertEquals(Empty, empty.resolve(it, up = true))
-            assertEquals(Empty, empty.resolve(it, up = false))
-        }
-        val downFirst = SwipeSlots.Default.withAll(keys, up = false, First)
-        assertEquals(First, downFirst.resolve("full/a", up = false))
-        assertEquals(First, downFirst.resolve("full/a", up = true))
-        assertEquals(SwipeSlots.Default, empty.without(keys))
-        assertEquals("a preset applied keeps nothing", SwipeSlots.Default.applied(SwipeOrientation.FirstDown), empty.applied(SwipeOrientation.FirstDown))
     }
 
     @Test
@@ -252,24 +210,6 @@ class SwipeSlotsTest {
         assertFalse(read.isSet("full/c"))
     }
 
-    private fun flipsWithItsCommand(slot: Command) {
-        val s = SwipeSlots.Default.with("full/c", up = false, slot)
-        assertEquals(slot, s.flipped(listOf("full/c")).resolve("full/c", up = true))
-        val all = s.flippedAll(emptyList())
-        assertEquals(slot, all.resolve("full/c", up = true))
-        assertEquals(all, SwipeSlots.parse(all.serialize()))
-        assertTrue("a preset's command so drawn is a setting", s.isSet("full/c", up = false))
-        assertEquals("unticked: back at the preset, drawn as an icon, no label kept", SwipeSlots.Default, s.with("full/c", up = false, copy))
-        assertEquals("a preset chosen: every way an icon", SwipeSlots.Default, s.applied(SwipeOrientation.FirstUp))
-    }
-
-    @Test
-    @Uat("ST-238", "ST-244")
-    fun theMarkAndTheLabelGoWithTheirCommandWhenFlipped() = assertRows(
-        "the mark goes with its command when flipped" to { flipsWithItsCommand(Command(KeyCommand.Copy, asText = true)) },
-        "the label goes with its command" to { flipsWithItsCommand(Command(KeyCommand.Copy, asText = true, label = "拷")) },
-    )
-
     private fun readSkipping(text: String, vararg lines: String) =
         SwipeSlots.parse(text.lines().filterNot { line -> lines.any { it in line } }.joinToString("\n"))
 
@@ -295,7 +235,6 @@ class SwipeSlotsTest {
             assertTrue(text, "full/m.up\ttext:我的邮箱是 s@x.y\nfull/m.up.label\t邮箱" in text)
             assertEquals(mail, SwipeSlots.parse(text).resolve("full/m", up = true))
             assertEquals("an older build: the text as it was", Text("我的邮箱是 s@x.y"), readSkipping(text, ".label").resolve("full/m", up = true))
-            assertEquals("the label goes with its text", mail, s.flipped(listOf("full/m")).resolve("full/m", up = false))
         },
     )
 
@@ -327,24 +266,10 @@ class SwipeSlotsTest {
     }
 
     @Test
-    fun flippingLeavesLeftAndRight() {
-        val s = SwipeSlots.Default.with("full/a", SwipeWay.Left, copy).with("full/a", true, Text("u"))
-        val all = s.flippedAll(emptyList())
-        assertEquals(copy, all.resolve("full/a", SwipeWay.Left))
-        assertEquals(Text("u"), all.resolve("full/a", up = false))
-        assertEquals(copy, s.flipped(listOf("full/a")).resolve("full/a", SwipeWay.Left))
-    }
-
-    @Test
     fun aFunctionKeyHasNoLeftNorRight() {
         val read = SwipeSlots.parse("@1\tfirst-up\nfn/space.left\tcopy")
         assertEquals("a backup's line read, never reached", Empty, read.resolve(space, SwipeWay.Left))
         assertEquals("nor written back", SwipeSlots.Default, read)
-        val all = SwipeSlots.Default.withAll(listOf(space, "full/a"), null as SwipeWay?, Text("x"))
-        assertFalse(all.isSet(space, SwipeWay.Left))
-        assertTrue(all.isSet(space, up = true))
-        assertTrue(SwipeWay.entries.all { all.isSet("full/a", it) })
-        assertEquals("恢复默认 all four", SwipeSlots.Default, all.without(listOf(space, "full/a")))
     }
 
     @Test
@@ -365,28 +290,5 @@ class SwipeSlotsTest {
         assertEquals(stored, slots.serialize())
         assertEquals(stored.replace("first-up\n", "first-up\nfull/c.up\tnone\n"), slots.with("full/c", up = true, SwipeSlot.Empty).serialize())
         assertEquals("@1\tfirst-up\nfull/b.left\tthing2", slots.with("full/a", up = true, SwipeSlot.First).serialize())
-        assertEquals("@1\tfirst-up", slots.without(listOf("full/a", "full/b")).serialize())
-        assertTrue("\nfull/a.down\tnext_thing" in slots.flippedAll(emptyList()).serialize())
-    }
-
-    // 翻转 and 翻转上下滑, a letter and a function key: the other way has it, and back again
-    @Uat("KB-393")
-    @Test
-    fun aLaterVersionsCommandGoesWithItsSlotWhenFlipped() {
-        val flips = { key: String ->
-            listOf<Pair<String, (SwipeSlots) -> SwipeSlots>>(
-                "翻转" to { it.flipped(listOf(key)) }, "翻转上下滑" to { it.flippedAll(emptyList()) }, "翻转上下滑, the key listed" to { it.flippedAll(listOf(space)) },
-            )
-        }
-        val rows = listOf("full/a", space).flatMap { key -> flips(key).map { (how, flip) -> Triple(key, how, flip) } }
-        assertRows(rows, { (key, how) -> "$key $how" }) { (key, _, flip) ->
-            val slots = SwipeSlots.parse("@1\tfirst-up\n$key.up\tnext_thing\n$key.up.look\ttext\n$key.up.label\t新\n$key.down\tcopy\nfull/b.left\tthing2")
-            val once = flip(slots).serialize()
-            for (line in listOf("$key.down\tnext_thing", "$key.down.look\ttext", "$key.down.label\t新", "$key.up\tcopy", "full/b.left\tthing2")) {
-                assertTrue("$line in $once", line in once.lines())
-            }
-            assertEquals(once, copy, SwipeSlots.parse(once).resolve(key, up = true))
-            assertEquals("twice", slots, flip(flip(slots)))
-        }
     }
 }

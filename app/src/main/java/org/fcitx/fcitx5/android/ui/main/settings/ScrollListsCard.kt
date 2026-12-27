@@ -194,10 +194,6 @@ internal class ScrollListsCard(
             card.editedSaid = R.string.scroll_lists_card_edited
         }
 
-        fun resetAll() {
-            save(load().without(ScrollDefaults.IDS))
-        }
-
         /** SettingsRoute.ScrollList's category: opened from the keyboard's long press menu. */
         fun opened(nav: NavController): String? {
             val entry = nav.currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.ScrollList>() } ?: return null

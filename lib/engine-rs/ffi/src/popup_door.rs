@@ -26,6 +26,7 @@ use youmo_scene::theme::{Appear, Transition};
 
 use crate::jni_door::method;
 use crate::policy_door::{In, Out};
+use crate::swipe_page_door;
 use crate::touch_door::bind;
 
 /// RustPopupLayout's, RustPreview's and RustPicker's ops.
@@ -117,7 +118,7 @@ impl In<'_> {
         Frame { left: side(), top: side(), right: side(), bottom: side() }
     }
 
-    fn item_mark(&mut self) -> Option<ItemMark> {
+    pub(crate) fn item_mark(&mut self) -> Option<ItemMark> {
         match self.number() {
             0 => Some(ItemMark::Variables),
             1 => Some(ItemMark::AsIs),
@@ -135,14 +136,18 @@ impl In<'_> {
             return ListEditing::Scroll(PopupEditor::new(&items, first.as_deref(), &marks, max));
         }
         let own = self.flag();
+        let default = self.default_list();
+        let user = own.then(|| UserList { marks, ..Default::default() });
+        ListEditing::Menu(Box::new(MenuEditor::new(&KeyEdit { items, first, user }, default.as_ref(), max)))
+    }
+
+    pub(crate) fn default_list(&mut self) -> Option<DefaultList> {
         let item = |text| Item { text, commit: Commit::AsKey };
-        let default = self.flag().then(|| {
+        self.flag().then(|| {
             let row = self.texts().into_iter().map(item).collect();
             let symbols = self.texts().into_iter().map(item).collect();
             DefaultList::new(row, symbols, self.maybe().map(item))
-        });
-        let user = own.then(|| UserList { marks, ..Default::default() });
-        ListEditing::Menu(Box::new(MenuEditor::new(&KeyEdit { items, first, user }, default.as_ref(), max)))
+        })
     }
 
     fn menu_key(&mut self) -> MenuKey {
@@ -228,6 +233,7 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
             let item = i.number() as usize;
             return o.all(TOWARD, |o, toward| o.flag(list.can_step(item, toward)));
         }
+        12 => return swipe_page_door::saved(i, Some(list.editor())),
         _ => o,
     };
     let e = list.editor();

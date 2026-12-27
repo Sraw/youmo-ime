@@ -56,7 +56,6 @@ import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keys.KeyEdit
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
-import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
@@ -66,7 +65,6 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.input.theme.KeyNames
-import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.ui.cards.CardColumns
@@ -86,6 +84,8 @@ import org.fcitx.fcitx5.android.utils.styledColor
 import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustKeyPage
+import org.fcitx.fcitx5.android.engine.rs.RustKeyPage.Stored
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import splitties.dimensions.dp
@@ -109,12 +109,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private val listsReadOnly: Boolean get() = listsNewer || unloaded
 
-    /** Never written where [listsReadOnly]: a later version's lists are not overwritten, whoever writes. */
-    private var lists: KeyLists
-        get() = KeyListsCache.user.current
-        set(value) {
-            if (!listsReadOnly) prefs.internal.keyLists.setValue(value.serialize())
-        }
+    private val lists: KeyLists get() = KeyListsCache.user.current
 
     private var newerOf: Pair<String, Boolean>? = null
 
@@ -131,14 +126,11 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     // one instance while the text is unchanged, so resolvers keyed by it are made once
     private var slotsOf: Pair<String, SwipeSlots>? = null
 
-    private var slots: SwipeSlots
+    private val slots: SwipeSlots
         get() {
             val stored = prefs.internal.keySwipes.getValue()
             slotsOf?.takeIf { it.first == stored }?.let { return it.second }
             return (if (stored.isEmpty()) SwipeSlots.Default else SwipeSlots.parse(stored)).also { slotsOf = stored to it }
-        }
-        set(value) {
-            if (!unloaded && !swipesNewer) prefs.internal.keySwipes.setValue(value.serialize())
         }
 
     /** A later version's: read as the preset, never written over. */
@@ -164,17 +156,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     private var selecting = false
     private val selected = LinkedHashSet<String>()
 
-    internal data class Snapshot(
-        // null where not yet migrated (an old backup imported, migrated at the next start)
-        val swipes: String, val lists: String?,
-        val up: Boolean, val down: Boolean, val upAt: KeyMarkPosition, val downAt: KeyMarkPosition,
-        val left: Boolean, val right: Boolean, val leftAt: KeyMarkPosition, val rightAt: KeyMarkPosition,
-        // only a step that reset them holds the scroll lists and the pet's gestures: an edit of one takes no undo step
-        val scroll: String? = null,
-        val pet: String? = null,
-    )
-
-    internal data class Step(val before: Snapshot, val after: Snapshot)
+    /** One action, to take back; [cards]: it reset the cards of no keys too; [sides]: 左滑's and 右滑's settings then. */
+    private class Step(val before: Stored, val after: Stored, val cards: Boolean, val sides: List<Any>)
 
     // plain AlertDialogs outlive the view: one tapped after the page was left wrote over newer edits, then crashed in rebuild
     private val dialogs = mutableListOf<AlertDialog>()
@@ -204,59 +187,55 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
     }
 
-    /** [cards]: the keyless cards' too ([Snapshot.scroll], [Snapshot.pet]), as a reset of everything takes them. */
-    private fun snapshot(cards: Boolean = false) = with(prefs) {
-        Snapshot(
+    private fun stored() = with(prefs) {
+        Stored(
             internal.keySwipes.getValue(), storedKeyLists(),
-            keyboard.swipeUp.getValue(), keyboard.swipeDown.getValue(), keyboard.swipeUpPosition.getValue(), keyboard.swipeDownPosition.getValue(),
-            keyboard.swipeLeft.getValue(), keyboard.swipeRight.getValue(), keyboard.swipeLeftPosition.getValue(), keyboard.swipeRightPosition.getValue(),
-            internal.scrollLists.getValue().takeIf { cards },
-            internal.petActions.getValue().takeIf { cards },
+            keyboard.swipeUp.getValue(), keyboard.swipeDown.getValue(), keyboard.swipeUpPosition.getValue().at, keyboard.swipeDownPosition.getValue().at,
+            internal.scrollLists.getValue(), internal.petActions.getValue(),
         )
     }
 
-    private fun snapshotAs(s: Snapshot) = snapshot(cards = s.scroll != null)
-
-    private fun restore(s: Snapshot) = with(prefs) {
-        // no step changed them then, and a default stored would be taken for the user's over 0.5's
-        if (!unloaded) {
-            internal.keySwipes.setValue(s.swipes)
-            keyboard.swipeUp.setValue(s.up)
-            keyboard.swipeDown.setValue(s.down)
-            keyboard.swipeUpPosition.setValue(s.upAt)
-            keyboard.swipeDownPosition.setValue(s.downAt)
-            keyboard.swipeLeft.setValue(s.left)
-            keyboard.swipeRight.setValue(s.right)
-            keyboard.swipeLeftPosition.setValue(s.leftAt)
-            keyboard.swipeRightPosition.setValue(s.rightAt)
-        }
-        setStoredKeyLists(s.lists)
-        s.scroll?.let(internal.scrollLists::setValue)
-        s.pet?.let(internal.petActions::setValue)
+    private fun sides(): List<Any> = with(prefs.keyboard) {
+        listOf(swipeLeft.getValue(), swipeRight.getValue(), swipeLeftPosition.getValue(), swipeRightPosition.getValue())
     }
 
-    /** False where it was refused: as before then, as iOS's and HarmonyOS's shared page, the batch buttons too. */
-    private fun change(cards: Boolean = false, block: () -> Unit): Boolean {
-        val before = snapshot(cards)
-        block()
-        val after = snapshot(cards)
-        val long = tooLong(before.swipes, after.swipes) || tooLong(before.lists.orEmpty(), after.lists.orEmpty())
-        if (long) return false.also { restore(before); sayTooLong() }
-        if (after != before) {
-            undo = Step(before, after)
+    // only what changed: a default stored would be taken for the user's over 0.5's
+    private fun store(was: Stored, now: Stored) = with(prefs) {
+        if (now.swipes != was.swipes) internal.keySwipes.setValue(now.swipes)
+        if (now.lists != was.lists) setStoredKeyLists(now.lists)
+        if (now.up != was.up) keyboard.swipeUp.setValue(now.up)
+        if (now.down != was.down) keyboard.swipeDown.setValue(now.down)
+        if (now.upAt != was.upAt) keyboard.swipeUpPosition.setValue(KeyMarkPosition.of(now.upAt))
+        if (now.downAt != was.downAt) keyboard.swipeDownPosition.setValue(KeyMarkPosition.of(now.downAt))
+        if (now.scroll != was.scroll) internal.scrollLists.setValue(now.scroll)
+        if (now.pet != was.pet) internal.petActions.setValue(now.pet)
+    }
+
+    /** False where it was refused, nothing changed: as iOS's and HarmonyOS's shared page, the batch buttons too. */
+    private fun change(cards: Boolean = false, act: (Stored) -> RustKeyPage.Outcome?): Boolean {
+        val before = stored()
+        val done = act(before)
+        if (done?.tooLong == true) return false.also { sayTooLong() }
+        if (done != null && done.stored != before) {
+            store(before, done.stored)
+            undo = Step(before, done.stored, cards, sides())
             view?.let { v -> Snackbar.make(v, R.string.swipe_changed, Snackbar.LENGTH_LONG).setAction(R.string.undo) { undoLast() }.show() }
         }
         rebuild()
         return true
     }
 
+    /** What taking [step] back stores, null where something changed since: nothing is put back over that. */
+    private fun undone(step: Step, now: Stored): Stored? =
+        if (step.sides == sides()) RustKeyPage.undone(step.before, step.after, step.cards, now) else null
+
     private fun sayTooLong() = context?.let { AlertDialog.Builder(it).setMessage(R.string.swipes_too_long).setPositiveButton(android.R.string.ok, null).owned() }
 
     internal fun undoLast() {
         val step = undo ?: return
         undo = null
-        // changed since elsewhere: nothing put back over that
-        if (snapshotAs(step.after) == step.after) restore(step.before)
+        val now = stored()
+        undone(step, now)?.let { store(now, it) }
         // 撤销 after the page was left: onStop is past, so the device-protected copy is synced here
         if (isAdded && view != null) rebuild() else AppPrefs.getInstance().syncToDeviceEncryptedStorage()
     }
@@ -342,7 +321,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     override fun rebuild() {
         val ctx = requireContext()
         // another page changed what the step would put back: undoing would silently undo that too
-        if (undo?.after?.let { it != snapshotAs(it) } == true) undo = null
+        if (undo?.let { undone(it, stored()) == null } == true) undo = null
         layoutTabs = null
         page = listOfNotNull(restoredForm, page.form).firstNotNullOfOrNull { f -> choices.firstOrNull { it.form == f } } ?: KeyShortcutPages.Full
         if (tabsKnown) restoredForm = null
@@ -408,7 +387,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         ctx,
         listOf(
             button(ctx, R.string.swipe_presets, anchor = PRESETS) { choosePreset() },
-            button(ctx, R.string.swipe_flip_all, anchor = FLIP) { change { flipAll() } },
+            button(ctx, R.string.swipe_flip_all, anchor = FLIP) { change(act = RustKeyPage::flipAll) },
             button(ctx, R.string.swipe_multi_select, anchor = MULTI) { selecting = true; rebuild() },
         ),
     )
@@ -420,10 +399,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             add(text(ctx, if (any) getString(R.string.swipe_selected, keys.size) else getString(R.string.swipe_none_selected), body = true), lParams(matchParent))
             add(bar(ctx, listOf(
                 button(ctx, R.string.select_all) { selected.addAll(slotKeys(page)); rebuild() },
-                button(ctx, R.string.swipe_flip, any) { change { slots = slots.flipped(keys) } },
-                button(ctx, R.string.swipe_set_first, any) { askWay(all = false) { way -> change { slots = slots.withAll(keys, way, SwipeSlot.First) } } },
-                button(ctx, R.string.swipe_set_empty, any) { askWay(all = true) { way -> change { slots = slots.withAll(keys, way, SwipeSlot.Empty) } } },
-                button(ctx, R.string.swipe_reset, any) { change { slots = slots.without(keys) } },
+                button(ctx, R.string.swipe_flip, any) { change { RustKeyPage.flip(it, keys) } },
+                button(ctx, R.string.swipe_set_first, any) { askWay(all = false) { way -> change { RustKeyPage.setFirst(it, keys, way) } } },
+                button(ctx, R.string.swipe_set_empty, any) { askWay(all = true) { way -> change { RustKeyPage.setEmpty(it, keys, way) } } },
+                button(ctx, R.string.swipe_reset, any) { change { RustKeyPage.resetKeys(it, keys) } },
                 button(ctx, R.string.done) { selecting = false; selected.clear(); rebuild() },
             )), lParams(matchParent))
         }
@@ -445,7 +424,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val names = listOf(R.string.swipe_preset_first_up, R.string.swipe_preset_first_down).map(::getString)
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.swipe_presets)
-            .setItems(names.toTypedArray()) { _, i -> confirmPreset(names[i]) { change { applyPreset(presets[i]) } } }
+            .setItems(names.toTypedArray()) { _, i -> confirmPreset(names[i]) { change { RustKeyPage.preset(it, presets[i]) } } }
             .setNegativeButton(android.R.string.cancel, null)
             .owned()
     }
@@ -457,31 +436,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             .setPositiveButton(android.R.string.ok) { _, _ -> apply() }
             .setNegativeButton(android.R.string.cancel, null)
             .owned()
-    }
-
-    private fun applyPreset(orientation: SwipeOrientation) {
-        if (unloaded || swipesNewer) return
-        val now = slots
-        slots = now.applied(orientation)
-        if (orientation != now.orientation) swapPositions()
-    }
-
-    // the ways' switches and places swap too, so marks stay put
-    private fun flipAll() {
-        if (unloaded || swipesNewer) return
-        slots = slots.flippedAll(KeyShortcutPages.FUNCTION_KEYS.map(SwipeSlots::functionKey))
-        swapPositions()
-        with(prefs.keyboard) {
-            val up = swipeUp.getValue()
-            swipeUp.setValue(swipeDown.getValue())
-            swipeDown.setValue(up)
-        }
-    }
-
-    private fun swapPositions() = with(prefs.keyboard) {
-        val up = swipeUpPosition.getValue()
-        swipeUpPosition.setValue(swipeDownPosition.getValue())
-        swipeDownPosition.setValue(up)
     }
 
     private fun slotKeys(page: KeyShortcutPages.Page): List<String> =
@@ -733,10 +687,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val edited = !listsReadOnly && longPress?.let { lists[it.id] } != null
         if (!edited && !stored.isSet(slotKey) && !stored.holdsLater(slotKey)) return
         builder.setNeutralButton(R.string.reset_this_key) { _, _ ->
-            change {
-                longPress?.let { lists = lists.without(listOf(it.id)) }
-                slots = stored.without(listOf(slotKey))
-            }
+            change { RustKeyPage.resetKey(it, slotKey, longPress?.id) }
         }
     }
 
@@ -794,28 +745,19 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             .setView(cards.layout)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
-        val stored = slots
-        resetButton(builder, slotKey, longPress, stored)
+        resetButton(builder, slotKey, longPress, slots)
         builder.setOnDismissListener { open = false; mainHandler.removeCallbacks(compute) }
         builder.owned().apply { setCanceledOnTouchOutside(false); window?.let(::aboveTheKeyboard) }
             // a word left typed counts as added; an error keeps the dialog open on its card
             .onPositiveButtonClick onClick@{
                 val chosen = sections.mapIndexed { i, section -> section.chosen() ?: return@onClick false.also { cards.showError(way = i) } }
                 if (editor != null && !addTyped()) return@onClick false.also { cards.showError(way = null) }
-                // the ways changed alone: a later version's command shows as the preset
-                val next = ways.zip(chosen).fold(stored) { s, (way, slot) -> if (slot == stored.resolve(slotKey, way)) s else s.with(slotKey, way, slot) }
-                change {
-                    if (longPress != null && start != null) editor?.let { save(longPress, it, start, default) }
-                    slots = next
+                val swipes = ways.zip(chosen).toMap()
+                change { now ->
+                    if (longPress == null || start == null || editor == null) RustKeyPage.save(now, slotKey, swipes)
+                    else editor.save(now, slotKey, swipes, longPress.id, start, default)
                 }
             }
-    }
-
-    /** Untouched while unchanged; none where it equals [default]. First stored as `*` (the list's first) or `!` (none). */
-    private fun save(longPress: LongPress, editor: RustListEditor, start: KeyEdit, default: DefaultList?) {
-        if (editor.items == start.items && editor.first == start.first && editor.marks == start.user?.marks.orEmpty().filterKeys { it in start.items }) return
-        val list = UserList(off = false, items = editor.items, first = KeyEdit.firstToStore(editor.first, editor.items), marks = editor.marks.toMap())
-        lists = lists.with(longPress.id, list, default)
     }
 
     private fun confirmResetAll() {
@@ -830,10 +772,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
                 },
             )
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                change(cards = true) {
-                    lists = lists.cleared()
-                    KEYLESS.forEach { it.resetAll() }
-                }
+                change(cards = true, RustKeyPage::resetAll)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .owned()
@@ -847,7 +786,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             override fun badge(card: ChoiceCard) = ScrollListsCard.badge(card)
             override fun entries(ctx: Context) = ScrollListsCard.entries(ctx)
             override fun edited() = ScrollListsCard.edited()
-            override fun resetAll() = ScrollListsCard.resetAll()
             override fun view(f: PopupOverridesFragment, ctx: Context) = f.scrollCard().view(ctx)
         }
 
@@ -855,7 +793,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             override fun badge(card: ChoiceCard) = PetActionsCard.badge(card)
             override fun entries(ctx: Context) = PetActionsCard.entries(ctx)
             override fun edited() = PetActionsCard.edited()
-            override fun resetAll() = PetActionsCard.resetAll()
             override fun view(f: PopupOverridesFragment, ctx: Context) = f.petCard().view(ctx)
         }
 
@@ -977,17 +914,7 @@ private abstract class KeylessCard(val page: KeyShortcutPages.Page, val row: Str
     abstract fun badge(card: ChoiceCard)
     abstract fun entries(ctx: Context): List<PageEntry>
     abstract fun edited(): Int
-    abstract fun resetAll()
     abstract fun view(f: PopupOverridesFragment, ctx: Context): View
-}
-
-/** What a backup restores of `key_swipes` and `key_lists` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
-internal const val KEY_TEXT_MAX = 131_072
-
-/** Grown past [KEY_TEXT_MAX]: a key's 确定 is refused, the dialog left open. */
-internal fun tooLong(was: String, next: String): Boolean {
-    val size = next.toByteArray().size
-    return size > KEY_TEXT_MAX && size > was.toByteArray().size
 }
 
 private fun askedKey(nav: NavController): SettingsRoute.KeyList? =

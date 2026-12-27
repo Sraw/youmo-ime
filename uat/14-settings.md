@@ -573,7 +573,7 @@
 - **前提**：B0-设置（内置主题，没有宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
 - **操作**：**按键 → 按键字符和快捷键**，点最后一张 **宠物** 卡片，看三行和卡片上的说明。再从 下载 导入并选用 `uat-pet-above.theme`，回到宠物卡片，把 **轻点** 设成「全选」；点右上角 ⋮ → **全部恢复默认**，确定；再点标题栏的 ↶。
 - **预期**：主题没有宠物时，**轻点**、**双击**、**划一下** 三行是灰的，卡片上写「当前主题没有宠物：换成带宠物的主题后才用得上」。选用那个主题后三行能点；轻点设成全选后那一行描边，卡片右上角是 1。全部恢复默认以后轻点回到「不做什么」、不描边，角上没有数，宠物拖过的位置不变；点 ↶ 后轻点又是「全选」、角上又是 1。手势是更新的版本设的（这一版读不全）时全部恢复默认不动它们（只在 JVM 上断言）。
-- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnWhereverThePetStands`（角上、候选栏右边、开关关掉的上方宠物三行都能点）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
+- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnWhereverThePetStands`（角上、候选栏右边、开关关掉的上方宠物三行都能点）、engine-binding `RustKeyPageTest.resetAllLeavesTheSwipesAndALaterVersionsStores`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
 
 ### ST-194 [P2] 码表的 键盘 一行：每个码表页都有，搜得到
 - **前提**：B0-设置；添加 5 个码表。
@@ -1582,7 +1582,7 @@
 - **前提**：B0-设置；c 的下滑勾了 **显示成文字**。
 - **操作**：**按键字符和快捷键** 下面点 **翻转上下滑**，回测试页看 c；再选 **预设** 里的「上滑长按首选、下滑快捷键」。
 - **预期**：翻转后 c 的上滑是复制、仍画「复制」；选预设后所有键的命令都画回图标。
-- **JVM**：ime-core `SwipeSlotsTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`（单键翻转、全部翻转、取消勾选、预设）；设备上不跑。
+- **JVM**：engine-binding `RustKeyPageTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`（单键翻转、全部翻转、取消勾选、预设）；设备上不跑。
 
 ### ST-239 [P2] 备份恢复带着「显示成文字」；退回 0.6.3 命令还在、画图标
 - **前提**：B0-设置；c 的下滑勾了 **显示成文字**，做一份备份。
@@ -1600,7 +1600,7 @@
 - **前提**：B0-设置；c 的下滑勾了 **显示成文字**、**显示为** 写「拷」；m 的下滑是文字「我的邮箱是 s@x.y」、**显示为** 写「邮箱」；做一份备份。
 - **操作**：重置后从备份恢复，看 c、m；单键翻转 c、m，**翻转上下滑**；再装只认「显示成文字」的 0.7.0 测试包 2 和 0.6.3，分别恢复同一份备份看 c、m。
 - **预期**：恢复后 c 仍画「拷」、m 画「邮箱」；翻转后别名跟着换边。测试包 2 上 c 画「复制」，0.6.3 上画复制的图标；两个版本上 m 都画「我的…」、下滑打出整段文字；没有崩溃、没有别的键变样。没写过别名的旧设置升级后照旧。
-- **JVM**：ime-core `SwipeSlotsTest.aLabelIsALineOfItsOwnThatOlderBuildsSkip`（别名单占一行 `full/c.up.label`、转义，去掉这一行读出的是显示成文字的命令，再去掉 `.look` 是原来的命令，没有 `.label` 的旧数据照读）、`SwipeSlotsTest.aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped`（长按首选、空的别名丢掉）、`SwipeSlotsTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`；设备上旧版本那半发版时手动。
+- **JVM**：ime-core `SwipeSlotsTest.aLabelIsALineOfItsOwnThatOlderBuildsSkip`（别名单占一行 `full/c.up.label`、转义，去掉这一行读出的是显示成文字的命令，再去掉 `.look` 是原来的命令，没有 `.label` 的旧数据照读）、`SwipeSlotsTest.aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped`（长按首选、空的别名丢掉）、engine-binding `RustKeyPageTest.theMarkAndTheLabelGoWithTheirCommandWhenFlipped`；设备上旧版本那半发版时手动。
 
 ### ST-245 [P1] 文字的「显示为」：键上画别名，换成命令、空不带过去
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。

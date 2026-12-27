@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The editing model of the swipe and long-press settings page (Android's `PopupOverridesFragment` and its
-//! `ScrollListsCard`), for the pages iOS and HarmonyOS draw themselves. The page reads its settings into [Stored], opens
+//! The editing model of the swipe and long-press settings page, for the pages the platforms draw themselves (Android's,
+//! `PopupOverridesFragment`, asks for its keys' actions, `RustKeyPage`). The page reads its settings into [Stored], opens
 //! a [SwipePage] on them, and after each action writes back what [SwipePage::stored] now holds. One action is one undo
 //! [Step]; the step outlives the page (the user leaves to try the keys and comes back to undo), so the platform keeps
 //! [SwipePage::undo_step] and hands it to the next [SwipePage::open].
@@ -20,7 +20,7 @@ use crate::scroll_list_store::{self, ScrollListStore};
 use crate::shortcut_pages::FUNCTION_KEYS;
 use crate::swipe_slots::{self, SwipeOrientation, SwipeSlot, SwipeSlots, Way};
 
-/// The settings the page edits, as stored (Android's `Snapshot`): `swipes` is `key_swipes` (empty for none), `lists`
+/// The settings the page edits, as stored: `swipes` is `key_swipes` (empty for none), `lists`
 /// `key_lists` (None where not stored), `up`/`down` the two ways' switches, `up_at`/`down_at` where their marks go,
 /// `scroll` `scroll_lists`, `pet` `pet_actions`.
 #[derive(Clone, Debug, PartialEq)]
@@ -54,6 +54,11 @@ pub struct Step {
 }
 
 impl Step {
+    /// One a platform keeps as its settings `before` and `after`; `cards`: it reset the keyless cards too.
+    pub fn of(before: Stored, after: Stored, cards: bool) -> Self {
+        Self { before, after, cards }
+    }
+
     /// Whether `now` is still what the step left: changed since elsewhere, undoing would silently undo that too.
     pub fn holds(&self, now: &Stored) -> bool {
         self.after.same(now, self.cards)

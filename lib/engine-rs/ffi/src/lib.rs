@@ -48,6 +48,7 @@ mod scene_door;
 mod scheme_door;
 mod settings_door;
 mod swipe_door;
+mod swipe_page_door;
 mod text;
 mod touch_door;
 mod voice_board_door;

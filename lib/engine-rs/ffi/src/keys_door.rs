@@ -31,7 +31,7 @@ use crate::policy_door::{In, Out};
 use crate::swipe_door::now_of;
 
 /// KeyMarks.At's ordinals.
-const AT: [At; 9] =
+pub(crate) const AT: [At; 9] =
     [At::TopRight, At::BottomRight, At::TopLeft, At::BottomLeft, At::Top, At::Bottom, At::None, At::Left, At::Right];
 
 impl In<'_> {

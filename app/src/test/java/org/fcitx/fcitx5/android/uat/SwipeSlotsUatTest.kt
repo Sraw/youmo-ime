@@ -59,6 +59,9 @@ class SwipeSlotsUatTest {
 
     private val internal get() = AppPrefs.getInstance().internal
 
+    /** What 翻转上下滑 stores of the default. */
+    private val flipped = "@1\tfirst-down\nfn/space.up\tnone\nfn/space.down\tedit_menu\nfn/backspace.up\trestore\nfn/backspace.down\tclear"
+
     private fun harness(keyboard: ImKeyboard? = null) =
         KeyboardHarness(TestThemes.PixelLight, keyboards = keyboard?.let { ImKeyboards.Chosen(pinyin = it) }).also { made = it }.start()
 
@@ -419,7 +422,7 @@ class SwipeSlotsUatTest {
     fun flippedTheSwipesSwapAndTheMarksStay() {
         val k = AppPrefs.getInstance().keyboard
         // as 翻转上下滑 leaves them: the slots flipped, the two places swapped
-        prefs.set(internal.keySwipes, SwipeSlots.Default.flippedAll(listOf("fn/space", "fn/backspace")).serialize())
+        prefs.set(internal.keySwipes, flipped)
         prefs.set(k.swipeUpPosition, KeyMarkPosition.TopLeft)
         prefs.set(k.swipeDownPosition, KeyMarkPosition.TopRight)
         val h = harness()
@@ -445,7 +448,7 @@ class SwipeSlotsUatTest {
         val k = AppPrefs.getInstance().keyboard
         prefs.set(internal.zhuyinTraditionalTold, true)
         fun swiped(orientation: SwipeOrientation, down: Boolean): Pair<String, String> {
-            prefs.set(internal.keySwipes, SwipeSlots.Default.applied(orientation).serialize())
+            prefs.set(internal.keySwipes, "@1\t${orientation.key}")
             // as SwipeMigration leaves an upgrade: the first's mark where 标点位置 was (top right)
             prefs.set(k.swipeUpPosition, if (orientation == SwipeOrientation.FirstUp) KeyMarkPosition.TopRight else KeyMarkPosition.TopLeft)
             prefs.set(k.swipeDownPosition, if (orientation == SwipeOrientation.FirstUp) KeyMarkPosition.TopLeft else KeyMarkPosition.TopRight)
@@ -466,7 +469,7 @@ class SwipeSlotsUatTest {
         assertEquals("first down: up a tap", tappedDown.first, swiped(SwipeOrientation.FirstDown, down = false).first)
         assertEquals("- -", neutralUp.second)
         assertEquals("- -", swiped(SwipeOrientation.FirstDown, down = true).second)
-        prefs.set(internal.keySwipes, SwipeSlots.Default.flippedAll(listOf("fn/space", "fn/backspace")).serialize())
+        prefs.set(internal.keySwipes, flipped)
         val h = harness(ImKeyboard.ZHUYIN_NINE)
         val tone = h.key("ˉ")
         h.api.calls.clear()
