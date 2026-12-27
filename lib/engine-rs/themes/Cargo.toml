@@ -15,6 +15,7 @@ miniz_oxide = "0.9"
 youmo-backup = { path = "../backup" }
 youmo-engine = { path = "../core" }
 youmo-scene = { path = "../scene" }
+youmo-skin-zip = { path = "../skin-zip" }
 youmo-zip = { path = "../zip" }
 
 [features]

@@ -1,5 +1,5 @@
-//! Another input method's skin and a theme 3.0 converted for the page. The page unzips, decrypts, decodes pictures and
-//! writes PNGs; it is asked for nothing half way: a conversion lacking a picture answers which it wants, and is asked
+//! Another input method's skin and a theme 3.0 converted for the page. The page decrypts, decodes pictures and writes
+//! PNGs; it is asked for nothing half way: a conversion lacking a picture answers which it wants, and is asked
 //! again with them.
 use crate::json;
 use crate::web::{Answer, Answered, Ask, failed, ok, problem};
@@ -88,12 +88,10 @@ pub(crate) fn limits() -> String {
     let own = [
         ("archiveBytes", limits::MAX_ARCHIVE_BYTES),
         ("entries", i64::from(limits::MAX_ENTRIES)),
-        ("entryBytes", limits::MAX_ENTRY_BYTES),
         ("totalBytes", limits::MAX_TOTAL_BYTES),
         ("ratio", i64::from(limits::MAX_RATIO)),
         ("ratioFrom", limits::RATIO_FROM),
         ("imagePixels", limits::MAX_IMAGE_PIXELS),
-        ("textBytes", limits::MAX_TEXT_BYTES as i64),
     ];
     let cipher = [("sogouKey", SOGOU_KEY), ("sogouIv", SOGOU_IV)];
     json::obj(own.map(|(k, v)| (k, v.to_string())).into_iter().chain(cipher.map(|(k, v)| (k, json::text(v)))))
@@ -105,10 +103,17 @@ pub(crate) fn unsupported(a: &mut Ask<'_>) -> String {
     json::opt(converter::unsupported(&file, &names.iter().map(String::as_str).collect::<Vec<_>>()))
 }
 
-/// Whether a reader takes the files as they are: a ZIP that is a skin, not one holding one.
-pub(crate) fn taken(a: &mut Ask<'_>) -> String {
-    let names = a.list(Ask::text);
-    converter::folder(&names.iter().map(String::as_str).collect::<Vec<_>>()).is_some().to_string()
+/// The file's own files, as the apps' import unpacks it.
+pub(crate) fn unpack(a: &mut Ask<'_>, page: &dyn SkinPage) -> Answer {
+    let (bytes, file_name) = (a.bytes(), a.text());
+    let files = match youmo_skin_zip::entries(bytes, &file_name, &|b| page.legacy_text(b)) {
+        Ok(f) => f,
+        Err(e) => return Answer { json: refused(&e), bytes: None },
+    };
+    let mut out = Out::default();
+    let list = files.iter().map(|(n, b)| json::obj([("name", json::text(n)), out.bytes(b)]));
+    let list = json::list(list.collect::<Vec<_>>());
+    Answer { json: ok(&[], [("entries", list)]), bytes: Some(out.0) }
 }
 
 struct Opening<'a> {

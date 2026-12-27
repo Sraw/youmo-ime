@@ -5959,7 +5959,7 @@ def counts_line(n):
 
 # the crates of lib/engine-rs every platform runs (voice: every one with voice typing), dict, which compiles the data all
 # of them read, and replay, which feeds recorded keys and touches to the board
-SHARED_CRATES = ("backup", "board", "core", "dict", "host", "kernel", "pack", "replay", "scene", "settings", "voice", "zip")
+SHARED_CRATES = ("backup", "board", "core", "dict", "host", "kernel", "pack", "replay", "scene", "settings", "skin-zip", "voice", "zip")
 # the others, the doors to the shared code and what only HarmonyOS and iPhone put over it, and the platforms they are
 # under: a test in them never reaches the platform's own code, so it is told apart and shows no platform's part
 DOOR_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("harmony",), "ffi-ios": ("ios",),

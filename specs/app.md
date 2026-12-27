@@ -2966,24 +2966,25 @@ interrupted (`ThemeFilesManager.opening` runs it interruptible on the IO threads
 discarded) its codec stops it at the next image, tile or text, refused as a broken file. A skin's boards come as
 layouts the confirmation offers with 「一起导入」 unticked (`ThemeListFragment`: `isChecked = !pack.fromSkin`;
 `commit(withLayouts)` leaves `layouts/` out and the theme's own `min-app`). The theme maker's web page converts skins
-with the same code (`YoumoEngine.skinOpen`, `convertSkin`; docs/theme-maker.md).
+with the same code (`YoumoEngine.skinUnpack`, `skinOpen`, `convertSkin`; docs/theme-maker.md), and so does the skins' page
+beside it (`src/convert/`; specs/testing.md, The skins' page).
 A new format is a reader in both converters' `READERS` (the first that accepts the files reads them, so `accepts` is
 narrow), and its extension in every list: `ThemeFileName.SKIN_EXTENSIONS` and `SkinZip`'s `INNER`; `SKINS` in
-`lib/engine-rs/themes/src/names.rs` and `INNER` in its `skins.rs`; `SKIN_EXTENSIONS` in `web/theme-maker/src/maker.js`. The words that
-name the formats: `exception_theme_filename`, `exception_skin_unknown`, `themes/src/said.rs`, the web's page. No system
+`lib/engine-rs/skin-zip/src/names.rs` and `INNER` in its `lib.rs`; `SKIN_EXTENSIONS` in `web/theme-maker/src/maker.js`. The words that
+name the formats: `exception_theme_filename`, `exception_skin_unknown`, `themes/src/said.rs`, the web's pages. No system
 is told of a skin's extension, as each is of `.theme` (`AndroidManifest.xml`, `module.json5`, `ios/project.yml`): a skin is
 picked in the app.
 
 Some Baidu skins went through tools against unpacking: their files are plain, the ZIP's fields are spoiled, and Baidu's
-own reader takes them. Rust's reader (`youmo-themes`, `skins.rs`: HarmonyOS, iPhone) takes them too; `SkinZip` (Android,
-the web page) does not yet. Its rules: the directory is walked by its signatures, not by the end record's counts and
+own reader takes them. Rust's reader (`youmo-skin-zip`: HarmonyOS and iPhone through `youmo-themes`, the web pages
+through `ffi-web`) takes them too; `SkinZip` (Android) does not yet. Its rules: the directory is walked by its signatures, not by the end record's counts and
 length; where a count is wrong and the directory leaves a file out, the local headers are scanned, the directory kept if
 that fails (where both counts are right, the file was deleted); a streamed local header's 0 is no size; a size or offset of 0xFFFFFFFF comes from the ZIP64 field, a size else from the local header,
 and without an offset the local headers are scanned; there the descriptor bit is not trusted, what follows the data
 decides; an entry marked encrypted is plain only if it reads to its last byte with the size and CRC-32 a header gives,
 else it is refused as encrypted (no encryption is broken, no password asked). The limits hold on every one of these ways,
-and entries sharing their data are read up to 64 MB in all. Tests: the ZIPs `odd` makes in `skins.rs`, one per trick and
-combined.
+and entries sharing their data are read up to 64 MB in all. Tests: the ZIPs `odd` makes in its `tests.rs`, one per trick
+and combined; the page's, one per trick (`SPOILS` in `make-skin-fixtures.mjs`).
 
 Placing (`ThemePackFiles.place`) copies it into `v4/.saving/new-<uuid>/`, each file synced, renames an old
 pack of the name aside into `v4/.saving/old-<uuid>/<name>`, renames the new one into place, syncs `v4/`, and

@@ -1,4 +1,4 @@
-// Another input method's skin opened on the page: unzipped and Sogou's container opened here, converted by the engine.
+// Another input method's skin opened on the page: unpacked and converted by the engine, Sogou's container opened here.
 // Run: ./gradlew :lib:keyboard-scene:youmoEngine, then node --test web/theme-maker/test/skin-import.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import { ENGINE, generated } from '../tools/assemble.mjs';
 import { deflateSync } from 'node:zlib';
-import { decodePng, nodeIo, png, pixels, skinFixtures, sogouPayload, sogouSeal, writeSkinFixtures, zipOf, baidu, sogou } from '../tools/make-skin-fixtures.mjs';
+import { decodePng, nodeIo, png, pixels, skinFixtures, sogouPayload, sogouSeal, spoiled, SPOILS, writeSkinFixtures, zipOf, baidu, sogou } from '../tools/make-skin-fixtures.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, '..', 'src');
@@ -39,6 +39,14 @@ process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const paths = writeSkinFixtures(dir);
 const file = (name) => new Uint8Array(readFileSync(paths[name]));
 const openSkin = (name, bytes = file(name), io = nodeIo) => M.open(E, L, FORMAT, bytes, name, io);
+
+/** [bytes]'s files by the engine: `[{name, bytes}]`. */
+function unpack(bytes, name = 'x.bds') {
+  const r = E.skinUnpack(bytes, name);
+  if (!r.ok) throw new L.SkinError(r.reason, r.detail);
+  return r.entries;
+}
+const unpacked = async (bytes) => unpack(bytes);
 
 async function refused(promise, reason) {
   await assert.rejects(promise, (e) => {
@@ -153,15 +161,52 @@ test("every note and error has the app's words, the layouts' lacking ones the la
   }
 });
 
+// @Uat("ST-406")
+for (const [trick, act] of Object.entries(SPOILS)) {
+  test('a skin spoiled against unpacking converts as the same one whole: ' + trick, async () => {
+    const [good, got] = [await openSkin('sea.bds'), await openSkin('sea.bds', spoiled(file('sea.bds'), act))];
+    assert.ok(M.same(got.doc, good.doc));
+    assert.deepEqual(got.notes, good.notes);
+  });
+}
+
+test('a skin truly encrypted is still refused', async () => {
+  // the marks as the spoiled one's, the data not plain
+  const sealed = spoiled(file('sea.bds'), (z) => z.files((local, record, packed, name) => {
+    SPOILS['every file marked as encrypted']({ ...z, files: (each) => each(local, record) });
+    for (let i = local + 30 + name; i < local + 30 + name + packed; i++) z.bytes[i] ^= 0x5a;
+  }));
+  await refused(openSkin('sea.bds', sealed), 'ENCRYPTED');
+});
+
+test("the skins' page's file is there for the maker once", async () => {
+  const kept = new Map();
+  const t = { get: async (k) => kept.get(k), put: async (k, v) => { kept.set(k, v); }, remove: async (k) => { kept.delete(k); } };
+  const idb = { open: () => { const r = { result: { transaction: () => tx() } }; setTimeout(() => r.onsuccess()); return r; } };
+  const tx = () => {
+    const x = { objectStore: () => s, oncomplete: null, abort() {} };
+    const asked = (act) => { const r = {}; act().then((v) => { r.result = v; r.onsuccess(); setTimeout(() => x.oncomplete(), 5); }); return r; };
+    const s = { get: (k) => asked(() => t.get(k)), put: (v, k) => asked(() => t.put(k, v)), delete: (k) => asked(() => t.remove(k)) };
+    return x;
+  };
+  const picked = { name: 'sea.bds' };
+  assert.equal(await M.handSkin(() => idb, picked, true), true);
+  assert.deepEqual(await M.handedSkin(() => idb), { file: picked, layouts: true });
+  assert.equal(await M.handedSkin(() => idb), null);
+  // a browser that keeps nothing
+  const none = () => { throw new Error('denied'); };
+  assert.deepEqual([await M.handSkin(none, picked, false), await M.handedSkin(none), await M.handSkin(() => undefined, picked, false)], [false, null, false]);
+});
+
 // Android's picker greys out a file whose suffix maps to no type it knows (.theme shows as 「BIN 文件」): a picker
 // filters by image types alone, the rest checked once picked
 test('no picker filters by a suffix Android has no type for', () => {
   const read = (f) => readFileSync(join(src, f), 'utf8');
   const accepts = [];
-  for (const page of ['page.html', join('layout', 'page.html')]) {
+  for (const page of ['page.html', join('layout', 'page.html'), join('convert', 'page.html')]) {
     for (const m of read(page).matchAll(/<input [^>]*type="file"[^>]*>/g)) {
       const a = /accept="([^"]*)"/.exec(m[0]);
-      if (/id="(open-input|layout-input|any-input)"/.test(m[0])) assert.equal(a, null, page + ': ' + m[0]);
+      if (/id="(open-input|layout-input|any-input|skin-input)"/.test(m[0])) assert.equal(a, null, page + ': ' + m[0]);
       else if (a) accepts.push([page, a[1]]);
     }
   }
@@ -227,21 +272,19 @@ test('of several .flex files in a ZIP the first with a theme is opened', async (
 });
 
 test('ZIPs as skin tools write them: no directory (sizes after the data), GB18030 names, stored files, macOS extras', async () => {
-  const lim = E.skinFormat();
   const files = Object.entries(baidu());
-  const scanned = await L.readSkinZip(zipOf(files, { descriptor: true }), lim);
+  const scanned = unpack(zipOf(files, { descriptor: true }));
   assert.deepEqual(scanned.map((e) => e.name), files.map(([n]) => n));
   assert.deepEqual(scanned[0].bytes, files[0][1]);
-  assert.deepEqual((await L.readSkinZip(zipOf(files, { stored: true }), lim)).map((e) => e.name), files.map(([n]) => n));
+  assert.deepEqual(unpack(zipOf(files, { stored: true })).map((e) => e.name), files.map(([n]) => n));
   // 皮肤 in GB18030, no UTF-8 flag
-  const gb = await L.readSkinZip(zipOf([[Uint8Array.of(0xc6, 0xa4, 0xb7, 0xf4, 0x2e, 0x74, 0x78, 0x74), enc('x')]]), lim);
+  const gb = unpack(zipOf([[Uint8Array.of(0xc6, 0xa4, 0xb7, 0xf4, 0x2e, 0x74, 0x78, 0x74), enc('x')]]));
   assert.equal(gb[0].name, '皮肤.txt');
-  const backslash = await L.readSkinZip(zipOf([['a\\b.txt', enc('x')], ['a\\b.txt', enc('second')]]), lim);
+  const backslash = unpack(zipOf([['a\\b.txt', enc('x')], ['a\\b.txt', enc('second')]]));
   assert.deepEqual(backslash.map((e) => [e.name, e.bytes.length]), [['a/b.txt', 1]], 'the first of a name twice');
-  for (const bad of ['/etc/x', 'C:/x', 'a/../../x', 'a\u0001b']) await refused(L.readSkinZip(zipOf([[bad, enc('x')]]), lim), 'UNSAFE_NAME');
+  for (const bad of ['/etc/x', 'C:/x', 'a/../../x', 'a\u0001b']) await refused(unpacked(zipOf([[bad, enc('x')]])), 'UNSAFE_NAME');
   // a deflated file past the ratio: stopped as it inflates
-  await refused(L.readSkinZip(zipOf([['big.bin', new Uint8Array(8 << 20)]]), lim), 'UNPACKED_TOO_BIG');
-  await refused(L.readSkinZip(enc('Skin....'), lim), 'SOGOU_ENCRYPTED');
+  await refused(unpacked(zipOf([['big.bin', new Uint8Array(8 << 20)]])), 'UNPACKED_TOO_BIG');
   const { doc } = await openSkin('mac.zip');
   assert.equal(doc.xml, (await openSkin('sea.bds')).doc.xml, 'the Finder\'s files and the one folder taken off');
 });
@@ -285,29 +328,27 @@ test('a ZIP that is not a theme, or a broken .theme, is refused as before where 
 });
 
 test('entries whose sizes follow them are found in one pass: many of them and a long tail are quick', async () => {
-  const lim = E.skinFormat();
   // 80 files of 400 KB that do not deflate: each found where it ends, not after a scan to the file's end
   const files = Array.from({ length: 80 }, (_, i) => ['f' + i + '.bin', new Uint8Array(randomBytes(400 << 10))]);
   for (const descriptor of ['loose', true]) {
     const z = zipOf(files, { descriptor });
     const t0 = Date.now();
-    const got = await L.readSkinZip(z, lim);
+    const got = unpack(z);
     assert.deepEqual(got.map((e) => e.name), files.map(([n]) => n), String(descriptor));
     assert.ok(Date.now() - t0 < 1500, descriptor + ': ' + (Date.now() - t0) + ' ms');
   }
-  // one with no descriptor anywhere: one scan to the end, then refused
+  // one with no descriptor anywhere: read by its stream after one scan to the end
   const lost = zipOf([['a.txt', enc('x')]], { descriptor: true }).subarray(0, -16);
   const t0 = Date.now();
-  await refused(L.readSkinZip(cat(lost, new Uint8Array(16 << 20)), lim), 'NOT_ZIP');
+  assert.deepEqual(unpack(cat(lost, new Uint8Array(16 << 20))).map((e) => [e.name, e.bytes.length]), [['a.txt', 1]]);
   assert.ok(Date.now() - t0 < 1500);
 });
 
 test("bytes after a deflated stream's end are let be, as the app's Inflater does", async () => {
-  const lim = E.skinFormat();
   const junk = enc('padding after the stream');
   const files = Object.entries(baidu());
   for (const opts of [{}, { descriptor: true }]) {
-    const got = await L.readSkinZip(zipOf(files, { ...opts, junk }), lim);
+    const got = unpack(zipOf(files, { ...opts, junk }));
     assert.deepEqual(got.map((e) => [e.name, e.bytes.length]), files.map(([n, b]) => [n, b.length]), JSON.stringify(opts));
   }
   const payload = sogouPayload(Object.entries(sogou()));

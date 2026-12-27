@@ -1722,7 +1722,7 @@
 - **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。防解包的百度皮肤（内容没加密，只是 zip 的标记改乱了）和真加密的 zip 由 Rust 测试现做。
 - **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。
 - **预期**：加密的：iOS 提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，鸿蒙提示「这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。防解包的百度皮肤照常导入；里面有文件真加密了的，提示「皮肤里有加密或用读不了的方式压缩的文件」。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
-- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）；防解包的和真加密的 zip：`a_skin_spoiled_against_unpacking_is_read`、`an_encrypted_entry_is_still_refused`。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
+- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）；防解包的和真加密的 zip：`youmo-skin-zip` 的 `a_skin_spoiled_against_unpacking_is_read`、`an_encrypted_entry_is_still_refused`。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
 
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
 - **前提**：B0，鸿蒙。
@@ -2696,3 +2696,9 @@
 - **操作**：选它导入，还没出确认框就返回上一页；再进主题页。
 - **预期**：不弹确认框，主题列表不变，没有留下文件；马上能再导入别的。离开主题页不影响从别的 App 打开的主题文件。鸿蒙：确认框开着时从别的 App 再打开一个主题文件，先前那个不留文件。
 - **JVM**：Rust `youmo-themes` 的 `a_skin_let_go_stops_and_leaves_nothing`；页面那一半手工。
+
+### ST-735 [P2] 网页：皮肤转换页
+- **前提**：手机和电脑的浏览器各一；一个百度或搜狗手机版皮肤，一个有深色的更好；一个不能转的（`.cskin` 或随便一个文件）。
+- **操作**：打开 https://sraw.github.io/youmo-ime/theme-maker/convert/ （也从制作页 **新建** 里的 **皮肤转换** 点过去），点 **选择皮肤文件** 选皮肤，电脑上再拖一个进页面；勾、不勾 **带上皮肤的键位** 各点一次 **下载 .theme**，导入 App；点 **去制作页接着改**；再回来选不能转的那个。手机上左右划一划。
+- **预期**：选文件时皮肤不是灰的。选了马上显示「正在转换……」，然后是名字、26 键和九键的预览（皮肤有深色的，浅色、深色都有）和没转过来的部分；带键位的才有勾选框，默认不勾，勾上预览换成皮肤的键位。下载的主题能导入，样子和预览一样，勾了的才带键位。制作页里直接是这个皮肤，不用再选文件；制作页有草稿时先问要不要恢复。后选的换掉先选的。不能转的说明原因，和制作页的话一样。360 宽的手机上没有左右滚动。
+- **浏览器**：`node web/theme-maker/test/convert-smoke.mjs`（360、1280 宽，浅色、深色）；手机上选文件、导入 App 手工看。

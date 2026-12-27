@@ -337,6 +337,36 @@ preset_color_schemes:
     - {night/key_back_color: 0x111111}
 `;
 
+/** What tools do to a skin's ZIP against unpacking, by name: each leaves the files themselves plain, and [zipOf]'s all found. */
+export const SPOILS = {
+  'every file marked as encrypted': (z) => z.files((local, record) => { z.or16(local + 6, 1); z.or16(record + 8, 1); }),
+  'marked as encrypted in the directory alone': (z) => z.files((local, record) => z.or16(record + 8, 1)),
+  'marked as encrypted before the data alone': (z) => z.files((local) => z.or16(local + 6, 1)),
+  'the sizes said to follow the data, and not there': (z) => z.files((local, record) => { z.or16(local + 6, 8); z.or16(record + 8, 8); }),
+  "the directory's sizes and places not told": (z) => z.files((local, record) => { for (const at of [20, 24, 42]) z.put32(record + at, 0xffffffff); }),
+  'the end counting no files': (z) => { z.put32(z.end + 8, 0); },
+  'the end counting too many': (z) => { z.put32(z.end + 8, 0xffffffff); },
+  "the directory's length wrong": (z) => { z.put32(z.end + 12, 7); },
+  "the directory's place past the file": (z) => { z.put32(z.end + 16, 0xffffffff); },
+  'the first file left out of the directory': (z) => { z.put32(z.end + 16, z.records[1]); },
+};
+
+/** [zip], [zipOf]'s, with one of [SPOILS] or an act like them done to it. */
+export function spoiled(zip, act) {
+  const out = zip.slice();
+  const v = new DataView(out.buffer);
+  const end = out.length - 22;
+  const records = [];
+  for (let p = v.getUint32(end + 16, true); p < end; p += 46 + v.getUint16(p + 28, true)) records.push(p);
+  act({
+    end, records, bytes: out,
+    or16: (at, bits) => v.setUint16(at, v.getUint16(at, true) | bits, true),
+    put32: (at, n) => v.setUint32(at, n, true),
+    files: (each) => records.map((r) => [v.getUint32(r + 42, true), r, v.getUint32(r + 20, true), v.getUint16(r + 28, true)]).forEach((x) => each(...x)),
+  });
+  return out;
+}
+
 /** A Trime theme built on another by `__include` (TrimeFixtures.wave on base). */
 export const trime = () => ({ 'wave.trime.yaml': text(TRIME_WAVE), 'base.yaml': text(TRIME_BASE) });
 
