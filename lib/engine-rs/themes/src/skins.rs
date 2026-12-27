@@ -233,7 +233,9 @@ fn unzip(b: &[u8], budget: i64) -> R<Entries> {
     }
     // found from the end, whatever comes first (a self-extractor's code); a scan only if it begins as a ZIP
     let list = match central(b)? {
-        Some(l) => l,
+        Some((l, true)) => l,
+        // it leaves files out, but what it has is good
+        Some((l, false)) => scan(b, budget).unwrap_or(l),
         None if u32_(b, 0) == LOCAL => scan(b, budget)?,
         None => return fail(Reason::NotZip, ""),
     };
@@ -279,14 +281,13 @@ fn known(b: &[u8], data: usize, packed: Option<usize>, flags: u16, method: u16, 
     })
 }
 
-// none where there is none to read, or one whose entries' places are not known, or that leaves files out. The end's
-// count is not trusted
-fn central(b: &[u8]) -> R<Option<Vec<Packed>>> {
+// none where there is none to read, or one whose entries' places are not known. With whether it is all the file
+// has; the end's count is not trusted
+fn central(b: &[u8]) -> R<Option<(Vec<Packed>, bool)>> {
     let Some(last) = b.len().checked_sub(22) else { return Ok(None) };
     let Some(end) = (last.saturating_sub(0xFFFF)..=last).rev().find(|&i| u32_(b, i) == END) else { return Ok(None) };
     let (count, mut p) = (usize::from(u16_(b, end + 10)), u32_(b, end + 16) as usize);
     let mut out = Vec::new();
-    let from = p;
     let mut starts = HashSet::new();
     let mut read = 0;
     while p < end && u32_(b, p) == CENTRAL {
@@ -320,16 +321,15 @@ fn central(b: &[u8]) -> R<Option<Vec<Packed>>> {
         p = next;
     }
     let whole = p == end || out.len() == count || u32_(b, p) == END64;
-    // where the end is right about it, what it leaves out was deleted
-    let right = [u16_(b, end + 8), u16_(b, end + 10)].iter().all(|&n| usize::from(n) == out.len())
-        && u32_(b, end + 12) as usize == p.saturating_sub(from);
-    let whole = whole && (right || !leaves_out(b, &out, &starts, count));
-    Ok((whole && !out.is_empty()).then_some(out))
+    // where both counts are right, what it leaves out was deleted
+    let right = [8, 10].iter().all(|o| usize::from(u16_(b, end + o)) == out.len());
+    let all = right || !leaves_out(b, &out, &starts);
+    Ok((whole && !out.is_empty()).then_some((out, all)))
 }
 
 /// Whether the file has an entry that is none of `listed`, at `starts`: first of all, or after one of them.
-fn leaves_out(b: &[u8], listed: &[Packed], starts: &HashSet<usize>, count: usize) -> bool {
-    let first = if u32_(b, 0) == LOCAL { !starts.contains(&0) } else { count > listed.len() };
+fn leaves_out(b: &[u8], listed: &[Packed], starts: &HashSet<usize>) -> bool {
+    let first = u32_(b, 0) == LOCAL && !starts.contains(&0);
     let next = |e: &Packed| past_descriptor(b, e.data + e.packed, e.flags & DESCRIPTOR != 0);
     first || listed.iter().filter_map(next).any(|p| u32_(b, p) == LOCAL && !starts.contains(&p))
 }
@@ -891,6 +891,33 @@ mod tests {
             reads(&both(&o, false, None), "plain");
             let b = both(&Odd { encrypted: true, ..o }, false, None);
             assert_eq!(reason(entries(&b, "x.bds")), Reason::Encrypted);
+        }
+    }
+
+    /// [reads]' files behind an entry `old` that the directory no longer has; the end record's counts and length `end`.
+    fn with_a_deleted(old: (&str, &[u8], Odd), end: (u16, u16, u32)) -> Vec<u8> {
+        let o = Odd::default();
+        let len = 46 + old.0.len();
+        let mut b = odd(&[old, ("port/a.ini", TEXT, o.clone()), ("b.png", &[9; 300], o)], Some(end));
+        let dir = b.windows(4).position(|w| w == CENTRAL.to_le_bytes()).unwrap();
+        b.drain(dir..dir + len);
+        b
+    }
+
+    #[test]
+    fn a_deleted_file_does_not_come_back_for_a_wrong_length() {
+        for len in [0, 7, u32::MAX] {
+            reads(&with_a_deleted(("b.png", b"old", Odd::default()), (2, 2, len)), "a file of a name still there");
+            reads(&with_a_deleted(("gone", b"old", Odd::default()), (2, 2, len)), "a file of a name of its own");
+        }
+    }
+
+    #[test]
+    fn a_directory_is_kept_where_the_scan_fails() {
+        // stored and streamed: nothing before the data tells where it ends
+        let old = Odd { stored: true, flagged: true, streamed: true, descriptor: Some(true), ..Odd::default() };
+        for end in [(2, 2, 7), (0, 0, 0), (1, 2, 107), (0xFFFF, 0xFFFF, 107)] {
+            reads(&with_a_deleted(("gone", b"old", old.clone()), end), &format!("{end:?}"));
         }
     }
 }
