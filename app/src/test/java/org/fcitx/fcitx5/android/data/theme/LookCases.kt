@@ -76,7 +76,7 @@ object LookCases {
                 plain.replace("\"3.0\"", "3.0"), singles(400), singles(401),
                 keyed("qwerty/\\ud800", "qwerty/\\ud801"), keyed("qwerty/\\ud800", "qwerty/\\ud801", "qwerty/\\ud800"),
                 plain.replace(",", " ,\r\n\t").replace(":", " : "),
-            ) + limits() + loose(old) + shared()
+            ) + limits() + loose(old) + shared() + unknown()
     }
 
     /** Too long for the repo: a name whose length in 3.0 hangs on how it is escaped there. */
@@ -91,6 +91,19 @@ object LookCases {
         "pxPerDp" to 1..8, "vLand" to 0..24, "radiusDp" to 0..24, "borderDp" to 0..3, "shadowDp" to 0..3,
         "keyScale" to 85..130, "blurDp" to 0..25, "brightness" to 0..100,
     )
+
+    /** A name 3.0 has not, or something else than its list or object, in each place that says so in words of its own. */
+    private fun unknown(): List<String> {
+        val image = KindStyle(KeyFill.Image(NineSlice("k.png", Insets(1, 2, 3, 4), 1)), KeyPressed.Darken)
+        val look = LookDefaults.look(colours)
+        val text = ThemeLookWriter.write(ThemeLookFile("words", true, look.copy(keys = look.keys.copy(letter = image))))
+        fun typed(owner: String) = Regex("(\"$owner\":\\{\"type\":)\"[^\"]*\"").replaceFirst(text, "$1\"x\\\\\"y\"")
+        return listOf("base", "bar", "fill", "pressed").map(::typed) + listOf(
+            put(text, "press", "\"x\""), text.replace(NO_KEYS, "\"overrides\":[]"),
+            text.replace(NO_KEYS, "\"overrides\":{\"qwerty/q\":${HIDDEN.replace("hide", "x")}}"),
+            text.replace("[1,2,3,4]", "{}"), text.replace("[1,2,3,4]", "[1,2,3]"), text.replace("[1,2,3,4]", "[1,2,3,-1]"),
+        ).onEach { require(it != text) }
+    }
 
     /** Every number at its least and at its most, then each alone one past either end. */
     private fun limits(): List<String> {

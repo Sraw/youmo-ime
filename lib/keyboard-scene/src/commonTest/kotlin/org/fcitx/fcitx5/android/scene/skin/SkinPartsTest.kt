@@ -172,6 +172,18 @@ class SkinPartsTest {
         assertNull(SkinSound.aiffToWav("FORMxxxxWAVE".encodeToByteArray()))
     }
 
+    // AIFF's 8-bit is signed, WAV's unsigned; a theme's is 16-bit
+    @Test
+    fun eightBitSamplesAreMovedExactly() {
+        val signed = listOf(-128, -127, -1, 0, 1, 126, 127)
+        val aiff = aiff("AIFF", "NONE", 8, signed.size, 22050)
+        signed.forEachIndexed { i, v -> aiff[aiff.size - signed.size + i] = v.toByte() }
+        val w = assertNotNull(SkinSound.aiffToWav(aiff))
+        assertEquals(listOf(0, 1, 127, 128, 129, 254, 255), w.takeLast(signed.size).map { it.toInt() and 0xFF })
+        val out = assertNotNull(SkinSound.fitWav(w)).takeLast(2 * signed.size).map { it.toInt() and 0xFF }
+        assertEquals(listOf(0, 0x80, 0, 0x81, 0, 0xFF, 0, 0, 0, 1, 0, 0x7E, 0, 0x7F), out)
+    }
+
     @Test
     fun soundsFuzzed() {
         val rnd = Random(7)

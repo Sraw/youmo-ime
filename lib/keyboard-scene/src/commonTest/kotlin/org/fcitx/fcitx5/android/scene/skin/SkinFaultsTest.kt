@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.scene.skin.XunfeiFixtures.store
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -49,6 +50,22 @@ class SkinFaultsTest {
         assertEquals("50%", floris("rounded-corner(50%, 50%, 50%, 50%)").also { read(it) }.keyRadius())
         val ten = floris("rounded-corner(10%, 10%, 10%, 10%)").also { read(it) }.keyRadius().removeSuffix("dp").toDouble()
         assertEquals(BaiduNames.ROW_DP / 10, ten, 0.1)
+    }
+
+    // a colour named by another, twelve times over: one more is none
+    @Test
+    fun aColourIsFollowedThroughTwelveNames() {
+        fun named(hops: Int) = convert(
+            linkedMapOf(
+                "a.trime.yaml" to text(
+                    "name: A\nstyle:\n  color_scheme: a\npreset_color_schemes:\n  a:\n    name: A\n    back_color: 0xEEEEEE\n" +
+                        "    key_back_color: 0xFFFFFF\n    key_text_color: c1\n" +
+                        (1 until hops).joinToString("") { "    c$it: c${it + 1}\n" } + "    c$hops: 0x0A5511\n",
+                ),
+            ),
+        ).themeXml
+        assertContains(named(12), "#0a5511")
+        assertFalse("#0a5511" in named(13))
     }
 
     @Test

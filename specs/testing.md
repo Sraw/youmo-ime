@@ -746,7 +746,7 @@ are read by Kotlin's platform and handed over, so both have the same pixels; a q
   written again); the corpus's skins, their texts, names and bytes spoiled (theme.xml, files, layouts, warnings, refusals);
   Sogou's sealed ones, sealed by the test with the app's key and spoiled at every step.
 - `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
-  `-Psameness.count=3000` for more, before a change of either code is merged.
+  `-Psameness.count=3000` is the proof (some 20 minutes with real skins): run it before a change of either code is merged.
 - `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference
   is told by the case's number only.
 - Where they differ, the cases and both answers stay in `lib/engine-binding/build/sameness/<name>/`; `<name>.txt` beside it
