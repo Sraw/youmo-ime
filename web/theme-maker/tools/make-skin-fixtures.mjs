@@ -1,5 +1,5 @@
-// Skins made here for the web import's tests (no third party's skin is in the repository), as the engine's own
-// SkinFixtures make them: a Baidu .bds, a Sogou phone skin plain and in its container (sealed with the published key),
+// Skins made here for the web import's tests (no third party's skin is in the repository):
+// a Baidu .bds, a Sogou phone skin plain and in its container (sealed with the published key),
 // an iFlytek shop .it, a Trime theme with an __include, a ZIP from macOS's Finder, a 仓 .cskin; PNGs real ones.
 // Run: node web/theme-maker/tools/make-skin-fixtures.mjs <dir>, or import it.
 import { createCipheriv } from 'node:crypto';
@@ -192,7 +192,7 @@ export function sogouSeal(payload, stated = payload.length, zlib = deflateSync(p
 const text = enc;
 const L = (s) => Object.entries(s);
 
-/** A Baidu skin as SkinFixtures.baidu makes it: a 1080-wide panel, an atlas of key faces, letters on three rows, a sound. */
+/** A Baidu skin: a 1080-wide panel, an atlas of key faces, letters on three rows, a sound. */
 export function baidu(root = '') {
   const f = {};
   f['Info.txt'] = text('[Info]\nName=Sea Breeze\nAuthor=Ann\nVersion=1\n');
@@ -226,7 +226,7 @@ export function baidu(root = '') {
   return f;
 }
 
-/** A Sogou phone skin as SkinFixtures.sogou makes it: two periods (day, night), key classes, a letter of its own. */
+/** A Sogou phone skin with two periods (day, night), key classes, a letter of its own. */
 export function sogou() {
   const f = {};
   f['phoneTheme.ini'] = text('[General]\nskin_name=Warm Orange\nskin_author=Bo\nskin_version=1\n');
@@ -256,7 +256,7 @@ export function sogou() {
 // text as iFlytek's shop writes it: \r\n, UTF-8 with a byte-order mark
 const utf8 = (s) => cat(Uint8Array.of(0xef, 0xbb, 0xbf), enc(s.replace(/\n/g, '\r\n')));
 
-/** An iFlytek shop skin as XunfeiFixtures.store makes it: one folder, theme_info.ini, a folder per size. */
+/** An iFlytek shop skin: one folder, theme_info.ini, a folder per size. */
 export function xunfei(top = 'chunri01/') {
   const f = {};
   f[top + 'theme_info.ini'] = utf8('#测试用\n[THEME_INFO]\nPLATFORM=android\nNAME=春日\nAUTHOR=测试\nVERSION=1.0\nPREVIEW=Image_Shot\nRESOLUTION=960x480,1440x720\n');
@@ -287,7 +287,7 @@ export function xunfei(top = 'chunri01/') {
   return f;
 }
 
-// a 26-key keyboard as Trime themes write one (TrimeFixtures)
+// a 26-key keyboard as Trime themes write one
 const TRIME_KEYS = [
   ...[...'qwertyuiop'].map((c) => `{click: ${c}}`), '{width: 5}', ...[...'asdfghjkl'].map((c) => `{click: ${c}}`), '{width: 5}',
   '{click: Shift_L, width: 15}', ...[...'zxcvbnm'].map((c) => `{click: ${c}}`), '{click: BS, width: 15}', '{click: Keyboard_symbols, width: 12}',
@@ -367,7 +367,7 @@ export function spoiled(zip, act) {
   return out;
 }
 
-/** A Trime theme built on another by `__include` (TrimeFixtures.wave on base). */
+/** A Trime theme built on another by `__include`. */
 export const trime = () => ({ 'wave.trime.yaml': text(TRIME_WAVE), 'base.yaml': text(TRIME_BASE) });
 
 /** Every fixture's file: `{name: bytes}`. */

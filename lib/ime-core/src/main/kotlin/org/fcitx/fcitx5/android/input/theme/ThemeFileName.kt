@@ -24,9 +24,6 @@ object ThemeFileName {
         return dot > 0 && name.substring(dot + 1).lowercase() in SKIN_EXTENSIONS
     }
 
-    /** A Trime theme's: read as text, not unpacked. */
-    fun isYaml(name: String?): Boolean = name != null && extension(name).let { it == "yaml" || it == "yml" }
-
     /** A skin's download, or a theme exported under the old name. */
     fun isZip(name: String?): Boolean = name != null && extension(name) == "zip"
 

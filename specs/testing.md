@@ -736,7 +736,7 @@ What holds the library to the app:
   holds, is tried by hand: `UAT_SKINS=<dir>` for ST-101 on a device.
 - A skin's conversion (`lib/engine-rs/scene/src/skin/`): skins of every format, and direct calls of `yaml`, `json`,
   `rime_compose` and `layout_writer`, are in `lib/keyboard-scene/src/commonTest/data/skin-corpus` with what comes of each.
-  `scene/tests/skin_corpus.rs` makes each again byte for byte (`PARITY_RECORD=1` writes them anew) (`SKIN_CASE=<stem>`, `SKIN_ALL=1`, `SKIN_DUMP=<dir>`) and
+  `scene/tests/skin_corpus.rs` makes each again byte for byte (`PARITY_RECORD=1` writes them anew, `SKIN_CASE=<stem>` makes one) and
   converts the corpus cut and flipped. What no conversion shows: `skin_refusals.rs` (why a skin is refused, the
   sealed container, limits), `skin_looks.rs` (looks made by hand, the pack's room), `skin_parts.rs` (the readers' own parts, 10⁵-key texts held to a time), `hostile_skins.rs`.
 - `node web/theme-maker/dev/serve.mjs` serves `dev/engine.html`, a preview of any board, theme,
@@ -805,9 +805,9 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
 - Lint: `scene/tests/built_in_layout_lint.rs` reads only the built-in `layouts/` (a theme's own layouts may keep the
   old attributes): no `swipe-up`/`alt` on a character key, no `<popup>`/`long-press`/`swipe-up` on a function key, no
   `mark="false"` but on the address keys, qwerty's `;` and `*` and 注音's two layouts (`zhuyin.xml`, `zhuyin-nine.xml`:
-  no room for a corner) (`markOffKept`), a `shortcut=` on every editable key that `KeyId.of` reads but the address keys,
+  no room for a corner) (`mark_off_kept`), a `shortcut=` on every editable key that `KeyId.of` reads but the address keys,
   `number-row.xml`, `emoji-search.xml`, the roles back/lock/reading/lookup, the keys search/emoji/emoticon/page-up/page-down,
-  the number pad's operator keys and qwerty's `;`/`*` (`unnamedKept`).
+  the number pad's operator keys and qwerty's `;`/`*` (`unnamed_kept`).
 
 ## Golden files from upstream fcitx
 

@@ -26,7 +26,7 @@ pub fn picture(b: &[u8]) -> Option<Pixels> {
     Some(Pixels::with(w, h, (0..size as usize).map(|i| be32(b, 8 + 4 * i)).collect()))
 }
 
-// the app's layouts and fragments, as SkinFixtures.appLayouts reads them
+// the app's layouts and fragments
 pub fn app_layouts() -> &'static Sources {
     thread_local! {
         static SOURCES: &'static Sources = {
@@ -169,7 +169,7 @@ pub fn case(stem: &str) -> (Entries, String) {
     (entries, file)
 }
 
-/// SkinFixtures.Platform: pictures in the corpus's own format, the app's layouts.
+/// Pictures in the corpus's own format, the app's layouts.
 pub struct Fixtures;
 
 impl SkinPlatform for Fixtures {

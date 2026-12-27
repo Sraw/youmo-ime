@@ -21,7 +21,7 @@ use youmo_scene::skin::{
 };
 use youmo_scene::theme::sound_file;
 
-// BaiduFixtures.Proto
+// protobuf as a .bda has it
 #[derive(Default)]
 struct Proto(Vec<u8>);
 
@@ -347,7 +347,7 @@ fn pixels() {
     assert_eq!(1, img.pixels(9, 9, 2, 2).width);
 }
 
-// SkinFixtures.wav: [ms] of 16-bit PCM at [rate], [channels]
+// [ms] of 16-bit PCM at [rate], [channels]
 fn wav(ms: i32, rate: i32, channels: i32) -> Vec<u8> {
     let n = (rate * ms / 1000 * channels) as usize;
     let mut out = vec![0u8; 44 + 2 * n];

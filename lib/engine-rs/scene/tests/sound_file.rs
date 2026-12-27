@@ -404,7 +404,7 @@ fn wav_chunks() {
 
 // ---- MP3
 
-// contract: what lame and ffmpeg write (SoundSamples), an Info frame among them
+// contract: what lame and ffmpeg write, an Info frame among them
 #[test]
 fn real_mp3s() {
     // lame's Info frame counted as a frame: its frame count is never taken

@@ -25,7 +25,7 @@ fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonTest/data/skin-corpus")
 }
 
-/// SkinFixtures.Platform: images in the test's own format (`IMG`, width, height, ARGB ints).
+/// Images in the test's own format (`IMG`, width, height, ARGB ints).
 struct Plain {
     max_pixels: i64,
     sealed: bool,
@@ -47,7 +47,7 @@ impl SkinPlatform for Plain {
         Some(self.sources)
     }
 
-    /// SogouFixtures.Sealed: the payload masked.
+    /// The payload masked.
     fn sogou_plain(&self, c: &[u8], max_bytes: i32) -> Result<Option<Vec<u8>>, SkinError> {
         if !self.sealed {
             return Ok(None);

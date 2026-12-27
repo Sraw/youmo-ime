@@ -284,7 +284,7 @@ fn a_shared_cascade_keeps_each_key_styles_and_forms_own_looks() {
     assert_eq!(key(&ks_scene(&t, None, &portrait()), "a").faces, key(&built(None, &portrait()), "a").faces);
 }
 
-// ------------------------------------------------------------------ Kotlin SkinFixtures: a Baidu and a Sogou skin
+// ------------------------------------------------------------------ a Baidu and a Sogou skin
 
 mod skin_fixtures {
     use std::path::Path;

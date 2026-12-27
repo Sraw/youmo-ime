@@ -96,6 +96,12 @@ fn bad_path_data_says_why() {
 }
 
 #[test]
+fn more_numbers_than_the_budget_are_too_many() {
+    assert_eq!(Read::TooMany, icon_path::parse("M0 0 1 1", 3));
+    assert!(matches!(icon_path::parse("M0 0 1 1", 4), Read::Ok { numbers: 4, .. }));
+}
+
+#[test]
 fn the_text_is_kotlins() {
     assert_eq!("M1 2 L0.5 1.0E-5 Z", icon_path::text(&[Move(1.0, 2.0), Line(0.5, 1e-5), Close]));
     for (v, s) in [

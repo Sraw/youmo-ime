@@ -24,7 +24,7 @@ const WHITE: i32 = -1;
 const GREY: i32 = 0xFF80_8080u32 as i32;
 const BLUE: i32 = 0xFF33_6699u32 as i32;
 
-/// SkinFixtures.source.
+/// A skin of looks made by hand.
 struct Made {
     light: SkinLook,
     dark: Option<SkinLook>,
