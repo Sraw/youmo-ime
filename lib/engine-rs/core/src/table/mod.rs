@@ -36,7 +36,7 @@ pub use coded_words::CodedWords;
 pub use dictionary::{CharSet, MAX_MATCHES, TableDictionary};
 pub use grouped::Grouping;
 pub use language::{OfWord, TableLanguage, TablePredictor, TableUser};
-pub use look_up::{Looked, PinyinLookUp};
+pub use look_up::{HandedBack, LookUpSession, Looked, PinyinLookUp};
 pub use merged::{Coded, Item, entry_item};
 pub use options::{SHORT, TableOptions};
 pub use roots::{KeyLabels, TableRoots};

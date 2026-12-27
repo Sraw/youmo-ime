@@ -33,6 +33,8 @@ mod files_door;
 #[cfg(feature = "binding")]
 mod floating_door;
 #[cfg(feature = "binding")]
+mod fun_door;
+#[cfg(feature = "binding")]
 mod fun_hints_door;
 mod guide_door;
 #[cfg(feature = "binding")]
@@ -61,6 +63,8 @@ mod opened_file_door;
 mod owner;
 mod pack_door;
 #[cfg(feature = "binding")]
+mod pages_door;
+#[cfg(feature = "binding")]
 mod panel_door;
 #[cfg(feature = "binding")]
 mod policy_door;
@@ -77,6 +81,8 @@ mod scheme_door;
 mod settings_door;
 #[cfg(feature = "binding")]
 mod swipe_door;
+#[cfg(feature = "binding")]
+mod swipe_page_door;
 mod text;
 #[cfg(feature = "binding")]
 mod touch_door;

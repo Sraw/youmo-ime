@@ -10,6 +10,7 @@ mod chaizi;
 mod common_word_book;
 mod common_words;
 mod custom_phrases;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod emoji;
 mod keyed_lines;

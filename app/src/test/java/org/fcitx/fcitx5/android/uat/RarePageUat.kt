@@ -160,6 +160,7 @@ abstract class RarePageUat {
     protected fun search(text: String) {
         views().filterIsInstance<EditText>().single().setText(text)
         idle()
+        until("the search") { !fragment().searching }
     }
 
     protected fun file() = RareCharsManager.load()

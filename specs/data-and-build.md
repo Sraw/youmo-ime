@@ -25,19 +25,10 @@ table, quick phrase tables, `charselectdata`) are in `app/src/main/host-assets/p
 tables fetch upstream fcitx5 442edbc9 and chinese-addons 0d3fd040 by `lib/ime-core/tools/upstream.sh`
 (GitHub tarballs, SHA-256 pinned, cached).
 
-`lib/keyboard-scene` is Kotlin Multiplatform, its JS tests run in node. Kotlin/JS downloads Node.js
-itself; the repository's repositories are set in `settings.gradle.kts` only (`FAIL_ON_PROJECT_REPOS`),
-so nodejs.org is declared there as an ivy repository for `org.nodejs:node` alone, the root build
-turns off the plugin's own repository (`downloadBaseUrl` null), and node's archives are in
-`gradle/verification-metadata.xml` (darwin and linux, arm64 and x64: add a platform's hash there to
-run the JS tests on it). npm, not yarn (`kotlin.js.yarn=false`), and its test packages (mocha and
-friends) are pinned with their integrity hashes by `kotlin-js-store/package-lock.json` (its
-packages are named by the JS target's `outputModuleName`, `youmo-engine`: renaming it means
-`./gradlew kotlinUpgradePackageLock`). The root build applies `base` because the Kotlin/JS plugin
-wants the root's `clean`. The JS target is also a library (`binaries.library()`, UMD, ES classes,
-whole-program output), the skin and 3.0 converters alone: `:lib:keyboard-scene:youmoEngine` puts it and the Rust
+`lib/keyboard-scene` is Kotlin Multiplatform with the JVM alone as its target; the repository's repositories are
+set in `settings.gradle.kts` only (`FAIL_ON_PROJECT_REPOS`). `:lib:keyboard-scene:youmoEngine` puts the Rust
 engine's wasm module (`cargoWebEngine`: `lib/engine-rs/ffi-web`, cargo's profile `web`, rustup's
-`wasm32-unknown-unknown`, which setup-build's `wasm` adds) in the theme maker's engine file,
+`wasm32-unknown-unknown`, which setup-build's `wasm` adds) and the page's three scripts in the theme maker's engine file,
 which is not committed: `web/theme-maker/tools/assemble.mjs --engine` puts it in the page where the
 page is built (the Pages workflow; the node tests, in memory), so CI builds it before them
 (specs/testing.md, the engine in the page).
@@ -192,6 +183,13 @@ The curated decisions: `add.tsv` (new words with readings), `reject.tsv` (never 
 `remove.tsv` (words of libime or of a code table that should not be there), `apart.tsv` (words the model is not to join), `together.tsv` (what of those was read and kept), `readings.tsv` (libime words read wrongly, and the right forms of removed ones it lacks),
 `misreadings.tsv`, `char-readings.tsv` (a character's readings removed, added or weighed, one at a time), `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words` with `latin-case.tsv` (which of its words are names). See `lexicon/README.md` for how a candidate is judged and how a
 batch is curated. A word in either list is never put before a curator again.
+
+The others are read as the engine's data is compiled, so a change is in the next `:app:packTextPack`. `add.tsv` reaches it only
+packed, as a `words-*` release. To try new words before one: pack them as `curated` in `engine-data.sh` does (over a
+release's `candidates.tsv`; a word not in it goes in too), put the file in `.gradle/engine-downloads/` under the path
+`WORDS` names, its SHA-256 in `WORDS`, and build; commit neither.
+A test-signed pack is taken by Android's debug builds and the iOS simulator; HarmonyOS's library, a debug build's too, takes
+one only when built with `YOUMO_OHOS_FEATURES=youmo-pack/test-key`, never given to users.
 
 ## Resource packs
 
@@ -466,7 +464,7 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
 | `unit_test.yml` | push, PR | eight jobs side by side, none waiting for another (setup in `.github/actions/setup-build`): `core` (`verifyCore`: `:lib:ime-core:check`, dict-tool tests, eval's UAT tests compiled, build-logic tests, detekt, the Rust engine's bindings' tests, `:lib:engine-binding:check`; Kover reports; sherpa-onnx's and Fun-ASR's host tests; rustfmt, clippy, HarmonyOS's binding linted; the Python tools' tests), `rust` (`cargo test` over `lib/engine-rs`, the longest of what `core` was), `web` (`verifyScene`: `:lib:keyboard-scene:check`, the makers' engine; then the web makers' node and browser tests) and `app`, a matrix of SDK 35 in two shards (`:app:testDebugUnitTest -PtestShard=1/2` and `2/2`, the second with lint and the Play build compiled, `verifyPlay`; one Gradle and Robolectric cache, which the second saves; no app coverage, which is `:app:koverLogDebug`'s locally) and SDK 29 (each `-PskipExhaustive`, two test JVMs at once), test failures annotated (the setup's `rust: host` gives every job that builds the binding for the runner `rust-toolchain.toml`'s Rust and a cargo cache of its own, `rust: android` adds the Android targets and cargo-ndk for the jobs that make an APK); and `uat` (`:lib:ime-eval:uatTest`: the UAT cases on the engine with the app's data, its results uploaded as `unit-test-report-uat`); and `rust-arm64` (ubuntu-24.04-arm: clippy over the workspace as aarch64 compiles it, the kernel's and the binding's tests, failing on a runner without SDOT rather than leaving it untested) |
 | `key_marks.yml` | push, PR changing the keys' marks or drawing (its `paths`, the Rust scene's sources, its binding and lib/keyboard-scene's commonMain among them: yield rules, scene layout); Tue 03:37; on demand | `KeyMarksEverywhereUatTest` alone at SDK 35 and 29, which the app jobs above leave out (half their time) |
 | `pull_request.yml` | PR | `assembleRelease` and `packTextPack` on Ubuntu (the APK unsigned, the packs with the test key; the Rust engine's .so built by cargo-ndk), and the Play build's Kotlin compiled (`verifyPlay`) |
-| `dependency_audit.yml` | Wed 05:23; on demand | `cargo audit` on both Cargo.lock files: a crate with a published vulnerability fails it; Gradle's and npm's libraries, onnxruntime and llama.cpp are not covered |
+| `dependency_audit.yml` | Wed 05:23; on demand | `cargo audit` on both Cargo.lock files: a crate with a published vulnerability fails it; Gradle's libraries, onnxruntime and llama.cpp are not covered |
 | `engine_downloads.yml` | push to main changing `EngineDataPlugin.kt`, `VoiceDataPlugin.kt` (the APK's VAD, in `downloadEngineData` and the engine cache), `HandwritingDataPlugin.kt`, `lib/handwriting/build.gradle.kts` or the workflow; Mon/Thu 04:41; on demand | the engine data's download tasks alone (the handwriting models and onnxruntime too, a cache of their own), saving the `engine-downloads-*` cache a new pull request's build reads |
 | `emulator_test.yml` | weekly, and PRs labelled `emulator` | instrumented tests (`HostTest`, `SoftKeyboardTest` …) on API 35 and API 29 (minSdk) emulators, the text pack (`:app:packTextPack`) imported first through `PackImportProvider`; then `VoiceEngineTest` on a fresh emulator with the last release's basic voice pack alone (`app/packs-released.json`, cached by its SHA-256). `VoicePolisherTest` stays local for now (it could join that run), and a voice pack not yet released, which CI cannot build (`youmo.voiceModelDir`), is tested locally only |
 | `swift_replay.yml` | PR changing the Swift binding or the replay; push to main changing anything the replay reads | youmo-replay's cases through the Swift binding on macOS (`ios/tools/replay.sh`); neither the app nor its keyboard is compiled |

@@ -36,6 +36,9 @@ memmap2 = "0.9"
 self_cell = "1.3"
 jni-sys = { version = "0.4", optional = true }
 
+[dev-dependencies]
+youmo-engine = { path = "../core", features = ["golden"] }
+
 [lints.rust]
 # mapping the app's files and the thread-bound door; the core stays without
 unsafe_code = "allow"

@@ -11,8 +11,17 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import org.fcitx.fcitx5.android.scene.look.Crop
+import org.fcitx.fcitx5.android.scene.look.Insets
+import org.fcitx.fcitx5.android.scene.look.KeyFill
+import org.fcitx.fcitx5.android.scene.look.KeyLabel
+import org.fcitx.fcitx5.android.scene.look.KeyOverride
+import org.fcitx.fcitx5.android.scene.look.KeyPressed
+import org.fcitx.fcitx5.android.scene.look.KindStyle
 import org.fcitx.fcitx5.android.scene.look.LookDefaults
+import org.fcitx.fcitx5.android.scene.look.NineSlice
 import org.fcitx.fcitx5.android.scene.look.Palette
+import org.fcitx.fcitx5.android.scene.look.Picture
 import org.fcitx.fcitx5.android.scene.look.RandomLooks.escapedHalves
 import org.fcitx.fcitx5.android.scene.look.RandomLooks.files
 import org.fcitx.fcitx5.android.scene.look.RandomLooks.keys
@@ -67,10 +76,74 @@ object LookCases {
                 plain.replace("\"3.0\"", "3.0"), singles(400), singles(401),
                 keyed("qwerty/\\ud800", "qwerty/\\ud801"), keyed("qwerty/\\ud800", "qwerty/\\ud801", "qwerty/\\ud800"),
                 plain.replace(",", " ,\r\n\t").replace(":", " : "),
-            )
+            ) + limits() + loose(old) + shared() + unknown()
     }
 
-    private fun named(text: String, name: String) = text.replace(Regex("\"name\":\"[^\"]*\""), "\"name\":\"$name\"")
+    /** Too long for the repo: a name whose length in 3.0 hangs on how it is escaped there. */
+    fun long(): String = named(older(Random(1), "2.1"), "\\n".repeat(170_000))
+
+    private fun put(text: String, member: String, value: Any) =
+        Regex("\"$member\":(\"[^\"]*\"|[^,}]*)").replaceFirst(text, Regex.escapeReplacement("\"$member\":$value"))
+
+    private fun named(text: String, name: String) = put(text, "name", "\"$name\"")
+
+    private val ranges = mapOf(
+        "pxPerDp" to 1..8, "vLand" to 0..24, "radiusDp" to 0..24, "borderDp" to 0..3, "shadowDp" to 0..3,
+        "keyScale" to 85..130, "blurDp" to 0..25, "brightness" to 0..100,
+    )
+
+    /** A name 3.0 has not, or something else than its list or object, in each place that says so in words of its own. */
+    private fun unknown(): List<String> {
+        val image = KindStyle(KeyFill.Image(NineSlice("k.png", Insets(1, 2, 3, 4), 1)), KeyPressed.Darken)
+        val look = LookDefaults.look(colours)
+        val text = ThemeLookWriter.write(ThemeLookFile("words", true, look.copy(keys = look.keys.copy(letter = image))))
+        fun typed(owner: String) = Regex("(\"$owner\":\\{\"type\":)\"[^\"]*\"").replaceFirst(text, "$1\"x\\\\\"y\"")
+        return listOf("base", "bar", "fill", "pressed").map(::typed) + listOf(
+            put(text, "press", "\"x\""), text.replace(NO_KEYS, "\"overrides\":[]"),
+            text.replace(NO_KEYS, "\"overrides\":{\"qwerty/q\":${HIDDEN.replace("hide", "x")}}"),
+            text.replace("[1,2,3,4]", "{}"), text.replace("[1,2,3,4]", "[1,2,3]"), text.replace("[1,2,3,4]", "[1,2,3,-1]"),
+        ).onEach { require(it != text) }
+    }
+
+    /** Every number at its least and at its most, then each alone one past either end. */
+    private fun limits(): List<String> {
+        val look = LookDefaults.look(colours, Picture("s.png", Crop("c.png", null, 0), null, 1, 1))
+        val image = KindStyle(KeyFill.Image(NineSlice("k.png", Insets(1, 2, 3, 4), 1)), KeyPressed.Darken)
+        val text = ThemeLookWriter.write(ThemeLookFile("ends", true, look.copy(keys = look.keys.copy(letter = image))))
+        val least = ranges.entries.fold(text) { t, (name, range) -> put(t, name, range.first) }
+        val most = ranges.entries.fold(text) { t, (name, range) -> put(t, name, range.last) }
+        return listOf(least, most) +
+            ranges.flatMap { (name, range) -> listOf(put(least, name, range.first - 1), put(most, name, range.last + 1)) }
+    }
+
+    /** What kotlinx takes in a file before 3.0 and a stricter reader would not. */
+    private fun loose(old: String): List<String> {
+        val taken = mapOf(
+            "isDark" to "\"fal\u017fe\"", "name" to "\"\\b\\t\\n\\f\\r\\/\"", "keyTextColor" to "\" 5\"",
+            "altKeyTextColor" to "\"50e0-1\"", "accentKeyTextColor" to "\"5e-+1\"", "barColor" to "\"0e1-1\"",
+        )
+        return listOf(taken.entries.fold(old) { t, (name, value) -> put(t, name, value) }, put(old, "keyTextColor", "\"5e1-1\""))
+    }
+
+    /**
+     * Files of one name, by an extension of 10 units and of 11 and past the length kept; labels hid under a pressed
+     * colour, over images, as Enter and its like hide theirs over nothing else.
+     */
+    private fun shared(): List<String> {
+        val long = "n".repeat(130)
+        val paths = listOf("a.nineabcde", "a.tenletters", "${long}1.png", "${long}2.png", "${long}1", "${long}2")
+        val look = LookDefaults.look(colours)
+        val images = paths.flatMap { listOf("x/$it", "y/$it") }.withIndex().associate { (i, path) ->
+            "qwerty/$i" to KeyOverride(KeyFill.Image(NineSlice(path, Insets(0, 0, 0, 0), 1)), null, KeyLabel.Show)
+        }
+        val image = KeyFill.Image(NineSlice("k.png", Insets(0, 0, 0, 0), 1))
+        val hidden = listOf("*/enter", "*/space", "*/backspace").associateWith { KeyOverride(image, null, KeyLabel.Hide) }
+        val lit = KindStyle(KeyFill.Color, KeyPressed.Color(5))
+        return listOf(
+            look.keys.copy(overrides = images), look.keys.copy(space = lit, overrides = hidden),
+            look.keys.copy(enter = lit, overrides = hidden),
+        ).map { ThemeLookWriter.write(ThemeLookFile("shared", false, look.copy(keys = it))) }
+    }
 
     fun random(count: Int): List<String> = List(count) { i ->
         val r = Random(i)

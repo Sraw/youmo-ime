@@ -1307,6 +1307,7 @@ version = "0.1.0"
 dependencies = [
  "miniz_oxide",
  "serde_json",
+ "youmo-engine",
  "youmo-golden",
 ]
 
@@ -1390,6 +1391,8 @@ name = "youmo-engine-web"
 version = "0.1.0"
 dependencies = [
  "youmo-scene",
+ "youmo-skin-zip",
+ "youmo-zip",
 ]
 
 [[package]]
@@ -1490,6 +1493,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-skin-zip"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide",
+ "youmo-scene",
+ "youmo-zip",
+]
+
+[[package]]
 name = "youmo-themes"
 version = "0.1.0"
 dependencies = [
@@ -1499,6 +1511,7 @@ dependencies = [
  "youmo-engine",
  "youmo-golden",
  "youmo-scene",
+ "youmo-skin-zip",
  "youmo-zip",
 ]
 

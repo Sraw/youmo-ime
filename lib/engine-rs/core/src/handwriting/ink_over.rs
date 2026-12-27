@@ -4,7 +4,7 @@
 use super::session::{HandwritingSession, NO_PIECE};
 use crate::learn::Commit;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offers, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, Context, Offers, Session, Snapshot, Why};
 use crate::text::{Text, code_point_count, offset_by_code_points, take_last};
 
 // far more than anyone types at once; the loop also ends where a pick changes nothing
@@ -496,10 +496,6 @@ impl<S: Session> Session for InkOver<'_, S> {
         if let Some(h) = self.made.as_mut() {
             lent(&mut self.lend, h, |h| h.rank_after(before));
         }
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        self.session.hand_back()
     }
 }
 

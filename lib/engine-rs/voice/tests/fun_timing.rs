@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The enhanced voice's timing rules, as ime-core's FunCalibrationTest, FunIntervalTest, FunReleaseTest, FunHeatTest
-//! and FunCoresTest hold them.
+//! The enhanced voice's timing rules.
 
 use youmo_voice::fun::config::FunConfig;
 use youmo_voice::fun::timing::*;

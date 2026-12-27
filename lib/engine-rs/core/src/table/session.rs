@@ -4,7 +4,7 @@
 use super::dictionary::TableDictionary;
 use super::grouped::{Search, Taps};
 use super::language::TableLanguage;
-use super::look_up::{Looked, PinyinLookUp};
+use super::look_up::{LookUpSession, Looked, PinyinLookUp};
 use super::merged::Item;
 use super::options::TableOptions;
 use super::ranking::{Env, Ranking};
@@ -20,8 +20,8 @@ use crate::phrase::{EmojiCandidates, Now, PhraseBook};
 use crate::pinyin::{KEY_DP, Touch, syllables};
 use crate::reading::WordReading;
 use crate::session::field_journal::Record;
-use crate::session::predictions::Parts;
-use crate::session::predictions::Predictions;
+use crate::session::predictions::{Gone, Parts, Predictions};
+use crate::session::space_picks::SpacePicks;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
 use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
@@ -37,15 +37,13 @@ use std::sync::Arc;
 
 /// A space this soon after a self-commit is swallowed (ms).
 const SPACE_TAKEN_MS: i64 = 1000;
-/// Predictions shown less than this: a space is a space (ms).
-const SPACE_PICK_AFTER_MS: i64 = 300;
 
 /// What a [TableSession] is made of beyond its table (`TableSession`'s constructor): the pinyin session its lookup
 /// reads with, the remembered and shared words, the language, the clock, the custom phrases, whether 拼 is on (the
 /// engine's, kept across sessions), and what reading a tap as a neighbour key costs.
 pub struct TableParts<'d> {
     pub options: TableOptions,
-    pub pinyin: Option<Box<dyn Session + 'd>>,
+    pub pinyin: Option<Box<dyn LookUpSession + 'd>>,
     /// The table's, shared by its sessions.
     pub saved: Rc<SavedPhrases<'d>>,
     pub shared: Rc<dyn SharedWords + 'd>,
@@ -92,14 +90,11 @@ pub struct TableSession<'d> {
     predictor_after: Text,
     journal: FieldJournal,
     words: TableRun,
-    // the words of the sentence this action put in, each with the word before it
-    pub(super) put_in: Vec<(Text, Text)>,
     // the last word before worked out, and what of
     word_before: Option<WordBefore>,
     // the commit this action's text was learned as
     written_by: Option<i64>,
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     pub(super) ranked: Ranks,
     self_emoji: Vec<Text>,
     self_committed: Text,
@@ -143,6 +138,7 @@ impl<'d> TableSession<'d> {
         let labels = p.options.selection_keys.clone();
         let letters = p.options.grouping.as_ref().map(|g| g.letters.clone());
         let journal = FieldJournal::default();
+        let space = SpacePicks::new(p.options.space_picks_prediction);
         TableSession {
             table,
             pager: Pager::new(p.options.page_size as i32),
@@ -171,11 +167,9 @@ impl<'d> TableSession<'d> {
             predictor_after: Text::new(),
             journal,
             words: TableRun::default(),
-            put_in: Vec::new(),
             word_before: None,
             written_by: None,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             ranked: Ranks::new(),
             self_emoji: Vec::new(),
             self_committed: Text::new(),
@@ -386,25 +380,15 @@ impl TableLanguageView<'_, '_> {
 // the words of runs typed a character at a time, and the emoji after a self-commit
 impl<'d> TableSession<'d> {
     // the run [action] went on or ended, learned from as it ends; [prev]: the word before [action]
-    fn ran(&mut self, action: &Action, s: Snapshot, verified: bool, prev: Text) -> Snapshot {
-        let composing = !self.input_empty();
+    fn ran(&mut self, action: &Action, s: &Snapshot, verified: bool, prev: Text) {
+        // typed whole at a commit, words need no cutting out: [new_word](Self::new_word)
+        if self.options.sentence {
+            return;
+        }
         let by = self.written_by;
-        let words = std::mem::take(&mut self.put_in);
-        if words.is_empty() {
-            self.words.followed(action, &s, verified, composing, by, by.map(|_| prev).unwrap_or_default());
-            self.learn_runs();
-            return s;
-        }
-        let sentence: usize = words.iter().map(|w| w.0.len()).sum();
-        for (word, prev) in words {
-            self.words.word_committed(&word, by, prev);
-            self.learn_runs();
-        }
-        // a mark that put it in
-        let rest = Snapshot { commit: s.commit[sentence..].to_vec(), ..s.clone() };
-        self.words.followed(action, &rest, verified, composing, by, Text::new());
+        let composing = !self.input_empty();
+        self.words.followed(action, s, verified, composing, by, by.map(|_| prev).unwrap_or_default());
         self.learn_runs();
-        s
     }
 
     fn learn_runs(&mut self) {
@@ -442,9 +426,7 @@ impl<'d> TableSession<'d> {
             let word = chars[at.clone()].concat();
             let typed: Text = run[at.clone()].iter().flat_map(|c| c.0.iter().copied()).collect();
             let mine = h.mine_order(&word) >= 0;
-            // a word deleted stays in the record as such, the user's again or not
-            let deleted = h.buried(&word) && !mine && self.shared.added_at(&word).is_none();
-            if deleted || self.shared.blocked(&word) || self.shared.blocked(&typed) {
+            if self.unwanted(&word, &typed, mine) {
                 continue;
             }
             let by = run[at.clone()].iter().rev().find_map(|c| c.1);
@@ -452,13 +434,26 @@ impl<'d> TableSession<'d> {
         }
     }
 
+    // whether [word], [typed] so, was deleted or is blocked everywhere
+    pub(super) fn unwanted(&self, word: &[u16], typed: &[u16], mine: bool) -> bool {
+        // a word deleted stays in the record as such, the user's again or not
+        let deleted = self.habits().buried(word) && !mine && self.shared.added_at(word).is_none();
+        deleted || self.shared.blocked(word) || self.shared.blocked(typed)
+    }
+
+    // the code [typed] goes by as a word, and whether the table has it there
+    pub(super) fn coded(&self, typed: &[u16]) -> Option<(Text, bool)> {
+        let table = &*self.table;
+        let full = table.encode(typed).filter(|c| c.len() == table.max_length)?;
+        let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, typed));
+        Some((listed.unwrap_or(&full).to_vec(), listed.is_some()))
+    }
+
     // [word] as it is learned, [typed] as the table has it; [prev] the word before it, as a pick's; [by]: the commit
     // that wrote the word's end, deleted with which it is taken back
     fn learn_word(&mut self, word: &[u16], typed: &[u16], mine: bool, prev: &[u16], by: Option<i64>) {
+        let Some((code, listed)) = self.coded(typed) else { return };
         let table = &*self.table.clone();
-        let Some(full) = table.encode(typed).filter(|c| c.len() == table.max_length) else { return };
-        let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, typed));
-        let code = listed.unwrap_or(&full).to_vec();
         let kind = self.kind();
         let Some(l) = self.language.as_ref() else { return };
         // what was learned before is counted first: written over, it would have the whole state copied for it
@@ -467,11 +462,11 @@ impl<'d> TableSession<'d> {
             return;
         }
         // written otherwise simplified, it would be the user's under a code it is not typed by
-        if listed.is_none() && typed != word {
+        if !listed && typed != word {
             return;
         }
         let h = self.habits();
-        if listed.is_none() && !mine {
+        if !listed && !mine {
             if let Some(reading) = (l.pinyin)(word) {
                 h.make_mine_of_run(word, &reading, by);
             }
@@ -520,7 +515,11 @@ impl<'d> TableSession<'d> {
     fn pick_offered(&mut self, index: i32) -> Snapshot {
         let n = self.self_emoji.len() as i32;
         if index >= n {
-            let Some(text) = self.predicting(|p, parts, _| p.pick(parts, index - n)) else {
+            let Some(text) = self.predicting(|p, parts, _| {
+                let text = p.pick(parts, index - n)?;
+                p.predict(parts);
+                Some(text)
+            }) else {
                 return self.snapshot(Text::new(), true);
             };
             let (picked, learning) = (self.predictions.picked.clone(), self.learning);
@@ -550,58 +549,42 @@ impl<'d> TableSession<'d> {
 impl<'d> TableSession<'d> {
     // a space now takes the first prediction, unless it follows a self-commit or a space that took one
     fn space_takes(&self) -> bool {
-        self.options.space_picks_prediction
+        self.space.open()
             && self.input_empty()
             && !self.looking_up()
             && !self.predictions.offered.is_empty()
-            && !self.space_picked
             && self.committed_itself_at.is_none()
     }
 
     fn space_apply(&mut self, action: &Action) -> Snapshot {
         let was = self.shown_texts();
-        let picks_space = matches!(action, Action::Key { char: 0x20, .. }) && self.space_takes();
         let at = self.uptime();
-        let s = if picks_space && at - self.predictions_at >= SPACE_PICK_AFTER_MS {
+        let s = if self.space.takes(action, at) && self.space_takes() {
             let learning = self.learning;
             self.journaled(|j, r| j.before(r, action, learning));
             self.committed_itself_at = None;
             let n = self.self_emoji.len() as i32;
             let s = self.pick_offered(n);
-            self.space_picked = true;
+            self.space.applied(true);
             s
         } else {
-            self.space_picked = false;
+            self.space.applied(false);
             self.acted(action)
         };
-        self.new_round(was, at);
+        self.space.round(&was, self.shown_texts(), at);
         s
     }
 
     fn shown_texts(&self) -> Option<Vec<Text>> {
-        (self.options.space_picks_prediction && self.offering()).then(|| self.offered_texts())
+        (self.space.on() && self.offering()).then(|| self.offered_texts())
     }
 
-    fn new_round(&mut self, was: Option<Vec<Text>>, at: i64) {
-        if self.options.space_picks_prediction && self.offering() && Some(self.offered_texts()) != was {
-            self.predictions_at = at;
-        }
-    }
-
-    // the bar draws as first what a space takes; in the first 0.3 s a space is still a space, so the mark waits
     fn marked(&self, s: Snapshot) -> Snapshot {
-        let shown = self.options.space_picks_prediction && self.input_empty() && !self.predictions.offered.is_empty();
-        if !shown {
+        if !(self.space.on() && self.input_empty() && !self.predictions.offered.is_empty()) {
             return s;
         }
-        let takes = self.space_takes();
-        let space_picks_in = if takes { (self.predictions_at + SPACE_PICK_AFTER_MS - self.uptime()).max(0) } else { 0 };
-        Snapshot {
-            space_picks: if takes { self.self_emoji.len() as i32 } else { -1 },
-            space_marks: true,
-            space_picks_in,
-            ..s
-        }
+        let first = self.space_takes().then_some(self.self_emoji.len() as i32);
+        self.space.marked(s, first, self.uptime())
     }
 }
 
@@ -1230,32 +1213,15 @@ impl<'d> TableSession<'d> {
         self.snapshot(Text::new(), true)
     }
 
-    // `Predictions.press` a step at a time, the user's model let go between them: a block reaches it at home
     fn press(&mut self, index: i32, offer: Offer) -> bool {
-        let Some(c) = usize::try_from(index).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
-            return false;
-        };
         let blocks = self.language.as_ref().is_some_and(|l| l.block.is_some());
-        if !self.predicting(|p, parts, view| p.offers(parts, index, blocks, &|t| view.blockable(t))).has(offer) {
-            return false;
-        }
-        let text = u16s(&c.text);
-        if let Some(f) = self.predictions.phrase_of(&c) {
-            // a whole phrase: its count alone, here and in the tables
-            let whole = f.whole.clone();
-            self.habits().forget_phrase(&whole);
-        } else if offer == Offer::Forget {
-            if let Some(l) = &self.language {
-                (l.forgotten)(&text);
-            }
-        } else if let Some(e) = self.predicting(|p, parts, _| p.entry(parts.predictor.as_deref(), index))
-            && let Some(b) = self.language.as_ref().and_then(|l| l.block.as_ref())
-        {
-            b(&e);
-        }
-        // or the next pick would learn it again, as the word before it
-        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
-            self.predictions.last_entry = None;
+        let gone = self.predicting(|p, parts, view| p.press(parts, index, offer, blocks, &|t| view.blockable(t)));
+        // the user's model is at home again, where a block reaches it
+        match (&gone, &self.language) {
+            (None, _) => return false,
+            (Some(Gone::Word(text)), Some(l)) => (l.forgotten)(text),
+            (Some(Gone::Blocked(e)), Some(TableLanguage { block: Some(block), .. })) => block(e),
+            _ => {}
         }
         self.predict_now();
         true
@@ -1643,7 +1609,7 @@ fn parted(code: &str, count: usize, so_far: &mut Vec<i32>, ways: &mut Vec<Vec<i3
 
 impl Session for TableSession<'_> {
     fn has_room(&self, keys: usize) -> bool {
-        !self.options.sentence || self.input_empty() || self.input.len() + keys <= LONGEST
+        !self.options.sentence || self.input_empty() || self.sentence_keys() + keys <= LONGEST
     }
 
     fn apply(&mut self, action: &Action) -> Snapshot {
@@ -1651,7 +1617,7 @@ impl Session for TableSession<'_> {
         self.written_by = None;
         let prev = if self.learning { self.word_before() } else { Text::new() };
         let s = self.space_apply(action);
-        let s = self.ran(action, s, verified, prev);
+        self.ran(action, &s, verified, prev);
         self.marked(s)
     }
 

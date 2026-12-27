@@ -1358,8 +1358,8 @@ Q	BLICK=1,Blick=2,Disdargfge=1,Hood=1,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'
 ?blocked
 Q	wont,qtutetfecro
 @at	1766382400000
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?blocked
 Q	wont,qtutetfecro
 >key	t
@@ -2671,8 +2671,8 @@ c	FIPNAKT'	FIPNAKT'I
 c	FIPNAKT'I
 >raw
 =	FIPNAKT'I		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	b
 =		b	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	b	btbau	brndpobtlt	bemwgtrrmah	bexoodpopq
@@ -3198,8 +3198,8 @@ c	qeeu	deu	ee	Ee
 Q	0	0
 >pick	0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >cursor	3
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	'
@@ -3426,7 +3426,7 @@ c	Elrentpr
 >key	\u0020
 =	Elrentpr 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=5,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=4,sieuortot=1,spxeooa=1,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=5,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=4,sieuortot=1,spxeooa=1,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @at	1767419200000
@@ -3764,7 +3764,7 @@ c	Blizorpy
 >key	\u0020
 =	Blizorpy 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=4,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=4,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @at	1768801600000
@@ -4028,7 +4028,7 @@ c	ZORP	ZORPY	SORG
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=2,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,froQUUX'S=1,frobnicate=4,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=4,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=2,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,froQUUX'S=1,frobnicate=4,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=4,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @new
@@ -4180,8 +4180,8 @@ c	zorWSLzorp
 c	zorWSLzorpy
 >key	\u0020
 =	zorWSLzorpy 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?reads	.
 Q	0
 >key	z
@@ -4284,7 +4284,7 @@ c	froherBLICK
 >key	\u0020
 =	froherBLICK 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=6,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=6,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @add	wont
@@ -4516,8 +4516,8 @@ c	teh	they're	TEH	tehbnrjeuhuvda	tehfrobnicate
 >key	\u0020
 =	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?cand	0	20
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	z
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
@@ -4537,7 +4537,7 @@ c	zorpy	Zorpy	sorg
 =	zorpy 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	sxd
 ?words
-Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=7,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=7,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @forget	Blick
@@ -4794,12 +4794,12 @@ c	mlirsrno	mlirsrnoc
 =		mlirsrnoc	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	mlirsrnoc
 ?words
-Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @unblock	zorpy
 ?words
-Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
 >key	L	0	-	0.328154,0.21118315,40.0,56.0|k,-1.0,0.0,1.0,1.0|o,-0.5,-1.0,1.0,1.0|p,0.5,-1.0,1.0,1.0	1
 =		mlirsrnocL	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	mlirsrnocL	mlirsrnoc
@@ -5118,7 +5118,7 @@ c	Bligadb
 =		Bligadbo	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	Bligadbo
 ?words
-Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=2,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=9,zorpy=3,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=2,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=9,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @coarse	wont,qna'y
@@ -5358,7 +5358,7 @@ Q	zorFROBNICATE
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	zor	ZORP	zorpy	Zorp	Zorpy
 ?words
-Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=3,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorpy=3,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=3,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @learning	on
@@ -5649,7 +5649,7 @@ c	wono'clockBBliteh
 ?cand	0	20
 Q	wono'clockBBliteh		
 ?words
-Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @coarse	teh,Errvieak
@@ -5874,7 +5874,7 @@ c	hvmdhfj	hvmdhfjtn
 =		hvmdhf	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	hvmdhf	hvmdhfjtn
 ?words
-Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt,ai
 @clearblocks
@@ -5979,7 +5979,7 @@ c	Blick	BLICK
 =	Blick 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	Blick	Bsyotswaran
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
 >key	w
 =		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	w	were	wejihgmby	wfuwjpe	wuetgkn
@@ -6092,7 +6092,7 @@ c	Aoahintty
 =		Aoahintty	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	Aoahintty
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @learning	off
@@ -6393,7 +6393,7 @@ c	apiTeh
 >key	\u0020
 =	apiTeh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @at	1768888000000
@@ -6657,7 +6657,7 @@ c	zorpy	Zorpy	sorg
 >forget	0
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @blockwords	frobnicate,uyoc
@@ -6939,7 +6939,7 @@ c	Blizor	Blizorpy
 Q	Blizor		
 Q	Blizorpy		
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorwont=1,zorzorp=1
 ?blocked
 Q	frobnicate,uyoc
 @new
@@ -7261,7 +7261,7 @@ c	quux's	QUUX'S	Quux's
 =	quux's 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
 c	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont	zorwont
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	frobnicate,uyoc
 @learning	off
@@ -7469,7 +7469,7 @@ c	BliFROBNICATE
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	frobnicate,uyoc
 @unblock	frobnicate
@@ -7769,7 +7769,7 @@ c	zorfrobnicate	zorFROBNICATE
 >key	\u0020
 =	zorfrobnicate 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @unblock	zorpy
@@ -7922,8 +7922,8 @@ c	xtslm
 =		xtslm	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	xtslm
 ?cand	3	4
-?handback
-Q		xtslm	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	b
 =		b	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	b	btbau	brndpobtlt	bemwgtrrmah	bexoodpopq
@@ -8071,7 +8071,7 @@ c	Zvtnevtmm	Zvtnevvtmm
 >key	\u0020
 =	Zvtnevtmm 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @coarse	quux's,eeeiesb
@@ -8294,7 +8294,7 @@ Q	Blick
 Q	Bsyotswaran		
 Q	anive		
 ?words
-Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=3,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=3,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @add	zorpy
@@ -8474,12 +8474,12 @@ c	helwon
 ?cand	0	20
 Q	helwon		
 ?words
-Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=4,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=4,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @restore	quux's,Blick
-?handback
-Q		helwon	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?passedon
@@ -8793,7 +8793,7 @@ c	efhtpt	efhtptk	efehtptk
 =		efhtp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	efhtp	efhtptk	egbt	rghp	ebto
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=5,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=5,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @restore	zorpy,teh
@@ -8990,7 +8990,7 @@ Q	QUUX'S
 Q	sieuortot		
 Q	sxsnv		
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=7,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=7,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @add	teh
@@ -9249,10 +9249,10 @@ c	JDDGRD	JDGRDB
 >key	B	0	-	-	1
 =		JDDGRDB	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	JDDGRDB	JDGRDB
-?handback
-Q		JDDGRDB	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc,E
 @at	1769752000000
@@ -9338,7 +9338,7 @@ c	Abvab	Abbvab
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=9,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=9,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 >key	Q
 =		Q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	Q	Qcerntagb	Qtutetfecro	Qzzgsxemty	Qna'y
@@ -9409,7 +9409,7 @@ c	Blic	Blick	BLICK	Bi	Bl
 c	Blick	BLICK
 >key	\u0020
 =	Blick 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	frobnicate	wont	Blick	ZORP	Bsyotswaran
+c	wont	frobnicate	Blick	ZORP	Bsyotswaran
 >key	B
 =		B	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
@@ -9427,33 +9427,12 @@ c	Blic	Blick	BLICK	Tli'f	Bi
 c	Blick	BLICK
 >key	\u0020
 =	Blick 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	Blick	frobnicate	wont	ZORP	Bsyotswaran
+c	Blick	wont	frobnicate	ZORP	Bsyotswaran
 >forget	1
 =			0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
-c	Blick	wont	ZORP	Bsyotswaran	anive
+c	Blick	frobnicate	ZORP	Bsyotswaran	anive
 ?words
-Q	BLICK=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=9,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
->key	q
-=		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
->key	u
-=		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	qu	fu	y	q
->key	u
-=		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	QUUX'S	Quux's
->key	x
-=		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux	quux's	QUUX'S	Quux's	uid
->key	'
-=		quux'	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux'	quux's	QUUX'S	Quux's	uid
->key	s
-=		quux's	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	QUUX'S	Quux's
->key	\u0020
-=	quux's 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
-c	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont	zorwont
+Q	BLICK=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=10,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=9,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 >key	q
 =		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
@@ -9474,9 +9453,31 @@ c	quux'	quux's	QUUX'S	Quux's	uid
 c	quux's	QUUX'S	Quux's
 >key	\u0020
 =	quux's 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont
+c	frobnicate	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont
+>key	q
+=		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
+>key	u
+=		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ai	qu	fu	y	q
+>key	u
+=		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ai	quu	quux's	QUUX'S	Quux's
+>key	x
+=		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	quux	quux's	QUUX'S	Quux's	uid
+>key	'
+=		quux'	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	quux'	quux's	QUUX'S	Quux's	uid
+>key	s
+=		quux's	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	quux's	QUUX'S	Quux's
+>key	\u0020
+=	quux's 		0	0	1	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	quux's	frobnicate	ZORP	Elrentpr	tehbnrjeuhuvda
 ?cand	0	20
 Q	quux's		
+Q	frobnicate		
 Q	ZORP		
 Q	Elrentpr		
 Q	tehbnrjeuhuvda		
@@ -9509,17 +9510,17 @@ Q	Bi
 c	w	were	wejihgmby	wfuwjpe	wuetgkn
 >key	o
 =		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wo	wont	won't	woot	ai
+c	wo	won't	woot	ai	e
 >key	j
 =		woj	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wont	woj	won't	sojthe	ai
+c	won't	woj	sojthe	ai	atok
 >key	t
 =		wojt	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wont	wojt	won't	ojy	sojthe
+c	won't	wojt	ojy	sojthe	ssont
 >raw
 =	wojt		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=10,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc,E
 @clearblocks
@@ -9531,25 +9532,25 @@ c	f	fsenebin	ft	fart	fu
 c	fr	frm	er	ft	fu
 >key	o	0	-	0.21143875,0.067416705,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	frm	fro	Frobnicate	FROBNICATE	froQUUX'S
+c	frm	fro	frobnicate	Frobnicate	FROBNICATE
 >key	b	0	-	-0.45314217,-0.13398552,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
-=		frob	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	frob	Frobnicate	FROBNICATE
+=		frob	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	frob	frobnicate	Frobnicate	FROBNICATE
 >key	n	0	-	-0.010372925,-0.18526922,40.0,56.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0|j,0.0,-1.0,1.0,1.0	0
-=		frobn	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	frobn	Frobnicate	FROBNICATE
+=		frobn	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	frobn	frobnicate	Frobnicate	FROBNICATE
 >key	i	0	-	0.20685653,0.090429306,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0	0
-=		frobni	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	frobni	Frobnicate	FROBNICATE
+=		frobni	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	frobni	frobnicate	Frobnicate	FROBNICATE
 >key	c	0	-	-0.4439663,0.1388776,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0|f,0.0,-1.0,1.0,1.0	0
-=		frobnic	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	frobnic	Frobnicate	FROBNICATE
+=		frobnic	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	frobnic	frobnicate	Frobnicate	FROBNICATE
 >key	a	0	-	0.8938618,-0.18490587,40.0,56.0|s,1.0,0.0,1.0,1.0|q,-0.5,-1.0,1.0,1.0|w,0.5,-1.0,1.0,1.0	0
-=		frobnica	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	frobnica	Frobnicate	FROBNICATE
+=		frobnica	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	frobnica	frobnicate	Frobnicate	FROBNICATE
 >key	t	0	-	-0.07359581,0.048861776,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0	0
-=		frobnicat	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	frobnicat	Frobnicate	FROBNICATE
+=		frobnicat	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	frobnicat	frobnicate	Frobnicate	FROBNICATE
 >key	e	0	-	-0.49585915,0.18049076,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.5,1.0,1.0,1.0|d,0.5,1.0,1.0,1.0	0
 =		frobnicate	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	frobnicate	Frobnicate	FROBNICATE
@@ -9595,7 +9596,7 @@ c	quuBlick
 >key	\u0020
 =	quuBlick 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >bs
@@ -9769,28 +9770,32 @@ c	zorp	ZORP	odedygofeyss	xshefoekbh	jhlre
 c	w	were	wejihgmby	wfuwjpe	wuetgkn
 >key	o
 =		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wo	wont	woot	won't	ai
+c	wo	woot	won't	ai	e
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wont	eonunnrtebt	won't	wonBlick
+c	won	eonunnrtebt	won't	wonBlick	wonmcdonald
 >key	t
 =		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	won't	wont	wontehquux's	ssont	ekng
+>key	\u0020
+=	won't 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	QUUX'S
+>bs
+=		wont	0	0	1	1	0	10	0	1		0	6	-1	0	0	-1	0	0
 c	wont	won't	wontehquux's	ssont	ekng
->key	\u0020
-=	wont 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	ZORP	QUUX'S	sieuortot	sxsnv
 >bs
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	won	wont	eonunnrtebt	won't	wonBlick
 >bs
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
->bs
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wo	wont	woot	won't	ai
 >key	\u0020
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	wo 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Olfegs	Gxebhit
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=4,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=9,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=4,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=9,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	gop
 @blockwords	wont,woermiobpl
@@ -9896,8 +9901,8 @@ c	quuBlic	quuBlick
 c	quuBlick
 >key	\u0020
 =	quuBlick 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	f
 =		f	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	f	fsenebin	ft	fart	fu
@@ -9906,14 +9911,14 @@ c	f	fsenebin	ft	fart	fu
 c	ft	fr	frm	te	Mtr
 >key	o
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	fro	rrotvpae	Frobnicate	FROBNICATE	froQUUX'S
+c	fro	frobnicate	rrotvpae	Frobnicate	FROBNICATE
 ?cand	0	20
 Q	fro		
+Q	frobnicate		
 Q	rrotvpae		
 Q	Frobnicate		
 Q	FROBNICATE		
 Q	froQUUX'S		
-Q	frobnicate		
 Q	froherBLICK		
 Q	frozorpy		
 Q	ft		
@@ -9963,8 +9968,8 @@ c	zorzorpy
 =	zorzorpy 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >block	3
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	z
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
@@ -10071,7 +10076,7 @@ c	QUUX'S
 =	QUUX'S 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	teh	iGhdFrobnicate
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorwont=1,zorzorp=1,zorzorpy=1
 ?blocked
 Q	gop,wont,woermiobpl
 @clearblocks
@@ -10277,9 +10282,9 @@ Q	zorFROBNICATE
 Q	zorWSLzorpy		
 Q	zorZORP		
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
-?handback
-Q		zor	-
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	s
 =		s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	s	Sangqfs	sptye't	stmaipw	ssrfn
@@ -10350,7 +10355,7 @@ c	hell	yel	te	uk	uue
 ?offers	1
 Q	
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
 ?blocked
 Q	
 @restore	Blick,frobnicate
@@ -10530,8 +10535,8 @@ c	er	erotj	erjaddcatrd	Eer	erzt
 >key	\u0020
 =	er 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	bfrtho	kusyzothk	tmpbunee
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	y
 =		y	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	y	ylnscn	Ynwfogwoq	ytlonulosodp	yotr
@@ -10585,8 +10590,8 @@ c	zor	zorp	ZORP	zorpy	Zorp
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	\u0020
-=	zorp 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
-c	wont	Blick	QUUX'S	Frobnicate	E
+=	zorp 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Blick	QUUX'S	Frobnicate	E
 >key	z
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
@@ -10606,6 +10611,6 @@ c	zorpy	Zorpy	sorg
 =	zorpy 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	dstqsgnu	wel
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=9,BlincmBliTheeu=1,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,Ni=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,atok=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dose=1,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,er=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,receive=1,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,yveovotutlo=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=11,zorpy=4,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,BlincmBliTheeu=1,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,Ni=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,atok=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dose=1,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,er=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,receive=1,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,yveovotutlo=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=11,zorpy=4,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
 ?blocked
 Q	

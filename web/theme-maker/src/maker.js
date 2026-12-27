@@ -176,7 +176,7 @@
     }
     const loud = soundsProblem(lim, sounds);
     if (loud) bad(loud);
-    if (root.YoumoPet) out.push(...root.YoumoPet.petProblems(L, lim.pet, read, d));
+    if (root.YoumoPet) out.push(...root.YoumoPet.petProblems(E, L, lim.pet, read, d));
     const animSrcs = new Set([false, true].map((dark) => read.theme.info(dark).picture).filter((p) => p && p.animated).map((p) => p.src));
     for (const animSrc of animSrcs) {
       if (!d.files[animSrc]) continue;
@@ -687,9 +687,6 @@
     return { id: r.layout.id, name: r.layout.name, layout: r.layout, oldFaces: read.keys };
   }
 
-  // under it the app warns (engine: pack_check.rs MIN_CONTRAST)
-  const MIN_CONTRAST = 3;
-  const argbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [v >>> 24, v >>> 16 & 255, v >>> 8 & 255, v & 255]; };
   const over = ([a, ...fg], bg) => [255, ...fg.map((c, i) => bg[i + 1] + (c - bg[i + 1]) * a / 255)];
   const luminance = ([, ...rgb]) => {
     const [r, g, b] = rgb.map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
@@ -722,17 +719,12 @@
   }
 
   /** What the app says of letters hard to read when it imports [theme]: by the colours alone, then as an iPhone has them, without the picture. */
-  function faint(theme) {
-    const { variants } = theme.info(false);
-    const low = (of) => variants.filter((v) => {
-      const c = theme.info(v === 'dark').colors;
-      return c.keyText && c.key && of(argbOf(c.keyText), argbOf(c.key), c) < MIN_CONTRAST;
-    }).map((v) => (v === 'dark' ? '深色' : '浅色'));
-    const said = (list, text) => (list.length ? [text + '（' + list.join('和') + '版）'] : []);
-    const alone = low(contrast);
-    const bare = theme.info(false).picture || theme.info(true).picture ? low((text, key, c) => contrast(text, over(key, argbOf(c.background || '#ffffffff')))) : [];
-    return said(alone, '按键上的字可能不易看清')
-      .concat(said(bare.filter((v) => !alone.includes(v)), 'iPhone 不显示背景图，那时按键上的字可能看不清'));
+  function faint(E, theme) {
+    const said = (list, words) => (list.length ? [words + '（' + list.map((v) => (v === 'dark' ? '深色' : '浅色')).join('和') + '版）'] : []);
+    const { drawn, bare } = E.lowContrast(theme);
+    const pictured = theme.info(false).picture || theme.info(true).picture;
+    return said(drawn, '按键上的字可能不易看清')
+      .concat(said(pictured ? bare.filter((v) => !drawn.includes(v)) : [], 'iPhone 不显示背景图，那时按键上的字可能看不清'));
   }
 
   let scrollDefaults = null;
@@ -756,7 +748,7 @@
     const add = (level, list) => { for (const p of list || []) problems.push({ level, line: p.line || 0, message: p.message }); };
     add('error', r.problems);
     add('warning', r.warnings);
-    if (r.ok) add('warning', faint(r.theme).map((message) => ({ message })));
+    if (r.ok) add('warning', faint(E, r.theme).map((message) => ({ message })));
     if (!r.ok) return { problems, theme: null, scene: null };
     // a layout of the user's (打开 .layout… over the preview, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
     const layout = typeof board === 'string' ? layoutOf(E, d, board, (list) => add('warning', list)) : board;
@@ -994,12 +986,10 @@
   /** What the page says once it filled min-app= in. */
   const minAppNotice = (version) => '用到了 ' + version + ' 的写法，已把最低版本设为 ' + version;
 
-  // ---- another input method's skin, converted by the engine (SkinConverter), its files unpacked and decoded here ----
+  // ---- another input method's skin, converted by the engine (SkinConverter), its files decoded here ----
 
   /** ThemeFileName.SKIN_EXTENSIONS: what is opened as another input method's skin. */
   const SKIN_EXTENSIONS = ['bds', 'bdi', 'bda', 'ssf', 'it', 'flex', 'yaml', 'yml', 'zip', 'qisx', 'cskin', 'hskin', 'sxi', 'apk', 'pack'];
-  // SkinZip.INNER: a skin's own file that is a ZIP
-  const INNER = ['flex', 'bds', 'bdi', 'bda', 'ssf', 'it'];
   const extension = (name) => {
     const leaf = name.slice(name.lastIndexOf('/') + 1);
     const dot = leaf.lastIndexOf('.');
@@ -1010,6 +1000,8 @@
   const isContainer = (b) => b.length >= 4 && b[0] === 0x53 && b[1] === 0x6b && b[2] === 0x69 && b[3] === 0x6e;
   /** All the decoded images of one skin together: 160 MB as RGBA. */
   const SKIN_PIXELS = 40e6;
+  // as the app's import: past it a skin is given up
+  const SKIN_MS = 60_000;
 
   /** SkinFormat's ids in the app's words (SkinImport.FORMATS). */
   const SKIN_FORMATS = {
@@ -1020,6 +1012,7 @@
   function skinError(e) {
     switch (e.reason) {
       case 'NOT_ZIP': case 'BROKEN': return '皮肤文件损坏了，或者不是皮肤';
+      case 'MEMORY': return '这个皮肤太大，浏览器内存不够';
       case 'UNKNOWN': return '这个文件不是能转换的皮肤：能转换的是百度（.bds、.bdi、.bda）、讯飞（.it）、搜狗手机版（.ssf）的皮肤和 FlorisBoard（.flex）、同文（.yaml）的主题';
       case 'NOT_THEME': return '只能导入主题文件（.theme）和别的输入法的皮肤（百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）：' + e.detail + ' 都不是。以前导出的 .zip 主题改名成 .theme 就能导入。';
       case 'TOO_BIG': return '皮肤文件超过 64 MB';
@@ -1113,34 +1106,6 @@
     return s && s[0] > 0 && s[1] > 0 ? s : null;
   }
 
-  // SkinZip.readSkin: a lone YAML or Sogou container as itself; a ZIP holding one skin file and nothing a reader takes of its own, that one unpacked; of several .flex, the first with a theme
-  async function readSkin(E, L, lim, bytes, fileName) {
-    if (bytes.length > lim.archiveBytes) throw new L.SkinError('TOO_BIG');
-    const name = fileName.slice(fileName.lastIndexOf('/') + 1);
-    if (['yaml', 'yml'].includes(extension(name))) {
-      if (bytes.length > lim.textBytes) throw new L.SkinError('TOO_BIG');
-      return [{ name, bytes }];
-    }
-    if (isContainer(bytes)) return [{ name, bytes }];
-    const entries = await L.readSkinZip(bytes, lim);
-    const files = entries.filter((e) => !macFile(e.name));
-    const inners = files.filter((e) => INNER.includes(extension(e.name)));
-    if (!inners.length || files.some((e) => e.name === 'extension.json') || E.skinTaken(files.map((e) => e.name))) return entries;
-    const left = lim.totalBytes - entries.reduce((n, e) => n + e.bytes.length, 0);
-    if (inners.length === 1) return isContainer(inners[0].bytes) ? entries : L.readSkinZip(inners[0].bytes, lim, left);
-    // several: a FlorisBoard repository's theme beside its keyboard layouts
-    if (inners.length > 8 || inners.some((e) => extension(e.name) !== 'flex')) return entries;
-    let opened = false, first = null;
-    for (const e of [...inners].sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      // a broken one is passed over for the next, and told where none opens
-      const inside = await L.readSkinZip(e.bytes, lim, left).catch((x) => { if (!(x instanceof L.SkinError)) throw x; first ??= x; return null; });
-      if (inside && E.skinTaken(inside.map((x) => x.name))) return inside;
-      opened ||= inside !== null;
-    }
-    if (!opened && first) throw first;
-    return entries;
-  }
-
   // SkinConverter.open's container: the one file, or the one .ssf, where it is Sogou's
   function containerOf(entries) {
     const own = entries.filter((e) => !macFile(e.name));
@@ -1161,7 +1126,9 @@
     // a format told apart by its name alone is not read at all
     const unsupported = E.skinUnsupported(fileName, null);
     if (unsupported) throw new L.SkinError('UNSUPPORTED', unsupported);
-    let entries = await readSkin(E, L, lim, bytes, fileName);
+    const file = E.skinUnpack(bytes, fileName);
+    if (!file.ok) throw new L.SkinError(file.reason || 'BROKEN', file.detail || '');
+    let entries = file.entries;
     // a container found again once one is opened (a ZIP's .ssf in a folder) opened too, twice at most
     for (let round = 0; round < 2; round++) {
       const c = containerOf(entries);
@@ -1190,11 +1157,15 @@
       return img;
     };
     // what the conversion asks for, no more: a skin's other pictures would take the room of those it is drawn with
+    const until = Date.now() + SKIN_MS;
     let c = E.convertSkin(entries, decoded, fileName);
     while (c.wanted) {
+      if (Date.now() > until) throw new L.SkinError('BROKEN', 'timed out');
       for (const n of c.wanted) decoded[n] = await read(n);
       c = E.convertSkin(entries, decoded, fileName);
     }
+    // the PNGs' canvases need the room
+    for (const n of Object.keys(decoded)) delete decoded[n];
     if (!c.ok) throw new L.SkinError(c.reason || 'BROKEN', c.detail || '');
     const files = Object.create(null);
     for (const f of c.files) {
@@ -1231,6 +1202,26 @@
     }
     const [from, to] = on ? [skin.themeXml, skin.themeXmlWithLayouts] : [skin.themeXmlWithLayouts, skin.themeXml];
     return doc(d.xml === from ? to : d.xml, d.files, layouts);
+  }
+
+  // the file of the skins' page (convert/) on its way to this one's: a store of its own, as the draft's holds the draft alone
+  const handStore = (idb) => idbStore(idb(), 'youmo-skin-convert');
+  /** [file] left for the maker to open, with its layouts or not; whether it is there. [idb]: gives the browser's indexedDB, or throws. */
+  async function handSkin(idb, file, layouts) {
+    try {
+      await handStore(idb).write((t) => t.put('skin', { file, layouts }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  /** What [handSkin] left, taken out: `{file, layouts}`, null for none. */
+  async function handedSkin(idb) {
+    try {
+      return await handStore(idb).write(async (t) => { const v = await t.get('skin'); await t.remove('skin'); return v || null; });
+    } catch (e) {
+      return null;
+    }
   }
 
   /** An example (the page's youmo-examples block: `{id, label, note, xml, files: {name: base64}, layouts}`) as a document. */
@@ -1290,6 +1281,6 @@
   root.YoumoMaker = {
     UNDO_LIMIT, DEVICES, FORMS, BOARDS, ENV, FIELDS, IMES, TABLES, CANGJIE_ROOTS, NINE, ZH_PUNCTUATION,
     doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, firstDraft, UNREAD_DRAFT, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
-    withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
+    withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText, handSkin, handedSkin,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

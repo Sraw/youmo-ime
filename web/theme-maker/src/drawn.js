@@ -1,5 +1,6 @@
 // youmo-drawn: what a preview draws around the engine's scenes (the theme's picture, the toolbar's buttons, a sample
-// pop-up), one drawing for the theme maker's page and the AI skill's `preview`.
+// pop-up), one drawing for the theme maker's page and the AI skill's `preview`; and
+// a whole keyboard, the skill's and the skins' page's.
 (function (root) {
   'use strict';
   const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
@@ -111,5 +112,97 @@
     return { scene: p, x, y };
   }
 
-  root.YoumoDrawn = { cutOf, picture, pictureAt, TOOLS, tools, popup };
+  /**
+   * [d]'s pictures and fonts decoded, what does not decode left out: `{images, fonts, close()}`, fonts the families by the
+   * names the theme gives them. [only]: the pictures' names, all of them where none.
+   */
+  async function assets(L, F, d, only = null) {
+    const images = {};
+    const faces = {};
+    for (const [name, bytes] of Object.entries(d.files)) {
+      try {
+        if (/\.(png|jpe?g|webp)$/i.test(name)) {
+          if (only && !only.includes(name)) continue;
+          const image = await createImageBitmap(new Blob([bytes]));
+          images[name] = { image, width: image.width, height: image.height };
+        } else if (/\.(ttf|otf)$/i.test(name)) {
+          const face = new FontFace('youmo-file-' + L.contentId(bytes), bytes);
+          await face.load();
+          document.fonts.add(face);
+          faces[name] = face;
+        }
+      } catch (e) { /* not decoded: drawn without, the theme's check says what is wrong with the file */ }
+    }
+    const fonts = {};
+    for (const e of F.elements(d.xml, 'font')) {
+      const a = Object.fromEntries(e.attrs);
+      if (a.name && faces[a.src]) fonts[a.name] = faces[a.src].family;
+    }
+    const close = () => {
+      for (const { image } of Object.values(images)) image.close();
+      for (const face of Object.values(faces)) document.fonts.delete(face);
+    };
+    return { images, fonts, close };
+  }
+
+  /**
+   * A keyboard of [d] with its bar, full size: `{canvas, barH}`. [shot]: `{board (an id or a layout), env (EnvJson), dark,
+   * bar ('typing', 'idle' or none), pressed, show, above: px left free over it}`; [res]: `{icons, barIcons, iconBytes}`,
+   * the page's blocks and FORMAT's limit.
+   */
+  function keyboard(E, d, assets, { board, env, dark, bar: typed, pressed, show, above = 0, title = '' }, res) {
+    const M = root.YoumoMaker;
+    const measurer = E.canvasMeasurer(canvasOf(1, 1).getContext('2d'), assets.fonts).measurer;
+    const r = M.check(E, d, board, env, measurer);
+    if (!r.scene) throw new Error(title + ' 画不出：' + r.problems.map((p) => p.message).join('；'));
+    const { scene, theme } = r;
+    const dp = env.density;
+    const info = theme.info(dark);
+    const iconsOf = (base) => M.iconsOf(E, base, d, new WeakMap(), assets.images, res.iconBytes);
+    const icons = iconsOf(res.icons);
+    const bar = typed ? E.buildBar(theme, env, measurer) : null;
+    const barH = bar && bar.ok ? bar.scene.height : 0;
+    // the app lays the picture under the bar and the keyboard as one
+    const cut = assets.images[cutOf(info.picture, !!env.landscape)];
+    const whole = cut ? picture(info.picture, cut.image, scene.width, barH + scene.height, dp) : null;
+    const state = { icons, images: assets.images, fonts: assets.fonts };
+    const at = (x, y, w, h) => ({ ...state, ...(whole ? { picture: pictureAt(whole, x, y, w, h) } : {}) });
+    const c = canvasOf(scene.width, above + barH + scene.height);
+    const ctx = c.getContext('2d');
+    if (above) { ctx.fillStyle = dark ? '#121212' : '#ffffff'; ctx.fillRect(0, 0, c.width, above); }
+    ctx.translate(0, above);
+    if (barH) {
+      const under = canvasOf(scene.width, scene.height);
+      E.paint(scene, under.getContext('2d'), at(0, barH, scene.width, scene.height));
+      // a fill goes on under the bar: the keyboard's top row stands for it
+      ctx.drawImage(whole ? whole(null, null) : under, 0, 0, scene.width, whole ? barH : 1, 0, 0, scene.width, barH);
+      if (typed === 'typing') E.paint(bar.scene, ctx, at(0, 0, scene.width, barH));
+      else {
+        const looks = E.looks(theme, env).looks;
+        const own = Object.assign({}, res.icons, res.barIcons.toolbarFallback);
+        const barIcons = iconsOf(own);
+        const p = looks.barPicture && whole ? pictureAt(whole, 0, 0, scene.width, barH)(Math.round(looks.barPicture.blurDp), Math.round(looks.barPicture.brightness)) : null;
+        const over = p ? looks.barPicture.over : looks.bar;
+        if (p) ctx.drawImage(p, 0, 0);
+        if (over) { ctx.fillStyle = css(over); ctx.fillRect(0, 0, scene.width, barH); }
+        tools(E, ctx, looks.toolbar, { icons: barIcons, w: scene.width, h: barH, dp, theme, turned: (name) => (barIcons[name] === res.icons[name] && res.barIcons.turned[name]) || 0 });
+      }
+    }
+    ctx.save();
+    ctx.translate(0, barH);
+    const keys = scene.json().keys;
+    E.paint(scene, ctx, { ...at(0, barH, scene.width, scene.height), pressed });
+    if (show) {
+      const k = keys.find((x) => x.id === pressed) || keys[Math.floor(keys.length / 3)];
+      const p = popup(E, theme, env, show, k, scene, measurer);
+      if (p) {
+        ctx.translate(p.x, p.y);
+        E.paint(p.scene, ctx, at(p.x, barH + p.y, p.scene.width, p.scene.height));
+      }
+    }
+    ctx.restore();
+    return { canvas: c, barH };
+  }
+
+  root.YoumoDrawn = { cutOf, picture, pictureAt, TOOLS, tools, popup, assets, keyboard };
 })(typeof window !== 'undefined' ? window : globalThis);

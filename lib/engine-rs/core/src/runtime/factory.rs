@@ -40,8 +40,8 @@ use crate::pinyin::{
 use crate::reading::ReadingTable;
 use crate::reading::WordReading;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, DirectParts, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers,
-    PinyinParts, PinyinSession, Session, Snapshot, UserSide, Why,
+    Action, BlockScope, Choice, Clock, DirectParts, GlidePath, GlideReading, Keys, NoParts, Offers, PinyinParts,
+    PinyinSession, Session, Snapshot, UserSide, Why,
 };
 use crate::stroke::aux_code::{AuxKeys, AuxScheme, AuxTable};
 use crate::stroke::lookup::{self, StrokeLookup};
@@ -53,6 +53,7 @@ use crate::table::{
     Grouping, KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions,
     TableParts, TablePredictor, TableSession, TableUser,
 };
+use crate::table::{HandedBack, LookUpSession};
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
 use crate::user::{Entry, UserModel, UserScorer, habit_counts, word_lists};
@@ -304,11 +305,11 @@ fn table<'d>(
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
     // 五笔拼音 mixes pinyin in, no lookup; made on first lookup: most tables never do
-    let look_up: Option<Box<dyn Session + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
+    let look_up: Option<Box<dyn LookUpSession + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
         None
     } else {
         let (p, letters) = (parts.clone(), letters.clone());
-        let make = move || Box::new(look_up(&p, letters.as_ref())) as Box<dyn Session + 'd>;
+        let make = move || Box::new(look_up(&p, letters.as_ref())) as Box<dyn LookUpSession + 'd>;
         Some(Box::new(MadeOnUse::new(Box::new(make))))
     };
     let home = parts.session_user();
@@ -543,18 +544,18 @@ fn look_up<'d>(parts: &Parts<'d>, letters: Option<&NineKeyLetters>) -> Typing<'d
 /// it shows nothing and keeps its learning.
 pub struct MadeOnUse<'d> {
     make: RefCell<Option<MakeSession<'d>>>,
-    made: RefCell<Option<Box<dyn Session + 'd>>>,
+    made: RefCell<Option<Box<dyn LookUpSession + 'd>>>,
     learning: bool,
 }
 
-type MakeSession<'d> = Box<dyn FnOnce() -> Box<dyn Session + 'd> + 'd>;
+type MakeSession<'d> = Box<dyn FnOnce() -> Box<dyn LookUpSession + 'd> + 'd>;
 
 impl<'d> MadeOnUse<'d> {
     pub fn new(make: MakeSession<'d>) -> Self {
         MadeOnUse { make: RefCell::new(Some(make)), made: RefCell::new(None), learning: true }
     }
 
-    fn session(&self) -> std::cell::RefMut<'_, Box<dyn Session + 'd>> {
+    fn session(&self) -> std::cell::RefMut<'_, Box<dyn LookUpSession + 'd>> {
         if self.made.borrow().is_none() {
             let make = self.make.borrow_mut().take().expect("made once");
             let mut s = make();
@@ -564,7 +565,7 @@ impl<'d> MadeOnUse<'d> {
         std::cell::RefMut::map(self.made.borrow_mut(), |m| m.as_mut().expect("made above"))
     }
 
-    fn made(&mut self) -> Option<&mut Box<dyn Session + 'd>> {
+    fn made(&mut self) -> Option<&mut Box<dyn LookUpSession + 'd>> {
         self.made.get_mut().as_mut()
     }
 }
@@ -670,7 +671,9 @@ impl Session for MadeOnUse<'_> {
     fn piece_held(&self) -> Option<usize> {
         self.made.borrow().as_ref().and_then(|m| m.piece_held())
     }
+}
 
+impl LookUpSession for MadeOnUse<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.session().hand_back()
     }
@@ -1472,7 +1475,9 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
     fn pick_kept(&mut self, i: i32) -> Snapshot {
         self.lent(|s| s.pick_kept(i))
     }
+}
 
+impl LookUpSession for Typing<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.lent(|s| s.hand_back())
     }

@@ -24,7 +24,8 @@ import { SpeedDesk } from '../common/VoiceSpeed';
 import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
 import { CANDIDATES, CandidateState } from './CandidateBar';
 import { css } from './scene/ScenePainter';
-import { Typing, VoiceHooks } from './Typing';
+import { VoiceHooks } from './FieldVoice';
+import { Typing } from './Typing';
 import { KeyFeedback } from './KeyFeedback';
 
 const DOMAIN = 0x5970;
@@ -296,7 +297,7 @@ class VoiceInput implements BoardVoice {
         this.leave(true);
       });
       if (now === 'back') {
-        this.lost.untyped('', Typing.voiceRest);
+        this.lost.untyped('', (text: string, shown: string) => Typing.voice.rest(text, shown));
       } else if (now === 'left') {
         // another field of the same window starts with no inputStop of the last
         this.leave(false);
@@ -306,7 +307,7 @@ class VoiceInput implements BoardVoice {
 
   // no other field started: the preview comes off this very one, and all of it is to be offered
   private staysIn(): void {
-    Typing.voiceCommit('');
+    Typing.voice.commit('');
     this.lost.stays(Typing.privateField());
   }
 
@@ -364,7 +365,7 @@ class VoiceInput implements BoardVoice {
       dropped = true;
       this.lost.dropped();
     }
-    for (const t of dropped ? [] : voice.leave(Typing.voiceEngine(), Typing.voiceAskNow())) {
+    for (const t of dropped ? [] : voice.leave(Typing.voiceEngine(), Typing.voice.askNow())) {
       if (t.kind === 'dropped') {
         dropped = true;
         this.lost.dropped();
@@ -372,7 +373,7 @@ class VoiceInput implements BoardVoice {
         this.apply(t);
       }
     }
-    Typing.voiceLeave(!dropped);
+    Typing.voice.leave(!dropped);
     if (this.lost.refusedLeaving()) {
       this.lose(voiceFieldLeft(this.lost.typed));
     }
@@ -392,7 +393,7 @@ class VoiceInput implements BoardVoice {
     }
     hilog.warn(DOMAIN, TAG, 'voice: the talk hung, ended without it');
     this.voice?.cancel();
-    const shows = Typing.voiceShows();
+    const shows = Typing.voice.shows();
     if (shows.length > 0) {
       this.apply({ kind: 'commit', text: shows, composing: '', level: 0 });
     }
@@ -565,7 +566,7 @@ class VoiceInput implements BoardVoice {
       taken: (gone: boolean) => this.taken(gone),
       asideWaits: () => this.lost.waits
     };
-    Typing.voiceBegan(hooks);
+    Typing.voice.began(hooks);
     this.held.began(hold > 0);
     this.beganAt = Date.now();
     this.stoppedAt = 0;
@@ -730,7 +731,7 @@ class VoiceInput implements BoardVoice {
     if (voice === undefined) {
       return;
     }
-    for (const t of voice.turn(Typing.voiceEngine(), Typing.voiceAskNow())) {
+    for (const t of voice.turn(Typing.voiceEngine(), Typing.voice.askNow())) {
       this.apply(t);
     }
   }
@@ -747,8 +748,8 @@ class VoiceInput implements BoardVoice {
     VOICE_SHOWN.on = false;
     VOICE_SHOWN.hold = false;
     // a dropped talk ends with no turn of its own for the preview, which would stay and be typed with the next one
-    Typing.voiceCommit('');
-    Typing.voiceEnded();
+    Typing.voice.commit('');
+    Typing.voice.ended();
     if (this.lost.ended(VOICE_SHOWN.heard) || said === voiceFieldLeft(false)) {
       this.lose(voiceFieldLeft(this.lost.typed));
     } else if (said.length > 0 && !this.lost.leaving && Typing.shown.showing) {
@@ -795,7 +796,7 @@ class VoiceInput implements BoardVoice {
 
   // [text] of the talk's to type, and whether the field took it
   private took(text: string, taken: boolean): void {
-    if (this.lost.took(text, taken, Typing.voiceRest, Typing.voiceAside())) {
+    if (this.lost.took(text, taken, (text: string, shown: string) => Typing.voice.rest(text, shown), Typing.voiceAside())) {
       this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
       this.board?.wrote(text);
     }
@@ -814,14 +815,14 @@ class VoiceInput implements BoardVoice {
       if (t.text.length > 0) {
         this.board?.lands();
       }
-      this.took(t.text, Typing.voiceCompose(t.text, t.composing));
-      this.lost.composes(Typing.voiceShows());
+      this.took(t.text, Typing.voice.compose(t.text, t.composing));
+      this.lost.composes(Typing.voice.shows());
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
       this.board?.lands();
-      this.took(t.text, Typing.voiceCommit(t.text));
+      this.took(t.text, Typing.voice.commit(t.text));
     } else if (t.kind === 'untyped') {
-      this.lost.untyped(t.text, Typing.voiceRest);
+      this.lost.untyped(t.text, (text: string, shown: string) => Typing.voice.rest(text, shown));
     } else if (t.kind === 'stopMic') {
       // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
       this.stopping('停下');

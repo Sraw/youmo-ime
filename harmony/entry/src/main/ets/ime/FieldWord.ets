@@ -1,5 +1,8 @@
 // English's word being typed is the field's own text: the engine, the keyboard and the field are to agree on it.
 
+// Action.Context.HOST_CHARS
+export const FIELD_READ = 64;
+
 /** A reply's writes: made, false where one broke off; whether they are what the engine thinks; the engine made to
  *  forget what it put in. */
 export interface ReplyWrites {

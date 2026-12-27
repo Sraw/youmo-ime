@@ -26,9 +26,6 @@ inputs:
   save-caches:
     description: "false: read the Gradle and Robolectric caches and never save them (a shard beside the one that saves for both)"
     default: "true"
-  npm:
-    description: "Cache ~/.npm (only the job that runs lib/keyboard-scene's JS tests: another would save an empty cache under the same key first)"
-    default: "false"
   rust:
     description: >-
       The Rust engine (lib/engine-rs), which every build has: "host" for the JVM tests' build of its binding and cargo's
@@ -176,16 +173,6 @@ runs:
           [ "$attempt" -lt 4 ] && sleep $((attempt * 45))
         done
         exit 1
-
-    # lib/keyboard-scene's JS tests install their runner with npm (kotlin.js.yarn=false), into npm's
-    # own cache, which the Gradle cache does not cover; the lock pins what is installed
-    - name: Cache npm
-      if: inputs.npm == 'true'
-      uses: actions/cache@v6
-      with:
-        path: ~/.npm
-        key: npm-${{ hashFiles('kotlin-js-store/package-lock.json') }}
-        restore-keys: npm-
 
     # Robolectric fetches its android-all jars (hundreds of MB, one per SDK the tests run at)
     # into the Maven local repository, which the Gradle cache does not cover

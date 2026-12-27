@@ -19,7 +19,7 @@ ALLOWED = {
     # HarmonyOS's, iOS's and the web view's own
     *"getColorsSync canIUse colorChange sizeChange USER_INITIATED detectValues canvas_paint_method.cpp chrome_devtools_remote st_dev".split(),
     # Gradle's tasks and Kotlin's tools
-    *"bundlePlay detektBaseline koverLogDebug kotlinUpgradePackageLock minifyReleaseWithR8 connectedAndroidTest".split(),
+    *"bundlePlay detektBaseline koverLogDebug minifyReleaseWithR8 connectedAndroidTest".split(),
     *"connectedBenchmarkAndroidTest cargoNdkBenchmark cargoNdkDebug cargoNdkRelease built_in_kotlinc KotlinCompileDaemon".split(),
     # fcitx's, and the former native host's
     *"Fcitx.kt ShareInputState propagateProperty IPunctuation invokeActionImpl CommonCandidateList isImplicit".split(),

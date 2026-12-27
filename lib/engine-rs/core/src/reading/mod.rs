@@ -9,6 +9,7 @@
 mod candidate_readings;
 mod cards;
 mod char_readings;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod tone_mark;
 pub(crate) use tone_mark::decompose;

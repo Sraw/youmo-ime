@@ -4,7 +4,7 @@
 use crate::learn::Commit;
 use crate::reading::WordReading;
 use crate::session::{
-    Action, BlockScope, Choice, Context, GlidePath, GlideReading, HandedBack, Offer, Offers, Session, Snapshot, Why,
+    Action, BlockScope, Choice, Context, GlidePath, GlideReading, Offer, Offers, Session, Snapshot, Why,
 };
 use crate::text::{Text, code_point_count, offset_back_by_code_points, take_last};
 
@@ -510,9 +510,5 @@ impl<S: Session> Session for GlideSession<'_, S> {
 
     fn rank_after(&mut self, before: &[u16]) {
         self.session.rank_after(before);
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        self.session.hand_back()
     }
 }

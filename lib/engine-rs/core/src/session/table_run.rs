@@ -42,11 +42,11 @@ fn in_set(set: &str, text: &[u16]) -> bool {
     text.len() == 1 && set.encode_utf16().any(|c| c == text[0])
 }
 
-pub(super) fn no_start(text: &[u16]) -> bool {
+fn no_start(text: &[u16]) -> bool {
     in_set(NO_START, text)
 }
 
-pub(super) fn no_end(text: &[u16]) -> bool {
+fn no_end(text: &[u16]) -> bool {
     in_set(FUNCTION_WORDS, text) || in_set(NO_END_MORE, text)
 }
 
@@ -160,11 +160,6 @@ impl TableRun {
             self.end_with(&[*char]);
         }
         self.glided = composing && (glide || self.glided && s.commit.is_empty());
-    }
-
-    /// A word of a sentence just put in, told before [followed](Self::followed) is told of the rest; a glide's ends the run.
-    pub fn word_committed(&mut self, text: &[u16], by: Option<i64>, prev: Text) {
-        if self.glided { self.end() } else { self.committed(text, by, prev) }
     }
 
     /// `committed`: one Han character goes on the run, anything else ends it.

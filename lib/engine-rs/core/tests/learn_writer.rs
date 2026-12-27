@@ -323,7 +323,7 @@ fn word(i: usize) -> Vec<Row> {
     }]
 }
 
-/// What a typist leaves: commits, one taken back, an English word, a word made the user's, a run.
+/// What a typist leaves: commits, one taken back, an English word, words made the user's.
 fn type_on(log: &mut LearnLog, words: std::ops::Range<usize>) {
     for i in words {
         let commit = log.record(word(i), &[], &[]).expect("kept");
@@ -331,7 +331,7 @@ fn type_on(log: &mut LearnLog, words: std::ops::Range<usize>) {
             1 => assert!(log.undo(commit.seq)),
             2 => assert!(log.record_english(&[], &u16s("hello"), &u16s("helo"), 0).is_some()),
             3 => log.make_mine(&u16s(&format!("词{i}")), &u16s("ci")),
-            4 => log.run_typed(u16s(&format!("词{i}")), Some(commit.seq)),
+            4 => log.make_mine_of_run(&u16s(&format!("词{i}")), &u16s("ci"), Some(commit.seq)),
             _ => {}
         }
     }

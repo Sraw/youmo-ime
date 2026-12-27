@@ -5,7 +5,7 @@ import {
   deleteTheme, exportTheme, giveUpTheme, listThemes, placeTheme, sweepThemes, ThemeLayoutMade, ThemeLayouts, ThemeOpened, ThemePacks
 } from 'libyoumo_ohos.so';
 import { leftNow, opened, themeReads } from './ThemeCodec';
-import { inTurn } from './Turns';
+import { inTurn, ran } from './Turns';
 
 @Concurrent
 function openTask(path: string, name: string, themes: string, layouts: ThemeLayouts, left: SharedArrayBuffer): ThemeOpened {
@@ -60,15 +60,6 @@ function builtInsTask(files: string[], ids: string[], themes: string): void {
 @Concurrent
 function readsTask(dir: string): boolean {
   return themeReads(dir);
-}
-
-// a task's error comes back with its class before the message
-async function ran(task: Promise<Object>): Promise<Object> {
-  try {
-    return await task;
-  } catch (e) {
-    throw new Error((e as Error).message.replace(/^(\w*Error: )+/, ''));
-  }
 }
 
 // the themes' directories swept in this process: an import open now is in one too, so no later sweep

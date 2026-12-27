@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! How fast the phone recognizes and how the talk keeps up (`FunCalibration`, `FunInterval`, `FunRelease`,
-//! `FunHeat`, `FunCores`).
+//! How fast the phone recognizes and how the talk keeps up.
 
 use super::config::FunConfig;
 use std::collections::VecDeque;

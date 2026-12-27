@@ -16,7 +16,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 生僻字屏蔽's page logic: the grid, its rows, the drag. Its edits are Rust's (engine-binding's RareEditsTest). */
+/** 生僻字屏蔽's page logic: its rows, the drag. The grid's order, search and edits are Rust's (engine-binding's RareEditsTest). */
 class RarePageTest {
 
     private val ext = TestCharLevels.EXT
@@ -34,22 +34,14 @@ class RarePageTest {
         ),
         unread = mapOf(CharLevel.EXT to 1),
     )
-    private val sorted = grid.sorted()
-    private fun at(cp: Int) = grid.indexOf(cp)
-
-    @Test
-    fun theGridIsTheGroupsCharactersWithReadingsSorted() = assertRows(
-        "一级 has no cell" to { assertEquals(-1, at('的'.code)) },
-        "each group's in order of first reading, tone, code point" to {
-            assertEquals(listOf(0x9F97, out), sorted.getValue(CharLevel.OUT).map { grid.chars[it] })
-            assertEquals(listOf(ext, 0x20000), sorted.getValue(CharLevel.EXT).map { grid.chars[it] })
-        },
-        "a polyphone's readings, the first first" to { assertEquals(listOf("da", "ta"), grid.readings(at(out)).map { it.spelling }) },
-        "found by any reading, toneless, across groups" to {
-            assertEquals(listOf(at(0x9F97), at(out), at(ext)), grid.find("da", sorted))
-            assertEquals(listOf(at(out)), grid.find("TA", sorted))
-        },
+    // as the page lists each group's cells
+    private val sorted = mapOf(
+        CharLevel.L3 to cells(TestCharLevels.AT_8104, TestCharLevels.AT_6501),
+        CharLevel.OUT to cells(0x9F97, out),
+        CharLevel.EXT to cells(ext, 0x20000),
     )
+
+    private fun cells(vararg codePoints: Int) = codePoints.map(grid.chars::indexOf).toIntArray()
 
     // a group with held characters goes to the top (扩展区 first); the grid and file keep GRID's order
     @Test

@@ -32,13 +32,13 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
   assert.equal(blockOf(page, 'youmo-engine'), NO_ENGINE);
   assert.equal(blockOf(page, 'youmo-lib'), readFileSync(join(src, 'lib.js'), 'utf8').replace(/\n+$/, ''));
   assert.equal(JSON.parse(blockOf(page, 'youmo-format')).limits.fileBytes > 0, true);
-  for (const [id, file] of [['youmo-ai', 'ai.js'], ['youmo-tabs', 'tabs.js'], ['youmo-form', 'form.js'], ['youmo-maker', 'maker.js'], ['youmo-form-dom', 'form-dom.js'], ['youmo-layout-maker', join('layout', 'layout-maker.js')], ['youmo-layout-edit', join('layout', 'layout-edit.js')], ['youmo-ui', join('layout', 'ui.js')]]) {
+  for (const [id, file] of [['youmo-ai', 'ai.js'], ['youmo-tabs', 'tabs.js'], ['youmo-form', 'form.js'], ['youmo-maker', 'maker.js'], ['youmo-browser', 'browser.js'], ['youmo-form-dom', 'form-dom.js'], ['youmo-layout-maker', join('layout', 'layout-maker.js')], ['youmo-layout-edit', join('layout', 'layout-edit.js')], ['youmo-ui', join('layout', 'ui.js')]]) {
     assert.equal(blockOf(page, id), readFileSync(join(src, file), 'utf8').replace(/\n+$/, ''), id);
   }
   assert.ok(page.includes(readFileSync(join(src, 'style.css'), 'utf8').replace(/\n+$/, '') + '\n' + readFileSync(join(LAYOUT_SRC, 'style.css'), 'utf8').replace(/\n+$/, '')));
   const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page)[1];
   const run = [...page.matchAll(/<script(?![^>]*type="application\/json")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.equal(run.length, 11);
+  assert.equal(run.length, 12);
   assert.match(csp, /default-src 'none'/);
   assert.ok(!/unsafe-inline'[^;]*;/.test(/script-src [^;]*;/.exec(csp)[0]));
   assert.deepEqual(/script-src ([^;]*);/.exec(csp)[1].split(' '), ["'wasm-unsafe-eval'"].concat(run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'")));
@@ -483,6 +483,7 @@ test('a condition in words, every one the app\'s boards use', () => {
   assert.match(LM.whenWords('scheme=MS', 'letters'), /哪个时候都不出现/);
   for (const odd of ['__proto__=a', 'constructor', 'ime=constructor', 'field=toString']) assert.equal(typeof LM.whenWords(odd), 'string');
   assert.equal(LM.whenWords('ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon'), '输入法是用 ; 键的双拼（如微软）时，并且双拼方案要用 ; 键时，并且键盘不分体时；或者码表要用 ; 键时');
+  assert.equal(LM.whenWords('table !table-extra, composing table-extra=apostrophe'), '用五笔、仓颉这类码表时，并且码表不用字母以外的键时；或者正在打字、还没选字时，并且码表要用 分词 键时');
   for (const base of FORMAT.bases) {
     for (const m of source(base).matchAll(/ when="([^"]*)"/g)) assert.doesNotMatch(LM.whenWords(m[1]), /满足/, m[1]);
   }

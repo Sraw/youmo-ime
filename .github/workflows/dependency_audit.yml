@@ -1,8 +1,8 @@
 name: Dependency Audit
 
 # The Rust crates the lock files pin held to RustSec's advisories: a published vulnerability in one fails the run
-# (unmaintained and yanked ones are only named). Weekly, as an advisory comes without a commit. Gradle's and npm's
-# libraries are not looked at: they have no list a reader without write access checks.
+# (unmaintained and yanked ones are only named). Weekly, as an advisory comes without a commit. Gradle's libraries
+# are not looked at: they have no list a reader without write access checks.
 
 on:
   schedule:
