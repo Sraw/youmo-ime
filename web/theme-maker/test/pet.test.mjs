@@ -118,6 +118,16 @@ test('the save check holds each sheet to PetLimits, as the app’s import does',
   assert.deepEqual(errors(left), []);
 });
 
+test('a sheet whose header says a side past an i32 is refused by its side, as any too wide', () => {
+  const d = pet.setSheet(base(), E, L, lim, 'idle', 'i.png', png(64, 64));
+  for (const [w, h] of [[2 ** 31, 64], [64, 2 ** 32 - 1], [2 ** 32 - 1, 2 ** 32 - 1], [2 ** 31 - 1, 2 ** 31 - 1]]) {
+    const said = new RegExp(' 是 ' + w + '×' + h + ' px，边长最多 2048 px');
+    assert.throws(() => pet.setSheet(base(), E, L, lim, 'idle', 'i.png', png(w, h)), said);
+    const huge = M.doc(d.xml, { ...d.files, 'pet-idle.png': png(w, h) });
+    assert.match(errors(huge).join(), said);
+  }
+});
+
 test('a theme with a pet is saved with min-app 0.6.3', () => {
   const d = pet.setSheet(base(), E, L, lim, 'idle', 'i.png', png(64, 64));
   assert.equal(read(d).theme.info(false).minApp, '0.6.3');

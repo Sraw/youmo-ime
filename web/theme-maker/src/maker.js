@@ -1012,6 +1012,7 @@
   function skinError(e) {
     switch (e.reason) {
       case 'NOT_ZIP': case 'BROKEN': return '皮肤文件损坏了，或者不是皮肤';
+      case 'MEMORY': return '这个皮肤太大，浏览器内存不够';
       case 'UNKNOWN': return '这个文件不是能转换的皮肤：能转换的是百度（.bds、.bdi、.bda）、讯飞（.it）、搜狗手机版（.ssf）的皮肤和 FlorisBoard（.flex）、同文（.yaml）的主题';
       case 'NOT_THEME': return '只能导入主题文件（.theme）和别的输入法的皮肤（百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）：' + e.detail + ' 都不是。以前导出的 .zip 主题改名成 .theme 就能导入。';
       case 'TOO_BIG': return '皮肤文件超过 64 MB';
@@ -1163,6 +1164,8 @@
       for (const n of c.wanted) decoded[n] = await read(n);
       c = E.convertSkin(entries, decoded, fileName);
     }
+    // the PNGs' canvases need the room
+    for (const n of Object.keys(decoded)) delete decoded[n];
     if (!c.ok) throw new L.SkinError(c.reason || 'BROKEN', c.detail || '');
     const files = Object.create(null);
     for (const f of c.files) {

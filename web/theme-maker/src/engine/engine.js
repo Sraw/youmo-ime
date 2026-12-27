@@ -55,19 +55,19 @@ const KEPT_BYTES = 64 << 20;
 
 function imports() {
   const own = { exports: null };
-  const read = (at, n) => FROM_UTF8.decode(new Uint8Array(own.exports.memory.buffer, at, n));
+  const read = (at, n) => FROM_UTF8.decode(new Uint8Array(own.exports.memory.buffer, at >>> 0, n));
   own.page = {
     measure(textAt, textLen, fontAt, fontLen, weight, size, out) {
       const m = measuring.measure(read(textAt, textLen), read(fontAt, fontLen), weight, size);
       // the view after the measure, as memory may have grown since the last
       const view = new DataView(own.exports.memory.buffer);
-      m.forEach((v, i) => view.setFloat64(out + 8 * i, v, true));
+      m.forEach((v, i) => view.setFloat64((out >>> 0) + 8 * i, v, true));
     },
     legacy_text(at, n) {
-      own.text = UTF8.encode(new TextDecoder('gb18030').decode(new Uint8Array(own.exports.memory.buffer, at, n)));
+      own.text = UTF8.encode(new TextDecoder('gb18030').decode(new Uint8Array(own.exports.memory.buffer, at >>> 0, n)));
       return own.text.length;
     },
-    take_text(out) { new Uint8Array(own.exports.memory.buffer).set(own.text, out); },
+    take_text(out) { new Uint8Array(own.exports.memory.buffer).set(own.text, out >>> 0); },
     late: () => (performance.now() > until ? 1 : 0),
     fault(at, n) {
       const said = read(at, n);
@@ -104,11 +104,15 @@ async function prepareSpare() {
   }
 }
 
-/** Question [name] as [write] writes what it takes: `{json, rest}`, the answer and the bytes after it; `rest` null where the engine fell. */
+/** Whether what stopped the engine is memory it could not have: Rust's allocator says nothing before its trap, a panic does. */
+const outOfMemory = (e) => (faultSaid ? /capacity overflow/.test(faultSaid) : /unreachable|out of memory|allocation/i.test(e.message));
+
+/** Question [name] as [write] writes what it takes: `{json, rest}`, the answer and the bytes after it; `rest` null where the engine fell, `memory` whether for want of it. */
 function ask(name, write = () => {}) {
   const w = new Writer().text(name);
   write(w);
   const request = w.written();
+  const length = request.reduce((n, b) => n + b.length, 0);
   try {
     if (!running) {
       running = spare || instanceNow();
@@ -116,9 +120,11 @@ function ask(name, write = () => {}) {
       prepareSpare();
     }
     const e = running;
-    const at = e.request(request.length);
-    new Uint8Array(e.memory.buffer, at, request.length).set(request);
-    const from = e.answer();
+    // the buffer after the call, which may grow the memory; an address past 2 GB comes negative
+    const at = e.request(length) >>> 0;
+    const into = new Uint8Array(e.memory.buffer, at, length);
+    request.reduce((n, b) => (into.set(b, n), n + b.length), 0);
+    const from = e.answer() >>> 0;
     const bytes = new Uint8Array(e.memory.buffer, from, e.answer_len()).slice();
     const n = new DataView(bytes.buffer).getInt32(0, true);
     return { json: JSON.parse(FROM_UTF8.decode(bytes.subarray(4, 4 + n))), rest: bytes.subarray(4 + n) };
@@ -127,17 +133,18 @@ function ask(name, write = () => {}) {
     running = null;
     prepareSpare();
     const said = faultSaid || e.message || String(e);
+    const memory = outOfMemory(e);
     faultSaid = '';
-    return { json: failed('the engine failed: ' + said), rest: null };
+    return { json: failed('the engine failed: ' + said), rest: null, memory };
   }
 }
 
-/** A question of a skin's: `{json, rest}`, the engine's fall told as a broken file, which is what such a skin is. */
+/** A question of a skin's: `{json, rest}`, the engine's fall told as a broken file, which is what such a skin is, or as one too big for the memory there is. */
 function askSkin(name, write) {
   until = performance.now() + SKIN_MS;
   try {
-    const { json, rest } = ask(name, write);
-    return rest ? { json, rest } : { json: { ...json, reason: 'BROKEN', detail: json.problems[0].message }, rest };
+    const { json, rest, memory } = ask(name, write);
+    return rest ? { json, rest } : { json: { ...json, reason: memory ? 'MEMORY' : 'BROKEN', detail: json.problems[0].message }, rest };
   } finally {
     until = Infinity;
   }
@@ -570,7 +577,7 @@ const YoumoEngine = {
     const convert = (layouts) => askSkin('convertSkin', (w) => { files.write(w).list(read, (one) => one(w)).text(file).bool(layouts); });
     let { json, rest } = convert(true);
     // the app catches what a bad key layout throws and leaves only the layout out; wasm falls whole
-    if (!rest) ({ json, rest } = convert(false));
+    if (!rest && json.reason !== 'MEMORY') ({ json, rest } = convert(false));
     if (!json.wanted) letGo();
     if (!json.ok) return json;
     return { ...json, files: json.files.map(({ at, ...f }) => (f.width ? { ...f, rgba: rgbaOf(rest, at) } : { ...f, bytes: rest.slice(...at) })) };
@@ -581,9 +588,9 @@ const YoumoEngine = {
     const own = image && imageOf({ width: image.width, height: image.height, data: image.rgba }, 'rgba');
     if (!own) wrong('image: not {width, height, rgba}');
     const [toWidth, toHeight] = [whole(width, 'width'), whole(height, 'height')];
-    const { json, rest } = ask('skinResized', (w) => w.i32(own.width).i32(own.height).blob(own.data).i32(toWidth).i32(toHeight));
+    const { json, rest } = askSkin('skinResized', (w) => w.i32(own.width).i32(own.height).blob(own.data).i32(toWidth).i32(toHeight));
     letGo();
-    if (json.problems) throw new Error(json.problems[0].message);
+    if (json.problems) throw Object.assign(new Error(json.problems[0].message), { reason: json.reason });
     return { ...json, rgba: rgbaOf(rest, [0, rest.length]) };
   },
 
@@ -599,7 +606,8 @@ const YoumoEngine = {
 
   /** What the app refuses [state]'s sheet for, `{id, args}`, or null: [width]×[height] px (0: no image), [bytes] long. */
   petSheet: (state, width, height, bytes, animated) =>
-    value('petSheet', (w) => petState(w, state).i32(whole(width, 'width')).i32(whole(height, 'height')).i32(whole(bytes, 'bytes')).bool(animated)),
+    // a PNG's header can say a side past an i32: past every limit all the same
+    value('petSheet', (w) => petState(w, state).i32(whole(Math.min(width, 0x7fffffff), 'width')).i32(whole(Math.min(height, 0x7fffffff), 'height')).i32(whole(bytes, 'bytes')).bool(animated)),
 };
 
 const engine = { YoumoEngine, ready: null };
