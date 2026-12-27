@@ -11,6 +11,7 @@ use std::fs;
 use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
+use youmo_engine::data::crc32;
 use youmo_engine::text::charset::Charset;
 use youmo_scene::layout::check::Sources;
 use youmo_scene::layout::user;
@@ -174,10 +175,13 @@ pub fn entries(b: &[u8], file_name: &str) -> R<Entries> {
 const LOCAL: u32 = 0x0403_4b50;
 const CENTRAL: u32 = 0x0201_4b50;
 const END: u32 = 0x0605_4b50;
+const END64: u32 = 0x0606_4b50;
 const DESCRIPTOR_SIG: u32 = 0x0807_4b50;
 const ENCRYPTED: u16 = 1;
 const DESCRIPTOR: u16 = 8;
 const UTF8: u16 = 0x800;
+/// A field that says its value is in the ZIP64 extra field.
+const ELSEWHERE: u32 = u32::MAX;
 
 fn u16_(b: &[u8], at: usize) -> u16 {
     b.get(at..at + 2).map_or(0, |x| u16::from_le_bytes([x[0], x[1]]))
@@ -195,10 +199,33 @@ struct Packed {
     data: usize,
     packed: usize,
     inflated: Option<Vec<u8>>,
+    // the size and CRC-32 its headers give: they tell one only marked as encrypted
+    sums: Vec<(Option<usize>, u32)>,
+}
+
+/// The header's 32-bit `fields`, each that is [ELSEWHERE] from the ZIP64 `extra` field; none where that has it not.
+fn fields<const N: usize>(fields: [u32; N], mut extra: &[u8]) -> [Option<usize>; N] {
+    while extra.len() >= 4 && u16_(extra, 0) != 1 {
+        extra = extra.get(4 + usize::from(u16_(extra, 2))..).unwrap_or_default();
+    }
+    let len = usize::from(u16_(extra, 2));
+    let mut wide = extra.get(4..4 + len).unwrap_or_default().as_chunks::<8>().0.iter();
+    fields.map(|v| match v {
+        ELSEWHERE => wide.next().and_then(|x| usize::try_from(u64::from_le_bytes(*x)).ok()),
+        _ => Some(v as usize),
+    })
+}
+
+/// Where the data of the local header at `p` begins, its packed size, and its size with its CRC-32.
+fn local(b: &[u8], p: usize) -> (usize, Option<usize>, (Option<usize>, u32)) {
+    let extra = p + 30 + usize::from(u16_(b, p + 26));
+    let data = extra + usize::from(u16_(b, p + 28));
+    let [size, packed] = fields([u32_(b, p + 22), u32_(b, p + 18)], b.get(extra..data).unwrap_or_default());
+    (data, packed, (size, u32_(b, p + 14)))
 }
 
 /// `/`-separated, no directories, the first of a name twice; at least one. By its central directory, else entry by entry
-/// (skin tools write odd ZIPs).
+/// (skin tools write odd ZIPs, and some spoil a skin's fields on purpose: what one says wrongly is taken from another).
 fn unzip(b: &[u8], budget: i64) -> R<Entries> {
     if b.starts_with(b"Skin") {
         return fail(Reason::SogouEncrypted, "");
@@ -230,38 +257,53 @@ fn unzip(b: &[u8], budget: i64) -> R<Entries> {
     if out.is_empty() { fail(Reason::NotZip, "") } else { Ok(out) }
 }
 
-// none where there is none to read, or one that says none (a tool left it empty)
+// none where there is none to read, or one whose entries' places are not known. The end's count is not trusted
 fn central(b: &[u8]) -> R<Option<Vec<Packed>>> {
     let Some(last) = b.len().checked_sub(22) else { return Ok(None) };
     let Some(end) = (last.saturating_sub(0xFFFF)..=last).rev().find(|&i| u32_(b, i) == END) else { return Ok(None) };
-    let (count, mut p) = (u16_(b, end + 10), u32_(b, end + 16) as usize);
-    if i32::from(count) > limits::MAX_ENTRIES {
-        return fail(Reason::TooManyFiles, "");
-    }
-    if count == 0 || p >= end {
-        return Ok(None);
-    }
+    let (count, mut p) = (usize::from(u16_(b, end + 10)), u32_(b, end + 16) as usize);
     let mut out = Vec::new();
-    for _ in 0..count {
-        if p + 46 > b.len() || u32_(b, p) != CENTRAL {
-            return Ok(None);
+    let mut read = 0;
+    while p < end && u32_(b, p) == CENTRAL {
+        if out.len() as i32 >= limits::MAX_ENTRIES {
+            return fail(Reason::TooManyFiles, "");
         }
-        let (flags, method, packed) = (u16_(b, p + 8), u16_(b, p + 10), u32_(b, p + 20) as usize);
+        let (flags, method) = (u16_(b, p + 8), u16_(b, p + 10));
         let [len, extra, comment] = [28, 30, 32].map(|o| usize::from(u16_(b, p + o)));
-        let local = u32_(b, p + 42) as usize;
+        let next = p + 46 + len + extra + comment;
         let Some(raw) = b.get(p + 46..p + 46 + len) else { return Ok(None) };
         let name = name(raw, flags)?;
-        if local + 30 > b.len() || u32_(b, local) != LOCAL {
+        let wide = b.get(p + 46 + len..p + 46 + len + extra).unwrap_or_default();
+        let [size, packed, at] = fields([24, 20, 42].map(|o| u32_(b, p + o)), wide);
+        let Some(at) = at.filter(|&at| at < b.len() && u32_(b, at) == LOCAL) else { return Ok(None) };
+        let (data, local_packed, sum) = local(b, at);
+        let Some(packed) = packed.or(local_packed) else { return Ok(None) };
+        if b.len().checked_sub(data).is_none_or(|rest| packed > rest) {
             return Ok(None);
         }
-        let data = local + 30 + usize::from(u16_(b, local + 26)) + usize::from(u16_(b, local + 28));
-        if data + packed > b.len() {
-            return Ok(None);
+        // entries may share their data: not read over and over
+        read += packed as i64;
+        if read > limits::MAX_ARCHIVE_BYTES {
+            return fail(Reason::UnpackedTooBig, &name);
         }
-        out.push(Packed { name, flags, method, data, packed, inflated: None });
-        p += 46 + len + extra + comment;
+        let sums = vec![(size, u32_(b, p + 16)), sum];
+        out.push(Packed { name, flags, method, data, packed, inflated: None, sums });
+        p = next;
     }
-    Ok(Some(out))
+    let whole = p == end || out.len() == count || u32_(b, p) == END64;
+    Ok((whole && !out.is_empty()).then_some(out))
+}
+
+/// Past the descriptor an entry's data may have at `p`, whatever its flag (`flagged`) says: where a header or the end
+/// follows. None where none does.
+fn past_descriptor(b: &[u8], p: usize, flagged: bool) -> Option<usize> {
+    let lengths: &[usize] = match flagged {
+        _ if u32_(b, p) == DESCRIPTOR_SIG => &[16, 24],
+        true => &[12, 0, 20],
+        false => &[0, 12, 20],
+    };
+    let ends = |&p: &usize| p == b.len() || matches!(u32_(b, p), LOCAL | CENTRAL | END | END64);
+    lengths.iter().map(|n| p + n).find(ends)
 }
 
 // entries one after another from the start: a ZIP whose directory is broken or missing
@@ -273,47 +315,78 @@ fn scan(b: &[u8], budget: i64) -> R<Vec<Packed>> {
             return fail(Reason::TooManyFiles, "");
         }
         let (flags, method) = (u16_(b, p + 6), u16_(b, p + 8));
-        let len = usize::from(u16_(b, p + 26));
-        let data = p + 30 + len + usize::from(u16_(b, p + 28));
+        let (flagged, marked) = (flags & DESCRIPTOR != 0, flags & ENCRYPTED != 0);
+        let (data, packed, sum) = local(b, p);
         if data > b.len() {
             return fail(Reason::NotZip, "");
         }
-        let name = name(&b[p + 30..p + 30 + len], flags)?;
-        let mut packed = u32_(b, p + 18) as usize;
-        let mut inflated = None;
-        if flags & DESCRIPTOR != 0 {
-            // sizes after the data: a deflated stream ends itself, a stored one cannot be found
-            if method != 8 {
-                return fail(Reason::NotZip, "");
+        let name = name(&b[p + 30..p + 30 + usize::from(u16_(b, p + 26))], flags)?;
+        let known = packed.filter(|&n| {
+            let after = |n| past_descriptor(b, data + n, flagged);
+            match n {
+                _ if n > b.len() - data => false,
+                // no deflated stream is empty; a stored one's 0 may stand for a size not told
+                0 if method == 8 => false,
+                0 if marked && !flagged => after(0).is_some(),
+                0 if flagged => name.ends_with('/') || after(0).is_some_and(|q| q > data),
+                _ => !flagged || after(n).is_some(),
             }
-            if flags & ENCRYPTED != 0 {
-                return fail(Reason::Encrypted, &name);
+        });
+        let (packed, inflated) = match known {
+            Some(n) => (n, None),
+            // a deflated stream ends itself, a stored one cannot be found
+            None if method != 8 => return fail(Reason::NotZip, ""),
+            None => {
+                let cap = limits::MAX_ENTRY_BYTES.min(budget - held);
+                let (bytes, used) = match inflated_of(&b[data..], None, cap, &name) {
+                    Ok((bytes, used)) if !marked || told(b, data + used, used, sum, &bytes) => (bytes, used),
+                    Err(e) if !marked => return Err(e),
+                    _ => return fail(Reason::Encrypted, &name),
+                };
+                held += bytes.len() as i64;
+                (used, Some(bytes))
             }
-            let (bytes, used) = inflated_of(&b[data..], None, limits::MAX_ENTRY_BYTES.min(budget - held), &name)?;
-            held += bytes.len() as i64;
-            (inflated, packed) = (Some(bytes), used);
-        }
-        if data + packed > b.len() {
-            return fail(Reason::NotZip, "");
-        }
-        out.push(Packed { name, flags, method, data, packed, inflated });
-        p = data + packed;
-        if flags & DESCRIPTOR != 0 {
-            p += if u32_(b, p) == DESCRIPTOR_SIG { 16 } else { 12 };
-        }
+        };
+        out.push(Packed { name, flags, method, data, packed, inflated, sums: vec![sum] });
+        let end = data + packed;
+        p = past_descriptor(b, end, flagged).unwrap_or(match flagged {
+            true if u32_(b, end) == DESCRIPTOR_SIG => end + 16,
+            true => end + 12,
+            false => end,
+        });
     }
     if out.is_empty() { fail(Reason::NotZip, "") } else { Ok(out) }
+}
+
+// `bytes`, inflated from `used` ones to `end`, are what the header's `sum` or the descriptor at `end` says. An empty
+// header says nothing: two bytes of encrypted data can read as an empty stream
+fn told(b: &[u8], end: usize, used: usize, sum: (Option<usize>, u32), bytes: &[u8]) -> bool {
+    let at = if u32_(b, end) == DESCRIPTOR_SIG { end + 4 } else { end };
+    let descriptor =
+        u32_(b, at + 4) as usize == used && proven(&[(Some(u32_(b, at + 8) as usize), u32_(b, at))], bytes);
+    descriptor || (sum.1 != 0 && proven(&[sum], bytes))
+}
+
+fn proven(sums: &[(Option<usize>, u32)], bytes: &[u8]) -> bool {
+    sums.iter().any(|&(size, sum)| size == Some(bytes.len()) && sum == crc32(bytes))
 }
 
 fn unpack(b: &[u8], e: &Packed, left: i64) -> R<Vec<u8>> {
     let data = &b[e.data..e.data + e.packed];
     let cap = limits::MAX_ENTRY_BYTES.min(left);
-    match e.method {
-        _ if e.flags & ENCRYPTED != 0 => fail(Reason::Encrypted, &e.name),
+    let read = match e.method {
         0 if e.packed as i64 > cap => fail(Reason::UnpackedTooBig, &e.name),
-        0 => Ok(data.to_vec()),
-        8 => Ok(inflated_of(data, Some(e.packed), cap, &e.name)?.0),
+        0 => Ok((data.to_vec(), e.packed)),
+        8 => inflated_of(data, Some(e.packed), cap, &e.name),
         // Encrypted's case too, as its sentence says: a file encrypted or packed in a way not read
+        _ => fail(Reason::Encrypted, &e.name),
+    };
+    if e.flags & ENCRYPTED == 0 {
+        return Ok(read?.0);
+    }
+    // only marked so, against unpacking, if it reads as plain to its last byte
+    match read {
+        Ok((bytes, used)) if used == e.packed && proven(&e.sums, &bytes) => Ok(bytes),
         _ => fail(Reason::Encrypted, &e.name),
     }
 }
@@ -436,5 +509,257 @@ mod tests {
             b[at + flags + 1] &= !8;
         }
         assert!(entries(&b, "x.zip").unwrap().contains("中.png"));
+    }
+
+    /// What a tool against unpacking did to an entry of [odd].
+    #[derive(Clone, Default)]
+    struct Odd {
+        stored: bool,
+        // the encrypted bit in the local header, in the directory
+        marked: (bool, bool),
+        // the descriptor bit, and whether one is written, with its signature or without
+        flagged: bool,
+        descriptor: Option<bool>,
+        // the local header's sizes and CRC-32 0, as a streaming writer leaves them
+        streamed: bool,
+        // the directory's sizes and offset 0xFFFFFFFF; with a ZIP64 field that holds them
+        elsewhere: bool,
+        wide: bool,
+        // ZipCrypto's work: 12 bytes before the data, none of it plain
+        encrypted: bool,
+    }
+
+    fn deflated(b: &[u8]) -> Vec<u8> {
+        miniz_oxide::deflate::compress_to_vec(b, 6)
+    }
+
+    /// A ZIP of `files`; the end record's two counts and the directory's length are `end`'s where given.
+    fn odd(files: &[(&str, &[u8], Odd)], end: Option<(u16, u16, u32)>) -> Vec<u8> {
+        let (mut b, mut dir) = (Vec::new(), Vec::new());
+        for (name, plain, o) in files {
+            let (at, crc, size) = (b.len() as u32, crc32(plain), plain.len() as u32);
+            let mut data = if o.stored { plain.to_vec() } else { deflated(plain) };
+            if o.encrypted {
+                data = zip_crypto(&data, crc);
+            }
+            let method = if o.stored { 0u16 } else { 8 };
+            let flags = |marked| u16::from(marked) | if o.flagged { DESCRIPTOR } else { 0 };
+            let packed = data.len() as u32;
+            let put = |b: &mut Vec<u8>, shorts: &[u16], sums: [u32; 3]| {
+                shorts.iter().for_each(|x| b.extend(x.to_le_bytes()));
+                sums.iter().for_each(|x| b.extend(x.to_le_bytes()));
+                b.extend((name.len() as u16).to_le_bytes());
+            };
+            b.extend(LOCAL.to_le_bytes());
+            let sums = if o.streamed { [0; 3] } else { [crc, packed, size] };
+            put(&mut b, &[20, flags(o.marked.0), method, 0, 0], sums);
+            b.extend([0, 0]);
+            b.extend(name.as_bytes());
+            b.extend(&data);
+            if let Some(signed) = o.descriptor {
+                let sig = signed.then_some(DESCRIPTOR_SIG);
+                sig.into_iter().chain([crc, packed, size]).for_each(|x| b.extend(x.to_le_bytes()));
+            }
+            dir.extend(CENTRAL.to_le_bytes());
+            let [p, s, offset] = if o.elsewhere { [ELSEWHERE; 3] } else { [packed, size, at] };
+            put(&mut dir, &[20, 20, flags(o.marked.1), method, 0, 0], [crc, p, s]);
+            dir.extend((if o.wide { 32u16 } else { 0 }).to_le_bytes());
+            dir.extend([0; 10]);
+            dir.extend(offset.to_le_bytes());
+            dir.extend(name.as_bytes());
+            if o.wide {
+                // another field first: the ZIP64 one is looked for
+                dir.extend([7, 0, 0, 0, 1, 0, 24, 0]);
+                [size, packed, at].iter().for_each(|&x| dir.extend(u64::from(x).to_le_bytes()));
+            }
+        }
+        let (at, n) = (b.len() as u32, files.len() as u16);
+        let (disk, all, len) = end.unwrap_or((n, n, dir.len() as u32));
+        b.extend(dir);
+        b.extend(END.to_le_bytes());
+        [0, 0, disk, all].iter().for_each(|x| b.extend(x.to_le_bytes()));
+        [len, at].iter().for_each(|x| b.extend(x.to_le_bytes()));
+        b.extend([0, 0]);
+        b
+    }
+
+    /// PKWARE's traditional encryption, by the password `x`.
+    fn zip_crypto(b: &[u8], crc: u32) -> Vec<u8> {
+        // the CRC-32's step without its inversions
+        let step = |k: u32, x: u8| !youmo_engine::data::crc32_on(!k, &[x]);
+        let mut keys = [0x1234_5678u32, 0x2345_6789, 0x3456_7890];
+        let update = |keys: &mut [u32; 3], x: u8| {
+            keys[0] = step(keys[0], x);
+            keys[1] = keys[1].wrapping_add(keys[0] & 0xFF).wrapping_mul(134_775_813).wrapping_add(1);
+            keys[2] = step(keys[2], (keys[1] >> 24) as u8);
+        };
+        update(&mut keys, b'x');
+        let head = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, (crc >> 24) as u8];
+        let mut out = Vec::new();
+        for &x in head.iter().chain(b) {
+            let t = (keys[2] | 2) & 0xFFFF;
+            out.push(x ^ (t.wrapping_mul(t ^ 1) >> 8) as u8);
+            update(&mut keys, x);
+        }
+        out
+    }
+
+    const TEXT: &[u8] = b"[PANEL]\nBACK_STYLE=1\nBACK_STYLE=1\nBACK_STYLE=1\n";
+
+    fn reads(b: &[u8], what: &str) {
+        let e = entries(b, "x.bds").unwrap_or_else(|e| panic!("{what}: {:?} {:?}", e.reason, e.detail));
+        assert_eq!(e.names().collect::<Vec<_>>(), ["port/a.ini", "b.png"], "{what}");
+        assert_eq!((e.get("port/a.ini"), e.get("b.png")), (Some(TEXT), Some(&[9; 300][..])), "{what}");
+    }
+
+    /// Both files of [reads] spoiled as `o`, one of them stored if `stored`.
+    fn both(o: &Odd, stored: bool, end: Option<(u16, u16, u32)>) -> Vec<u8> {
+        odd(&[("port/a.ini", TEXT, Odd { stored, ..o.clone() }), ("b.png", &[9; 300], o.clone())], end)
+    }
+
+    // @Uat("ST-406")
+    #[test]
+    fn a_skin_spoiled_against_unpacking_is_read() {
+        let marks = [(false, false), (false, true), (true, true), (true, false)];
+        let ends = [None, Some((0, 0, 0)), Some((1, 1, 7)), Some((2, 0, u32::MAX)), Some((0xFFFF, 0xFFFF, 0))];
+        // the bit true, true of one unsigned, false of one not written, false of one written; and as a stream leaves it
+        let told = [
+            (false, None),
+            (true, Some(true)),
+            (true, Some(false)),
+            (true, None),
+            (false, Some(true)),
+            (false, Some(false)),
+        ];
+        for (marked, end) in marks.iter().flat_map(|m| ends.iter().map(move |e| (*m, *e))) {
+            for (flagged, descriptor) in told {
+                for (elsewhere, wide) in [(false, false), (true, false), (true, true)] {
+                    for (streamed, stored) in [(false, false), (false, true), (true, false), (true, true)] {
+                        // nothing tells where a stored one ends
+                        if streamed && (descriptor.is_none() || (stored && elsewhere && !wide)) {
+                            continue;
+                        }
+                        let o = Odd { marked, flagged, descriptor, streamed, elsewhere, wide, ..Odd::default() };
+                        let what = format!(
+                            "{marked:?} {end:?} {flagged} {descriptor:?} {elsewhere} {wide} {streamed} {stored}"
+                        );
+                        reads(&both(&o, stored, end), &what);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_folder_or_a_second_file_of_a_name_is_passed_over() {
+        let o = Odd { marked: (true, true), ..Odd::default() };
+        let folder = Odd { stored: true, ..o.clone() };
+        let files: [(&str, &[u8], Odd); 5] = [
+            ("port/", b"", folder.clone()),
+            ("port/a.ini/", b"", folder),
+            ("port/a.ini", TEXT, o.clone()),
+            ("b.png", &[9; 300], o.clone()),
+            ("port/a.ini", b"another", o),
+        ];
+        reads(&odd(&files, None), "by the directory");
+        let spoiled = files.map(|(n, b, o)| (n, b, Odd { elsewhere: true, flagged: true, ..o }));
+        reads(&odd(&spoiled, None), "by the local headers");
+    }
+
+    #[test]
+    fn an_encrypted_entry_is_still_refused() {
+        for stored in [false, true] {
+            for (elsewhere, flagged) in [(false, false), (true, false), (false, true), (true, true)] {
+                for streamed in [false, flagged] {
+                    let descriptor = flagged.then_some(true);
+                    let o = Odd {
+                        marked: (true, true),
+                        encrypted: true,
+                        elsewhere,
+                        flagged,
+                        descriptor,
+                        streamed,
+                        ..Odd::default()
+                    };
+                    let err = entries(&both(&o, stored, None), "x.bds").err().expect("refused");
+                    // stored, its size told only after it: not found, encrypted or not
+                    let lost = stored && streamed && elsewhere;
+                    let reason = if lost { Reason::NotZip } else { Reason::Encrypted };
+                    assert_eq!(err.reason, reason, "{stored} {elsewhere} {flagged} {streamed}");
+                    let said = crate::said::refused(&crate::Refused::Skin(err), "x.bds");
+                    assert!(lost || said == "皮肤里有加密或用读不了的方式压缩的文件", "{said}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn one_marked_as_encrypted_proves_itself_plain() {
+        let o = Odd { marked: (true, true), ..Odd::default() };
+        let good = both(&o, false, None);
+        let crc = crc32(TEXT).to_le_bytes();
+        let mut wrong = good.clone();
+        for at in (0..good.len() - 4).filter(|&i| good[i..i + 4] == crc) {
+            wrong[at] ^= 1;
+        }
+        assert_eq!(reason(entries(&wrong, "x.bds")), Reason::Encrypted, "another CRC-32");
+        // `03 00` is a whole empty stream: 1 in 1024 encrypted ones begins so
+        let mut empty =
+            both(&Odd { flagged: true, streamed: true, elsewhere: true, descriptor: Some(true), ..o }, false, None);
+        empty[40..42].copy_from_slice(&[3, 0]);
+        assert_eq!(reason(entries(&empty, "x.bds")), Reason::Encrypted, "an empty stream before other bytes");
+    }
+
+    #[test]
+    fn a_spoiled_zip_is_held_to_the_limits() {
+        let bomb = vec![0; 8 << 20];
+        for marked in [(false, false), (true, true)] {
+            for (flagged, elsewhere) in [(false, false), (false, true), (true, true)] {
+                let o = Odd { marked, flagged, elsewhere, ..Odd::default() };
+                let refused = if marked.0 { Reason::Encrypted } else { Reason::UnpackedTooBig };
+                assert_eq!(reason(entries(&odd(&[("a", &bomb, o)], None), "x.bds")), refused);
+            }
+        }
+        let one = Odd { stored: true, ..Odd::default() };
+        let names: Vec<String> = (0..=limits::MAX_ENTRIES).map(|i| format!("{i}")).collect();
+        for elsewhere in [false, true] {
+            let many: Vec<(&str, &[u8], Odd)> =
+                names.iter().map(|n| (n.as_str(), &b"x"[..], Odd { elsewhere, ..one.clone() })).collect();
+            assert_eq!(reason(entries(&odd(&many, Some((1, 0, 0))), "x.bds")), Reason::TooManyFiles);
+        }
+    }
+
+    #[test]
+    fn entries_sharing_their_data_do_not_have_it_read_over_and_over() {
+        // empty stored blocks: 5 MB that inflate to nothing, so no limit on what comes out holds it
+        let empty = [0u8, 0, 0, 0xFF, 0xFF].repeat(1 << 20);
+        let mut b = odd(&[("a", b"", Odd::default())], None);
+        let dir = b.windows(4).position(|w| w == CENTRAL.to_le_bytes()).unwrap();
+        let mut record = b[dir..dir + 47].to_vec();
+        record[20..24].copy_from_slice(&(empty.len() as u32).to_le_bytes());
+        b.splice(31..dir, empty);
+        let at = b.len() - 22 - 47;
+        b.splice(at..at + 47, record.repeat(4000));
+        let end = b.len() - 6;
+        b[end..end + 4].copy_from_slice(&(at as u32).to_le_bytes());
+        let from = Instant::now();
+        assert_eq!(reason(entries(&b, "x.bds")), Reason::UnpackedTooBig);
+        assert!(from.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_place_past_the_file_is_no_place() {
+        // the ZIP64 field's sizes and offset, each past what an index holds
+        for at in 0..3 {
+            let o = Odd { elsewhere: true, wide: true, ..Odd::default() };
+            let mut b = both(&o, true, None);
+            for i in (0..b.len() - 32).filter(|&i| b[i..i + 8] == [7, 0, 0, 0, 1, 0, 24, 0]).collect::<Vec<_>>() {
+                b[i + 8 + at * 8..i + 16 + at * 8].fill(0xFF);
+            }
+            reads(&b, "by the local headers");
+            // and not even a local header first
+            b[0] = 0;
+            assert_eq!(reason(entries(&b, "x.bds")), Reason::NotZip);
+        }
     }
 }
