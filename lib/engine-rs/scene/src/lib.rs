@@ -11,6 +11,7 @@ pub mod json;
 pub mod keys;
 pub mod kt;
 pub mod layout;
+pub mod look;
 pub mod parsed;
 pub mod pat;
 pub mod pet;

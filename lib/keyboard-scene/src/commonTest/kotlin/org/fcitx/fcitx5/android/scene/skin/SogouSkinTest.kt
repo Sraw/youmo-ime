@@ -24,7 +24,10 @@ class SogouSkinTest {
     private fun glyph(color: Int) = img(Pixels(48, 48).also { it.paste(Pixels.filled(30, 20, color), 9, 14) })
 
     // with the app's layouts, which the converter is not handed here
-    private fun placed(files: Map<String, ByteArray>) = SkinFixtures.convertWith(SogouSkin(SkinFiles(files, SkinFixtures.Platform())))
+    private fun placed(files: Map<String, ByteArray>): SkinConversion {
+        SkinCorpus.hold(files)
+        return SkinFixtures.convertWith(SogouSkin(SkinFiles(files, SkinFixtures.Platform())))
+    }
 
     private fun names(c: SkinConversion) = c.files.map { it.name }.toSet()
 

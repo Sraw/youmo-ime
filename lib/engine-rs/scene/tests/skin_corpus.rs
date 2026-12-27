@@ -1,6 +1,9 @@
 //! The Kotlin skin tests' conversions (lib/keyboard-scene's SkinCorpus, data/skin-corpus) converted again here: each
 //! result, theme.xml and files and notes, byte for byte the Kotlin one.
+#[path = "common/skins.rs"]
+mod skins;
 
+use skins::{CONVERTING, app_layouts, converted, count_panics, picture, unpack};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -9,9 +12,8 @@ use youmo_scene::parsed::Parsed;
 use youmo_scene::skin::files::{Entries, SkinPlatform};
 use youmo_scene::skin::json::Json;
 use youmo_scene::skin::look::{SkinAction, SkinBoard, SkinKeyBox};
-use youmo_scene::skin::pixels::{Pixels, PixelsImage, SkinImage};
+use youmo_scene::skin::pixels::{PixelsImage, SkinImage};
 use youmo_scene::skin::rime_compose::RimeCompose;
-use youmo_scene::skin::theme::{SkinConversion, SkinOutput};
 use youmo_scene::skin::yaml::{self, Node, Y};
 use youmo_scene::skin::{Reason, SkinError};
 use youmo_scene::skin::{converter, json, layout_writer};
@@ -22,12 +24,6 @@ fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonTest/data/skin-corpus")
 }
 
-const HEAD: usize = 11;
-
-fn be32(b: &[u8], at: usize) -> i32 {
-    i32::from_be_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
-}
-
 /// SkinFixtures.Platform: images in the test's own format (`IMG`, width, height, ARGB ints).
 struct Plain {
     max_pixels: i64,
@@ -35,38 +31,11 @@ struct Plain {
     sources: &'static Sources,
 }
 
-// the app's layouts and fragments, as SkinFixtures.appLayouts reads them
-fn app_layouts() -> &'static Sources {
-    thread_local! {
-        static SOURCES: &'static Sources = {
-            let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonMain/layouts");
-            let mut texts: Vec<(String, String)> = fs::read_dir(dir)
-                .unwrap()
-                .map(|e| e.unwrap().path())
-                .filter(|p| p.extension().is_some_and(|e| e == "xml"))
-                .map(|p| (p.file_stem().unwrap().to_string_lossy().to_string(), fs::read_to_string(&p).unwrap()))
-                .collect();
-            texts.sort();
-            let (fragments, layouts) = texts.into_iter().partition(|(id, _)| id == "grouped-bottom");
-            Box::leak(Box::new(Sources::new(layouts, fragments)))
-        };
-    }
-    SOURCES.with(|s| *s)
-}
-
 impl SkinPlatform for Plain {
     fn image(&self, b: &[u8]) -> Option<Rc<dyn SkinImage>> {
         assert!(!b.starts_with(b"BAD"), "a decoder failed");
-        if b.len() < HEAD || &b[..3] != b"IMG" {
-            return None;
-        }
-        let (w, h) = (be32(b, 3), be32(b, 7));
-        let size = w as i64 * h as i64;
-        if w <= 0 || h <= 0 || size > self.max_pixels || (b.len() as i64) < HEAD as i64 + 4 * size {
-            return None;
-        }
-        let argb = (0..size as usize).map(|i| be32(b, HEAD + 4 * i)).collect();
-        Some(Rc::new(PixelsImage(Pixels::with(w, h, argb))))
+        let p = picture(b.strip_prefix(b"IMG")?)?;
+        (p.width as i64 * p.height as i64 <= self.max_pixels).then(|| Rc::new(PixelsImage(p)) as Rc<dyn SkinImage>)
     }
 
     fn legacy_text(&self, b: &[u8]) -> String {
@@ -97,90 +66,6 @@ impl SkinPlatform for Plain {
     }
 }
 
-fn unpack(s: &str) -> Vec<u8> {
-    let b = s.as_bytes();
-    let hex = |i: usize| u8::from_str_radix(&s[i..i + 2], 16).unwrap();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'(' {
-            let x = s[i..].find('x').unwrap() + i;
-            let n: usize = s[i + 1..x].parse().unwrap();
-            let word: Vec<u8> = (0..4).map(|k| hex(x + 1 + 2 * k)).collect();
-            for _ in 0..n {
-                out.extend_from_slice(&word);
-            }
-            i = x + 1 + 8 + 1;
-        } else {
-            out.push(hex(i));
-            i += 2;
-        }
-    }
-    out
-}
-
-fn fnv(b: impl IntoIterator<Item = u8>) -> String {
-    let h = b.into_iter().fold(0xcbf29ce484222325u64, |h, x| (h ^ x as u64).wrapping_mul(0x100000001b3));
-    format!("{h:016x}")
-}
-
-fn text(out: &mut String, head: &str, t: &str) {
-    out.push_str(&format!("{head}\t{}\n{t}\n", t.len()));
-}
-
-/// SkinCorpus.result.
-fn result(c: &SkinConversion) -> String {
-    let mut out = format!("name\t{}\n", c.name);
-    for (k, v) in &c.notes.0 {
-        out.push_str(&format!("note\t{}{}\n", k.name(), v.iter().map(|a| format!("\t{a}")).collect::<String>()));
-    }
-    for f in &c.files {
-        match f {
-            SkinOutput::Image { name, pixels, max_bytes, shrink } => out.push_str(&format!(
-                "image\t{name}\t{}\t{}\t{max_bytes}\t{shrink}\t{}\n",
-                pixels.width,
-                pixels.height,
-                fnv(pixels.argb.iter().flat_map(|p| p.to_be_bytes()))
-            )),
-            SkinOutput::Bytes { name, bytes } => {
-                out.push_str(&format!("bytes\t{name}\t{}\t{}\n", bytes.len(), fnv(bytes.iter().copied())))
-            }
-        }
-    }
-    for (id, t) in &c.layouts {
-        text(&mut out, &format!("layout\t{id}"), t);
-    }
-    text(&mut out, "xml", &c.theme_xml);
-    if c.theme_xml_with_layouts != c.theme_xml {
-        text(&mut out, "xmlWithLayouts", &c.theme_xml_with_layouts);
-    }
-    out
-}
-
-thread_local! {
-    static PANICS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
-    static LAST_PANIC: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
-    static CONVERTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
-
-// the panics a hostile skin makes on purpose, counted and not printed; the test's own still told
-fn count_panics() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        let before = std::panic::take_hook();
-        std::panic::set_hook(Box::new(move |info| {
-            if CONVERTING.get() {
-                PANICS.set(PANICS.get() + 1);
-                let p = info.payload();
-                let m = p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned());
-                LAST_PANIC.set(m.unwrap_or_default());
-            } else {
-                before(info);
-            }
-        }))
-    });
-}
-
 fn run(case: &str) -> (String, String) {
     let (input, expected) = case.split_once("\n===\n").unwrap();
     let mut platform = Plain { max_pixels: 0, sealed: false, sources: app_layouts() };
@@ -204,26 +89,12 @@ fn run(case: &str) -> (String, String) {
             _ => panic!("{line}"),
         }
     }
-    let panics = PANICS.get();
-    CONVERTING.set(true);
-    let converted = converter::convert(&entries, &platform, &file);
-    CONVERTING.set(false);
-    let got = match converted {
-        Ok(c) => {
-            // what the import's check would refuse is no conversion
-            for xml in [&c.theme_xml, &c.theme_xml_with_layouts].into_iter().filter(|x| !x.is_empty()) {
-                let read = reader::theme(xml, &SystemColors::default(), None, reader::PACK_MAX_STYLES);
-                assert!(matches!(&read, Parsed::Ok { .. }), "{xml}\n{read:?}");
-            }
-            result(&c)
-        }
-        // a panic the converter caught, as Kotlin's runtime exception caught, says only that: the messages are each
-        // language's own (one the layout writer caught before a deliberate BROKEN is no such panic)
-        Err(e) if e.reason == Reason::Broken && PANICS.get() > panics && LAST_PANIC.with_borrow(|m| *m == e.detail) => {
-            "error\tBROKEN\tcaught\n".to_string()
-        }
-        Err(e) => format!("error\t{}\t{}\n", e.reason.name(), e.detail),
-    };
+    let (converted, got) = converted(&entries, &platform, &file);
+    // what the import's check would refuse is no conversion
+    for xml in converted.iter().flat_map(|c| [&c.theme_xml, &c.theme_xml_with_layouts]).filter(|x| !x.is_empty()) {
+        let read = reader::theme(xml, &SystemColors::default(), None, reader::PACK_MAX_STYLES);
+        assert!(matches!(&read, Parsed::Ok { .. }), "{xml}\n{read:?}");
+    }
     (expected.to_string(), got)
 }
 
