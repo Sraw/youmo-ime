@@ -12,7 +12,7 @@ name = "youmo-eval"
 path = "src/main.rs"
 
 [dependencies]
-youmo-engine = { path = "../core" }
+youmo-engine = { path = "../core", features = ["golden"] }
 youmo-board = { path = "../board" }
 youmo-engine-kernel = { path = "../kernel" }
 youmo-voice = { path = "../voice" }

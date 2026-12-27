@@ -340,7 +340,7 @@ its learning still its own), and handwriting and the tables keep the text before
    leaves their keys to read; Backspace there, or at the input's start with no hold (`pieces.pop`), takes the pick
    back with no key deleted; a key typed goes in after the piece, the later pieces back to keys (`let_go`). A pick
    there is learned as a correction of the engine's own first for those keys (`Read::offered`), not of what the piece
-   was. A hand back (`hand_back`, 拼 in a table) puts the held pieces and keys back first. The stroke filter keeps what
+   was. What a table's lookup hands back (`LookUpSession::hand_back`, 拼) puts the held pieces and keys back first. The stroke filter keeps what
    a pick used through it (`Cursor`, `Step` keep `used`); a pick made again replaces what the old one used
    (`Filter::unpicked`, `Session::piece_held`). The code row's tap, its growing
    while the cursor is amid the code and the magnifier of a finger held on it are `youmo_board::code_row`'s
@@ -1294,7 +1294,7 @@ mixes in anyway, none, both showing ⇧ (分词 while a code is typed with 整�
 table's pinyin session is made as it first looks up: `SessionFactory.MadeOnUse`): on, every letter looks up
 (`PinyinLookUp.start(first =)`), a pick leaving it on; a code of letters typed when it is pressed goes
 into a lookup (one with a wildcard or `;` stays a code), a lookup it started back into a code (`drop`:
-`Session.handBack`, the pieces picked put in and learned as a pick, the code keys after them the code
+`LookUpSession::hand_back`, the pieces picked put in and learned as a pick, the code keys after them the code
 as typed, up to the longest, nothing of them committed or learned).
 The mode (`TableSession.LookUpMode`) is held per input method by the `SessionFactory`, so it outlives
 sessions made anew; `Snapshot.lookingUp` marks any lookup and `KeyRouter` puts 拼 (`LOOKING_UP`)

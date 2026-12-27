@@ -415,6 +415,9 @@ cases, over 8 million lines, identical; the counts are in this page at the tag `
 
 ### Running the checks
 
+The `dump` modules, `session::script` and `stand_in` are compiled with `youmo-engine`'s `golden` feature alone: the tests',
+`youmo-replay`'s and `youmo-eval`'s, never an app's.
+
 ```
 cd lib/engine-rs && cargo test                       # unit tests and the golden files
 PARITY_RECORD=1 cargo test                           # the golden files anew after a deliberate change; read git diff
@@ -554,7 +557,7 @@ function itself 7–300 ns.
   `LibimeTrie` and a `Zstd` decoder of its own; fcitx's quoted values and the JVM's float and
   double text in `source_text`; `DictionaryFormat`'s analysis and `DictionaryCompiler`, which every platform's imports go through),
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
-  share: `Pager`, `Predictions`, `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
+  share: `Pager`, `Predictions`, `SpacePicks` (when a space takes a 联想), `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `long_placing`, `CoarseCandidates`,
   `offer_rules`, `aside_blocks`, `table_habit_order`, `TableRun`; `PinyinSession` for full pinyin, 双拼, the nine
   keys, grouped keyboards and 注音, with the layer prior and the sentence reranker (候选词注音 is the dump's, as

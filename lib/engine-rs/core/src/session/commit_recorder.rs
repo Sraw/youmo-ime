@@ -392,17 +392,3 @@ pub fn first_shown<'c>(candidates: &'c [Cand], end: usize, aside: &dyn Fn(&Cand)
 pub fn words(entries: &[Entry]) -> Vec<Word> {
     entries.iter().map(|e| Word::new(e.text.clone(), e.spelled())).collect()
 }
-
-/// `withoutLast`: [text] without its last code point.
-pub fn without_last(text: &[u16]) -> Text {
-    let n = text.len();
-    if n == 0 {
-        return Text::new();
-    }
-    let drop = if n >= 2 && (0xDC00..0xE000).contains(&text[n - 1]) && (0xD800..0xDC00).contains(&text[n - 2]) {
-        2
-    } else {
-        1
-    };
-    text[..n - drop].to_vec()
-}

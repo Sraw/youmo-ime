@@ -4,13 +4,14 @@
 //! Which keys a code takes, what ends or commits it, and the pinyin lookup its keys turn to.
 
 use super::*;
-use crate::session::{Choice, HandedBack};
+use crate::session::Choice;
+use crate::table::{HandedBack, LookUpSession};
 
 const LETTERS: &str = "abcdefghijklmnopqrstuvwxyz";
 
 fn bare(table: &Dictionary, options: TableOptions, pinyin: Option<Pinyin>) -> Typing {
     let typist = Typist::new();
-    let pinyin = pinyin.map(|p| Box::new(p) as Box<dyn Session>);
+    let pinyin = pinyin.map(|p| Box::new(p) as Box<dyn LookUpSession>);
     typist.with(table, TableParts { language: None, pinyin, ..typist.parts(table, options) })
 }
 
@@ -223,7 +224,9 @@ impl Session for Pinyin {
     fn keys_held(&self) -> usize {
         self.typed.len() + 2 * self.pieces.len()
     }
+}
 
+impl LookUpSession for Pinyin {
     fn hand_back(&mut self) -> HandedBack {
         let keys = self.typed.clone();
         HandedBack { picked: self.clear(), record: None, keys }
@@ -379,7 +382,7 @@ fn what_a_lookup_put_in_is_what_a_backspace_deletes() {
     let table = dictionary(&["kkkk 叫", "kkkk 员", "wqiy 你", "haob 好"]);
     agree(rows.into_iter().map(|(why, look_up, deletes)| {
         let typist = Typist::new();
-        let pinyin: Option<Box<dyn Session>> = Some(Box::new(Pinyin::default()));
+        let pinyin: Option<Box<dyn LookUpSession>> = Some(Box::new(Pinyin::default()));
         let mut t = typist.with(&table, TableParts { pinyin, ..typist.parts(&table, with_key()) });
         t.keys("kkkk ");
         look_up(&mut t);
