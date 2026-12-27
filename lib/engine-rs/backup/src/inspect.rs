@@ -413,12 +413,13 @@ fn preview(
             }
         }
     }
-    let mut out: Vec<Restore> =
-        restore.into_iter().map(|(kind, count)| Restore { kind, count, how: kind.how() }).collect();
     let mut cleared: BTreeMap<ItemKind, u64> = BTreeMap::new();
-    for (k, _) in clears(m, caps) {
+    // some of a kind (标点等配置) in the backup: the kind is made the backup's, and is not told as cleared too
+    for (k, _) in clears(m, caps).into_iter().filter(|(k, _)| !restore.contains_key(k)) {
         *cleared.entry(k).or_default() += 1;
     }
+    let mut out: Vec<Restore> =
+        restore.into_iter().map(|(kind, count)| Restore { kind, count, how: kind.how() }).collect();
     out.extend(cleared.into_iter().map(|(kind, count)| Restore { kind, count, how: How::Clear }));
     Preview {
         from: Origin { platform: m.app.platform.clone(), version: m.app.version.clone(), created: m.created },

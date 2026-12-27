@@ -287,9 +287,8 @@ fn stages_each_item_on_its_volume_and_tells_what_it_would_do() {
             r(ItemKind::Layout, 1, How::Merge),
             r(ItemKind::Favorites, 1, How::Merge),
             r(ItemKind::Android, 2, How::Replace),
-            // owned and left out: emptied on the writer; chttrans.conf of fcitx-config too
+            // owned and left out: emptied on the writer. chttrans.conf of fcitx-config too, which is told of above
             r(ItemKind::CommonWords, 1, How::Clear),
-            r(ItemKind::FcitxConfig, 1, How::Clear),
         ]
     );
     assert_eq!(
@@ -360,6 +359,25 @@ fn another_platform_skips_what_it_has_none_of_and_clears_by_the_writers_owns() {
     let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
     let cleared: Vec<_> = p.restore.iter().filter(|r| r.how == How::Clear).map(|r| r.kind).collect();
     assert!(cleared.contains(&ItemKind::CustomPhrase) && !cleared.contains(&ItemKind::VoiceWriting), "{cleared:?}");
+}
+
+/// An Android backup has chttrans.conf and seldom punctuation.conf: 标点等配置 stood under both 会换成 and 会清空.
+#[test]
+fn a_kind_is_told_as_replaced_or_as_cleared_never_both() {
+    let config = |items: Vec<Item>, files: &[(&str, &[u8])]| {
+        let ph = phone();
+        let zip = written("android", &["fcitx-config"], items, files);
+        let p = inspect(saved(&zip).path(), &ios(ph.caps.clone()), &ph.roots, &token(), &launch()).unwrap();
+        p.restore.iter().filter(|r| r.kind == ItemKind::FcitxConfig).map(|r| (r.count, r.how)).collect::<Vec<_>>()
+    };
+    let settings = || it("settings", "settings.json");
+    let chttrans = it("fcitx-config", "config/conf/chttrans.conf");
+    let some = config(
+        vec![settings(), chttrans],
+        &[("settings.json", SETTINGS_JSON), ("config/conf/chttrans.conf", b"[Behavior]\n")],
+    );
+    assert_eq!(some, [(1, How::Replace)]);
+    assert_eq!(config(vec![settings()], &[("settings.json", SETTINGS_JSON)]), [(2, How::Clear)], "none of it");
 }
 
 #[test]

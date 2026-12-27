@@ -500,8 +500,8 @@
 ### PR-147 [P1] iPhone、鸿蒙：备份里没有的那几样清空，太大没带上的不清
 - **前提**：iPhone 或鸿蒙，加了自定义短语和常用词；一份同一平台做的、没有常用词的备份。
 - **操作**：**从备份恢复** 它，看确认框；恢复后看 **常用词**；再 **撤销上次恢复**。另外恢复一份自定义短语超过 16 MB、没能带上的备份。
-- **预期**：确认框写着会清空常用词，这个平台有页面、备份里没有的都列出来，手机上本来就没有的也列：生僻字屏蔽、快速输入、标点等配置，鸿蒙还有语音写法（iPhone 只带着它，不列也不清）；恢复后常用词是空的，撤销后回来。没带上短语的那份不清手机上的短语。学到的词只合并，从不清。
-- **Rust**：youmo-backup 的 `export/tests.rs`（太大的不在 `owns` 里）、`inspect/tests.rs`；ffi-ohos 的 `tests/backup.rs` 的 `what_this_platforms_backup_has_none_of_is_cleared_and_back_with_an_undo`。
+- **预期**：确认框写着会清空常用词，这个平台有页面、备份里没有的都列出来，手机上本来就没有的也列：生僻字屏蔽、快速输入、标点等配置，鸿蒙还有语音写法（iPhone 只带着它，不列也不清）。备份里有一部分的（安卓的备份常有简繁的配置、没有标点的），标点等配置只列在「会换成备份里的」；恢复后常用词是空的，撤销后回来。没带上短语的那份不清手机上的短语。学到的词只合并，从不清。
+- **Rust**：youmo-backup 的 `export/tests.rs`（太大的不在 `owns` 里）、`inspect/tests.rs`；`inspect/tests.rs` 的 `a_kind_is_told_as_replaced_or_as_cleared_never_both`；ffi-ohos 的 `tests/backup.rs` 的 `what_this_platforms_backup_has_none_of_is_cleared_and_back_with_an_undo`。
 - **iOS**：`BackupTests/testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo`。
 - **鸿蒙**：harness 的 `RestoresHarness/whatTheBackupHasNoneOfIsClearedAndBackWithUndo`；确认框的字见 `Backup.test.ets`。
 
