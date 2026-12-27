@@ -28,7 +28,7 @@ import javax.crypto.spec.SecretKeySpec
 import javax.imageio.ImageIO
 import kotlin.random.Random
 
-private typealias Files = LinkedHashMap<String, ByteArray>
+internal typealias Files = LinkedHashMap<String, ByteArray>
 
 /** The key the app opens Sogou's containers with is the Rust one's: the platforms decrypt, each with its side's. */
 object SogouKeys : SceneSamenessTest.Part {
@@ -139,26 +139,17 @@ private fun argb(p: Pixels, head: Int): ByteArray {
 }
 
 /** The JVM's codecs, each answer kept in [folder] for the program to be given the same: it decodes nothing itself. */
-private class HandingOver(private val folder: SamenessFolder) : SkinPlatform {
+internal class HandingOver(private val folder: SamenessFolder) : SkinPlatform {
     override fun image(bytes: ByteArray): SkinImage? {
         val p = try {
-            picture(bytes)
+            check(!bytes.startsWith("BAD")) { "a decoder failed" }
+            decoded(bytes)
         } catch (e: IllegalStateException) {
             folder.handed("image", bytes, '2')
             throw e
         }
         if (p == null) folder.handed("image", bytes, '0') else folder.handed("image", bytes, '1', argb(p, 2 * Int.SIZE_BYTES))
         return p?.let(::PixelsImage)
-    }
-
-    private fun picture(b: ByteArray): Pixels? {
-        check(!b.startsWith("BAD")) { "a decoder failed" }
-        if (b.startsWith("IMG")) return SkinCorpusFiles.picture(b)
-        // ImageIO's readers throw at will on a spoiled file
-        val image = runCatching { ImageIO.read(ByteArrayInputStream(b)) }.getOrNull() ?: return null
-        val (w, h) = image.width to image.height
-        if (w.toLong() * h > SkinLimits.MAX_IMAGE_PIXELS) return null
-        return Pixels(w, h, image.getRGB(0, 0, w, h, null, 0, w))
     }
 
     override fun legacyText(bytes: ByteArray) =
@@ -182,20 +173,29 @@ private class HandingOver(private val folder: SamenessFolder) : SkinPlatform {
     override fun fontReads(bytes: ByteArray) =
         (bytes.sum() and 3 != 0).also { folder.handed("font", bytes, if (it) '1' else '0') }
 
-    private companion object {
+    companion object {
         val sources by lazy {
             val texts = File(System.getProperty("scene.src")!!, "commonMain/layouts").listFiles { f -> f.extension == "xml" }!!
                 .sortedBy { it.name }.associate { it.nameWithoutExtension to it.readText() }
             LayoutCheck.Sources(texts - FRAGMENT, texts.filterKeys { it == FRAGMENT })
         }
-        const val FRAGMENT = "grouped-bottom"
+        private const val FRAGMENT = "grouped-bottom"
     }
+}
+
+internal fun decoded(b: ByteArray): Pixels? {
+    if (b.startsWith("IMG")) return SkinCorpusFiles.picture(b)
+    // ImageIO's readers throw at will on a spoiled file
+    val image = runCatching { ImageIO.read(ByteArrayInputStream(b)) }.getOrNull() ?: return null
+    val (w, h) = image.width to image.height
+    if (w.toLong() * h > SkinLimits.MAX_IMAGE_PIXELS) return null
+    return Pixels(w, h, image.getRGB(0, 0, w, h, null, 0, w))
 }
 
 private fun ByteArray.startsWith(s: String) = size >= s.length && s.indices.all { this[it].toInt() == s[it].code }
 
 /** The skins of keyboard-scene's corpus (commonTest's SkinCorpus writes it), as files by name. */
-private object SkinCorpusFiles {
+internal object SkinCorpusFiles {
     private val dir = File(System.getProperty("scene.src")!!, "commonTest/data/skin-corpus")
     private val inputs = dir.listFiles { f -> f.extension == "txt" }!!.sortedBy { it.name }.map { it.readText().substringBefore("\n===\n").lines() }
     private val sogou = inputs.filter { c -> c.any { it.startsWith("in\t") && "phoneSkin.ini\t" in it } }
@@ -260,7 +260,7 @@ private object SkinCorpusFiles {
 }
 
 /** Sogou's encrypted container, as AndroidSkinCodec opens it: `Skin`, a version, then AES over a length and zlib data. */
-private object SogouSeal {
+internal object SogouSeal {
     const val HEAD = 8
 
     fun u32(b: ByteArray) = (0 until Int.SIZE_BYTES).fold(0L) { v, k -> v or ((b[k].toLong() and 0xFF) shl (8 * k)) }
@@ -307,7 +307,7 @@ private object SogouSeal {
 }
 
 /** A skin's files as a broken or crafted one has them. */
-private object SkinSpoiler {
+internal object SkinSpoiler {
     val NAMES = listOf("", "a", "a.zip", "皮肤.ssf", "x.bds", "x.bda", "x.it", "x.flex", "x.trime.yaml", ".yaml", "a\u0007b\u200b.bds", "\uD83D\uDE00.zip")
     val LENGTHS = listOf(0L, 1, 7, 8, Int.MAX_VALUE.toLong(), 0xFFFFFFFFL, SkinLimits.MAX_TOTAL_BYTES + 1)
     private val NUMBERS = listOf(

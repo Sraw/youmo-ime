@@ -147,7 +147,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **导入的皮肤更像原来的样子**：百度画成图片的字母不再撑满整个键；中/英键、逗号句号键和搜狗单独画了的键用它自己的样子；百度盖满键盘的那张图不再丢掉；按键图标和原来一样大；同文首选候选的底色、FlorisBoard 单独写的退格、符号键转过来；和底色混在一起看不清的字换成看得清的。
 - 有几类皮肤原来导入不了，或导入后主题不能用：圆角太大、字体文件是坏的、名字全是看不见的字符、图片名大小写不一致。现在能导入，少了的写在「以下没有转过来」里。同文的键盘没有退格或回车时不再当键位导入。
 - 导入很大的皮肤时内存占得少了；鸿蒙、iPhone 上导入到一半离开主题页，转换会停下，不留下东西。
-- 鸿蒙、iPhone 和网页制作页：有些百度皮肤为了防解包改乱了压缩包的标记，以前导入不了，现在能导入。真正加密的仍然导入不了，会说明原因。
+- 有些百度皮肤为了防解包改乱了压缩包的标记，以前导入不了，现在能导入。真正加密的仍然导入不了，会说明原因。
 - 鸿蒙：导入加密的搜狗皮肤时，说明可以先在网页的主题制作页里转。元书的 `.hskin` 说的是暂不支持，不再说没找到键盘。
 - 网页制作页：主题带背景图时，预览里「工具栏」那一条也画出背景图，不再是一块纯色。
 - 网页制作页：用输入法打字、还没选字时页面正好重画，打到一半的拼音不再留在字前面。
@@ -402,7 +402,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Imported skins look more like themselves**: Baidu's letters drawn as pictures no longer fill the key; the 中/英 key, comma and period and Sogou's keys with a picture of their own keep it; a Baidu picture laid over the whole keyboard is no longer dropped; key icons keep their size; Trime's ground under the first candidate and FlorisBoard's own ⌫ and symbols keys come over; words the colour of their ground are made readable.
 - Skins that did not import, or whose theme was refused, do now: corners too large, a broken font file, a name of invisible characters, pictures named in another case; what is missing is listed. A Trime keyboard without ⌫ or ⏎ is no longer imported as a layout.
 - Importing a large skin takes less memory; on HarmonyOS and iPhone, leaving the theme page half-way stops the conversion and leaves nothing behind.
-- HarmonyOS, iPhone and the web maker: some Baidu skins protected against unpacking, with the marks of their ZIP spoiled, could not be imported; now they can. Truly encrypted ones are still refused, with the reason.
+- Some Baidu skins protected against unpacking, with the marks of their ZIP spoiled, could not be imported; now they can. Truly encrypted ones are still refused, with the reason.
 - HarmonyOS: an encrypted Sogou skin's refusal says it can be converted on the web page first. A 元书 `.hskin` is said to be unsupported, not without a keyboard.
 - Web maker: with a background picture, the preview's toolbar shows it too instead of a plain colour.
 - Web maker: when the form is redrawn while an input method is still composing, the letters typed so far no longer stay in front of the word.

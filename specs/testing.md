@@ -729,7 +729,8 @@ What holds the library to the app:
   then the sealed Sogou skin, the `.cskin` and a broken `.theme`.
 - The app's side of a skin: keyboard-scene's `commonTest/…/scene/skin/` (each reader's fixtures and tests, `SkinFormatsTest`,
   `SkinWiringTest`, `SkinLayoutWriterTest`, `SkinIconsTest`, `SogouContainerTest`, `RimeComposeTest`, `ProtoWireTest`),
-  the app's `ThemeSkinImportTest`, `AndroidSkinCodecSogouTest` (the real AES), `ThemeImportLayoutsTest`, and
+  the door's own (`lib/engine-rs/ffi/src/skin_tests.rs`: each refusal, the time, a close, bad files), the app's `ThemeSkinImportTest`,
+  `AndroidSkinCodecTest` (pictures, AES), `ThemeImportLayoutsTest`, and
   `uat/SkinImportUatTest` (ST-200–211, ST-213, ST-214 on samples `SkinUatSamples` makes in memory: the converted
   `theme.xml`, the pixels of the files it writes, the confirmation's text, the export, `ThemeLayoutsToList` into
   `CustomLayouts`, the 0.6.0/0.6.3 `min-app` and an older app's refusal). A real skin, which the repository never
@@ -786,6 +787,8 @@ are read by Kotlin's platform and handed over, so both have the same pixels; a q
 - `SceneFiles`' answers beside Kotlin's own, value by value (`FileDoorSameness.kt`, no program in between): the layouts,
   themes, icons and sounds of the app, the web page and the tests, whole and spoiled. An icon's numbers to nine places: an
   arc's sines differ in their last bit from machine to machine.
+- A skin's file through the door the app uses (`SkinDoorSameness`: `RustSkins` beside `SkinZip` and `SkinConverter`): the
+  corpus's, whole, spoiled and sealed. A file Rust alone reads, being spoiled against unpacking, is no difference.
 - `./gradlew :lib:engine-binding:test --tests '*SceneSamenessTest*'`: 100 of each kind from a fixed seed;
   `-Psameness.count=3000` is the proof (some 20 minutes with real skins): run it before a change of either code is merged.
 - `YOUMO_SKINS=<dir>` adds real skins, each whole and spoiled. They are other people's work: never committed, and a difference

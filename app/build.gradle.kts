@@ -468,7 +468,8 @@ abstract class CargoNdkTask : DefaultTask() {
                 listOf(cargo, "ndk") + abis.get().flatMap { listOf("-t", it) } +
                     listOf("-P", Versions.minSdk.toString(), "-o", out.path) +
                     listOf("build", "--locked", "--profile", profile.get(), "--lib", "-p", "youmo-engine-ffi") +
-                    if (seams.get()) listOf("--features", "debug-seams") else emptyList(),
+                    // Sogou's key, which no other app's build has (tools/check-sealed.sh)
+                    listOf("--features", if (seams.get()) "sealed-skins,debug-seams" else "sealed-skins"),
             )
             environment("ANDROID_NDK_HOME", ndk.get())
             // the encoded form, since a path may have a space; cargo then reads no RUSTFLAGS, so what it says goes along

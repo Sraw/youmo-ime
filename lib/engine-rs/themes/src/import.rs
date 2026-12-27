@@ -16,7 +16,7 @@ use youmo_backup::{
 use youmo_scene::engine::bar_look::over;
 use youmo_scene::layout::pack_layouts;
 use youmo_scene::skin::look::SkinNote;
-use youmo_scene::skin::{Reason, SkinError, converter, layout_writer, limits};
+use youmo_scene::skin::{Reason, SkinError, converter, limits};
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::values::{Fill, Value};
 use youmo_scene::theme::{Theme, animated_webp, pack_check};
@@ -403,40 +403,11 @@ fn convert(
     let mut bytes = Vec::new();
     File::open(file)?.take(limits::MAX_ARCHIVE_BYTES as u64 + 1).read_to_end(&mut bytes)?;
     let until = Instant::now() + skins::MOST;
-    let mut c = skins::convert(&bytes, file_name, codec, until, to).map_err(Refused::Skin)?;
-    drop(bytes);
-    // its name is in the file, out of the user's reach
-    if !listed(&c.name) || taken(&c.name) {
-        c = c.told_apart();
+    let w = skins::write(bytes, file_name, to, boards, codec, until, |name| !listed(name) || taken(name))?;
+    if let Some(xml) = w.with_layouts {
+        fs::write(to.join(WITH_LAYOUTS), xml)?;
     }
-    fs::write(to.join(THEME_XML), &c.theme_xml)?;
-    for f in c.files {
-        let name = f.name().to_string();
-        let name = name.as_str();
-        if name.contains('/') || name.starts_with('.') || name == THEME_XML {
-            return Err(Refused::Skin(SkinError::with(Reason::Broken, name)));
-        }
-        if Instant::now() > until || codec.let_go() {
-            return Err(Refused::Skin(SkinError::with(Reason::Broken, "timed out")));
-        }
-        File::create_new(to.join(name))?.write_all(&skins::bytes_of(f))?;
-    }
-    let mut notes = c.notes.0;
-    if boards {
-        let boards = c.layouts.iter().filter(|(id, _)| layout_writer::IDS.contains(&id.as_str()));
-        for (id, text) in boards {
-            fs::create_dir_all(to.join(PACK_LAYOUTS))?;
-            fs::write(to.join(WITH_LAYOUTS), &c.theme_xml_with_layouts)?;
-            fs::write(to.join(PACK_LAYOUTS).join(format!("{id}.xml")), text)?;
-        }
-        return Ok(notes);
-    }
-    // only the skin's look is taken
-    if !c.layouts.is_empty() && !notes.iter().any(|(n, _)| *n == SkinNote::Layout) {
-        notes.retain(|(n, _)| !matches!(n, SkinNote::LayoutSome | SkinNote::LayoutExtra | SkinNote::LayoutLacks));
-        notes.insert(0, (SkinNote::Layout, Vec::new()));
-    }
-    Ok(notes)
+    Ok(w.notes)
 }
 
 #[cfg(test)]

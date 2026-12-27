@@ -61,6 +61,24 @@ class SceneSamenessTest {
     @Test
     fun iconsAndSoundsAsked() = asked("media-asked", MediaDoorSameness::case)
 
+    /** The app's way in: whole files, sealed ones, refused ones. */
+    @Test
+    fun skinsThroughTheDoor() {
+        val differ = (0 until count).filter { i -> SkinDoorSameness.made(i).let { (file, name) -> SkinDoorSameness.differs(file, name) } }
+        assertTrue("${differ.size} of $count differ: ${differ.take(DIFFER_TOLD)}", differ.isEmpty())
+    }
+
+    @Test
+    fun realSkinsThroughTheDoor() {
+        val skins = System.getenv("YOUMO_SKINS")
+        assumeTrue("YOUMO_SKINS names no folder of real skins", skins != null)
+        val files = File(skins!!).walk().filter { it.isFile }.sortedBy { it.path }.toList()
+        val differ = files.indices.filter { SkinDoorSameness.differs(files[it].readBytes(), files[it].name) }
+        File(work, "real-door.txt").writeText("${files.size} files, those refused by both or by Kotlin alone: ${SkinDoorSameness.told}\n")
+        // by number: whose they are is not for a log
+        assertTrue("${differ.size} of ${files.size} differ: ${differ.take(DIFFER_TOLD)}", differ.isEmpty())
+    }
+
     // [SceneFiles]' answers beside Kotlin's; those that differ are written out, input first
     private fun asked(name: String, cases: (Int) -> List<DoorCase>) {
         val folder = File(work, name).apply {

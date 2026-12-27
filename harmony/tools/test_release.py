@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +18,7 @@ REPO = HARMONY.parent
 VERSIONS = "build-logic/convention/src/main/kotlin/Versions.kt"
 LIBRARIES = [f"libs/arm64-v8a/libyoumo_{n}.so" for n in ["ohos", "voice", "ink"]]
 PAGES = "resources/base/profile/main_pages.json"
+KEYS = "lib/engine-rs/scene/src/skin/files.rs"
 PACK = "resources/rawfile/text.youmopack"
 # the iPhone's, for its Ed25519 signer
 spec = importlib.util.spec_from_file_location("ios_test_release", REPO / "ios/tools/test_release.py")
@@ -42,6 +44,8 @@ class Case(unittest.TestCase):
         self.home.mkdir()
         for name in ["release-check.sh", "release.sh", "version.sh", "pack-check.py", "build-hap.sh"]:
             self.write(self.repo / "harmony/tools" / name, (HARMONY / "tools" / name).read_text(), 0o755)
+        for name in ["tools/check-sealed.sh", KEYS]:
+            self.write(self.repo / name, (REPO / name).read_text(), 0o755)
         self.write(self.repo / VERSIONS, 'const val baseVersionName = "1.2.3"\n')
         self.write(self.repo / "harmony/AppScope/app.json5",
                    '{"app": {"bundleName": "a.b",\n "versionCode": 101154,\n "versionName": "1.2.3"}}\n')
@@ -149,6 +153,12 @@ class CheckTest(Case):
         self.assertMiss("llvm-readelf tells no sections", self.hap(files={LIBRARIES[0]: "empty"}))
         (self.dir / "deveco/sdk/default/openharmony/native/llvm/bin/llvm-readelf").unlink()
         self.assertMiss("llvm-readelf tells no sections", self.hap(), misses=3)
+
+    def test_no_key_of_sogous_skins(self):
+        key = re.search(r'SOGOU_KEY: &str = "(\w+)"', (REPO / KEYS).read_text())[1]
+        with_key = self.hap(files={LIBRARIES[0]: f".dynsym {key}"})
+        self.assertMiss("Sogou's SOGOU_KEY is in", with_key)
+        self.assertMiss("Sogou's SOGOU_KEY is in", self.app(with_key, self.hsp()))
 
     def test_no_path_of_this_machine(self):
         self.assertMiss(f"ets/modules.abc names {self.home}/ 2 times",

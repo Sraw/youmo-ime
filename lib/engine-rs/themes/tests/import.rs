@@ -43,7 +43,7 @@ impl Codec for Plain {
         None
     }
     #[cfg(feature = "sealed-skins")]
-    fn unseal(&self, _: &[u8]) -> Option<Vec<u8>> {
+    fn unseal(&self, _: &[u8]) -> Option<Box<dyn std::io::Read>> {
         None
     }
 }
@@ -645,7 +645,7 @@ fn with_sealed_skins_the_codec_opens_the_cipher_text() {
         fn image(&self, _: &[u8], _: u64) -> Option<Pixels> {
             None
         }
-        fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
+        fn unseal(&self, sealed: &[u8]) -> Option<Box<dyn std::io::Read>> {
             self.0.lock().unwrap().push(sealed.to_vec());
             None
         }

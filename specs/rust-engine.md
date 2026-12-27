@@ -19,7 +19,7 @@ What stays on each platform:
   loads; their results reach the engine as a payload. The microphone, silero and the polish tagger too, run by each
   platform's executor of `youmo-voice`'s ops, and the UI's state (`VoiceCardStatus`, `VoiceTap` and the rest).
 - **In Kotlin on Android, though the crates have it too**: `input/`'s gestures and key policy where no door
-  carries them, `lib/keyboard-scene` for checking layouts and themes and converting skins (`scene` draws),
+  carries them, `lib/keyboard-scene` for checking layouts and themes (`scene` draws and converts skins),
   `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
   files. ime-core's `engine/` and `host/` hold only the plain values that pass through the doors, and these.
 - **HarmonyOS's voice** asks for QoS `USER_INTERACTIVE` (`VoiceBusy`, `voice_user_waits`) on the talk's and the
@@ -625,6 +625,7 @@ function itself 7–300 ns.
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
   it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
+  `skin_door` (UniFFI) converts a skin for the app on a thread of its own that asks through a queue (specs/app.md).
   `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
   `ask` of a question's number, its arguments' bytes and a file's; the app does not call it yet): a layout read, checked, made ready to draw
   (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`; a user's that is
@@ -788,6 +789,7 @@ function itself 7–300 ns.
   exported (`harmony/tools/build-voice.sh`). Empty on the host.
 - `themes` (`youmo-themes`): the user's themes where the app keeps them by id (iOS, HarmonyOS; Android's `ThemeFilesManager`
   keeps them by name): listed, imported, exported, restored; the platform decodes images and opens fonts (`Codec`).
+  `skins` makes another input method's skin a theme's files, for Android too (`ffi`'s `skin_door`).
 - `skin-zip` (`youmo-skin-zip`): another input method's skin file unpacked in memory, a ZIP spoiled against unpacking too
   (specs/app.md); for `themes` and `ffi-web`, so it takes the GB18030 table from its caller (the engine's, the browser's) and
   not `core`, which the page's wasm must not carry. `names`: which picked files are themes and which skins.
@@ -838,8 +840,8 @@ function itself 7–300 ns.
   JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what
   the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.
 - `ffi-web` (`youmo-engine-web`): the Scene for the theme maker's page as a wasm module (specs/testing.md, the engine in
-  the page), `skins.rs` its skins' and 3.0 themes' questions. It alone has `youmo-scene`'s `sealed-skins` (Sogou's key),
-  so no other crate may depend on it.
+  the page), `skins.rs` its skins' and 3.0 themes' questions. It turns on `youmo-scene`'s `sealed-skins` (Sogou's key),
+  so no other crate may depend on it; `ffi` has the feature too, off by default, for Android's builds alone.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
   `SceneText` byte for byte as Kotlin's on the snapshots.
   A layout's check (`layout/check.rs`) goes through some 100 sizes and inputs, but draws a board once for all inputs that

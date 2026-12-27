@@ -39,15 +39,13 @@ in the folder of them nearest the top, four deep at most, where one surely reads
 versions as a `SkinLook` in theme terms, and `SkinTheme` writes the looks as `theme.xml` and its files (`SkinOutput`):
 raster icons by `SkinIcons`, a word no one could read on its ground made one that can be (`legible`), letters drawn as pictures as stickers, a dark picture, the skin's boards as layouts by
 `SkinLayoutWriter` (the app's built-in board, `SkinPlatform.layoutSources()`, its keys moved to the skin's places), and
-`min-app="0.6.3"` only where one of those is written (`ThemeFeatures`), else 0.6.0. `SkinConverter.open` (the app's and
-the web's alike) takes off macOS's extras, opens Sogou's sealed container (`SogouContainer`) and a ZIP holding one
+`min-app="0.6.3"` only where one of those is written (`ThemeFeatures`), else 0.6.0. `SkinConverter.open` takes off macOS's extras, opens Sogou's sealed container (`SogouContainer`) and a ZIP holding one
 skin; `SkinConverter.unsupported` names, by file name and structure, the formats said to be not supported yet
-(手心, Gboard, 仓 and 元书, an APK). iOS and HarmonyOS import through Rust's `youmo-themes` without its `sealed-skins`
-feature: no Sogou key and no decryption in their binaries (export compliance), so a sealed container is refused as
-`SogouEncrypted` in its own words; Android opens it and so does the web, whose binding (`ffi-web`) alone turns the
-feature on.
+(手心, Gboard, 仓 and 元书, an APK). No app converts with it any more: they and the web have its port in the scene crate
+(specs/app.md, Skins of other input methods). iOS and HarmonyOS build that without `sealed-skins`: no Sogou key and no
+decryption in their binaries (export compliance), so a sealed container is refused as `SogouEncrypted` in its own words.
 It touches no disk and decodes no format: the platform hands it the files unpacked in memory and decodes images through
-`SkinPlatform` (the app's `AndroidSkinCodec`; JVM tests a fake). Hostile input throughout: every number and length is
+`SkinPlatform` (JVM tests a fake). Hostile input throughout: every number and length is
 held to the bytes there, images to `SkinLimits.MAX_IMAGE_PIXELS` before decoding, names never become paths. Trime's
 YAML and FlorisBoard's JSON are read by its own small readers (`SkinYaml`: the subset themes use, anchors and merges,
 never throws, depth 64; `SkinJson`: null for what is no JSON), no library.

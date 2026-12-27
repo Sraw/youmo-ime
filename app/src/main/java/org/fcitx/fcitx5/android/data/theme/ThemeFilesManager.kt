@@ -18,20 +18,16 @@ import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.HostConfigDir
+import org.fcitx.fcitx5.android.engine.rs.SkinCodec
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkin
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinNote
 import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.input.theme.SkinZip
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.look.KeyFill
 import org.fcitx.fcitx5.android.scene.look.KeyPressed
 import org.fcitx.fcitx5.android.scene.look.LegacyLook
 import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
-import org.fcitx.fcitx5.android.scene.skin.Pixels
-import org.fcitx.fcitx5.android.scene.skin.SkinConversion
-import org.fcitx.fcitx5.android.scene.skin.SkinLayoutWriter
-import org.fcitx.fcitx5.android.scene.skin.SkinNote
-import org.fcitx.fcitx5.android.scene.skin.SkinOutput
-import org.fcitx.fcitx5.android.scene.skin.SkinPlatform
 import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
@@ -417,7 +413,7 @@ object ThemeFilesManager {
             private val packThere: Boolean,
             internal val customs: List<Theme.Custom>,
             private val unpacked: File,
-            val notes: Map<SkinNote, List<String>> = emptyMap(),
+            val notes: Map<RsSkinNote, List<String>> = emptyMap(),
             /** Converted from a skin: its layouts are taken only where [commit] is told to, with [skinThemeXmlWithLayouts]. */
             val fromSkin: Boolean = false,
             private val skinThemeXmlWithLayouts: String? = null,
@@ -550,43 +546,18 @@ object ThemeFilesManager {
         }
     }
 
-    /** Baidu `.bds`/`.bdi`, Sogou `.ssf`, converted in memory to a 4.0 pack. */
+    /** Another input method's skin, converted to a 4.0 pack. */
     fun openSkin(src: InputStream, fileName: String, themes: List<Theme> = ThemeManager.getAllThemes()): Result<Opened.Pack> =
         SkinImport.backstop(runCatching {
             if (!writable) notSettled()
-            // its name is in the file, out of the user's reach
-            val skin = SkinImport.convert(src, fileName, skinCodec).let { if (isBuiltins(it.name, setOf(false, true), themes)) it.toldApart() else it }
-            converted(skin, themes)
+            converted(themes) { temp -> SkinImport.convert(src, fileName, temp) { isBuiltins(it, setOf(false, true), themes) } }
         })
 
+    /** The skin [convert] writes to the folder it is given, as a pack. */
     @VisibleForTesting
-    internal fun converted(conversion: SkinConversion, themes: List<Theme>): Opened.Pack =
-        unpacked { temp ->
-            val names = ArrayList<String>()
-            fun write(name: String, bytes: ByteArray) {
-                check(isPlainFileName(name) && name !in names) { "skin file name $name" }
-                File(temp, name).writeBytes(bytes)
-                names += name
-            }
-            write(ThemePackFiles.THEME_XML, conversion.themeXml.encodeToByteArray())
-            for (out in conversion.files) {
-                when (out) {
-                    is SkinOutput.Image -> write(out.name, SkinImport.png(out, skinCodec))
-                    is SkinOutput.Bytes -> write(out.name, out.bytes)
-                }
-            }
-            // not through write(): a layout's name is a path, of one of the ids only
-            val layouts = conversion.layouts.filterKeys { it in SkinLayoutWriter.IDS }
-            if (layouts.isNotEmpty()) File(temp, ThemePackFiles.LAYOUTS).mkdir()
-            for ((id, xml) in layouts) {
-                File(temp, "${ThemePackFiles.LAYOUTS}/$id.xml").writeBytes(xml.encodeToByteArray())
-                names += "${ThemePackFiles.LAYOUTS}/$id.xml"
-            }
-            pack(temp, names, themes, conversion.notes, conversion.themeXmlWithLayouts.takeIf { layouts.isNotEmpty() })
-        }
-
-    internal interface SkinCodec : SkinPlatform {
-        fun png(pixels: Pixels): ByteArray
+    internal fun converted(themes: List<Theme>, convert: (File) -> RsSkin): Opened.Pack = unpacked { temp ->
+        val skin = convert(temp)
+        pack(temp, skin.names, themes, skin.notes.associate { it.note to it.args }, skin.themeXmlWithLayouts)
     }
 
     @VisibleForTesting
@@ -611,7 +582,7 @@ object ThemeFilesManager {
         temp: File,
         names: List<String>,
         themes: List<Theme>,
-        notes: Map<SkinNote, List<String>>? = null,
+        notes: Map<RsSkinNote, List<String>>? = null,
         skinThemeXmlWithLayouts: String? = null,
     ): Opened.Pack {
         fun check() = ThemePackFiles.check(temp, names, packChecks)

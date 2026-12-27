@@ -6,9 +6,6 @@ package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Bitmap
 import org.fcitx.fcitx5.android.scene.skin.Pixels
-import org.fcitx.fcitx5.android.scene.skin.SkinAction
-import org.fcitx.fcitx5.android.scene.skin.SkinBoard
-import org.fcitx.fcitx5.android.scene.skin.SkinKeyBox
 import org.fcitx.fcitx5.android.scene.skin.SkinPlatform
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -272,25 +269,64 @@ internal object SkinUatSamples {
         return sogouSeal(le(payload.size) + deflated)
     }
 
-    /** The app's 26 keys in its rows, at a skin's sizes, as a reader that finds them makes them. */
-    fun qwertyBoard(): SkinBoard {
-        fun row(y: Double, x0: Double, keys: List<Pair<SkinAction, Double>>): List<SkinKeyBox> {
-            var x = x0
-            return keys.map { (a, w) -> SkinKeyBox(x, y, w, 150.0, a).also { x += w } }
+    /** The app's 26 keys as a Baidu board has them: each row's first x, its keys by `CENTER=` and width. */
+    val qwertyRows = listOf(
+        0 to "qwertyuiop".map { "$it" to 108 },
+        54 to "asdfghjkl".map { "$it" to 108 },
+        0 to listOf("F10" to 162) + "zxcvbnm".map { "$it" to 108 } + listOf("F36" to 162),
+        0 to listOf("F1" to 120, "F6" to 120, "，" to 100, "F38" to 480, "。" to 100, "F39" to 160),
+    )
+
+    fun keys(rows: List<Pair<Int, List<Pair<String, Int>>>>): String = rows.flatMapIndexed { y, (x0, keys) ->
+        var x = x0
+        keys.map { (c, w) -> "VIEW_RECT=$x,${y * 150},$w,150\nBACK_STYLE=${if (c.length == 1 && c[0] in 'a'..'z') 1 else 2}\nFORE_STYLE=3\nCENTER=$c\n".also { x += w } }
+    }.mapIndexed { i, k -> "[KEY$i]\n$k" }.joinToString("")
+
+    /** A Baidu skin of colours alone, with the app's 26 keys: min-app 0.6.0, 0.6.3 with its keyboard. */
+    fun plain(name: String): Map<String, ByteArray> = mapOf(
+        "Info.txt" to text("Name=$name\nAuthor=Ann\n"),
+        "port/res/default.css" to text("[STYLE1]\nNM_COLOR=ffffff\nHL_COLOR=cccccc\n[STYLE2]\nNM_COLOR=aabbcc\n[STYLE3]\nNM_COLOR=222222\n[STYLE4]\nNM_COLOR=dde4ee\n"),
+        "port/gen.ini" to text("[PANEL]\nSIZE=1080,600\nBACK_STYLE=4\n[CAND]\nVIEW_RECT=0,0,1080,126\n"),
+        "port/cand1.cnd" to text("[CAND]\nFORE_STYLE=3\n"),
+        "port/py_26.ini" to text(keys(qwertyRows)),
+    )
+
+    /** What tools against unpacking do to a skin's ZIP, and the same with it encrypted in truth. */
+    enum class Spoil { MARKED, ELSEWHERE, COUNT, DESCRIPTOR, FOLDER, ALL, ENCRYPTED }
+
+    /** ST-406: [files] zipped and spoiled so. */
+    fun spoiled(files: Map<String, ByteArray>, how: Spoil): ByteArray {
+        fun does(s: Spoil) = how == s || how == Spoil.ALL
+        // a stored empty folder of the first file's name, before it
+        val folder = if (does(Spoil.FOLDER)) mapOf(files.keys.first() + "/" to ByteArray(0)) else emptyMap()
+        // ZipOutputStream writes each entry's sizes after it, as the flags' bit 3 says
+        val zip = ByteBuffer.wrap(zip(folder + files)).order(ByteOrder.LITTLE_ENDIAN)
+        val end = zip.capacity() - END_BYTES
+        var at = zip.getInt(end + 16)
+        while (at < end) {
+            val local = zip.getInt(at + 42)
+            for (flags in listOf(at + 8, local + 6)) {
+                var f = zip.getShort(flags).toInt()
+                if (does(Spoil.MARKED) || how == Spoil.ENCRYPTED) f = f or 1
+                if (does(Spoil.DESCRIPTOR)) f = f and 8.inv()
+                zip.putShort(flags, f.toShort())
+            }
+            val nameBytes = zip.getShort(at + 28)
+            if (how == Spoil.ENCRYPTED) {
+                // no stream begins so
+                val data = local + LOCAL_BYTES + zip.getShort(local + 26) + zip.getShort(local + 28)
+                for (i in 0 until minOf(16, zip.getInt(at + 20))) zip.put(data + i, (zip.get(data + i).toInt() xor 0xA5).toByte())
+            }
+            if (does(Spoil.ELSEWHERE)) for (field in listOf(20, 24, 42)) zip.putInt(at + field, -1)
+            at += CENTRAL_BYTES + nameBytes + zip.getShort(at + 30) + zip.getShort(at + 32)
         }
-        fun letters(s: String) = s.map { SkinAction.Letter(it) to 108.0 }
-        fun roles(vararg r: Pair<String, Double>) = r.map { SkinAction.Role(it.first) to it.second }
-        return SkinBoard(
-            "qwerty",
-            listOf(
-                row(0.0, 0.0, letters("qwertyuiop")),
-                row(150.0, 54.0, letters("asdfghjkl")),
-                row(300.0, 0.0, roles("shift" to 162.0) + letters("zxcvbnm") + roles("backspace" to 162.0)),
-                row(450.0, 0.0, roles("symbols" to 120.0, "numbers" to 120.0, "comma" to 100.0, "space" to 480.0, "period" to 100.0, "enter" to 160.0)),
-            ),
-            1080.0,
-        )
+        if (does(Spoil.COUNT)) for (count in listOf(8, 10)) zip.putShort(end + count, 1)
+        return zip.array()
     }
+
+    private const val LOCAL_BYTES = 30
+    private const val CENTRAL_BYTES = 46
+    private const val END_BYTES = 22
 
     // protobuf as Baidu's `.bda` writes it
     private class Proto {
