@@ -799,6 +799,33 @@ fn favorites_go_with_their_folders_which_080_passes_over() {
     let got: Value = serde_json::from_slice(&opened(&zip).1["clipboard/favorites.json"]).unwrap();
     assert_eq!(got, json!({"v": 1, "folders": ["空"], "items": []}));
     assert!(s.items[&ItemKind::Favorites] == 0 && s.lacks.is_empty());
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    let told = Restore { kind: ItemKind::Favorites, count: 1, how: How::Merge };
+    assert!(p.restore.contains(&told), "the folder is what it brings: {:?}", p.restore);
     let (_, skipped) = restored(&ph, &zip);
     assert!(skipped.is_empty(), "{skipped:?}");
+}
+
+#[test]
+fn folders_push_no_favourite_out_of_a_backup() {
+    use crate::data::favorites_json;
+    use crate::limits::SMALL_BYTES;
+    let of =
+        |i: usize, text: String| Favorite { folder: format!("f{i}"), ..favorite(&text, 1_000_000 - i as i64, false) };
+    let read = |json: &str| serde_json::from_str::<Value>(json).unwrap();
+    // past what a phone takes in, the last names are none
+    let names: Vec<String> = (0..1500).map(|i| format!("f{i}")).collect();
+    let (json, n, _) = favorites_json(&names, vec![of(3, "a".into()), of(1400, "b".into())]);
+    let got = read(&json);
+    assert_eq!((n, got["folders"].as_array().unwrap().len()), (2, 1000));
+    assert_eq!((&got["items"][0]["folder"], got["items"][1].get("folder")), (&json!("f3"), None));
+    // as many favourites as with no folder, the file as large as a reader takes
+    let long: Vec<Favorite> = (0..90_000).map(|i| of(i % 1000, format!("{i:060}"))).collect();
+    let plain = long.iter().map(|f| Favorite { folder: String::new(), ..f.clone() }).collect();
+    let ((json, n, _), (_, without, _)) = (favorites_json(&names, long), favorites_json(&[], plain));
+    assert_eq!(n, without);
+    assert!(n < 50_000 && json.len() as u64 <= SMALL_BYTES, "{n} {}", json.len());
+    let huge = vec!["字".repeat(2_000_000), "短".into()];
+    let (json, n, _) = favorites_json(&huge, vec![favorite("a", 1, false)]);
+    assert_eq!((n, &read(&json)["folders"]), (1, &json!(["短"])));
 }

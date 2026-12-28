@@ -8,6 +8,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
+use unicode_properties::UnicodeEmoji;
 use youmo_engine::phrase::{Now, TextVariables};
 use youmo_engine::user::source_text::{is_blank, is_whitespace, trim};
 
@@ -533,13 +534,53 @@ pub mod files {
         "No folder",
     ];
 
-    /// `raw` as the name of a folder of 收藏 is kept; else why it cannot be: `reserved`, or `invalid`, blank or past
-    /// [`MAX_FOLDER`].
+    /// Without what does not show, which would make two names of one look: an emoji's joiners, selectors and letters stay.
+    fn shown(raw: &str) -> String {
+        let emoji = |c: Option<char>| c.is_some_and(|c| !c.is_ascii() && c.is_emoji_char());
+        let mut out = String::with_capacity(raw.len());
+        let mut before = None;
+        let mut chars = raw.chars().peekable();
+        while let Some(c) = chars.next() {
+            let next = chars.peek().copied();
+            let stays = match c {
+                '\u{200d}' => (emoji(before) || before == Some('\u{fe0f}')) && emoji(next),
+                '\u{fe0f}' => emoji(before) || next == Some('\u{20e3}'),
+                // England's flag is a black one and letters
+                '\u{e0020}'..='\u{e007f}' => matches!(before, Some('\u{1f3f4}' | '\u{e0020}'..='\u{e007f}')),
+                _ => !(c.is_control() && !is_whitespace(c) || invisible(c)),
+            };
+            if stays {
+                out.push(c);
+                before = Some(c);
+            }
+        }
+        out
+    }
+
+    /// Unicode's Default_Ignorable_Code_Point, the interlinear marks and the blank Braille.
+    fn invisible(c: char) -> bool {
+        matches!(c, '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}'..='\u{1160}' | '\u{17b4}'..='\u{17b5}'
+            | '\u{180b}'..='\u{180f}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}'
+            | '\u{2800}' | '\u{3164}' | '\u{fe00}'..='\u{fe0f}' | '\u{feff}' | '\u{ffa0}' | '\u{fff0}'..='\u{fffb}'
+            | '\u{1bca0}'..='\u{1bca3}' | '\u{1d173}'..='\u{1d17a}' | '\u{e0000}'..='\u{e0fff}')
+    }
+
+    /// As the half-width letters it looks like.
+    fn half_width(name: &str) -> String {
+        let half = |c| match c {
+            '\u{ff01}'..='\u{ff5e}' => char::from_u32(c as u32 - 0xfee0).unwrap_or(c),
+            _ => c,
+        };
+        name.chars().map(half).collect()
+    }
+
+    /// `raw` as the name of a folder of 收藏 is kept, without what does not show; else why it cannot be: `reserved`, or
+    /// `invalid`, blank or past [`MAX_FOLDER`].
     pub fn clip_folder(raw: &str) -> Result<String, &'static str> {
-        let name = note(raw);
+        let name = note(&shown(raw));
         if name.is_empty() || name.chars().count() > MAX_FOLDER {
             Err("invalid")
-        } else if RESERVED_CLIP_FOLDERS.iter().any(|r| r.eq_ignore_ascii_case(&name)) {
+        } else if RESERVED_CLIP_FOLDERS.iter().any(|r| r.eq_ignore_ascii_case(&half_width(&name))) {
             Err("reserved")
         } else {
             Ok(name)

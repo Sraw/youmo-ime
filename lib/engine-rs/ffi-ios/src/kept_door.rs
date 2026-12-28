@@ -49,6 +49,12 @@ pub struct ClipPage {
     pub folders: Vec<String>,
 }
 
+#[derive(uniffi::Record)]
+pub struct ClipsForBackup {
+    pub all: Vec<Clip>,
+    pub folders: Vec<String>,
+}
+
 #[uniffi::remote(Record)]
 pub struct ClipFolderSaid {
     pub said: String,
@@ -583,6 +589,11 @@ impl Clips {
         told(self.0.list(true))
     }
 
+    /// [favorites](Self::favorites) and their folders, of one read.
+    pub fn for_backup(&self) -> Result<ClipsForBackup, TypingError> {
+        told(self.0.for_backup()).map(|(all, folders)| ClipsForBackup { all, folders })
+    }
+
     pub fn get(&self, id: i64) -> Result<Option<Clip>, TypingError> {
         told(self.0.get(id))
     }
@@ -607,17 +618,19 @@ impl Clips {
         told(self.0.favorite(id, now)).map(Into::into)
     }
 
-    /// [favorite](Self::favorite) into [folder]; one that is a favourite already moves there: `moved`.
+    /// [favorite](Self::favorite) into [folder]; one that is a favourite already moves there: `moved`. `no_folder`: the clip
+    /// is there, the folder is not, and nothing is changed.
     pub fn favorite_to(&self, id: i64, folder: String, now: i64) -> Result<String, TypingError> {
         told(self.0.favorite_to(id, &folder, now)).map(Into::into)
     }
 
-    /// A favourite into [folder], "" for none: `moved`, `out`, `already` or `gone`.
+    /// A favourite into [folder], "" for none: `moved`, `out`, `already`, `gone` or favorite_to's `no_folder`.
     pub fn set_folder(&self, id: i64, folder: String) -> Result<String, TypingError> {
         told(self.0.set_folder(id, &folder)).map(Into::into)
     }
 
-    /// [keep]: the clip put into it, `said` being favorite_to's then, else `made`; `there`, `reserved` or `invalid`: none made.
+    /// [keep]: the clip put into it, `said` being favorite_to's then (with `gone` and `full` the folder is made too), else
+    /// `made`; `there`, `reserved` or `invalid`: none made.
     pub fn new_folder(&self, name: String, keep: Option<i64>, now: i64) -> Result<ClipFolderSaid, TypingError> {
         told(self.0.new_folder(&name, keep, now))
     }
@@ -637,8 +650,8 @@ impl Clips {
         told(self.0.delete_folder(&name))
     }
 
-    /// Those put into another folder meanwhile stay there.
-    pub fn undo_folder(&self, undo: ClipFolderUndo) -> Result<(), TypingError> {
+    /// Those put into another folder meanwhile stay there; false after a clearing: nothing is put back.
+    pub fn undo_folder(&self, undo: ClipFolderUndo) -> Result<bool, TypingError> {
         told(self.0.undo_folder(undo))
     }
 
