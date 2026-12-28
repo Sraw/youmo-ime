@@ -608,10 +608,10 @@
 - **前提**：备份的手机：分类「工作」「空的」，「工作」里有 `甲`、`乙` 和一条标了敏感的；收藏里还有未分类的 `丙`。另一台：分类「家」「工作」，「家」里有 `甲`，未分类的有 `乙`。
 - **操作**：**备份全部**，在另一台上恢复；安卓、鸿蒙、iPhone 两两各做一遍；在同一台上恢复同一份第二次；把这份备份拿到 0.8.0 上恢复。
 - **预期**：恢复后的分类依次是「家」「工作」「空的」；`甲` 仍在「家」，`乙` 进了「工作」，`丙` 未分类；敏感的那条不在。第二次恢复什么都不多。0.8.0 上收藏一条不少，只是没有分类。一条收藏都没有、只有分类时，分类也带得过去。
-- **JVM**：Rust `a_restores_folders_join_the_phones`、`favorites_go_with_their_folders_which_080_passes_over`。
+- **JVM**：Rust `a_restores_folders_join_the_phones`、`favorites_go_with_their_folders_which_080_passes_over`；鸿蒙 harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
 
 ### PR-151 [P1] 旧备份、0.7.1 的 zip 恢复后，手机上的分类还在
 - **前提**：手机上有分类「工作」，里面两条收藏；0.8.0 的 `.youmobackup` 和 0.7.1 的 `.zip` 各一份，都带收藏。
 - **操作**：恢复 0.8.0 的；再恢复 0.7.1 的（安卓）；用 0.8.0 装过、有收藏的手机直接升级上来。
 - **预期**：手机上的分类和里面的都在，备份里的收藏是未分类；升级后收藏一条不少，没有分类，能新建。
-- **JVM**：Rust `a_restores_folders_join_the_phones`、`put_back_to_080_and_up_again_no_clip_is_lost`。
+- **JVM**：Rust `a_restores_folders_join_the_phones`、`put_back_to_080_and_up_again_no_clip_is_lost`；鸿蒙 harness `RestoresHarness/aBackupsFoldersJoinThePhones`。

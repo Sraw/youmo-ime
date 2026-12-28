@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
-import { ClipCard, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
+import { clipActions, ClipCard, ClipChip, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
@@ -12,10 +12,11 @@ import { LONG_PRESS_DELAY } from '../../../main/ets/common/Settings';
 import { EDITING } from '../../../main/ets/ime/TextEditPanel';
 import { act } from '../../../main/ets/ime/Toolbar';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { ENABLED_METHODS, ENGLISH, KEYBOARD_PAGES, KEYS_PAGE, PINYIN } from '../../../main/ets/common/InputMethods';
+import { CLIPBOARD_PAGE, ENABLED_METHODS, ENGLISH, KEYBOARD_PAGES, KEYS_PAGE, PINYIN } from '../../../main/ets/common/InputMethods';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { CODE_ROW, CODE_ROW_IN_FIELD } from '../../../main/ets/common/SizeStyle';
-import { CLIPBOARD, SweepScroll } from '../../../main/ets/ime/ClipboardPanel';
+import { CLIPBOARD, MenuLine, SweepScroll } from '../../../main/ets/ime/ClipboardPanel';
+import { chipName, PanelAsk } from '../../../main/ets/common/QuickPhrases';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { EmojiCategory, PanelRow } from '../../../main/ets/ime/EmojiData';
 import { styleKey } from '../../../main/ets/common/StyleSettings';
@@ -407,6 +408,272 @@ export default function panelsHarnessTest() {
       expect(offered).assertEqual(3);
       expect(all).assertEqual(3);
     }));
+    // the texts of 收藏's folders, each after its name; a clip in none under 全部 alone
+    const kept = (): string => {
+      CLIPBOARD.show(true);
+      const named = CLIPBOARD.folders.map((f: string) => {
+        CLIPBOARD.choose(0, f);
+        return `${f}:${CLIPBOARD.list.map((c: ClipCard) => c.shown).join(' ')}`;
+      });
+      CLIPBOARD.choose(0);
+      return `${CLIPBOARD.list.map((c: ClipCard) => c.shown).join(' ')}|${named.join('|')}`;
+    };
+    // a line of the menu open now
+    const line = (text: string): void => present(CLIPBOARD.menuLines().find((l: MenuLine) => l.text === text), text).run();
+    const lines = (): string => CLIPBOARD.menuLines().map((l: MenuLine) => (l.on ? '✓' : '') + l.text).join(' ');
+    const hold = (text: string): void => {
+      const c = present(CLIPBOARD.list.find((c: ClipCard) => c.shown === text), text);
+      CLIPBOARD.menu = { id: c.id, folder: c.folder, actions: clipActions(CLIPBOARD.favorites, false) };
+    };
+    const openWith = async (folders: string[], texts: string[]): Promise<KeyboardHarness> => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const now = Date.now();
+      texts.forEach((t: string, i: number) => clip(t, now - 5000 + i));
+      folders.forEach((f: string) => present(Typing.clips(), 'the clipboard').newFolder(f, null, now));
+      Typing.openClipboard();
+      CLIPBOARD.open();
+      CLIPBOARD.show(false);
+      h.settle();
+      return h;
+    };
+    const shut = (h: KeyboardHarness): void => {
+      CLIPBOARD.close();
+      Typing.shown.clipboard = false;
+      h.close();
+    };
+    const chips = (): string => CLIPBOARD.chips().map((c: ClipChip) => chipName(c)).join(' ');
+
+    // @Uat("TB-435")
+    it('aClipGoesStraightIntoAFolder', 0, async () => harnessCase('PanelsHarness/aClipGoesStraightIntoAFolder', async () => {
+      const h = await openWith(['工作', '家'], ['明天见', 'https://example.com/a', '13800000001']);
+      hold('明天见');
+      const first = lines();
+      line('收藏到… ▸');
+      const second = lines();
+      line('工作');
+      const said = [Typing.shown.said];
+      hold('https://example.com/a');
+      line('收藏到… ▸');
+      line('家');
+      said.push(Typing.shown.said);
+      hold('13800000001');
+      line('收藏');
+      said.push(Typing.shown.said);
+      const open = CLIPBOARD.menuOpen();
+      await h.until(() => CLIPBOARD.offered === 3, 5000);
+      const recent = chips();
+      const all = kept();
+      await h.until(() => CLIPBOARD.offered === 3, 5000);
+      const row = chips();
+      CLIPBOARD.choose(0, '工作');
+      CLIPBOARD.open();
+      CLIPBOARD.show(true);
+      const again = `${CLIPBOARD.folder}|${CLIPBOARD.list.length}`;
+      CLIPBOARD.choose(0, '工作');
+      CLIPBOARD.show(false);
+      CLIPBOARD.show(true);
+      const back = CLIPBOARD.folder;
+      shut(h);
+      expect(first).assertEqual('收藏 收藏到… ▸ 切词 编辑 存为快速输入 分享 删除');
+      expect(second).assertEqual('工作 家 新建分类');
+      expect(said.join()).assertEqual('已收藏到「工作」,已收藏到「家」,已收藏');
+      expect(open).assertFalse();
+      expect(recent).assertEqual('全部 号码 链接');
+      expect(all).assertEqual('13800000001 https://example.com/a 明天见|工作:明天见|家:https://example.com/a');
+      expect(row).assertEqual('全部 工作 家 号码 链接 ＋');
+      expect(again).assertEqual('|3');
+      expect(back).assertEqual('');
+    }));
+
+    // the names are typed in the app: what the keyboard asks it for, and nothing kept till then
+    // @Uat("TB-436")
+    it('aFoldersNameIsAskedOfTheApp', 0, async () => harnessCase('PanelsHarness/aFoldersNameIsAskedOfTheApp', async () => {
+      const h = await openWith([], ['明天见', '后天见']);
+      const pages: string[] = [];
+      afterCase(() => {
+        Typing.pageStarter = undefined;
+      });
+      Typing.pageStarter = async (want: Want) => {
+        const p = want.parameters;
+        const ask = new PanelAsk(p?.['clip'], p?.['add'], p?.['scroll'], p?.['folder']);
+        pages.push(`${p?.['page'] === CLIPBOARD_PAGE} ${ask.clip === undefined ? 'no clip' : 'clip'} ${ask.add} ${ask.folder}`);
+      };
+      hold('明天见');
+      line('收藏');
+      const one = kept();
+      const none = chips();
+      CLIPBOARD.show(false);
+      hold('后天见');
+      const id = present(CLIPBOARD.menu, 'its menu').id;
+      line('收藏到… ▸');
+      const only = lines();
+      line('新建分类');
+      const before = kept();
+      // as the app's form does
+      const made = present(Typing.clips(), 'the clipboard').newFolder(' 工作 ', id, Date.now());
+      const after = kept();
+      const row = chips();
+      CLIPBOARD.held = '工作';
+      line('改名');
+      hold('明天见');
+      line('移到分类 ▸');
+      line('新建分类');
+      CLIPBOARD.choose(0, '工作');
+      hold('后天见');
+      line('取消收藏');
+      const empty = `${CLIPBOARD.folder}:${CLIPBOARD.list.length} ${chips()}`;
+      shut(h);
+      expect(one).assertEqual('明天见|');
+      expect(none).assertEqual('');
+      expect(only).assertEqual('新建分类');
+      expect(before).assertEqual('明天见|');
+      expect(`${made.said} ${made.name}`).assertEqual('added 工作');
+      expect(after).assertEqual('后天见 明天见|工作:后天见');
+      expect(row).assertEqual('全部 工作 ＋');
+      expect(pages.join('|')).assertEqual('true clip true undefined|true no clip false 工作|true clip true undefined');
+      expect(empty).assertEqual('工作:0 全部 工作 ＋');
+    }));
+
+    // @Uat("TB-437", "TB-440")
+    it('aFavouriteMovesBetweenFolders', 0, async () => harnessCase('PanelsHarness/aFavouriteMovesBetweenFolders', async () => {
+      const h = await openWith(['工作', '家'], ['明天见', '后天见']);
+      hold('明天见');
+      line('收藏到… ▸');
+      line('工作');
+      hold('后天见');
+      line('收藏');
+      const seen: string[] = [];
+      const see = (): void => {
+        seen.push(`${Typing.shown.said}|${kept()}`);
+      };
+      CLIPBOARD.show(true);
+      hold('明天见');
+      const menu = lines();
+      line('移到分类 ▸');
+      const ticked = lines();
+      line('家');
+      see();
+      hold('明天见');
+      line('移到分类 ▸');
+      line('未分类');
+      see();
+      CLIPBOARD.show(false);
+      hold('明天见');
+      line('收藏到… ▸');
+      line('工作');
+      see();
+      CLIPBOARD.choose(0, '工作');
+      hold('明天见');
+      line('移到分类 ▸');
+      line('家');
+      const gone = `${CLIPBOARD.folder}:${CLIPBOARD.list.length}`;
+      shut(h);
+      expect(menu).assertEqual('取消收藏 移到分类 ▸ 移到最前 切词 编辑 存为快速输入 分享');
+      expect(ticked).assertEqual('未分类 ✓工作 家 新建分类');
+      expect(seen.join('\n')).assertEqual(['已移到「家」|后天见 明天见|工作:|家:明天见', '已移出分类|后天见 明天见|工作:|家:',
+        '已移到「工作」|后天见 明天见|工作:明天见|家:'].join('\n'));
+      expect(gone).assertEqual('工作:0');
+    }));
+
+    // @Uat("TB-437", "TB-440")
+    it('aHitsFavouriteMovesAndItsUndoGoesBack', 0, async () => harnessCase('PanelsHarness/aHitsFavouriteMovesAndItsUndoGoesBack', async () => {
+      const h = await openWith(['工作', '家'], ['明天见']);
+      hold('明天见');
+      line('收藏到… ▸');
+      line('工作');
+      CLIPBOARD.startSearch();
+      CLIPBOARD.asked(CLIPBOARD.query.letters('mingtian'));
+      await h.until(() => CLIPBOARD.hits.length === 1, 5000);
+      const hit = CLIPBOARD.hits[0];
+      CLIPBOARD.menu = { id: hit.id, favorite: hit.favorite, folder: hit.folder, actions: hit.actions };
+      const menu = lines();
+      line('移到分类 ▸');
+      const ticked = lines();
+      line('家');
+      await h.until(() => CLIPBOARD.hits.length === 1 && CLIPBOARD.hits[0].folder === '家', 5000);
+      const searching = CLIPBOARD.searching;
+      CLIPBOARD.endSearch();
+      const moved = kept();
+      hold('明天见');
+      line('取消收藏');
+      const without = kept();
+      Typing.undoAct();
+      const back = kept();
+      shut(h);
+      expect(menu.startsWith('取消收藏 移到分类 ▸')).assertTrue();
+      expect(ticked).assertEqual('未分类 ✓工作 家 新建分类');
+      expect(searching).assertTrue();
+      expect(moved).assertEqual('明天见|工作:|家:明天见');
+      expect(without).assertEqual('|工作:|家:');
+      expect(back).assertEqual('明天见|工作:|家:明天见');
+    }));
+
+    // @Uat("TB-438")
+    it('aFolderMovesAndGoesWithItsClipsKept', 0, async () => harnessCase('PanelsHarness/aFolderMovesAndGoesWithItsClipsKept', async () => {
+      const h = await openWith(['一', '二', '三'], ['甲', '乙']);
+      ['甲', '乙'].forEach((t: string) => {
+        hold(t);
+        line('收藏到… ▸');
+        line('二');
+      });
+      CLIPBOARD.show(true);
+      const menu = (folder: string): string => {
+        CLIPBOARD.held = folder;
+        const shown = lines();
+        CLIPBOARD.dropMenu();
+        return shown;
+      };
+      const menus = ['一', '二', '三'].map(menu).join('|');
+      const act = (folder: string, does: string): string => {
+        CLIPBOARD.held = folder;
+        line(does);
+        return CLIPBOARD.folders.join('');
+      };
+      const moved = [act('二', '左移'), act('二', '右移'), act('二', '右移'), act('二', '左移')].join();
+      CLIPBOARD.choose(0, '二');
+      act('二', '删除分类');
+      const said = `${Typing.shown.said} ${Typing.shown.undoable} ${CLIPBOARD.folder}:${CLIPBOARD.list.length}`;
+      Typing.undoAct();
+      const back = kept();
+      act('二', '删除分类');
+      hold('甲');
+      line('移到分类 ▸');
+      line('一');
+      const all = kept();
+      present(Typing.clips(), 'the clipboard').clear(Date.now());
+      const cleared = kept();
+      shut(h);
+      expect(menus).assertEqual('改名 右移 删除分类|改名 左移 右移 删除分类|改名 左移 删除分类');
+      expect(moved).assertEqual('二一三,一二三,一三二,一二三');
+      expect(said).assertEqual('已删除分类「二」，内容还在收藏里 true :2');
+      expect(back).assertEqual('乙 甲|一:|二:乙 甲|三:');
+      expect(all).assertEqual('乙 甲|一:甲|三:');
+      expect(cleared).assertEqual('|');
+    }));
+
+    // how it is drawn is for screenshots
+    // @Uat("TB-439")
+    it('manyFoldersAllHaveTheirButtonsAndLines', 0, async () => harnessCase('PanelsHarness/manyFoldersAllHaveTheirButtonsAndLines', async () => {
+      const long = '名字有二十个字的一个分类它的名字有二十个字';
+      const names = Array.from(new Array<number>(19).keys()).map((i: number) => `分类${i}`).concat(long.substring(0, 20));
+      const h = await openWith(names, ['明天见']);
+      hold('明天见');
+      line('收藏到… ▸');
+      line(names[19]);
+      CLIPBOARD.show(true);
+      const row = chips();
+      CLIPBOARD.choose(0, names[19]);
+      hold('明天见');
+      line('移到分类 ▸');
+      const into = lines();
+      CLIPBOARD.dropMenu();
+      const out = `${CLIPBOARD.menuOpen()} ${CLIPBOARD.folder === names[19]} ${CLIPBOARD.list.length}`;
+      shut(h);
+      expect(row).assertEqual(`全部 ${names.join(' ')} ＋`);
+      expect(into).assertEqual(`未分类 ${names.slice(0, 19).join(' ')} ✓${names[19]} 新建分类`);
+      expect(out).assertEqual('false true 1');
+    }));
+
     // @Uat("LS-03", "LS-04")
     it('bothHalvesOfASplitKeyboardType', 0, async () => harnessCase('PanelsHarness/bothHalvesOfASplitKeyboardType', async () => {
       const field = new FakeField();

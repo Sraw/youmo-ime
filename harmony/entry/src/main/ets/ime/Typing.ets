@@ -4399,6 +4399,15 @@ export class Typing {
     Typing.openApp(asPhrase ? PHRASES_PAGE : CLIPBOARD_PAGE, id === undefined ? {} : { 'clip': id });
   }
 
+  /** The app's clipboard page: a new folder of 收藏, the clip [id] put into it, or [folder] to rename. */
+  static openClipFolder(folder?: string, id?: number): void {
+    const more: Record<string, number | boolean | string> = folder === undefined ? { 'add': true } : { 'folder': folder };
+    if (id !== undefined) {
+      more['clip'] = id;
+    }
+    Typing.openApp(CLIPBOARD_PAGE, more);
+  }
+
   // IME Kit's "forward" is before the cursor (deleteBackward deletes what follows it); asked for generously, whatever
   // unit getForwardSync counts in, so a sequence the deletion ends in is seen whole. A password is not read
   private static before(client: Field, codePoints: number): string | null {
