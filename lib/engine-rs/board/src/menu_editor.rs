@@ -231,7 +231,12 @@ impl MenuEditor {
         rows[b.0][b.1] = held;
         let under = rows[start.0][start.1]?;
         let first = self.editor.first().map(|_| under.clone());
+            let deleted = change.closes.is_some();
         let now = self.arranged();
+            // with no first another item may lead the list now
+            if deleted {
+                self.select_under();
+            }
         // the item under the finger may stand anywhere in its group's part of the list: where it stood, else the first
         // place that keeps the row whole; with no first it leads the list
         let part = if grid.own_rows == 0 {
@@ -357,7 +362,6 @@ impl MenuEditor {
         let own = at < self.arranged().row;
         let seen = self.now_seen();
         self.editor.delete();
-        self.select_under();
         self.change = seen.map(|mut seen| {
             seen.retain(|s| s.item != gone);
             Change { seen, closes: Some(own) }
@@ -382,6 +386,7 @@ impl MenuEditor {
             self.change = seen.map(|mut seen| {
                 seen.extend(own.iter().map(|i| Seen { item: i.clone(), own: true, from: None }));
                 seen.extend(above.iter().map(|i| Seen { item: i.clone(), own: false, from: None }));
+        self.select_under();
                 Change { seen, closes: None }
             });
             let items = [&was[..row], &own, &was[row..], &above].concat();

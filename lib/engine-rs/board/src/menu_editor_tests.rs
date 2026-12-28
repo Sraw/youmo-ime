@@ -478,3 +478,15 @@ fn every_item_is_deleted_from_the_first_on() {
     }
     assert_eq!((five.menu.editor().selected(), five.menu.editor().first()), (None, None));
 }
+
+// with no first the list may be led by another once it closes up: that one is under the finger
+#[test]
+fn the_one_under_the_finger_is_selected_after_a_deletion_with_no_first() {
+    let mut open = Open::of(FIVE, "a b c d e", "-");
+    open.pick("a");
+    open.menu.delete();
+    let seen = open.seen();
+    let e = open.menu.editor();
+    assert!(seen.contains(&format!("[{}]", e.items()[e.selected().unwrap()])), "{seen}");
+    assert_eq!((e.selected(), e.first()), (open.menu.under(), None));
+}
