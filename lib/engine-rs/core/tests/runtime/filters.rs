@@ -332,3 +332,42 @@ fn a_syllable_tapped_on_the_nine_keys_is_filtered_over_every_reading_of_its_keys
         assert_eq!(text(&e.press(PINYIN, event::BACKSPACE, 0).preedit), "ni hao ma");
     });
 }
+
+// @Uat("T9-121")
+#[test]
+fn a_reading_given_back_is_filtered_over_every_reading_again() {
+    let (words, tones) =
+        ([("高", "gao"), ("搞", "gao"), ("吗", "ma")], [('高', "gao", 1), ('搞', "gao", 3), ('吗', "ma", 5)]);
+    let data = words.iter().fold(pinyin(), |d, (w, r)| d.word(w, -3.0, r));
+    let mut w = World::of(tones.iter().fold(data, |d, &(c, s, t)| d.tone(c, s, t)));
+    w.put(files::STROKE_DATA, strokes(&[("你", "ps"), ("好", "zp"), ("高", "nh"), ("搞", "hz"), ("吗", "sz")]));
+    w.run(|e| {
+        for c in "6442662".bytes() {
+            e.press(PINYIN, event::CHAR, pinyin_nine_key(u16::from(c)));
+        }
+        let tapped = e.press(PINYIN, event::TAP, 4);
+        let gao = tapped.syllables.iter().position(|s| text(s) == "gao").expect("gao") as i32;
+        e.press(PINYIN, event::CHAR, syllable_key(gao, tapped.syllables_id) as i32);
+        // tapped, it has the one reading's alone, and a stroke is taken back before the reading
+        e.press(PINYIN, event::TAP, 7);
+        e.press(PINYIN, event::TAP, 4);
+        assert_eq!(tone_and_all(e), (vec!["搞".to_string()], vec!["搞".into(), "高".into()]));
+        e.press(PINYIN, event::CURSOR, 7);
+        assert_eq!(text(&e.press(PINYIN, event::BACKSPACE, 0).preedit), "ni hao ma");
+        e.press(PINYIN, event::TAP, 4);
+        assert_eq!(tone_and_all(e), (vec!["好".to_string(), "搞".into()], vec!["好".into(), "搞".into(), "高".into()]));
+        stroke(e, PINYIN, 'n');
+        assert_eq!(e.listed(PINYIN), ["高"]);
+    });
+}
+
+// what is listed under the third tone, and with that taken back
+fn tone_and_all(e: &mut Engines<'_>) -> (Vec<String>, Vec<String>) {
+    tone(e, PINYIN, 3);
+    let mut third = e.listed(PINYIN);
+    e.press(PINYIN, event::BACKSPACE, 0);
+    let mut all = e.listed(PINYIN);
+    third.sort();
+    all.sort();
+    (third, all)
+}

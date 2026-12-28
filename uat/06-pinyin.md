@@ -1340,11 +1340,11 @@
 - **操作**：打 6442662，手指在编码行上移动，在 `hao` 上双击；在最后一个音节 `ma` 上双击；再移到行末尾双击。再接着打，直到编码行右边没有空处，同样摸最后一个音节和行末尾。
 - **预期**：念「hao，第 2 个音节，共 3 个」，双击后候选是它的字；`ma` 念「ma，第 3 个音节，共 3 个」，双击后候选是它的字；末尾念「整句」，双击后回到整句候选。编码行右边没有空处时，最后一个音节照样念得到、点得了，「整句」在它最后一个字母的右半边，不把整个音节盖住。
 
-### PY-424 [P2] [共用] 改过音节再按分词，退格一次只撤一样
+### PY-424 [P2] [共用] 改过音节再按分词，退格先删分词，一次只撤一样
 - **前提**：B0-九键。空框。
-- **操作**：打 6442662，点 `ma`，点 `na`；再点 `na`，选「那」；按 1（分词）；按 ⌫ 三次。
-- **预期**：分词按下后末尾显示 `'`；第一次 ⌫ 只撤「那」（`ni hao na'`），第二次撤 `na`（`ni hao ma'`），第三次才删 `'`；字母一个都不少。
-- **JVM**：core `pinyin_typing::marked` 的 `one_backspace_takes_back_the_character_and_the_next_its_reading`、`a_separator_typed_after_a_change_stays_when_the_reading_is_given_back`。
+- **操作**：打 6442662，点 `ma`，点 `na`；再点 `na`，选「那」；按 1（分词）；按 ⌫ 四次。
+- **预期**：分词按下后末尾显示 `'`；第一次 ⌫ 只删 `'`，第二次撤「那」（`ni hao na`），第三次撤 `na`（`ni hao ma`），这时字母一个都不少，第四次才删字母（`ni hao m`）。
+- **JVM**：core `pinyin_typing::marked` 的 `one_backspace_takes_back_the_character_and_the_next_its_reading`、`a_separator_typed_after_a_change_is_deleted_before_the_reading_is_given_back`。
 
 ### PY-425 [P2] [共用] 选的还是原来那个读法或字，不多占一次退格
 - **前提**：B0-九键。空框。

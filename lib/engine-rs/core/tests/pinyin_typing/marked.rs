@@ -11,7 +11,7 @@ use youmo_engine::pinyin::{
     Fuzzy, GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
 };
 use youmo_engine::session::{Action, Keys, PinyinParts, Session, Snapshot};
-use youmo_engine::text::lossy;
+use youmo_engine::text::{lossy, u16s};
 
 fn words() -> Lexicon {
     lexicon(&words_listed(), &[("你好", "吗", -0.5)])
@@ -509,7 +509,7 @@ fn backspace_after_a_piece_is_picked_takes_no_change_under_it_back() {
     let tapped = s.mark(1);
     s.bar(&tapped, "mi");
     s.take("米");
-    assert_eq!(code(&s.backspace()), "ni hao ma");
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["mi'hao ma", "ni hao ma"]);
     assert_eq!(s.s.keys_held(), 7);
 
     let mut s = nine_keys();
@@ -722,9 +722,8 @@ fn a_reading_taken_is_one_syllable_with_its_separator_deleted_too() {
         p.spell = true;
         p.prediction = false;
     });
-    let page = s.keys("3264");
+    let page = s.keys("3264'26");
     s.bar(&page, "fang");
-    s.keys("26");
     s.cursor(5);
     s.backspace();
     assert_eq!(code(&s.end()), "fang an");
@@ -737,13 +736,14 @@ fn a_reading_taken_is_one_syllable_with_its_separator_deleted_too() {
 // as where the syllable taken is the only one
 // @Uat("PY-424")
 #[test]
-fn a_separator_typed_after_a_change_stays_when_the_reading_is_given_back() {
+fn a_separator_typed_after_a_change_is_deleted_before_the_reading_is_given_back() {
     let mut s = nine_keys();
     s.keys("6442662");
     let tapped = s.mark(8);
     s.bar(&tapped, "na");
     assert_eq!(code(&s.key('\'')), "ni hao na'");
-    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni hao ma'", "ni hao ma"]);
+    let back = [s.backspace(), s.backspace(), s.backspace()].map(|p| code(&p));
+    assert_eq!(back, ["ni hao na", "ni hao ma", "ni hao m"]);
 }
 
 // @Uat("PY-425")
@@ -772,7 +772,7 @@ fn a_reading_given_back_leaves_a_character_chosen_after_it() {
     let chosen = s.take("号");
     s.bar(&chosen, "ni");
     s.take("你");
-    assert_eq!(code(&s.backspace()), "ni 号 ma");
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni'号 ma", "ni 号 ma"]);
 }
 
 #[test]
@@ -783,8 +783,10 @@ fn a_separator_typed_beside_a_reading_s_own_is_the_one_left() {
     s.keys("2'");
     s.cursor(4);
     s.backspace();
-    s.end();
-    assert_eq!(code(&s.backspace()), "ni'");
+    assert_eq!(code(&s.end()), "ni'");
+    let typed = [s.backspace(), s.backspace()];
+    assert_eq!([code(&typed[0]), code(&typed[1])], ["ni", "ni"]);
+    assert!(bar(&typed[0]).is_empty() && bar(&typed[1]).contains(&"mi".into()));
 }
 
 #[test]
@@ -824,7 +826,9 @@ fn a_reading_taken_moves_with_one_taken_or_given_back_before_it() {
     let (mut s, na) = changed();
     s.bar(&na, "ni");
     s.take("你");
+    assert_eq!(code(&s.backspace()), "ni'hao na");
     assert_eq!(code(&s.backspace()), "ni hao na");
+    assert_eq!(s.s.syllables_taken(), [("na".into(), true)]);
     assert_eq!(code(&s.key('\'')), "ni hao na'");
 }
 
@@ -884,9 +888,10 @@ fn a_separator_typed_where_a_reading_edited_was_shows() {
     let mut s = nine_keys();
     let page = s.keys("64426");
     s.bar(&page, "ni");
-    s.cursor(2);
-    s.backspace();
-    s.backspace();
+    for _ in 0..2 {
+        s.cursor(1);
+        s.backspace();
+    }
     s.keys("64");
     s.end();
     s.backspace();
@@ -904,7 +909,8 @@ fn one_backspace_takes_back_the_character_and_the_next_its_reading() {
     s.mark(8);
     s.take("那");
     s.key('\'');
-    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni hao na'", "ni hao ma'"]);
+    let back = [s.backspace(), s.backspace(), s.backspace()].map(|p| code(&p));
+    assert_eq!(back, ["ni hao 那", "ni hao na", "ni hao ma"]);
 
     let mut s = nine_keys();
     s.keys("6442662");
@@ -956,7 +962,7 @@ fn a_character_chosen_after_letters_that_read_as_nothing_is_learned_alone() {
 }
 
 #[test]
-fn a_character_chosen_under_a_piece_picked_costs_no_backspace_of_its_own() {
+fn a_character_chosen_under_a_piece_picked_goes_after_the_piece() {
     let mut s = nine_keys();
     s.keys("6442662");
     let tapped = s.mark(1);
@@ -964,7 +970,8 @@ fn a_character_chosen_under_a_piece_picked_costs_no_backspace_of_its_own() {
     s.mark(1);
     s.take("米");
     assert_eq!(code(&s.take("米")), "米hao ma");
-    assert_eq!(code(&s.backspace()), "ni hao ma");
+    let back = [s.backspace(), s.backspace(), s.backspace()].map(|p| code(&p));
+    assert_eq!(back, ["米'hao ma", "mi'hao ma", "ni hao ma"]);
 }
 
 // each way of changing what is typed through the code line, on [keys]' session: what it is then, and what stood first
@@ -1909,4 +1916,356 @@ fn every_backspace_changes_what_is_shown() {
         idle.len(),
         idle[..idle.len().min(12)].join("\n")
     );
+}
+
+// the row with gao taken for the hao of ni hao ma, the cursor then at the row's place [at]
+fn gao_taken(at: i32) -> (Typist, Snapshot) {
+    let mut s = nine_keys();
+    let typed = s.keys("6442662");
+    read_as(&mut s, 4, "gao");
+    // tapped again: no more the last thing done
+    s.mark(4);
+    assert_eq!(code(&s.cursor(at)), "ni gao'ma");
+    (s, typed)
+}
+
+// @Uat("T9-121")
+#[test]
+fn backspace_at_a_reading_taken_or_its_separator_gives_every_reading_back() {
+    // past the separator put in after it, and before that
+    for at in [7, 6] {
+        let (mut s, typed) = gao_taken(at);
+        let back = s.backspace();
+        assert_eq!((code(&back), back.cursor, first(&back)), (code(&typed), 6, first(&typed)), "{at}");
+        assert_eq!(s.s.keys_pressed(), u16s("6442662"), "{at}");
+        let all = nine_keys_at_hao();
+        assert_eq!(listed(&s.mark(4)), listed(&all), "{at}");
+        s.cursor(6);
+        assert_eq!(code(&s.backspace()), "ni ha ma", "{at}: then a key");
+    }
+}
+
+fn nine_keys_at_hao() -> Snapshot {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    s.mark(4)
+}
+
+// @Uat("T9-122")
+#[test]
+fn a_separator_pressed_beside_a_reading_taken_goes_alone() {
+    let (mut s, typed) = gao_taken(7);
+    // the one put in is the user's from here on
+    s.key('\'');
+    assert_eq!(code(&s.backspace()), "ni gao ma");
+    assert_eq!(code(&s.backspace()), code(&typed));
+    // the reading before it, and it stays
+    let (mut s, _) = gao_taken(7);
+    s.key('\'');
+    s.cursor(6);
+    let back = s.backspace();
+    assert_eq!((code(&back), back.cursor), ("ni hao'ma".into(), 6));
+    // pressed before the reading was taken
+    let mut s = nine_keys();
+    s.keys("64426'62");
+    read_as(&mut s, 4, "gao");
+    s.cursor(7);
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni gao ma", "ni hao ma"]);
+}
+
+// the reading before a 分词 deleted is one syllable still, however the next is taken
+// @Uat("T9-122")
+#[test]
+fn a_reading_after_a_separator_deleted_does_not_run_into_the_one_before() {
+    let some = [("西", -3.0, "xi"), ("安", -3.0, "an"), ("先", -2.0, "xian"), ("你", -2.0, "ni"), ("好", -2.0, "hao")];
+    let row = |typed: &str, first: &str, then: &str, second: &str| {
+        let mut s = on(lexicon(&some, &[]), nine(), |p| {
+            p.spell = true;
+            p.prediction = false;
+        });
+        let page = s.keys(typed);
+        s.bar(&page, first);
+        s.key('\'');
+        assert_eq!(code(&s.backspace()), first);
+        let page = s.keys(then);
+        s.bar(&page, second)
+    };
+    let hao = row("64", "ni", "426", "hao");
+    assert_eq!((code(&hao), first(&hao)), ("ni hao".into(), "你好".into()));
+    let an = row("94", "xi", "26", "an");
+    assert_eq!((code(&an), first(&an)), ("xi an".into(), "西安".into()));
+
+    // both taken, 分词 pressed between them
+    let mut s = nine_keys();
+    let page = s.keys("64426");
+    let ni = s.bar(&page, "ni");
+    assert_eq!(code(&s.bar(&ni, "hao")), "ni'hao");
+    s.cursor(3);
+    s.key('\'');
+    let back = s.backspace();
+    assert_eq!((code(&back), first(&back)), ("ni hao".into(), "你好".into()));
+    assert_eq!(s.s.syllables_taken(), [("ni".into(), true), ("hao".into(), true)]);
+    // pressed again it is the user's again, from before it too
+    for at in [3, 2] {
+        s.cursor(at);
+        assert_eq!(code(&s.key('\'')), "ni'hao", "{at}");
+        assert_eq!(code(&s.backspace()), "ni hao", "{at}");
+    }
+    let back = s.backspace();
+    assert_eq!((code(&back), s.s.syllables_taken()), ("ni hao".into(), vec![("hao".into(), true)]));
+}
+
+#[test]
+fn a_key_typed_after_a_reading_taken_is_apart_from_it() {
+    // before its own separator, and before one pressed ahead of it
+    for typed in ["6426", "64'26"] {
+        let mut s = nine_keys();
+        let page = s.keys(typed);
+        s.bar(&page, "ni");
+        s.cursor(2);
+        s.keys("426");
+        let mut page = s.end();
+        assert_eq!(s.s.syllables_taken(), [("ni".into(), true)], "{typed}");
+        while !bar(&page).contains(&"hao".into()) {
+            page = s.step(-1);
+        }
+        let hao = s.bar(&page, "hao");
+        assert_eq!(s.s.syllables_taken(), [("ni".into(), true), ("hao".into(), true)], "{typed}: {}", code(&hao));
+        assert!(first(&hao).starts_with("你好"), "{typed}: {}", first(&hao));
+    }
+}
+
+#[test]
+fn a_reading_taken_right_after_a_separator_pressed_is_undone_first() {
+    let mut s = nine_keys();
+    let page = s.keys("64'");
+    let taken = s.bar(&page, "mi");
+    assert_eq!(code(&taken), "mi'");
+    let back = s.backspace();
+    assert_eq!((code(&back), bar(&back)), (code(&page), bar(&page)));
+}
+
+#[test]
+fn a_backspace_within_a_reading_taken_deletes_a_letter() {
+    let (mut s, _) = gao_taken(5);
+    assert_eq!(code(&s.backspace()), "ni g o'ma");
+    // no reading any more: letters
+    s.cursor(6);
+    assert_eq!(code(&s.backspace()), "ni g'ma");
+}
+
+// @Uat("T9-123")
+#[test]
+fn a_reading_given_back_in_the_middle_leaves_the_rest_as_it_was() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    read_as(&mut s, 8, "na");
+    read_as(&mut s, 4, "gao");
+    chosen(&mut s, 0, "泥");
+    chosen(&mut s, 3, "搞");
+    let row = s.end();
+    assert_eq!(code(&row), "泥 搞'na");
+    s.cursor(3);
+    // the character first, then its reading
+    let character = s.backspace();
+    assert_eq!((code(&character), first(&character)), ("泥 gao'na".into(), "泥高那".into()));
+    let reading = s.backspace();
+    assert_eq!((code(&reading), first(&reading), reading.cursor), ("泥 hao na".into(), "泥好那".into(), 5));
+    // the other reading taken still goes back as itself
+    s.end();
+    assert_eq!(code(&s.backspace()), "泥 hao ma");
+}
+
+// @Uat("T9-123")
+#[test]
+fn a_word_picked_over_a_reading_taken_is_undone_before_it() {
+    let mut s = nine_keys();
+    let page = s.keys("6442662");
+    let taken = s.bar(&page, "ni");
+    let you = s.take("你");
+    assert_eq!(code(&s.take("好")), "你好ma");
+    let ni = [("ni".to_string(), true)];
+    let back = s.backspace();
+    assert_eq!((code(&back), shown(&back), s.s.syllables_taken()), (code(&you), shown(&you), ni.to_vec()));
+    let back = s.backspace();
+    assert_eq!((code(&back), shown(&back), s.s.syllables_taken()), (code(&taken), shown(&taken), ni.to_vec()));
+    let back = s.backspace();
+    assert_eq!((code(&back), bar(&back), s.s.syllables_taken()), (code(&page), bar(&page), vec![]));
+
+    let mut s = nine_keys();
+    let page = s.keys("6442662");
+    s.bar(&page, "mi");
+    s.take("米");
+    assert_eq!(code(&s.backspace()), "mi'hao ma");
+    assert_eq!(s.s.syllables_taken(), [("mi".into(), true)]);
+    assert_eq!(code(&s.backspace()), code(&page));
+}
+
+#[test]
+fn a_reading_given_back_after_a_piece_picked_leaves_the_piece() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    read_as(&mut s, 4, "gao");
+    s.take("你");
+    s.cursor(4);
+    let back = s.backspace();
+    assert_eq!((code(&back), back.cursor), ("你hao ma".into(), 4));
+}
+
+#[test]
+fn a_tone_after_a_reading_given_back_stays() {
+    let (mut s, keys) = zhuyin_nine("ㄋㄧˇㄏㄠˇ");
+    keys.into_iter().for_each(|c| {
+        s.act(Action::key(c));
+    });
+    let typed = s.end();
+    let tapped = s.mark(0);
+    let other = s.act(Action::Syllable { index: 1, of: tapped.syllables_id });
+    s.mark(4);
+    // before the tone, after the syllable's two symbols
+    s.cursor(2);
+    let back = s.backspace();
+    assert_ne!(code(&other), code(&typed));
+    assert_eq!((code(&back), back.cursor, s.s.keys_held()), (code(&typed), 2, 6));
+}
+
+// @Uat("T9-121")
+#[test]
+fn a_reading_taken_is_given_back_on_every_keyboard() {
+    for ((name, keys, letters, _), past) in boards().into_iter().flat_map(|b| [(b.clone(), 0), (b, 1)]) {
+        let typed = match name {
+            "26" | "xiaohe 26" => continue,
+            "9" => "6442662".into(),
+            "luan17" => "njhhmh".into(),
+            "zhuyin 9" => lossy(&zhuyin_nine("ㄋㄧㄏㄠㄇㄚ").1),
+            n if n.starts_with("xiaohe") => codes(letters, "nihcma"),
+            _ => codes(letters, "nihaoma"),
+        };
+        // what else 18 keys and 乱序17 read there
+        let words =
+            [&words_listed()[..], &[("海", -4.0, "hai"), ("怕", -4.0, "pa"), ("花", -4.0, "hua"), ("后", -4.0, "hou")]]
+                .concat();
+        let mut s = on(lexicon(&words, &[("你好", "吗", -0.5)]), keys(), |p| {
+            p.spell = true;
+            p.prediction = false;
+        });
+        let typed = s.keys(&typed);
+        let held = s.s.keys_held();
+        let (from, to) = typed.preedit_syllables[1];
+        let mut taken = s.mark(from);
+        // one taken, then the next in its place
+        for index in 1..taken.syllables.len().min(3) as i32 {
+            s.act(Action::Syllable { index, of: taken.syllables_id });
+            taken = s.mark(from);
+        }
+        assert_ne!(code(&taken), code(&typed), "{name}");
+        s.cursor(taken.preedit_syllables[1].1 + 1 + past);
+        let back = s.backspace();
+        assert_eq!((code(&back), back.cursor, first(&back)), (code(&typed), to + 1, first(&typed)), "{name} {past}");
+        assert_eq!((s.s.keys_held(), s.s.keys_match_input()), (held, true), "{name} {past}");
+        s.backspace();
+        assert_eq!(s.s.keys_held(), held - 1, "{name} {past}");
+    }
+}
+
+// @Uat("T9-114")
+#[test]
+fn a_letter_taken_is_given_back_with_the_cursor_after_it() {
+    let mut s = nine_keys();
+    let page = s.keys("223");
+    let page = s.bar(&page, "字母 A");
+    s.bar(&page, "字母 B");
+    s.keys("6");
+    let taken = code(&s.cursor(1));
+    let back = s.backspace();
+    assert!(code(&back) != taken && bar(&back).contains(&"C".into()), "{}", code(&back));
+    assert_eq!((back.cursor, s.s.keys_held()), (1, 4));
+    s.backspace();
+    assert_eq!(s.s.keys_held(), 3);
+}
+
+#[test]
+fn a_reading_given_back_is_not_learned_as_taken() {
+    let l = Learner::new(words());
+    let nine = || {
+        let kind = l.nine_kind();
+        let to = l.learn_to(&kind);
+        l.nine_keys(move |p| p.learn_to = to)
+    };
+    let mut s = nine();
+    let typed = bar(&s.keys("426"));
+    s.keys("62");
+    read_as(&mut s, 0, "gan");
+    s.mark(0);
+    s.cursor(3);
+    assert_eq!(code(&s.backspace()), "hao ma");
+    s.end();
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("号码".into(), false, "号码".into()));
+    assert_eq!(bar(&nine().keys("426")), typed);
+}
+
+// typed, tapped, taken, picked, moved, deleted at random: every Backspace from there on takes a key or something done
+// to the keys, one reading taken at most, those left apart from the next, and in the end nothing is left
+#[test]
+fn backspaces_always_end_at_nothing() {
+    let mut given = 0;
+    for (name, keys, letters, alphabet) in boards() {
+        let alphabet: Vec<char> = alphabet.chars().chain(['\'']).collect();
+        for seed in 0..200u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x99 | 1);
+            let mut s = on(words(), keys(), |p| {
+                p.spell = name != "26";
+                p.prediction = false;
+            });
+            let mut page = s.home();
+            let mut done = 0;
+            for _ in 0..50 {
+                let action = match random.below(12) {
+                    0..4 => {
+                        let c = alphabet[random.below(alphabet.len())];
+                        Action::key(codes(letters, &c.to_string()).encode_utf16().next().unwrap())
+                    }
+                    4 => Action::Backspace,
+                    5 | 6 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
+                    7 => Action::Cursor(random.below(page.preedit.len() + 1) as i32),
+                    8..11 if !page.syllables.is_empty() => {
+                        let index = random.below(page.syllables.len()) as i32;
+                        Action::Syllable { index, of: page.syllables_id }
+                    }
+                    // a character in place, or a piece
+                    _ if !page.candidates.is_empty() => Action::Pick(random.below(page.candidates.len().min(5)) as i32),
+                    _ => continue,
+                };
+                done += 1;
+                page = s.act(action);
+                assert!(s.s.keys_match_input(), "{name} {seed}: {}", code(&page));
+                let taken = s.s.syllables_taken();
+                assert!(taken.iter().all(|t| t.1), "{name} {seed}: {} {taken:?}", code(&page));
+            }
+            let mut left = done * 2 + 2;
+            while !page.preedit.is_empty() {
+                if page.cursor == 0 || random.below(3) == 0 {
+                    page = s.cursor(1 + random.below(page.preedit.len()) as i32);
+                }
+                if page.cursor == 0 {
+                    page = s.end();
+                }
+                let (row, held) = (code(&page), s.s.keys_held());
+                let (taken, picked) = (s.s.syllables_taken(), s.s.pieces_picked());
+                page = s.backspace();
+                let now = s.s.syllables_taken();
+                let said = || format!("{name} {seed}: {row} {taken:?} -> {} {now:?}", code(&page));
+                assert!(now.iter().all(|t| t.1), "{}", said());
+                assert!(taken.iter().filter(|t| !now.contains(t)).count() <= 1, "{}", said());
+                assert!(now == taken || s.s.pieces_picked() == picked, "{}", said());
+                given += usize::from(s.s.keys_held() == held && code(&page) != row);
+                assert!(s.s.keys_match_input(), "{name} {seed}: {row}");
+                left -= 1;
+                assert!(left > 0, "{name} {seed}: {row}");
+            }
+            assert_eq!(s.s.keys_held(), 0, "{name} {seed}");
+        }
+    }
+    assert!(given > 500, "{given}");
 }

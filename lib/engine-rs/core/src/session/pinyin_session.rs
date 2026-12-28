@@ -10,7 +10,7 @@ use super::direct_aux::{Direct, DirectParts};
 use super::habit_order::HabitOrder;
 use super::long_placing::Shown;
 use super::marked::{Before, Fixed, Mark};
-use super::nine_keys::NineKeys;
+use super::nine_keys::{Given, NineKeys};
 use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, semicolon_read, separates, u_alone};
 use super::predictions::{ModelWords, Parts, Predictions};
 use super::space_picks::SpacePicks;
@@ -695,6 +695,17 @@ impl<'d> PinyinSession<'d> {
             && self.held.as_ref().is_none_or(|h| h.pressed.length() == h.input.len())
     }
 
+    /// For tests: the syllables taken off the bar and standing, in their order, each and whether no letter goes on from
+    /// its own.
+    pub fn syllables_taken(&self) -> Vec<(String, bool)> {
+        self.nine_keys.as_ref().map_or_else(Vec::new, |n| n.standing(&self.input, &self.recorder.pressed))
+    }
+
+    /// For tests: the pieces picked, not what leads a syllable listed.
+    pub fn pieces_picked(&self) -> usize {
+        self.pieces.len() - usize::from(self.mark().is_some_and(|m| m.leads()))
+    }
+
     /// For tests: words the code row has walked the graph for.
     pub fn readings_walked(&self) -> usize {
         self.shows.borrow().walked
@@ -1018,6 +1029,10 @@ impl<'d> PinyinSession<'d> {
         let Some(key) = self.key_put_in(typed, from, self.cursor) else {
             return self.snapshot(Text::new(), true);
         };
+        // before one drawn as a space, a 分词 is that one
+        if key == SEPARATOR && self.nine_keys.as_ref().is_some_and(|n| n.unseen_at(self.cursor)) {
+            self.cursor += 1;
+        }
         // the unseen separator after a syllable taken, pressed for: the user's from now on, so it shows
         let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
         if key == SEPARATOR
@@ -1037,9 +1052,31 @@ impl<'d> PinyinSession<'d> {
         {
             return self.snapshot(Text::new(), true);
         }
+        if ZhuyinKeys::tone_of(key) == 0 {
+            self.past_taken();
+        }
         self.insert(&[key], glided, at, touch);
         self.read();
         self.snapshot(Text::new(), true)
+    }
+
+    // the cursor right after a taken syllable's letters goes past a separator of its own: with a key there instead they
+    // would be open to those of the next taken
+    fn past_taken(&mut self) {
+        let n = self.nine_keys.as_ref();
+        match n.and_then(|n| n.ends_at(&self.input, self.cursor, &self.recorder.pressed)) {
+            Some(true) => self.cursor += 1,
+            Some(false) => {
+                self.insert(&[SEPARATOR], false, f32::NAN, None);
+                self.own_deleted(self.cursor - 1);
+            }
+            None => {}
+        }
+    }
+
+    // [NineKeys::own_deleted]
+    fn own_deleted(&mut self, at: usize) -> bool {
+        self.nine_keys.as_mut().is_some_and(|n| n.own_deleted(&self.input, at, &self.recorder.pressed))
     }
 
     // what [typed] puts in at [cursor], the input read from [from]; None for nothing. On the nine keys 1 is 分词; on
@@ -1099,6 +1136,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn letter(&mut self, c: u16, again: bool, run_from: usize, glided: bool) -> Snapshot {
+        self.past_taken();
         let length = self.input.len();
         let at = match (self.nine_keys.as_mut(), self.p.segmenter.keyed()) {
             (Some(n), Some(k)) => {
@@ -1148,21 +1186,37 @@ impl<'d> PinyinSession<'d> {
             self.read();
             return self.taken_back(shown);
         }
-        let given = if self.cursor == self.input.len() {
-            self.nine_keys.as_mut().and_then(|n| n.give_back(&mut self.input, &mut self.recorder.pressed))
-        } else {
-            None
-        };
-        if let Some((given, had, keys)) = given {
-            while self.pieces.last().is_some_and(|p| p.end > given) {
-                self.pop_piece();
+        let (from, cursor) = (self.read_from(), self.cursor);
+        // a piece picked over the reading that would be given back goes first, alone
+        let last = self.nine_keys.as_mut().and_then(|n| n.last_start(&self.input, cursor, &self.recorder.pressed));
+        if last.is_some_and(|at| self.pieces.last().is_some_and(|p| p.end > at)) {
+            self.pop_piece();
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
+        let given = self
+            .nine_keys
+            .as_mut()
+            .and_then(|n| n.give_back(&mut self.input, from, cursor, &mut self.recorder.pressed));
+        if let Some(Given { at, had, keys, swapped }) = given {
+            self.fix_log.clear();
+            self.fixes_edited(at, had, keys, false);
+            self.stood_replaced(at, had, keys, false);
+            // past it, the cursor stays by what it was after
+            self.cursor = cursor.max(at + had) - had + keys;
+            // one held after it keeps its keys
+            if swapped && !self.fixes.iter().any(|f| f.at == at + keys) {
+                self.swap_keys(at + keys - 1);
             }
-            self.fixes_edited(given, had, keys, false);
-            self.stood_replaced(given, had, keys, false);
-            self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {
                 return self.snapshot(Text::new(), true);
+            }
+            let last = self.cursor - 1;
+            if self.input[last] == SEPARATOR && self.own_deleted(last) {
+                self.fix_log.clear();
+                self.read();
+                return self.taken_back(shown);
             }
             let letters = self.letters().cloned();
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
@@ -1176,6 +1230,10 @@ impl<'d> PinyinSession<'d> {
                 self.cursor -= 1;
                 self.edited(self.cursor, 1, 0, false);
                 self.input.remove(self.cursor);
+            }
+            // a tone deleted between two syllables taken
+            if self.input.get(self.cursor).is_some_and(|&n| n != SEPARATOR) {
+                self.past_taken();
             }
             while self.pieces.last().is_some_and(|p| p.end > self.cursor || p.end >= self.input.len()) {
                 self.pop_piece();

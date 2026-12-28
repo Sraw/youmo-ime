@@ -333,7 +333,7 @@ its learning still its own), and handwriting and the tables keep the text before
    a zero-initial key that is not the vowel shows none, so the place after it is right before the syllable; a tap within
    an initial or a final goes to its nearer end, one right before a syllable before its keys); a step passes the input
    places no preedit place is (a trailing `'`, the second `a` of `aa`) or that the start is drawn at too. On the nine keys a syllable taken puts the cursor past it if it was in
-   or after its digits, and backspace gives the last one back at the end alone. A tap on a piece picked, or a step
+   or after its digits, and backspace gives it back as the keys pressed (below). A tap on a piece picked, or a step
    left past the input's start (`PinyinSession::hold`), goes back to it: the pieces from it on and their keys are
    set aside in `Held` (the preedit drawn as it was), the piece's own keys read alone with what it is now first, as
    nothing learned (`pinyin_read`, after `by_keys_read`). A pick there as long keeps the pieces after it, a shorter one
@@ -370,7 +370,25 @@ its learning still its own), and handwriting and the tables keep the text before
    after a change to the order). Shells draw what they are given and know nothing of this. Tests: core
    `pinyin_typing::mixed`, `pinyin_typing::marked`.
    Backspace takes a
-   change back whole while nothing was typed since (`fix_log`); a key or a Backspace within a fixed syllable lets it go.
+   change back whole while nothing was typed since (`fix_log`, a reading taken off the left column too); a key or a
+   Backspace within a fixed syllable lets it go.
+   After that a Backspace with the cursor at the end of a reading taken, or past the separator the engine put after
+   it, gives the reading back (`NineKeys::give_back`): the keys as pressed in its place, its separator gone, the
+   cursor at their end, no key deleted. Without it the only way back to every reading was to delete and type again, as
+   the engine's `'` deleted alone left the letters. A character chosen there goes first (`take_back_fix`); a letter or
+   an initial taken is the same; where the readings leave their keys in place (双拼's groups, 乱序17) one taken over
+   another goes with it. `Taken::stands` says whether one is still as it was taken: not one with an edit within its
+   letters (`cut`), which are deleted one by one, nor one with another taken over it. What comes after stays: readings,
+   characters, tones, keys put in order with a syllable since taken or held. A 分词 pressed is the user's, and so is the
+   engine's own once 分词 is pressed on it (`keep_added`): it goes alone. The segmenters read a taken syllable's
+   letters up to a separator, so there is always one between two: a 分词 deleted after a taken syllable stays in the
+   input as the syllable's own, drawn as a space (`own_deleted`, `unseen_at`), and a key typed right after the letters
+   goes past their separator (`past_taken`). Letters left by an edit within one have no such care. At the input's end
+   the last reading taken goes back first wherever it is, if the input is as it left it, but not over a 分词 pressed
+   there; the pieces picked over it go before it, one a Backspace, the reading staying taken
+   (`last_start`). One given back is no longer in `NineKeys::takes`, so the bar's habit does not learn it. All shells
+   send ⌫ as it is; a ⌫ held ends at nothing typed, each giving back one thing done or one key. Tests: core
+   `pinyin_typing::marked` (T9-121–123).
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
    What it commits is recorded as corrected against what stood first before the first correction of the input, by
    syllable (`session/stood.rs`), taken at the tap: once one is listed or fixed, the first candidate is what the user

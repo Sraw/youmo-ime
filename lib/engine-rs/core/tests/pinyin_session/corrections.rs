@@ -248,6 +248,43 @@ fn the_syllable_bar_offers_the_syllables_shown_over_all_their_keys() {
     }
 }
 
+#[test]
+fn a_syllable_given_back_in_the_middle_has_its_keys_as_pressed() {
+    for ((name, sent, keys), rows) in all().into_iter().filter(|((name, ..), _)| !name.ends_with("26")) {
+        for (typed, _) in rows {
+            let l = Learner::new(greetings());
+            let mut s = typist(&l, name, keys(), false);
+            let was = type_on(&mut s, &sent, typed);
+            let pressed = s.s.keys_pressed();
+            let taken = s.act(Action::Syllable { index: 0, of: Action::ANY });
+            s.act(Action::Step(i32::MIN));
+            s.act(Action::Cursor(taken.preedit_syllables[0].1 + 1));
+            let back = s.act(Action::Backspace);
+            assert_eq!(lossy(&back.preedit), lossy(&was.preedit), "{name} {typed}");
+            assert_eq!(s.s.keys_pressed(), pressed, "{name} {typed}");
+        }
+    }
+}
+
+// @Uat("T9-122")
+#[test]
+fn a_separator_pressed_after_a_syllable_with_keys_swapped_stays_where_it_is() {
+    for (name, sent, keys) in full().into_iter().filter(|(name, ..)| !name.ends_with("26")) {
+        for at_end in [true, false] {
+            let l = Learner::new(greetings());
+            let mut s = typist(&l, name, keys(), false);
+            type_on(&mut s, &sent, "nhiaoma");
+            let taken = s.act(Action::Syllable { index: 0, of: Action::ANY });
+            assert_eq!(lossy(&taken.preedit), "ni'hao ma", "{name}");
+            s.act(Action::Cursor(3));
+            s.act(Action::key(u16::from(b'\'')));
+            s.act(if at_end { Action::Step(i32::MAX) } else { Action::Cursor(2) });
+            let back = s.act(Action::Backspace);
+            assert_eq!(lossy(&back.preedit), "ni'hao ma", "{name} {at_end}");
+        }
+    }
+}
+
 // @Uat("SP-127")
 #[test]
 fn a_syllable_tapped_is_changed_alone_over_keys_swapped_with_the_next() {

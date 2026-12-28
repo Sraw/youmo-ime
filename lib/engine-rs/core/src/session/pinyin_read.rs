@@ -909,8 +909,9 @@ impl<'d> PinyinSession<'d> {
         let at = self.cursor as i64 - base as i64;
         let keys_shown = self.p.keys_shown && self.keyed().is_some();
         let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(&self.input, at));
+        let unseen = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.unseen_at(at));
         let chosen = |at: usize| self.chosen_at(at).is_some();
-        joined(graph, &parts, &ends, base, &marked, &syllable, &cuts, &chosen, &added, &|start, end, shown| {
+        joined(graph, &parts, &ends, base, &marked, &syllable, &cuts, &chosen, &added, &unseen, &|start, end, shown| {
             chosen(base + start)
                 || keys_shown
                     && (b'a' as u16..=b'z' as u16).contains(&graph.input[start])
@@ -1109,6 +1110,7 @@ fn joined(
     cuts: &HashMap<usize, (usize, usize)>,
     chosen: &dyn Fn(usize) -> bool,
     added: &dyn Fn(usize) -> bool,
+    unseen: &dyn Fn(usize) -> bool,
     whole: &dyn Fn(usize, usize, &[u16]) -> bool,
 ) -> PlacesBuilder {
     let mut out = PlacesBuilder::default();
@@ -1116,7 +1118,8 @@ fn joined(
     for k in 0..parts.len() {
         let start = if k == 0 { graph.start } else { ends[k - 1] };
         if k > 0 && graph.input[start - 1] == SEPARATOR {
-            out.add(&[SEPARATOR], base + start - 1, base + start, false);
+            let joiner = if unseen(base + start - 1) { b' ' as u16 } else { SEPARATOR };
+            out.add(&[joiner], base + start - 1, base + start, false);
         } else if k > 0 {
             out.add(&[b' ' as u16], base + start, base + start, false);
         }
