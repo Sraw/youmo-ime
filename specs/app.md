@@ -234,7 +234,9 @@ Two stores, deliberately:
    hidden: the hardware keyboard types full pinyin still. 拼音's 键盘 (`AppChoice` over
    `pinyinKeyboard`) is the first row of 拼音's page, in no section. 双拼's 键盘 (`AppChoice` over `shuangpinKeyboard`) is in its 方案 section, nothing on the page hidden; glide says not for 「双拼 18 键」 and 「九键双拼」 (`SHUANGPIN_KEYS18`, `SHUANGPIN_NINE`: neither glides), fuzzy u↔v not for 「九键双拼」 (`SHUANGPIN_NINE`, u and v one key). A page saves only the paths it shows (`InputMethodSettings.only`), so one
    left open behind another cannot write back the shared options it read before. A `Toggle` with an `Unless` (双拼's 按偏到键中间也纠,
-   unless 简拼 is on) is greyed, shown off and says why while another page's option holds; the page reads those options
+   unless 简拼 is on; a table's 直接上屏 and 顶字 unless its 整句连打 on the same page is, `Unless.group`) is greyed, shown off and says why while the option holds,
+   at once where it is on the page. HarmonyOS does the same (`inSentences` in `InputMethods.ets`); iPhone's greyed switch shows what is stored
+   (`InputMethodSettings.commitsItself`). The page reads other pages' options
    again each time it is come back to (`HostPreferenceFragment.readAgain`) and is made anew where one changed.
 
 Rules for settings, all decided:

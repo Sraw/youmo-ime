@@ -604,4 +604,29 @@ class InputMethodSettingsScreenTest {
         assertTrue(engineReads(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS to "True")).shuangpinUnpairedSlips)
         assertFalse(defaults.shuangpinUnpairedSlips)
     }
+
+    @Test
+    @Uat("TBL-469")
+    fun wholeSentencesGreyWhatTheyTurnOffAtOnceAndGiveItBackAsStored() {
+        val rows = listOf(R.string.im_auto_select to R.string.im_auto_select_summary, R.string.im_top_on_next to R.string.im_top_on_next_summary)
+        for (im in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN)) {
+            val cfg = mutableMapOf(TableSettings.AUTO_SELECT to "True", TableSettings.TOP_ON_NEXT to "False", TableSettings.SENTENCE to "False")
+            val page = screen(im, cfg)
+            fun shown() = rows.map { (title, _) -> (page.titled(title) as SwitchPreferenceCompat).run { Triple(isEnabled, isChecked, summary?.toString()) } }
+            val live = listOf(Triple(true, true, placeholder(rows[0].second)), Triple(true, false, placeholder(rows[1].second)))
+            assertEquals(live, shown())
+            val sentence = page.titled(R.string.im_sentence)
+            sentence.callChangeListener(true)
+            assertEquals(List(2) { Triple(false, false, placeholder(R.string.im_in_sentences_off)) }, shown())
+            assertTrue(page.titled(R.string.im_hint).isEnabled)
+            assertEquals(listOf("True", "False"), listOf(cfg[TableSettings.AUTO_SELECT], cfg[TableSettings.TOP_ON_NEXT]))
+            sentence.callChangeListener(false)
+            assertEquals(live, shown())
+        }
+        // no 整句连打 there
+        for (im in listOf(InputMethodCatalog.CANGJIE, InputMethodCatalog.ZIRANMA, InputMethodCatalog.ERBI)) {
+            val page = screen(im, mutableMapOf(TableSettings.SENTENCE to "True"))
+            assertTrue(im, rows.all { (title, _) -> page.titled(title).isEnabled })
+        }
+    }
 }

@@ -83,6 +83,8 @@ struct InputMethodSettings: View {
     @State private var has98 = true
     @State private var keyboards = KeyboardChoice.Choices.nothing
     @State private var schemes: [SchemeRow] = []
+    // 整句连打 as switched on this page: the rows it turns off go grey at once
+    @State private var sentence: Bool?
 
     private struct Table {
         let group: String
@@ -199,16 +201,29 @@ struct InputMethodSettings: View {
         let top = "\(t.group)/TopOnNext", auto = "\(t.group)/AutoSelect"
         let set = EngineOptions.set([top, auto], in: Shared.settings)
         let topShown = (set[top] ?? set[auto] ?? "True") != "False"
-        Switch(title: "打满码只有一个字时直接上屏", note: "关掉后不自动上屏，等打下一码时再上屏", key: auto) { _ in
+        let live = Self.commitsItself(t.group, sentence: sentence)
+        Switch(title: "打满码只有一个字时直接上屏", note: live ? "关掉后不自动上屏，等打下一码时再上屏" : Self.inSentences, key: auto) { _ in
             // read now: a restore may have changed AutoSelect since this body was made
             let now = EngineOptions.set([top, auto], in: Shared.settings)
             if now[top] == nil { Shared.settings?.set((now[auto] ?? "True") != "False", forKey: top) }
         }
-        Switch(title: "再按接不上的键时顶第一个上屏", note: "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", key: top, shown: topShown)
+        .disabled(!live)
+        Switch(title: "再按接不上的键时顶第一个上屏", note: live ? "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）" : Self.inSentences,
+               key: top, shown: topShown)
+            .disabled(!live)
         if [InputMethod.wubi, InputMethod.wubiPinyin].contains(im) {
-            Switch(title: "整句连打", note: "一路打下去，自己断字，空格上屏整句；打满四码不自动上屏。打开时直接学你打出的词，关着时由引擎猜词来学", key: "\(t.group)/Sentence")
+            Switch(title: "整句连打", note: "一路打下去，自己断字，空格上屏整句；打满四码不自动上屏。打开时直接学你打出的词，关着时由引擎猜词来学", key: "\(t.group)/Sentence") { sentence = $0 }
         }
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint")
+    }
+
+    private static let inSentences = "开着整句连打时不起作用"
+
+    /// Whether 直接上屏 and 顶字 of table [group] do anything; [sentence]: 整句连打 as just switched, before it is stored.
+    static func commitsItself(_ group: String, sentence: Bool?, in settings: UserDefaults? = Shared.settings) -> Bool {
+        var stored = SettingValues.stored(in: settings)
+        if let sentence { stored["\(group)/Sentence"] = .bool(on: sentence) }
+        return settingRows(stored: stored, facts: [])["\(group)/AutoSelect"]?.enabled != false
     }
 }
 

@@ -76,6 +76,21 @@ final class SettingValuesTests: XCTestCase {
         }
     }
 
+    // @Uat("TBL-469")
+    func testWholeSentencesTurnOffTheirOwnTablesCommits() {
+        func live(_ sentence: Bool?) -> [Bool] {
+            ["Wubi", "WubiPinyin", "Cangjie"].map { InputMethodSettings.commitsItself($0, sentence: $0 == "Wubi" ? sentence : nil, in: settings) }
+        }
+        XCTAssertEqual(live(nil), [true, true, true])
+        XCTAssertEqual(live(true), [false, true, true], "as switched, before it is stored")
+        SettingValues.put("Wubi/Sentence", .bool(on: true), in: settings)
+        SettingValues.put("Wubi/TopOnNext", .bool(on: true), in: settings)
+        XCTAssertEqual(live(nil), [false, true, true])
+        XCTAssertEqual(settingRows(stored: SettingValues.stored(in: settings), facts: [])["Wubi/TopOnNext"]?.enabled, false)
+        XCTAssertEqual(SettingValues.now("Wubi/TopOnNext", in: settings), .bool(on: true), "the value is kept")
+        XCTAssertEqual(live(false), [true, true, true])
+    }
+
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
         let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look

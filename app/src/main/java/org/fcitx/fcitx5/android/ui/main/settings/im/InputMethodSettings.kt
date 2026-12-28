@@ -183,9 +183,13 @@ object InputMethodSettings {
         val via: String? = null,
     ) : Item
 
-    /** A toggle greyed and shown off, its value kept, while the schema's condition for [setting] fails; [key] (another page's) is watched for it, [why] said under it then. */
-    class Unless(val key: String, val setting: String, @StringRes val why: Int) {
-        fun holds(options: Map<String, String>) = !SettingConditions.enabledIn(setting, options)
+    /**
+     * A toggle greyed and shown off, its value kept, while the schema's condition for [setting] fails; [key] is watched for it,
+     * [why] said under it then. [group]: the table whose page it is on, its options there without the group the schema names.
+     */
+    class Unless(val key: String, val setting: String, @StringRes val why: Int, val group: String? = null) {
+        fun holds(options: Map<String, String>) =
+            !SettingConditions.enabledIn(setting, if (group == null) options else options.mapKeys { "$group/${it.key}" })
     }
 
     /** A stored value not among [values] shows as the one [nearest] to it. */
@@ -484,11 +488,18 @@ object InputMethodSettings {
         Section(R.string.keyboard_nine, listOf(nineKeyLetters), shown = { drawn(im) == ImKeyboards.Layout.TABLE_NINE }, via = AppPrefs.TABLE_KEYBOARD_LAYOUT),
         Section(
             R.string.im_section_typing, keys + listOf(
-                Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary),
-                Toggle(TableSettings.TOP_ON_NEXT, text(R.string.im_top_on_next), R.string.im_top_on_next_summary),
+                Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary, unless = inSentences(im, TableSettings.AUTO_SELECT)),
+                Toggle(TableSettings.TOP_ON_NEXT, text(R.string.im_top_on_next), R.string.im_top_on_next_summary, unless = inSentences(im, TableSettings.TOP_ON_NEXT)),
             ) + sentences + Toggle(TableSettings.HINT, text(R.string.im_hint), R.string.im_hint_summary)
         ),
     )
+
+    // null for a table with no 整句连打
+    private fun inSentences(im: String, key: String): Unless? {
+        if (im != InputMethodCatalog.WUBI && im != InputMethodCatalog.WUBI_PINYIN) return null
+        val group = InputMethodCatalog.TABLES.getValue(im).group
+        return Unless(TableSettings.SENTENCE, "$group/$key", R.string.im_in_sentences_off, group)
+    }
 
     // its own keyboard, no 自动上屏 or 提示: a stroke code is no table's
     private val stroke = listOf(sharedLink)
@@ -600,7 +611,7 @@ object InputMethodSettings {
         else -> if (uniqueName.startsWith("engine-")) table(uniqueName) else null
     }
 
-    /** Options of other pages these [items] grey by ([Unless]): read again when the page is come back to. */
+    /** Options these [items] grey by ([Unless]), most of them other pages': read again when the page is come back to. */
     fun readAgain(items: List<Item>): Set<String> {
         val keys = HashSet<String>()
         fun walk(item: Item) {
@@ -708,7 +719,7 @@ object InputMethodSettings {
                     into(category)
                     item.items.forEach { add(it, category::addPreference) }
                 }
-                is Toggle -> into(toggle(context, item, slotOf(item.key), options, save).also { refreshers += shownBy(it, item.shown, options) })
+                is Toggle -> into(toggle(context, item, slotOf(item.key), options, saved, refreshers).also { refreshers += shownBy(it, item.shown, options) })
                 is Choice -> into(choice(context, item, slotOf(item.key), saved).also { refreshers += shownBy(it, item.shown, options) })
                 is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.name}") }, saved))
                 is AppChoice<*> -> into(appChoice(context, item, options, refreshers, ::changed))
@@ -738,20 +749,26 @@ object InputMethodSettings {
         onPreferenceChangeListener = choiceChange(context, item, slot, saved)
     }
 
-    private fun toggle(context: Context, item: Toggle, slot: Slot, options: Map<String, String>, save: () -> Unit) = SwitchPreferenceCompat(context).apply {
+    private fun toggle(
+        context: Context, item: Toggle, slot: Slot, options: Map<String, String>, saved: () -> Unit, refreshers: MutableList<() -> Unit>,
+    ) = SwitchPreferenceCompat(context).apply {
         // the key a search result names it by; never stored
         key = item.key
         isPersistent = false
         isIconSpaceReserved = false
         isSingleLineTitle = false
         title = item.title(context)
-        val why = item.unless?.takeIf { it.holds(options) }?.why
-        isEnabled = why == null
-        summary = summaryOf(context, why ?: item.summary, item.notFor)
-        isChecked = why == null && item.read(slot.value)
+        val refresh = {
+            val why = item.unless?.takeIf { it.holds(options) }?.why
+            isEnabled = why == null
+            summary = summaryOf(context, why ?: item.summary, item.notFor)
+            isChecked = why == null && item.read(slot.value)
+        }
+        refresh()
+        if (item.unless != null) refreshers += refresh
         setOnPreferenceChangeListener { _, value ->
             slot.value = item.write(value as Boolean)
-            save()
+            saved()
             true
         }
     }

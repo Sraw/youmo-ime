@@ -22,7 +22,7 @@ import {
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
   CategoryAsk, CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, PINYIN, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
-  autoSelectPuts, topOnNextIn,
+  autoSelectPuts, inSentences, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
@@ -108,6 +108,9 @@ interface SwitchRow extends RowText {
   yes: preferences.ValueType;
   no: preferences.ValueType;
 }
+
+// why the rows 整句连打 turns off are grey
+const IN_SENTENCES = '开着整句连打时不起作用';
 
 // an engine's flag, [value] as it is
 interface FlagRow extends RowText {
@@ -723,10 +726,19 @@ struct SettingsPage {
   @Builder
   autoSelectSwitch(t: TableSettings, options: string[][]) {
     SwitchLine({
-      title: '打满码只有一个字时直接上屏', summary: '关掉后不自动上屏，等打下一码时再上屏',
-      on: optionIn(options, t.autoSelect) === 'True', name: `settings-${storedAs(t.autoSelect)}`,
+      title: '打满码只有一个字时直接上屏', summary: inSentences(options, t) ? IN_SENTENCES : '关掉后不自动上屏，等打下一码时再上屏',
+      on: !inSentences(options, t) && optionIn(options, t.autoSelect) === 'True', offered: !inSentences(options, t), name: `settings-${storedAs(t.autoSelect)}`,
       // the page's options, not [options]: a builder's argument stays as it was when the page was built
       put: (now: boolean) => autoSelectPuts(this.s.options, t, now).forEach((p: string[]) => this.put(p[0], p[1]))
+    })
+  }
+
+  @Builder
+  topOnNextSwitch(t: TableSettings, options: string[][]) {
+    SwitchLine({
+      title: '再按接不上的键时顶第一个上屏', summary: inSentences(options, t) ? IN_SENTENCES : '编码打满或下一个键接不上时，先把第一个候选上屏（顶字）',
+      on: !inSentences(options, t) && topOnNextIn(options, t) === 'True', offered: !inSentences(options, t), name: `settings-${storedAs(t.topOnNext)}`,
+      put: (now: boolean) => this.put(storedAs(t.topOnNext), now ? 'True' : 'False')
     })
   }
 
@@ -791,9 +803,7 @@ struct SettingsPage {
         })
       }
       this.autoSelectSwitch(t, options)
-      this.optionSwitch({
-        title: '再按接不上的键时顶第一个上屏', summary: '编码打满或下一个键接不上时，先把第一个候选上屏（顶字）', option: t.topOnNext, value: topOnNextIn(options, t)
-      })
+      this.topOnNextSwitch(t, options)
       if (t.sentence !== undefined) {
         this.optionSwitch({ title: '整句连打', summary: '一路打下去，自己断字，空格上屏整句；打满四码不自动上屏。打开时直接学你打出的词，关着时由引擎猜词来学', option: t.sentence, value: optionIn(options, t.sentence) })
       }

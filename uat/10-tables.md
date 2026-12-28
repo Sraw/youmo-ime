@@ -760,3 +760,11 @@
 - **操作**：打 `trwuzai`，把 `zai` 那段换成「再」，空格上屏；同样的再来一次，再打第三次；上屏「我们」以后单独打 `zai`。
 - **预期**：第三次不用改就是「再」；「我们」后面单独打 `zai` 也是它在最前。
 - **JVM**：Rust `a_word_picked_in_pinyin_is_learned_under_its_keys_and_read_by_them`；设备上不跑。
+
+### TBL-469 [P1] 打开整句连打：不起作用的两项变灰，关掉就回来
+- **前提**：**输入法 → 五笔**，**打满码只有一个字时直接上屏** 开，**再按接不上的键时顶第一个上屏** 关，**整句连打** 关。
+- **操作**：打开 **整句连打**，不离开这一页，看上面两项，点它们；关掉 **整句连打**，再看。在五笔拼音页再来一遍。看仓颉、自然码、二笔的页。
+- **预期**：一打开，两项就变灰，点了不动，下面写「开着整句连打时不起作用」（安卓、鸿蒙画成关，iPhone 照原来的开关）。关掉后马上能点，一开一关和原来一样，说明也换回来。五笔和五笔拼音互不影响。仓颉、自然码、二笔没有 **整句连打**，两项一直能点。
+- **JVM**：`InputMethodSettingsScreenTest.wholeSentencesGreyWhatTheyTurnOffAtOnceAndGiveItBackAsStored`（Robolectric）；Rust `whole_sentences_turn_off_what_commits_by_itself_in_their_own_table_alone`。
+- **iOS**：SettingValuesTests.testWholeSentencesTurnOffTheirOwnTablesCommits。
+- **鸿蒙**：脚本在模拟器上跑（五笔那一页）；单元测试 Settings.test.ets 的 whole_sentences_turn_off_only_their_own_tables_rows。
