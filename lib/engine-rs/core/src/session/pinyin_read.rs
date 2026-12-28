@@ -75,7 +75,7 @@ pub(super) struct Read {
     pub offered: Option<Vec<Cand>>,
     // the reading of all the input the preedit shows
     pub best: Option<Cand>,
-    // 双拼直接接着打's reading among the candidates
+    // 辅助码直接接着打's reading among the candidates
     pub direct: Option<DirectRead>,
 }
 

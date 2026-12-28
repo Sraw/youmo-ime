@@ -230,7 +230,7 @@ fn made<'d>(
         let filter = stroke_filter(made, s, parts);
         // 笔画's strokes are what it types
         let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
-        Box::new(match aux_table(im, s, parts).filter(|_| s.aux_button) {
+        Box::new(match aux_table(im, s, parts).filter(|_| s.aux_button && im::takes_aux_code(im, &s.shuangpin)) {
             Some(source) => filter.with_aux(source, aux_keys(im, s), s.aux_mode),
             None => filter,
         })
@@ -750,11 +750,8 @@ pub(super) fn pinyin_of(assets: &EngineAssets<'_>, text: &[u16]) -> Option<Text>
     super::queries::pinyins_of(assets, &[text.to_vec()], false).remove(text).flatten()
 }
 
-// 辅助码's table as each input starts, where [im]'s keys type it and a scheme is chosen
+// 辅助码's table as each input starts, where a scheme is chosen and [im]'s keys type it
 fn aux_table<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<AuxSource<'d>> {
-    if !im::takes_aux_code(im, &s.shuangpin) {
-        return None;
-    }
     let assets = parts.assets.clone();
     // 乱序17's keys type initials only
     let luan17 = aux_keys(im, s) == AuxKeys::Luan17;
@@ -775,6 +772,18 @@ fn aux_keys(im: &str, s: &EngineSettings) -> AuxKeys {
         im::T9 => AuxKeys::Nine(s.nine_keys.clone()),
         im::SHUANGPIN_NINE => AuxKeys::Nine(NineKeyLetters::nine_sp().clone()),
         _ => AuxKeys::Letters,
+    }
+}
+
+// [aux_keys] for 辅助码直接接着打, which reads the codes grouped keys send
+fn direct_keys(im: &str, s: &EngineSettings) -> AuxKeys {
+    match im {
+        im::PINYIN_KEYS18 | im::SHUANGPIN_KEYS18 => AuxKeys::Nine(NineKeyLetters::g18().clone()),
+        im::PINYIN_KEYS | im::SHUANGPIN_KEYS14 => AuxKeys::Nine(NineKeyLetters::g14().clone()),
+        im::PINYIN_KEYS_OWN | im::SHUANGPIN_KEYS_OWN => {
+            AuxKeys::Nine(s.own_keyboard().unwrap_or_else(|| NineKeyLetters::g14().clone()))
+        }
+        _ => aux_keys(im, s),
     }
 }
 
@@ -1167,8 +1176,14 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
     if s.aux_direct && im::reads_aux_direct(im, &s.shuangpin) {
-        p.direct =
-            aux_table(im, s, parts).map(|table| DirectParts { table, reranker: assets.picker(s.model_level, false) });
+        let picker = || assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
+        // 双拼 has one place a code may start, full pinyin two
+        let second = p.segmenter.spells_full_pinyin().then(picker).flatten();
+        p.direct = aux_table(im, s, parts).map(|table| DirectParts {
+            table,
+            keys: direct_keys(im, s),
+            rerankers: [picker(), second],
+        });
     }
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     drop(lexicon);

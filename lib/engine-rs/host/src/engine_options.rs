@@ -49,7 +49,7 @@ pub const AUX_CODE: &str = "AuxCode";
 pub const AUX_MODE: &str = "AuxCodeMode";
 /// 候选栏显示「形」.
 pub const AUX_BUTTON: &str = "AuxCodeButton";
-/// 双拼直接接着打.
+/// 辅助码直接接着打.
 pub const AUX_DIRECT: &str = "AuxCodeDirect";
 pub const TONE_MODE: &str = "ToneMode";
 pub const WUBI_VERSION: &str = "WubiVersion";

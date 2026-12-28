@@ -213,7 +213,7 @@ class EngineOptionsTest {
         assertEquals(EngineSettings.STROKE_ANY, EngineOptions().apply { load("AuxCodeMode=Any\n") }.toSettings(ModelLevel.HIGH).auxMode)
     }
 
-    // a file of before 0.8.1 has neither line: 形 as it was, 双拼's last keys pinyin alone
+    // a file of before 0.8.1 has neither line: 形 as it was, the last keys pinyin alone
     @Test
     fun theTwoWaysIntoTheAuxCodeAreSwitchedApart() {
         fun ways(text: String) = EngineOptions().apply { load(text) }.toSettings(ModelLevel.HIGH).run { auxButton to auxDirect }

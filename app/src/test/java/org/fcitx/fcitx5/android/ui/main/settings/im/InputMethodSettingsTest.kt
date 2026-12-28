@@ -166,8 +166,7 @@ class InputMethodSettingsTest {
         assertEquals(zhuyin, notFor(EngineSettings.AUX_CODE))
         assertEquals(zhuyin, notFor(EngineSettings.AUX_MODE))
         assertEquals(zhuyin, notFor(EngineSettings.AUX_BUTTON))
-        // its summary says the one keyboard it is for
-        assertEquals(emptyList<String>(), notFor(EngineSettings.AUX_DIRECT))
+        assertEquals(zhuyin, notFor(EngineSettings.AUX_DIRECT))
         // u and v are both on 8: only that pair is no use to the nine keys
         val (corrections, fuzzy) = rows.filterIsInstance<Flags>()
         assertEquals(emptyMap<String, List<String>>(), corrections.notFor)

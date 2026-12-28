@@ -22,8 +22,8 @@ aux_code_summary	打完拼音点候选栏的「形」（实体键盘按 `）再�
 aux_code_wubi86	五笔 86 前两码	Wubi 86, first two letters
 aux_code_wubi98	五笔 98 前两码	Wubi 98, first two letters
 aux_code_ziranma	自然码	自然码
-aux_direct	双拼直接接着打	Type the code right after shuangpin
-aux_direct_summary	双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」	On 26-key shuangpin, a letter or two typed after the pinyin is the last character's code, without 形. Other keyboards and 乱序17 still use 形; the auxiliary code mode is of 形 alone
+aux_direct	辅助码直接接着打	Type the code right after the pinyin
+aux_direct_summary	打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。全拼、双拼的 26 键、18 键、14 键、九键和乱序17 都能用；「辅助码方式」只管「形」	A letter or two typed after the pinyin is the last character's code, without 形. On the 26, 18, 14 and nine keys of pinyin and shuangpin, and 乱序17; the auxiliary code mode is of 形 alone
 aux_mode	辅助码方式	Auxiliary code mode
 aux_mode_summary	打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」	Which character the letters are of. One per character, jb: j the first's, b the second's, keeps 镇定
 board_styles	每个键盘单独设置	Each keyboard on its own

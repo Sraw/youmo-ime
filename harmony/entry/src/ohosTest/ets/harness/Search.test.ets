@@ -235,7 +235,7 @@ export default function searchHarnessTest() {
     it('theTwoWaysIntoTheAuxCodeAreFound', 0, async () => harnessCase('SearchHarness/theTwoWaysIntoTheAuxCodeAreFound', async () => {
       const app = await App.open([['engine/AuxCode', 'Hexing']]);
       const seen: string[] = [];
-      for (const words of ['候选栏显示', '双拼直接接着打']) {
+      for (const words of ['候选栏显示', '辅助码直接接着打']) {
         seen.push(await app.opened(new SettingsFinder(false, 'MEDIUM').find(words, ['engine-pinyin'])[0]));
       }
       expect(seen.join(' ')).assertEqual('settings-engine/AuxCodeButton settings-engine/AuxCodeDirect');

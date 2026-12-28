@@ -91,7 +91,7 @@ final class SettingsSearchTests: XCTestCase {
     // @Uat("ST-681")
     func testTheTwoWaysIntoTheAuxCodeAreFoundAndLit() {
         store(["AuxCode": .text(text: "Hexing")])
-        for (words, row) in ["候选栏显示": "AuxCodeButton", "双拼直接接着打": "AuxCodeDirect", "直接辅助码": "AuxCodeDirect"] {
+        for (words, row) in ["候选栏显示": "AuxCodeButton", "辅助码直接接着打": "AuxCodeDirect", "直接辅助码": "AuxCodeDirect"] {
             let f = find(words).first
             XCTAssertEqual(f?.row, row, words)
             XCTAssertEqual(f.flatMap(lit), row, words)

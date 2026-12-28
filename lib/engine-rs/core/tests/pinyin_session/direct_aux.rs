@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 双拼直接接着打: the last keys read as the aux code of the last character, beside the pinyin they also are.
+//! 辅助码直接接着打: the last keys read as the aux code of the last character, beside the pinyin they also are.
 
-use crate::typist::{Learner, Lexicon, Typist, lexicon, shown, strings};
+use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown, strings};
 use std::rc::Rc;
 use youmo_engine::lattice::{Candidate, Decoder, DecoderParts, DecoderState, ModelScores};
-use youmo_engine::pinyin::{Corrections, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Typed};
+use youmo_engine::pinyin::{Corrections, NineKeyLetters, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Typed};
 use youmo_engine::session::{Action, DirectParts, Keys, Session, Snapshot};
-use youmo_engine::stroke::aux_code::AuxTable;
+use youmo_engine::stroke::aux_code::{AuxKeys, AuxTable};
 use youmo_engine::text::{lossy, u16s};
 
 fn words() -> Lexicon {
@@ -44,7 +44,11 @@ fn typist(l: &Learner, direct: bool) -> Typist {
         p.learn_to = l.learn_to("sp:Xiaohe");
         p.direct = direct.then(|| {
             let table = Rc::new(AuxTable::parse(CODES.as_bytes()).unwrap().table);
-            DirectParts { table: Box::new(move || Some(table.clone())), reranker: None }
+            DirectParts {
+                table: Box::new(move || Some(table.clone())),
+                keys: AuxKeys::Letters,
+                rerankers: [None, None],
+            }
         });
     })
 }
@@ -270,7 +274,11 @@ fn corrected(direct: bool) -> Typist {
         p.spell = true;
         p.direct = direct.then(|| {
             let table = Rc::new(AuxTable::parse(codes.as_bytes()).unwrap().table);
-            DirectParts { table: Box::new(move || Some(table.clone())), reranker: None }
+            DirectParts {
+                table: Box::new(move || Some(table.clone())),
+                keys: AuxKeys::Letters,
+                rerankers: [None, None],
+            }
         });
     })
 }
@@ -398,4 +406,49 @@ fn a_tap_goes_back_to_the_piece_it_is_on_and_to_none_from_the_pinyin() {
         }
     }
     assert!(other > 5, "{other}");
+}
+
+fn direct(codes: &str, keys: AuxKeys) -> DirectParts<'static> {
+    let table = Rc::new(AuxTable::parse(codes.as_bytes()).unwrap().table);
+    DirectParts { table: Box::new(move || Some(table.clone())), keys, rerankers: [None, None] }
+}
+
+// @Uat("SP-141")
+#[test]
+fn in_full_pinyin_the_keys_are_the_code_at_the_end_alone() {
+    let l = learner();
+    let mut s = l.letters(|p| p.direct = Some(direct(CODES, AuxKeys::Letters)));
+    assert_eq!(row(&s.keys("shuangpinf")), "shuang pin ·f");
+    assert!(!row(&s.act(Action::Step(-1))).contains('·'), "the cursor in the row");
+    assert_eq!(row(&s.act(Action::Step(1))), "shuang pin ·f");
+    assert!(!row(&s.s.aux_by_key(true).expect("read again")).contains('·'), "形 lit");
+    assert_eq!(row(&s.s.aux_by_key(false).expect("read again")), "shuang pin ·f");
+    assert_eq!(row(&s.key('k')), "shuang pin ·fk");
+    assert_eq!(row(&s.act(Action::Backspace)), "shuang pin ·f");
+    assert_eq!(row(&s.act(Action::Backspace)), "shuang pin");
+    assert!(!row(&s.keys("'f")).contains('·'), "分词");
+    s.act(Action::Reset);
+    s.keys("shuangpinf");
+    assert_eq!(s.take("双拼").commit, u16s("双拼"));
+    s.act(Action::Reset);
+    assert_eq!(l.whole().0, "qp:shuangpin", "learned without the code");
+}
+
+// @Uat("SP-141")
+#[test]
+fn after_a_syllable_taken_off_the_bar_a_key_is_pinyin() {
+    let nine = NineKeyLetters::standard();
+    let l = Learner::new(lexicon(&[("你", -3.0, "ni"), ("你好", -2.0, "ni hao"), ("好", -3.0, "hao")], &[]));
+    let keys = AuxKeys::Nine(nine.clone());
+    // 你's code is h, on 好's first key
+    let mut s = l.nine_keys(|p| p.direct = Some(direct("你=h\n", keys)));
+    assert_eq!(row(&s.keys("644")), "ni ·h");
+    let taken = |s: &mut Typist, page: &Snapshot, text: &str| {
+        let at = bar(page).iter().position(|t| t == text).unwrap_or_else(|| panic!("{text} in {:?}", bar(page)));
+        s.act(Action::Syllable { index: at as i32, of: -1 })
+    };
+    let page = s.act(Action::Backspace);
+    assert_eq!(row(&taken(&mut s, &page, "ni")), "ni");
+    // taken as by 分词: what follows is the next syllable's
+    assert_eq!(row(&s.key('4')), "ni'h");
 }

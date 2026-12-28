@@ -547,7 +547,7 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit, "zhen ding ·jb")
     }
 
-    /// 双拼直接接着打 with 形 taken off the bar.
+    /// 辅助码直接接着打 with 形 taken off the bar.
     // @Uat("ST-681")
     func testAuxCodeTypedStraightOn() throws {
         try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Xiaohe,AuxCode=Hexing,AuxCodeButton=False,AuxCodeDirect=True",

@@ -207,7 +207,7 @@ pub trait Session {
         Vec::new()
     }
 
-    /// 形 is lit ([on]) or no longer: while it is, the keys before it are no aux code of themselves (双拼直接接着打).
+    /// 形 is lit ([on]) or no longer: while it is, the keys before it are no aux code of themselves (辅助码直接接着打).
     /// What is typed as it is listed now, None where nothing changed.
     fn aux_by_key(&mut self, _on: bool) -> Option<Snapshot> {
         None

@@ -134,7 +134,7 @@ impl<'d> Keys<'d> {
         }
     }
 
-    pub(super) fn spells_full_pinyin(&self) -> bool {
+    pub(crate) fn spells_full_pinyin(&self) -> bool {
         match self {
             Keys::Plain(s) => s.spells_full_pinyin(),
             Keys::Keyed(k) | Keys::Pinned(k) => k.spells_full_pinyin(),
@@ -241,7 +241,7 @@ pub struct PinyinParts<'d> {
     pub use_: LearningUse,
     pub learn_to: LearnTo,
     pub reranker: Option<Box<dyn SentencePicker + 'd>>,
-    /// 双拼直接接着打; None: the last keys are pinyin alone.
+    /// 辅助码直接接着打; None: the last keys are pinyin alone.
     pub direct: Option<DirectParts<'d>>,
     /// The look-ahead the engine's decoders share (`extensions`), asked with the user's counts version; None: the
     /// decoder's own.
