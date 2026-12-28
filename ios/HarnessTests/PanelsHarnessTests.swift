@@ -352,23 +352,53 @@ final class PanelsHarnessTests: HarnessCase {
         }
     }
 
-    /// 粘贴 with a folder looked into, deleted in the app meanwhile: the panel shows them all again.
+    /// What was copied is read as the panel opens; the folder chosen meanwhile, deleted in the app, is not looked into still.
     // @Uat("TB-438")
-    func testAPasteShowsTheFoldersAsTheyAre() throws {
+    func testACopyReadShowsTheFoldersAsTheyAre() throws {
         let clips = try clips(["甲"], folders: ["一", "二"])
         let id = try XCTUnwrap(clips.list(favorites: false, mask: true).first).id
         _ = try clips.favorite(id: id, now: 2)
-        h.settings.asTheApp { h.settings.set(false, forKey: ClipSettings.returnsKey) }
         h.settings.set("Favorites", forKey: ClipSettings.pageKey)
-        panel("clipboard")
-        app.buttons["clip-folder-一"].tap()
-        XCTAssertTrue(cell("clip-empty-folder").exists)
-        _ = try clips.deleteFolder(name: "一")
         UIPasteboard.general.string = "刚复制的"
-        app.buttons["clip-paste"].tap()
+        // no tap of the harness's till the end: each waits, and the read would be done
+        h.controller.panels.act("clipboard")
+        (view("clip-folder-一") as? UIButton)?.sendActions(for: .primaryActionTriggered)
+        XCTAssertNotNil(view("clip-empty-folder"), "the folder chosen")
+        XCTAssertNil(try clips.list(favorites: false, mask: true).first { $0.shown == "刚复制的" }, "read already")
+        _ = try clips.deleteFolder(name: "一")
+        until("the copy kept") { (try? clips.list(favorites: false, mask: true).contains { $0.shown == "刚复制的" }) == true }
         until("the row as it is") { self.row == ["全部", "二", "＋"] }
         XCTAssertTrue(app.buttons["clip-kind-0"].isSelected)
         XCTAssertEqual(cell("clip-0").label, "甲")
+    }
+
+    /// A menu is as wide as its lines, the ticked one too, in the largest text.
+    // @Uat("TB-439")
+    func testTheMenusLinesAreWholeInTheLargestText() throws {
+        UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        defer { UIFont.panelTraits = nil }
+        let name = "八个字的分类名字", clips = try clips(["甲"], folders: [name])
+        let id = try XCTUnwrap(clips.list(favorites: false, mask: true).first).id
+        _ = try clips.favoriteTo(id: id, folder: name, now: 2)
+        h.settings.set("Favorites", forKey: ClipSettings.pageKey)
+        panel("clipboard")
+        func whole(_ lines: Int) throws {
+            func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
+            let buttons = all(try XCTUnwrap(view("clip-sheet"))).compactMap { $0 as? UIButton }
+            XCTAssertGreaterThanOrEqual(buttons.count, lines)
+            for b in buttons {
+                let l = try XCTUnwrap(b.titleLabel)
+                XCTAssertGreaterThanOrEqual(l.bounds.width + 0.5, l.intrinsicContentSize.width, "\(l.text ?? "") cut")
+            }
+        }
+        hold(cell("clip-0"))
+        try whole(5)
+        app.buttons["clip-act-MoveTo"].tap()
+        XCTAssertEqual(menu, ["未分类", name + "✓", "新建分类"])
+        try whole(3)
+        closeMenu()
+        hold(cell("clip-folder-\(name)"))
+        try whole(2)
     }
 
     private func closeMenu() {
