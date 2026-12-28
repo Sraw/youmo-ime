@@ -282,9 +282,18 @@ pub fn on_bare(text: Argb, grounds: &[Argb], theme: &Theme, own_alpha: bool) -> 
 /// little less than that ([PRESSED_READ]), else as the overlay asks.
 pub fn on_pressed(text: Argb, grounds: &[Argb], overlay: Argb, theme: &Theme, own_alpha: bool) -> Argb {
     let rest = on_bare(text, grounds, theme, own_alpha);
+    if grounds.is_empty() {
+        return rest;
+    }
     let laid: Vec<Argb> = grounds.iter().map(|g| over(overlay, *g)).collect();
-    let enough = if rest == text { PRESSED_READ } else { BARE_READ };
-    if laid.iter().all(|g| contrast(over(rest, *g), *g) >= enough) {
+    let reads = |g: &Argb, least: f64| contrast(over(rest, *g), *g) >= least;
+    // one left as it was reads on some stop of a gradient only
+    let stays = if rest == text {
+        laid.iter().any(|g| reads(g, PRESSED_READ))
+    } else {
+        laid.iter().all(|g| reads(g, BARE_READ))
+    };
+    if stays {
         return rest;
     }
     on_bare(text, &laid, theme, own_alpha)

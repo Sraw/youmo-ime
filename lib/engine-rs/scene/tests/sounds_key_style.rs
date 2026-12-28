@@ -313,6 +313,9 @@ fn without_borders_a_pressed_keys_text_is_judged_on_its_overlay() {
     // written for the ground, lost on the overlay
     let dark = r##"<style select="key:pressed" overlay="#ff37474f"/>"##;
     assert_eq!([INK, WHITE], bare_ink("#eceff1", dark, "a", DRAWS));
+    // on a gradient it reads on at one end, as at rest
+    let thin = r##"<style select="key" color="#ffffff"/><style select="key:pressed" overlay="#1fffffff"/>"##;
+    assert_eq!([WHITE, WHITE], bare_ink("linear(90deg, #ffffff 0%, #b0b0b0 100%)", thin, "a", DRAWS));
     // a face pressed lays none
     let faced = format!(r##"<style select="key" color="#ffffff" press="face"/>{dark}"##);
     assert_eq!([INK, INK], bare_ink("#eceff1", &faced, "a", DRAWS));
