@@ -46,10 +46,12 @@ final class MenuStageView: UIView {
     private var drawing: ThemeDrawing?
     private var dark: Bool?
     private var board: (scene: Scene, env: String)?
-    private var key: KeyNode?
+    private(set) var key: KeyNode?
     private var popup: Scene?
     private var placed: MenuPlaced?
     private var keyWidth = 1.0
+    /// The list [board] was drawn with.
+    private var shown: [String] = []
 
     // px of the board, as the keyboard's
     private static let density = ThemeDrawing.density
@@ -112,10 +114,15 @@ final class MenuStageView: UIView {
     // sized, placed and drawn as the keyboard's openPopup does; the placing may put a list just added to in another order
     private func lay() {
         guard let drawing else { return }
+        let screen = window?.windowScene?.screen.bounds ?? UIScreen.main.bounds
+        let build = { [slotKey, editor] in
+            let lists = editor.editedLists(lists: Shared.settings?.string(forKey: "key_lists") ?? "")
+            return try? drawing.keyboard(of: slotKey, in: editor.layout(), width: min(screen.width, screen.height), lists: lists)
+        }
         if board == nil {
-            let screen = window?.windowScene?.screen.bounds ?? UIScreen.main.bounds
-            board = try? drawing.keyboard(of: slotKey, in: editor.layout(), width: min(screen.width, screen.height))
+            board = build()
             key = board?.scene.keys.first { $0.shortcut == slotKey }
+            shown = edits()
         }
         guard let board, let key else { return }
         let on = MenuOn(outer: TouchBox(left: 0, top: Float(-Self.roomRows * Self.keyHeight), right: Float(board.scene.width),
@@ -123,12 +130,20 @@ final class MenuStageView: UIView {
                         trigger: TouchBox(left: Float(key.bounds.left), top: Float(key.bounds.top), right: Float(key.bounds.right),
                                           bottom: Float(key.bounds.bottom)),
                         keyHeight: Int32(Self.keyHeight), lift: Int32(Self.lift))
-        let sizes = (try? drawing.popupKeys(editor.items().map(\.text), columns: Int32(editor.menuColumns(key: on)), room: board.scene.width,
+        let marks = Shared.punctuation(of: slotKey, in: editor.layout())
+        let room = editor.menuRoom(key: on).map(Double.init) ?? board.scene.width
+        let sizes = (try? drawing.popupKeys(editor.menuShown(punctuation: marks), columns: Int32(editor.menuColumns(key: on)), room: room,
                                             minWidth: Self.keyMinWidth, height: Self.keyHeight, env: board.env))
             ?? [Self.keyMinWidth, Self.keyHeight, Self.keyHeight / 2]
         keyWidth = max(1, sizes[0].rounded(.down))
         let was = state()
         placed = editor.menuPlace(key: on, keyWidth: Int32(keyWidth))
+        // the key under it as the list now makes it: after the placing, which may put the list in another order
+        if edits() != shown, let now = build() {
+            shown = edits()
+            self.board = now
+            self.key = now.scene.keys.first { $0.shortcut == slotKey }
+        }
         // not while SwiftUI is updating this very view
         if state() != was { DispatchQueue.main.async { [weak self] in self?.replaced() } }
         let now = editor.items()
@@ -140,6 +155,8 @@ final class MenuStageView: UIView {
         draw()
         invalidateIntrinsicContentSize()
     }
+
+    private func edits() -> [String] { editor.items().flatMap { [$0.text, $0.mark ?? "", $0.first ? "1" : ""] } }
 
     // what the buttons under it read
     private func state() -> [String] {

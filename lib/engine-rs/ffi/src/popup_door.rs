@@ -21,7 +21,7 @@ use youmo_board::preview_label;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::shortcut_pages;
 use youmo_scene::engine::popups::PopupMotion;
-use youmo_scene::keys::{Commit, DefaultList, Item};
+use youmo_scene::keys::{Commit, DefaultList, Item, KeyId, nine_one};
 use youmo_scene::theme::{Appear, Transition};
 
 use crate::jni_door::method;
@@ -138,7 +138,8 @@ impl In<'_> {
         let own = self.flag();
         let default = self.default_list();
         let user = own.then(|| UserList { marks, ..Default::default() });
-        ListEditing::Menu(Box::new(MenuEditor::new(&KeyEdit { items, first, user }, default.as_ref(), max)))
+        let menu = MenuEditor::new(&KeyEdit { items, first, user }, default.as_ref(), max);
+        ListEditing::Menu(Box::new(menu.centred(nine_one::is(&KeyId::of(&self.text())))))
     }
 
     pub(crate) fn default_list(&mut self) -> Option<DefaultList> {
@@ -160,7 +161,7 @@ impl In<'_> {
         let (outer, trigger) = (self.frame(), self.frame());
         let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
         let (count, split, in_row) = (self.number() as usize, self.number() as usize, self.number() as i32);
-        PopupKeysLayout::new(outer, trigger, size, count, split, in_row).pencil(self.flag())
+        PopupKeysLayout::new(outer, trigger, size, count, split, in_row).pencil(self.flag()).centred(self.flag())
     }
 }
 
@@ -213,7 +214,9 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
         }
         9 => {
             let key = i.menu_key();
-            return o.number(list.menu().map_or(1, |m| m.columns(&key)) as i32);
+            let asked = list.menu().map(|m| (m.columns(&key) as i32, m.room(&key)));
+            let (columns, room) = asked.unwrap_or((1, None));
+            return o.number(columns).number(room.unwrap_or(-1));
         }
         10 => {
             let (key, width) = (i.menu_key(), i.number() as i32);
@@ -232,6 +235,10 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
         11 => {
             let item = i.number() as usize;
             return o.all(TOWARD, |o, toward| o.flag(list.can_step(item, toward)));
+        }
+        13 => {
+            let punctuation = i.many(|i| (i.text(), i.text())).into_iter().collect();
+            return o.all(list.menu().map(|m| m.shown(&punctuation)).unwrap_or_default(), |o, t| o.text(&t));
         }
         12 => return swipe_page_door::saved(i, Some(list.editor())),
         _ => o,

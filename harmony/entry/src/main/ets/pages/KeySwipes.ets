@@ -357,7 +357,26 @@ struct KeySwipesPage {
   }
 
   private boardOf(t: SwipeTab, k: SwipeKey): CapBoard | undefined {
-    return this.boards.get(t.form === FUNCTION_FORM ? k.board : (drawnBoards(t)[0] ?? ''));
+    return this.boards.get(this.boardNamed(t, k));
+  }
+
+  private boardNamed(t: SwipeTab, k: SwipeKey): string {
+    return t.form === FUNCTION_FORM ? k.board : (drawnBoards(t)[0] ?? '');
+  }
+
+  // the picked key's board with its long press as it is edited
+  private pressBoardNow(): CapBoard | undefined {
+    const door = this.door;
+    const k = this.picked;
+    if (door === undefined || k === undefined || this.theme === undefined) {
+      return undefined;
+    }
+    return this.drawing?.capsOn(this.tabNow(), this.boardNamed(this.tabNow(), k), this.theme, this.dark,
+      (b: string, p: Record<string, string>) => door.marksEditing(b, clockOf(new Date()), p));
+  }
+
+  private pressMarks(): Record<string, string> {
+    return this.picked === undefined ? {} : this.drawing?.marksOn(this.tabNow(), this.boardNamed(this.tabNow(), this.picked)) ?? {};
   }
 
   // the tab's keys' span on the board, left and right in its px; undefined where a key is not drawn there
@@ -1413,7 +1432,8 @@ struct KeySwipesPage {
   menuItems() {
     if (this.door !== undefined && this.theme !== undefined && this.pressBoard() !== undefined && this.pressKey() !== undefined) {
       MenuStage({
-        door: this.door, theme: this.theme, board: this.pressBoard()!, cap: this.pressKey()!, icons: this.icons, editor: this.edNow(),
+        door: this.door, theme: this.theme, board: this.pressBoard()!, cap: this.pressKey()!,
+        punctuation: this.pressMarks(), edited: () => this.pressBoardNow(), icons: this.icons, editor: this.edNow(),
         dark: this.dark, ground: this.theme.colors()['background'] ?? 0,
         onChanged: () => {
           this.refused = false;

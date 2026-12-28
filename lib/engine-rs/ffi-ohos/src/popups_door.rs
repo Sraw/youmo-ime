@@ -33,7 +33,8 @@ pub struct PopupKeys {
 
 #[napi]
 impl PopupKeys {
-    /// `pencil`: with the pencil that edits the list, where it has room.
+    /// `pencil`: with the pencil that edits the list, where it has room; `centred`: the same keys left to right on every
+    /// screen (a KeyList's).
     #[napi(constructor, catch_unwind)]
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -46,16 +47,24 @@ impl PopupKeys {
         outer: PopupFrame,
         trigger: PopupFrame,
         pencil: bool,
+        centred: bool,
     ) -> Self {
         let list = Listed { count: count as usize, row: row as usize, first, focus: focus as usize };
         let trigger = trigger.into();
-        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger).pencil(pencil);
+        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger);
+        let inner = inner.pencil(pencil).centred(centred);
         PopupKeys { inner, trigger }
     }
 
     #[napi(catch_unwind)]
     pub fn columns(&self) -> u32 {
         self.inner.columns() as u32
+    }
+
+    /// What its keys share, for the engine to size them; null where the page is empty.
+    #[napi(catch_unwind)]
+    pub fn room(&self) -> Option<i32> {
+        self.inner.room()
     }
 
     #[napi(catch_unwind)]

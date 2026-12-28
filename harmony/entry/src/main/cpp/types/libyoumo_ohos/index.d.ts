@@ -444,8 +444,9 @@ export function keyListsNewer(lists: string): boolean;
  *  where there is room. */
 export class PopupKeys {
   constructor(count: number, row: number, first: number, focus: number, keyHeight: number, lift: number,
-    outer: PopupFrame, trigger: PopupFrame, pencil: boolean);
+    outer: PopupFrame, trigger: PopupFrame, pencil: boolean, centred: boolean);
   columns(): number;
+  room(): number | null;
   open(keyWidth: number): PopupOpen;
 }
 
@@ -1686,6 +1687,8 @@ export interface KeyList {
   focus: number;
   /** By item, the text of variables it was filled in from ('': none); none where no item has any. */
   templates?: string[];
+  /** Its popup is the same left to right on every screen (九键's 1). */
+  centred?: boolean;
 }
 
 /** What the keys depend on that changes while the keyboard shows: upAt/downAt KeyMarkPosition's names, roots a table's by
@@ -3363,6 +3366,7 @@ export class SwipePageDoor {
   /** The env's marks for a board's scene (board as a key's): the page's lists and swipes, variables at clock, marks as
    *  punctuation has them typed ({} in English). */
   marks(board: string, clock: number, punctuation: Record<string, string>): string | null;
+  marksEditing(board: string, clock: number, punctuation: Record<string, string>): string | null;
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, punctuation: Record<string, string>, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
   /** Whether the key's way is the user's, not the preset's. */
@@ -3387,6 +3391,8 @@ export class SwipePageDoor {
   editorDrop(from: number, to: number): boolean;
   /** How many columns the long press being edited pops up in over the key [trigger], to size its keys by; 0 for none. */
   menuColumns(outer: PopupFrame, trigger: PopupFrame, keyHeight: number, lift: number): number;
+  menuRoom(outer: PopupFrame, trigger: PopupFrame, keyHeight: number, lift: number): number | null;
+  menuShown(punctuation: Record<string, string>): string[];
   /** Where it pops up, its keys [keyWidth] wide; [editorState] after it, the order it is stored in may be another. */
   menuPlace(outer: PopupFrame, trigger: PopupFrame, keyHeight: number, lift: number, keyWidth: number): SwipeMenuGrid | null;
   editorDelete(): void;

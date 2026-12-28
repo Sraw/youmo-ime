@@ -326,7 +326,7 @@ impl Resolver {
         let o = match &k.popup {
             None => Out::default().number(0),
             Some(KeyPopup::Roots(text)) => Out::default().number(1).text(text),
-            Some(KeyPopup::Items { items, labels, in_row, focus, own, templates }) => Out::default()
+            Some(KeyPopup::Items { items, labels, in_row, focus, own, templates, centred }) => Out::default()
                 .number(2)
                 .items(items)
                 .all(labels, |o, l| o.text(l))
@@ -334,7 +334,8 @@ impl Resolver {
                 .number(*focus as i32)
                 .number(*own)
                 .number(templates.len() as i32)
-                .all(templates, |o, t| o.maybe(t.as_deref())),
+                .all(templates, |o, t| o.maybe(t.as_deref()))
+                .flag(*centred),
         };
         let o = o.maybe_item(k.first.as_ref()).maybe(k.first_shown.as_deref()).mark(&k.up_mark).mark(&k.down_mark);
         o.maybe(k.corner.as_deref()).maybe(k.first_template.as_deref()).flag(k.swipe.char)

@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.input.keys.KeyEdit
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.Item
+import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,7 +27,7 @@ class RustListEditorTest {
         RustListEditor.scroll(items.toList(), marks, max)
 
     private fun menu(items: List<String>, first: String?, marks: Map<String, ItemMark> = emptyMap()) =
-        RustListEditor.menu(KeyEdit(items, first, if (marks.isEmpty()) null else UserList(false, items, marks = marks)), null)
+        RustListEditor.menu(KeyId("t9/2"), KeyEdit(items, first, if (marks.isEmpty()) null else UserList(false, items, marks = marks)), null)
 
     // in the middle of a wide board: a row's other places go right and left by turns
     private val on = RustListEditor.On(Box(0, -400, 1080, 900), Box(500, 300, 600, 450), 100, 10)
@@ -51,8 +52,8 @@ class RustListEditorTest {
     fun aLongPressIsEditedWhereItPopsUp() {
         val row = listOf("Q", "1", "q", "w").map(::Item)
         val symbols = listOf("!", "@", "#").map(::Item)
-        val e = RustListEditor.menu(KeyEdit((row + symbols).map { it.text }, "1", null), DefaultList(row, symbols, row[1]))
-        assertEquals(4, e.columns(on))
+        val e = RustListEditor.menu(KeyId("t9/2"), KeyEdit((row + symbols).map { it.text }, "1", null), DefaultList(row, symbols, row[1]))
+        assertEquals(4, e.sizing(on).columns)
         val before = e.rows()
         assertEquals(2, before.size)
         assertEquals(listOf("!", "#", "@"), before[0].split(' ').filter { it != "_" }.sorted())
@@ -190,5 +191,20 @@ class RustListEditorTest {
         assertEquals(mapOf("," to ItemMark.AsIs, "." to ItemMark.AsIs), e.marks)
         assertTrue(e.add(",", ItemMark.Variables))
         assertEquals(ItemMark.AsIs, e.marks[","])
+    }
+
+    // 360 dp at 2 px a dp: the 1 27% across, five keys of its default list
+    @Test
+    fun onlyTheNineKeysOneSharesTheRoomThatKeepsItInTheMiddle() {
+        val narrow = RustListEditor.On(Box(0, -400, 720, 400), Box(120, 0, 268, 100), 80, 12)
+        val items = listOf("1", "~", ";", "^", ":")
+        fun editor(id: String) = RustListEditor.menu(KeyId(id), KeyEdit(items, "1", null), null)
+        assertEquals(listOf(5, 385), editor("t9/1").sizing(narrow).run { listOf(columns, room) })
+        assertEquals(listOf(5, 720), editor("t9/2").sizing(narrow).run { listOf(columns, room) })
+        val one = editor("t9/1")
+        assertEquals(listOf("1", "～", ";", "……", ":"), one.shown(mapOf("~" to "～", "^" to "……")))
+        assertEquals(listOf(4, 2, 0, 1, 3), one.place(narrow, 77)!!.rows.single())
+        val keys = RustPopupKeys(narrow.outer, narrow.trigger, 80, 12, 5, 0, -1, centred = true)
+        assertEquals(listOf(5, 385, 2), listOf(keys.columns, keys.room, keys.place(77, 0).column))
     }
 }

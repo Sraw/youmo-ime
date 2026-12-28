@@ -19,10 +19,11 @@ pub struct Listed {
 }
 
 impl Listed {
-    /// The items as the popup has them, left to right from the row by the finger up, where no edge moves its columns.
+    /// The items of a [centred](PopupKeysLayout::centred) popup, left to right from the row by the finger up.
     pub fn seen(self) -> Vec<usize> {
         let none = Frame { left: 0, top: 0, right: 0, bottom: 0 };
-        let rows = KeysLayout::new(self, PopupKeysSize { key_height: 1, lift: 0 }, none, none).place(1).rows;
+        let rows =
+            KeysLayout::new(self, PopupKeysSize { key_height: 1, lift: 0 }, none, none).centred(true).place(1).rows;
         rows.concat().into_iter().filter_map(|i| usize::try_from(i).ok()).collect()
     }
 
@@ -50,6 +51,16 @@ impl KeysLayout {
 
     pub fn columns(&self) -> usize {
         self.0.columns
+    }
+
+    /// [PopupKeysLayout::centred].
+    pub fn centred(self, on: bool) -> Self {
+        KeysLayout(self.0.centred(on), self.1)
+    }
+
+    /// [PopupKeysLayout::room].
+    pub fn room(&self) -> Option<i32> {
+        self.0.room()
     }
 
     /// Where its keys go, for what draws them with no finger on them.

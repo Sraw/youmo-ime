@@ -114,6 +114,8 @@ pub enum KeyPopup {
         own: i32,
         /// By item, the variables text it was filled in from (None: none; empty: no item has any).
         templates: Vec<Option<String>>,
+        /// [PopupKeysLayout::centred](crate::popup_layout::PopupKeysLayout::centred).
+        centred: bool,
     },
     Roots(String),
 }
@@ -280,6 +282,7 @@ impl KeyResolver {
                 focus: m.focus,
                 own: m.own,
                 templates: m.templates.clone(),
+                centred: nine_one::is(id),
             }),
         };
         let swipe = SwipedKey {

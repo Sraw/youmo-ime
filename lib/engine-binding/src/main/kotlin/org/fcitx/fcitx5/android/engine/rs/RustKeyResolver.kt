@@ -151,7 +151,7 @@ class RustKeyResolver(
             0 -> null
             1 -> KeyPopup.Roots(text()!!)
             else -> items().let { items ->
-                KeyPopup.Items(items, items.map { text()!! }, number(), number(), number(), List(number()) { text() })
+                KeyPopup.Items(items, items.map { text()!! }, number(), number(), number(), List(number()) { text() }, flag())
             }
         }
         val first = maybeItem()

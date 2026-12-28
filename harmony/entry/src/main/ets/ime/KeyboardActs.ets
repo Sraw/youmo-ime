@@ -1585,17 +1585,18 @@ export class KeyboardActs {
     const count = list.items.length;
     const keyHeight = this.px(POPUP_KEY_HEIGHT_DP);
     const lift = this.px(POPUP_LIFT_DP);
-    const keys = new PopupKeys(count, list.row, list.first, list.focus, keyHeight, lift, outer, trigger, menuStart === undefined && this.listEdited(key));
+    const keys = new PopupKeys(count, list.row, list.first, list.focus, keyHeight, lift, outer, trigger, menuStart === undefined && this.listEdited(key),
+      list.centred ?? false);
+    // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
+    const labels = list.items.map((t: string, i: number) => list.commits[i] === 'key' ? this.punctuation[t] ?? t : t);
     const sizes = this.ask(() => menuStart === undefined ?
-      scenePopupKeys(theme, this.envJson, this.measurer, list.items, keys.columns(), this.pxWidth, this.px(POPUP_KEY_MIN_WIDTH_DP), keyHeight) :
+      scenePopupKeys(theme, this.envJson, this.measurer, list.centred ? labels : list.items, keys.columns(), keys.room() ?? this.pxWidth, this.px(POPUP_KEY_MIN_WIDTH_DP), keyHeight) :
       sceneMenuKeys(theme, this.envJson, this.measurer, list.items, list.commits))?.numbers ?? [];
     if (sizes.length < 3) {
       return;
     }
     const open = menuStart === undefined ? keys.open(sizes[0]) :
       PopupOpen.menu(count, sizes[0], sizes[1], this.px(MENU_LIFT_DP), menuStart, down, outer, trigger, disabled ?? []);
-    // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
-    const labels = list.items.map((t: string, i: number) => list.commits[i] === 'key' ? this.punctuation[t] ?? t : t);
     const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes, list.templates ?? [],
       menuStart === undefined ? undefined : disabled ?? []);
     this.bubbles.delete(at);

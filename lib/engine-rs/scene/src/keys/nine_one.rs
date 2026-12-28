@@ -2,11 +2,16 @@
 //! already.
 use super::scroll_defaults::ScrollItem;
 use super::scroll_lists::Shown;
-use super::{Commit, Item, default_marks, scroll_defaults, scroll_lists};
+use super::{Commit, Item, KeyId, default_marks, scroll_defaults, scroll_lists};
 use crate::clusters::cluster_ends;
 use crate::kt::{OMap, oget};
 
 pub const NAME: &str = "t9/1";
+
+/// Its popup keeps the order the key shows on every screen (board's `PopupKeysLayout::centred`).
+pub fn is(id: &KeyId) -> bool {
+    id.name() == NAME
+}
 
 /// The key's own where the column does not have them.
 pub const MARKS: [&str; 4] = [",", ".", "?", "!"];

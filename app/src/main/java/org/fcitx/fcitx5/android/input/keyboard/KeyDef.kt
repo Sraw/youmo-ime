@@ -77,11 +77,11 @@ open class KeyDef(
 
             /**
              * Made as it opens ([BaseKeyboard.onPopupAction]); wired as [Named]. [live]: by item, null for one of no variable.
-             * [pencil]: what the one over the list does, null for none.
+             * [pencil]: what the one over the list does, null for none. [centred]: 九键's 1, the same left to right on every screen.
              */
             class Resolved(
                 val actions: List<KeyAction>, val labels: List<String>, val split: Int, val inRow: Int, val focus: Int = -1,
-                val live: List<LiveText?> = emptyList(), val pencil: KeyAction? = null,
+                val live: List<LiveText?> = emptyList(), val pencil: KeyAction? = null, val centred: Boolean = false,
             ) : Keyboard()
 
             data class Named(val name: String) : Keyboard()

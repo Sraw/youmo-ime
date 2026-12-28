@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keys.First
+import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.scene.keys.KeyId
@@ -199,6 +200,67 @@ class MenuStageTest : PopupOverridesFragmentTest.EditorDialog() {
             val s = stage()!!
             s.spoken().indices.forEach { i -> s.boxOf(i)!!.let { assertTrue("$it in ${s.width}", it.left >= 0 && it.right <= s.width && it.top >= 0) } }
             shoot("edge_added")
+        }
+    }
+
+    private fun AlertDialog.add(text: String) {
+        KeyboardHarness.all(window!!.decorView).filterIsInstance<EditText>().first().setText(text)
+        button(R.string.add)
+    }
+
+    @Test
+    @Uat("KB-497")
+    fun theNineKeysOneReadsAsItsListIsEdited() {
+        open()
+        dialogOf("1").apply {
+            val stage = stage()!!
+            fun row() = characters().takeLast(5)
+            assertEquals(listOf(":", ";", "1", "~", "^") to ":;~^", row() to stage.keyShown)
+            shoot("one")
+            while (enabled(R.string.delete).isEnabled) button(R.string.delete)
+            assertEquals(",.?!", stage.keyShown)
+            add("~ @ \\ 1")
+            assertEquals(listOf("1", "~", "@", "\\") to "~@\\", characters() to stage.keyShown)
+            shoot("one_added")
+            ok()
+        }
+        fun face(marks: Map<String, String>) = KeyCaps.nineOne(st.activity, marks).joinToString("")
+        assertEquals("～@、" to "~@\\", face(mapOf("~" to "～", "\\" to "、")) to face(emptyMap()))
+        dialogOf("1").apply {
+            listOf("1", "~", "@").forEach { tapItem(it); button(R.string.delete) }
+            add(", . ? ! 1")
+            tapItem("\\")
+            button(R.string.delete)
+            listOf(",", ".", "?", "!", "1").forEachIndexed { i, item -> if (characters()[i] != item) drag(item, characters()[i]) }
+            assertEquals(listOf(",", ".", "?", "!", "1") to ",.?!", characters() to stage()!!.keyShown)
+            ok()
+        }
+        assertEquals(",.?!", face(emptyMap()))
+    }
+
+    // the first in the corner, as the 2 key has it
+    @Test
+    fun theCornerIsTheFirstAsItIsEdited() {
+        prefs.set(AppPrefs.getInstance().keyboard.swipeUp, true)
+        open()
+        dialogOf("2").apply {
+            val before = stage()!!.keyCorner
+            tapItem("A")
+            button(R.string.long_press_make_first)
+            assertEquals("2" to "A", before to stage()!!.keyCorner)
+            shoot("two_first")
+            ok()
+        }
+    }
+
+    // 变量 and 原样 under their items, inside the line round the selected one
+    @Test
+    fun whatAnItemIsMarkedStandsInsideTheSelection() {
+        val marks = mapOf("\$year" to ItemMark.Variables, "^" to ItemMark.AsIs)
+        open(KeyLists.Empty.plus(KeyId("t9/5"), UserList(false, listOf("5", "\$year", "^", "~"), marks = marks)).serialize())
+        dialogOf("5").apply {
+            tapItem("^")
+            shoot("marked")
         }
     }
 

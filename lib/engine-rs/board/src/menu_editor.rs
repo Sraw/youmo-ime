@@ -9,6 +9,7 @@ use std::collections::HashSet;
 
 use youmo_engine::phrase::TextVariables;
 use youmo_scene::keys::{DefaultList, Item};
+use youmo_scene::kt::{OMap, oget};
 
 use crate::key_lists::ItemMark;
 use crate::key_resolver::{KeyEdit, in_row, leading_row};
@@ -126,6 +127,7 @@ pub struct MenuEditor {
     untouched: Option<(KeyEdit, Arranged)>,
     seen: Option<(MenuGrid, MenuKey, i32)>,
     change: Option<Change>,
+    centred: bool,
 }
 
 impl MenuEditor {
@@ -143,9 +145,15 @@ impl MenuEditor {
             untouched,
             seen: None,
             change: None,
+            centred: false,
         };
         menu.select_under();
         menu
+    }
+
+    /// Its key's popup is [centred](crate::popup_layout::PopupKeysLayout::centred).
+    pub fn centred(self, on: bool) -> Self {
+        Self { centred: on, ..self }
     }
 
     fn select_under(&mut self) {
@@ -179,7 +187,7 @@ impl MenuEditor {
 
     fn layout(&self, of: Arranged, key: &MenuKey) -> KeysLayout {
         let list = Listed { count: self.editor.items().len(), row: of.row, first: of.focus as i32, focus: of.focus };
-        KeysLayout::new(list, key.size, key.outer, key.trigger)
+        KeysLayout::new(list, key.size, key.outer, key.trigger).centred(self.centred)
     }
 
     /// Laid out over its key at least once; until then (its key on no board here) it is edited in its own order.
@@ -197,6 +205,17 @@ impl MenuEditor {
         self.layout(self.arranged(), key).columns()
     }
 
+    /// What the keys share, as [Self::columns].
+    pub fn room(&self, key: &MenuKey) -> Option<i32> {
+        self.layout(self.arranged(), key).room()
+    }
+
+    /// The items as the keyboard's popup shows them, which sizes its keys; one of variables as its text, as it is drawn.
+    pub fn shown(&self, punctuation: &OMap<String, String>) -> Vec<String> {
+        let shown = |i: &String| oget(punctuation, i).filter(|_| self.editor.mark(i).is_none()).unwrap_or(i).clone();
+        self.editor.items().iter().map(shown).collect()
+    }
+
     fn grid(&self, of: Arranged, key: &MenuKey, key_width: i32) -> MenuGrid {
         let count = self.editor.items().len();
         let layout = self.layout(of, key);
@@ -212,7 +231,12 @@ impl MenuEditor {
     /// that keeps what was seen.
     pub fn place(&mut self, key: MenuKey, key_width: i32) -> MenuGrid {
         if let Some(change) = self.change.take() {
+            let deleted = change.closes.is_some();
             self.settle(change, &key, key_width);
+            // with no first another item may lead the list now
+            if deleted {
+                self.select_under();
+            }
         }
         let grid = self.grid(self.arranged(), &key, key_width);
         self.seen = Some((grid.clone(), key, key_width));
@@ -231,12 +255,7 @@ impl MenuEditor {
         rows[b.0][b.1] = held;
         let under = rows[start.0][start.1]?;
         let first = self.editor.first().map(|_| under.clone());
-            let deleted = change.closes.is_some();
         let now = self.arranged();
-            // with no first another item may lead the list now
-            if deleted {
-                self.select_under();
-            }
         // the item under the finger may stand anywhere in its group's part of the list: where it stood, else the first
         // place that keeps the row whole; with no first it leads the list
         let part = if grid.own_rows == 0 {
@@ -367,6 +386,7 @@ impl MenuEditor {
             Change { seen, closes: Some(own) }
         });
         self.seen = None;
+        self.select_under();
     }
 
     /// As [PopupEditor::add]; a letter, a digit or one of the key's own goes to the row's end, all else to the end of the
@@ -386,7 +406,6 @@ impl MenuEditor {
             self.change = seen.map(|mut seen| {
                 seen.extend(own.iter().map(|i| Seen { item: i.clone(), own: true, from: None }));
                 seen.extend(above.iter().map(|i| Seen { item: i.clone(), own: false, from: None }));
-        self.select_under();
                 Change { seen, closes: None }
             });
             let items = [&was[..row], &own, &was[row..], &above].concat();

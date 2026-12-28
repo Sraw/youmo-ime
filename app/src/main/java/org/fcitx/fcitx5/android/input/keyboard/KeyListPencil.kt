@@ -28,7 +28,7 @@ internal fun editAction(context: Context, keys: KeyResolving, ref: String, layou
     }
 }
 
-internal fun KeyDef.Popup.Keyboard.Resolved.withPencil(pencil: KeyAction?) = KeyDef.Popup.Keyboard.Resolved(actions, labels, split, inRow, focus, live, pencil)
+internal fun KeyDef.Popup.Keyboard.Resolved.withPencil(pencil: KeyAction?) = KeyDef.Popup.Keyboard.Resolved(actions, labels, split, inRow, focus, live, pencil, centred)
 
 /** Whether [action] was the pencil, whose editor is then on its way. */
 internal fun openedList(context: Context, action: KeyAction): Boolean =

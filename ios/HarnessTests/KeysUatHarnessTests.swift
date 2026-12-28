@@ -321,7 +321,8 @@ final class KeysUatHarnessTests: UatHarnessCase {
         wait("～")
         app.buttons["key-6"].tap()
         XCTAssertTrue(h.until { face() == "分词" })
-        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t?\t!\t.\t~\t,")
+        // a , ends an option
+        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t?\t!\t.\t~\t，")
         XCTAssertEqual(face(), "，。？！")
         // the column without one of the four: they stay on the key
         try launch(nine: true, options: "scroll_lists=@1\\nnine\tt|~")
@@ -358,15 +359,16 @@ final class KeysUatHarnessTests: UatHarnessCase {
     // @Uat("KB-498")
     func testMarksPastTheBarsEndAreInItsList() throws {
         try launch(nine: true, options: "candidate_bar_count=Four,key_lists=@2\nt9/1\tset\t*\t……\t（）\t，\t。\t？\t！\t、\t～")
+        // it pops up as ， …… （） 。 and 、 ？ ！ ～ over them
         app.buttons["key-1"].tap()
-        wait("……")
+        wait("，")
         XCTAssertEqual(app.buttons["expand"].isHittable, true)
         app.buttons["expand"].tap()
         XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertEqual((0..<3).map { app.cells["expanded-\($0)"].label }, ["！", "、", "～"])
+        XCTAssertEqual((0..<3).map { app.cells["expanded-\($0)"].label }, ["？", "！", "～"])
         app.cells["expanded-2"].tap()
         wait("～")
-        XCTAssertEqual(Array(KeyboardViewController.barMarks.words.prefix(2)), ["……", "（）"])
+        XCTAssertEqual(Array(KeyboardViewController.barMarks.words.prefix(2)), ["，", "……"])
     }
 
     func testASumStaysOnTheBarAfterOne() throws {

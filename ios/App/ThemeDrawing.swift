@@ -114,8 +114,10 @@ final class ThemeDrawing {
     }
 
     /// The board [slotKey]'s key is on (`t9/5`), or [own], a user's layout's text, upright and [width] points wide.
-    func keyboard(of slotKey: String, in own: String? = nil, width: CGFloat) throws -> (scene: Scene, env: String) {
-        let env = try env(shift: "none", width: width, marks: Shared.punctuation(of: slotKey, in: own))
+    /// [lists]: `key_lists` for its keys' marks, as the keyboard has them; none: a layout's own.
+    func keyboard(of slotKey: String, in own: String? = nil, width: CGFloat, lists: String? = nil) throws -> (scene: Scene, env: String) {
+        let punctuation = Shared.punctuation(of: slotKey, in: own)
+        var env = try env(shift: "none", width: width, marks: punctuation)
         let layout: SceneLayout
         if let own {
             layout = userSceneLayout(text: own)
@@ -124,10 +126,28 @@ final class ThemeDrawing {
             else { throw SceneFailure.problems(["no board for \(slotKey)"]) }
             layout = SceneLayout(layout: text, fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])
         }
+        if let lists, var drawn = try JSONSerialization.jsonObject(with: Data(env.utf8)) as? [String: Any],
+           let marks = try marks(layout, punctuation, SwipeKeysView.read(), lists: lists) {
+            drawn["marks"] = marks
+            env = String(decoding: try JSONSerialization.data(withJSONObject: drawn), as: UTF8.self)
+        }
         let scene = try SceneRounds.scene {
             try SceneBytes.read(sceneBuild(theme: theme, layout: layout, env: env, measurer: measurer))
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
         return (scene, env)
+    }
+
+    /// The env's `marks`, [settings]' swipes and [lists] on [layout]'s keys.
+    private func marks(_ layout: SceneLayout, _ punctuation: [String: String], _ settings: SwipeSettings, lists: String, swipes: String? = nil,
+                       labelled: Bool = false, english: Bool = false) throws -> [String: Any]? {
+        let ways = SwipeKeysView.ways(), store = Shared.settings
+        let places = [settings.upAt, settings.downAt, store?.string(forKey: "swipe_left_position") ?? "Left",
+                      store?.string(forKey: "swipe_right_position") ?? "Right"]
+        guard let text = layout.marks(punctuation: punctuation, swipes: swipes ?? settings.swipes, lists: lists, clock: clockNow(), letterCorners: labelled,
+                                      on: [ways.up, ways.down, ways.left && !ways.glide, ways.right && !ways.glide], positions: places),
+              var marks = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return nil }
+        marks["nineOne"] = nineOne(punctuation: punctuation, lists: lists, scroll: settings.scroll, english: english, field: "")
+        return marks
     }
 
     /// [m]'s keyboard as it stands in the settings [style] and [store], [screen] wide: how each key's up and down are drawn.
@@ -169,14 +189,8 @@ final class ThemeDrawing {
         // each name is one character: which one makes no difference to the room
         if labelled { texts["other"] = Dictionary(uniqueKeysWithValues: "abcdefghijklmnopqrstuvwxyz".map { ("root:\($0)", "国") }) }
         env["texts"] = texts
-        let ways = SwipeKeysView.ways(), store = Shared.settings
-        let places = [settings.upAt, settings.downAt, store?.string(forKey: "swipe_left_position") ?? "Left",
-                      store?.string(forKey: "swipe_right_position") ?? "Right"]
-        if let text = layout.marks(punctuation: punctuation, swipes: swipes, lists: settings.lists ?? "", clock: clockNow(),
-                                   letterCorners: labelled, on: [ways.up, ways.down, ways.left && !ways.glide, ways.right && !ways.glide], positions: places),
-           var marks = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] {
+        if var marks = try marks(layout, punctuation, settings, lists: settings.lists ?? "", swipes: swipes, labelled: labelled, english: english) {
             if labelled, labels == "Roots", !room.compact { marks["charShortcuts"] = false }
-            marks["nineOne"] = nineOne(punctuation: punctuation, lists: settings.lists ?? "", scroll: settings.scroll, english: english, field: "")
             env["marks"] = marks
         }
         let json = String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self)

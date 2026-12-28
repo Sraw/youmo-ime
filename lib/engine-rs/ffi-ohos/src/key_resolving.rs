@@ -141,7 +141,7 @@ impl Keys {
         let mut out = Vec::new();
         for name in self.names.clone() {
             let r = self.keys.resolve(&KeyId::of(&name), &self.state);
-            let Some(KeyPopup::Items { items, in_row, focus, templates, .. }) = &r.popup else {
+            let Some(KeyPopup::Items { items, in_row, focus, templates, centred, .. }) = &r.popup else {
                 if let Some(first) = &r.first {
                     // a first and no list (a function key's): swiped only
                     out.push(KeyList {
@@ -152,6 +152,7 @@ impl Keys {
                         first: 0,
                         focus: 0,
                         templates: r.first_template.as_ref().map(|t| vec![t.clone()]),
+                        centred: None,
                     });
                 }
                 continue;
@@ -166,6 +167,7 @@ impl Keys {
                 focus: *focus as i32,
                 templates: (!templates.is_empty())
                     .then(|| templates.iter().map(|t| t.clone().unwrap_or_default()).collect()),
+                centred: centred.then_some(true),
             });
         }
         out

@@ -40,7 +40,10 @@ data class BesideOne(val lists: String = "", val english: Boolean = false, val f
 
 /** [focus] the first item, under the finger; [own] the row's middle (-1 with no row), where the row centres when the first is not in it. */
 sealed interface KeyPopup {
-    /** [templates]: by item, the variables text it was filled in from (null: none; empty: no item has any). */
+    /**
+     * [templates]: by item, the variables text it was filled in from (null: none; empty: no item has any). [centred]: 九键's 1,
+     * whose popup is the same left to right on every screen.
+     */
     data class Items(
         val items: List<Item>,
         val labels: List<String>,
@@ -48,6 +51,7 @@ sealed interface KeyPopup {
         val focus: Int,
         val own: Int = -1,
         val templates: List<String?> = emptyList(),
+        val centred: Boolean = false,
     ) : KeyPopup
 
     data class Roots(val text: String) : KeyPopup

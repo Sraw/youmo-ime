@@ -126,8 +126,14 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
         number(on.keyHeight).number(on.lift)
     }
 
-    /** For the engine to size its keys by, before [place]. */
-    fun columns(on: On): Int = kept.call(COLUMNS) { on(on) }?.number() ?: 1
+    /** How many columns its keys share how much room in, for the engine to size them by before [place]. */
+    class Sizing(val columns: Int, val room: Int)
+
+    fun sizing(on: On): Sizing = kept.call(COLUMNS) { on(on) }?.run { Sizing(number(), number()) } ?: Sizing(1, on.outer.right - on.outer.left)
+
+    /** [items] as the keyboard's popup shows them; one of variables as its text. */
+    fun shown(punctuation: Map<String, String>): List<String> =
+        kept.call(SHOWN) { number(punctuation.size).also { punctuation.forEach { (from, to) -> text(from).text(to) } } }?.all { text()!! } ?: items
 
     /** Where the long press pops up over [on]; [items] after it, as a list just added to is put in the order that keeps what was seen. */
     fun place(on: On, keyWidth: Int): Grid? = asked(PLACE, { on(on).number(keyWidth) }) {
@@ -148,10 +154,10 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
         }
 
     companion object {
-        /** [start] and [default] as the key's resolver gave them. */
-        fun menu(start: KeyEdit, default: DefaultList?) =
+        /** [start] and [default] as [id]'s resolver gave them. */
+        fun menu(id: KeyId, start: KeyEdit, default: DefaultList?) =
             RustListEditor(start.items, start.first, start.marks(), KeyLists.MAX_ITEMS) {
-                flag(true).flag(start.user?.off == false).default(default)
+                flag(true).flag(start.user?.off == false).default(default).text(id.name)
             }
 
         private fun Packed.default(default: DefaultList?) = flag(default != null).apply {
@@ -183,6 +189,7 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
         private const val TOGGLE = 7
         private const val CAN_MARK = 8
         private const val COLUMNS = 9
+        private const val SHOWN = 13
         private const val PLACE = 10
         private const val STEPS = 11
         private const val SAVE = 12

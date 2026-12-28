@@ -699,10 +699,10 @@ final class SceneTouches {
         // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
         let labels = zip(items, list.commits).map { t, c in c == "key" ? view.punctuation[t] ?? t : t }
         let keys = PopupKeys(count: count, row: list.row, first: list.first, focus: list.focus, keyHeight: Int32(keyHeight),
-                             lift: lift, outer: Self.box(outer), trigger: Self.box(key))
+                             lift: lift, outer: Self.box(outer), trigger: Self.box(key), centred: list.centred)
         guard case let .numbers(sizes)? = view.ask({
             menu == nil ? scenePopupKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels,
-                                         columns: keys.columns(), room: outer.width, minWidth: px(Self.keyMinWidth), height: keyHeight)
+                                         columns: keys.columns(), room: keys.room() ?? outer.width, minWidth: px(Self.keyMinWidth), height: keyHeight)
                 : sceneMenuKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels, commits: list.commits)
         }), sizes.count >= 3 else { return }
         let open = menu.map {

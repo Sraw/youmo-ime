@@ -120,6 +120,12 @@ impl SwipePageDoor {
         self.0.marks(&board, clock as i64, punctuation)
     }
 
+    /// marks with the long press being edited as it is now.
+    #[napi(catch_unwind)]
+    pub fn marks_editing(&self, board: String, clock: f64, punctuation: HashMap<String, String>) -> Option<String> {
+        self.0.marks_editing(&board, clock as i64, punctuation)
+    }
+
     /// marks with the key dialog's ways as it holds them, not yet saved; null also where one is no slot yet.
     #[napi(catch_unwind)]
     pub fn marks_trying(
@@ -207,6 +213,16 @@ impl SwipePageDoor {
     #[napi(catch_unwind)]
     pub fn menu_columns(&mut self, outer: PopupFrame, trigger: PopupFrame, key_height: i32, lift: i32) -> u32 {
         self.0.menu_columns(&menu_key(outer, trigger, key_height, lift))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn menu_room(&mut self, outer: PopupFrame, trigger: PopupFrame, key_height: i32, lift: i32) -> Option<i32> {
+        self.0.menu_room(&menu_key(outer, trigger, key_height, lift))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn menu_shown(&mut self, punctuation: HashMap<String, String>) -> Vec<String> {
+        self.0.menu_shown(punctuation)
     }
 
     #[napi(catch_unwind)]
