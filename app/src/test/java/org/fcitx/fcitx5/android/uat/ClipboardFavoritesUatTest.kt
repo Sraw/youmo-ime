@@ -692,6 +692,8 @@ class ClipboardFavoritesUatTest {
         h.start()
         copiedSensitive("mima1234")
         h.clipboard()
+        // Room's list comes in its own time
+        h.waitFor("the dotted one listed") { KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.a11y_sensitive_hidden) } }
         h.described(s(R.string.a11y_sensitive_hidden)).performLongClick()
         h.idle()
         h.menuPick(s(R.string.share))
