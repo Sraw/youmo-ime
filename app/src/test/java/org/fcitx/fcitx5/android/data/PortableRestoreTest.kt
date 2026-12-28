@@ -76,12 +76,12 @@ class PortableRestoreTest {
     }
 
     /** As on a phone: the external storage a volume of its own. */
-    private fun phone(name: String) = File(folder.root, name).let { root ->
+    private fun phone(name: String, config: String = "files/host-config") = File(folder.root, name).let { root ->
         File(root, "files").mkdirs()
         File(root, "external").mkdirs()
         UserDataManager.Dirs(
             File(root, "shared_prefs"), File(root, "databases"), File(root, "external"), File(root, "files/recently_used"), File(root, "files/engine"),
-            File(root, "files/host-config"), File(root, "files/host-data"), File(root, "files/host-theme"),
+            File(root, config), File(root, "files/host-data"), File(root, "files/host-theme"),
             layouts = File(root, "files/layouts"), volumes = listOf(File(root, "files"), File(root, "external")),
         )
     }
@@ -356,6 +356,33 @@ class PortableRestoreTest {
         assertFalse(restored(androidBackup("060", profile(HandwritingRetire.OLD, ENGLISH)), old).stillPending)
         assertEquals(listOf(HandwritingRetire.OLD, ENGLISH, WUBI), loaded(old).current.items.map { it.name })
         assertEquals(listOf(PINYIN, ENGLISH, WUBI), loaded(old).retireHandwriting().profile.current.items.map { it.name })
+    }
+
+    // ConfigHome's NOT_MOVED: the configuration on the external storage still, another volume
+    @Test
+    @Uat("PR-153")
+    fun aListOnTheExternalStorageIsMergedThere() {
+        val phone = phone("new", "external/config").apply { config.put("profile", profile(PINYIN, SHUANGPIN, ENGLISH)) }
+        val root = File(folder.root, "new")
+        val before = tree(root)
+        assertFalse(restored(androidBackup("old", profile(WUBI, ENGLISH)), phone).stillPending)
+        assertEquals(listOf(WUBI, ENGLISH, PINYIN, SHUANGPIN), loaded(phone).current.items.map { it.name })
+        assertFalse(undo(phone).stillPending)
+        assertEquals(before, tree(root))
+        // the phone's list left, and the backup's as it is
+        assertFalse(restored(androidBackup("none", null), phone).stillPending)
+        assertEquals(before["external/config/profile"], File(phone.config, "profile").readText())
+        assertFalse(restored(androidBackup("same", profile(SHUANGPIN, PINYIN, ENGLISH)), phone).stillPending)
+        assertEquals(profile(SHUANGPIN, PINYIN, ENGLISH), File(phone.config, "profile").readText())
+    }
+
+    @Test
+    @Uat("PR-153")
+    fun aBackupLeftWithEnglishAloneKeepsThePinyinInstalled() {
+        val phone = phone("new").apply { config.put("profile", profile(PINYIN, ENGLISH)) }
+        // 0.4's 九键拼音, gone since
+        assertFalse(restored(androidBackup("old", profile("engine-t9", ENGLISH)), phone).stillPending)
+        assertEquals(listOf(ENGLISH, PINYIN), loaded(phone).current.items.map { it.name })
     }
 
     @Test

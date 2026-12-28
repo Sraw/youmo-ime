@@ -450,7 +450,7 @@ object UserDataManager {
         runCatching { layouts.forEach { layoutsLeft += CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
             .onFailure { Timber.w(it, "layouts not restored") }
         laidOut.list().orEmpty().forEach { made += RestorePlan.Step("$MADE/${CustomLayouts.DIR}/$it", RestorePlan.LAYOUTS, it) }
-        make(made, RestorePlan.CONFIG, PhoneSettings.PROFILE) { mergedProfile(backup.files["${RestorePlan.CONFIG}/${PhoneSettings.PROFILE}"]?.let { File(home(), it) }, File(dirs.config, PhoneSettings.PROFILE), it) }
+        make(made, RestorePlan.CONFIG, PhoneSettings.PROFILE) { mergedProfile(backup.files["${RestorePlan.CONFIG}/${PhoneSettings.PROFILE}"]?.let(::file), File(dirs.config, PhoneSettings.PROFILE), it) }
         val places = made.map { it.root to it.rel }.toSet()
         return made + plan.steps(backup, ::phone).filter { it.root to it.rel !in places }
     }
