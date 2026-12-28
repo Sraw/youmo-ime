@@ -178,7 +178,14 @@ const PHONE_WORDS: [&str; 9] = ["电话", "热线", "客服", "拨", "打", "致
 /// What makes digits an amount.
 const UNITS: [&str; 10] = ["元", "块", "万", "亿", "%", "度", "美元", "日元", "港元", "欧元"];
 
-/// Five digits or more, however parted and with letters or none, that are no date, time or amount.
+/// What a file's name ends with: the digits in it are no number to call or look up.
+const FILES: [&str; 28] = [
+    "jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "svg", "mp4", "mov", "mkv", "avi", "mp3", "m4a", "wav", "flac",
+    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "zip", "rar", "apk",
+];
+
+/// Five digits or more, however parted and with letters or none, that are no date, time or amount, nor a colour, a key or
+/// a file's name.
 fn has_number(text: &[char]) -> bool {
     let mut at = 0;
     // digits so far, and where the word before ended and whether it was of digits alone
@@ -190,9 +197,13 @@ fn has_number(text: &[char]) -> bool {
             continue;
         }
         let from = at;
+        if let Some(end) = made_for_machines(text, from) {
+            (at, last, count) = (end, (end, false), 0);
+            continue;
+        }
         at += text[at..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
-        let digits = text[from..at].iter().filter(|c| c.is_ascii_digit()).count();
-        let alone = digits == at - from;
+        let digits = digits_of(&text[from..at]);
+        let alone = text[from..at].iter().all(char::is_ascii_digit);
         let gap = &text[last.0..from];
         let joined = (1..=3).contains(&gap.len()) && gap.iter().all(|c| " -.()".contains(*c));
         if digits == 0 || !joined || !(alone && last.1 || gap == ['-']) {
@@ -209,6 +220,51 @@ fn has_number(text: &[char]) -> bool {
         }
     }
     false
+}
+
+/// How often letters and digits take turns in `word`.
+fn turns(word: &[char]) -> usize {
+    let turn = |w: &[char]| w[0].is_ascii_alphanumeric() && w[1].is_ascii_alphanumeric();
+    word.windows(2).filter(|w| turn(w) && w[0].is_ascii_digit() != w[1].is_ascii_digit()).count()
+}
+
+/// The digits of a word that count: all of 1234 and SF1234, of any other with letters in it a run of five (RA123456789CN),
+/// not 1920x1080's.
+fn digits_of(word: &[char]) -> usize {
+    if turns(word) <= 1 {
+        return word.iter().filter(|c| c.is_ascii_digit()).count();
+    }
+    let longest = word.split(|c| !c.is_ascii_digit()).map(<[char]>::len).max().unwrap_or(0);
+    if longest >= 5 { longest } else { 0 }
+}
+
+/// Where what begins at `from`, a word's start, ends if it is a colour, a key or hash, or a file's name.
+fn made_for_machines(text: &[char], from: usize) -> Option<usize> {
+    let before = from.checked_sub(1).map(|i| text[i]);
+    let run = |of: fn(&char) -> bool| from + text[from..].iter().take_while(|c| of(c)).count();
+    let word = run(char::is_ascii_alphanumeric);
+    let hex = |from: usize| text[from..word].iter().all(char::is_ascii_hexdigit);
+    // 订单号#123456 is a number
+    let named = || from >= 2 && "号单码".contains(text[from - 2]);
+    if before == Some('#') && matches!(word - from, 3 | 6 | 8) && hex(from) && !named() {
+        return Some(word);
+    }
+    if word - from > 2 && text[from] == '0' && matches!(text[from + 1], 'x' | 'X') && hex(from + 2) {
+        return Some(word);
+    }
+    let whole = run(|c| c.is_ascii_alphanumeric() || "_+/=-".contains(*c));
+    // letters and digits all mixed up; a number that has letters has them before, after or in one place within
+    if turns(&text[from..whole]) >= 5 {
+        return Some(whole);
+    }
+    if text.get(whole) == Some(&'.') {
+        let end = whole + 1 + text[whole + 1..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
+        let last: String = text[whole + 1..end].iter().map(char::to_ascii_lowercase).collect();
+        if FILES.contains(&last.as_str()) {
+            return Some(end);
+        }
+    }
+    None
 }
 
 /// Where the date, time or amount ends that the word `from..to` begins or is.

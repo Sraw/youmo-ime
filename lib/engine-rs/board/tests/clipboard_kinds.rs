@@ -51,6 +51,13 @@ fn the_set_written_for_these_rules() {
     holds(include_str!("data/clipboard_kinds_new.tsv"));
 }
 
+/// Keys, hashes, colours and files' names beside the numbers most like them: each one as it should be.
+#[test]
+fn what_is_made_for_machines_is_no_number() {
+    let [[right, told, should], ..] = counted(include_str!("data/clipboard_kinds_machine.tsv"));
+    assert_eq!((right, told), (should, should));
+}
+
 /// A kind that holds everything is not worth opening.
 #[test]
 fn ordinary_text_is_seldom_told() {
