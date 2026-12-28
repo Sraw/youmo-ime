@@ -111,6 +111,7 @@ class MenuStageTest : PopupOverridesFragmentTest.EditorDialog() {
             val first = firstOf("t9/5")!!
             assertEquals(listOf(first), spoken().filter { it.endsWith(st.s(R.string.long_press_is_first)) }.map { it.substringBefore(", ") })
             assertTrue(st.s(R.string.long_press_card_line) in texts())
+            assertTrue(enabled(R.string.delete).isEnabled)
             shoot("five")
             val places = buttons().map { it.at() }
             tapItem("K")

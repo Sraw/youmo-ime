@@ -188,16 +188,16 @@ fn one_shows_the_first_of_its_long_press_where_the_column_has_the_four() {
     let user = |items: &[&str]| Settings::default().list("t9/1", items, First::Default);
     assert_eq!(one(Settings::default(), true, "", None), ["：", "；", "～"]);
     assert_eq!(one(Settings::default(), false, "", None), [":", ";", "~", "^"]);
-    assert_eq!(one(user(&["~", "@", "\\"]), true, "", None), ["～", "@", "、"]);
-    assert_eq!(one(user(&[",", ".", "?", "!"]), true, "", None), ["，", "。", "？", "！"], "the old key back");
+    assert_eq!(one(user(&["~", "@", "\\"]), true, "", None), ["、", "～", "@"], "as it pops up round the first");
+    assert_eq!(one(user(&[".", "?", ",", "!"]), true, "", None), ["，", "。", "？", "！"], "the old key back");
     let day = UserList {
         marks: [("$day".to_string(), ItemMark::Variables)].into(),
         ..UserList::set(vec!["$day".into(), "~".into()], First::Default)
     };
     let filled = Settings { lists: vec![(KeyId::of("t9/1"), day)], ..Settings::default() };
     assert_eq!(one(filled, true, "", None), ["～"], "a variable is no mark");
-    // the default's own order kept by whoever stored it before
-    assert_eq!(one(user(&["1", "^", ":", ";", "~"]), true, "", None), ["……", "：", "；"]);
+    // as 1 : ; ~ ^ is round the 1, not as the list is stored
+    assert_eq!(one(user(&["1", "^", ":", ";", "~"]), true, "", None), ["～", "：", "……"]);
     // no column of the four: an address's, one the user took a mark from, a board without the key
     let none: Vec<String> = Vec::new();
     for field in ["url", "email"] {

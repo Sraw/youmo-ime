@@ -462,7 +462,8 @@ private struct ItemsEditor: View {
             // the longest words hold its height, so nothing under it moves
             ZStack(alignment: .topLeading) {
                 Text("选中了「国国国国国国…」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)
-                Text(MenuStage.line(selected: at.map { items[Int($0)].text },
+                // the one under the finger, selected as it opens: what it is says more than how it is dragged
+                Text(MenuStage.line(selected: at == editor.under() ? nil : at.map { items[Int($0)].text },
                                     opens: items.contains(where: \.first) ? nil : editor.under().map { items[Int($0)].text }, refused: refused)).accessibilityIdentifier("menuLine")
             }
             .font(.footnote).foregroundStyle(.secondary)

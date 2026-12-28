@@ -292,10 +292,10 @@ final class KeysUatHarnessTests: UatHarnessCase {
         try launch(nine: true)
         func face() -> String { h.controller.keys.scene?.keys.first { $0.id == "1" }?.label ?? "" }
         XCTAssertEqual(face(), "：；～")
-        XCTAssertEqual(list("1").labels, ["1", "：", "；", "～", "……", "、", "“", "@", "-", "。"])
+        XCTAssertEqual(list("1").labels, ["1", "～", "；", "……", "：", "、", "“", "@", "-", "。"])
         flipPunctuation()
         XCTAssertEqual(face(), ":;~^")
-        XCTAssertEqual(list("1").labels, ["1", ":", ";", "~", "^", "\\", "\"", "@", "-", "."])
+        XCTAssertEqual(list("1").labels, ["1", "~", ";", "^", ":", "\\", "\"", "@", "-", "."])
         flipPunctuation()
         XCTAssertEqual(face(), "：；～")
         taps(["6", "4"])
@@ -307,11 +307,11 @@ final class KeysUatHarnessTests: UatHarnessCase {
         try launch(nine: true, options: "english_keyboard=NineKeys,key_lists=@2\\nt9/1\tset\t*\t1\t.\t@")
         XCTAssertEqual(list("1").labels, ["1", "。", "@"])
         app.buttons["key-lang"].tap()
-        XCTAssertEqual(face(), ".@")
+        XCTAssertEqual(face(), "@.")
         XCTAssertEqual(list("1").labels, ["1", ".", "@"])
     }
 
-    /// What it shows is what a tap types: the first of the user's list, 分词 while typing, the old four by putting them first.
+    /// What it shows, the user's list as it pops up, is what a tap types; 分词 while typing.
     // @Uat("KB-497")
     func testTheNineKeysOneShowsTheUsersList() throws {
         func face() -> String { h.controller.keys.scene?.keys.first { $0.id == "1" }?.label ?? "" }
@@ -321,8 +321,8 @@ final class KeysUatHarnessTests: UatHarnessCase {
         wait("～")
         app.buttons["key-6"].tap()
         XCTAssertTrue(h.until { face() == "分词" })
-        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t.\t?\t!\t~")
-        XCTAssertEqual(face(), "。？！～")
+        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t?\t!\t.\t~\t,")
+        XCTAssertEqual(face(), "，。？！")
         // the column without one of the four: they stay on the key
         try launch(nine: true, options: "scroll_lists=@1\\nnine\tt|~")
         XCTAssertEqual(face(), "，。？！")

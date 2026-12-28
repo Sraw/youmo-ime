@@ -101,7 +101,7 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     door.open_key("full/q", "full/q", "qwerty");
     let before = door.editor_state().unwrap();
     assert!(!before.items.is_empty());
-    assert_eq!(before.selected, -1);
+    assert_eq!(before.selected, before.under, "the first, as it opens");
     assert_eq!(door.editor_add("a \u{F8C1}", "").code, "U+F8C1", "a key code: nothing added");
     assert_eq!(door.editor_state().unwrap().items.len(), before.items.len());
     assert_eq!(door.editor_add("a zhangsan1990@gmail.com", "").long, "zhangsan1990@gmail.com", "nothing added");
@@ -110,7 +110,7 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     door.editor_delete();
     let state = door.editor_state().unwrap();
     assert_eq!(state.items.len(), before.items.len() + 2);
-    assert_eq!(state.selected, -1, "nothing is selected after a deletion");
+    assert_eq!(state.selected, state.under, "the first after a deletion");
     let at = |door: &SwipeDoor, text: &str| {
         door.editor_state().unwrap().items.iter().position(|i| i.text == text).unwrap() as u32
     };

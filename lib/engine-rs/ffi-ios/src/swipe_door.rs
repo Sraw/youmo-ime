@@ -1125,7 +1125,7 @@ mod tests {
         assert_eq!((grid.item_rows[k as usize], grid.item_places[k as usize]), (2, 7));
         assert!(!ed.drop_on(k, at("#")));
         assert!(!ed.can_step(k, Way4::Right) && ed.can_step(k, Way4::Left));
-        assert!(!ed.can_step(five, Way4::Left), "the first stays under the finger");
+        assert!(ed.can_step(five, Way4::Left), "the first as any other");
         assert!(ed.drop_on(k, five));
         assert!(ed.items()[at("k") as usize].first);
         let grid = ed.menu_place(on, 90).unwrap();

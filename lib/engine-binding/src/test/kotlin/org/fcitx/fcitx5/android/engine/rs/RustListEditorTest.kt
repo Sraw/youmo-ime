@@ -102,13 +102,13 @@ class RustListEditorTest {
     @Test
     fun theFirstDeletedPassesToTheFirstItemLeft() {
         val e = menu(listOf("a", "b"), "b")
-        e.tap(e.items.indexOf("b"))
+        assertEquals("the first is selected as it opens", e.items.indexOf("b"), e.selected)
         e.delete()
         assertEquals("a", e.first)
-        assertEquals(-1, e.selected)
-        e.tap(0)
+        assertEquals(0, e.selected)
         e.delete()
         assertNull(e.first)
+        assertEquals(-1, e.selected)
         e.add("x y")
         assertEquals("a list of none takes its first", "x", e.first)
         assertNull("no first keeps none", menu(listOf("ㄅ", "ㄉ"), null).apply { add("@") }.first)

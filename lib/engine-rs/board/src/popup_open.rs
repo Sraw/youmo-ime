@@ -19,6 +19,13 @@ pub struct Listed {
 }
 
 impl Listed {
+    /// The items as the popup has them, left to right from the row by the finger up, where no edge moves its columns.
+    pub fn seen(self) -> Vec<usize> {
+        let none = Frame { left: 0, top: 0, right: 0, bottom: 0 };
+        let rows = KeysLayout::new(self, PopupKeysSize { key_height: 1, lift: 0 }, none, none).place(1).rows;
+        rows.concat().into_iter().filter_map(|i| usize::try_from(i).ok()).collect()
+    }
+
     /// The row's column under the key (-1 with no row) and the item in focus, every item of the list kept.
     fn places(self) -> (i32, i32) {
         let focus = usize::try_from(self.first).unwrap_or(if self.focus < self.count { self.focus } else { 0 });

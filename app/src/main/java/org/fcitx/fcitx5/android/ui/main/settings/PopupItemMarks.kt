@@ -153,6 +153,8 @@ class PopupItemMarks(
         line.text = when {
             template != null -> TextVariableHelp.typedNow(ctx, template, at)
             editor.selected !in editor.items.indices -> noneSelected()
+            // selected as it opens: what it is says more than how it is dragged
+            menu && editor.items[editor.selected] == editor.under -> noneSelected()
             menu -> selected(shortened(editor.items[editor.selected]))
             else -> ""
         }

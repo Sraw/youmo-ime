@@ -583,15 +583,15 @@ export default function keysHarnessTest() {
         taps(h, ['lang']);
         const english = heldList(h, '1').replace(/[\[\]]/g, '');
         h.close();
-        expect(chinese).assertEqual('1 ： ； ～ …… 、 “ @ - 。');
+        expect(chinese).assertEqual('1 ～ ； …… ： 、 “ @ - 。');
         expect(picked).assertEqual(`${first}1`);
-        expect(english).assertEqual('1 : ; ~ ^ \\ " @ - .');
+        expect(english).assertEqual('1 ~ ; ^ : \\ " @ - .');
       }));
     // @Uat("KB-76", "KB-497")
     it('theNinesOneShowsAndTypesTheFirstOfItsLongPress', 0, async () => harnessCase('KeysHarness/theNinesOneShowsAndTypesTheFirstOfItsLongPress',
       async () => {
         const seen: string[] = [];
-        for (const list of ['', '@2\nt9/1\tset\t*\t~\t@\t\\\\\t1', '@2\nt9/1\tset\t*\t,\t.\t?\t!\t1']) {
+        for (const list of ['', '@2\nt9/1\tset\t*\t~\t@\t\\\\\t1', '@2\nt9/1\tset\t*\t?\t!\t.\t1\t,']) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'],
             ['english_keyboard', 'NineKeys'], ['key_lists', list]));
@@ -604,7 +604,7 @@ export default function keysHarnessTest() {
           seen.push(`${chinese} ${typed} ${typing} ${h.key('1').label}`);
           h.close();
         }
-        expect(seen.join(' | ')).assertEqual('：；～ ： 分词 :;~^ | ～@、 ～ 分词 ~@\\ | ，。？！ ， 分词 ,.?!');
+        expect(seen.join(' | ')).assertEqual('：；～ ： 分词 :;~^ | 、～@ 、 分词 \\~@ | ，。？！ ， 分词 ,.?!');
       }));
     // the bar's marks in the place of 1's, till anything else is done
     // @Uat("KB-498")

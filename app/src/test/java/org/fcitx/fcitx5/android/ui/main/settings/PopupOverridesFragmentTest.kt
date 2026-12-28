@@ -1769,18 +1769,35 @@ class PopupOverridesFragmentTest {
             open(R.string.shortcut_page_nine)
             val items = own("t9/2")
             dialogOf("2").apply {
-                tapItem("2")
+                // the first is selected as it opens
                 button(R.string.delete)
                 tapItem("a")
-                button(R.string.long_press_move_right)
+                button(R.string.long_press_move_left)
                 ok()
             }
             val want = own("t9/2")
             assertEquals((items - "2").toSet(), want.toSet())
             assertEquals(UserList(off = false, items = want, first = First.Default), stored("t9/2"))
             assertEquals("A", firstOf("t9/2"))
-            // over the first, under the finger: B on its other side and it change places
-            dialogOf("2").apply { assertEquals(listOf("c", "B", "A", "a", "C", "b"), characters().takeLast(6)) }
+            dialogOf("2").apply { assertEquals(listOf("a", "c", "A", "B", "C", "b"), characters().takeLast(6)) }
+        }
+
+        @Test
+        fun theFirstTooIsMovedAndEveryItemDeleted() {
+            open(R.string.shortcut_page_nine)
+            val items = own("t9/2")
+            dialogOf("2").apply {
+                assertTrue(enabled(R.string.long_press_move_left).isEnabled)
+                button(R.string.long_press_move_left)
+                ok()
+            }
+            assertTrue("${firstOf("t9/2")}", firstOf("t9/2") != "2" && own("t9/2").toSet() == items.toSet())
+            dialogOf("2").apply {
+                repeat(items.size) { button(R.string.delete) }
+                assertFalse(enabled(R.string.delete).isEnabled)
+                ok()
+            }
+            assertEquals(UserList.Off, stored("t9/2"))
         }
 
         @Test

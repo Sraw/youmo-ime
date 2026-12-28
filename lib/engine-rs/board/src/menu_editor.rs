@@ -129,20 +129,28 @@ pub struct MenuEditor {
 }
 
 impl MenuEditor {
-    /// `start` and `default` as [crate::swipe_editor::LongPress] has them.
+    /// `start` and `default` as [crate::swipe_editor::LongPress] has them. The one under the finger is selected: drawn in the
+    /// accent with nothing selected it looked so, and 删除 off beside it as if a first could not be deleted.
     pub fn new(start: &KeyEdit, default: Option<&DefaultList>, max: usize) -> Self {
         let marks = start.user.as_ref().map(|u| u.marks.to_vec()).unwrap_or_default();
         let untouched = default.filter(|d| start.user.is_none() && start.items.len() == d.items().len()).map(|d| {
             let first = d.first.as_ref().and_then(|f| d.items().iter().position(|i| i == f));
             (start.clone(), Arranged { row: d.row.len(), focus: first.unwrap_or(d.focus.max(0) as usize) })
         });
-        Self {
+        let mut menu = Self {
             editor: PopupEditor::new(&start.items, start.first.as_deref(), &marks, max),
             row: default.map(|d| d.row.clone()).unwrap_or_default(),
             untouched,
             seen: None,
             change: None,
-        }
+        };
+        menu.select_under();
+        menu
+    }
+
+    fn select_under(&mut self) {
+        let under = self.under().map(|i| self.editor.items()[i].clone());
+        self.editor.select(under.as_deref());
     }
 
     pub fn editor(&self) -> &PopupEditor {
@@ -209,10 +217,6 @@ impl MenuEditor {
         let grid = self.grid(self.arranged(), &key, key_width);
         self.seen = Some((grid.clone(), key, key_width));
         grid
-    }
-
-    fn first_at(&self) -> Option<usize> {
-        self.editor.first().and_then(|f| self.editor.items().iter().position(|i| i == f))
     }
 
     // the list and its first that pop up as the seen one with places `a` and `b` exchanged and the finger on `start`; none
@@ -287,13 +291,9 @@ impl MenuEditor {
         true
     }
 
-    // the next item that way, over the first; none at the end, for the first itself, or where the two cannot change places
+    // the next item that way; none at the end, or where the two cannot change places
     fn neighbor(&self, item: usize, toward: Toward) -> Option<usize> {
         let (grid, ..) = self.seen.as_ref()?;
-        let first = self.first_at();
-        if Some(item) == first {
-            return None;
-        }
         let (r, c) = grid.place_of(item)?;
         let next = |i: usize| -> Option<Place> {
             Some(match toward {
@@ -304,14 +304,14 @@ impl MenuEditor {
             })
         };
         let other = (1..).map_while(next).take_while(|p| grid.rows.get(p.0).is_some_and(|r| p.1 < r.len()));
-        other.filter_map(|p| grid.at(p)).find(|i| Some(*i) != first).filter(|to| self.can_swap(item, *to))
+        other.filter_map(|p| grid.at(p)).next().filter(|to| self.can_swap(item, *to))
     }
 
     pub fn can_step(&self, item: usize, toward: Toward) -> bool {
         self.neighbor(item, toward).is_some()
     }
 
-    /// Changes places with the item next to it that way.
+    /// Changes places with the item next to it that way, as a drag onto it does: the one then under the finger is the first.
     pub fn step(&mut self, item: usize, toward: Toward) -> bool {
         self.neighbor(item, toward).is_some_and(|to| self.swap(item, to))
     }
@@ -350,14 +350,14 @@ impl MenuEditor {
         grid.places().map(seen).collect()
     }
 
-    /// The selected one gone, the others left to right as they were about the first; nothing is selected then.
+    /// The selected one gone, the others left to right as they were about the first; the one under the finger is selected then.
     pub fn delete(&mut self) {
         let Some(at) = self.editor.selected() else { return };
         let gone = self.editor.items()[at].clone();
         let own = at < self.arranged().row;
         let seen = self.now_seen();
         self.editor.delete();
-        self.editor.select(None);
+        self.select_under();
         self.change = seen.map(|mut seen| {
             seen.retain(|s| s.item != gone);
             Change { seen, closes: Some(own) }
@@ -497,9 +497,11 @@ impl ListEditing {
         }
     }
 
-    /// Selects it, or nothing if it was selected already.
+    /// Selects it; in a column nothing if it was selected already.
     pub fn tap(&mut self, item: usize) {
-        self.editor_mut().tap(item);
+        if matches!(self, Self::Scroll(_)) || self.editor().selected() != Some(item) {
+            self.editor_mut().tap(item);
+        }
     }
 
     /// Off where it has it.
