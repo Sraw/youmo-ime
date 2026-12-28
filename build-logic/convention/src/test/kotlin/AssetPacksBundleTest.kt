@@ -11,6 +11,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 /** What a release uploads: a mistake here would show only on the day of a release. */
 class AssetPacksBundleTest {
@@ -19,7 +21,12 @@ class AssetPacksBundleTest {
     val folder = TemporaryFolder()
 
     private fun listing(id: String, version: Int = 1, content: String = "c-$id", releaseKey: Boolean = true, format: Int = 1): AssetPacksPlugin.Listing {
-        val file = folder.root.resolve("packs/${AssetPacksPlugin.filePrefix(id)}$version.youmopack").apply { parentFile.mkdirs(); writeText(id) }
+        val file = folder.root.resolve("packs/${AssetPacksPlugin.filePrefix(id)}$version.youmopack").apply { parentFile.mkdirs() }
+        ZipOutputStream(file.outputStream()).use { zip ->
+            AssetPacksPlugin.storedBytes(zip, "manifest.json", "{}".toByteArray())
+            AssetPacksPlugin.storedBytes(zip, "manifest.sig", ByteArray(64) { it.toByte() })
+            AssetPacksPlugin.storedBytes(zip, "engine/$id.data", id.repeat(10_000).toByteArray())
+        }
         return AssetPacksPlugin.Listing(id, version, format, file, "s-$id", content, releaseKey)
     }
 
@@ -35,6 +42,22 @@ class AssetPacksBundleTest {
             setOf("youmo-0.6.0.apk", "youmo-kb-v0.6.0.json", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack", "release-packs.json"),
             out.list()!!.toSet(),
         )
+    }
+
+    // the import reads the manifest and its signature first, then checks every file against it
+    @Test
+    fun theTextAndVoicePacksAreCompressedWithTheSameFilesInOrder() {
+        fun held(file: File) = ZipFile(file).use { zip -> zip.entries().toList().map { it.name to zip.getInputStream(it).readBytes().toList() } }
+        val out = folder.root.resolve("out")
+        val packs = listOf(listing("text"), listing("voice"), listing("voice-fun", format = 2))
+        AssetPacksPlugin.writeBundles(apk(), packs, "0.8.1", emptyMap(), out)
+        val listed = AssetPacksPlugin.Listing.readAll(out.resolve("release-packs.json"))
+        for (p in packs) {
+            val released = out.resolve(p.file.name)
+            assertEquals(p.id, held(p.file), held(released))
+            assertEquals(p.id, p.id != "voice-fun", released.length() < p.file.length() / 2)
+            assertEquals(p.id, AssetPacksPlugin.sums(released).second, listed.getValue(p.id).sha256)
+        }
     }
 
     // the enhanced pack fills the voice slot too, but is compared with no other pack's listing
