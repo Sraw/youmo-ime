@@ -277,7 +277,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     // English's own marks only where English alone shows the keys
     private fun punctuationOf(page: KeyShortcutPages.Page): Map<String, String> {
         val on = viewModel.fcitx.cached { enabledImeCached }.map { it.uniqueName }
-        val showing = if (page.form == KeyShortcuts.FUNCTION) on else {
+        val showing = if (page.form == KeyShortcuts.FUNCTION || keyless(page) != null) on else {
             val chosen = prefs.keyboard.imKeyboards()
             val scheme = EngineState.shuangpinScheme
             on.filter { keyboardBoard(lettersOf(it, chosen, scheme)) == boardOf(page) }
@@ -287,7 +287,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private fun titleOf(page: KeyShortcutPages.Page): String = page.title ?: getString(pageTitle(page))
 
-    private fun boardOf(page: KeyShortcutPages.Page, name: String = page.names.first()): String = page.layout ?: KeyCaps.defaultBoard(name)
+    private fun boardOf(page: KeyShortcutPages.Page, name: String? = null): String = page.layout ?: KeyCaps.defaultBoard(name ?: page.names.first())
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val opened = ScrollListsCard.opened(findNavController()).takeIf { savedInstanceState == null }?.also { page = ScrollListsCard.PAGE }
