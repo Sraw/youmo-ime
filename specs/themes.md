@@ -158,7 +158,7 @@ the slot's as a built-in's is, but where the slot's `_kept` is false (`youmo_the
 system's version whatever the slot named, so a slot it wrote goes on so. Every choice of a theme writes the slot
 and `<slot>_kept` together, true where it names a version (`ManagedThemePreference.setValue`; HarmonyOS's
 `themePuts`; iPhone's `ThemeModel.set`): a new way to choose a theme must too, and what puts a slot back to its
-default takes the mark with it. A restore sets it false for a slot of a backup without it (`settle_themes`).
+default takes the mark with it. A restore sets it false for a slot of a backup without it, and for one that names no version (`settle_themes`).
 An import never changes it, nor the version the slot names, while the theme keeps its name: `x#dark` chosen, x replaced by a
 pack of one version is shown in that one (Android's `getTheme`), and by one of two again in the dark. x chosen while
 it had one version follows the system once it has two. On the iPhone, not following the system, the card of the theme
