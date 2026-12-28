@@ -1070,6 +1070,26 @@ fn a_layouts_own_groups_type_pinyin() {
 }
 
 #[test]
+fn an_own_l_and_semicolon_key_lists_no_semicolon_where_the_scheme_types_none() {
+    let mut t = Typist::open(&pack("own-l"), None, ZONE, NOW).unwrap();
+    let groups = ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "hjk", "l;", "z", "xc", "v", "bn", "m"];
+    use youmo_engine::runtime::keyboard::{CUSTOM_BLOCK, SHUANGPIN_OWN};
+    for (im, scheme) in [(im::PINYIN, "Ziranma"), (im::SHUANGPIN, "Ziranma"), (im::SHUANGPIN, "Xiaohe")] {
+        t.set_options("HIGH", &[("ShuangpinProfile".into(), scheme.into())]).unwrap();
+        t.set_own_keys(Some(groups.map(String::from).to_vec())).unwrap();
+        t.set_method(im, false).unwrap();
+        let block = if im == im::PINYIN { CUSTOM_BLOCK } else { SHUANGPIN_OWN };
+        for keys in [vec![11], vec![15, 11], vec![15, 5, 11]] {
+            let keys: String = keys.into_iter().map(|at| char::from_u32((block.0 + at) as u32).unwrap()).collect();
+            let r = typed(&mut t, &keys);
+            let said = format!("{im} {scheme} {r:?}");
+            assert!(!r.candidates.is_empty() && !said.contains(';'), "{said}");
+            t.reset().unwrap();
+        }
+    }
+}
+
+#[test]
 fn clearing_what_was_learned_puts_a_pick_back_where_it_was() {
     let p = pack("clear");
     let dir = scratch("clear-user");

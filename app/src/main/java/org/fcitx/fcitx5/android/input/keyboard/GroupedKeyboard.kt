@@ -45,8 +45,7 @@ class GroupedKeyboard private constructor(
     context: Context,
     theme: Theme,
     private val kind: ImKeyboards.Layout,
-    // named apart from the properties below, which an initializer would otherwise not see
-    private val builtInSemicolon: Boolean,
+    private val semicolon: Boolean,
     private val grouping: Grouping,
 ) : BaseKeyboard(context, theme, themeBoard = layoutOf(gridOf(kind))), TypingKeys {
 
@@ -59,8 +58,6 @@ class GroupedKeyboard private constructor(
     private fun ownOn(layout: SceneLayout?): Boolean = grouping.own != null && layout === grouping.layout
 
     private val ownDrawn: Boolean get() = ownOn(drawnLayout)
-
-    private fun semicolonOn(layout: SceneLayout?): Boolean = builtInSemicolon || ownOn(layout)
 
     companion object {
         const val Name14 = "Grouped14"
@@ -111,9 +108,6 @@ class GroupedKeyboard private constructor(
             else -> error("no grouped keyboard of ${letters.tag()}")
         }
 
-        private fun groupsOf(letters: NineKeyLetters, semicolon: Boolean) =
-            letters.tag().split(',').map { if (semicolon) it else it.replace(";", "") }
-
         private const val LOOK_UP = "code:U+F0104"
     }
 
@@ -136,7 +130,7 @@ class GroupedKeyboard private constructor(
     internal val board: RustLetterBoard get() {
         val layout = drawnLayout ?: grouping.layout
         boardKept?.takeIf { it.first === layout }?.let { return it.second }
-        return RustLetterBoard(kind, builtInSemicolon, groups = layout?.let { RustSceneGroups(it.layout, it.fragments) }).also { boardKept = layout to it }
+        return RustLetterBoard(kind, semicolon, groups = layout?.let { RustSceneGroups(it.layout, it.fragments) }).also { boardKept = layout to it }
     }
 
     private var boardKept: Pair<SceneLayout?, RustLetterBoard>? = null
@@ -199,7 +193,7 @@ class GroupedKeyboard private constructor(
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val state = TextBoardState(
-            semicolonScheme = groupsOf(if (ownOn(layout)) grouping.letters else gridOf(kind), semicolonOn(layout)).any { ';' in it },
+            semicolonScheme = semicolon,
             // read of a table alone: 拼 is 分词 while a code is typed
             composing = returnAppearance.composing,
             address = address,
