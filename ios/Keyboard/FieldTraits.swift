@@ -26,9 +26,13 @@ struct FieldTraits: Equatable {
     }
 
     /// A password, a URL or an email: English suggests, corrects and capitalises nothing there (the board's
-    /// `english_field`); every other field goes by the user's settings. A username's or a code's is not one, though iOS
-    /// tells a field that says nothing `.sentences`: one rule on every platform.
+    /// `english_field`); every other field goes by the user's settings, a username's too, though iOS tells a field that
+    /// says nothing `.sentences`: one rule on every platform.
     var code: Bool { password || kind != "text" }
+
+    /// A one-time code's: words are offered, but what is typed goes in as it is and no sentence starts there, as on
+    /// HarmonyOS.
+    var corrects: Bool { content != .oneTimeCode }
 
     /// The scene's and the engine's name for it.
     var kind: String {

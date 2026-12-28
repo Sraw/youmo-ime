@@ -74,6 +74,7 @@ final class FieldTests: XCTestCase {
         for c in [UITextContentType.username, .oneTimeCode] {
             f.textContentType = c
             XCTAssertFalse(FieldTraits(f).code, c.rawValue)
+            XCTAssertEqual(FieldTraits(f).corrects, c != .oneTimeCode, c.rawValue)
         }
         for c in [UITextContentType.password, .newPassword] {
             f.textContentType = c

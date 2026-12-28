@@ -256,5 +256,5 @@
 - **操作**：开着句首自动大写，点数字框，返回字母键盘，切到英文，点 h e l，点空格；电话框、验证码框、密码框各来一遍。在验证码框里再点 t e h 空格。
 - **预期**：前三种框里候选有 hello，数字框、电话框空格后是 `Hel `，验证码框是 `hel `；密码框里没有候选，字母直接上屏。验证码框里 `teh ` 不改（实体键盘按空格、标点也一样）、不大写，也不学（安卓不知道哪个框是验证码，照数字框）。
 - **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`；设备上不跑。
-- **iOS**：`FieldTests.testOnlyAPasswordAUrlOrAnEmailIsCode`（电话框、密码框由系统换成它自己的键盘）。
+- **iOS**：`FieldTests.testOnlyAPasswordAUrlOrAnEmailIsCode`（电话框、密码框由系统换成它自己的键盘）；验证码框 `BoardsUatHarnessTests.testEnglishGoesInAsTypedInACodesField`，App 要每个词大写的照它的。
 - **鸿蒙**：harness `CommonHarness/englishIsOfferedInANumberFieldAndGoesInAsItIsInAPassword`。

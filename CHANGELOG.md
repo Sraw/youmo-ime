@@ -162,6 +162,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙：系统字号调大后，键盘上方提示的按钮又点得到了**：提示的字多时，后面的 **去导入**、**撤销** 被挤出屏幕，现在字折行，按钮总是完整的。
 - **鸿蒙：在终端应用里打字和安卓一样了**：HiSH、Termony、RSSH、云枢终端、Electerm、Shell360、LeanTTY、Sshairy 里，中文标点默认半角（切换只管终端），打的命令不学，括号不成对，英文不提示、不改，好几行的内容不粘贴进去、免得当场执行（[说明](docs/faq.md#在终端里)）。
 - **鸿蒙：数字、电话、日期、验证码框里切到英文，也提示单词了**。验证码框里只提示，不改正、不大写，也不学。
+- iPhone：验证码框里打英文只提示单词，不再自动改正、不再句首大写，和鸿蒙一样；App 自己要求大写的照它的。
 - 鸿蒙：手机发热或开着省电模式时，增强语音说完一段出一段，不再越说越慢。
 - 用增强语音点麦克风说话，手机发热、开着省电模式（安卓）或者识别中途变慢（安卓、鸿蒙）时，说完马上点结束，最后一段（只说一句就是整句）会没了，还提示「没有听清」；现在先识别完再上屏。还没上屏就离开输入框的，会说一声没有上屏。
 - 鸿蒙、安卓：语音说到一半换了框，「两点半」和「2:30」、「三比二」和「3:2」这样写法不同的数字，提示的后半句接得更准。鸿蒙上语音没写进去时又打了字，能确定框里没有的那段会提示，不再丢掉；说不准有没有的只写出来（「可能没上屏：…」），没有 **放到这里**，免得打两遍。
@@ -496,6 +497,7 @@ Each release lists its **main changes** (new features, large improvements), its 
   and as cleared: only as replaced.
 - iPhone: with VoiceOver on, the list a held key opens is read out, and each item as the finger slides to it.
 - iPhone: imported words a restore brought past what the keyboard holds are let go also where the keyboard merged it first; where the phone is too full for that it says so and tries again as the app next opens.
+- iPhone: English in a one-time code's field only offers words; it no longer corrects what is typed nor capitalises a sentence's start, as on HarmonyOS. Capitals the app itself asks for stay.
 - iPhone: turning off following the system's dark mode leaves the keyboard in the theme it shows.
 - iPhone: a common word's guessed pinyin is shown first and saved by the next tap; what could not be saved is said, with what you typed kept.
 - iPhone: an auxiliary-code table still in iCloud is downloaded and then imported.

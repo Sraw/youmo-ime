@@ -211,6 +211,11 @@ impl Keyboard {
         )
     }
 
+    /// [typist::Typist::set_corrects].
+    pub fn set_corrects(&self, on: bool) {
+        calm(|| {}, || self.typist().set_corrects(on))
+    }
+
     /// Nil for an input method that is no table. [compact]: 紧凑 height; [shown]: the keyboard shown,
     /// [own]: of a layout's own groups.
     pub fn table_board(&self, compact: bool, shown: String, own: bool) -> Result<Option<TableBoard>, TypingError> {
@@ -366,9 +371,10 @@ pub enum Capitals {
 }
 
 /// The capitals a sentence start gets under 句首自动大写 (the board's `english_field`): never in a [code] field (a
-/// password, a URL, an email), else what the field [asked], sentences where it asked none.
+/// password, a URL, an email), else what the field [asked], sentences where it asked none. In one that [corrects]
+/// nothing (a one-time code's) no sentence starts: iOS tells `.sentences` of a field that says nothing.
 #[uniffi::export]
-pub fn field_capitals(code: bool, asked: Capitals) -> Capitals {
+pub fn field_capitals(code: bool, corrects: bool, asked: Capitals) -> Capitals {
     calm(
         || Capitals::Never,
         || {
@@ -380,6 +386,7 @@ pub fn field_capitals(code: bool, asked: Capitals) -> Capitals {
             };
             match english_field::caps_mode(code, asked) {
                 None => Capitals::Never,
+                Some(CapsMode::Sentences) if !corrects => Capitals::Never,
                 Some(CapsMode::Words) => Capitals::Words,
                 Some(CapsMode::Sentences) => Capitals::Sentences,
                 Some(CapsMode::Characters) => Capitals::All,
@@ -478,9 +485,22 @@ mod tests {
 
     #[test]
     fn a_field_asking_no_capitals_starts_sentences_a_code_field_never() {
-        assert!(field_capitals(false, Capitals::Never) == Capitals::Sentences);
-        assert!(field_capitals(false, Capitals::Words) == Capitals::Words);
-        assert!(field_capitals(true, Capitals::Sentences) == Capitals::Never);
+        assert!(field_capitals(false, true, Capitals::Never) == Capitals::Sentences);
+        assert!(field_capitals(false, true, Capitals::Words) == Capitals::Words);
+        assert!(field_capitals(true, true, Capitals::Sentences) == Capitals::Never);
+    }
+
+    // @Uat("EN-62")
+    #[test]
+    fn a_one_time_code_has_the_capitals_its_field_asks_and_no_sentences() {
+        for (asked, wants) in [
+            (Capitals::Never, Capitals::Never),
+            (Capitals::Sentences, Capitals::Never),
+            (Capitals::Words, Capitals::Words),
+            (Capitals::All, Capitals::All),
+        ] {
+            assert!(field_capitals(false, false, asked) == wants, "{}", asked as u8);
+        }
     }
 
     #[test]
