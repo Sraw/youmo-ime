@@ -7,6 +7,10 @@ package org.fcitx.fcitx5.android.uat
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
@@ -26,33 +30,33 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.data.pack.TestShelves
-import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
-import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.host.ConfigTree
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
+import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.NineKeyLettersFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeListAdapter
 import org.fcitx.fcitx5.android.until
 import org.junit.After
-import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -60,6 +64,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import splitties.dimensions.dp
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -283,6 +288,37 @@ class SettingsUatTest {
         }
     }
 
+    // 纠错's four: a name and what it is ran into the next one's, a line drawn tight between them
+    @Test
+    @Uat("ST-599")
+    fun eachToTickIsARowTheNameOverItsDescriptionTheBoxBesideBoth() {
+        pages()
+        activity
+        open(SettingsRoute.SharedInput)
+        st.pref(R.string.im_corrections).performClick()
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val list = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<ListView>().first()
+        assertEquals(4, list.childCount)
+        assertNull(list.divider)
+        val dp = activity.dp(1)
+        val rows = (0 until list.childCount).map { list.getChildAt(it) as ViewGroup }
+        rows.forEachIndexed { i, row ->
+            val box = KeyboardHarness.all(row).filterIsInstance<CheckBox>().single()
+            val (name, about) = KeyboardHarness.all(row).filterIsInstance<TextView>().filter { it !is CheckBox }.toList()
+            assertEquals(name.bottom, about.top)
+            assertTrue(name.textSize > about.textSize)
+            assertTrue("${name.text}", name.top >= 12 * dp && row.height - about.bottom >= 12 * dp)
+            assertTrue("${name.text}", box.left >= (about.parent as View).left + about.right + 12 * dp)
+            assertEquals(i == 0, box.isChecked)
+            val said = AccessibilityNodeInfo.obtain().also(row::onInitializeAccessibilityNodeInfo)
+            assertEquals(true to (i == 0), said.isCheckable to said.isChecked)
+        }
+        list.performItemClick(rows[1], 1, 1L)
+        assertTrue(KeyboardHarness.all(rows[1]).filterIsInstance<CheckBox>().single().isChecked)
+        dialog.dismiss()
+    }
+
     // under 模糊音 while a pair is on, shown and hidden as the pairs are ticked, its value kept
     @Test
     @Uat("ST-582")
@@ -296,7 +332,7 @@ class SettingsUatTest {
             idle()
             val dialog = ShadowDialog.getLatestDialog() as AlertDialog
             val list = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<ListView>().first()
-            val at = (0 until list.adapter.count).first { list.adapter.getItem(it) == "in ↔ ing" }
+            val at = (0 until list.adapter.count).first { list.adapter.getItem(it).toString() == "in ↔ ing" }
             list.performItemClick(list.adapter.getView(at, null, list), at, at.toLong())
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             saved()
