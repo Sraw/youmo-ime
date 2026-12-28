@@ -164,8 +164,9 @@ enum BackupTexts {
     }
 
     private static func kept(_ u: RestoredUndone, _ from: String) -> String {
-        let (names, back) = (u.commands.map(command).joined(separator: "、"), u.worksOn == from ? "换回" : "换到")
-        return "有 \(u.commands.count) 个命令这台手机用不了：\(names)。都留着，\(back)\(u.worksOn == "ohos" ? "鸿蒙" : "安卓")照常。"
+        let names = u.commands.map(command).joined(separator: "、")
+        // no other platform by name: the App Store refuses it (2.3.10)
+        return "有 \(u.commands.count) 个命令这台手机用不了：\(names)。都留着，\(u.worksOn == from ? "换回原来的手机" : "换到能用它们的手机")照常。"
     }
 
     /// The bar's buttons Android alone has, by the names of its settings.
