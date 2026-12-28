@@ -357,7 +357,7 @@ fn a_fuzzy_reading_shows_and_commits_its_whole_syllable() {
 }
 
 #[test]
-fn a_separator_typed_shows_once_and_stays_through_a_syllable_taken_and_given_back() {
+fn a_separator_typed_shows_once_and_is_deleted_before_a_syllable_taken_is_given_back() {
     let mut s = nine();
     let read = preedit(&s.keys("64"));
     assert_eq!(preedit(&s.key('1')), format!("{read}'"));
@@ -372,16 +372,18 @@ fn a_separator_typed_shows_once_and_stays_through_a_syllable_taken_and_given_bac
         s.act(Action::Backspace);
     }
     assert_eq!(preedit(&s.act(Action::Backspace)), "ni'");
+    assert_eq!(preedit(&s.act(Action::Backspace)), "ni");
     let back = s.act(Action::Backspace);
-    assert_eq!((preedit(&back), bar(&back)), ("ni'".into(), NI_BAR.map(String::from).to_vec()));
+    assert_eq!((preedit(&back), bar(&back)), ("ni".into(), NI_BAR.map(String::from).to_vec()));
     // pressed for after: the syllable's own unseen one shows, the user's from now on
     s.act(Action::Reset);
     s.keys("64");
     assert_eq!(preedit(&s.act(Action::Syllable { index: 0, of: -1 })), "ni");
     assert_eq!(preedit(&s.key('1')), "ni'");
     assert_eq!(preedit(&s.key('1')), "ni'");
+    assert_eq!(preedit(&s.act(Action::Backspace)), "ni");
     let back = s.act(Action::Backspace);
-    assert_eq!((preedit(&back), bar(&back)), ("ni'".into(), NI_BAR.map(String::from).to_vec()));
+    assert_eq!((preedit(&back), bar(&back)), ("ni".into(), NI_BAR.map(String::from).to_vec()));
 }
 
 #[test]

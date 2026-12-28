@@ -182,6 +182,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone：清除、删掉的字点 **撤销**，不会再放进网页里的另一个输入框；没开「允许完全访问」时、在用户名和验证码这类框里也能撤销了，密码框除外。
 - **鸿蒙：导入词库或学习记录的同时打字，打的字母不再丢**：等你打完这个词再导入。点进一个全选着字的框马上打字，第一个字母也不再丢。
 - **鸿蒙：应用刷新同一个输入框时，按着的键和写了一半的字不再丢**：按住 ⌫ 会接着删，手写的笔画留在原处。换到别的框、密码框照旧重新开始。
+- **点定的读音能放开了**：九键打 6442662，把 `hao` 点成 `gao` 又做了别的以后，光标放在 `gao` 后面按 ⌫，就变回 `ni hao ma`，所有读音又都能选、能筛，键一个不少；以前只能删掉重打。自己按的分词，⌫ 先只删它自己。九键、18 键、14 键、乱序17、注音九键、自己分组的键盘和这些键盘上的双拼都有，安卓、鸿蒙、iPhone 一样（[说明](docs/pinyin.md#打字)）。
 - 点编码行里的一个音节选字，选的字（或者它和旁边的字连成的词）是平时不主动列在首页的那种时，编码行后面的拼音不再变成一串数字或按键。安卓、鸿蒙、iPhone 都有这个问题。
 - 再点一次编码行里选过的少见字（比如「蜥」），它照样排第一，按空格不再把它换成别的字。安卓、鸿蒙、iPhone 都有这个问题。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
@@ -472,6 +473,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.
 - HarmonyOS, iPhone: on an imported layout of the 18 or 14 keys with a key's two letters one over the other, a slip onto that key goes by how far down it the tap fell, as on Android; it went by left and right.
 - Leaving a field right after switching the input method with the globe key (to the home screen or another app) no longer leaves 「拼」, 「双」 or 「En」 on the code line when you come back.
+- **A reading taken can be let go again**: with 6442662 typed, `hao` changed to `gao` and something else done since, put the cursor after `gao` and press ⌫: the row is `ni hao ma` again, every reading there to choose and filter, no key lost. Before, only deleting and typing again did it. A 分词 you pressed goes alone first. On the nine, 18 and 14 keys, 乱序17, 注音's nine keys, layouts of your own groups and 双拼 on them; Android, HarmonyOS and iPhone.
 - On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking a reading that leaves the first candidate as it was (744, `shi`, then the rest of 「时间」; ㄕ taken for ㄕ in Zhuyin) is none. What was learned before stays.
 - Holding a character looked up by strokes (or any candidate with a character card) and tapping **Block**: the question under the card was cut off at the right; it now wraps and is all there. Android only.
 - On Android 12 and older, with the phone in another language and Chinese picked as the **App language**, quick input's hint, the backup's messages and the like are no longer in the phone's language. A language brought by a restored backup is the settings' too, not the keyboard's alone.

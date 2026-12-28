@@ -180,17 +180,18 @@ fn the_cursor_never_stops_inside_a_taken_syllable() {
     }
 }
 
-// what is left of zhong reads no more: its letters, each a place the cursor shows
+// no zhon is left of it: its keys, one deleted by the next
 // @Uat("SP-60")
 #[test]
-fn a_taken_syllable_cut_short_is_its_letters() {
+fn a_backspace_after_a_taken_syllable_gives_its_keys_back() {
     for (name, board) in grouped() {
         let mut s = zhong_taken(board, true);
         for _ in 0..3 {
             s.step(-1);
         }
-        assert_eq!(before(&s.backspace()).replace(' ', ""), "ni'zhon", "{name}");
-        assert_eq!(before(&s.step(-1)).replace(' ', ""), "ni'zho", "{name}");
+        assert_eq!((before(&s.backspace()).as_str(), s.s.keys_pressed().len()), ("ni'vs", 6), "{name}");
+        s.backspace();
+        assert_eq!(s.s.keys_pressed().len(), 5, "{name}");
     }
 }
 

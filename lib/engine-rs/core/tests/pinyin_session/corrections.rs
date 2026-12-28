@@ -248,6 +248,24 @@ fn the_syllable_bar_offers_the_syllables_shown_over_all_their_keys() {
     }
 }
 
+#[test]
+fn a_syllable_given_back_in_the_middle_has_its_keys_as_pressed() {
+    for ((name, sent, keys), rows) in all().into_iter().filter(|((name, ..), _)| !name.ends_with("26")) {
+        for (typed, _) in rows {
+            let l = Learner::new(greetings());
+            let mut s = typist(&l, name, keys(), false);
+            let was = type_on(&mut s, &sent, typed);
+            let pressed = s.s.keys_pressed();
+            let taken = s.act(Action::Syllable { index: 0, of: Action::ANY });
+            s.act(Action::Step(i32::MIN));
+            s.act(Action::Cursor(taken.preedit_syllables[0].1 + 1));
+            let back = s.act(Action::Backspace);
+            assert_eq!(lossy(&back.preedit), lossy(&was.preedit), "{name} {typed}");
+            assert_eq!(s.s.keys_pressed(), pressed, "{name} {typed}");
+        }
+    }
+}
+
 // @Uat("SP-127")
 #[test]
 fn a_syllable_tapped_is_changed_alone_over_keys_swapped_with_the_next() {

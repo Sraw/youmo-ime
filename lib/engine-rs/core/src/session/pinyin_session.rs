@@ -10,7 +10,7 @@ use super::direct_aux::{Direct, DirectParts};
 use super::habit_order::HabitOrder;
 use super::long_placing::Shown;
 use super::marked::{Before, Fixed, Mark};
-use super::nine_keys::NineKeys;
+use super::nine_keys::{Given, NineKeys};
 use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, semicolon_read, separates, u_alone};
 use super::predictions::{ModelWords, Parts, Predictions};
 use super::space_picks::SpacePicks;
@@ -1148,18 +1148,24 @@ impl<'d> PinyinSession<'d> {
             self.read();
             return self.taken_back(shown);
         }
-        let given = if self.cursor == self.input.len() {
-            self.nine_keys.as_mut().and_then(|n| n.give_back(&mut self.input, &mut self.recorder.pressed))
-        } else {
-            None
-        };
-        if let Some((given, had, keys)) = given {
-            while self.pieces.last().is_some_and(|p| p.end > given) {
+        let (from, cursor) = (self.read_from(), self.cursor);
+        let given = self
+            .nine_keys
+            .as_mut()
+            .and_then(|n| n.give_back(&mut self.input, from, cursor, &mut self.recorder.pressed));
+        if let Some(Given { at, had, keys, swapped }) = given {
+            self.fix_log.clear();
+            while self.pieces.last().is_some_and(|p| p.end > at) {
                 self.pop_piece();
             }
-            self.fixes_edited(given, had, keys, false);
-            self.stood_replaced(given, had, keys, false);
-            self.cursor = self.input.len();
+            self.fixes_edited(at, had, keys, false);
+            self.stood_replaced(at, had, keys, false);
+            // past it, the cursor stays by what it was after
+            self.cursor = cursor.max(at + had) - had + keys;
+            // one held after it keeps its keys
+            if swapped && !self.fixes.iter().any(|f| f.at == at + keys) {
+                self.swap_keys(at + keys - 1);
+            }
         } else {
             if self.cursor == 0 {
                 return self.snapshot(Text::new(), true);

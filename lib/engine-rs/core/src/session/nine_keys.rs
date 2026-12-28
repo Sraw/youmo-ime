@@ -34,10 +34,44 @@ struct Taken {
     // the keys meant by those pressed for it, others where [fixed]
     keys: Text,
     fixed: bool,
-    // its last key was after the next's, and put in order
+    // its last key was after the next's, and put in order; no longer where an edit came beside it
     swapped: bool,
     // a key's letter rather than a syllable
     letter: bool,
+    // edited within since: its letters are typed ones
+    cut: bool,
+}
+
+impl Taken {
+    fn end(&self) -> usize {
+        self.at + self.put.len()
+    }
+
+    // past its own separator, where that stands right after it
+    fn past(&self) -> usize {
+        self.end() + usize::from(self.separator == Some(self.end()))
+    }
+
+    // whether it is still in [input] as it was taken, [pressed] for as a whole, with nothing taken over it
+    fn stands(&self, input: &[u16], pressed: &PressedKeys) -> bool {
+        let pinned = !self.letter && self.put == self.was;
+        let whole = |r: &Run| {
+            r.length == self.put.len() && r.column == self.letter && r.pin.as_ref() == pinned.then_some(&self.spelling)
+        };
+        !self.cut
+            && input.get(self.at..self.end()) == Some(&self.put[..])
+            && matches!(&pressed.runs(self.at, self.end())[..], [r] if whole(r))
+    }
+}
+
+/// A reading given back: the [had] places at [at] are its [keys] keys again.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Given {
+    pub at: usize,
+    pub had: usize,
+    pub keys: usize,
+    /// Its last key was pressed after the one that follows.
+    pub swapped: bool,
 }
 
 // the keys a syllable offered stands for
@@ -304,16 +338,8 @@ impl NineKeys {
         if input[at..end] != keys {
             let was = |t: &Taken| !t.letter && t.at == at && input[at..end] == t.put;
             if let Some(i) = self.taken.iter().rposition(was) {
-                let t = self.taken.remove(i);
-                let to = end + usize::from(t.separator == Some(end));
-                if t.fixed {
-                    // read again on the keys meant
-                    input.splice(at..to, t.keys.iter().copied());
-                    pressed.replace(at, to, t.keys.len(), t.keys, 0);
-                } else {
-                    input.splice(at..to, t.was);
-                    pressed.put_back(at, to, t.runs);
-                }
+                // read again on the keys meant
+                self.put_back(i, input, pressed, true);
             } else {
                 input.splice(at..end, keys.iter().copied());
                 pressed.replace(at, end, keys.len(), keys.clone(), 0);
@@ -329,6 +355,20 @@ impl NineKeys {
         at + if self.taken.len() > before { self.taken[before].put.len() } else { keys.len() }
     }
 
+    // the [i]th taken no more, its keys in its place again: those pressed, or the ones [meant]
+    fn put_back(&mut self, i: usize, input: &mut Text, pressed: &mut PressedKeys, meant: bool) -> Taken {
+        let mut t = self.taken.remove(i);
+        let (at, to) = (t.at, t.past());
+        if meant && t.fixed {
+            input.splice(at..to, t.keys.iter().copied());
+            pressed.replace(at, to, t.keys.len(), t.keys.clone(), 0);
+        } else {
+            input.splice(at..to, t.was.iter().copied());
+            pressed.put_back(at, to, std::mem::take(&mut t.runs));
+        }
+        t
+    }
+
     /// The syllables taken from [from] on now stand [by] further.
     pub fn shift(&mut self, from: usize, by: i64) {
         let places = self.taken.iter_mut().flat_map(|t| std::iter::once(&mut t.at).chain(&mut t.separator));
@@ -339,10 +379,15 @@ impl NineKeys {
 
     /// [added] keys put in for the [removed] at [at]: the syllables taken after them, and their separators, move along.
     pub fn edited(&mut self, at: usize, removed: usize, added: usize) {
-        for t in self.taken.iter_mut().filter(|t| t.separator.is_some_and(|s| (at..at + removed).contains(&s))) {
-            t.separator = None;
+        let to = at + removed;
+        let within = |t: &Taken| !t.cut && at < t.end() && to > t.at;
+        let cut: Vec<_> = self.taken.iter().filter(|t| within(t)).map(|t| t.at..t.end()).collect();
+        for t in &mut self.taken {
+            t.cut |= cut.iter().any(|c| c.contains(&t.at));
+            t.swapped &= at > t.past() || to < t.end();
+            t.separator = t.separator.filter(|s| !(at..to).contains(s));
         }
-        self.shift(at + removed, added as i64 - removed as i64);
+        self.shift(to, added as i64 - removed as i64);
     }
 
     /// Put back in place of [now]: what it offers from here on is told apart from all [now] offered.
@@ -410,6 +455,7 @@ impl NineKeys {
                 fixed,
                 swapped,
                 letter: true,
+                cut: false,
             });
             return Some(cursor);
         }
@@ -429,6 +475,7 @@ impl NineKeys {
                 fixed,
                 swapped,
                 letter: false,
+                cut: false,
             });
             return Some(if cursor < at { cursor } else { cursor.max(end) });
         }
@@ -458,6 +505,7 @@ impl NineKeys {
             fixed,
             swapped,
             letter: false,
+            cut: false,
         });
         Some(if cursor < at { cursor } else { cursor.max(at + was.len()) + input.len() - length_before })
     }
@@ -495,38 +543,49 @@ impl NineKeys {
         Some(cursor + 1)
     }
 
-    /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts, how many
-    /// places it had, and how many its keys have.
-    pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<(usize, usize, usize)> {
+    /// The reading or letter taken that ends at [cursor], or whose own separator does, back as the keys pressed for it;
+    /// none that starts before [from]. At the input's end the last one taken goes back too, wherever it is, if the
+    /// input is as it left it; but right after a 分词 pressed, that one goes first.
+    pub fn give_back(
+        &mut self,
+        input: &mut Text,
+        from: usize,
+        cursor: usize,
+        pressed: &mut PressedKeys,
+    ) -> Option<Given> {
+        let ends = |t: &Taken| t.at >= from && (t.end() == cursor || t.past() == cursor);
+        let i = match self.taken.iter().rposition(|t| ends(t) && t.stands(input, pressed)) {
+            Some(i) => i,
+            None if cursor == input.len() && !input.ends_with(&[SEPARATOR]) => self.last_left(input, pressed)?,
+            None => return None,
+        };
+        let had = self.taken[i].past() - self.taken[i].at;
+        let last = self.put_back(i, input, pressed, false);
+        let (at, keys) = (last.at, last.was.len());
+        // where a reading leaves its keys in place, the one it was taken instead of is under it
+        let under = |t: &Taken| t.at == at && t.put == last.was;
+        while let Some(i) = self.taken.iter().rposition(|t| under(t) && t.stands(input, pressed)) {
+            self.put_back(i, input, pressed, false);
+        }
+        self.shift(at + had, keys as i64 - had as i64);
+        let next = at + keys;
+        let swapped = last.swapped && !self.taken.iter().any(|t| t.at == next);
+        Some(Given { at, had, keys, swapped })
+    }
+
+    // the last taken, where the input is as it left it
+    fn last_left(&mut self, input: &[u16], pressed: &PressedKeys) -> Option<usize> {
         // an edit within its keys took it back already
-        let gone = |t: &Taken| t.then == *input && t.put == t.was && pressed.pinned(t.at).is_none();
+        let gone = |t: &Taken| t.then == input && t.put == t.was && pressed.pinned(t.at).is_none();
         while self.taken.last().is_some_and(gone) {
             self.taken.pop();
         }
-        let last = self.taken.last()?;
         // the input itself, not its length: a letter typed as itself replaces the last key in place
-        if last.then != *input {
-            return None;
-        }
+        let last = self.taken.last().filter(|t| t.then == input)?;
         // a syllable changed before it moved it, and the input is as then again by other keys
-        let end = last.at + last.put.len();
-        if input.get(last.at..end) != Some(&last.put[..]) || last.separator.is_some_and(|s| s != end) {
-            return None;
-        }
-        let last = self.taken.pop()?;
-        input.splice(last.at..last.at + last.put.len(), last.was.iter().copied());
-        if last.separator.is_some() {
-            input.remove(last.at + last.was.len());
-        }
-        let had = last.put.len() + usize::from(last.separator.is_some());
-        pressed.put_back(last.at, last.at + had, last.runs);
-        self.shift(last.at + had, last.was.len() as i64 - had as i64);
-        if last.swapped {
-            let end = last.at + last.was.len();
-            input.swap(end - 1, end);
-            pressed.swap(end - 1);
-        }
-        Some((last.at, had, last.was.len()))
+        let stands =
+            input.get(last.at..last.end()) == Some(&last.put) && last.separator.is_none_or(|s| s == last.end());
+        stands.then(|| self.taken.len() - 1)
     }
 
     /// `takes`: the syllables taken and kept, for their digits, under [layout]; a pin an edit took off [pressed] is

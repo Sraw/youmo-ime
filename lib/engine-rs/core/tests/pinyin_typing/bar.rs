@@ -11,7 +11,7 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::{
     GroupedShuangpinSegmenter, Keyed, NineKeyLetters, Segmenter, T9Segmenter, place, syllables,
 };
-use youmo_engine::session::nine_keys::NineKeys;
+use youmo_engine::session::nine_keys::{Given, NineKeys};
 use youmo_engine::session::{Action, Keys, Offer, PressedKeys, Session, Snapshot};
 use youmo_engine::text::{Text, lossy, u16s};
 
@@ -272,7 +272,8 @@ fn on_the_fourteen_keys_a_syllable_is_taken_for_its_keys_and_given_back() {
     let (id, cursor) = (bar.keys.id, bar.input.len());
     let at = bar.keys.take(&mut bar.input, 0, id, cursor, &mut bar.pressed, &*bar.segmenter);
     assert_eq!((lossy(&bar.input).as_str(), at), ("nin'", Some(4)));
-    assert_eq!(bar.keys.give_back(&mut bar.input, &mut bar.pressed), Some((0, 4, 3)));
+    let given = bar.keys.give_back(&mut bar.input, 0, 4, &mut bar.pressed);
+    assert_eq!(given, Some(Given { at: 0, had: 4, keys: 3, swapped: false }));
     assert_eq!(bar.input, typed);
 }
 

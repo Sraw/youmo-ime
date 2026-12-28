@@ -610,14 +610,12 @@ impl PinyinSession<'_> {
         }
         // the character chosen in the syllable whose reading would be given back goes first, alone; one a piece picked
         // covers shows nowhere
-        let from = self.read_from();
-        if self.cursor == self.input.len()
-            && self.fixes.iter().any(|f| f.chosen.is_some())
-            && let Some((at, ..)) = self
-                .nine_keys
-                .clone()
-                .and_then(|mut n| n.give_back(&mut self.input.clone(), &mut self.recorder.pressed.clone()))
-            && let Some(f) = self.fixes.iter_mut().find(|f| f.at == at && f.at >= from && f.chosen.is_some())
+        let (from, cursor) = (self.read_from(), self.cursor);
+        if self.fixes.iter().any(|f| f.chosen.is_some())
+            && let Some(given) = self.nine_keys.clone().and_then(|mut n| {
+                n.give_back(&mut self.input.clone(), from, cursor, &mut self.recorder.pressed.clone())
+            })
+            && let Some(f) = self.fixes.iter_mut().find(|f| f.at == given.at && f.at >= from && f.chosen.is_some())
         {
             f.chosen = None;
             self.fix_log.clear();
@@ -643,9 +641,9 @@ impl PinyinSession<'_> {
         }
     }
 
-    /// A reading taken from the left while others are held goes with them in one order.
+    /// A reading taken from the left is taken back with the other changes in one order.
     pub(super) fn take_held(&mut self, index: i32, take: impl FnOnce(&mut Self) -> Option<usize>) -> Option<usize> {
-        let before = (!self.fixes.is_empty() || !self.fix_log.is_empty()).then(|| self.as_it_is());
+        let before = self.as_it_is();
         let n = self.nine_keys.as_ref()?;
         let (at, was) = n.offered_span(index)?;
         let letter = nine_keys::is_letter(&n.offered[index as usize]);
@@ -653,10 +651,8 @@ impl PinyinSession<'_> {
         let cursor = take(self)?;
         let put = was + self.input.len() - length;
         self.stood_replaced(at, was, put, !letter);
-        if let Some(before) = before {
-            self.fixes_edited(at, was, put, false);
-            self.fix_log.push(Before { then: self.input.clone(), ..before });
-        }
+        self.fixes_edited(at, was, put, false);
+        self.fix_log.push(Before { then: self.input.clone(), ..before });
         Some(cursor)
     }
 
