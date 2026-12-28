@@ -741,6 +741,45 @@ ANDROID_COMMANDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 case("PR-147", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:BackupTests 的 testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo；鸿蒙 harness 的 RestoresHarness 的 whatTheBackupHasNoneOfIsClearedAndBackWithUndo；鸿蒙的确认框手工看")(lambda d: None)
 
 
+HARMONY_072 = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "../../app/src/test/resources/backups/xplat/harmony-0.7.2.youmobackup")
+
+
+@case("PR-152", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr152(d):
+    done = "已恢复，键盘下次打开时生效"
+
+    def restored(file, what):
+        d.read_backup(file)
+        said = " ".join(d.restore_read())
+        d.shot("full", what)
+        check("清空" not in said and "读不出" not in said and "已恢复" in said, f"{what}：「{said[-200:]}」，要「{done}」")
+
+    def favorites():
+        d.back_to_field()
+        d.bar("clipboard")
+        d._tap_node("clip-favorites")
+        got = [t for i in range(4) if (t := (d._node(f"clip-{i}") or {}).get("text", ""))]
+        d.shot("full", "剪贴板的收藏")
+        d._tap_node("clip-back")
+        return sorted(got)
+
+    # a new install: twice with the keyboard never shown
+    d.backup_page()
+    restored(HANDED_ROUND, "刚装好，第一次恢复")
+    restored(HARMONY_072, "刚装好，马上第二次")
+    got = favorites()
+    check(got == ["收藏"], f"刚装好的手机恢复两次后收藏是 {got}")
+    d.type("nihao")
+    d.pick(first(d.cands()))
+    d.backup_page()
+    restored(HANDED_ROUND, "用过的，第一次恢复")
+    restored(HARMONY_072, "用过的，马上第二次")
+    d.undo_restore()
+    got = favorites()
+    check(got == ["收藏"], f"撤销后收藏是 {got}")
+
+
 @case("PR-143", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
 def pr143(d):
     def commands(path):

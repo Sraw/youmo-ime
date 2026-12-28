@@ -6,7 +6,7 @@ import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   clearUrls, Clip, clipActions, ClipCard, ClipChip, clipChips, ClipChosen, clipChosenKept, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, clipFolderMenu, ClipHit, ClipKinds, clipOpensFavorites, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipTarget, clipTargets, ClipUndo,
-  EmojiQuery, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
+  EmojiQuery, keptBusy, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
@@ -103,6 +103,8 @@ class ClipboardState {
   private tellings: number = 0;
   // its file did not read: not the same as none
   @Trace unread: boolean = false;
+  // unread for its lock alone, the clipboard being whole
+  @Trace busy: boolean = false;
   @Trace menu: ClipMenu | undefined = undefined;
   @Trace into: ClipInto | undefined = undefined;
   // the folder held, for its menu
@@ -154,6 +156,7 @@ class ClipboardState {
       }
       change(clips);
     } catch (e) {
+      this.busy = keptBusy((e as Error).message);
       hilog.error(DOMAIN, TAG, 'clipboard: %{public}s', (e as Error).message);
       Typing.tell('剪贴板现在读不出或存不下，过一会儿再试');
     }
@@ -1618,6 +1621,8 @@ export struct ClipboardPanel {
           this.split()
         } else if (this.s.searching) {
           this.search()
+        } else if (this.s.unread && this.s.busy) {
+          this.note('剪贴板正忙', '过一会儿再打开', 'clip-busy')
         } else if (this.s.unread) {
           this.note('剪贴板读不出', '过一会儿再打开；一直这样的话，在设置的「剪贴板」里全部清空', 'clip-unread')
         } else if (this.shows() === 'EnableListening') {

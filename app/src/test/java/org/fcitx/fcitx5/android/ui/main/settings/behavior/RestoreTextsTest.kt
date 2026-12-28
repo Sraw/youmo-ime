@@ -44,12 +44,13 @@ class RestoreTextsTest {
 
     @Test
     fun whatIsSkippedIsToldByNameNeverByContent() = assertEquals(
-        "自定义短语：读不出来或不完整，没有恢复\n2 项设置：要更新的版本才认识 (a_key, b_key)",
+        "自定义短语：读不出来或不完整，没有恢复\n2 项设置：要更新的版本才认识\n3 项设置：这个平台没有这一项 (回车键直接发送…)",
         RestoreTexts.skipped(
             ctx,
             listOf(
                 BackupSkip(BackupKind.CUSTOM_PHRASE, BackupSkipReason.BAD_ITEM, 1, emptyList()),
                 BackupSkip(BackupKind.SETTINGS, BackupSkipReason.UNKNOWN_SETTING, 2, listOf("a_key", "b_key")),
+                BackupSkip(BackupKind.SETTINGS, BackupSkipReason.SETTING_HIDDEN, 3, listOf("enter_sends", "handwriting_open")),
             ),
         ),
     )

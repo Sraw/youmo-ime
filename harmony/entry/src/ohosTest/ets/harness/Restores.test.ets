@@ -1,13 +1,14 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
-import { BackupCaps, BackupFavorite, BackupLocal, BackupPending, BackupPlatform, BackupRestore, ClipCard, Clips } from 'libyoumo_ohos.so';
+import { BackupCaps, BackupFavorite, BackupLocal, BackupPending, BackupPlatform, BackupRestore, ClipCard, Clips, LearningHold } from 'libyoumo_ohos.so';
 import { BackupTasks } from '../../../main/ets/common/BackupTasks';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { CLIPBOARD_DIR, committed, RESTORE_DIR, rootsOf } from '../../../main/ets/common/RestoreFiles';
-import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
+import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, Restores, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
 import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { Settings, SettingsStore, Writer } from '../../../main/ets/common/Settings';
+import { CLIPBOARD_BUSY } from '../../../main/ets/common/BackupTexts';
 import { mailWaits } from '../../../main/ets/common/ClearLearned';
 import { SeenFiles, SystemData } from '../../../main/ets/common/SettingsFiles';
 import { MemoryPrefs } from './MemoryPrefs';
@@ -182,6 +183,68 @@ export default function restoresHarnessTest() {
       expect(twice).assertEqual(once);
       expect(old).assertEqual('家,工作,空的|丙: 乙:工作 旧丙: 旧乙: 旧甲: 甲:家');
       expect(all(alone)).assertEqual('工作,空的|');
+    }));
+
+    // a restore holds the clipboard's lock, which taking in the last one's favourites wants too
+    // @Uat("PR-152")
+    it('restoresInARowWithNoKeyboardBetween', 0, async () => harnessCase('RestoresHarness/restoresInARowWithNoKeyboardBetween', async () => {
+      const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext();
+      const group = groupOf({});
+      const phone = `${group}/phone`;
+      const phrases = (dir: string): string => `${dir}/host/pinyin/customphrase`;
+      for (const name of ['一', '二', '三']) {
+        const there = `${group}/${name}`;
+        fileIo.mkdirSync(`${there}/host/pinyin`, true);
+        const file = fileIo.openSync(phrases(there), fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+        fileIo.writeSync(file.fd, `mine,1=${name}\n`);
+        fileIo.closeSync(file);
+        await new BackupTasks(rootsOf(there), 'a').export(caps(there), {
+          build: 1, created: 7, settingsJson: LOCAL.settingsJson, inputMethodsJson: LOCAL.inputMethodsJson,
+          favorites: [{ text: `收藏${name}`, time: 1, sensitive: false, folder: '' }], clipFolders: [], customThemes: [], android: []
+        }, undefined, `${group}/${name}.youmobackup`);
+      }
+      fileIo.mkdirSync(phone, true);
+      const data = new SystemData(context, phone);
+      await data.find(false);
+      const store = new SettingsStore(new MemoryPrefs(), Writer.APP, data, new SeenFiles(data));
+      const restores = new Restores(context, store);
+      const restore = async (name: string): Promise<string> => {
+        const read = await restores.inspect(`${group}/${name}.youmobackup`);
+        try {
+          await restores.restore(read.owner, 'ohos');
+          return `${Restores.pending === undefined}`;
+        } catch (e) {
+          await restores.discard(read.owner);
+          return (e as Error).message;
+        }
+      };
+      const waits = (): boolean => fileIo.accessSync(`${phone}/${CLIPBOARD_DIR}/favorites-to-merge.json`);
+      const now = (): string => fileIo.readTextSync(phrases(phone)).trim();
+      expect(await restore('一')).assertEqual('true');
+      expect(waits()).assertTrue();
+      // the lists of words are asked of the keyboard's next field
+      expect(store.read().wordsAsked.length > 0).assertTrue();
+      expect(await restore('二')).assertEqual('true');
+      expect(now()).assertEqual('mine,1=二');
+      // the clipboard at something else: nothing changed, and those waiting stay
+      const busy = new LearningHold(`${phone}/engine`);
+      expect(busy.held).assertTrue();
+      expect(await restore('三')).assertEqual(CLIPBOARD_BUSY);
+      busy.release();
+      expect(waits() && now() === 'mine,1=二').assertTrue();
+      // the app ended with a third committed and none of its steps done
+      const ended = new BackupTasks(rootsOf(phone), 'ended');
+      await ended.inspect(`${group}/三.youmobackup`, caps(phone), 'third');
+      new Clips(`${phone}/${CLIPBOARD_DIR}`).takeIn();
+      await ended.commit('third', LOCAL, [{ src: 'staging/clipboard/favorites.json', root: CLIPBOARD_DIR, rel: 'favorites-to-merge.json' }]);
+      expect(await restore('二')).assertEqual('true');
+      const kept = (): string => new Clips(`${phone}/${CLIPBOARD_DIR}`).page(true).cards.map((c: ClipCard) => c.shown).sort().join();
+      expect(kept()).assertEqual(['收藏一', '收藏二', '收藏三'].sort().join());
+      // the last one alone is undone, and no favourite with it
+      await restores.undo();
+      expect(now()).assertEqual('mine,1=三');
+      expect(kept()).assertEqual(['收藏一', '收藏二', '收藏三'].sort().join());
+      expect(await restores.undoInfo() === undefined).assertTrue();
     }));
 
     // two at once each delete their own, and the next start what a process killed left

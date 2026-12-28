@@ -510,7 +510,9 @@ the next start), then to the picked file. `PortableBackup.picked` lists every fi
 name there; youmo-backup puts those that are items of their own in the part every platform reads and the rest under
 `android/`, each once. A theme made in the App goes as its own files and as a pack (`ThemeFilesManager.packInto`) for the
 other platforms. Of the clipboard only the favourites not marked sensitive go, to Android too (user 2026-12-07), and a
-restore merges them, 最近 left as the phone has it. What a restore will lack (a file past its limit, a name) is told once it is
+restore merges them, 最近 left as the phone has it, and an undo leaves those in that were taken in; not yet read by anything, they go with it. The preview's 详情 calls a setting as its page
+does (`setting_titles`, the search's table), and only counts those with no row there, on all three platforms. After a restore
+or an undo HarmonyOS's app asks the keyboard for the lists of words (`WORDS_ASKED`), which only the keyboard makes. What a restore will lack (a file past its limit, a name) is told once it is
 written (`RestoreTexts.lacks`). A write that fails deletes the picked file only where the save page made it, listed as 0 bytes
 and read as empty before the open; any other stays, and once opened is told as maybe damaged (`PickedSave`), in a dialog, or first in a toast
 where the page is away. `LegacyBackupGoldenTest` holds it to 0.7.1's: every file, and the same phone after a

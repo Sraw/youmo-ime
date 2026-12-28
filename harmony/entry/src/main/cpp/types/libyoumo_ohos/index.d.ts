@@ -2535,9 +2535,14 @@ export interface ClipsForBackup {
   folders: string[];
 }
 
+/** Whether a failure of Clips, QuickPhrases or putList, by its message, is their lock held by another, the files being whole. */
+export function keptBusy(message: string): boolean;
+
 /** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
+  /** A restore's favourites that wait beside the clips put among them, as any read here does. */
+  takeIn(): void;
   /** For a backup: 收藏 alone, nothing of 最近. */
   favorites(): BackupFavorite[];
   list(favorites: boolean): ClipCard[];
@@ -3038,6 +3043,9 @@ export interface RestoredUndone {
   commands: string[];
   worksOn: string;
 }
+
+/** What the settings' pages call the keys of a skip's examples; one with no row there has none. */
+export function settingTitles(keys: string[]): string[];
 
 /** What a restore brought that this keyboard does not do, settingsJson its `settings` step's, from the preview's
  *  platform, layouts where the user's are, buttons the bar's here. */

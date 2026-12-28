@@ -209,6 +209,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：Android 12 及以下选了中文 **界面语言** 时，提示不再是手机的语言；恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 - 鸿蒙、iPhone 的备份恢复到安卓，不再把 26 键、九键改过的键抄到乱序17、笔画上。
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的。
+- 恢复前点 **详情**，用不上的设置写的是设置的名字，不再是 `enter_sends` 这样的代号。
 - 菜单里的「自定义词组」改叫「自定义短语」，安卓工具栏的「隐藏键盘」改叫 **收起键盘**，和别处一样。
 - 开着读屏时，设置列表里的按钮读得出是哪一行的，也能用 **上移**、**下移** 排序（安卓）；注音的声调键读「一声」到「轻声」。
 
@@ -228,6 +229,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **只有鸿蒙**
 
+- **接连恢复两次备份，第二次不再被拒绝**：以前中间没打开过键盘，就说剪贴板读不出、要全部清空，照做会丢掉收藏。现在直接恢复，收藏都在；剪贴板只是正忙时，会说过一会儿再试。
+- 恢复备份后打开过一次键盘，**手动添加的词** 列出来的就是恢复后的，以前第一次点进去还是旧的。
 - **用过蓝牙键盘后把它关掉，屏幕键盘又叫得出来了**：光标旁有键盘图标，点它就回来。
 - **终端应用里打字和安卓一样了**：标点默认半角，打的命令不学，英文不改，好几行的内容不粘贴进去（[说明](docs/faq.md#在终端里)）。
 - **语音说过的话不再留在键盘的内存里**：只在会问「要不要记住」的输入框里暂时留着，离开就清掉；密码、验证码、数字、电话、日期框里不留。
@@ -467,6 +470,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: on Android 12 and older with Chinese as the **App language**, messages are no longer in the phone's language; restoring a backup of 0.7.1 or older names the custom layouts it could not restore.
 - A backup of HarmonyOS or iPhone restored on Android no longer copies the 26 and nine keys' changes to 乱序17 and strokes.
 - **清掉最近** soon after a restore says from what time it cleared.
+- Before a restore, **详情** names the settings this phone has no use for as the settings pages do, not by codes such as `enter_sends`.
 - In the menus 自定义词组 is now 自定义短语, and the Android toolbar's 隐藏键盘 is **收起键盘**, as elsewhere.
 - With a screen reader, buttons in the settings' lists say which row they are for, and **Move up** and **Move down** order the rows (Android); Zhuyin's tone keys are read by name.
 
@@ -486,6 +490,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **HarmonyOS only**
 
+- **A second restore right after the first is no longer refused**: with the keyboard not opened in between, it said the clipboard could not be read and was to be cleared, which lost the favourites of those who did so. Now it restores and keeps them all; a clipboard that is only busy says to try again in a moment.
+- After a restore and one opening of the keyboard, **手动添加的词** lists the restored words; the first look still showed the old ones.
 - **With a Bluetooth keyboard put away after use, the touch keyboard can be called up again**: a keyboard icon is by the cursor; tap it.
 - **Typing in terminals is as on Android**: marks are half-width by default, commands are not learned, English is not corrected, and text of several lines is not pasted in ([more](docs/faq.md#在终端里)).
 - **What you said by voice no longer stays in the keyboard's memory**: it is held for a while only in fields where it may ask to remember a word, and dropped as you leave; nothing is held in password, code, number, phone and date fields.

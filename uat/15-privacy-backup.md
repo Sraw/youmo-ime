@@ -619,3 +619,11 @@
 - **JVM**：`BackupFavoritesTest.a071sZipLeavesThePhonesFoldersAsTheyWere`；Rust `a_restores_folders_join_the_phones`、`put_back_to_080_and_up_again_no_clip_is_lost`。
 - **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
 - **iOS**：BackupTests.testARestoresFoldersJoinThePhones（没有分类的备份）。
+
+### PR-152 [P0] 接连恢复两次，中间不打开键盘，收藏都在，再撤销
+- **前提**：两份备份甲、乙，各有一条不同的剪贴板收藏和自定义短语；一台刚装好的手机，一台用过的、自己也有一条收藏。
+- **操作**：在 **备份与恢复** 里恢复甲，不打开键盘，马上恢复乙，再恢复一次乙；打开键盘看剪贴板的 **收藏**；回来点 **撤销上次恢复**，再看收藏和短语。另做一遍：恢复甲以后马上把 App 划掉，重开再恢复乙；键盘开着（分屏）时恢复。
+- **预期**：每次都写「已恢复」，不说剪贴板读不出，不叫人清空。收藏里甲、乙的和手机上原有的各一条，不重复。撤销只退最后一次：短语等回到最后一次恢复前的样子，剪贴板打开看过的收藏都留着（恢复完没打开过键盘和剪贴板就撤销，最后一次带来的收藏跟着退掉，前几次的还在）；再没有可以撤销的。剪贴板正被别处占着时，写「剪贴板正忙，没等到：什么都没有动。过一会儿再试」，没恢复进去的收藏还在，再试就好。
+- **Rust**：ffi-ohos `the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore`。
+- **鸿蒙**：harness `RestoresHarness/restoresInARowWithNoKeyboardBetween`；设备脚本 PR-152。
+- **iOS**：BackupTests.testRestoresInARowWithNoKeyboardBetween、testAClipboardOnlyBusyIsNotToBeCleared。

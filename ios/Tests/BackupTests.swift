@@ -515,6 +515,59 @@ final class BackupTests: XCTestCase {
         XCTAssertTrue(BackupTexts.failed(RestoreFailure.clipboardUnread).hasPrefix("上次恢复的剪贴板收藏还没放进剪贴板"))
     }
 
+    // the last one's favourites are taken in before this one's go over them
+    // @Uat("PR-152")
+    func testRestoresInARowWithNoKeyboardBetween() throws {
+        let to = try phone("row"), r = try to.restores()
+        for name in ["一", "二"] {
+            let from = try phone("row-\(name)")
+            try favorite("收藏\(name)", on: from)
+            try WordText.phrases.write("mine,1=\(name)\n", in: from.dir)
+            let file = home.appendingPathComponent("\(name).youmobackup")
+            _ = try from.restores().export(to: file)
+            XCTAssertEqual(try r.restore(try r.inspect(file).id), 0)
+            XCTAssertTrue(clips(to).restored(), "not read since")
+        }
+        try r.undo()
+        XCTAssertEqual(try WordText.phrases.read(in: to.dir), "mine,1=一\n")
+        XCTAssertNil(r.undoInfo())
+        try clips(to).takeIn()
+        XCTAssertEqual(try clips(to).favorites().map(\.text), ["收藏一"], "the undone one's went with it, not taken in yet")
+    }
+
+    // its favourites are whole: told to clear it, the user would lose them
+    // @Uat("PR-152")
+    func testAClipboardOnlyBusyIsNotToBeCleared() throws {
+        let file = home.appendingPathComponent("two.youmobackup")
+        let from = try phone("from")
+        _ = try clips(from).newFolder(name: "工作", keep: nil, now: 1)
+        _ = try from.restores().export(to: file)
+        let p = try phone("busy")
+        let r = try p.restores()
+        XCTAssertEqual(try r.restore(try r.inspect(file).id), 0)
+        let dir = p.dir.appendingPathComponent("clipboard")
+        let waiting = dir.appendingPathComponent("favorites-to-merge.json")
+        if !FileManager.default.fileExists(atPath: waiting.path) {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try Data(#"{"v":1,"items":[]}"#.utf8).write(to: waiting)
+        }
+        let lock = open(dir.appendingPathComponent(".lock").path, O_CREAT | O_RDWR, 0o600)
+        XCTAssertEqual(flock(lock, LOCK_EX | LOCK_NB), 0)
+        let read = try r.inspect(file)
+        XCTAssertThrowsError(try r.restore(read.id)) {
+            XCTAssertEqual($0 as? RestoreFailure, .clipboardBusy)
+            XCTAssertFalse(BackupTexts.failed($0).contains("清空"), BackupTexts.failed($0))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: waiting.path))
+        close(lock)
+        XCTAssertEqual(try r.restore(try r.inspect(file).id), 0)
+    }
+
+    func testASettingLeftOutIsToldByItsTitle() {
+        let skip = BackupSkip(kind: .settings, reason: .settingHidden, count: 16, examples: ["enter_sends", "handwriting_open"])
+        XCTAssertEqual(BackupTexts.skipped([skip]), "16 项设置：这个平台没有这一项 (回车键直接发送…)")
+    }
+
     func testTheQuestionSaysWhatGoesWhere() {
         func item(_ kind: BackupKind, _ how: BackupHow) -> BackupRestore { BackupRestore(kind: kind, count: 1, how: how) }
         let skip = [BackupSkip(kind: .favorites, reason: .notOnThisPlatform, count: 1, examples: [])]

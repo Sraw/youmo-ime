@@ -17,11 +17,13 @@ export const KEYBOARD_BUSY = 'KeyboardBusy';
 export const MAIL_WAITS = 'MailWaits';
 export const SETTINGS_UNREAD = 'SettingsUnread';
 export const CLIPBOARD_UNREAD = 'ClipboardUnread';
+export const CLIPBOARD_BUSY = 'ClipboardBusy';
 
 const OWN: Record<string, string> = {
   'KeyboardBusy': '键盘还在用学到的词，没等到它放手：什么都没有动。在任意输入框点出键盘再收起，马上回来再试；还不行就重启手机',
   'MailWaits': '还有加的词、导入、清空或学习备份的恢复、退回没做完：先随便打开一次键盘，再回来。什么都没有动',
   'SettingsUnread': '没能读出设置：什么都没有动。稍后再试',
+  'ClipboardBusy': '剪贴板正忙，没等到：什么都没有动。过一会儿再试',
   'ClipboardUnread': '上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复'
 };
 
@@ -49,7 +51,8 @@ export function confirmText(p: BackupPreview): string {
     `恢复前的样子留 7 天，可以用「撤销上次恢复」换回去。${NEXT_OPEN}继续吗？`;
 }
 
-export function skippedText(skips: BackupSkip[]): string {
+// [titles]: libyoumo_ohos.so's settingTitles, a setting's key being no name for the user
+export function skippedText(skips: BackupSkip[], titles: (keys: string[]) => string[]): string {
   return skips.map((s: BackupSkip) => {
     const kind = nameOfKind(s.kind);
     let line = `${kind}：这个平台没有`;
@@ -78,7 +81,8 @@ export function skippedText(skips: BackupSkip[]): string {
       default:
         break;
     }
-    return s.examples.length === 0 ? line : `${line} (${s.examples.join(', ')}${s.count > s.examples.length ? '…' : ''})`;
+    const names = String(s.kind) === 'Settings' ? titles(s.examples) : s.examples;
+    return names.length === 0 ? line : `${line} (${names.join(', ')}${s.count > names.length ? '…' : ''})`;
   }).join('\n');
 }
 

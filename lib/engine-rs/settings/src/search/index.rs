@@ -101,6 +101,11 @@ fn row(id: &str) -> Option<&'static Row> {
     ROWS.iter().find(|r| r.id == id)
 }
 
+/// What a setting's page calls it, whatever platform has it; None for one with no row.
+pub fn title(key: &str, language: Language) -> Option<&'static str> {
+    row(key).map(|r| word(r.title, language)).filter(|t| !t.is_empty())
+}
+
 /// Every entry of [platform], in its pages' order.
 pub fn entries(platform: &'static Platform, now: &Now) -> Vec<Entry<Place>> {
     let mut index = Index { platform, now, vias: vias(), out: Vec::new() };
@@ -387,6 +392,16 @@ mod tests {
                 let named = ["安卓", "鸿蒙", "Android", "HarmonyOS"].iter().any(|p| said.contains(p));
                 assert!(!named, "{}: {said}", e.id);
             }
+        }
+    }
+
+    // a backup of another's brings its settings' titles
+    #[test]
+    fn no_setting_the_iphone_lacks_names_another_platform() {
+        assert_eq!(title("no_such_key", Language::Chinese), None);
+        for d in schema().iter().filter(|d| d.carried() && !d.platforms.contains(&IOS.id)) {
+            let said = title(d.key, Language::Chinese).unwrap_or_default();
+            assert!(!["安卓", "鸿蒙"].iter().any(|p| said.contains(p)), "{}: {said}", d.key);
         }
     }
 

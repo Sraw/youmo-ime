@@ -6,7 +6,7 @@ use crate::ohos::{Engine, KeyReply, failed};
 use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{AsyncTask, Uint8Array, Utf16String};
 use napi_ohos::{Env, Result, Task};
-use std::io;
+use std::io::{self, ErrorKind};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError, RwLock};
@@ -21,8 +21,17 @@ use youmo_kept::panel::{self, ClipChip, ClipChosen, ClipTarget, GivenPhrases, Ph
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
 use youmo_typist::typist::UserList;
 
+/// The lock not come by, as the pages say it after 没能保存：.
+const BUSY: &str = "正忙，过一会儿再试";
+
 fn told<T>(done: io::Result<T>) -> Result<T> {
-    done.map_err(|e| failed(e.to_string()))
+    done.map_err(|e| failed(if e.kind() == ErrorKind::WouldBlock { BUSY.into() } else { e.to_string() }))
+}
+
+/// Whether a failure here, by its message, is the lock held by another, the files being whole.
+#[napi(catch_unwind)]
+pub fn kept_busy(message: String) -> bool {
+    message == BUSY
 }
 
 /// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where
@@ -460,6 +469,12 @@ impl Clips {
     #[napi(constructor, catch_unwind)]
     pub fn new(dir: String) -> Self {
         Self(clips::Clips::new(&dir))
+    }
+
+    /// A restore's favourites that wait beside the clips put among them, as any read here does.
+    #[napi(catch_unwind)]
+    pub fn take_in(&self) -> Result<()> {
+        told(self.0.take_in())
     }
 
     /// For a backup: 收藏 alone, nothing of 最近.

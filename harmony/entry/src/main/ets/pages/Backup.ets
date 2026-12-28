@@ -3,7 +3,7 @@ import { common } from '@kit.AbilityKit';
 import { zlib } from '@kit.BasicServicesKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BackupPending, BackupUndoInfo } from 'libyoumo_ohos.so';
+import { BackupPending, BackupUndoInfo, settingTitles } from 'libyoumo_ohos.so';
 import { Exported } from '../common/BackupTasks';
 import {
   abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notBackedUpText, notExportedText, skippedText, undoAsk, undoSummary
@@ -294,7 +294,7 @@ struct Backup {
     Column({ space: 12 }) {
       Text(this.details ? '详情' : '从备份恢复').fontSize(20).fontWeight(FontWeight.Medium)
       Scroll() {
-        Text(this.details ? skippedText(read.preview.skip) : confirmText(read.preview)).fontSize(15).id('backup-question')
+        Text(this.details ? skippedText(read.preview.skip, settingTitles) : confirmText(read.preview)).fontSize(15).id('backup-question')
       }
       .constraintSize({ maxHeight: 420 })
       Row({ space: 8 }) {

@@ -4,7 +4,7 @@ import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'li
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { UNSURE } from '../main/ets/common/Files';
 import { nameCommands } from '../main/ets/common/CommandNames';
-import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, tooManyText, undoneText } from '../main/ets/common/BackupTexts';
+import { CLIPBOARD_BUSY, CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, tooManyText, undoneText } from '../main/ets/common/BackupTexts';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
   return { key: key, kind: kind, engine: engine };
@@ -97,7 +97,12 @@ export default function backupTest() {
       const said = confirmText(p);
       expect(said.startsWith('这是安卓手机上的幽默输入法 0.7.2 在 ')).assertTrue();
       expect(said.includes('会换成备份里的：设置、自定义短语。备份里没有、手机上的会清空：常用词、语音写法。与手机上现有的合并：主题。有 5 项这台手机用不上')).assertTrue();
-      expect(skippedText(p.skip)).assertEqual('剪贴板收藏：这个平台没有\n主题：读不出来或不完整，没有恢复 (a, b…)');
+      const none = (_: string[]): string[] => [];
+      expect(skippedText(p.skip, none)).assertEqual('剪贴板收藏：这个平台没有\n主题：读不出来或不完整，没有恢复 (a, b…)');
+      // a setting by its title or not at all
+      const settings = (JSON.parse('{"skip":[{"reason":"SettingHidden","count":3,"examples":["enter_sends","x_y"],"kind":"Settings"}]}') as BackupPreview).skip;
+      expect(skippedText(settings, () => ['回车键直接发送'])).assertEqual('3 项设置：这个平台没有这一项 (回车键直接发送…)');
+      expect(skippedText(settings, none)).assertEqual('3 项设置：这个平台没有这一项');
       expect(lacksText([], false, true).length > 0 && lacksText([], true, true).length === 0).assertTrue();
       expect(lacksText([], true, false)).assertContain('剪贴板收藏没有带上');
       // a setting left out is told; one whose theme is, by the theme alone
@@ -124,6 +129,9 @@ export default function backupTest() {
       expect(failedText(KEYBOARD_BUSY).startsWith('键盘还在用')).assertTrue();
       // its way out told, not the generic one: else only clearing the clipboard ends it
       expect(failedText(CLIPBOARD_UNREAD).startsWith('上次恢复的剪贴板收藏还没放进剪贴板')).assertTrue();
+      // a clipboard only busy is whole: no word of clearing it
+      expect(failedText(CLIPBOARD_BUSY)).assertEqual('剪贴板正忙，没等到：什么都没有动。过一会儿再试');
+      expect(notExportedText(CLIPBOARD_BUSY).includes('清空')).assertFalse();
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
       // the learning's own backup, by where it is imported
       expect(failedText('Learning')).assertContain('到「用户词库」里点「导入词库」');

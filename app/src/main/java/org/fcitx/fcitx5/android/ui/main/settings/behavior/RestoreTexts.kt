@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkip
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupWhy
+import org.fcitx.fcitx5.android.engine.rs.ffi.settingTitles
 import org.fcitx.fcitx5.android.utils.formatDateTime
 import timber.log.Timber
 
@@ -59,7 +60,9 @@ internal object RestoreTexts {
             // the learning is always within reach on Android
             BackupSkipReason.NOT_ON_THIS_PLATFORM, BackupSkipReason.NO_LEARNING_ACCESS -> ctx.getString(R.string.skip_not_on_platform, kind)
         }
-        if (skip.examples.isEmpty()) line else "$line (${skip.examples.joinToString(", ")}${if (skip.count > skip.examples.size) "…" else ""})"
+        // a setting's key is no name for the user
+        val names = if (skip.kind == BackupKind.SETTINGS) settingTitles(skip.examples, english = ctx.resources.configuration.locales[0].language != "zh") else skip.examples
+        if (names.isEmpty()) line else "$line (${names.joinToString(", ")}${if (skip.count > names.size) "…" else ""})"
     }
 
     /** Before the rest: a toast shows two lines. */

@@ -153,8 +153,9 @@ pub struct ImportedPhrases {
     pub over_limit: u32,
 }
 
+/// `Busy`: the lock held by another, the files being whole.
 fn told<T>(done: io::Result<T>) -> Result<T, TypingError> {
-    done.map_err(|e| failed(e.to_string()))
+    done.map_err(|e| if e.kind() == io::ErrorKind::WouldBlock { TypingError::Busy } else { failed(e.to_string()) })
 }
 
 /// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where

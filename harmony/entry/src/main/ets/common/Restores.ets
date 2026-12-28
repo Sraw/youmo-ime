@@ -7,11 +7,11 @@ import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   BackupBuiltIn, BackupCaps, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
-  carriedSettings, Clips, ClipsForBackup, LearningHold, LentFile, restoredUndone, ThemePack
+  carriedSettings, Clips, ClipsForBackup, keptBusy, LearningHold, LentFile, restoredUndone, ThemePack
 } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
-import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
+import { CLIPBOARD_BUSY, CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
 import { BAR_WORKS } from './BarButtons';
 import { tooManyText, undoneText } from './BackupTexts';
 import { keepLayoutGestures } from './LayoutGestures';
@@ -31,6 +31,7 @@ import { holdStore, storeFree } from './StoreCalls';
 import { BUILT_IN } from './ThemeCards';
 import { ThemeTasks } from './ThemeImports';
 import { inTurn } from './Turns';
+import { WORDS_ASKED } from './Words';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -109,9 +110,10 @@ export class Restores {
   // of its imported words, those let go for the keyboard's memory (undefined: not done), till told
   private static dropped: number | undefined = 0;
 
-  constructor(context: common.Context) {
+  // [store]: a test's
+  constructor(context: common.Context, store: SettingsStore = SettingsStore.of(context, Writer.APP)) {
     this.context = context;
-    this.store = SettingsStore.of(context, Writer.APP);
+    this.store = store;
   }
 
   // the last process may have died with a restore committed, or a backup beside its page
@@ -251,6 +253,9 @@ export class Restores {
     try {
       return new Clips(this.path(CLIPBOARD_DIR)).forBackup();
     } catch (e) {
+      if (keptBusy((e as Error).message)) {
+        throw new Error(CLIPBOARD_BUSY);
+      }
       hilog.warn(DOMAIN, TAG, 'favourites not read for a backup: %{public}s', (e as Error).message);
       return undefined;
     }
@@ -327,22 +332,27 @@ export class Restores {
     const extra: BackupStep[] = fs.accessSync(`${this.group}/${RESTORE_DIR}/${owner}/${FAVORITES}`) ?
       [{ src: FAVORITES, root: CLIPBOARD_DIR, rel: FAVORITES_TO_MERGE }] : [];
     return this.change((tasks: BackupTasks) => {
-      // those of a restore before this one taken in first, as a read under the lock does: this one's would go over them.
-      // Thrown, nothing is changed
-      const clipboard = this.path(CLIPBOARD_DIR);
-      if (fs.accessSync(`${clipboard}/${FAVORITES_TO_MERGE}`)) {
-        try {
-          new Clips(clipboard).favorites();
-        } catch (e) {
-          // told by its cause: else every restore fails alike, and only a clear of the clipboard ends it
-          hilog.warn(DOMAIN, TAG, 'favourites to merge not taken in: %{public}s', (e as Error).message);
-          throw new Error(CLIPBOARD_UNREAD);
-        }
-      }
       Restores.brought = undefined;
       Restores.from = from;
       return tasks.commit(owner, this.local(), extra);
-    }).then(() => Restores.inTurn(() => this.merge()));
+    }, () => this.takeIn()).then(() => Restores.inTurn(() => this.merge()));
+  }
+
+  // the favourites of a restore before this one, which this one's would go over. Before the restore holds the clipboard's
+  // lock, which this takes itself. Thrown, nothing is changed
+  private takeIn(): void {
+    const clipboard = this.path(CLIPBOARD_DIR);
+    if (!fs.accessSync(`${clipboard}/${FAVORITES_TO_MERGE}`)) {
+      return;
+    }
+    try {
+      new Clips(clipboard).takeIn();
+    } catch (e) {
+      const why = (e as Error).message;
+      hilog.warn(DOMAIN, TAG, 'favourites to merge not taken in: %{public}s', why);
+      // told by its cause: else every restore fails alike, and only a clear of the clipboard ends it
+      throw new Error(keptBusy(why) ? CLIPBOARD_BUSY : CLIPBOARD_UNREAD);
+    }
   }
 
   // the restored learning merged here, as the engine opens: one that fails waits for the keyboard's, and is looked at
@@ -400,10 +410,11 @@ export class Restores {
     }));
   }
 
-  private change(commit: (tasks: BackupTasks) => Promise<BackupPending>): Promise<void> {
+  private change(commit: (tasks: BackupTasks) => Promise<BackupPending>, before: () => void = () => {}): Promise<void> {
     return Restores.inTurn(async () => {
       await this.settled();
       await this.refuseWhilePending();
+      before();
       await this.committing(commit);
     });
   }
@@ -452,9 +463,10 @@ export class Restores {
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base after a restore: %{public}s', e.message));
   }
 
-  // the files may be others now
+  // the files may be others now, and the learning: its lists are asked of the keyboard, else a page of them opened after its next
+  // field has those of before
   private over(): Promise<void> {
-    return this.store.reread([[RESTORING, committed(this.group)]]).then(() => keepLayoutGestures(this.store));
+    return this.store.reread([[RESTORING, committed(this.group)], [WORDS_ASKED, `${Date.now()}`]]).then(() => keepLayoutGestures(this.store));
   }
 
   // at the app's start, and before anything else is done: what was committed is gone on with

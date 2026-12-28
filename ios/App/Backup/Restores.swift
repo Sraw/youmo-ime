@@ -12,6 +12,8 @@ enum RestoreFailure: Error {
     case noPack
     /// an earlier restore's favourites wait to go into a clipboard that does not read
     case clipboardUnread
+    /// the clipboard's lock was not come by, the clipboard being whole
+    case clipboardBusy
 }
 
 /// The app's side of 备份与恢复, as Android's PhoneBackup and Restores: what is here is told to youmo-backup, which makes
@@ -181,7 +183,7 @@ final class Restores {
             return try Data(contentsOf: words)
         }
         let local = local()
-        let favorites = self.favorites()
+        let favorites = try self.favorites()
         let build = Self.build(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
         let own = BackupOwn(build: build, package: nil, created: Int64(now.timeIntervalSince1970 * 1000), settingsJson: local.settingsJson,
                             inputMethodsJson: local.inputMethodsJson, favorites: favorites?.all ?? [], clipFolders: favorites?.folders ?? [], customThemes: [], android: [])
@@ -189,14 +191,21 @@ final class Restores {
                         favorites: favorites != nil)
     }
 
+    /// The lock's, or the system's no to being kept from suspension with it.
+    private static func busy(_ e: Error) -> Bool {
+        if case TypingError.Busy = e { return true }
+        return (e as? CocoaError)?.code == .fileLocking
+    }
+
     /// nil where they do not read, which is not none.
-    private func favorites() -> (all: [BackupFavorite], folders: [String])? {
+    private func favorites() throws -> (all: [BackupFavorite], folders: [String])? {
         do {
             // a read here takes no restore's in: they would be in no backup made before the clipboard next changes
             if clips.restored() { try ClipStore.change { try clips.takeIn() } }
             let kept = try clips.forBackup()
             return (kept.all.map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive, folder: $0.folder) }, kept.folders)
         } catch {
+            if Self.busy(error) { throw RestoreFailure.clipboardBusy }
             log("favourites not read for a backup", error)
             return nil
         }
@@ -258,7 +267,9 @@ final class Restores {
             // those of a restore before this one are taken in first; told by its cause where they cannot be, else every
             // restore fails alike and only a clear of the clipboard ends it
             if clips.restored() {
-                do { try ClipStore.change { try clips.takeIn() } } catch { throw RestoreFailure.clipboardUnread }
+                do { try ClipStore.change { try clips.takeIn() } } catch {
+                    throw Self.busy(error) ? RestoreFailure.clipboardBusy : .clipboardUnread
+                }
             }
             (brought, self.from) = (nil, from)
             try committing {

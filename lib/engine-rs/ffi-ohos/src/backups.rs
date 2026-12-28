@@ -133,6 +133,12 @@ impl Backups {
     }
 }
 
+/// `door::setting_titles`, in Chinese as this app is.
+#[napi(catch_unwind)]
+pub fn setting_titles(keys: Vec<String>) -> Vec<String> {
+    crate::backup::setting_titles(&keys, false)
+}
+
 /// `youmo_backup::Undone`: a command's or a button's key each, or `space:` and the long press's value; `works_on` whose
 /// keyboard does them, a preview's platform.
 #[napi(object)]

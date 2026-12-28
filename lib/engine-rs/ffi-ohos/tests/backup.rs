@@ -347,7 +347,15 @@ fn the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore()
     finish(&door, undone, now);
     assert_eq!(favorites(), ["收藏"]);
 
+    // undone before anything read them, they go with it: those of the restore before were taken in
     clips.clear(1).unwrap();
+    let pending = commit("unread");
+    let now = finish(&door, pending, before.clone());
+    assert!(clips.restored());
+    let undone = door.undo("undo-unread", now.clone()).unwrap();
+    finish(&door, undone, now);
+    assert!(!clips.restored() && favorites().is_empty());
+
     let pending = commit("b");
     assert_eq!(favorites(), ["收藏"]);
     // its settings could not be written, time and again: given up at another start

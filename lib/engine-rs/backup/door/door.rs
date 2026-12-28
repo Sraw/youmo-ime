@@ -665,6 +665,13 @@ impl Door {
     }
 }
 
+/// What the settings' pages call [keys], a skip's examples; one with no row there has none.
+pub fn setting_titles(keys: &[String], english: bool) -> Vec<String> {
+    use youmo_settings::search::{index::title, words::Language};
+    let language = if english { Language::English } else { Language::Chinese };
+    keys.iter().filter_map(|k| title(k, language)).map(Into::into).collect()
+}
+
 #[cfg(test)]
 #[test]
 fn a_panic_is_a_failure() {
