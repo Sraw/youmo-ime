@@ -17,7 +17,7 @@ import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { VoiceLost } from './VoiceLost';
 import { heatNow, powerModeNow, VoiceHeat } from './VoiceHeat';
-import { VoiceStopped } from './VoiceStopped';
+import { VoiceQuiet, VoiceStopped } from './VoiceStopped';
 import { VoiceWait } from './VoiceWait';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
@@ -117,6 +117,7 @@ class VoiceInput implements BoardVoice {
   private lost: VoiceLost = new VoiceLost();
   private wait: VoiceWait = new VoiceWait();
   private stopped: VoiceStopped = new VoiceStopped();
+  private quiet: VoiceQuiet = new VoiceQuiet();
   private readonly heat: VoiceHeat = new VoiceHeat();
   private desk: SpeedDesk = new SpeedDesk();
 
@@ -155,6 +156,7 @@ class VoiceInput implements BoardVoice {
     }
     if (act === 2) {
       voice.goesOn();
+      this.quiet.began(() => this.wentQuiet());
     } else if (act === 3 || act === 4) {
       KeyFeedback.buzz(this.held.zone(VOICE_SHOWN, act === 3));
     } else if (act === 8) {
@@ -198,8 +200,15 @@ class VoiceInput implements BoardVoice {
     }
   }
 
+  private wentQuiet(): void {
+    this.stopping('停下');
+    this.voice?.press('quiet');
+    this.board?.stopped();
+  }
+
   // the talk on stops listening: from here what follows is counted
   private stopping(by: TalkEnd): void {
+    this.quiet.over();
     if (this.beganAt > 0 && this.stoppedAt === 0) {
       this.stoppedAt = Date.now();
       this.endedBy = by;
@@ -555,6 +564,11 @@ class VoiceInput implements BoardVoice {
     this.voice = voice;
     this.board = board;
     this.stopped.over();
+    this.quiet.over();
+    // a finger's is the finger's to end; the board's is one till it goes on without
+    if (hold === 0 && board === undefined) {
+      this.quiet.began(() => this.wentQuiet());
+    }
     this.heat.watch((level: number, mode: number) => voice.heat(level, mode));
     // in first: the preview's own cursor ends what is typed
     if (Typing.composing()) {
@@ -739,6 +753,7 @@ class VoiceInput implements BoardVoice {
   // the layer gone and the microphone closed, [said] on the notice bar; of what a hidden keyboard cannot say only the
   // field left is kept for the next
   private ended(said: string): void {
+    this.quiet.over();
     this.heat.close();
     this.closeMicrophone();
     if (this.wait.over()) {
@@ -808,6 +823,7 @@ class VoiceInput implements BoardVoice {
         KeyFeedback.buzz(true);
       }
     } else if (t.kind === 'show') {
+      this.quiet.heard();
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {
       this.held.level(VOICE_SHOWN, t.level);
@@ -824,7 +840,7 @@ class VoiceInput implements BoardVoice {
     } else if (t.kind === 'untyped') {
       this.lost.untyped(t.text, (text: string, shown: string) => Typing.voice.rest(text, shown));
     } else if (t.kind === 'stopMic') {
-      // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
+      // the talk's own stop: a call, a recognizing that cannot keep up
       this.stopping('停下');
       this.closeMicrophone();
       this.board?.stopped();

@@ -824,7 +824,7 @@ impl Voice {
         self.note.clone()
     }
 
-    /// What ended or stopped the talk: mic, mask, outside, hidden, inputEnded, interrupted; for a held one lift (the
+    /// What ended or stopped the talk: mic, mask, outside, hidden, inputEnded, interrupted, quiet; for a held one lift (the
     /// finger up) or again (a press after it).
     #[napi(catch_unwind)]
     pub fn press(&mut self, press: String) {
@@ -835,6 +835,7 @@ impl Voice {
             "hidden" => Press::Hidden,
             "inputEnded" => Press::InputEnded,
             "interrupted" => Press::Interrupted,
+            "quiet" => Press::Quiet,
             "lift" => Press::Lift,
             "dropped" => Press::Dropped,
             "again" => Press::Again,

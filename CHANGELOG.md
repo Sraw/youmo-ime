@@ -219,7 +219,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - **语音：模型还在加载时连说两句，第二句不再丢**。
 - 语音：两段话接起来的地方不再连着打出两个标点（「，。」「？？」）。
-- 语音：识别跟不上时，松手后麦克风也很快关掉（安卓两秒多，鸿蒙一秒）；取消、来电话、离开输入框时马上关。识别卡住回不来时，约 15 秒后把听到的上屏并结束，不再一直停在「识别中…」。
+- 语音：识别跟不上时，松手后麦克风也很快关掉（安卓两秒多，鸿蒙一秒）；取消、来电话、离开输入框时马上关。识别卡住回不来时，约 15 秒后把听到的上屏并结束，不再一直停在「识别中…」；点麦克风说着话时就卡住的，一分钟没有新的字也会停，麦克风不再一直开着。
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
@@ -486,7 +486,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
 - Voice: two marks no longer stand side by side (「，。」, 「？？」) where two stretches join.
-- Voice: the microphone closes soon after the lift even when recognition is behind (some two seconds on Android, one on HarmonyOS), and at once on a cancel, a call or the field left. When recognition hangs for good, what was heard is typed and the talk ends after some 15 seconds, no longer staying at 「识别中…」.
+- Voice: the microphone closes soon after the lift even when recognition is behind (some two seconds on Android, one on HarmonyOS), and at once on a cancel, a call or the field left. When recognition hangs for good, what was heard is typed and the talk ends after some 15 seconds, no longer staying at 「识别中…」; hung while you are still talking after a tap, it stops once a minute brings no new words, and the microphone no longer stays open.
 - With the phone hot or saving power (Android), or recognition slowed mid-talk (Android, HarmonyOS), the enhanced voice tapped to end right after the last words lost all said since the last pause, a short sentence whole, and said nothing was heard; it is now recognized first, then typed. The field left before any of it is typed, you are told it was not.
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).

@@ -3371,7 +3371,8 @@ resets it and ends the engine's window.
   in turn, and an abort reaches the call under way only if it is the talk's own. A call that hangs there keeps the next talk's
   waiting, which ends with 语音识别出错 if it does not come back in time. The hung talk stays counted as the models' user, so
   they are freed only after it comes back; till then a voice pack newly imported is not loaded.
-  HarmonyOS (`VoiceStopped.ets`): the microphone 1 s after the stop, at once on an interruption or the field left; then
+  HarmonyOS (`VoiceStopped.ets`): a tapped talk's minute with nothing new heard is counted by the keyboard (`VoiceQuiet`), as on Android, not by
+  the talk's thread, which may hang while it listens. After any stop: the microphone 1 s after it, at once on an interruption or the field left; then
   a look each second at `Voice.beats()`, which goes up as the talk's thread gets on, `HUNG_LOOKS` (15) in a row the same
   give it up (`Voice.ets` `giveUp`: the preview typed, 最后几个字可能没识别完, or 语音识别出错; the floating voice
   keyboard's waiting keys are done after it). Its next talk waits for the models' room, 2 minutes at most.

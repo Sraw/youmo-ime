@@ -41,3 +41,35 @@ export class VoiceStopped {
     this.timer = -1;
   }
 }
+
+// Android's VoiceTap.QUIET_MS
+export const QUIET_MS = 60000;
+
+/** A forgotten talk does not listen on for good: counted here, as its own thread may hang in a model's call while it
+ *  listens. */
+export class VoiceQuiet {
+  // -1 for none
+  private timer: number = -1;
+  private stops: () => void = () => {};
+
+  /** The talk goes on with no finger on it: [stops] it [QUIET_MS] after the last text. */
+  began(stops: () => void): void {
+    this.stops = stops;
+    Clock.stop(this.timer);
+    this.timer = Clock.later(() => {
+      this.timer = -1;
+      stops();
+    }, QUIET_MS);
+  }
+
+  heard(): void {
+    if (this.timer >= 0) {
+      this.began(this.stops);
+    }
+  }
+
+  over(): void {
+    Clock.stop(this.timer);
+    this.timer = -1;
+  }
+}
