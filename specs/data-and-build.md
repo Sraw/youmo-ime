@@ -226,7 +226,9 @@ they stay: a pack carries no code.
 - **Format.** A `.youmopack` is a zip, every entry STORED: `manifest.json` first (`PackManifest`: pack,
   version, format, signing key's name, each file's path, size, SHA-256), `manifest.sig` (64 bytes,
   Ed25519 over the manifest's bytes) second, then the files. The build writes the same bytes from the
-  same inputs (entry order and times fixed) and a `.json` listing beside each pack.
+  same inputs (entry order and times fixed) and a `.json` listing beside each pack. A release's text and basic voice packs have the
+  same entries DEFLATED (`AssetPacksPlugin.smaller`, a quarter smaller): every app's import since 0.6.0 takes them, and writes them out STORED. A pack that an
+  app carries (HarmonyOS, iPhone, Google Play) stays STORED.
 - **Versions apart from the app** (`app/packs.properties`): a pack's `version` is raised when its content
   changes (`releaseBundles` fails a changed pack under the same version), `format` when the code can no
   longer read the older data, and the app's `minVersion` when it needs data only a newer pack has. The

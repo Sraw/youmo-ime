@@ -43,7 +43,9 @@ import java.time.LocalDateTime
 import java.util.Base64
 import java.util.Properties
 import java.util.zip.CRC32
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /** The resource packs: signed reproducible `.youmopack` zips and the release's APK bundles; without `youmo.packKey` only [TEST_KEY_BUILDS] build. */
@@ -176,6 +178,26 @@ class AssetPacksPlugin : Plugin<Project> {
         fun storedFile(zip: ZipOutputStream, name: String, file: File, crc: Long) =
             stored(zip, name, file.length(), crc) { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } }
 
+        /** The packs a release has [smaller]: the enhanced voice pack would lose a twentieth, not worth a new file for the same version. */
+        private val SMALLER = setOf("text", "voice")
+
+        /**
+         * [pack] with its files compressed, for a download: the app's import (since 0.6.0) takes it and keeps the files as they
+         * were. Not for a pack an app carries, which is mapped in place.
+         */
+        fun smaller(pack: File, out: File) {
+            ZipInputStream(pack.inputStream().buffered(1 shl 16)).use { from ->
+                ZipOutputStream(out.outputStream().buffered(1 shl 16)).use { to ->
+                    to.setLevel(Deflater.BEST_COMPRESSION)
+                    generateSequence { from.nextEntry }.forEach { e ->
+                        to.putNextEntry(ZipEntry(e.name).apply { timeLocal = ZIP_TIME })
+                        from.copyTo(to, 1 shl 16)
+                        to.closeEntry()
+                    }
+                }
+            }
+        }
+
         fun sums(file: File): Pair<Long, String> {
             val crc = CRC32()
             val sha = MessageDigest.getInstance("SHA-256")
@@ -271,10 +293,12 @@ class AssetPacksPlugin : Plugin<Project> {
             out.deleteRecursively()
             out.mkdirs()
             apk.copyTo(out.resolve("youmo-$version.apk"))
-            (packs.map { it.file } + made).forEach { it.copyTo(out.resolve(it.name)) }
+            made.forEach { it.copyTo(out.resolve(it.name)) }
             val lines = packs.zip(changed) { p, c ->
+                val file = out.resolve(p.file.name)
+                if (p.id in SMALLER) smaller(p.file, file) else p.file.copyTo(file)
                 "  {\"pack\": ${jsonString(p.id)}, \"version\": ${p.version}, \"format\": ${p.format}, \"file\": ${jsonString(p.file.name)}, " +
-                    "\"size\": ${p.file.length()}, \"sha256\": \"${p.sha256}\", \"contentSha256\": \"${p.contentSha256}\", \"changed\": $c}"
+                    "\"size\": ${file.length()}, \"sha256\": \"${sums(file).second}\", \"contentSha256\": \"${p.contentSha256}\", \"changed\": $c}"
             }
             out.resolve("release-packs.json").writeText("{\"app\": ${jsonString(version)}, \"packs\": [\n${lines.joinToString(",\n")}\n]}\n")
         }
