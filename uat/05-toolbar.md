@@ -1030,6 +1030,12 @@
 - **预期**：卡片上面一行「全部 号码 链接 地址」，**全部** 选中。号码里是第一、三条，链接里是第二条，地址里是第三条，次序不变，那一行不动，只换选中的。粘贴的是第三条整条。再打开时回到 **全部**，四条都在。读屏念「筛选：号码」和已选中。
 - **JVM**：`ClipboardKindsUatTest.eachKindShowsItsEntriesAndPastesThemWhole`；鸿蒙 harness `PanelsHarness/theClipboardFiltersByKind`；iOS harness `PanelsHarnessTests.testClipKinds`。
 
+### TB-489 [P1] [共用] 密钥、颜色、文件名不算号码，和它们写在一起的号码照算
+- **前提**：B0；依次复制 `#000000`、`IMG_20240506_123456.jpg`、一段字母数字混在一起的长串（如 `Ncef8CHRLzvdfzIjlCaleHah9i84D4cVegnI`）、`订单 #123456`、`#1F2937 13800000001`。
+- **操作**：打开剪贴板面板，点 **号码**。
+- **预期**：只有后两条；**全部** 里五条都在。
+- **JVM**：Rust 的 `what_is_made_for_machines_is_no_number`。
+
 ### TB-431 [P1] 剪贴板没有哪类内容就没有哪个按钮，最后一条没了回到「全部」
 - **前提**：B0；只复制过 `明天见`。
 - **操作**：打开剪贴板面板；开着时再复制 `https://example.com/a`；点 **链接**；长按那条选 **收藏**，再长按选 **删除**；点 **收藏** 标签。
