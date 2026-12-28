@@ -13,7 +13,6 @@ import android.view.inputmethod.EditorInfo
 import android.widget.CheckedTextView
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -33,6 +32,7 @@ import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -351,7 +351,7 @@ class ClipboardSearchUatTest {
         h.start()
         readings()
         h.copied("公园")
-        runBlocking {
+        onClipboard {
             for (name in listOf("上班", "在家")) ClipboardManager.newFolder(name)
             ClipboardManager.favoriteTo(ClipboardManager.lastEntry!!.id, "上班")
         }
@@ -366,7 +366,7 @@ class ClipboardSearchUatTest {
         val ticked = h.menuPopup()!!.listView!!.let { list -> (0 until list.childCount).map { list.getChildAt(it) }.filter { it is CheckedTextView && it.isChecked }.map { (it as TextView).text.toString() } }
         h.menuPick("在家")
         said(s(R.string.clipboard_moved_to).format("在家"))
-        val shelf = runBlocking { ClipboardManager.shelf() }
+        val shelf = onClipboard { ClipboardManager.shelf() }
         assertEquals(listOf(R.string.clipboard_unfavorite, R.string.clipboard_move_to).map(::s), first.take(2).map { it.removeSuffix(" ▸") })
         assertEquals(listOf("上班"), ticked)
         assertEquals(listOf("在家"), shelf.of.values.toList())
@@ -481,7 +481,7 @@ class ClipboardSearchUatTest {
         found("both", listOf("公园", "公司"))
         h.copied("今天")
         h.copied("天气")
-        h.waitFor("cleaned up") { runBlocking { ClipboardManager.entries(false) }.none { it.text in results() } }
+        h.waitFor("cleaned up") { onClipboard { ClipboardManager.entries(false) }.none { it.text in results() } }
         // the cards behind move as 最近 reads the copies: that still to come, it ran the clock past a notice of a second
         h.waitFor("the copies listed") { h.entry("天气") != null }
         h.idle()

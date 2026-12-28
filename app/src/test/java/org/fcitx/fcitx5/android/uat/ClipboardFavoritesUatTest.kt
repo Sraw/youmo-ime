@@ -21,12 +21,12 @@ import androidx.paging.PagingSource
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.menuTitles
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
@@ -119,7 +119,7 @@ class ClipboardFavoritesUatTest {
 
     private fun back() = h.tap(h.described(s(R.string.back_to_keyboard)))
 
-    private fun texts(favorites: Boolean) = runBlocking {
+    private fun texts(favorites: Boolean) = onClipboard {
         ClipboardManager.coroutineContext.job.children.forEach { it.join() }
         val source = if (favorites) ClipboardManager.favoriteEntries() else ClipboardManager.recentEntries()
         (source.load(PagingSource.LoadParams.Refresh(null, 50, false)) as PagingSource.LoadResult.Page).data.map { it.text }
@@ -479,7 +479,7 @@ class ClipboardFavoritesUatTest {
 
     private fun favouritedAsAnUpgradesPin(text: String) {
         h.copied(text)
-        runBlocking {
+        onClipboard {
             ClipboardManager.coroutineContext.job.children.forEach { it.join() }
             ClipboardManager.favorite(ClipboardManager.lastEntry!!.id)
         }
@@ -526,7 +526,7 @@ class ClipboardFavoritesUatTest {
     fun anUpgradesPinsAreSaidMovedOnceCountedNotBefore() {
         h.start()
         favouritedAsAnUpgradesPin("钉")
-        runBlocking { ClipboardManager.closeDatabase() }
+        onClipboard { ClipboardManager.closeDatabase() }
         // Room's answers held across a start, as its open's count is out
         val held = ConcurrentLinkedQueue<Runnable>()
         ArchTaskExecutor.getInstance().setDelegate(object : DefaultTaskExecutor() {
@@ -541,7 +541,7 @@ class ClipboardFavoritesUatTest {
             ArchTaskExecutor.getInstance().setDelegate(null)
             generateSequence { held.poll() }.forEach(ArchTaskExecutor.getIOThreadExecutor()::execute)
         }
-        runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
         back()
         val counted = opensSayingPinsMoved()
         assertRows(

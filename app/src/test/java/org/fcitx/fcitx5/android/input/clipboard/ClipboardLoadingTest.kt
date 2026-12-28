@@ -10,12 +10,12 @@ import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.arch.core.executor.DefaultTaskExecutor
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -61,7 +61,7 @@ class ClipboardLoadingTest {
     @Test
     fun theEmptyHistorysHintStaysWhileItsListLoads() {
         h.start()
-        runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
         ArchTaskExecutor.getInstance().setDelegate(holding)
         h.clipboard()
         assertFalse("no query let through", held.isEmpty())
@@ -76,7 +76,7 @@ class ClipboardLoadingTest {
     fun withALimitOfNoneTheEmptyHistorySaysNothingIsKept() {
         prefs.set(AppPrefs.getInstance().clipboard.clipboardHistoryLimit, 0)
         h.start()
-        runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
         h.clipboard()
         assertTrue(h.texts(h.inputView).any { it == h.service.getString(R.string.recent_empty_limit_zero) })
     }

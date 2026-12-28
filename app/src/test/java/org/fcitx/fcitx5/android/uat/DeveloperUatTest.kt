@@ -11,7 +11,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import androidx.preference.TwoStatePreference
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -19,6 +18,7 @@ import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.until
@@ -126,7 +126,7 @@ class DeveloperUatTest {
     fun clearingTheClipboardDatabaseTakesTheFavouritesToo() {
         ClipboardManager.resetDuplicateCheck()
         appContext.clipboardManager.setPrimaryClip(ClipData.newPlainText(null, "公园"))
-        runBlocking {
+        onClipboard {
             ClipboardManager.coroutineContext.job.children.forEach { it.join() }
             ClipboardManager.favorite(ClipboardManager.lastEntry!!.id)
         }
@@ -148,13 +148,13 @@ class DeveloperUatTest {
                 assertEquals(st.s(R.string.clear_clp_db_confirm), question())
                 dismiss()
             }
-            runBlocking { ClipboardManager.newFolder("工作") }
+            onClipboard { ClipboardManager.newFolder("工作") }
             val dialog = asked()
             assertEquals("the folders go too", st.s(R.string.clear_clp_db_confirm_folders), dialog.question())
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             until("cleared", { ClipboardManager.recentCount to ClipboardManager.favoriteCount }) {
                 st.idle()
-                ClipboardManager.recentCount == 0 && ClipboardManager.favoriteCount == 0 && runBlocking { ClipboardManager.shelf().folders.isEmpty() }
+                ClipboardManager.recentCount == 0 && ClipboardManager.favoriteCount == 0 && onClipboard { ClipboardManager.shelf().folders.isEmpty() }
             }
         }
     }

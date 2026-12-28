@@ -331,6 +331,10 @@ export class KeyboardHarness {
     return present(this.app?.foundPath('engine'), 'the engine directory');
   }
 
+  clipboardDir(): string {
+    return present(this.app?.foundPath('clipboard'), 'the clipboard directory');
+  }
+
   /** [field] focused, as ClientCases measured IME Kit telling it. */
   switchField(field: FakeField, asks: boolean = true): void {
     this.field = field;

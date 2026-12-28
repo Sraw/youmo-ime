@@ -1064,14 +1064,19 @@ fun framesInTime(act: () -> Unit) {
 }
 
 /**
- * What [idle] threw first, if it did. A write under way holds the clipboard's lock till the main thread takes it on:
- * blocked here, neither would ever end.
+ * [act] on the clipboard's store, the main thread going on meanwhile. A write under way holds the store's lock till the
+ * main thread takes it on: in a runBlocking there, neither would ever end.
  */
+fun <T> onClipboard(idle: () -> Unit = { shadowOf(Looper.getMainLooper()).idle() }, act: suspend CoroutineScope.() -> T): T {
+    val done = CoroutineScope(Dispatchers.Default).async(block = act)
+    until("the clipboard's store done", step = idle) { done.isCompleted }
+    return runBlocking { done.await() }
+}
+
+/** What [idle] threw first, if it did. */
 private fun clearClipboard(idle: () -> Unit): Throwable? {
     var failed: Throwable? = null
-    val cleared = CoroutineScope(Dispatchers.Default).async { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
-    until("the clipboard cleared", step = { runCatching(idle).onFailure { failed = failed ?: it } }) { cleared.isCompleted }
-    runBlocking { cleared.await() }
+    onClipboard({ runCatching(idle).onFailure { failed = failed ?: it } }) { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
     return failed
 }
 

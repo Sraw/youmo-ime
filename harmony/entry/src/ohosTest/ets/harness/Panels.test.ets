@@ -447,7 +447,7 @@ export default function panelsHarnessTest() {
     // @Uat("PR-152")
     it('aClipboardBusyOrUnwrittenIsNotToBeCleared', 0, async () => harnessCase('PanelsHarness/aClipboardBusyOrUnwrittenIsNotToBeCleared', async () => {
       const h = await openWith([], ['明天见']);
-      const dir = `${h.engineDir()}/../clipboard`;
+      const dir = h.clipboardDir();
       const told = (): string => {
         Typing.shown.said = '';
         CLIPBOARD.open();
@@ -459,7 +459,15 @@ export default function panelsHarnessTest() {
         fileIo.closeSync(f);
       };
       const lock = fileIo.openSync(`${dir}/.lock`, fileIo.OpenMode.READ_WRITE);
-      lock.tryLock(true);
+      // a panel's reading on another thread may still have it
+      await h.until(() => {
+        try {
+          lock.tryLock(true);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }, 5000);
       const busy = told();
       fileIo.closeSync(lock);
       // a restore's wait, and cannot be written in (a disk cannot be full here: youmo-kept's tests)

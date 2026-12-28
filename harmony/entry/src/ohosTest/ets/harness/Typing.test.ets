@@ -2065,9 +2065,11 @@ export default function typingHarnessTest() {
             const x = Math.round((panel[0] + panel[2]) / 2);
             let swipes = 0;
             for (const key of shown) {
-              while (!inside(key) && swipes < 6) {
+              while (!inside(key) && swipes < 10) {
                 swipes++;
-                await driver.swipe(x, Math.round(panel[3] - 20), x, Math.round(panel[1] + 20), 600);
+                // a fling may run past a row: back for it, as a hand goes
+                const back = middle(key)[1] < panel[1];
+                await driver.swipe(x, Math.round(back ? panel[1] + 20 : panel[3] - 20), x, Math.round(back ? panel[3] - 20 : panel[1] + 20), 600);
                 await driver.delayMs(700);
               }
               if (!inside(key) || TOOLBAR.pressing.length > 0) {

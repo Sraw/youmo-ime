@@ -20,7 +20,6 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -39,6 +38,7 @@ import org.fcitx.fcitx5.android.input.floating.FloatingHandle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.input.menuTitles
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.ui.main.ClipFolderActivity
 import org.fcitx.fcitx5.android.until
 import org.junit.After
@@ -119,9 +119,9 @@ class ClipFoldersUatTest {
         h.relayout()
     }
 
-    private fun made(vararg names: String) = runBlocking { names.forEach { ClipboardManager.newFolder(it) } }
+    private fun made(vararg names: String) = onClipboard { names.forEach { ClipboardManager.newFolder(it) } }
 
-    private fun filed() = runBlocking {
+    private fun filed() = onClipboard {
         ClipboardManager.coroutineContext.job.children.forEach { it.join() }
         ClipboardManager.shelf().of.let { of -> ClipboardManager.entries(true).associate { it.text to of[it.id].orEmpty() } }
     }
@@ -294,7 +294,7 @@ class ClipFoldersUatTest {
         h.capture("ClipFoldersUatTest/folders_alone")
         assertEquals("as the first favourite comes", all to plus, kept)
         assertEquals("as the last one goes", all to plus, h.box(chip("全部")) to h.box(chip("＋")))
-        runBlocking { ClipboardManager.nukeTable() }
+        onClipboard { ClipboardManager.nukeTable() }
         waitForRow("全部", "＋")
     }
 
@@ -306,7 +306,7 @@ class ClipFoldersUatTest {
         tab(R.string.clipboard_favorites)
         waitForRow("全部", "工作", "家", "号码", "链接", "＋")
         waitForCards(TOMORROW, LINK, PHONE)
-        val order = runBlocking { ClipboardManager.entries(true).map { it.text } }
+        val order = onClipboard { ClipboardManager.entries(true).map { it.text } }
         val targets = second(TOMORROW, R.string.clipboard_move_to)
         val ticked = ticked()
         shot("move_menu")
@@ -337,7 +337,7 @@ class ClipFoldersUatTest {
         assertRows(
             "未分类 first" to { assertEquals(listOf("未分类", "工作", "家", "新建分类"), targets) },
             "where it is ticked" to { assertEquals(listOf("工作"), ticked) },
-            "none moved among them, none more" to { assertEquals(order, runBlocking { ClipboardManager.entries(true).map { it.text } }) },
+            "none moved among them, none more" to { assertEquals(order, onClipboard { ClipboardManager.entries(true).map { it.text } }) },
         )
     }
 
@@ -355,7 +355,7 @@ class ClipFoldersUatTest {
         h.copied(TOMORROW)
         h.clipboard(TOMORROW)
         second(TOMORROW, R.string.clipboard_favorite_to)
-        runBlocking { ClipboardManager.deleteFolder("工作") }
+        onClipboard { ClipboardManager.deleteFolder("工作") }
         h.menuPick("工作")
         said("没有这个分类了")
         assertEquals(emptyMap<String, String>(), filed())
@@ -414,7 +414,7 @@ class ClipFoldersUatTest {
         waitForRow("全部", "一", "三", "链接", "＋")
         into(LINK, R.string.clipboard_move_to, "一")
         waitForFiled(TOMORROW to "", LINK to "一")
-        runBlocking { ClipboardManager.nukeTable() }
+        onClipboard { ClipboardManager.nukeTable() }
         waitForRow("全部", "＋")
         assertRows(
             "the first goes no further left" to { assertEquals(listOf("改名", "右移", "删除分类"), menus[0]) },
@@ -436,12 +436,12 @@ class ClipFoldersUatTest {
         waitForRow("全部", "一", "二", "三", "＋")
         fun pick(name: String, action: String, meanwhile: suspend () -> Unit) {
             long(chip(name))
-            runBlocking { meanwhile() }
+            onClipboard { meanwhile() }
             h.menuPick(action)
         }
         pick("二", "右移") { ClipboardManager.moveFolder("二", 1) }
         waitForRow("全部", "一", "三", "二", "＋")
-        runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
         h.idle()
         assertNull("at the end already", h.notice())
         pick("二", "左移") { ClipboardManager.deleteFolder("二") }
@@ -460,10 +460,10 @@ class ClipFoldersUatTest {
         store.execSQL("DROP TRIGGER full")
         pick("四", "删除分类") {}
         said("已删除分类「四」，内容还在收藏里")
-        runBlocking { ClipboardManager.nukeTable() }
+        onClipboard { ClipboardManager.nukeTable() }
         undo()
         said("已经撤销不了了")
-        assertEquals(emptyList<String>(), runBlocking { ClipboardManager.shelf().folders })
+        assertEquals(emptyList<String>(), onClipboard { ClipboardManager.shelf().folders })
     }
 
     @Test
@@ -521,7 +521,7 @@ class ClipFoldersUatTest {
         h.start()
         made(*many.toTypedArray())
         for (text in listOf(TOMORROW, LINK, PHONE)) h.copied(text)
-        runBlocking { ClipboardManager.entries(false).forEach { ClipboardManager.favoriteTo(it.id, many.last()) } }
+        onClipboard { ClipboardManager.entries(false).forEach { ClipboardManager.favoriteTo(it.id, many.last()) } }
         h.clipboard(PHONE)
         tab(R.string.clipboard_favorites)
         h.waitFor("the row with everything") { h.relayout(); row().size == many.size + 4 }
@@ -681,7 +681,7 @@ class ClipFoldersUatTest {
         val gone = Intent(h.service, ClipFolderActivity::class.java).putExtra(ClipFolderActivity.KEEP, Int.MAX_VALUE)
         assertEquals(listOf(null), named(gone, "工作"))
         assertEquals("这一条已经删除", ShadowToast.getTextOfLatestToast())
-        assertEquals(listOf("工作"), runBlocking { ClipboardManager.shelf().folders })
+        assertEquals(listOf("工作"), onClipboard { ClipboardManager.shelf().folders })
         Robolectric.buildActivity(ClipFolderActivity::class.java, Intent()).use { page ->
             page.setup().pause().stop()
             assertTrue(page.get().isFinishing)
