@@ -1105,6 +1105,11 @@ impl<'e> HostCore<'e> {
         m.punctuation.keys_with(self.contexts.group.input_methods.first().is_some_and(|i| is_chinese(i)))
     }
 
+    /// What each punctuation key types under a Chinese input method, whichever the group's first is: the settings' keys.
+    pub fn chinese_punctuation_keys(&self) -> Vec<(Text, Text)> {
+        self.s.modules.as_ref().map_or_else(Vec::new, |m| m.punctuation.keys_with(true))
+    }
+
     /// `currentIme`.
     pub fn current_input_method(&self) -> String {
         match self.contexts.active() {

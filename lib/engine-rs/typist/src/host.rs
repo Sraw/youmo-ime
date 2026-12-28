@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::io::ErrorKind;
 use std::os::unix::fs::FileExt;
 use std::sync::Arc;
+use youmo_engine::text::lossy;
 use youmo_engine_ffi::{
     EngineError, RsCandidateEntry, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsLayoutHint,
     RsModuleData, RsModuleFiles, RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed,
@@ -15,7 +16,9 @@ use youmo_host::formatted_text::TextFormatFlag;
 use youmo_host::host_core::HostSetup;
 use youmo_host::key::KeySyms;
 use youmo_host::module_configs::{self, CHTTRANS, PUNCTUATION};
+use youmo_host::punctuation::{Punctuation, PunctuationProfile};
 use youmo_host::quickphrase_book::{DIR, MINE, QuickPhraseEntry, USED, files};
+use youmo_host::status_area::StatusArea;
 
 /// 繁體's OpenCC data and Unicode input's names, by their names in the data: none, no such conversion or input.
 pub const OPENCC: &str = "engine/opencc-s2tw.data";
@@ -164,6 +167,14 @@ impl UserFiles {
         let text = files::format_used(&self.used, &self.mine);
         self.save(format!("{DIR}/{USED}"), text);
     }
+}
+
+/// The host's `start_punctuation_keys` without one, for the settings to draw a key as the keyboard does: what each
+/// punctuation key types under a Chinese input method, [conf] the text of `conf/punctuation.conf` (none where not kept).
+pub fn punctuation_marks(conf: Option<&str>) -> Vec<(String, String)> {
+    let (profile, config) = (PunctuationProfile::parse(PUNCTUATION_TABLE), module_configs::punctuation(conf));
+    let marks = Punctuation::<i32>::new(profile, config, &mut StatusArea::new()).keys_with(true);
+    marks.into_iter().map(|(k, v)| (lossy(&k), lossy(&v))).collect()
 }
 
 /// The host made over [engine] with every input method in its group, pinyin the first, its context not yet focused.

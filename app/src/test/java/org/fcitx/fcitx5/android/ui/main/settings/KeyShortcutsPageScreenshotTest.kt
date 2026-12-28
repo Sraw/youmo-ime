@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
@@ -58,6 +59,7 @@ class KeyShortcutsPageScreenshotTest {
         val p = AppPrefs.getInstance().internal
         prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"), *more)
         prefs.set(p.keyLists, keyLists(mapOf(KeyId("full/b") to UserList.Off)).serialize())
+        st.api.chinesePunctuationCached = ChinesePunctuation.map
         st.activity
         st.open(SettingsRoute.PopupOverrides)
     }

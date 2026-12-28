@@ -16,9 +16,10 @@ struct NineKeyLettersView: View {
 
     private var one: String {
         let s = Shared.settings
-        let marks = nineOne(punctuation: [:], lists: s?.string(forKey: "key_lists") ?? "", scroll: s?.string(forKey: "scroll_lists") ?? "",
+        let typed = Shared.punctuation
+        let marks = nineOne(punctuation: typed, lists: s?.string(forKey: "key_lists") ?? "", scroll: s?.string(forKey: "scroll_lists") ?? "",
                             english: false, field: "")
-        return marks.isEmpty ? ",.?!" : marks.joined()
+        return marks.isEmpty ? ",.?!".map { typed[String($0)] ?? String($0) }.joined() : marks.joined()
     }
 
     var body: some View {

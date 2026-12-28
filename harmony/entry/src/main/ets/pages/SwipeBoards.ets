@@ -8,13 +8,15 @@ import { KeyNode } from '../ime/scene/SceneBytes';
 import { CapBoard, capBoard } from './SwipeCaps';
 import { slotOf } from '../common/KeyboardChoices';
 import { ChosenLayouts } from '../common/Layouts';
-import { CANDIDATE_READING, nameOf, optionIn, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
+import { CANDIDATE_READING, ENGLISH, nameOf, optionIn, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
 import { Settings } from '../common/Settings';
 import { SYSTEM_ROW } from '../common/SizeStyle';
 import { FatesOf } from '../common/KeySwipes';
 
 export const FUNCTION_FORM = 'fn';
+// a board's corners (SwipePageDoor.marks), its marks as punctuation has them typed
+export type MarksOf = (board: string, punctuation: Record<string, string>) => string | null;
 // the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
 const SHOWN_BOARDS: Record<string, string> = {
   'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'TableNine': 'nine', 'EnglishNine': 'nine',
@@ -33,12 +35,15 @@ class ImeBoard {
   letters: string;
   // a table's 全部字根 on the full keyboard's letters
   roots: boolean;
+  // English's, whose marks type themselves
+  english: boolean;
 
-  constructor(label: string, board: string, letters: string, roots: boolean = false) {
+  constructor(label: string, board: string, letters: string, roots: boolean, english: boolean) {
     this.label = label;
     this.board = board;
     this.letters = letters;
     this.roots = roots;
+    this.english = english;
   }
 }
 
@@ -75,27 +80,37 @@ export class SwipeBoards {
   private readonly imeBoards: ImeBoard[];
   private readonly measureCtx: CanvasRenderingContext2D;
   private readonly density: number;
+  // what each punctuation key types under a Chinese input method (punctuationMarks)
+  private readonly marks: Record<string, string>;
 
   constructor(s: Settings, boardTexts: Record<string, string>, fragments: Record<string, string>, layoutTabs: SwipeLayoutTab[],
-    chosen: ChosenLayouts, measureCtx: CanvasRenderingContext2D, density: number) {
+    chosen: ChosenLayouts, measureCtx: CanvasRenderingContext2D, density: number, marks: Record<string, string>) {
     this.s = s;
     this.boardTexts = boardTexts;
     this.fragments = fragments;
     this.layoutTabs = layoutTabs;
     this.measureCtx = measureCtx;
     this.density = density;
+    this.marks = marks;
     this.imeBoards = this.imeBoardsOf(chosen);
   }
 
+  // English's own marks only where English alone shows the keys
+  private marksOn(t: SwipeTab, board: string): Record<string, string> {
+    const showing = this.imeBoards.filter((i: ImeBoard) => t.form === FUNCTION_FORM || i.board === board);
+    return showing.length > 0 && showing.every((i: ImeBoard) => i.english) ? {} : this.marks;
+  }
+
   // [t]'s boards by a key's board name, built as the keyboard draws them upright
-  capsOf(t: SwipeTab, theme: SceneTheme, dark: boolean, marksOf: (board: string) => string | null): Map<string, CapBoard> {
+  capsOf(t: SwipeTab, theme: SceneTheme, dark: boolean, marksOf: MarksOf): Map<string, CapBoard> {
     const boards: Map<string, CapBoard> = new Map();
     drawnBoards(t).forEach((b: string) => {
       const layout = this.sceneLayout(b);
       if (layout !== undefined) {
         const room = this.capRoom(theme, this.imeBoards.find((i: ImeBoard) => i.board === b)?.letters ??
           Object.keys(SHOWN_BOARDS).find((l: string) => SHOWN_BOARDS[l] === b) ?? 'Text');
-        boards.set(b, capBoard(this.measureCtx, theme, layout, marksOf(b), b === 'number',
+        const punctuation = this.marksOn(t, b);
+        boards.set(b, capBoard(this.measureCtx, theme, layout, marksOf(b, punctuation), punctuation, b === 'number',
           room.width, room.height, this.density, dark, room.compact, this.keyStyled()));
       }
     });
@@ -103,7 +118,7 @@ export class SwipeBoards {
   }
 
   // every keyboard the input methods show, built upright and turned with [marksOf]'s corners (SwipeFates.Page.jobs)
-  fates(theme: SceneTheme, dark: boolean, marksOf: (board: string) => string | null): FatesOf[] {
+  fates(theme: SceneTheme, dark: boolean, marksOf: MarksOf): FatesOf[] {
     const fatesOf = (b: CapBoard): Map<string, Map<boolean, string>> => {
       const m: Map<string, Map<boolean, string>> = new Map();
       b.keys.forEach((k: KeyNode, name: string) => m.set(name, k.fates));
@@ -115,7 +130,8 @@ export class SwipeBoards {
       const room = this.capRoom(theme, i.letters);
       // as SwipeFates: 紧凑 shows no roots
       const rootsShown = i.roots && !room.compact;
-      let marks = marksOf(i.board);
+      const punctuation: Record<string, string> = i.english ? {} : this.marks;
+      let marks = marksOf(i.board, punctuation);
       if (rootsShown && marks !== null) {
         // as the keyboard's resolver with roots on the keys: no character key's ways drawn
         const m = JSON.parse(marks) as Record<string, Object>;
@@ -123,9 +139,9 @@ export class SwipeBoards {
         marks = JSON.stringify(m);
       }
       const style = this.keyStyled();
-      const upright = layout === undefined ? new CapBoard(0, 0) : capBoard(this.measureCtx, theme, layout, marks, false,
+      const upright = layout === undefined ? new CapBoard(0, 0) : capBoard(this.measureCtx, theme, layout, marks, punctuation, false,
         room.width, room.height, this.density, dark, room.compact, style);
-      const turned = layout === undefined ? new CapBoard(0, 0) : capBoard(this.measureCtx, theme, layout, marks, false,
+      const turned = layout === undefined ? new CapBoard(0, 0) : capBoard(this.measureCtx, theme, layout, marks, punctuation, false,
         room.turnedWidth, room.turnedHeight, this.density, dark, room.turnedCompact, style);
       const seen: FatesOf = { label: i.label, upright: fatesOf(upright), turned: fatesOf(turned) };
       if (rootsShown) {
@@ -160,10 +176,10 @@ export class SwipeBoards {
       // roots fill only the full keyboard's letters
       const labels = TABLE_SETTINGS.find((t: TableSettings) => t.im === im)?.labels;
       const roots = letters === 'Text' && labels !== undefined && optionIn(this.s.options, labels) === 'Roots';
-      made.push(new ImeBoard(tab?.name ?? BOARD_LABELS[board] ?? board, board, letters, roots));
+      made.push(new ImeBoard(tab?.name ?? BOARD_LABELS[board] ?? board, board, letters, roots, im === ENGLISH));
     });
     return made.map((m: ImeBoard) => made.filter((o: ImeBoard) => o.label === m.label).length > 1 ?
-      new ImeBoard(`${m.label}（${nameOf(this.s.methods[made.indexOf(m)])}）`, m.board, m.letters, m.roots) : m);
+      new ImeBoard(`${m.label}（${nameOf(this.s.methods[made.indexOf(m)])}）`, m.board, m.letters, m.roots, m.english) : m);
   }
 
   private sceneLayout(board: string): SceneLayout | undefined {

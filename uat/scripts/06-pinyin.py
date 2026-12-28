@@ -454,7 +454,7 @@ case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCo
 @case("PY-121", base="B0-设置", mutates=True, visual=True)
 def py121(d):
     """the readings are drawn, not in the bar's accessibility: the machine finds the character of no
-    known tone under lo in the expanded list, the shots show its toneless lo (none in zhuyin) and each row's
+    known tone under lo in the bar or the expanded list, the shots show its toneless lo (none in zhuyin) and each row's
     characters on one line; and the floating window's emoji and word in English as tall as the candidates
     with readings, their bottoms aligned"""
     rare = ("囖",)
@@ -471,13 +471,16 @@ def py121(d):
             choose(d, "候选词注音", "注音符号")
             d.open_page("text")
         d.type("lo")
-        d.cands()
+        # what the bar has room for is not in the expanded list again
+        found = [c for c in rare if c in d.cands()]
+        if found:
+            d.shot("kb", f"{style}：候选栏里的 囖 " + ("上方是不带声调的 lo，别的字带调" if style == "拼音" else "不标注音")
+                   + "；字底边在一条线上")
         b = d.screen().find(desc="展开候选词列表", where="ime")
         if not b:
             raise Blocked("lo 的候选栏没有「展开候选词列表」")
         d.tap(b.c, 0.6)
-        found = []
-        for _ in range(15):
+        for _ in range(0 if found else 15):
             s = d.screen()
             grid = s.find(rid="expanded_candidate_view", where="ime")
             texts = [n.text.split(" ", 1)[0] for n in (grid.walk() if grid else []) if n.cls == "TextView" and n.text]
@@ -488,9 +491,9 @@ def py121(d):
             if not nxt or not nxt.enabled:
                 break
             d.tap(nxt.c, 0.5)
-        check(found, f"{style}：lo 的展开候选里没翻到 {'、'.join(rare)}")
-        d.shot("kb", f"{style}：{'、'.join(found)} " + ("上方是不带声调的 lo，别的字带调" if style == "拼音" else "不标注音")
-               + "；每一行的字底边在一条线上")
+        check(found, f"{style}：lo 的候选栏和展开候选里没找到 {'、'.join(rare)}")
+        d.shot("kb", f"{style}：展开候选，每一行的字底边在一条线上（囖 在这里的话，"
+               + ("上方是不带声调的 lo）" if style == "拼音" else "不标注音）"))
         if style == "拼音":
             d.clear()
             d.type("haha")
@@ -510,7 +513,7 @@ def py121(d):
             finally:
                 d.kb("down")
                 time.sleep(3)
-    return f"翻到 {'、'.join(found)}，读音和对齐看图"
+    return f"找到 {'、'.join(found)}，读音和对齐看图"
 
 
 case("PY-121a", needs="manual:youmo29（API 29）上测试页打不开（WebView shell 要 API 34+）：在输入测试台 types 页的 text 框接 emu-keyboard.sh 的实体键盘手工跑，看悬浮候选窗的图")(lambda d: None)
@@ -1336,35 +1339,6 @@ def py344(d):
     split = _words(d.cands())
     check(split[:1] and split[0].startswith(x), f"固定「{x}」后 guo'xi'an：{split[:4]}（预编辑「{d.preedit()}」）")
     return f"「{x}」固定：guoxian {after[:2]}，guo'xi'an {split[:2]}"
-
-
-@case("PY-345", base="B0-设置", mutates=True)
-def py345(d):
-    words = script("13-words")
-    words.add_word(d, "油墨后")
-    # a hand-added word with homophones (幽默, 油墨 on youmo) is not kept; pinned, it is
-    words.add_word(d, "有膜")
-    d.open_page("text")
-    d.type("youmo")
-    if "有膜" not in _words(d.cands()):
-        raise Blocked(f"加了「有膜」后 youmo 的候选栏上没有它：{d.cands()}")
-    d.long_pick("有膜")
-    d.tap_text("固定首位", where="all", scroll=False, after=0.8)
-    d.bksp(5)
-    d.type("youmo")
-    pinned = _words(d.cands())
-    d.bksp(5)
-    d.type("youmohou")
-    c = _words(d.cands())
-    d.clear()
-    check(c[:1] == ["油墨后"] and pinned[:1] == ["有膜"], f"加了「油墨后」、固定「有膜」后 youmo {pinned[:3]}，youmohou {c[:4]}")
-    if len(c) < 2 or not c[1].startswith("有膜"):
-        # 油墨后 over the whole input overlaps the pin, and each sentence read you mo|hou
-        # settles to it (有膜 gives way), so no sentence with 有膜 is put in; pins whose words are not over the whole
-        # input (老师 + 过人 on laoshizhongguoren, 老师 + 到了 on laoshizhidaole) leave the list as read: the beam holds
-        # no sentence split as the second needs. The rule is asserted on fixture data (see the .md)
-        raise Blocked(f"真实数据造不出两个不重叠、本来第一只带一个的照用词：youmohou {c[:4]}")
-    return f"youmohou {c[:3]}"
 
 
 case("PY-372", needs="manual:删除固定过的词、撤销、重启后再打；规则由 Rust 的测试断言")(lambda d: None)

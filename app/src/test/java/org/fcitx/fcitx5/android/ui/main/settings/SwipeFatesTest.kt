@@ -99,7 +99,7 @@ class SwipeFatesTest {
     fun aFunctionKeysWayIsNotedByItsPagesName() {
         val slots = setBackspace()
         KeyboardHarness(TestThemes.PixelLight).start().use { h ->
-            val seen = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()).jobs(slots).map(SwipeFates::made)
+            val seen = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()) { emptyMap() }.jobs(slots).map(SwipeFates::made)
             val fates = seen.map { it.fates!!.getValue("fn/backspace")[false] }
             assertTrue(fates.toString(), fates.any { it != MarkFate.AsSet })
             val note = SwipeFates.note(h.service, seen, "backspace", up = false)
@@ -114,7 +114,7 @@ class SwipeFatesTest {
         val k = AppPrefs.getInstance().keyboard
         val slots = SwipeSlots.Default.with("full/i", SwipeWay.Right, SwipeSlot.Text("右"))
         prefs.set(AppPrefs.getInstance().internal.keySwipes, slots.serialize())
-        fun marks(h: KeyboardHarness) = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()).jobs(slots).first().env.marks
+        fun marks(h: KeyboardHarness) = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()) { emptyMap() }.jobs(slots).first().env.marks
         KeyboardHarness(TestThemes.PixelLight).start().use { h ->
             val off = marks(h)
             assertFalse(off.rightOn)
@@ -144,7 +144,7 @@ class SwipeFatesTest {
         val slots = SwipeSlots.Default.with("full/j", false, SwipeSlot.Empty)
         prefs.set(AppPrefs.getInstance().internal.keySwipes, slots.serialize())
         KeyboardHarness(TestThemes.PixelLight).start().use { h ->
-            val seen = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()).jobs(slots).map(SwipeFates::made)
+            val seen = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()) { emptyMap() }.jobs(slots).map(SwipeFates::made)
             assertNull(SwipeFates.note(h.service, seen, "full/j", up = false))
         }
     }
@@ -157,7 +157,7 @@ class SwipeFatesTest {
         prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 49)
         val wubi = InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN")
         KeyboardHarness(TestThemes.PixelLight).start().use { h ->
-            val page = SwipeFates.Page(h.service, listOf(wubi), mapOf(InputMethodCatalog.WUBI to KeyLabels.ROOTS.key))
+            val page = SwipeFates.Page(h.service, listOf(wubi), mapOf(InputMethodCatalog.WUBI to KeyLabels.ROOTS.key)) { emptyMap() }
             val seen = page.jobs(slots).map(SwipeFates::made)
             assertTrue(seen.all { it.roots.isNotEmpty() })
             seen.forEach { s -> assertTrue(s.roots.toString(), s.roots.none { KeyId(it).isFunction }) }
@@ -183,7 +183,7 @@ class SwipeFatesTest {
             k.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-qwerty")
             KeyboardHarness(TestThemes.PixelLight).start().use { h ->
                 val english = InputMethodEntry(InputMethodCatalog.ENGLISH, "English", "", "En", "en")
-                val seen = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN, english), emptyMap()).jobs(slots).map(SwipeFates::made)
+                val seen = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN, english), emptyMap()) { emptyMap() }.jobs(slots).map(SwipeFates::made)
                 assertEquals(setOf("我的 26 键", h.service.getString(R.string.shortcut_page_full)), seen.map { it.label }.toSet())
             }
         } finally {
@@ -206,7 +206,7 @@ class SwipeFatesTest {
             val ctx = RuntimeEnvironment.getApplication()
             val slots = SwipeSlots.Default.with("full/w", false, SwipeSlot.Text("\$minute", variables = true))
             val cell = SceneKeyCell(ctx, ThemeManager.activeTheme)
-            with(KeyCaps) { cell.onBoard(ctx, KeyCaps.Shortcut("full/w", slots, layout = "gone"), null) }
+            with(KeyCaps) { cell.onBoard(ctx, KeyCaps.Shortcut("full/w", slots, emptyMap(), layout = "gone"), null) }
             val texts = cell.marks.shortcuts.values.filterIsInstance<MarkContent.Text>().map { it.text }
             assertTrue(texts.toString(), "%02d".format(minute) in texts)
         } finally {

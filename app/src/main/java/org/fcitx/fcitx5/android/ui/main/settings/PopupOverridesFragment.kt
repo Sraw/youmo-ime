@@ -30,7 +30,6 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionIn
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.findNavController
@@ -38,11 +37,10 @@ import androidx.navigation.toRoute
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.R as MaterialR
+import org.fcitx.fcitx5.android.input.keyboard.boardOf as keyboardBoard
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -52,6 +50,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.input.keyboard.lettersOf
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keys.KeyEdit
 import org.fcitx.fcitx5.android.input.keys.KeyLists
@@ -246,7 +245,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     private val pages get() = KeyShortcutPages.all(
         layoutTabs ?: layoutPages().let { (tabs, known) ->
             tabsKnown = known
-            if (!known) retabWhenUp()
+            if (!known) rebuildWhenUp()
             tabs.also { layoutTabs = it }
         }
     )
@@ -272,17 +271,18 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         return tabs to on.isNotEmpty()
     }
 
-    // once per view: a host up with nothing on would otherwise rebuild for ever
-    private var retabAsked = false
+    // [page]'s, asked once a rebuild
+    private var punctuation: Map<String, String> = emptyMap()
 
-    private fun retabWhenUp() {
-        if (retabAsked || view == null) return
-        retabAsked = true
-        // dispatched, not immediate: the pages are read inside rebuild
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-            viewModel.fcitx.runOnReady { }
-            rebuild()
+    // English's own marks only where English alone shows the keys
+    private fun punctuationOf(page: KeyShortcutPages.Page): Map<String, String> {
+        val on = viewModel.fcitx.cached { enabledImeCached }.map { it.uniqueName }
+        val showing = if (page.form == KeyShortcuts.FUNCTION) on else {
+            val chosen = prefs.keyboard.imKeyboards()
+            val scheme = EngineState.shuangpinScheme
+            on.filter { keyboardBoard(lettersOf(it, chosen, scheme)) == boardOf(page) }
         }
+        return if (showing.isNotEmpty() && showing.all { it == InputMethodCatalog.ENGLISH }) emptyMap() else chinesePunctuation()
     }
 
     private fun titleOf(page: KeyShortcutPages.Page): String = page.title ?: getString(pageTitle(page))
@@ -330,6 +330,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         if (tabsKnown) restoredForm = null
         val opening = asked?.let { KeyShortcutPages.placeOf(choices, it.name, it.layout) }?.also { page = it.first }
         if (opening != null || tabsKnown) asked = null
+        punctuation = punctuationOf(page)
         val stored = slots
         val user = lists
         wide.apply {
@@ -562,7 +563,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             val note = getString(R.string.shortcut_key_elsewhere, key.label)
             // fitted as its neighbours, not a lone key filling the cell
             return KeyCaps.key(ctx, key.label, "", marked = false, dimmed = false, state = note,
-                shortcut = KeyCaps.Shortcut(key.name, stored, layout = boardOf(page))).apply {
+                shortcut = KeyCaps.Shortcut(key.name, stored, punctuation, layout = boardOf(page))).apply {
                 setOnClickListener { v -> Snackbar.make(v, note, Snackbar.LENGTH_SHORT).show() }
             }
         }
@@ -570,7 +571,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         // a layout key whose name another tab has too: marked, its editor saying which
         val sharedTab = page.layout?.let { KeyShortcutPages.sharedWith(page, key.name, pages) }
         val longPress = longPressOf(page, key, name, sharedTab)
-        val shortcut = KeyCaps.Shortcut(name, stored, layout = page.layout)
+        val shortcut = KeyCaps.Shortcut(name, stored, punctuation, layout = page.layout)
         val shared = sharedTab?.let(::titleOf)
         val first = longPress?.let { resolverOf(ctx, it)?.edit(it.id)?.first }
         val hint = first?.takeIf { it != label }.orEmpty()
@@ -591,7 +592,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     private fun open(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key) {
         val (name, slotKey, label) = pageKey(page, key)
         val shared = page.layout?.let { KeyShortcutPages.sharedWith(page, key.name, pages) }
-        edit(label, slotKey, longPressOf(page, key, name, shared), shared?.let { getString(R.string.shortcut_shared_with, titleOf(it)) }, Placed(name, boardOf(page, name), titleOf(page)))
+        edit(label, slotKey, longPressOf(page, key, name, shared), shared?.let { getString(R.string.shortcut_shared_with, titleOf(it)) }, Placed(name, boardOf(page, name), titleOf(page), punctuation))
     }
 
     // the full keyboard's letters as drawn, lower-case
@@ -625,7 +626,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     // a page's notes come in only while it is the last
     private var pagesMade = 0
 
-    private val fates = SwipeFatesLoader(this) {
+    private val fates = SwipeFatesLoader(this, ::chinesePunctuation) {
         viewModel.fcitx.runOnReady {
             val on = enabledIme().toList()
             on to on.filter { it.uniqueName in InputMethodCatalog.TABLES }.associate { im ->
@@ -642,7 +643,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     override fun onDestroyView() {
         fates.releaseView()
-        retabAsked = false
         boardPlaces.clear()
         mainHandler.removeCallbacksAndMessages(null)
         dialogs.forEach(AlertDialog::dismiss)
@@ -708,7 +708,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         else -> listOfNotNull(
             if (start.user?.off == true) text(ctx, getString(R.string.long_press_off), body = true) to 0 else null,
         ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder, presses = presses(placed.name), menu = { tag, refused, changed ->
-            MenuStage(ctx, editor, placed.name, placed.board, slots, tag, refused, changed)
+            MenuStage(ctx, editor, placed.name, placed.board, slots, placed.punctuation, tag, refused, changed)
         })
     }
 
@@ -944,4 +944,4 @@ private fun resolverOf(ctx: Context, longPress: LongPress) =
     KeyCaps.resolver(ctx, longPress.board) ?: null.also { Timber.w("no layout %s for the long press editor", longPress.board) }
 
 /** The key on the card tapped: a shared one's list may be another board's, its place is this one's. */
-private data class Placed(val name: String, val board: String, val title: String)
+private data class Placed(val name: String, val board: String, val title: String, val punctuation: Map<String, String>)

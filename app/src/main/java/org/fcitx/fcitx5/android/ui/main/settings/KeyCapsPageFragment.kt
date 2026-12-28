@@ -13,7 +13,13 @@ import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
+import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.cards.ChoiceCard
 import splitties.dimensions.dp
 import splitties.views.dsl.core.verticalLayout
@@ -27,6 +33,28 @@ abstract class KeyCapsPageFragment : Fragment() {
     protected lateinit var wide: LinearLayout
 
     protected abstract fun rebuild()
+
+    private val viewModel: MainViewModel by activityViewModels()
+
+    // once per view: a host up with nothing to tell would otherwise rebuild for ever
+    private var rebuildAsked = false
+
+    /** Again once the host is up, for what it had not told. */
+    protected fun rebuildWhenUp() {
+        if (rebuildAsked || view == null) return
+        rebuildAsked = true
+        // dispatched, not immediate: asked from inside rebuild
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+            viewModel.fcitx.runOnReady { }
+            rebuild()
+        }
+    }
+
+    /** What a Chinese input method's punctuation keys type; the keyboard's of its start till the host is up. */
+    protected fun chinesePunctuation(): Map<String, String> = viewModel.fcitx.cached { chinesePunctuationCached } ?: run {
+        rebuildWhenUp()
+        PunctuationStartKeys.known.orEmpty()
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
@@ -66,6 +94,11 @@ abstract class KeyCapsPageFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         rebuild()
+    }
+
+    override fun onDestroyView() {
+        rebuildAsked = false
+        super.onDestroyView()
     }
 
     override fun onStop() {

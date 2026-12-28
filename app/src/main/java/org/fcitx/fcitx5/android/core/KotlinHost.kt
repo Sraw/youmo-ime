@@ -161,11 +161,18 @@ class KotlinHost(
         private set
 
     @Volatile
+    override var chinesePunctuationCached: Map<String, String>? = null
+        private set
+
+    @Volatile
     override var fullWidthCached: Boolean = false
         private set
 
     // kept for the next start, the keyboard's before this host is up
-    private fun HostSeam.keepStartKeys() = PunctuationStartKeys.write(context, startPunctuationKeys())
+    private fun HostSeam.keepPunctuation() {
+        chinesePunctuationCached = chinesePunctuationKeys()
+        PunctuationStartKeys.write(context, startPunctuationKeys())
+    }
 
     @Volatile
     override var clientPreeditCached = FormattedText.Empty
@@ -472,6 +479,7 @@ class KotlinHost(
         enabledImeCached = emptyList()
         statusAreaCached = emptyList()
         punctuationCached = null
+        chinesePunctuationCached = null
         fullWidthCached = false
         clientPreeditCached = FormattedText.Empty
         inputPanelCached = HostEvent.InputPanel.EMPTY
@@ -552,7 +560,7 @@ class KotlinHost(
         lifecycleRegistry.postEvent(HostLifecycle.Event.ON_READY)
         // before any context is focused: the keyboard draws the marks from Ready on
         punctuationCached = made.punctuationKeys()
-        made.keepStartKeys()
+        made.keepPunctuation()
         emit(HostEvent.Ready)
     }
 
@@ -602,7 +610,7 @@ class KotlinHost(
         // refused, the modules made before stay; the rest is asked as after any reload
         rust.guard(Unit) { told(rust.door.reload(moduleFiles())) }
         punctuationCached = rust.punctuationKeys()
-        rust.keepStartKeys()
+        rust.keepPunctuation()
         publishTraditional()
         readOptions(directBoot, again = true)
         if (!directBoot) tellUnseen()
@@ -916,7 +924,7 @@ class KotlinHost(
                 statusAreaCached = event.entries
                 event.punctuation?.let { punctuationCached = it }
                 fullWidthCached = event.fullWidth
-                core?.keepStartKeys()
+                core?.keepPunctuation()
                 // a sub mode changed, which no InputMethodChanged tells: told first, as Fcitx's handler does
                 if (event.entry != inputMethodEntryCached) {
                     inputMethodEntryCached = event.entry

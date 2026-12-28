@@ -5,6 +5,7 @@ use crate::kept_door::QuickPhrases;
 use crate::ohos::{Engine, KeyReply, failed};
 use napi_derive_ohos::napi;
 use napi_ohos::Result;
+use std::collections::HashMap;
 use youmo_board::bar_icons;
 use youmo_board::toolbar::Button;
 use youmo_kept::panel::GivenPhrases;
@@ -47,6 +48,14 @@ impl Engine {
         let Some(button) = bar_toggles::button(&key) else { return Ok(None) };
         self.typist.flip(button).map(|r| r.map(Into::into)).map_err(failed)
     }
+}
+
+/// What each punctuation key types under a Chinese input method as the keyboard's 中英文标点 was left under [config],
+/// as built in where none.
+#[napi(catch_unwind)]
+pub fn punctuation_marks(config: Option<String>) -> HashMap<String, String> {
+    let marks = config.map_or_else(|| youmo_typist::host::punctuation_marks(None), |c| youmo_kept::confs::marks_in(&c));
+    marks.into_iter().collect()
 }
 
 /// The bar's button of [key] drawn [on] (`bar_icons::toggled`); the others as they are.

@@ -45,6 +45,19 @@ def expand(d):
     time.sleep(0.8)
 
 
+def in_grid(d, word, pages=10):
+    """[word]'s node in the open expanded list, turned to its page; None past the last"""
+    for _ in range(pages):
+        s = d.screen()
+        grid = s.find(rid="expanded_candidate_view", where="ime")
+        n = next((n for n in (grid.walk() if grid else []) if n.cls == "TextView" and n.text.split(" ", 1)[0] == word), None)
+        more = s.find(desc="更多候选词", where="ime")
+        if n or not more or not more.enabled:
+            return n
+        d.tap(more.c, 0.5)
+    return None
+
+
 @case("TBL-93", base="B0-五笔", mutates="learn")
 def tbl93(d):
     """单 on, the code full: the next key commits 单's first and the next code lists all"""
@@ -129,16 +142,42 @@ def tbl11(d):
     check(not asked, f"停下后有提示 {asked}")
     found = after(",", "sbj")
     check("李明" in found, f"sbj 的候选 {found[:8]}")
-    once = after("wynbgd twt geq ,", "twge")
-    check("徐静" not in once, f"徐静只见过一处，twge 的候选 {once[:8]}")
-    twice = after("twt geq je gd ,", "twge")
-    check("徐静" in twice, f"徐静见过两处，twge 的候选 {twice[:8]}")
+    d.step("今天徐静")
+    xu = after("wynbgd twt geq ,", "twge")
+    check("徐静" in xu, f"徐静打过一次，twge 的候选 {xu[:8]}")
+    d.step("赣江公")
+
+    def gan():
+        d.type("ujtm")
+        if d.field_text() != "赣":
+            d.pick("赣")
+        d.type("ia wc ")
+        d.expect_field("赣江公")
+        d.type(",")
+        d.clear()
+        d.type("uiw")
+        # the open list leaves out what the bar shows
+        on_bar = "赣江公" in words(d.cands())
+        expand(d)
+        d.shot("kb", "u i w 展开的候选")
+        return in_grid(d, "赣江公"), on_bar
+
+    whole, _ = gan()
+    check(whole, "uiw 展开的候选里没有「赣江公」")
+    d.hold(whole.c, 900)
+    time.sleep(0.8)
+    d.tap_text("删除", where="all", scroll=False, after=0.8)
+    if d.screen().find(text="确定", where="all"):
+        d.tap_text("确定", where="all", scroll=False, after=0.8)
+    d.clear()
+    check(not any(gan()), "删掉后再打一遍，uiw 的候选里又有「赣江公」")
+    d.clear()
     d.switch_im("拼音")
     d.type("liming")
     menu = d.long_pick("李明")
     d.back(after=0.6)
     check("删除" in menu, f"拼音里「李明」的菜单 {menu}")
-    return f"没有提示条；sbj {found[:4]}；twge {once[:3]} → {twice[:3]}"
+    return f"没有提示条；sbj {found[:4]}；twge {xu[:3]}；uiw 有「赣江公」，删了不再学"
 
 
 @case("TBL-47a", base="B0-五笔", mutates="learn", visual=True)
@@ -500,10 +539,11 @@ def tbl68(d):
     d.expect_field("2" + cs[0] + "2")
     # the 0 as the nine keys' 0: no corner mark, nothing held
     check(not keys["0"].alt, f"0 的角标 {keys['0'].alt}")
-    before = set(d.screen().texts(where="all"))
+    # the keyboard's own: the status bar's clock goes on meanwhile
+    before = set(d.screen().texts(where="ime"))
     zero = keys["0"].c
     d.touch(("down", *zero), ("sleep", 0.9))
-    popped = set(d.screen().texts(where="all")) - before
+    popped = set(d.screen().texts(where="ime")) - before
     d.shot("kb", "长按 0：什么都不弹（和九键的 0 一样）")
     d.touch(("up", *zero))
     time.sleep(0.5)
@@ -536,9 +576,14 @@ def tbl69(d):
     d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。 0，键上的角标和九键一样；"
                    "、 ， 。 在 一 丨 丿 正下方，0 单占右边一列、不突出，标签页图片也这样排")
     st.key_dialog(d, "丨")
-    texts = d.screen().texts(where="all")
-    check(all(t in texts for t in ("A", "2")), f"丨 的对话框 {texts[:20]}")
+    st.dialog_card(d, "长按菜单")
+    items = st.menu_items(d.screen())
+    check("A" in items and "2" in items, f"丨 的对话框 {list(items)[:20]}")
     d.back()
+    if d.platform == "android":
+        script("18-lifecycle").first_im(d, "英文")
+        st.slots_tab(d, "笔画")
+        d.shot("full", "英文排在输入法列表第一：笔画卡片下面一行仍是 、 ， 。，不是半角")
     return f"卡片 {tabs}"
 
 

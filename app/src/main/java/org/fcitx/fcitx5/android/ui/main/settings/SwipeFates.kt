@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
@@ -89,7 +88,11 @@ object SwipeFates {
     // [custom]: the user layout it draws, if any
     private class Made(val ime: InputMethodEntry?, val keyboard: BaseKeyboard, val layout: ImKeyboards.Layout, val roots: Boolean, val custom: String?, val own: String)
 
-    class Page(private val ctx: Context, imes: List<InputMethodEntry>, tableLabels: Map<String, String?>) {
+    class Page(
+        private val ctx: Context, imes: List<InputMethodEntry>, tableLabels: Map<String, String?>,
+        /** What a Chinese input method's punctuation keys type. */
+        private val punctuation: () -> Map<String, String>,
+    ) {
         private val theme: Theme = ThemeManager.activeTheme
         private val look = ThemeManager.shownLook(theme)
 
@@ -134,11 +137,11 @@ object SwipeFates {
             val spots = swipeSpots()
             val on = swipeWays()
             val ways = setOfNotNull(true.takeIf { on.up && spots.symbol != KeyMarks.At.None }, false.takeIf { on.down && spots.shortcut != KeyMarks.At.None })
+            val chinese = punctuation()
             return shown.flatMap { s ->
                 s.ime?.let(s.keyboard::onInputMethodUpdate)
-                // what the punctuation keys type as the host starts: English types its own
                 val english = s.ime?.uniqueName == InputMethodCatalog.ENGLISH
-                val punctuation = if (english) emptyMap() else PunctuationStartKeys.known.orEmpty()
+                val punctuation = if (english) emptyMap() else chinese
                 s.keyboard.onPunctuationUpdate(punctuation)
                 val rows = KeyboardWindow.rowUnits(s.keyboard, look)
                 listOf(upright, turned).mapNotNull { screen ->

@@ -10,26 +10,38 @@ import android.graphics.RectF
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.core.TinyEngine
+import org.fcitx.fcitx5.android.core.putPunctuationTable
+import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
+import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.theme.KeyNames
+import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.ui.main.settings.cards.KeyboardGlyphView
+import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -279,6 +291,56 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
     }
 
+    @Test
+    fun aKeyEnglishAloneShowsIsDrawnWithEnglishsMarks() {
+        st.api.chinesePunctuationCached = ChinesePunctuation.map
+        fun comma(vararg names: String): List<String> {
+            st.api.enabledIme = names.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+            openPage()
+            clickName(st.s(R.string.shortcut_page_function))
+            return KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<SceneKeyCell>().mapNotNull { it.keyNode }.single { it.shortcut == "fn/comma" }
+                .ops(false).filterIsInstance<Op.Text>().map { it.text }
+        }
+        assertEquals("，", comma(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH).first())
+        assertEquals(",", comma(InputMethodCatalog.ENGLISH).first())
+    }
+
+    // the marks the host itself tells: its next start's first keyboard is English's, with none
+    @Test
+    @Uat("TBL-69")
+    fun withEnglishTheFirstTheChineseKeyboardsKeysAreDrawnWithTheHostsMarks() {
+        val home = File(folder.root, "home")
+        val host = startedHost(TinyEngine(home))
+        try {
+            runBlocking {
+                // the built-in table is not among the test's assets
+                host.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "，", ""), PunctuationMapEntry(".", "。", ""), PunctuationMapEntry(";", "；", "")))
+                host.setEnabledIme(arrayOf(InputMethodNames.KEYBOARD, InputMethodCatalog.PINYIN, InputMethodCatalog.STROKE))
+                host.reloadConfig()
+            }
+            assertEquals("the next start's", emptyMap<String, String>(), PunctuationStartKeys.known)
+            SettingsHarness(host = host).use { page ->
+                page.open(SettingsRoute.PopupOverrides)
+                fun drawn(tab: Int, shortcut: String): String {
+                    var v: android.view.View = KeyboardHarness.all(page.activity.window.decorView).filterIsInstance<TextView>().first { it.text.toString() == page.s(tab) }
+                    while (!v.hasOnClickListeners()) v = v.parent as android.view.View
+                    v.performClick()
+                    page.idle()
+                    return KeyboardHarness.all(page.activity.window.decorView).filterIsInstance<SceneKeyCell>().mapNotNull { it.keyNode }.first { it.shortcut == shortcut }
+                        .ops(false).filterIsInstance<Op.Text>().first().text
+                }
+                assertEquals("，", drawn(R.string.im_stroke, "stroke/8"))
+                assertEquals("，", drawn(R.string.shortcut_page_function, "fn/comma"))
+                page.open(SettingsRoute.T9Letters)
+                val one = KeyboardHarness.all(page.activity.window.decorView).filterIsInstance<SceneKeyCell>().first().keyNode!!.ops(false).filterIsInstance<Op.Text>().map { it.text }
+                assertTrue(one.toString(), one.any { "；" in it })
+            }
+        } finally {
+            host.stop()
+            PunctuationStartKeys.forget(appContext)
+        }
+    }
+
     // 笔画's 3×3 and 0 are its own (stroke/1 … 9, stroke/0): a tab only while 笔画 is added, its keys as built in the nine keys' of their places
     @Test
     @Uat("TBL-69")
@@ -294,6 +356,12 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         st.recreate()
         clickName(name)
         for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。", "0")) keyCalled(label)
+        // drawn as the keyboard's keys
+        st.api.chinesePunctuationCached = ChinesePunctuation.map
+        st.recreate()
+        clickName(name)
+        fun drawn(label: String) = KeyboardHarness.all(keyCalled(label)).filterIsInstance<SceneKeyCell>().single().keyNode!!.ops(false).filterIsInstance<Op.Text>().map { it.text }
+        assertEquals(listOf("，", "。"), listOf("，", "。").map { drawn(it).first() })
         // each row in the keyboard's columns, not centred alone: 、 under 一, 。 under 丿, the 0 in the column right of them
         fun left(label: String) = IntArray(2).also { keyCalled(label).getLocationOnScreen(it) }[0].toFloat()
         fun right(label: String) = left(label) + keyCalled(label).width

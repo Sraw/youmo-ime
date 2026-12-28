@@ -705,12 +705,12 @@
 - **预期**：`guoxian` 的第一个和固定 X 之前一样（按 guo xian 读的整句；带 X 的整句按 guo xi an 切，和它不一样，跟别的一起排）；`guo'xi'an` 的第一个以 X 开头（切分和本来的第一个一样了，提前）。docs/pinyin.md「整句」的「切分得和解码器第一一样才提前」。
 - **iOS、鸿蒙**：手工照做；`kept.rs` 的 `a_sentence_with_the_word_split_otherwise_waits_until_typed_so` 断言（fixture 数据）。
 
-### PY-345 [P1] 两个照用词（手动加的词、固定的词）、本来排第一的整句只带其中一个时，带另一个的整句也排进前 2 条
-- **前提**：B0。**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；再加「有膜」，拼音空着。
-- **操作**：回测试页「普通文本」框点 y o u m o，长按候选里的「有膜」选 **固定首位**（手动加的「有膜」有同音的「幽默」「油墨」，不照用；固定了才照用）；点 ⌫ 五下，再点 y o u m o，看第一个候选；点 ⌫ 五下，再点 y o u m o h o u，看前两个候选。
-- **预期**：y o u m o 的第一个是「有膜」（固定生效；不是的话是固定没成，不是下面的情形）。y o u m o h o u 的第一个是「油墨后」（手动加的「油墨后」在 youmohou 上没有同音词，照用；本来就排第一、带它的整句不动），第二个以「有膜」开头（如「有膜后」：带另一个照用词的整句排进前 2 条，不是排在「幽默后」等后面）。docs/pinyin.md「整句」的「有两个照用词……仍排进前 2 条」。
-- **iOS、鸿蒙**：同样阻塞（共用的 Rust 引擎和文字包，见下面「设备」），不用手工照做；排序规则由 `enforced.rs` 的 `an_item_not_in_the_first_goes_in_where_another_sentence_takes_it` 断言（fixture 数据）。
-- **设备**：阻塞（2026-12-15 在模拟器上跑过）：真实数据造不出这个情形。「油墨后」盖住整串，和固定的「有膜」重叠，按 you mo|hou 读的整句放照用词时都让给「油墨后」，结果是「油墨后、幽默后」，后面才是别的整句（和没固定一样）；换成不重叠的两个固定词（laoshizhongguoren 上的「老师」「过人」、laoshizhidaole 上的「老师」「到了」），解码器的候选里没有按第二个词切分的整句，列表不变。规则由上面的 Rust、JVM 测试在 fixture 数据上断言；脚本照做一遍，造不出时记阻塞。
+### PY-345 [P1] [共用] 两个照用词（手动加的词、固定的词）、本来排第一的整句只带其中一个时，带另一个的整句也排进前 2 条
+- **前提**：B0；词库只有造好的几个词（汪、小明、知道、指导、知道了、了、乐、勒……），手动加过「汪小明」。
+- **操作**：打 wangxiaomingzhidaole，记下第一个候选；打 zhidao，把「指导」固定首位；再打 wangxiaomingzhidaole，看前两个候选。
+- **预期**：固定前第一个是「汪小明知道了」，前两个里没有带「指导」的。固定后第一个不动（带手动加的「汪小明」），第二个以「汪小明指导」开头。docs/pinyin.md「整句」的「有两个照用词……仍排进前 2 条」。
+- **JVM**：Rust `with_two_of_the_users_words_the_first_holding_one_the_other_comes_among_the_first_two`（kept.rs，造好的词库），规则本身 `an_item_not_in_the_first_goes_in_where_another_sentence_takes_it`（enforced.rs）；设备上不跑：真实数据造不出这个情形（2026-12-15、12-27 在模拟器上试过，解码器的候选里没有按第二个词切分的整句）。
+- **iOS、鸿蒙**：不用手工照做，同一个 Rust 引擎，由上面的测试断言。
 
 ## 14 键
 
@@ -1084,7 +1084,7 @@
 
 ### PY-121 [P1] 候选词注音：查不到声调的生僻字标不带调的读音，没读音的候选和别的对齐
 - **前提**：B0-设置；在 **通用输入** 里把 **候选词注音** 选「拼音」，回测试页（脚本从这里开始，自己选）。
-- **操作**：打 lo，点 ⌄ 展开候选，找到有 囖 的那页，截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 lo 翻到同一页。
+- **操作**：打 lo，看候选栏里有没有 囖（通常排在前几个），点 ⌄ 展开候选（栏里没有就找到有它的那页），都截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 lo，看同样两处。
 - **预期**：拼音下 囖 上方是不带声调的 lo（它的声调查不到：词典把它收在 lo 下，声调表里没有这个读音），别的字照旧带声调；每一行里所有字的底边在一条线上，没有哪个格子的字比旁边高；表情这种没读音的候选也和有读音的候选底边对齐。注音符号下这个字不标（不带调的注音会被读成一声），字仍和旁边对齐；拆字、笔画查字出的这类字，注音符号下读音提示同样不标。悬浮候选窗（实体键盘）里没读音的候选（表情、「iPhone」这种英文）和有读音的一样高、底边对齐：看图（JVM 上悬浮候选窗只断言没读音的汉字「好」和有读音的「你」，表情、英文只在设备的图上看）。用户 2026-11-14 定。
 - **JVM**：app `CandidateReadingsUatTest.aCandidateOfNoReadingStandsOnItsNeighboursBaseline`（候选栏，拼音和注音；图 `unread_pinyin_port`）、`ReadingBaselineTest.aGridCellOfNoReadingStandsOnItsNeighboursBaseline`（展开候选）、`ReadingBaselineTest.aFloatingCandidateOfNoReadingIsAsTallAndOnTheSameBaseline`（悬浮候选窗：只排没读音的汉字「好」和有读音的「你」，SDK 29 和 35 各跑一次，只守住算法：Robolectric 的字体没有不同高度的回退字体，撤掉修复也照过，Android 10–12 上的实际效果看 youmo29 上的截图，见 PY-121a；表情、英文不在里面，看设备的图）；真数据里的读音见 `:lib:ime-eval:uatTest` 的 `PinyinReadingUatTest.aCharacterOfNoKnownToneReadsToneless`（打 lo：拼音 囖 是 lo、春 是 chūn；注音 囖 不标、春 是 ㄔㄨㄣ）；读音本身已在 JVM 上用真数据断言，设备上照跑只看对齐（截图：每行的字底边在一条线上，没读音的候选和旁边的一样高；悬浮候选窗里的表情和英文只有这里看）。
 - **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirReadings`（拼音、注音都标，拼音时高一行）；没读音的和旁边对齐看图。

@@ -116,8 +116,8 @@ impl SwipePageDoor {
     /// The env's `marks` for a board's scene (`board` as a key's), its corners as the page's lists and swipes make them;
     /// null where it does not read.
     #[napi(catch_unwind)]
-    pub fn marks(&self, board: String, clock: f64) -> Option<String> {
-        self.0.marks(&board, clock as i64)
+    pub fn marks(&self, board: String, clock: f64, punctuation: HashMap<String, String>) -> Option<String> {
+        self.0.marks(&board, clock as i64, punctuation)
     }
 
     /// marks with the key dialog's ways as it holds them, not yet saved; null also where one is no slot yet.
@@ -126,11 +126,12 @@ impl SwipePageDoor {
         &self,
         board: String,
         clock: f64,
+        punctuation: HashMap<String, String>,
         slot_key: String,
         up: SwipeSlotData,
         down: SwipeSlotData,
     ) -> Option<String> {
-        self.0.marks_trying(&board, clock as i64, &slot_key, &up, &down)
+        self.0.marks_trying(&board, clock as i64, punctuation, &slot_key, &up, &down)
     }
 
     #[napi(catch_unwind)]

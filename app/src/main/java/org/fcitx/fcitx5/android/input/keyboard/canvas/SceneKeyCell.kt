@@ -129,6 +129,8 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
         /** A foldable's inner screen and a tablet are. */
         val landscape: Boolean = false,
         val resize: Double = 1.0,
+        /** What each punctuation key types ([PunctuationStartKeys][org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys]); empty types itself. */
+        val punctuation: Map<String, String> = emptyMap(),
     )
 
     var board: Board? = null
@@ -204,7 +206,11 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
     // as it is docked (the marks the page's)
     private fun onBoard(t: org.fcitx.fcitx5.android.scene.theme.Theme, b: Board): Scene? {
         val layout = SceneLayouts.board(context, b.layout) ?: return null
-        val env = SceneEnvs.of(this, look, theme.isDark, b.width, b.height, Input(), texts = Texts(alts = b.alts, letterCase = b.letterCase), marks = marks)
+        val texts = Texts(
+            alts = b.alts, letterCase = b.letterCase,
+            comma = b.punctuation[","] ?: ",", period = b.punctuation["."] ?: ".", punctuation = b.punctuation,
+        )
+        val env = SceneEnvs.of(this, look, theme.isDark, b.width, b.height, Input(), texts = texts, marks = marks)
             // a user's layout's styles its base's too, as there
             .copy(board = layout.id, base = layout.stylesOf, keyStyle = overPack(), landscape = b.landscape)
             .let { if (b.floating != null || b.split) it.copy(floating = b.floating ?: it.floating, split = b.split, density = it.density * b.resize) else it }

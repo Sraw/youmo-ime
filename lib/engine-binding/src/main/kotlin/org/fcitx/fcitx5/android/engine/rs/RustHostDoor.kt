@@ -164,6 +164,8 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 
     fun startPunctuationKeys(): Map<String, String> = host.startPunctuationKeys().associate { it.key to it.value }
 
+    fun chinesePunctuationKeys(): Map<String, String> = host.chinesePunctuationKeys().associate { it.key to it.value }
+
     fun currentInputMethod(): String = host.currentInputMethod()
 
     fun shownText(text: String): String = ask { shownText(it, text) }

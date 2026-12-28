@@ -354,7 +354,7 @@ fn a_boards_marks_are_the_users_lists_and_swipes_as_the_scene_reads_them() {
     door.editor_make_first();
     let year = SwipeSlotData { variables: true, ..text("$year") };
     assert!(door.save_key(&q.slot_key, &year, &kind("first"), None, None));
-    let marks = door.marks("qwerty", 20261209103000).unwrap();
+    let marks = door.marks("qwerty", 20261209103000, HashMap::new()).unwrap();
     for drawn in [
         r#""full/q:down": {"symbol": "★"}"#,
         r#""full/q:up": {"text": "2026", "shorter": "20…", "shortest": "2…""#,
@@ -365,22 +365,36 @@ fn a_boards_marks_are_the_users_lists_and_swipes_as_the_scene_reads_them() {
     let env = format!("{{\"width\": 100, \"height\": 100, \"density\": 1, \"marks\": {marks}}}");
     let read = youmo_scene::json::env_json::read(&env);
     assert!(matches!(&read, youmo_scene::parsed::Parsed::Ok { warnings, .. } if warnings.is_empty()), "{env}");
-    assert!(door.marks("nowhere", 0).is_none());
+    assert!(door.marks("nowhere", 0, HashMap::new()).is_none());
+}
+
+// @Uat("TBL-69")
+#[test]
+fn a_board_drawn_shows_the_marks_its_input_method_types() {
+    let door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let chinese = HashMap::from([(":", "："), (";", "；")].map(|(k, v)| (k.to_string(), v.to_string())));
+    let one = |marks: HashMap<String, String>| {
+        let marks = door.marks("nine", 0, marks).unwrap();
+        marks[marks.find("\"nineOne\"").unwrap()..].to_string()
+    };
+    assert!(one(chinese).contains(r#""：", "；""#));
+    assert!(one(HashMap::new()).contains(r#"":", ";""#));
 }
 
 #[test]
 fn the_marks_tried_are_the_dialogs_ways_before_they_are_saved() {
     // PopupOverridesFragment.notes: the dialog's text drawn as typed, the stored slots left as they were
     let door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
-    let tried = door.marks_trying("qwerty", 0, "full/j", &kind("first"), &text("现在怎么样了")).unwrap();
+    let tried =
+        door.marks_trying("qwerty", 0, HashMap::new(), "full/j", &kind("first"), &text("现在怎么样了")).unwrap();
     for drawn in [
         r#""full/j:down": {"text": "现在怎么样了", "shorter": "现在…", "shortest": "现…""#,
         r#""user": ["full/j:down"]"#,
     ] {
         assert!(tried.contains(drawn), "{drawn} in {tried}");
     }
-    assert!(!door.marks("qwerty", 0).unwrap().contains("现在"));
-    assert!(door.marks_trying("qwerty", 0, "full/j", &kind("first"), &kind("nonsense")).is_none());
+    assert!(!door.marks("qwerty", 0, HashMap::new()).unwrap().contains("现在"));
+    assert!(door.marks_trying("qwerty", 0, HashMap::new(), "full/j", &kind("first"), &kind("nonsense")).is_none());
     // told of how it is drawn: a way of the user's alone
     assert_eq!(door.would_set("full/j", &kind("first"), &text("现在怎么样了")), [false, true]);
     assert_eq!(door.would_set("full/j", &kind("first"), &kind("nonsense")), [false, false]);
@@ -431,11 +445,11 @@ fn a_saved_side_is_taken_back_and_a_right_alone_is_counted_and_reset() {
 fn the_keys_drawn_have_their_left_and_right_marks() {
     let mut s = stored();
     s.swipes = "@1\tfirst-up\nfull/i.right\ttext:右".into();
-    let off = SwipeDoor::open(&s, None, layouts(), Vec::new()).marks("qwerty", 20261214120000).unwrap();
+    let off = SwipeDoor::open(&s, None, layouts(), Vec::new()).marks("qwerty", 20261214120000, HashMap::new()).unwrap();
     assert!(off.contains("\"rightOn\": false"), "{off}");
     (s.right, s.right_at) = (Some(true), Some("TopLeft".into()));
     let door = SwipeDoor::open(&s, None, layouts(), Vec::new());
-    let on = door.marks("qwerty", 20261214120000).unwrap();
+    let on = door.marks("qwerty", 20261214120000, HashMap::new()).unwrap();
     assert!(
         on.contains("\"rightOn\": true") && on.contains("\"rightAt\": \"top-left\"") && on.contains("\"text\": \"右\""),
         "{on}"

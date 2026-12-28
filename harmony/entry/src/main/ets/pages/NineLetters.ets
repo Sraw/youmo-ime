@@ -1,7 +1,7 @@
 // 按键字母 (Android's NineKeyLettersFragment): 九键's digit keys 3 by 3, each key's letters set in a dialog; kept in
 // t9_letters as Android serializes it, through the engine's NineKeyLetters.
 import { common } from '@kit.AbilityKit';
-import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard, nineOne } from 'libyoumo_ohos.so';
+import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard, nineOne, punctuationMarks } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
 
@@ -15,6 +15,8 @@ struct NineLettersPage {
   private readonly standard: string[] = nineLettersStandard();
   @Local s: Settings = new Settings();
   @Local kept: string = '';
+  // what each punctuation key types under a Chinese input method
+  @Local marks: Record<string, string> = {};
   // the digit whose dialog is open, '' for none
   @Local editing: string = '';
   @Local typed: string = '';
@@ -27,6 +29,7 @@ struct NineLettersPage {
     if (this.store !== undefined) {
       this.s = this.store.read();
       this.kept = this.s.nineLetters;
+      this.marks = punctuationMarks(this.store.dataFiles.path('config'));
     }
   }
 
@@ -48,7 +51,8 @@ struct NineLettersPage {
 
   // drawn as on the keyboard, not set here
   private one(): string {
-    return nineOne(this.s.keyLists ?? '', this.s.scrollLists).join('') || ',.?!';
+    return nineOne(this.marks, this.s.keyLists ?? '', this.s.scrollLists).join('') ||
+      [',', '.', '?', '!'].map((k: string) => this.marks[k] ?? k).join('');
   }
 
   // as 九键 shows them (中文键盘字母大小写)

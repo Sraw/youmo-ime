@@ -74,8 +74,10 @@ object KeyCaps {
         if (marked) setStroke(ctx.dp(2), ctx.styledColor(android.R.attr.colorPrimary))
     }
 
-    /** [name]: `full/a`, or a function key's (`space`); [layout] null means its form's ([board]). */
-    class Shortcut(val name: String, val slots: SwipeSlots, val charShortcuts: Boolean = true, val layout: String? = null)
+    /** [name]: `full/a`, or a function key's (`space`); [layout] null means its form's ([board]); [punctuation]: what the punctuation keys type, none in English. */
+    class Shortcut(
+        val name: String, val slots: SwipeSlots, val punctuation: Map<String, String>, val charShortcuts: Boolean = true, val layout: String? = null,
+    )
 
     // outlined in the keyboard theme's accent, whatever the settings theme; dimmed fades only its words, as the key views do
     private fun sceneKey(ctx: Context, text: String, hint: String, marked: Boolean, dimmed: Boolean, selected: Boolean, shortcut: Shortcut?) =
@@ -102,7 +104,7 @@ object KeyCaps {
             )
             states = setOfNotNull(KeyState.Selected.takeIf { selected })
             // made on its board at key size with every key's marks, as a mark class is sized over them all
-            onBoard(ctx, shortcut, shortcut?.let { if (it.layout != null) board(ctx, it.name, it.layout) else board(ctx, it.name) })
+            onBoard(ctx, shortcut, shortcut?.let { board(ctx, it.name, it.layout ?: defaultBoard(it.name), it.punctuation) })
             if (cap != null) marks = marks.copy(shortcuts = marks.shortcuts + ("$cap:${if (marks.firstUp) "up" else "down"}" to MarkContent.Symbol(hint)))
         }
 
@@ -117,7 +119,7 @@ object KeyCaps {
         val slots = shortcut?.slots ?: SwipeSlotsCache.current
         val charShortcuts = shortcut?.charShortcuts ?: true
         marks = if (layout != null) {
-            SceneBoard.resolver(layout, NO_IM, nineLetters(), slots).marks(keysState(ctx)).let { if (it.charShortcuts == charShortcuts) it else it.copy(charShortcuts = charShortcuts) }
+            SceneBoard.resolver(layout, NO_IM, nineLetters(), slots).marks(keysState(ctx, board.punctuation)).let { if (it.charShortcuts == charShortcuts) it else it.copy(charShortcuts = charShortcuts) }
         } else {
             val spots = swipeSpots()
             // the keyboard's clock (KeyClock), not the system's: a variable shows as the keyboard would
@@ -128,12 +130,12 @@ object KeyCaps {
         }
     }
 
-    private fun keysState(ctx: Context) =
-        KeysState(ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), commandTexts = KeyShortcutLooks.markTexts(ctx), besideOne = BesideOne(AppPrefs.getInstance().internal.scrollLists.getValue()))
+    private fun keysState(ctx: Context, punctuation: Map<String, String>) =
+        KeysState(punctuation = punctuation, ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), commandTexts = KeyShortcutLooks.markTexts(ctx), besideOne = BesideOne(AppPrefs.getInstance().internal.scrollLists.getValue()))
 
     /** What the nine keys' 1 shows with nothing typed ([MarkSettings.nineOne][org.fcitx.fcitx5.android.scene.engine.MarkSettings.nineOne]). */
     fun nineOne(ctx: Context, punctuation: Map<String, String>): List<String> =
-        resolver(ctx, KeyNames.NINE)?.marks(keysState(ctx).copy(punctuation = punctuation))?.nineOne.orEmpty()
+        resolver(ctx, KeyNames.NINE)?.marks(keysState(ctx, punctuation))?.nineOne.orEmpty()
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
     fun resolver(ctx: Context, layout: String): RustKeyResolver? = SceneLayouts.board(ctx, layout)?.let {
@@ -187,14 +189,16 @@ object KeyCaps {
     }
 
     /** At key size as InputView makes it upright; a user layout as its own family and on-split have it. */
-    fun board(ctx: Context, shortcut: String, layout: String = defaultBoard(shortcut)): SceneKeyCell.Board {
+    fun board(
+        ctx: Context, shortcut: String, layout: String = defaultBoard(shortcut), punctuation: Map<String, String> = emptyMap(),
+    ): SceneKeyCell.Board {
         val screen = upright(ctx)
         val base = SceneLayouts.board(ctx, layout)?.fallback ?: layout
         val size = SwipeFates.size(screen, layout, CODE_ROWS[base] ?: ImKeyboards.Layout.TEXT, rowsOf(ctx, layout))
         // corners as BaseKeyboard.keyReadings says them; marks are the resolver's
         val alts = if (firstShown()) {
             // keyed by all they depend on: a setting changed within the turn is no stale reading
-            val state = keysState(ctx)
+            val state = keysState(ctx, punctuation)
             thisTurn(listOf(layout, state, KeyListsCache.user.current, SwipeSlotsCache.current, nineLetters())) {
                 resolver(ctx, layout)?.readings(state).orEmpty()
             }
@@ -202,7 +206,7 @@ object KeyCaps {
             emptyMap()
         }
         return SceneKeyCell.Board(layout, KeyId.of(shortcut).name, size.width, size.height, alts,
-            AppPrefs.getInstance().keyboard.letterCase.getValue().case, size.floating, size.split, screen.landscape, size.resize)
+            AppPrefs.getInstance().keyboard.letterCase.getValue().case, size.floating, size.split, screen.landscape, size.resize, punctuation)
     }
 
     /** Qwerty's where qwerty has it (九键's 重输 and 0 are the nine keys', 分词 the 14 keys'). */
