@@ -481,12 +481,6 @@ pub fn clip_folder_menu(folders: Vec<String>, name: String) -> Vec<String> {
     calm(Vec::new, || panel::clip_folder_menu(&folders, &name))
 }
 
-/// The kind still chosen (a bit, 0 for 全部) once a page's clips hold the kinds `offered`.
-#[uniffi::export]
-pub fn clip_kind_kept(chosen: u32, offered: u32) -> u32 {
-    calm(|| 0, || kinds::kept(chosen as u8, offered as u8).into())
-}
-
 /// The filter's row in a panel `height` points high: its own height, how far below it a finger still means it, whether it
 /// stays as the cards scroll.
 #[derive(uniffi::Record)]
