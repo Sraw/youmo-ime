@@ -88,10 +88,14 @@ pub fn moved(folders: &[String], name: &str, by: i32) -> Option<Vec<String>> {
     })
 }
 
-/// The phone's, then the backup's that it has not.
+/// What a backup can bring the folders to, and how many it has at most.
+pub const MOST_OF_A_BACKUP: usize = 1000;
+
+/// The phone's, then the backup's that it has not, while there are fewer than [`MOST_OF_A_BACKUP`].
 pub fn merged(phone: &[String], backup: &[String]) -> Vec<String> {
     let mut seen = HashSet::new();
-    phone.iter().chain(backup).filter(|f| seen.insert(f.as_str())).cloned().collect()
+    let most = MOST_OF_A_BACKUP.max(phone.len());
+    phone.iter().chain(backup).filter(|f| seen.insert(f.as_str())).take(most).cloned().collect()
 }
 
 #[cfg(test)]
@@ -156,5 +160,9 @@ mod tests {
         let of = |phone, backup| merged(&names(phone), &names(backup));
         assert_eq!(of(&["a", "b"], &["c", "b", "D", "c"]), ["a", "b", "c", "D"]);
         assert_eq!(of(&[], &["x"]), ["x"]);
+        let many = |n: usize, of: &str| (0..n).map(|i| format!("{of}{i}")).collect::<Vec<_>>();
+        let all = merged(&many(999, "a"), &many(5, "b"));
+        assert_eq!((all.len(), all[999].as_str()), (1000, "b0"));
+        assert_eq!(merged(&many(1200, "a"), &many(5, "b")), many(1200, "a"), "the phone's own have no limit");
     }
 }
