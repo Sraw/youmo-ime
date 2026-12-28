@@ -524,7 +524,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                     }
                 }
             }
-        }.also { updateItemCount() }
+        }.also { recount() }
     }
 
     // a favourite of the same text made since is kept alone: two would show. One moved and copied or pasted since is
@@ -552,7 +552,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                 }
             }
         }
-        updateItemCount()
+        recount()
     }
 
     suspend fun purgeUnfavored(vararg unfavored: Unfavored) =
@@ -646,7 +646,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                 }
             }
         }
-        updateItemCount()
+        recount()
     }
 
     suspend fun purgeMarked(vararg ids: Int) = orNeutral(Unit) {
