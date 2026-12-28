@@ -237,7 +237,7 @@ final class MenuStageView: UIView {
         t.alignmentMode = .center
         t.contentsScale = Self.density
         t.foregroundColor = drawing?.color(first ? "genericActiveForeground" : "popupText")
-        t.frame = CGRect(x: b.left / Self.density, y: b.bottom / Self.density - 11, width: b.width / Self.density, height: 10)
+        t.frame = CGRect(x: b.left / Self.density, y: b.bottom / Self.density - 13, width: b.width / Self.density, height: 10)
         return t
     }
 

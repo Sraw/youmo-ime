@@ -184,7 +184,7 @@ export struct MenuStage {
     c.font = `${Math.round(8 * density * this.crop.scale)}px sans-serif`;
     c.textAlign = 'center';
     c.fillStyle = css((i === this.editor.under ? colors['genericActiveForeground'] : colors['popupText']) ?? 0);
-    c.fillText(words, (box.left + box.right) / 2, box.bottom - density, box.right - box.left);
+    c.fillText(words, (box.left + box.right) / 2, box.bottom - 3 * density * this.crop.scale, box.right - box.left);
   }
 
   private ringed(b: StageBox, x: number, y: number, density: number): void {

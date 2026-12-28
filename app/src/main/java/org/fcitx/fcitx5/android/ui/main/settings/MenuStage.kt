@@ -223,7 +223,7 @@ class MenuStage(
         small.textSize = dp(TAG_DP) * scale
         val width = small.measureText(words)
         if (width > box.width()) small.textSize *= box.width() / width
-        canvas.drawText(words, box.centerX(), box.bottom - dp(1) * scale, small)
+        canvas.drawText(words, box.centerX(), box.bottom - dp(TAG_UP_DP) * scale, small)
     }
 
     private fun drawCarried(canvas: Canvas) {
@@ -450,3 +450,5 @@ class MenuStage(
         )
     }
 }
+        // over the line round a selected item
+        const val TAG_UP_DP = 3
