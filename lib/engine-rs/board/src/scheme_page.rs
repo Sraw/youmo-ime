@@ -38,7 +38,7 @@ pub struct Row {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MapKey {
-    /// `Q`, `;`.
+    /// `Q`, `;`; 乱序17's as its keyboard writes them (`HP`), with no initials after them.
     pub key: String,
     pub initials: String,
     pub finals: String,
@@ -47,7 +47,7 @@ pub struct MapKey {
 /// 键位图.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct KeyMap {
-    /// The letter rows as on a keyboard, `;` after L where the scheme types it.
+    /// The letter rows as on the scheme's keyboard, `;` after L where the scheme types it.
     pub rows: Vec<Vec<MapKey>>,
     /// How a syllable with no initial is typed.
     pub zero: String,
@@ -160,23 +160,44 @@ pub fn add_ready(dir: &str, id: &str) -> Kept {
     own(dir).add_ready(id).map(|()| done(id)).map_err(told)
 }
 
+// 乱序17 has a keyboard of its own: `luan17.xml`'s rows and faces, by the letter each key types
+const LUAN17: [&str; 3] = ["h:HP s:Sh z:Zh b:B x:X m:MS", "l:L d:D y:Y w:WZ j:JK n:NR", "c:Ch q:Q g:G f:CF t:T"];
+
+// the finals of a key, a word each
+fn finals_on(scheme: &ShuangpinScheme, c: char) -> String {
+    let (_, finals) = legend(scheme, c);
+    // ü as people read it; jqxy's own is written u
+    finals.iter().map(|f| f.replace("ve", "üe").replace('v', "ü")).collect::<Vec<_>>().join(" ")
+}
+
+fn luan17_map(scheme: &ShuangpinScheme) -> KeyMap {
+    let key = |k: &str| {
+        let (sent, face) = k.split_once(':').expect("a letter and a face");
+        let c = sent.chars().next().expect("a letter");
+        MapKey { key: face.into(), initials: String::new(), finals: finals_on(scheme, c) }
+    };
+    KeyMap { rows: LUAN17.map(|r| r.split(' ').map(key).collect()).into(), zero: zero_line(scheme) }
+}
+
+fn zero_line(scheme: &ShuangpinScheme) -> String {
+    let ways: Vec<String> = zero_ways(scheme).iter().map(|(s, code)| format!("{s} {}", code.to_uppercase())).collect();
+    ways.join("  ")
+}
+
 fn key_map(scheme: &ShuangpinScheme) -> KeyMap {
     let key = |c: char| {
-        let (initials, finals) = legend(scheme, c);
-        // ü as people read it; jqxy's own is written u
-        let finals: Vec<String> = finals.iter().map(|f| f.replace("ve", "üe").replace('v', "ü")).collect();
-        MapKey { key: c.to_ascii_uppercase().into(), initials: initials.join(" "), finals: finals.join(" ") }
+        let (initials, _) = legend(scheme, c);
+        MapKey { key: c.to_ascii_uppercase().into(), initials: initials.join(" "), finals: finals_on(scheme, c) }
     };
     let semicolon = scheme.types(u16::from(b';'));
     let row = |r: &str| r.chars().filter(|c| *c != ';' || semicolon).map(key).collect();
-    let zero: Vec<String> = zero_ways(scheme).iter().map(|(s, code)| format!("{s} {}", code.to_uppercase())).collect();
-    KeyMap { rows: ["qwertyuiop", "asdfghjkl;", "zxcvbnm"].map(row).into(), zero: zero.join("  ") }
+    KeyMap { rows: ["qwertyuiop", "asdfghjkl;", "zxcvbnm"].map(row).into(), zero: zero_line(scheme) }
 }
 
 /// [stored]'s, whether typed with or not; None where it does not read.
 pub fn map(dir: &str, stored: &str) -> Option<KeyMap> {
     if let Some(name) = engine_name(stored) {
-        return ShuangpinScheme::named(name).map(key_map);
+        return ShuangpinScheme::named(name).map(if name == "LUAN17" { luan17_map } else { key_map });
     }
     let text = own(dir).text(stored)?;
     let read = scheme_file::read(text.as_bytes()).ok()?;

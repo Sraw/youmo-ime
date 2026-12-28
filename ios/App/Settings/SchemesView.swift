@@ -249,6 +249,10 @@ struct SchemeQuestions: ViewModifier {
 /// 键位图: the letter rows, each key its initial and finals.
 private struct SchemeKeysView: View {
     let map: SchemeMap
+    // the finals of the fullest key, a line each: every key is as tall as it asks
+    private var lines: Int { max(2, map.rows.joined().map { $0.finals.split(separator: " ").count }.max() ?? 0) }
+    // 乱序17's six to a row are wider
+    private var wide: CGFloat { (map.rows.map(\.count).max() ?? 0) > 6 ? 34 : 56 }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -257,11 +261,12 @@ private struct SchemeKeysView: View {
                     ForEach(row, id: \.key) { k in
                         VStack(spacing: 0) {
                             Text(k.initials.isEmpty ? k.key : "\(k.key) \(k.initials)").font(.caption2.bold())
-                            Text(k.finals).font(.system(size: 9)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            Text(k.finals.replacingOccurrences(of: " ", with: "\n")).font(.system(size: 9)).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center).lineLimit(lines)
                         }
-                        .lineLimit(2)
+                        .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .frame(maxWidth: 34, minHeight: 40, maxHeight: 40)
+                        .frame(maxWidth: wide, minHeight: CGFloat(18 + 11 * lines), maxHeight: CGFloat(18 + 11 * lines))
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary.opacity(0.4)))
                         .accessibilityElement(children: .combine)
                     }
