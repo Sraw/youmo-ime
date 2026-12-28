@@ -3933,10 +3933,14 @@ def st741(d):
             check(chip() == "浅", f"打开跟随再选，卡片是「{chip()}」")
             check(not keyboard_dark("打开跟随后系统浅色时的键盘"), "打开跟随后系统浅色，键盘还是深色")
             d.look(dark="on")
+            # the page reads the mode as it opens
+            d._back_home()
             d.themes_page()
+            d.shot("full", "应用转成深色模式后，跟随的主题")
             check(chip() == "深", f"应用转成深色模式后，跟随的主题卡片是「{chip()}」")
         finally:
             d.look(dark="system")
+            d._back_home()
             d.themes_page()
             d.delete_theme(own)
             d.switch("follow-dark", True)
