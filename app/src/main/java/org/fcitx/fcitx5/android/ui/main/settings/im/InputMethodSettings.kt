@@ -127,7 +127,7 @@ private fun auxToggle(key: String, @StringRes title: Int, @StringRes summary: In
 
 private val auxButton = auxToggle(EngineSettings.AUX_BUTTON, R.string.aux_button, R.string.aux_button_summary, auxCode.notFor)
 
-private val auxDirect = auxToggle(EngineSettings.AUX_DIRECT, R.string.aux_direct, R.string.aux_direct_summary)
+private val auxDirect = auxToggle(EngineSettings.AUX_DIRECT, R.string.aux_direct, R.string.aux_direct_summary, auxCode.notFor)
 
 private val auxCodeImport = FileImport(
     AUX_CODE_IMPORT, R.string.aux_code_import, R.string.aux_code_import_none,

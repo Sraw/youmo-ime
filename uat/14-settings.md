@@ -2611,10 +2611,10 @@
 - **鸿蒙**：设备脚本（双拼那一步手工看）；那一行怎么写由单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others` 断言。
 - **iOS**：单测 testTheKeyboardsLineSaysTheOneInUseAndTheOthers。
 
-### ST-681 [P1] 辅助码下面有「候选栏显示「形」」和「双拼直接接着打」两个开关
+### ST-681 [P1] 辅助码下面有「候选栏显示「形」」和「辅助码直接接着打」两个开关
 - **前提**：B0-设置；安卓、鸿蒙、iPhone 都看；**辅助码** 是「关」。
-- **操作**：打开 **通用输入**，看 **辅助码** 下面；选「自然码」再看。关掉 **候选栏显示「形」**，回到框里打 zhen；打开它和 **双拼直接接着打**，换成双拼打几个字再接一个字母。
-- **预期**：辅助码关着时下面没有这两行；开了以后 **候选栏显示「形」** 开着、**双拼直接接着打** 关着，中间是 **辅助码方式**。关掉以后打 zhen，候选栏没有 **形**；打开后有。直接接着打后，对得上的候选上方写着码。
+- **操作**：打开 **通用输入**，看 **辅助码** 下面；选「自然码」再看。关掉 **候选栏显示「形」**，回到框里打 zhen；打开它和 **辅助码直接接着打**，全拼和双拼各打几个字再接一个字母。
+- **预期**：辅助码关着时下面没有这两行；开了以后 **候选栏显示「形」** 开着、**辅助码直接接着打** 关着，中间是 **辅助码方式**。关掉以后打 zhen，候选栏没有 **形**；打开后有。直接接着打后，对得上的候选上方写着码。
 - **JVM**：`InputMethodSettingsScreenTest.theAuxCodeImportShowsForAnImportedTable`（显示条件）、`EngineOptionsTest.theTwoWaysIntoTheAuxCodeAreSwitchedApart`（默认值）。
 - **设备**：脚本。
 - **鸿蒙**：harness `anAuxCodeTypedStraightOn`、`theTwoWaysIntoTheAuxCodeAreFound`（设置里搜得到、点亮那一行），单测 `Settings.test.ets`（默认值、传给引擎）；那一页手工看。

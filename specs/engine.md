@@ -813,11 +813,19 @@ short pieces a line, not every piece of it.
   characters of `NAMED_PARTS` it has start with their part's initial: 91% and up for 自然码, 鹤形 and 墨奇, 11% and
   less for 五笔 86 and 仓颉; a table with fewer than ten of them, `FEWEST_TOLD`, is let through rather than refused for
   a wrong reason); the doors' `on_luan17` tells the settings pages, which say why not to one whose 双拼 is 乱序17.
-- **双拼直接接着打.** `session/direct_aux.rs`, on 双拼's 26 keys but 乱序17's (`im::reads_aux_direct`; the user's own schemes
-  too), while 形 is not lit. The keys are read twice: all as pinyin, and those before the code as pinyin whose last
-  character has the code. The keys after the last `'` and what is picked decide: odd, from three, the last key is the code;
-  even, from four, the last two (`code_at`). The code is a second reading, never typed text: ⌫, Enter and the cursor act
-  on keys alone, and with the cursor inside the row or a syllable held as shown over the code's keys (a tap's pick) there is only the pinyin.
+- **辅助码直接接着打.** `session/direct_aux.rs`, wherever 形 is and on a layout's own groups (`im::reads_aux_direct`; the
+  user's own 双拼 schemes too, 注音 never), while 形 is not lit. The keys are read again: all as pinyin, and those before
+  the code as pinyin whose last character has the code. The code is another reading, never typed text: ⌫, Enter and the
+  cursor act on keys alone, and with the cursor inside the row, or a syllable held as shown (a tap's pick), taken off the
+  bar or glided over the code's keys, there is only the pinyin.
+  - *Where it starts* (`codes_at`), of the keys after the last `'` and what is picked. 双拼: odd, from three, the last key;
+    even, from four, the last two. 全拼 (`spells_full_pinyin`), whose syllables have no fixed length (`pin` and `g` are
+    `ping`): the last key and the last two, each only where whole syllables may end before it (`ends_whole`); the two are
+    weighed alike, the best of the likelier listed first. A candidate picked by its code is
+    read again as it was listed, more keys following (`Direct::goes_on`): 漏按的键 fills in a last syllable only there. Each has its own decoder state, `HabitOrder` and reranker, as
+    both grow by a key at a time.
+  - *What a key types* is as with 形 (`DirectParts::keys`, `factory::direct_keys`): any letter on a grouped key, 乱序17's
+    by its initials and only with a table of initials; the code row writes the first candidate's.
   - *A tap in the code row* (`plain_place`) is read on the pinyin's row. On what is picked, and where both rows are the
     same up to the code, it does as with the setting off; on the code, or where they differ before it (corrections read
     otherwise), it only moves the cursor: another syllable may stand there, and none is listed in its place.
@@ -836,11 +844,13 @@ short pieces a line, not every piece of it.
     part of the graph, so arcs onto the last key are made anew at every decode and the rest are kept.
   - The filter tells the session whether 形 is lit (`Session::aux_by_key`) and gives the codes over its candidates
     where the filter has none (`codes_over`).
-  Measured by `youmo-eval aux-direct` (one who types no codes, one who does, slips by `--touch`), which fails past 3.5
-  points more keys changing what is shown or 1 point fewer sentences right: run it after a change to the scores, the
-  decoder or the penalties. Slips lose next to nothing by it (55.5% of sentences right with a key tapped beside, 55.2% with it on).
-  A key takes about twice the time (medium, odd keys, on the Mac: 0.7 to 1.3 ms; with every correction on 1.1 to 2.5), and the second
-  state some 4 MB at 中档, 7 MB at 高档. Rust alone: the platforms have the row in their settings and nothing else.
+  Measured by `youmo-eval aux-direct` (one who types no codes, one who does, slips by `--touch`; `--scheme` any of the
+  keyboards), which on 双拼's 26 keys fails past 3.5 points more keys changing what is shown or 1 point fewer sentences
+  right: run it after a change to the scores, the decoder or the penalties. The other keyboards were opened by the user's
+  choice, without that measure and with no bounds: the more letters a key has, the more characters fit. Slips lose next to nothing by it (55.5% of sentences right with a key tapped beside, 55.2% with it on).
+  A key takes about twice the time (medium, odd keys, on the Mac: 0.7 to 1.3 ms; with every correction on 1.1 to 2.5),
+  in full pinyin, which reads with both codes, 0.28 to 0.44 ms on 26 keys and 0.8 to 1.9 on nine (the 95th of a hundred
+  0.95 to 1.5 and 3.3 to 5.0): the sentence model reads only the sentences that fit the code, and the second state some 4 MB at 中档, 7 MB at 高档, in full pinyin a third too. Rust alone: the platforms have the row in their settings and nothing else.
 - **Lone characters only** (展开候选's 单, `FilterAct::Singles`; `Snapshot.singles_only` tells the bar). Keeps the
   candidates of one character, with the strokes and tones chosen or with none. It looks through up to
   `SINGLES_LOOK_AHEAD` (30 000), not 2000: one key of a table lists over 20 000 (二笔's z). No lone characters are lifted

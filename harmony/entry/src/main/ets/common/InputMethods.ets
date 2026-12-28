@@ -233,7 +233,7 @@ export const STROKE_MODE: EngineOption = { key: 'StrokeMode', values: ['Head', '
 export const TONE_MODE: EngineOption = { key: 'ToneMode', values: ['PerChar', 'Head', 'Any'] };
 export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Moran', 'Moqi', 'Hexing', 'Huma', 'Wubi86', 'Wubi98', 'Imported'] };
 export const AUX_MODE: EngineOption = { key: 'AuxCodeMode', values: ['Head', 'PerChar', 'Any'] };
-// 候选栏显示「形」, and 双拼's last keys as the code without it
+// 候选栏显示「形」, and the last keys as the code without it
 export const AUX_BUTTON: EngineOption = { key: 'AuxCodeButton', values: ON_FIRST };
 export const AUX_DIRECT: EngineOption = { key: 'AuxCodeDirect', values: OFF_FIRST };
 export const AUX_IMPORTED = 'Imported';

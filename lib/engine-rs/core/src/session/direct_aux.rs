@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 双拼直接接着打: the last key or two of 双拼 read as the aux code of the last character too, without 形. The plain
-//! reading stands beside it, and the scores say which goes first.
+//! 辅助码直接接着打: the last key or two read as the aux code of the last character too, without 形. The plain reading
+//! stands beside it, and the scores say which goes first.
 
 use super::coarse_candidates::{CoarseCandidates, word_text};
 use super::habit_order::{Ctx, HabitOrder};
@@ -32,11 +32,20 @@ const SECOND: usize = 1;
 // the score of a reading there is none of
 const NONE_READ: f32 = -60.0;
 
-/// What [PinyinParts](super::pinyin_session::PinyinParts) gives for it: the table, asked as each input starts, and a
-/// picker of its own, as one keeps what it read from key to key.
+/// What [PinyinParts](super::pinyin_session::PinyinParts) gives for it: the table, asked as each input starts, what
+/// the keys type of a code, and a picker of its own for each reading ([Direct::readers]), as one keeps what it read
+/// from key to key.
 pub struct DirectParts<'d> {
     pub table: AuxSource<'d>,
-    pub reranker: Option<Box<dyn SentencePicker + 'd>>,
+    pub keys: AuxKeys,
+    pub rerankers: [Option<Box<dyn SentencePicker + 'd>>; 2],
+}
+
+/// What a reading keeps from key to key.
+#[derive(Default)]
+struct Reader {
+    decoder: Option<DecoderState>,
+    habit_order: HabitOrder,
 }
 
 /// The session's side of it.
@@ -44,55 +53,94 @@ pub struct DirectParts<'d> {
 pub(super) struct Direct {
     // read for the input being typed; Some(None): no table
     table: Option<Option<Rc<AuxTable>>>,
-    decoder: Option<DecoderState>,
-    habit_order: RefCell<HabitOrder>,
+    // 双拼's one reading by the first; 全拼's by the code's letters, as a key may be read with either
+    readers: [Reader; 2],
     /// 形 is lit: the code is typed there.
     pub by_key: bool,
     // the plain reading alone is asked for
     plain: bool,
+    /// The keys are read as going on, a code taken off after them.
+    pub goes_on: bool,
 }
 
 impl Direct {
     pub fn reset_decoder(&mut self) {
-        self.decoder = None;
+        self.readers.iter_mut().for_each(|r| r.decoder = None);
     }
 }
 
 /// The aux reading among a [Read]'s candidates.
 pub(super) struct DirectRead {
-    /// Where the code starts in the input.
+    /// Where the code of the reading weighed best starts in the input.
+    at: usize,
+    listed: Vec<Listed>,
+}
+
+/// A candidate of it, with its last character's code.
+struct Listed {
+    cand: Cand,
+    // as its hint shows it, and its letters
+    code: Text,
+    letters: Vec<u8>,
     at: usize,
     decoded: Rc<Decoded>,
-    // those listed, each with its last character's code
-    listed: Vec<(Cand, Text)>,
+}
+
+/// The keys before [at] read with the code there.
+struct Coded {
+    at: usize,
+    typed: Vec<Vec<u16>>,
+    decoded: Rc<Decoded>,
+    listed: Vec<Cand>,
+    score: f32,
 }
 
 impl DirectRead {
-    fn has(&self, c: &Cand) -> bool {
-        self.listed.iter().any(|(x, _)| Rc::ptr_eq(x, c))
+    fn of(&self, c: &Cand) -> Option<&Listed> {
+        self.listed.iter().find(|l| Rc::ptr_eq(&l.cand, c))
     }
 
     /// [c]'s code as its hint, where it is the aux reading's.
     pub fn code(&self, c: &Cand) -> Option<&Text> {
-        self.listed.iter().find(|(x, _)| Rc::ptr_eq(x, c)).map(|(_, code)| code)
+        self.of(c).map(|l| &l.code)
     }
 
     /// The code of the one that shows as [text] with [hint].
     pub fn code_shown(&self, text: &[u16], hint: &[u16]) -> Option<&Text> {
-        self.listed.iter().find(|(c, code)| code == hint && u16s(&c.text) == text).map(|(_, code)| code)
+        self.listed.iter().find(|l| l.code == hint && u16s(&l.cand.text) == text).map(|l| &l.code)
     }
 }
 
-/// Where in [input], read from [from], an aux code starts: the last key where the keys since the last separator are
-/// odd, the last two where even, a syllable at least before them; None for none, or keys that are no letters.
-fn code_at(input: &[u16], from: usize) -> Option<usize> {
+/// Where in [input], read from [from], an aux code may start, a key at least since the last separator before it. In
+/// 双拼 ([open] off): the last key where the keys since the separator are odd, the last two where even. In 全拼, whose
+/// syllables have no fixed length: both.
+fn codes_at(input: &[u16], from: usize, open: bool) -> impl Iterator<Item = usize> {
     let tail = input[from..].iter().rposition(|&c| c == SEPARATOR).map_or(from, |i| from + i + 1);
-    let keys = input.len() - tail;
-    if keys < 3 {
-        return None;
+    let (end, keys) = (input.len(), input.len() - tail);
+    let may = move |&letters: &usize| if open { keys > letters } else { keys >= 3 && (keys - letters) % 2 == 0 };
+    (1..=2).filter(may).map(move |letters| end - letters)
+}
+
+/// The letters the key [c] types of a code; None for a key without any, or a letter chosen on the nine keys.
+fn code_letters(keys: &AuxKeys, c: u16) -> Option<Vec<u16>> {
+    match keys {
+        AuxKeys::Nine(_) => keys.nine_letters(c),
+        _ => (u16::from(b'a')..=u16::from(b'z')).contains(&c).then(|| keys.letters(c)),
     }
-    let at = input.len() - if keys % 2 == 1 { 1 } else { 2 };
-    input[at..].iter().all(|c| (u16::from(b'a')..=u16::from(b'z')).contains(c)).then_some(at)
+}
+
+/// Whether the keys since the last separator can be whole syllables: all else fits no code, and need not be decoded.
+fn ends_whole(graph: &SyllableGraph) -> bool {
+    let n = graph.end();
+    let tail = graph.input.iter().rposition(|&c| c == SEPARATOR).map_or(0, |i| i + 1);
+    let mut on = vec![false; n + 1];
+    (0..=tail.min(n)).for_each(|i| on[i] = true);
+    for at in 0..n {
+        if on[at] {
+            graph.edges(at).filter(|&e| graph.kind(e) == Kind::Syllable).for_each(|e| on[graph.to(e)] = true);
+        }
+    }
+    on[n]
 }
 
 /// The plain reading as it is weighed: the first shown, whether it is the decoder's own and not the user's or a
@@ -103,11 +151,15 @@ struct Plain<'a> {
     score: f32,
 }
 
+fn weight(letters: usize) -> f32 {
+    if letters == 1 { ONE_LETTER } else { TWO_LETTERS }
+}
+
 /// Whether the aux reading [text] of [score] goes first: with one letter also where the characters shown stay.
 fn leads(plain: Option<&Plain>, letters: usize, text: &str, score: f32) -> bool {
     let Some(p) = plain else { return true };
     let stays = letters == 1 && p.first.starts_with(text);
-    p.decoded && (stays || score + if letters == 1 { ONE_LETTER } else { TWO_LETTERS } >= p.score)
+    p.decoded && (stays || score + weight(letters) >= p.score)
 }
 
 /// [plain] with [aux] before it or after its first, [LEADING] or [SECOND] of them, each text once; and those put in.
@@ -133,23 +185,12 @@ impl PinyinSession<'_> {
             return;
         }
         let from = self.read_from();
-        let Some(at) = code_at(&self.input, from) else { return };
-        // a syllable held as shown over the code's keys reads them as pinyin
-        if self.recorder.pressed.glided(at, self.input.len()) || self.fixes.iter().any(|f| f.end > at) {
+        let open = self.p.segmenter.spells_full_pinyin();
+        let ats: Vec<usize> = codes_at(&self.input, from, open).collect();
+        let mut found: Vec<Coded> = ats.into_iter().filter_map(|at| self.read_coded(from, at, open)).collect();
+        if found.is_empty() {
             return;
         }
-        let Some(table) = self.direct_table() else { return };
-        let typed: Vec<Vec<u16>> = self.input[at..].iter().map(|&c| vec![c]).collect();
-        let (decoded, listed) = self.decode_direct(from, at, &table, &typed);
-        let Some(score) = listed.first().map(|_| {
-            let all = decoded.sentences.iter().chain(&decoded.words);
-            all.filter(|c| self.fits_code(&decoded.graph, c, &table, &typed))
-                .map(|c| c.score)
-                .next()
-                .unwrap_or(NONE_READ)
-        }) else {
-            return;
-        };
         let read = std::mem::take(&mut self.last_read);
         let lead = {
             let plain = read.candidates.first().map(|first| {
@@ -160,19 +201,68 @@ impl PinyinSession<'_> {
                 let score = d.and_then(|d| d.sentences.first().or(d.words.first())).map_or(NONE_READ, |c| c.score);
                 Plain { first: &first.text, decoded: own && !used && !latin, score }
             });
-            leads(plain.as_ref(), typed.len(), &listed[0].text, score)
+            let first = |c: &Coded| leads(plain.as_ref(), c.typed.len(), &c.listed[0].text, c.score);
+            let weighed = |c: &Coded| c.score + weight(c.typed.len());
+            found.sort_by(|a, b| first(b).cmp(&first(a)).then(weighed(b).total_cmp(&weighed(a))));
+            first(&found[0])
         };
-        let (candidates, listed) = merged(read.candidates, listed, lead);
-        let code = |c: &Cand| {
-            let code = table.code_of(last_char(&c.text), &typed, &AuxKeys::Letters).unwrap_or_default();
-            code.iter().map(|&b| u16::from(b)).collect()
-        };
-        let listed: Vec<(Cand, Text)> = listed.into_iter().map(|c| (c.clone(), code(&c))).collect();
+        // the best with either code, then the rest of the likelier
+        let mut all: Vec<Cand> = found.iter().map(|c| c.listed[0].clone()).collect();
+        all.extend(found[0].listed.iter().skip(1).cloned());
+        let mut seen = std::collections::HashSet::new();
+        all.retain(|c| seen.insert(c.text.clone()));
+        let (candidates, listed) = merged(read.candidates, all, lead);
+        let (table, keys) =
+            (self.direct_table().expect("read by it"), &self.p.direct.as_ref().expect("read by it").keys);
+        let listed: Vec<Listed> = listed
+            .into_iter()
+            .map(|cand| {
+                let c = found.iter().find(|c| holds(&c.listed, &cand)).expect("one of theirs");
+                let letters = table.code_of(last_char(&cand.text), &c.typed, keys).unwrap_or_default();
+                Listed {
+                    code: u16s(&keys.shown(letters)),
+                    letters: letters.to_vec(),
+                    at: c.at,
+                    decoded: c.decoded.clone(),
+                    cand,
+                }
+            })
+            .collect();
         self.last_read = Read { candidates, ..read };
+        let at = found[0].at;
         if lead {
-            self.show_code(&decoded.graph, &listed[0].0, at);
+            // as with 形: several letters a key, by the first candidate's
+            let shown = match keys {
+                AuxKeys::Letters => self.input[at..].to_vec(),
+                _ => {
+                    let letters: Vec<u8> = listed[0].letters.iter().copied().take(self.input.len() - at).collect();
+                    u16s(&keys.shown(&letters))
+                }
+            };
+            self.show_code(&found[0].decoded.graph, &listed[0].cand, at, &shown);
         }
-        self.last_read.direct = Some(DirectRead { at, decoded: Rc::new(decoded), listed });
+        self.last_read.direct = Some(DirectRead { at, listed });
+    }
+
+    // the keys before [at] with those from it as the last character's code, None where they are none or fit nothing
+    fn read_coded(&mut self, from: usize, at: usize, open: bool) -> Option<Coded> {
+        let pressed = &self.recorder.pressed;
+        // a syllable held as shown or taken off the bar over the code's keys reads them as pinyin
+        let taken = |i| pressed.column(i) || pressed.pinned(i).is_some();
+        if pressed.glided(at, self.input.len())
+            || (at..self.input.len()).any(taken)
+            || self.fixes.iter().any(|f| f.end > at)
+        {
+            return None;
+        }
+        let keys = &self.p.direct.as_ref()?.keys;
+        let typed: Vec<Vec<u16>> = self.input[at..].iter().map(|&c| code_letters(keys, c)).collect::<Option<_>>()?;
+        let table = self.direct_table()?;
+        let (decoded, listed) = self.decode_direct(from, at, &table, &typed, open)?;
+        listed.first()?;
+        let all = decoded.sentences.iter().chain(&decoded.words);
+        let score = all.filter(|c| self.fits_code(&decoded.graph, c, &table, &typed)).map(|c| c.score).next();
+        Some(Coded { at, typed, decoded: Rc::new(decoded), listed, score: score.unwrap_or(NONE_READ) })
     }
 
     fn direct_table(&mut self) -> Option<Rc<AuxTable>> {
@@ -181,17 +271,36 @@ impl PinyinSession<'_> {
     }
 
     // the keys before the code read whole, the last character with the code, and the first of them by the user's habits
-    fn decode_direct(&mut self, from: usize, at: usize, table: &AuxTable, typed: &[Vec<u16>]) -> (Decoded, Vec<Cand>) {
+    fn decode_direct(
+        &mut self,
+        from: usize,
+        at: usize,
+        table: &AuxTable,
+        typed: &[Vec<u16>],
+        open: bool,
+    ) -> Option<(Decoded, Vec<Cand>)> {
         let touches = self.recorder.pressed.touches(from, at);
         let by_hand = self.recorder.pressed.by_hand(from, at);
-        let keys = Typed { touches: touches.as_deref(), by_hand: Some(&by_hand), goes_on: true, ..Typed::default() };
+        let grouped = self.keyed().is_some_and(|k| k.letters().is_grouped);
+        let taps = if grouped { self.recorder.pressed.taps(from, at) } else { None };
+        let pins = self.recorder.pressed.pins(from, at);
+        let keys = Typed {
+            taps: taps.as_deref(),
+            touches: touches.as_deref(),
+            by_hand: Some(&by_hand),
+            pins: &pins,
+            goes_on: true,
+        };
         let graph = self.p.segmenter.segment(&self.input[from..at], &keys);
+        if open && !ends_whole(&graph) {
+            return None;
+        }
+        let which = if open { typed.len() - 1 } else { 0 };
         let (graph, free) = self.held_graph(graph);
         let (prev2, prev) = self.prev_pair();
         let after = self.ranked_after();
         let d = self.direct.as_mut().expect("asked for");
-        let mut state = d.decoder.take();
-        let habit_order = d.habit_order.take();
+        let Reader { decoder: mut state, habit_order } = std::mem::take(&mut d.readers[which]);
         let fits = |c: u32| table.fits(c, typed);
         let p = &self.p;
         let user = self.user.as_ref().map(|u| &u.model);
@@ -217,24 +326,33 @@ impl PinyinSession<'_> {
             let levels = ho.levels(&cx, d, &graph, from, after.as_deref(), first.as_ref(), &read);
             (enforced, with, words, levels)
         });
+        let habit_order = habits.into_inner();
+        let fits = |c: &Cand| self.fits_code(&graph, c, table, typed);
+        let first = sentences.iter().take(with).filter(|c| fits(c)).count();
+        let sentences: Vec<Cand> = sentences.into_iter().filter(|c| fits(c)).collect();
+        // none listed: nor of the user's own, put in with the levels
+        let mut others = words.iter().chain(levels.iter().flat_map(|l| &l.injected));
+        if sentences.is_empty() && !others.any(fits) {
+            self.direct.as_mut().expect("asked for").readers[which] = Reader { decoder: state, habit_order };
+            return None;
+        }
         let before = self.text_before();
-        let picker = self.p.direct.as_mut().and_then(|d| d.reranker.as_mut());
-        let sentences = reranked(picker, &before, &[], sentences, with);
+        let picker = self.p.direct.as_mut().and_then(|d| d.rerankers[which].as_mut());
+        let sentences = reranked(picker, &before, &[], sentences, first);
         let decoded = Decoded {
             graph: Rc::new(graph),
             free,
             sentences,
             words,
             more: false,
-            with,
+            with: first,
             levels: levels.into(),
             long: Rc::default(),
         };
-        let listed = self.listed_direct(&habits.borrow(), &decoded, table, typed);
+        let listed = self.listed_direct(&habit_order, &decoded, table, typed);
         let d = self.direct.as_mut().expect("asked for");
-        d.decoder = state;
-        d.habit_order = habits;
-        (decoded, listed)
+        d.readers[which] = Reader { decoder: state, habit_order };
+        Some((decoded, listed))
     }
 
     fn listed_direct(&self, habits: &HabitOrder, d: &Decoded, table: &AuxTable, typed: &[Vec<u16>]) -> Vec<Cand> {
@@ -281,10 +399,10 @@ impl PinyinSession<'_> {
     }
 
     // the code row as 形 shows it: `shuang pin ·f`
-    fn show_code(&mut self, graph: &SyllableGraph, first: &Cand, at: usize) {
+    fn show_code(&mut self, graph: &SyllableGraph, first: &Cand, at: usize, code: &[u16]) {
         let mut shown = self.preedit_of(graph, first, &mut Vec::new());
         shown.add(&[u16::from(b' '), AUX_SHOWN as u16], at, at, false);
-        shown.add(&self.input[at..], at, self.input.len(), false);
+        shown.add(code, at, self.input.len(), false);
         let mut preedit = self.picked_text();
         let picked = preedit.len();
         let marks = shown.marks.iter().map(|&(a, b)| ((a + picked) as i32, (b + picked) as i32)).collect();
@@ -298,18 +416,20 @@ impl PinyinSession<'_> {
 
     /// What [c], a candidate of the last read, was read off: the aux reading's keys are those before its code.
     pub(super) fn decoded_for(&self, c: &Cand) -> Option<Rc<Decoded>> {
-        let direct = self.last_read.direct.as_ref().filter(|d| d.has(c));
-        direct.map(|d| d.decoded.clone()).or_else(|| self.last_read.decoded.clone())
+        let direct = self.last_read.direct.as_ref().and_then(|d| d.of(c));
+        direct.map(|l| l.decoded.clone()).or_else(|| self.last_read.decoded.clone())
     }
 
     /// [c] picked where it is the aux reading's: as its pinyin alone would list it, so what is learned is of the
     /// pinyin.
     pub(super) fn pick_direct(&mut self, c: &Cand) -> Option<Snapshot> {
-        let at = self.last_read.direct.as_ref().filter(|d| d.has(c))?.at;
+        let at = self.last_read.direct.as_ref()?.of(c)?.at;
         self.recorder.pressed.split_off(at);
         self.input.truncate(at);
         self.cursor = at;
         self.fix_log.clear();
+        // read as it was listed: a syllable a key short at the end is one only where more follows
+        self.direct_goes_on(true);
         self.read_plain();
         let place = |s: &Self| s.last_read.candidates.iter().position(|x| x.text == c.text && x.end == c.end);
         // a word is in the list however far down, a sentence may be only the code's
@@ -320,7 +440,15 @@ impl PinyinSession<'_> {
             self.last_read.candidates.push(c.clone());
             self.last_read.candidates.len() - 1
         });
-        Some(self.pick(index as i32))
+        let picked = self.pick(index as i32);
+        self.direct_goes_on(false);
+        Some(picked)
+    }
+
+    fn direct_goes_on(&mut self, on: bool) {
+        if let Some(d) = self.direct.as_mut() {
+            d.goes_on = on;
+        }
     }
 
     /// Reads without the aux reading.
@@ -366,10 +494,18 @@ impl PinyinSession<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pinyin::NineKeyLetters;
     use crate::session::cand;
 
     fn at(input: &str) -> Option<usize> {
-        code_at(&u16s(input), 0)
+        codes_at(&u16s(input), 0, false).next()
+    }
+
+    #[test]
+    fn where_syllables_have_no_fixed_length_the_last_key_and_the_last_two_may_be_a_code() {
+        let at = |input: &str, from: usize| codes_at(&u16s(input), from, true).collect::<Vec<_>>();
+        assert_eq!([at("", 0), at("a", 0), at("ab", 0)], [vec![], vec![], vec![1]]);
+        assert_eq!([at("ping", 0), at("ping", 2), at("xi'an", 0)], [vec![3, 2], vec![3], vec![4]]);
     }
 
     #[test]
@@ -381,13 +517,19 @@ mod tests {
     #[test]
     fn keys_after_the_separator_alone_count() {
         assert_eq!([at("uhpb'f"), at("uhpb'fk"), at("u'pbf"), at("uhpb'")], [None, None, Some(4), None]);
-        assert_eq!(code_at(&u16s("uhpbf"), 2), Some(4), "what is picked is left out");
-        assert_eq!(code_at(&u16s("uhpb"), 2), None);
+        assert_eq!(codes_at(&u16s("uhpbf"), 2, false).next(), Some(4), "what is picked is left out");
+        assert_eq!(codes_at(&u16s("uhpb"), 2, false).next(), None);
     }
 
     #[test]
     fn a_key_that_is_no_letter_is_no_code() {
-        assert_eq!([at("uhp;"), at("uh;"), at("uhP"), at("uh;pf")], [None, None, None, Some(4)]);
+        let of = |keys: &AuxKeys, c: char| code_letters(keys, c as u16).map(|l| lossy(&l));
+        assert_eq!([';', 'P', 'f'].map(|c| of(&AuxKeys::Letters, c)), [None, None, Some("f".into())]);
+        assert_eq!(of(&AuxKeys::Luan17, 'f'), Some("cf".into()));
+        let sp = NineKeyLetters::nine_sp();
+        let nine = AuxKeys::Nine(sp.clone());
+        assert_eq!(code_letters(&nine, sp.key(u16::from(b'd'))).map(|l| lossy(&l)), Some("def".into()));
+        assert_eq!([code_letters(&nine, sp.key(u16::from(b';'))), code_letters(&nine, u16::from(b'D'))], [None, None]);
     }
 
     fn plain(first: &str, decoded: bool) -> Plain<'_> {

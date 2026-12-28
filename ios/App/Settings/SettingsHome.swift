@@ -152,8 +152,8 @@ enum SettingTexts {
             SettingItem(id: "AuxCodeButton", title: "候选栏显示「形」", summary: "所有能用辅助码的键盘都管"),
             SettingItem(id: "AuxCodeMode", title: "辅助码方式", summary: "打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」",
                         look: .plain(names: filterWays)),
-            SettingItem(id: "AuxCodeDirect", title: "双拼直接接着打",
-                        summary: "双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」"),
+            SettingItem(id: "AuxCodeDirect", title: "辅助码直接接着打",
+                        summary: "打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。拼音、双拼的键盘都能用，注音不行；「辅助码方式」只管「形」"),
             SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开）",
                         look: .link { AnyView(AuxCodeView()) }),
             SettingItem(id: "Fuzzy", title: "模糊音", look: .flags(none: "未开启", [

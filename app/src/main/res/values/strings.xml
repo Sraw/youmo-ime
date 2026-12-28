@@ -1266,8 +1266,8 @@
     <string name="aux_mode_summary">Which character the letters are of. One per character, jb: j the first\'s, b the second\'s, keeps 镇定</string>
     <string name="aux_button">Show 形 on the candidate bar</string>
     <string name="aux_button_summary">On every keyboard with auxiliary codes; off, ` on a hardware keyboard types only punctuation</string>
-    <string name="aux_direct">Type the code right after shuangpin</string>
-    <string name="aux_direct_summary">On 26-key shuangpin, a letter or two typed after the pinyin is the last character\'s code, without 形. Other keyboards and 乱序17 still use 形; the auxiliary code mode is of 形 alone</string>
+    <string name="aux_direct">Type the code right after the pinyin</string>
+    <string name="aux_direct_summary">A letter or two typed after the pinyin is the last character\'s code, without 形. On every pinyin and shuangpin keyboard, not zhuyin; the auxiliary code mode is of 形 alone</string>
     <string name="aux_code_import">Import an auxiliary code table</string>
     <string name="aux_code_import_none">None imported yet: a text file, a character and its code per line (字=码, or a tab or space between), replacing the last one</string>
     <string name="aux_code_import_count">%1$d characters imported; another file replaces them</string>

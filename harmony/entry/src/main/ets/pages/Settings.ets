@@ -1223,7 +1223,7 @@ struct SettingsPage {
           value: optionIn(this.s.options, AUX_MODE)
         })
         this.optionSwitch({
-          title: '双拼直接接着打', summary: '双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」',
+          title: '辅助码直接接着打', summary: '打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。拼音、双拼的键盘都能用，注音不行；「辅助码方式」只管「形」',
           option: AUX_DIRECT, value: optionIn(this.s.options, AUX_DIRECT)
         })
       }

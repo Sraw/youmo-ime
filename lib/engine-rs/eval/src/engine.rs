@@ -104,7 +104,7 @@ pub enum Family {
 
 pub fn family(scheme: Option<&str>) -> Option<Family> {
     Some(match scheme {
-        None => Family::Pinyin,
+        None | Some("pinyin") => Family::Pinyin,
         Some(NO_LATIN) => Family::NoLatin,
         Some(s) if shuangpin(s).is_some() => Family::Shuangpin,
         Some(s) if grouped_scheme(s).is_some() => Family::Grouped,

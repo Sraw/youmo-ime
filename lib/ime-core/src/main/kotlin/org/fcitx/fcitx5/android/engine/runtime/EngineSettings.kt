@@ -69,7 +69,7 @@ data class EngineSettings(
     val auxMode: String = STROKE_HEAD,
     /** 候选栏显示「形」, and a hardware keyboard's ` with it. */
     val auxButton: Boolean = true,
-    /** 双拼直接接着打: 双拼's last keys are the aux code too, without 形. */
+    /** 辅助码直接接着打: the last keys are the aux code too, without 形. */
     val auxDirect: Boolean = false,
     /** The tones' way. */
     val toneMode: String = STROKE_PER_CHAR,

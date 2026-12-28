@@ -122,7 +122,7 @@ pub struct EngineSettings {
     pub aux_mode: StrokeMode,
     /// 候选栏显示「形」, and `` ` `` with it.
     pub aux_button: bool,
-    /// 双拼直接接着打.
+    /// 辅助码直接接着打.
     pub aux_direct: bool,
     /// Typed with till the platform read the user's: no word of what 0.7.3's 调频 was. In no equality, changing nothing
     /// typed.

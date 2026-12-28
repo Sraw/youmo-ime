@@ -219,10 +219,10 @@ pub mod im {
         grouped || [SHUANGPIN, PINYIN, PINYIN_KEYS, PINYIN_KEYS18, T9].contains(&name)
     }
 
-    /// Whether [name]'s last keys may be an aux code without 形 (双拼直接接着打): 双拼's 26 keys, each letter a key. On
-    /// 乱序17 one code always starts a syllable too and most two spell one.
+    /// Whether [name]'s last keys may be an aux code without 形 (辅助码直接接着打): where 形 is, and on a layout's own
+    /// groups.
     pub fn reads_aux_direct(name: &str, scheme: &str) -> bool {
-        name == SHUANGPIN && scheme != super::settings::LUAN17
+        [PINYIN_KEYS_OWN, SHUANGPIN_KEYS_OWN].contains(&name) || takes_aux_code(name, scheme)
     }
 
     /// Whether [name]'s candidates are filtered, by lone characters and tones at least: every Chinese one.
