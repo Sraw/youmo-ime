@@ -52,6 +52,7 @@ fn the_set_written_for_these_rules() {
 }
 
 /// Keys, hashes, colours and files' names beside the numbers most like them: each one as it should be.
+// @Uat("TB-489")
 #[test]
 fn what_is_made_for_machines_is_no_number() {
     let [[right, told, should], ..] = counted(include_str!("data/clipboard_kinds_machine.tsv"));
@@ -94,6 +95,7 @@ fn an_entry_may_end_anywhere() {
         include_str!("data/clipboard_kinds.tsv"),
         include_str!("data/clipboard_kinds_held.tsv"),
         include_str!("data/clipboard_kinds_new.tsv"),
+        include_str!("data/clipboard_kinds_machine.tsv"),
     ];
     for text in sets.iter().flat_map(|s| s.lines()) {
         let text: Vec<u16> = text.encode_utf16().collect();
@@ -121,6 +123,8 @@ fn how_long_it_takes() {
         ("roads", "小熊路口三"),
         ("marks", "a."),
         ("dashes", "a-"),
+        ("chained", "ab1/"),
+        ("dots", "ab.c."),
         ("numerals", "一二"),
         ("all roads", "海通路 3 "),
     ];

@@ -1025,10 +1025,16 @@
 - **JVM**：`FeedbackButtonsUatTest.theBarsSoundAndVibrationFlipTheSettingsAndSaySo`、`FeedbackButtonsUatTest.withTheSystemsOffFollowingItIsDrawnOffAndTheFirstTapTurnsItOn`、`FeedbackButtonsUatTest.inThePanelATapFlipsItAndThePanelStays`；设备上冒烟一遍。
 
 ### TB-430 [P0] 剪贴板按号码、链接、地址筛，粘贴的是整条
-- **前提**：B0；依次复制 `SF0000000000012`、`https://example.com/a`、`张三 13800000002 小熊路18号`、`#000000`、`明天见`。
+- **前提**：B0；依次复制 `SF0000000000012`、`https://example.com/a`、`张三 13800000002 小熊路18号`、`明天见`。
 - **操作**：打开剪贴板面板（截图）；依次点 **号码**（截图）、**链接**、**地址**；在 **地址** 里点那一条；再打开面板。
-- **预期**：卡片上面一行「全部 号码 链接 地址」，**全部** 选中。号码里是第一、三条，链接里是第二条，地址里是第三条，次序不变，那一行不动，只换选中的。粘贴的是第三条整条。`#000000` 只在 **全部** 里。再打开时回到 **全部**，五条都在。读屏念「筛选：号码」和已选中。
+- **预期**：卡片上面一行「全部 号码 链接 地址」，**全部** 选中。号码里是第一、三条，链接里是第二条，地址里是第三条，次序不变，那一行不动，只换选中的。粘贴的是第三条整条。再打开时回到 **全部**，四条都在。读屏念「筛选：号码」和已选中。
 - **JVM**：`ClipboardKindsUatTest.eachKindShowsItsEntriesAndPastesThemWhole`；鸿蒙 harness `PanelsHarness/theClipboardFiltersByKind`；iOS harness `PanelsHarnessTests.testClipKinds`。
+
+### TB-489 [P1] [共用] 密钥、颜色、文件名不算号码，和它们写在一起的号码照算
+- **前提**：B0；依次复制 `#000000`、`IMG_20240506_123456.jpg`、一段字母数字混在一起的长串（如 `Ncef8CHRLzvdfzIjlCaleHah9i84D4cVegnI`）、`订单 #123456`、`#1F2937 13800000001`。
+- **操作**：打开剪贴板面板，点 **号码**。
+- **预期**：只有后两条；**全部** 里五条都在。
+- **JVM**：Rust 的 `what_is_made_for_machines_is_no_number`。
 
 ### TB-431 [P1] 剪贴板没有哪类内容就没有哪个按钮，最后一条没了回到「全部」
 - **前提**：B0；只复制过 `明天见`。

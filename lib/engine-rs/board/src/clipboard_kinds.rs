@@ -179,10 +179,13 @@ const PHONE_WORDS: [&str; 9] = ["电话", "热线", "客服", "拨", "打", "致
 const UNITS: [&str; 10] = ["元", "块", "万", "亿", "%", "度", "美元", "日元", "港元", "欧元"];
 
 /// What a file's name ends with: the digits in it are no number to call or look up.
-const FILES: [&str; 28] = [
-    "jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "svg", "mp4", "mov", "mkv", "avi", "mp3", "m4a", "wav", "flac",
-    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "zip", "rar", "apk",
+const FILES: [&str; 37] = [
+    "jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "svg", "dng", "mp4", "mov", "mkv", "avi", "webm", "mp3", "m4a",
+    "wav", "flac", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "json", "zip", "rar", "7z", "gz",
+    "tar", "apk", "ipa", "hap", "html",
 ];
+/// After these letters and digits however mixed are a number.
+const NUMBER_WORDS: [&str; 10] = ["单号", "订单", "运单", "快递", "编号", "序列号", "代码", "税号", "sn", "order"];
 
 /// Five digits or more, however parted and with letters or none, that are no date, time or amount, nor a colour, a key or
 /// a file's name.
@@ -191,18 +194,32 @@ fn has_number(text: &[char]) -> bool {
     // digits so far, and where the word before ended and whether it was of digits alone
     let mut count = 0;
     let mut last = (0, false);
+    // as far as a chain of words was looked at: each once, or a long one takes the square of its length
+    let mut looked = 0;
     while at < text.len() {
         if !text[at].is_ascii_alphanumeric() {
             at += 1;
             continue;
         }
         let from = at;
-        if let Some(end) = made_for_machines(text, from) {
+        let labelled = after_number_word(text, from);
+        let mut machine = colour(text, from);
+        if machine.is_none() && from >= looked && !labelled {
+            let chain = chain_end(text, from);
+            looked = chain;
+            match key(&text[from..chain]) {
+                Key::Holding => return true,
+                Key::Whole => machine = Some(chain),
+                Key::No => machine = file_name(text, chain),
+            }
+        }
+        if let Some(end) = machine {
             (at, last, count) = (end, (end, false), 0);
             continue;
         }
         at += text[at..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
-        let digits = digits_of(&text[from..at]);
+        let word = &text[from..at];
+        let digits = if labelled { word.iter().filter(|c| c.is_ascii_digit()).count() } else { digits_of(word) };
         let alone = text[from..at].iter().all(char::is_ascii_digit);
         let gap = &text[last.0..from];
         let joined = (1..=3).contains(&gap.len()) && gap.iter().all(|c| " -.()".contains(*c));
@@ -229,40 +246,98 @@ fn turns(word: &[char]) -> usize {
 }
 
 /// The digits of a word that count: all of 1234 and SF1234, of any other with letters in it a run of five (RA123456789CN),
-/// not 1920x1080's.
+/// not 1920x1080's nor a long one's of both cases.
 fn digits_of(word: &[char]) -> usize {
     if turns(word) <= 1 {
         return word.iter().filter(|c| c.is_ascii_digit()).count();
     }
+    let has = |of: fn(&char) -> bool| word.iter().any(of);
     let longest = word.split(|c| !c.is_ascii_digit()).map(<[char]>::len).max().unwrap_or(0);
-    if longest >= 5 { longest } else { 0 }
+    let secret = word.len() >= 20 && has(char::is_ascii_lowercase) && has(char::is_ascii_uppercase);
+    if longest >= 5 && !secret { longest } else { 0 }
 }
 
-/// Where what begins at `from`, a word's start, ends if it is a colour, a key or hash, or a file's name.
-fn made_for_machines(text: &[char], from: usize) -> Option<usize> {
-    let before = from.checked_sub(1).map(|i| text[i]);
-    let run = |of: fn(&char) -> bool| from + text[from..].iter().take_while(|c| of(c)).count();
-    let word = run(char::is_ascii_alphanumeric);
+/// What stands before `at`, but for spaces, colons and a #.
+fn said_before(text: &[char], at: usize) -> Vec<char> {
+    let before = &text[at.saturating_sub(12)..at];
+    let end = before.iter().rposition(|c| !" :#=".contains(*c)).map_or(0, |i| i + 1);
+    before[..end].iter().map(char::to_ascii_lowercase).collect()
+}
+
+fn after_number_word(text: &[char], at: usize) -> bool {
+    at > 0 && !text[at - 1].is_ascii_alphanumeric() && ends_any(&said_before(text, at), &NUMBER_WORDS)
+}
+
+/// Where the colour ends that begins at `from`: #000000, 0xFF123456. 订单 #123456 is a number.
+fn colour(text: &[char], from: usize) -> Option<usize> {
+    let word = from + text[from..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
     let hex = |from: usize| text[from..word].iter().all(char::is_ascii_hexdigit);
-    // 订单号#123456 is a number
-    let named = || from >= 2 && "号单码".contains(text[from - 2]);
-    if before == Some('#') && matches!(word - from, 3 | 6 | 8) && hex(from) && !named() {
-        return Some(word);
-    }
     if word - from > 2 && text[from] == '0' && matches!(text[from + 1], 'x' | 'X') && hex(from + 2) {
         return Some(word);
     }
-    let whole = run(|c| c.is_ascii_alphanumeric() || "_+/=-".contains(*c));
-    // letters and digits all mixed up; a number that has letters has them before, after or in one place within
-    if turns(&text[from..whole]) >= 5 {
-        return Some(whole);
+    if from == 0 || text[from - 1] != '#' || !matches!(word - from, 3 | 6 | 8) || !hex(from) {
+        return None;
     }
-    if text.get(whole) == Some(&'.') {
-        let end = whole + 1 + text[whole + 1..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
-        let last: String = text[whole + 1..end].iter().map(char::to_ascii_lowercase).collect();
-        if FILES.contains(&last.as_str()) {
+    let before = said_before(text, from);
+    let named = before.last().is_some_and(|c| is_han(*c) && *c != '色')
+        || ends_any(&before, &["order", "ticket", "issue", "no", "no."]);
+    let one = text[from..word].iter().all(|c| *c == text[from]);
+    (one || !named).then_some(word)
+}
+
+/// The end of the words joined by what joins a key's.
+fn chain_end(text: &[char], from: usize) -> usize {
+    from + text[from..].iter().take_while(|c| c.is_ascii_alphanumeric() || "_+/=-".contains(**c)).count()
+}
+
+enum Key {
+    No,
+    Whole,
+    /// With a number joined to it: a1b2c3d4/13800000001.
+    Holding,
+}
+
+/// Whether a chain is a key or hash: letters and digits all mixed up, where a number that has letters has them before,
+/// after or in one place within.
+fn key(chain: &[char]) -> Key {
+    let parts: Vec<&[char]> = chain.split(|c| !c.is_ascii_alphanumeric()).collect();
+    let hex = || chain.iter().all(|c| c.is_ascii_hexdigit() || *c == '-');
+    if parts.iter().map(|p| p.len()).eq([8, 4, 4, 4, 12]) && hex() {
+        return Key::Whole;
+    }
+    if turns(chain) < 5 {
+        return Key::No;
+    }
+    // a phone, QQ12345678, a company's code; UPS's
+    let number = |p: &&[char]| {
+        let letters = p.iter().take_while(|c| c.is_ascii_alphabetic()).count();
+        let digits = p[letters..].iter().take_while(|c| c.is_ascii_digit()).count();
+        (letters <= 3 && digits >= 8) || (p.len() == 18 && p.starts_with(&['1', 'Z']))
+    };
+    if parts.iter().any(number) { Key::Holding } else { Key::Whole }
+}
+
+/// Where the file's name ends whose first words end at `chain`: also a second copy's, and one with an app's name in it.
+fn file_name(text: &[char], chain: usize) -> Option<usize> {
+    let run = |from: usize, of: fn(&char) -> bool| from + text[from..].iter().take_while(|c| of(c)).count();
+    let mut at = chain;
+    let open = run(at, |c| *c == ' ').min(at + 1);
+    if text.get(open) == Some(&'(') {
+        let close = run(open + 1, char::is_ascii_digit);
+        if close > open + 1 && text.get(close) == Some(&')') {
+            at = close + 1;
+        }
+    }
+    for _ in 0..5 {
+        if text.get(at) != Some(&'.') {
+            return None;
+        }
+        let end = run(at + 1, char::is_ascii_alphanumeric);
+        let last: String = text[at + 1..end].iter().take(6).map(char::to_ascii_lowercase).collect();
+        if FILES.contains(&last.as_str()) && text.get(end) != Some(&'.') {
             return Some(end);
         }
+        at = end;
     }
     None
 }
