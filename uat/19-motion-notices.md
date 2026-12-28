@@ -1,6 +1,6 @@
 # 提示条、动画、始终显示悬浮条、候选字号
 
-规则见 [specs/app.md](../specs/app.md) 的提示一节；用户文档 [键盘](../docs/keyboard.md) 的提示和悬浮键盘两节、[设置](../docs/settings.md) 的外观一节。
+规则见 [specs/keyboard.md](../specs/keyboard.md) 的提示一节；用户文档 [键盘](../docs/keyboard.md) 的提示和悬浮键盘两节、[设置](../docs/settings.md) 的外观一节。
 
 ## 提示条
 

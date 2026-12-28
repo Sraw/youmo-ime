@@ -415,7 +415,7 @@ a settings page, rotation, a field type, an upgrade) is tried on a device before
   shared by the keys of its run) as KiB and GCs. Two builds' numbers are
   compared only from one emulator session, in at least three pairs, the order alternated (one first,
   then the other, ...): a run's medians move by up to 30% from session to session, and neither
-  side should always be the one run on the emulator longer up. The canvas's gates are in specs/app.md.
+  side should always be the one run on the emulator longer up.
   `uat/tools/perf.py A [B]` does all of that for two commits or trees: builds each as benchmark with
   its text pack, runs them alternately (A1 B1 B2 A2 ...), installs and imports the text pack through
   `PackImportProvider` each run (not the connected task: it uninstalls the app and the pack with it),

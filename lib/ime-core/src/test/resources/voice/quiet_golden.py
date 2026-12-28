@@ -3,7 +3,7 @@ noise, through Gain2 and silero VAD (v6.3, threshold 0.35, min speech 0.16 s and
 the gained samples high-passed (VoiceHighPass: scipy's 2nd-order Butterworth at 150 Hz), as VoiceListener feeds it)
 window by window, and the 060 streaming recognizer (the app's endpoints) on the gained samples: a
 line for each segment it wrote, with whether the rule as written here (independent of VoiceQuiet.kt)
-types it (specs/app.md, Quiet). A line: case#segment, the recognizer's text, from, to (samples),
+types it (specs/voice.md, Quiet). A line: case#segment, the recognizer's text, from, to (samples),
 keeps (1/0), then the talk's windows as power:voiced (mean square of the raw window, %.6g; 1
 voiced). The English clips are quiet_eval.py's (en_clips). Made with sherpa-onnx 2.x:
 

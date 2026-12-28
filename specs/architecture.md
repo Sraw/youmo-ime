@@ -40,7 +40,7 @@ raster icons by `icons.rs`, a word no one could read on its ground made one that
 `layout_writer.rs` (the app's built-in board, its keys moved to the skin's places), and
 `min-app="0.6.3"` only where one of those is written, else 0.6.0. It takes off macOS's extras, opens Sogou's sealed container (`sogou_container.rs`) and a ZIP holding one
 skin; `unsupported` names, by file name and structure, the formats said to be not supported yet
-(手心, Gboard, 仓 and 元书, an APK). What the apps ask of it: specs/app.md, Skins of other input methods. iOS and HarmonyOS build that without `sealed-skins`: no Sogou key and no
+(手心, Gboard, 仓 and 元书, an APK). What the apps ask of it: specs/themes.md, Skins of other input methods. iOS and HarmonyOS build that without `sealed-skins`: no Sogou key and no
 decryption in their binaries (export compliance), so a sealed container is refused as `SogouEncrypted` in its own words.
 It touches no disk and decodes no picture: it is handed the files unpacked in memory, and the platform decodes images. Hostile input throughout: every number and length is
 held to the bytes there, images to `limits::MAX_IMAGE_PIXELS` before decoding, names never become paths. Trime's
@@ -243,10 +243,10 @@ keep the cursor in sight, and a tap on it puts the cursor there (`HostApi.moveCu
 engine's `EngineEvent.CURSOR` with the place in the preedit), for a key missed in the middle of a
 long code to be typed or deleted there; arrows and the swipe on space move it too (`Action.Step`).
 Within the code the tap also lists the syllable it falls in alone (`HostApi.tapCode`, `EngineEvent.TAP`; [engine.md](engine.md)),
-in the field too with 编码行 输入框里 ([app.md](app.md)).
+in the field too with 编码行 输入框里 ([keyboard.md](keyboard.md#the-code-row)).
 编码行 输入框里 (实验性) is the user's choice to have the code in the field anyway, as the app's
 composing text, under the rule that nothing the keyboard cannot prove it wrote is deleted (`EditingSession.Kind.CODE`,
-`FieldCode`, `CodeInField`; [app.md](app.md) and [pitfalls.md](pitfalls.md#composing-text-in-the-app-outlives-the-keyboard)).
+`FieldCode`, `CodeInField`; [keyboard.md](keyboard.md#the-code-row) and [pitfalls.md](pitfalls.md#composing-text-in-the-app-outlives-the-keyboard)).
 
 ## The engine host
 

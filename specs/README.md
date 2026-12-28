@@ -9,7 +9,11 @@ user, and every setting, is in [`docs/`](../docs/README.md).
 |---|---|
 | [architecture.md](architecture.md) | any change: the modules, the processes and threads, a key's way from the screen to the editor |
 | [engine.md](engine.md) | touching `lib/engine-rs/core`: pinyin, tables, English, learning, ranking, the data files |
-| [app.md](app.md) | touching `app`: the service, the keyboard views, settings, persistence, the resource packs' side |
+| [app.md](app.md) | touching `app`: its packages, settings, persistence and backups, permissions; the entry to the next four |
+| [keyboard.md](keyboard.md) | touching the service or the keyboard's view: notices, motion, size and shape, the bar, floating, a hardware keyboard, the code row |
+| [keys.md](keys.md) | touching a key, a gesture or a command, the drawing, a layout, which keyboard is shown |
+| [themes.md](themes.md) | touching theme files, packs, what a theme draws, skins of other input methods |
+| [voice.md](voice.md) | touching voice input, either voice pack |
 | [data-and-build.md](data-and-build.md) | touching `build-logic`, a data release, `lexicon/`, native code, versions, CI |
 | [testing.md](testing.md) | finishing any change: which tests, the evaluation, trying it on a device |
 | [conventions.md](conventions.md) | writing code, comments, commits; adding a setting; product rules that are decided |

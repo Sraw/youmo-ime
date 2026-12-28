@@ -375,7 +375,7 @@ A new preference the keyboard needs at a lock screen must be in that copy.
 A toast from the keyboard is dropped while the app may not post notifications, Android 13's default
 (logcat: `Suppressing toast from package … by user request`): the input method is never the
 foreground app. What the keyboard says goes in its notice instead, `FcitxInputMethodService.say`
-(`tell` from another thread), see [Notices](app.md#notices). The settings' toasts are fine.
+(`tell` from another thread), see [Notices](keyboard.md#notices). The settings' toasts are fine.
 
 ### HarmonyOS: a canvas's images keep the last alpha
 

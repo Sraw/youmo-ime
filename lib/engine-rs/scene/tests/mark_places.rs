@@ -184,7 +184,7 @@ fn a_long_first_stays_on_its_key() {
 
 #[test]
 fn a_first_wider_than_its_key_is_left_out_and_said_so_a_short_one_is_drawn() {
-    // a mark with no room is left out (specs/app.md): the settings page tells it (MarkFate.Dropped)
+    // a mark with no room is left out (specs/keys.md): the settings page tells it (MarkFate.Dropped)
     let env = forms::env("qwerty", &forms::block());
     let marks = MarkSettings {
         up_at: At::BottomRight,

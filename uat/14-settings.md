@@ -2546,7 +2546,7 @@
 - **前提**：B0-设置；`python3 uat/fixtures/layouts/many.py 300 > many-300.layout` 做一份 300 个键的布局放进「下载」。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，给拼音用上，打几个字；在 0.8.0 上导入同一个文件。
 - **预期**：这一版导入、画出来、打字都正常。0.8.0 不导入，写着「需要幽默输入法 0.8.1 或更新（min-app）」，不闪退。
-- **JVM**：youmo-scene 的 `a_row_wider_than_the_board_is_squeezed_told_and_asks_for_081`；画出来的时间见 specs/app.md。
+- **JVM**：youmo-scene 的 `a_row_wider_than_the_board_is_squeezed_told_and_asks_for_081`；画出来的时间见 specs/keys.md。
 
 ### ST-603 [P2] [共用] 从 0.8.0 升级，手机上有很多写满长按、滑动的布局
 - **前提**：装着 0.8.0，导入过十个以上写了长按、滑动的布局，拼音用着其中一个。
