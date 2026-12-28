@@ -119,9 +119,11 @@ def tb70(d):
                 tab = next((n for n in s.ime() if n.text == "收藏" and n.b[1] < BAR_BOTTOM), None)
                 pick = next((n for n in s.nodes if n.text == "收藏" and (not tab or n.b != tab.b)), None)
                 check(pick, "长按菜单里没有「收藏」")
-                d.tap(pick.c, 0.3)
-                said = d.screen().find(text="已收藏", where="all")
-                check(said, "没有提示「已收藏」")
+                d.tap(pick.c, 0.1)
+                try:
+                    d.wait(lambda s: s.find(text="已收藏", where="all"), timeout=3, step=0.1)
+                except Blocked:
+                    check(False, f"没有提示「已收藏」：{d.screen().texts('all')[-14:]}")
                 time.sleep(3.5)
                 check(clip_item(d, "公园"), "收藏后最近里没有「公园」了")
             tab = next((n for n in d.screen().ime() if n.text == "收藏" and n.b[1] < BAR_BOTTOM), None)
@@ -2266,6 +2268,11 @@ def tb438(d):
     return f"最左 {first}，最右 {last}；删除再撤销后 {back}，里面的都在；改名后 {row}；删了家，两条都还在"
 
 
+case("TB-439", needs="jvm,iosunit,harmonyunit,manual:ClipFoldersUatTest 的 manyFoldersOnAPhoneUpright、manyFoldersOnItsSide、manyFoldersOneHanded、"
+     "manyFoldersOnTheSmallestFloating、manyFoldersInTheLargestFont、manyFoldersInADarkTheme、anEmptyFolderOnItsSide、anEmptyFolderOnTheSmallestFloating、"
+     "anEmptyFolderInTheLargestFont；左右分开和两条 10 万字的手工看")(lambda d: None)
+case("TB-440", needs="jvm,iosunit,harmonyunit,manual:ClipFoldersUatTest 的 aSensitiveOneStaysDottedAndAllOfItIsRead、"
+     "ClipboardSearchUatTest 的 aResultMovesItsFavouriteAndTheSearchStays；TalkBack 走一遍手工做")(lambda d: None)
 case("TB-434", needs="manual:上千条和很长的条目、各种键盘大小、大字体、升级后的旧条目，手工看；字体、单手、悬浮、左右分开时的样子在 JVM 上看过")(lambda d: None)
 case("TB-446", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 PanelsHarness 的 theThemesLooksComeAgainAsTheWindowTurns；一排的样子手工看")(lambda d: None)
 case("TB-447", platforms="ios", needs="iosunit:LooksHarnessTests 的 testTheThemesStylesReachTheBarAndThePanels；一排的样子手工看")(lambda d: None)

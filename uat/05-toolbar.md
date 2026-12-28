@@ -1079,7 +1079,7 @@
 - **前提**：同 TB-435 做完。
 - **操作**：收藏里长按 `明天见`，**移到分类 ▸**（截图），点 **家**；再长按它，**移到分类 ▸ → 未分类**；最近里长按 `明天见`，**收藏到… ▸ → 工作**；筛着 **工作** 时把它移到 **家**；把 `明天见` **取消收藏** 再点 **撤销**；编辑收藏里一条未分类的，改成和「家」里那条一样。
 - **预期**：第二层第一行是 **未分类**，现在在的分类勾着。提示依次是「已移到「家」」「已移出分类」「已移到「工作」」「已移到「家」」；先后不变，不多出一条。筛着时移走的马上不见，那一行还筛着 **工作**。撤销后回到原来的分类。两条改成一样后只剩一条，在「家」里。
-- **JVM**：`ClipFoldersUatTest.movedToAnotherFolderAndOutOfOne`，`ClipFoldersTest.unfavouritedAndUndoneItIsInItsFolderAgain`、`ClipFoldersTest.twoEditedIntoOneAreInTheFolderEitherHad`；Rust `a_favourites_folder_is_ticked_and_it_can_leave_it`、`one_is_kept_into_a_folder_and_moves_to_another`、`a_favourite_given_up_leaves_its_folder_and_its_undo_goes_back_to_it`、`two_edited_into_one_are_in_the_folder_either_had`。
+- **JVM**：`ClipFoldersUatTest.movedToAnotherFolderAndOutOfOne`，`ClipFoldersTest.unfavouritedAndUndoneItIsInItsFolderAgain`、`ClipFoldersTest.oneCopiedAgainBeforeItsUndoIsInItsFolderAndStaysIn最近`、`ClipFoldersTest.twoEditedIntoOneAreInTheFolderEitherHad`；Rust `a_favourites_folder_is_ticked_and_it_can_leave_it`、`one_is_kept_into_a_folder_and_moves_to_another`、`a_favourite_given_up_leaves_its_folder_and_its_undo_goes_back_to_it`、`two_edited_into_one_are_in_the_folder_either_had`。
 - **鸿蒙**：harness `PanelsHarness/aFavouriteMovesBetweenFolders`、`aHitsFavouriteMovesAndItsUndoGoesBack`、本机 `whatIsSaidOfTheClipboardsFolders`。
 - **iOS**：PanelsHarnessTests.testAClipIsKeptIntoAFolderAndMoves；PanelsHarnessTests.testFoldersNamedAsTheMenusOwnLinesAreTickedAlone。
 
@@ -1087,7 +1087,7 @@
 - **前提**：B0；分类「一」「二」「三」，「二」里有两条收藏。
 - **操作**：长按 **一**、**二**、**三** 看菜单（截图）；**二** 左移，再右移两次；点开 **二**，长按它改名为 `第二`；改名为 `三`；**删除分类**，3 秒内点 **撤销**；再删除，把其中一条移到 **一**，点 **撤销**；再删除，不撤销；清空剪贴板数据库。
 - **预期**：最左的没有 **左移**，最右的没有 **右移**。改名后还筛着它，里面两条都在；改成 `三` 说「已经有这个分类了」。删除不先问，提示「已删除分类「第二」，内容还在收藏里」，正筛着它就回到 **全部**，两条都在；撤销后名字、位置和里面的都回来，移到 **一** 的那条留在 **一**。清空后分类也没了。
-- **JVM**：`ClipFoldersUatTest.aFoldersOwnMenuRenamesMovesDeletesAndUndoes`，`ClipFoldersTest.renamedMovedDeletedAndUndoneWithWhatIsInIt`；Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`。
+- **JVM**：改名在小窗口里做，面板这时关了，再打开停在 **全部**：点 **第二**，里面两条都在。`ClipFoldersUatTest.aFoldersOwnMenuRenamesMovesDeletesAndUndoes`、`ClipFoldersUatTest.aFoldersMoveDeletionAndUndoSayWhyTheyDidNothing`（菜单开着时分类没了、存不下、清空后才撤销），`ClipFoldersTest.renamedMovedDeletedAndUndoneWithWhatIsInIt`；Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`。
 - **鸿蒙**：改名在 App 里做，回到键盘后面板停在 **全部**：点 **第二**，里面两条都在。harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
 - **iOS**：PanelsHarnessTests.testAFolderHeldIsMovedAndDeleted；PanelsHarnessTests.testACopyReadShowsTheFoldersAsTheyAre；改名：XCUITest `testClipFoldersInTheApp`。
 
@@ -1095,7 +1095,7 @@
 - **前提**：B0；20 个分类，有几个名字 20 个字，两条 10 万字的收藏。
 - **操作**：竖屏、横屏、单手、左右分开、悬浮缩到最小各打开一次收藏（截图），左右滑那一行，点最后一个分类；打开 **移到分类 ▸** 滑到底；系统字体调到最大再看；深色和浅色主题各看一次。
 - **预期**：＋ 一直在最右边，不跟着滑；选中的分类滑进看得见的地方；长名字用「…」截断；第二层菜单能上下滚，点旁边整个关掉，什么也不变。面板太矮时那一行连同 ＋ 跟着卡片滚上去。不卡，＋ 和选中的颜色看得清。
-- **JVM**：`ClipFoldersUatTest.manyFoldersOnAPhoneUpright`、`ClipFoldersUatTest.manyFoldersOnItsSide`、`ClipFoldersUatTest.manyFoldersOneHanded`、`ClipFoldersUatTest.manyFoldersOnTheSmallestFloating`、`ClipFoldersUatTest.manyFoldersInTheLargestFont`、`ClipFoldersUatTest.manyFoldersInADarkTheme`（两条 10 万字的和左右分开手工看）。
+- **JVM**：`ClipFoldersUatTest.manyFoldersOnAPhoneUpright`、`ClipFoldersUatTest.manyFoldersOnItsSide`、`ClipFoldersUatTest.manyFoldersOneHanded`、`ClipFoldersUatTest.manyFoldersOnTheSmallestFloating`、`ClipFoldersUatTest.manyFoldersInTheLargestFont`、`ClipFoldersUatTest.manyFoldersInADarkTheme`，空分类的提示 `ClipFoldersUatTest.anEmptyFolderOnItsSide`、`ClipFoldersUatTest.anEmptyFolderOnTheSmallestFloating`、`ClipFoldersUatTest.anEmptyFolderInTheLargestFont`（两条 10 万字的和左右分开手工看）。
 - **鸿蒙**：harness `PanelsHarness/manyFoldersAllHaveTheirButtonsAndLines`（按钮和菜单的行都在），样子手工截图。
 - **iOS**：PanelsHarnessTests.testManyFolders（二十个分类，深浅、最大字体，存图）；同一条里单手（iPhone 的面板单手时也占满宽度）；SplitHarnessTests.testTheFoldersRowSideways（横屏、左右分开）；PanelsHarnessTests.testTheMenusLinesAreWholeInTheLargestText；PanelsHarnessTests.testTheFoldersRowGoesUpInALowPanel（80 pt 高的面板，那一行和 ＋ 一起滚上去）；iPhone 没有悬浮键盘。
 
