@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipFolderDao
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
@@ -230,7 +231,7 @@ class ClipFoldersUatTest {
         said("已收藏")
         tab(R.string.clipboard_favorites)
         waitForCards(TOMORROW)
-        assertFalse("no folder and no kind: no row", h.shown(filter()))
+        waitForRow("全部", "＋")
         tab(R.string.clipboard_recent)
         waitForCards(TOMORROW, "后天见")
         assertEquals(listOf("新建分类"), second("后天见", R.string.clipboard_favorite_to))
@@ -259,18 +260,42 @@ class ClipFoldersUatTest {
         assertEquals(listOf("已经有这个分类了", "「链接」是固定的分类，换个名字", short, short, null), errors)
     }
 
-    // all its favourites gone, the folders are still there to be chosen, renamed or deleted
     @Test
-    @Uat("TB-436")
-    fun an收藏WithFoldersAloneHasTheirRow() {
+    @Uat("TB-455")
+    fun aFolderIsMadeBeforeAnyFavouriteAndNothingInTheRowMoves() {
         h.start()
-        made("工作")
-        h.clipboard()
+        h.copied(TOMORROW)
+        h.clipboard(TOMORROW)
+        assertFalse("最近 has its row for kinds alone", h.shown(filter()))
         tab(R.string.clipboard_favorites)
-        waitForRow("全部", "工作", "＋")
+        waitForRow("全部", "＋")
         assertTrue(chip("全部").isSelected)
-        assertTrue(h.box(filter()).bottom <= h.box(h.inputView).bottom)
+        val hint = "${s(R.string.favorites_empty)}\n${s(R.string.favorites_empty_long_press)}"
+        assertTrue(h.texts(h.inputView).toString(), hint in h.texts(h.inputView))
+        h.capture("ClipFoldersUatTest/nothing_kept")
+        val (all, plus) = h.box(chip("全部")) to h.box(chip("＋"))
+        h.tap(h.described("新建分类"))
+        assertEquals(listOf(null), named(opened(), "工作"))
+        waitForRow("全部", "工作", "＋")
+        h.tap(chip("工作"))
+        h.waitFor("the folder says it has nothing") { "这个分类里还没有收藏" in h.texts(h.inputView) }
+        tab(R.string.clipboard_recent)
+        waitForCards(TOMORROW)
+        into(TOMORROW, R.string.clipboard_favorite_to, "工作")
+        said("已收藏到「工作」")
+        tab(R.string.clipboard_favorites)
+        waitForCards(TOMORROW)
+        val kept = h.box(chip("全部")) to h.box(chip("＋"))
+        long(h.entry(TOMORROW)!!)
+        h.menuPick(s(R.string.clipboard_unfavorite))
+        h.waitFor("nothing kept") { h.relayout(); hint in h.texts(h.inputView) }
+        waitForRow("全部", "工作", "＋")
+        assertTrue("its folders are still there, 全部 chosen", chip("全部").isSelected)
         h.capture("ClipFoldersUatTest/folders_alone")
+        assertEquals("as the first favourite comes", all to plus, kept)
+        assertEquals("as the last one goes", all to plus, h.box(chip("全部")) to h.box(chip("＋")))
+        runBlocking { ClipboardManager.nukeTable() }
+        waitForRow("全部", "＋")
     }
 
     @Test
@@ -387,7 +412,7 @@ class ClipFoldersUatTest {
         into(LINK, R.string.clipboard_move_to, "一")
         waitForFiled(TOMORROW to "", LINK to "一")
         runBlocking { ClipboardManager.nukeTable() }
-        h.waitFor("no row") { h.relayout(); !h.shown(filter()) }
+        waitForRow("全部", "＋")
         assertRows(
             "the first goes no further left" to { assertEquals(listOf("改名", "右移", "删除分类"), menus[0]) },
             "one between" to { assertEquals(listOf("改名", "左移", "右移", "删除分类"), menus[1]) },
@@ -587,43 +612,50 @@ class ClipFoldersUatTest {
     }
 
     /** An empty folder's hint, all of it in sight under the row. */
-    private fun assertEmptyFolderFits(name: String) {
-        made("工作", "家")
+    private fun assertEmptyFits(name: String) {
+        // the longest of 收藏's own hints
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardHistoryLimit, 0)
         h.clipboard()
         tab(R.string.clipboard_favorites)
+        waitForRow("全部", "＋")
+        assertHintFits("nothing_kept_$name", "${s(R.string.favorites_empty)}\n${s(R.string.favorites_empty_limit_zero)}")
+        made("工作", "家")
         waitForRow("全部", "工作", "家", "＋")
         h.tap(chip("家"))
-        val hint = "这个分类里还没有收藏"
-        h.waitFor("the folder says it has nothing") { h.relayout(); hint in h.texts(h.inputView) }
+        assertHintFits("folder_empty_$name", "这个分类里还没有收藏")
+    }
+
+    private fun assertHintFits(name: String, hint: String) {
+        h.waitFor("said: $hint") { h.relayout(); hint in h.texts(h.inputView) }
         h.capture("ClipFoldersUatTest/$name")
         val words = KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().first { h.shown(it) && it.text.toString() == hint }
         val box = h.box(words)
         val room = h.box(filter().parent as View)
-        assertTrue("$name: $box in $room", box.top >= h.box(chip("家")).bottom - 1 && box.bottom <= room.bottom && box.left >= room.left && box.right <= room.right)
+        assertTrue("$name: $box in $room", box.top >= h.box(chip("全部")).bottom - 1 && box.bottom <= room.bottom && box.left >= room.left && box.right <= room.right)
         assertTrue("$name: all its lines", words.layout.height <= words.height)
     }
 
     @Test
-    @Uat("TB-439")
+    @Uat("TB-439", "TB-455")
     @Config(qualifiers = "zh-rCN-w851dp-h393dp-land-440dpi")
     fun anEmptyFolderOnItsSide() {
         h.start()
-        assertEmptyFolderFits("folder_empty_landscape")
+        assertEmptyFits("landscape")
     }
 
     @Test
-    @Uat("TB-439")
+    @Uat("TB-439", "TB-455")
     fun anEmptyFolderOnTheSmallestFloating() {
         floatSmallest()
-        assertEmptyFolderFits("folder_empty_floating_smallest")
+        assertEmptyFits("floating_smallest")
     }
 
     @Test
-    @Uat("TB-439")
+    @Uat("TB-439", "TB-455")
     @Config(qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi", fontScale = 2f)
     fun anEmptyFolderInTheLargestFont() {
         h.start()
-        assertEmptyFolderFits("folder_empty_large_font")
+        assertEmptyFits("large_font")
     }
 
     // 收藏 told again as something is copied: the row does not jump back to the chosen one under a finger scrolling it

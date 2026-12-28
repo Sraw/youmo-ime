@@ -239,9 +239,24 @@ extension TypingUITests {
     }
 
     /// 收藏's folders made, renamed and moved in the app, which the keyboard shows at once; what it does to them is in the app.
-    // @Uat("TB-436", "TB-438", "TB-441")
+    // @Uat("TB-436", "TB-438", "TB-441", "TB-455")
     func testClipFoldersInTheApp() {
         launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "2"])
+        panel("clipboard")
+        XCTAssertTrue(app.buttons["clip-favorites"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["clip-favorites"].tap()
+        XCTAssertTrue(app.buttons["clip-folder-new"].waitForExistence(timeout: 5), app.debugDescription)
+        step("150-clip-nothing-kept-light")
+        step("150-dark")
+        // its colours are read as it opens
+        app.buttons["clip-back"].tap()
+        panel("clipboard")
+        XCTAssertTrue(app.buttons["clip-folder-new"].waitForExistence(timeout: 5), app.debugDescription)
+        step("150-clip-nothing-kept-dark")
+        step("150-light")
+        app.buttons["clip-folder-new"].tap()
+        XCTAssertEqual(notice, "在幽默输入法 App 的「剪贴板」里新建分类")
+        app.buttons["clip-back"].tap()
         open("settings-words")
         open("clipboardPage")
         let said = app.staticTexts["said"]
@@ -273,6 +288,9 @@ extension TypingUITests {
         reveal(app.buttons["收藏"].firstMatch)
         app.buttons["收藏"].firstMatch.tap()
         reveal(app.buttons["clipFolderNew"])
+        XCTAssertTrue(chip("全部").isSelected, "there with nothing kept")
+        XCTAssertTrue(app.staticTexts["clipsEmpty"].exists)
+        step("151-clip-nothing-kept-app")
         app.buttons["clipFolderNew"].tap()
         named("work")
         XCTAssertTrue(chip("work").waitForExistence(timeout: 5), app.debugDescription)

@@ -1039,7 +1039,7 @@
 ### TB-431 [P1] 剪贴板没有哪类内容就没有哪个按钮，最后一条没了回到「全部」
 - **前提**：B0；只复制过 `明天见`。
 - **操作**：打开剪贴板面板；开着时再复制 `https://example.com/a`；点 **链接**；长按那条选 **收藏**，再长按选 **删除**；点 **收藏** 标签。
-- **预期**：先没有那一行；复制后出现「全部 链接」；删掉后那一行没了，`明天见` 又在；收藏页里又有「全部 链接」。
+- **预期**：先没有那一行；复制后出现「全部 链接」；删掉后那一行没了，`明天见` 又在；收藏页里是「全部 链接 ＋」。
 - **JVM**：`ClipboardKindsUatTest.theRowComesWithTheFirstOfAKindAndGoesWithTheLast`。
 
 ### TB-432 [P0] 显示成圆点的敏感内容不进筛选，也不让按钮出现
@@ -1070,10 +1070,18 @@
 ### TB-436 [P0] 还没有分类时一点就收藏；新建分类时一起收藏进去
 - **前提**：B0；没有收藏、没有分类；依次复制 `明天见`、`后天见`。
 - **操作**：长按 `明天见`，点 **收藏**，看收藏页；最近里长按 `后天见`，**收藏到… ▸ → 新建分类**，打 `工作`，确定；看收藏页；点 **＋**，取消；再点 **＋**，依次输入 `工作`、`链接`、空格、21 个字、` 家 `。
-- **预期**：收藏一步就好，不多问；这时收藏页没有那一行。新建后提示「已收藏到「工作」」，那一行是「全部 工作 ＋」，工作里是 `后天见`。取消什么都不变。`工作` 说「已经有这个分类了」，`链接` 说「「链接」是固定的分类，换个名字」，空格和 21 个字建不了；最后建出的是「家」，首尾没有空格，排在「工作」后面，点开是「这个分类里还没有收藏」。iPhone 上选新建分类、点 ＋ 说「在幽默输入法 App 的「剪贴板」里新建分类」。
-- **JVM**：`ClipFoldersUatTest.withNoFoldersOneTapKeepsAndANewOneTakesTheEntry`、`ClipFoldersUatTest.an收藏WithFoldersAloneHasTheirRow`，`ClipFoldersTest.aNewFolderTakesTheEntryInTheSameActAndANameNotAllowedNothing`；Rust `one_is_kept_into_a_folder_and_moves_to_another`、`the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`a_folder_has_a_name_of_its_own`。
+- **预期**：收藏一步就好，不多问；这时收藏页那一行只有「全部 ＋」。新建后提示「已收藏到「工作」」，那一行是「全部 工作 ＋」，工作里是 `后天见`。取消什么都不变。`工作` 说「已经有这个分类了」，`链接` 说「「链接」是固定的分类，换个名字」，空格和 21 个字建不了；最后建出的是「家」，首尾没有空格，排在「工作」后面，点开是「这个分类里还没有收藏」。iPhone 上选新建分类、点 ＋ 说「在幽默输入法 App 的「剪贴板」里新建分类」。
+- **JVM**：`ClipFoldersUatTest.withNoFoldersOneTapKeepsAndANewOneTakesTheEntry`，`ClipFoldersTest.aNewFolderTakesTheEntryInTheSameActAndANameNotAllowedNothing`；Rust `one_is_kept_into_a_folder_and_moves_to_another`、`the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`a_folder_has_a_name_of_its_own`。
 - **鸿蒙**：harness `PanelsHarness/aFoldersNameIsAskedOfTheApp`（App 里的表单手工看）、本机 `whatIsSaidOfTheClipboardsFolders`。
 - **iOS**：PanelsHarnessTests.testWithNoFolderATapKeepsAndANameIsForTheApp（键盘上）；XCUITest `testClipFoldersInTheApp`（App 里起名字）。
+
+### TB-455 [P1] [共用] 一条收藏都没有时先建分类，再往里放
+- **前提**：B0；没有收藏、没有分类；复制 `明天见`。
+- **操作**：打开剪贴板，看最近，点 **收藏**（截图，深浅各一张）；点 **＋** 建「工作」（鸿蒙、iPhone 在 App 里打名字）；点 **工作**，长按它看菜单，**删除分类** 再 **撤销**；最近里长按 `明天见`，**收藏到… ▸ → 工作**；回收藏看，把它 **取消收藏**；清空剪贴板数据库（鸿蒙、iPhone 是 **全部清空**）。最小悬浮、横屏、最大字体各看一次空的收藏页。
+- **预期**：最近没有那一行。收藏里那一行是「全部 ＋」，**全部** 选中，＋ 在最右边，下面是「还没有收藏」和怎么收藏。建好后是「全部 工作 ＋」，工作里是「这个分类里还没有收藏」，菜单是 **改名**、**删除分类**。放进第一条、拿走最后一条时，**全部** 和 ＋ 都不动。清空后又是「全部 ＋」。键盘小、字体大时提示不盖住那一行，也不缺字。iPhone 没开完全访问时面板照旧只有一句说明，没有那一行。
+- **JVM**：Rust `the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`；`ClipFoldersUatTest.aFolderIsMadeBeforeAnyFavouriteAndNothingInTheRowMoves`、`ClipFoldersUatTest.anEmptyFolderOnItsSide`、`ClipFoldersUatTest.anEmptyFolderOnTheSmallestFloating`、`ClipFoldersUatTest.anEmptyFolderInTheLargestFont`。
+- **鸿蒙**：harness `PanelsHarness/aFolderIsMadeBeforeAnyFavourite`（样子手工看）。
+- **iOS**：PanelsHarnessTests.testAFolderIsMadeBeforeAnyFavourite（深浅、最大字体，存图）；XCUITest `testClipFoldersInTheApp`（App 里）。
 
 ### TB-437 [P1] 移到别的分类、移出分类，已收藏的再「收藏到」
 - **前提**：同 TB-435 做完。
@@ -1086,7 +1094,7 @@
 ### TB-438 [P0] 分类改名、左右移、删除和撤销，内容一条不少
 - **前提**：B0；分类「一」「二」「三」，「二」里有两条收藏。
 - **操作**：长按 **一**、**二**、**三** 看菜单（截图）；**二** 左移，再右移两次；点开 **二**，长按它改名为 `第二`；改名为 `三`；**删除分类**，3 秒内点 **撤销**；再删除，把其中一条移到 **一**，点 **撤销**；再删除，不撤销；清空剪贴板数据库。
-- **预期**：最左的没有 **左移**，最右的没有 **右移**。改名后还筛着它，里面两条都在；改成 `三` 说「已经有这个分类了」。删除不先问，提示「已删除分类「第二」，内容还在收藏里」，正筛着它就回到 **全部**，两条都在；撤销后名字、位置和里面的都回来，移到 **一** 的那条留在 **一**。清空后分类也没了。
+- **预期**：最左的没有 **左移**，最右的没有 **右移**。改名后还筛着它，里面两条都在；改成 `三` 说「已经有这个分类了」。删除不先问，提示「已删除分类「第二」，内容还在收藏里」，正筛着它就回到 **全部**，两条都在；撤销后名字、位置和里面的都回来，移到 **一** 的那条留在 **一**。清空后分类也没了，那一行只剩「全部 ＋」。
 - **JVM**：改名在小窗口里做，面板这时关了，再打开停在 **全部**：点 **第二**，里面两条都在。`ClipFoldersUatTest.aFoldersOwnMenuRenamesMovesDeletesAndUndoes`、`ClipFoldersUatTest.aFoldersMoveDeletionAndUndoSayWhyTheyDidNothing`（菜单开着时分类没了、存不下、清空后才撤销），`ClipFoldersTest.renamedMovedDeletedAndUndoneWithWhatIsInIt`；Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`。
 - **鸿蒙**：改名在 App 里做，回到键盘后面板停在 **全部**：点 **第二**，里面两条都在。harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
 - **iOS**：PanelsHarnessTests.testAFolderHeldIsMovedAndDeleted；PanelsHarnessTests.testACopyReadShowsTheFoldersAsTheyAre；改名：XCUITest `testClipFoldersInTheApp`。

@@ -164,7 +164,7 @@ struct ClipboardView: View {
         HStack {
             ScrollViewReader { row in ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
-                    if !folders.isEmpty { chip("全部", "") { l in Button { folder = "" } label: { l } } }
+                    chip("全部", "") { l in Button { folder = "" } label: { l } }
                     ForEach(folders, id: \.self) { f in
                         // not a contextMenu: a List's row has one alone, the first folder's
                         chip(f, f) { l in

@@ -2194,7 +2194,7 @@ def tb436(d):
     _said_now(d, "已收藏")
     back_to_keys(d)
     _clip_favorites(d)
-    check(_folder_row(d) == [], f"没有分类时那一行 {_folder_row(d)}")
+    check(_folder_row(d) == ["全部", "＋"], f"没有分类时那一行 {_folder_row(d)}")
     back_to_keys(d)
     copy_word(d, "天气")
     d.open_page("text")
@@ -2219,7 +2219,35 @@ def tb436(d):
     _clip_favorites(d)
     row = _folder_row(d)
     check(row == ["全部", "工作", "＋"], f"取消后那一行 {row}")
-    return f"一点就收藏、没有分类时没有那一行；新建并收藏进「工作」；重名没建，取消后 {row}"
+    return f"一点就收藏、没有分类时那一行是全部和 ＋；新建并收藏进「工作」；重名没建，取消后 {row}"
+
+
+@case("TB-455", mutates=True, visual=True)
+def tb455(d):
+    copy_word(d, "公园")
+    d.open_page("text")
+    _clip_favorites(d)
+    row = _folder_row(d)
+    d.shot("kb", "一条收藏都没有：全部 ＋，下面是还没有收藏")
+    check(row == ["全部", "＋"], f"没有收藏时那一行 {row}")
+    plus = next(n.b for n in d.screen().ime() if n.desc == "新建分类")
+    ime(d, desc="新建分类", after=1.5)
+    _name_folder(d, "gongzuo", "工作")
+    d.open_page("text")
+    clip_panel(d)
+    ime(d, text="最近", after=0.8)
+    _clip_menu(d, "公园", "收藏到… ▸", "工作")
+    _said_now(d, "已收藏到「工作」")
+    back_to_keys(d)
+    _clip_favorites(d)
+    row = _folder_row(d)
+    d.shot("kb", "先建的分类里放进了一条")
+    check(row == ["全部", "工作", "＋"], f"建好后那一行 {row}")
+    now = next(n.b for n in d.screen().ime() if n.desc == "新建分类")
+    check(now == plus, f"＋ 挪了：{plus} → {now}")
+    d.tap(_chip(d, "工作").c, 0.8)
+    check(clip_item(d, "公园"), f"工作里 {[n.text for n in clip_items(d)]}")
+    return f"没有收藏时先建了「工作」，再放进一条，{row}，＋ 没动"
 
 
 @case("TB-438", mutates=True, visual=True)
