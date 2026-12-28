@@ -100,7 +100,7 @@ its rows laid out by the keyboard's own popup over the key on the ordinary uprig
 `youmo-board`'s `menu_editor` on all three (Android through `RustListEditor`): it keeps the places seen and works back the order to
 store that pops up so, so a swap or a step moves the two alone; letters and digits (the row under the finger) and symbols do not
 change places. `columns`, then `place` with the key width the engine gives, before the items are read: an addition settles there and
-may reorder them. A scroll list keeps its own order in a column (`ListEditing::Scroll`). The symbol picker's cells keep a built-in long press, outside the model.
+may reorder them. The key under it is drawn as the list being edited makes it (`LongPress::lists`, through the shared marks), after `place`. A scroll list keeps its own order in a column (`ListEditing::Scroll`). The symbol picker's cells keep a built-in long press, outside the model.
 What the page says besides the keys is the same on the three platforms. A tab of 乱序17's own keys stands while 双拼 is on with
 that scheme, 笔画's while it is added, then one of each user layout typed on: their keys are named apart from the 26 and the
 nine keys', which are edited on tabs of their own (iPhone: ffi-ios `own_boards`, `layouts_typed_on`, given to `SwipeEditor`). A
@@ -1092,7 +1092,11 @@ letters, 1's the rest of 搜狗's column. `KeyDef.Popup.Keyboard.Explicit.symbol
 as Chinese punctuation maps them and typed as keys to the engine (`Commit.AsKey`), as the full keyboard's long
 press is (the first candidate, then the mark: quotes in turn, brackets paired; `'` while typing is the syllable
 separator, as there); 1's too (owner decision: the nine keys' 1 and left column follow the punctuation mode, what
-shows is what is typed). With nothing typed 1 shows and types the first of that list (`MarkSettings.nineOne`, `keys/nine_one.rs`'
+shows is what is typed). 1's popup keeps its columns on every screen, so that it reads left to right the same everywhere: named by its key
+(`nine_one::is`, `KeyPopup::Items::centred`, a flag through the three doors), its keys share the room that leaves the column over the key the
+middle one (`PopupKeysLayout::centred`, `room`) and are sized by what they show; where a second row has no room (the iPhone's keyboard) it goes on
+at the right end of the first. Any other key's keys share the screen. The editor asks the same (`MenuEditor::room`, `shown`).
+With nothing typed 1 shows and types the first of that popup, left to right, the lower row first (`MarkSettings.nineOne`, `keys/nine_one.rs`'
 `face`: at most four marks in four full-width marks' room, `……` two, no `1`, command, variable or text over two characters; of the
 defaults not `.`), its `KeyResolver` leaving it empty where the column's list (`BesideOne`) lacks any of ，。？！ (an address's, the
 user's own), and the scene drawing it only over `{punct:,.?!}` on a `t9/1` beside a nine keys' column whose label no theme

@@ -633,19 +633,19 @@
 - **前提**：B0，拼音和英文的键盘都选九键；九键 1 的长按没改过；中文标点开。
 - **操作**：
   1. 拼音九键不打字，看 1 键，点一下；点 6，看 1 键；切到英文九键看 1 键。
-  2. 在 **按键 → 按键字符和快捷键 → 九键** 里点 1，全部删光再添加 `~ @ \ 1`，看弹出的样子（从左往右 `、～@1`），回测试页看 1 键（键角有上滑、左右滑的图标时也看得清），点一下；切英文九键再看、再点。
+  2. 在 **按键 → 按键字符和快捷键 → 九键** 里点 1，全部删光再添加 `~ @ \ 1`，看弹出的样子（从左往右 `1 ～ @ 、`）和图里 1 键上的字，回测试页看 1 键（键角有上滑、左右滑的图标时也看得清），点一下；切英文九键再看、再点。
   3. 把弹出的样子排成从左往右 `, . ? ! 1`（按住拖），看 1 键，点一下。
   4. 恢复此键默认；点网址框，用英文九键看 1 键；回普通框。
   5. 在 **滑动列** 的「九键」里删掉 `?`，看 1 键；恢复默认再看。
 - **预期**：
   1. 键上是 `：；～`，点出 `：`；打字时是 `分词`；英文是 `:;~^`。读屏念的是键上的字。
-  2. 键上和弹出的顺序一样，是 `、～@`，点出最左边的 `、`；英文是 `\~@`，点出 `\`。
+  2. 图里的 1 键跟着变；键上和弹出从左往右的顺序一样（`1` 不算），是 `～@、`，点出 `～`；英文是 `~@\`，点出 `~`。
   3. 键上是 `，。？！`，点出 `，`。
   4. 网址框里是 `,.?!`（左列是 `/ . .com :`），点出 `,`；回普通框是 `：；～`。
   5. 删掉后键上立刻是 `，。？！`，恢复后立刻回到 `：；～`。
-- **JVM**：app `KeysEverywhereUatTest.nineKeysOneShowsAndTypesTheFirstOfTheUsersListAndTheOldFourWithNoColumnOfThem`；规则本身在 board `keys_everywhere.rs`、scene `nine_one.rs`（装不下、命令、长文字、主题藏字、布局没有标点列）。
+- **JVM**：app `KeysEverywhereUatTest.nineKeysOneShowsAndTypesTheFirstOfTheUsersListAndTheOldFourWithNoColumnOfThem`；第 2、3 步在编辑器里做一遍是 `MenuStageTest.theNineKeysOneReadsAsItsListIsEdited`；规则本身在 board `keys_everywhere.rs`（`one_shows_its_popup_left_to_right_on_every_screen`：320–430 宽的手机、横屏、单手、悬浮、左右分开，键上都和弹出的一样）、scene `nine_one.rs`（装不下、命令、长文字、主题藏字、布局没有标点列）。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneShowsAndTypesTheFirstOfItsLongPress`、`.theNinesOneKeepsTheFourInAnAddress`。
-- **iOS**：KeysUatHarnessTests.testTheNineKeysOneShowsTheUsersList。
+- **iOS**：KeysUatHarnessTests.testTheNineKeysOneShowsTheUsersList、MenuStageTests.testTheNineKeysOneReadsAsItsListIsEdited（编辑器里 1 键跟着变）。
 
 ### KB-498 [P0] 九键 1 打出标点后，其余的在候选栏里换
 - **前提**：B0，拼音键盘选九键；九键 1 的长按没改过；中文标点开。
