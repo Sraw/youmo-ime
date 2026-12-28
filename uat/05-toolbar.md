@@ -1063,25 +1063,29 @@
 - **前提**：B0；收藏里有分类「工作」「家」（TB-436 的做法）；依次复制 `明天见`、`https://example.com/a`、`13800000001`。
 - **操作**：最近里长按 `明天见`，点 **收藏到… ▸**（截图），点 **工作**；长按 `https://example.com/a`，**收藏到… ▸ → 家**；长按 `13800000001`，点 **收藏**；点 **收藏** 标签（截图）；依次点 **工作**、**号码**、**家**，点里面那一条；再打开面板。
 - **预期**：第一层菜单里 **收藏** 照旧一点就收藏，**收藏到… ▸** 紧跟在它下面；第二层是「工作」「家」「新建分类」。提示「已收藏到「工作」」「已收藏到「家」」「已收藏」。收藏上面一行是「全部 工作 家 号码 链接 ＋」；工作里只有 `明天见`，家里只有链接，**全部** 里三条都在，新收藏的在前。点分类时那一行不动。粘贴的是整条。再打开回到 **全部**。最近的那一行和以前一样，没有分类和 ＋。
-- **JVM**：Rust `the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`one_is_kept_into_a_folder_and_moves_to_another`；鸿蒙 harness `PanelsHarness/aClipGoesStraightIntoAFolder`。
+- **JVM**：Rust `the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`one_is_kept_into_a_folder_and_moves_to_another`。
+- **鸿蒙**：harness `PanelsHarness/aClipGoesStraightIntoAFolder`。
 
 ### TB-436 [P0] 还没有分类时一点就收藏；新建分类时一起收藏进去
 - **前提**：B0；没有收藏、没有分类；依次复制 `明天见`、`后天见`。
 - **操作**：长按 `明天见`，点 **收藏**，看收藏页；最近里长按 `后天见`，**收藏到… ▸ → 新建分类**，打 `工作`，确定；看收藏页；点 **＋**，取消；再点 **＋**，依次输入 `工作`、`链接`、空格、21 个字、` 家 `。
 - **预期**：收藏一步就好，不多问；这时收藏页没有那一行。新建后提示「已收藏到「工作」」，那一行是「全部 工作 ＋」，工作里是 `后天见`。取消什么都不变。`工作` 说「已经有这个分类了」，`链接` 说「「链接」是固定的分类，换个名字」，空格和 21 个字建不了；最后建出的是「家」，首尾没有空格，排在「工作」后面，点开是「这个分类里还没有收藏」。iPhone 上选新建分类、点 ＋ 说「在幽默输入法 App 的「剪贴板」里新建分类」。
-- **JVM**：Rust `one_is_kept_into_a_folder_and_moves_to_another`、`the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`a_folder_has_a_name_of_its_own`；鸿蒙 harness `PanelsHarness/aFoldersNameIsAskedOfTheApp`（App 里的表单手工看）、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **JVM**：Rust `one_is_kept_into_a_folder_and_moves_to_another`、`the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`a_folder_has_a_name_of_its_own`。
+- **鸿蒙**：harness `PanelsHarness/aFoldersNameIsAskedOfTheApp`（App 里的表单手工看）、本机 `whatIsSaidOfTheClipboardsFolders`。
 
 ### TB-437 [P1] 移到别的分类、移出分类，已收藏的再「收藏到」
 - **前提**：同 TB-435 做完。
 - **操作**：收藏里长按 `明天见`，**移到分类 ▸**（截图），点 **家**；再长按它，**移到分类 ▸ → 未分类**；最近里长按 `明天见`，**收藏到… ▸ → 工作**；筛着 **工作** 时把它移到 **家**；把 `明天见` **取消收藏** 再点 **撤销**；编辑收藏里一条未分类的，改成和「家」里那条一样。
 - **预期**：第二层第一行是 **未分类**，现在在的分类勾着。提示依次是「已移到「家」」「已移出分类」「已移到「工作」」「已移到「家」」；先后不变，不多出一条。筛着时移走的马上不见，那一行还筛着 **工作**。撤销后回到原来的分类。两条改成一样后只剩一条，在「家」里。
-- **JVM**：Rust `a_favourites_folder_is_ticked_and_it_can_leave_it`、`one_is_kept_into_a_folder_and_moves_to_another`、`a_favourite_given_up_leaves_its_folder_and_its_undo_goes_back_to_it`、`two_edited_into_one_are_in_the_folder_either_had`；鸿蒙 harness `PanelsHarness/aFavouriteMovesBetweenFolders`、`aHitsFavouriteMovesAndItsUndoGoesBack`、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **JVM**：Rust `a_favourites_folder_is_ticked_and_it_can_leave_it`、`one_is_kept_into_a_folder_and_moves_to_another`、`a_favourite_given_up_leaves_its_folder_and_its_undo_goes_back_to_it`、`two_edited_into_one_are_in_the_folder_either_had`。
+- **鸿蒙**：harness `PanelsHarness/aFavouriteMovesBetweenFolders`、`aHitsFavouriteMovesAndItsUndoGoesBack`、本机 `whatIsSaidOfTheClipboardsFolders`。
 
 ### TB-438 [P0] 分类改名、左右移、删除和撤销，内容一条不少
 - **前提**：B0；分类「一」「二」「三」，「二」里有两条收藏。
 - **操作**：长按 **一**、**二**、**三** 看菜单（截图）；**二** 左移，再右移两次；点开 **二**，长按它改名为 `第二`；改名为 `三`；**删除分类**，3 秒内点 **撤销**；再删除，把其中一条移到 **一**，点 **撤销**；再删除，不撤销；清空剪贴板数据库。
 - **预期**：最左的没有 **左移**，最右的没有 **右移**。改名后还筛着它，里面两条都在；改成 `三` 说「已经有这个分类了」。删除不先问，提示「已删除分类「第二」，内容还在收藏里」，正筛着它就回到 **全部**，两条都在；撤销后名字、位置和里面的都回来，移到 **一** 的那条留在 **一**。清空后分类也没了。
-- **JVM**：Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`；鸿蒙 harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **JVM**：Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`。
+- **鸿蒙**：harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
 
 ### TB-439 [P1] 分类很多、名字很长、键盘很小时
 - **前提**：B0；20 个分类，有几个名字 20 个字，两条 10 万字的收藏。

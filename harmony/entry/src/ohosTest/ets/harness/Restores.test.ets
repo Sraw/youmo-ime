@@ -135,7 +135,10 @@ export default function restoresHarnessTest() {
         const clips = new Clips(dir);
         const id = clips.add(text, 1, 50) ?? 0;
         clips.favorite(id, 1);
-        clips.setFolder(id, folder);
+        if (folder.length > 0) {
+          clips.newFolder(folder, null, 1);
+          clips.setFolder(id, folder);
+        }
       };
       const all = (dir: string): string => {
         const page = new Clips(dir).page(true);
