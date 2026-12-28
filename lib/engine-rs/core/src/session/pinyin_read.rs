@@ -330,7 +330,8 @@ impl<'d> PinyinSession<'d> {
                 touches: touches.as_deref(),
                 by_hand: Some(&by_hand),
                 pins: &self.pins_read,
-                goes_on: self.held.as_ref().is_some_and(|h| !h.input.is_empty()),
+                goes_on: self.held.as_ref().is_some_and(|h| !h.input.is_empty())
+                    || self.direct.as_ref().is_some_and(|d| d.goes_on),
             },
         );
         let (graph, free) = self.held_graph(graph);

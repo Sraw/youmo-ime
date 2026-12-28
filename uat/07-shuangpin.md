@@ -774,11 +774,11 @@
 ### SP-140 [P1] [共用] 辅助码直接接着打：能用「形」的键盘都能用
 - **前提**：无（引擎级）。**辅助码直接接着打** 开着，词库和码表用测试自带的（双 yy、拼 fk 和 gv、品 kk、发 ff）。
 - **操作**：全拼打 `shuangpinf`，双拼（小鹤）打 `ulpbf`，26 键、18 键、14 键、九键和自己分组的键盘各打一遍，再按 ⌫。双拼换乱序17，打双拼两个字再按 CF；码表换成按字形编的再打一次。
-- **预期**：每种键盘上「双拼」都排第一，编码行 `shuang pin ·f`，⌫ 一下回到 `shuang pin`。乱序17 的编码行是 `·CF`，候选上方写要按的键 `CFJK`；按字形编的码表在乱序17 上没有 `·`，和「形」一样。
-- **JVM**：Rust `the_code_is_typed_straight_on_wherever_there_is_an_aux_code`、`on_luan17_the_code_goes_by_the_initials_on_the_keys`；设备上不跑。
+- **预期**：每种键盘上「双拼」都排第一，编码行 `shuang pin ·f`，⌫ 一下回到 `shuang pin`；辅助码选 **导入的码表** 也一样。乱序17 的编码行是 `·CF`，候选上方写要按的键 `CFJK`；按字形编的码表在乱序17 上没有 `·`，和「形」一样。
+- **JVM**：Rust `the_code_is_typed_straight_on_wherever_there_is_an_aux_code`、`a_table_imported_is_read_too`、`on_luan17_the_code_goes_by_the_initials_on_the_keys`；设备上不跑。
 
 ### SP-141 [P1] [共用] 辅助码直接接着打：全拼多打的字母能接成更长的音节时，两种都给
 - **前提**：同 SP-140，全拼。
 - **操作**：打 `ping`，看第一、第二个候选，选「拼」；重打 `pingv`，按两下 ⌫。打 `shuangpinf` 后按 ← 再按 →；点亮 **形** 再退出；重打 `shuangpin'f`。九键打 `644`（「你」的码是 h）；重打 `64`，从左边一列点 `ni`，再打 `4`。
-- **预期**：`ping` 第一个还是「平」，「拼」第二、上方写 `gv`，编码行没有 `·`；选了「拼」什么都不剩，学到的是 `pin`。`pingv` 的「拼」第一，编码行 `pin ·gv`，⌫ 先回到 `ping`。光标不在末尾、点亮 **形**、分词键后面，都只当拼音。九键 `644` 的编码行是 `ni ·h`；从左边一列点了 `ni` 再打 `4`，是下一个字的拼音，`ni'h`。
-- **JVM**：Rust `a_key_that_makes_a_longer_syllable_is_that_first_and_the_code_second`、`in_full_pinyin_the_keys_are_the_code_at_the_end_alone`、`after_a_syllable_taken_off_the_bar_a_key_is_pinyin`；设备上不跑。
+- **预期**：`ping` 第一个还是「平」，「拼」第二、上方写 `gv`，编码行没有 `·`；选了「拼」什么都不剩，学到的是 `pin`。`pingv` 的「拼」第一，编码行 `pin ·gv`，⌫ 先回到 `ping`。光标不在末尾、点亮 **形**、分词键后面，都只当拼音。九键 `644` 的编码行是 `ni ·h`；从左边一列点了 `ni` 再打 `4`，是下一个字的拼音，`ni'h`。**漏按的键** 开着，`zhogk` 选了「中」（码 kk），学到的读音是 zhong。
+- **JVM**：Rust `a_key_that_makes_a_longer_syllable_is_that_first_and_the_code_second`、`in_full_pinyin_the_keys_are_the_code_at_the_end_alone`、`a_syllable_a_key_short_before_the_code_is_learned_as_without_it`、`after_a_syllable_taken_off_the_bar_a_key_is_pinyin`；设备上不跑。

@@ -59,6 +59,8 @@ pub(super) struct Direct {
     pub by_key: bool,
     // the plain reading alone is asked for
     plain: bool,
+    /// The keys are read as going on, a code taken off after them.
+    pub goes_on: bool,
 }
 
 impl Direct {
@@ -324,22 +326,32 @@ impl PinyinSession<'_> {
             let levels = ho.levels(&cx, d, &graph, from, after.as_deref(), first.as_ref(), &read);
             (enforced, with, words, levels)
         });
+        let habit_order = habits.into_inner();
+        let fits = |c: &Cand| self.fits_code(&graph, c, table, typed);
+        let first = sentences.iter().take(with).filter(|c| fits(c)).count();
+        let sentences: Vec<Cand> = sentences.into_iter().filter(|c| fits(c)).collect();
+        // none listed: nor of the user's own, put in with the levels
+        let mut others = words.iter().chain(levels.iter().flat_map(|l| &l.injected));
+        if sentences.is_empty() && !others.any(fits) {
+            self.direct.as_mut().expect("asked for").readers[which] = Reader { decoder: state, habit_order };
+            return None;
+        }
         let before = self.text_before();
         let picker = self.p.direct.as_mut().and_then(|d| d.rerankers[which].as_mut());
-        let sentences = reranked(picker, &before, &[], sentences, with);
+        let sentences = reranked(picker, &before, &[], sentences, first);
         let decoded = Decoded {
             graph: Rc::new(graph),
             free,
             sentences,
             words,
             more: false,
-            with,
+            with: first,
             levels: levels.into(),
             long: Rc::default(),
         };
-        let listed = self.listed_direct(&habits.borrow(), &decoded, table, typed);
+        let listed = self.listed_direct(&habit_order, &decoded, table, typed);
         let d = self.direct.as_mut().expect("asked for");
-        d.readers[which] = Reader { decoder: state, habit_order: habits.into_inner() };
+        d.readers[which] = Reader { decoder: state, habit_order };
         Some((decoded, listed))
     }
 
@@ -416,6 +428,8 @@ impl PinyinSession<'_> {
         self.input.truncate(at);
         self.cursor = at;
         self.fix_log.clear();
+        // read as it was listed: a syllable a key short at the end is one only where more follows
+        self.direct_goes_on(true);
         self.read_plain();
         let place = |s: &Self| s.last_read.candidates.iter().position(|x| x.text == c.text && x.end == c.end);
         // a word is in the list however far down, a sentence may be only the code's
@@ -426,7 +440,15 @@ impl PinyinSession<'_> {
             self.last_read.candidates.push(c.clone());
             self.last_read.candidates.len() - 1
         });
-        Some(self.pick(index as i32))
+        let picked = self.pick(index as i32);
+        self.direct_goes_on(false);
+        Some(picked)
+    }
+
+    fn direct_goes_on(&mut self, on: bool) {
+        if let Some(d) = self.direct.as_mut() {
+            d.goes_on = on;
+        }
     }
 
     /// Reads without the aux reading.

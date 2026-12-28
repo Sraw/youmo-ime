@@ -803,7 +803,8 @@ short pieces a line, not every piece of it.
   - *Where it starts* (`codes_at`), of the keys after the last `'` and what is picked. 双拼: odd, from three, the last key;
     even, from four, the last two. 全拼 (`spells_full_pinyin`), whose syllables have no fixed length (`pin` and `g` are
     `ping`): the last key and the last two, each only where whole syllables may end before it (`ends_whole`); the two are
-    weighed alike, the best of the likelier listed first. Each has its own decoder state, `HabitOrder` and reranker, as
+    weighed alike, the best of the likelier listed first. A candidate picked by its code is
+    read again as it was listed, more keys following (`Direct::goes_on`): 漏按的键 fills in a last syllable only there. Each has its own decoder state, `HabitOrder` and reranker, as
     both grow by a key at a time.
   - *What a key types* is as with 形 (`DirectParts::keys`, `factory::direct_keys`): any letter on a grouped key, 乱序17's
     by its initials and only with a table of initials; the code row writes the first candidate's.
@@ -830,8 +831,8 @@ short pieces a line, not every piece of it.
   right: run it after a change to the scores, the decoder or the penalties. The other keyboards were opened by the user's
   choice, without that measure and with no bounds: the more letters a key has, the more characters fit. Slips lose next to nothing by it (55.5% of sentences right with a key tapped beside, 55.2% with it on).
   A key takes about twice the time (medium, odd keys, on the Mac: 0.7 to 1.3 ms; with every correction on 1.1 to 2.5),
-  two to three times in full pinyin, which reads with both codes (26 keys 0.3 to 1.0 ms, nine 0.8 to 2.2; the 95th of a
-  hundred 1.0 to 2.2 and 3.3 to 5.6), and the second state some 4 MB at 中档, 7 MB at 高档, in full pinyin a third too. Rust alone: the platforms have the row in their settings and nothing else.
+  in full pinyin, which reads with both codes, 0.28 to 0.44 ms on 26 keys and 0.8 to 1.9 on nine (the 95th of a hundred
+  0.95 to 1.5 and 3.3 to 5.0): the sentence model reads only the sentences that fit the code, and the second state some 4 MB at 中档, 7 MB at 高档, in full pinyin a third too. Rust alone: the platforms have the row in their settings and nothing else.
 - **Lone characters only** (展开候选's 单, `FilterAct::Singles`; `Snapshot.singles_only` tells the bar). Keeps the
   candidates of one character, with the strokes and tones chosen or with none. It looks through up to
   `SINGLES_LOOK_AHEAD` (30 000), not 2000: one key of a table lists over 20 000 (二笔's z). No lone characters are lifted

@@ -1238,7 +1238,7 @@
     <string name="aux_button">候选栏显示「形」</string>
     <string name="aux_button_summary">所有能用辅助码的键盘都管；关掉后实体键盘的 ` 只打标点</string>
     <string name="aux_direct">辅助码直接接着打</string>
-    <string name="aux_direct_summary">打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。全拼、双拼的 26 键、18 键、14 键、九键和乱序17 都能用；「辅助码方式」只管「形」</string>
+    <string name="aux_direct_summary">打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。拼音、双拼的键盘都能用，注音不行；「辅助码方式」只管「形」</string>
     <string name="aux_code_import">导入辅助码码表</string>
     <string name="aux_code_import_none">还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的</string>
     <string name="aux_code_import_count">已导入 %1$d 个字；再导入一个文件就替换</string>

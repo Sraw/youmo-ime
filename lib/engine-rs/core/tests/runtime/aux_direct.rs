@@ -14,7 +14,7 @@ use youmo_engine::runtime::keyboard::{event, filter_key};
 use youmo_engine::runtime::settings::{LUAN17, own_of};
 use youmo_engine::session::Snapshot;
 use youmo_engine::stroke::FilterAct;
-use youmo_engine::stroke::aux_code::AuxScheme;
+use youmo_engine::stroke::aux_code::{AuxScheme, IMPORTED};
 
 fn world(button: bool, direct: bool) -> World {
     let words = Pinyin::new()
@@ -113,6 +113,22 @@ fn the_code_is_typed_straight_on_wherever_there_is_an_aux_code() {
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+// @Uat("SP-140")
+#[test]
+fn a_table_imported_is_read_too() {
+    for board in boards() {
+        for button in [true, false] {
+            let disk = Disk::new();
+            let mut w = on_board(world(button, true)).on(disk.files());
+            w.settings.aux_code = AuxScheme::Imported;
+            std::fs::write(disk.dir.join(IMPORTED), "双=yy\n拼=fk\n").unwrap();
+            let all = typed(&w, &board, "shuangpinf", "ulpbf");
+            let row = text(&all[all.len() - 3].preedit);
+            assert!(row.ends_with(" ·f"), "{} {button}: {row}", board.0);
+        }
+    }
 }
 
 // @Uat("SP-140")

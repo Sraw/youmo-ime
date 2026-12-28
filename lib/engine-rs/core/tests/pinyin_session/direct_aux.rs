@@ -6,7 +6,9 @@
 use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown, strings};
 use std::rc::Rc;
 use youmo_engine::lattice::{Candidate, Decoder, DecoderParts, DecoderState, ModelScores};
-use youmo_engine::pinyin::{Corrections, NineKeyLetters, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Typed};
+use youmo_engine::pinyin::{
+    Corrections, NineKeyLetters, PinyinSegmenter, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Typed,
+};
 use youmo_engine::session::{Action, DirectParts, Keys, Session, Snapshot};
 use youmo_engine::stroke::aux_code::{AuxKeys, AuxTable};
 use youmo_engine::text::{lossy, u16s};
@@ -451,4 +453,26 @@ fn after_a_syllable_taken_off_the_bar_a_key_is_pinyin() {
     assert_eq!(row(&taken(&mut s, &page, "ni")), "ni");
     // taken as by 分词: what follows is the next syllable's
     assert_eq!(row(&s.key('4')), "ni'h");
+}
+
+// @Uat("SP-141")
+#[test]
+fn a_syllable_a_key_short_before_the_code_is_learned_as_without_it() {
+    let words = [("中", -3.0, "zhong"), ("国", -3.0, "guo"), ("中国", -2.0, "zhong guo")];
+    // one letter left out of the last syllable: only the code after it says there is more
+    for (keys, text, read) in
+        [("zhogk", "中", "中(zhong)"), ("zhogkk", "中", "中(zhong)"), ("zhonggok", "中国", "中国(zhong guo)")]
+    {
+        let l = Learner::new(lexicon(&words, &[]));
+        let mut s = l.letters(|p| {
+            let seg = PinyinSegmenter::with(&[], false, false).with_corrections(ALL).with_initials_alone(false);
+            p.segmenter = Keys::Plain(Box::new(seg));
+            p.direct = Some(direct("中=kk\n国=ky\n", AuxKeys::Letters));
+        });
+        let page = s.keys(keys);
+        assert!(!hint(&page, text).is_empty(), "{keys}: {:?} by its code", shown(&page));
+        assert_eq!(s.take(text).commit, u16s(text));
+        s.act(Action::Reset);
+        assert!(l.rows()[0].contains(read), "{keys}: {:?}", l.rows());
+    }
 }

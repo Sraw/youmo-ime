@@ -1131,6 +1131,8 @@ impl<'d> Spec<'d> {
 
 // `pinyinSession`: built-in phrases only on full pinyin's keyboards; the model as the habits switch says
 fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Typing<'d> {
+    // before the learner is lent: it asks for the files
+    let direct = if s.aux_direct && im::reads_aux_direct(im, &s.shuangpin) { aux_table(im, s, parts) } else { None };
     let mut learner = parts.learner.borrow_mut();
     let habits = learner.use_habits;
     let mut lexicon = parts.lexicon.borrow_mut();
@@ -1175,15 +1177,11 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
-    if s.aux_direct && im::reads_aux_direct(im, &s.shuangpin) {
+    if let Some(table) = direct {
         let picker = || assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
         // 双拼 has one place a code may start, full pinyin two
         let second = p.segmenter.spells_full_pinyin().then(picker).flatten();
-        p.direct = aux_table(im, s, parts).map(|table| DirectParts {
-            table,
-            keys: direct_keys(im, s),
-            rerankers: [picker(), second],
-        });
+        p.direct = Some(DirectParts { table, keys: direct_keys(im, s), rerankers: [picker(), second] });
     }
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     drop(lexicon);
