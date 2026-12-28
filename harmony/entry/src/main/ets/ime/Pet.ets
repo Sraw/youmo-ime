@@ -53,7 +53,7 @@ const GESTURES: string[][] = [['tap', '轻点'], ['double', '双击'], ['swipe',
 const MOVES: string[][] = [['left', '宠物往左挪'], ['right', '宠物往右挪'], ['up', '宠物往上挪'], ['down', '宠物往下挪']];
 const MOVE_BACK = '宠物回到主题定的位置';
 
-// the reader's custom actions, HarmonyOS 6.1's (API 26), as the keys' (Speech's KeyActions)
+// the reader's custom actions, HarmonyOS 26's (API 26), as the keys' (Speech's KeyActions)
 class PetActions implements AttributeModifier<CanvasAttribute> {
   private readonly actions: SpokenAction[];
 

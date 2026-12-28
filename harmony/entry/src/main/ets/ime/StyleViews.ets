@@ -177,7 +177,7 @@ export struct FloatingStrip {
   }
 }
 
-// the screen reader's 放大 and 缩小 on the resize button: custom actions are HarmonyOS 6.1's (API 26), so set only there
+// the screen reader's 放大 and 缩小 on the resize button: custom actions are HarmonyOS 26's (API 26), so set only there
 class ResizeActions implements AttributeModifier<StackAttribute> {
   applyNormalAttribute(instance: StackAttribute): void {
     if (deviceInfo.sdkApiVersion >= 26) {

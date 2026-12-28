@@ -1901,7 +1901,7 @@ def tb325(d):
     return f"停靠的条 {strip}，长按拖到 {floated}"
 
 
-case("TB-324", platforms="harmony", needs="manual:读屏的自定义操作要鸿蒙 6.1（API 26），模拟器是 API 24；到头振一下要手摸")(lambda d: None)
+case("TB-324", platforms="harmony", needs="manual:读屏的自定义操作要鸿蒙 26（API 26），模拟器是 API 24；到头振一下要手摸")(lambda d: None)
 
 
 @case("TB-326", base="B0", mutates=False, platforms="harmony", needs="harmony:UAT 包的网页框页")

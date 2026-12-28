@@ -124,7 +124,7 @@ export function spoken(was: SpokenKey[], keys: KeyNode[], numberPad: boolean, le
   });
 }
 
-// a key's swipes as the reader's custom actions: those are HarmonyOS 6.1's (API 26), so set only there
+// a key's swipes as the reader's custom actions: those are HarmonyOS 26's (API 26), so set only there
 class KeyActions implements AttributeModifier<TextAttribute> {
   private readonly actions: SpokenAction[];
 
