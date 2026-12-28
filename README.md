@@ -11,6 +11,7 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-LGPL--2.1--or--later-blue" alt="LGPL-2.1-or-later"></a>
 <img src="https://img.shields.io/badge/Android-10%2B%20arm64-3DDC84?logo=android&logoColor=white" alt="Android 10+ arm64">
 <a href="https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo"><img src="https://img.shields.io/badge/HarmonyOS-%E5%8D%8E%E4%B8%BA%E5%BA%94%E7%94%A8%E5%B8%82%E5%9C%BA-CF0A2C?logo=huawei&logoColor=white" alt="鸿蒙版：华为应用市场 / HarmonyOS version on AppGallery"></a>
+<a href="https://apps.apple.com/app/id6850463436"><img src="https://img.shields.io/badge/iPhone-App%20Store-0D96F6?logo=appstore&logoColor=white" alt="iPhone 版：App Store（中国大陆以外）/ iPhone version on the App Store, outside mainland China"></a>
 <a href="https://t.me/+ntPcjrpS1441NWEx"><img src="https://img.shields.io/badge/Telegram-%E4%BA%A4%E6%B5%81%E7%BE%A4-26A5E4?logo=telegram&logoColor=white" alt="Telegram 交流群"></a>
 <a href="https://qm.qq.com/q/4ZGwvCI8OA"><img src="https://img.shields.io/badge/QQ%E4%BA%A4%E6%B5%81%E7%BE%A4-1072603549-12B7F5?logo=qq&logoColor=white" alt="QQ 交流群 1072603549"></a></p>
 
@@ -26,7 +27,7 @@
 
 ## 幽默输入法
 
-**完全离线**的中文输入法，安卓为主，另有鸿蒙版和 iPhone 版（还没上架）：拼音、九键、双拼、五笔等码表、笔画、手写、英文，导入语音包后还能离线语音输入（另有认得更准的增强语音包）。
+**完全离线**的中文输入法，安卓为主，另有鸿蒙版和 iPhone 版：拼音、九键、双拼、五笔等码表、笔画、手写、英文，导入语音包后还能离线语音输入（另有认得更准的增强语音包）。
 不申请网络权限，打的字、说的话都不会离开手机。
 
 > 从 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android) 分出；[Fcitx5](https://github.com/fcitx/fcitx5) 框架已重写进本项目（0.7.2 起和输入引擎一起用 Rust 写，三个平台共用一份），
@@ -81,12 +82,12 @@
 要语音输入，再下一个语音包，同样导入：`youmo-voice-basic-v<N>.youmopack`（约 176 MB），或更准的增强语音包 `youmo-voice-enhanced-v<N>.youmopack`（约 561 MB），二选一。
 需要 Android 10 以上的 arm64 手机，详细步骤见[安装与上手](docs/getting-started.md)。资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
 
-**鸿蒙版**：已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机）。在应用市场搜「幽默输入法」，或打开[应用市场的页面](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo)安装；0.8.0 起文字包随应用一起装好，装完就能打字。Releases 里的 `youmo-harmony-…-unsigned.zip` 是没有签名的鸿蒙安装包，不能直接装到手机上，给会自己签名的人用。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
+**鸿蒙版**：已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机）。在应用市场搜「幽默输入法」，或打开[应用市场的页面](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo)安装；0.8.0 起文字包随应用一起装好，装完就能打字。Releases 里的 `youmo-harmony-…-unsigned.zip` 是没有签名的鸿蒙安装包，不能直接装到手机上，给会自己签名的人用。**iPhone 版**：iOS 15 以上，已在中国大陆以外的 App Store 上架，免费，用这些地区的 Apple ID 打开 [App Store 的页面](https://apps.apple.com/app/id6850463436)安装；中国大陆还没上架。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
 ### 下一步计划
 
 - **电脑版**：Windows、macOS、Linux 的桌面输入法，和手机用同一个输入引擎，先做 Windows。
-- **上架**：iPhone 版上 App Store。
+- **上架**：iPhone 版上中国大陆的 App Store。
 
 ### 许可与数据
 
@@ -122,7 +123,7 @@
 
 *幽默 (yōumò) means humor.*
 
-A Chinese input method that runs **entirely offline**, on Android first, with a HarmonyOS version and an iPhone version (not yet on the App Store): pinyin, nine keys, shuangpin, Wubi and other code tables, strokes, handwriting,
+A Chinese input method that runs **entirely offline**, on Android first, with a HarmonyOS version and an iPhone version: pinyin, nine keys, shuangpin, Wubi and other code tables, strokes, handwriting,
 English, and offline voice input once the voice pack is imported (or the enhanced voice pack, which hears more accurately). It asks for no network permission; what you type and say never leaves the phone.
 
 > Branched off [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android); the [Fcitx5](https://github.com/fcitx/fcitx5) framework is ported here (from 0.7.2 in Rust, with the engine, one body of code for all three platforms),
@@ -177,12 +178,12 @@ From the files at the bottom of the latest [release](https://github.com/Sraw/you
 For voice input, download a voice pack too and import it the same way: `youmo-voice-basic-v<N>.youmopack` (about 176 MB), or the more accurate enhanced one, `youmo-voice-enhanced-v<N>.youmopack` (about 561 MB), one or the other.
 Needs an arm64 phone on Android 10 or later. When no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
 
-**HarmonyOS**: on Huawei's AppGallery in mainland China, for phones on HarmonyOS 6.0 and later. Search AppGallery for 「幽默输入法」, or open [its page](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo). From 0.8.0 the text pack is installed with the app, so you can type right away. The `youmo-harmony-…-unsigned.zip` in Releases is the HarmonyOS package without a signature: a phone does not install it as it is, it is for those who sign it themselves. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
+**HarmonyOS**: on Huawei's AppGallery in mainland China, for phones on HarmonyOS 6.0 and later. Search AppGallery for 「幽默输入法」, or open [its page](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo). From 0.8.0 the text pack is installed with the app, so you can type right away. The `youmo-harmony-…-unsigned.zip` in Releases is the HarmonyOS package without a signature: a phone does not install it as it is, it is for those who sign it themselves. **iPhone**: iOS 15 and later, free on [the App Store](https://apps.apple.com/app/id6850463436) outside mainland China, not yet in it. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
 ### Next
 
 - **Desktop**: an input method for Windows, macOS and Linux on the phones' engine, Windows first.
-- **Store**: the iPhone version on the App Store.
+- **Store**: the iPhone version on the App Store in mainland China.
 
 ### Licences and data
 

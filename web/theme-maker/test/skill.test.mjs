@@ -526,13 +526,13 @@ test('SKILL.md says which phones can have the app as docs/platforms.md does, and
   assert.doesNotMatch(s, /Windows/);
   const platforms = readFileSync(join(repo, 'docs', 'platforms.md'), 'utf8');
   const status = /^\| 状态 \|(.*)\|(.*)\|$/m.exec(platforms);
-  for (const said of [/TestFlight/, /还没上架 App Store/]) {
+  for (const said of [/已在中国大陆以外的 App Store 上架/, /中国大陆还没上架/]) {
     assert.match(status[2], said);
     assert.match(/iPhone 版[^。]*。/.exec(s)[0], said);
   }
   assert.match(status[1], /已在华为应用市场上架/);
   assert.match(s, /鸿蒙版已在华为应用市场上架/);
-  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version not released/);
+  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone \(App Store, outside mainland China\)/);
 });
 
 test('the lowest versions SKILL.md gives are those the engine writes', () => {

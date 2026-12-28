@@ -4,7 +4,7 @@
 
 ## 隐私政策
 
-本政策适用于幽默输入法的 Android 版（GitHub 上发布的和 Google Play 上的）、鸿蒙（HarmonyOS）版、从 0.8.0 开始、正在 TestFlight 上测试的 iOS 版，以及测试中的 Windows 版。
+本政策适用于幽默输入法的 Android 版（GitHub 上发布的和 Google Play 上的）、鸿蒙（HarmonyOS）版、iOS 版（从 0.8.0 开始），以及测试中的 Windows 版。
 
 你打的字、说的话、学到的词和剪贴板内容，幽默输入法都不收集，也不上传给我们或任何第三方。各个版本自己都不联网，不含广告、统计或崩溃上报；除了 Google Play 版，也不发通知、不含第三方 SDK。Google Play 版的文字包由 Google Play 下载，为此带着 Google 的一个下载库，见 [Google Play 版](#google-play-版)。
 
@@ -107,7 +107,7 @@
 
 ## Privacy Policy
 
-This policy covers the Android version of Youmo IME (from GitHub and from Google Play), the HarmonyOS version, the iOS version, which begins with 0.8.0 and is being tested on TestFlight, and the Windows version now in testing.
+This policy covers the Android version of Youmo IME (from GitHub and from Google Play), the HarmonyOS version, the iOS version (from 0.8.0 on), and the Windows version now in testing.
 
 Youmo IME collects nothing you type, say, teach it or copy, and uploads none of it to us or to anyone else. No version goes online itself, and none has ads, analytics or crash reporting; but for the Google Play version, none posts notifications or has third-party SDKs. The Google Play version's text pack is downloaded by Google Play, for which it carries a download library of Google's: see [From Google Play](#from-google-play).
 
