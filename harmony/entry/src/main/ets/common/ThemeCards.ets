@@ -1,7 +1,7 @@
 // 主题's cards, as Android's ThemeListAdapter lists them.
 import type { ThemePack, ThemePacks } from 'libyoumo_ohos.so';
 import { USER } from './DrawnTheme';
-import { BuiltinTheme, ThemeChoice, THEMES } from './Settings';
+import { BuiltinTheme, Settings, ThemeChoice, THEMES } from './Settings';
 
 // Android's built-in packs (BuiltinPacks.FILES), in its order
 export const BUILT_IN: string[] = ['jianlan', 'chengfeng', 'suya', 'qingxin', 'mohui', 'liquid-glass', 'neon-cyber', 'tianqing', 'keycap', 'cream',
@@ -38,6 +38,16 @@ export class ThemeCard {
 
   get paired(): boolean {
     return this.light && this.dark;
+  }
+
+  // the version the settings show it in, being the one they choose
+  shownDark(s: Settings, systemDark: boolean): boolean {
+    return !this.paired ? this.dark : this.own && !s.keptFor(systemDark) ? systemDark : s.themeFor(systemDark).dark;
+  }
+
+  // the version its card starts at: the one in use, else the system's mode's
+  startDark(s: Settings, systemDark: boolean): boolean {
+    return this.paired && (s.followDark || s.normalTheme.name !== this.name) ? systemDark : this.shownDark(s, systemDark);
   }
 
   choice(dark: boolean): ThemeChoice {

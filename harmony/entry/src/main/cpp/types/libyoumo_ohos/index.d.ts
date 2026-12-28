@@ -2780,12 +2780,15 @@ export const themeTrials: (width: number, height: number, turnedWidth: number, t
   dark: boolean) => ThemeTrial[];
 export const themeTrialBubbles: () => string[];
 
-// the settings follow_system_dark_mode, light_mode_theme, dark_mode_theme, normal_mode_theme
+// the settings follow_system_dark_mode, light_mode_theme, dark_mode_theme, normal_mode_theme, and the three's _kept
 export interface ThemeSlots {
   follow?: boolean;
   light?: string;
   dark?: string;
   normal?: string;
+  lightKept?: boolean;
+  darkKept?: boolean;
+  normalKept?: boolean;
 }
 
 // name: as the setting names it without its version; dir: its pack's ('' for one the engine has); key: that pack as it

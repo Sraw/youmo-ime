@@ -14,7 +14,7 @@ pub mod skins;
 mod store;
 pub mod trial;
 
-pub use chosen::{BUILT_IN, BuiltIn, Shown, Slots, built_in, named, picked, shown};
+pub use chosen::{BUILT_IN, BuiltIn, Shown, Slots, built_in, kept, named, picked, shown};
 pub use drawn::{Copy, DRAWN, Drawn, ToDraw, copy_name, drawn, may_try, ready, refusal, refuse, to_draw, tried};
 pub use import::{Import, Opened, Refused, open, open_here};
 pub use layouts::{Layouts, MAX_USER_LAYOUTS, Made};

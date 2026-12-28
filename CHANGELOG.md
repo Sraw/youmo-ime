@@ -175,6 +175,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 **主题和皮肤**
 
 - **导入的百度、搜狗、同文等皮肤更像原来的样子**：按键图片、图标大小、中/英键、逗号句号键和首选底色都转对了，看不清的字换成看得清的。
+- **导入的有浅色、深色两版的主题，点成「深」再选用，会变回浅色**：现在关掉 **跟随系统深色模式** 后，用的就是卡片上显示的那一版，和内置主题一样；想跟着系统换，打开它再点一次主题。以前选好的照旧跟着系统换。iPhone 上给导入的主题也加了 **版本** 一行。
 - 圆角太大、字体文件坏了、图片名大小写不一致、和内置主题同名的皮肤，现在也能导入；导入很大的皮肤占的内存少了。
 - 有的主题里选中的格子、首选词、亮着的按钮看不清，现在看得清了：简蓝、素雅的深色版，清心、橙风、墨灰、奶油等。
 - **按键边框** 选「无边框」时，多巴胺的白字、天青等主题回车上的字看不清了，现在换成看得清的颜色。
@@ -433,6 +434,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 **Themes and skins**
 
 - **Imported Baidu, Sogou, Trime and other skins look more like themselves**: key pictures, icon sizes, the 中/英, comma and period keys and the first candidate's ground come over right, and words that could not be read are made readable.
+- **An imported theme with a light and a dark version, chosen after tapping 深, went back to light**: with **跟随系统深色模式** off, the version its card shows is now the one used, as for built-in themes; to follow the system, turn that on and tap the theme again. A theme chosen before goes on following the system. On the iPhone an imported theme has the **版本** row too.
 - Skins with corners too large, a broken font file, pictures named in another case or a built-in theme's name now import; a very large one takes less memory.
 - Chosen cells, first candidates and lit buttons that could not be read in some themes now can: the dark 简蓝 and 素雅, 清心, 橙风, 墨灰, 奶油 and others.
 - With key borders off, the white letters of 多巴胺 and the word on Return in 天青 and others take a colour that can be read.

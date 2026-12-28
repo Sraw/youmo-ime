@@ -128,15 +128,14 @@ struct SettingsFile {
 }
 
 /// The version of a theme (has light, has dark) the setting `key` is given by `asked` (`#light`, `#dark` or ""), as
-/// every app writes it: "" for a theme of one. None where it has not that one.
+/// every app writes it: "" for a theme of one, which is shown whichever is asked. None for any other word asked.
 pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -> Option<&'static str> {
     match (asked, light && dark) {
         // one its theme had alone, the other added since
         ("", true) => Some(if key == "light_mode_theme" { "#light" } else { "#dark" }),
         ("#light", true) => Some("#light"),
         ("#dark", true) => Some("#dark"),
-        ("", false) => Some(""),
-        (_, false) => (if asked == "#light" { light } else { dark }).then_some(""),
+        (_, false) => Some(""),
         _ => None,
     }
 }
@@ -157,6 +156,29 @@ pub(crate) fn settle_tables(values: &mut BTreeMap<&'static str, Value>) {
     }
     for key in TABLE_KEYBOARDS {
         values.entry(key).or_insert_with(|| Value::Text(String::new()));
+    }
+}
+
+/// A theme a backup names without its `_kept` is one an app before 0.8.1 chose, whatever this phone's own was; the
+/// `_kept` of one not restored would be taken for this phone's own theme's. One named with no version is of one alone, and
+/// follows the system should it get two.
+pub(crate) fn settle_themes(values: &mut BTreeMap<&'static str, Value>) {
+    for (key, kept) in [
+        ("light_mode_theme", "light_mode_theme_kept"),
+        ("dark_mode_theme", "dark_mode_theme_kept"),
+        ("normal_mode_theme", "normal_mode_theme_kept"),
+    ] {
+        match values.get(key) {
+            Some(Value::Text(t)) if t.ends_with("#light") || t.ends_with("#dark") => {
+                values.entry(kept).or_insert(Value::Bool(false));
+            }
+            Some(_) => {
+                values.insert(kept, Value::Bool(false));
+            }
+            None => {
+                values.remove(kept);
+            }
+        }
     }
 }
 
@@ -533,6 +555,24 @@ mod tests {
             assert!(left.is_empty(), "{platform}: {left:?}");
             assert!(!values.contains("OfferWords"), "{values}");
         }
+    }
+
+    // @Uat("ST-83")
+    #[test]
+    fn a_theme_an_older_backup_names_follows_the_system_as_it_did() {
+        let kept = |json: &str| {
+            let json = format!(r#"{{"v":1,"values":{{{json}}}}}"#);
+            let (mut v, left) = settings(json.as_bytes(), &schema(), "ohos", &|_, t| Some(t.into())).unwrap();
+            assert!(left.is_empty(), "{left:?}");
+            settle_themes(&mut v);
+            v.get("normal_mode_theme_kept").cloned()
+        };
+        assert_eq!(kept(r#""normal_mode_theme":"user:mine#dark""#), Some(Value::Bool(false)), "over this phone's own");
+        let now = r#""normal_mode_theme":"user:mine#dark","normal_mode_theme_kept":true"#;
+        assert_eq!(kept(now), Some(Value::Bool(true)));
+        let of_one = r#""normal_mode_theme":"user:mine","normal_mode_theme_kept":true"#;
+        assert_eq!(kept(of_one), Some(Value::Bool(false)), "the theme's one version is no choice");
+        assert_eq!(kept(r#""normal_mode_theme_kept":true"#), None, "its theme is not there: this phone's stays");
     }
 
     #[test]

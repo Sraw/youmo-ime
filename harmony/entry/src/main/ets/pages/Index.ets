@@ -466,7 +466,7 @@ struct Index {
   private themeCrashed(store: SettingsStore): void {
     const disk = new SystemThemes(() => store);
     const said = settleStopped(disk, store.read(), (c: ThemeChoice) => new ThemeShelf(disk, false).label(c),
-      (key: string, value: string) => store.put(key, value));
+      (puts: [string, string | boolean][]) => store.change(puts, []));
     if (said.length > 0) {
       this.getUIContext().showAlertDialog({ message: said, confirm: { value: '确定', action: () => {} } });
     }

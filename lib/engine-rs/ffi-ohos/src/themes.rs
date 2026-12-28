@@ -301,13 +301,17 @@ pub fn theme_trial_bubbles() -> Vec<String> {
     t::trial::BUBBLES.iter().map(|b| b.to_string()).collect()
 }
 
-/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; none: not set.
+/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme, and the three's
+/// `_kept`; none: not set.
 #[napi(object)]
 pub struct ThemeSlots {
     pub follow: Option<bool>,
     pub light: Option<String>,
     pub dark: Option<String>,
     pub normal: Option<String>,
+    pub light_kept: Option<bool>,
+    pub dark_kept: Option<bool>,
+    pub normal_kept: Option<bool>,
 }
 
 /// The theme the keyboard draws: `name` as the setting names it without its version (`user:<id>`, a built-in's id),
@@ -324,7 +328,15 @@ pub struct ThemeShown {
 /// there, does not read, or ended the keyboard twice (`stoppedThemes`).
 #[napi(catch_unwind)]
 pub fn theme_shown(home: String, slots: ThemeSlots, system_dark: bool) -> ThemeShown {
-    let slots = t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+    let slots = t::Slots {
+        follow: slots.follow,
+        light: slots.light,
+        dark: slots.dark,
+        normal: slots.normal,
+        light_kept: slots.light_kept.unwrap_or(false),
+        dark_kept: slots.dark_kept.unwrap_or(false),
+        normal_kept: slots.normal_kept.unwrap_or(false),
+    };
     let s = crate::theme_shown::shown(Path::new(&home), &slots, system_dark);
     ThemeShown { name: s.name, dark: s.dark, dir: s.dir, key: s.key }
 }
