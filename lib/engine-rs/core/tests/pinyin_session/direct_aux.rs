@@ -4,14 +4,16 @@
 //! 辅助码直接接着打: the last keys read as the aux code of the last character, beside the pinyin they also are.
 
 use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown, strings};
+use std::cell::RefCell;
 use std::rc::Rc;
 use youmo_engine::lattice::{Candidate, Decoder, DecoderParts, DecoderState, ModelScores};
 use youmo_engine::pinyin::{
     Corrections, NineKeyLetters, PinyinSegmenter, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Typed,
 };
+use youmo_engine::rerank::SentencePicker;
 use youmo_engine::session::{Action, DirectParts, Keys, Session, Snapshot};
 use youmo_engine::stroke::aux_code::{AuxKeys, AuxTable};
-use youmo_engine::text::{lossy, u16s};
+use youmo_engine::text::{Text, lossy, u16s};
 
 fn words() -> Lexicon {
     lexicon(
@@ -475,4 +477,51 @@ fn a_syllable_a_key_short_before_the_code_is_learned_as_without_it() {
         s.act(Action::Reset);
         assert!(l.rows()[0].contains(read), "{keys}: {:?}", l.rows());
     }
+}
+
+type Picks = Rc<RefCell<Vec<(usize, Vec<String>)>>>;
+
+/// Keeps what the reading of [letters] of a code gives the sentence model.
+struct Seen {
+    letters: usize,
+    picks: Picks,
+}
+
+impl SentencePicker for Seen {
+    fn pick(&mut self, _: &[u16], readings: &[Text], _: &[f32]) -> usize {
+        self.picks.borrow_mut().push((self.letters, readings.iter().map(|t| lossy(t)).collect()));
+        0
+    }
+}
+
+// @Uat("SP-141")
+#[test]
+fn the_sentence_model_reads_only_the_sentences_that_fit_the_code() {
+    let picks = Picks::default();
+    let l = learner();
+    let mut s = l.letters(|p| {
+        let seen = |letters| Some(Box::new(Seen { letters, picks: picks.clone() }) as Box<dyn SentencePicker>);
+        p.direct = Some(DirectParts { rerankers: [seen(1), seen(2)], ..direct(CODES, AuxKeys::Letters) });
+    });
+    // no character has a code from q
+    let mut wrong = Vec::new();
+    for (typed, reads) in [("shuangpinfk", true), ("pinshuangyx", true), ("shuangpinqq", false)] {
+        s.act(Action::Reset);
+        let mut read = false;
+        for (i, key) in typed.char_indices() {
+            s.key(key);
+            for (letters, texts) in picks.borrow_mut().drain(..) {
+                let code = &typed[i + 1 - letters..=i];
+                let fits = |t: &String| CODES.contains(&format!("{}={code}", t.chars().next_back().unwrap()));
+                if !texts.iter().all(fits) {
+                    wrong.push(format!("{} with {code}: {texts:?}", &typed[..=i]));
+                }
+                read = true;
+            }
+        }
+        if read != reads {
+            wrong.push(format!("{typed}: asked {read}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
