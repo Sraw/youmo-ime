@@ -19,6 +19,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
@@ -394,6 +395,24 @@ class HardwareKeyUatTest {
             assertEquals(InputMethodCatalog.ENGLISH, h.current)
         } finally {
             on.setValue(on.defaultValue)
+        }
+    }
+
+    // a row all but as wide as the window ran out of it at both ends: the first one's number cut off, the page's arrow
+    // under the button
+    @Test
+    @Uat("KB-131")
+    fun aRowNearlyAsWideAsTheWindowKeepsItsNumberAndLeavesTheButton() {
+        val h = harness().start()
+        h.type("nihao")
+        for (more in 0..12) {
+            val words = (1..5).map { CandidateWord("$it", "你好" + "好".repeat(if (it == 5) more else 0), "") }
+            h.emit(HostEvent.Paged(words, 0, true, true))
+            h.relayout()
+            val list = KeyboardHarness.all(h.candidatesView).filterIsInstance<RecyclerView>().single()
+            val button = KeyboardHarness.all(h.candidatesView).first { it.contentDescription == h.service.getString(R.string.show_touch_keyboard) }
+            assertTrue("$more: ${list.left}", list.left >= h.candidatesView.paddingLeft)
+            assertTrue("$more: ${list.right} ${button.left}", list.right <= button.left)
         }
     }
 

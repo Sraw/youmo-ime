@@ -26,7 +26,7 @@ import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
 import org.fcitx.fcitx5.android.input.candidates.LiveCandidates
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import splitties.views.dsl.core.Ui
-import splitties.views.dsl.recyclerview.recyclerView
+import kotlin.math.max
 
 class PagedCandidatesUi(
     override val ctx: Context,
@@ -35,7 +35,9 @@ class PagedCandidatesUi(
     private val onCandidateClick: (Int, String) -> Unit,
     private val onCandidateAction: (Int, String, View) -> Unit,
     private val onPrevPage: () -> Unit,
-    private val onNextPage: () -> Unit
+    private val onNextPage: () -> Unit,
+    /** The width something beside it takes, in px. */
+    private val beside: Int = 0,
 ) : Ui {
 
     private var data = HostEvent.Paged.EMPTY
@@ -133,7 +135,16 @@ class PagedCandidatesUi(
         flexWrap = FlexWrap.WRAP
     }
 
-    override val root = recyclerView {
+    // asked how wide it would be, it answers within what is left beside: ConstraintLayout holds to the answer, and a
+    // wider one ran out at both ends, over the first candidate's number and under the button
+    private inner class Row : RecyclerView(ctx) {
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            val left = MeasureSpec.getSize(widthSpec) - beside
+            super.onMeasure(if (MeasureSpec.getMode(widthSpec) == MeasureSpec.AT_MOST) MeasureSpec.makeMeasureSpec(max(left, 0), MeasureSpec.AT_MOST) else widthSpec, heightSpec)
+        }
+    }
+
+    override val root: RecyclerView = Row().apply {
         isFocusable = false
         adapter = candidatesAdapter
         layoutManager = candidatesLayoutManager

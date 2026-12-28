@@ -933,8 +933,8 @@
 ### KB-131 [P2] 实体键盘的浮动候选窗：高亮的就是空格会上屏的那个，不另画底色
 - **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
 - **操作**：按 n i h a o，看光标旁的小窗。
-- **预期**：第一个候选高亮（就是空格上屏的那个），别的候选都没有底色，也没有另一块浅底。快速输入这类临时模式里按 Tab 把高亮移到第二个时，第一个就和别的一样（JVM）。
-- **JVM**：app `PagedCandidatesUiTest.theWindowsFirstIsItsCursors`；设备上跑。
+- **预期**：第一个候选高亮（就是空格上屏的那个），别的候选都没有底色，也没有另一块浅底。每个候选前面都有序号（第一个是 1），翻页箭头不被右下角的键盘图标盖住。快速输入这类临时模式里按 Tab 把高亮移到第二个时，第一个就和别的一样（JVM）。
+- **JVM**：app `PagedCandidatesUiTest.theWindowsFirstIsItsCursors`、`HardwareKeyUatTest.aRowNearlyAsWideAsTheWindowKeepsItsNumberAndLeavesTheButton`；设备上跑。
 
 ## 点按滑出键边
 

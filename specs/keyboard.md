@@ -580,6 +580,11 @@ above the keyboard; the toolbar stays under it (`KeyboardPanels.barIdle`), its t
 drawn smaller) and `BarUatHarnessTests` change together. The expanded page draws a table's hint beside its word (`CandidateRead.hint`)
 and counts it in the word's columns.
 
+The floating window of a hardware keyboard is as wide as its row, the keyboard button's `BUTTON_DP` beside it: the row
+(`PagedCandidatesUi`) answers a measure within what the button leaves, or a row nearly as wide as the screen runs out at
+both ends. Its characters under a reading take the view's text colour (a `ReplacementSpan` is not given a colour span's), so
+`LabeledCandidateItemUi` sets that too.
+
 One BarLook is worked out for a bar and handed to its holders (`HorizontalCandidateViewAdapter.bar`,
 `PagingCandidateViewAdapter.bar`, `PagedCandidatesUi`). `CandidateViewHolder` draws a holder bound at another index again where its
 look or label differs (the first's own look, its number). The candidate's size is still 候选字号's
