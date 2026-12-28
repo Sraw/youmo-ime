@@ -608,7 +608,7 @@ final class KeyboardViewController: UIInputViewController {
             case .allCharacters: asked = .all
             default: asked = .sentences
             }
-            let mode = fieldCapitals(code: traits.code, asked: asked)
+            let mode = fieldCapitals(code: traits.code, corrects: traits.corrects, asked: asked)
             wants = capsWanted(mode: mode, before: proxy.documentContextBeforeInput ?? "")
         }
         keys.startSentence(wants)
@@ -922,7 +922,7 @@ final class KeyboardViewController: UIInputViewController {
         sizing?.read()
         keys.hands.show()
         // a password shown as it is typed is seldom Chinese, and never a word to correct
-        Typing.shared.startField(password: t.password, wordHints: !t.code)
+        Typing.shared.startField(password: t.password, wordHints: !t.code, corrects: t.corrects)
         Typing.shared.reopened = { [weak self] in self?.tell(started: false) }
         Typing.shared.dropped = { [weak self] in
             let wasQuick = self?.bar.shown.quick ?? false

@@ -163,6 +163,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙：系统字号调大后，键盘上方提示的按钮又点得到了**：提示的字多时，后面的 **去导入**、**撤销** 被挤出屏幕，现在字折行，按钮总是完整的。
 - **鸿蒙：在终端应用里打字和安卓一样了**：HiSH、Termony、RSSH、云枢终端、Electerm、Shell360、LeanTTY、Sshairy 里，中文标点默认半角（切换只管终端），打的命令不学，括号不成对，英文不提示、不改，好几行的内容不粘贴进去、免得当场执行（[说明](docs/faq.md#在终端里)）。
 - **鸿蒙：数字、电话、日期、验证码框里切到英文，也提示单词了**。验证码框里只提示，不改正、不大写，也不学。
+- iPhone：验证码框里打英文只提示单词，不再自动改正、不再句首大写，和鸿蒙一样；App 自己要求大写的照它的。
 - 鸿蒙：手机发热或开着省电模式时，增强语音说完一段出一段，不再越说越慢。
 - 用增强语音点麦克风说话，手机发热、开着省电模式（安卓）或者识别中途变慢（安卓、鸿蒙）时，说完马上点结束，最后一段（只说一句就是整句）会没了，还提示「没有听清」；现在先识别完再上屏。还没上屏就离开输入框的，会说一声没有上屏。
 - 鸿蒙、安卓：语音说到一半换了框，「两点半」和「2:30」、「三比二」和「3:2」这样写法不同的数字，提示的后半句接得更准。鸿蒙上语音没写进去时又打了字，能确定框里没有的那段会提示，不再丢掉；说不准有没有的只写出来（「可能没上屏：…」），没有 **放到这里**，免得打两遍。
@@ -220,7 +221,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - **语音：模型还在加载时连说两句，第二句不再丢**。
 - 语音：两段话接起来的地方不再连着打出两个标点（「，。」「？？」）。
-- 语音：识别跟不上时，松手后麦克风也很快关掉（安卓两秒多，鸿蒙一秒）；取消、来电话、离开输入框时马上关。识别卡住回不来时，约 15 秒后把听到的上屏并结束，不再一直停在「识别中…」。
+- 语音：识别跟不上时，松手后麦克风也很快关掉（安卓两秒多，鸿蒙一秒）；取消、来电话、离开输入框时马上关。识别卡住回不来时，约 15 秒后把听到的上屏并结束，不再一直停在「识别中…」；点麦克风说着话时就卡住的，一分钟没有新的字也会停，麦克风不再一直开着。
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
@@ -489,7 +490,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
 - Voice: two marks no longer stand side by side (「，。」, 「？？」) where two stretches join.
-- Voice: the microphone closes soon after the lift even when recognition is behind (some two seconds on Android, one on HarmonyOS), and at once on a cancel, a call or the field left. When recognition hangs for good, what was heard is typed and the talk ends after some 15 seconds, no longer staying at 「识别中…」.
+- Voice: the microphone closes soon after the lift even when recognition is behind (some two seconds on Android, one on HarmonyOS), and at once on a cancel, a call or the field left. When recognition hangs for good, what was heard is typed and the talk ends after some 15 seconds, no longer staying at 「识别中…」; hung while you are still talking after a tap, it stops once a minute brings no new words, and the microphone no longer stays open.
 - With the phone hot or saving power (Android), or recognition slowed mid-talk (Android, HarmonyOS), the enhanced voice tapped to end right after the last words lost all said since the last pause, a short sentence whole, and said nothing was heard; it is now recognized first, then typed. The field left before any of it is typed, you are told it was not.
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
@@ -500,6 +501,7 @@ Each release lists its **main changes** (new features, large improvements), its 
   and as cleared: only as replaced.
 - iPhone: with VoiceOver on, the list a held key opens is read out, and each item as the finger slides to it.
 - iPhone: imported words a restore brought past what the keyboard holds are let go also where the keyboard merged it first; where the phone is too full for that it says so and tries again as the app next opens.
+- iPhone: English in a one-time code's field only offers words; it no longer corrects what is typed nor capitalises a sentence's start, as on HarmonyOS. Capitals the app itself asks for stay.
 - iPhone: turning off following the system's dark mode leaves the keyboard in the theme it shows.
 - iPhone: a common word's guessed pinyin is shown first and saved by the next tap; what could not be saved is said, with what you typed kept.
 - iPhone: an auxiliary-code table still in iCloud is downloaded and then imported.

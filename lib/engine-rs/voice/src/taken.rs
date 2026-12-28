@@ -40,7 +40,7 @@ pub fn rest_of(text: &str, shown: &str) -> String {
         // 3:00 and 三点钟; 三点整 where it ends there, not 整理's
         let ends = text.get(at + 1).is_none_or(|c| !c.is_alphanumeric());
         let whole = text.get(at).is_some_and(|c| *c == '钟' || *c == '整' && ends);
-        if whole && text[at - 1] == '点' && shown.contains(&':') {
+        if whole && at > 0 && text[at - 1] == '点' && shown.contains(&':') {
             at += 1;
         }
         while text.get(at).is_some_and(|c| matches!(c, '%' | '％') || !end.is_alphanumeric() && !c.is_alphanumeric()) {
@@ -291,6 +291,10 @@ mod tests {
             ("电话13812345678谢谢", "店话13812", "345678谢谢"),
             ("电话13812345678谢谢", "电话一三八一二三四五六七八", "谢谢"),
             ("一共25人", "一共二十五", "人"),
+            // marks alone were shown
+            ("钟坏了", "，", "钟坏了"),
+            ("整。", "。", "整。"),
+            ("钟", ":", "钟"),
         ] {
             assert_eq!(rest_of(text, shown), rest, "{text} {shown}");
         }

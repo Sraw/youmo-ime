@@ -26,9 +26,13 @@ struct FieldTraits: Equatable {
     }
 
     /// A password, a URL or an email: English suggests, corrects and capitalises nothing there (the board's
-    /// `english_field`); every other field goes by the user's settings. A username's or a code's is not one, though iOS
-    /// tells a field that says nothing `.sentences`: one rule on every platform.
+    /// `english_field`); every other field goes by the user's settings, a username's too, though iOS tells a field that
+    /// says nothing `.sentences`: one rule on every platform.
     var code: Bool { password || kind != "text" }
+
+    /// A one-time code's: words are offered, but what is typed goes in as it is and no sentence starts there, as on
+    /// HarmonyOS.
+    var corrects: Bool { content != .oneTimeCode }
 
     /// The scene's and the engine's name for it.
     var kind: String {
@@ -46,8 +50,8 @@ struct FieldTraits: Equatable {
     /// fields may that take words: the letters are a key away, and it types and learns as any.
     var numbersFirst: Bool { number || keyboard == .numbersAndPunctuation }
 
-    /// A password's, a number's or a phone's: typed as it is, so two quick spaces stay two, as on Android and HarmonyOS.
-    var typedAsIs: Bool { password || number }
+    /// A password's, a number's, a phone's or a code's: typed as it is, so two quick spaces stay two, as on Android and HarmonyOS.
+    var typedAsIs: Bool { password || number || content == .oneTimeCode }
 }
 
 /// 编辑器信息检查器's.

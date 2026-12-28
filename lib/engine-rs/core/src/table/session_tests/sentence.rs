@@ -372,6 +372,43 @@ fn a_code_with_a_cut_after_it_goes_on_to_no_longer_one() {
     assert!(!listed(&mut t).contains(&"你好事".to_string()));
 }
 
+// @Uat("TBL-464")
+#[test]
+fn a_space_on_a_part_with_nothing_left_to_pick_lists_the_sentence_again() {
+    type Empties = fn(&mut Typing);
+    let whole = [&TABLE[..], &["trwq 我你"]].concat();
+    // (why, the part's code, the user's word of it, a phrase under it, what leaves it no word to pick)
+    let rows: [(&str, &str, bool, bool, Empties); 3] = [
+        ("its only word blocked", "gkih", false, false, |t| drop(t.act(Action::Block(0)))),
+        ("and a phrase alone listed", "gkih", false, true, |t| {
+            let at = listed(t).iter().position(|w| w == "事").expect("listed");
+            t.act(Action::Block(at as i32));
+        }),
+        ("the user's only word forgotten", "ggkk", true, false, |t| drop(t.act(Action::Forget(0)))),
+    ];
+    for (why, code, saved, phrase, empties) in rows {
+        let typist = Typist::new();
+        let table = dictionary(&whole);
+        let mut parts = typist.parts(&table, sentences());
+        if saved {
+            parts.saved.remember(&u16s(code), &u16s("五叫"));
+        }
+        if phrase {
+            let mine = CustomPhrases::parse("gkih,1=顺颂商祺");
+            parts.phrases = PhraseBook::new(mine, CustomPhrases::empty(), Box::new(|_| Ok(())));
+        }
+        let mut t = typist.with(&table, parts);
+        t.keys(&format!("{code}wqvb"));
+        hold(&mut t, 0);
+        empties(&mut t);
+        assert_eq!(listed(&mut t), if phrase { vec!["顺颂商祺".to_string()] } else { vec![] }, "{why}");
+        let s = t.keys(" ");
+        assert_eq!((lossy(&s.commit), s.handled, s.syllable_listed), (String::new(), true, -1), "{why}");
+        assert_eq!(row(&s).replace(' ', ""), format!("{code}wqvb"), "{why}");
+        assert_eq!(lossy(&t.act(Action::CommitRaw).commit), format!("{code}wqvb"), "{why}");
+    }
+}
+
 const EIGHTEEN: [&str; 18] =
     ["qw", "er", "ty", "u", "io", "p", "as", "df", "gh", "jk", "l", "z", "xc", "v", "bn", "m", "", ""];
 const SEVENTEEN: [&str; 17] =

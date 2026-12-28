@@ -369,6 +369,23 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         wait("a")
     }
 
+    /// A one-time code's: words offered, nothing corrected, no capital but one the field asks for.
+    // @Uat("EN-62")
+    func testEnglishGoesInAsTypedInACodesField() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=true")
+        let fields: [(String, UITextAutocapitalizationType, String)] = [
+            ("silent", .sentences, "teh"), ("no capitals", .none, "teh"), ("words", .words, "Teh"),
+        ]
+        try eachRow(fields, { $0.0 }) { name, capitals, typed in
+            h.otherField { $0.textContentType = .oneTimeCode; $0.autocapitalizationType = capitals }
+            h.advance(1)
+            type("teh")
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), "\(name): \(app.debugDescription)")
+            app.buttons["key-space"].tap()
+            wait(typed + " ", name)
+        }
+    }
+
     /// 九键英文 where the field wants no suggestions guesses all the same.
     // @Uat("T9-44")
     func testEnglishsNineKeysGuessWithoutSuggestions() throws {

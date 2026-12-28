@@ -964,6 +964,15 @@ impl Typist {
         self.im == im::ENGLISH
     }
 
+    // quick input's or Unicode input's code, opened from it, is not its word
+    fn types_english(&self) -> bool {
+        if !self.english() {
+            return false;
+        }
+        let shown = self.shown_now();
+        !shown.quick_phrase && shown.aux.is_empty()
+    }
+
     /// The pack's files the engine has mapped so far, for a debug page's memory figures.
     pub fn mapped(&self) -> Result<Vec<String>, String> {
         self.engine.mapped().map_err(|e| describe(&e))
@@ -1000,7 +1009,7 @@ impl Typist {
 
     fn typed(&mut self, key: Key, payload: Option<RsAction>, learning: bool) -> Result<Reply, String> {
         let ends = matches!(key, Key::Space) || matches!(key, Key::Char(c) if c.is_ascii_punctuation() && c != '\'');
-        if self.corrects || !self.english() || !ends {
+        if self.corrects || !ends || !self.types_english() {
             return self.press(key.sym(), payload);
         }
         let word = self.commit_first(learning)?.commit;
@@ -1157,9 +1166,7 @@ impl Typist {
     /// While something is typed alone: else it picks a prediction.
     pub fn commit_first(&mut self, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
-        // quick input's or Unicode input's code is not English's word
-        let shown = self.shown_now();
-        if self.english() && !shown.quick_phrase && shown.aux.is_empty() {
+        if self.types_english() {
             return self.commit_typed();
         }
         let (t, host) = (self.time(), self.host.clone());

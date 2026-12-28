@@ -841,7 +841,12 @@ impl<'d> TableSession<'d> {
             let key = |&c: &u16| self.options.grouping.as_ref().map_or(c, |g| g.plain(g.letters.key(c)));
             let mut code: Text = back.keys.iter().map(key).filter(|&c| c != b'\'' as u16 && self.is_code(c)).collect();
             if self.table.pinyin_marker.is_none() {
-                code.truncate(self.table.max_length);
+                let longest = if self.options.sentence { LONGEST } else { self.table.max_length };
+                // as typed: a sentence has no wildcard
+                if self.options.sentence && code.len() > self.table.max_length {
+                    code.retain(|&c| Some(c) != self.options.matching_key);
+                }
+                code.truncate(longest);
             }
             if !code.is_empty() {
                 self.input.extend_from_slice(&code);
@@ -1167,7 +1172,8 @@ impl<'d> TableSession<'d> {
             return self.snapshot(text, true);
         }
         if !self.has_entry() {
-            let text = self.take(None);
+            // nor is a part whose last word was blocked or forgotten: the sentence is listed again
+            let text = if self.leave_part() { Text::new() } else { self.take(None) };
             return self.snapshot(text, true);
         }
         let at = self.pager.at(index);
@@ -1180,6 +1186,10 @@ impl<'d> TableSession<'d> {
 
     fn pick(&mut self, index: i32) -> Snapshot {
         let Some(item) = self.at(index) else {
+            // nothing is left of the part: the next pick is the sentence's
+            if self.at(0).is_none() {
+                self.leave_part();
+            }
             let handled = !self.input_empty();
             return self.snapshot(Text::new(), handled);
         };

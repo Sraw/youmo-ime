@@ -106,7 +106,8 @@ resets it and ends the engine's window.
   in turn, and an abort reaches the call under way only if it is the talk's own. A call that hangs there keeps the next talk's
   waiting, which ends with 语音识别出错 if it does not come back in time. The hung talk stays counted as the models' user, so
   they are freed only after it comes back; till then a voice pack newly imported is not loaded.
-  HarmonyOS (`VoiceStopped.ets`): the microphone 1 s after the stop, at once on an interruption or the field left; then
+  HarmonyOS (`VoiceStopped.ets`): a tapped talk's minute with nothing new heard is counted by the keyboard (`VoiceQuiet`), as on Android, not by
+  the talk's thread, which may hang while it listens. After any stop: the microphone 1 s after it, at once on an interruption or the field left; then
   a look each second at `Voice.beats()`, which goes up as the talk's thread gets on, `HUNG_LOOKS` (15) in a row the same
   give it up (`Voice.ets` `giveUp`: the preview typed, 最后几个字可能没识别完, or 语音识别出错; the floating voice
   keyboard's waiting keys are done after it). Its next talk waits for the models' room, 2 minutes at most.
@@ -212,7 +213,7 @@ resets it and ends the engine's window.
   its packs, `Talk` the key's finger to a talk, `Said` 撤销 and the mark that takes a talk's own, the slots, its size and first spot), read by both platforms;
   the talk itself is the voice panel's. A press opens the microphone at once, before it is known to be held or a tap; a tap found by its lift tells the run
   `VoiceEvent::GoesOn`, which types as it goes from there. A key pressed beside a talk ends it and waits for its text (`queued`), or ⌫ would delete what stood
-  before; the field left or the keyboard put away drops those waiting (`left`), types what was heard, and drops it where a lift would cancel. A touch the
+  before; the field left or the keyboard put away drops those waiting (`left`; on Android those too that wait for the text's way through the engine's thread once the talk is over), types what was heard, and drops it where a lift would cancel. A touch the
   system took is a lift, never a tap: no microphone stays on with nobody's finger. Passwords and number, phone and date fields keep the ordinary keyboard. A panel
   is the ordinary keyboard's: `aside` till it closes, and a paste closes the clipboard even with 粘贴后回到键盘 off, unless locked. What is said is
   kept for 撤销 in memory alone. Its keys are scenes of one key or row, so a theme's keys are drawn as on its keyboard, and no pack's layout replaces them. Its

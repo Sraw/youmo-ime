@@ -230,8 +230,9 @@
 ### VO-31 [P2] 点麦克风说话后一分钟没说话自动结束
 - **前提**：B0-语音。
 - **操作**：点工具栏上的麦克风，说"你好"，然后不说话，等 1 分钟多一点。
-- **预期**：最后一次听到说话后约 60 秒自动结束，「你好」上屏，那一层没了。（停止后 15 秒还没识别完就放弃：把最后听到的上屏，有东西上屏过（边说边上屏的或这次补的）就提示「最后几个字可能没识别完」；什么都没听到的提示「没有听清」。按住空格说话、英文下点麦克风说话也一样：松开或结束后 15 秒还没识别完，已听到的上屏并提示「最后几个字可能没识别完」。）
+- **预期**：最后一次听到说话后约 60 秒自动结束，「你好」上屏，那一层没了。（停止后 15 秒还没识别完就放弃：把最后听到的上屏，有东西上屏过（边说边上屏的或这次补的）就提示「最后几个字可能没识别完」；什么都没听到的提示「没有听清」。一直说着、识别从中间卡住的，最后一次出字后 60 秒也自动结束，麦克风照样关。按住空格说话、英文下点麦克风说话也一样：松开或结束后 15 秒还没识别完，已听到的上屏并提示「最后几个字可能没识别完」。）
 - **JVM**：`VoiceTapFieldUatTest.aMinuteWithNothingSaidStopsIt`、`VoiceTapUatTest.aTapAfterTheQuietStoppedItEndsTheTail`（自动结束后续录、识别中再点：只截掉续录，听到的照常识别上屏）、`VoiceTapFieldUatTest.givenUpWhatWasHeardIsTypedAfterWhatWent`、`VoiceTapFieldUatTest.givenUpWithNothingTypedSaysNothingWasHeard`、`VoiceTapFieldUatTest.givenUpWithOnlyTheTailHeardItIsTypedAndSaidCutShort`、`VoiceHoldUatTest.aHoldCutShortTypesWhatWasHeard`（按住说话识别器不答：放弃时已听到的上屏并提示）（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）；设备上不跑。
+- **鸿蒙**：harness `VoiceHarness/theQuietEndsATappedTalkAloneAndOnce`、`VoiceHarness/theBoardsTappedTalkIsStoppedByTheQuietToo`。
 
 ### VO-78 [P1] 点麦克风结束：屏上显示的马上上屏，不再识别
 - **前提**：B0-语音，多行的「句子」框；基础语音包、增强语音包各做一遍。
@@ -678,7 +679,7 @@
 - **前提**：语音能用。识别卡死手工做不出来，由自动测试断言；真机上碰到时照预期看。
 - **操作**：说「今天天气」，松开（或点麦克风结束），识别从这时卡住；悬浮语音键盘上再点一下 **？**。来电话、换输入框各做一遍。
 - **预期**：麦克风很快关掉（安卓最多 2.3 秒，鸿蒙 1 秒），来电话、离开输入框时马上关。约 15 秒后「今天天气」上屏、语音结束，提示「最后几个字可能没识别完」；什么都没听到时提示「语音识别出错」；悬浮语音键盘上点过的「？」跟在后面打出来。只是慢、还在往前走的不结束；应用被系统冻结一阵再回来也不会马上结束。安卓上接着再说一次照常能用，卡住的那次后来回来了也不会再打字。
-- **JVM**：`VoiceListenerTest.theMicrophoneClosesWithoutTheRunSoonAfterTheLift`、`.theMicrophoneClosesAtOnceWhereNoTailIsHeard`、`.aRunThatHangsAfterTheStopIsGivenUpWithWhatWasHeardTypedOnce`、`.aRunHungWithNothingHeardSaysRecognizingFailed`、`.aRunThatGetsOnIsNotGivenUpHoweverLong`、`.aTalkAfterOneThatHungRunsWhileItHangsAndIsNotTouchedByItComingBack`、`.anEnhancedTalkIsNotTouchedByTheHungOneComingBackDuringItsCall`、`.aTalkCancelledOrLeftWhileItHangsDoesNotKeepTheThreadFromTheNext`；鸿蒙 harness `VoiceHarness/aHungTalkIsGivenUpWithWhatShowsTypedAndSaidSo`、`VoiceHarness/aTalkHungWithNothingHeardSaysRecognizingFailed`、`VoiceHarness/aTalkFarBehindIsNotGivenUp`、`VoiceHarness/theBoardsKeyWaitingForAHungTalkIsStillDone`；麦克风自己关、放弃只一次在鸿蒙单测 `entry/src/test/Voice.test.ets`；`cargo test`：youmo-engine-ohos `voice::tests::a_talks_beats_go_on_till_its_thread_hangs`。
+- **JVM**：`VoiceListenerTest.theMicrophoneClosesWithoutTheRunSoonAfterTheLift`、`.theMicrophoneClosesAtOnceWhereNoTailIsHeard`、`.aRunThatHangsAfterTheStopIsGivenUpWithWhatWasHeardTypedOnce`、`.aRunHungWithNothingHeardSaysRecognizingFailed`、`.aRunThatGetsOnIsNotGivenUpHoweverLong`、`.aTalkAfterOneThatHungRunsWhileItHangsAndIsNotTouchedByItComingBack`、`.anEnhancedTalkIsNotTouchedByTheHungOneComingBackDuringItsCall`、`.aTalkCancelledOrLeftWhileItHangsDoesNotKeepTheThreadFromTheNext`；鸿蒙 harness `VoiceHarness/aHungTalkIsGivenUpWithWhatShowsTypedAndSaidSo`、`VoiceHarness/aTalkHungWithNothingHeardSaysRecognizingFailed`、`VoiceHarness/aTalkFarBehindIsNotGivenUp`、`VoiceHarness/theBoardsKeyWaitingForAHungTalkIsStillDone`、`VoiceHarness/aTalkHungWhileItListensIsStoppedByTheQuietAndGivenUp`；麦克风自己关、放弃只一次在鸿蒙单测 `entry/src/test/Voice.test.ets`；`cargo test`：youmo-engine-ohos `voice::tests::a_talks_beats_go_on_till_its_thread_hangs`。
 
 ### VO-162 [P1] [共用] 两段话接起来的地方只有一个标点
 - **前提**：B0-语音。
@@ -767,8 +768,8 @@
 ### VO-135 [P1] 悬浮语音键盘：说着时离开
 - **前提**：同 VO-122。
 - **操作**：说着时分别：点另一个输入框、收起键盘、转屏、来电话；再各来一次，手指停在取消的位置。
-- **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。
-- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`、`VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped`。
+- **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。说完马上点了标点、删除就换框的，这个键不做：不会在新框里打字、删字。
+- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`、`aKeyThatWaitedForATalkIsNotDoneInAnotherField`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`、`VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped`。
 
 ### VO-136 [P1] 悬浮语音键盘：第一次要麦克风权限
 - **前提**：B0（导入了语音包），没给过麦克风权限。

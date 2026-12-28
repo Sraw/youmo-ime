@@ -69,6 +69,26 @@ function talking(heard: string, shows: string): FakeTalk {
   return talk;
 }
 
+// 悬浮语音键盘 up, its next talk [talk]
+function onBoard(h: KeyboardHarness, talk: FakeTalk): void {
+  afterCase(() => {
+    Typing.putStyle(VOICE_BOARD_ON, false);
+    VOICE_BOARD.inputStarted();
+    VOICE_BOARD.page = undefined;
+    VOICE_BOARD.voice = VOICE;
+  });
+  VOICE_BOARD.voice = new StoodIn(talk);
+  VOICE_BOARD.page = {
+    command: () => {},
+    types: (text: string) => {
+      Typing.text(text);
+    },
+    row: () => {}
+  };
+  h.acts.command('voice_board');
+  h.settle();
+}
+
 export default function voiceHarnessTest() {
   describe('VoiceHarness', () => {
     // @Uat("VO-161")
@@ -80,6 +100,53 @@ export default function voiceHarnessTest() {
       h.clock.advance(GIVEN_UP_MS - 10000);
       h.settle();
       expect(`${talk.on} ${VOICE_SHOWN.on} ${h.field?.text} ${Typing.shown.said}`).assertEqual('false false 今天天气 最后几个字可能没识别完');
+    }));
+    // @Uat("VO-31", "VO-161")
+    it('aTalkHungWhileItListensIsStoppedByTheQuietAndGivenUp', 0, async () => harnessCase('VoiceHarness/aTalkHungWhileItListensIsStoppedByTheQuietAndGivenUp', async () => {
+      const h = await field();
+      const talk = new FakeTalk();
+      VOICE.began(talk, 0);
+      h.clock.advance(30000);
+      talk.says([turn('show', '今天天气'), turn('compose', '', '今天天气')]);
+      h.clock.advance(59900);
+      expect(`${talk.on} ${talk.told.join()}`).assertEqual('true ');
+      h.clock.advance(200);
+      expect(`${talk.on} ${talk.told.join()} ${Typing.shown.said}`).assertEqual('true quiet ');
+      h.clock.advance(GIVEN_UP_MS);
+      h.settle();
+      expect(`${talk.on} ${VOICE_SHOWN.on} ${h.field?.text} ${Typing.shown.said}`).assertEqual('false false 今天天气 最后几个字可能没识别完');
+      expect(talk.told.join()).assertEqual('quiet');
+    }));
+    // @Uat("VO-31")
+    it('theQuietEndsATappedTalkAloneAndOnce', 0, async () => harnessCase('VoiceHarness/theQuietEndsATappedTalkAloneAndOnce', async () => {
+      const h = await field();
+      // it answers: ended by its own words, no second stop
+      const tapped = new FakeTalk();
+      tapped.runs = true;
+      VOICE.began(tapped, 0);
+      h.clock.advance(60100);
+      tapped.says([turn('stopMic', '')]);
+      tapped.says([turn('commit', '你好'), turn('end', '')]);
+      h.clock.advance(2 * LONG_MS);
+      h.settle();
+      const seen = [`${tapped.told.join()} ${h.field?.text} ${Typing.shown.said}`];
+      // held: the finger's; stopped before the minute is over: no more to stop
+      const held = new FakeTalk();
+      held.runs = true;
+      VOICE.began(held, 1);
+      h.clock.advance(4 * LONG_MS);
+      seen.push(held.told.join());
+      VOICE.lift(true);
+      held.says([turn('end', '')]);
+      const stopped = new FakeTalk();
+      stopped.runs = true;
+      VOICE.began(stopped, 0);
+      h.clock.advance(59000);
+      VOICE.tap();
+      h.clock.advance(LONG_MS);
+      seen.push(stopped.told.join());
+      stopped.says([turn('end', '')]);
+      expect(seen.join('|')).assertEqual('quiet 你好 ||mic');
     }));
     // @Uat("VO-161")
     it('aTalkHungWithNothingHeardSaysRecognizingFailed', 0, async () => harnessCase('VoiceHarness/aTalkHungWithNothingHeardSaysRecognizingFailed', async () => {
@@ -134,22 +201,7 @@ export default function voiceHarnessTest() {
     it('theBoardsKeyWaitingForAHungTalkIsStillDone', 0, async () => harnessCase('VoiceHarness/theBoardsKeyWaitingForAHungTalkIsStillDone', async () => {
       const h = await field();
       const talk = new FakeTalk();
-      afterCase(() => {
-        Typing.putStyle(VOICE_BOARD_ON, false);
-        VOICE_BOARD.inputStarted();
-        VOICE_BOARD.page = undefined;
-        VOICE_BOARD.voice = VOICE;
-      });
-      VOICE_BOARD.voice = new StoodIn(talk);
-      VOICE_BOARD.page = {
-        command: () => {},
-        types: (text: string) => {
-          Typing.text(text);
-        },
-        row: () => {}
-      };
-      h.acts.command('voice_board');
-      h.settle();
+      onBoard(h, talk);
       VOICE_BOARD.told('down');
       h.clock.advance(400);
       talk.says([turn('show', '今天天气'), turn('compose', '', '今天天气')]);
@@ -158,6 +210,29 @@ export default function voiceHarnessTest() {
       h.clock.advance(LONG_MS);
       h.settle();
       expect(`${talk.on} ${VOICE_BOARD.state} ${h.field?.text}`).assertEqual('false idle 今天天气？');
+    }));
+    // @Uat("VO-31", "VO-127")
+    it('theBoardsTappedTalkIsStoppedByTheQuietToo', 0, async () => harnessCase('VoiceHarness/theBoardsTappedTalkIsStoppedByTheQuietToo', async () => {
+      const h = await field();
+      const held = new FakeTalk();
+      onBoard(h, held);
+      VOICE_BOARD.told('down');
+      h.clock.advance(4 * LONG_MS);
+      const seen = [`${held.told.join()} ${VOICE_BOARD.state}`];
+      VOICE_BOARD.told('up');
+      held.says([turn('end', '')]);
+      const talk = new FakeTalk();
+      VOICE_BOARD.voice = new StoodIn(talk);
+      VOICE_BOARD.told('down');
+      h.clock.advance(50);
+      VOICE_BOARD.told('up');
+      h.clock.advance(59000);
+      seen.push(`${talk.told.join()} ${VOICE_BOARD.state}`);
+      h.clock.advance(1100);
+      seen.push(`${talk.told.join()} ${VOICE_BOARD.state}`);
+      h.clock.advance(GIVEN_UP_MS);
+      seen.push(`${talk.told.join()} ${VOICE_BOARD.state} ${talk.on}`);
+      expect(seen.join('|')).assertEqual(' held| tapped|quiet ending|quiet idle false');
     }));
     // each row: the talk's turns, the preview it had in the field, what is in the first field and what is said at the next
     // @Uat("VO-12")

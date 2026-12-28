@@ -38,8 +38,6 @@ const KEEP_MS: u64 = 2 * 60 * 1000;
 const FUN_KEEP_MS: u64 = 60 * 1000;
 // the enhanced pack's slowest load seen, with room
 const LOAD_WAIT_MS: u64 = 30_000;
-/// `VoiceTap.QUIET_MS`: a forgotten talk does not listen on for good.
-const QUIET_MS: i64 = 60_000;
 
 /// Milliseconds of one monotonic clock, the talk's and its events' alike.
 pub fn now_ms() -> i64 {
@@ -53,7 +51,7 @@ pub enum Press {
     Mask,
     /// Off the mask (the bar's other buttons, the candidates): it then acts as usual.
     Outside,
-    /// [QUIET_MS] with nothing new heard.
+    /// A minute with nothing new heard: the keyboard's to count (VoiceQuiet), as this thread may hang in a model's call.
     Quiet,
     /// The field kept.
     Hidden,
@@ -933,7 +931,6 @@ struct Talk {
     words: VoiceWords,
     writing: Option<youmo_voice::writing::VoiceWriting>,
     calibration: CalibrationState,
-    last_heard: i64,
     // the Shows given out
     shows: usize,
     // none once the talk is over
@@ -1090,12 +1087,6 @@ impl Talk {
             let now = now_ms();
             if now >= tick {
                 tick = now + TICK_MS;
-                if self.tap.state == TapState::Listening
-                    && now - self.last_heard >= QUIET_MS
-                    && let Some(e) = self.tap.event(Press::Quiet, now)
-                {
-                    self.push(e);
-                }
                 self.push(VoiceEvent::Tick { now });
             }
         }
@@ -1248,7 +1239,6 @@ impl Talk {
                 events.push_back(VoiceEvent::Tagged(labels));
             }
             VoiceOp::Show(text) => {
-                self.last_heard = now_ms();
                 self.shows += 1;
                 self.send(Turn::Show(String::from_utf16_lossy(&text)));
             }
@@ -1351,7 +1341,7 @@ pub struct Voice {
 }
 
 impl Drop for Voice {
-    // the talk's thread would otherwise listen on for nobody till the quiet ends it
+    // the talk's thread would otherwise listen on for nobody
     fn drop(&mut self) {
         self.cancel();
     }
@@ -1560,7 +1550,6 @@ impl Voice {
                 words: start.words,
                 writing: Some(start.writing),
                 calibration,
-                last_heard: now_ms(),
                 shows: 0,
                 watch: None,
                 beat: heard,

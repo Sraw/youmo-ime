@@ -141,6 +141,7 @@ final class Typing {
     /// A password shown as typed: English, whatever is typed with elsewhere, until another is chosen there.
     private var password = false
     private var wordHints = true
+    private var corrects = true
     /// The field takes English's suggestions: 单词提示 is offered (board's `word_hint_offered`).
     var wordHintsHere: Bool { english && wordHints }
     /// The input method typed with, by Android's name.
@@ -240,6 +241,7 @@ final class Typing {
             level = want
         }
         engine.setWordHints(on: wordHints)
+        engine.setCorrects(on: corrects)
     }
 
     /// A setting changed while the keyboard is shown. Not open: told as it opens.
@@ -262,7 +264,7 @@ final class Typing {
     }
 
     /// A field starts: the settings as the app has them now, and what the field takes.
-    func startField(password: Bool, wordHints: Bool) {
+    func startField(password: Bool, wordHints: Bool, corrects: Bool) {
         copy?.schemes()
         methods.setListed(list: Shared.inputMethods)
         if previousKept == nil {
@@ -273,6 +275,7 @@ final class Typing {
         nine = UserLayouts.shared.nine
         self.password = password
         self.wordHints = wordHints
+        self.corrects = corrects
     }
 
     /// Another keyboard picked: whether pinyin is typed by the nine keys now.
