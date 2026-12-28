@@ -131,8 +131,8 @@ enum PackImport {
         guard let pack = Shared.importedPack, let part else { return "App Group 不可用" }
         do {
             try? fm.removeItem(at: part)
-            // refused before a byte is written: not a text pack, no newer than the app's own, no room, or older than the one installed (its
-            // signature read again by this build's keys)
+            // refused before a byte is written: not a text pack, no newer than the app's own, no room, or older than
+            // the one installed (its signature read again by this build's keys)
             let free = (try? pack.deletingLastPathComponent()
                 .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
                 .volumeAvailableCapacityForImportantUsage ?? Int64.max
