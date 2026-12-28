@@ -6,7 +6,7 @@ use crate::ohos::{Engine, KeyReply, failed};
 use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{AsyncTask, Uint8Array, Utf16String};
 use napi_ohos::{Env, Result, Task};
-use std::io::{self, ErrorKind};
+use std::io;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError, RwLock};
@@ -16,22 +16,30 @@ use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{
     self, Clip, ClipCard, ClipFolderSaid, ClipFolderUndo, ClipKinds, ClipPage, ClipUndo, UnfavoredClip,
 };
+use youmo_kept::files::Trouble;
 use youmo_kept::lists::Lists;
 use youmo_kept::panel::{self, ClipChip, ClipChosen, ClipTarget, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
 use youmo_typist::typist::UserList;
 
-/// The lock not come by, as the pages say it after 没能保存：.
-const BUSY: &str = "正忙，过一会儿再试";
-
-fn told<T>(done: io::Result<T>) -> Result<T> {
-    done.map_err(|e| failed(if e.kind() == ErrorKind::WouldBlock { BUSY.into() } else { e.to_string() }))
+/// A failure as the pages say it after 没能保存：.
+pub(crate) fn why(e: &io::Error) -> String {
+    match Trouble::of(e) {
+        Some(t @ Trouble::Unread) => format!("{}（{e}）", t.said()),
+        Some(t) => t.said().into(),
+        None => e.to_string(),
+    }
 }
 
-/// Whether a failure here, by its message, is the lock held by another, the files being whole.
+fn told<T>(done: io::Result<T>) -> Result<T> {
+    done.map_err(|e| failed(why(&e)))
+}
+
+/// Which [Trouble] a failure here is, by its message, all that ArkTS has of it: `Busy`, `Full` or `Unread`; "" for another.
 #[napi(catch_unwind)]
-pub fn kept_busy(message: String) -> bool {
-    message == BUSY
+pub fn kept_trouble(message: String) -> String {
+    let of = [Trouble::Busy, Trouble::Full, Trouble::Unread].into_iter().find(|t| message.starts_with(t.said()));
+    of.map(|t| format!("{t:?}")).unwrap_or_default()
 }
 
 /// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where
@@ -475,6 +483,12 @@ impl Clips {
     #[napi(catch_unwind)]
     pub fn take_in(&self) -> Result<()> {
         told(self.0.take_in())
+    }
+
+    /// Whether they wait still: a read shows the clips without those it cannot take in.
+    #[napi(catch_unwind)]
+    pub fn restored(&self) -> bool {
+        self.0.restored()
     }
 
     /// For a backup: 收藏 alone, nothing of 最近.

@@ -1,7 +1,7 @@
 //! The clipboard's history and favourites where the app and the keyboard both have them, by `ClipboardManager.kt`'s
 //! rules. Neither HarmonyOS nor iOS tells a keyboard what was copied: a copy is what the user had it read.
 
-use crate::files::Kept;
+use crate::files::{Kept, Trouble};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use std::cmp::Reverse;
@@ -376,8 +376,14 @@ impl Clips {
     }
 
     /// To be read only. Where reads take no lock it takes no restore's favourites in: an iOS process holding the App
-    /// Group's lock must be kept from suspension, which a read is not.
+    /// Group's lock must be kept from suspension, which a read is not. Those that cannot be written wait on, and the clips
+    /// there are shown without them.
     fn now(&self) -> io::Result<All> {
+        self.reading()
+            .or_else(|e| if Trouble::of(&e) == Some(Trouble::Busy) { Err(e) } else { self.kept.reading(Self::all) })
+    }
+
+    fn reading(&self) -> io::Result<All> {
         self.kept.reading(|kept| if kept.locks_reads() { self.merged(kept) } else { Self::all(kept) })
     }
 
@@ -409,9 +415,10 @@ impl Clips {
         Ok(self.now()?.folders)
     }
 
-    /// 收藏 and its folders of one read: a folder made or renamed between two would be missing for its clips.
+    /// 收藏 and its folders of one read: a folder made or renamed between two would be missing for its clips. Never without
+    /// a restore's that could not be taken in.
     pub fn for_backup(&self) -> io::Result<(Vec<Clip>, Vec<String>)> {
-        let mut all = self.now()?;
+        let mut all = self.reading()?;
         all.clips.retain(|c| c.favorite);
         all.clips.sort_by_key(|c| Reverse(c.time));
         Ok((all.clips, all.folders))
@@ -1030,6 +1037,33 @@ mod tests {
         put(&restored);
         fs::write(dir.path().join(FILE), "{").unwrap();
         assert!(c.list(true).is_err() && dir.path().join(TO_MERGE).exists());
+    }
+
+    // @Uat("PR-152")
+    #[test]
+    fn a_full_disk_keeps_a_restores_favourites_waiting_and_the_clips_shown() {
+        use crate::files::FULL;
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut c = of(&dir, &["here"]);
+        c.kept = c.kept.with_locked_reads(true);
+        c.favorite(id(&c, false, "here"), 5).unwrap();
+        fs::write(dir.path().join(TO_MERGE), r#"{"v":1,"items":[{"text":"back","time":9}]}"#).unwrap();
+        let why = |e: io::Error| Trouble::of(&e);
+        FULL.set(true);
+        assert_eq!(texts(&c, true), ["here"]);
+        assert_eq!(c.take_in().map_err(why), Err(Some(Trouble::Full)));
+        assert_eq!(c.for_backup().map_err(why), Err(Some(Trouble::Full)), "a backup would lack them, unsaid");
+        assert!(c.restored());
+        FULL.set(false);
+        assert_eq!(texts(&c, true), ["back", "here"]);
+        // only what does not read is told so
+        for broken in ["{", r#"{"v":9,"next":1,"clips":[]}"#] {
+            fs::write(dir.path().join(FILE), broken).unwrap();
+            assert_eq!(c.take_in().map_err(why), Err(Some(Trouble::Unread)));
+        }
+        fs::remove_file(dir.path().join(FILE)).unwrap();
+        fs::create_dir(dir.path().join(FILE)).unwrap();
+        assert_eq!(c.page(true, true).map_err(why), Err(Some(Trouble::Unread)));
     }
 
     // @Uat("PR-99", "TB-401")

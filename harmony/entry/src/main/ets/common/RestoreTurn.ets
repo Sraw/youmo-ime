@@ -13,7 +13,8 @@ export interface TurnDoors {
   held: (work: () => Promise<void>) => Promise<void>;
   // noted, and no longer, that the files may be others with the keyboard not told
   begin: () => Promise<void>;
-  over: () => Promise<void>;
+  // [placed]: false where nothing was changed
+  over: (placed: boolean) => Promise<void>;
   begins: (turn: string, step: string) => Promise<boolean>;
   write: (step: string, p: BackupPending) => Promise<void>;
   // false: no engine opens
@@ -115,14 +116,14 @@ export class RestoreTurn {
       busy = !await this.revert();
     } catch (e) {
       if (this.at === undefined && !this.doors.committed()) {
-        await this.tried('over', () => this.doors.over());
+        await this.tried('over', () => this.doors.over(false));
         throw e as Error;
       }
       busy = (e as Error).message === KEYBOARD_BUSY;
       this.doors.warn('committed', e as Error);
     }
     const p = this.left(busy);
-    await this.tried('over', () => this.doors.over());
+    await this.tried('over', () => this.doors.over(true));
     this.doors.compile();
     return p;
   }

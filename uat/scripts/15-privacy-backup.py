@@ -768,6 +768,8 @@ def pr152(d):
     d.backup_page()
     restored(HANDED_ROUND, "刚装好，第一次恢复")
     restored(HARMONY_072, "刚装好，马上第二次")
+    # not read by anything yet: the undo keeps them all the same
+    d.undo_restore()
     got = favorites()
     check(got == ["收藏"], f"刚装好的手机恢复两次后收藏是 {got}")
     d.type("nihao")
@@ -798,6 +800,8 @@ def pr143(d):
         own = os.path.join(tmp, "own.youmobackup")
         d.make_backup(own)
         kept, was = commands(own), commands(ANDROID_COMMANDS)
+        # the sample is of before 乱序17 had its own: the restore copies 全键盘's to it once, and marks that it did
+        kept["key_swipes"] = "\n".join(l for l in kept["key_swipes"].split("\n") if not l.startswith(("#copied", "luan17/")))
         check(kept == was, f"鸿蒙再备份出来的 {kept}，安卓的 {was}")
         d._back_home()
         d.backup_page()

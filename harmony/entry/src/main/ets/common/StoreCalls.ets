@@ -32,13 +32,13 @@ export async function storeFree(dir: string): Promise<boolean> {
   return learningFree(dir);
 }
 
-// the learning's lock for a restore's files; undefined where the keyboard does not let go of it
+// the locks for a restore's files, held or saying whose was not come by; undefined where the keyboard does not let go of
+// the learning
 export async function holdStore(dir: string): Promise<LearningHold | undefined> {
   if (!await storeFree(dir)) {
     return undefined;
   }
-  const hold = new LearningHold(dir);
-  return hold.held ? hold : undefined;
+  return new LearningHold(dir);
 }
 
 // the keyboard's side

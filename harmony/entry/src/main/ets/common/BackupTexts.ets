@@ -18,12 +18,16 @@ export const MAIL_WAITS = 'MailWaits';
 export const SETTINGS_UNREAD = 'SettingsUnread';
 export const CLIPBOARD_UNREAD = 'ClipboardUnread';
 export const CLIPBOARD_BUSY = 'ClipboardBusy';
+export const CLIPBOARD_FULL = 'ClipboardFull';
+export const CLIPBOARD_FAILED = 'ClipboardFailed';
 
 const OWN: Record<string, string> = {
   'KeyboardBusy': '键盘还在用学到的词，没等到它放手：什么都没有动。在任意输入框点出键盘再收起，马上回来再试；还不行就重启手机',
   'MailWaits': '还有加的词、导入、清空或学习备份的恢复、退回没做完：先随便打开一次键盘，再回来。什么都没有动',
   'SettingsUnread': '没能读出设置：什么都没有动。稍后再试',
-  'ClipboardBusy': '剪贴板正忙，没等到：什么都没有动。过一会儿再试',
+  'ClipboardBusy': '剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试',
+  'ClipboardFull': '存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试',
+  'ClipboardFailed': '剪贴板现在用不了：什么都没有动。稍后再试，还不行就重启手机',
   'ClipboardUnread': '上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复'
 };
 

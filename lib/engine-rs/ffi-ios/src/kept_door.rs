@@ -14,6 +14,7 @@ use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{
     self, Clip, ClipCard, ClipFolderSaid, ClipFolderUndo, ClipKinds, ClipPage, ClipUndo, UnfavoredClip,
 };
+use youmo_kept::files::Trouble;
 use youmo_kept::lists::Lists;
 use youmo_kept::panel::{self, ClipChip, ClipChosen, ClipTarget, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase, SavedPhrase};
@@ -153,9 +154,24 @@ pub struct ImportedPhrases {
     pub over_limit: u32,
 }
 
-/// `Busy`: the lock held by another, the files being whole.
-fn told<T>(done: io::Result<T>) -> Result<T, TypingError> {
-    done.map_err(|e| if e.kind() == io::ErrorKind::WouldBlock { TypingError::Busy } else { failed(e.to_string()) })
+#[uniffi::remote(Enum)]
+pub enum Trouble {
+    Busy,
+    Full,
+    Unread,
+}
+
+pub(crate) fn told<T>(done: io::Result<T>) -> Result<T, TypingError> {
+    done.map_err(|e| match Trouble::of(&e) {
+        Some(trouble) => TypingError::Kept { trouble },
+        None => failed(e.to_string()),
+    })
+}
+
+/// [trouble] as the pages say it after 没能保存：.
+#[uniffi::export]
+pub fn trouble_said(trouble: Trouble) -> String {
+    calm(String::new, || trouble.said().into())
 }
 
 /// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where

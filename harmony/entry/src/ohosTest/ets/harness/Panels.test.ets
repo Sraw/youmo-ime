@@ -443,6 +443,45 @@ export default function panelsHarnessTest() {
     };
     const chips = (): string => CLIPBOARD.row.map((c: ClipChip) => chipName(c)).join(' ');
 
+    // nothing of clearing but where the file does not read
+    // @Uat("PR-152")
+    it('aClipboardBusyOrUnwrittenIsNotToBeCleared', 0, async () => harnessCase('PanelsHarness/aClipboardBusyOrUnwrittenIsNotToBeCleared', async () => {
+      const h = await openWith([], ['明天见']);
+      const dir = `${h.engineDir()}/../clipboard`;
+      const told = (): string => {
+        Typing.shown.said = '';
+        CLIPBOARD.open();
+        return `${CLIPBOARD.unread ? CLIPBOARD.trouble.id : CLIPBOARD.page.map((c: ClipCard) => c.shown).join(' ')}|${Typing.shown.said}`;
+      };
+      const write = (name: string, text: string): void => {
+        const f = fileIo.openSync(`${dir}/${name}`, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.READ_WRITE);
+        fileIo.writeSync(f.fd, text);
+        fileIo.closeSync(f);
+      };
+      const lock = fileIo.openSync(`${dir}/.lock`, fileIo.OpenMode.READ_WRITE);
+      lock.tryLock(true);
+      const busy = told();
+      fileIo.closeSync(lock);
+      // a restore's wait, and cannot be written in (a disk cannot be full here: youmo-kept's tests)
+      write('favorites-to-merge.json', '{"v":1,"items":[{"text":"公园","time":1}]}');
+      fileIo.mkdirSync(`${dir}/clips.json.new`);
+      const unwritten = told();
+      fileIo.rmdirSync(`${dir}/clips.json.new`);
+      const freed = told();
+      CLIPBOARD.show(true);
+      const favorites = CLIPBOARD.page.map((c: ClipCard) => c.shown).join(' ');
+      CLIPBOARD.show(false);
+      write('clips.json', '{');
+      const broken = told();
+      present(Typing.clips(), 'the clipboard').clear(Date.now());
+      shut(h);
+      expect(busy).assertEqual('clip-busy|剪贴板正忙，过一会儿再试');
+      expect(unwritten).assertEqual('明天见|上次恢复的收藏还没放进来：剪贴板现在用不了，过一会儿再试');
+      expect(freed).assertEqual('明天见|');
+      expect(favorites).assertEqual('公园');
+      expect(broken).assertEqual('clip-unread|剪贴板现在读不出，过一会儿再试');
+    }));
+
     // @Uat("TB-435")
     it('aClipGoesStraightIntoAFolder', 0, async () => harnessCase('PanelsHarness/aClipGoesStraightIntoAFolder', async () => {
       const h = await openWith(['工作', '家'], ['明天见', 'https://example.com/a', '13800000001']);

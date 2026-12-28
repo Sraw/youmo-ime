@@ -7,11 +7,11 @@ import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   BackupBuiltIn, BackupCaps, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
-  carriedSettings, Clips, ClipsForBackup, keptBusy, LearningHold, LentFile, restoredUndone, ThemePack
+  carriedSettings, Clips, ClipsForBackup, keptTrouble, LearningHold, LentFile, restoredUndone, ThemePack
 } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
-import { CLIPBOARD_BUSY, CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
+import { CLIPBOARD_BUSY, CLIPBOARD_FAILED, CLIPBOARD_FULL, CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
 import { BAR_WORKS } from './BarButtons';
 import { tooManyText, undoneText } from './BackupTexts';
 import { keepLayoutGestures } from './LayoutGestures';
@@ -74,6 +74,20 @@ function random(): string {
 /** Where an import copies the file picked, [name] one of TEMPS. */
 export function importTemp(dir: string, name: string): string {
   return `${dir}/${name}-${util.generateRandomUUID()}`;
+}
+
+// a failure of the clipboard's or the quick phrases' files as BackupTexts knows it
+function refusedBy(message: string): string {
+  switch (keptTrouble(message)) {
+    case 'Busy':
+      return CLIPBOARD_BUSY;
+    case 'Full':
+      return CLIPBOARD_FULL;
+    case 'Unread':
+      return CLIPBOARD_UNREAD;
+    default:
+      return CLIPBOARD_FAILED;
+  }
 }
 
 /** What the last process left in [dir]. */
@@ -224,6 +238,9 @@ export class Restores {
     if (hold === undefined) {
       throw new Error(KEYBOARD_BUSY);
     }
+    if (!hold.held) {
+      throw new Error(hold.why === null ? KEYBOARD_BUSY : refusedBy(hold.why));
+    }
     try {
       return await work();
     } finally {
@@ -253,8 +270,9 @@ export class Restores {
     try {
       return new Clips(this.path(CLIPBOARD_DIR)).forBackup();
     } catch (e) {
-      if (keptBusy((e as Error).message)) {
-        throw new Error(CLIPBOARD_BUSY);
+      const why = refusedBy((e as Error).message);
+      if (why === CLIPBOARD_BUSY || why === CLIPBOARD_FULL) {
+        throw new Error(why);
       }
       hilog.warn(DOMAIN, TAG, 'favourites not read for a backup: %{public}s', (e as Error).message);
       return undefined;
@@ -350,8 +368,8 @@ export class Restores {
     } catch (e) {
       const why = (e as Error).message;
       hilog.warn(DOMAIN, TAG, 'favourites to merge not taken in: %{public}s', why);
-      // told by its cause: else every restore fails alike, and only a clear of the clipboard ends it
-      throw new Error(keptBusy(why) ? CLIPBOARD_BUSY : CLIPBOARD_UNREAD);
+      // told by its cause: else every restore fails alike, and of one that does not read only a clear ends it
+      throw new Error(refusedBy(why));
     }
   }
 
@@ -400,7 +418,19 @@ export class Restores {
       Restores.forget();
       Restores.dropped = 0;
       return tasks.undo(random(), this.local());
-    });
+    }, () => this.takeInKept());
+  }
+
+  // the favourites a restore brought stay after its undo, whether or not anything read them since; a clipboard that does
+  // not read keeps no one from the undo
+  private takeInKept(): void {
+    try {
+      this.takeIn();
+    } catch (e) {
+      if ((e as Error).message !== CLIPBOARD_UNREAD) {
+        throw e as Error;
+      }
+    }
   }
 
   abandon(): Promise<BackupPending> {
@@ -437,7 +467,7 @@ export class Restores {
       committed: () => committed(this.group),
       held: (work: () => Promise<void>) => this.held(work),
       begin: () => this.values().get(RESTORING) === true ? Promise.resolve() : this.store.change([[RESTORING, true]], []),
-      over: () => this.over(),
+      over: (placed: boolean) => this.over(placed),
       begins: (turn: string, step: string) => tasks.begins(turn, step),
       write: (step: string, p: BackupPending) => {
         if (step === 'settings' && Restores.from !== undefined) {
@@ -463,10 +493,14 @@ export class Restores {
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base after a restore: %{public}s', e.message));
   }
 
-  // the files may be others now, and the learning: its lists are asked of the keyboard, else a page of them opened after its next
-  // field has those of before
-  private over(): Promise<void> {
-    return this.store.reread([[RESTORING, committed(this.group)], [WORDS_ASKED, `${Date.now()}`]]).then(() => keepLayoutGestures(this.store));
+  // the files may be others now, and the learning: its lists, where the keyboard ever made them, are asked for anew, else a
+  // page of them opened after its next field has those of before
+  private over(placed: boolean): Promise<void> {
+    const puts: [string, preferences.ValueType][] = [[RESTORING, committed(this.group)]];
+    if (placed && this.store.read().wordsAnswered !== '') {
+      puts.push([WORDS_ASKED, `${Date.now()}`]);
+    }
+    return this.store.reread(puts).then(() => keepLayoutGestures(this.store));
   }
 
   // at the app's start, and before anything else is done: what was committed is gone on with
@@ -483,7 +517,7 @@ export class Restores {
           Restores.pending = p;
         },
         restoring: () => this.values().get(RESTORING) === true,
-        over: () => this.over(),
+        over: () => this.over(true),
         merge: () => this.merge(),
         compile: () => this.compile()
       });

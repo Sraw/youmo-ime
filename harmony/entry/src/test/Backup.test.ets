@@ -4,7 +4,8 @@ import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'li
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { UNSURE } from '../main/ets/common/Files';
 import { nameCommands } from '../main/ets/common/CommandNames';
-import { CLIPBOARD_BUSY, CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, tooManyText, undoneText } from '../main/ets/common/BackupTexts';
+import { CLIPBOARD_BUSY, CLIPBOARD_FAILED, CLIPBOARD_FULL, CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, tooManyText, undoneText } from '../main/ets/common/BackupTexts';
+import { clipTrouble } from '../main/ets/common/ClipTroubles';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
   return { key: key, kind: kind, engine: engine };
@@ -129,9 +130,15 @@ export default function backupTest() {
       expect(failedText(KEYBOARD_BUSY).startsWith('键盘还在用')).assertTrue();
       // its way out told, not the generic one: else only clearing the clipboard ends it
       expect(failedText(CLIPBOARD_UNREAD).startsWith('上次恢复的剪贴板收藏还没放进剪贴板')).assertTrue();
-      // a clipboard only busy is whole: no word of clearing it
-      expect(failedText(CLIPBOARD_BUSY)).assertEqual('剪贴板正忙，没等到：什么都没有动。过一会儿再试');
-      expect(notExportedText(CLIPBOARD_BUSY).includes('清空')).assertFalse();
+      // any other is whole: no word of clearing it
+      expect(failedText(CLIPBOARD_BUSY)).assertEqual('剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试');
+      expect(failedText(CLIPBOARD_FULL)).assertEqual('存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试');
+      for (const why of [CLIPBOARD_BUSY, CLIPBOARD_FULL, CLIPBOARD_FAILED]) {
+        expect(failedText(why).includes('清空') || notExportedText(why).includes('清空')).assertFalse();
+        expect(notExportedText(why)).assertEqual(failedText(why));
+      }
+      const hints = ['Busy', 'Full', 'Unread', ''].map((kind: string) => `${clipTrouble(kind).id} ${clipTrouble(kind).hint.includes('清空')}`);
+      expect(hints.join()).assertEqual('clip-busy false,clip-full false,clip-unread true,clip-failed false');
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
       // the learning's own backup, by where it is imported
       expect(failedText('Learning')).assertContain('到「用户词库」里点「导入词库」');

@@ -83,6 +83,7 @@ struct PanelEditor<Fields: View>: View {
 }
 
 func panelError(_ e: Error) -> String {
+    if let trouble = ClipStore.trouble(e) { return troubleSaid(trouble: trouble) }
     if case TypingError.Failed(let message) = e { return message }
     return e.localizedDescription
 }

@@ -107,7 +107,9 @@ enum BackupTexts {
         case .wordsUnread: return "学到的词现在读不出来：什么都没有动。腾出一些空间，再试一次"
         case .learningBackup: return "这是学到的词的备份，不是「备份全部」的：到「词库与短语 → 导入和导出词库」里选它。什么都没有恢复"
         case .noPack: return "学到的词要用文字包才能换回去：先导入文字包，再撤销。什么都没有动"
-        case .clipboardBusy: return "剪贴板正忙，没等到：什么都没有动。过一会儿再试"
+        case .clipboardBusy: return "剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试"
+        case .clipboardFull: return "存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试"
+        case .clipboardFailed: return "剪贴板现在用不了：什么都没有动。稍后再试，还不行就重启手机"
         case .clipboardUnread:
             return "上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在「剪贴板」里全部清空（收藏也会删掉），再恢复"
         }

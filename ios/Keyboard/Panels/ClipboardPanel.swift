@@ -88,7 +88,7 @@ final class ClipboardPanel: UIView {
     private var folderChips: [(view: UIView, name: String)] = []
     private var listTop: NSLayoutConstraint?
     // its file did not read: not the same as none
-    private var unread = false
+    private var unread: Error?
     private var search: ClipSearch?
     private var typed = ""
     private let query = EmojiQuery()
@@ -138,7 +138,10 @@ final class ClipboardPanel: UIView {
         telling.qualityOfService = .userInitiated
         load()
         show()
-        if !Shared.readOnly { taking.opened() }
+        if !Shared.readOnly {
+            if unread == nil, let clips, let why = ClipStore.waiting(clips) { host.say(why, nil) }
+            taking.opened()
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
@@ -184,7 +187,7 @@ final class ClipboardPanel: UIView {
             return true
         } catch {
             Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
-            host?.say("剪贴板现在读不出或存不下，过一会儿再试", nil)
+            host?.say(ClipStore.words(error).said, nil)
             return false
         }
     }
@@ -196,11 +199,11 @@ final class ClipboardPanel: UIView {
             guard let clips else { throw CocoaError(.fileReadNoPermission) }
             let read = try clips.page(favorites: settings.favorites, mask: settings.masks)
             (page, folders) = (read.cards, read.folders)
-            unread = false
+            unread = nil
         } catch {
             Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
             (page, folders) = ([], [])
-            unread = true
+            unread = error
         }
         keepChosen()
         filterCards()
@@ -308,7 +311,7 @@ final class ClipboardPanel: UIView {
             host.say("这一条已经删除", nil)
             reload()
         } catch {
-            host.say("剪贴板现在读不出，过一会儿再试", nil)
+            host.say(ClipStore.words(error).said, nil)
         }
         return nil
     }
@@ -515,8 +518,9 @@ final class ClipboardPanel: UIView {
             showPieces(split.texts)
         } else if search != nil {
             showSearch()
-        } else if unread {
-            note("剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
+        } else if let unread {
+            let words = ClipStore.words(unread)
+            note(words.title, words.hint, words.id)
         } else {
             let chips = clipChips(favorites: settings.favorites, folders: folders, offered: page.isEmpty ? 0 : offered)
             let row = chips.isEmpty ? 0 : CGFloat(clipFilterRow(height: 0).height)
@@ -872,7 +876,7 @@ final class ClipboardPanel: UIView {
                 search = try newSearch()
             } catch {
                 tell()
-                host.say("剪贴板现在读不出，过一会儿再试", nil)
+                host.say(ClipStore.words(error).said, nil)
             }
         }
         typed = ""

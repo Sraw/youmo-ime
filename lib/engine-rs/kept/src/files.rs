@@ -11,6 +11,45 @@ use std::time::{Duration, Instant};
 // the main thread waits: a process the system froze holding the lock must not hang the keyboard
 const WAIT: Duration = Duration::from_millis(300);
 
+/// Why these files were not read or changed. Of [Trouble::Unread] alone is a clear the way out: of the others the user would
+/// lose what is whole.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Trouble {
+    /// The lock held by another.
+    Busy,
+    /// No space to write in.
+    Full,
+    /// Broken, of a newer version, or refused by the system.
+    Unread,
+}
+
+impl Trouble {
+    /// None: some other failure of the system's, with nothing to say of the files.
+    pub fn of(e: &io::Error) -> Option<Self> {
+        match e.kind() {
+            ErrorKind::WouldBlock => Some(Trouble::Busy),
+            ErrorKind::StorageFull | ErrorKind::QuotaExceeded => Some(Trouble::Full),
+            ErrorKind::InvalidData | ErrorKind::Unsupported => Some(Trouble::Unread),
+            _ => None,
+        }
+    }
+
+    /// As the pages say it after 没能保存：.
+    pub fn said(self) -> &'static str {
+        match self {
+            Trouble::Busy => "正忙，过一会儿再试",
+            Trouble::Full => "存储空间不够，腾出一些空间再试",
+            Trouble::Unread => "原来的内容读不出",
+        }
+    }
+}
+
+// the tests' full disk
+#[cfg(test)]
+thread_local! {
+    pub(crate) static FULL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 #[derive(Clone, Debug)]
 pub struct Kept {
     dir: PathBuf,
@@ -90,18 +129,22 @@ impl Kept {
         if self.locked_reads { self.locked(f) } else { f(self) }
     }
 
-    /// None where it is not there.
+    /// None where it is not there; one there that the system does not give is [Trouble::Unread], whatever its reason.
     pub fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
         match fs::read(self.path(name)) {
             Ok(bytes) => Ok(Some(bytes)),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
-            Err(e) => Err(e),
+            Err(e) => Err(io::Error::new(ErrorKind::InvalidData, e)),
         }
     }
 
     pub fn replace(&self, name: &str, bytes: &[u8]) -> io::Result<()> {
         let (to, new) = (self.path(name), self.path(&format!("{name}.new")));
         fs::create_dir_all(to.parent().unwrap_or(Path::new(".")))?;
+        #[cfg(test)]
+        if FULL.get() {
+            return Err(ErrorKind::StorageFull.into());
+        }
         let mut file = File::create(&new)?;
         file.write_all(bytes)?;
         written(&file)?;

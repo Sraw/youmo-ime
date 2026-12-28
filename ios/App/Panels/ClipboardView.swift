@@ -40,7 +40,7 @@ struct ClipboardView: View {
     /// The folder just made, for the row to show.
     @State private var made: String?
     /// Not read, so neither shown nor saved over.
-    @State private var unread = false
+    @State private var unread: Error?
     @State private var editing: Editing?
     @State private var phrase: Phrase?
     @State private var sharing: Sharing?
@@ -91,8 +91,10 @@ struct ClipboardView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("clipPage")
-                if unread {
-                    Text("没能读出剪贴板，这里先不显示。稍后重新打开这一页；一直这样的话，用「全部清空」。").foregroundStyle(.red)
+                if let unread {
+                    let words = ClipStore.words(unread)
+                    Text(ClipStore.trouble(unread) == .unread ? "没能读出剪贴板，这里先不显示。稍后重新打开这一页；一直这样的话，用「全部清空」。" :
+                        "\(words.title)，这里先不显示：\(words.hint)").foregroundStyle(.red)
                         .accessibilityIdentifier("clipsUnread")
                 } else {
                     if favorites { chips }
@@ -110,7 +112,7 @@ struct ClipboardView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("添加一条", systemImage: "plus") { editing = Editing() }
-                .disabled(!settings.keeps || unread)
+                .disabled(!settings.keeps || unread != nil)
                 .accessibilityIdentifier("clipAdd")
         }
         .sheet(item: $editing, onDismiss: { load() }) { e in ClipEditor(id: e.clip, text: e.text) { said = Said(text: $0) } }
@@ -330,13 +332,15 @@ struct ClipboardView: View {
             let page = try clips.page(favorites: favorites ?? self.favorites, mask: ClipSettings().masks)
             (cards, folders) = (page.cards, page.folders)
             if !folders.contains(folder) { folder = "" }
-            unread = false
+            unread = nil
             if let n = try? ClipStore.change({ try clips.leftOut() }), n > 0 {
                 said = Said(text: "恢复的收藏里有 \(n) 条没放进来：放不下或太长")
+            } else if said == nil, let why = ClipStore.waiting(clips) {
+                said = Said(text: why)
             }
         } catch {
             (cards, folders) = ([], [])
-            unread = true
+            unread = error
         }
     }
 

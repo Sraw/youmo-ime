@@ -6,11 +6,12 @@ import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   clearUrls, Clip, clipActions, ClipCard, ClipChip, clipChips, ClipChosen, clipChosenKept, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, clipFolderMenu, ClipHit, ClipKinds, clipOpensFavorites, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipTarget, clipTargets, ClipUndo,
-  EmojiQuery, keptBusy, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
+  EmojiQuery, keptTrouble, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
 import { copiedAt, Copied } from '../common/ClipRead';
+import { ClipTrouble, clipTrouble } from '../common/ClipTroubles';
 import { pasteboardGranted } from '../common/PasteboardGrant';
 import {
   chipName, CLIP_LINES, FAVORITED, FAVORITES_EMPTY, FOLDER_GONE, FOLDER_LINES, FOLDER_NOT_BACK, folderDeleted, MAX_CONTENT, putSaid, recentEmpty, targetName, UNFAVORITED
@@ -103,8 +104,7 @@ class ClipboardState {
   private tellings: number = 0;
   // its file did not read: not the same as none
   @Trace unread: boolean = false;
-  // unread for its lock alone, the clipboard being whole
-  @Trace busy: boolean = false;
+  @Trace trouble: ClipTrouble = clipTrouble('');
   @Trace menu: ClipMenu | undefined = undefined;
   @Trace into: ClipInto | undefined = undefined;
   // the folder held, for its menu
@@ -156,9 +156,9 @@ class ClipboardState {
       }
       change(clips);
     } catch (e) {
-      this.busy = keptBusy((e as Error).message);
+      this.trouble = clipTrouble(keptTrouble((e as Error).message));
       hilog.error(DOMAIN, TAG, 'clipboard: %{public}s', (e as Error).message);
-      Typing.tell('剪贴板现在读不出或存不下，过一会儿再试');
+      Typing.tell(this.trouble.said);
     }
   }
 
@@ -329,10 +329,28 @@ class ClipboardState {
     this.favoritesNext = false;
     this.keepPage();
     this.load();
+    this.tellWaiting();
     const next = this.splitNext;
     this.splitNext = undefined;
     if (next !== undefined) {
       this.splitText(next.text, next.id);
+    }
+  }
+
+  // the page shows without them, as if the restore had brought none
+  private tellWaiting(): void {
+    if (this.unread) {
+      return;
+    }
+    try {
+      const clips = Typing.clips();
+      if (clips?.restored() === true) {
+        clips.takeIn();
+        this.load();
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'clipboard, restored: %{public}s', (e as Error).message);
+      Typing.tell(`上次恢复的收藏还没放进来：${clipTrouble(keptTrouble((e as Error).message)).said}`);
     }
   }
 
@@ -1621,10 +1639,8 @@ export struct ClipboardPanel {
           this.split()
         } else if (this.s.searching) {
           this.search()
-        } else if (this.s.unread && this.s.busy) {
-          this.note('剪贴板正忙', '过一会儿再打开', 'clip-busy')
         } else if (this.s.unread) {
-          this.note('剪贴板读不出', '过一会儿再打开；一直这样的话，在设置的「剪贴板」里全部清空', 'clip-unread')
+          this.note(this.s.trouble.title, this.s.trouble.hint, this.s.trouble.id)
         } else if (this.shows() === 'EnableListening') {
           Column({ space: 12 }) {
             Text('要启用剪贴板管理，请在设置中开启“记录剪贴板历史”。').fontSize(15).fontColor(this.color('keyText')).textAlign(TextAlign.Center)

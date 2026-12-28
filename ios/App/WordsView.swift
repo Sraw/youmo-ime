@@ -116,6 +116,7 @@ enum LearnedWords {
     static func describe(_ e: Error) -> String {
         switch e {
         case TypingError.Busy: return busy
+        case _ where ClipStore.trouble(e) != nil: return ClipStore.trouble(e).map(troubleSaid(trouble:)) ?? ""
         case TypingError.Failed(let message): return message
         default: return e.localizedDescription
         }

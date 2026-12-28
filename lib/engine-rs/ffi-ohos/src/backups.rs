@@ -158,7 +158,7 @@ pub fn restored_undone(settings_json: String, from: String, layouts: String, but
 /// The locks held of what a restore's files take the place of: the learning's, so that no engine is on it, 快速输入's
 /// and the clipboard's, the data group's `.lock`s.
 #[napi]
-pub struct LearningHold(Option<[File; 3]>);
+pub struct LearningHold(std::result::Result<[File; 3], Option<String>>);
 
 #[napi]
 impl LearningHold {
@@ -166,20 +166,29 @@ impl LearningHold {
     pub fn new(dir: String) -> Self {
         let dir = Path::new(&dir);
         let group = dir.parent().unwrap_or(dir);
-        let kept = |name: &str| Kept::new(group.join(name)).hold().ok();
-        let held = || Some([crate::packs::hold_learning(dir)?, kept("host/data/quickphrase.d")?, kept("clipboard")?]);
+        let kept = |name: &str| Kept::new(group.join(name)).hold().map_err(|e| Some(crate::kept_door::why(&e)));
+        let held = || {
+            let learning = crate::packs::hold_learning(dir).ok_or(None)?;
+            Ok([learning, kept("host/data/quickphrase.d")?, kept("clipboard")?])
+        };
         LearningHold(held())
     }
 
     /// False: an engine has it, or a change to the phrases or the clipboard goes on.
     #[napi(getter, catch_unwind)]
     pub fn held(&self) -> bool {
-        self.0.is_some()
+        self.0.is_ok()
+    }
+
+    /// Why the phrases' or the clipboard's lock was not come by, a message for `kept_trouble`; null: held, or the learning's.
+    #[napi(getter, catch_unwind)]
+    pub fn why(&self) -> Option<String> {
+        self.0.as_ref().err().cloned().flatten()
     }
 
     #[napi(catch_unwind)]
     pub fn release(&mut self) {
-        self.0 = None;
+        self.0 = Err(None);
     }
 }
 

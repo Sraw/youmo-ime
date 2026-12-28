@@ -16,6 +16,8 @@ class Phone {
   message: string = 'Io';
   // the base's dictionaries compiled, with what was committed and the note as they were then
   compiled: string[] = [];
+  // whether over was told that something was put in place
+  placed: boolean[] = [];
   // the call does its work and fails after it
   after: boolean = false;
 
@@ -67,9 +69,12 @@ class Phone {
       begin: () => this.call('begin', () => {
         this.restoring = true;
       }),
-      over: () => this.call('over', () => {
-        this.restoring = this.committed;
-      }),
+      over: (placed: boolean) => {
+        this.placed.push(placed);
+        return this.call('over', () => {
+          this.restoring = this.committed;
+        });
+      },
       begins: async () => {
         await this.call('begins', () => {});
         return true;
@@ -168,6 +173,7 @@ export default function restoreTurnTest() {
       const p = new Phone();
       await new RestoreTurn(p.doors(), undefined).run(() => p.commit());
       expect(p.compiled.join()).assertEqual('over false');
+      expect(p.placed.join()).assertEqual('true');
       // in place too with a step still to do
       const left = new Phone();
       left.fails = 'revert';
@@ -177,6 +183,7 @@ export default function restoreTurnTest() {
       none.fails = 'commit';
       expect(await said(new RestoreTurn(none.doors(), undefined).run(() => none.commit()))).assertEqual('nothing');
       expect(none.compiled.join()).assertEqual('');
+      expect(none.placed.join()).assertEqual('false');
     });
 
     it('says_nothing_was_restored_only_where_nothing_was', 0, async () => {

@@ -157,6 +157,24 @@ final class PanelsHarnessTests: HarnessCase {
         return clips
     }
 
+    /// What cannot be done now is said by its cause, with nothing of clearing but where the clips do not read.
+    // @Uat("PR-152")
+    func testAClipboardBusyIsNotToBeCleared() throws {
+        let clips = try clips(["明天见"])
+        let dir = h.home.appendingPathComponent("clipboard")
+        let lock = open(dir.appendingPathComponent(".lock").path, O_CREAT | O_RDWR, 0o600)
+        XCTAssertEqual(flock(lock, LOCK_EX | LOCK_NB), 0)
+        try Data(#"{"v":1,"items":[{"text":"公园","time":1}]}"#.utf8).write(to: dir.appendingPathComponent("favorites-to-merge.json"))
+        XCTAssertEqual(ClipStore.waiting(clips), "上次恢复的收藏还没放进来：剪贴板正忙，过一会儿再试")
+        close(lock)
+        XCTAssertNil(ClipStore.waiting(clips))
+        XCTAssertEqual(try clips.favorites().map(\.text), ["公园"])
+        try Data("{".utf8).write(to: dir.appendingPathComponent("clips.json"))
+        let panel = ClipboardPanel(colors: [:], look: nil, host: KeyboardViewController.clipboardHost(h.controller))
+        func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
+        XCTAssertTrue(all(panel).contains { $0.accessibilityIdentifier == "clip-unread" })
+    }
+
     private func view(_ id: String) -> UIView? { h.elements().first { ($0.object as? UIView)?.accessibilityIdentifier == id }?.object as? UIView }
 
     /// The row's buttons as drawn, left to right.

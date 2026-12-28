@@ -3,9 +3,10 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
-import { clipFolderMenu, Clips } from 'libyoumo_ohos.so';
+import { clipFolderMenu, Clips, keptTrouble } from 'libyoumo_ohos.so';
 import { promptAction } from '@kit.ArkUI';
 import { CLIP_ON_AT, limitClips } from '../common/ClipRead';
+import { clipTrouble } from '../common/ClipTroubles';
 import { FAVORITED, FOLDER_GONE, FOLDER_LINES, FOLDER_NOT_BACK, folderDeleted, folderWrong, PanelAsk, putSaid, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
@@ -38,6 +39,8 @@ struct ClipboardPage {
   @Local folders: string[] | undefined = undefined;
   // what the form was filled with: left changed, it is asked about
   private filled: string = '';
+  // why the folders did not read
+  private trouble: string = '';
   @Local error: string = '';
   // READ_PASTEBOARD: the keyboard takes in every copy, else only what its paste button pastes
   @Local granted: boolean = false;
@@ -64,7 +67,7 @@ struct ClipboardPage {
         if (this.folders?.includes(ask.folder) === true) {
           this.name(ask.folder);
         } else {
-          this.toast(this.folders === undefined ? '剪贴板现在读不出，过一会儿再试' : FOLDER_GONE);
+          this.toast(this.folders === undefined ? this.trouble : FOLDER_GONE);
         }
       } else if (ask?.clip !== undefined) {
         const clip = clips.get(ask.clip);
@@ -94,6 +97,7 @@ struct ClipboardPage {
       this.folders = this.clips?.folders();
     } catch (e) {
       this.folders = undefined;
+      this.trouble = clipTrouble(keptTrouble((e as Error).message)).said;
       hilog.error(DOMAIN, TAG, 'clipboard folders: %{public}s', (e as Error).message);
     }
   }

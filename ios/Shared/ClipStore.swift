@@ -105,6 +105,33 @@ enum ClipStore {
         return clips
     }
 
+    /// Which of youmo-kept's troubles [e] is; the system's no to being kept from suspension with the lock is its being busy.
+    static func trouble(_ e: Error) -> Trouble? {
+        if case TypingError.Kept(let trouble) = e { return trouble }
+        return (e as? CocoaError)?.code == .fileLocking ? .busy : nil
+    }
+
+    /// Why the clipboard did not do as asked, for a notice; the panel's with nothing else to show. A clear is named only of
+    /// one that does not read: of any other the user would lose what is whole.
+    static func words(_ e: Error) -> (said: String, title: String, hint: String, id: String) {
+        switch trouble(e) {
+        case .busy: return ("剪贴板正忙，过一会儿再试", "剪贴板正忙", "过一会儿再打开", "clip-busy")
+        case .full: return ("存储空间不够，剪贴板存不下：腾出一些空间再试", "存储空间不够", "腾出一些空间再打开", "clip-full")
+        case .unread:
+            return ("剪贴板现在读不出，过一会儿再试", "剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
+        case nil: return ("剪贴板现在用不了，过一会儿再试", "剪贴板现在用不了", "过一会儿再打开，还不行就重启手机", "clip-failed")
+        }
+    }
+
+    /// Why a restore's favourites wait still, the clips being shown without them; nil for none waiting.
+    static func waiting(_ clips: Clips) -> String? {
+        guard clips.restored() else { return nil }
+        do { try change { try clips.takeIn() } } catch {
+            return "上次恢复的收藏还没放进来：" + words(error).said
+        }
+        return nil
+    }
+
     /// Out of iCloud's and a computer's backups, as Android's clipboard is: a password copied would go along, and stay there
     /// once cleared here; the log (Journal) too. Said of the directory, made if missing: one put in its place (a restore) is to be told again.
     static func keepHere(_ dir: URL) {

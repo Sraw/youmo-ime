@@ -523,6 +523,10 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             Box::new(|| assert!(crate::kept_door::command_picks("candidate_2".into(), true, false).is_none())),
         ),
         ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true, false, true)))),
+        (
+            "trouble_said",
+            Box::new(|| assert!(crate::kept_door::trouble_said(youmo_kept::files::Trouble::Busy).is_empty())),
+        ),
         ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
         (
             "setting_rows",

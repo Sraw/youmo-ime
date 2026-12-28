@@ -8,8 +8,9 @@ import { CLIPBOARD_DIR, committed, RESTORE_DIR, rootsOf } from '../../../main/et
 import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, Restores, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
 import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { Settings, SettingsStore, Writer } from '../../../main/ets/common/Settings';
-import { CLIPBOARD_BUSY } from '../../../main/ets/common/BackupTexts';
+import { CLIPBOARD_BUSY, CLIPBOARD_FAILED } from '../../../main/ets/common/BackupTexts';
 import { mailWaits } from '../../../main/ets/common/ClearLearned';
+import { WORDS_ANSWERED } from '../../../main/ets/common/Words';
 import { SeenFiles, SystemData } from '../../../main/ets/common/SettingsFiles';
 import { MemoryPrefs } from './MemoryPrefs';
 import { BaseShelf } from '../../../main/ets/common/BaseShelf';
@@ -206,7 +207,8 @@ export default function restoresHarnessTest() {
       fileIo.mkdirSync(phone, true);
       const data = new SystemData(context, phone);
       await data.find(false);
-      const store = new SettingsStore(new MemoryPrefs(), Writer.APP, data, new SeenFiles(data));
+      const prefs = new MemoryPrefs();
+      const store = new SettingsStore(prefs, Writer.APP, data, new SeenFiles(data));
       const restores = new Restores(context, store);
       const restore = async (name: string): Promise<string> => {
         const read = await restores.inspect(`${group}/${name}.youmobackup`);
@@ -220,11 +222,21 @@ export default function restoresHarnessTest() {
       };
       const waits = (): boolean => fileIo.accessSync(`${phone}/${CLIPBOARD_DIR}/favorites-to-merge.json`);
       const now = (): string => fileIo.readTextSync(phrases(phone)).trim();
+      // 快速输入's lock is waited for under the learning's: told as what it is, not as the keyboard's
+      fileIo.mkdirSync(`${phone}/host/data/quickphrase.d`, true);
+      const quick = fileIo.openSync(`${phone}/host/data/quickphrase.d/.lock`, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+      quick.tryLock(true);
+      expect(await restore('一')).assertEqual(CLIPBOARD_BUSY);
+      fileIo.closeSync(quick);
+      expect(waits()).assertFalse();
       expect(await restore('一')).assertEqual('true');
       expect(waits()).assertTrue();
-      // the lists of words are asked of the keyboard's next field
-      expect(store.read().wordsAsked.length > 0).assertTrue();
+      // the lists of words are asked of the keyboard's next field, where it ever made them
+      expect(store.read().wordsAsked).assertEqual('');
+      await new SettingsStore(prefs, Writer.KEYBOARD, data, new SeenFiles(data)).put(WORDS_ANSWERED, '1');
       expect(await restore('二')).assertEqual('true');
+      const asked = store.read().wordsAsked;
+      expect(asked.length > 0).assertTrue();
       expect(now()).assertEqual('mine,1=二');
       // the clipboard at something else: nothing changed, and those waiting stay
       const busy = new LearningHold(`${phone}/engine`);
@@ -232,6 +244,13 @@ export default function restoresHarnessTest() {
       expect(await restore('三')).assertEqual(CLIPBOARD_BUSY);
       busy.release();
       expect(waits() && now() === 'mine,1=二').assertTrue();
+      // nor where they cannot be written (a disk cannot be full here: youmo-kept's tests)
+      const unwritten = `${phone}/${CLIPBOARD_DIR}/clips.json.new`;
+      fileIo.mkdirSync(unwritten);
+      expect(await restore('三')).assertEqual(CLIPBOARD_FAILED);
+      fileIo.rmdirSync(unwritten);
+      expect(waits() && now() === 'mine,1=二').assertTrue();
+      expect(store.read().wordsAsked).assertEqual(asked);
       // the app ended with a third committed and none of its steps done
       const ended = new BackupTasks(rootsOf(phone), 'ended');
       await ended.inspect(`${group}/三.youmobackup`, caps(phone), 'third');
@@ -239,8 +258,8 @@ export default function restoresHarnessTest() {
       await ended.commit('third', LOCAL, [{ src: 'staging/clipboard/favorites.json', root: CLIPBOARD_DIR, rel: 'favorites-to-merge.json' }]);
       expect(await restore('二')).assertEqual('true');
       const kept = (): string => new Clips(`${phone}/${CLIPBOARD_DIR}`).page(true).cards.map((c: ClipCard) => c.shown).sort().join();
-      expect(kept()).assertEqual(['收藏一', '收藏二', '收藏三'].sort().join());
-      // the last one alone is undone, and no favourite with it
+      // the last one alone is undone, and no favourite with it, read since or not
+      expect(waits()).assertTrue();
       await restores.undo();
       expect(now()).assertEqual('mine,1=三');
       expect(kept()).assertEqual(['收藏一', '收藏二', '收藏三'].sort().join());

@@ -531,8 +531,8 @@ final class BackupTests: XCTestCase {
         try r.undo()
         XCTAssertEqual(try WordText.phrases.read(in: to.dir), "mine,1=一\n")
         XCTAssertNil(r.undoInfo())
-        try clips(to).takeIn()
-        XCTAssertEqual(try clips(to).favorites().map(\.text), ["收藏一"], "the undone one's went with it, not taken in yet")
+        XCTAssertFalse(clips(to).restored())
+        XCTAssertEqual(try clips(to).favorites().map(\.text).sorted(), ["收藏一", "收藏二"].sorted(), "kept by the undo, read since or not")
     }
 
     // its favourites are whole: told to clear it, the user would lose them
@@ -561,6 +561,42 @@ final class BackupTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: waiting.path))
         close(lock)
         XCTAssertEqual(try r.restore(try r.inspect(file).id), 0)
+        // 快速输入's lock, waited for once the learning is held: told as what it is
+        let quick = p.dir.appendingPathComponent("host/data/quickphrase.d")
+        try FileManager.default.createDirectory(at: quick, withIntermediateDirectories: true)
+        let other = open(quick.appendingPathComponent(".lock").path, O_CREAT | O_RDWR, 0o600)
+        XCTAssertEqual(flock(other, LOCK_EX | LOCK_NB), 0)
+        XCTAssertThrowsError(try r.restore(try r.inspect(file).id)) { XCTAssertEqual($0 as? RestoreFailure, .clipboardBusy) }
+        // the page of its own says so too, not the engine's Busy
+        XCTAssertThrowsError(try quickPhrases(p).addFolder(name: "家")) {
+            XCTAssertEqual(panelError($0), "正忙，过一会儿再试")
+            XCTAssertEqual(LearnedWords.describe($0), "正忙，过一会儿再试")
+        }
+        close(other)
+    }
+
+    // each kind of failure in each place's words; on a full disk: LowStorageTests
+    // @Uat("PR-152")
+    func testOnlyAClipboardThatDoesNotReadIsToBeCleared() throws {
+        let kinds: [(Error, RestoreFailure)] = [
+            (TypingError.Kept(trouble: .full), .clipboardFull), (TypingError.Kept(trouble: .busy), .clipboardBusy),
+            (CocoaError(.fileLocking), .clipboardBusy), (TypingError.Failed(message: "os"), .clipboardFailed),
+            (TypingError.Kept(trouble: .unread), .clipboardUnread),
+        ]
+        for (e, why) in kinds {
+            XCTAssertEqual(RestoreFailure(kept: e), why)
+            XCTAssertEqual(BackupTexts.failed(why).contains("清空"), why == .clipboardUnread, BackupTexts.failed(why))
+            XCTAssertEqual(ClipStore.words(e).hint.contains("清空"), why == .clipboardUnread, ClipStore.words(e).hint)
+        }
+        XCTAssertEqual(panelError(TypingError.Kept(trouble: .full)), "存储空间不够，腾出一些空间再试")
+        // a file broken, and one the system does not give
+        let p = try phone("broken"), dir = p.dir.appendingPathComponent("clipboard"), file = dir.appendingPathComponent("clips.json")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("{".utf8).write(to: file)
+        XCTAssertThrowsError(try clips(p).page(favorites: true, mask: true)) { XCTAssertEqual(ClipStore.trouble($0), .unread) }
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        XCTAssertThrowsError(try clips(p).page(favorites: true, mask: true)) { XCTAssertEqual(ClipStore.trouble($0), .unread) }
     }
 
     func testASettingLeftOutIsToldByItsTitle() {

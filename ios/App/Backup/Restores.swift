@@ -14,6 +14,20 @@ enum RestoreFailure: Error {
     case clipboardUnread
     /// the clipboard's lock was not come by, the clipboard being whole
     case clipboardBusy
+    /// no space to take them in, or to write a lock
+    case clipboardFull
+    /// the clipboard did not do as asked for some other reason of the system's
+    case clipboardFailed
+
+    /// Of [e], a failure of the clipboard's or the quick phrases' files.
+    init(kept e: Error) {
+        switch ClipStore.trouble(e) {
+        case .busy: self = .clipboardBusy
+        case .full: self = .clipboardFull
+        case .unread: self = .clipboardUnread
+        case nil: self = .clipboardFailed
+        }
+    }
 }
 
 /// The app's side of 备份与恢复, as Android's PhoneBackup and Restores: what is here is told to youmo-backup, which makes
@@ -139,7 +153,10 @@ final class Restores {
         // the App Group's locks held: a process suspended with them is killed
         return try ClipStore.change {
             let hold: StoreHold
-            do { hold = try StoreHold(dir: engine.path, waitMs: wait) } catch { throw RestoreFailure.keyboardBusy }
+            do { hold = try StoreHold(dir: engine.path, waitMs: wait) } catch {
+                if case TypingError.Kept = error { throw RestoreFailure(kept: error) }
+                throw RestoreFailure.keyboardBusy
+            }
             defer { hold.release() }
             return try work()
         }
@@ -191,12 +208,6 @@ final class Restores {
                         favorites: favorites != nil)
     }
 
-    /// The lock's, or the system's no to being kept from suspension with it.
-    private static func busy(_ e: Error) -> Bool {
-        if case TypingError.Busy = e { return true }
-        return (e as? CocoaError)?.code == .fileLocking
-    }
-
     /// nil where they do not read, which is not none.
     private func favorites() throws -> (all: [BackupFavorite], folders: [String])? {
         do {
@@ -205,7 +216,8 @@ final class Restores {
             let kept = try clips.forBackup()
             return (kept.all.map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive, folder: $0.folder) }, kept.folders)
         } catch {
-            if Self.busy(error) { throw RestoreFailure.clipboardBusy }
+            let why = RestoreFailure(kept: error)
+            if why == .clipboardBusy || why == .clipboardFull { throw why }
             log("favourites not read for a backup", error)
             return nil
         }
@@ -264,13 +276,7 @@ final class Restores {
             }
             let extra = staged.map { FileManager.default.fileExists(atPath: $0.path) } == true
                 ? [BackupStep(src: Self.favoritesFile, root: "clipboard", rel: Self.favoritesToMerge)] : []
-            // those of a restore before this one are taken in first; told by its cause where they cannot be, else every
-            // restore fails alike and only a clear of the clipboard ends it
-            if clips.restored() {
-                do { try ClipStore.change { try clips.takeIn() } } catch {
-                    throw Self.busy(error) ? RestoreFailure.clipboardBusy : .clipboardUnread
-                }
-            }
+            try takeIn()
             (brought, self.from) = (nil, from)
             try committing {
                 try backups.prepare(owner: owner, local: local(), extra: extra)
@@ -282,6 +288,13 @@ final class Restores {
             throw error
         }
         return merge()
+    }
+
+    /// The favourites of the last restore, which a new one's would go over. Told by its cause where they cannot be, else
+    /// every restore fails alike, and of a clipboard that does not read only a clear ends it.
+    private func takeIn() throws {
+        guard clips.restored() else { return }
+        do { try ClipStore.change { try clips.takeIn() } } catch { throw RestoreFailure(kept: error) }
     }
 
     /// The commands a restore now over brought that this keyboard does not do, once; nil for none.
@@ -301,6 +314,9 @@ final class Restores {
         try refuseWhilePending()
         // asked for now, not left half done till there is a pack
         if backups.undoInfo()?.learning == .latest, usable == nil { throw RestoreFailure.noPack }
+        // the favourites it brought stay, whether or not anything read them since; a clipboard that does not read keeps no
+        // one from the undo
+        do { try takeIn() } catch RestoreFailure.clipboardUnread {}
         (brought, from) = (nil, nil)
         try committing { try backups.undo(owner: Self.random(), local: local()) }
     }

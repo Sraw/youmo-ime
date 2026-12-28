@@ -226,6 +226,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 上下叠着写字母的导入布局，点偏了按上下纠；主题中途断了再导一次，不再多出一个一样的布局。
 - 恢复动过手脚的备份后，键盘不会再一打开就退出。
 - 读屏念得出单手模式开没开，鸿蒙还有悬浮键盘、手写、按键音、振动和单词提示。
+- **存储空间满了时，不再说剪贴板读不出、叫人全部清空**：剪贴板的内容是好的，照做会丢掉收藏。现在写明存储空间不够、腾出一些再试，原来的条目照常显示。
+- 撤销一次恢复时，它带来的剪贴板收藏总是留着；以前恢复后没打开过剪贴板就撤销，会跟着退掉。
 
 **只有鸿蒙**
 
@@ -487,6 +489,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - On an imported layout with letters one over the other, slips are corrected by up and down; importing a theme again after a broken-off import no longer leaves a second, identical layout.
 - After restoring a tampered backup the keyboard no longer quits as it opens.
 - Screen readers say whether one-handed mode is on, on HarmonyOS the floating keyboard, handwriting, key sound, vibration and word hints too.
+- **A full disk is no longer told as a clipboard that cannot be read and is to be cleared**: its contents are whole, and clearing it lost the favourites. Now it says there is no space and to free some, and the clips there still show.
+- Undoing a restore always leaves the clipboard favourites it brought; undone before the clipboard was opened, they went with it.
 
 **HarmonyOS only**
 

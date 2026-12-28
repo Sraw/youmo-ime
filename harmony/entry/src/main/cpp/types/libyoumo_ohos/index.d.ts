@@ -2535,14 +2535,17 @@ export interface ClipsForBackup {
   folders: string[];
 }
 
-/** Whether a failure of Clips, QuickPhrases or putList, by its message, is their lock held by another, the files being whole. */
-export function keptBusy(message: string): boolean;
+/** What a failure of Clips, QuickPhrases or putList is, by its message: 'Busy', their lock held by another; 'Full', no space
+ *  to write in; 'Unread', of a file broken, of a newer version or refused, the one a clear is the way out of; '' another. */
+export function keptTrouble(message: string): string;
 
 /** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
   /** A restore's favourites that wait beside the clips put among them, as any read here does. */
   takeIn(): void;
+  /** Whether they wait still, a read having not taken them in (no space). */
+  restored(): boolean;
   /** For a backup: 收藏 alone, nothing of 最近. */
   favorites(): BackupFavorite[];
   list(favorites: boolean): ClipCard[];
@@ -3024,6 +3027,8 @@ export class LearningHold {
   constructor(dir: string);
   /** false: an engine has it, or a change to the phrases or the clipboard goes on */
   readonly held: boolean;
+  /** why not, where it is the phrases' or the clipboard's lock: a message for keptTrouble */
+  readonly why: string | null;
   release(): void;
 }
 

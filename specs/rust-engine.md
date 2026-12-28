@@ -803,8 +803,9 @@ function itself 7–300 ns.
   clips (`TO_MERGE`); the next read takes them in under the lock, the newest first while there is room (2 MB of text on
   iOS), and counts those left out for the app's page. A restore takes in those of the one before it first, its own going
   over them, and before it holds the three locks (`LearningHold`, `StoreHold`): under them it would wait for itself. A
-  lock not come by (`WouldBlock`: ArkTS's `keptBusy`, Swift's `TypingError.Busy`) is told as busy, never as a clipboard that
-  does not read: that one's way out is to clear it, favourites too. `lists`: 自定义短语 and 常用词 (`host/pinyin/`), one lock for both: a page
+  failure is one of `files::Trouble` (busy, full, unread; ArkTS's `keptTrouble` of its message, Swift's
+  `TypingError.Kept`): of unread alone is a clear, favourites too, named as the way out. Where they cannot be taken in for
+  want of space, a read shows the clips without them; a backup (`for_backup`) fails. `lists`: 自定义短语 and 常用词 (`host/pinyin/`), one lock for both: a page
   writes over only what it read (`put_list`; else it says so and reads again), and what the keyboard deletes from a held
   candidate is taken out of the file as it is then (`Typist::keep_lists`, `list_merged`); with no file yet, what each had read
   (HarmonyOS's old preferences key) is all there is. HarmonyOS reads the phrases' file at generation 0 too: a built-in date

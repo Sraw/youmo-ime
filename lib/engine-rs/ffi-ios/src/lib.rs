@@ -7,6 +7,7 @@ use std::fs::File;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
+use youmo_kept::files::Trouble;
 use youmo_kept::panel::GivenPhrases;
 use youmo_typist::fonts;
 use youmo_typist::opener::Opener as Policy;
@@ -196,6 +197,10 @@ impl From<LearnedWord> for Word {
 pub enum TypingError {
     /// The other process (the app or the keyboard) has the learning store past the wait.
     Busy,
+    /// Of the clipboard's, the quick phrases' or the lists' files (youmo-kept).
+    Kept {
+        trouble: Trouble,
+    },
     Failed {
         message: String,
     },
@@ -205,6 +210,7 @@ impl std::fmt::Display for TypingError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             TypingError::Busy => f.write_str("the learning store is in use"),
+            TypingError::Kept { trouble } => f.write_str(trouble.said()),
             TypingError::Failed { message } => f.write_str(message),
         }
     }
