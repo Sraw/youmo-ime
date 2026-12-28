@@ -251,27 +251,38 @@ private struct SchemeKeysView: View {
     let map: SchemeMap
     // the finals of the fullest key, a line each: every key is as tall as it asks
     private var lines: Int { max(2, map.rows.joined().map { $0.finals.split(separator: " ").count }.max() ?? 0) }
-    // 乱序17's six to a row are wider
-    private var wide: CGFloat { (map.rows.map(\.count).max() ?? 0) > 6 ? 34 : 56 }
+    private var tall: CGFloat { CGFloat(18 + 11 * lines) }
+
+    // every key as wide as the longest row leaves it, 乱序17's six to a row wider
+    private func wide(in all: CGFloat) -> CGFloat {
+        let most = map.rows.map(\.count).max() ?? 1
+        return max(0, min(most > 6 ? 34 : 56, (all - 3 * CGFloat(most - 1)) / CGFloat(most)))
+    }
 
     var body: some View {
         VStack(spacing: 4) {
-            ForEach(Array(map.rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 3) {
-                    ForEach(row, id: \.key) { k in
-                        VStack(spacing: 0) {
-                            Text(k.initials.isEmpty ? k.key : "\(k.key) \(k.initials)").font(.caption2.bold())
-                            Text(k.finals.replacingOccurrences(of: " ", with: "\n")).font(.system(size: 9)).foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center).lineLimit(lines)
+            GeometryReader { all in
+                VStack(spacing: 4) {
+                    ForEach(Array(map.rows.enumerated()), id: \.offset) { _, row in
+                        HStack(spacing: 3) {
+                            ForEach(row, id: \.key) { k in
+                                VStack(spacing: 0) {
+                                    Text(k.initials.isEmpty ? k.key : "\(k.key) \(k.initials)").font(.caption2.bold())
+                                    Text(k.finals.replacingOccurrences(of: " ", with: "\n")).font(.system(size: 9)).foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.center).lineLimit(lines)
+                                }
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .frame(width: wide(in: all.size.width), height: tall)
+                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary.opacity(0.4)))
+                                .accessibilityElement(children: .combine)
+                            }
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: wide, minHeight: CGFloat(18 + 11 * lines), maxHeight: CGFloat(18 + 11 * lines))
-                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary.opacity(0.4)))
-                        .accessibilityElement(children: .combine)
                     }
                 }
+                .frame(maxWidth: .infinity)
             }
+            .frame(height: max(0, CGFloat(map.rows.count) * (tall + 4) - 4))
             if !map.zero.isEmpty {
                 Text("零声母：\(map.zero)").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
