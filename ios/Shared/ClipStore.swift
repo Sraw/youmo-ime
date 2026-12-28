@@ -99,8 +99,13 @@ enum ClipStore {
         return clips
     }
 
-    /// [clips], with what is to be said of a restore's favourites: of one wait for the lock.
-    static func opened() -> (clips: Clips, restored: String?)? { kept().map { ($0, restored($0)) } }
+    /// [clips], with why a restore's favourites wait still, or once that they did not read: of one wait for the lock.
+    static func opened() -> (clips: Clips, waits: String?, lost: String?)? {
+        kept().map {
+            let waits = takeIn($0)
+            return ($0, waits, waits == nil ? lost($0) : nil)
+        }
+    }
 
     private static func kept() -> Clips? {
         guard let dir else { return nil }
@@ -119,8 +124,10 @@ enum ClipStore {
     }
 
     /// Why they wait, or once that they did not read; nil for nothing to say.
-    static func restored(_ clips: Clips) -> String? {
-        takeIn(clips) ?? (clips.lost() ? "上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次" : nil)
+    static func restored(_ clips: Clips) -> String? { takeIn(clips) ?? lost(clips) }
+
+    private static func lost(_ clips: Clips) -> String? {
+        clips.lost() ? "上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次" : nil
     }
 
     /// Which of youmo-kept's troubles [e] is; the system's no to being kept from suspension with the lock is its being busy.

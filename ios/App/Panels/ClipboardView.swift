@@ -328,15 +328,20 @@ struct ClipboardView: View {
     /// [favorites] as the picker turned it: before iOS 17 the change's action sees the state before it
     private func load(favorites: Bool? = nil) {
         do {
-            guard let (clips, restored) = ClipStore.opened() else { throw CocoaError(.fileReadNoPermission) }
+            guard let (clips, waits, lost) = ClipStore.opened() else { throw CocoaError(.fileReadNoPermission) }
             let page = try clips.page(favorites: favorites ?? self.favorites, mask: ClipSettings().masks)
             (cards, folders) = (page.cards, page.folders)
             if !folders.contains(folder) { folder = "" }
             unread = nil
-            if let n = try? ClipStore.change({ try clips.leftOut() }), n > 0 {
-                said = Said(text: "恢复的收藏里有 \(n) 条没放进来：放不下或太长")
-            } else if let restored {
-                said = Said(text: restored)
+            let left = (try? ClipStore.change { try clips.leftOut() }).flatMap {
+                $0 > 0 ? "恢复的收藏里有 \($0) 条没放进来：放不下或太长" : nil
+            }
+            // these are told once; why the others wait is told at each load, and not over what the user's own act came to
+            let once = [lost, left].compactMap { $0 }.joined(separator: "；")
+            if !once.isEmpty {
+                said = Said(text: once)
+            } else if said == nil, let waits {
+                said = Said(text: waits)
             }
         } catch {
             (cards, folders) = ([], [])
