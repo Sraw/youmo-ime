@@ -8,6 +8,7 @@ enum ClipWords {
     static let folderLines = ["Rename": "改名", "Left": "左移", "Right": "右移", "Delete": "删除分类"], out = "未分类", new = "新建分类"
     /// Renamed or deleted in the other process meanwhile.
     static let noFolder = "没有这个分类了"
+    static let folderNotBack = "没放回：剪贴板清空过了"
     static let emptyFolder = "这个分类里还没有收藏"
     /// What came of a clip put into [folder]; nil for one in it already.
     static func put(_ said: String, _ folder: String) -> String? {

@@ -46,7 +46,7 @@ final class SplitHarnessTests: UatHarnessCase {
         h.show()
     }
 
-    /// The folders' row over a low panel goes up with the cards, ＋ with it.
+    /// The folders' row in one half, ＋ at its end beside the names.
     // @Uat("TB-439")
     func testTheFoldersRowSideways() throws {
         let long = String(repeating: "很长的分类名", count: 3)
@@ -58,11 +58,9 @@ final class SplitHarnessTests: UatHarnessCase {
         app.buttons["clip-act-MoveTo"].tap()
         try shot("clip-folders-landscape-targets")
         app.buttons["clip-to-New"].tap()
-        let list = try XCTUnwrap(h.elements().first { ($0.object as? UIView)?.accessibilityIdentifier == "clip-cards" }?.object as? UICollectionView)
-        let row = app.buttons["clip-folder-\(long)"].frame.minY - app.buttons["clip-folder-new"].frame.minY
-        list.contentOffset.y = list.contentSize.height - list.bounds.height
-        h.settle()
-        XCTAssertEqual(app.buttons["clip-folder-\(long)"].frame.minY - app.buttons["clip-folder-new"].frame.minY, row, "one row still")
+        let name = app.buttons["clip-folder-\(long)"].frame, new = app.buttons["clip-folder-new"].frame
+        XCTAssertEqual(name.minY, new.minY)
+        XCTAssertLessThanOrEqual(name.maxX, new.minX + 1)
     }
 
     /// Nothing stored: in halves sideways, as on Android; each half types; 普通 is one block.

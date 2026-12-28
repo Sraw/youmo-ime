@@ -24,6 +24,8 @@ struct ClipboardView: View {
     private struct Naming {
         var old = ""
         var clip: Int64?
+        /// Why the name just typed is not taken.
+        var problem = ""
     }
 
     @State private var settings = ClipSettings()
@@ -35,6 +37,8 @@ struct ClipboardView: View {
     @State private var folder = ""
     @State private var naming: Naming?
     @State private var name = ""
+    /// The folder just made, for the row to show.
+    @State private var made: String?
     /// Not read, so neither shown nor saved over.
     @State private var unread = false
     @State private var editing: Editing?
@@ -117,7 +121,8 @@ struct ClipboardView: View {
         }
         .sheet(item: $sharing) { ShareClip(clip: $0.clip) }
         .askingText(naming?.old.isEmpty == false ? "改名" : ClipWords.new,
-                    isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
+                    isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } }),
+                    message: naming?.problem ?? "") {
             TextField("分类名", text: $name).accessibilityIdentifier("clipFolderName")
         } choices: {
             [AskChoice(title: "确定") { saveName() }, AskChoice(title: "取消", role: .cancel)]
@@ -157,7 +162,7 @@ struct ClipboardView: View {
     /// 「全部 工作 ＋」, ＋ kept at the end as the others scroll.
     private var chips: some View {
         HStack {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollViewReader { row in ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     if !folders.isEmpty { chip("全部", "") { l in Button { folder = "" } label: { l } } }
                     ForEach(folders, id: \.self) { f in
@@ -172,6 +177,12 @@ struct ClipboardView: View {
                         }
                     }
                 }
+            }
+            // once it is in the row
+            .changed(made) { f in
+                // an optional is no row's id
+                if let f { DispatchQueue.main.async { row.scrollTo(f) } }
+            }
             }
             Button(ClipWords.new, systemImage: "plus") { ask(Naming()) }
                 .labelStyle(.iconOnly)
@@ -257,36 +268,56 @@ struct ClipboardView: View {
 
     private func ask(_ of: Naming) {
         name = of.old
+        made = nil
         naming = of
     }
 
     private func saveName() {
         guard let of = naming else { return }
-        change {
-            let done = try of.old.isEmpty ? $0.newFolder(name: name, keep: of.clip, now: ClipStore.now) : $0.renameFolder(old: of.old, name: name)
-            if let wrong = ClipWords.folderNotNamed(done) {
-                said = Said(text: wrong)
-            } else if done.said == "made" || (done.said == "renamed" && folder == of.old) {
+        do {
+            guard let clips = ClipStore.clips else { throw CocoaError(.fileReadNoPermission) }
+            let done = try ClipStore.change {
+                try of.old.isEmpty ? clips.newFolder(name: name, keep: of.clip, now: ClipStore.now) : clips.renameFolder(old: of.old, name: name)
+            }
+            if let wrong = ClipWords.folderNotNamed(done) { return askAgain(of, wrong) }
+            if of.old.isEmpty { made = done.name }
+            if done.said == "made" || (done.said == "renamed" && folder == of.old) {
                 folder = done.name
             } else if !of.old.isEmpty {
                 if done.said == "gone" { said = Said(text: ClipWords.noFolder) }
             } else {
                 said = ClipWords.put(done.said, done.name).map { Said(text: $0) }
             }
+        } catch {
+            return askAgain(of, "没能保存：\(panelError(error))")
         }
+        load()
+    }
+
+    /// With what was typed, and the clip it is for.
+    private func askAgain(_ of: Naming, _ problem: String) {
+        var of = of
+        of.problem = problem
+        // asked while the last is still leaving, it is not shown
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { naming = of }
     }
 
     private func act(_ action: String, folder name: String) {
         switch action {
         case "Rename": ask(Naming(old: name))
-        case "Left", "Right": change { _ = try $0.moveFolder(name: name, by: action == "Left" ? -1 : 1) }
+        case "Left", "Right":
+            change {
+                let moved = try $0.moveFolder(name: name, by: action == "Left" ? -1 : 1)
+                // at the end already it only stays
+                if !moved, try !$0.folders().contains(name) { said = Said(text: ClipWords.noFolder) }
+            }
         case "Delete":
             change {
                 guard let undo = try $0.deleteFolder(name: name) else {
                     said = Said(text: ClipWords.noFolder)
                     return
                 }
-                said = Said(text: ClipWords.deletedFolder(name)) { change { _ = try $0.undoFolder(undo: undo) } }
+                said = Said(text: ClipWords.deletedFolder(name)) { change { if try !$0.undoFolder(undo: undo) { said = Said(text: ClipWords.folderNotBack) } } }
             }
         default: break
         }

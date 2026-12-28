@@ -1091,7 +1091,7 @@
 - **前提**：B0；20 个分类，有几个名字 20 个字，两条 10 万字的收藏。
 - **操作**：竖屏、横屏、单手、左右分开、悬浮缩到最小各打开一次收藏（截图），左右滑那一行，点最后一个分类；打开 **移到分类 ▸** 滑到底；系统字体调到最大再看；深色和浅色主题各看一次。
 - **预期**：＋ 一直在最右边，不跟着滑；选中的分类滑进看得见的地方；长名字用「…」截断；第二层菜单能上下滚，点旁边整个关掉，什么也不变。面板太矮时那一行连同 ＋ 跟着卡片滚上去。不卡，＋ 和选中的颜色看得清。
-- **iOS**：PanelsHarnessTests.testManyFolders（二十个分类，深浅、最大字体，存图）；SplitHarnessTests.testTheFoldersRowSideways（横屏）。
+- **iOS**：PanelsHarnessTests.testManyFolders（二十个分类，深浅、最大字体，存图）；同一条里单手（iPhone 的面板单手时也占满宽度）；SplitHarnessTests.testTheFoldersRowSideways（横屏、左右分开）；PanelsHarnessTests.testTheFoldersRowGoesUpInALowPanel（80 pt 高的面板，那一行和 ＋ 一起滚上去）；iPhone 没有悬浮键盘。
 
 ### TB-440 [P1] 敏感的、搜索结果里长按、读屏
 - **前提**：B0；**隐藏敏感信息（如密码）** 开着；分类「工作」；复制标了敏感的 `hunter2` 和普通的 `明天见`。

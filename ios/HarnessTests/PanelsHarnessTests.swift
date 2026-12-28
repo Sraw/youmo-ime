@@ -210,6 +210,7 @@ final class PanelsHarnessTests: HarnessCase {
         // moved out of the folder shown, which stays shown
         hold(cell("clip-0"))
         XCTAssertEqual(Array(menu.prefix(2)), ["取消收藏", "移到分类 ▸"])
+        XCTAssertEqual(app.buttons["clip-act-MoveTo"].label, "移到分类")
         app.buttons["clip-act-MoveTo"].tap()
         XCTAssertEqual(menu, ["未分类", "工作✓", "家", "新建分类"])
         app.buttons["clip-to-家"].tap()
@@ -242,8 +243,7 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertEqual(try into("工作", clips), ["明天见"])
         // a menu left by a tap beside it does nothing
         pick("clip-0", "clip-act-MoveTo")
-        (view("clip-sheet") as? UIControl)?.sendActions(for: .touchUpInside)
-        h.settle()
+        closeMenu()
         XCTAssertNil(view("clip-sheet"))
         XCTAssertEqual(try into("工作", clips), ["明天见"])
     }
@@ -289,8 +289,7 @@ final class PanelsHarnessTests: HarnessCase {
         for (f, lines) in [("一", ["改名", "右移", "删除分类"]), ("二", ["改名", "左移", "右移", "删除分类"]), ("三", ["改名", "左移", "删除分类"])] {
             hold(cell("clip-folder-\(f)"))
             XCTAssertEqual(menu, lines, f)
-            (view("clip-sheet") as? UIControl)?.sendActions(for: .touchUpInside)
-            h.settle()
+            closeMenu()
         }
         pick("clip-folder-二", "clip-folder-act-Left")
         XCTAssertEqual(row, ["全部", "二", "一", "三", "＋"])
@@ -321,6 +320,85 @@ final class PanelsHarnessTests: HarnessCase {
         until("back again") { self.row.contains("第二") }
         XCTAssertEqual(try into("一", clips), [moved.shown])
         XCTAssertEqual(try into("第二", clips).count, 1)
+        // gone meanwhile: said; one at the end already only stays
+        hold(cell("clip-folder-三"))
+        _ = try clips.deleteFolder(name: "三")
+        app.buttons["clip-folder-act-Left"].tap()
+        XCTAssertEqual(notice, "没有这个分类了")
+        XCTAssertEqual(row, ["全部", "一", "第二", "＋"])
+        pick("clip-folder-第二", "clip-folder-act-Delete")
+        try clips.clear(now: 9)
+        app.buttons["undo"].tap()
+        XCTAssertEqual(notice, "没放回：剪贴板清空过了")
+        XCTAssertEqual(try clips.folders(), [])
+    }
+
+    /// The ticked line is told by what it is, not by its name.
+    // @Uat("TB-437")
+    func testFoldersNamedAsTheMenusOwnLinesAreTickedAlone() throws {
+        let clips = try clips(["甲"], folders: ["New", "Out"])
+        let id = try XCTUnwrap(clips.list(favorites: false, mask: true).first).id
+        _ = try clips.favorite(id: id, now: 2)
+        h.settings.set("Favorites", forKey: ClipSettings.pageKey)
+        panel("clipboard")
+        for (folder, lines) in [("", ["未分类✓", "New", "Out", "新建分类"]), ("New", ["未分类", "New✓", "Out", "新建分类"]),
+                                ("Out", ["未分类", "New", "Out✓", "新建分类"])] {
+            _ = try clips.setFolder(id: id, folder: folder)
+            app.buttons["clip-recent"].tap()
+            app.buttons["clip-favorites"].tap()
+            pick("clip-0", "clip-act-MoveTo")
+            XCTAssertEqual(menu, lines)
+            closeMenu()
+        }
+    }
+
+    /// 粘贴 with a folder looked into, deleted in the app meanwhile: the panel shows them all again.
+    // @Uat("TB-438")
+    func testAPasteShowsTheFoldersAsTheyAre() throws {
+        let clips = try clips(["甲"], folders: ["一", "二"])
+        let id = try XCTUnwrap(clips.list(favorites: false, mask: true).first).id
+        _ = try clips.favorite(id: id, now: 2)
+        h.settings.asTheApp { h.settings.set(false, forKey: ClipSettings.returnsKey) }
+        h.settings.set("Favorites", forKey: ClipSettings.pageKey)
+        panel("clipboard")
+        app.buttons["clip-folder-一"].tap()
+        XCTAssertTrue(cell("clip-empty-folder").exists)
+        _ = try clips.deleteFolder(name: "一")
+        UIPasteboard.general.string = "刚复制的"
+        app.buttons["clip-paste"].tap()
+        until("the row as it is") { self.row == ["全部", "二", "＋"] }
+        XCTAssertTrue(app.buttons["clip-kind-0"].isSelected)
+        XCTAssertEqual(cell("clip-0").label, "甲")
+    }
+
+    private func closeMenu() {
+        (view("clip-sheet") as? UIControl)?.sendActions(for: .touchUpInside)
+        h.settle()
+    }
+
+    /// Too low for the row and a card, the row goes up with the cards, ＋ with it.
+    // @Uat("TB-439")
+    func testTheFoldersRowGoesUpInALowPanel() throws {
+        try manyFolders("长")
+        let none = {}
+        let low = ClipboardPanel(colors: [:], look: nil, host: ClipboardPanel.Host(
+            type: { _, _ in }, say: { _, _ in }, sayOnce: { _ in }, close: none, share: { _, _ in }, changed: none, phrases: none, turn: { _ in },
+            password: { false }, learned: { true }, newline: none, forgets: none, buzzes: none, engine: { nil }))
+        let box = UIView(frame: CGRect(x: 0, y: 0, width: 375, height: 80))
+        low.frame = box.bounds
+        box.addSubview(low)
+        box.layoutIfNeeded()
+        low.layoutSubviews()
+        func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
+        func top(_ id: String) throws -> CGFloat {
+            let v = try XCTUnwrap(all(low).first { $0.accessibilityIdentifier == id })
+            return v.convert(v.bounds, to: low).minY
+        }
+        let list = try XCTUnwrap(all(low).first { $0.accessibilityIdentifier == "clip-cards" } as? UICollectionView)
+        XCTAssertEqual(try [top("clip-folder-1"), top("clip-folder-new")], [0, 0])
+        XCTAssertGreaterThan(list.contentSize.height, 80)
+        list.contentOffset.y += 30
+        XCTAssertEqual(try [top("clip-folder-1"), top("clip-folder-new")], [-30, -30])
     }
 
     /// Dots in a folder too; a search's hit moves; what VoiceOver says.
@@ -361,7 +439,28 @@ final class PanelsHarnessTests: HarnessCase {
     func testManyFolders() throws {
         let long = String(repeating: "很长的分类名", count: 3)
         try manyFolders(long)
+        // slid away from the one chosen, 全部: a menu opened and closed leaves it there
+        let slid = try XCTUnwrap(view("clip-kinds") as? UIScrollView)
+        slid.contentOffset.x = slid.contentSize.width - slid.bounds.width
+        let at = slid.contentOffset.x
+        XCTAssertGreaterThan(at, 100)
+        hold(cell("clip-folder-19"))
+        closeMenu()
+        XCTAssertEqual(try XCTUnwrap(view("clip-kinds") as? UIScrollView).contentOffset.x, at, accuracy: 0.5)
         for style in [UIUserInterfaceStyle.light, .dark] { try foldersShots(style == .dark ? "dark" : "light", style, long) }
+        let wide = try XCTUnwrap(view("clipboard")).bounds.width
+        app.buttons["clip-back"].tap()
+        h.controller.panels.act("one_handed")
+        h.settle()
+        XCTAssertNotEqual(h.controller.keys.hands.dock, "full")
+        h.controller.panels.act("clipboard")
+        // a panel lies over the keys at the whole width, one-handed too
+        XCTAssertEqual(try XCTUnwrap(view("clipboard")).bounds.width, wide)
+        try foldersShots("one-hand", .light, long)
+        app.buttons["clip-back"].tap()
+        h.controller.panels.act("one_handed")
+        h.settle()
+        h.controller.panels.act("clipboard")
         UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
         defer { UIFont.panelTraits = nil }
         try foldersShots("huge", .light, long)
@@ -391,12 +490,10 @@ final class PanelsHarnessTests: HarnessCase {
         try shot("clip-folders-\(name)-menu")
         app.buttons["clip-act-MoveTo"].tap()
         try shot("clip-folders-\(name)-targets")
-        (view("clip-sheet") as? UIControl)?.sendActions(for: .touchUpInside)
-        h.settle()
+        closeMenu()
         pick("clip-folder-\(long)")
         try shot("clip-folders-\(name)-folder")
-        (view("clip-sheet") as? UIControl)?.sendActions(for: .touchUpInside)
-        h.settle()
+        closeMenu()
     }
 
     /// 用我的输入习惯 off: neither the user's words, 固定首位 and phrases nor the symbol panel's 最近, all there again once it

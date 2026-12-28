@@ -255,7 +255,12 @@ extension TypingUITests {
             f.tap()
             f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + name)
             app.buttons["确定"].firstMatch.tap()
-            XCTAssertTrue(f.waitForNonExistence(timeout: 5))
+        }
+        // asked again, what was typed still there
+        func refused(_ name: String, _ why: String) {
+            named(name)
+            XCTAssertTrue(app.alerts.staticTexts[why].waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertEqual(app.alerts.textFields.firstMatch.value as? String, name)
         }
         func chip(_ name: String) -> XCUIElement { app.buttons["clipFolder-\(name)"] }
         func hold(_ e: XCUIElement, _ lines: String...) {
@@ -273,16 +278,18 @@ extension TypingUITests {
         XCTAssertTrue(chip("work").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.staticTexts["这个分类里还没有收藏"].exists)
         app.buttons["clipFolderNew"].tap()
-        named("work")
-        say("已经有这个分类了")
-        app.buttons["clipFolderNew"].tap()
-        named("ALL")
-        say("「ALL」是固定的分类，换个名字")
+        refused("work", "已经有这个分类了")
+        refused("ALL", "「ALL」是固定的分类，换个名字")
+        app.alerts.buttons["取消"].tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(chip("ALL").exists)
         // kept from 最近 straight into a new one
         app.buttons["最近"].firstMatch.tap()
         let first = app.buttons["clipRow-0"]
         reveal(first)
         hold(first, "收藏到…", "新建分类")
+        // the clip is still the one to keep
+        refused("work", "已经有这个分类了")
         named("home")
         say("已收藏到「home」")
         hold(app.buttons["clipRow-1"], "收藏到…", "work")
@@ -302,9 +309,13 @@ extension TypingUITests {
         app.buttons["work"].firstMatch.tap()
         say("已移到「work」")
         XCTAssertTrue(app.staticTexts["这个分类里还没有收藏"].waitForExistence(timeout: 5))
+        chip("work").tap()
+        XCTAssertTrue(app.buttons["clipRow-1"].waitForExistence(timeout: 5))
         hold(chip("work"), "改名")
         named("job")
         XCTAssertTrue(chip("job").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(chip("job").isSelected, "still the one chosen")
+        XCTAssertTrue(app.buttons["clipRow-1"].exists, "with its clips")
         chip("job").press(forDuration: 1)
         XCTAssertTrue(app.buttons["右移"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(app.buttons["左移"].exists)
@@ -317,6 +328,15 @@ extension TypingUITests {
         XCTAssertFalse(chip("job").exists)
         app.buttons["undo"].tap()
         XCTAssertTrue(chip("job").waitForExistence(timeout: 5))
+        // more than fit: the one just made comes into sight
+        for name in ["a long name", "another long", "the last one"] {
+            app.buttons["clipFolderNew"].tap()
+            named(name)
+            XCTAssertTrue(chip(name).waitForExistence(timeout: 5), app.debugDescription)
+        }
+        expectation(for: NSPredicate { _, _ in chip("the last one").frame.maxX <= self.app.buttons["clipFolderNew"].frame.minX + 1 }, evaluatedWith: nil)
+        waitForExpectations(timeout: 5)
+        step("158-clip-folders-made")
 
         for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap() }
         for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
