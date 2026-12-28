@@ -1304,6 +1304,8 @@ def kb127(d):
     st, seen = script("14-settings"), []
     first_block(d, True)
     try:
+        # a release build starts with Pixel
+        st.pick_theme(d, "Material")
         first_only(d, "Material 浅色：第一个候选「你好」垫着青绿调淡的圆角底色，别的没有")
         seen.append("Material 浅色")
         more = d.screen().find(desc="展开候选词列表", where="ime")

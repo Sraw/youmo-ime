@@ -524,7 +524,7 @@ def tbl68(d):
     on_keys = {t for n in kb.walk() if n.clickable for t in n.texts()}
     d.touch(("down", *two), ("sleep", 0.9))
     held = [n.text for n in d.screen().nodes if n.text and not n.clickable and n.text not in on_keys]
-    d.shot("kb", "长按 丨：弹出 A B C 2 a b c 和符号，和九键 2 一样")
+    d.shot("full", "长按 丨：弹出 A B C 2 a b c 和符号，和九键 2 一样")
     d.touch(("up", *two))
     time.sleep(0.5)
     d.clear()
@@ -620,7 +620,7 @@ def tbl121(d):
     typed = split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"])
     stroke_keys(d, typed)
     cs = words(d.cands())
-    d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」，第一页还有单字")
+    d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」")
     # a sentence goes before the characters, past the bar's end
     page = words(d.all_cands())[:8]
     check(cs[0] == "晚上" and any(len(c) == 1 for c in page), f"候选 {page}")
