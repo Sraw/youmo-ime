@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -239,7 +240,12 @@ class ClipFoldersTest {
             }
         })
         val came = try {
-            ClipboardManager.newFolder("工作").said to ClipboardManager.favoriteTo(a, "工作")
+            val filed = ClipboardManager.newFolder("工作").said to ClipboardManager.favoriteTo(a, "工作")
+            // its undo is all that keeps one marked deleted
+            val u = ClipboardManager.unfavorite(favoriteId("甲"))
+            assertNotNull(u)
+            ClipboardManager.undoUnfavorite(u!!)
+            filed
         } finally {
             field.set(ClipboardManager, real)
         }
