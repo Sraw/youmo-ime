@@ -160,6 +160,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 快速输入和 Unicode 输入不会再同时开着抢按键。
 - 从面板回来，英文句首照样自动大写（安卓、鸿蒙）。
 - 安卓：接实体键盘打字时转屏，候选窗不再跑到左上角；用过实体键盘后换输入法再换回来，候选栏不再一直空着。
+- 安卓：接实体键盘时的候选窗，第一个候选的序号不再被切掉，翻页箭头不再被键盘图标盖住；打开候选词注音时，字不再变灰。
 - 安卓：网页里手写到一半点到另一个输入框，写了一半的字不再跟过去；按住 **分词** 时另一个手指点空格，不再多打一个「‘’」。
 
 **按键和布局**
@@ -169,12 +170,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
 - **按键字符和快捷键** 里画的键，标点和键盘上一样了，不再画成英文标点。
 - 安卓：工具栏、编辑面板的方向键在输入框最前、最后再点，不会跳到别的输入框；宽屏九键旁边的标点跟着中文标点、半角标点变。
+- 安卓：自己分组的导入布局（比如 17 键）打拼音和小鹤、自然码等双拼时，L 键不再写成 `L;`。
 
 **主题和皮肤**
 
 - **导入的百度、搜狗、同文等皮肤更像原来的样子**：按键图片、图标大小、中/英键、逗号句号键和首选底色都转对了，看不清的字换成看得清的。
 - 圆角太大、字体文件坏了、图片名大小写不一致、和内置主题同名的皮肤，现在也能导入；导入很大的皮肤占的内存少了。
 - 有的主题里选中的格子、首选词、亮着的按钮看不清，现在看得清了：简蓝、素雅的深色版，清心、橙风、墨灰、奶油等。
+- **按键边框** 选「无边框」时，多巴胺的白字、天青等主题回车上的字看不清了，现在换成看得清的颜色。
 - 做主题的网页：深色版里加颜色不再报错；背景图、码表键盘的预览画对了；调遮罩、模糊不再卡；草稿不再丢；字体读不出、按键图片太大会提醒。
 
 **剪贴板**
@@ -414,6 +417,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Quick input and Unicode input are no longer open at once, taking each other's keys.
 - Back from a panel, a sentence's first English letter is still a capital (Android, HarmonyOS).
 - Android: turning the phone while typing on a hardware keyboard no longer moves the candidate window to the top left; switching input methods and back after using one no longer leaves the candidate bar empty.
+- Android: in the hardware keyboard's candidate window the first candidate keeps its number and the page arrow is no longer under the keyboard icon; with readings shown, the characters are no longer grey.
 - Android: a character half written by hand in a web page no longer follows you to another field; **分词** held while another finger taps Space no longer types an extra ‘’.
 
 **Keys and layouts**
@@ -423,12 +427,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A long-press text over 16 characters is no longer cut silently; you are told it cannot be added.
 - The keys drawn in **Key characters and shortcuts** show the punctuation the keyboard shows, no longer English marks.
 - Android: the arrows of the toolbar and the editing panel no longer jump to another field from the start or end of this one; the marks beside the nine keys on a wide screen follow Chinese or half-width punctuation.
+- Android: an imported layout with groups of its own (17 keys, say) no longer labels L as `L;` for pinyin and for Shuangpin schemes that do not use `;`.
 
 **Themes and skins**
 
 - **Imported Baidu, Sogou, Trime and other skins look more like themselves**: key pictures, icon sizes, the 中/英, comma and period keys and the first candidate's ground come over right, and words that could not be read are made readable.
 - Skins with corners too large, a broken font file, pictures named in another case or a built-in theme's name now import; a very large one takes less memory.
 - Chosen cells, first candidates and lit buttons that could not be read in some themes now can: the dark 简蓝 and 素雅, 清心, 橙风, 墨灰, 奶油 and others.
+- With key borders off, the white letters of 多巴胺 and the word on Return in 天青 and others take a colour that can be read.
 - Theme maker page: adding a colour in the dark version no longer gives an error; background pictures and the code tables' keyboards are previewed right; overlay and blur no longer stall it; drafts are no longer lost; it warns of a font it cannot read and of key pictures too large.
 
 **Clipboard**

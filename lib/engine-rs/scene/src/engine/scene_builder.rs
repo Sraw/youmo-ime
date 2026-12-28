@@ -1,4 +1,5 @@
 //! A layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
+use super::bar_look;
 use super::content::{self, Content, DRAWN_TEXT, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
@@ -22,8 +23,9 @@ use crate::scene::{KeyEffect, KeyNode, KeyState, MAX_PRESS_MS, MarkFate, Motion,
 use crate::shape::{Point, Rect, Shape, coerce_in, kmin};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascade, Cascades, KeyLook, TextLook, Values};
+use crate::theme::colors::{Argb, ColorExpr};
 use crate::theme::selector::{Set, Target};
-use crate::theme::values::Effect;
+use crate::theme::values::{Effect, Value};
 use std::rc::Rc;
 
 pub const GAP_DP: f64 = 1.0;
@@ -82,6 +84,8 @@ pub struct SceneBuilder<'a> {
     cascade: Rc<Cascade>,
     unflat: Rc<Cascade>,
     content: Content<'a>,
+    /// What is behind the keys whose faces the user's key style took away.
+    bare: Option<Argb>,
 }
 
 impl<'a> SceneBuilder<'a> {
@@ -107,8 +111,10 @@ impl<'a> SceneBuilder<'a> {
         let mut unflat_scenes = scenes.clone();
         unflat_scenes.remove("flat");
         let themed = theme.icons.iter().map(|(k, _)| k.clone()).collect();
+        let cascade = cascades.of(&scenes);
         SceneBuilder {
-            cascade: cascades.of(&scenes),
+            bare: env.key_style.as_ref().filter(|k| k.flat).and_then(|_| bar_look::bare_ground(&cascade, &theme)),
+            cascade,
             unflat: cascades.of(&unflat_scenes),
             content: Content::new(env, measurer, icons, themed),
             theme,
@@ -126,6 +132,24 @@ impl<'a> SceneBuilder<'a> {
             Some(o) => Rc::new(o.on(&v, self.env.landscape, self.env.compact)),
             None => v,
         }
+    }
+
+    fn on_bare(&self, v: Values) -> Values {
+        let Some(ground) = self.bare else { return v };
+        let look = TextLook::new(&v, &self.theme);
+        let outlined = look.stroke().and_then(|s| s.color).map(|c| self.theme.color(&c));
+        if outlined.is_some_and(|c| bar_look::on_bare(c, ground, &self.theme) == c && !c.transparent()) {
+            return v;
+        }
+        let mut out: Option<OMap<String, Value>> = None;
+        for (name, was) in [("color", look.color()), ("icon-color", look.icon_color())] {
+            let now = bar_look::on_bare(was, ground, &self.theme);
+            if now != was {
+                let values = out.get_or_insert_with(|| (*v).clone());
+                crate::kt::oput(values, name.into(), Value::OfColor(ColorExpr::Literal(now)));
+            }
+        }
+        out.map_or(v.clone(), Rc::new)
     }
 
     fn paint(&self) -> Paint<'_> {
@@ -561,7 +585,7 @@ impl<'a> SceneBuilder<'a> {
                 .iter()
                 .map(|p| {
                     target.part = Some(p.xml().into());
-                    c.of(&target)
+                    self.on_bare(c.of(&target))
                 })
                 .collect();
             sets.push(StateLooks { states: s, key: key_v, parts });

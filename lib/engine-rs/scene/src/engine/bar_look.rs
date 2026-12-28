@@ -175,6 +175,8 @@ const ACCENT_TINT: f64 = 0.28;
 const TEXT_TINT: f64 = 0.14;
 const SEEN: f64 = 1.2;
 const READ: f64 = 3.0;
+/// An imported skin's words are held to the same (`skin::theme`).
+const BARE_READ: f64 = 2.0;
 const LIGHTER: [f64; 3] = [1.0, 0.8, 0.6];
 const BYTE: f64 = 255.0;
 const OPAQUE: i32 = 255;
@@ -224,6 +226,38 @@ fn base(v: Option<&Value>, theme: &Theme) -> Option<Base> {
     }
 }
 
+/// The keyboard's own fill, as it is drawn on the theme's background.
+fn ground(c: &Cascade, theme: &Theme) -> Argb {
+    let under = over(
+        variable(theme, "background"),
+        if theme.dark { Argb::of(OPAQUE, 0, 0, 0) } else { Argb::of(OPAQUE, OPAQUE, OPAQUE, OPAQUE) },
+    );
+    solid(oget(&c.of(&Target::widget("keyboard")), "fill"), theme, None).map_or(under, |g| over(g, under))
+}
+
+/// What keys without faces are drawn on; None where a picture shows, whose colours are not known here.
+pub fn bare_ground(c: &Cascade, theme: &Theme) -> Option<Argb> {
+    let fill = c.of(&Target::widget("keyboard"));
+    let covered = solid(oget(&fill, "fill"), theme, None).is_some_and(|f| f.alpha() == OPAQUE);
+    let picture =
+        matches!(oget(&fill, "fill"), Some(Value::OfFill(Fill::Picture { .. }))) || theme.shown_picture().is_some();
+    (covered || !picture).then(|| ground(c, theme))
+}
+
+/// [text] of a key without its face: written for the face, so where it is all but [ground]'s colour, the keys' text
+/// colour, else black or white, as faded as it was where that still reads.
+pub fn on_bare(text: Argb, ground: Argb, theme: &Theme) -> Argb {
+    let reads = |c: Argb| contrast(over(c, ground), ground) >= BARE_READ;
+    if text.transparent() || reads(text) {
+        return text;
+    }
+    let (black, white) = (Argb::of(OPAQUE, 0, 0, 0), Argb::of(OPAQUE, OPAQUE, OPAQUE, OPAQUE));
+    let plain = if contrast(black, ground) >= contrast(white, ground) { black } else { white };
+    let ink = Some(variable(theme, "keyText")).filter(|c| reads(*c)).unwrap_or(plain);
+    let faded = Argb::of(text.alpha(), ink.red(), ink.green(), ink.blue());
+    if reads(faded) { faded } else { ink }
+}
+
 pub fn over(top: Argb, under: Argb) -> Argb {
     let a = top.alpha() as f64 / BYTE;
     let mix = |t: i32, u: i32| round_int(t as f64 * a + u as f64 * (1.0 - a));
@@ -238,7 +272,7 @@ fn luminance(c: Argb) -> f64 {
     0.2126 * lin(c.red()) + 0.7152 * lin(c.green()) + 0.0722 * lin(c.blue())
 }
 
-fn contrast(a: Argb, b: Argb) -> f64 {
+pub fn contrast(a: Argb, b: Argb) -> f64 {
     let (la, lb) = (luminance(a), luminance(b));
     (crate::shape::kmax(la, lb) + FLARE) / (crate::shape::kmin(la, lb) + FLARE)
 }
@@ -380,13 +414,7 @@ impl BarLook {
             _ => NO_INSET,
         };
         let base = base(oget(&c.of(&Target::widget("bar")), "fill"), theme);
-        let under = over(
-            variable(theme, "background"),
-            if theme.dark { Argb::of(OPAQUE, 0, 0, 0) } else { Argb::of(OPAQUE, OPAQUE, OPAQUE, OPAQUE) },
-        );
-        let ground = solid(oget(&c.of(&Target::widget("keyboard")), "fill"), theme, None)
-            .map(|g| over(g, under))
-            .unwrap_or(under);
+        let ground = ground(&c, theme);
         let behind = match &base {
             Some(Base::Solid(color)) => over(*color, ground),
             Some(Base::Picture { fallback, .. }) => over(*fallback, ground),

@@ -242,7 +242,11 @@ settings reach it in the scene, not the theme: `SceneBoard` puts `KeyStyleChoice
 after the cascade, so every selector shape, order and state (pressed too) is the pack's own; the theme maker passes
 none. 纵向 keeps the pack's bottom-minus-top; 无边框 makes every key alike (the space and Return too, an image
 face too): no fill, border, shadows, depth or sink; no exceptions, the owner's call (2026-11-11), what is set is
-what is drawn (3.0 themes' flat look, `LookTheme`, is unchanged); the views drawn
+what is drawn (3.0 themes' flat look, `LookTheme`, is unchanged). A text or icon was coloured for its face, so without one it is
+held against the keyboard's ground (`bar_look::on_bare`, asked by `SceneBuilder::on_bare`): under 2:1, as an imported skin's
+words are, it takes `keyText`, else black or white, as faded as it was where that reads; any other keeps its colour. Not
+over a picture, whose colours are not known there, nor for a word outlined in a colour that reads (tests:
+`every_built_in_theme_reads_without_its_key_faces`); the views drawn
 from a look (the theme page's preview, the thumbnail, the picture under the keys, key text font) read
 `Pack.look`: `LookDefaults` with its 24 colours, its picture, and the fonts its plain `key` and `candidate`
 styles name. Its icons are drawn in place of the app's of their names (`PackIcons`, above).
