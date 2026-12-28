@@ -380,8 +380,12 @@ its learning still its own), and handwriting and the tables keep the text before
    another goes with it. `Taken::stands` says whether one is still as it was taken: not one with an edit within its
    letters (`cut`), which are deleted one by one, nor one with another taken over it. What comes after stays: readings,
    characters, tones, keys put in order with a syllable since taken or held. A 分词 pressed is the user's, and so is the
-   engine's own once 分词 is pressed on it (`keep_added`): it goes alone. At the input's end the last reading taken
-   goes back wherever it is, if the input is as it left it, but not over a 分词 pressed there. One given back is no
+   engine's own once 分词 is pressed on it (`keep_added`): it goes alone. The segmenters read a taken syllable's
+   letters up to a separator, so there is always one between two: a 分词 deleted after a taken syllable stays in the
+   input as the syllable's own, drawn as a space (`own_deleted`, `unseen_at`), and a key typed right after the letters
+   goes past their separator (`past_taken`). Letters left by an edit within one have no such care. At the input's end
+   the last reading taken goes back first wherever it is, a piece picked since with it, if the input is as it left
+   it, but not over a 分词 pressed there. One given back is no
    longer in `NineKeys::takes`, so the bar's habit does not learn it. All shells send ⌫ as it is; a ⌫ held ends at
    nothing typed, each giving back one thing done or one key. Tests: core `pinyin_typing::marked` (T9-121–123).
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.

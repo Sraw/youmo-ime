@@ -695,6 +695,12 @@ impl<'d> PinyinSession<'d> {
             && self.held.as_ref().is_none_or(|h| h.pressed.length() == h.input.len())
     }
 
+    /// For tests: the syllables taken off the bar and standing, in their order, each and whether no letter goes on from
+    /// its own.
+    pub fn syllables_taken(&self) -> Vec<(String, bool)> {
+        self.nine_keys.as_ref().map_or_else(Vec::new, |n| n.standing(&self.input, &self.recorder.pressed))
+    }
+
     /// For tests: words the code row has walked the graph for.
     pub fn readings_walked(&self) -> usize {
         self.shows.borrow().walked
@@ -1018,6 +1024,10 @@ impl<'d> PinyinSession<'d> {
         let Some(key) = self.key_put_in(typed, from, self.cursor) else {
             return self.snapshot(Text::new(), true);
         };
+        // before one drawn as a space, a 分词 is that one
+        if key == SEPARATOR && self.nine_keys.as_ref().is_some_and(|n| n.unseen_at(self.cursor)) {
+            self.cursor += 1;
+        }
         // the unseen separator after a syllable taken, pressed for: the user's from now on, so it shows
         let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
         if key == SEPARATOR
@@ -1037,9 +1047,31 @@ impl<'d> PinyinSession<'d> {
         {
             return self.snapshot(Text::new(), true);
         }
+        if ZhuyinKeys::tone_of(key) == 0 {
+            self.past_taken();
+        }
         self.insert(&[key], glided, at, touch);
         self.read();
         self.snapshot(Text::new(), true)
+    }
+
+    // the cursor right after a taken syllable's letters goes past a separator of its own: with a key there instead they
+    // would be open to those of the next taken
+    fn past_taken(&mut self) {
+        let n = self.nine_keys.as_ref();
+        match n.and_then(|n| n.ends_at(&self.input, self.cursor, &self.recorder.pressed)) {
+            Some(true) => self.cursor += 1,
+            Some(false) => {
+                self.insert(&[SEPARATOR], false, f32::NAN, None);
+                self.own_deleted(self.cursor - 1);
+            }
+            None => {}
+        }
+    }
+
+    // [NineKeys::own_deleted]
+    fn own_deleted(&mut self, at: usize) -> bool {
+        self.nine_keys.as_mut().is_some_and(|n| n.own_deleted(&self.input, at, &self.recorder.pressed))
     }
 
     // what [typed] puts in at [cursor], the input read from [from]; None for nothing. On the nine keys 1 is 分词; on
@@ -1099,6 +1131,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn letter(&mut self, c: u16, again: bool, run_from: usize, glided: bool) -> Snapshot {
+        self.past_taken();
         let length = self.input.len();
         let at = match (self.nine_keys.as_mut(), self.p.segmenter.keyed()) {
             (Some(n), Some(k)) => {
@@ -1170,6 +1203,12 @@ impl<'d> PinyinSession<'d> {
             if self.cursor == 0 {
                 return self.snapshot(Text::new(), true);
             }
+            let last = self.cursor - 1;
+            if self.input[last] == SEPARATOR && self.own_deleted(last) {
+                self.fix_log.clear();
+                self.read();
+                return self.taken_back(shown);
+            }
             let letters = self.letters().cloned();
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
             self.cursor -= 1;
@@ -1182,6 +1221,10 @@ impl<'d> PinyinSession<'d> {
                 self.cursor -= 1;
                 self.edited(self.cursor, 1, 0, false);
                 self.input.remove(self.cursor);
+            }
+            // a tone deleted between two syllables taken
+            if self.input.get(self.cursor).is_some_and(|&n| n != SEPARATOR) {
+                self.past_taken();
             }
             while self.pieces.last().is_some_and(|p| p.end > self.cursor || p.end >= self.input.len()) {
                 self.pop_piece();

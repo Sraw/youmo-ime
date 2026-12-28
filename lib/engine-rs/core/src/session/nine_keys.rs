@@ -29,6 +29,8 @@ struct Taken {
     spelling: Text,
     put: Text,
     separator: Option<usize>,
+    // that separator was the user's, deleted since: drawn as the space between two syllables
+    unseen: bool,
     then: Text,
     runs: Vec<Run>,
     // the keys meant by those pressed for it, others where [fixed]
@@ -50,6 +52,11 @@ impl Taken {
     // past its own separator, where that stands right after it
     fn past(&self) -> usize {
         self.end() + usize::from(self.separator == Some(self.end()))
+    }
+
+    // whether its letters are in the input in place of its keys
+    fn spelt(&self) -> bool {
+        !self.letter && self.put == self.spelling && self.put != self.was
     }
 
     // whether it is still in [input] as it was taken, [pressed] for as a whole, with nothing taken over it
@@ -449,6 +456,7 @@ impl NineKeys {
                 put: vec![input[at]],
                 spelling,
                 separator: None,
+                unseen: false,
                 then,
                 runs,
                 keys,
@@ -469,6 +477,7 @@ impl NineKeys {
                 was,
                 spelling,
                 separator: None,
+                unseen: false,
                 then,
                 runs,
                 keys,
@@ -499,6 +508,7 @@ impl NineKeys {
             spelling,
             put,
             separator: added.then_some(end),
+            unseen: false,
             then: input.clone(),
             runs,
             keys,
@@ -544,8 +554,8 @@ impl NineKeys {
     }
 
     /// The reading or letter taken that ends at [cursor], or whose own separator does, back as the keys pressed for it;
-    /// none that starts before [from]. At the input's end the last one taken goes back too, wherever it is, if the
-    /// input is as it left it; but right after a 分词 pressed, that one goes first.
+    /// none that starts before [from]. At the input's end the last one taken goes first, wherever it is, if the input
+    /// is as it left it; but right after a 分词 pressed, that one does.
     pub fn give_back(
         &mut self,
         input: &mut Text,
@@ -554,11 +564,9 @@ impl NineKeys {
         pressed: &mut PressedKeys,
     ) -> Option<Given> {
         let ends = |t: &Taken| t.at >= from && (t.end() == cursor || t.past() == cursor);
-        let i = match self.taken.iter().rposition(|t| ends(t) && t.stands(input, pressed)) {
-            Some(i) => i,
-            None if cursor == input.len() && !input.ends_with(&[SEPARATOR]) => self.last_left(input, pressed)?,
-            None => return None,
-        };
+        let typed = input.ends_with(&[SEPARATOR]) && !self.added_at(input, input.len() - 1);
+        let last = if cursor == input.len() && !typed { self.last_left(input, pressed) } else { None };
+        let i = last.or_else(|| self.taken.iter().rposition(|t| ends(t) && t.stands(input, pressed)))?;
         let had = self.taken[i].past() - self.taken[i].at;
         let last = self.put_back(i, input, pressed, false);
         let (at, keys) = (last.at, last.was.len());
@@ -620,13 +628,55 @@ impl NineKeys {
     /// when the syllable is given back); whether there was one.
     pub fn keep_added(&mut self, input: &[u16], at: usize) -> bool {
         let is = self.added_at(input, at);
-        self.taken.iter_mut().filter(|t| is && t.separator == Some(at)).for_each(|t| t.separator = None);
+        for t in self.taken.iter_mut().filter(|t| is && t.separator == Some(at)) {
+            t.separator = None;
+            t.unseen = false;
+            // the key it changed places with is past the user's separator
+            t.swapped = false;
+        }
         is
+    }
+
+    // the syllable taken, as its letters, that ends at [at]
+    fn ended(&self, input: &[u16], at: usize, pressed: &PressedKeys) -> Option<usize> {
+        self.taken.iter().rposition(|t| t.spelt() && t.end() == at && t.stands(input, pressed))
+    }
+
+    /// Whether the letters of a syllable taken end at [at], and if so whether a separator of its own is there.
+    pub fn ends_at(&self, input: &[u16], at: usize, pressed: &PressedKeys) -> Option<bool> {
+        self.ended(input, at, pressed).map(|i| self.taken[i].separator == Some(at))
+    }
+
+    /// The separator at [at] that the user typed after a syllable taken, and deletes, is the syllable's own from here
+    /// on: without one its letters would run into those of the next taken. Whether there is such a syllable.
+    pub fn own_deleted(&mut self, input: &[u16], at: usize, pressed: &PressedKeys) -> bool {
+        let taken = self.ended(input, at, pressed).map(|i| &mut self.taken[i]).filter(|t| t.separator != Some(at));
+        let is = taken.is_some();
+        if let Some(t) = taken {
+            t.separator = Some(at);
+            t.unseen = true;
+        }
+        is
+    }
+
+    /// Whether the separator at [at] is one the user deleted, left for the syllable before it.
+    pub fn unseen_at(&self, at: usize) -> bool {
+        self.taken.iter().any(|t| t.unseen && t.separator == Some(at))
     }
 
     /// `anyTaken`.
     pub fn any_taken(&self) -> bool {
         self.taken.iter().any(|t| !t.letter)
+    }
+
+    /// For tests: the syllables that stand as they were taken, in their order, each and whether no letter goes on from
+    /// its own.
+    pub fn standing(&self, input: &[u16], pressed: &PressedKeys) -> Vec<(String, bool)> {
+        let mut all: Vec<_> = self.taken.iter().filter(|t| !t.letter && t.stands(input, pressed)).collect();
+        all.sort_by_key(|t| t.at);
+        let lower = b'a' as u16..=b'z' as u16;
+        let ended = |t: &Taken| !t.spelt() || input.get(t.end()).is_none_or(|c| !lower.contains(c));
+        all.into_iter().map(|t| (String::from_utf16_lossy(&t.spelling), ended(t))).collect()
     }
 
     /// Whether a syllable taken starts between [at] and [end].

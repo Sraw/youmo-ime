@@ -266,6 +266,25 @@ fn a_syllable_given_back_in_the_middle_has_its_keys_as_pressed() {
     }
 }
 
+// @Uat("T9-122")
+#[test]
+fn a_separator_pressed_after_a_syllable_with_keys_swapped_stays_where_it_is() {
+    for (name, sent, keys) in full().into_iter().filter(|(name, ..)| !name.ends_with("26")) {
+        for at_end in [true, false] {
+            let l = Learner::new(greetings());
+            let mut s = typist(&l, name, keys(), false);
+            type_on(&mut s, &sent, "nhiaoma");
+            let taken = s.act(Action::Syllable { index: 0, of: Action::ANY });
+            assert_eq!(lossy(&taken.preedit), "ni'hao ma", "{name}");
+            s.act(Action::Cursor(3));
+            s.act(Action::key(u16::from(b'\'')));
+            s.act(if at_end { Action::Step(i32::MAX) } else { Action::Cursor(2) });
+            let back = s.act(Action::Backspace);
+            assert_eq!(lossy(&back.preedit), "ni'hao ma", "{name} {at_end}");
+        }
+    }
+}
+
 // @Uat("SP-127")
 #[test]
 fn a_syllable_tapped_is_changed_alone_over_keys_swapped_with_the_next() {
