@@ -773,8 +773,13 @@ impl Clips {
         self.kept.locked(|kept| {
             // one on: each clearing is told from the last (ClipFolderUndo)
             let next = Self::all(kept).map_or(now, |all| all.next + 1);
+            // no file is renamed over a directory
+            if kept.path(FILE).is_dir() {
+                gone(&kept.path(FILE))?;
+            }
             kept.replace(FILE, &serde_json::to_vec(&All { next, cleared: next, ..All::default() })?)?;
-            // else a restore's would come back at the next read; not before, for a clear that fails to have cleared nothing
+            // else a restore's would come back at the next read, as they do where the process dies here; not before, for a
+            // clear that fails to have cleared nothing
             [UNDONE, TO_MERGE, UNREAD].iter().try_for_each(|name| gone(&kept.path(name)).map(|_| ()))
         })
     }
@@ -1159,8 +1164,10 @@ mod tests {
         fs::remove_file(dir.path().join(FILE)).unwrap();
         fs::create_dir(dir.path().join(FILE)).unwrap();
         assert_eq!(c.page(true, true).map_err(why), Err(Some(Trouble::Unread)));
+        c.clear(1).unwrap();
+        assert!(texts(&c, true).is_empty(), "the clear it is told to try is a way out");
         // one the system does not give may be whole: a name that leads round to itself
-        fs::remove_dir(dir.path().join(FILE)).unwrap();
+        fs::remove_file(dir.path().join(FILE)).unwrap();
         std::os::unix::fs::symlink(FILE, dir.path().join(FILE)).unwrap();
         assert_eq!(c.page(true, true).map_err(why), Err(None));
     }

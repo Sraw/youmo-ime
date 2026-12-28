@@ -141,7 +141,7 @@ final class ClipboardPanel: UIView {
         load()
         show()
         if !Shared.readOnly {
-            if unread == nil, let why = opened?.restored { host.say(why, nil) }
+            if unread == nil, let why = opened?.waits ?? opened?.lost { host.say(why, nil) }
             taking.opened()
         }
     }
