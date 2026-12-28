@@ -305,6 +305,7 @@ class ClipFoldersUatTest {
         threeFiled()
         tab(R.string.clipboard_favorites)
         waitForRow("全部", "工作", "家", "号码", "链接", "＋")
+        waitForCards(TOMORROW, LINK, PHONE)
         val order = runBlocking { ClipboardManager.entries(true).map { it.text } }
         val targets = second(TOMORROW, R.string.clipboard_move_to)
         val ticked = ticked()
@@ -329,6 +330,8 @@ class ClipFoldersUatTest {
         long(h.entry(TOMORROW)!!)
         h.menuPick(s(R.string.clipboard_unfavorite))
         waitForCards(LINK)
+        // told after the cards change: the notice before it has no undo
+        said("已取消收藏")
         undo()
         waitForCards(TOMORROW, LINK)
         assertRows(
