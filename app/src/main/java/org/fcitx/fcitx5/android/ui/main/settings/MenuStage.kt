@@ -32,6 +32,8 @@ import org.fcitx.fcitx5.android.engine.rs.RustListEditor.Toward
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
+import org.fcitx.fcitx5.android.input.keys.KeyLists
+import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.Popups
@@ -44,16 +46,17 @@ import com.google.android.material.R as MaterialR
 /**
  * A key's long press in its editor as it pops up over the key: the keyboard's own popup, laid out and drawn by what the
  * keyboard does both with, over its board drawn pale. A tap selects; held, a character is carried onto another and the two
- * change places. [tag]: an item's mark in words; [refused]: a drag that sprang back; [changed] after any change.
+ * change places. [lists]: the long presses with this one as edited; [tag]: an item's mark in words; [refused]: a drag that sprang back; [changed] after any change.
  */
 @SuppressLint("ViewConstructor")
 class MenuStage(
     context: Context,
     private val editor: RustListEditor,
-    name: String,
-    layout: String,
-    slots: SwipeSlots,
-    punctuation: Map<String, String>,
+    private val name: String,
+    private val layout: String,
+    private val slots: SwipeSlots,
+    private val punctuation: Map<String, String>,
+    private val lists: () -> KeyLists?,
     private val tag: (String) -> String?,
     private val refused: () -> Unit,
     private val changed: () -> Unit,
@@ -64,13 +67,18 @@ class MenuStage(
     private val painter = scenes.painter(this)
 
     // the ordinary keyboard upright: a floating or split one stands its keys elsewhere
-    private val board = KeyCaps.board(context, name, layout, punctuation).copy(floating = null, split = false)
-    private val keys: Scene? = SceneKeyCell(context, theme).run {
-        with(KeyCaps) { onBoard(context, KeyCaps.Shortcut(name, slots, punctuation, layout = layout), this@MenuStage.board) }
-        layout(0, 0, 1, 1)
+    private fun boardOf(lists: KeyLists): SceneKeyCell.Board = KeyCaps.board(context, name, layout, punctuation, lists).copy(floating = null, split = false)
+
+    private val cell = SceneKeyCell(context, theme).apply { layout(0, 0, 1, 1) }
+    private var shown = KeyListsCache.user.current
+    private var board = boardOf(shown)
+    private var keys: Scene? = drawn(shown)
+    private val key get() = keys?.keys?.firstOrNull { it.shortcut == board.shortcut && it.copy == 0 }
+
+    private fun drawn(lists: KeyLists): Scene? = cell.run {
+        with(KeyCaps) { onBoard(context, KeyCaps.Shortcut(name, slots, punctuation, layout = layout), this@MenuStage.board, lists) }
         scene
     }
-    private val key = keys?.keys?.firstOrNull { it.shortcut == board.shortcut && it.copy == 0 }
 
     private val keyHeight = px(Popups.KEY_HEIGHT_DP)
     private val on = key?.let {
@@ -83,6 +91,12 @@ class MenuStage(
             px(Popups.LIFT_DP),
         )
     }
+
+    @get:VisibleForTesting
+    internal val keyShown: String? get() = key?.label
+
+    @get:VisibleForTesting
+    internal val keyCorner: String? get() = key?.alt
 
     /** False where the key is on no board as it stands (a layout's own `when=` hides it): nothing to draw the list over. */
     val drawn: Boolean get() = on != null
@@ -118,15 +132,23 @@ class MenuStage(
     /** After any change of the list, before [editor]'s items are read: they may come in another order. */
     fun render() {
         val on = on ?: return
-        val labels = editor.items
+        val labels = editor.shown(punctuation)
+        val sizing = editor.sizing(on)
         val builder = scenes.builder(scenes.env().copy(width = board.width.toDouble(), height = board.height.toDouble()))
         val sized = scenes.made(
             "the editor's size",
-            builder?.popupKeys(labels, editor.columns(on), board.width.toDouble(), px(Popups.KEY_MIN_WIDTH_DP).toDouble(), keyHeight.toDouble()),
+            builder?.popupKeys(labels, sizing.columns, sizing.room.toDouble(), px(Popups.KEY_MIN_WIDTH_DP).toDouble(), keyHeight.toDouble()),
         )
         keyWidth = sized?.width?.toInt()?.coerceAtLeast(1) ?: px(Popups.KEY_MIN_WIDTH_DP)
         val placed = editor.place(on, keyWidth)
         grid = placed
+        // the placing may have put the list in another order
+        val now = lists() ?: shown
+        if (now != shown) {
+            shown = now
+            board = boardOf(now)
+            keys = drawn(now)
+        }
         popup = if (sized == null || placed == null || labels.isEmpty()) null
         else scenes.made("the editor's", builder?.popup(editor.items, placed.rows, sized, placed.start))
         ids.keys.retainAll(editor.items.toSet())
@@ -223,7 +245,7 @@ class MenuStage(
         small.textSize = dp(TAG_DP) * scale
         val width = small.measureText(words)
         if (width > box.width()) small.textSize *= box.width() / width
-        canvas.drawText(words, box.centerX(), box.bottom - dp(1) * scale, small)
+        canvas.drawText(words, box.centerX(), box.bottom - dp(TAG_UP_DP) * scale, small)
     }
 
     private fun drawCarried(canvas: Canvas) {
@@ -435,6 +457,8 @@ class MenuStage(
         const val KEY_ROUND_DP = 8
         const val LINE_DP = 2
         const val TAG_DP = 8
+        // over the line round a selected item
+        const val TAG_UP_DP = 3
         const val PALE_ALPHA = 0xB3
         const val TARGET_ALPHA = 0x40
         const val ALPHA_SHIFT = 24

@@ -76,7 +76,8 @@ export function menuLine(editor: SwipeEditorState, refused: boolean): string {
   if (refused) {
     return '字母和数字在最下面一行，符号在上面';
   }
-  const chars = Array.from(editor.items[editor.selected]?.text ?? '');
+  // the one under the finger, selected as it opens: what it is says more than how it is dragged
+  const chars = Array.from(editor.selected === editor.under ? '' : editor.items[editor.selected]?.text ?? '');
   if (chars.length === 0) {
     // with no first the one letting go types is not one the user set
     return editor.first < 0 && editor.under >= 0 ? `松手打出 ${editor.items[editor.under].text}，未设首选` :

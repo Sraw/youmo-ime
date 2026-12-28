@@ -411,8 +411,8 @@ export default function keysHarnessTest() {
         h.clock.advance(HELD_MS);
         const popup = present(Array.from(h.acts.popups.values())[0], 'popup');
         const key = h.acts.px(40);
-        // up: keys over the key's top, the list's rows and then the pencil
-        const to = b.top - h.acts.px(6) - key * (popup.open.rows().length - 2 + up);
+        // up: rows' ways over the list's top one, each 0.6 of a popup key's height
+        const to = y - key * 0.6 * (popup.open.rows().length - 2 + up);
         const fingers = present(h.acts.fingers, 'fingers');
         const go = (to: number): void => fingers.moved([{ id: f, x: x, y: to }], [], h.clock.now());
         go(y);
@@ -425,11 +425,11 @@ export default function keysHarnessTest() {
         h.settle();
         return seen;
       };
-      const short = at('b', 0.4, false);
+      const short = at('b', 1.3, false);
       const first = field.text;
-      const back = at('b', 0.6, false);
+      const back = at('b', 1.7, false);
       const twice = field.text;
-      const picked = at('b', 1.1, true);
+      const picked = at('b', 3, true);
       const opened = pages.join();
       const f = h.press('enter');
       h.clock.advance(HELD_MS);
@@ -583,15 +583,15 @@ export default function keysHarnessTest() {
         taps(h, ['lang']);
         const english = heldList(h, '1').replace(/[\[\]]/g, '');
         h.close();
-        expect(chinese).assertEqual('1 ： ； ～ …… 、 “ @ - 。');
+        expect(chinese).assertEqual('1 ～ ； …… ： 、 “ @ - 。');
         expect(picked).assertEqual(`${first}1`);
-        expect(english).assertEqual('1 : ; ~ ^ \\ " @ - .');
+        expect(english).assertEqual('1 ~ ; ^ : \\ " @ - .');
       }));
     // @Uat("KB-76", "KB-497")
     it('theNinesOneShowsAndTypesTheFirstOfItsLongPress', 0, async () => harnessCase('KeysHarness/theNinesOneShowsAndTypesTheFirstOfItsLongPress',
       async () => {
         const seen: string[] = [];
-        for (const list of ['', '@2\nt9/1\tset\t*\t~\t@\t\\\\\t1', '@2\nt9/1\tset\t*\t,\t.\t?\t!\t1']) {
+        for (const list of ['', '@2\nt9/1\tset\t*\t~\t@\t\\\\\t1', '@2\nt9/1\tset\t*\t?\t!\t.\t1\t,']) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'],
             ['english_keyboard', 'NineKeys'], ['key_lists', list]));
@@ -604,7 +604,7 @@ export default function keysHarnessTest() {
           seen.push(`${chinese} ${typed} ${typing} ${h.key('1').label}`);
           h.close();
         }
-        expect(seen.join(' | ')).assertEqual('：；～ ： 分词 :;~^ | ～@、 ～ 分词 ~@\\ | ，。？！ ， 分词 ,.?!');
+        expect(seen.join(' | ')).assertEqual('：；～ ： 分词 :;~^ | 、～@ 、 分词 \\~@ | ，。？！ ， 分词 ,.?!');
       }));
     // the bar's marks in the place of 1's, till anything else is done
     // @Uat("KB-498")

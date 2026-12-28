@@ -34,6 +34,7 @@ class PopupKeyboardUi(
     private val actions: List<KeyAction>? = null,
     opensOn: Int = -1,
     private val pencil: KeyAction? = null,
+    centred: Boolean = false,
     private val onFocusMoved: (View) -> Unit = {},
     private val scenes: PopupScenes,
     private val live: List<LiveText?> = emptyList(),
@@ -41,7 +42,7 @@ class PopupKeyboardUi(
 
     private val builder = scenes.builder()
 
-    private val layout = RustPopupKeys(outerBounds.box, triggerBounds.box, keyHeight, lift, keys.size, split, inRow, pencil != null)
+    private val layout = RustPopupKeys(outerBounds.box, triggerBounds.box, keyHeight, lift, keys.size, split, inRow, pencil != null, centred)
 
     private val sceneKeys: PopupKeys? =
         scenes.made("keys' size", builder?.popupKeys(labels.toList(), layout.columns, layout.room?.toDouble(), minKeyWidth.toDouble(), keyHeight.toDouble()))

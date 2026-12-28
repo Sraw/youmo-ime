@@ -95,13 +95,40 @@ fn a_key_dialog_saves_its_slots_and_leaves_the_lists_unstored_while_its_long_pre
     assert!(!door.save_key("full/q", &text(""), &kind("empty"), None, None), "an empty text is no slot");
 }
 
+// 360 vp at 2 px each: the room that keeps the 1 in the middle, its keys sized by what they show
+#[test]
+fn the_nine_keys_one_is_sized_and_drawn_as_it_is_edited() {
+    let boards = [("nine".to_string(), board("nine"))].into();
+    let mut door = SwipeDoor::open(&stored(), None, boards, Vec::new());
+    let (outer, trigger) =
+        (Frame { left: 0, top: -400, right: 720, bottom: 400 }, Frame { left: 120, top: 0, right: 268, bottom: 100 });
+    let on = MenuKey { outer, trigger, size: PopupKeysSize { key_height: 80, lift: 12 } };
+    let chinese: HashMap<String, String> = [("^".to_string(), "……".to_string())].into();
+    door.open_key("t9/2", "t9/2", "nine");
+    assert_eq!(door.menu_room(&on), Some(720));
+    door.open_key("t9/1", "t9/1", "nine");
+    assert_eq!((door.menu_columns(&on), door.menu_room(&on)), (5, Some(385)));
+    assert!(door.menu_shown(chinese.clone()).contains(&"……".to_string()));
+    let face = |door: &SwipeDoor| {
+        let marks = door.marks_editing("nine", 20261227120000, chinese.clone()).unwrap();
+        marks.split("\"nineOne\": ").nth(1).unwrap().to_string()
+    };
+    assert_eq!(face(&door), "[\":\", \";\", \"~\", \"……\"]}");
+    door.menu_place(on, 77);
+    let colon = door.editor_state().unwrap().items.iter().position(|i| i.text == ":").unwrap();
+    door.editor_tap(colon as u32);
+    door.editor_delete();
+    door.menu_place(on, 77);
+    assert_eq!(face(&door), "[\";\", \"~\", \"……\", \".\"]}");
+}
+
 #[test]
 fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
     door.open_key("full/q", "full/q", "qwerty");
     let before = door.editor_state().unwrap();
     assert!(!before.items.is_empty());
-    assert_eq!(before.selected, -1);
+    assert_eq!(before.selected, before.under, "the first, as it opens");
     assert_eq!(door.editor_add("a \u{F8C1}", "").code, "U+F8C1", "a key code: nothing added");
     assert_eq!(door.editor_state().unwrap().items.len(), before.items.len());
     assert_eq!(door.editor_add("a zhangsan1990@gmail.com", "").long, "zhangsan1990@gmail.com", "nothing added");
@@ -110,7 +137,7 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     door.editor_delete();
     let state = door.editor_state().unwrap();
     assert_eq!(state.items.len(), before.items.len() + 2);
-    assert_eq!(state.selected, -1, "nothing is selected after a deletion");
+    assert_eq!(state.selected, state.under, "the first after a deletion");
     let at = |door: &SwipeDoor, text: &str| {
         door.editor_state().unwrap().items.iter().position(|i| i.text == text).unwrap() as u32
     };

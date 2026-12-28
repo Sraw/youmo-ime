@@ -33,7 +33,7 @@ impl Placed {
         let mut rows = self.rows.clone();
         if rows.last().is_some_and(|top| *top == [EDIT]) {
             rows.pop();
-            return PopupFocus::new(rows, self.start, self.key, cancel).with_pencil(edit_height(self.key.1) as f32);
+            return PopupFocus::new(rows, self.start, self.key, cancel).with_pencil();
         }
         PopupFocus::new(rows, self.start, self.key, cancel)
     }
@@ -50,8 +50,11 @@ pub struct PopupKeysLayout {
     lift: i32,
     in_row: i32,
     pencil: bool,
-    /// Each group's first key, how many and in how many rows, from the bottom.
-    groups: Vec<(usize, usize, usize)>,
+    centred: bool,
+    /// The columns before the room above asked for more.
+    even: usize,
+    /// Each group's first key and how many, from the bottom.
+    groups: Vec<(usize, usize)>,
     pub columns: usize,
 }
 
@@ -75,15 +78,25 @@ impl PopupKeysLayout {
         let own = if own_row { parts.first().map_or(0, |g| g.1) } else { 0 };
         // no keys (no caller sends none) still a column, one empty slot: a door's slip is no panic in a keyboard
         let rest = parts.get(own_row as usize..).unwrap_or_default();
-        let mut columns = rest.iter().map(|g| evenly(g.1)).fold(own, usize::max).max(1);
+        let even = rest.iter().map(|g| evenly(g.1)).fold(own, usize::max).max(1);
+        let mut columns = even;
         let above = if is_empty(&outer) { i32::MAX } else { trigger.top - outer.top - lift };
         let rows = |columns: usize| parts.iter().map(|g| g.1.div_ceil(columns)).sum::<usize>() as i32;
         // rows too tall for the room above the key (16 items in landscape): wider rows till they fit
         while rows(columns) * key_height > above && columns < count {
             columns += 1;
         }
-        let groups = parts.iter().map(|&(from, n)| (from, n, n.div_ceil(columns))).collect();
-        Self { outer, trigger, key_height, lift, in_row, pencil: false, groups, columns }
+        Self { outer, trigger, key_height, lift, in_row, pencil: false, centred: false, even, groups: parts, columns }
+    }
+
+    /// With `on` (九键's 1, which shows what pops up), the same keys left to right on every screen: the middle column stays
+    /// over the key, the keys narrower where one side has less room, and rows with no room above go on at the lower one's end.
+    pub fn centred(self, on: bool) -> Self {
+        Self { centred: on, ..self }
+    }
+
+    fn middle(&self) -> usize {
+        (self.even - 1) / 2
     }
 
     /// With `on`, the pencil that edits the list over its keys, where there is room for it above them; they stay as they are.
@@ -93,7 +106,18 @@ impl PopupKeysLayout {
 
     /// What its keys share, for the engine to size them.
     pub fn room(&self) -> Option<i32> {
-        (!is_empty(&self.outer)).then(|| self.outer.width())
+        let Self { outer, trigger, .. } = self;
+        if is_empty(outer) {
+            return None;
+        }
+        if !self.centred {
+            return Some(outer.width());
+        }
+        // twice each side of the key's centre, for the half column and the whole ones there
+        let (before, after) =
+            (trigger.left + trigger.right - 2 * outer.left, 2 * outer.right - trigger.left - trigger.right);
+        let (left, all) = (self.middle() as i32, self.columns as i32);
+        Some(all * (before / (2 * left + 1)).min(after / (2 * (all - left) - 1)).max(1))
     }
 
     /// `opens_on`: the key under the finger, its group's first row in focus; -1 as `in_row` says. By the screen's edge the
@@ -110,28 +134,21 @@ impl PopupKeysLayout {
     /// ```
     pub fn place(&self, key_width: i32, opens_on: i32) -> Placed {
         let Self { outer, trigger, columns, .. } = self;
-        let column = first_column(*columns, key_width, outer, trigger);
+        let column = if self.centred { self.middle() } else { first_column(*columns, key_width, outer, trigger) };
         let mut x = (trigger.width() - key_width) / 2 - key_width * column as i32;
         if !is_empty(outer) {
             let most = outer.right - *columns as i32 * key_width;
             x = (trigger.left + x).min(most).max(outer.left) - trigger.left;
         }
-        let order = column_order(*columns, column);
-        let mut rows = Vec::new();
-        let mut start = 0;
-        for (g, &(from, n, count)) in self.groups.iter().enumerate() {
-            let opens = usize::try_from(opens_on).ok().and_then(|i| i.checked_sub(from)).filter(|i| *i < n);
-            if opens.is_some() {
-                start = rows.len();
+        let (mut rows, mut start) = self.filled(*columns, column, opens_on);
+        if self.centred && self.even < *columns {
+            let (few, at) = self.filled(self.even, column, opens_on);
+            let keys: Vec<i32> = few.concat().into_iter().filter(|k| *k >= 0).collect();
+            // not where a short row or one above leaves another key in the middle
+            if keys.get(column) == Some(&few[at][column]) {
+                rows = keys.chunks(*columns).map(|r| [r, &vec![-1; columns - r.len()]].concat()).collect();
+                start = 0;
             }
-            // each group round the column in focus, nearest first, its own key first
-            let own = opens.or((g == 0).then(|| usize::try_from(self.in_row).ok()).flatten());
-            let keys = own.map_or_else(|| (0..n).collect(), |own| own_first(n, own));
-            let key = |at: usize| keys.get(at).map_or(-1, |k| (from + k) as i32);
-            rows.extend((0..count).map(|r| order.iter().map(|o| key(r * columns + o)).collect::<Vec<i32>>()));
-        }
-        if rows.is_empty() {
-            rows.push(vec![-1; *columns]);
         }
         let mut y = -self.lift - self.key_height * rows.len() as i32;
         let strip = edit_height(self.key_height);
@@ -140,6 +157,29 @@ impl PopupKeysLayout {
             rows.push(vec![EDIT]);
         }
         Placed { x, y, rows, start: (start, column), key: (key_width, self.key_height) }
+    }
+
+    // the rows of `columns` round `column`, and the one in focus
+    fn filled(&self, columns: usize, column: usize, opens_on: i32) -> (Vec<Vec<i32>>, usize) {
+        let order = column_order(columns, column);
+        let mut rows = Vec::new();
+        let mut start = 0;
+        for (g, &(from, n)) in self.groups.iter().enumerate() {
+            let opens = usize::try_from(opens_on).ok().and_then(|i| i.checked_sub(from)).filter(|i| *i < n);
+            if opens.is_some() {
+                start = rows.len();
+            }
+            // each group round the column in focus, nearest first, its own key first
+            let own = opens.or((g == 0).then(|| usize::try_from(self.in_row).ok()).flatten());
+            let keys = own.map_or_else(|| (0..n).collect(), |own| own_first(n, own));
+            let key = |at: usize| keys.get(at).map_or(-1, |k| (from + k) as i32);
+            let count = n.div_ceil(columns);
+            rows.extend((0..count).map(|r| order.iter().map(|o| key(r * columns + o)).collect::<Vec<i32>>()));
+        }
+        if rows.is_empty() {
+            rows.push(vec![-1; columns]);
+        }
+        (rows, start)
     }
 
     /// Down off the trigger picks none.

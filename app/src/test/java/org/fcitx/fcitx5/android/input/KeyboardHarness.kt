@@ -644,7 +644,7 @@ class KeyboardHarness(
                 .map { k -> PopupKey((k.a11y ?: k.label).orEmpty(), sceneBox(v, at, k)) }
         }
 
-    /** Held past the long press, slid onto [pick] (stays put when null) and lifted; returns the popup's labels. */
+    /** Held past the long press, slid to [pick] (stays put when null) and lifted; returns the popup's labels. */
     fun longPress(v: View, pick: String? = null): List<String> = longPress(box(v), pick)
 
     fun longPress(k: ShownKey, pick: String? = null, meanwhile: () -> Unit = {}): List<String> = longPress(k.bounds, pick, meanwhile)
@@ -660,12 +660,12 @@ class KeyboardHarness(
         val labels = popup.map { it.text }
         if (pick != null) {
             val t = (popup.firstOrNull { it.text == pick } ?: error("no $pick in the popup: $labels")).box
-            // in steps: the popup follows each move
+            // in steps: the popup follows each move; up, the way it goes by (0.6 of a row as drawn): onto the character is the pencil's
             val (x0, y0) = x to y
             for (i in 1..4) {
                 after(16)
                 x = x0 + (t.exactCenterX() - x0) * i / 4
-                y = y0 + (t.exactCenterY() - y0) * i / 4
+                y = y0 + (t.exactCenterY() - popup.first { it.focused }.box.exactCenterY()) * 0.6f * i / 4
                 finger(MotionEvent.ACTION_MOVE, x, y)
             }
         }

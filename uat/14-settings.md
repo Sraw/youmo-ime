@@ -2489,9 +2489,9 @@
 
 ### ST-542 [P1] 长按菜单画成键盘上弹出的样子
 - **前提**：B0-设置，**按键 → 按键字符和快捷键 → 九键**。
-- **操作**：点 5 键；看长按菜单；点 K；点 **确定**。
-- **预期**：长按菜单和键盘上长按 5 弹出的一样：`#`、`(`、`)` 在上面一行，J K L 5 j k l 在下面一行，首选是强调色、在 5 键正上方，5 键和旁边的键淡淡地画在下面。下面写「和键盘上弹出的一样排，手指下的是首选」。点 K 后它描一圈边，写「选中了「K」。按住它拖到别的字上，两个字换位置」；六个按钮在原位没动，做不了的是灰的。只看不改，确定后什么也没存。
-- **JVM**：`MenuStageTest.theNineKeysFiveIsAsItPopsUp`；字号 150%、小屏 200%、英文深色：`MenuStageTest.inLargeText`、`onTheSmallestScreenInTheLargestText`、`inEnglishAtNight`（整个弹出都在框里，行不被截断，按钮不挪）；和键盘弹出的排法一样由 lib/engine-rs 的 `menu_editor` 测试断言。
+- **操作**：点 5 键；看长按菜单；点 K；点 **确定**。再点开 5，不点字符，点 **右移**；再一直点 **删除** 到删光；点 **确定**，回测试页长按 5、上滑 5；再点开 5 点 **恢复此键默认**。
+- **预期**：长按菜单和键盘上长按 5 弹出的一样：`#`、`(`、`)` 在上面一行，J K L 5 j k l 在下面一行，首选是强调色、在 5 键正上方，5 键和旁边的键淡淡地画在下面。下面写「和键盘上弹出的一样排，手指下的是首选」。点 K 后它描一圈边，写「选中了「K」。按住它拖到别的字上，两个字换位置」；六个按钮在原位没动，做不了的是灰的。只看不改，确定后什么也没存。打开时选中的就是首选（描着一圈边，**删除** 是亮的）；右移后 5 和右边的字换了位置，那个字成了首选；图里 5 键角上的字跟着首选变；每一项都能删，首选也是，删一个后选中手指下的下一个；删光后长按 5 不弹出字符，上滑 5 等于点 5；恢复默认后和原来一样。
+- **JVM**：`MenuStageTest.theNineKeysFiveIsAsItPopsUp`、`.theCornerIsTheFirstAsItIsEdited`、`PopupOverridesFragmentTest.theFirstTooIsMovedAndEveryItemDeleted`；字号 150%、小屏 200%、英文深色：`MenuStageTest.inLargeText`、`onTheSmallestScreenInTheLargestText`、`inEnglishAtNight`（整个弹出都在框里，行不被截断，按钮不挪）；和键盘弹出的排法一样由 lib/engine-rs 的 `menu_editor` 测试断言。
 - **鸿蒙**、**iOS**：ST-540、ST-541。
 
 ### ST-543 [P1] 长按菜单：拖到别的字上，两个字换位置

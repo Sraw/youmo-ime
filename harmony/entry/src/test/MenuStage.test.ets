@@ -54,6 +54,7 @@ export default function menuStageTest() {
 
     it('theLineSaysWhatADragDoes', 0, () => {
       expect(menuLine(editor(-1), false)).assertEqual('和键盘上弹出的一样排，手指下的是首选');
+      expect(menuLine(editor(1), false)).assertEqual('和键盘上弹出的一样排，手指下的是首选');
       expect(menuLine(editor(0), false)).assertEqual('选中了「K」。按住它拖到别的字上，两个字换位置');
       const none = editor(-1);
       none.first = -1;

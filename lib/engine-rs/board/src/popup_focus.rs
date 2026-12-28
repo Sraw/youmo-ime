@@ -10,11 +10,9 @@ use youmo_scene::kt::round_int;
 const HYSTERESIS: f32 = 0.15;
 /// Less than one: a key's way.
 const STEP: f32 = 0.6;
-/// Of a key's height past the top row, a whole one: a flick up is not to open the settings.
-const PENCIL: f32 = 1.0;
-/// Of a key's height into the top row as drawn: a finger up to the strip itself covers what it picks, and one that stops at
-/// the lower half of a character has gone onto the character.
-const UNDER_PENCIL: f32 = 0.5;
+/// Of a step past the top row, the way between two rows and half as much again: by the finger's way as the rows are, for
+/// the strip as drawn is too far to reach.
+const PENCIL: f32 = 1.5;
 
 /// The pressed key's edge, in [PopupFocus::move_to]'s coordinates, past which nothing is picked.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -44,9 +42,8 @@ pub struct PopupFocus {
     start: (usize, usize),
     step: (f32, f32),
     cancel: Cancel,
-    /// How far down the finger picks the pencil over the top row ([EDIT]), in [move_to](Self::move_to)'s coordinates, and
-    /// whether it is picked.
-    pencil: Option<f32>,
+    /// Whether the pencil ([EDIT]) is over the top row, and whether it is picked.
+    pencil: bool,
     on_pencil: bool,
     row: usize,
     column: usize,
@@ -58,12 +55,12 @@ impl PopupFocus {
     /// `start`: its row and column; `key`: a popup key's width and height.
     pub fn new(rows: Vec<Vec<i32>>, start: (usize, usize), key: (i32, i32), cancel: Cancel) -> Self {
         let step = (key.0 as f32 * STEP, key.1 as f32 * STEP);
-        Self { rows, start, step, cancel, pencil: None, on_pencil: false, row: start.0, column: start.1, from: None }
+        Self { rows, start, step, cancel, pencil: false, on_pencil: false, row: start.0, column: start.1, from: None }
     }
 
-    /// With the pencil over its top row, drawn down to `edge`, picked wherever the finger is across.
-    pub fn with_pencil(self, edge: f32) -> Self {
-        Self { pencil: Some(edge + self.step.1 / STEP * UNDER_PENCIL), ..self }
+    /// With the pencil over its top row, picked wherever the finger is across.
+    pub fn with_pencil(self) -> Self {
+        Self { pencil: true, ..self }
     }
 
     /// The key picked by how far it is from the first point given here; None: cancelled.
@@ -76,8 +73,7 @@ impl PopupFocus {
         }
         let over_top = -dy / self.step.1 - (self.rows.len() - 1 - self.start.0) as f32;
         let slack = if self.on_pencil { HYSTERESIS } else { 0.0 };
-        self.on_pencil =
-            self.pencil.is_some_and(|edge| over_top >= PENCIL / STEP - slack && y < edge + slack * self.step.1 / STEP);
+        self.on_pencil = self.pencil && over_top >= PENCIL - slack;
         self.row = settle(self.row, self.start.0 as f32 - dy / self.step.1, self.rows.len());
         self.column = settle(self.column, self.start.1 as f32 + dx / self.step.0, self.rows[self.row].len());
         self.focused()

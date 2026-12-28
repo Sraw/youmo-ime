@@ -88,6 +88,34 @@ pub struct LongPress<'a> {
     pub default: Option<&'a DefaultList>,
 }
 
+impl LongPress<'_> {
+    /// `lists` with this one as it is edited; none where it is as it started.
+    pub fn lists(&self, mut lists: KeyLists) -> Option<KeyLists> {
+        let LongPress { id, start, editor, default } = self;
+        let start_marks: Vec<(String, _)> = start
+            .user
+            .as_ref()
+            .map(|u| u.marks.iter().filter(|(t, _)| start.items.contains(t)).cloned().collect())
+            .unwrap_or_default();
+        let mut marks = editor.marks();
+        let mut kept = start_marks;
+        marks.sort_by(|a, b| a.0.cmp(&b.0));
+        kept.sort_by(|a, b| a.0.cmp(&b.0));
+        if editor.items() == start.items.as_slice() && editor.first() == start.first.as_deref() && marks == kept {
+            return None;
+        }
+        let items = editor.items().to_vec();
+        let list = UserList {
+            off: false,
+            first: First::to_store(editor.first(), &items),
+            items,
+            marks: editor.marks().into_iter().collect(),
+        };
+        lists.set(id.clone(), Some(&list), *default);
+        Some(lists)
+    }
+}
+
 /// What 全部重置 says it puts back.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResetAllSays {
@@ -359,29 +387,9 @@ impl SwipePage {
     }
 
     fn save_list(&mut self, lp: &LongPress) {
-        let LongPress { id, start, editor, default } = lp;
-        let start_marks: Vec<(String, _)> = start
-            .user
-            .as_ref()
-            .map(|u| u.marks.iter().filter(|(t, _)| start.items.contains(t)).cloned().collect())
-            .unwrap_or_default();
-        let mut marks = editor.marks();
-        let mut kept = start_marks.clone();
-        marks.sort_by(|a, b| a.0.cmp(&b.0));
-        kept.sort_by(|a, b| a.0.cmp(&b.0));
-        if editor.items() == start.items.as_slice() && editor.first() == start.first.as_deref() && marks == kept {
-            return;
+        if let Some(lists) = lp.lists(self.lists()) {
+            self.write_lists(&lists);
         }
-        let items = editor.items().to_vec();
-        let list = UserList {
-            off: false,
-            first: First::to_store(editor.first(), &items),
-            items,
-            marks: editor.marks().into_iter().collect(),
-        };
-        let mut lists = self.lists();
-        lists.set(id.clone(), Some(&list), *default);
-        self.write_lists(&lists);
     }
 
     fn swap_places(&mut self) {

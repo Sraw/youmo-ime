@@ -137,7 +137,7 @@ internal class KeyResolving(private val board: Board) {
         if (kept.isEmpty()) return null
         val at = placesOf(kept.map { it.first }, items.inRow, items.focus, items.own)
         val live = kept.map { (i, _, _) -> items.templates.getOrNull(i)?.let { t -> LiveText(t) { resolver.output(items.items[i], t) } } }
-        return KeyDef.Popup.Keyboard.Resolved(kept.map { it.second }, kept.map { it.third }, at.split, at.inRow, at.focus, live)
+        return KeyDef.Popup.Keyboard.Resolved(kept.map { it.second }, kept.map { it.third }, at.split, at.inRow, at.focus, live, centred = items.centred)
     }
 
     data class Places(val split: Int, val inRow: Int, val focus: Int)

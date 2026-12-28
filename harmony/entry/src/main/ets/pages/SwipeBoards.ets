@@ -96,7 +96,7 @@ export class SwipeBoards {
   }
 
   // English's own marks only where English alone shows the keys
-  private marksOn(t: SwipeTab, board: string): Record<string, string> {
+  marksOn(t: SwipeTab, board: string): Record<string, string> {
     const showing = this.imeBoards.filter((i: ImeBoard) => t.form === FUNCTION_FORM || i.board === board);
     return showing.length > 0 && showing.every((i: ImeBoard) => i.english) ? {} : this.marks;
   }
@@ -105,16 +105,24 @@ export class SwipeBoards {
   capsOf(t: SwipeTab, theme: SceneTheme, dark: boolean, marksOf: MarksOf): Map<string, CapBoard> {
     const boards: Map<string, CapBoard> = new Map();
     drawnBoards(t).forEach((b: string) => {
-      const layout = this.sceneLayout(b);
-      if (layout !== undefined) {
-        const room = this.capRoom(theme, this.imeBoards.find((i: ImeBoard) => i.board === b)?.letters ??
-          Object.keys(SHOWN_BOARDS).find((l: string) => SHOWN_BOARDS[l] === b) ?? 'Text');
-        const punctuation = this.marksOn(t, b);
-        boards.set(b, capBoard(this.measureCtx, theme, layout, marksOf(b, punctuation), punctuation, b === 'number',
-          room.width, room.height, this.density, dark, room.compact, this.keyStyled()));
+      const board = this.capsOn(t, b, theme, dark, marksOf);
+      if (board !== undefined) {
+        boards.set(b, board);
       }
     });
     return boards;
+  }
+
+  capsOn(t: SwipeTab, b: string, theme: SceneTheme, dark: boolean, marksOf: MarksOf): CapBoard | undefined {
+    const layout = this.sceneLayout(b);
+    if (layout === undefined) {
+      return undefined;
+    }
+    const room = this.capRoom(theme, this.imeBoards.find((i: ImeBoard) => i.board === b)?.letters ??
+      Object.keys(SHOWN_BOARDS).find((l: string) => SHOWN_BOARDS[l] === b) ?? 'Text');
+    const punctuation = this.marksOn(t, b);
+    return capBoard(this.measureCtx, theme, layout, marksOf(b, punctuation), punctuation, b === 'number',
+      room.width, room.height, this.density, dark, room.compact, this.keyStyled());
   }
 
   // every keyboard the input methods show, built upright and turned with [marksOf]'s corners (SwipeFates.Page.jobs)

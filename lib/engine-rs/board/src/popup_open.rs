@@ -19,6 +19,14 @@ pub struct Listed {
 }
 
 impl Listed {
+    /// The items of a [centred](PopupKeysLayout::centred) popup, left to right from the row by the finger up.
+    pub fn seen(self) -> Vec<usize> {
+        let none = Frame { left: 0, top: 0, right: 0, bottom: 0 };
+        let rows =
+            KeysLayout::new(self, PopupKeysSize { key_height: 1, lift: 0 }, none, none).centred(true).place(1).rows;
+        rows.concat().into_iter().filter_map(|i| usize::try_from(i).ok()).collect()
+    }
+
     /// The row's column under the key (-1 with no row) and the item in focus, every item of the list kept.
     fn places(self) -> (i32, i32) {
         let focus = usize::try_from(self.first).unwrap_or(if self.focus < self.count { self.focus } else { 0 });
@@ -43,6 +51,16 @@ impl KeysLayout {
 
     pub fn columns(&self) -> usize {
         self.0.columns
+    }
+
+    /// [PopupKeysLayout::centred].
+    pub fn centred(self, on: bool) -> Self {
+        KeysLayout(self.0.centred(on), self.1)
+    }
+
+    /// [PopupKeysLayout::room].
+    pub fn room(&self) -> Option<i32> {
+        self.0.room()
     }
 
     /// Where its keys go, for what draws them with no finger on them.
@@ -131,7 +149,7 @@ mod tests {
 
     // one row over a key 40 high from its top: the pencil's 25 over it, the list where it was
     #[test]
-    fn the_pencil_is_a_key_over_the_top_row_wherever_across() {
+    fn the_pencil_is_a_row_and_a_half_over_the_top_one_wherever_across() {
         let list = Listed { count: 4, row: 0, first: -1, focus: 0 };
         let size = || PopupKeysSize { key_height: 50, lift: 10 };
         let keys = |on: bool, outer: Frame| KeysLayout::new(list, size(), outer, KEY).pencil(on).open(40, KEY);
@@ -140,14 +158,14 @@ mod tests {
         assert_eq!(popup.rows(), [plain.rows(), &[vec![EDIT]]].concat());
         assert_eq!((popup.selected, popup.picked()), (Some(0), Some(0)));
         popup.moved(500.0, 540.0);
-        // onto the first as drawn, up to its middle, 75 from where it was
-        for y in [495.0, 480.0, 465.0] {
+        // a row's way is 30
+        for y in [520.0, 505.0, 496.0] {
             assert!(!popup.moved(500.0, y), "{y}");
         }
-        assert!(popup.moved(500.0, 464.0));
+        assert!(popup.moved(500.0, 494.0));
         assert_eq!((popup.picked(), popup.said(&[])), (Some(EDIT), EDIT_SAID.to_string()));
-        assert!(!popup.moved(900.0, 464.0) && !popup.moved(10.0, 300.0) && !popup.moved(500.0, 472.0));
-        assert!(popup.moved(500.0, 473.0));
+        assert!(!popup.moved(900.0, 494.0) && !popup.moved(10.0, 300.0) && !popup.moved(500.0, 499.0));
+        assert!(popup.moved(500.0, 500.0));
         assert_eq!(popup.picked(), Some(0));
         assert!(popup.moved(500.0, 700.0));
         assert_eq!(popup.picked(), None);
@@ -163,27 +181,29 @@ mod tests {
     }
 
     #[test]
-    fn over_two_rows_neither_drawn_picks_the_pencil() {
+    fn over_two_rows_the_second_comes_before_the_pencil() {
         let list = Listed { count: 10, row: 7, first: 3, focus: 3 };
         let mut popup =
             KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY).pencil(true).open(40, KEY);
         assert_eq!(popup.rows().len(), 3);
         popup.moved(500.0, 540.0);
-        for (y, pencil) in [(510.0, false), (465.0, false), (440.0, false), (415.0, false), (414.0, true)] {
+        for (y, pencil) in [(510.0, false), (480.0, false), (466.0, false), (464.0, true)] {
             popup.moved(500.0, y);
             assert_eq!(popup.picked() == Some(EDIT), pencil, "{y}");
         }
     }
 
-    // the finger pressed at the key's very top: a key's height all the same, past the middle of the row
     #[test]
-    fn from_the_keys_top_the_pencil_is_a_whole_key_away() {
+    fn the_pencil_is_as_far_from_the_keys_top_as_from_its_bottom() {
         let list = Listed { count: 4, row: 0, first: -1, focus: 0 };
-        let mut popup =
-            KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY).pencil(true).open(40, KEY);
-        popup.moved(500.0, 480.0);
-        assert!(!popup.moved(500.0, 431.0) && popup.moved(500.0, 429.0));
-        assert_eq!(popup.picked(), Some(EDIT));
+        for y in [501.0, 549.0] {
+            let mut popup = KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY)
+                .pencil(true)
+                .open(40, KEY);
+            popup.moved(500.0, y);
+            assert!(!popup.moved(500.0, y - 44.0) && popup.moved(500.0, y - 46.0), "{y}");
+            assert_eq!(popup.picked(), Some(EDIT));
+        }
     }
 
     // 九键's 1 at the left edge, its digit with it: upright, one-handed, landscape

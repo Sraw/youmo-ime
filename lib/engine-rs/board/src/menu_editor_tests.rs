@@ -158,16 +158,17 @@ fn the_nine_keys_five_is_edited_as_it_pops_up() {
     let mut five = Open::new(FIVE, None, 490);
     assert!(five.menu.step(five.index("j"), Toward::Right));
     assert_eq!(five.seen(), ". . ) # ( . . / l K j [5] J L k");
-    // over the first
+    // under the finger it is the first, and the first too goes on as any other
     assert!(five.menu.step(five.index("j"), Toward::Right));
-    assert_eq!(five.seen(), ". . ) # ( . . / l K J [5] j L k");
-    assert!(!five.menu.can_step(five.index("5"), Toward::Left));
+    assert_eq!((five.seen().as_str(), five.menu.editor().first()), (". . ) # ( . . / l K 5 [j] J L k", Some("j")));
+    assert!(five.menu.step(five.index("j"), Toward::Right));
+    assert_eq!((five.seen().as_str(), five.menu.editor().first()), (". . ) # ( . . / l K 5 [J] j L k", Some("J")));
     assert!(!five.menu.can_step(five.index("k"), Toward::Right));
 
     let mut five = Open::new(FIVE, None, 490);
     five.pick("L");
     five.menu.delete();
-    assert_eq!(five.menu.editor().selected(), None);
+    assert_eq!(five.menu.editor().selected(), Some(five.index("5")));
     assert_eq!(five.seen(), ". ) # ( . . / l j [5] K J k");
 
     let mut five = Open::new(FIVE, None, 490);
@@ -461,4 +462,31 @@ fn a_list_drawn_over_no_key_is_edited_in_its_own_order() {
     assert_eq!((list.editor().first(), list.under()), (Some("a"), Some(2)));
     // the reader's own ids may be of no item
     assert!(!list.can_step(usize::MAX, Toward::Right) && !list.step(usize::MAX, Toward::Right));
+}
+
+// opened, its first is the one 删除 takes, and so on to none
+#[test]
+fn every_item_is_deleted_from_the_first_on() {
+    let mut five = Open::new(FIVE, None, 490);
+    for left in (0..five.menu.editor().items().len()).rev() {
+        assert_eq!(five.menu.editor().selected(), five.menu.under());
+        five.menu.delete();
+        assert_eq!(five.menu.editor().items().len(), left);
+        if left > 0 {
+            five.seen();
+        }
+    }
+    assert_eq!((five.menu.editor().selected(), five.menu.editor().first()), (None, None));
+}
+
+// with no first the list may be led by another once it closes up: that one is under the finger
+#[test]
+fn the_one_under_the_finger_is_selected_after_a_deletion_with_no_first() {
+    let mut open = Open::of(FIVE, "a b c d e", "-");
+    open.pick("a");
+    open.menu.delete();
+    let seen = open.seen();
+    let e = open.menu.editor();
+    assert!(seen.contains(&format!("[{}]", e.items()[e.selected().unwrap()])), "{seen}");
+    assert_eq!((e.selected(), e.first()), (open.menu.under(), None));
 }

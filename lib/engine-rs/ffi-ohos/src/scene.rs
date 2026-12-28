@@ -171,6 +171,8 @@ pub struct KeyList {
     pub focus: i32,
     /// By item, the text of variables it was filled in from ("": none); none where no item has any.
     pub templates: Option<Vec<String>>,
+    /// Its popup is centred ([PopupKeys](crate::popups_door::PopupKeys)); none: no.
+    pub centred: Option<bool>,
 }
 
 pub(crate) fn commit_name(commit: &youmo_scene::keys::Commit) -> String {
@@ -189,6 +191,7 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
         .map(|(name, l)| {
             let items = l.items();
             let first = l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
+            let centred = youmo_scene::keys::nine_one::is(&youmo_scene::keys::KeyId::of(&name)).then_some(true);
             KeyList {
                 name,
                 commits: items.iter().map(|i| commit_name(&i.commit)).collect(),
@@ -197,6 +200,7 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
                 first,
                 focus: l.focus,
                 templates: None,
+                centred,
             }
         })
         .collect()

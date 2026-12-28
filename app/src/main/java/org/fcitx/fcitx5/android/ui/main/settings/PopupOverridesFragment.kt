@@ -65,6 +65,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
+import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.ui.cards.CardColumns
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -698,6 +699,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         ctx: Context,
         start: KeyEdit?,
         editor: RustListEditor?,
+        longPress: LongPress?,
+        default: DefaultList?,
         placed: Placed,
         field: EditText,
         onChange: () -> Unit,
@@ -708,7 +711,9 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         else -> listOfNotNull(
             if (start.user?.off == true) text(ctx, getString(R.string.long_press_off), body = true) to 0 else null,
         ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder, presses = presses(placed.name), menu = { tag, refused, changed ->
-            MenuStage(ctx, editor, placed.name, placed.board, slots, placed.punctuation, tag, refused, changed)
+            // the key under it as saving now would have it
+            val lists = { longPress?.run { editor.save(stored(), id.name, emptyMap(), id, start, default) }?.stored?.lists?.let(KeyLists::parse) }
+            MenuStage(ctx, editor, placed.name, placed.board, slots, placed.punctuation, lists, tag, refused, changed)
         })
     }
 
@@ -719,7 +724,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val resolver = longPress?.let { resolverOf(ctx, it) }
         val start = longPress?.takeIf { !listsReadOnly }?.let { resolver?.edit(it.id) }
         val default = longPress?.let { resolver?.defaultOf(it.id) }
-        val editor = start?.let { RustListEditor.menu(it, default) }
+        val editor = start?.let { RustListEditor.menu(longPress.id, it, default) }
         val field = EditText(ctx).apply {
             hint = getString(PopupItemMarks.addHint(ctx))
             inputType = InputType.TYPE_CLASS_TEXT
@@ -739,7 +744,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             first = { editor?.first },
             pressSummary = { longPressSummary(ctx, editor.takeIf { !listsReadOnly }) },
         )
-        if (longPress != null) cards.fill(longPressViews(ctx, start, editor, placed, field, cards::changed) { addTyped = it })
+        if (longPress != null) cards.fill(longPressViews(ctx, start, editor, longPress, default, placed, field, cards::changed) { addTyped = it })
         cards.changed()
         val compute = notes(slotKey, ways, sections) { open }
         val builder = AlertDialog.Builder(ctx)

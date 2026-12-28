@@ -261,11 +261,12 @@ class KeysEverywhereUatTest {
             h.tap(h.nineKey("1"))
             assertEquals(face.take(1), h.field.text.toString())
         }
-        shownAndTyped(harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh), "～@、")
-        shownAndTyped(harness(KeyboardHarness.ENGLISH, english), "~@\\")
+        shownAndTyped(harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh), "、～@")
+        shownAndTyped(harness(KeyboardHarness.ENGLISH, english), "\\~@")
         // an address's column is its own endings
         shownAndTyped(harness(KeyboardHarness.ENGLISH, english, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI), ",.?!")
-        list(",", ".", "?", "!", "1")
+        // it pops up as , . ? ! 1
+        list("?", "!", ".", "1", ",")
         shownAndTyped(harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh), "，。？！")
         list("~", "1")
         // edited with the keyboard up: one of the four gone from the column leaves them to the key, and back

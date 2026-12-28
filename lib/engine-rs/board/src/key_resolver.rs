@@ -23,6 +23,7 @@ use crate::glide::Ways;
 use crate::key_lists::{First, ItemMark, KeyLists, UserList};
 use crate::key_output::KeyOutput;
 use crate::key_swipe::SwipedKey;
+use crate::popup_open::Listed;
 use crate::scroll_list_store::ScrollListStore;
 use crate::shortcut::{KeyCommand, press_key, press_of};
 use crate::slot_marks;
@@ -113,6 +114,8 @@ pub enum KeyPopup {
         own: i32,
         /// By item, the variables text it was filled in from (None: none; empty: no item has any).
         templates: Vec<Option<String>>,
+        /// [PopupKeysLayout::centred](crate::popup_layout::PopupKeysLayout::centred).
+        centred: bool,
     },
     Roots(String),
 }
@@ -279,6 +282,7 @@ impl KeyResolver {
                 focus: m.focus,
                 own: m.own,
                 templates: m.templates.clone(),
+                centred: nine_one::is(id),
             }),
         };
         let swipe = SwipedKey {
@@ -407,16 +411,14 @@ impl KeyResolver {
         nine_one::offers(self.ones_items(state).iter(), &state.punctuation)
     }
 
+    // as they pop up, which is how the page that edits them draws them; the list's own order nobody sees
     fn ones_items(&mut self, state: &KeyState) -> Vec<Item> {
         let Some(m) = self.made(&KeyId::of(nine_one::NAME), false) else { return Vec::new() };
         // a value filled in from variables is no mark, and another by the time it is typed
         let plain = |i: usize| !matches!(m.templates.get(i), Some(Some(_)));
-        m.items(&state.punctuation)
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| plain(*i))
-            .map(|(_, item)| item.clone())
-            .collect()
+        let items = m.items(&state.punctuation);
+        let list = Listed { count: items.len(), row: m.in_row.max(0) as usize, first: m.focus as i32, focus: m.focus };
+        list.seen().into_iter().filter(|i| plain(*i)).map(|i| items[i].clone()).collect()
     }
 
     // a character key of `mark="false"` (注音's) draws and says no default first; a user list's still shows

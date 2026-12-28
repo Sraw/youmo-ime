@@ -187,7 +187,7 @@ fn popup(p: Option<&KeyPopup>) -> String {
     match p {
         None => "-".into(),
         Some(KeyPopup::Roots(text)) => format!("roots {text}"),
-        Some(KeyPopup::Items { items, labels, in_row, focus, own, templates }) => {
+        Some(KeyPopup::Items { items, labels, in_row, focus, own, templates, .. }) => {
             let items = items.iter().map(item).collect::<Vec<_>>().join(" ");
             let templates = templates.iter().map(|t| or_null(t.as_ref())).collect::<Vec<_>>().join(",");
             format!("{items} {} {in_row} {focus} {own} {templates}", labels.concat())

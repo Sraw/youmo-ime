@@ -68,7 +68,7 @@ class RustKeyPageTest {
         val default = DefaultList(listOf(Item("a"), Item("A")), listOf(Item("@")), Item("@"))
         val start = KeyEdit(listOf("a", "A", "@"), "@", null)
         val chosen = mapOf(SwipeWay.Up to First, SwipeWay.Down to Text("x\ty", label = "z"), SwipeWay.Left to copy)
-        val editor = RustListEditor.menu(start, default)
+        val editor = RustListEditor.menu(id, start, default)
         fun saved() = editor.save(now, "full/a", chosen, id, start, default)!!.stored
         assertEquals("@1\tfirst-up\nfull/a.down\ttext:x\\ty\nfull/a.down.label\tz\nfull/a.left\tcopy".lines().toSet(), saved().swipes.lines().toSet())
         assertEquals("the long press untouched", KeyLists.HEADER, saved().lists)
@@ -89,7 +89,7 @@ class RustKeyPageTest {
         val user = UserList(false, listOf("a", "@", "\$year"), marks = mapOf("\$year" to ItemMark.Variables))
         val stored = now.copy(lists = KeyLists.Empty.with(id, user, null).serialize())
         val start = KeyEdit(user.items, "a", user)
-        val editor = RustListEditor.menu(start, default)
+        val editor = RustListEditor.menu(id, start, default)
         fun lists() = editor.save(stored, "full/a", emptyMap(), id, start, default)!!.stored.lists
         assertEquals("as it started", stored.lists, lists())
         editor.tap(2)

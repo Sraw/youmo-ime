@@ -32,7 +32,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 **和以前不一样的地方**
 
 - **滑动、长按打出什么就是什么**：打中文时，长按选的、滑出的字母、数字、`'`、`*`、`;` 都直接上屏，不再进编码，正在打的字先上屏第一个候选（`woyou` 滑 3 是「我有3」）。分词改用分词键。长按 U 照旧进拆字，注音九键长按选的注音符号照旧是编码。
-- **九键的 1 不再打逗号**：左边那一列已经有 `，。？！`，1 键改成打它自己长按列表的前几个，默认 `：；～`。以前改过这个列表的，键上现在是你自己列表的前几个。想换回来：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去放到最前面。
+- **九键的 1 不再打逗号**：左边那一列已经有 `，。？！`，1 键改成打它自己长按弹出的前几个，从左往右和弹出时一样，默认 `：；～`。以前改过这个列表的，键上现在是你自己的前几个。想换回来：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去，挪到手指那一行的最左边。
 - **导入的布局只管键在哪、什么样、点一下打什么**：长按、滑动、双击和角标改在 **按键字符和快捷键** 里设，布局文件里写的不再起作用。已有布局里的长按、滑动升级时自动搬过来，恢复 0.8.0 的备份也一样；搬不了的升级后就没有了：没有按键名的键上写的、长按打开的命令和菜单、双击，还有 App 里没有的动作。
 - **导入的 26 键布局，分体时改成靠一边**：以前铺满宽度，现在旁边是数字区。想照旧铺满，在布局文件里写 `on-split="none"`；分成两半写 `on-split="split"`。
 - **iPhone 横过来，键盘默认变成分体**：想要原来占满的，把 **外观 → 大小与样式 → 横屏键盘样式** 选成「普通」。
@@ -289,7 +289,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 **What works differently from before**
 
 - **What a swipe or a long press shows is what it types**: while Chinese is typed, a letter, digit, `'`, `*` or `;` swiped or picked from a long press goes in as itself, no longer into the code, after the first candidate of what was being typed (`woyou`, then 3 swiped, is 我有3). Split syllables with the 分词 key. U held still opens 拆字, and symbols held on Zhuyin's nine keys are still code.
-- **The nine keys' 1 no longer types a comma**: ，。？！ are in the column on its left, so 1 types the first few of its own long press, `：；～` by default. If you changed that list before, the key now has the first few of your own. To have the old key back, tap 1 in **Key characters and shortcuts → Nine keys**, add `,` `.` `?` `!` and move them to the front.
+- **The nine keys' 1 no longer types a comma**: ，。？！ are in the column on its left, so 1 types the first few of its own long press, left to right as it pops up, `：；～` by default. If you changed that list before, the key now has the first few of your own. To have the old key back, tap 1 in **Key characters and shortcuts → Nine keys**, add `,` `.` `?` `!` and move them to the left of the row by the finger.
 - **An imported layout says only where keys are, how they look and what a tap types**: long presses, swipes, double taps and corners are set in **Key characters and shortcuts**, and those in a layout file no longer work. The long presses and swipes of layouts you have move over with the update, as they do from a 0.8.0 backup; what cannot move is gone after the update: those of a key without a name, commands and menus on a long press, double taps, and actions the app does not have.
 - **Imported 26-key layouts dock at a side when split**: they used to fill the width; now the number area is beside them. Write `on-split="none"` in the layout file to fill the width as before, or `on-split="split"` for two halves.
 - **iPhone turned on its side, the keyboard is split by default**: to fill the width as before, set **外观 → 大小与样式 → 横屏键盘样式** to 普通 (normal).

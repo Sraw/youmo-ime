@@ -255,6 +255,7 @@ impl SceneLayout {
                     let first =
                         l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
                     KeyList {
+                        centred: youmo_scene::keys::nine_one::is(&youmo_scene::keys::KeyId::of(&name)),
                         name,
                         commits: items.iter().map(|i| commit_of(&i.commit)).collect(),
                         items: items.into_iter().map(|i| i.text).collect(),
@@ -346,6 +347,9 @@ pub struct KeyList {
     /// By item, the text of variables it was filled in from, empty: none. Empty where no item has any.
     #[uniffi(default = [])]
     pub templates: Vec<String>,
+    /// Its popup is [centred](crate::touch_door::PopupKeys::centred).
+    #[uniffi(default = false)]
+    pub centred: bool,
 }
 
 /// How a list's item is typed, as Swift reads it.

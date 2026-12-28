@@ -604,9 +604,29 @@ impl ListEditor {
         self.lock().drop_on(from as usize, to as usize)
     }
 
+    /// `key_lists` ([lists]) with this long press as it is edited; as they are for a scroll list or one unchanged.
+    pub fn edited_lists(&self, lists: String) -> String {
+        let edited = |stored: KeyLists| {
+            let (id, start, default) = self.key.as_ref()?;
+            let editor = self.lock();
+            LongPress { id: id.clone(), start, editor: editor.editor(), default: default.as_ref() }.lists(stored)
+        };
+        edited(KeyLists::parse(&lists, true).unwrap_or_default()).map_or(lists, |l| l.serialize())
+    }
+
     /// How many columns the long press pops up in over [key], to size its keys by; 0 for a scroll list.
     pub fn menu_columns(&self, key: MenuOn) -> u32 {
         self.lock().menu().map_or(0, |m| m.columns(&key.into()) as u32)
+    }
+
+    /// What its keys share, and the items as the keyboard's popup shows them, both to size its keys by.
+    pub fn menu_room(&self, key: MenuOn) -> Option<i32> {
+        self.lock().menu().and_then(|m| m.room(&key.into()))
+    }
+
+    pub fn menu_shown(&self, punctuation: HashMap<String, String>) -> Vec<String> {
+        let punctuation = punctuation.into_iter().collect();
+        self.lock().menu().map(|m| m.shown(&punctuation)).unwrap_or_default()
     }
 
     /// The long press as it pops up over [key], its keys so wide; [items] after it: a list just added to or deleted from is
@@ -865,7 +885,7 @@ impl SwipeEditor {
         let default = r.default_of(&id, false);
         let off = lists.get(&id).is_some_and(|u| u.off);
         let menu = MenuEditor::new(&start, default.as_ref(), youmo_board::key_lists::MAX_ITEMS);
-        let editor = ListEditing::Menu(Box::new(menu));
+        let editor = ListEditing::Menu(Box::new(menu.centred(youmo_scene::keys::nine_one::is(&id))));
         let layout = if let Board::Own(text) = board { Some(text.to_string()) } else { None };
         Some(Arc::new(ListEditor { editor: Mutex::new(editor), key: Some((id, start, default)), off, layout }))
     }
@@ -1106,6 +1126,29 @@ mod tests {
         assert!(!again.tabs()[0].rows[0][0].marked);
     }
 
+    // 360 points at 2 px each: the room that keeps the 1 in the middle, its keys sized by what they show
+    #[test]
+    fn the_nine_keys_one_is_sized_and_drawn_as_it_is_edited() {
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
+        let frame = |left, top, right, bottom| TouchBox { left, top, right, bottom };
+        let (outer, trigger) = (frame(0.0, -400.0, 720.0, 400.0), frame(120.0, 0.0, 268.0, 100.0));
+        let on = MenuOn { outer, trigger, key_height: 80, lift: 12 };
+        let one = e.key_editor("t9/1".into()).unwrap();
+        assert_eq!((one.menu_columns(on), one.menu_room(on)), (5, Some(385)));
+        assert_eq!(e.key_editor("t9/2".into()).unwrap().menu_room(on), Some(720));
+        let chinese: HashMap<String, String> = [("^".to_string(), "……".to_string())].into();
+        assert!(one.menu_shown(chinese.clone()).contains(&"……".to_string()));
+        let face = |lists: String| {
+            crate::boards_door::nine_one(chinese.clone(), lists, String::new(), false, String::new()).concat()
+        };
+        assert_eq!((one.edited_lists(String::new()), face(String::new()).as_str()), (String::new(), ":;~……"));
+        one.menu_place(on, 77);
+        one.tap(one.items().iter().position(|i| i.text == ":").unwrap() as u32);
+        one.delete();
+        one.menu_place(on, 77);
+        assert_eq!(face(one.edited_lists(String::new())), ";~…….");
+    }
+
     // a drag off the letters' row springs back; one within it exchanges the two
     #[test]
     fn a_long_press_is_edited_where_it_pops_up() {
@@ -1125,7 +1168,7 @@ mod tests {
         assert_eq!((grid.item_rows[k as usize], grid.item_places[k as usize]), (2, 7));
         assert!(!ed.drop_on(k, at("#")));
         assert!(!ed.can_step(k, Way4::Right) && ed.can_step(k, Way4::Left));
-        assert!(!ed.can_step(five, Way4::Left), "the first stays under the finger");
+        assert!(ed.can_step(five, Way4::Left), "the first as any other");
         assert!(ed.drop_on(k, five));
         assert!(ed.items()[at("k") as usize].first);
         let grid = ed.menu_place(on, 90).unwrap();

@@ -64,8 +64,8 @@ mod tests {
 
     #[test]
     fn the_rest_of_the_long_press_then_the_columns_marks() {
-        assert_eq!(after("：", "", true).shown().join(" "), "； ～ …… \\ \" @ - 。 ， ？ ！");
-        assert_eq!(after(":", "", false).shown().join(" "), "; ~ ^ \\ \" @ - . , ? !");
+        assert_eq!(after("：", "", true).shown().join(" "), "； ～ …… 。 @ \\ \" - ， ？ ！");
+        assert_eq!(after(":", "", false).shown().join(" "), "; ~ ^ . @ \\ \" - , ? !");
         // neither the 1, a key pressed nor a text of variables; a text of any length
         let own = "@3\nt9/1\tset\t*\t|~\t|1\t|（）\t|谢谢你\t|!\tk|a\tv|$year";
         assert_eq!(after("～", own, true).shown().join(" "), "（） 谢谢你 ！ ， 。 ？");

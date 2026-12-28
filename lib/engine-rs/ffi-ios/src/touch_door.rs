@@ -615,7 +615,8 @@ pub struct PopupKeys {
 
 #[uniffi::export]
 impl PopupKeys {
-    /// Of a [KeyList](crate::scene::KeyList) over the key [trigger], within [outer].
+    /// Of a [KeyList](crate::scene::KeyList) over the key [trigger], within [outer]; [centred]: the same keys left to
+    /// right on every screen.
     #[uniffi::constructor]
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -627,16 +628,22 @@ impl PopupKeys {
         lift: i32,
         outer: TouchBox,
         trigger: TouchBox,
+        centred: bool,
     ) -> Arc<Self> {
         let at = |n: i32| usize::try_from(n).unwrap_or_default();
         let list = Listed { count: count as usize, row: at(row), first, focus: at(focus) };
         let trigger = trigger.into();
-        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger);
+        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger).centred(centred);
         Arc::new(PopupKeys { inner, trigger })
     }
 
     pub fn columns(&self) -> i32 {
         calm(|| 1, || self.inner.columns() as i32)
+    }
+
+    /// What its keys share, for [scene_popup_keys](crate::scene::scene_popup_keys); none where [outer] is empty.
+    pub fn room(&self) -> Option<f64> {
+        calm(|| None, || self.inner.room().map(f64::from))
     }
 
     pub fn open(&self, key_width: f64) -> Arc<PopupOpen> {

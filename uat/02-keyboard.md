@@ -623,29 +623,29 @@
 - **预期**：
   1. 弹窗是 `1 ： ； ～ …… 、 “ @ - 。`，上屏 `。`（按中英文标点转换）。
   2. 第 1 个候选上屏，后面跟着 `1`。
-  3. 弹窗是同一组的英文形式 `1 : ; ~ ^ \ " @ - .`，上屏 `.`。
+  3. 弹窗是同一组的英文形式 `1 ~ ; ^ : \ " @ - .`，上屏 `.`。
   4. 英文九键的 1 也只剩 `1 . @`（行里的 `1` 还在）。
   5. （1 的列表恢复默认后）中文标点下键面 `：；～`，依次打出 `：` `；` `～` `：` `；`；中文标点关和英文下键面 `:;~^`，依次是 `:` `;` `~` `^` `:`（英文不再有 `'` `-`，它们在长按里）。
 - **JVM**：app `KeysEverywhereUatTest.nineKeysOneThroughThePunctuationEverywhereAndSharedOnceEdited`、`.nineKeysOnesTapCyclesThePunctuationAsItMapsInBothLanguages`。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneByTheMarksInBothLanguages`（第 1–3 步的弹窗，上滑的首选和 `1`）。改 1 的符号、连按那两步没有测试，手工看。
 
-### KB-497 [P0] 九键 1 显示并打出自己长按列表的前几个；没有标点列的地方还是 ，。？！
+### KB-497 [P0] 九键 1 显示并打出自己长按弹出从左往右的前几个；没有标点列的地方还是 ，。？！
 - **前提**：B0，拼音和英文的键盘都选九键；九键 1 的长按没改过；中文标点开。
 - **操作**：
   1. 拼音九键不打字，看 1 键，点一下；点 6，看 1 键；切到英文九键看 1 键。
-  2. 在 **按键 → 按键字符和快捷键 → 九键** 里点 1，把列表改成 `~ @ \ 1`，回测试页看 1 键（键角有上滑、左右滑的图标时也看得清），点一下；切英文九键再看、再点。
-  3. 把列表改成 `, . ? ! 1`，看 1 键，点一下。
+  2. 在 **按键 → 按键字符和快捷键 → 九键** 里点 1，全部删光再添加 `~ @ \ 1`，看弹出的样子（从左往右 `1 ～ @ 、`）和图里 1 键上的字，回测试页看 1 键（键角有上滑、左右滑的图标时也看得清），点一下；切英文九键再看、再点。
+  3. 把弹出的样子排成从左往右 `, . ? ! 1`（按住拖），看 1 键，点一下。
   4. 恢复此键默认；点网址框，用英文九键看 1 键；回普通框。
   5. 在 **滑动列** 的「九键」里删掉 `?`，看 1 键；恢复默认再看。
 - **预期**：
   1. 键上是 `：；～`，点出 `：`；打字时是 `分词`；英文是 `:;~^`。读屏念的是键上的字。
-  2. 键上是 `～@、`，点出 `～`；英文是 `~@\`，点出 `~`。
+  2. 图里的 1 键跟着变；键上和弹出从左往右的顺序一样（`1` 不算），是 `～@、`，点出 `～`；英文是 `~@\`，点出 `~`。
   3. 键上是 `，。？！`，点出 `，`。
   4. 网址框里是 `,.?!`（左列是 `/ . .com :`），点出 `,`；回普通框是 `：；～`。
   5. 删掉后键上立刻是 `，。？！`，恢复后立刻回到 `：；～`。
-- **JVM**：app `KeysEverywhereUatTest.nineKeysOneShowsAndTypesTheFirstOfTheUsersListAndTheOldFourWithNoColumnOfThem`；规则本身在 board `keys_everywhere.rs`、scene `nine_one.rs`（装不下、命令、长文字、主题藏字、布局没有标点列）。
+- **JVM**：app `KeysEverywhereUatTest.nineKeysOneShowsAndTypesTheFirstOfTheUsersListAndTheOldFourWithNoColumnOfThem`；第 2、3 步在编辑器里做一遍是 `MenuStageTest.theNineKeysOneReadsAsItsListIsEdited`；规则本身在 board `keys_everywhere.rs`（`one_shows_its_popup_left_to_right_on_every_screen`：320–430 宽的手机、横屏、单手、悬浮、左右分开，键上都和弹出的一样）、scene `nine_one.rs`（装不下、命令、长文字、主题藏字、布局没有标点列）。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneShowsAndTypesTheFirstOfItsLongPress`、`.theNinesOneKeepsTheFourInAnAddress`。
-- **iOS**：KeysUatHarnessTests.testTheNineKeysOneShowsTheUsersList。
+- **iOS**：KeysUatHarnessTests.testTheNineKeysOneShowsTheUsersList、MenuStageTests.testTheNineKeysOneReadsAsItsListIsEdited（编辑器里 1 键跟着变）。
 
 ### KB-498 [P0] 九键 1 打出标点后，其余的在候选栏里换
 - **前提**：B0，拼音键盘选九键；九键 1 的长按没改过；中文标点开。
@@ -1653,18 +1653,18 @@
 - **前提**：B0，拼音全键盘。
 - **操作**：
   1. 按住 `q`，不动，松手；
-  2. 按住 `q`，往上滑到弹出的 `1` 上，再滑到铅笔那一条，再滑回来一点，松手；
+  2. 按住 `q`，往上滑半个键高，再滑到铅笔亮起来，再滑回来一点，松手；
   3. 打 `ni`，按住 `q`，往上滑到铅笔，松手；看完按返回回到输入框；
   4. 按住最上一行的 `p`、`a`，再换九键按住 `2`；按住回车、按住空格；
   5. 单手、悬浮、分体、横屏各按住一个键；键盘在很矮的窗口里时按住最上一行的键。
 - **预期**：
   1. 弹出的字上面有半行高的一条，中间一支铅笔；打出 `1`；
-  2. 手指滑过最上面一行字的一半高（不用滑到铅笔上，那样手指会盖住它）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
+  2. 手指从 `q` 往上滑换一行字的一倍半远（不用滑到铅笔上）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
   3. 打开 App 的 **按键字符和快捷键**，`q` 的编辑框已经开着；`q` 没有打出来，`ni` 和从键盘打开别的设置页时一样；
   4. `p`、`a`、`2` 都有；回车和空格的菜单没有；
   5. 都有，不超出键盘能画的地方；上面放不下时没有铅笔，字还是原来的位置。
 - **JVM**：KeyListPencilTest.aKeyOverTheListOpensItsEditor、letGoWhereItOpenedTheFirstIsTyped、whatHasNoListOfItsOwnHasNoPencil；PopupOverridesFragmentTest.thePencilsKeyIsOpenOnce
-- **Rust**：`popup_open.rs` 的 `the_pencil_is_a_key_over_the_top_row_wherever_across`、`over_two_rows_neither_drawn_picks_the_pencil`；`edited_from_the_keyboard.rs`
+- **Rust**：`popup_open.rs` 的 `the_pencil_is_a_row_and_a_half_over_the_top_one_wherever_across`、`over_two_rows_the_second_comes_before_the_pencil`；`edited_from_the_keyboard.rs`
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeysHarness.thePencilOverAListOpensItsEditor。
 
 ### KB-551 [P1] 长按弹出后往下滑出这个键：不选但还开着，滑回来接着选

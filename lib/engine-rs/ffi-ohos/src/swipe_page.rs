@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use youmo_board::glide::Ways;
-use youmo_board::key_lists::{self, ItemMark};
+use youmo_board::key_lists::{self, ItemMark, KeyLists};
 use youmo_board::key_resolver::{BesideOne, KeyEdit, KeyResolver, KeyState};
 use youmo_board::key_slots::now_of;
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
@@ -20,7 +20,7 @@ use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::json::env_json::AT;
 use youmo_scene::keys::default_marks;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
-use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
+use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults, nine_one};
 use youmo_scene::rules::key_marks::{self, At, settled};
 use youmo_scene::wire::{LayoutText, layout_nodes, with_layout};
 
@@ -348,6 +348,13 @@ struct Editing {
     scroll: Option<String>,
 }
 
+impl Editing {
+    fn long_press(&self) -> Option<LongPress<'_>> {
+        let (id, start, default) = self.key.as_ref()?;
+        Some(LongPress { id: id.clone(), start, editor: self.editor.editor(), default: default.as_ref() })
+    }
+}
+
 /// [SwipeStored]'s left and right, as given.
 #[derive(Clone, Debug, Default)]
 struct Sides {
@@ -405,20 +412,32 @@ impl SwipeDoor {
     fn resolver(&self, board: &str) -> Option<KeyResolver> {
         // the editor shows a variable's text, never its value
         let clock = || Now { year: 1970, month: 1, day: 1, weekday: 4, hour: 0, minute: 0, second: 0 };
-        self.resolver_at(board, Box::new(clock), self.page.slots())
+        self.resolver_at(board, Box::new(clock), self.page.slots(), self.page.lists())
     }
 
-    fn resolver_at(&self, board: &str, clock: Box<dyn Fn() -> Now + Send>, slots: SwipeSlots) -> Option<KeyResolver> {
+    fn resolver_at(
+        &self,
+        board: &str,
+        clock: Box<dyn Fn() -> Now + Send>,
+        slots: SwipeSlots,
+        lists: KeyLists,
+    ) -> Option<KeyResolver> {
         let (variant, nodes) = layout_nodes(self.layouts.get(board)?)?;
         let variant = youmo_scene::keys::KeyboardVariant { semicolon: true, ..variant };
-        Some(KeyResolver::new(variant, self.page.lists(), slots, nodes, clock))
+        Some(KeyResolver::new(variant, lists, slots, nodes, clock))
     }
 
     /// The env's `marks` for `board`'s scene, its keys' corners as the page's lists and swipes make them (KeyCaps.onBoard):
     /// the ways as switched on and placed, a mark as
     /// `punctuation` has it typed (none in English), a variable as at `clock` (yyyyMMddHHmmss, local); None where it does not read.
     pub fn marks(&self, board: &str, clock: i64, punctuation: HashMap<String, String>) -> Option<String> {
-        self.marks_of(board, clock, punctuation, self.page.slots())
+        self.marks_of(board, clock, punctuation, self.page.slots(), self.page.lists())
+    }
+
+    /// [Self::marks] with the long press being edited as it is now.
+    pub fn marks_editing(&self, board: &str, clock: i64, punctuation: HashMap<String, String>) -> Option<String> {
+        let lists = self.editing.as_ref().and_then(|e| e.long_press()?.lists(self.page.lists()));
+        self.marks_of(board, clock, punctuation, self.page.slots(), lists.unwrap_or_else(|| self.page.lists()))
     }
 
     /// [Self::marks] with `slot_key`'s ways as the key dialog holds them, not yet saved (PopupOverridesFragment.notes'
@@ -435,7 +454,7 @@ impl SwipeDoor {
         let mut slots = self.page.slots();
         slots.set(slot_key, true, up.slot()?);
         slots.set(slot_key, false, down.slot()?);
-        self.marks_of(board, clock, punctuation, slots)
+        self.marks_of(board, clock, punctuation, slots, self.page.lists())
     }
 
     /// Whether the key's up or down is the user's, not the preset's: what is told of how it is drawn is of those alone.
@@ -458,8 +477,9 @@ impl SwipeDoor {
         clock: i64,
         punctuation: HashMap<String, String>,
         slots: SwipeSlots,
+        lists: KeyLists,
     ) -> Option<String> {
-        let mut r = self.resolver_at(board, Box::new(move || now_of(clock)), slots)?;
+        let mut r = self.resolver_at(board, Box::new(move || now_of(clock)), slots, lists)?;
         let s = self.page.stored();
         let sides = &self.sides;
         let state = KeyState {
@@ -608,8 +628,8 @@ impl SwipeDoor {
                 let start = r.edit(id);
                 off = start.user.as_ref().is_some_and(|u| u.off);
                 let default = r.default_of(id, false);
-                let editor =
-                    ListEditing::Menu(Box::new(MenuEditor::new(&start, default.as_ref(), key_lists::MAX_ITEMS)));
+                let menu = MenuEditor::new(&start, default.as_ref(), key_lists::MAX_ITEMS).centred(nine_one::is(id));
+                let editor = ListEditing::Menu(Box::new(menu));
                 self.editing = Some(Editing { editor, key: Some((id.clone(), start, default)), scroll: None });
                 list = "edit";
             }
@@ -699,6 +719,18 @@ impl SwipeDoor {
         self.editor().and_then(ListEditing::menu).map_or(0, |m| m.columns(key) as u32)
     }
 
+    /// What its keys share, and the items as the keyboard sizes its keys by them: 1's as shown, any other's as stored.
+    pub fn menu_room(&mut self, key: &MenuKey) -> Option<i32> {
+        self.editor()?.menu()?.room(key)
+    }
+
+    pub fn menu_shown(&mut self, punctuation: HashMap<String, String>) -> Vec<String> {
+        let one = |e: &Editing| matches!(&e.key, Some((id, ..)) if nine_one::is(id));
+        let one = self.editing.as_ref().is_some_and(one);
+        let punctuation = punctuation.into_iter().filter(|_| one).collect();
+        self.editor().and_then(ListEditing::menu).map(|m| m.shown(&punctuation)).unwrap_or_default()
+    }
+
     /// The long press being edited as it pops up over `key`, its keys so wide; [editor_state] after it: a list just added
     /// to or deleted from is put in the order that keeps what was seen.
     pub fn menu_place(&mut self, key: MenuKey, key_width: i32) -> Option<SwipeMenuGrid> {
@@ -758,14 +790,7 @@ impl SwipeDoor {
         let side = |s: Option<&SwipeSlotData>| s.map(|d| d.slot().ok_or(())).transpose();
         let (Ok(left), Ok(right)) = (side(left), side(right)) else { return false };
         let editing = self.editing.take();
-        let long_press = editing.as_ref().and_then(|e| {
-            e.key.as_ref().map(|(id, start, default)| LongPress {
-                id: id.clone(),
-                start,
-                editor: e.editor.editor(),
-                default: default.as_ref(),
-            })
-        });
+        let long_press = editing.as_ref().and_then(Editing::long_press);
         let ways = [(Way::Up, Some(up)), (Way::Down, Some(down)), (Way::Left, left), (Way::Right, right)];
         let saved =
             self.page.save_key(slot_key, ways.into_iter().filter_map(|(w, s)| Some((w, s?))).collect(), long_press);

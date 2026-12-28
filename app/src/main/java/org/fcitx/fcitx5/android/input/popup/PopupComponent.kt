@@ -349,6 +349,7 @@ class PopupComponent :
         var focus = -1
         var actions: List<KeyAction>? = null
         var pencil: KeyAction? = null
+        var centred = false
         var texts = emptyList<LiveText?>()
         when (keyboard) {
             // a key of no name (a theme's): its character's built-in list, no setting reaches it
@@ -376,6 +377,7 @@ class PopupComponent :
                 inRow = keyboard.inRow
                 focus = keyboard.focus
                 pencil = keyboard.pencil
+                centred = keyboard.centred
                 actions = keyboard.actions
             }
             // made as it opens (BaseKeyboard.onPopupAction): none here is no list now
@@ -399,6 +401,7 @@ class PopupComponent :
             actions,
             opensOn = focus,
             pencil = pencil,
+            centred = centred,
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             scenes = scenes,
             live = texts,

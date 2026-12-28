@@ -1737,7 +1737,7 @@ class PopupOverridesFragmentTest {
             val d = dialogOf(key.label)
             val texts = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
             val resolver = KeyCaps.resolver(st.activity, KeyCaps.defaultBoard(key.name))!!
-            val opens = resolver.edit(KeyId.of(key.name)).let { RustListEditor.menu(it, resolver.defaultOf(KeyId.of(key.name))).under!! }
+            val opens = resolver.edit(KeyId.of(key.name)).let { RustListEditor.menu(KeyId.of(key.name), it, resolver.defaultOf(KeyId.of(key.name))).under!! }
             assertTrue(opens in items)
             // no room for the count on this screen: the card says what its line says
             assertEquals(texts.toString(), 2, texts.count { it == st.s(R.string.long_press_no_first, opens) })
@@ -1769,18 +1769,35 @@ class PopupOverridesFragmentTest {
             open(R.string.shortcut_page_nine)
             val items = own("t9/2")
             dialogOf("2").apply {
-                tapItem("2")
+                // the first is selected as it opens
                 button(R.string.delete)
                 tapItem("a")
-                button(R.string.long_press_move_right)
+                button(R.string.long_press_move_left)
                 ok()
             }
             val want = own("t9/2")
             assertEquals((items - "2").toSet(), want.toSet())
             assertEquals(UserList(off = false, items = want, first = First.Default), stored("t9/2"))
             assertEquals("A", firstOf("t9/2"))
-            // over the first, under the finger: B on its other side and it change places
-            dialogOf("2").apply { assertEquals(listOf("c", "B", "A", "a", "C", "b"), characters().takeLast(6)) }
+            dialogOf("2").apply { assertEquals(listOf("a", "c", "A", "B", "C", "b"), characters().takeLast(6)) }
+        }
+
+        @Test
+        fun theFirstTooIsMovedAndEveryItemDeleted() {
+            open(R.string.shortcut_page_nine)
+            val items = own("t9/2")
+            dialogOf("2").apply {
+                assertTrue(enabled(R.string.long_press_move_left).isEnabled)
+                button(R.string.long_press_move_left)
+                ok()
+            }
+            assertTrue("${firstOf("t9/2")}", firstOf("t9/2") != "2" && own("t9/2").toSet() == items.toSet())
+            dialogOf("2").apply {
+                repeat(items.size) { button(R.string.delete) }
+                assertFalse(enabled(R.string.delete).isEnabled)
+                ok()
+            }
+            assertEquals(UserList.Off, stored("t9/2"))
         }
 
         @Test

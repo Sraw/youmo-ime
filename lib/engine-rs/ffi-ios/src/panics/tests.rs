@@ -291,7 +291,11 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         let letters = letters.clone();
         Box::new(move || f(&letters)) as Box<dyn Fn()>
     };
-    let keys = PopupKeys::new(3, 1, 0, 0, 9, 0, frame(), frame());
+    let keys = PopupKeys::new(3, 1, 0, 0, 9, 0, frame(), frame(), false);
+    let pk = move |f: fn(&PopupKeys)| {
+        let keys = keys.clone();
+        Box::new(move || f(&keys)) as Box<dyn Fn()>
+    };
     // no book is there: read as empty
     let strip = AddressStrip::new("/nowhere/addresses".into());
     let a = move |f: fn(&AddressStrip)| {
@@ -380,7 +384,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
                 assert!(menu.methods.is_empty() && menu.start == 0 && menu.current.is_none());
             }),
         ),
-        ("PopupKeys::columns", Box::new(move || assert_eq!(keys.columns(), 1))),
+        ("PopupKeys::columns", pk(|k| assert_eq!(k.columns(), 1))),
+        ("PopupKeys::room", pk(|k| assert_eq!(k.room(), None))),
         ("PopupOpen::left", p(|p| assert_eq!(p.left(), 0))),
         ("PopupOpen::top", p(|p| assert_eq!(p.top(), 0))),
         ("PopupOpen::rows", p(|p| assert!(p.rows().is_empty()))),

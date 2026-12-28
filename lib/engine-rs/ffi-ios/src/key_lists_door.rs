@@ -28,12 +28,12 @@ impl SceneLayout {
             youmo_board::key_slots::listed(&self.0, &lists, caps, &punctuation, clock)
                 .into_iter()
                 .map(|(name, key)| {
-                    let (items, row, focus, templates) = match &key.popup {
-                        Some(KeyPopup::Items { items, in_row, focus, templates, .. }) => {
+                    let (items, row, focus, templates, centred) = match &key.popup {
+                        Some(KeyPopup::Items { items, in_row, focus, templates, centred, .. }) => {
                             let templates = templates.iter().map(|t| t.clone().unwrap_or_default()).collect();
-                            (items.clone(), (*in_row).max(0), *focus as i32, templates)
+                            (items.clone(), (*in_row).max(0), *focus as i32, templates, *centred)
                         }
-                        _ => (Vec::new(), 0, 0, Vec::new()),
+                        _ => (Vec::new(), 0, 0, Vec::new(), false),
                     };
                     let first =
                         key.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
@@ -45,6 +45,7 @@ impl SceneLayout {
                         first,
                         focus,
                         templates,
+                        centred,
                     }
                 })
                 .collect()

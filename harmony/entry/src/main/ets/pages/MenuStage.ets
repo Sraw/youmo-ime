@@ -29,6 +29,9 @@ export struct MenuStage {
   @Param @Require theme: SceneTheme;
   @Param @Require board: CapBoard;
   @Param @Require cap: KeyNode;
+  @Param @Require punctuation: Record<string, string>;
+  /** Its board with the long press as it is edited; undefined where it does not build. */
+  @Param @Require edited: () => CapBoard | undefined;
   @Param @Require icons: Map<string, IconData>;
   @Param @Require editor: SwipeEditorState;
   @Param dark: boolean = false;
@@ -38,6 +41,8 @@ export struct MenuStage {
   @Local crop: MenuCrop = new MenuCrop();
   @Local boxes: StageBox[] = [];
   @Local order: number[] = [];
+  private now: CapBoard | undefined = undefined;
+  private items: string = '';
   private grid: SwipeMenuGrid | undefined = undefined;
   private keyWidth: number = 1;
   private popup: Scene | undefined = undefined;
@@ -93,7 +98,8 @@ export struct MenuStage {
     const env = this.board.env;
     const texts = (): string[] => (this.door.editorState() ?? this.editor).items.map((i: SwipeItem) => i.text);
     const columns = this.door.menuColumns(outer, trigger, keyHeight, lift);
-    const sizes = this.ask(() => scenePopupKeys(this.theme, env, this.measurer, texts(), columns, this.board.width,
+    const room = this.door.menuRoom(outer, trigger, keyHeight, lift) ?? this.board.width;
+    const sizes = this.ask(() => scenePopupKeys(this.theme, env, this.measurer, this.door.menuShown(this.punctuation), columns, room,
       this.px(KEY_MIN_WIDTH_DP), keyHeight))?.numbers ?? [];
     this.keyWidth = Math.max(1, Math.trunc(sizes[0] ?? this.px(KEY_MIN_WIDTH_DP)));
     const grid = this.door.menuPlace(outer, trigger, keyHeight, lift, this.keyWidth) ?? undefined;
@@ -102,11 +108,22 @@ export struct MenuStage {
     const now = this.door.editorState() ?? this.editor;
     this.popup = grid === undefined || sizes.length < 3 || items.length === 0 ? undefined : this.ask(() => scenePopup(this.theme, env, this.measurer, items,
       grid.rows, this.keyWidth, sizes[1], sizes[2], now.under))?.scene;
+    this.redrawn(now);
     this.cropped();
     // what can be done with a list just added to is known once it is placed
     if (items.some((t: string, i: number) => t !== this.editor.items[i]?.text) || now.canLeft !== this.editor.canLeft ||
       now.canRight !== this.editor.canRight) {
       this.onChanged();
+    }
+  }
+
+  // the key under it as the list now makes it: after the placing, which may put the list in another order
+  private redrawn(now: SwipeEditorState): void {
+    const items = JSON.stringify([now.first, now.items]);
+    if (items !== this.items) {
+      this.items = items;
+      const board = this.edited();
+      this.now = board !== undefined && board.all.length > 0 ? board : undefined;
     }
   }
 
@@ -139,11 +156,12 @@ export struct MenuStage {
       painter.width = this.board.width;
       painter.height = this.board.height;
       painter.pictureHeight = this.board.height;
-      painter.drawAll(this.board.base);
-      this.board.all.forEach((k: KeyNode) => painter.drawAll(k.ops(false)));
+      const board = this.now ?? this.board;
+      painter.drawAll(board.base);
+      board.all.forEach((k: KeyNode) => painter.drawAll(k.ops(false)));
       c.fillStyle = this.dark ? PALE_DARK : PALE_LIGHT;
       c.fillRect(crop.left, crop.top, this.w / crop.scale, this.h / crop.scale);
-      painter.drawAll(this.cap.ops(true));
+      painter.drawAll((board.keys.get(this.cap.shortcut ?? '') ?? this.cap).ops(true));
       const g = this.grid;
       const p = this.popup;
       if (g !== undefined && p !== undefined) {
@@ -184,7 +202,7 @@ export struct MenuStage {
     c.font = `${Math.round(8 * density * this.crop.scale)}px sans-serif`;
     c.textAlign = 'center';
     c.fillStyle = css((i === this.editor.under ? colors['genericActiveForeground'] : colors['popupText']) ?? 0);
-    c.fillText(words, (box.left + box.right) / 2, box.bottom - density, box.right - box.left);
+    c.fillText(words, (box.left + box.right) / 2, box.bottom - 3 * density * this.crop.scale, box.right - box.left);
   }
 
   private ringed(b: StageBox, x: number, y: number, density: number): void {

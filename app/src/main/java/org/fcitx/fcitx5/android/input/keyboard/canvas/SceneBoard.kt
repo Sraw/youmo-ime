@@ -246,12 +246,14 @@ class SceneBoard(
             nineLetters: Map<Char, String>? = null,
             slots: SwipeSlots = SwipeSlotsCache.current,
             split: Boolean = false,
+            lists: KeyLists = KeyListsCache.user.current,
         ): RustKeyResolver =
-            resolver(layout, KeyboardVariants.of(layout.form, im, EngineState.shuangpinScheme, nineLetters, split), slots)
+            resolver(layout, KeyboardVariants.of(layout.form, im, EngineState.shuangpinScheme, nineLetters, split), slots, lists)
 
         @MainThread
-        fun resolver(layout: SceneLayout, variant: KeyboardVariant, slots: SwipeSlots = SwipeSlotsCache.current): RustKeyResolver {
-            val lists = KeyListsCache.user.current
+        fun resolver(
+            layout: SceneLayout, variant: KeyboardVariant, slots: SwipeSlots = SwipeSlotsCache.current, lists: KeyLists = KeyListsCache.user.current,
+        ): RustKeyResolver {
             val of = ResolverFor(layout, variant, KeyListsCache.user.version, lists, slots)
             return resolvers.getOrPut(of) {
                 RustKeyResolver(of.variant, of.lists, of.slots, layout.nodes, KeyClock)
