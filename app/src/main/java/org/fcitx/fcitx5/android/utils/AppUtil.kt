@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
+import org.fcitx.fcitx5.android.ui.main.ClipFolderActivity
 import org.fcitx.fcitx5.android.ui.main.ClipboardEditActivity
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -107,6 +108,16 @@ object AppUtil {
         context.startActivity<ClipboardEditActivity> {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(ClipboardEditActivity.ENTRY_ID, id)
+        }
+    }
+
+    /** To name a folder of 收藏: a new one, the entry [keep] or the favourite [move] to go in it, or [rename] anew. */
+    fun launchClipFolder(context: Context, keep: Int? = null, move: Int? = null, rename: String? = null) = KeyboardPages.open {
+        context.startActivity<ClipFolderActivity> {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            keep?.let { putExtra(ClipFolderActivity.KEEP, it) }
+            move?.let { putExtra(ClipFolderActivity.MOVE, it) }
+            rename?.let { putExtra(ClipFolderActivity.RENAME, it) }
         }
     }
 

@@ -5,18 +5,21 @@
 import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, ClipHit, clipKindKept, ClipKinds, clipOpensFavorites, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
+  clearUrls, Clip, clipActions, ClipCard, ClipChip, clipChips, ClipChosen, clipChosenKept, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, clipFolderMenu, ClipHit, ClipKinds, clipOpensFavorites, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipTarget, clipTargets, ClipUndo,
   EmojiQuery, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
 import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
-import { CLIP_KINDS, CLIP_LINES, ClipKindName, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, recentEmpty, UNFAVORITED } from '../common/QuickPhrases';
+import {
+  chipName, CLIP_LINES, FAVORITED, FAVORITES_EMPTY, FOLDER_GONE, FOLDER_LINES, FOLDER_NOT_BACK, folderDeleted, MAX_CONTENT, putSaid, recentEmpty, targetName, UNFAVORITED
+} from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
 import { CANDIDATES, CandidateState, cornersOf, holdMs } from './CandidateBar';
 import { clipsDeleted } from './ClipWatch';
 import { css } from './scene/ScenePainter';
+import { TouchGuide } from './Speech';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { Clock, KeyFingers } from './Touches';
@@ -32,6 +35,9 @@ const HIT_BEFORE = 8;
 const HIT_CHARS = 40;
 const PIECE_FONT = 16;
 const PIECE_LEAST = 40;
+// the filter's ＋, its padding in it, and the widest a folder's name is
+const PLUS_WIDTH = 52;
+const NAME_WIDTH = 120;
 const LETTERS: string[] = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
 function colorOf(colors: Record<string, number>, name: string): string {
@@ -47,7 +53,23 @@ interface SplitNext {
 interface ClipMenu {
   id: number;
   favorite?: number | null;
+  // its favourite's, '' for none
+  folder?: string;
   actions: string[];
+}
+
+// 收藏到…'s and 移到分类's ([kept]: a favourite) lines for the clip
+interface ClipInto {
+  id: number;
+  kept: boolean;
+  targets: ClipTarget[];
+}
+
+export interface MenuLine {
+  id: string;
+  text: string;
+  on: boolean;
+  run: () => void;
 }
 
 /** The keys' own touch rules (KeyboardActs), which the search's ⌫ runs by. */
@@ -65,18 +87,26 @@ class ClipboardState {
   // what was copied in this process, and how much of it as the panel was last left
   copies: number = 0;
   private copiesAtLeave: number = 0;
-  // those shown: the page's, or of the kind chosen alone
+  // those shown: the page's, or of the folder or kind chosen alone
   @Trace list: ClipCard[] = [];
   @Trace page: ClipCard[] = [];
   // the filter's bits, 0 全部
   @Trace chosen: number = 0;
   @Trace offered: number = 0;
+  // 收藏's, and the one chosen, '' for none
+  @Trace folders: string[] = [];
+  @Trace folder: string = '';
+  // the filter's; the kinds are the page's before till this one's are told
+  @Trace row: ClipChip[] = [];
   // undefined till the page just turned to is told, its row then the page's before
   private told: ClipKinds | undefined = undefined;
   private tellings: number = 0;
   // its file did not read: not the same as none
   @Trace unread: boolean = false;
   @Trace menu: ClipMenu | undefined = undefined;
+  @Trace into: ClipInto | undefined = undefined;
+  // the folder held, for its menu
+  @Trace held: string | undefined = undefined;
   @Trace asking: boolean = false;
   @Trace searching: boolean = false;
   @Trace typed: string = '';
@@ -132,12 +162,19 @@ class ClipboardState {
   load(): void {
     this.unread = true;
     this.with((clips: Clips) => {
-      this.page = clips.list(this.favorites);
+      const page = clips.page(this.favorites);
+      this.page = page.cards;
+      this.folders = page.folders;
       this.unread = false;
     });
     if (this.unread) {
       this.page = [];
+      this.folders = [];
     }
+    if (this.folder.length > 0) {
+      this.keepChosen(0);
+    }
+    this.fillRow();
     this.filter();
     // told as the search goes: it reads the clips too
     if (this.search === undefined) {
@@ -145,7 +182,26 @@ class ClipboardState {
     }
   }
 
+  // a plain array: the library reads no observed one
+  private names(): string[] {
+    return Array.from(this.folders);
+  }
+
+  private keepChosen(offered: number): void {
+    const kept: ClipChosen = clipChosenKept({ folder: this.folder, kind: this.chosen }, this.names(), offered);
+    this.folder = kept.folder;
+    this.chosen = kept.kind;
+  }
+
+  private fillRow(): void {
+    this.row = clipChips(this.favorites, this.names(), this.page.length === 0 ? 0 : this.offered);
+  }
+
   private filter(): void {
+    if (this.folder.length > 0) {
+      this.list = this.page.filter((c: ClipCard) => c.folder === this.folder);
+      return;
+    }
     const told = this.told;
     if (this.chosen === 0 || told === undefined) {
       this.list = this.page;
@@ -169,20 +225,100 @@ class ClipboardState {
     if (n === this.tellings) {
       this.told = told;
       this.offered = told.offered;
-      this.chosen = clipKindKept(this.chosen, told.offered);
+      this.keepChosen(told.offered);
+      this.fillRow();
       this.filter();
     }
   }
 
-  choose(kind: number): void {
-    this.menu = undefined;
+  choose(kind: number, folder: string = ''): void {
+    this.dropMenu();
     this.chosen = kind;
+    this.folder = folder;
     this.filter();
+  }
+
+  /** The menu open, of whichever kind, closed with nothing done. */
+  dropMenu(): void {
+    this.menu = undefined;
+    this.into = undefined;
+    this.held = undefined;
+  }
+
+  menuOpen(): boolean {
+    return this.menu !== undefined || this.into !== undefined || this.held !== undefined;
+  }
+
+  menuLines(): MenuLine[] {
+    const held = this.held;
+    if (held !== undefined) {
+      return clipFolderMenu(this.names(), held).map((a: string): MenuLine => {
+        return { id: `clip-folder-act-${a}`, text: FOLDER_LINES[a], on: false, run: () => this.actFolder(a, held) };
+      });
+    }
+    const into = this.into;
+    if (into !== undefined) {
+      return into.targets.map((t: ClipTarget, i: number): MenuLine => {
+        return { id: `clip-into-${i}`, text: targetName(t), on: t.on, run: () => this.putInto(t, into) };
+      });
+    }
+    const menu = this.menu;
+    return menu === undefined ? [] : menu.actions.filter((a: string) => CLIP_LINES[a] !== undefined).map((a: string): MenuLine => {
+      return { id: `clip-act-${a}`, text: CLIP_LINES[a], on: false, run: () => this.act(a, menu) };
+    });
+  }
+
+  private actFolder(name: string, folder: string): void {
+    this.dropMenu();
+    if (name === 'Rename') {
+      Typing.openClipFolder(folder);
+      return;
+    }
+    this.with((clips: Clips) => {
+      if (name !== 'Delete') {
+        // at the end already it only stays
+        if (!clips.moveFolder(folder, name === 'Left' ? -1 : 1) && !clips.folders().includes(folder)) {
+          Typing.tell(FOLDER_GONE);
+        }
+        return;
+      }
+      const undo = clips.deleteFolder(folder);
+      if (undo === null) {
+        Typing.tell(FOLDER_GONE);
+        return;
+      }
+      Typing.tell(folderDeleted(folder), () => {
+        this.with((clips: Clips) => {
+          if (!clips.undoFolder(undo)) {
+            Typing.tell(FOLDER_NOT_BACK);
+          }
+        });
+        this.reload();
+      });
+    });
+    this.reload();
+  }
+
+  private putInto(target: ClipTarget, into: ClipInto): void {
+    this.dropMenu();
+    if (target.what === 'New') {
+      Typing.openClipFolder(undefined, into.id);
+      return;
+    }
+    this.with((clips: Clips) => {
+      const said = into.kept ? clips.setFolder(into.id, target.folder) : clips.favoriteTo(into.id, target.folder, Date.now());
+      // the line ticked: it is there already
+      if (!into.kept || said !== 'already') {
+        Typing.tell(putSaid(said, target.folder));
+      }
+    });
+    this.reload();
   }
 
   open(): void {
     this.close();
     this.chosen = 0;
+    this.folder = '';
     this.offered = 0;
     this.told = undefined;
     const s = Typing.settingsNow();
@@ -227,7 +363,7 @@ class ClipboardState {
     if (pasted.length > 0) {
       this.with((clips: Clips) => clips.used(pasted, Date.now()));
     }
-    this.menu = undefined;
+    this.dropMenu();
     this.asking = false;
     this.dropSearch();
     this.endSplit();
@@ -235,10 +371,11 @@ class ClipboardState {
 
   show(favorites: boolean): void {
     this.dropSearch();
-    this.menu = undefined;
+    this.dropMenu();
     // the same page keeps its cards under the filter till a new copy is told
     if (this.favorites !== favorites) {
       this.told = undefined;
+      this.folder = '';
     }
     this.favorites = favorites;
     this.keepPage();
@@ -300,9 +437,9 @@ class ClipboardState {
   }
 
   act(name: string, clip: ClipMenu): void {
-    this.menu = undefined;
+    this.dropMenu();
     // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
-    const id = name === 'Unfavorite' ? clip.favorite ?? clip.id : clip.id;
+    const id = name === 'Unfavorite' || name === 'MoveTo' ? clip.favorite ?? clip.id : clip.id;
     const text = this.textOf(id);
     if (text === undefined) {
       return;
@@ -321,6 +458,11 @@ class ClipboardState {
     } else if (name === 'Favorite') {
       this.with((clips: Clips) => Typing.tell(FAVORITED[clips.favorite(id, now)]));
       this.reload();
+    } else if (name === 'FavoriteTo' || name === 'MoveTo') {
+      const kept = name === 'MoveTo';
+      this.with((clips: Clips) => {
+        this.into = { id: id, kept: kept, targets: clipTargets(clips.folders(), kept ? clip.folder ?? '' : null) };
+      });
     } else if (name === 'Unfavorite') {
       const s = Typing.settingsNow();
       this.with((clips: Clips) => {
@@ -360,7 +502,7 @@ class ClipboardState {
 
   // the clips changed by an action here or its undo: a search looks through what was read as it began
   private reload(): void {
-    this.menu = undefined;
+    this.dropMenu();
     this.load();
     if (this.search !== undefined) {
       this.with((clips: Clips) => this.newSearch(clips));
@@ -376,7 +518,7 @@ class ClipboardState {
   }
 
   startSearch(): void {
-    this.menu = undefined;
+    this.dropMenu();
     this.with((clips: Clips) => {
       this.newSearch(clips);
       this.searching = true;
@@ -390,7 +532,7 @@ class ClipboardState {
 
   private dropSearch(): void {
     this.letBackspaceGo();
-    this.menu = undefined;
+    this.dropMenu();
     this.searching = false;
     this.search = undefined;
     this.query.clear();
@@ -488,7 +630,7 @@ class ClipboardState {
     }
     search.findLater(typed, HIT_BEFORE, HIT_CHARS).then((hits: ClipHit[]) => {
       if (n === this.searches) {
-        this.menu = undefined;
+        this.dropMenu();
         this.hits = hits;
       }
     }).catch((e: Error) => {
@@ -845,7 +987,14 @@ export struct ClipboardPanel {
   private rowHeight: number = 0;
   private readonly scroller: Scroller = new Scroller();
   private readonly flow: Scroller = new Scroller();
+  private readonly bare: Scroller = new Scroller();
+  private readonly along: Scroller = new Scroller();
+  private readonly menuAt: Scroller = new Scroller();
+  // where each button of the filter's row is along it, and its width
+  private readonly chipAt: Map<string, number[]> = new Map();
+  private rowWidth: number = 0;
   @Local panelHeight: number = 0;
+  @Local panelWidth: number = 0;
   @Local kindsHeight: number = clipFilterRow(0).height;
   @Local scrolled: number = 0;
   private down: number[] = [];
@@ -907,51 +1056,157 @@ export struct ClipboardPanel {
     return this.look.shell === undefined ? this.color('keyText') : css(this.look.shell.clipboardColor);
   }
 
+  private chosen(c: ClipChip): boolean {
+    return c.what === 'Folder' ? this.s.folder === c.folder : c.what !== 'New' && this.s.folder.length === 0 && this.s.chosen === c.kind;
+  }
+
+  private chipKey(c: ClipChip): string {
+    return `${c.what}:${c.folder}:${c.kind}`;
+  }
+
+  // the button chosen, whole
+  @Monitor('s.folder', 's.chosen')
+  reveal(): void {
+    const chosen = this.s.row.find((c: ClipChip) => this.chosen(c));
+    const at = chosen === undefined ? undefined : this.chipAt.get(this.chipKey(chosen));
+    const off = this.along.currentOffset()?.xOffset;
+    if (at === undefined || off === undefined || this.rowWidth === 0) {
+      return;
+    }
+    const to = Math.min(at[0], Math.max(off, at[0] + at[1] - this.rowWidth));
+    if (to !== off) {
+      this.along.scrollTo({ xOffset: to, yOffset: 0, animation: true });
+    }
+  }
+
   private shows(): string {
     return clipPageShows(this.s.favorites, Typing.settingsNow().clipboardOn, this.s.page.length === 0);
   }
 
   @Builder
-  note(title: string, text: string, id: string) {
+  note(title: string, text: string, id: string, high: Length = '100%') {
     Column({ space: 8 }) {
-      Text(title).fontSize(17).fontColor(this.color('keyText'))
-      Text(text).fontSize(14).fontColor(this.color('keyText')).opacity(0.7).textAlign(TextAlign.Center)
+      Text(title).fontSize(17).fontColor(this.color('keyText')).textAlign(TextAlign.Center)
+      if (text.length > 0) {
+        Text(text).fontSize(14).fontColor(this.color('keyText')).opacity(0.7).textAlign(TextAlign.Center)
+      }
     }
     .justifyContent(FlexAlign.Center)
-    .padding(24)
+    .padding(high === 'auto' ? 4 : 24)
     .width('100%')
-    .height('100%')
+    .height(high)
     .id(id)
   }
 
-  // over the cards, those there are of; a finger a little below it means it still
+  @Builder
+  noFavorites(high: Length) {
+    if (this.s.folder.length > 0) {
+      this.note('这个分类里还没有收藏', '', 'clip-empty-folder', high)
+    } else {
+      this.note('还没有收藏', FAVORITES_EMPTY[clipFavoritesEmpty(Typing.settingsNow().clipboardOn, Typing.settingsNow().clipboardLimit)],
+        'clip-no-favorites', high)
+    }
+  }
+
+  // under the row or, in a panel too low for that, scrolled with it
+  @Builder
+  emptied() {
+    if (this.stays() || this.rowRoom() === 0) {
+      Column() {
+        this.noFavorites('100%')
+      }
+      .width('100%')
+      .margin({ top: this.rowRoom() })
+      .height(this.panelHeight - this.rowRoom())
+    } else {
+      Scroll(this.bare) {
+        Column() {
+          this.noFavorites('auto')
+        }
+        .width('100%')
+        .padding({ top: this.rowRoom() })
+      }
+      .scrollBar(BarState.Off)
+      .onAppear(() => {
+        this.scrolled = 0;
+      })
+      .onDidScroll(() => {
+        this.scrolled = this.bare.currentOffset()?.yOffset ?? 0;
+      })
+      .align(Alignment.Top)
+      .width('100%')
+      .height('100%')
+    }
+  }
+
+  // a finger a little below one means it still
+  @Builder
+  chip(c: ClipChip) {
+    Stack() {
+      Text(chipName(c))
+        .fontSize(14)
+        .maxFontScale(c.what === 'New' ? 2 : undefined)
+        .fontColor(this.chosen(c) ? this.color('genericActiveForeground') : this.words())
+        .textAlign(TextAlign.Center)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .constraintSize({ minWidth: 44, maxWidth: c.what === 'Folder' ? NAME_WIDTH : undefined, minHeight: this.row(0).height - 8 })
+        .padding({ left: c.what === 'New' ? 0 : 12, right: c.what === 'New' ? 0 : 12 })
+        .borderRadius(this.row(0).height / 2)
+        .backgroundColor(this.chosen(c) ? this.color('genericActiveBackground') : this.card())
+    }
+    .padding({ left: 4, right: 4, top: 4, bottom: 4 + this.row(0).reach })
+    .accessibilityGroup(true)
+    .accessibilityText(c.what === 'New' ? '新建分类' : `筛选：${chipName(c)}`)
+    .accessibilityDescription(c.what === 'Folder' ? '长按改名、移动或删除' : '')
+    .accessibilitySelected(this.chosen(c))
+    .onTouch(pressFeel)
+    .onClick(() => this.tapped(c))
+    .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
+      if (c.what === 'Folder') {
+        KeyFeedback.buzz(true);
+        this.s.dropMenu();
+        this.s.held = c.folder;
+      } else {
+        this.tapped(c);
+      }
+    }))
+  }
+
+  private tapped(c: ClipChip): void {
+    if (c.what === 'New') {
+      Typing.openClipFolder();
+      return;
+    }
+    this.s.choose(c.kind, c.folder);
+    this.scrolled = 0;
+    this.flow.scrollEdge(Edge.Top);
+    // two empty folders share it
+    this.bare.scrollEdge(Edge.Top);
+  }
+
+  // over the cards; ＋ stays at its end as the others scroll
   @Builder
   kinds() {
-    Scroll() {
+    Scroll(this.along) {
       Row() {
-        ForEach(CLIP_KINDS.filter((k: ClipKindName) => k.bit === 0 || (this.s.offered & k.bit) !== 0), (k: ClipKindName) => {
-          Stack() {
-            Text(k.name)
-              .fontSize(14)
-              .fontColor(this.s.chosen === k.bit ? this.color('genericActiveForeground') : this.words())
-              .textAlign(TextAlign.Center)
-              .maxLines(1)
-              .constraintSize({ minWidth: 44, minHeight: this.row(0).height - 8 })
-              .padding({ left: 12, right: 12 })
-              .borderRadius(this.row(0).height / 2)
-              .backgroundColor(this.s.chosen === k.bit ? this.color('genericActiveBackground') : this.card())
+        ForEach(this.s.row.filter((c: ClipChip) => c.what !== 'New'), (c: ClipChip) => {
+          Row() {
+            this.chip(c)
           }
-          .padding({ left: 4, right: 4, top: 4, bottom: 4 + this.row(0).reach })
-          .accessibilityGroup(true)
-          .accessibilityText(`筛选：${k.name}`)
-          .accessibilitySelected(this.s.chosen === k.bit)
-          .onTouch(pressFeel)
-          .onClick(() => {
-            this.s.choose(k.bit);
-            this.flow.scrollEdge(Edge.Top);
+          .onAreaChange((_old: Area, now: Area) => {
+            const at = [now.position.x as number, now.width as number];
+            const was = this.chipAt.get(this.chipKey(c));
+            // told as the row scrolls too: the finger's to scroll
+            if (was === undefined || was[0] !== at[0] || was[1] !== at[1]) {
+              this.chipAt.set(this.chipKey(c), at);
+              if (this.chosen(c)) {
+                this.reveal();
+              }
+            }
           })
-          .id(`clip-kind-${k.bit}`)
-        }, (k: ClipKindName) => `${k.bit}`)
+          .id(c.what === 'Folder' ? `clip-folder-${c.folder}` : `clip-kind-${c.kind}`)
+        }, (c: ClipChip) => this.chipKey(c))
       }
       .padding({ left: 2, right: 2 })
       .onAreaChange((_old: Area, now: Area) => {
@@ -961,9 +1216,21 @@ export struct ClipboardPanel {
     }
     .scrollable(ScrollDirection.Horizontal)
     .scrollBar(BarState.Off)
-    .constraintSize({ maxWidth: '100%' })
-    .translate({ y: this.stays() ? 0 : -Math.max(0, this.scrolled) })
+    .constraintSize({ maxWidth: this.s.favorites ? this.panelWidth - PLUS_WIDTH : '100%' })
+    .onAreaChange((_old: Area, now: Area) => {
+      this.rowWidth = now.width as number;
+    })
+    .translate({ y: this.rowUp() })
     .id('clip-kinds')
+    ForEach(this.s.row.filter((c: ClipChip) => c.what === 'New'), (c: ClipChip) => {
+      Row() {
+        this.chip(c)
+      }
+      .width(PLUS_WIDTH)
+      .position({ top: 0, right: 0 })
+      .translate({ y: this.rowUp() })
+      .id('clip-folder-new')
+    }, (c: ClipChip) => c.what)
   }
 
   private row(height: number): ClipFilterRow {
@@ -975,8 +1242,13 @@ export struct ClipboardPanel {
     return this.row(this.panelHeight - (this.kindsHeight - this.row(0).height)).stays;
   }
 
+  // the row's whole box moves: left behind, it would take the touches of the cards under it
+  private rowUp(): number {
+    return this.stays() ? 0 : -Math.max(0, this.scrolled);
+  }
+
   private rowRoom(): number {
-    return this.s.offered === 0 ? 0 : this.kindsHeight;
+    return this.s.row.length === 0 ? 0 : this.kindsHeight;
   }
 
   @Builder
@@ -998,7 +1270,7 @@ export struct ClipboardPanel {
             .onClick(() => this.s.paste(c.item.id))
             .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
               KeyFeedback.buzz(true);
-              this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.page[0]?.id === c.item.id) };
+              this.s.menu = { id: c.item.id, folder: c.item.folder, actions: clipActions(this.s.favorites, this.s.page[0]?.id === c.item.id) };
             }))
             .id(`clip-${c.index}`)
         }
@@ -1026,7 +1298,7 @@ export struct ClipboardPanel {
             this.swipedBy = 0;
           }))
       })
-        .key((c: ClipCard) => `${c.id}:${c.time}:${c.shown}`)
+        .key((c: ClipCard) => `${c.id}:${c.time}:${c.folder}:${c.shown}`)
         .virtualScroll()
     }
     .columnsTemplate('1fr 1fr')
@@ -1034,6 +1306,9 @@ export struct ClipboardPanel {
     .rowsGap(6)
     .padding({ left: 6, right: 6, bottom: 6, top: this.stays() ? 6 : 6 + this.rowRoom() })
     .margin({ top: this.stays() ? this.rowRoom() : 0 })
+    .onAppear(() => {
+      this.scrolled = 0;
+    })
     .onDidScroll(() => {
       this.scrolled = this.flow.currentOffset().yOffset;
     })
@@ -1044,20 +1319,39 @@ export struct ClipboardPanel {
   }
 
   @Builder
-  lines(menu: ClipMenu) {
+  lines() {
     Column() {
-      Scroll() {
+      Scroll(this.menuAt) {
         Column() {
-          ForEach(menu.actions.filter((a: string) => CLIP_LINES[a] !== undefined),
-            (a: string) => {
-              Text(CLIP_LINES[a])
+          ForEach(this.s.menuLines(), (l: MenuLine, i: number) => {
+            Row() {
+              Text(l.text)
                 .fontSize(16)
+                // ▸ is another font's, higher
+                .lineHeight(21)
                 .fontColor(this.color('popupText'))
-                .width('100%')
-                .padding({ left: 20, right: 20, top: 9, bottom: 9 })
-                .onClick(() => this.s.act(a, menu))
-                .id(`clip-act-${a}`)
-            }, (a: string) => a)
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .layoutWeight(1)
+              if (l.on) {
+                Text('✓').fontSize(16).fontColor(this.color('popupText')).margin({ left: 8 })
+              }
+            }
+            .width('100%')
+            .padding({ left: 20, right: 20, top: 9, bottom: 9 })
+            .accessibilityGroup(true)
+            .accessibilityText(l.text)
+            .accessibilitySelected(l.on)
+            .onClick(l.run)
+            .onAppear(() => {
+              if (i === 0 && this.s.into !== undefined) {
+                // not where the first menu was scrolled to
+                this.menuAt.scrollEdge(Edge.Top);
+                TouchGuide.goOnFrom(l.id);
+              }
+            })
+            .id(l.id)
+          }, (l: MenuLine) => `${l.id}:${l.on}:${l.text}`)
         }
       }
       .scrollBar(BarState.Auto)
@@ -1159,11 +1453,11 @@ export struct ClipboardPanel {
                 .onClick(() => this.s.paste(h.id))
                 .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
                   KeyFeedback.buzz(true);
-                  this.s.menu = { id: h.id, favorite: h.favorite, actions: h.actions };
+                  this.s.menu = { id: h.id, favorite: h.favorite, folder: h.folder, actions: h.actions };
                 }))
                 .id(`clip-hit-${i}`)
               }
-            }, (h: ClipHit) => `${h.id}:${h.start}:${h.end}:${h.favorite}:${h.actions.join()}`)
+            }, (h: ClipHit) => `${h.id}:${h.start}:${h.end}:${h.favorite}:${h.folder}:${h.actions.join()}`)
           }
           .listDirection(Axis.Horizontal)
           .scrollBar(BarState.Off)
@@ -1334,25 +1628,28 @@ export struct ClipboardPanel {
           .justifyContent(FlexAlign.Center)
           .padding(24)
           .height('100%')
-        } else if (this.shows() === 'Empty' && this.s.favorites) {
-          this.note('还没有收藏', FAVORITES_EMPTY[clipFavoritesEmpty(Typing.settingsNow().clipboardOn, Typing.settingsNow().clipboardLimit)],
-            'clip-no-favorites')
-        } else if (this.shows() === 'Empty') {
+        } else if (this.shows() === 'Empty' && !this.s.favorites) {
           this.note('还没有记录', recentEmpty(Typing.settingsNow().clipboardLimit, clipsRead()), 'clip-empty')
         } else {
-          this.cards()
-          if (this.s.offered !== 0) {
+          if (this.s.favorites && this.s.list.length === 0) {
+            this.emptied()
+          } else {
+            this.cards()
+          }
+          if (this.s.row.length > 0) {
             this.kinds()
           }
         }
       }
       .width('100%')
       .height('100%')
-      .accessibilityLevel(this.s.menu !== undefined || this.s.asking ? 'no-hide-descendants' : 'auto')
-      if (this.s.menu !== undefined || this.s.asking) {
+      // the row gone up with the cards is not over the title
+      .clip(true)
+      .accessibilityLevel(this.s.menuOpen() || this.s.asking ? 'no-hide-descendants' : 'auto')
+      if (this.s.menuOpen() || this.s.asking) {
         Column() {
-          if (this.s.menu !== undefined) {
-            this.lines(this.s.menu)
+          if (this.s.menuOpen()) {
+            this.lines()
           } else {
             this.ask()
           }
@@ -1362,7 +1659,7 @@ export struct ClipboardPanel {
         .height('100%')
         .backgroundColor('#66000000')
         .onClick(() => {
-          this.s.menu = undefined;
+          this.s.dropMenu();
           this.s.asking = false;
         })
         .id('clip-menu-out')
@@ -1373,6 +1670,7 @@ export struct ClipboardPanel {
     .backgroundColor(this.color('keyboard'))
     .onAreaChange((_old: Area, now: Area) => {
       this.panelHeight = now.height as number;
+      this.panelWidth = now.width as number;
     })
     .id('clipboard')
   }

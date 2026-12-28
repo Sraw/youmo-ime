@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.data
 
 import androidx.room.Room
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -451,7 +452,7 @@ class UserDataManagerTest {
             dirsUnder(it, data = File(it, "cache/host-data.unsettled"), theme = File(it, "files/host-theme"), settled = false)
         }
         val notSettled = appContext.getString(R.string.user_data_not_settled)
-        assertEquals(notSettled, runCatching { PortableBackup.export({ ByteArrayOutputStream() }, 0L, null, emptyList(), away) }.exceptionOrNull()?.message)
+        assertEquals(notSettled, runCatching { PortableBackup.export({ ByteArrayOutputStream() }, 0L, null, KeptFavorites(), away) }.exceptionOrNull()?.message)
         assertEquals(notSettled, UserDataManager.import(zip.inputStream(), away).exceptionOrNull()?.message)
         assertFalse(File(folder.root, "away").exists())
     }

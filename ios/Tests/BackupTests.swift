@@ -162,6 +162,49 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undoInfo())
     }
 
+    private func folders(_ p: Phone, _ names: [String], _ kept: [(String, String)]) throws -> Clips {
+        let clips = clips(p)
+        for f in names { XCTAssertEqual(try clips.newFolder(name: f, keep: nil, now: 1).said, "made") }
+        for (text, folder) in kept {
+            XCTAssertTrue(try clips.add(text: text, now: 1, limit: 10))
+            let id = try XCTUnwrap(clips.list(favorites: false, mask: true).first { $0.shown == text }).id
+            XCTAssertEqual(try clips.favoriteTo(id: id, folder: folder, now: 2), "added")
+        }
+        return clips
+    }
+
+    /// 收藏's folders join this phone's, once; those of a phone with nothing kept too, and a backup of none leaves them.
+    // @Uat("PR-150", "PR-151")
+    func testARestoresFoldersJoinThePhones() throws {
+        let from = try phone("folders")
+        _ = try folders(from, ["工作", "空的"], [("甲", "工作"), ("乙", "工作"), ("丙", "")])
+        let file = home.appendingPathComponent("folders.youmobackup")
+        _ = try from.restores().export(to: file)
+        let to = try phone("joined"), clips = try folders(to, ["家", "工作"], [("甲", "家"), ("乙", "")])
+        func restore(_ file: URL) throws {
+            let r = try to.restores()
+            _ = try r.restore(r.inspect(file).id)
+            if clips.restored() { try clips.takeIn() }
+        }
+        for _ in 0..<2 {
+            try restore(file)
+            XCTAssertEqual(try clips.folders(), ["家", "工作", "空的"])
+            XCTAssertEqual(try Dictionary(uniqueKeysWithValues: clips.favorites().map { ($0.text, $0.folder) }), ["甲": "家", "乙": "工作", "丙": ""])
+        }
+
+        let bare = try phone("bare")
+        _ = try folders(bare, ["只有分类"], [])
+        let alone = home.appendingPathComponent("bare.youmobackup")
+        _ = try bare.restores().export(to: alone)
+        try restore(alone)
+        XCTAssertEqual(try clips.folders(), ["家", "工作", "空的", "只有分类"])
+        XCTAssertEqual(try clips.favorites().count, 3)
+        // a backup with none
+        try restore(full())
+        XCTAssertEqual(try clips.folders().count, 4)
+        XCTAssertEqual(try clips.favorites().filter { !$0.folder.isEmpty }.count, 2)
+    }
+
     // @Uat("PR-147")
     func testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo() throws {
         let a = try phone("bare")
@@ -229,7 +272,7 @@ final class BackupTests: XCTestCase {
         (caps.platform, caps.free) = (.android, [BackupRoom(volume: android.path, free: 1 << 40, disk: 0)])
         let settings = String(decoding: try JSONSerialization.data(withJSONObject: ["v": 1, "values": kept]), as: UTF8.self)
         let own = BackupOwn(build: 1, package: nil, created: 7, settingsJson: settings, inputMethodsJson: r.local().inputMethodsJson,
-                            favorites: [], customThemes: [], android: [])
+                            favorites: [], clipFolders: [], customThemes: [], android: [])
         _ = try Backups(roots: .inGroup(android), launch: "android").export(caps: caps, own: own, learning: nil, out: file.path)
 
         let read = try r.inspect(file)

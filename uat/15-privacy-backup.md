@@ -603,3 +603,19 @@
 - **操作**：在 App 里从备份恢复，马上点一个输入框，键盘一出来就打 dz；在空的框、有字的框、一点进去就全选着字的框（浏览器的地址栏）里各做一遍。再打到一半时让 App 去恢复（分屏）。**编码行** 选「输入框里」，全选着字的框再做一遍。
 - **预期**：编码行是 d z，两个字母都在，先后不变；打到一半的编码还在。打完以后点框里别的地方，编码照旧清掉。「输入框里」时，全选着字的框里编码在键盘上方，选中的字到上屏才换掉。
 - **自动**：harness `TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept`、`TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder`、`TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField`；youmo-engine-ohos `editing::tests` 的 `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`、`what_an_app_selects_as_its_field_is_focused_is_no_move`，`field_code::tests::a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`。
+
+### PR-150 [P0] 收藏的分类随备份走，恢复时合并，三个平台互相恢复
+- **前提**：备份的手机：分类「工作」「空的」，「工作」里有 `甲`、`乙` 和一条标了敏感的；收藏里还有未分类的 `丙`。另一台：分类「家」「工作」，「家」里有 `甲`，未分类的有 `乙`。
+- **操作**：**备份全部**，在另一台上恢复；安卓、鸿蒙、iPhone 两两各做一遍；在同一台上恢复同一份第二次；把这份备份拿到 0.8.0 上恢复。
+- **预期**：恢复后的分类依次是「家」「工作」「空的」；`甲` 仍在「家」，`乙` 进了「工作」，`丙` 未分类；敏感的那条不在。第二次恢复什么都不多。0.8.0 上收藏一条不少，只是没有分类。一条收藏都没有、只有分类时，分类也带得过去。
+- **JVM**：`BackupFavoritesTest.theFoldersGoInTheBackupAndJoinThoseThere`、`BackupFavoritesTest.foldersWithNothingInThemGoTooAndABadNameCostsNoFavourite`；Rust `a_restores_folders_join_the_phones`、`favorites_go_with_their_folders_which_080_passes_over`。
+- **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
+- **iOS**：BackupTests.testARestoresFoldersJoinThePhones。
+
+### PR-151 [P1] 旧备份、0.7.1 的 zip 恢复后，手机上的分类还在
+- **前提**：手机上有分类「工作」，里面两条收藏；0.8.0 的 `.youmobackup` 和 0.7.1 的 `.zip` 各一份，都带收藏。
+- **操作**：恢复 0.8.0 的；再恢复 0.7.1 的（安卓）；用 0.8.0 装过、有收藏的手机直接升级上来。
+- **预期**：手机上的分类和里面的都在，备份里的收藏是未分类；升级后收藏一条不少，没有分类，能新建。
+- **JVM**：`BackupFavoritesTest.a071sZipLeavesThePhonesFoldersAsTheyWere`；Rust `a_restores_folders_join_the_phones`、`put_back_to_080_and_up_again_no_clip_is_lost`。
+- **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
+- **iOS**：BackupTests.testARestoresFoldersJoinThePhones（没有分类的备份）。

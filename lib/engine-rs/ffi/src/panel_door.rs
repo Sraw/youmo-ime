@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The clipboard panel, the address suggestions and the user's quick phrases for Android (the board crate's
-//! `clipboard_pages`, `clipboard_chunks`, `clipboard_search`, `address_book`, `address_learning`, `address_suggestions`, the
+//! The clipboard panel and its folders, the address suggestions and the user's quick phrases for Android (the board crate's
+//! `clip_folders`, `clipboard_pages`, `clipboard_chunks`, `clipboard_search`, `address_book`, `address_learning`, `address_suggestions`, the
 //! host's `quickphrase_store`) through [crate::policy_door]: Kotlin's `RustClipboard.kt`, `RustAddress.kt` and
 //! `RustQuickPhrases.kt`, which keep the files and the settings. The clipboard's search runs off the main thread on a
 //! matcher that never changes, so it has natives of its own.
@@ -13,13 +13,14 @@ use std::ffi::c_void;
 use youmo_board::address_book::{self as address, AddressBook, AddressField, AddressLists};
 use youmo_board::address_learning::{AddressLearning, Left, Read};
 use youmo_board::address_suggestions::suggest;
+use youmo_board::clip_folders::{self, Chip, Target};
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
 use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages::{self as pages, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
 use youmo_board::code_row;
 use youmo_board::word_before;
-use youmo_host::quickphrase_book::QuickPhraseEntry;
+use youmo_host::quickphrase_book::{QuickPhraseEntry, files};
 use youmo_host::quickphrase_store::{QuickPhraseStore, Removed};
 
 use crate::board_door::units;
@@ -137,6 +138,44 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (text, all): (_, Vec<Chunk>) = (i.own(), i.many(|i| i.size()..i.size()));
             o.units(Some(&chunks::join(&text, &all, &i.many(In::size))))
         }
+        // an entry's menu in its order, each with whether a screen reader offers it
+        560 => {
+            let menu = pages::actions(page(i.number()), i.flag(), i.flag(), i.flag(), i.flag());
+            o.all(menu, |o, a| o.flag(a.read_out()).number(a as i32))
+        }
+        561 => match files::clip_folder(&i.text()) {
+            Ok(name) => o.maybe(None).text(&name),
+            Err(why) => o.text(why),
+        },
+        562 => {
+            let of = |o: Out, chip| match chip {
+                Chip::All => o.number(0).text("").number(0),
+                Chip::Folder(name) => o.number(1).text(&name).number(0),
+                Chip::Kind(bit) => o.number(2).text("").number(bit.into()),
+                Chip::New => o.number(3).text("").number(0),
+            };
+            o.all(clip_folders::chips(page(i.number()), &i.texts(), i.number() as u8), of)
+        }
+        563 => {
+            let (folder, kind) = (i.text(), i.number() as u8);
+            let (folder, kind) = clip_folders::kept(&folder, kind, &i.texts(), i.number() as u8);
+            o.text(folder).number(kind.into())
+        }
+        564 => {
+            let of = |o: Out, (target, on)| match target {
+                Target::Out => o.number(0).text("").flag(on),
+                Target::Folder(name) => o.number(1).text(&name).flag(on),
+                Target::New => o.number(2).text("").flag(on),
+            };
+            o.all(clip_folders::targets(&i.texts(), i.maybe().as_deref()), of)
+        }
+        565 => o.all(clip_folders::folder_menu(&i.texts(), &i.text()), |o, a| o.number(a as i32)),
+        // none where it stays
+        566 => {
+            let moved = clip_folders::moved(&i.texts(), &i.text(), i.number() as i32);
+            o.all(moved.unwrap_or_default(), |o, f| o.text(&f))
+        }
+        567 => o.all(clip_folders::merged(&i.texts(), &i.texts()), |o, f| o.text(&f)),
         150 => {
             let lists = i.lists();
             let o = o.number(lists.email.len() as i32);
@@ -226,14 +265,6 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         62 => one(pages::favorites_empty(f.flag(), f.int()) as i32),
         63 => one(pages::returns_after_paste(f.flag(), f.flag()).into()),
         64 => one(pages::unfavorited(f.flag(), f.flag()) as i32),
-        // the menu's and the screen reader's of it, a bit each: they come in the enum's order
-        65 => {
-            let menu = pages::actions(on(f), f.flag(), f.flag(), f.flag(), f.flag());
-            let bits =
-                |all: &mut dyn Iterator<Item = &pages::ClipboardAction>| all.map(|&a| 1 << a as i32).sum::<i32>();
-            let read_out = bits(&mut menu.iter().filter(|a| a.read_out()));
-            [bits(&mut menu.iter()).into(), read_out.into(), 0.0, 0.0, 0.0, 0.0]
-        }
         66 => one(chunks::starts_swipe(f.float(), f.float(), f.float()).map_or(-1, i32::from)),
         68 => one(pages::shows_enter(f.flag(), f.flag()).into()),
         69 => one(youmo_board::quick_list::opens(f.flag(), f.flag(), f.flag()).into()),
@@ -244,7 +275,6 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         73 => one(code_row::magnifier_left(f.int(), f.int(), f.int())),
         74 => [code_row::ENLARGED_DP.into(), code_row::ENLARGED_TEXT.into(), 0.0, 0.0, 0.0, 0.0],
         75 => one(code_row::toolbar_fills(f.flag(), f.flag(), f.flag(), f.flag()).into()),
-        76 => one(kinds::kept(f.int() as u8, f.int() as u8).into()),
         77 => [kinds::ROW_DP.into(), kinds::ROW_REACH_DP.into(), f64::from(kinds::row_stays(f.float())), 0.0, 0.0, 0.0],
         _ => one(chunks::scroll_direction(f.float(), (f.float(), f.float()), f.int(), f.int(), f.float())),
     }

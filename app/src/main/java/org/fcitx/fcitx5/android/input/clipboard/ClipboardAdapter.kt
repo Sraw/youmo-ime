@@ -42,7 +42,11 @@ abstract class ClipboardAdapter(
             ClipboardAction.SaveQuickPhrase -> R.string.clipboard_save_quick_phrase
             ClipboardAction.Share -> R.string.share
             ClipboardAction.Delete -> R.string.delete
+            ClipboardAction.FavoriteTo -> R.string.clipboard_favorite_to
+            ClipboardAction.MoveTo -> R.string.clipboard_move_to
         }
+
+        private fun opensMenu(action: ClipboardAction) = action == ClipboardAction.FavoriteTo || action == ClipboardAction.MoveTo
 
         @DrawableRes
         private fun icon(action: ClipboardAction) = when (action) {
@@ -54,6 +58,7 @@ abstract class ClipboardAdapter(
             ClipboardAction.SaveQuickPhrase -> R.drawable.ic_quick_phrase
             ClipboardAction.Share -> R.drawable.ic_baseline_share_24
             ClipboardAction.Delete -> R.drawable.ic_baseline_delete_24
+            ClipboardAction.FavoriteTo, ClipboardAction.MoveTo -> R.drawable.ic_outline_folder_24
         }
 
         private val diffCallback = object : DiffUtil.ItemCallback<ClipboardEntry>() {
@@ -90,7 +95,7 @@ abstract class ClipboardAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(ClipboardEntryUi(parent.context, theme, look, entryRadius))
 
-    private fun act(action: ClipboardAction, entry: ClipboardEntry, starred: ClipboardEntry?) = when (action) {
+    private fun act(view: View, action: ClipboardAction, entry: ClipboardEntry, starred: ClipboardEntry?) = when (action) {
         ClipboardAction.Favorite -> onFavorite(entry.id)
         ClipboardAction.Unfavorite -> onUnfavorite((starred ?: entry).id)
         ClipboardAction.MoveFirst -> onMoveFirst(entry.id)
@@ -99,6 +104,8 @@ abstract class ClipboardAdapter(
         ClipboardAction.SaveQuickPhrase -> onSaveQuickPhrase(entry)
         ClipboardAction.Share -> onShare(entry)
         ClipboardAction.Delete -> onDelete(entry.id)
+        ClipboardAction.FavoriteTo -> onFavoriteTo(view, entry.id)
+        ClipboardAction.MoveTo -> onMoveTo(view, (starred ?: entry).id)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -125,19 +132,19 @@ abstract class ClipboardAdapter(
 
     /**
      * [entry]'s menu by a long press of [view], a card or a search's result, and its actions for a screen reader, their ids given.
-     * [starred]: the favourite of its text, which 取消收藏 is for: one of 最近 may be gone by then.
+     * [starred]: the favourite of its text, which 取消收藏 and 移到分类 are for: one of 最近 may be gone by then.
      */
     fun offerMenu(view: View, entry: ClipboardEntry, first: Boolean, starred: ClipboardEntry? = null): List<Int> {
         val ctx = view.context
         val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked(entry), first, starred != null)
         view.setOnLongClickListener {
-            val rows = actions.map { IconMenu.Row(ctx.getString(label(it)), icon(it)) }
-            menu.show(IconMenu(view, rows) { act(actions[it], entry, starred) })
+            val rows = actions.map { IconMenu.Row(ctx.getString(label(it)) + if (opensMenu(it)) " ▸" else "", icon(it)) }
+            menu.show(IconMenu(view, rows) { act(view, actions[it], entry, starred) })
             true
         }
         return readOut.map { action ->
             ViewCompat.addAccessibilityAction(view, ctx.getString(label(action))) { _, _ ->
-                act(action, entry, starred)
+                act(view, action, entry, starred)
                 true
             }
         }
@@ -150,7 +157,13 @@ abstract class ClipboardAdapter(
 
     abstract fun onFavorite(id: Int)
 
+    /** 收藏到…, its folders to be offered at [view]. */
+    abstract fun onFavoriteTo(view: View, id: Int)
+
     abstract fun onUnfavorite(id: Int)
+
+    /** 移到分类, the favourite's. */
+    abstract fun onMoveTo(view: View, id: Int)
 
     abstract fun onMoveFirst(id: Int)
 

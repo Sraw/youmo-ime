@@ -119,9 +119,11 @@ def tb70(d):
                 tab = next((n for n in s.ime() if n.text == "收藏" and n.b[1] < BAR_BOTTOM), None)
                 pick = next((n for n in s.nodes if n.text == "收藏" and (not tab or n.b != tab.b)), None)
                 check(pick, "长按菜单里没有「收藏」")
-                d.tap(pick.c, 0.3)
-                said = d.screen().find(text="已收藏", where="all")
-                check(said, "没有提示「已收藏」")
+                d.tap(pick.c, 0.1)
+                try:
+                    d.wait(lambda s: s.find(text="已收藏", where="all"), timeout=3, step=0.1)
+                except Blocked:
+                    check(False, f"没有提示「已收藏」：{d.screen().texts('all')[-14:]}")
                 time.sleep(3.5)
                 check(clip_item(d, "公园"), "收藏后最近里没有「公园」了")
             tab = next((n for n in d.screen().ime() if n.text == "收藏" and n.b[1] < BAR_BOTTOM), None)
@@ -2086,6 +2088,191 @@ def tb421(d):
     return "点 ⌄ 收起，再点框又出来"
 
 
+def _menu_line(d, line, after=0.6):
+    """a line of the menu up, in a window of its own: not the tab or the card of the same words"""
+    under = {n.b for n in d.screen().ime() if n.text == line and n.b[1] < BAR_BOTTOM}
+    pick = next((n for n in d.screen().nodes if n.text == line and n.b not in under), None)
+    check(pick, f"菜单里没有「{line}」：{d.screen().texts('all')[-14:]}")
+    d.tap(pick.c, after)
+
+
+def _said_now(d, text):
+    check(d.screen().find(text=text, where="all"), f"没有提示「{text}」：{d.screen().texts('all')[-14:]}")
+    time.sleep(3.5)
+
+
+def _clip_menu(d, text, *lines):
+    item = clip_item(d, text)
+    check(item, f"面板里没有「{text}」：{[n.text for n in clip_items(d)][:6]}")
+    d.hold(item.c, 800)
+    time.sleep(0.6)
+    for line in lines[:-1]:
+        _menu_line(d, line)
+    _menu_line(d, lines[-1], after=0.3)
+
+
+def _clip_favorites(d):
+    clip_panel(d)
+    tab = next((n for n in d.screen().ime() if n.text == "收藏" and n.b[1] < BAR_BOTTOM), None)
+    check(tab, "栏上没有「收藏」标签")
+    d.tap(tab.c, 0.8)
+
+
+def _folder_row(d):
+    """收藏's row, left to right"""
+    chips = [n for n in d.screen().ime() if n.desc.startswith("筛选：") or n.desc == "新建分类"]
+    return [n.text for n in sorted(chips, key=lambda n: n.b[0])]
+
+
+def _chip(d, name):
+    n = next((n for n in d.screen().ime() if n.desc == f"筛选：{name}"), None)
+    check(n, f"那一行没有「{name}」：{_folder_row(d)}")
+    return n
+
+
+def _name_folder(d, letters, word):
+    """in the window that names a folder: [letters] typed, [word] picked, 确定"""
+    d._keys = None
+    d.type(letters)
+    d.pick(word)
+    d.shot("full", f"给分类取名「{word}」的小窗口")
+    ok = next((n for n in d.screen().app() if n.text in ("确定", "OK")), None)
+    check(ok, f"小窗口里没有「确定」：{d.screen().texts()[:8]}")
+    d.tap(ok.c, 1.2)
+    d._keys = None
+
+
+def _two_filed(d):
+    """收藏 with 工作 (公园 in it) and 家 (散步 in it), the folders made at the keyboard"""
+    for w in ("公园", "散步"):
+        copy_word(d, w)
+    for w, letters, folder in (("公园", "gongzuo", "工作"), ("散步", "jia", "家")):
+        d.open_page("text")
+        clip_panel(d)
+        _clip_menu(d, w, "收藏到… ▸", "新建分类")
+        time.sleep(1.5)
+        _name_folder(d, letters, folder)
+    d.open_page("text")
+
+
+@case("TB-435", mutates=True, visual=True)
+def tb435(d):
+    _two_filed(d)
+    clip_panel(d)
+    _clip_menu(d, "公园", "收藏到… ▸", "家")
+    _said_now(d, "已移到「家」")
+    _clip_menu(d, "公园", "收藏到… ▸", "工作")
+    time.sleep(3.5)
+    back_to_keys(d)
+    _clip_favorites(d)
+    row = _folder_row(d)
+    d.shot("kb", "收藏上面一行：全部 工作 家 ＋")
+    check(row == ["全部", "工作", "家", "＋"], f"那一行 {row}")
+    both = [n.text for n in clip_items(d)]
+    d.tap(_chip(d, "工作").c, 0.8)
+    d.shot("kb", "点了工作，只剩公园")
+    check(clip_item(d, "公园") and not clip_item(d, "散步"), f"工作里 {[n.text for n in clip_items(d)]}")
+    check(_folder_row(d) == row, f"点分类后那一行成了 {_folder_row(d)}")
+    d.tap(_chip(d, "家").c, 0.8)
+    item = clip_item(d, "散步")
+    check(item and not clip_item(d, "公园"), f"家里 {[n.text for n in clip_items(d)]}")
+    d.tap(item.c, 0.8)
+    t = d.field_text(d.screen())
+    check(t == "散步", f"框里「{t}」")
+    _clip_favorites(d)
+    check(clip_item(d, "公园") and clip_item(d, "散步"), f"再打开不是全部：{[n.text for n in clip_items(d)]}")
+    return f"{row}；全部 {both}，工作只有公园，家只有散步，粘贴「{t}」，再打开回到全部"
+
+
+@case("TB-436", mutates=True, visual=True)
+def tb436(d):
+    copy_word(d, "公园")
+    copy_word(d, "散步")
+    d.open_page("text")
+    clip_panel(d)
+    _clip_menu(d, "公园", "收藏")
+    _said_now(d, "已收藏")
+    back_to_keys(d)
+    _clip_favorites(d)
+    check(_folder_row(d) == [], f"没有分类时那一行 {_folder_row(d)}")
+    back_to_keys(d)
+    copy_word(d, "天气")
+    d.open_page("text")
+    clip_panel(d)
+    _clip_menu(d, "散步", "收藏到… ▸", "新建分类")
+    time.sleep(1.5)
+    _name_folder(d, "gongzuo", "工作")
+    d.open_page("text")
+    _clip_favorites(d)
+    check(_folder_row(d) == ["全部", "工作", "＋"], f"新建后那一行 {_folder_row(d)}")
+    d.tap(_chip(d, "工作").c, 0.8)
+    check(clip_item(d, "散步") and not clip_item(d, "公园"), f"工作里 {[n.text for n in clip_items(d)]}")
+    ime(d, desc="新建分类", after=1.5)
+    _name_folder(d, "gongzuo", "工作")
+    s = d.screen()
+    d.shot("full", "重名：说已经有这个分类了")
+    check(any(n.cls.endswith("EditText") for n in s.app()), "重名时小窗口关了")
+    cancel = next((n for n in s.app() if n.text in ("取消", "Cancel")), None)
+    check(cancel, f"小窗口里没有「取消」：{s.texts()[:8]}")
+    d.tap(cancel.c, 1.2)
+    d.open_page("text")
+    _clip_favorites(d)
+    row = _folder_row(d)
+    check(row == ["全部", "工作", "＋"], f"取消后那一行 {row}")
+    return f"一点就收藏、没有分类时没有那一行；新建并收藏进「工作」；重名没建，取消后 {row}"
+
+
+@case("TB-438", mutates=True, visual=True)
+def tb438(d):
+    _two_filed(d)
+    _clip_favorites(d)
+
+    def folder(name, line):
+        d.hold(_chip(d, name).c, 800)
+        time.sleep(0.6)
+        lines = [n.text for n in d.screen().nodes if n.text in ("改名", "左移", "右移", "删除分类")]
+        if line == "左移":
+            d.shot("full", f"长按「{name}」的菜单")
+        _menu_line(d, line, after=0.3)
+        return lines
+
+    first = folder("工作", "右移")
+    time.sleep(0.6)
+    check(_folder_row(d) == ["全部", "家", "工作", "＋"], f"右移后 {_folder_row(d)}")
+    last = folder("工作", "左移")
+    time.sleep(0.6)
+    check(first == ["改名", "右移", "删除分类"] and last == ["改名", "左移", "删除分类"], f"最左 {first}，最右 {last}")
+    d.tap(_chip(d, "工作").c, 0.8)
+    folder("工作", "删除分类")
+    s = d.screen()
+    said = s.find(text="已删除分类「工作」，内容还在收藏里", where="all")
+    undo = s.find(text="撤销", where="all")
+    check(said and undo, f"删除后没有提示和撤销：{s.texts('all')[-14:]}")
+    d.tap(undo.c, 0.8)
+    back = _folder_row(d)
+    check(back == ["全部", "工作", "家", "＋"], f"撤销后 {back}")
+    d.tap(_chip(d, "工作").c, 0.8)
+    check(clip_item(d, "公园"), "撤销后工作里没有公园")
+    folder("工作", "改名")
+    time.sleep(1.5)
+    box = next((n for n in d.screen().app() if n.cls.endswith("EditText")), None)
+    check(box and box.text == "工作", f"改名的小窗口里是「{box and box.text}」")
+    _name_folder(d, "gongyuan", "公园")
+    d.open_page("text")
+    _clip_favorites(d)
+    row = _folder_row(d)
+    check(row == ["全部", "工作公园", "家", "＋"], f"改名后 {row}")
+    folder("家", "删除分类")
+    time.sleep(3.5)
+    check(clip_item(d, "散步") and clip_item(d, "公园"), f"删了分类内容不全：{[n.text for n in clip_items(d)]}")
+    return f"最左 {first}，最右 {last}；删除再撤销后 {back}，里面的都在；改名后 {row}；删了家，两条都还在"
+
+
+case("TB-439", needs="jvm,iosunit,harmonyunit,manual:ClipFoldersUatTest 的 manyFoldersOnAPhoneUpright、manyFoldersOnItsSide、manyFoldersOneHanded、"
+     "manyFoldersOnTheSmallestFloating、manyFoldersInTheLargestFont、manyFoldersInADarkTheme、anEmptyFolderOnItsSide、anEmptyFolderOnTheSmallestFloating、"
+     "anEmptyFolderInTheLargestFont；左右分开和两条 10 万字的手工看")(lambda d: None)
+case("TB-440", needs="jvm,iosunit,harmonyunit,manual:ClipFoldersUatTest 的 aSensitiveOneStaysDottedAndAllOfItIsRead、"
+     "ClipboardSearchUatTest 的 aResultMovesItsFavouriteAndTheSearchStays；TalkBack 走一遍手工做")(lambda d: None)
 case("TB-434", needs="manual:上千条和很长的条目、各种键盘大小、大字体、升级后的旧条目，手工看；字体、单手、悬浮、左右分开时的样子在 JVM 上看过")(lambda d: None)
 case("TB-446", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 PanelsHarness 的 theThemesLooksComeAgainAsTheWindowTurns；一排的样子手工看")(lambda d: None)
 case("TB-447", platforms="ios", needs="iosunit:LooksHarnessTests 的 testTheThemesStylesReachTheBarAndThePanels；一排的样子手工看")(lambda d: None)
@@ -2094,6 +2281,7 @@ case("TB-481", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongC
 case("TB-482", platforms="harmony,ios", needs="iosunit,harmonyunit,manual:BarUatHarnessTests 的 testWhatNoFontDrawsIsNoCandidate；鸿蒙 harness 的 TypingHarness 的 whatNoFontDrawsIsNoCandidate；老系统的真机上看一眼")(lambda d: None)
 case("TB-483", platforms="ios", needs="iosunit:OrderNoticeHarnessTests 的 testHowLongANoticeStays")(lambda d: None)
 case("TB-488", platforms="ios", needs="iosunit,ios:ios/tools/sim-test.sh 的 PanelsUITests 里名字带 AreScrolledBy、IsScrolledBy 的五个")(lambda d: None)
+case("TB-441", platforms="ios", needs="iosunit,ios:ios/tools/sim-test.sh 的 testClipFoldersInTheApp；键盘上的在 PanelsHarnessTests 的 testAFolderHeldIsMovedAndDeleted")(lambda d: None)
 case("TB-487", platforms="harmony,ios",
      needs="harmonyunit,ios,manual:鸿蒙 harness 的 TypingHarness 的 everyCellOfMoreIsReachedHoweverLowTheKeys；ios/tools/sim-test.sh 的 testTheMorePanelIsScrolledByAFingerOnAButton；悬浮手工看")(lambda d: None)
 case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenuWithNoKeyOpensThePage")(lambda d: None)

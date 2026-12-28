@@ -3095,7 +3095,7 @@ export class Typing {
     const want: Want = {
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
       parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
-        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'],
+        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'], 'note': more['note'],
         'list': more['list'], 'layout': more['layout'] }
     };
     const started = Typing.pageStarter === undefined ? context.startAbility(want) : Typing.pageStarter(want);
@@ -4397,6 +4397,15 @@ export class Typing {
   /** The app's clipboard page (the clip's editor with id), or its new quick phrase filled in with the clip. */
   static openClip(id?: number, asPhrase: boolean = false): void {
     Typing.openApp(asPhrase ? PHRASES_PAGE : CLIPBOARD_PAGE, id === undefined ? {} : { 'clip': id });
+  }
+
+  /** The app's clipboard page: a new folder of 收藏, the clip [id] put into it, or [folder] to rename. */
+  static openClipFolder(folder?: string, id?: number): void {
+    const more: Record<string, number | boolean | string> = folder === undefined ? { 'add': true } : { 'folder': folder };
+    if (id !== undefined) {
+      more['clip'] = id;
+    }
+    Typing.openApp(CLIPBOARD_PAGE, more);
   }
 
   // IME Kit's "forward" is before the cursor (deleteBackward deletes what follows it); asked for generously, whatever

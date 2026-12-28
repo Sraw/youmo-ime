@@ -184,17 +184,18 @@ final class Restores {
         let favorites = self.favorites()
         let build = Self.build(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
         let own = BackupOwn(build: build, package: nil, created: Int64(now.timeIntervalSince1970 * 1000), settingsJson: local.settingsJson,
-                            inputMethodsJson: local.inputMethodsJson, favorites: favorites ?? [], customThemes: [], android: [])
+                            inputMethodsJson: local.inputMethodsJson, favorites: favorites?.all ?? [], clipFolders: favorites?.folders ?? [], customThemes: [], android: [])
         return Exported(summary: try backups.export(caps: caps(), own: own, learning: learning, out: out.path), learning: learning != nil,
                         favorites: favorites != nil)
     }
 
     /// nil where they do not read, which is not none.
-    private func favorites() -> [BackupFavorite]? {
+    private func favorites() -> (all: [BackupFavorite], folders: [String])? {
         do {
             // a read here takes no restore's in: they would be in no backup made before the clipboard next changes
             if clips.restored() { try ClipStore.change { try clips.takeIn() } }
-            return try clips.favorites().map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive) }
+            let kept = try clips.forBackup()
+            return (kept.all.map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive, folder: $0.folder) }, kept.folders)
         } catch {
             log("favourites not read for a backup", error)
             return nil

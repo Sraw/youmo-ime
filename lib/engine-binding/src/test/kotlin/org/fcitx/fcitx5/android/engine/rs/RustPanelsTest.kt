@@ -5,6 +5,9 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders.Action
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders.Button
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders.Line
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseStore
@@ -92,6 +95,29 @@ class RustPanelsTest {
         t += RustSwipePick.startsSwipe(x, y, 8f)
         val (at, least, most) = Triple(random.nextInt(-10, 310).toFloat(), random.nextInt(300).toFloat(), random.nextInt(300).toFloat())
         t += RustSwipePick.scrollDirection(at, least, most, 300, 80, 16f)
+    }
+
+    @Test
+    fun itsFolders() {
+        val folders = listOf("工作", "家")
+        fun chip(what: RustClipFolders.Button, folder: String = "", kind: Int = 0) = RustClipFolders.Chip(what, folder, kind)
+        assertEquals(
+            listOf(chip(Button.All), chip(Button.Folder, "工作"), chip(Button.Folder, "家"), chip(Button.Kind, kind = 4), chip(Button.New)),
+            RustClipFolders.chips(ClipboardPage.Favorites, folders, 4),
+        )
+        assertEquals(emptyList<RustClipFolders.Chip>(), RustClipFolders.chips(ClipboardPage.Recent, folders, 0))
+        assertEquals("家" to 0, RustClipFolders.kept("家", 0, folders, 7))
+        assertEquals("" to 2, RustClipFolders.kept("", 2, folders, 3))
+        fun line(what: RustClipFolders.Line, folder: String = "", on: Boolean = false) = RustClipFolders.Target(what, folder, on)
+        val each = listOf(line(Line.Folder, "工作"), line(Line.Folder, "家"), line(Line.New))
+        assertEquals(each, RustClipFolders.targets(folders, null))
+        assertEquals(listOf(line(Line.Out, on = true)) + each, RustClipFolders.targets(folders, ""))
+        assertEquals(listOf(Action.Rename, Action.Right, Action.Delete), RustClipFolders.menu(folders, "工作"))
+        assertEquals(folders.reversed(), RustClipFolders.moved(folders, "家", -1))
+        assertEquals(null, RustClipFolders.moved(folders, "家", 1))
+        assertEquals(folders + "书", RustClipFolders.merged(folders, listOf("书", "家")))
+        assertEquals(RustClipFolders.Name("工作", null), RustClipFolders.name(" 工作\n"))
+        assertEquals(listOf("reserved", "invalid", "invalid"), listOf("链接", " ", "字".repeat(21)).map { RustClipFolders.name(it).wrong })
     }
 
     @Test

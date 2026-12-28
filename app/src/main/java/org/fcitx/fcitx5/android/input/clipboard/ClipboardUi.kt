@@ -26,6 +26,7 @@ import androidx.transition.TransitionManager
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIcons
@@ -52,7 +53,7 @@ import splitties.views.setPaddingDp
 import timber.log.Timber
 import kotlin.math.ceil
 
-class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseKind: (Int) -> Unit = {}) : Ui {
+class ClipboardUi(override val ctx: Context, private val theme: Theme, filterActs: ClipboardFilterUi.Acts? = null) : Ui {
 
     private fun list() = recyclerView {
         addItemDecoration(SpacesItemDecoration(dp(CARD_GAP_DP)))
@@ -68,7 +69,7 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseK
 
     val favoritesEmptyUi = ClipboardInstructionUi.Empty(ctx, theme, favorites = true)
 
-    val filter = ClipboardFilterUi(ctx, theme, ScenePanels.clipboard(ctx, theme), onChooseKind)
+    val filter = ClipboardFilterUi(ctx, theme, ScenePanels.clipboard(ctx, theme), filterActs)
 
     val viewAnimator = view(::ViewAnimator) {
         for (v in listOf(recentList, favoritesList, emptyUi.root, favoritesEmptyUi.root, enableUi.root)) {
@@ -79,7 +80,7 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseK
     override val root = coordinatorLayout {
         ThemeColors.panel(ThemeManager.shownLook(theme).palette, ThemeManager.shownLook(theme).keys)?.let { backgroundColor = it }
         add(viewAnimator, defaultLParams(matchParent, matchParent))
-        add(filter, defaultLParams(wrapContent, wrapContent))
+        add(filter, defaultLParams(matchParent, wrapContent))
         addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) post(::placeFilter)
         }
@@ -110,24 +111,28 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseK
             list.requestLayout()
             if (atTop) list.scrollToPosition(0)
         }
+        // its hint too, under the folders of an empty 收藏
+        (favoritesEmptyUi.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin = room
+        favoritesEmptyUi.root.requestLayout()
         moveFilter()
     }
 
     private fun moveFilter() {
-        val list = if (viewAnimator.displayedChild == 1) favoritesList else recentList
-        val first = list.findViewHolderForAdapterPosition(0)?.itemView
+        val list = viewAnimator.getChildAt(viewAnimator.displayedChild) as? RecyclerView
+        val first = list?.findViewHolderForAdapterPosition(0)?.itemView
         filter.translationY = when {
-            filterStays || !list.canScrollVertically(-1) -> 0f
+            // over a hint it has nothing to go up with
+            filterStays || list?.canScrollVertically(-1) != true -> 0f
             first == null -> -filter.height.toFloat()
             else -> (first.top - ctx.dp(CARD_GAP_DP) - list.paddingTop).toFloat().coerceIn(-filter.height.toFloat(), 0f)
         }
     }
 
-    /** [offered] 0: no row. */
-    fun showFilter(offered: Int, chosen: Int) {
+    /** None of [chips]: no row. */
+    fun showFilter(chips: List<RustClipFolders.Chip>, chosen: ClipFilter) {
         val was = filter.isVisible
-        filter.show(offered, chosen)
-        if (was != filter.isVisible) placeFilter()
+        filter.show(chips, chosen)
+        if (was != filter.isVisible) placeFilter() else moveFilter()
     }
 
     // the emoji panel's category tabs' colours

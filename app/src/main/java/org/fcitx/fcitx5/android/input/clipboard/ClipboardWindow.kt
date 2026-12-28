@@ -32,10 +32,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.KeyState
+import org.fcitx.fcitx5.android.data.clipboard.ClipShelf
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.DeletedFolder
+import org.fcitx.fcitx5.android.data.clipboard.FolderNamed
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardSearch
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
@@ -66,10 +70,9 @@ import timber.log.Timber
 import java.lang.ref.WeakReference
 
 /**
- * [backFrom]: the page 切词 was opened from, shown again on the way back, with the filter then [chosen]
- * ([ClipboardKind.bit]s, 0 for all).
+ * [backFrom]: the page 切词 was opened from, shown again on the way back, with the filter then [chosen].
  */
-class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var chosen: Int = 0) :
+class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var chosen: ClipFilter = ClipFilter()) :
     InputWindow.ExtendedInputWindow<ClipboardWindow>(), InputBroadcastReceiver {
 
     private val service: FcitxInputMethodService by manager.inputMethodService()
@@ -150,19 +153,20 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
             page,
         ) {
             override fun isFirst(entry: ClipboardEntry, position: Int) =
-                if (chosen == 0) position == 0 else kinds.firstOrNull()?.first == entry.id
+                if (chosen == ClipFilter()) position == 0 else kinds.firstOrNull()?.first == entry.id
 
             override fun onFavorite(id: Int) {
-                service.lifecycleScope.launch {
-                    val said = when (ClipboardManager.favorite(id) ?: return@launch) {
-                        ClipboardManager.Favorited.Added -> R.string.clipboard_favorited
-                        ClipboardManager.Favorited.AddedSensitive -> R.string.clipboard_favorited_sensitive
-                        ClipboardManager.Favorited.Already -> R.string.clipboard_already_favorite
-                        ClipboardManager.Favorited.Gone -> R.string.clipboard_entry_gone
-                    }
-                    searchAgain()
-                    service.say(said)
-                }
+                filed("") { ClipboardManager.favorite(id) }
+            }
+
+            override fun onFavoriteTo(view: View, id: Int) {
+                offerFolders(view, menu, id, null) { folder -> filed(folder) { ClipboardManager.favoriteTo(id, folder) } }
+            }
+
+            override fun onMoveTo(view: View, id: Int) {
+                val now = shelf.of[id].orEmpty()
+                // where it is already: nothing to do or say
+                offerFolders(view, menu, id, now) { folder -> if (folder != now) filed(folder) { ClipboardManager.setFolder(id, folder) } }
             }
 
             override fun onUnfavorite(id: Int) {
@@ -221,6 +225,32 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
 
             override fun onPaste(entry: ClipboardEntry) = paste(entry)
         }
+    }
+
+    private fun filed(folder: String, act: suspend () -> ClipboardManager.Favorited?) {
+        service.lifecycleScope.launch {
+            val came = act() ?: return@launch service.say(R.string.clipboard_not_written)
+            searchAgain()
+            service.say(context.saidOf(came, folder))
+        }
+    }
+
+    /** The second menu, in the first one's place: 收藏's folders for the entry [id], the one it is in [now] ticked if it is a favourite. */
+    private fun offerFolders(anchor: View, menu: OpenMenu, id: Int, now: String?, into: (String) -> Unit) {
+        val targets = RustClipFolders.targets(shelf.folders, now)
+        val rows = targets.map { target ->
+            val label = when (target.what) {
+                RustClipFolders.Line.Out -> context.getString(R.string.clip_folder_none)
+                RustClipFolders.Line.Folder -> target.folder
+                RustClipFolders.Line.New -> context.getString(R.string.clip_folder_new)
+            }
+            IconMenu.Row(label, checked = target.on.takeIf { now != null && target.what != RustClipFolders.Line.New })
+        }
+        menu.show(IconMenu(anchor, rows) { picked ->
+            val target = targets[picked]
+            if (target.what != RustClipFolders.Line.New) return@IconMenu into(target.folder)
+            ifKept(id) { if (now == null) AppUtil.launchClipFolder(context, keep = id) else AppUtil.launchClipFolder(context, move = id) }
+        })
     }
 
     // a result outlives its entry when the limit cleans up during the search
@@ -381,7 +411,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
     }
 
     private val ui by lazy {
-        ClipboardUi(context, theme, ::chooseKind).apply {
+        ClipboardUi(context, theme, filterActs).apply {
             for ((list, view) in listOf(ClipboardPage.Recent to recentList, ClipboardPage.Favorites to favoritesList)) {
                 view.layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
                 view.adapter = lists.getValue(list).adapter
@@ -443,7 +473,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         val question = buildSpannedString {
             bold {
                 color(context.styledColorOrDefault(android.R.attr.colorAccent, theme.genericActiveForegroundColor)) {
-                    append(context.getString(if (chosen == 0) R.string.delete_all_recent else R.string.delete_all_recent_filtered))
+                    append(context.getString(if (chosen == ClipFilter()) R.string.delete_all_recent else R.string.delete_all_recent_filtered))
                 }
             }
         }
@@ -471,6 +501,12 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         purge = { u -> service.lifecycleScope.launch { ClipboardManager.purgeUnfavored(*u.toTypedArray()) } },
     )
 
+    // the last deleted back first: each place is among those left by then
+    private val deletedFolders = DeletedEntries<DeletedFolder>(
+        undoDelete = { all -> undoing { all.asReversed().map { ClipboardManager.undoDeleteFolder(it) }.maxOrNull()?.let { sayFailed(it, R.string.learning_undo_gone) } } },
+        purge = {},
+    )
+
     private fun undoing(undo: suspend () -> Unit) {
         service.lifecycleScope.launch {
             undo()
@@ -491,17 +527,75 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
 
     private var kindsJob: Job? = null
 
-    private fun chooseKind(kind: Int) {
-        chosen = kind
-        if (kindsOf == page) filterPage(chosenNow = true)
+    private val offered get() = kinds.fold(0) { all, (_, k) -> all or k }
+
+    private var shelf = ClipShelf()
+
+    // 最近 has none
+    private val folders get() = if (page == ClipboardPage.Favorites) shelf.folders else emptyList()
+
+    private var emptyFolder = false
+
+    private val filterActs = object : ClipboardFilterUi.Acts {
+        override fun choose(filter: ClipFilter) {
+            chosen = filter
+            if (kindsOf == page) filterPage(chosenNow = true)
+        }
+
+        override fun newFolder() = AppUtil.launchClipFolder(context)
+
+        override fun folderMenu(anchor: View, name: String) {
+            val actions = RustClipFolders.menu(shelf.folders, name)
+            val rows = actions.map {
+                val (label, icon) = when (it) {
+                    RustClipFolders.Action.Rename -> R.string.clip_folder_rename to R.drawable.ic_baseline_edit_24
+                    RustClipFolders.Action.Left -> R.string.clip_folder_left to R.drawable.ic_baseline_keyboard_arrow_left_24
+                    RustClipFolders.Action.Right -> R.string.clip_folder_right to R.drawable.ic_baseline_keyboard_arrow_right_24
+                    RustClipFolders.Action.Delete -> R.string.clip_folder_delete to R.drawable.ic_baseline_delete_24
+                }
+                IconMenu.Row(context.getString(label), icon)
+            }
+            promptMenu.show(IconMenu(anchor, rows) { picked ->
+                when (actions[picked]) {
+                    RustClipFolders.Action.Rename -> AppUtil.launchClipFolder(context, rename = name)
+                    RustClipFolders.Action.Left -> moveFolder(name, -1)
+                    RustClipFolders.Action.Right -> moveFolder(name, 1)
+                    RustClipFolders.Action.Delete -> deleteFolder(name)
+                }
+            })
+        }
+    }
+
+    private fun sayFailed(said: FolderNamed.Said, gone: Int) = when (said) {
+        FolderNamed.Said.Gone -> service.say(gone)
+        FolderNamed.Said.Unwritten -> service.say(R.string.clipboard_not_written)
+        else -> Unit
+    }
+
+    private fun moveFolder(name: String, by: Int) {
+        service.lifecycleScope.launch { sayFailed(ClipboardManager.moveFolder(name, by), R.string.clip_folder_gone) }
+    }
+
+    private fun deleteFolder(name: String) {
+        service.lifecycleScope.launch {
+            val (said, deleted) = ClipboardManager.deleteFolder(name)
+            if (deleted == null) return@launch sayFailed(said, R.string.clip_folder_gone)
+            service.say(context.getString(R.string.clip_folder_deleted, name), deletedFolders.deleted(listOf(deleted)).second)
+        }
     }
 
     private fun filterPage(chosenNow: Boolean) {
-        val offered = kinds.fold(0) { all, (_, k) -> all or k }
-        val kept = RustClipboardPages.kindKept(chosen, offered)
+        val (folder, kind) = RustClipFolders.kept(chosen.folder, chosen.kind, folders, offered)
+        val kept = ClipFilter(folder, kind)
         val fellBack = kept != chosen
         chosen = kept
-        lists.getValue(page).filter(if (chosen == 0) null else kinds.filter { it.second and chosen != 0 }.map { it.first }, chosenNow || fellBack)
+        val only = when {
+            folder.isNotEmpty() -> kinds.filter { shelf.of[it.first] == folder }
+            kind != 0 -> kinds.filter { it.second and kind != 0 }
+            else -> null
+        }?.map { it.first }
+        emptyFolder = folder.isNotEmpty() && only.isNullOrEmpty()
+        lists.getValue(page).filter(only, chosenNow || fellBack)
         showPage()
     }
 
@@ -510,6 +604,9 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         val of = page
         kindsJob = imeScope.launch {
             ClipboardManager.changes.collectLatest {
+                shelf = ClipboardManager.shelf()
+                // the folders at once, before what takes longer: the kinds come after them in the row
+                showPage()
                 kinds = try {
                     ClipboardManager.kinds(of == ClipboardPage.Favorites, clipboardMaskSensitive)
                 } catch (e: CancellationException) {
@@ -535,15 +632,22 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
     }
 
     private fun showPage() {
+        val inEmptyFolder = emptyFolder && page == ClipboardPage.Favorites
         val listening = clipboardEnabledPref.getValue()
         val limit = prefs.clipboardHistoryLimit.getValue()
         when (page) {
             ClipboardPage.Recent -> ui.emptyUi.setHint(limit)
-            ClipboardPage.Favorites -> ui.favoritesEmptyUi.setHint(RustClipboardPages.favoritesEmpty(listening, limit))
+            ClipboardPage.Favorites -> if (inEmptyFolder) ui.favoritesEmptyUi.setFolderHint() else ui.favoritesEmptyUi.setHint(RustClipboardPages.favoritesEmpty(listening, limit))
         }
-        val shows = RustClipboardPages.shows(page, listening, empty.getValue(page))
+        val shows = if (inEmptyFolder) ClipboardShows.Empty else RustClipboardPages.shows(page, listening, empty.getValue(page))
         ui.show(page, shows, searching)
-        ui.showFilter(if (searching || shows != ClipboardShows.List) 0 else kinds.fold(0) { all, (_, k) -> all or k }, chosen)
+        val chips = when {
+            searching -> emptyList()
+            shows == ClipboardShows.List -> RustClipFolders.chips(page, folders, offered)
+            // an empty 收藏 has its folders still
+            else -> RustClipFolders.chips(page, folders, 0)
+        }
+        ui.showFilter(chips, chosen)
     }
 
     override fun onAttached() {

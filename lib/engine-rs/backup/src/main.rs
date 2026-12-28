@@ -244,8 +244,11 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
     }
     for f in favorites["items"].as_array().into_iter().flatten() {
         let text = f["text"].as_str().unwrap_or_default().to_owned();
-        own.favorites.push(Favorite { text, time: f["time"].as_i64().unwrap_or(0), sensitive: false });
+        let folder = f["folder"].as_str().unwrap_or_default().to_owned();
+        own.favorites.push(Favorite { text, time: f["time"].as_i64().unwrap_or(0), sensitive: false, folder });
     }
+    let folders = favorites["folders"].as_array().into_iter().flatten();
+    own.clip_folders = folders.filter_map(|f| f.as_str()).map(Into::into).collect();
     // what the engine would merge into none of its own
     let engine = &roots.root(RootId::Engine).path;
     let stashes = engine.join(restore_stash::DIR);

@@ -97,7 +97,7 @@ class PortableRestoreTest {
             BackupOwn(
                 1, if (platform == BackupPlatform.ANDROID) BuildConfig.APPLICATION_ID else null, 1000, """{"v":1,"values":$settings}""",
                 """{"v":1,"enabled":[${methods.joinToString { "\"$it\"" }}],"offered":["$PINYIN","$ENGLISH"]}""",
-                listOf(BackupFavorite("收藏", 5, false)), emptyList(), android.map { (name, file) -> BackupNamedPath(name, file.path) },
+                listOf(BackupFavorite("收藏", 5, false, "")), emptyList(), emptyList(), android.map { (name, file) -> BackupNamedPath(name, file.path) },
             ),
             null, out.path,
         )

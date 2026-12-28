@@ -433,6 +433,8 @@ sets beside the canvas's own); stickers, raster icons and `KeyEffects` set their
 - The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or raising
   `clbdb`'s version makes any older app that opens the file drop the whole clipboard (`fallbackToDestructiveMigrationOnDowngrade`):
   the version stays 4 unless the owner accepts that loss.
+  So 收藏's folders go in tables of our own beside Room's, made in `onOpen` and asked with `@SkipQueryVerification`: Room and an
+  older app pass over them, `clearAllTables` does not clear them, and a change in them invalidates no open `PagingSource`.
   An entity changed without a new version is worse: new installs work, and Room's identity check refuses every user's file.
   `ClipboardDatabaseMigrationTest` holds each exported schema (`app/schemas/`) to its `shipped` hash; never change a hash there.
   The favourites in a backup are JSON of their own: an app ignores a field it does not know, so one is added without raising

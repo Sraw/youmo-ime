@@ -30,6 +30,7 @@ use crate::zones_door::*;
 use std::collections::HashMap;
 use std::sync::Arc;
 use youmo_kept::clips::ClipCard;
+use youmo_kept::panel::ClipChosen;
 
 struct NoClock;
 
@@ -62,6 +63,10 @@ fn picks() -> RecentPicks {
     RecentPicks { texts: vec!["好".into()], times: vec![1] }
 }
 
+fn in_home() -> ClipChosen {
+    ClipChosen { folder: "家".into(), kind: 0 }
+}
+
 fn of_the_panels(home: &str) -> Vec<Door> {
     let pieces = ClipPieces::new(text("好的"), 9, None);
     let clips = Clips::new(format!("{home}/clips"));
@@ -69,7 +74,7 @@ fn of_the_panels(home: &str) -> Vec<Door> {
     let book = EmojiBook::new(String::new());
     let query = EmojiQuery::new();
     let fold = BarFold::new();
-    let card = ClipCard { id: 1, shown: text("•"), time: 1, sensitive: true, masked: true };
+    let card = ClipCard { id: 1, shown: text("•"), time: 1, sensitive: true, masked: true, folder: text("") };
     vec![
         ("ClipPieces::new", Box::new(|| assert!(ClipPieces::new(text("好"), 9, None).texts().is_empty()))),
         ("ClipPieces::texts", on(&pieces, |p| assert!(p.texts().is_empty()))),
@@ -80,6 +85,10 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("sweep_scrolls", Box::new(|| assert_eq!(sweep_scrolls(99.0, 0.0, 99.0, 99, 9, 1.0), 0))),
         ("ClipSearch::find", on(&search, |s| assert!(s.find(text("h"), 9, 99).is_empty()))),
         ("clip_actions", Box::new(move || assert!(clip_actions(false, card.clone(), false).is_empty()))),
+        ("clip_chips", Box::new(|| assert!(clip_chips(true, vec![text("家")], 1).is_empty()))),
+        ("clip_chosen_kept", Box::new(|| assert_eq!(clip_chosen_kept(in_home(), vec![text("家")], 1).folder, ""))),
+        ("clip_targets", Box::new(|| assert!(clip_targets(vec![text("家")], None).is_empty()))),
+        ("clip_folder_menu", Box::new(|| assert!(clip_folder_menu(vec![text("家")], text("家")).is_empty()))),
         (
             "clean_link",
             Box::new(|| assert_eq!(clean_link(text("https://a.com/?utm_source=x")), "https://a.com/?utm_source=x")),

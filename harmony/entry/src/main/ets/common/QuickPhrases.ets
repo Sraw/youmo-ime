@@ -1,6 +1,6 @@
 // 快速输入's page and the clipboard's: what they list and say, as Android's QuickPhraseFragment and ClipboardWindow. The
 // files are the Rust library's to read and write (QuickPhrases, Clips).
-import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
+import type { ClipChip, ClipFolderSaid, ClipTarget, ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, PHRASES_PAGE } from './InputMethods';
 import { SCHEMES_PAGE } from './OpenedFiles';
 import { Settings } from './Settings';
@@ -12,7 +12,8 @@ export const MAX_CONTENT = 5000;
 export const MAX_FOLDER = 20;
 const MAX_ENTRIES = 5000;
 
-// the keyboard's ask of a page it opens: the clip to edit or save as a phrase, or a new phrase
+// the keyboard's ask of a page it opens: the clip to edit or save as a phrase, or a new phrase; a new folder of 收藏 (add, the
+// clip that goes in it) or one to rename (folder)
 export class PanelAsk {
   readonly clip: number | undefined;
   readonly add: boolean;
@@ -132,11 +133,11 @@ export function phrasesImportSaid(r: ImportedPhrases): string {
 
 // a clip's menu by the names clipActions gives
 export const CLIP_LINES: Record<string, string> = {
-  'Favorite': '收藏', 'Unfavorite': '取消收藏', 'MoveFirst': '移到最前', 'Split': '切词', 'Edit': '编辑',
+  'Favorite': '收藏', 'FavoriteTo': '收藏到… ▸', 'Unfavorite': '取消收藏', 'MoveTo': '移到分类 ▸', 'MoveFirst': '移到最前', 'Split': '切词', 'Edit': '编辑',
   'SaveQuickPhrase': '存为快速输入', 'Share': '分享', 'Delete': '删除'
 };
 
-// the clipboard's filter, by the bits clipKindKept knows
+// the clipboard's filter, by the bits clipChosenKept knows
 export interface ClipKindName {
   bit: number;
   name: string;
@@ -144,6 +145,40 @@ export interface ClipKindName {
 
 export const CLIP_KINDS: ClipKindName[] =
   [{ bit: 0, name: '全部' }, { bit: 1, name: '号码' }, { bit: 2, name: '链接' }, { bit: 4, name: '地址' }];
+
+/** A button of the filter's row. */
+export function chipName(chip: ClipChip): string {
+  return chip.what === 'Folder' ? chip.folder : chip.what === 'New' ? '＋' : CLIP_KINDS.find((k: ClipKindName) => k.bit === chip.kind)?.name ?? '';
+}
+
+/** A line of 收藏到… and 移到分类. */
+export function targetName(target: ClipTarget): string {
+  return target.what === 'Folder' ? target.folder : target.what === 'Out' ? '未分类' : '新建分类';
+}
+
+// a folder's menu by the names clipFolderMenu gives
+export const FOLDER_LINES: Record<string, string> = { 'Rename': '改名', 'Left': '左移', 'Right': '右移', 'Delete': '删除分类' };
+
+export function folderDeleted(name: string): string {
+  return `已删除分类「${name}」，内容还在收藏里`;
+}
+
+export const FOLDER_GONE = '没有这个分类了';
+// all was cleared meanwhile
+export const FOLDER_NOT_BACK = '已经撤销不了了';
+
+/** What came of a clip put into [folder]. */
+export function putSaid(said: string, folder: string): string {
+  return said === 'added' ? `已收藏到「${folder}」` : said === 'sensitive' ? `已收藏到「${folder}」（敏感内容不进备份）` :
+    said === 'moved' ? `已移到「${folder}」` : said === 'out' ? '已移出分类' :
+    said === 'no_folder' ? FOLDER_GONE : FAVORITED[said];
+}
+
+/** Why a folder's name was not taken; '' where it was. */
+export function folderWrong(made: ClipFolderSaid): string {
+  return made.said === 'there' ? '已经有这个分类了' : made.said === 'reserved' ? `「${made.name}」是固定的分类，换个名字` :
+    made.said === 'invalid' ? `分类名不能为空，最多 ${MAX_FOLDER} 个字` : '';
+}
 
 export const FAVORITES_EMPTY: Record<string, string> = {
   'LongPressARecent': '在「最近」里长按一条，选「收藏」',
@@ -164,4 +199,6 @@ export const UNFAVORITED: Record<string, string> = {
   'dropped': '已取消收藏并删除：「最近」不保留', 'moved': '已取消收藏，放回「最近」', 'merged': '已取消收藏'
 };
 
-export const FAVORITED: Record<string, string> = { 'added': '已收藏', 'already': '已在收藏里', 'gone': '这一条已经删除' };
+export const FAVORITED: Record<string, string> = {
+  'added': '已收藏', 'sensitive': '已收藏（敏感内容不进备份）', 'already': '已在收藏里', 'gone': '这一条已经删除', 'full': '收藏已经满了'
+};

@@ -134,14 +134,27 @@ class DeveloperUatTest {
         SettingsHarness().use { st ->
             st.activity
             st.open(SettingsRoute.Developer)
-            st.pref(R.string.clear_clb_db).performClick()
-            st.idle()
-            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-            assertEquals(st.s(R.string.clear_clp_db_confirm), dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+            fun asked(): AlertDialog {
+                val before = ShadowDialog.getLatestDialog()
+                st.pref(R.string.clear_clb_db).performClick()
+                until("asked") {
+                    st.idle()
+                    ShadowDialog.getLatestDialog() !== before
+                }
+                return ShadowDialog.getLatestDialog() as AlertDialog
+            }
+            fun AlertDialog.question() = findViewById<TextView>(android.R.id.message)!!.text.toString()
+            asked().run {
+                assertEquals(st.s(R.string.clear_clp_db_confirm), question())
+                dismiss()
+            }
+            runBlocking { ClipboardManager.newFolder("工作") }
+            val dialog = asked()
+            assertEquals("the folders go too", st.s(R.string.clear_clp_db_confirm_folders), dialog.question())
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             until("cleared", { ClipboardManager.recentCount to ClipboardManager.favoriteCount }) {
                 st.idle()
-                ClipboardManager.recentCount == 0 && ClipboardManager.favoriteCount == 0
+                ClipboardManager.recentCount == 0 && ClipboardManager.favoriteCount == 0 && runBlocking { ClipboardManager.shelf().folders.isEmpty() }
             }
         }
     }

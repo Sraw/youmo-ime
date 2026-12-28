@@ -6,8 +6,8 @@ import { util } from '@kit.ArkTS';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  BackupBuiltIn, BackupCaps, BackupFavorite, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
-  carriedSettings, Clips, LearningHold, LentFile, restoredUndone, ThemePack
+  BackupBuiltIn, BackupCaps, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
+  carriedSettings, Clips, ClipsForBackup, LearningHold, LentFile, restoredUndone, ThemePack
 } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
@@ -238,8 +238,8 @@ export class Restores {
       const local = this.local();
       const favorites = this.favorites();
       const done = await this.onStore((engine: LearningEngine | undefined) => this.tasks().export(caps, {
-        build: this.version().versionCode, created: now, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: favorites ?? [],
-        customThemes: [], android: []
+        build: this.version().versionCode, created: now, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: favorites?.all ?? [],
+        clipFolders: favorites?.folders ?? [], customThemes: [], android: []
       }, engine, out));
       done.favorites = favorites !== undefined;
       return done;
@@ -247,9 +247,9 @@ export class Restores {
   }
 
   // undefined where they do not read, which is not none
-  private favorites(): BackupFavorite[] | undefined {
+  private favorites(): ClipsForBackup | undefined {
     try {
-      return new Clips(this.path(CLIPBOARD_DIR)).favorites();
+      return new Clips(this.path(CLIPBOARD_DIR)).forBackup();
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'favourites not read for a backup: %{public}s', (e as Error).message);
       return undefined;
