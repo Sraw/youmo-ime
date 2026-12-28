@@ -401,8 +401,10 @@ fn name_len(name: &str) -> io::Result<u16> {
     u16::try_from(name.len()).map_err(|_| io::Error::other("a file name past 64 KB"))
 }
 
-fn from_zip(e: ZipError) -> Refusal {
+// [within]: what of the pack was being read, damaged where the zip ends in it
+fn from_zip(e: ZipError, within: &str) -> Refusal {
     match e {
+        e if e.cut() => Refusal::BadFile(within.into()),
         ZipError::Zip(m) => Refusal::Unreadable(m),
         ZipError::Io(e) => Refusal::Unreadable(e.to_string()),
         ZipError::Name(m) => Refusal::NotAPack(m),
@@ -411,14 +413,18 @@ fn from_zip(e: ZipError) -> Refusal {
 }
 
 fn head<R: Read>(zip: &mut ZipStream<R>, name: &str, max: usize) -> Result<Vec<u8>, Refusal> {
-    let entry = zip.next_entry().map_err(from_zip)?.ok_or_else(|| Refusal::NotAPack("empty".into()))?;
+    let Some(entry) = zip.next_entry().map_err(|e| from_zip(e, name))? else {
+        // cut after the manifest; what ends before it may be any file
+        let cut = name != manifest::NAME && zip.cut();
+        return Err(if cut { Refusal::BadFile(name.into()) } else { Refusal::NotAPack("empty".into()) });
+    };
     if entry.name != name {
         return Err(Refusal::NotAPack(format!("no {name}")));
     }
     let mut out = Vec::new();
     let mut buf = vec![0u8; BUFFER];
     loop {
-        let n = zip.read(&mut buf).map_err(from_zip)?;
+        let n = zip.read(&mut buf).map_err(|e| from_zip(e, name))?;
         if n == 0 {
             break;
         }
@@ -442,10 +448,12 @@ fn copy_files<R: Read>(
     let mut buf = vec![0u8; BUFFER];
     let mut copied = 0u64;
     let total = m.size();
-    while let Some(entry) = zip.next_entry().map_err(from_zip)? {
+    loop {
+        let due = || m.files.iter().find(|f| !seen.contains(f.path.as_str())).map_or(UNLISTED, |f| &f.path);
+        let Some(entry) = zip.next_entry().map_err(|e| from_zip(e, due()))? else { break };
         if entry.is_dir() {
             // a directory holds nothing: one that inflates to anything is refused before it is read through
-            if zip.read(&mut buf).map_err(from_zip)? != 0 {
+            if zip.read(&mut buf).map_err(|e| from_zip(e, UNLISTED))? != 0 {
                 return Err(Refusal::BadFile(UNLISTED.into()));
             }
             continue;
@@ -476,7 +484,9 @@ fn copy_files<R: Read>(
             // a file's bytes changed after it was made fail the zip's CRC before the hash: the same file wrong
             let n = match zip.read(&mut buf) {
                 Ok(n) => n,
-                Err(ZipError::Io(e)) => return Err(Refusal::Unreadable(e.to_string())),
+                Err(ZipError::Io(e)) if e.kind() != io::ErrorKind::UnexpectedEof => {
+                    return Err(Refusal::Unreadable(e.to_string()));
+                }
                 Err(_) => return Err(Refusal::BadFile(file.path.clone())),
             };
             if n == 0 {

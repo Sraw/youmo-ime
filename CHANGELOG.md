@@ -26,7 +26,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **能导入更多皮肤，样子也更像原来的**：搜狗的自制皮肤和只换壁纸的皮肤（`.ssf`）、自己做的讯飞 `.it`、QQ 的 `.qisx`，和一部分以前打不开的百度皮肤。也可以在网页上[转换皮肤](https://sraw.github.io/youmo-ime/theme-maker/convert/)，先看预览再下载，文件不会上传。
 - **每个键盘能单独选普通还是分体**：在 **外观 → 大小与样式 → 每个键盘单独设置**（鸿蒙在 **外观 → 分体和悬浮**）里，竖屏、横屏分开选，没选过的跟着总的设置。手机横屏分体时，九键、14 键、18 键、笔画旁边也有数字区了，不想要就把 **宽屏时窄键盘旁边** 选成「空着」。
 - **iPhone 有分体键盘了**：26 键分成左右两半，九键这类靠一边、旁边是数字区。横屏默认就是分体，竖屏也能选，在 **外观 → 大小与样式** 里换（[说明](docs/settings.md#大小与样式)）。
-- **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码**、**五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，要先导入新的文字包（v5）。iPhone 不带魔然，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除（[说明](docs/pinyin.md#内置的码表)）。
+- **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码**、**五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，安卓要先导入新的文字包（v5），鸿蒙、iPhone 自带。iPhone 不带魔然，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除（[说明](docs/pinyin.md#内置的码表)）。
 
 ### 小改动
 
@@ -152,8 +152,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 拼音里按笔画或拆字查出字以后点声调，读这个声调的字留着；查出的生僻字也标读音，按拆字查出的也能屏蔽。
 - 码表里用拼音反查时，删掉或撤销一个词以后，候选旁的编码还在；字卡上的笔画数也对了。
 - 九键从左边挑读音以后，「你高吗」这样改选两次就排第一；没有改变首选的，不再当成改选。
-- **单字的读音清理了一遍**：打 `pi` 不再出「被」，打 `xuan` 不再出「县」，少见的读音排到常用字后面。要用新的文字包（v5）。
-- 词库补了「几棵、每棵、每枚、急了、亏了、跑通」。要用新的文字包（v5）。
+- **单字的读音清理了一遍**：打 `pi` 不再出「被」，打 `xuan` 不再出「县」，少见的读音排到常用字后面。安卓要导入新的文字包（v5），鸿蒙、iPhone 自带。
+- 词库补了「几棵、每棵、每枚、急了、亏了、跑通」。安卓要导入新的文字包（v5），鸿蒙、iPhone 自带。
 - **存储卡顿时，打字不再跟着卡**。
 - 码表里没打完的词，不会因为接着点进密码框被记住。
 - 两个拇指同时按一个大键（18 键、14 键开着左右滑时），两下都算；一个手指在键上滑动时，另一个手指点这个键不再没反应。
@@ -211,6 +211,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的。
 - 菜单里的「自定义词组」改叫「自定义短语」，安卓工具栏的「隐藏键盘」改叫 **收起键盘**，和别处一样。
 - 开着读屏时，设置列表里的按钮读得出是哪一行的，也能用 **上移**、**下移** 排序（安卓）；注音的声调键读「一声」到「轻声」。
+- 没下载完的资源包，导入时说文件坏了、请重新下载，不再是一句看不懂的英文。
 
 **鸿蒙和 iPhone 都有**
 
@@ -252,6 +253,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **只有 iPhone**
 
+- **按键字符和快捷键** 里，18 键 L 的长按列表显示 `:` 了，改了别的再保存也不会把它弄丢。
 - **选中很长一段再剪切、复制，中间的字不再丢**：系统不给键盘整段时不动它，并说一声。
 - ⌫ 上滑、左滑只删到前面的图片为止，不再把图片一起删；**撤销** 不会放进网页里的另一个输入框。
 - 14 键、18 键和双拼九键上也能画笔画、声调了；乱序17 点偏了也纠错。
@@ -284,7 +286,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **More skins import, and look more like themselves**: Sogou's self-made and wallpaper-only skins (`.ssf`), iFlytek `.it` files people made, QQ's `.qisx`, and some Baidu skins that could not be opened. Skins can also be [converted on the web](https://sraw.github.io/youmo-ime/theme-maker/convert/), with a preview before the download; the file is not uploaded.
 - **Each keyboard can be normal or split by itself**: in **外观 → 大小与样式 → 每个键盘单独设置** (HarmonyOS: **外观 → 分体和悬浮**), upright and turned apart; what you leave alone follows the general setting. On a phone turned with the split style, the nine, 14 and 18 keys and strokes now have the number area beside them; set **宽屏时窄键盘旁边** to 空着 to leave it out.
 - **iPhone has the split keyboard**: the 26 keys in two halves, the nine keys and the like at one side with the number area beside them. It is the default with the phone turned, and can be chosen upright, in **外观 → 大小与样式** ([more](docs/settings.md#大小与样式)).
-- **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, in **Shared input → Pinyin → 辅助码**, once the new text pack (v5) is imported. The iPhone does not carry 魔然 and can [import it](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音 and are removed if their authors ask ([more](docs/pinyin.md#内置的码表)).
+- **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, in **Shared input → Pinyin → 辅助码**, on Android once the new text pack (v5) is imported; HarmonyOS and iPhone carry it. The iPhone does not carry 魔然 and can [import it](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音 and are removed if their authors ask ([more](docs/pinyin.md#内置的码表)).
 
 ### Smaller changes
 
@@ -410,8 +412,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A tone tapped after characters were looked up by strokes or parts in pinyin keeps those read in it; rare characters found so show their readings, and those found by parts can be blocked.
 - In a table's look-up by pinyin, the codes beside the candidates stay after a word is deleted or that is undone; the stroke counts on character cards are right.
 - After a reading is taken from the nine keys' left column, a correction such as 你高吗 comes first after two picks; one that leaves the first candidate as it was no longer counts as a correction.
-- **Single characters' readings are cleaned up**: `pi` no longer gives 被, nor `xuan` 县, and rare readings come after the common characters. Needs the new text pack (v5).
-- The dictionary gained 几棵, 每棵, 每枚, 急了, 亏了 and 跑通. Needs the new text pack (v5).
+- **Single characters' readings are cleaned up**: `pi` no longer gives 被, nor `xuan` 县, and rare readings come after the common characters. Android needs the new text pack (v5); HarmonyOS and iPhone carry it.
+- The dictionary gained 几棵, 每棵, 每枚, 急了, 亏了 and 跑通. Android needs the new text pack (v5); HarmonyOS and iPhone carry it.
 - **Slow storage no longer slows typing**.
 - An unfinished word in a code table is no longer learned because you tapped into a password field next.
 - Two thumbs on one wide key at once (18 and 14 keys with swipes left and right on) are two taps; a key tapped while another finger swipes on it is no longer lost.
@@ -469,6 +471,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **清掉最近** soon after a restore says from what time it cleared.
 - In the menus 自定义词组 is now 自定义短语, and the Android toolbar's 隐藏键盘 is **收起键盘**, as elsewhere.
 - With a screen reader, buttons in the settings' lists say which row they are for, and **Move up** and **Move down** order the rows (Android); Zhuyin's tone keys are read by name.
+- A resource pack whose download was cut off is now said to be damaged, with the advice to download it again, instead of a technical error.
 
 **Both HarmonyOS and iPhone**
 
@@ -510,6 +513,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **iPhone only**
 
+- In **Key characters and shortcuts**, the long press of the 18 keys' L shows its `:`, and saving a change to that list no longer drops it.
 - **Cutting or copying a very long selection no longer loses its middle**: where the system does not give the keyboard all of it, nothing is touched and you are told.
 - ⌫ swiped up or left deletes only as far as the picture before it, not the picture too; **撤销** no longer puts text into another field of a web page.
 - Strokes and tones can be drawn on the 14 and 18 keys and Shuangpin's nine keys; slips on 乱序17 are corrected.

@@ -390,6 +390,22 @@ mod tests {
         }
     }
 
+    // its own name among 'the other versions' is Android's sentence shown there
+    #[test]
+    fn harmonyos_is_not_told_of_itself_as_another_platform() {
+        for language in [Language::Chinese, Language::English] {
+            for e in entries(&OHOS, &now(language)) {
+                let said = format!("{} {}", e.title, e.summary);
+                assert!(!said.contains("鸿蒙") && !said.contains("HarmonyOS"), "{}: {said}", e.id);
+            }
+        }
+        // as the page itself says it
+        let page = include_str!("../../../../../harmony/entry/src/main/ets/pages/Backup.ets");
+        let all = entries(&OHOS, &now(Language::Chinese));
+        let backup = all.iter().find(|e| e.id == "pref:export_user_data").unwrap();
+        assert!(page.contains(&format!("'{}'", backup.summary)), "{}", backup.summary);
+    }
+
     // a setting added is to be found: a title in rows.rs and a place in pages.rs, or why it has none
     #[test]
     fn every_setting_a_platform_has_is_found_there() {

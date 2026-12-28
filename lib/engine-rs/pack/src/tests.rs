@@ -319,9 +319,30 @@ fn a_pack_zipped_again_with_compression_imports_and_is_stored_for_mapping() {
     std::fs::write(&src, &changed).unwrap();
     assert!(built::checker().begin(&src).and_then(|c| c.write_to(&out)).is_err());
     assert!(!out.exists());
-    let root = scratch("shelf-rezipped-cut");
-    let (s, ..) = shelf(&root);
-    assert!(matches!(import(&s, &pack[..pack.len() / 2]), ImportResult::Refused(Refusal::Unreadable(_))));
+}
+
+// a download that did not finish, wherever it stopped: damaged on every platform, never a zip library's words
+#[test]
+fn a_pack_cut_off_anywhere_is_a_damaged_one() {
+    let files: &[(&str, &[u8])] = &[("engine/pinyin.data", PINYIN), ("handwriting/model.bin", b"strokes")];
+    for (deflate, descriptor) in [(false, false), (true, false), (true, true)] {
+        let pack = signed_any(files, deflate, descriptor);
+        let dir = scratch("cut-off");
+        let (src, out) = (dir.join("in.zip"), dir.join("text.youmopack"));
+        let starts: Vec<_> = (0..pack.len() - 3).filter(|&i| pack[i..i + 4] == [0x50, 0x4b, 3, 4]).collect();
+        // from the first header's end to the last file's
+        for len in 30..pack.len() - 22 {
+            std::fs::write(&src, &pack[..len]).unwrap();
+            let told = built::checker().begin(&src).and_then(|c| c.write_to(&out));
+            let Err(Refusal::BadFile(name)) = &told else { panic!("{deflate} {descriptor} cut at {len}: {told:?}") };
+            let names = ["manifest.json", "manifest.sig", "engine/pinyin.data", "handwriting/model.bin"];
+            let within = starts.iter().filter(|&&s| s <= len).count() - 1;
+            assert_eq!(name, names[within], "{deflate} {descriptor} cut at {len}");
+            assert!(!out.exists());
+        }
+        let r = import_fresh(&pack[..starts[2] + 60]);
+        assert_eq!(r, ImportResult::Refused(Refusal::BadFile("engine/pinyin.data".into())), "Android's way in");
+    }
 }
 
 // a local header field of the entry [name] in [zip], set to [value]
