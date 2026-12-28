@@ -76,7 +76,7 @@
 到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 的最新版，在页面下面的附件里下载。第一次安装要两个文件：
 
 1. **安装包** `youmo-<版本>.apk`（约 35.1 MB）：先装它。
-2. **文字包** `youmo-text-v<N>.youmopack`（约 313 MB，词库和模型）：装好后打开应用，在 **设置 → 资源包** 导入，导入了才能打字。
+2. **文字包** `youmo-text-v<N>.youmopack`（约 318 MB，词库和模型）：装好后打开应用，在 **设置 → 资源包** 导入，导入了才能打字。
 
 要语音输入，再下一个语音包，同样导入：`youmo-voice-basic-v<N>.youmopack`（约 176 MB），或更准的增强语音包 `youmo-voice-enhanced-v<N>.youmopack`（约 561 MB），二选一。
 需要 Android 10 以上的 arm64 手机，详细步骤见[安装与上手](docs/getting-started.md)。资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
@@ -172,7 +172,7 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 From the files at the bottom of the latest [release](https://github.com/Sraw/youmo-ime/releases/latest). A first install takes two:
 
 1. **The APK**, `youmo-<version>.apk` (about 35.1 MB): install it first.
-2. **The text pack**, `youmo-text-v<N>.youmopack` (about 313 MB, the dictionary and models): open the app and import it under **Settings → Resource packs**; the keyboard types only once it is there.
+2. **The text pack**, `youmo-text-v<N>.youmopack` (about 318 MB, the dictionary and models): open the app and import it under **Settings → Resource packs**; the keyboard types only once it is there.
 
 For voice input, download a voice pack too and import it the same way: `youmo-voice-basic-v<N>.youmopack` (about 176 MB), or the more accurate enhanced one, `youmo-voice-enhanced-v<N>.youmopack` (about 561 MB), one or the other.
 Needs an arm64 phone on Android 10 or later. When no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.

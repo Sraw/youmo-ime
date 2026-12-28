@@ -5,7 +5,7 @@ together; many are no words (作为一, 获得各种, 日皮视频). Packed unre
 (dev/TRAINING-PLAN.md 11.7b: on the new-word set a clean layer of 363 words +8.9, a dirty one of
 780,000 nothing, and −4.2 once ranked above the rest). These lists are what was decided, kept in the repository so a decision is made once:
 each release's word pack is `pack --lexicon lexicon/add.tsv`, and a word in either list is never
-put before a curator again. In December 2026 `add.tsv` holds 73,185 words, `reject.tsv` 377,731: of that month's
+put before a curator again. In December 2026 `add.tsv` holds 73,191 words, `reject.tsv` 377,571: of that month's
 18,153 candidates 377 were taken, and of October's 8,918 words of two characters, read again by the rule below
 (How a candidate is judged), 5,620 went to `reject.tsv`.
 

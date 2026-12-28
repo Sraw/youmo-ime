@@ -237,7 +237,7 @@ they stay: a pack carries no code.
   characters past the BMP in `stroke.data`, which apps up to 0.7.2 would index by half a character).
   Data an older pack lacks and the app can do without is found by the pack's file list, not its version
   (text v2 added 五笔 98's two tables, minVersion stayed 1: `PackStore.hasWubi98`, `InputMethodCatalog.hasWubi98`; v4, 0.8.0, brought the new words of
-  `words-202612`, the audited dictionary and one form an English word, in v3's format, so an older pack is read as before, without them; v5, 0.8.1, the 辅助码 tables: `PackStore.auxCodesLacking`).
+  `words-202612`, the audited dictionary and one form an English word, in v3's format, so an older pack is read as before, without them; v5, 0.8.1, the 辅助码 tables: `PackStore.auxCodesLacking`, `table/stroke-words.data`, the single characters' reviewed readings and `words-202612-2`).
 - **Signing.** Ed25519, `youmo-pack`'s own (`lib/engine-rs/pack`, RFC 8032 vectors); the build signs with the
   JDK's. The APK trusts the keys in `BuildConfig.PACK_KEYS`: `app/pack-keys/release.pub`'s, and the
   committed test key (`test-ed25519.pem`, `test.pub`) too only in the build types listed in
