@@ -6,10 +6,12 @@ use crate::limits::{ENTRIES, SMALL_BYTES};
 use crate::manifest::Few;
 use serde::Deserialize;
 use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use serde_json::json;
+use serde_json::{Value as Json, json};
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
+use youmo_board::clip_folders::merged;
 use youmo_board::renamed_keys;
+use youmo_host::quickphrase_book::files::clip_folder;
 use youmo_settings::schema::{
     Check, Kind, LONG_TEXT_MAX, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
 };
@@ -368,6 +370,12 @@ struct FavoritesFile {
 }
 
 #[derive(Deserialize)]
+struct FoldersFile {
+    #[serde(default)]
+    folders: Vec<Json>,
+}
+
+#[derive(Deserialize)]
 struct FavoriteItem {
     #[serde(rename = "text")]
     _text: String,
@@ -387,37 +395,57 @@ pub struct Favorite {
 }
 
 /// The favorites.json of the user's `folders` and of those not sensitive, each text once, the latest first; how many it has,
-/// and of how many: past what a reader takes the oldest are left out. `v` stays 1 with folders: 0.8.0 passes over them.
+/// and of how many: past what a reader takes the oldest are left out. The folders have the room the favourites leave. `v`
+/// stays 1 with folders: 0.8.0 passes over them.
 pub(crate) fn favorites_json(folders: &[String], mut all: Vec<Favorite>) -> (String, u64, u64) {
     let hidden: HashSet<String> = all.iter().filter(|f| f.sensitive).map(|f| f.text.clone()).collect();
     all.retain(|f| !hidden.contains(&f.text));
     all.sort_by(|a, b| (b.time, &a.text).cmp(&(a.time, &b.text)));
     let mut seen = HashSet::new();
     all.retain(|f| seen.insert(f.text.clone()));
-    let folders = if folders.is_empty() { String::new() } else { format!("\"folders\":{},", json!(folders)) };
-    let mut items: Vec<String> = Vec::new();
-    let mut bytes = 64 + folders.len() as u64;
-    for f in &all {
-        let mut item = json!({"text": f.text, "time": f.time});
-        if !f.folder.is_empty() {
-            item["folder"] = json!(f.folder);
+    let mut bytes = 64;
+    let mut fits = |text: &str| {
+        let with = bytes + text.len() as u64 + 1;
+        let fits = with <= SMALL_BYTES;
+        if fits {
+            bytes = with;
         }
-        let item = item.to_string();
-        bytes += item.len() as u64 + 1;
-        if bytes > SMALL_BYTES || items.len() as u64 + 1 == ENTRIES {
+        fits
+    };
+    let mut items: Vec<Json> = Vec::new();
+    for f in &all {
+        let item = json!({"text": f.text, "time": f.time});
+        if items.len() as u64 + 1 == ENTRIES || !fits(&item.to_string()) {
             break;
         }
         items.push(item);
     }
+    let mut names = merged(&[], folders);
+    names.retain(|f| fits(&json!(f).to_string()));
+    let named: HashSet<&str> = names.iter().map(String::as_str).collect();
+    for (item, f) in items.iter_mut().zip(&all) {
+        if named.contains(f.folder.as_str()) && fits(&format!("\"folder\":{}", json!(f.folder))) {
+            item["folder"] = json!(f.folder);
+        }
+    }
+    let folders = if names.is_empty() { String::new() } else { format!("\"folders\":{},", json!(names)) };
+    let items: Vec<String> = items.iter().map(Json::to_string).collect();
     let n = items.len() as u64;
     (format!("{{\"v\":{DATA_V},{folders}\"items\":[{}]}}\n", items.join(",")), n, all.len() as u64)
 }
 
-/// How many a favorites.json has.
+/// How many a favorites.json has; of one of folders alone, how many of those: it is told what the restore brings.
 pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
     version(bytes, DATA_V)?;
     let FavoritesFile { items: Few(items) } = body(bytes)?;
-    items.map(|i| i.len() as u64).ok_or(SkipReason::BadItem)
+    match items.map(|i| i.len() as u64).ok_or(SkipReason::BadItem)? {
+        // folders that do not read are none, as in the restore
+        0 => Ok(serde_json::from_slice(bytes).map_or(0, |FoldersFile { folders }| {
+            let names: Vec<String> = folders.iter().filter_map(|f| clip_folder(f.as_str()?).ok()).collect();
+            merged(&[], &names).len() as u64
+        })),
+        n => Ok(n),
+    }
 }
 
 #[cfg(test)]

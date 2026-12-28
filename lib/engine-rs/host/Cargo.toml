@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+unicode-properties = { version = "0.1", default-features = false, features = ["emoji"] }
 youmo-engine = { path = "../core" }
 
 [dev-dependencies]

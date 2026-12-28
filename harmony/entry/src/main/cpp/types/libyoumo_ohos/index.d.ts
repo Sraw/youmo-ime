@@ -2527,6 +2527,11 @@ export interface ClipKinds {
   offered: number;
 }
 
+export interface ClipsForBackup {
+  all: BackupFavorite[];
+  folders: string[];
+}
+
 /** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
@@ -2536,6 +2541,8 @@ export class Clips {
   /** list and 收藏's folders, of one read. */
   page(favorites: boolean): ClipPage;
   folders(): string[];
+  /** favorites and their folders, of one read. */
+  forBackup(): ClipsForBackup;
   /** The kinds of a page's clips, told on libuv's thread. */
   kindsLater(favorites: boolean): Promise<ClipKinds>;
   get(id: number): Clip | null;
@@ -2544,11 +2551,11 @@ export class Clips {
   trim(limit: number): number;
   /** 'added', 'already' or 'gone'. */
   favorite(id: number, now: number): string;
-  /** Into a folder: 'added', 'moved' (a favourite already, there now), 'already' or 'gone'. */
+  /** Into a folder: 'added', 'moved' (a favourite already, there now), 'already', 'gone', 'full', or 'no_folder': the clip is there, the folder is not, and nothing is changed. */
   favoriteTo(id: number, folder: string, now: number): string;
-  /** A favourite into a folder, '' for none: 'moved', 'out', 'already' or 'gone'. */
+  /** A favourite into a folder, '' for none: 'moved', 'out', 'already', 'gone' or favoriteTo's 'no_folder'. */
   setFolder(id: number, folder: string): string;
-  /** keep: the clip put into it, said being favoriteTo's then, else 'made'; 'there', 'reserved' or 'invalid': none made. */
+  /** keep: the clip put into it, said being favoriteTo's then (with 'gone' and 'full' the folder is made too), else 'made'; 'there', 'reserved' or 'invalid': none made. */
   newFolder(name: string, keep: number | null, now: number): ClipFolderSaid;
   /** 'renamed', 'there', 'reserved', 'invalid' or 'gone'. */
   renameFolder(old: string, name: string): ClipFolderSaid;
@@ -2556,8 +2563,8 @@ export class Clips {
   moveFolder(name: string, by: number): boolean;
   /** Its favourites stay, in none. */
   deleteFolder(name: string): ClipFolderUndo | null;
-  /** Those put into another folder meanwhile stay there. */
-  undoFolder(undo: ClipFolderUndo): void;
+  /** Those put into another folder meanwhile stay there; false after a clearing: nothing is put back. */
+  undoFolder(undo: ClipFolderUndo): boolean;
   unfavorite(id: number, now: number, keeps: boolean): UnfavoredClip | null;
   moveFirst(id: number, now: number): void;
   used(ids: number[], now: number): void;
