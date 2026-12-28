@@ -266,7 +266,7 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertEqual(try into("工作", clips), ["明天见"])
     }
 
-    /// No folder: one tap keeps, and there is no row. The keyboard cannot type a name: it says where to.
+    /// No folder: one tap keeps, and the row is 全部 and ＋. The keyboard cannot type a name: it says where to.
     // @Uat("TB-436")
     func testWithNoFolderATapKeepsAndANameIsForTheApp() throws {
         let clips = try clips(["明天见", "后天见"])
@@ -281,7 +281,7 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertEqual(notice, "在幽默输入法 App 的「剪贴板」里新建分类")
         XCTAssertEqual(try clips.list(favorites: true, mask: true).count, 1)
         app.buttons["clip-favorites"].tap()
-        XCTAssertEqual(row, [])
+        XCTAssertEqual(row, ["全部", "＋"])
         // folders with nothing kept still have their row
         XCTAssertEqual(try clips.newFolder(name: "工作", keep: nil, now: 1).said, "made")
         let id = try XCTUnwrap(clips.list(favorites: true, mask: true).first).id
@@ -294,6 +294,63 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertEqual(cell("clip-empty-folder").label, "这个分类里还没有收藏")
         app.buttons["clip-folder-new"].tap()
         XCTAssertEqual(notice, "在幽默输入法 App 的「剪贴板」里新建分类")
+    }
+
+    /// Nothing kept: 全部 and ＋ over the hint, and neither moves as the first favourite comes and the last goes.
+    // @Uat("TB-455")
+    func testAFolderIsMadeBeforeAnyFavourite() throws {
+        let clips = try clips(["明天见"])
+        h.settings.set("Favorites", forKey: ClipSettings.pageKey)
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-no-favorites").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(row, ["全部", "＋"])
+        XCTAssertTrue(app.buttons["clip-kind-0"].isSelected)
+        if #available(iOS 26, *) {
+            let of = try XCTUnwrap(sequence(first: view("clip-kind-0"), next: { $0?.superview }).lazy.compactMap { $0 as? UIScrollView }.first)
+            XCTAssertTrue(of.topEdgeEffect.isHidden && of.leftEdgeEffect.isHidden, "全部 blurred at its edge")
+        }
+        func places() -> [CGRect] { ["clip-kind-0", "clip-folder-new"].map { app.buttons[$0].frame } }
+        let first = places()
+        app.buttons["clip-folder-new"].tap()
+        XCTAssertEqual(notice, "在幽默输入法 App 的「剪贴板」里新建分类")
+        // made in the app
+        XCTAssertEqual(try clips.newFolder(name: "工作", keep: nil, now: 1).said, "made")
+        app.buttons["clip-recent"].tap()
+        XCTAssertEqual(row, [], "最近 has its row for kinds alone")
+        pick("clip-0", "clip-act-FavoriteTo", "clip-to-工作")
+        app.buttons["clip-favorites"].tap()
+        XCTAssertEqual(row, ["全部", "工作", "＋"])
+        XCTAssertEqual(places(), first)
+        pick("clip-0", "clip-act-Unfavorite")
+        XCTAssertTrue(cell("clip-no-favorites").exists)
+        XCTAssertEqual(places(), first)
+        app.buttons["clip-folder-工作"].tap()
+        XCTAssertEqual(cell("clip-empty-folder").label, "这个分类里还没有收藏")
+        hold(cell("clip-folder-工作"))
+        XCTAssertEqual(menu, ["改名", "删除分类"])
+        app.buttons["clip-folder-act-Delete"].tap()
+        XCTAssertEqual(row, ["全部", "＋"])
+        XCTAssertTrue(cell("clip-no-favorites").exists)
+
+        for style in [UIUserInterfaceStyle.light, .dark] { try nothingKeptShot(style == .dark ? "dark" : "light", style) }
+        // its longest hint
+        h.settings.set(0, forKey: ClipSettings.limitKey)
+        UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        defer { UIFont.panelTraits = nil }
+        try nothingKeptShot("huge", .light)
+    }
+
+    private func nothingKeptShot(_ name: String, _ style: UIUserInterfaceStyle) throws {
+        app.buttons["clip-back"].tap()
+        h.window.overrideUserInterfaceStyle = style
+        h.settle()
+        h.controller.panels.act("clipboard")
+        XCTAssertTrue(cell("clip-no-favorites").waitForExistence(timeout: 5), app.debugDescription)
+        try shot("clip-nothing-kept-\(name)")
+        let hint = try XCTUnwrap(view("clip-no-favorites")?.superview), panel = try XCTUnwrap(view("clipboard"))
+        let box = hint.convert(hint.bounds, to: panel)
+        XCTAssertGreaterThanOrEqual(box.minY, 36, "\(name): over the row")
+        XCTAssertLessThanOrEqual(box.maxY, panel.bounds.maxY, "\(name): cut")
     }
 
     /// A folder held: moved, renamed only in the app, deleted and put back with what was in it but for one moved since.

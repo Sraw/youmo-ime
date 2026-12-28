@@ -85,7 +85,8 @@ class BackupFragmentTest {
         val logged = mutableListOf<String>()
         val tree = object : Timber.Tree() {
             override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
-                logged += message
+                // the process's one tree: another test's thread may still write
+                if ("reopen the clipboard" in message) logged += message
             }
         }
         Timber.plant(tree)

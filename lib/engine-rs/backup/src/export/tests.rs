@@ -402,7 +402,6 @@ fn what_a_restore_will_lack_is_told() {
             (ItemKind::Layout, Why::Name, "My Own"),
             (ItemKind::Settings, Why::BadValue, "auto_pairs"),
             (ItemKind::Settings, Why::ThemeMissing, "light_mode_theme"),
-            (ItemKind::Settings, Why::ThemeMissing, "normal_mode_theme"),
             (ItemKind::Android, Why::Name, "android/shared_prefs/a.xml"),
         ]
     );
@@ -415,7 +414,8 @@ fn what_a_restore_will_lack_is_told() {
     assert!(!files.contains_key("data/pinyin/commonwords.txt"), "no link followed");
     let v = values(&zip);
     assert_eq!(v["dark_mode_theme"], "user:later#dark");
-    for k in ["auto_pairs", "light_mode_theme", "normal_mode_theme"] {
+    assert_eq!(v["normal_mode_theme"], "amoled-black", "its one version, as it is shown");
+    for k in ["auto_pairs", "light_mode_theme"] {
         assert!(v.get(k).is_none(), "{k}: no default over the next phone's own");
     }
 }

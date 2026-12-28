@@ -797,6 +797,7 @@ pub const OHOS: Platform = Platform {
         ("shuangpin_keyboard", "own_shuangpin_keyboard", ""),
         ("english_keyboard", "own_english_keyboard", ""),
         ("editor_info_inspector", "own_editor_info_inspector", ""),
+        ("export_user_data", "", "own_ohos_export_summary"),
     ],
     in_bar: &[("toolbar/reset", "search_where_corner")],
     hint: "search_command_hint",

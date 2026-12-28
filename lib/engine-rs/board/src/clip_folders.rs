@@ -19,11 +19,12 @@ pub enum Chip {
     New,
 }
 
-/// The row of a page whose entries hold the kinds `offered`; none where there is nothing to choose.
+/// The row of a page whose entries hold the kinds `offered`. 收藏 always has it, so that a folder can come before any
+/// favourite and nothing moves as the first one does; 最近 only where there is something to choose.
 pub fn chips(page: ClipboardPage, folders: &[String], offered: u8) -> Vec<Chip> {
     let kept = page == ClipboardPage::Favorites;
     let folders = if kept { folders } else { &[] };
-    if folders.is_empty() && offered == 0 {
+    if !kept && offered == 0 {
         return Vec::new();
     }
     let mut row = vec![Chip::All];
@@ -106,7 +107,7 @@ mod tests {
         of.iter().map(|n| n.to_string()).collect()
     }
 
-    // @Uat("TB-435", "TB-436")
+    // @Uat("TB-435", "TB-436", "TB-455")
     #[test]
     fn the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s() {
         use Chip::{All, Folder, Kind, New};
@@ -116,7 +117,7 @@ mod tests {
         assert_eq!(kept(&folders, 5), [All, work(), Folder("家".into()), Kind(1), Kind(4), New]);
         assert_eq!(kept(&folders[..1], 0), [All, work(), New]);
         assert_eq!(kept(&none, 2), [All, Kind(2), New]);
-        assert_eq!(kept(&none, 0), []);
+        assert_eq!(kept(&none, 0), [All, New], "with nothing kept too");
         assert_eq!(chips(ClipboardPage::Recent, &folders, 1), [All, Kind(1)]);
         assert_eq!(chips(ClipboardPage::Recent, &folders, 0), []);
     }

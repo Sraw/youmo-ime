@@ -447,9 +447,10 @@ fn settings_and_input_methods_are_this_phones_and_no_value_is_told() {
         let json = |s: Option<String>| serde_json::from_str::<serde_json::Value>(&s.unwrap()).unwrap();
         assert_eq!(
             json(pending.settings_json),
-            serde_json::json!({"v": 1, "values": {"address_url_suffixes": secret, "normal_mode_theme": theme}})
+            serde_json::json!({"v": 1, "values": {"address_url_suffixes": secret, "normal_mode_theme": theme,
+                "normal_mode_theme_kept": false}})
         );
-        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "wubi98"]));
+        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "pinyin", "wubi98"]));
     }
 }
 
@@ -484,7 +485,8 @@ fn a_theme_setting_is_given_a_version_its_theme_has() {
         (dark, "pixel#light", Some("pixel#light")),
         (light, "amoled-black", Some("amoled-black")),
         (dark, "amoled-black#dark", Some("amoled-black")),
-        (light, "amoled-black#light", None),
+        // its one version, whichever was chosen when it had two
+        (light, "amoled-black#light", Some("amoled-black")),
         // a built-in pack, its name the phone's
         (normal, "suya#dark", Some("素雅#dark")),
         (light, "suya", Some("素雅#light")),
@@ -492,7 +494,7 @@ fn a_theme_setting_is_given_a_version_its_theme_has() {
         (light, "user:two", Some("薄荷#light")),
         (normal, "user:two#light", Some("薄荷#light")),
         (normal, "user:one#dark", Some("夜")),
-        (light, "user:one#light", None),
+        (light, "user:one#light", Some("夜")),
         (normal, "user:three", None),
     ] {
         assert_eq!(restored(Platform::Android, key, value).as_deref(), android, "{key} {value}");

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Youmo
 
@@ -400,6 +401,86 @@ final class ThemesTests: XCTestCase {
             XCTAssertEqual(m.shown(dark: dark)?.id, was.id)
             XCTAssertEqual(m.shown(dark: dark)?.dark, was.dark)
         }
+    }
+
+    // @Uat("ST-83")
+    func testAnImportedThemeStaysInTheVersionChosen() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && m.cards.contains { $0.user } }
+        let card = try XCTUnwrap(m.cards.first { $0.user })
+        // as 0.8.0 left it: it follows the system
+        settings.set(false, forKey: ThemeStore.followKey)
+        settings.set("user:one#dark", forKey: ThemeStore.normalKey)
+        m.set([:])
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.dark, dark)
+            XCTAssertNil(m.version(systemDark: dark))
+            XCTAssertEqual(m.startDark(card, systemDark: dark), dark)
+        }
+        // 版本 in the page, then the card
+        m.pick(card, systemDark: true)
+        m.pick(card, systemDark: m.startDark(card, systemDark: false))
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.dark, true)
+            XCTAssertEqual(m.version(systemDark: dark), true)
+        }
+        let other = try XCTUnwrap(m.cards.first { $0.id == "suya" })
+        XCTAssertFalse(m.startDark(other, systemDark: false))
+        m.follow(true, systemDark: false)
+        m.pick(card, systemDark: false)
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.id, "one")
+            XCTAssertEqual(m.shown(dark: dark)?.dark, dark)
+        }
+        m.delete(card)
+        wait("deleted") { !m.reading && !m.cards.contains { $0.user } }
+        for key in ThemeStore.slotKeys { XCTAssertNil(settings.object(forKey: key + "_kept"), key) }
+    }
+
+    /// 版本 on the page: neither for an imported theme 0.8.0 chose, so that a tap on either is a choice.
+    // @Uat("ST-83")
+    func testTheVersionRowOfAThemeThatFollowsHasNoneChosen() throws {
+        let m = ThemeModel.shared, s = try XCTUnwrap(Shared.settings)
+        let keys = [ThemeStore.followKey] + ThemeStore.slotKeys.flatMap { [$0, $0 + "_kept"] }
+        let before = keys.map { ($0, s.object(forKey: $0)) }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = window.screen.bounds
+        m.open(try file("versions"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && m.cards.contains { $0.id == "versions" } }
+        let card = try XCTUnwrap(m.cards.first { $0.id == "versions" })
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+            m.delete(card)
+            wait("deleted") { !m.reading }
+            for (k, v) in before { s.set(v, forKey: k) }
+            m.set([:])
+        }
+        s.set(false, forKey: ThemeStore.followKey)
+        s.set("user:versions#dark", forKey: ThemeStore.normalKey)
+        s.removeObject(forKey: ThemeStore.normalKept)
+        m.set([:])
+        window.rootViewController = UIHostingController(rootView: NavigationView { ThemesView() }.navigationViewStyle(.stack))
+        window.isHidden = false
+        func row(_ v: UIView) -> UISegmentedControl? { v as? UISegmentedControl ?? v.subviews.lazy.compactMap(row).first }
+        wait("the row") { row(window) != nil }
+        let version = try XCTUnwrap(row(window))
+        XCTAssertEqual(version.selectedSegmentIndex, UISegmentedControl.noSegment)
+        // the one the system shows now
+        let now = version.traitCollection.userInterfaceStyle == .dark ? 1 : 0
+        version.selectedSegmentIndex = now
+        version.sendActions(for: .valueChanged)
+        wait("chosen") { s.bool(forKey: ThemeStore.normalKept) }
+        XCTAssertEqual(s.string(forKey: ThemeStore.normalKey), now == 1 ? "user:versions#dark" : "user:versions#light")
+        wait("shown") { row(window)?.selectedSegmentIndex == now }
+        m.pick(try XCTUnwrap(m.cards.first { $0.id == "suya" }), systemDark: true)
+        wait("a built-in's") { row(window)?.selectedSegmentIndex == 1 }
     }
 
     // @Uat("ST-101")

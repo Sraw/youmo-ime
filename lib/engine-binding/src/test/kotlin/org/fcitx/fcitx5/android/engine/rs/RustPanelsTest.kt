@@ -105,6 +105,7 @@ class RustPanelsTest {
             listOf(chip(Button.All), chip(Button.Folder, "工作"), chip(Button.Folder, "家"), chip(Button.Kind, kind = 4), chip(Button.New)),
             RustClipFolders.chips(ClipboardPage.Favorites, folders, 4),
         )
+        assertEquals(listOf(chip(Button.All), chip(Button.New)), RustClipFolders.chips(ClipboardPage.Favorites, emptyList(), 0))
         assertEquals(emptyList<RustClipFolders.Chip>(), RustClipFolders.chips(ClipboardPage.Recent, folders, 0))
         assertEquals("家" to 0, RustClipFolders.kept("家", 0, folders, 7))
         assertEquals("" to 2, RustClipFolders.kept("", 2, folders, 3))

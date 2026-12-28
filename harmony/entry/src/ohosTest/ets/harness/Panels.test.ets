@@ -563,7 +563,7 @@ export default function panelsHarnessTest() {
       const empty = `${CLIPBOARD.folder}:${CLIPBOARD.list.length} ${chips()}`;
       shut(h);
       expect(one).assertEqual('明天见|');
-      expect(none).assertEqual('');
+      expect(none).assertEqual('全部 ＋');
       expect(only).assertEqual('新建分类');
       expect(before).assertEqual('明天见|');
       expect(`${made.said} ${made.name}`).assertEqual('added 工作');
@@ -571,6 +571,48 @@ export default function panelsHarnessTest() {
       expect(row).assertEqual('全部 工作 ＋');
       expect(pages.join('|')).assertEqual('true clip true undefined|true no clip false 工作|true clip true undefined');
       expect(empty).assertEqual('工作:0 全部 工作 ＋');
+    }));
+
+    // @Uat("TB-455")
+    it('aFolderIsMadeBeforeAnyFavourite', 0, async () => harnessCase('PanelsHarness/aFolderIsMadeBeforeAnyFavourite', async () => {
+      const h = await openWith([], ['明天见']);
+      const seen = [chips()];
+      const now = (): number => seen.push(`${chips()}:${CLIPBOARD.folder}:${CLIPBOARD.list.length}`);
+      CLIPBOARD.show(true);
+      now();
+      const pages: string[] = [];
+      afterCase(() => {
+        Typing.pageStarter = undefined;
+      });
+      Typing.pageStarter = async (want: Want) => {
+        pages.push(`${want.parameters?.['page'] === CLIPBOARD_PAGE} ${want.parameters?.['clip'] ?? 'no clip'}`);
+      };
+      Typing.openClipFolder();
+      present(Typing.clips(), 'the clipboard').newFolder('工作', null, Date.now());
+      CLIPBOARD.show(true);
+      CLIPBOARD.choose(0, '工作');
+      now();
+      CLIPBOARD.held = '工作';
+      const menu = lines();
+      line('删除分类');
+      now();
+      Typing.undoAct();
+      CLIPBOARD.show(false);
+      hold('明天见');
+      line('收藏到… ▸');
+      line('工作');
+      CLIPBOARD.show(true);
+      now();
+      hold('明天见');
+      line('取消收藏');
+      now();
+      present(Typing.clips(), 'the clipboard').clear(Date.now());
+      CLIPBOARD.show(true);
+      now();
+      shut(h);
+      expect(seen.join('|')).assertEqual('|全部 ＋::0|全部 工作 ＋:工作:0|全部 ＋::0|全部 工作 ＋::1|全部 工作 ＋::0|全部 ＋::0');
+      expect(menu).assertEqual('改名 删除分类');
+      expect(pages.join()).assertEqual('true no clip');
     }));
 
     // @Uat("TB-437", "TB-440")

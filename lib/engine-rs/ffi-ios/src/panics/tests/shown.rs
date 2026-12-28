@@ -316,7 +316,15 @@ fn of_the_choices(home: &str) -> Vec<Door> {
         (
             "Themes::shown",
             on(&themes, |t| {
-                let slots = ThemeSlots { follow: None, light: None, dark: None, normal: None };
+                let slots = ThemeSlots {
+                    follow: None,
+                    light: None,
+                    dark: None,
+                    normal: None,
+                    light_kept: false,
+                    dark_kept: false,
+                    normal_kept: false,
+                };
                 assert_eq!(t.shown(slots, true).id, "pixel");
             }),
         ),

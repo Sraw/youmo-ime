@@ -364,6 +364,11 @@ mod tests {
         ("*", "the theme picked on its page while the system's dark mode is not followed", &["normal_mode_theme"]),
         (
             "*",
+            "written with a theme chosen",
+            &["light_mode_theme_kept", "dark_mode_theme_kept", "normal_mode_theme_kept"],
+        ),
+        (
+            "*",
             "offered on no page, Android's too",
             &[
                 "Wubi/OrderPolicy",
@@ -403,6 +408,22 @@ mod tests {
             let said = title(d.key, Language::Chinese).unwrap_or_default();
             assert!(!["安卓", "鸿蒙"].iter().any(|p| said.contains(p)), "{}: {said}", d.key);
         }
+    }
+
+    // its own name among 'the other versions' is Android's sentence shown there
+    #[test]
+    fn harmonyos_is_not_told_of_itself_as_another_platform() {
+        for language in [Language::Chinese, Language::English] {
+            for e in entries(&OHOS, &now(language)) {
+                let said = format!("{} {}", e.title, e.summary);
+                assert!(!said.contains("鸿蒙") && !said.contains("HarmonyOS"), "{}: {said}", e.id);
+            }
+        }
+        // as the page itself says it
+        let page = include_str!("../../../../../harmony/entry/src/main/ets/pages/Backup.ets");
+        let all = entries(&OHOS, &now(Language::Chinese));
+        let backup = all.iter().find(|e| e.id == "pref:export_user_data").unwrap();
+        assert!(page.contains(&format!("'{}'", backup.summary)), "{}", backup.summary);
     }
 
     // a setting added is to be found: a title in rows.rs and a place in pages.rs, or why it has none

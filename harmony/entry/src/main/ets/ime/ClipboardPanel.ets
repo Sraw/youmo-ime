@@ -1133,9 +1133,17 @@ export struct ClipboardPanel {
   @Builder
   emptied() {
     if (this.stays() || this.rowRoom() === 0) {
-      Column() {
-        this.noFavorites('100%')
+      // scrolls where a large font makes the words higher than what is left: they would lie over the row
+      Scroll() {
+        Column() {
+          this.noFavorites('auto')
+        }
+        .justifyContent(FlexAlign.Center)
+        .width('100%')
+        .constraintSize({ minHeight: this.panelHeight - this.rowRoom() })
       }
+      .scrollBar(BarState.Off)
+      .align(Alignment.Top)
       .width('100%')
       .margin({ top: this.rowRoom() })
       .height(this.panelHeight - this.rowRoom())

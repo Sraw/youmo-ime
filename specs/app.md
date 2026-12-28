@@ -32,7 +32,7 @@ through engine-binding's `Rust…` of it (`RustCodeRowHeight.showsStrip`, `RustF
 ### The clipboard panel
 
 `input/clipboard/`:
-- The panel's two pages, 最近 and 收藏, picked and laid out by the board's `clipboard_pages` (the page it opens on: the remembered one unless `ClipboardManager.copies`, a count in memory, grew since it was left; each entry's menu; the empty favourites' hint; whether a paste goes back to the keys, from the list, the search or 切词 (`ClipboardWindow.returnsAfterPaste`): not while the bar's lock is on, a flag in memory `InputView.finishInput` clears, so hidden keys or another field find it open). The user's own folders of 收藏 are the board's `clip_folders`: the row's buttons, the second menus, a folder's menu, how a backup's join the phone's.
+- The panel's two pages, 最近 and 收藏, picked and laid out by the board's `clipboard_pages` (the page it opens on: the remembered one unless `ClipboardManager.copies`, a count in memory, grew since it was left; each entry's menu; the empty favourites' hint; whether a paste goes back to the keys, from the list, the search or 切词 (`ClipboardWindow.returnsAfterPaste`): not while the bar's lock is on, a flag in memory `InputView.finishInput` clears, so hidden keys or another field find it open). The user's own folders of 收藏 are the board's `clip_folders`: the row's buttons (收藏 always has the row, 全部 and ＋ with nothing kept, so a folder can come first and nothing moves as the first favourite does; 最近 only where some entry is of a kind; the search, 最近 with recording off, a clipboard that cannot be read and iPhone without full access, none), the second menus, a folder's menu, how a backup's join the phone's.
 - A paste moves a recent entry first (`ClipboardManager.used`) unless 点过的条目移到最前 (`clipboardMoveUsedFirst`) is off: the panel's when it closes (moved under the finger, another would be tapped), the bar's suggestion's and 切词's at once.
 - The search (`ClipboardSearchUi` over the lists, as the emoji's: `EmojiSearchUi.Keyboard`'s letters into `EmojiSearchQuery`) matches with the board's `clipboard_search::ClipboardSearch`, Latin letters as written and a Han character by any reading in full or its start (`HostApi.charSyllables`, the engine's shared map), over both pages read whole (`ClipboardManager.entries`; the page it opened on first, 最近 only with the history on, dotted ones left out) on `Dispatchers.Default`.
 - A result's long press is its own page's card's menu (`ClipboardAdapter.offerMenu`; a starred one of 最近 has 取消收藏 for 收藏), and each action and undo reads the entries anew under the same letters (`searchAgain`).
@@ -504,6 +504,17 @@ written (a text with no room left for the mark under `LONG_TEXT_MAX` is marked o
 limit); Android's without a mark is copied where it is restored on another platform, and left to Android's start on Android.
 A new pair of names in `KeyCopy` (youmo-board) needs nothing more there. Tests: `export/tests.rs`, `PortableRestoreTest`
 with a backup an iPhone simulator made.
+
+The input methods in use are merged by youmo-backup's `merged_input_methods` on every platform: the backup's in their order,
+then the phone's others in theirs, those the platform lacks dropped. None that the user put there is taken away, though the
+backup's writer had it off. A phone's list exactly as installed (`im::INSTALLED`; HarmonyOS's and iPhone's own are held to it
+by `platforms.rs`) nobody chose, and it gives way to one of the backup's that types Chinese; with nothing but English left of
+that (0.4's 九键拼音 is gone) the two are merged. The keyboard stays on the one it is on; started anew it is on the first, the
+backup's. `offered` in `input-methods.json` decides nothing now, but 0.8.0 reads no file without it. An undo puts the stored
+list back as it was. An Android backup on Android has the list in fcitx's `profile`: `UserDataManager.mergedProfile` asks the
+same rule for the current group's and keeps the rest of the backup's; one with no profile, or none that reads, leaves the
+phone's, as `Profile.load` would make up a list of English alone. 0.6.0's handwriting is let through there, for the start to
+change to pinyin. Tests: `data.rs`, `PortableRestoreTest`, iPhone's `BackupTests`.
 
 `PortableBackup.export` (备份全部) writes a `.youmobackup` alone, in `cache/export/` first (what a kill leaves there goes at
 the next start), then to the picked file. `PortableBackup.picked` lists every file 0.7.1's zip had but the clipboard, by its

@@ -162,6 +162,30 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undoInfo())
     }
 
+    // @Uat("PR-153")
+    func testTheInputMethodsInUseStay() throws {
+        let file = try full()
+        let p = try phone("typed")
+        let mine = #"["engine-pinyin","engine-shuangpin","keyboard-us"]"#
+        p.settings.set(mine, forKey: InputMethod.listKey)
+        let r = try p.restores()
+        func list() -> [String] { InputMethod.list(p.settings.string(forKey: InputMethod.listKey)) }
+        let merged = ["engine-wubi", "keyboard-us", "engine-pinyin", "engine-shuangpin"]
+        XCTAssertEqual(try r.restore(r.inspect(file).id), 0)
+        XCTAssertEqual(list(), merged)
+        try r.undo()
+        XCTAssertEqual(p.settings.string(forKey: InputMethod.listKey), mine)
+        for _ in 1...2 { XCTAssertEqual(try r.restore(r.inspect(file).id), 0) }
+        XCTAssertEqual(list(), merged, "the same file again")
+
+        let new = try phone("new")
+        let again = try new.restores()
+        for _ in 1...2 {
+            XCTAssertEqual(try again.restore(again.inspect(file).id), 0)
+            XCTAssertEqual(InputMethod.list(new.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], "拼音 as installed gave way")
+        }
+    }
+
     private func folders(_ p: Phone, _ names: [String], _ kept: [(String, String)]) throws -> Clips {
         let clips = clips(p)
         for f in names { XCTAssertEqual(try clips.newFolder(name: f, keep: nil, now: 1).said, "made") }

@@ -192,13 +192,26 @@ final class PackImportTests: XCTestCase {
     func testImportNotNewerRefused() throws {
         let p = try packs(own: 3, imported: nil)
         let picked = p.dir.appendingPathComponent("picked.youmopack")
-        for version in [2, 3] {
-            try TestPack.make(version: version).write(to: picked)
+        // cut too: told by its head, before it is read through
+        for (version, compressed, cut) in [(2, false, false), (3, false, false), (2, true, false), (3, true, true)] {
+            try TestPack.make(version: version, compressed: compressed, cut: cut).write(to: picked)
             XCTAssertEqual(PackImport.run(from: picked), "导入失败：App 自带的文字包（v3）不比它旧，不用导入")
             XCTAssertTrue(FileManager.default.fileExists(atPath: picked.path), "the user's file is left")
         }
         XCTAssertFalse(PackImport.imported)
         XCTAssertFalse(FileManager.default.fileExists(atPath: p.imported.path + ".part"))
+    }
+
+    // @Uat("ST-63")
+    func testACutOffPackSaysToDownloadItAgain() throws {
+        let p = try packs(own: 3, imported: nil)
+        let picked = p.dir.appendingPathComponent("picked.youmopack")
+        for compressed in [false, true] {
+            try TestPack.make(version: 4, compressed: compressed, cut: true).write(to: picked)
+            XCTAssertEqual(PackImport.run(from: picked), "导入失败：包里的文件坏了（engine/pinyin.data），请重新下载", "\(compressed)")
+            XCTAssertFalse(PackImport.imported)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: p.imported.path + ".part"))
+        }
     }
 
     // @Uat("ST-63")
