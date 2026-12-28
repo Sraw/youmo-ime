@@ -65,12 +65,12 @@ class Case(unittest.TestCase):
 class PackTest(Case):
     wanted = int(next(l for l in (REPO / "app/packs.properties").read_text().splitlines() if l.startswith("text.version=")).split("=")[1])
 
-    def pack(self, version=None, seed=None, signed=True, files=None, damage=False):
+    def pack(self, version=None, seed=None, signed=True, files=None, damage=False, method=zipfile.ZIP_STORED):
         files = files or {"engine/pinyin.data": b"words"}
         manifest = json.dumps({"pack": "text", "version": version or self.wanted, "format": 1, "files": [
             {"path": n, "size": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in files.items()]}).encode()
         path = self.dir / "text.youmopack"
-        with zipfile.ZipFile(path, "w") as z:
+        with zipfile.ZipFile(path, "w", method) as z:
             z.writestr("manifest.json", manifest)
             if signed:
                 z.writestr("manifest.sig", sign(seed or test_seed(), manifest))
@@ -100,6 +100,7 @@ class PackTest(Case):
     def test_a_pack_of_another_version_damaged_or_androids(self):
         self.assertMiss(f"not packs.properties' v{self.wanted}", rc.check_pack, self.pack(version=self.wanted + 1), True)
         self.assertMiss("is damaged", rc.check_pack, self.pack(damage=True), True)
+        self.assertMiss("compressed download", rc.check_pack, self.pack(method=zipfile.ZIP_DEFLATED), True)
         more = {"engine/pinyin.data": b"words", "handwriting/chars.txt": b"x"}
         self.assertMiss("not iOS's", rc.check_pack, self.pack(files=more), True)
 
