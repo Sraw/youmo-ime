@@ -767,8 +767,8 @@
 ### VO-135 [P1] 悬浮语音键盘：说着时离开
 - **前提**：同 VO-122。
 - **操作**：说着时分别：点另一个输入框、收起键盘、转屏、来电话；再各来一次，手指停在取消的位置。
-- **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。
-- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`、`VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped`。
+- **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。说完马上点了标点、删除就换框的，这个键不做：不会在新框里打字、删字。
+- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`、`aKeyThatWaitedForATalkIsNotDoneInAnotherField`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`、`VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped`。
 
 ### VO-136 [P1] 悬浮语音键盘：第一次要麦克风权限
 - **前提**：B0（导入了语音包），没给过麦克风权限。

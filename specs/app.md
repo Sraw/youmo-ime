@@ -3477,7 +3477,7 @@ resets it and ends the engine's window.
   its packs, `Talk` the key's finger to a talk, `Said` 撤销 and the mark that takes a talk's own, the slots, its size and first spot), read by both platforms;
   the talk itself is the voice panel's. A press opens the microphone at once, before it is known to be held or a tap; a tap found by its lift tells the run
   `VoiceEvent::GoesOn`, which types as it goes from there. A key pressed beside a talk ends it and waits for its text (`queued`), or ⌫ would delete what stood
-  before; the field left or the keyboard put away drops those waiting (`left`), types what was heard, and drops it where a lift would cancel. A touch the
+  before; the field left or the keyboard put away drops those waiting (`left`; on Android those too that wait for the text's way through the engine's thread once the talk is over), types what was heard, and drops it where a lift would cancel. A touch the
   system took is a lift, never a tap: no microphone stays on with nobody's finger. Passwords and number, phone and date fields keep the ordinary keyboard. A panel
   is the ordinary keyboard's: `aside` till it closes, and a paste closes the clipboard even with 粘贴后回到键盘 off, unless locked. What is said is
   kept for 撤销 in memory alone. Its keys are scenes of one key or row, so a theme's keys are drawn as on its keyboard, and no pack's layout replaces them. Its

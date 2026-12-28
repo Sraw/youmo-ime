@@ -166,6 +166,7 @@ class VoiceBoardTalk(
     private fun ended(message: Int?) {
         main.removeCallbacks(tick)
         main.removeCallbacks(quiet)
+        val talk = session
         session = null
         if (inputView.hold === this) inputView.hold = null
         val waiting = rules.ended()
@@ -178,10 +179,11 @@ class VoiceBoardTalk(
             }
             else -> inputView.say(service.getString(message))
         }
-        // the text goes in by way of the engine's thread and back: the keys and 撤销 come after it
+        // the text goes in by way of the engine's thread and back: the keys and 撤销 come after it, in its field alone
+        val field = fieldsLeft
         service.postFcitxJob {
             service.lifecycleScope.launch(Dispatchers.Main) {
-                acts(waiting)
+                if (field == fieldsLeft && talk?.sameField != false) acts(waiting)
                 if (waiting.isEmpty() && message == null) offerUndo()
             }
         }
@@ -248,9 +250,11 @@ class VoiceBoardTalk(
     }
 
     private var offered = false
+    private var fieldsLeft = 0
 
     /** What was said is another field's, or the keyboard is put away. */
     fun fieldLeft() {
+        fieldsLeft++
         rules.forget()
         if (offered) inputView.unsay()
     }

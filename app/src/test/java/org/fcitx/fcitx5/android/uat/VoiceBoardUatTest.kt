@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.input.floating.FloatingStore
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.voice.VoiceBoardView
 import org.fcitx.fcitx5.android.input.voice.VoicePermissionActivity
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -253,6 +254,29 @@ class VoiceBoardUatTest : VoiceTapUat() {
         h.advance(1000)
         assertTrue(text(), "走了" in text())
         assertTrue(h.api.calls.drop(before).any { it.startsWith("sendKey(sym=$BACKSPACE,") })
+    }
+
+    // the talk is over, its text and the key still on their way through the engine's thread
+    @Test
+    @Uat("VO-128", "VO-135")
+    fun aKeyThatWaitedForATalkIsNotDoneInAnotherField() {
+        for (name in listOf(string(R.string.a11y_key_backspace), "，")) {
+            open()
+            press()
+            h.advance(80)
+            lift()
+            hears("好的")
+            val engine = CompletableDeferred<Unit>()
+            h.service.postFcitxJob { engine.await() }
+            h.tap(keyNamed(name))
+            h.advance(1000)
+            h.another()
+            val before = h.api.calls.size
+            engine.complete(Unit)
+            h.advance(1000)
+            assertEquals(name, 0, deletes(before))
+            assertFalse(text(), "，" in text())
+        }
     }
 
     private fun deletes(from: Int) = h.api.calls.drop(from).count { it.startsWith("sendKey(sym=$BACKSPACE,") && "up=false" in it }
