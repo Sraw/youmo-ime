@@ -1178,10 +1178,8 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
     if let Some(table) = direct {
-        let picker = || assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
-        // 双拼 has one place a code may start, full pinyin two
-        let second = p.segmenter.spells_full_pinyin().then(picker).flatten();
-        p.direct = Some(DirectParts { table, keys: direct_keys(im, s), rerankers: [picker(), second] });
+        let reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
+        p.direct = Some(DirectParts { table, keys: direct_keys(im, s), reranker });
     }
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     drop(lexicon);

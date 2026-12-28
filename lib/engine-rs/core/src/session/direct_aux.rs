@@ -33,12 +33,12 @@ const SECOND: usize = 1;
 const NONE_READ: f32 = -60.0;
 
 /// What [PinyinParts](super::pinyin_session::PinyinParts) gives for it: the table, asked as each input starts, what
-/// the keys type of a code, and a picker of its own for each reading ([Direct::readers]), as one keeps what it read
-/// from key to key.
+/// the keys type of a code, and the picker, one for both readings: what it keeps from key to key changes its time and
+/// memory, never a pick, and both are read after the same text.
 pub struct DirectParts<'d> {
     pub table: AuxSource<'d>,
     pub keys: AuxKeys,
-    pub rerankers: [Option<Box<dyn SentencePicker + 'd>>; 2],
+    pub reranker: Option<Box<dyn SentencePicker + 'd>>,
 }
 
 /// What a reading keeps from key to key.
@@ -337,7 +337,7 @@ impl PinyinSession<'_> {
             return None;
         }
         let before = self.text_before();
-        let picker = self.p.direct.as_mut().and_then(|d| d.rerankers[which].as_mut());
+        let picker = self.p.direct.as_mut().and_then(|d| d.reranker.as_mut());
         let sentences = reranked(picker, &before, &[], sentences, first);
         let decoded = Decoded {
             graph: Rc::new(graph),

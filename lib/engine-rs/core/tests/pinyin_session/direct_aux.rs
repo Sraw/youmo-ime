@@ -48,11 +48,7 @@ fn typist(l: &Learner, direct: bool) -> Typist {
         p.learn_to = l.learn_to("sp:Xiaohe");
         p.direct = direct.then(|| {
             let table = Rc::new(AuxTable::parse(CODES.as_bytes()).unwrap().table);
-            DirectParts {
-                table: Box::new(move || Some(table.clone())),
-                keys: AuxKeys::Letters,
-                rerankers: [None, None],
-            }
+            DirectParts { table: Box::new(move || Some(table.clone())), keys: AuxKeys::Letters, reranker: None }
         });
     })
 }
@@ -278,11 +274,7 @@ fn corrected(direct: bool) -> Typist {
         p.spell = true;
         p.direct = direct.then(|| {
             let table = Rc::new(AuxTable::parse(codes.as_bytes()).unwrap().table);
-            DirectParts {
-                table: Box::new(move || Some(table.clone())),
-                keys: AuxKeys::Letters,
-                rerankers: [None, None],
-            }
+            DirectParts { table: Box::new(move || Some(table.clone())), keys: AuxKeys::Letters, reranker: None }
         });
     })
 }
@@ -414,7 +406,7 @@ fn a_tap_goes_back_to_the_piece_it_is_on_and_to_none_from_the_pinyin() {
 
 fn direct(codes: &str, keys: AuxKeys) -> DirectParts<'static> {
     let table = Rc::new(AuxTable::parse(codes.as_bytes()).unwrap().table);
-    DirectParts { table: Box::new(move || Some(table.clone())), keys, rerankers: [None, None] }
+    DirectParts { table: Box::new(move || Some(table.clone())), keys, reranker: None }
 }
 
 // @Uat("SP-141")
@@ -479,17 +471,14 @@ fn a_syllable_a_key_short_before_the_code_is_learned_as_without_it() {
     }
 }
 
-type Picks = Rc<RefCell<Vec<(usize, Vec<String>)>>>;
+type Picks = Rc<RefCell<Vec<Vec<String>>>>;
 
-/// Keeps what the reading of [letters] of a code gives the sentence model.
-struct Seen {
-    letters: usize,
-    picks: Picks,
-}
+/// Keeps what the readings of a code give the sentence model.
+struct Seen(Picks);
 
 impl SentencePicker for Seen {
     fn pick(&mut self, _: &[u16], readings: &[Text], _: &[f32]) -> usize {
-        self.picks.borrow_mut().push((self.letters, readings.iter().map(|t| lossy(t)).collect()));
+        self.0.borrow_mut().push(readings.iter().map(|t| lossy(t)).collect());
         0
     }
 }
@@ -500,27 +489,29 @@ fn the_sentence_model_reads_only_the_sentences_that_fit_the_code() {
     let picks = Picks::default();
     let l = learner();
     let mut s = l.letters(|p| {
-        let seen = |letters| Some(Box::new(Seen { letters, picks: picks.clone() }) as Box<dyn SentencePicker>);
-        p.direct = Some(DirectParts { rerankers: [seen(1), seen(2)], ..direct(CODES, AuxKeys::Letters) });
+        let reranker = Some(Box::new(Seen(picks.clone())) as Box<dyn SentencePicker>);
+        p.direct = Some(DirectParts { reranker, ..direct(CODES, AuxKeys::Letters) });
     });
-    // no character has a code from q
+    // by the letters of the code; no character has one from q
     let mut wrong = Vec::new();
-    for (typed, reads) in [("shuangpinfk", true), ("pinshuangyx", true), ("shuangpinqq", false)] {
+    for (typed, reads) in [("shuangpinfk", [true, true]), ("pinshuangyx", [true, true]), ("shuangpinqq", [false; 2])] {
         s.act(Action::Reset);
-        let mut read = false;
+        let mut read = [false; 2];
         for (i, key) in typed.char_indices() {
             s.key(key);
-            for (letters, texts) in picks.borrow_mut().drain(..) {
-                let code = &typed[i + 1 - letters..=i];
-                let fits = |t: &String| CODES.contains(&format!("{}={code}", t.chars().next_back().unwrap()));
-                if !texts.iter().all(fits) {
-                    wrong.push(format!("{} with {code}: {texts:?}", &typed[..=i]));
+            for texts in picks.borrow_mut().drain(..) {
+                let fits = |letters: &usize| {
+                    let code = &typed[i + 1 - letters..=i];
+                    texts.iter().all(|t| CODES.contains(&format!("{}={code}", t.chars().next_back().unwrap())))
+                };
+                match [1, 2].iter().find(|n| fits(n)) {
+                    Some(n) => read[n - 1] = true,
+                    None => wrong.push(format!("{}: {texts:?}", &typed[..=i])),
                 }
-                read = true;
             }
         }
         if read != reads {
-            wrong.push(format!("{typed}: asked {read}"));
+            wrong.push(format!("{typed}: asked {read:?}"));
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");

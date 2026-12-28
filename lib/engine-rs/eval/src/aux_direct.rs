@@ -108,7 +108,7 @@ impl<'m> Board<'m> {
         parts.direct = table.map(|t| DirectParts {
             table: Box::new(move || Some(t.clone())),
             keys: on.keys.clone(),
-            rerankers: [picker(), on.scheme.is_none().then(picker).flatten()],
+            reranker: picker(),
         });
         Ok(Board { session: PinyinSession::new(parts, None) })
     }
