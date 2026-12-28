@@ -5517,7 +5517,8 @@ def st389(d):
         shades = {k: _node_shade(im, n, screen) for k, n in caps.items()}
         bar_shade = _node_shade(im, bar, screen) if bar else None
         _swipes_tap(d, "swipes-key-full/q")
-        items = _layout_nodes(d.hdc.layout(), "swipes-item-")
+        # the selected is on the accent colour, bright by day and night
+        items = {k: n for k, n in _layout_nodes(d.hdc.layout(), "swipes-item-").items() if n.get("selected") != "true"}
         im = d.shot("full", "深色：q 的编辑，长按字符的格子是暗的")
         item_shades = {k: _node_shade(im, n, screen) for k, n in items.items()}
         d._tap_node("swipes-key-cancel")

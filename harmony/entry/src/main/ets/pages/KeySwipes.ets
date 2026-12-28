@@ -1858,7 +1858,9 @@ struct KeySwipesPage {
   keyButtons() {
     Row({ space: 12 }) {
         if (this.opened?.canReset === true) {
-          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetKey()).id('swipes-key-reset')
+          // large text: its words give way, 取消 and 确定 stay whole
+          Button('恢复此键默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetKey()).id('swipes-key-reset')
         }
         Blank()
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leaveEditor()).id('swipes-key-cancel')
@@ -1872,7 +1874,8 @@ struct KeySwipesPage {
   scrollButtons() {
     Row({ space: 12 }) {
         if (this.scrollRows.find((r: SwipeScrollRow) => r.id === this.scrollId)?.set === true) {
-          Button('恢复默认').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetScroll()).id('swipes-scroll-reset')
+          Button('恢复默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetScroll()).id('swipes-scroll-reset')
         }
         Blank()
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leaveEditor()).id('swipes-scroll-cancel')

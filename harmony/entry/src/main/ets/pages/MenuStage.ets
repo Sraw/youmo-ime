@@ -319,6 +319,7 @@ export struct MenuStage {
           this.ready = true;
           // the first sizes were asked before the canvas could measure, and the measurer keeps what it was told
           this.measurer = new SceneMeasurer();
+          this.items = '';
           this.lay();
           this.draw();
         })

@@ -728,7 +728,6 @@ fn every_command_done_is_found() {
     none(done.filter(|(_, c)| !titled(c)).map(|(p, c)| format!("{}: {} has no title", p.name, c.key())).collect());
 }
 
-/// Android's and HarmonyOS's input methods are Rust's, in its order, and say in Chinese what the iPhone shows from there.
 #[test]
 fn every_page_of_the_nine_keys_letters_says_the_same() {
     let said = text("app/src/main/res/values-zh-rCN/strings.xml");
@@ -740,6 +739,7 @@ fn every_page_of_the_nine_keys_letters_says_the_same() {
     }
 }
 
+/// Android's and HarmonyOS's input methods are Rust's, in its order, and say in Chinese what the iPhone shows from there.
 #[test]
 fn every_platform_names_the_input_methods_as_rust_does() {
     use youmo_engine::runtime::im::LISTED;

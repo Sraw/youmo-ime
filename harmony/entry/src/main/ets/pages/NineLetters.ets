@@ -123,7 +123,9 @@ struct NineLettersPage {
         .id('nine-field')
       Row({ space: 8 }) {
         if (this.edited(this.editing)) {
-          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL)
+          // large text: its words give way, 取消 and 确定 stay whole
+          Button('恢复此键默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL)
             .onClick(() => this.save(nineLettersEdited(this.kept, this.editing.charCodeAt(0), '')))
             .id('nine-key-reset')
         }
