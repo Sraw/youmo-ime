@@ -13,7 +13,8 @@ own_code_row_taller	高一点	Slightly taller
 own_code_row_thinner	矮一点	Slightly thinner
 own_quick_switch_summary	隔一会儿再按切换键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。	The switch key pressed after a pause goes back to the input method used before (as Alt+Tab); pressed again soon it goes on down the list.
 own_look_summary	主题、键盘大小、按键样式	Themes, keyboard size, key style
-own_clear_urls_summary	复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），没有安卓版去得全。不改动系统剪贴板。	Take common tracking parameters (utm_ and some big sites' own) off copied links before they enter clipboard history; fewer than on Android. The system clipboard is left unchanged.
+own_export_summary	设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。剪贴板最近记录不带	Settings, words learned and added, custom phrases, quick phrases, themes, layouts and clipboard favorites, in one file. The clipboard's recent items are left out
+own_clear_urls_summary	复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），不保证去全。不改动系统剪贴板。	Take common tracking parameters (utm_ and some big sites' own) off copied links before they enter clipboard history; not all of them. The system clipboard is left unchanged.
 own_intro_voice_fun_body	更准的增强语音包，在首页导入。语音写法把单位写成符号（50毫克 → 50mg），也能自己定写法。	A more accurate voice pack: import it on the first page. Voice writing turns units into symbols (50毫克 → 50mg), and takes your own rules.
 own_level_auto_high	自动（本机：高档）	Auto (this device: high)
 own_command_hint	点一个键，在「上滑」或「下滑」的「做什么」里选「命令」，再点下面的「命令」，选 %1$s	Tap a key, choose Command as what Swipe up or Swipe down does, then tap Command below it and pick %1$s

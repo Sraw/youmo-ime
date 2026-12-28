@@ -306,7 +306,15 @@ fn a_syllable_tapped_on_the_nine_keys_is_filtered_over_every_reading_of_its_keys
         assert_eq!(all, ["好", "搞", "高"]);
         stroke(e, PINYIN, 'n');
         assert_eq!(e.listed(PINYIN), ["高"]);
+        // a second stroke goes on from the first, a second tone is instead of it
+        assert_eq!(
+            (text(&stroke(e, PINYIN, 'h').preedit).as_str(), e.listed(PINYIN)),
+            ("ni hao ma 丶一", vec!["高".into()])
+        );
         e.press(PINYIN, event::BACKSPACE, 0);
+        e.press(PINYIN, event::BACKSPACE, 0);
+        tone(e, PINYIN, 1);
+        assert_eq!(e.listed(PINYIN), ["高"]);
         let filtered = tone(e, PINYIN, 3);
         let mut third = e.listed(PINYIN);
         third.sort();

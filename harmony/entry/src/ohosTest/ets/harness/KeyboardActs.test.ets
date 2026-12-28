@@ -9,6 +9,7 @@ import { KeyboardStyle, STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { preferences } from '@kit.ArkData';
 import { LengthMetricsUnit } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { FakeField } from './FakeField';
 import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
@@ -660,6 +661,43 @@ export default function keyboardActsTest() {
         const typed = h.preedit();
         h.close();
         expect(`${inField} ${gone} ${typed}`).assertEqual('true true ni');
+      }));
+    // English opens the engine in a number's field, whose opening reads the settings, which set the method again
+    // @Uat("EN-62")
+    it('anEngineFirstOpenedInANumberFieldInEnglishOpensOnce', 0,
+      async () => harnessCase('KeyboardActs/anEngineFirstOpenedInANumberFieldInEnglishOpensOnce', async () => {
+        const seen: string[] = [];
+        const enabled = (methods: string[]): Map<string, preferences.ValueType> => new Map<string, preferences.ValueType>([[ENABLED_METHODS, JSON.stringify(methods)]]);
+        const typed = (h: KeyboardHarness): string => {
+          if (h.acts.board === 'Number') {
+            h.tap('back');
+            h.settle();
+          }
+          h.type('hel');
+          h.tap('space');
+          h.settle();
+          return `${Typing.shown.opens} ${present(h.field, 'field').text}`;
+        };
+        // the only method, in the first field of all
+        let h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_NUMBER), enabled([ENGLISH]));
+        seen.push(typed(h));
+        // let go short of memory, then a code's field
+        Typing.detach();
+        Typing.restEngine();
+        h.switchField(new FakeField(inputMethodEngine.PATTERN_ONE_TIME_CODE));
+        seen.push(typed(h));
+        h.close();
+        // switched to there, where pinyin opens none
+        h = await KeyboardHarness.typing(new FakeField(), enabled([PINYIN, ENGLISH]));
+        Typing.detach();
+        Typing.restEngine();
+        h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER));
+        seen.push(`${Typing.shown.opens}`);
+        Typing.chooseMethod(ENGLISH);
+        h.settle();
+        seen.push(typed(h));
+        h.close();
+        expect(seen.join()).assertEqual('1 hel ,2 hel ,1,2 hel ');
       }));
   });
 }

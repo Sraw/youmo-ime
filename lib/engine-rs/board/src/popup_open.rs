@@ -140,14 +140,14 @@ mod tests {
         assert_eq!(popup.rows(), [plain.rows(), &[vec![EDIT]]].concat());
         assert_eq!((popup.selected, popup.picked()), (Some(0), Some(0)));
         popup.moved(500.0, 540.0);
-        // onto the first as drawn, and to its top edge, 100 from where it was
-        for y in [495.0, 465.0, 440.0] {
+        // onto the first as drawn, up to its middle, 75 from where it was
+        for y in [495.0, 480.0, 465.0] {
             assert!(!popup.moved(500.0, y), "{y}");
         }
-        assert!(popup.moved(500.0, 439.0));
+        assert!(popup.moved(500.0, 464.0));
         assert_eq!((popup.picked(), popup.said(&[])), (Some(EDIT), EDIT_SAID.to_string()));
-        assert!(!popup.moved(900.0, 439.0) && !popup.moved(10.0, 300.0) && !popup.moved(500.0, 447.0));
-        assert!(popup.moved(500.0, 448.0));
+        assert!(!popup.moved(900.0, 464.0) && !popup.moved(10.0, 300.0) && !popup.moved(500.0, 472.0));
+        assert!(popup.moved(500.0, 473.0));
         assert_eq!(popup.picked(), Some(0));
         assert!(popup.moved(500.0, 700.0));
         assert_eq!(popup.picked(), None);
@@ -169,13 +169,13 @@ mod tests {
             KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY).pencil(true).open(40, KEY);
         assert_eq!(popup.rows().len(), 3);
         popup.moved(500.0, 540.0);
-        for (y, pencil) in [(510.0, false), (465.0, false), (415.0, false), (390.0, false), (389.0, true)] {
+        for (y, pencil) in [(510.0, false), (465.0, false), (440.0, false), (415.0, false), (414.0, true)] {
             popup.moved(500.0, y);
             assert_eq!(popup.picked() == Some(EDIT), pencil, "{y}");
         }
     }
 
-    // the finger pressed at the key's very top: a key's height all the same, past the pencil's edge
+    // the finger pressed at the key's very top: a key's height all the same, past the middle of the row
     #[test]
     fn from_the_keys_top_the_pencil_is_a_whole_key_away() {
         let list = Listed { count: 4, row: 0, first: -1, focus: 0 };

@@ -29,7 +29,10 @@ class SchemeMapView(context: Context, private val map: RustSchemes.KeyMap) : Vie
     private val letter = context.styledColor(android.R.attr.textColorSecondary)
     private val main = context.styledColor(android.R.attr.textColorPrimary)
     private val initial = context.styledColor(android.R.attr.colorAccent)
-    private val rowHeight = context.dp(ROW_DP)
+
+    // every key as tall as the fullest one asks
+    private val lines = maxOf(LEAST_LINES, map.rows.flatten().maxOfOrNull { said(it).size } ?: 0) + ROOM_UNDER
+    private val rowHeight = (context.dp(LINE_DP) * lines).toInt()
 
     init {
         // read out a key at a time in one go: 27 stops would bury the page's buttons
@@ -49,30 +52,33 @@ class SchemeMapView(context: Context, private val map: RustSchemes.KeyMap) : Vie
                 val x = left + cell * i
                 val y = (rowHeight * r).toFloat()
                 canvas.drawRoundRect(x + gap, y + gap, x + cell - gap, y + rowHeight - gap, gap * 2, gap * 2, edge)
-                val lines = listOf(key.key to letter, key.initials to initial) + key.finals.split(' ').map { it to main }
-                lines.filter { it.first.isNotEmpty() }.forEachIndexed { n, (what, color) ->
-                    line(canvas, what, color, x + cell / 2, y + gap + rowHeight * (n + 1) / LINES, cell - gap * TEXT_GAPS)
+                said(key).forEachIndexed { n, (what, color) ->
+                    line(canvas, what, color, x + cell / 2, y + gap + rowHeight * (n + 1) / lines, cell - gap * TEXT_GAPS)
                 }
             }
         }
     }
 
+    private fun said(key: RustSchemes.Key) =
+        (listOf(key.key to letter, key.initials to initial) + key.finals.split(' ').map { it to main }).filter { it.first.isNotEmpty() }
+
     private fun line(canvas: Canvas, what: String, color: Int, x: Float, y: Float, room: Float) {
         text.color = color
         val asked = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
-        text.textSize = minOf(asked, rowHeight / LINES)
+        text.textSize = minOf(asked, rowHeight / lines)
         val wide = text.measureText(what)
         if (wide > room) text.textSize *= room / wide
         canvas.drawText(what, x, y, text)
     }
 
     private companion object {
-        const val ROW_DP = 60
+        const val LINE_DP = 13f
         const val TEXT_SP = 12f
         const val EDGE_ALPHA = 90
         const val TEXT_GAPS = 3
 
-        // the key, an initial and two finals, with room under them
-        const val LINES = 4.6f
+        // the key, an initial and two finals
+        const val LEAST_LINES = 4
+        const val ROOM_UNDER = 0.6f
     }
 }

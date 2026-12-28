@@ -59,7 +59,7 @@ struct ClipboardView: View {
                     .disabled(!settings.on)
                 flag("粘贴后回到键盘", "", ClipSettings.returnsKey, settings.returns)
                 flag("隐藏敏感信息（如密码）", "密码管理器标了保密的内容画成圆点", ClipSettings.masksKey, settings.masks)
-                flag("去除链接中的跟踪参数", "复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），没有安卓版去得全。不改动系统剪贴板。",
+                flag("去除链接中的跟踪参数", "复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），不保证去全。不改动系统剪贴板。",
                      ClipSettings.cleansKey, settings.cleans)
                     .disabled(!settings.on)
             } footer: {

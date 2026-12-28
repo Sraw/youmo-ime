@@ -10,9 +10,11 @@ use youmo_scene::kt::round_int;
 const HYSTERESIS: f32 = 0.15;
 /// Less than one: a key's way.
 const STEP: f32 = 0.6;
-/// Of a key's height past the top row, a whole one: a flick up is not to open the settings. Nor is a finger brought onto a
-/// character as drawn, further than its step: the pencil is under the finger too.
+/// Of a key's height past the top row, a whole one: a flick up is not to open the settings.
 const PENCIL: f32 = 1.0;
+/// Of a key's height into the top row as drawn: a finger up to the strip itself covers what it picks, and one that stops at
+/// the lower half of a character has gone onto the character.
+const UNDER_PENCIL: f32 = 0.5;
 
 /// The pressed key's edge, in [PopupFocus::move_to]'s coordinates, past which nothing is picked.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -42,7 +44,8 @@ pub struct PopupFocus {
     start: (usize, usize),
     step: (f32, f32),
     cancel: Cancel,
-    /// The lower edge of the pencil over the top row ([EDIT]), in [move_to](Self::move_to)'s coordinates, and whether it is picked.
+    /// How far down the finger picks the pencil over the top row ([EDIT]), in [move_to](Self::move_to)'s coordinates, and
+    /// whether it is picked.
     pencil: Option<f32>,
     on_pencil: bool,
     row: usize,
@@ -58,9 +61,9 @@ impl PopupFocus {
         Self { rows, start, step, cancel, pencil: None, on_pencil: false, row: start.0, column: start.1, from: None }
     }
 
-    /// With the pencil over its top row down to `edge`, picked wherever the finger is across.
+    /// With the pencil over its top row, drawn down to `edge`, picked wherever the finger is across.
     pub fn with_pencil(self, edge: f32) -> Self {
-        Self { pencil: Some(edge), ..self }
+        Self { pencil: Some(edge + self.step.1 / STEP * UNDER_PENCIL), ..self }
     }
 
     /// The key picked by how far it is from the first point given here; None: cancelled.

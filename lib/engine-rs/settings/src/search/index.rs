@@ -378,6 +378,18 @@ mod tests {
             || NO_PAGE_YET.iter().any(|n| n.0 == platform && n.1.contains(&key))
     }
 
+    // the store refuses an app that names another's: a reviewer's search came on one
+    #[test]
+    fn the_iphone_is_told_of_no_other_platform() {
+        for language in [Language::Chinese, Language::English] {
+            for e in entries(&IOS, &now(language)) {
+                let said = format!("{} {}", e.title, e.summary);
+                let named = ["安卓", "鸿蒙", "Android", "HarmonyOS"].iter().any(|p| said.contains(p));
+                assert!(!named, "{}: {said}", e.id);
+            }
+        }
+    }
+
     // a setting added is to be found: a title in rows.rs and a place in pages.rs, or why it has none
     #[test]
     fn every_setting_a_platform_has_is_found_there() {

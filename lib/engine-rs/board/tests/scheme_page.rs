@@ -178,7 +178,9 @@ fn every_scheme_has_a_key_map() {
     for row in page::rows(d.path(), "Xiaohe") {
         let map = page::map(d.path(), &row.stored).unwrap();
         let semicolon = ["MS", "Sogou"].contains(&row.stored.as_str());
-        assert_eq!(map.rows.iter().map(Vec::len).collect::<Vec<_>>(), [10, 9 + usize::from(semicolon), 7]);
+        let own = row.stored == "Luan17";
+        let rows = if own { [6, 6, 5] } else { [10, 9 + usize::from(semicolon), 7] };
+        assert_eq!(map.rows.iter().map(Vec::len).collect::<Vec<_>>(), rows, "{}", row.name);
     }
     assert_eq!(page::map(d.path(), "own-12345678"), None);
 }
@@ -199,4 +201,34 @@ fn the_web_preview_shows_each_schemes_keys() {
     };
     let table: String = ids.iter().map(said).collect();
     assert!(js.contains(&format!("  const SP_KEYS = {{\n{table}  }};\n")), "{table}");
+}
+
+// @Uat("SP-134")
+#[test]
+fn luan17_is_drawn_as_the_keyboard_it_is_typed_on() {
+    let d = Dir::new("luan17");
+    let map = page::map(d.path(), "Luan17").unwrap();
+    // its layout's letter keys, a row at a time: face and letter sent
+    let layout = youmo_scene::built_in::layout("luan17").unwrap();
+    let said = |key: &str, name: &str| {
+        key.split_once(&format!(" {name}=\"")).and_then(|(_, r)| r.split_once('"')).map(|(v, _)| v.to_string())
+    };
+    let faces: Vec<Vec<String>> =
+        layout.split("<row>").skip(1).map(|r| r.split("<key").filter_map(|k| said(k, "label")).collect()).collect();
+    let drawn: Vec<Vec<String>> = map.rows.iter().map(|r| r.iter().map(|k| k.key.clone()).collect()).collect();
+    assert_eq!(drawn, faces);
+    assert_eq!(map.rows[0][0], page::MapKey { key: "HP".into(), initials: String::new(), finals: "a ia ua".into() });
+    // what each types is its letter's
+    let sent: Vec<String> =
+        layout.split("<key").filter(|k| said(k, "label").is_some()).filter_map(|k| said(k, "send")).collect();
+    let hints = page::key_hints("LUAN17");
+    for (key, sent) in map.rows.iter().flatten().zip(sent) {
+        let hint = hints.iter().find(|(n, _)| *n == format!("sp-hint:{sent}")).map_or("", |(_, h)| h.as_str());
+        assert!(
+            key.finals.split(' ').all(|f| hint.replace("ve", "üe").contains(f)),
+            "{}: {} in {hint}",
+            key.key,
+            key.finals
+        );
+    }
 }

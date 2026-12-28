@@ -543,6 +543,7 @@ pub const IOS: Platform = Platform {
     ],
     said: &[
         ("page:Theme", "", "own_look_summary"),
+        ("export_user_data", "", "own_export_summary"),
         ("clipboard_clear_urls", "", "own_clear_urls_summary"),
         ("quick_switch_input_methods", "", "own_quick_switch_summary"),
         ("PageSize", "", "own_page_size_summary"),

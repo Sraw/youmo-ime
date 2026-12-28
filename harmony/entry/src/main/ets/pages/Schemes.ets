@@ -60,6 +60,16 @@ interface Sheet {
 struct SchemeKeys {
   @Param @Require map: SchemeMap;
 
+  // the finals of the fullest key, a line each: every key is as tall as it asks
+  private lines(): number {
+    return Math.max(2, ...this.map.rows.map((r: SchemeKey[]) => Math.max(...r.map((k: SchemeKey) => k.finals.split(' ').length))));
+  }
+
+  // ten keys to a row, 乱序17's six wider
+  private wide(): string {
+    return `${92 / Math.max(6, ...this.map.rows.map((r: SchemeKey[]) => r.length))}%`;
+  }
+
   build() {
     Column({ space: 4 }) {
       ForEach(this.map.rows, (row: SchemeKey[]) => {
@@ -67,10 +77,11 @@ struct SchemeKeys {
           ForEach(row, (k: SchemeKey) => {
             Column() {
               Text(k.key + (k.initials.length > 0 ? ` ${k.initials}` : '')).fontSize(12).fontWeight(FontWeight.Medium).maxLines(1)
-              Text(k.finals).fontSize(10).minFontSize(7).maxFontSize(10).fontColor(GREY).maxLines(2).textAlign(TextAlign.Center)
+              Text(k.finals.replace(/ /g, '\n')).fontSize(10).minFontSize(7).maxFontSize(10).fontColor(GREY).maxLines(this.lines())
+                .maxFontScale(1).textAlign(TextAlign.Center)
             }
-            .width('9.2%')
-            .height(44)
+            .width(this.wide())
+            .height(20 + 12 * this.lines())
             .borderRadius(5)
             .border({ width: 1, color: LINE })
             .accessibilityGroup(true)

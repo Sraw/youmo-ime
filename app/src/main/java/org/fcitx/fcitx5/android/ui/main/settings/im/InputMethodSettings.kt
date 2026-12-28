@@ -5,8 +5,6 @@
 package org.fcitx.fcitx5.android.ui.main.settings.im
 
 import android.content.Context
-import android.widget.ArrayAdapter
-import android.widget.ListView
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
@@ -52,6 +50,8 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardLabels
 import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
+import org.fcitx.fcitx5.android.ui.common.TwoLineItem
+import org.fcitx.fcitx5.android.ui.common.tickedItems
 import org.fcitx.fcitx5.android.ui.main.levelText
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.appContext
@@ -940,17 +940,8 @@ object InputMethodSettings {
         return Preference.SummaryProvider<ListPreference> { "${simple.provideSummary(it)}\n$summary" }
     }
 
-    private fun flagList(context: Context, item: Flags, checked: BooleanArray): ListView {
-        // on its own line: brackets around it would be one language's
-        val labels = item.flags.map { f ->
-            listOfNotNull(f.label(context), summaryOf(context, f.summary, item.notFor[f.name].orEmpty())).joinToString("\n")
-        }
-        val list = ListView(context)
-        list.choiceMode = ListView.CHOICE_MODE_MULTIPLE
-        list.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_multiple_choice, labels)
-        checked.forEachIndexed { i, on -> list.setItemChecked(i, on) }
-        list.setOnItemClickListener { _, _, position, _ -> checked[position] = list.isItemChecked(position) }
-        return list
-    }
+    private fun flagList(context: Context, item: Flags, checked: BooleanArray) = tickedItems(
+        context, item.flags.map { TwoLineItem(it.label(context), summaryOf(context, it.summary, item.notFor[it.name].orEmpty())) }, checked
+    )
 
 }

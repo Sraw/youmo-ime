@@ -78,11 +78,11 @@ class KeyListPencilTest {
         val (x, y) = hold(h.keyNamed("q"))
         val first = h.popupChoices().first { it.focused }.text
         assertEquals(false, pencil())
-        // brought onto the first as drawn, it stays
+        // brought onto the lower half of the first as drawn, it stays
         val drawn = h.popupChoices().first { it.focused }.box
-        h.move(x, drawn.top + dp(2f))
+        h.move(x, drawn.exactCenterY() + dp(2f))
         assertEquals(false, pencil())
-        h.move(x + dp(60f), drawn.top - dp(2f))
+        h.move(x + dp(60f), drawn.exactCenterY() - dp(2f))
         assertEquals(true, pencil())
         assertTrue(h.popupChoices().none { it.focused })
         h.move(x, y - dp(20f))

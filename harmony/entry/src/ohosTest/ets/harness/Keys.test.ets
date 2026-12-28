@@ -425,9 +425,9 @@ export default function keysHarnessTest() {
         h.settle();
         return seen;
       };
-      const short = at('b', 0.95, false);
+      const short = at('b', 0.4, false);
       const first = field.text;
-      const back = at('b', 1.1, false);
+      const back = at('b', 0.6, false);
       const twice = field.text;
       const picked = at('b', 1.1, true);
       const opened = pages.join();

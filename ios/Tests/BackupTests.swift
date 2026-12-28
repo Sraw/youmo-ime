@@ -239,7 +239,7 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undone(), "said once")
         XCTAssertEqual(BackupTexts.restored(tooMany: 0, undone: undone), """
             已恢复，键盘下次打开时生效
-            有 7 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮。都留着，换回安卓照常。
+            有 7 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮。都留着，换回原来的手机照常。
             """)
         // and that what 0.8.0's layouts wrote was looked for: SettingsMigration.moveLayoutGestures
         for (key, value) in kept {
@@ -254,9 +254,9 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undone())
 
         let ohos = RestoredUndone(commands: ["select_all", "voice"], worksOn: "ohos")
-        XCTAssertTrue(BackupTexts.restored(tooMany: 0, undone: (ohos, from: "ohos")).hasSuffix("全选、语音输入。都留着，换回鸿蒙照常。"))
+        XCTAssertTrue(BackupTexts.restored(tooMany: 0, undone: (ohos, from: "ohos")).hasSuffix("全选、语音输入。都留着，换回原来的手机照常。"))
         let android2 = RestoredUndone(commands: ["undo"], worksOn: "android")
-        XCTAssertTrue(BackupTexts.restored(tooMany: 0, undone: (android2, from: "ohos")).hasSuffix("撤销。都留着，换到安卓照常。"))
+        XCTAssertTrue(BackupTexts.restored(tooMany: 0, undone: (android2, from: "ohos")).hasSuffix("撤销。都留着，换到能用它们的手机照常。"))
     }
 
     private func learned(_ p: Phone) throws -> Set<String> {

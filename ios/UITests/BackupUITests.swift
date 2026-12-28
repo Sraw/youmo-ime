@@ -43,7 +43,7 @@ extension TypingUITests {
             let said = app.alerts.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '已恢复'")).firstMatch
             XCTAssertTrue(said.waitForExistence(timeout: 60), app.debugDescription)
             XCTAssertTrue(said.label.contains("个命令这台手机用不了：全选、撤销、选中至文首、"), said.label)
-            XCTAssertTrue(said.label.hasSuffix("都留着，换回安卓照常。"), said.label)
+            XCTAssertTrue(said.label.hasSuffix("都留着，换回原来的手机照常。"), said.label)
             step("47-restored-commands\(size)")
             XCTAssertTrue(app.alerts.buttons["好"].isHittable, "no room for its button")
             app.alerts.buttons["好"].tap()

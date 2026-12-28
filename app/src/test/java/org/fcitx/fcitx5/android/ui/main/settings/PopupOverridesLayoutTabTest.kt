@@ -305,6 +305,26 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(",", comma(InputMethodCatalog.ENGLISH).first())
     }
 
+    // 滑动列's and 宠物's cards hold no keys, and what is on decides how a page's keys are drawn
+    @Test
+    @Uat("KB-552")
+    fun everyCardOfThePageOpensWithInputMethodsOn() {
+        val on = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH)
+        st.api.enabledIme = on.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+        openPage()
+        fun cards() = KeyboardHarness.all(st.activity.window.decorView).filter { (it.tag as? String)?.startsWith("view:keys/board/") == true }
+        val tags = cards().map { it.tag as String }.toList()
+        assertTrue(tags.toString(), listOf("scroll", "pet").all { "view:keys/board/$it" in tags })
+        tags.forEach { tag ->
+            val card = cards().first { it.tag == tag }
+            KeyboardHarness.all(card).first { it.hasOnClickListeners() }.performClick()
+            st.idle()
+            assertTrue(tag, cards().any { it.tag == tag })
+        }
+        st.recreate()
+        assertEquals(tags, cards().map { it.tag as String }.toList())
+    }
+
     // the marks the host itself tells: its next start's first keyboard is English's, with none
     @Test
     @Uat("TBL-69")
