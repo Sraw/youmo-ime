@@ -94,15 +94,33 @@ enum ClipStore {
     private static var dir: URL? { Shared.container?.appendingPathComponent("clipboard") }
 
     static var clips: Clips? {
+        guard let clips = kept() else { return nil }
+        _ = takeIn(clips)
+        return clips
+    }
+
+    /// [clips], with what is to be said of a restore's favourites: of one wait for the lock.
+    static func opened() -> (clips: Clips, restored: String?)? { kept().map { ($0, restored($0)) } }
+
+    private static func kept() -> Clips? {
         guard let dir else { return nil }
         keepHere(dir)
-        let clips = Clips(dir: dir.path)
-        if clips.restored() {
-            do { try change { try clips.takeIn() } } catch {
-                Shared.log.error("clipboard, restored: \(String(describing: error), privacy: .public)")
-            }
+        return Clips(dir: dir.path)
+    }
+
+    /// Why a restore's favourites wait still, the clips being shown without them; nil for none waiting.
+    private static func takeIn(_ clips: Clips) -> String? {
+        guard clips.restored() else { return nil }
+        do { try change { try clips.takeIn() } } catch {
+            Shared.log.error("clipboard, restored: \(String(describing: error), privacy: .public)")
+            return "上次恢复的收藏还没放进来：" + words(error).said
         }
-        return clips
+        return nil
+    }
+
+    /// Why they wait, or once that they did not read; nil for nothing to say.
+    static func restored(_ clips: Clips) -> String? {
+        takeIn(clips) ?? (clips.lost() ? "上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次" : nil)
     }
 
     /// Which of youmo-kept's troubles [e] is; the system's no to being kept from suspension with the lock is its being busy.
@@ -121,15 +139,6 @@ enum ClipStore {
             return ("剪贴板现在读不出，过一会儿再试", "剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
         case nil: return ("剪贴板现在用不了，过一会儿再试", "剪贴板现在用不了", "过一会儿再打开，还不行就重启手机", "clip-failed")
         }
-    }
-
-    /// Why a restore's favourites wait still, the clips being shown without them; nil for none waiting.
-    static func waiting(_ clips: Clips) -> String? {
-        guard clips.restored() else { return nil }
-        do { try change { try clips.takeIn() } } catch {
-            return "上次恢复的收藏还没放进来：" + words(error).said
-        }
-        return nil
     }
 
     /// Out of iCloud's and a computer's backups, as Android's clipboard is: a password copied would go along, and stay there

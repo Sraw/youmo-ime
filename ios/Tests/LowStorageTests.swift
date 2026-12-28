@@ -152,7 +152,7 @@ final class LowStorageTests: XCTestCase {
         volume.fill()
 
         XCTAssertEqual(try clips.favorites().map(\.text), ["旧的"])
-        XCTAssertEqual(ClipStore.waiting(clips), "上次恢复的收藏还没放进来：存储空间不够，剪贴板存不下：腾出一些空间再试")
+        XCTAssertEqual(ClipStore.restored(clips), "上次恢复的收藏还没放进来：存储空间不够，剪贴板存不下：腾出一些空间再试")
         XCTAssertThrowsError(try r.restore(r.inspect(file).id)) { e in
             XCTAssertTrue(BackupTexts.failed(e).contains("空间不够") && !BackupTexts.failed(e).contains("清空"), BackupTexts.failed(e))
         }
@@ -161,7 +161,7 @@ final class LowStorageTests: XCTestCase {
         }
         XCTAssertTrue(FileManager.default.fileExists(atPath: waiting.path))
         try volume.room()
-        XCTAssertNil(ClipStore.waiting(clips))
+        XCTAssertNil(ClipStore.restored(clips))
         XCTAssertEqual(try clips.favorites().map(\.text).sorted(), ["公园", "旧的"].sorted())
     }
 

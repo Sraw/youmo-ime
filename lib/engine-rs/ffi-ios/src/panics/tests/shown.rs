@@ -99,6 +99,7 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("quick_list_closes", Box::new(|| assert!(!quick_list_closes(false, true)))),
         ("clip_favorites_empty", Box::new(|| assert_eq!(clip_favorites_empty(true, 1), ""))),
         ("Clips::restored", on(&clips, |c| assert!(!c.restored()))),
+        ("Clips::lost", on(&clips, |c| assert!(!c.lost()))),
         ("EmojiBook::groups", on(&book, |b| assert!(b.groups().is_empty()))),
         ("EmojiBook::search", on(&book, |b| assert!(b.search(text("xiao")).is_empty()))),
         ("EmojiQuery::text", on(&query, |q| assert_eq!(q.text(), ""))),

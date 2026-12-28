@@ -347,14 +347,26 @@ fn the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore()
     finish(&door, undone, now);
     assert_eq!(favorites(), ["收藏"]);
 
-    // undone before anything read them, they go with it: those of the restore before were taken in
+    // undone before anything read them, the clips not reading: they wait on, no later restore's or undo's to take
     clips.clear(1).unwrap();
     let pending = commit("unread");
     let now = finish(&door, pending, before.clone());
-    assert!(clips.restored());
+    let file = clipboard.join("clips.json");
+    let whole = std::fs::read(&file).unwrap();
+    std::fs::write(&file, "{").unwrap();
+    clips.keep_restored().unwrap();
     let undone = door.undo("undo-unread", now.clone()).unwrap();
+    assert!(undone.not_back.is_empty(), "{undone:?}");
     finish(&door, undone, now);
-    assert!(!clips.restored() && favorites().is_empty());
+    assert!(clips.restored() && clips.take_in().is_err());
+    let pending = commit("later");
+    let now = finish(&door, pending, before.clone());
+    let undone = door.undo("undo-later", now.clone()).unwrap();
+    finish(&door, undone, now);
+    assert!(clips.restored() && !clipboard.join(TO_MERGE).exists());
+    std::fs::write(&file, whole).unwrap();
+    assert_eq!(favorites(), ["收藏"]);
+    clips.clear(1).unwrap();
 
     let pending = commit("b");
     assert_eq!(favorites(), ["收藏"]);

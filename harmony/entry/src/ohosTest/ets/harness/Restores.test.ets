@@ -10,7 +10,7 @@ import { CLIPBOARD_DIR, committed, RESTORE_DIR, rootsOf } from '../../../main/et
 import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, Restores, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
 import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { Settings, SettingsStore, Writer } from '../../../main/ets/common/Settings';
-import { CLIPBOARD_BUSY, CLIPBOARD_FAILED } from '../../../main/ets/common/BackupTexts';
+import { CLIPBOARD_BUSY, CLIPBOARD_FAILED, CLIPBOARD_UNREAD } from '../../../main/ets/common/BackupTexts';
 import { mailWaits } from '../../../main/ets/common/ClearLearned';
 import { WORDS_ANSWERED } from '../../../main/ets/common/Words';
 import { SeenFiles, SystemData } from '../../../main/ets/common/SettingsFiles';
@@ -266,6 +266,18 @@ export default function restoresHarnessTest() {
       expect(now()).assertEqual('mine,1=三');
       expect(kept()).assertEqual(['收藏一', '收藏二', '收藏三'].sort().join());
       expect(await restores.undoInfo() === undefined).assertTrue();
+      // undone while the clipboard does not read: its favourite waits till it does, and a restore till then is refused
+      const clips = `${phone}/${CLIPBOARD_DIR}/clips.json`;
+      new Clips(`${phone}/${CLIPBOARD_DIR}`).clear(1);
+      expect(await restore('二')).assertEqual('true');
+      fileIo.renameSync(clips, `${clips}.whole`);
+      fileIo.mkdirSync(clips);
+      await restores.undo();
+      expect(waits()).assertFalse();
+      expect(await restore('三')).assertEqual(CLIPBOARD_UNREAD);
+      fileIo.rmdirSync(clips);
+      fileIo.renameSync(`${clips}.whole`, clips);
+      expect(kept()).assertEqual('收藏二');
     }));
 
     // two at once each delete their own, and the next start what a process killed left

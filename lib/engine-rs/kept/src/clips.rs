@@ -8,7 +8,7 @@ use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{self, ErrorKind};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use youmo_board::clip_folders;
 use youmo_board::clipboard_kinds;
 use youmo_board::clipboard_pages::{EXCERPT_CHARS, EXCERPT_LINES, Unfavorited, excerpt, unfavorited};
@@ -18,6 +18,10 @@ const FILE: &str = "clips.json";
 /// A restored backup's `favorites.json`, put here by the restore: the next change takes them in (`mergeKeptFavorites`), and
 /// on HarmonyOS the next read too.
 pub const TO_MERGE: &str = "favorites-to-merge.json";
+/// Those of a restore undone before they were taken in: no restore's own, so that none, nor its undo, takes them away.
+const UNDONE: &str = "favorites-undone.json";
+/// Those that did not read, till it is told: the last alone.
+const UNREAD: &str = "favorites-unread.json";
 const VERSION: u32 = 1;
 /// In UTF-16 units: each change writes the whole file.
 pub const MAX_TEXT: usize = 100_000;
@@ -123,7 +127,7 @@ struct All {
     /// What `next` was at the last clearing: an undo brings back none from before it.
     #[serde(default)]
     cleared: i64,
-    /// Of the last restore's favourites, how many did not go in, till the app's page is told.
+    /// Of the restores' favourites, how many did not go in, till the app's page is told.
     #[serde(default)]
     left_out: u32,
     /// 收藏's, in the order shown.
@@ -269,8 +273,7 @@ impl All {
     /// The phone's stay as they are, the restored above them in their own order: the newest first while there is [room],
     /// those too large for what is left of it, or too long for here, left out. The backup's folders follow the phone's, and
     /// one of the phone's in none goes into the backup's of its text.
-    fn merge(&mut self, restored: &[u8], room: usize) {
-        let Ok(Restored { v: 1, folders, mut items }) = Restored::read(restored) else { return };
+    fn merge(&mut self, Restored { folders, mut items, .. }: Restored, room: usize) {
         items.sort_by_key(|i| Reverse(i.time));
         let used = items.iter().map(|i| &i.folder).filter(|f| !f.is_empty());
         let backups: Vec<String> = folders.iter().chain(used).cloned().collect();
@@ -302,7 +305,7 @@ impl All {
             }
             fits
         });
-        self.left_out = left_out;
+        self.left_out = self.left_out.saturating_add(left_out);
         let first = self.first(true, 0);
         for (i, item) in items.into_iter().rev().enumerate() {
             let (text, time, folder) = (item.text, first + i as i64, item.folder);
@@ -318,6 +321,15 @@ impl All {
 
     fn bytes(&self, favorite: bool) -> usize {
         self.clips.iter().filter(|c| c.favorite == favorite).map(|c| c.text.len()).sum()
+    }
+}
+
+/// Whether there was one, a file or a directory in its place.
+fn gone(path: &Path) -> io::Result<bool> {
+    let removed = if path.is_dir() { fs::remove_dir_all(path) } else { fs::remove_file(path) };
+    match removed {
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(false),
+        done => done.map(|()| true),
     }
 }
 
@@ -348,18 +360,60 @@ impl Clips {
     /// none twice.
     fn merged(&self, kept: &Kept) -> io::Result<All> {
         let mut all = Self::all(kept)?;
-        if let Some(restored) = kept.read(TO_MERGE)? {
-            all.merge(&restored, self.room);
+        let mut taken = Vec::new();
+        for name in [UNDONE, TO_MERGE] {
+            if let Some(restored) = Self::waiting(kept, name)? {
+                all.merge(restored, self.room);
+                taken.push(name);
+            }
+        }
+        if !taken.is_empty() {
             all.trim(UNLIMITED, self.room);
             kept.replace(FILE, &serde_json::to_vec(&all)?)?;
-            fs::remove_file(kept.path(TO_MERGE))?;
+            taken.into_iter().try_for_each(|name| fs::remove_file(kept.path(name)))?;
         }
         Ok(all)
     }
 
+    /// The favourites in [name]; those that do not read are put aside, else the clips there are would not read for them.
+    fn waiting(kept: &Kept, name: &str) -> io::Result<Option<Restored>> {
+        match kept.read(name) {
+            Ok(None) => return Ok(None),
+            Ok(Some(bytes)) => {
+                if let Some(restored) = Restored::read(&bytes).ok().filter(|r| r.v == 1) {
+                    return Ok(Some(restored));
+                }
+            }
+            Err(e) if Trouble::of(&e) == Some(Trouble::Unread) => {}
+            Err(e) => return Err(e),
+        }
+        gone(&kept.path(UNREAD))?;
+        fs::rename(kept.path(name), kept.path(UNREAD)).map(|()| None)
+    }
+
     /// Whether a restore's favourites wait to be taken in, which the next change does, with the lock.
     pub fn restored(&self) -> bool {
-        self.kept.path(TO_MERGE).exists()
+        [UNDONE, TO_MERGE].iter().any(|name| self.kept.path(name).exists())
+    }
+
+    /// Whether a restore's favourites did not read, told once.
+    pub fn lost(&self) -> bool {
+        gone(&self.kept.path(UNREAD)).unwrap_or(false)
+    }
+
+    /// Before an undo, which takes back the restore's own file: those nothing took in yet wait on beside it, whether or not
+    /// the clips read now.
+    pub fn keep_restored(&self) -> io::Result<()> {
+        self.kept.locked(|kept| {
+            if !kept.path(TO_MERGE).exists() {
+                return Ok(());
+            }
+            // two at once: room for the later is made as a read makes it
+            if kept.path(UNDONE).exists() {
+                return self.merged(kept).map(|_| ());
+            }
+            fs::rename(kept.path(TO_MERGE), kept.path(UNDONE))
+        })
     }
 
     pub fn take_in(&self) -> io::Result<()> {
@@ -717,14 +771,11 @@ impl Clips {
     /// an editor may still be open on one that is gone: those of a file that does not read are below the time.
     pub fn clear(&self, now: i64) -> io::Result<()> {
         self.kept.locked(|kept| {
-            // else a restore's would come back at the next read
-            match fs::remove_file(kept.path(TO_MERGE)) {
-                Err(e) if e.kind() != ErrorKind::NotFound => return Err(e),
-                _ => {}
-            }
             // one on: each clearing is told from the last (ClipFolderUndo)
             let next = Self::all(kept).map_or(now, |all| all.next + 1);
-            kept.replace(FILE, &serde_json::to_vec(&All { next, cleared: next, ..All::default() })?)
+            kept.replace(FILE, &serde_json::to_vec(&All { next, cleared: next, ..All::default() })?)?;
+            // else a restore's would come back at the next read; not before, for a clear that fails to have cleared nothing
+            [UNDONE, TO_MERGE, UNREAD].iter().try_for_each(|name| gone(&kept.path(name)).map(|_| ()))
         })
     }
 }
@@ -1025,11 +1076,8 @@ mod tests {
         assert_eq!(texts(&c, false), ["here", "recent"]);
         put(&restored);
         assert_eq!(texts(&c, true), ["new", "old", "here"]);
-        assert_eq!((c.left_out().unwrap(), c.left_out().unwrap()), (1, 0));
-        // of none that reads, none
-        put("{");
-        assert_eq!(texts(&c, true).len(), 3);
-        assert!(!dir.path().join(TO_MERGE).exists());
+        // told of both restores together
+        assert_eq!((c.left_out().unwrap(), c.left_out().unwrap()), (2, 0));
         put(&restored);
         c.clear(9).unwrap();
         assert!(texts(&c, true).is_empty());
@@ -1037,6 +1085,53 @@ mod tests {
         put(&restored);
         fs::write(dir.path().join(FILE), "{").unwrap();
         assert!(c.list(true).is_err() && dir.path().join(TO_MERGE).exists());
+    }
+
+    // @Uat("PR-152")
+    #[test]
+    fn a_restores_favourites_that_do_not_read_are_told_once_and_the_clips_stay_shown() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut c = of(&dir, &["here"]);
+        c.kept = c.kept.with_locked_reads(true);
+        c.favorite(id(&c, false, "here"), 5).unwrap();
+        let waits = dir.path().join(TO_MERGE);
+        for broken in ["{", r#"{"v":2,"items":[]}"#, ""] {
+            if broken.is_empty() { fs::create_dir_all(waits.join("in")) } else { fs::write(&waits, broken) }.unwrap();
+            assert_eq!(texts(&c, true), ["here"], "{broken}");
+            c.take_in().unwrap();
+            assert!(c.for_backup().is_ok() && !c.restored());
+            assert_eq!((c.lost(), c.lost()), (true, false), "{broken}");
+        }
+    }
+
+    // @Uat("PR-152")
+    #[test]
+    fn an_undos_favourites_wait_for_the_clips_to_read_and_no_later_restore_takes_them() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut c = of(&dir, &["here"]);
+        c.kept = c.kept.with_locked_reads(true);
+        let whole = fs::read(dir.path().join(FILE)).unwrap();
+        let put = |text: &str| {
+            fs::write(dir.path().join(TO_MERGE), format!(r#"{{"v":1,"items":[{{"text":"{text}","time":1}}]}}"#))
+                .unwrap();
+        };
+        c.keep_restored().unwrap();
+        assert!(!c.restored());
+        fs::write(dir.path().join(FILE), "{").unwrap();
+        put("one");
+        c.keep_restored().unwrap();
+        // the undo of the restore's own file
+        assert!(c.restored() && !dir.path().join(TO_MERGE).exists());
+        // a second while they wait would take the place of the first
+        put("two");
+        assert_eq!(c.keep_restored().map_err(|e| Trouble::of(&e)), Err(Some(Trouble::Unread)));
+        fs::write(dir.path().join(FILE), whole).unwrap();
+        c.keep_restored().unwrap();
+        assert_eq!((texts(&c, true), c.restored()), (vec!["two".to_string(), "one".into()], false));
+        put("three");
+        c.keep_restored().unwrap();
+        c.clear(9).unwrap();
+        assert!(texts(&c, true).is_empty() && !c.restored());
     }
 
     // @Uat("PR-152")
@@ -1053,7 +1148,7 @@ mod tests {
         assert_eq!(texts(&c, true), ["here"]);
         assert_eq!(c.take_in().map_err(why), Err(Some(Trouble::Full)));
         assert_eq!(c.for_backup().map_err(why), Err(Some(Trouble::Full)), "a backup would lack them, unsaid");
-        assert!(c.restored());
+        assert!(c.clear(9).is_err() && c.restored(), "a clear that fails has cleared nothing");
         FULL.set(false);
         assert_eq!(texts(&c, true), ["back", "here"]);
         // only what does not read is told so
@@ -1064,6 +1159,10 @@ mod tests {
         fs::remove_file(dir.path().join(FILE)).unwrap();
         fs::create_dir(dir.path().join(FILE)).unwrap();
         assert_eq!(c.page(true, true).map_err(why), Err(Some(Trouble::Unread)));
+        // one the system does not give may be whole: a name that leads round to itself
+        fs::remove_dir(dir.path().join(FILE)).unwrap();
+        std::os::unix::fs::symlink(FILE, dir.path().join(FILE)).unwrap();
+        assert_eq!(c.page(true, true).map_err(why), Err(None));
     }
 
     // @Uat("PR-99", "TB-401")

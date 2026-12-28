@@ -171,7 +171,7 @@ pub(crate) fn told<T>(done: io::Result<T>) -> Result<T, TypingError> {
 /// [trouble] as the pages say it after 没能保存：.
 #[uniffi::export]
 pub fn trouble_said(trouble: Trouble) -> String {
-    calm(String::new, || trouble.said().into())
+    trouble.said().into()
 }
 
 /// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where
@@ -569,6 +569,16 @@ impl Clips {
 
     pub fn take_in(&self) -> Result<(), TypingError> {
         told(self.0.take_in())
+    }
+
+    /// Whether a restore's favourites did not read, told once; no lock is taken.
+    pub fn lost(&self) -> bool {
+        calm(|| false, || self.0.lost())
+    }
+
+    /// Before an undo: those that wait still outlast it, and any later restore.
+    pub fn keep_restored(&self) -> Result<(), TypingError> {
+        told(self.0.keep_restored())
     }
 
     /// How many of a restore's favourites did not go in, told once; it writes.

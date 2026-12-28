@@ -19,7 +19,7 @@ pub enum Trouble {
     Busy,
     /// No space to write in.
     Full,
-    /// Broken, of a newer version, or refused by the system.
+    /// Broken, of a newer version, or no file at all.
     Unread,
 }
 
@@ -129,12 +129,14 @@ impl Kept {
         if self.locked_reads { self.locked(f) } else { f(self) }
     }
 
-    /// None where it is not there; one there that the system does not give is [Trouble::Unread], whatever its reason.
+    /// None where it is not there. One the system does not give now may be whole: not [Trouble::Unread], but for a directory
+    /// in its place.
     pub fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
         match fs::read(self.path(name)) {
             Ok(bytes) => Ok(Some(bytes)),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
-            Err(e) => Err(io::Error::new(ErrorKind::InvalidData, e)),
+            Err(e) if e.kind() == ErrorKind::IsADirectory => Err(io::Error::new(ErrorKind::InvalidData, e)),
+            Err(e) => Err(e),
         }
     }
 

@@ -522,7 +522,7 @@
 ### TB-72 [P1] 取消收藏：可撤销；最近里没有同样的就放回最近
 - **前提**：B0，复制「公园」「北京」，两条都收藏，再在最近里删掉「北京」。
 - **操作**：点 **收藏** 标签，试着左右滑一条；长按「公园」选 **取消收藏**，点提示里的 **撤销**；长按「北京」选 **取消收藏**，看最近，再撤销。
-- **预期**：收藏页不能左右滑删除，没有垃圾桶；取消「公园」后它从收藏消失（最近里那份还在），提示「已取消收藏」，撤销回到原位；取消「北京」后它出现在最近第一条，提示「已取消收藏，放回「最近」」，撤销后回到收藏原位、最近里不再有它；中间又复制或粘贴过它时，撤销后最近里最新的那条留着，收藏也回到原位（只在 JVM 上断言）。收藏存不下时（设备上造不出来，只在 JVM 上断言）提示「剪贴板现在读不出或存不下，过一会儿再试」，那条留在收藏里。
+- **预期**：收藏页不能左右滑删除，没有垃圾桶；取消「公园」后它从收藏消失（最近里那份还在），提示「已取消收藏」，撤销回到原位；取消「北京」后它出现在最近第一条，提示「已取消收藏，放回「最近」」，撤销后回到收藏原位、最近里不再有它；中间又复制或粘贴过它时，撤销后最近里最新的那条留着，收藏也回到原位（只在 JVM 上断言）。收藏存不下时（设备上造不出来，只在 JVM 上断言）安卓提示「剪贴板现在读不出或存不下，过一会儿再试」，鸿蒙、iPhone 按原因说（空间满了是「存储空间不够，剪贴板存不下：腾出一些空间再试」，正忙是「剪贴板正忙，过一会儿再试」），那条都留在收藏里。
 - **JVM**：`ClipboardFavoritesUatTest.unfavouritingTakesTheCopyOrMovesTheOnlyOneTo最近AndIsUndone`、`ClipboardFavoritesTest.anUndoAfterTheMovedOneWasCopiedAgainLeavesTheCopyIn最近`、`ClipboardFavoritesTest.unfavouritingWithTheTextIn最近TakesTheCopyAndItsUndoBringsItBack`、`ClipboardFavoritesTest.unfavouritingOneWithNoCopyIn最近MovesItThereFirstAndItsUndoBackInPlace`、`ClipboardFavoritesTest.anUndoAfterTheSameTextWasFavouritedAgainMakesNoSecond`、`ClipboardFavoritesUatTest.oneThatCannotBeUnfavouritedSaysSoAndStays`（存不下）；设备上不跑。
 
 ### TB-73 [P1] 移到最前；重复收藏；收藏敏感的

@@ -292,9 +292,12 @@ final class Restores {
 
     /// The favourites of the last restore, which a new one's would go over. Told by its cause where they cannot be, else
     /// every restore fails alike, and of a clipboard that does not read only a clear ends it.
-    private func takeIn() throws {
+    private func takeIn() throws { try ofRestored { try $0.takeIn() } }
+
+    private func ofRestored(_ work: (Clips) throws -> Void) throws {
+        let clips = clips
         guard clips.restored() else { return }
-        do { try ClipStore.change { try clips.takeIn() } } catch { throw RestoreFailure(kept: error) }
+        do { try ClipStore.change { try work(clips) } } catch { throw RestoreFailure(kept: error) }
     }
 
     /// The commands a restore now over brought that this keyboard does not do, once; nil for none.
@@ -314,9 +317,8 @@ final class Restores {
         try refuseWhilePending()
         // asked for now, not left half done till there is a pack
         if backups.undoInfo()?.learning == .latest, usable == nil { throw RestoreFailure.noPack }
-        // the favourites it brought stay, whether or not anything read them since; a clipboard that does not read keeps no
-        // one from the undo
-        do { try takeIn() } catch RestoreFailure.clipboardUnread {}
+        // the favourites it brought stay, whether or not anything read them since
+        try ofRestored { try $0.keepRestored() }
         (brought, from) = (nil, nil)
         try committing { try backups.undo(owner: Self.random(), local: local()) }
     }

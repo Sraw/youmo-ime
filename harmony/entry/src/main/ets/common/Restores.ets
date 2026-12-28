@@ -359,12 +359,16 @@ export class Restores {
   // the favourites of a restore before this one, which this one's would go over. Before the restore holds the clipboard's
   // lock, which this takes itself. Thrown, nothing is changed
   private takeIn(): void {
-    const clipboard = this.path(CLIPBOARD_DIR);
-    if (!fs.accessSync(`${clipboard}/${FAVORITES_TO_MERGE}`)) {
+    this.ofRestored((clips: Clips) => clips.takeIn());
+  }
+
+  private ofRestored(work: (clips: Clips) => void): void {
+    const clips = new Clips(this.path(CLIPBOARD_DIR));
+    if (!clips.restored()) {
       return;
     }
     try {
-      new Clips(clipboard).takeIn();
+      work(clips);
     } catch (e) {
       const why = (e as Error).message;
       hilog.warn(DOMAIN, TAG, 'favourites to merge not taken in: %{public}s', why);
@@ -418,19 +422,8 @@ export class Restores {
       Restores.forget();
       Restores.dropped = 0;
       return tasks.undo(random(), this.local());
-    }, () => this.takeInKept());
-  }
-
-  // the favourites a restore brought stay after its undo, whether or not anything read them since; a clipboard that does
-  // not read keeps no one from the undo
-  private takeInKept(): void {
-    try {
-      this.takeIn();
-    } catch (e) {
-      if ((e as Error).message !== CLIPBOARD_UNREAD) {
-        throw e as Error;
-      }
-    }
+      // the favourites it brought stay, whether or not anything read them since
+    }, () => this.ofRestored((clips: Clips) => clips.keepRestored()));
   }
 
   abandon(): Promise<BackupPending> {

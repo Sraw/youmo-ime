@@ -328,15 +328,15 @@ struct ClipboardView: View {
     /// [favorites] as the picker turned it: before iOS 17 the change's action sees the state before it
     private func load(favorites: Bool? = nil) {
         do {
-            guard let clips = ClipStore.clips else { throw CocoaError(.fileReadNoPermission) }
+            guard let (clips, restored) = ClipStore.opened() else { throw CocoaError(.fileReadNoPermission) }
             let page = try clips.page(favorites: favorites ?? self.favorites, mask: ClipSettings().masks)
             (cards, folders) = (page.cards, page.folders)
             if !folders.contains(folder) { folder = "" }
             unread = nil
             if let n = try? ClipStore.change({ try clips.leftOut() }), n > 0 {
                 said = Said(text: "恢复的收藏里有 \(n) 条没放进来：放不下或太长")
-            } else if said == nil, let why = ClipStore.waiting(clips) {
-                said = Said(text: why)
+            } else if let restored {
+                said = Said(text: restored)
             }
         } catch {
             (cards, folders) = ([], [])

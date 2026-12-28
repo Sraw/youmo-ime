@@ -35,7 +35,7 @@ final class ClipboardPanel: UIView {
     private let colors: [String: UInt32]
     private let look: SceneShellLook?
     private let tabs: ScenePickerLook?
-    private let clips = Shared.readOnly ? nil : ClipStore.clips
+    private let clips: Clips?
     private var settings = ClipSettings()
     // 粘贴 types what was copied as it is
     private lazy var taking = Self.take(host, type: { [host] in host.type($0.text, $0.sensitive) }, done: { [weak self] in self?.pastedOne() },
@@ -125,6 +125,8 @@ final class ClipboardPanel: UIView {
         self.colors = colors
         self.look = look
         self.tabs = tabs
+        let opened = Shared.readOnly ? nil : ClipStore.opened()
+        clips = opened?.clips
         super.init(frame: .zero)
         #if DEBUG
         Self.alive += 1
@@ -139,7 +141,7 @@ final class ClipboardPanel: UIView {
         load()
         show()
         if !Shared.readOnly {
-            if unread == nil, let clips, let why = ClipStore.waiting(clips) { host.say(why, nil) }
+            if unread == nil, let why = opened?.restored { host.say(why, nil) }
             taking.opened()
         }
     }

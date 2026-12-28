@@ -468,6 +468,8 @@ export default function panelsHarnessTest() {
       const unwritten = told();
       fileIo.rmdirSync(`${dir}/clips.json.new`);
       const freed = told();
+      write('favorites-to-merge.json', '{');
+      const lost = `${told()} ${told()}`;
       CLIPBOARD.show(true);
       const favorites = CLIPBOARD.page.map((c: ClipCard) => c.shown).join(' ');
       CLIPBOARD.show(false);
@@ -478,6 +480,7 @@ export default function panelsHarnessTest() {
       expect(busy).assertEqual('clip-busy|剪贴板正忙，过一会儿再试');
       expect(unwritten).assertEqual('明天见|上次恢复的收藏还没放进来：剪贴板现在用不了，过一会儿再试');
       expect(freed).assertEqual('明天见|');
+      expect(lost).assertEqual('明天见|上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次 明天见|');
       expect(favorites).assertEqual('公园');
       expect(broken).assertEqual('clip-unread|剪贴板现在读不出，过一会儿再试');
     }));

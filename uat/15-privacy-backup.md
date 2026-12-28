@@ -623,10 +623,10 @@
 ### PR-152 [P0] 接连恢复两次，中间不打开键盘，收藏都在，再撤销
 - **前提**：两份备份甲、乙，各有一条不同的剪贴板收藏和自定义短语；一台刚装好的手机，一台用过的、自己也有一条收藏。
 - **操作**：在 **备份与恢复** 里恢复甲，不打开键盘，马上恢复乙，再恢复一次乙；打开键盘看剪贴板的 **收藏**；回来点 **撤销上次恢复**，再看收藏和短语。另做一遍：恢复甲以后马上把 App 划掉，重开再恢复乙；键盘开着（分屏）时恢复。
-- **预期**：每次都写「已恢复」，不说剪贴板读不出，不叫人清空。收藏里甲、乙的和手机上原有的各一条，不重复。撤销只退最后一次：短语等回到最后一次恢复前的样子，并进来的收藏都留着，恢复后打没打开过剪贴板都一样；再没有可以撤销的。剪贴板或快速输入正被别处占着时，写「剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试」；存储空间满了时写「存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试」，备份、撤销也这样说；没放进去的收藏还在，再试就好。空间满着打开键盘的剪贴板，原来的条目照常显示，提示「上次恢复的收藏还没放进来：存储空间不够，剪贴板存不下：腾出一些空间再试」。只有剪贴板的文件真的读不出时才说可以全部清空。
-- **Rust**：ffi-ohos `the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore`；youmo-kept `a_full_disk_keeps_a_restores_favourites_waiting_and_the_clips_shown`。
+- **预期**：每次都写「已恢复」，不说剪贴板读不出，不叫人清空。收藏里甲、乙的和手机上原有的各一条，不重复。撤销只退最后一次：短语等回到最后一次恢复前的样子，并进来的收藏都留着，恢复后打没打开过剪贴板都一样；再没有可以撤销的。剪贴板或快速输入正被别处占着时，写「剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试」；存储空间满了时写「存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试」，备份、撤销也这样说；没放进去的收藏还在，再试就好。空间满着打开键盘的剪贴板，原来的条目照常显示，提示「上次恢复的收藏还没放进来：存储空间不够，剪贴板存不下：腾出一些空间再试」。只有剪贴板的内容坏了、或是更新的版本写的，才说可以全部清空；系统一时不给读的说「剪贴板现在用不了，过一会儿再试」。剪贴板读不出时也能撤销，没放进来的收藏等它读得出再进来，之后的恢复、撤销都不带走。恢复带来的那份收藏自己读不出时，剪贴板照常显示，说一次「上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次」。
+- **Rust**：ffi-ohos `the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore`；youmo-kept `a_full_disk_keeps_a_restores_favourites_waiting_and_the_clips_shown`、`a_restores_favourites_that_do_not_read_are_told_once_and_the_clips_stay_shown`、`an_undos_favourites_wait_for_the_clips_to_read_and_no_later_restore_takes_them`。
 - **鸿蒙**：harness `RestoresHarness/restoresInARowWithNoKeyboardBetween`、`PanelsHarness/aClipboardBusyOrUnwrittenIsNotToBeCleared`；设备脚本 PR-152。
-- **iOS**：BackupTests.testRestoresInARowWithNoKeyboardBetween、testAClipboardOnlyBusyIsNotToBeCleared、testOnlyAClipboardThatDoesNotReadIsToBeCleared、LowStorageTests.testAClipboardWithNoRoomIsNotToBeCleared；harness `PanelsHarnessTests.testAClipboardBusyIsNotToBeCleared`。
+- **iOS**：BackupTests.testRestoresInARowWithNoKeyboardBetween、testAClipboardOnlyBusyIsNotToBeCleared、testOnlyAClipboardThatDoesNotReadIsToBeCleared、testAnUndoKeepsTheFavouritesOfAClipboardThatDoesNotRead、LowStorageTests.testAClipboardWithNoRoomIsNotToBeCleared；harness `PanelsHarnessTests.testAClipboardBusyIsNotToBeCleared`。
 
 ### PR-153 [P1] 恢复备份时输入法列表是合并：手机上在用的一个也不少，新手机照备份的
 - **前提**：备份的手机输入法列表是五笔、英文；另一台是拼音、双拼、英文；再一台刚装好，没改过列表（拼音、英文）。

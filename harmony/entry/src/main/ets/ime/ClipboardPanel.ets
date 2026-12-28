@@ -348,6 +348,9 @@ class ClipboardState {
         clips.takeIn();
         this.load();
       }
+      if (clips?.lost() === true) {
+        Typing.tell('上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次');
+      }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'clipboard, restored: %{public}s', (e as Error).message);
       Typing.tell(`上次恢复的收藏还没放进来：${clipTrouble(keptTrouble((e as Error).message)).said}`);

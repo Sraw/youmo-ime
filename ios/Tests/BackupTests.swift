@@ -555,7 +555,7 @@ final class BackupTests: XCTestCase {
         try r.undo()
         XCTAssertEqual(try WordText.phrases.read(in: to.dir), "mine,1=一\n")
         XCTAssertNil(r.undoInfo())
-        XCTAssertFalse(clips(to).restored())
+        try clips(to).takeIn()
         XCTAssertEqual(try clips(to).favorites().map(\.text).sorted(), ["收藏一", "收藏二"].sorted(), "kept by the undo, read since or not")
     }
 
@@ -597,6 +597,31 @@ final class BackupTests: XCTestCase {
             XCTAssertEqual(LearnedWords.describe($0), "正忙，过一会儿再试")
         }
         close(other)
+    }
+
+    /// The clipboard not reading: the undo goes on, and what the restore brought waits, no later restore's to take.
+    // @Uat("PR-152")
+    func testAnUndoKeepsTheFavouritesOfAClipboardThatDoesNotRead() throws {
+        let from = try phone("undo-from"), to = try phone("undo-to"), r = try to.restores()
+        try favorite("公园", on: from)
+        try WordText.phrases.write("dz,1=北京\n", in: from.dir)
+        let file = home.appendingPathComponent("undo.youmobackup")
+        _ = try from.restores().export(to: file)
+        XCTAssertEqual(try r.restore(try r.inspect(file).id), 0)
+        let dir = to.dir.appendingPathComponent("clipboard"), store = dir.appendingPathComponent("clips.json")
+        try Data("{".utf8).write(to: store)
+        try r.undo()
+        XCTAssertNil(r.undoInfo())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("favorites-to-merge.json").path))
+        XCTAssertThrowsError(try r.restore(try r.inspect(file).id)) { XCTAssertEqual($0 as? RestoreFailure, .clipboardUnread) }
+        try FileManager.default.removeItem(at: store)
+        XCTAssertNil(ClipStore.restored(clips(to)))
+        XCTAssertEqual(try clips(to).favorites().map(\.text), ["公园"])
+        // those that do not read themselves: said once, and nothing of clearing
+        try Data("{".utf8).write(to: dir.appendingPathComponent("favorites-to-merge.json"))
+        XCTAssertEqual(ClipStore.restored(clips(to)), "上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次")
+        XCTAssertNil(ClipStore.restored(clips(to)))
+        XCTAssertEqual(try clips(to).favorites().map(\.text), ["公园"])
     }
 
     // each kind of failure in each place's words; on a full disk: LowStorageTests

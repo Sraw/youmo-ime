@@ -2546,6 +2546,10 @@ export class Clips {
   takeIn(): void;
   /** Whether they wait still, a read having not taken them in (no space). */
   restored(): boolean;
+  /** Whether a restore's favourites did not read, told once. */
+  lost(): boolean;
+  /** Before an undo: those that wait still outlast it, and any later restore. */
+  keepRestored(): void;
   /** For a backup: 收藏 alone, nothing of 最近. */
   favorites(): BackupFavorite[];
   list(favorites: boolean): ClipCard[];

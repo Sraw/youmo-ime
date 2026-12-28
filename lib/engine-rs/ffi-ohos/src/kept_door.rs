@@ -491,6 +491,18 @@ impl Clips {
         self.0.restored()
     }
 
+    /// Whether a restore's favourites did not read, told once.
+    #[napi(catch_unwind)]
+    pub fn lost(&self) -> bool {
+        self.0.lost()
+    }
+
+    /// Before an undo: those that wait still outlast it, and any later restore.
+    #[napi(catch_unwind)]
+    pub fn keep_restored(&self) -> Result<()> {
+        told(self.0.keep_restored())
+    }
+
     /// For a backup: 收藏 alone, nothing of 最近.
     #[napi(catch_unwind)]
     pub fn favorites(&self) -> Result<Vec<BackupFavorite>> {
