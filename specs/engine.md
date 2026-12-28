@@ -851,7 +851,7 @@ short pieces a line, not every piece of it.
   choice, without that measure and with no bounds: the more letters a key has, the more characters fit. Slips lose next to nothing by it (55.5% of sentences right with a key tapped beside, 55.2% with it on).
   A key takes about twice the time (medium, odd keys, on the Mac: 0.7 to 1.3 ms; with every correction on 1.1 to 2.5),
   in full pinyin, which reads with both codes, 0.28 to 0.44 ms on 26 keys and 0.8 to 1.9 on nine (the 95th of a hundred
-  0.95 to 1.5 and 3.3 to 5.0): the sentence model reads only the sentences that fit the code, and the second state and reranker some 4 MB at 中档, 7 MB at 高档; full pinyin, with a third state but no third reranker, some 8 MB at 高档 (56 MB against 48 at most on an iPhone simulator, whose limit is 60). Rust alone: the platforms have the row in their settings and nothing else.
+  0.95 to 1.5 and 3.3 to 5.0): the sentence model reads only the sentences that fit the code, and the second state and reranker some 4 MB at 中档, 7 MB at 高档; full pinyin, with a third state but no third reranker, some 8 MB at 高档 (56 MB against 48 at most, on an iPhone simulator; `LEVEL_LIMIT_MB` of `sim-test.sh` is 60). Rust alone: the platforms have the row in their settings and nothing else.
 - **Lone characters only** (展开候选's 单, `FilterAct::Singles`; `Snapshot.singles_only` tells the bar). Keeps the
   candidates of one character, with the strokes and tones chosen or with none. It looks through up to
   `SINGLES_LOOK_AHEAD` (30 000), not 2000: one key of a table lists over 20 000 (二笔's z). No lone characters are lifted
