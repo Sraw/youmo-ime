@@ -215,7 +215,7 @@ class ThemePackListingTest : ThemePackFixture() {
 
     // a two-version pack follows the system whatever the slot names
     @Test
-    fun aPackOfBothVersionsFollowsTheSystemABuiltInPairKeepsItsSlots() {
+    fun aPackOfBothVersionsIsShownInTheVersionChosenAsABuiltInPair() {
         val (light, dark) = placed(sample())
         val darkSlot = ThemeManager.prefs.darkModeTheme.getValue()
         val day = Configuration(appContext.resources.configuration).apply {
@@ -227,13 +227,13 @@ class ThemePackListingTest : ThemePackFixture() {
         try {
             ThemeManager.onSystemPlatteChange(day)
             ThemeManager.setNormalModeTheme(dark)
-            assertEquals("mine#light", ThemeManager.activeTheme.name)
+            assertEquals("mine#dark", ThemeManager.activeTheme.name)
             ThemeManager.onSystemPlatteChange(night)
             assertEquals("mine#dark", ThemeManager.activeTheme.name)
             assertEquals(ThemeManager.packPair(light), light to dark)
             ThemeManager.prefs.darkModeTheme.setValue(light)
             ThemeManager.prefs.followSystemDayNightTheme.setValue(true)
-            assertEquals("mine#dark", ThemeManager.activeTheme.name)
+            assertEquals("mine#light", ThemeManager.activeTheme.name)
             ThemeManager.prefs.followSystemDayNightTheme.setValue(false)
             ThemeManager.setNormalModeTheme(ThemeManager.builtin("material#light"))
             assertEquals("material#light", ThemeManager.activeTheme.name)

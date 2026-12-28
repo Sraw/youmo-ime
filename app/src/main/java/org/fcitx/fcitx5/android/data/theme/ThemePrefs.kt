@@ -46,6 +46,7 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         val pref = ManagedThemePreference(sharedPreferences, key, defaultValue)
         val ui = ManagedThemePreferenceUi(title, key, defaultValue, summary, enableUiOn)
         pref.register()
+        pref.kept.register()
         ui.registerUi()
         return pref
     }
@@ -313,6 +314,7 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         sharedPreferences, "normal_mode_theme", ThemeManager.DefaultTheme
     ).also {
         it.register()
+        it.kept.register()
     }
 
     init {
@@ -360,11 +362,16 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
     fun namesTheme(name: String): Boolean = themeSlots.any { slotValue(it) == name }
 
-    /** On disk before it returns, as the old theme's json is deleted next. */
+    /** On disk before it returns, as the old theme's json is deleted next. The version [to] names is none the user chose. */
     fun renameThemeRefs(from: String, to: String): Boolean {
         val keys = themeSlots.filter { slotValue(it) == from }
         if (keys.isEmpty()) return true
-        return sharedPreferences.edit().apply { keys.forEach { putString(it, to) } }.commit()
+        return sharedPreferences.edit().apply {
+            keys.forEach {
+                putString(it, to)
+                remove("${it}_kept")
+            }
+        }.commit()
     }
 
     fun dropThemeRefs(refs: Set<String>): Boolean {
@@ -376,7 +383,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
     val dayNightModePrefNames = setOf(
         followSystemDayNightTheme.key,
         lightModeTheme.key,
-        darkModeTheme.key
+        darkModeTheme.key,
+        lightModeTheme.kept.key,
+        darkModeTheme.kept.key,
     )
 
     companion object {

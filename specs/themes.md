@@ -152,7 +152,13 @@ deleted, exported as a pack is; one of the user's of the same name (imported bef
 import of such a name refused. The names the settings had for the dropped ones (`BuiltinThemeFiles.RETIRED`,
 and `LEGACY`'s 0.5 names of them) move to the closest built-in pack (`ThemePrefs.migrateThemeRefs`) and stay
 reserved (`ThemeManager.clashesBuiltin`). Picked in the list while following the system (`ThemeSlots`), a theme
-of two versions sets each slot its version, one of one version both slots. `BuiltinThemeFiles` reads them (`ThemeManager.BuiltinThemes`, Monet's first): each
+of two versions sets each slot its version, one of one version both slots. An imported theme's version is
+the slot's as a built-in's is, but where the slot's `_kept` is false (`youmo_themes::shown`, Android's own
+`ThemeManager.evaluateActiveTheme`; `themes/tests/shown.tsv` holds both): 0.8.0 showed an imported pair in the
+system's version whatever the slot named, so a slot it wrote goes on so. Every choice of a theme writes the slot
+and `<slot>_kept` together, true where it names a version (`ManagedThemePreference.setValue`; HarmonyOS's
+`themePuts`; iPhone's `ThemeModel.set`): a new way to choose a theme must too. Renaming a slot's theme for an
+import drops it, and a restore sets it false for a slot of a backup without it (`settle_themes`). `BuiltinThemeFiles` reads them (`ThemeManager.BuiltinThemes`, Monet's first): each
 version a `Theme.Builtin` of that version's 24 colours (`reader.rs`'s `REQUIRED_COLORS`; the native code reads
 those as before) drawn as `LookDefaults` with them, which is what the files' styles say
 (`scene/tests/look_theme.rs`: every built-in theme draws as its colours with the default look). Monet's colours are `system(role, fallback)`: `ThemeMonet.systemColors` gives the roles from

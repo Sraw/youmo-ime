@@ -3,7 +3,7 @@ import type { ThemePack, ThemePacks, ThemeShown, ThemeSlots, ThemeVersions } fro
 import { DrawGuard, settleStopped, ThemeDisk, ThemeDoors, ThemeShelf } from '../main/ets/common/DrawnTheme';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, ThemeChoice } from '../main/ets/common/Settings';
 import { listsToDraw } from '../main/ets/common/TrialLists';
-import { cardsOf, ThemeCard, themeExportName } from '../main/ets/common/ThemeCards';
+import { cardsOf, ThemeCard, themeExportName, themePuts } from '../main/ets/common/ThemeCards';
 
 const FALLBACK = new ThemeChoice('pixel', true);
 
@@ -53,12 +53,14 @@ class Guard implements DrawGuard {
 // what youmo-themes was asked, and what it answers
 class Doors implements ThemeDoors {
   readonly asked: string[] = [];
+  readonly kept: string[] = [];
   answer: ThemeShown = { name: 'pixel', dark: false, dir: '', key: '' };
   stops: string[] = [];
   guards: number = 0;
 
   shown(home: string, slots: ThemeSlots, systemDark: boolean): ThemeShown {
     this.asked.push(`${home} ${slots.follow} ${slots.light} ${slots.dark} ${slots.normal} ${systemDark}`);
+    this.kept.push([slots.lightKept, slots.darkKept, slots.normalKept].join());
     return this.answer;
   }
 
@@ -114,9 +116,36 @@ export default function themesTest() {
       const t = new ThemeShelf(new Disk(), true, doors).of(s, true);
       expect(`${t.name} ${t.dark} ${t.dir} ${t.key}`).assertEqual('user:zhi true /group/./themes/zhi user:zhi@3');
       expect(doors.asked.find((a: string) => a.startsWith('/'))).assertEqual(`/group/. ${s.followDark} user:zhi#light cream suya#dark true`);
+      s.normalKept = true;
+      new ThemeShelf(new Disk(), true, doors).of(s, true);
+      expect(doors.kept.join(' ')).assertEqual('false,false,false false,false,true');
       // one the engine has is keyed by its name
       doors.answer = { name: 'material', dark: false, dir: '', key: '' };
       expect(new ThemeShelf(new Disk(), true, doors).of(s, false).key).assertEqual('material');
+    });
+
+    it('an_imported_pairs_card_shows_the_version_chosen', 0, () => {
+      const card = (name: string, dir: string): ThemeCard => new ThemeCard(name, '', true, true, dir, '', '', 0);
+      const pair = card('user:zhi', '/t/zhi');
+      const s = settings('user:zhi#light', 'user:zhi#dark', 'user:zhi#dark');
+      s.followDark = false;
+      // chosen by 0.8.0: it follows the system
+      expect(pair.startDark(s, false)).assertFalse();
+      expect(pair.shownDark(s, false)).assertFalse();
+      s.normalKept = true;
+      expect(pair.startDark(s, false)).assertTrue();
+      expect(pair.shownDark(s, false)).assertTrue();
+      // one not in use starts at the system's
+      expect(card('user:other', '/t/other').startDark(s, false)).assertFalse();
+      s.followDark = true;
+      expect(pair.startDark(s, false)).assertFalse();
+      expect(pair.shownDark(s, true)).assertTrue();
+    });
+
+    it('a_theme_chosen_says_whether_it_names_a_version', 0, () => {
+      expect(themePuts(NORMAL_THEME, 'user:zhi#dark').map((p) => p.join('=')).join(' '))
+        .assertEqual('normal_mode_theme_kept=true normal_mode_theme=user:zhi#dark');
+      expect(themePuts(NORMAL_THEME, 'user:zhi')[0][1]).assertFalse();
     });
 
     it('before_the_data_directory_is_found_only_the_engines_own_themes_are_drawn', 0, () => {

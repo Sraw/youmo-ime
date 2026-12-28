@@ -15,7 +15,7 @@ import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layou
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { importTemp, THEME_IN } from '../common/Restores';
-import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
+import { cardsOf, ThemeCard, themeExportName, themePuts } from '../common/ThemeCards';
 import { ThemeImport, ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
 import { openWeb } from '../common/WebLinks';
@@ -197,11 +197,8 @@ struct ThemesPage {
 
   // the version a card shows: the one in use, else the system's mode's, or its other one once turned
   private darkOf(c: ThemeCard): boolean {
-    if (!c.paired) {
-      return c.dark;
-    }
-    const now = this.s.followDark || c.own ? this.systemDark : this.s.normalTheme.name === c.name ? this.s.normalTheme.dark : this.systemDark;
-    return this.turned.includes(c.name) ? !now : now;
+    const now = c.startDark(this.s, this.systemDark);
+    return c.paired && this.turned.includes(c.name) ? !now : now;
   }
 
   private cardOf(choice: ThemeChoice): ThemeCard | undefined {
@@ -215,7 +212,7 @@ struct ThemesPage {
     if (c === undefined) {
       return;
     }
-    const dark = !c.paired ? c.dark : c.own ? this.systemDark : choice.dark;
+    const dark = c.shownDark(this.s, this.systemDark);
     const t = this.themeOf(c, dark);
     if (t === undefined) {
       return;
@@ -261,7 +258,7 @@ struct ThemesPage {
     if (store === undefined) {
       return;
     }
-    Promise.all(puts.map((p: string[]) => store.put(p[0], p[1]))).catch((e: Error) => {
+    Promise.all(puts.flatMap((p: string[]) => themePuts(p[0], p[1])).map((p) => store.put(p[0], p[1]))).catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'themes: %{public}s', e.message);
       this.toast(`没能保存：${e.message}`);
     });

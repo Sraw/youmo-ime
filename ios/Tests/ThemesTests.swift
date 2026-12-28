@@ -402,6 +402,30 @@ final class ThemesTests: XCTestCase {
         }
     }
 
+    // @Uat("ST-83")
+    func testAnImportedThemeStaysInTheVersionChosen() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && m.cards.contains { $0.user } }
+        let card = try XCTUnwrap(m.cards.first { $0.user })
+        // as 0.8.0 left it: it follows the system
+        settings.set(false, forKey: ThemeStore.followKey)
+        settings.set("user:one#dark", forKey: ThemeStore.normalKey)
+        m.set([:])
+        for dark in [false, true] { XCTAssertEqual(m.shown(dark: dark)?.dark, dark) }
+        // 版本 in the page
+        m.pick(card, systemDark: true)
+        for dark in [false, true] { XCTAssertEqual(m.shown(dark: dark)?.dark, true) }
+        m.follow(true, systemDark: false)
+        m.pick(card, systemDark: false)
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.id, "one")
+            XCTAssertEqual(m.shown(dark: dark)?.dark, dark)
+        }
+    }
+
     // @Uat("ST-101")
     func testASkinOfAnotherAppIsImported() throws {
         let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))

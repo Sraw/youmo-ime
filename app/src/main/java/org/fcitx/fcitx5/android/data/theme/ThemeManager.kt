@@ -382,8 +382,15 @@ object ThemeManager {
         val single = packs.singleOrNull { it.file == file && it.name == file }
         // repointed before the theme in use is found: never the default for a moment
         filesChanged((_activeTheme as? Theme.Pack)?.takeIf { it.file == file }?.name ?: file) {
-            refreshThemes { single != null && repointBare(file, single.isDark) }
+            refreshThemes { if (single != null) repointBare(file, single.isDark) else repointVersions(file) }
         }
+    }
+
+    // two versions replaced by one: a slot naming either names it
+    private fun repointVersions(file: String): Boolean {
+        if (packs.none { it.file == file && it.name == file }) return false
+        val gone = listOf(false, true).map { BuiltinThemeFiles.ref(file, it, paired = true) }.filter { r -> prefs.namesTheme(r) && customThemes.none { it.name == r } }
+        return gone.count { from -> quietly { prefs.renameThemeRefs(from, file) } } > 0
     }
 
     private fun repointBare(file: String, dark: Boolean): Boolean {
@@ -398,21 +405,23 @@ object ThemeManager {
         // which calls `fireChange()`.
         // `activateTheme`'s setter would also trigger `fireChange()` when theme actually changes.
         // write to backing property directly to avoid unnecessary `fireChange()`
-        _activeTheme = systemVersion(theme)
+        // its name there already: no listener is told that the version, 0.8.0's choice, is now the user's
+        val untold = _activeTheme != theme && prefs.normalModeTheme.getValue() == theme
+        _activeTheme = theme
         prefs.normalModeTheme.setValue(theme)
+        if (untold) fireChange()
     }
 
     private fun evaluateActiveTheme(): Theme {
-        return systemVersion(
-            if (prefs.followSystemDayNightTheme.getValue()) {
-                if (isDarkMode) prefs.darkModeTheme else prefs.lightModeTheme
-            } else {
-                prefs.normalModeTheme
-            }.getValue(),
-        )
+        val slot = if (prefs.followSystemDayNightTheme.getValue()) {
+            if (isDarkMode) prefs.darkModeTheme else prefs.lightModeTheme
+        } else {
+            prefs.normalModeTheme
+        }
+        return slot.getValue().let { if (slot.kept.getValue()) it else systemVersion(it) }
     }
 
-    /** An imported pair follows the system's dark mode regardless of the slot; built-in pairs keep the slot's version. */
+    /** An imported pair whose version is none the user chose ([ManagedThemePreference.kept]): the system's. */
     private fun systemVersion(theme: Theme): Theme {
         if (theme !is Theme.Pack || theme.builtin || theme.isDark == isDarkMode) return theme
         return packs.firstOrNull { it.file == theme.file && it.isDark == isDarkMode } ?: theme
@@ -433,6 +442,7 @@ object ThemeManager {
         if (finishing) return@OnChangeListener
         when (key) {
             in prefs.dayNightModePrefNames -> activeTheme = evaluateActiveTheme()
+            prefs.normalModeTheme.kept.key -> Unit
             // InputView moves the board itself; a float/split change remakes views keeping the text (ViewRebuild.STYLE)
             prefs.splitDock.key, prefs.wideSide.key, prefs.oneHandedSide.key, in keyboardStyleKeys -> Unit
             in keyStyleKeys -> {

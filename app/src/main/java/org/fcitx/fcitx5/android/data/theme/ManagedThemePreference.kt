@@ -17,8 +17,14 @@ class ManagedThemePreference(
     sharedPreferences, key, defaultValue
 ) {
 
+    /** Whether the version [getValue] names is the user's: false for one written before 0.8.1 (youmo_themes::Slots). */
+    val kept = PBool(sharedPreferences, "${key}_kept", false)
+
     override fun setValue(value: Theme) {
-        sharedPreferences.edit { putString(key, value.name) }
+        sharedPreferences.edit {
+            putString(key, value.name)
+            putBoolean(kept.key, value is Theme.Versioned && value.name != value.file)
+        }
     }
 
     override fun getValue(): Theme =

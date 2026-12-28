@@ -141,13 +141,20 @@ pub struct ThemeDrawn {
     pub height: u32,
 }
 
-/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; nil: not set.
+/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme, and the three's
+/// `_kept`; nil: not set.
 #[derive(uniffi::Record)]
 pub struct ThemeSlots {
     pub follow: Option<bool>,
     pub light: Option<String>,
     pub dark: Option<String>,
     pub normal: Option<String>,
+    #[uniffi(default = false)]
+    pub light_kept: bool,
+    #[uniffi(default = false)]
+    pub dark_kept: bool,
+    #[uniffi(default = false)]
+    pub normal_kept: bool,
 }
 
 /// A theme picked, as each of the two settings names it.
@@ -282,8 +289,15 @@ impl Themes {
                         .then(|| t::drawn(&self.themes.join(id)))
                         .flatten()
                 };
-                let slots =
-                    t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+                let slots = t::Slots {
+                    follow: slots.follow,
+                    light: slots.light,
+                    dark: slots.dark,
+                    normal: slots.normal,
+                    light_kept: slots.light_kept,
+                    dark_kept: slots.dark_kept,
+                    normal_kept: slots.normal_kept,
+                };
                 // the built-in packs are in the keyboard's bundle, and not guarded
                 let s = t::shown(&slots, system_dark, |id, user| {
                     if user { drawn(id).map(|d| (d.light, d.dark)) } else { t::built_in(id) }
@@ -481,6 +495,12 @@ pub fn theme_ready(dir: String, light: bool, dark: bool, copies: Vec<ThemeCopy>)
 pub fn theme_picked(id: String, user: bool, light: bool, dark: bool) -> ThemePick {
     let (light, dark) = t::picked(&id, user, (light, dark));
     ThemePick { light, dark }
+}
+
+/// What `<the setting>_kept` is written with a setting's choice.
+#[uniffi::export]
+pub fn theme_kept(slot: String) -> bool {
+    t::kept(&slot)
 }
 
 /// The id of the user's theme a setting names; nil for a built-in or none.

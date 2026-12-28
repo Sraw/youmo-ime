@@ -150,7 +150,11 @@ final class ThemeModel: ObservableObject {
     }
 
     func set(_ values: [String: Any]) {
-        for (k, v) in values { settings?.set(v, forKey: k) }
+        for (k, v) in values {
+            // before its theme: the keyboard may read between the two
+            if ThemeStore.slotKeys.contains(k), let slot = v as? String { settings?.set(themeKept(slot: slot), forKey: k + "_kept") }
+            settings?.set(v, forKey: k)
+        }
         slots = ThemeStore.slots(settings)
         Shared.themeChanged()
     }
@@ -343,8 +347,8 @@ struct ThemesView: View {
                         slot("浅色模式主题", ThemeStore.lightKey, dark: false).searched("light_mode_theme", inList: false)
                         Divider()
                         slot("深色模式主题", ThemeStore.darkKey, dark: true).searched("dark_mode_theme", inList: false)
-                    } else if let s = model.shown(dark: scheme == .dark), !s.user,
-                              let c = model.cards.first(where: { !$0.user && $0.id == s.id }), c.light, c.dark {
+                    } else if let s = model.shown(dark: scheme == .dark),
+                              let c = model.cards.first(where: { $0.user == s.user && $0.id == s.id }), c.light, c.dark {
                         Divider()
                         Picker("版本", selection: Binding(get: { s.dark }, set: { model.pick(c, systemDark: $0) })) {
                             Text("浅色").tag(false)

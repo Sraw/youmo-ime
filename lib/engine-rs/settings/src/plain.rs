@@ -496,6 +496,10 @@ pub(crate) fn all() -> Vec<SettingDef> {
             text("pixel#dark"),
             EVERY,
         ),
+        // the version the setting names is the user's (youmo_themes::Slots)
+        plain("light_mode_theme_kept", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),
+        plain("dark_mode_theme_kept", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),
+        plain("normal_mode_theme_kept", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),
         row("keyboard_height_level"),
         row("keyboard_side_padding_level"),
         row("keyboard_bottom_padding_level"),

@@ -3890,6 +3890,59 @@ def st267(d):
     return f"坏的：「{refused}」；好的画出来了（{reds} 个红点），删掉了"
 
 
+@case("ST-741", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页", covers="ST-83")
+def st741(d):
+    own = "user:uat-two"
+
+    def chip():
+        """what the card's 浅/深 says"""
+        return d._node(f"theme-version-{own}")["text"]
+
+    def keyboard_dark(shot):
+        d.leave_themes()
+        d._await("keyboard", "键盘", 10)
+        time.sleep(1)
+        im = d.shot("full", shot).convert("L")
+        im = im.crop((0, im.height * 3 // 4, im.width, im.height)).resize((1, 1))
+        d.themes_page()
+        return im.getpixel((0, 0)) < 110
+
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = open(os.path.join(SOUNDS_ICONS, "../../../web/theme-maker/examples/gradient/theme.xml"), encoding="utf-8").read()
+        p = os.path.join(tmp, "uat-two.theme")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("theme.xml", xml.replace('name="晚霞"', 'name="uat-two"'))
+        d.switch("follow-dark", False)
+        try:
+            d.themes_page()
+            d.import_theme(p)
+            d._tap_node("theme-sheet-ok")
+            d._await(f"theme-{own}", "导入的主题")
+            time.sleep(2)
+            check(chip() == "浅", f"系统浅色时卡片先显示「{chip()}」")
+            d._tap_node(f"theme-version-{own}")
+            d._tap_node(f"theme-{own}")
+            time.sleep(1)
+            check(chip() == "深", f"点成深再选，卡片变回「{chip()}」")
+            d.shot("full", "选了深色版的卡片")
+            check(keyboard_dark("系统浅色时的深色版键盘"), "跟随关着，选了深色版，键盘不是深色")
+            d.switch("follow-dark", True)
+            d.themes_page()
+            d._tap_node(f"theme-{own}")
+            time.sleep(1)
+            check(chip() == "浅", f"打开跟随再选，卡片是「{chip()}」")
+            check(not keyboard_dark("打开跟随后系统浅色时的键盘"), "打开跟随后系统浅色，键盘还是深色")
+            d.look(dark="on")
+            d.themes_page()
+            check(chip() == "深", f"应用转成深色模式后，跟随的主题卡片是「{chip()}」")
+        finally:
+            d.look(dark="system")
+            d.themes_page()
+            d.delete_theme(own)
+            d.switch("follow-dark", True)
+    return "跟随关着选深色版：卡片停在深、键盘是深色；打开跟随再选：跟着系统"
+
+
 @case("ST-281", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页")
 def st281(d):
     nord = open(os.path.join(SOUNDS_ICONS, "theme.xml"), encoding="utf-8").read()

@@ -137,6 +137,10 @@ export const FOLLOW_DARK = 'follow_system_dark_mode';
 export const NORMAL_THEME = 'normal_mode_theme';
 export const LIGHT_THEME = 'light_mode_theme';
 export const DARK_THEME = 'dark_mode_theme';
+// each written with its theme: the version it names is the user's (youmo_themes::Slots)
+export const NORMAL_KEPT = 'normal_mode_theme_kept';
+export const LIGHT_KEPT = 'light_mode_theme_kept';
+export const DARK_KEPT = 'dark_mode_theme_kept';
 // ImKeyboard's, each an input method's own choice of them (boardChoices)
 export const KEYBOARDS: string[][] = [[FULL, '全键盘'], ['Keys18', '18 键'], ['Keys14', '14 键'], [NINE_KEYS, '九键'], ['ZhuyinNine', '注音九键'],
   ['ZhuyinFull', '注音全键盘']];
@@ -376,6 +380,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   normalTheme: ThemeChoice = DEFAULT_NORMAL;
   lightTheme: ThemeChoice = DEFAULT_LIGHT;
   darkTheme: ThemeChoice = DEFAULT_DARK;
+  normalKept: boolean = false;
+  lightKept: boolean = false;
+  darkKept: boolean = false;
   fuzzy: string[] = [];
   // the engine's other settings apart from their defaults (InputMethods.ets)
   options: string[][] = [];
@@ -490,6 +497,11 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ThemeManager.activeTheme: the light or dark one by the system's mode while following it, else the one theme
   themeFor(systemDark: boolean): ThemeChoice {
     return this.followDark ? (systemDark ? this.darkTheme : this.lightTheme) : this.normalTheme;
+  }
+
+  // whether that one's version is the user's
+  keptFor(systemDark: boolean): boolean {
+    return this.followDark ? (systemDark ? this.darkKept : this.lightKept) : this.normalKept;
   }
 
   /** ZONES_HINT as the keyboard keeps it. */
@@ -610,6 +622,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.normalTheme = ThemeChoice.of(text(app, NORMAL_THEME), DEFAULT_NORMAL);
     s.lightTheme = ThemeChoice.of(text(app, LIGHT_THEME), DEFAULT_LIGHT);
     s.darkTheme = ThemeChoice.of(text(app, DARK_THEME), DEFAULT_DARK);
+    s.normalKept = app(NORMAL_KEPT, false) === true;
+    s.lightKept = app(LIGHT_KEPT, false) === true;
+    s.darkKept = app(DARK_KEPT, false) === true;
     s.fuzzy = fuzzyOf(text(app, FUZZY));
     // 单词提示 as the bar flipped it
     s.options = optionsOf(keys);

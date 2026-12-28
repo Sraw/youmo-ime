@@ -34,12 +34,17 @@ pub const BUILT_IN: [BuiltIn; 15] = [
 ];
 
 /// The settings `follow_system_dark_mode`, `light_mode_theme`, `dark_mode_theme`, `normal_mode_theme`; none: not set.
+/// `*_kept`: `<the setting>_kept`, written with each choice, so an imported pair is shown in the version its setting
+/// names. False for a setting 0.8.0 wrote, which named a version the user never saw: it goes on following the system.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Slots {
     pub follow: Option<bool>,
     pub light: Option<String>,
     pub dark: Option<String>,
     pub normal: Option<String>,
+    pub light_kept: bool,
+    pub dark_kept: bool,
+    pub normal_kept: bool,
 }
 
 /// The theme drawn: a user's or a built-in's id, and its version.
@@ -71,10 +76,10 @@ pub fn built_in(id: &str) -> Option<(bool, bool)> {
 /// or a built-in whose pack is not unpacked yet or was stopped ([built_in] where the packs are always there). Such a
 /// one, or no theme at all, is the setting's default.
 pub fn shown(slots: &Slots, system_dark: bool, versions: impl Fn(&str, bool) -> Option<(bool, bool)>) -> Shown {
-    let (slot, default) = match (slots.follow.unwrap_or(true), system_dark) {
-        (true, false) => (&slots.light, false),
-        (true, true) => (&slots.dark, true),
-        (false, _) => (&slots.normal, true),
+    let (slot, kept, default) = match (slots.follow.unwrap_or(true), system_dark) {
+        (true, false) => (&slots.light, slots.light_kept, false),
+        (true, true) => (&slots.dark, slots.dark_kept, true),
+        (false, _) => (&slots.normal, slots.normal_kept, true),
     };
     let found = slot.as_deref().and_then(|s| {
         let (id, user, version) = named(s);
@@ -83,8 +88,7 @@ pub fn shown(slots: &Slots, system_dark: bool, versions: impl Fn(&str, bool) -> 
         }
         let (light, dark) = versions(id, user)?;
         let dark = match (light, dark) {
-            // an imported pair follows the system whatever the setting says; a built-in's keeps the setting's
-            (true, true) if user => system_dark,
+            (true, true) if user && !kept => system_dark,
             (true, true) => version.unwrap_or(system_dark),
             (false, false) => return None,
             (_, dark) => dark,
@@ -99,6 +103,12 @@ pub fn shown(slots: &Slots, system_dark: bool, versions: impl Fn(&str, bool) -> 
 pub fn picked(id: &str, user: bool, (light, dark): (bool, bool)) -> (String, String) {
     let name = format!("{}{id}", if user { USER } else { "" });
     if light && dark { (format!("{name}#light"), format!("{name}#dark")) } else { (name.clone(), name) }
+}
+
+/// What `<the setting>_kept` is written with a setting's choice: a theme of one version may be imported anew with two,
+/// and then follows the system.
+pub fn kept(slot: &str) -> bool {
+    named(slot).2.is_some()
 }
 
 #[cfg(test)]
@@ -120,7 +130,7 @@ mod tests {
 
     fn at(follow: bool, slot: &str, system_dark: bool) -> (String, bool, bool) {
         let s = Some(slot.to_string());
-        let slots = Slots { follow: Some(follow), light: s.clone(), dark: s.clone(), normal: s };
+        let slots = Slots { follow: Some(follow), light: s.clone(), dark: s.clone(), normal: s, ..Slots::default() };
         let users = HashMap::from([("pair", (true, true)), ("night", (false, true))]);
         let x = shown(&slots, system_dark, |id, user| if user { users.get(id).copied() } else { built_in(id) });
         (x.id, x.user, x.dark)
@@ -134,7 +144,7 @@ mod tests {
         assert_eq!(shown(&none, true, |_, _| None), pixel(true));
         assert_eq!(shown(&Slots { follow: Some(false), ..none }, false, |_, _| None), pixel(true));
         let is = |id: &str, user, dark| (id.to_string(), user, dark);
-        // a built-in pair keeps the version the setting names, an imported one follows the system
+        // a built-in pair keeps the version the setting names, an imported one 0.8.0 chose follows the system
         assert_eq!(at(false, "suya#light", true), is("suya", false, false));
         assert_eq!(at(false, "user:pair#light", true), is("pair", true, true));
         assert_eq!(at(true, "user:pair#dark", false), is("pair", true, false));
@@ -145,6 +155,48 @@ mod tests {
         for slot in ["user:gone", "monet#dark", "", "user:"] {
             assert_eq!(at(true, slot, true), is("pixel", false, true), "{slot}");
         }
+    }
+
+    /// shown.tsv is held to Android's own rule by the app's ThemeShownTest.
+    #[test]
+    fn an_imported_pair_is_shown_in_the_version_chosen() {
+        let versions = |id: &str, user: bool| match (id, user) {
+            ("pair", true) => Some((true, true)),
+            ("day", true) => Some((true, false)),
+            _ => built_in(id).filter(|_| !user),
+        };
+        let mut rows = 0;
+        for line in include_str!("../tests/shown.tsv").lines().filter(|l| !l.starts_with('#')) {
+            let [follow, slot, kept, system, id, dark] = line.split('\t').collect::<Vec<_>>()[..] else {
+                panic!("{line}");
+            };
+            let (follow, system, kept) = (follow == "on", system == "dark", kept == "kept");
+            let other = Some("cream".to_string());
+            let mut slots = Slots {
+                follow: Some(follow),
+                light: other.clone(),
+                dark: other.clone(),
+                normal: other,
+                ..Slots::default()
+            };
+            let (at, mark) = match (follow, system) {
+                (true, false) => (&mut slots.light, &mut slots.light_kept),
+                (true, true) => (&mut slots.dark, &mut slots.dark_kept),
+                (false, _) => (&mut slots.normal, &mut slots.normal_kept),
+            };
+            (*at, *mark) = (Some(slot.into()), kept);
+            let x = shown(&slots, system, versions);
+            assert_eq!((x.id.as_str(), x.dark), (id, dark == "dark"), "{line}");
+            rows += 1;
+        }
+        assert_eq!(rows, 18);
+    }
+
+    #[test]
+    fn a_choice_is_kept_where_it_names_a_version() {
+        let (light, dark) = picked("a", true, (true, true));
+        assert!(kept(&light) && kept(&dark));
+        assert!(!kept(&picked("a", true, (false, true)).0));
     }
 
     #[test]

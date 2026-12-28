@@ -103,7 +103,7 @@ mod tests {
 
     fn at(home: &Path, slot: &str, system_dark: bool) -> (String, bool, bool, String) {
         let s = Some(slot.to_string());
-        let slots = t::Slots { follow: Some(true), light: s.clone(), dark: s.clone(), normal: s };
+        let slots = t::Slots { follow: Some(true), light: s.clone(), dark: s.clone(), normal: s, ..Default::default() };
         let t = shown_at(home, &slots, system_dark);
         let dir = t.dir.strip_prefix(&*home.to_string_lossy()).unwrap_or(&t.dir).to_string();
         (t.name, t.dark, t.key.is_empty(), dir)

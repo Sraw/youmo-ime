@@ -691,6 +691,7 @@ impl Staging<'_> {
                             }
                             let taken = v.len() as u64;
                             data::settle_tables(&mut v);
+                            data::settle_themes(&mut v);
                             (taken, left, Some(data::settings_json(&v)))
                         },
                     )

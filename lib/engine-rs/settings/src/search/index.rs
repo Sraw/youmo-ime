@@ -359,6 +359,11 @@ mod tests {
         ("*", "the theme picked on its page while the system's dark mode is not followed", &["normal_mode_theme"]),
         (
             "*",
+            "written with a theme chosen",
+            &["light_mode_theme_kept", "dark_mode_theme_kept", "normal_mode_theme_kept"],
+        ),
+        (
+            "*",
             "offered on no page, Android's too",
             &[
                 "Wubi/OrderPolicy",

@@ -116,7 +116,8 @@ class NativeDoors implements ThemeDoors {
 export const NATIVE: ThemeDoors = new NativeDoors();
 
 function slotsOf(s: Settings): ThemeSlots {
-  return { follow: s.followDark, light: s.lightTheme.value(), dark: s.darkTheme.value(), normal: s.normalTheme.value() };
+  return { follow: s.followDark, light: s.lightTheme.value(), dark: s.darkTheme.value(), normal: s.normalTheme.value(),
+    lightKept: s.lightKept, darkKept: s.darkKept, normalKept: s.normalKept };
 }
 
 // the app's: the settings on the themes the keyboard stopped drawing back to the default; what the user is told, '' for
@@ -174,7 +175,6 @@ export class ThemeShelf {
     return this.madePicture;
   }
 
-  // an imported pair follows the system whatever the setting says, a built-in keeps the setting's version
   of(s: Settings, systemDark: boolean): DrawnTheme {
     if (!this.disk.ready()) {
       // no pack read yet: the engine's own themes alone

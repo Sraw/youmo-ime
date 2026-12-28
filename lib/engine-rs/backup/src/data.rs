@@ -160,6 +160,22 @@ pub(crate) fn settle_tables(values: &mut BTreeMap<&'static str, Value>) {
     }
 }
 
+/// A theme a backup names without its `_kept` is one an app before 0.8.1 chose, whatever this phone's own was; the
+/// `_kept` of one not restored would be taken for this phone's own theme's.
+pub(crate) fn settle_themes(values: &mut BTreeMap<&'static str, Value>) {
+    for (key, kept) in [
+        ("light_mode_theme", "light_mode_theme_kept"),
+        ("dark_mode_theme", "dark_mode_theme_kept"),
+        ("normal_mode_theme", "normal_mode_theme_kept"),
+    ] {
+        if values.contains_key(key) {
+            values.entry(kept).or_insert(Value::Bool(false));
+        } else {
+            values.remove(kept);
+        }
+    }
+}
+
 /// The settings of a settings.json that `platform` has, by key. `theme`: the value of the theme setting of a key as
 /// this phone writes it, None for a theme or a version it has not.
 pub(crate) fn settings(
@@ -533,6 +549,22 @@ mod tests {
             assert!(left.is_empty(), "{platform}: {left:?}");
             assert!(!values.contains("OfferWords"), "{values}");
         }
+    }
+
+    // @Uat("ST-83")
+    #[test]
+    fn a_theme_an_older_backup_names_follows_the_system_as_it_did() {
+        let kept = |json: &str| {
+            let json = format!(r#"{{"v":1,"values":{{{json}}}}}"#);
+            let (mut v, left) = settings(json.as_bytes(), &schema(), "ohos", &|_, t| Some(t.into())).unwrap();
+            assert!(left.is_empty(), "{left:?}");
+            settle_themes(&mut v);
+            v.get("normal_mode_theme_kept").cloned()
+        };
+        assert_eq!(kept(r#""normal_mode_theme":"user:mine#dark""#), Some(Value::Bool(false)), "over this phone's own");
+        let now = r#""normal_mode_theme":"user:mine#dark","normal_mode_theme_kept":true"#;
+        assert_eq!(kept(now), Some(Value::Bool(true)));
+        assert_eq!(kept(r#""normal_mode_theme_kept":true"#), None, "its theme is not there: this phone's stays");
     }
 
     #[test]

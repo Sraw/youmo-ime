@@ -1,7 +1,7 @@
 // 主题's cards, as Android's ThemeListAdapter lists them.
 import type { ThemePack, ThemePacks } from 'libyoumo_ohos.so';
 import { USER } from './DrawnTheme';
-import { BuiltinTheme, ThemeChoice, THEMES } from './Settings';
+import { BuiltinTheme, Settings, ThemeChoice, THEMES } from './Settings';
 
 // Android's built-in packs (BuiltinPacks.FILES), in its order
 export const BUILT_IN: string[] = ['jianlan', 'chengfeng', 'suya', 'qingxin', 'mohui', 'liquid-glass', 'neon-cyber', 'tianqing', 'keycap', 'cream',
@@ -40,6 +40,16 @@ export class ThemeCard {
     return this.light && this.dark;
   }
 
+  // the version the settings show it in, being the one they choose
+  shownDark(s: Settings, systemDark: boolean): boolean {
+    return !this.paired ? this.dark : this.own && !s.keptFor(systemDark) ? systemDark : s.themeFor(systemDark).dark;
+  }
+
+  // the version its card starts at: the one in use, else the system's mode's
+  startDark(s: Settings, systemDark: boolean): boolean {
+    return this.paired && (s.followDark || s.normalTheme.name !== this.name) ? systemDark : this.shownDark(s, systemDark);
+  }
+
   choice(dark: boolean): ThemeChoice {
     if (this.dir.length === 0) {
       return new ThemeChoice(this.name, dark);
@@ -60,6 +70,11 @@ export function cardsOf(own: ThemePacks, ownDir: string, builtIn: ThemePacks, bu
 }
 
 /** A theme's file name to save it as, from its label: what no file name may hold made _. */
+// a theme setting's choice, and beside it whether that names a version (youmo_themes::kept)
+export function themePuts(slot: string, value: string): [string, string | boolean][] {
+  return [[`${slot}_kept`, value.endsWith('#light') || value.endsWith('#dark')], [slot, value]];
+}
+
 export function themeExportName(name: string): string {
   const safe = name.replace(/[\/\\:]/g, '_').trim().replace(/^\.+|\.+$/g, '');
   return `${safe.length > 0 ? safe : 'theme'}.theme`;

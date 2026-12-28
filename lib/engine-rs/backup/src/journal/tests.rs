@@ -2185,7 +2185,7 @@ fn a_setting_goes_with_the_theme_left_out() {
         prepare(&ph.roots, &tok("a"), &LocalState::default(), vec![]).unwrap();
         (keys, commit(&ph.roots, &tok("a")).unwrap().settings_json.unwrap().replace('\n', ""))
     };
-    let rest = r#"{"v":1,"values":{"auto_pairs":false,"dark_mode_theme":"pixel#dark"}}"#;
+    let rest = r#"{"v":1,"values":{"auto_pairs":false,"dark_mode_theme":"pixel#dark","dark_mode_theme_kept":false}}"#;
     assert_eq!(left("薄荷"), (vec!["light_mode_theme".to_owned()], rest.to_owned()));
     // the phone's own of that name stays, and can be chosen
     let (keys, json) = left("mine");

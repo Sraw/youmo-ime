@@ -8,6 +8,10 @@ enum ThemeStore {
     static let darkKey = "dark_mode_theme"
     static let normalKey = "normal_mode_theme"
     static let slotKeys = [lightKey, darkKey, normalKey]
+    /// Each written with its theme: the version it names is the user's (youmo_themes::Slots).
+    static let lightKept = "light_mode_theme_kept"
+    static let darkKept = "dark_mode_theme_kept"
+    static let normalKept = "normal_mode_theme_kept"
 
     static var dir: URL? { Shared.container?.appendingPathComponent("themes", isDirectory: true) }
 
@@ -21,7 +25,9 @@ enum ThemeStore {
 
     static func slots(_ s: UserDefaults?) -> ThemeSlots {
         ThemeSlots(follow: s?.object(forKey: followKey) as? Bool, light: s?.string(forKey: lightKey),
-                   dark: s?.string(forKey: darkKey), normal: s?.string(forKey: normalKey))
+                   dark: s?.string(forKey: darkKey), normal: s?.string(forKey: normalKey),
+                   lightKept: s?.bool(forKey: lightKept) ?? false, darkKept: s?.bool(forKey: darkKept) ?? false,
+                   normalKept: s?.bool(forKey: normalKept) ?? false)
     }
 
     /// The settings naming the user's theme [id] back to their defaults; whether any did.
