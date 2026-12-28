@@ -159,6 +159,17 @@
             android:theme="@style/Theme.DialogTheme"
             android:windowSoftInputMode="stateAlwaysVisible|adjustPan" />
 
+        <activity
+            android:name=".ui.main.ClipFolderActivity"
+            android:autoRemoveFromRecents="true"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:label="@string/clip_folder_new"
+            android:launchMode="singleInstance"
+            android:taskAffinity=".ui.main.ClipFolderActivity"
+            android:theme="@style/Theme.DialogTheme"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustPan" />
+
         <service
             android:name=".input.FcitxInputMethodService"
             android:directBootAware="true"

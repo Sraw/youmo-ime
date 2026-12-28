@@ -19,6 +19,10 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.phoneStorage
+import org.fcitx.fcitx5.android.data.clipboard.ClipFolders
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorite
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
+import org.fcitx.fcitx5.android.data.clipboard.clipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.clipboard.favoritesOf
@@ -38,6 +42,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -85,7 +90,7 @@ class BackupFavoritesTest {
 
     // the favourites and 最近 at the next open, the phone's kept favourites merged as ClipboardManager.openDatabase does
     private suspend fun opened(dirs: UserDataManager.Dirs): Pair<List<String>, List<String>> {
-        val db = Room.databaseBuilder(appContext, ClipboardDatabase::class.java, File(dirs.dataBases, "clbdb").path).build()
+        val db = clipboardDatabase(appContext, File(dirs.dataBases, "clbdb").path)
         try {
             mergeKeptFavorites(db, dirs.dataBases)
             return pageOf(db.clipboardDao().favoriteEntries()) to pageOf(db.clipboardDao().recentEntries())
@@ -124,7 +129,7 @@ class BackupFavoritesTest {
             "read with their marks, the database's and the restore's waiting" to {
                 assertEquals(
                     listOf("mima1234" to true, "公园" to false, "mima5678" to true, "散步" to false),
-                    favorites.map { it.text to it.sensitive },
+                    favorites.items.map { it.text to it.sensitive },
                 )
             },
             "the others in the backup" to {
@@ -139,10 +144,10 @@ class BackupFavoritesTest {
     fun theFilesFavouritesAreReadThoughTheClipboardIsNotOnIt() = runTest {
         val phone = install("phone")
         val db = File(phone.dataBases, "clbdb")
-        assertEquals(emptyList<ClipboardEntry>(), favoritesOf(db))
+        assertTrue(favoritesOf(db).isEmpty())
         clips(phone, ClipboardEntry(text = "公园", favorite = true, timestamp = 200L), ClipboardEntry(text = "最近", timestamp = 300L))
-        keepFavoritesToMerge(phone.dataBases, listOf("等着并的" to 100L), phone.dataBases)
-        assertEquals(listOf("公园" to 200L, "等着并的" to 100L), favoritesOf(db).map { it.text to it.timestamp })
+        keepFavoritesToMerge(phone.dataBases, KeptFavorites(items = listOf(KeptFavorite("等着并的", "text/plain", false, 100L))), phone.dataBases)
+        assertEquals(listOf("公园" to 200L, "等着并的" to 100L), favoritesOf(db).items.map { it.text to it.timestamp })
         db.writeText("not a database, and long enough to be taken for one".repeat(20))
         assertTrue(runCatching { favoritesOf(db) }.isFailure)
     }
@@ -266,7 +271,7 @@ class BackupFavoritesTest {
         val old = install("old")
         File(old.dataBases.apply { mkdirs() }, "favorites-to-merge.json").writeText("[]")
         File(old.dataBases, "favorites-to-merge.json.tmp").writeText("[]")
-        val names = ZipInputStream(ByteArrayOutputStream().also { PortableBackup.export({ it }, 0, null, emptyList(), old, emptyList()) }.toByteArray().inputStream())
+        val names = ZipInputStream(ByteArrayOutputStream().also { PortableBackup.export({ it }, 0, null, KeptFavorites(), old, emptyList()) }.toByteArray().inputStream())
             .use { zip -> generateSequence { zip.nextEntry }.map { it.name }.toList() }
         val phone = install("phone")
         UserDataManager.import(
@@ -294,5 +299,103 @@ class BackupFavoritesTest {
         // restored again before the app opened the first
         UserDataManager.import(exported(second), phone).getOrThrow()
         assertEquals(listOf("第一次的", "中间", "最后"), opened(phone).first)
+    }
+
+    /** A phone with [folders], each favourite with its own. */
+    private suspend fun foldered(dirs: UserDataManager.Dirs, folders: List<String>, vararg items: Pair<ClipboardEntry, String>) {
+        val db = clipboardDatabase(appContext, File(dirs.dataBases.apply { mkdirs() }, "clbdb").path)
+        val shelf = ClipFolders(db.clipFolderDao())
+        folders.forEachIndexed { i, it -> shelf.make(it, i.toLong()) }
+        for ((entry, folder) in items) shelf.put(db.clipboardDao().insert(entry).toInt(), folder)
+        db.close()
+    }
+
+    private suspend fun shelfOf(dirs: UserDataManager.Dirs): Pair<List<String>, Map<String, String>> {
+        opened(dirs)
+        return favoritesOf(File(dirs.dataBases, "clbdb")).run { folders to items.associate { it.text to it.folder } }
+    }
+
+    private suspend fun portable(dirs: UserDataManager.Dirs): ByteArray {
+        val favorites = favoritesOf(File(dirs.dataBases, "clbdb"))
+        return ByteArrayOutputStream().also { PortableBackup.export({ it }, 1000, null, favorites, dirs, emptyList()) }.toByteArray()
+    }
+
+    @Test
+    @Uat("PR-150")
+    fun theFoldersGoInTheBackupAndJoinThoseThere() = runTest {
+        phoneStorage()
+        val phone = install("phone")
+        foldered(
+            phone, listOf("工作", "空的"),
+            ClipboardEntry(text = "甲", favorite = true, timestamp = 1) to "工作",
+            ClipboardEntry(text = "乙", favorite = true, timestamp = 2) to "工作",
+            ClipboardEntry(text = "丙", favorite = true, timestamp = 3) to "",
+            ClipboardEntry(text = "mima1234", favorite = true, sensitive = true, timestamp = 4) to "工作",
+        )
+        val backup = portable(phone)
+        val other = install("other")
+        foldered(
+            other, listOf("家", "工作"),
+            ClipboardEntry(text = "甲", favorite = true, timestamp = 1) to "家",
+            ClipboardEntry(text = "乙", favorite = true, timestamp = 2) to "",
+        )
+        UserDataManager.read(backup.inputStream(), other).restore()
+        val once = shelfOf(other)
+        UserDataManager.read(backup.inputStream(), other).restore()
+        assertEquals(listOf("家", "工作", "空的") to mapOf("甲" to "家", "乙" to "工作", "丙" to ""), once)
+        assertEquals("a second time, nothing more", once, shelfOf(other))
+    }
+
+    @Test
+    @Uat("PR-150")
+    fun foldersWithNothingInThemGoTooAndABadNameCostsNoFavourite() = runTest {
+        phoneStorage()
+        val phone = install("phone")
+        foldered(phone, listOf("工作"))
+        val empty = install("empty")
+        UserDataManager.read(portable(phone).inputStream(), empty).restore()
+        assertEquals(listOf("工作") to emptyMap<String, String>(), shelfOf(empty))
+
+        foldered(phone, emptyList(), ClipboardEntry(text = "甲", favorite = true, timestamp = 1) to "工作")
+        val files = ZipInputStream(portable(phone).inputStream()).use { zip -> generateSequence { zip.nextEntry }.associate { it.name to zip.readBytes() } }.toMutableMap()
+        val path = "clipboard/favorites.json"
+        // names of the row's own, too long, blank, half a character, no text at all, and two in one
+        val bad = """{"v":1,"folders":["全部","好的","\ud83d",7],"items":[{"text":"甲","time":1,"folder":"${"长".repeat(21)}"},""" +
+            """{"text":"乙","time":2,"folder":"链接"},{"text":"丙","time":3,"folder":"  "},{"text":"丁","time":4,"folder":"\ud83d"},""" +
+            """{"text":"戊","time":5,"folder":["x"]},{"text":"己","time":6,"folder":"x","folder":"全部"}]}"""
+        fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        val manifest = files.getValue("youmo-backup.json").decodeToString()
+        // of an item of one file (manifest.rs)
+        fun digest(bytes: ByteArray) = sha("$path\t${bytes.size}\t${sha(bytes)}\n".encodeToByteArray())
+        val digest = digest(files.getValue(path))
+        assertTrue(digest in manifest)
+        files["youmo-backup.json"] = manifest.replace(digest, digest(bad.encodeToByteArray())).encodeToByteArray()
+        files[path] = bad.encodeToByteArray()
+        val zipped = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { zip ->
+                for ((name, bytes) in files) {
+                    zip.putNextEntry(ZipEntry(name))
+                    zip.write(bytes)
+                }
+            }
+        }
+        val other = install("other")
+        UserDataManager.read(zipped.toByteArray().inputStream(), other).restore()
+        assertEquals(listOf("好的") to listOf("甲", "乙", "丙", "丁", "戊", "己").associateWith { "" }, shelfOf(other))
+    }
+
+    @Test
+    @Uat("PR-151")
+    fun a071sZipLeavesThePhonesFoldersAsTheyWere() = runTest {
+        val backup = install("backup")
+        clips(backup, ClipboardEntry(text = "公园", favorite = true, timestamp = 200L), ClipboardEntry(text = "备份的", favorite = true, timestamp = 300L))
+        val phone = install("phone")
+        foldered(
+            phone, listOf("家", "空的"),
+            ClipboardEntry(text = "公园", favorite = true, timestamp = 1) to "家",
+            ClipboardEntry(text = "mima1234", favorite = true, sensitive = true, timestamp = 2) to "家",
+        )
+        UserDataManager.import(exported(backup), phone).getOrThrow()
+        assertEquals(listOf("家", "空的") to mapOf("公园" to "家", "mima1234" to "家", "备份的" to ""), shelfOf(phone))
     }
 }

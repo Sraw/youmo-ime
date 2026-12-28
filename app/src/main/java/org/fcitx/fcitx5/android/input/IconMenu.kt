@@ -30,7 +30,7 @@ import splitties.dimensions.dp
  */
 class IconMenu(private val anchor: View, private val rows: List<Row>, private val onPick: (Int) -> Unit) {
 
-    /** [checked]: whether it is the one in use; null in a menu that ticks none. */
+    /** [checked]: whether it is the one in use; null for a line that is no choice. */
     class Row(val label: CharSequence, @field:DrawableRes val icon: Int? = null, val enabled: Boolean = true, val checked: Boolean? = null)
 
     fun show(onDismiss: (ListPopupWindow) -> Unit): ListPopupWindow {
@@ -74,6 +74,10 @@ class IconMenu(private val anchor: View, private val rows: List<Row>, private va
         var wraps = false
 
         override fun areAllItemsEnabled() = false
+
+        // a line without the mark is not used again as one with it
+        override fun getViewTypeCount() = 2
+        override fun getItemViewType(position: Int) = if (rows[position].checked == null) 0 else 1
         override fun isEnabled(position: Int) = rows[position].enabled
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             if (!wraps) return row(position, convertView, parent)
@@ -87,7 +91,10 @@ class IconMenu(private val anchor: View, private val rows: List<Row>, private va
             (super.getView(position, convertView, parent) as TextView).apply {
                 val icon = rows[position].icon?.let { ContextCompat.getDrawable(context, it) }?.mutate()?.also { it.setTint(tint) }
                 setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
-                (this as? CheckedTextView)?.isChecked = rows[position].checked == true
+                (this as? CheckedTextView)?.run {
+                    isChecked = rows[position].checked == true
+                    if (rows[position].checked == null) checkMarkDrawable = null
+                }
                 compoundDrawablePadding = context.dp(ICON_GAP_DP)
                 isEnabled = rows[position].enabled
             }

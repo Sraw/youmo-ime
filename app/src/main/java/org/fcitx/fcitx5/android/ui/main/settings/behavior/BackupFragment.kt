@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.data.RestoreAtStart
 import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
@@ -122,7 +123,7 @@ class BackupFragment : PaddingPreferenceFragment() {
                     }
                     val favorites = ClipboardManager.favoritesToBackUp()
                     val summary = withContext(Dispatchers.IO) {
-                        PortableBackup.export(save::open, time, learning, favorites.orEmpty(), written = { save.written(it) })
+                        PortableBackup.export(save::open, time, learning, favorites ?: KeptFavorites(), written = { save.written(it) })
                     }
                     // said: the picker closes on its own and nothing else shows it worked
                     val name = withContext(Dispatchers.IO) { runCatching { app.contentResolver.queryFileName(uri) }.getOrNull() }

@@ -43,8 +43,7 @@ object RustClipboardPages {
     fun actions(page: ClipboardPage, sensitive: Boolean, masked: Boolean, first: Boolean, starred: Boolean = false): Pair<List<ClipboardAction>, List<ClipboardAction>> {
         val told = KeyPolicyDoor.ask(560) { number(page.ordinal).flag(sensitive).flag(masked).flag(first).flag(starred) }
             ?.all { flag() to number() }.orEmpty()
-        // the folders' two are not in the menu yet
-        val menu = told.mapNotNull { (readOut, at) -> ClipboardAction.entries.getOrNull(at)?.let { it to readOut } }
+        val menu = told.map { (readOut, at) -> ClipboardAction.entries[at] to readOut }
         return menu.map { it.first } to menu.filter { it.second }.map { it.first }
     }
 

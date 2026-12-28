@@ -89,6 +89,9 @@ sealed class ClipboardInstructionUi(override val ctx: Context, protected val the
             instructionText.text = "${ctx.getString(R.string.favorites_empty)}\n${ctx.getString(hint)}"
         }
 
+        /** A folder's with nothing in it. */
+        fun setFolderHint() = instructionText.setText(R.string.clip_folder_empty)
+
         // turned, the panel can be four rows of 36 dp high, where a 90 dp icon pushed the words out of the bottom. The
         // gap is the text's 16 dp alone: a margin on each side of the link adds up
         override val root = constraintLayout {

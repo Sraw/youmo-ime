@@ -268,12 +268,12 @@ class ClipboardFavoritesUatTest {
         assertRows(
             "the first has nowhere to move" to { assertFalse(first.toString(), s(R.string.clipboard_move_first) in first) },
             "a dotted one: no pieces, no quick input" to {
-                assertEquals(listOf(R.string.clipboard_unfavorite, R.string.edit, R.string.share).map(::s), first)
+                assertEquals(listOf(s(R.string.clipboard_unfavorite), s(R.string.clipboard_move_to) + " ▸", s(R.string.edit), s(R.string.share)), first)
             },
             "one further down moves first, and no delete on 收藏" to {
                 assertEquals(
-                    listOf(
-                        R.string.clipboard_unfavorite, R.string.clipboard_move_first, R.string.clipboard_split,
+                    listOf(s(R.string.clipboard_unfavorite), s(R.string.clipboard_move_to) + " ▸") + listOf(
+                        R.string.clipboard_move_first, R.string.clipboard_split,
                         R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share,
                     ).map(::s),
                     notFirst,

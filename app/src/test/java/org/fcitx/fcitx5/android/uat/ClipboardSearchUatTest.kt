@@ -10,6 +10,7 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckedTextView
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import kotlinx.coroutines.runBlocking
@@ -341,6 +342,37 @@ class ClipboardSearchUatTest {
 
     private fun tab(page: Int) = h.entry(s(page))!!
 
+    // 最近's own entry of that text is in no folder
+    @Test
+    @Uat("TB-440")
+    fun aResultMovesItsFavouriteAndTheSearchStays() {
+        // else 收藏's own notice is up first
+        prefs.set(AppPrefs.getInstance().internal.clipboardPinsMovedTold, true)
+        h.start()
+        readings()
+        h.copied("公园")
+        runBlocking {
+            for (name in listOf("上班", "在家")) ClipboardManager.newFolder(name)
+            ClipboardManager.favoriteTo(ClipboardManager.lastEntry!!.id, "上班")
+        }
+        h.clipboard("公园")
+        openSearch()
+        type("g")
+        h.waitFor("starred") { starred("公园") }
+        assertTrue(result("公园").performLongClick())
+        h.idle()
+        val first = h.menuTitles()
+        h.menuPick(s(R.string.clipboard_move_to) + " ▸")
+        val ticked = h.menuPopup()!!.listView!!.let { list -> (0 until list.childCount).map { list.getChildAt(it) }.filter { it is CheckedTextView && it.isChecked }.map { (it as TextView).text.toString() } }
+        h.menuPick("在家")
+        said(s(R.string.clipboard_moved_to).format("在家"))
+        val shelf = runBlocking { ClipboardManager.shelf() }
+        assertEquals(listOf(R.string.clipboard_unfavorite, R.string.clipboard_move_to).map(::s), first.take(2).map { it.removeSuffix(" ▸") })
+        assertEquals(listOf("上班"), ticked)
+        assertEquals(listOf("在家"), shelf.of.values.toList())
+        h.waitFor("the search as it was") { starred("公园") && results().size == 1 }
+    }
+
     @Test
     @Uat("TB-379")
     fun aResultsMenuIsItsCardsAndTheSearchStaysUpToDate() {
@@ -380,10 +412,14 @@ class ClipboardSearchUatTest {
             "a card's menu" to { assertEquals(card, plain) },
             "in its place with the letters typed" to { assertEquals(listOf("公园", "公司"), afterFavorite) },
             "starred: 取消收藏 for 收藏, the rest as on 最近" to {
-                assertEquals(card.map { if (it == s(R.string.clipboard_favorite)) s(R.string.clipboard_unfavorite) else it }, star)
+                val instead = listOf(R.string.clipboard_favorite to R.string.clipboard_unfavorite, R.string.clipboard_favorite_to to R.string.clipboard_move_to)
+                assertEquals(card.map { line -> instead.fold(line) { was, (of, now) -> if (was.removeSuffix(" ▸") == s(of)) was.replace(s(of), s(now)) else was } }, star)
             },
             "the favourite itself: no 删除, the only one nowhere to move" to {
-                assertEquals(list(R.string.clipboard_unfavorite, R.string.clipboard_split, R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share), favorite)
+                assertEquals(
+                    list(R.string.clipboard_unfavorite, R.string.clipboard_move_to, R.string.clipboard_split, R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share),
+                    favorite.map { it.removeSuffix(" ▸") },
+                )
             },
             "unstarred in its place, read out as it is now" to {
                 assertTrue(unstarred.toString(), s(R.string.clipboard_favorite) in unstarred && s(R.string.clipboard_unfavorite) !in unstarred)

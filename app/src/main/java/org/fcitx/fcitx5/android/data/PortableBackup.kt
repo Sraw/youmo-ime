@@ -7,7 +7,7 @@ import android.content.Context
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.backup.RestorePlan
 import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_DATABASE
-import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -39,7 +39,7 @@ internal object PortableBackup {
         dest: () -> OutputStream,
         created: Long,
         learning: ByteArray?,
-        favorites: List<ClipboardEntry>,
+        favorites: KeptFavorites,
         dirs: UserDataManager.Dirs = UserDataManager.appDirs,
         customs: List<Theme.Custom> = ThemeManager.getAllThemes().filterIsInstance<Theme.Custom>(),
         phone: PhoneBackup = PhoneBackup(dirs),
@@ -57,7 +57,7 @@ internal object PortableBackup {
                 UserDataManager.phoneCaps(dirs),
                 BackupOwn(
                     own.versionCodeCompat, own.packageName, created, carried.settingsJson, carried.inputMethodsJson,
-                    favorites.map { BackupFavorite(PhoneSettings.whole(it.text), it.timestamp, it.sensitive, "") }, emptyList(),
+                    favorites.items.map { BackupFavorite(PhoneSettings.whole(it.text), it.timestamp, it.sensitive, it.folder) }, favorites.folders,
                     packs, androids(picked(dirs, learning != null)),
                 ),
                 learning, out.path,

@@ -19,7 +19,8 @@ enum class ClipboardShows {
 
 enum class FavoritesEmpty { LongPressARecent, TurnOnHistory, LimitIsZero }
 
-enum class ClipboardAction { Favorite, Unfavorite, MoveFirst, Split, Edit, SaveQuickPhrase, Share, Delete }
+/** [FavoriteTo], [MoveTo]: each opens a second menu, 收藏's folders. */
+enum class ClipboardAction { Favorite, Unfavorite, MoveFirst, Split, Edit, SaveQuickPhrase, Share, Delete, FavoriteTo, MoveTo }
 
 /** What an entry holds, several at once; the filter keeps those chosen as [bit]s, 0 for all. */
 enum class ClipboardKind {

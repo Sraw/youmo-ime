@@ -4,12 +4,16 @@
  */
 package org.fcitx.fcitx5.android.data
 
+import android.content.ClipDescription
 import android.content.Context
 import android.os.Environment
 import androidx.annotation.VisibleForTesting
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -20,6 +24,8 @@ import org.fcitx.fcitx5.android.backup.RestorePlan
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_DATABASE
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorite
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.data.clipboard.keepFavoritesToMerge
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
@@ -37,6 +43,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeSeparators
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
 import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupBuiltIn
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupCaps
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
@@ -351,10 +358,20 @@ object UserDataManager {
         else -> null
     }
 
-    private fun PhoneBackup.Restoring.backupsFavorites(): List<Pair<String, Long>>? {
+    private fun PhoneBackup.Restoring.backupsFavorites(): KeptFavorites? {
         val file = File(home(), "${PhoneBackup.STAGING}/clipboard/favorites.json").takeIf { it.isFile } ?: return null
-        return Json.parseToJsonElement(file.readText()).jsonObject.getValue("items").jsonArray.map { it.jsonObject }
-            .map { it.getValue("text").jsonPrimitive.content to it.getValue("time").jsonPrimitive.long }
+        val json = Json.parseToJsonElement(file.readText()).jsonObject
+        // a name no folder may have, half a character in it too, is none: a favourite is not lost for its folder
+        fun folder(name: JsonElement?) = (name as? JsonPrimitive)?.takeIf { it.isString && Charsets.UTF_8.newEncoder().canEncode(it.content) }
+            ?.let { RustClipFolders.name(it.content).name }
+        val items = json.getValue("items").jsonArray.map { it.jsonObject }.map {
+            KeptFavorite(
+                it.getValue("text").jsonPrimitive.content, ClipDescription.MIMETYPE_TEXT_PLAIN, false,
+                it.getValue("time").jsonPrimitive.long, folder(it["folder"]).orEmpty(),
+            )
+        }
+        val folders = (json["folders"] as? JsonArray).orEmpty().mapNotNull(::folder) + items.map { it.folder }.filter { it.isNotEmpty() }
+        return KeptFavorites(folders.distinct(), items)
     }
 
     /** What Android restores: all of it, each of its editors' files cleared where the writer had cleared it. */
