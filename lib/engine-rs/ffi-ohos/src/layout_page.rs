@@ -10,6 +10,7 @@ use youmo_board::custom_layouts::valid_id;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
 use youmo_board::layout_store::LayoutStore;
 use youmo_board::panel_layouts::Panel;
+use youmo_board::shortcut;
 use youmo_scene::layout::user;
 use youmo_scene::wire::{self, ThemeText};
 use youmo_themes::APP_VERSION;
@@ -65,7 +66,11 @@ fn keypad(action: &str) -> bool {
 
 /// What the keyboard does of a key it has no name for, as KeyboardActs.ets's `act`.
 fn acts(action: &str) -> bool {
-    COMMANDS.contains(&action) || typed(action) || keypad(action) || youmo_board::layout_tap::of(action).is_some()
+    COMMANDS.contains(&action)
+        || typed(action)
+        || keypad(action)
+        || shortcut::runs(action, &crate::scene::DONE)
+        || youmo_board::layout_tap::of(action).is_some()
 }
 
 fn store(home: &Path) -> LayoutStore {
@@ -472,6 +477,11 @@ mod tests {
             ("😀", true, "one character, a surrogate pair too, types itself"),
             ("layout:Symbol", true, "a command the keyboard has"),
             ("quickphrase", true, "a layout's word this keyboard runs by layout_tap"),
+            ("shortcut:stroke_h", true, "a command by its name"),
+            ("shortcut:tone_4", true, "a tone's too"),
+            ("shortcut:press_z", true, "a letter's key"),
+            ("shortcut:undo", false, "a command IME Kit has none of"),
+            ("shortcut:nothing", false, "a name no command has"),
             ("sym:Tab", false, "a sym: key the engine has no use for here"),
             ("ab", false, "more than one character is no key's text"),
             ("code:U+62fc", false, "code: takes upper-case hex alone"),
@@ -481,6 +491,38 @@ mod tests {
     }
 
     // contract: a slot the page offers and the keyboard does not draw is a choice that changes nothing
+    // @Uat("ST-737")
+    #[test]
+    fn a_row_of_filter_keys_is_nothing_the_keyboard_lacks() {
+        let home = tempfile::tempdir().unwrap();
+        let keys = |names: &[&str]| -> String {
+            names
+                .iter()
+                .map(|n| format!(r#"<key id="my-{n}" label="滤{n}" width="11" send="shortcut:{n}"/>"#))
+                .collect()
+        };
+        let nine = |names: &[&str]| {
+            let row = format!("</row><row>{}</row>", keys(names));
+            let app = include_str!("../../../keyboard-scene/src/commonMain/layouts/nine.xml");
+            app.replacen("</row>", &row, 1).replacen(
+                r#"id="nine" name="九键""#,
+                r#"id="mine" name="我的" based-on="nine""#,
+                1,
+            )
+        };
+        let said = |text: String| {
+            let o = page(home.path(), &[]).open(text.as_bytes(), None);
+            assert_eq!(o.id, "mine", "{}", o.said);
+            o.said
+        };
+        let filters =
+            ["stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z", "tone_1", "tone_2", "tone_3", "tone_4"];
+        let all = said(nine(&filters));
+        assert!(!all.contains("还不支持"), "{all}");
+        let undo = said(nine(&["undo", "tone_1"]));
+        assert!(undo.contains("鸿蒙版还不支持这些键的动作：「滤undo」\n"), "{undo}");
+    }
+
     #[test]
     fn the_slots_offered_are_those_the_keyboard_draws() {
         let ets = format!("{}/../../../harmony/entry/src/main/ets/common/Layouts.ets", env!("CARGO_MANIFEST_DIR"));

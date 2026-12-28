@@ -75,6 +75,13 @@ pub fn press_of(key: &str) -> Option<char> {
     (presses(c) && press_key(c) == key).then_some(c)
 }
 
+/// Whether a layout's `shortcut:` [action] does something on a keyboard that runs [done].
+pub fn runs(action: &str, done: &[KeyCommand]) -> bool {
+    action
+        .strip_prefix("shortcut:")
+        .is_some_and(|n| press_of(n).is_some() || KeyCommand::of_key(n).is_some_and(|c| done.contains(&c)))
+}
+
 /// What a text slot types: at most [MAX_TEXT] units where it has `variables`.
 pub fn typed(text: &str, variables: bool, now: &Now) -> String {
     if variables { clip(&TextVariables::expand(text, now), MAX_TEXT).into() } else { text.into() }

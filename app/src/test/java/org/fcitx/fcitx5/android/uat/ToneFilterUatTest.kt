@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.UNICODE
+import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
@@ -23,16 +24,22 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
+import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /** 筛选方式 tones: a line drawn on the keys while pinyin is typed is the engine's tone key. */
 @RunWith(RobolectricTestRunner::class)
@@ -42,6 +49,9 @@ class ToneFilterUatTest {
 
     @get:Rule
     val prefs = PrefsRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private val kind = AppPrefs.getInstance().internal.expandedFilterKind
     private var open: KeyboardHarness? = null
@@ -96,6 +106,38 @@ class ToneFilterUatTest {
         h.advance(200)
         val shu = sym(Keyboard.strokeKey('s'))
         assertEquals(listOf(shu), sent(listOf(shu)))
+    }
+
+    // a layout's own row of 一丨丿丶乛 and the tones: what the bar's keys send (with nothing typed the engine drops them)
+    @Test
+    @Uat("ST-737")
+    fun aLayoutsFilterKeysAreTheEnginesKeys() {
+        val dir = File(folder.root, "layouts").apply { mkdirs() }
+        val dirWas = CustomKeyboards.dir
+        CustomKeyboards.dir = { dir }
+        try {
+            val names = "hspnz".map { "stroke_$it" } + (1..4).map { "tone_$it" }
+            val keys = names.joinToString("") { "<key id=\"$it\" kind=\"function\" label=\"$it\" width=\"11\" send=\"shortcut:$it\"/>" }
+            val text = BuiltInLayouts(RuntimeEnvironment.getApplication()).text("nine")!!
+                .replaceFirst("id=\"nine\"", "id=\"my-nine\" based-on=\"nine\"").replaceFirst("<row", "<row>$keys</row><row")
+            File(dir, "my-nine.xml").writeText(text)
+            CustomKeyboards.forget("my-nine")
+            val k = AppPrefs.getInstance().keyboard
+            prefs.set(k.pinyinKeyboard, k.pinyinKeyboard.getValue())
+            prefs.set(k.pinyinKeyboardLayout, "")
+            k.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-nine")
+            val engine = "hspnz".map { sym(Keyboard.strokeKey(it)) } + (0..3).map { sym(Keyboard.FILTER_TONES.first + it) }
+            for (drawing in listOf(KeyDrawing.Off, KeyDrawing.StrokeFilter)) {
+                start(typed = "hao")
+                prefs.set(k.keyDrawing, drawing)
+                names.forEach { h.tap(h.key(it)) }
+                h.advance(200)
+                assertEquals(engine, sent(engine))
+                close()
+            }
+        } finally {
+            forgetTheTestsLayouts(dirWas)
+        }
     }
 
     @Test

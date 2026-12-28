@@ -19,7 +19,7 @@ use youmo_board::layout_store::{LayoutStore, stamp};
 use youmo_board::number_pad::NumberPad;
 use youmo_board::panel_layouts::{self, Panel};
 use youmo_board::scroll_list_store::{self, ScrollListStore};
-use youmo_board::shortcut::KeyCommand;
+use youmo_board::shortcut::{self, KeyCommand};
 use youmo_engine::runtime::im;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists::{self, Typed};
@@ -45,14 +45,26 @@ const HERE: Here = Here {
     ],
 };
 
-/// What SceneView does of a key it has no name for.
+/// What SceneView does of a key it has no name for, and KeyboardViewController of what that passes on.
 fn acts(action: &str) -> bool {
-    let text = action.starts_with("commit:") || action.chars().count() == 1;
+    let text = action.starts_with("commit:") || action.starts_with("keypad:") || action.chars().count() == 1;
     text || youmo_board::layout_tap::of(action).is_some()
+        || shortcut::runs(action, &crate::touch_door::DONE)
         || action.starts_with("layout:")
         || action.starts_with("sym:KP_")
-        || ["lang", "caps", "caps:lock", "panel-lock", "panel-back", "sym:BackSpace", "sym:space", "sym:Return"]
-            .contains(&action)
+        || [
+            "lang",
+            "caps",
+            "caps:lock",
+            "panel-lock",
+            "panel-back",
+            "sym:BackSpace",
+            "sym:space",
+            "sym:Return",
+            "sym:Clear",
+            "sym:Escape",
+        ]
+        .contains(&action)
 }
 
 fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, String) {
@@ -832,6 +844,22 @@ mod tests {
     fn example(id: &str) -> Vec<u8> {
         fs::read(format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR")))
             .unwrap()
+    }
+
+    // @Uat("ST-737")
+    #[test]
+    fn a_layouts_commands_are_done_as_a_swipe_does_them() {
+        let done = [
+            "stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z", "tone_1", "tone_2", "tone_3", "tone_4",
+            "press_z",
+        ];
+        let not: Vec<_> = done.into_iter().filter(|n| !acts(&format!("shortcut:{n}"))).collect();
+        assert!(not.is_empty(), "{not:?}");
+        // a document proxy selects and undoes nothing
+        let wrong: Vec<_> =
+            ["select_all", "undo", "nothing"].into_iter().filter(|n| acts(&format!("shortcut:{n}"))).collect();
+        assert!(wrong.is_empty(), "{wrong:?}");
+        assert!(acts("sym:Clear") && acts("sym:Escape") && acts("keypad:1") && !acts("sym:Tab"));
     }
 
     #[test]
