@@ -74,7 +74,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 **主题和外观**
 
 - **主题能调工具栏图标的大小**，每个按钮单独设或一起设，80%–140%（[写法](docs/theme-format.md#属性)）。iPhone 上要打开 **工具栏占满编码行** 才放得大。
-- **在别的应用里点文件就能导入**：安卓能打开主题和布局；鸿蒙、iPhone 能打开主题、布局、词库、双拼方案、资源包和备份。都先问再导入。
+- **在别的应用里点文件就能导入**：安卓能打开主题和布局；鸿蒙能打开主题、布局、词库、双拼方案、资源包和备份；iPhone 以前就能打开主题、资源包和备份，现在加上布局、词库、双拼方案。都先问再导入。
 - 鸿蒙、iPhone：主题写给候选栏、编码行、面板的样子照着画了，主题带的注音、笔画、乱序17、表情布局也用上了，和安卓一样。
 - 鸿蒙、iPhone：**大小与样式** 上方有键盘预览，改高度、边距马上看到样子；竖屏、横屏的键盘样式也能在 **外观** 里选，不用到键盘的 ⋯ 里换。
 - 做键盘的网页能用正在做的主题预览。
@@ -166,12 +166,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **按键和布局**
 
-- 分体键盘上用微软双拼，长按 L 选 `;` 打得出 ing 了。
 - 二笔的 `;` 键、仓颉的 `*` 键一直在，不再因为别的键滑动能打出它就不显示。
 - 长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
 - **按键字符和快捷键** 里画的键，标点和键盘上一样了，不再画成英文标点。
 - 安卓：工具栏、编辑面板的方向键在输入框最前、最后再点，不会跳到别的输入框；宽屏九键旁边的标点跟着中文标点、半角标点变。
-- 安卓：自己分组的导入布局（比如 17 键）打拼音和小鹤、自然码等双拼时，L 键不再写成 `L;`。
+- 安卓：自己分组的导入布局（比如 17 键）打拼音时，L 键不再写成 `L;`。
 
 **主题和皮肤**
 
@@ -189,7 +188,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **语音**
 
-- **用增强语音点麦克风说话，说完马上点结束，最后一段不再丢**（安卓、鸿蒙）。
+- **用增强语音点麦克风说话，说完马上点结束，最后一段不再丢**（安卓、鸿蒙）：手机发热、省电或识别变慢时会丢。
 - 模型还在加载时连说两句，第二句不再丢；两段话接起来的地方不再连着两个标点（「，。」）。
 - 识别跟不上时，松手后麦克风也很快关掉；识别卡住时会自己结束，不再一直停在「识别中…」。
 - 说到一半换了框，提示的后半句接得更准，鸿蒙上没写进去的不再丢。
@@ -261,7 +260,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 验证码框里打英文不再自动改正、大写。
 - 滑动列滑下去以后不再自己跳回最上面；两根手指同时按在一列上，不再各打一项。
 - 拼音用分组和 18 键、14 键不一样的导入布局时，按键有反应了；布局里写明上屏「,」的键不再变成「，」，数字键盘布局的键不再缺。
-- 打开面板时宠物藏起来，打字时扫到它不算点它；单手模式换边、退出有动画；键盘弹出时不再先闪一下压扁的按键。
+- 打开面板时宠物藏起来，打字时扫到它不算点它；单手模式换边、退出有动画；键盘刚启动、第一次弹出时不再先闪一下压扁的按键。
 - 关掉 **跟随系统深色模式** 时，键盘留在当时的主题。
 - 加常用词时，猜出的拼音先给你看再存；还在 iCloud 里的辅助码码表先下载再导入。
 - 从网页复制的引号、破折号、© 不再变成 `&ldquo;` 一类的代码。
@@ -333,7 +332,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 **Themes and looks**
 
 - **Themes can size the toolbar's icons**, each by itself or all at once, 80%–140% ([format](docs/theme-format.md#属性)). On iPhone they grow only with **工具栏占满编码行** on.
-- **Files import with a tap in another app**: themes and layouts on Android; themes, layouts, word lists, Shuangpin schemes, resource packs and backups on HarmonyOS and iPhone. Each asks before it imports.
+- **Files import with a tap in another app**: themes and layouts on Android; themes, layouts, word lists, Shuangpin schemes, resource packs and backups on HarmonyOS; on iPhone, which opened themes, resource packs and backups before, now layouts, word lists and Shuangpin schemes too. Each asks before it imports.
 - HarmonyOS, iPhone: a theme's looks for the candidate bar, code row and panels are drawn, and the Zhuyin, stroke, 乱序17 and emoji layouts it brings are used, as on Android.
 - HarmonyOS, iPhone: **大小与样式** has a preview of the keyboard that follows the height and margins as you change them; the upright and turned keyboard styles can be chosen in **外观**, not only in the keyboard's ⋯.
 - The layout page of the website previews in the theme you are making.
@@ -425,12 +424,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **Keys and layouts**
 
-- On the split keyboard with Microsoft Shuangpin, holding L and picking `;` types ing.
 - Erbi's `;` key and Cangjie's `*` key are always there, whatever another key's swipe types.
 - A long-press text over 16 characters is no longer cut silently; you are told it cannot be added.
 - The keys drawn in **Key characters and shortcuts** show the punctuation the keyboard shows, no longer English marks.
 - Android: the arrows of the toolbar and the editing panel no longer jump to another field from the start or end of this one; the marks beside the nine keys on a wide screen follow Chinese or half-width punctuation.
-- Android: an imported layout with groups of its own (17 keys, say) no longer labels L as `L;` for pinyin and for Shuangpin schemes that do not use `;`.
+- Android: an imported layout with groups of its own (17 keys, say) no longer labels L as `L;` for pinyin.
 
 **Themes and skins**
 
@@ -448,7 +446,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 **Voice**
 
-- **With the enhanced voice, tapping the microphone to end right after the last words no longer loses them** (Android, HarmonyOS).
+- **With the enhanced voice, tapping the microphone to end right after the last words no longer loses them** (Android, HarmonyOS): it did when the phone was hot, saving power or slow to recognize.
 - Of two sentences said while the model still loads, the second is no longer lost; two marks (，。) no longer stand side by side where two stretches join.
 - The microphone closes soon after you let go even when recognition is behind; recognition that hangs ends by itself, no longer staying at 识别中….
 - When you change fields mid-talk, the rest offered to you joins on more exactly, and on HarmonyOS what did not go in is no longer lost.
@@ -508,6 +506,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Changing the input method while 刚才没上屏的 is offered keeps that text.
 - With a screen reader, the arrows and ⌫ of text editing answer a double tap, the chosen input method and what each ＋ adds are read out, and **邮箱后缀** and **网址后缀** can be ordered and deleted from; the chosen cell of a panel can be read in light themes.
 - **关于 → 使用说明** opens the manual of this version.
+- At the largest system text size, **确定** in a changed key's editor is no longer cut off by the edge of the screen.
 
 **iPhone only**
 
@@ -519,7 +518,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - English in a one-time code's field is no longer corrected or capitalised.
 - The sliding column no longer jumps back to its top by itself; two fingers on it no longer type an item each.
 - Keys of an imported layout grouped otherwise than the 18 or 14 keys work in pinyin; a layout's key that types "," no longer types "，", and a number pad layout has all its keys.
-- The pet hides while a panel is open, and brushing it while typing is no tap on it; one-handed mode moves smoothly as it changes sides or ends; squeezed keys no longer flash as the keyboard opens.
+- The pet hides while a panel is open, and brushing it while typing is no tap on it; one-handed mode moves smoothly as it changes sides or ends; squeezed keys no longer flash as the keyboard opens for the first time.
 - Turning off **跟随系统深色模式** leaves the keyboard in the theme it had.
 - A common word's guessed pinyin is shown before it is saved; an aux code table still in iCloud is downloaded, then imported.
 - Quotes, dashes and © copied from a web page no longer turn into codes such as `&ldquo;`.
