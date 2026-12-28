@@ -20,10 +20,21 @@ struct ClipboardView: View {
         let content: String
     }
 
+    /// A folder's name being typed: [old] for a new one is empty, [clip] then goes into it.
+    private struct Naming {
+        var old = ""
+        var clip: Int64?
+    }
+
     @State private var settings = ClipSettings()
     @State private var limit = ""
     @State private var favorites = false
     @State private var cards: [ClipCard] = []
+    @State private var folders: [String] = []
+    /// 收藏's shown alone, "" for all.
+    @State private var folder = ""
+    @State private var naming: Naming?
+    @State private var name = ""
     /// Not read, so neither shown nor saved over.
     @State private var unread = false
     @State private var editing: Editing?
@@ -79,14 +90,17 @@ struct ClipboardView: View {
                 if unread {
                     Text("没能读出剪贴板，这里先不显示。稍后重新打开这一页；一直这样的话，用「全部清空」。").foregroundStyle(.red)
                         .accessibilityIdentifier("clipsUnread")
-                } else if cards.isEmpty {
-                    Text(empty).foregroundStyle(.secondary).accessibilityIdentifier("clipsEmpty")
+                } else {
+                    if favorites { chips }
+                    if shown.isEmpty {
+                        Text(empty).foregroundStyle(.secondary).accessibilityIdentifier("clipsEmpty")
+                    }
                 }
-                ForEach(Array(cards.enumerated()), id: \.element.id) { i, c in row(i, c) }
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, c in row(i, c) }
             }
             Section {
                 Button("全部清空", role: .destructive) { clearing = true }.accessibilityIdentifier("clipClearAll")
-            } footer: { Text("最近和收藏都删掉") }
+            } footer: { Text("最近、收藏和分类都删掉") }
         }
         .navigationTitle("剪贴板")
         .navigationBarTitleDisplayMode(.inline)
@@ -102,12 +116,18 @@ struct ClipboardView: View {
             }
         }
         .sheet(item: $sharing) { ShareClip(clip: $0.clip) }
+        .askingText(naming?.old.isEmpty == false ? "改名" : ClipWords.new,
+                    isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
+            TextField("分类名", text: $name).accessibilityIdentifier("clipFolderName")
+        } choices: {
+            [AskChoice(title: "确定") { saveName() }, AskChoice(title: "取消", role: .cancel)]
+        }
         .confirmationDialog("将删除 \(trimming?.over ?? 0) 条，收藏的不受影响",
                             isPresented: Binding(get: { trimming != nil }, set: { if !$0 { trimming = nil } }), titleVisibility: .visible) {
             if let t = trimming { Button("删除", role: .destructive) { keep(limit: t.limit) } }
             Button("取消", role: .cancel) { showLimit() }
         }
-        .confirmationDialog("删除剪贴板的全部内容，收藏也在内？删了不能恢复。", isPresented: $clearing, titleVisibility: .visible) {
+        .confirmationDialog("删除剪贴板的全部内容，收藏和分类也在内？删了不能恢复。", isPresented: $clearing, titleVisibility: .visible) {
             Button("全部清空", role: .destructive) {
                 change {
                     try $0.clear(now: ClipStore.now)
@@ -124,12 +144,50 @@ struct ClipboardView: View {
             showLimit()
             load()
         }
-        .changed(favorites) { load(favorites: $0) }
+        .changed(favorites) {
+            folder = ""
+            load(favorites: $0)
+        }
         // what the keyboard kept meanwhile
         .changed(phase) { p in if p == .active { load() } }
     }
 
+    private var shown: [ClipCard] { folder.isEmpty ? cards : cards.filter { $0.folder == folder } }
+
+    /// 「全部 工作 ＋」, ＋ kept at the end as the others scroll.
+    private var chips: some View {
+        HStack {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    if !folders.isEmpty { chip("全部", "") }
+                    ForEach(folders, id: \.self) { f in
+                        chip(f, f).contextMenu {
+                            ForEach(clipFolderMenu(folders: folders, name: f), id: \.self) { a in
+                                Button(ClipWords.folderLines[a] ?? "", role: a == "Delete" ? .destructive : nil) { act(a, folder: f) }
+                                    .accessibilityIdentifier("clipFolderAct-\(a)")
+                            }
+                        }
+                    }
+                }
+            }
+            Button(ClipWords.new, systemImage: "plus") { ask(Naming()) }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("clipFolderNew")
+        }
+    }
+
+    private func chip(_ title: String, _ to: String) -> some View {
+        Button { folder = to } label: { Text(title).lineLimit(1).frame(maxWidth: 160).fixedSize(horizontal: true, vertical: false) }
+            .buttonStyle(.bordered)
+            .tint(folder == to ? .accentColor : .secondary)
+            .accessibilityLabel("筛选：\(title)")
+            .accessibilityAddTraits(folder == to ? .isSelected : [])
+            .accessibilityIdentifier("clipFolder-\(title)")
+    }
+
     private var empty: String {
+        if !folder.isEmpty { return ClipWords.emptyFolder }
         if favorites { return ClipWords.noFavorites[clipFavoritesEmpty(listening: settings.on, limit: Int32(settings.limit))] ?? "" }
         return settings.keeps ? "还没有记录" : "「最近」现在不留内容"
     }
@@ -160,9 +218,68 @@ struct ClipboardView: View {
             }
         }
         .contextMenu {
-            ForEach(clipActions(favorites: favorites, card: c, first: i == 0).filter { $0 != "Split" && ClipWords.lines[$0] != nil }, id: \.self) { a in
-                Button(ClipWords.lines[a] ?? "") { act(a, c.id) }.accessibilityIdentifier("clipAct-\(a)")
+            ForEach(clipActions(favorites: favorites, card: c, first: c.id == cards.first?.id).filter { $0 != "Split" && ClipWords.lines[$0] != nil }, id: \.self) { a in
+                if a == "FavoriteTo" || a == "MoveTo" {
+                    targets(a, c)
+                } else {
+                    Button(ClipWords.lines[a] ?? "") { act(a, c.id) }.accessibilityIdentifier("clipAct-\(a)")
+                }
             }
+        }
+    }
+
+    /// The second menu, of 收藏到… or 移到分类.
+    private func targets(_ action: String, _ c: ClipCard) -> some View {
+        Menu(ClipWords.lines[action] ?? "") {
+            ForEach(Array(clipTargets(folders: folders, now: action == "MoveTo" ? c.folder : nil).enumerated()), id: \.offset) { _, t in
+                Button {
+                    if t.what == "New" { ask(Naming(clip: c.id)) } else { put(c.id, in: t.folder, isKept: action == "MoveTo") }
+                } label: {
+                    let title = ["Out": ClipWords.out, "New": ClipWords.new][t.what] ?? t.folder
+                    if t.on { Label(title, systemImage: "checkmark") } else { Text(title) }
+                }
+                .accessibilityIdentifier("clipTo-\(t.what == "Folder" ? t.folder : t.what)")
+            }
+        }
+        .accessibilityIdentifier("clipAct-\(action)")
+    }
+
+    private func put(_ id: Int64, in folder: String, isKept: Bool) {
+        change {
+            let done = try isKept ? $0.setFolder(id: id, folder: folder) : $0.favoriteTo(id: id, folder: folder, now: ClipStore.now)
+            if let text = ClipWords.put(done, folder) { said = Said(text: text) }
+        }
+    }
+
+    private func ask(_ of: Naming) {
+        name = of.old
+        naming = of
+    }
+
+    private func saveName() {
+        guard let of = naming else { return }
+        change {
+            let done = try of.old.isEmpty ? $0.newFolder(name: name, keep: of.clip, now: ClipStore.now) : $0.renameFolder(old: of.old, name: name)
+            if let wrong = ClipWords.folderNotNamed(done) {
+                said = Said(text: wrong)
+            } else if done.said == "made" || (done.said == "renamed" && folder == of.old) {
+                folder = done.name
+            } else if done.said != "renamed" {
+                said = ClipWords.put(done.said, done.name).map { Said(text: $0) }
+            }
+        }
+    }
+
+    private func act(_ action: String, folder name: String) {
+        switch action {
+        case "Rename": ask(Naming(old: name))
+        case "Left", "Right": change { _ = try $0.moveFolder(name: name, by: action == "Left" ? -1 : 1) }
+        case "Delete":
+            change {
+                guard let undo = try $0.deleteFolder(name: name) else { return }
+                said = Said(text: ClipWords.deletedFolder(name)) { change { try $0.undoFolder(undo: undo) } }
+            }
+        default: break
         }
     }
 
@@ -170,13 +287,15 @@ struct ClipboardView: View {
     private func load(favorites: Bool? = nil) {
         do {
             guard let clips = ClipStore.clips else { throw CocoaError(.fileReadNoPermission) }
-            cards = try clips.list(favorites: favorites ?? self.favorites, mask: ClipSettings().masks)
+            let page = try clips.page(favorites: favorites ?? self.favorites, mask: ClipSettings().masks)
+            (cards, folders) = (page.cards, page.folders)
+            if !folders.contains(folder) { folder = "" }
             unread = false
             if let n = try? ClipStore.change({ try clips.leftOut() }), n > 0 {
                 said = Said(text: "恢复的收藏里有 \(n) 条没放进来：放不下或太长")
             }
         } catch {
-            cards = []
+            (cards, folders) = ([], [])
             unread = true
         }
     }

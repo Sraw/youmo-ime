@@ -238,6 +238,110 @@ extension TypingUITests {
         app.buttons["clip-lock"].tap()
     }
 
+    /// 收藏's folders made, renamed and moved in the app, which the keyboard shows at once; what it does to them is in the app.
+    // @Uat("TB-436", "TB-438", "TB-441")
+    func testClipFoldersInTheApp() {
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "2"])
+        open("settings-words")
+        open("clipboardPage")
+        let said = app.staticTexts["said"]
+        func say(_ text: String) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == 'said' AND label == %@", text)).firstMatch.waitForExistence(timeout: 5),
+                          "\(text): \(said.exists ? said.label : "nothing")")
+        }
+        func named(_ name: String) {
+            let f = app.alerts.textFields.firstMatch
+            XCTAssertTrue(f.waitForExistence(timeout: 5), app.debugDescription)
+            f.tap()
+            f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + name)
+            app.buttons["确定"].firstMatch.tap()
+            XCTAssertTrue(f.waitForNonExistence(timeout: 5))
+        }
+        func chip(_ name: String) -> XCUIElement { app.buttons["clipFolder-\(name)"] }
+        func hold(_ e: XCUIElement, _ lines: String...) {
+            e.press(forDuration: 1)
+            for l in lines {
+                XCTAssertTrue(app.buttons[l].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+                app.buttons[l].firstMatch.tap()
+            }
+        }
+        reveal(app.buttons["收藏"].firstMatch)
+        app.buttons["收藏"].firstMatch.tap()
+        reveal(app.buttons["clipFolderNew"])
+        app.buttons["clipFolderNew"].tap()
+        named("work")
+        XCTAssertTrue(chip("work").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["这个分类里还没有收藏"].exists)
+        app.buttons["clipFolderNew"].tap()
+        named("work")
+        say("已经有这个分类了")
+        app.buttons["clipFolderNew"].tap()
+        named("ALL")
+        say("「ALL」是固定的分类，换个名字")
+        // kept from 最近 straight into a new one
+        app.buttons["最近"].firstMatch.tap()
+        let first = app.buttons["clipRow-0"]
+        reveal(first)
+        hold(first, "收藏到…", "新建分类")
+        named("home")
+        say("已收藏到「home」")
+        hold(app.buttons["clipRow-1"], "收藏到…", "work")
+        say("已收藏到「work」")
+        app.buttons["收藏"].firstMatch.tap()
+        XCTAssertTrue(chip("home").waitForExistence(timeout: 5))
+        step("152-clip-folders-light")
+        step("153-clip-folders-dark")
+        step("154-clip-folders-light")
+        chip("home").tap()
+        XCTAssertTrue(app.buttons["clipRow-0"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["clipRow-1"].exists)
+        app.buttons["clipRow-0"].press(forDuration: 1)
+        app.buttons["移到分类"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["未分类"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        step("155-clip-folders-targets")
+        app.buttons["work"].firstMatch.tap()
+        say("已移到「work」")
+        XCTAssertTrue(app.staticTexts["这个分类里还没有收藏"].waitForExistence(timeout: 5))
+        hold(chip("work"), "改名")
+        named("job")
+        XCTAssertTrue(chip("job").waitForExistence(timeout: 5), app.debugDescription)
+        chip("job").press(forDuration: 1)
+        XCTAssertTrue(app.buttons["右移"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["左移"].exists)
+        step("156-clip-folders-menu")
+        app.buttons["右移"].firstMatch.tap()
+        expectation(for: NSPredicate { _, _ in chip("home").frame.minX < chip("job").frame.minX }, evaluatedWith: nil)
+        waitForExpectations(timeout: 5)
+        hold(chip("job"), "删除分类")
+        say("已删除分类「job」，内容还在收藏里")
+        XCTAssertFalse(chip("job").exists)
+        app.buttons["undo"].tap()
+        XCTAssertTrue(chip("job").waitForExistence(timeout: 5))
+
+        for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap() }
+        for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+        show(app.buttons["key-n"])
+        panel("clipboard")
+        app.buttons["clip-favorites"].tap()
+        XCTAssertTrue(cell("clip-folder-job").waitForExistence(timeout: 5), app.debugDescription)
+        cell("clip-folder-job").tap()
+        XCTAssertTrue(cell("clip-1").waitForExistence(timeout: 5))
+        step("157-clip-folders-keyboard")
+        cell("clip-folder-job").press(forDuration: 0.8)
+        app.buttons["clip-folder-act-Left"].tap()
+        cell("clip-folder-home").press(forDuration: 0.8)
+        app.buttons["clip-folder-act-Delete"].tap()
+        XCTAssertEqual(notice, "已删除分类「home」，内容还在收藏里")
+        XCTAssertFalse(cell("clip-folder-home").exists)
+        app.buttons["clip-back"].tap()
+        open("settings-words")
+        open("clipboardPage")
+        reveal(app.buttons["收藏"].firstMatch)
+        app.buttons["收藏"].firstMatch.tap()
+        XCTAssertTrue(chip("job").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(chip("home").exists)
+    }
+
     /// A search's hit held: its card's menu, and the search stays open with its letters, up to date after each action.
     // @Uat("TB-379")
     func testClipboardSearchMenu() {

@@ -70,16 +70,20 @@ final class ClipboardPanel: UIView {
             })
     }
 
-    /// Those shown: the page's, or of the kind chosen alone.
+    /// Those shown: the page's, or of the folder or the kind chosen alone.
     private var cards: [ClipCard] = []
     private var page: [ClipCard] = []
-    // the filter's bits, 0 全部; [told] is nil till the page just turned to is told, its row then the page's before
-    private var chosen: UInt32 = 0
+    /// The user's, of 收藏.
+    private var folders: [String] = []
+    private var chosen = ClipChosen(folder: "", kind: 0)
+    // the kinds' bits; [told] is nil till the page just turned to is told, its row then the page's before
     private var offered: UInt32 = 0
     private var told: ClipKinds?
     private let telling = OperationQueue()
     private var tellings = 0
     private var filterRow: UIScrollView?
+    private var newFolder: UIView?
+    private var folderChips: [(view: UIView, name: String)] = []
     private var listTop: NSLayoutConstraint?
     // its file did not read: not the same as none
     private var unread = false
@@ -188,21 +192,28 @@ final class ClipboardPanel: UIView {
         guard !Shared.readOnly else { return }
         do {
             guard let clips else { throw CocoaError(.fileReadNoPermission) }
-            page = try clips.list(favorites: settings.favorites, mask: settings.masks)
+            let read = try clips.page(favorites: settings.favorites, mask: settings.masks)
+            (page, folders) = (read.cards, read.folders)
             unread = false
         } catch {
             Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
-            page = []
+            (page, folders) = ([], [])
             unread = true
         }
+        keepChosen()
         filterCards()
         // told as the search goes: it has read the clips too, and a full clipboard's twice is too much memory
         if search == nil { tell() }
     }
 
+    private func keepChosen() {
+        chosen = clipChosenKept(chosen: chosen, folders: settings.favorites ? folders : [], offered: offered)
+    }
+
     private func filterCards() {
-        guard chosen != 0, let told else { return cards = page }
-        let shown = Set(zip(told.ids, told.kinds).filter { $0.1 & chosen != 0 }.map(\.0))
+        guard chosen.folder.isEmpty else { return cards = page.filter { $0.folder == chosen.folder } }
+        guard chosen.kind != 0, let told else { return cards = page }
+        let shown = Set(zip(told.ids, told.kinds).filter { $0.1 & chosen.kind != 0 }.map(\.0))
         cards = page.filter { shown.contains($0.id) }
     }
 
@@ -225,7 +236,7 @@ final class ClipboardPanel: UIView {
     private func took(_ now: ClipKinds) {
         let was = (offered, cards.map(\.id))
         (told, offered) = (now, now.offered)
-        chosen = clipKindKept(chosen: chosen, offered: offered)
+        keepChosen()
         filterCards()
         guard was.0 != offered || was.1 != cards.map(\.id) else { return }
         guard search == nil, split == nil else { return }
@@ -233,8 +244,8 @@ final class ClipboardPanel: UIView {
         if sheet == nil { show() } else { list?.reloadData() }
     }
 
-    private func choose(kind: UInt32) {
-        chosen = kind
+    private func choose(_ chip: ClipChip) {
+        chosen = ClipChosen(folder: chip.folder, kind: chip.kind)
         filterCards()
         // from its top
         list = nil
@@ -261,7 +272,7 @@ final class ClipboardPanel: UIView {
         Shared.settings?.set(favorites ? "Favorites" : "Recent", forKey: ClipSettings.pageKey)
         search = nil
         // the same page keeps its cards under the filter till a new copy is told
-        if turned { told = nil }
+        if turned { (told, filterRow) = (nil, nil) }
         reload()
     }
 
@@ -274,9 +285,9 @@ final class ClipboardPanel: UIView {
         choose(favorites: true)
     }
 
-    /// The copy just made is wanted under the finger.
+    /// The copy just made is wanted under the finger; a folder being looked into stays.
     private func copied() {
-        guard search == nil, split == nil, sheet == nil, !favoritesAsked else {
+        guard search == nil, split == nil, sheet == nil, !favoritesAsked, chosen.folder.isEmpty else {
             load()
             // the cards shown are the list's: a tap after the sheet is on the one it shows
             list?.reloadData()
@@ -310,7 +321,7 @@ final class ClipboardPanel: UIView {
 
     private func act(_ name: String, _ clip: Menu) {
         // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
-        let id = name == "Unfavorite" ? clip.favorite ?? clip.id : clip.id
+        let id = ["Unfavorite", "MoveTo"].contains(name) ? clip.favorite ?? clip.id : clip.id
         guard let kept = self.clip(id) else { return }
         let now = ClipStore.now
         switch name {
@@ -321,6 +332,8 @@ final class ClipboardPanel: UIView {
         case "Favorite":
             change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
             reload()
+        case "FavoriteTo": askTarget(id, now: nil)
+        case "MoveTo": askTarget(id, now: clip.folder)
         case "Unfavorite":
             change {
                 guard let done = try $0.unfavorite(id: id, now: now, keeps: settings.keeps) else { return }
@@ -331,6 +344,55 @@ final class ClipboardPanel: UIView {
             change { try $0.moveFirst(id: id, now: now) }
             reload()
         case "Delete": remove(id)
+        default: break
+        }
+    }
+
+    /// The second menu, of 收藏到… or, with the folder it is in [now], 移到分类.
+    private func askTarget(_ id: Int64, now: String?) {
+        let targets = clipTargets(folders: folders, now: now)
+        func name(_ t: ClipTarget) -> String { t.what == "Folder" ? t.folder : t.what }
+        ask(nil, on: targets.first(where: \.on).map { "clip-to-\(name($0))" }, targets.map { t in
+            let title = ["Out": ClipWords.out, "New": ClipWords.new][t.what] ?? t.folder
+            return (title, "clip-to-\(name(t))", { [weak self] in
+                guard t.what != "New" else { self?.sayNewFolder(); return }
+                self?.put(id, in: t.folder, isKept: now != nil)
+            })
+        })
+    }
+
+    private func put(_ id: Int64, in folder: String, isKept: Bool) {
+        change {
+            let said = try isKept ? $0.setFolder(id: id, folder: folder) : $0.favoriteTo(id: id, folder: folder, now: ClipStore.now)
+            if let text = ClipWords.put(said, folder) { host.say(text, nil) }
+        }
+        reload()
+    }
+
+    // the keyboard cannot type into itself
+    private func sayNewFolder() { host.say("在幽默输入法 App 的「剪贴板」里新建分类", nil) }
+
+    private func askFolder(_ name: String) {
+        ask(nil, clipFolderMenu(folders: folders, name: name).map { a in
+            (ClipWords.folderLines[a] ?? "", "clip-folder-act-\(a)", { [weak self] in self?.act(a, folder: name) })
+        })
+    }
+
+    private func act(_ action: String, folder name: String) {
+        switch action {
+        case "Rename": host.say("在幽默输入法 App 的「剪贴板」里改名", nil)
+        case "Left", "Right":
+            change { _ = try $0.moveFolder(name: name, by: action == "Left" ? -1 : 1) }
+            reload()
+        case "Delete":
+            change {
+                guard let undo = try $0.deleteFolder(name: name) else { return }
+                host.say(ClipWords.deletedFolder(name)) { [host] in
+                    _ = Self.change(ClipStore.clips, host) { try $0.undoFolder(undo: undo) }
+                    host.changed()
+                }
+            }
+            reload()
         default: break
         }
     }
@@ -434,9 +496,10 @@ final class ClipboardPanel: UIView {
         showHeader()
         let offset = list?.contentOffset
         let was = list?.accessibilityIdentifier
+        let rowAt = filterRow?.contentOffset.x ?? 0
         subviews.forEach { $0.removeFromSuperview() }
         (list, sheet, typedLabel, sweep) = (nil, nil, nil, nil)
-        (filterRow, listTop) = (nil, nil)
+        (filterRow, newFolder, listTop, folderChips) = (nil, nil, nil, [])
         if Shared.readOnly {
             note(FullAccess.clipboardTitle, FullAccess.clipboardHint, "clip-no-access")
         } else if let split {
@@ -446,17 +509,23 @@ final class ClipboardPanel: UIView {
         } else if unread {
             note("剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
         } else {
+            let chips = clipChips(favorites: settings.favorites, folders: folders, offered: page.isEmpty ? 0 : offered)
+            let row = chips.isEmpty ? 0 : CGFloat(clipFilterRow(height: 0).height)
             switch clipPageShows(favorites: settings.favorites, listening: settings.on, empty: page.isEmpty) {
             case "EnableListening": showEnable()
+            case _ where !chosen.folder.isEmpty && cards.isEmpty:
+                center(label(ClipWords.emptyFolder, 15, dim: true, "clip-empty-folder"), under: row)
+                showFilter(chips, at: rowAt)
             case "Empty" where settings.favorites:
                 note("还没有收藏", ClipWords.noFavorites[clipFavoritesEmpty(listening: settings.on, limit: Int32(settings.limit))] ?? "",
-                     "clip-no-favorites")
+                     "clip-no-favorites", under: row)
+                showFilter(chips, at: rowAt)
             case "Empty":
                 note("还没有记录", settings.limit == 0 ? "剪贴板历史上限是 0，复制的内容不会留下" :
                     "复制以后打开这里就会记下。系统问「允许粘贴」时要点允许", "clip-empty")
             default:
                 showCards()
-                showFilter()
+                showFilter(chips, at: rowAt)
             }
         }
         // a card gone or come: the rest stays where it was
@@ -466,11 +535,11 @@ final class ClipboardPanel: UIView {
         }
     }
 
-    private func note(_ title: String, _ text: String, _ id: String) {
+    private func note(_ title: String, _ text: String, _ id: String, under row: CGFloat = 0) {
         let all = UIStackView(arrangedSubviews: [label(title, 17), label(text, 14, dim: true, id)])
         all.axis = .vertical
         all.spacing = 8
-        center(all)
+        center(all, under: row)
     }
 
     private func label(_ text: String, _ size: CGFloat, dim: Bool = false, _ id: String? = nil) -> UILabel {
@@ -484,11 +553,11 @@ final class ClipboardPanel: UIView {
         return l
     }
 
-    private func center(_ v: UIView) {
+    private func center(_ v: UIView, under row: CGFloat = 0) {
         v.translatesAutoresizingMaskIntoConstraints = false
         addSubview(v)
         NSLayoutConstraint.activate([
-            v.centerYAnchor.constraint(equalTo: centerYAnchor),
+            v.centerYAnchor.constraint(equalTo: centerYAnchor, constant: row / 2),
             v.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
             v.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
         ])
@@ -546,51 +615,50 @@ final class ClipboardPanel: UIView {
         listTop = top
     }
 
-    /// 「全部 号码 链接 地址」 over the cards, those there are of; a finger a little below it means it still.
-    private func showFilter() {
-        guard offered != 0 else { return }
-        let size = clipFilterRow(height: 0)
-        let height = CGFloat(size.height + size.reach)
-        let row = UIStackView()
-        for (bit, name) in ClipWords.kinds where bit == 0 || offered & bit != 0 {
-            let on = bit == chosen
-            let b = UIButton(type: .custom, primaryAction: UIAction { [weak self] _ in self?.choose(kind: bit) })
-            b.setTitle(name, for: .normal)
-            b.titleLabel?.font = Self.cardFont
-            b.setTitleColor(on ? color("genericActiveForeground", .white) : words, for: .normal)
-            b.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: CGFloat(size.reach), right: 16)
-            b.accessibilityIdentifier = "clip-kind-\(bit)"
-            b.accessibilityLabel = "筛选：\(name)"
-            if on { b.accessibilityTraits.insert(.selected) }
-            let fill = UIView()
-            fill.isUserInteractionEnabled = false
-            fill.backgroundColor = on ? color("genericActiveBackground", .tintColor) : entry
-            fill.layer.cornerRadius = CGFloat(size.height) / 2 - 4
-            fill.translatesAutoresizingMaskIntoConstraints = false
-            b.insertSubview(fill, at: 0)
-            NSLayoutConstraint.activate([
-                fill.leadingAnchor.constraint(equalTo: b.leadingAnchor, constant: 4),
-                fill.trailingAnchor.constraint(equalTo: b.trailingAnchor, constant: -4),
-                fill.topAnchor.constraint(equalTo: b.topAnchor, constant: 4),
-                fill.heightAnchor.constraint(equalToConstant: CGFloat(size.height) - 8),
-                b.heightAnchor.constraint(equalToConstant: height),
-                b.widthAnchor.constraint(greaterThanOrEqualToConstant: 52),
-            ])
-            row.addArrangedSubview(b)
+    /// 「全部 工作 号码 链接 地址 ＋」 over the cards, those there are of; a finger a little below it means it still. [at]: how far
+    /// it was scrolled.
+    private func showFilter(_ chips: [ClipChip], at: CGFloat) {
+        guard !chips.isEmpty else { return }
+        let row = UIStackView(), scroll = UIScrollView()
+        var end = trailingAnchor, shown: UIView?
+        for c in chips {
+            switch c.what {
+            case "New":
+                let b = chip("＋", "clip-folder-new", ClipWords.new) { [weak self] in self?.sayNewFolder() }
+                addSubview(b)
+                b.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate([b.topAnchor.constraint(equalTo: topAnchor), b.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2)])
+                (newFolder, end) = (b, b.leadingAnchor)
+            default:
+                let isFolder = c.what == "Folder"
+                let name = isFolder ? c.folder : ClipWords.kinds.first { $0.0 == c.kind }?.1 ?? ""
+                let on = chosen == ClipChosen(folder: c.folder, kind: c.kind)
+                let b = chip(name, isFolder ? "clip-folder-\(name)" : "clip-kind-\(c.kind)", "筛选：\(name)", on: on) { [weak self] in self?.choose(c) }
+                if on { shown = b }
+                if isFolder {
+                    folderChips.append((b, name))
+                    b.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+                    b.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "改名、移动或删除") { [weak self] _ in
+                        self?.askFolder(name)
+                        return true
+                    }]
+                }
+                row.addArrangedSubview(b)
+            }
         }
-        let scroll = UIScrollView()
         scroll.showsHorizontalScrollIndicator = false
         scroll.accessibilityIdentifier = "clip-kinds"
         scroll.addSubview(row)
         addSubview(scroll)
         for v in [row, scroll] { v.translatesAutoresizingMaskIntoConstraints = false }
         let wide = scroll.widthAnchor.constraint(equalTo: row.widthAnchor)
-        wide.priority = .defaultHigh
+        // under the names' own: a row too wide scrolls, its names whole
+        wide.priority = UILayoutPriority(500)
         NSLayoutConstraint.activate([
             scroll.topAnchor.constraint(equalTo: topAnchor),
             scroll.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
-            scroll.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
-            scroll.heightAnchor.constraint(equalToConstant: height),
+            scroll.trailingAnchor.constraint(lessThanOrEqualTo: end),
+            scroll.heightAnchor.constraint(equalTo: row.heightAnchor),
             wide,
             row.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
             row.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
@@ -599,6 +667,40 @@ final class ClipboardPanel: UIView {
         ])
         filterRow = scroll
         placeFilter()
+        guard bounds.width > 0 else { return }
+        layoutIfNeeded()
+        scroll.contentOffset.x = min(at, max(0, scroll.contentSize.width - scroll.bounds.width))
+        if let shown { scroll.scrollRectToVisible(shown.frame, animated: false) }
+    }
+
+    private func chip(_ title: String, _ id: String, _ said: String, on: Bool = false, _ act: @escaping () -> Void) -> UIButton {
+        let size = clipFilterRow(height: 0)
+        let b = UIButton(type: .custom, primaryAction: UIAction { _ in act() })
+        b.setTitle(title, for: .normal)
+        b.titleLabel?.font = Self.cardFont
+        b.titleLabel?.lineBreakMode = .byTruncatingTail
+        b.setTitleColor(on ? color("genericActiveForeground", .white) : words, for: .normal)
+        b.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: CGFloat(size.reach), right: 16)
+        b.accessibilityIdentifier = id
+        b.accessibilityLabel = said
+        if on { b.accessibilityTraits.insert(.selected) }
+        let fill = UIView()
+        fill.isUserInteractionEnabled = false
+        fill.backgroundColor = on ? color("genericActiveBackground", .tintColor) : entry
+        fill.layer.cornerRadius = CGFloat(size.height) / 2 - 4
+        fill.translatesAutoresizingMaskIntoConstraints = false
+        b.insertSubview(fill, at: 0)
+        NSLayoutConstraint.activate([
+            fill.leadingAnchor.constraint(equalTo: b.leadingAnchor, constant: 4),
+            fill.trailingAnchor.constraint(equalTo: b.trailingAnchor, constant: -4),
+            fill.topAnchor.constraint(equalTo: b.topAnchor, constant: 4),
+            fill.heightAnchor.constraint(equalToConstant: CGFloat(size.height) - 8),
+            b.heightAnchor.constraint(equalToConstant: CGFloat(size.height + size.reach)),
+            b.widthAnchor.constraint(greaterThanOrEqualToConstant: 52),
+            // a long name's 120
+            b.widthAnchor.constraint(lessThanOrEqualToConstant: 152),
+        ])
+        return b
     }
 
     /// The cards begin under the row; in a panel too low for it and a card it goes up with them.
@@ -618,6 +720,7 @@ final class ClipboardPanel: UIView {
     private func moveFilter() {
         guard let filterRow, let list else { return }
         filterRow.transform = CGAffineTransform(translationX: 0, y: list.contentInset.top > 0 ? min(0, -list.contentInset.top - list.contentOffset.y) : 0)
+        newFolder?.transform = filterRow.transform
     }
 
     override func layoutSubviews() {
@@ -634,9 +737,17 @@ final class ClipboardPanel: UIView {
     }
 
     @objc private func held(_ g: UILongPressGestureRecognizer) {
-        guard g.state == .began, let i = item(g), let clip = menu(i) else { return }
+        guard g.state == .began else { return }
+        if let chip = folderChips.first(where: { $0.view === g.view }) {
+            host.buzzes()
+            return askFolder(chip.name)
+        }
+        guard let i = item(g), let clip = menu(i) else { return }
         host.buzzes()
-        ask(nil, clip.actions.map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, clip) }) })
+        ask(nil, clip.actions.map { a in
+            let more = ["FavoriteTo", "MoveTo"].contains(a) ? " ▸" : ""
+            return ((ClipWords.lines[a] ?? "") + more, "clip-act-\(a)", { [weak self] in self?.act(a, clip) })
+        })
     }
 
     @objc private func swiped(_ g: UISwipeGestureRecognizer) {
@@ -644,27 +755,27 @@ final class ClipboardPanel: UIView {
     }
 
     /// Of the card or the search's hit at [i].
-    private typealias Menu = (id: Int64, favorite: Int64?, actions: [String])
+    private typealias Menu = (id: Int64, favorite: Int64?, folder: String, actions: [String])
 
     private func menu(_ i: Int) -> Menu? {
         let offered: Menu
         if search != nil {
             guard hits.indices.contains(i) else { return nil }
-            offered = (hits[i].id, hits[i].favorite, hits[i].actions)
+            offered = (hits[i].id, hits[i].favorite, hits[i].folder, hits[i].actions)
         } else {
             guard cards.indices.contains(i) else { return nil }
-            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, card: cards[i], first: page.first?.id == cards[i].id))
+            offered = (cards[i].id, nil, cards[i].folder, clipActions(favorites: settings.favorites, card: cards[i], first: page.first?.id == cards[i].id))
         }
-        return (offered.id, offered.favorite, offered.actions.filter { ClipWords.lines[$0] != nil })
+        return (offered.id, offered.favorite, offered.folder, offered.actions.filter { ClipWords.lines[$0] != nil })
     }
 
     private func askClear() {
-        ask(chosen == 0 ? "要删除全部最近条目吗？收藏不受影响。" : "要删除全部最近条目吗？包括没显示出来的。收藏不受影响。", [("确定", "clip-clear-ok", { [weak self] in self?.remove(nil) }),
+        ask(chosen.kind == 0 ? "要删除全部最近条目吗？收藏不受影响。" : "要删除全部最近条目吗？包括没显示出来的。收藏不受影响。", [("确定", "clip-clear-ok", { [weak self] in self?.remove(nil) }),
                                           ("取消", "clip-clear-cancel", {})])
     }
 
-    /// Lines to tap over the panel; a tap beside them takes none.
-    private func ask(_ title: String?, _ lines: [(title: String, id: String, act: () -> Void)]) {
+    /// Lines to tap over the panel, the one of the id [on] ticked; a tap beside them takes none.
+    private func ask(_ title: String?, on: String? = nil, _ lines: [(title: String, id: String, act: () -> Void)]) {
         sheet?.removeFromSuperview()
         let out = UIControl()
         out.backgroundColor = UIColor(white: 0, alpha: 0.4)
@@ -679,17 +790,25 @@ final class ClipboardPanel: UIView {
         out.addAction(UIAction { _ in leave() }, for: .touchUpInside)
         let all = UIStackView()
         all.axis = .vertical
+        var first: UIView?
         if let title {
             let t = label(title, 16)
+            first = t
             t.textColor = color("popupText", .label)
             all.addArrangedSubview(t)
         }
         for l in lines {
-            let b = button(l.title, l.id) {
+            let b = button(l.title, l.id, on: l.id == on) {
                 leave()
                 l.act()
             }
             b.setTitleColor(color("popupText", .label), for: .normal)
+            b.titleLabel?.lineBreakMode = .byTruncatingTail
+            if l.id == on {
+                b.setImage(UIImage(systemName: "checkmark"), for: .normal)
+                b.tintColor = color("popupText", .label)
+            }
+            first = first ?? b
             b.titleLabel?.font = .panel(16)
             b.heightAnchor.constraint(equalToConstant: 38).isActive = true
             all.addArrangedSubview(b)
@@ -705,7 +824,7 @@ final class ClipboardPanel: UIView {
         NSLayoutConstraint.activate([
             box.centerXAnchor.constraint(equalTo: out.centerXAnchor),
             box.centerYAnchor.constraint(equalTo: out.centerYAnchor),
-            box.widthAnchor.constraint(equalToConstant: title == nil ? 200 : 300),
+            box.widthAnchor.constraint(equalToConstant: title == nil && !lines.contains { $0.title.count > 8 } ? 200 : 300),
             box.heightAnchor.constraint(lessThanOrEqualTo: out.heightAnchor, constant: -8),
             tall,
             all.topAnchor.constraint(equalTo: box.contentLayoutGuide.topAnchor, constant: 6),
@@ -716,6 +835,7 @@ final class ClipboardPanel: UIView {
         ])
         fill(out)
         sheet = out
+        UIAccessibility.post(notification: .layoutChanged, argument: first)
     }
 
     // MARK: the search
