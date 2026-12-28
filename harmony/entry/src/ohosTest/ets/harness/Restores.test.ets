@@ -162,10 +162,10 @@ export default function restoresHarnessTest() {
       keep(phone, '甲', '家');
       keep(phone, '乙', '');
       new Clips(phone).newFolder('工作', null, 1);
-      const from = new Clips(there);
-      await backup(`${group}/there`, from.folders(), from.favorites(), 'new.youmobackup');
-      await backup(`${group}/there`, from.folders(), [], 'folders.youmobackup');
-      await backup(`${group}/there`, [], from.favorites().map((f: BackupFavorite): BackupFavorite => {
+      const from = new Clips(there).forBackup();
+      await backup(`${group}/there`, from.folders, from.all, 'new.youmobackup');
+      await backup(`${group}/there`, from.folders, [], 'folders.youmobackup');
+      await backup(`${group}/there`, [], from.all.map((f: BackupFavorite): BackupFavorite => {
         return { text: `旧${f.text}`, time: f.time, sensitive: false, folder: '' };
       }), 'old.youmobackup');
       await restore(`${group}/phone`, 'new.youmobackup');

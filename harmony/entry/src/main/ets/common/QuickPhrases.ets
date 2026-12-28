@@ -163,12 +163,12 @@ export function folderDeleted(name: string): string {
   return `已删除分类「${name}」，内容还在收藏里`;
 }
 
-export const FOLDER_GONE = '这个分类已经删除';
+export const FOLDER_GONE = '没有这个分类了';
 
 /** What came of a clip put into [folder]. */
 export function putSaid(said: string, folder: string): string {
   return said === 'added' ? `已收藏到「${folder}」` : said === 'moved' ? `已移到「${folder}」` : said === 'out' ? '已移出分类' :
-    FAVORITED[said] ?? '没存下，过一会儿再试';
+    said === 'no_folder' ? FOLDER_GONE : FAVORITED[said];
 }
 
 /** Why a folder's name was not taken; '' where it was. */
@@ -196,4 +196,4 @@ export const UNFAVORITED: Record<string, string> = {
   'dropped': '已取消收藏并删除：「最近」不保留', 'moved': '已取消收藏，放回「最近」', 'merged': '已取消收藏'
 };
 
-export const FAVORITED: Record<string, string> = { 'added': '已收藏', 'already': '已在收藏里', 'gone': '这一条已经删除' };
+export const FAVORITED: Record<string, string> = { 'added': '已收藏', 'already': '已在收藏里', 'gone': '这一条已经删除', 'full': '收藏已经满了' };

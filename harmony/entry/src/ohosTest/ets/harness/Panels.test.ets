@@ -642,7 +642,17 @@ export default function panelsHarnessTest() {
       const all = kept();
       present(Typing.clips(), 'the clipboard').clear(Date.now());
       const cleared = kept();
+      // the app deletes a folder while its line is up
+      present(Typing.clips(), 'the clipboard').newFolder('四', null, Date.now());
+      clip('丙', Date.now());
+      CLIPBOARD.show(false);
+      hold('丙');
+      line('收藏到… ▸');
+      present(Typing.clips(), 'the clipboard').deleteFolder('四');
+      line('四');
+      const late = `${Typing.shown.said} ${CLIPBOARD.folders.length} ${kept()}`;
       shut(h);
+      expect(late).assertEqual('没有这个分类了 0 |');
       expect(menus).assertEqual('改名 右移 删除分类|改名 左移 右移 删除分类|改名 左移 删除分类');
       expect(moved).assertEqual('二一三,一二三,一三二,一二三');
       expect(said).assertEqual('已删除分类「二」，内容还在收藏里 true :2');
