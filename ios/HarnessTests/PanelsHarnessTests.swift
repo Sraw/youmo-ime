@@ -233,6 +233,13 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertTrue(cell("clip-empty-folder").exists)
         app.buttons["undo"].tap()
         until("back in it") { self.cell("clip-0").label == "明天见" }
+        // renamed in the app as the menu is open: said, the row as it is now, and nothing moved
+        pick("clip-0", "clip-act-MoveTo")
+        XCTAssertEqual(try clips.renameFolder(old: "家", name: "家里").said, "renamed")
+        app.buttons["clip-to-家"].tap()
+        XCTAssertEqual(notice, "没有这个分类了")
+        XCTAssertEqual(row, ["全部", "工作", "家里", "号码", "链接", "＋"])
+        XCTAssertEqual(try into("工作", clips), ["明天见"])
         // a menu left by a tap beside it does nothing
         pick("clip-0", "clip-act-MoveTo")
         (view("clip-sheet") as? UIControl)?.sendActions(for: .touchUpInside)

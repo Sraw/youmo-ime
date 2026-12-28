@@ -6,6 +6,8 @@ enum ClipWords {
     static let kinds: [(UInt32, String)] = [(0, "全部"), (1, "号码"), (2, "链接"), (4, "地址")]
     /// A folder's own menu, and a second menu's lines that are no folder.
     static let folderLines = ["Rename": "改名", "Left": "左移", "Right": "右移", "Delete": "删除分类"], out = "未分类", new = "新建分类"
+    /// Renamed or deleted in the other process meanwhile.
+    static let noFolder = "没有这个分类了"
     static let emptyFolder = "这个分类里还没有收藏"
     /// What came of a clip put into [folder]; nil for one in it already.
     static func put(_ said: String, _ folder: String) -> String? {
@@ -15,6 +17,7 @@ enum ClipWords {
         case "moved": return "已移到「\(folder)」"
         case "out": return "已移出分类"
         case "already": return nil
+        case "no_folder": return noFolder
         default: return favorited[said]
         }
     }

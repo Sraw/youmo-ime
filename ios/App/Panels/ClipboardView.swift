@@ -159,13 +159,16 @@ struct ClipboardView: View {
         HStack {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
-                    if !folders.isEmpty { chip("全部", "") }
+                    if !folders.isEmpty { chip("全部", "") { l in Button { folder = "" } label: { l } } }
                     ForEach(folders, id: \.self) { f in
-                        chip(f, f).contextMenu {
-                            ForEach(clipFolderMenu(folders: folders, name: f), id: \.self) { a in
-                                Button(ClipWords.folderLines[a] ?? "", role: a == "Delete" ? .destructive : nil) { act(a, folder: f) }
-                                    .accessibilityIdentifier("clipFolderAct-\(a)")
-                            }
+                        // not a contextMenu: a List's row has one alone, the first folder's
+                        chip(f, f) { l in
+                            Menu {
+                                ForEach(clipFolderMenu(folders: folders, name: f), id: \.self) { a in
+                                    Button(ClipWords.folderLines[a] ?? "", role: a == "Delete" ? .destructive : nil) { act(a, folder: f) }
+                                        .accessibilityIdentifier("clipFolderAct-\(a)")
+                                }
+                            } label: { l } primaryAction: { folder = f }
                         }
                     }
                 }
@@ -177,8 +180,9 @@ struct ClipboardView: View {
         }
     }
 
-    private func chip(_ title: String, _ to: String) -> some View {
-        Button { folder = to } label: { Text(title).lineLimit(1).frame(maxWidth: 160).fixedSize(horizontal: true, vertical: false) }
+    private func chip<Tapped: View>(_ title: String, _ to: String, _ button: (Text) -> Tapped) -> some View {
+        // cut here: a frame at most so wide is always so wide in a row that scrolls
+        button(Text(title.count > 12 ? title.prefix(11) + "…" : title))
             .buttonStyle(.bordered)
             .tint(folder == to ? .accentColor : .secondary)
             .accessibilityLabel("筛选：\(title)")
@@ -264,7 +268,9 @@ struct ClipboardView: View {
                 said = Said(text: wrong)
             } else if done.said == "made" || (done.said == "renamed" && folder == of.old) {
                 folder = done.name
-            } else if done.said != "renamed" {
+            } else if !of.old.isEmpty {
+                if done.said == "gone" { said = Said(text: ClipWords.noFolder) }
+            } else {
                 said = ClipWords.put(done.said, done.name).map { Said(text: $0) }
             }
         }
@@ -276,8 +282,11 @@ struct ClipboardView: View {
         case "Left", "Right": change { _ = try $0.moveFolder(name: name, by: action == "Left" ? -1 : 1) }
         case "Delete":
             change {
-                guard let undo = try $0.deleteFolder(name: name) else { return }
-                said = Said(text: ClipWords.deletedFolder(name)) { change { try $0.undoFolder(undo: undo) } }
+                guard let undo = try $0.deleteFolder(name: name) else {
+                    said = Said(text: ClipWords.noFolder)
+                    return
+                }
+                said = Said(text: ClipWords.deletedFolder(name)) { change { _ = try $0.undoFolder(undo: undo) } }
             }
         default: break
         }

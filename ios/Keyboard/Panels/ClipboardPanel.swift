@@ -386,9 +386,9 @@ final class ClipboardPanel: UIView {
             reload()
         case "Delete":
             change {
-                guard let undo = try $0.deleteFolder(name: name) else { return }
+                guard let undo = try $0.deleteFolder(name: name) else { return host.say(ClipWords.noFolder, nil) }
                 host.say(ClipWords.deletedFolder(name)) { [host] in
-                    _ = Self.change(ClipStore.clips, host) { try $0.undoFolder(undo: undo) }
+                    _ = Self.change(ClipStore.clips, host) { _ = try $0.undoFolder(undo: undo) }
                     host.changed()
                 }
             }

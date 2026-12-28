@@ -194,8 +194,8 @@ final class Restores {
         do {
             // a read here takes no restore's in: they would be in no backup made before the clipboard next changes
             if clips.restored() { try ClipStore.change { try clips.takeIn() } }
-            let all = try clips.favorites().map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive, folder: $0.folder) }
-            return (all, try clips.folders())
+            let kept = try clips.forBackup()
+            return (kept.all.map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive, folder: $0.folder) }, kept.folders)
         } catch {
             log("favourites not read for a backup", error)
             return nil
