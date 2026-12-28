@@ -226,7 +226,7 @@
     <string name="theme_not_saved">主题没能保存：手机存储空间可能满了</string>
     <string name="theme_export_gone">这个主题已经不在了，没有导出</string>
     <string name="follow_system_day_night_theme">跟随系统深色模式</string>
-    <string name="follow_system_day_night_theme_summary">覆盖手动主题选择</string>
+    <string name="follow_system_day_night_theme_summary">系统切换深色模式时自动换浅色、深色两个主题</string>
     <string name="light_mode_theme">浅色模式主题</string>
     <string name="dark_mode_theme">深色模式主题</string>
     <string name="theme_no_dark">无深色</string>
@@ -402,7 +402,7 @@
     <string name="calculation_replaces">%1$s，替换算式</string>
     <string name="calculation_appends">%1$s，接在算式后面</string>
     <string name="double_space">连按两下空格打出</string>
-    <string name="double_space_summary">中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）</string>
+    <string name="double_space_summary">很快地连按两下空格，打出选的标点；第一下打出的空格换成它。英文一直是句号</string>
     <string name="double_space_off">关</string>
     <string name="double_space_full_stop">。</string>
     <string name="double_space_comma">，</string>
@@ -536,7 +536,7 @@
     <string name="a11y_copy">复制</string>
     <string name="long_press_characters">按键字符和快捷键</string>
     <string name="section_sound_and_vibration">声音与振动</string>
-    <string name="long_press_characters_summary">长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字</string>
+    <string name="long_press_characters_summary">长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字</string>
     <string name="toolbar_buttons">工具栏按钮</string>
     <string name="toolbar_buttons_summary">直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来</string>
     <string name="toolbar_globe">切换输入法</string>
@@ -921,7 +921,7 @@
     <string name="level_strong">强</string>
     <string name="theme_and_size">外观</string>
     <string name="configure_look">大小与样式</string>
-    <string name="export_user_data_summary">设置、学到和添加的词、自定义短语、主题和剪贴板收藏（不含标了敏感的），存成一个文件。iPhone 和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带</string>
+    <string name="export_user_data_summary">设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏（不含标了敏感的），存成一个文件。iPhone 和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带</string>
     <string name="app_language">界面语言</string>
     <string name="language_follow_system">跟随系统</string>
     <string name="import_file">导入</string>

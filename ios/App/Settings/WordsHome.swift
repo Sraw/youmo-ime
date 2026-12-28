@@ -11,7 +11,7 @@ struct WordsHome: View {
         Form {
             Section {
                 Toggle(isOn: $habits) {
-                    SettingLabel(title: "用我的输入习惯", summary: "关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用")
+                    SettingLabel(title: "用我的输入习惯", summary: "关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关")
                 }
                 .changed(habits) { on in Shared.settings?.set(on, forKey: Shared.useHabitsKey) }
                 .accessibilityIdentifier("setting-\(Shared.useHabitsKey)")
@@ -54,7 +54,7 @@ struct WordsHome: View {
             }
             Section("短语") {
                 NavigationLink { PhrasesView() } label: {
-                    SettingLabel(title: "自定义短语", summary: "打拼音时打一个缩写出一段话，比如 dz 出你的地址")
+                    SettingLabel(title: "自定义短语", summary: "打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」")
                 }
                 .accessibilityIdentifier("customPhrases")
                 NavigationLink { CommonWordsView() } label: {

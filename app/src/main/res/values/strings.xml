@@ -233,7 +233,7 @@
     <string name="theme_not_saved">The theme could not be saved: the phone\'s storage may be full</string>
     <string name="theme_export_gone">That theme is no longer there: nothing was exported</string>
     <string name="follow_system_day_night_theme">Follow system light/dark theme</string>
-    <string name="follow_system_day_night_theme_summary">Override manual theme selection</string>
+    <string name="follow_system_day_night_theme_summary">Switches between your light and dark themes as the system does</string>
     <string name="light_mode_theme">Light mode theme</string>
     <string name="dark_mode_theme">Dark mode theme</string>
     <string name="theme_no_dark">No dark</string>
@@ -409,7 +409,7 @@
     <string name="calculation_replaces">%1$s, in place of the sum</string>
     <string name="calculation_appends">%1$s, after the sum</string>
     <string name="double_space">Double-tap space types</string>
-    <string name="double_space_summary">In the Chinese input methods, a second tap of the space right after the first types this instead (English always types a full stop)</string>
+    <string name="double_space_summary">Two quick taps of the space type the mark picked, in place of the first tap\'s space. English always types a full stop</string>
     <string name="double_space_off">Off</string>
     <string name="double_space_full_stop">。</string>
     <string name="double_space_comma">，</string>
@@ -547,7 +547,7 @@
     <string name="a11y_copy">Copy</string>
     <string name="long_press_characters">Key characters and shortcuts</string>
     <string name="section_sound_and_vibration">Sound &amp; vibration</string>
-    <string name="long_press_characters_summary">What a long press offers, and what swiping up and down does: the first of the long press, a shortcut (select all, copy, paste, undo), a text</string>
+    <string name="long_press_characters_summary">What a long press offers, and what swiping each way does: the first of the long press, a shortcut (select all, copy, paste, undo), a text</string>
     <string name="toolbar_buttons">Toolbar buttons</string>
     <string name="toolbar_buttons_summary">Drag the buttons on the bar itself, or tap one to choose where it goes: always on the bar, shown once expanded, in the ⋯ panel, or hidden</string>
     <string name="toolbar_globe">Switch input method</string>
@@ -944,7 +944,7 @@
     <string name="level_strong">Strong</string>
     <string name="theme_and_size">Look</string>
     <string name="configure_look">Size and style</string>
-    <string name="export_user_data_summary">Settings, words learned and added, custom phrases, themes and clipboard favorites (not those marked sensitive), in one file. The iPhone and HarmonyOS versions restore what they have of it. The clipboard\'s recent entries are not in it</string>
+    <string name="export_user_data_summary">Settings, words learned and added, custom phrases, quick input, themes, layouts and clipboard favorites (not those marked sensitive), in one file. The iPhone and HarmonyOS versions restore what they have of it. The clipboard\'s recent entries are not in it</string>
     <string name="app_language">App language</string>
     <string name="language_follow_system">Same as the phone</string>
     <string name="language_zh_cn" translatable="false">简体中文</string>

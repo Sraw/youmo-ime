@@ -6,20 +6,20 @@ struct SettingsHome: View {
     var body: some View {
         Section("设置") {
             link("输入法", "添加、排序，每种输入法自己的选项", id: "inputMethods") { InputMethodsView() }
-            link("通用输入", "联想、模糊音、性能档位", id: "settings-shared") {
+            link("通用输入", "各输入法共用：联想、表情、滑行、模糊音", id: "settings-shared") {
                 SettingsPage(title: "通用输入", sections: SettingTexts.shared)
             }
             link("词库与短语", "你的词、导入的词库、自定义短语", id: "settings-words") { WordsHome() }
             link("外观", "主题、键盘大小、按键样式", id: "themes") { ThemesView() }
             link("布局", "导入自己的键盘布局，选用在哪里", id: "layouts") { LayoutsView() }
-            link("按键", "长按、划动、空格键、工具栏按钮", id: "settings-keys") { SettingsPage(title: "按键", sections: SettingTexts.keys) }
+            link("按键", "长按、划动、空格键、键上的字符", id: "settings-keys") { SettingsPage(title: "按键", sections: SettingTexts.keys) }
             link("声音与振动", "按键音、振动", id: "settings-sound") {
                 SettingsPage(title: "声音与振动", sections: SettingTexts.sound)
             }
             link("剪贴板与表情", "剪贴板历史、表情肤色", id: "settings-clipboard") {
                 SettingsPage(title: "剪贴板与表情", sections: SettingTexts.clipboard)
             }
-            link("备份与恢复", "设置、词和主题存成一个文件", id: "settings-backup") { BackupView() }
+            link("备份与恢复", "设置、词、主题和剪贴板存成一个文件", id: "settings-backup") { BackupView() }
             link("关于", "版本、使用说明、隐私政策、许可、反馈", id: "about") { AboutView() }
         }
     }
@@ -116,7 +116,7 @@ enum SettingTexts {
         var chinese = [
             SettingItem(id: "Prediction", title: "联想下一个词", summary: "打完一个词，接着给出可能要打的下一个词"),
             SettingItem(id: "SpacePicksPrediction", title: "空格上屏联想词",
-                        summary: "联想词显示时，按空格上屏第一个联想词。刚上屏后马上按的空格，仍是空格"),
+                        summary: "联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格"),
             SettingItem(id: "double_space", title: "连按两下空格打出",
                         summary: "很快地连按两下空格，打出选的标点；第一下打出的空格换成它。英文一直是句号",
                         look: .plain(names: [("Off", "关"), ("FullStop", "。"), ("Comma", "，"), ("Pause", "、"),
@@ -154,7 +154,7 @@ enum SettingTexts {
                         look: .plain(names: filterWays)),
             SettingItem(id: "AuxCodeDirect", title: "双拼直接接着打",
                         summary: "双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」"),
-            SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个字和它的码的文本文件",
+            SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开）",
                         look: .link { AnyView(AuxCodeView()) }),
             SettingItem(id: "Fuzzy", title: "模糊音", look: .flags(none: "未开启", [
                 ("Fuzzy/V_U", "u ↔ v"), ("Fuzzy/AN_ANG", "an ↔ ang"), ("Fuzzy/EN_ENG", "en ↔ eng"),

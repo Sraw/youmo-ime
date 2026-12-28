@@ -3,7 +3,7 @@ import Foundation
 /// What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 /// everything anew as it next opens.
 enum BackupTexts {
-    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。其他手机上的幽默输入法也能从它恢复它有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
+    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏（不含标了敏感的），存成一个文件。其他手机上的幽默输入法也能从它恢复它有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
     private static let nextOpen = "键盘下次打开时生效。"
     private static let busy = "上次恢复还没做完。点「接着做上次恢复」再试一次。"
 

@@ -110,9 +110,9 @@ struct InputMethodsPage {
       Scroll(this.scroller) {
         Column({ space: 8 }) {
           SwitchLine({ title: '在常用的两个之间切换', on: this.s.quickSwitch, name: QUICK_SWITCH, put: (on: boolean) => this.putQuick(on) })
-          Text('隔一会儿再按 🌐，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样')
+          Text('隔一会儿再按地球键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样')
             .fontSize(13).fontColor(GREY)
-          Text('键盘上的 🌐 键按这里的顺序切换，长按它可以直接选。按住一行拖动可以改顺序').fontSize(13).fontColor(GREY).margin({ top: 8 })
+          Text('地球键按这个顺序切换，长按它可以直接选。按住一行拖动可以改顺序').fontSize(13).fontColor(GREY).margin({ top: 8 })
           // the page's own scroll moves it: a list that scrolled too would take the drag
           List() {
             ForEach(this.s.methods, (im: string) => {

@@ -118,7 +118,7 @@ struct InputMethodSettings: View {
                     .accessibilityIdentifier("schemes")
                     .searched("shuangpin_schemes")
                 }
-                Switch(title: "编码行显示双拼按键", note: "编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）",
+                Switch(title: "编码行显示双拼按键", note: "编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母",
                        key: "ShuangpinKeysShown")
                 let slips = settingRows(stored: SettingValues.stored(), facts: [])[Self.slips]?.enabled != false
                 Switch(title: "按偏到键中间也纠",

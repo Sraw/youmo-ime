@@ -68,13 +68,13 @@ const CATEGORIES: Category[] = [
   { key: 'methods', title: '输入法', summary: '添加、排序，每种输入法自己的选项', icon: $r('sys.symbol.globe_and_keyboard'), tint: '#0A59F7' },
   { key: 'typing', title: '通用输入', summary: '各输入法共用：联想、表情、滑行、模糊音', icon: $r('sys.symbol.textformat'), tint: '#5E5CE6' },
   {
-    key: 'words', title: '词库与短语', summary: '你的词、导入的词库、自定义短语、常用词、生僻字屏蔽、学到的东西和它的备份',
+    key: 'words', title: '词库与短语', summary: '你的词、导入的词库、自定义短语',
     icon: $r('sys.symbol.book'), tint: '#E8892B'
   },
-  { key: 'look', title: '外观', summary: '主题、布局、键盘大小，分体、悬浮', icon: $r('sys.symbol.paintpalette'), tint: '#D9418C' },
-  { key: 'keys', title: '按键', summary: '长按、上滑和下滑、空格键、键上的字符和快捷键', icon: $r('sys.symbol.keyboard'), tint: '#5B6B82' },
+  { key: 'look', title: '外观', summary: '主题、布局、键盘大小，单手 / 分体 / 悬浮', icon: $r('sys.symbol.paintpalette'), tint: '#D9418C' },
+  { key: 'keys', title: '按键', summary: '长按、划动、空格键、键上的字符', icon: $r('sys.symbol.keyboard'), tint: '#5B6B82' },
   {
-    key: 'voice', title: '语音输入', summary: '语音包、怎么开始说话、句末句号、语音写法、麦克风权限', icon: $r('sys.symbol.mic'), tint: '#E84026',
+    key: 'voice', title: '语音输入', summary: '句末句号、语音写法、暂停播放、语音包', icon: $r('sys.symbol.mic'), tint: '#E84026',
     url: VOICE_PAGE
   },
   { key: 'sound', title: '声音与振动', summary: '按键音、振动', icon: $r('sys.symbol.speaker_wave_3'), tint: '#2DA84A' },
@@ -84,7 +84,7 @@ const CATEGORIES: Category[] = [
     url: 'pages/HardwareKeyboard'
   },
   {
-    key: 'backup', title: '备份与恢复', summary: '设置、词、学到的、短语、主题和布局存成一个文件', icon: $r('sys.symbol.archivebox'), tint: '#0098A8',
+    key: 'backup', title: '备份与恢复', summary: '设置、词、主题和剪贴板存成一个文件', icon: $r('sys.symbol.archivebox'), tint: '#0098A8',
     url: 'pages/Backup'
   },
   { key: 'about', title: '关于', summary: '版本、使用说明、隐私政策、许可、诊断', icon: $r('sys.symbol.info_circle'), tint: '#7D8590', url: 'pages/About' }
@@ -1021,7 +1021,7 @@ struct SettingsPage {
         }
         if (this.nineOf([ENGLISH])) {
           this.choiceRow({
-            title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按', key: T9_ENGLISH,
+            title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框和终端里总是连按', key: T9_ENGLISH,
             choices: T9_ENGLISH_TYPINGS, value: this.s.ninePredicts ? 'Predictive' : 'MultiTap', offered: true
           })
         }
@@ -1048,7 +1048,7 @@ struct SettingsPage {
           title: '我的双拼方案', summary: '导入、修改、分享方案，看每个方案的键位', id: 'settings-schemes', go: () => this.open('pages/Schemes')
         })
         this.optionSwitch({
-          title: '编码行显示双拼按键', summary: '编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）', option: SHUANGPIN_KEYS_SHOWN,
+          title: '编码行显示双拼按键', summary: '编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母', option: SHUANGPIN_KEYS_SHOWN,
           value: optionIn(this.s.options, SHUANGPIN_KEYS_SHOWN)
         })
         this.unpairedSlips()
@@ -1292,7 +1292,7 @@ struct SettingsPage {
         go: () => this.open('pages/CustomPhrases')
       })
       this.link({
-        title: '快速输入', summary: '点键盘栏上的「快速输入」，打关键词的开头挑一段存好的文字；什么都不打时列出全部', id: 'settings-quick-phrases', go: () => this.open(PHRASES_PAGE)
+        title: '快速输入', summary: '长按「符」，打关键词的开头挑一段存好的文字；什么都不打时列出全部', id: 'settings-quick-phrases', go: () => this.open(PHRASES_PAGE)
       })
       this.link({
         title: '常用词', summary: '打一个词的拼音或首字母，先出你定的替换项，比如 mzp 出「米」「糸」', id: 'settings-common-words', go: () => this.open('pages/CommonWords')
@@ -1319,7 +1319,7 @@ struct SettingsPage {
     this.section('学习')
     Column() {
       SwitchLine({
-        title: '用我的输入习惯', summary: '关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用',
+        title: '用我的输入习惯', summary: '关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关',
         on: this.s.useHabits, name: 'settings-use-habits', put: (on: boolean) => this.put(USE_HABITS, on)
       })
       if (this.store?.shared ?? true) {

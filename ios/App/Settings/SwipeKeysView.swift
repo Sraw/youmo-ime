@@ -592,7 +592,7 @@ private struct KeyDialog: View {
                     Section {
                         if list.off() { Text("这个键的长按已关。添加字符就重新打开。").font(.footnote) }
                         ItemsEditor(editor: list, slotKey: cap.slotKey, asIs: true, offersPress: editor.presses(slotKey: cap.slotKey), version: $version)
-                        Text("和键盘上弹出的一样排。手指下的那个是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首选。点一个字符选中它，再用下面的按钮调整；也可以按住它拖到别的字上，两个字换位置。字母和数字在最下面一行，符号在上面。")
+                        Text("和键盘上弹出的一样排。手指下的那个是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首选。18 键 L 上的 : 只在微软双拼的 18 键上出现。点一个字符选中它，再用下面的按钮调整；也可以按住它拖到别的字上，两个字换位置。字母和数字在最下面一行，符号在上面。")
                             .font(.caption).foregroundStyle(.secondary)
                     } header: { Text("长按菜单") }
                 } else if editor.listsNewer() {

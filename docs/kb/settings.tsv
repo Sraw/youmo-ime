@@ -125,7 +125,7 @@ VALUE	value:handwriting_pause=Slow	长（1 秒）		通用输入 › 手写 › �
 VALUE	value:handwriting_pause=Slowest	很长（1.5 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
 SETTING	pref:Prediction	联想下一个词	打完一个词，接着给出可能要打的下一个词	通用输入 › 中文输入法	预测|联想词
 SETTING	pref:SpacePicksPrediction	空格上屏联想词	联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格	通用输入 › 中文输入法	
-SETTING	pref:double_space	连按两下空格打出	中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）	通用输入 › 中文输入法	
+SETTING	pref:double_space	连按两下空格打出	很快地连按两下空格，打出选的标点；第一下打出的空格换成它。英文一直是句号	通用输入 › 中文输入法	
 SETTING	pref:Emoji	表情候选	打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有	通用输入 › 中文输入法	
 SETTING	pref:Symbols	符号候选	打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈；手写写的字没有	通用输入 › 中文输入法	
 SETTING	pref:BuiltInPhrases	自带的日期时间	日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有	通用输入 › 中文输入法	
@@ -296,7 +296,7 @@ VALUE	value:key_radius_choice=FollowTheme	跟随主题		外观 › 按键样式 
 VALUE	value:key_radius_choice=Square	直角		外观 › 按键样式 › 按键圆角	
 VALUE	value:key_radius_choice=Rounded	圆角		外观 › 按键样式 › 按键圆角	
 VALUE	value:key_radius_choice=Round	大圆角		外观 › 按键样式 › 按键圆角	
-SETTING	pref:follow_system_dark_mode	跟随系统深色模式	覆盖手动主题选择	外观 › 浅色与深色	夜间模式|暗黑模式
+SETTING	pref:follow_system_dark_mode	跟随系统深色模式	系统切换深色模式时自动换浅色、深色两个主题	外观 › 浅色与深色	夜间模式|暗黑模式
 SETTING	pref:light_mode_theme	浅色模式主题		外观 › 浅色与深色	
 SETTING	pref:dark_mode_theme	深色模式主题		外观 › 浅色与深色	
 SETTING	pref:disable_animation	禁用动画		外观 › 动画	动效|过渡
@@ -322,7 +322,7 @@ VALUE	value:space_long_press_behavior=ShowPicker	显示输入法选择对话框	
 VALUE	value:space_long_press_behavior=Voice	语音输入		按键 › 空格和语言键 › 长按空格	说话|麦克风|语音识别
 SETTING	pref:space_swipe_move_cursor	滑动空格移动光标		按键 › 空格和语言键	移动光标|划动空格键以移动光标
 SETTING	pref:show_lang_switch_key	显示语言切换键		按键 › 空格和语言键	
-PAGE	page:PopupOverrides	按键字符和快捷键	长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字	按键	长按符号|角标|小字
+PAGE	page:PopupOverrides	按键字符和快捷键	长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字	按键	长按符号|角标|小字
 SETTING	view:keys/board/full	全键盘		按键 › 按键字符和快捷键	
 SETTING	view:keys/board/t9	九键		按键 › 按键字符和快捷键	
 SETTING	view:keys/board/g14	14 键		按键 › 按键字符和快捷键	
@@ -489,7 +489,7 @@ VALUE	value:candidates_window_orientation=Vertical	纵向		实体键盘 › 候�
 SETTING	pref:candidates_window_font_size	浮动候选窗字号		实体键盘	
 SETTING	pref:PageSize	每页候选数	只用于实体键盘的候选窗，所有输入法都用，包括英文	实体键盘	
 PAGE	page:Backup	备份与恢复	设置、词、主题和剪贴板存成一个文件		导出|换手机|迁移
-SETTING	pref:export_user_data	备份全部	设置、学到和添加的词、自定义短语、主题和剪贴板收藏（不含标了敏感的），存成一个文件。iPhone 和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带	备份与恢复	
+SETTING	pref:export_user_data	备份全部	设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏（不含标了敏感的），存成一个文件。iPhone 和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带	备份与恢复	
 SETTING	pref:import_user_data	从备份恢复		备份与恢复	
 SETTING	pref:restore_undo	撤销上次恢复		备份与恢复	
 PAGE	page:Packs	资源包	词库和模型：导入文字包（和语音包）		
