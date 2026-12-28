@@ -59,6 +59,7 @@ fn env(mut m: Members) -> R<Env> {
     e.dock = m.choice("dock", &DOCKS, d.dock)?;
     e.dark = m.bool("dark", d.dark)?;
     e.flat = m.bool("flat", d.flat)?;
+    e.pictures = m.bool("pictures", d.pictures)?;
     e.input = match m.obj("input")? {
         Some(x) => input(x)?,
         None => d.input.clone(),

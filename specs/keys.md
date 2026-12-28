@@ -317,7 +317,9 @@ nearest key, a little hysteresis, only down off the key cancelling). Every layou
 (`InputFeedbacks.hapticFeedback`). 微软 双拼 gets a `;` key right of L (the board crate's `semicolon_key`, `letter_keys.rs`, which `TextKeyboard.showSemicolonKey` asks through
 `RustKeyRules.semicolonKey`); the split halves have none for them, the row's other keys widen to fill,
 and `;` comes from l's long press, there 按键's press of it, so the scheme reads ing (`KeyboardVariant.split_semicolon`, which each
-platform sets for a board in halves; not `semicolon`, set for whole boards too, where a key pressing `;` hides the `;` key). A list of the user's
+platform sets for a board in halves; not `semicolon`, set for whole boards too, where a key pressing `;` hides the `;` key).
+The 18 keys' L is `L;` under such a scheme alone, on a user's layout of groups of its own too: its group holds `;` whatever the scheme
+(`letters="l;"`), so the scheme decides the label, not the group. A list of the user's
 types the character, a list's items being what they made them.
 Over a long press's list a strip half a key high has a pencil that opens the key's editor in the app, as 编辑这一列… does for
 a column (what is being typed stays as it is there). It is the engine's: `popup_layout.rs` puts it on (`PopupKeysLayout::pencil`: `[EDIT]`

@@ -405,6 +405,18 @@ class GroupedKeyboardOwnGroupsTest {
         assertEquals(listOf("we"), swapped.letters.rowsOf(NineKeyLetters.G18.key('w')))
     }
 
+    // as the 18 keys: `;` is on L in 微软 alone, though its group holds one in every scheme
+    @Test
+    @Uat("PY-153", "SP-111")
+    fun theSeventeenKeysLNamesASemicolonOnlyWhereTheSchemeTypesOne() {
+        k18Text = File("../uat/fixtures/layouts/uat-k17-1.0.layout").readText()
+        fun labels(kind: ImKeyboards.Layout, semicolon: Boolean) =
+            GroupedKeyboard(context, TestThemes.PixelDark, kind, semicolon).wired().shownKeys().map { it.label }.also { assertTrue("$it", "HJK" in it) }.filter { it?.startsWith("L") == true }
+        assertEquals(listOf("L"), labels(ImKeyboards.Layout.PINYIN18, false))
+        assertEquals(listOf("L"), labels(ImKeyboards.Layout.SHUANGPIN18, false))
+        assertEquals(listOf("L;"), labels(ImKeyboards.Layout.SHUANGPIN18, true))
+    }
+
     // the 18 keys' groups on other keys are still the 18 keys: each key its group's code, no groups of its own told
     @Test
     @Uat("PY-154", "SP-51")

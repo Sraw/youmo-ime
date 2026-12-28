@@ -554,6 +554,8 @@ final class SceneView: UIView {
         let punctuation = punctuation, allRoots = table?.roots.isEmpty == false
         var env: [String: Any] = [
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
+            // ScenePainter lays the background colour where a theme has a picture
+            "pictures": false,
             "landscape": landscape, "compact": compact, "oneHanded": oneHanded, "split": halves,
             "shift": shift, "input": input,
             // the theme's @im= by the input method itself, as on Android: a table's name, every 双拼 scheme

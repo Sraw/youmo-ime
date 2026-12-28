@@ -1,4 +1,5 @@
 //! A layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
+use super::bar_look;
 use super::content::{self, Content, DRAWN_TEXT, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
@@ -6,7 +7,7 @@ use super::expand::{self, ExpandedKey, ExpandedRow, Item};
 use super::faces::{self, FaceGeometry};
 use super::measure::{IconSizes, TextMeasurer};
 use super::pads;
-use super::paint::Paint;
+use super::paint::{Bare, Inks, Paint};
 use super::place::{self, Placed};
 use super::popups::{self, FitWords};
 use crate::keys::scroll_defaults::{self, ScrollItem};
@@ -22,6 +23,7 @@ use crate::scene::{KeyEffect, KeyNode, KeyState, MAX_PRESS_MS, MarkFate, Motion,
 use crate::shape::{Point, Rect, Shape, coerce_in, kmin};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascade, Cascades, KeyLook, TextLook, Values};
+use crate::theme::colors::Argb;
 use crate::theme::selector::{Set, Target};
 use crate::theme::values::Effect;
 use std::rc::Rc;
@@ -82,6 +84,9 @@ pub struct SceneBuilder<'a> {
     cascade: Rc<Cascade>,
     unflat: Rc<Cascade>,
     content: Content<'a>,
+    /// What is behind the keys whose faces the user's key style took away.
+    bare: Option<Vec<Argb>>,
+    inks: Inks,
 }
 
 impl<'a> SceneBuilder<'a> {
@@ -107,8 +112,12 @@ impl<'a> SceneBuilder<'a> {
         let mut unflat_scenes = scenes.clone();
         unflat_scenes.remove("flat");
         let themed = theme.icons.iter().map(|(k, _)| k.clone()).collect();
+        let cascade = cascades.of(&scenes);
         SceneBuilder {
-            cascade: cascades.of(&scenes),
+            bare: (env.key_style.as_ref().filter(|k| k.flat))
+                .map(|_| bar_look::bare_grounds(&cascade, &theme, env.pictures)),
+            inks: Inks::default(),
+            cascade,
             unflat: cascades.of(&unflat_scenes),
             content: Content::new(env, measurer, icons, themed),
             theme,
@@ -129,7 +138,14 @@ impl<'a> SceneBuilder<'a> {
     }
 
     fn paint(&self) -> Paint<'_> {
-        Paint { theme: &self.theme, density: self.env.density }
+        Paint { theme: &self.theme, density: self.env.density, bare: None }
+    }
+
+    /// [paint] of what is on a key in the state of [s].
+    fn paint_on(&self, s: &StateLooks) -> Paint<'_> {
+        let overlay = self.key_look(s).pressed_overlay().filter(|_| s.states.contains(&KeyState::Pressed));
+        let bare = self.bare.as_ref().map(|grounds| Bare { grounds, overlay, inks: &self.inks });
+        Paint { bare, ..self.paint() }
     }
 
     fn looks<'l>(&'l self, s: &'l StateLooks) -> Looks<'l> {
@@ -448,7 +464,19 @@ impl<'a> SceneBuilder<'a> {
         };
         let v = self.cascade.of(&t);
         let look = TextLook::new(&v, &self.theme);
-        let size = SCROLL_TEXT_DP * env.density;
+        let mut size = SCROLL_TEXT_DP * env.density;
+        // a preview's low row leaves a face lower than the text
+        if !vertical {
+            let on = self.cascade_for(Some(s.face)).of(&self.slot_target(
+                board,
+                s.id.as_deref(),
+                s.look.as_deref(),
+                &s.classes,
+            ));
+            let l = KeyLook { v: &on, theme: &self.theme };
+            let flat = env.flat && s.face != Face::Keep;
+            size = kmin(size, faces::of(cell, &l, s.face, s.look.is_some(), flat, env.density).content.height());
+        }
         let mut out = Vec::new();
         for (n, item) in items.iter().take(show.max(0) as usize).enumerate() {
             let n = n as f64;
@@ -1029,7 +1057,7 @@ impl<'a> SceneBuilder<'a> {
                 .of(key, &k.placed.cell, &g.content, &shown, Some(g), true, &Vec::new(), &every_refs)
                 .glyph
             {
-                Some(gl) => self.paint().content(&self.icons_for(key, &gl, &shown), &|p| (shown.of)(p)),
+                Some(gl) => self.paint_on(set).content(&self.icons_for(key, &gl, &shown), &|p| (shown.of)(p)),
                 None => Vec::new(),
             }
         };
@@ -1043,15 +1071,16 @@ impl<'a> SceneBuilder<'a> {
         for set in &styled.sets {
             let looks = self.looks(set);
             let look = self.key_look(set);
-            let mut ops = self.paint().face(k.geometry(&set.states), &look, set.states.contains(&KeyState::Pressed));
+            let paint = self.paint_on(set);
+            let mut ops = paint.face(k.geometry(&set.states), &look, set.states.contains(&KeyState::Pressed));
             if let Some(f) = look.sticker() {
                 ops.push(self.sticker(key, k, styled, set, f));
             }
             if let Some(g) = &s.glyph {
-                ops.extend(self.paint().content(&self.icons_for(key, g, &looks), &|p| (looks.of)(p)));
+                ops.extend(paint.content(&self.icons_for(key, g, &looks), &|p| (looks.of)(p)));
             }
             for m in s.marks.iter().flatten() {
-                ops.extend(self.paint().content(m, &|p| (looks.of)(p)));
+                ops.extend(paint.content(m, &|p| (looks.of)(p)));
             }
             if set.states.contains(&KeyState::Disabled) {
                 ops = ops.iter().map(|o| popups::faded(o, popups::DISABLED_ALPHA)).collect();

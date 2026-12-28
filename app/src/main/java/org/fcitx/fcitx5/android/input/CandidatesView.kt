@@ -141,7 +141,8 @@ class CandidatesView(
         onCandidateClick = { index, text -> fcitx.launchOnReady { it.select(index, text) } },
         onCandidateAction = { index, text, view -> showCandidateActionMenu(index, text, view) },
         onPrevPage = { fcitx.launchOnReady { it.offsetCandidatePage(-1) } },
-        onNextPage = { fcitx.launchOnReady { it.offsetCandidatePage(1) } }
+        onNextPage = { fcitx.launchOnReady { it.offsetCandidatePage(1) } },
+        beside = dp(BUTTON_DP),
     ).also { LiveCandidates(it.root, live, fcitx, service.lifecycleScope) }
 
     // as Gboard's floating button: an app that tells no IME of a tap in its field (Chrome) leaves no other way
@@ -477,7 +478,7 @@ class CandidatesView(
             before(keyboardButton)
             bottomOfParent()
         })
-        add(keyboardButton, lParams(dp(36), dp(36)) {
+        add(keyboardButton, lParams(dp(BUTTON_DP), dp(BUTTON_DP)) {
             endOfParent()
             bottomOfParent()
         })
@@ -523,6 +524,7 @@ class CandidatesView(
     private companion object {
         const val RECEIVER_SETTLE_MS = 150L
 
+        const val BUTTON_DP = 36
         const val TOUCH_KEYBOARD_ICON_DP = 24
     }
 }

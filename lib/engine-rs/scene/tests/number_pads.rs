@@ -1,6 +1,6 @@
 //! ⌫ top right of every pad, the pads on the nine keys' frame, the bottom rows, 返回 and its lock.
 mod common;
-use common::{assert_rows, forms, material_light, ok, test_data};
+use common::{assert_rows, forms, material_light, ok, portrait, test_data};
 use youmo_scene::engine::env::Env;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
@@ -374,6 +374,24 @@ fn the_lock_takes_the_top_corner_left_free() {
             assert!(marks.iter().all(|m| m.center_x() > c), "{ways:?}: kept at the top right: {marks:?}");
         },
     );
+}
+
+// ST-221's strip in the import's preview, a third as high as the keyboard: the marks stood below its face
+#[test]
+fn a_low_rows_marks_are_no_higher_than_its_face() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../uat/fixtures/layouts/uat-qwerty-scroll.layout");
+    let strip = ok(reader::layout(&std::fs::read_to_string(path).unwrap()));
+    for (height, whole) in [(720.0, true), (330.0, false)] {
+        let mut e = Env { height, ..portrait() };
+        e.scroll_items = Some(vec![("nine".into(), vec![ScrollItem::Text { text: "+".into(), as_is: false }])]);
+        let slot = built(&e, &strip, &Vec::new()).slots.remove(0);
+        let face =
+            slot.ops.iter().find_map(|o| if let Op::Fill { shape, .. } = o { Some(shape.bounds()) } else { None });
+        let face = face.expect("a face");
+        let text = slot.ops.iter().find_map(|o| if let Op::Text(t) = o { Some(t) } else { None }).expect("a mark");
+        assert!(text.size <= face.height() + EPS, "{height}: {} on {face:?}", text.size);
+        assert_eq!(text.size == 16.0 * e.density, whole, "{height}: {}", text.size);
+    }
 }
 
 // where no view of the app's draws it (a card, the web): a command item its icon, whole and in proportion inside its

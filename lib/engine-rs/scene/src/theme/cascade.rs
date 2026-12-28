@@ -243,6 +243,10 @@ impl KeyLook<'_> {
             _ => None,
         }
     }
+    /// What is laid on the key while it is pressed.
+    pub fn pressed_overlay(&self) -> Option<Argb> {
+        self.overlay().filter(|o| !o.transparent() && self.press() != "face")
+    }
     fn word(&self, n: &str) -> Option<&str> {
         match get(self.v, n) {
             Some(Value::Word(w)) => Some(w),

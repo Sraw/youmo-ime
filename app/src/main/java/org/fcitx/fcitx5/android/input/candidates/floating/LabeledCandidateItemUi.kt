@@ -75,6 +75,8 @@ class LabeledCandidateItemUi(
         val labelFg = look.labelColor.value
         val fg = look.color.value
         val altFg = look.commentColor.value
+        // a character under a reading is a ReplacementSpan, given the view's colour and not a colour span's
+        root.setTextColor(fg)
         val label = when (bar.labelStyle) {
             BarLook.LabelStyle.Number, null -> candidate.label
             BarLook.LabelStyle.None -> ""

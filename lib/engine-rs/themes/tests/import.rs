@@ -3,11 +3,22 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use youmo_backup::{THEME_FILES, ThemeFault};
-use youmo_scene::layout::pack_layouts;
+use youmo_scene::engine::bar_look;
+use youmo_scene::engine::env::{Env, Texts};
+use youmo_scene::engine::key_style_choice;
+use youmo_scene::engine::measure::{FixedMeasurer, Material};
+use youmo_scene::engine::scene_builder::SceneBuilder;
+use youmo_scene::keys::default_marks;
+use youmo_scene::layout::{pack_layouts, reader as layout_reader};
+use youmo_scene::parsed::Parsed;
+use youmo_scene::scene::Op;
 use youmo_scene::skin::Reason;
 use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::pixels::Pixels;
+use youmo_scene::theme::Theme;
+use youmo_scene::theme::colors::Argb;
 use youmo_scene::theme::{animated_webp, raster_icon, reader};
 use youmo_themes::png::png;
 use youmo_themes::{
@@ -786,4 +797,85 @@ fn a_skin_let_go_stops_and_leaves_nothing() {
     give_up(&p.themes(), &open_file(&colours, 1).0.unwrap().dir);
     assert!(open_file(&colours, 0).0.is_err());
     assert_eq!(fs::read_dir(p.themes()).unwrap().count(), 0);
+}
+
+fn over(top: Argb, under: Argb) -> Argb {
+    let a = f64::from(top.alpha()) / 255.0;
+    let mix = |t: i32, u: i32| (f64::from(t) * a + f64::from(u) * (1.0 - a)).round() as i32;
+    Argb::of(255, mix(top.red(), under.red()), mix(top.green(), under.green()), mix(top.blue(), under.blue()))
+}
+
+// what each key's texts and icons are drawn in, as it rests and pressed
+fn inks(theme: &Rc<Theme>, layout: &str, flat: bool) -> (Vec<(String, Argb)>, Option<Argb>) {
+    let mut env = Env::new(1080.0, 720.0, 2.625);
+    env.input.lang_key = true;
+    env.texts = Texts { ime_name: "拼音".into(), return_label: "往".into(), ..Texts::default() };
+    env.dark = theme.dark;
+    env.flat = flat;
+    env.key_style = key_style_choice::over(if flat { "Off" } else { "" }, "", "", "");
+    let read = |id: &str| layout_reader::layout(youmo_scene::built_in::layout(id).unwrap());
+    let Parsed::Ok { value: board, .. } = read(layout) else { panic!("{layout}") };
+    let fragments: Vec<_> = youmo_scene::built_in::LAYOUTS
+        .iter()
+        .filter_map(|(id, text)| match layout_reader::fragment(text) {
+            Parsed::Ok { value, .. } => Some((id.to_string(), value)),
+            Parsed::Failed(_) => None,
+        })
+        .collect();
+    let marks = default_marks::variant_of(&board, None);
+    env.marks.shortcuts =
+        default_marks::shortcuts(&marks, &Vec::new(), true, &default_marks::nodes(&board, &fragments));
+    let built = SceneBuilder::new(theme.clone(), &env, &FixedMeasurer, &Material, None).build(&board, &fragments);
+    let Parsed::Ok { value: scene, .. } = built else { panic!("{built:?}") };
+    let mut out = Vec::new();
+    for k in &scene.keys {
+        for (states, ops) in &k.faces {
+            for op in ops {
+                match op {
+                    Op::Text(t) => out.push((format!("{} {states:?} {}", k.id, t.text), t.color)),
+                    Op::Icon { name, tint, raster: false, .. } => {
+                        out.push((format!("{} {states:?} {name}", k.id), *tint));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    let base = scene.base.iter().find_map(|o| if let Op::Fill { color, .. } = o { Some(*color) } else { None });
+    (out, base)
+}
+
+// 0.8.0 left 多巴胺's white letters on its cream board, and 天青's word on Return
+#[test]
+fn every_built_in_theme_reads_without_its_key_faces() {
+    let p = Phone::new();
+    let mut unread = Vec::new();
+    let packs = fs::read_dir(repo("app/src/main/res/raw")).unwrap().map(|f| f.unwrap().path());
+    for file in packs.filter(|f| f.extension().is_some_and(|e| e == "theme")) {
+        let id = file.file_stem().unwrap().to_string_lossy().replace("builtin_theme_", "");
+        let import = Import { built_in: true, ..Import::default() };
+        let o = open_here(&file, "x.theme", &p.themes(), import, &Plain).unwrap();
+        let text = fs::read_to_string(o.dir.join("theme.xml")).unwrap();
+        let Parsed::Ok { value: read, .. } = youmo_scene::theme::reader::theme_plain(&text) else { panic!("{}", id) };
+        for theme in [read.variant(false), read.variant(true)] {
+            let (theme, dark) = (Rc::new(theme.clone()), theme.dark);
+            for layout in ["qwerty", "nine", "k18"] {
+                let (was, _) = inks(&theme, layout, false);
+                let (now, base) = inks(&theme, layout, true);
+                assert_eq!(was.len(), now.len(), "{} {layout}", id);
+                let under = theme.colors.iter().find(|(n, _)| n == "background").unwrap().1;
+                let ground = base.map_or(under, |c| over(c, under));
+                let reads = |c: Argb| bar_look::contrast(over(c, ground), ground) >= 2.0;
+                for ((of, was), (_, now)) in was.iter().zip(&now) {
+                    if now.transparent() && was.transparent() || reads(*was) && was == now {
+                        continue;
+                    }
+                    if !reads(*now) || reads(*was) {
+                        unread.push(format!("{} {dark} {layout} {of}: {was:?} {now:?} on {ground:?}", id));
+                    }
+                }
+            }
+        }
+    }
+    assert!(unread.is_empty(), "{} {:#?}", unread.len(), &unread[..unread.len().min(12)]);
 }

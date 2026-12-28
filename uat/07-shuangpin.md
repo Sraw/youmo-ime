@@ -639,7 +639,7 @@
 ### SP-111 [P1] 双拼用导入的 17 键（H 和 JK 并成一键）
 - **前提**：B0-18键（自然码）；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-1.0.layout`。
 - **操作**：**设置 → 外观 → 布局 → + → 导入布局文件** 选它，点 **导入**；在「现在就用在」里勾 **双拼**，点 **确定**；回测试页，双拼下依次点 BN、IO、HJK、HJK（自然码 ni hk），看候选，点「你好」；看 **输入法 → 双拼 → 键盘**。
-- **预期**：键盘第 2 行是 A、SD、FG、HJK、L 五个键。候选前 5 个里有「你好」，点了框里是「你好」。双拼的 **键盘** 写「UAT 17 键（自定义）」。
+- **预期**：键盘第 2 行是 A、SD、FG、HJK、L 五个键。L 键上只写 L（只有微软双拼写 L;）。候选前 5 个里有「你好」，点了框里是「你好」。双拼的 **键盘** 写「UAT 17 键（自定义）」。
 - **JVM**：app `GroupedKeyboardOwnGroupsTest.shuangpinTypesTheSampleOnCodesOfItsOwn`、`aSchemesKeyTheSampleLacksRefusesItAndDrawsTheBuiltInOne`；ime-core `KeyedKeyboardsTest.shuangpinsOwnCodesAreReadByItAloneAsTheLayoutsKeys`；Rust `a_layouts_own_groups_send_shuangpin_its_own_codes`；设备上留作冒烟。
 
 ### SP-112 [P1] 鸿蒙、iPhone：导入自己分组的布局打拼音和双拼
