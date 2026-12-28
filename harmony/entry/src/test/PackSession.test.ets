@@ -51,6 +51,8 @@ class Keyboard implements SessionHost {
   // the step that throws
   throws: string = '';
   composing: boolean = false;
+  // reading the settings asks for the engine
+  asks: boolean = false;
   timers: (() => void)[] = [];
 
   engine(): SessionEngine | undefined {
@@ -91,6 +93,10 @@ class Keyboard implements SessionHost {
     this.may('read');
     this.settings = !this.locked;
     this.steps.push('read');
+    // Typing.useMethod in a number's field in English; not for ever, a loop would not end here either
+    if (this.asks && this.engine() === undefined && this.steps.length < 9) {
+      this.session.open(false);
+    }
   }
 
   open(pack: OpenPack): boolean {
@@ -617,6 +623,15 @@ export default function packSessionTest() {
       both.field();
       expect(both.typedOn.join()).assertEqual('v5,own,v5');
       expect(both.packs.open).assertEqual(0);
+    });
+
+    it('settings_read_on_the_way_that_ask_for_the_engine_open_it_once', 0, () => {
+      const k = new Keyboard();
+      k.packs.there = 'a';
+      k.asks = true;
+      k.key();
+      expect(k.steps.join()).assertEqual('read,open');
+      expect(k.packs.open).assertEqual(0);
     });
 
     it('a_free_learning_directory_that_does_not_open_is_not_tried_for_ever', 0, () => {
