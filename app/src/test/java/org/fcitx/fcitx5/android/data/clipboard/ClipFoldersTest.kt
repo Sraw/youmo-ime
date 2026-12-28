@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.data.clipboard
 
 import android.content.ClipData
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteFullException
 import android.os.Looper
 import androidx.room.Room
 import kotlinx.coroutines.job
@@ -15,14 +17,13 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.Favorited
 import org.fcitx.fcitx5.android.data.clipboard.FolderNamed.Said
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipFolderDao
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDao
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -33,6 +34,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
 import java.time.Duration
 
 /** 收藏's folders as they are kept: every act of one, and the clipboard's own that touch them. */
@@ -159,8 +162,7 @@ class ClipFoldersTest {
     fun renamedMovedDeletedAndUndoneWithWhatIsInIt() = runBlocking {
         made("一", "二", "三")
         for (text in listOf("甲", "乙")) ClipboardManager.favoriteTo(copy(text), "二")
-        ClipboardManager.moveFolder("二", -1)
-        ClipboardManager.moveFolder("二", -1)
+        val moves = listOf("二", "二", "没有").map { ClipboardManager.moveFolder(it, -1) }
         val first = folders()
         repeat(2) { ClipboardManager.moveFolder("二", 1) }
         val last = folders()
@@ -170,11 +172,13 @@ class ClipFoldersTest {
         val itself = ClipboardManager.renameFolder("第二", "第二")
         val missing = ClipboardManager.renameFolder("二", "四")
         val inIt = filed()
-        val deleted = ClipboardManager.deleteFolder("第二")!!
+        val deleted = ClipboardManager.deleteFolder("第二").second!!
         val without = folders() to filed()
         ClipboardManager.setFolder(favoriteId("甲"), "一")
-        ClipboardManager.undoDeleteFolder(deleted)
+        val undone = ClipboardManager.undoDeleteFolder(deleted)
         assertRows(
+            "moved, at the end already, no such folder" to { assertEquals(listOf(Said.Done, Said.Done, Said.Gone), moves) },
+            "undone" to { assertEquals(Said.Done, undone) },
             "no further than the ends" to { assertEquals(listOf("二", "一", "三") to listOf("一", "三", "二"), first to last) },
             "renamed" to { assertEquals("第二" to Said.Done, renamed.name to renamed.said) },
             "to another's name" to { assertEquals(Said.There, taken.said) },
@@ -185,7 +189,7 @@ class ClipFoldersTest {
             "back in its place, one moved meanwhile stays where it went" to {
                 assertEquals(listOf("一", "第二", "三") to mapOf("乙" to "第二", "甲" to "一"), runBlocking { folders() to filed() })
             },
-            "no such folder" to { assertNull(runBlocking { ClipboardManager.deleteFolder("没有") }) },
+            "no such folder" to { assertEquals(Said.Gone to null, runBlocking { ClipboardManager.deleteFolder("没有") }) },
         )
     }
 
@@ -193,10 +197,54 @@ class ClipFoldersTest {
     fun clearedTheyAllGoAndNoUndoBringsOneBack() = runBlocking {
         made("一", "二")
         ClipboardManager.favoriteTo(copy("甲"), "一")
-        val deleted = ClipboardManager.deleteFolder("二")!!
+        val deleted = ClipboardManager.deleteFolder("二").second!!
         assertTrue(ClipboardManager.nukeTable())
-        ClipboardManager.undoDeleteFolder(deleted)
+        assertEquals(Said.Gone, ClipboardManager.undoDeleteFolder(deleted))
         assertEquals(emptyList<String>() to emptyMap<String, String>(), folders() to filed())
+    }
+
+    private inline fun <reified T> kept(field: String) =
+        ClipboardManager::class.java.getDeclaredField(field).apply { isAccessible = true }.get(ClipboardManager) as T
+
+    @Test
+    fun aWriteThatFailsIsNotAFolderGone() = runBlocking {
+        made("一", "二")
+        val deleted = ClipboardManager.deleteFolder("二").second!!
+        ClipboardManager.undoDeleteFolder(deleted)
+        val store = kept<ClipboardDatabase>("clbDb").openHelper.writableDatabase
+        for (on in listOf("UPDATE", "INSERT", "DELETE")) {
+            store.execSQL("CREATE TRIGGER full_$on BEFORE $on ON ${ClipFolderDao.FOLDERS} BEGIN SELECT RAISE(ABORT, 'full'); END")
+        }
+        val failed = listOf(ClipboardManager.moveFolder("一", 1), ClipboardManager.deleteFolder("二").first)
+        store.execSQL("DROP TRIGGER full_DELETE")
+        ClipboardManager.deleteFolder("二")
+        val undone = ClipboardManager.undoDeleteFolder(deleted)
+        for (on in listOf("UPDATE", "INSERT")) store.execSQL("DROP TRIGGER full_$on")
+        assertEquals(List(3) { Said.Unwritten }, failed + undone)
+        assertEquals(listOf("一"), folders())
+    }
+
+    // the write is done by then: said to have failed, it would be tried again
+    @Test
+    fun aCountThatDoesNotReadDoesNotSayTheWriteFailed() = runBlocking {
+        val a = copy("甲")
+        val real = kept<ClipboardDao>("clbDao")
+        val field = ClipboardManager::class.java.getDeclaredField("clbDao").apply { isAccessible = true }
+        field.set(ClipboardManager, Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ClipboardDao::class.java)) { _, m, args ->
+            if (m.name == "favoriteCount") throw SQLiteFullException()
+            try {
+                m.invoke(real, *args.orEmpty())
+            } catch (e: InvocationTargetException) {
+                throw e.targetException
+            }
+        })
+        val came = try {
+            ClipboardManager.newFolder("工作").said to ClipboardManager.favoriteTo(a, "工作")
+        } finally {
+            field.set(ClipboardManager, real)
+        }
+        assertEquals(Said.Done to Favorited.Added, came)
+        assertEquals(mapOf("甲" to "工作"), filed())
     }
 
     @Test
@@ -222,6 +270,22 @@ class ClipFoldersTest {
         ClipboardManager.undoUnfavorite(moved)
         assertEquals(emptyMap<String, String>() to mapOf("甲" to "工作"), without to back)
         assertEquals(mapOf("甲" to "工作"), filed())
+    }
+
+    // its only copy moved to 最近, then the same text copied again: that one stays there, a favourite put back beside it
+    @Test
+    @Uat("TB-437")
+    fun oneCopiedAgainBeforeItsUndoIsInItsFolderAndStaysIn最近() = runBlocking {
+        made("工作")
+        ClipboardManager.favoriteTo(copy("甲"), "工作")
+        ClipboardManager.deleteAllRecent()
+        val moved = ClipboardManager.unfavorite(favoriteId("甲"))!!
+        val again = copy("甲")
+        assertEquals("moved, not marked", again, moved.id)
+        ClipboardManager.undoUnfavorite(moved)
+        assertEquals(mapOf("甲" to "工作"), filed())
+        assertEquals(listOf(again), ClipboardManager.entries(favorite = false).map { it.id })
+        assertTrue("a favourite of its own", favoriteId("甲") != again)
     }
 
     @Test
@@ -270,17 +334,20 @@ class ClipFoldersTest {
 
     @Test
     fun aFavouriteGoneIsForgottenAtTheNextStart() = runBlocking {
-        val db = build(true, File(folder.root, CLIPBOARD_DATABASE))
-        val dao: ClipFolderDao = db.clipFolderDao()
-        val shelf = ClipFolders(dao)
-        shelf.make("工作", 5)
-        val ids = listOf("甲", "乙").map { db.clipboardDao().insert(ClipboardEntry(text = it, favorite = true, timestamp = 1)).toInt() }
-        ids.forEach { shelf.put(it, "工作") }
-        db.openHelper.writableDatabase.execSQL("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE id=${ids[0]}")
-        shelf.tidy()
-        assertNull(dao.folderOf(ids[0]))
-        assertNotNull(dao.folderOf(ids[1]))
-        db.close()
+        made("工作")
+        for (text in listOf("甲", "乙")) ClipboardManager.favoriteTo(copy(text), "工作")
+        val (gone, there) = favoriteId("甲") to favoriteId("乙")
+        ClipboardManager.closeDatabase()
+        val file = appContext.getDatabasePath(CLIPBOARD_DATABASE).path
+        fun <T> opened(act: (SQLiteDatabase) -> T) = SQLiteDatabase.openDatabase(file, null, SQLiteDatabase.OPEN_READWRITE).use(act)
+        fun ids() = opened { db ->
+            db.rawQuery("SELECT id FROM ${ClipFolderDao.FILED}", null).use { c -> buildSet { while (c.moveToNext()) add(c.getInt(0)) } }
+        }
+        opened { it.execSQL("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE id=$gone") }
+        assertEquals(setOf(gone, there), ids())
+        ClipboardManager.init(appContext)
+        settle()
+        assertEquals(setOf(there), ids())
     }
 
     @Test
@@ -325,6 +392,31 @@ class ClipFoldersTest {
         assertEquals(Triple(1000, "手机的", "f998"), Triple(kept.first.size, kept.first.first(), kept.first.last()))
         assertEquals(listOf("f0"), kept.second)
         assertEquals(setOf("在", "外"), texts)
+    }
+
+    // a 0.7.1 zip takes the database's place: the phone's folders come back out of the file a backup's do
+    @Test
+    fun thePhonesOwnFoldersAreNotCutWhenItsDatabaseIsReplaced() = runBlocking {
+        val dir = folder.newFolder("databases")
+        val file = File(dir, CLIPBOARD_DATABASE)
+        build(true, file).run {
+            val shelf = ClipFolders(clipFolderDao())
+            repeat(1200) { shelf.make("手机$it", 1) }
+            shelf.put(clipboardDao().insert(ClipboardEntry(text = "甲", favorite = true, timestamp = 1)).toInt(), "手机1150")
+            close()
+        }
+        // a restore not opened yet: a backup's, and the phone's of another before it
+        keepFavoritesToMerge(dir, KeptFavorites(listOf("更早的", "备份的"), own = 1), dir)
+        keepFavoritesToMerge(dir)
+        keepFavoritesToMerge(dir, KeptFavorites(listOf("后来的")), dir)
+        appContext.deleteDatabase(file.path)
+        val db = build(true, file)
+        mergeKeptFavorites(db, dir)
+        val names = db.clipFolderDao().names()
+        val filed = db.clipFolderDao().filed().map { it.folder }
+        db.close()
+        assertEquals("the phone's all, none a backup would add over the most", List(1200) { "手机$it" } + "更早的", names)
+        assertEquals(listOf("手机1150"), filed)
     }
 
     @Test

@@ -35,6 +35,7 @@ import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.data.clipboard.ClipShelf
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.clipboard.DeletedFolder
+import org.fcitx.fcitx5.android.data.clipboard.FolderNamed
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
@@ -502,7 +503,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
 
     // the last deleted back first: each place is among those left by then
     private val deletedFolders = DeletedEntries<DeletedFolder>(
-        undoDelete = { all -> undoing { all.asReversed().forEach { ClipboardManager.undoDeleteFolder(it) } } },
+        undoDelete = { all -> undoing { all.asReversed().map { ClipboardManager.undoDeleteFolder(it) }.maxOrNull()?.let { sayFailed(it, R.string.learning_undo_gone) } } },
         purge = {},
     )
 
@@ -557,17 +558,28 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
             promptMenu.show(IconMenu(anchor, rows) { picked ->
                 when (actions[picked]) {
                     RustClipFolders.Action.Rename -> AppUtil.launchClipFolder(context, rename = name)
-                    RustClipFolders.Action.Left -> service.lifecycleScope.launch { ClipboardManager.moveFolder(name, -1) }
-                    RustClipFolders.Action.Right -> service.lifecycleScope.launch { ClipboardManager.moveFolder(name, 1) }
+                    RustClipFolders.Action.Left -> moveFolder(name, -1)
+                    RustClipFolders.Action.Right -> moveFolder(name, 1)
                     RustClipFolders.Action.Delete -> deleteFolder(name)
                 }
             })
         }
     }
 
+    private fun sayFailed(said: FolderNamed.Said, gone: Int) = when (said) {
+        FolderNamed.Said.Gone -> service.say(gone)
+        FolderNamed.Said.Unwritten -> service.say(R.string.clipboard_not_written)
+        else -> Unit
+    }
+
+    private fun moveFolder(name: String, by: Int) {
+        service.lifecycleScope.launch { sayFailed(ClipboardManager.moveFolder(name, by), R.string.clip_folder_gone) }
+    }
+
     private fun deleteFolder(name: String) {
         service.lifecycleScope.launch {
-            val deleted = ClipboardManager.deleteFolder(name) ?: return@launch service.say(R.string.clipboard_not_written)
+            val (said, deleted) = ClipboardManager.deleteFolder(name)
+            if (deleted == null) return@launch sayFailed(said, R.string.clip_folder_gone)
             service.say(context.getString(R.string.clip_folder_deleted, name), deletedFolders.deleted(listOf(deleted)).second)
         }
     }

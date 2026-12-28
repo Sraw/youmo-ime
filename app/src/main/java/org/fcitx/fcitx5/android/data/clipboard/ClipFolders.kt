@@ -10,9 +10,9 @@ import org.fcitx.fcitx5.android.engine.rs.RustClipFolders
 /** 收藏's folders in their order, and the one each favourite is in, by its id; none for one in none. */
 class ClipShelf(val folders: List<String> = emptyList(), val of: Map<Int, String> = emptyMap())
 
-/** What came of naming a folder. [kept]: of the entry to go in the new one. */
+/** What came of naming a folder; its moves, deletion and undo say the same. [kept]: of the entry to go in the new one. */
 class FolderNamed(val name: String, val said: Said, val kept: ClipboardManager.Favorited? = null) {
-    /** [Gone]: the folder to rename; [Unwritten]: the database failed. */
+    /** [Gone]: there is no such folder any more; [Unwritten]: the database failed. */
     enum class Said { Done, There, Reserved, Invalid, Gone, Unwritten }
 }
 

@@ -27,6 +27,8 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipFolderDao
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
@@ -361,8 +363,14 @@ class ClipFoldersUatTest {
         long(chip("二"))
         h.menuPick("改名")
         val errors = named(opened(), "三", "第二")
+        // the window took the keyboard's place: the panel is opened anew, at 全部
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        h.clipboard()
         waitForRow("全部", "一", "三", "第二", "链接", "＋")
+        val openedAtAll = chip("全部").isSelected
+        waitForCards(TOMORROW, LINK)
         h.tap(chip("第二"))
+        h.waitFor("第二 chosen") { h.relayout(); chip("第二").isSelected }
         waitForCards(TOMORROW, LINK)
         long(chip("第二"))
         h.menuPick("删除分类")
@@ -385,8 +393,49 @@ class ClipFoldersUatTest {
             "one between" to { assertEquals(listOf("改名", "左移", "右移", "删除分类"), menus[1]) },
             "the last goes no further right" to { assertEquals(listOf("改名", "左移", "删除分类"), menus[2]) },
             "another's name refused, the new one taken" to { assertEquals(listOf("已经有这个分类了", null), errors) },
+            "after the rename the panel opens at 全部" to { assertTrue(openedAtAll) },
             "deleted as it was shown: 全部" to { assertTrue(fellBack) },
         )
+    }
+
+    // the folder's own menu up, or its undo, as the folder goes, the clipboard is cleared or the storage is full
+    @Test
+    fun aFoldersMoveDeletionAndUndoSayWhyTheyDidNothing() {
+        h.start()
+        made("一", "二", "三")
+        h.clipboard()
+        tab(R.string.clipboard_favorites)
+        waitForRow("全部", "一", "二", "三", "＋")
+        fun pick(name: String, action: String, meanwhile: suspend () -> Unit) {
+            long(chip(name))
+            runBlocking { meanwhile() }
+            h.menuPick(action)
+        }
+        pick("二", "右移") { ClipboardManager.moveFolder("二", 1) }
+        waitForRow("全部", "一", "三", "二", "＋")
+        runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        h.idle()
+        assertNull("at the end already", h.notice())
+        pick("二", "左移") { ClipboardManager.deleteFolder("二") }
+        said("没有这个分类了")
+        waitForRow("全部", "一", "三", "＋")
+        pick("三", "删除分类") { ClipboardManager.deleteFolder("三") }
+        until("said again", { h.noticeTexts() }) { h.idle(); "没有这个分类了" in h.noticeTexts().toString() }
+        waitForRow("全部", "一", "＋")
+        made("四")
+        waitForRow("全部", "一", "四", "＋")
+        val db = ClipboardManager::class.java.getDeclaredField("clbDb").apply { isAccessible = true }.get(ClipboardManager) as ClipboardDatabase
+        val store = db.openHelper.writableDatabase
+        store.execSQL("CREATE TRIGGER full BEFORE UPDATE ON ${ClipFolderDao.FOLDERS} BEGIN SELECT RAISE(ABORT, 'full'); END")
+        pick("四", "左移") {}
+        said(s(R.string.clipboard_not_written))
+        store.execSQL("DROP TRIGGER full")
+        pick("四", "删除分类") {}
+        said("已删除分类「四」，内容还在收藏里")
+        runBlocking { ClipboardManager.nukeTable() }
+        undo()
+        said("已经撤销不了了")
+        assertEquals(emptyList<String>(), runBlocking { ClipboardManager.shelf().folders })
     }
 
     @Test
@@ -509,14 +558,18 @@ class ClipFoldersUatTest {
     @Test
     @Uat("TB-439")
     fun manyFoldersOnTheSmallestFloating() {
+        floatSmallest()
+        withMany()
+        assertManyFit("many_floating_smallest")
+    }
+
+    private fun floatSmallest() {
         prefs.setStyle(KeyboardStyle.FLOATING)
         h.start()
         val handle = KeyboardHarness.find<FloatingHandle>(h.inputView)!!.resizeButton!!
         val smaller = AccessibilityNodeInfoCompat.wrap(handle.createAccessibilityNodeInfo()).actionList.first { it.label == s(R.string.floating_keyboard_smaller) }.id
         repeat(20) { handle.performAccessibilityAction(smaller, null) }
         h.relayout()
-        withMany()
-        assertManyFit("many_floating_smallest")
     }
 
     @Test
@@ -533,6 +586,46 @@ class ClipFoldersUatTest {
         shot("menu_dark")
     }
 
+    /** An empty folder's hint, all of it in sight under the row. */
+    private fun assertEmptyFolderFits(name: String) {
+        made("工作", "家")
+        h.clipboard()
+        tab(R.string.clipboard_favorites)
+        waitForRow("全部", "工作", "家", "＋")
+        h.tap(chip("家"))
+        val hint = "这个分类里还没有收藏"
+        h.waitFor("the folder says it has nothing") { h.relayout(); hint in h.texts(h.inputView) }
+        h.capture("ClipFoldersUatTest/$name")
+        val words = KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().first { h.shown(it) && it.text.toString() == hint }
+        val box = h.box(words)
+        val room = h.box(filter().parent as View)
+        assertTrue("$name: $box in $room", box.top >= h.box(chip("家")).bottom - 1 && box.bottom <= room.bottom && box.left >= room.left && box.right <= room.right)
+        assertTrue("$name: all its lines", words.layout.height <= words.height)
+    }
+
+    @Test
+    @Uat("TB-439")
+    @Config(qualifiers = "zh-rCN-w851dp-h393dp-land-440dpi")
+    fun anEmptyFolderOnItsSide() {
+        h.start()
+        assertEmptyFolderFits("folder_empty_landscape")
+    }
+
+    @Test
+    @Uat("TB-439")
+    fun anEmptyFolderOnTheSmallestFloating() {
+        floatSmallest()
+        assertEmptyFolderFits("folder_empty_floating_smallest")
+    }
+
+    @Test
+    @Uat("TB-439")
+    @Config(qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi", fontScale = 2f)
+    fun anEmptyFolderInTheLargestFont() {
+        h.start()
+        assertEmptyFolderFits("folder_empty_large_font")
+    }
+
     // 收藏 told again as something is copied: the row does not jump back to the chosen one under a finger scrolling it
     @Test
     fun theRowStaysWhereItIsScrolledAsThePageIsReadAgain() {
@@ -540,10 +633,11 @@ class ClipFoldersUatTest {
         val scroll = KeyboardHarness.all(filter()).filterIsInstance<HorizontalScrollView>().first()
         scroll.scrollTo(500, 0)
         val held = chip("分类0")
+        val drawn = held.background
         made("又一个")
         h.waitFor("one more") { h.relayout(); row().size == many.size + 5 }
         assertEquals(500, scroll.scrollX)
-        assertTrue("the same button", held === chip("分类0"))
+        assertTrue("the same button, not drawn anew", held === chip("分类0") && drawn === held.background)
     }
 
     @Test
@@ -558,6 +652,19 @@ class ClipFoldersUatTest {
             assertTrue(page.get().isFinishing)
         }
         assertNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+    }
+
+    @Test
+    fun aRefusalAfterTheWindowClosedIsAToast() {
+        h.start()
+        made("工作")
+        Robolectric.buildActivity(ClipFolderActivity::class.java, Intent()).use { page ->
+            page.setup().get().findViewById<EditText>(R.id.clip_folder_name).setText("工作")
+            page.get().findViewById<View>(R.id.clip_folder_ok).performClick()
+            page.pause().stop()
+            assertTrue(page.get().isFinishing)
+            until("the refusal said") { h.idle(); ShadowToast.getTextOfLatestToast() == "已经有这个分类了" }
+        }
     }
 
     /** What a test's last tap set writing holds the clipboard's lock till the main thread takes it on: the end once blocked that thread for good. */

@@ -78,7 +78,11 @@ class ClipFolderActivity : ComponentActivity() {
                 FolderNamed.Said.Gone -> getString(R.string.clip_folder_gone)
                 FolderNamed.Said.Unwritten -> getString(R.string.clipboard_not_written)
             }
-            if (wrong != null) return@launchOutlivingPage binding.clipFolderName.setError(wrong)
+            if (wrong != null) {
+                // closed meanwhile, its box is seen by nobody
+                if (isFinishing || isDestroyed) appContext.toast(wrong) else binding.clipFolderName.error = wrong
+                return@launchOutlivingPage
+            }
             named.kept?.let { appContext.toast(saidOf(it, named.name)) }
             finish()
         }

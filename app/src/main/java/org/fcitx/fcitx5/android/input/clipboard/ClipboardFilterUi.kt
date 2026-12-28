@@ -66,6 +66,8 @@ class ClipboardFilterUi(
 
     private var chosen: Chip? = null
 
+    private var told: Pair<List<Chip>, ClipFilter>? = null
+
     init {
         isVisible = false
         val font = add.paint.fontMetricsInt
@@ -125,11 +127,14 @@ class ClipboardFilterUi(
             acts?.folderMenu(it, name)
             true
         }
+        draw(view, chosen = false)
         return view
     }
 
     /** [now]: the buttons there are; with none there is no row. */
     fun show(now: List<Chip>, filter: ClipFilter) {
+        if (told == now to filter) return
+        told = now to filter
         isVisible = now.isNotEmpty()
         val scrolled = now.filter { it.what != Button.New }
         add.isVisible = scrolled.size < now.size
@@ -143,7 +148,7 @@ class ClipboardFilterUi(
             }
         }
         val on = scrolled.firstOrNull { it.folder == filter.folder && it.kind == filter.kind }
-        for ((chip, view) in chips) draw(view, chip == on)
+        for ((chip, view) in chips) if (view.isSelected != (chip == on)) draw(view, chip == on)
         // not as the user scrolls the row about while the page is read again
         val moved = on != chosen || scrolled.indexOf(on) != shown.indexOf(on)
         shown = scrolled
