@@ -588,6 +588,7 @@ final class ClipboardPanel: UIView {
         layout.start = start
         let v = UICollectionView(frame: bounds, collectionViewLayout: layout)
         v.backgroundColor = .clear
+        v.plainInKeyboard()
         v.register(ClipCell.self, forCellWithReuseIdentifier: "clip")
         v.dataSource = self
         v.delegate = self
@@ -627,7 +628,7 @@ final class ClipboardPanel: UIView {
     /// 「全部 工作 号码 链接 地址 ＋」 over the cards, those there are of; a finger a little below it means it still.
     private func showFilter(_ chips: [ClipChip], _ reveals: Bool) {
         guard !chips.isEmpty else { return }
-        let row = UIStackView(), scroll = UIScrollView()
+        let row = UIStackView(), scroll = ButtonScroll()
         var end = trailingAnchor, shown: UIView?
         for c in chips {
             switch c.what {
@@ -654,7 +655,7 @@ final class ClipboardPanel: UIView {
                 row.addArrangedSubview(b)
             }
         }
-        scroll.showsHorizontalScrollIndicator = false
+        scroll.plainInKeyboard()
         scroll.accessibilityIdentifier = "clip-kinds"
         scroll.addSubview(row)
         addSubview(scroll)
@@ -831,7 +832,8 @@ final class ClipboardPanel: UIView {
             b.heightAnchor.constraint(equalToConstant: 38).isActive = true
             all.addArrangedSubview(b)
         }
-        let box = UIScrollView()
+        let box = ButtonScroll()
+        box.plainInKeyboard()
         box.backgroundColor = color("popupBackground", .systemBackground)
         box.layer.cornerRadius = 10
         box.addSubview(all)

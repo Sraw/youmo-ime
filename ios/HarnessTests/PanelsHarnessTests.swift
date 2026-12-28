@@ -287,6 +287,10 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertTrue(cell("clip-no-favorites").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(row, ["全部", "＋"])
         XCTAssertTrue(app.buttons["clip-kind-0"].isSelected)
+        if #available(iOS 26, *) {
+            let of = try XCTUnwrap(sequence(first: view("clip-kind-0"), next: { $0?.superview }).lazy.compactMap { $0 as? UIScrollView }.first)
+            XCTAssertTrue(of.topEdgeEffect.isHidden && of.leftEdgeEffect.isHidden, "全部 blurred at its edge")
+        }
         func places() -> [CGRect] { ["clip-kind-0", "clip-folder-new"].map { app.buttons[$0].frame } }
         let first = places()
         app.buttons["clip-folder-new"].tap()
