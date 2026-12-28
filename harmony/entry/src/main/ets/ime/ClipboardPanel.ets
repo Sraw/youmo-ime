@@ -977,6 +977,7 @@ export struct ClipboardPanel {
   private readonly flow: Scroller = new Scroller();
   private readonly bare: Scroller = new Scroller();
   private readonly along: Scroller = new Scroller();
+  private readonly menuAt: Scroller = new Scroller();
   // where each button of the filter's row is along it, and its width
   private readonly chipAt: Map<string, number[]> = new Map();
   private rowWidth: number = 0;
@@ -1158,7 +1159,6 @@ export struct ClipboardPanel {
         this.tapped(c);
       }
     }))
-    .translate({ y: this.stays() ? 0 : -Math.max(0, this.scrolled) })
   }
 
   private tapped(c: ClipChip): void {
@@ -1206,6 +1206,7 @@ export struct ClipboardPanel {
     .onAreaChange((_old: Area, now: Area) => {
       this.rowWidth = now.width as number;
     })
+    .translate({ y: this.rowUp() })
     .id('clip-kinds')
     ForEach(this.s.chips().filter((c: ClipChip) => c.what === 'New'), (c: ClipChip) => {
       Row() {
@@ -1213,6 +1214,7 @@ export struct ClipboardPanel {
       }
       .width(PLUS_WIDTH)
       .position({ top: 0, right: 0 })
+      .translate({ y: this.rowUp() })
       .id('clip-folder-new')
     }, (c: ClipChip) => c.what)
   }
@@ -1224,6 +1226,11 @@ export struct ClipboardPanel {
   // in a panel too low for the row and a card it goes up with them
   private stays(): boolean {
     return this.row(this.panelHeight - (this.kindsHeight - this.row(0).height)).stays;
+  }
+
+  // the row's whole box moves: left behind, it would take the touches of the cards under it
+  private rowUp(): number {
+    return this.stays() ? 0 : -Math.max(0, this.scrolled);
   }
 
   private rowRoom(): number {
@@ -1300,7 +1307,7 @@ export struct ClipboardPanel {
   @Builder
   lines() {
     Column() {
-      Scroll() {
+      Scroll(this.menuAt) {
         Column() {
           ForEach(this.s.menuLines(), (l: MenuLine, i: number) => {
             Row() {
@@ -1324,6 +1331,8 @@ export struct ClipboardPanel {
             .onClick(l.run)
             .onAppear(() => {
               if (i === 0 && this.s.into !== undefined) {
+                // not where the first menu was scrolled to
+                this.menuAt.scrollEdge(Edge.Top);
                 TouchGuide.goOnFrom(l.id);
               }
             })
@@ -1620,6 +1629,8 @@ export struct ClipboardPanel {
       }
       .width('100%')
       .height('100%')
+      // the row gone up with the cards is not over the title
+      .clip(true)
       .accessibilityLevel(this.s.menuOpen() || this.s.asking ? 'no-hide-descendants' : 'auto')
       if (this.s.menuOpen() || this.s.asking) {
         Column() {
