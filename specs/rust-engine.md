@@ -810,7 +810,12 @@ function itself 7–300 ns.
   `clipboard_kinds`, told anew each time the panel opens and kept nowhere. What is in
   doubt is told: one missed has to be hunted for, one too many is passed over. Its sets of made-up examples
   (`board/tests/data/clipboard_kinds*.tsv`) hold how many are found, a rule being worked on against the first alone, and
-  `lib/ime-eval/data`'s ordinary text holds that under 5% of it is of any kind.
+  `lib/ime-eval/data`'s ordinary text holds that under 5% of it is of any kind. The user's own folders of 收藏 are names
+  alone, in the order shown (`folders` in `clips.json` and `favorites.json`, `folder` in each clip of one): the rules in
+  `board`'s `clip_folders`, a name's in `host`'s `quickphrase_book::files::clip_folder`. Both files stay `v` 1: 0.8.0 passes
+  over the fields and, writing `clips.json`, drops them with no clip lost, while of a `v` 2 it would read nothing. A name a
+  backup may not have is no folder: no favourite is lost for it. A deleted folder's undo (`ClipFolderUndo`) names the clearing
+  it is of, so none brings a name back after one.
 - The backup in all three bindings is one source, `backup/door/`: `door.rs` (the types and `Door`, conversions only)
   compiled into each, `uniffi.rs` (`Backups` for Kotlin and Swift) into `ffi` and `ffi-ios`; `ffi-ohos/src/backups.rs` is
   ArkTS's. Each runs the same turn (a restore killed before the platform's steps, done at the next start, written

@@ -382,20 +382,27 @@ pub struct Favorite {
     pub time: i64,
     /// marked so by the app it was copied in: in no backup
     pub sensitive: bool,
+    /// the user's own folder it is in, "" for none
+    pub folder: String,
 }
 
-/// The favorites.json of those not sensitive, each text once, the latest first; how many it has, and of how many: past
-/// what a reader takes the oldest are left out.
-pub(crate) fn favorites_json(mut all: Vec<Favorite>) -> (String, u64, u64) {
+/// The favorites.json of the user's `folders` and of those not sensitive, each text once, the latest first; how many it has,
+/// and of how many: past what a reader takes the oldest are left out. `v` stays 1 with folders: 0.8.0 passes over them.
+pub(crate) fn favorites_json(folders: &[String], mut all: Vec<Favorite>) -> (String, u64, u64) {
     let hidden: HashSet<String> = all.iter().filter(|f| f.sensitive).map(|f| f.text.clone()).collect();
     all.retain(|f| !hidden.contains(&f.text));
     all.sort_by(|a, b| (b.time, &a.text).cmp(&(a.time, &b.text)));
     let mut seen = HashSet::new();
     all.retain(|f| seen.insert(f.text.clone()));
+    let folders = if folders.is_empty() { String::new() } else { format!("\"folders\":{},", json!(folders)) };
     let mut items: Vec<String> = Vec::new();
-    let mut bytes = 64;
+    let mut bytes = 64 + folders.len() as u64;
     for f in &all {
-        let item = json!({"text": f.text, "time": f.time}).to_string();
+        let mut item = json!({"text": f.text, "time": f.time});
+        if !f.folder.is_empty() {
+            item["folder"] = json!(f.folder);
+        }
+        let item = item.to_string();
         bytes += item.len() as u64 + 1;
         if bytes > SMALL_BYTES || items.len() as u64 + 1 == ENTRIES {
             break;
@@ -403,7 +410,7 @@ pub(crate) fn favorites_json(mut all: Vec<Favorite>) -> (String, u64, u64) {
         items.push(item);
     }
     let n = items.len() as u64;
-    (format!("{{\"v\":{DATA_V},\"items\":[{}]}}\n", items.join(",")), n, all.len() as u64)
+    (format!("{{\"v\":{DATA_V},{folders}\"items\":[{}]}}\n", items.join(",")), n, all.len() as u64)
 }
 
 /// How many a favorites.json has.

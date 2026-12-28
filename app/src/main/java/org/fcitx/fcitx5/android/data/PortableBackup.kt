@@ -57,7 +57,7 @@ internal object PortableBackup {
                 UserDataManager.phoneCaps(dirs),
                 BackupOwn(
                     own.versionCodeCompat, own.packageName, created, carried.settingsJson, carried.inputMethodsJson,
-                    favorites.map { BackupFavorite(PhoneSettings.whole(it.text), it.timestamp, it.sensitive) },
+                    favorites.map { BackupFavorite(PhoneSettings.whole(it.text), it.timestamp, it.sensitive, "") }, emptyList(),
                     packs, androids(picked(dirs, learning != null)),
                 ),
                 learning, out.path,

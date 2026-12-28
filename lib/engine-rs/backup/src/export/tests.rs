@@ -82,7 +82,7 @@ fn chosen() -> Value {
 }
 
 fn favorite(text: &str, time: i64, sensitive: bool) -> Favorite {
-    Favorite { text: text.into(), time, sensitive }
+    Favorite { text: text.into(), time, sensitive, folder: String::new() }
 }
 
 fn exported(ph: &Phone, own: Own) -> (Vec<u8>, Summary) {
@@ -760,4 +760,45 @@ fn learning_past_what_a_reader_takes_is_left_out_and_the_rest_backed_up() {
     assert!(!files.contains_key("words/learning.fxlb"));
     assert_eq!(files["words/words.en.blocked"], b"teh\n");
     assert_eq!(values(&zip)["dark_mode_theme"], "user:night");
+}
+
+// @Uat("PR-150")
+#[test]
+fn favorites_go_with_their_folders_which_080_passes_over() {
+    let ph = empty();
+    let of = |text: &str, time, folder: &str| Favorite { folder: folder.into(), ..favorite(text, time, text == "暗") };
+    let own = |favorites, folders: &[&str]| Own {
+        favorites,
+        clip_folders: folders.iter().map(|f| f.to_string()).collect(),
+        ..own(json!({}))
+    };
+    let kept = vec![of("a", 1, "工作"), of("b", 2, ""), of("暗", 3, "家")];
+    let (zip, s) = exported(&ph, own(kept, &["工作", "家"]));
+    let file = opened(&zip).1.remove("clipboard/favorites.json").unwrap();
+    let got: Value = serde_json::from_slice(&file).unwrap();
+    let items = json!([{"text": "b", "time": 2}, {"text": "a", "time": 1, "folder": "工作"}]);
+    assert_eq!(got, json!({"v": 1, "folders": ["工作", "家"], "items": items}));
+    assert_eq!(s.items[&ItemKind::Favorites], 2);
+    // as 0.8.0 reads it
+    #[derive(serde::Deserialize)]
+    struct Item {
+        text: String,
+        time: i64,
+    }
+    #[derive(serde::Deserialize)]
+    struct Restored {
+        v: u32,
+        items: Vec<Item>,
+    }
+    let Restored { v, items } = serde_json::from_slice(&file).unwrap();
+    let items: Vec<_> = items.iter().map(|i| (i.text.as_str(), i.time)).collect();
+    assert_eq!((v, items), (1, vec![("b", 2), ("a", 1)]));
+
+    // of folders alone; this phone takes the file as any other of them
+    let (zip, s) = exported(&ph, own(vec![], &["空"]));
+    let got: Value = serde_json::from_slice(&opened(&zip).1["clipboard/favorites.json"]).unwrap();
+    assert_eq!(got, json!({"v": 1, "folders": ["空"], "items": []}));
+    assert!(s.items[&ItemKind::Favorites] == 0 && s.lacks.is_empty());
+    let (_, skipped) = restored(&ph, &zip);
+    assert!(skipped.is_empty(), "{skipped:?}");
 }

@@ -160,7 +160,7 @@ struct ClipboardView: View {
             }
         }
         .contextMenu {
-            ForEach(clipActions(favorites: favorites, card: c, first: i == 0).filter { $0 != "Split" }, id: \.self) { a in
+            ForEach(clipActions(favorites: favorites, card: c, first: i == 0).filter { $0 != "Split" && ClipWords.lines[$0] != nil }, id: \.self) { a in
                 Button(ClipWords.lines[a] ?? "") { act(a, c.id) }.accessibilityIdentifier("clipAct-\(a)")
             }
         }

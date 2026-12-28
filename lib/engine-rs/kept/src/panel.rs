@@ -9,6 +9,7 @@ use std::io;
 use std::ops::Range;
 use std::sync::Arc;
 use youmo_board::candidate_menu::{self, Act, Line, Phrase};
+use youmo_board::clip_folders::{self, Chip, Target};
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
 use youmo_board::clipboard_pages::{self as pages, ClipboardAction, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
@@ -173,6 +174,8 @@ pub struct Hit {
     pub at: Range<usize>,
     /// The id of its text's favourite, which 取消收藏 is for: one of 最近 may be gone by then.
     pub favorite: Option<i64>,
+    /// Its favourite's, "" for none.
+    pub folder: String,
     /// Its card's menu, on the page it is of.
     pub actions: Vec<ClipboardAction>,
 }
@@ -181,6 +184,7 @@ struct Among {
     id: i64,
     text: Vec<u16>,
     favorite: Option<i64>,
+    folder: String,
     // the page it is of, and whether it is its favourites' first
     page: ClipboardPage,
     sensitive: bool,
@@ -202,15 +206,19 @@ impl ClipSearch {
     pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool, mask: bool) -> io::Result<()> {
         let (recent, kept) = clips.pages()?;
         let found = pages::searched(page(favorites), listening, &recent, &kept, |c| mask && c.sensitive, |c| &c.text);
-        let starred: HashMap<(&str, bool), i64> = kept.iter().map(|k| ((k.text.as_str(), k.sensitive), k.id)).collect();
+        let starred: HashMap<(&str, bool), &Clip> = kept.iter().map(|k| ((k.text.as_str(), k.sensitive), k)).collect();
         let first = kept.first().map(|k| k.id);
-        let among = |c: &Clip| Among {
-            id: c.id,
-            text: c.text.encode_utf16().collect(),
-            favorite: starred.get(&(c.text.as_str(), c.sensitive)).copied(),
-            page: page(c.favorite),
-            sensitive: c.sensitive,
-            first: first == Some(c.id),
+        let among = |c: &Clip| {
+            let favorite = starred.get(&(c.text.as_str(), c.sensitive));
+            Among {
+                id: c.id,
+                text: c.text.encode_utf16().collect(),
+                favorite: favorite.map(|f| f.id),
+                folder: favorite.map(|f| f.folder.clone()).unwrap_or_default(),
+                page: page(c.favorite),
+                sensitive: c.sensitive,
+                first: first == Some(c.id),
+            }
         };
         self.among = found.into_iter().map(among).collect();
         Ok(())
@@ -222,7 +230,7 @@ impl ClipSearch {
             let a = &self.among[i];
             let (shown, at) = search::excerpt(&a.text, &at, before, chars);
             let actions = pages::actions(a.page, a.sensitive, false, a.first, a.favorite.is_some());
-            Hit { id: a.id, shown, at, favorite: a.favorite, actions }
+            Hit { id: a.id, shown, at, favorite: a.favorite, folder: a.folder.clone(), actions }
         };
         hits.into_iter().map(hit).collect()
     }
@@ -230,6 +238,74 @@ impl ClipSearch {
 
 pub fn page(favorites: bool) -> ClipboardPage {
     if favorites { ClipboardPage::Favorites } else { ClipboardPage::Recent }
+}
+
+object! {
+    /// A button of the filter's row. `what`: `All`, `Folder` (its name in `folder`), `Kind` (its bit in `kind`) or `New`.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct ClipChip {
+        pub what: String,
+        pub folder: String,
+        pub kind: u32,
+    }
+}
+
+object! {
+    /// What the filter shows: a folder, a kind by its bit, or with neither all.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct ClipChosen {
+        pub folder: String,
+        pub kind: u32,
+    }
+}
+
+object! {
+    /// A line of 收藏到… or 移到分类. `what`: `Out` (未分类), `Folder` (its name in `folder`) or `New`.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct ClipTarget {
+        pub what: String,
+        pub folder: String,
+        /// Ticked: where the favourite is.
+        pub on: bool,
+    }
+}
+
+/// [clip_folders::chips].
+pub fn clip_chips(favorites: bool, folders: &[String], offered: u32) -> Vec<ClipChip> {
+    let of = |chip| {
+        let (what, folder, kind) = match chip {
+            Chip::All => ("All", String::new(), 0),
+            Chip::Folder(name) => ("Folder", name, 0),
+            Chip::Kind(bit) => ("Kind", String::new(), bit),
+            Chip::New => ("New", String::new(), 0),
+        };
+        ClipChip { what: what.into(), folder, kind: kind.into() }
+    };
+    clip_folders::chips(page(favorites), folders, offered as u8).into_iter().map(of).collect()
+}
+
+/// [clip_folders::kept].
+pub fn clip_chosen_kept(chosen: &ClipChosen, folders: &[String], offered: u32) -> ClipChosen {
+    let (folder, kind) = clip_folders::kept(&chosen.folder, chosen.kind as u8, folders, offered as u8);
+    ClipChosen { folder: folder.into(), kind: kind.into() }
+}
+
+/// [clip_folders::targets].
+pub fn clip_targets(folders: &[String], now: Option<&str>) -> Vec<ClipTarget> {
+    let of = |(target, on)| {
+        let (what, folder) = match target {
+            Target::Out => ("Out", String::new()),
+            Target::Folder(name) => ("Folder", name),
+            Target::New => ("New", String::new()),
+        };
+        ClipTarget { what: what.into(), folder, on }
+    };
+    clip_folders::targets(folders, now).into_iter().map(of).collect()
+}
+
+/// A folder's long-press menu: `Rename`, `Left`, `Right`, `Delete`.
+pub fn clip_folder_menu(folders: &[String], name: &str) -> Vec<String> {
+    clip_folders::folder_menu(folders, name).into_iter().map(|a| format!("{a:?}")).collect()
 }
 
 #[cfg(test)]
@@ -332,13 +408,13 @@ mod tests {
             clips.add(t.into(), i as i64, UNLIMITED).unwrap();
         }
         let there = clips.list(false).unwrap()[1].id;
-        clips.favorite(there, 1).unwrap();
+        clips.new_folder("工作", Some(there), 1).unwrap();
         let mut s = ClipSearch::of(None);
         s.begin(&clips, false, true, true).unwrap();
         let hits = s.find("hel", 8, 40);
         assert_eq!(
-            hits.iter().map(|h| (h.at.clone(), h.favorite.is_some())).collect::<Vec<_>>(),
-            [(4..7, false), (0..3, true)]
+            hits.iter().map(|h| (h.at.clone(), h.favorite.is_some(), h.folder.as_str())).collect::<Vec<_>>(),
+            [(4..7, false, ""), (0..3, true, "工作")]
         );
         s.begin(&clips, false, false, true).unwrap();
         assert_eq!(s.find("hel", 8, 40).len(), 1);

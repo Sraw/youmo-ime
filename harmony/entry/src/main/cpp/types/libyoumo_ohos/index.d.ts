@@ -2069,6 +2069,8 @@ export interface BackupFavorite {
   time: number;
   /** not written */
   sensitive: boolean;
+  /** the user's own folder it is in, '' for none */
+  folder: string;
 }
 
 /** A theme made in Android's App, written as a pack; or a file or an empty directory by its name under `android/`. */
@@ -2088,6 +2090,8 @@ export interface BackupOwn {
   settingsJson: string;
   inputMethodsJson: string;
   favorites: BackupFavorite[];
+  /** the user's own folders of them, in their order */
+  clipFolders: string[];
   customThemes: BackupNamedPath[];
   android: BackupNamedPath[];
 }
@@ -2469,6 +2473,8 @@ export interface Clip {
   time: number;
   /** Never here: HarmonyOS marks no copy so. */
   sensitive: boolean;
+  /** A favourite's, '' for none. */
+  folder: string;
 }
 
 /** What an undo puts back. */
@@ -2490,6 +2496,28 @@ export interface ClipCard {
   time: number;
   sensitive: boolean;
   masked: boolean;
+  /** A favourite's, '' for none. */
+  folder: string;
+}
+
+/** A page and 收藏's folders, of one read. */
+export interface ClipPage {
+  cards: ClipCard[];
+  folders: string[];
+}
+
+/** said: what came of it; name: the folder's as it is kept, no spaces around it. */
+export interface ClipFolderSaid {
+  said: string;
+  name: string;
+}
+
+/** What the undo of a folder's deletion puts back. */
+export interface ClipFolderUndo {
+  name: string;
+  at: number;
+  ids: number[];
+  cleared: number;
 }
 
 /** `kinds`: a clip's by the filter's bits (1 号码, 2 链接, 4 地址), as `ids` go; `offered`: all there are. */
@@ -2505,6 +2533,9 @@ export class Clips {
   /** For a backup: 收藏 alone, nothing of 最近. */
   favorites(): BackupFavorite[];
   list(favorites: boolean): ClipCard[];
+  /** list and 收藏's folders, of one read. */
+  page(favorites: boolean): ClipPage;
+  folders(): string[];
   /** The kinds of a page's clips, told on libuv's thread. */
   kindsLater(favorites: boolean): Promise<ClipKinds>;
   get(id: number): Clip | null;
@@ -2513,6 +2544,20 @@ export class Clips {
   trim(limit: number): number;
   /** 'added', 'already' or 'gone'. */
   favorite(id: number, now: number): string;
+  /** Into a folder: 'added', 'moved' (a favourite already, there now), 'already' or 'gone'. */
+  favoriteTo(id: number, folder: string, now: number): string;
+  /** A favourite into a folder, '' for none: 'moved', 'out', 'already' or 'gone'. */
+  setFolder(id: number, folder: string): string;
+  /** keep: the clip put into it, said being favoriteTo's then, else 'made'; 'there', 'reserved' or 'invalid': none made. */
+  newFolder(name: string, keep: number | null, now: number): ClipFolderSaid;
+  /** 'renamed', 'there', 'reserved', 'invalid' or 'gone'. */
+  renameFolder(old: string, name: string): ClipFolderSaid;
+  /** by places right, left below 0; false where it stays. */
+  moveFolder(name: string, by: number): boolean;
+  /** Its favourites stay, in none. */
+  deleteFolder(name: string): ClipFolderUndo | null;
+  /** Those put into another folder meanwhile stay there. */
+  undoFolder(undo: ClipFolderUndo): void;
   unfavorite(id: number, now: number, keeps: boolean): UnfavoredClip | null;
   moveFirst(id: number, now: number): void;
   used(ids: number[], now: number): void;
@@ -2552,6 +2597,8 @@ export interface ClipHit {
   end: number;
   /** The id of its text's favourite. */
   favorite?: number | null;
+  /** The folder its favourite is in, '' for none. */
+  folder: string;
   /** Its long-press menu, as clipActions gives a card's. */
   actions: string[];
 }
@@ -2579,6 +2626,31 @@ export function clipActions(favorites: boolean, first: boolean): string[];
 export function clipOpensFavorites(remembered: string, copiesAtLeave: number, copies: number, listening: boolean): boolean;
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
+/** A button of the filter's row. what: 'All', 'Folder' (its name in folder), 'Kind' (its bit in kind) or 'New'. */
+export interface ClipChip {
+  what: string;
+  folder: string;
+  kind: number;
+}
+/** The filter's row, the user's folders of 收藏 in it; none of it where there is nothing to choose. */
+export function clipChips(favorites: boolean, folders: string[], offered: number): ClipChip[];
+/** What the filter shows: a folder, a kind by its bit, or with neither all. */
+export interface ClipChosen {
+  folder: string;
+  kind: number;
+}
+/** What is still chosen once 收藏 is read again: a folder while it is there, a kind while any is of it. */
+export function clipChosenKept(chosen: ClipChosen, folders: string[], offered: number): ClipChosen;
+/** A line of the second menu. what: 'Out' (未分类), 'Folder' (its name in folder) or 'New'; on: ticked. */
+export interface ClipTarget {
+  what: string;
+  folder: string;
+  on: boolean;
+}
+/** now: 移到分类's, the folder the favourite is in ('' for none); null for 收藏到…. */
+export function clipTargets(folders: string[], now: string | null): ClipTarget[];
+/** A folder's long-press menu: 'Rename', 'Left', 'Right', 'Delete'. */
+export function clipFolderMenu(folders: string[], name: string): string[];
 /** The kind still chosen (0 全部) once a page's clips hold the kinds `offered`. */
 export function clipKindKept(chosen: number, offered: number): number;
 /** The filter's row in a panel `height` vp high; `reach`: how far below it a finger still means it. */

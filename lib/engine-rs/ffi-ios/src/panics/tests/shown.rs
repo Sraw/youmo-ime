@@ -69,7 +69,7 @@ fn of_the_panels(home: &str) -> Vec<Door> {
     let book = EmojiBook::new(String::new());
     let query = EmojiQuery::new();
     let fold = BarFold::new();
-    let card = ClipCard { id: 1, shown: text("•"), time: 1, sensitive: true, masked: true };
+    let card = ClipCard { id: 1, shown: text("•"), time: 1, sensitive: true, masked: true, folder: text("") };
     vec![
         ("ClipPieces::new", Box::new(|| assert!(ClipPieces::new(text("好"), 9, None).texts().is_empty()))),
         ("ClipPieces::texts", on(&pieces, |p| assert!(p.texts().is_empty()))),

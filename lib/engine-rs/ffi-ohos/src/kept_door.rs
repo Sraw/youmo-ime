@@ -13,9 +13,11 @@ use std::sync::{Arc, PoisonError, RwLock};
 use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages as pages;
 use youmo_host::quickphrase_book::files;
-use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
+use youmo_kept::clips::{
+    self, Clip, ClipCard, ClipFolderSaid, ClipFolderUndo, ClipKinds, ClipPage, ClipUndo, UnfavoredClip,
+};
 use youmo_kept::lists::Lists;
-use youmo_kept::panel::{self, GivenPhrases, PhraseMenu, page};
+use youmo_kept::panel::{self, ClipChip, ClipChosen, ClipTarget, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
 use youmo_typist::typist::UserList;
 
@@ -242,6 +244,8 @@ pub struct ClipHit {
     pub end: u32,
     /// The id of its text's favourite.
     pub favorite: Option<i64>,
+    /// The folder its favourite is in, "" for none.
+    pub folder: String,
     /// Its long-press menu, as clip_actions gives a card's.
     pub actions: Vec<String>,
 }
@@ -270,6 +274,7 @@ fn found(search: &Shared, typed: &str, before: u32, chars: u32) -> Vec<ClipHit> 
         start: h.at.start as u32,
         end: h.at.end as u32,
         favorite: h.favorite,
+        folder: h.folder,
         actions: names(h.actions),
     };
     let search = search.read().unwrap_or_else(PoisonError::into_inner);
@@ -342,6 +347,30 @@ pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String 
 #[napi(catch_unwind)]
 pub fn clip_opens_favorites(remembered: String, copies_at_leave: i64, copies: i64, listening: bool) -> bool {
     pages::opening(page(remembered == "Favorites"), copies_at_leave, copies, listening, None) == page(true)
+}
+
+/// The filter's row, the user's folders of 收藏 in it; none of it where there is nothing to choose.
+#[napi(catch_unwind)]
+pub fn clip_chips(favorites: bool, folders: Vec<String>, offered: u32) -> Vec<ClipChip> {
+    panel::clip_chips(favorites, &folders, offered)
+}
+
+/// What is still chosen once 收藏 is read again: a folder while it is there, a kind while any is of it.
+#[napi(catch_unwind)]
+pub fn clip_chosen_kept(chosen: ClipChosen, folders: Vec<String>, offered: u32) -> ClipChosen {
+    panel::clip_chosen_kept(&chosen, &folders, offered)
+}
+
+/// The second menu's lines; `now`: 移到分类's, the folder the favourite is in ("" for none), none for 收藏到….
+#[napi(catch_unwind)]
+pub fn clip_targets(folders: Vec<String>, now: Option<String>) -> Vec<ClipTarget> {
+    panel::clip_targets(&folders, now.as_deref())
+}
+
+/// A folder's long-press menu: `Rename`, `Left`, `Right`, `Delete`.
+#[napi(catch_unwind)]
+pub fn clip_folder_menu(folders: Vec<String>, name: String) -> Vec<String> {
+    panel::clip_folder_menu(&folders, &name)
 }
 
 /// The kind still chosen (a bit, 0 for 全部) once a page's clips hold the kinds `offered`.
@@ -426,7 +455,7 @@ impl Clips {
     /// For a backup: 收藏 alone, nothing of 最近.
     #[napi(catch_unwind)]
     pub fn favorites(&self) -> Result<Vec<BackupFavorite>> {
-        let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: c.sensitive };
+        let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: c.sensitive, folder: c.folder };
         told(self.0.list(true)).map(|all| all.into_iter().map(of).collect())
     }
 
@@ -439,6 +468,17 @@ impl Clips {
     #[napi(catch_unwind)]
     pub fn list(&self, favorites: bool) -> Result<Vec<ClipCard>> {
         told(self.0.cards(favorites, true))
+    }
+
+    /// [list](Self::list) and 收藏's folders, of one read.
+    #[napi(catch_unwind)]
+    pub fn page(&self, favorites: bool) -> Result<ClipPage> {
+        told(self.0.page(favorites, true))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn folders(&self) -> Result<Vec<String>> {
+        told(self.0.folders())
     }
 
     #[napi(catch_unwind)]
@@ -462,6 +502,47 @@ impl Clips {
     #[napi(catch_unwind)]
     pub fn favorite(&self, id: i64, now: i64) -> Result<String> {
         told(self.0.favorite(id, now)).map(Into::into)
+    }
+
+    /// Into a folder: `added`, `moved` (a favourite already, there now), `already` or `gone`.
+    #[napi(catch_unwind)]
+    pub fn favorite_to(&self, id: i64, folder: String, now: i64) -> Result<String> {
+        told(self.0.favorite_to(id, &folder, now)).map(Into::into)
+    }
+
+    /// A favourite into a folder, "" for none: `moved`, `out`, `already` or `gone`.
+    #[napi(catch_unwind)]
+    pub fn set_folder(&self, id: i64, folder: String) -> Result<String> {
+        told(self.0.set_folder(id, &folder)).map(Into::into)
+    }
+
+    /// `keep`: the clip put into it, `said` being favorite_to's then, else `made`; `there`, `reserved` or `invalid`: none made.
+    #[napi(catch_unwind)]
+    pub fn new_folder(&self, name: String, keep: Option<i64>, now: i64) -> Result<ClipFolderSaid> {
+        told(self.0.new_folder(&name, keep, now))
+    }
+
+    /// `renamed`, `there`, `reserved`, `invalid` or `gone`.
+    #[napi(catch_unwind)]
+    pub fn rename_folder(&self, old: String, name: String) -> Result<ClipFolderSaid> {
+        told(self.0.rename_folder(&old, &name))
+    }
+
+    /// `by` places right, left below 0; false where it stays.
+    #[napi(catch_unwind)]
+    pub fn move_folder(&self, name: String, by: i32) -> Result<bool> {
+        told(self.0.move_folder(&name, by))
+    }
+
+    /// Its favourites stay, in none.
+    #[napi(catch_unwind)]
+    pub fn delete_folder(&self, name: String) -> Result<Option<ClipFolderUndo>> {
+        told(self.0.delete_folder(&name))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn undo_folder(&self, undo: ClipFolderUndo) -> Result<()> {
+        told(self.0.undo_folder(undo))
     }
 
     /// None where it is no favourite now; `keeps`: 最近 would keep it.

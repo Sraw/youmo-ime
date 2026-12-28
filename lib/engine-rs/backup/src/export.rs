@@ -40,6 +40,8 @@ pub struct Own {
     pub learning: Option<Vec<u8>>,
     /// the clipboard's favorites alone, no recent of it
     pub favorites: Vec<Favorite>,
+    /// the user's own folders of them, in their order, the empty ones too
+    pub clip_folders: Vec<String>,
     /// the themes made in Android's App, each written as a pack for the other platforms
     pub custom_themes: Vec<CustomTheme>,
     /// Android's own files and empty directories, by their names under `android/`; one the backup has as an item is
@@ -409,8 +411,8 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     let ims = InputMethods::read(own.input_methods_json.as_bytes())
         .map_err(|_| BackupError::Invalid("the input methods".into()))?;
     w.bytes(ItemKind::InputMethods, "input-methods.json", Some(ims.enabled.len() as u64), ims.json().into_bytes())?;
-    let (json, n, all) = data::favorites_json(own.favorites);
-    if n > 0 {
+    let (json, n, all) = data::favorites_json(&own.clip_folders, own.favorites);
+    if n > 0 || !own.clip_folders.is_empty() {
         w.bytes(ItemKind::Favorites, "clipboard/favorites.json", Some(n), json.into_bytes())?;
     }
     if n < all {

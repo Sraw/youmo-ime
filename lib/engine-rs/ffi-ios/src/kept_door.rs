@@ -11,9 +11,11 @@ use youmo_board::clipboard_pages as pages;
 use youmo_board::field::{EditorTraits, newline_commits};
 use youmo_board::shortcut::{self, KeyCommand};
 use youmo_host::quickphrase_book::files;
-use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
+use youmo_kept::clips::{
+    self, Clip, ClipCard, ClipFolderSaid, ClipFolderUndo, ClipKinds, ClipPage, ClipUndo, UnfavoredClip,
+};
 use youmo_kept::lists::Lists;
-use youmo_kept::panel::{self, GivenPhrases, PhraseMenu, page};
+use youmo_kept::panel::{self, ClipChip, ClipChosen, ClipTarget, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase, SavedPhrase};
 use youmo_kept::trackers;
 use youmo_typist::typist::UserList;
@@ -28,6 +30,7 @@ pub struct Clip {
     pub favorite: bool,
     pub time: i64,
     pub sensitive: bool,
+    pub folder: String,
 }
 
 #[uniffi::remote(Record)]
@@ -37,6 +40,47 @@ pub struct ClipCard {
     pub time: i64,
     pub sensitive: bool,
     pub masked: bool,
+    pub folder: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipPage {
+    pub cards: Vec<ClipCard>,
+    pub folders: Vec<String>,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipFolderSaid {
+    pub said: String,
+    pub name: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipFolderUndo {
+    pub name: String,
+    pub at: u32,
+    pub ids: Vec<i64>,
+    pub cleared: i64,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipChip {
+    pub what: String,
+    pub folder: String,
+    pub kind: u32,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipChosen {
+    pub folder: String,
+    pub kind: u32,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipTarget {
+    pub what: String,
+    pub folder: String,
+    pub on: bool,
 }
 
 #[uniffi::remote(Record)]
@@ -351,6 +395,8 @@ pub struct ClipHit {
     pub end: u32,
     /// The id of its text's favourite.
     pub favorite: Option<i64>,
+    /// The folder its favourite is in, "" for none.
+    pub folder: String,
     /// Its long-press menu, as clip_actions gives a card's.
     pub actions: Vec<String>,
 }
@@ -388,6 +434,7 @@ impl ClipSearch {
                 start: h.at.start as u32,
                 end: h.at.end as u32,
                 favorite: h.favorite,
+                folder: h.folder,
                 actions: names(h.actions),
             };
             self.0.find(&typed, before as usize, chars as usize).into_iter().map(hit).collect()
@@ -405,6 +452,33 @@ pub fn clip_actions(favorites: bool, card: ClipCard, first: bool) -> Vec<String>
 #[uniffi::export]
 pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String {
     calm(String::new, || format!("{:?}", pages::shows(page(favorites), listening, empty)))
+}
+
+/// The filter's row, the user's folders of 收藏 in it; none of it where there is nothing to choose. `what`: `All`, `Folder`,
+/// `Kind` (its bit in `kind`) or `New`.
+#[uniffi::export]
+pub fn clip_chips(favorites: bool, folders: Vec<String>, offered: u32) -> Vec<ClipChip> {
+    calm(Vec::new, || panel::clip_chips(favorites, &folders, offered))
+}
+
+/// What is still chosen once 收藏 is read again: a folder while it is there, a kind while any is of it.
+#[uniffi::export]
+pub fn clip_chosen_kept(chosen: ClipChosen, folders: Vec<String>, offered: u32) -> ClipChosen {
+    let all = || ClipChosen { folder: String::new(), kind: 0 };
+    calm(all, || panel::clip_chosen_kept(&chosen, &folders, offered))
+}
+
+/// The second menu's lines, `what`: `Out` (未分类), `Folder` or `New`; [now]: 移到分类's, the folder the favourite is in (""
+/// for none), nil for 收藏到….
+#[uniffi::export]
+pub fn clip_targets(folders: Vec<String>, now: Option<String>) -> Vec<ClipTarget> {
+    calm(Vec::new, || panel::clip_targets(&folders, now.as_deref()))
+}
+
+/// A folder's long-press menu: `Rename`, `Left`, `Right`, `Delete`.
+#[uniffi::export]
+pub fn clip_folder_menu(folders: Vec<String>, name: String) -> Vec<String> {
+    calm(Vec::new, || panel::clip_folder_menu(&folders, &name))
 }
 
 /// The kind still chosen (a bit, 0 for 全部) once a page's clips hold the kinds `offered`.
@@ -490,6 +564,15 @@ impl Clips {
         told(self.0.cards(favorites, mask))
     }
 
+    /// [list](Self::list) and 收藏's folders, of one read.
+    pub fn page(&self, favorites: bool, mask: bool) -> Result<ClipPage, TypingError> {
+        told(self.0.page(favorites, mask))
+    }
+
+    pub fn folders(&self) -> Result<Vec<String>, TypingError> {
+        told(self.0.folders())
+    }
+
     /// The kinds of a page's clips; off the main thread.
     pub fn kinds(&self, favorites: bool, mask: bool) -> Result<ClipKinds, TypingError> {
         told(self.0.kinds(favorites, mask))
@@ -522,6 +605,41 @@ impl Clips {
     /// `added`, `sensitive` (added, and in no backup), `already`, `gone` or `full`.
     pub fn favorite(&self, id: i64, now: i64) -> Result<String, TypingError> {
         told(self.0.favorite(id, now)).map(Into::into)
+    }
+
+    /// [favorite](Self::favorite) into [folder]; one that is a favourite already moves there: `moved`.
+    pub fn favorite_to(&self, id: i64, folder: String, now: i64) -> Result<String, TypingError> {
+        told(self.0.favorite_to(id, &folder, now)).map(Into::into)
+    }
+
+    /// A favourite into [folder], "" for none: `moved`, `out`, `already` or `gone`.
+    pub fn set_folder(&self, id: i64, folder: String) -> Result<String, TypingError> {
+        told(self.0.set_folder(id, &folder)).map(Into::into)
+    }
+
+    /// [keep]: the clip put into it, `said` being favorite_to's then, else `made`; `there`, `reserved` or `invalid`: none made.
+    pub fn new_folder(&self, name: String, keep: Option<i64>, now: i64) -> Result<ClipFolderSaid, TypingError> {
+        told(self.0.new_folder(&name, keep, now))
+    }
+
+    /// `renamed`, `there`, `reserved`, `invalid` or `gone`.
+    pub fn rename_folder(&self, old: String, name: String) -> Result<ClipFolderSaid, TypingError> {
+        told(self.0.rename_folder(&old, &name))
+    }
+
+    /// [by] places right, left below 0; false where it stays.
+    pub fn move_folder(&self, name: String, by: i32) -> Result<bool, TypingError> {
+        told(self.0.move_folder(&name, by))
+    }
+
+    /// Its favourites stay, in none; nil where there is no such folder.
+    pub fn delete_folder(&self, name: String) -> Result<Option<ClipFolderUndo>, TypingError> {
+        told(self.0.delete_folder(&name))
+    }
+
+    /// Those put into another folder meanwhile stay there.
+    pub fn undo_folder(&self, undo: ClipFolderUndo) -> Result<(), TypingError> {
+        told(self.0.undo_folder(undo))
     }
 
     /// nil where it is no favourite now; [keeps]: 最近 would keep it.

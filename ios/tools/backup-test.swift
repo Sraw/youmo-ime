@@ -96,9 +96,9 @@ for (name, platform) in platforms {
     try files.moveItem(at: stash.appendingPathComponent("words.en.blocked"),
                        to: engine.appendingPathComponent("words.en.blocked"))
     try files.removeItem(at: stashes)
-    let favorites = platform == .android ? [BackupFavorite(text: "收藏", time: 1, sensitive: false)] : []
+    let favorites = platform == .android ? [BackupFavorite(text: "收藏", time: 1, sensitive: false, folder: "")] : []
     let own = BackupOwn(build: 1, package: nil, created: 7, settingsJson: now.settingsJson,
-                        inputMethodsJson: now.inputMethodsJson, favorites: favorites, customThemes: [], android: [])
+                        inputMethodsJson: now.inputMethodsJson, favorites: favorites, clipFolders: [], customThemes: [], android: [])
     let summary = try backups.export(caps: caps(platform, phone), own: own, learning: learning, out: ours.path)
     check(summary.lacks.isEmpty, "\(summary)")
     check(try Data(contentsOf: ours) == Data(contentsOf: theirs), "\(name): not the same backup")

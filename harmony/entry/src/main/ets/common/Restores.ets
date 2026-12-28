@@ -60,6 +60,11 @@ export const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMeth
 export const OWNS: BackupKind[] = [BackupKind.CustomPhrase, BackupKind.CommonWords, BackupKind.RareChars, BackupKind.VoiceWriting, BackupKind.QuickPhrase,
   BackupKind.FcitxConfig];
 
+interface KeptFavorites {
+  all: BackupFavorite[];
+  folders: string[];
+}
+
 // a backup read, to be confirmed
 export interface ReadBackup {
   owner: string;
@@ -238,8 +243,8 @@ export class Restores {
       const local = this.local();
       const favorites = this.favorites();
       const done = await this.onStore((engine: LearningEngine | undefined) => this.tasks().export(caps, {
-        build: this.version().versionCode, created: now, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: favorites ?? [],
-        customThemes: [], android: []
+        build: this.version().versionCode, created: now, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: favorites?.all ?? [],
+        clipFolders: favorites?.folders ?? [], customThemes: [], android: []
       }, engine, out));
       done.favorites = favorites !== undefined;
       return done;
@@ -247,9 +252,10 @@ export class Restores {
   }
 
   // undefined where they do not read, which is not none
-  private favorites(): BackupFavorite[] | undefined {
+  private favorites(): KeptFavorites | undefined {
     try {
-      return new Clips(this.path(CLIPBOARD_DIR)).favorites();
+      const clips = new Clips(this.path(CLIPBOARD_DIR));
+      return { all: clips.favorites(), folders: clips.folders() };
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'favourites not read for a backup: %{public}s', (e as Error).message);
       return undefined;

@@ -39,11 +39,13 @@ object RustClipboardPages {
 
     fun unfavorited(dropped: Boolean, moved: Boolean): Unfavorited = asked(64, figure(dropped), figure(moved))?.let(Unfavorited.entries::get) ?: Unfavorited.Moved
 
-    /** The menu's, and those of them a screen reader offers; [starred]: one of 最近 a search shows as a favourite. */
+    /** The menu's in its order, and those of them a screen reader offers; [starred]: one of 最近 a search shows as a favourite. */
     fun actions(page: ClipboardPage, sensitive: Boolean, masked: Boolean, first: Boolean, starred: Boolean = false): Pair<List<ClipboardAction>, List<ClipboardAction>> {
-        val (menu, readOut) = KeyPolicyDoor.figures(65, figure(page), figure(sensitive), figure(masked), figure(first), figure(starred)) ?: return emptyList<ClipboardAction>() to emptyList()
-        fun of(bits: Double) = ClipboardAction.entries.filter { bits.toInt() shr it.ordinal and 1 != 0 }
-        return of(menu) to of(readOut)
+        val told = KeyPolicyDoor.ask(560) { number(page.ordinal).flag(sensitive).flag(masked).flag(first).flag(starred) }
+            ?.all { flag() to number() }.orEmpty()
+        // the folders' two are not in the menu yet
+        val menu = told.mapNotNull { (readOut, at) -> ClipboardAction.entries.getOrNull(at)?.let { it to readOut } }
+        return menu.map { it.first } to menu.filter { it.second }.map { it.first }
     }
 
     /** Rust is told which texts are the same, not the texts. */
@@ -82,6 +84,52 @@ object RustClipboardPages {
     fun excerpt(text: String, mask: Boolean): String = text.take(LOOKED_AT).let { start ->
         KeyPolicyDoor.ask(143) { text(start).flag(mask) }?.text() ?: if (mask) BULLET.repeat(start.length) else start
     }
+}
+
+/** 收藏's own folders, each its name, by the board crate's `clip_folders`; on any thread. Where the library did not load there are none. */
+object RustClipFolders {
+    /** [New]: ＋, which stays at the row's end as the others scroll. */
+    enum class Button { All, Folder, Kind, New }
+
+    /** [folder]: a [Button.Folder]'s name; [kind]: a [Button.Kind]'s [ClipboardKind.bit]. */
+    data class Chip(val what: Button, val folder: String, val kind: Int)
+
+    /** [Out]: 未分类. */
+    enum class Line { Out, Folder, New }
+
+    /** A line of 收藏到… or 移到分类; [on]: ticked. */
+    data class Target(val what: Line, val folder: String, val on: Boolean)
+
+    enum class Action { Rename, Left, Right, Delete }
+
+    /** [name] as it is kept, or [wrong]: `reserved` or `invalid`. */
+    data class Name(val name: String?, val wrong: String?)
+
+    fun name(raw: String): Name = KeyPolicyDoor.ask(561) { text(raw) }?.run { text().let { Name(if (it == null) text() else null, it) } } ?: Name(null, "invalid")
+
+    /** The filter's row on [page]; none of it where there is nothing to choose. */
+    fun chips(page: ClipboardPage, folders: List<String>, offered: Int): List<Chip> =
+        KeyPolicyDoor.ask(562) { number(page.ordinal).texts(folders).number(offered) }?.all { Chip(Button.entries[number()], text()!!, number()) }.orEmpty()
+
+    /** What is still chosen once 收藏 is read again: a folder ("" for none) while it is there, a kind while any is of it. */
+    fun kept(folder: String, kind: Int, folders: List<String>, offered: Int): Pair<String, Int> =
+        KeyPolicyDoor.ask(563) { text(folder).number(kind).texts(folders).number(offered) }?.run { text()!! to number() } ?: ("" to 0)
+
+    /** [now]: 移到分类's, the folder the favourite is in ("" for none); null for 收藏到…. */
+    fun targets(folders: List<String>, now: String?): List<Target> =
+        KeyPolicyDoor.ask(564) { texts(folders).text(now) }?.all { Target(Line.entries[number()], text()!!, flag()) }.orEmpty()
+
+    /** Of a folder's long press. */
+    fun menu(folders: List<String>, name: String): List<Action> =
+        KeyPolicyDoor.ask(565) { texts(folders).text(name) }?.all { Action.entries[number()] }.orEmpty()
+
+    /** [name] moved [by] places, left below 0; null where it stays. */
+    fun moved(folders: List<String>, name: String, by: Int): List<String>? =
+        KeyPolicyDoor.ask(566) { texts(folders).text(name).number(by) }?.all { text()!! }?.ifEmpty { null }
+
+    /** The phone's, then the backup's that it has not. */
+    fun merged(phone: List<String>, backup: List<String>): List<String> =
+        KeyPolicyDoor.ask(567) { texts(phone).texts(backup) }?.all { text()!! } ?: phone
 }
 
 /** [ClipboardChunks]; on any thread. The text is one piece where the library did not load. */

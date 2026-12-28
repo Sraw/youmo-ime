@@ -116,7 +116,7 @@ fn killed_before_the_platforms_steps_a_restore_is_done_at_the_next_start_and_wri
         let learning = fs::read(stash.join("learning.fxlb")).unwrap();
         fs::rename(stash.join("words.en.blocked"), engine.join("words.en.blocked")).unwrap();
         fs::remove_dir_all(engine.join("learn.restore")).unwrap();
-        let favorite = BackupFavorite { text: "收藏".into(), time: 1, sensitive: false };
+        let favorite = BackupFavorite { text: "收藏".into(), time: 1, sensitive: false, folder: "".into() };
         let own = BackupOwn {
             build: 1,
             package: None,
@@ -124,6 +124,7 @@ fn killed_before_the_platforms_steps_a_restore_is_done_at_the_next_start_and_wri
             settings_json: now.settings_json.clone(),
             input_methods_json: now.input_methods_json.clone(),
             favorites: if favorites { vec![favorite] } else { vec![] },
+            clip_folders: vec![],
             custom_themes: vec![],
             android: vec![],
         };
@@ -158,6 +159,7 @@ fn what_this_platforms_backup_has_none_of_is_cleared_and_back_with_an_undo() {
         settings_json: EMPTY.into(),
         input_methods_json: IMS.into(),
         favorites: vec![],
+        clip_folders: vec![],
         custom_themes: vec![],
         android: vec![],
     };
@@ -270,6 +272,7 @@ fn a_choice_learned_and_a_theme_come_back_once_on_every_platform() {
             settings_json: now.settings_json,
             input_methods_json: now.input_methods_json,
             favorites: vec![],
+            clip_folders: vec![],
             custom_themes: vec![],
             android: vec![],
         };
@@ -414,6 +417,7 @@ fn the_voice_writing_goes_into_a_harmony_backup_and_comes_back() {
         settings_json: EMPTY.into(),
         input_methods_json: IMS.into(),
         favorites: vec![],
+        clip_folders: vec![],
         custom_themes: vec![],
         android: vec![],
     };
@@ -438,6 +442,7 @@ fn handed(
         settings_json: settings.into(),
         input_methods_json: IMS.into(),
         favorites: vec![],
+        clip_folders: vec![],
         custom_themes: vec![],
         android: vec![],
     };

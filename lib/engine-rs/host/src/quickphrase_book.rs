@@ -515,6 +515,37 @@ pub mod files {
         !name.is_empty() && name == note(name) && name.chars().count() <= MAX_FOLDER && !reserved_folder(name)
     }
 
+    /// What the row over the clipboard's 收藏 has besides the user's folders, in every language the app has: a backup moves
+    /// between phones as it is.
+    pub const RESERVED_CLIP_FOLDERS: [&str; 13] = [
+        "全部",
+        "号码",
+        "號碼",
+        "链接",
+        "連結",
+        "地址",
+        "未分类",
+        "未分類",
+        "All",
+        "Numbers",
+        "Links",
+        "Addresses",
+        "No folder",
+    ];
+
+    /// `raw` as the name of a folder of 收藏 is kept; else why it cannot be: `reserved`, or `invalid`, blank or past
+    /// [`MAX_FOLDER`].
+    pub fn clip_folder(raw: &str) -> Result<String, &'static str> {
+        let name = note(raw);
+        if name.is_empty() || name.chars().count() > MAX_FOLDER {
+            Err("invalid")
+        } else if RESERVED_CLIP_FOLDERS.iter().any(|r| r.eq_ignore_ascii_case(&name)) {
+            Err("reserved")
+        } else {
+            Ok(name)
+        }
+    }
+
     /// [`merge`]'s result: how many lines it skipped, and how many keyless ones it added.
     #[derive(Debug)]
     pub struct Merged {

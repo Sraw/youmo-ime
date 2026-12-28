@@ -107,7 +107,7 @@ export default function restoresHarnessTest() {
       });
       const out = `${group}/bare.youmobackup`;
       await new BackupTasks(rootsOf(bare), 'a').export(caps(bare), {
-        build: 1, created: 7, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: [], customThemes: [], android: []
+        build: 1, created: 7, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: [], clipFolders: [], customThemes: [], android: []
       }, undefined, out);
       const tasks = new BackupTasks(rootsOf(phone), 'b');
       const read = await tasks.inspect(out, caps(phone), 'owner');

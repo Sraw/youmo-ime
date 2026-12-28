@@ -229,7 +229,7 @@ final class BackupTests: XCTestCase {
         (caps.platform, caps.free) = (.android, [BackupRoom(volume: android.path, free: 1 << 40, disk: 0)])
         let settings = String(decoding: try JSONSerialization.data(withJSONObject: ["v": 1, "values": kept]), as: UTF8.self)
         let own = BackupOwn(build: 1, package: nil, created: 7, settingsJson: settings, inputMethodsJson: r.local().inputMethodsJson,
-                            favorites: [], customThemes: [], android: [])
+                            favorites: [], clipFolders: [], customThemes: [], android: [])
         _ = try Backups(roots: .inGroup(android), launch: "android").export(caps: caps, own: own, learning: nil, out: file.path)
 
         let read = try r.inspect(file)

@@ -383,3 +383,14 @@ fn excerpt_is_the_first_line_cut_by_width() {
     assert_eq!(excerpt::of("x\n", excerpt::WIDTH), "x");
     assert_eq!(excerpt::of("ｘ1ｙ", 3), "ｘ1…");
 }
+
+#[test]
+fn a_clip_folder_is_one_line_of_twenty_and_none_of_the_rows_own() {
+    use files::clip_folder;
+    assert_eq!(clip_folder(" 工\n作\u{a0}"), Ok("工 作".into()));
+    assert_eq!(clip_folder(&"👍".repeat(20)).unwrap().chars().count(), 20);
+    assert_eq!(["", " \t", &"字".repeat(21)].map(clip_folder), [Err("invalid"), Err("invalid"), Err("invalid")]);
+    assert_eq!(["号码", "連結", " all ", "no folder"].map(clip_folder), ["reserved"; 4].map(Err));
+    // one of 快速输入's own is no other's
+    assert!(clip_folder("待补关键词").is_ok());
+}

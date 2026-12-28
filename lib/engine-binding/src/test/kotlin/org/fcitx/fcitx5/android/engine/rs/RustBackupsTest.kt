@@ -124,8 +124,8 @@ class RustBackupsTest {
                 val learning = File(stash, "learning.fxlb").readBytes()
                 assertTrue(File(stash, "words.en.blocked").renameTo(File(engine, "words.en.blocked")))
                 stashes.deleteRecursively()
-                val favorites = if (platform == BackupPlatform.ANDROID) listOf(BackupFavorite("收藏", 1, false)) else emptyList()
-                val own = BackupOwn(1, null, 7, now.settingsJson, now.inputMethodsJson, favorites, emptyList(), emptyList())
+                val favorites = if (platform == BackupPlatform.ANDROID) listOf(BackupFavorite("收藏", 1, false, "")) else emptyList()
+                val own = BackupOwn(1, null, 7, now.settingsJson, now.inputMethodsJson, favorites, emptyList(), emptyList(), emptyList())
                 assertEquals(emptyList<BackupLacks>(), backups.export(caps(platform, phone), own, learning, ours.path).lacks)
                 assertArrayEquals(name, theirs.readBytes(), ours.readBytes())
 
