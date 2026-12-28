@@ -90,12 +90,27 @@ final class HarnessSelfTests: HarnessCase {
         autoreleasepool {
             let c = KeyboardViewController()
             c.loadViewIfNeeded()
-            // UIKit puts two empty ones of its own in a UIInputView
-            let views = c.view.subviews.filter { String(describing: Swift.type(of: $0)) != "_UIInputViewContent" }
-            XCTAssertEqual(views, [])
+            XCTAssertEqual(c.view.subviews, [])
             gone = c
         }
         XCTAssertNil(gone)
+    }
+
+    /// Nothing is left of a showing once the next is up: neither the controller nor its root.
+    func testShowingsLeaveNothing() throws {
+        struct Left { weak var controller: KeyboardViewController?; weak var root: UIView? }
+        // what the launch autoreleases holds its controller
+        try autoreleasepool { try launch() }
+        var left: [Left] = []
+        for _ in 0..<10 {
+            autoreleasepool {
+                left.append(Left(controller: h.controller, root: h.controller.view))
+                h.hide()
+                h.show()
+            }
+        }
+        _ = h.until { left.allSatisfy { $0.controller == nil && $0.root == nil } }
+        XCTAssertEqual([left.filter { $0.controller != nil }.count, left.filter { $0.root != nil }.count], [0, 0], "controllers, roots")
     }
 
     /// The keyboard's ⌄ (hide_keyboard) puts it away in a later turn, as dismissKeyboard does: not inside the tap.

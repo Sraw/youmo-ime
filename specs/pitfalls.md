@@ -281,6 +281,13 @@ puts its views in at the first `viewWillAppear` (`fill`), not in `viewDidLoad`. 
 of a process: with the views in at `viewDidLoad` the keys were drawn squashed (297 pt of 391) for some 70 ms. The full height
 comes as soon as before (recorded on the simulator, medians of 30: 1.27 s and 1.24 s after the globe's row).
 
+### An iPhone keyboard's root is no UIInputView
+
+A UIInputView made and let go is never freed (iOS 27.2's simulator, with nothing in it, whatever its style, emptied or not),
+and UIKit makes one for each controller. Each showing left one with its layout engine: 50 KB (200 showings of one process),
+11 KB for a controller that does nothing. `KeyboardViewController.loadView` gives a plain view, `KeyboardRoot`, which looks
+the same and answers UIKit's question for the key click: 5 KB, as a bare controller with such a view has.
+
 ### An iPhone's proxy shows a few sentences and does not say so
 
 `UITextDocumentProxy` gives the sentence the cursor is in and a few before it (after it, nothing at a line's end though
