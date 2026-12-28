@@ -1858,7 +1858,9 @@ struct KeySwipesPage {
   keyButtons() {
     Row({ space: 12 }) {
         if (this.opened?.canReset === true) {
-          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetKey()).id('swipes-key-reset')
+          // large text: its words give way, 取消 and 确定 stay whole
+          Button('恢复此键默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetKey()).id('swipes-key-reset')
         }
         Blank()
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leaveEditor()).id('swipes-key-cancel')
@@ -1872,7 +1874,8 @@ struct KeySwipesPage {
   scrollButtons() {
     Row({ space: 12 }) {
         if (this.scrollRows.find((r: SwipeScrollRow) => r.id === this.scrollId)?.set === true) {
-          Button('恢复默认').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetScroll()).id('swipes-scroll-reset')
+          Button('恢复默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetScroll()).id('swipes-scroll-reset')
         }
         Blank()
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leaveEditor()).id('swipes-scroll-cancel')
@@ -1895,7 +1898,13 @@ struct KeySwipesPage {
           // OK and Cancel over what scrolls: in reach whatever the form's length and with the keyboard up
           Column() {
             // the page's measuring canvas is not in the tree while a form shows: the dialog's notes measure on this one
-            Canvas(this.measureCtx).width(1).height(1)
+            Canvas(this.measureCtx).width(1).height(1).onReady(() => {
+              // opened straight at a key (the pencil over its long press), the page's was never there
+              if (!this.measureReady) {
+                this.measureReady = true;
+                this.buildCaps();
+              }
+            })
             if (this.mode === 'key') {
               this.keyButtons()
             } else if (this.mode === 'scroll') {

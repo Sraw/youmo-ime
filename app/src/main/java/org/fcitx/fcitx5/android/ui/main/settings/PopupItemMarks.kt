@@ -168,6 +168,8 @@ class PopupItemMarks(
         val opens = editor.under.takeIf { editor.first == null }
         return when {
             !menu -> ctx.getString(R.string.scroll_list_line)
+            // the editor says over it that nothing pops up
+            editor.items.isEmpty() -> ""
             opens != null -> ctx.getString(R.string.long_press_no_first, shortened(opens))
             else -> ctx.getString(R.string.long_press_card_line)
         }

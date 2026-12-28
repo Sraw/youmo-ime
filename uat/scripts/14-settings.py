@@ -5517,7 +5517,8 @@ def st389(d):
         shades = {k: _node_shade(im, n, screen) for k, n in caps.items()}
         bar_shade = _node_shade(im, bar, screen) if bar else None
         _swipes_tap(d, "swipes-key-full/q")
-        items = _layout_nodes(d.hdc.layout(), "swipes-item-")
+        # the selected is on the accent colour, bright by day and night
+        items = {k: n for k, n in _layout_nodes(d.hdc.layout(), "swipes-item-").items() if n.get("selected") != "true"}
         im = d.shot("full", "深色：q 的编辑，长按字符的格子是暗的")
         item_shades = {k: _node_shade(im, n, screen) for k, n in items.items()}
         d._tap_node("swipes-key-cancel")
@@ -5714,6 +5715,48 @@ def st533(d):
 
 
 case("ST-534", platforms="ios", needs="manual:iOS 导入 uat-key-sounds.theme 听按键音，看键盘日志 youmo theme sounds … keys=26")(lambda d: None)
+def _ink_off(im, node, screen):
+    """how far the ink in a node's box is from its middle, across and down, in the box's size; None for no ink"""
+    k = im.width / screen
+    x1, y1, x2, y2 = (round(int(v) * k) for v in re.findall(r"-?\d+", node["bounds"]))
+    # without the ring round the selected
+    c = im.convert("L").crop((x1 + 3, y1 + 3, x2 - 3, y2 - 3))
+    ground = sorted(c.tobytes())[c.width * c.height // 2]
+    box = c.point(lambda v: 255 if abs(v - ground) > 90 else 0).getbbox()
+    return box and ((box[0] + box[2] - c.width) / 2 / (x2 - x1), (box[1] + box[3] - c.height) / 2 / (y2 - y1))
+
+
+@case("ST-740", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的长按菜单")
+def st740(d):
+    d._home()
+    screen = _screen_width(d)
+
+    def off(when):
+        items = _layout_nodes(d.hdc.layout(), "swipes-item-")
+        im = d.shot("full", f"九键 5 的长按菜单（{when}），字在格子正中")
+        found = {k: o for k, n in items.items() for o in [_ink_off(im, n, screen)] if o}
+        check(len(found) > 6, f"{when}：只看到 {len(found)} 个字")
+        # l and j lean, ( and ) hang: the middle one of them all tells a shift
+        middle = [sorted(o[way] for o in found.values())[len(found) // 2] for way in (0, 1)]
+        check(max(map(abs, middle)) < 0.08, f"{when}：字偏了，左右 {middle[0]:.2f}、上下 {middle[1]:.2f}")
+        return f"{when} {middle[0]:.2f}/{middle[1]:.2f}"
+
+    _swipes_page(d)
+    _swipes_tap(d, "swipes-tab-t9")
+    _swipes_tap(d, "swipes-key-t9/5")
+    said = [off("刚打开")]
+    _swipes_fill(d, "swipes-add-field", "M W")
+    _swipes_tap(d, "swipes-add")
+    _swipes_reach(d, "swipes-item-0", up=True)
+    said.append(off("添加以后"))
+    d._tap_node("swipes-key-ok")
+    time.sleep(1)
+    _swipes_tap(d, "swipes-key-t9/5")
+    said.append(off("再打开"))
+    d._tap_node("swipes-key-cancel")
+    return "字离格子中心（左右/上下）：" + "，".join(said)
+
+
 case("ST-540", platforms="harmony", needs="manual:鸿蒙真机上点开九键 5，拖动换位，开屏幕朗读听")(lambda d: None)
 case("ST-541", platforms="ios", needs="manual:iPhone 上点开九键 5，拖动换位，开旁白听")(lambda d: None)
 case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)

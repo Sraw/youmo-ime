@@ -1063,7 +1063,7 @@
     <string name="handwriting_pause_slowest">很长（1.5 秒）</string>
     <string name="t9_letters">按键字母</string>
     <string name="t9_letters_summary">自定义每个数字键打出哪些字母，每键最多五个，可以重复</string>
-    <string name="t9_letters_hint">点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。</string>
+    <string name="t9_letters_hint">点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音、编码就打不出来。</string>
     <string name="t9_letters_missing">不在任何键上：%s</string>
     <string name="t9_letters_of">%s 键的字母</string>
     <string name="t9_letters_field_hint">默认：%s</string>

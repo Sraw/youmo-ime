@@ -60,6 +60,9 @@ export default function menuStageTest() {
       none.first = -1;
       none.under = 2;
       expect(menuLine(none, false)).assertEqual('松手打出 l，未设首选');
+      none.items = [];
+      none.under = -1;
+      expect(menuLine(none, false)).assertEqual('');
       expect(menuLine(editor(0), true)).assertEqual('字母和数字在最下面一行，符号在上面');
     })
   })

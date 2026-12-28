@@ -728,6 +728,17 @@ fn every_command_done_is_found() {
     none(done.filter(|(_, c)| !titled(c)).map(|(p, c)| format!("{}: {} has no title", p.name, c.key())).collect());
 }
 
+#[test]
+fn every_page_of_the_nine_keys_letters_says_the_same() {
+    let said = text("app/src/main/res/values-zh-rCN/strings.xml");
+    let said = said.split_once("<string name=\"t9_letters_hint\">").unwrap().1.split_once('<').unwrap().0;
+    // a table's codes too are typed by these keys
+    assert!(said.contains("拼音、编码"), "{said}");
+    for page in ["harmony/entry/src/main/ets/pages/NineLetters.ets", "ios/App/Settings/NineKeyLettersView.swift"] {
+        assert!(text(page).contains(said), "{page}");
+    }
+}
+
 /// Android's and HarmonyOS's input methods are Rust's, in its order, and say in Chinese what the iPhone shows from there.
 #[test]
 fn every_platform_names_the_input_methods_as_rust_does() {

@@ -29,8 +29,9 @@ struct MenuStage: UIViewRepresentable {
 
     /// The line under it: how the selected is dragged, or why a drag sprang back.
     /// [opens]: what letting go types where no first is set.
-    static func line(selected: String?, opens: String?, refused: Bool) -> String {
+    static func line(empty: Bool, selected: String?, opens: String?, refused: Bool) -> String {
         if refused { return "字母和数字在最下面一行，符号在上面" }
+        if empty { return "长按这个键不弹出字符。" }
         guard let s = selected else { return opens.map { "松手打出 \($0)，未设首选" } ?? "和键盘上弹出的一样排，手指下的是首选" }
         return "选中了「\(s.count > 6 ? s.prefix(6) + "…" : s)」。按住它拖到别的字上，两个字换位置"
     }

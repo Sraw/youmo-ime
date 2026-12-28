@@ -374,7 +374,8 @@ struct QuickPhrasesPage {
       }
       Row({ space: 12 }) {
         if (this.naming !== '') {
-          Button('删除目录').role(ButtonRole.ERROR).onClick(() => this.deleteFolder(this.naming ?? '')).id('quick-folder-delete')
+          Button('删除目录').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .role(ButtonRole.ERROR).onClick(() => this.deleteFolder(this.naming ?? '')).id('quick-folder-delete')
         }
         Blank()
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => {

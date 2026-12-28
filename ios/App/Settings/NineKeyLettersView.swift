@@ -27,7 +27,7 @@ struct NineKeyLettersView: View {
         let missing = nineLettersMissing(text: kept)
         List {
             Section {
-                Text("点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。")
+                Text("点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音、编码就打不出来。")
                     .font(.subheadline).foregroundStyle(.secondary)
                 VStack(spacing: 6) {
                     ForEach(["123", "456", "789"], id: \.self) { row in

@@ -123,7 +123,9 @@ struct NineLettersPage {
         .id('nine-field')
       Row({ space: 8 }) {
         if (this.edited(this.editing)) {
-          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL)
+          // large text: its words give way, 取消 and 确定 stay whole
+          Button('恢复此键默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL)
             .onClick(() => this.save(nineLettersEdited(this.kept, this.editing.charCodeAt(0), '')))
             .id('nine-key-reset')
         }
@@ -158,7 +160,7 @@ struct NineLettersPage {
         } else {
           Scroll() {
             Column({ space: 8 }) {
-              Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。')
+              Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音、编码就打不出来。')
                 .fontSize(13).fontColor(GREY)
               Column({ space: 6 }) {
                 ForEach(ROWS, (row: string) => {
