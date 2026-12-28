@@ -441,6 +441,16 @@ pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {
     format!("{:?}", pages::favorites_empty(listening, limit))
 }
 
+#[napi(object)]
+pub struct ClipsForBackup {
+    pub all: Vec<BackupFavorite>,
+    pub folders: Vec<String>,
+}
+
+fn backed_up(c: Clip) -> BackupFavorite {
+    BackupFavorite { text: c.text, time: c.time, sensitive: c.sensitive, folder: c.folder }
+}
+
 /// The clipboard's history and favourites in the data group's clipboard directory.
 #[napi]
 pub struct Clips(clips::Clips);
@@ -455,8 +465,14 @@ impl Clips {
     /// For a backup: 收藏 alone, nothing of 最近.
     #[napi(catch_unwind)]
     pub fn favorites(&self) -> Result<Vec<BackupFavorite>> {
-        let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: c.sensitive, folder: c.folder };
-        told(self.0.list(true)).map(|all| all.into_iter().map(of).collect())
+        told(self.0.list(true)).map(|all| all.into_iter().map(backed_up).collect())
+    }
+
+    /// [favorites](Self::favorites) and their folders, of one read.
+    #[napi(catch_unwind)]
+    pub fn for_backup(&self) -> Result<ClipsForBackup> {
+        let (all, folders) = told(self.0.for_backup())?;
+        Ok(ClipsForBackup { all: all.into_iter().map(backed_up).collect(), folders })
     }
 
     /// The kinds of a page's clips, told on libuv's thread.
@@ -504,19 +520,21 @@ impl Clips {
         told(self.0.favorite(id, now)).map(Into::into)
     }
 
-    /// Into a folder: `added`, `moved` (a favourite already, there now), `already` or `gone`.
+    /// Into a folder: `added`, `moved` (a favourite already, there now), `already`, `gone`, `full`, or `no_folder`: the clip is
+    /// there, the folder is not, and nothing is changed.
     #[napi(catch_unwind)]
     pub fn favorite_to(&self, id: i64, folder: String, now: i64) -> Result<String> {
         told(self.0.favorite_to(id, &folder, now)).map(Into::into)
     }
 
-    /// A favourite into a folder, "" for none: `moved`, `out`, `already` or `gone`.
+    /// A favourite into a folder, "" for none: `moved`, `out`, `already`, `gone` or favorite_to's `no_folder`.
     #[napi(catch_unwind)]
     pub fn set_folder(&self, id: i64, folder: String) -> Result<String> {
         told(self.0.set_folder(id, &folder)).map(Into::into)
     }
 
-    /// `keep`: the clip put into it, `said` being favorite_to's then, else `made`; `there`, `reserved` or `invalid`: none made.
+    /// `keep`: the clip put into it, `said` being favorite_to's then (with `gone` and `full` the folder is made too), else
+    /// `made`; `there`, `reserved` or `invalid`: none made.
     #[napi(catch_unwind)]
     pub fn new_folder(&self, name: String, keep: Option<i64>, now: i64) -> Result<ClipFolderSaid> {
         told(self.0.new_folder(&name, keep, now))
@@ -540,8 +558,9 @@ impl Clips {
         told(self.0.delete_folder(&name))
     }
 
+    /// Those put into another folder meanwhile stay there; false after a clearing: nothing is put back.
     #[napi(catch_unwind)]
-    pub fn undo_folder(&self, undo: ClipFolderUndo) -> Result<()> {
+    pub fn undo_folder(&self, undo: ClipFolderUndo) -> Result<bool> {
         told(self.0.undo_folder(undo))
     }
 

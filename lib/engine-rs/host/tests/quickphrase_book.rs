@@ -391,6 +391,17 @@ fn a_clip_folder_is_one_line_of_twenty_and_none_of_the_rows_own() {
     assert_eq!(clip_folder(&"👍".repeat(20)).unwrap().chars().count(), 20);
     assert_eq!(["", " \t", &"字".repeat(21)].map(clip_folder), [Err("invalid"), Err("invalid"), Err("invalid")]);
     assert_eq!(["号码", "連結", " all ", "no folder"].map(clip_folder), ["reserved"; 4].map(Err));
+    // what does not show is no part of a name, but where an emoji is made of it
+    for nothing in ["\u{200b}", "\u{3164}", "\0", "\u{202e}", "\u{200d}\u{fe0f}", " \u{feff} "] {
+        assert_eq!(clip_folder(nothing), Err("invalid"), "{nothing:?}");
+    }
+    assert_eq!(clip_folder("\u{202e}工\u{200b}作\u{fe0f}\u{7}\u{200d}1\u{fe0f} "), Ok("工作1".into()));
+    for emoji in ["👩\u{200d}💻", "❤\u{fe0f}\u{200d}🔥", "1\u{fe0f}\u{20e3}", "👍🏽", "🏴\u{e0067}\u{e0062}\u{e007f}"]
+    {
+        assert_eq!(clip_folder(emoji), Ok(emoji.into()));
+    }
+    assert_eq!(["链\u{200b}接", "Ａｌｌ", "ｎｏ　ｆｏｌｄｅｒ"].map(clip_folder), ["reserved"; 3].map(Err));
+    assert_eq!(clip_folder("Ａ"), Ok("Ａ".into()));
     // one of 快速输入's own is no other's
     assert!(clip_folder("待补关键词").is_ok());
 }

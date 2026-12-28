@@ -23,6 +23,8 @@ const VERSION: u32 = 1;
 pub const MAX_TEXT: usize = 100_000;
 /// 无上限, as Android's.
 pub const UNLIMITED: i32 = i32::MAX;
+/// The folder to put a clip in is not there, though the clip is: that is `gone`.
+const NO_FOLDER: &str = "no_folder";
 
 object! {
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -146,6 +148,30 @@ struct RestoredItem {
     folder: String,
 }
 
+/// [Restored] as 0.8.0 reads it, and as the preview counts it.
+#[derive(Deserialize)]
+struct Unsorted {
+    v: u32,
+    items: Vec<UnsortedItem>,
+}
+
+#[derive(Deserialize)]
+struct UnsortedItem {
+    text: String,
+    time: i64,
+}
+
+impl Restored {
+    /// Folders that are no JSON serde takes (half a surrogate, a doubled key, too deep) are none.
+    fn read(bytes: &[u8]) -> serde_json::Result<Restored> {
+        serde_json::from_slice(bytes).or_else(|_| {
+            let Unsorted { v, items } = serde_json::from_slice(bytes)?;
+            let of = |UnsortedItem { text, time }| RestoredItem { text, time, folder: String::new() };
+            Ok(Restored { v, folders: Vec::new(), items: items.into_iter().map(of).collect() })
+        })
+    }
+}
+
 fn valid(name: &Value) -> Option<String> {
     clip_folder(name.as_str()?).ok()
 }
@@ -201,31 +227,28 @@ impl All {
         self.clips.iter().position(|c| c.favorite && c.same(of))
     }
 
-    /// The favourite at [at] into [folder], "" for none; one deleted as its menu was open is there again. False where it
-    /// is in it.
+    /// The favourite at [at] into [folder], "" for none; false where it is in it.
     fn put_in(&mut self, at: usize, folder: &str) -> bool {
-        self.have(folder);
         std::mem::replace(&mut self.clips[at].folder, folder.into()) != folder
     }
 
-    fn have(&mut self, folder: &str) {
-        if !folder.is_empty() && !self.folders.iter().any(|f| f == folder) {
-            self.folders.push(folder.into());
-        }
+    /// [name], "" for none, as the folder it is; None where there is no such one.
+    fn folder(&self, name: &str) -> Option<String> {
+        if name.is_empty() { Some(String::new()) } else { clip_folder(name).ok().filter(|f| self.folders.contains(f)) }
     }
 
     /// [Clips::favorite_to].
     fn favorite_to(&mut self, id: i64, folder: &str, now: i64, room: usize) -> (&'static str, bool) {
         let Some(clip) = self.clips.iter().find(|c| c.id == id).cloned() else { return ("gone", false) };
+        let Some(folder) = self.folder(folder) else { return (NO_FOLDER, false) };
         if let Some(at) = self.favorite_of(id) {
-            return if !folder.is_empty() && self.put_in(at, folder) { ("moved", true) } else { ("already", false) };
+            return if !folder.is_empty() && self.put_in(at, &folder) { ("moved", true) } else { ("already", false) };
         }
         if !self.fits(clip.text.len(), None, room) {
             return ("full", false);
         }
-        self.have(folder);
         let (time, said) = (self.first(true, now), if clip.sensitive { "sensitive" } else { "added" });
-        self.insert(Clip { favorite: true, time, folder: folder.into(), ..clip });
+        self.insert(Clip { favorite: true, time, folder, ..clip });
         (said, true)
     }
 
@@ -247,11 +270,13 @@ impl All {
     /// those too large for what is left of it, or too long for here, left out. The backup's folders follow the phone's, and
     /// one of the phone's in none goes into the backup's of its text.
     fn merge(&mut self, restored: &[u8], room: usize) {
-        let Ok(Restored { v: 1, folders, mut items }) = serde_json::from_slice(restored) else { return };
+        let Ok(Restored { v: 1, folders, mut items }) = Restored::read(restored) else { return };
         items.sort_by_key(|i| Reverse(i.time));
         let used = items.iter().map(|i| &i.folder).filter(|f| !f.is_empty());
         let backups: Vec<String> = folders.iter().chain(used).cloned().collect();
         self.folders = clip_folders::merged(&self.folders, &backups);
+        let there: HashSet<&str> = self.folders.iter().map(String::as_str).collect();
+        items.iter_mut().filter(|i| !there.contains(i.folder.as_str())).for_each(|i| i.folder.clear());
         let mut kept: HashMap<&str, &str> = HashMap::new();
         for i in items.iter().filter(|i| !i.folder.is_empty()) {
             kept.entry(&i.text).or_insert(&i.folder);
@@ -384,6 +409,14 @@ impl Clips {
         Ok(self.now()?.folders)
     }
 
+    /// 收藏 and its folders of one read: a folder made or renamed between two would be missing for its clips.
+    pub fn for_backup(&self) -> io::Result<(Vec<Clip>, Vec<String>)> {
+        let mut all = self.now()?;
+        all.clips.retain(|c| c.favorite);
+        all.clips.sort_by_key(|c| Reverse(c.time));
+        Ok((all.clips, all.folders))
+    }
+
     pub fn cards(&self, favorite: bool, mask: bool) -> io::Result<Vec<ClipCard>> {
         self.page(favorite, mask).map(|p| p.cards)
     }
@@ -458,29 +491,33 @@ impl Clips {
         self.favorite_to(id, "", now)
     }
 
-    /// [favorite](Self::favorite) into [folder]; one that is a favourite already moves there: `moved`.
+    /// [favorite](Self::favorite) into [folder]; one that is a favourite already moves there: `moved`. `no_folder`: the
+    /// clip is there and the folder is not, as when it was renamed or deleted with the menu open; nothing is changed.
     pub fn favorite_to(&self, id: i64, folder: &str, now: i64) -> io::Result<&'static str> {
         self.change(|all| all.favorite_to(id, folder, now, self.room))
     }
 
     /// The favourite of [id] into [folder], "" for none, its place among the favourites as it was: `moved`, `out`,
-    /// `already` or `gone`.
+    /// `already`, `gone` or `no_folder` as [favorite_to](Self::favorite_to).
     pub fn set_folder(&self, id: i64, folder: &str) -> io::Result<&'static str> {
-        self.change(|all| match all.favorite_of(id) {
-            None => ("gone", false),
-            Some(at) if !all.put_in(at, folder) => ("already", false),
-            Some(_) => (if folder.is_empty() { "out" } else { "moved" }, true),
+        self.change(|all| {
+            let Some(at) = all.favorite_of(id) else { return ("gone", false) };
+            let Some(folder) = all.folder(folder) else { return (NO_FOLDER, false) };
+            if !all.put_in(at, &folder) {
+                return ("already", false);
+            }
+            (if folder.is_empty() { "out" } else { "moved" }, true)
         })
     }
 
     /// A folder made, the last, and [keep] put into it as [favorite_to](Self::favorite_to) does, whose word it is then; else
-    /// `made`. `there`, `reserved` or `invalid`: none made, nothing kept.
+    /// `made`: with `gone` or `full` the folder is made too. `there`, `reserved` or `invalid`: none made, nothing kept.
     pub fn new_folder(&self, name: &str, keep: Option<i64>, now: i64) -> io::Result<ClipFolderSaid> {
         self.named(name, |all, name| {
             if all.folders.iter().any(|f| f == name) {
                 return ("there", false);
             }
-            all.have(name);
+            all.folders.push(name.into());
             (keep.map_or("made", |id| all.favorite_to(id, name, now, self.room).0), true)
         })
     }
@@ -536,22 +573,23 @@ impl Clips {
         })
     }
 
-    /// Those put into another folder meanwhile stay there.
-    pub fn undo_folder(&self, undo: ClipFolderUndo) -> io::Result<()> {
+    /// Those put into another folder meanwhile stay there. False after a clearing: nothing is put back.
+    pub fn undo_folder(&self, undo: ClipFolderUndo) -> io::Result<bool> {
         self.change(|all| {
             if undo.cleared != all.cleared {
-                return ((), false);
+                return (false, false);
             }
             if !all.folders.contains(&undo.name) {
                 all.folders.insert(all.folders.len().min(undo.at as usize), undo.name.clone());
             }
             let of = |c: &&mut Clip| c.favorite && c.folder.is_empty() && undo.ids.contains(&c.id);
             all.clips.iter_mut().filter(of).for_each(|c| c.folder = undo.name.clone());
-            ((), true)
+            (true, true)
         })
     }
 
-    /// Moved to 最近 unless it is there; [keeps] false: 最近 would not keep it, so it is dropped. Not trimmed till the
+    /// Moved to 最近, where its id is another, unless it is there: a menu open on the favourite must not make it one again.
+    /// [keeps] false: 最近 would not keep it, so it is dropped. Not trimmed till the
     /// next copy: that would take what the undo puts back.
     pub fn unfavorite(&self, id: i64, now: i64, keeps: bool) -> io::Result<Option<UnfavoredClip>> {
         self.change(|all| {
@@ -560,7 +598,7 @@ impl Clips {
             let there = all.find(false, &was.text, was.sensitive).is_some();
             let moved_at = (keeps && !there).then(|| all.first(false, now));
             if let Some(time) = moved_at {
-                all.clips.push(Clip { favorite: false, time, folder: String::new(), ..was.clone() });
+                all.insert(Clip { favorite: false, time, folder: String::new(), ..was.clone() });
             }
             let said = match unfavorited(!keeps && !there, moved_at.is_some()) {
                 Unfavorited::Dropped => "dropped",
@@ -652,7 +690,7 @@ impl Clips {
                     continue;
                 }
                 // copied since, it stays in 最近 and the favourite comes back beside it
-                all.clips.retain(|c| c.id != was.id || Some(c.time) != undo.moved_at || c.text != was.text);
+                all.clips.retain(|c| c.favorite || Some(c.time) != undo.moved_at || !c.same(&was));
                 if !all.folders.contains(&was.folder) {
                     was.folder.clear();
                 }
@@ -1127,13 +1165,54 @@ mod tests {
         // 收藏 alone leaves it where it is, and is in none
         assert_eq!((c.favorite(a, 4).unwrap(), c.favorite(third, 4).unwrap()), ("already", "added"));
         assert_eq!((in_folder(&c, "家").len(), in_folder(&c, "")), (1, vec!["c".to_string()]));
-        // the folder is made though the clip went as its name was typed; one deleted as its menu was open is there again
+        // the folder is made though the clip went as its name was typed
         assert_eq!((said(c.new_folder("书", Some(99), 5)), c.set_folder(99, "家").unwrap()), ("gone".into(), "gone"));
-        c.delete_folder("书").unwrap().unwrap();
-        assert_eq!((c.set_folder(third, "书").unwrap(), c.folders().unwrap().len()), ("moved", 3));
+        assert_eq!((c.set_folder(third, " 书\u{200b}").unwrap(), c.folders().unwrap().len()), ("moved", 3));
         let page = c.page(true, true).unwrap();
+        let (all, folders) = c.for_backup().unwrap();
+        assert_eq!((all, folders), (c.list(true).unwrap(), c.folders().unwrap()));
         assert_eq!((page.cards[0].folder.as_str(), page.folders), ("书", c.folders().unwrap()));
         assert!(c.page(false, true).unwrap().cards.iter().all(|c| c.folder.is_empty()));
+    }
+
+    // renamed or deleted by the other process with the menu open
+    #[test]
+    fn a_folder_that_is_not_there_is_not_made_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["a", "b"]);
+        let [a, b] = ["a", "b"].map(|t| id(&c, false, t));
+        c.new_folder("书", Some(a), 1).unwrap();
+        c.new_folder("旧", None, 1).unwrap();
+        c.rename_folder("旧", "新").unwrap();
+        for name in ["旧", "未分类", "全部", " x\n", "\u{200b}"] {
+            let did = (
+                c.set_folder(a, name).unwrap(),
+                c.favorite_to(a, name, 2).unwrap(),
+                c.favorite_to(b, name, 2).unwrap(),
+            );
+            assert_eq!(did, ("no_folder", "no_folder", "no_folder"), "{name:?}");
+        }
+        assert_eq!((c.set_folder(99, "旧").unwrap(), c.favorite_to(99, "旧", 2).unwrap()), ("gone", "gone"));
+        assert_eq!(
+            (c.folders().unwrap(), in_folder(&c, "书")),
+            (vec!["书".into(), "新".into()], vec!["a".to_string()])
+        );
+        assert_eq!(texts(&c, true).len(), 1);
+    }
+
+    #[test]
+    fn a_menu_open_on_one_given_up_meanwhile_makes_it_no_favourite_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["a"]);
+        c.new_folder("x", Some(id(&c, false, "a")), 1).unwrap();
+        c.delete(None).unwrap();
+        let was = id(&c, true, "a");
+        let undo = c.unfavorite(was, 2, true).unwrap().unwrap().undo;
+        assert_eq!((c.set_folder(was, "x").unwrap(), c.favorite_to(was, "x", 3).unwrap()), ("gone", "gone"));
+        assert_eq!(said(c.new_folder("y", Some(was), 3)), "gone");
+        assert_eq!((texts(&c, true).len(), texts(&c, false).len()), (0, 1));
+        assert!(c.undo(undo).unwrap());
+        assert_eq!((id(&c, true, "a"), in_folder(&c, "x").len(), texts(&c, false).len()), (was, 1, 0));
     }
 
     // @Uat("TB-436", "TB-438")
@@ -1181,13 +1260,13 @@ mod tests {
         assert_eq!((c.folders().unwrap(), in_folder(&c, "").len()), (vec!["x".to_string(), "z".into()], 2));
         assert_eq!(c.delete_folder("y").unwrap(), None);
         c.set_folder(ids[0], "x").unwrap();
-        c.undo_folder(undo).unwrap();
+        assert!(c.undo_folder(undo).unwrap());
         assert_eq!(c.folders().unwrap(), ["x", "y", "z"]);
         assert_eq!((in_folder(&c, "x"), in_folder(&c, "y")), (vec!["a".to_string()], vec!["b".to_string()]));
         // a clearing takes the names, and no undo from before it brings one back
         let undo = c.delete_folder("y").unwrap().unwrap();
         c.clear(9).unwrap();
-        c.undo_folder(undo).unwrap();
+        assert!(!c.undo_folder(undo).unwrap());
         assert!(c.folders().unwrap().is_empty());
         c.new_folder("own", None, 1).unwrap();
         let undo = c.delete_folder("own").unwrap().unwrap();
@@ -1220,7 +1299,7 @@ mod tests {
         let c = of(&dir, &["a", "b", "c"]);
         c.favorite(id(&c, false, "a"), 1).unwrap();
         for (t, folder) in [("b", "x"), ("c", "y")] {
-            c.favorite_to(id(&c, false, t), folder, 1).unwrap();
+            c.new_folder(folder, Some(id(&c, false, t)), 1).unwrap();
         }
         c.set_text(id(&c, true, "a"), "b".into()).unwrap();
         assert_eq!(in_folder(&c, "x"), ["b"]);
@@ -1255,6 +1334,50 @@ mod tests {
         assert_eq!((c.folders().unwrap().len(), texts(&c, true).len()), (4, 7));
         put(r#"{"v":1,"folders":{"a":1},"items":[{"text":"last","time":1}]}"#);
         assert_eq!((texts(&c, true).len(), c.folders().unwrap().len()), (8, 4));
+    }
+
+    // @Uat("PR-150")
+    #[test]
+    fn a_backups_folders_that_do_not_read_cost_no_favourite() {
+        let deep = "[".repeat(200) + &"]".repeat(200);
+        let one = r#"{"text":"a","time":1"#;
+        for body in [
+            format!(r#"{{"v":1,"folders":["\ud83d"],"items":[{one}}}]}}"#),
+            format!(r#"{{"v":1,"folders":["x"],"items":[{one},"folder":"\ud83d"}}]}}"#),
+            format!(r#"{{"v":1,"folders":["x"],"folders":["y"],"items":[{one}}}]}}"#),
+            format!(r#"{{"v":1,"items":[{one},"folder":"x","folder":"y"}}]}}"#),
+            format!(r#"{{"v":1,"folders":{deep},"items":[{one}}}]}}"#),
+            format!(r#"{{"v":1,"items":[{one},"folder":{deep}}}]}}"#),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let c = of(&dir, &["b"]);
+            c.new_folder("mine", Some(id(&c, false, "b")), 1).unwrap();
+            fs::write(dir.path().join(TO_MERGE), &body).unwrap();
+            c.take_in().unwrap();
+            assert_eq!(
+                (texts(&c, true), in_folder(&c, "mine")),
+                (vec!["a".into(), "b".into()], vec!["b".to_string()]),
+                "{body}"
+            );
+            assert_eq!(c.folders().unwrap(), ["mine"], "{body}");
+        }
+    }
+
+    #[test]
+    fn a_restore_brings_a_thousand_folders_at_most() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["mine"]);
+        c.new_folder("own", None, 1).unwrap();
+        c.favorite(id(&c, false, "mine"), 1).unwrap();
+        let names: Vec<String> = (0..1500).map(|i| format!("f{i}")).collect();
+        let item = |text: &str, folder: &str| serde_json::json!({"text": text, "time": 1, "folder": folder});
+        let items = [item("in", "f0"), item("out", "f1400"), item("mine", "f1401")];
+        let body = serde_json::json!({"v": 1, "folders": names, "items": items});
+        fs::write(dir.path().join(TO_MERGE), body.to_string()).unwrap();
+        c.take_in().unwrap();
+        let folders = c.folders().unwrap();
+        assert_eq!((folders.len(), folders[0].as_str(), folders[999].as_str()), (1000, "own", "f998"));
+        assert_eq!((in_folder(&c, "f0"), in_folder(&c, "").len()), (vec!["in".to_string()], 2));
     }
 
     /// `clips.json` and a restore's favourites as 0.8.0 reads them.
