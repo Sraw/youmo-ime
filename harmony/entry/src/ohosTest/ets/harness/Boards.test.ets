@@ -11,6 +11,7 @@ import { drawnOf } from './Offered';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
 import { layoutPageOf } from '../../../main/ets/common/KeyboardChoices';
+import { askedPhrase, PanelAsk } from '../../../main/ets/common/QuickPhrases';
 import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
@@ -1165,7 +1166,7 @@ export default function boardsHarnessTest() {
         const h = await KeyboardHarness.typing(new FakeField());
         const files = new QuickPhrases(`${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/host`);
         for (let i = 0; i < 20; i++) {
-          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '', variables: false }, i + 1);
+          files.put(null, { key: `k${i}`, content: `text${i}`, note: `note${i}`, folder: '', variables: false }, i + 1);
         }
         Typing.quickPhrase();
         h.settle();
@@ -1180,7 +1181,9 @@ export default function boardsHarnessTest() {
           Typing.pageStarter = undefined;
         });
         Typing.pageStarter = async (want: Want) => {
-          wants.push(`${want.parameters?.['page']} ${want.parameters?.['key']} ${want.parameters?.['phrase']}`);
+          const p = want.parameters;
+          const ask = new PanelAsk(undefined, undefined, undefined, undefined, p?.['phrase'], p?.['key'], p?.['note']);
+          wants.push(`${p?.['page']} ${ask.key} ${ask.phrase} ${askedPhrase(files.list().entries, ask)?.note}`);
         };
         Typing.menuAct(menu[2].id);
         Typing.menuAct(menu[3].id);
@@ -1193,7 +1196,7 @@ export default function boardsHarnessTest() {
         expect(held.startsWith('text')).assertTrue();
         expect(menu.map((l: MenuLine) => l.label).join(' ')).assertEqual('上屏 复制 编辑 删除');
         expect(adds).assertEqual(0);
-        expect(wants.join()).assertEqual(`${PHRASES_PAGE} ${held.replace('text', 'k')} ${held}`);
+        expect(wants.join()).assertEqual(`${PHRASES_PAGE} ${held.replace('text', 'k')} ${held} ${held.replace('text', 'note')}`);
         expect(gone).assertEqual('false 19 已删除 true');
         expect(back).assertEqual('true 20 true');
       }));
