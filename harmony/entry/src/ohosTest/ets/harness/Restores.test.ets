@@ -3,6 +3,8 @@ import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
 import { BackupCaps, BackupFavorite, BackupLocal, BackupPending, BackupPlatform, BackupRestore, ClipCard, Clips } from 'libyoumo_ohos.so';
 import { BackupTasks } from '../../../main/ets/common/BackupTasks';
+import { localOf, methodsChange } from '../../../main/ets/common/BackupSettings';
+import { ENABLED_METHODS, ENGLISH, INPUT_METHODS, methodsOf, PINYIN, SHUANGPIN, WUBI } from '../../../main/ets/common/InputMethods';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { CLIPBOARD_DIR, committed, RESTORE_DIR, rootsOf } from '../../../main/ets/common/RestoreFiles';
 import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
@@ -196,6 +198,47 @@ export default function restoresHarnessTest() {
       });
       sweepTemps(dir);
       expect(fileIo.listFileSync(dir).join()).assertEqual('mine');
+    }));
+
+    // the preference as the restore and its undo write it
+    // @Uat("PR-153")
+    it('theInputMethodsInUseStay', 0, async () => harnessCase('RestoresHarness/theInputMethodsInUseStay', async () => {
+      const group = groupOf({});
+      const there = `${group}/there`;
+      const phone = `${group}/phone`;
+      [there, phone].forEach((d: string) => fileIo.mkdirSync(d, true));
+      const prefs = (list: string[]): Map<string, string> => new Map(list.length > 0 ? [[ENABLED_METHODS, JSON.stringify(list)]] : []);
+      const has = (dir: string): BackupCaps => {
+        const c = caps(dir);
+        c.inputMethods = INPUT_METHODS.map((m: string[]) => m[0]);
+        return c;
+      };
+      const out = `${group}/list.youmobackup`;
+      const its = localOf(prefs([WUBI, ENGLISH]), []);
+      await new BackupTasks(rootsOf(there), 'a').export(has(there), {
+        build: 1, created: 7, settingsJson: its.settingsJson, inputMethodsJson: its.inputMethodsJson, favorites: [], clipFolders: [], customThemes: [], android: []
+      }, undefined, out);
+      const tasks = new BackupTasks(rootsOf(phone), 'b');
+      const wrote = async (p: BackupPending): Promise<string> => {
+        const change = methodsChange(p.inputMethodsJson ?? '');
+        await over(tasks, p);
+        return change.removes.length > 0 ? 'none' : methodsOf(String(change.puts[0][1])).join();
+      };
+      let turns = 0;
+      const restore = async (now: Map<string, string>): Promise<string> => {
+        // one of its own each time, as the page has: the last one's is the undo's
+        const owner = `owner${++turns}`;
+        await tasks.inspect(out, has(phone), owner);
+        return wrote(await tasks.commit(owner, localOf(now, []), []));
+      };
+      const mine = [PINYIN, SHUANGPIN, ENGLISH];
+      const merged = [WUBI, ENGLISH, PINYIN, SHUANGPIN];
+      expect(await restore(prefs(mine))).assertEqual(merged.join());
+      expect(await wrote(await tasks.undo('undo', localOf(prefs(merged), [])))).assertEqual(mine.join());
+      expect(await restore(prefs(merged))).assertEqual(merged.join());
+      // as installed, nothing stored
+      expect(await restore(prefs([]))).assertEqual([WUBI, ENGLISH].join());
+      expect(await wrote(await tasks.undo('undo2', localOf(prefs([WUBI, ENGLISH]), [])))).assertEqual('none');
     }));
 
     // @Uat("PR-145")

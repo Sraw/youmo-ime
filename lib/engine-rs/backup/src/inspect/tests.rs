@@ -450,7 +450,7 @@ fn settings_and_input_methods_are_this_phones_and_no_value_is_told() {
             serde_json::json!({"v": 1, "values": {"address_url_suffixes": secret, "normal_mode_theme": theme,
                 "normal_mode_theme_kept": false}})
         );
-        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "wubi98"]));
+        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "pinyin", "wubi98"]));
     }
 }
 

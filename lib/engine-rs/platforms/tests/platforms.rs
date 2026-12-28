@@ -742,7 +742,7 @@ fn every_page_of_the_nine_keys_letters_says_the_same() {
 /// Android's and HarmonyOS's input methods are Rust's, in its order, and say in Chinese what the iPhone shows from there.
 #[test]
 fn every_platform_names_the_input_methods_as_rust_does() {
-    use youmo_engine::runtime::im::LISTED;
+    use youmo_engine::runtime::im::{ENGLISH, INSTALLED, LISTED, PINYIN};
     let strings = text("app/src/main/res/values-zh-rCN/strings.xml");
     let said = |name: &str| {
         let after = strings.split_once(&format!("name=\"{name}\">")).unwrap_or_else(|| panic!("{name}")).1;
@@ -770,6 +770,11 @@ fn every_platform_names_the_input_methods_as_rust_does() {
     };
     assert_eq!(LISTED.map(|m| (m.id, m.name)).to_vec(), table("INPUT_METHODS"));
     assert_eq!(LISTED.map(|m| (m.id, m.about)).to_vec(), table("ABOUTS"));
+
+    // a restore takes a list like this one for never chosen
+    assert_eq!([PINYIN, ENGLISH], INSTALLED);
+    assert!(harmony.contains("const INSTALLED: string[] = [PINYIN, ENGLISH];"));
+    assert!(text("ios/Shared/InputMethods.swift").contains("static let installed = [pinyin, english]"));
 }
 
 /// HarmonyOS names a backup's kinds and why one is left by strings, where a new one falls silently to 别的内容 or 这个平台没有;

@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use youmo_board::clip_folders::merged;
 use youmo_board::renamed_keys;
+use youmo_engine::runtime::im::{ENGLISH, INSTALLED};
 use youmo_host::quickphrase_book::files::clip_folder;
 use youmo_settings::schema::{
     Check, Kind, LONG_TEXT_MAX, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
@@ -340,13 +341,21 @@ pub(crate) fn quick_phrase_state_json(off: &[&str], used: Option<&str>) -> Strin
     format!("{}\n", serde_json::Value::Object(o))
 }
 
+/// Those a restore leaves in use: the backup's, then the phone's others: none the user put there is taken away. A phone's
+/// list still as installed nobody chose, and it gives way to one that types Chinese.
+pub fn merged_input_methods(backup: Vec<String>, phone: Vec<String>) -> Vec<String> {
+    let phone = if phone == INSTALLED && backup.iter().any(|i| i != ENGLISH) { Vec::new() } else { phone };
+    let mut seen = HashSet::new();
+    backup.into_iter().chain(phone).filter(|i| seen.insert(i.clone())).collect()
+}
+
 #[derive(Deserialize)]
 struct InputMethodsFile {
     enabled: Few<String>,
     offered: Few<String>,
 }
 
-/// The input methods in use, in their order, and all a phone has.
+/// The input methods in use, in their order, and all a phone has: `offered` is for 0.8.0, which reads no file without it.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct InputMethods {
     pub enabled: Vec<String>,
@@ -371,14 +380,8 @@ impl InputMethods {
         Vec::into_iter(off).map(|i| (SkipReason::NotOnThisPlatform, i)).collect()
     }
 
-    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are.
     pub(crate) fn merged(self, phone: InputMethods) -> InputMethods {
-        let offered: HashSet<String> = self.offered.into_iter().collect();
-        let own = phone.enabled.iter().filter(|i| !offered.contains(*i)).cloned();
-        let mut seen = HashSet::new();
-        let mut enabled: Vec<String> = self.enabled.into_iter().chain(own).collect();
-        enabled.retain(|i| seen.insert(i.clone()));
-        if enabled.is_empty() { phone } else { InputMethods { enabled, offered: phone.offered } }
+        InputMethods { enabled: merged_input_methods(self.enabled, phone.enabled), offered: phone.offered }
     }
 
     pub(crate) fn json(&self) -> String {
@@ -483,6 +486,24 @@ mod tests {
 
     fn one(key: &str, value: &str) -> (String, Vec<(SkipReason, String)>) {
         take(&format!("{{\"v\":1,\"values\":{{\"{key}\":{value}}}}}"), "android").unwrap()
+    }
+
+    // @Uat("PR-153")
+    #[test]
+    fn a_list_as_installed_gives_way_to_the_backups() {
+        let v = |s: &[&str]| -> Vec<String> { s.iter().map(|s| s.to_string()).collect() };
+        let merged = |backup: &[&str], phone: &[String]| merged_input_methods(v(backup), phone.to_vec());
+        let new = v(&[im::PINYIN, im::ENGLISH]);
+        let first = merged(&[im::WUBI, im::ENGLISH], &new);
+        assert_eq!(first, [im::WUBI, im::ENGLISH]);
+        assert_eq!(merged(&[im::WUBI, im::ENGLISH], &first), first, "the same file again");
+        assert_eq!(merged(&[im::STROKE], &first), [im::STROKE, im::WUBI, im::ENGLISH], "another");
+        assert_eq!(merged(&[], &new), new);
+        assert_eq!(merged(&[im::ENGLISH], &new), [im::ENGLISH, im::PINYIN], "no Chinese left of the backup's");
+        // changed: another order, one more, one less
+        for phone in [&[im::ENGLISH, im::PINYIN][..], &[im::PINYIN, im::ENGLISH, im::STROKE], &[im::PINYIN]] {
+            assert_eq!(merged(&[im::WUBI], &v(phone)), [&[im::WUBI], phone].concat());
+        }
     }
 
     // each crate names the schemes itself: the settings' table stands without the engine
@@ -713,27 +734,38 @@ mod tests {
         assert_eq!(favorites(br#"{"v":2}"#), Err(SkipReason::NewerItem));
     }
 
+    // @Uat("PR-153")
     #[test]
-    fn input_methods_are_the_backups_then_the_phones_its_writer_lacked() {
+    fn input_methods_are_the_backups_then_the_phones_others() {
         let ims = |enabled: &[&str], offered: &[&str]| InputMethods {
             enabled: enabled.iter().map(|s| s.to_string()).collect(),
             offered: offered.iter().map(|s| s.to_string()).collect(),
         };
         let here = ["pinyin", "wubi98", "stroke", "en"];
         for (backup, offered, phone, merged) in [
-            // the backup's order; one the writer had off is off here
-            (&["en", "pinyin"][..], &["pinyin", "en", "stroke"][..], &["pinyin", "stroke"][..], &["en", "pinyin"][..]),
-            // the phone's own, its writer had none of
+            // the backup's order; one the writer had and did not use stays
+            (
+                &["en", "pinyin"][..],
+                &["pinyin", "en", "stroke"][..],
+                &["pinyin", "stroke"][..],
+                &["en", "pinyin", "stroke"][..],
+            ),
+            // the phone's others in theirs
             (&["pinyin"], &["pinyin"], &["wubi98", "pinyin", "en"], &["pinyin", "wubi98", "en"]),
             // one the phone has not
             (&["cangjie", "en", "en"], &["cangjie", "en"], &["en"], &["en"]),
-            // none left: the phone's stay
+            // none left: the phone's as they are
             (&["cangjie"], &["cangjie", "en", "pinyin"], &["pinyin", "en"], &["pinyin", "en"]),
+            (&[], &["pinyin", "en"], &["stroke", "en"], &["stroke", "en"]),
         ] {
             let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
             let left = b.only(&here.map(str::to_owned));
             assert_eq!(left.len(), usize::from(backup.contains(&"cangjie")));
             assert_eq!(b.merged(ims(phone, &here)), ims(merged, &here));
+            // the same file again
+            let mut b = ims(backup, offered);
+            b.only(&here.map(str::to_owned));
+            assert_eq!(b.merged(ims(merged, &here)), ims(merged, &here));
         }
     }
 }

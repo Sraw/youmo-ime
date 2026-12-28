@@ -104,6 +104,9 @@ internal class PhoneBackup(private val dirs: UserDataManager.Dirs, prefs: () -> 
             File(home, STAGING).walkTopDown().drop(1).map { it.toRelativeString(home) to it }
         }
 
+        /** A step's source, on whichever volume it is. */
+        fun file(src: String): File = homes.filterNotNull().map { File(it, src) }.firstOrNull { it.exists() } ?: File(home(), src)
+
         fun prepare(steps: List<RestorePlan.Step>) = backups.prepare(owner, settings.local(), steps.map { step ->
             val volume = if (step.root == RestorePlan.PACKS) volume(dirs.theme) else volume(roots.getValue(step.root))
             step.src?.let { bring(it, volume) }

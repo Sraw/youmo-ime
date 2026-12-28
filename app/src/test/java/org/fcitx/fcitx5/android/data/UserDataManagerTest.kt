@@ -130,6 +130,18 @@ class UserDataManagerTest {
     }
 
     @Test
+    @Uat("PR-153")
+    fun aZipsInputMethodsJoinThePhones() {
+        fun profile(vararg methods: String) = "[Groups/0]\nName=G\nDefault Layout=us\nDefaultIM=\n" +
+            methods.withIndex().joinToString("") { (i, m) -> "[Groups/0/Items/$i]\nName=$m\nLayout=\n" }
+        val phone = install("phone")
+        val file = File(phone.config.apply { mkdirs() }, "profile").apply { writeText(profile("engine-pinyin", "engine-shuangpin", "keyboard-us")) }
+        UserDataManager.import(zip(BuildConfig.APPLICATION_ID, "external/config/profile" to profile("engine-wubi", "keyboard-us")), phone).getOrThrow()
+        val names = Regex("(?m)^Name=(.*-.*)$").findAll(file.readText()).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("engine-wubi", "keyboard-us", "engine-pinyin", "engine-shuangpin"), names)
+    }
+
+    @Test
     fun anImportThatCannotPutTheDatabasesInPlaceLeavesThePhoneAsItWas() {
         val phone = install("phone").apply { dataBases.mkdirs() }
         File(phone.dataBases, "clbdb-wal").writeText("open")
