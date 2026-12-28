@@ -1659,12 +1659,12 @@
   5. 单手、悬浮、分体、横屏各按住一个键；键盘在很矮的窗口里时按住最上一行的键。
 - **预期**：
   1. 弹出的字上面有半行高的一条，中间一支铅笔；打出 `1`；
-  2. 手指滑过最上面一行字的一半高（不用滑到铅笔上，那样手指会盖住它）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
+  2. 手指从 `q` 往上滑换一行字的一倍半远（不用滑到铅笔上）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
   3. 打开 App 的 **按键字符和快捷键**，`q` 的编辑框已经开着；`q` 没有打出来，`ni` 和从键盘打开别的设置页时一样；
   4. `p`、`a`、`2` 都有；回车和空格的菜单没有；
   5. 都有，不超出键盘能画的地方；上面放不下时没有铅笔，字还是原来的位置。
 - **JVM**：KeyListPencilTest.aKeyOverTheListOpensItsEditor、letGoWhereItOpenedTheFirstIsTyped、whatHasNoListOfItsOwnHasNoPencil；PopupOverridesFragmentTest.thePencilsKeyIsOpenOnce
-- **Rust**：`popup_open.rs` 的 `the_pencil_is_a_key_over_the_top_row_wherever_across`、`over_two_rows_neither_drawn_picks_the_pencil`；`edited_from_the_keyboard.rs`
+- **Rust**：`popup_open.rs` 的 `the_pencil_is_a_row_and_a_half_over_the_top_one_wherever_across`、`over_two_rows_the_second_comes_before_the_pencil`；`edited_from_the_keyboard.rs`
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeysHarness.thePencilOverAListOpensItsEditor。
 
 ### KB-551 [P1] 长按弹出后往下滑出这个键：不选但还开着，滑回来接着选

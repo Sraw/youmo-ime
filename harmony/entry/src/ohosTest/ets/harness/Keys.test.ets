@@ -411,8 +411,8 @@ export default function keysHarnessTest() {
         h.clock.advance(HELD_MS);
         const popup = present(Array.from(h.acts.popups.values())[0], 'popup');
         const key = h.acts.px(40);
-        // up: keys over the key's top, the list's rows and then the pencil
-        const to = b.top - h.acts.px(6) - key * (popup.open.rows().length - 2 + up);
+        // up: rows' ways over the list's top one, each 0.6 of a popup key's height
+        const to = y - key * 0.6 * (popup.open.rows().length - 2 + up);
         const fingers = present(h.acts.fingers, 'fingers');
         const go = (to: number): void => fingers.moved([{ id: f, x: x, y: to }], [], h.clock.now());
         go(y);
@@ -425,11 +425,11 @@ export default function keysHarnessTest() {
         h.settle();
         return seen;
       };
-      const short = at('b', 0.4, false);
+      const short = at('b', 1.3, false);
       const first = field.text;
-      const back = at('b', 0.6, false);
+      const back = at('b', 1.7, false);
       const twice = field.text;
-      const picked = at('b', 1.1, true);
+      const picked = at('b', 3, true);
       const opened = pages.join();
       const f = h.press('enter');
       h.clock.advance(HELD_MS);
