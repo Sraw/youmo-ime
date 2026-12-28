@@ -185,7 +185,10 @@ const FILES: [&str; 37] = [
     "tar", "apk", "ipa", "hap", "html",
 ];
 /// After these letters and digits however mixed are a number.
-const NUMBER_WORDS: [&str; 10] = ["单号", "订单", "运单", "快递", "编号", "序列号", "代码", "税号", "sn", "order"];
+const NUMBER_WORDS: [&str; 13] =
+    ["单号", "订单", "运单", "快递", "编号", "号码", "序列号", "信用代码", "发票代码", "税号", "sn", "s/n", "order"];
+/// What says that the digits after a # are a colour's.
+const COLOUR_WORDS: [&str; 4] = ["色", "背景", "底", "渐变"];
 
 /// Five digits or more, however parted and with letters or none, that are no date, time or amount, nor a colour, a key or
 /// a file's name.
@@ -207,10 +210,13 @@ fn has_number(text: &[char]) -> bool {
         if machine.is_none() && from >= looked && !labelled {
             let chain = chain_end(text, from);
             looked = chain;
-            match key(&text[from..chain]) {
-                Key::Holding => return true,
-                Key::Whole => machine = Some(chain),
-                Key::No => machine = file_name(text, chain),
+            machine = file_name(text, chain);
+            if machine.is_none() {
+                match key(&text[from..chain]) {
+                    Key::Holding => return true,
+                    Key::Whole => machine = Some(chain),
+                    Key::No => {}
+                }
             }
         }
         if let Some(end) = machine {
@@ -257,15 +263,24 @@ fn digits_of(word: &[char]) -> usize {
     if longest >= 5 && !secret { longest } else { 0 }
 }
 
-/// What stands before `at`, but for spaces, colons and a #.
+/// What stands before `at`, but for what joins it to its name: 单号：, 订单号是, 单号(.
 fn said_before(text: &[char], at: usize) -> Vec<char> {
     let before = &text[at.saturating_sub(12)..at];
-    let end = before.iter().rposition(|c| !" :#=".contains(*c)).map_or(0, |i| i + 1);
+    let end = before.iter().rposition(|c| !" :#=(\n\r是为".contains(*c)).map_or(0, |i| i + 1);
     before[..end].iter().map(char::to_ascii_lowercase).collect()
 }
 
+/// Whether `text` ends with one of `words`, no part of a longer English one: border is no order.
+fn ends_word(text: &[char], words: &[&str]) -> bool {
+    words.iter().any(|w| {
+        let start = text.len().saturating_sub(w.chars().count());
+        let inside = w.is_ascii() && start > 0 && text[start - 1].is_ascii_alphanumeric();
+        ends(text, w) && !inside
+    })
+}
+
 fn after_number_word(text: &[char], at: usize) -> bool {
-    at > 0 && !text[at - 1].is_ascii_alphanumeric() && ends_any(&said_before(text, at), &NUMBER_WORDS)
+    at > 0 && !text[at - 1].is_ascii_alphanumeric() && ends_word(&said_before(text, at), &NUMBER_WORDS)
 }
 
 /// Where the colour ends that begins at `from`: #000000, 0xFF123456. 订单 #123456 is a number.
@@ -279,8 +294,11 @@ fn colour(text: &[char], from: usize) -> Option<usize> {
         return None;
     }
     let before = said_before(text, from);
-    let named = before.last().is_some_and(|c| is_han(*c) && *c != '色')
-        || ends_any(&before, &["order", "ticket", "issue", "no", "no."]);
+    let coloured = (0..before.len()).any(|i| starts_any(&before, i, &COLOUR_WORDS));
+    let named = text[from..word].iter().all(char::is_ascii_digit)
+        && !coloured
+        && (before.last().is_some_and(|c| is_han(*c))
+            || ends_word(&before, &["order", "ticket", "issue", "no", "no.", "qq"]));
     let one = text[from..word].iter().all(|c| *c == text[from]);
     (one || !named).then_some(word)
 }
@@ -308,11 +326,14 @@ fn key(chain: &[char]) -> Key {
     if turns(chain) < 5 {
         return Key::No;
     }
-    // a phone, QQ12345678, a company's code; UPS's
+    // a phone, QQ12345678, RA123456789CN; a company's code; UPS's
     let number = |p: &&[char]| {
         let letters = p.iter().take_while(|c| c.is_ascii_alphabetic()).count();
         let digits = p[letters..].iter().take_while(|c| c.is_ascii_digit()).count();
-        (letters <= 3 && digits >= 8) || (p.len() == 18 && p.starts_with(&['1', 'Z']))
+        let rest = &p[letters + digits..];
+        let few = letters <= 3 && digits >= 8 && rest.len() <= 3 && rest.iter().all(char::is_ascii_alphabetic);
+        let capital = p.len() == 18 && !p.iter().any(char::is_ascii_lowercase);
+        few || (capital && (p.starts_with(&['1', 'Z']) || (letters == 0 && digits >= 8)))
     };
     if parts.iter().any(number) { Key::Holding } else { Key::Whole }
 }
