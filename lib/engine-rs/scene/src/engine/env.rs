@@ -26,6 +26,8 @@ pub struct Env {
     pub dock: Dock,
     pub dark: bool,
     pub flat: bool,
+    /// The platform draws a theme's background picture; the iPhone's draws the background colour for it.
+    pub pictures: bool,
     pub input: Input,
     pub shift: Shift,
     pub texts: Texts,
@@ -52,6 +54,7 @@ impl Env {
             dock: Dock::Right,
             dark: false,
             flat: false,
+            pictures: true,
             input: Input::default(),
             shift: Shift::None,
             texts: Texts::default(),

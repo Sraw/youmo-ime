@@ -5,11 +5,10 @@
 package org.fcitx.fcitx5.android.input.candidates
 
 import android.graphics.Canvas
-import androidx.core.graphics.createBitmap
-import org.junit.Assert.assertTrue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.graphics.createBitmap
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
@@ -21,6 +20,7 @@ import org.fcitx.fcitx5.android.input.candidates.expanded.GridPagingCandidateVie
 import org.fcitx.fcitx5.android.input.candidates.floating.LabeledCandidateItemUi
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

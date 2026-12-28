@@ -201,7 +201,7 @@ impl PopupBuilder<'_> {
     }
 
     fn paint(&self) -> Paint<'_> {
-        Paint { theme: self.theme, density: self.d() }
+        Paint { theme: self.theme, density: self.d(), bare: None }
     }
 
     fn values(&self, widget: &str, states: &States) -> crate::theme::cascade::Values {

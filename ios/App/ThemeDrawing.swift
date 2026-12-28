@@ -56,7 +56,7 @@ final class ThemeDrawing {
     private func env(shift: String, width: CGFloat = size.width, marks: [String: String] = ThemeDrawing.marks) throws -> String {
         let env: [String: Any] = [
             "width": width * Self.density, "height": Self.size.height * Self.density, "density": Self.density,
-            "dark": source.dark, "shift": shift, "input": ["langKey": true, "ime": "pinyin"],
+            "dark": source.dark, "pictures": false, "shift": shift, "input": ["langKey": true, "ime": "pinyin"],
             // as nothing set: a preview's keys are the app's
             "marks": ["nineOne": nineOne(punctuation: marks, lists: "", scroll: "", english: false, field: "")],
             "texts": ["imeName": "拼音", "back": "返回", "returnLabel": "换行", "returnIcon": "enter",
