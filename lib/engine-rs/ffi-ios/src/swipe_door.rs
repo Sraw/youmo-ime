@@ -20,7 +20,7 @@ use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
 use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::built_in;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
-use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
+use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, KeyboardVariant, key_defaults};
 use youmo_scene::layout::{check, user};
 use youmo_scene::rules::key_marks::{self, At};
 use youmo_scene::scene::MarkFate;
@@ -341,6 +341,8 @@ fn resolver(board: Board, lists: &KeyLists, slots: &SwipeSlots) -> Option<KeyRes
         Board::Own(text) => LayoutText::user(text.into()),
     };
     let (variant, nodes) = wire::layout_nodes(&text)?;
+    // a list is kept whole: what only a scheme with a semicolon shows is in it too
+    let variant = KeyboardVariant { semicolon: true, ..variant };
     // the editor shows variables as their text: no time asked
     let clock = || Now { year: 1970, month: 1, day: 1, weekday: 4, hour: 0, minute: 0, second: 0 };
     Some(KeyResolver::new(variant, lists.clone(), slots.clone(), nodes, Box::new(clock)))
@@ -1071,6 +1073,28 @@ mod tests {
         let tabs = e.tabs();
         assert_eq!((tabs[0].edited, tabs[7].edited), (0, 1), "the 26 keys' H is its own");
         assert_eq!(e.key_editor("full/h".into()).unwrap().items(), full);
+    }
+
+    #[test]
+    fn the_18_keys_l_keeps_its_colon_when_its_list_is_saved() {
+        let listed = Some("@2\ng18/l\tset\t*\tl\t;\tL\t:\t★".to_string());
+        for (lists, corner) in [(None, "-"), (listed, "l")] {
+            let e = SwipeEditor::new(SwipeSettings { lists, ..fresh() }, None, Vec::new(), Vec::new());
+            let texts = |ed: &ListEditor| ed.items().into_iter().map(|i| i.text).collect::<Vec<_>>();
+            let ed = e.key_editor("g18/l".into()).expect("L has a long press");
+            let was = texts(&ed);
+            assert!(was.contains(&":".to_string()), "{was:?}");
+            // the keyboard's corner is as without it
+            let tabs = e.tabs();
+            let cap = tabs[3].rows.iter().flatten().find(|c| c.slot_key == "g18/l").unwrap();
+            assert_eq!(cap.hint, corner);
+            assert_eq!(ed.add("ä".into(), None), ListAdded::Added);
+            let first = way(&SwipeSlot::First);
+            assert!(e.save_key("g18/l".into(), first.clone(), first, None, None, Some(ed)));
+            assert!(e.settings().lists.is_some_and(|l| l.contains(':')), "{:?}", e.settings().lists);
+            let now = texts(&e.key_editor("g18/l".into()).unwrap());
+            assert!(was.iter().all(|t| now.contains(t)) && now.contains(&"ä".to_string()), "{was:?} {now:?}");
+        }
     }
 
     // @Uat("ST-106")

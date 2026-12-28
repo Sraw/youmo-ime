@@ -449,7 +449,7 @@ mod tests {
     use std::path::PathBuf;
     use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_FORMAT, TEXT_MIN_VERSION, requirements};
     use youmo_pack::manifest::hex;
-    use youmo_pack::testing::{scratch, stored_zip, test_seed};
+    use youmo_pack::testing::{any_zip, scratch, stored_zip, test_seed};
 
     const VERSION: i32 = TEXT_MIN_VERSION + 1;
 
@@ -463,6 +463,17 @@ mod tests {
     }
 
     fn signed(seed: [u8; 32], kind: &str, version: i32, format: i32, data: &[u8]) -> Vec<u8> {
+        zipped(seed, kind, version, format, data, stored_zip)
+    }
+
+    fn zipped(
+        seed: [u8; 32],
+        kind: &str,
+        version: i32,
+        format: i32,
+        data: &[u8],
+        zip: impl Fn(&[(&str, &[u8])]) -> Vec<u8>,
+    ) -> Vec<u8> {
         let name = if kind == "text" { "engine/pinyin.data" } else { "voice/model.bin" };
         let manifest = format!(
             r#"{{"pack":"{kind}","version":{version},"format":{format},"key":"test","files":[{{"path":"{name}","size":{},"sha256":"{}"}}]}}"#,
@@ -470,7 +481,12 @@ mod tests {
             hex(&Sha256::digest(data))
         );
         let sig = SigningKey::from_bytes(&seed).sign(manifest.as_bytes()).to_bytes();
-        stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), (name, data)])
+        zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), (name, data)])
+    }
+
+    // as another tool zips one again
+    fn compressed(version: i32) -> Vec<u8> {
+        zipped(test_seed(), "text", version, TEXT_FORMAT, &vec![1; 300_000], |files| any_zip(files, true, true))
     }
 
     fn text(version: i32, fill: u8) -> Vec<u8> {
@@ -688,6 +704,11 @@ mod tests {
         assert_eq!(said(p.take(&damaged, all, &w())), "包里的文件坏了（engine/pinyin.data），请重新下载");
         // cut short, as a download that did not finish
         assert_eq!(said(p.take(&next[..150_000], all, &w())), "包里的文件坏了（engine/pinyin.data），请重新下载");
+        let whole = compressed(VERSION + 2);
+        assert_eq!(
+            said(p.take(&whole[..whole.len() - 100], all, &w())),
+            "包里的文件坏了（engine/pinyin.data），请重新下载"
+        );
         let anothers = signed([7; 32], "text", 9, TEXT_FORMAT, b"x");
         assert_eq!(said(p.take(&anothers, all, &w())), "签名不对：不是幽默输入法发布的包");
         let voice = pack("voice", 9, youmo_pack::built::VOICE_FORMAT, b"x");

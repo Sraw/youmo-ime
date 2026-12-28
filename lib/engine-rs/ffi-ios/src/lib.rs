@@ -458,16 +458,37 @@ const SPACE_MARGIN: u64 = 16 << 20;
 
 /// Reads the pack at [path] through as Android's import does (signature, manifest, every file's hash) and writes it to
 /// [out] as the build makes packs (STORED, to be mapped in place) whatever zip it came as; nothing left at [out] if it
-/// is refused. Refused before anything is written: a pack not a text pack, one that does not fit in [free] bytes, or
-/// one older than the [installed] version. Throws Failed saying why.
+/// is refused. Refused before anything is written: a pack not a text pack, one no newer than the app's [own] (its
+/// version), one that does not fit in [free] bytes, or one older than the [installed] version. Throws Failed saying why.
 #[uniffi::export]
-pub fn check_pack(path: String, out: String, free: u64, installed: Option<i32>) -> Result<PackInfo, TypingError> {
+pub fn check_pack(
+    path: String,
+    out: String,
+    free: u64,
+    own: Option<i32>,
+    installed: Option<i32>,
+) -> Result<PackInfo, TypingError> {
+    checked(&youmo_pack::built::checker(), Path::new(&path), Path::new(&out), free, own, installed)
+}
+
+fn checked(
+    checker: &youmo_pack::shelf::Checker,
+    path: &Path,
+    out: &Path,
+    free: u64,
+    own: Option<i32>,
+    installed: Option<i32>,
+) -> Result<PackInfo, TypingError> {
     use youmo_pack::manifest::PackKind;
     use youmo_pack::shelf::Refusal;
-    let checking = youmo_pack::built::checker().begin(Path::new(&path)).map_err(refused)?;
+    let checking = checker.begin(path).map_err(refused)?;
     let m = checking.manifest();
     if m.kind != PackKind::Text {
         return Err(failed("这是语音包，不是文字包".to_string()));
+    }
+    // before the room is asked for: what the app has already needs none
+    if let Some(own) = own.filter(|&v| m.version <= v) {
+        return Err(failed(format!("App 自带的文字包（v{own}）不比它旧，不用导入")));
     }
     let need = m.size().saturating_add(SPACE_MARGIN);
     if need > free {
@@ -476,7 +497,7 @@ pub fn check_pack(path: String, out: String, free: u64, installed: Option<i32>) 
     if installed.is_some_and(|v| m.version < v) {
         return Err(failed(format!("这个包（{}）比已导入的（{}）旧", m.version, installed.unwrap_or_default())));
     }
-    let m = checking.write_to(Path::new(&out)).map_err(refused)?;
+    let m = checking.write_to(out).map_err(refused)?;
     Ok(PackInfo { version: m.version, format: m.format, size: m.size() })
 }
 
@@ -624,5 +645,69 @@ mod gate_tests {
         );
         assert_eq!(gate_of(Refusal::Unreadable("gone".into())), PackGate::Damaged);
         assert_eq!(pack_gate("/nonexistent/text.youmopack".into()), Some(PackGate::Damaged));
+    }
+}
+
+#[cfg(test)]
+mod import_tests {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+    use sha2::{Digest, Sha256};
+    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION, requirements};
+    use youmo_pack::manifest::hex;
+    use youmo_pack::shelf::Checker;
+    use youmo_pack::testing::{any_zip, scratch, test_seed};
+
+    const DATA: &[u8] = b"the text pack's words, more than a line of them";
+
+    fn pack(version: i32, deflate: bool) -> Vec<u8> {
+        let manifest = format!(
+            r#"{{"pack":"text","version":{version},"format":{TEXT_FORMAT},"key":"test","files":[{{"path":"engine/pinyin.data","size":{},"sha256":"{}"}}]}}"#,
+            DATA.len(),
+            hex(&Sha256::digest(DATA))
+        );
+        let signature = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+        let files =
+            [("manifest.json", manifest.as_bytes()), ("manifest.sig", &signature), ("engine/pinyin.data", DATA)];
+        any_zip(&files, deflate, deflate)
+    }
+
+    fn take(pack: &[u8], free: u64, own: Option<i32>) -> Result<i32, String> {
+        let key = SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes();
+        let checker = Checker::new(vec![key], requirements()).unwrap();
+        let dir = scratch("ios-import");
+        let (picked, out) = (dir.join("in.zip"), dir.join("text.youmopack.part"));
+        std::fs::write(&picked, pack).unwrap();
+        let r = checked(&checker, &picked, &out, free, own, None);
+        assert_eq!(out.exists(), r.is_ok());
+        r.map(|m| m.version).map_err(|e| {
+            let TypingError::Failed { message } = e else { panic!("{e:?}") };
+            message
+        })
+    }
+
+    // @Uat("ST-63")
+    #[test]
+    fn a_pack_no_newer_than_the_apps_own_is_refused_before_the_room_is_asked_for() {
+        let own = TEXT_MIN_VERSION + 1;
+        let told = Err(format!("App 自带的文字包（v{own}）不比它旧，不用导入"));
+        for deflate in [false, true] {
+            assert_eq!(take(&pack(own, deflate), 0, Some(own)), told, "{deflate}");
+            assert_eq!(take(&pack(own - 1, deflate), 0, Some(own)), told, "{deflate}");
+            assert_eq!(take(&pack(own + 1, deflate), 0, Some(own)), Err("空间不够".into()), "{deflate}");
+            assert_eq!(take(&pack(own + 1, deflate), u64::MAX, Some(own)), Ok(own + 1), "{deflate}");
+            assert_eq!(take(&pack(own, deflate), u64::MAX, None), Ok(own), "{deflate}");
+        }
+    }
+
+    #[test]
+    fn a_pack_cut_off_says_to_download_it_again() {
+        for deflate in [false, true] {
+            let whole = pack(TEXT_MIN_VERSION, deflate);
+            // within the last file, the end record's 22 bytes after it
+            let cut = &whole[..whole.len() - 22 - 30];
+            let told = "包里的文件坏了（engine/pinyin.data），请重新下载";
+            assert_eq!(take(cut, u64::MAX, None), Err(told.into()), "{deflate}");
+        }
     }
 }
