@@ -15,9 +15,9 @@ import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/Sty
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI, WUBI_PINYIN } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, keyboardPuts, LAYOUTS_GEN, LayoutWrite, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, keyboardPuts, LAYOUTS_GEN, LayoutWrite, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
-import { LANG_KEY, Settings } from '../../../main/ets/common/Settings';
+import { DRAWS_NOTHING, DRAWS_STROKES, KEY_DRAWING, LANG_KEY, Settings } from '../../../main/ets/common/Settings';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape, SlotNode } from '../../../main/ets/ime/scene/SceneBytes';
@@ -143,6 +143,15 @@ async function ownSwapped(h: KeyboardHarness, board: string, a: RegExp, b: RegEx
   await h.put(PINYIN_LAYOUT, `my-${board}`);
   await h.put(LAYOUTS_GEN, gen);
   h.switchField(new FakeField());
+}
+
+// a row of the filters' commands on top of the keys, each its command's name: [name, label]
+const FILTER_KEYS: [string, string][] = [['stroke_h', '一'], ['stroke_s', '丨'], ['stroke_p', '丿'], ['stroke_n', '丶'], ['stroke_z', '乛'],
+  ['tone_1', '一声'], ['tone_2', '二声'], ['tone_3', '三声'], ['tone_4', '四声']];
+
+function filtersOnTop(text: string, width: string): string {
+  const keys = FILTER_KEYS.map((k: [string, string]) => `<key id="${k[0]}" kind="function" label="${k[1]}"${width} send="shortcut:${k[0]}"/>`);
+  return text.replace('<row', `<row>${keys.join('')}</row><row`);
 }
 
 // the keys' questions asked the moment the code line changes, inside a press before its typed(): a page whose monitor
@@ -1010,6 +1019,60 @@ export default function boardsHarnessTest() {
       expect(seen.join('; ')).assertEqual('ime-picker true false false 字 false; quickphrase false true false 字 false; ' +
         'unicode false false true 字 false; newline false false false 字| false; shortcut:select_all false false false 字 true; ' +
         'code:U+00E9 false false false 字é false');
+    }));
+    // a board of the user's with 一丨丿丶乛 and the four tones on it: which of some characters each tap leaves, and ⌫ after it
+    // @Uat("ST-737")
+    it('aRowOfFilterKeysNarrowsTheCandidates', 0, async () => harnessCase('BoardsHarness/aRowOfFilterKeysNarrowsTheCandidates', async () => {
+      const nine = /<key id="backspace"[^>]*\/>/;
+      const comma = /<key id="comma"[^>]*\/>/;
+      const shuang: [string, preferences.ValueType][] = [[ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])], [storedAs(SHUANGPIN_SCHEME), 'Ziranma'],
+        [SHUANGPIN_KEYBOARD, CUSTOM]];
+      const boards: [string, RegExp, string[], string, [string, preferences.ValueType][]][] = [
+        ['nine', nine, ['4', '2', '6'], '好绀搞耗糕', []],
+        ['nine', nine, ['4', '5'], '好孩搞耗糕', [...shuang, [SHUANGPIN_LAYOUT, 'my-nine']]],
+        ['qwerty', comma, ['h', 'a', 'o'], '好耗薅', []]];
+      const taps: string[][] = [['stroke_z'], ['stroke_z', 'stroke_p'], ['tone_1'], ['tone_3'], ['tone_4', 'stroke_h']];
+      const seen: string[] = [];
+      let gen = 0;
+      for (const b of boards) {
+        for (const drawing of [DRAWS_NOTHING, DRAWS_STROKES]) {
+          const h = await KeyboardHarness.typing(new FakeField(), settings([KEY_DRAWING, drawing], ...b[4]));
+          await ownSwapped(h, b[0], b[1], b[1], ++gen, (text: string) => filtersOnTop(text, b[0] === 'nine' ? ' width="11"' : ''));
+          const tap = (id: string): void => {
+            h.tap(id);
+            h.settle();
+          };
+          const left = (): string => {
+            const words = Typing.candidatesFrom(0, 400).words;
+            return Array.from(b[3]).filter((c: string) => words.includes(c)).join('');
+          };
+          FILTER_KEYS.forEach((k: [string, string]) => tap(k[0]));
+          const idle = `${h.preedit()}|${present(h.field, 'field').text}|${Typing.shown.candidates.length}`;
+          b[2].forEach(tap);
+          const typed = h.preedit();
+          const all = left();
+          const said = taps.map((keys: string[]) => {
+            keys.forEach(tap);
+            const kept = left();
+            // the last of them goes first, what is typed stays
+            const back = keys.map((_: string) => {
+              tap('backspace');
+              return left();
+            });
+            return `${kept} ${back.join(' ')} ${h.preedit() === typed}`;
+          });
+          tap('backspace');
+          said.push(`${h.preedit().length < typed.length} ${present(h.field, 'field').text}`);
+          seen.push(`${idle}; ${all}; ${said.join('; ')}`);
+          h.close();
+        }
+      }
+      // by a tone, every one the engine knows of a character counts: 好 has all of them
+      const same = (all: string, z: string, first: string, third: string, fourth: string): string =>
+        `||0; ${all}; ${z} ${all} true; 好 ${z} ${all} true; ${first} ${all} true; ${third} ${all} true; 耗 ${fourth} ${all} true; true `;
+      const wanted = [same('好绀搞耗糕', '好绀', '好糕', '好搞', '好绀耗'), same('好孩搞耗糕', '好孩', '好糕', '好搞', '好耗'),
+        same('好耗薅', '好', '好薅', '好', '好耗')];
+      expect(seen.join('\n')).assertEqual(wanted.map((w: string) => `${w}\n${w}`).join('\n'));
     }));
     // direction="horizontal": its items side by side
     // @Uat("ST-721")

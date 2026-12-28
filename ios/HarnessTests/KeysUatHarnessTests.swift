@@ -884,6 +884,34 @@ final class KeysUatHarnessTests: UatHarnessCase {
         }
     }
 
+    /// A row of the filters' commands on the nine keys of 双拼: a stroke, a tone, and ⌫ after each; nothing typed, nothing done.
+    // @Uat("ST-737")
+    func testARowOfFilterKeysNarrowsTheCandidates() throws {
+        let filters = ["stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z", "tone_1", "tone_2", "tone_3", "tone_4"]
+        try harness()
+        try putLayout("nine") {
+            let keys = filters.map { "<key id=\"\($0)\" kind=\"function\" label=\"\($0)\" width=\"11\" send=\"shortcut:\($0)\"/>" }.joined()
+            return $0.replacingOccurrences(of: "<row", with: "<row>\(keys)</row><row", range: $0.range(of: "<row"))
+        }
+        try launch(["-text", "字"], methods: "engine-shuangpin,keyboard-us",
+                   options: "ShuangpinProfile=Ziranma,shuangpin_keyboard=Custom,shuangpin_keyboard_layout=my-nine", key: "key-4")
+        filters.forEach { app.buttons["key-\($0)"].tap() }
+        XCTAssertEqual(h.proxy.text + preedit, "字")
+        app.buttons["key-4"].tap()
+        app.buttons["key-5"].tap()
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let first = app.buttons["cand-0"].label, typed = preedit
+        // 好 has every tone, and would stay first by one alone
+        for (keys, word) in [(["stroke_z", "stroke_p"], "好"), (["tone_1", "stroke_n", "stroke_h"], "高"), (["tone_4", "stroke_s"], "号")] {
+            keys.forEach { app.buttons["key-\($0)"].tap() }
+            XCTAssertTrue(h.until(5) { app.buttons["cand-0"].label == word }, "\(keys): \(app.buttons["cand-0"].label)")
+            keys.forEach { _ in app.buttons["key-backspace"].tap() }
+            XCTAssertTrue(h.until(5) { app.buttons["cand-0"].label == first }, "⌫ after \(keys): \(app.buttons["cand-0"].label)")
+            XCTAssertEqual(preedit, typed)
+        }
+        XCTAssertEqual(h.proxy.text.first, "字")
+    }
+
     /// A private code the engine refuses types nothing: the selection stays.
     // @Uat("ST-720")
     func testACodeNoEngineTakesLeavesTheSelection() throws {

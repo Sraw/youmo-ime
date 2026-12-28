@@ -1565,7 +1565,7 @@ keysyms by name, `layout:`, `picker:` (alone, the page shown last), `commit:`, `
 code of the symbol the key shows and `action:tone-1`…`tone-5` a tone's (`ZhuyinKeyboard.placeholder`, which
 reads 注音九键's too: a group's code by the symbols it shows, its tones, `zhuyin-slot` the separator while typing and
 the comma key else; its groups write no `letters=` but `<popup from="group"/>`, their symbols the long press, made by the key's name `zy9/N` (`key_defaults::zhuyin_group`, through the resolver);
-which command a layout's word is and what `code:` types on HarmonyOS and iOS: youmo-board's `layout_tap::of`; the items of Return's `<menu>` there, `layout_tap::menu`); anything
+which command a layout's word is and what `code:` types on HarmonyOS and iOS: youmo-board's `layout_tap::of`; the items of Return's `<menu>` there, `layout_tap::menu`; a `shortcut:` there is the command a swipe runs, and the 布局 page names as not done only what the platform's `DONE` lacks, `shortcut::runs`: a command learned goes in `DONE`); anything
 else logged and doing nothing: `code:` a scalar value (U+10FFFF at most, no surrogate), `layout:` a name,
 `emoji-search:` on or off, the reader and `SceneAction.of` the same test; a `send=` that reads as nothing
 is no tap, not its group's code). A key that does the same in a scene made anew keeps its `SceneKey`.

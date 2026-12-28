@@ -2703,6 +2703,14 @@
 - **预期**：防解包的六个都弹出「导入主题 UAT 皮肤？」，导入后在列表里，选用后键盘是皮肤的样子；真加密的提示「皮肤里有加密或用读不了的方式压缩的文件」。坏文件说明原因，或只转出读得到的部分；App 从头到尾没有退出过。
 - **JVM**：`ThemeSkinImportTest.aSkinSpoiledAgainstUnpackingImportsAsItsPlainCopy`（六个转出来的和没改过的一个字节不差，真加密的拒绝）；Rust `youmo-engine-ffi` 的 `no_bad_file_gets_past_the_door`、`closed_while_it_asks_it_ends_and_clears_its_folder`（关掉后线程停下、临时文件清掉）。
 
+### ST-737 [P1] 导入的布局：一排笔画、声调的筛选键
+- **前提**：B0-设置；一个九键改的布局，最上面加一行 9 个键：`shortcut:stroke_h`、`stroke_s`、`stroke_p`、`stroke_n`、`stroke_z`、`tone_1`…`tone_4`，键面写 一丨丿丶乛 和 一声…四声；用在双拼（自然码）上。再用在拼音上，和一个 26 键改的布局上各做一遍。**在键上划** 关着、选 **笔画/声调筛选** 各一遍。
+- **操作**：导入时看确认框。没打字时把 9 个键各点一下。双拼点 4、5，左列有 gao、hai、hao，然后点 乛；再点 丿；按两下 ⌫。点 三声，⌫；点 四声、丨，按两下 ⌫；再按一下 ⌫。
+- **预期**：确认框不说这些键「还不支持」。没打字时点了什么都不发生。乛 只留第一笔是折的字（好、孩、改），再点 丿 只剩 好 这类；三声留 好、改；四声加丨 留 号（一个字有几个声调的，每个声调都算）。每按一下 ⌫ 退掉最后点的一个，候选回到点它之前，打的编码不变；都退完了 ⌫ 才删编码。在键上划开不开都一样。
+- **JVM**：`ToneFilterUatTest.aLayoutsFilterKeysAreTheEnginesKeys`；Rust `a_row_of_filter_keys_is_nothing_the_keyboard_lacks`、`a_layouts_commands_are_done_as_a_swipe_does_them`（导入时说的话）。
+- **鸿蒙**：harness `BoardsHarness/aRowOfFilterKeysNarrowsTheCandidates`。
+- **iOS**：harness 测试 testARowOfFilterKeysNarrowsTheCandidates（KeysUatHarnessTests）。
+
 ### ST-735 [P2] 网页：皮肤转换页
 - **前提**：手机和电脑的浏览器各一；一个百度或搜狗手机版皮肤，一个有深色的更好；一个不能转的（`.cskin` 或随便一个文件）。
 - **操作**：打开 https://sraw.github.io/youmo-ime/theme-maker/convert/ （也从制作页 **新建** 里的 **皮肤转换** 点过去），点 **选择皮肤文件** 选皮肤，电脑上再拖一个进页面；勾、不勾 **带上皮肤的键位** 各点一次 **下载 .theme**，导入 App；点 **去制作页接着改**；再回来选不能转的那个。手机上左右划一划。
