@@ -12,10 +12,10 @@ import { BUILT_IN_DIR, THEMES_DIR, USER } from '../common/DrawnTheme';
 import { saveCopy } from '../common/Files';
 import { THEMES_PAGE } from '../common/InputMethods';
 import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
-import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, themePuts, Writer } from '../common/Settings';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { importTemp, THEME_IN } from '../common/Restores';
-import { cardsOf, ThemeCard, themeExportName, themePuts } from '../common/ThemeCards';
+import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
 import { ThemeImport, ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
 import { openWeb } from '../common/WebLinks';
@@ -258,7 +258,8 @@ struct ThemesPage {
     if (store === undefined) {
       return;
     }
-    Promise.all(puts.flatMap((p: string[]) => themePuts(p[0], p[1])).map((p) => store.put(p[0], p[1]))).catch((e: Error) => {
+    // in one flush: a mark without its theme would pin a version 0.8.0 chose
+    store.change(puts.flatMap((p: string[]) => themePuts(p[0], p[1])), []).catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'themes: %{public}s', e.message);
       this.toast(`没能保存：${e.message}`);
     });

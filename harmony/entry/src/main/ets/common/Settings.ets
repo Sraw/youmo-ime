@@ -141,6 +141,12 @@ export const DARK_THEME = 'dark_mode_theme';
 export const NORMAL_KEPT = 'normal_mode_theme_kept';
 export const LIGHT_KEPT = 'light_mode_theme_kept';
 export const DARK_KEPT = 'dark_mode_theme_kept';
+
+// a theme setting's choice, and beside it whether that names a version (youmo_themes::kept)
+export function themePuts(slot: string, value: string): [string, string | boolean][] {
+  return [[`${slot}_kept`, value.endsWith('#light') || value.endsWith('#dark')], [slot, value]];
+}
+
 // ImKeyboard's, each an input method's own choice of them (boardChoices)
 export const KEYBOARDS: string[][] = [[FULL, '全键盘'], ['Keys18', '18 键'], ['Keys14', '14 键'], [NINE_KEYS, '九键'], ['ZhuyinNine', '注音九键'],
   ['ZhuyinFull', '注音全键盘']];

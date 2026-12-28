@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { ThemePack, ThemePacks, ThemeShown, ThemeSlots, ThemeVersions } from 'libyoumo_ohos.so';
 import { DrawGuard, settleStopped, ThemeDisk, ThemeDoors, ThemeShelf } from '../main/ets/common/DrawnTheme';
-import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, ThemeChoice } from '../main/ets/common/Settings';
+import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, ThemeChoice, themePuts } from '../main/ets/common/Settings';
 import { listsToDraw } from '../main/ets/common/TrialLists';
-import { cardsOf, ThemeCard, themeExportName, themePuts } from '../main/ets/common/ThemeCards';
+import { cardsOf, ThemeCard, themeExportName } from '../main/ets/common/ThemeCards';
 
 const FALLBACK = new ThemeChoice('pixel', true);
 
@@ -228,12 +228,16 @@ export default function themesTest() {
       doors.stops = ['user:a@3'];
       const s = settings('user:a#light', 'user:b', 'user:a#dark');
       const puts: string[] = [];
-      const put = async (key: string, value: string): Promise<void> => {
-        puts.push(`${key}=${value}`);
+      let flushes = 0;
+      const put = async (all: [string, string | boolean][]): Promise<void> => {
+        flushes++;
+        puts.push(...all.map((p) => p.join('=')));
       };
       const name = (c: ThemeChoice): string => c.name.substring(5);
       expect(settleStopped(new Disk(), s, name, put, doors)).assertEqual('主题 a 上次显示时出错，已换回默认主题');
-      expect(puts.join(' ')).assertEqual(`${NORMAL_THEME}=pixel#dark ${LIGHT_THEME}=pixel#light`);
+      expect(puts.join(' ')).assertEqual(
+        `${NORMAL_THEME}_kept=true ${NORMAL_THEME}=pixel#dark ${LIGHT_THEME}_kept=true ${LIGHT_THEME}=pixel#light`);
+      expect(flushes).assertEqual(1);
       expect(puts.some((p: string) => p.startsWith(DARK_THEME))).assertFalse();
       await new Promise<void>((done: () => void) => setTimeout(done, 20));
       expect(doors.asked.join(';')).assertEqual('settle user:a@3');
@@ -244,11 +248,11 @@ export default function themesTest() {
       const doors = new Doors();
       doors.stops = ['cream@4'];
       const puts: string[] = [];
-      const put = async (key: string, value: string): Promise<void> => {
-        puts.push(`${key}=${value}`);
+      const put = async (all: [string, string | boolean][]): Promise<void> => {
+        puts.push(...all.map((p) => p.join('=')));
       };
       settleStopped(new Disk(), settings('user:cream', 'cream', 'user:cream'), (c: ThemeChoice) => c.name, put, doors);
-      expect(puts.join(' ')).assertEqual(`${DARK_THEME}=pixel#dark`);
+      expect(puts.join(' ')).assertEqual(`${DARK_THEME}_kept=true ${DARK_THEME}=pixel#dark`);
     });
 
     it('settings_that_did_not_read_are_not_written_over_for_a_stopped_theme', 0, () => {

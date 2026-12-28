@@ -70,11 +70,6 @@ export function cardsOf(own: ThemePacks, ownDir: string, builtIn: ThemePacks, bu
 }
 
 /** A theme's file name to save it as, from its label: what no file name may hold made _. */
-// a theme setting's choice, and beside it whether that names a version (youmo_themes::kept)
-export function themePuts(slot: string, value: string): [string, string | boolean][] {
-  return [[`${slot}_kept`, value.endsWith('#light') || value.endsWith('#dark')], [slot, value]];
-}
-
 export function themeExportName(name: string): string {
   const safe = name.replace(/[\/\\:]/g, '_').trim().replace(/^\.+|\.+$/g, '');
   return `${safe.length > 0 ? safe : 'theme'}.theme`;

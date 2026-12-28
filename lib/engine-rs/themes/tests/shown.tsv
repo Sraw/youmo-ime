@@ -17,3 +17,4 @@ off	user:pair#dark		dark	pair	dark
 off	user:pair#dark	kept	dark	pair	dark
 off	suya#light		dark	suya	light
 off	user:day		dark	day	light
+off	user:day#dark	kept	dark	day	light

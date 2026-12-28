@@ -157,8 +157,13 @@ the slot's as a built-in's is, but where the slot's `_kept` is false (`youmo_the
 `ThemeManager.evaluateActiveTheme`; `themes/tests/shown.tsv` holds both): 0.8.0 showed an imported pair in the
 system's version whatever the slot named, so a slot it wrote goes on so. Every choice of a theme writes the slot
 and `<slot>_kept` together, true where it names a version (`ManagedThemePreference.setValue`; HarmonyOS's
-`themePuts`; iPhone's `ThemeModel.set`): a new way to choose a theme must too. Renaming a slot's theme for an
-import drops it, and a restore sets it false for a slot of a backup without it (`settle_themes`). `BuiltinThemeFiles` reads them (`ThemeManager.BuiltinThemes`, Monet's first): each
+`themePuts`; iPhone's `ThemeModel.set`): a new way to choose a theme must too, and what puts a slot back to its
+default takes the mark with it. A restore sets it false for a slot of a backup without it (`settle_themes`).
+An import never changes it, nor the version the slot names, while the theme keeps its name: `x#dark` chosen, x replaced by a
+pack of one version is shown in that one (Android's `getTheme`), and by one of two again in the dark. x chosen while
+it had one version follows the system once it has two. On the iPhone, not following the system, the card of the theme
+in use shows, and a tap on it keeps, the version in use (`ThemeModel.startDark`, HarmonyOS's `ThemeCard.startDark`);
+版本 has neither chosen where the mark is false. `BuiltinThemeFiles` reads them (`ThemeManager.BuiltinThemes`, Monet's first): each
 version a `Theme.Builtin` of that version's 24 colours (`reader.rs`'s `REQUIRED_COLORS`; the native code reads
 those as before) drawn as `LookDefaults` with them, which is what the files' styles say
 (`scene/tests/look_theme.rs`: every built-in theme draws as its colours with the default look). Monet's colours are `system(role, fallback)`: `ThemeMonet.systemColors` gives the roles from

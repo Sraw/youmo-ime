@@ -362,21 +362,16 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
     fun namesTheme(name: String): Boolean = themeSlots.any { slotValue(it) == name }
 
-    /** On disk before it returns, as the old theme's json is deleted next. The version [to] names is none the user chose. */
+    /** On disk before it returns, as the old theme's json is deleted next. */
     fun renameThemeRefs(from: String, to: String): Boolean {
         val keys = themeSlots.filter { slotValue(it) == from }
         if (keys.isEmpty()) return true
-        return sharedPreferences.edit().apply {
-            keys.forEach {
-                putString(it, to)
-                remove("${it}_kept")
-            }
-        }.commit()
+        return sharedPreferences.edit().apply { keys.forEach { putString(it, to) } }.commit()
     }
 
     fun dropThemeRefs(refs: Set<String>): Boolean {
         val keys = themeSlots.filter { slotValue(it) in refs }
-        if (keys.isNotEmpty()) sharedPreferences.edit { keys.forEach(::remove) }
+        if (keys.isNotEmpty()) sharedPreferences.edit { keys.forEach { remove(it).remove("${it}_kept") } }
         return keys.isNotEmpty()
     }
 

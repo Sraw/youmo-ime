@@ -189,7 +189,7 @@ mod tests {
             assert_eq!((x.id.as_str(), x.dark), (id, dark == "dark"), "{line}");
             rows += 1;
         }
-        assert_eq!(rows, 18);
+        assert_eq!(rows, 19);
     }
 
     #[test]

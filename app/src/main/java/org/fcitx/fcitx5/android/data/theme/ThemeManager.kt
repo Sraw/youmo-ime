@@ -188,10 +188,11 @@ object ThemeManager {
     internal fun clashesBuiltin(name: String) = BuiltinThemeFiles.find(builtinThemes, name) != null || name in BuiltinThemeFiles.RETIRED ||
         name in builtinPackNames
 
-    /** User 3.0, then pack version (`name#dark`), then built-in, then an unmigrated 0.5 name. */
+    /** User 3.0, then pack version (`name#dark`), then built-in, then an unmigrated 0.5 name, then the version a pack has left. */
     fun getTheme(name: String): Theme? =
         customThemes.find { it.name == name } ?: BuiltinThemeFiles.find(packs, name) ?: builtinRef(name)
             ?: BuiltinThemeFiles.moved(name)?.let(::builtinRef)
+            ?: packs.find { it.name == it.file && BuiltinThemeFiles.ref(it.file, !it.isDark, paired = true) == name }
 
     private fun builtinRef(ref: String): Theme? = BuiltinThemeFiles.find(builtinThemes, ref) ?: BuiltinThemeFiles.find(builtinPacks, ref)
 
@@ -382,15 +383,8 @@ object ThemeManager {
         val single = packs.singleOrNull { it.file == file && it.name == file }
         // repointed before the theme in use is found: never the default for a moment
         filesChanged((_activeTheme as? Theme.Pack)?.takeIf { it.file == file }?.name ?: file) {
-            refreshThemes { if (single != null) repointBare(file, single.isDark) else repointVersions(file) }
+            refreshThemes { single != null && repointBare(file, single.isDark) }
         }
-    }
-
-    // two versions replaced by one: a slot naming either names it
-    private fun repointVersions(file: String): Boolean {
-        if (packs.none { it.file == file && it.name == file }) return false
-        val gone = listOf(false, true).map { BuiltinThemeFiles.ref(file, it, paired = true) }.filter { r -> prefs.namesTheme(r) && customThemes.none { it.name == r } }
-        return gone.count { from -> quietly { prefs.renameThemeRefs(from, file) } } > 0
     }
 
     private fun repointBare(file: String, dark: Boolean): Boolean {

@@ -34,7 +34,7 @@ enum ThemeStore {
     @discardableResult
     static func drop(_ id: String, from s: UserDefaults?) -> Bool {
         let named = slotKeys.filter { s?.string(forKey: $0).flatMap { themeUserId(slot: $0) } == id }
-        named.forEach { s?.removeObject(forKey: $0) }
+        for k in named { [k, k + "_kept"].forEach { s?.removeObject(forKey: $0) } }
         return !named.isEmpty
     }
 }

@@ -85,12 +85,13 @@ class ThemeShownTest : ThemePackFixture() {
             slots.forEach { it.setValue(ThemeManager.builtin("material#dark")) }
             val used = if (follow == "off") prefs.normalModeTheme else if (dark) prefs.darkModeTheme else prefs.lightModeTheme
             val name = slot.removePrefix("user:").replace("suya", "素雅")
-            if (kept == "kept") used.setValue(ThemeManager.getTheme(name)!!) else chosenBefore(used, name)
+            chosenBefore(used, name)
+            sp.edit { putBoolean(used.kept.key, kept == "kept") }
             system(dark)
             val shown = ThemeManager.activeTheme as Theme.Versioned
             assertEquals(row, id.replace("suya", "素雅") to version, shown.file to if (shown.isDark) "dark" else "light")
         }
-        assertEquals(18, rows.size)
+        assertEquals(19, rows.size)
     }
 
     @Test
@@ -142,7 +143,7 @@ class ThemeShownTest : ThemePackFixture() {
     }
 
     @Test
-    fun replacedByOneVersionItIsStillChosenAndOfTwoAgainFollows() {
+    fun replacedByOneVersionAndByTwoAgainItIsShownAsChosen() {
         val (light, dark) = placed(sample())
         ThemeManager.setNormalModeTheme(dark)
         prefs.lightModeTheme.setValue(light)
@@ -150,10 +151,17 @@ class ThemeShownTest : ThemePackFixture() {
         placed(zip("theme.xml" to day()))
         assertEquals(listOf("mine", "mine", "mine"), slots.map { it.getValue().name })
         assertEquals("mine", shown(dark = true))
-        assertFalse(slots.any { it.kept.getValue() })
-        // the version it had alone was none the user chose
         placed(sample())
-        assertEquals("mine#light", shown(dark = false))
+        assertEquals("mine#dark", shown(dark = false))
         assertEquals("mine#dark", shown(dark = true))
+    }
+
+    @Test
+    fun putBackToTheDefaultNoVersionIsTheUsers() {
+        val (light, dark) = placed(sample())
+        ThemeManager.setNormalModeTheme(dark)
+        prefs.lightModeTheme.setValue(light)
+        ThemeManager.packCrashed("mine")
+        assertFalse(listOf(prefs.lightModeTheme, prefs.normalModeTheme).any { sp.contains(it.key) || sp.contains(it.kept.key) })
     }
 }

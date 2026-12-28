@@ -213,7 +213,7 @@ class ThemePackListingTest : ThemePackFixture() {
         }
     }
 
-    // a two-version pack follows the system whatever the slot names
+    // whatever the system's dark mode
     @Test
     fun aPackOfBothVersionsIsShownInTheVersionChosenAsABuiltInPair() {
         val (light, dark) = placed(sample())

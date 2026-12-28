@@ -138,6 +138,18 @@ final class ThemeModel: ObservableObject {
         set(follows ? one.merging([ThemeStore.lightKey: p.light, ThemeStore.darkKey: p.dark]) { $1 } : one)
     }
 
+    /// The version its card shows: not following the system, the theme in use its own; the system's otherwise.
+    func startDark(_ c: Card, systemDark: Bool) -> Bool {
+        guard !follows, let s = shown(dark: systemDark), s.user == c.user, s.id == c.id else { return systemDark }
+        return s.dark
+    }
+
+    /// 版本's choice: none for an imported theme 0.8.0 chose, which follows the system all the same (youmo_themes::Slots).
+    func version(systemDark: Bool) -> Bool? {
+        guard let s = shown(dark: systemDark), !s.user || slots.normalKept else { return nil }
+        return s.dark
+    }
+
     /// 跟随系统深色模式: turned off, the keyboard stays in the theme it is in.
     func follow(_ on: Bool, systemDark: Bool) {
         var values: [String: Any] = [ThemeStore.followKey: on]
@@ -350,11 +362,18 @@ struct ThemesView: View {
                     } else if let s = model.shown(dark: scheme == .dark),
                               let c = model.cards.first(where: { $0.user == s.user && $0.id == s.id }), c.light, c.dark {
                         Divider()
-                        Picker("版本", selection: Binding(get: { s.dark }, set: { model.pick(c, systemDark: $0) })) {
-                            Text("浅色").tag(false)
-                            Text("深色").tag(true)
+                        // iOS shows no segmented picker's title
+                        HStack {
+                            Text("版本")
+                            Spacer()
+                            Picker("版本", selection: Binding(get: { model.version(systemDark: scheme == .dark) },
+                                                            set: { if let dark = $0 { model.pick(c, systemDark: dark) } })) {
+                                Text("浅色").tag(Bool?.some(false))
+                                Text("深色").tag(Bool?.some(true))
+                            }
+                            .pickerStyle(.segmented)
+                            .fixedSize()
                         }
-                        .pickerStyle(.segmented)
                     }
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -436,10 +455,11 @@ struct ThemesView: View {
     private func card(_ c: ThemeModel.Card) -> some View {
         let s = model.shown(dark: scheme == .dark)
         let picked = s.map { $0.user == c.user && $0.id == c.id } ?? false
+        let dark = model.startDark(c, systemDark: scheme == .dark)
         return VStack(spacing: 4) {
-            Button { model.pick(c, systemDark: scheme == .dark) } label: {
+            Button { model.pick(c, systemDark: dark) } label: {
                 // drawn anew only where its source is another (ThemeCardView.show), a theme imported anew among them
-                ThemeCard(source: model.source(c, systemDark: scheme == .dark))
+                ThemeCard(source: model.source(c, systemDark: dark))
                     .allowsHitTesting(false)
                     .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
