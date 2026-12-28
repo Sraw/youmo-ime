@@ -47,7 +47,7 @@ import splitties.views.gravityCenterVertical
 import splitties.views.setPaddingDp
 
 /**
- * The keyboard's one notice (specs/app.md, "Notices"), with 撤销 when it can be taken back. Its own
+ * The keyboard's one notice (specs/keyboard.md, "Notices"), with 撤销 when it can be taken back. Its own
  * window, not focusable, so the editor keeps the focus and its composition. A new one takes the
  * place of the one shown, crossfading in the same box. The rules are [NoticeState]; here the drawing.
  */

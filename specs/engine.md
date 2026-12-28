@@ -1112,7 +1112,7 @@ setting either: it reads the codes.
   initials a key (p on H, k on J, r on N, s on M, z on W, c on F, ch/zh/sh on C/Z/S), `q` leading the initial-less;
   `initialKeys` no longer reads a letter as its own initial where another initial took that letter (its C reads ch
   alone; 自然码's, 微软's, 小鹤's, 首道's initials read as before, a test comparing each). It is typed on its own
-  keyboard only (`ImKeyboards.ownKeyboard`, specs/app.md); its D's key list adds U, the capital as 26 keys' ⇧U, so
+  keyboard only (`ImKeyboards.ownKeyboard`, specs/keys.md); its D's key list adds U, the capital as 26 keys' ⇧U, so
   拆字 by `ShuangpinParts` (Shift+U on a hardware keyboard too), with no `StrokeLookup` after it: the screen has no P.
   Its bar (`Keys::Pinned`): the session stays full 双拼's, its input the letters typed, its learning `sp:Luan17`, but
   `NineKeys` offers over it what `NineKeyLetters::luan17` prints: the syllables two keys make, the first key's initials,
@@ -1158,7 +1158,7 @@ setting either: it reads the codes.
   slipped onto has its letters weighed by where the tap lies on it (`T9Segmenter.slipAgainst`, `placeOn`; the code
   review's S1). Measured (youmo-eval `--touch k18:…` with `TouchSim.placed`, held-out py18, the then 高档,
   s0.2/s0.3 × seeds 1–3): 58.2% of the slips at s0.2 read as meant, 54.7% at s0.3.
-- **A layout's own groups** (060-render-p3 T9a, the engine part; T9b, the app's: app.md, grouped keys).
+- **A layout's own groups** (060-render-p3 T9a, the engine part; T9b, the app's: keys.md, grouped keys).
   `NineKeyLetters.custom(groups)` (each a key's `letters=`, rows apart by a space): `problem` refuses
   groups that leave a letter of a–z on no key (ü as v), a key of 0 or more than 5 letters (a–z, `;`), a
   letter twice on one key, or more than 30 keys. Groups whose letters are G14's or G18's, in any order
@@ -1250,7 +1250,7 @@ setting either: it reads the codes.
 A table added is entered in: `TABLES` of `runtime/shelf.rs` (its file, settings group and `TableOptions`) and Kotlin's
 `InputMethodCatalog`; `EngineDataPlugin` (the file made); host's `profile.rs`; board's `offered_layouts.rs` (Kotlin's
 `OfferedLayouts`); the names a theme's `@im=` takes (`theme/selector.rs`, Kotlin's `Selector.IMS`); its keys in `table_keys::TABLES`; a
-command 切到… ([app.md](app.md#the-commands-and-how-one-is-added)); HarmonyOS's `common/InputMethods.ets` and the iPhone's
+command 切到… ([keys.md](keys.md#the-commands-and-how-one-is-added)); HarmonyOS's `common/InputMethods.ets` and the iPhone's
 `Shared/InputMethods.swift` and `InputMethodsView.swift`; `youmo-eval table`. Its data comes with a new text pack.
 
 No English among a table's keys (中英混输 is pinyin's alone): a key that cannot go on commits by 顶字, so an English word never gets

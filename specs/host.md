@@ -384,7 +384,7 @@ the same files).
 every call on `HostDispatcher`, the single "fcitx-main" thread ([architecture.md](architecture.md#processes-and-threads)).
 `startup` settles the host's config and data directories (`ConfigHome.settle`), starts the engine, reads the profile, `androidengine.conf`,
 `punctuation.conf` and `chttrans.conf`, starts the quick phrase tables loading on a thread of their own,
-opens the Rust host on the engine, then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepPunctuation` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([app.md](app.md)). Built-in data comes from the APK's `pkgdata/`
+opens the Rust host on the engine, then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepPunctuation` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([keys.md](keys.md#a-keys-glyph-and-marks-size-and-room)). Built-in data comes from the APK's `pkgdata/`
 assets (`BUILT_IN`), OpenCC's from `engine/opencc-s2tw.data`, mapped at the first traditional text;
 the gettext translations are gone, the host's own texts are app resources (`AppHostStrings`).
 

@@ -40,11 +40,12 @@
 
 - **振动**（ohos.permission.VIBRATE）：用于按键振动。
 - **麦克风**（ohos.permission.MICROPHONE）：你在应用首页（导入语音包后）或 设置 → 语音输入 里点「允许使用麦克风」，或在那一页开始「试一试灵敏度」时，由系统询问，启动时不问。只在语音输入进行时，和试灵敏度时（点「停止」或离开那一页就停）录音。语音在手机上识别，录音不保存、不发送。
-- **读取剪贴板**（ohos.permission.READ_PASTEBOARD）：只在你允许了这个权限、键盘弹出、你正在输入时读，键盘收起时不读。「记录剪贴板历史」开着时，读最近一次复制的内容；点键盘上的「粘贴」命令时也读一次，关了历史也一样，只为「重复上屏」，留在内存里，键盘收起就忘，密码框里不读。刚复制的文字在候选栏上提示、点一下就能输入，并记进本机的剪贴板历史。在密码框里读到的当作密码：不记，提示显示成圆点。这个权限只在你打开剪贴板设置页（「记录剪贴板历史」开着时第一次）、打开「记录剪贴板历史」或点页面上的提示时由系统询问，启动时不问；不允许的话，仍能用系统的「粘贴」手动粘贴。
+- **读取剪贴板**（ohos.permission.READ_PASTEBOARD）：只在你允许了这个权限、键盘弹出、你正在输入时读，键盘收起时不读。「记录剪贴板历史」开着时，读最近一次复制的内容；点键盘上的「粘贴」命令时也读一次，关了历史也一样，为了「重复上屏」（在终端里也为了把内容打进去），留在内存里，键盘收起就忘，密码框里不读。刚复制的文字在候选栏上提示、点一下就能输入，并记进本机的剪贴板历史。在密码框里读到的当作密码：不记，提示显示成圆点。这个权限只在你打开剪贴板设置页（「记录剪贴板历史」开着时第一次）、打开「记录剪贴板历史」或点页面上的提示时由系统询问，启动时不问；不允许的话，仍能用系统的「粘贴」手动粘贴。
 
 另外：
 
 - 设置 App 和键盘是同一个应用的两部分，通过系统的「应用数据组」共用设置、学到的词、短语和剪贴板历史；这个数据组只属于本应用，其他应用读不到。
+- 改语音打错的词时问要不要记住：语音打进来的字只在内存里跟着，看你怎么改，离开输入框就丢掉，不存盘；点「记住」才把那个词存进用户词库。密码框等敏感输入框里不跟。问过几次、记住过几次这两个数只存在手机上，跟着「备份全部」走。
 - 应用不使用云端备份，也没有接入系统的备份恢复扩展。
 
 ### iOS
@@ -142,11 +143,12 @@ It asks for no network permission and works fully offline. It asks for three per
 
 - **Vibrate** (ohos.permission.VIBRATE): for key feedback.
 - **Microphone** (ohos.permission.MICROPHONE): asked for by the system when you tap “允许使用麦克风” on the app's home page (once the voice pack is imported) or in Settings → Voice input, or start “Try the sensitivity” on that page, never at start. It records only while voice input runs and during that test (till you tap “停止” or leave the page). Speech is recognized on the phone, and recordings are neither kept nor sent.
-- **Read pasteboard** (ohos.permission.READ_PASTEBOARD): read only once you have granted it, while the keyboard is up and you are typing; never while the keyboard is hidden. With “Record clipboard history” on, what was copied last is read; tapping the keyboard's “粘贴” (paste) command reads it once too, also with the history off, only for “重复上屏” (repeat): it stays in memory, is forgotten as the keyboard is hidden, and is not read in password fields. What you just copied is offered on the candidate bar, typed with a tap, and kept in the clipboard history on the phone. What is read in a password field is treated as a password: not kept, and shown as dots. The system asks for it only when you open the clipboard settings page (the first time, with “Record clipboard history” on), turn “Record clipboard history” on, or tap the notice on that page; never at startup. Without it you can still paste with the system's “Paste”.
+- **Read pasteboard** (ohos.permission.READ_PASTEBOARD): read only once you have granted it, while the keyboard is up and you are typing; never while the keyboard is hidden. With “Record clipboard history” on, what was copied last is read; tapping the keyboard's “粘贴” (paste) command reads it once too, also with the history off, for “重复上屏” (repeat) and, in a terminal, to type the text in: it stays in memory, is forgotten as the keyboard is hidden, and is not read in password fields. What you just copied is offered on the candidate bar, typed with a tap, and kept in the clipboard history on the phone. What is read in a password field is treated as a password: not kept, and shown as dots. The system asks for it only when you open the clipboard settings page (the first time, with “Record clipboard history” on), turn “Record clipboard history” on, or tap the notice on that page; never at startup. Without it you can still paste with the system's “Paste”.
 
 Also:
 
 - The settings app and the keyboard are two parts of the same app. They share the settings, learned words, phrases and clipboard history through the system's app data group, which belongs to this app alone; other apps cannot read it.
+- When you correct a word voice got wrong, the app asks whether voice should remember it: what voice typed is followed in memory only, to see how you change it, dropped once you leave the field and never saved; only tapping “Remember” saves that word to your user dictionary. Password and other sensitive fields are not followed. How often it asked and how often you tapped “Remember”, two counts, stay on the phone and go with “Back up everything”.
 - The app uses no cloud backup and does not take part in the system's backup and restore.
 
 ### iOS

@@ -490,7 +490,7 @@
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：在「普通文本」框按住空格说"这个药每次吃五十毫克"，松开；到 **语音输入 → 语音写法** 打开 **单位写成符号**，回来删光再说一遍；删光，说"买了五克拉的钻石"。再删光，点工具栏的麦克风（边说边上屏）连着说这两句，再说「这个电影十分有趣」「今天天气很好」，每句中间停一下，说完等「天气很好」显示出来再点盖层。两种语音包各跑一遍（`uat.py run --voice-fun` 跑增强包）。
 - **预期**：开关关着（默认）时是「这个药每次吃50毫克」；打开后是「这个药每次吃50mg」，说着时待定文字和语音卡片上也是「50mg」，不出现「50毫克」；「克拉」不换（「买了5克拉的钻石」，不是「5g拉」）。点麦克风说时，第一句后面又说了 16 个字以上它才定下来先上屏（基础语音包按这个冻结），先上屏的和卡片上的都是「50mg」，说的过程中不出现「50毫克」，最后框里四句都在；点的时候还待定的那段直接上屏、不经过整理，数字可能还是汉字（0.7.1 起点麦克风结束不再整理，见 docs/other-input-methods.md）。数字是汉字的（「几厘米」）、单位后面紧跟数字的（「1米8」）、度、秒都不换（只在 JVM 上断言）。
-- **JVM**：`VoiceWritingPageUatTest.theSwitchIsTheSetting`、`VoiceWritingPageUatTest.aTalkWritesAsTheFileAndTheSwitchSayNow`；`.aSaidWrittenAsItselfIsNoRewrite`；`youmo-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/app.md）。模拟器上跑开关前后各一次。
+- **JVM**：`VoiceWritingPageUatTest.theSwitchIsTheSetting`、`VoiceWritingPageUatTest.aTalkWritesAsTheFileAndTheSwitchSayNow`；`.aSaidWrittenAsItselfIsNoRewrite`；`youmo-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/voice.md）。模拟器上跑开关前后各一次。
 
 ### VO-72 [P1] 语音写法：你定的写法，导入和读不懂的行
 - **前提**：B0-语音；`uat/fixtures/voice-writing.txt` 放进手机的「下载」（三行：`微信<Tab>WeChat`、`微 信<Tab>x`、`公斤<Tab>kg<Tab>数字后`）。

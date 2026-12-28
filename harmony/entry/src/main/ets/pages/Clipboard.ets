@@ -330,7 +330,7 @@ struct ClipboardPage {
             .padding({ top: 10, bottom: 10 })
             .enabled(this.s.clipboardOn)
             .opacity(this.s.clipboardOn ? 1 : 0.4)
-            this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按记下的先后排。',
+            this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按记下的先后排。',
               CLIPBOARD_USED_FIRST, () => this.s.clipboardUsedFirst)
             this.switchRow('显示剪贴板提示', '刚复制的内容在候选栏上显示 30 秒，点一下上屏，长按切词', CLIPBOARD_SUGGESTION,
               () => this.s.clipboardSuggestion, () => this.s.clipboardOn)

@@ -628,7 +628,7 @@ function itself 7–300 ns.
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
   it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
-  `skin_door` (UniFFI) converts a skin for the app on a thread of its own that asks through a queue (specs/app.md).
+  `skin_door` (UniFFI) converts a skin for the app on a thread of its own that asks through a queue (specs/themes.md).
   `files_door` answers what the app asks of layouts, themes and skins' looks (engine-binding's `SceneFiles`, one native
   `ask` of a question's number, its arguments' bytes and a file's; the app asks all but the skins', whose looks Kotlin still makes): a layout read, checked, made ready to draw
   (a pack's, the user's or the app's own, with its key nodes and its text to hand to `RustScenes`; a user's that is
@@ -756,7 +756,7 @@ function itself 7–300 ns.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
-  `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/app.md).
+  `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/keys.md).
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, on all three platforms; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. Android asks it through `letter_door.rs`
@@ -794,7 +794,7 @@ function itself 7–300 ns.
   keeps them by name): listed, imported, exported, restored; the platform decodes images and opens fonts (`Codec`).
   `skins` makes another input method's skin a theme's files, for Android too (`ffi`'s `skin_door`).
 - `skin-zip` (`youmo-skin-zip`): another input method's skin file unpacked in memory, a ZIP spoiled against unpacking too
-  (specs/app.md); for `themes` and `ffi-web`, so it takes the GB18030 table from its caller (the engine's, the browser's) and
+  (specs/themes.md); for `themes` and `ffi-web`, so it takes the GB18030 table from its caller (the engine's, the browser's) and
   not `core`, which the page's wasm must not carry. `names`: which picked files are themes and which skins.
 - `golden`: the reading and recording of the golden files under `parity/`, for the crates' tests.
 - `kept` (`youmo-kept`): the quick phrases (`phrases`, Android's files) and the clipboard's items (`clips`) where the app

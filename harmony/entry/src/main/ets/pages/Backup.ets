@@ -329,7 +329,7 @@ struct Backup {
           if (this.restores?.shared ?? true) {
             this.row({
               id: EXPORT, title: '备份全部', on: this.pending === undefined,
-              summary: '设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。安卓和 iPhone 版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人'
+              summary: '设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏（不含标了敏感的），存成一个文件。安卓和 iPhone 版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人'
             })
             this.row({
               id: IMPORT, title: this.pending === undefined ? '从备份恢复' : '接着做上次恢复', on: true,

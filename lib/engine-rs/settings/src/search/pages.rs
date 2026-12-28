@@ -543,8 +543,6 @@ pub const IOS: Platform = Platform {
     ],
     said: &[
         ("page:Theme", "", "own_look_summary"),
-        ("page:Backup", "", "own_backup_summary"),
-        ("page:QuickPhrase", "", "own_quick_phrases_summary"),
         ("clipboard_clear_urls", "", "own_clear_urls_summary"),
         ("quick_switch_input_methods", "", "own_quick_switch_summary"),
         ("PageSize", "", "own_page_size_summary"),
@@ -794,9 +792,6 @@ pub const OHOS: Platform = Platform {
         ("default_emoji_skin_tone=Type_4", "own_tone_4", ""),
         ("default_emoji_skin_tone=Type_5", "own_tone_5", ""),
         ("default_emoji_skin_tone=Type_6", "own_tone_6", ""),
-        ("page:Theme", "", "own_look_summary_ohos"),
-        ("page:Backup", "", "own_backup_summary_ohos"),
-        ("page:QuickPhrase", "", "own_quick_phrases_summary_ohos"),
         ("pinyin_keyboard", "own_pinyin_keyboard", ""),
         ("shuangpin_keyboard", "own_shuangpin_keyboard", ""),
         ("english_keyboard", "own_english_keyboard", ""),

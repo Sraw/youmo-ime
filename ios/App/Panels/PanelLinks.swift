@@ -4,7 +4,7 @@ import SwiftUI
 struct PanelLinks: View {
     var body: some View {
         NavigationLink { QuickPhrasesView() } label: {
-            SettingLabel(title: "快速输入", summary: "存好的文字，在键盘上点「快速输入」，打关键词的开头来挑")
+            SettingLabel(title: "快速输入", summary: "长按「符」，打关键词的开头挑一段存好的文字；什么都不打时列出全部")
         }
         .accessibilityIdentifier("quickPhrases")
         NavigationLink { ClipboardView() } label: {
