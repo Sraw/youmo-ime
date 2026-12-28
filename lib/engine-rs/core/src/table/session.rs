@@ -1167,7 +1167,8 @@ impl<'d> TableSession<'d> {
             return self.snapshot(text, true);
         }
         if !self.has_entry() {
-            let text = self.take(None);
+            // nor is a part whose last word was blocked or forgotten: the sentence is listed again
+            let text = if self.leave_part() { Text::new() } else { self.take(None) };
             return self.snapshot(text, true);
         }
         let at = self.pager.at(index);
@@ -1180,6 +1181,10 @@ impl<'d> TableSession<'d> {
 
     fn pick(&mut self, index: i32) -> Snapshot {
         let Some(item) = self.at(index) else {
+            // nothing is left of the part: the next pick is the sentence's
+            if self.at(0).is_none() {
+                self.leave_part();
+            }
             let handled = !self.input_empty();
             return self.snapshot(Text::new(), handled);
         };

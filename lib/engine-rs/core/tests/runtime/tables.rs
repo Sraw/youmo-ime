@@ -914,6 +914,21 @@ fn in_sentences(wubi98: bool, sentence: bool) -> EngineSettings {
     EngineSettings { wubi98, ..wubi_settings(table) }
 }
 
+#[test]
+fn what_goes_in_for_the_user_is_the_sentence_where_the_part_shown_has_no_word_left() {
+    let (mut w, settings) = sweet_home(false, true);
+    let entries = [SWEET, KING, ("gg", "五")];
+    w.put_table("wbx.data", table("abcdefghijklmnopqrstuvwxy", 4, &[], &entries));
+    w.settings = settings;
+    w.run(|e| {
+        e.keys(WUBI, "ggggtttt");
+        assert_eq!(e.press(WUBI, event::TAP, 0).syllable_listed, 0);
+        e.press(WUBI, event::BLOCK, 0);
+        assert_eq!(e.listed(WUBI), Vec::<String>::new());
+        assert_eq!(text(&e.press(WUBI, event::COMMIT_FIRST, 0).commit), "五五甜");
+    });
+}
+
 // @Uat("TBL-466")
 #[test]
 fn a_word_put_in_twice_in_a_sentence_is_typed_by_its_code_in_both_versions_and_in_pinyin() {

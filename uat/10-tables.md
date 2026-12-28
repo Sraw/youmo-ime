@@ -731,7 +731,7 @@
 - **前提**：B0-五笔（86），空框，全键盘；**输入法 → 五笔** 打开 **整句连打**。再换 14 键来一遍。
 - **操作**：打 `itdutkbyijgsknyetr`，不按空格，看编码行和候选；点编码行里的 `yijg`，从候选里选第二个；按空格。再打 `wqvb`，看 ⇧ 的位置，按 **分词**，再打 `gkih`，按空格。没在打字时点 ⇧。回设置关掉 **整句连打**，再打 `wqvb` 和一个五码的。
 - **预期**：打满四码不自己上屏，编码行断成 `i tdut kb yijg skny et r`，第一个候选是「不知道啊就是可以用的」（14 键上不一定第一）。点一段时它亮起，候选只列这几个键的字词；选了只换这一段。空格上屏整句。打编码时 ⇧ 是「分词」，按了编码行里多一个 `'`；没在打字时是 ⇧，照旧大写；14 键上是「拼」的位置，没在打字时是「拼」。全键盘开着手写时 ⇧ 一直是 ⇧。关掉后和以前一样自动上屏、顶字，⇧ 不变成分词。
-- **JVM**：`TablesKeysUatTest.wubiTypedInSentencesHasSeparatorInShiftsPlace`、`wubiTypedInSentencesHasSeparatorInTheLookUpKeysPlaceOnKeysOfSeveralLetters`；Rust `codes_typed_on_end_are_a_sentence_put_in_whole`、`a_parts_word_chosen_stays_whatever_is_typed_after`、`no_word_goes_over_a_cut`。
+- **JVM**：`TablesKeysUatTest.wubiTypedInSentencesHasSeparatorInShiftsPlace`、`wubiTypedInSentencesHasSeparatorInTheLookUpKeysPlaceOnKeysOfSeveralLetters`；Rust `codes_typed_on_end_are_a_sentence_put_in_whole`、`a_parts_word_chosen_stays_whatever_is_typed_after`、`a_space_on_a_part_with_nothing_left_to_pick_lists_the_sentence_again`、`no_word_goes_over_a_cut`。
 - **iOS**：BoardsHarnessTests.testWubiTypedInSentences。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/wubiIsTypedInWholeSentences。
 
