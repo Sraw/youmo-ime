@@ -1089,7 +1089,7 @@
     <string name="handwriting_pause_slowest">Very long (1.5 s)</string>
     <string name="t9_letters">Letters on the keys</string>
     <string name="t9_letters_summary">Which letters each key types: up to five, a letter may be on more than one key</string>
-    <string name="t9_letters_hint">Tap a key to set the letters it types, up to five. A letter may be on more than one key; pinyin with a letter on no key cannot be typed.</string>
+    <string name="t9_letters_hint">Tap a key to set the letters it types, up to five. A letter may be on more than one key; pinyin and table codes with a letter on no key cannot be typed.</string>
     <string name="t9_letters_missing">On no key: %s</string>
     <string name="t9_letters_of">Letters of %s</string>
     <string name="t9_letters_field_hint">As on a phone: %s</string>

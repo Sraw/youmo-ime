@@ -1895,7 +1895,13 @@ struct KeySwipesPage {
           // OK and Cancel over what scrolls: in reach whatever the form's length and with the keyboard up
           Column() {
             // the page's measuring canvas is not in the tree while a form shows: the dialog's notes measure on this one
-            Canvas(this.measureCtx).width(1).height(1)
+            Canvas(this.measureCtx).width(1).height(1).onReady(() => {
+              // opened straight at a key (the pencil over its long press), the page's was never there
+              if (!this.measureReady) {
+                this.measureReady = true;
+                this.buildCaps();
+              }
+            })
             if (this.mode === 'key') {
               this.keyButtons()
             } else if (this.mode === 'scroll') {

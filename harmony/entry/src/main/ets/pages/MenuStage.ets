@@ -317,7 +317,8 @@ export struct MenuStage {
         .accessibilityLevel('no')
         .onReady(() => {
           this.ready = true;
-          // the first sizes were asked before the canvas could measure
+          // the first sizes were asked before the canvas could measure, and the measurer keeps what it was told
+          this.measurer = new SceneMeasurer();
           this.lay();
           this.draw();
         })

@@ -100,7 +100,8 @@ its rows laid out by the keyboard's own popup over the key on the ordinary uprig
 `youmo-board`'s `menu_editor` on all three (Android through `RustListEditor`): it keeps the places seen and works back the order to
 store that pops up so, so a swap or a step moves the two alone; letters and digits (the row under the finger) and symbols do not
 change places. `columns`, then `place` with the key width the engine gives, before the items are read: an addition settles there and
-may reorder them. The key under it is drawn as the list being edited makes it (`LongPress::lists`, through the shared marks), after `place`. A scroll list keeps its own order in a column (`ListEditing::Scroll`). The symbol picker's cells keep a built-in long press, outside the model.
+may reorder them. The key under it is drawn as the list being edited makes it (`LongPress::lists`, through the shared marks), after `place`. On HarmonyOS a canvas measures every
+text as nothing until its `onReady`, and a `SceneMeasurer` keeps the first sizes it is told: what was laid out before is laid out again there with a new one. A scroll list keeps its own order in a column (`ListEditing::Scroll`). The symbol picker's cells keep a built-in long press, outside the model.
 What the page says besides the keys is the same on the three platforms. A tab of 乱序17's own keys stands while 双拼 is on with
 that scheme, 笔画's while it is added, then one of each user layout typed on: their keys are named apart from the 26 and the
 nine keys', which are edited on tabs of their own (iPhone: ffi-ios `own_boards`, `layouts_typed_on`, given to `SwipeEditor`). A

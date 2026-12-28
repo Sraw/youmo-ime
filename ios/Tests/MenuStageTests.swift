@@ -41,4 +41,9 @@ final class MenuStageTests: XCTestCase {
         one.tap(index: UInt32(one.items().count - 1))
         _ = shown(one, "t9/1", "one-marked")
     }
+
+    func testAnEmptiedListIsNotSaidToHaveAFirst() {
+        XCTAssertEqual(MenuStage.line(empty: true, selected: nil, opens: nil, refused: false), "长按这个键不弹出字符。")
+        XCTAssertEqual(MenuStage.line(empty: false, selected: nil, opens: nil, refused: false), "和键盘上弹出的一样排，手指下的是首选")
+    }
 }

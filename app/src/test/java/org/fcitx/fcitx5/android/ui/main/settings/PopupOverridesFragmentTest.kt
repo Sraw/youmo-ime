@@ -1793,8 +1793,12 @@ class PopupOverridesFragmentTest {
             }
             assertTrue("${firstOf("t9/2")}", firstOf("t9/2") != "2" && own("t9/2").toSet() == items.toSet())
             dialogOf("2").apply {
+                fun says(id: Int) = KeyboardHarness.all(window!!.decorView).any { it is TextView && it.isVisible && it.text.toString() == st.s(id) }
+                assertTrue(says(R.string.long_press_card_line))
                 repeat(items.size) { button(R.string.delete) }
                 assertFalse(enabled(R.string.delete).isEnabled)
+                assertTrue(says(R.string.long_press_none))
+                assertFalse("nothing is under the finger", says(R.string.long_press_card_line))
                 ok()
             }
             assertEquals(UserList.Off, stored("t9/2"))
