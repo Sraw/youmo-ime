@@ -65,6 +65,8 @@ pub mod im {
     pub const WUBI98: &str = "engine-wubi98";
     pub const WUBI_PINYIN98: &str = "engine-wubipinyin98";
     pub const ENGLISH: &str = "keyboard-us";
+    /// The user's list as installed, in order.
+    pub const INSTALLED: [&str; 2] = [PINYIN, ENGLISH];
 
     /// An input method the user can have. The iPhone shows these names and lines; Android's strings, being in three languages,
     /// and HarmonyOS's table, whose unit tests run without this library, are held to them by youmo-platforms' tests.

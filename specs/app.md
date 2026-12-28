@@ -505,13 +505,15 @@ limit); Android's without a mark is copied where it is restored on another platf
 A new pair of names in `KeyCopy` (youmo-board) needs nothing more there. Tests: `export/tests.rs`, `PortableRestoreTest`
 with a backup an iPhone simulator made.
 
-The input methods in use are merged by youmo-backup's `InputMethods::merged` (another platform's backup on Android, any on
-HarmonyOS and iPhone): the backup's in their order, then the phone's others in theirs, those the platform lacks dropped. All
-that the phone types with stay, though the backup's writer had one off, and so does the list as installed: Android's profile
-does not tell it from one the user chose, and the guide writes no choice that changes nothing. The keyboard stays on the one it
-is on; started anew it is on the first, the backup's. `offered` in `input-methods.json` decides nothing now, but 0.8.0 reads no
-file without it. An undo puts the stored list back as it was. Android's own backup replaces `config/profile` with its settings.
-Tests: `data.rs`, `PortableRestoreTest`, iPhone's `BackupTests`.
+The input methods in use are merged by youmo-backup's `merged_input_methods` on every platform: the backup's in their order,
+then the phone's others in theirs, those the platform lacks dropped. None that the user put there is taken away, though the
+backup's writer had it off. A phone's list exactly as installed (`im::INSTALLED`; HarmonyOS's and iPhone's own are held to it by
+`platforms.rs`) nobody chose, and it gives way to any of the backup's. The keyboard stays on the one it is on; started anew it is on the first, the
+backup's. `offered` in `input-methods.json` decides nothing now, but 0.8.0 reads no file without it. An undo puts the stored
+list back as it was. An Android backup on Android has the list in fcitx's `profile`: `UserDataManager.mergedProfile` asks the
+same rule for the current group's and keeps the rest of the backup's; one with no profile, or none that reads, leaves the
+phone's, as `Profile.load` would make up a list of English alone. 0.6.0's handwriting is let through there, for the start to
+change to pinyin. Tests: `data.rs`, `PortableRestoreTest`, iPhone's `BackupTests`.
 
 `PortableBackup.export` (备份全部) writes a `.youmobackup` alone, in `cache/export/` first (what a kill leaves there goes at
 the next start), then to the picked file. `PortableBackup.picked` lists every file 0.7.1's zip had but the clipboard, by its

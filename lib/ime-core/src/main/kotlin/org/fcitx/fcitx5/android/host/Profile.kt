@@ -77,9 +77,13 @@ class Profile private constructor(val groups: List<Group>, val order: List<Strin
         const val DEFAULT_LAYOUT_US = "us"
 
         /** `loadConfig`: invalid groups and unavailable items dropped, empty groups removed; no valid group: [defaultName] holding `keyboard-us`. */
+        fun load(text: String?, available: Set<String>, defaultName: String): Profile =
+            text?.let { loadOrNull(it, available) } ?: default(defaultName)
+
+        /** [load], null for no valid group. */
         @Suppress("LoopWithTooManyJumpStatements")
-        fun load(text: String?, available: Set<String>, defaultName: String): Profile {
-            val values = text?.let(::read).orEmpty()
+        fun loadOrNull(text: String, available: Set<String>): Profile? {
+            val values = read(text)
             val groups = LinkedHashMap<String, Group>()
             for (g in indexes(values, GROUPS)) {
                 val path = "$GROUPS/$g"
@@ -106,7 +110,7 @@ class Profile private constructor(val groups: List<Group>, val order: List<Strin
                 val default = ImGroup.of(name, merged.map(Item::name), InputMethodCatalog.fromUpstream(values["$path/$DEFAULT_IM"].orEmpty())).defaultInputMethod
                 groups[name] = Group(name, layout, default, merged)
             }
-            if (groups.isEmpty()) return default(defaultName)
+            if (groups.isEmpty()) return null
             val named = indexes(values, GROUP_ORDER).mapNotNull { values["$GROUP_ORDER/$it"] }.filter { it in groups }.distinct()
             return Profile(groups.values.toList(), named + groups.keys.filter { it !in named })
         }

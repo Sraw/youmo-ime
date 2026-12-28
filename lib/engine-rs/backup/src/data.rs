@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use youmo_board::clip_folders::merged;
 use youmo_board::renamed_keys;
+use youmo_engine::runtime::im::INSTALLED;
 use youmo_host::quickphrase_book::files::clip_folder;
 use youmo_settings::schema::{
     Check, Kind, LONG_TEXT_MAX, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
@@ -318,6 +319,14 @@ pub(crate) fn quick_phrase_state_json(off: &[&str], used: Option<&str>) -> Strin
     format!("{}\n", serde_json::Value::Object(o))
 }
 
+/// Those a restore leaves in use: the backup's, then the phone's others: none the user put there is taken away. A phone's
+/// list still as installed nobody chose, and it gives way to any of the backup's.
+pub fn merged_input_methods(backup: Vec<String>, phone: Vec<String>) -> Vec<String> {
+    let phone = if phone == INSTALLED && !backup.is_empty() { Vec::new() } else { phone };
+    let mut seen = HashSet::new();
+    backup.into_iter().chain(phone).filter(|i| seen.insert(i.clone())).collect()
+}
+
 #[derive(Deserialize)]
 struct InputMethodsFile {
     enabled: Few<String>,
@@ -349,12 +358,8 @@ impl InputMethods {
         Vec::into_iter(off).map(|i| (SkipReason::NotOnThisPlatform, i)).collect()
     }
 
-    /// These in use, then the phone's others: no restore takes away one the phone types with, whatever its writer had off.
     pub(crate) fn merged(self, phone: InputMethods) -> InputMethods {
-        let mut seen = HashSet::new();
-        let mut enabled: Vec<String> = self.enabled.into_iter().chain(phone.enabled).collect();
-        enabled.retain(|i| seen.insert(i.clone()));
-        InputMethods { enabled, offered: phone.offered }
+        InputMethods { enabled: merged_input_methods(self.enabled, phone.enabled), offered: phone.offered }
     }
 
     pub(crate) fn json(&self) -> String {
@@ -459,6 +464,23 @@ mod tests {
 
     fn one(key: &str, value: &str) -> (String, Vec<(SkipReason, String)>) {
         take(&format!("{{\"v\":1,\"values\":{{\"{key}\":{value}}}}}"), "android").unwrap()
+    }
+
+    // @Uat("PR-153")
+    #[test]
+    fn a_list_as_installed_gives_way_to_the_backups() {
+        let v = |s: &[&str]| -> Vec<String> { s.iter().map(|s| s.to_string()).collect() };
+        let merged = |backup: &[&str], phone: &[String]| merged_input_methods(v(backup), phone.to_vec());
+        let new = v(&[im::PINYIN, im::ENGLISH]);
+        let first = merged(&[im::WUBI, im::ENGLISH], &new);
+        assert_eq!(first, [im::WUBI, im::ENGLISH]);
+        assert_eq!(merged(&[im::WUBI, im::ENGLISH], &first), first, "the same file again");
+        assert_eq!(merged(&[im::STROKE], &first), [im::STROKE, im::WUBI, im::ENGLISH], "another");
+        assert_eq!(merged(&[], &new), new);
+        // changed: another order, one more, one less
+        for phone in [&[im::ENGLISH, im::PINYIN][..], &[im::PINYIN, im::ENGLISH, im::STROKE], &[im::PINYIN]] {
+            assert_eq!(merged(&[im::WUBI], &v(phone)), [&[im::WUBI], phone].concat());
+        }
     }
 
     // each crate names the schemes itself: the settings' table stands without the engine

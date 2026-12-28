@@ -31,7 +31,7 @@ pub enum Named {
 impl Default for InputMethods {
     /// As installed: pinyin, then English.
     fn default() -> Self {
-        let listed = vec![im::PINYIN.to_string(), im::ENGLISH.to_string()];
+        let listed = im::INSTALLED.map(str::to_owned).to_vec();
         let mut contexts = InputContexts::new(ImGroup::of("", listed.clone(), im::ENGLISH), 1);
         contexts.activate(CONTEXT);
         let quick = QuickSwitch::restored(None);
@@ -69,7 +69,7 @@ impl InputMethods {
     fn apply(&mut self) {
         let mut list = self.listed.clone();
         if !list.iter().any(|m| self.available.contains(m)) {
-            list = vec![im::PINYIN.to_string(), im::ENGLISH.to_string()];
+            list = im::INSTALLED.map(str::to_owned).to_vec();
         }
         self.contexts.set_input_methods(&list, &self.available, &mut Vec::new());
         self.seen();

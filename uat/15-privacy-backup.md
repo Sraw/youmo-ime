@@ -415,7 +415,7 @@
 ### PR-70 [P1] 恢复时收藏和手机上的合并
 - **前提**：B0，复制「公园」并收藏，放上标为敏感的「mima1234」并收藏；**备份全部**；再复制「散步」并收藏。
 - **操作**：**不重置**，从这份备份恢复，看确认框；恢复后看收藏页和最近页；再恢复一次。再拿一份 0.6.2 的备份（置顶了「钉」）恢复。
-- **预期**：确认框写着「学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页不变；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
+- **预期**：确认框写着「输入法列表、学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页不变；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
 - **JVM**：`BackupFavoritesTest.aRestoreReplaces最近AndMergesTheFavouritesThePhonesSensitiveOnesKept`、`BackupFavoritesTest.aDirectoryWhereTheFavouritesAreKeptIsMovedOutOfTheWay`、`BackupFavoritesTest.aLibraryUnopenableForNowFailsTheRestoreBeforeAnythingIsReplaced`（手机上的库一时打不开：恢复失败，什么都不改）、`BackupFavoritesTest.aCorruptLibraryIsRestoredOver`（库文件坏了：照样恢复）、`BackupFavoritesTest.anOlderBackupsPinIsAFavouriteBesideThePhones`（按 0.6.2 的表写入置顶的一行当夹具）、`BackupFavoritesTest.aRestoreNotYetOpenedKeepsItsPhonesFavouritesThroughTheNext`、`BackupFavoritesTest.theFavouritesKeptAtARestoreNeverGoInABackupNorComeFromOne`、`ClipboardFavoritesTest.theFavouritesKeptAtARestoreAreMergedAtTheNextOpen`、`ClipboardFavoritesTest.aKeptFileNeverReadableIsDroppedNotTriedAtEveryStart`；设备上手动，发版时跑。
 
 ### PR-77 [P0] 备份全部再在同一台恢复：都和备份时一样，剪贴板最近不动
@@ -620,10 +620,10 @@
 - **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
 - **iOS**：BackupTests.testARestoresFoldersJoinThePhones（没有分类的备份）。
 
-### PR-153 [P1] 恢复备份时输入法列表是合并：手机上在用的一个也不少
-- **前提**：备份的手机（iPhone 或鸿蒙；iPhone、鸿蒙上恢复时，安卓做的也行）输入法列表是五笔、英文；另一台是拼音、双拼、英文。
-- **操作**：在另一台上 **从备份恢复**，看确认框，恢复；看 **输入法** 列表；**撤销上次恢复**，再看；再恢复同一份两次。
-- **预期**：确认框写着「与手机上现有的合并：输入法列表……」（iPhone 是「与 iPhone 上现有的合并」）；恢复后依次是五笔、英文、拼音、双拼；撤销后是拼音、双拼、英文；恢复两次和一次一样。备份里有、这个平台没有的输入法不加，算在跳过里。
-- **JVM**：`PortableRestoreTest.theInputMethodsInUseStay`；Rust `input_methods_are_the_backups_then_the_phones_others`。
+### PR-153 [P1] 恢复备份时输入法列表是合并：手机上在用的一个也不少，新手机照备份的
+- **前提**：备份的手机输入法列表是五笔、英文；另一台是拼音、双拼、英文；再一台刚装好，没改过列表（拼音、英文）。
+- **操作**：在另一台上 **从备份恢复**，看确认框，恢复；看 **输入法** 列表；**撤销上次恢复**，再看；再恢复同一份两次。在刚装好的那台上也恢复两次。安卓、鸿蒙、iPhone 做的备份各来一遍，安卓上再恢复一份 `.zip`。
+- **预期**：确认框写着输入法列表与手机上现有的合并；恢复后依次是五笔、英文、拼音、双拼；撤销后是拼音、双拼、英文；恢复两次和一次一样。刚装好的那台只有五笔、英文，两次也一样。备份里有、这个平台没有的输入法不加。安卓的备份里没有输入法列表或读不出时，手机上的不变；0.6.0 的备份里排第一的手写变成拼音。
+- **JVM**：`PortableRestoreTest.theInputMethodsInUseStay`、`PortableRestoreTest.androidsOwnListIsMergedToo`、`PortableRestoreTest.aProfileThatSaysNoneLeavesThePhones`、`PortableRestoreTest.aRestoreBrokenOffHalfWayMergesTheListOnceItGoesOn`、`UserDataManagerTest.aZipsInputMethodsJoinThePhones`；Rust `input_methods_are_the_backups_then_the_phones_others`、`a_list_as_installed_gives_way_to_the_backups`。
 - **鸿蒙**：同一段 Rust；写回列表和撤销是单测 `Backup.test.ets`；设备上手工。
-- **iOS**：BackupTests.testTheInputMethodsInUseStay。
+- **iOS**：BackupTests.testTheInputMethodsInUseStay、testRestoredThenUndone（刚装好的）。

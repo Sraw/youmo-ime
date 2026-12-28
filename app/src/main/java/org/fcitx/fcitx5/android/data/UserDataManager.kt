@@ -51,7 +51,10 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPlatform
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoom
+import org.fcitx.fcitx5.android.engine.rs.ffi.mergedInputMethods
 import org.fcitx.fcitx5.android.host.ConfigHome
+import org.fcitx.fcitx5.android.host.HandwritingRetire
+import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.utils.ZipEnd
@@ -447,8 +450,22 @@ object UserDataManager {
         runCatching { layouts.forEach { layoutsLeft += CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
             .onFailure { Timber.w(it, "layouts not restored") }
         laidOut.list().orEmpty().forEach { made += RestorePlan.Step("$MADE/${CustomLayouts.DIR}/$it", RestorePlan.LAYOUTS, it) }
+        make(made, RestorePlan.CONFIG, PhoneSettings.PROFILE) { mergedProfile(backup.files["${RestorePlan.CONFIG}/${PhoneSettings.PROFILE}"]?.let { File(home(), it) }, File(dirs.config, PhoneSettings.PROFILE), it) }
         val places = made.map { it.root to it.rel }.toSet()
         return made + plan.steps(backup, ::phone).filter { it.root to it.rel !in places }
+    }
+
+    /** The backup's profile with the input methods in use merged; the phone's where the backup's says none; nothing where the backup's goes as it is. */
+    private fun mergedProfile(backup: File?, phone: File, to: File) {
+        if (!phone.isFile) return
+        // 0.6.0's handwriting is changed to pinyin at the next start
+        val available = KotlinHost.available + HandwritingRetire.OLD
+        fun load(file: File) = Profile.loadOrNull(file.readText(), available)
+        val theirs = backup?.let(::load) ?: return run { phone.copyTo(to) }
+        val mine = load(phone)?.currentGroup() ?: return
+        val group = theirs.currentGroup()
+        val merged = mergedInputMethods(group.inputMethods, mine.inputMethods)
+        if (merged != group.inputMethods) to.writeText(theirs.with(group.withInputMethods(merged, available)).text())
     }
 
     // what [write] writes, if anything, put at [rel]

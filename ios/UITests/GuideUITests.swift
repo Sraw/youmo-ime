@@ -49,7 +49,8 @@ extension TypingUITests {
         XCTAssertFalse(app.buttons["method-engine-pinyin"].exists, "the page reads what the guide wrote")
     }
 
-    /// A real backup restored on the page before the ticks, which were touched: 选中文输入法 is the backup's.
+    /// A real backup restored on the page before the ticks, which were touched: 选中文输入法 is the list as restored, the
+    /// backup's and then the phone's 五笔, without what was only ticked.
     func testGuideRestoresABackup() {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("app/src/test/resources/backups/xplat/harmony-0.7.2.youmobackup")
@@ -72,7 +73,8 @@ extension TypingUITests {
         next.tap()
         titled("选中文输入法")
         XCTAssertEqual(app.buttons["guide-engine-pinyin"].value as? String, "已选，第 1 个")
-        for im in ["guide-engine-wubi", "guide-engine-shuangpin"] { XCTAssertNotEqual(app.buttons[im].value as? String ?? "", "已选，第 2 个", im) }
+        XCTAssertEqual(app.buttons["guide-engine-wubi"].value as? String, "已选，第 2 个")
+        XCTAssertFalse((app.buttons["guide-engine-shuangpin"].value as? String ?? "").hasPrefix("已选"))
     }
 
     // @Uat("GD-13")

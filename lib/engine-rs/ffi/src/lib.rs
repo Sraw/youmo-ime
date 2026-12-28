@@ -73,6 +73,8 @@ mod popup_door;
 #[cfg(feature = "binding")]
 mod quickphrase_door;
 mod replay_door;
+#[cfg(feature = "binding")]
+mod restored_methods_door;
 mod scene;
 #[cfg(feature = "binding")]
 mod scene_door;

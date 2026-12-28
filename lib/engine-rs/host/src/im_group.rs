@@ -44,7 +44,7 @@ impl ImGroup {
         let usable = |list: &[String]| list.iter().filter(|i| available.contains(i)).cloned().collect::<Vec<_>>();
         let mut kept = usable(list);
         if kept.is_empty() {
-            kept = usable(&[im::PINYIN.to_string(), KEYBOARD_US.to_string()]);
+            kept = usable(&im::INSTALLED.map(str::to_owned));
         }
         if kept.is_empty() {
             kept = available.first().cloned().into_iter().collect();

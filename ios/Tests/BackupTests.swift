@@ -111,8 +111,7 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, false, line: line)
         XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
         XCTAssertEqual(p.settings.integer(forKey: "PageSize"), 4, line: line)
-        // the backup's, then the phone's own: 拼音 as installed
-        XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us", "engine-pinyin"], line: line)
+        XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], line: line)
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "dz,1=北京\n", line: line)
         // back where the keyboard reads them (Shared.dictionariesDir), on
         let back = try baseDictionaries(dir: dictionaries(p).path)
@@ -178,6 +177,13 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(p.settings.string(forKey: InputMethod.listKey), mine)
         for _ in 1...2 { XCTAssertEqual(try r.restore(r.inspect(file).id), 0) }
         XCTAssertEqual(list(), merged, "the same file again")
+
+        let new = try phone("new")
+        let again = try new.restores()
+        for _ in 1...2 {
+            XCTAssertEqual(try again.restore(again.inspect(file).id), 0)
+            XCTAssertEqual(InputMethod.list(new.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], "拼音 as installed gave way")
+        }
     }
 
     private func folders(_ p: Phone, _ names: [String], _ kept: [(String, String)]) throws -> Clips {
