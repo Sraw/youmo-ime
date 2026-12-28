@@ -1514,6 +1514,7 @@ class Device(Driver):
             self.adb("install", "-r", apks[-1], check=True, timeout=600)
         extra = f" --es page {shlex.quote(page)}" if page else ""
         self.sh(f"am start -W -n {TESTBED}/.MainActivity{extra}")
+        self.page = None  # else soft_reset takes the testbed's field for the test page's
 
     def testbed_state(self):
         """the testbed's native fields on screen: {name: {text, selStart, selEnd, compStart, compEnd,

@@ -1482,7 +1482,7 @@ def st96(d):
     corrections_dialog(d)
     d.shot("full", "纠错的四个开关")
     for name in ("漏按的键", "按反的键"):
-        d.tap_text(name + "\n", contains=True, scroll=False)
+        d.tap_text(name, scroll=False)
     d.tap_text("确定", scroll=False)
     d.shot("full", "纠错下面列出开着的")
     said = "\n".join(d.screen().texts())

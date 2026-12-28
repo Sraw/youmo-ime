@@ -663,13 +663,15 @@ def pan42(d):
     numbers(d)
     lock(d)
     d.back()
+    d.step("8. 回桌面再回来")
     d.sh("logcat -c")
     d.sh("input keyevent KEYCODE_HOME")
     time.sleep(2.0)
     bound = d.sh("logcat -d -s 'FcitxInputMethodService:*' '*:D' | grep -c 'onBindInput' || true").strip()
-    # without a bind there the step proves nothing: the lock is let go by another app's field only
-    check(int(bound or 0) >= 1, f"回桌面时没有 onBindInput（{bound}）")
-    d.step("8. 回桌面再回来")
+    # without a bind there the step proves nothing: the lock is let go by another app's field only. A release build logs
+    # no debug line, bound or not
+    if uat.BUILD == "debug":
+        check(int(bound or 0) >= 1, f"回桌面时没有 onBindInput（{bound}）")
     # its single task takes any start as a new page: the form asked for again, the app's process as it was
     d.testbed("form")
     time.sleep(1.0)
