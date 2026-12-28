@@ -384,10 +384,11 @@ its learning still its own), and handwriting and the tables keep the text before
    letters up to a separator, so there is always one between two: a 分词 deleted after a taken syllable stays in the
    input as the syllable's own, drawn as a space (`own_deleted`, `unseen_at`), and a key typed right after the letters
    goes past their separator (`past_taken`). Letters left by an edit within one have no such care. At the input's end
-   the last reading taken goes back first wherever it is, a piece picked since with it, if the input is as it left
-   it, but not over a 分词 pressed there. One given back is no
-   longer in `NineKeys::takes`, so the bar's habit does not learn it. All shells send ⌫ as it is; a ⌫ held ends at
-   nothing typed, each giving back one thing done or one key. Tests: core `pinyin_typing::marked` (T9-121–123).
+   the last reading taken goes back first wherever it is, if the input is as it left it, but not over a 分词 pressed
+   there; the pieces picked over it go before it, one a Backspace, the reading staying taken
+   (`last_start`). One given back is no longer in `NineKeys::takes`, so the bar's habit does not learn it. All shells
+   send ⌫ as it is; a ⌫ held ends at nothing typed, each giving back one thing done or one key. Tests: core
+   `pinyin_typing::marked` (T9-121–123).
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
    What it commits is recorded as corrected against what stood first before the first correction of the input, by
    syllable (`session/stood.rs`), taken at the tap: once one is listed or fixed, the first candidate is what the user

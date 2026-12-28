@@ -701,6 +701,11 @@ impl<'d> PinyinSession<'d> {
         self.nine_keys.as_ref().map_or_else(Vec::new, |n| n.standing(&self.input, &self.recorder.pressed))
     }
 
+    /// For tests: the pieces picked, not what leads a syllable listed.
+    pub fn pieces_picked(&self) -> usize {
+        self.pieces.len() - usize::from(self.mark().is_some_and(|m| m.leads()))
+    }
+
     /// For tests: words the code row has walked the graph for.
     pub fn readings_walked(&self) -> usize {
         self.shows.borrow().walked
@@ -1182,15 +1187,19 @@ impl<'d> PinyinSession<'d> {
             return self.taken_back(shown);
         }
         let (from, cursor) = (self.read_from(), self.cursor);
+        // a piece picked over the reading that would be given back goes first, alone
+        let last = self.nine_keys.as_mut().and_then(|n| n.last_start(&self.input, cursor, &self.recorder.pressed));
+        if last.is_some_and(|at| self.pieces.last().is_some_and(|p| p.end > at)) {
+            self.pop_piece();
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
         let given = self
             .nine_keys
             .as_mut()
             .and_then(|n| n.give_back(&mut self.input, from, cursor, &mut self.recorder.pressed));
         if let Some(Given { at, had, keys, swapped }) = given {
             self.fix_log.clear();
-            while self.pieces.last().is_some_and(|p| p.end > at) {
-                self.pop_piece();
-            }
             self.fixes_edited(at, had, keys, false);
             self.stood_replaced(at, had, keys, false);
             // past it, the cursor stays by what it was after

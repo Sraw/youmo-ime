@@ -564,9 +564,9 @@ impl NineKeys {
         pressed: &mut PressedKeys,
     ) -> Option<Given> {
         let ends = |t: &Taken| t.at >= from && (t.end() == cursor || t.past() == cursor);
-        let typed = input.ends_with(&[SEPARATOR]) && !self.added_at(input, input.len() - 1);
-        let last = if cursor == input.len() && !typed { self.last_left(input, pressed) } else { None };
-        let i = last.or_else(|| self.taken.iter().rposition(|t| ends(t) && t.stands(input, pressed)))?;
+        let i = self
+            .last_left(input, cursor, pressed)
+            .or_else(|| self.taken.iter().rposition(|t| ends(t) && t.stands(input, pressed)))?;
         let had = self.taken[i].past() - self.taken[i].at;
         let last = self.put_back(i, input, pressed, false);
         let (at, keys) = (last.at, last.was.len());
@@ -581,8 +581,17 @@ impl NineKeys {
         Some(Given { at, had, keys, swapped })
     }
 
-    // the last taken, where the input is as it left it
-    fn last_left(&mut self, input: &[u16], pressed: &PressedKeys) -> Option<usize> {
+    /// Where the last one taken starts, if it is what [`give_back`](Self::give_back) gives back first at the input's
+    /// end.
+    pub fn last_start(&mut self, input: &[u16], cursor: usize, pressed: &PressedKeys) -> Option<usize> {
+        self.last_left(input, cursor, pressed).map(|i| self.taken[i].at)
+    }
+
+    // the last taken, where the input is as it left it and [cursor] at its end, not after a 分词 pressed
+    fn last_left(&mut self, input: &[u16], cursor: usize, pressed: &PressedKeys) -> Option<usize> {
+        if cursor < input.len() || input.ends_with(&[SEPARATOR]) && !self.added_at(input, input.len() - 1) {
+            return None;
+        }
         // an edit within its keys took it back already
         let gone = |t: &Taken| t.then == input && t.put == t.was && pressed.pinned(t.at).is_none();
         while self.taken.last().is_some_and(gone) {

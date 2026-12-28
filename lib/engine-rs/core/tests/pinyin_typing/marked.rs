@@ -509,7 +509,7 @@ fn backspace_after_a_piece_is_picked_takes_no_change_under_it_back() {
     let tapped = s.mark(1);
     s.bar(&tapped, "mi");
     s.take("米");
-    assert_eq!(code(&s.backspace()), "ni hao ma");
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["mi'hao ma", "ni hao ma"]);
     assert_eq!(s.s.keys_held(), 7);
 
     let mut s = nine_keys();
@@ -772,7 +772,7 @@ fn a_reading_given_back_leaves_a_character_chosen_after_it() {
     let chosen = s.take("号");
     s.bar(&chosen, "ni");
     s.take("你");
-    assert_eq!(code(&s.backspace()), "ni 号 ma");
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni'号 ma", "ni 号 ma"]);
 }
 
 #[test]
@@ -826,6 +826,7 @@ fn a_reading_taken_moves_with_one_taken_or_given_back_before_it() {
     let (mut s, na) = changed();
     s.bar(&na, "ni");
     s.take("你");
+    assert_eq!(code(&s.backspace()), "ni'hao na");
     assert_eq!(code(&s.backspace()), "ni hao na");
     assert_eq!(s.s.syllables_taken(), [("na".into(), true)]);
     assert_eq!(code(&s.key('\'')), "ni hao na'");
@@ -961,7 +962,7 @@ fn a_character_chosen_after_letters_that_read_as_nothing_is_learned_alone() {
 }
 
 #[test]
-fn a_character_chosen_under_a_piece_picked_costs_no_backspace_of_its_own() {
+fn a_character_chosen_under_a_piece_picked_goes_after_the_piece() {
     let mut s = nine_keys();
     s.keys("6442662");
     let tapped = s.mark(1);
@@ -969,7 +970,8 @@ fn a_character_chosen_under_a_piece_picked_costs_no_backspace_of_its_own() {
     s.mark(1);
     s.take("米");
     assert_eq!(code(&s.take("米")), "米hao ma");
-    assert_eq!(code(&s.backspace()), "ni hao ma");
+    let back = [s.backspace(), s.backspace(), s.backspace()].map(|p| code(&p));
+    assert_eq!(back, ["米'hao ma", "mi'hao ma", "ni hao ma"]);
 }
 
 // each way of changing what is typed through the code line, on [keys]' session: what it is then, and what stood first
@@ -2074,6 +2076,31 @@ fn a_reading_given_back_in_the_middle_leaves_the_rest_as_it_was() {
     assert_eq!(code(&s.backspace()), "泥 hao ma");
 }
 
+// @Uat("T9-123")
+#[test]
+fn a_word_picked_over_a_reading_taken_is_undone_before_it() {
+    let mut s = nine_keys();
+    let page = s.keys("6442662");
+    let taken = s.bar(&page, "ni");
+    let you = s.take("你");
+    assert_eq!(code(&s.take("好")), "你好ma");
+    let ni = [("ni".to_string(), true)];
+    let back = s.backspace();
+    assert_eq!((code(&back), shown(&back), s.s.syllables_taken()), (code(&you), shown(&you), ni.to_vec()));
+    let back = s.backspace();
+    assert_eq!((code(&back), shown(&back), s.s.syllables_taken()), (code(&taken), shown(&taken), ni.to_vec()));
+    let back = s.backspace();
+    assert_eq!((code(&back), bar(&back), s.s.syllables_taken()), (code(&page), bar(&page), vec![]));
+
+    let mut s = nine_keys();
+    let page = s.keys("6442662");
+    s.bar(&page, "mi");
+    s.take("米");
+    assert_eq!(code(&s.backspace()), "mi'hao ma");
+    assert_eq!(s.s.syllables_taken(), [("mi".into(), true)]);
+    assert_eq!(code(&s.backspace()), code(&page));
+}
+
 #[test]
 fn a_reading_given_back_after_a_piece_picked_leaves_the_piece() {
     let mut s = nine_keys();
@@ -2206,9 +2233,8 @@ fn backspaces_always_end_at_nothing() {
                         let index = random.below(page.syllables.len()) as i32;
                         Action::Syllable { index, of: page.syllables_id }
                     }
-                    _ if page.syllable_listed >= 0 && !page.candidates.is_empty() => {
-                        Action::Pick(random.below(page.candidates.len().min(5)) as i32)
-                    }
+                    // a character in place, or a piece
+                    _ if !page.candidates.is_empty() => Action::Pick(random.below(page.candidates.len().min(5)) as i32),
                     _ => continue,
                 };
                 done += 1;
@@ -2226,12 +2252,13 @@ fn backspaces_always_end_at_nothing() {
                     page = s.end();
                 }
                 let (row, held) = (code(&page), s.s.keys_held());
-                let taken = s.s.syllables_taken();
+                let (taken, picked) = (s.s.syllables_taken(), s.s.pieces_picked());
                 page = s.backspace();
                 let now = s.s.syllables_taken();
                 let said = || format!("{name} {seed}: {row} {taken:?} -> {} {now:?}", code(&page));
                 assert!(now.iter().all(|t| t.1), "{}", said());
                 assert!(taken.iter().filter(|t| !now.contains(t)).count() <= 1, "{}", said());
+                assert!(now == taken || s.s.pieces_picked() == picked, "{}", said());
                 given += usize::from(s.s.keys_held() == held && code(&page) != row);
                 assert!(s.s.keys_match_input(), "{name} {seed}: {row}");
                 left -= 1;
