@@ -1659,7 +1659,7 @@
   5. 单手、悬浮、分体、横屏各按住一个键；键盘在很矮的窗口里时按住最上一行的键。
 - **预期**：
   1. 弹出的字上面有半行高的一条，中间一支铅笔；打出 `1`；
-  2. 手指滑到画着铅笔的那一条上（离最上面一行也有一个键远）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
+  2. 手指滑过最上面一行字的一半高（不用滑到铅笔上，那样手指会盖住它）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
   3. 打开 App 的 **按键字符和快捷键**，`q` 的编辑框已经开着；`q` 没有打出来，`ni` 和从键盘打开别的设置页时一样；
   4. `p`、`a`、`2` 都有；回车和空格的菜单没有；
   5. 都有，不超出键盘能画的地方；上面放不下时没有铅笔，字还是原来的位置。
@@ -1683,3 +1683,9 @@
 - **JVM**：`KeyListPencilTest.offTheKeyTheListStaysAndTheLiftTypesNothing`、`KeyListPencilTest.anEmojisTonesLeftTypeNoEmoji`、`PopupKeyboardUiTest.backUpOnTheKeyPicksAgainFeltOnce`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`；设备上不跑。
 - **iOS**：KeysUatHarnessTests.testOffTheHeldKeyNothingIsPickedAndBackOnItPicksAgain（进程内，手指由测试给）。
 - **鸿蒙**：KeysHarness.offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain（同上）。
+
+### KB-552 [P1] 「按键字符和快捷键」每张键盘卡都点得开
+- **前提**：B0，启用拼音、双拼、笔画、英文。
+- **操作**：打开 **按键 → 按键字符和快捷键**，把上面的卡从头到尾各点一下，包括 **滑动列** 和 **宠物**；停在 **宠物** 上转一下屏。
+- **预期**：每张都选中、下面换成它的内容，不闪退（0.8.1 测试包 1 点 **滑动列**、**宠物** 会闪退）；转屏后还是 **宠物**。
+- **JVM**：PopupOverridesLayoutTabTest.everyCardOfThePageOpensWithInputMethodsOn

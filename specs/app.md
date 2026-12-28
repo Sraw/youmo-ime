@@ -739,8 +739,8 @@ types the character, a list's items being what they made them.
 Over a long press's list a strip half a key high has a pencil that opens the key's editor in the app, as 编辑这一列… does for
 a column (what is being typed stays as it is there). It is the engine's: `popup_layout.rs` puts it on (`PopupKeysLayout::pencil`: `[EDIT]`
 alone in the top one of `Placed.rows`, the list where it was without it, none where the strip has no room), `popup_focus.rs` picks
-it with the finger on or over the strip as drawn and one whole key over the top row (`PENCIL`; a step is 0.6, and neither a flick up nor a finger
-brought onto a character as drawn, further than its step, may leave the app being typed in), wherever across, and
+it with the finger past the middle of the top row as drawn (`UNDER_PENCIL`: on the strip itself it covered the pencil) and one whole key over the top row
+(`PENCIL`; a step is 0.6, and neither a flick up nor a finger brought onto a character's lower half may leave the app being typed in), wherever across, and
 `engine/popups.rs` draws it (`popup/edit`, the icon `edit`). Which keys have it is `shortcut_pages::edits_list` (the page's: not Return, not the space bar),
 and where it opens `place_of`; the settings' own preview (`menu_editor.rs`) asks for none. Android: `KeyListPencil.kt`
 (also not before the first unlock nor over a later version's `key_lists`), `KeyAction.EditListAction`, `AppUtil.launchMainToKeyList`,
