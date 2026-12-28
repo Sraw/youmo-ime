@@ -1669,6 +1669,9 @@ sentence-start "Hello" is "hello" anywhere, a word the data or the user has only
 iPhone) keeps it; a capital comes only from Shift, as for a word tapped (`AutoCaps` turns Shift on
 under 句首自动大写 in every field but a code one, the board's `english_field`: sentences where the field asks no capitals) and goes on no word with one inside (iPhone, `first_upper`, `NineKeyWords::in_case`), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
 `suggestsEnglish`: a code field, a password, URL or email, or suggestions off) the keys type themselves.
+A one-time code's field (`Typist::set_corrects(false)`; Android is not told which it is, and takes it for a number's) has words
+offered, but a space or a mark after one puts in what was typed. 快速输入 and Unicode input opened there keep both for
+themselves (`Typist::types_english`).
 
 On the nine keys English takes `Action.NineKey(digit, upper)` (the host `Keyboard`'s
 `NINE_DIGITS`, 0xF0040 up, past `LETTERS`, clear of INK and GLIDE). The input is then digits
