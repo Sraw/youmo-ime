@@ -50,10 +50,12 @@ impl Engine {
     }
 }
 
-/// What each punctuation key types under a Chinese input method as the keyboard's 中英文标点 was left under [config].
+/// What each punctuation key types under a Chinese input method as the keyboard's 中英文标点 was left under [config],
+/// as built in where none.
 #[napi(catch_unwind)]
-pub fn punctuation_marks(config: String) -> HashMap<String, String> {
-    youmo_kept::confs::marks_in(&config).into_iter().collect()
+pub fn punctuation_marks(config: Option<String>) -> HashMap<String, String> {
+    let marks = config.map_or_else(|| youmo_typist::host::punctuation_marks(None), |c| youmo_kept::confs::marks_in(&c));
+    marks.into_iter().collect()
 }
 
 /// The bar's button of [key] drawn [on] (`bar_icons::toggled`); the others as they are.

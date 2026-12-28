@@ -4,6 +4,17 @@ import QuartzCore
 extension Shared {
     /// What each punctuation key types under a Chinese input method, as the keyboard's 中英文标点 was left.
     static var punctuation: [String: String] { punctuationMarks(config: container?.appendingPathComponent("config").path) }
+
+    /// As the keyboards with [slotKey]'s key have it, [own] a user's layout's text: English's own marks where English alone
+    /// shows the key.
+    static func punctuation(of slotKey: String, in own: String?) -> [String: String] {
+        guard let home = container else { return punctuation }
+        let made = methodKeyboards(home: home.path, methods: InputMethod.list(settings?.string(forKey: InputMethod.listKey)),
+                                   stored: SettingValues.stored())
+        let board = longPressBoard(slotKey: slotKey)
+        let showing = slotKey.hasPrefix("fn/") ? made : made.filter { own == nil ? $0.text == nil && $0.board == board : $0.text == own }
+        return !showing.isEmpty && showing.allSatisfy { $0.im == InputMethod.english } ? [:] : punctuation
+    }
 }
 
 /// A theme drawn in the app as the keyboard draws it: its engine, its painter, an iPhone's keys. Throws where the
@@ -104,7 +115,7 @@ final class ThemeDrawing {
 
     /// The board [slotKey]'s key is on (`t9/5`), or [own], a user's layout's text, upright and [width] points wide.
     func keyboard(of slotKey: String, in own: String? = nil, width: CGFloat) throws -> (scene: Scene, env: String) {
-        let env = try env(shift: "none", width: width, marks: Shared.punctuation)
+        let env = try env(shift: "none", width: width, marks: Shared.punctuation(of: slotKey, in: own))
         let layout: SceneLayout
         if let own {
             layout = userSceneLayout(text: own)

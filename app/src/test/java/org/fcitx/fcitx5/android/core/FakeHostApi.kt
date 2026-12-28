@@ -57,6 +57,7 @@ class FakeHostApi : HostApi {
     override var statusAreaCached: List<StatusEntry> = emptyList()
     // punctuation off: the keys known, none held back
     override var punctuationCached: Map<String, String>? = emptyMap()
+    override var chinesePunctuationCached: Map<String, String>? = emptyMap()
     override var fullWidthCached = false
     override var clientPreeditCached = FormattedText.Empty
     override var inputPanelCached = HostEvent.InputPanel.EMPTY

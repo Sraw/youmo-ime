@@ -44,6 +44,9 @@ interface HostCached {
     /** Null while no host has said (none started, or stopped). */
     val punctuationCached: Map<String, String>?
 
+    /** What a Chinese input method's punctuation keys type, whichever is on or first (a settings page's keys); null as [punctuationCached]. */
+    val chinesePunctuationCached: Map<String, String>?
+
     val fullWidthCached: Boolean
 
     val clientPreeditCached: FormattedText

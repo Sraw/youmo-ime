@@ -2914,8 +2914,9 @@ export interface BarSpot {
 export const barSpread: (row: number, cell: number, left: number, right: number, petStart: number, petEnd: number) => BarSpot[];
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
-/** What each punctuation key types under a Chinese input method, as the keyboard's 中英文标点 was left under [config]. */
-export const punctuationMarks: (config: string) => Record<string, string>;
+/** What each punctuation key types under a Chinese input method, as the keyboard's 中英文标点 was left under [config],
+ *  as built in where none. */
+export const punctuationMarks: (config?: string) => Record<string, string>;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;

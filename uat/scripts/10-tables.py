@@ -580,6 +580,10 @@ def tbl69(d):
     items = st.menu_items(d.screen())
     check("A" in items and "2" in items, f"丨 的对话框 {list(items)[:20]}")
     d.back()
+    if d.platform == "android":
+        script("18-lifecycle").first_im(d, "英文")
+        st.slots_tab(d, "笔画")
+        d.shot("full", "英文排在输入法列表第一：笔画卡片下面一行仍是 、 ， 。，不是半角")
     return f"卡片 {tabs}"
 
 

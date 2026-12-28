@@ -69,6 +69,7 @@ internal interface HostSeam {
     fun configure(options: EngineOptions, standIn: Boolean)
     fun punctuationKeys(): Map<String, String>
     fun startPunctuationKeys(): Map<String, String>
+    fun chinesePunctuationKeys(): Map<String, String>
 
     /** A module's file's text to write, merged over [old]; null if it has none. */
     fun conf(path: String, old: String?): String?
@@ -203,6 +204,7 @@ internal interface HostSeam {
         }
         override fun punctuationKeys() = guard(emptyMap()) { door.punctuationKeys() }
         override fun startPunctuationKeys() = guard(emptyMap()) { door.startPunctuationKeys() }
+        override fun chinesePunctuationKeys() = guard(emptyMap()) { door.chinesePunctuationKeys() }
         override fun conf(path: String, old: String?) = guard(null) { door.conf(path, old) }
 
         /** Throws where the host's close does, the door let go all the same ([RustHostDoor.close]): the caller's to log. */
@@ -261,6 +263,7 @@ internal interface HostSeam {
         override fun configure(options: EngineOptions, standIn: Boolean) = Unit
         override fun punctuationKeys() = emptyMap<String, String>()
         override fun startPunctuationKeys() = emptyMap<String, String>()
+        override fun chinesePunctuationKeys() = emptyMap<String, String>()
         override fun conf(path: String, old: String?): String? = null
         override fun close() = Unit
     }

@@ -303,7 +303,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙、iPhone：**⋯** 面板里按钮多、键盘低或横屏时，最后一排露不全、点不到（iPhone 上手指从按钮上往上滑，滑不动，还会点到那个按钮）；现在放得下就每排矮一点，放不下就往上滑，和安卓一样。
 - iPhone：选键盘、换输入法、长按候选的菜单、表情搜索的结果、邮箱和网址后缀、快速输入的分类，手指从按钮上滑也滚得动了；以前滑不动，还会点到那个按钮。
 - iPhone：键盘刚启动后第一次弹出时，不再先闪一下压扁的按键。
-- **按键字符和快捷键** 里画的键，标点和键盘上一样了：笔画、14/18 键、注音九键的 `，` `。` 和九键 1 上的 `：；～` 以前画成了英文标点。只有英文输入法在用的键盘仍画英文标点。鸿蒙一样；iPhone 上是长按菜单下面垫着的键盘、主题预览和 **按键字母** 里的 1。
+- **按键字符和快捷键** 里画的键，标点和键盘上一样了：笔画、注音九键、功能键的 `，` `。`，九键 1 上的 `：；～`，全键盘和 14/18 键角上的 `～` `！` 以前画成了英文标点。输入法列表里英文排第一时也一样，**按键字母** 里的 1 也是。只有英文输入法在用的键盘仍画英文标点。鸿蒙一样，布局和主题的预览也画中文标点了；iPhone 上是长按菜单下面垫着的键盘、主题预览和 **按键字母** 里的 1。
 - 双拼先打 U（全拼先打 u）、还没打后面的时候，粘贴、点表情或别的直接上屏的内容，它不再丢掉：先上屏，内容在它后面。
 
 ### Main changes
@@ -549,7 +549,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS, iPhone: Wubi's **全部字根** at the **紧凑** keyboard height shows the key names, where the roots were squeezed together; at any other height the roots are back. As on Android.
 - HarmonyOS, iPhone: with many buttons in **⋯**, a low keyboard or the screen on its side, the last row was cut off and could not be tapped (on iPhone a drag up from a button did not scroll, and tapped it). The rows are lower where that shows all of them, and else the panel scrolls, as on Android.
 - iPhone: the lists of keyboards and of input methods, a held candidate's menu, the emoji found, the email and web address endings and the folders of quick input scroll by a finger that comes down on a button, which it tapped before.
-- The keys drawn in **按键字符和快捷键** show the punctuation the keyboard shows: 笔画's, the 14 and 18 keys' and 注音九键's `，` `。` and the `：；～` on 九键's 1 were drawn as English marks. A keyboard English alone uses still shows English ones. HarmonyOS too; on iPhone it was the keyboard drawn under a long press's list, the theme previews and the 1 in **按键字母**.
+- The keys drawn in **按键字符和快捷键** show the punctuation the keyboard shows: the `，` `。` of 笔画, 注音九键 and the function keys, the `：；～` on 九键's 1 and the `～` `！` in the corners of the full, 14 and 18 keys were drawn as English marks. It holds with English the first of the input methods too, and for the 1 in **按键字母**. A keyboard English alone uses still shows English ones. HarmonyOS too, its previews of layouts and themes as well; on iPhone it was the keyboard drawn under a long press's list, the theme previews and the 1 in **按键字母**.
 - 双拼's U, and 全拼's u, with nothing typed after it is no longer lost when you paste, tap an emoji or put in anything else that goes straight into the text. The letter goes in first, the rest after it.
 
 ---

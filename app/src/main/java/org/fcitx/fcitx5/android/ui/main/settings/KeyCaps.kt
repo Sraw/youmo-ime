@@ -21,7 +21,6 @@ import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.input.keyboard.KeyClock
@@ -75,14 +74,10 @@ object KeyCaps {
         if (marked) setStroke(ctx.dp(2), ctx.styledColor(android.R.attr.colorPrimary))
     }
 
-    /** [name]: `full/a`, or a function key's (`space`); [layout] null means its form's ([board]); [punctuation]: [punctuation]'s. */
+    /** [name]: `full/a`, or a function key's (`space`); [layout] null means its form's ([board]); [punctuation]: what the punctuation keys type, none in English. */
     class Shortcut(
-        val name: String, val slots: SwipeSlots, val charShortcuts: Boolean = true, val layout: String? = null,
-        val punctuation: Map<String, String> = punctuation(),
+        val name: String, val slots: SwipeSlots, val punctuation: Map<String, String>, val charShortcuts: Boolean = true, val layout: String? = null,
     )
-
-    /** What the punctuation keys of a Chinese input method's keyboard type as the keyboard starts; [english] types its own. */
-    fun punctuation(english: Boolean = false): Map<String, String> = if (english) emptyMap() else PunctuationStartKeys.known.orEmpty()
 
     // outlined in the keyboard theme's accent, whatever the settings theme; dimmed fades only its words, as the key views do
     private fun sceneKey(ctx: Context, text: String, hint: String, marked: Boolean, dimmed: Boolean, selected: Boolean, shortcut: Shortcut?) =
@@ -195,7 +190,7 @@ object KeyCaps {
 
     /** At key size as InputView makes it upright; a user layout as its own family and on-split have it. */
     fun board(
-        ctx: Context, shortcut: String, layout: String = defaultBoard(shortcut), punctuation: Map<String, String> = punctuation(),
+        ctx: Context, shortcut: String, layout: String = defaultBoard(shortcut), punctuation: Map<String, String> = emptyMap(),
     ): SceneKeyCell.Board {
         val screen = upright(ctx)
         val base = SceneLayouts.board(ctx, layout)?.fallback ?: layout

@@ -1125,6 +1125,10 @@ impl RustHost {
         self.ask(|c| pairs(c.start_punctuation_keys()))
     }
 
+    pub fn chinese_punctuation_keys(&self) -> Result<Vec<RsTextPair>, EngineError> {
+        self.ask(|c| pairs(c.chinese_punctuation_keys()))
+    }
+
     pub fn current_input_method(&self) -> Result<String, EngineError> {
         self.ask(|c| c.current_input_method())
     }

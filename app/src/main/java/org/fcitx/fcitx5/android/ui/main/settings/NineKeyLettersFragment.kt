@@ -21,7 +21,6 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.scene.engine.LetterCaseRule
@@ -108,7 +107,7 @@ class NineKeyLettersFragment : KeyCapsPageFragment(), HoldsTyped {
         get() = LetterCaseRule.upper(AppPrefs.getInstance().keyboard.letterCase.getValue().case, Shift.None, shiftless = true)
 
     private fun one(ctx: Context): String {
-        val marks = PunctuationStartKeys.known.orEmpty()
+        val marks = chinesePunctuation()
         val nineOne = KeyCaps.nineOne(ctx, marks)
         return RustLetterBoard.ones(nineOne.joinToString(""), nineOne, marks).joinToString("")
     }

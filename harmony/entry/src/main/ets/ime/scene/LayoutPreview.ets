@@ -1,7 +1,7 @@
 // A layout drawn by the engine as a preview, as Android's LayoutBoards: a touch does nothing.
 import { LengthMetricsUnit } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { LayoutCell, SceneLayout, SceneMeasurer, SceneTheme } from 'libyoumo_ohos.so';
+import { LayoutCell, punctuationMarks, SceneLayout, SceneMeasurer, SceneTheme } from 'libyoumo_ohos.so';
 import { buildScene, Lacking } from './SceneBytes';
 import { css, IconData, measured, NoAssets, PaintAssets, ScenePainter } from './ScenePainter';
 
@@ -23,6 +23,15 @@ class PreviewTexts {
   back: string = '返回';
   returnIcon: string = 'enter';
   returnLabel: string = '回车';
+  comma: string;
+  period: string;
+  punctuation: Record<string, string>;
+
+  constructor(punctuation: Record<string, string>) {
+    this.comma = punctuation[','] ?? ',';
+    this.period = punctuation['.'] ?? '.';
+    this.punctuation = punctuation;
+  }
 }
 
 class PreviewItem {
@@ -50,14 +59,14 @@ class PreviewEnv {
   density: number;
   dark: boolean;
   input: PreviewInput;
-  texts: PreviewTexts = new PreviewTexts();
+  texts: PreviewTexts;
   marks: Object | undefined;
   scrollItems: Record<string, PreviewItem[]> = {
     'nine': NINE_SIDE.map((t: string) => new PreviewItem(t)), 'number': NUMBER_SIDE.map((t: string) => new PreviewItem(t))
   };
 
   constructor(width: number, height: number, density: number, dark: boolean, pad: string | undefined, marks: Object | undefined,
-    look: PreviewLook) {
+    look: PreviewLook, punctuation: Record<string, string>) {
     this.compact = look.compact;
     this.split = look.split;
     this.keyStyle = look.keyStyle === null ? undefined : JSON.parse(look.keyStyle) as Object;
@@ -67,6 +76,7 @@ class PreviewEnv {
     this.dark = dark;
     this.input = new PreviewInput(pad);
     this.marks = marks;
+    this.texts = new PreviewTexts(punctuation);
   }
 }
 
@@ -95,10 +105,12 @@ export struct LayoutPreview {
     this.ctx.fillStyle = css(this.theme.colors()['background'] ?? 0);
     this.ctx.fillRect(0, 0, this.w, this.h);
     try {
-      const marks = this.layout.marks({});
+      // 中英文标点 as built in: a preview's
+      const punctuation = punctuationMarks();
+      const marks = this.layout.marks(punctuation);
       const density = this.getUIContext().vp2px(1) * this.look.zoom;
       const env = new PreviewEnv(this.w, this.h, density, this.dark, this.family === 'number' ? 'full' : undefined,
-        marks === null ? undefined : JSON.parse(marks) as Object, this.look);
+        marks === null ? undefined : JSON.parse(marks) as Object, this.look, punctuation);
       const scene = buildScene(this.theme, this.layout, JSON.stringify(env), new SceneMeasurer(),
         (t: Lacking) => measured(this.ctx, t, this.assets.family(t.font))).scene;
       if (scene === undefined) {

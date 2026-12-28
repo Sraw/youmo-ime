@@ -66,7 +66,7 @@ class MenuStage(
     // the ordinary keyboard upright: a floating or split one stands its keys elsewhere
     private val board = KeyCaps.board(context, name, layout, punctuation).copy(floating = null, split = false)
     private val keys: Scene? = SceneKeyCell(context, theme).run {
-        with(KeyCaps) { onBoard(context, KeyCaps.Shortcut(name, slots, layout = layout, punctuation = punctuation), this@MenuStage.board) }
+        with(KeyCaps) { onBoard(context, KeyCaps.Shortcut(name, slots, punctuation, layout = layout), this@MenuStage.board) }
         layout(0, 0, 1, 1)
         scene
     }

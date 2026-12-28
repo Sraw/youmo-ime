@@ -440,6 +440,15 @@ fn the_start_keys_are_a_new_hosts_not_the_current_contexts() {
     assert!(m.core.start_punctuation_keys().is_empty());
 }
 
+// @Uat("TBL-69")
+#[test]
+fn a_chinese_methods_marks_are_told_with_english_the_first() {
+    let mut m = Mods::new();
+    m.core.set_input_methods(&[KEYBOARD_US.to_string(), "engine-pinyin".to_string()]);
+    assert!(m.core.start_punctuation_keys().is_empty(), "a new host's first keyboard is English's");
+    assert_eq!(start_marks(), marks(&m.core.chinese_punctuation_keys()));
+}
+
 // @Uat("PY-433")
 #[test]
 fn a_chinese_session_is_told_what_the_app_typed_for_a_key_it_passed_on() {
