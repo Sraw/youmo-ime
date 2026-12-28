@@ -8,15 +8,18 @@ import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.os.PersistableBundle
 import android.view.View
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.lifecycle.lifecycleScope
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -555,6 +558,18 @@ class ClipFoldersUatTest {
             assertTrue(page.get().isFinishing)
         }
         assertNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+    }
+
+    /** What a test's last tap set writing holds the clipboard's lock till the main thread takes it on: the end once blocked that thread for good. */
+    @Test
+    fun aWriteUnderWayAtTheEndIsLetFinish() {
+        h.start()
+        h.copied("公园")
+        h.idle()
+        h.service.lifecycleScope.launch { ClipboardManager.favorite(ClipboardManager.lastEntry!!.id) }
+        until("the write back for the main thread") { !shadowOf(Looper.getMainLooper()).isIdle }
+        h.close()
+        assertEquals(0, ClipboardManager.favoriteCount)
     }
 
     private companion object {

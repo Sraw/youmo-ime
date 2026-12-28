@@ -35,6 +35,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -908,11 +909,11 @@ class KeyboardHarness(
         if (closed) return
         closed = true
         // the clipboard's database outlives the test, held open by the app's object
-        runBlocking { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
+        var idleFailed = clearClipboard(::idle)
         // the next test's fake clock starts where this one's did: its first clip would carry the last one's time
         org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.resetDuplicateCheck()
         // posted recognizer reads run first; what that throws is rethrown once the rest is let go, after the test's own failure
-        val idleFailed = runCatching { idle() }.exceptionOrNull()
+        runCatching { idle() }.onFailure { idleFailed = idleFailed ?: it }
         // first: it learns the last field's address
         destroy()
         // and what destroying set off: taking the keyboard off finishes what the pad holds behind the reads
@@ -1060,6 +1061,18 @@ fun framesInTime(act: () -> Unit) {
     } finally {
         ShadowChoreographer.setPaused(was)
     }
+}
+
+/**
+ * What [idle] threw first, if it did. A write under way holds the clipboard's lock till the main thread takes it on:
+ * blocked here, neither would ever end.
+ */
+private fun clearClipboard(idle: () -> Unit): Throwable? {
+    var failed: Throwable? = null
+    val cleared = CoroutineScope(Dispatchers.Default).async { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
+    until("the clipboard cleared", step = { runCatching(idle).onFailure { failed = failed ?: it } }) { cleared.isCompleted }
+    runBlocking { cleared.await() }
+    return failed
 }
 
 /** The menu up over the keyboard: the panel's, else the bar's. */
