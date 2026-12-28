@@ -6,7 +6,7 @@ import { preferences } from '@kit.ArkData';
 import { clipFolderMenu, Clips } from 'libyoumo_ohos.so';
 import { promptAction } from '@kit.ArkUI';
 import { CLIP_ON_AT, limitClips } from '../common/ClipRead';
-import { FAVORITED, FOLDER_GONE, FOLDER_LINES, folderDeleted, folderWrong, PanelAsk, putSaid, recentKeeps, TopPage } from '../common/QuickPhrases';
+import { FAVORITED, FOLDER_GONE, FOLDER_LINES, FOLDER_NOT_BACK, folderDeleted, folderWrong, PanelAsk, putSaid, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
 import {
@@ -214,17 +214,29 @@ struct ClipboardPage {
     } else if (does === 'Delete') {
       this.changeFolders((clips: Clips) => {
         const undo = clips.deleteFolder(name);
-        if (undo !== null) {
-          this.getUIContext().showAlertDialog({
-            message: folderDeleted(name),
-            primaryButton: { value: '撤销', action: () => this.changeFolders((clips: Clips) => clips.undoFolder(undo)) },
-            secondaryButton: { value: '好', action: () => {} }
-          });
+        if (undo === null) {
+          this.toast(FOLDER_GONE);
+          return;
         }
+        this.getUIContext().showAlertDialog({
+          message: folderDeleted(name),
+          primaryButton: {
+            value: '撤销',
+            action: () => this.changeFolders((clips: Clips) => {
+              if (!clips.undoFolder(undo)) {
+                this.toast(FOLDER_NOT_BACK);
+              }
+            })
+          },
+          secondaryButton: { value: '好', action: () => {} }
+        });
       });
     } else {
       this.changeFolders((clips: Clips) => {
-        clips.moveFolder(name, does === 'Left' ? -1 : 1);
+        // at the end already it only stays
+        if (!clips.moveFolder(name, does === 'Left' ? -1 : 1) && !clips.folders().includes(name)) {
+          this.toast(FOLDER_GONE);
+        }
       });
     }
   }
@@ -290,8 +302,7 @@ struct ClipboardPage {
 
   private askClear(): void {
     this.getUIContext().showAlertDialog({
-      message: (this.folders ?? []).length > 0 ? '删除剪贴板的全部内容，收藏和你建的分类也在内？删了不能恢复。' :
-        '删除剪贴板的全部内容，收藏也在内？删了不能恢复。',
+      message: '删除剪贴板的全部内容，收藏和分类也在内？删了不能恢复。',
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: { value: '全部清空', action: () => {
         const clips = this.clips;

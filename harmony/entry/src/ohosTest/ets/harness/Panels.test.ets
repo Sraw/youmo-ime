@@ -441,7 +441,7 @@ export default function panelsHarnessTest() {
       Typing.shown.clipboard = false;
       h.close();
     };
-    const chips = (): string => CLIPBOARD.chips().map((c: ClipChip) => chipName(c)).join(' ');
+    const chips = (): string => CLIPBOARD.row.map((c: ClipChip) => chipName(c)).join(' ');
 
     // @Uat("TB-435")
     it('aClipGoesStraightIntoAFolder', 0, async () => harnessCase('PanelsHarness/aClipGoesStraightIntoAFolder', async () => {
@@ -651,8 +651,35 @@ export default function panelsHarnessTest() {
       present(Typing.clips(), 'the clipboard').deleteFolder('四');
       line('四');
       const late = `${Typing.shown.said} ${CLIPBOARD.folders.length} ${kept()}`;
+      // the menu of a folder that goes meanwhile, or is moved to the end already
+      const toldOf = (does: string, gone: boolean): string => {
+        const clips = present(Typing.clips(), 'the clipboard');
+        ['五', '六'].forEach((f: string) => clips.newFolder(f, null, Date.now()));
+        CLIPBOARD.show(true);
+        Typing.hush(true);
+        CLIPBOARD.held = '五';
+        const run = present(CLIPBOARD.menuLines().find((l: MenuLine) => l.text === does), does).run;
+        if (gone) {
+          clips.deleteFolder('五');
+        } else {
+          clips.moveFolder('五', 1);
+        }
+        run();
+        const told = `${Typing.shown.said}:${CLIPBOARD.row.map((c: ClipChip) => c.folder).join('')}`;
+        ['五', '六'].forEach((f: string) => clips.deleteFolder(f));
+        return told;
+      };
+      const gone = [toldOf('右移', true), toldOf('删除分类', true), toldOf('右移', false)].join();
+      present(Typing.clips(), 'the clipboard').newFolder('七', null, Date.now());
+      CLIPBOARD.show(true);
+      act('七', '删除分类');
+      present(Typing.clips(), 'the clipboard').clear(Date.now());
+      Typing.undoAct();
+      const tooLate = `${Typing.shown.said} ${CLIPBOARD.folders.length}`;
       shut(h);
       expect(late).assertEqual('没有这个分类了 0 |');
+      expect(gone).assertEqual('没有这个分类了:六,没有这个分类了:六,:六五');
+      expect(tooLate).assertEqual('已经撤销不了了 0');
       expect(menus).assertEqual('改名 右移 删除分类|改名 左移 右移 删除分类|改名 左移 删除分类');
       expect(moved).assertEqual('二一三,一二三,一三二,一二三');
       expect(said).assertEqual('已删除分类「二」，内容还在收藏里 true :2');

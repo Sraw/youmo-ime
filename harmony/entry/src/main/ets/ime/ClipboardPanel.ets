@@ -13,7 +13,7 @@ import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
 import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
 import {
-  chipName, CLIP_LINES, FAVORITED, FAVORITES_EMPTY, FOLDER_LINES, folderDeleted, MAX_CONTENT, putSaid, recentEmpty, targetName, UNFAVORITED
+  chipName, CLIP_LINES, FAVORITED, FAVORITES_EMPTY, FOLDER_GONE, FOLDER_LINES, FOLDER_NOT_BACK, folderDeleted, MAX_CONTENT, putSaid, recentEmpty, targetName, UNFAVORITED
 } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
 import { CANDIDATES, CandidateState, cornersOf, holdMs } from './CandidateBar';
@@ -96,6 +96,8 @@ class ClipboardState {
   // 收藏's, and the one chosen, '' for none
   @Trace folders: string[] = [];
   @Trace folder: string = '';
+  // the filter's; the kinds are the page's before till this one's are told
+  @Trace row: ClipChip[] = [];
   // undefined till the page just turned to is told, its row then the page's before
   private told: ClipKinds | undefined = undefined;
   private tellings: number = 0;
@@ -172,6 +174,7 @@ class ClipboardState {
     if (this.folder.length > 0) {
       this.keepChosen(0);
     }
+    this.fillRow();
     this.filter();
     // told as the search goes: it reads the clips too
     if (this.search === undefined) {
@@ -190,9 +193,8 @@ class ClipboardState {
     this.chosen = kept.kind;
   }
 
-  /** The filter's row; the kinds are the page's before till this one's are told. */
-  chips(): ClipChip[] {
-    return clipChips(this.favorites, this.names(), this.page.length === 0 ? 0 : this.offered);
+  private fillRow(): void {
+    this.row = clipChips(this.favorites, this.names(), this.page.length === 0 ? 0 : this.offered);
   }
 
   private filter(): void {
@@ -224,6 +226,7 @@ class ClipboardState {
       this.told = told;
       this.offered = told.offered;
       this.keepChosen(told.offered);
+      this.fillRow();
       this.filter();
     }
   }
@@ -273,16 +276,25 @@ class ClipboardState {
     }
     this.with((clips: Clips) => {
       if (name !== 'Delete') {
-        clips.moveFolder(folder, name === 'Left' ? -1 : 1);
+        // at the end already it only stays
+        if (!clips.moveFolder(folder, name === 'Left' ? -1 : 1) && !clips.folders().includes(folder)) {
+          Typing.tell(FOLDER_GONE);
+        }
         return;
       }
       const undo = clips.deleteFolder(folder);
-      if (undo !== null) {
-        Typing.tell(folderDeleted(folder), () => {
-          this.with((clips: Clips) => clips.undoFolder(undo));
-          this.reload();
-        });
+      if (undo === null) {
+        Typing.tell(FOLDER_GONE);
+        return;
       }
+      Typing.tell(folderDeleted(folder), () => {
+        this.with((clips: Clips) => {
+          if (!clips.undoFolder(undo)) {
+            Typing.tell(FOLDER_NOT_BACK);
+          }
+        });
+        this.reload();
+      });
     });
     this.reload();
   }
@@ -1055,7 +1067,7 @@ export struct ClipboardPanel {
   // the button chosen, whole
   @Monitor('s.folder', 's.chosen')
   reveal(): void {
-    const chosen = this.s.chips().find((c: ClipChip) => this.chosen(c));
+    const chosen = this.s.row.find((c: ClipChip) => this.chosen(c));
     const at = chosen === undefined ? undefined : this.chipAt.get(this.chipKey(chosen));
     const off = this.along.currentOffset()?.xOffset;
     if (at === undefined || off === undefined || this.rowWidth === 0) {
@@ -1169,6 +1181,8 @@ export struct ClipboardPanel {
     this.s.choose(c.kind, c.folder);
     this.scrolled = 0;
     this.flow.scrollEdge(Edge.Top);
+    // two empty folders share it
+    this.bare.scrollEdge(Edge.Top);
   }
 
   // over the cards; ＋ stays at its end as the others scroll
@@ -1176,7 +1190,7 @@ export struct ClipboardPanel {
   kinds() {
     Scroll(this.along) {
       Row() {
-        ForEach(this.s.chips().filter((c: ClipChip) => c.what !== 'New'), (c: ClipChip) => {
+        ForEach(this.s.row.filter((c: ClipChip) => c.what !== 'New'), (c: ClipChip) => {
           Row() {
             this.chip(c)
           }
@@ -1208,7 +1222,7 @@ export struct ClipboardPanel {
     })
     .translate({ y: this.rowUp() })
     .id('clip-kinds')
-    ForEach(this.s.chips().filter((c: ClipChip) => c.what === 'New'), (c: ClipChip) => {
+    ForEach(this.s.row.filter((c: ClipChip) => c.what === 'New'), (c: ClipChip) => {
       Row() {
         this.chip(c)
       }
@@ -1234,7 +1248,7 @@ export struct ClipboardPanel {
   }
 
   private rowRoom(): number {
-    return this.s.chips().length === 0 ? 0 : this.kindsHeight;
+    return this.s.row.length === 0 ? 0 : this.kindsHeight;
   }
 
   @Builder
@@ -1622,7 +1636,7 @@ export struct ClipboardPanel {
           } else {
             this.cards()
           }
-          if (this.s.chips().length > 0) {
+          if (this.s.row.length > 0) {
             this.kinds()
           }
         }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  ALL, askedPhrase, chipName, FOLDER, folderWrong, KEYLESS, keylessSaid, PanelAsk, phraseGone, phrasesImportSaid, phrasesOn, phraseSaid, putSaid, recentEmpty, recentKeeps, shelfOf, takesPlace, UNFILED
+  ALL, askedPhrase, chipName, FAVORITED, FOLDER, folderWrong, KEYLESS, keylessSaid, PanelAsk, phraseGone, phrasesImportSaid, phrasesOn, phraseSaid, putSaid, recentEmpty, recentKeeps, shelfOf, takesPlace, UNFILED
 } from '../main/ets/common/QuickPhrases';
 import { notWhole } from '../main/ets/common/ClipTake';
 import { linesOf } from '../main/ets/common/Lines';
@@ -150,10 +150,11 @@ export default function quickPhrasesTest() {
 
     // @Uat("TB-436", "TB-437", "TB-438")
     it('whatIsSaidOfTheClipboardsFolders', 0, () => {
-      expect(['added', 'moved', 'out', 'already', 'gone', 'full', 'no_folder'].map((s: string) => putSaid(s, '家')).join())
-        .assertEqual('已收藏到「家」,已移到「家」,已移出分类,已在收藏里,这一条已经删除,收藏已经满了,没有这个分类了');
+      expect(['added', 'sensitive', 'moved', 'out', 'already', 'gone', 'full', 'no_folder'].map((s: string) => putSaid(s, '家')).join())
+        .assertEqual('已收藏到「家」,已收藏到「家」（敏感内容不进备份）,已移到「家」,已移出分类,已在收藏里,这一条已经删除,收藏已经满了,没有这个分类了');
       expect(['there', 'reserved', 'invalid', 'made', 'added', 'renamed', 'gone'].map((s: string) => folderWrong({ said: s, name: '链接' })).join('|'))
         .assertEqual('已经有这个分类了|「链接」是固定的分类，换个名字|分类名不能为空，最多 20 个字||||');
+      expect(FAVORITED['sensitive']).assertEqual('已收藏（敏感内容不进备份）');
       const names = [['All', '', 0], ['Folder', '家', 0], ['Kind', '', 1], ['Kind', '', 4], ['New', '', 0]]
         .map((c: (string | number)[]) => chipName({ what: c[0] as string, folder: c[1] as string, kind: c[2] as number }));
       expect(names.join()).assertEqual('全部,家,号码,地址,＋');

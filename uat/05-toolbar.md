@@ -1085,7 +1085,7 @@
 - **操作**：长按 **一**、**二**、**三** 看菜单（截图）；**二** 左移，再右移两次；点开 **二**，长按它改名为 `第二`；改名为 `三`；**删除分类**，3 秒内点 **撤销**；再删除，把其中一条移到 **一**，点 **撤销**；再删除，不撤销；清空剪贴板数据库。
 - **预期**：最左的没有 **左移**，最右的没有 **右移**。改名后还筛着它，里面两条都在；改成 `三` 说「已经有这个分类了」。删除不先问，提示「已删除分类「第二」，内容还在收藏里」，正筛着它就回到 **全部**，两条都在；撤销后名字、位置和里面的都回来，移到 **一** 的那条留在 **一**。清空后分类也没了。
 - **JVM**：Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`。
-- **鸿蒙**：harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **鸿蒙**：改名在 App 里做，回到键盘后面板停在 **全部**：点 **第二**，里面两条都在。harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
 
 ### TB-439 [P1] 分类很多、名字很长、键盘很小时
 - **前提**：B0；20 个分类，有几个名字 20 个字，两条 10 万字的收藏。

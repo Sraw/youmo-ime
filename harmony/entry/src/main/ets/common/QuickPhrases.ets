@@ -164,10 +164,13 @@ export function folderDeleted(name: string): string {
 }
 
 export const FOLDER_GONE = '没有这个分类了';
+// all was cleared meanwhile
+export const FOLDER_NOT_BACK = '已经撤销不了了';
 
 /** What came of a clip put into [folder]. */
 export function putSaid(said: string, folder: string): string {
-  return said === 'added' ? `已收藏到「${folder}」` : said === 'moved' ? `已移到「${folder}」` : said === 'out' ? '已移出分类' :
+  return said === 'added' ? `已收藏到「${folder}」` : said === 'sensitive' ? `已收藏到「${folder}」（敏感内容不进备份）` :
+    said === 'moved' ? `已移到「${folder}」` : said === 'out' ? '已移出分类' :
     said === 'no_folder' ? FOLDER_GONE : FAVORITED[said];
 }
 
@@ -196,4 +199,6 @@ export const UNFAVORITED: Record<string, string> = {
   'dropped': '已取消收藏并删除：「最近」不保留', 'moved': '已取消收藏，放回「最近」', 'merged': '已取消收藏'
 };
 
-export const FAVORITED: Record<string, string> = { 'added': '已收藏', 'already': '已在收藏里', 'gone': '这一条已经删除', 'full': '收藏已经满了' };
+export const FAVORITED: Record<string, string> = {
+  'added': '已收藏', 'sensitive': '已收藏（敏感内容不进备份）', 'already': '已在收藏里', 'gone': '这一条已经删除', 'full': '收藏已经满了'
+};
