@@ -51,6 +51,8 @@ final class FieldTests: XCTestCase {
         f.isSecureTextEntry = false
         f.textContentType = .newPassword
         XCTAssertTrue(FieldTraits(f).typedAsIs)
+        f.textContentType = .oneTimeCode
+        XCTAssertTrue(FieldTraits(f).typedAsIs)
     }
 
     func testTheNumberBoardFirstWhereDigitsAreMostlyTyped() {

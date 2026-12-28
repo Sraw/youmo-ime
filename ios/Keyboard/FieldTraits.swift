@@ -50,8 +50,8 @@ struct FieldTraits: Equatable {
     /// fields may that take words: the letters are a key away, and it types and learns as any.
     var numbersFirst: Bool { number || keyboard == .numbersAndPunctuation }
 
-    /// A password's, a number's or a phone's: typed as it is, so two quick spaces stay two, as on Android and HarmonyOS.
-    var typedAsIs: Bool { password || number }
+    /// A password's, a number's, a phone's or a code's: typed as it is, so two quick spaces stay two, as on Android and HarmonyOS.
+    var typedAsIs: Bool { password || number || content == .oneTimeCode }
 }
 
 /// 编辑器信息检查器's.
