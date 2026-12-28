@@ -448,7 +448,19 @@ impl<'a> SceneBuilder<'a> {
         };
         let v = self.cascade.of(&t);
         let look = TextLook::new(&v, &self.theme);
-        let size = SCROLL_TEXT_DP * env.density;
+        let mut size = SCROLL_TEXT_DP * env.density;
+        // a preview's low row leaves a face lower than the text
+        if !vertical {
+            let on = self.cascade_for(Some(s.face)).of(&self.slot_target(
+                board,
+                s.id.as_deref(),
+                s.look.as_deref(),
+                &s.classes,
+            ));
+            let l = KeyLook { v: &on, theme: &self.theme };
+            let flat = env.flat && s.face != Face::Keep;
+            size = kmin(size, faces::of(cell, &l, s.face, s.look.is_some(), flat, env.density).content.height());
+        }
         let mut out = Vec::new();
         for (n, item) in items.iter().take(show.max(0) as usize).enumerate() {
             let n = n as f64;
