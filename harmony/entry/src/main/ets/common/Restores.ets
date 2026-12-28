@@ -6,8 +6,8 @@ import { util } from '@kit.ArkTS';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  BackupBuiltIn, BackupCaps, BackupFavorite, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
-  carriedSettings, Clips, LearningHold, LentFile, restoredUndone, ThemePack
+  BackupBuiltIn, BackupCaps, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
+  carriedSettings, Clips, ClipsForBackup, LearningHold, LentFile, restoredUndone, ThemePack
 } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
@@ -59,11 +59,6 @@ export const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMeth
 // for the backup is left out by youmo-backup
 export const OWNS: BackupKind[] = [BackupKind.CustomPhrase, BackupKind.CommonWords, BackupKind.RareChars, BackupKind.VoiceWriting, BackupKind.QuickPhrase,
   BackupKind.FcitxConfig];
-
-interface KeptFavorites {
-  all: BackupFavorite[];
-  folders: string[];
-}
 
 // a backup read, to be confirmed
 export interface ReadBackup {
@@ -252,10 +247,9 @@ export class Restores {
   }
 
   // undefined where they do not read, which is not none
-  private favorites(): KeptFavorites | undefined {
+  private favorites(): ClipsForBackup | undefined {
     try {
-      const clips = new Clips(this.path(CLIPBOARD_DIR));
-      return { all: clips.favorites(), folders: clips.folders() };
+      return new Clips(this.path(CLIPBOARD_DIR)).forBackup();
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'favourites not read for a backup: %{public}s', (e as Error).message);
       return undefined;

@@ -99,7 +99,7 @@ export default class EntryAbility extends UIAbility {
       } else if (OpenedFiles.waits(page) && page === HOME_PAGE) {
         (top === page ? Promise.resolve() : router.pushUrl({ url: page }, routing.RouterMode.Single)).then(() => OpenedFiles.home())
           .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
-      } else if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.list !== undefined || ask.phrase !== undefined ||
+      } else if (ask.clip !== undefined || ask.add || ask.folder !== undefined || ask.scroll !== undefined || ask.list !== undefined || ask.phrase !== undefined ||
         OpenedFiles.waits(page)) {
         const to: routing.RouterOptions = { url: page, params: ask };
         (takesPlace(top, TopPage.changed(), top === page && OpenedFiles.waits(page)) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {

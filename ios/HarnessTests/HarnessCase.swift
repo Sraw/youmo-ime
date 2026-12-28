@@ -212,6 +212,26 @@ class HarnessCase: XCTestCase {
         override func location(in v: UIView?) -> CGPoint { on.convert(CGPoint(x: on.bounds.midX, y: on.bounds.midY), to: v) }
     }
 
+    /// The window into the run's SHOTS_DIR; nothing where it has none.
+    func shot(_ name: String) throws {
+        guard let to = ProcessInfo.processInfo.environment["SHOTS_DIR"], !to.isEmpty else { return }
+        let w = try XCTUnwrap(h.window)
+        let png = UIGraphicsImageRenderer(bounds: w.bounds).pngData { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }
+        try png.write(to: URL(fileURLWithPath: to).appendingPathComponent("\(name).png"))
+    }
+
+    /// 收藏 open, with twenty folders and one named [long], three favourites in it.
+    func manyFolders(_ long: String) throws {
+        try launch(["-testPanels", "YES", "-fillClips", "3"])
+        let clips = try XCTUnwrap(ClipStore.clips)
+        for f in (1...19).map(String.init) + [long] { XCTAssertEqual(try clips.newFolder(name: f, keep: nil, now: 1).said, "made") }
+        for _ in 0..<18 { _ = try clips.moveFolder(name: long, by: -1) }
+        for c in try clips.list(favorites: false, mask: true) { _ = try clips.favoriteTo(id: c.id, folder: long, now: 5) }
+        h.settings.set("Favorites", forKey: ClipSettings.pageKey)
+        h.controller.panels.act("clipboard")
+        XCTAssertTrue(app.buttons["clip-folder-new"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
     /// The candidate shown as [text].
     func candidate(_ text: String) -> HElement {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cand-' AND label == %@", text)).firstMatch

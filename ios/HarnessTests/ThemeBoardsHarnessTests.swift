@@ -24,13 +24,6 @@ final class ThemeBoardsHarnessTests: HarnessCase {
 
     private func width(_ key: String) -> CGFloat { app.buttons["key-" + key].frame.width }
 
-    private func shot(_ name: String) throws {
-        guard let to = ProcessInfo.processInfo.environment["SHOTS_DIR"], !to.isEmpty else { return }
-        let w = try XCTUnwrap(h.window)
-        let png = UIGraphicsImageRenderer(bounds: w.bounds).pngData { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }
-        try png.write(to: URL(fileURLWithPath: to).appendingPathComponent("\(name).png"))
-    }
-
     private func inBothLooks(_ body: (String) throws -> Void) rethrows {
         for (style, name) in [(UIUserInterfaceStyle.light, "light"), (.dark, "dark")] {
             h.window.overrideUserInterfaceStyle = style

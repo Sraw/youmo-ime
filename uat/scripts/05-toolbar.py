@@ -2274,6 +2274,7 @@ case("TB-481", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongC
 case("TB-482", platforms="harmony,ios", needs="iosunit,harmonyunit,manual:BarUatHarnessTests 的 testWhatNoFontDrawsIsNoCandidate；鸿蒙 harness 的 TypingHarness 的 whatNoFontDrawsIsNoCandidate；老系统的真机上看一眼")(lambda d: None)
 case("TB-483", platforms="ios", needs="iosunit:OrderNoticeHarnessTests 的 testHowLongANoticeStays")(lambda d: None)
 case("TB-488", platforms="ios", needs="iosunit,ios:ios/tools/sim-test.sh 的 PanelsUITests 里名字带 AreScrolledBy、IsScrolledBy 的五个")(lambda d: None)
+case("TB-441", platforms="ios", needs="iosunit,ios:ios/tools/sim-test.sh 的 testClipFoldersInTheApp；键盘上的在 PanelsHarnessTests 的 testAFolderHeldIsMovedAndDeleted")(lambda d: None)
 case("TB-487", platforms="harmony,ios",
      needs="harmonyunit,ios,manual:鸿蒙 harness 的 TypingHarness 的 everyCellOfMoreIsReachedHoweverLowTheKeys；ios/tools/sim-test.sh 的 testTheMorePanelIsScrolledByAFingerOnAButton；悬浮手工看")(lambda d: None)
 case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenuWithNoKeyOpensThePage")(lambda d: None)

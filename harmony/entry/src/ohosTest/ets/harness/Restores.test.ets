@@ -1,10 +1,10 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
-import { BackupCaps, BackupLocal, BackupPending, BackupPlatform, BackupRestore } from 'libyoumo_ohos.so';
+import { BackupCaps, BackupFavorite, BackupLocal, BackupPending, BackupPlatform, BackupRestore, ClipCard, Clips } from 'libyoumo_ohos.so';
 import { BackupTasks } from '../../../main/ets/common/BackupTasks';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
-import { committed, RESTORE_DIR, rootsOf } from '../../../main/ets/common/RestoreFiles';
+import { CLIPBOARD_DIR, committed, RESTORE_DIR, rootsOf } from '../../../main/ets/common/RestoreFiles';
 import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
 import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { Settings, SettingsStore, Writer } from '../../../main/ets/common/Settings';
@@ -36,6 +36,25 @@ function groupOf(dirs: Record<string, string[]>): string {
     });
   });
   return group;
+}
+
+function caps(dir: string): BackupCaps {
+  return {
+    platform: BackupPlatform.Ohos, appVersion: '0.8.1', restores: RESTORES, owns: OWNS, themes: [], inputMethods: ['pinyin'],
+    free: [{ volume: dir, free: 1 << 30, disk: 0 }]
+  };
+}
+
+const LOCAL: BackupLocal = { settingsJson: '{"v":1,"values":{}}', inputMethodsJson: '{"v":1,"enabled":[],"offered":["pinyin"]}' };
+
+// the steps that are the settings' only said done
+async function over(tasks: BackupTasks, p: BackupPending): Promise<void> {
+  while (p.steps.length > 0) {
+    const step = p.steps[0];
+    await tasks.begins(p.turn, step);
+    p = await tasks.done(p.turn, step);
+  }
+  expect(p.stillPending).assertFalse();
 }
 
 export default function restoresHarnessTest() {
@@ -75,26 +94,11 @@ export default function restoresHarnessTest() {
       expect(`${start} ${left} ${page} ${again} ${more}`).assertEqual('false false true true false');
     }));
 
-    // a backup of this app's with none of what it has pages for; the steps that are the settings' are only said done
+    // a backup of this app's with none of what it has pages for
     // @Uat("PR-147")
     it('whatTheBackupHasNoneOfIsClearedAndBackWithUndo', 0, async () => harnessCase('RestoresHarness/whatTheBackupHasNoneOfIsClearedAndBackWithUndo', async () => {
       const group = groupOf({});
       const text = (path: string): string => fileIo.accessSync(path) ? fileIo.readTextSync(path) : '';
-      const caps = (dir: string): BackupCaps => {
-        return {
-          platform: BackupPlatform.Ohos, appVersion: '0.8.1', restores: RESTORES, owns: OWNS, themes: [], inputMethods: ['pinyin'],
-          free: [{ volume: dir, free: 1 << 30, disk: 0 }]
-        };
-      };
-      const local: BackupLocal = { settingsJson: '{"v":1,"values":{}}', inputMethodsJson: '{"v":1,"enabled":[],"offered":["pinyin"]}' };
-      const over = async (tasks: BackupTasks, p: BackupPending): Promise<void> => {
-        while (p.steps.length > 0) {
-          const step = p.steps[0];
-          await tasks.begins(p.turn, step);
-          p = await tasks.done(p.turn, step);
-        }
-        expect(p.stillPending).assertFalse();
-      };
       const bare = `${group}/bare`;
       const phone = `${group}/phone`;
       const files = [`${phone}/host/pinyin/customphrase`, `${phone}/host/pinyin/commonwords.txt`, `${phone}/host/voice/writing.txt`];
@@ -107,16 +111,77 @@ export default function restoresHarnessTest() {
       });
       const out = `${group}/bare.youmobackup`;
       await new BackupTasks(rootsOf(bare), 'a').export(caps(bare), {
-        build: 1, created: 7, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: [], clipFolders: [], customThemes: [], android: []
+        build: 1, created: 7, settingsJson: LOCAL.settingsJson, inputMethodsJson: LOCAL.inputMethodsJson, favorites: [], clipFolders: [], customThemes: [], android: []
       }, undefined, out);
       const tasks = new BackupTasks(rootsOf(phone), 'b');
       const read = await tasks.inspect(out, caps(phone), 'owner');
       expect(read.restore.filter((r: BackupRestore) => String(r.how) === 'Clear').map((r: BackupRestore) => String(r.kind)).join())
         .assertEqual('CustomPhrase,CommonWords,RareChars,VoiceWriting,QuickPhrase,FcitxConfig');
-      await over(tasks, await tasks.commit('owner', local, []));
+      await over(tasks, await tasks.commit('owner', LOCAL, []));
       expect(files.map(text).join('')).assertEqual('');
-      await over(tasks, await tasks.undo('undo', local));
+      await over(tasks, await tasks.undo('undo', LOCAL));
       expect(files.map(text).join('')).assertEqual(was.join(''));
+    }));
+
+    // the folders alone too; what the phone has in one stays there, and a backup of before 0.8.1 has none
+    // @Uat("PR-150", "PR-151")
+    it('aBackupsFoldersJoinThePhones', 0, async () => harnessCase('RestoresHarness/aBackupsFoldersJoinThePhones', async () => {
+      const group = groupOf({});
+      const there = `${group}/there/${CLIPBOARD_DIR}`;
+      const phone = `${group}/phone/${CLIPBOARD_DIR}`;
+      const alone = `${group}/alone/${CLIPBOARD_DIR}`;
+      [there, phone, alone].forEach((d: string) => fileIo.mkdirSync(d, true));
+      const keep = (dir: string, text: string, folder: string): void => {
+        const clips = new Clips(dir);
+        const id = clips.add(text, 1, 50) ?? 0;
+        clips.favorite(id, 1);
+        if (folder.length > 0) {
+          clips.newFolder(folder, null, 1);
+          clips.setFolder(id, folder);
+        }
+      };
+      const all = (dir: string): string => {
+        const page = new Clips(dir).page(true);
+        return `${page.folders.join()}|${page.cards.map((c: ClipCard) => `${c.shown}:${c.folder}`).sort().join(' ')}`;
+      };
+      const backup = async (dir: string, folders: string[], favorites: BackupFavorite[], out: string): Promise<void> => {
+        await new BackupTasks(rootsOf(dir), 'a').export(caps(dir), {
+          build: 1, created: 7, settingsJson: LOCAL.settingsJson, inputMethodsJson: LOCAL.inputMethodsJson, favorites: favorites, clipFolders: folders,
+          customThemes: [], android: []
+        }, undefined, `${group}/${out}`);
+      };
+      let turns = 0;
+      const restore = async (dir: string, from: string): Promise<void> => {
+        const owner = `owner${turns++}`;
+        const tasks = new BackupTasks(rootsOf(dir), owner);
+        await tasks.inspect(`${group}/${from}`, caps(dir), owner);
+        await over(tasks, await tasks.commit(owner, LOCAL,
+          [{ src: 'staging/clipboard/favorites.json', root: CLIPBOARD_DIR, rel: 'favorites-to-merge.json' }]));
+      };
+      keep(there, '甲', '工作');
+      keep(there, '乙', '工作');
+      keep(there, '丙', '');
+      new Clips(there).newFolder('空的', null, 1);
+      keep(phone, '甲', '家');
+      keep(phone, '乙', '');
+      new Clips(phone).newFolder('工作', null, 1);
+      const from = new Clips(there).forBackup();
+      await backup(`${group}/there`, from.folders, from.all, 'new.youmobackup');
+      await backup(`${group}/there`, from.folders, [], 'folders.youmobackup');
+      await backup(`${group}/there`, [], from.all.map((f: BackupFavorite): BackupFavorite => {
+        return { text: `旧${f.text}`, time: f.time, sensitive: false, folder: '' };
+      }), 'old.youmobackup');
+      await restore(`${group}/phone`, 'new.youmobackup');
+      const once = all(phone);
+      await restore(`${group}/phone`, 'new.youmobackup');
+      const twice = all(phone);
+      await restore(`${group}/phone`, 'old.youmobackup');
+      const old = all(phone);
+      await restore(`${group}/alone`, 'folders.youmobackup');
+      expect(once).assertEqual('家,工作,空的|丙: 乙:工作 甲:家');
+      expect(twice).assertEqual(once);
+      expect(old).assertEqual('家,工作,空的|丙: 乙:工作 旧丙: 旧乙: 旧甲: 甲:家');
+      expect(all(alone)).assertEqual('工作,空的|');
     }));
 
     // two at once each delete their own, and the next start what a process killed left

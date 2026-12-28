@@ -74,6 +74,16 @@ export class TouchGuide {
       hilog.error(DOMAIN, TAG, 'announce: %{public}s', e.message);
     });
   }
+
+  /** The reader goes on from the node [id]. */
+  static goOnFrom(id: string): void {
+    if (!TouchGuide.now) {
+      return;
+    }
+    const event = new accessibility.EventInfo('requestFocusForAccessibility', BUNDLE, 'common');
+    event.customId = id;
+    accessibility.sendAccessibilityEvent(event).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'focus: %{public}s', e.message));
+  }
 }
 
 /** A key's swipe that runs something, as the reader offers it (右滑：粘贴). */
