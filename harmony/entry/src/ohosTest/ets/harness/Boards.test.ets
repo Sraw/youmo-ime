@@ -149,8 +149,12 @@ async function ownSwapped(h: KeyboardHarness, board: string, a: RegExp, b: RegEx
 const FILTER_KEYS: [string, string][] = [['stroke_h', '一'], ['stroke_s', '丨'], ['stroke_p', '丿'], ['stroke_n', '丶'], ['stroke_z', '乛'],
   ['tone_1', '一声'], ['tone_2', '二声'], ['tone_3', '三声'], ['tone_4', '四声']];
 
-function filtersOnTop(text: string, width: string): string {
-  const keys = FILTER_KEYS.map((k: [string, string]) => `<key id="${k[0]}" kind="function" label="${k[1]}"${width} send="shortcut:${k[0]}"/>`);
+// a row of commands to edit the text, as users put on top of the nine keys: [name, label]
+const EDIT_KEYS: [string, string][] = [['field_start', '前'], ['field_end', '后'], ['select_to_start', '选前'], ['select_to_end', '选后'],
+  ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['clear', '清空'], ['restore', '恢复']];
+
+function commandsOnTop(text: string, width: string, commands: [string, string][] = FILTER_KEYS): string {
+  const keys = commands.map((k: [string, string]) => `<key id="${k[0]}" kind="function" label="${k[1]}"${width} send="shortcut:${k[0]}"/>`);
   return text.replace('<row', `<row>${keys.join('')}</row><row`);
 }
 
@@ -1020,6 +1024,36 @@ export default function boardsHarnessTest() {
         'unicode false false true 字 false; newline false false false 字| false; shortcut:select_all false false false 字 true; ' +
         'code:U+00E9 false false false 字é false');
     }));
+    // each tapped with 你好|世界 in the field, on 双拼's nine keys; 清空 takes what is before the cursor, 恢复 after it; 复制 and 剪切 after 全选
+    // @Uat("ST-720")
+    it('aRowOfEditingKeysEditsTheText', 0, async () => harnessCase('BoardsHarness/aRowOfEditingKeysEditsTheText', async () => {
+      const seen: string[] = [];
+      const nine = /<key id="backspace"[^>]*\/>/;
+      let gen = 0;
+      for (const k of EDIT_KEYS) {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
+          [storedAs(SHUANGPIN_SCHEME), 'Ziranma'], [SHUANGPIN_KEYBOARD, CUSTOM], [SHUANGPIN_LAYOUT, 'my-nine']));
+        await ownSwapped(h, 'nine', nine, nine, ++gen, (text: string) => commandsOnTop(text, ' width="10"', EDIT_KEYS));
+        const field = present(h.field, 'field');
+        field.insertTextSync('你好世界');
+        field.selectByRangeSync({ start: 2, end: 2 });
+        h.settle();
+        const first = new Map([['restore', 'clear'], ['copy', 'select_all'], ['cut', 'select_all']]).get(k[0]);
+        if (first !== undefined) {
+          h.tap(first);
+          h.settle();
+        }
+        const before = field.calls.length;
+        h.tap(k[0]);
+        h.settle();
+        const pasted = field.calls.slice(before).includes(`extend ${inputMethodEngine.ExtendAction.PASTE}`);
+        seen.push(`${k[0]} ${field.text} ${field.start}-${field.end} ${field.copied} ${pasted}`);
+        h.close();
+      }
+      expect(seen.join('; ')).assertEqual(['field_start 你好世界 0-0  false', 'field_end 你好世界 4-4  false', 'select_to_start 你好世界 0-2  false',
+        'select_to_end 你好世界 2-4  false', 'select_all 你好世界 0-4  false', 'copy 你好世界 0-4 你好世界 false', 'cut  0-0 你好世界 false',
+        'paste 你好世界 2-2  true', 'clear 世界 0-0  false', 'restore 你好世界 2-2  false'].join('; '));
+    }));
     // a board of the user's with 一丨丿丶乛 and the four tones on it: which of some characters each tap leaves, and ⌫ after it
     // @Uat("ST-737")
     it('aRowOfFilterKeysNarrowsTheCandidates', 0, async () => harnessCase('BoardsHarness/aRowOfFilterKeysNarrowsTheCandidates', async () => {
@@ -1037,7 +1071,7 @@ export default function boardsHarnessTest() {
       for (const b of boards) {
         for (const drawing of [DRAWS_NOTHING, DRAWS_STROKES]) {
           const h = await KeyboardHarness.typing(new FakeField(), settings([KEY_DRAWING, drawing], ...b[4]));
-          await ownSwapped(h, b[0], b[1], b[1], ++gen, (text: string) => filtersOnTop(text, b[0] === 'nine' ? ' width="11"' : ''));
+          await ownSwapped(h, b[0], b[1], b[1], ++gen, (text: string) => commandsOnTop(text, b[0] === 'nine' ? ' width="11"' : ''));
           const tap = (id: string): void => {
             h.tap(id);
             h.settle();
