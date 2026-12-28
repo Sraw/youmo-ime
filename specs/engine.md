@@ -1453,7 +1453,7 @@ skipped, `z` as the wildcard is never there. A tap is `syllable_key(index, sylla
 deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lookup the strip is pinyin's syllables.
 
 拼 is on every such keyboard but 五笔拼音's (`table_keyboard(<session>).look_up_key`); the 18 keys' `z` starts one for 五笔 too. It reads pinyin off the same keys (`T9Segmenter`), and turned on or off amid a code
-takes the keys over. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
+takes the keys over: as many as a code takes when off again, a sentence's with 整句连打 (its key is there while 拼 is lit), `z` left out of one. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
 A run typed a character at a time is ranked, to see what its keys list first, after the word before the run and without the sentence model, which would cost the key that ends it.
 
 *整句连打* (`TableOptions::in_sentences`; `TableSettings.sentence`, 五笔's and 五笔拼音's, 86 and 98: `Wubi/Sentence` and `WubiPinyin/Sentence`, each its own, off by default; 自动上屏 and 顶字 keep their values and do nothing meanwhile). Codes are typed on end with no space, on the 26 keys and on keys of several letters.

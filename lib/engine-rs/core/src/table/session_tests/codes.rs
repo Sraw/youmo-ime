@@ -295,6 +295,30 @@ fn keys_go_over_to_a_lookup_and_back_as_its_key_is_pressed() {
     }));
 }
 
+// @Uat("TBL-464")
+#[test]
+fn a_lookup_left_gives_a_sentence_all_of_its_keys() {
+    let typist = Typist::new();
+    // (why, pressed first, typed, what the key then leaves: shown, looking up)
+    let rows = [
+        ("every key", true, "aawthaob", ("aawt haob", false)),
+        ("a sentence has no wildcard", true, "aawtzhaob", ("aawt haob", false)),
+        ("one code has", true, "tzn", ("tzn", false)),
+        ("and all go over", false, "aawthaob", ("aawthaob", true)),
+    ];
+    agree(rows.map(|(why, first, keys, (preedit, up))| {
+        let pinyin: Option<Box<dyn LookUpSession>> = Some(Box::new(Pinyin::default()));
+        let parts = TableParts { pinyin, ..typist.parts(&wubi(), with_key().in_sentences()) };
+        let mut t = typist.with(&wubi(), parts);
+        if first {
+            t.act(Action::LookUp);
+        }
+        t.keys(keys);
+        let s = t.act(Action::LookUp);
+        (why, (shown(&s), s.looking_up), (pair("", preedit), up))
+    }));
+}
+
 #[test]
 fn a_word_picked_of_a_lookup_left_is_put_in_and_the_rest_is_a_code() {
     let (mut t, _) = looking(&wubi(), with_key());

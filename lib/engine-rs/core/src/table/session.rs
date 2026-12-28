@@ -841,7 +841,12 @@ impl<'d> TableSession<'d> {
             let key = |&c: &u16| self.options.grouping.as_ref().map_or(c, |g| g.plain(g.letters.key(c)));
             let mut code: Text = back.keys.iter().map(key).filter(|&c| c != b'\'' as u16 && self.is_code(c)).collect();
             if self.table.pinyin_marker.is_none() {
-                code.truncate(self.table.max_length);
+                let longest = if self.options.sentence { LONGEST } else { self.table.max_length };
+                // as typed: a sentence has no wildcard
+                if self.options.sentence && code.len() > self.table.max_length {
+                    code.retain(|&c| Some(c) != self.options.matching_key);
+                }
+                code.truncate(longest);
             }
             if !code.is_empty() {
                 self.input.extend_from_slice(&code);
