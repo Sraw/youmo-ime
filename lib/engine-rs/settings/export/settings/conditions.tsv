@@ -270,3 +270,15 @@ pinyin_nine_keys	shown			false
 pinyin_nine_keys	shown		pinyin_nine_drawn	true
 english_nine_keys	shown			false
 english_nine_keys	shown		english_nine_drawn	true
+Wubi/AutoSelect	enabled	Wubi/Sentence=b:true		false
+Wubi/AutoSelect	enabled	Wubi/Sentence=b:false		true
+Wubi/AutoSelect	enabled	Wubi/Sentence=-		true
+Wubi/TopOnNext	enabled	Wubi/Sentence=b:true		false
+Wubi/TopOnNext	enabled	Wubi/Sentence=b:false		true
+Wubi/TopOnNext	enabled	Wubi/Sentence=-		true
+WubiPinyin/AutoSelect	enabled	WubiPinyin/Sentence=b:true		false
+WubiPinyin/AutoSelect	enabled	WubiPinyin/Sentence=b:false		true
+WubiPinyin/AutoSelect	enabled	WubiPinyin/Sentence=-		true
+WubiPinyin/TopOnNext	enabled	WubiPinyin/Sentence=b:true		false
+WubiPinyin/TopOnNext	enabled	WubiPinyin/Sentence=b:false		true
+WubiPinyin/TopOnNext	enabled	WubiPinyin/Sentence=-		true

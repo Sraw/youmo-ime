@@ -1178,6 +1178,7 @@
     <string name="im_top_on_next_summary">編碼打滿或下一個鍵接不上時，先把第一個候選上屏（頂字）</string>
     <string name="im_sentence">整句連打</string>
     <string name="im_sentence_summary">一路打下去，自己斷字，空格上屏整句；打滿四碼不自動上屏。打開時直接學你打出的詞，關著時由引擎猜詞來學</string>
+    <string name="im_in_sentences_off">開著整句連打時不起作用</string>
     <string name="im_hint">顯示編碼提示</string>
     <string name="im_hint_summary">在每個候選旁顯示還要按的鍵</string>
     <string name="im_cangjie_roots">字根鍵盤</string>

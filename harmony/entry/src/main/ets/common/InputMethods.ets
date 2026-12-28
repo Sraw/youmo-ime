@@ -282,6 +282,11 @@ export function topOnNextIn(options: string[][], t: TableSettings): string {
   return options.find((v: string[]) => v[0] === t.topOnNext.key)?.[1] ?? optionIn(options, t.autoSelect);
 }
 
+/** Whether [t] is typed in whole sentences: 直接上屏 and 顶字 do nothing then, their values kept. */
+export function inSentences(options: string[][], t: TableSettings): boolean {
+  return t.sentence !== undefined && optionIn(options, t.sentence) === 'True';
+}
+
 /** Whether 顶字 is kept apart from AutoSelect. */
 export function topOnNextKept(options: string[][], t: TableSettings): boolean {
   return options.some((v: string[]) => v[0] === t.topOnNext.key);

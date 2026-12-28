@@ -787,3 +787,40 @@ def tbl92(d):
 
 
 case("TBL-131", needs="jvm:TablesKeysUatTest.aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes")(lambda d: None)
+
+
+@case("TBL-469", base="B0-五笔", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def tbl469(d):
+    row = script("14-settings")._harmony_setting
+    top, auto, sentence = (f"settings-engine/Wubi/{k}" for k in ("TopOnNext", "AutoSelect", "Sentence"))
+    said = "开着整句连打时不起作用"
+
+    def shown():
+        """直接上屏 and 顶字, each its (enabled, checked), and how often the page says why not"""
+        d._scroll_to(top)
+        layout = d.hdc.layout()
+        disabled = script("14-settings")._in_disabled
+        return ([(not disabled(layout, k), d._node(k, layout).get("checked") == "true") for k in (auto, top)],
+                sum(t == said for t in script("14-settings")._layout_texts(layout)))
+
+    def tap(id):
+        d._scroll_to(id)
+        d._tap_node(id)
+        time.sleep(0.8)
+    d._back_home()
+    row(d, "engine/Wubi/AutoSelect")
+    tap(top)
+    before = shown()
+    check(before == ([(True, True), (True, False)], 0), f"整句连打关着：{before}")
+    tap(sentence)
+    on = shown()
+    d._tap_node(top)
+    tapped = shown()
+    tap(sentence)
+    off = shown()
+    check(on == ([(False, False)] * 2, 2), f"整句连打一打开：{on}")
+    check(tapped == on, f"灰着时点了：{tapped}")
+    check(off == before, f"整句连打关掉后：{off}")
+    tap(top)
+    d.back_to_field()
+    return "整句连打一打开两项变灰、说明为什么，点了不动；关掉后和原来一样"

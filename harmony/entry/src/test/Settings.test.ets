@@ -1,7 +1,7 @@
 import {
   ABBREVIATIONS, addable, AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, correctionsSaid, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
   PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, ENGLISH_SUGGEST, methodsOf, movedTo, movedUp, putBack, optionIn, removed, storedAs, STROKE_ORDER,
-  autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
+  autoSelectPuts, inSentences, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
 import { describe, expect, it } from '@ohos/hypium';
@@ -290,6 +290,17 @@ export default function settingsTest() {
       expect(JSON.stringify(kept)).assertEqual('[["Wubi/AutoSelect","False"],["Wubi/TopOnNext","True"]]');
       expect(topOnNextIn(kept, wubi)).assertEqual('True');
       expect(topOnNextIn([], wubi)).assertEqual('True');
+    });
+
+    // @Uat("TBL-469")
+    it('whole_sentences_turn_off_only_their_own_tables_rows', 0, () => {
+      const on = (key: string): string => {
+        const options = settingsOf(new Map<string, preferences.ValueType>([[key, 'True']])).options;
+        return TABLE_SETTINGS.filter((t: TableSettings) => inSentences(options, t)).map((t: TableSettings) => t.im).join(' ');
+      };
+      expect(on('engine/Wubi/Hint')).assertEqual('');
+      expect(on('engine/Wubi/Sentence')).assertEqual('engine-wubi');
+      expect(on('engine/WubiPinyin/Sentence')).assertEqual('engine-wubipinyin');
     });
 
     it('auto_select_off_then_top_on_next_off_then_auto_select_on_keeps_top_on_next_off', 0, () => {
