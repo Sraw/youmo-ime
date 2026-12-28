@@ -324,7 +324,7 @@ struct InputMethodsFile {
     offered: Few<String>,
 }
 
-/// The input methods in use, in their order, and all a phone has.
+/// The input methods in use, in their order, and all a phone has: `offered` is for 0.8.0, which reads no file without it.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct InputMethods {
     pub enabled: Vec<String>,
@@ -349,14 +349,12 @@ impl InputMethods {
         Vec::into_iter(off).map(|i| (SkipReason::NotOnThisPlatform, i)).collect()
     }
 
-    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are.
+    /// These in use, then the phone's others: no restore takes away one the phone types with, whatever its writer had off.
     pub(crate) fn merged(self, phone: InputMethods) -> InputMethods {
-        let offered: HashSet<String> = self.offered.into_iter().collect();
-        let own = phone.enabled.iter().filter(|i| !offered.contains(*i)).cloned();
         let mut seen = HashSet::new();
-        let mut enabled: Vec<String> = self.enabled.into_iter().chain(own).collect();
+        let mut enabled: Vec<String> = self.enabled.into_iter().chain(phone.enabled).collect();
         enabled.retain(|i| seen.insert(i.clone()));
-        if enabled.is_empty() { phone } else { InputMethods { enabled, offered: phone.offered } }
+        InputMethods { enabled, offered: phone.offered }
     }
 
     pub(crate) fn json(&self) -> String {
@@ -673,27 +671,38 @@ mod tests {
         assert_eq!(favorites(br#"{"v":2}"#), Err(SkipReason::NewerItem));
     }
 
+    // @Uat("PR-153")
     #[test]
-    fn input_methods_are_the_backups_then_the_phones_its_writer_lacked() {
+    fn input_methods_are_the_backups_then_the_phones_others() {
         let ims = |enabled: &[&str], offered: &[&str]| InputMethods {
             enabled: enabled.iter().map(|s| s.to_string()).collect(),
             offered: offered.iter().map(|s| s.to_string()).collect(),
         };
         let here = ["pinyin", "wubi98", "stroke", "en"];
         for (backup, offered, phone, merged) in [
-            // the backup's order; one the writer had off is off here
-            (&["en", "pinyin"][..], &["pinyin", "en", "stroke"][..], &["pinyin", "stroke"][..], &["en", "pinyin"][..]),
-            // the phone's own, its writer had none of
+            // the backup's order; one the writer had and did not use stays
+            (
+                &["en", "pinyin"][..],
+                &["pinyin", "en", "stroke"][..],
+                &["pinyin", "stroke"][..],
+                &["en", "pinyin", "stroke"][..],
+            ),
+            // the phone's others in theirs
             (&["pinyin"], &["pinyin"], &["wubi98", "pinyin", "en"], &["pinyin", "wubi98", "en"]),
             // one the phone has not
             (&["cangjie", "en", "en"], &["cangjie", "en"], &["en"], &["en"]),
-            // none left: the phone's stay
+            // none left: the phone's as they are
             (&["cangjie"], &["cangjie", "en", "pinyin"], &["pinyin", "en"], &["pinyin", "en"]),
+            (&[], &["pinyin", "en"], &["stroke", "en"], &["stroke", "en"]),
         ] {
             let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
             let left = b.only(&here.map(str::to_owned));
             assert_eq!(left.len(), usize::from(backup.contains(&"cangjie")));
             assert_eq!(b.merged(ims(phone, &here)), ims(merged, &here));
+            // the same file again
+            let mut b = ims(backup, offered);
+            b.only(&here.map(str::to_owned));
+            assert_eq!(b.merged(ims(merged, &here)), ims(merged, &here));
         }
     }
 }

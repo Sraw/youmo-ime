@@ -505,6 +505,14 @@ limit); Android's without a mark is copied where it is restored on another platf
 A new pair of names in `KeyCopy` (youmo-board) needs nothing more there. Tests: `export/tests.rs`, `PortableRestoreTest`
 with a backup an iPhone simulator made.
 
+The input methods in use are merged by youmo-backup's `InputMethods::merged` (another platform's backup on Android, any on
+HarmonyOS and iPhone): the backup's in their order, then the phone's others in theirs, those the platform lacks dropped. All
+that the phone types with stay, though the backup's writer had one off, and so does the list as installed: Android's profile
+does not tell it from one the user chose, and the guide writes no choice that changes nothing. The keyboard stays on the one it
+is on; started anew it is on the first, the backup's. `offered` in `input-methods.json` decides nothing now, but 0.8.0 reads no
+file without it. An undo puts the stored list back as it was. Android's own backup replaces `config/profile` with its settings.
+Tests: `data.rs`, `PortableRestoreTest`, iPhone's `BackupTests`.
+
 `PortableBackup.export` (备份全部) writes a `.youmobackup` alone, in `cache/export/` first (what a kill leaves there goes at
 the next start), then to the picked file. `PortableBackup.picked` lists every file 0.7.1's zip had but the clipboard, by its
 name there; youmo-backup puts those that are items of their own in the part every platform reads and the rest under

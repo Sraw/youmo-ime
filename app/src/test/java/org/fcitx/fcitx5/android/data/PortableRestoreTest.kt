@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.BuiltinPacks
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFavorite
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLocal
@@ -262,6 +263,26 @@ class PortableRestoreTest {
         assertFalse(undo(phone).stillPending)
         assertEquals("我的#dark", rawPrefs().getString(themeKey, null))
         assertEquals(before, tree(root))
+    }
+
+    @Test
+    @Uat("PR-153")
+    fun theInputMethodsInUseStay() {
+        val phone = inUse()
+        val settings = PhoneSettings(rawPrefs(), phone.config)
+        settings.writeInputMethods("""{"enabled":["$PINYIN","$SHUANGPIN","$ENGLISH"]}""")
+        val profile = File(phone.config, "profile")
+        val before = profile.readText()
+        fun list() = Regex("(?m)^Name=((?:engine|keyboard)-.*)$").findAll(profile.readText()).map { it.groupValues[1] }.toList()
+        val backup = written(phone("ios"), BackupPlatform.IOS, methods = listOf(ENGLISH))
+        fun restore() = assertFalse(UserDataManager.read(backup.inputStream(), phone).restore().stillPending)
+        restore()
+        assertEquals(listOf(ENGLISH, PINYIN, SHUANGPIN), list())
+        assertFalse(undo(phone).stillPending)
+        assertEquals(before, profile.readText())
+        restore()
+        restore()
+        assertEquals("the same file again", listOf(ENGLISH, PINYIN, SHUANGPIN), list())
     }
 
     @Test

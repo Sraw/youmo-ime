@@ -208,6 +208,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：重启后还没解锁时，键盘用的是最近的设置；关掉的自定义短语，编辑以后还是关着；输入法删光时留下拼音和英文。
 - 安卓：Android 12 及以下选了中文 **界面语言** 时，提示不再是手机的语言；恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 - 鸿蒙、iPhone 的备份恢复到安卓，不再把 26 键、九键改过的键抄到乱序17、笔画上。
+- 恢复备份时，手机上在用的输入法都留着：以前备份里没有的（比如后来加的双拼）会从列表里去掉。现在备份里的排在前面，其余的接在后面。安卓上恢复安卓的备份照旧，整个列表换成备份里的。
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的。
 - 菜单里的「自定义词组」改叫「自定义短语」，安卓工具栏的「隐藏键盘」改叫 **收起键盘**，和别处一样。
 - 开着读屏时，设置列表里的按钮读得出是哪一行的，也能用 **上移**、**下移** 排序（安卓）；注音的声调键读「一声」到「轻声」。
@@ -466,6 +467,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: before the first unlock after a restart the keyboard uses the latest settings; a custom phrase turned off stays off when edited; deleting every input method leaves Pinyin and English.
 - Android: on Android 12 and older with Chinese as the **App language**, messages are no longer in the phone's language; restoring a backup of 0.7.1 or older names the custom layouts it could not restore.
 - A backup of HarmonyOS or iPhone restored on Android no longer copies the 26 and nine keys' changes to 乱序17 and strokes.
+- A restore keeps every input method the phone has in use: one the backup did not have in its list (双拼 added since, say) used to be taken away. The backup's now come first, the others after them. An Android backup restored on Android still brings its whole list.
 - **清掉最近** soon after a restore says from what time it cleared.
 - In the menus 自定义词组 is now 自定义短语, and the Android toolbar's 隐藏键盘 is **收起键盘**, as elsewhere.
 - With a screen reader, buttons in the settings' lists say which row they are for, and **Move up** and **Move down** order the rows (Android); Zhuyin's tone keys are read by name.

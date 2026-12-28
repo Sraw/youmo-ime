@@ -619,3 +619,11 @@
 - **JVM**：`BackupFavoritesTest.a071sZipLeavesThePhonesFoldersAsTheyWere`；Rust `a_restores_folders_join_the_phones`、`put_back_to_080_and_up_again_no_clip_is_lost`。
 - **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
 - **iOS**：BackupTests.testARestoresFoldersJoinThePhones（没有分类的备份）。
+
+### PR-153 [P1] 恢复备份时输入法列表是合并：手机上在用的一个也不少
+- **前提**：备份的手机（iPhone 或鸿蒙；iPhone、鸿蒙上恢复时，安卓做的也行）输入法列表是五笔、英文；另一台是拼音、双拼、英文。
+- **操作**：在另一台上 **从备份恢复**，看确认框，恢复；看 **输入法** 列表；**撤销上次恢复**，再看；再恢复同一份两次。
+- **预期**：确认框写着「与手机上现有的合并：输入法列表……」（iPhone 是「与 iPhone 上现有的合并」）；恢复后依次是五笔、英文、拼音、双拼；撤销后是拼音、双拼、英文；恢复两次和一次一样。备份里有、这个平台没有的输入法不加，算在跳过里。
+- **JVM**：`PortableRestoreTest.theInputMethodsInUseStay`；Rust `input_methods_are_the_backups_then_the_phones_others`。
+- **鸿蒙**：同一段 Rust；写回列表和撤销是单测 `Backup.test.ets`；设备上手工。
+- **iOS**：BackupTests.testTheInputMethodsInUseStay。
