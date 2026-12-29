@@ -1719,6 +1719,7 @@ class SettledKeyboardTest(unittest.TestCase):
 
 
 class ElsewhereTest(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "needs Pillow")
     def test_elsewhere_does_not_replace_what_a_build_ran_nor_its_shots(self):
         out = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, out, True)

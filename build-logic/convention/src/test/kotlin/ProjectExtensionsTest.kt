@@ -59,9 +59,9 @@ class ProjectExtensionsTest {
         assertTrue(crates.toString(), crates.map { it.name }.containsAll(listOf("voice", "core", "zip")))
         val built = crates.flatMap { crate ->
             val sources = crate.resolve("src").walk().filter { it.isFile }.toList()
-            // a test's fixtures are not in the library
+            // what a test reads is not in the library
             val read = sources.filter { it.extension == "rs" && "test" !in it.path.substringAfter("/src/") }.flatMap { source ->
-                Regex("""include_(?:str|bytes)!\("([^"]+)"\)""").findAll(source.readText()).map { source.parentFile.resolve(it.groupValues[1]).canonicalFile }
+                Regex("""include_(?:str|bytes)!\("([^"]+)"\)""").findAll(source.readText().substringBefore("\n#[cfg(test)]\nmod ")).map { source.parentFile.resolve(it.groupValues[1]).canonicalFile }
             }
             sources + read + listOf("Cargo.toml", "build.rs").map(crate::resolve).filter { it.isFile }
         }
