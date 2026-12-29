@@ -26,9 +26,20 @@ enum Now {
     Told,
 }
 
+/// A file on its way to be asked about.
+#[derive(Default)]
+enum Read {
+    #[default]
+    None,
+    Going(Arc<ImportWork>),
+    /// What was found, or why not, till the page has it.
+    Done(Json),
+}
+
 #[derive(Default)]
 pub(super) struct Shelf {
     now: Now,
+    read: Read,
     rows: Json,
     // what the last change asked for came to, till a page has it
     came: Option<Json>,
@@ -192,15 +203,17 @@ impl Manager {
         let (all, pack, shelf) = (Self::dictionaries(at), at.home.opened().map(Path::to_owned), self.shelf.clone());
         let work = Arc::new(ImportWork::importing());
         let import = matches!(change, Change::Import { .. });
-        lock(&shelf).now = Now::Changed { work: work.clone(), import };
-        let mut ends = Ends(shelf, false);
+        // one done and not told yet is told with this one, whatever comes of it
+        let before = std::mem::replace(&mut lock(&shelf).now, Now::Changed { work: work.clone(), import });
+        let untold = matches!(before, Now::Told);
+        let mut ends = Ends(shelf, untold);
         std::thread::spawn(move || {
             let base = pack.and_then(|p| Base::of_pack(&p).ok());
             let asked = !matches!(change, Change::Owed { asked: false });
             let (came, tell) = changed(&all, base.as_ref(), &work, change);
             // the pack is let go of before another may take its place
             drop(base);
-            ends.1 = tell;
+            ends.1 |= tell;
             if asked {
                 lock(&ends.0).came = came;
             }
@@ -257,7 +270,7 @@ impl Manager {
         }
     }
 
-    /// A file read through for them; what it is is for the user to say yes to.
+    /// A file read through for them, on a thread of its own ([Manager::bases_read]); what it is is for the user to say yes to.
     pub(super) fn bases_file(&mut self, at: &Here, ask: &Json) -> Answered {
         let file = || Ok((Path::new(text(ask, "path")?).to_owned(), self.passing(at, "base")?));
         let (path, out) = match file() {
@@ -265,7 +278,9 @@ impl Manager {
             Err(f) => return Answered::Now(Fail::json(f)),
         };
         let (all, pack) = (at.home.dictionaries(), at.home.opened().map(Path::to_owned));
-        self.stage(move || {
+        let work = Arc::new(ImportWork::default());
+        let reading = work.clone();
+        let staged = self.stage(move || {
             let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
             let name = dictionary_name(&file).ok_or_else(|| refused(Refusal::Name, &file))?;
             // before it is read whole for nothing
@@ -278,7 +293,7 @@ impl Manager {
             let read = {
                 let mut reads = typist.as_ref().map(|t| |word: &str| t.pinyin_of(word).ok().flatten());
                 let guess = reads.as_mut().map(|g| g as &mut youmo_typist::base_dictionaries::Guess);
-                prepare_told(&mut File::open(&path)?, &file, &out, base.as_ref(), guess, &ImportWork::default())
+                prepare_told(&mut File::open(&path)?, &file, &out, base.as_ref(), guess, &work)
             };
             if let Some(t) = &mut typist {
                 let _ = t.close(0);
@@ -286,7 +301,39 @@ impl Manager {
             let read = read.map_err(|r| refused(r, &file)).inspect_err(|_| _ = fs::remove_file(&out))?;
             let said = found(&name, &read);
             Ok((What::Base { file: out, name, words: read.words }, said))
-        })
+        });
+        let Answered::Later(read) = staged else { return staged };
+        lock(&self.shelf).read = Read::Going(reading.clone());
+        let shelf = self.shelf.clone();
+        // not on the caller's thread, which hears no 取消 till it has answered
+        std::thread::spawn(move || {
+            let said = read();
+            let mut shelf = lock(&shelf);
+            if matches!(&shelf.read, Read::Going(work) if Arc::ptr_eq(work, &reading)) {
+                shelf.read = Read::Done(said);
+            }
+        });
+        Answered::Now(json!({}))
+    }
+
+    /// How far the reading of a file is, or what [Manager::bases_file] found: that once.
+    pub(super) fn bases_read(&self) -> Done {
+        let mut shelf = lock(&self.shelf);
+        if let Read::Going(work) = &shelf.read {
+            let step = format!("{:?}", work.step()).to_lowercase();
+            return Ok(json!({"working": {"step": step, "percent": work.percent()}}));
+        }
+        match std::mem::take(&mut shelf.read) {
+            Read::Done(said) => Ok(said),
+            _ => Err(fail("gone")),
+        }
+    }
+
+    /// The file being read is asked about no more.
+    pub(super) fn stop_reading(&self) {
+        if let Read::Going(work) = std::mem::take(&mut lock(&self.shelf).read) {
+            work.cancel();
+        }
     }
 
     pub(super) fn bases_import(&mut self, at: &Here, ask: &Json) -> Done {

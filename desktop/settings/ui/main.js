@@ -1,5 +1,5 @@
 // The window: its pages on the left, one of them shown.
-import { button, h, toast } from './dom.js';
+import { afterDialogs, button, h, toast } from './dom.js';
 import { ask, system, why } from './door.js';
 import { placeOf, placed } from './focus.js';
 import { setComputer, setLanguage, t } from './text.js';
@@ -133,9 +133,7 @@ async function poll() {
 
 // `add`: a word to add, over the page of the words
 const asked = (page) => (page === 'add' ? addTyped(app) : app.go(page));
-window.addEventListener('page', (e) => {
-  if (!document.querySelector('dialog')) asked(e.detail);
-});
+window.addEventListener('page', (e) => afterDialogs(() => asked(e.detail), e.detail === 'add'));
 // out of a page within the page, as its ‹ does: Alt+← as a browser's back, Esc where nothing else takes it
 window.addEventListener('keydown', (e) => {
   const back = (e.altKey && e.key === 'ArrowLeft') || (e.key === 'Escape' && !document.activeElement?.matches('input, textarea, select'));

@@ -1402,9 +1402,21 @@ impl Engine {
         }
     }
 
+    // the file at `path` read for the base dictionaries, as the page asks for it
+    fn base_file(&mut self, path: &Path) -> Json {
+        assert_eq!(self.ok(json!({"do": "bases.file", "path": path})), json!({}));
+        loop {
+            let now = self.ask(json!({"do": "bases.read"}));
+            if now["working"].is_null() {
+                return now;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
     // the file at `path` imported as the page does; what came of it
     fn import_base(&mut self, path: &Path) -> Json {
-        let read = self.ok(json!({"do": "bases.file", "path": path}));
+        let read = self.base_file(path);
         self.ok(json!({"do": "bases.import", "token": read["token"]}));
         self.compiled();
         self.ok(json!({"do": "bases"}))
@@ -1427,7 +1439,7 @@ fn a_dictionary_imported_is_typed_turned_off_and_deleted() {
     let mut e = Engine::open(&root);
     assert_eq!(e.bases(), json!([]));
     let mine = dictionary(&root, "mine.txt", "好你 ni hao 1\n乲义 ni hao 1\n");
-    let read = e.ok(json!({"do": "bases.file", "path": mine}));
+    let read = e.base_file(&mine);
     assert_eq!(
         (&read["name"], &read["words"], &read["reading"], &read["weight"]),
         (&json!("mine"), &json!(2), &json!("spaces"), &json!("no_weight"))
@@ -1480,7 +1492,7 @@ fn a_file_that_is_no_dictionary_is_refused_and_those_there_stay() {
         ("none.txt", "io"),
     ];
     for (name, why) in cases {
-        assert_eq!(e.error(json!({"do": "bases.file", "path": root.join(name)})), why, "{name}");
+        assert_eq!(e.base_file(&root.join(name))["error"], why, "{name}");
         assert_eq!(e.error(json!({"do": "bases.import", "token": 0})), "gone");
     }
     assert!(!root.join("import/base").exists());
@@ -1495,7 +1507,7 @@ fn while_dictionaries_are_compiled_nothing_moves_their_files_and_an_import_may_b
     let root = scratch("manage-bases-busy");
     let mut e = Engine::open(&root);
     e.import_base(&dictionary(&root, "mine.txt", "好你 ni hao 1\n"));
-    let read = e.ok(json!({"do": "bases.file", "path": dictionary(&root, "large.txt", &many(60_000))}));
+    let read = e.base_file(&dictionary(&root, "large.txt", &many(60_000)));
     e.ok(json!({"do": "bases.import", "token": read["token"]}));
     for what in BASES {
         assert_eq!(e.error(json!({"do": what})), "bases.busy", "{what}");
@@ -1551,7 +1563,7 @@ fn imports_until_it_is_killed() {
     let root = Path::new(&root);
     let mut e = Engine::open(root);
     e.compiled();
-    let read = e.ok(json!({"do": "bases.file", "path": root.join("large.txt")}));
+    let read = e.base_file(&root.join("large.txt"));
     println!("begins");
     e.ok(json!({"do": "bases.import", "token": read["token"]}));
     e.compiled();
@@ -1603,4 +1615,79 @@ fn killed_at_any_moment_of_an_import_the_dictionaries_there_were_are_typed() {
         e.close();
     }
     assert!(seen[0] > 0 && seen[1] > 0, "{seen:?}");
+}
+
+#[test]
+fn a_file_being_read_for_the_dictionaries_is_stopped_by_cancel_and_by_the_page_gone() {
+    let root = scratch("manage-bases-stopped");
+    let mut e = Engine::open(&root);
+    let large = dictionary(&root, "large.txt", &many(300_000));
+    for gone in [false, true] {
+        let begun = Instant::now();
+        e.base_file(&large);
+        let whole = begun.elapsed();
+        e.ok(json!({"do": "cancel"}));
+        e.ok(json!({"do": "bases.file", "path": large}));
+        let mut steps = Vec::new();
+        while steps.len() < 2 {
+            let now = e.ok(json!({"do": "bases.read"}));
+            let step = now["working"]["step"].as_str().expect("read before it was stopped").to_owned();
+            if steps.last() != Some(&step) {
+                steps.push(step);
+            }
+            if steps == ["analysing"] {
+                break;
+            }
+        }
+        let stopped = Instant::now();
+        if gone {
+            e.manager.left()
+        } else {
+            assert_eq!(e.ok(json!({"do": "cancel"})), json!({}))
+        }
+        while e.manager.busy() {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(stopped.elapsed() < whole / 2, "{:?} of {whole:?}", stopped.elapsed());
+        assert_eq!(e.error(json!({"do": "bases.read"})), "gone");
+        assert!(!root.join("import/base").exists());
+    }
+    e.close();
+}
+
+#[test]
+fn a_change_done_is_told_to_the_engine_though_the_next_one_fails() {
+    let root = scratch("manage-bases-untold");
+    let mut e = Engine::open(&root);
+    e.compiled();
+    let read = e.base_file(&dictionary(&root, "mine.txt", "好你 ni hao 1\n"));
+    e.ok(json!({"do": "bases.import", "token": read["token"]}));
+    // done, and not told: that waits for a pause in the typing
+    let done = |e: &Engine| {
+        while e.manager.compiling() {
+            std::thread::sleep(Duration::from_millis(1))
+        }
+    };
+    done(&e);
+    // no folder to change them in, and there again
+    let (there, away) = (root.join("host-data/pinyin/dictionaries"), root.join("away"));
+    fs::rename(&there, &away).unwrap();
+    fs::write(&there, b"").unwrap();
+    e.ok(json!({"do": "bases.turn", "name": "mine", "on": false}));
+    done(&e);
+    fs::remove_file(&there).unwrap();
+    fs::rename(&away, &there).unwrap();
+    e.compiled();
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+}
+
+#[test]
+fn clearing_what_was_learned_forgets_the_characters_just_typed() {
+    let root = scratch("manage-clear-typed");
+    let mut e = Engine::open(&root);
+    e.desk.as_mut().unwrap().just_typed("汪小明");
+    e.ok(json!({"do": "words.clear"}));
+    assert_eq!(e.desk.as_mut().unwrap().typed_left(Instant::now()), None);
+    e.close();
 }

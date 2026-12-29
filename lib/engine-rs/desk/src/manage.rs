@@ -380,6 +380,7 @@ impl Manager {
             "common.clear" => self.common_clear(at),
             "common.import" => self.common_import(at, ask),
             "common.export" => self.common_export(at, ask),
+            "bases.read" => self.bases_read(),
             "bases.update" => self.bases_update(at),
             "bases.import" => self.bases_import(at, ask),
             "bases.turn" => self.bases_turn(at, ask),
@@ -408,6 +409,7 @@ impl Manager {
     }
 
     fn let_go(&mut self) {
+        self.stop_reading();
         let what = {
             let mut stage = self.staged();
             stage.number += 1;

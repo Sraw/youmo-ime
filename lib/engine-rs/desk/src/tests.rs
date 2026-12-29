@@ -2166,6 +2166,25 @@ fn what_ends_the_word_puts_in_the_highlighted_one() {
         let mark = if key == ',' { "，" } else { "*" };
         assert_eq!((s.commit, s.taken), (format!("{word}{mark}"), true));
     }
+    // on a later page too, turned to or come to, whose first is not the list's
+    r.desk.set(settings(r#"{"PageSize": 3, "input_methods": ["shuangpin", "engine-wubi", "pinyin"]}"#)).unwrap();
+    for (method, code) in [(im::PINYIN, "shi"), (im::SHUANGPIN, "ui"), (im::WUBI, "y")] {
+        for turns in [&['=' as i32][..], &[KeySyms::DOWN; 3]] {
+            r.desk.typist.set_method(method, false).unwrap();
+            let first = r.typed(1, code).candidates[0].text.clone();
+            let on = turns.iter().map(|k| plain(&mut r, (*k, 0))).last().unwrap();
+            let word = on.candidates[0].text.clone();
+            assert!(on.has_previous && on.highlighted == Some(0) && word != first, "{method} {on:?}");
+            assert_eq!(r.tap(1, ',' as i32).commit, format!("{word}，"), "{method} {turns:?}");
+        }
+    }
+    r.desk.typist.set_method(im::PINYIN, false).unwrap();
+    // and 加词, which ends it by itself
+    r.typed(1, "shi");
+    let on = plain(&mut r, ('=' as i32, 0));
+    let s = r.press(1, 'A' as i32, HARD | KeyStates::SHIFT, false);
+    r.press(1, 'A' as i32, HARD | KeyStates::SHIFT, true);
+    assert_eq!((s.commit, r.desk.take_to_add()), (on.candidates[0].text.clone(), on.candidates[0].text.clone()));
     // a digit and the letters as typed are as before
     let first = r.typed(1, "shi").candidates[0].text.clone();
     plain(&mut r, TAB);
@@ -2327,6 +2346,55 @@ fn a_word_is_added_from_the_characters_just_typed() {
     assert_eq!(asked_in(&mut r, 3).1, "");
 }
 
+#[test]
+fn the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them() {
+    let mut r = Room::new("add-word-kept");
+    let types = |r: &mut Room, context: u32| {
+        r.shown(1, told(context, false, false));
+        let last = r.typed(context, "ni ").commit;
+        assert!(kept(r));
+        last
+    };
+    fn kept(r: &mut Room) -> bool {
+        r.desk.typed_left(Instant::now()).is_some()
+    }
+    r.shown(1, told(1, false, false));
+    // the program ended what was typed, and the cursor may be anywhere
+    types(&mut r, 1);
+    r.shown(1, Request::Reset { context: 1 });
+    assert!(!kept(&mut r), "reset");
+    // another text before the cursor, and the same
+    let last = types(&mut r, 1);
+    let before = |r: &mut Room, text: String| r.say(1, Request::Before { context: 1, text: text.into() });
+    before(&mut r, format!("说{last}"));
+    assert!(kept(&mut r), "the same");
+    before(&mut r, "别处".into());
+    assert!(!kept(&mut r), "elsewhere");
+    // no field held, as while the menu is open; then another, or the same turned into one not to be learned from
+    types(&mut r, 1);
+    r.shown(1, Request::Focus { context: None, field: Kind::default() });
+    assert!(kept(&mut r));
+    r.shown(1, told(2, false, false));
+    assert!(!kept(&mut r), "another field");
+    types(&mut r, 1);
+    r.shown(1, told(1, true, false));
+    assert!(!kept(&mut r), "a password");
+    types(&mut r, 1);
+    r.desk.gone(1);
+    assert!(!kept(&mut r), "the program gone");
+    // after a while
+    let mut r = Room::new("add-word-old");
+    types(&mut r, 1);
+    assert_eq!(r.desk.typed_left(Instant::now() + crate::before::JUST_FOR), None);
+    assert!(!kept(&mut r), "old");
+    // 不用我的输入习惯
+    types(&mut r, 1);
+    r.desk.set(settings(r#"{"learning.use_habits": false}"#)).unwrap();
+    assert!(!kept(&mut r), "habits put aside");
+    r.typed(1, "ni ");
+    assert!(!kept(&mut r), "none meanwhile");
+}
+
 // `word` picked by its number on the page it is on, as the user finds it
 fn pick_by_number(r: &mut Room, word: &str) -> Shown {
     for _ in 0..40 {
@@ -2351,12 +2419,17 @@ fn a_word_picked_in_two_pieces_twice_comes_whole_the_third_time() {
     });
     let word = pieces.concat();
     let typed = |r: &mut Room| r.typed(1, "shiren");
+    let learned = |r: &Room| -> Vec<String> {
+        r.desk.typist.user_words(youmo_typist::typist::WordKind::Learned).unwrap().into_iter().map(|w| w.text).collect()
+    };
     for time in 0..2 {
-        assert_ne!(typed(&mut r).candidates[0].text, word, "before it is typed twice: {time}");
+        assert!(!learned(&r).contains(&word), "before it is typed twice: {time}");
+        typed(&mut r);
         assert_eq!(pick_by_number(&mut r, &pieces[0]).commit, "");
         assert_eq!(pick_by_number(&mut r, &pieces[1]).commit, word);
         r.tap(1, ',' as i32);
     }
+    assert!(learned(&r).contains(&word));
     assert_eq!(typed(&mut r).candidates[0].text, word);
     assert_eq!(r.tap(1, KeySyms::SPACE).commit, word);
 }

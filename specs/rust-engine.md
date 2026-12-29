@@ -787,7 +787,7 @@ function itself 7–300 ns.
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
   the system's here; Shift+Space with nothing typed turns full width; Ctrl+Alt+Shift+A,
   as 加词… in the menu, has the settings opened at `add`, over whose page the characters just typed are put (`before.rs`' `Just`: eight at most, in memory,
-  none where nothing is learned, given to the page once by `words.typed`); and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
+  none where nothing is learned, gone with another field, a cursor put elsewhere, 清空 or five minutes, given to the page once by `words.typed`); and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
   move the highlight, `;` `'` pick the second and third and `desk_page_keys`' pair turns the page, each only where the session does not
   read the key as code (`Engines::reads_next`). The highlight is the desk's own, over the engine's page: a mark or a code that puts in the
   first candidate puts in that one. Each of these, and the host's own Ctrl+.,
@@ -882,7 +882,9 @@ function itself 7–300 ns.
   a file holds is answered first with a `token`, and done only when asked again with it. Reading and writing files that take
   long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
   settings after each opening. 基础词库 (`manage/bases.rs`, over `typist`'s `base_dictionaries`): one change at a time, compiled
-  on a thread of its own with the engine typing on what there was; the page asks `bases` for how far it is. What a restore, another
+  on a thread of its own with the engine typing on what there was; the page asks `bases` for how far it is. A file
+  is read on a thread too, `bases.file` answered at once and `bases.read` asked for how far that is and what it found, so that `cancel` is
+  heard meanwhile: the settings program asks one thing at a time. What a restore, another
   pack or an input method put on leaves to compile is begun by the loop itself, and the engine is told once two seconds passed
   without a key, as it reads the file through then. While it goes on nothing else moves those files (`bases.busy`). With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
   first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { afterDialogs } from '../ui/dom.js';
 import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
@@ -101,6 +102,30 @@ test('an import of phrases or quick input says what of the file it takes and wha
   assert.equal(quickCounts({ ...none, bad_key: 1 }), '导入 0 条，跳过 0 条重复；另跳过 1 条没有关键词或关键词、注释太长的（关键词最多 30 个字符，注释最多 30 个字）');
   assert.equal(quickCounts({ ...none, added: 4, duplicates: 1, too_long: 2, over: 3, keyless: 1 }),
     '导入 4 条，跳过 1 条重复、2 条超过 5000 字；另有 3 条没导入：导入最多加到 5000 条；其中 1 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上');
+});
+
+test('a word asked for over a dialog comes once it is closed, and one time', (at) => {
+  at.mock.timers.enable({ apis: ['setInterval'] });
+  let dialog = {};
+  globalThis.document = { querySelector: () => dialog };
+  at.after(() => delete globalThis.document);
+  const went = [];
+  afterDialogs(() => went.push('quick'), false);
+  afterDialogs(() => went.push('add'), true);
+  afterDialogs(() => went.push('add'), true);
+  at.mock.timers.tick(1000);
+  assert.deepEqual(went, []);
+  // the next question of the same work
+  dialog = null;
+  at.mock.timers.tick(200);
+  dialog = {};
+  at.mock.timers.tick(1000);
+  assert.deepEqual(went, []);
+  dialog = null;
+  at.mock.timers.tick(1000);
+  assert.deepEqual(went, ['add']);
+  afterDialogs(() => went.push('now'), true);
+  assert.deepEqual(went, ['add', 'now']);
 });
 
 test('the pairs that turn the page are the setting\'s', () => {

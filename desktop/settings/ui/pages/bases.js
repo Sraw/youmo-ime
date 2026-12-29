@@ -1,9 +1,10 @@
 // 基础词库: dictionaries used beside the built-in one. A change goes on in the engine's process while typing does.
-import { button, confirm, h, row, section, toast } from '../dom.js';
+import { button, confirm, h, row, section, toast, waiting } from '../dom.js';
 import { Failed, ask, askFile, why } from '../door.js';
 import { t } from '../text.js';
 
 const AGAIN_MS = 500;
+const READ_MS = 200;
 // whether this visit has tried again what failed before
 let tried = false;
 
@@ -44,6 +45,7 @@ const STEPS = { analysing: 'analysing', converting: 'converting', saving: 'copyi
 /** How far a change is: an import by its steps. */
 export function progress(w) {
   const step = STEPS[w.step];
+  if (w.step === 'reading') return t('words_reading');
   return step ? t(`dict_progress_${step}`, w.percent ?? 0) : t('dict_updating');
 }
 
@@ -76,8 +78,32 @@ function follow(app, line, cancel) {
   }, AGAIN_MS);
 }
 
+// what the file picked is, or null once 取消 has stopped it
+async function reads() {
+  const line = h('span', {}, t('words_reading'));
+  let stopped = false;
+  const done = async () => {
+    for (;;) {
+      const now = await ask('bases.read');
+      if (!now.working) return now;
+      line.textContent = progress(now.working);
+      await new Promise((go) => setTimeout(go, READ_MS));
+    }
+  };
+  const stop = () => {
+    stopped = true;
+    ask('cancel').catch(() => {});
+  };
+  try {
+    return await waiting(t('words_reading'), done(), { line, stop });
+  } catch (e) {
+    if (stopped) return null;
+    throw e;
+  }
+}
+
 async function bring() {
-  const read = await askFile('bases.file', t('import_dict'), t('words_reading'));
+  const read = await askFile('bases.file', t('import_dict'), t('words_reading')) && await reads();
   if (!read) return;
   if (await confirm(t('import_dict'), [read.name, described(read), t('import_into_base')], t('import_dict'))) await ask('bases.import', { token: read.token });
   else await ask('cancel');

@@ -192,7 +192,10 @@ impl Manager {
     }
 
     /// What was learned; `all`: back to as installed; `recent`: a span of [Typist::clear_recent].
-    pub(super) fn words_clear(&mut self, at: &Here, ask: &Json) -> Done {
+    pub(super) fn words_clear(&mut self, at: &mut Here, ask: &Json) -> Done {
+        if let Some(desk) = at.desk.as_mut() {
+            desk.forget_typed();
+        }
         let t = learning(at)?;
         let done = match ask["recent"].as_str() {
             Some(span) => t.clear_recent(span)?.is_some(),

@@ -270,15 +270,19 @@ impl<'a> Work<'a> {
         Ok(())
     }
 
-    // Whether something is waited for that comes with no key.
-    fn waits(&self) -> bool {
+    // How long to wait for a key, where something is waited for that comes with none.
+    fn waits(&mut self) -> Option<Duration> {
         let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
         let bases = keeps && self.manager.bases_wait(&self.settings.methods);
-        self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases
+        if self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases {
+            return Some(LOOK);
+        }
+        self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()))
     }
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
+        self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()));
         if self.looked.is_some_and(|at| at.elapsed() < LOOK) || !self.rests() {
             return Ok(());
         }
@@ -399,8 +403,8 @@ fn served(
                 }
                 next => next.ok(),
             }
-        } else if work.waits() {
-            match heard.recv_timeout(LOOK) {
+        } else if let Some(wait) = work.waits() {
+            match heard.recv_timeout(wait) {
                 Err(RecvTimeoutError::Timeout) => {
                     work.look(key.elapsed(), &mut note)?;
                     continue;

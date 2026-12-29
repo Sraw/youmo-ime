@@ -1018,8 +1018,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：
   1. 在「基础词库」里依次导入照片、半个 `.scel`、和已有的同名的文件。
   2. 导入大词库，进度走到一半时在任务管理器里结束 `youmo-engine.exe`；打 `kemiaotangpu`，再打开「基础词库」。
-- **预期**：1 都说为什么不能导入，列表和候选不变。2 引擎自己再起来，候选里照样有「氪喵糖铺」；列表里大词库要么没有，要么过一会儿整个可用，没有半个的。
-- **Rust**：youmo-desk 的 `manage::tests::a_file_that_is_no_dictionary_is_refused_and_those_there_stay`、`manage::tests::killed_at_any_moment_of_an_import_the_dictionaries_there_were_are_typed`。
+  3. 再选大词库，在「正在分析格式…」时点 **取消**；再选一次，这时关掉设置窗口。
+- **预期**：1 都说为什么不能导入，列表和候选不变。2 引擎自己再起来，候选里照样有「氪喵糖铺」；列表里大词库要么没有，要么过一会儿整个可用，没有半个的。3 取消后马上回到列表，什么都没加，能马上再选文件；关掉窗口后引擎不再占着处理器。
+- **Rust**：youmo-desk 的 `manage::tests::a_file_being_read_for_the_dictionaries_is_stopped_by_cancel_and_by_the_page_gone`、`manage::tests::a_file_that_is_no_dictionary_is_refused_and_those_there_stay`、`manage::tests::killed_at_any_moment_of_an_import_the_dictionaries_there_were_are_typed`。
 
 ### HK-W116 [P1] Windows：恢复手机备份后，备份里的基础词库能打
 - **前提**：B0-Windows；手机上把 `dict-words.txt` 并入了基础词库，备份的文件拷到这台电脑。
@@ -1031,10 +1032,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0-Windows；拼音，记事本开着。
 - **操作**：
   1. 打 `shi`，按 `↓`、`Tab`、`↑`、`Shift+Tab`；一直按 `↓` 过了这一页最后一个，再按 `↑`；停在第三个，按空格。
-  2. 打 `shi`，移到第三个，按 `,`；再打 `shi`，移到第二个，按回车。
+  2. 打 `shi`，移到第三个，按 `,`；再打 `shi`，移到第二个，按回车；再打 `shi`，按 `=` 翻到第二页，按 `,`。
   3. 选过的词移到高亮上，按 `Shift+Delete`。
   4. 没在打字时按 `↑` `↓` `Tab`。
-- **预期**：1 高亮跟着走，`Shift+Tab` 不切中英；过了最后一个翻到下一页第一个，`↑` 回到上一页最后一个；空格上屏高亮的那个。2 上屏第三个加「，」；回车上屏 `shi`。3 忘掉的是高亮的那个。4 归记事本：移动光标、打出 Tab。
+- **预期**：1 高亮跟着走，`Shift+Tab` 不切中英；过了最后一个翻到下一页第一个，`↑` 回到上一页最后一个；空格上屏高亮的那个。2 上屏第三个加「，」；回车上屏 `shi`；翻页那次上屏第二页的第一个加「，」。3 忘掉的是高亮的那个。4 归记事本：移动光标、打出 Tab。
 - **Rust**：youmo-desk 的 `tests::arrows_and_tab_move_the_highlight_through_the_pages_and_space_picks_it`、`tests::what_ends_the_word_puts_in_the_highlighted_one`、`tests::shift_delete_forgets_the_candidate_the_highlight_was_moved_to`；手机的实体键盘不变：`tests::a_phones_hardware_keyboard_has_none_of_a_desktops_keys_over_the_candidates`。
 
 ### HK-W118 [P1] Windows：`;` `'` 选第二、三个，翻页键能加一对
@@ -1052,10 +1053,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   1. 打两个词（不打标点），按 `Ctrl+Alt+Shift+A`；在框里改成想加的词，点 **添加**，回到记事本打它的拼音。
   2. 打一个词，右键「中」点 **加词…**；取消后不打字再点一次。
   3. 打一个词、按 `Backspace`、再打几个字母不选字，按 `Ctrl+Alt+Shift+A`。
-  4. 打一个词加「，」，按快捷键；在密码框里按快捷键。
-  5. 设置窗口开着、最小化时各按一次。
-- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，两次一样。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应。5 都回到最前面。
-- **Rust**：youmo-desk 的 `tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+  4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键。
+  5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词。5 都回到最前面；对话框关掉后出「添加词」。
+- **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
 
 ### HK-W120 [P1] Windows：分两段选出来的词，打过两次第三次直接出来
 - **前提**：B0-Windows；拼音，记事本；一个词库里没有的 2–4 字的词（比如一个人名）。

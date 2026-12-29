@@ -325,7 +325,8 @@ fn keys_are_answered_while_a_dictionary_is_compiled_and_its_words_come_once_noth
         last
     };
     types();
-    let read = ask(json!({"do": "bases.file", "path": file}));
+    ask(json!({"do": "bases.file", "path": file}));
+    let read = std::iter::repeat_with(|| ask(json!({"do": "bases.read"}))).find(|r| r["working"].is_null()).unwrap();
     ask(json!({"do": "bases.import", "token": read["token"]}));
     let mut while_compiled = 0;
     while ask(json!({"do": "bases"}))["working"]["step"].is_string() {

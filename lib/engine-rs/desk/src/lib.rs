@@ -124,8 +124,6 @@ pub struct Desk {
     // what the engine knows of the text before the cursor
     stands: Stands,
     just: Just,
-    // of [Just], for the settings' page that adds a word to begin with
-    to_add: String,
     // the last act on a candidate that can be taken back: what was said of it, and its token
     undo: Option<(String, i64)>,
     clipboard: Option<fn(&str) -> bool>,
@@ -165,7 +163,6 @@ impl Desk {
             order_asked: false,
             stands: Stands::default(),
             just: Just::default(),
-            to_add: String::new(),
             undo: None,
             clipboard: None,
             moved: (0, 0),
@@ -197,6 +194,9 @@ impl Desk {
         }
         let now = self.typist.method();
         self.switching.input_method_changed(now, now, &self.methods);
+        if !settings.use_habits {
+            self.forget_typed();
+        }
         self.settings = settings;
         self.order_asked = false;
         self.stands = Stands::default();
@@ -440,6 +440,7 @@ impl Desk {
             Request::Reset { context } if self.focus == Some((id, *context)) => {
                 self.card = None;
                 self.stands = Stands::default();
+                self.just.ends();
                 self.typist.reset().map(|r| shown(r, false))
             }
             Request::Pick { .. }
@@ -459,7 +460,7 @@ impl Desk {
             Shown::default()
         });
         self.stands.put(&shown.commit, shown.cursor_back, self.mode());
-        if self.learns() && !shown.commit.is_empty() {
+        if self.learns() && self.settings.use_habits && !shown.commit.is_empty() {
             self.just.put(self.focus, &shown.commit);
         }
         if let Request::Key { key, .. } = &e.request
@@ -474,7 +475,7 @@ impl Desk {
             self.just.passed(key);
         }
         if self.opens_settings == Some(ADD_WORD) {
-            self.to_add = self.just.typed(self.focus);
+            self.just.ask(self.focus);
         }
         if !self.holds(id) {
             return Some(self.elsewhere());
@@ -494,6 +495,9 @@ impl Desk {
     // words before; while a word is typed it can only be late.
     fn stands_before(&mut self, text: &Before) {
         let now = self.typist.shown_now();
+        if now.preedit.is_empty() {
+            self.just.stands(text);
+        }
         if !self.learns()
             || !now.preedit.is_empty()
             || !now.aux.is_empty()
@@ -581,9 +585,11 @@ impl Desk {
 
     /// The connection ended.
     pub fn gone(&mut self, connection: u32) {
-        if let Some(c) = self.clients.remove(&connection)
-            && self.focus.is_some_and(|f| f.0 == c.id)
-        {
+        let Some(c) = self.clients.remove(&connection) else { return };
+        if !self.clients.values().any(|other| other.id == c.id) {
+            self.just.gone(c.id);
+        }
+        if self.focus.is_some_and(|f| f.0 == c.id) {
             self.leave();
         }
     }
@@ -663,6 +669,10 @@ impl Desk {
             self.leave();
             self.focus = Some(field);
             self.order_asked = false;
+            self.just.entered(field);
+            if !self.learns() {
+                self.just.ends();
+            }
             self.told_field();
             let _ = self.typist.field("", None, false, true, self.learns());
         }
@@ -869,9 +879,17 @@ impl Desk {
         self.typist.pick(at as i32, &text, self.learns()).map(|r| shown(r, true))
     }
 
+    // The place the highlight is on where it is not the list's first, which a page turned to has not.
+    fn off_first(&self) -> Option<usize> {
+        let later = self.which == Shortcuts::Shift && self.typist.shown_now().has_previous_page;
+        self.lit().or_else(|| later.then_some(0))
+    }
+
     // The highlighted candidate put in where `key` ends what is typed: the engine would put in the first.
     fn ends_with(&mut self, key: &Key) -> Result<String, String> {
-        let Some(at) = self.lit().filter(|_| !key.up && key.states & COMMANDS == 0) else { return Ok(String::new()) };
+        let Some(at) = self.off_first().filter(|_| !key.up && key.states & COMMANDS == 0) else {
+            return Ok(String::new());
+        };
         let mark = typed(key.sym).filter(|c| !" 0123456789-=".contains(*c));
         let ends = mark.map(|c| self.typist.reads_next(c)).transpose()?.flatten().is_some_and(|(_, ends)| ends);
         if ends { self.pick(at).map(|s| s.commit) } else { Ok(String::new()) }
@@ -994,7 +1012,11 @@ impl Desk {
     fn add_word(&mut self) -> Result<Shown, String> {
         let now = self.typist.shown_now();
         let typing = !now.preedit.is_empty() && !now.quick_phrase;
-        let done = if typing { shown(self.typist.commit_first(self.learns())?, false) } else { self.now() };
+        let at = self.off_first().filter(|_| typing);
+        let picked = at.map(|at| self.pick(at)).transpose()?.map(|s| s.commit).unwrap_or_default();
+        let left = typing && !self.typist.shown_now().preedit.is_empty();
+        let mut done = if left { shown(self.typist.commit_first(self.learns())?, false) } else { self.now() };
+        done.commit.insert_str(0, &picked);
         self.opens_settings = Some(ADD_WORD);
         Ok(done)
     }
@@ -1092,9 +1114,29 @@ impl Desk {
         self.use_habits.take()
     }
 
+    /// Nothing of what was just typed is kept for a word.
+    pub(crate) fn forget_typed(&mut self) {
+        self.just = Just::default();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn just_typed(&mut self, text: &str) {
+        self.just.put(self.focus, text);
+    }
+
+    /// How long what was just typed is kept still, forgotten here once that is over; None: there is nothing.
+    pub(crate) fn typed_left(&mut self, now: Instant) -> Option<Duration> {
+        let left = self.just.left(now)?;
+        if left.is_zero() {
+            self.forget_typed();
+            return None;
+        }
+        Some(left)
+    }
+
     /// The characters just typed as [ADD_WORD]'s page was asked for: once.
     pub(crate) fn take_to_add(&mut self) -> String {
-        std::mem::take(&mut self.to_add)
+        self.just.take()
     }
 
     fn menu_pick(&mut self, id: &str) -> Result<Shown, String> {
