@@ -1,5 +1,5 @@
 // 用户词库: the lists, what clears them, and the files.
-import { button, choice, confirm, dialog, field, h, link, row, section, toast, waiting } from '../dom.js';
+import { afterDialogs, button, choice, confirm, dialog, field, h, link, row, section, toast, waiting } from '../dom.js';
 import { ask, askFile, why } from '../door.js';
 import { day, has, t } from '../text.js';
 import { bases } from './bases.js';
@@ -72,10 +72,17 @@ function item(app, list, r) {
     button(t(OFF[list] ?? 'delete'), () => app.does(() => remove(list, [r])), 'small', { 'aria-label': `${t(OFF[list] ?? 'delete')} ${r.text}` })));
 }
 
-/** 加词… of the menu and its shortcut: the characters just typed to begin with. */
-export async function addTyped(app) {
-  await app.go('words');
-  await app.does(async () => add('added', (await ask('words.typed')).text));
+let typed;
+
+/** 加词… of the menu and its shortcut, once no dialog is open: the characters just typed to begin with. */
+export function addTyped(app) {
+  // at once: the engine lets go of them as something is typed in that dialog
+  typed = ask('words.typed');
+  typed.catch(() => {});
+  return afterDialogs(async () => {
+    await app.go('words');
+    await app.does(async () => add('added', (await typed).text));
+  }, true);
 }
 
 async function add(list, typed = '') {
