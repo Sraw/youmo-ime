@@ -539,8 +539,9 @@ class KotlinHost(
         val loaded = Profile.load(readConfig(PROFILE).getOrNull(), available + HandwritingRetire.OLD, strings.defaultGroup)
         val retired = retireHandwriting(loaded, directBoot)
         this.directBoot = directBoot
-        readOptions(directBoot)
+        // before readOptions, whose first write makes their directory: made while they are looked for, it read as a failed stat
         for (path in CONF_FILES) confTexts[path] = readConfig(path).getOrNull()
+        readOptions(directBoot)
         retireTraditionalHandwriting(retired, directBoot)
         if (!directBoot) tellUnseen()
         step("strings, profile, confs")
