@@ -567,6 +567,7 @@
 - **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：有「换行」，预期点了只换行、不发送（和长按回车的「换行」一样；这两个应用在 iPhone 上还没试过，自己一见换行就发送的 App 仍会发）。
 - **2026-12-13 鸿蒙模拟器（Pura 90，dev/0.7.3 @ 2497432ec 的 UAT 调试 HAP；截图 dev/uat-out/20261213-hm-emu/，不入库）**：剪贴板面板点 **停留** 后，多行框（回车换行）的栏上出现「换行」（文字，不是 ⏎ 图标），点了框里多一个 `\n`，搜索、清空、停留基本没挪；邮箱框（单行）和 ArkUI 的发送框（多行、回车是发送）锁着都没有「换行」。鸿蒙只认回车是换行的框，所以发送框没有，和安卓这条（聊天框也有 ⏎）不一样。
 - **2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）**：锁着时哪种框里都有「换行」（12-13 用户定），没锁时没有：发送框里点 **停留** 后点两下「换行」框里是 `\n\n`、没有发送；「搜索：回车搜索」框 `uat-search` 里点了和点回车一样执行搜索（`uat search SEARCHED`）；邮箱框（回车是完成）里点了照回车收起，框里没有换行；多行框里点了是 `\n`。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### TB-355 [P1] 工具栏的 ← →：点一下光标移一个字，按住一直移，默认不在栏上
 - **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 的「已隐藏」里点 **向左移动光标**、**向右移动光标**，都选 **放到左边**。
@@ -575,6 +576,7 @@
 - **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置放上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
 - **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里放到左边）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### TB-78 [P1] 锁到收起键盘为止
 - **前提**：B0，从「长文本」框复制「公园」。

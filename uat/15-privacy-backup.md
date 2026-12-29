@@ -143,10 +143,11 @@
 - **预期**：「汪小明」「澜境花园」排第一；s h i 的第一个是固定的那个词；t a 的第一个不是往后排的那个；n i h a o 的候选里没有屏蔽的词（升级后第一个键由 Rust 引擎直接读 0.7.1 留下的文件，两个引擎的格式一样）。开发者页那一行是「引擎出错（panic）0 次」，没有「引擎没能加载」。这一条在发版时用正式版跑。
 
 ### PR-76 [P1] 恢复的备份里学习记录读不出来：另放一边、提示一次，键盘照常
-- **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76，正式包上阻塞）。
+- **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76）。
 - **操作**：先照 PY-34 在手机上学「汪小明」；从这份备份恢复；应用重启后打字，打 w a n g x i a o m i n g；再重启一次。
 - **预期**：应用重启后键盘第一次弹出时，键盘上方提示一次（约 2 秒）「恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。」，日志里记一次「a restored backup's learning does not read: set aside」；那份另放到 `files/engine/learn.restore.unreadable/`，不再每次启动都试，再重启不再提示；手机上原来学到的、加的词照常（「汪小明」仍排第一），键盘照常打字，Rust 引擎不因此 panic；它后面另一份读得出的照样并进来。**清空学到的** 勾上全部清空后，另放的那份也没了（只在 JVM 上断言）。
 - **JVM**：Rust `a_clear_of_everything_takes_a_restored_backup_that_did_not_read_too`（全部清空连它一起删，没删成就说没清掉）、Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：读不出来的存档用 `run-as` 放进去，正式包不让。
 
 ### PR-42 [P1] 设置读不出或没搬好时提示，不覆盖、不备份
 - **前提**：B0-设置，已有自定义短语 `dz` →「北京市海淀区」（同 WD-18）；设置文件读不出来，或这次启动没能把设置、数据目录放到位（手工触发不了，只在 JVM 上做）。

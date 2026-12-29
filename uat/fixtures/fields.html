@@ -8,6 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <title>UAT 输入框</title>
+<script>
+  // uat.py's r=, a new one each load: the title tells its page from the one before it, still shown as this one loads
+  if (/[?]r=/.test(location.search)) document.title += ' ' + new URLSearchParams(location.search).get('r');
+</script>
 <style>
   body { font: 16px/1.4 sans-serif; margin: 12px; }
   label { display: block; margin: 14px 0 4px; font-weight: bold; }

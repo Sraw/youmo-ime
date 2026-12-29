@@ -206,6 +206,7 @@
 - **操作**：导入 `uat-shift060`（确认框里 **一起导入** 去掉勾）并选用，测试页打 `xi` 看 ⇧ 那格。`adb shell run-as <包名> rm no_backup/theme-separator-added no_backup/theme-layouts-listed`、`am force-stop <包名>`（等于从 0.6.0 升级后第一次启动），看 **外观 → 布局**，再打 `xi`，点那格，再打 `an`，看编码行；换五笔打一个码、换英文打 `he`，看那格。再导入 `uat-shift060b`（**一起导入** 勾着），**外观 → 布局** 点「uat-shift060b · 旧 26 键」→ **用在…** 勾 **拼音**、点 **确定**（0.6.3 起主题带的布局要这样打开才进拼音的 **键盘**，勾上就换成它），打 `xi`。导出 `uat-shift060`，解开看 `layouts/qwerty.xml`。
 - **预期**：导入后打字时那格是「分词」：0.6.1 起主题带的 26 键不再顶替（061-custom-layout §11），画的是自带的。重启后包里的 26 键先改上分词，再放进 外观 → 布局（「uat-shift060 · 旧 26 键」），拼音、英文、码表换成用它（ST-175）；打字时那格是「分词」，编码 `xi'an`；五笔、英文时是 ⇧。后导入的 `uat-shift060b` 放进列表的那块照包里写的，没有分词键，拼音选它打字时那格仍是 ⇧，点了字母变大写。导出的文件里 ⇧ 是 `when="!table !composing"`，紧跟一行分词键（`when="composing !table"`），其余和原文一字不差。
 - **JVM**：`ThemeSeparatorMigrationTest`（改完的那块转成自己的布局时带着分词、改一次、`theme.xml` 时间不变、之后导入的不改、新装直接记下、存储不可写时不做、一个包出错其余照改、中途被杀下次接着改、启动中途出 Error 只多跑一次、不是 UTF-8 的不改、BOM 保留、连 BOM 改完超限的不改、App 不用的文件不改、导出带着改后的）；Rust `pack_separator.rs`（0.6.0 的 26 键改完等于现在内置的、条件穷举、照抄的属性、各种写法、行条件、两个 ⇧（按键条件和按行条件）、包自己片段里的 ⇧ 不改、不改的情况、改完的检查）；设备上脚本 `st143` 查导入后、重启后、之后导入的三处和 `xi'an`，**五笔、英文时是 ⇧ 和导出那步手工看**（脚本不查）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：「升级后第一次启动」靠 `run-as` 删掉启动标记文件，正式包不让。
 
 ### ST-51 [P1] 键盘高度：紧凑
 - **前提**：B0-设置，**外观 → 大小与样式**；**按键 → 按键字符和快捷键** 里把 q 的下滑设成文字「你好」。
@@ -1116,6 +1117,7 @@
 - **操作**：确认拼音的 a 打出「哈哈」；`adb shell run-as <包名> rm files/layouts/uat-qwerty.xml`；到测试页用拼音点 a；看 **输入法 → 拼音 → 键盘**。
 - **预期**：文件删掉后拼音画全键盘（a 打 a），不崩；拼音的 **键盘** 写「uat-qwerty（读不出，暂用 全键盘）」，选择没被改掉（文件放回来就又用它）。（在 **键盘** 或 ⋯ 里选「全键盘」就存下全键盘，⋯ 里勾着的正是全键盘也一样；三个平台一样：JVM 测。）
 - **JVM**：`CustomKeyboardTest.theKeyboardsListAndTheSettingsOfferItAndSayWhereItIsGone`（含选全键盘存下）、Rust `layout_page::the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored`（iOS 用它）、鸿蒙 `Layouts.test.ets` 的同一条、`CustomKeyboardTest.oneRefusedAsItIsReadDrawsItsBaseTheChoiceKept`（按这一版规则不合格的：字母键上放了底稿没有的命令，也画底稿）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：布局文件用 `run-as` 删掉，正式包不让。
 
 ### ST-191 [P1] 选着的布局读得出、这个输入法用不了：设置写「这里用不了」
 - **前提**：B0-设置；英文的 **键盘** 选着自己的布局「我的」，这个布局读得出、画得出，但它是分组的（18 键改的），英文用不了。手机上走到这一步的路：英文用着一个 26 键的「我的」，后来导入了同一个 id 的分组布局把它替换了；或者恢复的备份里英文选着它。（双拼换成微软时，选着的 14 键布局不走这条：设置直接换成 18 键，见 `ImKeyboardsTest`。）
@@ -1185,6 +1187,7 @@
 - **操作**：导入它（**一起导入** 去掉勾）并选用；`adb shell run-as <包名> rm no_backup/theme-layouts-listed`、`am force-stop <包名>`（等于从 0.6.0 升级后第一次启动）；看 **外观 → 布局**、**输入法 → 拼音 → 键盘**；到测试页点「普通文本」框看键盘上方；用拼音按 17 键的分组打 n i h a o。再 `am force-stop` 一次，回测试页。
 - **预期**：第一次弹出键盘时提示「主题「uat-mint」带的17 键已放进 外观 → 布局，拼音正在用」，停约 4 秒，只这一次（再重启不再提示）。转换在后台，启动不卡；转完前弹出的键盘先是自带的 18 键，转完自己换成 17 键（布局页等转换和换选择都做完才列出，脚本在这之后才看选择和键盘）。主题带数字键盘时，数字键盘的选择同时换上，但要到下一次开始打字才用它（L5），第一次弹出的数字键盘可能还是自带的。转换中途应用被关，下次启动接着做（最多 3 次）。布局页有「uat-mint · 17 键」，卡片下写「用在：拼音」；拼音的 **键盘** 是「uat-mint · 17 键（自定义）」，键盘是 17 键（H、JK 一个键），和 0.6.0 用这个主题时一样，「你好」在前三个候选里。双拼选着 18 键时不换（17 键的分组双拼打不了，0.6.0 里双拼画的也是自带的 18 键；只在 JVM 上断言）。主题的那块缺 ⌫、回车、地球键或数字（比如 17 键少了 ⌫，0.6.0 不用它、画的是自带的）时只放进列表，拼音仍是「18 键」，不提示；只缺 ⇧ 的 26 键 0.6.0 照用，英文照样换上（只在 JVM 上断言）。缺字母的 26 键（比如删掉了 `q` 键，0.6.0 读不出那块、画的是自带的）也只放进列表、不换上、不提示；缺字母的 14 键、18 键 0.6.0 画的是它，照样换上（只在 JVM 上断言）。
 - **JVM**：`ThemeLayoutsToListTest.atTheFirstStartThePacksBoardsAreListedAndThoseChosenSwitchedOnce`（放进列表、拼音英文码表换上、双拼不换、没在用的主题只放进列表、提示的字、只一次）、`aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（缺 ⌫ 的那块只放进列表、不换、不提示；只缺 ⇧ 的照样换）、`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`（缺字母的 26 键只放进列表、不换；按 Rust `what_lacking_060_refused_the_board_for_is_marked` 标出的 0.6.0 拒收的那块，缺字母的 14/18 键不算）、`ThemeLayoutsToListTest.aStartThatEndedInTheMiddleIsTriedAgainThreeTimesAtMost`（启动中途被杀，下次接着做并换上；第 3 次还没做完就放弃）、`aStartCountsItsTry`、`theStartListsOffTheMainThreadAndSwitchesOnItAfter`（后台转换、之后主线程换上；之间什么都没换、键名设置没拷、导入只等转换、这期间恢复记下的留给下次）、`aStartKilledBetweenItsListingAndItsSwitchSwitchesAtTheNext`（转完、换之前被杀，标记都没写，下次按记录的 id 换上）、`theSwitchIsPlannedOnTheSettingsAsItIsMade`（换时按当时的设置算）、`aPanelSetToALayoutGoneCountsAsNone`（数字键盘选的布局已删，按没选算）、`KotlinHostTest.theThemeLayoutsChosenAreToldOnce`（提示看到为止、只一次）、`EngineNoticesTest.newsUntilSeenSaysTheTimeItAsks`；ime-core `ThemeLayoutSwitchTest`（每个输入法换不换：显示的那块、双拼的分组、微软双拼没有 14 键、码表要额外键、数字和符号）；设备上走一遍重启、提示、布局页和打字。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：「升级后第一次启动」靠 `run-as` 删掉启动标记文件，正式包不让。
 
 ### ST-193 [P2] 升级时主题带的 18 键改了键名：在旧键上设的长按关闭、上滑跟着新键走
 - **前提**：同 ST-175（0.6.0 的「薄荷 17 键」导入并选用、拼音的 **键盘** 是「18 键」），升级前先在 **按键 → 按键字符和快捷键** 的 18 键里：点 H，把 **长按菜单** 关掉，**上滑** 选「文字」填 `嗨`，确定；点 JK，把长按列表删到只剩 k，确定。
@@ -2338,12 +2341,14 @@
 - **操作**：导入，看确认框；选用；`adb logcat -c` 后弹出键盘，依次按 a、s、d、a、空格、退格、`123`，在数字键盘按 1。再选内置主题，按一个字母。
 - **预期**：确认框的「带按键音」里有「单个按键」。logcat 的 `theme sound played` 依次是 `a.wav`、`s.wav`、`d.wav`、`a.wav`、`space.wav`、`backspace.wav`、`tap.wav`、`b.wav`，第一下就是自己的声音；每个文件只有一行 `theme sound … status=0`。换回内置主题后按键没有 `theme sound played`。
 - **JVM**：`ThemeSoundsTest`、`ThemePackImportTest.singleKeysSoundsAreImportedKeptAndToldOf`；选哪个由 board 的 `key_sound` 测试查。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### ST-531 [P2] 按键音文件太多、太大的主题导入被拒
 - **前提**：B0-设置；「下载」里有同一个脚本做的 `uat-key-sounds-files.theme`（65 个文件）、`uat-key-sounds-long.theme`（44 个，每个解码后 188 KB）、`uat-key-sounds-max.theme`（64 个，合计 7.7 MB）。
 - **操作**：逐个导入。
 - **预期**：前两个被拒绝，什么都不留下，提示分别说按键音文件超过 64 个、解码后加起来超过 8 MB；最后一个能导入，选用后打字正常、声音照放。
 - **JVM**：`ThemePackImportTest.aThemeOfTooManyKeySoundsIsRefused`、`ThemeSoundsTest.filesPastTheLimitsAreNotLoaded`、`sounds_key_style.rs`。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### ST-532 [P2] 主题制作网页：给单个按键配声音
 - **前提**：同 ST-480 打开制作页，从 Nord 新建；电脑上有 `a.wav`、`s.wav`、`nosuch.wav` 三个短声音；手机装着 0.8.0。

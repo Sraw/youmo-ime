@@ -516,9 +516,6 @@ case("PR-42", needs="jvm:KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndThe
 def pr76(d):
     """the debug build: a stash of three garbage bytes where a restore leaves the backup's learning stands for one
     that does not read (a newer build's, or damaged); the notice, the set-aside and the typing are the glue's"""
-    import uat
-    if uat.BUILD == "release":
-        raise Blocked("正式包不能 run-as（放一份读不出来的恢复存档）：在 debug 包上跑")
     told = "恢复的备份里学到的读不出来"
     py = script("06-pinyin")
     d.step("先在手机上学一个词（PY-34）：提示说手机上原来学到的照常使用")

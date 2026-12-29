@@ -193,6 +193,7 @@
 - **JVM**：`QuickPhraseKeyboardUatTest.shownAsAListThePhrasesAreRowsInPlaceOfTheKeysATapCommits`（图 `list`） 和 `quick_list` 的测试（Rust）；设备上冒烟。
 - **iOS**：`PanelsUITests.testQuickInput` 末尾（App 的快速输入页打开「列表」`quickList`，进快速输入后有 `quick-list-0`，点了上屏）。
 - **鸿蒙**：手工照做（设置 → 快速输入 最下面「列表」；面板里每行 id `quick-list-<序号>`，栏上「返回」`quick-list-back`）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### QU-32 [P0] Unicode 打开时不列剪贴板
 - **前提**：B0；在「长文本」框里复制「公园」（剪贴板里最新的一条是它）。

@@ -470,12 +470,17 @@ for all three.
 The runner, `uat/tools/uat.py`: `up` / `down` (two emulators, emulator-5554 and emulator-5556, from the
 AVD's snapshot), `run [--areas] [--ids] [--devices]` (`UAT_BUILD=release`: on the signed arm64
 release APK, the debug package uninstalled first and installed back only for the cases that type into
-its `TypingHostActivity`; the canvas is the app's default, so no switch is written), `mark` (a visual case after its sheet is seen). One
+its `TypingHostActivity`; the canvas is the app's default, so no switch is written), `release` (a release's whole device
+run: that, then the cases a release build cannot do on the debug APK, in one record that says which build each ran on; both
+APKs, of one version, and the text pack are looked for before a device starts), `mark` (a visual case after its sheet is seen). One
 script per case file (`uat/scripts/<file>.py`; handwriting's strokes in `hw_strokes.py`); a case in a
 .md with no script is reported blocked (没有脚本), never left out, unless it has a **JVM** line: then it is a
 `jvm:` case, its tests the ones carrying its `@Uat`; a case whose `needs=` names another
-place (a run without the voice pack, a release by hand, a real phone, the JVM) is listed as 在别处跑, not counted
-as skipped. The UI is read back by a resident `Dumper.java`, which waits for the screen to settle, so
+place (a run without the voice pack, the debug build, a release by hand, a real phone, the JVM) is listed as 在别处跑, not counted
+as skipped. `debug:` is not written by hand: `mark_debug` gives it to a case whose script goes through `run-as` or a provider of
+`app/src/debug`, itself or in a helper (`debug_door` follows the code), unless the helper or the case is marked `@both_builds`,
+having another way on a release build; the case's .md says so in a **注** line, which `uat.py counts` holds to the marks. A run
+works on its own clone of the APKs and packs (`hold_files`), so a build may go on beside it. The UI is read back by a resident `Dumper.java`, which waits for the screen to settle, so
 the runner polls for what it waits on rather than sleeping; visual cases go on contact sheets, reviewed
 per `uat/tools/sheet-review.md`. The debug build's `TypingHostActivity` is the native field for what the
 WebView test page cannot set (an IME_ACTION_NEXT field, no personalized learning, a sensitive clip).

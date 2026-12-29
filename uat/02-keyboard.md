@@ -315,6 +315,7 @@
 - **预期**：打着拼音那一划什么也不出：不粘贴、不打 v，编码行还是 hao，不出提示（见 KB-350）。上屏后马上划就是粘贴。关掉开关后，打着拼音下划 v 先上屏首选再粘贴（0.7.2 的做法）。
 - **JVM**：`SwipeSlotsUatTest.withoutTheStrokeFilterAnEditingSwipeWhileTypingDoesNothingTheSwitchOffRunsIt`；设备上跑一遍看不出提示。
 - **iOS、鸿蒙**：harness 测试到「上屏后马上划」为止（键是 g，命令是光标到开头）：iOS `ios/tools/sim-test.sh unit` 的 testAnEditingSwipeWhileTypingDoesNothing，鸿蒙 `harmony/tools/harness.sh` 的 KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing；关掉开关那步手工照做（鸿蒙的开关在设置页 **外观** 里）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-352 [P1] 打字时照常的滑动：上滑「？」、空格的编辑菜单、切换输入法、英文
 - **前提**：B0；**按键 → 按键字符和快捷键 → 全键盘**：q 的下滑设命令「编辑菜单」，w 的下滑设命令「光标到开头」，e 的下滑设命令「切输入法」。
@@ -1246,12 +1247,14 @@
 - **预期**：i 右边中间画着「右」（右滑默认右侧），小字照旧在右上。右滑打出「右」；左滑（左关着）当点了 i，拼音行出现 i；右关掉后键上不画「右」，往右滑出键是取消（和以前一样）。
 - **JVM**：`SwipeSlotsUatTest.aRightSwipeOnTypesItsTextItsMarkAtTheRightSide`、`SwipeSlotsUatTest.sidesOffNoMarkAndTheMoveAsBefore`；Rust `key_touches`（左滑打文字、横竖占优、滑回取消）；设备上跑一遍截图。
 - **三个平台**：安卓、iOS、鸿蒙都跑（同一份 Rust 触摸规则）：设置在 iOS 经 App 的 `-engineOptions`，在鸿蒙经 UAT 包的 `uat set`；滑动在 iOS 是 XCUITest 的拖动，在鸿蒙是 `uinput`。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-374 [P1] 在键上划选了滑行输入：左右滑灰掉，右滑不打设的文字
 - **前提**：同 KB-373（右开、i 右滑「右」）；**通用输入 → 在键上划** 选 **滑行输入**。
 - **操作**：打开 **按键**，看 **滑动方向** 行，点开看；回测试页看 i，在 i 上往右滑一个多键宽；**在键上划** 改回 **关**，再看 i、再往右滑。
 - **预期**：**滑动方向** 行下面写「上滑、下滑、右滑」和「在键上划选了滑行输入时不能左右滑」，对话框里左、右灰掉，右仍勾着；i 上不画「右」，右滑不打「右」（是滑行或点键）；改回关后不用重开键盘，i 上画「右」，右滑打出「右」。
 - **JVM**：`SwipeSlotsUatTest.withGlideTypingPickedNoRightSwipeNorMarkTillItIsOff`、`KeyMarkPositionSettingsTest.withGlideLeftAndRightGreyedAndKept`；设备上跑一遍：设备脚本只做到在 i 上往右滑和看 **滑动方向** 行与对话框，「改回关后不用重开键盘」只在 JVM 上断言。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-375 [P1] 只开右滑、关掉上下：空格移光标、退格左滑删除、功能键点按照旧，字符键右滑照打
 - **前提**：B0，拼音全键盘；**滑动方向** 只勾 **右**；i 的 **右滑** 设成文字「右」。
@@ -1259,12 +1262,14 @@
 - **预期**：⌫ 左滑选中光标前的字，松手删掉；q 上滑当点了 q（上关着）；i 右滑滑出键宽也一直有气泡，松手打出「右」（上下关着不等于这个键没有滑动）；空格左滑光标往左走，点 ⌫ 删掉光标前的一个字（不是最后一个字）。
 - **JVM**：`SceneTouchTest.onlyRightOnTheSpaceAndBackspaceSwipesAndTapsAsEver`、`SwipeSlotsUatTest.rightAloneOnASwipeRightPastAKeysWidthStaysAndTypes`；Rust `key_touches::tests::right_alone_on_keeps_the_bubble_past_a_keys_width`；设备上跑一遍。
 - **三个平台**：安卓、iOS、鸿蒙都跑，做法同 KB-373。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-376 [P1] 笔画筛选：设了右滑命令的键右滑走命令，没设的横划是「横」；只从没有下滑命令的键起笔也算右滑
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画/声调筛选**；**滑动方向** 勾上 **右**；i 的右滑设成命令 **笔画：竖**。
 - **操作**：打 shi，在 o 上往右划一笔；再在 i 上往右划；打开 **只从没有下滑命令的键起笔**，在 **按键字符和快捷键** 里点 i 看右滑卡片；关掉 **右** 再看。
 - **预期**：o 上横划筛「横」（o 的右滑是空的）；i 上右划是它自己的命令，筛「竖」，不是「横」；没打出字母。**只从没有下滑命令的键起笔** 开着时，i 的右滑卡片底下写「这个键以后不能起笔画」，右关掉后不写；设置说明写「设了下滑、左滑或右滑命令的键」。
 - **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `a_strokes_own_ways_and_the_guard_go_four_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-390 [P1] 快捷命令：符号面板、数字键盘，工具栏上有的命令和按钮同名同图标
 - **前提**：B0，拼音全键盘；q 的上滑设成 **符号面板**，w 的上滑设成 **数字键盘**。
@@ -1312,12 +1317,14 @@
 - **预期**：j 下划打出「好的」；全选、剪切后框是空的；粘贴后又是「你好好的」。打字时点字母，键盘会看一遍所有的键，这时第一次用到的键也要接上滑动，不能从此一滑就没反应（上滑首选、下滑、左右滑、空格和 ⌫ 的滑动都一样）。
 - **JVM**：`SwipesAfterTypingUatTest.everySwipeRunsOnKeysFirstAskedForWhileTyping`（从 0.7.2 带过来的设置：翻转上下滑、复制的布局、自定下滑；每种滑动打字前后各跑一遍，上屏后不停马上划）；`RustKeySwipesTest.aKeyAttachedInsideATouchTakesItsSwipes`；设备上脚本跑。
 - **iOS、鸿蒙**：不涉及：键的滑动在 Rust 的 `KeyTouches` 里一次做好，没有安卓这种用到才做键、在滑动的调用里接上的路子。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-379 [P1] 左滑文字太长：留在键左边中间，截成一个字，不挪到角上
 - **前提**：B0，拼音九键；**按键 → 滑动方向** 勾上 **左**；**滑动图标位置** 里下滑选 **底部**；**按键字符和快捷键 → 九键** 里 9（WXYZ）的 **下滑** 设成文字「10时01分」，**左滑** 设成文字「可以左右滑」。
 - **操作**：回测试页看 9 键；键盘高度改成紧凑、悬浮、横屏各看一次。
 - **预期**：「可以左右滑」放不下时画在 9 键左边的中间，先压窄，再画「可…」，再只画「可」，最后这一个字再缩小；不画在左上角，不竖着排，不换成图标，不压着 WXYZ、右上的 9 和底部的「10时01分」。横屏键宽时整段画出，也在左边中间。图标的左右滑（如右滑设成粘贴）放不下时只缩小，留在那一边的中间。鸿蒙版、iPhone 版一样（同一套画法；手工看）。
 - **JVM**：Rust `side_marks`（`a_long_left_text_on_a_narrow_nine_key_stays_at_the_left_middle_cut_short`、`a_side_mark_with_no_room_at_its_middle_shrinks_there`、`landscape_and_compact_keep_the_sides_at_their_middles`）；设备脚本只截默认高度竖屏那一张，紧凑、悬浮、横屏手工看。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### KB-380 [P1] 新开的键盘打着拼音在没碰过的 v 上下划：气泡不闪「粘贴」
 - **前提**：笔画开；**打字时不触发编辑类滑动** 开着（默认）；剪贴板里有一段字；**按键** 里的 **按键时弹出显示字符** 开着（默认）。切到别的输入法再切回来（键盘重新做一遍），切回后不碰 v。

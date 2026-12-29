@@ -6,6 +6,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -1308,6 +1310,7 @@ class UpTest(unittest.TestCase):
         self.put("avd", "dsapp")
         a = SimpleNamespace(areas=None, ids="ST-48", devices="5556", no_voice=False)
         with mock.patch.object(uat, "install", mock.MagicMock()) as install, \
+                mock.patch.object(uat, "hold_files", lambda *b, **k: contextlib.nullcontext()), \
                 self.assertRaises(SystemExit) as e:
             uat.cmd_run(a)
         self.assertIn("AVD dsapp", str(e.exception.code))
@@ -1319,8 +1322,259 @@ class RunNameTest(unittest.TestCase):
     def test_another_avd_has_its_own_record(self):
         import datetime
         day = datetime.date(2026, 11, 8)
-        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo"), "2026-11-08-emulator-0.5.2-1-gabc")
-        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo29"), "2026-11-08-emulator-0.5.2-1-gabc-youmo29")
+        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo", "debug"), "2026-11-08-emulator-0.5.2-1-gabc-debug")
+        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo29", "debug"), "2026-11-08-emulator-0.5.2-1-gabc-debug-youmo29")
+
+    def test_the_release_and_the_debug_run_of_one_day_and_commit_are_two_records(self):
+        # the second wrote over the first
+        import datetime
+        day = datetime.date(2026, 12, 28)
+        self.assertEqual("2026-12-28-emulator-0.8.0-1167-g71bab45f7a-release",
+                         uat.run_name(day, "0.8.0-1167-g71bab45f7a", "youmo", "release"))
+        self.assertNotEqual(uat.run_name(day, "v", "youmo", "release"), uat.run_name(day, "v", "youmo", "debug"))
+
+
+class HoldFilesTest(unittest.TestCase):
+    """the APKs and packs of a run: all there before anything starts, and its own while a Gradle task remakes them"""
+
+    def setUp(self):
+        self.repo, self.out = tempfile.mkdtemp(), tempfile.mkdtemp()
+        env = {k: v for k, v in os.environ.items() if k != "UAT_APK_REPO"}
+        for p in (mock.patch.object(uat, "REPO", self.repo), mock.patch.object(uat, "OUT", self.out),
+                  mock.patch.object(uat, "PACKS", os.path.join(self.repo, "app/build/packs")),
+                  mock.patch.object(uat, "HELD", None), mock.patch.dict(os.environ, env, clear=True)):
+            p.start()
+            self.addCleanup(p.stop)
+        for d in (self.repo, self.out):
+            self.addCleanup(shutil.rmtree, d, True)
+
+    def put(self, path, text="x"):
+        p = os.path.join(self.repo, path)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            f.write(text)
+        return p
+
+    def apk(self, build, version="0.8.1-1-gabc"):
+        return self.put(f"app/build/outputs/apk/{build}/io.github.sraw.youmo-{version}-{uat.ABI}-{build}.apk", build)
+
+    def text_pack(self):
+        self.put("app/build/packs/youmo-text-v5.json", '{"file": "youmo-text-v5.youmopack", "version": 5}')
+        return self.put("app/build/packs/youmo-text-v5.youmopack", "words")
+
+    def test_a_pack_removed_as_the_run_goes_is_still_the_runs(self):
+        self.apk("release")
+        pack = self.text_pack()
+        with uat.hold_files(("release",)):
+            os.remove(pack)
+            os.remove(os.path.join(os.path.dirname(pack), "youmo-text-v5.json"))
+            path, version = uat.pack_files(voice=False)["text"]
+            with open(path) as f:
+                self.assertEqual(("words", 5), (f.read(), version))
+            self.assertTrue(uat.newest_apk("release").startswith(self.out))
+        self.assertEqual([], os.listdir(self.out))
+
+    def test_all_that_lacks_is_told_before_anything_starts(self):
+        self.apk("debug")
+        with self.assertRaises(SystemExit) as e, uat.hold_files(("release", "debug")):
+            self.fail("started")
+        self.assertIn("no release", e.exception.code)
+        self.assertIn("no text pack", e.exception.code)
+        self.assertNotIn("no debug", e.exception.code)
+        os.remove(self.text_pack())   # listed, not there
+        with self.assertRaises(SystemExit) as e, uat.hold_files(("debug",)):
+            self.fail("started")
+        self.assertIn("youmo-text-v5.youmopack", e.exception.code)
+
+    def test_a_run_that_fails_leaves_no_copy_and_a_killed_ones_goes(self):
+        self.apk("debug")
+        self.text_pack()
+        os.makedirs(os.path.join(self.out, "held-99999999"))   # no such process
+        mine = os.path.join(self.out, f"held-{os.getppid()}")   # another run's, going on
+        os.makedirs(mine)
+        with self.assertRaises(ValueError), uat.hold_files(("debug",)):
+            raise ValueError
+        self.assertEqual([os.path.basename(mine)], os.listdir(self.out))
+
+    def release(self, ids=None, code=0):
+        """cmd_release's two runs: [(UAT_BUILD, the arguments, the held copy there)], and what it exited with"""
+        cases = {i: case(i, n) for i, n in (("A-1", None), ("A-2", "debug:x"), ("A-3", "jvm:y"))}
+        runs = []
+
+        def run(args, **kw):
+            if args[0] != sys.executable:
+                return self.real(args, **kw)
+            runs.append((kw["env"]["UAT_BUILD"], args, os.path.isdir(kw["env"]["UAT_HELD"])))
+            return SimpleNamespace(returncode=code)
+        self.real = subprocess.run
+        with mock.patch.object(uat, "load_scripts"), mock.patch.dict(uat.CASES, cases, clear=True), \
+                mock.patch.object(uat.subprocess, "run", run):
+            try:
+                uat.cmd_release(SimpleNamespace(areas=None, ids=ids, devices="5562,5564"))
+                return runs, None
+            except SystemExit as e:
+                return runs, e.code
+
+    def test_a_release_runs_the_debug_cases_after_the_others_into_one_record(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        runs, code = self.release()
+        self.assertIsNone(code)
+        self.assertEqual(["release", "debug"], [b for b, _, _ in runs])
+        self.assertEqual(["A-1,A-3", "A-2"], [a[a.index("--ids") + 1] for _, a, _ in runs])
+        names = {a[a.index("--record") + 1] for _, a, _ in runs}
+        self.assertEqual(1, len(names))
+        self.assertTrue(names.pop().endswith("-emulator-0.8.1-1-gabc-release"))
+        self.assertTrue(all(held for _, _, held in runs))
+        self.assertEqual(["debug"], [b for b, _, _ in self.release(ids="A-2")[0]])
+
+    def test_a_part_that_did_not_finish_does_not_stop_the_other_and_is_told(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        runs, code = self.release(code=1)
+        self.assertEqual(2, len(runs))
+        self.assertIn("release and the debug", code)
+
+    def test_two_apks_of_two_versions_are_not_one_release(self):
+        self.apk("release")
+        self.apk("debug", "0.8.1-2-gdef")
+        self.text_pack()
+        runs, code = self.release()
+        self.assertEqual([], runs)
+        self.assertIn("not of one version", code)
+
+
+class DeviceEndsTest(unittest.TestCase):
+    """a device's thread that ends before its cases do says why, on the screen and in the cases it left"""
+
+    def loop(self, reset, ports=("5554",)):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        cases = [case("A-1", None), case("A-2", None)]
+        device = lambda port, *_: mock.Mock(platform="android", port=port, voice=False, voice_fun=False)  # noqa: E731
+        with mock.patch.object(uat, "OUT", out), mock.patch.object(uat, "Device", device), \
+                mock.patch.object(uat, "reset", reset), contextlib.redirect_stdout(io.StringIO()) as said:
+            run = uat.Run("r", [c.id for c in cases])
+            sch = uat.Scheduler(cases, run, ports)
+            for p in ports:
+                sch.device_loop(p)
+        return run, sch, said.getvalue()
+
+    def test_an_exit_in_a_reset_blocks_its_case_and_the_device_goes_on(self):
+        run, sch, _ = self.loop(mock.Mock(side_effect=SystemExit("no text pack in app/build/packs")))
+        self.assertEqual({"A-1", "A-2"}, set(run.results))
+        self.assertIn("no text pack", run.results["A-2"][1])
+        self.assertEqual({}, sch.stopped)
+
+    def test_an_end_is_said_and_carried_by_the_cases_left(self):
+        with mock.patch.object(uat, "run_case", mock.Mock(side_effect=SystemExit("emulator gone"))):
+            run, sch, said = self.loop(mock.Mock())
+        self.assertIn("5554 stopped: emulator gone", said)
+        self.assertEqual("没跑到（设备停了；5554：emulator gone）", sch.why_left("A-2"))
+
+    def test_cases_of_no_device_carry_every_devices_end(self):
+        sch = uat.Scheduler([], None, ("5554", "5556"))
+        sch.stopped, sch.left = {"5554": "a", "5556": "b"}, {"A-1": "5556"}
+        self.assertEqual("没跑到（设备停了；5556：b）", sch.why_left("A-1"))
+        self.assertEqual("没跑到（设备停了；5554：a；5556：b）", sch.why_left("A-2"))
+
+
+class DebugCasesTest(unittest.TestCase):
+    """what a release build refuses is read off the scripts: the case is marked, or this fails"""
+
+    def test_a_debug_case_runs_on_the_debug_build_and_on_another_platform(self):
+        c = case("ST-164", "debug:正式包不能 run-as")
+        self.assertEqual("debug", uat.place(c.needs))
+        d = SimpleNamespace(voice=False)
+        with mock.patch.object(uat, "BUILD", "debug"):
+            self.assertIsNone(c.unmet(d))
+            self.assertTrue(c.heavy_here())
+        with mock.patch.object(uat, "BUILD", "release"):
+            self.assertEqual((uat.Elsewhere, "debug 包：正式包不能 run-as"), c.unmet(d))
+            self.assertFalse(c.heavy_here())
+            c.platforms = ("android", "harmony")
+            self.assertIsNone(c.unmet(SimpleNamespace(platform="harmony")))
+
+    def test_the_door_is_found_through_helpers_and_not_past_one_for_both_builds(self):
+        def direct(d):
+            d.sh(f"am force-stop x; run-as {uat.PKG} rm a")
+
+        def through(d):
+            uat.swipe_settings(d, a=True)
+
+        def nested(d):
+            for f in (lambda: uat.engine_probe(d),):
+                f()
+
+        def told(d):
+            """run-as is only spoken of"""
+            raise uat.Blocked("正式包不能 run-as（x）")
+
+        def baseline(d):
+            uat.reset(d, "B0", "text")
+            d.cands()
+            d.clear()
+
+        @uat.both_builds
+        def either(d):
+            direct(d)
+        self.assertEqual(("正式包不能 run-as", "direct"), uat.debug_door(direct))
+        self.assertEqual(("正式包不能 run-as", "app_prefs"), uat.debug_door(through))
+        self.assertEqual(("正式包里没有 RustEngineProbe", "engine_probe"), uat.debug_door(nested))
+        for fn in (told, baseline, either):
+            self.assertIsNone(uat.debug_door(fn), fn.__name__)
+
+    def test_every_script_that_calls_a_run_as_helper_is_marked(self):
+        # read as text, beside the marking, which follows the code
+        was = dict(uat.CASES)
+        try:
+            uat.load_scripts()
+            noted, unmarked, n = uat.debug_noted(), [], 0
+            for c in uat.CASES.values():
+                if "android" not in c.platforms or getattr(c.fn, "both_builds", False) or c.fn.__name__ == "<lambda>":
+                    continue
+                lines = inspect.getsource(c.fn).split('"""')[-1]
+                if re.search(r"run-as \{|\b(app_prefs|swipe_settings|engine_probe|packs_state|pack_generation)\(", lines):
+                    n += 1
+                    if uat.place(c.needs) not in ("debug", "voice", "voicefun", "novoice", "manual"):
+                        unmarked.append(c.id)
+            self.assertGreater(n, 10)
+            self.assertEqual([], unmarked)
+            self.assertEqual([], uat.debug_problems(uat.CASES.values(), noted))
+            # blocked on 0.8.1's release build
+            for i in ("AX-26", "GD-01", "KB-351", "LC-38", "PR-76", "QU-31", "ST-143", "ST-530", "TB-352"):
+                self.assertEqual("debug", uat.place(uat.CASES[i].needs), i)
+        finally:
+            uat.CASES.clear()
+            uat.CASES.update(was)
+            for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m)]:
+                sys.modules.pop(m)
+
+    def test_a_page_and_its_script_that_differ_are_told(self):
+        a, b, w = case("A-1", "debug:x"), case("A-2", None), case("A-3", "release,scripted:x")
+        w.fn = uat.app_prefs
+        told = uat.debug_problems([a, b, w], {"A-2"})
+        self.assertEqual(["A-1", "A-2", "A-3"], [t.split(":")[0] for t in told])
+        self.assertEqual([], uat.debug_problems([a, b], {"A-1"}))
+
+
+class SettledKeyboardTest(unittest.TestCase):
+    def test_a_key_read_off_the_screen_as_the_keyboard_slides_is_read_again(self):
+        # KB-72: g at y 2466 of 2340 among keys in place, so its tap went nowhere
+        def shown(y):
+            key = lambda t, x, y: f'<node class="View" clickable="true" text="{t}" bounds="[{x},{y}][{x + 100},{y + 170}]"/>'  # noqa: E731
+            return uat.Screen('<hierarchy><node class="V" package="%s" resource-id="x/inputArea" bounds="[0,1400][1080,2340]">'
+                              '<node class="V" package="%s" resource-id="x/keyboard_view" bounds="[0,1494][1080,2196]">%s%s</node></node></hierarchy>'
+                              % (uat.PKG, uat.PKG, key("f", 390, 1672), key("g", 490, y)))
+        d = uat.Device.__new__(uat.Device)
+        d._kb_at, d._keys = None, None
+        screens = [shown(1672), shown(1672), shown(2381), shown(1672)]
+        d.screen = lambda: screens.pop(0) if len(screens) > 1 else screens[0]
+        with mock.patch.object(uat.time, "sleep"):
+            self.assertEqual((540, 1757), d.keys(refresh=True)["g"])
+            self.assertEqual((540, 1757), d.keys(refresh=True)["g"])
 
 
 class ResultsFileTest(unittest.TestCase):
@@ -1339,6 +1593,20 @@ class ResultsFileTest(unittest.TestCase):
         p = uat.write_results(uat.Run("r", []), {}, "v", ["5554"], 1, [])
         with open(p, encoding="utf-8") as f:
             self.assertIn("android-29 google_apis", f.read().splitlines()[2])
+
+    def test_a_record_of_two_builds_says_which_each_case_ran_on(self):
+        for build, cid in (("release", "A-1"), ("debug", "A-2")):
+            with mock.patch.object(uat, "BUILD", build), contextlib.redirect_stdout(io.StringIO()):
+                run = uat.Run("r", [cid])
+                run.record(SimpleNamespace(id=cid), "通过", "", "5554", 1)
+                p = uat.write_results(run, {}, "v", ["5554"], 1, [], voice=False)
+                with open(p, encoding="utf-8") as f:
+                    text = f.read()
+                if build == "release":
+                    self.assertNotIn("| 包 |", text)
+        self.assertIn("release（io.github.sraw.youmo）跑 1 条、debug（io.github.sraw.youmo.debug）跑 1 条，v，文字包", text)
+        self.assertIn("| A-1 | release | 通过 |", text)
+        self.assertIn("| A-2 | debug | 通过 |", text)
 
     def test_the_device_line_closes_its_bracket_then_goes_on(self):
         # dropping a clause left "{ABI}，）1080×2340": a comma before the bracket, none after it
@@ -1531,13 +1799,6 @@ class ClearAndPacksTest(unittest.TestCase):
         t.start()
         t.join()
         self.assertIsInstance(out[0], uat.Blocked)
-
-    def test_a_release_run_with_no_pack_built_stops_before_any_device(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp), \
-                mock.patch.object(uat, "BUILD", "release"), mock.patch.object(uat, "Device") as dev, \
-                mock.patch.object(uat, "HTTP_PORT", uat.HTTP_PORT), self.assertRaises(SystemExit):
-            uat.run_on(SimpleNamespace(no_voice=True), [], [5554])
-        dev.assert_not_called()
 
     def test_a_release_run_says_it_ignores_voice_fun(self):
         err = io.StringIO()

@@ -684,8 +684,6 @@ def learned_probe(d):
 @case("LC-38", mutates=True)
 def lc38(d):
     import uat
-    if uat.BUILD != "debug":
-        raise Blocked("要 debug 包：拖慢写入的开关在 RustEngineProbe 里")
     # writes queued at a restart are waited for, not lost: the edits' writes slowed past the way to the developer
     # page, and one queued at the restart (G8, 200 restarts under load, is pending: not written yet)
     uat.engine_probe(d, "slow", "8000")

@@ -11,15 +11,7 @@ import tempfile
 import time
 import zipfile
 
-from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
-
-
-def debuggable(d, what):
-    """the debug build only: a release build is not debuggable, `run-as` there prints its refusal to stderr and
-    nothing to stdout, so a check on its output passes or fails for nothing"""
-    import uat
-    if uat.BUILD == "release":
-        raise Blocked(f"正式包不能 run-as（{what}）：在 debug 包上跑")
+from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, both_builds, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def kb_box(d, s=None):
@@ -2298,7 +2290,6 @@ def typing_xi(d):
 
 @case("ST-143", base="B0-设置", mutates=True)
 def st143(d):
-    debuggable(d, "删启动标记")
     appearance_tab(d, "大小与样式")
     d.switch("跟随系统深色模式", False)
     push_shift060_pack(d, "uat-shift060")
@@ -2384,7 +2375,6 @@ def unseen_notice(d):
 
 @case("ST-175", base="B0-设置", mutates=True)
 def st175(d):
-    debuggable(d, "删启动标记")
     appearance_tab(d, "大小与样式")
     d.switch("跟随系统深色模式", False)
     pinyin_keyboard(d, "18 键")
@@ -2850,6 +2840,7 @@ def st148(d):
 
 
 @case("ST-149", base="B0-设置", mutates=True)
+@both_builds
 def st149(d):
     push_layout(d, "uat-qwerty-bad")
     import_layout(d, "uat-qwerty-bad")
@@ -3115,7 +3106,6 @@ def st163(d):
 
 @case("ST-164", base="B0-设置", mutates=True)
 def st164(d):
-    debuggable(d, "删布局文件")
     import_uat_qwerty(d, use=["拼音"])
     check("哈哈" in types_haha(d), "拼音的 a 键没打出「哈哈」")
     d.step("布局文件不见了")
