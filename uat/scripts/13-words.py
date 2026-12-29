@@ -1545,15 +1545,17 @@ def wd130(d):
     return f"「{said}」撤得掉；多选删除「{deleted}」，撤销后 {back}"
 
 
-@case("WD-131", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的语音写法页（要语音包）",
+@case("WD-131", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony,voicepack:鸿蒙的语音写法页，用例自己导入语音包",
       covers="WD-80")
 def wd131(d):
+    d.import_voice()
+    d.open_field("text")
     d.settings_page("voice")
     d._scroll_to("voice-writing")
     d._tap_node("voice-writing")
     time.sleep(1)
     if not d._node("writing-import"):
-        raise Blocked("没有语音包，语音写法点不开：用带 VOICE_PACK 编的包跑")
+        raise Blocked("导入了语音包，语音写法还是点不开")
     said = hm_import_asked(d, "writing", "utf16-writing.txt")
     imported = hm_rows(d, "writing-")
     d.shot("full", "语音写法：导入 UTF-16 文件，底下能撤销")

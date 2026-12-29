@@ -2,6 +2,7 @@
 前提/操作/预期."""
 import io
 import os
+import random
 import re
 import shlex
 import shutil
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import wave
 import zipfile
 
 from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
@@ -4293,9 +4295,10 @@ def st315(d):
     after = [t for t in _layout_texts(d.hdc.layout()) if t]
     check("youmo" in listed and "不再自动改" in listed, f"加了 youmo 后：{listed}")
     check(any("「you mo」只能是字母" in t for t in listed), f"you mo 没说为什么没加：{listed}")
-    check(restore is not None, "加的词没有「恢复自动改」")
+    # of a word added, not typed, it would leave nothing (Words.ets correctsAgain)
+    check(restore is None, "加的词有「恢复自动改」")
     check("youmo" not in after and "还没有英文词" in after, f"忘掉后：{after}")
-    return "英文词库加了 youmo（不再自动改，能恢复自动改），you mo 说只能是字母；忘掉后写还没有英文词"
+    return "英文词库加了 youmo（不再自动改），you mo 说只能是字母；忘掉后写还没有英文词"
 
 
 @case("ST-316", base="B0-五笔", platforms="harmony", needs="harmony:鸿蒙的设置页")
@@ -5316,7 +5319,7 @@ def _node_shade(im, node, screen):
     return _shade(im.crop((x1 + 2, y1 + 2, max(x1 + 3, x2 - 2), max(y1 + 3, y2 - 2))))
 
 
-@case("ST-380", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
+@case("ST-380", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony,bothpacks:鸿蒙的首页")
 def st380(d):
     d._home()
     d._back_home()
@@ -5539,7 +5542,7 @@ def st386(d):
     return f"总开关{'关' if off else '开'}：{said[:2]}"
 
 
-@case("ST-387", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:展开的折叠屏")
+@case("ST-387", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony,unfolded:展开的折叠屏")
 def st387(d):
     d._home()
     d._back_home()
@@ -5653,16 +5656,24 @@ def st391(d):
     return f"打开的页：{[t for t in texts if t][:6]}"
 
 
-@case("ST-388", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的语音界面")
+@case("ST-388", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony,voicepack:鸿蒙的语音界面，用例自己导入语音包，录音代替麦克风")
 def st388(d):
+    # B0's reset takes both away
+    d.import_voice()
+    with tempfile.TemporaryDirectory() as tmp:
+        clip = os.path.join(tmp, "clip.wav")
+        with wave.open(clip, "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            # a room's noise: all zeros are 「麦克风没有声音」
+            noise = random.Random(1)
+            w.writeframes(b"".join(noise.randint(-300, 300).to_bytes(2, "little", signed=True) for _ in range(16000 * 20)))
+        d.hear(clip)
+    d.open_field("text")
     d._home()
-    # B0's reset takes the voice pack and the microphone's grant away: without them the case shows nothing of its own
     d._scroll_to("voice-pack-state")
     state = d._text("voice-pack-state", "读语音包状态")
     if not state or "还没有" in state or "读不了" in state:
-        raise Blocked(f"这台的语音包：{state or '首页上没有语音包那一行'}（基线清掉了：手工导入、允许麦克风后照做）")
-    if d._node("voice-microphone") is not None:
-        raise Blocked("麦克风没授权（基线清掉了：首页允许后照做）")
+        raise Blocked(f"导入以后，首页的语音包：{state or '没有那一行'}")
     d.open_field("text")
     time.sleep(1.5)
     d.bar("voice")
@@ -5998,8 +6009,11 @@ def st581(d):
     check(after == before + [list(adds)[0]], f"添加后列表 {after}")
     check(not unused, "没用九键也有九键一栏")
     # the method added has its section next
-    check("九键" in texts and "五笔" in texts, f"没看全九键一栏：{texts}")
-    section = texts[texts.index("九键") + 1:texts.index("五笔")]
+    check("连按选字母" in texts and "五笔" in texts, f"没看全九键一栏：{texts}")
+    # by its first row: 拼音键盘's choice above says 九键 too
+    first = texts.index("连按选字母")
+    check(texts[first - 1] == "九键", f"「连按选字母」上面不是「九键」：{texts}")
+    section = texts[first:texts.index("五笔")]
     titles = [t for t in section if len(t) <= 8 and t not in ("关", "预测", "连按")]
     check(titles == ["连按选字母", "九键英文打法", "按键字母"], f"九键一栏里是 {section}")
     check("长按" in held, f"按键字符和快捷键的九键页，5 的弹窗里没有长按：{held[:120]}")
@@ -6028,7 +6042,7 @@ def st680(d):
     d.shot("full", "输入法页，拼音用九键")
     check(full.startswith("全键盘，可换") and "九键" in full, f"拼音那一行写的是「{full}」")
     check(nine.startswith("九键，可换全键盘"), f"换成九键后写的是「{nine}」")
-    check(wubi[0] and not wubi[1], f"五笔那一行写的是「{wubi[1]}」")
+    check(wubi[0] and wubi[1].startswith("全键盘，可换"), f"五笔那一行写的是「{wubi[1]}」")
     return f"「{full}」，换了以后「{nine}」"
 
 

@@ -2131,6 +2131,37 @@ def newest_text_pack():
 
 def harmony_pack():
     return os.environ.get("HARMONY_TEXT_PACK") or newest_text_pack()
+
+
+def harmony_voice_pack():
+    """the voice pack a case imports itself: HARMONY_VOICE_PACK, else the build's newest basic one; None without either"""
+    return os.environ.get("HARMONY_VOICE_PACK") or max(
+        glob.glob(os.path.join(REPO, "app/build/packs/youmo-voice-basic-v*.youmopack")), key=os.path.getmtime, default=None)
+
+
+# where uat/tools/harmony-haps.sh leaves the UAT builds, one directory each: main (with the text pack) and nopack (without)
+HARMONY_HAPS = os.path.join(OUT, "harmony-haps")
+# what a case needs of HarmonyOS beside the main package, after "harmony," in its needs=: nopack runs on the package without
+# a text pack alone, bothpacks on that one too; voicepack imports a voice pack itself; unfolded wants a foldable's open screen
+HARMONY_NOPACK, HARMONY_BOTH, HARMONY_VOICE, HARMONY_UNFOLDED = "nopack", "bothpacks", "voicepack", "unfolded"
+
+
+def harmony_wants(c):
+    return set((c.needs or "").split(":", 1)[0].split(","))
+
+
+def harmony_lacks(c, package, width):
+    """why [c] cannot run on the installed [package] ("main", "nopack") and a screen [width] px wide, or None"""
+    wants = harmony_wants(c)
+    if HARMONY_NOPACK in wants and package != "nopack":
+        return "要不带文字包的测试包：uat/tools/harmony-haps.sh 编，uat.py run --platform harmony --haps 装上跑"
+    if not wants & {HARMONY_NOPACK, HARMONY_BOTH} and package == "nopack":
+        return "要自带文字包的测试包：uat/tools/harmony-haps.sh 编，uat.py run --platform harmony --haps 装上跑"
+    if HARMONY_VOICE in wants and not harmony_voice_pack():
+        return "要语音包：HARMONY_VOICE_PACK 指一个，或先 ./gradlew :app:packVoicePack"
+    if HARMONY_UNFOLDED in wants and width < 1800:
+        return f"要展开的折叠屏（Mate X7 模拟器），这台屏宽 {width} px"
+    return None
 KEY_LOG_RE = re.compile(r"youmo: key (\S+)=(-?\d+),(-?\d+),(-?\d+),(-?\d+)")
 
 
@@ -2158,6 +2189,28 @@ class HdcShell:
 
     def send(self, local, remote):
         self._hdc("file", "send", local, remote)
+
+    def send_app(self, local, name):
+        """local into the app's own files as name (a debug build's alone)"""
+        said = self._hdc("file", "send", "-b", HARMONY_BUNDLE, local, f"data/storage/el2/base/files/{name}", text=True).stdout
+        if "FileTransfer finish" not in said:
+            raise Blocked(f"没放进 App 的目录：{said.strip()[-160:]}")
+
+    def install(self, path):
+        return self._hdc("install", "-r", path, text=True).stdout
+
+    def restart(self, timeout=180):
+        self._hdc("target", "boot")
+        end = time.time() + timeout
+        time.sleep(5)
+        while "true" not in self.sh("param get bootevent.boot.completed"):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙重启后 {timeout} s 没起来")
+            time.sleep(3)
+            self._hdc("tconn", self.serial)
+        # the screen on and staying so, the launcher up
+        self.sh("power-shell wakeup; power-shell setmode 602")
+        time.sleep(8)
 
 
 def _layout_nodes(node, prefix):
@@ -2273,6 +2326,7 @@ class HarmonyDriver(Driver):
         self._keys = None
         self._step = None
         self._faults = None
+        self._testbed_put = False
         # whether the build has the data group the keyboard reads settings from; told by the first reset
         self.grouped = True
 
@@ -2460,7 +2514,7 @@ class HarmonyDriver(Driver):
             time.sleep(1)
             node = self._node(self.field)
         if not node:
-            raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
+            raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框，屏上是 {self._shown()}")
         # the page may move between the look and the tap (it scrolls as the keyboard comes, its first card changes
         # height), and another field gets the tap: once more then
         for _ in range(4):
@@ -2474,13 +2528,18 @@ class HarmonyDriver(Driver):
         raise Blocked(f"点了四次「{name}」框，焦点还在 {wrong}")
 
     def testbed(self, page="", field=None):
-        """the testbed at one page ("" its list), installed from its built HAP where missing; field: the id of the field
+        """the testbed at one page ("" its list), installed from its built HAP at the run's first; field: the id of the field
         tapped, which field_text then reads"""
         self._need("打开输入测试台")
-        if HARMONY_TESTBED not in self.hdc.sh("bm dump -a"):
+        # this checkout's, once a run: the one a run of another branch left there has other pages (KB-384 found its text)
+        if not self._testbed_put:
             if not os.path.exists(HARMONY_TESTBED_HAP):
                 raise Blocked("没编输入测试台：harmony-testbed 里 hvigorw assembleHap（uat/TESTBED-harmony.md）")
-            self.hdc._hdc("install", "-r", HARMONY_TESTBED_HAP)
+            self.hdc.sh(f"bm uninstall -n {HARMONY_TESTBED}")
+            said = self.hdc.install(HARMONY_TESTBED_HAP)
+            if "successfully" not in said:
+                raise Blocked(f"输入测试台没装上：{said.strip()[-160:]}")
+            self._testbed_put = True
         # a field's case starts from an empty page and log (the web page logs its fields' places once, as it loads)
         if field:
             self.hdc.sh(f"aa force-stop {HARMONY_TESTBED}; hilog -r")
@@ -2535,6 +2594,7 @@ class HarmonyDriver(Driver):
             raise Blocked(f"鸿蒙的键盘还没有基线 {base}")
         if page not in (None, "text"):
             raise Blocked(f"鸿蒙的 App 页上没有「{page}」框")
+        self.room()
         # the keys logged before are another board's, the last case's; first, as a keyboard started anew logs a board once
         # (with no log limits, which dropped them while the keyboard started, and room for them: 1 MB is full in seconds)
         self.hdc.sh("hilog -Q pidoff; hilog -Q domainoff; hilog -G 16M; hilog -r")
@@ -2546,7 +2606,7 @@ class HarmonyDriver(Driver):
         # in full mode: the system refuses the panel of a keyboard in the basic one, a new install's
         self.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
-        time.sleep(2)
+        self.at_home()
         self._import_pack()
         added = HARMONY_BASES[base][0]
         self._set_methods(["engine-pinyin", "keyboard-us"] + ([added] if added else []))
@@ -2559,6 +2619,35 @@ class HarmonyDriver(Driver):
         self.press("lang", HARMONY_BASES[base][1], after=0.5)
         if base in HARMONY_PINYIN_KEYBOARDS:
             self.choose_keyboard("pinyin", HARMONY_PINYIN_KEYBOARDS[base])
+
+    def _shown(self):
+        """what the screen says, for a case blocked by a page it did not expect"""
+        return [t for t in _layout_texts(self.hdc.layout()) if t][:12]
+
+    def skip_guide(self, timeout=0):
+        """the first-run guide, or a version's introduction, over the home page left by its 跳过; whether there was one"""
+        end = time.time() + timeout
+        while not (skip := self._node("guide-skip")):
+            if time.time() >= end:
+                return False
+            time.sleep(0.5)
+        self._click(*_middle(skip["bounds"]))
+        time.sleep(1)
+        return True
+
+    def at_home(self, timeout=20):
+        """the app just started is waited for until its home page is there, the guide over it skipped; Blocked with what is
+        shown in its place"""
+        end = time.time() + timeout
+        while True:
+            layout = self.hdc.layout()
+            if self._node("guide-skip", layout):
+                self.skip_guide()
+            elif self._node("open-settings", layout) or self._node(HARMONY_FIELDS["text"], layout):
+                return
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App 打开 {timeout} s 还不在首页，屏上是 {self._shown()}")
+            time.sleep(0.5)
 
     def _come_up(self):
         self.open_field("text")
@@ -2628,6 +2717,78 @@ class HarmonyDriver(Driver):
                 raise Fail(f"包带数据组 {HARMONY_GROUP}，App 却拿不到：{said[-1]}")
         if said[-1] != "reset" and self.grouped:
             raise Blocked(f"鸿蒙的 App 没清掉数据组：{said[-1]}")
+
+    def _uat_voice(self, ask, local=None, remote=None, timeout=120):
+        """the UAT build's [ask] of the voice pack or the microphone (UatReset.ets), [local] put in the app's files as
+        [remote] first: what it did"""
+        if local:
+            self.hdc.send_app(local, remote)
+        # it looks at what it is asked as it is made alone
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        self.hdc.sh("hilog -r")
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat {ask}")
+        end = time.time() + timeout
+        while not (said := re.findall(rf"youmo: uat: (.*{ask}.*|not .*)", self.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: uat'"))):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App {timeout} s 没做完 {ask}")
+            time.sleep(1)
+        # it ends itself; the keyboard reads what is new as it starts
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+        self.at_home()
+        return said[-1].strip()
+
+    def import_voice(self):
+        """a voice pack imported, gone again with the next baseline"""
+        said = self._uat_voice("voice-pack", harmony_voice_pack(), "voice.youmopack")
+        if not re.match(r"voice-pack \d", said):
+            raise Blocked(f"语音包没导进去：{said}")
+
+    def hear(self, wav):
+        """[wav] (16 kHz mono) what the keyboard's microphone hears from now to the next baseline: needs no grant"""
+        said = self._uat_voice("voice-clip", wav, "clip.wav")
+        if said != "voice-clip":
+            raise Blocked(f"录音没放进去：{said}")
+
+    def package(self):
+        """the installed UAT build: "main" carries its text pack, "nopack" does not"""
+        dump = self.hdc.sh(f"bm dump -n {HARMONY_BUNDLE}")
+        if '"entry"' not in dump:
+            raise Blocked(f"鸿蒙上没装幽默输入法：{dump.strip()[:80]}")
+        return "main" if '"textpack"' in dump else "nopack"
+
+    def install(self, directory):
+        """the package in [directory] in place of the one there: its HAP, then its text pack's HSP"""
+        files = [os.path.join(directory, f) for f in ("entry-default-signed.hap", "textpack-default-signed.hsp")]
+        self.hdc.sh(f"bm uninstall -n {HARMONY_BUNDLE}")
+        for f in files:
+            if os.path.exists(f):
+                said = self.hdc.install(f)
+                if "successfully" not in said:
+                    raise Blocked(f"没装上 {f}：{said.strip()[-160:]}")
+        self.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
+        # told of the build before
+        self.signed_group = None
+        self._keys = None
+
+    def free_mb(self):
+        """what is free of the device's data partition; None where df does not say"""
+        m = re.search(r"^\S+\s+\d+\s+\d+\s+(\d+)\s+\d+%", self.hdc.sh("df -k /data/local/tmp"), re.M)
+        return int(m[1]) // 1024 if m else None
+
+    def room(self, least=1200):
+        """the emulator started anew where less than [least] MB is free: each pack imported and deleted since it started
+        keeps its size of the disk till then, and an import that finds none fails the case"""
+        free = self.free_mb()
+        if free is None or free >= least or not self.serial.startswith(("127.0.0.1:", "localhost:")):
+            return
+        self.hdc.restart()
+        self._keys = None
+        free = self.free_mb()
+        if free is not None and free < least:
+            raise Blocked(f"鸿蒙的存储重启后只剩 {free} MB，导入资源包要 {least} MB：清 {HARMONY_DOWNLOAD}")
+
+    def width(self):
+        return int(re.findall(r"-?\d+", self.hdc.layout().get("attributes", {}).get("bounds", "[0,0][0,0]"))[2])
 
     def hold(self, i):
         """the bar's i-th candidate held: its menu's lines"""
@@ -2789,6 +2950,38 @@ class HarmonyDriver(Driver):
     def told(self):
         """what the page's field told the app it holds (onChange)"""
         return self._text("try-told", "读 App 收到的字")
+
+    def menu_node(self, id):
+        """the open long-press menu's line of id, the menu scrolled to it: it is as high as the keyboard, and a line under
+        its fold is in no layout. None where the menu ends without it"""
+        prefix, last = id.rsplit("-", 1)[0] + "-", None
+        for _ in range(6):
+            lines = _layout_nodes(self.hdc.layout(), prefix)
+            if id in lines:
+                return lines[id]
+            low = max(lines.values(), key=lambda n: _middle(n["bounds"])[1], default=None)
+            if low is None or low["bounds"] == last:
+                return None
+            last = low["bounds"]
+            x, y = _middle(last)
+            self.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {max(y - 300, 1)} 1000")
+            time.sleep(0.6)
+        return None
+
+    def menu_lines_of(self, prefix):
+        """every line of the open long-press menu by its text, those under its fold too: {text: id}"""
+        found = {}
+        for _ in range(6):
+            lines = _layout_nodes(self.hdc.layout(), prefix)
+            down = sorted(lines, key=lambda k: _middle(lines[k]["bounds"])[1])
+            new = {lines[k].get("text", ""): k for k in down if k not in found.values()}
+            if not new:
+                return found
+            found.update(new)
+            x, y = max((_middle(n["bounds"]) for n in lines.values()), key=lambda p: p[1])
+            self.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {max(y - 300, 1)} 1000")
+            time.sleep(0.6)
+        return found
 
     def _tap_node(self, id):
         # what opened it may still be moving in, and on a loaded machine a dump comes back without the keyboard
@@ -3084,13 +3277,17 @@ class HarmonyDriver(Driver):
         """the app's 导入文字包, local picked in the system's file picker: what the page says at the end"""
         name = "uat-" + os.path.basename(local)
         self.hdc.send(local, f"{HARMONY_DOWNLOAD}/{name}")
-        self._tap_node("pack-import")
-        self._choose(name)
-        end = time.time() + 120
-        while not (said := self._node("pack-said")):
-            if time.time() >= end:
-                raise Blocked("鸿蒙的 App 120 s 没导完文字包")
-            time.sleep(1)
+        try:
+            self._tap_node("pack-import")
+            self._choose(name)
+            end = time.time() + 120
+            while not (said := self._node("pack-said")):
+                if time.time() >= end:
+                    raise Blocked("鸿蒙的 App 120 s 没导完文字包")
+                time.sleep(1)
+        except Blocked:   # a pack left there would fill the emulator
+            self.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
+            raise
         if "there" not in self.hdc.sh(f"ls {HARMONY_DOWNLOAD}/{name} && echo there"):
             raise Fail("导入以后，下载里的原文件没有了")
         self.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
@@ -3115,7 +3312,7 @@ class HarmonyDriver(Driver):
                     break
             else:
                 time.sleep(0.5)
-        raise Blocked(f"鸿蒙的文件选择器里找不到「{name}」")
+        raise Blocked(f"鸿蒙的文件选择器里找不到「{name}」，屏上是 {self._shown()}")
 
     def themes_page(self):
         """the app's 设置 → 主题, from the home page"""
@@ -5339,9 +5536,55 @@ def harmony_version():
     return m.group(1) if m else "?"
 
 
+# from the best to the worst: what a case run on both packages is recorded as
+HARMONY_WORST = ("通过", "待看图", "跳过", "阻塞", "失败")
+
+
+def harmony_passes(d, cases, run, haps=None):
+    """[cases] on each package that has some: those in [haps] installed in turn, else the one installed"""
+    if haps:
+        packages = [p for p in ("main", "nopack") if any(p == "nopack" and harmony_wants(c) & {HARMONY_NOPACK, HARMONY_BOTH}
+                                                         or p == "main" and HARMONY_NOPACK not in harmony_wants(c) for c in cases)]
+        missing = [p for p in packages if not os.path.exists(os.path.join(haps, p, "entry-default-signed.hap"))]
+        if missing:
+            sys.exit(f"{haps} 里没有 {'、'.join(missing)}：先跑 uat/tools/harmony-haps.sh")
+    else:
+        packages = [d.package()]
+    elsewhere = {}
+    for p in packages:
+        if haps:
+            d.room()
+            d.install(os.path.join(haps, p))
+            if d.package() != p:
+                sys.exit(f"{haps}/{p} 装上以后不是 {p} 包（自带文字包的才是 main）")
+        width = d.width()
+        here = []
+        for c in cases:
+            if c.unmet(d):   # neither package's
+                if c.id not in run.results:
+                    here.append(c)
+            elif why := harmony_lacks(c, p, width):
+                elsewhere[c.id] = why
+            else:
+                here.append(c)
+        before = {c.id: run.results[c.id] for c in here if c.id in run.results}
+        run.prev.update({cid: r[4] for cid, r in before.items()})
+        run_cases_on(d, here, run)
+        for c in here:
+            if c.id in before:
+                old, new = before[c.id], run.results[c.id]
+                if HARMONY_WORST.index(old[0]) > HARMONY_WORST.index(new[0]):
+                    run.results[c.id] = (old[0], f"{old[1]}（另一个包：{new[0]}）", *new[2:])
+                    run.save()
+    for c in cases:
+        if c.id not in run.results:
+            run.record(c, "在别处跑", f"鸿蒙：{elsewhere[c.id]}", d.port, 0)
+
+
 def run_harmony(a, cases):
-    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time; the app
-    installed there before (harmony/tools/build-hap.sh, hdc install); its text pack is imported by the first case"""
+    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time. With --haps the run installs
+    the packages of uat/tools/harmony-haps.sh itself: main for all but the cases that want nopack, then nopack for those;
+    without it the app is the one installed there before, and the other package's cases are 在别处跑"""
     serial = a.hdc or (subprocess.run([HDC, "list", "targets"], capture_output=True, text=True).stdout.split() or [""])[0]
     if not serial or serial.startswith("["):
         sys.exit("no HarmonyOS device (--hdc <serial>; hdc list targets)")
@@ -5358,7 +5601,7 @@ def run_harmony(a, cases):
     except Blocked as e:
         sys.exit(f"{e}：闪退了也不会知道")
     t0 = time.time()
-    run_cases_on(d, cases, run)
+    harmony_passes(d, cases, run, a.haps)
     counts = {}
     for cid in run.ids:
         counts[run.results[cid][0]] = counts.get(run.results[cid][0], 0) + 1
@@ -6235,6 +6478,9 @@ def main():
                    help="ios: the cases tagged for it on the simulator --sim (ios/tools/build.sh first); harmony: "
                         "on the device --hdc (the app installed first: harmony/tools/build-hap.sh)")
     r.add_argument("--hdc", help="HarmonyOS: the device's serial (default hdc's first)")
+    r.add_argument("--haps", nargs="?", const=HARMONY_HAPS,
+                   help="HarmonyOS: install the packages of uat/tools/harmony-haps.sh and run each case on the one it wants "
+                        "(default directory dev/uat-out/harmony-haps)")
     r.add_argument("--real-device", action="store_true",
                    help="HarmonyOS: run on a device that is not an emulator (each case clears the app's data)")
     r.add_argument("--sim", default="youmo-ios-uat", help="the iOS simulator's name (a clone of its own)")

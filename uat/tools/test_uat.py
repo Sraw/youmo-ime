@@ -2103,6 +2103,10 @@ class FakeHdc:
     def layout(self):
         return self.layouts.pop(0) if len(self.layouts) > 1 else self.layouts[0]
 
+    def install(self, path):
+        self.ran.append(f"install {path}")
+        return "install bundle successfully."
+
     def clicks(self):
         return [tuple(int(v) for v in c.split()[-2:]) for c in self.ran if c.startswith("uitest uiInput click")]
 
@@ -2812,6 +2816,96 @@ class HarmonyDriverTest(unittest.TestCase):
             d, hdc = self.driver([_node("", "[0,0][9,9]", children=rows)])
             d._import_pack()
             self.assertEqual([], hdc.clicks())
+
+    def test_a_line_under_the_long_press_menus_fold_is_scrolled_to(self):
+        class Menu(FakeHdc):
+            """the clipboard's menu, six lines high, 删除 the seventh (TB-420)"""
+            at, lines = 0, ["Favorite", "FavoriteTo", "Split", "Edit", "Quick", "Share", "Delete"]
+
+            def sh(self, cmd):
+                if cmd.startswith("uitest uiInput swipe"):
+                    self.at = 1
+                return super().sh(cmd)
+
+            def layout(self):
+                return _node("", "[0,0][1320,2856]", children=[
+                    _node(f"clip-act-{n}", f"[900,{1900 + 130 * i}][1200,{2030 + 130 * i}]", n)
+                    for i, n in enumerate(self.lines[self.at:self.at + 6])])
+
+        with mock.patch.object(uat.time, "sleep"):
+            for asked, there in (("clip-act-Delete", True), ("clip-act-Favorite", True), ("clip-act-None", False)):
+                self.assertEqual(there, uat.HarmonyDriver("x", hdc=Menu()).menu_node(asked) is not None, asked)
+            self.assertEqual(Menu.lines, list(uat.HarmonyDriver("x", hdc=Menu()).menu_lines_of("clip-act-")))
+
+    def test_an_emulator_short_of_room_is_started_anew_before_a_case(self):
+        class Disk(FakeHdc):
+            free, after, restarts = 900, 2100, 0
+
+            def sh(self, cmd):
+                if cmd.startswith("df"):
+                    return f"Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/vdd 5979328 1 {self.free * 1024} 92% /data\n"
+                return super().sh(cmd)
+
+            def restart(self):
+                self.restarts, self.free = self.restarts + 1, self.after
+
+        for serial, free, after, restarts in (("127.0.0.1:1", 900, 2100, 1), ("127.0.0.1:1", 1300, 2100, 0), ("a phone", 900, 2100, 0)):
+            disk = Disk()
+            disk.free, disk.after = free, after
+            uat.HarmonyDriver(serial, hdc=disk).room()
+            self.assertEqual(restarts, disk.restarts, (serial, free))
+        full = Disk()
+        full.after = 900
+        with self.assertRaises(uat.Blocked):
+            uat.HarmonyDriver("127.0.0.1:1", hdc=full).room()
+
+    def test_each_case_runs_on_the_package_it_wants(self):
+        class Two(uat.HarmonyDriver):
+            now_on, installed = "main", []
+
+            def package(self):
+                return self.now_on
+
+            def install(self, directory):
+                self.now_on = os.path.basename(directory)
+                self.installed = self.installed + [self.now_on]
+
+            def width(self):
+                return 1320
+
+        def cases():
+            for id, needs in (("A-1", None), ("A-2", "harmony,nopack:x"), ("A-3", "harmony,bothpacks:x"),
+                              ("A-4", "harmony,unfolded:x"), ("A-5", "manual:x")):
+                uat.case(id, platforms="harmony", needs=needs)(lambda d: None)
+            return list(uat.CASES.values())
+
+        def went(haps, states):
+            """{id: (state, the packages it ran on)}, a case's state on a package from [states], else 通过"""
+            ran = {}
+
+            def on(d, here, run):
+                for c in here:
+                    ran.setdefault(c.id, []).append(d.now_on)
+                    run.record(c, "在别处跑" if c.unmet(d) else states.get((c.id, d.now_on), "通过"), "", d.port, 0)
+            run, d = uat.Run("t", list(uat.CASES), "harmony"), Two("x", hdc=FakeHdc())
+            with mock.patch.object(uat, "run_cases_on", on), mock.patch("builtins.print"):
+                uat.harmony_passes(d, list(uat.CASES.values()), run, haps)
+            return {cid: (run.results[cid][0], ran.get(cid, [])) for cid in uat.CASES}, d.installed
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(uat.CASES, clear=True), mock.patch.object(uat, "OUT", tmp):
+            cases()
+            for p in ("main", "nopack"):
+                os.makedirs(os.path.join(tmp, p))
+                open(os.path.join(tmp, p, "entry-default-signed.hap"), "w").close()
+            got, installed = went(tmp, {("A-3", "main"): "失败"})
+            self.assertEqual(["main", "nopack"], installed)
+            self.assertEqual({"A-1": ("通过", ["main"]), "A-2": ("通过", ["nopack"]), "A-3": ("失败", ["main", "nopack"]),
+                              "A-4": ("在别处跑", []), "A-5": ("在别处跑", ["main"])}, got)
+            # without the packages: the one installed alone, the rest told where they run
+            got, installed = went(None, {})
+            self.assertEqual([], installed)
+            self.assertEqual({"A-1": ("通过", ["main"]), "A-2": ("在别处跑", []), "A-3": ("通过", ["main"]),
+                              "A-4": ("在别处跑", []), "A-5": ("在别处跑", ["main"])}, got)
 
     def test_which_harmony_build_it_is_is_told_by_its_modules(self):
         class Modules(FakeHdc):

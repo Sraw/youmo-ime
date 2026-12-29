@@ -850,8 +850,11 @@ def mn70(d):
     field = d._node(d.field)
     check(field is not None, "找不到输入框")
     left = int(re.findall(r"-?\d+", field["bounds"])[0])
-    moved = _hm_drag_pet(d, box, left + (box[2] - box[0]) // 2, (box[1] + box[3]) // 2)
-    # the field stands higher than the pet on a tall screen: the cursor goes down a line at a time till it is under it
+    # up as well: from the keyboard's edge the pet does not reach the field. Before typing, after which it is no one's to
+    # drag for a while (pet_touch.rs QUIET_MS)
+    moved = _hm_drag_pet(d, box, left + (box[2] - box[0]) // 2, (box[1] + box[3]) // 2 - 100)
+    check(moved is not None and moved[0] < box[0], f"长按拖不动宠物：{box} → {moved}")
+    # the cursor goes down a line at a time till it is under it
     lines = 0
     while (faded := _hm_log(d, "pet faded", 1)) != "true" and lines < 6:
         d.press("enter")

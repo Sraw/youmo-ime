@@ -855,7 +855,10 @@ def harmony_keep_clips(d, on):
 
 def harmony_clip_act(d, line):
     d.hold_node("clip-0")
-    d._tap_node(f"clip-act-{line}")
+    node = d.menu_node(f"clip-act-{line}")
+    check(node, f"长按菜单里没有 clip-act-{line}")
+    d._click(*_middle(node["bounds"]))
+    time.sleep(0.6)
 
 
 @case("TB-93", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD,
@@ -903,7 +906,7 @@ def tb93(d):
     # the line goes 3 s after 删除 and a reading of the screen takes 0.6 s or more under load: no pause after the
     # tap, 撤销 tapped from the first reading that has it
     d.hold_node("clip-0")
-    delete = d._node("clip-act-Delete")
+    delete = d.menu_node("clip-act-Delete")
     check(delete, "长按菜单里没有「删除」")
     d._click(*_middle(delete["bounds"]))
     tapped, said, undo = time.time(), None, None
@@ -1103,8 +1106,9 @@ def harmony_grant_pasteboard(d):
 
     d.shot("all", "剪贴板设置页，问允许读取剪贴板")
     if not allow() and (line := d._node("clipboard-grant")):
-        if "不能申请" in line.get("text", ""):
-            raise Blocked("这个包没声明 READ_PASTEBOARD（PASTEBOARD=1 编、用带这项权限的 AGC 调试 profile 签名）")
+        # Clipboard.ets's words for a build that does not declare it
+        if "这个版本读不了剪贴板" in line.get("text", ""):
+            raise Blocked("这个包没声明 READ_PASTEBOARD：要 uat/tools/harmony-haps.sh 编的 main（PASTEBOARD=1）")
         d._tap_node("clipboard-grant")
         d.shot("all", "点了黄色那行")
         if not allow():
@@ -2031,11 +2035,15 @@ def tb420(d):
         i = next((i for i, t in enumerate(hits()) if word in t), None)
         check(i is not None, f"结果里没有「{word}」：{hits()}")
         d.hold_node(f"clip-hit-{i}")
-        got = _layout_nodes(d.hdc.layout(), "clip-act-")
-        return {a.get("text", ""): k for k, a in got.items()}
+        return d.menu_lines_of("clip-act-")
 
     def act(menu, line):
         check(line in menu, f"菜单里没有「{line}」：{list(menu)}")
+        # read to its end, the menu is scrolled down: a line above is a swipe back
+        if not d._node(menu[line]):
+            low = _middle(d._node(menu["分享"])["bounds"])
+            d.hdc.sh(f"uitest uiInput swipe {low[0]} {low[1] - 300} {low[0]} {low[1]} 1000")
+            time.sleep(0.6)
         d._tap_node(menu[line])
     first, menu = hits(), held("公园")
     check(first == ["公园", "公司"], f"打 g 的结果 {first}")
