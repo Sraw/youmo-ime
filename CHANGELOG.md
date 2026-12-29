@@ -8,7 +8,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
-## 0.8.1（未发布）
+## 0.8.1（2026-12-29）
 
 ### 主要变化
 
