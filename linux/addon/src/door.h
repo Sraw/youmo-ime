@@ -54,7 +54,19 @@ typedef struct {
     bool has_previous;
     bool has_next;
     bool vertical;
+    // it says what a key turned: the tray's menu may be another
+    bool turned;
 } YoumoShown;
+
+typedef struct {
+    // the tray's menu's
+    const char *id;
+    // a candidate's menu's
+    uint32_t row;
+    const char *label;
+    bool checkable;
+    bool checked;
+} YoumoLine;
 
 // `start` has the engine started and says whether it is there; called on a thread of its own, by no more than one at once,
 // and maybe after youmo_close.
@@ -64,6 +76,14 @@ void youmo_close(YoumoDoor *);
 const YoumoShown *youmo_key(YoumoDoor *, uint32_t context, const YoumoKey *);
 const YoumoShown *youmo_pick(YoumoDoor *, uint32_t context, uint32_t page, uint32_t index);
 const YoumoShown *youmo_turn(YoumoDoor *, uint32_t context, uint32_t page, bool next);
+// The menu of the candidate at `index` of `*page`, which has another number after that; none: it has none.
+const YoumoLine *youmo_held(YoumoDoor *, uint32_t context, uint32_t *page, uint32_t index, size_t *count);
+const YoumoShown *youmo_act(YoumoDoor *, uint32_t context, uint32_t page, uint32_t index, uint32_t row);
+// The tray's menu. Null: no engine answered.
+const YoumoLine *youmo_menu(YoumoDoor *, size_t *count);
+const YoumoShown *youmo_menu_pick(YoumoDoor *, uint32_t context, const char *id);
+// 中, else 英, by the last answer
+bool youmo_chinese(YoumoDoor *);
 // The field typed in now, said again where it may have turned into another kind. True: it has, and the engine has
 // nothing any more of what was composed there.
 bool youmo_focus(YoumoDoor *, uint32_t context, const YoumoField *field);

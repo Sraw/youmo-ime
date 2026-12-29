@@ -17,7 +17,7 @@ use youmo_desk_socket::folder;
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::now_ms;
 use youmo_linux_common::ended;
-use youmo_wire::message::{Field, Shown};
+use youmo_wire::message::{Field, MenuLine, Shown};
 
 #[repr(C)]
 pub struct CKey {
@@ -60,6 +60,18 @@ pub struct CShown {
     has_previous: bool,
     has_next: bool,
     vertical: bool,
+    turned: bool,
+}
+
+/// A line of the tray's menu, picked by `id`, or of a candidate's, by `row`.
+#[repr(C)]
+pub struct CLine {
+    id: *const c_char,
+    row: u32,
+    label: *const c_char,
+    // as one of several, on or not; else only where it is on
+    checkable: bool,
+    checked: bool,
 }
 
 type Start = extern "C" fn() -> bool;
@@ -82,6 +94,9 @@ pub struct YoumoDoor {
     texts: Vec<CString>,
     candidates: Vec<CCandidate>,
     shown: Option<CShown>,
+    lines: Vec<CLine>,
+    // of the last answer
+    tip: String,
 }
 
 impl YoumoDoor {
@@ -120,6 +135,9 @@ impl YoumoDoor {
         let Some(s) = shown else { return null() };
         self.texts.clear();
         self.candidates.clear();
+        // a notice stays over several keys
+        let turned = !s.tip.is_empty() && s.tip != self.tip;
+        self.tip.clone_from(&s.tip);
         let joined = |parts: [&str; 2], by| parts.into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(by);
         for c in &s.candidates {
             // there is no room over the characters
@@ -142,8 +160,16 @@ impl YoumoDoor {
             has_previous: s.has_previous,
             has_next: s.has_next,
             vertical: s.vertical,
+            turned,
         };
         self.shown.insert(shown)
+    }
+
+    fn lines<T>(&mut self, lines: &[T], line: impl Fn(&mut YoumoDoor, &T) -> CLine, count: &mut usize) -> *const CLine {
+        self.texts.clear();
+        self.lines = lines.iter().map(|l| line(self, l)).collect();
+        *count = self.lines.len();
+        self.lines.as_ptr()
     }
 }
 
@@ -183,6 +209,8 @@ pub extern "C" fn youmo_open(start: Start) -> *mut YoumoDoor {
         texts: Vec::new(),
         candidates: Vec::new(),
         shown: None,
+        lines: Vec::new(),
+        tip: String::new(),
     }))
 }
 
@@ -223,6 +251,87 @@ pub unsafe extern "C" fn youmo_turn(door: *mut YoumoDoor, context: u32, page: u3
     let door = unsafe { &mut *door };
     let shown = door.with(None, |d| d.turn(context, page, next));
     door.show(shown)
+}
+
+/// # Safety
+/// [youmo_close]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn youmo_held(
+    door: *mut YoumoDoor,
+    context: u32,
+    page: *mut u32,
+    index: u32,
+    count: *mut usize,
+) -> *const CLine {
+    // SAFETY: as said.
+    let (door, page, count) = unsafe { (&mut *door, &mut *page, &mut *count) };
+    let held = door.with(None, |d| d.held(context, *page, index));
+    let lines = held.map_or(Vec::new(), |held| {
+        *page = held.page;
+        held.lines
+    });
+    let line = |door: &mut YoumoDoor, (row, label): &(u32, String)| CLine {
+        id: null(),
+        row: *row,
+        label: door.text(label),
+        checkable: false,
+        checked: false,
+    };
+    door.lines(&lines, line, count)
+}
+
+/// # Safety
+/// [youmo_close]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn youmo_act(
+    door: *mut YoumoDoor,
+    context: u32,
+    page: u32,
+    index: u32,
+    row: u32,
+) -> *const CShown {
+    // SAFETY: as said.
+    let door = unsafe { &mut *door };
+    let shown = door.with(None, |d| d.act(context, page, index, row));
+    door.show(shown)
+}
+
+/// # Safety
+/// [youmo_close]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn youmo_menu(door: *mut YoumoDoor, count: *mut usize) -> *const CLine {
+    // SAFETY: as said.
+    let (door, count) = unsafe { (&mut *door, &mut *count) };
+    let Some(mut lines) = door.with(None, |d| d.menu()) else { return null() };
+    // 5.0.21 draws a line that parts the groups as an empty one
+    lines.retain(|l| !l.id.is_empty());
+    let line = |door: &mut YoumoDoor, l: &MenuLine| CLine {
+        id: door.text(&l.id),
+        row: 0,
+        label: door.text(&l.label),
+        checkable: l.one_of || l.checked,
+        checked: l.checked,
+    };
+    door.lines(&lines, line, count)
+}
+
+/// # Safety
+/// [youmo_close], `id` ending in a 0
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn youmo_menu_pick(door: *mut YoumoDoor, context: u32, id: *const c_char) -> *const CShown {
+    // SAFETY: as said.
+    let (door, id) = unsafe { (&mut *door, CStr::from_ptr(id).to_string_lossy()) };
+    let here = door.field.filter(|f| f.0 == context).map(|f| f.0);
+    let shown = door.with(None, |d| d.menu_pick(here, &id));
+    door.show(shown)
+}
+
+/// # Safety
+/// [youmo_close]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn youmo_chinese(door: *mut YoumoDoor) -> bool {
+    // SAFETY: as said.
+    unsafe { &mut *door }.with(true, |d| d.chinese())
 }
 
 /// # Safety
@@ -308,6 +417,8 @@ mod tests {
         };
         // SAFETY: the door's, which lives on.
         let text = |at: *const c_char| unsafe { CStr::from_ptr(at) }.to_str().unwrap().to_owned();
+        let c = unsafe { &*door.show(Some(shown.clone())) };
+        assert!(c.turned && !unsafe { &*door.show(Some(shown.clone())) }.turned, "once");
         let c = unsafe { &*door.show(Some(shown)) };
         let all = unsafe { std::slice::from_raw_parts(c.candidates, c.candidate_count) };
         assert_eq!((text(all[0].text), text(all[0].comment)), ("你好".into(), "nǐ hǎo x".into()));

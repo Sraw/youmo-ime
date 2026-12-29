@@ -23,4 +23,5 @@ set_target_properties(youmo PROPERTIES PREFIX "")
 
 install(TARGETS youmo DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")
 install(FILES data/addon.conf DESTINATION "${CMAKE_INSTALL_DATADIR}/fcitx5/addon" RENAME youmo.conf)
+install(DIRECTORY data/icons/ DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
 install(FILES data/inputmethod.conf DESTINATION "${CMAKE_INSTALL_DATADIR}/fcitx5/inputmethod" RENAME youmo.conf)

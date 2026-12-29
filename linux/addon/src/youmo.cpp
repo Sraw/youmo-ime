@@ -1,8 +1,10 @@
 #include "door.h"
+#include "newer.h"
 
 #include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/utf8.h>
+#include <fcitx/action.h>
 #include <fcitx/addonfactory.h>
 #include <fcitx/addonmanager.h>
 #include <fcitx/candidatelist.h>
@@ -13,8 +15,10 @@
 #include <fcitx/inputpanel.h>
 #include <fcitx/inputmethodmanager.h>
 #include <fcitx/instance.h>
+#include <fcitx/statusarea.h>
 #include <fcitx/surroundingtext.h>
 #include <fcitx/userinterface.h>
+#include <fcitx/userinterfacemanager.h>
 
 #include <algorithm>
 #include <exception>
@@ -32,16 +36,17 @@ struct Context : InputContextProperty {
 };
 
 class Youmo;
+class Page;
 
 struct Word : CandidateWord {
-    Word(Youmo *youmo, uint32_t page, uint32_t index, const YoumoCandidate &candidate);
+    Word(Page *page, uint32_t index, const YoumoCandidate &candidate);
     void select(InputContext *ic) const override;
-    Youmo *const youmo;
-    const uint32_t page, index;
+    Page *const page;
+    const uint32_t index;
 };
 
 // One page as the engine has it: fcitx5's own list would page and number by itself.
-class Page : public CandidateList, public PageableCandidateList {
+class Page : public CandidateList, public PageableCandidateList, public ActionableCandidateList {
 public:
     Page(Youmo *youmo, InputContext *ic, const YoumoShown &shown);
     const Text &label(int i) const override { return labels_.at(i); }
@@ -56,12 +61,17 @@ public:
     void prev() override { turn(false); }
     void next() override { turn(true); }
     bool usedNextBefore() const override { return true; }
+    bool hasAction(const CandidateWord &) const override { return true; }
+    std::vector<CandidateAction> candidateActions(const CandidateWord &candidate) const override;
+    void triggerAction(const CandidateWord &candidate, int id) override;
+    void pick(InputContext *ic, uint32_t index) const;
 
 private:
     void turn(bool next);
     Youmo *const youmo_;
     InputContext *const ic_;
-    const uint32_t page_;
+    // another once a menu was looked at
+    mutable uint32_t page_;
     const int highlighted_;
     const bool previous_, next_, vertical_;
     std::vector<Text> labels_;
@@ -111,7 +121,19 @@ bool startEngine() {
     }
 }
 
-class Youmo : public InputMethodEngine {
+// A line of the menu under fcitx5's icon in the tray.
+struct Line : Action {
+    explicit Line(Youmo *youmo) : youmo(youmo) {}
+    std::string shortText(InputContext *) const override { return label; }
+    std::string icon(InputContext *) const override { return {}; }
+    bool isChecked(InputContext *) const override { return checked; }
+    void activate(InputContext *ic) override;
+    Youmo *const youmo;
+    std::string id, label;
+    bool checked = false;
+};
+
+class Youmo : public InputMethodEngineV2 {
 public:
     explicit Youmo(Instance *instance)
         : instance_(instance), door_(youmo_open(startEngine)), contexts_([this](InputContext &) { return new Context(++last_); }) {
@@ -121,6 +143,7 @@ public:
                 auto *ic = static_cast<InputContextEvent &>(event).inputContext();
                 if (focused_ == idOf(ic)) {
                     focus(ic);
+                    tray(ic);
                 }
             });
         moves_ = instance_->watchEvent(
@@ -170,7 +193,19 @@ public:
         }
     }
 
-    void activate(const InputMethodEntry &, InputContextEvent &event) override { focus(event.inputContext()); }
+    void activate(const InputMethodEntry &, InputContextEvent &event) override {
+        auto *ic = event.inputContext();
+        focus(ic);
+        tray(ic);
+    }
+
+    std::string subModeIconImpl(const InputMethodEntry &, InputContext &) override {
+        return youmo_chinese(door_) ? "youmo-chinese" : "youmo-english";
+    }
+
+    std::string subModeLabelImpl(const InputMethodEntry &, InputContext &) override {
+        return youmo_chinese(door_) ? "中" : "英";
+    }
 
     void deactivate(const InputMethodEntry &, InputContextEvent &event) override {
         auto *ic = event.inputContext();
@@ -195,6 +230,26 @@ public:
     void pick(InputContext *ic, uint32_t page, uint32_t index) { after(ic, youmo_pick(door_, idOf(ic), page, index)); }
 
     void turn(InputContext *ic, uint32_t page, bool next) { after(ic, youmo_turn(door_, idOf(ic), page, next)); }
+
+    std::vector<CandidateAction> held(InputContext *ic, uint32_t &page, uint32_t index) {
+        size_t count = 0;
+        const auto *lines = youmo_held(door_, idOf(ic), &page, index, &count);
+        std::vector<CandidateAction> actions(count);
+        for (size_t i = 0; i < count; i++) {
+            actions[i].setId(static_cast<int>(lines[i].row));
+            actions[i].setText(lines[i].label);
+        }
+        return actions;
+    }
+
+    void act(InputContext *ic, uint32_t page, uint32_t index, uint32_t row) {
+        after(ic, youmo_act(door_, idOf(ic), page, index, row));
+    }
+
+    void menuPick(InputContext *ic, const std::string &id) {
+        after(ic, youmo_menu_pick(door_, idOf(ic), id.c_str()));
+        tray(ic);
+    }
 
 private:
     uint32_t idOf(InputContext *ic) { return ic->propertyFor(&contexts_)->id; }
@@ -267,6 +322,33 @@ private:
         }
         ic->updatePreedit();
         ic->updateUserInterface(UserInterfaceComponent::InputPanel);
+        // a key turned something the menu tells of, or it is not known yet
+        if (youmo_chinese(door_) != chinese_ || shown.turned || !known_) {
+            tray(ic);
+        }
+    }
+
+    // fcitx5's icon and the lines under it
+    void tray(InputContext *ic) {
+        size_t count = 0;
+        const auto *lines = youmo_menu(door_, &count);
+        known_ = lines != nullptr;
+        chinese_ = youmo_chinese(door_);
+        for (size_t i = lines_.size(); i < count; i++) {
+            lines_.push_back(std::make_unique<Line>(this));
+            lines_.back()->registerAction("youmo-" + std::to_string(i), &instance_->userInterfaceManager());
+        }
+        auto &area = ic->statusArea();
+        area.clearGroup(StatusGroup::InputMethod);
+        for (size_t i = 0; i < count; i++) {
+            auto &line = *lines_[i];
+            line.id = lines[i].id;
+            line.label = lines[i].label;
+            line.checked = lines[i].checked;
+            line.setCheckable(lines[i].checkable);
+            area.addAction(StatusGroup::InputMethod, &line);
+        }
+        ic->updateUserInterface(UserInterfaceComponent::StatusArea);
     }
 
     // Takes the composition off the field; with `keep` its letters go in.
@@ -286,32 +368,56 @@ private:
     uint32_t last_ = 0;
     // 0: none
     uint32_t focused_ = 0;
+    std::vector<std::unique_ptr<Line>> lines_;
+    // as the tray was last told
+    bool known_ = false, chinese_ = true;
     FactoryFor<Context> contexts_;
     std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;
 };
 
-// The comment is part of the text: 5.0.21 has no other place for it.
-Word::Word(Youmo *youmo, uint32_t page, uint32_t index, const YoumoCandidate &candidate)
-    : youmo(youmo), page(page), index(index) {
+Word::Word(Page *page, uint32_t index, const YoumoCandidate &candidate) : page(page), index(index) {
     Text text(candidate.text);
     if (*candidate.comment != '\0') {
-        text.append(std::string(" ") + candidate.comment);
+        if (youmoSetComment != nullptr) {
+            youmoSetComment(this, Text(candidate.comment));
+        } else {
+            text.append(std::string(" ") + candidate.comment);
+        }
     }
     setText(std::move(text));
 }
 
-void Word::select(InputContext *ic) const { youmo->pick(ic, page, index); }
+void Word::select(InputContext *ic) const { page->pick(ic, index); }
+
+void Line::activate(InputContext *ic) {
+    // kept: the lines are told anew by it
+    const auto picked = id;
+    youmo->menuPick(ic, picked);
+}
 
 Page::Page(Youmo *youmo, InputContext *ic, const YoumoShown &shown)
     : youmo_(youmo), ic_(ic), page_(shown.page), highlighted_(shown.highlighted), previous_(shown.has_previous),
       next_(shown.has_next), vertical_(shown.vertical) {
     setPageable(this);
+    if (youmoSetActionable != nullptr) {
+        youmoSetActionable(this, this);
+    }
     for (size_t i = 0; i < shown.candidate_count; i++) {
         const std::string label = shown.candidates[i].label;
         labels_.emplace_back(label.empty() ? label : label + " ");
-        words_.push_back(std::make_unique<Word>(youmo, page_, static_cast<uint32_t>(i), shown.candidates[i]));
+        words_.push_back(std::make_unique<Word>(this, static_cast<uint32_t>(i), shown.candidates[i]));
     }
 }
+
+std::vector<CandidateAction> Page::candidateActions(const CandidateWord &candidate) const {
+    return youmo_->held(ic_, page_, static_cast<const Word &>(candidate).index);
+}
+
+void Page::triggerAction(const CandidateWord &candidate, int id) {
+    youmo_->act(ic_, page_, static_cast<const Word &>(candidate).index, static_cast<uint32_t>(id));
+}
+
+void Page::pick(InputContext *ic, uint32_t index) const { youmo_->pick(ic, page_, index); }
 
 void Page::turn(bool next) { youmo_->turn(ic_, page_, next); }
 

@@ -6,12 +6,17 @@ use std::time::Instant;
 use youmo_desk_ui::keys::{acts, is_letter};
 use youmo_desk_ui::reply::fit;
 use youmo_wire::link::{Link, Ports};
-use youmo_wire::message::{Answer, BEFORE_MOST, Before, Field, Key, Program, Request, Shown};
+use youmo_wire::message::{
+    Answer, BEFORE_MOST, Before, Candidate, Card, Field, Key, MenuLine, Program, Request, Shown,
+};
 
 // an engine that went on answering for this long is worth starting again
 const SERVED_MS: u64 = 60_000;
 // longer than an engine of before an update takes to leave
 const REFUSED_MS: u64 = 5_000;
+
+// the engine's row that shuts a card
+const SHUT: u32 = u32::MAX;
 
 const REFUSED: &str = "打不了中文：幽默输入法更新过，请注销再登录";
 
@@ -34,6 +39,15 @@ pub struct Door<P: Ports> {
     refused: Option<u64>,
     // the text before the cursor, as the program had it since the last word went in
     before: Option<Before>,
+    // the rows on show in the candidates' place, by what a click on each says
+    rows: Option<Vec<Option<u32>>>,
+    chinese: bool,
+}
+
+/// The menu of a candidate: its lines by their ids, and the page's number now that it was looked at.
+pub struct Held {
+    pub page: u32,
+    pub lines: Vec<(u32, String)>,
 }
 
 impl<P: Ports> Door<P> {
@@ -50,6 +64,8 @@ impl<P: Ports> Door<P> {
             met: None,
             refused: None,
             before: None,
+            rows: None,
+            chinese: true,
         }
     }
 
@@ -83,15 +99,81 @@ impl<P: Ports> Door<P> {
             None if !key.up && acts(key.sym) => self.unheard = is_letter(&key),
             _ => {}
         }
-        shown
+        self.listed(shown)
     }
 
     pub fn pick(&mut self, context: u32, page: u32, index: u32) -> Option<Shown> {
-        self.ask(Request::Pick { context, page, index })
+        let shown = self.ask(match &self.rows {
+            // one to be read is none the engine has, which does nothing
+            Some(rows) => {
+                let row = rows.get(index as usize).copied().flatten().unwrap_or(rows.len() as u32);
+                Request::Choose { context, page, row }
+            }
+            None => Request::Pick { context, page, index },
+        });
+        self.listed(shown)
     }
 
     pub fn turn(&mut self, context: u32, page: u32, next: bool) -> Option<Shown> {
-        self.ask(Request::Turn { context, page, next })
+        let shown = self.ask(Request::Turn { context, page, next });
+        self.listed(shown)
+    }
+
+    /// The menu of the candidate at `index`. The engine shows it in the candidates' place, where nothing can be picked:
+    /// fcitx5 has a menu of its own for it, and does not tell when that is put away, so it is shut at once.
+    pub fn held(&mut self, context: u32, page: u32, index: u32) -> Option<Held> {
+        if self.rows.is_some() {
+            return None;
+        }
+        let shown = self.ask(Request::Hold { context, page, index })?;
+        let Some(card) = shown.card else { return Some(Held { page: shown.page, lines: Vec::new() }) };
+        let lines = card.rows.into_iter().filter_map(|r| Some((r.id?, r.text))).collect();
+        let shut = self.ask(Request::Choose { context, page: shown.page, row: SHUT })?;
+        Some(Held { page: shut.page, lines })
+    }
+
+    /// The line `row` of that menu.
+    pub fn act(&mut self, context: u32, page: u32, index: u32, row: u32) -> Option<Shown> {
+        let shown = self.ask(Request::Hold { context, page, index })?;
+        let shown = if shown.card.is_some() {
+            self.ask(Request::Choose { context, page: shown.page, row })
+        } else {
+            Some(shown)
+        };
+        self.listed(shown)
+    }
+
+    /// The lines of the tray's menu. None: no engine answers.
+    pub fn menu(&mut self) -> Option<Vec<MenuLine>> {
+        self.settled(false);
+        match self.link.call(Request::Menu)?.answer {
+            Answer::Menu(lines) => Some(lines),
+            _ => None,
+        }
+    }
+
+    pub fn menu_pick(&mut self, context: Option<u32>, id: &str) -> Option<Shown> {
+        let shown = self.ask(Request::MenuPick { context, id: id.to_owned() });
+        self.listed(shown)
+    }
+
+    /// 中, else 英, as the last answer had it.
+    pub fn chinese(&self) -> bool {
+        self.chinese
+    }
+
+    // a card as a list of candidates: fcitx5's window has nothing else
+    fn listed(&mut self, shown: Option<Shown>) -> Option<Shown> {
+        self.rows = None;
+        let mut shown = shown?;
+        let Some(card) = shown.card.take() else { return Some(shown) };
+        let Card { title, lines, rows } = *card;
+        self.rows = Some(lines.iter().map(|_| None).chain(rows.iter().map(|r| r.id)).collect());
+        let line = |text| Candidate { text, ..Candidate::default() };
+        let row = |r: youmo_wire::message::Row| Candidate { comment: r.comment, ..line(r.text) };
+        let candidates = lines.into_iter().map(line).chain(rows.into_iter().map(row)).collect();
+        let (highlighted, has_previous, has_next) = (None, false, false);
+        Some(Shown { aux: title, candidates, vertical: true, highlighted, has_previous, has_next, ..shown })
     }
 
     /// True: the field became another kind, and what was composed in it is gone from the engine.
@@ -104,6 +186,7 @@ impl<P: Ports> Door<P> {
         self.unheard &= same;
         self.said = self.said.filter(|_| same);
         self.before = None;
+        self.rows = None;
         self.ask(Request::Focus { context: Some(context), field });
         same
     }
@@ -127,6 +210,7 @@ impl<P: Ports> Door<P> {
 
     pub fn reset(&mut self, context: u32) {
         self.unheard = false;
+        self.rows = None;
         self.ask(Request::Reset { context });
     }
 
@@ -142,7 +226,7 @@ impl<P: Ports> Door<P> {
         self.said.unwrap_or(false).then_some(why)
     }
 
-    fn ask(&mut self, request: Request) -> Option<Shown> {
+    fn settled(&mut self, tells_field: bool) {
         let welcome = self.link.settle();
         let now = self.link.ports.now_ms();
         self.refused = self.link.ports.refused().then(|| self.refused.unwrap_or(now));
@@ -150,11 +234,16 @@ impl<P: Ports> Door<P> {
             self.starts.met();
             self.met = Some(now);
             self.notes = welcome.notes;
+            self.chinese = welcome.chinese;
             // it knows nothing of the field yet
-            if let (Some((context, field)), false) = (self.field, matches!(request, Request::Focus { .. })) {
+            if let (Some((context, field)), false) = (self.field, tells_field) {
                 self.call(Request::Focus { context: Some(context), field });
             }
         }
+    }
+
+    fn ask(&mut self, request: Request) -> Option<Shown> {
+        self.settled(matches!(request, Request::Focus { .. }));
         if let Request::Key { context, key } = &request
             && !key.up
             && !self.composing
@@ -178,6 +267,7 @@ impl<P: Ports> Door<P> {
         self.unheard |= shown.is_none() && self.composing;
         self.composing = shown.as_ref().is_some_and(|s| !s.preedit.is_empty());
         if let Some(shown) = &shown {
+            self.chinese = shown.chinese;
             if !shown.commit.is_empty() {
                 // the engine knows what it put in, and the program has not told of it yet
                 self.before = None;
@@ -210,7 +300,7 @@ mod tests {
     use std::collections::VecDeque;
     use std::rc::Rc;
     use youmo_wire::link::{Pipe, Welcome};
-    use youmo_wire::message::{Envelope, Program, Reply};
+    use youmo_wire::message::{Envelope, Program, Reply, Row};
 
     #[derive(Default)]
     struct World {
@@ -221,6 +311,7 @@ mod tests {
         typed: String,
         heard: Vec<Request>,
         refuses: bool,
+        chinese: bool,
     }
 
     type Shared = Rc<RefCell<World>>;
@@ -238,6 +329,25 @@ mod tests {
             if !e.request.answered() {
                 return Some(());
             }
+            // a card is page 5, and 6 with its rows shut, 7 once one opened another
+            let row = |id, text: &str| Row { id, text: text.into(), comment: String::new() };
+            let card = || {
+                let rows = vec![row(None, "屏蔽后不再出现"), row(Some(3), "屏蔽"), row(Some(4), "固定首位")];
+                Some(Box::new(Card { title: "你".into(), lines: Vec::new(), rows }))
+            };
+            let on = |page, card| Answer::Shown(Shown { page, card, preedit: w.typed.clone(), ..Shown::default() });
+            let special = match &e.request {
+                Request::Hold { .. } => Some(on(5, card())),
+                Request::Choose { page: 5, row: SHUT, .. } => Some(on(6, None)),
+                Request::Choose { page: 5, .. } => Some(on(7, card())),
+                Request::Menu => Some(Answer::Menu(vec![MenuLine { id: "pinyin".into(), ..MenuLine::default() }])),
+                _ => None,
+            };
+            if let Some(answer) = special {
+                self.1.push_back(Reply { seq: e.seq, engine_us: 1, answer }.frame()[4..].to_vec());
+                return Some(());
+            }
+            w.chinese = !matches!(&e.request, Request::MenuPick { .. });
             let commit = match e.request {
                 Request::Key { key, .. } if is_letter(&key) => {
                     w.typed.push(char::from(key.sym as u8));
@@ -245,7 +355,8 @@ mod tests {
                 }
                 _ => std::mem::take(&mut w.typed),
             };
-            let answer = Answer::Shown(Shown { preedit: w.typed.clone(), commit, taken: true, ..Shown::default() });
+            let (preedit, chinese) = (w.typed.clone(), w.chinese);
+            let answer = Answer::Shown(Shown { preedit, chinese, commit, taken: true, ..Shown::default() });
             self.1.push_back(Reply { seq: e.seq, engine_us: 1, answer }.frame()[4..].to_vec());
             Some(())
         }
@@ -351,6 +462,44 @@ mod tests {
         letter(&mut door, ' ');
         assert!(letter(&mut door, 'n').is_some());
         assert_eq!(starts.trouble(), None);
+    }
+
+    #[test]
+    fn a_candidates_menu_is_looked_at_and_shut_and_a_line_of_it_opens_it_again() {
+        let (world, mut door, _) = door(true);
+        door.focus(1, PLAIN);
+        letter(&mut door, 'n');
+        let held = door.held(1, 4, 2).unwrap();
+        assert_eq!(held.lines, [(3, "屏蔽".to_owned()), (4, "固定首位".to_owned())], "none that is only to read");
+        assert_eq!(held.page, 6, "each showing has a number of its own");
+        world.borrow_mut().heard.clear();
+        // another step takes the candidates' place, as candidates
+        let shown = door.act(1, 6, 2, 3).unwrap();
+        assert_eq!((&*shown.aux, shown.vertical, shown.card.is_none()), ("你", true, true));
+        let texts: Vec<_> = shown.candidates.iter().map(|c| &*c.text).collect();
+        assert_eq!(texts, ["屏蔽后不再出现", "屏蔽", "固定首位"]);
+        assert!(door.held(1, 7, 0).is_none());
+        door.pick(1, 7, 0);
+        door.act(1, 7, 2, 3);
+        door.pick(1, 7, 1);
+        door.pick(1, 8, 1);
+        let choose = |page, row| Request::Choose { context: 1, page, row };
+        let hold = |page| Request::Hold { context: 1, page, index: 2 };
+        let pick = Request::Pick { context: 1, page: 8, index: 1 };
+        let heard = &world.borrow().heard;
+        assert_eq!(*heard, [hold(6), choose(5, 3), choose(7, 3), hold(7), choose(5, 3), choose(7, 3), pick]);
+    }
+
+    #[test]
+    fn the_mode_is_as_last_told_and_the_menu_takes_nothing_off_what_is_typed() {
+        let (_, mut door, _) = door(true);
+        door.focus(1, PLAIN);
+        assert!(door.chinese());
+        letter(&mut door, 'n');
+        assert_eq!(door.menu().unwrap()[0].id, "pinyin");
+        assert_eq!(letter(&mut door, 'i').as_deref(), Some("ni"));
+        door.menu_pick(Some(1), "english");
+        assert!(!door.chinese());
     }
 
     #[test]

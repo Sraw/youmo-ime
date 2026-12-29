@@ -25,6 +25,7 @@ install -Dm644 engine/data/youmo-engine.service -t $tree/usr/lib/systemd/user
 install -Dm644 /work/share/* -t $tree/usr/share/youmo
 install -Dm644 addon/data/addon.conf $tree/usr/share/fcitx5/addon/youmo.conf
 install -Dm644 addon/data/inputmethod.conf $tree/usr/share/fcitx5/inputmethod/youmo.conf
+install -Dm644 addon/data/icons/*.svg -t $tree/usr/share/icons/hicolor/scalable/apps
 install -Dm644 /tmp/build/youmo.so -t $tree/addon
 strip --strip-debug $tree/addon/youmo.so
 for f in $tree/usr/libexec/youmo/youmo-engine $tree/addon/youmo.so; do
