@@ -272,7 +272,8 @@ impl<'a> Work<'a> {
     // Whether something is waited for that comes with no key.
     fn waits(&self) -> bool {
         let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
-        self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some()
+        let bases = keeps && self.manager.bases_wait(&self.settings.methods);
+        self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases
     }
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
@@ -298,8 +299,18 @@ impl<'a> Work<'a> {
                 Err(e) => note(format!("the pack put in is not taken: {e}")),
             }
         }
+        let here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: self.system.offset_ms() };
+        self.manager.compile_owed(&here, &self.settings.methods);
+        // the next key would wait for it to be read through
+        if quiet >= QUIET {
+            match self.manager.tell_bases(&here) {
+                Ok(true) => here.desk.as_mut().map_or(Ok(()), |d| d.warm(WARM_MOST))?,
+                Ok(false) => {}
+                Err(e) => note(format!("the dictionaries: {e}")),
+            }
+        }
         // one more put in meanwhile is checked first, and is then the one to open
-        if quiet < QUIET || self.checking.is_some() || self.manager.busy() {
+        if quiet < QUIET || self.checking.is_some() || self.manager.busy() || self.manager.compiling() {
             return Ok(());
         }
         let unkept = self.desk.as_ref().is_some_and(|d| !d.typist().keeps());
@@ -408,6 +419,8 @@ fn served(
                     std::thread::sleep(LAST_ANSWER);
                     break;
                 }
+                // a page that asks again and again leaves no silence to look in
+                work.look(key.elapsed(), &mut note)?;
                 continue;
             }
             Heard::Replaced => {

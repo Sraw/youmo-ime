@@ -4,7 +4,7 @@
 //! packs/         the text pack ([packs](crate::packs))
 //! engine/        what was learned, engine.lock beside it
 //! host-config/   繁體 and full-width marks as last set
-//! host-data/     quick input's own entries
+//! host-data/     quick input's own entries, the user's phrases, 常用词 and dictionaries
 //! themes/        the user's themes, a folder each
 //! layouts/       a phone's, for a backup to go back with
 //! settings.json  [settings](crate::settings), with settings-keys.txt to look in; a phone's input methods there too
@@ -15,6 +15,7 @@ use crate::packs;
 use crate::settings::{self, Settings};
 use crate::system::Computer;
 use serde_json::{Map, Value as Json};
+use std::cell::RefCell;
 use std::fs;
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
@@ -27,6 +28,7 @@ use youmo_os_file::rename;
 use youmo_pack::shelf::{Checker, Status};
 use youmo_scene::built_in;
 use youmo_themes::{THEME_XML, THEME_XML_BYTES, valid_id};
+use youmo_typist::base_dictionaries::{Base, Dictionaries, Merged};
 use youmo_typist::host::{CHAR_SELECT, OPENCC};
 use youmo_typist::opener::Opener;
 use youmo_typist::typist::{Typist, lock_user_dir};
@@ -39,10 +41,12 @@ const GUIDE: &str = "settings-keys.txt";
 // what a restore left the engine to take in
 const STASH: &str = "learn.restore";
 
-/// The user's own texts under `host-data/`, as [Typist::set_additions] takes them.
+/// The user's own texts under `host-data/`, as [Home::add] tells them.
 pub const PHRASES: &str = "pinyin/customphrase";
 pub const COMMON_WORDS: &str = "pinyin/commonwords.txt";
 pub const RARE_CHARS: &str = "pinyin/rarechars.txt";
+// the dictionaries of the user's read beside the pack's
+const DICTIONARIES: &str = "pinyin/dictionaries";
 
 /// What the app has and the pack lacks, by its name in a pack; each a file of its last part's name in the app's folder.
 pub const LENT: [&str; 7] = [
@@ -76,6 +80,10 @@ pub struct Home {
     tried: Option<Instant>,
     /// A pack here the user is still asked about.
     pub waits: Option<PathBuf>,
+    // the pack an engine opened last, and what of it the dictionaries go by
+    opened: Option<(PathBuf, Option<Base>)>,
+    // the dictionaries as last read
+    merged: RefCell<Option<Merged>>,
     // the host's files that could not be written
     unkept: Vec<(String, String)>,
     failed: Option<Instant>,
@@ -102,6 +110,8 @@ impl Home {
             dropped: None,
             tried: None,
             waits: None,
+            opened: None,
+            merged: RefCell::default(),
             unkept: Vec::new(),
             failed: None,
         };
@@ -192,6 +202,7 @@ impl Home {
         let _ = self.write(left);
         // files that do not read now are not written over either ([Home::keep])
         self.tell(&typist)?;
+        self.opened = Some((pack.to_owned(), Base::of_pack(pack).ok()));
         self.add(&typist)?;
         if restored && typist.keeps() {
             // too many imported words: those left over go the next time
@@ -206,10 +217,31 @@ impl Home {
         Ok(typist)
     }
 
-    /// The user's phrases and words of the host's files told to `typist`.
+    /// The user's phrases, words and dictionaries told to `typist`.
     pub fn add(&self, typist: &Typist) -> Result<(), String> {
         let text = |name| self.text(name).unwrap_or_default();
-        typist.set_additions(&text(PHRASES), &text(COMMON_WORDS), &text(RARE_CHARS))
+        // a file changed as it is looked at: what was read last goes on till the change is told
+        if let Ok(seen) = self.dictionaries().seen(self.base()) {
+            *self.merged.borrow_mut() = Some(seen);
+        }
+        let (phrases, words, rare) = (text(PHRASES), text(COMMON_WORDS), text(RARE_CHARS));
+        match &*self.merged.borrow() {
+            Some(merged) => typist.set_additions_merged(&phrases, &words, &rare, merged),
+            None => typist.set_additions(&phrases, &words, &rare),
+        }
+    }
+
+    pub(crate) fn dictionaries(&self) -> Dictionaries {
+        Dictionaries::new(&self.host_data().join(DICTIONARIES))
+    }
+
+    pub(crate) fn base(&self) -> Option<&Base> {
+        self.opened.as_ref()?.1.as_ref()
+    }
+
+    /// The pack the engine was opened over last.
+    pub(crate) fn opened(&self) -> Option<&Path> {
+        self.opened.as_ref().map(|(pack, _)| pack.as_path())
     }
 
     /// One of the texts above; empty where there is none.

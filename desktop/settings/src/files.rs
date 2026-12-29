@@ -21,7 +21,7 @@ struct Kind {
     endings: &'static str,
 }
 
-const KINDS: [Kind; 9] = [
+const KINDS: [Kind; 10] = [
     Kind {
         ask: "pack.file",
         saves: false,
@@ -54,6 +54,12 @@ const KINDS: [Kind; 9] = [
     },
     Kind {
         ask: "common.file",
+        saves: false,
+        name: "",
+        endings: "*.*",
+    },
+    Kind {
+        ask: "bases.file",
         saves: false,
         name: "",
         endings: "*.*",

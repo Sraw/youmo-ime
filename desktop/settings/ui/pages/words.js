@@ -2,6 +2,7 @@
 import { button, choice, confirm, dialog, field, h, link, row, section, toast, waiting } from '../dom.js';
 import { ask, askFile, why } from '../door.js';
 import { day, has, t } from '../text.js';
+import { bases } from './bases.js';
 import { switchRow } from './methods.js';
 
 const PAGE = 100;
@@ -250,6 +251,7 @@ export async function words(app) {
   if (app.at in LISTS) return listed(app, app.at);
   if (app.at === 'imports') return imports(app);
   if (app.at === 'copies') return copies(app);
+  if (app.at === 'bases') return [back(app, t('layer_base')), ...await bases(app)];
   view.list = null;
   const habits = section(null, switchRow(app, 'learning.use_habits', 'learning_use_habits'), switchRow(app, 'learning.auto_backup', 'learning_auto_backup'));
   if (!app.state.open) {
@@ -274,6 +276,7 @@ export async function words(app) {
       row({ title: t('learning_clear_recent') }, button(t('learning_clear'), () => app.does(clearRecent), 'small danger', { 'aria-label': t('learning_clear_recent') })),
       row({ title: t('learning_clear_learned'), summary: t('learning_clear_learned_summary') }, button(t('learning_clear_do'), () => app.does(clear), 'small danger', { 'aria-label': t('learning_clear_learned') }))),
     section(t('words_section_files'),
+      link(t('layer_base'), t('bases_summary'), '', () => app.go('words', 'bases')),
       link(t('learning_backups'), t('learning_backups_summary'), '', () => app.go('words', 'copies')),
       row({ title: t('words_import'), summary: t('words_import_summary') }, button(t('import_file'), () => app.does(importWords), 'small', { 'data-id': 'import' })),
       link(t('imported_lists'), t('imported_lists_summary'), '', () => app.go('words', 'imports')),

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { wrongWord } from '../ui/door.js';
+import { Failed, why, wrongWord } from '../ui/door.js';
+import { about as aboutBase, described, progress } from '../ui/pages/bases.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { told } from '../ui/pages/common.js';
 import { keys, leave } from '../ui/pages/keys.js';
@@ -73,4 +74,34 @@ test('an auxiliary table the pack has not is offered only where it is chosen alr
 test('a scheme of the user\'s own is listed while it is typed with', () => {
   assert.equal(schemes('Xiaohe').length, 4);
   assert.deepEqual(schemes('own-3f9a1c07').at(-1), ['own-3f9a1c07', t('shuangpin_schemes')]);
+});
+
+test('a dictionary read is told of as on the phones, and one listed by its state', () => {
+  const read = { name: 'a', rime: false, charset: null, pinyin_first: false, reading: 'spaces', weight: 'count', words: 7, guessed: 0, text_only: 0, unguessed: 0, unread: 0 };
+  assert.equal(described(read), '词库文本 · 拼音用空格分开 · 第三列是词频 · 7 个词');
+  assert.equal(described({ ...read, rime: true, charset: 'GBK', pinyin_first: true, guessed: 2, text_only: 5, unguessed: 3, unread: 4 }),
+    'Rime 词库 · GBK 编码 · 拼音在前 · 拼音用空格分开 · 第三列是词频 · 7 个词 · 其中 2 个词的拼音按词库推出 · 2 个词没有拼音（只能并入用户词库） · 3 个词推不出拼音（并入基础词库时跳过） · 4 行读不懂');
+  for (const more of [{ reading: 'apostrophes' }, { reading: 'run_together' }, { reading: 'no_pinyin' }, { weight: 'probability' }, { weight: 'log' }, { weight: 'no_weight' }]) described({ ...read, ...more });
+  const row = { name: 'a', on: true, words: 7, missing: null };
+  assert.equal(aboutBase(row), '已开启 · 7 个词');
+  assert.equal(aboutBase({ ...row, on: false }), '已关闭');
+  assert.match(aboutBase({ ...row, missing: 'unreadable' }), /文件损坏，并入了 7 个词/);
+  assert.match(aboutBase({ ...row, words: 0, missing: 'unreadable' }), /读不了/);
+  assert.match(aboutBase({ ...row, missing: 'unconverted' }), /磁盘空间/);
+});
+
+test('every step of an import and every refusal of a file has its words', () => {
+  const rust = (path) => readFileSync(new URL(`../../../lib/engine-rs/${path}`, import.meta.url), 'utf8');
+  const steps = rust('typist/src/import_work.rs').match(/pub enum Step \{([\s\S]*?)\n\}/)[1].matchAll(/^    ([A-Z]\w+),$/gm);
+  for (const [, step] of steps) {
+    // of a file not here yet, and of an import before its turn
+    if (!['Reading', 'Importing'].includes(step)) assert.match(progress({ step: step.toLowerCase(), percent: 12 }), / 12%$/, step);
+  }
+  assert.equal(progress({ step: 'compiling', percent: 12 }), '正在整理词条… 12%');
+  assert.equal(progress({ step: null, percent: null }), t('dict_updating'));
+  const names = [...rust('desk/src/manage/bases.rs').matchAll(/"(bases\.[a-z_]+)"/g)].map((m) => m[1]).filter((n) => n !== 'bases.format');
+  assert.ok(names.length > 6);
+  for (const error of names) assert.notEqual(why(new Failed({ error, name: 'a' })), t('learning_try_again'), error);
+  const reasons = rust('core/src/user/dictionary_format.rs').match(/fn name\(self\)[\s\S]*?\n    \}/)[0].matchAll(/=> "([A-Z_]+)"/g);
+  for (const [, reason] of reasons) assert.match(why(new Failed({ error: 'bases.format', reason })), /^格式不支持：./);
 });

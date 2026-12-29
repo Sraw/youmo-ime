@@ -13,10 +13,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
+- 电脑版能导入 **基础词库** 了：在设置的 **用户词库 → 基础词库** 里导入大词库（比如专业词库），能关闭、删除；恢复手机的备份后，手机上导入的也能用（[说明](docs/windows.md#设置)）。
 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
+- The desktop version imports dictionaries into the **base dictionary**: under **User dictionary → Base dictionary** in its settings, each to be turned off or deleted; those of a phone's backup work once it is restored ([details](docs/windows.md#设置)).
 
 ---
 

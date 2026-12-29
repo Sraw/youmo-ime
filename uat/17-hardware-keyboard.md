@@ -1002,3 +1002,27 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   5. 在记事本里按 `Ctrl+.`，再到三处各打 `,`；**全角**、**繁體** 和中/英在哪边切都一样。
 - **预期**：1 终端里是 `,`，记事本是「，」；2 三处都是「，」；3 菜单里有勾（是这个程序自己的，不是终端的），点了以后只有记事本变成 `,`，终端照旧；4 和重启前一样；5 记事本变回「，」，终端不变。全角、繁體和中/英是所有程序共用的。
 - **Rust**：youmo-desk 的 `home::tests::a_terminals_marks_and_the_others_are_as_last_turned_in_every_program_and_after_the_engine_starts_again`、`tests::a_menu_with_no_field_has_the_toggles_of_the_program_that_asks_and_not_of_the_last_one_typed_in`。
+
+### HK-W114 [P1] Windows：基础词库导入、关闭、删除
+- **前提**：B0-Windows；`uat/fixtures` 的 `dict-words.txt`（有「氪喵糖铺」）在这台电脑上，记事本开着。
+- **操作**：
+  1. 设置 → 用户词库 → **基础词库**，点「导入」选这个文件，看确认框，点 **导入词库**。
+  2. 导入的进度走着的时候在记事本里打字；完成后打 `kemiaotangpu`。
+  3. 点它的 **关闭**，好了再打一次；点 **开启**，再打一次；点 **删除**。
+  4. 换一个几十万词以上的词库导入，中途点 **取消**。
+- **预期**：1 确认框写着文件名、认出的格式和词数。2 进度那一行一步一步走，打字一直不卡；完成后提示导入完成和词数，停下两三秒后候选里有「氪喵糖铺」，不用重启。3 关闭后没有它，开启后又有，删除先问一次，删了就没有。4 取消后列表里没有它，原来的照旧。
+- **Rust**：youmo-desk 的 `manage::tests::a_dictionary_imported_is_typed_turned_off_and_deleted`、`run::tests::keys_are_answered_while_a_dictionary_is_compiled_and_its_words_come_once_nothing_is_typed`、`manage::tests::while_dictionaries_are_compiled_nothing_moves_their_files_and_an_import_may_be_cancelled`；页面 `desktop/settings/test/pages.test.mjs`。
+
+### HK-W115 [P1] Windows：导入坏的词库、导入到一半被结束，原来的词库照用
+- **前提**：HK-W114 的 `dict-words.txt` 已导入；一张改名成 `photo.txt` 的照片，一个截掉一半的 `.scel`，一个几十万词以上的词库。
+- **操作**：
+  1. 在「基础词库」里依次导入照片、半个 `.scel`、和已有的同名的文件。
+  2. 导入大词库，进度走到一半时在任务管理器里结束 `youmo-engine.exe`；打 `kemiaotangpu`，再打开「基础词库」。
+- **预期**：1 都说为什么不能导入，列表和候选不变。2 引擎自己再起来，候选里照样有「氪喵糖铺」；列表里大词库要么没有，要么过一会儿整个可用，没有半个的。
+- **Rust**：youmo-desk 的 `manage::tests::a_file_that_is_no_dictionary_is_refused_and_those_there_stay`、`manage::tests::killed_at_any_moment_of_an_import_the_dictionaries_there_were_are_typed`。
+
+### HK-W116 [P1] Windows：恢复手机备份后，备份里的基础词库能打
+- **前提**：B0-Windows；手机上把 `dict-words.txt` 并入了基础词库，备份的文件拷到这台电脑。
+- **操作**：设置 → 备份与恢复，恢复它；在记事本里打 `kemiaotangpu`；看「用户词库 → 基础词库」；点「撤销上次恢复」，再打一次。
+- **预期**：恢复后不用做别的，过一会儿候选里有「氪喵糖铺」，「基础词库」里列着它；撤销后都没有了。
+- **Rust**：youmo-desk 的 `manage::tests::a_restored_backups_dictionaries_are_compiled_and_typed`。

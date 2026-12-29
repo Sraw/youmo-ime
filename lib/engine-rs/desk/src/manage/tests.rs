@@ -1322,3 +1322,222 @@ fn a_list_that_cannot_be_written_stays_as_it_was() {
     e.ok(json!({"do": "common.put", "new": new("木字旁")}));
     e.close();
 }
+
+impl Engine {
+    // what is owed begun, as the loop does between keys, and every change ended and told
+    fn compiled(&mut self) {
+        let methods = self.home.stored().map(|s| Settings::read(&serde_json::to_vec(&s).unwrap()).unwrap().methods);
+        let methods = methods.unwrap();
+        let Engine { home, desk, manager } = self;
+        let at = Here { home, desk, offset_ms: 0 };
+        let begun = Instant::now();
+        while manager.bases_wait(&methods) {
+            assert!(begun.elapsed() < Duration::from_secs(120));
+            manager.compile_owed(&at, &methods);
+            manager.tell_bases(&at).unwrap();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    // the file at `path` imported as the page does; what came of it
+    fn import_base(&mut self, path: &Path) -> Json {
+        let read = self.ok(json!({"do": "bases.file", "path": path}));
+        self.ok(json!({"do": "bases.import", "token": read["token"]}));
+        self.compiled();
+        self.ok(json!({"do": "bases"}))
+    }
+
+    fn bases(&mut self) -> Json {
+        self.ok(json!({"do": "bases"}))["rows"].clone()
+    }
+}
+
+fn dictionary(root: &Path, name: &str, text: &str) -> PathBuf {
+    let file = root.join(name);
+    fs::write(&file, text).unwrap();
+    file
+}
+
+#[test]
+fn a_dictionary_imported_is_typed_turned_off_and_deleted() {
+    let root = scratch("manage-bases");
+    let mut e = Engine::open(&root);
+    assert_eq!(e.bases(), json!([]));
+    let mine = dictionary(&root, "mine.txt", "好你 ni hao 1\n乲义 ni hao 1\n");
+    let read = e.ok(json!({"do": "bases.file", "path": mine}));
+    assert_eq!(
+        (&read["name"], &read["words"], &read["reading"], &read["weight"]),
+        (&json!("mine"), &json!(2), &json!("spaces"), &json!("no_weight"))
+    );
+    assert!(!typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.ok(json!({"do": "bases.import", "token": read["token"]}));
+    e.compiled();
+    let now = e.ok(json!({"do": "bases"}));
+    assert_eq!(now["rows"], json!([{"name": "mine", "on": true, "words": 2, "missing": null}]));
+    assert_eq!(now["came"], json!({"imported": "mine", "words": 2}));
+    assert_eq!(e.ok(json!({"do": "bases"}))["came"], json!(null), "said once");
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    // told with the user's other words too
+    e.ok(json!({"do": "common.put", "new": {"text": "我们", "pinyin": "wo men", "replacements": "咱们"}}));
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+    let mut e = Engine::open(&root);
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()), "at the next start");
+    e.ok(json!({"do": "bases.turn", "name": "mine", "on": false}));
+    e.compiled();
+    assert_eq!(e.bases()[0]["on"], json!(false));
+    assert!(!typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.ok(json!({"do": "bases.turn", "name": "mine", "on": true}));
+    e.compiled();
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    for name in ["../mine", "", ".mine"] {
+        assert_eq!(e.error(json!({"do": "bases.delete", "name": name})), "gone");
+    }
+    e.ok(json!({"do": "bases.delete", "name": "mine"}));
+    e.compiled();
+    assert_eq!(e.bases(), json!([]));
+    assert!(!typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+}
+
+#[test]
+fn a_file_that_is_no_dictionary_is_refused_and_those_there_stay() {
+    let root = scratch("manage-bases-broken");
+    let mut e = Engine::open(&root);
+    let mine = dictionary(&root, "mine.txt", "好你 ni hao 1\n");
+    e.import_base(&mine);
+    let before = fs::read(root.join("host-data/pinyin/dictionaries/merged.ymd")).unwrap();
+    fs::write(root.join("cut.scel"), b"\x40\x15\x00\x00DCS\x01half").unwrap();
+    fs::write(root.join("photo.txt"), b"\x00\x01binary").unwrap();
+    let cases = [
+        ("photo.txt", "bases.format"),
+        ("cut.scel", "bases.format"),
+        ("mine.txt", "bases.taken"),
+        (".txt", "bases.name"),
+        ("none.txt", "io"),
+    ];
+    for (name, why) in cases {
+        assert_eq!(e.error(json!({"do": "bases.file", "path": root.join(name)})), why, "{name}");
+        assert_eq!(e.error(json!({"do": "bases.import", "token": 0})), "gone");
+    }
+    assert!(!root.join("import/base").exists());
+    assert_eq!(e.bases(), json!([{"name": "mine", "on": true, "words": 1, "missing": null}]));
+    assert_eq!(fs::read(root.join("host-data/pinyin/dictionaries/merged.ymd")).unwrap(), before);
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+}
+
+#[test]
+fn while_dictionaries_are_compiled_nothing_moves_their_files_and_an_import_may_be_cancelled() {
+    let root = scratch("manage-bases-busy");
+    let mut e = Engine::open(&root);
+    e.import_base(&dictionary(&root, "mine.txt", "好你 ni hao 1\n"));
+    let read = e.ok(json!({"do": "bases.file", "path": dictionary(&root, "large.txt", &many(60_000))}));
+    e.ok(json!({"do": "bases.import", "token": read["token"]}));
+    for what in BASES {
+        assert_eq!(e.error(json!({"do": what})), "bases.busy", "{what}");
+    }
+    let now = e.ok(json!({"do": "bases"}));
+    assert!(now["working"].is_object() && now["rows"].is_array(), "{now}");
+    // what was typed before it began is typed on
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.ok(json!({"do": "bases.cancel"}));
+    e.compiled();
+    let now = e.ok(json!({"do": "bases"}));
+    assert_eq!((now["rows"].as_array().unwrap().len(), &now["came"]), (1, &Json::Null), "{now}");
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    assert_eq!(e.error(json!({"do": "bases.cancel"})), "gone");
+    e.close();
+}
+
+// words of two characters, each read "wo men", none of them the pack's
+fn many(words: u32) -> String {
+    let each = |n: u32| char::from_u32(0x4e00 + n).unwrap();
+    (0..words).map(|n| format!("{}{} wo men 1\n", each(n / 200 + 1_000), each(n % 200 + 5_000))).collect()
+}
+
+#[test]
+fn a_restored_backups_dictionaries_are_compiled_and_typed() {
+    let theirs = scratch("manage-bases-theirs");
+    let mut a = Engine::open(&theirs);
+    a.import_base(&dictionary(&theirs, "mine.txt", "好你 ni hao 1\n"));
+    let file = theirs.join("a.youmobackup");
+    a.ok(json!({"do": "backup.export", "path": file}));
+    a.close();
+    let root = scratch("manage-bases-restored");
+    let mut e = Engine::open(&root);
+    e.compiled();
+    let preview = e.ok(json!({"do": "backup.file", "path": file}));
+    e.ok(json!({"do": "backup.restore", "token": preview["token"]}));
+    e.compiled();
+    assert_eq!(e.bases(), json!([{"name": "mine", "on": true, "words": 1, "missing": null}]));
+    assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.ok(json!({"do": "backup.undo"}));
+    e.compiled();
+    assert_eq!(e.bases(), json!([]));
+    assert!(!typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+}
+
+const IMPORTS: &str = "YOUMO_IMPORT_KILLED_AT";
+
+// Run by the test below in a process of its own; on its own there is nothing to do.
+#[test]
+fn imports_until_it_is_killed() {
+    let Some(root) = std::env::var_os(IMPORTS) else { return };
+    let root = Path::new(&root);
+    let mut e = Engine::open(root);
+    e.compiled();
+    let read = e.ok(json!({"do": "bases.file", "path": root.join("large.txt")}));
+    println!("begins");
+    e.ok(json!({"do": "bases.import", "token": read["token"]}));
+    e.compiled();
+    println!("done");
+    std::thread::sleep(Duration::from_secs(60));
+}
+
+#[test]
+fn killed_at_any_moment_of_an_import_the_dictionaries_there_were_are_typed() {
+    let root = scratch("manage-bases-killed");
+    let mut e = Engine::open(&root);
+    e.import_base(&dictionary(&root, "mine.txt", "好你 ni hao 1\n"));
+    e.close();
+    dictionary(&root, "large.txt", &many(20_000));
+    let mut round = Duration::ZERO;
+    let mut seen = [0; 2];
+    for kill in 0..12 {
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "manage::tests::imports_until_it_is_killed", "--nocapture"])
+            .env(IMPORTS, &root)
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+        let mut says = |what| lines.by_ref().map_while(Result::ok).any(|l| l.contains(what));
+        let mut told = says("begins");
+        let begun = Instant::now();
+        if kill == 0 {
+            told &= says("done");
+            round = begun.elapsed();
+        } else {
+            std::thread::sleep(round * (kill - 1) / 11);
+        }
+        child.kill().unwrap();
+        assert!(told, "{kill}: {:?}", child.wait());
+        child.wait().unwrap();
+        let mut e = Engine::open(&root);
+        assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()), "{kill}: before anything is compiled again");
+        e.compiled();
+        let rows = e.bases();
+        let imported = rows.as_array().unwrap().iter().any(|r| r["name"] == "large" && r["words"] == 20_000);
+        assert_eq!(rows.as_array().unwrap().len(), if imported { 2 } else { 1 }, "{kill}: {rows}");
+        seen[usize::from(imported)] += 1;
+        assert!(typed(&mut e, "nihao").contains(&"好你".to_owned()), "{kill}");
+        if imported {
+            e.ok(json!({"do": "bases.delete", "name": "large"}));
+            e.compiled();
+        }
+        e.close();
+    }
+    assert!(seen[0] > 0 && seen[1] > 0, "{seen:?}");
+}

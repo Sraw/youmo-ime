@@ -875,7 +875,10 @@ function itself 7–300 ns.
   state, the settings (`settings`, `settings.set`), words, phrases, quick input, themes, a pack, a word list, a backup. What
   a file holds is answered first with a `token`, and done only when asked again with it. Reading and writing files that take
   long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
-  settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
+  settings after each opening. 基础词库 (`manage/bases.rs`, over `typist`'s `base_dictionaries`): one change at a time, compiled
+  on a thread of its own with the engine typing on what there was; the page asks `bases` for how far it is. What a restore, another
+  pack or an input method put on leaves to compile is begun by the loop itself, and the engine is told once two seconds passed
+  without a key, as it reads the file through then. While it goes on nothing else moves those files (`bases.busy`). With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
   first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
   written over; a button puts it aside. The phone's input methods a computer has not are kept
   beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their

@@ -4,6 +4,7 @@
 
 mod auxiliary;
 mod backup;
+mod bases;
 mod common;
 mod dress;
 mod phrases;
@@ -36,6 +37,23 @@ pub const LEARNING_WAIT: Duration = Duration::from_secs(3);
 const PASSING: &str = "import";
 // beside what is written, as a disk full to the last byte lets nothing be kept
 const ROOM_MARGIN: u64 = 64 << 20;
+
+// what reads, moves or changes the dictionaries' files, or puts another pack in the place of the one they are compiled
+// with: not while they are compiled
+const BASES: [&str; 12] = [
+    "bases.update",
+    "bases.file",
+    "bases.import",
+    "bases.turn",
+    "bases.delete",
+    "pack.use",
+    "open",
+    "backup.export",
+    "backup.restore",
+    "backup.undo",
+    "backup.go_on",
+    "backup.abandon",
+];
 
 /// What the program that has the engine tells of itself.
 #[derive(Clone)]
@@ -141,6 +159,12 @@ enum What {
         name: String,
         words: Option<usize>,
     },
+    /// a dictionary's lines, and how many words
+    Base {
+        file: PathBuf,
+        name: String,
+        words: i32,
+    },
     Theme(Box<youmo_themes::Opened>, PathBuf),
     Backup {
         roots: Box<Roots>,
@@ -153,7 +177,7 @@ impl What {
         match self {
             What::Pack(path, true) => _ = fs::remove_file(path),
             What::Pack(..) | What::Read(..) => {}
-            What::Codes(file, _) | What::Words { file, .. } => _ = fs::remove_file(file),
+            What::Codes(file, _) | What::Words { file, .. } | What::Base { file, .. } => _ = fs::remove_file(file),
             What::Theme(opened, themes) => youmo_themes::give_up(&themes, &opened.dir),
             What::Backup { roots, owner } => youmo_backup::discard(&roots, &owner),
         }
@@ -181,6 +205,9 @@ pub struct Manager {
     rare_step: Option<(String, String)>,
     // the auxiliary table's file as it was counted, and its characters
     aux_count: Arc<Mutex<(Seen, usize)>>,
+    shelf: Arc<Mutex<bases::Shelf>>,
+    // the engine and the input methods what was owed was last looked for
+    compiled_for: Option<(u32, Vec<String>)>,
 }
 
 fn random() -> Token {
@@ -205,6 +232,8 @@ impl Manager {
             opened: 0,
             rare_step: None,
             aux_count: Arc::default(),
+            shelf: Arc::default(),
+            compiled_for: None,
         }
     }
 
@@ -291,6 +320,9 @@ impl Manager {
     /// What `ask` asks. A changed setting is in [Home::settings], for who has the engine to set.
     pub fn hear(&mut self, at: &mut Here, ask: &Json) -> Answered {
         let Some(what) = ask["do"].as_str() else { return Answered::Now(fail("asked").json()) };
+        if self.compiling() && BASES.contains(&what) {
+            return Answered::Now(fail("bases.busy").json());
+        }
         let done = match what {
             // it reads the user's file, and for long
             "pack.file" => return self.pack_file(at, ask),
@@ -301,6 +333,8 @@ impl Manager {
             "common.file" => return self.common_file(ask),
             "aux.file" => return self.aux_file(at, ask),
             "aux" => return self.aux(at),
+            "bases" => return self.bases(at),
+            "bases.file" => return self.bases_file(at, ask),
             "cancel" => {
                 self.let_go();
                 Ok(json!({}))
@@ -337,6 +371,11 @@ impl Manager {
             "common.clear" => self.common_clear(at),
             "common.import" => self.common_import(at, ask),
             "common.export" => self.common_export(at, ask),
+            "bases.update" => self.bases_update(at),
+            "bases.import" => self.bases_import(at, ask),
+            "bases.turn" => self.bases_turn(at, ask),
+            "bases.delete" => self.bases_delete(at, ask),
+            "bases.cancel" => self.bases_cancel(),
             "rare" => self.rare(at),
             "rare.group" => self.rare_group(at, ask),
             "rare.search" => self.rare_search(at, ask),

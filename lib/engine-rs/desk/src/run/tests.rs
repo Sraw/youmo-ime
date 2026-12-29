@@ -283,3 +283,64 @@ fn no_note_has_the_folders_path_which_names_the_user() {
         assert!(!notes.iter().any(|n| n.contains(data.to_str().unwrap())), "{notes:?}");
     }
 }
+
+#[test]
+fn keys_are_answered_while_a_dictionary_is_compiled_and_its_words_come_once_nothing_is_typed() {
+    let data = scratch("engine-bases");
+    std::fs::create_dir_all(data.join("packs")).unwrap();
+    std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let each = |n: u32| char::from_u32(0x4e00 + n).unwrap();
+    let many = (0..100_000).map(|n| format!("{}{} wo men 1\n", each(n / 200 + 1_000), each(n % 200 + 5_000)));
+    let file = data.join("mine.txt");
+    std::fs::write(&file, many.chain(["好你 ni hao 1\n".to_owned()]).collect::<String>()).unwrap();
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        said(answer.recv().unwrap())
+    };
+    let mut seq = 0;
+    let mut say = |request| {
+        let (reply, answer) = channel();
+        seq += 1;
+        let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        answer.recv().unwrap().answer
+    };
+    say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+    say(Request::Focus { context: Some(1), field: Field::default() });
+    // the candidates' texts once "nihao" is typed, then let go of
+    let mut types = || {
+        let mut last = Vec::new();
+        for c in "nihao\u{1b}".chars() {
+            let sym = if c == '\u{1b}' { 0xff1b } else { c as i32 };
+            match say(Request::Key { context: 1, key: Key { sym, ..Key::default() } }) {
+                Answer::Shown(shown) if c == 'o' => last = shown.candidates.into_iter().map(|c| c.text).collect(),
+                Answer::Shown(shown) => assert!(shown.taken),
+                other => panic!("{other:?}"),
+            }
+        }
+        last
+    };
+    types();
+    let read = ask(json!({"do": "bases.file", "path": file}));
+    ask(json!({"do": "bases.import", "token": read["token"]}));
+    let mut while_compiled = 0;
+    while ask(json!({"do": "bases"}))["working"]["step"].is_string() {
+        let typed = types();
+        assert!(!typed.is_empty() && !typed.contains(&"好你".to_owned()), "{typed:?}");
+        while_compiled += 1;
+    }
+    assert!(while_compiled > 1, "it was compiled between two keys");
+    // done, and a page that asks on and on keeps nothing from the engine
+    let until = Instant::now() + Duration::from_secs(60);
+    while ask(json!({"do": "bases"}))["working"].is_object() {
+        assert!(Instant::now() < until);
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    assert!(types().contains(&"好你".to_owned()));
+    drop(to);
+    assert_eq!(serving.join().unwrap(), Ok(()));
+}
