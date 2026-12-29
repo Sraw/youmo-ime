@@ -237,7 +237,7 @@ jobs:
       # its answers held to the golden files of parity/ among them (specs/rust-engine.md)
       - name: Run the Rust engine's tests
         working-directory: lib/engine-rs
-        run: cargo test --locked --all-features
+        run: cargo test --locked --all-features --no-fail-fast
 
   # The drawing engine and the pages made with it (web/theme-maker): one job, as the pages' tests need youmoEngine built
   web:

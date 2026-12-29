@@ -678,10 +678,10 @@ mod import_tests {
         any_zip(&files, deflate, deflate)
     }
 
-    fn take(pack: &[u8], free: u64, own: Option<i32>) -> Result<i32, String> {
+    fn take(name: &str, pack: &[u8], free: u64, own: Option<i32>) -> Result<i32, String> {
         let key = SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes();
         let checker = Checker::new(vec![key], requirements()).unwrap();
-        let dir = scratch("ios-import");
+        let dir = scratch(&format!("ios-import-{name}"));
         let (picked, out) = (dir.join("in.zip"), dir.join("text.youmopack.part"));
         std::fs::write(&picked, pack).unwrap();
         let r = checked(&checker, &picked, &out, free, own, None);
@@ -698,11 +698,11 @@ mod import_tests {
         let own = TEXT_MIN_VERSION + 1;
         let told = Err(format!("App 自带的文字包（v{own}）不比它旧，不用导入"));
         for deflate in [false, true] {
-            assert_eq!(take(&pack(own, deflate), 0, Some(own)), told, "{deflate}");
-            assert_eq!(take(&pack(own - 1, deflate), 0, Some(own)), told, "{deflate}");
-            assert_eq!(take(&pack(own + 1, deflate), 0, Some(own)), Err("空间不够".into()), "{deflate}");
-            assert_eq!(take(&pack(own + 1, deflate), u64::MAX, Some(own)), Ok(own + 1), "{deflate}");
-            assert_eq!(take(&pack(own, deflate), u64::MAX, None), Ok(own), "{deflate}");
+            assert_eq!(take("own", &pack(own, deflate), 0, Some(own)), told, "{deflate}");
+            assert_eq!(take("own", &pack(own - 1, deflate), 0, Some(own)), told, "{deflate}");
+            assert_eq!(take("own", &pack(own + 1, deflate), 0, Some(own)), Err("空间不够".into()), "{deflate}");
+            assert_eq!(take("own", &pack(own + 1, deflate), u64::MAX, Some(own)), Ok(own + 1), "{deflate}");
+            assert_eq!(take("own", &pack(own, deflate), u64::MAX, None), Ok(own), "{deflate}");
         }
     }
 
@@ -713,7 +713,7 @@ mod import_tests {
             // within the last file, the end record's 22 bytes after it
             let cut = &whole[..whole.len() - 22 - 30];
             let told = "包里的文件坏了（engine/pinyin.data），请重新下载";
-            assert_eq!(take(cut, u64::MAX, None), Err(told.into()), "{deflate}");
+            assert_eq!(take("cut", cut, u64::MAX, None), Err(told.into()), "{deflate}");
         }
     }
 }
