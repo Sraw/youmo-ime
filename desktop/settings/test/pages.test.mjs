@@ -14,6 +14,7 @@ import { told as quickCounts } from '../ui/pages/quick.js';
 import { keys, leave } from '../ui/pages/keys.js';
 import { auxTables, schemes } from '../ui/pages/methods.js';
 import { about, box } from '../ui/pages/rare.js';
+import { addTyped } from '../ui/pages/words.js';
 import { t } from '../ui/text.js';
 
 test('what a backup of a later version has besides is told of with no name', () => {
@@ -188,4 +189,39 @@ test('a dictionary read to its end is not shown once 取消 was clicked meanwhil
     assert.deepEqual(await got, stops ? null : { token: 1 });
   }
   assert.deepEqual(asked, ['bases.read', 'bases.read', 'cancel']);
+});
+
+test('the characters a word is asked for of are had at once, and shown once the open dialog is closed', async (at) => {
+  at.mock.timers.enable({ apis: ['setInterval'] });
+  let open = {};
+  const values = [];
+  const part = () => ({
+    setAttribute() {}, append() {}, addEventListener() {}, showModal() {}, focus() {},
+    querySelector() { return this; },
+    set value(v) { values.push(v); },
+  });
+  globalThis.document = { querySelector: () => open, createElement: part, body: part() };
+  const asked = [];
+  // given once, and gone with what is typed in the open dialog
+  let kept = '汪小明';
+  globalThis.window = { __TAURI_INTERNALS__: { invoke: async (_, { request }) => {
+    asked.push(request.do);
+    return { text: kept };
+  } } };
+  at.after(() => delete globalThis.document);
+  const went = [];
+  const app = { go: async (page) => went.push(page), does: (work) => void work() };
+  const settled = () => new Promise(setImmediate);
+  addTyped(app);
+  await settled();
+  assert.deepEqual([asked, went], [['words.typed'], []], 'over a dialog');
+  // asked for again with the dialog open still: the last one is meant
+  kept = '李雷';
+  addTyped(app);
+  kept = '';
+  open = null;
+  at.mock.timers.tick(1000);
+  await settled();
+  assert.deepEqual([asked.length, went], [2, ['words']]);
+  assert.ok(values.includes('李雷'), JSON.stringify(values));
 });

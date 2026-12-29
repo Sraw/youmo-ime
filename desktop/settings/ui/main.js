@@ -139,8 +139,7 @@ async function poll() {
 }
 
 // `add`: a word to add, over the page of the words
-const asked = (page) => (page === 'add' ? addTyped(app) : app.go(page));
-window.addEventListener('page', (e) => afterDialogs(() => asked(e.detail), e.detail === 'add'));
+window.addEventListener('page', (e) => (e.detail === 'add' ? addTyped(app) : afterDialogs(() => app.go(e.detail), false)));
 // out of a page within the page, as its ‹ does: Alt+← as a browser's back, Esc where nothing else takes it
 window.addEventListener('keydown', (e) => {
   const back = (e.altKey && e.key === 'ArrowLeft') || (e.key === 'Escape' && !document.activeElement?.matches('input, textarea, select'));
@@ -159,5 +158,5 @@ setComputer(app.system.platform);
 setLanguage('', app.system.locale);
 current ??= app.system.page in PAGES ? app.system.page : 'home';
 side();
-await (app.system.page === 'add' ? asked('add') : show());
+await (app.system.page === 'add' ? addTyped(app) : show());
 setInterval(poll, POLL_MS);
