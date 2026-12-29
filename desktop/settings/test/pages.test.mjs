@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { afterDialogs } from '../ui/dom.js';
 import { Failed, why, wrongWord } from '../ui/door.js';
-import { about as aboutBase, described, progress } from '../ui/pages/bases.js';
+import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { told } from '../ui/pages/common.js';
@@ -148,4 +148,29 @@ test('every step of an import and every refusal of a file has its words', () => 
   for (const error of names) assert.notEqual(why(new Failed({ error, name: 'a' })), t('learning_try_again'), error);
   const reasons = rust('core/src/user/dictionary_format.rs').match(/fn name\(self\)[\s\S]*?\n    \}/)[0].matchAll(/=> "([A-Z_]+)"/g);
   for (const [, reason] of reasons) assert.match(why(new Failed({ error: 'bases.format', reason })), /^格式不支持：./);
+});
+
+test('a dictionary read to its end is not shown once 取消 was clicked meanwhile', async (at) => {
+  const part = () => ({
+    on: {}, kids: [],
+    setAttribute() {}, remove() {},
+    append(...kids) { this.kids.push(...kids); },
+    addEventListener(name, does) { this.on[name] = does; },
+  });
+  const parts = [];
+  globalThis.document = { createElement: () => parts[parts.push(part()) - 1], body: part() };
+  const asked = [];
+  let read;
+  globalThis.window = { __TAURI_INTERNALS__: { invoke: (_, { request }) => {
+    asked.push(request.do);
+    return request.do === 'bases.read' ? new Promise((go) => { read = go; }) : Promise.resolve({});
+  } } };
+  at.after(() => delete globalThis.document);
+  for (const stops of [false, true]) {
+    const got = reads();
+    if (stops) parts.findLast((p) => p.kids.includes(t('cancel'))).on.click();
+    read({ token: 1 });
+    assert.deepEqual(await got, stops ? null : { token: 1 });
+  }
+  assert.deepEqual(asked, ['bases.read', 'bases.read', 'cancel']);
 });

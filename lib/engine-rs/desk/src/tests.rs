@@ -2395,6 +2395,46 @@ fn the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them(
     assert!(!kept(&mut r), "none meanwhile");
 }
 
+#[test]
+fn the_characters_a_word_is_asked_for_of_wait_for_the_page_alone() {
+    let ask = |name: &str| {
+        let mut r = Room::new(name);
+        r.shown(1, told(1, false, false));
+        let last = r.typed(1, "ni ").commit;
+        r.press(1, 'A' as i32, HARD | KeyStates::SHIFT, false);
+        r.press(1, 'A' as i32, HARD | KeyStates::SHIFT, true);
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        (r, last)
+    };
+    // the page's own field has the focus as it comes to the front, before it asks
+    let (mut r, last) = ask("asked-page");
+    r.shown(1, told(2, false, false));
+    assert_eq!(r.desk.take_to_add(), last);
+    let (mut r, _) = ask("asked-typed-elsewhere");
+    r.shown(1, told(2, false, false));
+    r.tap(2, KeySyms::BACKSPACE);
+    assert_eq!(r.desk.take_to_add(), "", "another field is typed in");
+    let (mut r, _) = ask("asked-put-elsewhere");
+    r.shown(1, told(2, false, false));
+    r.typed(2, "shi ");
+    assert_eq!(r.desk.take_to_add(), "", "a word went into another field");
+    for (secret, private) in [(true, false), (false, true)] {
+        let (mut r, _) = ask(if secret { "asked-secret" } else { "asked-private" });
+        r.shown(1, told(2, secret, private));
+        assert_eq!(r.desk.take_to_add(), "", "{secret} {private}");
+    }
+    let (mut r, _) = ask("asked-gone");
+    r.desk.gone(1);
+    assert_eq!(r.desk.take_to_add(), "", "the program gone");
+    // five minutes of its own, whatever is typed on in the field
+    let (mut r, last) = ask("asked-old");
+    std::thread::sleep(Duration::from_millis(60));
+    r.typed(1, "shi ");
+    let end = Instant::now() + crate::before::JUST_FOR;
+    assert!(r.desk.typed_left(end - Duration::from_millis(30)).is_some(), "what was typed since is kept");
+    assert_eq!(r.desk.take_to_add(), "", "{last} is older");
+}
+
 // `word` picked by its number on the page it is on, as the user finds it
 fn pick_by_number(r: &mut Room, word: &str) -> Shown {
     for _ in 0..40 {

@@ -79,7 +79,7 @@ function follow(app, line, cancel) {
 }
 
 // what the file picked is, or null once 取消 has stopped it
-async function reads() {
+export async function reads() {
   const line = h('span', {}, t('words_reading'));
   let stopped = false;
   const done = async () => {
@@ -95,7 +95,8 @@ async function reads() {
     ask('cancel').catch(() => {});
   };
   try {
-    return await waiting(t('words_reading'), done(), { line, stop });
+    const read = await waiting(t('words_reading'), done(), { line, stop });
+    return stopped ? null : read;
   } catch (e) {
     if (stopped) return null;
     throw e;

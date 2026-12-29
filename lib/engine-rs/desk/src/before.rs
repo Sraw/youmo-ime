@@ -58,19 +58,26 @@ const JUST_MOST: usize = 8;
 /// As long as they are kept, once nothing more is typed.
 pub(crate) const JUST_FOR: Duration = Duration::from_secs(5 * 60);
 
+// what a word was asked for of, for the settings' page till it has it: of `field`, and since then
+struct Asked {
+    text: String,
+    field: Option<(u64, u32)>,
+    since: Instant,
+}
+
 /// The characters just typed in a field, for a word to be made of; in memory alone.
 #[derive(Default)]
 pub(crate) struct Just {
     field: Option<(u64, u32)>,
     text: Vec<char>,
-    // for the settings' page, till it has them
-    asked: String,
     since: Option<Instant>,
+    asked: Option<Asked>,
 }
 
 impl Just {
     /// The engine put `text` in. A mark or a letter as typed begins anew.
     pub(crate) fn put(&mut self, field: Option<(u64, u32)>, text: &str) {
+        self.typed(field);
         if self.field != field {
             self.text.clear();
             self.field = field;
@@ -82,13 +89,21 @@ impl Just {
         self.since = Some(Instant::now());
     }
 
-    /// The program got `key`.
-    pub(crate) fn passed(&mut self, key: &Key) {
+    /// The program got `key`, typed in `field`.
+    pub(crate) fn passed(&mut self, field: Option<(u64, u32)>, key: &Key) {
+        if key.up || crate::is_held(key.sym) {
+            return;
+        }
+        self.typed(field);
         match key.sym {
-            sym if key.up || crate::is_held(sym) => {}
             KeySyms::BACKSPACE if key.states & !KeyStates::SHIFT == 0 => _ = self.text.pop(),
             _ => self.text.clear(),
         }
+    }
+
+    // The page's own field may have the focus before the page asks: what is asked goes once another is typed in.
+    fn typed(&mut self, field: Option<(u64, u32)>) {
+        self.asked.take_if(|a| a.field != field);
     }
 
     /// `text` stands before the cursor, which another may have moved.
@@ -107,9 +122,15 @@ impl Just {
 
     /// The client `id` has no field any more.
     pub(crate) fn gone(&mut self, id: u64) {
+        self.asked.take_if(|a| a.field.is_some_and(|f| f.0 == id));
         if self.field.is_some_and(|f| f.0 == id) {
             self.text.clear();
         }
+    }
+
+    /// A field nothing may be known of is typed in now.
+    pub(crate) fn private(&mut self) {
+        self.asked = None;
     }
 
     /// What goes on is typed elsewhere, or as something else.
@@ -120,18 +141,23 @@ impl Just {
     /// What was typed in `field`, with none held in the one there was last, is what a word is asked for of.
     pub(crate) fn ask(&mut self, field: Option<(u64, u32)>) {
         let here = field.is_none() || field == self.field;
-        self.asked = if here { self.text.iter().collect() } else { String::new() };
-        self.since = Some(Instant::now());
+        let text = if here { self.text.iter().collect() } else { String::new() };
+        self.asked = Some(Asked { text, field: self.field, since: Instant::now() }).filter(|a| !a.text.is_empty());
     }
 
     pub(crate) fn take(&mut self) -> String {
-        std::mem::take(&mut self.asked)
+        self.asked.take().map(|a| a.text).unwrap_or_default()
     }
 
-    /// How long it is kept still; None: there is nothing.
-    pub(crate) fn left(&self, now: Instant) -> Option<Duration> {
-        let since = self.since.filter(|_| !self.text.is_empty() || !self.asked.is_empty())?;
-        Some(JUST_FOR.saturating_sub(now.saturating_duration_since(since)))
+    /// How long the first of the two is kept still, each forgotten here once that is over; None: there is nothing.
+    pub(crate) fn left(&mut self, now: Instant) -> Option<Duration> {
+        let left = |since| JUST_FOR.checked_sub(now.saturating_duration_since(since)).filter(|l| !l.is_zero());
+        let text = self.since.filter(|_| !self.text.is_empty()).and_then(left);
+        if text.is_none() {
+            self.text.clear();
+        }
+        self.asked.take_if(|a| left(a.since).is_none());
+        text.into_iter().chain(self.asked.as_ref().and_then(|a| left(a.since))).min()
     }
 }
 

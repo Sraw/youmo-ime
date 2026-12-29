@@ -391,7 +391,7 @@ impl Desk {
             Request::Seen { key, .. } => {
                 self.note(key);
                 self.stands.passed(key);
-                self.just.passed(key);
+                self.just.passed(self.focus, key);
                 return None;
             }
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
@@ -472,7 +472,7 @@ impl Desk {
         if let Request::Key { key, .. } = &e.request
             && !shown.taken
         {
-            self.just.passed(key);
+            self.just.passed(self.focus, key);
         }
         if self.opens_settings == Some(ADD_WORD) {
             self.just.ask(self.focus);
@@ -672,6 +672,9 @@ impl Desk {
             self.just.entered(field);
             if !self.learns() {
                 self.just.ends();
+            }
+            if self.kind().secret || self.kind().private {
+                self.just.private();
             }
             self.told_field();
             let _ = self.typist.field("", None, false, true, self.learns());
@@ -1126,12 +1129,7 @@ impl Desk {
 
     /// How long what was just typed is kept still, forgotten here once that is over; None: there is nothing.
     pub(crate) fn typed_left(&mut self, now: Instant) -> Option<Duration> {
-        let left = self.just.left(now)?;
-        if left.is_zero() {
-            self.forget_typed();
-            return None;
-        }
-        Some(left)
+        self.just.left(now)
     }
 
     /// The characters just typed as [ADD_WORD]'s page was asked for: once.
