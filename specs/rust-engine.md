@@ -811,7 +811,9 @@ function itself 7–300 ns.
   tests kill a process that types at a dozen moments and hold the learning to what it was.
 - What the desktops share of an engine's process is in `desk` too: `run` its main loop, `talk` one connection from the
   greeting on, over any `wire::link::Pipe`, `system` the one trait (`System`) for what the loop asks its system: the clock,
-  the program in front, a process's program, the colours, the room on a disk, the notes. A system's own engine program
+  the program in front, a process's program, the colours, the room on a disk, the notes. `looks` tells it of the light and
+  the dark look as they change, for a window that is not ours, and `asked` gives it a management request of its own first;
+  under fcitx5 a card is its menu alone (`Desk::menus_alone`). A system's own engine program
   makes the pipes and says who may connect. `wire`'s `long` carries what is longer than a frame.
 - `desk-socket` (`youmo-desk-socket`): macOS and Linux. An engine first shuts the user's folder to others (0700, made or
   found; another user's is refused, written or not), then holds `data.lock` in it, waiting ten seconds for one that is
@@ -834,7 +836,9 @@ function itself 7–300 ns.
   session's D-Bus under a name it takes once its socket is there, so whoever had it started hears of one that ended first.
   `addon` is fcitx5's side, a C++ shell that decides nothing over `addon/door`, a static library around `Link`. fcitx5
   asks once about a key, so there is no `WouldTake`; it says of each field what the program is (`Focus`'s `program`), from
-  the field's own word or the program's name. fcitx5 types for every program: a panic stops at the door and another is
+  the field's own word or the program's name. A card is shown there as a vertical list of candidates, a candidate's menu as fcitx5's own one
+  (`held`, `act`), and the mode's menu under its icon in the tray. `engine/src/theme.rs` turns a `Look` into a theme of
+  fcitx5's, which `fcitx5.rs` puts in place where the user asks for it and takes out again, leaving what was there before. fcitx5 types for every program: a panic stops at the door and another is
   opened, twice; its threads may outlive the addon (it is never unloaded). A word begun while no engine answers is the
   program's to its end. After three engines in a row that did not serve for a minute the door starts no more, and says
   why over a word: an engine that ends puts `Ended`'s name into `ended` beside the sockets, as the bus passes no exit
