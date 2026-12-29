@@ -257,6 +257,8 @@ final class Shell {
         window.show(scene, laid, on: display, over: level)
     }
 
+    func copy(_ text: String) -> Bool { around.copy(text) }
+
     // MARK: the system's menu of the input method
 
     private static let retry = "retry"
@@ -297,6 +299,12 @@ final class Shell {
 
 /// What the shell asks of the machine.
 class Around {
+    /// On the engine's thread.
+    func copy(_ text: String) -> Bool {
+        NSPasteboard.general.clearContents()
+        return NSPasteboard.general.setString(text, forType: .string)
+    }
+
     func now() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
 
     func after(_ seconds: Double, _ work: @escaping () -> Void) {

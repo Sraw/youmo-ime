@@ -7,7 +7,7 @@ use crate::place::Spot;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::channel;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use youmo_board::candidate_window::{Target, window};
 use youmo_desk::system::{Computer, Ended, Front, Setup, System};
 use youmo_desk_socket::dial::Dialler;
@@ -31,6 +31,8 @@ use youmo_wire::message::{Answer, Field, Key, MenuLine, Program, Request, Shown}
 pub trait MacApp: Send + Sync {
     /// Starts the settings program, or brings it to the front. False: it is not there.
     fn open_settings(&self) -> bool;
+    /// Puts `text` on the clipboard. False: it is not there.
+    fn copy(&self, text: String) -> bool;
     /// No engine serves in this process any more; `text` says so to the user. Not to be waited in.
     fn ended(&self, text: String);
     fn note(&self, line: String);
@@ -468,6 +470,7 @@ fn open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<
     let connect = inside::to_engine(to.clone(), numbers.clone());
     let data = PathBuf::from(data);
     let dark = Arc::new(AtomicBool::new(dark));
+    let _ = COPIES.set(host.clone());
     let machine = Machine { host, run: data.join("run"), dark: dark.clone() };
     let sockets = Sockets { run: data.join("run"), typing: false };
     let setup = Setup { computer: Computer::Mac, data, app: PathBuf::from(app), checker: built::checker() };
@@ -653,6 +656,9 @@ fn client() -> u64 {
     RandomState::new().build_hasher().finish()
 }
 
+// the app's, for a row of a card that copies: there is one of it in a process
+static COPIES: OnceLock<Arc<dyn MacApp>> = OnceLock::new();
+
 struct Machine {
     host: Arc<dyn MacApp>,
     run: PathBuf,
@@ -680,6 +686,9 @@ impl System for Machine {
     }
     fn free(&self) -> fn(&std::path::Path) -> Option<u64> {
         free
+    }
+    fn clipboard(&self) -> Option<fn(&str) -> bool> {
+        Some(|text| COPIES.get().is_some_and(|app| app.copy(text.to_owned())))
     }
     fn open_settings(&self, page: &str) -> Result<(), String> {
         // one that runs is brought to the front by the system, which tells it nothing: it looks here

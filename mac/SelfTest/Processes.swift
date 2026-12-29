@@ -7,6 +7,13 @@ final class Machine: Around {
     var quits = 0
     var screens = [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)]
 
+    // the user's own clipboard is left alone
+    private(set) var copied: String?
+    override func copy(_ text: String) -> Bool {
+        copied = text
+        return true
+    }
+
     override func quit() { quits += 1 }
     override func displays() -> [Display] { screens }
     override func holder() -> Holder { held }

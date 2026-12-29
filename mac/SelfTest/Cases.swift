@@ -515,6 +515,13 @@ private let typingCases: [Case] = [
         guard let why = rows.firstIndex(where: { $0.contains("为什么") }) else { return check(false, "no why in \(rows)") }
         c.view.click(.item(at: UInt32(why)))
         check(c.laid.card && c.laid.items.map(\.name) != rows, "why: \(c.laid.name)")
+        guard let copies = c.laid.items.map(\.name).firstIndex(where: { $0.contains("复制给开发者") }) else {
+            return check(false, "no copying in \(c.laid.items.map(\.name))")
+        }
+        c.view.click(.item(at: UInt32(copies)))
+        check(c.around.copied?.contains("你好") == true, "copied: \(c.around.copied ?? "nothing")")
+        c.view.click(.item(at: 0), right: true)
+        check(c.laid.card, "a card again")
         c.view.click(nil, right: true)
         equal([c.window.shown, c.laid.card], [true, false], "the other button shuts it")
         equal(c.put(" "), "你好", "and it goes in")

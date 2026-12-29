@@ -6,6 +6,7 @@ use crate::settings::Settings;
 use serde_json::{Value as Json, json};
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::sync_channel;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use youmo_engine::text::charset::Charset;
@@ -280,6 +281,7 @@ impl Manager {
         let (all, pack) = (at.home.dictionaries(), at.home.opened().map(Path::to_owned));
         let work = Arc::new(ImportWork::default());
         let reading = work.clone();
+        let (opens, opened) = sync_channel::<()>(0);
         let staged = self.stage(move || {
             let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
             let name = dictionary_name(&file).ok_or_else(|| refused(Refusal::Name, &file))?;
@@ -287,13 +289,15 @@ impl Manager {
             if all.has(&name) {
                 return Err(fail("bases.taken"));
             }
+            let mut from = File::open(&path)?;
+            drop(opens);
             let base = pack.as_deref().and_then(|p| Base::of_pack(p).ok());
             // for a word without its pinyin; it learns nothing and keeps nothing
             let mut typist = pack.as_deref().and_then(|p| Typist::open(p, None, 0, Duration::ZERO).ok());
             let read = {
                 let mut reads = typist.as_ref().map(|t| |word: &str| t.pinyin_of(word).ok().flatten());
                 let guess = reads.as_mut().map(|g| g as &mut youmo_typist::base_dictionaries::Guess);
-                prepare_told(&mut File::open(&path)?, &file, &out, base.as_ref(), guess, &work)
+                prepare_told(&mut from, &file, &out, base.as_ref(), guess, &work)
             };
             if let Some(t) = &mut typist {
                 let _ = t.close(0);
@@ -313,7 +317,11 @@ impl Manager {
                 shelf.read = Read::Done(said);
             }
         });
-        Answered::Now(json!({}))
+        // macOS' settings program takes its copy of the file away once it is answered
+        Answered::Later(Box::new(move || {
+            let _ = opened.recv();
+            json!({})
+        }))
     }
 
     /// How far the reading of a file is, or what [Manager::bases_file] found: that once.

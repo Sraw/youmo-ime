@@ -19,7 +19,7 @@ const MAIN: &str = "main";
 // where Tauri serves the page from
 const HOST: &str = "localhost";
 /// Those that can be asked for from outside, the first where none is.
-const PAGES: [&str; 2] = ["home", "quick"];
+const PAGES: [&str; 3] = ["home", "quick", "add"];
 
 struct Run {
     dir: PathBuf,
@@ -265,6 +265,8 @@ mod tests {
         wants("quick");
         assert_eq!(run.first(), "home", "asked again for what else it says");
         assert_eq!(run.next(), Some("quick"));
+        wants("add");
+        assert_eq!(run.next(), Some("add"));
         assert_eq!(Run::new(dir.clone()).first(), "home");
         std::fs::remove_dir_all(dir).unwrap();
     }

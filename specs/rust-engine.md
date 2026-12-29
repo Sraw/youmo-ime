@@ -903,7 +903,7 @@ function itself 7–300 ns.
   processes read it. A file is named only by the program's own side: the page can ask for none.
 - `desktop/settings` on macOS (`mac.rs`, `mac/`): the same pages in a WKWebView. `door` asks the input method over
   `admin.sock`, and starts it with `open -g` where it does not run, or says at once why it cannot be, or that it
-  runs without one; there is no engine in the program. `passed`: a picked file goes through `run/in` and a written one through `run/out`, as macOS lets only the
+  runs without one; there is no engine in the program. `passed`: a picked file goes through `run/in`, gone as soon as the engine has answered (which has a file it reads on open by then), and a written one through `run/out`, as macOS lets only the
   program its user picked it in at it. `kinds`, which files a page can ask for, is Windows' too. The input method's menu
   leaves the page to show in `run/page`, which the program reads as it comes to the front. `mac/tools/build.sh settings`
   makes the app; `examples/ask` is what the self-test asks by.
@@ -990,7 +990,7 @@ function itself 7–300 ns.
   goes into the program's text and whether there is a window. A key the program gets ends what is composed first; an
   engine that answers no more leaves the letters without their spaces, and the rest of that word is the program's. The
   window is `board`'s, measured by the shell (`MacMeasure`). `MacWindow` has with its scene where each item and arrow is and
-  what a screen reader is told; what the mouse did comes back as `MacDid`, by the page it was on. A click begins another word, and is told as a key of no name,
+  what a screen reader is told; what the mouse did comes back as `MacDid`, by the page it was on. A click begins another word, and is told as a key of no name (which also parts two words 加词 would join),
   as is a letter the engine does not get, so that a Shift held with it is no tap. `border`: no panic reaches Swift, where
   its message, which may quote what is typed, would go into the crash report; the letters go in as for an engine lost. At the first letter of a word the text before the cursor is
   asked for and told (`Request::Before`), in no password field, terminal or unknown program; a

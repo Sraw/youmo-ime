@@ -251,6 +251,25 @@ fn a_file_is_passed_on_and_nothing_of_it_stays_on_the_way() {
         Json::Null
     );
     assert_eq!(ask("backup.file", &place.0.join("none"))["error"], "io");
+    // read on after it is answered for
+    let words = place.0.join("水果.txt");
+    fs::write(
+        &words,
+        "ping'guo 苹果\nxiang'jiao 香蕉\nju'zi 橘子\n".repeat(20_000),
+    )
+    .unwrap();
+    for _ in 0..5 {
+        assert_eq!(ask("bases.file", &words), json!({}));
+        let read = loop {
+            let now = door.ask(&json!({"do": "bases.read"}));
+            if now.get("working").is_none() {
+                break now;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        assert_eq!(read["name"], "水果", "{read}");
+    }
+    assert_eq!(ask("bases.file", &place.0.join("none.txt"))["error"], "io");
     // where nothing can be put, what was there stays
     assert_eq!(
         ask("backup.export", &place.0.join("none/two.zip"))["error"],

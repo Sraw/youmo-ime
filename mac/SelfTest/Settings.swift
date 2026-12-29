@@ -51,6 +51,12 @@ final class Asks {
     func ask(_ what: String, _ more: Json = [:]) -> Json { ask(more.merging(["do": what]) { $1 }) }
 }
 
+private func pick(_ title: String) {
+    let menu = YoumoController().menu()!, item = menu.items.first { $0.title == title }
+    check(item != nil, "\(title) in the menu: \(menu.items.map(\.title))")
+    YoumoController().chosen([kIMKCommandMenuItemName: item as Any])
+}
+
 private func fault(_ answer: Json) -> String { answer["error"] as? String ?? "none" }
 
 /// `file` with its last byte but some changed, and with its end cut off.
@@ -243,6 +249,66 @@ let settingsCases: [Case] = [
         YoumoController().chosen([kIMKCommandMenuItemName: item as Any])
         c.wait(1)
         equal(try? String(contentsOf: at, encoding: .utf8), "home", "the page")
+    },
+    Case(name: "add-word") { c in
+        c.up()
+        let asks = Asks(data: c.data.path), at = c.data.appendingPathComponent("run/page")
+        defer { asks.close() }
+        let typed = { asks.ask("words.typed")["text"] as? String }
+        let asked = { () -> String? in
+            c.wait(0.5)
+            defer { try? FileManager.default.removeItem(at: at) }
+            return try? String(contentsOf: at, encoding: .utf8)
+        }
+        let shortcut = { _ = c.hands.tap(0, [.control, .option, .shift]) }
+        _ = c.put("nihao ")
+        pick("加词…")
+        equal(asked(), "add", "the page, from the menu")
+        equal(typed(), "你好", "with what was typed")
+        equal(typed(), "", "once")
+        c.click()
+        _ = c.put("nihao ")
+        let last = c.put("hao ")
+        // the settings are not started twice at once
+        c.wait(2)
+        shortcut()
+        equal(asked(), "add", "the page, by the shortcut")
+        equal(typed(), "你好" + last, "two words typed one after the other")
+        // the field says the same text as before: nothing but the click tells of another place
+        _ = c.put("nihao ")
+        c.click()
+        _ = c.put("hao ")
+        shortcut()
+        c.wait(0.5)
+        equal(typed(), last, "one alone after a click elsewhere")
+        _ = c.put("nihao ")
+        c.click()
+        shortcut()
+        c.wait(0.5)
+        equal(typed(), "", "none right after a click")
+    },
+    Case(name: "habits") { c in
+        c.field.program = "com.apple.Notes"
+        c.up()
+        let first = c.put("yishi "), word = teach(c), habits = "不用我的输入习惯"
+        for _ in 0 ..< 4 { _ = c.put("yishi ") }
+        equal(c.put("yishi "), word, "taught")
+        check(word != first, "\(word), not \(first)")
+        let checked = { YoumoController().menu()!.items.first { $0.title == habits }?.state }
+        equal(checked(), .off, "in the menu")
+        pick(habits)
+        c.wait(1)
+        equal(checked(), .on, "checked")
+        check(c.put("yishi ") != word, "not what was taught")
+        c.wait(4)
+        let kept = c.learned()
+        for _ in 0 ..< 4 { c.hands.type("yishi2") }
+        c.wait(4)
+        check(c.learned() == kept, "and nothing learned")
+        pick(habits)
+        c.wait(1)
+        equal(checked(), .off, "taken up again")
+        equal(c.put("yishi "), word, "with what was taught")
     },
     Case(name: "pages") { c in
         c.up()

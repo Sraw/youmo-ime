@@ -16,6 +16,8 @@ final class Host: MacApp, @unchecked Sendable {
         return true
     }
 
+    func copy(text: String) -> Bool { shell.copy(text) }
+
     func ended(text: String) { shell.ended(text) }
 
     func note(line _: String) {}
