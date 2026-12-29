@@ -39,6 +39,15 @@ static ENGINE: Mutex<Option<String>> = Mutex::new(None);
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 static MADE: AtomicU32 = AtomicU32::new(0);
 
+thread_local! {
+    static OVER: Cell<bool> = const { Cell::new(true) };
+}
+
+// whether the mouse is over the program: no window of a test's is under it
+pub fn over() -> Option<bool> {
+    Some(OVER.get())
+}
+
 pub fn engine() -> Option<String> {
     ENGINE.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
@@ -241,6 +250,13 @@ impl Engine {
             .partition(|r| matches!(r, Request::Seen { key, .. } if key.sym == keys::NAMELESS.sym));
         model.heard = rest;
         clicks.len()
+    }
+
+    // whether what was offered had been given up before the last key was asked about
+    fn gave_up_first(&self) -> bool {
+        let model = self.model();
+        let asked = model.heard.iter().rposition(|r| matches!(r, Request::WouldTake { .. })).unwrap();
+        model.heard[..asked].iter().any(|r| matches!(r, Request::Reset { .. }))
     }
 
     fn resets(&self) -> usize {
@@ -960,9 +976,40 @@ fn a_click_between_two_words_is_told_once_where_no_text_is_read_too() {
         p.engine.model().follows = true;
         p.types("ni ");
         click(2);
-        assert!(!p.press(0x31), "a digit after a click is the program's");
-        assert_eq!((p.engine.told_clicks(), p.engine.resets()), (0, 1), "{raised}");
+        p.press(0x31);
+        assert!(p.engine.gave_up_first() && p.engine.told_clicks() == 0, "{raised}");
     }
+}
+
+#[test]
+fn a_press_on_our_window_or_a_keyboard_on_the_screen_leaves_what_is_offered() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("ni ");
+    pump();
+    let window = p.window().unwrap();
+    let (item, corner) = (window.middle(Target::Item(1)).unwrap(), LPARAM(0));
+    // on no candidate; down on one and up beside it; and the second of a double click
+    for (n, (message, down, up)) in
+        [(WM_LBUTTONDOWN, corner, corner), (WM_LBUTTONDOWN, item, corner), (WM_LBUTTONDBLCLK, item, item)]
+            .into_iter()
+            .enumerate()
+    {
+        click(n as u8 + 1);
+        mouse(&window, message, 0, down);
+        mouse(&window, WM_LBUTTONUP, 0, up);
+        p.engine.model().heard.clear();
+        p.press(0x31);
+        assert!(!p.engine.gave_up_first(), "{n}");
+        p.types("ni ");
+        pump();
+    }
+    OVER.set(false);
+    click(0);
+    p.engine.model().heard.clear();
+    p.press(0x31);
+    OVER.set(true);
+    assert!(!p.engine.gave_up_first());
 }
 
 #[test]

@@ -1,8 +1,8 @@
 //! A text on Windows' clipboard, without the engine's thread held up: the clipboard is any program's to hold.
 
-use std::sync::mpsc::sync_channel;
+use crate::within::{Turn, within};
 use std::time::{Duration, Instant};
-use windows::Win32::Foundation::{GlobalFree, HANDLE, HGLOBAL, HWND};
+use windows::Win32::Foundation::{ERROR_TIMEOUT, GlobalFree, HANDLE, HGLOBAL, HWND};
 use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData};
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::System::Ole::CF_UNICODETEXT;
@@ -20,13 +20,11 @@ const AGAIN: Duration = Duration::from_millis(5);
 pub fn put(text: &str) -> bool {
     let text = wide(&text.replace("\r\n", "\n").replace('\n', "\r\n"));
     let until = Instant::now() + WAITS;
-    let (done, is_done) = sync_channel(1);
     // emptying the clipboard waits for the program that filled it
-    let put = std::thread::Builder::new().spawn(move || done.send(put_by(&text, until).is_ok()));
-    put.is_ok() && is_done.recv_timeout(WAITS + AGAIN).unwrap_or(false)
+    within(WAITS, move |turn| put_by(&text, until, turn).is_ok())
 }
 
-fn put_by(text: &[u16], until: Instant) -> Result<()> {
+fn put_by(text: &[u16], until: Instant, turn: &Turn) -> Result<()> {
     // SAFETY: a window of a class of the system's, of this thread and destroyed on it.
     unsafe {
         // the clipboard takes nothing from an owner that is no window
@@ -45,7 +43,7 @@ fn put_by(text: &[u16], until: Instant) -> Result<()> {
             None,
         )?;
         let done = open(owner, until).and_then(|()| {
-            let done = fill(text);
+            let done = fill(text, turn);
             let _ = CloseClipboard();
             done
         });
@@ -65,7 +63,7 @@ fn open(owner: HWND, until: Instant) -> Result<()> {
 }
 
 // into the clipboard, open
-fn fill(text: &[u16]) -> Result<()> {
+fn fill(text: &[u16], turn: &Turn) -> Result<()> {
     // SAFETY: the memory is as large as the text, and the system's once it has taken it.
     unsafe {
         let memory: HGLOBAL = GlobalAlloc(GMEM_MOVEABLE, size_of_val(text))?;
@@ -77,6 +75,9 @@ fn fill(text: &[u16]) -> Result<()> {
             to.cast::<u16>().copy_from_nonoverlapping(text.as_ptr(), text.len());
             let _ = GlobalUnlock(memory);
             EmptyClipboard()?;
+            if !turn.take() {
+                return Err(ERROR_TIMEOUT.into());
+            }
             SetClipboardData(CF_UNICODETEXT.0.into(), Some(HANDLE(memory.0)))
         };
         put().map(drop).inspect_err(|_| drop(GlobalFree(Some(memory))))

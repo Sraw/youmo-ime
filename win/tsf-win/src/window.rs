@@ -63,6 +63,8 @@ const NOTCH: i32 = 120;
 /// What the user did with it. `page`: the one that was on the screen, [Shown::page].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Did {
+    /// Pressed the left button on it, which may do nothing.
+    Pressed,
     Picked {
         page: u32,
         index: u32,
@@ -555,9 +557,15 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 }
             },
             m if m != 0 && m == posted().press => &|| state.click(l.0 as u32, w.0),
-            WM_LBUTTONDOWN => &|| state.press(Button::Left, l),
+            WM_LBUTTONDOWN => &|| {
+                (state.did)(Did::Pressed);
+                state.press(Button::Left, l);
+            },
             WM_RBUTTONDOWN => &|| state.press(Button::Right, l),
-            WM_LBUTTONDBLCLK => &|| state.press_again(Button::Left, l),
+            WM_LBUTTONDBLCLK => &|| {
+                (state.did)(Did::Pressed);
+                state.press_again(Button::Left, l);
+            },
             WM_LBUTTONUP => &|| state.release(Button::Left, l),
             WM_RBUTTONUP => &|| state.release(Button::Right, l),
             // let go elsewhere

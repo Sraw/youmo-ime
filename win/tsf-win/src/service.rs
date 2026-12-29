@@ -39,9 +39,11 @@ use windows::Win32::UI::TextServices::{
     TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetGUIThreadInfo, IsChild,
+    GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetCursorPos, GetForegroundWindow, GetGUIThreadInfo, IsChild,
+    WindowFromPoint,
 };
 use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
+use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
@@ -60,6 +62,21 @@ const SAME_KEY_MS: i64 = 100;
 fn clicks() -> i16 {
     // SAFETY: a plain call.
     unsafe { GetKeyState(VK_LBUTTON.0.into()) & 1 }
+}
+
+// Whether the mouse is over the window typed in: not over a keyboard on the screen, nor another program.
+fn over_program() -> bool {
+    #[cfg(test)]
+    if let Some(over) = tests::over() {
+        return over;
+    }
+    let mut at = POINT::default();
+    // SAFETY: plain questions, and an out parameter.
+    unsafe {
+        let typed_in = Some(GetFocus()).filter(|w| !w.is_invalid()).unwrap_or_else(|| GetForegroundWindow());
+        let root = |w| GetAncestor(w, GA_ROOT);
+        GetCursorPos(&mut at).is_ok() && root(WindowFromPoint(at)) == root(typed_in)
+    }
 }
 
 // a program that took longer to tell the text before the cursor is not asked again for so long
@@ -113,8 +130,7 @@ pub struct State {
     rests: Cell<i64>,
     // in a word whose letters go to the program, as in 英
     passing: Cell<bool>,
-    // at the last key, or the last thing done with our own window
-    clicks: Cell<i16>,
+    clicks: Clicks,
     // a terminal: what is before the cursor there is not read
     terminal: Cell<bool>,
     shown: RefCell<Shown>,
@@ -190,7 +206,7 @@ impl TextService {
             was_read: Cell::new(false),
             rests: Cell::new(0),
             passing: Cell::new(false),
-            clicks: Cell::new(0),
+            clicks: Clicks::default(),
             terminal: Cell::new(std::env::current_exe().is_ok_and(|e| is_terminal(&e))),
             shown: RefCell::default(),
             window: RefCell::default(),
@@ -643,7 +659,7 @@ impl TextService_Impl {
             self.focus(Some(context), false);
             // before each key that may start a code: a browser has one context for many fields, private windows' among them
             if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing()) {
-                let clicked = self.clicks.replace(clicks()) != clicks();
+                let clicked = self.clicks.moved(clicks(), over_program);
                 if clicked {
                     self.passing.set(false);
                 }
@@ -847,6 +863,9 @@ impl TextService_Impl {
     }
 
     fn did(&self, did: Did) {
+        if matches!(did, Did::Pressed) {
+            return self.clicks.ours(clicks());
+        }
         if matches!(did, Did::Told) {
             // on its way as words came up
             if !tells_alone(&self.shown.borrow()) {
@@ -855,8 +874,6 @@ impl TextService_Impl {
             self.shown.take();
             return self.hide();
         }
-        // on our own window: the cursor stays where it is
-        self.clicks.set(clicks());
         let Some(context) = self.field().map(|f| f.number) else { return };
         if matches!(did, Did::Picked { .. }) {
             engine::may_open();
@@ -874,7 +891,7 @@ impl TextService_Impl {
             }
             Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
             Did::Moved => return self.place_again(),
-            Did::Told => return,
+            Did::Told | Did::Pressed => return,
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.apply(shown);
@@ -1010,7 +1027,7 @@ impl TextService_Impl {
                 return Ok(false);
             }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
-            if keys::may_be_shortcut(&key) {
+            if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
                 engine::may_open();
             }
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
