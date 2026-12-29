@@ -69,7 +69,9 @@ impl KeySyms {
     pub const MINUS: i32 = 0x002d;
     pub const EQUAL: i32 = 0x003d;
     pub const LEFT: i32 = 0xff51;
+    pub const UP: i32 = 0xff52;
     pub const RIGHT: i32 = 0xff53;
+    pub const DOWN: i32 = 0xff54;
     pub const PAGE_UP: i32 = 0xff55;
     pub const PAGE_DOWN: i32 = 0xff56;
     pub const KP_F1: i32 = 0xff91;

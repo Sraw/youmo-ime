@@ -785,7 +785,12 @@ function itself 7–300 ns.
   program with no field held has the marks of that program, a terminal's or not, and not of the field held last. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
-  the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,
+  the system's here; Shift+Space with nothing typed turns full width; Ctrl+Alt+Shift+A,
+  as 加词… in the menu, has the settings opened at `add`, over whose page the characters just typed are put (`before.rs`' `Just`: eight at most, in memory,
+  none where nothing is learned, gone with another field, a cursor put elsewhere, 清空 or five minutes, given to the page once by `words.typed`, kept for it as long, till another field is typed in, or a private one entered: the page's own may have the focus first); and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
+  move the highlight, `;` `'` pick the second and third and `desk_page_keys`' pair turns the page, each only where the session does not
+  read the key as code (`Engines::reads_next`). The highlight is the desk's own, over the engine's page: a mark or a code that puts in the
+  first candidate puts in that one. Each of these, and the host's own Ctrl+.,
   Ctrl+Shift+F and the two Unicode keys, is matched by the key's virtual-key code (`wire`'s `Key::vk`; the US layout's for
   a text service that tells none), not the character, and is the user's to set (`bindings.rs`, the Windows-only setting
   `desk_shortcuts`): the key set for one of the host's is told to it as the key the host knows it by (a French keyboard's
@@ -793,9 +798,10 @@ function itself 7–300 ns.
   its character but is set for none goes to the program, an English word typed going in first. A character typed with
   AltGr is told without Ctrl and Alt and with `Key::alt_gr`, so a shortcut set with AltGr is Ctrl+Alt still. The words that may follow have no numbers, as a digit types itself; English's digit picks only where the text
   service shows the list (`Key::unseen`), else the word goes in as typed and the digit after it. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
-  candidates' place until a row ends it, Esc or any other key; a program copies by itself, so the rows that copy are
-  left out. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
-  one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks; a line of it counts
+  candidates' place until a row ends it, Esc or any other key; what a row did can be taken back from the next card
+  (`Undo`, the last act's), and the row that copies goes by `System::clipboard`, left out where that is None. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
+  one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks,
+  不用我的输入习惯 (the settings page's `learning.use_habits`, which the loop writes), 加词… and 设置…; a line of it counts
   only from the program the user is in. `look.rs` gives the candidate window's colours from the theme the settings name,
   by the same cascade as the phone's bar (`scene`'s `BarLook`): the paper is the ground the bar stands on there, the
   highlighted candidate is filled as in Android's window for a hardware keyboard, and colours that cannot be read on it
@@ -879,7 +885,12 @@ function itself 7–300 ns.
   state, the settings (`settings`, `settings.set`), words, phrases, quick input, themes, a pack, a word list, a backup. What
   a file holds is answered first with a `token`, and done only when asked again with it. Reading and writing files that take
   long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
-  settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
+  settings after each opening. 基础词库 (`manage/bases.rs`, over `typist`'s `base_dictionaries`): one change at a time, compiled
+  on a thread of its own with the engine typing on what there was; the page asks `bases` for how far it is. A file
+  is read on a thread too, `bases.file` answered at once and `bases.read` asked for how far that is and what it found, so that `cancel` is
+  heard meanwhile: the settings program asks one thing at a time. What a restore, another
+  pack or an input method put on leaves to compile is begun by the loop itself, and the engine is told once two seconds passed
+  without a key, as it reads the file through then. While it goes on nothing else moves those files (`bases.busy`). With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
   first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
   written over; a button puts it aside. The phone's input methods a computer has not are kept
   beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their

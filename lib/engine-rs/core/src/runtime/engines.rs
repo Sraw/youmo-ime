@@ -358,6 +358,13 @@ impl<'d> Engines<'d> {
         }
     }
 
+    /// What `c` is to [im]'s session as things are typed: one of its code's keys, and whether what is typed ends with it,
+    /// the first candidate going in ([`Session::ends_input`], [`Session::tops`]).
+    pub fn reads_next(&self, im: &str, c: u16) -> (bool, bool) {
+        let name = self.pair(im).map_or(im, |p| p.session_of(im));
+        self.desk.sessions.get(name).map_or((false, false), |s| (s.reads(c), s.ends_input(c) || s.tops(c)))
+    }
+
     // [im]'s table pair, made at the first of its keys of several letters
     fn paired(&mut self, im: &str, event: i32, arg: i32) {
         if event != event::CHAR || table_keyed(im, arg).is_none() {

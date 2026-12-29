@@ -19,6 +19,7 @@ pub enum Act {
     Chttrans,
     Unicode,
     UnicodeName,
+    AddWord,
 }
 
 /// The modifiers held ([KeyStates]' Ctrl, Shift and Alt) and the key.
@@ -37,7 +38,7 @@ const fn combo(held: i32, vk: u16) -> Combo {
 
 /// Every act, its name in the setting, its default. Ctrl+Shift+/ comments a block out in most code editors and
 /// Ctrl+Shift+; is Excel's time and VS Code's breadcrumbs: next and quick are on ' and \ instead.
-pub const ALL: [(Act, &str, Combo); 8] = [
+pub const ALL: [(Act, &str, Combo); 9] = [
     (Act::Next, "next", combo(CS, 0xde)),
     (Act::Quick, "quick", combo(CS, 0xdc)),
     (Act::Wide, "wide", combo(KeyStates::SHIFT, 0x20)),
@@ -46,6 +47,7 @@ pub const ALL: [(Act, &str, Combo); 8] = [
     (Act::Chttrans, "chttrans", combo(CS, 0x46)),
     (Act::Unicode, "unicode", combo(CS, 0x55)),
     (Act::UnicodeName, "unicode_name", combo(HELD, 0x55)),
+    (Act::AddWord, "add_word", combo(HELD, 0x41)),
 ];
 
 /// The acts the host matches by character, and the key it knows each by.

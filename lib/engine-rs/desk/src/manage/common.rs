@@ -82,7 +82,7 @@ impl Manager {
     }
 
     pub(super) fn common_file(&mut self, ask: &Json) -> Answered {
-        self.picked(ask, Picked::Common, MAX_TEXT)
+        self.picked(ask, Picked::Common, MAX_TEXT, |_| Ok(json!({})))
     }
 
     /// What the file read would do to the list; done with `sure`, and else kept for that.

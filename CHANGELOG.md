@@ -17,6 +17,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Windows 测试版在终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
 - **Windows 测试版在电脑忙时打的词不再容易变成字母**：引擎慢一下时多等一会儿。
 - 导出词库、常用词、备份时，不再碰同一个文件夹里你自己的 `.new`、`.tmp` 文件。
+- 电脑版「中」的菜单里能点 **不用我的输入习惯**：电脑借给别人时不学、也不用你的记录，再点一次恢复。
+- 电脑版的 **自定义短语** 和 **快速输入** 能导入、导出了，文件和手机的通用；快速输入的 `.mb` 文件和 fcitx5 也通用。
+- 电脑版右键点候选做的事（屏蔽、往后排、忘掉、固定首位）能反悔：再右键点任何一个候选，最下面是 **撤销**；「为什么排在这」里多了 **复制给开发者**。
+- 电脑版打字时能直接加词：按 `Ctrl+Alt+Shift+A`（能改），或点「中」的菜单里的 **加词…**，打开时带上刚打的几个字。
+- 电脑版打中文时能用 `↑` `↓` `Tab` 移动候选的高亮，空格选它；`;` `'` 选第二、第三个候选（微软双拼的 `;`、拼音和双拼的 `'` 是编码，不变）；**快捷键** 页的 **翻页键** 可以加上 `[` `]` 或 `,` `.`，默认不加。
+- 电脑版能导入 **基础词库** 了：在设置的 **用户词库 → 基础词库** 里导入大词库（比如专业词库），能关闭、删除；恢复手机的备份后，手机上导入的也能用（[说明](docs/windows.md#设置)）。
 
 ### Smaller changes
 
@@ -25,6 +31,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **The Windows test version keeps a terminal's punctuation setting**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
 - **Words no longer turn into letters so easily on a busy computer** in the Windows test version: an engine held up for a moment is waited for.
 - Exporting words, common words or a backup no longer touches `.new` and `.tmp` files of your own in the same folder.
+- On the desktop version the menu of 「中」 has **不用我的输入习惯**, for a computer lent: nothing is learned and nothing of yours is used until it is picked again.
+- On the desktop version **Custom phrases** and **Quick input** are imported and exported, in the phones' files; quick input's `.mb` is fcitx5's too.
+- On the desktop version what a right click on a candidate did (block, move down, forget, pin) can be taken back: right-click any candidate again, **撤销** is at the bottom; 「为什么排在这」 has **复制给开发者**, which copies the report.
+- On the desktop version a word is added while typing: `Ctrl+Alt+Shift+A` (yours to change) or **加词…** in the menu of 「中」 opens with the characters just typed.
+- On the desktop version `↑`, `↓` and `Tab` move the highlight while Chinese is typed, and Space picks it; `;` and `'` pick the second and third candidates (not `;` in Microsoft Shuangpin nor `'` in Pinyin and Shuangpin, where they are typed); **Keys that turn the page** on the **Shortcuts** page adds `[` `]` or `,` `.`, neither by default.
+- The desktop version imports dictionaries into the **base dictionary**: under **User dictionary → Base dictionary** in its settings, each to be turned off or deleted; those of a phone's backup work once it is restored ([details](docs/windows.md#设置)).
 
 ---
 

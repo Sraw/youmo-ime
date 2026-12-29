@@ -4,7 +4,7 @@ use crate::blank::Blank;
 use crate::home::Home;
 use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
-use crate::settings::Settings;
+use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
 use crate::{Desk, Shortcuts};
 use serde_json::{Value as Json, json};
@@ -205,6 +205,7 @@ impl<'a> Work<'a> {
         self.look = self.home.look(&self.settings, self.dark);
         if let Some(desk) = &mut self.desk {
             desk.set_look(self.look.clone());
+            desk.set_clipboard(self.system.clipboard());
         }
     }
 
@@ -269,14 +270,19 @@ impl<'a> Work<'a> {
         Ok(())
     }
 
-    // Whether something is waited for that comes with no key.
-    fn waits(&self) -> bool {
+    // How long to wait for a key, where something is waited for that comes with none.
+    fn waits(&mut self) -> Option<Duration> {
         let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
-        self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some()
+        let bases = keeps && self.manager.bases_wait(&self.settings.methods);
+        if self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases {
+            return Some(LOOK);
+        }
+        self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()))
     }
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
+        self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()));
         if self.looked.is_some_and(|at| at.elapsed() < LOOK) || !self.rests() {
             return Ok(());
         }
@@ -298,8 +304,18 @@ impl<'a> Work<'a> {
                 Err(e) => note(format!("the pack put in is not taken: {e}")),
             }
         }
+        let here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: self.system.offset_ms() };
+        self.manager.compile_owed(&here, &self.settings.methods);
+        // the next key would wait for it to be read through
+        if quiet >= QUIET {
+            match self.manager.tell_bases(&here) {
+                Ok(true) => here.desk.as_mut().map_or(Ok(()), |d| d.warm(WARM_MOST))?,
+                Ok(false) => {}
+                Err(e) => note(format!("the dictionaries: {e}")),
+            }
+        }
         // one more put in meanwhile is checked first, and is then the one to open
-        if quiet < QUIET || self.checking.is_some() || self.manager.busy() {
+        if quiet < QUIET || self.checking.is_some() || self.manager.busy() || self.manager.compiling() {
             return Ok(());
         }
         let unkept = self.desk.as_ref().is_some_and(|d| !d.typist().keeps());
@@ -321,6 +337,19 @@ impl<'a> Work<'a> {
         self.came(note)?;
         note(format!("opened again in {} ms", start.elapsed().as_millis()));
         Ok(())
+    }
+
+    // 不用我的输入习惯 of the menu, written as the settings page writes it
+    fn keeps_habits(&mut self, note: &mut Note) {
+        let Some(on) = self.desk.as_mut().and_then(Desk::wants_habits) else { return };
+        let ask = json!({"do": "settings.set", "values": {HABITS: on}});
+        let mut here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: self.system.offset_ms() };
+        if let Answered::Now(said) = self.manager.hear(&mut here, &ask)
+            && let Some(error) = said.get("error")
+        {
+            note(format!("a setting was not kept: {error}"));
+        }
+        self.settings(note);
     }
 
     // the settings program, where the user asked for it in a menu or quick input
@@ -374,8 +403,8 @@ fn served(
                 }
                 next => next.ok(),
             }
-        } else if work.waits() {
-            match heard.recv_timeout(LOOK) {
+        } else if let Some(wait) = work.waits() {
+            match heard.recv_timeout(wait) {
                 Err(RecvTimeoutError::Timeout) => {
                     work.look(key.elapsed(), &mut note)?;
                     continue;
@@ -408,6 +437,8 @@ fn served(
                     std::thread::sleep(LAST_ANSWER);
                     break;
                 }
+                // a page that asks again and again leaves no silence to look in
+                work.look(key.elapsed(), &mut note)?;
                 continue;
             }
             Heard::Replaced => {
@@ -465,6 +496,7 @@ fn served(
             }
         }
         work.opens_settings(&mut note);
+        work.keeps_habits(&mut note);
         if let Some(desk) = &mut work.desk {
             if let Err(e) = work.home.keep(desk.typist(), Instant::now()) {
                 note(format!("a setting was not kept: {e}"));

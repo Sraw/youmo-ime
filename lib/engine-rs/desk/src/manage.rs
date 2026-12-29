@@ -4,6 +4,7 @@
 
 mod auxiliary;
 mod backup;
+mod bases;
 mod common;
 mod dress;
 mod phrases;
@@ -36,6 +37,23 @@ pub const LEARNING_WAIT: Duration = Duration::from_secs(3);
 const PASSING: &str = "import";
 // beside what is written, as a disk full to the last byte lets nothing be kept
 const ROOM_MARGIN: u64 = 64 << 20;
+
+// what reads, moves or changes the dictionaries' files, or puts another pack in the place of the one they are compiled
+// with: not while they are compiled
+const BASES: [&str; 12] = [
+    "bases.update",
+    "bases.file",
+    "bases.import",
+    "bases.turn",
+    "bases.delete",
+    "pack.use",
+    "open",
+    "backup.export",
+    "backup.restore",
+    "backup.undo",
+    "backup.go_on",
+    "backup.abandon",
+];
 
 /// What the program that has the engine tells of itself.
 #[derive(Clone)]
@@ -127,6 +145,8 @@ fn answer(done: Done) -> Json {
 #[derive(Clone, Copy, PartialEq)]
 enum Picked {
     Common,
+    Phrases,
+    Quick,
 }
 
 // read and checked, shown to the user, and not done yet
@@ -141,6 +161,12 @@ enum What {
         name: String,
         words: Option<usize>,
     },
+    /// a dictionary's lines, and how many words
+    Base {
+        file: PathBuf,
+        name: String,
+        words: i32,
+    },
     Theme(Box<youmo_themes::Opened>, PathBuf),
     Backup {
         roots: Box<Roots>,
@@ -153,7 +179,7 @@ impl What {
         match self {
             What::Pack(path, true) => _ = fs::remove_file(path),
             What::Pack(..) | What::Read(..) => {}
-            What::Codes(file, _) | What::Words { file, .. } => _ = fs::remove_file(file),
+            What::Codes(file, _) | What::Words { file, .. } | What::Base { file, .. } => _ = fs::remove_file(file),
             What::Theme(opened, themes) => youmo_themes::give_up(&themes, &opened.dir),
             What::Backup { roots, owner } => youmo_backup::discard(&roots, &owner),
         }
@@ -181,6 +207,9 @@ pub struct Manager {
     rare_step: Option<(String, String)>,
     // the auxiliary table's file as it was counted, and its characters
     aux_count: Arc<Mutex<(Seen, usize)>>,
+    shelf: Arc<Mutex<bases::Shelf>>,
+    // the engine and the input methods what was owed was last looked for
+    compiled_for: Option<(u32, Vec<String>)>,
 }
 
 fn random() -> Token {
@@ -205,6 +234,8 @@ impl Manager {
             opened: 0,
             rare_step: None,
             aux_count: Arc::default(),
+            shelf: Arc::default(),
+            compiled_for: None,
         }
     }
 
@@ -291,6 +322,9 @@ impl Manager {
     /// What `ask` asks. A changed setting is in [Home::settings], for who has the engine to set.
     pub fn hear(&mut self, at: &mut Here, ask: &Json) -> Answered {
         let Some(what) = ask["do"].as_str() else { return Answered::Now(fail("asked").json()) };
+        if self.compiling() && BASES.contains(&what) {
+            return Answered::Now(fail("bases.busy").json());
+        }
         let done = match what {
             // it reads the user's file, and for long
             "pack.file" => return self.pack_file(at, ask),
@@ -299,8 +333,12 @@ impl Manager {
             "backup.file" => return self.backup_file(at, ask),
             "backup.export" => return self.export(at, ask),
             "common.file" => return self.common_file(ask),
+            "phrases.file" => return self.phrases_file(at, ask),
+            "quick.file" => return self.quick_file(at, ask),
             "aux.file" => return self.aux_file(at, ask),
             "aux" => return self.aux(at),
+            "bases" => return self.bases(at),
+            "bases.file" => return self.bases_file(at, ask),
             "cancel" => {
                 self.let_go();
                 Ok(json!({}))
@@ -314,6 +352,7 @@ impl Manager {
             "words" => self.words(at, ask),
             "words.counts" => self.word_counts(at),
             "words.remove" => self.words_remove(at, ask),
+            "words.typed" => Ok(json!({"text": at.desk.as_mut().map(|d| d.take_to_add()).unwrap_or_default()})),
             "words.put" => self.words_put(at, ask),
             "words.correct" => self.words_correct(at, ask),
             "words.clear" => self.words_clear(at, ask),
@@ -327,9 +366,13 @@ impl Manager {
             "copies.revert" => self.copies_revert(at),
             "phrases" => self.phrases(at),
             "phrases.put" => self.phrases_put(at, ask),
+            "phrases.import" => self.phrases_import(at, ask),
+            "phrases.export" => self.phrases_export(at, ask),
             "quick" => self.quick(at),
             "quick.put" => self.quick_put(at, ask),
             "quick.table" => self.quick_table(at, ask),
+            "quick.import" => self.quick_import(at, ask),
+            "quick.export" => self.quick_export(at, ask),
             "common" => self.common(at),
             "common.pinyin" => self.common_pinyin(at, ask),
             "common.put" => self.common_put(at, ask),
@@ -337,6 +380,12 @@ impl Manager {
             "common.clear" => self.common_clear(at),
             "common.import" => self.common_import(at, ask),
             "common.export" => self.common_export(at, ask),
+            "bases.read" => self.bases_read(),
+            "bases.update" => self.bases_update(at),
+            "bases.import" => self.bases_import(at, ask),
+            "bases.turn" => self.bases_turn(at, ask),
+            "bases.delete" => self.bases_delete(at, ask),
+            "bases.cancel" => self.bases_cancel(),
             "rare" => self.rare(at),
             "rare.group" => self.rare_group(at, ask),
             "rare.search" => self.rare_search(at, ask),
@@ -360,6 +409,7 @@ impl Manager {
     }
 
     fn let_go(&mut self) {
+        self.stop_reading();
         let what = {
             let mut stage = self.staged();
             stage.number += 1;
@@ -410,8 +460,15 @@ impl Manager {
         stage.what.take().ok_or_else(|| fail("gone"))
     }
 
-    // The file at `ask`'s path read whole, `most` bytes at most, for what goes on with it under its token.
-    fn picked(&mut self, ask: &Json, what: Picked, most: usize) -> Answered {
+    // The file at `ask`'s path read whole, `most` bytes at most, for what goes on with it under its token. `told`: what
+    // is said of it, on the caller's thread too.
+    fn picked(
+        &mut self,
+        ask: &Json,
+        what: Picked,
+        most: usize,
+        told: impl FnOnce(&[u8]) -> Done + Send + 'static,
+    ) -> Answered {
         let path = match text(ask, "path") {
             Ok(p) => PathBuf::from(p),
             Err(f) => return Answered::Now(f.json()),
@@ -423,7 +480,9 @@ impl Manager {
                 return Err(fail("too_large"));
             }
             let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            Ok((What::Read(what, bytes), json!({"name": name})))
+            let mut said = told(&bytes)?;
+            said["name"] = json!(name);
+            Ok((What::Read(what, bytes), said))
         })
     }
 

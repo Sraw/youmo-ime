@@ -362,6 +362,11 @@ impl RustEngine {
         self.call(None, |e, _| e.would_take(im, event, arg))
     }
 
+    /// What [c] is to [im]'s session now ([Engines::reads_next]).
+    pub(crate) fn reads_next(&self, im: &str, c: u16) -> Result<(bool, bool), EngineError> {
+        self.call(None, |e, _| e.reads_next(im, c))
+    }
+
     /// [f] through the door: on the engine's thread, the time set, a panic caught; what the engine told handed to
     /// the listener once the outermost call ends.
     fn call<R>(

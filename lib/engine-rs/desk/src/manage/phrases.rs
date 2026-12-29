@@ -1,10 +1,13 @@
-//! 自定义短语 and 快速输入's own entries.
+//! 自定义短语 and 快速输入's own entries, listed, edited, and in and out of files.
 
-use super::{Done, Fail, Here, Manager, fail, now_ms, text};
-use crate::home::PHRASES;
+use super::{Answered, Done, Fail, Here, Manager, Picked, fail, now_ms, text};
+use crate::home::{PHRASES, put_out};
 use serde_json::{Value as Json, json};
-use youmo_kept::phrases::{self, QuickPhrase};
+use std::path::Path;
+use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase};
+use youmo_typist::phrases::{MAX_PHRASES, import_phrases};
 use youmo_typist::typist::{PhraseLine, is_phrase_key, phrases_of, phrases_text};
+use youmo_typist::word_files::MAX_TEXT;
 
 // as far as one page goes; more are the file's all the same
 const MOST: usize = 2_000;
@@ -36,6 +39,13 @@ fn quick_line(j: &Json) -> Option<QuickPhrase> {
     let content = j["content"].as_str()?.to_owned();
     let variables = j["variables"] == true;
     Some(QuickPhrase { key: part("key"), content, note: part("note"), folder: part("folder"), variables })
+}
+
+fn quick_told(made: &ImportedPhrases) -> Json {
+    json!({
+        "added": made.added, "duplicates": made.duplicates, "too_long": made.too_long, "bad_key": made.bad_key,
+        "keyless": made.keyless, "over": made.over_limit
+    })
 }
 
 impl Manager {
@@ -72,6 +82,34 @@ impl Manager {
         self.phrases(at)
     }
 
+    /// How many of a file's phrases the list has not, for the user to see before they are put after it.
+    pub(super) fn phrases_file(&mut self, at: &Here, ask: &Json) -> Answered {
+        let all = match at.home.text(PHRASES) {
+            Ok(text) => phrases_of(&text),
+            Err(e) => return Answered::Now(Fail::from(e).json()),
+        };
+        self.picked(ask, Picked::Phrases, MAX_TEXT, move |bytes| {
+            let made = import_phrases(&all, bytes)?;
+            Ok(json!({"added": made.added.len(), "over": made.over, "most": MAX_PHRASES}))
+        })
+    }
+
+    pub(super) fn phrases_import(&mut self, at: &mut Here, ask: &Json) -> Done {
+        let bytes = self.take_picked(ask, Picked::Phrases)?;
+        let before = at.home.text(PHRASES)?;
+        let mut all = phrases_of(&before);
+        let made = import_phrases(&all, &bytes)?;
+        let added = made.added.len();
+        all.extend(made.added);
+        at.changed(PHRASES, &before, &phrases_text(&all))?;
+        Ok(json!({"added": added}))
+    }
+
+    pub(super) fn phrases_export(&self, at: &Here, ask: &Json) -> Done {
+        put_out(Path::new(text(ask, "path")?), &phrases_text(&phrases_of(&at.home.text(PHRASES)?)))?;
+        Ok(json!({}))
+    }
+
     pub(super) fn quick(&self, at: &Here) -> Done {
         let list = at.home.phrases().list()?;
         let rows: Vec<Json> = list.entries.iter().take(MOST).map(quick_row).collect();
@@ -105,6 +143,24 @@ impl Manager {
         }
         at.home.phrases().set_built_in(name, ask["on"] == true)?;
         self.told(at)
+    }
+
+    /// As [Manager::phrases_file].
+    pub(super) fn quick_file(&mut self, at: &Here, ask: &Json) -> Answered {
+        let phrases = at.home.phrases().clone();
+        self.picked(ask, Picked::Quick, MAX_TEXT, move |bytes| Ok(quick_told(&phrases.would_import(bytes)?)))
+    }
+
+    pub(super) fn quick_import(&mut self, at: &mut Here, ask: &Json) -> Done {
+        let bytes = self.take_picked(ask, Picked::Quick)?;
+        let made = at.home.phrases().import(&bytes)?;
+        self.told(at)?;
+        Ok(quick_told(&made))
+    }
+
+    pub(super) fn quick_export(&self, at: &Here, ask: &Json) -> Done {
+        put_out(Path::new(text(ask, "path")?), &at.home.phrases().export()?)?;
+        Ok(json!({}))
     }
 
     fn told(&self, at: &mut Here) -> Done {

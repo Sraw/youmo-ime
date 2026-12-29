@@ -2,9 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { wrongWord } from '../ui/door.js';
+import { afterDialogs } from '../ui/dom.js';
+import { Failed, why, wrongWord } from '../ui/door.js';
+import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
+import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { told } from '../ui/pages/common.js';
+import { told as phraseCounts } from '../ui/pages/phrases.js';
+import { told as quickCounts } from '../ui/pages/quick.js';
 import { keys, leave } from '../ui/pages/keys.js';
 import { auxTables, schemes } from '../ui/pages/methods.js';
 import { about, box } from '../ui/pages/rare.js';
@@ -73,4 +78,99 @@ test('an auxiliary table the pack has not is offered only where it is chosen alr
 test('a scheme of the user\'s own is listed while it is typed with', () => {
   assert.equal(schemes('Xiaohe').length, 4);
   assert.deepEqual(schemes('own-3f9a1c07').at(-1), ['own-3f9a1c07', t('shuangpin_schemes')]);
+});
+
+test('a dictionary read is told of as on the phones, and one listed by its state', () => {
+  const read = { name: 'a', rime: false, charset: null, pinyin_first: false, reading: 'spaces', weight: 'count', words: 7, guessed: 0, text_only: 0, unguessed: 0, unread: 0 };
+  assert.equal(described(read), '词库文本 · 拼音用空格分开 · 第三列是词频 · 7 个词');
+  assert.equal(described({ ...read, rime: true, charset: 'GBK', pinyin_first: true, guessed: 2, text_only: 5, unguessed: 3, unread: 4 }),
+    'Rime 词库 · GBK 编码 · 拼音在前 · 拼音用空格分开 · 第三列是词频 · 7 个词 · 其中 2 个词的拼音按词库推出 · 2 个词没有拼音（只能并入用户词库） · 3 个词推不出拼音（并入基础词库时跳过） · 4 行读不懂');
+  for (const more of [{ reading: 'apostrophes' }, { reading: 'run_together' }, { reading: 'no_pinyin' }, { weight: 'probability' }, { weight: 'log' }, { weight: 'no_weight' }]) described({ ...read, ...more });
+  const row = { name: 'a', on: true, words: 7, missing: null };
+  assert.equal(aboutBase(row), '已开启 · 7 个词');
+  assert.equal(aboutBase({ ...row, on: false }), '已关闭');
+  assert.match(aboutBase({ ...row, missing: 'unreadable' }), /文件损坏，并入了 7 个词/);
+  assert.match(aboutBase({ ...row, words: 0, missing: 'unreadable' }), /读不了/);
+  assert.match(aboutBase({ ...row, missing: 'unconverted' }), /磁盘空间/);
+});
+
+test('an import of phrases or quick input says what of the file it takes and what not', () => {
+  assert.equal(phraseCounts({ added: 3, over: 0, most: 5000 }), '导入 3 条短语');
+  assert.equal(phraseCounts({ added: 3, over: 2, most: 5000 }), '导入 3 条短语；另有 2 条没导入：导入最多加到 5000 条');
+  const none = { added: 0, duplicates: 0, too_long: 0, bad_key: 0, keyless: 0, over: 0 };
+  assert.equal(quickCounts(none), '这个文件里没有快速输入：每行是关键词、空格、内容');
+  assert.equal(quickCounts({ ...none, bad_key: 1 }), '导入 0 条，跳过 0 条重复；另跳过 1 条没有关键词或关键词、注释太长的（关键词最多 30 个字符，注释最多 30 个字）');
+  assert.equal(quickCounts({ ...none, added: 4, duplicates: 1, too_long: 2, over: 3, keyless: 1 }),
+    '导入 4 条，跳过 1 条重复、2 条超过 5000 字；另有 3 条没导入：导入最多加到 5000 条；其中 1 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上');
+});
+
+test('a word asked for over a dialog comes once it is closed, and one time', (at) => {
+  at.mock.timers.enable({ apis: ['setInterval'] });
+  let dialog = {};
+  globalThis.document = { querySelector: () => dialog };
+  at.after(() => delete globalThis.document);
+  const went = [];
+  afterDialogs(() => went.push('quick'), false);
+  afterDialogs(() => went.push('add'), true);
+  afterDialogs(() => went.push('add'), true);
+  at.mock.timers.tick(1000);
+  assert.deepEqual(went, []);
+  // the next question of the same work
+  dialog = null;
+  at.mock.timers.tick(200);
+  dialog = {};
+  at.mock.timers.tick(1000);
+  assert.deepEqual(went, []);
+  dialog = null;
+  at.mock.timers.tick(1000);
+  assert.deepEqual(went, ['add']);
+  afterDialogs(() => went.push('now'), true);
+  assert.deepEqual(went, ['add', 'now']);
+});
+
+test('the pairs that turn the page are the setting\'s', () => {
+  const schema = readFileSync(new URL('../../../lib/engine-rs/settings/export/settings/schema.json', import.meta.url), 'utf8');
+  const def = JSON.parse(schema.match(/^\{"key":"desk_page_keys".*\}/m)[0]);
+  assert.deepEqual(Object.keys(PAIRS), def.values ?? def.choices ?? def.names);
+});
+
+test('every step of an import and every refusal of a file has its words', () => {
+  const rust = (path) => readFileSync(new URL(`../../../lib/engine-rs/${path}`, import.meta.url), 'utf8');
+  const steps = rust('typist/src/import_work.rs').match(/pub enum Step \{([\s\S]*?)\n\}/)[1].matchAll(/^    ([A-Z]\w+),$/gm);
+  for (const [, step] of steps) {
+    // of a file not here yet, and of an import before its turn
+    if (!['Reading', 'Importing'].includes(step)) assert.match(progress({ step: step.toLowerCase(), percent: 12 }), / 12%$/, step);
+  }
+  assert.equal(progress({ step: 'compiling', percent: 12 }), '正在整理词条… 12%');
+  assert.equal(progress({ step: null, percent: null }), t('dict_updating'));
+  const names = [...rust('desk/src/manage/bases.rs').matchAll(/"(bases\.[a-z_]+)"/g)].map((m) => m[1]).filter((n) => n !== 'bases.format');
+  assert.ok(names.length > 6);
+  for (const error of names) assert.notEqual(why(new Failed({ error, name: 'a' })), t('learning_try_again'), error);
+  const reasons = rust('core/src/user/dictionary_format.rs').match(/fn name\(self\)[\s\S]*?\n    \}/)[0].matchAll(/=> "([A-Z_]+)"/g);
+  for (const [, reason] of reasons) assert.match(why(new Failed({ error: 'bases.format', reason })), /^格式不支持：./);
+});
+
+test('a dictionary read to its end is not shown once 取消 was clicked meanwhile', async (at) => {
+  const part = () => ({
+    on: {}, kids: [],
+    setAttribute() {}, remove() {},
+    append(...kids) { this.kids.push(...kids); },
+    addEventListener(name, does) { this.on[name] = does; },
+  });
+  const parts = [];
+  globalThis.document = { createElement: () => parts[parts.push(part()) - 1], body: part() };
+  const asked = [];
+  let read;
+  globalThis.window = { __TAURI_INTERNALS__: { invoke: (_, { request }) => {
+    asked.push(request.do);
+    return request.do === 'bases.read' ? new Promise((go) => { read = go; }) : Promise.resolve({});
+  } } };
+  at.after(() => delete globalThis.document);
+  for (const stops of [false, true]) {
+    const got = reads();
+    if (stops) parts.findLast((p) => p.kids.includes(t('cancel'))).on.click();
+    read({ token: 1 });
+    assert.deepEqual(await got, stops ? null : { token: 1 });
+  }
+  assert.deepEqual(asked, ['bases.read', 'bases.read', 'cancel']);
 });

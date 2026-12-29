@@ -608,6 +608,14 @@ impl<'e> HostCore<'e> {
         }) || modules.is_some_and(|m| m.would_take(ic.uid, current_im(&im), key))
     }
 
+    /// The input method whose candidates for what is typed are on show; None with any other list or none.
+    pub fn composing(&self) -> Option<String> {
+        let ic = self.focused_active().and_then(|u| self.contexts.get(u))?;
+        let engine = ic.panel.candidate_list == Some(PanelList::Engine);
+        let list = ic.property_if_made::<EngineCandidateList>().filter(|l| engine && l.pageable() && l.size() > 0);
+        list.map(|_| self.contexts.input_method_of(ic.uid).to_string())
+    }
+
     /// `selectCandidate`: `index` picked if it still shows `text` (empty: not checked).
     pub fn select(&mut self, index: i32, text: &str) -> bool {
         self.event(|h| {

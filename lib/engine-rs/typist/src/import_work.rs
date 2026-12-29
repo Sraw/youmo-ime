@@ -91,6 +91,10 @@ impl ImportWork {
         !at.cancelled && !at.settled
     }
 
+    pub fn step(&self) -> Step {
+        self.at().step
+    }
+
     /// Of the step under way; none where it tells no share.
     pub fn percent(&self) -> Option<u32> {
         self.at().percent
