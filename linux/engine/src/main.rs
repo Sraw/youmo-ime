@@ -1,14 +1,19 @@
 //! The engine's process: one for a user, started by the session's D-Bus as the first shell asks for it, never by hand.
 //! It says nothing of what is typed. Where it cannot run it says why on standard error, which systemd's journal has.
 
+mod fcitx5;
 mod log;
+mod theme;
 
+use fcitx5::Skin;
 use log::Log;
+use serde_json::Value as Json;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::channel;
 use std::time::Duration;
+use youmo_desk::manage::Answered;
 use youmo_desk::system::{Computer, Ended, Front, Setup, System};
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::folder::{self, TYPING};
@@ -18,7 +23,7 @@ use youmo_desk_socket::system::{free, now_ms, offset_ms};
 use youmo_desk_socket::watch::Own;
 use youmo_linux_common::{NAME, data, ended};
 use youmo_pack::built;
-use youmo_wire::message::Program;
+use youmo_wire::message::{Look, Program};
 
 const LOOK: Duration = Duration::from_millis(20);
 
@@ -34,8 +39,9 @@ fn main() {
     let (to, heard) = channel();
     let there = run.clone();
     std::thread::spawn(move || told(&there));
+    let skin = Skin::new(&data);
     let setup = Setup { computer: Computer::Linux, data, app: app(), checker: built::checker() };
-    let system = Linux { log: Log::open(), last: RefCell::default(), run: run.clone() };
+    let system = Linux { log: Log::open(), last: RefCell::default(), run: run.clone(), skin };
     serve::serve(&system, setup, &Sockets { run, typing: true }, own, &Numbers::default(), &to, &heard)
 }
 
@@ -64,6 +70,7 @@ struct Linux {
     // of the notes: the one before the end has what it was
     last: RefCell<String>,
     run: PathBuf,
+    skin: Skin,
 }
 
 impl System for Linux {
@@ -81,9 +88,17 @@ impl System for Linux {
         Ok(Program::Unknown)
     }
 
-    // fcitx5 and IBus draw the candidates by themes of their own, dark and light: the look told with them is not used
+    // fcitx5 and IBus draw the candidates by themes of their own: the look told with them is not used
     fn dark(&self) -> bool {
         false
+    }
+
+    fn looks(&self, at: &dyn Fn(bool) -> Look) {
+        self.skin.looks([false, true].map(at));
+    }
+
+    fn asked(&self, ask: &Json) -> Option<Answered> {
+        self.skin.asked(ask)
     }
 
     fn offset_ms(&self) -> i32 {

@@ -1272,10 +1272,13 @@ dependencies = [
 name = "youmo-engine-linux"
 version = "0.8.1-test.1"
 dependencies = [
+ "serde_json",
  "youmo-desk",
  "youmo-desk-socket",
  "youmo-linux-common",
  "youmo-pack",
+ "youmo-scene",
+ "youmo-themes",
  "youmo-wire",
  "zbus",
 ]
