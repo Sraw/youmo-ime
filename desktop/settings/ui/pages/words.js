@@ -77,11 +77,17 @@ let typed;
 /** 加词… of the menu and its shortcut, once no dialog is open: the characters just typed to begin with. */
 export function addTyped(app) {
   // at once: the engine lets go of them as something is typed in that dialog
-  typed = ask('words.typed');
+  const before = typed;
+  typed = ask('words.typed').then(async ({ text }) => text || before?.catch(() => '') || '');
   typed.catch(() => {});
   return afterDialogs(async () => {
     await app.go('words');
-    await app.does(async () => add('added', (await typed).text));
+    await app.does(async () => {
+      const text = typed;
+      // kept no longer than the dialog needs them
+      typed = undefined;
+      await add('added', await text);
+    });
   }, true);
 }
 
