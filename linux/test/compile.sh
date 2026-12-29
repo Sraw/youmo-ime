@@ -23,7 +23,7 @@ cp "$top/app/src/main/host-assets/pkgdata/unicode/charselectdata" "$top/app/src/
   "$share/share/"
 # what the crates read outside their own folders
 read=(app/packs.properties app/pack-keys app/src/main/host-assets/pkgdata app/src/main/res/raw
-  app/src/main/res/values-zh-rCN/strings.xml lib/ime-core/src/main/resources
+  app/src/main/res/values-zh-rCN/strings.xml
   lib/keyboard-scene/src/commonMain/layouts lib/keyboard-scene/src/commonMain/themes)
 # the times are the files' own, by which cargo knows what is new
 COPYFILE_DISABLE=1 tar --no-xattrs --exclude target --exclude lib/engine-rs/parity --exclude '*.png' \

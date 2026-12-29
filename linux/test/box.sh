@@ -16,7 +16,10 @@ limits=(--cpuset-cpus 6-11 --memory "${MEMORY:-3g}" --memory-swap "${MEMORY:-3g}
 
 room=$(timeout 30 ssh -n "$host" "awk '/MemAvailable/ {print int(\$2 / 1024)}' /proc/meminfo; df -m --output=avail /var/lib/docker | tail -1")
 read -r memory disk <<<"$(echo $room)"
-((memory > 5000 && disk > 60000)) || { echo "no room on $host: $memory MB of memory, $disk MB of disk" >&2; exit 3; }
+# an image takes gigabytes, a run what cargo makes anew
+spare=30000
+[ "$what" = build ] && spare=60000
+((memory > 6000 && disk > spare)) || { echo "no room on $host: $memory MB of memory, $disk MB of disk" >&2; exit 3; }
 busy=$(timeout 30 docker --context "$host" ps -q --filter label=youmo-linux </dev/null)
 [ -z "$busy" ] || { echo "another container of ours is running: $busy" >&2; exit 3; }
 
