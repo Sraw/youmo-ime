@@ -1,12 +1,14 @@
 //! What the engine's process asks of the system it runs on: all that differs between the desktops, answered by each.
 
+use crate::manage::Answered;
+use serde_json::Value as Json;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use youmo_backup::Platform;
 use youmo_pack::shelf::Checker;
 use youmo_settings::schema::{LINUX, MACOS, WINDOWS};
-use youmo_wire::message::Program;
+use youmo_wire::message::{Look, Program};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Computer {
@@ -99,6 +101,10 @@ pub trait System {
     /// Whether the system's own colours for programs are dark; light where it does not say.
     fn dark(&self) -> bool;
 
+    /// The candidate window's look as the settings have it from now on, by whether the system is dark: for a system whose
+    /// own window draws the candidates.
+    fn looks(&self, _at: &dyn Fn(bool) -> Look) {}
+
     /// The time zone's offset now.
     fn offset_ms(&self) -> i32;
 
@@ -107,6 +113,11 @@ pub trait System {
 
     /// Starts the settings program on `page`, or brings the one there to the front.
     fn open_settings(&self, page: &str) -> Result<(), String>;
+
+    /// What the settings program asks of this system alone; None: nothing here does it.
+    fn asked(&self, _ask: &Json) -> Option<Answered> {
+        None
+    }
 
     /// Keeps the folder from those the user does not trust, as far as the system can.
     fn shut(&self, _data: &Path) -> Result<(), String> {

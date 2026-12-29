@@ -101,7 +101,7 @@ impl Desk {
         let there = there.filter(|(i, text)| candidates.get(*i as usize) == Some(text));
         let Some((index, text)) = there else { return Ok(self.now()) };
         let text = &*text;
-        let head = self.typist.card(index, text, true)?;
+        let head = if self.cards { self.typist.card(index, text, true)? } else { None };
         let menu = self.typist.menu(index, text, true, self.learns())?;
         if head.is_some() || !menu.is_empty() {
             self.card = Some(Held::new(index, text, head.as_ref(), menu, self.learns()));

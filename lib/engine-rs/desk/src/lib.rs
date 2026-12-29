@@ -109,6 +109,8 @@ pub struct Desk {
     look: Look,
     // on show in the candidates' place
     card: Option<Held>,
+    // with what the candidate is read as and its characters' cards; else its menu alone
+    cards: bool,
     // a page of the settings asked for
     opens_settings: Option<&'static str>,
     // the learning was not read in full as it opened, and the file set aside
@@ -147,6 +149,7 @@ impl Desk {
             tip: String::new(),
             look: Look::default(),
             card: None,
+            cards: true,
             kept_aside: false,
             opens_settings: None,
             notice: None,
@@ -194,6 +197,11 @@ impl Desk {
     /// The candidate window's from now on.
     pub fn set_look(&mut self, look: Look) {
         self.look = look;
+    }
+
+    /// A card is the candidate's menu alone from now on, where the window that shows it has room for no more.
+    pub fn menus_alone(&mut self) {
+        self.cards = false;
     }
 
     /// Those a desktop may enable.
