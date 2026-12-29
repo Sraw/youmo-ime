@@ -2396,6 +2396,18 @@ fn the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them(
 }
 
 #[test]
+fn a_click_told_of_as_a_key_of_no_name_parts_two_words() {
+    let mut r = Room::new("clicked");
+    r.shown(1, told(1, false, false));
+    r.typed(1, "ni ");
+    let key = Key { sym: 0xff_ffff, ..Key::default() };
+    assert_eq!(r.say(1, Request::Seen { context: 1, key }), None);
+    let last = r.typed(1, "shi ").commit;
+    r.press(1, 'A' as i32, HARD | KeyStates::SHIFT, false);
+    assert_eq!(r.desk.take_to_add(), last);
+}
+
+#[test]
 fn the_characters_a_word_is_asked_for_of_wait_for_the_page_alone() {
     let ask = |name: &str| {
         let mut r = Room::new(name);

@@ -9,6 +9,9 @@ const SUPER: i32 = 1 << 6;
 
 // X11's VoidSymbol: a key that types nothing but still comes between a Shift and its release
 const OTHER: i32 = 0xff_ffff;
+/// What a shell tells of what comes between two words and is no key, as a click is.
+pub const NAMELESS: Key =
+    Key { sym: OTHER, states: 0, up: false, repeat: false, time_ms: 0, vk: 0, unseen: false, alt_gr: false };
 // a character with no key, sent by a program: the program's
 const PACKET: u16 = 0xe7;
 
@@ -42,6 +45,13 @@ pub fn types(sym: i32, states: i32) -> Option<char> {
 
 pub fn is_letter(key: &Key) -> bool {
     types(key.sym, key.states).is_some_and(|c| c.is_ascii_alphabetic())
+}
+
+/// Whether the user may have set one of our shortcuts on it, by what is held with it: one that opens the settings needs
+/// the program's leave first.
+pub fn may_be_shortcut(key: &Key) -> bool {
+    let function = matches!(key.sym, 0xffbe..=0xffd5);
+    !key.up && !key.repeat && acts(key.sym) && (function || key.alt_gr || key.states & (CTRL | ALT) != 0)
 }
 
 /// Whether the key may do something to a program's text: not one that only goes with others, nor one of no name.
@@ -147,6 +157,25 @@ mod tests {
         assert_eq!(read(0x10, false, true, NONE, None), Some((0xffe1, SHIFT)));
         assert_eq!(read(0x11, false, false, Held { ctrl: true, ..shift }, None), Some((0xffe3, SHIFT)));
         assert_eq!(read(0x43, false, false, Held { ctrl: true, ..NONE }, Some('c')), Some((b'c'.into(), CTRL)));
+    }
+
+    #[test]
+    fn a_key_that_may_be_a_shortcut_has_ctrl_or_alt_or_is_an_f_key() {
+        let key = |sym: i32, states: i32| Key { sym, states, ..NAMELESS };
+        let add = key('A' as i32, CTRL | ALT | SHIFT);
+        for (key, may) in [
+            (add, true),
+            (Key { up: true, ..add }, false),
+            (Key { repeat: true, ..add }, false),
+            (Key { alt_gr: true, ..key('a' as i32, 0) }, true),
+            (key(sym_of(0x70, None), 0), true),
+            (key('A' as i32, SHIFT), false),
+            (key(0xff08, 0), false),
+            (key(0xffe3, ALT), false),
+            (Key { states: CTRL, ..NAMELESS }, false),
+        ] {
+            assert_eq!(may_be_shortcut(&key), may, "{key:?}");
+        }
     }
 
     #[test]

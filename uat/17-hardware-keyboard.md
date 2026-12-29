@@ -1053,10 +1053,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   1. 打两个词（不打标点），按 `Ctrl+Alt+Shift+A`；在框里改成想加的词，点 **添加**，回到记事本打它的拼音。
   2. 打一个词，右键「中」点 **加词…**；取消后不打字再点一次。
   3. 打一个词、按 `Backspace`、再打几个字母不选字，按 `Ctrl+Alt+Shift+A`。
-  4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键。
+  4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键；打一个词，点到别处，不打字就按快捷键。在读不到前文的地方（以管理员身份运行的记事本）把点到别处的两样再做一遍。
   5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框。
-- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词。5 都回到最前面；对话框关掉后出「添加词」。
-- **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词，点完没打字的是空的，管理员的记事本里也一样。5 都回到最前面；对话框关掉后出「添加词」。
+- **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`、`tests::a_click_told_of_as_a_key_of_no_name_parts_two_words`；youmo-tip 的 `service::tests::a_click_between_two_words_is_told_once_where_no_text_is_read_too`、`service::tests::a_click_in_the_middle_of_a_code_leaves_it_to_the_program`。
 
 ### HK-W120 [P1] Windows：分两段选出来的词，打过两次第三次直接出来
 - **前提**：B0-Windows；拼音，记事本；一个词库里没有的 2–4 字的词（比如一个人名）。
@@ -1070,8 +1070,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   1. 打 `ni`，右键点一个候选，屏蔽它（要点 **确定屏蔽**）；再右键点另一个候选，点最下面的 **撤销**。
   2. 用固定首位、往后排、`Shift+Delete` 忘掉各做一次，每次再右键点一个候选撤销。
   3. 右键点候选，点 **为什么排在这**，再点 **复制给开发者**，在记事本里粘贴。
-- **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。
-- **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`。
+  4. 让一个程序一直占着剪贴板（测试机上用 PowerShell 打开剪贴板不关），再点一次 **复制给开发者**，接着打字。
+- **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。4 说「没复制成，再试一次」，打字不卡。
+- **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`；youmo-engine-win 的 `clipboard::tests::a_text_is_copied_and_one_that_cannot_be_is_told_of_at_once`。
 
 ### HK-W122 [P1] Windows：自定义短语、快速输入的导入导出
 - **前提**：B0-Windows；手机上 **自定义短语** 和 **快速输入** 各导出一个文件，拷到电脑上；另有一张照片改名成 `photo.txt`。

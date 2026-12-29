@@ -111,8 +111,9 @@ pub struct State {
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
     was_read: Cell<bool>,
     rests: Cell<i64>,
-    // in a word whose letters go to the program, as in 英, and the clicks at its last letter
+    // in a word whose letters go to the program, as in 英
     passing: Cell<bool>,
+    // at the last key, or the last thing done with our own window
     clicks: Cell<i16>,
     // a terminal: what is before the cursor there is not read
     terminal: Cell<bool>,
@@ -325,15 +326,15 @@ impl State {
     }
 
     // Whether the text before the cursor is to be read for `key`: once, as it may begin a word.
-    fn reads_before(&self, key: &Key) -> bool {
+    fn reads_before(&self, key: &Key, ours: bool) -> bool {
         let now = now_ms() as i64;
-        let reads = keys::is_letter(key)
+        let reads = (keys::is_letter(key) || ours && keys::may_be_shortcut(key))
             && !self.terminal.get()
             // what an administrator's program holds is not for the engine, an ordinary one
             && !self.raised.get()
             && now >= HELD.load(Ordering::Relaxed)
             && !self.unheard.get()
-            && !(self.passing.get() && self.clicks.get() == clicks())
+            && !self.passing.get()
             && now >= self.rests.get()
             && !self.was_read.get()
             && self.link.borrow().as_ref().is_some_and(Link::is_up);
@@ -345,7 +346,6 @@ impl State {
 
     fn passes(&self, letter: bool) {
         self.passing.set(letter);
-        self.clicks.set(clicks());
     }
 
     fn finish(&self) {
@@ -636,16 +636,23 @@ impl TextService_Impl {
     }
 
     // The field a key is for, the engine told of it first. None: one whose keys are the program's, and then nothing of
-    // ours stays over it.
-    fn typed_in(&self, context: &ITfContext, key: &Key) -> Option<Field> {
+    // ours stays over it. `ours`: the engine has said that it takes it.
+    fn typed_in(&self, context: &ITfContext, key: &Key, ours: bool) -> Option<Field> {
         let takes = takes_keys(context);
         if takes {
             self.focus(Some(context), false);
             // before each key that may start a code: a browser has one context for many fields, private windows' among them
             if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing()) {
-                let before = self.reads_before(key).then(Told::default);
+                let clicked = self.clicks.replace(clicks()) != clicks();
+                if clicked {
+                    self.passing.set(false);
+                }
+                let before = self.reads_before(key, ours).then(Told::default);
                 if self.read_kind(&field, before.clone()) {
                     self.turned_into(&field);
+                }
+                if clicked && field.ours() {
+                    self.moved(&field);
                 }
                 if let Some((text, took)) = before.and_then(|b| b.take()) {
                     self.stands_before(&field, text, took);
@@ -661,6 +668,16 @@ impl TextService_Impl {
             self.give_up();
         }
         ours
+    }
+
+    // The cursor may be elsewhere after a click, which nothing else tells of where the text is not read: what is typed next
+    // is another word.
+    fn moved(&self, field: &Field) {
+        if self.shown.borrow().candidates.is_empty() {
+            self.tell(Request::Seen { context: field.number, key: keys::NAMELESS });
+        } else {
+            self.give_up();
+        }
     }
 
     // not waited for
@@ -838,6 +855,8 @@ impl TextService_Impl {
             self.shown.take();
             return self.hide();
         }
+        // on our own window: the cursor stays where it is
+        self.clicks.set(clicks());
         let Some(context) = self.field().map(|f| f.number) else { return };
         if matches!(did, Did::Picked { .. }) {
             engine::may_open();
@@ -954,7 +973,7 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
-            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key, false) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
                 _ => {
@@ -986,11 +1005,14 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
-            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key, true) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);
             }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
+            if keys::may_be_shortcut(&key) {
+                engine::may_open();
+            }
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
                 let taken = self.apply(shown) && taken;

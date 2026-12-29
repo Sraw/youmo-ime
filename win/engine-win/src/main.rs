@@ -14,6 +14,8 @@ fn main() {
 }
 
 #[cfg(windows)]
+mod clipboard;
+#[cfg(windows)]
 mod front;
 #[cfg(windows)]
 mod listen;

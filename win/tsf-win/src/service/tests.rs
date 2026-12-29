@@ -233,6 +233,16 @@ impl Engine {
         heard.iter().enumerate().filter_map(told).collect()
     }
 
+    // the keys of no name told of since this was last asked: clicks
+    fn told_clicks(&self) -> usize {
+        let mut model = self.model();
+        let (clicks, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut model.heard)
+            .into_iter()
+            .partition(|r| matches!(r, Request::Seen { key, .. } if key.sym == keys::NAMELESS.sym));
+        model.heard = rest;
+        clicks.len()
+    }
+
     fn resets(&self) -> usize {
         self.model().heard.iter().filter(|r| matches!(r, Request::Reset { .. })).count()
     }
@@ -924,6 +934,46 @@ fn english_that_goes_to_the_program_has_the_text_read_at_a_words_first_letter() 
     assert_eq!(p.engine.told_before(), ["abc defg"]);
     // SAFETY: as above.
     unsafe { SetKeyboardState(&[0; 256]).unwrap() };
+}
+
+// the left button pressed and let go, as this thread's keys have it
+fn click(times: u8) {
+    let mut state = [0; 256];
+    state[usize::from(VK_LBUTTON.0)] = times % 2;
+    // SAFETY: this thread's own state of the keys.
+    unsafe { SetKeyboardState(&state).unwrap() };
+}
+
+#[test]
+fn a_click_between_two_words_is_told_once_where_no_text_is_read_too() {
+    for raised in [false, true] {
+        let p = Program::new();
+        p.service.raised.set(raised);
+        p.types("ni ");
+        p.engine.told_clicks();
+        p.types("hao ");
+        assert_eq!(p.engine.told_clicks(), 0, "nothing was clicked");
+        click(1);
+        p.types("hao ");
+        assert_eq!((p.engine.told_clicks(), p.engine.resets()), (1, 0), "{raised}");
+        // the words offered after one go with the place they were offered at
+        p.engine.model().follows = true;
+        p.types("ni ");
+        click(2);
+        assert!(!p.press(0x31), "a digit after a click is the program's");
+        assert_eq!((p.engine.told_clicks(), p.engine.resets()), (0, 1), "{raised}");
+    }
+}
+
+#[test]
+fn a_click_in_the_middle_of_a_code_leaves_it_to_the_program() {
+    let p = Program::new();
+    p.types("ni");
+    p.engine.told_clicks();
+    click(1);
+    p.types("hao ");
+    assert_eq!((p.engine.told_clicks(), p.engine.resets(), p.field.text().as_str()), (0, 0, "NIHAO"));
+    click(0);
 }
 
 #[test]

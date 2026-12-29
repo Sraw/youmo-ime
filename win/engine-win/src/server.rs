@@ -1,6 +1,6 @@
 //! The engine's process on Windows: its pipes, told of in the registry, and what the engine asks of the system.
 
-use crate::{front, listen, manage};
+use crate::{clipboard, front, listen, manage};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -98,6 +98,10 @@ impl System for Windows {
 
     fn free(&self) -> fn(&Path) -> Option<u64> {
         free
+    }
+
+    fn clipboard(&self) -> Option<fn(&str) -> bool> {
+        Some(clipboard::put)
     }
 
     fn open_settings(&self, page: &str) -> Result<(), String> {
