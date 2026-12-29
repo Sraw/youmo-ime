@@ -1916,7 +1916,8 @@ class Device(Driver):
         return sum(px) / len(px)
 
     def top_activity(self):
-        out = self.sh("dumpsys activity activities | grep -m1 topResumedActivity")
+        # mResumedActivity: Android 10 has no top one
+        out = self.sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
         m = re.search(r"\{[^ ]+ [^ ]+ ([^ ]+)", out)
         return m.group(1) if m else out.strip()
 

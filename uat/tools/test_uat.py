@@ -1617,6 +1617,12 @@ class PushTest(unittest.TestCase):
         self.assertEqual([["push", "/x/a b.txt", "/sdcard/Download/a b.txt"], ["shell", "touch '/sdcard/Download/a b.txt'"],
                           ["push", "/x/c", "/data/local/tmp/c"]], ran)
 
+    def test_the_activity_on_top_is_read_on_android_10_too(self):
+        d = uat.Device(5554)
+        for line in ("    mResumedActivity: ActivityRecord{32136bb u0 com.a/.B t5}", "  topResumedActivity=ActivityRecord{32136bb u0 com.a/.B t5}"):
+            with mock.patch.object(d, "sh", lambda cmd: line if line.split("=")[0].split(":")[0].strip() in cmd else ""):
+                self.assertEqual("com.a/.B", d.top_activity())
+
 
 class LearnMarkTest(unittest.TestCase):
     # committed where nothing is learned
