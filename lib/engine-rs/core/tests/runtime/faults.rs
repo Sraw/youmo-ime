@@ -103,7 +103,7 @@ fn what_is_learned_but_not_kept_is_told_once_whatever_the_cause() {
 }
 
 #[test]
-fn a_record_that_stopped_taking_writes_is_not_saving_till_a_new_start() {
+fn a_record_that_stopped_taking_writes_is_not_saving_till_it_opens_again() {
     let disk = Disk::new();
     let w = World::new().on(disk.files());
     w.run(|e| {
@@ -114,7 +114,10 @@ fn a_record_that_stopped_taking_writes_is_not_saving_till_a_new_start() {
         pick(e);
         assert_eq!(w.told().len(), 2);
         assert!(!saving(e));
-        assert_eq!(disk_says(e), (false, false, false));
+        assert_eq!(disk_says(e), (false, true, false));
+        disk.refusing.opens.store(false, SeqCst);
+        pick(e);
+        assert_eq!(disk_says(e), (true, true, true));
     });
 }
 
@@ -139,8 +142,8 @@ fn a_delete_the_disk_refused_is_taken_back_in_memory() {
 
 // 拟好 shown as 你好 is (as a conversion shows 国 as 國): deleted with it, yet the one pressed is refused
 #[test]
-fn a_refused_delete_takes_its_look_alike_back_unless_something_else_is_unwritten() {
-    for (learned_since, left) in [(false, &["你好", "拟好"][..]), (true, &["你好"])] {
+fn a_refused_delete_takes_its_look_alike_back_whatever_else_is_unwritten() {
+    for learned_since in [false, true] {
         let disk = Disk::new();
         let w = World::new().on(disk.files());
         w.run(|e| {
@@ -166,7 +169,7 @@ fn a_refused_delete_takes_its_look_alike_back_unless_something_else_is_unwritten
             assert!(acts.contains(&u16s("拟好")));
             let mut words = e.words(UserWordKind::Added);
             words.sort();
-            assert_eq!(words, left, "learned since: {learned_since}");
+            assert_eq!(words, ["你好", "拟好"], "learned since: {learned_since}");
             if learned_since {
                 assert_eq!(e.afresh(PINYIN, "ni"), ["你", "拟"]);
                 assert!(e.offered(PINYIN, 1, Offer::Forget), "拟 still learned");
@@ -233,7 +236,7 @@ fn a_clear_the_record_cannot_take_fails_and_leaves_the_backups() {
 }
 
 #[test]
-fn a_full_disk_is_not_saving_until_a_word_is_written_again() {
+fn what_a_full_disk_refused_is_all_saved_once_there_is_room() {
     let disk = Disk::new();
     let w = World::new().on(disk.files());
     w.run(|e| {
@@ -251,7 +254,7 @@ fn a_full_disk_is_not_saving_until_a_word_is_written_again() {
         disk.refusing.full.store(false, SeqCst);
         pick(e);
         assert!(saving(e));
-        assert_eq!(disk_says(e), (true, true, false), "those refused are in memory alone still");
+        assert_eq!(disk_says(e), (true, true, true));
     });
 }
 
@@ -329,6 +332,21 @@ fn a_clear_of_everything_fails_where_learning_waiting_to_be_restored_is_not_dele
         assert!(matches!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Cleared(_)));
         assert!(!disk.dir.join("learn.restore/1").exists());
     });
+}
+
+#[test]
+fn a_clear_of_everything_whose_lists_stay_on_the_disk_is_not_done_till_they_go() {
+    let disk = Disk::new();
+    let w = World::new().on(disk.files());
+    w.run(|e| {
+        assert!(e.add_word("妮浩", "ni hao") && e.block_word("拟", "ni"));
+        let refused = disk.dir.join("words.added.new");
+        std::fs::create_dir_all(refused.join("x")).unwrap();
+        assert_eq!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Failed);
+        std::fs::remove_dir_all(refused).unwrap();
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Cleared(_)));
+    });
+    assert_eq!(w.run(|e| e.words(UserWordKind::Added)), Vec::<String>::new());
 }
 
 // @Uat("PR-76")

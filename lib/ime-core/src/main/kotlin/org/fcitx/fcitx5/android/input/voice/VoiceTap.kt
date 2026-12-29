@@ -37,7 +37,7 @@ class VoiceTap {
     enum class Act {
         NONE,
 
-        /** Tapped: what shows typed now, the recognizer waited for only with what the models' load held up. */
+        /** Tapped: what shows typed now, the recognizer waited for only with what shows nowhere yet as the models loaded or the phone is hot. */
         TYPE_SHOWN,
 
         /** The microphone closed a tail from now; what is left typed once recognized. */

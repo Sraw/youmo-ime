@@ -72,8 +72,6 @@ class KotlinHostSchemeTest {
         home.deleteRecursively()
         EngineNotices.sayer = null
         internal.schemeSettled.setValue(true)
-        internal.schemeRetiredTold.setValue(false)
-        internal.schemeRetiredUnseen.setValue("")
         directBoot(false)
     }
 
@@ -108,8 +106,6 @@ class KotlinHostSchemeTest {
     private data class Read(val scheme: String, val told: List<Told> = emptyList())
 
     private data class Told(val message: String, val steady: Boolean)
-
-    private fun dropped(name: String) = appContext.getString(R.string.shuangpin_scheme_retired, ShuangpinNames.of(appContext, name))
 
     // settled, so a later start is no upgrade
     @Test
@@ -211,95 +207,50 @@ class KotlinHostSchemeTest {
         }
     }
 
-    // a dropped scheme: 小鹤, written so, told once by its old name as news; the next start says nothing
+    // dropped by 0.5, back as the user's own: an upgrade from 0.4 goes on with it, the file's name it goes by unsaid
     @Test
     @Uat("SET-15")
-    fun aDroppedSchemeIsXiaoheAndTheUserIsToldOnce() {
-        val told = internal.schemeRetiredTold
-        try {
-            assertRows(SchemeMigration.RETIRED, { it }) { name ->
-                told.setValue(false)
-                val quoted = if (' ' in name) "\"$name\"" else name
-                assertEquals(Read(EngineSettings.XIAOHE, listOf(Told(dropped(name), steady = false))), schemeRead("ShuangpinProfile=$quoted\n", firstRun = false))
-                assertTrue(told.getValue())
-                // the default is left out of the file; written on the writer's thread, so waited for
-                until("「$name」 written away", { conf() }) { conf()?.contains(name) == false }
-                EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
-                said.clear()
-                restart()
-                idle()
-                assertEquals(emptyList<String>(), said)
-                assertEquals(EngineSettings.XIAOHE, engine.settings.shuangpin)
-            }
-            // told before: 小鹤, not said again
-            told.setValue(true)
-            assertEquals(Read(EngineSettings.XIAOHE), schemeRead("ShuangpinProfile=ABC\n", firstRun = false))
-        } finally {
-            told.setValue(told.defaultValue)
+    fun aSchemeOfZeroFoursIsKept() {
+        for (name in listOf("Ziguang", "GB Standard")) {
+            val quoted = if (' ' in name) "\"$name\"" else name
+            assertEquals(Read(name), schemeRead("ShuangpinProfile=$quoted\n", firstRun = false))
+            restart()
+            assertEquals(name, engine.settings.shuangpin)
         }
     }
 
-    // the process ended before any keyboard showed: told at the next start, then not again
-    @Test
-    fun aDroppedSchemesNoticeNotSeenIsToldAtTheNextStart() {
-        assertEquals(Read(EngineSettings.XIAOHE), schemeRead("ShuangpinProfile=Ziguang\n", firstRun = false, shown = false))
-        assertFalse(internal.schemeRetiredTold.getValue())
-        assertEquals("Ziguang", internal.schemeRetiredUnseen.getValue())
-        fcitx.stop()
-        EngineNotices.forgetToldOnce()
-        said.clear()
-        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
-        start()
-        idle()
-        assertEquals(listOf(dropped("Ziguang")), said)
-        assertTrue(internal.schemeRetiredTold.getValue())
-        assertEquals("", internal.schemeRetiredUnseen.getValue())
-        said.clear()
-        restart()
-        idle()
-        assertEquals(emptyList<String>(), said)
-        assertEquals(EngineSettings.XIAOHE, engine.settings.shuangpin)
-    }
-
-    // a restore over a new install: an old backup with a dropped scheme is 小鹤 and told, one with none 自然码; a newer one with none 小鹤
+    // a restore over a new install: an old backup with a scheme of 0.4's keeps it, one with none is 自然码; a newer one with none 小鹤
     @Test
     @Uat("SET-15")
     fun aZeroFourBackupRestoredHasItsSchemeRead() {
         val prefs = AppPrefs.getInstance()
-        val told = prefs.internal.schemeRetiredTold
         val raw = rawPrefs()
-        try {
-            assertRows(
-                listOf(
-                    Triple("ShuangpinProfile=Ziguang\n", false, EngineSettings.XIAOHE),
-                    Triple("PageSize=9\n", false, EngineSettings.ZIRANMA),
-                    Triple("PageSize=9\n", true, EngineSettings.XIAOHE),
-                ),
-                { "${it.first.trim()} settled ${it.second}" },
-            ) { (conf, settled, scheme) ->
-                // each row from its own install: the restore below writes over the prefs
-                assertEquals(EngineSettings.XIAOHE, schemeRead(null, firstRun = true).scheme)
-                told.setValue(true)
-                fcitx.stop()
-                val settledPref = if (settled) """<boolean name="${prefs.internal.schemeSettled.key}" value="true" />""" else ""
-                val zeroFourPrefs = """<map><boolean name="first_run" value="false" />$settledPref</map>"""
-                val prefsFile = UserDataOrigin.preferencesFile(BuildConfig.APPLICATION_ID)
-                restoredOver(home, backupZip("external/config/${EngineOptions.PATH}" to conf, "shared_prefs/$prefsFile" to zeroFourPrefs))
-                // the restore restarts the app, which reads the backup's settings (JVM prefs are in memory)
-                raw.edit(commit = true) {
-                    remove(told.key)
-                    putBoolean(prefs.internal.firstRun.key, false)
-                    if (settled) putBoolean(prefs.internal.schemeSettled.key, true) else remove(prefs.internal.schemeSettled.key)
-                }
-                val notices = Collections.synchronizedList(ArrayList<String>())
-                EngineNotices.sayer = EngineNotices.Sayer { message, _ -> notices += message; true }
-                start()
-                idle()
-                assertEquals("$conf $settled", scheme, engine.settings.shuangpin)
-                assertEquals("$conf $settled", if ("Ziguang" in conf) listOf(dropped("Ziguang")) else emptyList(), notices.toList())
+        assertRows(
+            listOf(
+                Triple("ShuangpinProfile=Ziguang\n", false, "Ziguang"),
+                Triple("PageSize=9\n", false, EngineSettings.ZIRANMA),
+                Triple("PageSize=9\n", true, EngineSettings.XIAOHE),
+            ),
+            { "${it.first.trim()} settled ${it.second}" },
+        ) { (conf, settled, scheme) ->
+            // each row from its own install: the restore below writes over the prefs
+            assertEquals(EngineSettings.XIAOHE, schemeRead(null, firstRun = true).scheme)
+            fcitx.stop()
+            val settledPref = if (settled) """<boolean name="${prefs.internal.schemeSettled.key}" value="true" />""" else ""
+            val zeroFourPrefs = """<map><boolean name="first_run" value="false" />$settledPref</map>"""
+            val prefsFile = UserDataOrigin.preferencesFile(BuildConfig.APPLICATION_ID)
+            restoredOver(home, backupZip("external/config/${EngineOptions.PATH}" to conf, "shared_prefs/$prefsFile" to zeroFourPrefs))
+            // the restore restarts the app, which reads the backup's settings (JVM prefs are in memory)
+            raw.edit(commit = true) {
+                putBoolean(prefs.internal.firstRun.key, false)
+                if (settled) putBoolean(prefs.internal.schemeSettled.key, true) else remove(prefs.internal.schemeSettled.key)
             }
-        } finally {
-            told.setValue(told.defaultValue)
+            val notices = Collections.synchronizedList(ArrayList<String>())
+            EngineNotices.sayer = EngineNotices.Sayer { message, _ -> notices += message; true }
+            start()
+            idle()
+            assertEquals("$conf $settled", scheme, engine.settings.shuangpin)
+            assertEquals("$conf $settled", emptyList<String>(), notices.toList())
         }
     }
 }

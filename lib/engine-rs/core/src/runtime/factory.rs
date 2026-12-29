@@ -4,7 +4,7 @@
 //! Each input method's session from the settings and the user's habits (`SessionFactory.kt`): the pinyin family
 //! with 笔画查字 over full pinyin and 双拼, English, and the tables and 笔画 over the owner's [Shelf]; glide, 笔画筛选
 //! and handwriting over the keys go round them as Kotlin's `make` puts them. With no shelf, the tables and 笔画 are
-//! asked of [Seams], and an [Unported] session stands in where none answers.
+//! [NoSession]s.
 
 use super::LoadError;
 use super::assets::EngineAssets;
@@ -26,7 +26,7 @@ use crate::handwriting::session::NO_PIECE;
 use crate::handwriting::{HandwritingParts, HandwritingSession, InkOver};
 use crate::lattice::CoarseWords;
 use crate::lattice::UserWords;
-use crate::lattice::{Penalties, WordScorer};
+use crate::lattice::{FUZZY_EVEN, Penalties, WordScorer};
 use crate::learn::Commit;
 use crate::learn::LogHabits;
 use crate::learn::record::{Code, kinds};
@@ -40,19 +40,20 @@ use crate::pinyin::{
 use crate::reading::ReadingTable;
 use crate::reading::WordReading;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers, PinyinParts,
+    Action, BlockScope, Choice, Clock, DirectParts, GlidePath, GlideReading, Keys, NoParts, Offers, PinyinParts,
     PinyinSession, Session, Snapshot, UserSide, Why,
 };
-use crate::stroke::aux_code::{AuxKeys, AuxScheme};
+use crate::stroke::aux_code::{AuxKeys, AuxScheme, AuxTable};
 use crate::stroke::lookup::{self, StrokeLookup};
 use crate::stroke::{
-    AuxSource, FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
-    StrokeStarts,
+    AuxSource, FILTER_LOOK_AHEAD, MergedByStrokes, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts,
+    StrokeSession, StrokeStarts,
 };
 use crate::table::{
-    KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
-    TablePredictor, TableSession, TableUser,
+    Grouping, KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions,
+    TableParts, TablePredictor, TableSession, TableUser,
 };
+use crate::table::{HandedBack, LookUpSession};
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
 use crate::user::{Entry, UserModel, UserScorer, habit_counts, word_lists};
@@ -167,25 +168,6 @@ fn coarse_texts(added: &HashSet<Text>) -> HashSet<Text> {
     [coarse_list(), coarse_alone()].into_iter().flat_map(|l| not_added(l, added)).map(|w| u16s(w)).collect()
 }
 
-/// The tables' and 笔画's sessions for an owner that hands in no [Shelf] (`SessionFactory.table`, `stroke`): each gets
-/// the same parts the Kotlin factory passes; None for an [Unported] one.
-pub trait Seams<'d> {
-    /// A table's session (`table(im, s)`): its dictionary, options from [settings], the shared language.
-    fn table(&self, _im: &str, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-        None
-    }
-
-    /// 笔画's (`stroke(s)`): its index and words, a table's language, learning under the strokes.
-    fn stroke(&self, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-        None
-    }
-}
-
-/// No seam answers: every other input method is [Unported].
-pub struct NoSeams;
-
-impl Seams<'_> for NoSeams {}
-
 /// `coarse.txt`: the words never offered unasked (`CoarseWords.LIST`), its `a b + c d` lines spelt out.
 pub fn coarse_list() -> &'static [String] {
     static LIST: OnceLock<Vec<String>> = OnceLock::new();
@@ -213,66 +195,53 @@ pub fn coarse_alone() -> &'static [String] {
 const ALONE: &str = "= ";
 
 fn coarse_lines() -> impl Iterator<Item = &'static str> {
-    include_str!("../../../../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt")
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    include_str!("coarse.txt").lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#'))
 }
 
 /// `SessionFactory.make`: [im]'s session, 笔画筛选 round it where it filters by strokes and handwriting over its
-/// keys outermost; an [Unported] one where neither this port nor a seam makes it; Err for a file it needs that cannot
+/// keys outermost; a [NoSession] where none can be made; Err for a file it needs that cannot
 /// be read, as Kotlin's throws.
-pub fn make<'d>(
-    im: &str,
-    s: &EngineSettings,
-    parts: &Parts<'d>,
-    seams: &dyn Seams<'d>,
-) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
-    made(im, s, parts, seams, true)
+pub fn make<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
+    made(im, s, parts, true)
 }
 
 /// [make] with a file that cannot be read taken as none, for an owner that did not ask first.
-pub fn make_unchecked<'d>(
-    im: &str,
-    s: &EngineSettings,
-    parts: &Parts<'d>,
-    seams: &dyn Seams<'d>,
-) -> Box<dyn EngineSession + 'd> {
-    made(im, s, parts, seams, false).unwrap_or_else(|_| unreachable!("unchecked"))
+pub fn make_unchecked<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Box<dyn EngineSession + 'd> {
+    made(im, s, parts, false).unwrap_or_else(|_| unreachable!("unchecked"))
 }
 
 fn made<'d>(
     im: &str,
     s: &EngineSettings,
     parts: &Parts<'d>,
-    seams: &dyn Seams<'d>,
     checked: bool,
 ) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
     let made: Option<Box<dyn EngineSession + 'd>> = match im {
-        im::STROKE => stroke(s, parts).or_else(|| seams.stroke(s, parts)),
+        im::STROKE => stroke(s, parts),
         im::ENGLISH => Some(Box::new(english(s, parts))),
-        _ if im::is_table(im) => {
+        _ if im::types_table(im) => {
             let read = table(im, s, parts);
-            let t = if checked { read? } else { read.unwrap_or(None) };
-            t.or_else(|| seams.table(im, s, parts))
+            if checked { read? } else { read.unwrap_or(None) }
         }
         _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
-    let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
-    let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
-        let filter = stroke_filter(made, s, parts, true);
-        Box::new(match aux_source(im, s, parts) {
+    let made = made.unwrap_or_else(|| Box::new(NoSession { im: im.to_string(), learning: true }));
+    let made: Box<dyn EngineSession + 'd> = if im::filters_candidates(im) {
+        let filter = stroke_filter(made, s, parts);
+        // 笔画's strokes are what it types
+        let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
+        Box::new(match aux_table(im, s, parts).filter(|_| s.aux_button && im::takes_aux_code(im, &s.shuangpin)) {
             Some(source) => filter.with_aux(source, aux_keys(im, s), s.aux_mode),
             None => filter,
         })
-    } else if im::filters_candidates(im) {
-        // the bar's filter alone: their keys draw no strokes, and 笔画's strokes are what it types
-        Box::new(stroke_filter(made, s, parts, false).without_key_strokes())
     } else {
         made
     };
     Ok(if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made })
 }
+
+/// The settings of the tables typed in whole sentences, each 86's and 98's: 五笔, and 五笔拼音.
+const IN_SENTENCES: [&str; 2] = ["Wubi", "WubiPinyin"];
 
 /// `tableOptions(method, s)`: as [s] sets them; key labels only where the table has roots.
 pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
@@ -290,7 +259,28 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     if let Some(l) = labels.filter(|_| o.roots.is_some()) {
         o.key_labels = l;
     }
-    o
+    // the two it stands in for keep their values, for when it is off again
+    if t.sentence == Some(true) && IN_SENTENCES.contains(&method.group) { o.in_sentences() } else { o }
+}
+
+/// What placing a table's guesses is told a character is worth (log10), measured with the sentence model.
+const PICKED_CHAR: f32 = 0.4;
+
+/// The keys of table board [board].
+pub fn board_letters(board: im::TableBoard, s: &EngineSettings) -> NineKeyLetters {
+    match board {
+        im::TableBoard::Keys18 => NineKeyLetters::g18().clone(),
+        im::TableBoard::Keys14 => NineKeyLetters::g14().clone(),
+        im::TableBoard::Nine => s.nine_keys.clone(),
+        im::TableBoard::Own => s.own_keyboard().unwrap_or_else(|| NineKeyLetters::g14().clone()),
+    }
+}
+
+/// [o], a table's on 26 keys, on keys of several [letters]. Each has a 拼 key, as 五笔's z may share one with another
+/// letter; 五笔拼音, which reads pinyin as codes, none.
+pub fn on_keys(o: TableOptions, letters: &NineKeyLetters) -> TableOptions {
+    let grouping = Grouping { letters: letters.for_table(), by_place: true, picked_char: Some(PICKED_CHAR) };
+    TableOptions { look_up_key: o.look_up_key || o.pinyin_key.is_some(), grouping: Some(Arc::new(grouping)), ..o }
 }
 
 // `table(im, s)`: the table's session over its shared words, its lookup made on first use, glided as codes; None
@@ -307,18 +297,24 @@ fn table<'d>(
     let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut(), &reading_of)? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
     let mut options = table_options(method, s);
-    let look_up_key = options.look_up_key;
+    let letters = im::table_board(listed).map(|(_, board)| board_letters(board, s));
+    if let Some(l) = &letters {
+        options = on_keys(options, l);
+    }
+    let (look_up_key, sentence) = (options.look_up_key, options.sentence);
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
     // 五笔拼音 mixes pinyin in, no lookup; made on first lookup: most tables never do
-    let look_up: Option<Box<dyn Session + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
+    let look_up: Option<Box<dyn LookUpSession + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
         None
     } else {
-        let p = parts.clone();
-        Some(Box::new(MadeOnUse::new(Box::new(move || Box::new(look_up(&p)) as Box<dyn Session + 'd>))))
+        let (p, letters) = (parts.clone(), letters.clone());
+        let make = move || Box::new(look_up(&p, letters.as_ref())) as Box<dyn LookUpSession + 'd>;
+        Some(Box::new(MadeOnUse::new(Box::new(make))))
     };
     let home = parts.session_user();
-    let language = table_language(im, s, parts, home.clone(), shelf);
+    let mut language = table_language(im, s, parts, home.clone(), shelf);
+    language.coarse = sentence.then(|| parts.coarse());
     let saved = if habits { t.saved.clone() } else { Rc::new(SavedPhrases::new(t.dictionary.clone(), u16s(im), None)) };
     let shared = Shared::new(t.clone(), parts.clone(), !habits);
     shared.prepare();
@@ -336,14 +332,18 @@ fn table<'d>(
         slips: s.typos.then_some(TABLE_SLIPS),
     };
     let session = TableSession::new(t.dictionary.clone(), p);
-    let kind = kinds::table(&u16s(im));
+    let kind = session.kind();
     let mut read_code = table_read(im, s, parts, home.clone(), shelf, t.dictionary.clone(), kind.clone());
     // with 拼 on what is glided is looked up as pinyin, as what is typed is
     let mut read_pinyin = pinyin_read(parts, home, GlideSpelling::full());
     let mode = parts.tables.look_up_mode(im);
     let looks_up = move || look_up_key && mode.get();
     let looked_up = looks_up.clone();
-    let read: Read<'d> = Box::new(move |g, n| if looks_up() { read_pinyin(g, n) } else { read_code(g, n) });
+    let read: Read<'d> = match letters {
+        // no key of several letters is glided over
+        Some(_) => Box::new(|_, _| Vec::new()),
+        None => Box::new(move |g, n| if looks_up() { read_pinyin(g, n) } else { read_code(g, n) }),
+    };
     let (lexicon, learner, assets) = (parts.lexicon.clone(), parts.learner.clone(), parts.assets.clone());
     // a word everywhere, a character under its code, as the table blocks its own
     let block_other: BlockOther<'d> = Box::new(move |r: &GlideReading, act| {
@@ -364,8 +364,9 @@ fn table<'d>(
         }
         Some(BlockScope::UnderCode)
     });
-    // a glide after a typed code picks its first candidate: the next code is the glide's
-    let g = GlideSession::new(session, Action::Pick(0), read).blocked(coarse_held_back(parts)).block_other(block_other);
+    // a glide after a typed code picks its first candidate: the next code is the glide's; in a sentence it is parted
+    let between = if sentence { Action::key(SEPARATOR) } else { Action::Pick(0) };
+    let g = GlideSession::new(session, between, read).blocked(coarse_held_back(parts)).block_other(block_other);
     Ok(Some(Box::new(g)))
 }
 
@@ -504,10 +505,7 @@ fn asides<'d>(s: &EngineSettings, parts: &Parts<'d>, habits: bool) -> (OfWord<'d
         let book: OnceCell<PhraseBook> = OnceCell::new();
         phrases = Box::new(move |w: &str| {
             let book = book.get_or_init(|| lexicon.borrow().phrases(habits));
-            book.built_ins_of(w, || {
-                let [y, mo, d, h, mi, sec] = clock.now.get();
-                Now::new(y, mo, d, h, mi, sec)
-            })
+            book.built_ins_of(w, || clock.calendar()).into_iter().map(|o| clock.fill(o)).collect()
         });
     }
     (emoji, symbols, phrases)
@@ -515,11 +513,17 @@ fn asides<'d>(s: &EngineSettings, parts: &Parts<'d>, habits: bool) -> (OfWord<'d
 
 // a table's lookup: learning as full pinyin does, leaving codes alone; no phrases, emoji or 联想 (the result is to be
 // typed by code); habits off as pinyin's own
-fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
+// typed on the table's own keys, [letters] where of several
+fn look_up<'d>(parts: &Parts<'d>, letters: Option<&NineKeyLetters>) -> Typing<'d> {
     let home = parts.session_user();
     let coarse = parts.coarse();
     let assets = &parts.assets;
-    let mut p = PinyinParts::new(assets.pinyin, assets.index, Keys::Plain(Box::new(PinyinSegmenter::new())));
+    let keys = match letters {
+        None => Keys::Plain(Box::new(PinyinSegmenter::new())),
+        Some(l) => Keys::Keyed(Box::new(T9Segmenter::new(&[], false, l, false))),
+    };
+    let mut p = PinyinParts::new(assets.pinyin, assets.index, keys);
+    p.spell = letters.is_some();
     p.prediction = false;
     p.built_in_phrases = false;
     p.long_phrases = false;
@@ -540,18 +544,18 @@ fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
 /// it shows nothing and keeps its learning.
 pub struct MadeOnUse<'d> {
     make: RefCell<Option<MakeSession<'d>>>,
-    made: RefCell<Option<Box<dyn Session + 'd>>>,
+    made: RefCell<Option<Box<dyn LookUpSession + 'd>>>,
     learning: bool,
 }
 
-type MakeSession<'d> = Box<dyn FnOnce() -> Box<dyn Session + 'd> + 'd>;
+type MakeSession<'d> = Box<dyn FnOnce() -> Box<dyn LookUpSession + 'd> + 'd>;
 
 impl<'d> MadeOnUse<'d> {
     pub fn new(make: MakeSession<'d>) -> Self {
         MadeOnUse { make: RefCell::new(Some(make)), made: RefCell::new(None), learning: true }
     }
 
-    fn session(&self) -> std::cell::RefMut<'_, Box<dyn Session + 'd>> {
+    fn session(&self) -> std::cell::RefMut<'_, Box<dyn LookUpSession + 'd>> {
         if self.made.borrow().is_none() {
             let make = self.make.borrow_mut().take().expect("made once");
             let mut s = make();
@@ -561,7 +565,7 @@ impl<'d> MadeOnUse<'d> {
         std::cell::RefMut::map(self.made.borrow_mut(), |m| m.as_mut().expect("made above"))
     }
 
-    fn made(&mut self) -> Option<&mut Box<dyn Session + 'd>> {
+    fn made(&mut self) -> Option<&mut Box<dyn LookUpSession + 'd>> {
         self.made.get_mut().as_mut()
     }
 }
@@ -585,6 +589,10 @@ impl Session for MadeOnUse<'_> {
 
     fn tops(&self, c: u16) -> bool {
         self.session().tops(c)
+    }
+
+    fn has_room(&self, keys: usize) -> bool {
+        self.made.borrow().as_ref().is_none_or(|m| m.has_room(keys))
     }
 
     fn learning(&self) -> bool {
@@ -614,6 +622,10 @@ impl Session for MadeOnUse<'_> {
         self.made().and_then(|m| m.looked_up(index))
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.made().and_then(|m| m.template(index))
+    }
+
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         self.made().and_then(|m| m.reading_of(index))
     }
@@ -631,6 +643,16 @@ impl Session for MadeOnUse<'_> {
     fn typed(&mut self, text: &[u16]) {
         if let Some(m) = self.made() {
             m.typed(text);
+        }
+    }
+
+    fn before_cursor(&self) -> Text {
+        self.made.borrow().as_ref().map(|m| m.before_cursor()).unwrap_or_default()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        if let Some(m) = self.made() {
+            m.rank_after(before);
         }
     }
 
@@ -653,7 +675,9 @@ impl Session for MadeOnUse<'_> {
     fn piece_held(&self) -> Option<usize> {
         self.made.borrow().as_ref().and_then(|m| m.piece_held())
     }
+}
 
+impl LookUpSession for MadeOnUse<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.session().hand_back()
     }
@@ -707,7 +731,21 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         phrases,
     };
     drop(learner);
-    let session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    let mut session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    if let Some(strokes) = shelf.strokes() {
+        let p = parts.clone();
+        let merged: MergedByStrokes = Box::new(move |file| {
+            let lexicon = p.lexicon.borrow();
+            let (bytes, on_error) = (lexicon.merged_bytes(file), lexicon.on_error());
+            p.tables.merged_by_strokes(strokes, file, bytes, lexicon.indexes()?, &|e| on_error(e))
+        });
+        // asked for now, not at the first 分词
+        if let Some(file) = home.borrow().as_ref().and_then(|side| side.model.merged()) {
+            parts.tables.retry_by_strokes();
+            merged(file);
+        }
+        session = session.with_merged(merged);
+    }
     Some(Box::new(Lent::new(session, home)))
 }
 
@@ -716,20 +754,19 @@ pub(super) fn pinyin_of(assets: &EngineAssets<'_>, text: &[u16]) -> Option<Text>
     super::queries::pinyins_of(assets, &[text.to_vec()], false).remove(text).flatten()
 }
 
-// 辅助码's table as each input starts, where [im]'s keys type it and a scheme is chosen
-fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<AuxSource<'d>> {
-    if !im::takes_aux_code(im, &s.shuangpin) {
-        return None;
-    }
+// 辅助码's table as each input starts, where a scheme is chosen and [im]'s keys type it
+fn aux_table<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<AuxSource<'d>> {
     let assets = parts.assets.clone();
+    // 乱序17's keys type initials only
+    let luan17 = aux_keys(im, s) == AuxKeys::Luan17;
+    let typed = move |t: &Rc<AuxTable>| !luan17 || t.by_initials();
     match s.aux_code {
         AuxScheme::Off => None,
-        AuxScheme::Ziranma => Some(Box::new(move || assets.aux_code())),
         AuxScheme::Imported => {
             let files = parts.learner.borrow().files().cloned()?;
-            let luan17 = aux_keys(im, s) == AuxKeys::Luan17;
-            Some(Box::new(move || assets.imported_aux_code(&*files).filter(|t| !luan17 || t.by_initials())))
+            Some(Box::new(move || assets.imported_aux_code(&*files).filter(&typed)))
         }
+        built_in => Some(Box::new(move || assets.aux_code(built_in).filter(&typed))),
     }
 }
 
@@ -742,19 +779,32 @@ fn aux_keys(im: &str, s: &EngineSettings) -> AuxKeys {
     }
 }
 
+// [aux_keys] for 辅助码直接接着打, which reads the codes grouped keys send
+fn direct_keys(im: &str, s: &EngineSettings) -> AuxKeys {
+    match im {
+        im::PINYIN_KEYS18 | im::SHUANGPIN_KEYS18 => AuxKeys::Nine(NineKeyLetters::g18().clone()),
+        im::PINYIN_KEYS | im::SHUANGPIN_KEYS14 => AuxKeys::Nine(NineKeyLetters::g14().clone()),
+        im::PINYIN_KEYS_OWN | im::SHUANGPIN_KEYS_OWN => {
+            AuxKeys::Nine(s.own_keyboard().unwrap_or_else(|| NineKeyLetters::g14().clone()))
+        }
+        _ => aux_keys(im, s),
+    }
+}
+
 // `StrokeFilter(it, assets::strokes, pageSize, singles)`; tones by the pinyin typed
 fn stroke_filter<'d>(
     made: Box<dyn EngineSession + 'd>,
     s: &EngineSettings,
     parts: &Parts<'d>,
-    reads_pinyin: bool,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
     let singles = s.stroke_singles.max(0) as usize;
-    let tones: Option<&'d dyn ReadingTable> = reads_pinyin.then_some(&assets.pinyin.tones);
+    let tones: Option<&'d dyn ReadingTable> = Some(&assets.pinyin.tones);
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
     let filter =
         StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones, s.tone_mode);
+    let a = assets.clone();
+    let filter = filter.with_char_tones(Box::new(move |c| a.candidate_readings().tones_of(c)));
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 
@@ -987,13 +1037,17 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
     let latin = if s.latin_words { with_latin(assets) } else { latin };
     let keys = |letters: &NineKeyLetters, latin: Vec<&'d dyn LatinSource>| {
         Keys::Keyed(Box::new(
-            T9Segmenter::new(&s.fuzzy, false, letters, s.typos).with_latin(latin).with_initials_alone(s.abbreviations),
+            T9Segmenter::new(&s.fuzzy, false, letters, s.typos)
+                .with_corrections(s.corrections)
+                .with_latin(latin)
+                .with_initials_alone(s.abbreviations),
         ))
     };
     let full = u16s(kinds::FULL);
     let typing = match im {
         im::PINYIN => {
             let seg = PinyinSegmenter::with(&s.fuzzy, s.typos, s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin)
                 .with_initials_alone(s.abbreviations);
             let chaizi = chaizi(parts, s.chaizi);
@@ -1019,11 +1073,13 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             spec.tones = true;
             spec
         }
-        im::SHUANGPIN_KEYS18 | im::SHUANGPIN_KEYS14 | im::SHUANGPIN_NINE => {
-            let letters = letters_of(im);
+        im::SHUANGPIN_KEYS18 | im::SHUANGPIN_KEYS14 | im::SHUANGPIN_KEYS_OWN | im::SHUANGPIN_NINE => {
+            let own = if im == im::SHUANGPIN_KEYS_OWN { s.own_keyboard() } else { None };
+            let letters = own.as_ref().unwrap_or_else(|| letters_of(im));
             let seg = GroupedShuangpinSegmenter::new(s.scheme(), letters, &s.fuzzy, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin);
             let chaizi = keyed_chaizi(parts, s, letters, Some(s.scheme()));
             let mut spec = Spec::new(Keys::Keyed(Box::new(seg)), true, chaizi, kinds::shuangpin(&u16s(&s.shuangpin)));
@@ -1037,6 +1093,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             let seg = ShuangpinSegmenter::new(s.scheme(), &s.fuzzy, s.typos, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin)
                 .with_capital_u(capital_u);
             let chaizi: Box<dyn PartsLookup + 'd> = if capital_u {
@@ -1080,6 +1137,8 @@ impl<'d> Spec<'d> {
 
 // `pinyinSession`: built-in phrases only on full pinyin's keyboards; the model as the habits switch says
 fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Typing<'d> {
+    // before the learner is lent: it asks for the files
+    let direct = if s.aux_direct && im::reads_aux_direct(im, &s.shuangpin) { aux_table(im, s, parts) } else { None };
     let mut learner = parts.learner.borrow_mut();
     let habits = learner.use_habits;
     let mut lexicon = parts.lexicon.borrow_mut();
@@ -1093,6 +1152,9 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
         let data = assets.pinyin;
         p.tone_allows =
             Some(Box::new(move |cp: u32, syllable: i32, tone: i32| data.tones.allows(cp as i32, syllable, tone)));
+    }
+    if s.fuzzy_even {
+        p.penalties.fuzzy = FUZZY_EVEN;
     }
     p.spell = spec.spell;
     p.keys_shown = spec.keys_shown;
@@ -1121,6 +1183,10 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
+    if let Some(table) = direct {
+        let reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
+        p.direct = Some(DirectParts { table, keys: direct_keys(im, s), reranker });
+    }
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     drop(lexicon);
     drop(learner);
@@ -1228,6 +1294,7 @@ fn keyed_chaizi<'d>(
     if !s.chaizi {
         return Box::new(NoParts);
     }
+    parts.assets.want_parts(letters, scheme);
     Box::new(KeyedChaizi { parts: parts.clone(), letters: letters.clone(), scheme, table: RefCell::new(None) })
 }
 
@@ -1302,6 +1369,14 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.lent(|s| s.apply(action))
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.lent(|s| s.aux_by_key(on))
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        self.session.codes_over(text, hint)
+    }
+
     fn reads(&self, c: u16) -> bool {
         self.session.reads(c)
     }
@@ -1326,8 +1401,16 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.session.picks_by_digit()
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
+    }
+
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.session.written_after(wrote);
     }
 
     fn set_learning(&mut self, on: bool) {
@@ -1346,12 +1429,20 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.lent(|s| s.why(index))
     }
 
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        self.lent(|s| s.typed_reading(index))
+    }
+
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         self.lent(|s| s.reading_of(index))
     }
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.lent(|s| s.looked_up(index))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.lent(|s| s.template(index))
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
@@ -1378,6 +1469,14 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.lent(|s| s.typed(text));
     }
 
+    fn before_cursor(&self) -> Text {
+        self.session.before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.lent(|s| s.rank_after(before));
+    }
+
     fn picks_held(&self) -> usize {
         self.session.picks_held()
     }
@@ -1397,7 +1496,9 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
     fn pick_kept(&mut self, i: i32) -> Snapshot {
         self.lent(|s| s.pick_kept(i))
     }
+}
 
+impl LookUpSession for Typing<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.lent(|s| s.hand_back())
     }
@@ -1411,13 +1512,13 @@ impl EngineSession for Typing<'_> {
 
 impl<'d> EngineSession for Lent<'d, StrokeSession<'d>> {}
 
-/// A session this port does not make yet: shows nothing and takes no key, so the host types it.
-pub struct Unported {
+/// An input method no session can be made for: shows nothing and takes no key, so the host types it.
+pub struct NoSession {
     pub im: String,
     learning: bool,
 }
 
-impl Session for Unported {
+impl Session for NoSession {
     fn apply(&mut self, _action: &Action) -> Snapshot {
         super::keyboard::idle()
     }
@@ -1443,7 +1544,7 @@ impl Session for Unported {
     }
 }
 
-impl EngineSession for Unported {}
+impl EngineSession for NoSession {}
 
 #[cfg(test)]
 mod tests {

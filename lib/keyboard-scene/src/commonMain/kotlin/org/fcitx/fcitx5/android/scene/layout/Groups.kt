@@ -21,7 +21,7 @@ object Groups {
     /**
      * What is wrong with [groups] (each a key's letters, rows apart by a space) for a keyboard of their own: a key 1 to
      * [MAX] letters of a to z and ;, none twice, at most [CUSTOM_MAX] keys; null where nothing is. Letters on no key
-     * are [missing], which the engine types around.
+     * the engine types around.
      */
     @Suppress("ReturnCount")
     fun shape(groups: List<String>): String? {
@@ -34,7 +34,4 @@ object Groups {
         }
         return null
     }
-
-    /** The letters a to z on no key of [groups] (ü as v). */
-    fun missing(groups: List<String>): String = ('a'..'z').filter { c -> groups.none { c in it } }.joinToString("")
 }

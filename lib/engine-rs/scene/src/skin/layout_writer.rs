@@ -1,4 +1,4 @@
-//! `SkinLayoutWriter.kt`: a skin's keys placed on the app's own layout of the same id: only where its keys are, in what
+//! A skin's keys placed on the app's own layout of the same id: only where its keys are, in what
 //! order and how big change, so its keys' names, long presses and marks stay the app's. Keys pair by name with the
 //! cells the app shows in a reference state (pinyin in a text field, not typing), a skin's row with the app's that has
 //! most of its keys; keys standing in for one another in other states take their cell's width. The skin's keys the app

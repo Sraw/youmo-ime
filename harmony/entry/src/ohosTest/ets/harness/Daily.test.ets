@@ -10,7 +10,8 @@ import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { OpenPopup } from '../../../main/ets/ime/KeyboardActs';
-import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
+import { KEY_LISTS, SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
+import { styleKey } from '../../../main/ets/common/StyleSettings';
 import {
   ENABLED_METHODS, ENGLISH, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, WUBI, WUBI_PINYIN
 } from '../../../main/ets/common/InputMethods';
@@ -390,9 +391,9 @@ export default function dailyHarnessTest() {
         const corners = field.text;
         empty(h, field);
         taps(h, ['r3c3', 'r1c4']);
-        const second = Typing.shown.candidates[1];
+        const best = Typing.shown.candidates[0];
         up(h, 'r1c2');
-        const swiped = field.text === second;
+        const swiped = field.text === `${best}2`;
         empty(h, field);
         taps(h, ['r3c3', 'r1c4']);
         const you = Typing.shown.candidates[0];
@@ -446,17 +447,17 @@ export default function dailyHarnessTest() {
       empty(h, field);
       taps(h, ['6', '4']);
       up(h, '2');
-      note.push(`${field.text === you[1]}|${h.preedit()}`);
+      note.push(`${field.text === `${you[0]}2`}|${h.preedit()}`);
       empty(h, field);
       taps(h, ['6', '4']);
-      let then = Typing.shown.candidates[1];
+      let then = Typing.shown.candidates[0];
       held(h, '2', 0, 0, '2');
-      note.push(`${field.text === then}|${h.preedit()}`);
+      note.push(`${field.text === `${then}2`}|${h.preedit()}`);
       empty(h, field);
       taps(h, ['9', '4']);
       const nine = Typing.shown.candidates[0];
       up(h, '1');
-      note.push(`${field.text === nine}|${h.preedit()}`);
+      note.push(`${field.text === `${nine}1`}|${h.preedit()}`);
       empty(h, field);
       taps(h, ['4', '4'], 20);
       note.push(`${h.preedit().replace(/[| ']/g, '').length} ${Typing.candidatesFrom(0, 30).words.some((w: string) => ['哈哈', '广告', '个个'].includes(w))}`);
@@ -472,7 +473,7 @@ export default function dailyHarnessTest() {
       h.close();
       expect(five).assertEqual('l j K 5 J L k');
       expect(['c', 'a', 'B', '2', 'A', 'C', 'b', '@', '！', '“'].every((c: string) => below.includes(c))).assertTrue();
-      expect(note.join(', ')).assertEqual('L|, true|, 8|, true|, true|, true|, 2 true, ，，, |, true|');
+      expect(note.join(', ')).assertEqual('L|, true|, 8|, true|, true|, true|, 2 true, ：：, |, true|');
     }));
     // @Uat("T9-31", "T9-32")
     it('englishsNineKeysShiftAndOne', 0, async () => harnessCase('DailyHarness/englishsNineKeysShiftAndOne', async () => {
@@ -502,7 +503,7 @@ export default function dailyHarnessTest() {
       expect(seen.join()).assertEqual('once GHI,Hello ,none ghi');
       expect(`${/^[A-Z]['a-z]+ $/.test(one)} ${/^[A-Z']+$/.test(two)}`).assertEqual('true true');
       expect(dont.toLowerCase()).assertEqual('don\'t ');
-      expect(next.text).assertEqual('.');
+      expect(next.text).assertEqual(';');
     }));
     // @Uat("T9-33", "T9-86")
     it('englishsNineKeysMultiTapAndTheHeldU', 0, async () => harnessCase('DailyHarness/englishsNineKeysMultiTapAndTheHeldU', async () => {
@@ -543,6 +544,46 @@ export default function dailyHarnessTest() {
       h.close();
       expect(seen.join()).assertEqual('ABC,ABC,DEF,');
       expect(`${first} ${field.text}`).assertEqual('abd abd');
+    }));
+    // no key of ; in halves: L's list spells ing with it, a mark with nothing typed; a list of the user's types it
+    // @Uat("LS-29")
+    it('inHalvesLsListSpellsIng', 0, async () => harnessCase('DailyHarness/inHalvesLsListSpellsIng', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
+        [storedAs(SHUANGPIN_SCHEME), 'MS']));
+      const said: string[] = [];
+      const styles = (to: string): void => [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), to));
+      try {
+        styles('SPLIT');
+        h.acts.rebuild();
+        const key = h.scene().keys.some((k: KeyNode) => k.id === 'semicolon');
+        const pick = (): void => {
+          const items = held(h, 'l', 0, 0);
+          empty(h, field);
+          said.push(items.join(' ').includes(';') ? ';' : '；');
+        };
+        pick();
+        const label = said.pop()!;
+        taps(h, ['x']);
+        held(h, 'l', 0, 0, label);
+        const xing = Typing.candidatesFrom(0, 40).words.includes('性');
+        said.push(`${key} ${xing} ${field.text}`);
+        taps(h, ['backspace', 'backspace']);
+        empty(h, field);
+        held(h, 'l', 0, 0, label);
+        said.push(field.text);
+        empty(h, field);
+        await h.put(KEY_LISTS, '@2\nfull/l\tset\t*\tl\t;');
+        h.switchField(field);
+        taps(h, ['x']);
+        const own = held(h, 'l', 0, 0, label);
+        said.push(field.text.endsWith('；') ? 'typed' : `${own.join(' ')}: ${field.text}`);
+      } finally {
+        await h.put(KEY_LISTS, '');
+        styles('NORMAL');
+        h.close();
+      }
+      expect(said.join('|')).assertEqual('false true |；|typed');
     }));
     // @Uat("SP-03", "SP-16")
     it('microsoftsSemicolonIsAFinal', 0, async () => harnessCase('DailyHarness/microsoftsSemicolonIsAFinal', async () => {
@@ -763,8 +804,8 @@ export default function dailyHarnessTest() {
       expect(shift).assertTrue();
       expect(['好', '号', '虚'].filter((w: string) => !words.includes(w)).join()).assertEqual('');
     }));
-    // a private field is not told apart here (platforms.md), nor a terminal: a password's alone, and the way out of it
-    // @Uat("TBL-100")
+    // a private field is not told apart here (platforms.md): a password's and a terminal's, and the way out of it
+    // @Uat("TBL-100", "TM-04")
     it('aTableWordTypedApartInAPasswordIsNotLearned', 0, async () =>
       harnessCase('DailyHarness/aTableWordTypedApartInAPasswordIsNotLearned', async () => {
         const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([WUBI, ENGLISH])]));
@@ -795,9 +836,11 @@ export default function dailyHarnessTest() {
           return `${field.text} ${listed}`;
         };
         const seen = [apart(new FakeField(inputMethodEngine.PATTERN_PASSWORD), true),
-          apart(new FakeField(inputMethodEngine.PATTERN_PASSWORD), false), apart(new FakeField(), false)];
+          apart(new FakeField(inputMethodEngine.PATTERN_PASSWORD), false),
+          apart(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEWLINE, '', 'je.jia.termony'), false),
+          apart(new FakeField(), false)];
         h.close();
-        expect(seen.join()).assertEqual('sbje, false,sbje false,李明 true');
+        expect(seen.join()).assertEqual('sbje, false,sbje false,李明 false,李明 true');
       }));
   });
 }

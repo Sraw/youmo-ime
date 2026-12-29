@@ -9,6 +9,15 @@ final class PetView: UIView {
     var command: (String) -> Void = { _ in }
     /// A finger is on the keys.
     var keysDown = false
+    /// Not over the keys: a panel is (Android's window past the keyboard's own), or the gate. Back, from idle's first frame.
+    var covered = false {
+        didSet {
+            guard covered != oldValue else { return }
+            isHidden = covered
+            // a tap waiting for a second one is for the keys it was made on
+            shown(!covered)
+        }
+    }
     private weak var bar: CandidateBar?
     private weak var keys: SceneView?
     private var pet: KeyboardPet?
@@ -33,7 +42,9 @@ final class PetView: UIView {
     // where it stands, said (Android's state description)
     private var said: String?
     private var shownNow = false
-    private lazy var tick = UISelectionFeedbackGenerator()
+    private var others = 0
+    // the finger on it, the first
+    private var finger: UITouch?
     // a load for a pet since replaced is dropped
     private var loads = 0
     // the harness waits for it as it settles
@@ -45,7 +56,7 @@ final class PetView: UIView {
         super.init(frame: .zero)
         isOpaque = false
         backgroundColor = .clear
-        isMultipleTouchEnabled = false
+        isMultipleTouchEnabled = true
         box.anchorPoint = .zero
         box.isHidden = true
         shadow.isHidden = true
@@ -178,7 +189,7 @@ final class PetView: UIView {
     /// 键盘动效 off (or Low Power Mode, Reduce Motion): still on idle's first frame.
     private func motion() {
         guard let pet else { return }
-        if fx.moving, window != nil {
+        if fx.moving, window != nil, !covered {
             if !shownNow { pet.shown(nowMs: Self.nowMs) }
             shownNow = true
         } else {
@@ -194,6 +205,8 @@ final class PetView: UIView {
             shownNow = false
             motion()
         } else {
+            finger = nil
+            others = 0
             timer?.invalidate()
             heldTimer?.invalidate()
             tapTimer?.invalidate()
@@ -233,12 +246,18 @@ final class PetView: UIView {
             PetRect(left: Int32((r.minX * s).rounded()), top: Int32((r.minY * s).rounded()),
                     right: Int32((r.maxX * s).rounded()), bottom: Int32((r.maxY * s).rounded()))
         }
-        let barFrame = bar.convert(bar.level, to: self)
+        // the words where they are now, the keys just moved over
+        bar.layoutIfNeeded()
+        // one-handed, what is over the keys: none stands over the empty side
+        let hands = UIEdgeInsets(top: 0, left: bar.beside.left, bottom: 0, right: bar.beside.right)
+        let barFrame = bar.convert(bar.level, to: self).inset(by: hands)
         var words = bar.convert(bar.wordsFrame, to: self)
         (words.origin.y, words.size.height) = (barFrame.minY, barFrame.height)
         if looks.barRoom > 0 { words.size.width -= CGFloat(looks.barRoom) / s }
         let landscape = (window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false
-        let p = pet.place(keys: px(keys.convert(keys.bounds, to: self)), words: px(words), bar: px(barFrame),
+        // docked by a split the keys' view is as narrow already
+        let room = (keys.split ?? keys).convert((keys.split ?? keys).bounds, to: self).inset(by: hands)
+        let p = pet.place(keys: px(room), words: px(words), bar: px(barFrame),
                           slot: Int32((bar.endSlot * s).rounded()), landscape: landscape)
         placed = p
         if looks.drags {
@@ -290,49 +309,98 @@ final class PetView: UIView {
 
     /// A key typed by its name (`text:` for text put in as it is).
     func key(_ name: String) {
+        tapNow()
         guard let pet, pet.key(name: name, nowMs: Self.nowMs) else { return }
         if shownNow { draw() }
     }
 
     // MARK: touches
 
+    /// A finger off the pet down on the keys or the bar, or up, [others] there now.
+    func otherFinger(_ down: Bool, others: Int) {
+        self.others = others
+        guard let pet else { return }
+        pet.otherFinger(on: down, nowMs: Self.nowMs)
+        // once the touch is with the keys, as Android's PetTouch.around: a tap that changes the board lets go of the key,
+        // which else would be the new board's
+        if down { _ = KeyClock.after(0, common: true) { [weak self] in self?.tapNow() } }
+    }
+
+    // no second tap is coming: the waiting one runs before what the key or the finger does
+    private func tapNow() {
+        guard tapTimer != nil, let up = pet?.tapNow(nowMs: Self.nowMs) else { return }
+        tapTimer?.invalidate()
+        tapTimer = nil
+        ran(up)
+    }
+
+    private func ran(_ up: PetUp) {
+        if up.played { draw() }
+        if let c = up.command { command(c) }
+    }
+
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         guard let pet, !box.isHidden, isUserInteractionEnabled else { return false }
         let s = scale
-        return pet.wants(x: Float(point.x * s), y: Float(point.y * s), nowMs: Self.nowMs, keysDown: keysDown)
+        return pet.wants(x: Float(point.x * s), y: Float(point.y * s), nowMs: Self.nowMs, keysDown: keysDown || others > 0)
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let pet, let t = touches.first else { return }
+        // two fingers on it are no gesture of one: nothing runs, and a lifted one goes back
+        if finger != nil || touches.count > 1 {
+            finger = t
+            return cancel()
+        }
+        finger = t
         let at = t.location(in: self)
-        tapTimer?.invalidate()
-        guard pet.down(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs, keysDown: keysDown) else { return }
+        guard pet.down(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs, keysDown: keysDown || others > 0) else { return }
         let ms = Double(longPressMs) / 1000
         heldTimer = KeyClock.after(ms) { [weak self] in
-            guard let self, let pet = self.pet, pet.held(nowMs: Self.nowMs) else { return }
-            self.lift()
+            guard let self, let pet = self.pet else { return }
+            let lifts = pet.held(nowMs: Self.nowMs)
+            self.waited()
+            if lifts { self.lift() }
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let pet, let t = touches.first else { return }
+        guard let pet, let t = finger, touches.contains(t) else { return }
         let at = t.location(in: self)
-        guard let m = pet.moved(x: Float(at.x * scale), y: Float(at.y * scale)) else { return }
-        if m.snapped { tick.selectionChanged() }
+        guard let m = pet.moved(x: Float(at.x * scale), y: Float(at.y * scale)) else { return waited() }
+        if m.snapped { keys?.touches.feedback.buzz(longPress: false) }
         quietly { box.position = CGPoint(x: CGFloat(m.left) / scale, y: CGFloat(m.top) / scale - liftPt) }
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let t = finger, touches.contains(t) else { return }
+        finger = nil
         heldTimer?.invalidate()
-        guard let pet, let t = touches.first else { return }
+        guard let pet else { return }
         let at = t.location(in: self)
+        if !lifted {
+            _ = pet.moved(x: Float(at.x * scale), y: Float(at.y * scale))
+            waited()
+        }
         ended(pet.up(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs))
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let t = finger, touches.contains(t) { finger = nil }
+        cancel()
+    }
+
+    private func cancel() {
         heldTimer?.invalidate()
+        tapTimer?.invalidate()
+        tapTimer = nil
         pet?.cancel(nowMs: Self.nowMs)
         if lifted { land() }
+    }
+
+    /// A tap whose wait is over, once the touch after it is no second one: before what that touch does.
+    private func waited() {
+        if let up = pet?.timeout(nowMs: Self.nowMs) { ran(up) }
     }
 
     private func ended(_ up: PetUp) {
@@ -347,13 +415,10 @@ final class PetView: UIView {
         }
         if up.wait {
             let ms = 0.3
-            tapTimer = KeyClock.after(ms) { [weak self] in
-                guard let self, let pet = self.pet else { return }
-                self.ended(pet.timeout(nowMs: Self.nowMs))
-            }
+            tapTimer?.invalidate()
+            tapTimer = KeyClock.after(ms) { [weak self] in self?.waited() }
         }
-        if up.played { draw() }
-        if let c = up.command { command(c) }
+        ran(up)
     }
 
     /// Its own command running: the keys it types are not typing that brushed it.
@@ -362,6 +427,16 @@ final class PetView: UIView {
         f()
         pet?.running(on: false)
     }
+
+    #if DEBUG
+    /// A finger tapping the middle of it: a test has no UITouch to give.
+    func tapped() {
+        guard let pet else { return }
+        let x = Float(box.frame.midX * scale), y = Float(box.frame.midY * scale)
+        guard pet.down(x: x, y: y, nowMs: Self.nowMs, keysDown: keysDown || others > 0) else { return }
+        ended(pet.up(x: x, y: y, nowMs: Self.nowMs))
+    }
+    #endif
 
     // MARK: screen reader
 
@@ -432,6 +507,7 @@ final class PetView: UIView {
     private func lift() {
         guard let looks else { return }
         lifted = true
+        keys?.touches.feedback.buzz(longPress: true)
         let side = box.bounds.width
         let inset = side * CGFloat(looks.shadowInset), height = side * CGFloat(looks.shadowHeight)
         shadow.path = CGPath(ellipseIn: CGRect(x: inset, y: side - height, width: side - 2 * inset, height: height), transform: nil)

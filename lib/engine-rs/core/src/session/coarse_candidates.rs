@@ -4,6 +4,7 @@
 use super::{Cand, holds};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CoarseWords, UserWords};
+use crate::pinyin::SyllableGraph;
 use crate::text::{Text, u16s};
 use crate::user::UserModel;
 use std::collections::HashMap;
@@ -16,9 +17,39 @@ pub struct CoarseCandidates<'a, 'd> {
     pub user: Option<&'a UserModel<'d>>,
 }
 
+/// What the characters chosen ask for: a coarse one itself, and the coarse words [with] them where nothing else reads
+/// all the input.
+#[derive(Clone, Copy, Default)]
+pub struct Asked<'g> {
+    graph: Option<&'g SyllableGraph>,
+    with: bool,
+}
+
+impl Asked<'_> {
+    fn character(&self, from: usize, to: usize) -> bool {
+        self.graph.is_some_and(|g| g.chosen_from(from).is_some_and(|(end, _)| end == to))
+    }
+
+    fn over(&self, from: usize, to: usize) -> bool {
+        self.with && self.graph.is_some_and(|g| g.over_chosen(from, to))
+    }
+}
+
 impl CoarseCandidates<'_, '_> {
-    /// `held`: those a first page of [page_size] would show with an untyped coarse word, except [kept].
-    pub fn held(&self, listed: &[Cand], page_size: usize, kept: &dyn Fn(&Cand) -> bool) -> Vec<Cand> {
+    /// What is asked for in [graph], read as [listed].
+    pub fn asked<'g>(&self, graph: &'g SyllableGraph, listed: &[Cand], kept: &dyn Fn(&Cand) -> bool) -> Asked<'g> {
+        if !graph.has_chosen() {
+            return Asked::default();
+        }
+        let asked = Asked { graph: Some(graph), with: false };
+        let mut typed_once = HashMap::new();
+        let mut whole = listed.iter().filter(|c| c.end == graph.end());
+        let with = !whole.any(|c| kept(c) || !self.is_coarse(asked, c, &mut typed_once));
+        Asked { with, ..asked }
+    }
+
+    /// `held`: those a first page of [page_size] would show with an untyped coarse word, except [kept] and [asked].
+    pub fn held(&self, asked: Asked, listed: &[Cand], page_size: usize, kept: &dyn Fn(&Cand) -> bool) -> Vec<Cand> {
         let mut typed_once = HashMap::new();
         let mut held = Vec::new();
         let mut shown = 0;
@@ -26,7 +57,7 @@ impl CoarseCandidates<'_, '_> {
             if shown == page_size {
                 break;
             }
-            if !kept(c) && self.is_coarse(c, &mut typed_once) {
+            if !kept(c) && self.is_coarse(asked, c, &mut typed_once) {
                 held.push(c.clone());
             } else {
                 shown += 1;
@@ -49,18 +80,22 @@ impl CoarseCandidates<'_, '_> {
     }
 
     // one word coarse, or consecutive words spelling one the user never typed (射 then 精)
-    fn is_coarse(&self, c: &Cand, typed_once: &mut HashMap<Text, bool>) -> bool {
+    fn is_coarse(&self, asked: Asked, c: &Cand, typed_once: &mut HashMap<Text, bool>) -> bool {
         let words = &c.words;
+        let start = |i: usize| if i == 0 { asked.graph.map_or(0, |g| g.start) } else { c.ends[i - 1] };
         // a phrase the user wrote has no word
         if self.coarse.any_alone() && !words.contains(&NO_WORD) {
             let text = u16s(&c.text);
-            if self.coarse.is_alone(&text) && !self.typed(&text) {
+            if self.coarse.is_alone(&text) && !asked.over(start(0), c.end) && !self.typed(&text) {
                 return true;
             }
         }
         let user = self.user.map(|u| u as &dyn UserWords);
         for i in 0..words.len() {
-            if self.coarse.unasked(words[i], user, self.data.vocabulary.size()) {
+            if self.coarse.unasked(words[i], user, self.data.vocabulary.size())
+                && !asked.character(start(i), c.ends[i])
+                && !asked.over(start(i), c.ends[i])
+            {
                 return true;
             }
             // a run of one word is that word, asked above
@@ -68,7 +103,7 @@ impl CoarseCandidates<'_, '_> {
                 continue;
             }
             let mut run = self.text(words[i]);
-            for &w in &words[i + 1..] {
+            for (k, &w) in words.iter().enumerate().skip(i + 1) {
                 if w == NO_WORD || run.len() >= self.coarse.longest() {
                     break;
                 }
@@ -82,7 +117,7 @@ impl CoarseCandidates<'_, '_> {
                             t
                         }
                     };
-                    if !typed {
+                    if !typed && !asked.over(start(i), c.ends[k]) {
                         return true;
                     }
                 }

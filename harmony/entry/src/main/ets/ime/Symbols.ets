@@ -109,6 +109,11 @@ export class RecentItems {
     return true;
   }
 
+  // from 0 forgets all
+  clearSince(from: number): void {
+    this.items = this.items.filter((i: RecentItem) => i.at < from);
+  }
+
   private dropOldest(): void {
     while (this.items.length > this.limit) {
       this.items.shift();
@@ -192,9 +197,9 @@ export class SymbolStore {
   private readonly internal: SymbolPrefs | undefined;
   private readonly type: string;
   readonly recent: RecentItems;
-  // how many times what was learned was cleared, and how many this store knows of
-  private static clears: number = 0;
-  private known: number = SymbolStore.clears;
+  // the time each clearing of what was learned went back to, and how many of them this store knows of
+  private static clears: number[] = [];
+  private known: number = SymbolStore.clears.length;
   private pickedId: string = '';
 
   /**
@@ -234,17 +239,20 @@ export class SymbolStore {
     return this.recentStore !== undefined;
   }
 
-  /** The recently used emptied on disk and, as each is next used, in every store open. */
-  static clear(files: (name: string) => SymbolPrefs): void {
-    [SYMBOL_TYPE, EMOJI_TYPE, EMOTICON_TYPE].forEach((t: string) => SymbolStore.open(files, undefined, t).clearRecent());
-    SymbolStore.clears++;
+  /** What was used at [from] (epoch ms; 0: ever) or later forgotten on disk and, as each is next used, in every store open. */
+  static clear(files: (name: string) => SymbolPrefs, from: number = 0): void {
+    // each panel's limit is its own
+    [SYMBOL_TYPE, EMOJI_TYPE, EMOTICON_TYPE].forEach((t: string) =>
+      SymbolStore.open(files, undefined, t, Number.MAX_SAFE_INTEGER).clearRecent(from));
+    SymbolStore.clears.push(from);
   }
 
-  // a clear emptied the disk's: this copy, which the next pick would write back, emptied too
+  // a clear took them off the disk: from this copy, which the next pick would write back, too
   private dropCleared(): void {
-    if (this.known !== SymbolStore.clears) {
-      this.known = SymbolStore.clears;
-      this.clearRecent();
+    const since = SymbolStore.clears.slice(this.known);
+    if (since.length > 0) {
+      this.known = SymbolStore.clears.length;
+      this.clearRecent(Math.min(...since));
     }
   }
 
@@ -270,8 +278,8 @@ export class SymbolStore {
   }
 
   // RecentlyUsed.clear: with what was learned
-  clearRecent(): void {
-    this.recent.load([], []);
+  clearRecent(from: number = 0): void {
+    this.recent.clearSince(from);
     this.saveRecent();
   }
 

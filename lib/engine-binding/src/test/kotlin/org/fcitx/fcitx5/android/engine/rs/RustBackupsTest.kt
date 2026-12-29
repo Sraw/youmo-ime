@@ -58,7 +58,7 @@ class RustBackupsTest {
     private fun caps(platform: BackupPlatform, phone: File): BackupCaps {
         val android = platform == BackupPlatform.ANDROID
         val owns = listOf(BackupKind.CUSTOM_PHRASE, BackupKind.COMMON_WORDS, BackupKind.RARE_CHARS, BackupKind.VOICE_WRITING,
-            BackupKind.QUICK_PHRASE, BackupKind.FCITX_CONFIG)
+            BackupKind.QUICK_PHRASE, BackupKind.FCITX_CONFIG).filter { it != BackupKind.VOICE_WRITING || platform != BackupPlatform.IOS }
         val restores = BackupKind.entries.filter {
             when (it) {
                 BackupKind.FAVORITES, BackupKind.ANDROID -> android
@@ -68,7 +68,7 @@ class RustBackupsTest {
         fun builtIn(id: String, light: Boolean = true) = BackupBuiltIn(id, id, light, true)
         val themes = listOf(builtIn("pixel"), builtIn("material"), builtIn("amoled-black", false)) +
             if (android) listOf(builtIn("monet")) else emptyList()
-        return BackupCaps(platform, "0.7.2", restores, if (android) owns else emptyList(), themes, listOf("pinyin", "en"),
+        return BackupCaps(platform, "0.7.2", restores, owns, themes, listOf("pinyin", "en"),
             listOf(BackupRoom(phone.path, 1L shl 40, 0u)))
     }
 
@@ -92,7 +92,7 @@ class RustBackupsTest {
     @Test
     fun `killed before the platform's steps a restore is done at the next start and written again`() {
         for (platform in BackupPlatform.entries) {
-            val name = platform.name.lowercase()
+            val name = if (platform == BackupPlatform.MAC) "macos" else platform.name.lowercase()
             val here = dir.newFolder(name)
             val phone = File(here, "phone")
             val theirs = File(here, "theirs.zip")
@@ -124,8 +124,8 @@ class RustBackupsTest {
                 val learning = File(stash, "learning.fxlb").readBytes()
                 assertTrue(File(stash, "words.en.blocked").renameTo(File(engine, "words.en.blocked")))
                 stashes.deleteRecursively()
-                val favorites = if (platform == BackupPlatform.ANDROID) listOf(BackupFavorite("收藏", 1, false)) else emptyList()
-                val own = BackupOwn(1, null, 7, now.settingsJson, now.inputMethodsJson, favorites, emptyList(), emptyList())
+                val favorites = if (platform == BackupPlatform.ANDROID) listOf(BackupFavorite("收藏", 1, false, "")) else emptyList()
+                val own = BackupOwn(1, null, 7, now.settingsJson, now.inputMethodsJson, favorites, emptyList(), emptyList(), emptyList())
                 assertEquals(emptyList<BackupLacks>(), backups.export(caps(platform, phone), own, learning, ours.path).lacks)
                 assertArrayEquals(name, theirs.readBytes(), ours.readBytes())
 

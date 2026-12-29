@@ -1,6 +1,5 @@
-//! Kotlin `KeyData` and `BuiltInKeyData`: what a key does held or swiped is the app's key of its name's, never a theme
-//! pack's layout's. Kotlin keeps the app's boards as generated source; here they are made of the built-in layouts once,
-//! which BuiltInKeyDataTest holds that source to anyway.
+//! What a key does held or swiped is the app's key of its name's, never a theme
+//! pack's layout's. The app's boards are made of the built-in layouts once.
 use super::model::*;
 use super::reader;
 use crate::built_in;
@@ -34,6 +33,17 @@ pub const ORDER: [&str; 17] = [
 const NUMBER: &str = "number";
 const LOOK_UP: &str = "code:U+F0104";
 const TABLE_LOOKUP: &str = "table-lookup";
+// a function key's role, its tap, and the app's key of it; 返回's is the number pad's, which has no name
+const FUNCTION_TAPS: [(&str, &str, &str); 8] = [
+    ("shift", "caps", "fn/shift"),
+    ("enter", "sym:Return", "fn/return"),
+    ("confirm", "sym:Return", "fn/return"),
+    ("lang", "lang", "fn/lang"),
+    ("space", "sym:space", "fn/space"),
+    ("symbols", "layout:Symbol", "fn/symbols"),
+    ("numbers", "layout:Number", "fn/numbers"),
+    ("back", "layout:Text", "back"),
+];
 const CORNER_PREFIXES: [&str; 4] = ["", "keypad:", "commit:", "key:"];
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -56,6 +66,9 @@ pub struct Board {
 pub enum Mode {
     Pack,
     Own,
+    /// As 0.8.0 took a user's layout, a key of a name of its own holding what the file writes: read once more to move
+    /// that into the user's settings.
+    Written,
 }
 
 /// key: the name it was written under, else the key's id.
@@ -73,7 +86,7 @@ pub struct KeyDataResult {
     pub ignored: Vec<Ignored>,
 }
 
-/// Kotlin `BuiltInKeyData.BOARDS`, by id, in id order.
+/// The app's boards, by id, in id order.
 pub fn built_in_boards() -> &'static Vec<(String, Board)> {
     static B: OnceLock<Vec<(String, Board)>> = OnceLock::new();
     B.get_or_init(|| {
@@ -129,7 +142,7 @@ fn with_legacy(b: &Board) -> Board {
     for (k, v) in &b.unnamed {
         crate::kt::oput(&mut unnamed, k.clone(), v.clone());
     }
-    Board { popups: b.popups, named: b.named.clone(), unnamed, places: b.places.clone() }
+    Board { unnamed, ..b.clone() }
 }
 
 enum Taken {
@@ -137,7 +150,7 @@ enum Taken {
     Written(Option<i32>),
 }
 
-/// Kotlin `KeyData.of`: `<defaults>` are laid on each key first. A group key's corner is judged by [shape].
+/// `<defaults>` are laid on each key first. A group key's corner is judged by [shape].
 pub fn of(
     id: &str,
     layout: &Layout,
@@ -189,12 +202,17 @@ pub fn of_in(
     let looks_up = rows.iter().any(|(row, under)| {
         row.cells.iter().any(|c| matches!(c, Cell::Key(k) if looks_up_attrs(&k.attrs.over(&row.defaults.over(under)))))
     });
+    let varies = rows
+        .iter()
+        .flat_map(|(row, _)| &row.cells)
+        .any(|c| matches!(c, Cell::Key(k) if k.variants.iter().any(|v| looks_up_attrs(&v.attrs))));
     let mut r = Reading {
         own,
         all,
-        keep_own: mode == Mode::Own || LISTED.contains(&id),
+        mode: if mode == Mode::Pack && LISTED.contains(&id) { Mode::Own } else { mode },
         form: default_marks::variant_of(layout, Some(shape)).form,
         looks_up,
+        parts_by_look_up: layout.family == "grouped" && !looks_up && !varies,
         ignored: Vec::new(),
     };
     let parts: Vec<Part> = layout
@@ -209,7 +227,7 @@ pub fn of_in(
             (src.clone(), Fragment { id: f.id.clone(), defaults: holding(&f.defaults, &Held::default()), rows })
         })
         .collect();
-    let popups = r.own.first().map_or(if r.keep_own { layout.popups } else { true }, |b| b.popups);
+    let popups = r.own.first().map_or(if r.mode == Mode::Pack { true } else { layout.popups }, |b| b.popups);
     if !layout.popups && popups {
         r.ignore(Ignored { file: id.into(), line: 0, what: "popups".into(), key: String::new() });
     }
@@ -223,9 +241,11 @@ pub fn of_in(
 struct Reading {
     own: Vec<Board>,
     all: Vec<Board>,
-    keep_own: bool,
+    mode: Mode,
     form: Form,
     looks_up: bool,
+    // 拼 goes where 分词 is: a grouped layout with a key for it alone keeps both
+    parts_by_look_up: bool,
     ignored: Vec<Ignored>,
 }
 
@@ -236,7 +256,24 @@ impl Reading {
         }
     }
 
-    fn take(&self, name: Option<&str>, key_id: Option<&str>, group: bool) -> Taken {
+    // what the app's function key of its role does held, where its tap is that key's
+    fn by_role(&self, a: &KeyAttrs) -> Held {
+        let corner = a.alt.clone().filter(shows);
+        let send = oget(&a.actions, "send").map(String::as_str);
+        let taps = |(role, tap, _): &&(&str, &str, &str)| a.role.as_deref() == Some(*role) && send == Some(*tap);
+        let Some((role, _, name)) = FUNCTION_TAPS.iter().find(taps) else {
+            return Held { alt: corner, ..Held::default() };
+        };
+        let app = |b: &Board| oget(&b.named, *name).or_else(|| oget(&b.unnamed, *name)).cloned();
+        let mut held = Held { alt: corner, ..self.all.iter().find_map(app).unwrap_or_default() };
+        if let Some((_, does)) = key_defaults::FUNCTION_ACTIONS.iter().find(|(r, _)| r == role) {
+            crate::kt::oput(&mut held.actions, "long-press".into(), (*does).into());
+        }
+        held
+    }
+
+    fn take(&self, a: &KeyAttrs, key_id: Option<&str>, group: bool) -> Taken {
+        let name = a.shortcut.as_deref();
         if let Some(name) = name {
             for b in &self.all {
                 if let Some(h) = oget(&b.named, name) {
@@ -251,7 +288,11 @@ impl Reading {
             }
         }
         let place = group.then_some(-1);
-        if self.keep_own { Taken::Written(place) } else { Taken::App(Held::default(), place) }
+        match self.mode {
+            Mode::Pack => Taken::App(Held::default(), place),
+            Mode::Own => Taken::App(self.by_role(a), place),
+            Mode::Written => Taken::Written(place),
+        }
     }
 
     fn note(&mut self, file: &str, line: i32, key: &str, written: &Held, taken: &Held) {
@@ -281,14 +322,17 @@ impl Reading {
 
     fn key(&mut self, file: &str, written: &Key, under: &KeyAttrs) -> Key {
         let a = written.attrs.over(under);
-        let k = look_up_moved(written, &a, self.looks_up);
+        let mut k = look_up_moved(written, &a, self.looks_up);
+        if self.parts_by_look_up && separates(&a) {
+            k.variants.splice(0..0, look_ups());
+        }
         let key_name = a.shortcut.clone().unwrap_or_else(|| k.id.clone());
-        match self.take(a.shortcut.as_deref(), Some(&k.id), k.letters.is_some()) {
+        match self.take(&a, Some(&k.id), k.letters.is_some()) {
             Taken::Written(place) => {
                 let variants = k
                     .variants
                     .iter()
-                    .map(|v| if v.attrs.shortcut.is_some() { self.variant(file, v, &key_name) } else { v.clone() })
+                    .map(|v| if v.attrs.shortcut.is_some() { self.variant(file, v, &a, &key_name) } else { v.clone() })
                     .collect();
                 let h = Held { alt: a.alt.clone(), actions: held(&a.actions), ..Held::default() };
                 with(&k, holding(&k.attrs, &h), k.popup.clone(), k.menu.clone(), variants, place)
@@ -305,16 +349,16 @@ impl Reading {
                 };
                 let w = corner.map_or(w.clone(), |c| besides(&w, c));
                 self.note(file, k.line, &key_name, &w, &taken);
-                let variants = k.variants.iter().map(|v| self.variant(file, v, &key_name)).collect();
+                let variants = k.variants.iter().map(|v| self.variant(file, v, &a, &key_name)).collect();
                 with(&k, holding(&k.attrs, &taken), taken.popup.clone(), taken.menu.clone(), variants, place)
             }
         }
     }
 
-    fn variant(&mut self, file: &str, v: &Variant, key: &str) -> Variant {
+    fn variant(&mut self, file: &str, v: &Variant, under: &KeyAttrs, key: &str) -> Variant {
         let t = match &v.attrs.shortcut {
-            Some(s) => self.take(Some(s), None, false),
-            None => Taken::App(Held::default(), None),
+            Some(_) => self.take(&v.attrs.over(under), None, false),
+            None => Taken::App(Held { alt: v.attrs.alt.clone().filter(shows), ..Held::default() }, None),
         };
         let Taken::App(taken, _) = t else { return v.clone() };
         let w = Held { alt: v.attrs.alt.clone(), actions: held(&v.attrs.actions), ..Held::default() };
@@ -335,7 +379,6 @@ impl Reading {
     }
 }
 
-/// Kotlin `KeyData.board`.
 pub fn board(layout: &Layout, fragments: &OMap<String, Fragment>) -> Board {
     let mut named: OMap<String, Held> = Vec::new();
     let mut unnamed: OMap<String, Held> = Vec::new();
@@ -372,6 +415,11 @@ pub fn board(layout: &Layout, fragments: &OMap<String, Fragment>) -> Board {
     Board { popups: layout.popups, named, unnamed, places }
 }
 
+// a corner that types nothing: 双拼's finals
+fn shows(corner: &Text) -> bool {
+    matches!(corner, Text::Binding { name, .. } if name == "sp-hint")
+}
+
 fn held(actions: &OMap<String, String>) -> OMap<String, String> {
     actions.iter().filter(|(k, _)| HELD.contains(&k.as_str())).cloned().collect()
 }
@@ -388,6 +436,32 @@ fn looks_up_attrs(a: &KeyAttrs) -> bool {
 fn shifts(a: &KeyAttrs) -> bool {
     a.role.as_deref() == Some("shift")
         || a.role.is_none() && matches!(oget(&a.actions, "send").map(String::as_str), Some("caps" | "caps:lock"))
+}
+
+fn separates(a: &KeyAttrs) -> bool {
+    a.role.as_deref() == Some("apostrophe") && oget(&a.actions, "send").is_some_and(|s| s == "'")
+}
+
+/// 分词 under a table with 拼, on and off, as the app's k14 writes it; the first that holds is drawn.
+fn look_ups() -> [Variant; 2] {
+    let on = |on: bool| {
+        let mut terms = vec![on_table(false, "table"), on_table(false, TABLE_LOOKUP)];
+        terms.extend(on.then(|| on_table(false, "looking-up")));
+        let label = || Some(Text::Literal("拼".into()));
+        let attrs = KeyAttrs {
+            label: label(),
+            a11y: label(),
+            role: Some(if on { "lookup-on" } else { "lookup" }.into()),
+            kind: on.then(|| "enter".into()),
+            face: on.then_some(Face::Keep),
+            text_size: Some(18.0),
+            bold: Some(true),
+            actions: vec![("send".into(), LOOK_UP.into())],
+            ..KeyAttrs::default()
+        };
+        Variant { condition: Condition { any_of: vec![terms] }, attrs, line: 0 }
+    };
+    [on(true), on(false)]
 }
 
 /// Which tables have 拼 is the engine's, not a layout's: one written before `table-lookup` shows 拼 where it would do

@@ -13,6 +13,7 @@ mod counts;
 pub mod dictionary_compiler;
 pub mod dictionary_file;
 pub mod dictionary_format;
+#[cfg(feature = "golden")]
 pub mod dump;
 #[cfg(test)]
 mod fixture;

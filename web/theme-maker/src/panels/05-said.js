@@ -43,7 +43,8 @@
     if (!m) return '「' + select + '」';
     const [, board, id, cls, state] = m;
     let what;
-    if (board) what = (BOARD[board] || board) + '的' + (id === '*' ? (cls ? '一组键' : '全部键') : ' ' + F.keyOf(id));
+    if (board === 'toolbar' && id) what = '工具栏的' + root.YoumoMaker.iconLabel(id) + '按钮';
+    else if (board) what = (BOARD[board] || board) + '的' + (id === '*' ? (cls ? '一组键' : '全部键') : ' ' + F.keyOf(id));
     else if (id === 'key' && cls) what = KIND[cls] || '一组键';
     else what = WIDGET[id] || '「' + one + '」';
     if (state) when.push(word(F.STATES, state) === state ? { selected: '选中', first: '第一个', disabled: '不能选' }[state] || state : word(F.STATES, state));
@@ -55,7 +56,7 @@
   // what a value may be, said after what is wrong with it
   const SHOULD = {
     radius: () => '写 0 到 ' + L().lengthDp + 'dp，比如 8dp', inset: () => '写 0 到 ' + L().lengthDp + 'dp，比如 3dp', border: () => '写「粗细 颜色」，粗细不超过 ' + L().borderDp + 'dp，比如 1dp #cccccc',
-    shadow: () => '写「横移 竖移 模糊 颜色」，移动不超过 ' + L().offsetDp + 'dp、模糊不超过 ' + L().blurDp + 'dp，比如 0dp 1dp 2dp #33000000', depth: () => '写「厚度 颜色」，厚度不超过 ' + L().depthDp + 'dp，比如 2dp #888888',
+    shadow: () => '写「横移 竖移 模糊 颜色」，移动不超过 ' + L().offsetDp + 'dp、模糊也不超过 ' + L().offsetDp + 'dp，比如 0dp 1dp 2dp #33000000', depth: () => '写「厚度 颜色」，厚度不超过 ' + L().depthDp + 'dp，比如 2dp #888888',
     size: () => '写 ' + L().scale[0] + '% 到 ' + L().scale[1] + '%，比如 110%', transition: () => '写时间和快慢，比如 160ms ease-out', weight: () => '写 300、400 或 700',
   };
   SHOULD['inner-shadow'] = SHOULD.shadow;
@@ -143,6 +144,7 @@
     [/^size= in % is ignored/, () => '大小写成百分比只对按键气泡有用，别处写 sp'],
     [/^sticker="(.*)" is no PNG or WebP/, (m) => '贴纸「' + m[1] + '」不是 PNG 或 WebP，不会画'],
     [/^fill= on (.+?) is /, (m) => ({ prop: 'fill', text: (WIDGET[m[1]] || m[1]) + '的底色只能是' + (m[1] === 'bar' ? '颜色或透出背景图' : '颜色') + '，渐变和图片画不出来' })],
+    [/^toolbar\/(\S+) is no button of the toolbar/, (m) => ({ text: '工具栏没有叫「' + m[1] + '」的按钮，这条样式不起作用：名字是图标的名字，如 emoji、clipboard' })],
     [/^(?:(\S+?)= )?(?:beside|on) .* does nothing/, (m, at) => ({ prop: m[1], text: where(at.select) + (m[1] ? '设了' + prop(m[1]) : '的这条样式') + '，但这里用不上，不起作用' })],
     [/^(\S+?)= (?:on .+ |does nothing beside .+ |on a .+ )?(?:does nothing|is drawn|is ignored)?.*(?:does nothing|ignored|not drawn)/, (m, at) => ({ prop: m[1], text: (at.tag === 'style' ? where(at.select) : TAG[at.tag] || '') + '的' + prop(m[1]) + '在这里用不上，不起作用' })],
     [/^(.*) never matches/, (m) => '「' + m[1] + '」这个场合不会出现，这条样式不起作用'],

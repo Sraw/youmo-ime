@@ -2,7 +2,8 @@
 //! the calling thread, every scene of it built.
 
 use crate::layout_page::{
-    KeyboardChoices, LayoutAsk, LayoutCard, LayoutChange, LayoutInfo, LayoutOpened, LayoutPage as Page, LayoutPut, said,
+    KeyboardChoices, LayoutAsk, LayoutCard, LayoutChange, LayoutInfo, LayoutOpened, LayoutPage as Page, LayoutPut,
+    StyleBoard, said,
 };
 use crate::ohos::failed;
 use crate::scene;
@@ -19,8 +20,8 @@ pub struct LayoutPage(Arc<Page>);
 #[napi]
 impl LayoutPage {
     /// [home] the data directory (its `layouts/`); [settings] the stored text of each of the page's keys (the layout
-    /// and keyboard settings and `keyboard_layouts_offered`), the ones not set left out; [scheme] 双拼's, by the
-    /// engine's name. Throws where the files cannot be listed: nothing is then to be changed.
+    /// and keyboard settings and `keyboard_layouts_offered`), the ones not set left out; [scheme] 双拼's, as
+    /// stored. Throws where the files cannot be listed: nothing is then to be changed.
     #[napi(constructor, catch_unwind)]
     pub fn new(home: String, settings: HashMap<String, String>, scheme: String) -> Result<Self> {
         Page::new(&home, settings, &scheme).map(|p| LayoutPage(Arc::new(p))).map_err(|e| failed(said(&e)))
@@ -88,7 +89,7 @@ impl LayoutPage {
         self.0.delete(&id).map_err(failed)
     }
 
-    /// [im] pinyin, shuangpin or english: its 键盘's choices; null where there is nothing to choose.
+    /// The input method [im]'s 键盘: its choices; null where there is nothing to choose.
     #[napi(catch_unwind)]
     pub fn keyboards(&self, im: String) -> Option<KeyboardChoices> {
         self.0.keyboards(&im)
@@ -97,6 +98,18 @@ impl LayoutPage {
     #[napi(catch_unwind)]
     pub fn choose(&self, im: String, value: String) -> Vec<LayoutPut> {
         self.0.choose(&im, &value)
+    }
+
+    /// 每个键盘单独设置's keyboards, those the input methods [methods] are typed on marked.
+    #[napi(catch_unwind)]
+    pub fn style_boards(&self, methods: Vec<String>) -> Vec<StyleBoard> {
+        self.0.style_boards(&methods)
+    }
+
+    /// The ids of the user's layouts that take a split.
+    #[napi(catch_unwind)]
+    pub fn splitting(&self) -> Vec<String> {
+        self.0.splitting()
     }
 }
 

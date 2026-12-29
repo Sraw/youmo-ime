@@ -8,17 +8,7 @@
 const Q8: f32 = 127.0;
 const LANES: usize = 8;
 
-/// Java's `Math.max(float, float)`, Kotlin's `maxOf`: NaN wins, and +0 is above -0.
-#[inline(always)]
-pub fn java_max(a: f32, b: f32) -> f32 {
-    if a.is_nan() {
-        return a;
-    }
-    if a == 0.0 && b == 0.0 && a.is_sign_negative() {
-        return b;
-    }
-    if a >= b { a } else { b }
-}
+use crate::util::java_max;
 
 /// Kotlin's `Float.coerceIn`: NaN passes through.
 #[inline(always)]
@@ -72,21 +62,8 @@ pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
 /// gives [`Scalar`]'s bits; one in another crate may use SIMD (core has no `unsafe`), and a binding passes it
 /// to [`super::SentenceModel::load_with`].
 pub trait MatrixKernel: Send + Sync {
-    /// `times`: `y[r] = scales[r] × (row r · x)` in floats, summed as [`dot_q`].
-    fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
-        for (r, y) in y[..rows].iter_mut().enumerate() {
-            *y = dot_q(q, scales, columns, x, r);
-        }
-    }
-
-    /// `timesMany`: [`MatrixKernel::times`] for `m` vectors laid one after another in `x`, into `y` likewise.
-    fn times_many(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
-        for v in 0..m {
-            self.times(q, scales, rows, columns, &x[v * columns..(v + 1) * columns], &mut y[v * rows..(v + 1) * rows]);
-        }
-    }
-
-    /// `timesManyQ8`: as [`MatrixKernel::times_many`] with each vector rounded to int8 first; see [`times_many_q8`].
+    /// `timesManyQ8`: `m` vectors laid one after another in `x`, each rounded to int8 first, into `y` likewise; see
+    /// [`times_many_q8`].
     fn times_many_q8(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
         times_many_q8_by(q, scales, rows, columns, x, m, y, dots_q8);
     }
@@ -182,12 +159,6 @@ fn lanes(columns: usize, term: impl Fn(usize) -> f32) -> f32 {
         i += 1;
     }
     sum
-}
-
-/// `dotQ`: row `r` of int8 `q` times float `x`, in float, times its scale (the `MatrixKernel.JVM`'s `times`).
-pub fn dot_q(q: &[u8], scales: &[f32], columns: usize, x: &[f32], r: usize) -> f32 {
-    let base = r * columns;
-    lanes(columns, |i| x[i] * (q[base + i] as i8 as f32)) * scales[r]
 }
 
 /// `dotF`: row `r` of row-major `w` times `x`.

@@ -44,12 +44,14 @@ final class KeyboardHarness {
         Shared.testContainer = home
         Shared.testSettings = settings
         Shared.testResources = Bundle(for: KeyboardHarness.self)
+        // an earlier test's copy is not offered on this one's bar
+        PasteMarks.seen = UIPasteboard.general.changeCount
         KeyClock.test = clock
         OffMain.test = offMain
         // an animation's completion waits for the real clock, which the tests do not move
         UIView.setAnimationsEnabled(false)
         // the keyboard's keys in the process's own defaults, not in the settings' suite
-        for key in ["expanded_filter_kind", "kept_aside_unsaid"] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in ["expanded_filter_kind", "kept_aside_unsaid", "zhuyin_traditional_told"] { UserDefaults.standard.removeObject(forKey: key) }
         resetProcess()
     }
 
@@ -93,7 +95,6 @@ final class KeyboardHarness {
         SceneSources.resetForTests()
         letGone()
         KeyboardPanels.resetForTests()
-        EmojiPanel.resetForTests()
         ClipboardPanel.unlock()
     }
 
@@ -256,6 +257,7 @@ final class KeyboardHarness {
         letGone()
         Typing.resetForTests()
         settle()
+        KeyFeedback.told = nil
         KeyClock.test = nil
         OffMain.test = nil
         UIView.setAnimationsEnabled(true)
@@ -385,6 +387,9 @@ final class KeyboardHarness {
             }
             if let control = o as? UIControl, !control.isEnabled { return XCTFail("\(o) is not enabled") }
         }
+        // the touch a gesture recognizer sees
+        let middle = frame(of: o)
+        controller?.tapFeel.began(on: window.hitTest(CGPoint(x: middle.midX, y: middle.midY), with: nil))
         if let cell = o as? UICollectionViewCell, let list = cell.superview(of: UICollectionView.self),
            let at = list.indexPath(for: cell) {
             if held != nil { return XCTFail("a cell's long press is a gesture recognizer's: a UI test's") }
@@ -405,8 +410,12 @@ final class KeyboardHarness {
             return
         }
         if let control = o as? UIControl {
+            // a scroll column's recognizer has the touch before its button, as UIKit gives it
+            let column = control.superview as? SlotList, finger = ObjectIdentifier(control)
+            column?.fingers?.began(finger, at: control.center)
             control.sendActions(for: .touchDown)
             advance(held ?? 0.06)
+            column?.fingers?.ended(finger)
             // one of the two: a UIAction answers both, and the menu's button opened and shut again
             control.sendActions(for: control.allControlEvents.contains(.primaryActionTriggered) ? .primaryActionTriggered : .touchUpInside)
             settle()
@@ -437,7 +446,10 @@ final class KeyboardHarness {
     /// Fingers each with its places and times (s from now) in the window's points, as TimedTouches sends them: the first
     /// place where it comes down, the last where it lifts.
     func touches(_ fingers: [TimedFinger]) {
-        guard shown, let scene = controller?.keys else { return XCTFail("no keyboard shown to touch") }
+        guard shown, let keys = controller?.keys else { return XCTFail("no keyboard shown to touch") }
+        // the bar's number row is keys too
+        let first = fingers.first?.first.map { window.hitTest(CGPoint(x: $0.x, y: $0.y), with: nil) } ?? nil
+        let scene = first as? SceneView ?? keys
         let ids = fingers.map { _ in NSObject() }
         var events: [(at: TimeInterval, finger: Int, place: Int)] = []
         for (i, f) in fingers.enumerated() { for p in f.indices { events.append((f[p].at, i, p)) } }

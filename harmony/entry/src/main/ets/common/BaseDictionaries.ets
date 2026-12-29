@@ -107,7 +107,7 @@ export function rowSummary(d: Listed): string {
 }
 
 // Android's import_into_base and import_into_user: the two answers to 并入哪个词库？
-export const INTO_BASE = '适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。';
+export const INTO_BASE = '适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。';
 export const INTO_USER = '别的输入法的词表作为导入的词：排在你的词后面、词库自带的同音词前面，不进整句，选过两次就成了你的词。' +
   '整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。';
 
@@ -118,4 +118,23 @@ export function importTargets(fileName: string, baseNames: string[]): string {
     return 'user';
   }
   return baseNames.includes(keptName(fileName)) ? 'clash' : 'ask';
+}
+
+/** The change is on the disk, but the dictionaries did not compile: typing goes on with the ones compiled before. */
+export class NotCompiled extends Error {
+}
+
+/** [keep] a dictionary's words, then [compile]; where that fails they are [drop]ped, as on Android: no half of one is left. */
+export async function wholeImport(keep: () => Promise<PickedForBase>, compile: () => Promise<Object>,
+  drop: () => Promise<boolean>): Promise<PickedForBase> {
+  const kept = await keep();
+  if (kept.outcome === 'words') {
+    try {
+      await compile();
+    } catch (e) {
+      await drop().catch(() => false);
+      throw e as Error;
+    }
+  }
+  return kept;
 }

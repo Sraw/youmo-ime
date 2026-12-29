@@ -8,15 +8,16 @@
 //! give it says whether it was corrected.
 
 use super::{Code, Row, Word, Words};
+use crate::pinyin::Meant;
 use crate::text::Text;
 use crate::util::LinkedMap;
-use std::collections::BTreeMap;
 
-/// The first sentence shown at a pick: its words' texts and where each ends, from [from].
+/// The first sentence shown at a pick: its words' texts and where each ends, from [from]; no text (empty) for one that
+/// read as nothing, None for one whose place an earlier word's text is over.
 #[derive(Clone, Debug)]
 pub struct Shown {
     pub from: usize,
-    pub texts: Vec<Text>,
+    pub texts: Vec<Option<Text>>,
     pub ends: Vec<usize>,
 }
 
@@ -39,8 +40,8 @@ pub struct Pick {
     pub reference: Text,
     pub shown: Option<Shown>,
     pub own: bool,
-    /// Keys read as their neighbours, by input position to the key meant: learned as that key.
-    pub slips: BTreeMap<usize, u16>,
+    /// Keys read other than as typed, by input position to the keys meant: learned as those.
+    pub slips: Meant,
     /// Among its words is a character with no reading there (a custom phrase's): learned are the words beside it,
     /// each run of them as a whole commit is.
     pub in_parts: bool,
@@ -176,7 +177,12 @@ fn placed(p: &Pick) -> impl Iterator<Item = (&Word, usize, usize, bool)> {
     p.words.iter().enumerate().map(move |(i, word)| {
         let (start, end) = (if i == 0 { p.from } else { p.ends[i - 1] }, p.ends[i]);
         let shown = p.shown.as_ref().filter(|s| p.in_parts && s.bounds(start, end));
-        (word, start, end, picked || shown.is_some_and(|s| shown_between(s, start, end) != word.text))
+        (
+            word,
+            start,
+            end,
+            picked || shown.is_some_and(|s| shown_between(s, start, end).is_some_and(|t| t != word.text)),
+        )
     })
 }
 
@@ -196,7 +202,7 @@ fn words(
         if sentence.bounds(start, end) && !(p.in_parts && word.reading.is_empty()) {
             let there = shown_between(sentence, start, end);
             let words = Words::new(vec![word.clone()]);
-            let flags = Row::WORD | if there != word.text { Row::CORRECTED } else { 0 };
+            let flags = Row::WORD | if there.as_ref().is_some_and(|t| *t != word.text) { Row::CORRECTED } else { 0 };
             let origin = origin(&words);
             add(Row {
                 flags,
@@ -205,22 +211,24 @@ fn words(
                 words,
                 how: p.how,
                 origin,
-                shown: there,
+                shown: there.unwrap_or_default(),
             });
         }
         word_prev = word.text.clone();
     }
 }
 
-// [shown]'s text from [start] to [end], both at its word ends
-fn shown_between(shown: &Shown, start: usize, end: usize) -> Text {
-    let mut text = Text::new();
+// [shown]'s text from [start] to [end], both at its word ends; None where an earlier word's is over the start
+fn shown_between(shown: &Shown, start: usize, end: usize) -> Option<Text> {
+    let mut text = None;
     let mut from = shown.from;
-    for (i, t) in shown.texts.iter().enumerate() {
-        if from >= start && shown.ends[i] <= end {
-            text.extend_from_slice(t);
+    for (t, &to) in shown.texts.iter().zip(&shown.ends) {
+        if from == start {
+            text = Some(t.clone()?);
+        } else if from > start && to <= end {
+            text.get_or_insert_with(Text::new).extend(t.iter().flatten());
         }
-        from = shown.ends[i];
+        from = to;
     }
     text
 }

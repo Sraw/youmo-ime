@@ -5,14 +5,17 @@ import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { display, LengthMetricsUnit, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petOf, petSaid, petSpotIn, petSpotSet } from 'libyoumo_ohos.so';
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petActionsRead, petOf, petSaid, petSpotIn, petSpotSet } from 'libyoumo_ohos.so';
 import { FxSettings, PET_SPOTS } from '../common/FxSettings';
+import { commandName } from '../common/CommandNames';
 import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KeyFeedback } from './KeyFeedback';
-import { STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
+import { KeyboardStyle, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { drawnPart, drawnRegion, hitCell } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
+import { SpokenAction, TouchGuide } from './Speech';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -45,6 +48,29 @@ export function placeSaid(spot: PetSpot): string {
   return `${across}，${height}`;
 }
 
+// PetAccessibility's GESTURES, in petActionsRead's order, and Move (pet_move_*), each with what the engine calls it
+const GESTURES: string[][] = [['tap', '轻点'], ['double', '双击'], ['swipe', '划一下']];
+const MOVES: string[][] = [['left', '宠物往左挪'], ['right', '宠物往右挪'], ['up', '宠物往上挪'], ['down', '宠物往下挪']];
+const MOVE_BACK = '宠物回到主题定的位置';
+
+// the reader's custom actions, HarmonyOS 26's (API 26), as the keys' (Speech's KeyActions)
+class PetActions implements AttributeModifier<CanvasAttribute> {
+  private readonly actions: SpokenAction[];
+
+  constructor(actions: SpokenAction[]) {
+    this.actions = actions;
+  }
+
+  applyNormalAttribute(instance: CanvasAttribute): void {
+    if (deviceInfo.sdkApiVersion >= 26) {
+      instance.accessibilityCustomActions(this.actions.map((a: SpokenAction) => {
+        const action: AccessibilityCustomAction = { name: a.words, onAction: a.run };
+        return action;
+      }));
+    }
+  }
+}
+
 @ObservedV2
 export class PetHost {
   @Trace on: boolean = false;
@@ -56,6 +82,8 @@ export class PetHost {
   @Trace lifted: boolean = false;
   @Trace takes: boolean = false;
   @Trace said: string = '';
+  // what a screen reader can have it do, while it is there for one
+  @Trace offers: SpokenAction[] = [];
   // at the bar's end over the keys: its box and gap, inside the end slot (⌄ stays where it is)
   private barRoom: number = 0;
   // sunk into the bar's end, or at it over the keys: how far from the bar's start or end the words stop
@@ -136,6 +164,10 @@ export class PetHost {
         const turn = ++this.turn;
         this.load(pet, turn).catch((e: Error) => hilog.error(DOMAIN, TAG, 'pet: %{public}s', e.message));
       }
+    }
+    // forgotten or restored in the app
+    if (fx.petSpots !== this.spots) {
+      this.place();
     }
     if (motion !== this.motion) {
       this.motion = motion;
@@ -325,12 +357,13 @@ export class PetHost {
 
   private spot(): PetSpot | undefined {
     this.spots = Typing.settingsNow().fx.petSpots;
-    return petSpotIn(this.spots, this.landscape, false) ?? undefined;
+    return petSpotIn(this.spots, this.landscape, STYLE.floating) ?? undefined;
   }
 
   // as 选键盘's picks, so a backup carries it as Android's pet_spots
   private save(spot: PetSpot | undefined): void {
-    this.spots = petSpotSet(this.spots, this.landscape, false, spot);
+    // the app's page may have changed the other shapes' since it was placed
+    this.spots = petSpotSet(Typing.settingsNow().fx.petSpots, this.landscape, STYLE.floating, spot);
     Typing.pickKeyboard([[PET_SPOTS, this.spots]], '没能记下宠物的位置');
     this.place();
   }
@@ -442,6 +475,39 @@ export class PetHost {
     const rect: window.Rect | undefined = box === undefined ? undefined :
       drawnRegion(this.painted, box.left, box.top, box.right - box.left, box.bottom - box.top);
     PANEL_ROOM.petTakes(rect);
+    this.offers = this.takes ? this.offered() : [];
+  }
+
+  private offered(): SpokenAction[] {
+    const commands = petActionsRead(this.actions()).commands;
+    const out: SpokenAction[] = [];
+    GESTURES.forEach((g: string[], i: number) => {
+      const command = commands[i] ?? '';
+      if (command.length > 0) {
+        out.push({ words: `${g[1]}：${commandName(command)}`, run: () => this.perform(g[0]) });
+      }
+    });
+    if (this.pet?.above() === true) {
+      MOVES.forEach((m: string[]) => out.push({ words: m[1], run: () => this.nudge(m[0]) }));
+      out.push({ words: MOVE_BACK, run: () => this.nudge('') });
+    }
+    return out;
+  }
+
+  /** A screen reader's move: a tenth of the way [step], or back where the theme puts it (''), and where it is now said. */
+  nudge(step: string): void {
+    const pet = this.pet;
+    const from = pet?.spotNow(this.spot());
+    if (pet === undefined || from === undefined || from === null) {
+      return;
+    }
+    const to = step === '' ? undefined : pet.nudged(from, step) ?? undefined;
+    if (step !== '' && to === undefined) {
+      this.said = `已到边上：${placeSaid(from)}`;
+    } else {
+      this.save(to);
+    }
+    TouchGuide.announce(this.said);
   }
 
   /** Whether a touch at [x], [y] of its box (vp) is its own. */
@@ -480,9 +546,15 @@ export class PetHost {
         if (to.tick) {
           this.buzz();
         }
+      } else {
+        this.waited();
       }
     } else if (type === TouchType.Up) {
       clearTimeout(this.holdTimer);
+      if (!this.lifted) {
+        pet.moved(x, y);
+        this.waited();
+      }
       const up = pet.up(now, x, y, this.double());
       if (up.act === 'double') {
         clearTimeout(this.waitTimer);
@@ -506,7 +578,12 @@ export class PetHost {
   // [due]: a timer can run 1 ms before the wall clock says so, which asked once would miss the long press
   private held(due: number): void {
     const pet = this.pet;
-    if (pet !== undefined && pet.held(Math.max(nowMs(), due))) {
+    if (pet === undefined) {
+      return;
+    }
+    const lifts = pet.held(Math.max(nowMs(), due));
+    this.waited();
+    if (lifts) {
       clearTimeout(this.waitTimer);
       this.buzz();
       this.lifted = true;
@@ -526,6 +603,11 @@ export class PetHost {
       const due = nowMs() + DOUBLE_TAP_MS;
       this.waitTimer = setTimeout(() => this.act(this.pet?.timeout(Math.max(nowMs(), due)) ?? 'none'), DOUBLE_TAP_MS);
     }
+  }
+
+  // a tap whose wait is over, once the touch after it is no second one: before what that touch does
+  private waited(): void {
+    this.act(this.pet?.timeout(nowMs()) ?? 'none');
   }
 
   // a key typed means no second tap is coming: the waiting one runs before it
@@ -575,7 +657,7 @@ export class PetHost {
 
   private saidNow(): string {
     const pet = this.pet;
-    const spot = pet?.spotNow(petSpotIn(this.spots, this.landscape, false));
+    const spot = pet?.spotNow(petSpotIn(this.spots, this.landscape, STYLE.floating));
     return spot === undefined || spot === null ? '' : placeSaid(spot);
   }
 }
@@ -590,6 +672,7 @@ export struct PetLayer {
   @Param lift: number = 0;
   @Local pet: PetHost = PET;
   @Local room: PanelRoom = PANEL_ROOM;
+  @Local style: KeyboardStyle = STYLE;
   private settling: number = -1;
   private highPx: number = 0;
 
@@ -627,6 +710,12 @@ export struct PetLayer {
   @Monitor('lift')
   lifted(): void {
     this.pet.lift = this.lift;
+    this.pet.place();
+  }
+
+  // docked and floating each keep a place of their own, though the panel may stay the same size
+  @Monitor('style.floating')
+  floated(): void {
     this.pet.place();
   }
 
@@ -680,6 +769,7 @@ export struct PetLayer {
         .accessibilityLevel(this.pet.takes ? 'yes' : 'no-hide-descendants')
         .accessibilityText('宠物')
         .accessibilityDescription(this.pet.said)
+        .attributeModifier(new PetActions(this.pet.offers))
         .onClick(() => this.pet.clicked())
         .id('pet')
         .onReady(() => this.pet.redraw())

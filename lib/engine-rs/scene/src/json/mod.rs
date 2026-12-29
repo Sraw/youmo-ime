@@ -1,8 +1,8 @@
-//! Kotlin `Json`: a strict JSON reader for the app's own files (env, look themes), with the line each value starts on
+//! A strict JSON reader for the app's own files (env, look themes), with the line each value starts on
 //! and the same refusals and messages; read in UTF-16 units, as Kotlin counts its limits.
 pub mod env_json;
 
-use crate::kt::OMap;
+use crate::kt::{OBuild, OMap, encoded};
 use crate::parsed::Parsed;
 
 pub const MAX_CHARS: usize = 1_000_000;
@@ -10,17 +10,35 @@ pub const MAX_DEPTH: usize = 32;
 pub const MAX_STRING: usize = 4096;
 const BOM: u16 = 0xFEFF;
 
+/// What a string is read as: a Kotlin string may hold half a surrogate pair (`\ud800`), which a `String` cannot.
+pub trait Text: Clone + Eq + std::hash::Hash {
+    fn of(units: Vec<u16>) -> Self;
+}
+
+/// Half a pair becomes U+FFFD.
+impl Text for String {
+    fn of(units: Vec<u16>) -> Self {
+        String::from_utf16_lossy(&units)
+    }
+}
+
+impl Text for Vec<u16> {
+    fn of(units: Vec<u16>) -> Self {
+        units
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
-pub enum JsonValue {
-    Object(OMap<String, JsonValue>, i32),
-    Array(Vec<JsonValue>, i32),
-    Str(String, i32),
+pub enum JsonValue<S = String> {
+    Object(OMap<S, JsonValue<S>>, i32),
+    Array(Vec<JsonValue<S>>, i32),
+    Str(S, i32),
     Number(String, i32),
     Bool(bool, i32),
     Null(i32),
 }
 
-impl JsonValue {
+impl<S> JsonValue<S> {
     pub fn line(&self) -> i32 {
         match self {
             JsonValue::Object(_, l)
@@ -34,7 +52,10 @@ impl JsonValue {
 }
 
 pub fn parse(source: &str) -> Parsed<JsonValue> {
-    let s: Vec<u16> = source.encode_utf16().collect();
+    parse_units(source.encode_utf16().collect())
+}
+
+pub fn parse_units<S: Text>(s: Vec<u16>) -> Parsed<JsonValue<S>> {
     if s.len() > MAX_CHARS {
         return Parsed::failed(0, format!("the file is over {MAX_CHARS} characters"));
     }
@@ -53,10 +74,6 @@ struct Reader {
     line: i32,
 }
 
-fn ch(u: u16) -> String {
-    char::from_u32(u as u32).map_or_else(|| "\u{FFFD}".into(), |c| c.to_string())
-}
-
 impl Reader {
     fn fail<T>(&self, message: impl Into<String>) -> R<T> {
         Err((self.line, message.into()))
@@ -66,7 +83,7 @@ impl Reader {
         self.s.get(self.i).copied()
     }
 
-    fn document(&mut self) -> R<JsonValue> {
+    fn document<S: Text>(&mut self) -> R<JsonValue<S>> {
         if self.at() == Some(BOM) {
             self.i += 1;
         }
@@ -89,19 +106,19 @@ impl Reader {
         }
     }
 
-    fn value(&mut self, depth: usize) -> R<JsonValue> {
+    fn value<S: Text>(&mut self, depth: usize) -> R<JsonValue<S>> {
         self.space();
         let Some(c) = self.at() else { return self.fail("the file ends where a value was to be") };
         let at = self.line;
         Ok(match c {
             0x7B => self.obj(depth + 1, at)?,
             0x5B => self.array(depth + 1, at)?,
-            0x22 => JsonValue::Str(self.string()?, at),
+            0x22 => JsonValue::Str(S::of(self.string()?), at),
             0x74 => self.word("true", JsonValue::Bool(true, at))?,
             0x66 => self.word("false", JsonValue::Bool(false, at))?,
             0x6E => self.word("null", JsonValue::Null(at))?,
             _ if c == 0x2D || (0x30..=0x39).contains(&c) => JsonValue::Number(self.number()?, at),
-            _ => return self.fail(format!("'{}' where a value was to be", ch(c))),
+            _ => return self.fail(format!("'{}' where a value was to be", encoded(&[c]))),
         })
     }
 
@@ -112,14 +129,14 @@ impl Reader {
         Ok(())
     }
 
-    fn obj(&mut self, depth: usize, at: i32) -> R<JsonValue> {
+    fn obj<S: Text>(&mut self, depth: usize, at: i32) -> R<JsonValue<S>> {
         self.deeper(depth)?;
         self.i += 1;
-        let mut members: OMap<String, JsonValue> = Vec::new();
+        let mut members: OBuild<S, JsonValue<S>> = OBuild::new();
         self.space();
         if self.at() == Some(0x7D) {
             self.i += 1;
-            return Ok(JsonValue::Object(members, at));
+            return Ok(JsonValue::Object(members.done(), at));
         }
         loop {
             self.space();
@@ -129,24 +146,25 @@ impl Reader {
             let name = self.string()?;
             self.space();
             self.expect(':')?;
-            if members.iter().any(|(k, _)| *k == name) {
-                return self.fail(format!("\"{name}\" given twice"));
+            let key = S::of(name.clone());
+            if members.get(&key).is_some() {
+                return self.fail(format!("\"{}\" given twice", encoded(&name)));
             }
             let v = self.value(depth)?;
-            members.push((name, v));
+            members.put_new(key, v);
             self.space();
             match self.at() {
                 Some(0x2C) => self.i += 1,
                 Some(0x7D) => {
                     self.i += 1;
-                    return Ok(JsonValue::Object(members, at));
+                    return Ok(JsonValue::Object(members.done(), at));
                 }
                 _ => return self.fail("',' or '}' was to be here"),
             }
         }
     }
 
-    fn array(&mut self, depth: usize, at: i32) -> R<JsonValue> {
+    fn array<S: Text>(&mut self, depth: usize, at: i32) -> R<JsonValue<S>> {
         self.deeper(depth)?;
         self.i += 1;
         let mut items = Vec::new();
@@ -177,7 +195,7 @@ impl Reader {
         Ok(())
     }
 
-    fn word(&mut self, w: &str, v: JsonValue) -> R<JsonValue> {
+    fn word<S>(&mut self, w: &str, v: JsonValue<S>) -> R<JsonValue<S>> {
         let units: Vec<u16> = w.encode_utf16().collect();
         if !self.s[self.i..].starts_with(&units) {
             return self.fail("not a value");
@@ -226,7 +244,7 @@ impl Reader {
         Ok(text)
     }
 
-    fn string(&mut self) -> R<String> {
+    fn string(&mut self) -> R<Vec<u16>> {
         self.i += 1;
         let mut b: Vec<u16> = Vec::new();
         loop {
@@ -237,8 +255,7 @@ impl Reader {
             match c {
                 0x22 => {
                     self.i += 1;
-                    // a lone \\u surrogate, which Kotlin keeps, becomes U+FFFD here: Rust strings are UTF-8
-                    return Ok(String::from_utf16_lossy(&b));
+                    return Ok(b);
                 }
                 0x5C => b.push(self.escape()?),
                 _ => {
@@ -274,7 +291,7 @@ impl Reader {
                 self.i += 4;
                 u16::from_str_radix(&hex, 16).unwrap_or(0)
             }
-            _ => return self.fail(format!("\\{} is no escape", ch(c))),
+            _ => return self.fail(format!("\\{} is no escape", encoded(&[c]))),
         })
     }
 }

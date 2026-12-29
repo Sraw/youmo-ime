@@ -20,17 +20,10 @@ image	board.png	1080	724	16777216	true	c7f088ffd536c4c5
 image	l-key-n.png	108	138	2097152	false	698f7f44a84875c5
 image	l-key-p.png	108	138	2097152	false	701ae00c18b10b85
 image	l-key-function-n.png	108	138	2097152	false	40d38f5fec3796e5
-image	l-key-function-p.png	108	138	2097152	false	701ae00c18b10b85
-image	l-key-enter-n.png	108	138	2097152	false	40d38f5fec3796e5
-image	l-key-enter-p.png	108	138	2097152	false	701ae00c18b10b85
-image	l-key-role-backspace-n.png	108	138	2097152	false	40d38f5fec3796e5
-image	l-key-role-backspace-p.png	108	138	2097152	false	701ae00c18b10b85
-image	l-key-role-shift-n.png	108	138	2097152	false	40d38f5fec3796e5
-image	l-key-role-shift-p.png	108	138	2097152	false	701ae00c18b10b85
 image	icon-backspace.png	48	48	131072	true	9b7da5effaf467a5
 image	icon-enter.png	48	48	131072	true	9b7da5effaf467a5
 image	icon-candidates-expand.png	48	48	131072	true	9b7da5effaf467a5
-xml	5539
+xml	5493
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Plum" variants="light" version="4.0">
   <meta version="1" min-app="0.6.3"/>
@@ -74,15 +67,15 @@ xml	5539
   <style select="key.letter" fill="image(l-key-n.png, 24 24 24 24, 3x)" color="#223344" scale="93%"/>
   <style select="key.letter:pressed" fill="image(l-key-p.png, 24 24 24 24, 3x)" overlay="transparent" color="#ff0000"/>
   <style select="key.function" fill="image(l-key-function-n.png, 24 24 24 24, 3x)" color="#555555" icon-color="#555555" scale="85%"/>
-  <style select="key.function:pressed" fill="image(l-key-function-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
+  <style select="key.function:pressed" fill="image(l-key-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
   <style select="key.space" fill="#dddddd" color="#555555" icon-color="#555555" scale="85%"/>
   <style select="key.space:pressed" fill="#b4b9c2" overlay="transparent"/>
-  <style select="key.enter" fill="image(l-key-enter-n.png, 24 24 24 24, 3x)" color="#555555" icon-color="#555555" scale="85%"/>
-  <style select="key.enter:pressed" fill="image(l-key-enter-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
-  <style select="key[role=backspace]" fill="image(l-key-role-backspace-n.png, 24 24 24 24, 3x)"/>
-  <style select="key[role=backspace]:pressed" fill="image(l-key-role-backspace-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
-  <style select="key[role=shift]" fill="image(l-key-role-shift-n.png, 24 24 24 24, 3x)"/>
-  <style select="key[role=shift]:pressed" fill="image(l-key-role-shift-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
+  <style select="key.enter" fill="image(l-key-function-n.png, 24 24 24 24, 3x)" color="#555555" icon-color="#555555" scale="85%"/>
+  <style select="key.enter:pressed" fill="image(l-key-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
+  <style select="key[role=backspace]" fill="image(l-key-function-n.png, 24 24 24 24, 3x)"/>
+  <style select="key[role=backspace]:pressed" fill="image(l-key-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
+  <style select="key[role=shift]" fill="image(l-key-function-n.png, 24 24 24 24, 3x)"/>
+  <style select="key[role=shift]:pressed" fill="image(l-key-p.png, 24 24 24 24, 3x)" overlay="transparent"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="key mark" color="#80112233"/>
   <style select="key:pressed mark" color="#80445566"/>

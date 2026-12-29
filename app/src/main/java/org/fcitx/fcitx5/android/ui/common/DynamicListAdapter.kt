@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.common
 
 import android.annotation.SuppressLint
+import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
@@ -12,10 +13,16 @@ import android.widget.ImageButton
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.OnBackPressedDispatcher
 import androidx.annotation.CallSuper
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
+
+private val moves = listOf(Triple(R.id.move_row_up, -1, R.string.long_press_move_up), Triple(R.id.move_row_down, 1, R.string.long_press_move_down))
 
 abstract class DynamicListAdapter<T>(
     initialEntries: List<T>,
@@ -69,6 +76,30 @@ abstract class DynamicListAdapter<T>(
         val nameText = entryUi.nameText
         val editButton = entryUi.editButton
         val settingsButton = entryUi.settingsButton
+
+        init {
+            // the handle is for a finger: a screen reader moves the row by its actions
+            ViewCompat.setAccessibilityDelegate(nameText, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    for ((action, by, label) in moves) {
+                        if (place(by) != null) info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(action, host.context.getString(label)))
+                    }
+                }
+
+                override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                    val by = moves.firstOrNull { it.first == action }?.second ?: return super.performAccessibilityAction(host, action, args)
+                    moveItem(bindingAdapterPosition, place(by) ?: return false)
+                    dropped()
+                    return true
+                }
+            })
+        }
+
+        // where [by] rows on is, null where the row cannot go there
+        private fun place(by: Int): Int? = (bindingAdapterPosition + by).takeIf {
+            enableOrder && !multiselect && bindingAdapterPosition != RecyclerView.NO_POSITION && it in entries.indices
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
@@ -85,7 +116,13 @@ abstract class DynamicListAdapter<T>(
                         ?: false
                 else false
             }
-            nameText.text = showEntry(item)
+            val shown = showEntry(item)
+            nameText.text = shown
+            // several rows' boxes and buttons sound alike without their row's name
+            checkBox.contentDescription = shown
+            multiselectCheckBox.contentDescription = shown
+            editButton.contentDescription = editButton.context.getString(R.string.a11y_edit_x, shown)
+            settingsButton.contentDescription = settingsButton.context.getString(R.string.a11y_settings_of_x, shown)
 
             if (multiselect) {
                 handleImage.visibility = View.GONE
@@ -217,7 +254,7 @@ abstract class DynamicListAdapter<T>(
     }
 
     /** Not the user's change, so the listener is not told (nothing to save or undo). */
-    fun showAll(items: List<T>) {
+    open fun showAll(items: List<T>) {
         dragged = null
         _entries.clear()
         _entries.addAll(items)
@@ -250,7 +287,8 @@ abstract class DynamicListAdapter<T>(
     }
 
     /** A drag's step, the rows between closing up; the listener is told once, as the row is let go ([dropped]). */
-    fun moveItem(fromIdx: Int, toIdx: Int) {
+    @CallSuper
+    open fun moveItem(fromIdx: Int, toIdx: Int) {
         if (fromIdx == toIdx) return
         _entries.add(toIdx, _entries.removeAt(fromIdx))
         notifyItemMoved(fromIdx, toIdx)

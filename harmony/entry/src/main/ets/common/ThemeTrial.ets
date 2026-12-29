@@ -8,6 +8,7 @@ import { KeyList, SceneLayout, SceneMeasurer, scenePopup, scenePreview, SceneSiz
 import { askPopup, buildScene, Lacking, Scene } from '../ime/scene/SceneBytes';
 import { IconData, measured, ScenePainter } from '../ime/scene/ScenePainter';
 import { ThemeFiles } from '../ime/scene/ThemeFiles';
+import { listsToDraw, otherWork } from './TrialLists';
 
 // the keyboard's, in the HAP's rawfile (KeyboardPage's LAYOUTS and FRAGMENTS for these boards)
 const FRAGMENTS: string[] = ['grouped-bottom'];
@@ -40,6 +41,9 @@ function rendered(ui: UIContext): Promise<void> {
   return new Promise<void>((done: () => void) => ui.postDelayedFrameCallback(new AfterFrame(done), FRAME_MS));
 }
 
+// as long as the drawing keeps the page from answering at a time: a frame
+const TURN_MS = 16;
+
 class Trial {
   private readonly theme: SceneTheme;
   private readonly painter: ScenePainter;
@@ -54,6 +58,16 @@ class Trial {
     this.files = files;
     this.painter = new ScenePainter(ctx, icons, density);
     this.painter.assets = files;
+  }
+
+  private since: number = Date.now();
+
+  // the page answers between the boards and lists, once a frame's time has gone into them
+  private async turn(): Promise<void> {
+    if (Date.now() - this.since >= TURN_MS) {
+      await otherWork();
+      this.since = Date.now();
+    }
   }
 
   private measure(t: Lacking): SceneSize {
@@ -71,7 +85,8 @@ class Trial {
   }
 
   // false where the keyboard would refuse it and fall back
-  board(layout: SceneLayout, t: ThemeTrial): boolean {
+  async board(layout: SceneLayout, t: ThemeTrial): Promise<boolean> {
+    await this.turn();
     const size = JSON.parse(t.env) as TrialSize;
     const scene = buildScene(this.theme, layout, t.env, this.measurer, (l: Lacking) => this.measure(l)).scene;
     if (scene === undefined) {
@@ -84,12 +99,11 @@ class Trial {
     if (!t.lists) {
       return true;
     }
-    const lists: KeyList[] = [];
-    [false, true].forEach((caps: boolean) => [false, true].forEach((semicolon: boolean) =>
-      lists.push(...layout.keyLists(caps, semicolon).filter((l: KeyList) => l.items.length > 0))));
-    for (const l of lists) {
-      const row = l.items.map((_x: string, i: number) => i);
-      const s = this.popup(() => scenePopup(this.theme, t.env, this.measurer, l.items, [row], 100, 120, 60, 0));
+    for (const items of listsToDraw((caps: boolean, semicolon: boolean) =>
+      layout.keyLists(caps, semicolon).map((l: KeyList) => l.items))) {
+      await this.turn();
+      const row = items.map((_x: string, i: number) => i);
+      const s = this.popup(() => scenePopup(this.theme, t.env, this.measurer, items, [row], 100, 120, 60, 0));
       if (s === undefined) {
         return false;
       }
@@ -144,7 +158,7 @@ export async function themeDraws(ui: UIContext, ctx: CanvasRenderingContext2D, r
           layout = new SceneLayout(raw(`scene/${t.board}.xml`), fragments);
           layouts.set(t.board, layout);
         }
-        if (!trial.board(layout, t)) {
+        if (!await trial.board(layout, t)) {
           return false;
         }
         drawn++;

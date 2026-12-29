@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.ui.main.settings.im
 
 import android.view.View
 import com.google.android.material.materialswitch.MaterialSwitch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
@@ -33,9 +35,15 @@ import splitties.views.dsl.core.wrapContent
 class InputMethodListFragment : ProgressFragment(), OnItemChangedListener<InputMethodEntry>, SearchAnchors {
 
     private fun updateIMState() {
-        if (isInitialized) {
-            fcitx.launchOnReady { f ->
-                f.setEnabledIme(ui.entries.map { it.uniqueName }.toTypedArray())
+        if (!isInitialized) return
+        val asked = ui.entries.toList()
+        fcitx.launchOnReady { f ->
+            // an undo puts back beside those kept meanwhile
+            f.setEnabledIme(asked.map { it.uniqueName }.distinct().toTypedArray())
+            val kept = f.enabledIme().toList()
+            // every one deleted: the host keeps 拼音 and English
+            if (kept.map { it.uniqueName } != asked.map { it.uniqueName }) withContext(Dispatchers.Main) {
+                if (ui.entries == asked) ui.showAll(kept)
             }
         }
     }

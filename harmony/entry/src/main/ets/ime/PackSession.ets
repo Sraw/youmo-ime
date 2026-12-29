@@ -65,6 +65,8 @@ export class PackSession {
   private finding: boolean = false;
   // a good pack did not open in this field: not tried again at each key
   private failed: boolean = false;
+  // reading the settings on the way may ask for the engine again
+  private opening: boolean = false;
   private keepTries: number = 0;
   // fields in a row the pack did not read in
   private unread: number = 0;
@@ -131,15 +133,18 @@ export class PackSession {
   // an engine opened where there is none; [settingsRead]: the settings were, just now. Whatever throws on the way, the key
   // that asked for it is typed
   open(settingsRead: boolean): void {
-    if (this.host.engine() !== undefined || this.failed) {
+    if (this.opening || this.host.engine() !== undefined || this.failed) {
       return;
     }
+    this.opening = true;
     try {
       this.tryOpen(settingsRead);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'engine not opened: %{public}s', (e as Error).message);
       this.failed = this.host.engine() === undefined;
       this.status = this.failed ? this.notOpened() : '';
+    } finally {
+      this.opening = false;
     }
     this.show();
   }

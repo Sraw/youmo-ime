@@ -1,4 +1,4 @@
-//! Kotlin `Popups` / `PopupBuilder` (in part: what the board's scene needs of it).
+//! Popups.
 use crate::kt::round_int;
 use crate::scene::{Op, TextOp};
 use crate::theme::colors::Argb;
@@ -51,6 +51,18 @@ pub fn faded(op: &Op, share: f64) -> Op {
     }
 }
 
+/// In [PopupBuilder::popup]'s `rows`, alone in the top one: the pencil that edits the list, half a key high.
+pub const EDIT: i32 = -2;
+const EDIT_ICON_SHARE: f64 = 0.8;
+
+/// As a screen reader says it, and offers it on the key.
+pub const EDIT_SAID: &str = "编辑这个键的长按";
+
+/// How high the pencil's row is over keys `height` high.
+pub fn edit_height(height: i32) -> i32 {
+    height / 2
+}
+
 pub const PREVIEW_HEIGHT_DP: f64 = 116.0;
 pub const PREVIEW_ROW_DP: f64 = 48.0;
 pub const PREVIEW_MIN_WIDTH_DP: f64 = 38.0;
@@ -98,13 +110,14 @@ pub struct MenuCell {
     pub icon: Option<String>,
 }
 
-use super::content::{Measured, measure};
+use super::content::{DRAWN_TEXT, Measured, measure, readable};
 use super::drawn::{Drawn, Part, PlacedIcon};
 use super::env::Env;
 use super::faces::{self, FaceGeometry};
 use super::measure::{IconSizes, TextMeasurer};
 use super::paint::Paint;
 use crate::clusters::cluster_ends;
+use crate::icons;
 use crate::kt::OMap;
 use crate::scene::{KeyNode, KeyState, Scene, States};
 use crate::shape::{Point, Rect, Shape, kmax, kmin};
@@ -114,7 +127,11 @@ use crate::theme::selector::Target;
 use crate::theme::shape_path::{TOLERANCE, rounded_outline};
 use crate::theme::values::{BUBBLE, Value};
 
-/// Kotlin `PopupBuilder`: a key's preview, its long press's keys and a menu, each its own scene.
+/// board's `preview_label`: the text and size a bubble has of the text given, the words' size and the least one, the key's
+/// width and the padding (px), as the last measures them.
+pub type FitWords = fn(&str, f64, f64, f64, f64, &mut dyn FnMut(&str, f64) -> f64) -> (String, f64);
+
+/// A key's preview, its long press's keys and a menu, each its own scene.
 pub struct PopupBuilder<'a> {
     pub theme: &'a Theme,
     pub env: &'a Env,
@@ -184,7 +201,7 @@ impl PopupBuilder<'_> {
     }
 
     fn paint(&self) -> Paint<'_> {
-        Paint { theme: self.theme, density: self.d() }
+        Paint { theme: self.theme, density: self.d(), bare: None }
     }
 
     fn values(&self, widget: &str, states: &States) -> crate::theme::cascade::Values {
@@ -217,7 +234,7 @@ impl PopupBuilder<'_> {
     pub fn preview_width(&self, text: &str, size: f64) -> f64 {
         let v = self.values("preview", &States::new());
         let t = TextLook::new(&v, self.theme);
-        measure(self.measurer, text, &t, t.weight(), size).m.advance
+        measure(self.measurer, readable(text, DRAWN_TEXT), &t, t.weight(), size).m.advance
     }
 
     pub fn preview(&self, text: &str, key_width: f64, size: Option<f64>) -> Scene {
@@ -226,7 +243,7 @@ impl PopupBuilder<'_> {
         let text_look = TextLook::new(&v, self.theme);
         let s = look.size();
         let pxs = size.unwrap_or(SYMBOL_DP * self.scale() * self.d()) * s;
-        let m = measure(self.measurer, text, &text_look, text_look.weight(), pxs);
+        let m = measure(self.measurer, readable(text, DRAWN_TEXT), &text_look, text_look.weight(), pxs);
         let width =
             kmax(kmax(self.px(PREVIEW_MIN_WIDTH_DP) * s, key_width * s), m.m.advance.ceil() + 2.0 * self.padding() * s)
                 .ceil();
@@ -254,6 +271,17 @@ impl PopupBuilder<'_> {
             vec![node("preview", "preview", face, bounds, States::new(), ops, text)],
             Vec::new(),
         )
+    }
+
+    pub fn preview_words(&self, text: &str, key_width: f64, fit: FitWords, asked: &dyn Fn() -> usize) -> Scene {
+        let (size, least) = self.words_size();
+        let (text, size) = fit(text, size, least, key_width, self.padding(), &mut |t, px| {
+            let before = asked();
+            let width = self.preview_width(t, px);
+            // one not known yet as too wide, so the shorter ones are asked for with it, not a round each
+            if asked() > before { f64::INFINITY } else { width }
+        });
+        self.preview(&text, key_width, Some(size))
     }
 
     fn bubble(&self, head: &Rect, look: &KeyLook<'_>, s: f64, w: f64) -> Shape {
@@ -313,8 +341,13 @@ impl PopupBuilder<'_> {
     }
 
     pub fn popup(&self, labels: &[String], rows: &[Vec<i32>], keys: PopupKeys, selected: i32) -> Scene {
+        let (rows, pencil) = match rows.split_last() {
+            Some((top, keys)) if *top == [EDIT] => (keys, true),
+            _ => (rows, false),
+        };
         let columns = rows.iter().map(Vec::len).max().unwrap_or(0);
-        let panel = Rect::new(0.0, 0.0, columns as f64 * keys.width, rows.len() as f64 * keys.height);
+        let strip = if pencil { f64::from(edit_height(keys.height as i32)) } else { 0.0 };
+        let panel = Rect::new(0.0, 0.0, columns as f64 * keys.width, strip + rows.len() as f64 * keys.height);
         let pv = self.values("popup", &States::new());
         let look = KeyLook { v: &pv, theme: self.theme };
         let face = self.face(&panel, &look);
@@ -338,29 +371,54 @@ impl PopupBuilder<'_> {
                 let m = self.cut(label, keys.width - 2.0 * self.padding(), &|t| {
                     measure(self.measurer, t, &text_look, text_look.weight(), keys.size)
                 });
-                let mut ops = if states.contains(&KeyState::Selected) {
-                    let g =
-                        self.geometry(&face, &cell_look, &cell, &|w| faces::line(&face, w, cell_look.path(), &cell));
-                    let fg = FaceGeometry {
-                        face: Some(face.clone()),
-                        shadow: None,
-                        border: g.border,
-                        pressed: face.clone(),
-                        content: cell,
-                        line: g.line,
-                        depth: None,
-                    };
-                    self.paint().face(&fg, &cell_look, false)
-                } else {
-                    Vec::new()
-                };
+                let mut ops = self.picked(&states, &face, &cell_look, &cell);
                 ops.extend(self.paint().content(&m.at(cell.center_x(), cell.center_y(), Part::Label), &|_| {
                     TextLook::new(&cv, self.theme)
                 }));
                 nodes.push(node(&format!("popup/{index}"), "popup", face, cell, states, ops, label));
             }
         }
+        if pencil {
+            nodes.push(self.pencil(Rect::new(0.0, 0.0, panel.width(), strip), selected == EDIT));
+        }
         Scene::new(panel.width(), panel.height(), base, nodes, Vec::new())
+    }
+
+    fn pencil(&self, cell: Rect, selected: bool) -> KeyNode {
+        let states: States = if selected { [KeyState::Selected].into_iter().collect() } else { States::new() };
+        let v = self.cell_values(&states);
+        let look = KeyLook { v: &v, theme: self.theme };
+        let face = self.face(&cell, &look);
+        let (w, h) = self.icons.dp(icons::EDIT);
+        let scale = kmin(cell.width() / w, cell.height() / h) * EDIT_ICON_SHARE;
+        let (w, h) = (w * scale / 2.0, h * scale / 2.0);
+        let (x, y) = (cell.center_x(), cell.center_y());
+        let icon = Drawn::of_icon(PlacedIcon {
+            name: icons::EDIT.into(),
+            bx: Rect::new(x - w, y - h, x + w, y + h),
+            part: Part::Icon,
+        });
+        let mut ops = self.picked(&states, &face, &look, &cell);
+        ops.extend(self.paint().content(&icon, &|_| TextLook::new(&v, self.theme)));
+        node("popup/edit", "popup", face, cell, states, ops, EDIT_SAID)
+    }
+
+    // a cell's own ground, the picked one's alone
+    fn picked(&self, states: &States, face: &Shape, look: &KeyLook<'_>, cell: &Rect) -> Vec<Op> {
+        if !states.contains(&KeyState::Selected) {
+            return Vec::new();
+        }
+        let g = self.geometry(face, look, cell, &|w| faces::line(face, w, look.path(), cell));
+        let fg = FaceGeometry {
+            face: Some(face.clone()),
+            shadow: None,
+            border: g.border,
+            pressed: face.clone(),
+            content: *cell,
+            line: g.line,
+            depth: None,
+        };
+        self.paint().face(&fg, look, false)
     }
 
     fn cut(&self, label: &str, room: f64, measure: &dyn Fn(&str) -> Measured) -> Measured {
@@ -446,7 +504,7 @@ impl PopupBuilder<'_> {
                 }
                 None => {
                     let t = TextLook::new(&v, self.theme);
-                    measure(self.measurer, &item.label, &t, t.weight(), keys.size).at(
+                    measure(self.measurer, readable(&item.label, DRAWN_TEXT), &t, t.weight(), keys.size).at(
                         cell.center_x(),
                         cell.center_y(),
                         Part::Label,

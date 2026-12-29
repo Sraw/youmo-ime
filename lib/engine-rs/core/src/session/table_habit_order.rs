@@ -28,7 +28,7 @@ fn item(at: usize, text: &[u16]) -> Item<usize> {
 }
 
 /// `order`: [original] positions reordered under [here] after [prev], the user's own words ([mine] among them,
-/// hand-added ones the learner has not; None for no such tier) next after those used there; None where nothing is
+/// hand-added ones the learner has not; None for no such tier; [alone]: no others, though learned) next after those used there; None where nothing is
 /// learned. Only the first [reach] (the 重码) may move. The first is the table's next where its first is [aside]: hidden,
 /// or put back by the user.
 pub fn order(
@@ -36,6 +36,7 @@ pub fn order(
     here: &Code,
     prev: &[u16],
     mine: Option<&[Text]>,
+    alone: bool,
     original: &[usize],
     reach: usize,
     own: &dyn Fn(usize) -> bool,
@@ -46,7 +47,9 @@ pub fn order(
         return None;
     }
     let ours = original[..reach].iter().copied().filter(|&at| own(at));
-    let view = rank_view(h, false, mine.is_some(), true).with_added(mine.unwrap_or_default());
+    let view = rank_view(h, false, mine.is_some(), true);
+    let mine = mine.unwrap_or_default();
+    let view = if alone { view.with_alone(mine) } else { view.with_added(mine) };
     let imported = |at: usize| {
         let mut i = item(at, &text(at));
         i.imported = view.import_order(&i.words.text) >= 0;

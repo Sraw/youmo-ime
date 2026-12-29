@@ -49,7 +49,24 @@ pub enum Check {
     /// A built-in theme's schema name (`amoled-black`) or `user:<id>`, then `#light` or `#dark` for one of a theme's
     /// two versions: a theme setting's value as a backup writes it.
     ThemeRef,
+    /// 双拼's scheme: the app's own by [SCHEMES]' names, or a user's id as the engine's `scheme_file::is_id` has it.
+    Scheme,
 }
+
+/// The app's own 双拼 schemes, then those it adds with one tap, as [Check::Scheme] takes them.
+pub const SCHEMES: [&str; 11] = [
+    "Ziranma",
+    "MS",
+    "Xiaohe",
+    "Shoudao",
+    "Luan17",
+    "ABC",
+    "PinyinJiajia",
+    "Ziguang",
+    "GB Standard",
+    "Zhongwenzhixing",
+    "Sogou",
+];
 
 impl Check {
     pub fn takes(self, s: &str) -> bool {
@@ -59,6 +76,10 @@ impl Check {
                 let (id, user) = name.strip_prefix("user:").map_or((name, false), |id| (id, true));
                 let fits = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || (user && c == '_');
                 !id.is_empty() && id.len() <= 64 && id.chars().all(fits)
+            }
+            Check::Scheme => {
+                let own = |h: &str| h.len() == 8 && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+                SCHEMES.contains(&s) || s.strip_prefix("own-").is_some_and(own)
             }
         }
     }
@@ -73,8 +94,9 @@ pub fn theme_version(s: &str) -> (&str, &str) {
 /// The longest [TextRule::Free] value a backup carries, in bytes.
 pub const TEXT_MAX: usize = 4096;
 
-/// [TextRule::Long]'s: every key's swipes, four ways each, or every key's long press list.
-pub const LONG_TEXT_MAX: usize = 16384;
+/// [TextRule::Long]'s: every key's swipes, four ways each, or every key's long press list, a dozen layouts of 300 keys
+/// among them. 0.8.0 took 16384: a longer one in a backup is the one setting it leaves out, and says so.
+pub const LONG_TEXT_MAX: usize = 131_072;
 
 /// The version of a backup's settings.json: up by one when a setting's written form changes, with a step in [MIGRATIONS].
 pub const SETTINGS_V: u32 = 1;
@@ -111,7 +133,6 @@ pub const FACTS: &[(&str, &str)] = &[
     ("pinyin_nine_drawn", "pinyin's keyboard draws as the nine keys"),
     ("english_nine_drawn", "English's keyboard draws as the nine keys"),
     ("code_row_inside", "the code row is in the keyboard whatever code_row_style says"),
-    ("user_letter_layouts", "the user has made a letter layout of their own"),
 ];
 
 pub const ANDROID: &str = "android";

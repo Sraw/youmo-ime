@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.scene
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
@@ -15,16 +16,13 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.Icons
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.layout.Include
 import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,7 +34,7 @@ class TextBoardSceneTest {
     // the keys qwerty.xml shows for [state], in order
     private fun keys(state: TextBoardState, split: Boolean = false): List<String> {
         val env = SceneData.portrait.copy(input = state.input(), split = split)
-        val scene = (SceneBuilder(theme, env, SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value
+        val scene = TestScenes.scene(theme, SceneData.read("qwerty.xml"), env)
         return scene.keys.map { it.id }.distinct()
     }
 
@@ -57,10 +55,11 @@ class TextBoardSceneTest {
 
     @Test
     fun aTablesKeys() {
-        val looking = keys(TextBoardState(table = true, tableLookUp = true, lookingUp = true, tableExtra = '*'))
+        assertEquals("ziranma", TextBoardState(table = true, tableName = "ziranma").input().table)
+        val looking = keys(TextBoardState(table = true, tableLookUp = true, lookingUp = true, tableExtra = "star"))
         assertTrue("lookup-on" in looking && "star" in looking)
         assertFalse("shift" in looking || "lookup" in looking)
-        val typing = keys(TextBoardState(table = true, tableLookUp = true, composing = true, tableExtra = ';'))
+        val typing = keys(TextBoardState(table = true, tableLookUp = true, composing = true, tableExtra = "semicolon"))
         assertTrue("lookup" in typing && "confirm" in typing && "semicolon" in typing)
         assertFalse("enter" in typing)
         // 五笔, 五笔拼音: no 拼 key, ⇧ kept while a code is typed too
@@ -73,7 +72,6 @@ class TextBoardSceneTest {
         assertTrue("enter" in keys(TextBoardState(composing = true)))
         // and is no other environment (English's word): the keyboard keeps the scene it had (TextKeyboard.scene)
         assertEquals(TextBoardState(semicolonScheme = true).input(), TextBoardState(semicolonScheme = true, composing = true).input())
-        assertNull(TextBoardState(tableExtra = 'x').input().tableExtra)
     }
 
     // pinyin or 双拼 typed: 分词 in Shift's place, Return kept, a table's keys not shown; never on a table
@@ -87,8 +85,8 @@ class TextBoardSceneTest {
         assertFalse("apostrophe" in keys(TextBoardState(table = true, composing = true, separating = true)))
         assertFalse("apostrophe" in keys(TextBoardState(composing = true)))
         val env = SceneData.portrait.copy(input = TextBoardState(separating = true).input())
-        val scene = (SceneBuilder(theme, env, SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value
-        val plain = (SceneBuilder(theme, SceneData.portrait.copy(input = TextBoardState().input()), SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value
+        val scene = TestScenes.scene(theme, SceneData.read("qwerty.xml"), env)
+        val plain = TestScenes.scene(theme, SceneData.read("qwerty.xml"), SceneData.portrait.copy(input = TextBoardState().input()))
         val separator = scene.keys.single { it.id == "apostrophe" }
         assertEquals(plain.keys.single { it.id == "shift" }.bounds, separator.bounds)
         assertEquals("分词", separator.label)
@@ -115,12 +113,12 @@ class TextBoardSceneTest {
         for (c in asking) {
             val others = c.anyOf.flatten().filter { it.name != "composing" && it.name != "table" }.map { it.copy(negated = false) }.distinct()
             for (set in 0 until (1 shl others.size)) {
-                fun holds(composing: Boolean) = c.holds { name, values ->
-                    when (name) {
+                fun holds(composing: Boolean) = c.anyOf.any { all ->
+                    all.all { it.negated != when (it.name) {
                         "composing" -> composing
                         "table" -> false
-                        else -> others.indexOfFirst { it.name == name && it.values == values }.let { set and (1 shl it) != 0 }
-                    }
+                        else -> others.indexOf(it.copy(negated = false)).let { set and (1 shl it) != 0 }
+                    } }
                 }
                 assertEquals("$c", holds(false), holds(true))
             }
@@ -144,7 +142,7 @@ class TextBoardSceneTest {
         val state = TextBoardState(table = true, roots = true)
         assertTrue(state.input().roots)
         val env = SceneData.portrait.copy(input = state.input(), texts = SceneData.portrait.texts.copy(alts = ('a'..'z').associate { "full/$it" to "$it" }, other = roots))
-        val g = (SceneBuilder(theme, env, SceneData.measurer).build(SceneData.qwerty, emptyMap()) as Parsed.Ok).value.keys.first { it.id == "g" }
+        val g = TestScenes.scene(theme, SceneData.read("qwerty.xml"), env).keys.first { it.id == "g" }
         assertEquals(wubi.label('g'), g.label)
         assertEquals("g", g.alt)
     }
@@ -199,7 +197,7 @@ class TextBoardSceneTest {
         val preset = SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
         assertEquals(MarkContent.Icon("select-all"), preset.shortcuts["full/a:down"])
         assertEquals(MarkContent.Icon("cursor-move"), preset.shortcuts["fn/space:up"])
-        val flipped = SceneMarks.settings(SwipeSlots.Default.flippedAll(listOf("fn/space")), KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
+        val flipped = SceneMarks.settings(SwipeSlots.parse("@1\tfirst-down\nfn/space.up\tnone\nfn/space.down\tedit_menu"), KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
         assertFalse(flipped.firstUp)
         assertEquals(MarkContent.Icon("select-all"), flipped.shortcuts["full/a:up"])
         assertEquals(MarkContent.Icon("cursor-move"), flipped.shortcuts["fn/space:down"])
@@ -216,12 +214,14 @@ class TextBoardSceneTest {
 
     @Test
     fun everyCommandHasAnIconName() {
-        val names = KeyCommand.entries.map(SceneMarks::icon)
-        assertEquals(names.size, names.toSet().size)
+        // 切到… one for them all
+        val (methods, others) = KeyCommand.entries.partition { it.method != null }
+        assertEquals(setOf("switch-to-method"), methods.map(SceneMarks::icon).toSet())
+        assertEquals(others.size, others.map(SceneMarks::icon).toSet().size)
         assertEquals("hide-keyboard", SceneMarks.icon(KeyCommand.HideKeyboard))
         assertEquals("undo", SceneMarks.icon(KeyCommand.Undo))
         assertEquals("stroke-p", SceneMarks.icon(KeyCommand.StrokePie))
         // each one a theme may name, which the app draws (its SceneIcons test)
-        assertEquals(Icons.COMMANDS.toSet(), names.toSet())
+        assertEquals(Icons.COMMANDS.toSet(), KeyCommand.entries.map(SceneMarks::icon).toSet())
     }
 }

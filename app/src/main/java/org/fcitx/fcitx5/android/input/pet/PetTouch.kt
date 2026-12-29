@@ -45,8 +45,12 @@ internal class PetTouch(
     private var downX = 0f
     private var downY = 0f
     private var snapped = false
-    private val held = Runnable { if (owner.held(SystemClock.uptimeMillis(), lifts = placer.standing != null)) lift() }
-    private val single = Runnable { gesture(owner.timeout(SystemClock.uptimeMillis())) }
+    private val held = Runnable {
+        val lifts = owner.held(SystemClock.uptimeMillis(), lifts = placer.standing != null)
+        waited()
+        if (lifts) lift()
+    }
+    private val single = Runnable(::waited)
 
     // the cells as last merged, kept till the box or the cells change: the region is asked for on every traversal
     private val cells = Region()
@@ -121,7 +125,12 @@ internal class PetTouch(
                 if (i < 0) return true
                 val x = e.getRawX(i)
                 val y = e.getRawY(i)
-                if (owner.lifted) dragTo(x, y) else owner.move(x, y)
+                if (owner.lifted) {
+                    dragTo(x, y)
+                } else {
+                    owner.move(x, y)
+                    waited()
+                }
             }
             MotionEvent.ACTION_UP -> {
                 view.removeCallbacks(held)
@@ -129,6 +138,8 @@ internal class PetTouch(
                 if (i < 0) return true
                 val x = e.getRawX(i)
                 val y = e.getRawY(i)
+                owner.move(x, y)
+                waited()
                 val act = owner.up(now, x, y, double = actions()[Gesture.DOUBLE] != null)
                 // a second touch that was no tap leaves the first to run as its wait ends
                 if (act == PetTouchGate.Act.DOUBLE) view.removeCallbacks(single)
@@ -148,6 +159,9 @@ internal class PetTouch(
             PetTouchGate.Act.NONE, PetTouchGate.Act.DROP -> Unit
         }
     }
+
+    // a tap whose wait is over, once the touch after it is no second one: before what that touch does
+    private fun waited() = gesture(owner.timeout(SystemClock.uptimeMillis()))
 
     // a key or a finger the pet did not take means no second tap is coming: the waiting one runs before what they do
     private fun tapNow() {

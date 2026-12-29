@@ -14,7 +14,11 @@ async function open(old) {
   const content = h('textarea', { rows: 5 });
   content.value = old?.content ?? '';
   const put = () => ask('quick.put', {
-    old, new: { key: key.value.trim(), content: content.value, note: note.value.trim(), folder: folder.value.trim() },
+    old,
+    new: {
+      key: key.value.trim(), content: content.value, note: note.value.trim(), folder: folder.value.trim(),
+      variables: old?.variables ?? false,
+    },
   });
   await edit(t(old ? 'quick_phrase_change' : 'quick_phrase_new'), [
     field(t('quick_phrase_key'), key), field(t('quick_phrase_content'), content), field(t('quick_phrase_note'), note),

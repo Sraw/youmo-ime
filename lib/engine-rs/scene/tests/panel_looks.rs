@@ -1,4 +1,4 @@
-//! Kotlin PanelLooksTest: the panels, `clipboard`, `picker`, `editing`, `voice`, and the handwriting pad's ink and grid.
+//! The panels, `clipboard`, `picker`, `editing`, `voice`, and the handwriting pad's ink and grid.
 mod common;
 use common::{forms, material_light, material_light_source, ok, problems, qwerty, theme, warnings, with_style};
 use std::rc::Rc;
@@ -404,4 +404,59 @@ fn no_slot_but_the_pad_has_ink() {
         ok(SceneBuilder::new(t, &forms::block(), &FixedMeasurer, &Material, None).build(&qwerty(), &Vec::new()));
     assert!(letters.slots.iter().all(|s| s.ink.is_none()), "{:?}", letters.slots);
     assert!(!scene_text::of(&letters).contains("  ink "));
+}
+
+#[test]
+fn a_shell_takes_only_what_the_theme_writes() {
+    let s = looks().shell(&none());
+    assert_eq!((s.preedit, s.cursor, s.divider, s.spaced), (None, None, None, false));
+    assert_eq!(
+        (s.tool_fill, s.tool_on_fill, s.tool_radius, s.tool_pressed, s.candidate_pressed),
+        (None, None, None, None, None)
+    );
+    assert_eq!(
+        (s.clipboard_fill, s.clipboard_color, s.clipboard_radius),
+        (argb(CLIPBOARD_ENTRY), argb(KEY_TEXT), None)
+    );
+    assert_eq!(
+        (s.editing_fill, s.editing_radius, s.voice_fill, s.voice_blur_dp, s.wave, s.wave_fill),
+        (None, None, None, None, None, None)
+    );
+    assert_eq!((s.side_fill, s.side_icon, s.side_radius, s.side_pressed), (None, None, None, None));
+
+    let radius = |dp: f64| Some(values::Radius { corners: [dp; 4], half: false });
+    let red = Some(argb(0xffff0000));
+    let s = looks_with(
+        r##"<style select="preedit" color="#ff0000"/>
+        <style select="toolbar" radius="3dp"/><style select="toolbar:selected" fill="#ff0000"/>
+        <style select="toolbar:pressed, candidate:pressed, side-button:pressed" overlay="#ff0000"/>
+        <style select="candidates-divider" fill="#ff0000"/><style select="candidate" gap="2dp"/>
+        <style select="clipboard" radius="4dp"/><style select="editing" fill="#ff0000" radius="5dp"/>
+        <style select="voice" fill="#ff0000" blur="6dp"/><style select="voice mic" fill="#ff0000" icon-color="#ff0000"/>
+        <style select="side-button" fill="#ff0000" icon-color="#ff0000" shape="rect" radius="7dp"/>"##,
+    )
+    .shell(&none());
+    assert_eq!((s.preedit, s.cursor), (red, red), "the cursor in the code's colour");
+    assert_eq!((s.tool_fill, s.tool_on_fill, s.tool_radius), (None, red, radius(3.0)));
+    assert_eq!((s.tool_pressed, s.candidate_pressed, s.side_pressed), (red, red, red));
+    assert_eq!((s.divider, s.spaced, s.clipboard_radius), (red, true, radius(4.0)));
+    assert_eq!((s.editing_fill, s.editing_radius), (red, radius(5.0)));
+    assert_eq!((s.voice_fill, s.voice_blur_dp, s.wave, s.wave_fill), (red, Some(6.0), red, red));
+    assert_eq!((s.side_fill, s.side_icon, s.side_radius), (red, red, radius(7.0)));
+
+    let s = looks_with(
+        r##"<style select="toolbar, side-button" fill="#ff0000"/><style select="clipboard" radius="8dp 0 0 2dp"/>
+        <style select="voice" blur="6dp"/>"##,
+    )
+    .shell(&none());
+    assert!(s.tool_pressed.is_some() && s.tool_pressed == s.side_pressed, "a press over a fill shows as a key's");
+    assert_eq!(s.clipboard_radius, radius(8.0), "the largest all round");
+    assert!(s.voice_fill.is_some_and(|c| (1..255).contains(&c.alpha())), "a blur is seen through the fill of none");
+}
+
+#[test]
+fn a_categorys_colour_alone_is_the_themes() {
+    assert!(!looks().picker(&none(), false).written);
+    let p = looks_with(r##"<style select="picker:selected categories" color="#ff0000"/>"##).picker(&none(), false);
+    assert_eq!((p.written, p.selected.fill, p.selected.color), (true, None, argb(0xffff0000)));
 }

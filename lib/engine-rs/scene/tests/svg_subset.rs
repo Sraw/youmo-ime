@@ -1,4 +1,4 @@
-//! Kotlin SvgSubsetTest: what an icon's SVG may be, and what is read of it.
+//! What an icon's SVG may be, and what is read of it.
 use youmo_scene::parsed::Parsed;
 use youmo_scene::shape::Rect;
 use youmo_scene::theme::colors::Argb;

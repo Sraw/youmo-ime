@@ -8,7 +8,7 @@ import { clipRecent } from 'libyoumo_ohos.so';
 import { CLIP_ON_AT, ClipMarks, ClipRead } from '../common/ClipRead';
 import { notWhole } from '../common/ClipTake';
 import { pasteboardGranted } from '../common/PasteboardGrant';
-import { cleaned, clipsChanged, pasteboardCopied, splitClip } from './ClipboardPanel';
+import { cleaned, CLIPBOARD, clipsChanged, pasteboardCopied, splitClip } from './ClipboardPanel';
 import { BAR_FOLD, SUMS } from './SumOffer';
 import { Typing } from './Typing';
 
@@ -51,18 +51,25 @@ function dropClipHint(): void {
   SUMS.turns++;
 }
 
+/** Those of 最近 just deleted: a hint of one of them goes with it. */
+export function clipsDeleted(ids: number[]): void {
+  if (CLIP_HINT.id !== undefined && ids.includes(CLIP_HINT.id)) {
+    dropClipHint();
+  }
+}
+
 // as the panel's paste button keeps one; the id of the kept clip
 function keep(text: string): number | undefined {
+  CLIPBOARD.copies++;
   const s = Typing.settingsNow();
   const kept = s.clipboardClearUrls ? cleaned(text) : text;
   try {
     const clips = Typing.clips();
-    if (clips === undefined || !clips.add(kept, Date.now(), s.clipboardLimit)) {
-      return undefined;
+    const id = clips?.add(kept, Date.now(), s.clipboardLimit) ?? undefined;
+    if (id !== undefined) {
+      clipsChanged();
     }
-    clipsChanged();
-    // kept or found there, it is first in 最近 now
-    return clips.list(false)[0]?.id;
+    return id;
   } catch (e) {
     hilog.error(DOMAIN, TAG, 'clipboard: %{public}s', (e as Error).message);
     return undefined;
@@ -146,6 +153,10 @@ function look(fresh: boolean): void {
 /** The panel shows: what was copied meanwhile is taken in, and each copy while it is up. */
 export function clipWatchShown(of: common.Context): void {
   context = of;
+  Typing.pastedText = async () => {
+    const text = pasteboardGranted(of) ? (await pasteboardCopied()).text : undefined;
+    return CLIP_HINT.masked && text === CLIP_HINT.text ? undefined : text;
+  };
   if (!listening) {
     try {
       pasteboard.getSystemPasteboard().on('update', changed);
@@ -178,13 +189,19 @@ export function clipWatchHidden(): void {
 
 /** The hint tapped: its text goes in, as a paste from 最近 would. */
 export function takeClipHint(): void {
-  const hint: ClipHint = { text: CLIP_HINT.text, id: CLIP_HINT.id, masked: CLIP_HINT.masked };
-  dropClipHint();
-  const wrote = Typing.text(hint.text, '', false);
+  const id = CLIP_HINT.id;
+  if (Typing.runsLines(CLIP_HINT.text)) {
+    return;
+  }
+  const wrote = Typing.text(CLIP_HINT.text, '', false, CLIP_HINT.masked);
+  // none of it in, the hint stays to be tapped again; part of it, another tap would put that in twice
+  if (wrote !== 'none') {
+    dropClipHint();
+  }
   if (wrote !== 'all') {
     Typing.tell(notWhole(wrote));
+    return;
   }
-  const id = hint.id;
   if (Typing.settingsNow().clipboardUsedFirst && id !== undefined) {
     try {
       Typing.clips()?.used([id], Date.now());

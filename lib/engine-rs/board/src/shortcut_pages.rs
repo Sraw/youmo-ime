@@ -30,6 +30,8 @@ pub struct Page {
     pub rows: Vec<Vec<Key>>,
     pub left_aligned: bool,
     pub title: Option<String>,
+    /// A letters layout of the user's: its keys have 按键 as the app's do.
+    pub letters: bool,
 }
 
 const LAYOUT: &str = "layout:";
@@ -39,7 +41,7 @@ const STROKE: &str = "stroke";
 
 impl Page {
     fn new(form: &str, rows: Vec<Vec<Key>>) -> Self {
-        Self { form: form.into(), rows, left_aligned: false, title: None }
+        Self { form: form.into(), rows, left_aligned: false, title: None, letters: false }
     }
 
     pub fn names(&self) -> impl Iterator<Item = &str> {
@@ -158,7 +160,8 @@ pub fn of(id: &str, name: &str, layout: &Layout, fragments: &OMap<String, Fragme
             rows.push(keys);
         }
     }
-    Page { title: Some(name.into()), ..Page::new(&format!("{LAYOUT}{id}"), rows) }
+    let letters = layout.family == "letters";
+    Page { title: Some(name.into()), letters, ..Page::new(&format!("{LAYOUT}{id}"), rows) }
 }
 
 fn shown(name: &str, a: &KeyAttrs, group: bool, chinese: bool) -> String {
@@ -179,7 +182,7 @@ fn label_of(name: &str, a: &KeyAttrs, chinese: bool) -> String {
         Some(Text::Literal(text)) => text.split('\n').next().map(String::from),
         Some(Text::Binding { name, arg }) => arg.as_ref().map(|arg| match (name.as_str(), arg.as_str()) {
             // `{group:xy}`, `{case:a}`
-            ("group" | "case", _) => arg.replace(';', "").to_uppercase(),
+            ("group" | "case" | text::SP_KEYS, _) => arg.replace(';', "").to_uppercase(),
             // `{punct:,}` on 笔画's tab alone: its ， and 。 are keys of its own, a user layout's keep the label they had
             (text::PUNCT, ",") if chinese => "，".into(),
             (text::PUNCT, ".") if chinese => "。".into(),
@@ -195,6 +198,38 @@ fn label_of(name: &str, a: &KeyAttrs, chinese: bool) -> String {
 /// The tab it is shared with (the function keys' none).
 pub fn shared_with<'a>(page: &Page, name: &str, pages: &'a [Page]) -> Option<&'a Page> {
     pages.iter().find(|p| p.form != page.form && p.form != FUNCTION && p.names().any(|n| n == name))
+}
+
+/// Whether the page has the long press of the key `name` to edit, so its popup has the pencil: a function key's own list (，
+/// and 。, not Return's), a key of the app's tabs, or any of a board with a tab of its own, `tabbed` (乱序17's, 笔画's, a
+/// layout of the user's an input method is typed on).
+pub fn edits_list(name: &str, tabbed: bool) -> bool {
+    let id = KeyId::of(name);
+    if id.is_function() {
+        return key_defaults::function(id.key()).is_some();
+    }
+    tabbed || APP.iter().any(|p| p.names().any(|n| n == id.name()))
+}
+
+/// The tab and place the key `name` is edited at, as opened from the keyboard: the tab of the `layout` it was held on first,
+/// else the first that has it.
+pub fn place_of(pages: &[Page], name: &str, layout: Option<&str>) -> Option<(usize, usize, usize)> {
+    let id = KeyId::of(name);
+    let at = |p: &Page| {
+        let is = |k: &Key| {
+            if p.form == FUNCTION {
+                id.is_function() && k.label == id.key()
+            } else {
+                !p.elsewhere(k) && k.name == id.name()
+            }
+        };
+        p.rows.iter().enumerate().find_map(|(r, row)| Some((r, row.iter().position(is)?)))
+    };
+    let found = |own: bool| {
+        let mut all = pages.iter().enumerate().filter(|(_, p)| !own || layout.is_some() && p.layout() == layout);
+        all.find_map(|(i, p)| at(p).map(|(r, k)| (i, r, k)))
+    };
+    found(true).or_else(|| found(false))
 }
 
 /// Keys its tab outlines: a slot set or a user long press; a key counts once however many of its ways are set.

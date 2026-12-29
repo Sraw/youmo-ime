@@ -169,11 +169,6 @@ internal class PetActionsCard(
             card.editedSaid = R.string.pet_actions_card_edited
         }
 
-        /** One a later version wrote is kept as it is. */
-        fun resetAll() {
-            if (!load().newer) save(RustPetActions.Empty)
-        }
-
         /** 「宠物 · 轻点」 and the rest, for the settings' search. */
         fun entries(ctx: Context): List<PageEntry> =
             Gesture.entries.map { PageEntry(listOf(R.string.pet_actions, nameOf(it)).joinToString(" · ", transform = ctx::getString), ROW + it.id) } +

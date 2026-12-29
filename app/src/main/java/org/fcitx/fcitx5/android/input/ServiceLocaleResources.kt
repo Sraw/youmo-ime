@@ -14,7 +14,7 @@ import androidx.core.os.LocaleListCompat
 import org.fcitx.fcitx5.android.utils.Locales
 import java.util.concurrent.atomic.AtomicReference
 
-/** An input method's window takes the display's configuration, the phone's language, even where Android 13 gives the app its own. */
+/** An input method's window takes the display's configuration, the phone's language, even where Android 13 gives the app its own; so does the application below 13. */
 class ServiceLocaleResources(private val service: Context) {
 
     private class Localized(val locales: LocaleListCompat?, val resources: Resources?)

@@ -17,6 +17,18 @@ pub fn text(s: &str) -> String {
     o
 }
 
+/// A Kotlin string's text: half a surrogate pair kept, as JSON writes one.
+pub fn units(s: &[u16]) -> String {
+    let parts = char::decode_utf16(s.iter().copied()).map(|c| match c {
+        Ok(c) => {
+            let quoted = text(c.encode_utf8(&mut [0; 4]));
+            quoted[1..quoted.len() - 1].to_string()
+        }
+        Err(half) => format!("\\u{:04x}", half.unpaired_surrogate()),
+    });
+    format!("\"{}\"", parts.collect::<String>())
+}
+
 pub fn opt(s: Option<&str>) -> String {
     s.map_or_else(null, text)
 }
@@ -62,6 +74,7 @@ mod tests {
     #[test]
     fn a_text_escapes_what_json_cannot_hold_and_a_number_is_always_json() {
         assert_eq!(text("a\"b\\c\n\u{1}é"), r#""a\"b\\c\u000a\u0001é""#);
+        assert_eq!(units(&[0x22, 0xd83d, 0xde00, 0xd800, 0x41]), "\"\\\"\u{1f600}\\ud800A\"");
         assert_eq!(num(Some(1.5)), "1.5");
         assert_eq!([num(Some(f64::NAN)), num(Some(f64::INFINITY)), num(None)], ["null", "null", "null"]);
     }

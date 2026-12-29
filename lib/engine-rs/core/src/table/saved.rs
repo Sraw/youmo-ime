@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 /// Saved words by code, in code order, so the codes a prefix starts are a range.
 pub type ByCode = BTreeMap<Text, Vec<Text>>;
 
-/// The words [im]'s table remembered, as the record keeps them (`table/SavedPhrases.kt`): those the table lacks, in
+/// The words [im]'s table remembered, as the record keeps them: those the table lacks, in
 /// saved order; reread as the record's table words change. Without a [log] (habits off) nothing is saved.
 pub struct SavedPhrases<'d> {
     table: Rc<TableDictionary<'d>>,
@@ -30,11 +30,6 @@ fn lock(log: &Mutex<LearnLog>) -> std::sync::MutexGuard<'_, LearnLog> {
 impl<'d> SavedPhrases<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, im: Text, log: Option<Arc<Mutex<LearnLog>>>) -> Self {
         SavedPhrases { table, im, log, read: RefCell::new((u64::MAX, -1, Rc::default())) }
-    }
-
-    /// `Staged::seen` for this table, kept with the record: whether [text] is to be learned now. Never without one.
-    pub fn staged_seen(&self, text: &[u16], before: &[u16], after: &[u16]) -> bool {
-        self.log.as_ref().is_some_and(|log| lock(log).staged().seen(&self.im, text, before, after))
     }
 
     /// `saved()`: the map as the record now has it.

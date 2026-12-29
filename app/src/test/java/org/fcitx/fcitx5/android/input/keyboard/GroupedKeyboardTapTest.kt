@@ -149,21 +149,21 @@ class GroupedKeyboardTapTest {
     @Uat("PY-142", "SP-48", "SP-49")
     fun everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem() {
         val made = listOf(
-            "拼音 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false, ownGroups = true),
-            "双拼 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18),
-            "双拼 14" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key),
+            "拼音 18" to GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.PINYIN18),
+            "双拼 18" to GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true),
+            "双拼 14" to GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN14),
         )
         for ((what, k) in made) {
             keyboard = wired(k)
             val letters = if (what.endsWith("18")) NineKeyLetters.G18 else NineKeyLetters.G14
-            assertEquals(what, letters.codes.toSet(), keyboard.typingKeys().map { it.first }.toSet())
+            assertEquals(what, letters.codes.toSet(), keyboard.typingKeys().map { it.char }.toSet())
             sent.clear()
             touches.clear()
             val bn = key("BN")
             touch(bn, bn.width * 0.9f)
             val touch = touches.single()!!
             assertTrue("$what ${touch.near}", touch.near(letters.key('m')) != null)
-            assertEquals(what, letters.key('b'), keyboard.typingKeys().single { it.second.id == bn.id && !it.second.copy }.first)
+            assertEquals(what, letters.key('b'), keyboard.typingKeys().single { it.key.id == bn.id && !it.key.copy }.char)
         }
     }
 
@@ -207,7 +207,7 @@ class GroupedKeyboardTapTest {
         }
     }
 
-    // groups a layout writes that are not the keyboard's, on a keyboard of no own groups (双拼's): logged, the
+    // groups a layout writes that are not the keyboard's and lack a key typed there (微软's ;): logged, the
     // keyboard's groups typed as ever
     @Test
     fun aLayoutsOtherGroupsAreLoggedAndTheKeyboardsKept() {
@@ -224,11 +224,11 @@ class GroupedKeyboardTapTest {
         }
         timber.log.Timber.plant(tree)
         try {
-            keyboard = grouped()
+            keyboard = wired(GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN14, semicolon = true))
             val bn = key("BN")
             assertTrue(bn is SceneShownKey)
             touch(bn, bn.width * 0.25f)
-            assertEquals(listOf<KeyAction>(tap(g14Code('b'), 0.25f)), sent)
+            assertEquals(listOf<KeyAction>(KeyAction.SymAction(KeySym(UNICODE + Keyboard.shuangpinTap(g14Code('b'), 0.25f)), KeyStates.Virtual)), sent)
             assertTrue(logged.toString(), logged.single().contains(NineKeyLetters.G14.tag()))
         } finally {
             timber.log.Timber.uproot(tree)

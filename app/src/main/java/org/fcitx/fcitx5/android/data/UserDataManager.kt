@@ -4,11 +4,16 @@
  */
 package org.fcitx.fcitx5.android.data
 
+import android.content.ClipDescription
 import android.content.Context
 import android.os.Environment
 import androidx.annotation.VisibleForTesting
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -19,6 +24,8 @@ import org.fcitx.fcitx5.android.backup.RestorePlan
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_DATABASE
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorite
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.data.clipboard.keepFavoritesToMerge
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
@@ -36,6 +43,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeSeparators
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
 import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupBuiltIn
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupCaps
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
@@ -43,7 +51,10 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPlatform
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoom
+import org.fcitx.fcitx5.android.engine.rs.ffi.mergedInputMethods
 import org.fcitx.fcitx5.android.host.ConfigHome
+import org.fcitx.fcitx5.android.host.HandwritingRetire
+import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.utils.ZipEnd
@@ -75,7 +86,9 @@ object UserDataManager {
         val packageName: String,
         val versionCode: Long,
         val versionName: String,
-        val exportTime: Long
+        val exportTime: Long,
+        /** The names of its layouts not restored. */
+        @Transient val layoutsLeft: List<String> = emptyList(),
     )
 
     internal class Dirs(
@@ -217,8 +230,9 @@ object UserDataManager {
                     throw IOException("cannot rename ${legacy.name}")
                 }
             }
-            restore(tempDir, origin == UserDataOrigin.Own, metadata.versionCode, dirs)
-            metadata
+            val layoutsLeft = mutableListOf<String>()
+            restore(tempDir, origin == UserDataOrigin.Own, metadata.versionCode, dirs, layoutsLeft)
+            metadata.copy(layoutsLeft = layoutsLeft)
         }
     }
 
@@ -258,7 +272,7 @@ object UserDataManager {
     internal var committing: () -> Unit = {}
 
     /** The unpacked old backup at [unpacked] put in place: all of it, now or at a later start, or where this throws nothing. */
-    private fun restore(unpacked: File, own: Boolean, versionCode: Long, dirs: Dirs) = PhoneBackup(dirs).restoring({ begin(it) }) {
+    private fun restore(unpacked: File, own: Boolean, versionCode: Long, dirs: Dirs, layoutsLeft: MutableList<String>) = PhoneBackup(dirs).restoring({ begin(it) }) {
         val old = File(home(), OLD)
         if (!unpacked.renameTo(old)) {
             // the cache may be apart from the files: once more the room
@@ -276,7 +290,7 @@ object UserDataManager {
             all.filter { it.isDirectory }.map(path).toSet(),
             packs.associate { it.name to "$OLD/${path(it)}" },
         )
-        commit(byTheOldRules(backup, listOf(File(old, CustomLayouts.DIR)), own, versionCode, dirs), dirs)
+        commit(byTheOldRules(backup, listOf(File(old, CustomLayouts.DIR)), own, versionCode, dirs, layoutsLeft), dirs)
     }
 
     /** Read and checked, not yet restored; [discard]ed or left for an hour it is gone. */
@@ -332,7 +346,8 @@ object UserDataManager {
         }
         val backup = RestorePlan.Contents(files, entries.filter { it.third.isDirectory }.map { it.first }.toSet(), packs)
         val layouts = listOf("", "android/").map { File(home(), "${PhoneBackup.STAGING}/$it${CustomLayouts.DIR}") }
-        return commit(made + byTheOldRules(backup, layouts, own = true, FIRST_WITH_SEPARATOR, dirs), dirs)
+        // those of its layouts left out were told of before it began ([Read.preview])
+        return commit(made + byTheOldRules(backup, layouts, own = true, FIRST_WITH_SEPARATOR, dirs, mutableListOf()), dirs)
     }
 
     // where a 0.7.1 backup had it; null: none of its files (the settings again, the learning already stashed, a pack's)
@@ -341,15 +356,25 @@ object UserDataManager {
         path.startsWith("data/quickphrase.d") -> "${RestorePlan.DATA}/$path"
         path.startsWith("data/") || path == "config" || path.startsWith("config/") -> "${RestorePlan.EXTERNAL}/$path"
         path.startsWith("${CustomLayouts.DIR}/") -> path
-        // the 辅助码 table, an item of its own, where the old rules put the engine's files
-        path == "${RestorePlan.ENGINE}/auxcode.txt" -> path
+        // the 辅助码 table and the 双拼 schemes, items of their own, where the old rules put the engine's files
+        path == "${RestorePlan.ENGINE}/auxcode.txt" || path.startsWith("${RestorePlan.ENGINE}/shuangpin") -> path
         else -> null
     }
 
-    private fun PhoneBackup.Restoring.backupsFavorites(): List<Pair<String, Long>>? {
+    private fun PhoneBackup.Restoring.backupsFavorites(): KeptFavorites? {
         val file = File(home(), "${PhoneBackup.STAGING}/clipboard/favorites.json").takeIf { it.isFile } ?: return null
-        return Json.parseToJsonElement(file.readText()).jsonObject.getValue("items").jsonArray.map { it.jsonObject }
-            .map { it.getValue("text").jsonPrimitive.content to it.getValue("time").jsonPrimitive.long }
+        val json = Json.parseToJsonElement(file.readText()).jsonObject
+        // a name no folder may have, half a character in it too, is none: a favourite is not lost for its folder
+        fun folder(name: JsonElement?) = (name as? JsonPrimitive)?.takeIf { it.isString && Charsets.UTF_8.newEncoder().canEncode(it.content) }
+            ?.let { RustClipFolders.name(it.content).name }
+        val items = json.getValue("items").jsonArray.map { it.jsonObject }.map {
+            KeptFavorite(
+                it.getValue("text").jsonPrimitive.content, ClipDescription.MIMETYPE_TEXT_PLAIN, false,
+                it.getValue("time").jsonPrimitive.long, folder(it["folder"]).orEmpty(),
+            )
+        }
+        val folders = (json["folders"] as? JsonArray).orEmpty().mapNotNull(::folder) + items.map { it.folder }.filter { it.isNotEmpty() }
+        return KeptFavorites(folders.distinct(), items)
     }
 
     /** What Android restores: all of it, each of its editors' files cleared where the writer had cleared it. */
@@ -399,7 +424,7 @@ object UserDataManager {
         }
     }
 
-    private fun PhoneBackup.Restoring.byTheOldRules(backup: RestorePlan.Contents, layouts: List<File>, own: Boolean, versionCode: Long, dirs: Dirs): List<RestorePlan.Step> {
+    private fun PhoneBackup.Restoring.byTheOldRules(backup: RestorePlan.Contents, layouts: List<File>, own: Boolean, versionCode: Long, dirs: Dirs, layoutsLeft: MutableList<String>): List<RestorePlan.Step> {
         val made = mutableListOf<RestorePlan.Step>()
         stash(plan.stash(backup))
         // the clipboard's history is the backup's, its favourites both; one not kept fails the restore
@@ -422,11 +447,25 @@ object UserDataManager {
             if (versionCode < FIRST_WITH_SEPARATOR) record(made, ThemeSeparators.restoredFile().name) { ThemeSeparators.restoredBeforeSeparator(backup.packs.keys, it) }
         }
         val laidOut = File(home(), "$MADE/${CustomLayouts.DIR}")
-        runCatching { layouts.forEach { CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
+        runCatching { layouts.forEach { layoutsLeft += CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
             .onFailure { Timber.w(it, "layouts not restored") }
         laidOut.list().orEmpty().forEach { made += RestorePlan.Step("$MADE/${CustomLayouts.DIR}/$it", RestorePlan.LAYOUTS, it) }
+        make(made, RestorePlan.CONFIG, PhoneSettings.PROFILE) { mergedProfile(backup.files["${RestorePlan.CONFIG}/${PhoneSettings.PROFILE}"]?.let(::file), File(dirs.config, PhoneSettings.PROFILE), it) }
         val places = made.map { it.root to it.rel }.toSet()
         return made + plan.steps(backup, ::phone).filter { it.root to it.rel !in places }
+    }
+
+    /** The backup's profile with the input methods in use merged; the phone's where the backup's says none; nothing where the backup's goes as it is. */
+    private fun mergedProfile(backup: File?, phone: File, to: File) {
+        if (!phone.isFile) return
+        // 0.6.0's handwriting is changed to pinyin at the next start
+        val available = KotlinHost.available + HandwritingRetire.OLD
+        fun load(file: File) = Profile.loadOrNull(file.readText(), available)
+        val theirs = backup?.let(::load) ?: return run { phone.copyTo(to) }
+        val mine = load(phone)?.currentGroup() ?: return
+        val group = theirs.currentGroup()
+        val merged = mergedInputMethods(group.inputMethods, mine.inputMethods)
+        if (merged != group.inputMethods) to.writeText(theirs.with(group.withInputMethods(merged, available)).text())
     }
 
     // what [write] writes, if anything, put at [rel]

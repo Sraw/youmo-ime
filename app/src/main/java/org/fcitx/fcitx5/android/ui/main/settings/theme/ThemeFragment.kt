@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.content.Context
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,8 +14,12 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.annotation.Keep
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.toRoute
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.R as MaterialR
@@ -27,6 +32,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.BuiltinThemeFiles
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchAnchors
@@ -71,6 +77,40 @@ class ThemeFragment : Fragment(), SearchAnchors {
         if (key in SIZE_KEYS) lifecycleScope.launch { previewUi.recalculateSize() }
     }
 
+    // opened from another app: asked about once, not again on the way back; the page made anew (a turn) before the answer asks again
+    private var opened: SettingsRoute.OpenedLook? = null
+    private var unanswered: SettingsRoute.OpenedLook? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        opened = if (savedInstanceState == null) {
+            findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
+        } else {
+            // made anew before the activity gives the nav its graph: no route to ask it for yet
+            savedInstanceState.getString(UNANSWERED)?.let { SettingsRoute.OpenedLook(it, savedInstanceState.getBoolean(UNANSWERED_LAYOUT)) }
+        }
+        unanswered = opened
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        unanswered?.let {
+            outState.putString(UNANSWERED, it.uri)
+            outState.putBoolean(UNANSWERED_LAYOUT, it.layout)
+        }
+    }
+
+    /** Taken, declined, or said to be no import. */
+    fun openedAnswered() {
+        unanswered = null
+    }
+
+    /** The file a tab is to import on arrival, given once. */
+    fun takeOpened(layout: Boolean): Uri? = opened?.takeIf { it.layout == layout }?.let {
+        opened = null
+        it.uri.toUri()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -87,6 +127,8 @@ class ThemeFragment : Fragment(), SearchAnchors {
         tabLayout = TabLayout(this)
 
         viewPager = ViewPager2(this).apply {
+            // with none it saves nothing: the page made anew would have its tabs' pages twice, the first with no view
+            id = R.id.theme_pages
             adapter = object : FragmentStateAdapter(this@ThemeFragment) {
                 override fun getItemCount() = 3
                 override fun createFragment(position: Int): Fragment = when (position) {
@@ -105,6 +147,8 @@ class ThemeFragment : Fragment(), SearchAnchors {
 
         // a look setting on the second tab, or a built-in theme on the first
         if (SearchHighlight.isWaiting(this@ThemeFragment) && SearchHighlight.waitingFor(this@ThemeFragment) == null) viewPager.setCurrentItem(1, false)
+
+        if (opened?.layout == true) viewPager.setCurrentItem(LAYOUTS_TAB, false)
 
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = getString(
@@ -228,6 +272,12 @@ class ThemeFragment : Fragment(), SearchAnchors {
         super.onStop()
     }
 
+    override fun onDestroyView() {
+        // left with the question open: not asked again on the way back
+        if (activity?.isChangingConfigurations != true) unanswered = null
+        super.onDestroyView()
+    }
+
     override fun onDestroy() {
         ThemeManager.removeOnChangedListener(onThemeChangeListener)
         AppPrefs.getInstance().keyboard.unregisterOnChangeListener(onSizeChangeListener)
@@ -237,6 +287,8 @@ class ThemeFragment : Fragment(), SearchAnchors {
     // the built-in themes by name (the user's own are not searched; the list shows them)
     companion object : SearchablePage {
         private const val LAYOUTS_TAB = 2
+        private const val UNANSWERED = "opened_unanswered"
+        private const val UNANSWERED_LAYOUT = "opened_unanswered_layout"
 
         private const val THEME = "view:theme/"
 

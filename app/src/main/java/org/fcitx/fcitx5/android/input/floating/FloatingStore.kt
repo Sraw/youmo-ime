@@ -28,6 +28,24 @@ object FloatingStore {
         (if (landscape) floatingLandscapeY else floatingPortraitY).setValue(spot.y)
     }
 
+    fun places(landscape: Boolean) = object : FloatingPlacer.Places {
+        override fun spot() = spot(landscape)
+        override fun keep(spot: Spot) = keepSpot(landscape, spot)
+    }
+
+    /** 悬浮语音键盘's own, null never dragged. */
+    fun voiceSpot(landscape: Boolean): Spot? = voicePlace(landscape).let { (x, y) -> Spot(x.getValue(), y.getValue()) }.takeIf { it.x >= 0 && it.y >= 0 }
+
+    /** Null: back where it first was. */
+    fun keepVoiceSpot(landscape: Boolean, spot: Spot?) = voicePlace(landscape).let { (x, y) ->
+        x.setValue(spot?.x ?: -1f)
+        y.setValue(spot?.y ?: -1f)
+    }
+
+    private fun voicePlace(landscape: Boolean) = AppPrefs.getInstance().internal.run {
+        if (landscape) voiceBoardLandscapeX to voiceBoardLandscapeY else voiceBoardPortraitX to voiceBoardPortraitY
+    }
+
     /** Negative: never set (its default then). */
     fun widthDp(landscape: Boolean): Float =
         resizing?.takeIf { it.first == landscape }?.second?.toFloat() ?: width(landscape).getValue()

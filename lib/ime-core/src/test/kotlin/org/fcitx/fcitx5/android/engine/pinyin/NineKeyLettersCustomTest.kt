@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.engine.pinyin
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.scene.layout.Groups
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -196,7 +195,6 @@ class NineKeyLettersCustomTest {
         val missing = k17.filter { it != "m" }
         assertNull(NineKeyLetters.problem(missing))
         val made = NineKeyLetters.custom(missing)
-        assertEquals("m", Groups.missing(missing))
         // the missing letter stands for itself: no key's code
         assertEquals('m', made.key('m'))
         assertEquals("", made.keysOf('m'))

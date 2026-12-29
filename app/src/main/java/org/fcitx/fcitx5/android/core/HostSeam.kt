@@ -58,6 +58,7 @@ internal interface HostSeam {
     fun statusArea(): List<StatusEntry>
     fun activateAction(id: Int)
     fun candidates(offset: Int, limit: Int): List<CandidateEntry>
+    fun candidateNow(index: Int): String?
     fun candidateActions(index: Int): List<Pair<Int, String>>
     fun triggerCandidateAction(index: Int, id: Int, text: String)
     fun setCandidatePagingMode(mode: Int)
@@ -68,6 +69,7 @@ internal interface HostSeam {
     fun configure(options: EngineOptions, standIn: Boolean)
     fun punctuationKeys(): Map<String, String>
     fun startPunctuationKeys(): Map<String, String>
+    fun chinesePunctuationKeys(): Map<String, String>
 
     /** A module's file's text to write, merged over [old]; null if it has none. */
     fun conf(path: String, old: String?): String?
@@ -183,6 +185,7 @@ internal interface HostSeam {
             entry { door.enter { activateAction(it, id) } }
         }
         override fun candidates(offset: Int, limit: Int) = guard(emptyList()) { door.candidates(offset, limit) }
+        override fun candidateNow(index: Int) = guard(null) { door.candidateNow(index) }
         override fun candidateActions(index: Int) = guard(emptyList()) { door.candidateActions(index) }
         override fun triggerCandidateAction(index: Int, id: Int, text: String) {
             entry { door.enterPinned { triggerCandidateAction(it, index, id, text) } }
@@ -201,6 +204,7 @@ internal interface HostSeam {
         }
         override fun punctuationKeys() = guard(emptyMap()) { door.punctuationKeys() }
         override fun startPunctuationKeys() = guard(emptyMap()) { door.startPunctuationKeys() }
+        override fun chinesePunctuationKeys() = guard(emptyMap()) { door.chinesePunctuationKeys() }
         override fun conf(path: String, old: String?) = guard(null) { door.conf(path, old) }
 
         /** Throws where the host's close does, the door let go all the same ([RustHostDoor.close]): the caller's to log. */
@@ -249,6 +253,7 @@ internal interface HostSeam {
         override fun statusArea() = emptyList<StatusEntry>()
         override fun activateAction(id: Int) = Unit
         override fun candidates(offset: Int, limit: Int) = emptyList<CandidateEntry>()
+        override fun candidateNow(index: Int): String? = null
         override fun candidateActions(index: Int) = emptyList<Pair<Int, String>>()
         override fun triggerCandidateAction(index: Int, id: Int, text: String) = Unit
         override fun setCandidatePagingMode(mode: Int) = Unit
@@ -258,6 +263,7 @@ internal interface HostSeam {
         override fun configure(options: EngineOptions, standIn: Boolean) = Unit
         override fun punctuationKeys() = emptyMap<String, String>()
         override fun startPunctuationKeys() = emptyMap<String, String>()
+        override fun chinesePunctuationKeys() = emptyMap<String, String>()
         override fun conf(path: String, old: String?): String? = null
         override fun close() = Unit
     }

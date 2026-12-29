@@ -1,4 +1,4 @@
-//! Kotlin `SlotDefaults`: every key's two swipe slots as built in.
+//! Every key's two swipe slots as built in.
 use super::{KeyId, STANDARD_NINE};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -36,7 +36,8 @@ pub fn command(id: &KeyId) -> Option<String> {
             let d = c.next().filter(|_| c.next().is_none())?;
             STANDARD_NINE.iter().find(|(k, _)| *k == d).and_then(|(_, l)| of_letters(l))
         }
-        _ => None,
+        // a letter of a user's layout's own name, as the full keyboard's
+        _ => id.own_letter().and_then(|c| of_letters(&c.to_string())),
     }
 }
 
@@ -57,6 +58,7 @@ pub fn icon(command: &str) -> String {
         "edit_menu" => "cursor-move".into(),
         "switch_input_method" => "language".into(),
         "panel" => "more".into(),
+        _ if command.starts_with("im_") => "switch-to-method".into(),
         _ => command.replace('_', "-"),
     }
 }

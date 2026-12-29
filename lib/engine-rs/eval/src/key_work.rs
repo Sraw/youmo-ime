@@ -16,7 +16,8 @@ use std::rc::Rc;
 use youmo_engine::data::{ModelScorer, NO_WORD};
 use youmo_engine::lattice::{Decoder, DecoderParts, Extensions, ExtensionsSource, ToneAllows, UserWords, Work};
 use youmo_engine::pinyin::{
-    GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
+    Corrections, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, Typed,
+    ZhuyinKeys,
 };
 use youmo_engine::reading::ReadingTable;
 use youmo_engine::session::Keys;
@@ -105,9 +106,11 @@ impl Bench<'_> {
             ensure!(*line == sample.input, "{line} tapped as {}", sample.input);
             kept.reset();
             let input = u16s(line);
+            let by_hand = vec![true; input.len()];
             for n in 1..=input.len() {
                 let touches = sample.touches.as_ref().filter(|_| matches!(tapped, Tapped::Read(_))).map(|t| &t[..n]);
-                let graph = keys.segment(&input[..n], None, touches);
+                let typed = Typed { touches, by_hand: Some(&by_hand[..n]), ..Typed::default() };
+                let graph = keys.segment(&input[..n], &typed);
                 let read = kept.decode(&graph, NO_WORD, NO_WORD);
                 let work = kept.work();
                 sum.arcs += work.arcs;
@@ -278,6 +281,41 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
     let zhuyin = in_zhuyin(&chat, dachen, None).into_iter().map(|s| s.input);
     let zhuyin: Vec<String> = zhuyin.filter(|i| length.contains(&i.chars().count())).take(LINES).collect();
     bench.slips("大千", &zhuyin, "zy", nine(dachen), None)?;
+
+    // keys pressed twice, left out and swapped read too, no slips; a quarter over what each was when measured
+    let all = Corrections { twice: true, missed: true, swapped: true };
+    let t9 = |letters| Box::new(T9Segmenter::new(&[], false, letters, false).with_corrections(all));
+    let grouped = |letters| Box::new(GroupedShuangpinSegmenter::new(scheme, letters, &[], true).with_corrections(all));
+    let letters = NineKeyLetters::standard();
+    let zhuyin_nine = in_zhuyin(&chat, ZhuyinKeys::nine(), None).into_iter().map(|s| s.input);
+    let zhuyin_nine: Vec<String> = zhuyin_nine.filter(|i| length.contains(&i.chars().count())).take(LINES).collect();
+    let whole = xiaohe(false);
+    let full = Box::new(PinyinSegmenter::with(&[], true, false).with_corrections(all));
+    let shuangpin = Box::new(ShuangpinSegmenter::new(scheme, &[], true, true).with_corrections(all));
+    for (name, lines, keys, user, caps) in [
+        ("full pinyin", pinyin.clone(), Keys::Plain(full), None, [3770.0, 305.0, 6510.0, f64::INFINITY]),
+        (
+            "the nine keys",
+            on(&pinyin, letters)?,
+            Keys::Keyed(t9(letters)),
+            None,
+            [22000.0, 4140.0, 20790.0, f64::INFINITY],
+        ),
+        ("the 14 keys", on(&pinyin, g14)?, Keys::Keyed(t9(g14)), None, [10210.0, 1630.0, 12500.0, f64::INFINITY]),
+        ("注音九键", zhuyin_nine, Keys::Keyed(t9(ZhuyinKeys::nine())), None, [9540.0, 1140.0, 12830.0, f64::INFINITY]),
+        ("小鹤", whole.clone(), Keys::Plain(shuangpin), typed, [16650.0, 710.0, 8970.0, f64::INFINITY]),
+        ("小鹤 14 keys", on(&whole, g14)?, Keys::Keyed(grouped(g14)), typed, [33000.0, 2200.0, 19520.0, f64::INFINITY]),
+        (
+            "小鹤 nine keys",
+            on(&whole, sp9)?,
+            Keys::Keyed(grouped(sp9)),
+            typed,
+            [67500.0, 6030.0, 43130.0, f64::INFINITY],
+        ),
+    ] {
+        let taken = bench.type_(&lines, &keys, user, Tapped::No)?;
+        bench.held(&format!("{name}, corrected"), taken, caps);
+    }
 
     bench.over.iter().for_each(|o| eprintln!("key-work: {o}"));
     Ok(!bench.over.is_empty() as i32)

@@ -161,11 +161,18 @@ class KotlinHost(
         private set
 
     @Volatile
+    override var chinesePunctuationCached: Map<String, String>? = null
+        private set
+
+    @Volatile
     override var fullWidthCached: Boolean = false
         private set
 
     // kept for the next start, the keyboard's before this host is up
-    private fun HostSeam.keepStartKeys() = PunctuationStartKeys.write(context, startPunctuationKeys())
+    private fun HostSeam.keepPunctuation() {
+        chinesePunctuationCached = chinesePunctuationKeys()
+        PunctuationStartKeys.write(context, startPunctuationKeys())
+    }
 
     @Volatile
     override var clientPreeditCached = FormattedText.Empty
@@ -267,15 +274,14 @@ class KotlinHost(
     override suspend fun voiceRemember(ask: VoiceEdits.Ask) = withContext(dispatcher) { bridge.engines.voiceRemember(ask) }
     override suspend fun voiceForget(ask: VoiceEdits.Ask) = withContext(dispatcher) { bridge.engines.voiceForget(ask) }
     override suspend fun blockUserWord(text: String, pinyin: String) = withContext(dispatcher) { bridge.engines.blockWord(text, pinyin) }
-    override suspend fun removeUserWords(words: List<UserWord>) = withContext(dispatcher) { bridge.engines.removeWords(words) }
     override suspend fun englishWords() = withContext(dispatcher) { bridge.engines.englishWords() }
     override suspend fun addEnglishWord(text: String) = withContext(dispatcher) { bridge.engines.addEnglishWord(text) }
-    override suspend fun forgetEnglishWords(texts: List<String>) = withContext(dispatcher) { bridge.engines.forgetEnglishWords(texts) }
     override suspend fun importUserWords(lines: Sequence<String>, fileName: String) = withContext(dispatcher) { bridge.engines.importWords(lines, fileName) }
     override suspend fun importBatches() = withContext(dispatcher) { bridge.engines.importBatches() }
     override suspend fun dropImport(batch: Int) = withContext(dispatcher) { bridge.engines.dropImport(batch) }
     override suspend fun restoreImport(batch: Int) = withContext(dispatcher) { bridge.engines.restoreImport(batch) }
     override suspend fun tableKeys(im: String) = withContext(dispatcher) { bridge.tableKeys(im) }
+    override suspend fun tableShown() = onHost { bridge.tableShown(inputMethodEntryCached.uniqueName) }
 
     override suspend fun engineContext(
         before: String,
@@ -380,10 +386,6 @@ class KotlinHost(
         configure(options, standIn = !optionsRead)
     }
 
-    override suspend fun punctuationMap(lang: String) = withContext(dispatcher) {
-        if (lang != ZH_CN) emptyList() else punctuationMaps.load(ZH_CN)
-    }
-
     override suspend fun triggerQuickPhrase() = onHost {
         // opened from the toolbar with no key since the settings changed: the hooks as they are now
         if (this is HostSeam.Rust) tellQuickPhraseHooks()
@@ -408,7 +410,9 @@ class KotlinHost(
     override suspend fun activateAction(id: Int) = onHost { activateAction(id); Unit }
 
     override suspend fun getCandidates(offset: Int, limit: Int): Array<CandidateWord> =
-        onHost { candidates(offset, limit).map { CandidateWord(it.label, it.text, it.comment, readings = it.readings) }.toTypedArray() }
+        onHost { candidates(offset, limit).map { CandidateWord(it.label, it.text, it.comment, readings = it.readings, now = it.now) }.toTypedArray() }
+
+    override suspend fun candidateNow(index: Int): String? = onHost { candidateNow(index) }
 
     override suspend fun getCandidateActions(idx: Int): Array<CandidateAction> =
         onHost { candidateActions(idx).map { CandidateAction(it.first, it.second, isSeparator = false, icon = "", isCheckable = false, isChecked = false) }.toTypedArray() }
@@ -475,6 +479,7 @@ class KotlinHost(
         enabledImeCached = emptyList()
         statusAreaCached = emptyList()
         punctuationCached = null
+        chinesePunctuationCached = null
         fullWidthCached = false
         clientPreeditCached = FormattedText.Empty
         inputPanelCached = HostEvent.InputPanel.EMPTY
@@ -519,7 +524,12 @@ class KotlinHost(
             }
         }
         // nothing written before the first unlock (the process restarts then) nor where the config is not settled
-        val sink = config.dir?.let { dir -> ConfigWriter.files(dir) { path, e -> Timber.w(e, "cannot write %s", path) } }
+        val sink = config.dir?.let { dir ->
+            ConfigWriter.files(dir) { path, e ->
+                Timber.w(e, "cannot write %s", path)
+                EngineNotices.failedOnce(R.string.config_not_written)
+            }
+        }
         writer = ConfigWriter(!directBoot && config.writable && sink != null, configThread, sink ?: { _, _ -> false })
         if (!directBoot && !config.writable) EngineNotices.failedUntilSeen(R.string.config_not_settled)
         if (!directBoot && !data.writable) dataUnreadable()
@@ -529,8 +539,9 @@ class KotlinHost(
         val loaded = Profile.load(readConfig(PROFILE).getOrNull(), available + HandwritingRetire.OLD, strings.defaultGroup)
         val retired = retireHandwriting(loaded, directBoot)
         this.directBoot = directBoot
-        readOptions(directBoot)
+        // before readOptions, whose first write makes their directory: made while they are looked for, it read as a failed stat
         for (path in CONF_FILES) confTexts[path] = readConfig(path).getOrNull()
+        readOptions(directBoot)
         retireTraditionalHandwriting(retired, directBoot)
         if (!directBoot) tellUnseen()
         step("strings, profile, confs")
@@ -550,7 +561,7 @@ class KotlinHost(
         lifecycleRegistry.postEvent(HostLifecycle.Event.ON_READY)
         // before any context is focused: the keyboard draws the marks from Ready on
         punctuationCached = made.punctuationKeys()
-        made.keepStartKeys()
+        made.keepPunctuation()
         emit(HostEvent.Ready)
     }
 
@@ -600,7 +611,7 @@ class KotlinHost(
         // refused, the modules made before stay; the rest is asked as after any reload
         rust.guard(Unit) { told(rust.door.reload(moduleFiles())) }
         punctuationCached = rust.punctuationKeys()
-        rust.keepStartKeys()
+        rust.keepPunctuation()
         publishTraditional()
         readOptions(directBoot, again = true)
         if (!directBoot) tellUnseen()
@@ -626,7 +637,7 @@ class KotlinHost(
             Timber.w(e, "quick phrases' use")
             emptyMap()
         }
-        val rs = { e: QuickPhraseEntry -> RsQuickPhraseEntry(e.key, e.content, e.note, e.folder) }
+        val rs = { e: QuickPhraseEntry -> RsQuickPhraseEntry(e.key, e.content, e.note, e.folder, e.variables) }
         return RsModuleFiles(
             punctuation = PunctuationTable.write(table).decodeToString(),
             punctuationEnabled = punctuation.enabled,
@@ -810,7 +821,7 @@ class KotlinHost(
         if (!retired.changed || directBoot) return retired.copy(changed = false)
         val prefs = AppPrefs.getInstance()
         if (!prefs.internal.handwritingRetired.getValue()) {
-            prefs.pinHandwriting()
+            prefs.migration.pinHandwriting()
             if (retired.moved) prefs.internal.handwritingOpen.setValue(true)
             prefs.internal.handwritingRetired.setValue(true)
         }
@@ -840,8 +851,7 @@ class KotlinHost(
     }
 
     /**
-     * Pins installs from before 双拼's scheme migration with none stored to 自然码 and moves a dropped scheme to 小鹤,
-     * telling once. Settled only once what the file says reads so again, so a pin not written is retried at the next
+     * Pins installs from before 双拼's scheme migration with none stored to 自然码. Settled only once what the file says reads so again, so a pin not written is retried at the next
      * start. [directBoot] reads the defaults and settles nothing.
      */
     private fun loadOptions(read: String?, directBoot: Boolean) {
@@ -850,23 +860,10 @@ class KotlinHost(
         options.load(read.orEmpty(), upgrade = !directBoot && !firstRun && !internal.schemeSettled.getValue())
         if (directBoot) return
         val settle: () -> Unit = { internal.schemeSettled.setValue(true) }
-        val migrated = options.schemeMigrated
-        val retired = migrated?.retired
-        when {
-            migrated == null -> settle()
-            // read again it is dropped again: settled whether or not 小鹤 is written
-            retired != null -> {
-                if (!internal.schemeRetiredTold.getValue()) internal.schemeRetiredUnseen.setValue(retired)
-                settle()
-                val written = options.text()
-                writer?.write(EngineOptions.PATH, null) { written }
-            }
-            // the pin reads back only once on disk: settled then, not before
-            else -> {
-                val written = options.text()
-                writer?.write(EngineOptions.PATH, settle) { written }
-            }
-        }
+        if (options.schemeMigrated == null) return settle()
+        // the pin reads back only once on disk: settled then, not before
+        val written = options.text()
+        writer?.write(EngineOptions.PATH, settle) { written }
     }
 
     /** At each start, so a notice whose process ended before any keyboard showed is told at the next. */
@@ -884,14 +881,6 @@ class KotlinHost(
             EngineNotices.toldUntilSeen(R.string.key_handwriting_retired) { internal.keyHandwritingUnseen.setValue(false) }
         }
         ThemeLayoutsToList.tellUnseen()
-        val retired = internal.schemeRetiredUnseen.getValue()
-        if (retired.isNotEmpty()) {
-            val name = ShuangpinNames.of(context, retired) ?: retired
-            EngineNotices.toldUntilSeen(R.string.shuangpin_scheme_retired, name) {
-                internal.schemeRetiredTold.setValue(true)
-                internal.schemeRetiredUnseen.setValue("")
-            }
-        }
     }
 
     private fun publishTraditional() {
@@ -936,7 +925,7 @@ class KotlinHost(
                 statusAreaCached = event.entries
                 event.punctuation?.let { punctuationCached = it }
                 fullWidthCached = event.fullWidth
-                core?.keepStartKeys()
+                core?.keepPunctuation()
                 // a sub mode changed, which no InputMethodChanged tells: told first, as Fcitx's handler does
                 if (event.entry != inputMethodEntryCached) {
                     inputMethodEntryCached = event.entry

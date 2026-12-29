@@ -18,8 +18,8 @@ use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::Touch;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::table::{
-    NoShared, SHORT, SLIPS, SavedPhrases, SlipCosts, TableDictionary, TableLanguage, TableOptions, TableParts,
-    TableSession,
+    NoShared, SHORT, SLIPS, SavedPhrases, SharedWords, SlipCosts, TableDictionary, TableLanguage, TableOptions,
+    TableParts, TableSession,
 };
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
@@ -59,12 +59,13 @@ pub fn session<'s>(
     options: &TableOptions,
     language: Option<TableLanguage<'s>>,
     slips: Option<SlipCosts>,
+    shared: Rc<dyn SharedWords + 's>,
 ) -> TableSession<'s> {
     let parts = TableParts {
         options: options.clone(),
         pinyin: None,
         saved: Rc::new(SavedPhrases::new(dictionary.clone(), Text::new(), None)),
-        shared: Rc::new(NoShared),
+        shared,
         language,
         clock: Clock::shared(),
         phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
@@ -76,10 +77,10 @@ pub fn session<'s>(
 
 /// How one code went: keys pressed, whether the word came first, whether it committed itself.
 #[derive(Clone, Copy)]
-struct Typed {
-    keys: usize,
-    first: bool,
-    auto: bool,
+pub struct Typed {
+    pub keys: usize,
+    pub first: bool,
+    pub auto: bool,
 }
 
 // a word as typed: its code and how it went
@@ -115,12 +116,12 @@ impl Times {
     }
 }
 
-struct TableRun<'r> {
+pub struct TableRun<'r> {
     dictionary: Rc<TableDictionary<'static>>,
     options: TableOptions,
     /// The word model the app's tables weigh by; None: the table's order.
     language: Option<&'r Words>,
-    /// A text to its codes, shortest first; entries under a marker (拼音, 构词) are not typed.
+    /// [codes_of] the table.
     codes: HashMap<Text, Vec<Text>>,
     longest: usize,
     // a word is typed by the same code wherever it is, as is whether a key after it commits it
@@ -139,31 +140,37 @@ struct Piece {
 /// A word as `type_` types it: by [code], committed by the next word's first key [next] (顶字) or not; [follow] that key
 /// whatever commits it.
 #[derive(Clone)]
-struct Planned {
-    word: Text,
-    code: Text,
-    typed: Typed,
-    next: Option<u16>,
+pub struct Planned {
+    pub word: Text,
+    pub code: Text,
+    pub typed: Typed,
+    pub next: Option<u16>,
     follow: Option<u16>,
 }
 
-impl<'r> TableRun<'r> {
-    fn new(dictionary: Rc<TableDictionary<'static>>, options: TableOptions, language: Option<&'r Words>) -> Self {
-        let mut codes: HashMap<Text, Vec<Text>> = HashMap::new();
-        for i in 0..dictionary.size() {
-            let code = dictionary.code(i);
-            if code.iter().all(|&c| dictionary.keys.contains(c)) {
-                codes.entry(dictionary.text(i)).or_default().push(code);
-            }
+/// A text to its codes, shortest first; entries under a marker (拼音, 构词) are not typed.
+pub fn codes_of(dictionary: &TableDictionary) -> HashMap<Text, Vec<Text>> {
+    let mut codes: HashMap<Text, Vec<Text>> = HashMap::new();
+    for i in 0..dictionary.size() {
+        let code = dictionary.code(i);
+        if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
+            codes.entry(dictionary.text(i)).or_default().push(code);
         }
-        codes.values_mut().for_each(|c| c.sort_by_key(Vec::len));
+    }
+    codes.values_mut().for_each(|c| c.sort_by_key(Vec::len));
+    codes
+}
+
+impl<'r> TableRun<'r> {
+    pub fn new(dictionary: Rc<TableDictionary<'static>>, options: TableOptions, language: Option<&'r Words>) -> Self {
+        let codes = codes_of(&dictionary);
         let longest = codes.keys().map(|t| code_point_count(t)).max().unwrap_or(0);
         let (cheapest, commits) = Default::default();
         TableRun { dictionary, options, language, codes, longest, cheapest, commits, times: Times::default() }
     }
 
     fn session<'s>(&self, language: Option<TableLanguage<'s>>, slips: Option<SlipCosts>) -> TableSession<'s> {
-        session(&self.dictionary, &self.options, language, slips)
+        session(&self.dictionary, &self.options, language, slips, Rc::new(NoShared))
     }
 
     fn weighed(&self) -> Option<TableLanguage<'r>> {
@@ -258,7 +265,7 @@ impl<'r> TableRun<'r> {
     }
 
     /// The words of [text] the table has, as typed; with them its characters and how many the table has not.
-    fn plan(&mut self, text: &[u16]) -> (Vec<Planned>, usize) {
+    pub fn plan(&mut self, text: &[u16]) -> (Vec<Planned>, usize) {
         let pieces = self.cut(text);
         let mut out = Vec::new();
         for (k, piece) in pieces.iter().enumerate() {
@@ -568,16 +575,16 @@ pub fn slips(operands: &[String], o: &Options) -> Result<i32> {
         };
         let way = (went(&s.type_(u, false)), went(&on));
         *all.entry(way).or_insert(0) += 1;
+        if way.1 == Went::Wrong {
+            let cells = [&p.word, &p.code, &u.input, &on].map(|t| lossy(t)).join("\t");
+            misses.push(format!("wrong\t{cells}"));
+        }
         let Some(dead) = s.dead(&u.input) else { continue };
         *empty.entry(way).or_insert(0) += 1;
         // the key that led nowhere came after a whole code, which the tables that top (顶字) commit
         let before = &u.input[..dead - 1];
         if s.run.dictionary.first_of(before).is_some_and(|i| s.run.dictionary.code_length(i) == before.len()) {
             *after_whole.entry(way).or_insert(0) += 1;
-        }
-        if way.1 == Went::Wrong {
-            let cells = [&p.word, &p.code, &u.input, &on].map(|t| lossy(t)).join("\t");
-            misses.push(format!("wrong\t{cells}"));
         }
     }
 

@@ -1,0 +1,12 @@
+#youmo-quickphrase-v2
+ka "$5 一份"
+kd｜【变量】 【变量】
+kg $$
+｜日期 $date
+【目录】#变量
+kb｜【变量】 "#5 楼"
+kc ##标签
+ke "【变量】 $date"
+kf｜【变量】 "${date} 开会"
+kh｜【变量】 #${year}
+ki "一行 $time\n#第二行"

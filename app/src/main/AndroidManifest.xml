@@ -110,6 +110,19 @@
                 <data android:pathPattern=".*\\..*\\.youmobackup" />
                 <data android:pathPattern=".*\\..*\\..*\\.youmobackup" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.youmobackup" />
+                <!-- a theme, a keyboard layout: likewise -->
+                <data android:pathPattern=".*\\.theme" />
+                <data android:pathPattern=".*\\..*\\.theme" />
+                <data android:pathPattern=".*\\..*\\..*\\.theme" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.theme" />
+                <data android:pathPattern=".*\\.layout" />
+                <data android:pathPattern=".*\\..*\\.layout" />
+                <data android:pathPattern=".*\\..*\\..*\\.layout" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.layout" />
+                <data android:pathPattern=".*\\.youmosp" />
+                <data android:pathPattern=".*\\..*\\.youmosp" />
+                <data android:pathPattern=".*\\..*\\..*\\.youmosp" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.youmosp" />
                 <!-- pathSuffix works on API 31+ -->
                 <data android:pathSuffix=".dict" />
                 <data android:pathSuffix=".scel" />
@@ -117,9 +130,13 @@
                 <data android:pathSuffix=".fxlb" />
                 <data android:pathSuffix=".youmopack" />
                 <data android:pathSuffix=".youmobackup" />
+                <data android:pathSuffix=".theme" />
+                <data android:pathSuffix=".layout" />
+                <data android:pathSuffix=".youmosp" />
             </intent-filter>
             <!--
-              a file manager's URI without the name (content://media/…/123) and of no type it knows: what it is, MainActivity reads
+              a file manager's URI without the name (content://media/…/123) and of no type it knows: what it is, MainActivity reads.
+              Not zip or xml, a theme's and a layout's inside: the app would be offered for every one of those on the phone
             -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -139,6 +156,17 @@
             android:label="@string/edit_clipboard"
             android:launchMode="singleInstance"
             android:taskAffinity=".ui.main.ClipboardEditActivity"
+            android:theme="@style/Theme.DialogTheme"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustPan" />
+
+        <activity
+            android:name=".ui.main.ClipFolderActivity"
+            android:autoRemoveFromRecents="true"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:label="@string/clip_folder_new"
+            android:launchMode="singleInstance"
+            android:taskAffinity=".ui.main.ClipFolderActivity"
             android:theme="@style/Theme.DialogTheme"
             android:windowSoftInputMode="stateAlwaysVisible|adjustPan" />
 

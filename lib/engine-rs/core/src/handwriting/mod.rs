@@ -6,19 +6,21 @@
 //! as an [`InkReading`].
 
 mod decoder;
+#[cfg(feature = "golden")]
 pub mod dump;
 pub mod fdlibm;
 pub mod features;
 pub mod ink_over;
 pub mod recognizer;
 pub mod session;
+#[cfg(feature = "golden")]
 pub mod session_dump;
 
 pub use decoder::{ALTERNATIVES, BEAM, BEST, Decoding, HandwritingDecoder, Held, INK_WEIGHT, Memory, Sentence};
 pub use ink_over::InkOver;
 pub use session::{HandwritingParts, HandwritingSession};
 
-use crate::text::Text;
+use crate::text::{Text, offset_back_by_code_points};
 
 /// `InkReading`: a written position's characters, best first; [scores] are log-probabilities.
 #[derive(Debug, Clone, PartialEq)]
@@ -55,7 +57,5 @@ pub(crate) fn first_code_point(text: &[u16]) -> Option<i32> {
 
 /// `lastCharacter`: the text's last code point.
 pub fn last_character(text: &[u16]) -> &[u16] {
-    let n = text.len();
-    let pair = n >= 2 && (0xDC00..0xE000).contains(&text[n - 1]) && (0xD800..0xDC00).contains(&text[n - 2]);
-    &text[n - if pair { 2 } else { 1.min(n) }..]
+    &text[offset_back_by_code_points(text, text.len(), usize::from(!text.is_empty()))..]
 }

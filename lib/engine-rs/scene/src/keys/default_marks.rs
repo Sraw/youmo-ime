@@ -1,4 +1,4 @@
-//! Kotlin `DefaultMarks`: the marks a layout's keys draw with no setting of the user's.
+//! The marks a layout's keys draw with no setting of the user's.
 use super::key_defaults::{self, NodeFacts};
 use super::{Commit, Form, Item, KeyId, KeyboardVariant, slot_defaults};
 use crate::engine::mark_content::MarkContent;
@@ -88,7 +88,7 @@ pub fn quote(s: &str) -> String {
     o
 }
 
-/// [shortcuts] as EnvJson's `marks` member reads them.
+/// [shortcuts] as env_json's `marks` member reads them.
 pub fn json(shortcuts: &OMap<String, MarkContent>) -> String {
     let lines: Vec<String> = shortcuts
         .iter()

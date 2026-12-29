@@ -11,10 +11,55 @@ use youmo_os_file::FileId;
 // the main thread waits: a process the system froze holding the lock must not hang the keyboard
 const WAIT: Duration = Duration::from_millis(300);
 
+/// Why these files were not read or changed. Of [Trouble::Unread] alone is a clear the way out: of the others the user would
+/// lose what is whole.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Trouble {
+    /// The lock held by another.
+    Busy,
+    /// No space to write in.
+    Full,
+    /// Broken, of a newer version, or no file at all.
+    Unread,
+}
+
+impl Trouble {
+    /// None: some other failure of the system's, with nothing to say of the files.
+    pub fn of(e: &io::Error) -> Option<Self> {
+        match e.kind() {
+            ErrorKind::WouldBlock => Some(Trouble::Busy),
+            ErrorKind::StorageFull | ErrorKind::QuotaExceeded => Some(Trouble::Full),
+            ErrorKind::InvalidData | ErrorKind::Unsupported => Some(Trouble::Unread),
+            _ => None,
+        }
+    }
+
+    /// As the pages say it after 没能保存：.
+    pub fn said(self) -> &'static str {
+        match self {
+            Trouble::Busy => "正忙，过一会儿再试",
+            Trouble::Full => "存储空间不够，腾出一些空间再试",
+            Trouble::Unread => "原来的内容读不出",
+        }
+    }
+}
+
+// the tests' full disk
+#[cfg(test)]
+thread_local! {
+    pub(crate) static FULL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 #[derive(Clone, Debug)]
 pub struct Kept {
     dir: PathBuf,
     locked_reads: bool,
+}
+
+// the tests' step in between the lock's file opened and locked
+#[cfg(test)]
+thread_local! {
+    static OPENED: std::cell::Cell<Option<Box<dyn FnOnce()>>> = const { std::cell::Cell::new(None) };
 }
 
 impl Kept {
@@ -57,6 +102,8 @@ impl Kept {
                 }
                 opened => opened?,
             };
+            #[cfg(test)]
+            OPENED.with(|probe| probe.take().map(|f| f()));
             match lock.try_lock() {
                 Ok(()) => {
                     let ours = FileId::of(&lock)?;
@@ -82,11 +129,13 @@ impl Kept {
         if self.locked_reads { self.locked(f) } else { f(self) }
     }
 
-    /// None where it is not there.
+    /// None where it is not there. One the system does not give now may be whole: not [Trouble::Unread], but for a directory
+    /// in its place.
     pub fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
         match fs::read(self.path(name)) {
             Ok(bytes) => Ok(Some(bytes)),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+            Err(e) if e.kind() == ErrorKind::IsADirectory => Err(io::Error::new(ErrorKind::InvalidData, e)),
             Err(e) => Err(e),
         }
     }
@@ -94,6 +143,10 @@ impl Kept {
     pub fn replace(&self, name: &str, bytes: &[u8]) -> io::Result<()> {
         let (to, new) = (self.path(name), self.path(&format!("{name}.new")));
         fs::create_dir_all(to.parent().unwrap_or(Path::new(".")))?;
+        #[cfg(test)]
+        if FULL.get() {
+            return Err(ErrorKind::StorageFull.into());
+        }
         let mut file = File::create(&new)?;
         file.write_all(bytes)?;
         written(&file)?;
@@ -130,6 +183,19 @@ mod tests {
         };
         assert_eq!(read(false), Ok(None), "iOS");
         assert_eq!(read(true), Err(ErrorKind::WouldBlock), "HarmonyOS");
+    }
+
+    // the app and the keyboard at once: one would write over the other's change
+    #[test]
+    fn a_lock_whose_file_was_deleted_as_it_was_taken_is_waited_for_anew() {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = Kept::new(dir.path().into());
+        let other = kept.clone();
+        OPENED.set(Some(Box::new(move || {
+            fs::remove_file(other.path(".lock")).unwrap();
+            std::mem::forget(other.hold().unwrap());
+        })));
+        assert_eq!(kept.hold().map_err(|e| e.kind()).err(), Some(ErrorKind::WouldBlock));
     }
 
     #[test]

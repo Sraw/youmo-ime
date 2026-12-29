@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The code typed above the candidate bar (ime-core's `CodeRow` and `CodeRowHeight`). Its height is tall ([STRIP_DP]) only
+//! The code typed above the candidate bar (ime-core's `CodeRowHeight`). Its height is tall ([STRIP_DP]) only
 //! with the syllable strip, thin ([THIN_DP]) otherwise so full keyboards, tables and English lose nothing; the jump between
 //! the two is accepted. Floating over the app, the keyboard gives it nothing ([keyboard_dp]) and the strip sizes itself
 //! ([strip_dp]).
@@ -15,6 +15,21 @@ pub fn tap_at(offset: usize, cursor: Option<usize>, aux: usize, preedit: &[u16])
     let before = &preedit[..typed.saturating_sub(aux).min(preedit.len())];
     char::decode_utf16(before.iter().copied()).count()
 }
+
+/// A tap at unit `at` of the code shown in the app's field, `length` units long: whether the syllable there is listed,
+/// as a tap in the row does. The field tells no tap past the end from one at it, so the end is the whole code's.
+pub fn field_tap_lists(at: i32, length: i32) -> bool {
+    at < length
+}
+
+/// Whether the row shows the code though the field has it, where the field can neither mark a syllable nor hold its
+/// cursor amid the code (HarmonyOS's preview text): while one is `listed` or the `cursor` (-1: at the end) is amid it.
+pub fn beside_field(listed: i32, cursor: i32) -> bool {
+    listed >= 0 || cursor >= 0
+}
+
+/// The cursor's margin in the row scrolled to it.
+pub const REVEAL_DP: i32 = 32;
 
 /// None where `x` is in sight with `margin` already.
 pub fn scroll_for(x: i32, margin: i32, scroll: i32, seen: i32) -> Option<i32> {
@@ -34,10 +49,15 @@ pub const STRIP_DP: i32 = 32;
 /// The thin row floating looked like a slit.
 pub const FLOAT_DP: i32 = 24;
 
-/// The 14 and 18 keys, 乱序17's, and 双拼's and 注音's nine keys; pinyin's nine keys show syllables in the column.
+/// The 14 and 18 keys, 乱序17's, and 双拼's and 注音's nine keys; pinyin's and the tables' nine keys show syllables or letters in the column.
 pub fn shows_strip(layout: Layout) -> bool {
-    use Layout::{Pinyin14, Pinyin18, Shuangpin14, Shuangpin17, Shuangpin18, ShuangpinNine, ZhuyinNine};
-    matches!(layout, Pinyin14 | Pinyin18 | Shuangpin14 | Shuangpin18 | Shuangpin17 | ShuangpinNine | ZhuyinNine)
+    use Layout::{
+        Pinyin14, Pinyin18, Shuangpin14, Shuangpin17, Shuangpin18, ShuangpinNine, Table14, Table18, ZhuyinNine,
+    };
+    matches!(
+        layout,
+        Pinyin14 | Pinyin18 | Shuangpin14 | Shuangpin18 | Shuangpin17 | ShuangpinNine | ZhuyinNine | Table14 | Table18
+    )
 }
 
 /// The keyboards with the syllables beside the code: 双拼's nine keys have them in their column, 注音's have none.
@@ -108,6 +128,15 @@ mod tests {
         assert!(!enlarged(true, false, false, -1));
         assert!(!enlarged(true, true, true, 2));
         assert!(!enlarged(false, false, false, 2));
+    }
+
+    // @Uat("PY-430")
+    #[test]
+    fn a_tap_in_the_fields_code_lists_its_syllable_but_at_the_end() {
+        assert!(field_tap_lists(0, 6) && field_tap_lists(5, 6));
+        assert!(!field_tap_lists(6, 6));
+        assert!(!beside_field(-1, -1));
+        assert!(beside_field(1, -1) && beside_field(-1, 0));
     }
 
     // @Uat("ST-570")

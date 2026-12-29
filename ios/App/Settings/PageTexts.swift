@@ -31,12 +31,18 @@ extension SettingTexts {
                     ("swipe_up", "上滑"), ("swipe_down", "下滑"), ("swipe_left", "左滑"), ("swipe_right", "右滑"),
                 ]), held: (["swipe_left", "swipe_right"], "key_drawing", "Glide", "在键上划选了滑行输入时不能左右滑")),
                 SettingItem(id: "swipe_places", title: "滑动图标位置", summary: "每个方向的小图标画在键的哪里",
-                            look: .link { AnyView(SwipePlacesView()) }),
+                            look: .link { AnyView(SwipePlacesView()) }, searchedAs: "swipe_mark_places"),
                 SettingItem(id: "swipe_guard_typing", title: "打字时不触发编辑类滑动",
-                            summary: "有拼音时，字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常"),
+                            summary: "打着字时（编码还没上屏），字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常"),
             ]),
             SettingSection(title: "空格和语言键", items: [
+                // no 语音输入: a keyboard extension has no microphone
+                SettingItem(id: "space_long_press_behavior", title: "长按空格", look: .plain(names: [
+                    ("None", "无"), ("Enumerate", "轮换输入法"), ("ToggleActivate", "在当前输入法和第一个输入法之间切换"),
+                    ("ShowPicker", "显示输入法选择对话框"),
+                ])),
                 SettingItem(id: "space_swipe_move_cursor", title: "滑动空格移动光标"),
+                SettingItem(id: "show_lang_switch_key", title: "显示语言切换键"),
             ]),
         ]
     }
@@ -76,7 +82,7 @@ extension SettingTexts {
                             look: .level([followTheme, "紧凑", "矮", "标准", "高", "很高"])),
                 SettingItem(id: "keyboard_side_padding_level", title: "键盘两侧边距", look: .level([followTheme, "无", "窄", "宽"])),
                 // no 贴底: no navigation bar's room under an iOS keyboard to give back
-                SettingItem(id: "keyboard_bottom_padding_level", title: "键盘底部边距", look: .level([followTheme, "无", "少", "多"])),
+                SettingItem(id: "keyboard_bottom_padding_level", title: "键盘底部边距", look: .bottom),
                 // nothing is drawn above an iOS keyboard, nor typed into the field meanwhile: the row is thin or a little less so
                 SettingItem(id: "code_row_style", title: "编码行", summary: "候选栏上沿那一行拼音有多高",
                             look: .plain(names: [("Floating", "矮一点"), ("Embedded", "高一点")])),
@@ -87,6 +93,17 @@ extension SettingTexts {
                     ("Eight", "8 个"),
                 ])),
                 SettingItem(id: "candidate_first_block", title: "首选加底色", summary: "打字时，按空格会上屏的那个候选垫一块浅底色"),
+            ]),
+            // an iOS keyboard does not float
+            SettingSection(title: "分体和单手", items: [
+                SettingItem(id: "keyboard_style_portrait_list", title: "竖屏键盘样式", look: .style(key: "keyboard_style_portrait")),
+                SettingItem(id: "keyboard_style_landscape_list", title: "横屏键盘样式", look: .style(key: "keyboard_style_landscape")),
+                SettingItem(id: "board_styles_page", title: "每个键盘单独设置", summary: "26 键、九键这些各选普通或分体，不跟总的样式",
+                            look: .link { AnyView(BoardStylesView()) }),
+                SettingItem(id: "split_dock", title: "分体时其他面板",
+                            look: .plain(names: [("Right", "靠右"), ("Left", "靠左"), ("Full", "铺满")])),
+                SettingItem(id: "wide_side", title: "宽屏时窄键盘旁边",
+                            look: .plain(names: [("Pad", "数字侧区"), ("Columns", "两侧符号栏（键盘居中）"), ("None", "空着")])),
             ]),
             SettingSection(title: "按键样式", items: [
                 SettingItem(id: "key_border_choice", title: "按键边框",

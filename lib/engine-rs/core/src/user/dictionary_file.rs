@@ -207,6 +207,15 @@ impl<'a> DictionaryFile<'a> {
         u16::from_le_bytes([b[2 * i], b[2 * i + 1]])
     }
 
+    /// How many UTF-16 units [place]'s text has.
+    pub fn units(&self, place: i32) -> usize {
+        (self.text_start.get(place as usize + 1) - self.text_start.get(place as usize)) as usize
+    }
+
+    pub fn unit(&self, place: i32, at: usize) -> u16 {
+        self.u16_at(self.chars, self.text_start.get(place as usize) as usize + at)
+    }
+
     pub fn text(&self, place: i32) -> Text {
         let from = self.text_start.get(place as usize) as usize;
         let to = self.text_start.get(place as usize + 1) as usize;

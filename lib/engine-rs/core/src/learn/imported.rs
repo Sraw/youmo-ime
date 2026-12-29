@@ -18,6 +18,9 @@ pub struct Batch {
 }
 
 const NO_BATCH: i32 = -1;
+/// How often in all a word may be another batch's too; past it an import leaves out what an earlier one brought, and
+/// undoing that one takes the word.
+pub const MAX_SHARED: usize = 100_000;
 
 /// Words imported from other input methods' lists, as the learning record has them (`ImportedWords`): each word a
 /// place (the user model's id), kept marked gone when removed till the record is reread. A clone shares the words:
@@ -41,15 +44,28 @@ struct Words {
     letters_to: Vec<u32>,
     syllables: Vec<i32>,
     syllables_to: Vec<u32>,
+    // the earliest batch there that has it; of one gone, the last that had
     batch_of: Vec<i32>,
     order_of: Vec<i32>,
     gone: Vec<bool>,
+    // the other batches that have it, undone ones too: the first of them in [owners], or -1
+    also: Vec<i32>,
+    owners: Vec<Owner>,
     // a text's other readings, after its first place
     next_same: Vec<i32>,
     // each text's first place, at its hash's slot or the next free one (-1); at most half full
     first: Vec<i32>,
     texts: usize,
     hasher: RandomState,
+}
+
+/// Another batch that has a word.
+#[derive(Clone)]
+struct Owner {
+    batch: i32,
+    order: i32,
+    // of the same word, or -1
+    next: i32,
 }
 
 fn span<'a, T>(all: &'a [T], to: &[u32], place: usize) -> &'a [T] {
@@ -68,6 +84,34 @@ impl Words {
 
     fn syllables(&self, place: usize) -> &[i32] {
         span(&self.syllables, &self.syllables_to, place)
+    }
+
+    fn others(&self, place: usize) -> impl Iterator<Item = usize> {
+        let at = |i: i32| usize::try_from(i).ok();
+        std::iter::successors(at(self.also[place]), move |&o| at(self.owners[o].next))
+    }
+
+    fn owner(&self, place: usize, batch: i32) -> Option<usize> {
+        self.others(place).find(|&o| self.owners[o].batch == batch)
+    }
+
+    /// Another batch of [place]'s word; None past [MAX_SHARED].
+    fn own(&mut self, place: usize, batch: i32, order: i32) -> Option<usize> {
+        if let Some(o) = self.owner(place, batch) {
+            return Some(o);
+        }
+        if self.owners.len() >= MAX_SHARED {
+            return None;
+        }
+        self.owners.push(Owner { batch, order, next: self.also[place] });
+        self.also[place] = self.owners.len() as i32 - 1;
+        Some(self.owners.len() - 1)
+    }
+
+    fn make_first(&mut self, place: usize, owner: usize) {
+        let o = &mut self.owners[owner];
+        std::mem::swap(&mut self.batch_of[place], &mut o.batch);
+        std::mem::swap(&mut self.order_of[place], &mut o.order);
     }
 
     /// [text]'s slot in [first](Self::first), or the free one it would take; not for no slots.
@@ -94,6 +138,7 @@ impl Words {
         self.batch_of.push(0);
         self.order_of.push(0);
         self.gone.push(false);
+        self.also.push(-1);
         if 2 * (self.texts + 1) > self.first.len() {
             let more = vec![-1; (2 * self.first.len()).max(16)];
             for head in std::mem::replace(&mut self.first, more).into_iter().filter(|&p| p >= 0) {
@@ -169,12 +214,43 @@ impl ImportedWords {
         spelled(self.syllables(place))
     }
 
+    /// The earliest there that has it.
     pub fn batch(&self, place: usize) -> i32 {
         self.words.batch_of[place]
     }
 
     pub fn order_in_batch(&self, place: usize) -> i32 {
         self.words.order_of[place]
+    }
+
+    // batches there that have [place]'s word besides its first
+    fn others(&self, place: usize) -> impl Iterator<Item = &Owner> {
+        self.words.others(place).map(|o| &self.words.owners[o]).filter(|o| self.batch_map.contains_key(&o.batch))
+    }
+
+    /// Whether another batch there has [place]'s word too: undoing its first leaves it.
+    pub fn shared(&self, place: usize) -> bool {
+        self.others(place).next().is_some()
+    }
+
+    /// How many more words may be another batch's too.
+    pub fn room(&self) -> usize {
+        MAX_SHARED.saturating_sub(self.words.owners.len())
+    }
+
+    /// The words [batch] has, another's first too, each with its place there; of one undone, those it had.
+    pub fn of(&self, batch: i32) -> Vec<(usize, i32)> {
+        let w = &*self.words;
+        let order = |p: usize| match w.batch_of[p] == batch {
+            true => Some(w.order_of[p]),
+            false => w.owner(p, batch).map(|o| w.owners[o].order),
+        };
+        (0..self.places()).filter_map(|p| Some((p, order(p)?))).collect()
+    }
+
+    pub fn has_of(&self, batch: i32, text: &[u16], reading: &[u16]) -> bool {
+        let place = syllables_of(reading).map_or(-1, |s| self.find(text, &s));
+        place >= 0 && (self.batch(place as usize) == batch || self.others(place as usize).any(|o| o.batch == batch))
     }
 
     /// Not undone nor forgotten.
@@ -244,10 +320,20 @@ impl ImportedWords {
         let Some(read) = syllables_of(reading) else { return false };
         let known = self.find_in(text, &read, false);
         if known >= 0 && !self.words.gone[known as usize] {
-            return false;
+            return self.share(known as usize, batch, order);
         }
         let words = Arc::make_mut(&mut self.words);
         let place = if known >= 0 { known as usize } else { words.append(text, &read) };
+        let was = words.batch_of[place];
+        if known >= 0 && was != batch && was != NO_BATCH {
+            // the undone one is put back with it by its own 撤销
+            match words.owner(place, batch) {
+                Some(o) => words.make_first(place, o),
+                None => {
+                    words.own(place, was, words.order_of[place]);
+                }
+            }
+        }
         words.gone[place] = false;
         words.batch_of[place] = batch;
         words.order_of[place] = order;
@@ -257,6 +343,21 @@ impl ImportedWords {
         true
     }
 
+    // [batch] has the word at [place] too; whether that changed the word itself
+    fn share(&mut self, place: usize, batch: i32, order: i32) -> bool {
+        let first = self.words.batch_of[place];
+        if batch == first || self.words.owner(place, batch).is_none() && self.room() == 0 {
+            return false;
+        }
+        let words = Arc::make_mut(&mut self.words);
+        let Some(o) = words.own(place, batch, order) else { return false };
+        if batch < first {
+            words.make_first(place, o);
+            self.version += 1;
+        }
+        batch < first
+    }
+
     fn drop_batch(&mut self, id: i32) -> bool {
         self.last_id = self.last_id.max(id);
         let Some(b) = self.batch_map.remove(&id) else { return false };
@@ -264,7 +365,14 @@ impl ImportedWords {
         let mut changed = false;
         for p in 0..self.places() {
             if self.words.batch_of[p] == id && !self.words.gone[p] {
-                self.take(p);
+                let there = |&o: &usize| self.batch_map.contains_key(&self.words.owners[o].batch);
+                match self.words.others(p).filter(there).min_by_key(|&o| self.words.owners[o].batch) {
+                    Some(o) => {
+                        Arc::make_mut(&mut self.words).make_first(p, o);
+                        self.version += 1;
+                    }
+                    None => self.take(p),
+                }
                 changed = true;
             }
         }
@@ -276,7 +384,9 @@ impl ImportedWords {
         let out = self.places_of(text);
         for &p in &out {
             self.take(p);
-            Arc::make_mut(&mut self.words).batch_of[p] = NO_BATCH;
+            let words = Arc::make_mut(&mut self.words);
+            words.batch_of[p] = NO_BATCH;
+            words.also[p] = -1;
         }
         !out.is_empty()
     }
@@ -294,12 +404,22 @@ impl ImportedWords {
                 self.take(p);
             }
         }
+        let words = Arc::make_mut(&mut self.words);
+        words.owners.clear();
+        words.also.fill(-1);
+        if end_undo {
+            words.batch_of.fill(NO_BATCH);
+        }
         self.batch_map.clear();
         for b in now.batches() {
             self.put_batch(b);
         }
         for p in now.live_places(None) {
-            self.add(now.batch(p), now.order_in_batch(p), now.text(p), &now.reading(p));
+            let (text, reading) = (now.text(p), now.reading(p));
+            self.add(now.batch(p), now.order_in_batch(p), text, &reading);
+            for o in now.others(p) {
+                self.add(o.batch, o.order, text, &reading);
+            }
         }
         self.last_id = self.last_id.max(now.last_id);
         if end_undo {
@@ -309,52 +429,45 @@ impl ImportedWords {
         }
     }
 
-    /// Of [batch] alone if given, in place order.
+    /// Of [batch] alone if given, a word of more only its earliest's, in place order.
     pub fn live_places(&self, batch: Option<i32>) -> Vec<usize> {
         (0..self.places())
             .filter(|&p| !self.words.gone[p] && batch.is_none_or(|b| self.words.batch_of[p] == b))
             .collect()
     }
 
-    /// As snapshot rows, each to [row]: batches by id, then words by batch and place.
+    /// As snapshot rows, each to [row]: batches by id, then words by batch and place, one a batch that has it.
     pub fn rows(&self, row: &mut dyn FnMut(LearnRecord)) {
         for b in self.batches() {
             row(LearnRecord::BatchRow { id: b.id, file: b.file, local_day: b.local_day, count: b.count });
         }
-        let mut all = self.live_places(None);
-        all.sort_by(|&a, &b| {
-            (self.batch(a), self.order_in_batch(a), self.text(a))
-                .cmp(&(self.batch(b), self.order_in_batch(b), self.text(b)))
-                .then_with(|| self.reading(a).cmp(&self.reading(b)))
+        let mut all: Vec<(i32, i32, usize)> = Vec::new();
+        for p in self.live_places(None) {
+            all.push((self.batch(p), self.order_in_batch(p), p));
+            all.extend(self.others(p).map(|o| (o.batch, o.order, p)));
+        }
+        all.sort_by(|&(b1, o1, p1), &(b2, o2, p2)| {
+            (b1, o1, self.text(p1)).cmp(&(b2, o2, self.text(p2))).then_with(|| self.reading(p1).cmp(&self.reading(p2)))
         });
-        for p in all {
-            row(LearnRecord::ImportedRow {
-                batch: self.batch(p),
-                order: self.order_in_batch(p),
-                text: self.text(p).to_vec(),
-                reading: self.reading(p),
-            });
+        for (batch, order, p) in all {
+            row(LearnRecord::ImportedRow { batch, order, text: self.text(p).to_vec(), reading: self.reading(p) });
         }
     }
 
-    /// The records that restore [batch] as its undo removed it, minus words forgotten or re-imported since.
+    /// The records that restore [batch] as its undo removed it, minus words forgotten since.
     pub fn restore(&self, batch: i32) -> Vec<LearnRecord> {
         let Some(b) = self.undone.get(&batch) else { return Vec::new() };
-        let mut words: Vec<usize> = (0..self.places())
-            .filter(|&p| {
-                self.words.gone[p] && self.words.batch_of[p] == batch && self.find(self.text(p), self.syllables(p)) < 0
-            })
-            .collect();
+        let mut words = self.of(batch);
         if words.is_empty() {
             return Vec::new();
         }
-        words.sort_by_key(|&p| self.words.order_of[p]);
+        words.sort_by_key(|&(_, order)| order);
         let mut out =
             vec![LearnRecord::ImportBatch { id: b.id, file: b.file.clone(), local_day: b.local_day, count: b.count }];
-        for p in words {
+        for (p, order) in words {
             out.push(LearnRecord::Imported {
                 batch: b.id,
-                order: self.words.order_of[p],
+                order,
                 text: self.text(p).to_vec(),
                 reading: self.reading(p),
             });
@@ -452,6 +565,77 @@ mod tests {
         assert!(words.forget(&u16s("行")));
         assert_eq!((1, 4), (words.live_places(None).len(), held.live_places(None).len()));
         assert_eq!(vec![0, 2, 1], held.places_of(&u16s("行")));
+    }
+
+    fn batch(id: i32, file: &str, words: &[&str]) -> Vec<LearnRecord> {
+        let words = words.iter().enumerate().map(|(i, w)| LearnRecord::Imported {
+            batch: id,
+            order: i as i32,
+            text: u16s(w),
+            reading: u16s("hao"),
+        });
+        let count = words.len() as i32;
+        [LearnRecord::ImportBatch { id, file: u16s(file), local_day: 1, count }].into_iter().chain(words).collect()
+    }
+
+    fn put(words: &mut ImportedWords, records: &[LearnRecord]) {
+        for r in records {
+            words.apply(r);
+        }
+    }
+
+    fn rows(words: &ImportedWords) -> Vec<LearnRecord> {
+        let mut out = Vec::new();
+        words.rows(&mut |r| out.push(r));
+        out
+    }
+
+    #[test]
+    fn a_word_goes_with_the_last_batch_that_has_it() {
+        let undo = |batch| LearnRecord::ImportUndo { batch };
+        let of = |w: &ImportedWords, text: &str| w.order(&u16s(text));
+        let mut words = ImportedWords::new();
+        for (id, texts) in [(1, vec!["甲", "共"]), (2, vec!["共", "乙"]), (3, vec!["共"])] {
+            put(&mut words, &batch(id, "a", &texts));
+        }
+        assert_eq!((words.size, of(&words, "共")), (3, (1 << 32) + 1));
+        // a snapshot of it is the same words
+        let mut read = ImportedWords::new();
+        put(&mut read, &rows(&words));
+        assert_eq!((rows(&words).len(), rows(&read)), (3 + 5, rows(&words)));
+        for w in [&mut words, &mut read] {
+            // the second first, then the first: the third has it still
+            put(w, &[undo(2), undo(1)]);
+            assert_eq!((w.size, of(w, "共"), of(w, "甲"), of(w, "乙")), (1, 3 << 32, -1, -1));
+            // each back with all it had, the earliest first again
+            put(w, &w.restore(2));
+            assert_eq!((w.size, of(w, "共")), (2, 2 << 32));
+            put(w, &w.restore(1));
+            assert_eq!((w.size, of(w, "共")), (3, (1 << 32) + 1));
+            put(w, &[undo(1), undo(3), undo(2)]);
+            assert_eq!(w.size, 0);
+            put(w, &w.restore(3));
+            put(w, &w.restore(1));
+            assert_eq!((w.size, of(w, "共")), (2, (1 << 32) + 1));
+            // deleted by the user, no batch has it nor brings it back
+            assert!(w.forget(&u16s("共")));
+            put(w, &[undo(1)]);
+            assert_eq!((w.size, w.restore(1).len(), w.restore(2).len()), (0, 2, 2));
+        }
+    }
+
+    #[test]
+    fn past_the_most_shared_a_word_is_its_first_batchs_alone() {
+        let all: Vec<String> = (0..=MAX_SHARED).map(|i| i.to_string()).collect();
+        let all: Vec<&str> = all.iter().map(String::as_str).collect();
+        let mut words = ImportedWords::new();
+        put(&mut words, &batch(1, "a", &all));
+        assert_eq!(words.room(), MAX_SHARED);
+        put(&mut words, &batch(2, "b", &all));
+        assert_eq!((words.room(), words.of(2).len()), (0, MAX_SHARED));
+        put(&mut words, &[LearnRecord::ImportUndo { batch: 1 }]);
+        assert_eq!((words.size as usize, words.order(&u16s(all[MAX_SHARED]))), (MAX_SHARED, -1));
+        assert_eq!(words.restore(1).len(), 1 + all.len());
     }
 
     #[test]

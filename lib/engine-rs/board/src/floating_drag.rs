@@ -65,8 +65,6 @@ impl FloatingDrag {
     }
 }
 
-pub const GRIP_TOUCH_DP: i32 = 120;
-
 /// The handle's grip held for the long-press time floats the keyboard: down within `grip_width` of the middle (the bar is
 /// too thin to aim at), one finger, within `slop`.
 #[derive(Clone, Debug)]

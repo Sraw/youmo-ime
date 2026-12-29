@@ -29,11 +29,9 @@ import splitties.views.dsl.constraintlayout.below
 import splitties.views.dsl.constraintlayout.bottomOfParent
 import splitties.views.dsl.constraintlayout.centerHorizontally
 import splitties.views.dsl.constraintlayout.centerInParent
-import splitties.views.dsl.constraintlayout.endOfParent
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.leftOfParent
 import splitties.views.dsl.constraintlayout.matchConstraints
-import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.constraintlayout.topOfParent
 import splitties.views.dsl.core.add
 
@@ -81,7 +79,7 @@ class PickerLayout(
         // last: the scene reads the keyboard's state
         init {
             // the canvas at another size: the panel's views to the slots of the scene at that size
-            drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, sceneLayout))
+            drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, sceneLayout))
             // only when its size changed: a layout at the same size places the slots where they are
             canvas?.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
                 if (r - l != oldR - oldL || b - t != oldB - oldT) post { (parent as? View)?.requestLayout() }
@@ -166,22 +164,9 @@ class PickerLayout(
     }
 
     private fun addViews() {
-        if (side != null) {
-            add(side, lParams {
-                topOfParent()
-                startOfParent()
-                above(embeddedKeyboard)
-                matchConstraintPercentWidth = SIDE_WIDTH
-            })
-        }
         add(grid, lParams {
             topOfParent()
-            if (side != null) {
-                after(side)
-                endOfParent()
-            } else {
-                centerHorizontally()
-            }
+            centerHorizontally()
             above(embeddedKeyboard)
         })
         add(embeddedKeyboard, lParams {
@@ -203,8 +188,6 @@ class PickerLayout(
     }
 
     companion object {
-        private const val SIDE_WIDTH = 0.18f
-
         internal const val CATEGORIES_SLOT = "symbol-categories"
         internal const val GRID_SLOT = "symbol-grid"
     }

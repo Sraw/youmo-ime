@@ -8,6 +8,7 @@ import { power } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { particleEnds } from 'libyoumo_ohos.so';
 import { FxSettings } from '../common/FxSettings';
+import { KeyFeedback } from './KeyFeedback';
 import { KeyEffect, KeyNode, PathStep, Shape } from './scene/SceneBytes';
 import { Picture } from './scene/ScenePainter';
 
@@ -87,7 +88,7 @@ export class KeyEffects {
       }
       this.allowed = fx.motion && !saving;
     }
-    return this.allowed;
+    return this.allowed && !KeyFeedback.systemStill;
   }
 
   /** [key] pressed: its effect, where its image is in. */

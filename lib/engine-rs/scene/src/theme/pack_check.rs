@@ -1,5 +1,4 @@
-//! Kotlin `ThemePackCheck` (ime-core) with the `Contrast.ratio` it asks: what a theme pack names and holds, and what an
-//! import warns of.
+//! What a theme pack names and holds, and what an import warns of.
 use super::blank_keys::{self, Blank, Board};
 use super::model::Theme;
 use super::values::{Fill, NONE, Value};
@@ -98,8 +97,6 @@ pub fn files(theme: &Theme) -> Files {
     }
 }
 
-pub const REQUIRED_ROLES: [&str; 4] = blank_keys::REQUIRED_ROLES;
-
 /// The first found, on the app's and the pack's boards; `blank_keys::find` asks the engine's own drawing.
 pub fn hides_required(theme: &Rc<Theme>, boards: &[Board]) -> Vec<Blank> {
     blank_keys::find(theme, boards, 1)
@@ -110,27 +107,57 @@ pub const MIN_CONTRAST: f64 = 3.0;
 
 /// Light (false) and dark (true) versions under [MIN_CONTRAST]: warned of, not refused.
 pub fn low_contrast(theme: &Theme) -> Vec<bool> {
+    faint(theme, |_, key| key)
+}
+
+/// As [low_contrast], the keys as a platform that draws no picture has them (iOS): over the background's colour.
+pub fn low_contrast_bare(theme: &Theme) -> Vec<bool> {
+    faint(theme, |v, key| over(key, oget(&v.colors, "background").map_or(-1, |c| c.0)))
+}
+
+fn faint(theme: &Theme, ground: impl Fn(&Theme, i32) -> i32) -> Vec<bool> {
     [false, true]
         .into_iter()
         .filter(|&dark| theme.has_variant(dark))
         .filter(|&dark| {
             let v = theme.variant(dark);
             match (oget(&v.colors, "keyText"), oget(&v.colors, "key")) {
-                (Some(text), Some(key)) => contrast_ratio(text.0, key.0) < MIN_CONTRAST,
+                (Some(text), Some(key)) => contrast_ratio(text.0, ground(&v, key.0)) < MIN_CONTRAST,
                 _ => false,
             }
         })
         .collect()
 }
 
-/// Kotlin `Contrast.ratio`: a translucent colour reads as what it makes of the background.
+/// A translucent colour reads as what it makes of the background.
 pub fn contrast_ratio(a: i32, b: i32) -> f64 {
     let la = luminance(over(a, b));
     let lb = luminance(b);
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
-fn over(fg: i32, bg: i32) -> i32 {
+/// WCAG AA: 14 sp bold is not large text.
+const TEXT: f64 = 4.5;
+
+/// As it is where it reads on [background] (alpha too), else a tenth at a time toward
+/// [toward], or black or white where that does not read either.
+pub fn legible(colour: i32, background: i32, toward: i32) -> i32 {
+    const BLACK: i32 = 0xff00_0000_u32 as i32;
+    const WHITE: i32 = -1;
+    let reads = |c: i32| contrast_ratio(c, background) >= TEXT;
+    if reads(colour) {
+        return colour;
+    }
+    let drawn = over(colour, background);
+    let extreme = if contrast_ratio(BLACK, background) >= contrast_ratio(WHITE, background) { BLACK } else { WHITE };
+    [toward, extreme]
+        .into_iter()
+        .flat_map(|target| (1..=10).map(move |step| blend(drawn, target, f64::from(step) / 10.0)))
+        .find(|&c| reads(c))
+        .unwrap_or(extreme)
+}
+
+pub fn over(fg: i32, bg: i32) -> i32 {
     blend(bg, fg, f64::from((fg as u32 >> 24) & 0xff) / 255.0)
 }
 

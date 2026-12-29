@@ -132,7 +132,7 @@ extension TypingUITests {
         choose("ToneMode", "任意字")
         choose("ToneMode", "逐字")
         XCTAssertTrue(row("StrokeSingles").exists, "always: 展开候选's bar orders by it too")
-        choose("key_drawing", "笔画筛选")
+        choose("key_drawing", "笔画/声调筛选")
         XCTAssertTrue(row("stroke_lift").waitForExistence(timeout: 5))
         XCTAssertTrue(row("StrokeSingles").exists)
         XCTAssertTrue(row("StrokeMode").exists)
@@ -165,7 +165,7 @@ extension TypingUITests {
     }
 
     /// 大小与样式: the levels kept as picked and back to 跟随主题; 编码行's two.
-    // @Uat("ST-10", "ST-11")
+    // @Uat("ST-10", "ST-11", "ST-140", "ST-402")
     func testLookPage() {
         launch()
         open("themes")
@@ -173,11 +173,22 @@ extension TypingUITests {
         rowSays("keyboard_height_level", "跟随主题")
         choose("keyboard_height_level", "很高")
         choose("keyboard_side_padding_level", "窄")
-        choose("keyboard_bottom_padding_level", "多")
-        choose("key_radius_choice", "大圆角")
+        choose("keyboard_bottom_padding_level", "自己调")
+        let preview = app.descendants(matching: .any)["sizePreview"]
+        XCTAssertTrue(preview.exists, app.debugDescription)
+        app.sliders["bottom-portrait"].adjust(toNormalizedSliderPosition: 0.95)
+        step("97-look-bottom")
+        step("97-look-bottom-dark")
+        step("97-look-bottom-light")
         rowSays("code_row_style", "矮一点")
         choose("code_row_style", "高一点")
         choose("code_row_style", "矮一点")
+        choose("keyboard_style_portrait_list", "单手")
+        choose("keyboard_style_landscape_list", "普通")
+        step("97-look-style")
+        choose("keyboard_style_landscape_list", "分体")
+        choose("keyboard_style_portrait_list", "普通")
+        choose("key_radius_choice", "大圆角")
         step("97-look")
         back()
         open("settings-look")
@@ -185,6 +196,39 @@ extension TypingUITests {
         for id in ["keyboard_height_level", "keyboard_side_padding_level", "keyboard_bottom_padding_level"] { choose(id, "跟随主题") }
         choose("key_radius_choice", "跟随主题")
         back()
+        back()
+    }
+
+    /// 分体和单手: 分体 is there for both ways up, sideways from the first; the two rows of what is beside a split go by it
+    /// and by 每个键盘单独设置, whose page has each keyboard with its own rows.
+    // @Uat("LS-23", "LS-84", "LS-88", "ST-140")
+    func testEachKeyboardsOwnStyle() {
+        launch()
+        open("themes")
+        open("settings-look")
+        reveal(row("wide_side"))
+        rowSays("keyboard_style_portrait_list", "普通")
+        rowSays("keyboard_style_landscape_list", "分体")
+        XCTAssertTrue(row("split_dock").isEnabled, "sideways it splits: there is a side to choose")
+        choose("wide_side", "两侧符号栏（键盘居中）")
+        choose("split_dock", "铺满")
+        XCTAssertFalse(row("wide_side").isEnabled, "铺满 leaves nothing beside")
+        choose("split_dock", "靠左")
+        choose("keyboard_style_landscape_list", "普通")
+        XCTAssertFalse(row("split_dock").isEnabled, "nothing splits")
+        open("setting-board_styles_page")
+        XCTAssertTrue(app.staticTexts["26 键（在用）"].waitForExistence(timeout: 5), app.debugDescription)
+        let nine = app.descendants(matching: .any)["board-nine-landscape"].firstMatch
+        XCTAssertTrue("\(nine.label) \(nine.value as? String ?? "")".contains("跟着总的设置（普通）"), app.debugDescription)
+        step("97-board-styles")
+        nine.tap()
+        app.buttons["分体"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["26 键（在用）"].waitForExistence(timeout: 5))
+        XCTAssertTrue("\(nine.label) \(nine.value as? String ?? "")".contains("分体"), app.debugDescription)
+        back()
+        XCTAssertTrue(row("split_dock").waitForExistence(timeout: 5))
+        XCTAssertTrue(row("split_dock").isEnabled, "one keyboard's own split is enough")
+        rowSays("split_dock", "靠左")
         back()
     }
 }

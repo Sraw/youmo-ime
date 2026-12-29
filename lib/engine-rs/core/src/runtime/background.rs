@@ -6,7 +6,7 @@
 //! runs them on threads of its own; here the owner drives them, so what a call answers never hangs on a thread's
 //! timing.
 
-use crate::store::{Background, Executor};
+use crate::store::{Background, Executor, Writer};
 use std::collections::VecDeque;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -81,10 +81,29 @@ impl Queued {
     /// Takes no more work (what is offered then runs in place, as with no executor) and waits up to [timeout] for
     /// what is queued or running to end: whether it did.
     pub fn close(&self, timeout: Duration) -> bool {
+        self.work().closed = true;
+        self.changed.notify_all();
+        self.settle(timeout)
+    }
+
+    /// Drops what has not begun; whether nothing runs either, so a closed one does nothing more.
+    pub fn abandon(&self) -> bool {
+        let dropped = {
+            let mut work = self.work();
+            self.busy.fetch_sub(work.queue.len(), Ordering::SeqCst);
+            self.changed.notify_all();
+            std::mem::take(&mut work.queue)
+        };
+        // what a piece says as it is dropped may come back here
+        drop(dropped);
+        self.busy() == 0
+    }
+}
+
+impl Writer for Queued {
+    fn settle(&self, timeout: Duration) -> bool {
         let deadline = Instant::now() + timeout;
         let mut work = self.work();
-        work.closed = true;
-        self.changed.notify_all();
         while self.busy() > 0 {
             let left = deadline.saturating_duration_since(Instant::now());
             if left.is_zero() {

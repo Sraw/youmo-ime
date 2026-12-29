@@ -30,7 +30,7 @@ impl<'a> BitPacked<'a> {
 
     /// The same values read from [b], a copy of the bytes it was made over.
     #[inline(always)]
-    pub(super) fn over<'b>(&self, b: &'b [u8]) -> BitPacked<'b> {
+    pub(crate) fn over<'b>(&self, b: &'b [u8]) -> BitPacked<'b> {
         BitPacked { b, width: self.width, size: self.size, mask: self.mask }
     }
 

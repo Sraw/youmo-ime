@@ -28,7 +28,7 @@ export class PrefsChange {
 }
 
 function prefOf(c: CarriedSetting): string {
-  // Fuzzy/NG_GN is 纠正错拼和按偏的键, an option of its own, not one of FUZZY's pairs
+  // 纠错's are options of their own under Fuzzy/, not FUZZY's pairs
   return !c.engine ? c.key : FUZZY_PAIRS.some((p: string[]) => c.key === FUZZY_PATH + p[0]) ? FUZZY : `engine/${c.key}`;
 }
 

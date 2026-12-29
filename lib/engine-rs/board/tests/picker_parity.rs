@@ -47,7 +47,7 @@ fn panels_as_kotlin() {
         };
         let rows: Vec<String> = s.rows.iter().map(row).collect();
         let starts: Vec<String> = s.starts.iter().map(usize::to_string).collect();
-        said![rows.join(" "), starts.join(" "), s.category_at(num(f[2]))]
+        said![rows.join(" "), starts.join(" ")]
     });
     let empty = || RecentItems::new(3, vec![], &[]);
     let mut recent = empty();

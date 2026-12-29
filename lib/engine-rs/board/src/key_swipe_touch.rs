@@ -112,17 +112,24 @@ pub trait Target {
     fn type_first(&mut self, touch: &mut KeySwipeTouch);
 }
 
-#[derive(Clone, Copy, Debug)]
+/// How far a finger goes, in px.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Thresholds {
     pub swipe: f32,
-    /// Sideways, for a key that swipes only up and down.
+    /// Sideways, for a key that swipes only up and down: farther than any finger goes.
     pub disabled: f32,
     /// 滑选's: a character there as far as one it deletes.
     pub select: f32,
+    /// Well over a sideways step, so a slide's drift moves no line.
     pub line: f32,
 }
 
 impl Thresholds {
+    /// `density`: px a dp.
+    pub fn of(density: f32) -> Self {
+        Self { swipe: 36.0 * density, disabled: 800.0 * density, select: 10.0 * density, line: 28.0 * density }
+    }
+
     /// Sets `settings`, a key's gesture's, up for `def`'s swipes; whether it has any to take its touch
     /// ([KeySwipeTouch::touched]). Its [swipes_off](crate::key_gesture::Key::swipes_off) is [KeySwipeTouch::swipes_off],
     /// with or without them. The thresholds alone: a key made while a touch is inside a platform's door (its typing

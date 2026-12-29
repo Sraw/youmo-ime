@@ -4,10 +4,12 @@
 
 use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
+use std::collections::HashMap;
 use youmo_board::bar_icons;
 use youmo_board::toolbar::Button;
+use youmo_kept::confs;
 use youmo_kept::panel::GivenPhrases;
-use youmo_typist::bar_toggles;
+use youmo_typist::{bar_toggles, host};
 
 /// A toggle the input method offers now: its bar key (`trad_simp`, `full_width`, `punctuation`), whether it is on, and
 /// its icon drawn so.
@@ -16,6 +18,16 @@ pub struct BarToggle {
     pub key: String,
     pub on: bool,
     pub icon: String,
+}
+
+/// What each punctuation key types under a Chinese input method: as the keyboard's 中英文标点 was left under [config], as
+/// built in where none.
+#[uniffi::export]
+pub fn punctuation_marks(config: Option<String>) -> HashMap<String, String> {
+    calm(HashMap::new, || {
+        let marks = config.map_or_else(|| host::punctuation_marks(None), |c| confs::marks_in(&c));
+        marks.into_iter().collect()
+    })
 }
 
 #[uniffi::export]

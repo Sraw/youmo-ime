@@ -3,8 +3,8 @@
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
 import { GripPressDoor, HandPlace } from 'libyoumo_ohos.so';
-import { BarIcon } from './CandidateBar';
-import { IconData } from './scene/ScenePainter';
+import { BAR_ICON, BarIcon, CANDIDATES, CandidateState, cornersOf, pressedOver } from './CandidateBar';
+import { css, IconData } from './scene/ScenePainter';
 import { DOCK_MARK_DP, FLOATING, ONE_HANDED, STRIP_BUTTON_DP, STRIP_DP, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { Typing } from './Typing';
 
@@ -67,7 +67,7 @@ export struct FloatingStrip {
       if (STYLE.floating) {
       Row() {
         Stack() {
-          BarIcon({ icon: this.icons.get('floating-resize'), color: this.icon() })
+          BarIcon({ icon: this.icons.get('floating-resize'), color: this.icon(), side: BAR_ICON })
         }
         // as the image is drawn, not the touches: it points the way the keyboard grows
         .scale({ x: STYLE.growsDown ? 1 : -1 })
@@ -83,7 +83,7 @@ export struct FloatingStrip {
           .onActionCancel(() => STYLE.resizeEnd()))
         Blank()
         Stack() {
-          BarIcon({ icon: this.icons.get('floating-dock'), color: this.icon() })
+          BarIcon({ icon: this.icons.get('floating-dock'), color: this.icon(), side: BAR_ICON })
         }
         .width(STRIP_BUTTON_DP)
         .height('100%')
@@ -177,7 +177,7 @@ export struct FloatingStrip {
   }
 }
 
-// the screen reader's 放大 and 缩小 on the resize button: custom actions are HarmonyOS 6.1's (API 26), so set only there
+// the screen reader's 放大 and 缩小 on the resize button: custom actions are HarmonyOS 26's (API 26), so set only there
 class ResizeActions implements AttributeModifier<StackAttribute> {
   applyNormalAttribute(instance: StackAttribute): void {
     if (deviceInfo.sdkApiVersion >= 26) {
@@ -216,36 +216,61 @@ export struct DockMark {
 export struct OneHandedSide {
   @Param colors: Record<string, number> = {};
   @Param icons: Map<string, IconData> = new Map();
+  @Local bar: CandidateState = CANDIDATES;
+  @Local down: string = '';
+
+  private ground(id: string): string {
+    const fill = this.bar.shell?.sideFill ?? 0;
+    return css(this.down === id ? pressedOver(this.bar.shell?.sidePressed, fill) : fill);
+  }
+
+  private icon(): string {
+    return this.bar.shell?.sideIcon === undefined ? colorOf(this.colors, 'altKeyText') : css(this.bar.shell.sideIcon);
+  }
+
+  private touched(id: string, e: TouchEvent): void {
+    if (e.type !== TouchType.Move) {
+      this.down = e.type === TouchType.Down ? id : '';
+    }
+  }
+
   private place(): HandPlace | undefined {
     return STYLE.handPlace();
   }
 
+  // a finger off ⤢ draws the buttons once more in the frame that ends one-handed: no place then
   build() {
     Stack() {
       if (this.place() !== undefined) {
         Column({ space: 8 }) {
-          Text(this.place()!.left ? '→' : '←')
+          Text(this.place()?.left ? '→' : '←')
             .fontSize(24)
-            .fontColor(colorOf(this.colors, 'altKeyText'))
+            .fontColor(this.icon())
             .textAlign(TextAlign.Center)
             .width(SIDE_BUTTON)
             .height(SIDE_BUTTON)
-            .accessibilityText(this.place()!.left ? '移到右边' : '移到左边')
+            .accessibilityText(this.place()?.left ? '移到右边' : '移到左边')
+            .borderRadius(cornersOf(this.bar.shell?.sideRadius, SIDE_BUTTON / 2))
+            .backgroundColor(this.ground('one-handed-move'))
+            .onTouch((e: TouchEvent) => this.touched('one-handed-move', e))
             .id('one-handed-move')
             .onClick(() => STYLE.moveOver())
           Stack() {
-            BarIcon({ icon: this.icons.get('one-handed-exit'), color: colorOf(this.colors, 'altKeyText') })
+            BarIcon({ icon: this.icons.get('one-handed-exit'), color: this.icon(), side: BAR_ICON })
           }
           .width(SIDE_BUTTON)
           .height(SIDE_BUTTON)
+          .borderRadius(cornersOf(this.bar.shell?.sideRadius, SIDE_BUTTON / 2))
+          .backgroundColor(this.ground('one-handed-exit'))
+          .onTouch((e: TouchEvent) => this.touched('one-handed-exit', e))
           .accessibilityText('退出单手模式')
           .id('one-handed-exit')
           .onClick(() => STYLE.toggle(ONE_HANDED))
         }
         .justifyContent(FlexAlign.Center)
-        .width(`${STYLE.wide - this.place()!.width}vp`)
+        .width(`${STYLE.wide - (this.place()?.width ?? 0)}vp`)
         .height('100%')
-        .position({ x: this.place()!.left ? `${this.place()!.width}vp` : 0, y: 0 })
+        .position({ x: this.place()?.left ? `${this.place()?.width ?? 0}vp` : 0, y: 0 })
       }
     }
     .width('100%')

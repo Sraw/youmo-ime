@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.scene.keys.Item
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.NodeFacts
+import java.util.Calendar
 
 internal fun Packed.pairs(pairs: Map<String, String>) = apply {
     number(pairs.size)
@@ -75,7 +76,7 @@ class RustKeyResolver(
     private val clock: LearnClock,
 ) {
     private val kept = KeyPolicyDoor.Kept(RESOLVER) {
-        number(variant.form.ordinal).pairs(variant.nineLetters.mapKeys { "${it.key}" }).flag(variant.semicolon)
+        number(variant.form.ordinal).pairs(variant.nineLetters.mapKeys { "${it.key}" }).flag(variant.semicolon).flag(variant.splitSemicolon)
         text(lists.serialize()).text(slots.serialize()).number(nodes.size)
         nodes.forEach { (name, f) -> text(name).facts(f) }
     }
@@ -85,13 +86,21 @@ class RustKeyResolver(
         values()
     }
 
-    val fillsIn: Boolean = call(FILLS_IN)?.flag() == true
+    private val rate: Int = call(RATE)?.number() ?: 0
+
+    /** [KeyState.moment] of [clock]: none where no list fills in variables. */
+    fun moment(clock: Calendar): Long = when (rate) {
+        0 -> 0
+        1 -> clockNumber(clock) / 100
+        else -> clockNumber(clock)
+    }
 
     // the state the crate has, and what it answered for it
     private var state: KeyState? = null
     private val resolved = HashMap<KeyId, ResolvedKey>()
     private var marks: MarkSettings? = null
     private var readings: Map<String, String>? = null
+    private var drawn: List<String>? = null
 
     private fun tell(now: KeyState) {
         if (now == state) return
@@ -99,13 +108,15 @@ class RustKeyResolver(
         resolved.clear()
         marks = null
         readings = null
+        drawn = null
         call(STATE) {
             flag(now.caps).flag(now.roots != null)
             now.roots?.let { roots -> pairs(rootKeys.mapNotNull { c -> roots(c)?.let { "$c" to it } }.toMap()) }
             pairs(now.punctuation).flag(now.letterCorners).flag(now.ways.up).flag(now.ways.down).flag(now.ways.left).flag(now.ways.right)
             number(now.spots.symbol.ordinal).number(now.spots.shortcut.ordinal).number(now.leftAt.ordinal).number(now.rightAt.ordinal)
-            number(now.minute)
+            number(now.moment)
             pairs(now.commandTexts.mapKeys { it.key.key })
+            text(now.besideOne.lists).flag(now.besideOne.english).text(now.besideOne.field)
         }
     }
 
@@ -140,7 +151,7 @@ class RustKeyResolver(
             0 -> null
             1 -> KeyPopup.Roots(text()!!)
             else -> items().let { items ->
-                KeyPopup.Items(items, items.map { text()!! }, number(), number(), number(), List(number()) { text() })
+                KeyPopup.Items(items, items.map { text()!! }, number(), number(), number(), List(number()) { text() }, flag())
             }
         }
         val first = maybeItem()
@@ -153,6 +164,19 @@ class RustKeyResolver(
     fun readings(state: KeyState): Map<String, String> {
         tell(state)
         return readings ?: call(READINGS)?.all { text()!! to text()!! }.orEmpty().toMap().also { readings = it }
+    }
+
+    /** The variables texts the keys' marks are filled in from. */
+    fun drawnTemplates(state: KeyState): List<String> {
+        if (rate == 0) return emptyList()
+        tell(state)
+        return drawn ?: call(DRAWN_TEMPLATES)?.all { text()!! }.orEmpty().also { drawn = it }
+    }
+
+    /** The characters the keys are set to press, by a swipe on or a long press. */
+    fun pressed(state: KeyState): String {
+        tell(state)
+        return call(PRESSED)?.text().orEmpty()
     }
 
     fun marks(state: KeyState): MarkSettings {
@@ -170,6 +194,7 @@ class RustKeyResolver(
                 rightOn = state.ways.right,
                 firstUp = r?.flag() != false,
                 user = r?.run { List(number()) { text()!! } }.orEmpty().toSet(),
+                nineOne = r?.run { List(number()) { text()!! } }.orEmpty(),
                 shortcuts = r?.all { text()!! to mark() }.orEmpty().toMap(),
             )
         }.also { marks = it }
@@ -185,6 +210,8 @@ class RustKeyResolver(
         const val EDIT = 4
         const val DEFAULT_OF = 5
         const val OUTPUT = 6
-        const val FILLS_IN = 7
+        const val RATE = 7
+        const val PRESSED = 8
+        const val DRAWN_TEMPLATES = 9
     }
 }

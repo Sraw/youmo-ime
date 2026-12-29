@@ -58,6 +58,24 @@ fn backspace_in_an_empty_pair_takes_its_closer_too() {
 }
 
 #[test]
+fn a_run_on_one_key_takes_its_brackets_closer_too() {
+    let (mut e, t) = paired("", "");
+    e.type_text("（", &at("", "", ""));
+    t.set(1100);
+    e.told(&at("（", "", "）"), News::Text);
+    assert_eq!(said(e.replace("～", "（", &at("（", "", "）"))), "@1 < < +～");
+    // a pair typed whole
+    let (mut e, t) = paired("", "");
+    e.type_text("（）", &at("", "", ""));
+    t.set(1100);
+    e.told(&at("（", "", "）"), News::Text);
+    assert_eq!(said(e.replace("～", "（）", &at("（", "", "）"))), "@1 < < +～");
+    // a closer of the user's own stays
+    let (mut e, _) = paired("（", "）");
+    assert_eq!(said(e.replace("～", "（", &at("（", "", "）"))), "< +～");
+}
+
+#[test]
 fn no_pair_before_a_letter_nor_where_it_is_off() {
     let (mut e, _) = paired("", "abc");
     assert_eq!(said(e.type_text("(", &at("", "", "abc"))), "+(");

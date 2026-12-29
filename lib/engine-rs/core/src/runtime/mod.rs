@@ -8,7 +8,9 @@
 pub mod assets;
 pub mod background;
 pub mod card;
+#[cfg(feature = "golden")]
 pub mod dump;
+#[cfg(feature = "golden")]
 pub mod dump_more;
 pub mod engines;
 pub mod extensions;
@@ -23,6 +25,7 @@ pub mod load_error;
 #[cfg(test)]
 mod phrases_typed;
 pub mod queries;
+pub mod removal;
 pub mod settings;
 pub mod shelf;
 pub mod table_doors;
@@ -50,6 +53,7 @@ pub mod im {
     pub const SHUANGPIN_KEYS18: &str = "engine-shuangpin#keys18";
     pub const SHUANGPIN_NINE: &str = "engine-shuangpin#nine";
     pub const SHUANGPIN_KEYS14: &str = "engine-shuangpin#keys14";
+    pub const SHUANGPIN_KEYS_OWN: &str = "engine-shuangpin#keysOwn";
     pub const T9: &str = "engine-t9";
     pub const WUBI: &str = "engine-wubi";
     pub const CANGJIE: &str = "engine-cangjie";
@@ -61,13 +65,59 @@ pub mod im {
     pub const WUBI98: &str = "engine-wubi98";
     pub const WUBI_PINYIN98: &str = "engine-wubipinyin98";
     pub const ENGLISH: &str = "keyboard-us";
+    /// The user's list as installed, in order.
+    pub const INSTALLED: [&str; 2] = [PINYIN, ENGLISH];
+
+    /// An input method the user can have. The iPhone shows these names and lines; Android's strings, being in three languages,
+    /// and HarmonyOS's table, whose unit tests run without this library, are held to them by youmo-platforms' tests.
+    #[derive(Clone, Copy, Debug)]
+    pub struct Listed {
+        pub id: &'static str,
+        /// What a hardware keyboard's window shows of it.
+        pub label: &'static str,
+        pub name: &'static str,
+        /// A line under its name where one is added.
+        pub about: &'static str,
+    }
+
+    const fn row(id: &'static str, label: &'static str, name: &'static str, about: &'static str) -> Listed {
+        Listed { id, label, name, about }
+    }
+
+    /// `InputMethodCatalog.LISTED`, in its order: English last.
+    pub const LISTED: [Listed; 9] = [
+        row(PINYIN, "拼", "拼音", "全拼、简拼，整句出字；可换九键、14 键、18 键"),
+        row(SHUANGPIN, "双", "双拼", "一个字两个键（小鹤、自然码、微软、首道、乱序17），整句出字"),
+        row(WUBI, "五", "五笔", "字形码，86 版或 98 版"),
+        row(CANGJIE, "倉", "仓颉", "字形码"),
+        row(ZIRANMA, "自", "自然码", "码表式的自然码：每个字按双拼加字形码，按码表出字，没有整句"),
+        row(ERBI, "二", "二笔", "字形码"),
+        row(WUBI_PINYIN, "五", "五笔拼音", "五笔编码和全拼混着打"),
+        row(STROKE, "笔", "笔画", "按横竖撇点折打字，不会拼音也能用"),
+        row(ENGLISH, "En", "英文", "一次打一个词，有单词提示和改正"),
+    ];
+
+    /// All of [LISTED] but English.
+    pub const CHINESE: [&str; LISTED.len() - 1] = {
+        let mut ids = [""; LISTED.len() - 1];
+        let mut i = 0;
+        while i < ids.len() {
+            ids[i] = LISTED[i].id;
+            i += 1;
+        }
+        ids
+    };
+
+    pub fn listed(id: &str) -> Option<&'static Listed> {
+        LISTED.iter().find(|l| l.id == id)
+    }
 
     /// `TABLES`' names.
     pub const TABLES: [&str; 5] = [WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN];
     /// `READS_PINYIN_DATA`.
     pub const READS_PINYIN_DATA: [&str; 4] = [PINYIN, SHUANGPIN, T9, STROKE];
     /// `KeyboardPair.KEYED`: sessions taking grouped keys' codes, nine-keys-kind keyboards.
-    pub const KEYED: [&str; 9] = [
+    pub const KEYED: [&str; 10] = [
         PINYIN_KEYS,
         PINYIN_KEYS18,
         PINYIN_KEYS_OWN,
@@ -76,8 +126,58 @@ pub mod im {
         ZHUYIN,
         SHUANGPIN_KEYS18,
         SHUANGPIN_KEYS14,
+        SHUANGPIN_KEYS_OWN,
         SHUANGPIN_NINE,
     ];
+
+    /// A keyboard of several letters a key that a table is typed on.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum TableBoard {
+        Keys18,
+        Keys14,
+        Nine,
+        /// A layout's own groups.
+        Own,
+    }
+
+    impl TableBoard {
+        /// In the order of [TABLE_KEYED]'s names and of the boards' codes.
+        pub const ALL: [Self; 4] = [Self::Keys18, Self::Keys14, Self::Nine, Self::Own];
+    }
+
+    macro_rules! on_boards {
+        ($im:literal) => {
+            [concat!($im, "#keys18"), concat!($im, "#keys14"), concat!($im, "#keys9"), concat!($im, "#keysOwn")]
+        };
+    }
+
+    /// [TABLES]' sessions on keys of several letters, a [TableBoard] each.
+    pub const TABLE_KEYED: [[&str; 4]; 5] = [
+        on_boards!("engine-wubi"),
+        on_boards!("engine-cangjie"),
+        on_boards!("engine-ziranma"),
+        on_boards!("engine-erbi"),
+        on_boards!("engine-wubipinyin"),
+    ];
+
+    /// Table [im]'s session on [board]; None for an input method that is no table.
+    pub fn table_on(im: &str, board: TableBoard) -> Option<&'static str> {
+        TABLES.iter().position(|t| *t == im).map(|t| TABLE_KEYED[t][board as usize])
+    }
+
+    /// The table and the board [name] is the session of; None for any other session.
+    pub fn table_board(name: &str) -> Option<(&'static str, TableBoard)> {
+        TABLES
+            .iter()
+            .zip(&TABLE_KEYED)
+            .find_map(|(&t, on)| on.iter().zip(TableBoard::ALL).find(|(n, _)| **n == name).map(|(_, board)| (t, board)))
+    }
+
+    /// Whether [name] is a table's session, on whatever keyboard.
+    pub fn types_table(name: &str) -> bool {
+        is_table(name) || table_board(name).is_some()
+    }
+
     /// `FieldContext.LATIN_IMS`: typing 中英混输's Latin words.
     pub const LATIN_IMS: [&str; 2] = [PINYIN, SHUANGPIN];
 
@@ -98,7 +198,7 @@ pub mod im {
     }
 
     pub fn keyed(name: &str) -> bool {
-        KEYED.contains(&name)
+        KEYED.contains(&name) || table_board(name).is_some()
     }
 
     /// `glides`.
@@ -106,9 +206,10 @@ pub mod im {
         name == ENGLISH || name == PINYIN || name == SHUANGPIN || name == T9 || is_table(name)
     }
 
-    /// `filtersByStrokes`: must match the factory.
+    /// Whether a line drawn on [name]'s keys, a stroke or a tone, filters its candidates (笔画筛选), and a stroke does at
+    /// all: every Chinese one but 笔画, where a line drawn is taken for the stroke typed.
     pub fn filters_by_strokes(name: &str) -> bool {
-        name == PINYIN || name == SHUANGPIN || keyed(name)
+        filters_candidates(name) && name != STROKE
     }
 
     /// Whether [name]'s keys type 辅助码: pinyin's and 双拼's 26 keys, 14, 18 and nine keys, a key's letters each, and
@@ -120,8 +221,13 @@ pub mod im {
         grouped || [SHUANGPIN, PINYIN, PINYIN_KEYS, PINYIN_KEYS18, T9].contains(&name)
     }
 
-    /// Whether 展开候选's bar filters [name]'s candidates: every Chinese one, its tones only where
-    /// [filters_by_strokes] (it reads the pinyin typed).
+    /// Whether [name]'s last keys may be an aux code without 形 (辅助码直接接着打): where 形 is, and on a layout's own
+    /// groups.
+    pub fn reads_aux_direct(name: &str, scheme: &str) -> bool {
+        [PINYIN_KEYS_OWN, SHUANGPIN_KEYS_OWN].contains(&name) || takes_aux_code(name, scheme)
+    }
+
+    /// Whether [name]'s candidates are filtered, by lone characters and tones at least: every Chinese one.
     pub fn filters_candidates(name: &str) -> bool {
         writes_on_keys(name)
     }

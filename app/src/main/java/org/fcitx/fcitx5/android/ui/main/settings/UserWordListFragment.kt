@@ -47,16 +47,20 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.core.withEngineLibrary
+import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.learn.control.LexiconView
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.ImportedText
+import org.fcitx.fcitx5.android.engine.user.WordPlaces
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.lazyRoute
@@ -89,7 +93,7 @@ import kotlin.math.roundToInt
 import com.google.android.material.R as MaterialR
 
 /** Thousands of rows: a search shows the list whole again rather than diffing (a search changes most of it). */
-class UserWordListFragment : Fragment() {
+class UserWordListFragment : Fragment(), HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
 
@@ -101,7 +105,8 @@ class UserWordListFragment : Fragment() {
     private var noPredict: TextView? = null
     private var tableBlocks: TextView? = null
 
-    private var all = emptyList<UserWord>()
+    private var places = WordPlaces(emptyList())
+    private val all get() = places.words
 
     // why the words did not load (no engine, no text pack): the count line says it, a search too, not "no words"
     @StringRes
@@ -117,6 +122,10 @@ class UserWordListFragment : Fragment() {
     private var recentFirst = false
     private var unusedOnly = false
 
+    private val dialogs = PageDialogs(this)
+
+    override val typed get() = dialogs.typed
+
     private lateinit var countView: TextView
     private var fab: FloatingActionButton? = null
     private val adapter = WordAdapter()
@@ -128,6 +137,29 @@ class UserWordListFragment : Fragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        dialogs.restore(savedInstanceState)
+        savedInstanceState?.run {
+            query = getString(QUERY).orEmpty()
+            recentFirst = getBoolean(RECENT_FIRST)
+            unusedOnly = getBoolean(UNUSED_ONLY)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        dialogs.save(outState)
+        outState.putString(QUERY, query)
+        outState.putBoolean(RECENT_FIRST, recentFirst)
+        outState.putBoolean(UNUSED_ONLY, unusedOnly)
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val (searchLayout, searchField) = ctx.materialTextInput {
@@ -137,6 +169,7 @@ class UserWordListFragment : Fragment() {
         searchField.apply {
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setText(query)
             doAfterTextChanged {
                 query = it.toString()
                 filter(immediately = false)
@@ -255,10 +288,10 @@ class UserWordListFragment : Fragment() {
     private fun load() {
         lifecycleScope.launch {
             // no engine: said where the count goes (no toast as well), not an empty list
-            all = onFcitx("Reading user words failed", toastsWhy = false) { source.words(this) }.getOrElse {
+            places = WordPlaces(onFcitx("Reading user words failed", toastsWhy = false) { source.words(this) }.getOrElse {
                 missing = engineMissing(requireContext())?.also { why -> countView.text = getString(why) }
                 return@launch
-            }
+            })
             missing = null
             // off the main thread (runOnReady runs on the caller's)
             if (marksRare) rare = withContext(Dispatchers.IO) { RareCharsManager.marks() }
@@ -268,6 +301,10 @@ class UserWordListFragment : Fragment() {
             all.filterTo(selected) { (it.text to it.pinyin) in picked }
             filter(immediately = true)
             selectionChanged()
+            dialogs.askAgain { of ->
+                val word = all.firstOrNull { named(it) == of }
+                if (word != null) editWord(word) else source.addLabel?.let(::addWord)
+            }
             loadSameCodes()
         }
     }
@@ -308,15 +345,20 @@ class UserWordListFragment : Fragment() {
         val owner = viewLifecycleOwnerLiveData.value ?: return
         filtering = owner.lifecycleScope.launch {
             if (!immediately) delay(SEARCH_DELAY)
-            val q = searchKey(query)
-            val words = if (source.dated) LexiconView.arrange(all, recentFirst, unusedOnly) else all
-            shown = if (q.isEmpty()) words else withContext(Dispatchers.Default) { searchWords(words, q) }
+            val listed = try {
+                withContext(Dispatchers.Default) { places.listed(query, source.dated && recentFirst, source.dated && unusedOnly) }
+            } catch (e: IOException) {
+                Timber.w(e, "user words: not searched")
+                null
+            }
+            shown = listed?.words.orEmpty()
             adapter.notifyDataSetChanged()
             countView.text = missing?.let { getString(it) } ?: when {
-                words.isEmpty() && all.isNotEmpty() -> getString(R.string.learning_filter_unused_none, all.size)
-                words.isEmpty() -> getString(R.string.word_list_empty)
-                q.isEmpty() -> resources.getQuantityString(R.plurals.word_list_count, words.size, words.size)
-                else -> getString(R.string.word_list_found, shown.size, words.size)
+                listed == null -> getString(R.string.engine_unavailable_here)
+                listed.all == 0 && all.isNotEmpty() -> getString(R.string.learning_filter_unused_none, all.size)
+                listed.all == 0 -> getString(R.string.word_list_empty)
+                !listed.searched -> resources.getQuantityString(R.plurals.word_list_count, listed.all, listed.all)
+                else -> getString(R.string.word_list_found, shown.size, listed.all)
             }
         }
     }
@@ -337,11 +379,12 @@ class UserWordListFragment : Fragment() {
 
     private fun confirmRemove(words: List<UserWord>) {
         if (words.isEmpty()) return
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setMessage(resources.getQuantityString(source.confirmRemove, words.size, words.size))
             .setPositiveButton(source.removeLabel) { _, _ -> remove(words) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(dialog)
     }
 
     private fun remove(words: List<UserWord>) {
@@ -350,7 +393,7 @@ class UserWordListFragment : Fragment() {
             try {
                 val undo = viewModel.fcitx.runOnReady { sayIfNotKept(R.string.learning_change_refused) { source.remove(this, words) } }
                 selected.removeAll(words.toSet())
-                all = words()
+                places = WordPlaces(words())
                 filter(immediately = true)
                 selectionChanged()
                 if (undo != LearningResult.NO_UNDO) offerUndo(words.size, undo)
@@ -366,17 +409,21 @@ class UserWordListFragment : Fragment() {
 
     private suspend fun words() = viewModel.fcitx.runOnReady { source.words(this) }
 
-    // back together while nothing else was learned since
+    // back together, what was learned since kept; offered again where the disk refused it. The engine holds what was
+    // removed till the offer is gone
     private fun offerUndo(n: Int, token: Long) {
         val root = view ?: return
+        val fcitx = viewModel.fcitx
+        // a tap as the bar times out is still dismissed as timed out
+        var asked = false
         Snackbar.make(root, resources.getQuantityString(R.plurals.learning_removed, n, n), Snackbar.LENGTH_LONG)
             .setAction(R.string.learning_undo) {
-                val fcitx = viewModel.fcitx
+                asked = true
                 val app = root.context.applicationContext
                 // on the connection's scope: the page may be left as it is tapped
                 fcitx.lifecycleScope.launch {
                     val undone = try {
-                        fcitx.runOnReady { sayIfNotKept { learning(LearningOp.Undo(token)) } }
+                        fcitx.runOnReady { EngineNotices.saidByPage(R.string.learning_unkept) { learning(LearningOp.Undo(token)) } }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -389,10 +436,29 @@ class UserWordListFragment : Fragment() {
                         LearningResult.Failed -> app.toast(R.string.learning_undo_failed)
                         else -> {}
                     }
-                    if (isAdded) load()
+                    if (!isAdded) return@launch
+                    load()
+                    if (undone == LearningResult.Failed) offerUndo(n, token)
                 }
             }
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                    if (!asked) undoGone(fcitx, token)
+                }
+            })
             .show()
+    }
+
+    private fun undoGone(fcitx: HostConnection, token: Long) {
+        fcitx.lifecycleScope.launch {
+            try {
+                fcitx.runOnReady { learning(LearningOp.UndoGone(token)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "Letting a removal go failed")
+            }
+        }
     }
 
     private fun restoreCorrection(word: UserWord) {
@@ -432,18 +498,19 @@ class UserWordListFragment : Fragment() {
     private fun act(word: UserWord) {
         val held = rare(word.text)
         val actions = wordActions(source, word, held)
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle("${word.text}  ${word.pinyin}".trim())
             .setItems(actions.map { if (it == R.string.rare_allow_one) getString(it, held.first()) else getString(it) }.toTypedArray()) { _, which ->
                 when (actions[which]) {
                     R.string.rare_allow_one, R.string.rare_allow_these -> allowRare(held) { load() }
-                    R.string.edit -> edit(R.string.edit, word) { text, pinyin -> editUserWord(word, text, pinyin) }
+                    R.string.edit -> editWord(word)
                     R.string.english_restore_correction -> restoreCorrection(word)
                     R.string.voice_always_cancel -> voiceAlwaysOff(word)
                     else -> remove(listOf(word))
                 }
             }
             .show()
+        dialogs.own(dialog)
     }
 
     private fun allowRare(chars: List<String>, then: () -> Unit) {
@@ -468,6 +535,10 @@ class UserWordListFragment : Fragment() {
         is PinyinWords -> edit(title, null) { text, pinyin -> list.add(this, text, pinyin) }
     }
 
+    private fun editWord(word: UserWord) = edit(R.string.edit, word) { text, pinyin -> editUserWord(word, text, pinyin) }
+
+    private fun named(word: UserWord) = "${word.text}\n${word.pinyin}"
+
     private fun addEnglish(@StringRes title: Int) {
         val ctx = requireContext()
         val (layout, field) = ctx.materialTextInput { hint = getString(R.string.word_text) }
@@ -479,12 +550,13 @@ class UserWordListFragment : Fragment() {
             setPaddingDp(20, 10, 20, 0)
             add(layout, lParams(matchParent))
         }
-        AlertDialog.Builder(ctx)
+        val shown = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setView(padded)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(shown)
             .onPositiveButtonClick onClick@{
                 val dialog = this
                 val text = field.str.trim()
@@ -542,12 +614,13 @@ class UserWordListFragment : Fragment() {
             add(allow, lParams(wrapContent))
             add(pinyinLayout, lParams(matchParent))
         }
-        AlertDialog.Builder(ctx)
+        val shown = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setView(layout)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(shown, of = word?.let(::named))
             .onPositiveButtonClick onClick@{
                 val text = textField.str.trim()
                 val pinyin = pinyinField.str
@@ -642,6 +715,9 @@ class UserWordListFragment : Fragment() {
 
     companion object {
         private const val SEARCH_DELAY = 150L
+        private const val QUERY = "query"
+        private const val RECENT_FIRST = "recent_first"
+        private const val UNUSED_ONLY = "unused_only"
         private const val SAVING_FAILED = "Saving a user word failed"
     }
 }
@@ -726,10 +802,8 @@ internal object EnglishWords : WordSource(
 ) {
     override suspend fun words(fcitx: HostApi) = fcitx.englishWords()
 
-    override suspend fun remove(fcitx: HostApi, words: List<UserWord>): Long {
-        fcitx.forgetEnglishWords(words.map { it.text })
-        return LearningResult.NO_UNDO
-    }
+    override suspend fun remove(fcitx: HostApi, words: List<UserWord>): Long =
+        (fcitx.learning(LearningOp.ForgetEnglish(words.map { it.text })) as? LearningResult.Done)?.undo ?: LearningResult.NO_UNDO
 
     // whether it is still corrected first: an added word may never have been typed
     override fun detail(res: Resources, word: UserWord): String {
@@ -739,8 +813,6 @@ internal object EnglishWords : WordSource(
     }
 }
 
-private val SEARCH_IGNORED = Regex("[\\s']")
-
 /** A row's menu, as string ids in order; [held] the word's characters the rare-character filter holds back. */
 internal fun wordActions(source: WordSource, word: UserWord, held: List<String>): List<Int> = buildList {
     if (held.isNotEmpty()) add(if (held.size == 1) R.string.rare_allow_one else R.string.rare_allow_these)
@@ -748,20 +820,4 @@ internal fun wordActions(source: WordSource, word: UserWord, held: List<String>)
     if (source == EnglishWords && word.neverCorrected) add(R.string.english_restore_correction)
     if (word.voiceAlways) add(R.string.voice_always_cancel)
     add(source.removeLabel)
-}
-
-internal fun searchKey(query: String): String = query.trim().lowercase().replace(SEARCH_IGNORED, "")
-
-/** Read as a key is (don't as dont, pinyin however spaced); prefix matches first. */
-internal fun searchWords(words: List<UserWord>, key: String): List<UserWord> {
-    val (starting, within) = words.mapNotNull { word ->
-        val text = searchKey(word.text)
-        val pinyin = searchKey(word.pinyin)
-        when {
-            text.startsWith(key) || pinyin.startsWith(key) -> word to true
-            key in text || key in pinyin -> word to false
-            else -> null
-        }
-    }.partition { it.second }
-    return starting.map { it.first } + within.map { it.first }
 }

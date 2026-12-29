@@ -9,7 +9,8 @@
 use crate::jtext::{Text, is_ws};
 use crate::quiet::VoiceQuiet;
 
-// the backlog at an endpoint, a chunk and its context at most, well inside a silence endpoint's trailing silence
+// the backlog at an endpoint, a chunk and its context at most, well inside a silence endpoint's trailing silence: the
+// run feeds no more than a read's worth ahead of the answers (`FED_AT_ONCE`)
 const UNDECODED_SECONDS: f64 = 0.5;
 
 /// A segment's result as the recognizer gives it.

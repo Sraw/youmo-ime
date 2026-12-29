@@ -8,20 +8,19 @@ use std::rc::Rc;
 use youmo_board::arrows::ArrowKeys;
 use youmo_board::code_route::{CodeInField, Route, takes};
 use youmo_board::commit_check::CommitCheck;
-use youmo_board::context::{Context, ContextCaret, Edit};
 use youmo_board::cursor::{CursorRange, CursorTracker};
 use youmo_board::editor::Editor;
 use youmo_board::fake::FakeEditor;
 use youmo_board::field::{ArrowAction, ContextReads, Direction, EditorTraits, NumberKind, on_arrow, on_return};
 use youmo_board::formatted::FormattedText;
 use youmo_board::forwarded::{self, StickyMetaState};
-use youmo_board::memory::ContextMemory;
 use youmo_board::pieces::{cluster_bounds, split};
 use youmo_board::policy::FieldPolicy;
 use youmo_board::posted::{Deletion, KeptCommits, LastPosted, PostedCommit, PostedField, Sent, SettleWaiters};
 use youmo_board::session::{CursorUpdate, EditingSession, Kind, Taken};
 use youmo_board::text::{is_high_surrogate, is_low_surrogate, length_of_first, length_of_last};
 use youmo_board::watched::WatchedEditor;
+use youmo_board::written::FieldWritten;
 
 use crate::golden::Case;
 
@@ -31,14 +30,13 @@ pub(crate) const CASES: &[Case] = &[
     ("editing/fake-editor", fake_editor),
     ("editing/field", field_rules),
     ("editing/graphemes", graphemes),
-    ("editing/context-memory", context_memory),
+    ("editing/field-written", field_written),
     ("editing/field-policy", field_policy),
     ("editing/arrow-keys", arrow_keys),
     ("editing/commit-check", commit_check),
     ("editing/session", editing_session),
     ("editing/posted", posted),
     ("editing/delayed", posted),
-    ("editing/context", context_caret),
 ];
 
 const TRIM: usize = 6;
@@ -373,28 +371,21 @@ fn maybe(t: &str) -> Option<Vec<u16>> {
     (t != "null").then(|| untok(t))
 }
 
-fn context_memory(lines: &[&str]) -> Vec<String> {
-    let mut m = ContextMemory::new(5, 10, 3);
+fn field_written(lines: &[&str]) -> Vec<String> {
+    let mut w = FieldWritten::new(3);
     lines
         .iter()
         .map(|line| {
             let f: Vec<&str> = line.split(' ').collect();
-            let n = |k: usize| f[k].parse::<i64>().unwrap();
+            let n = |k: usize| f[k].parse::<i32>().unwrap();
             match f[0] {
-                "focus" => m.focus((f[1] != "null").then(|| f[1].to_owned())),
-                "remembers" => return m.remembers(n(1)).to_string(),
-                "context" => {
-                    let mut asked = false;
-                    let got = m.context(&untok(f[1]), n(2), || {
-                        asked = true;
-                        maybe(f[3])
-                    });
-                    return format!("{} {asked}", tok(&got));
-                }
-                "committed" => m.committed(&untok(f[1]), n(2) as i32, n(3)),
-                "cut" => m.cut(),
-                "deleted" => m.deleted(),
-                "backspace" => m.backspace(n(1) as i32, n(2) as i32),
+                "focus" => w.focus((f[1] != "null").then(|| f[1].to_owned())),
+                "holds" => return w.holds().to_string(),
+                "shown" => w.shown(&untok(f[1])),
+                "committed" => w.committed(&untok(f[1]), n(2)),
+                "cut" => w.cut(),
+                "deleted" => w.deleted(1),
+                "backspace" => w.backspace(n(1), n(2)),
                 _ => panic!("{line}"),
             }
             "-".into()
@@ -403,7 +394,7 @@ fn context_memory(lines: &[&str]) -> Vec<String> {
 }
 
 fn field_policy(lines: &[&str]) -> Vec<String> {
-    let mut p = FieldPolicy::new(ContextMemory::new(5, 10, 3));
+    let mut p = FieldPolicy::new(FieldWritten::new(3));
     lines
         .iter()
         .map(|line| {
@@ -411,11 +402,11 @@ fn field_policy(lines: &[&str]) -> Vec<String> {
             let reads = std::cell::RefCell::new(String::new());
             let before = || {
                 reads.borrow_mut().push('b');
-                maybe(f[2])
+                maybe(f[1])
             };
             let after = || {
                 reads.borrow_mut().push('a');
-                maybe(f[3])
+                maybe(f[2])
             };
             let out = match f[0] {
                 "focus" => p.focus_another(f[1], f[2] == "1", f[3] == "1").to_string(),
@@ -426,11 +417,10 @@ fn field_policy(lines: &[&str]) -> Vec<String> {
                 }
                 "pairs" => p.pairs(f[1] == "1", f[2] == "1", f[3] == "1").to_string(),
                 "committed" => {
-                    p.memory.committed(&untok(f[1]), -1, f[2].parse().unwrap());
+                    p.written.committed(&untok(f[1]), -1);
                     "-".into()
                 }
-                "context" => p.context(f[1].parse().unwrap(), before, after).map_or("null".into(), |c| tok(&c)),
-                "told" => p.told(f[1].parse().unwrap(), before, after, f[4] == "1", f[5] == "1").map_or_else(
+                "told" => p.told(before, after, f[3] == "1", f[4] == "1").map_or_else(
                     || "null".into(),
                     |c| {
                         format!(
@@ -720,8 +710,8 @@ fn update_name(u: CursorUpdate) -> String {
         CursorUpdate::None => "none".into(),
         CursorUpdate::ResetIfNotEmpty => "reset".into(),
         CursorUpdate::FocusOutIn => "focus".into(),
-        CursorUpdate::MovePreeditCursor { code_point_position, update_index } => {
-            format!("move {code_point_position} {update_index}")
+        CursorUpdate::MovePreeditCursor { code_point_position, lists, update_index } => {
+            format!("{} {code_point_position} {update_index}", if lists { "tap" } else { "move" })
         }
     }
 }
@@ -1084,73 +1074,6 @@ fn posted(lines: &[&str]) -> Vec<String> {
     let mut run = SessionRun::new();
     run.posted = Some(Posted::default());
     lines.iter().map(|line| run.line(line)).collect()
-}
-
-fn context_caret(lines: &[&str]) -> Vec<String> {
-    let mut c = ContextCaret::new(false);
-    lines
-        .iter()
-        .map(|line| {
-            let f: Vec<&str> = line.split(' ').collect();
-            let i = |k: usize| f[k].parse::<i32>().unwrap();
-            let s = |k: usize| untok(f[k]);
-            let read = |r: Option<Vec<u16>>| r.map_or_else(|| "null".into(), |t| esc(&t));
-            let out = match f[0] {
-                "new" => {
-                    c = ContextCaret::new(i(1) == 1);
-                    "-".into()
-                }
-                "commit" => c.commit_text(&s(1), i(2)).to_string(),
-                "compose" => {
-                    c.set_composing_text(&s(1), i(2));
-                    "-".into()
-                }
-                "select" => {
-                    c.set_selection(i(1), i(2));
-                    "-".into()
-                }
-                "finish" => {
-                    c.finish_composing_text();
-                    "-".into()
-                }
-                "region" => {
-                    c.set_composing_region(i(1), i(2));
-                    "-".into()
-                }
-                "delete" => {
-                    c.delete_surrounding_text(i(1), i(2), i(3) == 1);
-                    "-".into()
-                }
-                "batch" => {
-                    c.begin_batch();
-                    let r = c.commit_text(&s(1), 1);
-                    c.set_composing_text(&s(2), 1);
-                    c.end_batch();
-                    r.to_string()
-                }
-                "seen" => {
-                    let (a, b, cs, ce) = c.observed(&Context { before: s(1), selected: s(2), after: s(3) });
-                    format!("{a} {b} {cs} {ce}")
-                }
-                "before" => read(c.text_before_cursor(i(1))),
-                "after" => read(c.text_after_cursor(i(1))),
-                _ => panic!("{line}"),
-            };
-            let edits: Vec<String> = c
-                .take_edits()
-                .iter()
-                .map(|e| match e {
-                    Edit::Move(by) => format!("move {by}"),
-                    Edit::Delete(gone) => format!("delete {}", tok(gone)),
-                    Edit::Insert(t) => format!("insert {}", tok(t)),
-                    Edit::Mark { text, cursor } => format!("mark {} {cursor}", tok(text)),
-                    Edit::Unmark => "unmark".into(),
-                })
-                .collect();
-            let around = format!("{} {}", read(c.text_before_cursor(100)), read(c.text_after_cursor(100)));
-            format!("{out}\t{}\t{around}", edits.join(" ; "))
-        })
-        .collect()
 }
 
 #[cfg(test)]

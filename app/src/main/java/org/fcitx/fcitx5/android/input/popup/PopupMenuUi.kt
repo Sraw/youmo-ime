@@ -22,7 +22,6 @@ class PopupMenuUi(
     theme: Theme,
     outerBounds: Rect,
     triggerBounds: Rect,
-    onDismissSelf: PopupContainerUi.() -> Unit = {},
     private val items: Array<KeyDef.Popup.Menu.Item>,
     private val onFocusMoved: (View) -> Unit = {},
     /** [Fixed.start] over the finger: the edit menu's, 选输入法's. */
@@ -30,7 +29,7 @@ class PopupMenuUi(
     private val scenes: PopupScenes,
     /** Faded, picking nothing. */
     private val disabled: Set<Int> = emptySet(),
-) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
+) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds) {
 
     // made again as the focus moves
     private val builder = scenes.builder()
@@ -76,10 +75,7 @@ class PopupMenuUi(
         return true
     }
 
-    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {
-        focusedIndex = it
-        onFocusMoved(root)
-    }
+    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene, { focusedIndex = it }, onFocusMoved)
 
     override fun onTrigger() = items.getOrNull(focusedIndex)?.takeIf { focusedIndex !in disabled }?.action
 

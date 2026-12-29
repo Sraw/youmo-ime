@@ -13,11 +13,14 @@ import org.fcitx.fcitx5.android.engine.reading.WordCard
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 /** uat/06-pinyin.md: a held candidate's word card reads it as the bar does, whatever was typed to get it. */
 class WordCardUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.cardOf(text: String): CandidateCard? = engines.card(im, candidates.indexOf(text).also { assertTrue("$text not in ${candidates.take(SHOWN)}", it >= 0) }, text)
 
@@ -60,12 +63,12 @@ class WordCardUatTest {
                 assertEquals(readingOf("角色"), word("角色").line(ReadingStyle.PINYIN))
             }
         },
-        "䏝 under chun: toneless chun, no zhuyin, its card chun first" to {
+        "囖 under lo: toneless lo, no zhuyin, its card lo first" to {
             with(replay()) {
-                type("chun")
-                val card = cardOf("䏝") as CandidateCard.Char
-                assertEquals("chun", card.line.substringBefore(" / "))
-                assertEquals("chun", card.card.readings.first().pinyin)
+                type("lo")
+                val card = cardOf("囖") as CandidateCard.Char
+                assertEquals("lo", card.line.substringBefore(" / "))
+                assertEquals("lo", card.card.readings.first().pinyin)
             }
         },
         "五笔 长大: the dictionary's reading, the code hint as it was" to {
@@ -109,9 +112,10 @@ class WordCardUatTest {
                 // the style alone changed: the session and what was typed kept (Engines.settings), nothing made anew
                 r.engines.settings = r.engines.settings.copy(candidateReading = style)
                 // the first page, or for a misreading the pages its target is on; its target missing is a miss
-                val page = r.engines.candidates(r.im, 0, if (target == null) PAGE else MISREAD_PAGES * PAGE)
+                val pages = if (target?.codePointCount(0, target.length) == 1) MISREAD_CHAR_PAGES else MISREAD_PAGES
+                val page = r.engines.candidates(r.im, 0, if (target == null) PAGE else pages * PAGE)
                 val at = if (target == null) 0 else page.indexOfFirst { it.text == target }
-                val miss = if (at < 0) "$style $keys: $target not in the first $MISREAD_PAGES pages"
+                val miss = if (at < 0) "$style $keys: $target not in the first $pages pages"
                 else page.getOrNull(at)?.let { sameAsTheBar(r, style, at, it.text, it.readings, keys) } ?: continue
                 misses += miss
                 checked++
@@ -152,5 +156,7 @@ class WordCardUatTest {
         const val SHOWN = 10
         const val PAGE = 20
         const val MISREAD_PAGES = 3
+        // a character misread (幀 zheng) comes after the other characters of the syllable
+        const val MISREAD_CHAR_PAGES = 15
     }
 }

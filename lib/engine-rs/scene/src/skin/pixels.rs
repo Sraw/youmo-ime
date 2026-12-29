@@ -1,4 +1,4 @@
-//! `Pixels.kt`: an image as ARGB ints (Kotlin's signed `Int`), not premultiplied, row by row; the platform decodes and
+//! An image as ARGB ints (Kotlin's signed `Int`), not premultiplied, row by row; the platform decodes and
 //! encodes, nothing here reads a file format.
 
 use crate::kt::round_int;

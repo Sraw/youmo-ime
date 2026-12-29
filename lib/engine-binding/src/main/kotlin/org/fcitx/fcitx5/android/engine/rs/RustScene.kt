@@ -190,6 +190,14 @@ class RustToldKeys {
     }
 }
 
+internal fun Packed.nineKeys(letters: NineKeyLetters) = apply {
+    when (val k = rsNineKeys(letters)) {
+        is RsNineKeys.Named -> text(k.name)
+        is RsNineKeys.Nine -> text(null).flag(false).texts(k.groups)
+        is RsNineKeys.Custom -> text(null).flag(true).texts(k.groups)
+    }
+}
+
 /** The letter groups of a [layout] read, as [SceneGroups]. A layout's are the built-in ones where the library did not load. */
 class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
     private val keys: List<Key> = layout.parts.flatMap { part ->
@@ -209,7 +217,9 @@ class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
         keys.forEach { text(it.id).text(it.letters!!.group).text(it.letters!!.rows.joinToString(" ")).flag(it.leans) }
     }
 
-    fun taken(expected: NineKeyLetters, own: Boolean): SceneGroups.Taken = when (val told = KeyPolicyDoor.ask(126) { groups().nineKeys(expected).flag(own) }?.number()) {
+    internal fun packed(): Packed = Packed().groups()
+
+    fun taken(expected: NineKeyLetters, typist: SceneGroups.Typist): SceneGroups.Taken = when (val told = KeyPolicyDoor.ask(126) { groups().nineKeys(expected).number(typist.ordinal) }?.number()) {
         null, 0 -> SceneGroups.Taken.BuiltIn
         1 -> written.let { SceneGroups.Taken.Own(NineKeyLetters.custom(it), it) }
         else -> SceneGroups.Taken.Refused("the layout's groups ${keys.joinToString(",") { it.letters!!.group }} ${REFUSED[told - 2]}; ${expected.tag()} kept")
@@ -217,15 +227,7 @@ class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
 
     companion object {
         // scene_groups.rs's `Refused`, logged
-        private val REFUSED = listOf("make no keyboard", "are another keyboard's", "are its own, pinyin's alone")
-
-        private fun Packed.nineKeys(letters: NineKeyLetters) = apply {
-            when (val k = rsNineKeys(letters)) {
-                is RsNineKeys.Named -> text(k.name)
-                is RsNineKeys.Nine -> text(null).flag(false).texts(k.groups)
-                is RsNineKeys.Custom -> text(null).flag(true).texts(k.groups)
-            }
-        }
+        private val REFUSED = listOf("make no keyboard", "are another keyboard's", "lack a key 双拼's scheme types")
 
         /** [layout] null: none read. */
         fun leaning(letters: NineKeyLetters, layout: RustSceneGroups?): Set<String> = KeyPolicyDoor.ask(127) {

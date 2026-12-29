@@ -4,6 +4,7 @@
 //! taken, the code let go, the kept line changed) is queued and taken by the port after the call, as a call back
 //! into Kotlin from inside one could come back into the session while it is borrowed.
 
+use crate::touch_door::thrown;
 use jni_sys::{
     JNI_FALSE, JNIEnv, jboolean, jclass, jint, jintArray, jlong, jmethodID, jobject, jobjectArray, jsize, jstring,
     jvalue,
@@ -288,15 +289,6 @@ pub(crate) unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
         (f.v1_6.GetStringRegion)(env, s, 0, n, out.as_mut_ptr());
         out
     }
-}
-
-/// Whether Kotlin threw inside the call: no object may then be made (CheckJNI, a debug build's, aborts).
-///
-/// # Safety
-/// [env] is the calling thread's.
-unsafe fn thrown(env: *mut JNIEnv) -> bool {
-    // SAFETY: the env's table, on this thread
-    unsafe { ((**env).v1_6.ExceptionCheck)(env) }
 }
 
 /// Null once Kotlin threw: the answer is not read.
@@ -602,18 +594,15 @@ fn op(b: &mut Board, op: jint, a: jlong, x: jlong, y: jlong) -> jlong {
         102 => bit(b.policy.pairs(a != 0, x != 0, y != 0)),
         // what was written in it: a code points deleted, Backspace on the selection a to x, a cut
         103 => {
-            // past what it keeps a deletion does nothing: a count of any size stays that many at most
-            for _ in 0..a.clamp(0, youmo_board::memory::ContextMemory::KEEP as jlong) {
-                b.policy.memory.deleted();
-            }
+            b.policy.written.deleted(a.max(0) as usize);
             0
         }
         104 => {
-            b.policy.memory.backspace(ai, xi);
+            b.policy.written.backspace(ai, xi);
             0
         }
         105 => {
-            b.policy.memory.cut();
+            b.policy.written.cut();
             0
         }
         _ => panic!("no op {op}"),
@@ -733,7 +722,7 @@ unsafe extern "system" fn composed(
     }
 }
 
-/// [CursorUpdate] as [tag, position]: 0 None, 1 ResetIfNotEmpty, 2 MovePreeditCursor, 3 FocusOutIn. Kotlin counts the
+/// [CursorUpdate] as [tag, position]: 0 None, 1 ResetIfNotEmpty, 2 MovePreeditCursor (4: its syllable listed), 3 FocusOutIn. Kotlin counts the
 /// reports itself, for other threads to read during the call.
 ///
 /// # Safety
@@ -754,7 +743,8 @@ unsafe extern "system" fn cursor_update(
             match b.session.on_cursor_update(start, end, composing_start, composing_end) {
                 CursorUpdate::None => [0, 0],
                 CursorUpdate::ResetIfNotEmpty => [1, 0],
-                CursorUpdate::MovePreeditCursor { code_point_position, .. } => [2, code_point_position],
+                CursorUpdate::MovePreeditCursor { code_point_position, lists: false, .. } => [2, code_point_position],
+                CursorUpdate::MovePreeditCursor { code_point_position, .. } => [4, code_point_position],
                 CursorUpdate::FocusOutIn => [3, 0],
             }
         })
@@ -890,8 +880,8 @@ unsafe extern "system" fn newline_commits_door(env: *mut JNIEnv, _: jclass, t: j
 }
 
 /// [code]: 0 the field [text] names focused ([a] 1 a password, 2 sensitive), answering 1 for another one, 2 a password,
-/// 4 sensitive; 1 the input method changed to [text], 1 for the field to be told anew; 2 [text] committed at [a] with
-/// the cursor after its first [x] units.
+/// 4 sensitive; 1 the input method changed to [text], 1 for the field to be told anew; 2 [text] committed
+/// with the cursor after its first [x] units.
 ///
 /// # Safety
 /// As [door]; [text] a live String.
@@ -918,7 +908,7 @@ unsafe extern "system" fn policy(
                 }
                 1 => p.input_method_changed(&String::from_utf16_lossy(&text)) as jint,
                 2 => {
-                    p.memory.committed(&text, x, a);
+                    p.written.committed(&text, x);
                     0
                 }
                 _ => panic!("no policy op {code}"),
@@ -939,14 +929,13 @@ unsafe extern "system" fn told(
     port: jobject,
     before: jstring,
     after: jstring,
-    now: jlong,
     out: jintArray,
 ) -> jstring {
     // SAFETY: the calling thread's env, live Strings or null
     let read = |s: jstring| (!s.is_null()).then(|| unsafe { units(env, s) });
     let (before, after) = (read(before), read(after));
     // SAFETY: as door's
-    let told = unsafe { door(env, handle, port, None, |b| b.policy.told(now, || before, || after, false, false)) };
+    let told = unsafe { door(env, handle, port, None, |b| b.policy.told(|| before, || after, false, false)) };
     let Some(told) = told else { return std::ptr::null_mut() };
     let flags = told.cleared as jint | (told.said as jint) << 1;
     // SAFETY: the calling thread's env, an int[1]
@@ -1009,15 +998,22 @@ unsafe extern "system" fn take_back(
     terminal: jboolean,
 ) -> jint {
     // SAFETY: the calling thread's env, a live String
-    let asked = PostedCommit::new(None, &unsafe { units(env, replacing) }, &[]);
+    let replacing = String::from_utf16_lossy(&unsafe { units(env, replacing) });
     // SAFETY: as door's
     unsafe {
         door(env, handle, port, 0, |b| {
             let s = &mut b.session;
+            let asked: Vec<u16> = s.before_cursor(&replacing).encode_utf16().collect();
+            let asked = PostedCommit::new(None, &asked, &[]);
             let (composing, editor) = (!s.composing.is_empty(), &mut s.editor);
-            b.posted
-                .take_back(&asked, sensitive, terminal, composing, &s.selection, |n| editor.text_before_cursor(n))
-                .map_or(0, |d| d.count * 2 + d.in_code_points as jint)
+            let back = b
+                .posted
+                .take_back(&asked, sensitive, terminal, composing, &s.selection, |n| editor.text_before_cursor(n));
+            if back.as_ref().is_some_and(|d| d.count == 1) {
+                // an opening mark of a run on one nine key goes with its closer
+                s.backspace_pair();
+            }
+            back.map_or(0, |d| d.count * 2 + d.in_code_points as jint)
         })
     }
 }
@@ -1084,7 +1080,7 @@ pub(crate) fn methods() -> Vec<jni_sys::JNINativeMethod> {
         ),
         method(
             b"told\0",
-            b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;Ljava/lang/String;Ljava/lang/String;J[I)Ljava/lang/String;\0",
+            b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;Ljava/lang/String;Ljava/lang/String;[I)Ljava/lang/String;\0",
             told as *mut c_void,
         ),
     ]

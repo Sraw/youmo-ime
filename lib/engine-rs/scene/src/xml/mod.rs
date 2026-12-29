@@ -1,4 +1,4 @@
-//! Kotlin `scene.xml`: the one XML reader both platforms share, and the attribute reading the formats build on.
+//! The one XML reader both platforms share, and the attribute reading the formats build on.
 pub mod attributes;
 
 pub use attributes::Attributes;
@@ -26,10 +26,6 @@ impl XmlElement {
     pub fn all<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a XmlElement> + 'a {
         self.children.iter().filter(move |c| c.name == name)
     }
-
-    pub fn describe(&self) -> String {
-        format!("<{}> at line {}", self.name, self.line)
-    }
 }
 
 /// Kotlin `XmlOffsets`, in bytes of the source (the Kotlin one's are UTF-16 units; only this crate's own edits use them).
@@ -46,12 +42,11 @@ pub const MAX_DEPTH: usize = 32;
 /// An element's: a style may set some sixty.
 pub const MAX_ATTRIBUTES: usize = 256;
 
-/// Kotlin `Xml.allows`: XML 1.0 §2.2.
+/// XML 1.0 §2.2.
 pub fn allows(c: char) -> bool {
     !(c < ' ' && c != '\t' && c != '\n' && c != '\r' || c == '\u{FFFE}' || c == '\u{FFFF}')
 }
 
-/// Kotlin `Xml.parse`.
 pub fn parse(source: &str, offsets: bool) -> Parsed<XmlElement> {
     if kt::len16(source) > MAX_CHARS {
         return Parsed::failed(0, format!("the file is over {MAX_CHARS} characters"));

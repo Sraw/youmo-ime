@@ -51,7 +51,7 @@
     <color name="spaceBar" value="#3b464c"/>
     <color name="divider" value="#1fffffff"/>
     <color name="clipboardEntry" value="#404a50"/>
-    <color name="genericActiveBackground" value="#4db6ac"/>
+    <color name="genericActiveBackground" value="#43a39a"/>
     <color name="genericActiveForeground" value="#ffffff"/>
   </colors>
   <style select="keyboard" fill="@background"/>

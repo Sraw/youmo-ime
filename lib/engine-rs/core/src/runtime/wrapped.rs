@@ -9,13 +9,17 @@ use crate::glide::GlideSession;
 use crate::handwriting::InkOver;
 use crate::learn::Commit;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, GlidePath, HandedBack, Offers, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, GlidePath, Offers, Session, Snapshot, Why};
 use crate::stroke::{FilterAct, StrokeFilterSession};
 use crate::text::Text;
 
 impl Session for Box<dyn EngineSession + '_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         (**self).apply(action)
+    }
+
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        (**self).aux_by_key(on)
     }
 
     fn reads(&self, c: u16) -> bool {
@@ -42,8 +46,16 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).picks_by_digit()
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        (**self).has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         (**self).learning()
+    }
+
+    fn written_after(&mut self, wrote: &[u16]) {
+        (**self).written_after(wrote);
     }
 
     fn set_learning(&mut self, on: bool) {
@@ -62,12 +74,20 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).why(index)
     }
 
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        (**self).typed_reading(index)
+    }
+
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         (**self).reading_of(index)
     }
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         (**self).looked_up(index)
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        (**self).template(index)
     }
 
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
@@ -98,6 +118,14 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).typed(text);
     }
 
+    fn before_cursor(&self) -> Text {
+        (**self).before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        (**self).rank_after(before);
+    }
+
     fn picks_held(&self) -> usize {
         (**self).picks_held()
     }
@@ -124,10 +152,6 @@ impl Session for Box<dyn EngineSession + '_> {
 
     fn tapped(&mut self, s: Snapshot) -> Snapshot {
         (**self).tapped(s)
-    }
-
-    fn hand_back(&mut self) -> HandedBack {
-        (**self).hand_back()
     }
 }
 

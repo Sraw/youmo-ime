@@ -623,8 +623,8 @@ c	之亠	丐丸
 h	y	v
 @uptime	104100
 @at	1765451559977
-?handback
-Q		ocj	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	104450
 >key	u	0	-	-0.32,-0.35,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1006,8 +1006,8 @@ c	乨乽亁	下乽亁	书乽亁	乧乽亁	乪乽亁
 h	jyna	jyna	nyna	vyna	kyna
 @uptime	174820
 @uptime	174940
-?handback
-Q		zmrr	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	175060
 ?ends	1
 Q	1
@@ -1943,8 +1943,8 @@ h	joon	jooy
 c	龖	仉之之乚
 h	joon	jooy
 @uptime	336130
-?handback
-Q		jooz	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	336250
 >pick	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2057,8 +2057,8 @@ h	kmoj	kmoj	kyoj
 c	丗亰	丗乿	丈串丷举
 h	kmoj	kmoj	kyoj
 @uptime	367180
-?handback
-Q		kzoj	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	368380
 >key	s	0	-	-0.26,0.36,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		s	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2196,8 +2196,8 @@ c	乵乶丗	乵乓丗
 h		
 @uptime	385650
 @at	1766420821868
-?handback
-Q		nvkm	-
+>reset
+=			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	385900
 >context	丨事丈p乑五乗丞乲仆亳乩	h
 =			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2619,8 +2619,9 @@ c	i
 h	
 @uptime	464240
 ?reread
-=		乗i	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+=		乗i	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	i
+h	
 @uptime	464490
 @at	1766741827677
 >raw
@@ -3259,8 +3260,9 @@ c	于	二	些	亚	五
 h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	541200
 ?reread
-=		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	0	0	-1	0	0
+=		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	1	0	-1	0	0
 c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	541320
 >pin	4
 =		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	1	0	-1	0	0
@@ -3552,8 +3554,8 @@ h	yiyg
 c	乡	丮	丨
 h		a	c
 @uptime	591610
-?handback
-Q		n	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	591650
 @at	1767288117382
 >step	1
@@ -3948,11 +3950,11 @@ h	nvkm	nvkm
 c	乵乶丗	乵乓丗
 h	nvkm	nvkm
 @uptime	665670
-?handback
-Q		nvkz	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	669670
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	670020
 >next
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4029,20 +4031,20 @@ c	丒	世	久
 h	k	k	k
 >key	k	0	-	0.53,-0.52,36.0,48.0|i,-0.25,-1.0,1.0,1.0|o,0.75,-1.0,1.0,1.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|m,-0.5,1.0,1.0,1.0|,,0.5,1.0,1.0,1.0
 =		nqwk	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	久
+c	久	世	丒
 h			
 @uptime	676270
 >select	0
-=	世		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乥
+=	久		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	亹亿乞亞
 @uptime	676520
 >block	0
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乥
+c	亹亿乞亞
 @uptime	676640
 >select	1
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乥
+c	亹亿乞亞
 @uptime	677840
 >key	o	0	-	-0.15,0.34,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -4186,7 +4188,7 @@ Q
 ?state
 Q	129	0	5	2	0
 ?told
-Q	
+Q	block:亹亿乞亞
 @habits	on
 @phrases	kk,4=短语\ny,4=测试\noqy,3=测试\nk,4=#$year年\nvyy,3=测试\nvo,1=你好呀\nkhot,4=你好呀\nkxov,4=#$year年\nab,1=开头\na,-2=关掉
 @emoji	龗=😀,😁;于=😀,😁;书=😀,😁;亢=😀,😁;乬=😀,😁;亖=😀,😁;乖丝=🎉;产亱=🎉
@@ -5214,8 +5216,8 @@ h	ojoj	ojnq	nany	ojvn	ojnq
 c	东	个	並
 h			
 @uptime	870500
-?handback
-Q		o	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	870540
 >select	0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5720,8 +5722,8 @@ h
 c	乢	龞	严
 h		r	ew
 @uptime	941790
-?handback
-Q		vb	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	942140
 >raw
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6341,8 +6343,8 @@ h	dd	dd	dd
 c	丈	丟	事
 h			
 @uptime	1062430
-?handback
-Q		k	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1062550
 >raw
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7397,8 +7399,9 @@ c	丘于	两于	严于	丘二	两二
 h	yhoj	nyoj	vboj	yhoi	nyoi
 @uptime	1253650
 ?reread
-=		da shi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+=		da shi	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
 c	丘于	两于	严于	丘二	两二
+h	yhoj	nyoj	vboj	yhoi	nyoi
 @uptime	1253690
 >key	i
 =		da shi i	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
@@ -7823,8 +7826,8 @@ c	亱仆乇之
 ?reread
 =		jjnos	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1333710
-?handback
-Q		jjnos	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1333960
 @at	1769602322445
 >key	p	0	-	-0.35,-0.37,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
@@ -7837,8 +7840,8 @@ Q		jjnos	-
 >key	m	0	-	-0.16,0.45,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		xm	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1335510
-?handback
-Q		xm	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1336710
 ?reread
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8110,8 +8113,8 @@ c	亿亂丙乵	乻乵𠜎
 =		onjy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乻乵𠜎
 @uptime	1412020
-?handback
-Q		onjy	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1413220
 >block	0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8226,8 +8229,9 @@ c	乽	亁	乿	业	三
 h	yjdf	naoh	ojva	ojko	jvyw
 @uptime	1427530
 ?reread
-=		r	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		r	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乽	亁	乿	业	三
+h	yjdf	naoh	ojva	ojko	jvyw
 @uptime	1428730
 >key	g
 =		r g	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
@@ -8413,8 +8417,8 @@ c	乴买亪	乱丛三亽	京
 >key	x
 =		nhx	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1477160
-?handback
-Q		nhx	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1477510
 @at	1770050337153
 >select	0
@@ -8775,8 +8779,8 @@ Q	-
 ?scope	0
 Q	-
 @uptime	1548710
-?handback
-Q		o	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1548750
 ?scope	0
 Q	-
@@ -9165,8 +9169,8 @@ h	w	w
 c	九	亨
 h		
 @uptime	1607440
-?handback
-Q		kxtw	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1608640
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -9186,16 +9190,17 @@ c	丩	龤
 h	n	n
 >key	n	0	-	0.48,-0.05,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		yvxn	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	丩	龤
+c	龤	丩
 h		
 @uptime	1612990
 >step	-1
 =		yvxn	0	0	0	1	0	2	0	1		0	0	3	0	0	-1	0	0
-c	丩	龤
+c	龤	丩
 h		
 @uptime	1616990
 >select	1
-=	龤		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丩		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亊亅亁	丢一专
 @uptime	1617110
 @at	1770609201715
 ?passedon
@@ -9329,8 +9334,8 @@ h
 =		w	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1641940
 @at	1770789946064
-?handback
-Q		w	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1641980
 @at	1770811990767
 ?reread
@@ -9398,8 +9403,8 @@ h		j
 c	亄	两乔乖
 h		j
 @uptime	1651630
-?handback
-Q		oqt	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1651980
 >key	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -9616,8 +9621,8 @@ Q
 c	仂	仆	亠书仂
 h	p	cf	jn
 @uptime	1681350
-?handback
-Q		jn	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1682550
 @at	1770996594950
 >lookup
@@ -9719,8 +9724,8 @@ h	ji	jo	mq
 c	丽乜
 h	okyr
 @uptime	1697030
-?handback
-Q		okzr	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1697280
 ?cand	3	5
 @uptime	1701280
@@ -9957,8 +9962,8 @@ h	d	d	d
 c	乱	乛	丆
 h			
 @uptime	1735220
-?handback
-Q		kgdd	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1735570
 >next
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10271,8 +10276,8 @@ h	ch
 c	与	乾	乜
 h			
 @uptime	1780620
-?handback
-Q		y	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1780870
 >prev
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10340,8 +10345,8 @@ h		a	c
 c	书丸	书	😀
 h	jv	mo	
 @uptime	1792810
-?handback
-Q		ng	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1792850
 >forget	0
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10590,8 +10595,8 @@ h
 c	乂	乢	之乘
 h		b	n
 @uptime	1816110
-?handback
-Q		v	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1820110
 >key	s
 =		s	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10701,8 +10706,8 @@ h	g	v
 >key	d	0	-	-0.24,0.54,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =	乙世亷	d	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1839650
-?handback
-Q		d	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1839770
 >key	s
 =		s	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11005,8 +11010,9 @@ h	krdk	jimc	ynpg	ycgd	kmrr
 Q	乴	krdk	
 @uptime	1901180
 ?reread
-=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+=		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
 c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 @uptime	1901530
 >key	u
 =		n u	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -11526,8 +11532,8 @@ c	乵乴京	乵乴亭	乵乴七	乵乴享	乸乴京
 h	nknh	nkvq	nkov	nknv	vknh
 @uptime	1980100
 @at	1772237118016
-?handback
-Q		onvw	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1981000
 >unpin	2
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11589,8 +11595,8 @@ c	k丢二乽	k丢二亁	k丢于乽	k丢亅乽	k丢丅乽
 h					
 @uptime	1985340
 @at	1772323684224
-?handback
-Q		kcsr'	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1985380
 >key	 
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11758,8 +11764,9 @@ c	仇乴p乧	仇乴p下	仇乴p乨	仈乴p乧	仈乴p下
 h					
 @uptime	2006610
 ?reread
-=		z n p m	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
+=		z n p m	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
 c	仇乴p乧	仇乴p下	仇乴p乨	仈乴p乧	仈乴p下
+h					
 @uptime	2006960
 >key	e
 =		z n p me	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
@@ -11813,8 +11820,8 @@ Q	DICTIONARY	0	qp	vvyg		0	0
 ?why	0
 Q	DICTIONARY	0	qp	vvyg		0	0
 @uptime	2012630
-?handback
-Q		vvyg	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2013830
 ?reading	0
 Q	-
@@ -11873,8 +11880,9 @@ h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2023650
 @at	1772412570676
 ?reread
-=		j x g t n n	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+=		j x g t n n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓亸乀亦乴乴	乑亸乀亦乴乴	乓亸乀亦乴乭	乓亸丿亦乴乴	乓亸乀亦乴乲
+h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2027650
 @at	1772421041328
 >key	e
@@ -11926,8 +11934,8 @@ h
 c	丑乓ko	丑乑ko	亽乓ko	亽乑ko	丑乌ko
 h					
 @uptime	2036530
-?handback
-Q		yjko	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2036570
 >key	o
 =		o	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
@@ -12271,11 +12279,12 @@ c	vvvi
 h	
 @uptime	2091300
 ?reread
-=		vvvi	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+=		vvvi	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	vvvi
+h	
 @uptime	2092500
-?handback
-Q		zvvvi	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2093700
 >key	e
 =		e	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -12466,8 +12475,8 @@ Q	-
 Q	USED	1	tb:wubi	e		0	0
 @uptime	2140790
 @at	1772712938574
-?handback
-Q		e	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2141690
 @at	1772715855901
 >context	乓xgtnne.乑乭人丿乵介乱仂乏cvnnn乨举乞亼丘乛龛乪乿亜仆piq乡p丂丽丆亶丨c乐乜丝亸1东乂f丗乭丗丘亽f乱丌	h
@@ -12668,8 +12677,8 @@ c	亮
 h	
 @uptime	2182030
 @at	1772848643513
-?handback
-Q		ndyj	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2182930
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0

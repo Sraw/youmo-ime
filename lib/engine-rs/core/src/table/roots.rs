@@ -5,7 +5,7 @@ use crate::text::{Text, u16s};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-/// A table's roots (字根) per letter key (`table/TableRoots.kt`): their [names] and [all] of them; [in_preedit]: the
+/// A table's roots (字根) per letter key: their [names] and [all] of them; [in_preedit]: the
 /// code shows as roots too (仓颉's one root a key); 五笔's keys hold many, so its code stays letters.
 #[derive(Debug, PartialEq)]
 pub struct TableRoots {

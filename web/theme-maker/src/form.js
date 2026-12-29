@@ -151,6 +151,35 @@
     return splice(xml, target.start, target.start + target.tag.length, tag);
   }
 
+  const selectorsOf = (s) => (s.select || '').split(',').map(spaced);
+
+  /** [prop] of the last style that names one of [selects] in its select=, alone or in a group; else null. */
+  function groupedValue(xml, selects, prop) {
+    for (const s of styles(xml).reverse()) {
+      const a = s.attrs.find((x) => x[0] === prop);
+      if (a && selectorsOf(s).some((x) => selects.some((y) => sameSelect(x, y)))) return a[1];
+    }
+    return null;
+  }
+
+  /** [xml] with no [prop] on any of [selects]: a group they were in keeps it for its others. */
+  function dropGrouped(xml, selects, prop) {
+    for (const s of styles(xml).reverse()) {
+      const a = s.attrs.find((x) => x[0] === prop);
+      const left = selectorsOf(s).filter((x) => !selects.some((y) => sameSelect(x, y)));
+      if (!a || left.length === selectorsOf(s).length) continue;
+      const whole = s.attrs.length > 1 || !/\/>$/.test(s.tag);
+      const kept = left.length ? '<style select="' + escape(left.join(', ')) + '" ' + prop + '="' + escape(a[1]) + '"/>' : '';
+      if (!whole) xml = splice(xml, s.start, s.end, kept);
+      else {
+        const indent = /[ \t]*$/.exec(xml.slice(0, s.start))[0];
+        if (kept) xml = xml.slice(0, s.end) + '\n' + indent + kept + xml.slice(s.end);
+        xml = splice(xml, s.start, s.start + s.tag.length, withAttr(s.tag, prop, null));
+      }
+    }
+    return xml;
+  }
+
   function setProps(xml, select, values) {
     for (const [p, v] of Object.entries(values)) xml = setProp(xml, select, p, v);
     return xml;
@@ -195,7 +224,16 @@
     return out;
   }
 
+  /**
+   * [xml] with colour [name] [value] (null: taken out) in [variant]. The app refuses a colour only the dark version
+   * has: one the light version lacks goes in there too, and one taken out of the light version leaves both.
+   */
   function setColor(xml, name, value, variant = bareVariant(xml)) {
+    const other = variant === 'dark' ? 'light' : 'dark';
+    if (variants(xml).includes(other) && (value == null ? other === 'dark' : other === 'light' && !Object.hasOwn(colors(xml, 'light'), name))) xml = putColor(xml, name, value, other);
+    return putColor(xml, name, value, variant);
+  }
+  function putColor(xml, name, value, variant) {
     let b = colorsBlock(xml, variant);
     if (b && /\/>$/.test(b.tag)) {
       if (value == null) return xml;
@@ -285,7 +323,7 @@
   }
 
   /**
-   * The <picture> of [variant] changed in place, keeping what the form does not know; a new one goes where ThemeWriter
+   * The <picture> of [variant] changed in place, keeping what the form does not know; a new one goes where the engine's writer
    * writes it (the light one before the dark). `gone`: files nothing names any more.
    */
   function setPicture(xml, p, variant = null) {
@@ -482,6 +520,9 @@
     return new RegExp('(["\'])(?:' + lit(file) + '|' + lit(escape(file)) + ')\\1|\\(\\s*(["\']?)' + lit(file) + '\\2\\s*[,)]').test(plain);
   }
 
+  /** The files the functions [names] (`a|b`) take in [xml]: up to the comma, as the app reads one (it may have spaces). */
+  const imagesIn = (xml, names) => new Set([...uncommented(xml).matchAll(new RegExp('(?<![\\w-])(?:' + names + ')\\(([^,()<>"]+)', 'g'))].map((m) => unescape(m[1]).trim()));
+
   function parseFill(text) {
     if (text == null) return null;
     const t = text.trim();
@@ -614,10 +655,10 @@
   }
 
   root.YoumoForm = {
-    uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
+    uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, groupedValue, dropGrouped, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
     COLOR_GROUPS, COLOR_LABEL, colors, setColor, variants, withDark, hexOf, parseHex,
     wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound, keySounds, setKeySound,
-    fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
+    imagesIn, fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
     keyName, KEY_NAME, keyOf, selectors, RANGES, SCENES, STATES, IMS, selector,
   };

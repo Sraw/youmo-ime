@@ -43,11 +43,22 @@ pub struct PetTouchGate {
     down_at: i64,
     at: (f32, f32),
     tap_at: Option<i64>,
+    // this touch came down in time to make a tap before it a double one, however long it stays down
+    second: bool,
 }
 
 impl PetTouchGate {
     pub fn new(slop: f32, long_press_ms: i64, double_ms: i64) -> Self {
-        Self { slop, long_press_ms, double_ms, touch: Touch::Idle, down_at: 0, at: (0.0, 0.0), tap_at: None }
+        Self {
+            slop,
+            long_press_ms,
+            double_ms,
+            touch: Touch::Idle,
+            down_at: 0,
+            at: (0.0, 0.0),
+            tap_at: None,
+            second: false,
+        }
     }
 
     pub fn lifted(&self) -> bool {
@@ -65,6 +76,7 @@ impl PetTouchGate {
         self.at = at;
         let brushed = others_down || last_key_ms.is_some_and(|last| now_ms - last < QUIET_MS);
         self.touch = if brushed { Touch::Ignored } else { Touch::Down };
+        self.second = !brushed && self.tap_at.is_some_and(|tap| now_ms - tap <= self.double_ms);
         !brushed
     }
 
@@ -82,7 +94,8 @@ impl PetTouchGate {
         }
         if lifts {
             self.touch = Touch::Lifted;
-            self.tap_at = None;
+            // one whose wait is over is still to run ([Self::timeout])
+            self.tap_at = self.tap_at.filter(|tap| now_ms - tap >= self.double_ms);
         } else {
             self.touch = Touch::Ignored;
         }
@@ -97,7 +110,7 @@ impl PetTouchGate {
             Touch::Lifted => Act::Drop,
             Touch::Moved => Act::Swipe,
             Touch::Down => {
-                if self.tap_at.is_some_and(|tap| now_ms - tap <= self.double_ms) {
+                if self.second {
                     self.tap_at = None;
                     Act::Double
                 } else if double {
@@ -110,9 +123,14 @@ impl PetTouchGate {
         }
     }
 
-    /// At the double tap's time after a [Act::Wait]: the tap it was, where no second came.
+    /// At the double tap's time after a [Act::Wait]: the tap it was, where no second came. One still down then may yet be
+    /// the second, so this is asked again as it moves, at the long press's time and before its lift ([Self::moved] told of
+    /// its place first): once it is none, the tap runs before what it does.
     pub fn timeout(&mut self, now_ms: i64) -> Act {
         if self.tap_at.is_none_or(|tap| now_ms - tap < self.double_ms) {
+            return Act::None;
+        }
+        if self.second && self.touch == Touch::Down {
             return Act::None;
         }
         self.tap_at = None;

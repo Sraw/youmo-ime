@@ -1,4 +1,4 @@
-//! Kotlin ShapeTest: a key's shape and touch area are shapes, Rect or Path; SceneText's numbers and ops; ShapePath.
+//! A key's shape and touch area are shapes, Rect or Path; SceneText's numbers and ops; ShapePath.
 use youmo_scene::scene::{Op, Scene, SlotNode, TextOp};
 use youmo_scene::scene_text;
 use youmo_scene::shape::{NO_RADII, PathOp, Rect, Shape};

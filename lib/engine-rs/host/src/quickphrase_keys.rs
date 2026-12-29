@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::keyboard::{
-    self as kb, LETTERS, NINE_DIGITS, NINE_LETTERS, NINE_SP_FIRST, PINYIN_NINE, STROKE_ZERO,
+    self as kb, LETTERS, NINE_DIGITS, NINE_LETTERS, NINE_SP_FIRST, PINYIN_NINE, SHUANGPIN_TAPS_NINE, STROKE_ZERO,
 };
 
 use crate::key::KeySyms;
@@ -38,6 +38,9 @@ pub fn of(code_point: i32, nine: &NineKeyLetters, own: Option<&NineKeyLetters>) 
     if LETTERS.has(code_point) {
         return Some(letter('a' as u32 + ((code_point - LETTERS.0) % ALPHABET) as u32));
     }
+    // a digit whichever side of it was tapped
+    let code_point =
+        if SHUANGPIN_TAPS_NINE.has(code_point) { i32::from(kb::untapped(code_point).0) } else { code_point };
     if (NINE_SP_FIRST..NINE_SP_FIRST + NINE_SP_KEYS).contains(&code_point) {
         let sp = NineKeyLetters::nine_sp();
         let c = code_point as u16;
@@ -68,6 +71,7 @@ fn digit_of(code_point: i32) -> Option<u16> {
     let d = match code_point {
         _ if PINYIN_NINE.has(code_point) => code_point - PINYIN_NINE.0,
         STROKE_ZERO => 0,
+        _ if kb::TABLE_TAPS_NINE.has(code_point) => return kb::tapped_code(code_point),
         _ if NINE_DIGITS.has(code_point) => (code_point - NINE_DIGITS.0) % DIGITS,
         _ => return None,
     };

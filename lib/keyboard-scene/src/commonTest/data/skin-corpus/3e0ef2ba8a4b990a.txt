@@ -38,7 +38,7 @@ image	d-key-n.png	150	168	2097152	false	8307e7fad7136f25
 image	d-key-p.png	150	168	2097152	false	1c6c533928b013e5
 image	d-key-function-n.png	150	168	2097152	false	c8c92126c9089da5
 image	board-dark.png	1080	726	16777216	true	8e67492e33932ce5
-layout	qwerty	6807
+layout	qwerty	6886
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -162,14 +162,14 @@ layout	qwerty	6807
       </menu>
     </key>
     <key id="backspace" icon="backspace" kind="function" role="backspace" a11y="a11y_key_backspace" sound="delete" send="sym:BackSpace" swipe-axis="both" repeat="true" shortcut="backspace" width="1.48"/>
-    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.48"/>
-    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.48"/>
+    <key id="shift" when="!table !composing, table !table-lookup !composing, table !table-lookup !table-extra" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.48"/>
+    <key id="apostrophe" when="composing !table, composing table-extra=apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.48"/>
     <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.48"/>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.48"/>
   </row>
 </keyboard>
 
-xml	8511
+xml	8667
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Sea Breeze" variants="light dark" version="4.0">
   <meta author="Ann" version="1" min-app="0.6.3" preview="preview.png"/>
@@ -204,6 +204,7 @@ xml	8511
     <color name="background" value="#474f57"/>
     <color name="keyboard" value="#474f57"/>
     <color name="key" value="#333333"/>
+    <color name="keyText" value="#ffffff"/>
     <color name="candidateText" value="#eeeeee"/>
     <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
     <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
@@ -213,7 +214,9 @@ xml	8511
     <color name="keyPressHighlight" value="#33ffffff"/>
     <color name="popupBackground" value="#333333"/>
     <color name="popupText" value="#eeeeee"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
     <color name="clipboardEntry" value="#333333"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
     <color name="toolbarIcon" value="#eeeeee"/>
   </colors>
   <picture src="board.png">
@@ -262,8 +265,8 @@ xml	8511
   <style select="@dark key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 2dp"/>
   <style select="@dark @compact key" inset="1dp 2dp"/>
   <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
-  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#102030"/>
-  <style select="@dark key:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#102030"/>
+  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#ffffff"/>
+  <style select="@dark key:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ffffff"/>
   <style select="@dark key.function" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>
   <style select="@dark key.function:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>
   <style select="@dark key.space" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>

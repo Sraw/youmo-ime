@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.daemon.HostConnection
@@ -65,6 +66,7 @@ abstract class SetupActivityFixture {
     protected val connection = object : HostConnection {
         private val fake = FakeHostConnection(scope, api)
         override val lifecycleScope get() = fake.lifecycleScope
+        override fun <T> cached(read: HostCached.() -> T): T = fake.cached(read)
         override fun <T> runImmediately(block: suspend HostApi.() -> T): T = fake.runImmediately(block)
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
             asked++

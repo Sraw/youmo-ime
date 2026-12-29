@@ -63,7 +63,7 @@ class PopupOverridesAddFieldTest {
         field.onEditorAction(EditorInfo.IME_ACTION_DONE)
         st.idle()
         assertEquals("", field.text.toString())
-        assertTrue(KeyboardHarness.all(dialog.window!!.decorView).any { it.contentDescription?.toString()?.startsWith("☆") == true })
+        assertTrue(KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<MenuStage>().single().spoken().any { it.contentDescription.startsWith("☆") })
         assertFalse(field.hasFocus())
         assertFalse(shadow.isSoftInputVisible)
         assertTrue(dialog.isShowing)

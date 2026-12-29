@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
 import { lost } from './tabs-lost.mjs';
+import { themed } from './tabs-theme.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEME = 'theme';
@@ -250,7 +251,7 @@ async function main() {
     await wait(500);
     // past the size a keyboard's file may have, no draft is written: asked as well
     await a.tab(LAYOUT);
-    await a.edit('</keyboard>', '<!-- ' + 'x'.repeat(70000) + ' --></keyboard>');
+    await a.edit('</keyboard>', '<!-- ' + 'x'.repeat(140000) + ' --></keyboard>');
     await a.press('#pages [data-page=theme]');
     await a.until(`document.getElementById('leave-panel').open`, 'the question for a keyboard too big');
     check(true, 'a keyboard too big for a draft: asked');
@@ -307,6 +308,7 @@ async function main() {
     await wait(500);
     check(await a.tab(LAYOUT) === 'on' && /接着做上次的「我的排法」/.test(await a.js(`document.getElementById('toast').textContent`)), 'the first time to the other tab in this window: on with its draft, said so');
 
+    await themed({ b, a, check, second, front, first, STORE, URLS, shot });
     await lost({ b, a, check, second, front, first, STORE, URLS });
     await a.start();
 

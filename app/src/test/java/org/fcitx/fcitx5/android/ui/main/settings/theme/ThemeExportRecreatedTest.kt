@@ -109,4 +109,16 @@ class ThemeExportRecreatedTest : ThemePackFixture() {
         assertEquals("the saver's empty file, off the main thread", listOf(false), Saver.deletedOnMain)
         assertEquals(st.s(R.string.theme_export_gone), ShadowToast.getTextOfLatestToast())
     }
+
+    @Test
+    fun thePageMadeAnewHasEachTabOnceAndTakesAThemeItDoesNotListYet() {
+        val theme = placed(zip("theme.xml" to xml("mint"))).first()
+        st.open(SettingsRoute.Theme)
+        st.recreate()
+        val list = (lists.single().view as RecyclerView).adapter as ThemeListAdapter
+        val entries = list.itemCount
+        list.setThemes(emptyList())
+        list.replaceTheme(theme)
+        assertTrue("$entries", list.itemCount < entries)
+    }
 }

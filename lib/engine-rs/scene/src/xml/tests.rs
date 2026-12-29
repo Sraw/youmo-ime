@@ -1,4 +1,4 @@
-//! Kotlin `XmlTest`: the engine's own reader of the XML the formats use, its errors with lines.
+//! The engine's own reader of the XML the formats use, its errors with lines.
 use super::*;
 
 fn ok(source: &str) -> XmlElement {

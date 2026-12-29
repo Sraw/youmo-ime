@@ -7,10 +7,13 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** [HostReplay]'s steps that stand for a touch on the keyboard: each does what the app does with it. */
 class HostReplayStepsTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     fun aTapOnTheCodeRowPutsTheCursorWhereTapped() = with(HostReplay()) {
@@ -56,13 +59,12 @@ class HostReplayStepsTest {
     }
 
     @Test
-    fun aChatBoxsSendEmptiesItAndTellsTheFieldWhatWasSent() = with(HostReplay()) {
+    fun aChatBoxsSendEmptiesItAndTellsTheFieldIsCleared() = with(HostReplay()) {
         focus("", name = "chat")
         type("nihao")
         space()
         send()
         expectText("")
-        // a box that cleared itself: told what was written there, as ContextMemory remembers it
-        assertEquals("你好", contextTold)
+        assertEquals("" to true, contextTold to contextCleared)
     }
 }

@@ -135,4 +135,11 @@ class ThemePrefsTest {
         for (key in shown) assertTrue(key, keys.indexOf(key) in 0 until note)
         for (gone in listOf("key_border", "key_spacing_level", "key_radius_level", "key_spacing_choice")) assertFalse(gone, gone in keys)
     }
+
+    // a backup's settings may hold another type under a key
+    @Test
+    fun aMarkOfAnotherTypeIsNoMark() {
+        sp.edit { putString("keyboard_sizes_follow_migrated", "x") }
+        assertFalse(ThemePrefs(sp).sizeFollowMigrated)
+    }
 }

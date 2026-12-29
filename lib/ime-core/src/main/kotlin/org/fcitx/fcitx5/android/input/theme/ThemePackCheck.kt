@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.theme
 
 import org.fcitx.fcitx5.android.input.Contrast
 import org.fcitx.fcitx5.android.scene.theme.Fill
-import org.fcitx.fcitx5.android.scene.theme.BlankKeys
 import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.fcitx.fcitx5.android.scene.theme.Value
 import org.fcitx.fcitx5.android.scene.theme.Values
@@ -47,11 +46,6 @@ object ThemePackCheck {
         stickers = theme.styles.mapNotNull { (it.values["sticker"] as? Value.Word)?.word?.takeIf { w -> w != Values.NONE } }.toSet(),
         pets = theme.pet?.states?.values?.map { it.sheet }?.toSet().orEmpty(),
     )
-
-    val REQUIRED_ROLES = BlankKeys.REQUIRED_ROLES
-
-    /** The first found, on the app's and the pack's boards; [BlankKeys.find] asks the engine's own drawing. */
-    fun hidesRequired(theme: Theme, boards: List<BlankKeys.Board>): List<BlankKeys.Blank> = BlankKeys.find(theme, boards)
 
     /** WCAG's for large text: under it, a warning. */
     const val MIN_CONTRAST = 3.0

@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.scene.engine
 
 /**
- * A scene's making told phase by phase ([SceneBuilder]: expand, place, cascade, paint), for a
+ * A scene's making told phase by phase, for a
  * profiler to show where the time goes (the app's: Android's Trace sections). Sections nest: one
  * begun is ended before the one around it.
  */

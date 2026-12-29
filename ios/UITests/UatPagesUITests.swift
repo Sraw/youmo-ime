@@ -26,7 +26,7 @@ extension TypingUITests {
     /// A tap on the notice puts it away.
     // @Uat("MN-01")
     func testANoticeTapped() {
-        launch(options: "key_swipes=full/f.up\tcandidate_reading")
+        launch(["-testUndoSeconds", "10"], options: "key_swipes=full/f.up\tcandidate_reading")
         let f = app.buttons["key-f"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         f.press(forDuration: 0.05, thenDragTo: f.withOffset(CGVector(dx: 0, dy: -50)), withVelocity: .fast, thenHoldForDuration: 0.1)
         let said = app.staticTexts["notice"]
@@ -68,7 +68,10 @@ extension TypingUITests {
         open("inputMethods")
         let mine = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'method-' AND NOT identifier BEGINSWITH 'method-add-'"))
         XCTAssertTrue(mine.firstMatch.waitForExistence(timeout: 5))
-        XCTAssertEqual(mine.allElementsBoundByIndex.map(\.label), ["拼音", "英文"])
+        let rows = mine.allElementsBoundByIndex.map(\.label)
+        XCTAssertEqual(rows.count, 2, "\(rows)")
+        // each says the keyboard it types on after its name
+        XCTAssertTrue(rows.first?.hasPrefix("拼音、全键盘") == true && rows.last?.hasPrefix("英文、全键盘") == true, "\(rows)")
         reveal(any("method-add-engine-stroke"))
         let more = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'method-add-'")).allElementsBoundByIndex
             .sorted { $0.frame.minY < $1.frame.minY }.map(\.label)
@@ -264,6 +267,8 @@ extension TypingUITests {
     // @Uat("WD-50")
     func testRareCharactersHeldAndBack() throws {
         try XCTSkipUnless((ProcessInfo.processInfo.environment["ENGINE_FILES"] ?? "").contains("charlevels"), "no charlevels")
+        // off, its groups the default ones, whatever a test before left
+        try? FileManager.default.removeItem(at: try group().appendingPathComponent("host/pinyin/rarechars.txt"))
         launch()
         func rare() -> Bool {
             type("din")

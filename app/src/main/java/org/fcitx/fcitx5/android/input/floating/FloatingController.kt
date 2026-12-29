@@ -55,7 +55,7 @@ class FloatingController(
     /** Read once: the view is made anew as it changes. */
     val floating = KeyboardStyles.of(screenBuilt).floating
 
-    val splitsBuilt = KeyboardStyles.of(screenBuilt).splits
+    val madeWith = KeyboardStyles.madeWith(screenBuilt)
 
     private val side = prefs.floatingHandle.getValue()
     val handleAtBottom = side == FloatingHandleSide.Bottom
@@ -120,7 +120,7 @@ class FloatingController(
         }
         FloatingCorners.frame(keyboard, ::cornerPx, SceneWindow.px(context, frame.elevationDp), frame.shadowColor?.value)
         frame.border?.let { FloatingCorners.border(keyboard, SceneWindow.px(context, it.widthDp), it.color.value, ::cornerPx) }
-        placer = FloatingPlacer(root, keyboard, screenBuilt.landscape).also {
+        placer = FloatingPlacer(root, keyboard, FloatingStore.places(screenBuilt.landscape)).also {
             it.onZone = ::showDockMark
             it.onPlaced = ::showGrowth
         }

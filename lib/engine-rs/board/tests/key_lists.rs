@@ -4,14 +4,17 @@
 //! The user's list of a key's long press, as the keyboard it shows on has it.
 
 use std::sync::Arc;
-use youmo_board::key_lists::{First, KeyLists, UserList};
+use youmo_board::key_lists::{First, ItemMark, KeyLists, UserList};
 use youmo_board::key_lists_migration::migrate;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState, ResolvedKey};
+use youmo_board::popup_editor::{PopupEditor, too_long_in};
+use youmo_board::scroll_list_store::editor_item;
 use youmo_board::swipe_slots::SwipeSlots;
 use youmo_engine::phrase::Now;
 use youmo_scene::built_in;
 use youmo_scene::engine::mark_content::MarkContent;
-use youmo_scene::keys::{Form, KeyId, KeyboardVariant, default_marks};
+use youmo_scene::keys::scroll_defaults::ScrollItem;
+use youmo_scene::keys::{Commit, Form, KeyId, KeyboardVariant, default_marks};
 use youmo_scene::layout::reader;
 use youmo_scene::parsed::Parsed;
 
@@ -62,6 +65,22 @@ fn the_eighteen_keys_l_shows_its_colon_only_on_a_scheme_that_types_the_semicolon
     assert_eq!(Some(":"), first(&l(true, ":")));
 }
 
+// @Uat("LS-29")
+#[test]
+fn in_halves_ls_own_list_presses_the_semicolon_and_the_users_types_it() {
+    let commit = |split_semicolon, user: Option<(&[&str], First)>| {
+        let variant = KeyboardVariant { semicolon: true, split_semicolon, ..KeyboardVariant::new(Form::Full) };
+        match &resolved("qwerty", variant, "full/l", user).popup {
+            Some(KeyPopup::Items { items, .. }) => items.iter().find(|i| i.text == ";").map(|i| i.commit.clone()),
+            _ => None,
+        }
+    };
+    let press = format!("shortcut:{}", youmo_board::shortcut::press_key(';'));
+    assert_eq!(Some(Commit::AsKey), commit(false, None));
+    assert_eq!(Some(Commit::Action(press)), commit(true, None));
+    assert_eq!(Some(Commit::AsKey), commit(true, Some((&["L", ";"], First::Default))));
+}
+
 // @Uat("KB-80")
 #[test]
 fn a_zhuyin_key_has_no_long_press_till_the_user_gives_it_one() {
@@ -84,4 +103,34 @@ fn the_long_presses_of_older_versions_migrate() {
         assert_eq!(read("key_lists").trim_end(), migrated.text, "{version}");
         assert_eq!(read("lost").lines().collect::<Vec<_>>(), migrated.lost, "{version}");
     }
+}
+
+// @Uat("ST-22")
+#[test]
+fn a_first_is_cut_as_its_item_is() {
+    for line in include_str!("data/long_press_firsts.tsv").lines().filter(|l| !l.starts_with('#')) {
+        let (stored, kept) = line.split_once('\t').unwrap();
+        let of = |l: &str| format!("@2\n{}", l.replace('|', "\t"));
+        let lists = KeyLists::parse(&of(stored), true).unwrap();
+        let mut clean = KeyLists::parse("@2", true).unwrap();
+        clean.put(KeyId::of("full/q"), lists.get(&KeyId::of("full/q")).unwrap());
+        assert_eq!(of(kept), clean.serialize(), "{stored}");
+    }
+}
+
+// @Uat("ST-22")
+#[test]
+fn an_item_too_long_is_said_and_not_added() {
+    let none = Default::default();
+    let mut e = PopupEditor::new(&["q".into()], None, &[], 24);
+    let typed = "a zhangsan1990@gmail.com";
+    assert_eq!(Some("zhangsan1990@gmail.com"), too_long_in(typed, None));
+    assert_eq!(None, too_long_in(typed, Some(ItemMark::Variables)));
+    assert_eq!(None, too_long_in("一二三四五六七八九十一二三四五六", None));
+    assert!(e.add(typed, None, &none));
+    assert_eq!(["q", "a"], e.items());
+    // a command's name in a scroll list is no text
+    let command = editor_item(&ScrollItem::Command("choose_input_method".into()));
+    assert!(e.add(&command, None, &none));
+    assert_eq!(3, e.items().len());
 }

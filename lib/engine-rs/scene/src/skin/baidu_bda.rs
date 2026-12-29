@@ -1,16 +1,16 @@
-//! `BaiduBdaSkin.kt`: a Baidu `.bda` skin, the newer engine's: a ZIP of `Info.txt`, pictures `res/<id>.png` and
+//! A Baidu `.bda` skin, the newer engine's: a ZIP of `Info.txt`, pictures `res/<id>.png` and
 //! `port/appearanceConfig`, a protobuf ([proto_wire]) of image, text and colour styles by number and panels of keys by
 //! name (`KEY_Q`, `KEY_F39_S21`, [baidu_names]) pointing at them. One version, no key positions: the 26-key pinyin
 //! panel's styles are read as [baidu] reads a classic board's. Frame animations (GIF, APNG, video) are said, never decoded.
 
-use super::baidu::{lay, same};
+use super::baidu::{BAR_RATIO, DEFAULT_WIDTH, Info, MAX_SIDE, MIN_WIDTH, PANEL_RATIO, lay, style_kinds};
 use super::baidu_names::{self as names, Kind};
 use super::files::SkinFiles;
 use super::look::{Reason, SkinError, SkinFill, SkinIcon, SkinKey, SkinLook, SkinNote, SkinSource, Variant};
 use super::pixels::PxBox;
 use super::proto_wire::{Message, ProtoWire};
-use super::{text, theme};
-use crate::kt::{OBuild, first_max_by, first_min_by, len16, oget, round_int, trim};
+use super::theme;
+use crate::kt::{OBuild, first_min_by, len16, oget, round_int};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -61,15 +61,8 @@ const FRAMES: [i32; 4] = [1, 2, 3, 9];
 
 const PINYIN: &str = "py_26";
 const EXPAND: &str = "CAND_F9";
-const KEY: &str = "key";
-const LETTER: &str = "key.letter";
 const MIN_ICON: i32 = 4;
 const MAX_ID: usize = 128;
-const DEFAULT_WIDTH: i32 = 1080;
-const MIN_WIDTH: i32 = 100;
-const MAX_SIDE: i32 = 4096;
-const PANEL_RATIO: f64 = 0.56;
-const BAR_RATIO: f64 = 0.11;
 
 /// Whether [names] are a `.bda` skin's.
 pub fn accepts(names: &[&str]) -> bool {
@@ -97,9 +90,7 @@ fn int(m: Option<&M>, n: i32) -> R<Option<i32>> {
 pub struct BaiduBdaSkin<'f> {
     f: &'f SkinFiles<'f>,
     root: String,
-    name: String,
-    author: String,
-    preview: Option<Vec<u8>>,
+    info: Info,
 }
 
 impl<'f> BaiduBdaSkin<'f> {
@@ -107,32 +98,21 @@ impl<'f> BaiduBdaSkin<'f> {
         let config = first_min_by(f.names().filter(|n| n.ends_with(CONFIG)), |n| len16(n))
             .ok_or_else(|| SkinError::new(Reason::Unknown))?;
         let root = config.strip_suffix(CONFIG).expect("its end").to_string();
-        // key=value lines, under a section or none
-        let info = format!("{root}Info.txt");
-        let txt = f.text(f.first(&[&info]));
-        let mut meta = OBuild::new();
-        for line in text::lines(&txt) {
-            if let Some(eq) = line.find('=').filter(|e| *e > 0) {
-                meta.put_new(trim(&line[..eq]).to_string(), trim(&line[eq + 1..]).to_string());
-            }
-        }
-        let name: String = meta.get("Name").cloned().unwrap_or_default();
-        let author: String = meta.get("Author").cloned().unwrap_or_default();
         let (d, p) = (format!("{root}demo.png"), format!("{root}preview.png"));
-        let preview = f.first(&[&d, &p]).and_then(|n| f.bytes(n)).map(<[u8]>::to_vec);
-        Ok(BaiduBdaSkin { f, root, name, author, preview })
+        let info = Info::new(f, &[&format!("{root}Info.txt")], &[&d, &p]);
+        Ok(BaiduBdaSkin { f, root, info })
     }
 }
 
 impl SkinSource for BaiduBdaSkin<'_> {
     fn name(&self) -> String {
-        self.name.clone()
+        self.info.name.clone()
     }
     fn author(&self) -> String {
-        self.author.clone()
+        self.info.author.clone()
     }
     fn preview(&self) -> Option<Vec<u8>> {
-        self.preview.clone()
+        self.info.preview.clone()
     }
     fn variants(&self) -> Vec<Variant> {
         vec![Variant::Light]
@@ -317,45 +297,7 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
                 break;
             }
         }
-        let mut function: Option<(Ref, SkinKey)> = None;
-        for kind in Kind::ALL {
-            let list: Vec<&Keyed> = keys.iter().filter(|k| k.kind == kind).collect();
-            if list.is_empty() {
-                continue;
-            }
-            let mut counts: Vec<(Ref, usize)> = Vec::new();
-            for k in &list {
-                match counts.iter_mut().find(|(b, _)| *b == k.back) {
-                    Some((_, n)) => *n += 1,
-                    None => counts.push((k.back, 1)),
-                }
-            }
-            let back = first_max_by(counts.iter(), |(_, n)| *n).expect("a key").0;
-            let k = *list.iter().find(|k| k.back == back).expect("a key");
-            let sized: Vec<&Keyed> = if kind == Kind::Letter { list.clone() } else { vec![k] };
-            let key = self.key(k, kind, &sized)?;
-            if kind == Kind::Function {
-                function = Some((back, key.clone()));
-            }
-            // backspace and shift as the function keys: one style for them all
-            if (kind == Kind::Backspace || kind == Kind::Shift)
-                && function.as_ref().is_some_and(|(b, f)| *b == back && same(f, &key))
-            {
-                continue;
-            }
-            look.put_key(kind.selector(), key.clone());
-            if kind == Kind::Letter && key.scale.is_some() {
-                look.put_key(LETTER, key);
-            }
-        }
-        let base = look.key(KEY).cloned().ok_or_else(|| SkinError::new(Reason::NoKeyboard))?;
-        if look.key(LETTER).is_some() {
-            let mut k = SkinKey::new(base.fill, base.pressed, base.color, base.pressed_color, false);
-            k.mark_color = base.mark_color;
-            k.pressed_mark_color = base.pressed_mark_color;
-            look.put_key(KEY, k);
-        }
-        Ok(())
+        style_kinds(look, &keys, |k| (k.kind, &k.back), |k, sized| self.key(k, sized))
     }
 
     // a panel's key of a kind styled; none for a state's or a variant's look, not the theme's
@@ -371,7 +313,7 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
         Ok(Some(Keyed { back, fores: refs(&key, KEY_FORES)?, action: name.action, kind }))
     }
 
-    fn key(&self, k: &Keyed, kind: Kind, sized: &[&Keyed]) -> R<SkinKey> {
+    fn key(&self, k: &Keyed, sized: &[&Keyed]) -> R<SkinKey> {
         let (nm, hl) = self.face(Some(k.back))?;
         let txt: Vec<Ref> = k.fores.iter().copied().filter(|r| r.kind == TEXT).collect();
         let (color, pressed_color) = self.text_colors(txt.first().copied())?;
@@ -390,9 +332,9 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
         }
         let color = match color {
             Some(c) => Some(c),
-            None => int(self.palette.as_ref(), LABEL)?.filter(|_| kind == Kind::Letter),
+            None => int(self.palette.as_ref(), LABEL)?.filter(|_| k.kind == Kind::Letter),
         };
-        let mut key = SkinKey::new(nm, hl, color, pressed_color, kind != Kind::Letter);
+        let mut key = SkinKey::new(nm, hl, color, pressed_color, k.kind != Kind::Letter);
         key.mark_color = mark;
         key.pressed_mark_color = pressed_mark;
         key.scale = scale.and_then(|s| s.percent);
@@ -452,7 +394,11 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
         let Some(id) = res.string(2)?.filter(|i| !i.is_empty() && len16(i) <= MAX_ID) else { return Ok(None) };
         let r = &self.s.root;
         let c = [format!("{r}res/{id}.png"), format!("{r}res/{id}.webp"), format!("{r}res/{id}")];
-        Ok(self.f().first(&[&c[0], &c[1], &c[2]]).map(str::to_string))
+        let at = self.f().first(&[&c[0], &c[1], &c[2]]).map(str::to_string);
+        if at.is_none() {
+            self.f().missing();
+        }
+        Ok(at)
     }
 
     // the first image fore that draws something (a 1×1 or empty one holds a place), at rest and pressed

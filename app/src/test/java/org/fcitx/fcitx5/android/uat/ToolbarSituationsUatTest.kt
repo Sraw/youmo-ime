@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
+import android.view.accessibility.AccessibilityNodeInfo
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -67,6 +68,14 @@ class ToolbarSituationsUatTest {
 
     private fun lit(description: Int) = (h.described(s(description)) as ToolButton).iconTint == h.inputView.theme.accentKeyBackgroundColor
 
+    // its name the same in either state: a screen reader is told which
+    private fun saidOn(description: Int): Boolean {
+        val node = AccessibilityNodeInfo.obtain()
+        h.described(s(description)).onInitializeAccessibilityNodeInfo(node)
+        assertTrue(s(description), node.isCheckable)
+        return node.isChecked
+    }
+
     @Test
     @Uat("TB-43")
     fun thePanelsTogglesOnTheBar() {
@@ -80,10 +89,10 @@ class ToolbarSituationsUatTest {
         h.api.statusAreaCached = chttrans
         h.emit(HostEvent.StatusArea(chttrans, KeyboardHarness.PINYIN))
         h.relayout()
-        assertTrue(barButtons().toString(), s(R.string.status_simplified) in barButtons())
-        assertFalse(lit(R.string.status_simplified))
+        assertTrue(barButtons().toString(), s(R.string.status_traditional) in barButtons())
+        assertFalse(lit(R.string.status_traditional))
         h.api.calls.clear()
-        h.tap(h.described(s(R.string.status_simplified)))
+        h.tap(h.described(s(R.string.status_traditional)))
         h.idle()
         assertTrue(h.api.calls.toString(), "activateAction(7)" in h.api.calls)
         val traditional = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-active", "", true))
@@ -116,17 +125,19 @@ class ToolbarSituationsUatTest {
         h.emit(HostEvent.StatusArea(entries(fullWidth = false, chinese = true), KeyboardHarness.PINYIN))
         h.relayout()
         expand()
-        assertEquals(listOf(R.string.status_half_width, R.string.status_punctuation_chinese).map(::s), barButtons().take(2))
-        assertFalse(lit(R.string.status_half_width))
+        assertEquals(listOf(R.string.status_full_width, R.string.status_punctuation_chinese).map(::s), barButtons().take(2))
+        assertFalse(lit(R.string.status_full_width))
         assertTrue(lit(R.string.status_punctuation_chinese))
         h.api.calls.clear()
-        h.tap(h.described(s(R.string.status_half_width)))
+        h.tap(h.described(s(R.string.status_full_width)))
         h.tap(h.described(s(R.string.status_punctuation_chinese)))
         h.idle()
         assertEquals(listOf("activateAction(9)", "activateAction(8)"), h.api.calls.filter { it.startsWith("activateAction") })
         h.emit(HostEvent.StatusArea(entries(fullWidth = true, chinese = false), KeyboardHarness.PINYIN))
         assertTrue(lit(R.string.status_full_width))
-        assertFalse(lit(R.string.status_punctuation_english))
+        assertTrue(saidOn(R.string.status_full_width))
+        assertFalse(saidOn(R.string.status_punctuation_chinese))
+        assertFalse(lit(R.string.status_punctuation_chinese))
     }
 
     @Test

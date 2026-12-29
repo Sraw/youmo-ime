@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{StrokeKeys, Strokes, java_compare};
+use super::{StrokeKeys, Strokes};
+use crate::util::java_compare;
 use std::collections::HashSet;
 
 /// 笔画's characters by a pattern of [`Strokes::KEYS`] and [`StrokeKeys::WILDCARD`]s (one stroke each), a prefix of
-/// the character's order: `StrokeIndex` of `engine/stroke/StrokeIndex.kt`.
+/// the character's order.
 pub struct StrokeIndex<'s, 'a> {
     strokes: &'s Strokes<'a>,
     rank_of: Vec<i32>,

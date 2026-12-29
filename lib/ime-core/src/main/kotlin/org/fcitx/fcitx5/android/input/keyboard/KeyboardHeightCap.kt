@@ -4,12 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
-import org.fcitx.fcitx5.android.scene.engine.Env
-import org.fcitx.fcitx5.android.scene.engine.Expand
-import org.fcitx.fcitx5.android.scene.getOr
-import org.fcitx.fcitx5.android.scene.layout.Fragment
-import org.fcitx.fcitx5.android.scene.layout.Layout
-
 /** The keys give way so the app keeps some height over the keyboard, but never below [MIN_ROW_DP] a row. */
 object KeyboardHeightCap {
     const val MIN_ROW_DP = 36
@@ -20,10 +14,6 @@ object KeyboardHeightCap {
         return heights.filter { it > 0 }.sum() / tallest
     }
 
-    /** As the keyboard and settings expand it (注音's five); four where it does not expand. */
-    fun rowUnits(layout: Layout, fragments: Map<String, Fragment>, env: Env): Double =
-        rowUnits(Expand.rows(layout, fragments, env).getOr { return DEFAULT_ROWS }.map { it.height })
-
-    /** A layout not read yet counts so. */
+    /** A layout not read yet, or that does not expand, counts so. */
     const val DEFAULT_ROWS = 4.0
 }

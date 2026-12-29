@@ -1,4 +1,4 @@
-//! Kotlin `ThemeTest`'s reading and checking cases: what an imported theme gets wrong is a problem with its line, and
+//! What an imported theme gets wrong is a problem with its line, and
 //! nothing it holds makes the reader recurse away.
 use std::path::PathBuf;
 use youmo_scene::kt::oget;
@@ -188,7 +188,7 @@ fn a_dot_starts_a_class_only_before_a_letter_as_kotlin_has_it() {
     }
 }
 
-// Kotlin ThemeImportGuardsTest: an imported theme's guards
+// An imported theme's guards
 #[test]
 fn a_font_or_icon_named_twice_is_a_problem() {
     let s = source();

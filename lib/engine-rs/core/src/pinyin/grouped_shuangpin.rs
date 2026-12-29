@@ -3,17 +3,18 @@
 
 //! 双拼 on grouped keys (`GroupedShuangpinSegmenter.kt`): the 18 keys and 双拼 on nine keys.
 
+use super::corrections::{Corrections, Reads, SHUANGPIN, Shorts, corrected, one_short};
 use super::flags::{ABBREV, COMPLETION, FUZZY, NEIGHBOUR};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keyed::Keyed;
-use super::keys::{SlipCost, Slips, Touch};
+use super::keys::{Slip as Read, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_syllable, marked_on_keys};
-use super::nine_keys::NineKeyLetters;
+use super::nine_keys::{KEY_DP, NineKeyLetters};
 use super::spelling_index::{SyllableMatches, finals_after, keep_best, split, variants};
-use super::t9::added_chaizi;
-use super::{Fuzzy, Segmenter, ShuangpinScheme, syllables};
+use super::t9::{added_chaizi, place_on};
+use super::{Fuzzy, Segmenter, ShuangpinScheme, Typed, syllables};
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 fn utf16(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
@@ -23,6 +24,18 @@ fn is_lower(c: u16) -> bool {
     (b'a' as u16..=b'z' as u16).contains(&c)
 }
 
+/// [code] among the [known] with the fewest flags it is typed with.
+fn know(known: &mut Vec<(String, i32)>, code: &str, flags: i32) {
+    match known.iter_mut().find(|c| c.0 == code) {
+        Some(c) => c.1 = c.1.min(flags),
+        None => known.push((code.to_string(), flags)),
+    }
+}
+
+/// Of that on a key slipped to: slight, as a slip lands by its near edge whichever letter was meant.
+const SLIPPED: f32 = 0.1;
+/// A slip onto a pair that reads as typed: on few keys nearly every slip does, and the usual -2 hides most of them.
+const LEGAL: f32 = -1.0;
 fn single(syllable: i32) -> SyllableMatches {
     SyllableMatches { syllables: vec![syllable], flags: vec![0] }
 }
@@ -32,7 +45,18 @@ struct Slip {
     at: usize,
     meant: u16,
     flags: i32,
+    against: f32,
 }
+
+/// One way the scheme types a syllable on two keys: its letters' places on them, and the flags it reads with.
+struct Way {
+    first: usize,
+    second: usize,
+    flags: i32,
+}
+
+/// How far a tap goes against each letter of its key ([NineKeyLetters::against]); empty where no place weighs them.
+type Weighed = Vec<f32>;
 
 /// 双拼 on grouped keys: the scheme's two keys per syllable, each as its group's code, so each edge holds every
 /// syllable the groups allow, for the decoder to weigh. Bar-taken syllables are as on the nine keys; a taken
@@ -44,6 +68,8 @@ pub struct GroupedShuangpinSegmenter<'l> {
     letters: NineKeyLetters,
     neighbours: bool,
     slip_cost: SlipCost,
+    corrections: Corrections,
+    short: OnceLock<Shorts>,
     latin: Vec<&'l dyn LatinSource>,
     arena: Arc<[SyllableMatches]>,
     pairs: HashMap<[u16; 2], u32>,
@@ -59,7 +85,9 @@ pub struct GroupedShuangpinSegmenter<'l> {
     picked_initial: Option<HashMap<Vec<u16>, u32>>,
     // each key's a–z as letter syllables, for Latin words (the nine keys' `;` has none)
     key_letters: HashMap<u16, u32>,
-    codes_of: HashMap<i32, Vec<String>>,
+    codes_of: HashMap<i32, Vec<(String, i32)>>,
+    // of a set of [pairs], [leads] or [abbrevs], each match's ways
+    typed: HashMap<u32, Vec<Vec<Way>>>,
     initials_alone: bool,
     unpaired_slips: bool,
 }
@@ -75,30 +103,26 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let mut picked_ids: HashMap<String, BTreeMap<i32, i32>> = HashMap::new();
         let ways = !fuzzy.is_empty();
         let initial_rules: Vec<Fuzzy> = fuzzy.iter().copied().filter(|f| f.on_initial()).collect();
-        // a scheme's keys as group codes; None if a key is on no group
-        let grouped = |code: &str| -> Option<Vec<u16>> {
-            let keys: Vec<u16> = code.encode_utf16().map(|c| letters.key(c)).collect();
-            keys.iter().all(|&k| letters.is_code(k)).then_some(keys)
-        };
-        // each syllable's codes in letters, fuzzy ones too, in the order found: what keys_shown picks from
-        let mut codes_of: HashMap<i32, Vec<String>> = HashMap::new();
+        // a scheme's keys as group codes, each way a letter on several keys is typed; none if one is on no group
+        let grouped = |code: &str| letters.typings(&utf16(code));
+        // each syllable's codes in letters with their flags, fuzzy ones too, in the order found: what keys_shown picks
+        // from, and which letters a tap goes against
+        let mut codes_of: HashMap<i32, Vec<(String, i32)>> = HashMap::new();
         let keep = |table: &mut HashMap<Vec<u16>, BTreeMap<i32, i32>>,
                     final_ids: &mut HashMap<Vec<u16>, BTreeMap<i32, i32>>,
-                    codes_of: &mut HashMap<i32, Vec<String>>,
+                    codes_of: &mut HashMap<i32, Vec<(String, i32)>>,
                     code: &str,
                     id: i32,
                     flags: i32,
                     init: &str| {
-            let Some(keys) = grouped(code) else { return };
-            keep_best(table.entry(keys.clone()).or_default(), id, flags);
-            let known = codes_of.entry(id).or_default();
-            if !known.iter().any(|c| c == code) {
-                known.push(code.to_string());
-            }
-            if !init.is_empty() {
-                let mut k = utf16(init);
-                k.push(keys[1]);
-                keep_best(final_ids.entry(k).or_default(), id, flags);
+            for keys in grouped(code) {
+                know(codes_of.entry(id).or_default(), code, flags);
+                if !init.is_empty() {
+                    let mut k = utf16(init);
+                    k.push(keys[1]);
+                    keep_best(final_ids.entry(k).or_default(), id, flags);
+                }
+                keep_best(table.entry(keys).or_default(), id, flags);
             }
         };
         for id in 0..syl.count() as i32 {
@@ -135,17 +159,16 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let taken: HashSet<Vec<u16>> =
             table.iter().filter(|(_, m)| m.values().any(|&f| f == 0)).map(|(k, _)| k.clone()).collect();
         for (code, id, flags, i) in &aliased {
-            if grouped(code).is_some_and(|k| !taken.contains(&k)) {
+            let ways = grouped(code);
+            if !ways.is_empty() && ways.iter().all(|k| !taken.contains(k)) {
                 keep(&mut table, &mut final_ids, &mut codes_of, code, *id, *flags, i);
             }
         }
         for (code, id, flags) in &spelt {
-            let Some(keys) = grouped(code) else { continue };
-            if scheme.lead_vowel || !taken.contains(&keys) {
-                keep_best(table.entry(keys).or_default(), *id, *flags);
-                let known = codes_of.entry(*id).or_default();
-                if !known.iter().any(|c| c == code) {
-                    known.push(code.clone());
+            for keys in grouped(code) {
+                if scheme.lead_vowel || !taken.contains(&keys) {
+                    keep_best(table.entry(keys).or_default(), *id, *flags);
+                    know(codes_of.entry(*id).or_default(), code, *flags);
                 }
             }
         }
@@ -154,12 +177,24 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             arena.push(m);
             (arena.len() - 1) as u32
         };
+        let mut typed: HashMap<u32, Vec<Vec<Way>>> = HashMap::new();
+        let ways_of = |id: i32, first: u16, second: Option<u16>| -> Vec<Way> {
+            let on = |key: u16, c: u16| letters.letters(key).iter().position(|&l| l == c);
+            let way = |(code, flags): &(String, i32)| {
+                let c = utf16(code);
+                let second = second.map_or(Some(0), |k| on(k, c[1]))?;
+                Some(Way { first: on(first, c[0])?, second, flags: *flags })
+            };
+            codes_of[&id].iter().filter_map(way).collect()
+        };
         let mut pairs = HashMap::new();
         let mut by_lead: BTreeMap<u16, BTreeMap<i32, i32>> = BTreeMap::new();
         let mut codes: Vec<(&Vec<u16>, &BTreeMap<i32, i32>)> = table.iter().collect();
         codes.sort();
         for (code, m) in codes {
-            pairs.insert([code[0], code[1]], add(SyllableMatches::of(m)));
+            let pair = add(SyllableMatches::of(m));
+            pairs.insert([code[0], code[1]], pair);
+            typed.insert(pair, m.keys().map(|&s| ways_of(s, code[0], Some(code[1]))).collect());
             let lead = by_lead.entry(code[0]).or_default();
             for (&s, &f) in m {
                 keep_best(lead, s, f | COMPLETION);
@@ -168,20 +203,28 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let mut leads = HashMap::new();
         let mut abbrevs = HashMap::new();
         for (key, m) in &by_lead {
-            leads.insert(*key, add(SyllableMatches::of(m)));
+            let started = || m.keys().map(|&s| ways_of(s, *key, None)).collect();
+            let lead = add(SyllableMatches::of(m));
+            leads.insert(*key, lead);
+            typed.insert(lead, started());
             if abbreviations {
-                abbrevs.insert(*key, add(SyllableMatches::of(m).with(ABBREV)));
+                let abbrev = add(SyllableMatches::of(m).with(ABBREV));
+                abbrevs.insert(*key, abbrev);
+                typed.insert(abbrev, started());
             }
         }
-        let mut vowels = HashMap::new();
+        // a layout's own key may hold several of them
+        let mut alone: BTreeMap<u16, BTreeMap<i32, i32>> = BTreeMap::new();
         for vowel in ["a", "e", "o"] {
             for key in scheme.final_keys(vowel).chars() {
-                let k = letters.key(key as u16);
-                if !scheme.types_initial(key) && letters.is_code(k) {
-                    vowels.insert(k, add(single(syl.id(vowel))));
+                if !scheme.types_initial(key) {
+                    for k in letters.keys_of(key as u16) {
+                        keep_best(alone.entry(k).or_default(), syl.id(vowel), 0);
+                    }
                 }
             }
         }
+        let vowels = alone.iter().map(|(&k, m)| (k, add(SyllableMatches::of(m)))).collect();
         let by_initial = initial_ids.iter().map(|(k, m)| (utf16(k), add(SyllableMatches::of(m)))).collect();
         let with_final = final_ids.iter().map(|(k, m)| (k.clone(), add(SyllableMatches::of(m)))).collect();
         let picked = ways.then(|| picked_ids.iter().map(|(k, m)| (utf16(k), add(SyllableMatches::of(m)))).collect());
@@ -216,13 +259,15 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
                 (code, add(m))
             })
             .collect();
-        // the nine keys read no slip past -3, the 18 keys none past -5
+        // the nine keys read no slip past -3, the others none past -5
         let floor = if letters == NineKeyLetters::nine_sp() { -3.0 } else { -5.0 };
         GroupedShuangpinSegmenter {
             scheme,
             letters: letters.clone(),
             neighbours: false,
-            slip_cost: SlipCost { floor, ..SlipCost::default() },
+            slip_cost: SlipCost { floor, legal: LEGAL, ..SlipCost::default() },
+            corrections: Corrections::default(),
+            short: OnceLock::new(),
             latin: Vec::new(),
             arena: arena.into(),
             pairs,
@@ -235,6 +280,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             picked_initial,
             key_letters,
             codes_of,
+            typed,
             initials_alone: true,
             unpaired_slips: false,
         }
@@ -253,6 +299,12 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
     /// Pairs also read with one key slipped onto a tapped neighbouring group.
     pub fn with_neighbours(mut self, neighbours: bool) -> Self {
         self.neighbours = neighbours;
+        self
+    }
+
+    /// Keys pressed twice, left out or swapped read too.
+    pub fn with_corrections(mut self, corrections: Corrections) -> Self {
+        self.corrections = corrections;
         self
     }
 
@@ -308,26 +360,80 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         }
     }
 
-    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, touches: Option<&[Option<Touch>]>) {
+    /// How far the taps go against match [i] of [set]: the way they go least against, of those with its fewest flags.
+    fn against(&self, set: u32, i: usize, first: &Weighed, second: &Weighed) -> f32 {
+        let ways = &self.typed[&set][i];
+        let fewest = ways.iter().map(|w| w.flags).min().unwrap_or(0);
+        let of = |on: &Weighed, letter: usize| on.get(letter).copied().unwrap_or(0.0);
+        let each = ways.iter().filter(|w| w.flags == fewest).map(|w| of(first, w.first) + of(second, w.second));
+        each.reduce(f32::min).unwrap_or(0.0)
+    }
+
+    fn all_against(&self, set: u32, first: &Weighed, second: &Weighed) -> Option<Box<[f32]>> {
+        if first.is_empty() && second.is_empty() {
+            return None;
+        }
+        let out: Box<[f32]> =
+            (0..self.arena[set as usize].len()).map(|i| self.against(set, i, first, second)).collect();
+        out.iter().any(|&a| a > 0.0).then_some(out)
+    }
+
+    fn corrected(&self, input: &[u16], at: usize, typed: &Typed, edges: &mut GraphEdges) {
+        let exact = |keys: &[u16]| match keys {
+            &[a, b] => self.pairs.get(&[a, b]).map(|&m| &self.arena[m as usize]),
+            _ => None,
+        };
+        let short = |keys: &[u16]| {
+            let all = || one_short(self.pairs.iter().map(|(k, &m)| (k.to_vec(), &self.arena[m as usize])));
+            self.short.get_or_init(all).get(keys)
+        };
+        let reads = Reads {
+            on: self.corrections,
+            costs: SHUANGPIN,
+            key: &|c| self.letters.is_code(c),
+            exact: &exact,
+            short: &short,
+            alone: &|_| false,
+            pairs: true,
+        };
+        corrected(input, at, typed, &reads, edges);
+    }
+
+    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, typed: &Typed) {
+        let (taps, touches) = (typed.taps, typed.touches);
         let key = input[at];
         if !self.letters.is_code(key) {
             return;
         }
         let next = input.get(at + 1).copied().filter(|&n| self.letters.is_code(n));
         let pair = next.and_then(|n| self.pairs.get(&[key, n]).copied());
-        if let (Some(t), Some(_)) = (touches, next) {
-            self.slipped(input, at, pair, t, edges);
+        let tap = |at: usize| taps.and_then(|t| t.get(at).copied()).unwrap_or(f32::NAN);
+        let size = |at: usize| {
+            let touch = touches.and_then(|t| t.get(at)).and_then(Option::as_ref);
+            touch.map_or((KEY_DP, false), |t| ((t.width_dp, t.height_dp), t.stacked))
+        };
+        let weighed = |key: u16, at: usize| {
+            let (size, stacked) = size(at);
+            self.letters.weighed(key, tap(at), size, stacked)
+        };
+        let first = weighed(key, at);
+        let second = next.map_or_else(Vec::new, |n| weighed(n, at + 1));
+        if let (Some(t), Some(_)) = (touches.filter(|_| self.neighbours), next) {
+            self.slipped(input, at, pair, [tap(at), tap(at + 1)], [&first, &second], t, edges);
         }
+        self.corrected(input, at, typed, edges);
         if let Some(p) = pair {
-            edges.add(at, 2, Kind::Syllable, Matches::Shared(p));
+            let against = self.all_against(p, &first, &second);
+            edges.add_with(at, 2, Kind::Syllable, Matches::Shared(p), against, None);
             if let Some(&a) = self.abbrevs.get(&key) {
-                edges.add(at, 1, Kind::Initial, Matches::Shared(a));
+                let against = self.all_against(a, &first, &Vec::new());
+                edges.add_with(at, 1, Kind::Initial, Matches::Shared(a), against, None);
             }
             return;
         }
         if let Some(&l) = self.leads.get(&key).filter(|_| self.initials_alone || at + 1 == input.len()) {
             let kind = if at + 1 == input.len() { Kind::Partial } else { Kind::Initial };
-            edges.add(at, 1, kind, Matches::Shared(l));
+            edges.add_with(at, 1, kind, Matches::Shared(l), self.all_against(l, &first, &Vec::new()), None);
         }
         if let Some(&v) = self.vowels.get(&key) {
             edges.add(at, 1, Kind::Syllable, Matches::Shared(v));
@@ -335,8 +441,18 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
     }
 
     /// Adds an edge of the syllables the two keys at [at] make with one slipped to a neighbouring group, those
-    /// [pair] lacks, each at its cheapest slip.
-    fn slipped(&self, input: &[u16], at: usize, pair: Option<u32>, touches: &[Option<Touch>], edges: &mut GraphEdges) {
+    /// [pair] lacks, each at its cheapest slip, the key slipped to weighed by where on it the tap lies.
+    #[allow(clippy::too_many_arguments)]
+    fn slipped(
+        &self,
+        input: &[u16],
+        at: usize,
+        pair: Option<u32>,
+        taps: [f32; 2],
+        weighed: [&Weighed; 2],
+        touches: &[Option<Touch>],
+        edges: &mut GraphEdges,
+    ) {
         let legal = pair.is_some()
             || if self.unpaired_slips {
                 self.vowels.contains_key(&input[at])
@@ -358,15 +474,22 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
                     continue;
                 }
                 let k = if j == 0 { [d, input[at + 1]] } else { [input[at], d] };
-                let Some(&m) = self.pairs.get(&k) else { continue };
-                let m = &self.arena[m as usize];
+                let Some(&set) = self.pairs.get(&k) else { continue };
+                let m = &self.arena[set as usize];
+                // a key that says lean="off" has no place, so none on the neighbour
+                let place = if taps[j].is_nan() { f32::NAN } else { place_on(touch, near, taps[j]) };
+                let size = (near.nw * touch.width_dp, near.nh * touch.height_dp);
+                let onto: Weighed =
+                    self.letters.weighed(d, place, size, near.stacked).iter().map(|w| SLIPPED * w).collect();
+                let (first, second) = if j == 0 { (&onto, weighed[1]) } else { (weighed[0], &onto) };
                 for i in 0..m.len() {
                     let s = m.syllables[i];
                     if pair.is_some_and(|p| p.index_of(s) >= 0) {
                         continue;
                     }
-                    if best.get(&s).is_none_or(|old| cost > old.cost) {
-                        best.insert(s, Slip { cost, at: j, meant: d, flags: m.flags[i] | NEIGHBOUR });
+                    let against = self.against(set, i, first, second);
+                    if best.get(&s).is_none_or(|old| cost - against > old.cost - old.against) {
+                        best.insert(s, Slip { cost, at: j, meant: d, flags: m.flags[i] | NEIGHBOUR, against });
                     }
                 }
             }
@@ -377,24 +500,20 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let mut slips = Slips::default();
         let mut m = SyllableMatches::default();
         for (&s, slip) in &best {
-            slips.add(slip.cost, slip.at, slip.meant);
+            slips.add(slip.cost, slip.at, Read::Key(slip.meant));
             m.syllables.push(s);
             m.flags.push(slip.flags);
         }
-        edges.add_with(at, 2, Kind::Syllable, Matches::Own(m), None, Some(slips));
+        let against: Box<[f32]> = best.values().map(|s| s.against).collect();
+        let against = against.iter().any(|&a| a > 0.0).then_some(against);
+        edges.add_with(at, 2, Kind::Syllable, Matches::Own(m), against, Some(slips));
     }
 }
 
 impl Segmenter for GroupedShuangpinSegmenter<'_> {
-    fn segment_touched(
-        &self,
-        input: &[u16],
-        _taps: Option<&[f32]>,
-        touches: Option<&[Option<Touch>]>,
-    ) -> SyllableGraph {
+    fn segment_typed(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
         // a bar-chosen syllable (lower case) is no key, so never a word's
         let words = if self.latin.is_empty() { None } else { marked_on_keys(input, &self.letters, &self.latin) };
-        let touches = touches.filter(|_| self.neighbours);
         GraphEdges::build(input, &self.arena, false, true, |at, edges| {
             if added_chaizi(input, at, edges) {
                 return;
@@ -402,7 +521,7 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
             if is_lower(input[at]) {
                 self.chosen(input, at, edges);
             } else {
-                self.walk(input, at, edges, touches);
+                self.walk(input, at, edges, typed);
                 if words.as_ref().is_some_and(|w| w[at]) {
                     if let Some(&m) = self.key_letters.get(&input[at]) {
                         edges.add(at, 1, Kind::Letter, Matches::Shared(m));
@@ -430,6 +549,10 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
 
     fn typed_as(&self, syllable: i32) -> Option<String> {
         self.scheme.encode(syllable)
+    }
+
+    fn first_key_letters(&self, keys: &[u16], shown: &[u16]) -> Option<usize> {
+        self.scheme.first_key_letters(keys, shown)
     }
 
     fn as_typed(&self, text: &[u16]) -> Vec<u16> {
@@ -507,7 +630,7 @@ impl Keyed for GroupedShuangpinSegmenter<'_> {
         let initial = &text[..taken];
         if taken > 0 && !self.by_initial.contains_key(initial) {
             let id = syllables().id(&String::from_utf16_lossy(initial));
-            let code = self.scheme.encode(if id >= 0 { id } else { syllable }).unwrap_or_else(|| codes[0].clone());
+            let code = self.scheme.encode(if id >= 0 { id } else { syllable }).unwrap_or_else(|| codes[0].0.clone());
             return Some(utf16(&code));
         }
         // what each place may be: a taken initial's keys, then each key's letters
@@ -522,7 +645,7 @@ impl Keyed for GroupedShuangpinSegmenter<'_> {
             |code: &Vec<u16>| (0..places.len()).filter(|&j| j < code.len() && places[j].contains(&code[j])).count();
         // the first of the most fitting, as maxBy
         let mut best: Option<(Vec<u16>, usize)> = None;
-        for code in codes.iter().map(|c| utf16(c)) {
+        for code in codes.iter().map(|c| utf16(&c.0)) {
             let f = fit(&code);
             if best.as_ref().is_none_or(|(_, b)| f > *b) {
                 best = Some((code, f));

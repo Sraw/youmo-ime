@@ -4,11 +4,11 @@
 use super::chars::lower;
 use super::data::{EnglishData, key};
 use super::text::{MAX_WORD, START};
-use super::{java_compare, java_min, kotlin_insertion};
+use super::{java_min, kotlin_insertion};
 use crate::data::{NO_WORD, NgramModel};
 use crate::pinyin::{NineKeyLetters, SlipCost, Touch, key_neighbours};
+use crate::util::java_compare;
 use std::cmp::Ordering;
-use std::collections::HashMap;
 
 /// Typing error costs in model log10 (`TypingCosts`): near/far key, missed, extra, swapped, doubled letter
 /// ([repeated]); past [limit] no match. Completions cost [complete] more.
@@ -70,6 +70,8 @@ const FREQUENT: i32 = 30_000;
 pub const LIKE_CONTRACTIONS: [&str; 10] = ["hell", "id", "ill", "its", "lets", "shed", "shell", "wed", "well", "were"];
 
 const APOSTROPHE: u16 = b'\'' as u16;
+const A: u16 = b'a' as u16;
+const LETTERS: usize = 26;
 
 /// A word's score after a context: the decoder's `score` function, which the session makes the model's with the
 /// user's counts mixed in.
@@ -227,12 +229,24 @@ impl<'d, 'a, S: EnglishScorer> EnglishDecoder<'d, 'a, S> {
         exact_first: bool,
         touches: Option<&[Option<Touch>]>,
     ) -> Vec<Suggestion> {
+        self.suggest_of(keys, context, limit, exact_first, touches, &|_| true)
+    }
+
+    /// [suggest](Self::suggest) of the words [offered] takes alone, asked only for one that would be among them.
+    pub fn suggest_of(
+        &self,
+        keys: &[u16],
+        context: i64,
+        limit: usize,
+        exact_first: bool,
+        touches: Option<&[Option<Touch>]>,
+        offered: &dyn Fn(i32) -> bool,
+    ) -> Vec<Suggestion> {
         if limit == 0 || keys.is_empty() || keys.len() > MAX_KEYS {
             return Vec::new();
         }
         let tapped = touches.filter(|t| t.len() == keys.len());
-        let found = Search::new(self, keys, context, limit, tapped).run();
-        let mut found: Vec<Suggestion> = found.into_values().collect();
+        let mut found = Search::new(self, keys, context, limit, tapped, offered).run();
         if tapped.is_some() && self.legal_slip < 0.0 {
             found = self.legal(found);
         }
@@ -242,8 +256,8 @@ impl<'d, 'a, S: EnglishScorer> EnglishDecoder<'d, 'a, S> {
         } else {
             found.sort_by(best);
         }
-        found.truncate(limit);
-        found
+        // a completion was asked about as it was kept; whether the keys spell a word [legal] goes by one held back too
+        found.into_iter().filter(|s| s.completes || offered(s.word)).take(limit).collect()
     }
 
     fn legal(&self, found: Vec<Suggestion>) -> Vec<Suggestion> {
@@ -345,7 +359,7 @@ pub fn nine_key_tap(letters: NineKeyLetters, slip: SlipCost) -> impl Fn(&Touch, 
     }
 }
 
-fn is_nine_digit(c: u16) -> bool {
+pub(super) fn is_nine_digit(c: u16) -> bool {
     (b'2' as u16..=b'9' as u16).contains(&c)
 }
 
@@ -359,8 +373,12 @@ struct Search<'s, 'd, 'a, S> {
     n: usize,
     // rows of n + 1, a row per depth
     rows: Vec<f32>,
+    // what each letter meant costs for each key: the same few asked for thousands of words' letters
+    substitutions: Vec<f32>,
     path: Vec<u16>,
-    found: HashMap<i32, Suggestion>,
+    // each word once: it has one key, and the walk ends where it offers a run's words
+    found: Vec<Suggestion>,
+    offered: &'s dyn Fn(i32) -> bool,
     complete_limit: f32,
 }
 
@@ -371,6 +389,7 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         context: i64,
         limit: usize,
         touches: Option<&'s [Option<Touch>]>,
+        offered: &'s dyn Fn(i32) -> bool,
     ) -> Self {
         let n = keys.len();
         let depths = MAX_KEYS + n + 2;
@@ -383,13 +402,19 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
             touches,
             n,
             rows: vec![0.0; depths * (n + 1)],
+            substitutions: Vec::new(),
             path: vec![0; depths],
-            found: HashMap::new(),
+            found: Vec::new(),
+            offered,
             complete_limit: if n < costs.complete_from { 0.0 } else { costs.complete_limit },
         }
     }
 
-    fn run(mut self) -> HashMap<i32, Suggestion> {
+    fn run(mut self) -> Vec<Suggestion> {
+        self.substitutions = (0..LETTERS)
+            .flat_map(|i| (0..self.n).map(move |j| (i, j)))
+            .map(|(i, j)| self.cost(A + i as u16, j))
+            .collect();
         self.rows[0] = 0.0;
         for j in 1..=self.n {
             self.rows[j] = self.rows[j - 1] + self.decoder.costs.extra;
@@ -422,6 +447,19 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         if depth >= self.path.len() - 1 {
             return;
         }
+        // nearly every short prefix is within the slips of any keys, so their runs are not looked for anew at each
+        if let Some(runs) = data.first_runs(depth) {
+            for run in &runs[runs.partition_point(|r| r.end as usize <= pos)..] {
+                if pos >= to {
+                    break;
+                }
+                if self.step(depth, run.char) {
+                    self.visit(depth + 1, pos, run.end as usize);
+                }
+                pos = run.end as usize;
+            }
+            return;
+        }
         while pos < to {
             let c = data.key_char(pos, depth);
             let end = run_end(pos, to, c, |i| data.key_char(i, depth));
@@ -441,6 +479,11 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         row[n] <= self.complete_limit && self.at(depth - 1, n) > row[n] && row[n] <= least
     }
 
+    // of typing key [j] for [c]
+    fn cost(&self, c: u16, j: usize) -> f32 {
+        self.decoder.substitution(c, self.keys[j], self.touches.and_then(|t| t[j].as_ref()))
+    }
+
     fn step(&mut self, depth: usize, c: u16) -> bool {
         let costs = self.decoder.costs;
         let (n, w) = (self.n, self.n + 1);
@@ -453,8 +496,12 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         for j in 1..=n {
             let t = self.keys[j - 1];
             let extra = if j >= 2 && self.keys[j - 2] == t { costs.repeated } else { costs.extra };
-            let touch = self.touches.and_then(|t| t[j - 1].as_ref());
-            let mut v = self.rows[prev + j - 1] + self.decoder.substitution(c, t, touch);
+            let letter = c.wrapping_sub(A) as usize;
+            let substitution = match self.substitutions.get(letter * n + j - 1) {
+                Some(&cost) if letter < LETTERS => cost,
+                _ => self.cost(c, j - 1),
+            };
+            let mut v = self.rows[prev + j - 1] + substitution;
             v = java_min(v, java_min(self.rows[prev + j] + missed, self.rows[next + j - 1] + extra));
             if self.swapped(depth, j, c) {
                 v = java_min(v, self.at(depth - 1, j - 2) + costs.swapped);
@@ -483,17 +530,15 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
             }
             self.keep_if_among_best(&mut best, word, cost);
         }
-        for s in best {
-            self.found.insert(s.word, s);
-        }
+        self.found.append(&mut best);
     }
 
     fn keep_if_among_best(&self, best: &mut Vec<Suggestion>, word: i32, cost: f32) {
-        if self.found.get(&word).is_some_and(|old| old.cost <= cost) {
-            return;
-        }
         let lm = self.decoder.score.score(self.context, word);
         if best.len() == self.limit && !outranks(lm, word, &best[best.len() - 1]) {
+            return;
+        }
+        if !(self.offered)(word) {
             return;
         }
         let at = kotlin_insertion(best.len(), |i| if outranks(lm, word, &best[i]) { 1 } else { -1 });
@@ -504,11 +549,8 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
     }
 
     fn add(&mut self, word: i32, cost: f32, completes: bool) {
-        if self.found.get(&word).is_some_and(|old| old.cost <= cost) {
-            return;
-        }
         let lm = self.decoder.score.score(self.context, word);
-        self.found.insert(word, Suggestion { word, lm, cost, completes });
+        self.found.push(Suggestion { word, lm, cost, completes });
     }
 }
 
@@ -519,7 +561,13 @@ fn outranks(lm: f32, word: i32, s: &Suggestion) -> bool {
 /// `runEnd`: the end of the run in [from, to) whose keys have [c] at [key_char]; keys sorted and long enough.
 #[inline]
 pub(crate) fn run_end(from: usize, to: usize, c: u16, key_char: impl Fn(usize) -> u16) -> usize {
-    let (mut lo, mut hi) = (from, to);
+    // most runs are short in a long range: doubling steps first, as a halving of the whole reads keys far apart
+    let (mut lo, mut step) = (from, 1);
+    while lo + step < to && key_char(lo + step) <= c {
+        lo += step;
+        step *= 2;
+    }
+    let mut hi = (lo + step).min(to);
     while lo < hi {
         let mid = (lo + hi) >> 1;
         if key_char(mid) <= c {
@@ -529,4 +577,83 @@ pub(crate) fn run_end(from: usize, to: usize, c: u16, key_char: impl Fn(usize) -
         }
     }
     lo
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::NineKeyWords;
+    use super::*;
+
+    // [limit] of those [offered] takes, more asked for till they are enough
+    fn asking_for_more(
+        limit: usize,
+        offered: impl Fn(i32) -> bool,
+        find: impl Fn(usize) -> Vec<Suggestion>,
+    ) -> Vec<Suggestion> {
+        let mut asked = limit;
+        loop {
+            let found = find(asked);
+            let n = found.len();
+            let kept: Vec<Suggestion> = found.into_iter().filter(|s| offered(s.word)).take(limit).collect();
+            if kept.len() == limit || n < asked {
+                return kept;
+            }
+            asked *= 2;
+        }
+    }
+
+    #[test]
+    fn words_held_back_leave_the_places_a_search_for_more_gives() {
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/english/fixture.data");
+        let bytes = std::fs::read(file).expect("the fixture");
+        let data = EnglishData::open(&bytes, true).expect("it opens");
+        let plain = EnglishDecoder::plain(&data);
+        let slip = NineKeyWords::<&NgramModel>::SLIP;
+        let nine = NineKeyWords::new(&data, NineKeyLetters::standard(), slip, &data.model);
+        let mut seed = 5u32;
+        let mut below = |n: usize| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 16) as usize % n
+        };
+        let context = data.model.context(NO_WORD, NO_WORD);
+        // each key tapped at its edge, by the digits beside it
+        let tapped = |digit: u16| {
+            let at = f32::from(digit - u16::from(b'1'));
+            let beside = |c: char| {
+                format!(
+                    "|{c},{},{},1,1",
+                    (c as u8 - b'1') as f32 % 3.0 - at % 3.0,
+                    (at / 3.0).floor() - ((c as u8 - b'1') / 3) as f32
+                )
+            };
+            Touch::parse(&('2'..='9').map(beside).fold("0.45,0.4,40,40".to_string(), |t, k| t + &k))
+        };
+        let mut held_back = 0;
+        for _ in 0..800 {
+            let mut keys = data.key_at(below(data.keyed()));
+            keys.truncate(1 + below(6));
+            if below(3) == 0 {
+                let at = below(keys.len());
+                keys[at] = u16::from(b'a') + below(26) as u16;
+            }
+            let digits = below(2) == 0;
+            if digits {
+                keys = keys.iter().map(|&c| NineKeyLetters::standard().key(c)).collect();
+            }
+            let touches: Option<Vec<_>> =
+                (digits && below(3) > 0).then(|| keys.iter().map(|&k| is_nine_digit(k).then(|| tapped(k))?).collect());
+            let touches = touches.as_deref();
+            let decoder = |n: usize, offered: &dyn Fn(i32) -> bool| match digits {
+                true => nine.decoder.suggest_of(&keys, context, n, true, touches, offered),
+                false => plain.suggest_of(&keys, context, n, false, None, offered),
+            };
+            let (limit, held) = (1 + below(8), 2 + below(4) as i32);
+            // the commonest go most often, as those a user blocks
+            let offered = |w: i32| w % held != 0;
+            let once = decoder(limit, &offered);
+            assert_eq!(once, asking_for_more(limit, offered, |n| decoder(n, &|_| true)), "{keys:?} {limit}");
+            held_back += usize::from(once != decoder(limit, &|_| true));
+        }
+        assert!(held_back > 100, "{held_back} searches had one held back");
+    }
 }

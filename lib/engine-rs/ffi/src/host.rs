@@ -11,9 +11,11 @@ use crate::{EngineError, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
+use youmo_engine::learn::clock::wall_time;
 use youmo_engine::learn::control::{LearningOp, LearningResult};
+use youmo_engine::phrase::Now;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::settings::EngineSettings;
@@ -34,7 +36,7 @@ use youmo_host::panel::LayoutHint;
 use youmo_host::profile::Profile;
 use youmo_host::punctuation::{PunctuationConfig, PunctuationProfile};
 use youmo_host::quickphrase::{QuickPhraseHooks, QuickPhraseStrings};
-use youmo_host::quickphrase_book::{QuickPhraseBook, QuickPhraseEntry};
+use youmo_host::quickphrase_book::{Found, QuickPhraseBook, QuickPhraseEntry};
 use youmo_host::quickphrase_table::{PkgDataDir, QuickPhraseTable};
 use youmo_host::status_area::StatusEntry;
 use youmo_host::unicode_input::UnicodeStrings;
@@ -94,6 +96,14 @@ impl EngineHost for EngineDoor {
 
     fn offers(&mut self, im: &str, index: i32) -> Offers {
         or_panic(self.engine.call(None, |e, _| e.offers(im, index)))
+    }
+
+    fn templates(&mut self, im: &str, from: i32, count: i32) -> Vec<Option<String>> {
+        or_panic(self.engine.call(None, |e, _| e.templates(im, from, count)))
+    }
+
+    fn filled(&mut self, template: &str) -> Option<String> {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.filled(template)))
     }
 
     fn settings(&mut self, mut settings: EngineSettings) {
@@ -277,6 +287,8 @@ pub struct RsQuickPhraseFound {
     pub mine: bool,
     pub note: String,
     pub folder: String,
+    /// 使用变量: [content] is what it is filled in from.
+    pub variables: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -286,6 +298,8 @@ pub struct RsQuickPhraseEntry {
     pub content: String,
     pub note: String,
     pub folder: String,
+    /// 使用变量.
+    pub variables: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -349,6 +363,16 @@ pub struct RsCandidateEntry {
     pub text: Utf16,
     pub comment: Utf16,
     pub readings: Vec<Utf16>,
+    /// Of variables: what it says now; [text] still names it to a pick.
+    pub now: Option<RsCandidateNow>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
+pub struct RsCandidateNow {
+    pub text: Utf16,
+    /// The variables text it is filled in from, which tells when it may say another thing.
+    pub template: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -419,6 +443,7 @@ pub enum RsHostEvent {
     Paged {
         candidates: Vec<RsCandidateEntry>,
         cursor_index: i32,
+        lead_in: i64,
         has_prev: bool,
         has_next: bool,
         layout_hint: RsLayoutHint,
@@ -482,11 +507,12 @@ pub struct RsHostOut {
 }
 
 struct HostState {
+    engine: Arc<RustEngine>,
     core: HostCore<'static>,
     time: Rc<Cell<Time>>,
     answered: Rc<RefCell<Option<RsAnswered>>>,
     overlay: Rc<RefCell<Overlay>>,
-    now: Arc<AtomicI64>,
+    now: Arc<TimeSet>,
     background: bool,
 }
 
@@ -503,7 +529,27 @@ impl HostState {
 
     fn set(&self, t: Time) {
         self.time.set(t);
-        self.now.store(t.now, Ordering::SeqCst);
+        self.now.set(&t);
+    }
+}
+
+/// The time the platform last gave, for what asks it from inside the host.
+#[derive(Default)]
+struct TimeSet {
+    ms: AtomicI64,
+    offset: AtomicI32,
+}
+
+impl TimeSet {
+    fn set(&self, t: &Time) {
+        self.ms.store(t.now, Ordering::SeqCst);
+        self.offset.store(t.offset, Ordering::SeqCst);
+    }
+
+    fn calendar(&self) -> Now {
+        let local = self.ms.load(Ordering::SeqCst) + i64::from(self.offset.load(Ordering::SeqCst));
+        let [year, month, day, hour, minute, second] = wall_time(local);
+        Now::new(year, month, day, hour, minute, second)
     }
 }
 
@@ -535,12 +581,13 @@ fn pairs(list: Vec<(Text, Text)>) -> Vec<RsTextPair> {
 
 impl From<CandidateEntry> for RsCandidateEntry {
     fn from(c: CandidateEntry) -> Self {
-        let CandidateEntry { label, text, comment, readings } = c;
+        let CandidateEntry { label, text, comment, readings, now } = c;
         RsCandidateEntry {
             label: Utf16(label),
             text: Utf16(text),
             comment: Utf16(comment),
             readings: readings.into_iter().map(Utf16).collect(),
+            now: now.map(|n| RsCandidateNow { text: Utf16(n.text), template: n.template }),
         }
     }
 }
@@ -554,15 +601,15 @@ impl From<StatusEntry> for RsStatusEntry {
 
 impl From<QuickPhraseEntry> for RsQuickPhraseEntry {
     fn from(e: QuickPhraseEntry) -> Self {
-        let QuickPhraseEntry { key, content, note, folder } = e;
-        RsQuickPhraseEntry { key, content, note, folder }
+        let QuickPhraseEntry { key, content, note, folder, variables } = e;
+        RsQuickPhraseEntry { key, content, note, folder, variables }
     }
 }
 
 impl From<RsQuickPhraseEntry> for QuickPhraseEntry {
     fn from(e: RsQuickPhraseEntry) -> Self {
-        let RsQuickPhraseEntry { key, content, note, folder } = e;
-        QuickPhraseEntry { key, content, note, folder }
+        let RsQuickPhraseEntry { key, content, note, folder, variables } = e;
+        QuickPhraseEntry { key, content, note, folder, variables }
     }
 }
 
@@ -606,17 +653,20 @@ impl From<HostEvent> for RsHostEvent {
             HostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
                 RsHostEvent::Candidates { total, candidates: entries(candidates), predicting, lead, lead_in }
             }
-            HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint } => RsHostEvent::Paged {
-                candidates: entries(candidates),
-                cursor_index,
-                has_prev,
-                has_next,
-                layout_hint: match layout_hint {
-                    LayoutHint::NotSet => RsLayoutHint::NotSet,
-                    LayoutHint::Vertical => RsLayoutHint::Vertical,
-                    LayoutHint::Horizontal => RsLayoutHint::Horizontal,
-                },
-            },
+            HostEvent::Paged { candidates, cursor_index, lead_in, has_prev, has_next, layout_hint } => {
+                RsHostEvent::Paged {
+                    candidates: entries(candidates),
+                    cursor_index,
+                    lead_in,
+                    has_prev,
+                    has_next,
+                    layout_hint: match layout_hint {
+                        LayoutHint::NotSet => RsLayoutHint::NotSet,
+                        LayoutHint::Vertical => RsLayoutHint::Vertical,
+                        LayoutHint::Horizontal => RsLayoutHint::Horizontal,
+                    },
+                }
+            }
             HostEvent::Key { sym, states, unicode, up, timestamp } => {
                 RsHostEvent::Key { sym, states, unicode, up, timestamp }
             }
@@ -714,7 +764,7 @@ fn files(f: RsModuleFiles, background: bool) -> ModuleFiles {
     }
 }
 
-fn inputs(m: RsModuleInputs, engine: &Arc<RustEngine>, now: &Arc<AtomicI64>) -> ModuleInputs {
+fn inputs(m: RsModuleInputs, engine: &Arc<RustEngine>, now: &Arc<TimeSet>) -> ModuleInputs {
     let f = files(m.files, m.background);
     let mut inputs = ModuleInputs::new(f.punctuation_profile);
     inputs.punctuation_config = f.punctuation_config;
@@ -732,9 +782,12 @@ fn inputs(m: RsModuleInputs, engine: &Arc<RustEngine>, now: &Arc<AtomicI64>) -> 
     inputs.withheld_of = Some(Box::new(move |ts| {
         e.withheld_of(ts.iter().cloned().map(Utf16).collect()).unwrap_or_else(|_| vec![true; ts.len()])
     }));
-    let now = now.clone();
-    inputs.quick_phrase_hooks =
-        QuickPhraseHooks { now: Box::new(move || now.load(Ordering::SeqCst)), ..Default::default() };
+    let (ms, local) = (now.clone(), now.clone());
+    inputs.quick_phrase_hooks = QuickPhraseHooks {
+        now: Box::new(move || ms.ms.load(Ordering::SeqCst)),
+        calendar: Box::new(move || local.calendar()),
+        ..Default::default()
+    };
     // asked once (UnicodeInput keeps what it made), as the converter is
     inputs.char_select_data = Box::new(move || asked(&data, |d| d.char_select_data()));
     let background = m.background;
@@ -772,16 +825,18 @@ pub fn open_host(
     host.show_input_method_information = setup.show_input_method_information;
     host.auto_level = crate::convert::model_level(&setup.auto_level);
     let cell = Rc::new(Cell::new(time));
-    let now = Arc::new(AtomicI64::new(time.now));
+    let now = Arc::new(TimeSet::default());
+    now.set(&time);
     let background = modules.as_ref().is_some_and(|m| m.background);
     let modules = modules.map(|m| ChineseModules::new(inputs(m, &engine, &now), &strings));
     host.strings = strings;
     let answered = Rc::new(RefCell::new(None));
     let overlay = Rc::new(RefCell::new(Overlay::new()));
-    let door = EngineDoor { engine, time: cell.clone(), answered: answered.clone(), overlay: overlay.clone() };
+    let door =
+        EngineDoor { engine: engine.clone(), time: cell.clone(), answered: answered.clone(), overlay: overlay.clone() };
     let mut core = HostCore::new(Box::new(door), host, modules);
     let events = core.take_events().into_iter().map(Into::into).collect();
-    let state = HostState { core, time: cell, answered, overlay, now, background };
+    let state = HostState { engine, core, time: cell, answered, overlay, now, background };
     let host = RustHost { inner: ThreadBound::new(RefCell::new(Some(state))) };
     Ok(RsHostMade { host: Arc::new(host), events })
 }
@@ -807,7 +862,12 @@ impl RustHost {
     }
 
     pub fn focus(&self, time: Time, focus: bool) -> Result<RsHostOut, EngineError> {
-        self.act(time, |c| c.focus(focus))
+        let out = self.act(time, |c| c.focus(focus));
+        // hidden, or another field come to
+        if !focus && let Ok(s) = self.state() {
+            s.engine.put_away(&time);
+        }
+        out
     }
 
     pub fn focus_out_in(&self, time: Time) -> Result<RsHostOut, EngineError> {
@@ -846,6 +906,7 @@ impl RustHost {
         self.act(time, |c| c.trigger_quick_phrase())
     }
 
+    /// For engine-binding's host scripts alone: the app never asks it.
     pub fn refresh_quick_phrase(&self, time: Time) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.refresh_quick_phrase())
     }
@@ -870,7 +931,7 @@ impl RustHost {
     /// [options] the engine options' file text; [stand_in]: not the user's, which are not read (yet) or did not read.
     pub fn configure(&self, time: Time, options: String, stand_in: bool) -> Result<RsHostOut, EngineError> {
         let mut o = EngineOptions::new();
-        o.load(&options, false);
+        o.load(&options);
         o.stand_in = stand_in;
         self.act(time, |c| c.configure(&o))
     }
@@ -897,6 +958,10 @@ impl RustHost {
 
     pub fn reset(&self, time: Time, drop: bool) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.reset(drop))
+    }
+
+    pub fn cursor_left(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.cursor_left())
     }
 
     pub fn commit_code(&self, time: Time) -> Result<RsHostOut, EngineError> {
@@ -1007,8 +1072,9 @@ impl RustHost {
     /// Quick input's entry at [index] of its open list; none for ＋添加 or none shown.
     pub fn quick_phrase_at(&self, index: i32) -> Result<Option<RsQuickPhraseFound>, EngineError> {
         self.ask(|c| {
-            let f = c.quick_phrase_at(usize::try_from(index).ok()?)?;
-            Some(RsQuickPhraseFound { key: f.key, content: f.content, mine: f.mine, note: f.note, folder: f.folder })
+            let Found { key, content, mine, note, folder, variables, .. } =
+                c.quick_phrase_at(usize::try_from(index).ok()?)?;
+            Some(RsQuickPhraseFound { key, content, mine, note, folder, variables })
         })
     }
 
@@ -1030,6 +1096,16 @@ impl RustHost {
         self.ask_at(time, |c| entries(c.candidates(offset, limit)))
     }
 
+    /// What candidate [index] says now, of variables; none for another.
+    pub fn candidate_now(&self, time: Time, index: i32) -> Result<Option<Utf16>, EngineError> {
+        self.ask_at(time, |c| c.candidate_now(index).map(Utf16))
+    }
+
+    /// As [Self::candidate_now], [index] as [Self::candidates] counts whatever is paged.
+    pub fn candidate_of_all_now(&self, time: Time, index: i32) -> Result<Option<Utf16>, EngineError> {
+        self.ask_at(time, |c| c.candidate_of_all_now(index).map(Utf16))
+    }
+
     /// The actions on candidate [index]: id and text.
     pub fn candidate_actions(&self, time: Time, index: i32) -> Result<Vec<RsCandidateAction>, EngineError> {
         self.ask_at(time, |c| {
@@ -1047,6 +1123,10 @@ impl RustHost {
 
     pub fn start_punctuation_keys(&self) -> Result<Vec<RsTextPair>, EngineError> {
         self.ask(|c| pairs(c.start_punctuation_keys()))
+    }
+
+    pub fn chinese_punctuation_keys(&self) -> Result<Vec<RsTextPair>, EngineError> {
+        self.ask(|c| pairs(c.chinese_punctuation_keys()))
     }
 
     pub fn current_input_method(&self) -> Result<String, EngineError> {

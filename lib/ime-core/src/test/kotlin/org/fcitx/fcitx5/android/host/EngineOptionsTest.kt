@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.host
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
@@ -37,7 +36,7 @@ class EngineOptionsTest {
         assertFalse(settings.typos)
         assertTrue(settings.spacePicksPrediction)
         assertFalse(settingsOf("").spacePicksPrediction)
-        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, topOnNext = true), settings.tables["Wubi"])
+        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, topOnNext = true, sentence = false), settings.tables["Wubi"])
         // every table's settings are pushed, defaults too, and 笔画's
         assertEquals(InputMethodCatalog.TABLES.values.map { it.group }.toSet() + EngineSettings.STROKE_GROUP, settings.tables.keys)
         assertEquals(TableSettings(orderByUse = true), settings.tables[EngineSettings.STROKE_GROUP])
@@ -46,6 +45,15 @@ class EngineOptionsTest {
         assertNull(settings.tables["Erbi"]?.keyLabels)
         assertEquals(true, settingsOf("[Wubi]\nOrderPolicy=Fast\n").tables["Wubi"]?.orderByUse)
         assertEquals(false, settingsOf("[Wubi]\nOrderPolicy=Sometimes\n").tables["Wubi"]?.orderByUse)
+    }
+
+    @Test
+    fun `each correction is read by its own key`() {
+        fun corrections(s: EngineSettings) = listOf(s.typos, s.keyTwice, s.keyMissed, s.keysSwapped)
+        assertEquals(listOf(true, false, false, false), corrections(settingsOf("")))
+        listOf("KEY_TWICE", "KEY_MISSED", "KEYS_SWAPPED").forEachIndexed { i, key ->
+            assertEquals(key, listOf(false, i == 0, i == 1, i == 2), corrections(settingsOf("[Fuzzy]\nNG_GN=False\n$key=True\n")))
+        }
     }
 
     @Test
@@ -66,7 +74,7 @@ class EngineOptionsTest {
         // 双拼's the app's default, 小鹤, not the engine's own (SchemeMigration)
         assertEquals(EngineSettings().copy(tables = defaults.tables, shuangpin = EngineSettings.XIAOHE), defaults)
         assertEquals(defaults, settingsOf("ShuangpinProfile=Custom\nPageSize=99\nPrediction=1\n=x\n[Fuzzy]\nL_N=yes\n"))
-        assertEquals(ShuangpinScheme.MICROSOFT, settingsOf("ShuangpinProfile=MS\n").scheme)
+        assertEquals(EngineSettings.MS, settingsOf("ShuangpinProfile=MS\n").shuangpin)
         for (level in ModelLevel.entries) assertEquals(defaults.copy(modelLevel = level), settingsOf("ModelLevel=${level.key}\n"))
         assertEquals(ModelChoice.AUTO.key, EngineOptions().apply { load("ModelLevel=Max\n") }[EngineSettings.MODEL_LEVEL])
         // the switch before the levels is not carried over: no one used it but us
@@ -203,6 +211,16 @@ class EngineOptionsTest {
         assertEquals(EngineSettings.STROKE_PER_CHAR, EngineOptions().apply { load("ToneMode=Tail\n") }.toSettings(ModelLevel.HIGH).toneMode)
         assertEquals(EngineSettings.STROKE_ANY, EngineOptions().apply { load("ToneMode=Any\n") }.toSettings(ModelLevel.HIGH).toneMode)
         assertEquals(EngineSettings.STROKE_ANY, EngineOptions().apply { load("AuxCodeMode=Any\n") }.toSettings(ModelLevel.HIGH).auxMode)
+    }
+
+    // a file of before 0.8.1 has neither line: 形 as it was, the last keys pinyin alone
+    @Test
+    fun theTwoWaysIntoTheAuxCodeAreSwitchedApart() {
+        fun ways(text: String) = EngineOptions().apply { load(text) }.toSettings(ModelLevel.HIGH).run { auxButton to auxDirect }
+        assertEquals(true to false, ways("AuxCode=Ziranma\n"))
+        assertEquals(true to true, ways("AuxCodeDirect=True\n"))
+        assertEquals(false to true, ways("AuxCodeButton=False\nAuxCodeDirect=True\n"))
+        assertEquals(false to false, ways("AuxCodeButton=False\nAuxCodeDirect=Maybe\n"))
     }
 
     // 首页至少几个单字: 2 till set (a 0.6.0 file has no line), 0 to 5 as stored, anything else 2

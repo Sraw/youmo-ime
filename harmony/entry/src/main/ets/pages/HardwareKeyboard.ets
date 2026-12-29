@@ -24,6 +24,7 @@ interface ChoiceRow {
 @Entry
 @ComponentV2
 struct HardwareKeyboard {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
 
@@ -55,8 +56,8 @@ struct HardwareKeyboard {
 
   build() {
     Column() {
-      PageBar({ title: '实体键盘' })
-      Scroll() {
+      PageBar({ title: '实体键盘', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column() {
           if (!this.s.appOk) {
             Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)

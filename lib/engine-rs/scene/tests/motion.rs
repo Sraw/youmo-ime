@@ -1,4 +1,4 @@
-//! Kotlin MotionTest: `transition`, `press-scale`, `press-sink`, `effect`, `appear` read, cascaded and put in the
+//! `transition`, `press-scale`, `press-sink`, `effect`, `appear` read, cascaded and put in the
 //! scene as a key's Motion or a popup's.
 mod common;
 use common::*;
@@ -27,7 +27,6 @@ fn rewritten(t: &Theme) -> Theme {
     ok(theme_plain(&writer::write(t).unwrap()))
 }
 
-/// Kotlin `assertSameTheme`.
 fn assert_same_theme(e: &Theme, a: &Theme) {
     assert_eq!(
         (&e.name, e.dark, &e.version, e.variants, &e.colors, &e.base_colors, &e.dark_colors),

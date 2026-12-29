@@ -49,6 +49,7 @@ class PopupFollowsTheKeysTest {
         scope += context.wrapToUniqueComponent()
         scope += theme.wrapToUniqueComponent()
         scope += PunctuationComponent()
+        scope += viewOfVariables().wrapToUniqueComponent()
         scope += popup
     }
 

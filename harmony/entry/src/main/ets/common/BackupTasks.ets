@@ -4,6 +4,7 @@ import {
   BackupCaps, BackupLocal, BackupOwn, BackupPending, BackupPreview, BackupRoots, Backups, BackupStep, BackupSummary, BackupUndoInfo, Engine
 } from 'libyoumo_ohos.so';
 import { learningCopy, LearningEngine, onLearning } from './LearningEngine';
+import { ran } from './Turns';
 
 export interface Exported {
   summary: BackupSummary;
@@ -24,6 +25,17 @@ function revertTask(engine: LearningEngine): boolean {
     e.revertWords();
     return true;
   }) ?? false;
+}
+
+@Concurrent
+function mergeTask(engine: LearningEngine): number {
+  return onLearning<number>(engine, (e: Engine) => {
+    try {
+      return e.trimRestored(engine.dir);
+    } catch (e) {
+      return -1;
+    }
+  }) ?? 0;
 }
 
 @Concurrent
@@ -103,15 +115,6 @@ function tellTask(roots: BackupRoots, launch: string, what: string, name: string
   }
 }
 
-// a task's error comes back with its class before the message
-async function ran(task: Promise<Object>): Promise<Object> {
-  try {
-    return await task;
-  } catch (e) {
-    throw new Error((e as Error).message.replace(/^(\w*Error: )+/, ''));
-  }
-}
-
 export class BackupTasks {
   readonly roots: BackupRoots;
   private readonly launch: string;
@@ -127,6 +130,12 @@ export class BackupTasks {
 
   static async revert(engine: LearningEngine): Promise<boolean> {
     return await ran(taskpool.execute(revertTask, engine)) as boolean;
+  }
+
+  // undefined: the disk refused
+  static async merge(engine: LearningEngine): Promise<number | undefined> {
+    const dropped = await ran(taskpool.execute(mergeTask, engine)) as number;
+    return dropped < 0 ? undefined : dropped;
   }
 
   async inspect(file: string, caps: BackupCaps, owner: string): Promise<BackupPreview> {

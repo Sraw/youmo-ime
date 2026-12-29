@@ -6,7 +6,7 @@ use super::kernel::{MatrixKernel, Scalar, exp_f};
 use super::matrix::Matrix;
 use super::safetensors::Safetensors;
 use crate::data::{DataError, Result, ensure};
-use crate::text::{Text, u16s};
+use crate::text::Text;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
@@ -96,9 +96,9 @@ pub struct SentenceModel<'a> {
     blocks: Vec<Block<'a>>,
     ln_f: Norm,
     kernel: &'static dyn MatrixKernel,
-    pub license: Text,
+    pub license: String,
     /// Whose text the weights were trained on: travels with them.
-    pub attribution: Text,
+    pub attribution: String,
     // each one-unit token by its unit, sorted
     index: Vec<(u16, u32)>,
     bos: OnceLock<Arc<Node>>,
@@ -402,9 +402,9 @@ impl<'a> SentenceModel<'a> {
     /// same bits as [`Scalar`].
     pub fn load_with(bytes: &'a [u8], unpack: bool, kernel: &'static dyn MatrixKernel) -> Result<SentenceModel<'a>> {
         let file = Safetensors::new(bytes)?;
-        let meta = |k: &str| file.metadata.get(&u16s(k));
+        let meta = |k: &str| file.metadata.get(k).map(String::as_str);
         ensure!(
-            meta("format") == Some(&u16s("chinese-ime-lm")) && meta("version") == Some(&u16s("1")),
+            meta("format") == Some("chinese-ime-lm") && meta("version") == Some("1"),
             "not a chinese-ime-lm v1 model"
         );
         let config = config(meta("config").ok_or_else(|| DataError("no config".into()))?)?;
@@ -454,8 +454,8 @@ impl<'a> SentenceModel<'a> {
             blocks,
             ln_f,
             kernel,
-            license: meta("license").cloned().unwrap_or_default(),
-            attribution: meta("attribution").cloned().unwrap_or_default(),
+            license: meta("license").unwrap_or_default().into(),
+            attribution: meta("attribution").unwrap_or_default().into(),
             index,
             bos: OnceLock::new(),
         })
@@ -463,11 +463,11 @@ impl<'a> SentenceModel<'a> {
 }
 
 /// `SentenceModel.config`.
-fn config(text: &[u16]) -> Result<Config> {
+fn config(text: &str) -> Result<Config> {
     let json = json::parse(text).map_err(DataError)?;
     let Some(json) = json.as_object() else { return Err(DataError("bad config".into())) };
     let dim = |key: &str| -> Result<usize> {
-        let Some(v) = json.get(&u16s(key)).and_then(Value::as_number) else {
+        let Some(v) = json.get(key).and_then(Value::as_number) else {
             return Err(DataError(format!("no config {key}")));
         };
         ensure!((1.0..=MAX_DIM).contains(&v) && v == v.floor(), "bad config {key}");

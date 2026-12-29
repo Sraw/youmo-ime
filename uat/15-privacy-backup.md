@@ -56,7 +56,7 @@
 
 ### PR-110 [P0] 密码框里换成中文后，语音、手写、滑行照样不能用
 - **前提**：B0-语音；**在键上划** 选滑行输入。
-- **操作**：点「密码」框，点地球键换成拼音；看工具栏（截图）；按住空格几秒，按着时看屏幕，再松手；从 m 不抬手依次划过 i、n、g、t、i、a，到 n 抬手（mingtian）；看候选栏和框里。再把 **在键上划** 选成笔画筛选，同样换成拼音，点 n i，从 v 键往左下划一撇。
+- **操作**：点「密码」框，点地球键换成拼音；看工具栏（截图）；按住空格几秒，按着时看屏幕，再松手；从 m 不抬手依次划过 i、n、g、t、i、a，到 n 抬手（mingtian）；看候选栏和框里。再把 **在键上划** 选成笔画/声调筛选，同样换成拼音，点 n i，从 v 键往左下划一撇。
 - **预期**：工具栏上没有能用的麦克风，手写按钮灰着；按着空格时不出现「准备中…」「加载中…」「正在听…」，也不要录音权限；划的时候没有轨迹，不出「明天」，框里不多字（首尾两个键在同一行：从一个键划到上面一行抬手，是这个键的上滑，会打出它的角标）；划一撇也没有轨迹、不筛选，候选还是 ni 的。
 - **JVM**：`VoiceKeyboardUatTest.aPasswordFieldHasNoVoice`（拼音状态下没有语音）；`HandwritingUatTest.aPasswordIsTypedOnAndHandwritingComesBackAfter`（HW-16，拼音和英文下手写都灰着）；`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（拼音下密码框里划不出笔画）；滑行的 `KeyboardFieldsUatTest.noGlideInAPasswordInChinese`（换成拼音后滑行不问引擎，普通框里问）。
 
@@ -71,6 +71,7 @@
 - **操作**：点「密码」框，看键盘上方（截图）；点工具栏上的 **数字行**（截图）；点那一排里的 1、2、3；在数字行上往右划一段；点最左边的菜单键；再点一次菜单键；再点一次菜单键（收起→展开→再收起）；在 ⌄ 上往左划一段；点「普通文本」框，看工具栏，再展开工具栏看；工具栏展开着再点「密码」框，点菜单键收起，回「普通文本」框看。
 - **预期**：键盘上方是展开的工具栏，菜单键后面第一个是 **数字行**（1 2 3 4 的图标，读屏念「数字行」），后面是自己选的工具栏按钮和 **⋯**，右边的按钮照常（密码框里没有麦克风、手写灰着）；两边的按钮放满、没有工具栏可展开时，**数字行** 在栏上空着的那一格（语音的），点了也出数字键；一格不空时它是 **⋯** 面板的第一个。点 **数字行** 后键盘上方换成 1–0 一排数字键；点 1、2、3 后框里多了 3 个圆点（内容是 123）；往右划后回到展开的工具栏。点菜单键工具栏收起，接着打字、退格都不自己展开（再点才展开；收起键盘再点进这个框，又回到展开）；在 ⌄ 上往左右划也出数字行（和以前一样）。「普通文本」框里工具栏是收着的（前提里它收着，在密码框里收起→展开→再收起不会让下个框展开），展开后工具栏上没有 **数字行**；在「普通文本」里自己展开过的工具栏，到密码框里收起后回来仍是展开的（收的只是密码框那一次）。密码框里换成数字键盘（自带数字的键盘）时没有 **数字行**，工具栏照普通框的样子（收着，展开过就展开）。
 - **JVM**：`ToolbarSituationsUatTest.aPasswordsBarIsTheToolbarItsDigitsRowAButton`（密码框切到英文后栏上是展开的工具栏、第一个是数字行；点了是 1–0 一排，点 1 2 3 发 1 2 3 的键；划走回工具栏；⌄ 侧划出数字行；菜单键收起后不自己展开；普通框没有数字行）、`ToolbarSituationsUatTest.aFullBarHasAPasswordsDigitsInAFreeSlotOrInThePanel`、`ToolbarSituationsUatTest.foldingAPasswordsToolbarLeavesTheUsersOwnOpen`（普通框里展开的工具栏，密码框里收起后回来仍展开；没展开过的，密码框里收起→展开→再收起后下个框仍收着）；设备上手工跑（还没写成脚本）。
+- **iOS**：密码藏着时是系统键盘；App 里点「显示密码」后是幽默，App 说了是密码框的才有 **数字行**，上面的别的都一样（框里看得见数字）。BarUatHarnessTests 的 testAPasswordsNumberRow、testAPasswordShownByItsEyeHasTheNumberRow、testTheNumberRowOverTheNineKeys，`PanelsUITests.testAPasswordShownByItsEye`。
 
 ### PR-07 [P1] 不要个性化学习的输入框里不学习
 <!-- learning: U-87 U-90 -->
@@ -89,6 +90,7 @@
 - **前提**：B0，**剪贴板与表情 → 隐藏敏感信息** 开着（默认）；设备是 Android 13 或更新。把一段标为敏感（`ClipDescription.EXTRA_IS_SENSITIVE`）的文字「mima1234」放上剪贴板，就像密码管理器复制密码：模拟器上用调试包的测试宿主 `TypingHostActivity` 带 `--es sensitiveClip mima1234`（见 README"测试宿主"），真机上也可以用 Bitwarden、Google 密码管理工具复制一个密码。
 - **操作**：回测试页点「普通文本」框，看剪贴板提示；打开剪贴板面板。
 - **预期**：提示和面板里那一条都显示成圆点（•），哪里都没有明文「mima1234」。
+- **iOS**：harness 的 `PanelsHarnessTests.testClipboardPrivate`、`ClipOfferHarnessTests.testTheOfferSaysWhatTheCopyLooksLike`（栏上也是圆点）。真机上用密码管理器复制一个密码再看一遍。
 - **JVM**：`ImeSwitchUatTest.aSensitiveClipIsShownAsDots`（标为敏感的剪贴板内容在栏上和面板里都是圆点，没有明文；图）；设备上不跑。
 
 ## 备份与恢复
@@ -141,14 +143,15 @@
 - **预期**：「汪小明」「澜境花园」排第一；s h i 的第一个是固定的那个词；t a 的第一个不是往后排的那个；n i h a o 的候选里没有屏蔽的词（升级后第一个键由 Rust 引擎直接读 0.7.1 留下的文件，两个引擎的格式一样）。开发者页那一行是「引擎出错（panic）0 次」，没有「引擎没能加载」。这一条在发版时用正式版跑。
 
 ### PR-76 [P1] 恢复的备份里学习记录读不出来：另放一边、提示一次，键盘照常
-- **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76，正式包上阻塞）。
+- **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76）。
 - **操作**：先照 PY-34 在手机上学「汪小明」；从这份备份恢复；应用重启后打字，打 w a n g x i a o m i n g；再重启一次。
 - **预期**：应用重启后键盘第一次弹出时，键盘上方提示一次（约 2 秒）「恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。」，日志里记一次「a restored backup's learning does not read: set aside」；那份另放到 `files/engine/learn.restore.unreadable/`，不再每次启动都试，再重启不再提示；手机上原来学到的、加的词照常（「汪小明」仍排第一），键盘照常打字，Rust 引擎不因此 panic；它后面另一份读得出的照样并进来。**清空学到的** 勾上全部清空后，另放的那份也没了（只在 JVM 上断言）。
 - **JVM**：Rust `a_clear_of_everything_takes_a_restored_backup_that_did_not_read_too`（全部清空连它一起删，没删成就说没清掉）、Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：读不出来的存档用 `run-as` 放进去，正式包不让。
 
 ### PR-42 [P1] 设置读不出或没搬好时提示，不覆盖、不备份
 - **前提**：B0-设置，已有自定义短语 `dz` →「北京市海淀区」（同 WD-18）；设置文件读不出来，或这次启动没能把设置、数据目录放到位（手工触发不了，只在 JVM 上做）。
-- **操作**：打开键盘打字；改一项输入设置；键盘上打 `dz`，长按「北京市海淀区」以外的一个候选选 **以自定义词组的方式置顶**、再长按「北京市海淀区」选 **从自定义词组中删除**，再打 `dz`；**外观 → 主题** 里建一个带背景图的自定义主题并保存；**备份与恢复** 里点 **备份全部**、**从备份恢复**。
+- **操作**：打开键盘打字；改一项输入设置；键盘上打 `dz`，长按「北京市海淀区」以外的一个候选选 **以自定义短语的方式置顶**、再长按「北京市海淀区」选 **从自定义短语中删除**，再打 `dz`；**外观 → 主题** 里建一个带背景图的自定义主题并保存；**备份与恢复** 里点 **备份全部**、**从备份恢复**。
 - **预期**：设置读不出来时提示"部分输入设置读取失败……"，读不出来的那份原样保留、不被默认值覆盖；设置没放到位时提示"输入设置暂时无法就位……"，这次打字可能用的是默认设置，改动在重启手机前不保存；数据没放到位时提示"你添加的内容和设置这次无法就位，暂时不能修改、备份或恢复……"，编辑器和备份、恢复都拒绝操作；`dz` 的置顶、删除都不生效（再打 `dz` 候选和之前一样）；主题页保存时提示这句，主题列表里没有多出主题。
 - **JVM**：`KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndTheUserIsTold`、`KotlinHostTest.filesNotSettledAreReadButNotWrittenAndTheUserIsTold`（提示和不写）、`UserDataManagerTest.aBackupAndARestoreAreRefusedWhileNotSettled`（备份、恢复被拒）、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost`、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled`、`ThemeFilesManagerTest.themesNotSettledAreNotWritten`（主题不写）；各页面上的提示文字不在内；设备上不跑。
 
@@ -405,7 +408,6 @@
 - **JVM**：`ThemeLayoutsToListTest.aBackupOf060sPacksIsListedAtTheStartAfterItsRestoreItsChoicesSwitched`（0.6.0 的记下要换、0.6.1 的转过的不记、没转过的只放进列表、测试版的（有布局没有 `#l7`）要换、0.6.1 没有布局的只放进列表、两次恢复之间没启动时有一次要换就换、下次启动放进列表并换上、只动备份带来的主题）、`ThemeLayoutsToListTest.aRestoreOf061sPacksListsThemAndChoosesNone`、`onePackImportedUntickedIsRecordedNotListed`（没勾一起导入的记下、不放进列表）、`aRestoreAsTheStartListsDropsItsSwitchOnlyPastItsChecks`（升级后第一次启动还在后台转换时恢复：等转换做完；过了检查的不再换，恢复记下的留给下次启动；被拒的照样换上、提示照样出）、`aRestoreWaitsForASwitchBegunBeforeIt`（换已经开始时来的恢复等它换完，备份的设置盖过换的）；要 0.6.0 的备份，设备上不跑。
 
 ### PR-69 [P1] 收藏进备份，敏感的收藏不进
-<!-- dev/design/063-clipboard-favorites -->
 - **前提**：B0，复制「公园」并收藏；按 PR-08 的前提放上标为敏感的「mima1234」并收藏。
 - **操作**：**备份与恢复 → 备份全部**；重置应用（README「重置」）；从这个文件恢复；打开剪贴板面板点 **收藏** 标签。
 - **预期**：收藏页只有「公园」（敏感的不进备份）。
@@ -414,7 +416,7 @@
 ### PR-70 [P1] 恢复时收藏和手机上的合并
 - **前提**：B0，复制「公园」并收藏，放上标为敏感的「mima1234」并收藏；**备份全部**；再复制「散步」并收藏。
 - **操作**：**不重置**，从这份备份恢复，看确认框；恢复后看收藏页和最近页；再恢复一次。再拿一份 0.6.2 的备份（置顶了「钉」）恢复。
-- **预期**：确认框写着「学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页不变；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
+- **预期**：确认框写着「输入法列表、学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页不变；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
 - **JVM**：`BackupFavoritesTest.aRestoreReplaces最近AndMergesTheFavouritesThePhonesSensitiveOnesKept`、`BackupFavoritesTest.aDirectoryWhereTheFavouritesAreKeptIsMovedOutOfTheWay`、`BackupFavoritesTest.aLibraryUnopenableForNowFailsTheRestoreBeforeAnythingIsReplaced`（手机上的库一时打不开：恢复失败，什么都不改）、`BackupFavoritesTest.aCorruptLibraryIsRestoredOver`（库文件坏了：照样恢复）、`BackupFavoritesTest.anOlderBackupsPinIsAFavouriteBesideThePhones`（按 0.6.2 的表写入置顶的一行当夹具）、`BackupFavoritesTest.aRestoreNotYetOpenedKeepsItsPhonesFavouritesThroughTheNext`、`BackupFavoritesTest.theFavouritesKeptAtARestoreNeverGoInABackupNorComeFromOne`、`ClipboardFavoritesTest.theFavouritesKeptAtARestoreAreMergedAtTheNextOpen`、`ClipboardFavoritesTest.aKeptFileNeverReadableIsDroppedNotTriedAtEveryStart`；设备上手动，发版时跑。
 
 ### PR-77 [P0] 备份全部再在同一台恢复：都和备份时一样，剪贴板最近不动
@@ -482,6 +484,34 @@
 - **预期**：同 PR-99；另外 A 的收藏这时收不进来（键盘一直占着剪贴板）时，恢复 B 提示没做成，什么都不变。
 - **JVM**：没有：门在 hypium 外；收藏的并入同 PR-99 由 youmo-kept 查；设备上手工。
 
+### PR-143 [P1] iOS、鸿蒙：恢复安卓的备份后，说清哪些命令这台手机用不了，都留着
+- **前提**：iPhone 或鸿蒙；安卓上做的备份：滑动里有 **选中至文首**、**选中至文尾**、**滑选**，滑动列里有 **撤销**，两指上滑是 **悬浮键盘**，点宠物是 **全选**（`uat/fixtures/backups/android-commands.youmobackup`）。
+- **操作**：**从备份恢复** 它，看恢复完的提示；字体调到最大再恢复一次；开着旁白（屏幕朗读）再看一次。在这台手机上 **备份全部**，拿回安卓恢复，看这些命令。另外在这台手机上恢复一份它自己的、没动过这些设置的备份。
+- **预期**：iPhone 上弹窗写「已恢复，键盘下次打开时生效」和「有 7 个命令这台手机用不了：全选、撤销、选中至文首、……。都留着，换回原来的手机照常。」（鸿蒙上写「换回安卓照常」），每个只说一次，名字和设置里的一样；鸿蒙上只有「撤销」（不是短提示，要点 **确定**）。只说自己改过的：安卓出厂就有的（A 键上的全选、栏上的撤销、重做、手写、麦克风）不说；选用的自己的布局里，键上的命令也算；什么都没改过的备份还是原来那句。备份来自鸿蒙、鸿蒙上都能用的，写「换回鸿蒙照常」。恢复没做完、同一次打开 App 里 **接着做上次恢复** 做完的，也说；App 重开以后才做完的不说。最大字体下能滑着看全，按钮点得到；读屏整句念。拿回安卓后每个命令都在原来的位置。安卓什么都做得到，不出。
+- **Rust**：youmo-backup `a_backup_nobody_set_anything_in_says_nothing`、`each_list_the_user_set_is_looked_into`、`the_keys_of_a_layout_chosen_are_looked_into`、`it_works_on_the_phone_it_is_from_or_on_android`；来回一趟都还在、在那边改了别的也在：ffi-ohos `androids_commands_come_back_from_the_phones_that_do_not_do_them`（两个平台各一遍）。
+- **iOS**：`BackupTests/testWhatThisKeyboardDoesNotDoIsSaidAndKept`、`BackupUITests` 的 `testRestoredFromAndroid`（两种字体各一张图）。
+- **鸿蒙**：设备脚本 PR-143；`Backup.test.ets` 的 `names what a restore brought that this keyboard does not do`。
+
+### PR-145 [P1] 鸿蒙：学习备份的恢复、退回还没做时，不备份也不恢复
+- **前提**：鸿蒙；**学习备份** 里有备份，也恢复过一次。
+- **操作**：点一份备份的恢复（或 **退回恢复前**），不打开键盘，去 **备份与恢复** 点 **备份全部**，再选 **从备份恢复**。打开一次键盘，回来再做。
+- **预期**：两样都提示先打开一次键盘，什么都没动；打开过键盘就能做，备份里有刚恢复的学习。只排着删除时不拦。
+- **单测**：`Settings.test.ets` 的 `a_restore_or_a_revert_not_done_yet_is_waited_for`。
+
+### PR-147 [P1] iPhone、鸿蒙：备份里没有的那几样清空，太大没带上的不清
+- **前提**：iPhone 或鸿蒙，加了自定义短语和常用词；一份同一平台做的、没有常用词的备份。
+- **操作**：**从备份恢复** 它，看确认框；恢复后看 **常用词**；再 **撤销上次恢复**。另外恢复一份自定义短语超过 16 MB、没能带上的备份。
+- **预期**：确认框写着会清空常用词，这个平台有页面、备份里没有的都列出来，手机上本来就没有的也列：生僻字屏蔽、快速输入、标点等配置，鸿蒙还有语音写法（iPhone 只带着它，不列也不清）。备份里有一部分的（安卓的备份常有简繁的配置、没有标点的），标点等配置只列在「会换成备份里的」；恢复后常用词是空的，撤销后回来。没带上短语的那份不清手机上的短语。学到的词只合并，从不清。
+- **Rust**：youmo-backup 的 `export/tests.rs`（太大的不在 `owns` 里）、`inspect/tests.rs`；`inspect/tests.rs` 的 `a_kind_is_told_as_replaced_or_as_cleared_never_both`；ffi-ohos 的 `tests/backup.rs` 的 `what_this_platforms_backup_has_none_of_is_cleared_and_back_with_an_undo`。
+- **iOS**：`BackupTests/testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo`。
+- **鸿蒙**：harness 的 `RestoresHarness/whatTheBackupHasNoneOfIsClearedAndBackWithUndo`；确认框的字见 `Backup.test.ets`。
+
+### PR-144 [P1] 资源包正在导入时不恢复备份
+- **前提**：**资源包** 里正在导入一个包。
+- **操作**：**备份与恢复 → 从备份恢复**，选一份备份。
+- **预期**：提示正在导入，不出确认框；导入完再选就行；资源包页在问要不要替换时，提示先去那里选。反过来，恢复正在做时不开始导入，提示正在恢复备份。选的是学到的词的备份（`.fxlb`）时，和学习备份页的 **恢复学到的词** 一样问要不要合并，确定后合并。
+- **JVM**：`BackupFragmentTest.aBackupPickedWhileAPackIsImportedWaits`、`nothingIsImportedOrRestoredWhileARestoreRuns`、`aLearningBackupPickedAsksToBeMerged`、`aLearningBackupPickedWithTheEngineNotLoadedSaysSo`（引擎没加载时照说，不说成不是本应用的备份），`PackImportsTest.theReplaceQuestionWaitsForThePagesAnswerOneFileAtATime`（问着要不要替换时的那句）；设备上不跑。
+
 ### PR-101 [P1] 上次恢复留下的旧文件导出成 zip；写到一半失败时说清楚
 - **前提**：B0；留下一次中断的恢复（恢复中 `am force-stop`），备份页出现「上次恢复留下的旧文件」。
 - **操作**：点它 → **导出**，存为 下载/kept.zip。再导出一次，写到一半让它失败（只在 JVM 上）；另一遍点导出后马上离开这一页。
@@ -536,12 +566,6 @@
 - **预期**：每次都是「已恢复」「已撤销」，这一页照常能备份、恢复、撤销，词库和学到的词跟着换。中途结束的，重新打开后是恢复前或恢复后的完整一份。（622 及以前偶尔说「上次恢复还没做完」：恢复其实做完了，什么都没丢，只是把正在后台删的临时文件当成了还没做完；离开这一页再进来就好。）
 - **鸿蒙**：`harmony/tools/harness.sh` 的 RestoresHarness.aRestoreLetGoOfIsOver（删到一半的不算）、aRestoreAtAnyOfItsStagesIsNot（真没做完的每一步都算）。
 
-### PR-112 [P1] [共用] 清掉最近：笔画里逐字打成的词一起删掉
-- **前提**：B0-笔画，空框；照 TBL-106 不按分词逐字打「甜」「王」「来」「了」，再打 丿 一 分词 一，候选里有「甜王」。
-- **操作**：点 **重输** 清掉打着的笔画；**⋯ → 清掉最近 → 最近 10 分钟**，确认；再打 丿 一 分词 一。
-- **预期**：第一页没有「甜王」，和没打过时一样。10 分钟以前打成的词留着（只由下面的 Rust 测试断言）。
-- **JVM**：Rust `a_clear_of_the_recent_takes_the_words_typed_a_character_at_a_time_in_it`；设备上手工跑。
-
 ### PR-113 [P1] 手机上删掉的导入词，恢复备份后不回来；手动加的会回来
 - **前提**：B0；导入一份只有 `妮浩 ni'hao` 一行的 `.txt` 到用户词库，再手动加「拟好」（ni hao）。
 - **操作**：在 **学习备份** 里另存一份；打 n i h a o，展开候选，长按「妮浩」点 **删除**、确认，「拟好」同样删；从这份备份恢复；再打 n i h a o，展开看候选。另做一遍：重新导入、另存一份，在 **导入的词** 里点 **撤掉这批**，再从备份恢复。再从 B0 做一遍：同样导入「妮浩」、手动加「拟好」，各选用两次；记下 **用户词库 → 自动学到的词** 里「妮浩」写的「打过 N 次」，看 **手动添加的词** 里「拟好」写着「最近用于 <今天>」（这一页不写次数）；另存一份；在候选里把两个都删除；重新导入那份 `.txt`，重新手动加「拟好」，再看 **手动添加的词**；从备份恢复，再看这两页。
@@ -568,3 +592,47 @@
 - **前提**：鸿蒙，装好要测的包。
 - **操作**：`hdc shell bm dump -n io.github.sraw.youmo` 看包要的权限。
 - **预期**：没有 `ohos.permission.INTERNET`；只有振动、读取剪贴板、录音。
+
+### PR-148 [P1] [共用] 备份带着辅助码的两个开关；0.8.1 以前的备份恢复后是默认的
+- **前提**：无（引擎级）。
+- **操作**：关掉 **候选栏显示「形」**，打开 **辅助码直接接着打**，**备份全部**，两项改回来，恢复。在没动过这两项的手机上恢复一份 0.8.0 的备份（开着辅助码，没有这两项）。
+- **预期**：第一次恢复后一关一开；0.8.0 的恢复后「形」开着、直接接着打关着。这份新备份恢复到 0.8.0 上，这两项不认识，跳过，别的照常。
+- **JVM**：Rust `the_two_ways_into_the_aux_code_are_switched_apart`、`a_backup_carries_the_two_ways_into_the_aux_code`。
+
+### PR-149 [P1] 鸿蒙：恢复备份后马上打字，按下的键都在
+- **前提**：鸿蒙，B0；**学习备份** 里存过一份。
+- **操作**：在 App 里从备份恢复，马上点一个输入框，键盘一出来就打 dz；在空的框、有字的框、一点进去就全选着字的框（浏览器的地址栏）里各做一遍。再打到一半时让 App 去恢复（分屏）。**编码行** 选「输入框里」，全选着字的框再做一遍。
+- **预期**：编码行是 d z，两个字母都在，先后不变；打到一半的编码还在。打完以后点框里别的地方，编码照旧清掉。「输入框里」时，全选着字的框里编码在键盘上方，选中的字到上屏才换掉。
+- **自动**：harness `TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept`、`TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder`、`TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField`；youmo-engine-ohos `editing::tests` 的 `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`、`what_an_app_selects_as_its_field_is_focused_is_no_move`，`field_code::tests::a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`。
+
+### PR-150 [P0] 收藏的分类随备份走，恢复时合并，三个平台互相恢复
+- **前提**：备份的手机：分类「工作」「空的」，「工作」里有 `甲`、`乙` 和一条标了敏感的；收藏里还有未分类的 `丙`。另一台：分类「家」「工作」，「家」里有 `甲`，未分类的有 `乙`。
+- **操作**：**备份全部**，在另一台上恢复；安卓、鸿蒙、iPhone 两两各做一遍；在同一台上恢复同一份第二次；把这份备份拿到 0.8.0 上恢复。
+- **预期**：恢复后的分类依次是「家」「工作」「空的」；`甲` 仍在「家」，`乙` 进了「工作」，`丙` 未分类；敏感的那条不在。第二次恢复什么都不多。0.8.0 上收藏一条不少，只是没有分类。一条收藏都没有、只有分类时，分类也带得过去。
+- **JVM**：`BackupFavoritesTest.theFoldersGoInTheBackupAndJoinThoseThere`、`BackupFavoritesTest.foldersWithNothingInThemGoTooAndABadNameCostsNoFavourite`；Rust `a_restores_folders_join_the_phones`、`favorites_go_with_their_folders_which_080_passes_over`。
+- **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
+- **iOS**：BackupTests.testARestoresFoldersJoinThePhones。
+
+### PR-151 [P1] 旧备份、0.7.1 的 zip 恢复后，手机上的分类还在
+- **前提**：手机上有分类「工作」，里面两条收藏；0.8.0 的 `.youmobackup` 和 0.7.1 的 `.zip` 各一份，都带收藏。
+- **操作**：恢复 0.8.0 的；再恢复 0.7.1 的（安卓）；用 0.8.0 装过、有收藏的手机直接升级上来。
+- **预期**：手机上的分类和里面的都在，备份里的收藏是未分类；升级后收藏一条不少，没有分类，能新建。
+- **JVM**：`BackupFavoritesTest.a071sZipLeavesThePhonesFoldersAsTheyWere`；Rust `a_restores_folders_join_the_phones`、`put_back_to_080_and_up_again_no_clip_is_lost`。
+- **鸿蒙**：harness `RestoresHarness/aBackupsFoldersJoinThePhones`。
+- **iOS**：BackupTests.testARestoresFoldersJoinThePhones（没有分类的备份）。
+
+### PR-152 [P0] 接连恢复两次，中间不打开键盘，收藏都在，再撤销
+- **前提**：两份备份甲、乙，各有一条不同的剪贴板收藏和自定义短语；一台刚装好的手机，一台用过的、自己也有一条收藏。
+- **操作**：在 **备份与恢复** 里恢复甲，不打开键盘，马上恢复乙，再恢复一次乙；打开键盘看剪贴板的 **收藏**；回来点 **撤销上次恢复**，再看收藏和短语。另做一遍：恢复甲以后马上把 App 划掉，重开再恢复乙；键盘开着（分屏）时恢复。
+- **预期**：每次都写「已恢复」，不说剪贴板读不出，不叫人清空。收藏里甲、乙的和手机上原有的各一条，不重复。撤销只退最后一次：短语等回到最后一次恢复前的样子，并进来的收藏都留着，恢复后打没打开过剪贴板都一样；再没有可以撤销的。剪贴板或快速输入正被别处占着时，写「剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试」；存储空间满了时写「存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试」，备份也这样说；没放进去的收藏还在，再试就好。空间满着打开键盘的剪贴板，原来的条目照常显示，提示「上次恢复的收藏还没放进来：存储空间不够，剪贴板存不下：腾出一些空间再试」。只有剪贴板的内容坏了、或是更新的版本写的，才说可以全部清空；系统一时不给读的说「剪贴板现在用不了，过一会儿再试」。剪贴板读不出时也能撤销，没放进来的收藏等它读得出再进来，之后的恢复、撤销都不带走。恢复带来的那份收藏自己读不出时，剪贴板照常显示，说一次「上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次」。
+- **Rust**：ffi-ohos `the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore`；youmo-kept `a_full_disk_keeps_a_restores_favourites_waiting_and_the_clips_shown`、`a_restores_favourites_that_do_not_read_are_told_once_and_the_clips_stay_shown`、`an_undos_favourites_wait_for_the_clips_to_read_and_no_later_restore_takes_them`。
+- **鸿蒙**：harness `RestoresHarness/restoresInARowWithNoKeyboardBetween`、`PanelsHarness/aClipboardBusyOrUnwrittenIsNotToBeCleared`；设备脚本 PR-152。
+- **iOS**：BackupTests.testRestoresInARowWithNoKeyboardBetween、testAClipboardOnlyBusyIsNotToBeCleared、testOnlyAClipboardThatDoesNotReadIsToBeCleared、testAnUndoKeepsTheFavouritesOfAClipboardThatDoesNotRead、LowStorageTests.testAClipboardWithNoRoomIsNotToBeCleared；harness `PanelsHarnessTests.testAClipboardBusyIsNotToBeCleared`。
+
+### PR-153 [P1] 恢复备份时输入法列表是合并：手机上在用的一个也不少，新手机照备份的
+- **前提**：备份的手机输入法列表是五笔、英文；另一台是拼音、双拼、英文；再一台刚装好，没改过列表（拼音、英文）。
+- **操作**：在另一台上 **从备份恢复**，看确认框，恢复；看 **输入法** 列表；**撤销上次恢复**，再看；再恢复同一份两次。在刚装好的那台上也恢复两次。安卓、鸿蒙、iPhone 做的备份各来一遍，安卓上再恢复一份 `.zip`。
+- **预期**：确认框写着输入法列表与手机上现有的合并；恢复后依次是五笔、英文、拼音、双拼；撤销后是拼音、双拼、英文；恢复两次和一次一样。刚装好的那台只有五笔、英文，两次也一样；备份里只剩英文时（比如 0.4 的九键拼音、英文，九键拼音已经没有了），拼音还在，排在英文后面。备份里有、这个平台没有的输入法不加。安卓的备份里没有输入法列表或读不出时，手机上的不变；0.6.0 的备份里排第一的手写变成拼音。
+- **JVM**：`PortableRestoreTest.theInputMethodsInUseStay`、`PortableRestoreTest.androidsOwnListIsMergedToo`、`PortableRestoreTest.aProfileThatSaysNoneLeavesThePhones`、`PortableRestoreTest.aListOnTheExternalStorageIsMergedThere`、`PortableRestoreTest.aBackupLeftWithEnglishAloneKeepsThePinyinInstalled`、`PortableRestoreTest.aRestoreBrokenOffHalfWayMergesTheListOnceItGoesOn`、`UserDataManagerTest.aZipsInputMethodsJoinThePhones`；Rust `input_methods_are_the_backups_then_the_phones_others`、`a_list_as_installed_gives_way_to_the_backups`。
+- **鸿蒙**：harness `RestoresHarness/theInputMethodsInUseStay`。
+- **iOS**：BackupTests.testTheInputMethodsInUseStay、testRestoredThenUndone（刚装好的）。

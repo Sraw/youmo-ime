@@ -18,10 +18,12 @@ export class ColumnMenu {
   @Trace entries: ScrollMenuEntry[] = [];
   @Trace side: number = -1;
   @Trace top: number = 0;
+  // of a column scrolled sideways: the item's own box, which the menu goes beside
+  @Trace item: Box | undefined = undefined;
   // scroll_lists as the menu opened: the item it is on is the one there then
   opened: string = '';
 
-  open(cell: ScrollCell, side: number, top: number): boolean {
+  open(cell: ScrollCell, side: number, top: number, item: Box | undefined = undefined): boolean {
     const store = Typing.keySettings().scrollLists;
     const entries = scrollMenu(store, cell.list, cell.index, readOnly());
     if (entries.length === 0) {
@@ -31,6 +33,7 @@ export class ColumnMenu {
     this.entries = entries;
     this.side = side;
     this.top = top;
+    this.item = item;
     this.cell = cell;
     return true;
   }

@@ -35,6 +35,10 @@ extension TypingUITests {
         type("houmo")
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons["cand-0"].label, "后莫", "learned across the kill")
+        // iOS made one controller more as the new process started, and dropped it unshown: nothing of it is left
+        app.terminate()
+        launch()
+        XCTAssertEqual(Array(cameBack("after the kill").dropFirst().prefix(2)), [1, 1], "scenes and bars alive")
     }
 
     /// Killed with the code on the bar: the field has only what was committed, and typing goes on.

@@ -7,6 +7,7 @@
 
 use std::collections::VecDeque;
 
+use crate::code_row::field_tap_lists;
 use crate::editor::Editor;
 use crate::session::{CursorUpdate, EditingSession};
 
@@ -149,7 +150,8 @@ impl<E: Editor> EditingSession<E> {
                 return CursorUpdate::None;
             }
             let code_point_position = text.code_point_count_until(position);
-            return CursorUpdate::MovePreeditCursor { code_point_position, update_index };
+            let lists = field_tap_lists(position, text.length());
+            return CursorUpdate::MovePreeditCursor { code_point_position, lists, update_index };
         }
         let start = self.composing.start;
         let end = self.composing.end;

@@ -3,8 +3,8 @@
 # (entry/build/default/outputs/default/entry-default-unsigned.hap; -signed.hap once a signing config is set) and, with
 # TEXT_PACK, the text pack's HSP beside it (textpack/build/default/outputs/default/textpack-default-*.hsp), installed with the HAP.
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
-# TEXT_PACK: the text pack the app carries, signed with the release key (`./gradlew :app:packTextPack` in app/build/packs, or a
-# release's). A release has to have it, whole and of packs.properties' version (pack-check.py); a debug build without it asks for
+# TEXT_PACK: the text pack the app carries, signed with the release key (`./gradlew :app:packTextPack` in app/build/packs; a
+# release's download is compressed, for importing alone). A release has to have it, whole, STORED and of packs.properties' version (pack-check.py); a debug build without it asks for
 # an import.
 # VOICE_PACK: likewise a voice pack, which such a keyboard unpacks into its own files at the first tap of the microphone;
 # VOICE_CLIP (with UAT=1): a 16 kHz mono WAV the keyboard's microphone hears in its place, for an emulator's tests.

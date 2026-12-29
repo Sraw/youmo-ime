@@ -46,7 +46,8 @@ enum LearnedWords {
                     let engine: Keyboard
                     do {
                         engine = try Keyboard.onStore(data: pack.path, userDir: store.path, offsetMs: Shared.offsetMs,
-                                                      lockWaitMs: Shared.appLockWaitMs, clearing: clearing)
+                                                      lockWaitMs: Shared.appLockWaitMs, clearing: clearing,
+                                                      assets: EngineFiles.directory?.path)
                     } catch TypingError.Busy where left > 0 {
                         if let waiting { DispatchQueue.main.async(execute: waiting) }
                         continue
@@ -115,6 +116,7 @@ enum LearnedWords {
     static func describe(_ e: Error) -> String {
         switch e {
         case TypingError.Busy: return busy
+        case _ where ClipStore.trouble(e) != nil: return ClipStore.trouble(e).map(troubleSaid(trouble:)) ?? ""
         case TypingError.Failed(let message): return message
         default: return e.localizedDescription
         }

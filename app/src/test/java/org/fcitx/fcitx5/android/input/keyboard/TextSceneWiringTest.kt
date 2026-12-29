@@ -12,6 +12,8 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.centre
+import org.fcitx.fcitx5.android.engine.glide.distance
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
@@ -268,7 +270,7 @@ class TextSceneWiringTest {
                     val read = layout.centre(c)
                     assertEquals("$c x", (k.exactCenterX() - first.exactCenterX()) / first.width(), read.first - q.first, 0.02f)
                 }
-                assertTrue("p read", 'p' !in layout)
+                assertTrue("p read", layout.keys.none { it.first == 'p' })
                 val p = h.key("p").bounds
                 val across = (p.exactCenterX() - first.exactCenterX()) / first.width()
                 assertEquals("q's nearest key from P's", across, layout.distance('q', q.first + across, q.second), 0.02f)

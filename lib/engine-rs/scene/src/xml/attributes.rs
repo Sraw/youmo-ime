@@ -1,10 +1,10 @@
-//! Kotlin `Attributes.kt`.
+//! Attributes.
 use super::XmlElement;
 use crate::parsed::Problems;
 use crate::scene_text::n;
 use std::collections::HashSet;
 
-/// Kotlin `Attributes`: an element's attributes read once each, the ones never asked for reported by [Attributes::done].
+/// An element's attributes read once each, the ones never asked for reported by [Attributes::done].
 pub struct Attributes<'a> {
     element: &'a XmlElement,
     pub problems: &'a mut Problems,
@@ -100,7 +100,7 @@ impl<'a> Attributes<'a> {
     }
 }
 
-/// Kotlin `Attributes.decimal(raw)`: `[+-]?([0-9]{1,9}(\.[0-9]{0,9})?|\.[0-9]{1,9})`, no exponent, no hex.
+/// `[+-]?([0-9]{1,9}(\.[0-9]{0,9})?|\.[0-9]{1,9})`, no exponent, no hex.
 pub fn decimal(raw: &str) -> Option<f64> {
     let body = raw.strip_prefix(['+', '-']).unwrap_or(raw);
     let (w, f) = match body.split_once('.') {

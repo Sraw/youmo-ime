@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
@@ -17,10 +17,13 @@ import org.fcitx.fcitx5.android.engine.session.Action
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/07-shuangpin.md: each case from B0-双拼 (自然码 unless the case sets another 方案). */
 class ShuangpinUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("SP-02", "SP-93")
@@ -114,7 +117,7 @@ class ShuangpinUatTest {
             assertTrue("「$preedit」 ${candidates.take(3)} 「$text」", (preedit == "wqiy" && candidates.firstOrNull() == "你") || text == "你")
         }
         with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
-            glide("nihao", GlideLayout.nineKeys())
+            glide("nihao", GlideLayouts.NINE_KEYS)
             assertTrue("「$preedit」", preedit.isNotEmpty() && preedit.none(Char::isDigit))
             expectAmong("你好")
         }
@@ -519,7 +522,7 @@ class ShuangpinUatTest {
     @Test
     @Uat("SP-22")
     fun onTheNineKeysOneSeparatesTheSyllablesWhileTyping() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
-        // 6 4, 1 (the keyboard's ' while typing: T9Keyboard.resolveShuangpin), 4 3
+        // 6 4, 1 (the keyboard's ' while typing), 4 3
         type(on(NineKeyLetters.NINE_SP, "ni") + "'" + on(NineKeyLetters.NINE_SP, "hd"))
         assertTrue(preedit, '\'' in preedit)
     }

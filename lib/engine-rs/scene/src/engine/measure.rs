@@ -1,4 +1,4 @@
-//! Kotlin `TextMeasurer`, `TextMetrics`, `IconSizes` and `FixedMeasurer`: the `measure` port each platform fills in
+//! The `measure` port each platform fills in
 //! with its own text engine; [FixedMeasurer] is the tests' and the snapshots'.
 use crate::shape::{Rect, kmax};
 
@@ -41,7 +41,7 @@ impl IconSizes for Material {
     }
 }
 
-/// Kotlin `FixedMeasurer`: sizes of a fixed rule, no font's.
+/// Sizes of a fixed rule, no font's.
 pub struct FixedMeasurer;
 
 const BOLD: i32 = 700;

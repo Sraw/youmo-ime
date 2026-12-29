@@ -14,8 +14,9 @@ import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.data.pack.DeviceEngineSupport
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.input.InputView
-import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
+import org.fcitx.fcitx5.android.input.fieldIdentity
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.manifest
@@ -32,7 +33,7 @@ object VoiceFeature {
         if (inputView.hold != null) return refused("a talk going on")
         // a hold is no place to open a page: said on the keyboard only
         if (!packReady(inputView.context, open = false)) return
-        if (!permitted(inputView.context)) return
+        if (!permitted(inputView)) return
         VoiceHoldOverlay(inputView, pointer, commit).begin()
     }
 
@@ -46,7 +47,7 @@ object VoiceFeature {
             is VoiceTapOverlay -> going.micTapped()
             null -> if (inputView.service.inPasswordField) {
                 refused(PASSWORD)
-            } else if (packReady(inputView.context, open = true) && permitted(inputView.context)) {
+            } else if (packReady(inputView.context, open = true) && permitted(inputView)) {
                 VoiceTapOverlay(inputView, commit).begin()
             }
             else -> refused("a held talk going on")
@@ -64,8 +65,14 @@ object VoiceFeature {
         PackStatus.Missing -> "missing"
     }
 
-    private fun packReady(context: Context, open: Boolean): Boolean {
+    internal fun packReady(context: Context, open: Boolean): Boolean {
         val status = PackStore.status(PackKind.VOICE)
+        // one may well be there, unread: no page to import it
+        if (PackStore.unloaded) {
+            refused("the engine library not loaded")
+            EngineNotices.tip(context.getString(R.string.engine_unavailable_here))
+            return false
+        }
         val tip = when (status) {
             is PackStatus.Ready -> return true
             is PackStatus.NeedsUpdate -> context.getString(R.string.pack_voice_needed_update, status.needed.oldest(status.manifest))
@@ -80,9 +87,10 @@ object VoiceFeature {
         return false
     }
 
-    private fun permitted(context: Context): Boolean {
+    internal fun permitted(inputView: InputView): Boolean {
+        val context = inputView.context
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true
-        VoicePermissionActivity.start(context)
+        VoicePermissionActivity.start(context, inputView.service.startedField?.fieldIdentity())
         return false
     }
 
@@ -172,15 +180,9 @@ object VoiceFeature {
         if (manifest.engine != VoiceEngine.FUN) return context.getString(R.string.voice_engine_xasr)
         if (!funLoads()) return context.getString(R.string.voice_fun_unavailable)
         val current = context.getString(R.string.voice_engine_fun)
-        val streams = streams(VoiceFunCalibration.of(context).load(manifest.version)) ?: return current
+        val streams = RustVoiceRun.streams(VoiceFunCalibration.of(context).load(manifest.version)) ?: return current
         return context.getString(R.string.voice_engine_estimate, current, context.getString(if (streams) R.string.voice_estimate_stream else R.string.voice_estimate_parts))
     }
 
-    /** Text while speaking if a tick of an 8 s part, the longest, takes a second at most; null: nothing learnt yet. */
-    internal fun streams(state: FunCalibration.State): Boolean? =
-        if (state.samples <= 0) null else state.tickMs0 + LONGEST_PART_S * state.tickMsPerS <= STREAM_TICK_MS
-
     private const val PASSWORD = "a password field"
-    private const val LONGEST_PART_S = 8
-    private const val STREAM_TICK_MS = 1000
 }

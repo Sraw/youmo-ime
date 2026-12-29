@@ -12,10 +12,13 @@ import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** 往后排 on the real data: pinyin, a glide, 五笔 86 and 98, strokes; each put past the first page, said in why, taken off. */
 class DemoteUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // demotes the first candidate; it and where it went
     private fun EngineReplay.demoteFirst(): String {

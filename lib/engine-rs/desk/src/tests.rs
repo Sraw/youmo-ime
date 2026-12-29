@@ -160,7 +160,7 @@ impl Android {
         let mut typist = typist(name);
         typist.hardware_paging(true).unwrap();
         typist.set_desk_english(Some(false)).unwrap();
-        typist.field("", true, false).unwrap();
+        typist.field("", None, false, true, false).unwrap();
         let keys = HardwareKeys::default();
         let mut switching = keys.switching();
         let methods = vec![im::PINYIN.to_owned(), im::ENGLISH.to_owned()];
@@ -185,7 +185,7 @@ impl Android {
         {
             commit = self.typist.set_method(&to, false).unwrap().unwrap_or_default().commit;
             self.switching.input_method_changed(&to, &to, &self.methods);
-            self.typist.field("", false, false).unwrap();
+            self.typist.field("", None, false, false, false).unwrap();
         }
         let mut out = if decision.consumed {
             Shown { taken: true, ..panel(&shown(self.typist.shown_now(), false)) }
@@ -556,7 +556,7 @@ fn it_would_take_what_it_takes_in_every_input_method() {
         let list = vec![method.to_owned(), im::ENGLISH.to_owned()];
         for t in [&mut walk.room.desk.typist, &mut walk.android.typist] {
             t.set_method(method, false).unwrap();
-            t.field("", false, false).unwrap();
+            t.field("", None, false, false, false).unwrap();
             let all = t.toggles().unwrap();
             for toggle in toggled.iter().filter_map(|&i| all.get(i)) {
                 t.toggle(toggle.id).unwrap();
@@ -587,7 +587,16 @@ fn it_would_take_what_it_takes_in_every_input_method() {
                 walk.step(which, Key { sym, states, up, repeat: false, time_ms: now, ..Key::default() });
             }
             if next(200) == 0 {
-                let options = [("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
+                let mut options = vec![("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
+                let more = [
+                    "Fuzzy/KEY_TWICE",
+                    "Fuzzy/KEY_MISSED",
+                    "Fuzzy/KEYS_SWAPPED",
+                    "Wubi/Sentence",
+                    "WubiPinyin/Sentence",
+                    "AuxCodeDirect",
+                ];
+                options.extend(more.into_iter().filter(|_| next(2) == 0).map(|k| (k.to_owned(), "True".to_owned())));
                 for t in [&walk.room.desk.typist, &walk.android.typist] {
                     t.set_options("HIGH", &options).unwrap();
                 }
@@ -1763,6 +1772,7 @@ fn quick_inputs_list_is_turned_through_its_folders_by_the_arrows() {
         content: content.into(),
         note: String::new(),
         folder: folder.into(),
+        variables: false,
     };
     let tell = |r: &Room, all: &[youmo_kept::phrases::QuickPhrase]| {
         let kept = youmo_kept::phrases::Phrases::new(&scratch("desk-quick-folders-kept").to_string_lossy());
@@ -2009,7 +2019,7 @@ fn kept_beside(n: usize, method: &str, marker: &str, written: bool) -> (Vec<u8>,
     for keys in keys {
         for row in [0, 1] {
             if written {
-                r.desk.typist.field(marker, false, true).unwrap();
+                r.desk.typist.field(marker, None, false, false, true).unwrap();
             } else {
                 assert_eq!(r.say(1, before(7, marker)), None);
             }

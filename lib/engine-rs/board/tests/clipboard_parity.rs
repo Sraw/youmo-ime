@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use choices::list;
 use keys::{or_null, said, same};
 use youmo_board::clipboard_chunks::{self, SwipePick};
-use youmo_board::clipboard_pages::{self, ClipboardPage};
+use youmo_board::clipboard_pages::{self, ClipboardAction, ClipboardPage};
 use youmo_board::clipboard_search::{self, ClipboardSearch};
 use youmo_engine::pinyin::syllables;
 
@@ -39,7 +39,9 @@ fn pages_as_kotlin() {
         let page = PAGES[usize::from(b[0])];
         let limit = i32::from_str_radix(&f[0][6..], 2).unwrap();
         let back_from = b[2].then(|| PAGES[usize::from(b[3])]);
-        let actions = clipboard_pages::actions(page, b[3], b[4], b[5], false);
+        let mut actions = clipboard_pages::actions(page, b[3], b[4], b[5], false);
+        // the folders', which Kotlin's had not
+        actions.retain(|a| !matches!(a, ClipboardAction::FavoriteTo | ClipboardAction::MoveTo));
         let read_out = actions.iter().filter(|a| a.read_out());
         said![
             format!("{:?}", clipboard_pages::opening(page, 2, limit.into(), b[1], back_from)),

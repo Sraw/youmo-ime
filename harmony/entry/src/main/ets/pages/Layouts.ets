@@ -10,12 +10,12 @@ import {
   builtInLayout, LayoutCard, LayoutCell, LayoutChange, LayoutPage, LayoutPut, LayoutSlot, readLayout, SceneLayout, SceneTheme
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
-import { saveBytes, utf8 } from '../common/Files';
-import {
-  ENGLISH_KEYBOARD, ENGLISH_LAYOUT, LAYOUTS_GEN, LAYOUTS_OFFERED, layoutFile, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT,
-  SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, sweepLayouts, SYMBOLS_LAYOUT
-} from '../common/Layouts';
-import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { readHead, saveBytes, utf8 } from '../common/Files';
+import { LAYOUTS_GEN, layoutFile, layoutSettings, sweepLayouts } from '../common/Layouts';
+import { keepLayoutGestures } from '../common/LayoutGestures';
+import { OpenedFiles } from '../common/OpenedFiles';
+import { schemeRead } from '../common/Schemes';
+import { KEY_LISTS, KEY_SWIPES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
@@ -26,7 +26,7 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/layout/';
 // pack_layouts::MAX_BYTES: one byte more read tells the engine's page a bigger one
-const MAX_BYTES = 64 * 1024;
+const MAX_BYTES = 128 * 1024;
 // the app's boards this keyboard has that the engine's page does not list (iOS has none of them)
 const MORE_BUILT_IN: string[] = ['k18', 'k14'];
 
@@ -130,6 +130,11 @@ struct LayoutsPage {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
     }
+    const opened = OpenedFiles.take('pages/Layouts');
+    if (opened !== undefined) {
+      // the data moved first; one that did not move, the import says
+      this.store.migrate().catch(() => {}).then(() => this.importFile(opened));
+    }
   }
 
   onPageShow(): void {
@@ -161,32 +166,24 @@ struct LayoutsPage {
     this.toast(`${what}：${e.message}`);
   }
 
-  // the page's keys as stored, those not set left out
-  private stored(): Record<string, string> {
-    const s = this.s;
-    const all: Record<string, string> = {};
-    const set: string[][] = [
-      [PINYIN_KEYBOARD, s.pinyinKeyboard], [SHUANGPIN_KEYBOARD, s.shuangpinKeyboard], [ENGLISH_KEYBOARD, s.englishKeyboard],
-      [PINYIN_LAYOUT, s.pinyinLayout], [SHUANGPIN_LAYOUT, s.shuangpinLayout], [ENGLISH_LAYOUT, s.englishLayout],
-      [LAYOUTS_OFFERED, s.layoutsOffered], [NUMBER_LAYOUT, s.numberLayout], [SYMBOLS_LAYOUT, s.symbolsLayout]
-    ];
-    set.filter((kv: string[]) => kv[1].length > 0).forEach((kv: string[]) => all[kv[0]] = kv[1]);
-    return all;
-  }
-
   // the settings and files as they are now; false where either does not read, and nothing is then written
   private load(): boolean {
     const store = this.store;
     if (store === undefined) {
       return false;
     }
+    keepLayoutGestures(store);
     this.s = store.read();
     try {
       // a save of this page's own may be writing its file now
       if (!this.busy) {
         sweepLayouts(store.dataFiles);
       }
-      this.page = new LayoutPage(store.dataFiles.home(), this.stored(), this.s.scheme);
+      schemeRead(store, this.s.scheme);
+      const set = layoutSettings(this.s);
+      set[KEY_LISTS] = this.s.keyLists ?? '';
+      set[KEY_SWIPES] = this.s.keySwipes;
+      this.page = new LayoutPage(store.dataFiles.home(), set, this.s.scheme);
       this.unread = this.s.appOk ? '' : '没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。';
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
@@ -270,24 +267,14 @@ struct LayoutsPage {
   private bytesOf(uri: string): Uint8Array {
     const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
     try {
-      const bytes = new Uint8Array(MAX_BYTES + 1);
-      let n = 0;
-      while (n <= MAX_BYTES) {
-        const part = new ArrayBuffer(MAX_BYTES + 1 - n);
-        const read = fileIo.readSync(file.fd, part);
-        if (read <= 0) {
-          break;
-        }
-        bytes.set(new Uint8Array(part, 0, read), n);
-        n += read;
-      }
-      return bytes.slice(0, n);
+      return readHead(file.fd, MAX_BYTES + 1);
     } finally {
       fileIo.closeSync(file);
     }
   }
 
-  private async importFile(): Promise<void> {
+  // [from]: opened from another app
+  private async importFile(from?: string): Promise<void> {
     if (this.busy || !this.load()) {
       return;
     }
@@ -298,7 +285,8 @@ struct LayoutsPage {
     this.busy = true;
     try {
       // .layout has no type of its own: every file is shown, the content decides
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }
@@ -499,10 +487,18 @@ struct LayoutsPage {
         }
         ForEach(sheet.slots, (slot: LayoutSlot) => {
           Row({ space: 8 }) {
-            Checkbox({ name: slot.id }).select(this.ticked.includes(slot.id)).onChange((on: boolean) => {
+            Checkbox({ name: slot.id }).select(this.ticked.includes(slot.id)).enabled(slot.refused.length === 0).onChange((on: boolean) => {
               this.ticked = this.ticked.filter((s: string) => s !== slot.id).concat(on ? [slot.id] : []);
             }).id(`layout-slot-${slot.id}`)
-            Text(slot.name).fontSize(16)
+            Column() {
+              Text(slot.name).fontSize(16)
+              if (slot.refused.length > 0) {
+                Text(slot.refused).fontSize(13).id(`layout-slot-${slot.id}-refused`)
+              }
+            }
+            .alignItems(HorizontalAlign.Start)
+            .opacity(slot.refused.length > 0 ? 0.5 : 1)
+            .layoutWeight(1)
           }
         }, (slot: LayoutSlot) => slot.id)
         Row({ space: 12 }) {
@@ -621,7 +617,7 @@ struct LayoutsPage {
         .height('100%')
 
         if (this.unread.length === 0) {
-          Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
+          Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加布局').enabled(!this.busy).onClick(() => {
             this.add();
           }).id('layouts-add')
         }

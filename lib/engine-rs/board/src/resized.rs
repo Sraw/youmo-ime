@@ -75,7 +75,7 @@ impl Kept {
         Kept { within_ms, field: None, until: 0, held: false }
     }
 
-    /// The window resized in [field] (`memory::ContextMemory::field`'s key); [composing]: the engine holds code for it.
+    /// The window resized in [field] (`written::FieldWritten::field`'s key); [composing]: the engine holds code for it.
     /// Another while a finish holds the code (a fold told twice, the field gone meanwhile, another field's told first)
     /// waits on for the same field.
     pub fn resized(&mut self, field: Option<String>, composing: bool, now: i64) {
@@ -185,10 +185,10 @@ mod tests {
     // RustResizedTest's aFieldOfTheSamePageIsAnotherField: a page's fields told apart by name and hint
     #[test]
     fn a_field_of_the_same_page_is_another_field() {
-        use crate::memory::ContextMemory;
-        let search = ContextMemory::field(Some("com.android.chrome"), 7, 1, None, Some("搜索"));
-        let name = ContextMemory::field(Some("com.android.chrome"), 7, 1, None, Some("姓名"));
-        let named = ContextMemory::field(Some("com.android.chrome"), 7, 1, Some("q"), Some("搜索"));
+        use crate::written::FieldWritten;
+        let search = FieldWritten::field(Some("com.android.chrome"), 7, 1, None, Some("搜索"));
+        let name = FieldWritten::field(Some("com.android.chrome"), 7, 1, None, Some("姓名"));
+        let named = FieldWritten::field(Some("com.android.chrome"), 7, 1, Some("q"), Some("搜索"));
         let mut kept = Kept::new(2000);
         for other in [&name, &named] {
             kept.resized(Some(search.clone()), true, 0);
@@ -196,7 +196,7 @@ mod tests {
             assert_eq!(Start::Drop, kept.started(Some(other), 320), "not carried over to {other}");
         }
         kept.resized(Some(search), true, 0);
-        let same = ContextMemory::field(Some("com.android.chrome"), 7, 1, None, Some("搜索"));
+        let same = FieldWritten::field(Some("com.android.chrome"), 7, 1, None, Some("搜索"));
         assert_eq!(Start::Keep, kept.started(Some(&same), 320));
     }
 }

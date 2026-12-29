@@ -12,7 +12,7 @@ use youmo_engine::learn::control::learning_op::{CandidateAct, MenuItem, WordKind
 use youmo_engine::learn::control::{BackupOp, LearningOp, LearningResult, Span};
 use youmo_engine::pinyin::Fuzzy;
 use youmo_engine::runtime::UserWordKind;
-use youmo_engine::runtime::im::PINYIN;
+use youmo_engine::runtime::im::{PINYIN, WUBI};
 use youmo_engine::runtime::keyboard::{AGAIN, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::word_import::Imported;
@@ -83,6 +83,24 @@ fn imported_words_go_before_the_dictionarys_but_the_first_by_their_count_and_nev
         assert!(w.words(UserWordKind::Added).is_empty() && w.words(UserWordKind::Learned).is_empty());
         assert_eq!(w.engines.export_words(), ["!明 ming"]);
         assert_eq!(w.imported(), ["王晓鸣", "汪晓明"]);
+    });
+}
+
+#[test]
+fn imported_words_are_sorted_between_keys_where_pinyin_is_typed() {
+    run(&files(), With::default(), |w| {
+        let warmed = |w: &mut World, im: &str| {
+            w.context(im, "");
+            while w.engines.warm_up() {}
+            let lexicon = w.engines.lexicon().borrow();
+            lexicon.main.borrow().as_ref().is_some_and(|side| side.model.imports_sorted())
+        };
+        w.every("wang");
+        w.import(&LIST);
+        assert!(!warmed(w, WUBI), "no key of a table's asks for them");
+        assert!(warmed(w, PINYIN));
+        let all = w.every("wangxiaoming");
+        assert!(at(&all, "王晓鸣") < at(&all, "汪晓明"), "{all:?}");
     });
 }
 
@@ -357,5 +375,106 @@ fn an_import_is_not_first_where_the_first_is_put_back_or_blocked() {
             done(w.press(PINYIN, act, "吃饭"));
             assert_eq!(w.every("chifan")[..then.len()], *then, "{act:?}");
         });
+    }
+}
+
+const ROUNDS: u64 = 40;
+
+struct Random(u64);
+
+impl Random {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 11) as usize % n
+    }
+}
+
+// @Uat("WD-137")
+#[test]
+fn a_word_added_imported_blocked_and_taken_off_in_any_order_is_offered_as_the_lists_say() {
+    // one no dictionary has, one that is a sentence, the dictionary's own
+    const WORDS: [(&str, &str); 3] =
+        [("汪晓明", "wang xiao ming"), ("汪小明", "wang xiao ming"), ("小明", "xiao ming")];
+    for seed in 1..=ROUNDS {
+        let mut random = Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let dir = Dir::new();
+        let mut done: Vec<String> = Vec::new();
+        let check = |w: &mut World<'_, '_>, done: &[String]| {
+            let blocked = w.words(UserWordKind::Blocked);
+            let mut listed = w.words(UserWordKind::Added);
+            listed.extend(w.imported());
+            for (text, reading) in WORDS {
+                let offered = w.every(&reading.replace(' ', "")).iter().any(|t| t == text);
+                let held = blocked.iter().any(|t| t == text);
+                assert!(!(held && offered), "{seed}: blocked {text} offered after {done:?}");
+                let wanted = listed.iter().any(|t| t == text) && !held;
+                assert!(offered || !wanted, "{seed}: {text} not offered after {done:?}");
+            }
+        };
+        run(&files(), With::dir(&dir), |w| {
+            let (mut batches, mut tokens) = (Vec::new(), Vec::new());
+            for _ in 0..30 {
+                let (text, reading) = WORDS[random.below(WORDS.len())];
+                let gone = |w: &mut World<'_, '_>, kind: UserWordKind| {
+                    let words: Vec<_> =
+                        w.engines.user_words(kind).into_iter().filter(|u| lossy(&u.text) == text).collect();
+                    w.learning(PINYIN, &LearningOp::RemoveWords(words))
+                };
+                let act = |w: &mut World<'_, '_>, act: CandidateAct| {
+                    w.reset(PINYIN);
+                    w.keys(PINYIN, &reading.replace(' ', ""));
+                    let shown = w.all(PINYIN).iter().any(|t| t == text);
+                    shown.then(|| w.press(PINYIN, act, text))
+                };
+                let op = random.below(11);
+                done.push(format!("{op} {text}"));
+                let result = match op {
+                    0 => {
+                        w.engines.add_word(text, reading);
+                        None
+                    }
+                    1 | 2 => {
+                        w.import(&[&format!("{text} {}", reading.replace(' ', "'"))]);
+                        batches = w.engines.import_batches().iter().map(|b| b.id).chain(batches).collect();
+                        None
+                    }
+                    3 => {
+                        w.engines.block_word(text, reading);
+                        None
+                    }
+                    4 => act(w, CandidateAct::Block),
+                    5 => Some(gone(w, UserWordKind::Added)),
+                    6 => Some(gone(w, UserWordKind::Blocked)),
+                    7 => act(w, CandidateAct::Delete),
+                    8 if !batches.is_empty() => {
+                        let id = batches[random.below(batches.len())];
+                        if w.engines.drop_import(id).is_none() {
+                            w.engines.restore_import(id);
+                        }
+                        None
+                    }
+                    9 => {
+                        if act(w, CandidateAct::Menu).is_some() {
+                            w.picked(PINYIN, &reading.replace(' ', ""), text);
+                        }
+                        None
+                    }
+                    _ => {
+                        if let Some(token) = tokens.pop() {
+                            w.learning(PINYIN, &LearningOp::Undo(token));
+                        }
+                        None
+                    }
+                };
+                if let Some(LearningResult::Done(token)) = result {
+                    tokens.push(token);
+                }
+                check(w, &done);
+            }
+        });
+        // read anew
+        run(&files(), With::dir(&dir), |w| check(w, &done));
     }
 }

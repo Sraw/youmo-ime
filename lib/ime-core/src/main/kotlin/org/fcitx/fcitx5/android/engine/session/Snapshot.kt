@@ -130,9 +130,9 @@ sealed class Action {
     object DropPredictions : Action()
 
     /**
-     * As [Reset], then takes [before] (the text before the cursor) as what the input follows. [cleared]: [before] was
-     * written last in a field that has since emptied (a chat's sent message). [host]: read from the field, so it checks
-     * what was written (else the engine's own context). [started]: the field restarted, its commits no longer to be
+     * As [Reset], then takes [before] (the text before the cursor) as what the input follows. [cleared]: the
+     * app emptied the field (a chat's message sent), so no word before is learned. [host]: read from the field, so it
+     * checks what was written (else the engine's own context). [started]: the field restarted, its commits no longer to be
      * taken back. [after]: the text after the cursor, if read. [selected]: text is selected, as if cut. [offers]: the
      * session may offer candidates for [before] now. [said]: the editor answered, so an empty [before] is really empty.
      */
@@ -147,7 +147,7 @@ sealed class Action {
         val said: Boolean = false,
     ) : Action() {
         companion object {
-            /** How much text before the cursor the host reads into a context (ContextChars, ContextMemory.KEEP): the last two words and the reranker's room; so it may be the end of more text. */
+            /** How much text before the cursor the host reads into a context (ContextChars): the last two words and the reranker's room; so it may be the end of more text. */
             const val HOST_CHARS = 64
         }
     }

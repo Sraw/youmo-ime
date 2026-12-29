@@ -10,6 +10,7 @@ import { WINDOW_OFF } from '../common/HardwareSettings';
 import { FORWARD_DELETE, hardRoute, HardRoute, KeyFacts, typedHere, typesCharacter } from './HardwareRoutes';
 import { nameOf } from '../common/InputMethods';
 import { PANEL_ROOM } from './PanelRoom';
+import { READING_LINE } from './Readings';
 import { STYLE } from './KeyboardStyle';
 import { Typing } from './Typing';
 
@@ -34,10 +35,38 @@ const BESIDE = 4;
 const EDGE = 8;
 const WIDE = 420;
 const NARROW = 200;
+// the most of the screen's height the system lets a panel have: a higher one is refused
+const MOST_HIGH = 0.7;
+// a held candidate's menu, its lines scrolled past it
+const MENU_HIGH = 260;
+const MENU_WIDE = 320;
 // the code row's font in fp, the window's padding in vp; how long a switch's name shows
 const CODE_FONT = 15;
 const PADDING = 8;
 const SAID_MS = 1000;
+
+// a candidate's line, of the text size
+const LINE = 1.5;
+// vp over it where only hints' readings show (Readings' HINT_FLOOR at its line height), kept for every candidate so that
+// the window keeps one height
+const HINT_ROOM = 9.4;
+
+/** 候选词注音, as the settings hold it. */
+export function readingStyle(): string {
+  return PANEL_ROOM.text.reading;
+}
+
+/** px of a candidate's line, its text [px] high: room above for pinyin, or for a rare character's reading. */
+export function candidateHigh(px: number, density: number): number {
+  const style = readingStyle();
+  return style === 'Pinyin' ? px * (LINE + READING_LINE) : style === 'Off' ? Math.max(px * LINE, 1.06 * px + 2 * HINT_ROOM * density) : px * LINE;
+}
+
+/** px of the candidates' lines and of the menu under them, [lines] and [menu] high with room for both: else each has its share. */
+export function windowShares(room: number, lines: number, menu: number): number[] {
+  const under = Math.min(menu, Math.max(room - lines, room / 2));
+  return [Math.min(lines, room - under), under];
+}
 
 @ObservedV2
 export class HardShown {
@@ -45,6 +74,10 @@ export class HardShown {
   @Trace on: boolean = false;
   // the input method just switched to, said for a moment
   @Trace said: string = '';
+  // a held candidate's menu is open in it
+  @Trace menu: boolean = false;
+  // px of 竖排's lines, scrolled where the window has no room for them all
+  @Trace listHigh: number = 0;
 }
 
 export class Hardware {
@@ -57,6 +90,8 @@ export class Hardware {
   // the window's last place and size in px, and a drag's start: the finger's place and the window's
   private spot: number[] = [0, 0];
   private size: number[] = [0, 0];
+  // the last size the system took
+  private taken: number[] = [0, 0];
   private dragFrom: number[] = [];
   // a Shift+Delete that forgot: its repeats are taken too
   private forgetting: boolean = false;
@@ -64,7 +99,7 @@ export class Hardware {
   private paged: number = -1;
   private im: string = '';
   private saidTimer: number = -1;
-  // the window shown in this field: one in candidate style is the input method's to show and hide
+  // the window shown in this field, by the input method: the system shows none in candidate style
   private visible: boolean = false;
 
   listen(): void {
@@ -83,6 +118,25 @@ export class Hardware {
     this.panel = panel;
   }
 
+  /**
+   * A field wants a keyboard with the window still in the touch keyboard's place: the hardware keyboard may be gone by now,
+   * which the system does not tell, so the way back to the touch keyboard is shown before any key; 禁用 since, that itself.
+   */
+  wanted(): void {
+    if (Typing.hardSettings().window === WINDOW_OFF) {
+      this.leave();
+    } else if (this.shown.on) {
+      // its hide may be told after this
+      this.visible = false;
+      this.show();
+    }
+  }
+
+  /** The system hid the panel, as another app opened does with no inputStop. */
+  hidden(): void {
+    this.visible = false;
+  }
+
   /** The field gone: a key held may never be let go. */
   fieldStopped(): void {
     this.keys.forget();
@@ -91,7 +145,7 @@ export class Hardware {
     this.dragFrom = [];
     this.forgetting = false;
     this.where.newField();
-    if (this.shown.on && this.visible) {
+    if (this.shown.on) {
       this.visible = false;
       this.panel?.hide().catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
     }
@@ -102,7 +156,8 @@ export class Hardware {
     return !this.shown.on;
   }
 
-  private key(e: InputKeyEvent): boolean {
+  /** A key of the hardware keyboard; public for the harness. True: it goes no further. */
+  key(e: InputKeyEvent): boolean {
     if (e.action !== KEY_DOWN && e.action !== KEY_UP) {
       return false;
     }
@@ -180,22 +235,22 @@ export class Hardware {
   private enter(): void {
     // 禁用: the touch keyboard stays, its bar the whole list
     if (Typing.hardSettings().window === WINDOW_OFF) {
+      this.leave();
       return;
     }
     if (this.paged !== Typing.shown.opens) {
       this.paged = Typing.shown.opens;
       Typing.hardwarePaging(true);
     }
-    if (this.panel === undefined || this.shown.on && this.visible) {
+    if (this.shown.on) {
+      this.show();
+      return;
+    }
+    if (this.panel === undefined) {
       return;
     }
     const panel = this.panel;
     this.visible = true;
-    if (this.shown.on) {
-      this.place().then(() => panel.show())
-        .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
-      return;
-    }
     this.shown.on = true;
     PANEL_ROOM.held = true;
     try {
@@ -210,7 +265,19 @@ export class Hardware {
     }
     panel.setUiContent('ime/HardwarePage')
       .then(() => this.place())
-      .then(() => panel.show())
+      .then(() => Typing.inField() ? panel.show() : undefined)
+      .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
+  }
+
+  // the window in this field, where it is not yet
+  private show(): void {
+    const panel = this.panel;
+    if (panel === undefined || this.visible) {
+      return;
+    }
+    this.visible = true;
+    // the field may be gone by the time it is placed
+    this.place().then(() => Typing.inField() ? panel.show() : undefined)
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
   }
 
@@ -224,6 +291,7 @@ export class Hardware {
     PANEL_ROOM.held = false;
     this.visible = false;
     this.size = [0, 0];
+    this.taken = [0, 0];
     this.dragFrom = [];
     this.shown.said = '';
     this.paged = -1;
@@ -235,7 +303,8 @@ export class Hardware {
         return STYLE.settle(panel);
       })
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'touch keyboard: %{public}s', JSON.stringify(e)))
-      .then(() => panel.show())
+      // the field gone meanwhile: the system shows it at the next one
+      .then(() => Typing.inField() ? panel.show() : undefined)
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'touch keyboard show: %{public}s', JSON.stringify(e)));
   }
 
@@ -274,7 +343,10 @@ export class Hardware {
   dragEnd(): void {
     if (this.dragFrom.length > 0) {
       this.dragFrom = [];
-      this.where.drop(this.spot[0], this.spot[1], this.area());
+      const kept = this.where.drop(this.spot[0], this.spot[1], this.area());
+      if (kept !== null) {
+        Typing.keepButton(kept.x, kept.y);
+      }
     }
   }
 
@@ -290,17 +362,32 @@ export class Hardware {
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window move: %{public}s', JSON.stringify(e)));
   }
 
+  /** px of the longest candidate with its hint, told by the page: 竖排's width. */
+  widest: number = 0;
+
+  /** A held candidate's menu opened or closed: nothing that waits for idle runs under it, as under the touch keyboard's. */
+  menuOpened(on: boolean): void {
+    this.shown.menu = on;
+    Typing.menuOpen = on;
+  }
+
   // the window's size in px for what it shows: a row of the page, or a line a candidate
-  private windowSize(width: number): number[] {
+  private windowSize(width: number, high: number): number[] {
     const hard = Typing.hardSettings();
-    const line = fp2px(hard.fontSize) * 1.5;
+    const line = candidateHigh(fp2px(hard.fontSize), vp2px(1));
     const top = fp2px(CODE_FONT) * 1.5 + vp2px(PADDING);
+    const vertical = hard.vertical(Typing.shown.vertical);
+    const lines = (vertical ? Math.max(1, Typing.shown.candidates.length) : 1) * line;
+    const shares = windowShares(Math.floor(high * MOST_HIGH) - top, lines, this.shown.menu ? vp2px(MENU_HIGH) : 0);
+    const list = shares[0];
+    const menu = shares[1];
     const room = width - 2 * vp2px(EDGE);
-    if (hard.vertical(Typing.shown.vertical)) {
-      const lines = Math.max(1, Typing.shown.candidates.length);
-      return [Math.min(room, Math.max(vp2px(NARROW), fp2px(hard.fontSize) * 8)), top + lines * line];
+    const narrow = vp2px(this.shown.menu ? MENU_WIDE : NARROW);
+    if (vertical) {
+      this.shown.listHigh = list;
+      return [Math.min(room, Math.max(narrow, fp2px(hard.fontSize) * 8, this.widest + vp2px(BUTTON + 2 * PADDING))), top + list + menu];
     }
-    return [Math.min(room, Math.max(vp2px(WIDE), fp2px(hard.fontSize) * 14)), top + line];
+    return [Math.min(room, Math.max(vp2px(WIDE), fp2px(hard.fontSize) * 14)), top + list + menu];
   }
 
   private async place(): Promise<void> {
@@ -309,7 +396,8 @@ export class Hardware {
     }
     const area = this.area();
     const alone = this.alone();
-    const size = alone ? [vp2px(BUTTON), vp2px(BUTTON)] : this.windowSize(area[0]);
+    this.where.kept(Typing.settingsNow().buttonX, Typing.settingsNow().buttonY);
+    const size = alone ? [vp2px(BUTTON), vp2px(BUTTON)] : this.windowSize(area[0], area[1]);
     const at = alone ? this.where.alone(this.cursor, size[0], size[1], area, vp2px(BESIDE)) :
       this.where.typing(this.cursor, size[0], size[1], area, vp2px(EDGE));
     try {
@@ -317,8 +405,18 @@ export class Hardware {
       const h = Math.round(size[1]);
       const resized = w !== this.size[0] || h !== this.size[1];
       if (resized) {
-        this.size = [w, h];
-        await this.panel.resize(w, h);
+        const asked = [w, h];
+        this.size = asked;
+        try {
+          await this.panel.resize(w, h);
+          this.taken = asked;
+        } catch (e) {
+          // refused: asked for again the next time
+          if (this.size === asked) {
+            this.size = this.taken;
+          }
+          throw e as Error;
+        }
       }
       // each key relays it out: where it stays, no window IPC (leave() forgets the size, so it moves back)
       if (resized || Math.round(at.x) !== this.spot[0] || Math.round(at.y) !== this.spot[1]) {

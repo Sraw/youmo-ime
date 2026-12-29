@@ -7,12 +7,16 @@ import { onSpeedWanted } from '../common/VoiceSpeedCalls';
 import { clipWatchHidden, clipWatchShown } from './ClipWatch';
 import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
+import { MOVING } from './MovingPicture';
 import { ImeEvents } from './ImeEvents';
 import { STYLE } from './KeyboardStyle';
+import { LIVE } from './LiveVariables';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { Typing } from './Typing';
 import { VOICE } from './Voice';
+import { SCENES } from './scene/KeptScenes';
+import { VOICE_BOARD } from './VoiceBoard';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -65,7 +69,10 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       onMemoryLevel: (level: AbilityConstant.MemoryLevel) => {
         if (level !== AbilityConstant.MemoryLevel.MEMORY_LEVEL_MODERATE) {
           Typing.restInk();
+          Typing.restEngine();
           PET.memoryLow();
+          VOICE.memoryLow();
+          SCENES.clear();
         }
       }
     });
@@ -73,11 +80,15 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => ImeEvents.inputStart(new RealField(client), keyboard));
     ability.on('inputStop', () => ImeEvents.inputStop());
+    ability.on('keyboardShow', () => ImeEvents.keyboardShow());
     HARDWARE.listen();
     const delegate = inputMethodEngine.getKeyboardDelegate();
     delegate.on('editorAttributeChanged',
       (attribute: inputMethodEngine.EditorAttribute) => ImeEvents.attributeChanged(attribute));
-    delegate.on('cursorContextChange', (x: number, y: number, height: number) => PET.cursorAt(x, y, height));
+    delegate.on('cursorContextChange', (x: number, y: number, height: number) => {
+      PET.cursorAt(x, y, height);
+      VOICE_BOARD.cursorAt(y, y + height);
+    });
     delegate.on('selectionChange', (oldBegin: number, oldEnd: number, newBegin: number, newEnd: number) =>
       ImeEvents.selectionChanged(newBegin, newEnd));
     this.makePanel(ability);
@@ -109,6 +120,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     }
     this.offSpeedWanted();
     VOICE.speed('');
+    MOVING.end();
     Typing.closeInk();
     Typing.close();
     if (this.panel !== undefined) {
@@ -136,13 +148,18 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         VOICE.hidden();
         Typing.shown.showing = false;
         Typing.shown.hides++;
+        LIVE.seen(false);
         Typing.hidden();
+        HARDWARE.hidden();
+        MOVING.hidden();
         clipWatchHidden();
       });
       panel.on('show', () => {
         Typing.shown.showing = true;
         Typing.shown.shows++;
+        LIVE.seen(true);
         Typing.shownAgain();
+        MOVING.shownAgain();
         clipWatchShown(this.context);
         // the settings were read again for the field: a restore's style, or the other shape's
         if (HARDWARE.fixed()) {

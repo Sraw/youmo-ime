@@ -1,21 +1,21 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { PHRASES } from '../main/ets/common/Phrases';
-import {
-  clearAsk, clearNotes, clearStatus, clearToDo, FUZZY, HAPTIC, SeenFiles, Settings, settingsAfter, SettingsStore, USE_HABITS, Writer
-} from '../main/ets/common/Settings';
+import { FUZZY, HAPTIC, Settings, settingsAfter, SettingsStore, USE_HABITS, Writer } from '../main/ets/common/Settings';
+import { clearAsk, clearNotes, clearStatus, clearToDo } from '../main/ets/common/ClearLearned';
+import { SeenFiles } from '../main/ets/common/SettingsFiles';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../main/ets/common/Settle';
 import { COMMON_WORDS } from '../main/ets/common/CommonWords';
 import { NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import { RARE_CHARS } from '../main/ets/common/RareChars';
 import {
-  EXPORT_ASKED, EXPORT_KEPT, Exported, exportFailed, exportRemakes, exportUnsaved, IMPORT_ASKED, ImportAsk, ImportCounts, Imports, importStatus
+  EXPORT_ASKED, EXPORT_KEPT, Exported, exportFailed, exportRemakes, exportUnsaved, IMPORT_ASKED, IMPORT_TRIED, ImportAsk, importAskedToo, ImportCounts, Imports, importsToDo, importStatus
 } from '../main/ets/common/WordFiles';
 import {
-  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsMissed, opsOf, queued, WORD_OPS, WordPut, WordRow, WORDS_ASKED
+  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsMissed, opsOf, queued, WORD_OPS, WordOp, WordPut, WordsGone, WordRow, WORDS_ASKED
 } from '../main/ets/common/Words';
 import { Disk, Process } from './Settings.test';
-import { answerOf, askedAgain, askOf, AUTO_BACKUP, BACKUP_ASK, KeptList, KeptRestored, RESTORE } from '../main/ets/common/KeptBackups';
+import { answerOf, askedAgain, askOf, AUTO_BACKUP, BACKUP_ASK, KeptList, KeptRestored, opsLeft, RESTORE } from '../main/ets/common/KeptBackups';
 
 const APP = 'group.1516753898738609155/settings';
 const IME = 'group.1516753898738609155/settings-ime';
@@ -81,8 +81,15 @@ class Doors implements SettleDoors {
     return { outcome: 'put' };
   }
 
-  removeWords(kind: string, rows: WordRow[]): number {
-    return 0;
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
+    return { count: rows.length, undo: rows.map((r: WordRow) => r.text).join() };
+  }
+  undoRemoval(undo: string): string {
+    this.did.push(`undone ${undo}`);
+    return 'done';
+  }
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    return { outcome: 'invalid' };
   }
 
   // one learned word for each thing done, so a list tells when it was made
@@ -116,8 +123,12 @@ class Doors implements SettleDoors {
     return { install: '7', empty: false };
   }
 
+  // done while one is imported, as the app may
+  importing: () => void = () => {};
+
   importPrepared(from: string, name: string, words: number | undefined): ImportCounts {
-    this.did.push('import');
+    this.did.push(words === undefined ? 'import backup' : 'import');
+    this.importing();
     return { outcome: this.outcome, imported: 1, added: 0, blocked: 0, unread: 0 };
   }
 
@@ -153,7 +164,8 @@ class Doors implements SettleDoors {
     return true;
   }
 
-  forgetEnglishWords(texts: string[]): void {
+  forgetEnglishWords(texts: string[]): WordsGone {
+    return { count: texts.length, undo: '' };
   }
 
   restoreEnglishCorrection(texts: string[]): void {
@@ -182,6 +194,15 @@ class Keyboard {
     this.settler = this.settlerOf(this.doors);
   }
 
+  holds: boolean = false;
+  waiting: (() => void)[] = [];
+  dropped: () => void = () => {};
+
+  /** What waits now is run. */
+  passed(): void {
+    this.waiting.splice(0).forEach((f: () => void) => f());
+  }
+
   private settlerOf(doors: Doors): Settler {
     const host: SettleHost = {
       live: () => this.doors === doors,
@@ -189,9 +210,17 @@ class Keyboard {
       settings: () => this.settings,
       dropTyped: () => {
         this.did.push('typed dropped');
+        this.dropped();
       },
       clearSymbols: () => {
         this.did.push('symbols');
+      },
+      // at once, but where a case holds them, or types
+      later: (f: () => void) => {
+        this.waiting.push(f);
+        if (!this.holds && !this.typing) {
+          this.passed();
+        }
       },
       reopen: () => {
         this.did.push('reopened');
@@ -249,15 +278,33 @@ class Phone {
   }
 
   add(text: string): void {
+    this.ask({ id: 0, op: 'add', kind: ADDED, text: text, pinyin: '', rows: [] });
+  }
+
+  // its id
+  ask(op: WordOp): number {
     const s = this.app.read();
-    this.app.put(WORD_OPS, JSON.stringify(queued(opsOf(s.wordOps), s.wordsDone,
-      { id: 0, op: 'add', kind: ADDED, text: text, pinyin: '', rows: [] }, Date.now())));
+    const ops = queued(opsOf(s.wordOps), s.wordsDone, op, Date.now());
+    this.app.put(WORD_OPS, JSON.stringify(ops));
+    return ops[ops.length - 1].id;
   }
 
   // what the keyboard last listed, as done by then
   listed(): string {
     return listsOf(this.app.read().words).learned.map((w: WordRow) => w.text).join();
   }
+}
+
+// word lists asked for on the app's page, the first with the id 5; how many
+function importing(p: Phone, ...names: string[]): number {
+  names.forEach((name: string, i: number) => p.app.put(IMPORT_ASKED, importAskedToo(p.app.read(), { id: 5 + i, name: name, words: 1 })));
+  return names.length;
+}
+
+// a word list and a backup waiting
+function queueing(p: Phone, listFirst: boolean): void {
+  const asks: ImportAsk[] = [{ id: 5, name: '表.txt', words: 1 }, { id: 6, name: '学.fxlb', words: -1 }];
+  (listFirst ? asks : asks.reverse()).forEach((a: ImportAsk) => p.app.put(IMPORT_ASKED, importAskedToo(p.app.read(), a)));
 }
 
 // what a field's start writes once something else is written
@@ -290,6 +337,149 @@ export default function settleTest() {
       await written();
       expect(p.did.filter((d: string) => d === 'restore b1').length).assertEqual(1);
     });
+    // @Uat("WD-126")
+    it('a_removal_the_keyboard_has_done_is_undone_by_a_later_keyboard', 0, async () => {
+      const p = new Phone();
+      const row: WordRow = { text: '甲', pinyin: '', count: 0, lastUsed: 0, idle: 0, order: 0, table: '' };
+      const removal = p.ask({ id: 0, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] });
+      p.keyboard().field();
+      await written();
+      // listed again meanwhile, for a page opened anew
+      p.app.put(WORDS_ASKED, '2');
+      p.keyboard().field();
+      await written();
+      p.ask({ id: 0, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [row], of: removal });
+      p.keyboard().field();
+      await written();
+      expect(p.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
+      const s = p.app.read();
+      expect(opsMissed(opsOf(s.wordOps), s.wordsDone, s.wordResults).join()).assertEqual('');
+    });
+
+    it('lists_asked_for_alone_wait_for_the_keyboard_to_show_and_for_the_word_typed', 0, async () => {
+      const p = new Phone();
+      p.app.put(WORDS_ASKED, '6');
+      const k = p.keyboard();
+      k.holds = true;
+      const answered = (): string => p.app.read().wordsAnswered;
+      const waits = (): number => k.waiting.length;
+      // none written yet: at once
+      k.field();
+      await written();
+      expect(waits()).assertEqual(0);
+      expect(answered()).assertEqual('6');
+      p.app.put(WORDS_ASKED, '7');
+      k.field();
+      k.field();
+      await written();
+      expect(waits()).assertEqual(1);
+      expect(answered()).assertEqual('6');
+      k.typing = true;
+      k.passed();
+      await written();
+      expect(waits()).assertEqual(1);
+      expect(answered()).assertEqual('6');
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(waits()).assertEqual(0);
+      expect(answered()).assertEqual('7');
+      // the engine closed meanwhile: the next one's
+      p.app.put(WORDS_ASKED, '8');
+      k.field();
+      k.reopen();
+      k.passed();
+      await written();
+      expect(answered()).assertEqual('7');
+      k.field();
+      k.passed();
+      await written();
+      expect(answered()).assertEqual('8');
+      // what is to be done to them is done at once, and they are listed with it
+      p.ask({ id: 0, op: 'add', kind: '', text: '甲', pinyin: '', rows: [] });
+      p.app.put(WORDS_ASKED, '9');
+      k.field();
+      await written();
+      expect(waits()).assertEqual(0);
+      expect(answered()).assertEqual('9');
+    });
+
+    it('the_lists_of_before_a_clear_are_written_over_at_once', 0, async () => {
+      const p = new Phone();
+      p.app.put(WORDS_ASKED, '7');
+      const k = p.keyboard();
+      k.field();
+      await written();
+      k.holds = true;
+      const before = p.app.read().words;
+      p.clear(false);
+      k.field();
+      await written();
+      expect(k.waiting.length).assertEqual(0);
+      const after = p.app.read();
+      expect(after.wordsAnswered).assertEqual(after.wordsAsked);
+      expect(after.words === before).assertFalse();
+      expect(p.listed()).assertEqual('clear,symbols');
+    });
+
+    // @Uat("WD-126")
+    it('the_words_removed_leave_the_notes_with_a_clear_or_once_too_old_to_undo', 0, async () => {
+      const row: WordRow = { text: '甲', pinyin: '', count: 0, lastUsed: 0, idle: 0, order: 0, table: '' };
+      const field = async (p: Phone): Promise<string> => {
+        p.keyboard().field();
+        await written();
+        return p.sandbox.folder.get('requests-done.json') ?? '';
+      };
+      const cleared = new Phone();
+      cleared.ask({ id: 0, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] });
+      expect((await field(cleared)).includes('甲')).assertTrue();
+      cleared.clear(true);
+      const notes = await field(cleared);
+      expect(notes.length > 0 && !notes.includes('甲')).assertTrue();
+
+      // two seconds left of the hour
+      const removal = Date.now() - 3598 * 1000;
+      const left = new Phone();
+      const asked = new Phone();
+      for (const p of [left, asked]) {
+        p.app.put(WORD_OPS, JSON.stringify([{ id: removal, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] }]));
+        expect((await field(p)).includes('甲')).assertTrue();
+      }
+      asked.app.put(WORD_OPS, JSON.stringify([
+        { id: removal + 3599 * 1000, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [row], of: removal }
+      ]));
+      await new Promise<void>((resolve: () => void) => {
+        setTimeout(resolve, 2100);
+      });
+      const old = await field(left);
+      expect(old.length > 0 && !old.includes('甲')).assertTrue();
+      // asked for in time, done later
+      expect((await field(asked)).includes('甲')).assertFalse();
+      expect(asked.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
+    });
+
+    // @Uat("WD-126")
+    it('a_removal_is_undone_though_the_keyboard_was_killed_before_its_lists_were_written', 0, async () => {
+      const p = new Phone();
+      p.keyboard().field();
+      await written();
+      const before = new Map(p.group.folder);
+      const row: WordRow = { text: '甲', pinyin: '', count: 0, lastUsed: 0, idle: 0, order: 0, table: '' };
+      const removal = p.ask({ id: 0, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] });
+      p.keyboard().field();
+      await written();
+      // of all it wrote only the mark it makes at once is left
+      p.group.files.delete(IME);
+      p.group.folder.clear();
+      before.forEach((text: string, name: string) => p.group.folder.set(name, text));
+      p.ask({ id: 0, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [row], of: removal });
+      const later = p.keyboard();
+      later.field();
+      later.field();
+      later.field();
+      expect(p.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
+    });
+
     it('the_habits_are_off_though_the_phrases_file_does_not_read', 0, () => {
       const p = new Phone();
       p.app.put(PHRASES, 'dz,1=北京');
@@ -805,6 +995,219 @@ export default function settleTest() {
       await written();
       expect(p.did.join()).assertEqual('import,typed dropped');
       expect(p.listed()).assertEqual('import,typed dropped');
+    });
+
+    // @Uat("WD-138")
+    it('a_key_typed_while_an_import_is_begun_puts_it_off', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.field();
+      // its mark on the way to the disk
+      k.typing = true;
+      await written();
+      expect(p.did.join()).assertEqual('');
+      expect(k.waiting.length).assertEqual(1);
+      k.passed();
+      expect(k.waiting.length).assertEqual(1);
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('甲.txt：导入完成')).assertTrue();
+    });
+
+    // @Uat("WD-138")
+    it('an_import_put_off_in_a_field_begun_as_its_mark_was_written_is_done', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.field();
+      // it reads the mark
+      k.field();
+      k.typing = true;
+      await written();
+      expect(p.did.join()).assertEqual('');
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('甲.txt：导入完成')).assertTrue();
+    });
+
+    // @Uat("WD-138")
+    it('a_key_typed_as_an_import_ends_is_kept_and_the_next_waits', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt', '乙.txt');
+      // once the import is over, before its end is on the disk
+      k.dropped = () => {
+        k.typing = true;
+      };
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      k.dropped = () => {};
+      k.typing = false;
+      k.passed();
+      await written();
+      k.passed();
+      expect(p.did.join()).assertEqual('import,typed dropped,import,typed dropped');
+      expect(p.listed()).assertEqual(p.did.join());
+    });
+
+    it('imports_asked_for_one_after_another_are_all_done_at_the_next_field', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      const asked = importing(p, '甲.txt', '乙.txt');
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped,import,typed dropped');
+      expect(p.listed()).assertEqual(p.did.join());
+      expect(importsToDo(p.app.read()).length).assertEqual(0);
+      expect(importStatus(p.app.read()).split('\n').filter((l: string) => l.includes('导入完成')).length).assertEqual(asked);
+      k.field();
+      p.keyboard().field();
+      await written();
+      expect(p.did.filter((d: string) => d === 'import').length).assertEqual(2);
+    });
+
+    it('a_backup_waiting_behind_a_word_list_is_dropped_by_a_clear_and_the_list_imported', 0, async () => {
+      for (const listFirst of [true, false]) {
+        const p = new Phone();
+        p.keyboard().field();
+        await written();
+        queueing(p, listFirst);
+        p.clear(false);
+        const k = p.keyboard();
+        k.field();
+        await written();
+        k.field();
+        await written();
+        expect(p.did.join()).assertEqual('clear,symbols,import,typed dropped');
+      }
+    });
+
+    it('a_clear_asked_while_an_import_is_begun_or_done_lets_none_after_it_in_first', 0, async () => {
+      // begun, its mark still on its way to the disk as a field clears: it is let go
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      queueing(p, false);
+      k.field();
+      p.clear(true);
+      k.field();
+      await written();
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('clear all,symbols');
+      // the list being imported as the user clears: it is done, the backup behind it is not, and the clear comes after
+      const q = new Phone();
+      const later = q.keyboard();
+      later.field();
+      await written();
+      queueing(q, true);
+      later.doors.importing = () => q.clear(false);
+      later.field();
+      await written();
+      expect(q.did.join()).assertEqual('import,typed dropped');
+      later.field();
+      await written();
+      expect(q.did.join()).assertEqual('import,typed dropped,clear,symbols');
+    });
+
+    it('a_word_list_asked_for_after_a_clear_is_there_at_the_end', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.doors.importing = () => {
+        k.doors.importing = () => {};
+        p.clear(true);
+        p.app.put(IMPORT_ASKED, importAskedToo(p.app.read(), { id: 9, name: '乙.txt', words: 1 }));
+      };
+      k.field();
+      await written();
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped,clear all,symbols,import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('乙.txt：导入完成')).assertTrue();
+    });
+
+    it('a_backup_let_go_by_a_plain_clear_leaves_the_mark_of_the_list_begun_after_it', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      queueing(p, false);
+      k.field();
+      p.clear(false);
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('clear,symbols,import,typed dropped');
+      expect(p.app.read().importTried).assertEqual(5);
+    });
+
+    it('an_import_that_ended_the_keyboard_leaves_the_next_to_be_done', 0, async () => {
+      const p = new Phone();
+      importing(p, '甲.txt', '乙.txt');
+      const k = p.keyboard();
+      k.mail.store.put(IMPORT_TRIED, 5);
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      const said = importStatus(p.app.read()).split('\n');
+      expect(said[0]).assertEqual('甲.txt：没导入完：键盘中途停了，可以再导入一次');
+      expect(said[1].startsWith('乙.txt：导入完成')).assertTrue();
+    });
+
+    it('after_an_import_not_all_saved_the_next_waits_for_an_engine_opened_anew', 0, async () => {
+      const p = new Phone();
+      importing(p, '甲.txt', '乙.txt');
+      const k = p.keyboard();
+      k.doors.outcome = 'unsaved';
+      // typed as it ends: another engine would take that with it
+      k.dropped = () => {
+        k.typing = true;
+      };
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      k.typing = false;
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped,reopened,import,typed dropped');
+      const said = importStatus(p.app.read()).split('\n');
+      expect(said[0]).assertEqual('甲.txt：没全存下：腾出空间，再导入一次');
+      expect(said[1].startsWith('乙.txt：导入完成')).assertTrue();
+    });
+
+    it('a_backup_restored_is_not_restored_again_though_the_keyboards_preferences_are_lost', 0, async () => {
+      const p = new Phone();
+      const s = p.app.read();
+      p.app.put(BACKUP_ASK, askedAgain(askOf(s.backupAsk), answerOf(s.backupAnswer), { id: 0, op: RESTORE, name: 'b1' }, Date.now()));
+      p.keyboard().field();
+      await written();
+      p.group.files.delete(IME);
+      const lost = p.keyboard();
+      lost.field();
+      lost.field();
+      lost.field();
+      await written();
+      expect(p.did.filter((d: string) => d === 'restore b1').length).assertEqual(1);
+      // the list is made again, and nothing waits
+      const after = p.app.read();
+      expect(answerOf(after.backupAnswer).backups.length).assertEqual(1);
+      expect(opsLeft(askOf(after.backupAsk), answerOf(after.backupAnswer)).length).assertEqual(0);
     });
   });
 }

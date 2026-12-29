@@ -4,15 +4,24 @@
  */
 package org.fcitx.fcitx5.android.input.clipboard
 
+import android.app.Activity
+import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import splitties.dimensions.dp
@@ -72,5 +81,32 @@ class ClipboardUiTest {
         val squeezed = ui.favoritesTab.width
         places(false, room = false, width = narrow)
         assertTrue("one line: ${ui.favoritesTab.width} wider than $squeezed", ui.favoritesTab.width > squeezed)
+    }
+
+    // the list takes a card out while the page's fade is still to start: left in the fade, it had a parent once the list wanted it back
+    @Test
+    fun aCardTakenOutAsThePageIsShownAgainHasNoOtherParent() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val ui = ClipboardUi(activity, ThemeManager.activeTheme)
+        ui.recentList.layoutManager = LinearLayoutManager(activity)
+        ui.recentList.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+                object : RecyclerView.ViewHolder(TextView(activity).apply { text = "card" }) {}
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+            override fun getItemCount() = 5
+        }
+        activity.setContentView(ui.root)
+        shadowOf(Looper.getMainLooper()).idle()
+        ui.show(ClipboardPage.Recent, ClipboardShows.Empty)
+        shadowOf(Looper.getMainLooper()).idle()
+        // as the list, then the list again after a page more is read
+        repeat(2) {
+            ui.show(ClipboardPage.Recent, ClipboardShows.List)
+            val card = ui.recentList.getChildAt(0) ?: error("no card")
+            ui.recentList.removeView(card)
+            ui.root.viewTreeObserver.dispatchOnPreDraw()
+            assertNull("$it: ${card.parent}", card.parent)
+            ui.recentList.addView(card, 0)
+        }
     }
 }

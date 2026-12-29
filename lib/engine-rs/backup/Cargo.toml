@@ -15,6 +15,7 @@ name = "youmo-backup"
 path = "src/main.rs"
 
 [dependencies]
+youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-host = { path = "../host" }
 youmo-os-file = { path = "../os-file" }
@@ -29,6 +30,7 @@ unicode-normalization = "0.1"
 [dev-dependencies]
 youmo-os-file = { path = "../os-file", features = ["testing"] }
 tempfile = "3"
+youmo-pack = { path = "../pack" }
 
 [lints]
 workspace = true

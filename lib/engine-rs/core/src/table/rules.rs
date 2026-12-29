@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use crate::data::DataError;
+use crate::text::offset_by_code_points;
 
 struct Part {
     from_end: bool,
@@ -15,11 +16,18 @@ struct Rule {
     parts: Vec<Part>,
 }
 
-/// A table's 组词规则 as libime reads them (`table/PhraseRules.kt`): `e2=p11+p12+p21+p22` codes a two-character
+/// A table's 组词规则 as libime reads them: `e2=p11+p12+p21+p22` codes a two-character
 /// phrase from the first two keys of each, `a4=p11+p21+p31+n11` one of four or more (`n` counts characters from
 /// the end); a key index may be a letter counting from the code's end (`z` last). The first rule that applies wins.
 pub struct PhraseRules {
     rules: Vec<Rule>,
+}
+
+/// A character's code, read where it is.
+pub trait Keyed {
+    fn length(&self) -> usize;
+
+    fn key(&self, at: usize) -> u16;
 }
 
 impl PhraseRules {
@@ -33,7 +41,7 @@ impl PhraseRules {
     }
 
     /// `encode`: the code of [text] from its characters' [code_of]; None if no rule applies or a character has none.
-    pub fn encode(&self, text: &[u16], code_of: &dyn Fn(&[u16]) -> Option<Vec<u16>>) -> Option<Vec<u16>> {
+    pub fn encode<C: Keyed>(&self, text: &[u16], code_of: &dyn Fn(&[u16]) -> Option<C>) -> Option<Vec<u16>> {
         let chars = code_points(text);
         self.rules.iter().find_map(|rule| {
             let applies = if rule.exact { chars.len() == rule.length } else { chars.len() >= rule.length };
@@ -42,7 +50,7 @@ impl PhraseRules {
     }
 }
 
-fn apply(rule: &Rule, chars: &[&[u16]], code_of: &dyn Fn(&[u16]) -> Option<Vec<u16>>) -> Option<Vec<u16>> {
+fn apply<C: Keyed>(rule: &Rule, chars: &[&[u16]], code_of: &dyn Fn(&[u16]) -> Option<C>) -> Option<Vec<u16>> {
     let mut out = Vec::new();
     let mut taken: Vec<(usize, i64, bool)> = Vec::new();
     // p00: a placeholder some tables pad their rules with
@@ -52,11 +60,11 @@ fn apply(rule: &Rule, chars: &[&[u16]], code_of: &dyn Fn(&[u16]) -> Option<Vec<u
         }
         let index = if part.from_end { chars.len() - part.char } else { part.char - 1 };
         let code = code_of(chars[index])?;
-        let at = if part.key > 0 { part.key as i64 - 1 } else { code.len() as i64 + part.key as i64 };
+        let at = if part.key > 0 { part.key as i64 - 1 } else { code.length() as i64 + part.key as i64 };
         let key_from_end = part.key < 0;
         // a key named from both ends is taken once, checked as the Kotlin rule checks it
-        if (0..code.len() as i64).contains(&at) && !taken.contains(&(index, at, !key_from_end)) {
-            out.push(code[at as usize]);
+        if (0..code.length() as i64).contains(&at) && !taken.contains(&(index, at, !key_from_end)) {
+            out.push(code.key(at as usize));
             taken.push((index, at, key_from_end));
         }
     }
@@ -101,33 +109,28 @@ fn parse(name: &str, value: &str) -> Result<Rule, DataError> {
 /// `PhraseRules.codePoints`: [text] cut into its code points, a lone surrogate one of its own.
 pub fn code_points(text: &[u16]) -> Vec<&[u16]> {
     let mut out = Vec::new();
-    let mut i = 0;
-    while i < text.len() {
-        let pair = i + 1 < text.len() && is_high(text[i]) && is_low(text[i + 1]);
-        let next = if pair { i + 2 } else { i + 1 };
-        out.push(&text[i..next]);
-        i = next;
+    let mut rest = text;
+    while !rest.is_empty() {
+        let (one, after) = rest.split_at(offset_by_code_points(rest, 0, 1));
+        out.push(one);
+        rest = after;
     }
     out
-}
-
-/// `codePointCount` of the whole of [text].
-pub fn code_point_count(text: &[u16]) -> usize {
-    let pairs = text.windows(2).filter(|w| is_high(w[0]) && is_low(w[1])).count();
-    text.len() - pairs
-}
-
-fn is_high(c: u16) -> bool {
-    (0xd800..0xdc00).contains(&c)
-}
-
-fn is_low(c: u16) -> bool {
-    (0xdc00..0xe000).contains(&c)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    impl Keyed for Vec<u16> {
+        fn length(&self) -> usize {
+            self.len()
+        }
+
+        fn key(&self, at: usize) -> u16 {
+            self[at]
+        }
+    }
 
     fn u(s: &str) -> Vec<u16> {
         s.encode_utf16().collect()
@@ -203,7 +206,6 @@ mod tests {
     fn counts_code_points() {
         let t = u("𠜎字");
         assert_eq!(code_points(&t).len(), 2);
-        assert_eq!(code_point_count(&t), 2);
-        assert_eq!(code_point_count(&[0xd800, 0xd800]), 2);
+        assert_eq!(code_points(&[0xd800, 0xd800]).len(), 2);
     }
 }

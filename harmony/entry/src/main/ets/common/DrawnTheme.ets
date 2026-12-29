@@ -6,7 +6,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   settleThemes, stoppedThemes, ThemeGuard, themeKeyName, ThemeShown, themeShown, ThemeSlots, ThemeVersions, themeVersions
 } from 'libyoumo_ohos.so';
-import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice } from './Settings';
+import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, themePuts } from './Settings';
 
 // in the data directory: the imported packs, and Android's built-in ones unpacked, each a directory under its id
 export const THEMES_DIR = 'themes';
@@ -73,12 +73,14 @@ export interface DrawGuard {
   begin(key: string, landscape: boolean): boolean;
   drew(): void;
   hidden(): boolean;
+  stopped(key: string): boolean;
 }
 
 // youmo-themes' doors, each with the data directory
 export interface ThemeDoors {
   shown(home: string, slots: ThemeSlots, systemDark: boolean): ThemeShown;
-  guard(home: string): DrawGuard;
+  // picture: of the packs' moving pictures
+  guard(home: string, picture: boolean): DrawGuard;
   stopped(home: string): string[];
   settle(home: string, keys: string[]): void;
   keyName(key: string): string;
@@ -90,8 +92,8 @@ class NativeDoors implements ThemeDoors {
     return themeShown(home, slots, systemDark);
   }
 
-  guard(home: string): DrawGuard {
-    return new ThemeGuard(home);
+  guard(home: string, picture: boolean): DrawGuard {
+    return new ThemeGuard(home, picture);
   }
 
   stopped(home: string): string[] {
@@ -114,13 +116,14 @@ class NativeDoors implements ThemeDoors {
 export const NATIVE: ThemeDoors = new NativeDoors();
 
 function slotsOf(s: Settings): ThemeSlots {
-  return { follow: s.followDark, light: s.lightTheme.value(), dark: s.darkTheme.value(), normal: s.normalTheme.value() };
+  return { follow: s.followDark, light: s.lightTheme.value(), dark: s.darkTheme.value(), normal: s.normalTheme.value(),
+    lightKept: s.lightKept, darkKept: s.darkKept, normalKept: s.normalKept };
 }
 
 // the app's: the settings on the themes the keyboard stopped drawing back to the default; what the user is told, '' for
 // nothing. The list goes only once they are written: a theme still chosen would be drawn again
 export function settleStopped(disk: ThemeDisk, s: Settings, nameOf: (choice: ThemeChoice) => string,
-  put: (key: string, value: string) => Promise<void>, doors: ThemeDoors = NATIVE): string {
+  change: (puts: [string, string | boolean][]) => Promise<void>, doors: ThemeDoors = NATIVE): string {
   const home = disk.ready() && s.appOk ? disk.path('.') : '';
   const keys = home.length > 0 ? doors.stopped(home) : [];
   if (keys.length === 0) {
@@ -129,7 +132,8 @@ export function settleStopped(disk: ThemeDisk, s: Settings, nameOf: (choice: The
   const names = keys.map((k: string) => doors.keyName(k));
   const slots: [string, ThemeChoice, string][] =
     [[NORMAL_THEME, s.normalTheme, 'pixel#dark'], [LIGHT_THEME, s.lightTheme, 'pixel#light'], [DARK_THEME, s.darkTheme, 'pixel#dark']];
-  Promise.all(slots.filter((t) => t[1].pack.length > 0 && names.includes(t[1].name)).map((t) => put(t[0], t[2])))
+  const puts = slots.filter((t) => t[1].pack.length > 0 && names.includes(t[1].name)).flatMap((t) => themePuts(t[0], t[2]));
+  (puts.length > 0 ? change(puts) : Promise.resolve())
     .then(() => doors.settle(home, keys))
     .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'theme reset: %{public}s', e.message));
   const said = names.map((n: string) => nameOf(new ThemeChoice(n, false, n)));
@@ -147,6 +151,7 @@ export class ThemeShelf {
   // the packs' names by their theme.xml: read once
   private readonly read: Map<string, ThemeVersions | null> = new Map();
   private made: DrawGuard | undefined = undefined;
+  private madePicture: DrawGuard | undefined = undefined;
 
   // [keyboard] false in the app, where a mark is of a keyboard that may be drawing now
   constructor(disk: ThemeDisk, keyboard: boolean, doors: ThemeDoors = NATIVE) {
@@ -158,12 +163,19 @@ export class ThemeShelf {
   // made once the data directory is found: a mark there before is of a keyboard that ended drawing
   private guard(): DrawGuard | undefined {
     if (this.made === undefined && this.keyboard && this.disk.ready()) {
-      this.made = this.doors.guard(this.disk.path('.'));
+      this.made = this.doors.guard(this.disk.path('.'), false);
     }
     return this.made;
   }
 
-  // an imported pair follows the system whatever the setting says, a built-in keeps the setting's version
+  /** The moving pictures', undefined while the data directory is not found. */
+  pictureGuard(): DrawGuard | undefined {
+    if (this.madePicture === undefined && this.keyboard && this.disk.ready()) {
+      this.madePicture = this.doors.guard(this.disk.path('.'), true);
+    }
+    return this.madePicture;
+  }
+
   of(s: Settings, systemDark: boolean): DrawnTheme {
     if (!this.disk.ready()) {
       // no pack read yet: the engine's own themes alone

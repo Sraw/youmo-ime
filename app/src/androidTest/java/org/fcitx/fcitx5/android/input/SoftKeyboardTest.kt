@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.inputMethodManager
@@ -165,7 +166,7 @@ class SoftKeyboardTest {
         assertFieldBecomes("你好")
     }
 
-    // nothing typed, 1 is ，。？！ and a quick second press replaces the last; while typing it is 分词
+    // nothing typed, 1 is the first of its long press and a quick second press replaces the last; while typing it is 分词
     @Test
     fun nineKeysOneIsPunctuationTillSomethingIsTyped() {
         // 连按 on at 中 (0.6 s) whatever the device has; Fast's 0.4 s leaves less room
@@ -175,17 +176,17 @@ class SoftKeyboardTest {
         try {
             launch(inputMethod = InputMethodCatalog.PINYIN, nineKeys = true)
             pressOneTwiceSoon()
-            assertFieldBecomes("。")
+            assertFieldBecomes("；")
             key(onKeyboard().text("ABC")).click()
             key(onKeyboard().text("分词"))
             tap(R.string.a11y_key_backspace)
-            key(onKeyboard().text("，。？！"))
+            key(onKeyboard().text("：；～"))
         } finally {
             multiTap.setValue(before)
         }
     }
 
-    // a no-learning field is not read back: the cursor the editor reports after ， is what tells it is there
+    // a no-learning field is not read back: the cursor the editor reports after ： is what tells it is there
     @Test
     fun nineKeysOnePressedAgainInAFieldNotLearnedFromTakesThePlaceOfTheLast() {
         val multiTap = AppPrefs.getInstance().keyboard.t9MultiTap
@@ -195,16 +196,16 @@ class SoftKeyboardTest {
             launch(action = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, inputMethod = InputMethodCatalog.PINYIN, nineKeys = true)
             val one = oneKey()
             val first = press(one)
-            // after the editor's report of ， (before it, ，。 goes in: commitOverEngine) and within 0.9 s; a slower device skips
-            assertFieldBecomes("，")
+            // after the editor's report of ： (before it, ：； goes in: commitOverEngine) and within 0.9 s; a slower device skips
+            assertFieldBecomes("：")
             instrumentation.waitForIdleSync()
             val reported = SystemClock.uptimeMillis() - first
             assumeTrue(
-                "the editor reported ， $reported ms after the press: too late for 连按's ${T9MultiTap.Slow.timeout} ms",
+                "the editor reported ： $reported ms after the press: too late for 连按's ${T9MultiTap.Slow.timeout} ms",
                 reported < T9MultiTap.Slow.timeout - PRESS_LATENCY,
             )
             press(one)
-            assertFieldBecomes("。")
+            assertFieldBecomes("；")
         } finally {
             multiTap.setValue(before)
         }
@@ -219,7 +220,7 @@ class SoftKeyboardTest {
     }
 
     // found once: a search takes time out of 连按's window
-    private fun oneKey(): Rect = key(onKeyboard().text("，。？！")).visibleBounds
+    private fun oneKey(): Rect = key(onKeyboard().text("：；～")).visibleBounds
 
     /** Injected, since a click waits for the screen to settle; returns when it went down. */
     private fun press(bounds: Rect): Long {
@@ -236,7 +237,7 @@ class SoftKeyboardTest {
     @Test
     fun englishOffersAWordOnceTyped() {
         // not left learned by an earlier run, nor kept after this one
-        fun forget() = withFcitx { forgetEnglishWords(listOf("qwzx")) }
+        fun forget() = withFcitx { learning(LearningOp.ForgetEnglish(listOf("qwzx"))) }
         forget()
         try {
             launch(inputMethod = ENGLISH)

@@ -2,46 +2,17 @@
 // SwipePageDoor.
 import { preferences } from '@kit.ArkData';
 import type {
-  SwipeCommandGroup, SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
+  SwipeAdded, SwipeCommandGroup, SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
 } from 'libyoumo_ohos.so';
+import { commandKnown, commandName } from './CommandNames';
 import { SHUANGPIN, STROKE } from './InputMethods';
 import { LayoutEntry } from './Layouts';
 import { PET_ACTIONS } from './FxSettings';
 import { DRAWS_GLIDE, KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings, SWIPE_DOWN, SWIPE_DOWN_AT, SWIPE_UP, SWIPE_UP_AT } from './Settings';
 
-// KeyShortcutLooks' names and short marks, by KeyCommand's keys in its order
-export const COMMANDS: string[][] = [
-  ['select_all', '全选', '全选'], ['copy', '复制', '复制'], ['cut', '剪切', '剪切'], ['paste', '粘贴', '粘贴'],
-  ['undo', '撤销', '撤销'], ['redo', '重做', '重做'], ['clear', '清除', '清除'], ['restore', '恢复刚删除的', '恢复'],
-  ['field_start', '光标到开头', '开头'], ['field_end', '光标到结尾', '结尾'], ['select_to_start', '选中至文首', '选首'],
-  ['select_to_end', '选中至文尾', '选尾'], ['edit_menu', '编辑菜单', '编辑'], ['swipe_select', '滑选', '滑选'],
-  ['panel', '打开 ⋯ 面板', '面板'], ['clipboard', '剪贴板', '剪贴'], ['quick_input', '快速输入', '快速'], ['emoji', '表情', '表情'], ['voice', '语音输入', '语音'],
-  ['symbols', '符号面板', '符号'], ['number_pad', '数字键盘', '数字'], ['chaizi', '拆字', '拆字'],
-  ['trad_simp', '切简繁', '简繁'], ['full_width', '全角', '全角'], ['punctuation', '中英文标点', '标点'],
-  ['candidate_reading', '候选词注音', '注音'], ['handwriting', '手写', '手写'], ['floating', '悬浮键盘', '悬浮'],
-  ['choose_keyboard', '切键盘', '键盘'], ['switch_input_method', '切输入法', '切换'],
-  ['choose_input_method', '选输入法', '输入法'], ['hide_keyboard', '收起键盘', '收起'],
-  ['stroke_h', '笔画：横', '横'], ['stroke_s', '笔画：竖', '竖'], ['stroke_p', '笔画：撇', '撇'], ['stroke_n', '笔画：点', '点'],
-  ['stroke_z', '笔画：折', '折'], ['filter_kind', '切换笔画/声调筛选', '调笔'],
-  ['singles', '全/单（只列单字）', '单'], ['tone_1', '一声', 'ˉ'], ['tone_2', '二声', 'ˊ'],
-  ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具']
-];
-
-// the commands' picker's tabs, by KeyCommand's groups' keys
-const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标'], ['panel', '面板'],
-  ['keyboard', '键盘'], ['switch', '开关'], ['stroke', '笔画声调']]);
-
-export function commandGroupName(key: string): string {
-  return COMMAND_GROUPS.get(key) ?? key;
-}
-
 // the tab [command] is on; -1: on none
 export function tabOfCommand(groups: SwipeCommandGroup[], command: string): number {
   return groups.findIndex((g: SwipeCommandGroup) => g.commands.includes(command));
-}
-
-export function commandName(key: string): string {
-  return COMMANDS.find((c: string[]) => c[0] === key)?.[1] ?? key;
 }
 
 // a two-finger gesture's command as its page says it: [offered] what the keyboard does here, another platform's noted
@@ -49,14 +20,10 @@ export function gestureSaid(key: string, offered: string[]): string {
   if (key === 'none') {
     return '无';
   }
-  if (!COMMANDS.some((c: string[]) => c[0] === key)) {
+  if (!commandKnown(key)) {
     return '新版本的命令';
   }
   return offered.includes(key) ? commandName(key) : `${commandName(key)}（鸿蒙上用不了）`;
-}
-
-export function commandMark(key: string): string {
-  return COMMANDS.find((c: string[]) => c[0] === key)?.[2] ?? '';
 }
 
 const TITLES: Map<string, string> = new Map([['full', '全键盘'], ['t9', '九键'], ['g14', '14 键'], ['g18', '18 键'],
@@ -91,6 +58,8 @@ export function slotShort(slot: SwipeSlotData): string | undefined {
       return commandName(slot.command);
     case 'text':
       return slot.text;
+    case 'press':
+      return `按键 ${slot.key}`;
     default:
       return undefined;
   }
@@ -119,6 +88,8 @@ export function slotSummary(slot: SwipeSlotData, first: string | undefined): str
       const name = `命令：${commandName(slot.command)}`;
       return !slot.asText ? name : slot.label.trim().length > 0 ? labelled(name, slot.label) : `${name}（显示成文字）`;
     }
+    case 'press':
+      return `按键：${slot.key}`;
     case 'text':
       return labelled(`文字：${slot.text}`, slot.label);
     default:
@@ -143,6 +114,11 @@ export function layoutTabsOf(scheme: string, methods: string[], drawn: (LayoutEn
     }
   });
   return tabs;
+}
+
+/** A row of caps as tall as its tallest key with its 共用 under it ([tagged], [tag] high), so the next row starts below both. */
+export function capRowHeight(caps: number[], tagged: boolean[], tag: number): number {
+  return Math.max(0, ...caps.map((h: number, i: number) => tagged[i] ? h + tag : h));
 }
 
 /** A tab's title: a layout's name, else the app's tab's. */
@@ -235,6 +211,31 @@ export function storedOf(s: Settings): SwipeStored {
     left: s.swipeLeft && s.drawing !== DRAWS_GLIDE, right: s.swipeRight && s.drawing !== DRAWS_GLIDE,
     leftAt: s.swipeLeftAt, rightAt: s.swipeRightAt
   };
+}
+
+// what an add to a key's long press, or ([scroll]) to a list, says under its field; '' where all of it went in. An item
+// is KeyLists.MAX_ITEM's sixteen characters at most, said as Android's popup_overrides_too_long
+export function addedSaid(added: SwipeAdded, scroll: boolean, max: number): string {
+  if (added.code.length > 0) {
+    return `${added.code} 是键盘内部用的按键码，不能设成按键字符。`;
+  }
+  if (added.long.length > 0) {
+    return '每项最多 16 个字，没有加上；长的请用滑动的文字。';
+  }
+  return !added.full ? '' : scroll ? `一列最多 ${max} 项，多出的没有加上。` : `一个键最多 ${max} 个字符，多出的没有加上。`;
+}
+
+// what the page's door holds now put back into [s], so that all that reads the settings after an action reads its change.
+// 左滑 and 右滑 are not the door's to change, and storedOf gives them as they take effect
+export function storedIn(s: Settings, now: SwipeStored): void {
+  s.keySwipes = now.swipes;
+  s.keyLists = now.lists;
+  s.swipeUp = now.up;
+  s.swipeDown = now.down;
+  s.swipeUpAt = now.upAt;
+  s.swipeDownAt = now.downAt;
+  s.scrollLists = now.scroll;
+  s.petActions = now.pet;
 }
 
 export class SwipeWrites {

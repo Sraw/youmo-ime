@@ -12,14 +12,14 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
-import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.WideSide
 import org.fcitx.fcitx5.android.input.keyboard.WideSideKeyboard
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 import org.fcitx.fcitx5.android.utils.unset
 import splitties.dimensions.dp
+import kotlin.math.ceil
 
-/** The input view's side area on a large screen, laid over its split dock ([InputView.placeBoard]). */
+/** The input view's side area, laid over its split dock ([InputView.placeBoard]). */
 internal class WideSidePlacing(
     private val parent: ConstraintLayout,
     private val bar: View,
@@ -42,13 +42,15 @@ internal class WideSidePlacing(
         })
     }
 
-    /** Only a split's dock on a large screen (Android draws both the split and the side area): never one-handed nor floating. */
-    fun decide(placement: SplitKeyboard.Placement?, oneHanded: Boolean, large: Boolean, keyboardShown: Boolean): SplitKeyboard.Wide? {
+    /** Only a split's dock: never one-handed nor floating. */
+    fun decide(placement: SplitKeyboard.Placement?, oneHanded: Boolean, keyboardShown: Boolean, widthDp: Int, cutPx: Pair<Int, Int>): SplitKeyboard.Wide? {
         val narrow = keyboardShown && keyboards.narrowShown
-        decided = if (placement == null || oneHanded || !large) null
-        else SplitKeyboard.wide(true, ThemeManager.prefs.wideSide.getValue().side, placement, narrow, TextKeyboard.widthDp(parent.context))
+        decided = if (placement == null || oneHanded) null
+        else SplitKeyboard.wide(ThemeManager.prefs.wideSide.getValue().side, placement, narrow, widthDp, dpUp(cutPx.first) to dpUp(cutPx.second))
         return decided
     }
+
+    private fun dpUp(px: Int) = ceil(px / parent.resources.displayMetrics.density).toInt()
 
     private var decided: SplitKeyboard.Wide? = null
 
@@ -75,7 +77,8 @@ internal class WideSidePlacing(
         if (area?.kind == SplitKeyboard.AreaKind.PAD) {
             val far = if (placement.side == SplitKeyboard.Dock.LEFT) rightPadding else leftPadding
             far.updateLayoutParams<LayoutParams> {
-                if (far === leftPadding) leftMargin = parent.dp(area.widthDp) + edgeLeft else rightMargin = parent.dp(area.widthDp) + edgeRight
+                if (far === leftPadding) leftMargin = parent.dp(area.xDp + area.widthDp) + edgeLeft
+                else rightMargin = parent.dp(widthDp - area.xDp) + edgeRight
             }
             return
         }

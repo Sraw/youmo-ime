@@ -1,4 +1,4 @@
-"""The table of specs/app.md (Voice, Quiet): VoiceQuiet's rule and the rules it was chosen over,
+"""The table of specs/voice.md (Voice, Quiet): VoiceQuiet's rule and the rules it was chosen over,
 measured on the app's pipeline on the host. Each talk: speech (or none) with silence around it, in a
 room's noise, fed window by window (512 samples) through Gain2 (the app's VoiceGain, tailquiet's
 tq.py) to the 060 streaming recognizer with the app's endpoints (beam 16), and to silero VAD

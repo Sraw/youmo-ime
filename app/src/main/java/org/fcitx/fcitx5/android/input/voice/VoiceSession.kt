@@ -151,7 +151,7 @@ class VoiceSession(
                 if (!over) ui.interrupted()
             }
         }
-        val listener = VoiceListener(run, models, out, timed, thread ?: VoiceListener.THREAD)
+        val listener = VoiceListener(run, models, out, timed, thread ?: VoiceListener.executor)
         this.listener = listener
         language.listener = listener
         tellField(force = true)
@@ -245,9 +245,15 @@ class VoiceSession(
         tell(RsVoiceEvent.UserStop(at))
     }
 
+    /** Begun held, found a tap: typed as it is said from here. */
+    fun goesOn() {
+        if (!over && !stopped && composes) tell(RsVoiceEvent.GoesOn)
+    }
+
     /**
      * Tapped to end: what shows is typed now, nothing more recorded or recognized, and what the talk still had on its way
-     * dropped; but what was said while the models loaded is recognized first, as after a lift. [at]: uptime ms of the tap.
+     * dropped; but what was said while the models loaded, or on a hot phone, and shows nowhere yet is recognized first, as
+     * after a lift. [at]: uptime ms of the tap.
      */
     fun typeShown(at: Long) {
         if (over || stopped) return
@@ -485,7 +491,7 @@ class VoiceSession(
         @VisibleForTesting
         internal var told: ((RsVoiceEvent) -> Unit)? = null
 
-        /** The JVM tests' thread for the talk's pushes; null: [VoiceListener.THREAD]. */
+        /** The JVM tests' thread for the talk's pushes; null: [VoiceListener.executor]. */
         @VisibleForTesting
         internal var thread: Executor? = null
 

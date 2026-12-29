@@ -13,7 +13,7 @@ use youmo_host::quickphrase_store::{MAX_ENTRIES, QuickPhraseStore, Removed};
 fn entry(s: &str) -> QuickPhraseEntry {
     let p: Vec<&str> = s.split(' ').collect();
     let (key, note) = files::split(p[0]);
-    QuickPhraseEntry { key, content: p[1].into(), note, folder: p[2].into() }
+    QuickPhraseEntry { key, content: p[1].into(), note, folder: p[2].into(), ..Default::default() }
 }
 
 #[test]

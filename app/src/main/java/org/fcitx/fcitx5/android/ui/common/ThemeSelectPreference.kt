@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.ui.common
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
+import org.fcitx.fcitx5.android.data.theme.ManagedThemePreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ResponsiveThemeListView
@@ -37,7 +38,8 @@ class ThemeSelectPreference(context: Context, private val defaultTheme: Theme) :
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 adapter.selectedTheme?.let {
                     if (callChangeListener(it.name)) {
-                        persistString(it.name)
+                        // not persistString: with it goes whether its version is kept
+                        (ThemeManager.prefs.managedPreferences.getValue(key) as ManagedThemePreference).setValue(it)
                         notifyChanged()
                     }
                 }

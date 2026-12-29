@@ -2,9 +2,11 @@ import AudioToolbox
 import CoreHaptics
 import UIKit
 
-// what UIDevice.playInputClick asks of the keyboard's view
-extension UIInputView: UIInputViewAudioFeedback {
-    public var enableInputClicksWhenVisible: Bool { true }
+/// The keyboard's root. Not the UIInputView UIKit makes itself: one made and let go is never freed (iOS 27.2, with nothing
+/// in it either), and each showing left one with its layout engine, some 50 KB.
+final class KeyboardRoot: UIView, UIInputViewAudioFeedback {
+    // what UIDevice.playInputClick asks of the keyboard's view
+    var enableInputClicksWhenVisible: Bool { true }
 }
 
 /// A key's buzz and sound (the theme's, else a click), each by its 跟随系统设置 / 启用 / 禁用.
@@ -12,6 +14,11 @@ final class KeyFeedback {
     enum Sound: SystemSoundID {
         case letter = 1104, delete = 1155, function = 1156
     }
+
+    #if DEBUG
+    /// What each press sounds like, "buzz" for a held one's alone.
+    static var told: ((String) -> Void)?
+    #endif
 
     var settings = KeySettings() { didSet { readySounds() } }
     var fx = FxSettings() { didSet { readySounds() } }
@@ -27,6 +34,9 @@ final class KeyFeedback {
     /// [layoutSound] the key's layout `sound=`, [kind] its kind: which of the theme's sounds it plays, [own] the file it
     /// gives the key alone.
     func press(_ sound: Sound, layoutSound: String = "", kind: String = "", own: String? = nil) {
+        #if DEBUG
+        Self.told?("\(sound)")
+        #endif
         buzz(longPress: false)
         switch settings.sound {
         // by the system's own 按键音 switch, which cannot be read: the theme's sounds only where 启用
@@ -45,6 +55,9 @@ final class KeyFeedback {
 
     /// 跟随系统设置 buzzes not: the system's switch cannot be read, and is off as installed.
     func buzz(longPress: Bool) {
+        #if DEBUG
+        if longPress { Self.told?("buzz") }
+        #endif
         guard settings.haptic == .enabled else { return }
         let strength = longPress ? settings.longStrength : settings.strength
         let ms = longPress ? settings.longBuzzMs : settings.buzzMs

@@ -7,6 +7,8 @@ package org.fcitx.fcitx5.android.uat
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.ContextWrapper
+import android.content.pm.PackageManager.PERMISSION_DENIED
+import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.content.Intent
 import android.os.UserManager
 import android.text.InputType
@@ -102,6 +104,48 @@ class VoicePermissionUatTest : VoiceTapUat() {
         assertEquals(listOf("no microphone permission, its page shown"), refused)
     }
 
+    // the dialog's window put the keyboard away, and below Android 12 the system leaves it so
+    @Test
+    @Uat("VO-01")
+    fun theKeyboardComesBackToTheFieldTheMicrophoneWasAskedForInAndToNoOther() {
+        var shown = 0
+        h.service.showSelf = { shown++ }
+        fun answered(granted: Boolean) {
+            holdSpace()
+            val page = Robolectric.buildActivity(VoicePermissionActivity::class.java).setup().get()
+            h.finish()
+            val request = shadowOf(page).lastRequestedPermission
+            @Suppress("DEPRECATION")
+            page.onRequestPermissionsResult(request.requestCode, request.requestedPermissions, intArrayOf(if (granted) PERMISSION_GRANTED else PERMISSION_DENIED))
+        }
+        h.start(fieldId = 7)
+        answered(granted = false)
+        assertEquals("not before the field has the focus again", 0, shown)
+        h.start(fieldId = 7)
+        assertEquals("refused", 1, shown)
+        answered(granted = true)
+        h.start(fieldId = 8)
+        h.start(fieldId = 7)
+        assertEquals("another field came first", 1, shown)
+        h.finish()
+        h.start(fieldId = 7)
+        assertEquals("nothing asked", 1, shown)
+        answered(granted = true)
+        h.advance(VoicePermissionActivity.COMES_BACK_MS)
+        h.start(fieldId = 7)
+        assertEquals("the user long gone elsewhere", 1, shown)
+        // a web page's field, which no id tells from the page's others
+        h.start(fieldId = -1)
+        answered(granted = true)
+        h.start(fieldId = -1, packageName = "org.example.other")
+        assertEquals("another app's", 1, shown)
+        h.start(fieldId = -1)
+        assertEquals("not the first since", 1, shown)
+        answered(granted = true)
+        h.start(fieldId = -1)
+        assertEquals("the first to start, at once", 2, shown)
+    }
+
     @Test
     @Uat("VO-90")
     fun aSecondPressWhileTheFirstWaitsIsOneNotice() {
@@ -117,7 +161,7 @@ class VoicePermissionUatTest : VoiceTapUat() {
     fun aPageRefusedWithAnErrorIsSaidAtOnce() {
         VoicePermissionActivity.start(object : ContextWrapper(app) {
             override fun startActivity(intent: Intent?) = throw ActivityNotFoundException()
-        })
+        }, null)
         h.advance(0)
         assertEquals(listOf(blocked), said)
         pastTheWait()

@@ -12,16 +12,22 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
     companion object {
         fun of(button: ToolbarButton) = ToolbarButtonLooks(BarIcons.of(button), label(button))
 
-        /** Read in a state: the state's name for the engine's toggles (as their cells in ⋯'s panel), else its label. */
+        /** An engine's toggle by what it turns on, its name in either state: lit and said on or off. Null for the rest. */
+        @StringRes
+        fun toggle(button: ToolbarButton): Int? = when (button) {
+            ToolbarButton.TradSimp -> R.string.status_traditional
+            ToolbarButton.FullWidth -> R.string.status_full_width
+            ToolbarButton.Punctuation -> R.string.status_punctuation_chinese
+            else -> null
+        }
+
+        /** Read in a state: as its cell in ⋯'s panel. */
         @StringRes
         fun said(button: ToolbarButton, on: Boolean): Int = when (button) {
-            ToolbarButton.TradSimp -> if (on) R.string.status_traditional else R.string.status_simplified
-            ToolbarButton.FullWidth -> if (on) R.string.status_full_width else R.string.status_half_width
-            ToolbarButton.Punctuation -> if (on) R.string.status_punctuation_chinese else R.string.status_punctuation_english
             ToolbarButton.WordHint -> if (on) R.string.word_hint_on else R.string.word_hint_off
             ToolbarButton.KeySound -> if (on) R.string.key_sound_on else R.string.key_sound_off
             ToolbarButton.Vibration -> if (on) R.string.vibration_on else R.string.vibration_off
-            else -> label(button)
+            else -> toggle(button) ?: label(button)
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -43,7 +49,7 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.ClearRecent -> R.string.learning_clear_recent
             ToolbarButton.Theme -> R.string.theme
             ToolbarButton.InputMethodSettings -> R.string.input_method_options
-            ToolbarButton.Keyboard -> R.string.status_keyboard
+            ToolbarButton.Keyboard -> R.string.shortcut_choose_keyboard
             ToolbarButton.QuickPhrase -> R.string.quick_phrases
             ToolbarButton.Handwriting -> R.string.handwriting
             ToolbarButton.WordHint -> R.string.im_word_hint
@@ -53,7 +59,8 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.KeySound -> R.string.toolbar_key_sound
             ToolbarButton.Vibration -> R.string.toolbar_vibration
             ToolbarButton.Globe -> R.string.toolbar_globe
-            ToolbarButton.KeySettings -> R.string.virtual_keyboard
+            ToolbarButton.KeySettings -> R.string.toolbar_key_settings
+            ToolbarButton.VoiceBoard -> R.string.voice_board
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -68,6 +75,7 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             BarIcons.Fallback.MoreHoriz -> R.drawable.ic_baseline_more_horiz_24
             BarIcons.Fallback.TagFaces -> R.drawable.ic_baseline_tag_faces_24
             BarIcons.Fallback.Voice -> R.drawable.ic_baseline_keyboard_voice_24
+            BarIcons.Fallback.VoiceBoard -> R.drawable.ic_voice_board
             BarIcons.Fallback.ArrowDropDown -> R.drawable.ic_baseline_arrow_drop_down_24
             BarIcons.Fallback.ChttransTrad -> R.drawable.ic_fcitx_status_chttrans_trad
             BarIcons.Fallback.ChttransSimp -> R.drawable.ic_fcitx_status_chttrans_simp

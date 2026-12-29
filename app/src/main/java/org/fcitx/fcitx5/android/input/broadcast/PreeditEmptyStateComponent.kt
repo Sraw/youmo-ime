@@ -23,8 +23,8 @@ class PreeditEmptyStateComponent :
         private set
 
     fun updatePreeditEmptyState(
-        clientPreedit: FormattedText = fcitx.runImmediately { clientPreeditCached },
-        preedit: FormattedText = fcitx.runImmediately { inputPanelCached.preedit }
+        clientPreedit: FormattedText = fcitx.cached { clientPreeditCached },
+        preedit: FormattedText = fcitx.cached { inputPanelCached.preedit }
     ) {
         // on the main thread: what the ⌫ swipe reads (CommonKeyActionListener)
         val empty = clientPreedit.isEmpty() && preedit.isEmpty()

@@ -6,7 +6,8 @@ use crate::bindings::{Bindings, DESK_SHORTCUTS};
 use crate::system::Computer;
 use serde_json::{Map, Value as Json};
 use youmo_engine::runtime::im;
-use youmo_settings::schema::{self, Kind, SettingDef, Store, Value};
+use youmo_engine::runtime::settings::SCHEMES;
+use youmo_settings::schema::{self, Check, Kind, SettingDef, Store, TextRule, Value};
 use youmo_themes::{BUILT_IN, Slots};
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
@@ -24,6 +25,10 @@ const FOLLOW: &str = "follow_system_dark_mode";
 const LIGHT: &str = "light_mode_theme";
 const DARK: &str = "dark_mode_theme";
 const NORMAL: &str = "normal_mode_theme";
+// picked in one version on a phone, a theme of the user's keeps it here
+const LIGHT_KEPT: &str = "light_mode_theme_kept";
+const DARK_KEPT: &str = "dark_mode_theme_kept";
+const NORMAL_KEPT: &str = "normal_mode_theme_kept";
 /// A computer's own (the schema has it on Windows alone): a backup carries it, and a phone restoring one skips it.
 pub const AUTOCORRECT: &str = "desk_english_autocorrect";
 
@@ -62,11 +67,12 @@ const DESK_DEFAULTS: [(&str, bool); 2] = [("Prediction", false), (HINTS, false)]
 pub(crate) const HINTS: &str = "EnglishSuggest";
 
 /// A phone's choices that have no meaning with a computer's keyboard, and what is typed with in their place: 乱序17 is
-/// laid out for 17 keys on a screen. Kept as they are in settings.json, so a backup goes back to a phone unchanged.
-const TOUCH_ONLY: [(&str, &str, &str); 1] = [("ShuangpinProfile", "Luan17", "Xiaohe")];
+/// laid out for 17 keys on a screen; without 形 on the bar ` would open no auxiliary code either, here its only way in. Kept as they are in settings.json, so a backup goes back to a phone unchanged.
+const TOUCH_ONLY: [(&str, &str, &str); 2] =
+    [("ShuangpinProfile", "Luan17", "Xiaohe"), ("AuxCodeButton", "False", "True")];
 
 // what is typed with for `value` of `key`
-fn here_as(key: &str, value: String) -> String {
+pub(crate) fn here_as(key: &str, value: String) -> String {
     TOUCH_ONLY.iter().find(|(k, v, _)| *k == key && *v == value).map_or(value, |(_, _, instead)| (*instead).to_owned())
 }
 
@@ -141,6 +147,9 @@ impl Settings {
                 (_, Value::Text(t), LIGHT) => out.theme.light = Some(t.clone()),
                 (_, Value::Text(t), DARK) => out.theme.dark = Some(t.clone()),
                 (_, Value::Text(t), NORMAL) => out.theme.normal = Some(t.clone()),
+                (_, Value::Bool(on), LIGHT_KEPT) => out.theme.light_kept = *on,
+                (_, Value::Bool(on), DARK_KEPT) => out.theme.dark_kept = *on,
+                (_, Value::Bool(on), NORMAL_KEPT) => out.theme.normal_kept = *on,
                 (_, Value::Text(t), ORIENTATION) => out.vertical = (t != "Automatic").then(|| t == "Vertical"),
                 (_, Value::Int(n), FONT_SIZE) => out.font_size = u16::try_from(*n).ok(),
                 (_, Value::Text(t), DESK_SHORTCUTS) => {
@@ -182,9 +191,6 @@ pub fn here(computer: Computer) -> impl Iterator<Item = SettingDef> {
         if let Some((_, on)) = DESK_DEFAULTS.iter().find(|(key, _)| *key == d.key) {
             d.default = Some(Value::Bool(*on));
         }
-        if let Kind::Choice(names) = &mut d.kind {
-            names.retain(|n| !TOUCH_ONLY.iter().any(|(k, v, _)| *k == d.key && v == n));
-        }
         d
     })
 }
@@ -215,6 +221,14 @@ fn takes(kind: &Kind) -> String {
         Kind::Int { min, max, .. } => format!("a whole number from {min} to {max}"),
         Kind::Float { min, max } => format!("a number from {min} to {max}"),
         Kind::Choice(names) => names.iter().map(|n| format!("\"{n}\"")).collect::<Vec<_>>().join(" "),
+        Kind::Text(TextRule::Checked(Check::Scheme)) => {
+            let names: Vec<String> = SCHEMES
+                .iter()
+                .filter(|(n, _)| !TOUCH_ONLY.iter().any(|(_, v, _)| v == n))
+                .map(|(n, _)| format!("\"{n}\""))
+                .collect();
+            names.join(" ")
+        }
         Kind::Text(_) => "text it takes".into(),
     }
 }
@@ -340,13 +354,29 @@ mod tests {
     }
 
     #[test]
-    fn a_phones_luan17_is_typed_as_xiaohe_and_not_offered_here() {
+    fn a_version_picked_on_a_phone_of_a_theme_of_the_users_is_the_one_here() {
+        let read = |kept| {
+            let json = format!(r#"{{"normal_mode_theme": "user:mine#light", "normal_mode_theme_kept": {kept}}}"#);
+            Settings::read(json.as_bytes()).unwrap()
+        };
+        for (kept, dark) in [(true, false), (false, true)] {
+            let slots = Slots { follow: Some(false), ..read(kept).theme };
+            assert_eq!(youmo_themes::shown(&slots, true, |_, _| Some((true, true))).dark, dark, "kept {kept}");
+        }
+    }
+
+    #[test]
+    fn a_phones_luan17_is_typed_as_xiaohe_and_its_bar_takes_no_way_in_from_here() {
         let s = Settings::read(br#"{"ShuangpinProfile": "Luan17"}"#).unwrap();
         assert!(s.options.contains(&("ShuangpinProfile".into(), "Xiaohe".into())) && s.wrong.is_empty(), "{s:?}");
         let s = Settings::read(br#"{"ShuangpinProfile": "Ziranma"}"#).unwrap();
         assert!(s.options.contains(&("ShuangpinProfile".into(), "Ziranma".into())));
-        let def = here(Computer::Windows).find(|d| d.key == "ShuangpinProfile").unwrap();
-        assert!(matches!(&def.kind, Kind::Choice(n) if !n.contains(&"Luan17") && n.len() == 4), "{:?}", def.kind);
+        // the user's own, brought by a backup
+        let s = Settings::read(br#"{"ShuangpinProfile": "own-3f9a1c07"}"#).unwrap();
+        assert!(s.options.contains(&("ShuangpinProfile".into(), "own-3f9a1c07".into())), "{s:?}");
+        let s = Settings::read(br#"{"AuxCodeButton": false}"#).unwrap();
+        assert!(s.options.contains(&("AuxCodeButton".into(), "True".into())), "{s:?}");
+        assert!(!here(Computer::Windows).any(|d| d.key == "AuxCodeButton"));
     }
 
     #[test]

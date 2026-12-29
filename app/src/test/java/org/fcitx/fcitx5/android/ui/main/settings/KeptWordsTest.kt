@@ -12,8 +12,8 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.FakeHostApi
-import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.After
 import org.junit.Before
@@ -90,43 +90,22 @@ class KeptWordsTest {
         )
     }
 
-    // an edit the disk would make one more word is not made, and said; the new one taken back where the disk lets it
     @Test
     @Uat("WD-46")
-    fun anEditTheDiskRefusesIsNotLeftAsOneMoreWord() {
-        val old = UserWord("某某", "mou mou", UserWord.Kind.ADDED)
-        // [refusing]: how many removals the disk refuses, the first ones; [inMemory]: those still made in memory
-        fun edited(refusing: Int, left: List<String>, told: List<String>, inMemory: Boolean = false) {
+    fun anEditSaysWhatTheEngineAnswers() {
+        val old = UserWord("某某", "mou mou", UserWord.Kind.LEARNED)
+        fun edited(answer: LearningResult, read: Boolean, told: List<String>) {
             said.clear()
-            var refused = 0
-            var refuse = refusing
             val api = FakeHostApi()
-            api.userWords += old
-            api.learned = { LearningResult.Saving(saving = true, whole = refused == 0, refused = refused) }
-            val disk = object : HostApi by api {
-                override suspend fun removeUserWords(words: List<UserWord>) {
-                    if (refuse-- > 0) {
-                        refused++
-                        if (inMemory) api.removeUserWords(words)
-                    } else {
-                        api.removeUserWords(words)
-                    }
-                }
-            }
-            assertTrue(runBlocking { disk.editUserWord(old, "某某", "mo mo") })
+            api.learned = { op -> if (op == LearningOp.EditWord(old, "某某", "mo mo")) answer else LearningResult.Saving(true, whole = true, refused = 0) }
+            assertEquals("read", read, runBlocking { api.editUserWord(old, "某某", "mo mo") })
             ShadowLooper.idleMainLooper()
-            assertEquals("left", left, api.userWords.map { it.pinyin })
             assertEquals("told", told, said.toList())
         }
         assertRows(
-            "the disk lets the old go: edited, nothing said" to { edited(0, listOf("mo mo"), emptyList()) },
-            "the old kept, the new taken back: the change refused" to { edited(1, listOf("mou mou"), listOf(text(R.string.learning_change_refused))) },
-            "neither let go: both left, the edit refused" to {
-                edited(2, listOf("mou mou", "mo mo"), listOf(text(R.string.learning_edit_refused)))
-            },
-            "the old let go in memory alone: edited there, said to be unkept" to {
-                edited(1, listOf("mo mo"), listOf(text(R.string.learning_unkept)), inMemory = true)
-            },
+            "edited: nothing said" to { edited(LearningResult.Done(), true, emptyList()) },
+            "refused by the disk: said" to { edited(LearningResult.Failed, true, listOf(text(R.string.learning_change_refused))) },
+            "does not read: the dialog's to say" to { edited(LearningResult.Unavailable, false, emptyList()) },
         )
     }
 }

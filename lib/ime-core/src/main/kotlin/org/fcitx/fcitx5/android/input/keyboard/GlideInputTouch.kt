@@ -23,7 +23,7 @@ object GlideInputTouch {
         val strokes: Boolean
         fun stroked(path: FloatArray)
 
-        /** 笔画筛选灵敏度 as stored, by `StrokeLift`'s order: the board crate makes it pixels of the pressed key's height. */
+        /** 筛选灵敏度 as stored, by `StrokeLift`'s order: the board crate makes it pixels of the pressed key's height. */
         val strokeLiftLevel: Int get() = 1
 
         /** Pixels per dp, for the board crate's bounds on [strokeLiftLevel]. */

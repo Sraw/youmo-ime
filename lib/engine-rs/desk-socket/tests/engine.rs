@@ -28,7 +28,7 @@ use youmo_pack::manifest::hex;
 use youmo_pack::shelf::Checker;
 use youmo_pack::testing::{stored_zip, test_seed};
 use youmo_scene::APP_VERSION;
-use youmo_wire::link::{Link, Pipe};
+use youmo_wire::link::{FIRST_MS, Link, Pipe};
 use youmo_wire::long;
 use youmo_wire::message::{Answer, Field, Key, Program, Request, Shown};
 
@@ -639,7 +639,8 @@ fn an_engine_that_stops_costs_a_key_its_wait_and_types_nothing_later() {
     let start = Instant::now();
     assert!(shell.press('n').is_none());
     let took = start.elapsed().as_millis();
-    assert!((140..400).contains(&took), "{took} ms");
+    let wait = u128::from(FIRST_MS);
+    assert!((wait - 10..wait + 250).contains(&took), "{took} ms");
     // all the program's own meanwhile, at once
     let start = Instant::now();
     assert!("hello".chars().all(|c| shell.press(c).is_none()) && start.elapsed().as_millis() < 100);

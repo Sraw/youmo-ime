@@ -4,9 +4,11 @@
 //! The app's `LayoutTexts` in Chinese, for a platform without Android's resources: a check's findings, an import's question
 //! and refusal, 信息.
 
+use youmo_engine::runtime::im;
 use youmo_scene::kt::is_whitespace;
 use youmo_scene::layout::check::{self, Finding, Report};
 use youmo_scene::layout::model::Layout;
+use youmo_scene::layout::table_keys;
 
 use crate::custom_layouts::{Import, SHOWN};
 
@@ -41,14 +43,19 @@ const FINDINGS: [(&str, &str, &str); 34] = [
     ("commits", "", "%1 个键点按打出写死的文字"),
     ("theme-blank", "", "当前主题下这个键什么都不显示：%1"),
     ("unnamed", "", "键「%1」没有按键名（shortcut=）：在 App 里改不了它的长按、上下滑"),
-    ("held", "", "%1 是%2的键，这里写的长按、角标、滑动不起作用"),
+    ("gestures", "", "长按和滑动请在 App 里设：%1 个键上写的不起作用"),
     ("held-letters", "", "%1 是%2的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名"),
     ("held-popups", "", "这里写的 popups= 不起作用，跟%1一样"),
     ("pad-lacks", "full_lacks", "数字键盘缺 %1：数字框里打不出来（比如金额的负号、小数点）"),
     ("bottom-left", "", "左下角通常是 %1（和 App 自带的一样）"),
 ];
 
-const MORE_FINDINGS: [(&str, &str, &str); 6] = [
+const TABLE_NONE: &str = "缺 %1 键，码表不能用";
+
+const MORE_FINDINGS: [(&str, &str, &str); 9] = [
+    ("table-none", "", TABLE_NONE),
+    ("table-some", "", "缺 %2 键，%1不能用"),
+    ("row-wide", "", "这一行的键加起来比整行宽，按比例压窄到放得下"),
     ("gap-look", "", "空位（gap）的 look=、class= 不起作用"),
     ("backspace-top", "", "backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立"),
     ("pad-letters", "", "键「%1」打出的是字母：数字输入框多半不收字母"),
@@ -150,7 +157,7 @@ fn words(f: &Finding, own: &OwnLacks) -> String {
             };
             filled(text, &[&f.args.iter().map(to).collect::<Vec<_>>().join("、")])
         }
-        "held" | "held-letters" => filled(text, &[arg(0), &spaced(board(arg(1)))]),
+        "held-letters" => filled(text, &[arg(0), &spaced(board(arg(1)))]),
         "held-popups" => filled(text, &[&spaced(board(arg(0)))]),
         "pad-lacks" => filled(text, &[arg(1)]),
         "lacks" => match named(own, arg(0)).or_else(|| named(&LACKS, arg(0))) {
@@ -168,8 +175,31 @@ fn words(f: &Finding, own: &OwnLacks) -> String {
             let roles: Vec<String> = arg(0).split(' ').filter(|r| !r.is_empty()).map(role).collect();
             filled(text, &[&roles.join("、")])
         }
+        "table-none" => table_none(arg(0)),
+        "table-some" => filled(text, &[table_name(arg(0)), &table_keys::said(arg(1))]),
         _ => filled(text, &[arg(0), arg(1)]),
     }
+}
+
+pub(crate) fn table_name(im: &str) -> &str {
+    match im {
+        im::WUBI => "五笔",
+        im::CANGJIE => "仓颉",
+        im::ZIRANMA => "自然码",
+        im::ERBI => "二笔",
+        im::WUBI_PINYIN => "五笔拼音",
+        im => im,
+    }
+}
+
+/// Said of the tables' greyed row in 用在… too.
+pub fn table_none(lacks: &str) -> String {
+    filled(TABLE_NONE, &[&table_keys::said(lacks)])
+}
+
+/// Said of one table's greyed row in 用在….
+pub(crate) fn table_lacks(lacks: &str) -> String {
+    format!("缺 {} 键", table_keys::said(lacks))
 }
 
 /// With its line where it has one (`第 12 行：…`).
@@ -270,11 +300,10 @@ mod tests {
         let said = |line, key: &str, args: &[&str]| {
             finding(&Finding::new(line, key, args.iter().map(|a| a.to_string()).collect()), &[("lang", "没有地球键")])
         };
-        assert_eq!(said(12, "too-big", &["70000", "65536"]), "第 12 行：文件 70000 字节，超过 64 KB");
-        assert_eq!(
-            said(0, "held", &["g18/q", "k18"]),
-            "g18/q 是 18 键 的键，这里写的长按、角标、滑动不起作用".replace("键 的", "键的")
-        );
+        assert_eq!(said(12, "too-big", &["140000", "131072"]), "第 12 行：文件 140000 字节，超过 128 KB");
+        assert_eq!(said(0, "gestures", &["3"]), "长按和滑动请在 App 里设：3 个键上写的不起作用");
+        assert_eq!(said(0, "table-none", &["c;"]), "缺 C、; 键，码表不能用");
+        assert_eq!(said(0, "table-some", &["engine-erbi", ";*"]), "缺 ;、* 键，二笔不能用");
         assert_eq!(said(0, "held-popups", &["nine"]), "这里写的 popups= 不起作用，跟九键一样");
         assert_eq!(said(0, "blank", &["%2", "x"]), "键「%2」在「x」什么都不显示（没有字也没有图标）");
         assert_eq!(said(0, "lacks", &["lang"]), "没有地球键");

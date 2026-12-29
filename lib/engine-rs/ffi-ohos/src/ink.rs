@@ -158,6 +158,8 @@ pub struct Handwriting {
     method: String,
     // the reading of the step being done
     given: Option<(InkReading, i32)>,
+    // the last the engine was told
+    told: Option<(InkReading, i32)>,
 }
 
 impl Handwriting {
@@ -179,6 +181,7 @@ impl Handwriting {
             tell: false,
             method: String::new(),
             given: None,
+            told: None,
         }
     }
 
@@ -321,6 +324,26 @@ impl Handwriting {
     pub fn restart(&mut self) {
         self.keys.restart(&mut self.pad);
         self.given = None;
+        self.told = None;
+    }
+
+    /// The same field's input restarting, before the engine's input ends, which puts in what it was told and ends the
+    /// piece: the ink goes on as another piece ([InkKeys::go_on]), its reading taken back from the engine till
+    /// [Handwriting::told_again]. The engine's answer to that.
+    pub fn go_on(&mut self, typist: &mut Typist, learning: bool) -> Option<Reply> {
+        let (was, now) = self.keys.go_on(&mut self.pad)?;
+        if let Some((_, piece)) = self.given.as_mut().filter(|g| g.1 == was) {
+            *piece = now;
+        }
+        self.told = self.told.take().filter(|t| t.1 == was).map(|(reading, _)| (reading, now));
+        self.told.as_ref()?;
+        tell(typist, was, InkReading::NONE, learning)
+    }
+
+    /// What [Handwriting::go_on] took back, told again once the field's input has started.
+    pub fn told_again(&mut self, typist: &mut Typist, learning: bool) -> Option<Reply> {
+        let (reading, piece) = self.told.clone().filter(|t| t.1 == self.pad.piece())?;
+        tell(typist, piece, reading, learning)
     }
 
     // BaseKeyboard.listened's; a keyboard never written on has no read to wait for and no stroke to take back
@@ -422,8 +445,8 @@ impl Handwriting {
             self.restart();
             return None;
         }
-        let told = caught(|| typist.ink(piece, reading, learning));
-        told.inspect_err(|e| to_sink(Level::Error, "handwriting not typed", e)).ok().flatten()
+        self.told = Some((reading.clone(), piece));
+        tell(typist, piece, reading, learning)
     }
 
     /// After each of the engine's answers, a switch of the input method among them: the strokes of the piece it ended,
@@ -451,6 +474,11 @@ impl Handwriting {
         self.keys.loadable = false;
         self.keys.ran(None);
     }
+}
+
+fn tell(typist: &mut Typist, piece: i32, reading: InkReading, learning: bool) -> Option<Reply> {
+    let told = caught(|| typist.ink(piece, reading, learning));
+    told.inspect_err(|e| to_sink(Level::Error, "handwriting not typed", e)).ok().flatten()
 }
 
 type OpenModel = unsafe extern "C" fn(c_int, u64, u64, *mut c_char, usize) -> *mut c_void;

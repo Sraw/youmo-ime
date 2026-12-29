@@ -2,12 +2,13 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::{GlideLayout, GlidePath, Weights};
-use crate::data::{NO_WORD, PinyinData, PinyinDictionary, WordIndex, java_max};
+use crate::data::{NO_WORD, PinyinData, PinyinDictionary, WordIndex};
 use crate::lattice::{Penalties, StartWords, UserWords};
 use crate::learn::imported::spelled;
 use crate::pinyin::{ShuangpinScheme, syllables};
 use crate::session::GlideReading;
 use crate::text::{Text, u16s};
+use crate::util::java_max;
 
 /// `PinyinGlide.MAX_LETTERS`.
 pub const MAX_LETTERS: usize = 30;

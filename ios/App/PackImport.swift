@@ -97,11 +97,6 @@ enum PackImport {
         return true
     }
 
-    private static func refuseSuperseded(_ pack: URL) throws {
-        guard let own = bundledVersion, let version = (try? installedPack(path: pack.path))?.version, version <= own else { return }
-        throw TypingError.Failed(message: "App 自带的文字包（v\(own)）不比它旧，不用导入")
-    }
-
     private static var bundledVersion: Int32? { Shared.bundledPack.flatMap { try? installedPack(path: $0.path) }?.version }
 
     /// Takes the imported pack away; a keyboard that is up is told, lets go of the file it opened and goes on with the
@@ -136,8 +131,8 @@ enum PackImport {
         guard let pack = Shared.importedPack, let part else { return "App Group 不可用" }
         do {
             try? fm.removeItem(at: part)
-            // refused before a byte is written: not a text pack, no room, or older than the one installed (its
-            // signature read again by this build's keys)
+            // refused before a byte is written: not a text pack, no newer than the app's own, no room, or older than
+            // the one installed (its signature read again by this build's keys)
             let free = (try? pack.deletingLastPathComponent()
                 .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
                 .volumeAvailableCapacityForImportantUsage ?? Int64.max
@@ -149,13 +144,10 @@ enum PackImport {
             var copied: Error?
             NSFileCoordinator().coordinate(readingItemAt: source, options: [], error: &coordination) { url in
                 do {
-                    // before 300 MB are copied, where its head reads without
-                    try refuseSuperseded(url)
-                    _ = try checkPack(path: url.path, out: part.path, free: UInt64(max(free, 0)), installed: installed)
+                    _ = try checkPack(path: url.path, out: part.path, free: UInt64(max(free, 0)), own: bundledVersion, installed: installed)
                 } catch { copied = error }
             }
             if let e = coordination ?? copied { throw e }
-            try refuseSuperseded(part)
             let probe = try Keyboard(data: part.path, userDir: nil, offsetMs: Shared.offsetMs, lockWaitMs: 0)
             _ = try? probe.close(timeoutMs: 1000)
             // rename(2), not FileManager's replace: a keyboard holding the old pack open keeps its inode
@@ -165,6 +157,7 @@ enum PackImport {
         } catch {
             try? fm.removeItem(at: part)
             Shared.log.error("import failed: \(String(describing: error), privacy: .private)")
+            Journal.error("pack not imported", error)
             return "导入失败：\(said(error))"
         }
     }

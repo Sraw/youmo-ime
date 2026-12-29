@@ -18,6 +18,7 @@ pub enum Fallback {
     MoreHoriz,
     TagFaces,
     Voice,
+    VoiceBoard,
     ArrowDropDown,
     ChttransTrad,
     ChttransSimp,
@@ -81,6 +82,7 @@ pub const CLIPBOARD: Icon = icon("clipboard", Fallback::Clipboard);
 pub const MORE: Icon = icon("more", Fallback::MoreHoriz);
 pub const EMOJI: Icon = icon("emoji", Fallback::TagFaces);
 pub const VOICE: Icon = icon("voice", Fallback::Voice);
+pub const VOICE_BOARD: Icon = icon("voice-board", Fallback::VoiceBoard);
 pub const HIDE_KEYBOARD: Icon = icon("hide-keyboard", Fallback::ArrowDropDown);
 /// 简繁, traditional on.
 pub const TRAD_SIMP: Icon = icon("trad-simp", Fallback::ChttransTrad);
@@ -171,6 +173,7 @@ pub fn of(button: Button) -> Icon {
         Button::Vibration => VIBRATION,
         Button::Globe => LANGUAGE,
         Button::KeySettings => KEYBOARD_SETTINGS,
+        Button::VoiceBoard => VOICE_BOARD,
     }
 }
 
@@ -251,4 +254,19 @@ fn distinct(all: impl Iterator<Item = Icon>) -> Vec<Icon> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_theme_can_size_every_button_of_the_bar() {
+        let sized = |i: Icon| youmo_scene::icons::BAR.contains(&i.name);
+        let left: Vec<_> = bar().into_iter().filter(|i| !sized(*i)).map(|i| i.name).collect();
+        // over the app, beside the keyboard, and the hardware keyboard's window
+        let not_on_it =
+            [FLOATING_DOCK, FLOATING_RESIZE, ONE_HANDED_EXIT, TOUCH_KEYBOARD, CANDIDATES_PREV, CANDIDATES_NEXT];
+        assert_eq!(not_on_it.map(|i| i.name).to_vec(), left);
+    }
 }

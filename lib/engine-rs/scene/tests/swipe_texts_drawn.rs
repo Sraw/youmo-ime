@@ -1,4 +1,4 @@
-//! Kotlin SwipeTextsDrawnTest: a text the user set on a key's swipe is drawn on every key of every board, or a step
+//! A text the user set on a key's swipe is drawn on every key of every board, or a step
 //! down where it has no room; a main character never moves for it.
 mod common;
 use common::*;
@@ -109,6 +109,7 @@ fn each_rung_as_its_room_has_it() {
     assert_eq!(strs(&["j", SIGN]), rung("full/j", At::Bottom, "现在…", Some("现在怎么…"), "split"));
 }
 
+// @Uat("ST-106")
 #[test]
 fn each_key_says_how_its_set_way_is_drawn() {
     let fates = |board: &str, k: &str, form: &str| {

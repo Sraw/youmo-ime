@@ -211,6 +211,26 @@ fn a_pack_file_is_checked_in_place_as_an_import_would() {
 }
 
 #[test]
+fn only_the_enhanced_engine_asks_for_the_cpu_and_memory() {
+    const GIB: u64 = 1 << 30;
+    for (why, missing, memory, want) in [
+        ("8 GiB, every CPU feature", Some(0), 8 * GIB, None),
+        ("a 6 GB phone as it reports itself", Some(0), 5 * GIB + GIB / 2, None),
+        ("just 5 GiB", Some(0), 5 * GIB, None),
+        ("a byte under 5 GiB", Some(0), 5 * GIB - 1, Some(Reason::Memory)),
+        ("a CPU feature missing", Some(1), 8 * GIB, Some(Reason::Cpu)),
+        ("a CPU feature missing before the memory low", Some(4), 3 * GIB, Some(Reason::Cpu)),
+        ("the library not loading, whatever the CPU lacks", None, 8 * GIB, Some(Reason::Runtime)),
+        ("the library missing before the memory low", None, 3 * GIB, Some(Reason::Runtime)),
+    ] {
+        assert_eq!(built::engine_refusal(built::FUN, missing, memory), want, "{why}");
+    }
+    for engine in [PackKind::Voice.engine(), PackKind::Text.engine()] {
+        assert_eq!(built::engine_refusal(engine, None, 0), None);
+    }
+}
+
+#[test]
 fn manifests_are_read_as_kotlins_reads_them() {
     let m = Manifest::parse(&manifest_json("text", 2, 1, FILES)).unwrap();
     assert_eq!((m.kind, m.engine.as_str(), m.size()), (PackKind::Text, "text", (PINYIN.len() + 3) as u64));
@@ -299,9 +319,30 @@ fn a_pack_zipped_again_with_compression_imports_and_is_stored_for_mapping() {
     std::fs::write(&src, &changed).unwrap();
     assert!(built::checker().begin(&src).and_then(|c| c.write_to(&out)).is_err());
     assert!(!out.exists());
-    let root = scratch("shelf-rezipped-cut");
-    let (s, ..) = shelf(&root);
-    assert!(matches!(import(&s, &pack[..pack.len() / 2]), ImportResult::Refused(Refusal::Unreadable(_))));
+}
+
+// a download that did not finish, wherever it stopped: damaged on every platform, never a zip library's words
+#[test]
+fn a_pack_cut_off_anywhere_is_a_damaged_one() {
+    let files: &[(&str, &[u8])] = &[("engine/pinyin.data", PINYIN), ("handwriting/model.bin", b"strokes")];
+    for (deflate, descriptor) in [(false, false), (true, false), (true, true)] {
+        let pack = signed_any(files, deflate, descriptor);
+        let dir = scratch("cut-off");
+        let (src, out) = (dir.join("in.zip"), dir.join("text.youmopack"));
+        let starts: Vec<_> = (0..pack.len() - 3).filter(|&i| pack[i..i + 4] == [0x50, 0x4b, 3, 4]).collect();
+        // from the first header's end to the last file's
+        for len in 30..pack.len() - 22 {
+            std::fs::write(&src, &pack[..len]).unwrap();
+            let told = built::checker().begin(&src).and_then(|c| c.write_to(&out));
+            let Err(Refusal::BadFile(name)) = &told else { panic!("{deflate} {descriptor} cut at {len}: {told:?}") };
+            let names = ["manifest.json", "manifest.sig", "engine/pinyin.data", "handwriting/model.bin"];
+            let within = starts.iter().filter(|&&s| s <= len).count() - 1;
+            assert_eq!(name, names[within], "{deflate} {descriptor} cut at {len}");
+            assert!(!out.exists());
+        }
+        let r = import_fresh(&pack[..starts[2] + 60]);
+        assert_eq!(r, ImportResult::Refused(Refusal::BadFile("engine/pinyin.data".into())), "Android's way in");
+    }
 }
 
 // a local header field of the entry [name] in [zip], set to [value]
@@ -343,6 +384,30 @@ fn stored_entries_are_read_as_javas_reads_them() {
     let mut pack = signed_any(files, false, false);
     patch(&mut pack, "engine/pinyin.data", 14, 0xDEAD_BEEF);
     assert_eq!(import_fresh(&pack), ImportResult::Refused(Refusal::BadFile("engine/pinyin.data".into())));
+}
+
+// tampered with by hand: the zip's own checksums right, the signature the real manifest's
+#[test]
+fn a_file_changed_with_the_zips_checksum_made_right_is_refused() {
+    let other = PINYIN.iter().map(|b| b ^ 1).collect::<Vec<_>>();
+    let manifest = manifest_json("text", 2, built::TEXT_FORMAT, FILES);
+    let sig = SigningKey::from_bytes(&test_seed()).sign(&manifest).to_bytes();
+    let pack = |pinyin: &[u8], deflate| {
+        let entries = [("manifest.json", &manifest[..]), ("manifest.sig", &sig), (FILES[0].0, pinyin), FILES[1]];
+        crate::testing::any_zip(&entries, deflate, deflate)
+    };
+    for deflate in [false, true] {
+        assert!(matches!(import_fresh(&pack(PINYIN, deflate)), ImportResult::Imported { .. }), "{deflate}");
+        let r = import_fresh(&pack(&other, deflate));
+        assert_eq!(r, ImportResult::Refused(Refusal::BadFile("engine/pinyin.data".into())), "{deflate}");
+        // the iPhone's and HarmonyOS's way in
+        let dir = scratch("check-tampered");
+        let (picked, out) = (dir.join("in.zip"), dir.join("text.youmopack"));
+        std::fs::write(&picked, pack(&other, deflate)).unwrap();
+        let r = built::checker().begin(&picked).and_then(|c| c.write_to(&out));
+        assert_eq!(r, Err(Refusal::BadFile("engine/pinyin.data".into())), "{deflate}");
+        assert!(!out.exists(), "{deflate}");
+    }
 }
 
 #[test]
@@ -613,4 +678,18 @@ fn the_older_text_format_is_still_taken_and_a_build_of_it_alone_refuses_the_newe
     assert!(old_build.needs_newer_app(&m));
     let m = Manifest::parse(&manifest_json("text", 2, built::TEXT_MIN_FORMAT, FILES)).unwrap();
     assert!(!old_build.needs_newer_app(&m) && !old_build.needs_update(&m));
+}
+
+// as text pack 5 brings 笔画's words to an app of 0.8.0: a file in the pack's own directories is taken, whatever its name
+#[test]
+fn a_file_this_build_does_not_know_comes_in_with_the_pack() {
+    let root = scratch("shelf-unknown");
+    let (s, ..) = shelf(&root);
+    s.load(true);
+    let files: &[(&str, &[u8])] = &[FILES[0], ("engine/table/stroke-words.data", b"ranked"), FILES[1]];
+    let pack = signed_pack(test_seed(), &manifest_json("text", 5, built::TEXT_FORMAT, files), files);
+    let r = import(&s, &pack);
+    assert!(matches!(r, ImportResult::Imported { .. }), "{r:?}");
+    let dir = s.dir(PackKind::Text).unwrap();
+    assert_eq!(std::fs::read(dir.join("engine/table/stroke-words.data")).unwrap(), b"ranked");
 }

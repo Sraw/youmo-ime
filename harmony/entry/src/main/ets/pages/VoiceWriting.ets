@@ -3,13 +3,15 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { util } from '@kit.ArkTS';
-import { voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead, VoiceRule } from 'libyoumo_ohos.so';
+import { pickedText, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead, VoiceRule } from 'libyoumo_ohos.so';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
-import { ListSaves } from '../common/Phrases';
-import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../common/Settings';
+import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
+import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
+import { FormSave, ListSaves } from '../common/Phrases';
+import { SettingsStore, VOICE_UNIT_SYMBOLS, Writer } from '../common/Settings';
+import { VOICE_WRITING } from '../common/SettingsFiles';
 import {
-  writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid
+  linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, WritingRow, writingRowKey, writingRows, writingUnreadSaid
 } from '../common/VoiceWriting';
 import {
   BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine
@@ -17,7 +19,7 @@ import {
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const MAX_FILE = 1024 * 1024;
+const MAX_FILE = 8 * 1024 * 1024;
 
 @Entry
 @ComponentV2
@@ -38,7 +40,26 @@ struct VoiceWritingPage {
   @Local afterNumber: boolean = false;
   @Local saidError: string = '';
   @Local writtenError: string = '';
-  private saves: ListSaves<VoiceRule[]> = new ListSaves<VoiceRule[]>();
+  private saves: ListSaves<WritingRow[]> = new ListSaves<WritingRow[]>();
+  private formSave: FormSave = new FormSave();
+  // what the rules picked say
+  @Local picked: Set<string> = new Set();
+  // what is said of the last deletion or import while it is offered back
+  @Local undoSaid: string = '';
+  private offer: UndoOffer = new UndoOffer((said: string) => {
+    this.undoSaid = said;
+  });
+  // of the lines not read too, which 全部删除 takes
+  private undo: ListUndo<WritingRow> = new ListUndo<WritingRow>({
+    list: () => writingRows(this.list, this.kept),
+    reread: () => {
+      if (this.store !== undefined) {
+        this.load(this.store);
+      }
+      return this.unread.length === 0;
+    },
+    save: (rows: WritingRow[]) => this.save(rows)
+  }, this.offer, writingRowKey);
 
   aboutToAppear(): void {
     const store = SettingsStore.of(this.context(), Writer.APP);
@@ -47,8 +68,21 @@ struct VoiceWritingPage {
     store.migrate().then(() => this.load(store)).catch((e: Error) => this.failed('没能读出', e));
   }
 
+  // a backup restored over the page wrote other lists
+  onPageShow(): void {
+    if (this.store !== undefined) {
+      this.load(this.store);
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.offer.drop();
+  }
+
   private load(store: SettingsStore): void {
     const s = store.read();
+    // picked in the list before
+    this.picked = new Set();
     this.units = s.voiceUnitSymbols;
     this.gone = s.voiceWritingGone;
     const read = voiceWritingRead(s.voiceWriting);
@@ -82,15 +116,24 @@ struct VoiceWritingPage {
     });
   }
 
-  private save(list: VoiceRule[], kept: string[] = this.kept): void {
+  private show(rows: WritingRow[]): void {
+    this.list = rulesOf(rows);
+    this.kept = linesOf(rows);
+    this.skipped = voiceWritingRead(voiceWritingFormat([], this.kept)).skipped;
+  }
+
+  // whether it was kept
+  private save(rows: WritingRow[]): Promise<boolean> {
     const store = this.store;
     if (store === undefined || this.unread.length > 0) {
-      return;
+      return Promise.resolve(false);
     }
-    const text = voiceWritingFormat(list, kept);
-    this.saves.save(this.list, list, (shown: VoiceRule[]) => {
-      this.list = shown;
-    }, () => store.put(VOICE_WRITING, text)).catch((e: Error) => this.failed('没能保存', e));
+    const text = voiceWritingFormat(rulesOf(rows), linesOf(rows));
+    return this.saves.save(writingRows(this.list, this.kept), rows, (shown: WritingRow[]) => this.show(shown),
+      () => store.put(VOICE_WRITING, text)).then(() => true).catch((e: Error) => {
+      this.failed('没能保存', e);
+      return false;
+    });
   }
 
   private setUnits(on: boolean): void {
@@ -111,6 +154,7 @@ struct VoiceWritingPage {
     this.afterNumber = r?.afterNumber ?? false;
     this.saidError = '';
     this.writtenError = '';
+    this.formSave.opened();
     this.editing = true;
   }
 
@@ -121,21 +165,33 @@ struct VoiceWritingPage {
       this.writtenError = made.field === 'written' ? made.problem : '';
       return;
     }
-    this.save(made.rules);
-    this.editing = false;
+    const rows = writingRows(made.rules, this.kept);
+    this.formSave.run(() => this.save(rows), () => {
+      this.editing = false;
+    });
   }
 
   private remove(): void {
-    this.save(this.list.filter((r: VoiceRule) => r.said !== this.was));
+    this.removeAll(new Set([this.was ?? '']));
     this.editing = false;
   }
 
+  private removeAll(said: Set<string>): void {
+    const left = this.list.filter((r: VoiceRule) => !said.has(r.said));
+    this.picked = new Set();
+    if (left.length === this.list.length) {
+      return;
+    }
+    this.undo.change(writingRows(left, this.kept), goneSaid(this.list.length - left.length));
+  }
+
+  private toggle(r: VoiceRule): void {
+    this.picked = toggled(this.picked, r.said);
+  }
+
   private deleteAll(): void {
-    this.ask('全部删除', writingDeleteAllSaid(this.list.length, this.skipped), '全部删除', () => {
-      this.skipped = 0;
-      this.kept = [];
-      this.save([], []);
-    });
+    this.ask('全部删除', writingDeleteAllSaid(this.list.length, this.skipped), '全部删除',
+      () => this.undo.change([], goneSaid(this.list.length + this.skipped)));
   }
 
   private restart(): void {
@@ -160,13 +216,13 @@ struct VoiceWritingPage {
         this.failed('没能导入', new Error('文件太大'));
         return;
       }
-      const text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decodeToString(bytes);
+      const text = pickedText(bytes);
       const made = voiceWritingImported(this.list.slice(), text);
       this.ask('导入', made.said, '确定', () => {
         // laid over the list as it is when confirmed: it may have changed meanwhile
         const now = voiceWritingImported(this.list.slice(), text);
         if (now.changed) {
-          this.save(now.rules);
+          this.undo.change(writingRows(now.rules, this.kept), now.said.split('\n')[0]);
         }
       });
     } catch (e) {
@@ -189,6 +245,10 @@ struct VoiceWritingPage {
 
   // back leaves the form, not the page, as a dialog's would
   onBackPress(): boolean {
+    if (this.picked.size > 0) {
+      this.picked = new Set();
+      return true;
+    }
     if (this.editing) {
       this.editing = false;
       return true;
@@ -237,9 +297,22 @@ struct VoiceWritingPage {
     .width('100%')
   }
 
+  @Builder
+  barEnd() {
+    if (!this.editing && this.picked.size > 0) {
+      PickButtons({
+        name: 'writing',
+        all: () => {
+          this.picked = new Set(this.list.map((r: VoiceRule) => r.said));
+        },
+        remove: () => this.removeAll(this.picked)
+      })
+    }
+  }
+
   build() {
     Column() {
-      PageBar({ title: '语音写法', onBack: () => this.onBackPress() })
+      PageBar({ title: this.picked.size > 0 ? pickedSaid(this.picked.size) : '语音写法', onBack: () => this.onBackPress(), end: () => { this.barEnd() } })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.editing) {
@@ -271,7 +344,7 @@ struct VoiceWritingPage {
       Column() {
         Row({ space: 16 }) {
           Blank()
-          if (this.unread.length === 0) {
+          if (this.unread.length === 0 && this.picked.size === 0) {
             Text('导入').fontSize(15).fontColor(BLUE).onClick(() => this.importFile()).id('writing-import')
             Text('导出').fontSize(15).fontColor(BLUE).onClick(() => this.exportFile()).id('writing-export')
             if (this.list.length > 0 || this.kept.length > 0) {
@@ -323,31 +396,36 @@ struct VoiceWritingPage {
         List() {
           ForEach(this.list, (r: VoiceRule, i: number) => {
             ListItem() {
-              Column({ space: 2 }) {
-                Text(writingEntry(r.said, r.written)).fontSize(16)
-                if (r.afterNumber) {
-                  Text('只在数字后面').fontSize(13).fontColor(GREY)
-                }
-              }
-              .alignItems(HorizontalAlign.Start)
-              .width('100%')
-              .padding({ top: 12, bottom: 12 })
+              PickLine({
+                text: writingEntry(r.said, r.written), detail: r.afterNumber ? '只在数字后面' : '', selecting: this.picked.size > 0,
+                picked: this.picked.has(r.said)
+              })
             }
-            .onClick(() => this.edit(r))
+            .onClick(() => {
+              if (this.picked.size > 0) {
+                this.toggle(r);
+              } else {
+                this.edit(r);
+              }
+            })
+            .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(r)))
             .id(`writing-${i}`)
           }, (r: VoiceRule) => `${r.said}\t${r.written}\t${r.afterNumber}`)
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('writing-list')
+        if (this.undoSaid.length > 0) {
+          UndoLine({ name: 'writing', said: this.undoSaid, undo: () => this.offer.take() })
+        }
       }
       .alignItems(HorizontalAlign.Start)
       .padding({ left: 24, right: 24, top: 24 })
       .width('100%')
       .height('100%')
 
-      if (this.unread.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('writing-add')
+      if (this.unread.length === 0 && this.picked.size === 0 && this.undoSaid.length === 0) {
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加语音写法').onClick(() => this.edit(undefined)).id('writing-add')
       }
     }
     .width('100%')

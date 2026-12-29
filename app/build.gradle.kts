@@ -25,6 +25,10 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// Which of [of] shards (1..of) a test class is in, by its outer class's path: a nested class goes with it, and a new class
+// needs no list. Two halves of a CI run's time came to 1126 and 1137 s of classes (2026-12)
+fun testShard(path: String, of: Int) = Math.floorMod(path.removeSuffix(".class").substringBefore('$').hashCode(), of) + 1
+
 // AGP's unit test tasks and testDebugUnitTestAt29 alike
 fun Test.unitTestSettings() {
     maxHeapSize = "3g"
@@ -36,6 +40,12 @@ fun Test.unitTestSettings() {
     // -PskipExhaustive: KeyMarksEverywhereUatTest left out, half a run's time; CI runs it in key_marks.yml.
     // Not with --tests naming it: the exclusion wins, "No tests found"
     if (project.hasProperty("skipExhaustive")) filter.excludeTestsMatching("org.fcitx.fcitx5.android.uat.KeyMarksEverywhereUatTest")
+    // -PtestShard=<k>/<n>: that part of the classes alone, for CI's jobs side by side (checkTestShards holds them to all)
+    project.findProperty("testShard")?.toString()?.let { asked ->
+        val (k, n) = asked.split('/').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 && it[0] in 1..it[1] }
+            ?: error("-PtestShard=<k>/<n>: k from 1 to n, not '$asked'")
+        exclude { !it.isDirectory && testShard(it.path, n) != k }
+    }
     // mockk's agent loaded when the JVM starts: ByteBuddy's attach from a second process at times failed under a full
     // run's load and took every mockk test of that JVM with it; the attach settings stay for an IDE's run without it
     jvmArgs(
@@ -106,6 +116,9 @@ fun Test.unitTestSettings() {
     // the built-in themes' files and the scene's test data
     systemProperty("scene.src", rootProject.file("lib/keyboard-scene/src").path)
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonTest/data")).withPropertyName("sceneTestData")
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+    // SceneConsts
+    inputs.dir(rootProject.file("lib/engine-rs/scene/src")).withPropertyName("sceneConsts")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     // a change there is a reason to run again, not an up-to-date skip
     inputs.dir(rootProject.file("web/theme-maker")).withPropertyName("themeMaker")
@@ -224,6 +237,30 @@ listOf("src/main/assets/usr", "src/main/assets/descriptor.json").map(::file).fil
 tasks.withType<Test>().matching { it.name.endsWith("UnitTest") || it.name.endsWith("UnitTestAt29") }.configureEach {
     inputs.files(tasks.named("compileEngineData"), tasks.named("compileEngineTables"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+// unit_test.yml runs testDebugUnitTest in shards: each class in exactly one of those it names, or this fails
+tasks.register("checkTestShards") {
+    group = "verification"
+    description = "Every debug unit test class is in exactly one of CI's shards"
+    val workflow = rootProject.file(".github/workflows/unit_test.yml")
+    val classes = files(provider { tasks.named<Test>("testDebugUnitTest").get().testClassesDirs }).asFileTree
+    inputs.file(workflow).withPathSensitivity(PathSensitivity.NONE)
+    inputs.files(classes).withPathSensitivity(PathSensitivity.RELATIVE)
+    doLast {
+        val shards = Regex("""-PtestShard=(\d+)/(\d+)""").findAll(workflow.readText())
+            .map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
+        val count = shards.associateWith { 0 }.toMutableMap()
+        val wrong = mutableListOf<String>()
+        classes.matching { include("**/*.class") }.visit {
+            if (isDirectory) return@visit
+            val of = shards.filter { (k, n) -> testShard(path, n) == k }
+            if (of.size == 1) count.merge(of[0], 1, Int::plus) else wrong += "$path: $of"
+        }
+        check(wrong.isEmpty()) { "${wrong.size} test classes not in exactly one of $workflow's shards $shards:\n" + wrong.take(20).joinToString("\n") }
+        check(count.values.sum() > 0) { "no test classes found" }
+        logger.lifecycle("test classes by shard: $count")
+    }
 }
 
 // Android 10 (minSdk 29) must keep working, so every Robolectric test runs at 29 as well as 35. One SDK a JVM:
@@ -367,6 +404,7 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(testFixtures(project(":lib:ime-core")))
+    testImplementation(testFixtures(project(":lib:engine-binding")))
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.core)
@@ -434,7 +472,8 @@ abstract class CargoNdkTask : DefaultTask() {
                 listOf(cargo, "ndk") + abis.get().flatMap { listOf("-t", it) } +
                     listOf("-P", Versions.minSdk.toString(), "-o", out.path) +
                     listOf("build", "--locked", "--profile", profile.get(), "--lib", "-p", "youmo-engine-ffi") +
-                    if (seams.get()) listOf("--features", "debug-seams") else emptyList(),
+                    // Sogou's key, which no other app's build has (tools/check-sealed.sh)
+                    listOf("--features", if (seams.get()) "sealed-skins,debug-seams" else "sealed-skins"),
             )
             environment("ANDROID_NDK_HOME", ndk.get())
             // the encoded form, since a path may have a space; cargo then reads no RUSTFLAGS, so what it says goes along
@@ -447,6 +486,37 @@ abstract class CargoNdkTask : DefaultTask() {
 
     private companion object {
         const val FLAG_END = "\u001f"
+    }
+}
+
+// The licences of the crates in the engine's library, with their texts, as the licences page shows them (raw/rust_licenses.json)
+abstract class RustLicensesTask : DefaultTask() {
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @get:Input
+    abstract val cargo: Property<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val script: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val raw = outputDir.get().dir("raw").asFile
+        raw.mkdirs()
+        val cargo = cargo.get()
+        exec.exec {
+            commandLine("python3", script.get().asFile.path, "android", File(raw, "rust_licenses.json").path)
+            environment("CARGO", cargo)
+            File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+        }
     }
 }
 
@@ -654,19 +724,20 @@ run {
             seams.set(buildType != "release" && buildType != "play")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
-            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "ffi/build.rs", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
-                "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**") })
-            // what core reads with include_str!
-            sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") })
-            // what youmo-pack's build.rs reads: the trusted keys and the formats
-            sources.from(fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "packs.properties") })
-            sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") })
+            sources.from(engineSources())
             workspace.set(engineRs)
             pathNames.set(builtPathNames)
             outputDir.set(layout.buildDirectory.dir("rust/$buildType/jniLibs"))
         }
     }
+    val rustLicenses = tasks.register<RustLicensesTask>("rustLicenses") {
+        cargo.set(providers.gradleProperty("cargo").orElse("cargo"))
+        script.set(layout.projectDirectory.file("licenses/licenses.py"))
+        sources.from(script, fileTree("licenses/texts"), fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml") })
+        outputDir.set(layout.buildDirectory.dir("generated/rust-licenses"))
+    }
     androidComponents.onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(rustLicenses, RustLicensesTask::outputDir)
         cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val released = variant.buildType == "release" || variant.buildType == "play"

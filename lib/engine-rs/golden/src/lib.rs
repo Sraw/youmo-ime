@@ -56,7 +56,13 @@ pub fn hold_bytes(path: impl AsRef<Path>, actual: &[u8]) {
         return write(path, actual);
     }
     let said = std::fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    assert!(said == actual, "{}: other bytes", path.display());
+    if said != actual {
+        let (e, a) = (String::from_utf8_lossy(&said), String::from_utf8_lossy(actual));
+        for (i, (e, a)) in e.lines().zip(a.lines()).enumerate() {
+            assert_eq!(e, a, "{} line {}", path.display(), i + 1);
+        }
+        panic!("{}: {} bytes, not {}", path.display(), actual.len(), said.len());
+    }
 }
 
 /// Holds `each`'s answer to every line of `input` to the same line of `golden`.
@@ -101,5 +107,9 @@ pub fn unescape(s: &str) -> String {
 }
 
 fn write(path: &Path, bytes: &[u8]) {
+    // left alone where it says so already: another test may be reading it
+    if std::fs::read(path).is_ok_and(|said| said == bytes) {
+        return;
+    }
     std::fs::write(path, bytes).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
 }

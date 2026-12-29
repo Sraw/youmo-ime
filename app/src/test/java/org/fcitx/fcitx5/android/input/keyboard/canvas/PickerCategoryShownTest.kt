@@ -4,9 +4,9 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.Contrast
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
 import org.fcitx.fcitx5.android.scene.look.LookDefaults
@@ -15,7 +15,6 @@ import org.fcitx.fcitx5.android.scene.look.Palette
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.scene.theme.Cascades
 import org.fcitx.fcitx5.android.scene.theme.Theme
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -27,7 +26,7 @@ import java.util.zip.ZipFile
  */
 class PickerCategoryShownTest {
 
-    private fun read(text: String): Theme = (ThemeReader.theme(text, maxStyles = LookTheme.MAX_STYLES) as Parsed.Ok).value
+    private fun read(text: String): Theme = TestScenes.theme(text)
 
     private val packs: Map<String, Theme> by lazy {
         File("src/main/res/raw").listFiles { f -> f.name.startsWith("builtin_theme_") && f.name.endsWith(".theme") }!!
@@ -51,7 +50,7 @@ class PickerCategoryShownTest {
         stands(name, file)
         for (dark in file.variants) {
             val theme = file.variant(dark)
-            stands("$name as LookTheme writes it", read(LookTheme.xml(LookDefaults.look(palette(theme)), theme.name, dark)).variant(dark))
+            stands("$name as LookTheme writes it", read(TestScenes.themeXml(LookDefaults.look(palette(theme)), theme.name, dark)).variant(dark))
         }
     }
 
@@ -70,7 +69,7 @@ class PickerCategoryShownTest {
         }
     }
 
-    // a 3.0 palette of a theme's 24 colours, as LookThemeTest's
+    // a 3.0 palette of a theme's 24 colours
     private fun palette(t: Theme): Palette {
         fun c(n: String) = t.colors.getValue(n).value
         return Palette(
@@ -82,7 +81,7 @@ class PickerCategoryShownTest {
     }
 
     private companion object {
-        // the edit menu's cell in focus against the others' (BuiltinThemeEquivalenceTest), a little less: a bold label helps
+        // the edit menu's cell in focus against the others' (Rust's look_theme.rs), a little less: a bold label helps
         const val MIN_FILL = 1.5
 
         // Return's own pair in the 3.0 themes (amoled-black's 1.87 to 1)

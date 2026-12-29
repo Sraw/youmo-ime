@@ -35,6 +35,12 @@
 - **JVM**：`PanelUatTest.thePanelOpensOnTheRecentlyUsedTillACategoryIsPicked`（三次打开亮的分类）、`PickerDataTest.theEnglishTabHasNoDigitsButTheEnglishCommaAndFullStop`（英文一栏没有数字、有 `,` `.`）、`PanelUatTest.theCategoryPickedIsKeptForTheNextStart`（点过的分类重新建键盘后还在；只是重新打开不算点过；记着的分类已没有时照没点过处理）、`PickerDataTest.everySymbolCategoryIsFoundAgainByItsId`（每个分类按自己的 id 记、按 id 找回原处）；设备上不跑。
 - **iOS**：FlowsUatHarnessTests.testTheCategoryTheSymbolsOpenOn。
 
+### PAN-111 [P1] iPhone：长按符号面板里的符号，弹出别的写法
+- **前提**：iOS，B0。
+- **操作**：点 **符** → 「英文」，长按 `,`，不滑直接松手；再点 **符** → 「英文」，长按 `,`，手指滑到另一个上松手；再长按 `,`，滑到弹出的字外面松手；点 **符**，在「最近」里长按刚打的那个；长按一个没有别的写法的（如「→」）。长按出来后上下滑。
+- **预期**：长按后符号上方弹出同类的（`,` 是 `.` `?` `!` `:` `;` 等，`$` 是 `¢` `€` `£` 等），和安卓的一样、次序一样，没有铅笔；弹出时振一下，滑到别的上轻振一下；松手打出那一个并回到字母（栏上锁着时留在面板里），「最近」里记的是打出的那个；在外面松手不打字、面板还在。「最近」里的和没有别的写法的，长按不弹。弹着时列表不跟着滑。VoiceOver 下这些写法在操作菜单里。
+- **iOS**：MotionHarnessTests.testASymbolHeldGivesItsVariants；手势本身手工。
+
 ### PAN-30 [P0] 符号面板里点的括号成对，⌫ 一起删
 - **前提**：B0（**通用输入 → 括号和引号成对输入，光标停在中间** 开着，默认）。
 - **操作**：点 **符**，点"中文"分类，点「《」；看框和光标；再点 ⌫。换"括号"分类，逐个点 〖 〘 ❨ ❲ ❴ « ‹ ❛ ❝ 「 （ 【，每点一个后点 ⌫。
@@ -220,6 +226,7 @@
 - **操作**：在普通框点 **123**；看左列；往下滑左列；点 `%`、`(`；清空，打 `12*3=`。再到测试台 `form` 页：点 `form_text`、**123**，把左列滑下去，按 →| 到 `form_text2` 看左列；在 `form_text2` 把左列滑下去，收起键盘，再点 `form_text2`（这时是字母键盘）、点 **123** 看左列。再到测试台 `webview` 页：点 `w_text`、123，把左列滑下去，点网页上方的「restartInput（网页）」看左列；再点 `w_search` 看左列。
 - **预期**：左列一开始是 `+ - * /`，往下滑有 `% , : ( ) #`；列里的符号和九键左列一个样子（字色是主题的功能键字色）；点 `%`、`(` 上屏 `%()`（括号成对默认开着，补上 `)`）；`12*3=` 照打出来（应用自己算的出计算结果）。→| 到 `form_text2` 还是数字键盘，左列回到 `+ - * /`；收起再点同一个 `form_text2`，左列停在原处（中间没到过别的框；去过别的框再回来算新的开始，回到 `+ - * /`）。网页（没设 id 的 WebView）restartInput 后左列停在原处，点 `w_search` 回到 `+ - * /`。
 - **JVM**：`NumberColumnTest.theFullPadsColumnShowsTheOperatorsFirst`、`.aTapTypesAsThePadsKeysDid`、`.anotherFieldShowsTheColumnFromItsStart`、`.aNumberKeyboardKeptForLaterOpensFromItsStartInAnotherField`、`.aFieldRestartedKeepsWhereTheColumnWas`（应用的框、没设 id 的 WebView restartInput 后停在原处）、`.theSameFieldLeftAndComeBackToKeepsWhereTheColumnWas`（收起再点同一个框）、`ScrollColumnMenuTest.theNineKeysColumnStaysPutThrough123AndBack`、`.aListEditedInPlaceKeepsItsPlace`、`.punctuationSwitchedUnderAHeldItemKeepsItsTap`（按着列里一项时切了中英标点，松手照打）；设备上照跑：真的计算器框。
+- **iOS**：ColumnListsHarnessTests.testTheColumnStaysInTheSameFieldShownAgain。鸿蒙见 PAN-91。
 
 ### PAN-37 [P1] 拼音打字中点左列的 +，和以前的 + 键一样
 - **前提**：B0-拼音。
@@ -288,13 +295,13 @@
   - 第 3 步：`form_email` 是字母键盘，`form_text3` 又是数字键盘；
   - 第 4 步，仍是数字键盘，锁着；
   - 第 5、6、7 步，最后都是字母键盘；
-  - 第 8、9、10 步都是数字键盘，锁着：只有在别的 App 的框里弹出键盘才算换 App，桌面、最近任务、通知栏都不算（回桌面时系统把输入法绑到桌面，日志里有 `onBindInput`，锁也不解开）；
+  - 第 8、9、10 步都是数字键盘，锁着：只有在别的 App 的框里弹出键盘才算换 App，桌面、最近任务、通知栏都不算（回桌面时系统把输入法绑到桌面，日志里有 `onBindInput`，锁也不解开；正式包不写这行日志，只在 debug 包上查）；
   - TalkBack 下 返回 仍读「返回」，长按的动作读「锁定」/「解锁」，锁着时状态读「已锁定」。
   - 小锁的颜色是主题的 `key:locked badge`（[主题格式](../docs/theme-format.md) 的部位 `badge`、状态 `:locked`），默认主题是强调色；主题把它写成别的颜色时小锁跟着变（默认是强调色只在 JVM 上查；改了色的主题在网页主题制作里做一个、锁上看一次）。
   - （只在 JVM 上查）0.6.3 以前自己导入的数字键盘布局，返回旁边带单独的锁键（`role="lock"`）：点锁键照样锁上，锁键图标换成锁上的、读屏读「解锁」，再点解开。
   - （只在 JVM 上查）自己的数字键盘布局里 返回 右上角已有角标（比如上滑的快捷图标）时，小锁画在左上角；两个上角都有角标时锁画在左上角，那个角标不画。
-- **JVM**：`StickyNumbersUatTest.theLockKeepsThroughHidingAndLetterFields`（长按返回锁上、不回字母）、`.held返回IsSaidAndShown`、`CustomPanelTest.aNumberLayoutsOwnLockKeyStillLocks`（自己布局里单独的锁键：点了锁上，图标换成锁上的，读「解锁」）；keyboard-scene `NumberPadsTest.locked返回WearsALockInItsCorner`（锁着时返回在 `:locked` 状态，右上角一把小锁，字不挪）、`.theAppsLookTintsTheLockTheAccent`（默认主题小锁是强调色）、`.theLockTakesTheTopCornerLeftFree`（右上角有角标时锁在左上角，两角都有时盖掉左上角那个；这三条不在 `uat.py jvm` 的结果里）；设备上跑。
-- **iOS**：`StickyPadHarnessTests`：第 1、2、3、5、6 步，经过密码框以后，从数字键盘打开符号面板点一个再回来、同一网页里换到邮箱框、切输入法、布局自带的锁键、收起键盘以后再换 App；第 7–10 步手工（iPhone 不告诉键盘是哪个 App：离开过 App 以后，用过的那个框还锁着，点到别的框解开）。
+- **JVM**：`StickyNumbersUatTest.theLockKeepsThroughHidingAndLetterFields`（长按返回锁上、不回字母）、`.held返回IsSaidAndShown`、`CustomPanelTest.aNumberLayoutsOwnLockKeyStillLocks`（自己布局里单独的锁键：点了锁上，图标换成锁上的，读「解锁」）；Rust `locked_返回_wears_a_lock_in_its_corner`（锁着时返回在 `:locked` 状态，右上角一把小锁，字不挪）、`the_default_look_tints_a_locked_number_pads_lock_the_accent`（默认主题小锁是强调色）、`the_lock_takes_the_top_corner_left_free`（右上角有角标时锁在左上角，两角都有时盖掉左上角那个）；设备上跑。
+- **iOS**：`StickyPadHarnessTests`：第 1、2、3、5、6 步，经过密码框以后，从数字键盘打开符号面板点一个再回来、同一网页里换到邮箱框、切输入法、布局自带的锁键、收起键盘以后再换 App；拉下控制中心时键盘被系统放掉、换了新的一块也还锁着；第 10 步的控制中心 XCUITest testTheLockedNumbersThroughControlCentre（键盘开着、收起后各一次，再点没用过的框）；第 7–9 步手工（iPhone 不告诉键盘是哪个 App：离开过 App 以后，用过的那个框还锁着，点到别的框解开）。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.theNumberPadStaysAcrossFieldsAndItsLockThroughHiding`（第 1–3、5–7 步：锁上、收起再点框、邮箱框、解锁、换应用）。转屏、回桌面、最近任务、通知栏和小锁的样子没有测试，手工看。
 
 ### PAN-43 [P1] 锁着时：符号面板返回仍锁着，表情面板返回解开，终端框是字母
@@ -328,7 +335,7 @@
 
 ### PAN-61 [P1] 符号面板的网址一栏
 - **前提**：B0，拼音，中文标点。
-- **操作**：「普通文本」框点 **符** →「网址」，看格子；点 `www.`；打 baidu，按回车上屏字母；再点 **符**，点 `.com`；⌫ 一下。再点 **符**，点锁，点「最近」，点 `www.`。工具栏 ⋯ 里 **半角** 点成 **全角**，再点一次 `www.`、`/`。
+- **操作**：「普通文本」框点 **符** →「网址」，看格子；点 `www.`；打 baidu，按回车上屏字母；再点 **符**，点 `.com`；⌫ 一下。再点 **符**，点锁，点「最近」，点 `www.`。工具栏 ⋯ 里点亮 **全角**，再点一次 `www.`、`/`。
 - **预期**：「网址」在「英文」下面；第一屏是 `www. https:// http://`、`.com .cn .com.cn .net`、`.org .edu.cn .gov.cn .io`，`https://`、`@163.com`、`@gmail.com`、`@outlook.com` 占两格，每一项都整个看得见、没有缩小（360 dp 宽、悬浮、单手、横屏也看一遍）。点 `www.` 整段上屏、半角、后面没有空格，回到字母键盘；再点 **符** 还在「网址」；打完是 `www.baidu.com`，⌫ 只删掉 `m`。「最近」里是整段的 `.com`、`www.`，点了也是整段上屏。开着全角时打出来的仍是半角的 `www.`、`/`。
 - **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（iOS、鸿蒙的十一个分类和安卓一字不差）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 testAddressPieces（全角开着，两格宽、整段上屏、退格）、`SymbolPanelTests.testTheAddressPiecesWholeAfterEnglishAndRemembered`。
@@ -341,11 +348,12 @@
 - **JVM**：`PickerDataTest.thePinyinTabHasAVowelsFourTonesToARow`、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（只查内容）；字形、滑到这一类和点按在设备上手工看。
 - **iOS**、**鸿蒙**：手工照做。
 
-### PAN-71 [P1] 鸿蒙：候选、按钮、符号、表情、条目按下时也振动、出按键音
-- **前提**：B0，鸿蒙真机（模拟器不振）；**声音与振动** 里 **按键时振动**、**按键音** 都选 **启用**。
-- **操作**：1. 打 `nihao`，点一个候选；长按一个候选；点 ⌄ 展开再点一个。2. 点工具栏的按钮、**⋯** 和里面的一个；长按一个按钮。3. 符号面板点分类、点符号、长按一个有别的写法的；表情面板点分类、点表情、长按一个能换肤色的，在弹出的里面左右滑。4. 九键点左边的滑动列、拼音；文本编辑点几个键和 ⌫；剪贴板点一条、长按一条；快速输入列表点一条。5. 两项都改成 **禁用**，各再点几下。
-- **预期**：1–4. 每次按下振一下、响一下，和按字母键一样；长按出菜单、弹出别的写法时重一档；表情弹出的里面换一个轻轻一下；文本编辑和剪贴板搜索的 ⌫ 是退格的声音。5. 都不振、不响。
-- **自动**：没有；`pressFeel`、`KeyFeedback` 的触感和声音要在真机上试。
+### PAN-71 [P1] 鸿蒙、iPhone：候选、按钮、符号、表情、条目按下时也振动、出按键音
+- **前提**：B0，鸿蒙或 iPhone 真机（模拟器不振；iPhone 要允许完全访问）；**声音与振动** 里 **按键时振动**、**按键音** 都选 **启用**。
+- **操作**：1. 打 `nihao`，点一个候选；长按一个候选；点 ⌄ 展开再点一个。2. 点工具栏的按钮、**⋯** 和里面的一个；长按一个按钮。3. 符号面板点分类、点符号、长按一个有别的写法的；表情面板点分类、点表情、长按一个能换肤色的，在弹出的里面左右滑。4. 九键点左边的滑动列、拼音；文本编辑点几个键和 ⌫；剪贴板点一条、长按一条；快速输入列表点一条。5. 两项都改成 **禁用**，各再点几下。6. iPhone：关掉完全访问，点候选和工具栏。
+- **预期**：1–4. 每次按下振一下、响一下，和按字母键一样；长按出菜单、弹出别的写法时重一档；表情弹出的里面换一个轻轻一下；文本编辑和剪贴板搜索的 ⌫ 是退格的声音。iPhone 上换肤色不振。5、6. 都不振、不响。
+- **iOS**：`TapFeelTests`（点在哪种东西上出哪种声音，遮罩、菜单不出）；harness 的 `ClipOfferHarnessTests.testTheBarAndThePanelsFeelAsKeys`（每点一下正好一次，按键不重复）、`testNothingIsFeltWithoutFullAccess`；触感和声音要在真机上试。
+- **鸿蒙**：没有自动的；`pressFeel`、`KeyFeedback` 的触感和声音要在真机上试。
 
 ### PAN-70 [P1] 鸿蒙：点 123 打开的数字键盘跨框留着，长按返回锁住
 - **前提**：B0，鸿蒙；一个有几个普通框、一个数字框、一个邮箱框的页（备忘录、浏览器表单都行）。
@@ -358,7 +366,26 @@
 - **操作**：点 **符**，看左边的分类，往下滑到底；点「中文」分类，点「《」；点 ⌫；再点 **符** 看左边；「括号」分类里逐个点 ❨ （ ❲ ❴ 「 【，每点一个后点 ⌫。
 - **预期**：分类依次是常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角、拼音；点「《」后框里是「《》」，面板关掉回到字母；一下 ⌫ 两个都没了；用过以后最上面多一个「最近」；括号都这样。
 
-### PAN-91 [P0] 鸿蒙：数字键盘左列先露出 + - * /，按 →| 换框还是数字键盘，左列回到开头
+### PAN-91 [P0] 鸿蒙：数字键盘左列先露出 + - * /，按 →| 换框还是数字键盘，左列回到开头；收起再点同一个框停在原处
 - **前提**：鸿蒙，B0；输入测试台「回车键」页。
-- **操作**：点 `ime_next`、**123**，看左列；往下滑，点 `%`、`(`；删光；左列滑下去，按 →| 到 `ime_previous` 看左列。
-- **预期**：一开始是 + - * /，往下有 % , : ( ) #；框里是 `%()`；换到下一个框还是数字键盘，左列回到 + - * /。
+- **操作**：点 `ime_next`、**123**，看左列；往下滑，点 `%`、`(`；删光；左列滑下去，按 →| 到 `ime_previous` 看左列；再把左列滑下去，收起键盘，点 `ime_previous`、**123** 看左列。
+- **预期**：一开始是 + - * /，往下有 % , : ( ) #；框里是 `%()`；换到下一个框还是数字键盘，左列回到 + - * /；收起再点同一个框，左列停在收起前的地方。
+- **鸿蒙**：单元测试 ColumnGap.test.ets 的 aColumnMadeAnewStartsWhereItCameToRestAndAnotherFieldsAtItsFirst。
+
+### PAN-190 [P1] iOS：符号面板的锁、上次停的表情页都记得住
+- **前提**：B0，iOS，开了允许完全访问。
+- **操作**：点 **符**，点 **锁**；打开表情面板，点到颜文字；重启手机（或连开几个大 App 让系统收掉键盘）；点 **符**，连点两个符号；点工具栏的表情。再点一次 **锁**，表情停在表情页，重来一遍。
+- **预期**：锁还锁着，选完符号留在面板里；表情打开的是颜文字。第二遍锁开着，打开的是表情。没开完全访问时锁只在这次管用，会提示改动不保存。
+- **iOS**：harness 测试 testTheLockAndTheEmojiPageAreKept（PanelsHarnessTests）、testQuickPhrasesSayWhy（FullAccessHarnessTests）。
+
+### PAN-191 [P1] 鸿蒙：键盘重启后，符号锁、表情页、剪贴板停的那页都还在
+- **前提**：B0，鸿蒙。
+- **操作**：1. 点 **符**，点 **锁**；打开表情面板，点到颜文字；打开剪贴板，点 **收藏**。2. 重启手机（或连开几个大 App 让系统收掉键盘）；点 **符**，连点两个符号；点工具栏的表情；打开剪贴板。3. 在别的 App 里复制一段字，再打开剪贴板。4. 在 App 里存一份备份，回来点开 **锁**，再恢复这份备份，点 **符**。
+- **预期**：2. 锁还锁着，选完符号留在面板里；表情打开的是颜文字；剪贴板打开的是 **收藏**。3. 打开的是 **最近**，刚复制的在最前面。4. 又锁上了。
+- **鸿蒙**：harness 的 whatWasLeftOpenIsThereForTheNextProcess（PanelsHarness）；拖过的按钮是 theLoneButtonsPlaceDraggedToIsThereForTheNextProcess（PanelHarness）；备份见 `KeyboardPicks.test.ets`；剪贴板打开哪一页是 Rust 的 `clipboard_pages::opening`，和安卓同一条。
+
+### PAN-192 [P1] 鸿蒙：在幽默自己的框里点的表情、符号不进「最近」
+- **前提**：B0，鸿蒙；设置里 **用我的输入习惯** 开着。
+- **操作**：打开幽默输入法 App，在设置搜索框里打开表情面板点 🐙，再打开看 **最近使用**；换成备忘录的框，同样点 🐙，再打开看；符号面板点「※」照样来一遍。
+- **预期**：两次都打出来。App 自己的框里点过后 **最近使用** 里没有它，备忘录里点过后排在第一个。
+- **鸿蒙**：harness 的 whatIsPickedInTheAppsOwnBoxesIsNotAmongTheRecentlyUsed（PanelsHarness）。UAT 包里自己的框当别的应用用，要用平常的包看。

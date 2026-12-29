@@ -4,9 +4,10 @@
  */
 package org.fcitx.fcitx5.android.data.clipboard
 
-import android.content.ClipDescription
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteAccessPermException
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteCantOpenDatabaseException
@@ -20,6 +21,7 @@ import android.database.sqlite.SQLiteTableLockedException
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.room.Room
 import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
@@ -28,20 +30,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.fcitx.fcitx5.android.backup.RestorePlan
 import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.Kept
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipFolderDao
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDao
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.engine.rs.RustClipFolders
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.utils.WeakHashSet
@@ -59,6 +71,8 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     private lateinit var clbDb: ClipboardDatabase
     @Volatile
     private lateinit var clbDao: ClipboardDao
+    @Volatile
+    private lateinit var clipFolders: ClipFolders
     // what clbDb leaves beside it for the next start, for nukeTable
     @Volatile
     private var kept = Kept.NOTHING
@@ -182,6 +196,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         startUp {
             // marked by a process that died with its undo offer up: nothing can undo them now
             clbDao.purgeAllMarked()
+            clipFolders.tidy()
             // after the open, not by a limitListener launch that could run before it
             removeOutdated()
         }
@@ -204,12 +219,13 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     /** Until the next start retries the kept files: this run's clips cannot move into the file mid-run. */
     private fun openInMemory(context: Context, kept: Kept) {
         clbDb.close()
-        switchTo(Room.inMemoryDatabaseBuilder(context, ClipboardDatabase::class.java).build(), kept)
+        switchTo(Room.inMemoryDatabaseBuilder(context, ClipboardDatabase::class.java).addCallback(ClipFolderDao.MADE_AT_OPEN).build(), kept)
     }
 
     private fun switchTo(db: ClipboardDatabase, kept: Kept) {
         clbDb = db
         clbDao = db.clipboardDao()
+        clipFolders = ClipFolders(db.clipFolderDao())
         this.kept = kept
         countedTheFile = false
     }
@@ -306,7 +322,13 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         it.registerInvalidatedCallback { synchronized(pages) { pages.remove(it) } }
     }
 
-    private fun listsChanged() = synchronized(pages) { pages.snapshot() }.forEach { it.invalidate() }
+    private fun listsChanged() {
+        synchronized(pages) { pages.snapshot() }.forEach { it.invalidate() }
+        changes.update { it + 1 }
+    }
+
+    /** Counts the writes a page could show. */
+    val changes = MutableStateFlow(0L)
 
     // every write a page could show goes through it; a purge alone does not: it takes only marked rows, which no page lists
     private inline fun <T> written(write: () -> T): T = write().also { listsChanged() }
@@ -315,14 +337,57 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     fun favoriteEntries() = paged(clbDao.favoriteEntries())
 
+    /** Those of [ids] still there, in that order: a page filtered. */
+    fun entriesOf(ids: List<Int>): PagingSource<Int, ClipboardEntry> = paged(EntriesOf(ids))
+
+    private class EntriesOf(private val ids: List<Int>) : PagingSource<Int, ClipboardEntry>() {
+        override fun getRefreshKey(state: PagingState<Int, ClipboardEntry>): Int? =
+            state.anchorPosition?.let { (it - state.config.initialLoadSize / 2).coerceAtLeast(0) }
+
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ClipboardEntry> {
+            val key = (params.key ?: 0).coerceIn(0, ids.size)
+            val from = if (params is LoadParams.Prepend) (key - params.loadSize).coerceAtLeast(0) else key
+            val to = if (params is LoadParams.Prepend) key else (key + params.loadSize).coerceAtMost(ids.size)
+            // thrown, it would end the keyboard: the panel's launch has no handler
+            val found = orNeutral(null) { clbDao.entriesOf(ids.subList(from, to)) }?.associateBy { it.id }
+                ?: return LoadResult.Error(IOException("clipboard entries not read"))
+            return LoadResult.Page(
+                ids.subList(from, to).mapNotNull(found::get),
+                from.takeIf { it > 0 },
+                to.takeIf { it < ids.size },
+                // the list holds its place by them over a refresh
+                itemsBefore = from,
+                itemsAfter = ids.size - to,
+            )
+        }
+    }
+
+    /** Each entry of a page in its order with the kinds it holds; none of one [masked], or the filter would tell what the dots hide. */
+    suspend fun kinds(favorite: Boolean, masked: Boolean): List<Pair<Int, Int>> = orNeutral(emptyList()) {
+        withContext(Dispatchers.Default) {
+            clbDao.idsInOrder(favorite).chunked(KINDS_AT_ONCE).flatMap { ids ->
+                val some = clbDao.starts(ids, KINDS_CHARS).associateBy { it.id }
+                ids.mapNotNull(some::get).map { it.id to if (it.sensitive && masked) 0 else RustClipboardPages.kinds(it.text) }
+            }
+        }
+    }
+
+    // as much as the rules look at
+    private const val KINDS_CHARS = 5000
+    private const val KINDS_AT_ONCE = 64
+
     /** A page's entries in its order, read whole: what a search looks through. */
     suspend fun entries(favorite: Boolean): List<ClipboardEntry> = orNeutral(emptyList()) { clbDao.entries(favorite) }
 
     /** For a backup: the file's, though this run is on a database in memory; null where they cannot be read, which is not none. */
-    suspend fun favoritesToBackUp(): List<ClipboardEntry>? = withContext(Dispatchers.IO) {
+    internal suspend fun favoritesToBackUp(): KeptFavorites? = withContext(Dispatchers.IO) {
         val file = appContext.getDatabasePath(CLIPBOARD_DATABASE)
         try {
-            if (countedTheFile) clbDao.entries(true) else favoritesOf(file)
+            if (!countedTheFile) return@withContext favoritesOf(file)
+            clbDb.withTransaction {
+                val shelf = clipFolders.shelf()
+                KeptFavorites(shelf.folders, clbDao.entries(true).map { KeptFavorite(it.text, it.type, it.sensitive, it.timestamp, shelf.of[it.id].orEmpty()) })
+            }
         } catch (e: SQLiteException) {
             Timber.w("favourites not read for a backup: %s", e.javaClass.name)
             null
@@ -336,20 +401,100 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         }
     }
 
-    enum class Favorited { Added, AddedSensitive, Already, Gone }
+    /**
+     * [Already]: in the folder asked for too; [Moved], [Out]: a favourite already, now in another folder or in none;
+     * [NoFolder]: renamed or deleted as its menu was open, nothing done.
+     */
+    enum class Favorited { Added, AddedSensitive, Already, Moved, Out, Gone, NoFolder }
 
     /** A copy of the entry, first among the favourites; the entry stays in 最近. Null if it could not be written. */
-    suspend fun favorite(id: Int, now: Long = System.currentTimeMillis()): Favorited? = orNeutral(null) {
-        written {
-            clbDb.withTransaction {
-            // swiped away or outdated between the long press and the pick
-                val entry = clbDao.get(id) ?: return@withTransaction Favorited.Gone
-                if (clbDao.findFavorite(entry.text, entry.sensitive) != null) return@withTransaction Favorited.Already
-                clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = firstFavoriteTime(now)))
-                if (entry.sensitive) Favorited.AddedSensitive else Favorited.Added
-            }
-        }.also { updateItemCount() }
+    suspend fun favorite(id: Int, now: Long = System.currentTimeMillis()): Favorited? = favoriteTo(id, "", now)
+
+    /** [favorite] into [folder]; one that is a favourite already moves there. */
+    suspend fun favoriteTo(id: Int, folder: String, now: Long = System.currentTimeMillis()): Favorited? = orNeutral(null) {
+        filing { favoriteWithin(id, folder, now) }.also { recount() }
     }
+
+    private suspend fun favoriteWithin(id: Int, folder: String, now: Long): Favorited {
+        // swiped away or outdated between the long press and the pick
+        val entry = clbDao.get(id) ?: return Favorited.Gone
+        if (folder.isNotEmpty() && !clipFolders.has(folder)) return Favorited.NoFolder
+        clbDao.findFavorite(entry.text, entry.sensitive)?.let {
+            return if (folder.isNotEmpty() && clipFolders.put(it.id, folder)) Favorited.Moved else Favorited.Already
+        }
+        val made = clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = firstFavoriteTime(now)))
+        clipFolders.put(made.toInt(), folder)
+        return if (entry.sensitive) Favorited.AddedSensitive else Favorited.Added
+    }
+
+    // one transaction under the copy's lock, the lists told: no paging source hears of the folders' tables
+    private suspend fun <T> filing(change: suspend () -> T): T = written { mutex.withLock { clbDb.withTransaction { change() } } }
+
+    /** Empty where it cannot be read. */
+    suspend fun shelf(): ClipShelf = orNeutral(ClipShelf()) { clbDb.withTransaction { clipFolders.shelf() } }
+
+    /** The favourite [id], or of its text, into [folder], "" for none; its place among them stays. Null if it could not be written. */
+    suspend fun setFolder(id: Int, folder: String): Favorited? = orNeutral(null) {
+        filing { setFolderWithin(id, folder) }
+    }
+
+    private suspend fun setFolderWithin(id: Int, folder: String): Favorited {
+        val favorite = favoriteOf(id)
+        return when {
+            favorite == null -> Favorited.Gone
+            folder.isNotEmpty() && !clipFolders.has(folder) -> Favorited.NoFolder
+            !clipFolders.put(favorite.id, folder) -> Favorited.Already
+            folder.isEmpty() -> Favorited.Out
+            else -> Favorited.Moved
+        }
+    }
+
+    private suspend fun favoriteOf(id: Int) = clbDao.get(id)?.let { if (it.favorite) it else clbDao.findFavorite(it.text, it.sensitive) }
+
+    /**
+     * A folder, the last; in the same act the entry [keep] goes in it as [favoriteTo], the favourite [move] as [setFolder]:
+     * one unfavourited meanwhile is not kept again. Neither where none is made.
+     */
+    suspend fun newFolder(raw: String, keep: Int? = null, move: Int? = null, now: Long = System.currentTimeMillis()): FolderNamed = named(raw) { name ->
+        if (!clipFolders.make(name, now)) return@named FolderNamed(name, FolderNamed.Said.There)
+        FolderNamed(name, FolderNamed.Said.Done, keep?.let { favoriteWithin(it, name, now) } ?: move?.let { setFolderWithin(it, name) })
+    }
+
+    suspend fun renameFolder(old: String, raw: String): FolderNamed = named(raw) { FolderNamed(it, clipFolders.rename(old, it)) }
+
+    private suspend fun named(raw: String, change: suspend (String) -> FolderNamed): FolderNamed {
+        val (name, wrong) = RustClipFolders.name(raw)
+        if (name == null) return FolderNamed(raw, if (wrong == "reserved") FolderNamed.Said.Reserved else FolderNamed.Said.Invalid)
+        return orNeutral(FolderNamed(name, FolderNamed.Said.Unwritten)) { filing { change(name) }.also { recount() } }
+    }
+
+    /** [Done][FolderNamed.Said.Done] too where it is at that end already. */
+    suspend fun moveFolder(name: String, by: Int): FolderNamed.Said = orNeutral(FolderNamed.Said.Unwritten) {
+        filing {
+            if (!clipFolders.has(name)) return@filing FolderNamed.Said.Gone
+            clipFolders.move(name, by)
+            FolderNamed.Said.Done
+        }
+    }
+
+    /** Its favourites stay, in none. What undoes it, where it is done. */
+    suspend fun deleteFolder(name: String): Pair<FolderNamed.Said, DeletedFolder?> = orNeutral(FolderNamed.Said.Unwritten to null) {
+        val deleted = filing { clipFolders.delete(name, clearings) }
+        (if (deleted == null) FolderNamed.Said.Gone else FolderNamed.Said.Done) to deleted
+    }
+
+    /** [Gone][FolderNamed.Said.Gone] after a clearing: nothing is put back. */
+    suspend fun undoDeleteFolder(deleted: DeletedFolder): FolderNamed.Said = orNeutral(FolderNamed.Said.Unwritten) {
+        filing {
+            if (deleted.cleared != clearings) return@filing FolderNamed.Said.Gone
+            clipFolders.undo(deleted) { clbDao.get(it)?.favorite == true }
+            FolderNamed.Said.Done
+        }
+    }
+
+    // changed under the mutex
+    @Volatile
+    private var clearings = 0
 
     /**
      * What an undo puts back: [timestamp] its place, when it was moved to 最近 rather than marked deleted, at [movedAt];
@@ -368,7 +513,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         written {
             mutex.withLock {
                 clbDb.withTransaction {
-                    val entry = clbDao.get(id)?.let { if (it.favorite) it else clbDao.findFavorite(it.text, it.sensitive) } ?: return@withTransaction null
+                    val entry = favoriteOf(id) ?: return@withTransaction null
                     val keeps = enabledPref.getValue() && limitPref.getValue() > 0
                     when {
                         clbDao.findRecent(entry.text, entry.sensitive) != null -> Unfavored(entry.id, null).also { clbDao.markAsDeleted(entry.id) }
@@ -379,7 +524,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                     }
                 }
             }
-        }.also { updateItemCount() }
+        }.also { recount() }
     }
 
     // a favourite of the same text made since is kept alone: two would show. One moved and copied or pasted since is
@@ -396,14 +541,18 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                             u.timestamp == null && again -> clbDao.purgeMarked(u.id)
                             u.timestamp == null -> clbDao.undoDelete(u.id)
                             again -> Unit
-                            entry.timestamp != u.movedAt -> clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = u.timestamp, deleted = false))
+                            entry.timestamp != u.movedAt -> {
+                                val folder = clipFolders.folderOf(u.id)
+                                val back = clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = u.timestamp, deleted = false))
+                                clipFolders.put(back.toInt(), folder)
+                            }
                             else -> clbDao.setFavorite(u.id, true, u.timestamp)
                         }
                     }
                 }
             }
         }
-        updateItemCount()
+        recount()
     }
 
     suspend fun purgeUnfavored(vararg unfavored: Unfavored) =
@@ -434,30 +583,70 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         }
     }
 
-    suspend fun updateText(id: Int, text: String) {
-        lastEntry?.let {
-            if (id == it.id) updateLastEntry(it.copy(text = text))
+    enum class Edited { Saved, Blank, Gone, NotWritten }
+
+    /** Another on its page with the same text goes: once each text. */
+    suspend fun updateText(id: Int, text: String): Edited = orNeutral(Edited.NotWritten) {
+        if (text.isBlank()) return@orNeutral Edited.Blank
+        written {
+            // under the copy's lock: a copy of the same text meanwhile would show twice
+            mutex.withLock {
+                clbDb.withTransaction {
+                    val entry = clbDao.get(id) ?: return@withTransaction Edited.Gone
+                    clbDao.updateText(id, text)
+                    if (entry.favorite) clipFolders.takeOver(id, text, entry.sensitive)
+                    clbDao.deleteOthersOf(id, text, entry.sensitive, entry.favorite)
+                    Edited.Saved
+                }.also { edited -> lastEntry?.takeIf { it.id == id && edited == Edited.Saved }?.let { updateLastEntry(it.copy(text = text)) } }
+            }
+        }.also { recount() }
+    }
+
+    // what was written is so though the count is not read after it
+    private suspend fun recount() = orNeutral(Unit) { updateItemCount() }
+
+    // what the bar offers to paste goes with its entry; under the copy's lock, or a copy meanwhile would lose its offer
+    private fun forgetLast(ids: IntArray) {
+        val last = lastEntry?.takeIf { it.id in ids } ?: return
+        // an empty text is none for the bar
+        updateLastEntry(last.copy(text = ""))
+        lastEntry = null
+    }
+
+    /** False: it could not be marked, and stays. */
+    suspend fun delete(id: Int): Boolean = orNeutral(false) {
+        mutex.withLock {
+            written { clbDao.markAsDeleted(id) }
+            forgetLast(intArrayOf(id))
         }
-        orNeutral(Unit) { written { clbDao.updateText(id, text) } }
+        recount()
+        true
     }
 
-    suspend fun delete(id: Int) = orNeutral(Unit) {
-        written { clbDao.markAsDeleted(id) }
-        updateItemCount()
-    }
-
-    // none, for the undo hint to offer back, if they cannot be marked
-    suspend fun deleteAllRecent(): IntArray = orNeutral(IntArray(0)) {
-        val ids = clbDao.findRecentIds()
-        written { inBatches(ids) { clbDao.markAsDeleted(*it) } }
-        updateItemCount()
-        Restores.clipboardCleared(appContext, all = false)
+    /** Null if they could not be marked, and stay. */
+    suspend fun deleteAllRecent(): IntArray? = orNeutral(null) {
+        val ids = mutex.withLock {
+            clbDao.findRecentIds().also { ids ->
+                written { inBatches(ids) { clbDao.markAsDeleted(*it) } }
+                forgetLast(ids)
+            }
+        }
+        recount()
+        orNeutral(Unit) { Restores.clipboardCleared(appContext, all = false) }
         ids
     }
 
     suspend fun undoDelete(vararg ids: Int) = orNeutral(Unit) {
-        written { inBatches(ids) { clbDao.undoDelete(*it) } }
-        updateItemCount()
+        // under the copy's lock: one copied again since stays alone
+        written {
+            mutex.withLock {
+                inBatches(ids) {
+                    clbDao.purgeCopiedAgain(*it)
+                    clbDao.undoDelete(*it)
+                }
+            }
+        }
+        recount()
     }
 
     suspend fun purgeMarked(vararg ids: Int) = orNeutral(Unit) {
@@ -481,7 +670,17 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         // else a restore's favourites would come back at the next open
         dropFavoritesToMerge(appContext)
         val deleted = deleteAFileKeptUnopenable(appContext)
-        val cleared = written { clearTables() }
+        val cleared = written {
+            mutex.withLock {
+                clearings++
+                // before the VACUUM, which their names go with
+                val folders = orNeutral(false) {
+                    clbDb.withTransaction { clipFolders.clear() }
+                    true
+                }
+                clearTables() && folders
+            }
+        }
         orNeutral(Unit) { updateItemCount() }
         Restores.clipboardCleared(appContext, all = true)
         val mayOpen = kept == Kept.MAY_OPEN
@@ -500,7 +699,13 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         if (all > 0) deleteAFileKeptUnopenable(appContext)
         orNeutral(Unit) {
             written {
-                clbDao.deleteEarlierThan(all, recent)
+                mutex.withLock {
+                    clearings++
+                    clbDb.withTransaction {
+                        clbDao.deleteEarlierThan(all, recent)
+                        clipFolders.clearMadeBefore(all)
+                    }
+                }
                 // its VACUUM too
                 if (clbDao.countAll() == 0) clearTables()
             }
@@ -540,6 +745,11 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         }
     }
 
+    /** What was last shared, of an entry shown as dots: the chooser's own copy puts it without the mark. */
+    internal var sharedSensitive: String? = null
+
+    private fun ClipData.isMarked() = description.extras?.getBoolean(ClipboardEntry.IS_SENSITIVE) == true
+
     @VisibleForTesting
     internal var lastClipTimestamp = -1L
 
@@ -557,6 +767,12 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
          */
         val timestamp = clip.description.timestamp
         if (timestamp == lastClipTimestamp) return
+        // for the next copy alone: a system that keeps no mark would be told of its own for ever
+        val shared = sharedSensitive
+        sharedSensitive = null
+        if (shared != null && !clip.isMarked() && clip.getItemAt(0)?.text?.toString() == shared) {
+            return clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(shared, true))
+        }
         lastClipTimestamp = timestamp
         launch {
             mutex.withLock {
@@ -704,6 +920,7 @@ internal fun clipboardDatabase(context: Context, name: String): ClipboardDatabas
     .databaseBuilder(context, ClipboardDatabase::class.java, name)
     // allow wipe the database instead of crashing when downgrade
     .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+    .addCallback(ClipFolderDao.MADE_AT_OPEN)
     .build()
 
 // an import copies whatever the backup holds, so any of these may be a directory
@@ -730,12 +947,42 @@ internal fun importedClipboardMarker(databases: File) = File(databases, CLIPBOAR
 internal fun favoritesToMerge(databases: File) = File(databases, RestorePlan.FAVORITES)
 
 @Serializable
-internal class KeptFavorite(val text: String, val type: String, val sensitive: Boolean, val timestamp: Long)
+internal data class KeptFavorite(val text: String, val type: String, val sensitive: Boolean, val timestamp: Long, val folder: String = "")
+
+/**
+ * 收藏's [folders] in their order, the empty ones too, and what is in it, [KeptFavorite.folder] "" for one in none.
+ * [own]: the first so many folders are the phone's, which no restore leaves out; a backup's have a most ([RustClipFolders.merged]).
+ */
+@Serializable
+internal class KeptFavorites(val folders: List<String> = emptyList(), val items: List<KeptFavorite> = emptyList(), val own: Int = 0) {
+
+    /** Each text once, in the folder it has here, or else in [other]. */
+    operator fun plus(other: KeptFavorites): KeptFavorites {
+        val filed = (items + other.items).filter { it.folder.isNotEmpty() }.reversed().associate { (it.text to it.sensitive) to it.folder }
+        val phones = (folders.take(own) + other.folders.take(other.own)).distinct()
+        return KeptFavorites(
+            RustClipFolders.merged((phones + folders).distinct(), other.folders),
+            (items + other.items).distinctBy { it.text to it.sensitive }.map { it.copy(folder = filed[it.text to it.sensitive].orEmpty()) },
+            phones.size,
+        )
+    }
+
+    fun isEmpty() = folders.isEmpty() && items.isEmpty()
+}
 
 private val keptJson = Json { ignoreUnknownKeys = true }
 
-private fun readKept(file: File): List<KeptFavorite> =
-    if (file.isFile) keptJson.decodeFromString<List<KeptFavorite>>(file.readText()) else emptyList()
+private fun readKept(file: File): KeptFavorites {
+    if (!file.isFile) return KeptFavorites()
+    val json = keptJson.parseToJsonElement(file.readText())
+    val items = json as? JsonArray ?: json.jsonObject["items"]?.jsonArray ?: JsonArray(emptyList())
+    return runCatching {
+        if (json is JsonObject) keptJson.decodeFromJsonElement(KeptFavorites.serializer(), json) else KeptFavorites(items = keptJson.decodeFromJsonElement(items))
+    }.getOrElse {
+        // folders that do not read cost no favourite
+        KeptFavorites(items = keptJson.decodeFromJsonElement(JsonArray(items.map { JsonObject(it.jsonObject - "folder") })))
+    }
+}
 
 /**
  * Before a restore replaces the phone's database: its favourites, the sensitive ones the backup lacks too, for the
@@ -744,54 +991,64 @@ private fun readKept(file: File): List<KeptFavorite> =
  */
 internal fun keepFavoritesToMerge(databases: File, to: File = databases) {
     val db = File(databases, CLIPBOARD_DATABASE)
-    val phone = runCatching { if (db.isFile) phonesFavorites(db) else emptyList() }.getOrElse {
+    val phone = runCatching { if (db.isFile) phonesFavorites(db) else KeptFavorites() }.getOrElse {
         // one that may open later still holds favourites in no backup: the restore fails; one that never will holds none to save
         if (it is Exception && mayPass(it, db)) throw it
         Timber.w(it, "Clipboard favourites unreadable: the backup's alone restored")
-        emptyList()
+        KeptFavorites()
     }
     val file = favoritesToMerge(databases)
     // one never readable is dropped at the next open anyway
-    val pending = runCatching { readKept(file) }.getOrElse { emptyList() }
-    val all = (pending + phone).distinctBy { it.text to it.sensitive }
-    if (all.isEmpty()) return
-    writeKept(all, to)
+    val all = phone + runCatching { readKept(file) }.getOrElse { KeptFavorites() }
+    if (!all.isEmpty()) writeKept(all, to)
 }
 
 // half written, the next open could not read it and the phone's sensitive ones, in no backup, would be gone
-private fun writeKept(all: List<KeptFavorite>, to: File) {
+private fun writeKept(all: KeptFavorites, to: File) {
     val file = favoritesToMerge(to.apply { mkdirs() })
     val tmp = File(to, "${file.name}.tmp")
     try {
-        tmp.writeText(keptJson.encodeToString(all))
+        // the list alone where there are no folders: 0.8.0, put back before the next open, drops the other form unread
+        tmp.writeText(if (all.folders.isEmpty()) keptJson.encodeToString(all.items) else keptJson.encodeToString(KeptFavorites.serializer(), all))
         if (!tmp.renameTo(file)) throw IOException("cannot rename ${tmp.name}")
     } finally {
         tmp.delete()
     }
 }
 
-/** [texts], a backup's favourites with their times, with those of a restore not yet opened: the next open merges them into the phone's. */
-internal fun keepFavoritesToMerge(databases: File, texts: List<Pair<String, Long>>, to: File) {
-    val pending = runCatching { readKept(favoritesToMerge(databases)) }.getOrElse { emptyList() }
-    val all = (pending + texts.map { (text, time) -> KeptFavorite(text, ClipDescription.MIMETYPE_TEXT_PLAIN, false, time) }).distinctBy { it.text to it.sensitive }
-    if (all.isNotEmpty()) writeKept(all, to)
+/** [backup]'s, with those of a restore not yet opened: the next open merges them into the phone's. */
+internal fun keepFavoritesToMerge(databases: File, backup: KeptFavorites, to: File) {
+    val all = runCatching { readKept(favoritesToMerge(databases)) }.getOrElse { KeptFavorites() } + backup
+    if (!all.isEmpty()) writeKept(all, to)
 }
 
 // read-write: a read-only open cannot rebuild the WAL index a connection not closed left, and would miss its rows
 /** Of a database this run is not on, with those of a restore that wait for it to open; their newest first, as a list has them. */
-internal fun favoritesOf(db: File): List<ClipboardEntry> {
-    val pending = runCatching { readKept(favoritesToMerge(db.parentFile!!)) }.getOrElse { emptyList() }
-    return (pending + if (db.isFile) phonesFavorites(db) else emptyList()).distinctBy { it.text to it.sensitive }.sortedByDescending { it.timestamp }
-        .map { ClipboardEntry(text = it.text, favorite = true, timestamp = it.timestamp, type = it.type, sensitive = it.sensitive) }
+internal fun favoritesOf(db: File): KeptFavorites {
+    val pending = runCatching { readKept(favoritesToMerge(db.parentFile!!)) }.getOrElse { KeptFavorites() }
+    val all = (if (db.isFile) phonesFavorites(db) else KeptFavorites()) + pending
+    return KeptFavorites(all.folders, all.items.sortedByDescending { it.timestamp })
 }
 
 private fun phonesFavorites(db: File) = SQLiteDatabase.openDatabase(db.path, null, SQLiteDatabase.OPEN_READWRITE).use {
-    it.rawQuery("SELECT text, type, sensitive, timestamp FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=1 AND deleted=0", null).use { c ->
-        buildList { while (c.moveToNext()) add(KeptFavorite(c.getString(0), c.getString(1), c.getInt(2) != 0, c.getLong(3))) }
-    }
+    fun <T> rows(sql: String, row: (Cursor) -> T) = it.rawQuery(sql, null).use { c -> buildList { while (c.moveToNext()) add(row(c)) } }
+    // none in a file 0.8.0 or before wrote
+    val foldered = rows("SELECT name FROM sqlite_master WHERE name IN ('${ClipFolderDao.FOLDERS}', '${ClipFolderDao.FILED}')") { }.size == 2
+    val folder = if (foldered) "(SELECT folder FROM ${ClipFolderDao.FILED} f WHERE f.id=c.id)" else "NULL"
+    val folders = if (foldered) rows("SELECT name FROM ${ClipFolderDao.FOLDERS} ORDER BY place") { c -> c.getString(0) } else emptyList()
+    KeptFavorites(
+        folders,
+        rows("SELECT text, type, sensitive, timestamp, $folder FROM ${ClipboardEntry.TABLE_NAME} c WHERE pinned=1 AND deleted=0") { c ->
+            KeptFavorite(c.getString(0), c.getString(1), c.getInt(2) != 0, c.getLong(3), c.getString(4).orEmpty())
+        },
+        own = folders.size,
+    )
 }
 
-/** The phone's first, in their order; one already there is skipped, so a merge cut short and run again adds none. */
+/**
+ * The phone's first, in their order, the folders' too; one already there is skipped, so a merge cut short and run again adds
+ * none, and goes into the kept's folder only from none.
+ */
 internal suspend fun mergeKeptFavorites(db: ClipboardDatabase, databases: File) {
     val file = favoritesToMerge(databases)
     if (!file.exists()) return
@@ -804,10 +1061,20 @@ internal suspend fun mergeKeptFavorites(db: ClipboardDatabase, databases: File) 
         return
     }
     val dao = db.clipboardDao()
+    val folders = ClipFolders(db.clipFolderDao())
+    val now = System.currentTimeMillis()
     db.withTransaction {
         val base = dao.newestFavoriteTimestamp() ?: 0L
-        kept.filter { dao.findFavorite(it.text, it.sensitive) == null }.sortedBy { it.timestamp }.forEachIndexed { i, k ->
-            dao.insert(ClipboardEntry(text = k.text, favorite = true, timestamp = base + 1 + i, type = k.type, sensitive = k.sensitive))
+        kept.folders.take(kept.own).forEach { folders.make(it, now) }
+        // an item's own too: a folder left out of the list costs neither
+        folders.merge(kept.folders + kept.items.map { it.folder }.filter { it.isNotEmpty() }.distinct(), now)
+        val made = folders.shelf().folders.toSet()
+        kept.items.sortedBy { it.timestamp }.forEachIndexed { i, k ->
+            val there = dao.findFavorite(k.text, k.sensitive)?.id
+            val id = there
+                ?: dao.insert(ClipboardEntry(text = k.text, favorite = true, timestamp = base + 1 + i, type = k.type, sensitive = k.sensitive)).toInt()
+            // of one left out (RustClipFolders.merged has a most), in none
+            if (k.folder in made && (there == null || folders.folderOf(id).isEmpty())) folders.put(id, k.folder)
         }
     }
     file.delete()

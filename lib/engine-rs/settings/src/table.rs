@@ -4,7 +4,6 @@
 use crate::schema::{Check, Cond, EVERY, Kind, SettingDef, Store, TOUCH, TextRule, Value};
 
 const FEEDBACK: &[&str] = &["FollowingSystem", "Enabled", "Disabled"];
-const NOT_IOS: &[&str] = &["android", "ohos"];
 
 fn def(
     key: &'static str,
@@ -46,6 +45,26 @@ fn text(s: &str) -> Value {
     Value::Text(s.to_string())
 }
 
+/// 辅助码's tables, `AuxScheme::ALL`'s names but its Off, in the list's order.
+const AUX_SCHEMES: &[&str] = &["Ziranma", "Moran", "Moqi", "Hexing", "Huma", "Wubi86", "Wubi98", "Imported"];
+
+/// 模糊音's pairs, on its row.
+const FUZZY_PAIRS: &[&str] = &[
+    "Fuzzy/V_U",
+    "Fuzzy/AN_ANG",
+    "Fuzzy/EN_ENG",
+    "Fuzzy/IAN_IANG",
+    "Fuzzy/IN_ING",
+    "Fuzzy/U_OU",
+    "Fuzzy/UAN_UANG",
+    "Fuzzy/C_CH",
+    "Fuzzy/F_H",
+    "Fuzzy/L_N",
+    "Fuzzy/L_R",
+    "Fuzzy/S_SH",
+    "Fuzzy/Z_ZH",
+];
+
 fn is(key: &'static str, value: &str) -> Cond {
     Cond::Is(key, text(value))
 }
@@ -65,11 +84,6 @@ fn shown(mut d: SettingDef, cond: Cond, via: &'static str) -> SettingDef {
     d
 }
 
-fn on(mut d: SettingDef, platforms: &'static [&'static str]) -> SettingDef {
-    d.platforms = platforms;
-    d
-}
-
 pub(crate) fn all() -> Vec<SettingDef> {
     let mut all = conditioned();
     all.extend(crate::plain::all());
@@ -82,7 +96,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
 
 // what does something with the keys of a computer and a window of candidates
 fn on_desktop(d: &SettingDef) -> bool {
-    const APP: [&str; 10] = [
+    const APP: [&str; 13] = [
         "learning.use_habits",
         "learning.auto_backup",
         "app_language",
@@ -93,9 +107,13 @@ fn on_desktop(d: &SettingDef) -> bool {
         "light_mode_theme",
         "dark_mode_theme",
         "normal_mode_theme",
+        "light_mode_theme_kept",
+        "dark_mode_theme_kept",
+        "normal_mode_theme_kept",
     ];
     // a computer's English suggests too, but never puts in a space of its own
-    const SCREENS: [&str; 5] = ["StrokeSingles", "StrokeMode", "ToneMode", "EnglishAutoSpace", "ShuangpinKeysShown"];
+    const SCREENS: [&str; 6] =
+        ["StrokeSingles", "StrokeMode", "ToneMode", "EnglishAutoSpace", "ShuangpinKeysShown", "AuxCodeButton"];
     match d.store {
         Store::Engine => {
             let screens = SCREENS.contains(&d.key) || d.key.ends_with("/KeyLabels");
@@ -127,8 +145,7 @@ fn conditioned() -> Vec<SettingDef> {
             Cond::Fact("amplitude_control"),
         ])
     };
-    let clipboard_switch =
-        |key| on(when(def(key, Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening()), NOT_IOS);
+    let clipboard_switch = |key| when(def(key, Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening());
     let mut volume = def("button_sound_volume", Store::App, int(0, 100), Value::Int(0), KEYBOARD, SOUND);
     volume.enabled_when = Some(sound());
     let mut unpaired = def(
@@ -180,16 +197,13 @@ fn conditioned() -> Vec<SettingDef> {
             def("split_dock", Store::Theme, Kind::Choice(vec!["Right", "Left", "Full"]), text("Right"), THEME, ""),
             Cond::Fact("split_dock_offered"),
         ),
-        on(
-            when(
-                def("wide_side", Store::Theme, Kind::Choice(vec!["Pad", "Columns", "None"]), text("Pad"), THEME, ""),
-                // wide_side_offered: a split's dock to a side; the large screen itself is not kept, so not asked
-                Cond::All(vec![
-                    Cond::Fact("split_dock_offered"),
-                    Cond::Not(Box::new(Cond::Is("split_dock", text("Full")))),
-                ]),
-            ),
-            NOT_IOS,
+        when(
+            def("wide_side", Store::Theme, Kind::Choice(vec!["Pad", "Columns", "None"]), text("Pad"), THEME, ""),
+            // wide_side_offered: a split's dock to a side; the large screen itself is not kept, so not asked
+            Cond::All(vec![
+                Cond::Fact("split_dock_offered"),
+                Cond::Not(Box::new(Cond::Is("split_dock", text("Full")))),
+            ]),
         ),
         when(
             def("toolbar_fills_code_row", Store::Theme, Kind::Bool, Value::Bool(false), THEME, ""),
@@ -267,10 +281,15 @@ fn conditioned() -> Vec<SettingDef> {
         def(
             "AuxCode",
             Store::Engine,
-            Kind::Choice(vec!["Off", "Ziranma", "Imported"]),
+            Kind::Choice([&["Off"], AUX_SCHEMES].concat()),
             text("Off"),
             SHARED,
             "shared_section_pinyin",
+        ),
+        shown(
+            def("AuxCodeButton", Store::Engine, Kind::Bool, Value::Bool(true), SHARED, "shared_section_pinyin"),
+            Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
+            "",
         ),
         shown(
             def(
@@ -281,7 +300,18 @@ fn conditioned() -> Vec<SettingDef> {
                 SHARED,
                 "shared_section_pinyin",
             ),
-            Cond::Any(vec![is("AuxCode", "Ziranma"), is("AuxCode", "Imported")]),
+            Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
+            "",
+        ),
+        shown(
+            def("AuxCodeDirect", Store::Engine, Kind::Bool, Value::Bool(false), SHARED, "shared_section_pinyin"),
+            Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
+            "",
+        ),
+        // no order to choose while no pair is on
+        shown(
+            def("FuzzyEven", Store::Engine, Kind::Bool, Value::Bool(false), SHARED, "shared_section_pinyin"),
+            Cond::Any(FUZZY_PAIRS.iter().map(|&p| Cond::Is(p, Value::Bool(true))).collect()),
             "",
         ),
         unpaired,
@@ -296,10 +326,6 @@ fn conditioned() -> Vec<SettingDef> {
         // the nine keys' section of pinyin's and English's pages, shown while that keyboard draws as the nine keys
         shown(section("pinyin_nine_keys", "im:pinyin"), Cond::Fact("pinyin_nine_drawn"), "pinyin_keyboard"),
         shown(section("english_nine_keys", "im:english"), Cond::Fact("english_nine_drawn"), "english_keyboard"),
-        shown(
-            def("table_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), "im:table", ""),
-            Cond::Fact("user_letter_layouts"),
-            "",
-        ),
+        def("table_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), "im:table", ""),
     ]
 }

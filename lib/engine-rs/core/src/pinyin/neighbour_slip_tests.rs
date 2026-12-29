@@ -330,7 +330,7 @@ fn shuangpins_eighteen_and_fourteen_keys_read_a_group_as_the_one_next_to_it() {
     }
 }
 
-// no slip costing under -3, as on pinyin's nine keys: a little in from the edge (-0.4) is past it
+// no slip costing under -3, as on pinyin's nine keys: in from the edge by a seventh of the key (-0.35) is past it
 // @Uat("SP-50")
 #[test]
 fn shuangpins_nine_keys_read_a_digit_as_the_one_it_was_tapped_towards() {
@@ -339,9 +339,81 @@ fn shuangpins_nine_keys_read_a_digit_as_the_one_it_was_tapped_towards() {
     let typed = on(l, "ww");
     let at = |dy| read(&s, &typed, None, 1, tap(&nine_sp(), l.key(b'w' as u16), 0.0, dy));
     assert!(slips_of(&at(-0.45), 0, 2).contains_key("wo"));
-    assert!(!slips_of(&at(-0.4), 0, 2).contains_key("wo"));
+    assert!(!slips_of(&at(-0.35), 0, 2).contains_key("wo"));
     assert!(!any_slip(&at(0.0)));
     assert!(!any_slip(&s.segment_touched(&typed, None, None)));
+}
+
+const ALL: Corrections = Corrections { twice: true, missed: true, swapped: true };
+
+fn by_hand(s: &dyn Segmenter, typed: &[u16], by_hand: &[bool]) -> SyllableGraph {
+    s.segment_typed(typed, &Typed { by_hand: Some(by_hand), ..Typed::default() })
+}
+
+// @Uat("SP-127")
+#[test]
+fn shuangpin_keys_pressed_twice_left_out_and_swapped_are_read_as_meant() {
+    let xiaohe = scheme("XIAOHE");
+    let own = seventeen();
+    type Reading<'a> = Box<dyn Fn(Corrections) -> Box<dyn Segmenter + 'a> + 'a>;
+    type Keys<'a> = Box<dyn Fn(&str) -> Vec<u16> + 'a>;
+    let mut boards: Vec<(Reading, Keys)> = vec![(
+        Box::new(move |c| Box::new(ShuangpinSegmenter::new(xiaohe, &[], true, true).with_corrections(c))),
+        Box::new(u),
+    )];
+    for l in [NineKeyLetters::g18(), NineKeyLetters::g14(), NineKeyLetters::nine_sp(), &own.letters] {
+        boards.push((
+            Box::new(move |c| Box::new(GroupedShuangpinSegmenter::new(xiaohe, l, &[], true).with_corrections(c))),
+            Box::new(move |t| on(l, t)),
+        ));
+    }
+    for (segmenter, keys) in &boards {
+        let hao = syllables().id("hao");
+        let twice = Corrections { twice: true, ..Corrections::default() };
+        let missed = Corrections { missed: true, ..Corrections::default() };
+        let swapped = Corrections { swapped: true, ..Corrections::default() };
+        // hao after ni, its keys other than as meant
+        for (typed, to, one, meant) in [
+            ("nihhcni", 5, twice, vec![(3, "")]),
+            ("nihccni", 5, twice, vec![(4, "")]),
+            ("nihni", 3, missed, vec![(2, "hc")]),
+            ("nicni", 3, missed, vec![(2, "hc")]),
+            ("nichni", 4, swapped, vec![(2, "h"), (3, "c")]),
+        ] {
+            let typed = keys(typed);
+            let hand = vec![true; typed.len()];
+            let read = |c: Corrections, hand: &[bool]| {
+                let g = by_hand(&*segmenter(c), &typed, hand);
+                let e = g.edges(2).find(|&e| g.to(e) == to && g.fix(e, hao).is_some());
+                e.map(|e| g.meant(e, hao))
+            };
+            let meant = meant.into_iter().map(|(at, k)| (at, keys(k))).collect();
+            for on in [one, ALL] {
+                assert_eq!(read(on, &hand).as_ref(), Some(&meant), "{typed:x?}");
+                // a key not typed by hand
+                for i in 2..to {
+                    let glided: Vec<bool> = (0..typed.len()).map(|k| k != i).collect();
+                    assert_eq!(read(on, &glided), None, "{typed:x?} {i}");
+                }
+            }
+            let off = Corrections { twice: !one.twice, missed: !one.missed, swapped: !one.swapped };
+            assert_eq!(read(off, &hand), None, "{typed:x?}");
+            assert!(!any_slip(&segmenter(ALL).segment_touched(&typed, None, None)));
+        }
+        // only after whole pairs, and the syllable still being typed is not one short
+        for (typed, from) in [("nhihcc", 3), ("nih", 2)] {
+            let typed = keys(typed);
+            let g = by_hand(&*segmenter(ALL), &typed, &vec![true; typed.len()]);
+            assert!(g.edges(from).all(|e| g.fix(e, hao).is_none()), "{typed:x?}");
+        }
+        // a syllable of one key twice, and two alike, are read as typed too
+        for typed in ["aa", "dada", "uuuu"] {
+            let typed = keys(typed);
+            let g = by_hand(&*segmenter(ALL), &typed, &vec![true; typed.len()]);
+            let whole = |at: usize| g.edges(at).any(|e| g.to(e) == at + 2 && !g.is_slip(e));
+            assert!((0..typed.len()).step_by(2).all(whole), "{typed:x?}");
+        }
+    }
 }
 
 // @Uat("PY-150")
@@ -371,4 +443,153 @@ fn zhuyins_nine_keys_read_a_group_as_the_one_next_to_it() {
     assert!(!any_slip(&at(-0.45)));
     assert!(!any_slip(&at(0.0)));
     assert!(!any_slip(&s.segment_touched(&typed, None, None)));
+}
+
+// a layout's own groups, each row's keys sharing its width
+struct Own {
+    letters: NineKeyLetters,
+    board: Rows,
+}
+
+impl Own {
+    fn of(rows: &[&str]) -> Own {
+        let groups: Vec<Vec<&str>> = rows.iter().map(|r| r.split(',').collect()).collect();
+        let letters = NineKeyLetters::custom(&groups.concat());
+        let mut codes = letters.codes.clone().into_iter();
+        let board = groups.iter().map(|r| (codes.by_ref().take(r.len()).collect(), 0.0, 10.0 / r.len() as f32));
+        Own { board: board.collect(), letters }
+    }
+
+    // how far each reading of [typed]'s two keys goes against the taps, key [at] tapped at ([dx], [dy])
+    fn against(&self, typed: &str, at: usize, (dx, dy): (f32, f32)) -> HashMap<String, f32> {
+        let mut taps = [place(0.5, 0.5); 2];
+        taps[at] = place(0.5 + dx, 0.5 + dy);
+        self.placed(typed, at, (dx, dy), Some(&taps))
+    }
+
+    fn placed(&self, typed: &str, at: usize, (dx, dy): (f32, f32), taps: Option<&[f32]>) -> HashMap<String, f32> {
+        let s = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), &self.letters, &[], true).with_neighbours(true);
+        let keys = on(&self.letters, typed);
+        against_of(&read(&s, &keys, taps, at, tap(&self.board, keys[at], dx, dy)), 0, 2)
+    }
+}
+
+fn seventeen() -> Own {
+    Own::of(&["qw,er,ty,ui,op", "as,d,fg,hjk,l", "z,xc,vb,n,m"])
+}
+
+// @Uat("SP-126")
+#[test]
+fn shuangpin_on_a_layouts_own_groups_weighs_the_letters_of_a_key_by_where_it_was_tapped() {
+    let own = seventeen();
+    // UI: tu by its U, ti by its I; a tap in the middle, or in the middle of a letter's own half, weighs neither
+    for dx in [0.0, 0.2, -0.2] {
+        let read = own.against("tu", 1, (dx, 0.0));
+        assert!(read["tu"] == 0.0 && read["ti"] == 0.0, "{dx} {read:?}");
+    }
+    let (left, right) = (own.against("tu", 1, (-0.45, 0.0)), own.against("tu", 1, (0.45, 0.0)));
+    assert!(left["tu"] == 0.0 && left["ti"] > 1.0, "{left:?}");
+    assert!(right["ti"] == 0.0 && right["tu"] > 1.0, "{right:?}");
+    // the initial's key the same, a key of three by thirds: HJK in its middle weighs none, though J is nearest
+    let middle = own.against("hu", 0, (0.0, 0.0));
+    assert!(["hu", "ju", "ku"].iter().all(|&s| middle[s] == 0.0), "{middle:?}");
+    let edge = own.against("hu", 0, (0.48, 0.0));
+    assert!(edge["ku"] == 0.0 && edge["hu"] > edge["ju"], "{edge:?}");
+    // a key that says lean="off" sends no place
+    let none = own.placed("tu", 1, (0.45, 0.0), Some(&[place(0.5, 0.5), NAN]));
+    assert!(none.values().all(|&a| a == 0.0), "{none:?}");
+}
+
+// @Uat("SP-126")
+#[test]
+fn shuangpin_on_a_layouts_own_groups_weighs_the_key_slipped_to_a_little() {
+    let own = seventeen();
+    // TY by its right edge, onto UI (小鹤's sh and ch): against i, not u
+    let slipped = own.against("tl", 0, (0.48, 0.0));
+    let (near, far) = (slipped["shuang"], slipped["chuang"]);
+    assert!(near == 0.0 && far > 0.0 && far < 0.31, "at most a tenth of the key hit's 3: {slipped:?}");
+}
+
+// @Uat("SP-126")
+#[test]
+fn a_letter_on_two_keys_or_under_another_is_weighed_on_the_key_tapped() {
+    let own = Own::of(&["qw,er,ty,ui,op", "as,df,gh,jk,l", "zx,cb,vb,bn,m"]);
+    let by_vb = own.against("va", 0, (0.48, 0.0));
+    assert!(by_vb["ba"] == 0.0 && by_vb["zha"] > 1.0, "{by_vb:?}");
+    let keys = |c: u8| own.letters.keys_of(u16::from(c));
+    assert_eq!(keys(b'b').len(), 3);
+    let stacked = Own::of(&["q a,w s,e d,r f,t g,y h,u j,i k,o l,p", "zx,cv,b,n,m"]);
+    let (top, bottom) = (stacked.against("ta", 0, (0.0, -0.45)), stacked.against("ta", 0, (0.0, 0.45)));
+    assert!(top["ta"] == 0.0 && top["ga"] > 1.0, "{top:?}");
+    assert!(bottom["ga"] == 0.0 && bottom["ta"] > 1.0, "{bottom:?}");
+}
+
+// @Uat("SP-126")
+#[test]
+fn a_built_in_group_a_layout_stacks_is_weighed_by_its_height() {
+    let l = NineKeyLetters::g14();
+    let s = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), l, &[], true).with_neighbours(true);
+    // UI three quarters down, and at its foot
+    let on_ui = |down: f32, height_dp: f32| {
+        let keys = on(l, "tu");
+        let hit = Touch { stacked: true, width_dp: 130.0, height_dp, ..tap(&g14(), keys[1], 0.0, down - 0.5) };
+        against_of(&read(&s, &keys, Some(&[0.5, down]), 1, hit), 0, 2)
+    };
+    let (flat, tall) = (on_ui(0.75, 40.0), on_ui(1.0, 100.0));
+    assert!(flat["tu"] == 0.0 && flat["ti"] == 0.0, "{flat:?}");
+    assert!(tall["tu"] > 1.0 && tall["ti"] == 0.0, "{tall:?}");
+    // TY by its right edge, near its foot, onto UI
+    let slipped = |height_dp: f32| {
+        let keys = on(l, "tl");
+        let mut hit = Touch { width_dp: 130.0, height_dp, ..tap(&g14(), keys[0], 0.49, 0.45) };
+        hit.near.iter_mut().for_each(|n| n.stacked = true);
+        against_of(&read(&s, &keys, Some(&[0.99, 0.5]), 0, hit), 0, 2)
+    };
+    let (flat, tall) = (slipped(40.0), slipped(100.0));
+    assert!(flat["shuang"] == 0.0 && flat["chuang"] == 0.0, "{flat:?}");
+    assert!(tall["shuang"] > 0.0 && tall["chuang"] == 0.0, "{tall:?}");
+}
+
+// na is typed N A, and L A with l=n: a tap on the L goes against it still
+// @Uat("SP-126")
+#[test]
+fn a_fuzzy_way_to_type_a_syllable_excuses_no_tap() {
+    let own = Own::of(&["qw,er,ty,ui,op", "as,df,gh,jk", "zx,cv,b,nl,m"]);
+    let s = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), &own.letters, &[Fuzzy::LN], true);
+    let keys = on(&own.letters, "na");
+    let taps = [place(0.98, 0.5), place(0.5, 0.5)];
+    let read = against_of(&read(&s, &keys, Some(&taps), 0, tap(&own.board, keys[0], 0.48, 0.0)), 0, 2);
+    assert!(read["la"] == 0.0 && read["na"] > 1.0, "{read:?}");
+}
+
+// fewer keys, more pairs that read as typed: with the usual -2 a slip onto one of 双拼's groups hides behind them
+// @Uat("SP-126")
+#[test]
+fn a_slip_costs_as_little_on_the_apps_grouped_keys_as_on_a_layouts_own() {
+    let cost = |l: &NineKeyLetters, board: &Rows| {
+        let s = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), l, &[], true).with_neighbours(true);
+        let keys = on(l, "lu");
+        slips_of(&read(&s, &keys, None, 1, tap(board, keys[1], 0.45, 0.0)), 0, 2)
+    };
+    let own = Own::of(&["qw,er,ty,ui,op", "as,df,gh,jk,l", "zx,cv,bn,m"]);
+    assert!(own.letters == *NineKeyLetters::g14());
+    let mut groups =
+        own.letters.codes.iter().map(|&c| String::from_utf16_lossy(own.letters.letters(c))).collect::<Vec<_>>();
+    groups.push("m".into());
+    let twice = NineKeyLetters::custom(&groups.iter().map(String::as_str).collect::<Vec<_>>());
+    assert!(twice.is_own());
+    let row = |t, offset| (on(&twice, t), offset, 2.0);
+    let board = vec![row("qetuo", 0.0), row("adgjl", 0.0), row("zcbm", 1.0)];
+    let (apps, layouts) = (cost(NineKeyLetters::g14(), &g14()), cost(&twice, &board));
+    assert!(apps["luo"] > -3.0 && (layouts["luo"] - apps["luo"]).abs() < 1e-4, "{apps:?} {layouts:?}");
+}
+
+// @Uat("SP-126")
+#[test]
+fn a_function_key_or_a_gap_beside_a_key_is_no_neighbour() {
+    let own = seventeen();
+    // Z's left is ⇧ and L's right ⌫: neither is told as a key, so a tap by that edge reads the key hit alone
+    let s = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), &own.letters, &[], true).with_neighbours(true);
+    let keys = on(&own.letters, "la");
+    assert!(!any_slip(&read(&s, &keys, None, 0, tap(&own.board, keys[0], 0.49, 0.0))));
 }

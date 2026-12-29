@@ -1,4 +1,4 @@
-//! Kotlin LayoutLacksTest: a board lacking keys only warns; what cannot be drawn and the basic limits stay errors.
+//! A board lacking keys only warns; what cannot be drawn and the basic limits stay errors.
 use std::path::PathBuf;
 use youmo_scene::layout::check::{self, Finding, Report, Sources};
 use youmo_scene::layout::{lacks, pack_layouts, reader};
@@ -93,14 +93,18 @@ fn thirteen_groups() -> String {
         .collect()
 }
 
+// @Uat("ST-197")
 #[test]
 fn the_nine_keys_with_no_zero_are_taken_with_one_warning() {
     let r = check_with(&test_data("layout-check/nine-big-enter.layout"), true, "0.6.3");
     assert!(r.errors.is_empty());
-    assert_eq!(vec![Finding::new(0, "lacks", vec!["digits".into(), "0".into()])], r.warnings);
+    // 二笔's marks beside
+    let erbi = Finding::new(0, "table-some", vec!["engine-erbi".into(), ";,.".into()]);
+    assert_eq!(vec![Finding::new(0, "lacks", vec!["digits".into(), "0".into()]), erbi], r.warnings);
     assert_eq!("0.6.3", r.min_app);
 }
 
+// @Uat("ST-197")
 #[test]
 fn what_a_board_lacks_is_told_once_and_taken() {
     let q = qwerty();
@@ -218,7 +222,7 @@ fn what_cannot_be_drawn_and_the_basic_limits_are_still_errors() {
             check(&q.replace("send=\"commit:/\"", &format!("send=\"commit:{}\"", "x".repeat(check::MAX_COMMIT + 1)))),
         ),
         ("groups", check(&with_row(&thirteen_groups(), &own("k18")))),
-        ("scene", check(&q.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\""))),
+        ("scene", check(&with_row("<key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>", &q))),
     ];
     for (key, r) in rows {
         assert!(r.errors.iter().any(|e| e.key == key), "{key}: {:?}", r.errors);
@@ -250,7 +254,8 @@ fn what_060_refused_is_its_judges_kinds() {
     assert!(!check::refused_by_060("letters", &Finding::new(0, "blank", vec!["letters".into()])));
 }
 
-// Kotlin ScaledRowsTest: a split="halves" row of other than 9 or 10 keys to halve is told, once, with its keys and scene
+// A split="halves" row of other than 9 or 10 keys to halve is told, once, with its keys and scene
+// @Uat("ST-180")
 #[test]
 fn a_split_row_that_cannot_be_halved_is_told() {
     let q = qwerty();
@@ -294,4 +299,17 @@ fn a_split_row_that_cannot_be_halved_is_told() {
     let r = check::check(&included, &with_digits, "0.6.1", None, true);
     assert!(r.errors.is_empty());
     assert_eq!(vec![line_of(&included, "digits")], scaled(&r).iter().map(|f| f.line).collect::<Vec<_>>());
+}
+
+// five keys a row over k14's 100 columns: told scaled, and scaled it is, no row over the board's width when split
+#[test]
+fn a_grouped_layouts_split_rows_are_told_scaled_alone() {
+    let mine = own("k14")
+        .replacen("based-on=\"k14\"", "based-on=\"k14\" on-split=\"split\"", 1)
+        .replace("<row>", "<row split=\"halves\">");
+    let report = check(&mine);
+    let told: Vec<&str> = report.warnings.iter().map(|w| w.key.as_str()).collect();
+    assert_eq!(3, told.iter().filter(|k| **k == "split-scaled").count(), "{told:?}");
+    assert!(!told.contains(&"row-wide"), "{:?}", report.warnings);
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
 }

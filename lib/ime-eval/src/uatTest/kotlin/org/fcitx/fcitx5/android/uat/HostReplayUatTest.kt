@@ -13,10 +13,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.fcitx.fcitx5.android.Uat
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/ cases on the host ([HostReplay]): what fcitx did and [EngineReplay] cannot reach (punctuation, paging, activation, the field). */
 class HostReplayUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("PY-01")
@@ -86,13 +89,13 @@ class HostReplayUatTest {
     }
 
     @Test
-    fun aBackspacedCommitIsNoLongerTheEmptyFieldsContext() = with(HostReplay(engines = UatEngines.fresh())) {
+    fun aBackspacedCommitWasNotSent() = with(HostReplay(engines = UatEngines.fresh())) {
         type("ni")
         space()
         backspace()
-        // the field's memory lost what Backspace took (handleBackspaceKey): nothing to tell next
+        // handleBackspaceKey counted it out: emptied by the user, not by the app
         tapField()
-        assertEquals("", contextTold)
+        assertEquals("" to false, contextTold to contextCleared)
     }
 
     @Test
@@ -170,16 +173,13 @@ class HostReplayUatTest {
     }
 
     @Test
-    fun aChatFieldEmptiedAfterSendingKeepsItsContextWhileFresh() = with(HostReplay(freshMillis = FRESH)) {
+    @Uat("PY-11")
+    fun aChatFieldEmptiedAfterSendingHasNoContextAndIsCleared() = with(HostReplay()) {
         focus("", name = "chat")
         type("nihao")
         space()
-        // sent: the same field again, empty
         focus("", name = "chat")
-        assertEquals("你好", contextTold)
-        away(FRESH + 1)
-        focus("", name = "chat")
-        assertEquals("", contextTold)
+        assertEquals("" to true, contextTold to contextCleared)
     }
 
     @Test
@@ -189,8 +189,6 @@ class HostReplayUatTest {
     }
 
     private companion object {
-        // the half hour of ContextMemory, shortened: a case's pause is 5 s
-        const val FRESH = 60_000L
         const val SHOWN = 6
     }
 
@@ -212,14 +210,15 @@ class HostReplayUatTest {
         assertEquals("first of $second", "点了", second.first())
     }
 
-    // UAT PY-75's 前提: 带来 kept first through dl, space, 。 three times
+    // each on a line of its own: after 。 the candidates are ranked as what begins a sentence
     @Test
-    fun aWordCommittedThenAMarkKeepsItsPlace() = with(HostReplay()) {
+    fun aWordCommittedThenAMarkKeepsItsPlaceOnTheNextLine() = with(HostReplay()) {
         repeat(3) {
             type("dl")
             expectFirst("带来")
             space()
             type(".")
+            enter()
         }
     }
 
@@ -231,7 +230,7 @@ class HostReplayUatTest {
         assertEquals("快速输入: 打关键词，或点＋添加自己的", row)
         backspace()
         unicode()
-        assertEquals("Unicode：(输入编码或者描述来搜索 Unicode 字符)", row)
+        assertEquals("Unicode：打英文名（arrow）或编码（2192）找字符", row)
     }
 
     @Test
@@ -280,8 +279,8 @@ class HostReplayUatTest {
         type("keyboard")
         space()
         focus("", app = 2)
-        // a field of its own: nothing remembered written in it (ContextMemory)
-        assertEquals("", contextTold)
+        // a field of its own: nothing written in it (FieldWritten)
+        assertEquals("" to false, contextTold to contextCleared)
     }
 
     @Test

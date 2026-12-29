@@ -11,6 +11,7 @@
     <item name="key_swipe_down" type="id" />
     <item name="key_swipe_left" type="id" />
     <item name="key_swipe_right" type="id" />
+    <item name="key_edit_list" type="id" />
     <item name="expanded_candidate_view" type="id" />
     <item name="input_window" type="id" />
     <item name="button_panel_lock" type="id"/>
@@ -24,6 +25,7 @@
     <!-- a long press dialog's swipe slot note (SwipeSlotSection): how the keyboard draws the slot where not as set -->
     <item name="swipe_slot_note" type="id" />
     <item name="swipe_slot_as_text" type="id" />
+    <item name="swipe_slot_press" type="id" />
     <!-- the field under it (SwipeSlotSection): what the key shows instead of the command's short name; its caption's labelFor -->
     <item name="swipe_slot_label" type="id" />
     <!-- the text's own 显示为 field (SwipeSlotSection), apart from the command's; its caption's labelFor -->

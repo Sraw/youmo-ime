@@ -48,6 +48,7 @@ fn the_nine_keys_digit_is_its_letters_and_itself() {
     let five = of(sp.codes[3] as i32);
     assert_eq!(five.shown, '5' as u32);
     assert_eq!(chars(&five), "5JKLjkl");
+    assert_eq!(of(kb::SHUANGPIN_TAPS_NINE.0 + 4 * kb::TAP_STEPS - 1), five);
     let semicolon = of(sp.key(b';' as u16) as i32);
     assert_eq!(semicolon.shown, '\'' as u32);
     assert_eq!(chars(&semicolon), "';");

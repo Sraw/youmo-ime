@@ -5,9 +5,9 @@ use crate::data::{self, Favorite, InputMethods};
 use crate::disk;
 use crate::inspect::{Caps, Platform, Roots, SkipReason};
 use crate::items::{
-    AUX_CODE, Dst, How, ItemKind, QUICK_PHRASE_STATE, RootId, classify, entry_fits, never_restored, replaced,
+    AUX_CODE, Dst, How, ItemKind, QUICK_PHRASE_STATE, RootId, SCHEMES, classify, entry_fits, never_restored, replaced,
 };
-use crate::limits::{LEARNING, item_cap};
+use crate::limits::{LEARNING, LEARNING_BYTES, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
 use crate::paths::{ID_BYTES, Names, place, to_id, to_nfc, valid_id};
 use crate::slot::committed;
@@ -21,6 +21,7 @@ use std::thread;
 use std::time::Duration;
 use youmo_engine::english::blocks;
 use youmo_engine::learn::backup::learn_backup::FORMAT as FXLB;
+use youmo_engine::pinyin::own_schemes;
 use youmo_host::quickphrase_book::{BUILT_IN, USED, disable};
 use youmo_settings::schema::{schema, theme_version};
 
@@ -39,6 +40,8 @@ pub struct Own {
     pub learning: Option<Vec<u8>>,
     /// the clipboard's favorites alone, no recent of it
     pub favorites: Vec<Favorite>,
+    /// the user's own folders of them, in their order, the empty ones too
+    pub clip_folders: Vec<String>,
     /// the themes made in Android's App, each written as a pack for the other platforms
     pub custom_themes: Vec<CustomTheme>,
     /// Android's own files and empty directories, by their names under `android/`; one the backup has as an item is
@@ -293,7 +296,12 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
         if !FXLB.has_header(&l) {
             return Err(BackupError::Invalid("the learning".into()));
         }
-        w.bytes(ItemKind::Learning, LEARNING, None, l)?;
+        // a reader takes no more: left out, not the whole backup refused
+        if l.len() as u64 > LEARNING_BYTES {
+            w.lacks(ItemKind::Learning, Why::TooBig, LEARNING);
+        } else {
+            w.bytes(ItemKind::Learning, LEARNING, None, l)?;
+        }
         let blocked = roots.root(RootId::Engine).path.join(blocks::FILE);
         w.file(ItemKind::EnglishBlocked, &format!("words/{}", blocks::FILE), blocked)?;
     }
@@ -327,6 +335,13 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     if let Some(at) = kept_at(roots, ItemKind::AuxCode, AUX_CODE) {
         w.file(ItemKind::AuxCode, AUX_CODE, at)?;
+    }
+    for f in disk::names(&roots.root(RootId::Engine).path.join(own_schemes::DIR))? {
+        // one not to be read is not carried: it types nothing here either
+        let path = format!("{SCHEMES}{f}");
+        if let Some(at) = kept_at(roots, ItemKind::Shuangpin, &path) {
+            w.file(ItemKind::Shuangpin, &path, at)?;
+        }
     }
     let dictionaries = "data/pinyin/dictionaries/";
     let dir = roots.root(RootId::HostData).path.join(&dictionaries["data/".len()..]);
@@ -377,7 +392,7 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
 
     let theme = |key: &str, value: &str| theme_ref(caps, &user, key, value);
-    let (values, left) = data::own_settings(own.settings_json.as_bytes(), &schema(), caps.platform.name(), &theme)
+    let (mut values, left) = data::own_settings(own.settings_json.as_bytes(), &schema(), caps.platform.name(), &theme)
         .map_err(|_| BackupError::Invalid("the settings".into()))?;
     for (reason, key) in left {
         match reason {
@@ -387,6 +402,10 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
             _ => {}
         }
     }
+    // for an Android of 0.8.0, which reads the text alone
+    if caps.platform != Platform::Android {
+        data::settle_keys(&mut values, caps.platform.name(), caps.platform);
+    }
     let json = data::settings_json(&values).into_bytes();
     w.bytes(ItemKind::Settings, "settings.json", Some(values.len() as u64), json)?;
     let mut ims = InputMethods::read(own.input_methods_json.as_bytes())
@@ -394,8 +413,8 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     // a restore's alone
     ims.hints_off = false;
     w.bytes(ItemKind::InputMethods, "input-methods.json", Some(ims.enabled.len() as u64), ims.json().into_bytes())?;
-    let (json, n, all) = data::favorites_json(own.favorites);
-    if n > 0 {
+    let (json, n, all) = data::favorites_json(&own.clip_folders, own.favorites);
+    if n > 0 || !own.clip_folders.is_empty() {
         w.bytes(ItemKind::Favorites, "clipboard/favorites.json", Some(n), json.into_bytes())?;
     }
     if n < all {
@@ -422,7 +441,9 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     w.add(ItemKind::Android, Item { path: "android/".into(), ..Item::default() }, files)?;
 
-    let owns = |k: &ItemKind| k.how() == How::Replace && *k != ItemKind::Android && caps.owns.contains(k);
+    // one here that is not in the backup is not empty: a restore keeps what the phone it is on has
+    let lacks = |k: &ItemKind| w.summary.lacks.iter().any(|l| l.kind == *k);
+    let owns = |k: &ItemKind| k.how() == How::Replace && *k != ItemKind::Android && caps.owns.contains(k) && !lacks(k);
     let manifest = Manifest {
         format: FORMAT,
         app: AppInfo {

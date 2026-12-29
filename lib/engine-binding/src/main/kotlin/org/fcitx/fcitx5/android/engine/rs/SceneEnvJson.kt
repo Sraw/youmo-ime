@@ -9,12 +9,13 @@ import org.fcitx.fcitx5.android.scene.engine.KeyStyleOver
 import org.fcitx.fcitx5.android.scene.engine.LetterCase
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
 import org.fcitx.fcitx5.android.scene.engine.Shift
-import org.fcitx.fcitx5.android.scene.json.EnvJson
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
+import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 
-/** An [Env] as the JSON [EnvJson] reads back as the same env: how the Rust scene is told what to draw in. */
+/** An [Env] as the JSON the Rust scene is told what to draw in by (its env_json.rs). */
 internal object SceneEnvJson {
+    // an app's own texts are in it (the return key's label), which may hold half a character
     fun write(env: Env): String = buildString(1024) {
         obj {
             num("width", env.width)
@@ -51,6 +52,7 @@ internal object SceneEnvJson {
                                                 str("text", item.text)
                                                 bool("asIs", item.asIs)
                                             }
+                                            is ScrollItem.Variables -> str("variables", item.text)
                                         }
                                     }
                                 }
@@ -71,7 +73,7 @@ internal object SceneEnvJson {
                 }
             }
         }
-    }
+    }.wellFormed()
 
     private fun StringBuilder.input(env: Env) = obj {
         val i = env.input
@@ -132,6 +134,7 @@ internal object SceneEnvJson {
             bool("leftOn", m.leftOn)
             bool("rightOn", m.rightOn)
         }
+        if (m.nineOne.isNotEmpty()) member("nineOne") { strings(m.nineOne) }
         member("shortcuts") {
             obj {
                 m.shortcuts.forEach { (name, c) ->
@@ -235,5 +238,9 @@ internal object SceneEnvJson {
 
     private val SHIFTS = mapOf(Shift.None to "none", Shift.Once to "once", Shift.Lock to "lock")
     private val CASES = mapOf(LetterCase.Lower to "lower", LetterCase.Shift to "shift", LetterCase.Upper to "upper")
-    private val AT = EnvJson.AT.entries.associate { (name, at) -> at to name }
+    private val AT = mapOf(
+        KeyMarks.At.TopRight to "top-right", KeyMarks.At.BottomRight to "bottom-right", KeyMarks.At.TopLeft to "top-left",
+        KeyMarks.At.BottomLeft to "bottom-left", KeyMarks.At.Top to "top", KeyMarks.At.Bottom to "bottom", KeyMarks.At.Left to "left",
+        KeyMarks.At.Right to "right", KeyMarks.At.None to "none",
+    )
 }

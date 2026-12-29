@@ -9,10 +9,13 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/02-keyboard.md, what the engine makes of the keys; the keys' views are KeyboardUatTest's. */
 class KeysUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("KB-02")

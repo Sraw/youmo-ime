@@ -1,9 +1,13 @@
 // 文本编辑 over the keys, as Android's TextEditingWindow: arrows that select while 选择 is on or text is selected, the field's
 // start and end, 全选, 剪切, 复制, 粘贴 and ⌫.
 import { inputMethodEngine } from '@kit.IMEKit';
-import { css } from './scene/ScenePainter';
+import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, cornersOf, ToolGround } from './CandidateBar';
+import { TitleRow } from './OverApp';
+import { PANEL_ROOM, PanelRoom } from './PanelRoom';
+import { css, IconData } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
-import { KeyFeedback } from './KeyFeedback';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
+import { Clock } from './Touches';
 
 // a held arrow or ⌫ goes on as a held key does
 export const REPEAT_AFTER_MS = 400;
@@ -16,6 +20,8 @@ export class EditingState {
   @Trace selecting: boolean = false;
   // a tap redraws whether text is selected
   @Trace turns: number = 0;
+  // an arrow's or ⌫'s finger acts as it lands
+  private touched: boolean = false;
 
   show(): void {
     this.selecting = false;
@@ -25,6 +31,30 @@ export class EditingState {
   close(): void {
     this.open = false;
     this.selecting = false;
+  }
+
+  /** The bar's 剪贴板: its panel in this one's place. */
+  toClipboard(): void {
+    this.close();
+    Typing.inTurn('other', () => Typing.openClipboard());
+  }
+
+  /** A finger on an arrow or ⌫ ([down]), or gone from it: after the click this touch makes, if any. */
+  touch(down: boolean): void {
+    if (down) {
+      this.touched = true;
+    } else {
+      Clock.later(() => {
+        this.touched = false;
+      }, 0);
+    }
+  }
+
+  /** [key] clicked: an arrow or ⌫ whose finger acted already does nothing more; a screen reader's double tap has no touch. */
+  click(key: string): void {
+    if (!REPEATS.includes(key) || !this.touched) {
+      act(key);
+    }
   }
 }
 
@@ -53,6 +83,8 @@ function act(key: string): void {
   } else if (key === 'home' || key === 'end') {
     Typing.command(selected || s.selecting ? (key === 'home' ? 'select_to_start' : 'select_to_end') :
       (key === 'home' ? 'field_start' : 'field_end'));
+  } else if (key === 'select' && Typing.inTerminal()) {
+    Typing.command('select_all');
   } else if (key === 'select') {
     if (selected) {
       s.selecting = false;
@@ -61,16 +93,20 @@ function act(key: string): void {
       s.selecting = !s.selecting;
     }
   } else if (key === 'select_all') {
-    s.selecting = true;
+    s.selecting = !Typing.inTerminal();
     Typing.command('select_all');
   } else if (key === 'cut' || key === 'copy') {
     // the selection alone: with none, the clipboard kept
+    if (Typing.inTerminal()) {
+      Typing.takeOut(key === 'cut');
+      return;
+    }
     if (!selected) {
       Typing.tell(key === 'cut' ? '没有内容可以剪切' : '没有内容可以复制');
       return;
     }
     s.selecting = false;
-    key === 'copy' ? Typing.copyOut() : Typing.command(key);
+    Typing.takeOut(key === 'cut', false);
     if (!Typing.inPassword()) {
       Typing.tell(key === 'cut' ? '已剪切' : '已复制');
     }
@@ -84,9 +120,54 @@ function act(key: string): void {
   s.turns++;
 }
 
+/** Over the panel in the bar's place: the way back, its name and the clipboard, as Android's title bar. */
+@ComponentV2
+export struct EditTitle {
+  @Param colors: Record<string, number> = {};
+  @Param clipboard: IconData | undefined = undefined;
+  @Local bar: CandidateState = CANDIDATES;
+  @Local room: PanelRoom = PANEL_ROOM;
+  @Local down: boolean = false;
+
+  private cell(): number {
+    return Math.max(this.room.bar / this.room.density, 40);
+  }
+
+  build() {
+    Row() {
+      Row() {
+        TitleRow({ title: '文本编辑', colors: this.colors, back: () => EDITING.close() })
+      }
+      .layoutWeight(1)
+      .height('100%')
+      Stack() {
+        ToolGround({ on: false, down: this.down, wide: this.cell() })
+        BarIcon({ icon: this.clipboard, color: css(this.bar.look?.icon ?? 0), side: barIconVp(this.bar.look, 'clipboard', this.cell() * this.room.density) })
+      }
+      .width(this.cell())
+      .height('100%')
+      .accessibilityGroup(true)
+      .accessibilityText('剪贴板')
+      .onTouch((e: TouchEvent) => {
+        pressFeel(e);
+        if (e.type !== TouchType.Move) {
+          this.down = e.type === TouchType.Down;
+        }
+      })
+      .onClick(() => EDITING.toClipboard())
+      .id('edit-clipboard')
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
+
 @ComponentV2
 export struct TextEditPanel {
   @Param colors: Record<string, number> = {};
+  // the theme's own ⌫, the others being signs of direction and words
+  @Param icon: IconData | undefined = undefined;
+  @Local bar: CandidateState = CANDIDATES;
   @Local s: EditingState = EDITING;
   @Local shown: Shown = Typing.shown;
   private held: number = -1;
@@ -118,16 +199,25 @@ export struct TextEditPanel {
   }
 
   @Builder
+  own(key: string, alt: boolean) {
+    if (key === 'backspace' && this.icon !== undefined) {
+      BarIcon({ icon: this.icon, color: this.color(alt ? 'altKeyText' : 'keyText'), side: BAR_ICON }).hitTestBehavior(HitTestMode.None)
+    }
+  }
+
+  @Builder
   button(key: string, alt: boolean) {
-    Text(LABELS.get(key))
+    Text(key === 'backspace' && this.icon !== undefined ? '' : LABELS.get(key))
       .fontSize(key.length > 5 || ['cut', 'copy', 'paste', 'select'].includes(key) ? 16 : 22)
-      .fontColor(this.lit(key, this.s.turns) ? this.color('accentKeyText') : this.color(alt ? 'altKeyText' : 'keyText'))
+      .fontColor(this.lit(key, this.s.turns) ? this.color('genericActiveForeground') : this.color(alt ? 'altKeyText' : 'keyText'))
       .textAlign(TextAlign.Center)
       .width('100%')
       .height('100%')
-      .borderRadius(6)
-      .backgroundColor(this.lit(key, this.s.turns) ? this.color('accentKey') : this.color(alt ? 'altKey' : 'key'))
-      .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')
+      .borderRadius(cornersOf(this.bar.shell?.editingRadius, 6))
+      .backgroundColor(this.lit(key, this.s.turns) ? this.color('genericActiveBackground') :
+        this.bar.shell?.editingFill !== undefined ? css(this.bar.shell.editingFill) : this.color(alt ? 'altKey' : 'key'))
+      .overlay(this.own(key, alt), { align: Alignment.Center })
+      .accessibilityText(`${SAID.get(key) ?? LABELS.get(key) ?? ''}${this.lit(key, this.s.turns) ? '，已开' : ''}`)
       .id(`edit-${key}`)
       .onTouch((e: TouchEvent) => {
         if (e.type === TouchType.Down) {
@@ -138,6 +228,7 @@ export struct TextEditPanel {
         }
         if (e.type === TouchType.Down) {
           this.stop();
+          this.s.touch(true);
           // a held ⌫ looks for a sum once, as it lifts
           Typing.touched(true);
           act(key);
@@ -146,13 +237,10 @@ export struct TextEditPanel {
           }, REPEAT_AFTER_MS);
         } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
           this.stop();
+          this.s.touch(false);
         }
       })
-      .onClick(() => {
-        if (!REPEATS.includes(key)) {
-          act(key);
-        }
-      })
+      .onClick(() => this.s.click(key))
   }
 
   build() {

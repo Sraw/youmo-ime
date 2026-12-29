@@ -115,8 +115,33 @@ impl Editing {
     }
 
     /// [text] in place of [replacing], the last press's of a run on one nine key: that stays where it is not what is read
-    /// just before the cursor.
-    pub fn replace(&mut self, text: &str, replacing: &str, read: Read) -> Vec<FieldEdit> {
+    /// just before the cursor. An opening mark goes with its closer, as by ⌫; [erase_asks](Self::erase_asks) before.
+    pub fn replace(
+        &mut self,
+        text: &str,
+        replacing: &str,
+        pairing: bool,
+        read: Read,
+        after: Option<&str>,
+    ) -> Vec<FieldEdit> {
+        // a pair typed whole, its step inside still waiting
+        let replacing = match replacing.chars().next() {
+            Some(first) if self.put.is_some() && is_pair(&units(replacing)) => &replacing[..first.len_utf8()],
+            _ => self.session.before_cursor(replacing),
+        };
+        let at = self.session.selection.latest().start;
+        let empty = match self.put {
+            Some(put) => self.shows(put, read),
+            None => self.session.pairs.opened_at(at) && read.before.is_some_and(|b| b.ends_with(replacing)),
+        };
+        if pairing && empty && self.pairs(replacing) {
+            let mut made = self.erase(pairing, read, after);
+            self.begin();
+            self.word.clear();
+            self.insert(text);
+            made.extend(self.made());
+            return made;
+        }
         let put = self.put.take();
         self.begin();
         self.cleared.edited();

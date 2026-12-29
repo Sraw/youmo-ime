@@ -55,7 +55,7 @@ impl Keyboard {
                 }
             }
         }
-        Touch { dx, dy, width_dp: 40.0 * width, height_dp: self.height_dp, near }
+        Touch { dx, dy, width_dp: 40.0 * width, height_dp: self.height_dp, stacked: false, near }
     }
 
     /// [keys] tapped in their middles but for the [slipped]th, [dx], [dy] off its.

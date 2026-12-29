@@ -1,18 +1,25 @@
 // 大小与样式: Android's 大小 and 按键样式 rows, stored under its keys; the keyboard reads them at the next field it opens on.
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
+import { display } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { bottomEdge, bottomLevel, bottomSteps, heightLevels as boardHeights, nearestLevel, SceneBarLook, SceneTheme } from 'libyoumo_ohos.so';
+import {
+  bottomEdge, bottomLevel, bottomSteps, builtInLayout, heightLevels as boardHeights, nearestLevel, SceneBarLook, SceneLayout, SceneTheme,
+  screenLandscape
+} from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { KEYBOARD_MOTION, NO_ANIMATION, PET_ABOVE } from '../common/FxSettings';
 import {
   BottomPadding, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
-  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW, TOOLBAR_FILLS
+  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW, TOOLBAR_FILLS, UNDER_CUTOUT
 } from '../common/SizeStyle';
+import { IconData, NoAssets, PaintAssets } from '../ime/scene/ScenePainter';
+import { SizePreview } from '../ime/scene/SizePreview';
+import { ThemeFiles } from '../ime/scene/ThemeFiles';
 import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, SwitchLine } from '../common/Look';
 
 interface RowText {
@@ -55,16 +62,37 @@ function indexed(names: string[]): string[][] {
 @Entry
 @ComponentV2
 struct SizeStylePage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   private heights: SizeLevels = heightLevels(boardHeights());
   // the theme's, whose own bottom padding is under the keys at 跟随主题
   private look: SceneBarLook | undefined = undefined;
+  @Local theme: SceneTheme | undefined = undefined;
+  private dark: boolean = false;
+  private assets: PaintAssets = new NoAssets();
+  private files: ThemeFiles | undefined = undefined;
+  private icons: Map<string, IconData> = new Map();
+  private readonly qwerty: SceneLayout = new SceneLayout(builtInLayout('qwerty') ?? '', {});
+  @Local tried: number[] | undefined = undefined;
+  // laid out as turned however it is held (an unfolded foldable, a tablet)
+  private wide: boolean = false;
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
     this.look = this.themeLook(this.store);
+    try {
+      const d = display.getDefaultDisplaySync();
+      const short = Math.floor(Math.min(d.width, d.height) / d.densityPixels + 1e-6);
+      this.wide = screenLandscape(short, short + 1);
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'size and style display: %{public}s', (e as Error).message);
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.files?.release();
   }
 
   private themeLook(store: SettingsStore): SceneBarLook | undefined {
@@ -72,9 +100,22 @@ struct SizeStylePage {
     try {
       const drawn = new ThemeShelf(new SystemThemes(() => store), false).of(this.s, context.config.colorMode === 0);
       const own = drawn.dir.length > 0;
-      const text = own ? fileIo.readTextSync(`${drawn.dir}/theme.xml`) :
-        util.TextDecoder.create('utf-8').decodeToString(context.resourceManager.getRawFileContentSync(`scene/${drawn.name}.xml`));
-      return new SceneTheme(text, drawn.dark, {}, {}, own ? drawn.dir : undefined).barLook([], false) ?? undefined;
+      const raw = (path: string): string =>
+        util.TextDecoder.create('utf-8').decodeToString(context.resourceManager.getRawFileContentSync(`scene/${path}`));
+      const text = own ? fileIo.readTextSync(`${drawn.dir}/theme.xml`) : raw(`${drawn.name}.xml`);
+      const theme = new SceneTheme(text, drawn.dark, {}, {}, own ? drawn.dir : undefined);
+      const icons = JSON.parse(raw('youmo-engine-icons.json')) as Record<string, IconData>;
+      Object.keys(icons).forEach((k: string) => this.icons.set(k, icons[k]));
+      if (own) {
+        const fonts = this.getUIContext().getFont();
+        this.files = new ThemeFiles(theme.fonts(), theme.icons(), (family: string, file: string) =>
+          fonts.registerFont({ familyName: family, familySrc: `file://${file}` }));
+        this.files.show(theme.picture());
+        this.assets = this.files;
+      }
+      this.dark = drawn.dark;
+      this.theme = theme;
+      return theme.barLook([], false) ?? undefined;
     } catch (e) {
       hilog.error(0x5970, 'youmo', 'size and style theme: %{public}s', (e as Error).message);
       return undefined;
@@ -178,11 +219,16 @@ struct SizeStylePage {
   @Builder
   edgeRow(r: EdgeRow) {
     Row() {
-      this.row({ title: r.title, summary: `离屏幕底边 ${this.bottom().from[r.way]}` })
+      this.row({ title: r.title, summary: `离屏幕底边 ${(this.tried ?? this.bottom().from)[r.way]}` })
       Slider({ value: this.bottom().from[r.way], min: this.bottom().lowest[r.way], max: MAX_FROM_EDGE, step: 1 })
         .width(160)
         .onChange((v: number, mode: SliderChangeMode) => {
-          if (mode === SliderChangeMode.End || mode === SliderChangeMode.Click) {
+          if (mode !== SliderChangeMode.End && mode !== SliderChangeMode.Click) {
+            const tried = this.bottom().from.slice();
+            tried[r.way] = Math.round(v);
+            this.tried = tried;
+          } else {
+            this.tried = undefined;
             this.put(this.bottom().moved(r.way, Math.round(v)));
           }
         })
@@ -204,10 +250,18 @@ struct SizeStylePage {
 
   build() {
     Column() {
-      PageBar({ title: '大小与样式' })
-      Scroll() {
+      PageBar({ title: '大小与样式', scroller: this.scroller })
+      if (this.theme !== undefined) {
         Column() {
-
+          SizePreview({
+            layout: this.qwerty, theme: this.theme, dark: this.dark, icons: this.icons, assets: this.assets, s: this.s, tried: this.tried
+          })
+        }
+        .width('100%')
+        .padding({ top: 4, bottom: 12 })
+      }
+      Scroll(this.scroller) {
+        Column() {
           this.section('大小')
           this.levelsRow({
             title: '键盘高度', summary: '跟随主题：用主题里定的高度，主题没定就是标准', levels: this.heights,
@@ -222,6 +276,10 @@ struct SizeStylePage {
             at: this.bottom().at, puts: (i: number) => this.bottom().puts(i), id: 'size-keyboard_bottom_padding_level'
           })
           if (this.bottom().at === this.bottom().names.indexOf('自己调')) {
+            Text('键离屏幕底边多远。系统的导航栏也在底边，键不会伸到它下面。' + (this.wide ? '这块屏幕竖着、横着都用「横屏」那条滑块。' : ''))
+              .fontSize(13)
+              .fontColor(GREY)
+              .id('size-bottom-note')
             this.edgeRow({ title: '竖屏', way: 0, id: 'size-keyboard_bottom_padding' })
             this.edgeRow({ title: '横屏', way: 1, id: 'size-keyboard_bottom_padding_landscape' })
           }
@@ -249,6 +307,10 @@ struct SizeStylePage {
           SwitchLine({
             title: '宠物可以站到键盘上面', summary: '主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边', on: this.s.fx.petAbove, name: `size-${PET_ABOVE}`,
             put: (on: boolean) => this.put([[PET_ABOVE, on]])
+          })
+          SwitchLine({
+            title: '横屏时铺到刘海下面', summary: '带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上',
+            on: this.s.size.underCutout, name: `size-${UNDER_CUTOUT}`, put: (on: boolean) => this.put([[UNDER_CUTOUT, on]])
           })
 
           this.section('按键样式')

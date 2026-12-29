@@ -1,8 +1,8 @@
-//! Kotlin `Icons`: the icons a scene names that the app draws.
+//! The icons a scene names that the app draws.
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 44] = [
+pub const COMMANDS: [&str; 61] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -11,6 +11,11 @@ pub const COMMANDS: [&str; 44] = [
     "redo",
     "delete-sweep",
     "restore",
+    "repeat-commit",
+    "cursor-left",
+    "cursor-right",
+    "cursor-up",
+    "cursor-down",
     "field-start",
     "field-end",
     "select-to-start",
@@ -47,8 +52,20 @@ pub const COMMANDS: [&str; 44] = [
     "tone-2",
     "tone-3",
     "tone-4",
+    "candidate-2",
+    "candidate-3",
+    "new-line",
+    "delete-word",
+    "kaomoji",
+    "clipboard-favorites",
+    "switch-language",
+    "switch-to-method",
+    "one-handed",
+    "key-sound",
+    "vibration",
+    "voice-board",
 ];
-pub const KEYS: [&str; 13] = [
+pub const KEYS: [&str; 14] = [
     "backspace",
     "language",
     "space",
@@ -62,12 +79,12 @@ pub const KEYS: [&str; 13] = [
     "voice",
     "arrow-upward",
     "arrow-downward",
+    EDIT,
 ];
-pub const TOOLBAR: [&str; 27] = [
+pub const TOOLBAR: [&str; 22] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
-    "one-handed",
     "habits-off",
     "clear-recent",
     "theme",
@@ -85,15 +102,63 @@ pub const TOOLBAR: [&str; 27] = [
     "word-hint",
     "word-hint-off",
     "number-row",
+    "key-sound-off",
+    "vibration-off",
+];
+pub const PANEL: [&str; 6] =
+    ["keyboard-settings", "punctuation-off", "full-width-off", "prediction", "prediction-off", "app-settings"];
+/// The names `toolbar/<name>` sizes: the buttons on the bar and on the title row in its place.
+pub const BAR: [&str; 46] = [
+    "toolbar-expand",
+    "toolbar-collapse",
+    "undo",
+    "redo",
+    "cursor-move",
+    "clipboard",
+    "emoji",
+    "voice",
+    "hide-keyboard",
+    "trad-simp",
+    "trad-simp-off",
+    "full-width",
+    "full-width-off",
+    "punctuation",
+    "punctuation-off",
+    "prediction",
+    "prediction-off",
+    "floating",
+    "one-handed",
+    "habits-off",
+    "clear-recent",
+    "theme",
+    "input-method-settings",
+    "choose-keyboard",
+    "quick-input",
+    "handwriting",
+    "word-hint",
+    "word-hint-off",
+    "number-row",
     "cursor-left",
     "cursor-right",
     "key-sound",
     "key-sound-off",
     "vibration",
     "vibration-off",
+    "language",
+    "keyboard-settings",
+    "voice-board",
+    "more",
+    "candidates-expand",
+    "candidates-collapse",
+    "predictions-close",
+    "app-settings",
+    "clipboard-search",
+    "lock",
+    "lock-open",
 ];
-pub const PANEL: [&str; 6] =
-    ["keyboard-settings", "punctuation-off", "full-width-off", "prediction", "prediction-off", "app-settings"];
+
+/// The pencil over a long press's keys.
+pub const EDIT: &str = "edit";
 pub const SHORT_TEXT: &str = "short-text";
 
 /// Where an icon's paths are in its 24-unit square.
@@ -111,11 +176,13 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 94] = [
+pub const INK: [(&str, Ink); 107] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("backspace", Ink(0.0, 3.0, 24.0, 21.0)),
+    ("candidate-2", Ink(4.0, 4.0, 20.0, 20.0)),
+    ("candidate-3", Ink(4.0, 4.0, 20.0, 20.0)),
     ("candidate-reading", Ink(5.0, 3.0, 19.4, 21.0)),
     ("candidates-collapse", Ink(6.0, 8.0, 18.0, 15.41)),
     ("candidates-expand", Ink(6.0, 8.59, 18.0, 16.0)),
@@ -126,20 +193,25 @@ pub const INK: [(&str, Ink); 94] = [
     ("choose-keyboard", Ink(2.0, 5.0, 22.0, 19.0)),
     ("clear-recent", Ink(2.0, 4.0, 22.0, 20.0)),
     ("clipboard", Ink(3.0, 1.0, 21.0, 22.0)),
+    ("clipboard-favorites", Ink(2.0, 2.0, 22.0, 21.0)),
     ("clipboard-search", Ink(3.0, 3.0, 20.49, 20.49)),
     ("content-copy", Ink(2.0, 1.0, 21.0, 23.0)),
     ("content-cut", Ink(2.0, 2.0, 22.0, 22.0)),
     ("content-paste", Ink(3.0, 0.0, 21.0, 22.0)),
+    ("cursor-down", Ink(5.0, 5.0, 19.0, 21.0)),
     ("cursor-left", Ink(3.0, 5.0, 19.0, 19.0)),
     ("cursor-move", Ink(3.0, 3.0, 21.0, 21.0)),
     ("cursor-right", Ink(5.0, 5.0, 21.0, 19.0)),
+    ("cursor-up", Ink(5.0, 3.0, 19.0, 19.0)),
     ("delete-sweep", Ink(2.0, 4.0, 22.0, 20.0)),
+    ("delete-word", Ink(0.0, 3.0, 24.0, 21.0)),
     ("done", Ink(3.4, 5.6, 21.0, 19.0)),
+    ("edit", Ink(3.0, 2.99, 21.01, 21.0)),
     ("emoji", Ink(2.0, 2.0, 22.0, 22.0)),
     ("enter", Ink(2.0, 6.0, 21.0, 18.0)),
     ("field-end", Ink(5.59, 6.0, 18.0, 18.0)),
     ("field-start", Ink(6.0, 6.0, 18.41, 18.0)),
-    ("filter-kind", Ink(4.0, 5.0, 18.25, 17.3)),
+    ("filter-kind", Ink(4.0, 5.0, 18.25, 19.0)),
     ("floating", Ink(1.0, 1.0, 23.0, 23.0)),
     ("floating-dock", Ink(4.0, 3.0, 20.0, 21.0)),
     ("floating-resize", Ink(3.0, 3.0, 21.0, 21.0)),
@@ -150,6 +222,7 @@ pub const INK: [(&str, Ink); 94] = [
     ("handwriting", Ink(2.84, 3.0, 21.0, 20.98)),
     ("hide-keyboard", Ink(2.0, 3.0, 22.0, 23.0)),
     ("input-method-settings", Ink(1.0, 2.0, 23.0, 22.0)),
+    ("kaomoji", Ink(3.0, 7.0, 21.0, 17.0)),
     ("key-sound", Ink(3.0, 3.23, 21.0, 20.77)),
     ("key-sound-off", Ink(3.0, 3.0, 21.0, 21.0)),
     ("keyboard-settings", Ink(2.0, 5.0, 22.0, 19.0)),
@@ -157,6 +230,7 @@ pub const INK: [(&str, Ink); 94] = [
     ("lock", Ink(4.0, 1.0, 20.0, 22.0)),
     ("lock-open", Ink(4.0, 1.0, 20.0, 22.0)),
     ("more", Ink(4.0, 10.0, 20.0, 14.0)),
+    ("new-line", Ink(2.0, 6.0, 21.0, 18.0)),
     ("next", Ink(1.0, 6.0, 22.0, 18.0)),
     ("number-pad", Ink(6.1, 3.0, 17.9, 21.0)),
     ("number-row", Ink(6.1, 3.0, 17.9, 21.0)),
@@ -170,6 +244,7 @@ pub const INK: [(&str, Ink); 94] = [
     ("punctuation-off", Ink(6.44, 9.77, 17.56, 15.78)),
     ("quick-input", Ink(3.0, 6.0, 21.0, 18.0)),
     ("redo", Ink(1.54, 7.0, 22.0, 16.0)),
+    ("repeat-commit", Ink(3.0, 2.0, 21.0, 22.0)),
     ("restore", Ink(1.0, 3.0, 22.0, 21.0)),
     ("search", Ink(3.0, 3.0, 20.49, 20.49)),
     ("select-all", Ink(3.0, 3.0, 21.0, 21.0)),
@@ -188,6 +263,8 @@ pub const INK: [(&str, Ink); 94] = [
     ("stroke-s", Ink(10.75, 3.5, 13.25, 20.5)),
     ("stroke-z", Ink(5.0, 5.0, 20.71, 20.15)),
     ("swipe-select", Ink(2.0, 2.0, 22.0, 23.0)),
+    ("switch-language", Ink(2.0, 3.0, 23.0, 21.0)),
+    ("switch-to-method", Ink(2.0, 5.0, 22.0, 19.0)),
     ("symbols", Ink(6.0, 3.0, 21.0, 21.0)),
     ("theme", Ink(2.0, 2.0, 22.0, 22.0)),
     ("tone-1", Ink(5.0, 10.75, 19.0, 13.25)),
@@ -204,6 +281,7 @@ pub const INK: [(&str, Ink); 94] = [
     ("vibration", Ink(0.0, 3.0, 24.0, 21.0)),
     ("vibration-off", Ink(2.0, 2.0, 22.0, 22.5)),
     ("voice", Ink(5.0, 3.0, 19.0, 22.0)),
+    ("voice-board", Ink(2.0, 4.0, 22.0, 20.0)),
     ("word-hint", Ink(2.46, 3.0, 23.0, 22.5)),
     ("word-hint-off", Ink(0.75, 8.25, 23.25, 15.75)),
 ];
@@ -212,7 +290,6 @@ pub fn ink(name: &str) -> Option<Ink> {
     INK.iter().find(|(n, _)| *n == name).map(|(_, i)| *i)
 }
 
-/// Kotlin `Icons.ALL`.
 pub fn is_icon(name: &str) -> bool {
     RETURN.contains(&name)
         || KEYS.contains(&name)

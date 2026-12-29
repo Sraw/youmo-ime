@@ -172,8 +172,6 @@ fn card_layout_as_kotlin() {
             card_nav::reading_rows(two),
             card_nav::word_rows(two),
             card_nav::width(f[1].parse().unwrap(), 320, two),
-            card_nav::CHAR_SCALE,
-            card_nav::WORD_SCALE,
             card_nav::MIN_ROW_DP,
         ]
     });

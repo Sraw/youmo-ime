@@ -54,7 +54,9 @@ test('every snapshot is what the library builds of its ask (the JVM wrote them, 
 
 test("a board's default marks are the app's (the JVM recorded them), its own layout's too, a key's first as the punctuation shows it", () => {
   for (const f of readdirSync(join(data, 'default-marks')).filter((n) => n.endsWith('.json'))) {
-    assert.deepEqual(E.defaultMarks(basename(f, '.json'), null), JSON.parse(read(data, 'default-marks', f)), f);
+    const { nineOne, ...marks } = E.defaultMarks(basename(f, '.json'), null);
+    assert.deepEqual(marks, JSON.parse(read(data, 'default-marks', f)), f);
+    assert.deepEqual(nineOne, f === 'nine.json' ? [':', ';', '~', '^'] : undefined, f);
   }
   const own = E.readLayout(read(scene, 'commonMain', 'layouts', 'qwerty.xml'), null);
   assert.ok(own.ok, JSON.stringify(own.problems));
@@ -64,6 +66,7 @@ test("a board's default marks are the app's (the JVM recorded them), its own lay
   const nine = E.defaultMarks('nine', null);
   assert.deepEqual(nine.shortcuts['t9/1:up'], { symbol: '1' });
   assert.deepEqual(E.defaultMarks('nine', { '1': 'x', '2': 'x', ',': '，' }), nine);
+  assert.deepEqual(E.defaultMarks('nine', { ':': '：', ';': '；', '~': '～' }).nineOne, ['：', '；', '～', '^']);
 });
 
 test("a scene's keys, slots and size as a page reads them", () => {
@@ -684,6 +687,11 @@ test("the facade's answers to values of the wrong type are problems, never a thr
   refused(E.paint(scene, {}, null), 'a context not one');
   refused(E.canvasMeasurer({}, null), 'a context to measure with not one');
   refused(E.convert30(null), 'a theme 3.0 not text');
+  refused(E.skinOpen({}, null), 'a skin\'s files not a list');
+  refused(E.skinOpen([{ name: 'a', bytes: 'b' }], null), 'a file\'s bytes not bytes');
+  refused(E.convertSkin([{ name: 1, bytes: new Uint8Array(1) }], {}, 'a.ssf'), 'a file\'s name not text');
+  refused(E.convertSkin([], {}, null), 'the skin\'s own name not text');
+  assert.throws(() => E.skinResized({ width: 2, height: 2 }, 1, 1), /not \{width, height, rgba\}/);
   assert.ok(E.buildScene('qwerty', t, JSON.stringify(env), fixed).ok);
   assert.equal(E.buildPopup(t, env, { kind: 'nope' }, fixed).problems[0].message, 'no popup of kind "nope"');
   assert.ok(E.paint(scene, new RecordingContext(), { pressed: ['q'] }).ok);
@@ -700,6 +708,11 @@ test("the bar's sample and the app's views' looks for the maker's preview (M3): 
   assert.ok(l.ok);
   for (const k of ['preedit', 'toolbar', 'frame', 'handle', 'sideButton', 'clipboard', 'picker', 'editing', 'voice']) assert.ok(l.looks[k], k);
   assert.match(l.looks.preedit.color, /^#[0-9a-f]{8}$/);
+  assert.equal(l.looks.barPicture, null);
+  const photo = E.readTheme(read(data, 'material-light.xml').replace('</colors>', '</colors><picture src="p.png" brightness="80%" blur="4dp"><cut orientation="portrait" file="p.png"/></picture>').replace('</theme>', '<style select="bar" fill="picture"/></theme>'), null, null);
+  assert.ok(photo.ok, JSON.stringify(photo.problems));
+  const under = E.looks(photo.theme, env).looks.barPicture;
+  assert.deepEqual([under.blurDp, under.brightness], [4, 80]);
   assert.equal(E.buildBar(light, { width: 1080 }, fixed).ok, false, 'an environment without its height');
 });
 
@@ -733,7 +746,7 @@ test('checkLayout answers as the app\'s import would, and writeLayout writes wha
   assert.equal(r.ok, true, JSON.stringify(r.errors));
   assert.equal(r.family, 'letters');
   assert.equal(r.minApp, '0.6.3', 'the lookup key\'s switch is 0.6.3\'s');
-  const older = E.checkLayout(own.replace(', table !table-lookup', '').replaceAll(' table-lookup', ''), '0.6.1', null);
+  const older = E.checkLayout(own.replace(', table !table-lookup !composing, table !table-lookup !table-extra', '').replaceAll(' table-lookup', ''), '0.6.1', null);
   assert.equal(older.minApp, '0.6.1', 'based-on= is 0.6.1\'s');
   assert.deepEqual(Array.from(r.pads), []);
   assert.deepEqual(Array.from(r.commits), []);

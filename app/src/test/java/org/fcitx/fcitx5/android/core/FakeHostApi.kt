@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.daemon.HostConnection
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -22,7 +21,9 @@ import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceSet
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -56,6 +57,7 @@ class FakeHostApi : HostApi {
     override var statusAreaCached: List<StatusEntry> = emptyList()
     // punctuation off: the keys known, none held back
     override var punctuationCached: Map<String, String>? = emptyMap()
+    override var chinesePunctuationCached: Map<String, String>? = emptyMap()
     override var fullWidthCached = false
     override var clientPreeditCached = FormattedText.Empty
     override var inputPanelCached = HostEvent.InputPanel.EMPTY
@@ -67,7 +69,6 @@ class FakeHostApi : HostApi {
     var enabledIme: Array<InputMethodEntry> = emptyArray()
 
     private val imOptions = mutableMapOf<String, Map<String, String>>()
-    private val punctuationMaps = mutableMapOf<String, List<PunctuationMapEntry>>()
 
     override suspend fun save() {
         calls += "save()"
@@ -208,11 +209,6 @@ class FakeHostApi : HostApi {
         return true
     }
 
-    override suspend fun removeUserWords(words: List<UserWord>) {
-        calls += "removeUserWords(${words.joinToString(",") { it.text }})"
-        userWords -= words.toSet()
-    }
-
     val englishWords: MutableList<UserWord> = CopyOnWriteArrayList()
 
     override suspend fun englishWords(): List<UserWord> = englishWords.toList()
@@ -221,11 +217,6 @@ class FakeHostApi : HostApi {
         calls += "addEnglishWord($text)"
         englishWords += UserWord(text, "", UserWord.Kind.ADDED, 2f, neverCorrected = true)
         return true
-    }
-
-    override suspend fun forgetEnglishWords(texts: List<String>) {
-        calls += "forgetEnglishWords(${texts.joinToString(",")})"
-        englishWords.removeAll { it.text in texts }
     }
 
     override suspend fun importUserWords(lines: Sequence<String>, fileName: String): ImportLayer.Imported {
@@ -255,6 +246,13 @@ class FakeHostApi : HostApi {
     val tableKeys = HashMap<String, Set<Char>>()
 
     override suspend fun tableKeys(im: String): Set<Char> = tableKeys[im].orEmpty()
+
+    /** What the engine answers for a table on a keyboard, null for none. */
+    var tableOn: (im: String, board: TableBoard?) -> TableKeyboard? = { _, _ -> null }
+
+    override suspend fun tableShown() {
+        EngineState.tableKeyboardState.value = tableOn(inputMethodEntryCached.uniqueName, EngineState.tableBoard)
+    }
 
     override suspend fun engineContext(
         before: String,
@@ -333,6 +331,11 @@ class FakeHostApi : HostApi {
         calls += if (text == null) "select($idx)" else "select($idx, $text)"
         return idx in candidates.indices && (text == null || candidates[idx].text == text)
     }
+
+    /** What candidate [Int] of variables says now. */
+    var candidateSays: (Int) -> String? = { null }
+
+    override suspend fun candidateNow(index: Int): String? = candidateSays(index)
 
     override suspend fun commitFirst() {
         calls += "commitFirst()"
@@ -423,17 +426,6 @@ class FakeHostApi : HostApi {
         calls += "setImOptions($im)"
     }
 
-    override suspend fun punctuationMap(lang: String): List<PunctuationMapEntry> {
-        calls += "punctuationMap($lang)"
-        return punctuationMaps[lang].orEmpty()
-    }
-
-    /** For tests only: no app path saves a table and HostApi has no setter. */
-    suspend fun setPunctuationMap(lang: String, entries: List<PunctuationMapEntry>) {
-        calls += "setPunctuationMap($lang)"
-        punctuationMaps[lang] = entries.toList()
-    }
-
     override suspend fun triggerQuickPhrase() {
         calls += "triggerQuickPhrase()"
     }
@@ -508,6 +500,8 @@ class FakeHostConnection(
     /** [api], or one delegating to it (EngineBackedHostApi). */
     private val host: HostApi = api,
 ) : HostConnection {
+
+    override fun <T> cached(read: HostCached.() -> T): T = host.read()
 
     override fun <T> runImmediately(block: suspend HostApi.() -> T): T =
         runBlocking { block(host) }

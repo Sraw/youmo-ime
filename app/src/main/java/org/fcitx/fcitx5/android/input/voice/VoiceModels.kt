@@ -52,7 +52,11 @@ interface VoiceModels {
     /** The microphone opens and its reads are told till [stopMicrophone]. */
     fun startMicrophone(sink: VoiceSink)
 
+    /** The run is done with the microphone: it closes, its last reads' vad asked already or in the same push. */
     fun stopMicrophone()
+
+    /** It closes now, from any thread and without waiting; the reads told are still the run's to ask of till [stopMicrophone]. */
+    fun closeMicrophone()
 
     /** silero's answers, on the listener's thread. */
     fun vad(asks: List<RsVadAsk>): List<RsVadAnswer>

@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor.Line
 import org.fcitx.fcitx5.android.input.keyboard.SwipeLayers
 import org.fcitx.fcitx5.android.input.keys.ScrollListMenu
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
-import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 
@@ -25,12 +24,29 @@ object RustKeySettings {
         text(popupOverrides.orEmpty()).text(t9Symbols.orEmpty()).pairs(nineLetters.mapKeys { "${it.key}" })
     }?.run { Lists(text()!!, all { text()!! }) }
 
-    /** [RenamedKeys.keyLists]. */
+    /** `key_lists` with the settings of a pack's keys copied to their new names, the old kept, never over the user's; null where nothing changes: the board's `renamed_keys`. */
     fun renamedLists(text: String?, renames: Map<String, String>): String? = text?.let { KeyPolicyDoor.ask(RENAMED_LISTS) { text(it).pairs(renames) }?.text() }
 
-    /** [RenamedKeys.keySwipes]. */
+    /** `key_swipes`, as [renamedLists], up and down apart. */
     fun renamedSwipes(text: String?, renames: Map<String, String>): String? =
         KeyPolicyDoor.ask(RENAMED_SWIPES) { text(text.orEmpty()).pairs(renames) }?.text()
+
+    /** A keyboard whose keys got names of their own: 乱序17's (once the full keyboard's), 笔画's 3×3 and its 0 (once the nine keys'). */
+    enum class KeyCopy { LUAN17, STROKE, STROKE_ZERO }
+
+    /**
+     * `key_lists` and `key_swipes` to store with the old keys' settings copied to [copy]'s own once, null for one that stays
+     * (copied before, a later version's, no [lists] stored). Marked even with nothing to copy, else later edits of the old keys would be copied at the next start.
+     */
+    fun copied(copy: KeyCopy, lists: String?, swipes: String?): Pair<String?, String?> =
+        KeyPolicyDoor.ask(COPIED) { number(copy.ordinal).text(lists).text(swipes.orEmpty()) }?.run { text() to text() } ?: (null to null)
+
+    /** Whether the long presses and swipes of the user's layouts were made settings already ([layoutGestures]); null without the library. */
+    fun layoutGesturesDone(lists: String, swipes: String): Boolean? = KeyPolicyDoor.ask(GESTURES_DONE) { text(lists).text(swipes) }?.flag()
+
+    /** `key_lists` and `key_swipes` with what 0.8.0 took from the user's [layouts] (their files' texts, those in use first): the board's `file_gestures`. */
+    fun layoutGestures(lists: String, swipes: String, layouts: List<String>): Pair<String, String>? =
+        KeyPolicyDoor.ask(GESTURES) { text(lists).text(swipes).texts(layouts) }?.run { if (flag()) text()!! to text()!! else null }
 
     /** Its slots as stored. */
     data class Swipes(val slots: String, val up: Boolean, val down: Boolean, val upAt: KeyMarks.At, val downAt: KeyMarks.At)
@@ -56,11 +72,15 @@ object RustKeySettings {
     private const val RENAMED_SWIPES = 22
     private const val SWIPES = 23
     private const val MARK_PLACES = 32
+    private const val GESTURES_DONE = 38
+    private const val GESTURES = 39
+    private const val COPIED = 550
 }
 
 private fun Packed.item(item: ScrollItem) = when (item) {
     is ScrollItem.Text -> flag(item.asIs).text(item.text)
     is ScrollItem.Command -> number(2).text(item.key)
+    is ScrollItem.Variables -> number(3).text(item.text)
 }
 
 private fun Packed.menu(menu: ScrollListMenu, store: ScrollListStore, readOnly: Boolean) =

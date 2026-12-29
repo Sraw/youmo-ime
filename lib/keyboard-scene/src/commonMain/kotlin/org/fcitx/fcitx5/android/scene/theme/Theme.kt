@@ -20,7 +20,7 @@ class Theme(
     val darkColors: Map<String, Argb>? = null,
     val meta: Meta? = null,
     val systemColors: SystemColors = SystemColors.NONE,
-    /** A key this version does not know too: its file is kept and [ThemeWriter] writes them back as they are. */
+    /** A key this version does not know too: its file is kept. */
     val soundFiles: List<Pair<String, String>> = emptyList(),
     /** `<picture variant="dark">`, drawn by the dark version in place of [picture]. */
     val darkPicture: Picture? = null,
@@ -28,24 +28,13 @@ class Theme(
     val tintedIcons: Set<String> = emptySet(),
     val pet: org.fcitx.fcitx5.android.scene.pet.Pet? = null,
     val keySounds: List<KeySound> = emptyList(),
+    /** The file's text it was read from, handed to the engine that draws it; null for one made of values. */
+    val source: String? = null,
 ) {
     /** The picture this version draws. */
     val shownPicture: Picture? get() = if (dark) darkPicture ?: picture else picture
 
     val sounds: Map<SoundKey, String> by lazy { soundFiles.mapNotNull { (k, f) -> SoundKey.of(k)?.let { it to f } }.toMap() }
-
-    /** The file [key] alone plays: of the heaviest selector that names it, the later of two, as styles go. */
-    fun keySound(key: Selector.Target): String? {
-        var best: String? = null
-        var weight = -1
-        for (k in keySounds) for (s in k.selectors) {
-            if (s.specificity >= weight && s.selects(key)) {
-                weight = s.specificity
-                best = k.file
-            }
-        }
-        return best
-    }
 
     // once, not a function object each colour
     private val variable: (String) -> Argb? = colors::get
@@ -64,7 +53,7 @@ class Theme(
         this
     } else {
         val drawn = if (dark) darkColors ?: baseColors else baseColors
-        Theme(name, dark, version, drawn, styles, fonts, icons, picture, variants, baseColors, darkColors, meta, systemColors, soundFiles, darkPicture, tintedIcons, pet, keySounds)
+        Theme(name, dark, version, drawn, styles, fonts, icons, picture, variants, baseColors, darkColors, meta, systemColors, soundFiles, darkPicture, tintedIcons, pet, keySounds, source)
     }
 
     /** Every file it draws named through [path] (a pack's directory), the rest as it is; one place, so a field added is not dropped. */
@@ -85,7 +74,7 @@ class Theme(
         return Theme(
             name, dark, version, colors, styles, fonts.mapValues { path(it.value) }, icons.mapValues { path(it.value) }, picture?.at(), variants,
             baseColors, darkColors, meta, systemColors, soundFiles.map { (key, file) -> key to path(file) }, darkPicture?.at(), tintedIcons, pet?.withPaths(path),
-            keySounds.map { KeySound(it.selectors, path(it.file)) },
+            keySounds.map { KeySound(it.selectors, path(it.file)) }, source,
         )
     }
 }
@@ -109,4 +98,18 @@ class Style(val selectors: List<Selector>, val values: Map<String, Value>, val o
 /** [animated]: an animated WebP the keyboard plays (its cuts the still one), not blurred. */
 class Picture(val src: String, val brightness: Double, val blurDp: Double, val cuts: Map<String, String>, val animated: Boolean = false)
 
-data class Meta(val author: String?, val version: String?, val license: String?, val minApp: String?, val preview: String?)
+data class Meta(val author: String?, val version: String?, val license: String?, val minApp: String?, val preview: String?) {
+    companion object {
+        /** Whether [version] is newer than [app]; either not three numbers: false, it cannot tell. */
+        fun newer(version: String, app: String): Boolean {
+            val x = numbers(version) ?: return false
+            val y = numbers(app) ?: return false
+            return x.indices.firstOrNull { x[it] != y[it] }?.let { x[it] > y[it] } ?: false
+        }
+
+        private fun numbers(version: String): List<Int>? =
+            version.removePrefix("v").substringBefore('-').takeIf(APP_VERSION::matches)?.split('.')?.map(String::toInt)
+
+        private val APP_VERSION = Regex("[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}")
+    }
+}

@@ -15,6 +15,13 @@ enum EmojiShows {
 
     static func shows(_ emoji: String) -> Bool {
         if let k = known[emoji] { return k }
+        let shows = draws(emoji)
+        known[emoji] = shows
+        return shows
+    }
+
+    /// [shows] asked of the font anew, on any thread.
+    static func draws(_ emoji: String) -> Bool {
         let line = line(emoji)
         let runs = CTLineGetGlyphRuns(line) as? [CTRun] ?? []
         let all = !runs.isEmpty && runs.allSatisfy { run in
@@ -24,9 +31,7 @@ enum EmojiShows {
             // swiftlint:disable:next force_cast
             return !glyphs.contains(0) && CTFontCopyPostScriptName(used as! CTFont) == CTFontCopyPostScriptName(font)
         }
-        let shows = all && CTLineGetTypographicBounds(line, nil, nil, nil) < one * 1.1
-        known[emoji] = shows
-        return shows
+        return all && CTLineGetTypographicBounds(line, nil, nil, nil) < one * 1.1
     }
 }
 

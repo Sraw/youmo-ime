@@ -1,7 +1,9 @@
 // The bar's candidates, ⌄ and 联想's ×, as Android's CandidateUi: which show, where and how is the board crate's and the
 // theme's (ffi-ohos/src/bar.rs), drawn here.
-import { BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, SceneBarLook } from 'libyoumo_ohos.so';
-import { PANEL_ROOM } from './PanelRoom';
+import { barIconSide, BarIconPercent, BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, keyStyle, LiveWord, SceneBarLook,
+  ScenePickerLook, SceneShellLook, SceneTheme, windowScenes } from 'libyoumo_ohos.so';
+import { NOW, NowShown } from './LiveVariables';
+import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
@@ -9,7 +11,7 @@ import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 // 候选字号's default, in vp: the bar does not grow with the system's font
 export const CANDIDATE_TEXT = 20;
-export const ICON = 20;
+export const BAR_ICON = 20;
 // 形's block, vp: width, height, corners; its glyph a little under the icons
 const AUX_CHIP: number[] = [30, 28, 6];
 const AUX_GLYPH = 15;
@@ -17,7 +19,24 @@ export const DIVIDER_INSET = 8;
 // px either side of a candidate's text: a Text a fraction short of room drops its last character
 const SLACK = 8;
 
+/** A bar button's icon in vp, [dp] at 100%, as large as the theme has it and its slot, [cell] px wide, and the row hold. */
+export function barIconVp(look: SceneBarLook | undefined, name: string, cell: number, dp: number = BAR_ICON): number {
+  const percent = look?.iconPercents.find((p: BarIconPercent) => p.name === name)?.percent ?? look?.iconPercent ?? 100;
+  const row = PANEL_ROOM.bar > 0 ? PANEL_ROOM.bar : cell;
+  return barIconSide(dp, percent, Math.round(cell), row, PANEL_ROOM.density) / PANEL_ROOM.density;
+}
+
 const TONES_SAID_VP = 16;
+
+/** 长按延迟 for a long press beside the keys; [_fieldStarts], Shown's, has it asked again where the settings are read again. */
+export function holdMs(_fieldStarts: number): number {
+  return Typing.keySettings().longPressMs;
+}
+
+/** A finger moved [dx], [dy] over a ⌄ [high] high, all in one unit: Android's swipe on it, which puts the keyboard away. */
+export function hidesKeyboard(dx: number, dy: number, high: number): boolean {
+  return dy >= high && dy > Math.abs(dx);
+}
 
 /** A text's width in px at a size in px, in the theme's font named. */
 export type Measure = (text: string, px: number, weight: number, font?: string) => number;
@@ -32,6 +51,9 @@ export interface ShownWord {
   // its characters with their readings; none where it has none
   pieces: ReadPiece[];
 }
+
+// ToolButton.UNAVAILABLE_ALPHA
+export const UNAVAILABLE = 0.38;
 
 // its button is there only while handwriting is on: a tap turns it off
 function writes(shown: Shown): boolean {
@@ -52,6 +74,11 @@ class Slot {
 @ObservedV2
 export class CandidateState {
   @Trace look: SceneBarLook | undefined = undefined;
+  // what else the theme writes, for the code row, the toolbar and the panels
+  @Trace shell: SceneShellLook | undefined = undefined;
+  // a picker's categories
+  @Trace tabs: ScenePickerLook | undefined = undefined;
+  private scenes: string | undefined = undefined;
   // 候选字号 and 候选词注音
   @Trace text: BarText = { textSp: CANDIDATE_TEXT, reading: 'Off' };
   @Trace readings: ReadingRoom = new ReadingRoom(CANDIDATE_TEXT, 'Off', 0, 1);
@@ -72,6 +99,27 @@ export class CandidateState {
   private told(): void {
     this.face = this.faces.face();
     this.expand = this.faces.expand();
+  }
+
+  /** The theme's looks in the window as it is, whose scenes are returned. */
+  scened(theme: SceneTheme, landscape: boolean): string[] {
+    const scenes = this.scenesNow(landscape);
+    this.scenes = scenes.join();
+    this.shell = theme.shellLook(scenes) ?? undefined;
+    this.tabs = theme.pickerLook(false, scenes) ?? undefined;
+    this.themed((block: boolean) => theme.barLook(scenes, block) ?? undefined);
+    return scenes;
+  }
+
+  /** Turned, made 紧凑 or its 按键边框 set since: the theme's @landscape, @compact and @flat come or go. */
+  scenesMoved(landscape: boolean): boolean {
+    return this.scenesNow(landscape).join() !== this.scenes;
+  }
+
+  private scenesNow(landscape: boolean): string[] {
+    const s = Typing.keySettings().size;
+    return windowScenes(landscape, PANEL_ROOM.compact,
+      keyStyle(s.keyBorder, s.keyHSpacing, s.keyVSpacing, s.keyRadius) ?? undefined);
   }
 
   /** The theme's look, with the first candidate blocked or not. */
@@ -168,6 +216,7 @@ export class CandidateState {
       });
       this.slots.slice(row.cells.length).forEach((s: Slot) => s.word = undefined);
       this.faces.laidOut(row.more);
+      NOW.candidates('bar', shown.live.filter((w: LiveWord) => w.index < row.cells.length), Typing.candidateNow, width);
     }
     this.told();
   }
@@ -179,6 +228,8 @@ export const CANDIDATES: CandidateState = new CandidateState();
 export struct BarIcon {
   @Param @Require icon: IconData | undefined;
   @Param color: string = '';
+  // asked of every place: one left out would silently take no theme's size
+  @Param @Require side: number;
 
   build() {
     if (this.icon !== undefined) {
@@ -188,10 +239,60 @@ export struct BarIcon {
       }
       // a path's numbers are px
       .viewPort({ x: 0, y: 0, width: `${this.icon.vw}px`, height: `${this.icon.vh}px` })
-      .width(ICON)
-      .height(ICON)
+      .width(this.side)
+      .height(this.side)
     }
   }
+}
+
+/** [vp] as a theme writes a part's corners; none written: [own]. */
+export function cornersOf(vp: number[] | undefined, own: number): BorderRadiuses {
+  const at = vp ?? [own, own, own, own];
+  return { topLeft: at[0], topRight: at[1], bottomRight: at[2], bottomLeft: at[3] };
+}
+
+/** Behind a button, where the theme gives it a ground or a press: over its cell with corners, else a circle in it. */
+@ComponentV2
+export struct ToolGround {
+  @Param on: boolean = false;
+  @Param down: boolean = false;
+  @Param wide: number = 0;
+  @Local bar: CandidateState = CANDIDATES;
+  @Local room: PanelRoom = PANEL_ROOM;
+
+  private fill(): number {
+    const fill = (this.on ? this.bar.shell?.toolOnFill : this.bar.shell?.toolFill) ?? 0;
+    return this.down ? pressedOver(this.bar.shell?.toolPressed, fill) : fill;
+  }
+
+  // the toolbar over the empty code row too is taller than its buttons are drawn
+  private high(): number {
+    return this.room.bar / this.room.density;
+  }
+
+  build() {
+    if (this.fill() !== 0) {
+      Row()
+        .width(this.bar.shell?.toolRadius === undefined ? Math.min(this.wide, this.high()) : this.wide)
+        .height(this.bar.shell?.toolRadius === undefined ? Math.min(this.wide, this.high()) : this.high())
+        .borderRadius(cornersOf(this.bar.shell?.toolRadius, this.wide))
+        .backgroundColor(css(this.fill()))
+        .hitTestBehavior(HitTestMode.None)
+    }
+  }
+}
+
+/** A pressed part's colour: [overlay], where the theme writes one, over its [fill]. */
+export function pressedOver(overlay: number | undefined, fill: number): number {
+  const top = overlay ?? 0;
+  const a = ((top >>> 24) & 0xFF) / 255;
+  const under = ((fill >>> 24) & 0xFF) / 255 * (1 - a);
+  const all = a + under;
+  if (all === 0) {
+    return 0;
+  }
+  const mixed = [16, 8, 0].map((s: number) => Math.round((((top >>> s) & 0xFF) * a + ((fill >>> s) & 0xFF) * under) / all) * 2 ** s);
+  return Math.round(all * 255) * 2 ** 24 + mixed[0] + mixed[1] + mixed[2];
 }
 
 /** A candidate as the theme draws it, in the bar or the expanded page. */
@@ -207,6 +308,8 @@ export struct CandidateCell {
   @Param picks: () => boolean = () => true;
   @Local down: boolean = false;
   @Local s: CandidateState = CANDIDATES;
+  @Local shown: Shown = Typing.shown;
+  @Local now: NowShown = NOW;
   // the word the finger came down on: another may be drawn here as it lifts
   private touched: ShownWord | undefined = undefined;
 
@@ -216,15 +319,23 @@ export struct CandidateCell {
     return word;
   }
 
+  private said(): string {
+    return this.now.word(this.word.index, this.word.text);
+  }
+
+  // cut where the listed text was
+  private drawn(): string {
+    const now = this.said();
+    return now === this.word.text ? this.word.drawn : this.word.cell.cut < 0 ? now : `${now.substring(0, this.word.cell.cut)}…`;
+  }
+
   build() {
     Stack() {
       Column()
         .width('100%')
         .height('100%')
         .backgroundColor(css(this.down ? this.look.pressed : this.look.fill ?? 0))
-        .borderRadius({
-          topLeft: this.look.radius[0], topRight: this.look.radius[1], bottomRight: this.look.radius[2], bottomLeft: this.look.radius[3]
-        })
+        .borderRadius(cornersOf(this.look.radius, 0))
         .margin({ top: this.look.inset[0], right: this.look.inset[1], bottom: this.look.inset[2], left: this.look.inset[3] })
       Row() {
         if (this.word.label.length > 0) {
@@ -273,7 +384,7 @@ export struct CandidateCell {
         Typing.pick(word.index, word.text);
       }
     })
-    .gesture(LongPressGesture().onAction(() => {
+    .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
       const word = this.taken();
       if (this.picks()) {
         this.held(word.index, word.text);
@@ -284,10 +395,10 @@ export struct CandidateCell {
   // told which alone: a builder's own values are not drawn anew when they change
   @Builder
   part(which: string) {
-    Text(which === 'cand' ? this.word.drawn : which === 'hint' ? this.word.hint : which === 'more' ? '…' : this.word.label)
+    Text(which === 'cand' ? this.drawn() : which === 'hint' ? this.word.hint : which === 'more' ? '…' : this.word.label)
       .id(`${which}-${this.word.index}`)
-      .accessibilityText(which === 'cand' ? this.word.text : '')
-      .fontSize(`${this.s.text.textSp * this.word.cell.scale}vp`)
+      .accessibilityText(which === 'cand' ? this.said() : '')
+      .fontSize(`${this.s.text.textSp * this.word.cell.scale * (which === 'cand' ? this.now.fit(this.word.index) : 1)}vp`)
       .fontColor(css(which === 'cand' || which === 'more' ? this.look.color : which === 'hint' ? this.look.commentColor : this.look.labelColor))
       .fontFamily(this.family)
       .fontWeight(this.look.weight)
@@ -308,6 +419,15 @@ export struct CandidateBar {
   @Param held: (index: number, text: string) => void = () => {};
   @Local s: CandidateState = CANDIDATES;
   @Local shown: Shown = Typing.shown;
+  // the button under a finger
+  @Local down: string = '';
+
+  private touched(id: string, e: TouchEvent): void {
+    pressFeel(e);
+    if (e.type !== TouchType.Move) {
+      this.down = e.type === TouchType.Down ? id : '';
+    }
+  }
 
   // Android's swipe on it: the bar's height down, and not taken back
   private swipe(): number {
@@ -347,14 +467,15 @@ export struct CandidateBar {
         }, (slot: Slot) => `${slot.index}`)
         if (this.shown.predicting && this.shown.candidates.length > 0) {
           Stack() {
-            BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0) })
+            ToolGround({ on: false, down: this.down === 'drop-predictions', wide: this.s.row.button / PANEL_ROOM.density })
+            BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0), side: this.side('predictions-close') })
           }
           .width(`${this.s.row.button}px`)
           .height('100%')
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('清除联想')
-          .onTouch(pressFeel)
+          .onTouch((e: TouchEvent) => this.touched('drop-predictions', e))
           .onClick(() => Typing.dropPredictions())
           .id('drop-predictions')
         }
@@ -362,7 +483,7 @@ export struct CandidateBar {
           // a function key's block, as 分词 and ⌫ (Android's ToolButton chip): a bare 形 at the words' end read as a word
           Stack() {
             Text('形')
-              .fontSize(AUX_GLYPH)
+              .fontSize(this.side('', AUX_GLYPH))
               .fontColor(this.shown.auxCodeOn ? this.accentText : this.alt[1])
               .textAlign(TextAlign.Center)
               .width(AUX_CHIP[0])
@@ -381,22 +502,30 @@ export struct CandidateBar {
         }
         if (writes(this.shown)) {
           Stack() {
-            BarIcon({ icon: this.icons.get('handwriting'), color: this.accent })
+            ToolGround({ on: this.shown.handwritable, down: this.down === 'handwriting-on', wide: this.s.row.button / PANEL_ROOM.density })
+            BarIcon({
+              icon: this.icons.get('handwriting'), side: this.side('handwriting'),
+              color: !this.shown.handwritable ? css(this.s.look?.icon ?? 0) : this.s.shell === undefined ? this.accent : css(this.s.shell.toolOnIcon)
+            })
           }
+          // still in its place, as on the bar
+          .opacity(this.shown.handwritable ? 1 : UNAVAILABLE)
           .width(`${this.s.row.button}px`)
           .height('100%')
           .position({ x: `${this.s.wide - 2 * this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
-          .accessibilityText('手写，已开')
-          .onTouch(pressFeel)
+          .accessibilityText(this.shown.handwritable ? '手写，已开' : '手写，这里用不了')
+          .onTouch((e: TouchEvent) => this.touched('handwriting-on', e))
           .onClick(() => Typing.flipHandwriting())
           .id('handwriting-on')
         }
         if (this.s.expand !== 'hidden') {
           Stack() {
+            ToolGround({ on: false, down: this.down === 'expand', wide: this.s.row.button / PANEL_ROOM.density })
             BarIcon({
               icon: this.icons.get(this.s.expand === 'closes' ? 'candidates-collapse' : 'candidates-expand'),
-              color: css(this.s.look?.icon ?? 0)
+              color: css(this.s.look?.icon ?? 0),
+              side: this.side(this.s.expand === 'closes' ? 'candidates-collapse' : 'candidates-expand')
             })
           }
           .width(`${this.s.row.button}px`)
@@ -404,15 +533,15 @@ export struct CandidateBar {
           .position({ x: `${this.s.wide - this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.s.expand === 'closes' ? '隐藏候选词列表' : '展开候选词列表')
-          .onTouch(pressFeel)
+          .onTouch((e: TouchEvent) => this.touched('expand', e))
           .onClick(() => this.toggle())
           .gesture(GestureGroup(GestureMode.Exclusive,
             PanGesture({ direction: PanDirection.Down, distance: this.swipe() }).onActionEnd((e: GestureEvent) => {
-              if (e.offsetY >= this.swipe() && e.offsetY > Math.abs(e.offsetX)) {
+              if (hidesKeyboard(e.offsetX, e.offsetY, this.swipe())) {
                 Typing.hideKeyboard();
               }
             }),
-            LongPressGesture().onAction(() => {
+            LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
               KeyFeedback.buzz(true);
               Typing.hideKeyboard();
             })))
@@ -422,6 +551,10 @@ export struct CandidateBar {
       .width('100%')
       .height('100%')
     }
+  }
+
+  private side(name: string, dp: number = BAR_ICON): number {
+    return barIconVp(this.s.look, name, this.s.row?.button ?? 0, dp);
   }
 
   private look(i: number): BarWordLook {

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The user's input-method settings (`EngineSettings.kt`) and 双拼's stored scheme read anew (`SchemeMigration`).
+//! The user's input-method settings (`EngineSettings.kt`).
 
-use crate::pinyin::{Fuzzy, NineKeyLetters, ShuangpinScheme};
+use crate::pinyin::own_schemes::OwnSchemes;
+use crate::pinyin::scheme_file::is_id;
+use crate::pinyin::{Corrections, Fuzzy, NineKeyLetters, ShuangpinScheme};
+use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::stroke::StrokeMode;
 use crate::stroke::aux_code::AuxScheme;
@@ -57,19 +60,28 @@ pub struct TableSettings {
     pub key_labels: Option<String>,
     /// 顶字 (`TableOptions::top_on_next`).
     pub top_on_next: Option<bool>,
+    /// 整句连打 (`TableOptions::in_sentences`), 五笔's and 五笔拼音's, each its own: off unless told.
+    pub sentence: Option<bool>,
 }
 
 /// `EngineSettings`: keys are libime pinyin's, so old settings carried over.
 #[derive(Clone, Debug)]
 pub struct EngineSettings {
     pub shuangpin: String,
+    /// [shuangpin](Self::shuangpin)'s where it is a user's id, by [read_scheme](Self::read_scheme).
+    pub own_scheme: Option<&'static ShuangpinScheme>,
     /// 双拼's code shows the keys pressed, not the pinyin they read.
     pub shuangpin_keys_shown: bool,
     /// 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off.
     pub shuangpin_unpaired_slips: bool,
     pub fuzzy: Vec<Fuzzy>,
+    /// 模糊音和精确的一起排: what a [fuzzy](Self::fuzzy) pair reads ranks with the exact ([FUZZY_EVEN](crate::lattice::FUZZY_EVEN)).
+    pub fuzzy_even: bool,
     /// Neighbour slips and common misspellings read as meant.
     pub typos: bool,
+    /// A key pressed twice, one left out, two neighbouring ones swapped read as meant, on every pinyin and zhuyin
+    /// keyboard.
+    pub corrections: Corrections,
     pub prediction: bool,
     /// 空格上屏联想词.
     pub space_picks_prediction: bool,
@@ -87,7 +99,7 @@ pub struct EngineSettings {
     pub tables: BTreeMap<String, TableSettings>,
     /// Set by the keyboard, not the addon's config.
     pub nine_keys: NineKeyLetters,
-    /// A layout's own letter groups replacing the 14/18 keys, typed by `PINYIN_KEYS_OWN`.
+    /// A layout's own letter groups replacing the 14/18 keys, typed by `PINYIN_KEYS_OWN` and `SHUANGPIN_KEYS_OWN`.
     pub own_keys: Option<Vec<String>>,
     pub english_suggest: bool,
     /// 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it.
@@ -113,6 +125,10 @@ pub struct EngineSettings {
     pub aux_code: AuxScheme,
     /// The way of its letters.
     pub aux_mode: StrokeMode,
+    /// 候选栏显示「形」, and `` ` `` with it.
+    pub aux_button: bool,
+    /// 辅助码直接接着打.
+    pub aux_direct: bool,
     /// Typed with till the platform read the user's: no word of what 0.7.3's 调频 was. In no equality, changing nothing
     /// typed.
     pub stand_in: bool,
@@ -122,10 +138,13 @@ impl Default for EngineSettings {
     fn default() -> Self {
         EngineSettings {
             shuangpin: ZIRANMA.to_string(),
+            own_scheme: None,
             shuangpin_keys_shown: false,
             shuangpin_unpaired_slips: false,
             fuzzy: Vec::new(),
+            fuzzy_even: false,
             typos: true,
+            corrections: Corrections::default(),
             prediction: true,
             space_picks_prediction: false,
             emoji: true,
@@ -151,6 +170,8 @@ impl Default for EngineSettings {
             wubi98: false,
             aux_code: AuxScheme::Off,
             aux_mode: StrokeMode::Head,
+            aux_button: true,
+            aux_direct: false,
             stand_in: false,
         }
     }
@@ -165,48 +186,112 @@ impl PartialEq for EngineSettings {
             v.dedup();
             v
         };
-        self.shuangpin == o.shuangpin
-            && self.shuangpin_keys_shown == o.shuangpin_keys_shown
-            && self.shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
-            && set(&self.fuzzy) == set(&o.fuzzy)
-            && self.typos == o.typos
-            && self.prediction == o.prediction
-            && self.space_picks_prediction == o.space_picks_prediction
-            && self.emoji == o.emoji
-            && self.symbols == o.symbols
-            && self.chaizi == o.chaizi
-            && self.built_in_phrases == o.built_in_phrases
-            && self.page_size == o.page_size
-            && self.model_level == o.model_level
-            && self.latin_words == o.latin_words
-            && self.abbreviations == o.abbreviations
-            && self.tables == o.tables
-            && self.nine_keys == o.nine_keys
-            && self.own_keys == o.own_keys
-            && self.english_suggest == o.english_suggest
-            && self.english_auto_space == o.english_auto_space
-            && self.english_sentence_caps == o.english_sentence_caps
-            && self.english_desk == o.english_desk
-            && self.english_desk_autocorrect == o.english_desk_autocorrect
-            && self.candidate_reading == o.candidate_reading
-            && self.stroke_singles == o.stroke_singles
-            && self.stroke_mode == o.stroke_mode
-            && self.tone_mode == o.tone_mode
-            && self.wubi98 == o.wubi98
-            && self.aux_code == o.aux_code
-            && self.aux_mode == o.aux_mode
+        // every field named, so a new one does not compile until it is compared or left out here
+        let EngineSettings {
+            shuangpin,
+            own_scheme,
+            shuangpin_keys_shown,
+            shuangpin_unpaired_slips,
+            fuzzy,
+            fuzzy_even,
+            typos,
+            corrections,
+            prediction,
+            space_picks_prediction,
+            emoji,
+            symbols,
+            chaizi,
+            built_in_phrases,
+            page_size,
+            model_level,
+            latin_words,
+            abbreviations,
+            tables,
+            nine_keys,
+            own_keys,
+            english_suggest,
+            english_auto_space,
+            english_sentence_caps,
+            english_desk,
+            english_desk_autocorrect,
+            candidate_reading,
+            stroke_singles,
+            stroke_mode,
+            tone_mode,
+            wubi98,
+            aux_code,
+            aux_mode,
+            aux_button,
+            aux_direct,
+            stand_in: _,
+        } = self;
+        let own = |s: Option<_>| s.map(std::ptr::from_ref);
+        *shuangpin == o.shuangpin
+            && own(*own_scheme) == own(o.own_scheme)
+            && set(fuzzy) == set(&o.fuzzy)
+            && *shuangpin_keys_shown == o.shuangpin_keys_shown
+            && *shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
+            && *fuzzy_even == o.fuzzy_even
+            && *typos == o.typos
+            && *corrections == o.corrections
+            && *prediction == o.prediction
+            && *space_picks_prediction == o.space_picks_prediction
+            && *emoji == o.emoji
+            && *symbols == o.symbols
+            && *chaizi == o.chaizi
+            && *built_in_phrases == o.built_in_phrases
+            && *page_size == o.page_size
+            && *model_level == o.model_level
+            && *latin_words == o.latin_words
+            && *abbreviations == o.abbreviations
+            && *tables == o.tables
+            && *nine_keys == o.nine_keys
+            && *own_keys == o.own_keys
+            && *english_suggest == o.english_suggest
+            && *english_auto_space == o.english_auto_space
+            && *english_sentence_caps == o.english_sentence_caps
+            && *english_desk == o.english_desk
+            && *english_desk_autocorrect == o.english_desk_autocorrect
+            && *candidate_reading == o.candidate_reading
+            && *stroke_singles == o.stroke_singles
+            && *stroke_mode == o.stroke_mode
+            && *tone_mode == o.tone_mode
+            && *wubi98 == o.wubi98
+            && *aux_code == o.aux_code
+            && *aux_mode == o.aux_mode
+            && *aux_button == o.aux_button
+            && *aux_direct == o.aux_direct
     }
 }
 
 impl EngineSettings {
-    /// `scheme`: by libime's name, 自然码 for any other.
+    /// The user's scheme read from their directory where one is chosen; 小鹤 in its place, which is what is then typed
+    /// and learned, where it does not read.
+    pub fn read_scheme(&mut self, files: Option<&dyn UserFiles>) {
+        self.own_scheme = None;
+        if SCHEMES.iter().any(|(n, _)| *n == self.shuangpin) || !is_id(&self.shuangpin) {
+            return;
+        }
+        self.own_scheme = files.and_then(|f| OwnSchemes::new(f).load(&self.shuangpin));
+        if self.own_scheme.is_none() {
+            self.shuangpin = XIAOHE.to_string();
+        }
+    }
+
+    /// `scheme`: by libime's name or a user's id, 自然码 for any other.
     pub fn scheme(&self) -> &'static ShuangpinScheme {
+        if let Some(own) = self.own_scheme {
+            return own;
+        }
         let name = SCHEMES.iter().find(|(n, _)| *n == self.shuangpin).map_or("ZIRANMA", |(_, s)| *s);
         ShuangpinScheme::named(name).expect("a built-in scheme")
     }
 
-    /// The scheme's own name (`scheme.name`), as the segmenters' tags and the record's kinds know it.
-    pub fn scheme_name(&self) -> &'static str {
+    /// The scheme's own name (`scheme.name`), as [ShuangpinScheme::named] knows it; a user's id.
+    pub fn scheme_name(&self) -> &str {
+        if self.own_scheme.is_some() {
+            return &self.shuangpin;
+        }
         SCHEMES.iter().find(|(n, _)| *n == self.shuangpin).map_or("ZIRANMA", |(_, s)| *s)
     }
 
@@ -222,8 +307,10 @@ impl EngineSettings {
         super::im::table_of(im, self.wubi98)
     }
 
-    /// `tableMethodOf`: listed table [im]'s [table_of] and its method; None for an input method that is no table.
+    /// `tableMethodOf`: listed table [im]'s [table_of] and its method, whichever keyboard's session it names; None for an
+    /// input method that is no table.
     pub fn table_method_of(&self, im: &str) -> Option<(&'static str, &'static super::shelf::TableMethod)> {
+        let im = super::im::table_board(im).map_or(im, |(table, _)| table);
         if !super::im::is_table(im) {
             return None;
         }
@@ -253,25 +340,4 @@ pub fn own_of(groups: &[&str]) -> Option<NineKeyLetters> {
     }
     let k = NineKeyLetters::custom(groups);
     (k != *NineKeyLetters::g14() && k != *NineKeyLetters::g18()).then_some(k)
-}
-
-/// `SchemeMigration.RETIRED`: offered by 0.4, dropped in 0.5, by libime's names.
-pub const RETIRED: [&str; 5] = ["Ziguang", "ABC", "Zhongwenzhixing", "PinyinJiajia", "GB Standard"];
-
-/// `SchemeMigration.Outcome`: [retired], the dropped scheme it replaces, for the user to be told.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Outcome {
-    pub name: String,
-    pub retired: Option<String>,
-}
-
-/// `SchemeMigration.settle`: [stored] None for none in the config; None for nothing to change.
-pub fn settle_scheme(stored: Option<&str>, upgrade: bool) -> Option<Outcome> {
-    match stored {
-        Some(s) if RETIRED.contains(&s) => Some(Outcome { name: XIAOHE.to_string(), retired: Some(s.to_string()) }),
-        _ if upgrade && !SCHEMES.iter().any(|(n, _)| Some(*n) == stored) => {
-            Some(Outcome { name: ZIRANMA.to_string(), retired: None })
-        }
-        _ => None,
-    }
 }

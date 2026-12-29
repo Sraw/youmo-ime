@@ -15,6 +15,12 @@ class RustAuxCodeTest {
     val temp = TemporaryFolder()
 
     @Test
+    fun aPackLacksTheSchemesWhoseTableIsNotAmongItsFiles() {
+        assertEquals(listOf("Moran", "Moqi", "Hexing", "Huma", "Wubi86", "Wubi98"), RustAuxCode.lacking(listOf("engine/pinyin.data")))
+        assertEquals(listOf("Moran", "Hexing", "Huma", "Wubi86", "Wubi98"), RustAuxCode.lacking(listOf("engine/table/auxcode-moqi.data")))
+    }
+
+    @Test
     fun anImportIsCountedAndAFailedOneKeepsTheLast() {
         val dir = temp.newFolder("engine")
         assertEquals(RustAuxCode.Kept(0, false), RustAuxCode.imported(dir))

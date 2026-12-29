@@ -1322,8 +1322,8 @@ c	tdr'e	teqee
 c	teqee
 ?props
 Q	1	1	1	1
-?handback
-Q		teqee	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context		x	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >ninekey	6	0	-
@@ -2168,8 +2168,8 @@ c	uoqnaemn
 c	uoqnaemn
 ?props
 Q	1	1	1	1
-?handback
-Q		uoqnaemn	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >ninekey	3	0	-
 =		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	d	e	E	Etmsus	ezbtesb
@@ -4973,8 +4973,8 @@ c	nssapyg
 c	nssapyg
 ?props
 Q	1	1	1	1
-?handback
-Q		nssapyg	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	mail me@ex	c	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >ninekey	3	0	-0.09200495,-0.23475222,88.0,56.0|2,-1.0,0.0,1.0,1.0|6,0.0,1.0,1.0,1.0

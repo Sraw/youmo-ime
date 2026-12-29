@@ -3,11 +3,10 @@
 
 //! The Chinese words of the drawn keys for a platform without Android's resources: what [crate::a11y_tree]'s `string` answers.
 
-use crate::key_slots::NAMES;
 use crate::swipe_slots::{SwipeSlot, Way};
 
 /// By the name a layout gives (`a11y_…`), with the app's string of the same words (values-zh-rCN).
-const WORDS: [(&str, &str, &str); 33] = [
+const WORDS: [(&str, &str, &str); 34] = [
     ("a11y_key_shift", "a11y_key_shift", "大小写"),
     ("a11y_key_backspace", "a11y_key_backspace", "退格"),
     ("a11y_candidates_prev_page", "a11y_candidates_prev_page", "上一页候选词"),
@@ -40,6 +39,7 @@ const WORDS: [(&str, &str, &str); 33] = [
     ("a11y_filter_tone_2", "a11y_filter_tone_2", "二声"),
     ("a11y_filter_tone_3", "a11y_filter_tone_3", "三声"),
     ("a11y_filter_tone_4", "a11y_filter_tone_4", "四声"),
+    ("a11y_key_tone_5", "a11y_key_tone_5", "轻声"),
     ("a11y_filter_clear", "a11y_filter_clear", "清空声调和笔画"),
 ];
 
@@ -79,9 +79,8 @@ pub fn swipe_action(way: Way, slot: &SwipeSlot) -> String {
     let what = match slot {
         SwipeSlot::Text { label: Some(label), .. } | SwipeSlot::Command { label: Some(label), .. } => label.clone(),
         SwipeSlot::Text { text, .. } => text.clone(),
-        SwipeSlot::Command { command, .. } => {
-            NAMES.iter().find(|(c, _)| c == command).map_or_else(|| command.key().into(), |(_, name)| (*name).into())
-        }
+        SwipeSlot::Command { command, .. } => command.mark().into(),
+        SwipeSlot::Press(c) => format!("按键 {c}"),
         SwipeSlot::First | SwipeSlot::Empty => String::new(),
     };
     format!("{way}：{what}")
@@ -100,6 +99,7 @@ mod tests {
         assert_eq!(swipe_action(Way::Up, &text), "上滑：几点");
         let plain = SwipeSlot::Text { text: "你好".into(), variables: false, label: None };
         assert_eq!(swipe_action(Way::Left, &plain), "左滑：你好");
+        assert_eq!(swipe_action(Way::Up, &SwipeSlot::Press('z')), "上滑：按键 z");
     }
 
     #[test]

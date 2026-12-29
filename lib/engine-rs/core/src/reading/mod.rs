@@ -9,6 +9,7 @@
 mod candidate_readings;
 mod cards;
 mod char_readings;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod tone_mark;
 pub(crate) use tone_mark::decompose;
@@ -23,9 +24,6 @@ use crate::pinyin::syllables;
 
 /// `ReadingTable.MAINLAND`.
 pub const MAINLAND: &str = "mainland";
-
-/// `Zhuyin.symbols`: every symbol a syllable may use, initials first.
-pub const ZHUYIN_SYMBOLS: &str = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ";
 
 /// Which tone each character of a word has read a given way: shown in candidates, checked against typed tones
 /// (`ReadingTable.kt`). Only [`MAINLAND`] exists.

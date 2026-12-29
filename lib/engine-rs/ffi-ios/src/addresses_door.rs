@@ -153,11 +153,6 @@ pub fn forget_addresses(dir: String, address: Option<String>) -> Result<(), Typi
 }
 
 #[uniffi::export]
-pub fn address_data(dir: String) -> Result<AddressData, TypingError> {
-    told(addresses::data(&kept(&dir))).map(|(counts, addresses)| AddressData { counts, addresses })
-}
-
-#[uniffi::export]
 pub fn put_address_data(dir: String, data: AddressData, merge: bool) -> Result<(), TypingError> {
     told(addresses::put(&kept(&dir), &data.counts, &data.addresses, merge)).map(|_| ())
 }
@@ -180,7 +175,7 @@ mod tests {
         std::fs::create_dir_all(data.join("engine")).unwrap();
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
         std::fs::copy(fixture, data.join("engine/pinyin.data")).unwrap();
-        let open = |user: &str| crate::Keyboard::on_store(at("data"), at(user), 0, 0, false).unwrap();
+        let open = |user: &str| crate::Keyboard::on_store(at("data"), at(user), 0, 0, false, None).unwrap();
         let names = |book: &str| -> Vec<String> {
             addresses_remembered(at(book)).unwrap().into_iter().map(|a| a.address).collect()
         };

@@ -15,7 +15,7 @@ use std::rc::Rc;
 use youmo_scene::built_in::{LAYOUTS, THEMES};
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::check::{self, Sources};
-use youmo_scene::layout::{key_data, pack_layouts, reader as layouts};
+use youmo_scene::layout::{key_data, pack_layouts, reader as layouts, user};
 use youmo_scene::parsed::{Parsed, safely};
 use youmo_scene::pet;
 use youmo_scene::theme::blank_keys::Board;
@@ -119,21 +119,16 @@ fn text(file: &Path) -> Result<String, Fault> {
 
 pub struct Checks<'a> {
     app_version: &'a str,
-    sources: OnceCell<Sources>,
     boards: OnceCell<Vec<Board>>,
 }
 
 impl<'a> Checks<'a> {
     pub fn new(app_version: &'a str) -> Self {
-        Checks { app_version, sources: OnceCell::new(), boards: OnceCell::new() }
+        Checks { app_version, boards: OnceCell::new() }
     }
 
-    pub fn sources(&self) -> &Sources {
-        self.sources.get_or_init(|| {
-            let all = LAYOUTS.iter().map(|(n, t)| (n.to_string(), t.to_string()));
-            let (fragments, layouts) = all.partition(|(n, _)| pack_layouts::FRAGMENTS.contains(&n.as_str()));
-            Sources::new(layouts, fragments)
-        })
+    pub fn sources(&self) -> &'static Sources {
+        user::sources()
     }
 
     pub fn boards(&self) -> &[Board] {
@@ -149,7 +144,10 @@ impl<'a> Checks<'a> {
     /// The layout `id` in `file`.
     pub fn layout(&self, id: &str, file: &Path) -> Result<(), Fault> {
         let text = text(file)?;
-        let layout = layouts::layout(&text).or_null().ok_or(BAD)?;
+        let Some(layout) = layouts::layout(&text).or_null() else {
+            let later = layouts::later_build(&text, self.app_version).is_some();
+            return Err(if later { Fault::Skip(SkipReason::NewerItem) } else { BAD });
+        };
         holds(layout.id == id && id.len() <= check::MAX_ID && check::FAMILIES.contains(&layout.family.as_str()))?;
         let report = safely("the layout could not be checked", 0, || {
             Parsed::ok(check::check(&text, self.sources(), self.app_version, None, false))
@@ -321,7 +319,7 @@ fn plain(f: &str) -> bool {
 }
 
 /// Themes' names before 0.6.0, still the built-ins' in the app's settings (`BuiltinThemeFiles.LEGACY`).
-const OLD_BUILT_IN: [&str; 11] = [
+pub const OLD_BUILT_IN: [&str; 11] = [
     "MaterialLight",
     "MaterialDark",
     "PixelLight",

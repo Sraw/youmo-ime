@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the keys of the letter keyboards past the full one send (the app's `GroupedKeyboard`, `T9Keyboard`,
-//! `ZhuyinKeyboard`): the 14 and 18 keys, the nine keys of pinyin, 双拼 and English, and the two zhuyin ones. A code goes
-//! to the input method's engine session, which the code itself names.
+//! What the keys of the letter keyboards past the full one send: the 14 and 18 keys, the nine keys of pinyin, 双拼 and
+//! English, and the two zhuyin ones. A code goes to the input method's engine session, which the code itself names.
 
 use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, ZhuyinKeys};
-use youmo_engine::runtime::{im, keyboard as codes};
-use youmo_scene::kt::{OMap, oget};
+use youmo_engine::runtime::im::{self, TableBoard};
+use youmo_engine::runtime::keyboard as codes;
+use youmo_scene::keys::nine_one;
+use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 
 use crate::im_keyboards::Layout;
+use crate::letter_keys::table_separates;
 use crate::multi_tap::MultiTap;
-use crate::scene_groups::{self, Group, Taken};
+use crate::scene_groups::{self, Group, Taken, Typist};
 
 /// English's 连按 where the setting is off (ms).
 pub const ENGLISH_TAP_MS: i64 = 600;
-const ONE: &str = ",.?!";
+/// What follows a stacked key's character in [LetterBoard::typing_mark].
+const STACKED: char = '|';
+// 拼 as a layout writes it: whichever keyboard typed last
+const LOOK_UP: &str = "code:U+F0104";
 const TONES: &str = "ˉˊˇˋ˙";
 
 /// A key as drawn.
@@ -38,6 +43,8 @@ pub struct Now<'a> {
     pub composing: bool,
     /// Each punctuation key's mark as typed now.
     pub marks: &'a [(String, String)],
+    /// 1's as the env's marks have them (`MarkSettings::nine_one`), typed where the key was drawn with them.
+    pub nine_one: &'a [String],
     /// Shift, English's.
     pub upper: bool,
     /// English guesses the word from the digits ([spells_words](crate::im_keyboards::spells_words)).
@@ -64,7 +71,8 @@ impl Sent {
 
 fn chaizi_code(kind: Layout, own: bool) -> Option<i32> {
     let session = match kind {
-        Layout::Pinyin14 | Layout::Pinyin18 | Layout::Shuangpin14 | Layout::Shuangpin18 if own => im::PINYIN_KEYS_OWN,
+        Layout::Pinyin14 | Layout::Pinyin18 if own => im::PINYIN_KEYS_OWN,
+        Layout::Shuangpin14 | Layout::Shuangpin18 if own => im::SHUANGPIN_KEYS_OWN,
         Layout::Pinyin14 => im::PINYIN_KEYS,
         Layout::Pinyin18 => im::PINYIN_KEYS18,
         Layout::Shuangpin18 => im::SHUANGPIN_KEYS18,
@@ -99,6 +107,17 @@ pub fn chaizi_pick(im_name: &str, kind: &str, on: bool) -> Option<&'static str> 
     Some(if key == 'u' as i32 { "u" } else { "U" })
 }
 
+/// What the nine keys' 1 types, as it is drawn (`label`): `nine_one`, or ，。？！ as `marks` map them (no column of them
+/// beside it, a theme's picture or a layout's own label).
+pub fn ones_marks(label: &str, nine_one: &[String], marks: &[(String, String)]) -> Vec<String> {
+    // 分词: typed before the frame that takes it off the key
+    if !nine_one.is_empty() && (label == nine_one.concat() || ["分词", "万能"].iter().any(|t| label.starts_with(t)))
+    {
+        return nine_one.to_vec();
+    }
+    nine_one::MARKS.map(|m| marks.iter().find(|(k, _)| k == m).map_or(m, |(_, v)| v).to_string()).to_vec()
+}
+
 /// One letter keyboard in use.
 pub struct LetterBoard {
     kind: Layout,
@@ -107,11 +126,25 @@ pub struct LetterBoard {
     groups: Vec<Group>,
     letters: NineKeyLetters,
     own: Option<Vec<String>>,
+    // the marks the table typed has in its codes: 二笔's `;`
+    table_keys: String,
     leaning: Vec<String>,
     tap: MultiTap,
     // the run's first letter was a capital
     run_upper: bool,
     started: bool,
+}
+
+/// The characters of [LetterBoard::typing_mark]s written one after another, each with whether its letters are stacked.
+pub fn marked(marks: &str) -> Vec<(char, bool)> {
+    let mut out: Vec<(char, bool)> = Vec::new();
+    for c in marks.chars() {
+        match out.last_mut() {
+            Some((_, stacked)) if c == STACKED => *stacked = true,
+            _ => out.push((c, false)),
+        }
+    }
+    out
 }
 
 impl LetterBoard {
@@ -124,11 +157,16 @@ impl LetterBoard {
         multi_tap_ms: i64,
         drawn: Option<(&KeysLayout, &OMap<String, Fragment>)>,
     ) -> Option<(LetterBoard, bool)> {
+        Self::of(kind, semicolon, multi_tap_ms, drawn.map(|(l, f)| scene_groups::of(l, f)).unwrap_or_default())
+    }
+
+    /// [LetterBoard::new] of the drawn layout's `groups`, none where it was not read.
+    pub fn of(kind: Layout, semicolon: bool, multi_tap_ms: i64, groups: Vec<Group>) -> Option<(LetterBoard, bool)> {
         let built_in = match kind {
-            Layout::Pinyin14 | Layout::Shuangpin14 => NineKeyLetters::g14(),
-            Layout::Pinyin18 | Layout::Shuangpin18 => NineKeyLetters::g18(),
+            Layout::Pinyin14 | Layout::Shuangpin14 | Layout::Table14 => NineKeyLetters::g14(),
+            Layout::Pinyin18 | Layout::Shuangpin18 | Layout::Table18 => NineKeyLetters::g18(),
             Layout::ShuangpinNine => NineKeyLetters::nine_sp(),
-            Layout::PinyinNine | Layout::EnglishNine => NineKeyLetters::standard(),
+            Layout::PinyinNine | Layout::EnglishNine | Layout::TableNine => NineKeyLetters::standard(),
             Layout::ZhuyinNine => ZhuyinKeys::nine(),
             Layout::ZhuyinFull => ZhuyinKeys::dachen(),
             Layout::Text | Layout::Shuangpin17 | Layout::Stroke => return None,
@@ -140,6 +178,7 @@ impl LetterBoard {
             groups: Vec::new(),
             letters: built_in.clone(),
             own: None,
+            table_keys: String::new(),
             leaning: Vec::new(),
             tap: MultiTap::new(tap_ms),
             run_upper: false,
@@ -147,10 +186,11 @@ impl LetterBoard {
         };
         let mut refused = false;
         if board.grouped() {
-            let groups = drawn.map(|(l, f)| scene_groups::of(l, f)).unwrap_or_default();
             let written: Vec<&str> = groups.iter().map(|g| g.written.as_str()).collect();
-            let pinyins = matches!(kind, Layout::Pinyin14 | Layout::Pinyin18);
-            match scene_groups::taken(&groups, built_in, pinyins) {
+            let shuangpins = matches!(kind, Layout::Shuangpin14 | Layout::Shuangpin18);
+            // whether a table has its keys was asked as the layout was chosen (`table_keys`)
+            let typist = if shuangpins { Typist::Shuangpin { semicolon } } else { Typist::Pinyin };
+            match scene_groups::taken(&groups, built_in, typist) {
                 Taken::BuiltIn => board.letters = NineKeyLetters::custom(&written),
                 Taken::Own(letters) => {
                     board.own = Some(written.iter().map(|w| w.to_string()).collect());
@@ -164,15 +204,44 @@ impl LetterBoard {
         Some((board, refused))
     }
 
-    /// The nine keys' letters of `t9_letters` (pinyin's and English's; the others keep their own).
+    /// The nine keys' letters of `t9_letters` (pinyin's, English's and the tables'; the others keep their own).
     pub fn set_nine_letters(&mut self, letters: &NineKeyLetters) {
-        if matches!(self.kind, Layout::PinyinNine | Layout::EnglishNine) {
+        if matches!(self.kind, Layout::PinyinNine | Layout::EnglishNine | Layout::TableNine) {
             self.letters = letters.clone();
         }
     }
 
+    /// The marks the table typed reads (its `TableKeyboard::keys`), sent as its own.
+    pub fn set_table_keys(&mut self, keys: &str) {
+        // 分词 is typed as pinyin's is
+        self.table_keys = if table_separates(keys) { String::new() } else { keys.into() };
+    }
+
     fn grouped(&self) -> bool {
-        matches!(self.kind, Layout::Pinyin14 | Layout::Pinyin18 | Layout::Shuangpin14 | Layout::Shuangpin18)
+        use Layout::{Pinyin14, Pinyin18, Shuangpin14, Shuangpin18, Table14, Table18};
+        matches!(self.kind, Pinyin14 | Pinyin18 | Shuangpin14 | Shuangpin18 | Table14 | Table18)
+    }
+
+    /// A table's: its session of these keys.
+    fn table(&self) -> Option<TableBoard> {
+        match self.kind {
+            Layout::Table14 | Layout::Table18 if self.own.is_some() => Some(TableBoard::Own),
+            Layout::Table18 => Some(TableBoard::Keys18),
+            Layout::Table14 => Some(TableBoard::Keys14),
+            Layout::TableNine => Some(TableBoard::Nine),
+            _ => None,
+        }
+    }
+
+    // what a table's key types past its groups: 拼, and a mark or letter as itself, which alone would be the 26 keys'
+    fn table_mark(&self, send: &str) -> Option<Sent> {
+        let board = self.table()?;
+        if send == LOOK_UP {
+            return Sent::code(codes::table_look_up(board));
+        }
+        let mut chars = send.chars();
+        let c = chars.next().filter(|c| chars.next().is_none() && self.table_keys.contains(*c))?;
+        Sent::code(codes::table_as_itself(board, u8::try_from(c).ok()?))
     }
 
     /// A layout's own groups as written, for the engine to read their codes by.
@@ -194,10 +263,14 @@ impl LetterBoard {
     /// own to act on.
     pub fn press(&mut self, key: Face, at: Option<(f32, f32)>, now: Now) -> Option<Sent> {
         self.started = false;
+        if let Some(sent) = self.table_mark(key.send) {
+            self.tap.reset();
+            return Some(sent);
+        }
         match self.kind {
             _ if self.grouped() => self.group_code(key).and_then(|c| self.tapped(c, at)),
             Layout::ZhuyinNine | Layout::ZhuyinFull => self.zhuyin(key, now.composing),
-            _ => self.nine(key.send, now),
+            _ => self.nine(key, at, now),
         }
     }
 
@@ -205,9 +278,17 @@ impl LetterBoard {
     pub fn picked(&mut self, c: char, now: Now) -> Option<Sent> {
         self.started = false;
         if matches!(self.kind, Layout::ZhuyinNine | Layout::ZhuyinFull) {
-            return self.zhuyin_code(c).and_then(Sent::code);
+            // a letter is no symbol's
+            let past = c.is_ascii_alphanumeric().then(|| Sent::text(c));
+            return self.zhuyin_code(c).and_then(Sent::code).or(past);
         }
         self.tap.reset();
+        if let Some(board) = self.table()
+            && (c.is_ascii_lowercase() || self.table_keys.contains(c))
+        {
+            // into the code while one is typed, the engine's to say
+            return Sent::code(codes::table_as_itself(board, u8::try_from(c).ok()?));
+        }
         if !c.is_ascii_alphanumeric() {
             return None;
         }
@@ -216,8 +297,8 @@ impl LetterBoard {
             let pinned = now.spells && self.started;
             return if pinned { Sent::code(nine_letter(c)) } else { Some(Sent::text(c)) };
         }
-        // the capital alone: the list's u is the letter
-        let chaizi = if c == 'U' { self.chaizi_u() } else { None };
+        // the capital alone: the list's u is the letter; a table has no 拆字
+        let chaizi = if c == 'U' && self.table().is_none() { self.chaizi_u() } else { None };
         // an ASCII letter sent as a key would be the hardware keyboard's
         chaizi.or_else(|| Some(Sent::text(c)))
     }
@@ -235,7 +316,7 @@ impl LetterBoard {
         Some(if upper { c.to_ascii_uppercase() } else { c }.to_string())
     }
 
-    /// What a typing key's taps are filed by for the slips between neighbours (the app's `typingKeys`); None for another
+    /// What a typing key's taps are filed by for the slips between neighbours; None for another
     /// key.
     pub fn typing_char(&self, key: Face) -> Option<char> {
         let c = match self.kind {
@@ -250,6 +331,15 @@ impl LetterBoard {
             }
         };
         char::from_u32(u32::from(c))
+    }
+
+    /// [LetterBoard::typing_char] as the phones keep it with the key drawn: [STACKED] after it where its letters are
+    /// stacked; empty for None.
+    pub fn typing_mark(&self, key: Face) -> String {
+        self.typing_char(key).map_or_else(String::new, |c| {
+            let mark = self.stacked(c).then_some(STACKED);
+            [c].into_iter().chain(mark).collect()
+        })
     }
 
     /// Whether the key `c` ([LetterBoard::typing_char]) is read by where down it a tap fell (its letters stacked).
@@ -275,32 +365,37 @@ impl LetterBoard {
         let code = i32::from(c);
         let own = self.own.is_some();
         let wire = match self.kind {
+            Layout::Shuangpin14 | Layout::Shuangpin18 if own => codes::SHUANGPIN_OWN.0 + code - codes::CUSTOM_BLOCK.0,
             _ if own => code,
             Layout::Pinyin18 => codes::PINYIN_18.0 + code - codes::G18_FIRST,
             Layout::Shuangpin14 => codes::SHUANGPIN_14.0 + code - codes::G14_FIRST,
             _ => code,
         };
-        // 双拼's taps carry no place in their code
-        let placed = matches!(self.kind, Layout::Pinyin14 | Layout::Pinyin18);
+        let pinyins = matches!(self.kind, Layout::Pinyin14 | Layout::Pinyin18);
         let group = String::from_utf16_lossy(self.letters.letters(c));
         // a one-letter key weighs nothing itself, but where it was tapped weighs a key it slipped from
         let leans = self.leaning.contains(&group) || (!self.leaning.is_empty() && !self.letters.weighs(c));
-        let Some((x, y)) = at.filter(|(x, y)| placed && leans && !x.is_nan() && !y.is_nan()) else {
-            return Sent::code(wire);
-        };
-        let step = |v: f32, steps: i32| (v.clamp(0.0, 1.0) * (steps - 1) as f32 + 0.5).floor() as i32;
+        let at = at.filter(|(x, y)| leans && !x.is_nan() && !y.is_nan());
+        if let Some(board) = self.table() {
+            let (x, y) = at.unwrap_or((0.5, 0.5));
+            let along = if !own && self.letters.rows_of(c).len() > 1 { y } else { x };
+            return Sent::code(codes::table_tap(board, c, along, y));
+        }
+        let Some((x, y)) = at else { return Sent::code(wire) };
         if own {
             let (across, down) = (step(x, codes::TAP_STEPS), step(y, codes::TAP_ROWS));
             let n = (code - codes::CUSTOM_BLOCK.0) * codes::TAP_STEPS + across;
-            return Sent::code(codes::PLACES.0 + n * codes::TAP_ROWS + down);
+            let block = if pinyins { codes::PLACES } else { codes::SHUANGPIN_PLACES };
+            return Sent::code(block.0 + n * codes::TAP_ROWS + down);
         }
         let along = step(if self.letters.rows_of(c).len() > 1 { y } else { x }, codes::TAP_STEPS);
-        let (first, block) = if self.kind == Layout::Pinyin18 {
-            (codes::TAPS_18.0, codes::G18_FIRST)
-        } else {
-            (codes::TAPS.0, codes::G14_FIRST)
+        let (first, block) = match self.kind {
+            Layout::Pinyin18 => (codes::TAPS_18, codes::G18_FIRST),
+            Layout::Shuangpin18 => (codes::SHUANGPIN_TAPS_18, codes::G18_FIRST),
+            Layout::Shuangpin14 => (codes::SHUANGPIN_TAPS, codes::G14_FIRST),
+            _ => (codes::TAPS, codes::G14_FIRST),
         };
-        Sent::code(first + (code - block) * codes::TAP_STEPS + along)
+        Sent::code(first.0 + (code - block) * codes::TAP_STEPS + along)
     }
 
     /// The list's U: the session's 拆字 key.
@@ -308,16 +403,30 @@ impl LetterBoard {
         Sent::code(chaizi_code(self.kind, self.own.is_some())?)
     }
 
-    fn nine(&mut self, send: &str, now: Now) -> Option<Sent> {
-        let Some(digit) = digit_of(send) else {
+    fn nine(&mut self, key: Face, at: Option<(f32, f32)>, now: Now) -> Option<Sent> {
+        let Some(digit) = digit_of(key.send) else {
             self.tap.reset();
             return None;
         };
         if digit == '1' && !now.composing {
-            return Some(self.one(now));
+            return Some(self.one(key.label, now));
         }
         match self.kind {
             Layout::EnglishNine => self.english(digit, now),
+            Layout::TableNine => {
+                self.tap.reset();
+                let typed = |x| Sent::code(codes::table_tap(TableBoard::Nine, digit as u16, x, 0.5));
+                match digit {
+                    // any letter; 自然码's '
+                    '1' => Sent::code(codes::table_as_itself(TableBoard::Nine, b'1')),
+                    '2'..='9' if !self.letters.letters(digit as u16).is_empty() => {
+                        typed(at.map(|(x, _)| x).filter(|x| !x.is_nan()).unwrap_or(0.5))
+                    }
+                    // a digit as a key would pick its numbered candidate
+                    _ if now.composing => Some(Sent::text(digit)),
+                    _ => Some(Sent::Key(digit)),
+                }
+            }
             Layout::ShuangpinNine => {
                 self.tap.reset();
                 Some(match digit {
@@ -325,7 +434,13 @@ impl LetterBoard {
                     '1' if self.semicolon => return Sent::code(codes::NINE_SP_FIRST + 8),
                     // 双拼 separates with ', a digit being no key of it
                     '1' => Sent::Key('\''),
-                    '2'..='9' => return Sent::code(i32::from(nine_sp_code(digit))),
+                    '2'..='9' => {
+                        let code = i32::from(nine_sp_code(digit));
+                        let first = codes::SHUANGPIN_TAPS_NINE.0 + (code - codes::NINE_SP_FIRST) * codes::TAP_STEPS;
+                        return Sent::code(
+                            at.filter(|(x, _)| !x.is_nan()).map_or(code, |(x, _)| first + step(x, codes::TAP_STEPS)),
+                        );
+                    }
                     _ => Sent::Key(digit),
                 })
             }
@@ -376,22 +491,26 @@ impl LetterBoard {
     }
 
     // 1's marks, the first until pressed again soon
-    fn one(&mut self, now: Now) -> Sent {
-        let run: Vec<u16> = ONE.encode_utf16().collect();
-        let next = self.tap.press(b'1'.into(), &run, now.time);
-        if next.is_none() {
-            self.tap.marks = now.marks.to_vec();
+    fn one(&mut self, label: &str, now: Now) -> Sent {
+        let going = self.tap.marks.len() as u16;
+        if going < 2 {
+            // nothing to go round to: each press types its own
+            self.tap.reset();
         }
-        let marks = self.tap.marks.clone();
-        self.cycled(next.unwrap_or(run[0]), next.is_some(), |c| {
-            let c = c.to_string();
-            oget(&marks, c.as_str()).cloned().unwrap_or(c)
-        })
+        let next = self.tap.press(b'1'.into(), &(0..going).collect::<Vec<_>>(), now.time);
+        if next.is_none() {
+            self.tap.marks = ones_marks(label, now.nine_one, now.marks);
+        }
+        let mark = self.tap.marks[usize::from(next.unwrap_or(0))].clone();
+        self.replacing(mark, next.is_some())
     }
 
     // what the run's last press committed goes ([MultiTap::typed]), not the letter before mapped anew
     fn cycled(&mut self, c: u16, again: bool, text: impl Fn(char) -> String) -> Sent {
-        let text = text(char::from_u32(u32::from(c)).unwrap_or_default());
+        self.replacing(text(char::from_u32(u32::from(c)).unwrap_or_default()), again)
+    }
+
+    fn replacing(&mut self, text: String, again: bool) -> Sent {
         let last = std::mem::replace(&mut self.tap.typed, text.clone());
         Sent::Commit { text, replacing: if again { last } else { String::new() } }
     }
@@ -444,6 +563,11 @@ impl LetterBoard {
 fn digit_of(send: &str) -> Option<char> {
     let mut chars = send.chars();
     chars.next().filter(|c| c.is_ascii_digit() && chars.next().is_none())
+}
+
+// the nearest of [steps] places
+fn step(v: f32, steps: i32) -> i32 {
+    (v.clamp(0.0, 1.0) * (steps - 1) as f32 + 0.5).floor() as i32
 }
 
 fn nine_sp_code(digit: char) -> u16 {

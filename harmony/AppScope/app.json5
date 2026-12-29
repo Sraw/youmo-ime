@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "io.github.sraw.youmo",
     "vendor": "sraw",
-    "versionCode": 7120,
-    "versionName": "0.8.0",
+    "versionCode": 7130,
+    "versionName": "0.8.1",
     "icon": "$media:app_icon",
     "label": "$string:app_name",
     "configuration": "$profile:configuration"

@@ -9,6 +9,7 @@ use youmo_scene::kt::is_whitespace;
 use youmo_scene::layout::check::{self, Finding, MAX_ID, Report, Sources, base_fragments};
 use youmo_scene::layout::model::{Cell, Key, Layout, Part};
 use youmo_scene::layout::reader;
+use youmo_scene::layout::table_keys;
 use youmo_scene::pat;
 
 use crate::im_keyboards::CustomChoice;
@@ -19,9 +20,6 @@ pub const MAX_LAYOUTS: usize = 100;
 
 /// Errors and typed texts listed, the rest only counted.
 pub const SHOWN: usize = 5;
-
-// the keys a table types beside the letters, the full keyboard's: `;` and `*`
-const TABLE_EXTRAS: [&str; 2] = ["semicolon", "star"];
 
 /// An id a file may be named by.
 pub fn valid_id(id: &str) -> bool {
@@ -61,18 +59,11 @@ pub fn read(layout: &Layout, sources: &Sources, app_version: &str, stamp: &str) 
         based_on: check::base_id(layout, sources),
         groups: keys.iter().filter_map(|k| k.letters.as_ref()).map(|l| l.group()).collect(),
         drawn: problems.is_empty(),
-        table_extras: TABLE_EXTRAS.iter().all(|extra| keys.iter().any(|k| table_extra(k, extra))),
+        table_keys: table_keys::typed(layout, &fragments),
         stamp: stamp.into(),
         pads: panel_layouts::pads(layout),
     };
     Read { choice, problems }
-}
-
-// one whose when= or a variant's asks table-extra=`extra`
-fn table_extra(key: &Key, extra: &str) -> bool {
-    key.condition.iter().chain(key.variants.iter().map(|v| &v.condition)).flat_map(|c| &c.any_of).flatten().any(|t| {
-        t.name == "table-extra" && !t.negated && t.values.as_ref().is_none_or(|v| v.iter().any(|v| v == extra))
-    })
 }
 
 /// As the import compares with it.

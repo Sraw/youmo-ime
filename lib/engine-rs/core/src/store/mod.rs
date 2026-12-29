@@ -4,13 +4,14 @@
 //! The append-only logs the engine keeps (`engine/store`): `learn.log`'s framing, the same bytes
 //! as earlier versions wrote, so a phone's log carries over.
 
+mod claim;
 mod java_io;
 mod record_store;
 
 pub use java_io::{DataIn, DataOut, IoError, IoResult};
 pub use record_store::{
     Background, Counts, DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, KeptAside, OnError, OpenAppend, RecordStore,
-    Replay, Unsaved, check_whole, delete_replaced, is_aside, replace_file,
+    Replay, Unsaved, Writer, check_whole, delete_replaced, is_aside, replace_file,
 };
 
 /// A log's record framing (`RecordFormat`): a four-letter magic and a version, then records of length, type,
@@ -106,34 +107,23 @@ fn be32(bytes: &[u8], at: usize) -> u32 {
 }
 
 fn whole_record(bytes: &[u8], at: usize) -> Option<usize> {
-    if bytes.len() < at + 4 {
-        return None;
-    }
-    // a negative Java int is out of range as a huge u32 is
-    let length = be32(bytes, at) as usize;
-    if !(1..=RecordFormat::MAX_RECORD).contains(&length) || bytes.len() - at - 4 < length + 4 {
-        return None;
-    }
+    let length = sound_length(bytes, at)?;
     (crc32(&bytes[at + 4..at + 4 + length]) == be32(bytes, at + 4 + length)).then_some(length)
 }
 
-/// Where the whole record after the garbled ones from [at] starts; None if none follows.
+/// Where the whole record after the garbled ones from [at] starts; None if none follows. Past a garbled length, which
+/// says nothing of where the next one is, it is looked for byte by byte: all up to it is told as one.
 fn past_garbled(bytes: &[u8], at: usize, garbled: &mut dyn FnMut(usize, usize)) -> Option<usize> {
     let mut ends = Vec::new();
     let mut next = at;
-    loop {
-        if bytes.len() - next < 4 {
-            return None;
-        }
-        let length = be32(bytes, next) as usize;
-        if !(1..=RecordFormat::MAX_RECORD).contains(&length) || bytes.len() - next - 4 < length + 4 {
-            return None;
-        }
+    while whole_record(bytes, next).is_none() {
+        let Some(length) = sound_length(bytes, next) else {
+            let next = next_whole(bytes, at)?;
+            garbled(at, next);
+            return Some(next);
+        };
         next += 4 + length + 4;
         ends.push(next);
-        if whole_record(bytes, next).is_some() {
-            break;
-        }
     }
     let mut start = at;
     for end in ends {
@@ -141,6 +131,20 @@ fn past_garbled(bytes: &[u8], at: usize, garbled: &mut dyn FnMut(usize, usize)) 
         start = end;
     }
     Some(next)
+}
+
+// a length a record there may have, with room for it
+fn sound_length(bytes: &[u8], at: usize) -> Option<usize> {
+    // a negative Java int is out of range as a huge u32 is
+    let length = be32(bytes.get(at..)?.get(..4)?, 0) as usize;
+    ((1..=RecordFormat::MAX_RECORD).contains(&length) && bytes.len() - at - 4 >= length + 4).then_some(length)
+}
+
+/// Where the first whole record past [at] starts, whatever is at [at]. Not one that is a field of another, its size
+/// written before it: an undo has the commit it takes back.
+fn next_whole(bytes: &[u8], at: usize) -> Option<usize> {
+    let nested = |next: usize, length: usize| be32(bytes, next - 4) as usize == 4 + length + 4;
+    (at.max(3) + 1..bytes.len()).find(|&next| whole_record(bytes, next).is_some_and(|length| !nested(next, length)))
 }
 
 const fn crc_table() -> [u32; 256] {

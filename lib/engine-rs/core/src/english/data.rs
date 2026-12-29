@@ -25,6 +25,7 @@ pub struct EnglishData<'a> {
     key_order: BitPacked<'a>,
     // read at first need, as the Kotlin data's lazy keys: Err where the order is broken, and English offers no word
     key_forms: OnceCell<std::result::Result<Vec<u8>, DataError>>,
+    first_runs: OnceCell<[Vec<Run>; RUN_DEPTHS]>,
     // made at first need, as the Kotlin data's lazy index
     index: OnceCell<WordSlots>,
     // the Kotlin data's onError: told as the keys are first read and found broken
@@ -33,6 +34,15 @@ pub struct EnglishData<'a> {
 
 /// Told a broken key order once, when the keys are first read.
 pub type KeyError = Box<dyn Fn(&DataError) + Send + Sync>;
+
+/// Keys alike in their first letters: where they end in the key order, and the last of those letters.
+pub(super) struct Run {
+    pub end: u32,
+    pub char: u16,
+}
+
+// letters whose runs are kept: some thousands of runs, looked for at every key otherwise
+const RUN_DEPTHS: usize = 3;
 
 /// `EnglishData.key`: a word as typed, without apostrophes and in lower case.
 pub fn key(word: &[u16]) -> Vec<u16> {
@@ -70,6 +80,7 @@ impl<'a> EnglishData<'a> {
             unknown,
             key_order,
             key_forms: OnceCell::new(),
+            first_runs: OnceCell::new(),
             index: OnceCell::new(),
             on_key_error: OnceCell::new(),
         })
@@ -106,16 +117,45 @@ impl<'a> EnglishData<'a> {
     /// `warmUp`: the key forms and the index made now rather than at the first word asked.
     pub fn warm_up(&self) {
         self.key_forms();
+        self.first_runs(0);
         self.index();
     }
 
     /// Whether [warm_up] has nothing left to make.
     pub fn is_warm(&self) -> bool {
-        self.key_forms.get().is_some() && self.index.get().is_some()
+        self.key_forms.get().is_some() && self.first_runs.get().is_some() && self.index.get().is_some()
     }
 
     fn index(&self) -> &WordSlots {
         self.index.get_or_init(|| WordSlots::new(&self.vocabulary, self.vocabulary.size()))
+    }
+
+    /// The runs of keys alike in their first [depth] letters and the next, in key order, of those that have it; None
+    /// past the first few letters.
+    pub(super) fn first_runs(&self, depth: usize) -> Option<&[Run]> {
+        let runs = self.first_runs.get_or_init(|| {
+            let mut runs: [Vec<Run>; RUN_DEPTHS] = Default::default();
+            self.add_runs(&mut runs, 0, 0, self.keyed());
+            runs
+        });
+        runs.get(depth).map(Vec::as_slice)
+    }
+
+    // those of the keys in [from, to), alike in their first [depth] letters
+    fn add_runs(&self, runs: &mut [Vec<Run>; RUN_DEPTHS], depth: usize, from: usize, to: usize) {
+        let mut pos = from;
+        while pos < to && self.key_length(pos) == depth {
+            pos += 1;
+        }
+        while pos < to {
+            let char = self.key_char(pos, depth);
+            let end = super::decoder::run_end(pos, to, char, |i| self.key_char(i, depth));
+            runs[depth].push(Run { end: end as u32, char });
+            if depth + 1 < RUN_DEPTHS {
+                self.add_runs(runs, depth + 1, pos, end);
+            }
+            pos = end;
+        }
     }
 
     /// How many words the key order holds; 0 where it is broken.
@@ -248,6 +288,27 @@ mod tests {
         let mut b = [31u32.to_le_bytes(), (values.len() as u32).to_le_bytes()].concat();
         words.iter().for_each(|w| b.extend_from_slice(&w.to_le_bytes()));
         b
+    }
+
+    #[test]
+    fn the_runs_kept_are_the_keys_told_apart_one_by_one() {
+        let buf = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/english/fixture.data")).unwrap();
+        let data = EnglishData::open(&buf, false).unwrap();
+        let keys: Vec<Vec<u16>> = (0..data.keyed()).map(|r| data.key_at(r)).collect();
+        for depth in 0..RUN_DEPTHS {
+            let mut expected: Vec<(u32, u16)> = Vec::new();
+            for (rank, key) in keys.iter().enumerate().filter(|(_, k)| k.len() > depth) {
+                let same = rank > 0 && keys[rank - 1].get(..=depth) == key.get(..=depth);
+                if same {
+                    expected.last_mut().unwrap().0 += 1;
+                } else {
+                    expected.push((rank as u32 + 1, key[depth]));
+                }
+            }
+            let kept: Vec<(u32, u16)> = data.first_runs(depth).unwrap().iter().map(|r| (r.end, r.char)).collect();
+            assert!(!kept.is_empty() && kept == expected, "{depth} letters and the next");
+        }
+        assert!(data.first_runs(RUN_DEPTHS).is_none());
     }
 
     #[test]

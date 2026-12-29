@@ -24,6 +24,8 @@ class Moving extends Moved {
   // pressed within the last press's fade: no change takes time, down nor up
   fast: boolean = false;
   bounds: Box = new Box(0, 0, 0, 0);
+  // how far past them its faces draw
+  reach: number = 0;
   // moved in the last frame: drawn once more where it came to rest
   drawn: boolean = false;
 }
@@ -38,7 +40,11 @@ const CURVES: Map<string, number[]> = new Map([
 
 /** [f] (0..1 of the time) eased as [easing] says; linear for a name it lacks. */
 export function eased(easing: string, f: number): number {
-  const c = CURVES.get(easing);
+  return onCurve(CURVES.get(easing), f);
+}
+
+/** [f] (0..1 of the time) on the cubic Bézier of points [c]; linear without one. */
+export function onCurve(c: number[] | undefined, f: number): number {
   if (c === undefined || f <= 0 || f >= 1) {
     return Math.min(1, Math.max(0, f));
   }
@@ -76,12 +82,14 @@ export class KeyPressMotion {
     this.framed = framed;
   }
 
-  /** [k] pressed ([on]) or let go at [now] (ms); [allowed]: the switch's answer. Any press counts for the next's speed. */
-  pressed(k: KeyNode, on: boolean, allowed: boolean, now: number): void {
+  /** [k] pressed ([on]) or let go at [now] (ms); [allowed]: the switch's answer. Any press counts for the next's speed.
+   *  Whether it ended other keys' fades, which are then to be drawn again. */
+  pressed(k: KeyNode, on: boolean, allowed: boolean, now: number): boolean {
     const motion: PressMotion | undefined = k.press;
     let m = this.moving.get(keyOf(k));
+    let ended = false;
     if (on) {
-      this.endFades(keyOf(k), now);
+      ended = this.endFades(keyOf(k), now);
       const fast = now - this.lastDown < (motion?.fade?.ms ?? 0);
       this.lastDown = now;
       if (m !== undefined) {
@@ -94,9 +102,10 @@ export class KeyPressMotion {
     }
     if (motion === undefined || m === undefined || !allowed) {
       this.moving.delete(keyOf(k));
-      return;
+      return ended;
     }
     m.bounds = k.bounds;
+    m.reach = k.reach();
     const interrupted = this.runs(m, now);
     m.time = undefined;
     if (on) {
@@ -110,6 +119,7 @@ export class KeyPressMotion {
       this.change(m, t, now, m.scale, m.sink, 1, 0);
     }
     this.run();
+    return ended;
   }
 
   /** [k]'s pressed face where it is at [now], none where it has no motion (or the switch is off). */
@@ -172,13 +182,16 @@ export class KeyPressMotion {
   }
 
   // a new press ends the other keys' fades at once, as Android's endFades
-  private endFades(pressed: string, now: number): void {
+  private endFades(pressed: string, now: number): boolean {
+    let ended = false;
     this.moving.forEach((m: Moving, key: string) => {
       if (key !== pressed && m.releasing) {
         this.runs(m, now);
         this.done(m);
+        ended = true;
       }
     });
+    return ended;
   }
 
   private run(): void {
@@ -191,7 +204,8 @@ export class KeyPressMotion {
     this.sync = s;
   }
 
-  private frame(): void {
+  /** One frame: what moves is drawn again by [redraw]. */
+  frame(): void {
     const now = Date.now();
     let left = Infinity;
     let top = Infinity;
@@ -207,8 +221,8 @@ export class KeyPressMotion {
       // its face at the most it grows and sinks, both ways
       const grow = Math.max(1, m.scale0, m.scale1);
       const b = m.bounds;
-      const dx = b.width * (grow - 1) / 2 + PAD;
-      const dy = b.height * (grow - 1) / 2 + PAD + Math.max(Math.abs(m.sink0), Math.abs(m.sink1));
+      const dx = b.width * (grow - 1) / 2 + m.reach * grow;
+      const dy = b.height * (grow - 1) / 2 + m.reach * grow + Math.max(Math.abs(m.sink0), Math.abs(m.sink1));
       left = Math.min(left, b.left - dx);
       top = Math.min(top, b.top - dy);
       right = Math.max(right, b.right + dx);
@@ -232,8 +246,5 @@ export class KeyPressMotion {
     }
   }
 }
-
-// past a face's bounds: its shadow's blur and anti-aliasing
-const PAD = 24;
 
 export const KEY_MOTION: KeyPressMotion = new KeyPressMotion();

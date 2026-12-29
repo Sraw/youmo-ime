@@ -4,25 +4,20 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.input.theme.KeyStyleChoice
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.Shape
 import org.fcitx.fcitx5.android.scene.engine.Env
-import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.Input
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
-import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.look.Gap
 import org.fcitx.fcitx5.android.scene.theme.Cascades
 import org.fcitx.fcitx5.android.scene.theme.KeyLook
 import org.fcitx.fcitx5.android.scene.theme.Selector
 import org.fcitx.fcitx5.android.scene.theme.Theme
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -38,15 +33,13 @@ class PackKeyStyleTest {
         File("src/main/res/raw").listFiles { f -> f.name.startsWith("builtin_theme_") && f.name.endsWith(".theme") }!!
             .associate { f ->
                 val text = ZipFile(f).use { z -> z.getInputStream(z.getEntry("theme.xml")).bufferedReader().readText() }
-                f.name.removePrefix("builtin_theme_").removeSuffix(".theme") to (ThemeReader.theme(text) as Parsed.Ok).value
+                f.name.removePrefix("builtin_theme_").removeSuffix(".theme") to TestScenes.theme(text)
             }
             // none found (the path moved) would pass them all
             .also { assertTrue("no built-in packs under src/main/res/raw", it.isNotEmpty()) }
     }
 
-    private val qwerty: Layout by lazy {
-        (LayoutReader.layout(File("../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml").readText()) as Parsed.Ok).value
-    }
+    private val qwerty = File("../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml").readText()
 
     private val density = 2.625
     private val portrait = Env(1080.0, 720.0, density, input = Input())
@@ -59,7 +52,7 @@ class PackKeyStyleTest {
 
     private fun scene(theme: Theme, choice: KeyStyleChoice, env: Env): Scene {
         val over = choice.overPack
-        return (SceneBuilder(theme, env.copy(flat = over?.flat == true, keyStyle = over), FixedMeasurer).build(qwerty) as Parsed.Ok).value
+        return TestScenes.scene(theme, qwerty, env.copy(flat = over?.flat == true, keyStyle = over))
     }
 
     private fun Scene.key(role: String) = keys.first { it.role == role || it.id == role }
@@ -86,7 +79,7 @@ class PackKeyStyleTest {
                     assertTrue("$what left/right $i", near(i[1], 3.0) && near(i[3], 3.0))
                     // the face measured has its cap (depth) under it
                     val n = own.key(k)
-                    val raw = KeyLook(Cascades(theme).of(env.scenes).of(Selector.Target("key", qwerty.id, n.id, n.role, setOf(n.kind))), theme).inset
+                    val raw = KeyLook(Cascades(theme).of(env.scenes).of(Selector.Target("key", "qwerty", n.id, n.role, setOf(n.kind))), theme).inset
                     val half = (raw.bottom - raw.top) / 2
                     val top = (level - half).coerceAtLeast(0.0)
                     assertTrue("$what top $i (own $o, $raw)", near(i[0], top))

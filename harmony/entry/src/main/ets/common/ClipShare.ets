@@ -5,7 +5,8 @@ import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { systemShare } from '@kit.ShareKit';
-import { Clips } from 'libyoumo_ohos.so';
+import { Clips, keptTrouble } from 'libyoumo_ohos.so';
+import { clipTrouble } from './ClipTroubles';
 import { CLIPBOARD_DIR } from './RestoreFiles';
 import { SettingsStore, Writer } from './Settings';
 
@@ -28,10 +29,11 @@ export function shareClip(context: common.UIAbilityContext, id: number): void {
     });
   }).catch((e: Error) => {
     hilog.error(DOMAIN, TAG, 'share: %{public}s', e.message);
-    if (e.message === GONE) {
-      // as the clipboard page says it: the app came up for this and would show nothing
+    const kind = keptTrouble(e.message);
+    if (e.message === GONE || kind !== '') {
+      // the app came up for this and would show nothing
       window.getLastWindow(context).then((w: window.Window) => {
-        w.getUIContext().getPromptAction().showToast({ message: '这一条已经删除' });
+        w.getUIContext().getPromptAction().showToast({ message: kind === '' ? '这一条已经删除' : clipTrouble(kind).said });
       }).catch((err: Error) => hilog.warn(DOMAIN, TAG, 'toast: %{public}s', err.message));
     }
   });

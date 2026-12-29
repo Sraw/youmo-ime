@@ -71,27 +71,42 @@ mod float_door;
 pub mod fx;
 #[cfg(target_env = "ohos")]
 mod fx_door;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod guide_door;
 pub mod hard_keys;
 #[cfg(target_env = "ohos")]
 mod hardware_door;
 pub mod ink;
 #[cfg(test)]
 mod ink_tests;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub mod journal;
 #[cfg(target_env = "ohos")]
 mod kept_door;
 #[cfg(any(target_env = "ohos", test))]
 mod key_resolving;
 #[cfg(target_env = "ohos")]
 mod key_resolving_door;
+#[cfg(target_env = "ohos")]
+mod last_commit_door;
 #[cfg(any(target_env = "ohos", test))]
 mod layout_page;
 #[cfg(target_env = "ohos")]
 mod layout_page_door;
 pub mod layouts;
+#[cfg(test)]
+mod left_method_tests;
+#[cfg(target_env = "ohos")]
+mod live_texts_door;
+#[cfg(target_env = "ohos")]
+mod mark_offers_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
+#[cfg(target_env = "ohos")]
+mod opened_file_door;
 pub mod packs;
 #[cfg(test)]
 mod pairs_tests;
@@ -105,6 +120,11 @@ mod popups_door;
 #[cfg(feature = "replay")]
 pub mod replay_doors;
 pub mod scene;
+#[cfg(target_env = "ohos")]
+mod scheme_door;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod search_door;
 pub use youmo_kept::{clips, files as kept, phrases};
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod double_space_door;
@@ -154,14 +174,29 @@ mod two_finger_door;
 mod unicode_door;
 pub mod voice;
 #[cfg(target_env = "ohos")]
+mod voice_ask_door;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod voice_board_door;
+#[cfg(target_env = "ohos")]
 mod voice_models;
 #[cfg(target_env = "ohos")]
 mod voice_napi;
 pub mod voice_room;
 pub mod voice_watch;
 #[cfg(any(target_env = "ohos", test))]
+mod word_rows;
+#[cfg(target_env = "ohos")]
+mod word_rows_door;
+#[cfg(any(target_env = "ohos", test))]
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod zones_door;
+
+/// What the sink keeps of a line for the user to share ([journal]): [class] alone, as hilog has it in public.
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub(crate) fn logged(level: youmo_typist::typist::Level, class: &str, _message: &str) {
+    journal::note(level, class, "");
+}
 
 /// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {

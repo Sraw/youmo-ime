@@ -1,4 +1,4 @@
-//! Kotlin `LayoutLacks`: what a layout lacks of what the app's board and its family have, and a number board's letters.
+//! What a layout lacks of what the app's board and its family have, and a number board's letters.
 use super::check::{self, Finding};
 use super::model::*;
 use super::reader;

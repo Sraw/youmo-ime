@@ -114,6 +114,11 @@ export function opsLeft(ask: BackupAsk, answer: BackupAnswer): BackupOp[] {
   return ask.ops.filter((o: BackupOp) => o.id > answer.done).sort((a: BackupOp, b: BackupOp) => a.id - b.id);
 }
 
+// of those, what a clear would be undone by: it drops them. A delete is only the file's
+export function restoresLeft(ask: BackupAsk, answer: BackupAnswer): BackupOp[] {
+  return opsLeft(ask, answer).filter((o: BackupOp) => o.op !== DELETE);
+}
+
 // the app's next request: those done dropped, [op] after the rest, the list asked for anew; ids past every one before
 // and no lower than [now], so a clock set back or a mark not read does not give one again
 export function askedAgain(ask: BackupAsk, answer: BackupAnswer, op: BackupOp | undefined, now: number): string {
@@ -126,6 +131,11 @@ export function askedAgain(ask: BackupAsk, answer: BackupAnswer, op: BackupOp | 
   }
   const next: BackupAsk = { asked: id, ops: ops };
   return JSON.stringify(next);
+}
+
+// askedAgain, and what the page is to go on showing: [said] with what the ops that drops came to
+export function askedOver(said: string[], ask: BackupAsk, answer: BackupAnswer, op: BackupOp | undefined, now: number): [string[], string] {
+  return [said.concat(resultsSaid(ask, answer)), askedAgain(ask, answer, op, now)];
 }
 
 function opDone(doors: BackupDoors, op: BackupOp): string {
@@ -214,6 +224,11 @@ export function revertQuestion(made: number): string {
   return `${said}\n\n下次打开键盘时退回。`;
 }
 
+// not while a restore waits, which takes the place of the copy the question names, nor while a revert does
+export function revertOffered(ask: BackupAsk, answer: BackupAnswer): boolean {
+  return answer.canRevert && restoresLeft(ask, answer).length === 0;
+}
+
 // what an op done came to, as Android's toasts; '' where it says nothing (a delete)
 export function resultSaid(op: BackupOp, result: string): string {
   if (result === 'failed') {
@@ -223,13 +238,20 @@ export function resultSaid(op: BackupOp, result: string): string {
     return '没全存下：腾出空间，再试一次';
   }
   if (result === 'undropped') {
+    return restoredSaid(undefined);
+  }
+  if (!result.startsWith('restored')) {
+    return '';
+  }
+  return op.op === REVERT ? '已退回恢复前' : restoredSaid(result.startsWith('restored:') ? Number(result.substring(9)) : 0);
+}
+
+// [dropped] of its imported words past the keyboard's memory; undefined: they could not be let go
+export function restoredSaid(dropped: number | undefined): string {
+  if (dropped === undefined) {
     return '已恢复；备份里导入的词太多，键盘的内存放不下，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批';
   }
-  const dropped = result.startsWith('restored:') ? Number(result.substring(9)) : 0;
-  if (dropped > 0) {
-    return `已恢复；备份里导入的词太多，键盘的内存放不下，其中 ${dropped} 个没有并进来`;
-  }
-  return result.startsWith('restored') ? (op.op === REVERT ? '已退回恢复前' : '已恢复') : '';
+  return dropped > 0 ? `已恢复；备份里导入的词太多，键盘的内存放不下，其中 ${dropped} 个没有并进来` : '已恢复';
 }
 
 // the page's line under the title: what waits for the keyboard, or when it listed them
@@ -243,8 +265,8 @@ export function backupsStatus(ask: BackupAsk, answer: BackupAnswer): string {
   return `${at}；${left.map(what).join('、')}下次打开键盘时做`;
 }
 
-// what the keyboard's last batch came to, in the order asked, while the page that asked is open: the next one opened
-// drops the ops done
+// what the keyboard's last batch came to, in the order asked. The next request drops the ops done, so a page opened
+// takes these before it asks
 export function resultsSaid(ask: BackupAsk, answer: BackupAnswer): string[] {
   const out: string[] = [];
   Object.keys(answer.results).map((k: string) => Number(k)).sort((a: number, b: number) => a - b).forEach((id: number) => {

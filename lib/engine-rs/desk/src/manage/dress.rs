@@ -83,11 +83,10 @@ fn colors(l: &Look) -> Json {
 }
 
 impl Manager {
-    /// Each a theme setting may name: a pair's two versions apart, but a user's, which goes by the system whichever is
-    /// named.
+    /// Each a theme setting may name: a pair's two versions apart, but a user's, picked here to go by the system.
     pub(super) fn themes(&self, at: &Here) -> Done {
         let look = |value: &str, dark: bool| {
-            let slots = Slots { follow: Some(false), light: None, dark: None, normal: Some(value.to_owned()) };
+            let slots = Slots { follow: Some(false), normal: Some(value.to_owned()), ..Slots::default() };
             colors(&at.home.look(&Settings { theme: slots, ..Settings::default() }, dark))
         };
         let mut out = Vec::new();
@@ -125,7 +124,10 @@ impl Manager {
             let how = Import { layouts: None, built_in: false };
             let opened = youmo_themes::open(&path, &name, &themes, how, &Heads)
                 .map_err(|r| Fail::with("theme.refused", json!({"said": said::refused(&r, &name)})))?;
-            let shows = Shows { keyboard: "候选窗", picture: false, sounds: false, pet: false, effects: false };
+            let shows =
+                Shows {
+                    keyboard: "候选窗", picture: false, sounds: false, pet: false, effects: false, no_boards: &[]
+                };
             let asks =
                 json!({"name": opened.name, "replaces": opened.replaces, "said": said::confirm(&opened, &shows)});
             Ok((What::Theme(Box::new(opened), themes), asks))

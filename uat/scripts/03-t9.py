@@ -140,7 +140,7 @@ def held_cells(d, key):
     on_keys = {t for n in kb.walk() if n.clickable for t in n.texts()}
     d.touch(("down", *key), ("sleep", 0.9))
     cells = [n for n in d.screen().nodes if n.text and not n.clickable and n.text not in on_keys]
-    d.shot("full", "长按 2：手指下一行是 A B C b c（A 在手指下），a 和符号在上面，没有 2")
+    d.shot("full", "长按 2：手指下一行是六个字母（A 在手指下，a 在最左），符号在上面，没有 2")
     d.touch(("up", *key))
     time.sleep(0.5)
     d.clear()
@@ -148,15 +148,17 @@ def held_cells(d, key):
 
 
 def nine_two_row(cells, key, where):
-    """the popup of 2 after its 2 deleted and a moved to the end: A B C b c one row, A the nearest the
-    finger, a above them, no 2 anywhere"""
+    """the popup of 2 after its 2 deleted and a moved to its row's left end: the letters one row, a the first of it,
+    A the nearest the finger, the marks above, no 2 anywhere"""
     got = {n.text: n for n in cells}
-    row = [got.get(t) for t in ("A", "B", "C", "b", "c")]
-    check(all(row), f"{where}长按 2 的弹出没有 A B C b c 全部：{[n.text for n in cells][:20]}")
+    row = [got.get(t) for t in ("A", "B", "C", "a", "b", "c")]
+    check(all(row), f"{where}长按 2 的弹出没有 A B C a b c 全部：{[n.text for n in cells][:20]}")
     ys = [n.c[1] for n in row]
-    check(max(ys) - min(ys) < 10, f"{where}A B C b c 不在一行：{ys}")
+    check(max(ys) - min(ys) < 10, f"{where}A B C a b c 不在一行：{ys}")
+    check(min(row, key=lambda n: n.c[0]).text == "a", f"{where}最左不是 a：{[(n.text, n.c[0]) for n in row]}")
     check(min(row, key=lambda n: abs(n.c[0] - key[0])).text == "A", f"{where}手指下不是 A：{[(n.text, n.c[0]) for n in row]}，手指 x={key[0]}")
-    check("a" in got and got["a"].c[1] < min(ys), f"{where}a 不在那一行上面：{[(n.text, n.c) for n in cells][:20]}")
+    marks = [n for n in cells if n not in row and n.c[1] >= min(ys)]
+    check(not marks, f"{where}那一行下面还有 {[n.text for n in marks]}")
     check("2" not in got, f"{where}删掉的 2 还在弹出里")
 
 
@@ -173,10 +175,10 @@ def t962(d):
     st.key_dialog(d, "2")
     st.dialog_pick(d, "2")
     d.tap_text("删除", scroll=False, after=0.4)
-    # the delete selected a, which took 2's place: to the end
-    for _ in range(10):
-        d.tap_text("右移", scroll=False, after=0.3)
-    d.shot("app", "九键 2：删了 2，a 挪到最后，带框的首选是 A")
+    st.dialog_pick(d, "a")
+    for _ in range(6):
+        d.tap_text("左移", scroll=False, after=0.3)
+    d.shot("app", "九键 2：删了 2，a 挪到那一行最左，带框的首选是 A，左移变灰")
     d.tap_text("确定", where="all", scroll=False, after=1.0)
     d.open_page("text")
     d.switch_im("拼音")
@@ -228,7 +230,7 @@ def t968(d):
 @case("T9-69", base="B0-九键", mutates=True)
 def t969(d):
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     d.open_page("text")
     d.clear()
     dp = d.dpx()
@@ -299,7 +301,7 @@ def fast_touch(d, steps):
 @case("T9-101", base="B0-九键", mutates=True)
 def t9101(d):
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     d.open_page("text")
     d.clear()
     t9(d, "426")
@@ -325,7 +327,7 @@ def t9101(d):
     return f"接着点 8：「{tapped}」；不点：「{stroked}」"
 
 
-@case("T9-112", base="B0-九键", visual=True)
+@case("T9-112", base="B0-九键", mutates="learn", visual=True)
 def t9112(d):
     p = script("04-panels")
     d.open_page("text")
@@ -521,8 +523,8 @@ def t971(d):
         d.clear()
         kb = d.need_keyboard()
         descs = {n.desc: n.b for n in kb.walk() if n.clickable and n.desc}
-        # as a screen reader says them: 1 by its marks (「，。？！」), 2 「ABC，2」, the space 「空格，拼音」
-        said = {"1": lambda t: t.startswith("，。"), "2": lambda t: t.endswith("，2"), "3": lambda t: t.endswith("，3"),
+        # as a screen reader says them: 1 by its marks (「：；～」), 2 「ABC，2」, the space 「空格，拼音」
+        said = {"1": lambda t: t.startswith("：；"), "2": lambda t: t.endswith("，2"), "3": lambda t: t.endswith("，3"),
                 "空格": lambda t: t.startswith("空格")}
         keys = {k: next((b for t, b in descs.items() if f(t)), None) for k, f in said.items()}
         if None in keys.values():
@@ -578,6 +580,7 @@ def t978(d):
     t9(d, "94664")
     code = d.preedit()
     bar = p.column_all(d)
+    check(d.preedit() == code, f"滑拼音栏后编码行从「{code}」变成「{d.preedit()}」")
     d.shot("kb", "94664：拼音栏 zhong、xiong 在最上面")
     d.clear()
     t9(d, "82424")
@@ -674,6 +677,7 @@ def t985(d):
 @case("T9-96", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的按键字母页")
 def t9_96(d):
     from uat import _layout_text, _layout_texts, _middle
+    d.settings(pinyin_keyboard="NineKeys")
     d.app_page("t9-letters")
     time.sleep(1)
     d._tap_node("nine-key-7")

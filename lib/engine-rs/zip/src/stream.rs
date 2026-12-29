@@ -23,6 +23,13 @@ pub enum ZipError {
     TooBig(String),
 }
 
+impl ZipError {
+    /// The stream ended within an entry, as a download cut off does: not a read that failed.
+    pub fn cut(&self) -> bool {
+        matches!(self, ZipError::Io(e) if e.kind() == io::ErrorKind::UnexpectedEof)
+    }
+}
+
 impl From<io::Error> for ZipError {
     fn from(e: io::Error) -> Self {
         ZipError::Io(e)
@@ -146,6 +153,11 @@ impl<R: Read> ZipStream<R> {
         self.upto(out)
     }
 
+    /// After [next_entry]'s None: the stream ended where a header was due. A whole zip with an entry has more there.
+    pub fn cut(&self) -> bool {
+        self.held.len() < 30
+    }
+
     // bytes buffered, read more when none; 0 at the stream's end
     fn fill(&mut self) -> io::Result<usize> {
         if self.pos == self.end {
@@ -248,7 +260,7 @@ impl<R: Read> ZipStream<R> {
             Body::Stored { left: 0 } => 0,
             Body::Stored { left } => {
                 if self.fill()? == 0 {
-                    return Err(ZipError::Zip("unexpected EOF".into()));
+                    return Err(ended("unexpected EOF"));
                 }
                 let n = (self.end - self.pos).min(out.len()).min(usize::try_from(*left).unwrap_or(usize::MAX));
                 out[..n].copy_from_slice(&self.buf[self.pos..self.pos + n]);
@@ -274,10 +286,7 @@ impl<R: Read> ZipStream<R> {
                     break r.bytes_written;
                 }
                 if left == 0 {
-                    return Err(ZipError::Io(io::Error::new(
-                        io::ErrorKind::UnexpectedEof,
-                        "Unexpected end of ZLIB input stream",
-                    )));
+                    return Err(ended("Unexpected end of ZLIB input stream"));
                 }
             },
         };
@@ -327,6 +336,10 @@ impl<R: Read> ZipStream<R> {
         }
         Ok(())
     }
+}
+
+fn ended(what: &str) -> ZipError {
+    ZipError::Io(io::Error::new(io::ErrorKind::UnexpectedEof, what))
 }
 
 fn zip64(extra: &[u8], size: u64, csize: u64) -> (u64, u64) {

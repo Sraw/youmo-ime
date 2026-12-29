@@ -1,9 +1,13 @@
 //! Kotlin `Expand`, `ExpandedRow` and the expanded items: a layout's rows as they show in an environment.
 use super::env::{Env, LetterCase, Shift, Texts, letter_case};
+use crate::keys::nine_one;
 use crate::kt::{OMap, oget};
-use crate::layout::model::{Cell, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width};
+use crate::layout::model::{
+    Cell, Condition, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width, text::SP_KEYS,
+};
 use crate::parsed::{Parsed, Problems};
 use crate::scene::KeyState;
+use std::rc::Rc;
 
 #[derive(Clone, Debug)]
 pub struct ExpandedRow {
@@ -35,10 +39,10 @@ impl ExpandedKey {
 
 #[derive(Clone, Debug)]
 pub enum Item {
-    Key(Box<ExpandedKey>),
+    Key(Rc<ExpandedKey>),
     Gap(Gap),
     Slot(Slot),
-    /// Kotlin `SplitRoom`: the room between a split row's halves.
+    /// The room between a split row's halves.
     SplitRoom,
 }
 
@@ -76,8 +80,50 @@ impl Facts for SideFacts<'_> {
     }
 }
 
-fn shows(c: Option<&crate::layout::model::Condition>, facts: &dyn Facts) -> bool {
+fn shows(c: Option<&Condition>, facts: &dyn Facts) -> bool {
     c.is_none_or(|c| c.holds(facts))
+}
+
+/// What [rows] reads of an [Env]'s input for one layout: of two envs otherwise alike, equal answers mean equal rows.
+/// Not with `marks.nine_one` set, where they read `input.field` too: the check, which asks, never sets it.
+/// Whatever a binding below comes to read of the input belongs in [Asks::of].
+pub struct Asks<'a>(Vec<&'a Condition>);
+
+impl<'a> Asks<'a> {
+    pub fn new(layout: &'a Layout, fragments: &'a OMap<String, Fragment>) -> Asks<'a> {
+        let mut out = Vec::new();
+        for part in &layout.parts {
+            let rows: &[Row] = match part {
+                Part::Row(r) => std::slice::from_ref(r),
+                Part::Include(i) => {
+                    out.extend(i.condition.as_ref());
+                    oget(fragments, i.src.as_str()).map_or(&[], |f| &f.rows)
+                }
+            };
+            for r in rows {
+                out.extend(r.condition.as_ref());
+                for c in &r.cells {
+                    out.extend(c.condition());
+                    if let Cell::Key(k) = c {
+                        out.extend(k.variants.iter().map(|v| &v.condition));
+                    }
+                }
+            }
+        }
+        let mut asked: Vec<&Condition> = Vec::new();
+        for c in out {
+            if !asked.contains(&c) {
+                asked.push(c);
+            }
+        }
+        Asks(asked)
+    }
+
+    pub fn of(&self, env: &Env) -> Vec<bool> {
+        let i = &env.input;
+        let bindings = [i.roots, i.hold_voice, i.ime.as_deref() == Some("english")];
+        self.0.iter().map(|c| c.holds(env)).chain(bindings).collect()
+    }
 }
 
 pub fn rows(
@@ -116,6 +162,9 @@ pub fn rows(
             }
         }
     }
+    if !env.marks.nine_one.is_empty() {
+        beside_the_column(&mut out, env);
+    }
     if out.is_empty() && p.is_empty() {
         p.add(0, "no row shows here");
     }
@@ -129,7 +178,7 @@ pub fn rows(
             }
         }
     }
-    p.result(|| out.clone())
+    p.result(|| out)
 }
 
 fn row(row: &Row, file_defaults: &KeyAttrs, env: &Env, facts: &dyn Facts, p: &mut Problems) -> Option<ExpandedRow> {
@@ -142,7 +191,7 @@ fn row(row: &Row, file_defaults: &KeyAttrs, env: &Env, facts: &dyn Facts, p: &mu
             Cell::Key(k) => {
                 let attrs = k.attrs.over(&defaults);
                 let v = k.variants.iter().find(|v| v.condition.holds(facts)).map(|v| v.attrs.over(&attrs));
-                Item::Key(Box::new(key(k, v.unwrap_or(attrs), env)))
+                Item::Key(Rc::new(key(k, v.unwrap_or(attrs), env)))
             }
             Cell::Gap(g) => Item::Gap(g.clone()),
             Cell::Slot(s) => Item::Slot(s.clone()),
@@ -187,6 +236,31 @@ fn key(key: &Key, attrs: KeyAttrs, env: &Env) -> ExpandedKey {
     }
 }
 
+fn beside_the_column(rows: &mut [ExpandedRow], env: &Env) {
+    let column = |i: &Item| matches!(i, Item::Slot(s) if nine_one::is_column(&s.kind, s.list.as_deref(), env.input.field.as_deref()));
+    if !rows.iter().flat_map(|r| &r.items).any(column) {
+        return;
+    }
+    for item in rows.iter_mut().flat_map(|r| &mut r.items) {
+        if let Item::Key(k) = item
+            && shows_nine_ones_marks(&k.attrs)
+        {
+            let k = Rc::make_mut(k);
+            let label = env.marks.nine_one.concat();
+            if k.attrs.a11y.is_none() {
+                k.a11y = spoken(&k.attrs, k.key.letters.is_some(), Some(&label), k.alt.as_deref(), &env.texts);
+            }
+            k.label = Some(label);
+        }
+    }
+}
+
+/// The nine keys' 1 drawn with ，。？！, not 分词 nor a layout's own label.
+pub fn shows_nine_ones_marks(attrs: &KeyAttrs) -> bool {
+    attrs.shortcut.as_deref() == Some(nine_one::NAME)
+        && matches!(&attrs.label, Some(Text::Binding { name, arg }) if name == "punct" && arg.as_deref() == Some(",.?!"))
+}
+
 fn reading(attrs: &KeyAttrs, env: &Env) -> Option<String> {
     if let (Some(alts), Some(name)) = (&env.texts.alts, &attrs.shortcut) {
         return oget(alts, name.as_str()).filter(|s| !s.is_empty()).cloned();
@@ -195,6 +269,12 @@ fn reading(attrs: &KeyAttrs, env: &Env) -> Option<String> {
 }
 
 fn heard(attrs: &KeyAttrs, label: Option<&str>, env: &Env) -> Option<String> {
+    // the letters: what is under them is for the eye
+    if let Some(Text::Binding { name, arg: Some(a) }) = &attrs.label
+        && name == SP_KEYS
+    {
+        return Some(a.to_uppercase());
+    }
     if env.texts.letter_case == LetterCase::Shift {
         return label.map(str::to_string);
     }
@@ -267,7 +347,10 @@ fn binding(name: &str, arg: &str, env: &Env) -> String {
             .filter(|s| !s.is_empty())
             .cloned()
             .unwrap_or_else(|| cased(arg, env)),
-        "group" => letter_case::shown(arg, letter_case::upper(texts.letter_case, env.shift, true, false)),
+        "group" => {
+            named(arg, letter_case::shown(arg, letter_case::upper(texts.letter_case, env.shift, true, false)), env)
+        }
+        SP_KEYS => sp_keys(arg, env),
         "alt" => texts.alts.as_ref().and_then(|a| oget(a, format!("full/{arg}").as_str()).cloned()).unwrap_or_default(),
         "punct" => arg
             .chars()
@@ -279,15 +362,50 @@ fn binding(name: &str, arg: &str, env: &Env) -> String {
         "return" => texts.return_label.clone(),
         "confirm" => texts.confirm.clone(),
         "back" => texts.back.clone(),
-        "nine-letters" => nine_letters(oget(&texts.nine_letters, arg).map_or("", String::as_str), env),
+        "nine-letters" => {
+            let letters = oget(&texts.nine_letters, arg).map_or("", String::as_str);
+            named(letters, nine_letters(letters, env), env)
+        }
         _ => oget(&texts.other, if arg.is_empty() { name.to_string() } else { format!("{name}:{arg}") }.as_str())
             .cloned()
             .unwrap_or_default(),
     }
 }
 
+fn sp_letters(letters: &str, env: &Env) -> String {
+    letter_case::shown(letters, letter_case::upper(env.texts.letter_case, env.shift, true, false))
+}
+
+// its letters, then a line of what they type: initials first, each once; with no 双拼 the letters alone
+fn sp_keys(letters: &str, env: &Env) -> String {
+    let mut on: Vec<&str> = Vec::new();
+    for c in letters.chars() {
+        let hint = oget(&env.texts.other, format!("sp-hint:{c}").as_str()).map_or("", String::as_str);
+        for part in hint.split(' ').filter(|p| !p.is_empty()) {
+            if !on.contains(&part) {
+                on.push(part);
+            }
+        }
+    }
+    let shown = sp_letters(letters, env);
+    if on.is_empty() {
+        return shown;
+    }
+    let (finals, mut parts): (Vec<&str>, Vec<&str>) =
+        on.into_iter().partition(|p| p.starts_with(['a', 'e', 'i', 'o', 'u', 'v', 'ü']));
+    parts.extend(finals);
+    format!("{shown}\n{}", parts.join(" "))
+}
+
 fn cased(letter: &str, env: &Env) -> String {
     letter_case::shown(letter, letter_case::upper(env.texts.letter_case, env.shift, false, env.texts.keep_uppercase))
+}
+
+// the letters' names in a table under them, where its keys show names
+fn named(letters: &str, shown: String, env: &Env) -> String {
+    let name = |c: char| oget(&env.texts.other, format!("root:{}", c.to_ascii_lowercase()).as_str()).cloned();
+    let names: String = letters.chars().filter(|_| env.input.roots).filter_map(name).collect();
+    if names.is_empty() { shown } else { format!("{shown}\n{names}") }
 }
 
 fn nine_letters(letters: &str, env: &Env) -> String {

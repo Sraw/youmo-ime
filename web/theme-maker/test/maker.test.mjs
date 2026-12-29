@@ -203,6 +203,8 @@ test('only images the theme names are decoded, each within its role\'s sides, al
   const huge = { ...files, 'src.png': pngHeader(8000, 8000) };
   assert.deepEqual(M.decodableImages(L, FORMAT, M.doc(xml, huge)), ['src.png']);
   assert.deepEqual(M.decodableImages(L, FORMAT, M.doc(xml, huge), ['key']), ['k.png']);
+  // a converted skin's picture is its own cut: a cut where cuts are asked for
+  assert.deepEqual(M.decodableImages(L, FORMAT, M.doc('<theme name="t"><picture src="p.png"><cut orientation="portrait" file="p.png"/></picture></theme>', { 'p.png': pngHeader(1000, 600) }), ['key', 'picture']), ['p.png']);
   // many big images: decoded only while the budget lasts
   const many = Array.from({ length: 10 }, (_, i) => 'p' + i + '.png');
   const all = '<theme name="t">' + many.map((n) => '<style select="qwerty/' + n[1] + '" fill="image(' + n + ', 0 0 0 0, 3x)"/>').join('') + '</theme>';
@@ -316,6 +318,18 @@ test('a key tapped is picked alone; with 加选 or Shift it is added or dropped,
   assert.deepEqual(rows.filter(([, was, key, more, at, want]) => !isDeepStrictEqual(pickKey(was, key, more, at), want)).map(([why]) => why), []);
 });
 
+test('as a page opens, a draft not read is tried again, and never taken for none', async () => {
+  const s = memoryStore();
+  assert.equal(await M.firstDraft(s), null, 'none there');
+  await M.keepDraft(s, M.doc('<theme name="old"/>'), {}, [], { id: 'old' });
+  const { read } = s;
+  let fails = 2;
+  s.read = async (act) => { if (fails-- > 0) throw new Error('no'); return read(act); };
+  assert.equal((await M.firstDraft(s)).key, 'old');
+  fails = Infinity;
+  await assert.rejects(M.firstDraft(s), /no/);
+});
+
 test('the environment is the engine\'s: every board and form builds, its size the device\'s keyboard', () => {
   const d = M.fromBuiltin(E, 'material');
   for (const board of M.BOARDS) {
@@ -334,6 +348,13 @@ test('the environment is the engine\'s: every board and form builds, its size th
   // a table as the app's keyboard has it: the kind and the name
   assert.deepEqual(M.envJson(E, Object.assign({}, M.ENV, { ime: 'wubi' })).typed, ['im=table', 'im=wubi']);
   assert.deepEqual(M.envJson(E, Object.assign({}, M.ENV, { ime: 'erbi', field: 'password' })).typed, ['im=table', 'im=erbi', 'field=password']);
+  const shown = (ime) => M.check(E, M.fromBuiltin(E, 'material'), 'qwerty', M.envJson(E, Object.assign({}, M.ENV, { ime }))).scene.json().keys;
+  const ids = (ime) => shown(ime).map((k) => k.id).filter((id) => ['shift', 'lookup', 'semicolon', 'star'].includes(id));
+  assert.deepEqual(['wubi', 'cangjie', 'ziranma', 'erbi'].map(ids), [['shift'], ['star', 'lookup'], ['lookup'], ['semicolon', 'lookup']], 'the keys the app has for each table');
+  assert.equal(shown('cangjie').find((k) => k.id === 'a').label, '日');
+  // the engine's own table (core's roots.rs)
+  const roots = /const CANGJIE: &str =\s*"([^"]*)"/.exec(readFileSync(new URL('../../../lib/engine-rs/core/src/table/roots.rs', import.meta.url), 'utf8'))[1];
+  assert.equal(Object.entries(M.CANGJIE_ROOTS).map(([k, r]) => k.slice(5) + r).join(' '), roots);
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).width, 2340);
   // turned, 标准's four rows: 48 dp on a phone, 56 dp where the short side is 600 dp or more (061-landscape-height)
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).height, Math.round(192 * 2.625));
@@ -582,6 +603,20 @@ test('the check before a save: an error of any board or version stops it, the ap
   assert.deepEqual(M.exportCheck(E, L, FORMAT, d, E.layouts(), M.envJson(E, M.ENV)), { errors: [], warnings: [], minApp: null });
   const missing = M.doc(F.setProp(d.xml, 'key', 'fill', 'image(nope.png, 0dp)'));
   assert.ok(M.exportCheck(E, L, FORMAT, missing, E.layouts(), M.envJson(E, M.ENV)).errors.some((p) => /nope\.png/.test(p.message)));
+  // a name with spaces is one file's; the pictures' sum is told with the rest
+  const png = new Uint8Array(33);
+  png.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]);
+  for (const at of [16, 20]) new DataView(png.buffer).setUint32(at, 1024);
+  let spaced = d.xml;
+  const files = {};
+  for (const k of ['q', 'w', 'e', 'r']) {
+    spaced = F.setProp(spaced, 'qwerty/' + k, 'fill', 'image(my ' + k + '.png, 1 1 1 1)');
+    files['my ' + k + '.png'] = png;
+  }
+  const big = M.exportCheck(E, L, FORMAT, M.doc(spaced, files), E.layouts(), M.envJson(E, M.ENV));
+  assert.deepEqual(big.errors, []);
+  assert.deepEqual(big.warnings.map((p) => p.message.split('：')[0]), ['按键的图片加起来太大']);
+  assert.deepEqual(M.decodableImages(L, FORMAT, M.doc(spaced, files)), Object.keys(files));
   const later = M.doc(F.setProp(d.xml, 'key', 'width', '10dp'));
   const w = M.exportCheck(E, L, FORMAT, later, E.layouts(), M.envJson(E, M.ENV));
   assert.deepEqual(w.errors, []);
@@ -705,8 +740,8 @@ test('a .layout opened for the preview: read as the app reads it, drawn with the
   const fill = E.sources(own.layout, r.theme, M.envJson(E, M.ENV), { widget: 'key', key: 'hjk' }).sources.find((s) => s.property === 'fill');
   assert.equal(F.styles(d.xml)[fill.order].select, 'k17/hjk');
   assert.throws(() => M.openLayout(E, new Uint8Array([0x50, 0x4b, 3, 4])), /主题包/);
-  assert.throws(() => M.openLayout(E, new Uint8Array(E.layoutFormat().limits.bytes + 1)), /布局最大 64 KB/);
-  assert.throws(() => M.openLayout(E, new Uint8Array(file), 70000), /文件 70000 字节，布局最大 64 KB/);
+  assert.throws(() => M.openLayout(E, new Uint8Array(E.layoutFormat().limits.bytes + 1)), /布局最大 128 KB/);
+  assert.throws(() => M.openLayout(E, new Uint8Array(file), 140000), /文件 140000 字节，布局最大 128 KB/);
   assert.throws(() => M.openLayout(E, new Uint8Array([0xff, 0xfe])), /UTF-8/);
   assert.throws(() => M.openLayout(E, enc('<keyboard xmlns="https://youmo-ime/layout/1" id="x"><row><key/></row></keyboard>')), /第 1 行：/);
   const text = file.toString('utf8');
@@ -890,9 +925,11 @@ test('letters hard to read: warned of as the app warns on import, by version, an
   assert.equal(M.contrast([255, 0, 0, 0], [255, 0, 0, 0]), 1);
   assert.equal(Math.round(M.contrast([255, 0, 0, 0], [255, 255, 255, 255])), 21);
   // the key's own colour says enough, the ground it lets through on an iPhone does not
-  const theme = (picture) => ({ info: () => ({ variants: ['light'], picture, colors: { keyText: '#ffffffff', key: '#33000000', background: '#ffffffff' } }) });
-  assert.deepEqual(M.faint(theme({})), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
-  assert.deepEqual(M.faint(theme(null)), [], 'no picture: nothing the phones draw apart');
+  const glass = F.setColor(F.setColor(F.setColor(xml, 'keyText', '#ffffff', 'light'), 'key', '#40000000', 'light'), 'background', '#ffffff', 'light');
+  const faint = (text) => M.faint(E, E.readTheme(text, null, null).theme);
+  assert.deepEqual(faint(glass), [], 'no picture: nothing the phones draw apart');
+  const pictured = glass.replace(/<\/colors>(?![\s\S]*<\/colors>)/, '</colors><picture src="p.png"><cut orientation="portrait" file="p.png"/></picture>');
+  assert.deepEqual(faint(pictured), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
 });
 
 test('how a word reads: its strokes against what is under them, the worst fifth; nothing of it seen is 1', () => {

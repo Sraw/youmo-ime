@@ -111,6 +111,9 @@ def check_pack(pack, test_pack, handwriting=False):
         names = z.namelist()
         if names[:2] != ["manifest.json", "manifest.sig"]:
             return need(False, "the pack has no manifest and signature first")
+        # an app maps the pack it carries in place
+        need(all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist()),
+             "the pack is a release's compressed download, for importing alone: take the build's own (app/build/packs)")
         text, signature = z.read("manifest.json"), z.read("manifest.sig")
         manifest = json.loads(text)
         trusted = any(verifies(k, text, signature) for k in keys("release.pub"))

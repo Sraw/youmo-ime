@@ -46,7 +46,7 @@ class KindsTest {
         assertNull(Kinds.keysTag("spk:Ziranma"))
     }
 
-    // a qk: kind is shown as its keyboard, an spk: kind by the grouped keyboards alone
+    // @Uat("SP-109")
     @Test
     fun keysOfIsTheKeyboardEachGroupedKindWasTypedOn() {
         assertEquals(NineKeyLetters.G14, Kinds.keysOf(Kinds.keys(NineKeyLetters.G14.tag())))
@@ -55,10 +55,9 @@ class KindsTest {
         val filed = Kinds.keysOf(Kinds.keys(own.tag()))
         assertEquals(own, filed)
         assertEquals("bn ui", filed!!.shown(own.key('b').toString() + own.key('u')))
-        // 双拼's: its grouped keyboards; a layout's own groups are pinyin's alone
         assertEquals(nine, Kinds.keysOf("spk:MS:${nine.tag()}"))
         assertEquals(NineKeyLetters.G14, Kinds.keysOf("spk:MS:${NineKeyLetters.G14.tag()}"))
-        assertNull(Kinds.keysOf("spk:MS:${own.tag()}"))
+        assertEquals(own, Kinds.keysOf("spk:MS:${own.tag()}"))
         // 双拼's nine keys' groups under qk: a layout's own (NineKeyLetters.filedAs); no keyboard at all: none, the keys shown as stored
         assertNotEquals(nine, Kinds.keysOf(Kinds.keys(nine.tag())))
         assertNull(Kinds.keysOf(Kinds.keys("q,1")))
@@ -75,6 +74,13 @@ class KindsTest {
         assertEquals("ㄅㄉㄚ ˙", Kinds.shownKeys(Code(Kinds.ZHUYIN_NINE, "${ZhuyinKeys.groupCode(0)}${ZhuyinKeys.toneCode(5)}")))
         assertEquals("bn ui", Kinds.shownKeys(Code(Kinds.keys(NineKeyLetters.G14.tag()), "${NineKeyLetters.G14.key('b')}${NineKeyLetters.G14.key('u')}")))
         assertEquals("nihao", Kinds.shownKeys(Code(Kinds.FULL, "nihao")))
+        // a layout's own groups written as 双拼's nine keys are filed: the codes tell them apart
+        val own = NineKeyLetters.custom(nine.tag().split(','))
+        for (keys in listOf(nine, own)) {
+            val code = Code("spk:MS:${nine.tag()}", "${keys.key('m')}${keys.key('g')}")
+            assertEquals(keys, Kinds.keysOf(code))
+            assertEquals("mno ghi", Kinds.shownKeys(code))
+        }
     }
 
     // a zhuyin code with a tone is one written before 0.6.3: no other kind's keys are tones

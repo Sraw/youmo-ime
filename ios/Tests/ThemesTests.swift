@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Youmo
 
@@ -98,6 +99,18 @@ final class ThemesTests: XCTestCase {
         }
     }
 
+    /// A key of no board, or not on the one named, would have an empty card for its long press.
+    func testEveryKeyWithALongPressIsOnItsBoard() throws {
+        try theme("", files: [:])
+        let drawing = ThemeDrawing(try XCTUnwrap(ThemeSource.read(dir, dark: false)))
+        let keys = SwipeEditor(now: SwipeKeysView.read(), undo: nil, boards: ["luan17", "stroke"], layouts: []).tabs().flatMap(\.keys)
+        XCTAssertGreaterThan(keys.filter { $0.hasPrefix("fn/") }.count, 5, "\(keys)")
+        for key in Set(keys) where longPressBoard(slotKey: key) != nil {
+            let shown = try drawing.keyboard(of: key, width: 390).scene.keys.compactMap(\.shortcut)
+            XCTAssertTrue(shown.contains(key), "\(key) not among \(shown)")
+        }
+    }
+
     func testACardThatEndedTheAppIsNotDrawnAgain() throws {
         try theme("", files: [:])
         var source = try XCTUnwrap(ThemeSource.read(dir, dark: false))
@@ -172,9 +185,9 @@ final class ThemesTests: XCTestCase {
         m.open(try file("one"))
         m.open(try file("two"))
         wait("the first") { m.opened?.name == "one" }
-        m.giveUp()
+        m.giveUp(try XCTUnwrap(m.opened))
         wait("the second") { m.opened?.name == "two" }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading }
         XCTAssertEqual(try themes.list().map(\.name), ["two"])
         XCTAssertEqual(settings.string(forKey: ThemeStore.darkKey), "suya#dark", "the user's choice stays")
@@ -183,20 +196,87 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(left, ["two"], "what was given up is gone")
     }
 
+    /// Asked with its picture: a version drawn for each it has.
+    func testAnImportIsAskedWithItsPicture() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        let o = try XCTUnwrap(m.opened)
+        XCTAssertEqual(m.openedLooks.map(\.dark), [false, true])
+        for s in m.openedLooks { XCTAssertTrue(s.text.contains("name=\"one\"")) }
+        XCTAssertFalse(o.layouts, "no layouts to ask about")
+    }
+
+    /// 信息 is what the theme's file says; what a card shows beside the name is said with it.
+    func testACardTellsOfItsTheme() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && !m.cards.filter(\.user).isEmpty }
+        let one = try XCTUnwrap(m.cards.first { $0.user })
+        XCTAssertTrue(one.info.contains("主题格式"), one.info)
+        XCTAssertTrue(one.exportable)
+        XCTAssertEqual(m.notes(one), [])
+        var other = one
+        (other.light, other.dark) = (true, false)
+        XCTAssertEqual(m.notes(other), ["无深色"])
+        (other.light, other.dark) = (false, true)
+        XCTAssertEqual(m.notes(other), ["无浅色"])
+        other.usable = false
+        XCTAssertEqual(m.notes(other).first, "这一版用不了")
+    }
+
+    /// Imported anew the theme in use stays in use, as the new file has it; deleted, light and dark are the app's own again.
+    func testTheThemeInUseImportedAnewThenDeleted() throws {
+        let (m, themes) = model()
+        let take = { [self] (f: URL) in
+            m.open(f)
+            wait("asked") { m.opened != nil }
+            m.place(try XCTUnwrap(m.opened))
+            wait("placed") { !m.reading && m.cards.contains { $0.user } }
+        }
+        try take(try file("one"))
+        m.pick(try XCTUnwrap(m.cards.first { $0.user }), systemDark: true)
+        for dark in [false, true] { XCTAssertEqual(m.shown(dark: dark)?.id, "one") }
+        let old = try XCTUnwrap(m.shown(dark: true)?.key)
+        // another file of the same name
+        let again = dir.appendingPathComponent("made/themes/one/theme.xml")
+        let text = try String(contentsOf: again, encoding: .utf8).replacingOccurrences(of: "</theme>", with: "<!-- 2 --></theme>")
+        try text.write(to: again, atomically: true, encoding: .utf8)
+        let second = dir.appendingPathComponent("second.theme")
+        try Themes(home: dir.appendingPathComponent("made").path).export(id: "one", out: second.path)
+        try take(second)
+        XCTAssertEqual(m.cards.filter(\.user).count, 1)
+        let kept = try String(contentsOf: dir.appendingPathComponent("home/themes/one/theme.xml"), encoding: .utf8)
+        XCTAssertTrue(kept.contains("<!-- 2 -->"), "the old one kept")
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.id, "one")
+            // what the keyboard tells one drawn before by
+            XCTAssertNotEqual(m.shown(dark: dark)?.key, old)
+        }
+        m.delete(try XCTUnwrap(m.cards.first { $0.user }))
+        wait("deleted") { !m.reading && !m.cards.contains { $0.user } }
+        XCTAssertNil(m.message)
+        XCTAssertEqual(try themes.list().count, 0)
+        for key in ThemeStore.slotKeys { XCTAssertNil(settings.string(forKey: key), key) }
+        for dark in [false, true] { XCTAssertEqual(m.shown(dark: dark)?.user, false) }
+    }
+
     func testADeletionWhileAFileIsReadWaits() throws {
         let (m, themes) = model()
         m.open(try file("one"))
         wait("the first") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading && m.cards.contains { $0.id == "one" } }
         m.open(try file("two"))
         m.delete(try XCTUnwrap(m.cards.first { $0.id == "one" }))
         m.open(try file("three"))
         XCTAssertTrue(m.busy)
         wait("the second") { m.opened?.name == "two" }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("the third") { m.opened?.name == "three" }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading }
         XCTAssertNil(m.message)
         XCTAssertEqual(Set(try themes.list().map(\.name)), ["two", "three"])
@@ -207,7 +287,7 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one", named: "夜 one"))
         wait("read") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { m.cards.contains { $0.name == "夜 one" && $0.usable } }
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "夜 one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
@@ -237,7 +317,7 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one"))
         wait("read") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { m.cards.contains { $0.name == "one" && $0.usable } }
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
@@ -264,7 +344,7 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one"))
         wait("read") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { m.cards.contains { $0.name == "one" && $0.usable } }
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
@@ -276,7 +356,7 @@ final class ThemesTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.01)
         m.open(try file("again", named: "one"))
         wait("read again") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed again") { !m.reading }
         XCTAssertNotEqual(try themes.list().map(\.key), [key])
         let next = ThemeModel(themes: themes, settings: settings)
@@ -304,6 +384,105 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(cards.filter { $0.id == ids[0] }.count, 1, "\(cards.map(\.id))")
     }
 
+    /// 跟随系统深色模式 turned off, the keyboard stays in the theme it was showing, whichever was last tapped.
+    // @Uat("ST-36")
+    func testTheThemeShownStaysWhenTheSystemIsFollowedNoMore() throws {
+        let name = UUID().uuidString
+        let settings = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { settings.removePersistentDomain(forName: name) }
+        for dark in [false, true] {
+            let m = ThemeModel(themes: Themes(home: dir.path), settings: settings)
+            let both = builtInThemes().filter { $0.light && $0.dark }.map(\.id)
+            let picked = { themePicked(id: $0, user: false, light: true, dark: true) }
+            m.set([ThemeStore.followKey: true, ThemeStore.lightKey: picked(both[0]).light, ThemeStore.darkKey: picked(both[1]).dark,
+                   ThemeStore.normalKey: picked(both[2]).light])
+            let was = try XCTUnwrap(m.shown(dark: dark))
+            m.follow(false, systemDark: dark)
+            XCTAssertEqual(m.shown(dark: dark)?.id, was.id)
+            XCTAssertEqual(m.shown(dark: dark)?.dark, was.dark)
+        }
+    }
+
+    // @Uat("ST-83")
+    func testAnImportedThemeStaysInTheVersionChosen() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && m.cards.contains { $0.user } }
+        let card = try XCTUnwrap(m.cards.first { $0.user })
+        // as 0.8.0 left it: it follows the system
+        settings.set(false, forKey: ThemeStore.followKey)
+        settings.set("user:one#dark", forKey: ThemeStore.normalKey)
+        m.set([:])
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.dark, dark)
+            XCTAssertNil(m.version(systemDark: dark))
+            XCTAssertEqual(m.startDark(card, systemDark: dark), dark)
+        }
+        // 版本 in the page, then the card
+        m.pick(card, systemDark: true)
+        m.pick(card, systemDark: m.startDark(card, systemDark: false))
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.dark, true)
+            XCTAssertEqual(m.version(systemDark: dark), true)
+        }
+        let other = try XCTUnwrap(m.cards.first { $0.id == "suya" })
+        XCTAssertFalse(m.startDark(other, systemDark: false))
+        m.follow(true, systemDark: false)
+        m.pick(card, systemDark: false)
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.id, "one")
+            XCTAssertEqual(m.shown(dark: dark)?.dark, dark)
+        }
+        m.delete(card)
+        wait("deleted") { !m.reading && !m.cards.contains { $0.user } }
+        for key in ThemeStore.slotKeys { XCTAssertNil(settings.object(forKey: key + "_kept"), key) }
+    }
+
+    /// 版本 on the page: neither for an imported theme 0.8.0 chose, so that a tap on either is a choice.
+    // @Uat("ST-83")
+    func testTheVersionRowOfAThemeThatFollowsHasNoneChosen() throws {
+        let m = ThemeModel.shared, s = try XCTUnwrap(Shared.settings)
+        let keys = [ThemeStore.followKey] + ThemeStore.slotKeys.flatMap { [$0, $0 + "_kept"] }
+        let before = keys.map { ($0, s.object(forKey: $0)) }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = window.screen.bounds
+        m.open(try file("versions"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && m.cards.contains { $0.id == "versions" } }
+        let card = try XCTUnwrap(m.cards.first { $0.id == "versions" })
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+            m.delete(card)
+            wait("deleted") { !m.reading }
+            for (k, v) in before { s.set(v, forKey: k) }
+            m.set([:])
+        }
+        s.set(false, forKey: ThemeStore.followKey)
+        s.set("user:versions#dark", forKey: ThemeStore.normalKey)
+        s.removeObject(forKey: ThemeStore.normalKept)
+        m.set([:])
+        window.rootViewController = UIHostingController(rootView: NavigationView { ThemesView() }.navigationViewStyle(.stack))
+        window.isHidden = false
+        func row(_ v: UIView) -> UISegmentedControl? { v as? UISegmentedControl ?? v.subviews.lazy.compactMap(row).first }
+        wait("the row") { row(window) != nil }
+        let version = try XCTUnwrap(row(window))
+        XCTAssertEqual(version.selectedSegmentIndex, UISegmentedControl.noSegment)
+        // the one the system shows now
+        let now = version.traitCollection.userInterfaceStyle == .dark ? 1 : 0
+        version.selectedSegmentIndex = now
+        version.sendActions(for: .valueChanged)
+        wait("chosen") { s.bool(forKey: ThemeStore.normalKept) }
+        XCTAssertEqual(s.string(forKey: ThemeStore.normalKey), now == 1 ? "user:versions#dark" : "user:versions#light")
+        wait("shown") { row(window)?.selectedSegmentIndex == now }
+        m.pick(try XCTUnwrap(m.cards.first { $0.id == "suya" }), systemDark: true)
+        wait("a built-in's") { row(window)?.selectedSegmentIndex == 1 }
+    }
+
     // @Uat("ST-101")
     func testASkinOfAnotherAppIsImported() throws {
         let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
@@ -319,6 +498,35 @@ final class ThemesTests: XCTestCase {
         let shown = themes.shown(slots: ThemeSlots(follow: true, light: "user:\(o.id)", dark: nil, normal: nil), systemDark: false)
         XCTAssertFalse(shown.copies.isEmpty, "the key's image")
         XCTAssertThrowsError(try themes.open(path: skin.path, name: "uat-skin.txt", codec: SkinCodec()))
+    }
+
+    // @Uat("ST-734")
+    func testASkinLetGoLeavesNothing() throws {
+        let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
+        let themes = Themes(home: dir.path)
+        let files = { FileManager.default.enumerator(atPath: self.dir.path)?.compactMap { $0 as? String }.filter { !$0.hasSuffix("themes") } ?? [] }
+        let before = files()
+        let codec = SkinCodec()
+        codec.leave()
+        XCTAssertThrowsError(try themes.open(path: skin.path, name: "uat-skin.bds", codec: codec))
+        XCTAssertEqual(files(), before)
+        XCTAssertEqual(try themes.open(path: skin.path, name: "uat-skin.bds", codec: SkinCodec()).name, "UAT 皮肤")
+    }
+
+    /// The page left ends what was picked on it, and nothing another app gave.
+    // @Uat("ST-734")
+    func testAPageLeftEndsItsOwnImportsAlone() throws {
+        let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
+        let (m, _) = model()
+        let page = SkinCodec()
+        page.leave()
+        m.open(skin, codec: page)
+        m.open(skin)
+        wait("the other app's") { m.opened != nil }
+        XCTAssertNil(m.message)
+        m.giveUp(try XCTUnwrap(m.opened))
+        wait("given up") { !m.reading }
+        XCTAssertNil(m.opened)
     }
 
     /// An encrypted Sogou skin is refused as such: this build holds neither Sogou's key nor its cipher.

@@ -1,4 +1,4 @@
-//! Kotlin `LayoutReaderTest`'s checking cases: what an imported layout gets wrong is a problem with its line.
+//! What an imported layout gets wrong is a problem with its line.
 use youmo_scene::layout::model::{
     Cell, DEFAULT_SHOW, Direction, Face, Key, Layout, LayoutMeta, Letters, OnSplit, Part, Row, RowSplit, Slot, Text,
     Width,
@@ -235,7 +235,7 @@ fn a_scroll_slot_written_wrong_does_not_read() {
             "direction= is a scroll slot's",
         ),
         (scroll_board("<slot kind=\"scroll\" list=\"nine\" show=\"0\"/>", "number", "<row>"), "show=\"0\" is not"),
-        (scroll_board("<slot kind=\"scroll\" list=\"nine\" show=\"9\"/>", "number", "<row>"), "show=\"9\" is not"),
+        (scroll_board("<slot kind=\"scroll\" list=\"nine\" show=\"21\"/>", "number", "<row>"), "show=\"21\" is not"),
         (
             scroll_board("<slot kind=\"scroll\" list=\"nine\" direction=\"diagonal\"/>", "number", "<row>"),
             "direction=\"diagonal\" is not",
@@ -244,7 +244,7 @@ fn a_scroll_slot_written_wrong_does_not_read() {
             scroll_board("<slot kind=\"scroll\" list=\"nine\"><item text=\"a\"/></slot>", "number", "<row>"),
             "<item> is not allowed in <slot>",
         ),
-        (scroll_board(&slot.repeat(3), "number", "<row>"), "more than 2 scroll slots"),
+        (scroll_board(&slot.repeat(11), "number", "<row>"), "more than 10 scroll slots"),
         (scroll_board(slot, "symbols", "<row>"), "not symbols"),
         (scroll_board(slot, "emoji-search", "<row>"), "not emoji-search"),
         (scroll_board(slot, "letters", "<row split=\"halves\">"), "split in halves"),
@@ -507,7 +507,7 @@ fn variants_gaps_with_a_look_and_board_switches() {
     assert_eq!(1, a.variants.len());
     assert_eq!(literal("分词"), a.variants[0].attrs.label);
     assert_eq!(Some(16.0), a.variants[0].attrs.text_size);
-    // a 0.6.0 gap's look and class read, drawn no more (NumberPadsTest)
+    // a 0.6.0 gap's look and class read, drawn no more (number_pads.rs)
     let Cell::Gap(g) = &cells[1] else { panic!("{:?}", cells[1]) };
     assert_eq!(Width::Units(1.0), g.width);
     let Cell::Slot(s) = &cells[2] else { panic!("{:?}", cells[2]) };

@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
@@ -56,8 +57,9 @@ class KeyCapsBoardTest {
         }
     }.sorted()
 
-    private fun cap(shortcut: String, layout: String): SceneKeyCell {
-        val f = KeyCaps.key(ctx, "", "", marked = false, dimmed = false, shortcut = KeyCaps.Shortcut(shortcut, SwipeSlotsCache.current, layout = layout)) as FrameLayout
+    private fun cap(shortcut: String, layout: String, punctuation: Map<String, String> = emptyMap()): SceneKeyCell {
+        val key = KeyCaps.Shortcut(shortcut, SwipeSlotsCache.current, punctuation, layout = layout)
+        val f = KeyCaps.key(ctx, "", "", marked = false, dimmed = false, shortcut = key) as FrameLayout
         val cell = (0 until f.childCount).map(f::getChildAt).filterIsInstance<SceneKeyCell>().single()
         cell.measure(View.MeasureSpec.makeMeasureSpec(SIZE, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(SIZE, View.MeasureSpec.EXACTLY))
         cell.layout(0, 0, SIZE, SIZE)
@@ -91,6 +93,49 @@ class KeyCapsBoardTest {
     @Test
     fun daqiansCapsKeepTheKeyboardsMarks() {
         check("大千", KeyNames.ZHUYIN, KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL))
+    }
+
+    private fun said(k: KeyNode) = k.ops(false).filterIsInstance<Op.Text>().map { it.text }
+
+    // the marks of the input method's, on the punctuation keys, the nine keys' 1 and the letters' corners
+    // @Uat("TBL-69")
+    @Test
+    fun theCapsPunctuationIsTheKeyboardsOwn() {
+        val english = KeyboardHarness.ENGLISH
+        val boards = listOf(
+            Triple(KeyNames.STROKE, InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔", "zh_CN"), null),
+            Triple(KeyNames.QWERTY, KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.FULL)),
+            Triple(KeyNames.NINE, KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)),
+            Triple(KeyNames.K14, KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14)),
+            Triple(KeyNames.ZHUYIN_NINE, KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_NINE)),
+            Triple(KeyNames.QWERTY, english, null),
+        )
+        for ((layout, im, keyboards) in boards) {
+            KeyboardHarness(keyboards = keyboards, im = im).use { h ->
+                h.start()
+                val marks = if (im == english) emptyMap() else ChinesePunctuation.map
+                h.chinesePunctuation(im, marks)
+                val keys = h.keys().filterIsInstance<SceneShownKey>().map { it.node }.filter { it.shortcut != null && it.copy == 0 }
+                    // what these show follows the field, the method and what is typed
+                    .filter { k -> listOf("return", "space", "lang").none { it in k.shortcut!! } }
+                val drawn = keys.flatMap(::said)
+                assertTrue("$layout ${im.uniqueName}: $drawn", drawn.any { (if (im == english) "," else "，") in it || "：" in it })
+                for (k in keys) assertEquals("$layout ${im.uniqueName} ${k.shortcut}", said(k), said(cap(k.shortcut!!, layout, marks).keyNode!!))
+            }
+        }
+    }
+
+    // a page draws its keys' caps of one board made once, not once each
+    @Test
+    fun aPagesCapsAreOfOneBoard() {
+        val before = SceneKeyCell.boardsMade
+        val caps = ('a'..'z').map { cap("full/$it", KeyNames.QWERTY) }
+        assertEquals(('a'..'z').map { "full/$it" }, caps.map { it.keyNode!!.shortcut })
+        assertEquals(1, SceneKeyCell.boardsMade - before)
+        // a setting that changes what the board shows makes another
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
+        cap("full/a", KeyNames.QWERTY).keyNode!!
+        assertEquals(2, SceneKeyCell.boardsMade - before)
     }
 
     private companion object {

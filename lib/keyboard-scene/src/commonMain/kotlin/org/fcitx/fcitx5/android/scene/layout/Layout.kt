@@ -19,11 +19,7 @@ class Layout(
     val basedOn: String? = null,
     val meta: LayoutMeta? = null,
     val pads: List<String>? = null,
-) {
-    /** The one place a layout is remade from another (KeyData), so a new member needs carrying over here alone. */
-    fun with(defaults: KeyAttrs, parts: List<Part>, popups: Boolean): Layout =
-        Layout(id, name, family, columns, onSplit, defaults, parts, preview, popups, basedOn, meta, pads)
-}
+)
 
 data class LayoutMeta(val author: String?, val version: String?, val license: String?, val minApp: String?, val description: String?)
 
@@ -47,9 +43,7 @@ class Row(
     val defaults: KeyAttrs,
     val cells: List<Cell>,
     val line: Int,
-) : Part {
-    fun withCells(cells: List<Cell>): Row = Row(id, indent, endIndent, height, condition, split, defaults, cells, line)
-}
+) : Part
 
 sealed interface Width {
     data class Units(val units: Double) : Width
@@ -77,8 +71,6 @@ class Key(
     val place: Int? = null,
 ) : Cell {
     val leans: Boolean get() = letters != null && letters.group.length >= 2 && lean != false
-
-    fun named(shortcut: String): Key = Key(id, condition, attrs.copy(shortcut = shortcut), popup, menu, line, variants, letters, lean, place)
 }
 
 data class Letters(val rows: List<String>) {
@@ -168,15 +160,12 @@ sealed interface Text {
     }
 
     companion object {
-        val WITH_LETTER = setOf("case", "root", "sp-hint", "alt")
-        val WITH_NUMBER = setOf("zhuyin-group", "nine-letters")
-
         const val GROUP = "group"
+
+        /** The letters given, over what 双拼's scheme has on them; `{sp-hint:x}` is that alone. */
+        const val SP_KEYS = "sp-keys"
 
         /** Up to four in `label=` alone: older readers took one anywhere, so a pack for them writes no run. */
         const val PUNCT = "punct"
-        val PLAIN = setOf("ime-name", "return", "confirm", "table-extra", "comma", "period", "back")
-
-        val ICONS = setOf("shift-icon", "return-icon", "hold-badge", "lock-icon")
     }
 }

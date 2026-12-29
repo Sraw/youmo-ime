@@ -11,9 +11,6 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.io.RandomAccessFile
-import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
 
 class JvmFiles(val dir: File) : UserFiles {
     override fun file(name: String) = JvmFile(File(dir, name))
@@ -47,8 +44,6 @@ class JvmFiles(val dir: File) : UserFiles {
     // directory lengths too, as the stash's limit has always counted them
     override fun size() = dir.walk().sumOf { it.length() }
 
-    override fun delete() = dir.delete()
-
     override fun deleteAll() = dir.deleteRecursively()
 
     override fun renameTo(dest: UserFiles) = dir.renameTo((dest as JvmFiles).dir)
@@ -71,11 +66,7 @@ class JvmFile(val file: File) : LogFile {
 
     override fun read() = file.readBytes()
 
-    override fun read(length: Int) = ByteArray(length).also { bytes -> RandomAccessFile(file, "r").use { it.readFully(bytes) } }
-
     override fun input(): InputStream = FileInputStream(file)
-
-    override fun map(): ByteBuffer = RandomAccessFile(file, "r").use { f -> f.channel.map(FileChannel.MapMode.READ_ONLY, 0, f.length()) }
 
     override fun lastModified() = file.lastModified()
 
@@ -85,19 +76,9 @@ class JvmFile(val file: File) : LogFile {
 
     override fun append(): LogOutput = Output(FileOutputStream(file, true))
 
-    override fun truncate(length: Long) = RandomAccessFile(file, "rw").use { it.setLength(length) }
-
     override fun renameTo(dest: LogFile) = file.renameTo((dest as JvmFile).file)
 
     override fun delete() = file.delete()
-
-    override fun createNew() = file.createNewFile()
-
-    override fun mkdirs() {
-        file.parentFile?.mkdirs()
-    }
-
-    override fun beside(suffix: String) = JvmFile(File(file.path + suffix))
 
     override fun toString() = file.toString()
 

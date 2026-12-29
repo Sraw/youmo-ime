@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.data.clipboard
 
+import androidx.paging.PagingSource
 import androidx.room.Room
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
@@ -13,6 +14,7 @@ import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +43,10 @@ class ClipboardManagerClosedTest {
         ClipboardManager.closeDatabase()
         assertNull(ClipboardManager.get(1))
         assertEquals(emptyList<ClipboardEntry>(), ClipboardManager.entries(favorite = true))
+        // the panel's filter, whose launch has no handler either
+        val load = PagingSource.LoadParams.Refresh<Int>(key = null, loadSize = 16, placeholdersEnabled = true)
+        assertTrue(ClipboardManager.entriesOf(listOf(1)).load(load) is PagingSource.LoadResult.Error)
+        assertEquals(emptyList<Pair<Int, Int>>(), ClipboardManager.kinds(favorite = false, masked = true))
         assertEquals(0, ClipboardManager.outdatedBy(0))
         assertNull(ClipboardManager.favorite(1))
         assertNull(ClipboardManager.favoritesToBackUp())

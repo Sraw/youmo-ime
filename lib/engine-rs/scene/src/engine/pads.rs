@@ -1,4 +1,4 @@
-//! Kotlin `Pads`: the handwriting pad's ink and grid.
+//! The handwriting pad's ink and grid.
 use crate::kt::OMap;
 use crate::kt::{oget, round_int};
 use crate::scene::{Ink, Op};

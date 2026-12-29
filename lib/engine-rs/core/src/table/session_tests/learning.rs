@@ -8,6 +8,7 @@ use crate::learn::LearnRecord;
 use crate::learn::habit_ranker::Tier;
 use crate::learn::simplifier::Simplifier;
 use crate::pinyin::syllables;
+use crate::session::UserSide;
 use crate::user::Entry;
 
 fn wubi() -> Dictionary {
@@ -221,7 +222,7 @@ fn an_imported_word_comes_after_the_tables_first_and_the_users_own() {
     assert_eq!(t.session.why(1).and_then(|w| w.tier), Some(Tier::Imported));
 }
 
-fn one_import(typist: &Typist) {
+pub(super) fn one_import(typist: &Typist) {
     typist.log.lock().unwrap().imports(vec![
         LearnRecord::ImportBatch { id: 1, file: u16s("词.txt"), local_day: 0, count: 1 },
         LearnRecord::Imported { batch: 1, order: 0, text: u16s("人山"), reading: u16s("ren shan") },
@@ -624,6 +625,60 @@ fn a_word_typed_a_character_at_a_time_is_learned_but_where_blocked_or_deleted_an
     }));
 }
 
+fn field(t: &mut Typing) {
+    t.act(Action::Context(Context { started: true, after: Some(Text::new()), ..Context::of(Text::new()) }));
+}
+
+// 乵交 and 人 to the model
+// @Uat("TBL-11")
+#[test]
+fn a_run_typed_alone_is_learned_whole_at_once() {
+    type Done = fn(&Typist, &mut Typing);
+    // (why, before, typed, after, whether 乵交人 and 乵交 are the user's)
+    let nothing: Done = |_, _| {};
+    let rows: [(&str, Done, &str, Done, [bool; 2]); 6] = [
+        ("alone", nothing, "wa vb ps ", nothing, [true, true]),
+        ("after a word picked", |_, t| _ = pick(t, "kkkk", "乵亵"), "wa vb ps ", nothing, [false, true]),
+        ("deleted before", |l, _| l.habits.delete(&u16s("乵交人")), "wa vb ps ", nothing, [false, true]),
+        ("where nothing is learned", |_, t| t.session.set_learning(false), "wa vb ps ", nothing, [false, false]),
+        (
+            "left for a field that learns nothing",
+            nothing,
+            "wa vb ps ",
+            |_, t| t.session.set_learning(false),
+            [true, true],
+        ),
+        ("more than four", nothing, "wa vb ps ps ps ", nothing, [false, true]),
+    ];
+    agree(rows.map(|(why, before, codes, after, expected)| {
+        let typist = Typist::new();
+        let table = apart(false);
+        let mut parts = typist.parts(&table, kept());
+        reading_any(&mut parts);
+        let mut t = typist.with(&table, parts);
+        field(&mut t);
+        before(&typist, &mut t);
+        t.keys(codes);
+        after(&typist, &mut t);
+        // as a field left: the reset, then the next one's context
+        t.act(Action::Reset);
+        field(&mut t);
+        (why, ["乵交人", "乵交"].map(|w| typist.habits.mine_order(&u16s(w)) >= 0), expected)
+    }));
+}
+
+// each copy is the whole record's again, and there was one a word
+#[test]
+fn learning_from_a_run_copies_no_state() {
+    let typist = Typist::new();
+    let table = apart(true);
+    let mut parts = typist.parts(&table, kept());
+    reading_any(&mut parts);
+    typed_apart(&mut typist.with(&table, parts), "hh ps wa vb");
+    assert!(typist.habits.mine_order(&u16s("乭人")) >= 0 && typist.uses("wavb", "乵交") == 1);
+    assert_eq!(typist.user.borrow().as_ref().map(UserSide::states_copied), Some(0));
+}
+
 // @Uat("TBL-113")
 #[test]
 fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {
@@ -644,13 +699,18 @@ fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {
 #[test]
 fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users() {
     type Before = fn(&Typist);
+    type Blocked = &'static [&'static str];
     let delete: Before = |t| t.habits.delete(&u16s("乵交"));
-    // (why, whether the table has 丁訂, what was done before, its uses, whether 乵交 is the user's after)
-    let rows: [(&str, bool, Before, i32, bool); 5] = [
-        ("the table's own", true, |_| {}, 1, false),
+    // (why, whether the table has 丁訂, what is blocked everywhere, what was done before, its uses, whether 乵交 is the
+    // user's after)
+    let rows: [(&str, bool, Blocked, Before, i32, bool); 7] = [
+        ("the table's own", true, &[], |_| {}, 1, false),
+        ("blocked everywhere as the table writes it", true, &["丁訂"], |_| {}, 0, false),
+        ("blocked everywhere simplified, in pinyin", true, &["乵交"], |_| {}, 0, false),
         (
             "blocked under its code",
             true,
+            &[],
             |t| {
                 let code = Code::new(kinds::table(&u16s("wubi")), u16s("wavb"));
                 t.habits.block_under(&code, &u16s("丁訂"), true);
@@ -658,21 +718,23 @@ fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_i
             0,
             false,
         ),
-        ("deleted as it is simplified", true, delete, 0, false),
-        ("not the table's: its code would never offer it", false, |_| {}, 0, false),
+        ("deleted as it is simplified", true, &[], delete, 0, false),
+        ("not the table's: its code would never offer it", false, &[], |_| {}, 0, false),
         (
             "nor is it a use of the user's, simplified",
             false,
+            &[],
             |t| t.log.lock().unwrap().make_mine(&u16s("乵交"), &u16s("ren ren")),
             0,
             true,
         ),
     ];
-    agree(rows.map(|(why, listed, before, uses, mine)| {
+    agree(rows.map(|(why, listed, blocked, before, uses, mine)| {
         let typist = Typist::new();
         before(&typist);
         let table = dictionary(&["wa 丁", "vb 訂", "wavb 丁訂"][..if listed { 3 } else { 2 }]);
-        let mut parts = typist.parts(&table, kept());
+        let shared = Rc::new(Given { blocked: blocked.to_vec(), ..Given::default() });
+        let mut parts = TableParts { shared, ..typist.parts(&table, kept()) };
         let simplifier = Simplifier::read("訂\t交\n丁\t乵 丁\n".as_bytes(), b"");
         parts.language.as_mut().unwrap().simplify = Box::new(move |t| simplifier.simplify(t));
         reading_any(&mut parts);
@@ -766,19 +828,21 @@ fn a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint() {
 }
 
 #[test]
-fn the_end_of_a_cleared_fields_text_begins_no_word_before_the_next() {
+fn the_end_of_a_text_read_begins_no_word_before_the_next() {
     // 万亾 is a word of the model's
     let table = dictionary(&["g 亾", "abcd 丨", "abcd 亇"]);
-    agree([(false, ("万亾", "亾")), (true, ("亾", "万亾"))].map(|(cleared, (prev, not))| {
+    let (whole, own) = (("万亾", "亾"), ("亾", "万亾"));
+    let rows = [
+        ("there still", false, 0, whole),
+        ("a phone's, cleared", true, 0, whole),
+        ("a computer's, read", true, 1, own),
+    ];
+    agree(rows.map(|(why, cleared, read_to, (prev, not))| {
         let typist = Typist::new();
         let mut t = typist.with(&table, typist.parts(&table, kept()));
-        t.act(Action::Context(Context { cleared, ..Context::of(u16s("万")) }));
+        t.act(Action::Context(Context { cleared, read_to, ..Context::of(u16s("万")) }));
         t.keys("g ");
         pick(&mut t, "abcd", "亇");
-        (
-            if cleared { "cleared" } else { "there still" },
-            (typist.pair(prev, "亇"), typist.pair(not, "亇")),
-            (true, false),
-        )
+        (why, (typist.pair(prev, "亇"), typist.pair(not, "亇")), (true, false))
     }));
 }

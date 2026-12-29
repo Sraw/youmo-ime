@@ -2,9 +2,10 @@
 //! layout given once as their files' text and read on the thread that builds, the text sizes a build lacks asked back
 //! and told in batches. Each binding (uniffi, N-API) wraps these, so the bytes are one encoding.
 use crate::canvas::cell_layout;
-use crate::engine::env::Env;
+use crate::engine::bar_look::{BarLook, Base, over};
+use crate::engine::env::{Env, KeyStyleOver};
 use crate::engine::measure::{Material, TextMeasurer, TextMetrics};
-use crate::engine::popups::{MenuCell, PopupKeys, PopupMotion};
+use crate::engine::popups::{FitWords, MenuCell, PopupKeys, PopupMotion};
 use crate::engine::scene_builder::SceneBuilder;
 use crate::json::env_json;
 use crate::kt::{OMap, oget};
@@ -14,7 +15,8 @@ use crate::parsed::{Parsed, Problem};
 use crate::scene::{KeyEffect, KeyNode, KeyState, MarkFate, Op, Scene, SlotNode};
 use crate::shape::{PathOp, Rect, Shape};
 use crate::theme::cascade::Cascades;
-use crate::theme::model::SystemColors;
+use crate::theme::model::{Style, SystemColors};
+use crate::theme::pack_check::legible;
 use crate::theme::reader::theme as read_theme;
 use crate::theme::{Argb, Theme, Transition};
 use std::any::Any;
@@ -23,7 +25,7 @@ use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -37,7 +39,7 @@ const KEPT_LAYOUTS: usize = 16;
 // scene is made, never between the builds of one (they would ask again for what was told)
 pub const KEPT_SIZES: usize = 4096;
 
-/// A theme as its file's text (ThemeWriter's), the version drawn and the system's colours its `system()` takes;
+/// A theme as its file's text (the writer's), the version drawn and the system's colours its `system()` takes;
 /// [files_in] a pack's directory, its files named by their paths there (a path is not a name a theme file may give).
 pub struct ThemeText {
     id: u64,
@@ -63,6 +65,8 @@ enum LayoutSource {
     Text { layout: String, fragments: HashMap<String, String> },
     // a file of the user's, drawn as `layout::user` holds it
     User(String),
+    // read already: a theme's board with the app's key data on it, or a panel's rows put together
+    Read(Box<LayoutRead>),
     // made, not read: no file could say a literal `{` or a size of many decimals, which a grid's cell may have
     Cell(Box<Result<KeyAttrs, Vec<Problem>>>),
 }
@@ -75,6 +79,12 @@ impl LayoutText {
     /// A layout of the user's, its file's text.
     pub fn user(text: String) -> Self {
         LayoutText { id: NEXT_ID.fetch_add(1, Ordering::Relaxed), source: LayoutSource::User(text) }
+    }
+
+    /// One read already, with the fragments it includes.
+    pub fn read(layout: Layout, fragments: OMap<String, Fragment>) -> Self {
+        let source = LayoutSource::Read(Box::new((layout, fragments)));
+        LayoutText { id: NEXT_ID.fetch_add(1, Ordering::Relaxed), source }
     }
 
     /// Kotlin `SceneKeyCell.build`'s layout of [attrs].
@@ -92,6 +102,9 @@ pub type SizeKey = (String, String, i32, u64, u64);
 #[derive(Default)]
 pub struct Sizes {
     known: Mutex<HashMap<SizeKey, TextMetrics>>,
+    // the most kept after a scene: a keyboard that needs more than the cap by itself (300 keys) would else measure
+    // every text again each build. 0: emptied, the next scene made says what it needs
+    room: AtomicUsize,
 }
 
 impl Sizes {
@@ -145,6 +158,38 @@ type Kept<T> = RefCell<Vec<(u64, Rc<Result<T, Vec<Problem>>>)>>;
 thread_local! {
     static THEMES: Kept<ThemeRead> = const { RefCell::new(Vec::new()) };
     static LAYOUTS: Kept<LayoutRead> = const { RefCell::new(Vec::new()) };
+    // the environment last asked of, as text and whether a pack's theme is drawn: each key's bubble asks of its board's
+    static LAST_ENV: RefCell<Option<(String, bool, Rc<Env>)>> = const { RefCell::new(None) };
+    // the theme and environment last asked of, and its popups' motions in [POPUPS]' order
+    static MOTIONS: RefCell<Option<(u64, Rc<Env>, PopupMotions)>> = const { RefCell::new(None) };
+}
+
+const POPUPS: [&str; 3] = ["preview", "popup", "menu"];
+
+type PopupMotions = [Option<PopupMotion>; 3];
+
+// a megabyte once its boards are drawn, which none asks for again. Let go of on the thread that drew by it; dropped on
+// another, it goes as later ones push it out
+impl Drop for ThemeText {
+    fn drop(&mut self) {
+        let_go(&THEMES, self.id);
+    }
+}
+
+impl Drop for LayoutText {
+    fn drop(&mut self) {
+        let_go(&LAYOUTS, self.id);
+    }
+}
+
+fn let_go<T>(of: &'static std::thread::LocalKey<Kept<T>>, id: u64) {
+    // no table: the thread is ending
+    let gone = of.try_with(|v| {
+        let mut v = v.try_borrow_mut().ok()?;
+        let i = v.iter().position(|(k, _)| *k == id)?;
+        Some(v.remove(i))
+    });
+    drop(gone);
 }
 
 fn kept<T>(
@@ -170,6 +215,21 @@ fn kept<T>(
         v.push((id, r.clone()));
     });
     r
+}
+
+fn env_read(text: &str, pack: bool) -> Result<Rc<Env>, Vec<Problem>> {
+    let last = |last: &Option<(String, bool, Rc<Env>)>| match last {
+        Some((of, p, env)) if *p == pack && of == text => Some(env.clone()),
+        _ => None,
+    };
+    if let Some(env) = LAST_ENV.with_borrow(last) {
+        return Ok(env);
+    }
+    let mut env = problems(env_json::read(text))?;
+    flat_by_choice(&mut env, pack);
+    let env = Rc::new(env);
+    LAST_ENV.set(Some((text.to_owned(), pack, env.clone())));
+    Ok(env)
 }
 
 fn problems<T>(p: Parsed<T>) -> Result<T, Vec<Problem>> {
@@ -209,11 +269,41 @@ pub fn theme_files(t: &ThemeText) -> (OMap<String, String>, OMap<String, String>
 }
 
 /// The theme's colours by name, for this light or dark (`Theme.colors`): what a host draws beside the scene takes them.
+/// With them the accent as a notice's button (撤销) is written, toward its ground's text till it reads (Kotlin
+/// `UndoChip.undoColour`): `noticeAction` on the popup's ground, `barAction` on the bar's, `pageAction` on the
+/// background.
 pub fn theme_colors(t: &ThemeText) -> OMap<String, Argb> {
     match &*theme_read(t) {
-        Ok(read) => read.theme.colors.clone(),
+        Ok(read) => {
+            let mut colors = read.theme.colors.clone();
+            let accent = |ground: Option<Argb>, toward: &str| {
+                Some(Argb(legible(oget(&colors, "accentKey")?.0, ground?.0, oget(&colors, toward)?.0)))
+            };
+            let background = oget(&colors, "background").copied();
+            let bar = match BarLook::of(&read.cascades, &themed(&read.theme, &Default::default()), false).base {
+                Some(Base::Solid(c)) => background.map(|b| over(c, b)),
+                Some(Base::Picture { fallback, .. }) => background.map(|b| over(fallback, b)),
+                None => background,
+            };
+            let own = [
+                ("noticeAction", accent(oget(&colors, "popupBackground").copied(), "popupText")),
+                ("barAction", accent(bar, "candidateText")),
+                ("pageAction", accent(background, "keyText")),
+            ];
+            colors.retain(|(name, _)| own.iter().all(|(o, _)| o != name));
+            colors.extend(own.into_iter().filter_map(|(name, c)| Some((name.to_string(), c?))));
+            colors
+        }
         Err(_) => Vec::new(),
     }
+}
+
+/// The window's scenes as Android's `SceneWindow.scenes`, for a bar that is one over every window form (no floating,
+/// split or one-handed); [key_style] is `key_style_choice::json`'s. `dark` comes with the theme.
+pub fn window_scenes(landscape: bool, compact: bool, key_style: Option<&str>) -> Vec<String> {
+    let flat = key_style.is_some_and(|k| k.contains(r#""flat":true"#));
+    let on = [(compact, "compact"), (landscape, "landscape"), (flat, "flat")];
+    on.into_iter().filter(|(on, _)| *on).map(|(_, s)| s.to_string()).collect()
 }
 
 /// The bar's own ground (`BarLook.base`): none where the keyboard's shows through, as Android's bar over the board.
@@ -249,6 +339,16 @@ pub fn theme_picker(
     let read = read.as_ref().as_ref().ok()?;
     let looks = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone()));
     Some(looks.picker(&themed(&read.theme, scenes), side))
+}
+
+/// The bar's and the panels' looks a platform drawing its own takes ([PanelLooks::shell]).
+///
+/// [PanelLooks::shell]: crate::engine::panel_looks::PanelLooks::shell
+pub fn theme_shell(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<crate::engine::panel_looks::Shell> {
+    let read = theme_read(t);
+    let read = read.as_ref().as_ref().ok()?;
+    let looks = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone()));
+    Some(looks.shell(&themed(&read.theme, scenes)))
 }
 
 // dark as Kotlin's `theme.isDark`, the variant drawn: a theme with only a light one draws no `@dark` even when asked
@@ -300,15 +400,24 @@ pub fn layout_nodes(
 /// Kotlin `KeyResolver`'s lists with no setting of the user's: each named key of [l] and its built-in list (none for
 /// a key of none); [caps] as Shift has the letters.
 pub fn key_lists(l: &LayoutText, caps: bool) -> Vec<(String, crate::keys::DefaultList)> {
-    key_lists_of(l, caps, false)
+    key_lists_of(l, caps, false, false)
 }
 
-/// As [key_lists]; [semicolon]: 双拼's scheme types `;` (微软), on the 18 keys' L.
-pub fn key_lists_of(l: &LayoutText, caps: bool, semicolon: bool) -> Vec<(String, crate::keys::DefaultList)> {
+/// As [key_lists]; [semicolon]: 双拼's scheme types `;` (微软), on the 18 keys' L; [split]: and the board is in halves.
+pub fn key_lists_of(
+    l: &LayoutText,
+    caps: bool,
+    semicolon: bool,
+    split: bool,
+) -> Vec<(String, crate::keys::DefaultList)> {
     use crate::keys::{KeyId, default_marks, key_defaults};
     let read = layout_read(l);
     let Ok((layout, fragments)) = read.as_ref() else { return Vec::new() };
-    let variant = crate::keys::KeyboardVariant { semicolon, ..default_marks::variant_of(layout, None) };
+    let variant = crate::keys::KeyboardVariant {
+        semicolon,
+        split_semicolon: semicolon && split,
+        ..default_marks::variant_of(layout, None)
+    };
     default_marks::nodes(layout, fragments)
         .into_iter()
         .filter_map(|(name, facts)| {
@@ -317,17 +426,6 @@ pub fn key_lists_of(l: &LayoutText, caps: bool, semicolon: bool) -> Vec<(String,
             key_defaults::of(Some(&id), &variant, &facts, caps).map(|list| (name, list))
         })
         .collect()
-}
-
-/// Kotlin `DefaultMarks` of [l] as EnvJson's `marks` member: its keys' corners with no setting of the user's,
-/// [punctuation] mapping those typed as keys.
-pub fn layout_marks(l: &LayoutText, punctuation: &OMap<String, String>) -> Option<String> {
-    use crate::keys::default_marks;
-    let read = layout_read(l);
-    let (layout, fragments) = read.as_ref().as_ref().ok()?;
-    let variant = default_marks::variant_of(layout, None);
-    let nodes = default_marks::nodes(layout, fragments);
-    Some(default_marks::json(&default_marks::shortcuts(&variant, punctuation, true, &nodes)))
 }
 
 /// Its keys' corners, each way of a key as [way] has it.
@@ -347,6 +445,8 @@ fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {
     match &l.source {
         // not kept: a grid's cells, each its own, would push the boards' out
         LayoutSource::Cell(attrs) => Rc::new(attrs.as_ref().clone().map(|a| (cell_layout(a), Vec::new()))),
+        // nor these, read once already: a second of each board would stay after its first
+        LayoutSource::Read(read) => Rc::new(Ok(read.as_ref().clone())),
         LayoutSource::User(text) => kept(&LAYOUTS, l.id, KEPT_LAYOUTS, || {
             let none = || vec![Problem { line: 0, message: "no layout of the user's".into() }];
             user::read(text).as_ref().and_then(user::held).ok_or_else(none)
@@ -365,10 +465,11 @@ fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {
 /// What a panic caught in a build is called in its refusal; the binding counts and logs it its own way.
 pub type Panicked<'a> = &'a dyn Fn(&(dyn Any + Send)) -> String;
 
-/// Kotlin `SceneBuilder(theme, env, measurer, cascades = …).build(layout, fragments)`: [env] as EnvJson's; the
+/// [env] as env_json reads it; the
 /// scene's bytes (SceneBytes), the problems that refused it, or the texts [sizes] is to be told first.
 pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, panicked: Panicked<'_>) -> Vec<u8> {
-    answered(theme, env, sizes, panicked, Bytes::scene, |t, mut env, asking| {
+    answered(theme, env, sizes, panicked, Bytes::scene, |t, env, asking| {
+        let mut env = Env::clone(env);
         let l = layout_read(layout);
         let (built, fragments) = l.as_ref().as_ref().map_err(Clone::clone)?;
         // where the env names none: the layout's own name, and for a user's its based-on's too
@@ -386,23 +487,58 @@ pub fn scene_bytes(scene: &Scene) -> Vec<u8> {
     out.0
 }
 
-/// What Kotlin `SceneBuilder`'s popup methods are asked, each answered as its own value (see [Bytes::popup]).
+/// What the popup methods are asked, each answered as its own value (see [Bytes::popup]).
 pub enum PopupAsk {
-    Preview { text: String, key_width: f64, size: Option<f64> },
-    Motion { widget: String },
+    Preview {
+        text: String,
+        key_width: f64,
+        size: Option<f64>,
+    },
+    Motion {
+        widget: String,
+    },
     WordsSize,
     Padding,
-    PreviewWidth { text: String, size: f64 },
-    Keys { labels: Vec<String>, columns: i32, room: Option<f64>, min_width: f64, height: f64 },
-    Popup { labels: Vec<String>, rows: Vec<Vec<i32>>, width: f64, height: f64, size: f64, selected: i32 },
-    MenuKeys { cells: Vec<MenuCell> },
-    Menu { cells: Vec<MenuCell>, order: Vec<i32>, selected: i32, disabled: Vec<i32> },
+    PreviewWidth {
+        text: String,
+        size: f64,
+    },
+    /// The bubble of words, made to fit it by [fit].
+    Words {
+        text: String,
+        key_width: f64,
+        fit: FitWords,
+    },
+    Keys {
+        labels: Vec<String>,
+        columns: i32,
+        room: Option<f64>,
+        min_width: f64,
+        height: f64,
+    },
+    Popup {
+        labels: Vec<String>,
+        rows: Vec<Vec<i32>>,
+        width: f64,
+        height: f64,
+        size: f64,
+        selected: i32,
+    },
+    MenuKeys {
+        cells: Vec<MenuCell>,
+    },
+    Menu {
+        cells: Vec<MenuCell>,
+        order: Vec<i32>,
+        selected: i32,
+        disabled: Vec<i32>,
+    },
 }
 
-/// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [build] answers.
+/// The popup methods, as [build] answers.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicked: Panicked<'_>) -> Vec<u8> {
     answered(theme, env, sizes, panicked, Bytes::popup, |t, env, asking| {
-        let b = SceneBuilder::new(t.theme.clone(), &env, asking, &Material, Some(&t.cascades));
+        let b = SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades));
         problems(match ask {
             PopupAsk::Preview { text, key_width, size } => b.preview(&text, key_width, size).map(PopupAnswer::Scene),
             PopupAsk::Motion { widget } => b.popup_motion(&widget).map(PopupAnswer::Motion),
@@ -410,6 +546,9 @@ pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicke
             PopupAsk::Padding => b.preview_padding().map(|p| PopupAnswer::Numbers(vec![p])),
             PopupAsk::PreviewWidth { text, size } => {
                 b.preview_width(&text, size).map(|w| PopupAnswer::Numbers(vec![w]))
+            }
+            PopupAsk::Words { text, key_width, fit } => {
+                b.preview_words(&text, key_width, fit, &|| asking.lacking.borrow().len()).map(PopupAnswer::Scene)
             }
             PopupAsk::Keys { labels, columns, room, min_width, height } => b
                 .popup_keys(&labels, columns, room, min_width, height)
@@ -427,6 +566,51 @@ pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicke
     })
 }
 
+/// How the theme moves [widget] (`preview`, `popup`, `menu`) coming and going, None where it does not: asked at every
+/// bubble, so the environment is read only for a theme that moves its popups, and once for one that stays.
+pub fn popup_motion(theme: &ThemeText, env: &str, widget: &str, panicked: Panicked<'_>) -> Option<PopupMotion> {
+    let read = || {
+        let t = theme_read(theme);
+        let t = t.as_ref().as_ref().ok()?;
+        let moves = |s: &Style| s.values.iter().any(|(k, _)| k == "appear" || k == "transition");
+        let popup = |s: &Style| s.selectors.iter().any(|x| POPUPS.contains(&x.widget.as_str()));
+        if !t.theme.styles.iter().any(|s| moves(s) && popup(s)) {
+            return None;
+        }
+        let e = env_read(env, theme.files_in.is_some()).ok()?;
+        if let Some(m) = MOTIONS.with_borrow(|kept| {
+            let (id, of, motions) = kept.as_ref()?;
+            (*id == theme.id && Rc::ptr_eq(of, &e)).then(|| motions.clone())
+        }) {
+            return Some(m);
+        }
+        let asking = Asking { known: &Sizes::default(), lacking: RefCell::new(Vec::new()) };
+        let b = SceneBuilder::new(t.theme.clone(), &e, &asking, &Material, Some(&t.cascades));
+        let motions = POPUPS.map(|w| b.popup_motion(w).or_null().flatten());
+        drop(b);
+        MOTIONS.set(Some((theme.id, e, motions.clone())));
+        Some(motions)
+    };
+    let motions = catch_unwind(AssertUnwindSafe(read)).unwrap_or_else(|p| {
+        panicked(&*p);
+        None
+    })?;
+    POPUPS.iter().position(|w| *w == widget).and_then(|i| motions[i].clone())
+}
+
+/// 按键边框 无边框, where the host says it by `keyStyle` alone: the theme's `@flat` styles hold. An app's own theme says all
+/// of its flat keys with them (Android's `LookTheme`: the space a strip, Return a circle); a pack's lose their faces too.
+fn flat_by_choice(env: &mut Env, pack: bool) {
+    if env.flat || !env.key_style.as_ref().is_some_and(|k| k.flat) {
+        return;
+    }
+    env.flat = true;
+    if !pack {
+        env.key_style =
+            env.key_style.take().map(|k| KeyStyleOver { flat: false, radius_dp: None, ..k }).filter(|k| !k.none());
+    }
+}
+
 enum PopupAnswer {
     Scene(Scene),
     Motion(Option<PopupMotion>),
@@ -441,7 +625,7 @@ fn answered<T>(
     measurer: &Sizes,
     panicked: Panicked<'_>,
     write: fn(&mut Bytes, &T),
-    make: impl FnOnce(&ThemeRead, Env, &Asking<'_>) -> Result<T, Vec<Problem>>,
+    make: impl FnOnce(&ThemeRead, &Env, &Asking<'_>) -> Result<T, Vec<Problem>>,
 ) -> Vec<u8> {
     // the encoding too: a panic anywhere is a refusal, never one through the binding
     catch_unwind(AssertUnwindSafe(|| {
@@ -449,8 +633,7 @@ fn answered<T>(
         let built = catch_unwind(AssertUnwindSafe(|| -> Result<T, Vec<Problem>> {
             let t = theme_read(theme);
             let t = t.as_ref().as_ref().map_err(Clone::clone)?;
-            let env: Env = problems(env_json::read(env))?;
-            make(t, env, &asking)
+            make(t, &*env_read(env, theme.files_in.is_some())?, &asking)
         }))
         .unwrap_or_else(|p| Err(vec![Problem::new(0, format!("the scene could not be built: {}", panicked(&*p)))]));
         let mut out = Bytes(Vec::with_capacity(16 * 1024));
@@ -469,8 +652,12 @@ fn answered<T>(
             return out.0;
         }
         let mut known = measurer.known.lock().unwrap_or_else(|e| e.into_inner());
-        if known.len() > KEPT_SIZES {
+        let room = measurer.room.load(Ordering::Relaxed);
+        if room == 0 {
+            measurer.room.store(KEPT_SIZES.max(2 * known.len()), Ordering::Relaxed);
+        } else if known.len() > room {
             known.clear();
+            measurer.room.store(0, Ordering::Relaxed);
         }
         drop(known);
         match built {
@@ -884,6 +1071,79 @@ mod tests {
     const ENV: &str = r#"{"width":1080.0,"height":720.0,"density":2.625}"#;
 
     #[test]
+    fn a_popups_motion_is_the_themes_by_its_environment() {
+        let motion =
+            |t: &ThemeText, env: &str, w: &str| popup_motion(t, env, w, &|_| panic!("no motion could be read"));
+        assert_eq!(None, motion(&qwerty().0, "not read", "popup"));
+        let styles = r#"<style select="popup, preview" appear="rise 90ms" transition="70ms ease-in"/>
+            <style select="@landscape preview" appear="fade 40ms"/></theme>"#;
+        let t = theme(&built_in::theme("pixel").unwrap().replace("</theme>", styles));
+        let appear = |env: &str, w: &str| motion(&t, env, w)?.appear.map(|a| (a.kind, a.ms));
+        assert_eq!(Some(("rise".to_string(), 90)), appear(ENV, "preview"));
+        assert_eq!(Some(("rise".to_string(), 90)), appear(ENV, "popup"));
+        assert_eq!(Some(70), motion(&t, ENV, "popup").and_then(|m| m.going).map(|g| g.ms));
+        assert_eq!(None, appear(ENV, "menu"));
+        let wide = ENV.replace("}", r#","landscape":true}"#);
+        assert_eq!(Some(("fade".to_string(), 40)), appear(&wide, "preview"));
+    }
+
+    #[test]
+    fn a_boards_popups_read_its_environment_once_and_another_is_read_anew() {
+        fn asked(t: &ThemeText, env: &str) -> Vec<u8> {
+            let ask =
+                PopupAsk::Keys { labels: vec!["q".into()], columns: 1, room: None, min_width: 40.0, height: 60.0 };
+            popup(t, env, &Sizes::default(), ask, &|_| "panic".into())
+        }
+        let of = |files_in: Option<&str>| {
+            let text = built_in::theme("pixel").unwrap().into();
+            ThemeText::new(text, false, SystemColors::default(), files_in.map(String::from))
+        };
+        let with = |more: &str| ENV.replace('}', &format!(",{more}}}"));
+        let flat = with(r#""keyStyle":{"flat":true}"#);
+        let envs = [
+            ENV.into(),
+            with(r#""floating":0.8"#),
+            with(r#""compact":true"#),
+            ENV.replace("2.625", "3.0"),
+            flat.clone(),
+        ];
+        let kept = || LAST_ENV.with_borrow(|e| e.as_ref().map(|(_, _, env)| env.clone()).unwrap());
+        for files_in in [None, Some("/pack")] {
+            let t = of(files_in);
+            for env in envs.iter().chain(envs.iter().rev()) {
+                let one = asked(&t, env);
+                let read = kept();
+                assert_eq!(asked(&t, env), one);
+                assert!(Rc::ptr_eq(&read, &kept()), "read again: {env}");
+                // nothing is kept yet on a thread of its own
+                let anew = std::thread::scope(|s| s.spawn(|| asked(&of(files_in), env)).join().unwrap());
+                assert_eq!(anew, one, "{env}");
+            }
+        }
+        // 无边框 by the setting is the app's own themes' flat keys, and a pack's as its text says
+        let styled = |pack| env_read(&flat, pack).unwrap().key_style.is_some();
+        assert_eq!((styled(false), styled(true), styled(false)), (false, true, false));
+        assert!(env_read("{", false).is_err() && env_read("{", false).is_err());
+    }
+
+    #[test]
+    fn a_theme_and_a_layout_let_go_of_leave_their_readings() {
+        let kept = || (THEMES.with_borrow(Vec::len), LAYOUTS.with_borrow(Vec::len));
+        let (t, l) = qwerty();
+        scene_build(&t, &l, ENV, &Sizes::default());
+        let (other, _) = qwerty();
+        scene_build(&other, &l, ENV, &Sizes::default());
+        assert_eq!(kept(), (2, 1));
+        drop(t);
+        assert_eq!(kept(), (1, 1));
+        assert_eq!(THEMES.with_borrow(|v| v[0].0), other.id);
+        // on another thread this one's stay
+        std::thread::spawn(move || drop(other)).join().unwrap();
+        drop(l);
+        assert_eq!(kept(), (1, 0));
+    }
+
+    #[test]
     fn a_build_asks_for_the_sizes_it_lacks_until_it_has_them() {
         let (t, l) = qwerty();
         let m = Sizes::default();
@@ -927,6 +1187,37 @@ mod tests {
         let out = scene_build(t, l, env, &m);
         assert_eq!(out[..2], [FORMAT, 0]);
         out
+    }
+
+    // Android's SceneBoard: `flat` in the env, and the key style over a pack alone
+    #[test]
+    fn no_border_told_by_the_key_style_alone_is_drawn_as_androids() {
+        let over = |flat: bool, radius: &str| {
+            format!(
+                r#""keyStyle":{{"across":{{"portrait":2,"landscape":2}},"upDown":null,"radiusDp":{radius},"flat":{flat}}}"#
+            )
+        };
+        let env = |more: &str| ENV.replacen('{', &format!("{{{more},"), 1);
+        let pack = |pack: bool| {
+            let dir = pack.then(|| "/pack".to_string());
+            ThemeText::new(built_in::theme("material").unwrap().into(), false, SystemColors::default(), dir)
+        };
+        let l = qwerty().1;
+        let told = env(&over(true, "10"));
+        assert_eq!(
+            built(&pack(false), &l, &told),
+            built(&pack(false), &l, &env(&format!(r#""flat":true,{}"#, over(false, "null")))),
+            "the app's own: the space a strip, Return a circle"
+        );
+        let whole = format!(r#""flat":true,{}"#, over(true, "10"));
+        assert_eq!(built(&pack(true), &l, &told), built(&pack(true), &l, &env(&whole)), "a pack's: no face on any key");
+        assert_ne!(built(&pack(true), &l, &told), built(&pack(false), &l, &told));
+        let kept = env(&over(false, "10"));
+        assert_ne!(
+            built(&pack(false), &l, &kept),
+            built(&pack(false), &l, ENV),
+            "and with borders its corners are set"
+        );
     }
 
     #[test]
@@ -975,16 +1266,15 @@ mod tests {
         }
     }
 
-    #[test]
-    fn sizes_past_the_cap_are_dropped_only_once_a_scene_is_made() {
-        let (t, l) = qwerty();
-        let m = Sizes::default();
-        let many = (0..=KEPT_SIZES).map(|i| (format!("x{i}"), String::new(), 400, 1f64.to_bits(), 0f64.to_bits()));
-        tell_fixed(&m, many.collect());
-        let mut rounds = 0;
-        let mut out = scene_build(&t, &l, ENV, &m);
-        while out[1] == 2 {
-            assert!(m.known.lock().unwrap().len() > KEPT_SIZES, "kept between the builds of one scene");
+    // the sizes a build's answer asks for told, until it has them: how many were asked
+    fn told(t: &ThemeText, l: &LayoutText, m: &Sizes) -> usize {
+        let mut asked = 0;
+        for _ in 0..32 {
+            let out = scene_build(t, l, ENV, m);
+            if out[1] != 2 {
+                assert_eq!(out[..2], [FORMAT, 0]);
+                return asked;
+            }
             let mut b = &out[2..];
             let n = i32::from_le_bytes(b[..4].try_into().unwrap()) as usize;
             b = &b[4..];
@@ -1003,13 +1293,41 @@ mod tests {
                 b = &b[20..];
                 lacking.push((text, font, w, size, ls));
             }
-            tell_fixed(&m, lacking);
-            out = scene_build(&t, &l, ENV, &m);
-            rounds += 1;
-            assert!(rounds < 8);
+            asked += lacking.len();
+            tell_fixed(m, lacking);
         }
-        assert_eq!(out[..2], [FORMAT, 0]);
+        panic!("asked for ever");
+    }
+
+    #[test]
+    fn sizes_past_the_cap_are_dropped_only_once_a_scene_is_made() {
+        let (t, l) = qwerty();
+        let m = Sizes::default();
+        let whole = told(&t, &l, &m);
+        assert_eq!(0, told(&t, &l, &m), "kept across scenes");
+        m.known.lock().unwrap().clear();
+        let many = (0..=KEPT_SIZES).map(|i| (format!("x{i}"), String::new(), 400, 1f64.to_bits(), 0f64.to_bits()));
+        tell_fixed(&m, many.collect());
+        assert_eq!(whole, told(&t, &l, &m), "kept between the builds of one scene");
         assert!(m.known.lock().unwrap().is_empty(), "emptied once made");
+    }
+
+    #[test]
+    fn a_keyboard_of_more_sizes_than_the_cap_is_measured_once() {
+        let (t, _) = qwerty();
+        let keys: String = (0..300u32)
+            .map(|i| {
+                let c = char::from_u32(0x4E00 + i).unwrap();
+                let (open, close) = (if i % 30 == 0 { "<row>" } else { "" }, if i % 30 == 29 { "</row>" } else { "" });
+                format!(r#"{open}<key id="m{i}" label="{c}" send="commit:{c}" width="fill"/>{close}"#)
+            })
+            .collect();
+        let l = LayoutText::user(format!(
+            r#"<keyboard xmlns="https://youmo-ime/layout/1" id="many" based-on="qwerty" name="many" family="letters" columns="10">{keys}</keyboard>"#
+        ));
+        let m = Sizes::default();
+        assert!(told(&t, &l, &m) > KEPT_SIZES);
+        assert_eq!(0, told(&t, &l, &m));
     }
 
     // asked dark, a theme with only a light variant draws it, so its `@dark` rules do not apply; one with both does

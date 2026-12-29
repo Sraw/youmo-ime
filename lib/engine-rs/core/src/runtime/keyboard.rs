@@ -4,11 +4,13 @@
 //! A keyboard's events as a session's actions (`Keyboard.kt`, with `EngineEvent`): the addon's event numbers, the
 //! private-use codes the host sends, and what each does to the session typing.
 
-use super::{EngineSession, im};
+use super::EngineSession;
+use super::im::{self, TableBoard};
+use crate::handwriting::session::NO_PIECE;
 use crate::pinyin::{CHAIZI, NineKeyLetters, ZhuyinKeys};
 use crate::session::{Action, Context, Snapshot};
 use crate::stroke::{FilterAct, StrokeKeys, Strokes};
-use crate::text::Text;
+use crate::text::{Text, code_point_count, offset_by_code_points};
 
 /// `EngineEvent`: the androidengine addon's events, numbered as androidengine_public.h.
 pub mod event {
@@ -34,7 +36,7 @@ pub mod event {
     pub const BLOCK: i32 = 13;
     /// Argument: the character the cursor goes before, in code points.
     pub const CURSOR: i32 = 14;
-    /// A screen key the app types itself where English suggests nothing.
+    /// What the app typed itself: a screen key where English suggests nothing, a character Chinese passed on.
     pub const TYPED: i32 = 15;
     /// A keypad character: never a session key.
     pub const KEYPAD: i32 = 16;
@@ -123,10 +125,12 @@ pub const ZHUYIN_NINE: Codes = Codes(0xF0450, 0xF0450 + ZHUYIN_GROUPS + 1 + ZHUY
 pub const ZHUYIN_FULL: Codes = Codes(0xF0490, 0xF0490 + ZHUYIN_SYMBOLS + ZHUYIN_TONES);
 /// `STROKE_KEYS`: 笔画's keys.
 pub const STROKE_KEYS: Codes = Codes(0xF04C0, 0xF04C0 + StrokeKeys::CHARS.len() as i32);
+/// 双拼's keys on a layout's own groups, by their place: apart from [CUSTOM_BLOCK]'s, pinyin's.
+pub const SHUANGPIN_OWN: Codes = Codes(0xF04E0, 0xF04E0 + CUSTOM_MAX);
 /// `STROKE_ZERO`: 笔画's screen 0.
 pub const STROKE_ZERO: i32 = 0xF04C8;
 /// `CHAIZI_SESSIONS`: the keyed sessions a key list's U enters 拆字 on, with the input method each is a keyboard of.
-pub const CHAIZI_KEYBOARDS: [(&str, &str); 7] = [
+pub const CHAIZI_KEYBOARDS: [(&str, &str); 8] = [
     (im::T9, im::PINYIN),
     (im::PINYIN_KEYS, im::PINYIN),
     (im::PINYIN_KEYS18, im::PINYIN),
@@ -134,6 +138,7 @@ pub const CHAIZI_KEYBOARDS: [(&str, &str); 7] = [
     (im::SHUANGPIN_KEYS18, im::SHUANGPIN),
     (im::SHUANGPIN_KEYS14, im::SHUANGPIN),
     (im::SHUANGPIN_NINE, im::SHUANGPIN),
+    (im::SHUANGPIN_KEYS_OWN, im::SHUANGPIN),
 ];
 /// `CHAIZI_U`: a grouped keyboard's U.
 pub const CHAIZI_U: Codes = Codes(0xF04D0, 0xF04D0 + CHAIZI_KEYBOARDS.len() as i32);
@@ -148,6 +153,32 @@ pub const TAP_ROWS: i32 = 9;
 const CUSTOM_MAX: i32 = 30;
 /// `PLACES`: a layout's own keyboard's taps.
 pub const PLACES: Codes = Codes(0xF1000, 0xF1000 + CUSTOM_MAX * TAP_STEPS * TAP_ROWS);
+/// [PLACES] of 双拼, apart as [SHUANGPIN_OWN] is.
+pub const SHUANGPIN_PLACES: Codes = Codes(0xF2200, 0xF2200 + CUSTOM_MAX * TAP_STEPS * TAP_ROWS);
+/// [TAPS] of 双拼's 14 keys, apart as [SHUANGPIN_14] is.
+pub const SHUANGPIN_TAPS: Codes = Codes(0xF3400, 0xF3400 + ALPHABET * TAP_STEPS);
+/// [TAPS_18] of 双拼.
+pub const SHUANGPIN_TAPS_18: Codes = Codes(0xF3600, 0xF3600 + ALPHABET * TAP_STEPS);
+/// [TAPS] of 双拼's nine keys' digits.
+pub const SHUANGPIN_TAPS_NINE: Codes = Codes(0xF3800, 0xF3800 + NINE_SP_KEYS * TAP_STEPS);
+// 2 to 9: 微软's ; is one letter alone
+const NINE_SP_KEYS: i32 = 8;
+
+/// A table's 18 keys' taps, 14 keys' and nine keys' (2 to 9), and those of a layout's own groups: apart from pinyin's and
+/// 双拼's, so a key typed before the input method changed is not read by the next.
+pub const TABLE_TAPS_18: Codes = Codes(0xF0700, 0xF0700 + ALPHABET * TAP_STEPS);
+pub const TABLE_TAPS_14: Codes = Codes(0xF0900, 0xF0900 + ALPHABET * TAP_STEPS);
+pub const TABLE_TAPS_NINE: Codes = Codes(0xF0B00, 0xF0B00 + NINE_DIGIT_KEYS * TAP_STEPS);
+pub const TABLE_PLACES: Codes = Codes(0xF4000, 0xF4000 + CUSTOM_MAX * TAP_STEPS * TAP_ROWS);
+const NINE_DIGIT_KEYS: i32 = 8;
+const FIRST_DIGIT: i32 = '2' as i32;
+const ASCII: i32 = 0x80;
+const TABLE_BOARDS: i32 = TableBoard::ALL.len() as i32;
+/// What a table's keyboard of several letters a key types as itself, a board after another: a held key's letter, a mark,
+/// 1. As a character alone it would be the full keyboard's, another session's.
+pub const TABLE_AS_ITSELF: Codes = Codes(0xF5200, 0xF5200 + TABLE_BOARDS * ASCII);
+/// The 拼 key of a table's keyboard of several letters a key, by board: [LOOKUP] is the one typed on last.
+pub const TABLE_LOOKUP: Codes = Codes(0xF5400, 0xF5400 + TABLE_BOARDS);
 
 /// `NineKeyLetters.G18_BLOCK`, `G14_BLOCK`, `NINE_SP_BLOCK`, `CUSTOM_BLOCK`: the grouped keyboards' code blocks.
 pub const G18_FIRST: i32 = 0xF8C0;
@@ -222,6 +253,7 @@ pub fn keyed_char(c: i32) -> Option<u16> {
         _ if PINYIN_NINE.has(c) => b'0' as u16 + at(PINYIN_NINE) as u16,
         _ if PINYIN_18.has(c) => (G18_FIRST + at(PINYIN_18) as i32) as u16,
         _ if SHUANGPIN_14.has(c) => (G14_FIRST + at(SHUANGPIN_14) as i32) as u16,
+        _ if SHUANGPIN_OWN.has(c) => (CUSTOM_BLOCK.0 + at(SHUANGPIN_OWN) as i32) as u16,
         _ if ZHUYIN_NINE.has(c) => ZhuyinKeys::nine_char(at(ZHUYIN_NINE)),
         _ if ZHUYIN_FULL.has(c) => full_char(at(ZHUYIN_FULL)),
         _ if STROKE_KEYS.has(c) => StrokeKeys::CHARS[at(STROKE_KEYS)],
@@ -240,26 +272,83 @@ fn full_char(n: usize) -> u16 {
     if n < symbols { ZHUYIN_FIRST + n as u16 } else { ZhuyinKeys::tone_code((n - symbols + 1) as i32) }
 }
 
+/// Each block of places across a key alone, with its keyboard's first code.
+const TAPS_ACROSS: [(Codes, i32); 8] = [
+    (TAPS, G14_FIRST),
+    (TAPS_18, G18_FIRST),
+    (SHUANGPIN_TAPS, G14_FIRST),
+    (SHUANGPIN_TAPS_18, G18_FIRST),
+    (SHUANGPIN_TAPS_NINE, NINE_SP_FIRST),
+    (TABLE_TAPS_14, G14_FIRST),
+    (TABLE_TAPS_18, G18_FIRST),
+    (TABLE_TAPS_NINE, FIRST_DIGIT),
+];
+
+/// Each block of places both ways, a layout's own keyboard's.
+const TAPS_PLACED: [Codes; 3] = [PLACES, SHUANGPIN_PLACES, TABLE_PLACES];
+
+/// The table's board of several letters a key [c] is a code of; None for any other.
+pub fn table_board_of(c: i32) -> Option<TableBoard> {
+    let of = |first: i32| Some(TableBoard::ALL[first as usize]);
+    match c {
+        _ if TABLE_TAPS_18.has(c) => Some(TableBoard::Keys18),
+        _ if TABLE_TAPS_14.has(c) => Some(TableBoard::Keys14),
+        _ if TABLE_TAPS_NINE.has(c) => Some(TableBoard::Nine),
+        _ if TABLE_PLACES.has(c) => Some(TableBoard::Own),
+        _ if TABLE_AS_ITSELF.has(c) => of((c - TABLE_AS_ITSELF.0) / ASCII),
+        _ if TABLE_LOOKUP.has(c) => of(c - TABLE_LOOKUP.0),
+        _ => None,
+    }
+}
+
+/// A tap on table [board]'s key [code], its [NineKeyLetters] code, at ([x], [y]), 0 to 1 from the top left; [y] is a
+/// layout's own keys' alone.
+pub fn table_tap(board: TableBoard, code: u16, x: f32, y: f32) -> i32 {
+    let step = |at: f32, steps: i32| (at.clamp(0.0, 1.0) * (steps - 1) as f32).round() as i32;
+    let across = step(x, TAP_STEPS);
+    let on = |block: Codes, first: i32| block.0 + (i32::from(code) - first) * TAP_STEPS + across;
+    match board {
+        TableBoard::Keys18 => on(TABLE_TAPS_18, G18_FIRST),
+        TableBoard::Keys14 => on(TABLE_TAPS_14, G14_FIRST),
+        TableBoard::Nine => on(TABLE_TAPS_NINE, FIRST_DIGIT),
+        TableBoard::Own => {
+            let key = (i32::from(code) - CUSTOM_BLOCK.0) * TAP_STEPS + across;
+            TABLE_PLACES.0 + key * TAP_ROWS + step(y, TAP_ROWS)
+        }
+    }
+}
+
+/// The code of ASCII [c] typed as itself on table [board].
+pub fn table_as_itself(board: TableBoard, c: u8) -> i32 {
+    TABLE_AS_ITSELF.0 + board as i32 * ASCII + i32::from(c & 0x7F)
+}
+
+/// The code of table [board]'s 拼 key.
+pub fn table_look_up(board: TableBoard) -> i32 {
+    TABLE_LOOKUP.0 + board as i32
+}
+
+// the character [TABLE_AS_ITSELF]'s [c] types
+fn as_itself(c: i32) -> Option<u16> {
+    TABLE_AS_ITSELF.has(c).then(|| ((c - TABLE_AS_ITSELF.0) % ASCII) as u16)
+}
+
 /// `isTap`.
 pub fn is_tap(c: i32) -> bool {
-    TAPS.has(c) || TAPS_18.has(c) || PLACES.has(c)
+    TAPS_PLACED.iter().any(|b| b.has(c)) || TAPS_ACROSS.iter().any(|(b, _)| b.has(c))
 }
 
 /// `untapped`: a tap's code and place.
 pub fn untapped(c: i32) -> (u16, f32) {
     let steps = (TAP_STEPS - 1) as f32;
-    if TAPS_18.has(c) {
-        let n = c - TAPS_18.0;
-        return ((G18_FIRST + n / TAP_STEPS) as u16, (n % TAP_STEPS) as f32 / steps);
+    if let Some((block, first)) = TAPS_ACROSS.into_iter().find(|(b, _)| b.has(c)) {
+        let n = c - block.0;
+        return ((first + n / TAP_STEPS) as u16, (n % TAP_STEPS) as f32 / steps);
     }
-    if PLACES.has(c) {
-        let n = c - PLACES.0;
-        let across = (n / TAP_ROWS) % TAP_STEPS;
-        let place = crate::pinyin::place(across as f32 / steps, (n % TAP_ROWS) as f32 / (TAP_ROWS - 1) as f32);
-        return ((CUSTOM_BLOCK.0 + n / (TAP_ROWS * TAP_STEPS)) as u16, place);
-    }
-    let n = c - TAPS.0;
-    ((G14_FIRST + n / TAP_STEPS) as u16, (n % TAP_STEPS) as f32 / steps)
+    let n = c - TAPS_PLACED.iter().find(|b| b.has(c)).expect("a tap").0;
+    let across = (n / TAP_ROWS) % TAP_STEPS;
+    let place = crate::pinyin::place(across as f32 / steps, (n % TAP_ROWS) as f32 / (TAP_ROWS - 1) as f32);
+    ((CUSTOM_BLOCK.0 + n / (TAP_ROWS * TAP_STEPS)) as u16, place)
 }
 
 /// `tapKey` across alone: the 14 keys' codes; Java's `roundToInt` of the clamped place.
@@ -291,26 +380,27 @@ pub fn typed_letter(c: i32, own: Option<&NineKeyLetters>) -> Option<u16> {
     if PINYIN_NINE.has(c) || c == STROKE_ZERO {
         return keyed_char(c);
     }
+    if TABLE_TAPS_NINE.has(c) {
+        return Some(untapped(c).0);
+    }
+    if let Some(itself) = as_itself(c) {
+        return Some(itself);
+    }
     let internal = keyed_char(c).map_or(c, i32::from);
     // a code alone has no side: its key's first letter
-    if PLACES.has(internal) {
-        let (code, place) = untapped(internal);
-        let letters = keyboard_of_code(code as i32, own)?;
-        let group = letters.letters(code);
-        // the letter the tap went least against, the first of ties; NaN last, as Kotlin's minBy orders floats
-        return (0..group.len())
-            .min_by(|&a, &b| letters.against(code, a, place).total_cmp(&letters.against(code, b, place)))
-            .map(|i| group[i]);
-    }
-    if !TAPS.has(internal) && !TAPS_18.has(internal) {
+    if !is_tap(internal) {
         return keyboard_of_code(internal, own).and_then(|k| k.letters(internal as u16).first().copied());
     }
-    let (code, at) = untapped(c);
-    let letters = if TAPS_18.has(internal) { NineKeyLetters::g18() } else { NineKeyLetters::g14() };
+    let (code, place) = untapped(internal);
+    let letters = keyboard_of_code(i32::from(code), own)?;
     let group = letters.letters(code);
-    let first = *group.first()?;
-    // the place runs along the group's letters as sent, so these halves are its letters' own
-    Some(if letters.weighs(code) && NineKeyLetters::against_halves(0, at) > 0.0 { group[1] } else { first })
+    if !letters.is_own() && !letters.weighs(code) {
+        return group.first().copied();
+    }
+    // the letter the tap went least against, the first of ties; NaN last, as Kotlin's minBy orders floats
+    (0..group.len())
+        .min_by(|&a, &b| letters.against(code, a, place).total_cmp(&letters.against(code, b, place)))
+        .map(|i| group[i])
 }
 
 /// Whether [c] is a code of one of the built-in grouped blocks (`G14_BLOCK`, `G18_BLOCK`).
@@ -327,13 +417,15 @@ pub fn idle() -> Snapshot {
 #[derive(Clone, Debug)]
 pub struct Keyboard {
     shown: Snapshot,
+    /// The text before the cursor with what the key passed on put in, for what the app typed for it ([event::TYPED]).
+    passed: Option<Text>,
     /// 重输 is Escape and syllables come as [SYLLABLES].
     nine_keys: bool,
 }
 
 impl Keyboard {
     pub fn new(nine_keys: bool) -> Self {
-        Keyboard { shown: idle(), nine_keys }
+        Keyboard { shown: idle(), passed: None, nine_keys }
     }
 
     pub fn showing(&self) -> &Snapshot {
@@ -359,6 +451,8 @@ impl Keyboard {
         payload: Option<&Action>,
     ) -> Snapshot {
         s.set_learning(learning);
+        let passed = self.passed.take();
+        let before = (learning && matches!(event, event::CHAR | event::KEYPAD)).then(|| s.before_cursor());
         self.shown = match event {
             event::CHAR if arg == CHAIZI as i32 => self.raw_marker(s),
             event::CHAR => self.char(s, arg, payload),
@@ -388,7 +482,7 @@ impl Keyboard {
             },
             event::COMMIT_FIRST => Snapshot { picked: true, ..s.commit_first(arg) },
             event::RESET => Snapshot { handled: false, ..Self::reset(s, arg) },
-            event::TYPED => self.typed(s, arg),
+            event::TYPED => self.typed(s, arg, passed),
             event::DROP_PREDICTIONS => {
                 if self.shown.predicting {
                     s.apply(&Action::DropPredictions)
@@ -398,6 +492,12 @@ impl Keyboard {
             }
             _ => self.pass_on(s),
         };
+        self.passed = before.filter(|_| !self.shown.handled).map(|b| {
+            let left = code_point_count(&b).saturating_sub(self.shown.delete_before.max(0) as usize);
+            let mut b = b[..offset_by_code_points(&b, 0, left)].to_vec();
+            b.extend_from_slice(&self.shown.commit);
+            b
+        });
         self.shown.clone()
     }
 
@@ -421,7 +521,11 @@ impl Keyboard {
         if !self.shown.preedit.is_empty() || !self.shown.candidates.is_empty() {
             return false;
         }
+        if !learning {
+            s.written_after(&c.wrote);
+        }
         s.set_learning(learning);
+        self.passed = None;
         let mut c = c.clone();
         c.host = true;
         self.shown = s.apply(&Action::Context(c));
@@ -449,7 +553,7 @@ impl Keyboard {
                 let shown = s.filter(act).unwrap_or_else(|| self.shown.clone());
                 Snapshot { handled: true, commit: Text::new(), delete_before: 0, ..shown }
             }
-            LOOKUP => s.apply(&Action::LookUp),
+            _ if c == LOOKUP || TABLE_LOOKUP.has(c) => s.apply(&Action::LookUp),
             _ => return None,
         })
     }
@@ -482,6 +586,18 @@ impl Keyboard {
         }
     }
 
+    // [TABLE_AS_ITSELF]'s, which the app cannot be left to type; a held key's letter is a code's only while one is typed
+    fn itself(&mut self, s: &mut dyn EngineSession, c: u16, payload: Option<&Action>) -> Snapshot {
+        let letter = (b'a' as u16..=b'z' as u16).contains(&c);
+        let out = if letter && !self.composing() { self.pass_on(s) } else { self.char(s, i32::from(c), payload) };
+        if out.handled {
+            return out;
+        }
+        let mut commit = out.commit.clone();
+        commit.push(c);
+        Snapshot { commit, handled: true, ..out }
+    }
+
     fn char(&mut self, s: &mut dyn EngineSession, c: i32, payload: Option<&Action>) -> Snapshot {
         if let Some(out) = self.host_char(s, c, payload) {
             return out;
@@ -493,6 +609,9 @@ impl Keyboard {
         if is_tap(c) {
             let (code, at) = untapped(c);
             return s.apply(&Action::Key { char: code, glided: false, at, touch, caps_lock: false });
+        }
+        if let Some(ch) = as_itself(c) {
+            return self.itself(s, ch, payload);
         }
         if let Some(k) = keyed_char(c) {
             return self.keyed(s, c, k, payload);
@@ -597,8 +716,19 @@ impl Keyboard {
         self.pass_on(s)
     }
 
-    // what the app typed itself where English suggests nothing
-    fn typed(&mut self, s: &mut dyn EngineSession, c: i32) -> Snapshot {
+    // what the app typed itself: where English suggests nothing, and in Chinese after the key was passed on ([passed])
+    fn typed(&mut self, s: &mut dyn EngineSession, c: i32, passed: Option<Text>) -> Snapshot {
+        if !s.takes_every_character()
+            && !self.composing()
+            && let Some(c) = char::from_u32(c as u32).filter(|&c| c != '\0')
+        {
+            if s.learning() {
+                let mut before = passed.unwrap_or_else(|| s.before_cursor());
+                before.extend_from_slice(c.encode_utf16(&mut [0; 2]));
+                s.rank_after(&before);
+            }
+            return self.again(false);
+        }
         let committed = if self.composing() { Some(self.while_composing(s, event::ENTER, 0)) } else { None };
         if !s.takes_every_character() || !(0..=0xFFFF).contains(&c) {
             let passed = self.pass_on(s);
@@ -654,9 +784,6 @@ impl Keyboard {
     }
 }
 
-/// `HandwritingSession.NO_PIECE`.
-pub const NO_PIECE: i32 = -1;
-
 // `Char.digitToIntOrNull`: any Unicode decimal digit, its value; the BMP's run in tens from their zero
 fn digit_value(c: u16) -> Option<i32> {
     let is = |x: u16| crate::text::is_digit(x as u32);
@@ -682,14 +809,7 @@ fn step(key_sym: i32) -> Option<Action> {
 
 // [code_points] into [text] in UTF-16 units, capped at its end
 fn utf16_offset(text: &[u16], code_points: i32) -> usize {
-    let mut n = 0;
-    let mut i = 0;
-    while i < text.len() && n < code_points.max(0) {
-        let pair = (0xD800..0xDC00).contains(&text[i]) && i + 1 < text.len() && (0xDC00..0xE000).contains(&text[i + 1]);
-        i += if pair { 2 } else { 1 };
-        n += 1;
-    }
-    i
+    offset_by_code_points(text, 0, code_point_count(text).min(code_points.max(0) as usize))
 }
 
 #[cfg(test)]
@@ -738,6 +858,26 @@ mod tests {
         assert_eq!(tapped_code(g14('b') as i32), None);
     }
 
+    // @Uat("SP-126")
+    #[test]
+    fn shuangpins_taps_are_read_as_pinyins_of_the_same_place() {
+        for (own, pinyins) in [(SHUANGPIN_TAPS, TAPS), (SHUANGPIN_TAPS_18, TAPS_18)] {
+            assert_eq!(own.1 - own.0, pinyins.1 - pinyins.0);
+            for n in 0..own.1 - own.0 {
+                assert!(is_tap(own.0 + n));
+                assert_eq!(untapped(own.0 + n), untapped(pinyins.0 + n));
+                assert_eq!(typed_letter(own.0 + n, None), typed_letter(pinyins.0 + n, None));
+            }
+        }
+        // WXYZ, the last of the nine keys'
+        let on = |step| SHUANGPIN_TAPS_NINE.0 + 7 * TAP_STEPS + step;
+        assert_eq!(on(16) + 1, SHUANGPIN_TAPS_NINE.1);
+        assert_eq!(untapped(on(4)), ((NINE_SP_FIRST + 7) as u16, 0.25));
+        for (step, letter) in [(0, b'w'), (6, b'x'), (10, b'y'), (16, b'z')] {
+            assert_eq!(typed_letter(on(step), None), Some(letter.into()));
+        }
+    }
+
     #[test]
     fn a_temporary_mode_gets_the_letter_tapped_on_a_layouts_own_keys() {
         let own = NineKeyLetters::custom(&["abc", "def", "ghi", "jkl", "mno", "pq rs", "tuv", "wxyz"]);
@@ -765,6 +905,8 @@ mod tests {
         assert_eq!((back, at), (code, 1.0));
         assert_eq!(keyed_char(pinyin_nine_key(b'5' as u16)), Some(b'5' as u16));
         assert_eq!(utf16_offset(&[0xD83D, 0xDE00, b'a' as u16], 1), 2);
+        assert_eq!(utf16_offset(&[0xD83D, 0xDE00, b'a' as u16], 9), 3);
+        assert_eq!(utf16_offset(&[b'a' as u16], -1), 0);
     }
 
     // a hundred candidates `c0`..`c99`, asked from the host's side alone
@@ -814,5 +956,62 @@ mod tests {
         // no text: the index as sent; a negative one with a text looks from the start, not panicking
         assert_eq!(Keyboard::at_shown(&mut Listed, 4, None), Some(4));
         assert_eq!(at(-1, 0), Some(0));
+    }
+
+    // leaves every key to the app, its last answer's edits asked for with it
+    struct Leaving {
+        known: Text,
+        commit: Text,
+        delete_before: i32,
+        ranked: Vec<Text>,
+    }
+
+    impl crate::session::Session for Leaving {
+        fn apply(&mut self, _: &Action) -> Snapshot {
+            Snapshot { handled: false, commit: self.commit.clone(), delete_before: self.delete_before, ..idle() }
+        }
+        fn reads(&self, _: u16) -> bool {
+            false
+        }
+        fn learning(&self) -> bool {
+            true
+        }
+        fn set_learning(&mut self, _: bool) {}
+        fn candidates(&mut self, _: i32, _: i32) -> Vec<crate::session::Choice> {
+            Vec::new()
+        }
+        fn offers(&mut self, _: i32) -> crate::session::Offers {
+            crate::session::Offers::NONE
+        }
+        fn before_cursor(&self) -> Text {
+            self.known.clone()
+        }
+        fn rank_after(&mut self, before: &[u16]) {
+            self.ranked.push(before.to_vec());
+        }
+    }
+
+    impl EngineSession for Leaving {}
+
+    // @Uat("PY-433")
+    #[test]
+    fn what_the_app_typed_follows_what_its_key_changed() {
+        let u = crate::text::u16s;
+        for (commit, delete_before, moved, want) in [
+            ("", 0, false, "我😀，"),
+            ("好", 0, false, "我😀好，"),
+            ("好", 1, false, "我好，"),
+            ("好", 1, true, "别处，"),
+        ] {
+            let mut s = Leaving { known: u("我😀"), commit: u(commit), delete_before, ranked: Vec::new() };
+            let mut k = Keyboard::new(false);
+            k.on_event(&mut s, event::CHAR, ',' as i32, true, None);
+            if moved {
+                s.known = u("别处");
+                k.context(&mut s, &Context::of(u("别处")), true);
+            }
+            k.on_event(&mut s, event::TYPED, '，' as i32, true, None);
+            assert_eq!(s.ranked, [u(want)], "{commit:?} in, {delete_before} deleted, moved: {moved}");
+        }
     }
 }

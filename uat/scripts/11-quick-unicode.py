@@ -264,6 +264,9 @@ def qu33(d):
 
 
 case("QU-310", platforms="harmony", needs="manual:鸿蒙展开候选和快速输入列表里的小字、长按菜单")(lambda d: None)
+case("QU-330", platforms="ios", needs="iosunit:QuickInputHarnessTests 的 testNotesAllTheWayDown")(lambda d: None)
+case("QU-331", platforms="ios", needs="iosunit:QuickInputHarnessTests 的 testAddSavesTheSelectionOrTheCopy、testAddSaysWhatAPasteSays、testAPasswordShownIsNotSaved、testTheListIsSeenByFolders，FullAccessHarnessTests 的 testQuickPhrasesSayWhy")(lambda d: None)
+case("QU-332", platforms="ios", needs="iosunit:QuickInputHarnessTests 的 testAnEntryHeldIsDeletedAndPutBack，FullAccessHarnessTests 的 testQuickPhrasesSayWhy")(lambda d: None)
 
 
 @case("QU-320", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的快速输入",
@@ -278,6 +281,7 @@ def qu320(d):
         words.hm_import(d, "quick-import", p)
     rows = words.hm_rows(d, "quick-")
     chip = (d._node("quick-keyless") or {}).get("text", "")
+    why = (d._node("quick-keyless-why") or {}).get("text", "")
     d.shot("full", "快速输入：导入的三条，一条待补关键词")
     d.back_to_field()
     d.bar("quick_input")
@@ -294,7 +298,7 @@ def qu320(d):
     d.fill("quick-key", "dz")
     d._tap_node("quick-ok")
     time.sleep(1)
-    left = d._node("quick-keyless")
+    left = d._node("quick-keyless") or d._node("quick-keyless-why")
     d.back_to_field()
     d.bar("quick_input")
     d.type("dz")
@@ -302,6 +306,7 @@ def qu320(d):
     text = " ".join(rows)
     check(len(rows) == 3 and "#wz" in text and "百度" in text and "新浪" in text and "没有关键词" in text, f"导入后列着 {rows}")
     check("(1)" in chip and "待补关键词" in chip, f"目录条里是「{chip}」")
+    check("有 1 条没有关键词" in why, f"目录条上面写的是「{why}」")
     check(any("北京市海淀区" in t for t in listed), f"什么都不打时键盘上没列出没有关键词的那条：{listed[:5]}")
     check(note == "地址", f"那一条的注释是「{note}」")
     check(left is None, "补上关键词后「待补关键词」还在")

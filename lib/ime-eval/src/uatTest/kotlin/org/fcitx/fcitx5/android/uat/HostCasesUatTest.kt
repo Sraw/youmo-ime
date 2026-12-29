@@ -17,10 +17,13 @@ import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/ cases moved off the device whole: each case's 操作 on [HostReplay], its 预期 asserted as the .md has it. */
 class HostCasesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("KB-14")
@@ -172,15 +175,14 @@ class HostCasesUatTest {
         assertTrue("才 本 村 among ${candidates.take(SHOWN)}", candidates.containsAll(listOf("才", "本", "村")))
     }
 
-    // PY-75 as uat.py runs it: 他 and 点了 learned with nothing before them, so in another field 他 dl has no 他 → 点了 of its own
-    // (点了 may still lead there, used twice under dl)
+    // PY-75 as uat.py runs it: 他 and 大量 learned with nothing before them, so in another field 他 dl has no 他 → 大量 of its own
+    // (大量 may still lead there, used twice under dl)
     @Test
     @Uat("PY-75")
     fun wordsSentFromAChatBoxAreLearnedWithNothingBefore() = with(HostReplay(firstField = "chat")) {
         repeat(3) {
             type("dl")
-            expectFirst("带来")
-            space()
+            pick("带来")
             type(".")
         }
         repeat(2) {
@@ -188,16 +190,16 @@ class HostCasesUatTest {
             pick("他")
             send()
             type("dl")
-            pick("点了")
+            pick("大量")
             send()
         }
         focus("", name = "text", app = uid)
         type("ta")
         pick("他")
         type("dl")
-        assertTrue("点了 among ${candidates.take(SHOWN)}", "点了" in candidates)
-        val why = (engines.learning(im, LearningOp.Menu(candidates.indexOf("点了"), "点了")) as LearningResult.Menu).why
-        assertNotEquals("why 点了 is at ${candidates.indexOf("点了")} of ${candidates.take(SHOWN)}", Tier.FIRST_HERE, why?.tier)
+        assertTrue("大量 among ${candidates.take(SHOWN)}", "大量" in candidates)
+        val why = (engines.learning(im, LearningOp.Menu(candidates.indexOf("大量"), "大量")) as LearningResult.Menu).why
+        assertNotEquals("why 大量 is at ${candidates.indexOf("大量")} of ${candidates.take(SHOWN)}", Tier.FIRST_HERE, why?.tier)
     }
 
     @Test

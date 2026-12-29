@@ -134,7 +134,7 @@ const MAX_META_BYTES: usize = 64 * 1024;
 impl<'a> CodeTable<'a> {
     /// `CodeTable.VERSION`.
     pub const VERSION: u32 = 1;
-    /// `DataFile.KIND_TABLE`.
+    /// The kind of this `DataFile`, in its header.
     pub const KIND: u32 = 2;
 
     /// `CodeTable.load`.
@@ -154,6 +154,11 @@ impl<'a> CodeTable<'a> {
         let (header, rules) = (part(HEADER), part(RULE));
         ensure!(code_count == text_count, "{code_count} codes for {text_count} texts");
         Ok(CodeTable { header, rules, buf, codes, texts })
+    }
+
+    /// What tells its file from any other.
+    pub fn identity(&self) -> u32 {
+        DataFile::identity(&self.buf)
     }
 
     /// For a loop over many entries: the view made once, not at each unit.
@@ -215,6 +220,25 @@ impl<'a> CodeTable<'a> {
             if codes.starts_with(mid, prefix) { lo = mid + 1 } else { hi = mid }
         }
         from..lo
+    }
+
+    /// Of [range], entries alike in their first [at] units, those whose next is [c].
+    pub fn going_on(&self, range: &Range<usize>, at: usize, c: u16) -> Range<usize> {
+        let codes = self.codes();
+        let next = |i: usize| {
+            let code = codes.units(i);
+            (code.len() > at).then(|| code.at(at))
+        };
+        let first = |from: usize, before: &dyn Fn(Option<u16>) -> bool| {
+            let (mut lo, mut hi) = (from, range.end);
+            while lo < hi {
+                let mid = (lo + hi) >> 1;
+                if before(next(mid)) { lo = mid + 1 } else { hi = mid }
+            }
+            lo
+        };
+        let from = first(range.start, &|u| u < Some(c));
+        from..first(from, &|u| u <= Some(c))
     }
 
     /// `exactRange`.
@@ -313,7 +337,11 @@ pub(crate) mod tests {
 
     /// `CodeTable.Builder.build`'s bytes: entries sorted by code (stably), the meta in order.
     pub(crate) fn table(meta: &str, entries: &[(&str, &str)]) -> Vec<u8> {
-        let mut sorted: Vec<(Vec<u16>, Vec<u16>)> = entries.iter().map(|(c, t)| (utf16(c), utf16(t))).collect();
+        table_of_units(meta, entries.iter().map(|(c, t)| (utf16(c), utf16(t))).collect())
+    }
+
+    /// [table] of texts that may be no whole characters.
+    pub(crate) fn table_of_units(meta: &str, mut sorted: Vec<(Vec<u16>, Vec<u16>)>) -> Vec<u8> {
         sorted.sort_by(|a, b| a.0.cmp(&b.0));
         let strings = |texts: bool| {
             let mut offsets = vec![0u32];

@@ -81,6 +81,9 @@ class SyllableStripTest {
         assertEquals(View.GONE, strip.visibility)
         strip.show(typing("ni", im = InputMethodCatalog.ENGLISH))
         assertEquals(View.GONE, strip.visibility)
+        // a table's letters of a key of several
+        strip.show(typing("b", "n", im = InputMethodCatalog.WUBI))
+        assertEquals(View.VISIBLE, strip.visibility)
     }
 
     @Test
@@ -220,7 +223,7 @@ class SyllableStripTest {
         assertEquals(View.GONE, strip.visibility)
         strip.owned = false
         assertEquals(View.VISIBLE, strip.visibility)
-        strip.show(typing("ni", im = InputMethodCatalog.WUBI))
+        strip.show(typing("ni", im = InputMethodCatalog.ENGLISH))
         assertEquals(View.GONE, strip.visibility)
     }
 }

@@ -17,16 +17,14 @@ object KeyStates {
     const val NUM_LOCK = 1 shl 4
     const val MOD3 = 1 shl 5
 
-    /** The same bit as Mod3. */
-    const val HYPER = MOD3
     const val SUPER = 1 shl 6
     const val SUPER2 = 1 shl 26
     const val META = 1 shl 28
     const val VIRTUAL = 1 shl 29
-    const val CTRL_ALT_SHIFT = CTRL or ALT or SHIFT
 
-    /** A key with any of these held is no plain one. */
-    const val SIMPLE_MASK = CTRL_ALT_SHIFT or SUPER or SUPER2 or MOD3 or META
+    /** A swipe's or a long press's character. */
+    const val PICKED = 1 shl 30
+    const val CTRL_ALT_SHIFT = CTRL or ALT or SHIFT
 }
 
 /** The keysyms the host's own logic names (`fcitx-utils/keysymgen.h`). */
@@ -151,9 +149,6 @@ object KeyCodes {
 
     /** 双拼's 18 keys' (NineKeyLetters.G18). */
     val G18 = NineKeyLetters.G18_BLOCK
-
-    /** 九键双拼's digit keys and its `;` (NineKeyLetters.NINE_SP). */
-    val NINE_SHUANGPIN = NineKeyLetters.NINE_SP_BLOCK
 
     /** Any private use character: the app drops such a key coming back unhandled rather than commit it. */
     fun isInternal(codePoint: Int): Boolean =

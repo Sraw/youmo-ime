@@ -8,7 +8,7 @@ use super::counts::Counts;
 use super::dictionary_file::DictionaryFile;
 use super::import_trie::ImportTrie;
 use super::imports::word_text;
-use super::long_completions::{Completion, LongCompletions};
+use super::long_completions::{Completion, ImportKeys, LongCompletions};
 use super::long_words;
 use super::syllable_trie::SyllableTrie;
 use super::typed_nodes::{Marking, TypedNodes};
@@ -196,6 +196,8 @@ pub struct UserModel<'d> {
     pub changes: i32,
     pub listings: i32,
     id_changes: ChangedTexts,
+    /// Goes up as an id goes, its counts left behind.
+    pub ids_dropped: i32,
     merged_chosen: BitSet,
     merged_counted: i32,
     owned_base: BitSet,
@@ -274,6 +276,7 @@ impl<'d> UserModel<'d> {
             changes: 0,
             listings: 0,
             id_changes: ChangedTexts::default(),
+            ids_dropped: 0,
             merged_chosen: BitSet::new(),
             merged_counted: 0,
             owned_base: BitSet::new(),
@@ -458,8 +461,7 @@ impl<'d> UserModel<'d> {
     pub fn start_only_word(&self, word: i32) -> bool {
         self.is_import(word)
             && self.imports.as_ref().is_some_and(|i| i.has(word - self.import_base))
-            && !self.chosen_word(word)
-            && !self.listed.contains(&word)
+            && !self.whole_import(word)
     }
 
     /// Only imported (see [start_only_word](Self::start_only_word)) and not since in the dictionary.
@@ -498,6 +500,11 @@ impl<'d> UserModel<'d> {
     pub fn long_work(&self) -> (i32, i32) {
         let l = self.longs.borrow();
         (l.walked, l.made)
+    }
+
+    /// For tests: whether the imported words are in their tree.
+    pub fn imports_sorted(&self) -> bool {
+        self.start_trie.get().is_some()
     }
 
     pub fn entry_ids(&self) -> std::cell::Ref<'_, HashMap<Entry, i32>> {
@@ -673,9 +680,14 @@ impl<'d> UserModel<'d> {
         if merged != NO_WORD { Some(merged) } else { self.import_id_of(entry) }
     }
 
-    // an imported word is in the trie while a whole word (own, listed, added), else offered from the start alone
+    // whether an imported word is a whole word too: the user's own, listed or added
+    fn whole_import(&self, id: i32) -> bool {
+        self.owned.contains(&id) || self.listed.contains(&id) || self.imported_by_hand.contains(&id)
+    }
+
+    // an imported word is in the trie while a whole word, else offered from the start alone
     fn settle(&mut self, id: i32) {
-        let whole = self.owned.contains(&id) || self.listed.contains(&id) || self.imported_by_hand.contains(&id);
+        let whole = self.whole_import(id);
         if whole == self.promoted.contains(&id) {
             return;
         }
@@ -707,7 +719,7 @@ impl<'d> UserModel<'d> {
         self.typed_texts.clear();
         self.total = 0.0;
         self.merged_counted = 0;
-        self.typed_nodes.get_mut().forget_readings(None);
+        self.typed_nodes.get_mut().forget_readings();
         self.changes += 1;
         self.counts_version += 1;
     }
@@ -735,6 +747,24 @@ impl<'d> UserModel<'d> {
             let text = self.text_with(word, self.entries.get(&word));
             self.typed_texts.insert(text);
         }
+    }
+
+    /// The readings [word] counts at, and no other: a use taken back may leave one.
+    pub fn read_at(&mut self, word: i32, readings: Vec<Vec<i32>>) {
+        let own = self.entries.get(&word).map(|e| &e.syllables);
+        let others: Vec<Vec<i32>> = readings.into_iter().filter(|r| Some(r) != own).collect();
+        self.typed_nodes.get_mut().read_at(word, others);
+    }
+
+    /// No word of [text] is counted.
+    pub fn untyped(&mut self, text: &[u16]) {
+        self.typed_texts.remove(text);
+    }
+
+    /// Counts were taken back, as after [clear_counts](Self::clear_counts).
+    pub fn recounted(&mut self) {
+        self.changes += 1;
+        self.counts_version += 1;
     }
 
     /// The count of [next] after [prev]; [by_text]: [next] was put in by text alone, for 联想 only.
@@ -777,58 +807,8 @@ impl<'d> UserModel<'d> {
         }
     }
 
-    /// Whether anything is learned of [words]: a count, a pair, or alone a word owned or made.
-    pub fn has_learned(&self, words: &[Entry]) -> bool {
-        let mut known: Vec<i32> = Vec::new();
-        for w in words {
-            if let Some(id) = self.id_of(w)
-                && !known.contains(&id)
-            {
-                known.push(id);
-            }
-        }
-        if known.is_empty() {
-            return false;
-        }
-        if words.len() == 1 && (self.owns(known[0]) || self.is_made(known[0])) {
-            return true;
-        }
-        // a pair's first word may never have been counted (read from the editor)
-        known.iter().any(|&id| self.count(id) > 0.0)
-            || self.counts.any(|k| known.contains(&first(k)) || known.contains(&second(k)))
-            || self.text_pairs.any(|k| known.contains(&first(k)) || known.contains(&second(k)))
-    }
-
-    pub fn forget_counts(&mut self, forgotten: &HashSet<i32>) {
-        self.counts_version += 1;
-        self.counts.remove_if(|k| forgotten.contains(&first(k)) || forgotten.contains(&second(k)));
-        self.predicted.retain(|k, _| !forgotten.contains(k));
-        for p in self.predicted.values_mut() {
-            p.retain(|k, _| !forgotten.contains(k));
-        }
-        self.text_pairs.remove_if(|k| forgotten.contains(&first(k)) || forgotten.contains(&second(k)));
-        self.index_followers();
-        self.index_typed();
-        self.recompute_total();
-        self.typed_nodes.get_mut().forget_readings(Some(forgotten));
-    }
-
-    fn recompute_total(&mut self) {
-        let mut total = 0.0f32;
-        let mut merged = 0;
-        self.counts.for_each(|k, count| {
-            if first(k) == NO_WORD {
-                total += count;
-                if count > 0.0 && self.is_merged_word(second(k)) {
-                    merged += 1;
-                }
-            }
-        });
-        self.total = total;
-        self.merged_counted = merged;
-    }
-
     pub fn drop_own(&mut self, word: &Entry, id: i32) {
+        self.ids_dropped += 1;
         self.word_changed(&word.text);
         if self.owned.remove(&id) {
             let text = self.entries.get(&id).map(|e| e.text.clone());
@@ -903,32 +883,6 @@ impl<'d> UserModel<'d> {
                 }
             }
         }
-    }
-
-    fn index_followers(&mut self) {
-        let mut followers: HashMap<i32, HashSet<i32>> = HashMap::new();
-        self.counts.for_each(|k, _| {
-            if first(k) != NO_WORD {
-                followers.entry(first(k)).or_default().insert(second(k));
-            }
-        });
-        self.text_pairs.for_each(|k, _| {
-            followers.entry(first(k)).or_default().insert(second(k));
-        });
-        self.followers = followers;
-    }
-
-    fn index_typed(&mut self) {
-        let mut typed = HashSet::new();
-        self.counts.for_each(|k, count| {
-            if first(k) == NO_WORD
-                && count > 0.0
-                && let Some(e) = self.entries.get(&second(k))
-            {
-                typed.insert(e.text.clone());
-            }
-        });
-        self.typed_texts = typed;
     }
 
     pub fn id(&mut self, entry: &Entry) -> i32 {
@@ -1222,14 +1176,17 @@ impl<'d> UserModel<'d> {
     }
 
     pub fn in_dictionary(&self, entry: &Entry) -> i32 {
-        let node = self.find_node(&entry.syllables);
+        self.word_at(self.find_node(&entry.syllables), &entry.text)
+    }
+
+    fn word_at(&self, node: i32, text: &[u16]) -> i32 {
         if node < 0 {
             return NO_WORD;
         }
         for i in 0..self.dictionary.word_count(node) {
             let w = self.dictionary.word(node, i);
             let v = self.vocabulary;
-            if v.length(w as usize) == entry.text.len() && v.starts_with(w as usize, &entry.text) {
+            if v.length(w as usize) == text.len() && v.starts_with(w as usize, text) {
                 return w;
             }
         }
@@ -1243,15 +1200,21 @@ impl<'d> UserModel<'d> {
         }
         *self.blocked_text_set.get_mut() = None;
         // its id first: one given it now while blocked would be blocked twice
-        let id = self.known(entry);
+        let known = self.known(entry) != NO_WORD;
+        let id = self.id_ever(entry);
         self.blocked_entries.insert(entry.clone());
         self.own_changes.word(&entry.text);
         self.changes += 1;
-        if id == NO_WORD {
-            return false;
+        if id != NO_WORD {
+            self.resolve_block(entry, id, true);
         }
-        self.resolve_block(entry, id, true);
-        true
+        known
+    }
+
+    // [entry]'s id though its import is taken back: imported again it has the same
+    fn id_ever(&mut self, entry: &Entry) -> i32 {
+        let id = self.known(entry);
+        if id == NO_WORD { self.ids.get_mut().get(entry).copied().unwrap_or(NO_WORD) } else { id }
     }
 
     pub fn blocks_text(&self, text: &[u16]) -> bool {
@@ -1269,7 +1232,7 @@ impl<'d> UserModel<'d> {
             return;
         }
         // its id while still blocked: a block not yet counted under it is, before it is taken off
-        let id = self.known(entry);
+        let id = self.id_ever(entry);
         self.blocked_entries.remove(entry);
         self.own_changes.word(&entry.text);
         *self.blocked_text_set.get_mut() = None;
@@ -1387,15 +1350,20 @@ impl<'d> UserModel<'d> {
     /// The texts of the user's dictionaries, packs and added words, blocked ones too, for the other input methods:
     /// by id, then the imports by place.
     pub fn listed_texts(&self) -> Vec<Text> {
-        let mut ids: Vec<i32> = self.listed.iter().copied().filter(|id| !self.latin_listed.contains(id)).collect();
-        ids.sort_unstable();
         let mut out: Vec<Text> = Vec::new();
         let mut seen: HashSet<Text> = HashSet::new();
-        let mut put = |t: Text, out: &mut Vec<Text>| {
-            if seen.insert(t.clone()) {
-                out.push(t);
+        self.for_each_listed(&mut |t| {
+            if seen.insert(t.to_vec()) {
+                out.push(t.to_vec());
             }
-        };
+        });
+        out
+    }
+
+    /// [listed_texts](Self::listed_texts), one listed in two readings or twice told each time.
+    pub fn for_each_listed(&self, put: &mut dyn FnMut(&[u16])) {
+        let mut ids: Vec<i32> = self.listed.iter().copied().filter(|id| !self.latin_listed.contains(id)).collect();
+        ids.sort_unstable();
         for id in ids {
             let text = match self.entries.get(&id) {
                 Some(e) => Some(e.text.clone()),
@@ -1404,16 +1372,15 @@ impl<'d> UserModel<'d> {
                 None => None,
             };
             if let Some(t) = text {
-                put(t, &mut out);
+                put(&t);
             }
         }
         // imports too: the tables offer them as a dictionary's, after their own
         if let Some(i) = &self.imports {
             for p in i.live_places(None) {
-                put(i.text(p).to_vec(), &mut out);
+                put(i.text(p));
             }
         }
-        out
     }
 
     pub fn dictionary_file(&self) -> Option<&DictionaryFile<'d>> {
@@ -1506,9 +1473,7 @@ impl<'d> UserModel<'d> {
     fn gone(&self, id: i32) -> bool {
         self.is_import(id)
             && !self.imports.as_ref().is_some_and(|i| i.has(id - self.import_base))
-            && !self.owned.contains(&id)
-            && !self.listed.contains(&id)
-            && !self.imported_by_hand.contains(&id)
+            && !self.whole_import(id)
     }
 
     /// Whether [text] is a dictionary word in any reading, or a user dictionary's or added one.
@@ -1637,14 +1602,33 @@ impl UserWords for UserModel<'_> {
         // rebuilt as words come, not as they go: those gone start_only leaves out
         let trie = self.start_trie.get_or_init(|| {
             self.start_trie_of.set(imports.grown);
+            let live: Vec<i32> = (0..imports.places() as i32).filter(|&p| imports.has(p)).collect();
+            let mut sorted = long_words::sort(&live, &ImportKeys(imports));
             // one the dictionary or the user's has as another word is that word
-            ImportTrie::new(imports, self.import_base, &|place| {
-                let entry =
-                    Entry::new(imports.text(place as usize).to_vec(), imports.syllables(place as usize).to_vec());
-                self.ids.borrow().get(&entry).is_some_and(|&i| i != self.import_base + place)
-                    || self.in_dictionary(&entry) != NO_WORD
-                    || self.merged_id(&entry) != NO_WORD
-            })
+            let other: HashSet<i32> = self
+                .ids
+                .borrow()
+                .iter()
+                .map(|(e, &id)| (imports.find(&e.text, &e.syllables), id))
+                .filter(|&(place, id)| place >= 0 && id != self.import_base + place)
+                .map(|(place, _)| place)
+                .collect();
+            // the dictionary's nodes down the last one's syllables: the next one's first are mostly the same
+            let mut path: Vec<(i32, i32)> = Vec::new();
+            sorted.retain(|&p| {
+                let (text, syllables) = (imports.text(p as usize), imports.syllables(p as usize));
+                let same = path.iter().zip(syllables).take_while(|(a, b)| a.0 == **b).count();
+                path.truncate(same);
+                for &s in &syllables[same..] {
+                    let node = path.last().map_or(PinyinDictionary::ROOT, |n| n.1);
+                    path.push((s, if node < 0 { -1 } else { self.dictionary.child(node, s) }));
+                }
+                let node = path.last().map_or(PinyinDictionary::ROOT, |n| n.1);
+                !other.contains(&p)
+                    && self.word_at(node, text) == NO_WORD
+                    && self.merged.as_ref().is_none_or(|f| f.find(text, syllables) < 0)
+            });
+            ImportTrie::new(imports, self.import_base, sorted)
         });
         Some(trie)
     }

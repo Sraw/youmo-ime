@@ -1,4 +1,4 @@
-//! Kotlin `SplitKeyboard`.
+//! Split keyboard.
 pub const HALF_KEYS: usize = 5;
 pub const KEY_DP: i32 = 48;
 pub const MIN_GAP: f64 = 0.12;
@@ -99,7 +99,7 @@ impl Sizes {
     }
 }
 
-/// `wide_side`: what sits beside a docked narrow keyboard on a large screen.
+/// `wide_side`: what sits beside a narrow keyboard docked by a split.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WideSide {
     Pad,
@@ -132,30 +132,35 @@ pub struct Wide {
     pub area: Option<Area>,
 }
 
-/// Only for a split's dock (`placement` with splitting on: never one-handed nor floating) on a large screen; None keeps
-/// the dock as it is. Panels (`narrow` false) keep their side under a pad and sit centred under columns.
-pub fn wide(large: bool, side: WideSide, dock: Option<Placement>, narrow: bool, width_dp: i32) -> Option<Wide> {
-    let p = dock.filter(|_| large)?;
+/// Only for a split's dock (`placement` with splitting on: never one-handed nor floating), on any screen; None, also
+/// where the side area has no room, keeps the dock as it is. Panels (`narrow` false) keep their side under a pad and sit
+/// centred under columns. `cut` is how far a cutout reaches in under the keys from the left and right: no side key goes
+/// under it.
+pub fn wide(side: WideSide, dock: Option<Placement>, narrow: bool, width_dp: i32, cut: (i32, i32)) -> Option<Wide> {
+    let p = dock?;
     let k = p.width_dp;
     match side {
         WideSide::None => None,
         WideSide::Pad => {
-            let pad = k.min(width_dp - k - SWAP_DP);
+            let left = p.side == Dock::Left;
+            let cut = if left { cut.1 } else { cut.0 };
+            let pad = k.min(width_dp - k - SWAP_DP - cut);
             if !narrow || pad < DOCK_MIN_FREE_DP {
                 return None;
             }
-            let (board_x_dp, x_dp) = if p.side == Dock::Left { (0, width_dp - pad) } else { (width_dp - k, 0) };
+            let (board_x_dp, x_dp) = if left { (0, width_dp - pad - cut) } else { (width_dp - k, cut) };
             Some(Wide { board_x_dp, area: Some(Area { kind: AreaKind::Pad, x_dp, width_dp: pad }) })
         }
         WideSide::Columns => {
             let column = (k as f64 * COLUMN_SHARE) as i32;
             let whole = k + 2 * column;
-            let area = (narrow && whole <= width_dp).then(|| Area {
-                kind: AreaKind::Columns,
-                x_dp: (width_dp - whole) / 2,
-                width_dp: whole,
-            });
-            Some(Wide { board_x_dp: area.map_or((width_dp - k) / 2, |a| a.x_dp + column), area })
+            let room = width_dp - cut.0 - cut.1;
+            if whole > room {
+                return None;
+            }
+            let area =
+                narrow.then(|| Area { kind: AreaKind::Columns, x_dp: cut.0 + (room - whole) / 2, width_dp: whole });
+            Some(Wide { board_x_dp: area.map_or(cut.0 + (room - k) / 2, |a| a.x_dp + column), area })
         }
     }
 }

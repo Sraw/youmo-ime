@@ -5,6 +5,8 @@
 //! and whose a word is.
 
 use super::fixture::{entry, import, imports, words};
+use super::long_completions::ImportKeys;
+use super::long_words::Keys;
 use super::model::{CHANGED_KEPT, PRIOR, UNSEEN};
 use super::{Entry, UserModel};
 use crate::data::NO_WORD;
@@ -406,6 +408,30 @@ fn a_word_blocked_before_its_import_is_blocked_as_it_comes_and_counted_once() {
     assert!(m.block(&word) && blocked(&m));
 }
 
+// @Uat("WD-137")
+#[test]
+fn a_block_made_or_lifted_while_its_import_is_taken_back_holds_once_it_is_imported_again() {
+    let word = entry("我爱", "wo ai");
+    let (list, none) = (imports(&[("我爱", "wo ai")]), imports(&[]));
+    let offered = |m: &UserModel| at(m.start_words(), "wo ai").iter().any(|&id| !m.blocked(id, -1));
+    for blocked in [false, true] {
+        let mut m = words().model();
+        m.attach_imports(&list);
+        assert!(offered(&m));
+        if blocked {
+            m.block(&word);
+        }
+        m.attach_imports(&none);
+        if blocked {
+            m.unblock(&word)
+        } else {
+            assert!(!m.block(&word), "no such word now")
+        }
+        m.attach_imports(&list);
+        assert_eq!(offered(&m), blocked);
+    }
+}
+
 // ---- merged dictionaries ----
 
 #[test]
@@ -508,4 +534,69 @@ fn a_stale_files_word_the_base_has_now_is_left_to_the_base() {
             at(m.merged_words(), "ni").into_iter().map(|w| (text(&m.text_of(w)), m.blocked_anyhow(w))).collect();
         assert_eq!(blocked, [("你".to_string(), stale), ("妮".to_string(), false)]);
     }
+}
+
+// ---- the tree of imported words ----
+
+/// Every word of [trie] with its reading, a reading before those it starts.
+fn spelled(trie: &dyn StartWords, node: i32, read: &mut Vec<i32>, out: &mut Vec<(Vec<i32>, i32)>) {
+    out.extend((0..trie.word_count(node)).map(|i| (read.clone(), trie.word(node, i))));
+    let first = trie.first_child(node);
+    for child in first..first + trie.child_count(node) {
+        read.push(trie.syllable(child));
+        spelled(trie, child, read, out);
+        read.pop();
+    }
+}
+
+#[test]
+fn the_imported_words_tree_is_each_asked_for_by_itself() {
+    let readings = ["ni", "hao", "ma", "jie", "le", "liao", "hang", "xing", "a", "zuo"];
+    let characters = ["你", "好", "吗", "解", "了", "行"];
+    let mut seed = 81u64;
+    let mut any = |n: usize| {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (seed >> 33) as usize % n
+    };
+    let mut left_out = 0;
+    for round in 0..60 {
+        let mut word = || {
+            let n = 1 + any(6);
+            let text: String = (0..n).map(|_| characters[any(6)]).collect();
+            let reading: Vec<&str> = (0..n).map(|_| readings[any(if round % 2 == 0 { 10 } else { 2 })]).collect();
+            (text, reading.join(" "))
+        };
+        let of_file: Vec<String> = (0..20).map(|_| word()).map(|(t, r)| format!("{t}\t{r}")).collect();
+        let lines: Vec<&str> = of_file.iter().map(String::as_str).collect();
+        let mut m = if round % 3 == 0 { words().model() } else { words().merged(&lines) };
+        let mut taken: Vec<(String, String)> = (0..200).map(|_| word()).collect();
+        taken.push(("你好".into(), "ni hao".into()));
+        taken.extend(of_file.iter().map(|l| l.split_once('\t').unwrap()).map(|(t, r)| (t.into(), r.into())));
+        let owned: Vec<Entry> = taken.iter().step_by(7).map(|(t, r)| entry(t, r)).collect();
+        owned.iter().step_by(2).for_each(|e| _ = m.own(e));
+        let pairs: Vec<(&str, &str)> = taken.iter().map(|(t, r)| (t.as_str(), r.as_str())).collect();
+        let mut all = imports(&pairs[..150]);
+        import(&mut all, 2, &pairs[100..]);
+        if round % 4 == 0 {
+            all.apply(&LearnRecord::ImportUndo { batch: 1 });
+        }
+        m.attach_imports(&all);
+        owned.iter().skip(1).step_by(2).for_each(|e| _ = m.own(e));
+
+        // before a word is asked for, which gives it its id
+        let mut found = Vec::new();
+        if let Some(trie) = m.start_words() {
+            spelled(trie, trie.root(), &mut Vec::new(), &mut found);
+        }
+        let keys = ImportKeys(&all);
+        let mut wanted: Vec<(Vec<i32>, i32)> = Vec::new();
+        for p in (0..all.places() as i32).filter(|&p| all.has(p)) {
+            let read: Vec<i32> = (0..keys.length(p)).map(|at| keys.syllable(p, at)).collect();
+            let id = m.known(&Entry::new(all.text(p as usize).to_vec(), read.clone()));
+            if id == m.import_id(p) { wanted.push((read, id)) } else { left_out += 1 }
+        }
+        wanted.sort();
+        assert_eq!(found, wanted, "round {round}");
+    }
+    assert!(left_out > 60, "{left_out} were other words");
 }

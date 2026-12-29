@@ -130,6 +130,41 @@ final class LowStorageTests: XCTestCase {
         XCTAssertEqual(listed(p.dir), before, "nothing staged left")
     }
 
+    /// A restore's favourites that wait and cannot be taken in: said as no space, never as clips to clear, which still show.
+    // @Uat("PR-152")
+    func testAClipboardWithNoRoomIsNotToBeCleared() throws {
+        let from = try phone("from", full: false)
+        try WordText.phrases.write("dz,1=北京\n", in: from.dir)
+        let out = try dir("file", full: false), file = out.appendingPathComponent("all.youmobackup")
+        _ = try from.restores().export(to: file)
+
+        try volume.room()
+        let p = try phone("mine", full: true)
+        let at = p.dir.appendingPathComponent("clipboard")
+        try FileManager.default.createDirectory(at: at, withIntermediateDirectories: true)
+        try Data(#"{"v":1,"items":[{"text":"旧的","time":1}]}"#.utf8).write(to: at.appendingPathComponent("favorites-to-merge.json"))
+        let clips = Clips(dir: at.path)
+        try clips.takeIn()
+        XCTAssertEqual(try clips.favorites().map(\.text), ["旧的"])
+        let waiting = at.appendingPathComponent("favorites-to-merge.json")
+        try Data(#"{"v":1,"items":[{"text":"公园","time":1}]}"#.utf8).write(to: waiting)
+        let r = try p.restores()
+        volume.fill()
+
+        XCTAssertEqual(try clips.favorites().map(\.text), ["旧的"])
+        XCTAssertEqual(ClipStore.restored(clips), "上次恢复的收藏还没放进来：存储空间不够，剪贴板存不下：腾出一些空间再试")
+        XCTAssertThrowsError(try r.restore(r.inspect(file).id)) { e in
+            XCTAssertTrue(BackupTexts.failed(e).contains("空间不够") && !BackupTexts.failed(e).contains("清空"), BackupTexts.failed(e))
+        }
+        XCTAssertThrowsError(try r.export(to: out.appendingPathComponent("mine.youmobackup"))) {
+            XCTAssertEqual($0 as? RestoreFailure, .clipboardFull, "\($0)")
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: waiting.path))
+        try volume.room()
+        XCTAssertNil(ClipStore.restored(clips))
+        XCTAssertEqual(try clips.favorites().map(\.text).sorted(), ["公园", "旧的"].sorted())
+    }
+
     func testAThemeWithNoRoomIsNotListed() throws {
         let made = try dir("made", full: false)
         let at = made.appendingPathComponent("themes/mint")
@@ -153,7 +188,7 @@ final class LowStorageTests: XCTestCase {
         m.open(file)
         let asked = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in m.opened != nil || m.message != nil }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [asked], timeout: 20), .completed)
-        if m.opened != nil { m.place() }
+        if let o = m.opened { m.place(o) }
         let done = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !m.reading && m.message != nil }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 20), .completed, "\(m.message ?? "no message")")
         XCTAssertTrue(m.message?.contains("空间不够") == true, m.message ?? "")

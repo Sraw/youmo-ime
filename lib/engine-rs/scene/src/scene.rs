@@ -1,11 +1,10 @@
-//! Kotlin `Scene.kt`: what the engine makes of a layout, a theme and an environment, in px.
+//! What the engine makes of a layout, a theme and an environment, in px.
 use crate::layout::model::{DEFAULT_SHOW, Direction, Face, Letters, MenuItem, Popup};
 use crate::parsed::Problem;
 use crate::shape::{Point, Rect, Shape, coerce_in, kmax};
 use crate::theme::{Argb, Transition};
 use std::collections::BTreeMap;
 
-/// Kotlin `Scene`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
     pub width: f64,
@@ -87,7 +86,6 @@ impl KeyState {
 /// A set of states as a bit set, ordered as Kotlin's `sorted()`.
 pub type States = std::collections::BTreeSet<KeyState>;
 
-/// Kotlin `KeyNode`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KeyNode {
     pub id: String,
@@ -133,7 +131,6 @@ impl KeyNode {
     }
 }
 
-/// Kotlin `Motion`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Motion {
     pub transition: Option<Transition>,
@@ -145,7 +142,6 @@ pub struct Motion {
 
 pub const MAX_PRESS_MS: i32 = 80;
 
-/// Kotlin `KeyEffect`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum KeyEffect {
     Ripple { file: String, radius: f64, ms: i32 },
@@ -153,7 +149,7 @@ pub enum KeyEffect {
 }
 
 impl KeyEffect {
-    /// Kotlin `Particles.ends`: each particle's flight, x then y, px; none for a ripple. The same seed gives the same
+    /// Each particle's flight, x then y, px; none for a ripple. The same seed gives the same
     /// flight on every platform: kotlin.random's generator, as Android's painter draws it.
     pub fn ends(&self, seed: i32) -> Vec<f64> {
         const JITTER: f64 = 0.6;
@@ -216,7 +212,6 @@ impl XorWow {
     }
 }
 
-/// Kotlin `SlotNode`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SlotNode {
     pub kind: String,
@@ -250,7 +245,7 @@ pub struct Ink {
     pub width: f64,
 }
 
-/// Kotlin `Op`: one drawing step, px.
+/// One drawing step, px.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Op {
     Fill { shape: Shape, color: Argb, less: Option<Shape> },
@@ -266,7 +261,6 @@ pub enum Op {
     Sticker { file: String, bx: Rect, alpha: f64, stand_in: Vec<Op> },
 }
 
-/// Kotlin `Op.Text`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TextOp {
     pub text: String,
@@ -298,7 +292,6 @@ pub struct TextShadow {
     pub color: Argb,
 }
 
-/// Kotlin `MarkFate`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MarkFate {
     AsSet,

@@ -172,13 +172,14 @@ class RustEngineSmokeTest {
 
         fun settingsOf(s: EngineSettings) = RsSettings(
             shuangpin = s.shuangpin, shuangpinKeysShown = s.shuangpinKeysShown, shuangpinUnpairedSlips = s.shuangpinUnpairedSlips,
-            fuzzy = s.fuzzy.map { it.name }, typos = s.typos, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
+            fuzzy = s.fuzzy.map { it.name }, fuzzyEven = s.fuzzyEven, typos = s.typos,
+            keyTwice = s.keyTwice, keyMissed = s.keyMissed, keysSwapped = s.keysSwapped, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
             emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
             latinWords = s.latinWords, abbreviations = s.abbreviations, tables = emptyMap(), nineKeys = RsNineKeys.Named("standard"),
             ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
             englishSentenceCaps = s.englishSentenceCaps,
             candidateReading = s.candidateReading.name,
-            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode, wubi98 = s.wubi98,
+            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, auxMode = s.auxMode, auxButton = s.auxButton, auxDirect = s.auxDirect, toneMode = s.toneMode, wubi98 = s.wubi98,
         )
     }
 }

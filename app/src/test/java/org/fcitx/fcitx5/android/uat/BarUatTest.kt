@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import android.text.InputType
 import android.util.Size
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InlineSuggestion
@@ -152,37 +153,46 @@ class BarUatTest {
         fcitx!!.statusAreaCached.ifEmpty { runBlocking { fcitx!!.statusArea() } }
             .first { it.name == name }.active != (name == "punctuation")
 
-    private fun KeyboardHarness.toggled(name: String, from: Int, to: Int) {
+    // the panel's cell, lit and said on or off under the same name
+    private fun KeyboardHarness.cellOn(label: Int): Boolean {
+        val text = KeyboardHarness.all(inputView).first { shown(it) && it is TextView && it.text.toString() == service.getString(label) }
+        val node = AccessibilityNodeInfo.obtain()
+        generateSequence(text) { it.parent as? View }.first { it.hasOnClickListeners() }.onInitializeAccessibilityNodeInfo(node)
+        assertTrue(service.getString(label), node.isCheckable)
+        return node.isChecked
+    }
+
+    private fun KeyboardHarness.toggled(name: String, label: Int) {
         statusPanel()
         // the toggles may come after 主题 on a loaded machine
-        until("${service.getString(from)} in the panel") { shownText(service.getString(from)) }
+        until("${service.getString(label)} in the panel") { shownText(service.getString(label)) }
         assertFalse(on(name))
-        statusTap(from)
+        val was = cellOn(label)
+        statusTap(label)
         until("$name toggled") { on(name) }
-        until("${service.getString(to)} shown") { shownText(service.getString(to)) }
-        assertFalse(shownText(service.getString(from)))
+        until("${service.getString(label)} turned over") { shownText(service.getString(label)) && cellOn(label) != was }
         tap(described(service.getString(R.string.back_to_keyboard)))
     }
 
     @Test
     @Uat("TB-15")
-    fun theStatusPanelTurnsTraditionalOn() = onTheHost().toggled("chttrans", R.string.status_simplified, R.string.status_traditional)
+    fun theStatusPanelTurnsTraditionalOn() = onTheHost().toggled("chttrans", R.string.status_traditional)
 
     @Test
     @Uat("TB-16")
     fun theStatusPanelTurnsEnglishPunctuationOn() =
-        onTheHost().toggled("punctuation", R.string.status_punctuation_chinese, R.string.status_punctuation_english)
+        onTheHost().toggled("punctuation", R.string.status_punctuation_chinese)
 
     @Test
     @Uat("TB-17")
-    fun theStatusPanelTurnsFullWidthOn() = onTheHost().toggled("fullwidth", R.string.status_half_width, R.string.status_full_width)
+    fun theStatusPanelTurnsFullWidthOn() = onTheHost().toggled("fullwidth", R.string.status_full_width)
 
     // Chinese punctuation and full width on: an address's pieces go in half width all the same, past the engine
     @Test
     @Uat("PAN-61")
     fun anAddressPieceIsHalfWidthWhateverTheModes() {
         val h = onTheHost()
-        h.toggled("fullwidth", R.string.status_half_width, R.string.status_full_width)
+        h.toggled("fullwidth", R.string.status_full_width)
         for (piece in listOf("www.", ".com", "/")) {
             val before = h.field.text.toString()
             h.tap(h.key("符"))
@@ -219,14 +229,14 @@ class BarUatTest {
         h.statusPanel()
         h.idle()
         h.relayout()
-        assertTrue(h.texts(h.inputView).toString(), h.shownText(h.service.getString(R.string.status_simplified)))
+        assertTrue(h.texts(h.inputView).toString(), h.shownText(h.service.getString(R.string.status_traditional)))
     }
 
     @Test
     @Uat("TB-19")
     fun englishsStatusPanelHasNoChineseToggles() {
         val h = onTheHost()
-        val chinese = listOf(R.string.status_simplified, R.string.status_punctuation_chinese, R.string.status_half_width).map(h.service::getString)
+        val chinese = listOf(R.string.status_traditional, R.string.status_punctuation_chinese, R.string.status_full_width).map(h.service::getString)
         assertTrue(chinese.all { it in h.statusPanel() })
         h.tap(h.described(h.service.getString(R.string.back_to_keyboard)))
         h.service.postFcitxJob {
@@ -235,8 +245,7 @@ class BarUatTest {
         }
         h.until("English") { fcitx!!.inputMethodEntryCached.uniqueName == InputMethodCatalog.ENGLISH }
         val panel = h.statusPanel()
-        val all = chinese + listOf(R.string.status_traditional, R.string.status_punctuation_english, R.string.status_full_width).map(h.service::getString)
-        assertTrue(panel.toString(), all.none { it in panel })
+        assertTrue(panel.toString(), chinese.none { it in panel })
         assertTrue(panel.toString(), h.service.getString(R.string.theme) in panel)
     }
 

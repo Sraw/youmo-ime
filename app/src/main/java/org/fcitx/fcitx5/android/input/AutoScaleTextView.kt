@@ -61,6 +61,27 @@ class AutoScaleTextView @JvmOverloads constructor(
     // laid out by the platform, which draws the spans; drawn as a plain string they were lost
     private var styled: Layout? = null
 
+    private var placed = false
+
+    /** [change]s its text in the room it has: nothing is laid out for it, a wider text squeezed as [scaleMode] says. */
+    inline fun inPlace(change: AutoScaleTextView.() -> Unit) {
+        keepPlace(true)
+        try {
+            change()
+        } finally {
+            keepPlace(false)
+        }
+    }
+
+    @PublishedApi
+    internal fun keepPlace(on: Boolean) {
+        placed = on
+    }
+
+    override fun requestLayout() {
+        if (!placed) super.requestLayout()
+    }
+
     override fun setText(charSequence: CharSequence?, bufferType: BufferType) {
         if (charSequence == null || changes(charSequence)) {
             needsMeasureText = true

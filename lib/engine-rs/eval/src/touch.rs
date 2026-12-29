@@ -7,9 +7,9 @@
 use crate::random::Random;
 use crate::sets::{Sample, pick};
 use crate::typed::{letters, press};
-use crate::{Result, ensure, fail};
+use crate::{Result, ensure, fail, usage};
 use std::collections::HashMap;
-use youmo_engine::pinyin::{Near, NineKeyLetters, Touch, ZhuyinKeys};
+use youmo_engine::pinyin::{Near, NineKeyLetters, Touch, ZhuyinKeys, place};
 
 /// One sample's draws stand apart from the next's, whatever each takes.
 const SEED_STEP: i64 = 1_000_003;
@@ -124,6 +124,8 @@ pub struct Board {
     keys: HashMap<char, Cell>,
     near: HashMap<char, Vec<Near>>,
     middle: f32,
+    /// A layout's own groups: each letter's key and the middle of its own part of that key.
+    letters: HashMap<char, (char, (f32, f32))>,
 }
 
 // keys above or below overlapping by less than this share of the width are no neighbours (a corner)
@@ -151,7 +153,62 @@ impl Board {
         let rows = rows_of(&keys);
         let keys: HashMap<char, Cell> = keys.into_iter().collect();
         let near = keys.keys().map(|&c| (c, around(&keys, &rows, c))).collect();
-        Board { keys, near, middle }
+        Board { keys, near, middle, letters: HashMap::new() }
+    }
+
+    /// A layout's own keyboard, `qw,er*1.5/*1.5,asd,…`: rows by `/`, keys by `,`, each its letters (rows of them apart by
+    /// a space) and its width in QWERTY keys, those without one sharing what is left of ten; no letters, a gap.
+    fn own(spec: &str) -> Option<Board> {
+        const ROW: f32 = 10.0;
+        let row = |row: &'_ str| -> Option<Vec<(String, Option<f32>)>> {
+            let key = |k: &str| match k.split_once('*') {
+                None => Some((k.to_string(), None)),
+                Some((letters, width)) => Some((letters.to_string(), Some(width.parse().ok()?))),
+            };
+            row.split(',').map(key).collect()
+        };
+        let rows: Vec<Vec<(String, Option<f32>)>> = spec.split('/').map(row).collect::<Option<_>>()?;
+        let groups: Vec<&str> = rows.iter().flatten().map(|k| k.0.as_str()).filter(|g| !g.is_empty()).collect();
+        let letters: Vec<String> = groups.iter().map(|g| g.replace(' ', "")).collect();
+        if groups.len() < 2 || !NineKeyLetters::fits(&letters.iter().map(String::as_str).collect::<Vec<_>>()) {
+            return None;
+        }
+        let made = match groups.join(",").as_str() {
+            "abc,def,ghi,jkl,mno,pqrs,tuv,wxyz" => NineKeyLetters::standard().clone(),
+            "abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz" => NineKeyLetters::nine_sp().clone(),
+            _ => NineKeyLetters::custom(&groups),
+        };
+        let built_in = !made.is_own();
+        let (mut keys, mut letters, mut n) = (Vec::new(), HashMap::new(), 0);
+        for (r, row) in rows.iter().enumerate() {
+            let left = ROW - row.iter().filter_map(|k| k.1).sum::<f32>();
+            let each = left / row.iter().filter(|k| k.1.is_none()).count().max(1) as f32;
+            let mut x = 0.0;
+            for (group, width) in row {
+                let w = width.unwrap_or(each) * KEY_W;
+                let cell = Cell { left: x, top: r as f32 * KEY_H, right: x + w, bottom: (r + 1) as f32 * KEY_H };
+                x += w;
+                if group.is_empty() {
+                    continue;
+                }
+                let first = group.chars().next()? as u32 as u16;
+                let code = char::from_u32(if built_in { made.key(first) } else { made.codes[n] } as u32)?;
+                n += 1;
+                let lines: Vec<&str> = group.split(' ').collect();
+                for (j, line) in lines.iter().enumerate() {
+                    let count = line.chars().count() as f32;
+                    for (i, c) in line.chars().enumerate() {
+                        let at = (
+                            cell.left + (i as f32 + 0.5) / count * w,
+                            cell.top + (j as f32 + 0.5) / lines.len() as f32 * KEY_H,
+                        );
+                        letters.entry(c).or_insert((code, at));
+                    }
+                }
+                keys.push((code, cell));
+            }
+        }
+        Some(Board { letters, ..Board::of(keys) })
     }
 
     /// `qwerty`, `qwerty-ms`, `nine`, `k14`, `k18`, `luan17` (3 rows of 6, ⌫ last), `nine-sp`, `zy9`, `zy` (zhuyin's
@@ -210,11 +267,14 @@ impl Board {
                 let rows = ["hszbxm", "ldywjn", "cqgft"].map(|r| row(r, 0.0, ROW / 6.0));
                 Board::rows(&rows, KEY_H)
             }
-            _ => {
-                return fail(format!(
-                    "no keyboard {name}: qwerty, qwerty-ms, nine, k14, k18, luan17, nine-sp, zy9, zy"
-                ));
-            }
+            _ => match Board::own(name) {
+                Some(own) => own,
+                None => {
+                    return fail(format!(
+                        "no keyboard {name}: qwerty, qwerty-ms, nine, k14, k18, luan17, nine-sp, zy9, zy, or a layout's own (qw,er*1.5/…)"
+                    ));
+                }
+            },
         })
     }
 
@@ -230,11 +290,30 @@ impl Board {
     pub fn touch(&self, hit: char, x: f32, y: f32) -> Option<Touch> {
         let k = self.keys.get(&hit)?;
         let near = self.near[&hit].clone();
-        Some(Touch { dx: (x - k.cx()) / k.w(), dy: (y - k.cy()) / k.h(), width_dp: k.w(), height_dp: k.h(), near })
+        Some(Touch {
+            dx: (x - k.cx()) / k.w(),
+            dy: (y - k.cy()) / k.h(),
+            width_dp: k.w(),
+            height_dp: k.h(),
+            stacked: false,
+            near,
+        })
     }
 
     /// A tap of [hand] aimed at [c], landing in one of [onto]: the key hit and the tap; None if none lands so.
     pub fn tap(&self, c: char, onto: &[char], hand: &Hand, random: &mut Random) -> Option<(char, Touch)> {
+        let cell = self.keys[&c];
+        self.aimed(c, (cell.cx(), cell.cy()), onto, hand, random)
+    }
+
+    fn aimed(
+        &self,
+        c: char,
+        aim: (f32, f32),
+        onto: &[char],
+        hand: &Hand,
+        random: &mut Random,
+    ) -> Option<(char, Touch)> {
         const TRIES: usize = 3_000_000;
         let cell = self.keys[&c];
         let onto: Vec<(char, Cell)> = onto.iter().filter_map(|d| Some((*d, *self.keys.get(d)?))).collect();
@@ -249,8 +328,8 @@ impl Board {
             -hand.halves
         };
         (0..TRIES).find_map(|_| {
-            let x = cell.cx() + (shift + random.gaussian() as f32 * hand.sigma) * KEY_W;
-            let y = cell.cy() + (hand.dy + random.gaussian() as f32 * hand.sigma) * KEY_W;
+            let x = aim.0 + (shift + random.gaussian() as f32 * hand.sigma) * KEY_W;
+            let y = aim.1 + (hand.dy + random.gaussian() as f32 * hand.sigma) * KEY_W;
             let hit = onto.iter().find(|o| o.1.has(x, y))?.0;
             Some((hit, self.touch(hit, x, y)?))
         })
@@ -318,43 +397,66 @@ fn around(keys: &HashMap<char, Cell>, rows: &[Vec<(char, Cell)>], c: char) -> Ve
 }
 
 /// σ and a shift across ([dx]) and down ([dy]), in key widths; [halves]: keys left of the middle tapped that far right, the
-/// others that far left (two thumbs reaching in).
+/// others that far left (two thumbs reaching in); [side]: aimed at the letter's own part of a key of several, not the key's
+/// middle.
 pub struct Hand {
     pub sigma: f32,
     dx: f32,
     dy: f32,
     halves: f32,
+    side: bool,
 }
 
 impl Hand {
-    /// `s<σ>` or `s<σ>/<dx>/<dy>/<halves>`; `s0.2down`: σ 0.2, 0.15 down.
+    /// `s<σ>` or `s<σ>/<dx>/<dy>/<halves>`; `s0.2down`: σ 0.2, 0.15 down; `side` last: aimed at the letter's side.
     pub fn parse(name: &str) -> Result<Hand> {
+        let side = name.ends_with("side");
+        let name = name.strip_suffix("side").unwrap_or(name);
         let name = if name == "s0.2down" { "s0.2/0/0.15" } else { name };
         let parts: std::result::Result<Vec<f32>, _> =
             name.strip_prefix('s').unwrap_or(name).split('/').map(str::parse).collect();
         let Ok(p) = parts else { return fail(format!("no hand {name}")) };
         let of = |i: usize| p.get(i).copied().unwrap_or(0.0);
-        Ok(Hand { sigma: p[0], dx: of(1), dy: of(2), halves: of(3) })
+        Ok(Hand { sigma: p[0], dx: of(1), dy: of(2), halves: of(3), side })
     }
 }
 
-/// `--touch <keyboard>:<hand>:<clean|slip>[:<seed>]`: a hand tapping; slip moves one key of a sample into a neighbour.
+/// What goes wrong with one key of a sample: nothing, tapped onto a neighbour, left out, tapped twice, or before the one
+/// it follows.
+#[derive(Clone, Copy, PartialEq)]
+enum Wrong {
+    Clean,
+    Slip,
+    Miss,
+    Twice,
+    Swap,
+}
+
+const WRONGS: [(&str, Wrong); 5] = [
+    ("clean", Wrong::Clean),
+    ("slip", Wrong::Slip),
+    ("miss", Wrong::Miss),
+    ("twice", Wrong::Twice),
+    ("swap", Wrong::Swap),
+];
+
+/// `--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>]`: a hand tapping, one key of a sample wrong so.
 pub struct TouchSim {
     board: Board,
     hand: Hand,
-    slip: bool,
+    wrong: Wrong,
     seed: i64,
 }
 
 impl TouchSim {
     pub fn parse(spec: &str) -> Result<TouchSim> {
         let p: Vec<&str> = spec.split(':').collect();
-        ensure!(
-            (3..=4).contains(&p.len()) && matches!(p[2], "clean" | "slip"),
-            "--touch <keyboard>:<hand>:<clean|slip>[:<seed>], not {spec}"
-        );
+        let wrong = p.get(2).and_then(|w| WRONGS.iter().find(|x| x.0 == *w)).map(|x| x.1);
+        let Some(wrong) = wrong.filter(|_| p.len() <= 4) else {
+            return usage(format!("--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>], not {spec}"));
+        };
         let Ok(seed) = p.get(3).copied().unwrap_or("1").parse() else { return fail(format!("no seed: {}", p[3])) };
-        Ok(TouchSim { board: Board::named(p[0])?, hand: Hand::parse(p[1])?, slip: p[2] == "slip", seed })
+        Ok(TouchSim { board: Board::named(p[0])?, hand: Hand::parse(p[1])?, wrong, seed })
     }
 
     /// [samples] tapped so; a sample none of whose keys is on the keyboard left out, and a slip with nowhere to land.
@@ -364,34 +466,69 @@ impl TouchSim {
 
     fn tapped(&self, index: usize, s: &Sample) -> Option<Sample> {
         let mut random = Random::new(self.seed * SEED_STEP + index as i64);
-        let mut input: Vec<char> = s.input.chars().collect();
-        let keyed: Vec<usize> = (0..input.len()).filter(|&i| self.board.has(input[i])).collect();
+        // on a layout's own groups the set is typed in letters, which say what part of a key is meant
+        let mut aims: Vec<(char, Option<(f32, f32)>)> = s
+            .input
+            .chars()
+            .map(|c| match self.board.letters.get(&c) {
+                Some(&(code, at)) => (code, self.hand.side.then_some(at)),
+                None => (c, None),
+            })
+            .collect();
+        let keyed: Vec<usize> = (0..aims.len()).filter(|&i| self.board.has(aims[i].0)).collect();
         if keyed.is_empty() {
             return None;
         }
-        let at = self.slip.then(|| keyed[pick(&format!("{}touch", s.expected), keyed.len())]);
+        let one = |of: usize| pick(&format!("{}touch", s.expected), of);
+        let at = (self.wrong == Wrong::Slip).then(|| keyed[one(keyed.len())]);
+        match self.wrong {
+            Wrong::Clean | Wrong::Slip => {}
+            Wrong::Miss => drop(aims.remove(keyed[one(keyed.len())])),
+            Wrong::Twice => {
+                let i = keyed[one(keyed.len())];
+                aims.insert(i, aims[i]);
+            }
+            Wrong::Swap => {
+                let i = one(aims.len().checked_sub(1).filter(|&n| n > 0)?);
+                if aims[i].0 == aims[i + 1].0 {
+                    return None;
+                }
+                aims.swap(i, i + 1);
+            }
+        }
+        let mut input: Vec<char> = aims.iter().map(|a| a.0).collect();
         let mut touches = vec![None; input.len()];
-        for i in keyed {
+        for i in (0..input.len()).filter(|&i| self.board.has(aims[i].0)) {
             let c = input[i];
             let onto = if at == Some(i) { self.board.around(c) } else { vec![c] };
-            let (hit, touch) = self.board.tap(c, &onto, &self.hand, &mut random)?;
+            let cell = self.board.keys[&c];
+            let aim = aims[i].1.unwrap_or((cell.cx(), cell.cy()));
+            let (hit, touch) = self.board.aimed(c, aim, &onto, &self.hand, &mut random)?;
             input[i] = hit;
             touches[i] = Some(touch);
         }
-        let tag = if self.slip { "slip".into() } else { s.tag.clone() };
+        let tag = match WRONGS.iter().find(|w| w.1 == self.wrong) {
+            Some(&(name, wrong)) if wrong != Wrong::Clean => name.into(),
+            _ => s.tag.clone(),
+        };
         Some(Sample { touches: Some(touches), tag, ..s.typed(input.iter().collect::<String>()) })
     }
 }
 
 /// [samples] with each tap's place across its key where the app sends one on [letters]' keyboard; NaN elsewhere.
 pub fn with_places(samples: Vec<Sample>, letters: &NineKeyLetters) -> Vec<Sample> {
-    if letters != NineKeyLetters::g14() && letters != NineKeyLetters::g18() {
+    let built_in = [NineKeyLetters::g14(), NineKeyLetters::g18(), NineKeyLetters::nine_sp()].contains(&letters);
+    if !built_in && !letters.is_own() {
         return samples;
     }
+    let of = |t: &Touch| {
+        let at = |d: f32, steps: f32| (f64::from((d + 0.5).clamp(0.0, 1.0) * steps) + 0.5).floor() as f32 / steps;
+        if built_in { at(t.dx, 16.0) } else { place(at(t.dx, 16.0), at(t.dy, 8.0)) }
+    };
     let places = |s: Sample| {
         let Some(touches) = &s.touches else { return s };
         let place = |(i, c): (usize, char)| match touches.get(i) {
-            Some(Some(t)) if letters.is_code(c as u32 as u16) => placed(((t.dx + 0.5) as f64).clamp(0.0, 1.0)),
+            Some(Some(t)) if letters.is_code(c as u32 as u16) => of(t),
             _ => f32::NAN,
         };
         Sample { taps: Some(s.input.chars().enumerate().map(place).collect()), ..s }
@@ -420,6 +557,37 @@ mod tests {
 
     fn on(keys: &NineKeyLetters, letters: &str) -> String {
         press(letters, false, keys).unwrap()
+    }
+
+    #[test]
+    fn a_layouts_own_keys_are_tapped_by_the_middle_or_by_the_letters_side() {
+        let spec = "qw,er,ty,ui,op/as,df,gh,jkl/*1.5,zx*2,cv,bn,m,*1.5";
+        let board = Board::named(spec).unwrap();
+        let x = |c: char| board.letters[&c].1.0;
+        assert!((x('n') - x('b') - board.keys[&board.letters[&'b'].0].w() / 2.0).abs() < 0.01);
+        assert!(board.keys[&board.letters[&'z'].0].left == 1.5 * KEY_W);
+        // u and i on one key: aimed at its middle alike, at their sides apart
+        let dx = |hand: &str, typed: &str| -> f32 {
+            let taps = (1..40).map(|seed| {
+                let sim = TouchSim::parse(&format!("{spec}:{hand}:clean:{seed}")).unwrap();
+                sim.convert(&[sample(typed, "x")])[0].touches.as_ref().unwrap()[0].as_ref().unwrap().dx
+            });
+            taps.sum::<f32>() / 39.0
+        };
+        assert!(dx("s0.1", "u").abs() < 0.05 && dx("s0.1", "i").abs() < 0.05);
+        assert!(dx("s0.1side", "u") < -0.2 && dx("s0.1side", "i") > 0.2);
+        assert!(Board::named("qw,er*x").is_err() && Board::named("qwertyu,as").is_err());
+    }
+
+    #[test]
+    fn one_key_left_out_doubled_or_swapped() {
+        for (wrong, longer) in [("miss", -1), ("twice", 1), ("swap", 0)] {
+            for (s, was) in tapped(&format!("qwerty:s0.1:{wrong}")).iter().zip(samples()) {
+                assert_eq!(s.input.len() as i32 - was.input.len() as i32, longer, "{wrong} {}", s.input);
+                assert_eq!((s.tag.as_str(), s.touches.as_ref().unwrap().len()), (wrong, s.input.len()));
+                assert_ne!(s.input, was.input);
+            }
+        }
     }
 
     #[test]

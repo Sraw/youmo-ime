@@ -3,14 +3,22 @@ import { preferences } from '@kit.ArkData';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase } from './Strict';
+import { harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
+import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
+import { SymbolStore } from '../../../main/ets/ime/Symbols';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
-import { BarToggle } from 'libyoumo_ohos.so';
+import { BarToggle, petActionsRead, petActionsSet, SwipeCommandGroup, SwipePageDoor, SwipeSlotData, SwipeStored, twoFingerOffered } from 'libyoumo_ohos.so';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { PET_ACTIONS } from '../../../main/ets/common/FxSettings';
+import { commandGroupName, commandKnown, commandMark, commandName } from '../../../main/ets/common/CommandNames';
+import { storedOf } from '../../../main/ets/common/KeySwipes';
+import { KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings } from '../../../main/ets/common/Settings';
+import { SwipeEdits } from '../../../main/ets/common/SwipeEdits';
 import { CANDIDATE_READING, optionIn, storedAs } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
@@ -29,8 +37,107 @@ function settings(...pairs: [string, preferences.ValueType][]): Map<string, pref
   return new Map<string, preferences.ValueType>(pairs);
 }
 
+function saysText(text: string): SwipeSlotData {
+  return { kind: 'text', text: text, variables: false, label: '', command: '', asText: false, key: '' };
+}
+
 export default function keySwipesHarnessTest() {
   describe('KeySwipesHarness', () => {
+    it('everyCommandAndTabOfferedHasItsNames', 0, async () => harnessCase('KeySwipesHarness/everyCommandAndTabOfferedHasItsNames', () => {
+      const door = new SwipePageDoor(storedOf(new Settings()), {}, {});
+      const groups = door.commandGroups(false).concat(door.commandGroups(true), twoFingerOffered());
+      const unnamed = groups.filter((g: SwipeCommandGroup) => commandGroupName(g.group) === g.group).map((g: SwipeCommandGroup) => g.group);
+      groups.forEach((g: SwipeCommandGroup) => unnamed.push(
+        ...g.commands.filter((c: string) => !commandKnown(c) || commandName(c) === c || commandMark(c).length === 0)));
+      expect(unnamed.join()).assertEqual('');
+      expect(`${commandName('toolbar')} ${commandMark('toolbar')} ${commandGroupName('stroke')}`).assertEqual('展开/收起工具栏 工具 笔画声调');
+      // another platform's has its name here too, a later version's is said by its key
+      expect(`${commandName('undo')} ${commandName('later')} ${commandKnown('later')}`).assertEqual('撤销 later false');
+    }));
+
+    // the page's settings, its door and what it stores stay one: over the pet's gestures too, which open the door again
+    // @Uat("ST-655")
+    it('theSwipePagesSettingsFollowItsDoor', 0, async () => harnessCase('KeySwipesHarness/theSwipePagesSettingsFollowItsDoor', () => {
+      const s = new Settings();
+      const edits = new SwipeEdits(s);
+      const none: SwipeSlotData = { kind: 'empty', text: '', variables: false, label: '', command: '', asText: false, key: '' };
+      const stored = (): string => edits.taken().puts.map((p: [string, preferences.ValueType]) => p[0]).join();
+      expect(stored()).assertEqual('');
+      edits.open((now: SwipeStored) => new SwipePageDoor(now, {}, {}));
+      const door = (): SwipePageDoor => present(edits.door, 'door');
+      const change = (key: string): void => {
+        door().openKey(`full/${key}`, `full/${key}`, 'qwerty');
+        door().saveKey(`full/${key}`, saysText(`the ${key}`), none);
+      };
+      expect(stored()).assertEqual('');
+      change('q');
+      expect(stored()).assertEqual(KEY_SWIPES);
+      expect(stored()).assertEqual('');
+      edits.petPut(petActionsSet(s.petActions, 0, 'copy'));
+      // the card's own to store
+      expect(stored()).assertEqual('');
+      change('w');
+      expect(stored()).assertEqual(KEY_SWIPES);
+      expect(s.keySwipes.includes('the q') && s.keySwipes.includes('the w')).assertTrue();
+      expect(petActionsRead(s.petActions).commands[0]).assertEqual('copy');
+      door().resetAll();
+      // the swipes are not of what it resets
+      expect(stored()).assertEqual([KEY_LISTS, SCROLL_LISTS, PET_ACTIONS].join());
+      expect(petActionsRead(s.petActions).commands[0]).assertEqual('');
+      door().undo();
+      stored();
+      edits.petPut(petActionsSet(s.petActions, 1, 'paste'));
+      expect(petActionsRead(s.petActions).commands.join()).assertEqual('copy,paste,');
+      // 上下滑 turned round is the page's to say at once
+      door().flipAll();
+      stored();
+      expect(`${s.swipeUpAt} ${s.swipeDownAt}`).assertEqual(`${door().stored().upAt} ${door().stored().downAt}`);
+      // the keyboard's column menu stored a list meanwhile: not the page's to store again
+      const lists = 'number\t+ -';
+      edits.scrollMoved(lists);
+      expect(`${s.scrollLists === lists} ${stored()}`).assertEqual('true ');
+    }));
+    // as the page does: an action stored, the page left and opened on what the files hold, and the keyboard's next field
+    // @Uat("ST-655")
+    it('whatTheSwipePageStoresIsThereWhenItOpensAgain', 0, async () => harnessCase('KeySwipesHarness/whatTheSwipePageStoresIsThereWhenItOpensAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const opened = (): SwipeEdits => {
+        const edits = new SwipeEdits(h.store().read());
+        edits.open((now: SwipeStored) => new SwipePageDoor(now, {}, {}));
+        return edits;
+      };
+      const save = async (edits: SwipeEdits): Promise<void> => {
+        const w = edits.taken();
+        await h.store().change(w.puts, w.removes);
+      };
+      const first = opened();
+      const door = present(first.door, 'door');
+      door.openKey('full/q', 'full/q', 'qwerty');
+      door.saveKey('full/q', saysText('整句'), saysText('下面'));
+      await save(first);
+      const again = opened();
+      const kept = `${present(again.door, 'door').isSet('full/q', true)} ${again.taken().puts.length}`;
+      h.switchField(field);
+      h.settle();
+      h.swipe('q', 0, UP);
+      h.settle();
+      const swiped = field.text;
+      present(again.door, 'door').resetKey('full/q', 'full/q');
+      await save(again);
+      const reset = present(opened().door, 'door').isSet('full/q', true);
+      h.close();
+      expect(`${kept} ${swiped} ${reset}`).assertEqual('true 0 整句 false');
+    }));
+    // @Uat("KB-550")
+    it('aKeyHeldOnTheKeyboardIsFoundOnThePage', 0, async () => harnessCase('KeySwipesHarness/aKeyHeldOnTheKeyboardIsFoundOnThePage', async () => {
+      const door = new SwipePageDoor(storedOf(new Settings()), {}, {});
+      const named = (name: string): string => {
+        const at = door.placeOf(name);
+        return at === null ? '' : door.tabs()[at[0]].rows[at[1]][at[2]].slotKey;
+      };
+      expect(['full/s', 'fn/comma', 'full/none'].map(named).join()).assertEqual('full/s,fn/comma,');
+    }));
     // 展开候选's 全/单: the folded bar lists lone characters, one switch with the page's key; English keeps its word
     // @Uat("KB-486")
     it('singlesIsTheExpandedBarsKey', 0, async () => harnessCase('KeySwipesHarness/singlesIsTheExpandedBarsKey', async () => {
@@ -287,6 +394,8 @@ export default function keySwipesHarnessTest() {
         for (const pattern of [inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_TEXT]) {
           for (const way of ways) {
             const field = new FakeField(pattern, inputMethodEngine.ENTER_KEY_TYPE_GO);
+            // the main thread let go between rounds: held for seconds on a busy machine, the system kills the app
+            await h.wait(1);
             h.switchField(field);
             h.acts.showLayout('Text');
             h.settle();
@@ -378,6 +487,285 @@ export default function keySwipesHarnessTest() {
       expect(backAtOnce).assertEqual('（你好）我们');
       expect(typedAtOnce).assertEqual('（你好）我们（你好）');
     }));
+    // @Uat("KB-489", "KB-491")
+    it('aSwipeAsAnothersTapAndOneOfADigit', 0, async () => harnessCase('KeySwipesHarness/aSwipeAsAnothersTapAndOneOfADigit',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+          '@1\tfirst-up\nfull/x.down\tpress_n\nfull/w.down\tpress_u0027']));
+        h.swipe('x', 0, DOWN);
+        h.type('ihao');
+        const code = h.preedit().replace(/ /g, '');
+        h.swipe('e', 0, UP);
+        const digit = field.text;
+        h.type('ni');
+        h.swipe('w', 0, DOWN);
+        const divided = h.preedit();
+        const after = field.text;
+        h.close();
+        expect(code).assertEqual('nihao');
+        expect(digit).assertEqual('你好3');
+        expect(divided).assertContain("'");
+        expect(after).assertEqual('你好3');
+      }));
+    // @Uat("KB-508", "KB-509", "KB-510")
+    it('candidatesAndMethodsByCommand', 0, async () => harnessCase('KeySwipesHarness/candidatesAndMethodsByCommand', async () => {
+      const field = new FakeField();
+      const slots = ['full/q.down\tcandidate_2', 'full/w.down\tcandidate_3', 'full/e.down\tswitch_language',
+        'full/r.down\tim_wubi', 'full/t.down\tim_erbi'];
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`],
+        ['swipe_guard_typing', false], ['input_methods', '["engine-pinyin","engine-wubi","keyboard-us"]']));
+      h.swipe('q', 0, DOWN);
+      const none = field.text;
+      h.type('ni');
+      const second = Typing.shown.candidates[1];
+      h.swipe('q', 0, DOWN);
+      h.type('ni');
+      const third = Typing.shown.candidates[2];
+      h.swipe('w', 0, DOWN);
+      const picked = field.text;
+      h.swipe('t', 0, DOWN);
+      const lacking = `${Typing.shown.im}|${Typing.shown.said}`;
+      h.swipe('r', 0, DOWN);
+      const wubi = Typing.shown.im;
+      h.swipe('e', 0, DOWN);
+      const english = Typing.shown.im;
+      h.swipe('e', 0, DOWN);
+      const back = Typing.shown.im;
+      h.close();
+      expect(none).assertEqual('');
+      expect(picked).assertEqual(second + third);
+      expect(lacking).assertEqual('engine-pinyin|还没添加二笔，在设置的「输入法」里添加');
+      expect(`${wubi} ${english} ${back}`).assertEqual('engine-wubi keyboard-us engine-wubi');
+    }));
+    // @Uat("KB-511", "KB-512")
+    it('newLineAndTheWordBefore', 0, async () => harnessCase('KeySwipesHarness/newLineAndTheWordBefore', async () => {
+      const field = new FakeField();
+      const slots = ['full/q.down\tdelete_word', 'full/w.down\tnew_line', 'full/e.down\trestore'];
+      const swipes = settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`], ['swipe_guard_typing', false]);
+      const h = await KeyboardHarness.typing(field, swipes);
+      typed(h, 'women');
+      h.type('nihao');
+      h.swipe('q', 0, DOWN);
+      const dropped = `${field.text}|${h.preedit()}`;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const gone = field.text;
+      h.swipe('e', 0, DOWN);
+      h.settle();
+      const back = field.text;
+      h.swipe('w', 0, DOWN);
+      h.settle();
+      const line = field.text;
+      const one = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH);
+      h.switchField(one);
+      h.swipe('w', 0, DOWN);
+      const said = `${one.text}|${Typing.shown.said}`;
+      // a web page's, its Return a new line as far as it says: the page may send on the key
+      const page = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEWLINE, '', '', true);
+      h.switchField(page);
+      h.swipe('w', 0, DOWN);
+      h.settle();
+      const broken = page.text;
+      const pressed = page.calls.filter((c: string) => c.startsWith('key') || c === 'insert \n');
+      // an app that says '' past its start: ⌫, and at its start nothing
+      const untold = new FakeField();
+      untold.untold = true;
+      untold.text = 'two words';
+      untold.start = 9;
+      untold.end = 9;
+      h.switchField(untold);
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const oneLess = `${untold.text}|${untold.calls.filter((c: string) => c.startsWith('deleteForward')).join()}`;
+      untold.start = 0;
+      untold.end = 0;
+      untold.calls.length = 0;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const atStart = untold.calls.filter((c: string) => c.startsWith('delete')).join();
+      const word = new FakeField();
+      h.switchField(word);
+      Typing.chooseMethod('keyboard-us');
+      h.settle();
+      h.type('hel');
+      const english = word.text;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const noWord = word.text;
+      h.swipe('e', 0, DOWN);
+      h.settle();
+      const itsBack = word.text;
+      h.close();
+      expect(oneLess).assertEqual('two word|deleteForward 1');
+      expect(atStart).assertEqual('');
+      expect(broken).assertEqual('\n');
+      expect(pressed.join()).assertEqual('');
+      expect(field.calls.filter((c: string) => c.startsWith('key')).join()).assertEqual('');
+      expect(`${english}|${noWord}|${itsBack}`).assertEqual('hel||hel');
+      expect(dropped).assertEqual('我们|');
+      expect(gone).assertEqual('');
+      expect(back).assertEqual('我们');
+      expect(line).assertEqual('我们\n');
+      expect(said).assertEqual('|这个框不能换行');
+    }));
+    // in the emoji and the clipboard search what takes away or puts back does it to the letters searched for
+    // @Uat("KB-511")
+    it('theWordBeforeInASearch', 0, async () => harnessCase('KeySwipesHarness/theWordBeforeInASearch', async () => {
+      const field = new FakeField();
+      const slots = ['fn/backspace.up\tdelete_word', 'fn/backspace.down\trestore'];
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`]));
+      typed(h, 'women');
+      // 搜索 is a key of the emoji panel's: opened without it, the search has no skin tone and fails
+      h.acts.openPanel('Emoji');
+      h.acts.openPanel('EmojiSearch');
+      h.type('xiao');
+      const asked = EMOJI_PANEL.typed;
+      const found = EMOJI_PANEL.found.length;
+      h.swipe('backspace', 0, UP);
+      const none = EMOJI_PANEL.typed;
+      h.swipe('backspace', 0, UP);
+      h.swipe('backspace', 0, DOWN);
+      const back = EMOJI_PANEL.typed;
+      h.acts.command('new_line');
+      h.settle();
+      const lines = `${EMOJI_PANEL.typed}|${field.text}`;
+      h.acts.openPanel('Text');
+      EMOJI_PANEL.close();
+      CLIPBOARD.open();
+      Typing.shown.clipboard = true;
+      CLIPBOARD.startSearch();
+      CLIPBOARD.asked(CLIPBOARD.query.letters('gy'));
+      h.acts.command('new_line');
+      const line = `${CLIPBOARD.typed}|${field.text}`;
+      h.acts.command('delete_word');
+      const clips = CLIPBOARD.typed;
+      h.acts.command('restore');
+      const clipsBack = CLIPBOARD.typed;
+      CLIPBOARD.endSearch();
+      Typing.shown.clipboard = false;
+      h.settle();
+      h.close();
+      expect(`${asked}|${none}|${back}`).assertEqual('xiao||xiao');
+      expect(found > 0).assertTrue();
+      expect(`${clips}|${clipsBack}`).assertEqual('|gy');
+      expect(`${lines}|${line}`).assertEqual('xiao|我们|gy|我们');
+      expect(field.text).assertEqual('我们');
+    }));
+    // @Uat("KB-511")
+    it('aPasswordsDeletionsAreNotPutBack', 0, async () => harnessCase('KeySwipesHarness/aPasswordsDeletionsAreNotPutBack', async () => {
+      const seen: string[] = [];
+      const h = await KeyboardHarness.typing(new FakeField());
+      for (const pattern of [inputMethodEngine.PATTERN_TEXT, inputMethodEngine.PATTERN_PASSWORD]) {
+        for (const command of ['backspace', 'delete_word']) {
+          const field = new FakeField(pattern);
+          field.text = 'mima ok';
+          field.start = field.end = field.text.length;
+          h.switchField(field);
+          h.settle();
+          if (command === 'backspace') {
+            Typing.key('backspace');
+          } else {
+            h.acts.command(command);
+          }
+          h.settle();
+          const left = field.text;
+          h.acts.command('restore');
+          h.settle();
+          seen.push(`${left}>${field.text}`);
+        }
+      }
+      h.close();
+      expect(seen.join('|')).assertEqual('mima o>mima ok|mima >mima ok|mima o>mima o|mima o>mima o');
+    }));
+    // @Uat("KB-513", "KB-514")
+    it('panelsAndSwitchesByCommand', 0, async () => harnessCase('KeySwipesHarness/panelsAndSwitchesByCommand', async () => {
+      const slots = ['full/q.down\tone_handed', 'full/w.down\tkey_sound', 'full/e.down\tclipboard_favorites', 'full/r.down\tkaomoji',
+        'full/t.down\tvibration'];
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`]));
+      h.swipe('w', 0, DOWN);
+      await h.until(() => Typing.shown.said.startsWith('按键音'), 3000);
+      const first = Typing.shown.said;
+      h.swipe('w', 0, DOWN);
+      await h.until(() => Typing.shown.said.startsWith('按键音') && Typing.shown.said !== first, 3000);
+      const second = Typing.shown.said;
+      const buzzes: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        h.swipe('t', 0, DOWN);
+        await h.until(() => Typing.shown.said.startsWith('振动') && !buzzes.includes(Typing.shown.said), 3000);
+        buzzes.push(Typing.shown.said);
+      }
+      h.swipe('q', 0, DOWN);
+      const hand = STYLE.shown();
+      h.swipe('q', 0, DOWN);
+      const both = STYLE.shown();
+      h.swipe('e', 0, DOWN);
+      CLIPBOARD.open();
+      const favorites = Typing.shown.clipboard && CLIPBOARD.favorites;
+      CLIPBOARD.show(false);
+      Typing.shown.clipboard = false;
+      h.swipe('r', 0, DOWN);
+      const board = h.acts.board;
+      h.close();
+      expect(`${hand} ${both}`).assertEqual('ONE_HANDED NORMAL');
+      expect([first, second].sort().join()).assertEqual(['按键音：关', '按键音：开'].sort().join());
+      expect(buzzes.sort().join()).assertEqual(['振动：关', '振动：开'].sort().join());
+      expect(favorites).assertTrue();
+      expect(board).assertEqual('Emoticon');
+    }));
+    // the word, not the space after it; nothing while typing; forgotten once put away
+    // @Uat("KB-492")
+    it('theLastWordAgain', 0, async () => harnessCase('KeySwipesHarness/theLastWordAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', '@1\tfirst-up\nfull/w.down\trepeat_commit'],
+        ['swipe_guard_typing', false]));
+      typed(h, 'nihao');
+      h.tap('space');
+      h.settle();
+      h.swipe('w', 0, DOWN);
+      const again = field.text;
+      h.type('ni');
+      h.swipe('w', 0, DOWN);
+      const typing = `${field.text}|${h.preedit()}`;
+      const next = new FakeField();
+      h.switchField(next);
+      h.swipe('w', 0, DOWN);
+      const there = next.text;
+      // an app may hide the panel between two of its fields: one started at once is no putting away (REFOCUS_MS)
+      h.hide();
+      const moved = new FakeField();
+      h.switchField(moved);
+      h.swipe('w', 0, DOWN);
+      h.hide();
+      h.clock.advance(2000);
+      const last = new FakeField();
+      h.switchField(last);
+      h.swipe('w', 0, DOWN);
+      const said = Typing.shown.said;
+      h.close();
+      expect(again).assertEqual('你好 你好');
+      expect(typing).assertEqual('你好 你好|ni');
+      expect(there).assertEqual('你好');
+      expect(moved.text).assertEqual('你好');
+      expect(last.text).assertEqual('');
+      expect(said).assertEqual('还没有可以重复的内容');
+    }));
+    // @Uat("KB-493")
+    it('theCursorAStepASwipe', 0, async () => harnessCase('KeySwipesHarness/theCursorAStepASwipe', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+        '@1\tfirst-up\nfull/q.down\tcursor_left\nfull/w.down\tcursor_right\nfull/e.down\ttext:x']));
+      typed(h, 'nihao');
+      h.swipe('q', 0, DOWN);
+      h.swipe('e', 0, DOWN);
+      const inside = field.text;
+      h.swipe('w', 0, DOWN);
+      h.swipe('e', 0, DOWN);
+      const end = field.text;
+      h.close();
+      expect(inside).assertEqual('你x好');
+      expect(end).assertEqual('你x好x');
+    }));
     // @Uat("KB-301")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb301
     it('swipeCommandsToTheEnds', 0, async () => harnessCase('KeySwipesHarness/swipeCommandsToTheEnds', async () => {
@@ -429,6 +817,36 @@ export default function keySwipesHarnessTest() {
       expect(was.includes('是') && !c.includes('是') && c.includes('十')).assertTrue();
       expect(back.includes('是')).assertTrue();
       expect(p).assertEqual('shif');
+    }));
+    // @Uat("TBL-141")
+    it('aTableFiltersByStrokeAndTone', 0, async () => harnessCase('KeySwipesHarness/aTableFiltersByStrokeAndTone', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_drawing', 'StrokeFilter'],
+        ['input_methods', '["engine-wubi"]']));
+      const context = Typing.contextOf()!;
+      chooseTones(context, false);
+      try {
+        h.type('w');
+        const was = Typing.shown.candidates.slice();
+        h.swipe('f', 2);
+        const stroked = h.preedit();
+        const kept = Typing.shown.candidates.slice();
+        h.tap('backspace');
+        h.settle();
+        const back = Typing.shown.candidates.slice();
+        chooseTones(context, true);
+        h.swipe('x', 2, -1.5);
+        const toned = h.preedit();
+        const text = field.text;
+        h.close();
+        expect(stroked.slice(-1)).assertEqual('一');
+        expect(kept[0] !== was[0]).assertTrue();
+        expect(back[0]).assertEqual(was[0]);
+        expect(toned.slice(-1)).assertEqual('ˊ');
+        expect(text).assertEqual('');
+      } finally {
+        chooseTones(context, false);
+      }
     }));
     // @Uat("KB-450")
     it('withTonesChosenALineDrawnIsATone', 0, async () => harnessCase('KeySwipesHarness/withTonesChosenALineDrawnIsATone',
@@ -546,9 +964,10 @@ export default function keySwipesHarnessTest() {
         h.type('ni');
       }
       act('keyboard', () => {});
+      KEYBOARD_PICKER.open();
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
-      if (typed() !== '你好你好|ni|false') {
+      if (typed() !== '你好你好||false') {
         left.push(`keyboard: ${typed()}`);
       }
       h.close();
@@ -568,6 +987,24 @@ export default function keySwipesHarnessTest() {
       h.close();
       expect(cleared).assertEqual('你||0');
       expect(on).assertEqual('你好');
+    }));
+    // the panels' 最近 go with it; those used before the span stay
+    // @Uat("TB-313")
+    it('clearingTakesThePanelsRecents', 0, async () => harnessCase('KeySwipesHarness/clearingTakesThePanelsRecents', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      // the test's context opens no preferences: a panel's store in memory, as before the first unlock
+      const kept = SymbolStore.open(() => {
+        throw new Error('none');
+      });
+      const now = Date.now();
+      kept.recent.use('@', now - 7200000, true);
+      kept.recent.use('#', now, true);
+      const before = kept.shown(true).join('');
+      Typing.clearRecent('Hour');
+      h.settle();
+      const left = kept.shown(true).join('');
+      h.close();
+      expect(`${before}|${left}`).assertEqual('#@|@');
     }));
     // Unicode input's code over English is not the field's word: it stays on the bar, and its first character goes in
     // @Uat("KB-474")

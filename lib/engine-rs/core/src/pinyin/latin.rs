@@ -6,7 +6,7 @@
 use super::SyllableMatches;
 use super::nine_keys::NineKeyLetters;
 use crate::data::PinyinDictionary;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, OnceLock};
 
 /// The letters' syllables start here: `Syllables.id("A")`.
@@ -77,59 +77,86 @@ struct KeyTrie {
     word: Vec<bool>,
 }
 
-impl KeyTrie {
-    fn new(words: &[Vec<u16>], keys: &NineKeyLetters) -> Self {
-        let mut next: Vec<BTreeMap<u16, usize>> = vec![BTreeMap::new()];
-        let mut ends = vec![false];
-        let mut add = |typed: &[u16], next: &mut Vec<BTreeMap<u16, usize>>| {
-            let mut node = 0;
-            for &k in typed {
-                node = match next[node].get(&k) {
-                    Some(&n) => n,
-                    None => {
-                        next.push(BTreeMap::new());
-                        ends.push(false);
-                        let n = next.len() - 1;
-                        next[node].insert(k, n);
-                        n
-                    }
-                };
+/// Words end to end in one, with where each ends.
+#[derive(Default)]
+struct Spellings {
+    letters: Vec<u16>,
+    ends: Vec<u32>,
+}
+
+impl Spellings {
+    fn push(&mut self, word: &[u16]) {
+        self.letters.extend_from_slice(word);
+        self.ends.push(self.letters.len() as u32);
+    }
+
+    fn iter(&self) -> impl Iterator<Item = &[u16]> {
+        let starts = std::iter::once(0).chain(self.ends.iter().copied());
+        starts.zip(&self.ends).map(|(from, &to)| &self.letters[from as usize..to as usize])
+    }
+}
+
+// a trie being made: each node's key, whether a word ends there, its latest child and the child before it of its parent's
+struct Growing {
+    nodes: Vec<(u16, bool, u32, u32)>,
+}
+
+impl Growing {
+    fn add(&mut self, typed: impl Iterator<Item = u16>) {
+        let mut node = 0;
+        for k in typed {
+            let mut child = self.nodes[node].2;
+            while child != 0 && self.nodes[child as usize].0 != k {
+                child = self.nodes[child as usize].3;
             }
-            ends[node] = true;
-        };
+            if child == 0 {
+                child = self.nodes.len() as u32;
+                self.nodes.push((k, false, 0, self.nodes[node].2));
+                self.nodes[node].2 = child;
+            }
+            node = child as usize;
+        }
+        self.nodes[node].1 = true;
+    }
+}
+
+impl KeyTrie {
+    fn new(words: &Spellings, keys: &NineKeyLetters) -> Self {
+        // the root is no node's child, so 0 ends a list of them
+        let mut made = Growing { nodes: vec![(0, false, 0, 0)] };
         // every word by its letters' first keys, then its other typings while the trie is small enough
-        for w in words {
-            let typed: Vec<u16> = w.iter().map(|&c| keys.key(c)).collect();
-            add(&typed, &mut next);
+        for w in words.iter() {
+            made.add(w.iter().map(|&c| keys.key(c)));
         }
         if (b'a'..=b'z').any(|c| keys.keys_of(c as u16).len() > 1) {
-            for w in words {
-                if next.len() >= MAX_KEY_NODES {
+            for w in words.iter() {
+                if made.nodes.len() >= MAX_KEY_NODES {
                     break;
                 }
-                for t in keys.typings(w).iter().skip(1) {
-                    add(t, &mut next);
+                for t in keys.typings(w).into_iter().skip(1) {
+                    made.add(t.into_iter());
                 }
             }
         }
         // breadth first, so each node's children are numbered together
-        let n = next.len();
+        let nodes = made.nodes;
+        let n = nodes.len();
         let mut start = vec![0u32; n + 1];
         let mut key = vec![0u16; n];
         let mut word = vec![false; n];
-        let mut order = vec![0usize; n];
-        let mut count = 1;
+        let mut order = Vec::with_capacity(n);
+        order.push(0);
         for i in 0..n {
-            let old = order[i];
-            word[i] = ends[old];
-            start[i] = count as u32;
-            for (&k, &child) in &next[old] {
-                key[count] = k;
-                order[count] = child;
-                count += 1;
+            let (k, ends, mut child, _) = nodes[order[i] as usize];
+            (key[i], word[i], start[i]) = (k, ends, order.len() as u32);
+            let from = order.len();
+            while child != 0 {
+                order.push(child);
+                child = nodes[child as usize].3;
             }
+            order[from..].sort_unstable_by_key(|&c| nodes[c as usize].0);
         }
-        start[n] = count as u32;
+        start[n] = n as u32;
         KeyTrie { start, key, word }
     }
 
@@ -166,10 +193,10 @@ impl<'d, 'a> LatinWords<'d, 'a> {
     }
 
     // every word in lower-case letters
-    fn spellings(&self) -> Vec<Vec<u16>> {
-        fn visit(d: &PinyinDictionary, node: i32, letters: &mut Vec<u16>, out: &mut Vec<Vec<u16>>) {
+    fn spellings(&self) -> Spellings {
+        fn visit(d: &PinyinDictionary, node: i32, letters: &mut Vec<u16>, out: &mut Spellings) {
             if letters.len() >= 2 && d.word_count(node) > 0 {
-                out.push(letters.clone());
+                out.push(letters);
             }
             let first = d.first_child(node);
             for child in first..first + d.child_count(node) {
@@ -181,7 +208,7 @@ impl<'d, 'a> LatinWords<'d, 'a> {
                 }
             }
         }
-        let mut out = Vec::with_capacity(self.size);
+        let mut out = Spellings::default();
         visit(self.dictionary, 0, &mut Vec::new(), &mut out);
         out
     }
@@ -386,6 +413,64 @@ pub fn marked(input: &[u16], sources: &[&dyn LatinSource]) -> Option<Vec<bool>> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
+
+    fn spellings(words: &[Vec<u16>]) -> Spellings {
+        let mut out = Spellings::default();
+        words.iter().for_each(|w| out.push(w));
+        out
+    }
+
+    // the trie as maps make it
+    fn by_maps(words: &[Vec<u16>], keys: &NineKeyLetters) -> KeyTrie {
+        let mut next: Vec<(BTreeMap<u16, usize>, bool)> = vec![Default::default()];
+        let firsts = words.iter().map(|w| w.iter().map(|&c| keys.key(c)).collect());
+        for typed in firsts.chain(words.iter().flat_map(|w| keys.typings(w).into_iter().skip(1))) {
+            let mut node = 0;
+            for k in typed {
+                let made = next.len();
+                node = *next[node].0.entry(k).or_insert(made);
+                if node == made {
+                    next.push(Default::default());
+                }
+            }
+            next[node].1 = true;
+        }
+        let mut order = vec![(0, 0)];
+        let mut made = KeyTrie { start: Vec::new(), key: Vec::new(), word: Vec::new() };
+        for i in 0..next.len() {
+            let (k, node) = order[i];
+            made.key.push(k);
+            made.word.push(next[node].1);
+            made.start.push(order.len() as u32);
+            order.extend(next[node].0.iter().map(|(&k, &n)| (k, n)));
+        }
+        made.start.push(order.len() as u32);
+        made
+    }
+
+    #[test]
+    fn a_keyboards_trie_is_the_one_maps_make() {
+        let mut seed = 11u32;
+        let mut below = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 16) % n
+        };
+        let own = NineKeyLetters::of(&["abc", "cde", "fghij", "ajz"]);
+        for keys in [NineKeyLetters::standard(), NineKeyLetters::g14(), NineKeyLetters::g18(), &own] {
+            for round in 0..100 {
+                let words: Vec<Vec<u16>> = (0..below(80))
+                    .map(|_| {
+                        (0..2 + below(6))
+                            .map(|_| u16::from(b'a') + below(if round % 2 == 0 { 4 } else { 26 }) as u16)
+                            .collect()
+                    })
+                    .collect();
+                let (made, maps) = (KeyTrie::new(&spellings(&words), keys), by_maps(&words, keys));
+                assert_eq!((made.start, made.key, made.word), (maps.start, maps.key, maps.word), "{words:?}");
+            }
+        }
+    }
 
     /// A custom keyboard with each letter on two keys types a word 64 ways: the trie stops growing, and every word is
     /// still found by its letters' first keys.
@@ -398,14 +483,14 @@ mod tests {
         let words: Vec<Vec<u16>> = (1..=2000).map(word).collect();
         let longest = 64 * 12;
         assert!(words.iter().all(|w| keys.typings(w).len() == 64));
-        let trie = KeyTrie::new(&words, &keys);
+        let trie = KeyTrie::new(&spellings(&words), &keys);
         assert!((MAX_KEY_NODES..MAX_KEY_NODES + longest).contains(&trie.key.len()), "{}", trie.key.len());
         for w in &words {
             let node = w.iter().try_fold(0, |node, &c| trie.child(node, keys.key(c)));
             assert!(node.is_some_and(|n| trie.word[n]));
         }
         // under the bound, every way of typing
-        let few = KeyTrie::new(&words[..10], &keys);
+        let few = KeyTrie::new(&spellings(&words[..10]), &keys);
         for typed in words[..10].iter().flat_map(|w| keys.typings(w)) {
             assert!(typed.iter().try_fold(0, |node, &k| few.child(node, k)).is_some_and(|n| few.word[n]));
         }

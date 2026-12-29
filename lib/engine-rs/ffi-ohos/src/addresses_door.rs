@@ -42,13 +42,6 @@ pub struct RememberedAddress {
     pub count: i32,
 }
 
-/// A backup's two strings, Android's `address.counts` and `address.remembered`.
-#[napi(object)]
-pub struct AddressData {
-    pub counts: String,
-    pub addresses: String,
-}
-
 fn field_of(field: &str) -> Option<AddressField> {
     match field {
         "email" => Some(AddressField::Email),
@@ -130,14 +123,4 @@ pub fn addresses_remembered(dir: String) -> Result<Vec<RememberedAddress>> {
 #[napi(catch_unwind)]
 pub fn forget_addresses(dir: String, address: Option<String>) -> Result<()> {
     told(addresses::forget(&kept(&dir), address.as_deref())).map(|_| ())
-}
-
-#[napi(catch_unwind)]
-pub fn address_data(dir: String) -> Result<AddressData> {
-    told(addresses::data(&kept(&dir))).map(|(counts, addresses)| AddressData { counts, addresses })
-}
-
-#[napi(catch_unwind)]
-pub fn put_address_data(dir: String, data: AddressData, merge: bool) -> Result<()> {
-    told(addresses::put(&kept(&dir), &data.counts, &data.addresses, merge)).map(|_| ())
 }
