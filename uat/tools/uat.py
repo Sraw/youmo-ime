@@ -807,7 +807,7 @@ class Device(Driver):
                            text=not binary, timeout=timeout)
         if check and r.returncode:
             raise Blocked(f"adb {' '.join(args)}: {(r.stderr or '')[:200]}")
-        if args[0] == "push" and args[-1].startswith("/sdcard/Download/"):
+        if args[0] == "push" and r.returncode == 0 and args[-1].startswith("/sdcard/Download/"):
             # push keeps the file's old time, which sorts it under all the others in the file picker
             self.sh(f"touch {shlex.quote(args[-1])}")
         return r.stdout
@@ -1916,8 +1916,9 @@ class Device(Driver):
         return sum(px) / len(px)
 
     def top_activity(self):
-        # mResumedActivity: Android 10 has no top one
-        out = self.sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
+        # Android 10 has no top one
+        out = self.sh("dumpsys activity activities | grep -m1 topResumedActivity") or \
+            self.sh("dumpsys activity activities | grep -m1 mResumedActivity")
         m = re.search(r"\{[^ ]+ [^ ]+ ([^ ]+)", out)
         return m.group(1) if m else out.strip()
 
@@ -5347,18 +5348,40 @@ def run_part(args, env):
                 p.wait()
 
 
-# what a case takes from outside the APKs and packs: (the cases, whether it is there, how to have it)
+# the file the big word list's cases are written for
+FROST_SHA256 = "86473190c505691c7f1ef7b87345a16b555c75fea30527f472a151b6eb1ad41f"
+
+
+def _is_frost(path):
+    if not path or not os.path.isfile(path):
+        return False
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest() == FROST_SHA256
+
+
+# what cases take from outside the app's APK and the packs: (which, by id or by the helper their code calls; whether it is
+# there; how to have it)
 OUTSIDE = (
-    (("WD-14d", "WD-14h", "TBL-12c"), lambda: os.path.isfile(os.environ.get("UAT_FROST", "")),
-     "UAT_FROST=<frost_dict_for_fcitx5.txt> (uat/README.md)"),
+    ("frost", lambda: _is_frost(os.environ.get("UAT_FROST")), "UAT_FROST=<frost_dict_for_fcitx5.txt> (uat/README.md)"),
+    ("testbed", lambda: testbed_apk() is not None, "./gradlew :testbed:assembleDebug"),
+    (("ST-203", "ST-215"), lambda: shutil.which("node") is not None, "node on the PATH"),
     (("ST-215",), lambda: os.path.isfile(os.path.join(REPO, "lib/keyboard-scene/build/youmo-engine/youmo-engine.js")),
      "./gradlew :lib:keyboard-scene:youmoEngine"),
 )
 
 
-def lacking(ids):
-    """a line for each thing the cases [ids] need that is not there"""
-    return [f"{'、'.join(i for i in of if i in ids)}: {how}" for of, there, how in OUTSIDE if set(of) & set(ids) and not there()]
+def takes(c, which):
+    return c.fn is not None and which in _code_of(c.fn)[0] if isinstance(which, str) else c.id in which
+
+
+def lacking(cases):
+    """a line for each thing [cases] need that is not there"""
+    lines = []
+    for which, there, how in OUTSIDE:
+        ids = [c.id for c in cases if takes(c, which)]
+        if ids and not there():
+            lines.append(f"{'、'.join(ids[:5])}{'…' if len(ids) > 5 else ''}: {how}")
+    return lines
 
 
 def cmd_release(a):
@@ -5367,7 +5390,7 @@ def cmd_release(a):
     cases = asked(a)
     if not cases:
         sys.exit("no cases")
-    lacks = lacking([c.id for c in cases])
+    lacks = lacking([c for c in cases if place(c.needs) in ("device", "release", "debug", "novoice")])
     if lacks:
         sys.exit("\n".join(["not started, these cases lack what they need:", *lacks]))
     parts = {b: [c.id for c in cases if (place(c.needs) in ("debug", "novoice")) == (b == "debug")]

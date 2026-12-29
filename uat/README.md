@@ -387,8 +387,8 @@ uat/tools/uat.py down; uat/tools/uat.py down --port 5554   # 用完关掉
 
 键盘只有 060 重绘这一种画法（060-render-p2 S8a 删了旧的和开关）；原来的 `UAT_CANVAS=1` 已去掉，还带着它跑只会提示一句。
 
-测发布包（正式版发版前）：先 `BUILD_ABI=arm64-v8a ./gradlew :app:assembleRelease :app:assembleDebug :app:packs`（要签名密钥，没有就只出
-`-unsigned.apk`，装不上），再 `uat/tools/uat.py release`。它先看两个 APK（要是同一版）、文字包和语音包（ST-250 中途要导入）、大词库（`UAT_FROST`）、网页的引擎（ST-215，`./gradlew :lib:keyboard-scene:youmoEngine`）都在，不在就不开设备；然后在正式包上跑
+测发布包（正式版发版前）：先 `BUILD_ABI=arm64-v8a ./gradlew :app:assembleRelease :app:assembleDebug :app:packs :testbed:assembleDebug`（要签名密钥，没有就只出
+`-unsigned.apk`，装不上），再 `uat/tools/uat.py release`。它先看两个 APK（要是同一版）、文字包和语音包（ST-250 中途要导入）、大词库（`UAT_FROST`）、输入测试台、`node`、网页的引擎（ST-215，`./gradlew :lib:keyboard-scene:youmoEngine`）都在，不在就不开设备；然后在正式包上跑
 `debug:`、`novoice:` 以外的全部用例，再在 debug 包上跑这两种。两段记在同一份 `runs/<日期>-emulator-<版本>-release.md` 里，「包」一列写每条在哪个包上跑的。
 有失败的，改好后用 `uat.py release --ids …` 重跑，每条自己去该去的包；当天重跑的还记在那一份里，隔天的另记一份（名字里有日期）。
 有失败的、阻塞的，或有设备中途停了，命令以非 0 退出，末尾列出是哪些。按 Ctrl-C 或 `kill` 它，正在跑的那一段收拾完一起停。

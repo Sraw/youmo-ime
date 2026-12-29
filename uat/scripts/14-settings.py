@@ -107,7 +107,7 @@ def push_theme(d):
 
 
 def import_theme(d, name, confirm=True):
-    """新增主题 → 导入主题文件 → the file [name] in the system's picker (it opens at 下载 or the recent ones);
+    """新增主题 → 导入主题文件 → the file [name] in the system's picker (it opens at 下载 or the recent ones, 下载 then tried);
     a 4.0 pack then asks 导入主题 <name>？, answered 导入 unless [confirm] is False (the dialog is left open)"""
     appearance_tab(d, "主题")
     d.tap_text("新增主题", after=3.0)

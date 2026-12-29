@@ -1466,12 +1466,19 @@ class HoldFilesTest(unittest.TestCase):
         self.apk("release")
         self.apk("debug")
         self.text_pack()
-        cases = {"WD-14d": case("WD-14d", None), "A-1": case("A-1", None)}
-        with mock.patch.dict(os.environ, {"UAT_FROST": "/nowhere"}):
+        cases = {"ST-215": case("ST-215", None), "A-1": case("A-1", None)}
+        with mock.patch.object(uat.shutil, "which", lambda name: None):
             runs, code = self.release(cases=cases)
             self.assertEqual([], runs)
-            self.assertIn("WD-14d: UAT_FROST", code)
+            self.assertIn("ST-215: node", code)
             self.assertIsNone(self.release(cases=cases, ids="A-1")[1])
+
+    def test_another_word_list_than_the_cases_own_is_not_it(self):
+        path = os.path.join(self.out, "frost.txt")
+        with open(path, "w") as f:
+            f.write("x")
+        self.assertFalse(uat._is_frost(path))
+        self.assertFalse(uat._is_frost(None))
 
     def test_a_release_with_a_case_failed_or_blocked_says_which_and_exits_so(self):
         self.apk("release")
@@ -1614,6 +1621,10 @@ class PushTest(unittest.TestCase):
         with mock.patch.object(uat.subprocess, "run", lambda c, **k: ran.append(c[3:]) or SimpleNamespace(returncode=0, stdout="", stderr="")):
             d.adb("push", "/x/a b.txt", "/sdcard/Download/a b.txt")
             d.adb("push", "/x/c", "/data/local/tmp/c")
+        failed = []
+        with mock.patch.object(uat.subprocess, "run", lambda c, **k: failed.append(c[3]) or SimpleNamespace(returncode=1, stdout="", stderr="")):
+            d.adb("push", "/x/d", "/sdcard/Download/d")
+        self.assertEqual(["push"], failed)
         self.assertEqual([["push", "/x/a b.txt", "/sdcard/Download/a b.txt"], ["shell", "touch '/sdcard/Download/a b.txt'"],
                           ["push", "/x/c", "/data/local/tmp/c"]], ran)
 
@@ -1647,9 +1658,11 @@ class LearnMarkTest(unittest.TestCase):
         was, loaded = dict(uat.CASES), set(sys.modules)
         try:
             uat.load_scripts()
-            reads = {i: uat._code_of(c.fn)[0] for i, c in uat.CASES.items()}
-            self.assertEqual({i for i, names in reads.items() if "frost" in names}, set(uat.OUTSIDE[0][0]))
-            self.assertLessEqual({i for of, _, _ in uat.OUTSIDE for i in of}, set(uat.CASES))
+            for which, _, how in uat.OUTSIDE:
+                ids = {i for i, c in uat.CASES.items() if uat.takes(c, which)}
+                self.assertTrue(ids, how)
+                if not isinstance(which, str):
+                    self.assertEqual(ids, set(which))
         finally:
             uat.CASES.clear()
             uat.CASES.update(was)

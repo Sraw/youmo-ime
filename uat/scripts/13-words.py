@@ -11,7 +11,7 @@ import time
 import unicodedata
 
 import uat
-from uat import Blocked, PKG, case, check, ensure_ime, first, home, pinyin_keyboard, script, sym_char, in_picker, to_downloads
+from uat import FROST_SHA256, Blocked, PKG, case, check, ensure_ime, first, home, pinyin_keyboard, script, sym_char, in_picker, to_downloads
 
 FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fixtures")
 DOWNLOAD = "/sdcard/Download"
@@ -413,7 +413,6 @@ def heap_rise(base, now):
 
 
 # the one release the cases' counts (1914461 个词, 176 行读不懂) come from: uat/README.md
-FROST_SHA256 = "86473190c505691c7f1ef7b87345a16b555c75fea30527f472a151b6eb1ad41f"
 _frost_ok = {}
 
 
