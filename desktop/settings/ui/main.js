@@ -1,5 +1,5 @@
 // The window: its pages on the left, one of them shown.
-import { button, h, toast } from './dom.js';
+import { afterDialogs, button, h, toast } from './dom.js';
 import { ask, system, why } from './door.js';
 import { placeOf, placed } from './focus.js';
 import { setComputer, setLanguage, t } from './text.js';
@@ -7,7 +7,8 @@ import { home } from './pages/home.js';
 import { methods } from './pages/methods.js';
 import { look } from './pages/window.js';
 import { keys, leave } from './pages/keys.js';
-import { words } from './pages/words.js';
+import { addTyped, words } from './pages/words.js';
+import { leave as leaveBases } from './pages/bases.js';
 import { phrases } from './pages/phrases.js';
 import { common, leave as leaveCommon } from './pages/common.js';
 import { quick } from './pages/quick.js';
@@ -49,7 +50,7 @@ export const app = {
   },
 
   async go(page, at = null) {
-    [leave, leaveCommon, leaveRare].forEach((left) => left());
+    [leave, leaveBases, leaveCommon, leaveRare].forEach((left) => left());
     [current, app.at] = [page, at];
     if (!nav.contains(document.activeElement)) document.activeElement?.blur();
     main.scrollTop = 0;
@@ -137,9 +138,9 @@ async function poll() {
   }
 }
 
-window.addEventListener('page', (e) => {
-  if (!document.querySelector('dialog')) app.go(e.detail);
-});
+// `add`: a word to add, over the page of the words
+const asked = (page) => (page === 'add' ? addTyped(app) : app.go(page));
+window.addEventListener('page', (e) => afterDialogs(() => asked(e.detail), e.detail === 'add'));
 // out of a page within the page, as its ‹ does: Alt+← as a browser's back, Esc where nothing else takes it
 window.addEventListener('keydown', (e) => {
   const back = (e.altKey && e.key === 'ArrowLeft') || (e.key === 'Escape' && !document.activeElement?.matches('input, textarea, select'));
@@ -158,5 +159,5 @@ setComputer(app.system.platform);
 setLanguage('', app.system.locale);
 current ??= app.system.page in PAGES ? app.system.page : 'home';
 side();
-await show();
+await (app.system.page === 'add' ? asked('add') : show());
 setInterval(poll, POLL_MS);

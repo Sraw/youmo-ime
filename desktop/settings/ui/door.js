@@ -53,6 +53,12 @@ export function why(e) {
     case 'pack.not_opened':
     case 'not_opened': return t('e_pack.not_opened', said.why);
     case 'words.format': return t('e_words.format', t(`dict_refused_${said.reason.toLowerCase()}`));
+    case 'bases.format': return t('dict_refused', t(`dict_refused_${said.reason.toLowerCase()}`));
+    case 'bases.taken': return t('dict_already_exists');
+    case 'bases.name': return t('exception_dict_filename', said.name);
+    case 'bases.empty': return t('exception_dict_no_words', said.name);
+    case 'bases.not_updated': return t('dict_update_failed');
+    case 'bases.not_changed': return t('dict_change_failed');
     case 'words.full': return t('e_words.full', said.most);
     case 'quick.wrong': return t(`e_quick.${said.what}`);
     case 'common.wrong': return wrongWord(said.what);

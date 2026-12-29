@@ -1,7 +1,7 @@
 //! The settings program. The page in its window asks the engine's process for everything, through [engine]: this one
 //! opens no engine, writes none of the user's data, and connects to nothing. On Windows (macOS: [mac]):
 //!
-//! `youmo-settings [home|quick]`: the page to begin with; a second one brings the first to the front and ends.
+//! `youmo-settings [home|quick|add]`: the page to begin with; a second one brings the first to the front and ends.
 //! `youmo-settings leave [forget]`: for the uninstaller, no window: the input method out of the user's list, and all the
 //! user's data deleted.
 //! `youmo-settings diagnosis`: a test build's logs and state into a zip on the desktop, no window but a box.

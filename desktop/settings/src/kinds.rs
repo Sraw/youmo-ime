@@ -30,15 +30,20 @@ const fn saved(ask: &'static str, name: &'static str, endings: &'static [&'stati
     }
 }
 
-const KINDS: [Kind; 9] = [
+const KINDS: [Kind; 14] = [
     read("pack.file", &["youmopack"]),
     read("words.file", &[]),
     read("theme.file", &["theme", "zip"]),
     read("backup.file", &["youmobackup", "zip"]),
     saved("backup.export", "youmo-%.youmobackup", &["youmobackup"]),
     read("common.file", &[]),
+    read("bases.file", &[]),
     read("aux.file", &[]),
+    read("phrases.file", &[]),
+    read("quick.file", &[]),
     saved("common.export", "youmo-common-words-%.txt", &["txt"]),
+    saved("phrases.export", "youmo-phrases-%.txt", &["txt"]),
+    saved("quick.export", "QuickPhrase.mb", &["mb"]),
     saved("words.export", "youmo-words-%.zip", &["zip"]),
 ];
 
