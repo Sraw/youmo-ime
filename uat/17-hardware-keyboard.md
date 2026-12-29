@@ -1062,3 +1062,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：打它的全部拼音，分两段选字上屏，打一个「，」；再来一遍；第三次打同样的拼音。
 - **预期**：第三次它排第一，空格上屏。
 - **Rust**：youmo-desk 的 `tests::a_word_picked_in_two_pieces_twice_comes_whole_the_third_time`。
+
+### HK-W121 [P1] Windows：右键候选做的事能撤销，「为什么排在这」能复制
+- **前提**：B0-Windows；拼音，记事本。
+- **操作**：
+  1. 打 `ni`，右键点一个候选，屏蔽它（要点 **确定屏蔽**）；再右键点另一个候选，点最下面的 **撤销**。
+  2. 用固定首位、往后排、`Shift+Delete` 忘掉各做一次，每次再右键点一个候选撤销。
+  3. 右键点候选，点 **为什么排在这**，再点 **复制给开发者**，在记事本里粘贴。
+- **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。
+- **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`。

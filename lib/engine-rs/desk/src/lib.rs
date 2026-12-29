@@ -124,6 +124,9 @@ pub struct Desk {
     just: Just,
     // of [Just], for the settings' page that adds a word to begin with
     to_add: String,
+    // the last act on a candidate that can be taken back: what was said of it, and its token
+    undo: Option<(String, i64)>,
+    clipboard: Option<fn(&str) -> bool>,
     // the candidate the highlight was moved to, on the list of that number ([Typist::lists])
     moved: (u64, usize),
 }
@@ -160,6 +163,8 @@ impl Desk {
             stands: Stands::default(),
             just: Just::default(),
             to_add: String::new(),
+            undo: None,
+            clipboard: None,
             moved: (0, 0),
         };
         desk.set(Settings::default())?;
@@ -197,6 +202,11 @@ impl Desk {
 
     pub fn settings(&self) -> &Settings {
         &self.settings
+    }
+
+    /// What puts a text on the system's clipboard, from now on; without one no row of a card copies.
+    pub fn set_clipboard(&mut self, copy: Option<fn(&str) -> bool>) {
+        self.clipboard = copy;
     }
 
     /// The candidate window's from now on.
@@ -238,6 +248,7 @@ impl Desk {
         self.typist = open()?;
         fit(&mut self.typist)?;
         self.unkept_told = false;
+        self.undo = None;
         self.methods.clear();
         self.set(self.settings.clone())?;
         if self.methods.contains(&method) {
@@ -935,7 +946,10 @@ impl Desk {
     fn forget(&mut self) -> Result<Shown, String> {
         let at = self.lit().map_or_else(|| self.typist.shown_now().page_cursor, |at| at as i32);
         let done = self.typist.forget_at(at, self.learns())?;
-        Ok(done.map_or_else(|| taken(self.now()), |d| Shown { tip: d.said, ..shown(d.reply, true) }))
+        Ok(match done {
+            Some(done) => self.did(done),
+            None => taken(self.now()),
+        })
     }
 
     // the shortcut of a desktop's own that the key presses: Android's keys for quick input are the system's here, and full

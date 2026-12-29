@@ -2359,3 +2359,52 @@ fn a_word_picked_in_two_pieces_twice_comes_whole_the_third_time() {
     assert_eq!(typed(&mut r).candidates[0].text, word);
     assert_eq!(r.tap(1, KeySyms::SPACE).commit, word);
 }
+
+#[test]
+fn what_was_done_to_a_candidate_is_taken_back_from_the_next_card() {
+    let mut r = Room::new("card-undo");
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "shi").candidates[1].text.clone();
+    let blocks = held(&mut r, 1, &word);
+    assert!(blocks.rows.iter().all(|r| r.text != "撤销"), "nothing done yet: {blocks:?}");
+    let sure = r.choose(row(&blocks, "屏蔽")).card.unwrap();
+    let done = r.choose(row(&sure, "确定屏蔽"));
+    assert_eq!(done.tip, format!("已屏蔽「{word}」"));
+    assert!(done.candidates.iter().all(|c| c.text != word));
+    // from any candidate's, and of another word typed
+    r.tap(7, KeySyms::ESCAPE);
+    let other = r.typed(7, "ni").candidates[0].text.clone();
+    let card = held(&mut r, 0, &other);
+    let undo = card.rows.last().unwrap();
+    assert_eq!((undo.text.as_str(), undo.comment.clone()), ("撤销", done.tip));
+    r.choose(undo.id.unwrap());
+    r.tap(7, KeySyms::ESCAPE);
+    assert!(r.typed(7, "shi").candidates.iter().any(|c| c.text == word));
+    let first = r.shown(1, told(7, false, false)).candidates[0].text.clone();
+    assert!(held(&mut r, 0, &first).rows.iter().all(|r| r.text != "撤销"), "once");
+}
+
+#[test]
+fn the_report_of_a_candidate_is_copied_where_there_is_a_clipboard() {
+    static PUT: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    let mut r = Room::new("card-copy");
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "ni").candidates[0].text.clone();
+    let copies = |r: &mut Room| {
+        let why = row(&held(r, 0, &word), "为什么排在这");
+        r.choose(why).card.unwrap().rows.into_iter().find(|r| r.text == "复制给开发者").and_then(|r| r.id)
+    };
+    assert_eq!(copies(&mut r), None, "a shell with no clipboard");
+    r.choose(u32::MAX);
+    r.desk.set_clipboard(Some(|text| {
+        text.clone_into(&mut PUT.lock().unwrap());
+        true
+    }));
+    let copy = copies(&mut r).unwrap();
+    let done = r.choose(copy);
+    assert_eq!((done.tip.as_str(), done.preedit.as_str()), ("已复制：这串键的候选和次数，不含你打的别的内容", "ni"));
+    assert!(PUT.lock().unwrap().contains(&word));
+    r.desk.set_clipboard(Some(|_| false));
+    let copy = copies(&mut r).unwrap();
+    assert_eq!(r.choose(copy).tip, "没复制成，再试一次");
+}

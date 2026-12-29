@@ -205,6 +205,7 @@ impl<'a> Work<'a> {
         self.look = self.home.look(&self.settings, self.dark);
         if let Some(desk) = &mut self.desk {
             desk.set_look(self.look.clone());
+            desk.set_clipboard(self.system.clipboard());
         }
     }
 
