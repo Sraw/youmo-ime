@@ -29,7 +29,7 @@ const NORMAL: &str = "normal_mode_theme";
 const LIGHT_KEPT: &str = "light_mode_theme_kept";
 const DARK_KEPT: &str = "dark_mode_theme_kept";
 const NORMAL_KEPT: &str = "normal_mode_theme_kept";
-/// A computer's own (the schema has it on Windows alone): a backup carries it, and a phone restoring one skips it.
+/// A computer's own (the schema has it on computers alone): a backup carries it, and a phone restoring one skips it.
 pub const AUTOCORRECT: &str = "desk_english_autocorrect";
 
 #[derive(Clone, Debug, PartialEq)]
