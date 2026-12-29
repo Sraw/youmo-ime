@@ -23,6 +23,15 @@ struct TestNativeFields: View {
     }
 }
 
+/// Fields whose app does not take all it is told (`-ownFields YES`): one refuses what is over 12 characters, one keeps
+/// the cursor at the end.
+struct TestOwnFields: View {
+    var body: some View {
+        NativeTextField(id: "fullField", text: "older words ", room: 12).frame(height: 36)
+        NativeTextField(id: "pinnedField", text: "older ", pinned: true).frame(height: 36)
+    }
+}
+
 private func clearsAfterOk(_ text: String?, _ clear: @escaping () -> Void) {
     guard text?.lowercased() == "ok" else { return }
     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { clear() }
@@ -31,21 +40,39 @@ private func clearsAfterOk(_ text: String?, _ clear: @escaping () -> Void) {
 private struct NativeTextField: UIViewRepresentable {
     var id = "nativeField"
     var type = UIKeyboardType.default
+    var text = ""
+    var room = Int.max
+    var pinned = false
 
     func makeUIView(context: Context) -> UITextField {
         let f = UITextField()
         f.accessibilityIdentifier = id
         f.keyboardType = type
         f.borderStyle = .roundedRect
+        f.text = text
+        f.delegate = context.coordinator
         f.addTarget(context.coordinator, action: #selector(Watch.changed(_:)), for: .editingChanged)
         return f
     }
 
     func updateUIView(_: UITextField, context: Context) {}
 
-    func makeCoordinator() -> Watch { Watch() }
+    func makeCoordinator() -> Watch { Watch(room: room, pinned: pinned) }
 
-    final class Watch: NSObject {
+    final class Watch: NSObject, UITextFieldDelegate {
+        let room: Int, pinned: Bool
+
+        init(room: Int, pinned: Bool) { (self.room, self.pinned) = (room, pinned) }
+
+        func textFieldDidChangeSelection(_ f: UITextField) {
+            let end = f.endOfDocument
+            if pinned, f.selectedTextRange?.end != end { f.selectedTextRange = f.textRange(from: end, to: end) }
+        }
+
+        func textField(_ f: UITextField, shouldChangeCharactersIn r: NSRange, replacementString s: String) -> Bool {
+            (f.text ?? "").utf16.count - r.length + s.utf16.count <= room
+        }
+
         @objc func changed(_ f: UITextField) { clearsAfterOk(f.text) { f.text = "" } }
     }
 }

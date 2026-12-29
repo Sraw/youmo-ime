@@ -13,7 +13,7 @@ extension KeyboardViewController: GestureField {
         case let .deleteMove(steps): gestures.deleteMove(steps)
         case let .deleteLines(lines): gestures.deleteLines(lines)
         case .deleteEnd: gestures.deleteEnd()
-        case .reset: reset()
+        case .reset: withWord { [weak self] in self?.reset() }
         case .command("switch_input_method"):
             keyTapped("lang", nil)
         case .command("choose_input_method"):
@@ -49,11 +49,15 @@ extension KeyboardViewController: GestureField {
         case .command("kaomoji"): panels.openKaomoji()
         case .command("clipboard_favorites"): panels.act("clipboard_favorites")
         case .command("switch_language"):
-            switchLanguage()
-            lettersForSwitch()
+            withWord { [weak self] in
+                self?.switchLanguage()
+                self?.lettersForSwitch()
+            }
         case let .command(name) where name.hasPrefix("im_"):
-            switchNamed(name)
-            lettersForSwitch()
+            withWord { [weak self] in
+                self?.switchNamed(name)
+                self?.lettersForSwitch()
+            }
         case .command("one_handed"):
             typedIn()
             panels.act("one_handed")
@@ -77,20 +81,24 @@ extension KeyboardViewController: GestureField {
         case .command("filter_kind"):
             panels.flipFilterKind()
             notices.say(panels.tonesShown ? "声调筛选" : "笔画筛选")
+        case .command("clear"): withWord { [weak self] in self?.gestures.command("clear") }
         case let .command(name): gestures.command(name)
         case let .method(im):
-            choose(im)
-            lettersForSwitch()
+            choose(im) { [weak self] in self?.lettersForSwitch() }
         // a number pad opened by hand stays, as Android's
-        case .spaceHeld("Enumerate"): if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
-        case .spaceHeld("ToggleActivate"): switchMethod { Typing.shared.switchFirst() }
+        case .spaceHeld("Enumerate"):
+            withWord { [weak self] in
+                if let self, !self.switchMethod(goesOn: true, Typing.shared.nextMethod) { self.showPicker() }
+            }
+        case .spaceHeld("ToggleActivate"): withWord { [weak self] in _ = self?.switchMethod { Typing.shared.switchFirst() } }
         case .spaceHeld("ShowPicker"): showPicker()
         case .spaceHeld: break
         case let .stroke(s): stroke(s)
         case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):
             // ends English's word before it, which is corrected only where the field is sure to have it
-            _ = reground(key: Typing.shared.english ? "space" : "a")
+            let ends = Typing.shared.english && typing
+            if reground(key: ends ? "space" : "a") == .look { return look { [weak self] in self?.gesture(g) } }
             for _ in 0..<2 {
                 // failed, the engine dropped what was typed: the bar too, as a key's failure has it
                 guard let reply = Typing.shared.glide(path, centres, shift: shift, capsLock: capsLock, learning: learning)
@@ -100,6 +108,7 @@ extension KeyboardViewController: GestureField {
                 }
                 // a deletion the field did not allow: the engine, reset, is asked again and has nothing to delete
                 if apply(reply, key: nil) {
+                    if Typing.shared.english { fieldGlided() }
                     keys.shiftUsed()
                     return
                 }
@@ -124,6 +133,9 @@ extension KeyboardViewController: GestureField {
         }
         let count = Typing.shared.wordLength(before: before)
         guard count > 0 else { return }
+        if case .look = fieldSure(units: UInt32(before.suffix(count).utf16.count), seen: around) {
+            return look { [weak self] in self?.deleteWord() }
+        }
         gestures.deleteBegin()
         gestures.deleteMove(-count)
         gestures.deleteEnd()
@@ -219,12 +231,17 @@ extension KeyboardViewController: GestureField {
     func reset() { apply(Typing.shared.reset(), key: nil) }
 
     func clearTyped() -> Bool {
+        let was = english && !inTempMode ? before : nil
         guard let cleared = Typing.shared.clearTyped(learning: learning) else {
             reset()
             clearsEdited()
             return false
         }
-        apply(cleared.0, key: nil)
+        // a word not surely there is left in the field: typed again, it would be there twice
+        guard apply(cleared.0, key: nil), was == nil || before != was else {
+            clearsEdited()
+            return false
+        }
         return clearsTyped(seen: around, again: cleared.1 && !password)
     }
 

@@ -94,7 +94,7 @@ pub(crate) fn tests_on_the_clock() -> MutexGuard<'static, ()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::editing::{Editing, SILENT_MS, TOLD_WITHIN_MS, UNDO_SILENT_MS, UNHEARD_MS};
+    use crate::editing::{Editing, LOOK_MS, Ready, SILENT_MS, TOLD_WITHIN_MS, UNHEARD_MS};
     use crate::field_door::{Around, field_end, field_now, field_start};
     use std::sync::atomic::{AtomicI64, Ordering};
     use std::sync::mpsc::{Receiver, Sender, channel};
@@ -136,14 +136,14 @@ mod tests {
 
     // the silence after a write taken for the app's, [ms] after it on the port's clock
     fn silence_taken_after(ms: i64) -> bool {
-        let (from, to) = (at("x ", "z"), at("x the ", "z"));
+        let (from, to) = (at("x ", "z"), at("x the", "z"));
         let mut e = Editing::default();
         e.start(&from);
         // past the start's own window
         advance(1000);
-        e.write("the ", 0, &from);
+        e.write("the", 0, &from);
         advance(ms);
-        e.write("", 4, &to).is_some()
+        e.ask(&to, "engine-wubi", Some(","), None, false, false) == Ready::Go
     }
 
     #[test]
@@ -153,7 +153,7 @@ mod tests {
         let _back = Back;
         // each window's time read off the port, as the harness moves it
         let mut e = Editing::default();
-        for ms in [SILENT_MS, TOLD_WITHIN_MS, UNHEARD_MS, UNDO_SILENT_MS] {
+        for ms in [SILENT_MS, TOLD_WITHIN_MS, UNHEARD_MS, LOOK_MS] {
             let was = e.now();
             advance(ms);
             assert_eq!(e.now() - was, ms);

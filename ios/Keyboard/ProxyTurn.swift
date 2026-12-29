@@ -12,6 +12,8 @@ final class ProxyTurn {
     private(set) var changing = false
     /// [changing] is [next]'s wait for the app, not UIKit between textWillChange and textDidChange.
     private var ownWait = false
+    /// UIKit may be at the proxy.
+    var telling: Bool { changing && !ownWait }
     private var waiting: [(kind: Kind, act: () -> Void)] = []
     private var late: KeyTimer?
     private let patience: TimeInterval
@@ -52,9 +54,10 @@ final class ProxyTurn {
     }
 
     /// [f] next, once the app has told what the keyboard just wrote, or after [patience] where it tells nothing; what
-    /// waits stays after it. A step of ⌫'s or the space's run on the field's text: another field drops it as it does ⌫.
-    func next(within patience: TimeInterval, _ f: @escaping () -> Void) {
-        waiting.insert((.backspace, f), at: 0)
+    /// waits stays after it. A step of ⌫'s or the space's run on the field's text: another field drops it as it does ⌫,
+    /// unless it is for another [kind].
+    func next(within patience: TimeInterval, as kind: Kind = .backspace, _ f: @escaping () -> Void) {
+        waiting.insert((kind, f), at: 0)
         guard !changing else { return }
         changing = true
         ownWait = true
