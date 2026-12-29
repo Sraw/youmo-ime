@@ -736,7 +736,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：导入后底下写「新增 2 个，更新 0 个」；撤销后一个都没有；选照片时说「这不是文本文件」；删后写「已删掉 2 个」，撤销后两个都回来。**全部删除** 之后也能撤销。
 
 ### WD-131 [P1] 鸿蒙：语音写法多选删除、导入 UTF-16 文件，都能撤销
-- **前提**：鸿蒙，B0，有语音包（编包时给 `VOICE_PACK`；没有时语音写法点不开，脚本记「阻塞」）；「下载」里有 UTF-16 编码的 `utf16-writing.txt`（微信 → WeChat；公里 → km，只在数字后面）和一张照片。
+- **前提**：鸿蒙，B0，有语音包（脚本自己导入 `HARMONY_VOICE_PACK` 或 `app/build/packs/` 里最新的，都没有时记「在别处跑」）；「下载」里有 UTF-16 编码的 `utf16-writing.txt`（微信 → WeChat；公里 → km，只在数字后面）和一张照片。
 - **操作**：**语音输入 → 语音写法 → 导入** 选它，点 **确定**，点底下的 **撤销**；导入选那张照片；再导入 `utf16-writing.txt`；长按一条，点 **全选**、**删除**，点 **撤销**。
 - **预期**：导入后两条都在，没有乱码；撤销后一条都没有；选照片时说「这不是文本文件」；删后写「已删掉 2 个」，撤销后两条都回来。**全部删除** 撤销后，文件里读不懂的行也回来。
 - **自动**：Voice.test.ets `rulesAllDeletedComeBackWithTheLinesNotRead`。

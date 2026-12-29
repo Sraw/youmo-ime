@@ -289,25 +289,18 @@ iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄�
 `uat.py run --platform ios --sim <名字> [--pack <文字包>]`（不写 `--pack` 就用 `app/build/packs/` 里最新的；不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
 （B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-小鹤双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
 
-鸿蒙上跑：给用户的包自带文字包（一个单独的模块，HSP），所以主要的一轮用自带文字包的包；不带的只是开发包，另跑一轮，只跑六条。两轮都要这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。
+鸿蒙上跑：给用户的包自带文字包（一个单独的模块，HSP），所以主要的一轮（main）用自带文字包的包；不带的（nopack）只是开发包，几条用例专门看它。两个都是 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。
 
 ```sh
-# 主要的一轮：文字包要发布密钥签的（发布的那个文件）；先装 HAP，再装 HSP，反过来盖在旧版上会失败
-TEXT_PACK=<文字包的完整路径> UAT=1 YOUMO_OHOS_PROFILE=agc-debug harmony/tools/build-hap.sh
-hdc uninstall io.github.sraw.youmo
-hdc install -r harmony/entry/build/default/outputs/default/entry-default-signed.hap
-hdc install -r harmony/textpack/build/default/outputs/default/textpack-default-signed.hsp
-hdc shell ime -e io.github.sraw.youmo -f
-HARMONY_TEXT_PACK=<同一个文字包> uat.py run --platform harmony [--hdc <serial>]
-# 不带文字包的一轮：先卸掉，免得上一轮的文字包模块留着；只装 HAP
-UAT=1 YOUMO_OHOS_PROFILE=agc-debug harmony/tools/build-hap.sh
-hdc uninstall io.github.sraw.youmo
-hdc install -r harmony/entry/build/default/outputs/default/entry-default-signed.hap
-hdc shell ime -e io.github.sraw.youmo -f
-HARMONY_TEXT_PACK=<文字包> uat.py run --platform harmony --ids SET-18,SET-19,SET-20,SET-21,SET-22,ST-380 [--hdc <serial>]
+# 编两个包，放在 dev/uat-out/harmony-haps/{main,nopack}；文字包要发布密钥签的（发布的那个文件）
+TEXT_PACK=<文字包的完整路径> uat/tools/harmony-haps.sh
+(cd harmony-testbed && hvigorw assembleHap)   # 输入测试台，见 TESTBED-harmony.md；一轮里头一次用到时换上这份代码编的
+# 一条命令跑完：先装 main 跑，再换 nopack 跑要它的几条
+HARMONY_TEXT_PACK=<同一个文字包> HARMONY_VOICE_PACK=<基础语音包> uat.py run --platform harmony --haps [--hdc <serial>]
 ```
 
-装错了包的用例记"阻塞"，写明要哪一种：主要的一轮里 SET-18 到 SET-22 阻塞是正常的（ST-380 两轮都跑：两步和三步各看一遍），SET-41、SET-44 阻塞就是 HSP 没装上。`HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）是用例自己导入的那个：不带文字包的包没有能用的文字包时（第一条用例，或上一条删了它），驱动把它放进「下载」，点「导入文字包」选它；自带的包上 SET-44 拿它试，要和自带的同一版。
+用例要哪一种写在它的 `needs=` 里，跟在 `harmony,` 后面：`nopack` 只在不带文字包的包上跑（SET-18 到 SET-22），`bothpacks` 两个包各跑一遍、记差的那个结果（ST-380），什么都不写只在 main 上跑；`voicepack` 要语音包，用例自己导入（WD-131、ST-388）；`unfolded` 要展开的折叠屏（ST-387，用 Mate X7 模拟器）。缺了就记"在别处跑"，写明要什么。不写 `--haps` 时用已经装着的那个包，另一个包的用例记"在别处跑"。
+main 带 `PASTEBOARD=1`，和发布包一样声明 READ_PASTEBOARD（TB-340 到 TB-342、TB-402 要它）。`HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）是用例自己导入的那个：不带文字包的包没有能用的文字包时（第一条用例，或上一条删了它），驱动把它放进「下载」，点「导入文字包」选它；自带的包上 SET-44 拿它试，要和自带的同一版。
 
 手工的几条另要这些包（除了 SET-46 都用 `YOUMO_OHOS_PROFILE=agc-debug`，不用 `UAT=1`）。`packTextPack` 先删掉 `app/build/packs/` 里别的文字包，先把这一版的那个复制到别处，`TEXT_PACK` 指那一份；每编一个包，HAP 和 HSP 都写在同一个地方，编下一个之前先把这两个文件复制出来：
 - SET-42：0.7.3 和这一版，装法写在用例里。
