@@ -265,7 +265,13 @@ final class TypingUITests: XCTestCase {
         // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
         // XCTest calls a row under the navigation bar hittable, and a tap on it there is the bar's
         let bar = app.navigationBars.firstMatch
-        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && !(bar.exists && e.frame.midY < bar.frame.maxY)) {
+        // and one as high as half the screen (Dynamic Type) with its middle, where a tap goes, under the keyboard: that
+        // begins its bar's height above the first key
+        let key = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'key-'")).firstMatch
+        func clear() -> Bool {
+            !(bar.exists && e.frame.midY < bar.frame.maxY) && !(key.exists && e.frame.midY > key.frame.minY - 50)
+        }
+        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && clear()) {
             // one scrolled past is there above the screen, or under the bar
             let up = e.exists ? e.frame.midY < max(app.frame.height * 0.15, bar.exists ? bar.frame.maxY : 0) : up
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))

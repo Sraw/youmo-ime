@@ -11,20 +11,21 @@ back
 = 你|
 tell
 = own 你|
-# the engine takes back what it put in, a sequence by its code points
+# the engine takes back what it put in, a sequence by its code points; not right after an emoji, where iOS, which looks at
+# the field before it deletes, cannot look
 reply 1 ！
 = ！|
 tell
 = own ！|
-reply 0 ❤️
-= ！❤️|
+reply 0 ❤️。
+= ！❤️。|
 tell
-= own ！❤️|
-reply 2 👍
-= ！👍|
+= own ！❤️。|
+reply 3 👍。
+= ！👍。|
 tell
-= own ！👍|
-reply 1
+= own ！👍。|
+reply 2
 = ！|
 tell
 = own ！|

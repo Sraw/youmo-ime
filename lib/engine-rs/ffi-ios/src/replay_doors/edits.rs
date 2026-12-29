@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use youmo_board::context::Context;
 
-use crate::editing::{Editing, News, Told, Write};
+use crate::editing::{Editing, News, Ready, Told, Write};
 
 /// A field's text and selection, in UTF-16 units.
 #[derive(Default)]
@@ -102,7 +102,14 @@ pub(super) fn edited(script: &str) -> String {
             }
             "reply" => {
                 let (back, text) = rest.split_once(' ').unwrap_or((rest, ""));
-                let back = back.parse().expect("how much goes back");
+                let back: i32 = back.parse().expect("how much goes back");
+                // as the keyboard before a deletion; the app here tells at once
+                if editing.sure(Some(back.max(0) as usize), &field.seen()) == Ready::Look {
+                    let moved = editing.look(&field.seen());
+                    field.make(moved);
+                    let ended = editing.looked(Some(&field.seen())).expect("told at once");
+                    field.make(ended);
+                }
                 match editing.reply_to(text, "", back, &[], &field.seen(), None, 0) {
                     Some(writes) => _ = field.make(writes),
                     // the engine is reset, nothing written

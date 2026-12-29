@@ -33,13 +33,6 @@ extension TypingUITests {
         app.buttons["expand"].tap()
         app.buttons["key-space"].tap()
 
-        // its row is as high as half the screen: XCTest calls it hittable with its middle under the keyboard
-        let row = app.descendants(matching: .any)["settings-shared"].firstMatch
-        reveal(row)
-        for _ in 0..<3 where row.frame.midY > app.frame.height * 0.45 {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
-        }
         open("settings-shared")
         XCTAssertTrue(app.navigationBars["通用输入"].waitForExistence(timeout: 5))
         hittable("setting-Prediction", "on 通用输入")
