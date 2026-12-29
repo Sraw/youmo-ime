@@ -106,6 +106,9 @@ class KeyboardHarness(
     autoCaps: Boolean = false,
 ) : AutoCloseable {
 
+    // first: the harness idles as it is made
+    private val popups = PopupsSeen()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val activities = mutableListOf<org.robolectric.android.controller.ActivityController<Activity>>()
@@ -449,7 +452,7 @@ class KeyboardHarness(
             while (!looper.isIdle) {
                 check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
                 looper.runOneTask()
-                popupSeen()
+                popups.look()
             }
             if (!readsAwaited || !HandwritingRecognition.sharedBusy) break
             check(System.currentTimeMillis() < end) { "the handwriting recognizer's reads not in after $WAIT_MS ms" }
@@ -610,7 +613,7 @@ class KeyboardHarness(
             if (looper.isIdle && (next == 0L || next > end)) break
             check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
             looper.runOneTask()
-            popupSeen()
+            popups.look()
         }
         looper.idleFor(java.time.Duration.ofMillis(maxOf(0L, end - SystemClock.uptimeMillis())))
         selectionDelivered()
@@ -753,22 +756,7 @@ class KeyboardHarness(
     }
 
     /** The notice up, a menu over it or not. */
-    fun notice(): PopupWindow? {
-        popupSeen()
-        return lastNotice?.takeIf { it.isShowing }
-    }
-
-    private var lastNotice: PopupWindow? = null
-    private var lastPopup: PopupWindow? = null
-
-    // looked at after each task: only the latest popup is kept, and a menu may come over a notice before a case asks for it
-    private fun popupSeen() {
-        val latest = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow ?: return
-        if (latest === lastPopup) return
-        lastPopup = latest
-        // a menu is the one with a list
-        if (all(latest.contentView).none { it is AbsListView }) lastNotice = latest
-    }
+    fun notice(): PopupWindow? = popups.notice()
 
     /** Its rows faded in, not the one it replaced. */
     fun noticeTexts(): List<String> {
@@ -1083,6 +1071,26 @@ private fun clearClipboard(idle: () -> Unit): Throwable? {
     var failed: Throwable? = null
     onClipboard({ runCatching(idle).onFailure { failed = failed ?: it } }) { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
     return failed
+}
+
+/** Told apart after each task: only the latest popup is kept, and a menu may come over a notice before a case asks for it. */
+private class PopupsSeen {
+    private var latest: PopupWindow? = null
+    private var notice: PopupWindow? = null
+
+    fun look() {
+        val now = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow ?: return
+        if (now === latest) return
+        latest = now
+        // a menu is the one with a list, and with nothing in it once closed
+        val content: View? = now.contentView
+        if (content != null && KeyboardHarness.all(content).none { it is AbsListView }) notice = now
+    }
+
+    fun notice(): PopupWindow? {
+        look()
+        return notice?.takeIf { it.isShowing }
+    }
 }
 
 /** The menu up over the keyboard: the panel's, else the bar's. */
