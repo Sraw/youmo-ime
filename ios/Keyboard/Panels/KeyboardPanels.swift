@@ -14,6 +14,8 @@ final class KeyboardPanels {
         let endMarks: () -> Bool
         /// The candidates shown are still for where the cursor is; else they are dropped.
         let stays: () -> Bool
+        /// The candidate of this text picked: the engine asked for it where the field may be written to, maybe after a look.
+        let take: (String, @escaping () -> Typing.Shown?) -> Void
         let learning: () -> Bool
         /// A held candidate's menu has its acts (固定首位, 屏蔽): also where they hold for now alone.
         let acts: () -> Bool
@@ -146,7 +148,7 @@ final class KeyboardPanels {
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
         expanded.moved = { keys.statesChanged() }
         expanded.picked = { i, text in
-            turn.run { if !host.mark(i), host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
+            turn.run { if !host.mark(i) { host.take(text) { Typing.shared.pickAt(i, text, learning: host.learning()) } } }
         }
         keys.panels = self
         update()
@@ -1073,10 +1075,10 @@ final class KeyboardPanels {
     }
 
     private func commit(_ index: Int, _ text: String, paged: Bool) {
-        let learning = host.learning()
-        guard host.stays() else { return }
-        host.reply(paged ? Typing.shared.pick(index, text, learning: learning)
-                         : Typing.shared.pickAt(index, text, learning: learning))
+        host.take(text) { [host] in
+            paged ? Typing.shared.pick(index, text, learning: host.learning())
+                : Typing.shared.pickAt(index, text, learning: host.learning())
+        }
     }
 
     /// A line of 快速输入's entry (Android's quickPhraseLines).

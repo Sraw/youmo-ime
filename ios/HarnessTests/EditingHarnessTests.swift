@@ -364,6 +364,53 @@ final class EditingHarnessTests: HarnessCase {
         }
     }
 
+    /// A word picked from the whole list takes the typed one's place as from the bar: after a look, where the app has it.
+    // @Uat("EN-63")
+    func testAWordPickedFromTheWholeList() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+        let old = "older words "
+        for room in [nil, 99, old.count] {
+            if let room { page(old, room: room) } else { h.otherField() }
+            h.advance(1)
+            type("teh")
+            app.buttons["expand"].tap()
+            let first = app.cells["expanded-0"]
+            XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
+            let word = first.label
+            XCTAssertFalse(word.hasPrefix("teh"), word)
+            first.tap()
+            h.settle()
+            let there = room == nil ? word + " " : room == old.count ? old : old + word + " "
+            XCTAssertEqual(fieldText(), there, "\(word) \(room ?? 0)")
+        }
+    }
+
+    /// What replaces text in the field has no 上屏 in its menu when held: only the bar and the whole list pick it.
+    func testWhatReplacesTextIsNotPickedFromAMenu() throws {
+        try launch(methods: "keyboard-us,engine-wubi", options: "english_auto_caps=false")
+        type("teh")
+        candidate("the").press(forDuration: 1)
+        XCTAssertFalse(app.buttons["card-commit"].exists || app.buttons["card-open"].exists, app.debugDescription)
+        h.otherField()
+        app.buttons["key-lang"].tap()
+        for held in [true, false] {
+            h.otherField()
+            h.advance(1)
+            // alone at its code, 基督 goes in by itself
+            type("adhi")
+            XCTAssertTrue(candidate("⛪").waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertEqual(fieldText(), "基督")
+            if held {
+                candidate("⛪").press(forDuration: 1)
+                XCTAssertFalse(app.buttons["card-commit"].exists || app.buttons["card-open"].exists, app.debugDescription)
+            } else {
+                candidate("⛪").tap()
+                h.settle()
+                XCTAssertEqual(fieldText(), "⛪")
+            }
+        }
+    }
+
     /// The nine keys' 1 on a page: another mark picked takes its place only where the page took it, and the rest is offered
     /// after the look.
     // @Uat("EN-63")

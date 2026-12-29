@@ -20,7 +20,8 @@ final class KeyboardViewController: UIInputViewController {
             self?.apply(r, key: nil)
         },
         mark: { [weak self] i in self?.pickMark(i) == true }, endMarks: { [weak self] in self?.endMarks() == true },
-        stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
+        stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go },
+        take: { [weak self] text, ask in self?.take(text, ask) }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
         habits: { [weak self] in self?.habitsFlipped() }, picked: { [weak self] in self?.turn.run { self?.keyboardPicked() } },
@@ -1367,10 +1368,16 @@ final class KeyboardViewController: UIInputViewController {
     private func pick(_ index: Int, _ text: String) {
         lastSpace = nil
         if pickMark(index) { return }
+        take(text) { [weak self] in Typing.shared.pick(index, text, learning: self?.learning == true) }
+    }
+
+    /// The candidate [text] picked, wherever it is shown: [ask] has the engine's reply, once the field may be written to.
+    private func take(_ text: String, _ ask: @escaping () -> Typing.Shown?) {
+        lastSpace = nil
         let ready = reground(key: nil, picked: text, wanted: true)
-        if ready == .look { return look { [weak self] in self?.pick(index, text) } }
+        if ready == .look { return look { [weak self] in self?.take(text, ask) } }
         guard ready == .go else { return }
-        if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }
+        if let reply = ask() { apply(reply, key: nil) }
     }
 
     /// No engine (no pack, or it failed): keys type themselves ([KeyPress.plain]), and nothing is being typed.
