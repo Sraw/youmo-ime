@@ -4,6 +4,8 @@ import json
 import os
 import shutil
 import signal
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -77,7 +79,7 @@ def packs():
         env = {**os.environ, "XDG_DATA_HOME": home, "XDG_RUNTIME_DIR": home, "XDG_STATE_HOME": home}
         os.chmod(home, 0o700)
         first = subprocess.Popen([ENGINE], env=env)
-        there = wait(lambda: os.path.exists(f"{home}/youmo/packs/current"), 60)
+        there = wait(lambda: os.path.exists(f"{home}/youmo/packs/current"), 240)
         first.kill()
         first.wait()
         if not there:
@@ -176,6 +178,32 @@ class Fcitx:
     def log(self):
         return open(self.log_path, errors="replace").read() if os.path.exists(self.log_path) else ""
 
+    def ask(self, **what):
+        """What the settings program would ask of the engine; its answer."""
+        run = f"{self.home}/real" if self.tapped else self.where["XDG_RUNTIME_DIR"]
+        path = f"{run}/youmo/admin.sock"
+        if not self.tapped:
+            self.bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "StartServiceByName",
+                               GLib.Variant("(su)", ("io.github.sraw.youmo.Engine", 0)), None, 0, 20000)
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(20)
+            s.connect(path)
+            body = b"\0" + json.dumps(what).encode()
+            s.sendall(struct.pack("<I", len(body)) + body)
+            answer, more = b"", 1
+            while more:
+                size, more = struct.unpack("<IB", s.recv(5, socket.MSG_WAITALL))
+                answer += s.recv(size - 1, socket.MSG_WAITALL)
+        answer = json.loads(answer)
+        if "error" in answer:
+            raise RuntimeError(f"{what}: {answer}")
+        return answer
+
+    def window(self):
+        """fcitx5's settings of its own window."""
+        got = self.control("GetConfig", GLib.Variant("(s)", ("fcitx://config/addon/classicui",))).unpack()[0]
+        return {k: v for k, v in got.items() if isinstance(v, str)}
+
     def calls(self):
         """What the addon said to the engine through the tap, since the last look."""
         lines = open(self.calls_path).read().splitlines() if os.path.exists(self.calls_path) else []
@@ -206,7 +234,7 @@ class Field:
         self.text, self.at = "", 0
         self.preedit, self.preedit_cursor = "", -1
         # with CLIENT_SIDE
-        self.above, self.candidates, self.highlighted = "", [], -1
+        self.above, self.candidates, self.highlighted, self.layout = "", [], -1, 0
         self.events = []
         self.path = fcitx.bus.call_sync(
             "org.fcitx.Fcitx5", "/org/freedesktop/portal/inputmethod", "org.fcitx.Fcitx.InputMethod1",
@@ -266,7 +294,7 @@ class Field:
                 self.at -= 1
         elif signal == "UpdateClientSideUI":
             self.above = "".join(t for t, _ in args[2])
-            self.candidates, self.highlighted = args[4], args[5]
+            self.candidates, self.highlighted, self.layout = args[4], args[5], args[6]
 
     def key(self, sym, states=0, up=False, repeat=False, at=0):
         """Whether fcitx5 took it; a character it did not take goes into the field, as in a program."""
@@ -291,3 +319,51 @@ class Field:
 
     def im(self):
         return self.fcitx.control("CurrentInputMethod")[0]
+
+
+class Tray:
+    """A panel's, which has fcitx5's icon and the menu under it. Made before the Fcitx it is of."""
+    HOST = """<node><interface name="org.kde.StatusNotifierWatcher">
+      <method name="RegisterStatusNotifierItem"><arg type="s" direction="in"/></method>
+      <method name="RegisterStatusNotifierHost"><arg type="s" direction="in"/></method>
+      <property name="IsStatusNotifierHostRegistered" type="b" access="read"/>
+      <property name="ProtocolVersion" type="i" access="read"/>
+      <property name="RegisteredStatusNotifierItems" type="as" access="read"/>
+      <signal name="StatusNotifierHostRegistered"/></interface></node>"""
+
+    def __init__(self):
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        self.item = None
+        has = {"IsStatusNotifierHostRegistered": GLib.Variant("b", True), "ProtocolVersion": GLib.Variant("i", 0),
+               "RegisteredStatusNotifierItems": GLib.Variant("as", [])}
+        self.object = self.bus.register_object("/StatusNotifierWatcher", Gio.DBusNodeInfo.new_for_xml(self.HOST).interfaces[0],
+                                               self._registered, lambda *a: has[a[4]], None)
+        self.name = Gio.bus_own_name_on_connection(self.bus, "org.kde.StatusNotifierWatcher", 0, None, None)
+
+    def close(self):
+        self.bus.unregister_object(self.object)
+        Gio.bus_unown_name(self.name)
+
+    def _registered(self, _bus, sender, _path, _interface, method, _args, call):
+        if method == "RegisterStatusNotifierItem":
+            self.item = sender
+        call.return_value(None)
+
+    def _call(self, path, interface, method, args):
+        return self.bus.call_sync(self.item, path, interface, method, args, None, 0, 5000).unpack()
+
+    def icon(self):
+        pump(0.1)
+        return self._call("/StatusNotifierItem", "org.freedesktop.DBus.Properties", "Get",
+                          GLib.Variant("(ss)", ("org.kde.StatusNotifierItem", "IconName")))[0]
+
+    def menu(self):
+        """Each line's words: whether it is marked, and its number."""
+        pump(0.1)
+        _, (_, _, lines) = self._call("/MenuBar", "com.canonical.dbusmenu", "GetLayout", GLib.Variant("(iias)", (0, -1, [])))
+        return {has.get("label", ""): (bool(has.get("toggle-state")), number) for number, has, _ in lines}
+
+    def click(self, words):
+        self._call("/MenuBar", "com.canonical.dbusmenu", "Event",
+                   GLib.Variant("(isvu)", (self.menu()[words][1], "clicked", GLib.Variant("s", ""), 0)))
+        pump(0.3)

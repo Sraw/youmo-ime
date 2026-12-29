@@ -22,7 +22,8 @@ def said(frame):
     if what == 14:
         context, size = struct.unpack_from("<II", body)
         return f"before {context} {body[8:8 + size].decode()}"
-    return {0: "hello", 4: "pick", 6: "reset", 7: "note", 13: "turn"}.get(what, f"other {what}")
+    return {0: "hello", 4: "pick", 6: "reset", 7: "note", 9: "hold", 10: "choose", 11: "menu", 12: "menu pick",
+            13: "turn"}.get(what, f"other {what}")
 
 
 def whole(source, size):

@@ -5,7 +5,6 @@ import subprocess
 import sys
 
 import field as f
-import theme
 from screen import ACTIVE, OUT, fields, look, run, settle, start, told
 
 os.environ.update(DISPLAY=":7", XMODIFIERS="@im=fcitx", LANG="zh_CN.UTF-8", LC_ALL="zh_CN.UTF-8")
@@ -27,7 +26,8 @@ f.wait(lambda: os.path.exists("/tmp/.X11-unix/X7"))
 start(["openbox"])
 run("xsetroot", "-solid", "#8fa0b0") if os.path.exists("/usr/bin/xsetroot") else None
 settle(1)
-fc = f.Fcitx(ACTIVE, tap=True, files=theme.files(modern=False))
+fc = f.Fcitx(ACTIVE, tap=True)
+fc.ask(do="fcitx5.theme", on=True)
 settle(1)
 
 

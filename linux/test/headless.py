@@ -472,7 +472,7 @@ def a_field_that_turns_private_is_told_again_and_keeps_its_letters(fc):
     fc.calls()
     t.kind(f.PREEDIT | f.SENSITIVE)
     f.pump()
-    same([c.split(" ", 2)[2] for c in fc.calls()], ["program private"])
+    same([c.split(" ", 2)[2] for c in fc.calls() if c.startswith("focus")], ["program private"])
     same((t.text, t.preedit), ("ni", ""))
 
 
@@ -811,6 +811,85 @@ def a_trip_to_the_engine_is_short(fc):
         print(f"    {name}: p50 {statistics.median(all_):.3f} ms, p99 {all_[len(all_) * 99 // 100]:.3f} ms, "
               f"most {all_[-1]:.3f} ms, {len(all_)} of them")
     same((statistics.median(trips) < 0.5, trips[len(trips) * 99 // 100] < 5), (True, True))
+
+
+@case(config=NO_SHIFT, settings={"input_methods": [PINYIN, "engine-wubi", ENGLISH]})
+def the_menu_under_the_icon_is_the_engines(fc):
+    # one made after fcitx5, as a panel that was started again
+    tray = f.Tray()
+    try:
+        holds(f.wait(lambda: tray.item), "no icon")
+        t = fc.field()
+        t.type("ni")
+        t.tap(f.ESCAPE)
+
+        def ours():
+            menu = {words: on for words, (on, _) in tray.menu().items()}
+            return {words: menu.get(words) for words in ("拼音", "五笔", "全角", "繁體", "中文标点", "设置…")}
+        first = {"拼音": True, "五笔": False, "全角": False, "繁體": False, "中文标点": True, "设置…": False}
+        same((ours(), tray.icon()), (first, "youmo-chinese"))
+        holds("" not in [words for words, (on, _) in tray.menu().items() if on], "a line with nothing on it")
+        tray.click("繁體")
+        same(ours(), {**first, "繁體": True})
+        t.type("guojia ")
+        same(t.text, "國家")
+        tray.click("繁體")
+        # by the engine's own key: the icon and the menu are told of it
+        t.tap(f.SHIFT_L)
+        same((ours(), tray.icon()), ({**first, "全角": None, "繁體": None, "中文标点": None}, "youmo-english"))
+        t.tap(f.SHIFT_L)
+        same((ours(), tray.icon()), (first, "youmo-chinese"))
+        t.key(ord(" "), f.SHIFT)
+        same(ours()["全角"], True)
+        t.key(ord(" "), f.SHIFT)
+        tray.click("五笔")
+        same((ours()["拼音"], ours()["五笔"]), (False, True))
+        # another input method has none of it
+        fc.control("SetCurrentIM", GLib.Variant("(s)", ("keyboard-us",)))
+        same(set(ours().values()), {None})
+    finally:
+        tray.close()
+
+
+@case(files={"config/fcitx5/conf/classicui.conf": 'Theme=default\nFont="Noto Sans 11"\n'})
+def fcitx5s_theme_changes_where_it_is_asked_for_and_changes_back(fc):
+    themes = f"{fc.home}/data/fcitx5/themes"
+    # an old fcitx5 writes its own there
+    ours = lambda: [n for n in os.listdir(themes) if n != "default"] if os.path.exists(themes) else []
+    before = fc.window()
+    t = fc.field()
+    t.type("nihao ")
+    fc.ask(**{"do": "settings.set", "values": {"candidates_window_font_size": 18, "follow_system_dark_mode": False,
+                                               "normal_mode_theme": "jianlan#dark"}})
+    f.pump(0.5)
+    same((fc.window(), ours(), fc.ask(do="fcitx5.theme")), (before, [], {"on": False}), "untold")
+    same(fc.ask(do="fcitx5.theme", on=True), {"on": True})
+    now = fc.window()
+    want = {**before, "Theme": "youmo", "Font": "Noto Sans 13.5"}
+    if "DarkTheme" in before:
+        want |= {"DarkTheme": "youmo-dark", "UseDarkTheme": "True"}
+    same(now, want, "on")
+    conf = lambda: open(f"{themes}/youmo/theme.conf").read()
+    holds("NormalColor=#e8e9ecff" in conf(), conf())
+    fc.ask(**{"do": "settings.set", "values": {"candidates_window_font_size": 20, "normal_mode_theme": "jianlan#light"}})
+    holds(f.wait(lambda: fc.window()["Font"] == "Noto Sans 15"), fc.window())
+    holds("NormalColor=#111111ff" in conf(), conf())
+    t.type("nihao ")
+    same(t.text, "你好你好")
+    same(fc.ask(do="fcitx5.theme", on=False), {"on": False})
+    same((fc.window(), ours()), (before, []), "off")
+
+
+@case(settings={"CandidateReading": "Pinyin", "candidates_window_orientation": "Vertical"})
+def the_list_stands_or_lies_and_a_reading_is_beside_its_candidate(fc):
+    t = fc.field(SHOWS)
+    t.type("nihao")
+    vertical, horizontal = 1, 2
+    same((t.layout, t.candidates[0]), (vertical, ("1 ", "你好 nǐ hǎo")))
+    t.tap(f.ESCAPE)
+    fc.ask(**{"do": "settings.set", "values": {"CandidateReading": "Off", "candidates_window_orientation": "Horizontal"}})
+    t.type("nihao")
+    same((t.layout, t.candidates[0]), (horizontal, ("1 ", "你好")))
 
 
 def run(one, fcitx):

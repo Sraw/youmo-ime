@@ -5,7 +5,6 @@ import shutil
 import subprocess
 
 import field as f
-import theme
 from screen import ACTIVE, OUT, fields, look, run, settle, start, told
 
 os.environ.update(XDG_RUNTIME_DIR="/tmp/run", XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="KDE", LANG="C.UTF-8",
@@ -23,11 +22,12 @@ WHERE = ("--x11-display", ":8") if os.path.exists("/usr/bin/Xvfb") else ("--virt
 if WHERE != ("--virtual",):
     start(["Xvfb", ":8", "-screen", "0", "1200x700x24"])
     f.wait(lambda: os.path.exists("/tmp/.X11-unix/X8"))
-fc = f.Fcitx(ACTIVE, tap=True, files=theme.files(modern=True), env={"XDG_CONFIG_DIRS": "/etc/xdg"},
+fc = f.Fcitx(ACTIVE, tap=True, env={"XDG_CONFIG_DIRS": "/etc/xdg"},
              through=("/tmp/kwin_wayland", *WHERE, "--width", "1200", "--height", "700", "--no-lockscreen", "--socket",
                       "wayland-9", "--inputmethod", "{}"))
 os.environ["WAYLAND_DISPLAY"] = "wayland-9"
 settle(3)
+fc.ask(do="fcitx5.theme", on=True)
 KEYS = {"\n": 28, " ": 57, "a": 30, "g": 34, "h": 35, "i": 23, "n": 49, "o": 24, "w": 17, "z": 44, "e": 18}
 
 
