@@ -1071,3 +1071,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   3. 右键点候选，点 **为什么排在这**，再点 **复制给开发者**，在记事本里粘贴。
 - **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。
 - **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`。
+
+### HK-W122 [P1] Windows：自定义短语、快速输入的导入导出
+- **前提**：B0-Windows；手机上 **自定义短语** 和 **快速输入** 各导出一个文件，拷到电脑上；另有一张照片改名成 `photo.txt`。
+- **操作**：
+  1. 设置 → **自定义短语** → **导入**，选手机的文件，看清楚再确定；打其中一个输入码。
+  2. 再导入同一个文件；导入 `photo.txt`。
+  3. 点 **导出** 存成文件，删掉一条，再导入这个文件。
+  4. **快速输入** 页照 1–3 做一遍，用 `Ctrl+Shift+\` 打开看；导出的 `QuickPhrase.mb` 用手机导入。
+- **预期**：1 先说「导入 N 条短语」，确定后才加，列表里有，马上打得出。2 第二次是 0 条，没有重复的；照片那次说这不是文本文件，原来的都在。3 删掉的那条回来，关掉的仍是关的。4 先说导入几条、跳过几条重复，确定后加；手机能读电脑导出的，内容、注释、目录一样。取消选文件或确认时什么都不变。列表是空的时没有「导出」。
+- **Rust**：youmo-desk 的 `manage::tests::a_file_of_phrases_is_counted_added_and_written_as_it_was_read`、`manage::tests::a_file_of_quick_input_is_counted_added_and_written_as_fcitx_reads_it`。

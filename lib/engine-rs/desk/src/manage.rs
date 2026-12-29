@@ -145,6 +145,8 @@ fn answer(done: Done) -> Json {
 #[derive(Clone, Copy, PartialEq)]
 enum Picked {
     Common,
+    Phrases,
+    Quick,
 }
 
 // read and checked, shown to the user, and not done yet
@@ -331,6 +333,8 @@ impl Manager {
             "backup.file" => return self.backup_file(at, ask),
             "backup.export" => return self.export(at, ask),
             "common.file" => return self.common_file(ask),
+            "phrases.file" => return self.phrases_file(at, ask),
+            "quick.file" => return self.quick_file(at, ask),
             "aux.file" => return self.aux_file(at, ask),
             "aux" => return self.aux(at),
             "bases" => return self.bases(at),
@@ -362,9 +366,13 @@ impl Manager {
             "copies.revert" => self.copies_revert(at),
             "phrases" => self.phrases(at),
             "phrases.put" => self.phrases_put(at, ask),
+            "phrases.import" => self.phrases_import(at, ask),
+            "phrases.export" => self.phrases_export(at, ask),
             "quick" => self.quick(at),
             "quick.put" => self.quick_put(at, ask),
             "quick.table" => self.quick_table(at, ask),
+            "quick.import" => self.quick_import(at, ask),
+            "quick.export" => self.quick_export(at, ask),
             "common" => self.common(at),
             "common.pinyin" => self.common_pinyin(at, ask),
             "common.put" => self.common_put(at, ask),
@@ -450,8 +458,15 @@ impl Manager {
         stage.what.take().ok_or_else(|| fail("gone"))
     }
 
-    // The file at `ask`'s path read whole, `most` bytes at most, for what goes on with it under its token.
-    fn picked(&mut self, ask: &Json, what: Picked, most: usize) -> Answered {
+    // The file at `ask`'s path read whole, `most` bytes at most, for what goes on with it under its token. `told`: what
+    // is said of it, on the caller's thread too.
+    fn picked(
+        &mut self,
+        ask: &Json,
+        what: Picked,
+        most: usize,
+        told: impl FnOnce(&[u8]) -> Done + Send + 'static,
+    ) -> Answered {
         let path = match text(ask, "path") {
             Ok(p) => PathBuf::from(p),
             Err(f) => return Answered::Now(f.json()),
@@ -463,7 +478,9 @@ impl Manager {
                 return Err(fail("too_large"));
             }
             let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            Ok((What::Read(what, bytes), json!({"name": name})))
+            let mut said = told(&bytes)?;
+            said["name"] = json!(name);
+            Ok((What::Read(what, bytes), said))
         })
     }
 

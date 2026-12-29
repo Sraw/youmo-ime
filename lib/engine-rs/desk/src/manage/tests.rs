@@ -372,6 +372,69 @@ fn a_phrase_is_put_changed_and_taken_away_and_typed_at_once() {
 }
 
 #[test]
+fn a_file_of_phrases_is_counted_added_and_written_as_it_was_read() {
+    let root = scratch("manage-phrases-file");
+    let mut e = Engine::open(&root);
+    let one = json!({"key": "dz", "order": -1, "value": "长安街一号"});
+    e.ok(json!({"do": "phrases.put", "new": one}));
+    let (file, out) = (root.join("mine.txt"), root.join("out.txt"));
+    fs::write(&file, "dz,1=长安街一号\ndy,1=\"第一行\\n第二行\"\n").unwrap();
+    let read = |e: &mut Engine| e.ok(json!({"do": "phrases.file", "path": file}));
+    let told = read(&mut e);
+    assert_eq!((&told["added"], &told["over"], &told["name"]), (&json!(1), &json!(0), &json!("mine.txt")));
+    assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([one]), "not yet");
+    assert_eq!(e.error(json!({"do": "quick.import", "token": told["token"]})), "gone", "read for another thing");
+    let token = read(&mut e)["token"].clone();
+    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token}))["added"], json!(1));
+    assert_eq!(e.error(json!({"do": "phrases.import", "token": token})), "gone");
+    assert_eq!(typed(&mut e, "dy")[0], "第一行\n第二行", "typed at once");
+    assert_eq!(list(&e.ok(json!({"do": "phrases"})), "key"), ["dy", "dz"]);
+
+    e.ok(json!({"do": "phrases.export", "path": out}));
+    let there = e.ok(json!({"do": "phrases"}))["rows"].clone();
+    for row in there.as_array().unwrap() {
+        e.ok(json!({"do": "phrases.put", "old": row}));
+    }
+    let token = e.ok(json!({"do": "phrases.file", "path": out}))["token"].clone();
+    e.ok(json!({"do": "phrases.import", "token": token}));
+    let back = e.ok(json!({"do": "phrases"}))["rows"].clone();
+    let sorted = |rows: &Json| {
+        let mut all: Vec<String> = rows.as_array().unwrap().iter().map(Json::to_string).collect();
+        all.sort();
+        all
+    };
+    assert_eq!(sorted(&back), sorted(&there), "one turned off too");
+
+    fs::write(&file, b"\xff\xd8\xff\xe0\0\x10JFIF").unwrap();
+    assert_eq!(e.error(json!({"do": "phrases.file", "path": file})), "failed");
+    assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], back);
+    e.close();
+}
+
+#[test]
+fn a_file_of_quick_input_is_counted_added_and_written_as_fcitx_reads_it() {
+    let root = scratch("manage-quick-file");
+    let mut e = Engine::open(&root);
+    let mine = json!({"key": "dh", "content": "12345", "note": "", "folder": "", "variables": false});
+    e.ok(json!({"do": "quick.put", "new": mine}));
+    let (file, out) = (root.join("QuickPhrase.mb"), root.join("out.mb"));
+    fs::write(&file, "dh 12345\ndz 长安街 一号\n电话 67890\n").unwrap();
+    let told = e.ok(json!({"do": "quick.file", "path": file}));
+    let counts = |j: &Json| ["added", "duplicates", "keyless", "bad_key", "over"].map(|n| j[n].as_i64().unwrap());
+    assert_eq!(counts(&told), [2, 1, 1, 0, 0]);
+    assert_eq!(e.ok(json!({"do": "quick"}))["rows"], json!([mine]), "not yet");
+    let made = e.ok(json!({"do": "quick.import", "token": told["token"]}));
+    assert_eq!(counts(&made), counts(&told));
+    let mut contents = list(&e.ok(json!({"do": "quick"})), "content");
+    contents.sort();
+    assert_eq!(contents, ["12345", "67890", "长安街 一号"]);
+    e.ok(json!({"do": "quick.export", "path": out}));
+    let text = fs::read_to_string(&out).unwrap();
+    assert!(text.lines().any(|l| l == "dz \"长安街 一号\""), "{text}");
+    e.close();
+}
+
+#[test]
 fn what_does_not_read_is_refused_and_takes_nothing_away() {
     let root = scratch("manage-phrases-wrong");
     let mut e = Engine::open(&root);

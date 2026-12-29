@@ -167,6 +167,7 @@ export const OWN = {
   words_by_use: ['常用的在前', 'Most used first'],
 
   'e_phrases.key': ['输入码只能是字母，不能有空格', 'What is typed is letters alone, with no space'],
+  phrases_import_counts: ['导入 %d 条短语', 'Import %d phrases'],
   phrase_place: ['第 %d 个候选', 'candidate %d'],
   phrase_new: ['新加短语', 'New phrase'],
   phrase_order_hint: ['1 是第一个候选', '1 is the first candidate'],
@@ -213,6 +214,7 @@ export const OWN = {
   rare_lead: ['屏蔽的字在候选和联想里都不出现，含它的词也不出。改动马上生效。', 'Characters held back appear in no candidate or prediction, nor do the words with them. What you change works at once.'],
   rare_group_ext_about: ['古字、方言字，电脑没有字体的显示成方框', 'Ancient and dialect characters; those no font here has show as boxes'],
   phrases_none: ['还没有短语', 'No phrases yet'],
+  quick_import_keyless: ['%1$s；其中 %2$d 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上', '%1$s; %2$d of them with no key (an old Chinese one is in the note): add it with Edit'],
   quick_none: ['还没有自己的条目', 'No entries of your own yet'],
   backup_kept_summary: ['上次恢复没做完、放弃时留下的', 'Left when the last restore was given up'],
   skip_elsewhere: ['%s：这台电脑没有', '%s: not on this computer'],

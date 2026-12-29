@@ -21,7 +21,7 @@ struct Kind {
     endings: &'static str,
 }
 
-const KINDS: [Kind; 10] = [
+const KINDS: [Kind; 14] = [
     Kind {
         ask: "pack.file",
         saves: false,
@@ -75,6 +75,30 @@ const KINDS: [Kind; 10] = [
         saves: true,
         name: "youmo-common-words-%.txt",
         endings: "*.txt",
+    },
+    Kind {
+        ask: "phrases.file",
+        saves: false,
+        name: "",
+        endings: "*.*",
+    },
+    Kind {
+        ask: "phrases.export",
+        saves: true,
+        name: "youmo-phrases-%.txt",
+        endings: "*.txt",
+    },
+    Kind {
+        ask: "quick.file",
+        saves: false,
+        name: "",
+        endings: "*.*",
+    },
+    Kind {
+        ask: "quick.export",
+        saves: true,
+        name: "QuickPhrase.mb",
+        endings: "*.mb",
     },
     Kind {
         ask: "words.export",

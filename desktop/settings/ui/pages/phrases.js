@@ -1,6 +1,6 @@
 // 自定义短语.
 import { button, confirm, dialog, field, h, row, toggle } from '../dom.js';
-import { Failed, ask, why } from '../door.js';
+import { Failed, ask, askFile, why } from '../door.js';
 import { t } from '../text.js';
 
 /** A dialog that stays open with what is wrong until `put` has gone well; true: it has. */
@@ -17,6 +17,31 @@ export async function edit(title, fields, put) {
     }
   };
   return dialog(title, [...fields, wrong], [[t('cancel'), false], [t('save'), done, 'first']]);
+}
+
+/** A file picked for `ask`, put in once the user has seen what `told` says of it. */
+export async function bring(name, title, told) {
+  const read = await askFile(`${name}.file`, title, t('working'));
+  if (!read) return;
+  const line = told(read);
+  if (read.added === 0) {
+    await dialog(t('import_file'), [line], [[t('close'), false, 'first']]);
+  } else if (await confirm(t('import_file'), [line], t('import_file'))) {
+    await ask(`${name}.import`, { token: read.token });
+    return line;
+  }
+  await ask('cancel');
+}
+
+/** The buttons for a list's files; `some`: it has anything to write. */
+export const files = (app, name, title, told, some) => [
+  button(t('import_file'), () => app.does(() => bring(name, title, told)), '', { 'data-id': 'import' }),
+  some && button(t('export_file'), () => app.does(async () => (await askFile(`${name}.export`, title, t('working')) ? t('export_words_done') : undefined)), '', { 'data-id': 'export' }),
+];
+
+export function told({ added, over, most }) {
+  const said = t('phrases_import_counts', added);
+  return over === 0 ? said : t('import_over_limit', said, over, most);
 }
 
 async function open(old) {
@@ -45,7 +70,8 @@ export async function phrases(app) {
   return [
     h('h1', {}, t('custom_phrases')),
     h('p', { class: 'lead' }, t('custom_phrases_summary')),
-    h('div', { class: 'bar' }, button(t('phrase_new'), () => app.does(() => open(null)), 'first', { 'data-id': 'new' })),
+    h('div', { class: 'bar' }, button(t('phrase_new'), () => app.does(() => open(null)), 'first', { 'data-id': 'new' }),
+      ...files(app, 'phrases', t('custom_phrases'), told, total > 0)),
     total > rows.length && h('p', { class: 'muted' }, t('first_shown', rows.length, total)),
     h('div', { class: 'card' }, rows.length === 0 ? h('div', { class: 'empty' }, t('phrases_none')) : rows.map((p) =>
       row({ title: p.value, summary: `${p.key} · ${t('phrase_place', Math.abs(p.order))}`, off: p.order < 0 },

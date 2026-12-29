@@ -13,6 +13,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
+- 电脑版的 **自定义短语** 和 **快速输入** 能导入、导出了，文件和手机的通用；快速输入的 `.mb` 文件和 fcitx5 也通用。
 - 电脑版右键点候选做的事（屏蔽、往后排、忘掉、固定首位）能反悔：再右键点任何一个候选，最下面是 **撤销**；「为什么排在这」里多了 **复制给开发者**。
 - 电脑版打字时能直接加词：按 `Ctrl+Alt+Shift+A`（能改），或点「中」的菜单里的 **加词…**，打开时带上刚打的几个字。
 - 电脑版打中文时能用 `↑` `↓` `Tab` 移动候选的高亮，空格选它；`;` `'` 选第二、第三个候选（微软双拼的 `;`、拼音和双拼的 `'` 是编码，不变）；**快捷键** 页的 **翻页键** 可以加上 `[` `]` 或 `,` `.`，默认不加。
@@ -21,6 +22,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
+- On the desktop version **Custom phrases** and **Quick input** are imported and exported, in the phones' files; quick input's `.mb` is fcitx5's too.
 - On the desktop version what a right click on a candidate did (block, move down, forget, pin) can be taken back: right-click any candidate again, **撤销** is at the bottom; 「为什么排在这」 has **复制给开发者**, which copies the report.
 - On the desktop version a word is added while typing: `Ctrl+Alt+Shift+A` (yours to change) or **加词…** in the menu of 「中」 opens with the characters just typed.
 - On the desktop version `↑`, `↓` and `Tab` move the highlight while Chinese is typed, and Space picks it; `;` and `'` pick the second and third candidates (not `;` in Microsoft Shuangpin nor `'` in Pinyin and Shuangpin, where they are typed); **Keys that turn the page** on the **Shortcuts** page adds `[` `]` or `,` `.`, neither by default.
