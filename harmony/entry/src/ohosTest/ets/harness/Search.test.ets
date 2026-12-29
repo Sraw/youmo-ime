@@ -49,7 +49,8 @@ const INPUT = ON.type('SearchField');
 
 // [words] in place of what is in the search's field
 async function type(driver: Driver, words: string): Promise<void> {
-  const field = async (): Promise<Component> => present(await driver.findComponent(INPUT), 'the field');
+  // a page just opened may not be in the driver's sight yet
+  const field = async (): Promise<Component> => present(await driver.waitForComponent(INPUT, 5000), 'the field');
   for (let i = 0; i < 3 && await (await field()).getText() !== words; i++) {
     await (await field()).clearText();
     await pause(500);
@@ -220,7 +221,7 @@ export default function searchHarnessTest() {
       await reach('app.ui.getRouter().getState().name === SettingsSearch', () => app.ui.getRouter().getState().name === 'SettingsSearch', 5000);
       await pause(500);
       expect(app.there('found-pref:address_email_suffixes')).assertTrue();
-      expect(await present(await driver.findComponent(INPUT), 'the field').getText()).assertEqual('邮箱后缀');
+      expect(await present(await driver.waitForComponent(INPUT, 5000), 'the field').getText()).assertEqual('邮箱后缀');
       // the list is wanted, not the keyboard
       expect(await present(await driver.findComponent(ON.id('search-field')), 'the field').isFocused()).assertFalse();
       // the nine keys are off: the row that shows them
