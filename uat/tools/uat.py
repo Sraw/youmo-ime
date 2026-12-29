@@ -5343,12 +5343,29 @@ def run_part(args, env):
                 p.wait()
 
 
+# what a case takes from outside the APKs and packs: (the cases, whether it is there, how to have it)
+OUTSIDE = (
+    (("WD-14d", "WD-14h", "TBL-12c"), lambda: os.path.isfile(os.environ.get("UAT_FROST", "")),
+     "UAT_FROST=<frost_dict_for_fcitx5.txt> (uat/README.md)"),
+    (("ST-215",), lambda: os.path.isfile(os.path.join(REPO, "lib/keyboard-scene/build/youmo-engine/youmo-engine.js")),
+     "./gradlew :lib:keyboard-scene:youmoEngine"),
+)
+
+
+def lacking(ids):
+    """a line for each thing the cases [ids] need that is not there"""
+    return [f"{'、'.join(i for i in of if i in ids)}: {how}" for of, there, how in OUTSIDE if set(of) & set(ids) and not there()]
+
+
 def cmd_release(a):
     """a release's device run: what the release build can do on the release APK, then the debug cases, and those of no
     voice pack, on the debug one, each a `run` of its own (a build is this module's for its whole life), into one record"""
     cases = asked(a)
     if not cases:
         sys.exit("no cases")
+    lacks = lacking([c.id for c in cases])
+    if lacks:
+        sys.exit("\n".join(["not started, these cases lack what they need:", *lacks]))
     parts = {b: [c.id for c in cases if (place(c.needs) in ("debug", "novoice")) == (b == "debug")]
              for b in ("release", "debug")}
     with hold_files(("release", "debug"), voice=any(place(c.needs) == "novoice" for c in cases)):

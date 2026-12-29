@@ -1462,6 +1462,17 @@ class HoldFilesTest(unittest.TestCase):
         with uat.hold_files(("debug",)):
             self.assertTrue(uat.pack_files()["voice"][0].startswith(self.out))
 
+    def test_a_release_that_lacks_what_a_case_needs_starts_nothing(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        cases = {"WD-14d": case("WD-14d", None), "A-1": case("A-1", None)}
+        with mock.patch.dict(os.environ, {"UAT_FROST": "/nowhere"}):
+            runs, code = self.release(cases=cases)
+            self.assertEqual([], runs)
+            self.assertIn("WD-14d: UAT_FROST", code)
+            self.assertIsNone(self.release(cases=cases, ids="A-1")[1])
+
     def test_a_release_with_a_case_failed_or_blocked_says_which_and_exits_so(self):
         self.apk("release")
         self.apk("debug")
@@ -1615,6 +1626,19 @@ class LearnMarkTest(unittest.TestCase):
             for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m) and m not in loaded]:
                 sys.modules.pop(m)
         self.assertEqual(set(self.NOT_LEARNED), commits)
+
+    def test_the_cases_that_need_something_from_outside_are_the_ones_known_to(self):
+        was, loaded = dict(uat.CASES), set(sys.modules)
+        try:
+            uat.load_scripts()
+            reads = {i: uat._code_of(c.fn)[0] for i, c in uat.CASES.items()}
+            self.assertEqual({i for i, names in reads.items() if "frost" in names}, set(uat.OUTSIDE[0][0]))
+            self.assertLessEqual({i for of, _, _ in uat.OUTSIDE for i in of}, set(uat.CASES))
+        finally:
+            uat.CASES.clear()
+            uat.CASES.update(was)
+            for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m) and m not in loaded]:
+                sys.modules.pop(m)
 
 
 class DebugCasesTest(unittest.TestCase):
