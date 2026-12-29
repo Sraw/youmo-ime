@@ -116,13 +116,17 @@ def import_theme(d, name, confirm=True):
     if s.find(text="导入主题文件"):
         d.tap(s.find(text="导入主题文件").c, 3.0)
         s = d.screen()
-    n = next((k for k in s.app() if k.text and picked_file(name, k.text)), None)
-    if not n and s.find(text="下载"):
-        d.tap(s.find(text="下载").c, 2.0)
-        s = d.screen()
-        n = next((k for k in s.app() if k.text and picked_file(name, k.text)), None)
+
+    def listed(s):
+        return next((k for k in s.app() if k.text and picked_file(name, k.text)), None)
+
+    n = listed(s)
     if not n:
-        raise Blocked(f"文件选择里没有 {name}：{s.texts()[:8]}")
+        # opened on 最近, which a file just pushed joins late: 下载 through the roots drawer has it
+        to_downloads(d, s)
+        n = listed(d.screen())
+    if not n:
+        raise Blocked(f"文件选择里没有 {name}：{d.screen().texts()[:8]}")
     d.tap(n.c, 3.0)
     # a 4.0 pack (what 导出 writes) is checked and asked first: 导入主题 <name>？ 导入
     s = d.screen()

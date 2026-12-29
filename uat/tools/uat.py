@@ -807,6 +807,9 @@ class Device(Driver):
                            text=not binary, timeout=timeout)
         if check and r.returncode:
             raise Blocked(f"adb {' '.join(args)}: {(r.stderr or '')[:200]}")
+        if args[0] == "push" and args[-1].startswith("/sdcard/Download/"):
+            # push keeps the file's old time, which sorts it under all the others in the file picker
+            self.sh(f"touch {shlex.quote(args[-1])}")
         return r.stdout
 
     def sh(self, cmd):

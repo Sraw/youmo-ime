@@ -1608,6 +1608,16 @@ class DeviceEndsTest(unittest.TestCase):
         self.assertEqual("没跑到（设备停了；5554：a；5556：b）", sch.why_left("A-2"))
 
 
+class PushTest(unittest.TestCase):
+    def test_a_file_pushed_to_downloads_is_the_newest_there(self):
+        d, ran = uat.Device(5554), []
+        with mock.patch.object(uat.subprocess, "run", lambda c, **k: ran.append(c[3:]) or SimpleNamespace(returncode=0, stdout="", stderr="")):
+            d.adb("push", "/x/a b.txt", "/sdcard/Download/a b.txt")
+            d.adb("push", "/x/c", "/data/local/tmp/c")
+        self.assertEqual([["push", "/x/a b.txt", "/sdcard/Download/a b.txt"], ["shell", "touch '/sdcard/Download/a b.txt'"],
+                          ["push", "/x/c", "/data/local/tmp/c"]], ran)
+
+
 class LearnMarkTest(unittest.TestCase):
     # committed where nothing is learned
     NOT_LEARNED = {"PR-106": "a password field", "PR-109": "a password field", "ST-165": "the app's own search box"}
