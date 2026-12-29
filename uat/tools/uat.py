@@ -503,7 +503,7 @@ def _load_scripts(areas, files):
 
 
 # what a release build refuses: run-as (it is not debuggable) and the providers of app/src/debug
-DEBUG_DOOR = re.compile(r"(?<![\w.-])run-as (?![\u4e00-\u9fff])|\.(uat\.idle|uat\.packs|voiceclip|rust\.engine)\b")
+DEBUG_DOOR = re.compile(r"(?<![\w.-])run-as (?![\u4e00-\u9fff])|\.(uat\.idle|uat\.packs|voiceclip|rust\.engine|board(?= --method))\b")
 DEBUG_URIS = {"RUST_URI": "RustEngineProbe", "PACK_URI": "PackImportProvider", "CLIP_URI": "VoiceClipProvider"}
 
 
@@ -4141,13 +4141,27 @@ class Run:
         self.held = {cid: self.results.pop(cid) for cid in self.prev}
         self.spans = []     # [port, case id, start, end] of every case ended, for "beside"
         self.active = {}    # port: (case id, start) of the case running there now
-        self.shots = [x for x in old if x[0] not in ids]   # [case id, group, file, note]
+        self.shots = old         # [case id, group, file, note]
+        self.stale = set(ids)    # whose shots are of the run before: gone once the case is run again
+        self.away = set()        # recorded 在别处跑 by this run
+
+    def _drop_old_shots(self, cid):
+        if cid not in self.stale:
+            return
+        self.stale.discard(cid)
+        self.shots = [x for x in self.shots if x[0] != cid]
         for f in os.listdir(self.dir):
-            if f.endswith(".png") and f.rsplit("-", 1)[0] in ids:
+            if f.endswith(".png") and f.rsplit("-", 1)[0] == cid:
                 os.remove(os.path.join(self.dir, f))
+
+    def _ran_before(self, cid):
+        """cid's result from before this run, if a build ran it: this run's 在别处跑 says nothing newer"""
+        was = self.held.get(cid)
+        return was if was and was[0] != "在别处跑" and build_ran(was) else None
 
     def add_shot(self, c, im, note):
         with self.lock:
+            self._drop_old_shots(c.id)
             n = sum(1 for x in self.shots if x[0] == c.id) + 1
             f = f"{c.id}-{n}.png"
             im.save(os.path.join(self.dir, f))
@@ -4174,10 +4188,17 @@ class Run:
             beside = [x[1] for x in self.spans if x[0] != dev and x[2] < end and x[3] > start] + \
                      [cid for p, (cid, s) in self.active.items() if p != dev and s <= end]
             self.spans.append([dev, c.id, start, end])
-            att = self.prev.pop(c.id, []) + [{"at": datetime.datetime.now().isoformat(timespec="seconds"),
-                                              "dev": dev, "state": state, "seen": seen,
-                                              "secs": round(secs, 1), "beside": list(dict.fromkeys(beside)), **self.build}]
-            self.results[c.id] = (state, seen, dev, secs, att)
+            before = self.prev.pop(c.id, [])
+            if state == "在别处跑":
+                self.away.add(c.id)
+            if state == "在别处跑" and (was := self._ran_before(c.id)):
+                self.results[c.id] = was
+            else:
+                self._drop_old_shots(c.id)
+                att = before + [{"at": datetime.datetime.now().isoformat(timespec="seconds"),
+                                 "dev": dev, "state": state, "seen": seen,
+                                 "secs": round(secs, 1), "beside": list(dict.fromkeys(beside)), **self.build}]
+                self.results[c.id] = (state, seen, dev, secs, att)
             tag = {"通过": ".", "失败": "F", "阻塞": "B", "跳过": "s", "待看图": "v", "在别处跑": "o"}[state]
             print(f"{tag} {c.id} {state} [{dev} {secs:.0f}s]" + (f" {seen[:80]}" if state in ("失败", "阻塞") else ""),
                   flush=True)
@@ -4573,7 +4594,7 @@ def write_results(run, cases, version, ports, wall, sheets, voice=True):
              f"- 包：{ABI} {packages}，{'文字包和语音包' if voice and BUILD == 'debug' else '文字包'}"
              + ("；UAT_G12=1（每条用例开头经 RustEngineProbe 的 get 核对引擎已加载、文件已映射）" if G12 else ""),
              # the ids of a short rerun say which rows are new; a whole run is just its count
-             f"- 跑法：`uat/tools/uat.py {'release' if len(ran) > 1 else 'run'}`（最近一次跑 {sum(1 for i in run.ids if run.results.get(i, ('',))[0] != '在别处跑')} 条"
+             f"- 跑法：`uat/tools/uat.py {'release' if len(ran) > 1 else 'run'}`（最近一次跑 {sum(1 for i in run.ids if i not in run.away)} 条"
              f"{'：' + ', '.join(run.ids) if len(run.ids) <= 12 else ''}，用时 {wall:.0f} s）；"
              f"共 {sum(1 for v in run.results.values() if v[0] != '在别处跑')} 条：" + counts_text(run.results),
              f"- 图：`dev/uat-out/{run.name}/`（{len(sheets)} 张拼图）；待看图的看过拼图后用 `uat.py mark` 改",
@@ -4948,13 +4969,19 @@ def hold_files(builds, voice=False, voice_fun=False):
         listings = pack_listings(voice, voice_fun)
         lacking += [f"no {pack}, which its listing names: ./gradlew :app:packs"
                     for pack, _ in map(listed_pack, listings.values()) if not os.path.exists(pack)]
+        if not (voice or voice_fun):
+            # a novoice case may import it (ST-250): there if it was made, else that case says it is not
+            with contextlib.suppress(Blocked, SystemExit):
+                more = pack_listings(voice=True)
+                if os.path.exists(listed_pack(more["voice"])[0]):
+                    listings = more
     except (Blocked, SystemExit) as e:
         lacking.append(str(e))
     if lacking:
         sys.exit("\n".join(lacking))
     here = os.path.join(OUT, f"held-{os.getpid()}")
     for old in glob.glob(os.path.join(OUT, "held-*")):   # of a run that was killed
-        if not re.fullmatch(r"held-\d+", os.path.basename(old)) or not running(int(old.rsplit("-", 1)[1])):
+        if re.fullmatch(r"held-\d+", os.path.basename(old)) and not running(int(old.rsplit("-", 1)[1])):
             shutil.rmtree(old, ignore_errors=True)
     try:
         # the debug APK beside a release one where there is one: open_host's
@@ -5286,16 +5313,45 @@ def with_devices(devices, run):
         down_all(ports)
 
 
+STOP_S = 60   # what a run told to stop has for its finally blocks
+
+
+def end_on_signals():
+    """SIGTERM ends this process as Ctrl-C does, its finally blocks run; only the first of either counts, or a second
+    would cut them short"""
+    def end(*_):
+        for s in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(s, signal.SIG_IGN)
+        raise KeyboardInterrupt
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, end)
+
+
+def run_part(args, env):
+    """a `run` of its own to its end, its exit status; stopped with this process, by a signal it can clean up after
+    (killed, it leaves its page server on the port)"""
+    p = subprocess.Popen(args, env=env)
+    try:
+        return p.wait()
+    finally:
+        if p.poll() is None:
+            p.send_signal(signal.SIGTERM)
+            try:
+                p.wait(STOP_S)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+
+
 def cmd_release(a):
-    """a release's device run: what the release build can do on the release APK, then the debug cases on the debug one,
-    each a `run` of its own (a build is this module's for its whole life), into one record"""
+    """a release's device run: what the release build can do on the release APK, then the debug cases, and those of no
+    voice pack, on the debug one, each a `run` of its own (a build is this module's for its whole life), into one record"""
     cases = asked(a)
     if not cases:
         sys.exit("no cases")
-    # stopped by kill -TERM: the run under it, the emulators it started and its files go with it
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
-    parts = {b: [c.id for c in cases if (place(c.needs) == "debug") == (b == "debug")] for b in ("release", "debug")}
-    with hold_files(("release", "debug")):
+    parts = {b: [c.id for c in cases if (place(c.needs) in ("debug", "novoice")) == (b == "debug")]
+             for b in ("release", "debug")}
+    with hold_files(("release", "debug"), voice=any(place(c.needs) == "novoice" for c in cases)):
         versions = {b: apk_version(newest_apk(b), b) for b in parts}
         if len(set(versions.values())) > 1:
             sys.exit(f"the two APKs are not of one version, build both anew: {versions}")
@@ -5304,14 +5360,18 @@ def cmd_release(a):
         def both(ports):
             failed = []
             for build, ids in parts.items():
-                if ids and subprocess.run([sys.executable, os.path.abspath(__file__), "run", "--devices", ",".join(ports), "--no-voice",
-                                           "--record", name, "--ids", ",".join(ids)],
-                                          env={**os.environ, "UAT_BUILD": build, "UAT_HELD": HELD}).returncode:
+                if ids and run_part([sys.executable, os.path.abspath(__file__), "run", "--devices", ",".join(ports), "--no-voice",
+                                     "--record", name, "--ids", ",".join(ids)],
+                                    {**os.environ, "UAT_BUILD": build, "UAT_HELD": HELD}):
                     failed.append(build)
             return failed
         failed = with_devices(a.devices, both)
-    if failed:
-        sys.exit(f"the {' and the '.join(failed)} build's part did not finish; the record: uat/runs/{name}.md")
+    results = read_json(os.path.join(OUT, name, "results.json"), {})
+    told = [f"the {' and the '.join(failed)} build's part did not finish"] if failed else []
+    told += [f"{state} {'、'.join(ids)}" for state in ("失败", "阻塞")
+             if (ids := [c.id for c in cases if results.get(c.id, ("",))[0] == state])]
+    if told:
+        sys.exit("\n".join([*told, f"the record: uat/runs/{name}.md"]))
 
 
 def apk_version(path, build):
@@ -5394,7 +5454,8 @@ def run_on(a, cases, ports):
     t0 = time.time()
     try:
         sch = Scheduler(cases, run, ports, not a.no_voice, fun)
-        threads = [threading.Thread(target=sch.device_loop, args=(p,)) for p in ports]
+        # daemons: a run told to stop ends with the case under way, not after all the rest
+        threads = [threading.Thread(target=sch.device_loop, args=(p,), daemon=True) for p in ports]
         for t in threads:
             t.start()
         for t in threads:
@@ -5410,13 +5471,16 @@ def run_on(a, cases, ports):
     p = write_results(run, cases, ver, ports, wall, sheets, not a.no_voice)
     counts = {}
     for cid in run.ids:
-        st = run.results[cid][0]
-        counts[st] = counts.get(st, 0) + 1
-    nshots = sum(1 for x in run.shots if x[0] in run.ids)
-    away = counts.pop("在别处跑", 0)
+        if cid not in run.away:
+            st = run.results[cid][0]
+            counts[st] = counts.get(st, 0) + 1
+    nshots = sum(1 for x in run.shots if x[0] in run.ids and x[0] not in run.away)
+    away = len(run.away)
     print(f"{len(run.ids) - away} cases in {wall:.0f} s: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
           + (f"; {away} run elsewhere (在别处跑)" if away else ""))
     print(f"results {os.path.relpath(p, REPO)}; {len(sheets)} sheets, {nshots} shots in {os.path.relpath(run.dir, REPO)}/")
+    if sch.stopped:
+        sys.exit("stopped before its cases were done: " + "; ".join(f"{p}: {why}" for p, why in sorted(sch.stopped.items())))
 
 
 class Faults:
@@ -6566,6 +6630,8 @@ def main():
     mx.add_argument("runs", nargs="*", help="run names under dev/uat-out or run dirs; none: the newest of each platform")
     mx.add_argument("--name", help="the record's name (default <day>-matrix-<git describe>)")
     a = ap.parse_args()
+    if a.cmd in ("run", "release"):
+        end_on_signals()
     if a.cmd == "run":
         cmd_run(a)
     elif a.cmd == "release":
@@ -6611,4 +6677,7 @@ def main():
 sys.modules.setdefault("uat", sys.modules[__name__])
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("stopped")

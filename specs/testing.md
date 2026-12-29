@@ -471,8 +471,9 @@ The runner, `uat/tools/uat.py`: `up` / `down` (two emulators, emulator-5554 and 
 AVD's snapshot), `run [--areas] [--ids] [--devices]` (`UAT_BUILD=release`: on the signed arm64
 release APK, the debug package uninstalled first and installed back only for the cases that type into
 its `TypingHostActivity`; the canvas is the app's default, so no switch is written), `release` (a release's whole device
-run: that, then the cases a release build cannot do on the debug APK, in one record that says which build each ran on; both
-APKs, of one version, and the text pack are looked for before a device starts), `mark` (a visual case after its sheet is seen). One
+run: that, then the cases a release build cannot do, and the `novoice:` ones, on the debug APK, in one record that says which
+build each ran on; both APKs, of one version, and the packs are looked for before a device starts; it exits non-zero, naming
+them, when cases failed or were blocked), `mark` (a visual case after its sheet is seen). One
 script per case file (`uat/scripts/<file>.py`; handwriting's strokes in `hw_strokes.py`); a case in a
 .md with no script is reported blocked (没有脚本), never left out, unless it has a **JVM** line: then it is a
 `jvm:` case, its tests the ones carrying its `@Uat`; a case whose `needs=` names another

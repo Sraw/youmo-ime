@@ -216,7 +216,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 不因为"界面那半 JVM 没断言"把整条留在设备上。
 这十条 JVM 上有测试，剩下的那半还在设备上：EN-19 的打字结果（「hello 」「abc hello 」、退格、逗号）JVM 上断言，设备上只看候选栏不出联想词；TB-23 的 Robolectric 转屏不重排已显示的悬浮键盘，JVM 上是转屏后新起的键盘读回位置。WD-37 的读完前不能导入导出 JVM 上断言，设备上走系统的文件选择器、真的导入导出文件；WD-39、WD-42（常用词）的排序和确认框 JVM 上断言，设备上从真的文件选择器导入、导出，看真引擎的候选。T9-60（注音九键）、PY-109（大千）的键盘排列和引擎 JVM 上断言，设备上看真引擎、真数据打出的码行和候选；ST-48（浮条）的出现、位置和触摸区 JVM 上断言，设备上看真窗口里应用的输入框排到哪里、浮条能不能点。PAN-35（数字框打 -）的键盘和发出的键 JVM 上断言，设备上看真的网页框和 EditText 收没收到。T9-71（一个字的文字像键角小字）的画法 JVM 上断言，设备上经设置页真的设好，量真字体画出的墨迹。原先还没搬的 EN-11、PY-87、T9-31 已于 2026-10-31 整条搬到 JVM。ST-26（动画）和 LC-10（引擎重启）要在 main 代码里加口子（IdleUi/InputWindowManager 的动画、HostDaemon 的引擎工厂）才能上 JVM，先算在"只能在设备上"。
 
-平时模拟器跑这些；发版时跑 `uat.py release`（见「自动跑」）：正式包上跑这些，再加上面 `release,scripted:` 的三条大词库用例，然后在 debug 包上跑 `debug:` 的那些；`jvm` 的 run 文件也要绿。
+平时模拟器跑这些；发版时跑 `uat.py release`（见「自动跑」）：正式包上跑这些，再加上面 `release,scripted:` 的三条大词库用例，然后在 debug 包上跑 `debug:` 和 `novoice:` 的那些；`jvm` 的 run 文件也要绿。
 
 ## 自动跑（模拟器）
 
@@ -232,7 +232,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 |---|---|---|
 | `voice:…` | 导入了语音包的 debug 包（默认就是；`--no-voice` 时、发布包上在别处跑：发布包没有片段麦克风） | 12 语音、PR-110 |
 | `voicefun:…` | 导入了增强语音包的 debug 包（`uat.py run --voice-fun`）；这时基础语音包的 `voice:` 用例在别处跑，`voice,either:` 的两种包上都跑 | VO-60、VO-61、VO-64、VO-73–VO-76（either：VO-71、VO-72、VO-77） |
-| `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
+| `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`，`uat.py release` 的 debug 包那一段）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
 | `debug:…` | debug 包（默认的 `uat.py run` 就是；`UAT_BUILD=release` 时在别处跑）：脚本要用 `run-as` 直接改 App 的设置文件、放进或删掉它的文件，或要 debug 包里的探针。一般不用写：`uat.py` 从脚本调用了什么自己认出来（`mark_debug`），原因也由它写；正式包上另有走法的帮手和用例标 `@both_builds`。用例的 .md 里要有「**注**：脚本在 debug 包上跑……」一行，多了少了 `uat.py counts` 都报错 | KB-351、GD-01、ST-164、LC-38（`uat.py list` 列出全部） |
 | `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、TBL-43、TBL-103、TBL-110、QU-20、ST-82、ST-85、TB-76、ST-226、ST-229、SET-16、ST-264、LC-39、SET-17、SET-42、SET-43、SET-29、SET-30、SET-31、SET-33、SET-34、SET-35、PR-75、PR-85、PR-87、ST-561 |
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
@@ -388,9 +388,11 @@ uat/tools/uat.py down; uat/tools/uat.py down --port 5554   # 用完关掉
 键盘只有 060 重绘这一种画法（060-render-p2 S8a 删了旧的和开关）；原来的 `UAT_CANVAS=1` 已去掉，还带着它跑只会提示一句。
 
 测发布包（正式版发版前）：先 `BUILD_ABI=arm64-v8a ./gradlew :app:assembleRelease :app:assembleDebug :app:packs`（要签名密钥，没有就只出
-`-unsigned.apk`，装不上），再 `uat/tools/uat.py release`。它先看两个 APK（要是同一版）和文字包都在，不在就不开设备；然后在正式包上跑
-`debug:` 以外的全部用例，再在 debug 包上跑 `debug:` 的。两段记在同一份 `runs/<日期>-emulator-<版本>-release.md` 里，「包」一列写每条在哪个包上跑的。
-有失败的，改好后用 `uat.py release --ids …` 重跑，每条自己去该去的包，还记在那一份里。语音的用例不在里面：`uat.py run --areas 12` 另跑。
+`-unsigned.apk`，装不上），再 `uat/tools/uat.py release`。它先看两个 APK（要是同一版）、文字包和语音包（ST-250 中途要导入）都在，不在就不开设备；然后在正式包上跑
+`debug:`、`novoice:` 以外的全部用例，再在 debug 包上跑这两种。两段记在同一份 `runs/<日期>-emulator-<版本>-release.md` 里，「包」一列写每条在哪个包上跑的。
+有失败的，改好后用 `uat.py release --ids …` 重跑，每条自己去该去的包；当天重跑的还记在那一份里，隔天的另记一份（名字里有日期）。
+有失败的、阻塞的，或有设备中途停了，命令以非 0 退出，末尾列出是哪些。按 Ctrl-C 或 `kill` 它，正在跑的那一段收拾完一起停。
+同一天再单独跑 `UAT_BUILD=release uat.py run`，在别处跑的用例不盖掉那一份里已有的结果。语音的用例不在里面：`uat.py run --areas 12` 另跑。
 只要正式包的一段，在 `uat.py run` 前加 `UAT_BUILD=release`：装 `io.github.sraw.youmo`，设备上的 debug 包先卸掉
 （两个都在时系统的输入法列表有两个幽默输入法）。脚本若调 `open_host`（现在没有用例这样做），它在那一条里临时装上
 debug 包（要先有 arm64-v8a debug 包），只当宿主应用、把它自己的输入法停用，这条结束就卸掉，所以别的用例（SET-01 的向导）

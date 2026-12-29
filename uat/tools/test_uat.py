@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -1405,28 +1406,69 @@ class HoldFilesTest(unittest.TestCase):
         os.makedirs(os.path.join(self.out, "held-99999999"))   # no such process
         mine = os.path.join(self.out, f"held-{os.getppid()}")   # another run's, going on
         os.makedirs(mine)
+        os.makedirs(os.path.join(self.out, "held-by-hand"))   # no run's
         with self.assertRaises(ValueError), uat.hold_files(("debug",)):
             raise ValueError
-        self.assertEqual([os.path.basename(mine)], os.listdir(self.out))
+        self.assertEqual({os.path.basename(mine), "held-by-hand"}, set(os.listdir(self.out)))
 
-    def release(self, ids=None, code=0):
-        """cmd_release's two runs: [(UAT_BUILD, the arguments, the held copy there)], and what it exited with"""
-        cases = {i: case(i, n) for i, n in (("A-1", None), ("A-2", "debug:x"), ("A-3", "jvm:y"))}
+    def voice_pack(self):
+        self.put("app/build/packs/youmo-voice-basic-v4.json", '{"file": "youmo-voice-basic-v4.youmopack", "version": 4}')
+        return self.put("app/build/packs/youmo-voice-basic-v4.youmopack", "sounds")
+
+    def release(self, ids=None, code=0, cases=None, results=None):
+        """cmd_release's runs: [(UAT_BUILD, the arguments, the held copy there)], and what it exited with; [results]:
+        what they leave in the record"""
+        cases = cases or {i: case(i, n) for i, n in (("A-1", None), ("A-2", "debug:x"), ("A-3", "jvm:y"))}
         runs = []
 
-        def run(args, **kw):
-            if args[0] != sys.executable:
-                return self.real(args, **kw)
-            runs.append((kw["env"]["UAT_BUILD"], args, os.path.isdir(kw["env"]["UAT_HELD"])))
-            return SimpleNamespace(returncode=code)
-        self.real = subprocess.run
+        def part(args, env):
+            runs.append((env["UAT_BUILD"], args, os.path.isdir(env["UAT_HELD"])))
+            if results:
+                d = os.path.join(self.out, args[args.index("--record") + 1])
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(d, "results.json"), "w") as f:
+                    json.dump(results, f)
+            return code
         with mock.patch.object(uat, "load_scripts"), mock.patch.dict(uat.CASES, cases, clear=True), \
-                mock.patch.object(uat.subprocess, "run", run), mock.patch.object(uat.signal, "signal"):
+                mock.patch.object(uat, "run_part", part):
             try:
                 uat.cmd_release(SimpleNamespace(areas=None, ids=ids, devices="5562,5564"))
                 return runs, None
             except SystemExit as e:
                 return runs, e.code
+
+    def test_a_case_for_no_voice_pack_runs_with_the_debug_ones_and_the_pack_it_imports_is_there(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        cases = {i: case(i, n) for i, n in (("A-1", None), ("A-2", "novoice:x"))}
+        runs, code = self.release(cases=cases)
+        self.assertEqual([], runs)
+        self.assertIn("no voice pack", code)
+        self.voice_pack()
+        runs, code = self.release(cases=cases)
+        self.assertIsNone(code)
+        self.assertEqual([("release", "A-1"), ("debug", "A-2")], [(b, a[a.index("--ids") + 1]) for b, a, _ in runs])
+
+    def test_a_voice_pack_there_is_held_for_a_run_that_imports_none(self):
+        self.apk("debug")
+        self.text_pack()
+        with uat.hold_files(("debug",)):
+            self.assertEqual({"text"}, set(uat.pack_files(voice=False)))
+        os.remove(self.voice_pack())   # listed, not there: the run goes on without
+        with uat.hold_files(("debug",)):
+            pass
+        self.voice_pack()
+        with uat.hold_files(("debug",)):
+            self.assertTrue(uat.pack_files()["voice"][0].startswith(self.out))
+
+    def test_a_release_with_a_case_failed_or_blocked_says_which_and_exits_so(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        _, code = self.release(results={"A-1": ["失败", ""], "A-2": ["阻塞", ""], "A-3": ["在别处跑", ""], "B-1": ["失败", ""]})
+        self.assertEqual(["失败 A-1", "阻塞 A-2"], code.split("\n")[:2])
+        self.assertNotIn("B-1", code)
 
     def test_a_release_runs_the_debug_cases_after_the_others_into_one_record(self):
         self.apk("release")
@@ -1457,6 +1499,67 @@ class HoldFilesTest(unittest.TestCase):
         runs, code = self.release()
         self.assertEqual([], runs)
         self.assertIn("not of one version", code)
+
+
+class StoppedTest(unittest.TestCase):
+    """a release told to stop: its run under way is told too, and has its finally"""
+
+    def stop(self, sig, deaf=False):
+        """a process waiting in run_part on a run that serves a page: (that run's marks, the page server's pid)"""
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        child = """
+import os, subprocess, sys, time, signal
+sys.path.insert(0, %r)
+import uat
+uat.end_on_signals()
+server = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+if %r:
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+open(%r, "w").write(f"{os.getpid()} {server.pid}")
+os.rename(%r, %r)
+try:
+    time.sleep(60)
+finally:
+    server.terminate()
+    server.wait()
+    open(%r, "w").close()
+""" % (os.path.dirname(uat.__file__), deaf, d + "/w", d + "/w", d + "/up", d + "/cleaned")
+        parent = f"""
+import sys
+sys.path.insert(0, {os.path.dirname(uat.__file__)!r})
+import uat
+uat.STOP_S = {1 if deaf else 20}
+uat.end_on_signals()
+uat.run_part([sys.executable, "-c", {child!r}], None)
+"""
+        p = subprocess.Popen([sys.executable, "-c", parent], stderr=subprocess.DEVNULL)
+        self.addCleanup(p.kill)
+        end = time.time() + 20
+        while not os.path.exists(d + "/up"):
+            self.assertLess(time.time(), end, "the run did not start")
+            time.sleep(0.05)
+        with open(d + "/up") as f:
+            run, server = map(int, f.read().split())
+        self.addCleanup(self.kill, server)
+        p.send_signal(sig)
+        self.assertNotEqual(0, p.wait(30))
+        self.assertFalse(uat.running(run))
+        return os.path.exists(d + "/cleaned"), server
+
+    @staticmethod
+    def kill(pid):
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, 9)
+
+    def test_the_run_under_it_cleans_up_and_leaves_no_server(self):
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            cleaned, server = self.stop(sig)
+            self.assertTrue(cleaned, sig)
+            self.assertFalse(uat.running(server), sig)
+
+    def test_a_run_that_does_not_end_is_killed(self):
+        self.assertFalse(self.stop(signal.SIGTERM, deaf=True)[0])
 
 
 class DeviceEndsTest(unittest.TestCase):
@@ -1541,6 +1644,9 @@ class DebugCasesTest(unittest.TestCase):
             for f in (lambda: uat.engine_probe(d),):
                 f()
 
+        def recorded(d):
+            uat.board_record(d, "start")
+
         def told(d):
             """run-as is only spoken of"""
             raise uat.Blocked("正式包不能 run-as（x）")
@@ -1556,6 +1662,8 @@ class DebugCasesTest(unittest.TestCase):
         self.assertEqual(("正式包不能 run-as", "direct"), uat.debug_door(direct))
         self.assertEqual(("正式包不能 run-as", "app_prefs"), uat.debug_door(through))
         self.assertEqual(("正式包里没有 RustEngineProbe", "engine_probe"), uat.debug_door(nested))
+        self.assertEqual("board_record", uat.debug_door(recorded)[1])
+        self.assertIsNotNone(uat.DEBUG_DOOR.search(".board --method "))
         for fn in (told, baseline, either):
             self.assertIsNone(uat.debug_door(fn), fn.__name__)
 
@@ -1608,6 +1716,34 @@ class SettledKeyboardTest(unittest.TestCase):
         with mock.patch.object(uat.time, "sleep"):
             self.assertEqual((540, 1757), d.keys(refresh=True)["g"])
             self.assertEqual((540, 1757), d.keys(refresh=True)["g"])
+
+
+class ElsewhereTest(unittest.TestCase):
+    def test_elsewhere_does_not_replace_what_a_build_ran_nor_its_shots(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        from PIL import Image
+        a, b = case("A-1", "debug:x"), case("A-2", "jvm:x")
+        with mock.patch.object(uat, "OUT", out), mock.patch("builtins.print"):
+            with mock.patch.object(uat, "BUILD", "debug"):
+                run = uat.Run("r", ["A-1", "A-2"])
+                run.add_shot(a, Image.new("RGB", (1, 1)), "")
+                run.record(a, "通过", "seen", "5554", 1)
+                run.record(b, "在别处跑", "JVM", "5554", 0)
+            with mock.patch.object(uat, "BUILD", "release"):
+                run = uat.Run("r", ["A-1", "A-2"])
+                run.record(a, "在别处跑", "debug 包", "5554", 0)
+                run.record(b, "在别处跑", "JVM", "5554", 0)
+            again = uat.Run("r", [])
+            self.assertEqual(("通过", "seen", "debug"), (*again.results["A-1"][:2], uat.build_ran(again.results["A-1"])))
+            self.assertEqual("在别处跑", again.results["A-2"][0])
+            self.assertEqual({"A-1", "A-2"}, run.away)
+            self.assertEqual(["A-1"], [x[0] for x in again.shots])
+            self.assertTrue(os.path.exists(os.path.join(out, "r", "A-1-1.png")))
+            run = uat.Run("r", ["A-1"])   # run again: the old shot goes
+            run.record(a, "失败", "x", "5554", 1)
+            self.assertEqual(([], False), (run.shots, os.path.exists(os.path.join(out, "r", "A-1-1.png"))))
+            self.assertEqual(["通过", "失败"], [x["state"] for x in run.results["A-1"][4]])
 
 
 class ResultsFileTest(unittest.TestCase):

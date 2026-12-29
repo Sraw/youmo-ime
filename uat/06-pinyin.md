@@ -700,7 +700,7 @@
 - **iOS、鸿蒙**：手工照做；排序在共用的 Rust 引擎里，`learning_ops.rs` 的 `two_with_the_word_go_first_the_rest_with_the_decoders_own`、`kept.rs` 的 `a_pin_over_the_whole_input_is_one_of_the_two` 断言（fixture 数据）。
 
 ### PY-344 [P1] [共用] 照用的词切分和本来的第一个不一样时不提前，用 ' 切成一样才排第一
-- **前提**：B0。点 g u o x i a n，记下第一个候选，点 ⌫ 七下删掉拼音。
+- **前提**：B0，没学过词（脚本先重置）。已知偏差：选过一次「西安」以后，固定的「过细」在 `guo'xi'an` 里不排第一，和 docs/pinyin.md「整句」写的不一样，0.8.2 再看。点 g u o x i a n，记下第一个候选，点 ⌫ 七下删掉拼音。
 - **操作**：点 g u o，点 ⇧ 位置的 **分词**，点 x i，再点 **分词**，记下候选里的两字词（读 guo xi 的），删掉拼音。点 g u o x i，长按候选栏上第一个以外、也在刚才记下的那些里的第一个两字词（记作 X，读 guo xi，不是 guo xian 的前半），选 **固定首位**；点 ⌫ 五下；点 g u o x i a n 看第一个候选；点 ⌫ 七下；点 g u o，点 ⇧ 位置的 **分词**，点 x i，再点 **分词**，点 a n，看第一个候选。
 - **预期**：`guoxian` 的第一个和固定 X 之前一样（按 guo xian 读的整句；带 X 的整句按 guo xi an 切，和它不一样，跟别的一起排）；`guo'xi'an` 的第一个以 X 开头（切分和本来的第一个一样了，提前）。docs/pinyin.md「整句」的「切分得和解码器第一一样才提前」。
 - **iOS、鸿蒙**：手工照做；`kept.rs` 的 `a_sentence_with_the_word_split_otherwise_waits_until_typed_so` 断言（fixture 数据）。
