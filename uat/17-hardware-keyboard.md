@@ -1045,3 +1045,20 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   3. 设置 → 快捷键，**翻页键** 选「- = [ ]」，打 `shi` 按 `]`、`[`；没在打字时按 `[`。换成「- = , .」再试一遍。
 - **预期**：1 `;` 上屏第二个；拼音里 `'` 是隔音符，出「西安」；五笔 `'` 上屏第三个。2 `y;` 是 ying；`ui;` 上屏第一个加「；」。3 默认「- =」时 `[` `]` `,` `.` 都是标点；选了以后打字时翻页，没在打字时照样打标点。
 - **Rust**：youmo-desk 的 `tests::semicolon_and_quote_pick_the_second_and_third_where_they_are_no_code`、`tests::the_pair_of_keys_set_turns_the_page_and_none_does_until_then`；页面 `desktop/settings/test/pages.test.mjs`。
+
+### HK-W119 [P1] Windows：打字时加词，带上刚打的几个字
+- **前提**：B0-Windows；拼音，记事本开着，设置窗口关着。
+- **操作**：
+  1. 打两个词（不打标点），按 `Ctrl+Alt+Shift+A`；在框里改成想加的词，点 **添加**，回到记事本打它的拼音。
+  2. 打一个词，右键「中」点 **加词…**；取消后不打字再点一次。
+  3. 打一个词、按 `Backspace`、再打几个字母不选字，按 `Ctrl+Alt+Shift+A`。
+  4. 打一个词加「，」，按快捷键；在密码框里按快捷键。
+  5. 设置窗口开着、最小化时各按一次。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，两次一样。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应。5 都回到最前面。
+- **Rust**：youmo-desk 的 `tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+
+### HK-W120 [P1] Windows：分两段选出来的词，打过两次第三次直接出来
+- **前提**：B0-Windows；拼音，记事本；一个词库里没有的 2–4 字的词（比如一个人名）。
+- **操作**：打它的全部拼音，分两段选字上屏，打一个「，」；再来一遍；第三次打同样的拼音。
+- **预期**：第三次它排第一，空格上屏。
+- **Rust**：youmo-desk 的 `tests::a_word_picked_in_two_pieces_twice_comes_whole_the_third_time`。

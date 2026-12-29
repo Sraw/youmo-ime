@@ -1106,6 +1106,7 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
             ("繁體", false),
             ("中文标点", false),
             ("", false),
+            ("加词…", false),
             ("设置…", false)
         ]
     );
@@ -1118,7 +1119,7 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
     assert_eq!(on(&menu(&mut r)), "五笔 中文标点");
     r.shift(7);
     let english = menu(&mut r);
-    assert_eq!((english.len(), &*on(&english)), (4, "五笔"));
+    assert_eq!((english.len(), &*on(&english)), (5, "五笔"));
     assert!(pick(&mut r, "engine-pinyin").chinese);
     pick(&mut r, "fullwidth");
     pick(&mut r, "chttrans");
@@ -2096,6 +2097,7 @@ fn what_was_read_before_the_cursor_is_in_nothing_the_engine_keeps() {
     assert_eq!((learned(&once), learned(&again)), (3, 3));
 }
 
+const HARD: i32 = KeyStates::CTRL | KeyStates::ALT;
 const TAB: (i32, i32) = (KeySyms::TAB, 0);
 const SHIFT_TAB: (i32, i32) = (KeySyms::TAB, KeyStates::SHIFT);
 
@@ -2274,4 +2276,86 @@ fn a_phones_hardware_keyboard_has_none_of_a_desktops_keys_over_the_candidates() 
         r.tap(1, KeySyms::ESCAPE);
         r.tap(1, KeySyms::ESCAPE);
     }
+}
+
+#[test]
+fn a_word_is_added_from_the_characters_just_typed() {
+    let mut r = Room::new("add-word");
+    r.shown(1, told(1, false, false));
+    let asked_in = |r: &mut Room, context: u32| {
+        let all = HARD | KeyStates::SHIFT;
+        let s = r.press(context, 'A' as i32, all, false);
+        r.press(context, 'A' as i32, all, true);
+        assert!(s.taken);
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        (s.commit, r.desk.take_to_add())
+    };
+    let asked = |r: &mut Room| asked_in(r, 1);
+    let word_in = |r: &mut Room, context: u32, code: &str| {
+        let s = r.typed(context, code);
+        assert_eq!(s.preedit, "");
+        s.commit
+    };
+    let word = |r: &mut Room, code: &str| word_in(r, 1, code);
+    assert_eq!(asked(&mut r).1, "", "nothing typed yet");
+    let two = word(&mut r, "ni ") + &word(&mut r, "shi ");
+    assert_eq!(asked(&mut r).1, two);
+    assert_eq!(r.desk.take_to_add(), "", "given once");
+    // a character deleted in the program is none of it, and what is still typed goes in
+    r.tap(1, KeySyms::BACKSPACE);
+    r.typed(1, "hao");
+    let (went, all) = asked(&mut r);
+    assert!(!went.is_empty() && all == format!("{}{went}", two.chars().next().unwrap()), "{went} {all}");
+    // from the menu, which takes the program's field away
+    let last = word(&mut r, ", ni ");
+    let last = last.trim_start_matches('，').to_owned();
+    r.shown(1, Request::Focus { context: None, field: Kind::default() });
+    r.shown(1, Request::MenuPick { context: None, id: ADD_WORD.into() });
+    assert_eq!((r.desk.opens_settings(), r.desk.take_to_add()), (Some(ADD_WORD), last));
+    // another key of the program's, a long text, another field and one that is not to be learned from
+    r.shown(1, told(1, false, false));
+    word(&mut r, "ni ");
+    r.tap(1, 0xff51);
+    assert_eq!(asked(&mut r).1, "");
+    let long: String = (0..6).map(|_| word(&mut r, "nihao ")).collect();
+    assert_eq!(asked(&mut r).1, long.chars().skip(4).collect::<String>());
+    r.shown(1, told(2, false, false));
+    assert_eq!(asked_in(&mut r, 2).1, "");
+    r.shown(1, told(3, false, true));
+    word_in(&mut r, 3, "ni ");
+    assert_eq!(asked_in(&mut r, 3).1, "");
+}
+
+// `word` picked by its number on the page it is on, as the user finds it
+fn pick_by_number(r: &mut Room, word: &str) -> Shown {
+    for _ in 0..40 {
+        let page = r.shown(1, told(1, false, false));
+        if let Some(at) = page.candidates.iter().position(|c| c.text == word) {
+            return r.tap(1, '1' as i32 + at as i32);
+        }
+        assert!(page.has_next, "{word} is not offered");
+        r.tap(1, '=' as i32);
+    }
+    panic!("{word} is not offered");
+}
+
+#[test]
+fn a_word_picked_in_two_pieces_twice_comes_whole_the_third_time() {
+    let mut r = Room::new("two-pieces");
+    r.shown(1, told(1, false, false));
+    let pieces = ["shi", "ren"].map(|code| {
+        let c = r.typed(1, code).candidates[2].text.clone();
+        r.tap(1, KeySyms::ESCAPE);
+        c
+    });
+    let word = pieces.concat();
+    let typed = |r: &mut Room| r.typed(1, "shiren");
+    for time in 0..2 {
+        assert_ne!(typed(&mut r).candidates[0].text, word, "before it is typed twice: {time}");
+        assert_eq!(pick_by_number(&mut r, &pieces[0]).commit, "");
+        assert_eq!(pick_by_number(&mut r, &pieces[1]).commit, word);
+        r.tap(1, ',' as i32);
+    }
+    assert_eq!(typed(&mut r).candidates[0].text, word);
+    assert_eq!(r.tap(1, KeySyms::SPACE).commit, word);
 }

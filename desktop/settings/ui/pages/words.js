@@ -72,10 +72,16 @@ function item(app, list, r) {
     button(t(OFF[list] ?? 'delete'), () => app.does(() => remove(list, [r])), 'small', { 'aria-label': `${t(OFF[list] ?? 'delete')} ${r.text}` })));
 }
 
-async function add(list) {
+/** 加词… of the menu and its shortcut: the characters just typed to begin with. */
+export async function addTyped(app) {
+  await app.go('words');
+  await app.does(async () => add('added', (await ask('words.typed')).text));
+}
+
+async function add(list, typed = '') {
   const english = list === 'english';
   const block = list === 'blocked';
-  const word = h('input', { type: 'text', maxlength: 64 });
+  const word = h('input', { type: 'text', maxlength: 64, value: typed });
   const pinyin = h('input', { type: 'text', maxlength: 200, spellcheck: 'false' });
   const wrong = h('p', { class: 'err', role: 'alert' });
   const put = async () => {

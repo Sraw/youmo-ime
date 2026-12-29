@@ -16,7 +16,7 @@ pub mod settings;
 pub mod system;
 pub mod talk;
 
-use before::Stands;
+use before::{Just, Stands};
 use bindings::{Act, Bindings, Through};
 use blank::{Blank, Known};
 use card::Held;
@@ -121,6 +121,9 @@ pub struct Desk {
     order_asked: bool,
     // what the engine knows of the text before the cursor
     stands: Stands,
+    just: Just,
+    // of [Just], for the settings' page that adds a word to begin with
+    to_add: String,
     // the candidate the highlight was moved to, on the list of that number ([Typist::lists])
     moved: (u64, usize),
 }
@@ -155,6 +158,8 @@ impl Desk {
             unkept_told: false,
             order_asked: false,
             stands: Stands::default(),
+            just: Just::default(),
+            to_add: String::new(),
             moved: (0, 0),
         };
         desk.set(Settings::default())?;
@@ -372,6 +377,7 @@ impl Desk {
             Request::Seen { key, .. } => {
                 self.note(key);
                 self.stands.passed(key);
+                self.just.passed(key);
                 return None;
             }
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
@@ -439,11 +445,22 @@ impl Desk {
             Shown::default()
         });
         self.stands.put(&shown.commit, shown.cursor_back, self.mode());
+        if self.learns() && !shown.commit.is_empty() {
+            self.just.put(self.focus, &shown.commit);
+        }
         if let Request::Key { key, .. } = &e.request
             && (!shown.taken || key.sym == KeySyms::ESCAPE)
         {
             // what Esc puts away goes with what the engine went on from
             self.stands.passed(key);
+        }
+        if let Request::Key { key, .. } = &e.request
+            && !shown.taken
+        {
+            self.just.passed(key);
+        }
+        if self.opens_settings == Some(ADD_WORD) {
+            self.to_add = self.just.typed(self.focus);
         }
         if !self.holds(id) {
             return Some(self.elsewhere());
@@ -932,6 +949,7 @@ impl Desk {
             Act::Quick => Some(Own::Quick),
             Act::Next => Some(Own::Next),
             Act::Wide if self.mode() && self.rests() => Some(Own::Wide),
+            Act::AddWord if self.front => Some(Own::AddWord),
             _ => None,
         }
     }
@@ -940,6 +958,7 @@ impl Desk {
         match what {
             Own::Forget => self.forget(),
             Own::Quick => self.typist.quick_phrase(self.learns()).map(|r| shown(r, true)),
+            Own::AddWord => self.add_word().map(taken),
             Own::Next => {
                 let switched = self.switch(Action::Next)?;
                 let tip = name(self.typist.method());
@@ -952,6 +971,15 @@ impl Desk {
                 Ok(Shown { tip: tip.into(), ..shown(self.typist.toggle(wide.id)?, true) })
             }
         }
+    }
+
+    // what is typed goes in first: the settings take the field's place, and it would be lost
+    fn add_word(&mut self) -> Result<Shown, String> {
+        let now = self.typist.shown_now();
+        let typing = !now.preedit.is_empty() && !now.quick_phrase;
+        let done = if typing { shown(self.typist.commit_first(self.learns())?, false) } else { self.now() };
+        self.opens_settings = Some(ADD_WORD);
+        Ok(done)
     }
 
     fn press(&mut self, key: &Key) -> Result<Shown, String> {
@@ -1028,13 +1056,20 @@ impl Desk {
             out.push(MenuLine::default());
             out.extend(toggles);
         }
-        out.extend([MenuLine::default(), settings_line()]);
+        let add = MenuLine { id: ADD_WORD.into(), label: "加词…".into(), ..MenuLine::default() };
+        out.extend([MenuLine::default(), add, settings_line()]);
         out
     }
 
-    /// The page of the settings asked for since the last look: `home`, or `quick` for one of quick input's own.
+    /// The page of the settings asked for since the last look: `home`, `quick` for one of quick input's own, or
+    /// [ADD_WORD].
     pub fn opens_settings(&mut self) -> Option<&'static str> {
         self.opens_settings.take()
+    }
+
+    /// The characters just typed as [ADD_WORD]'s page was asked for: once.
+    pub(crate) fn take_to_add(&mut self) -> String {
+        std::mem::take(&mut self.to_add)
     }
 
     fn menu_pick(&mut self, id: &str) -> Result<Shown, String> {
@@ -1042,6 +1077,9 @@ impl Desk {
         self.stands = Stands::default();
         if id == SETTINGS {
             self.opens_settings = Some("home");
+        }
+        if id == ADD_WORD {
+            return self.add_word();
         }
         if self.methods.iter().any(|m| m == id) {
             let reply = if id == self.typist.method() { None } else { self.switch_to(id.to_owned())? };
@@ -1085,6 +1123,9 @@ const TOGGLES: [(&str, &str); 3] = [(FullWidth::ACTION, "全角"), ("chttrans", 
 /// The menu's line that opens the settings program.
 pub const SETTINGS: &str = "settings";
 
+/// The menu's line that adds a word, and the settings' page it opens.
+pub const ADD_WORD: &str = "add";
+
 fn settings_line() -> MenuLine {
     MenuLine { id: SETTINGS.into(), label: "设置…".into(), ..MenuLine::default() }
 }
@@ -1108,6 +1149,8 @@ enum Own {
     /// The user's next input method here, not the system's: Ctrl+Shift alone is Windows' own.
     Next,
     Wide,
+    /// The settings' page that adds a word, with the characters just typed.
+    AddWord,
 }
 
 // whether one of them goes no further: a press where `take` says so, its repeats and its release with it

@@ -10,6 +10,7 @@ export const ACTS = [
   ['chttrans', 'Ctrl+Shift+70', 'key_chttrans'],
   ['unicode', 'Ctrl+Shift+85', 'key_unicode'],
   ['unicode_name', 'Ctrl+Alt+Shift+85', 'key_unicode_name'],
+  ['add_word', 'Ctrl+Alt+Shift+65', 'key_add_word'],
 ];
 
 const MODS = ['Ctrl', 'Alt', 'Shift'];

@@ -7,7 +7,7 @@ import { home } from './pages/home.js';
 import { methods } from './pages/methods.js';
 import { look } from './pages/window.js';
 import { keys, leave } from './pages/keys.js';
-import { words } from './pages/words.js';
+import { addTyped, words } from './pages/words.js';
 import { leave as leaveBases } from './pages/bases.js';
 import { phrases } from './pages/phrases.js';
 import { common, leave as leaveCommon } from './pages/common.js';
@@ -131,8 +131,10 @@ async function poll() {
   }
 }
 
+// `add`: a word to add, over the page of the words
+const asked = (page) => (page === 'add' ? addTyped(app) : app.go(page));
 window.addEventListener('page', (e) => {
-  if (!document.querySelector('dialog')) app.go(e.detail);
+  if (!document.querySelector('dialog')) asked(e.detail);
 });
 // out of a page within the page, as its ‹ does: Alt+← as a browser's back, Esc where nothing else takes it
 window.addEventListener('keydown', (e) => {
@@ -152,5 +154,5 @@ setComputer(app.system.platform);
 setLanguage('', app.system.locale);
 if (app.system.page in PAGES) current = app.system.page;
 side();
-await show();
+await (app.system.page === 'add' ? asked('add') : show());
 setInterval(poll, POLL_MS);

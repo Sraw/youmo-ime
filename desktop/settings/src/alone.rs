@@ -20,7 +20,7 @@ use windows::core::{HSTRING, Result};
 use youmo_win_common::{label, who};
 
 /// Those that can be asked for from outside, the first where none is.
-pub const PAGES: [&str; 2] = ["home", "quick"];
+pub const PAGES: [&str; 3] = ["home", "quick", "add"];
 
 // for the first to have written who it is
 const TRIES: u32 = 50;
@@ -155,7 +155,7 @@ mod tests {
         assert!(first._held.is_some() && first.pages.len() == PAGES.len());
         let (to, asked) = channel();
         first.listen(move |page| to.send(page).unwrap());
-        for page in ["quick", "home"] {
+        for page in ["quick", "home", "add"] {
             assert!(begin(&data, page).is_none());
             assert_eq!(asked.recv_timeout(Duration::from_secs(5)), Ok(page));
         }

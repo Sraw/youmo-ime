@@ -348,6 +348,7 @@ impl Manager {
             "words" => self.words(at, ask),
             "words.counts" => self.word_counts(at),
             "words.remove" => self.words_remove(at, ask),
+            "words.typed" => Ok(json!({"text": at.desk.as_mut().map(|d| d.take_to_add()).unwrap_or_default()})),
             "words.put" => self.words_put(at, ask),
             "words.correct" => self.words_correct(at, ask),
             "words.clear" => self.words_clear(at, ask),

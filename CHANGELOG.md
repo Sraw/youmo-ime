@@ -13,12 +13,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
+- 电脑版打字时能直接加词：按 `Ctrl+Alt+Shift+A`（能改），或点「中」的菜单里的 **加词…**，打开时带上刚打的几个字。
 - 电脑版打中文时能用 `↑` `↓` `Tab` 移动候选的高亮，空格选它；`;` `'` 选第二、第三个候选（微软双拼的 `;`、拼音和双拼的 `'` 是编码，不变）；**快捷键** 页的 **翻页键** 可以加上 `[` `]` 或 `,` `.`，默认不加。
 - 电脑版能导入 **基础词库** 了：在设置的 **用户词库 → 基础词库** 里导入大词库（比如专业词库），能关闭、删除；恢复手机的备份后，手机上导入的也能用（[说明](docs/windows.md#设置)）。
 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
+- On the desktop version a word is added while typing: `Ctrl+Alt+Shift+A` (yours to change) or **加词…** in the menu of 「中」 opens with the characters just typed.
 - On the desktop version `↑`, `↓` and `Tab` move the highlight while Chinese is typed, and Space picks it; `;` and `'` pick the second and third candidates (not `;` in Microsoft Shuangpin nor `'` in Pinyin and Shuangpin, where they are typed); **Keys that turn the page** on the **Shortcuts** page adds `[` `]` or `,` `.`, neither by default.
 - The desktop version imports dictionaries into the **base dictionary**: under **User dictionary → Base dictionary** in its settings, each to be turned off or deleted; those of a phone's backup work once it is restored ([details](docs/windows.md#设置)).
 

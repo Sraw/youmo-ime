@@ -52,6 +52,43 @@ impl Stands {
     }
 }
 
+// a word's length and some: past it there is more to delete than to type
+const JUST_MOST: usize = 8;
+
+/// The characters just typed in a field, for a word to be made of; in memory alone.
+#[derive(Default)]
+pub(crate) struct Just {
+    field: Option<(u64, u32)>,
+    text: Vec<char>,
+}
+
+impl Just {
+    /// The engine put `text` in. A mark or a letter as typed begins anew.
+    pub(crate) fn put(&mut self, field: Option<(u64, u32)>, text: &str) {
+        if self.field != field {
+            *self = Just { field, text: Vec::new() };
+        }
+        for c in text.chars() {
+            if c.is_alphabetic() && !c.is_ascii() { self.text.push(c) } else { self.text.clear() }
+        }
+        self.text.drain(..self.text.len().saturating_sub(JUST_MOST));
+    }
+
+    /// The program got `key`.
+    pub(crate) fn passed(&mut self, key: &Key) {
+        match key.sym {
+            sym if key.up || crate::is_held(sym) => {}
+            KeySyms::BACKSPACE if key.states & !KeyStates::SHIFT == 0 => _ = self.text.pop(),
+            _ => self.text.clear(),
+        }
+    }
+
+    /// What was typed in `field`; with none held, in the one there was last.
+    pub(crate) fn typed(&self, field: Option<(u64, u32)>) -> String {
+        if field.is_none() || field == self.field { self.text.iter().collect() } else { String::new() }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

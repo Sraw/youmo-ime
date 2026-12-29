@@ -785,7 +785,9 @@ function itself 7–300 ns.
   program with no field held has the marks of that program, a terminal's or not, and not of the field held last. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
-  the system's here; Shift+Space with nothing typed turns full width; and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
+  the system's here; Shift+Space with nothing typed turns full width; Ctrl+Alt+Shift+A,
+  as 加词… in the menu, has the settings opened at `add`, over whose page the characters just typed are put (`before.rs`' `Just`: eight at most, in memory,
+  none where nothing is learned, given to the page once by `words.typed`); and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
   move the highlight, `;` `'` pick the second and third and `desk_page_keys`' pair turns the page, each only where the session does not
   read the key as code (`Engines::reads_next`). The highlight is the desk's own, over the engine's page: a mark or a code that puts in the
   first candidate puts in that one. Each of these, and the host's own Ctrl+.,
