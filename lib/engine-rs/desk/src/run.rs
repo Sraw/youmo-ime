@@ -4,7 +4,7 @@ use crate::blank::Blank;
 use crate::home::Home;
 use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
-use crate::settings::Settings;
+use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
 use crate::{Desk, Shortcuts};
 use serde_json::{Value as Json, json};
@@ -335,6 +335,19 @@ impl<'a> Work<'a> {
         Ok(())
     }
 
+    // 不用我的输入习惯 of the menu, written as the settings page writes it
+    fn keeps_habits(&mut self, note: &mut Note) {
+        let Some(on) = self.desk.as_mut().and_then(Desk::wants_habits) else { return };
+        let ask = json!({"do": "settings.set", "values": {HABITS: on}});
+        let mut here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: self.system.offset_ms() };
+        if let Answered::Now(said) = self.manager.hear(&mut here, &ask)
+            && let Some(error) = said.get("error")
+        {
+            note(format!("a setting was not kept: {error}"));
+        }
+        self.settings(note);
+    }
+
     // the settings program, where the user asked for it in a menu or quick input
     fn opens_settings(&mut self, note: &mut Note) {
         let page = match &mut self.desk {
@@ -479,6 +492,7 @@ fn served(
             }
         }
         work.opens_settings(&mut note);
+        work.keeps_habits(&mut note);
         if let Some(desk) = &mut work.desk {
             if let Err(e) = work.home.keep(desk.typist(), Instant::now()) {
                 note(format!("a setting was not kept: {e}"));

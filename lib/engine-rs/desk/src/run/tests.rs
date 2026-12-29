@@ -3,7 +3,7 @@ use crate::home::tests::{checker, pack};
 use crate::system::{Front, Setup};
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
-use youmo_wire::message::{Field, Key};
+use youmo_wire::message::{Field, Key, Shown};
 
 thread_local! {
     static NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -341,6 +341,57 @@ fn keys_are_answered_while_a_dictionary_is_compiled_and_its_words_come_once_noth
         std::thread::sleep(Duration::from_millis(100));
     }
     assert!(types().contains(&"好你".to_owned()));
+    drop(to);
+    assert_eq!(serving.join().unwrap(), Ok(()));
+}
+
+#[test]
+fn the_menus_line_puts_the_users_habits_aside_and_takes_them_up_again() {
+    let data = scratch("engine-habits");
+    let file = data.join("a.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        said(answer.recv().unwrap())
+    };
+    let read = ask(json!({"do": "pack.file", "path": file}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    let seq = std::cell::Cell::new(0);
+    let say = |request| {
+        seq.set(seq.get() + 1);
+        let (reply, answer) = channel();
+        let envelope = Envelope { seq: seq.get(), expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        answer.recv().unwrap().answer
+    };
+    say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+    say(Request::Focus { context: Some(1), field: Field::default() });
+    let checked = || {
+        let Answer::Menu(lines) = say(Request::Menu) else { panic!() };
+        lines.into_iter().find(|l| l.label == "不用我的输入习惯").unwrap().checked
+    };
+    // the engine's own answer, which the setting is told to
+    let used = || ask(json!({"do": "settings"}))["settings"]["learning.use_habits"]["is"].clone();
+    ask(json!({"do": "phrases.put", "new": {"key": "dz", "order": 1, "value": "长安街一号"}}));
+    let typed = || {
+        let mut last = Shown::default();
+        for c in ['d', 'z'] {
+            let key = Key { sym: c as i32, time_ms: 0, ..Key::default() };
+            let Answer::Shown(shown) = say(Request::Key { context: 1, key }) else { panic!() };
+            last = shown;
+        }
+        say(Request::Reset { context: 1 });
+        last.candidates.iter().any(|c| c.text == "长安街一号")
+    };
+    assert!(!checked() && typed());
+    for off in [true, false] {
+        say(Request::MenuPick { context: Some(1), id: "learning.use_habits".into() });
+        assert_eq!((checked(), typed(), used()), (off, !off, json!(!off)));
+    }
     drop(to);
     assert_eq!(serving.join().unwrap(), Ok(()));
 }

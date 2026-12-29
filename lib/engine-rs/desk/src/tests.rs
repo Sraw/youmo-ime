@@ -1106,6 +1106,7 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
             ("繁體", false),
             ("中文标点", false),
             ("", false),
+            ("不用我的输入习惯", false),
             ("加词…", false),
             ("设置…", false)
         ]
@@ -1119,7 +1120,7 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
     assert_eq!(on(&menu(&mut r)), "五笔 中文标点");
     r.shift(7);
     let english = menu(&mut r);
-    assert_eq!((english.len(), &*on(&english)), (5, "五笔"));
+    assert_eq!((english.len(), &*on(&english)), (6, "五笔"));
     assert!(pick(&mut r, "engine-pinyin").chinese);
     pick(&mut r, "fullwidth");
     pick(&mut r, "chttrans");

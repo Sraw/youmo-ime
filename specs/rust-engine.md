@@ -800,7 +800,8 @@ function itself 7–300 ns.
   service shows the list (`Key::unseen`), else the word goes in as typed and the digit after it. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
   candidates' place until a row ends it, Esc or any other key; what a row did can be taken back from the next card
   (`Undo`, the last act's), and the row that copies goes by `System::clipboard`, left out where that is None. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
-  one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks; a line of it counts
+  one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks,
+  不用我的输入习惯 (the settings page's `learning.use_habits`, which the loop writes), 加词… and 设置…; a line of it counts
   only from the program the user is in. `look.rs` gives the candidate window's colours from the theme the settings name,
   by the same cascade as the phone's bar (`scene`'s `BarLook`): the paper is the ground the bar stands on there, the
   highlighted candidate is filled as in Android's window for a hardware keyboard, and colours that cannot be read on it

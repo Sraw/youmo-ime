@@ -16,7 +16,8 @@ pub const METHODS: &str = "input_methods";
 /// that restore left a phone's default of 单词提示 out.
 pub const METHODS_AWAY: &str = "input_methods_away";
 pub(crate) const HINTS_OFF: &str = "hints_off";
-const HABITS: &str = "learning.use_habits";
+/// 用我的输入习惯.
+pub(crate) const HABITS: &str = "learning.use_habits";
 const AUTO_BACKUP: &str = "learning.auto_backup";
 const SWITCHING: &str = "hardware_switch_shortcuts";
 const ORIENTATION: &str = "candidates_window_orientation";

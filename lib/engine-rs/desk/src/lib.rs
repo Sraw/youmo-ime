@@ -20,7 +20,7 @@ use before::{Just, Stands};
 use bindings::{Act, Bindings, Through};
 use blank::{Blank, Known};
 use card::Held;
-use settings::Settings;
+use settings::{HABITS, Settings};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use youmo_board::hardware_keys::{HardwareKeys, Switching, TakenKey};
@@ -111,6 +111,8 @@ pub struct Desk {
     card: Option<Held>,
     // a page of the settings asked for
     opens_settings: Option<&'static str>,
+    // as the menu asked for it, for who has the settings' file
+    use_habits: Option<bool>,
     // the learning was not read in full as it opened, and the file set aside
     kept_aside: bool,
     // said over what is typed, and since when by its keys' clock
@@ -157,6 +159,7 @@ impl Desk {
             card: None,
             kept_aside: false,
             opens_settings: None,
+            use_habits: None,
             notice: None,
             unkept_told: false,
             order_asked: false,
@@ -1070,8 +1073,11 @@ impl Desk {
             out.push(MenuLine::default());
             out.extend(toggles);
         }
-        let add = MenuLine { id: ADD_WORD.into(), label: "加词…".into(), ..MenuLine::default() };
-        out.extend([MenuLine::default(), add, settings_line()]);
+        let plain = !self.settings.use_habits;
+        let line =
+            |id: &str, label: &str, checked| MenuLine { id: id.into(), label: label.into(), checked, one_of: false };
+        let habits = line(HABITS, "不用我的输入习惯", plain);
+        out.extend([MenuLine::default(), habits, line(ADD_WORD, "加词…", false), settings_line()]);
         out
     }
 
@@ -1079,6 +1085,11 @@ impl Desk {
     /// [ADD_WORD].
     pub fn opens_settings(&mut self) -> Option<&'static str> {
         self.opens_settings.take()
+    }
+
+    /// 用我的输入习惯 as the menu asked for it since the last look, for [settings::HABITS] to be written.
+    pub(crate) fn wants_habits(&mut self) -> Option<bool> {
+        self.use_habits.take()
     }
 
     /// The characters just typed as [ADD_WORD]'s page was asked for: once.
@@ -1091,6 +1102,9 @@ impl Desk {
         self.stands = Stands::default();
         if id == SETTINGS {
             self.opens_settings = Some("home");
+        }
+        if id == HABITS {
+            self.use_habits = Some(!self.settings.use_habits);
         }
         if id == ADD_WORD {
             return self.add_word();

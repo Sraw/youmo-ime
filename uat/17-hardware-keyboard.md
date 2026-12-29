@@ -1081,3 +1081,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   4. **快速输入** 页照 1–3 做一遍，用 `Ctrl+Shift+\` 打开看；导出的 `QuickPhrase.mb` 用手机导入。
 - **预期**：1 先说「导入 N 条短语」，确定后才加，列表里有，马上打得出。2 第二次是 0 条，没有重复的；照片那次说这不是文本文件，原来的都在。3 删掉的那条回来，关掉的仍是关的。4 先说导入几条、跳过几条重复，确定后加；手机能读电脑导出的，内容、注释、目录一样。取消选文件或确认时什么都不变。列表是空的时没有「导出」。
 - **Rust**：youmo-desk 的 `manage::tests::a_file_of_phrases_is_counted_added_and_written_as_it_was_read`、`manage::tests::a_file_of_quick_input_is_counted_added_and_written_as_fcitx_reads_it`。
+
+### HK-W123 [P1] Windows：「中」的菜单里点「不用我的输入习惯」
+- **前提**：B0-Windows；拼音；有一个自己的词（比如人名）打它的拼音排第一，和一条自定义短语。
+- **操作**：
+  1. 右键「中」点 **不用我的输入习惯**，在记事本打那个词和短语的编码；连着选几次一个靠后的候选。
+  2. 再右键「中」看这一项，打开设置看 **用户词库** 页；重新登录 Windows 后再看菜单。
+  3. 再点一次这一项，重新打。
+- **预期**：1 自己的词和短语都不出现，选过的候选不往前挪。2 这一项前面打了勾，设置里 **用我的输入习惯** 是关的；重新登录后还是。3 勾没了，自己的词和短语回来，借出去时选的没有学进去。
+- **Rust**：youmo-desk 的 `run::tests::the_menus_line_puts_the_users_habits_aside_and_takes_them_up_again`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
