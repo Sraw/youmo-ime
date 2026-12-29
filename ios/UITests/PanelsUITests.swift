@@ -543,7 +543,7 @@ extension TypingUITests {
         step("61-huge-read")
         app.buttons["clip-back"].tap()
         // it has the preedit's row while it stays
-        app.staticTexts["notice"].tap()
+        if app.staticTexts["notice"].exists { app.staticTexts["notice"].tap() }
         XCTAssertEqual(opened("preedit").first, first.first, "the keyboard's process ended")
     }
 

@@ -70,7 +70,14 @@ extension TypingUITests {
     }
 
     private func closeShare() {
-        app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label IN {'关闭', 'Close'}")).firstMatch.tap()
+        let share = app.otherElements["ActivityListView"].firstMatch
+        let close = app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label IN {'关闭', 'Close'}")).firstMatch
+        // a tap while it still slides in is lost
+        for _ in 0..<3 where share.exists {
+            close.tap()
+            _ = share.waitForNonExistence(timeout: 5)
+        }
+        XCTAssertFalse(share.exists, app.debugDescription)
     }
 
     /// The page as it is with no restore left to finish.
