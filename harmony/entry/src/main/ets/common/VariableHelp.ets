@@ -48,7 +48,7 @@ export struct VariablesNow {
     Column({ space: 2 }) {
       Repeat<string>(this.lines).each((r: RepeatItem<string>) => {
         Text(r.item).fontSize(13).fontColor(r.index === 0 ? GREY : RED).id(r.index === 0 ? this.name : `${this.name}-${r.index}`)
-      }).key((_: string, i: number) => `${i}`)
+      }).key((line: string, i: number) => `${i}:${line}`)
     }
     .alignItems(HorizontalAlign.Start)
   }

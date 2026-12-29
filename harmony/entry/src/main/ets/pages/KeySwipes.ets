@@ -115,6 +115,7 @@ struct KeySwipesPage {
   // each refresh's: a row's keys drawn anew, as its index alone would keep the old ones
   @Local made: number = 0;
   @Local form: string = 'full';
+  private finding: boolean = false;
   private askDone: boolean = false;
   @Local selecting: boolean = false;
   @Local selected: string[] = [];
@@ -204,7 +205,18 @@ struct KeySwipesPage {
     // as Android's aboveTheKeyboard: the forms shrink over the keyboard, their OK kept on the screen, not pushed up. Set
     // here, not as the page is made: the page it opened over sets its own back as it hides, which is after that
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+    this.open();
+  }
+
+  private open(): void {
     if (this.store === undefined || this.mode !== 'page') {
+      return;
+    }
+    // started by the keyboard on this page: the data directory is found a moment later
+    if (!this.store.dataReady && !this.finding) {
+      this.finding = true;
+      this.store.migrate().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'key swipes: %{public}s', e.message))
+        .finally(() => this.open());
       return;
     }
     keepLayoutGestures(this.store);
