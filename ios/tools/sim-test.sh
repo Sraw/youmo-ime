@@ -285,6 +285,9 @@ if [ "$TEST" = fresh ]; then
   rm -f "$APPDATA/Library/Preferences/$BUNDLE.plist"
   reboot_with off
   chmod -R a-w "$GROUP"
+  # the app still writes its settings there on a device: that the guide was left
+  prefs=$GROUP/Library/Preferences
+  chmod -R u+w "$prefs"
   run_tests -only-testing:YoumoUITests/FreshInstallUITests/testWithoutFullAccess || status=$?
   chmod -R u+w "$GROUP"
   if [ -e "$store" ]; then echo "learned without 完全访问: $store" | tee -a "$STEPS/over-limit"; fi
