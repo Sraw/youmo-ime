@@ -1,4 +1,4 @@
-//! Kotlin `Scripts`: a text cut in runs by script, each drawn in the font the theme gives that script.
+//! A text cut in runs by script, each drawn in the font the theme gives that script.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Script {
     Han,

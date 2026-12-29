@@ -10,10 +10,9 @@ use crate::learn::commit_rows::{self, Pick, Shown};
 use crate::learn::habits::Simplify;
 use crate::learn::record::kinds;
 use crate::learn::{Code, Commit, Habits, LastWord, LearnTo, Row, Word, Words};
-use crate::pinyin::{NineKeyLetters, PinyinSegmenter, Segmenter, SyllableGraph, syllables};
+use crate::pinyin::{Meant, NineKeyLetters, PinyinSegmenter, Segmenter, SyllableGraph, syllables};
 use crate::text::{Text, u16s};
 use crate::user::{Entry, UserModel};
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// [Env::segment]'s type.
@@ -52,8 +51,6 @@ pub struct CommitRecorder {
     pub cleared: bool,
     /// The text before the cursor as far as kept: the app's, then commits after it.
     pub text: Text,
-    /// `firstAtTake`: the first candidate shown when a syllable was first taken.
-    pub first_at_take: Option<Text>,
 }
 
 impl CommitRecorder {
@@ -86,7 +83,6 @@ impl CommitRecorder {
             last_recorded: None,
             cleared: false,
             text: Text::new(),
-            first_at_take: None,
         }
     }
 
@@ -151,7 +147,7 @@ impl CommitRecorder {
     }
 
     /// `code`: a glide's words as full pinyin; 连按 letters under their kind; else the keys pressed.
-    pub fn code(&self, from: usize, to: usize, words: &[Word], slips: &BTreeMap<usize, u16>) -> Code {
+    pub fn code(&self, from: usize, to: usize, words: &[Word], slips: &Meant) -> Code {
         if self.pressed.glided(from, to) {
             let keys = words.iter().flat_map(|w| w.reading.iter().copied()).filter(|&c| c != b' ' as u16).collect();
             return Code::new(u16s(kinds::FULL), keys);
@@ -165,25 +161,19 @@ impl CommitRecorder {
     /// `followText`: the app's text before the cursor, which the next commit follows.
     pub fn follow_text(&mut self, text: &[u16], cleared: bool, learning: bool) {
         self.cleared = cleared;
-        self.text = if learning { super::pinyin_session::recent_tail(text) } else { Text::new() };
-    }
-
-    /// What a word to come may be learned after: of a cleared field nothing, nor the end of its text as the start of a
-    /// word that a commit goes on with.
-    pub fn learnable_text(&self) -> Text {
-        if self.cleared { Text::new() } else { self.text.clone() }
+        self.text = if learning { super::pinyin_session::recent_tail(text).to_vec() } else { Text::new() };
     }
 
     /// `committed`: what the next commit follows.
     pub fn committed(&mut self, text: &[u16], learning: bool) {
+        self.cleared = false;
         self.text = if learning {
-            let mut all = self.learnable_text();
+            let mut all = self.text.clone();
             all.extend_from_slice(text);
-            super::pinyin_session::recent_tail(&all)
+            super::pinyin_session::recent_tail(&all).to_vec()
         } else {
             Text::new()
         };
-        self.cleared = false;
         let recorded = self.recorded.take();
         let again = self.typed_again.take();
         self.with_record(|j, r| j.committed(r, text, recorded.clone(), learning, again.as_ref()));
@@ -207,7 +197,7 @@ impl CommitRecorder {
 
     /// `textBefore`: simplified, as the record keeps text.
     pub fn text_before(&self) -> Text {
-        (self.simplify)(&self.learnable_text())
+        if self.cleared { Text::new() } else { (self.simplify)(&self.text) }
     }
 
     /// `commit`: the picks written as one commit, retyping what was deleted just before.
@@ -222,9 +212,9 @@ impl CommitRecorder {
         };
         let prev = self.prev(env);
         // a slipped key is learned as the key meant, so the code stays as it reads
-        let mut slips = BTreeMap::new();
+        let mut slips = Meant::new();
         for p in picks {
-            slips.extend(p.slips.iter().map(|(&k, &v)| (k, v)));
+            slips.extend(p.slips.clone());
         }
         let origin = |w: &Words| origin(env, w);
         let rows = commit_rows::build(&prev, picks, &|from, to, words| self.code(from, to, words, &slips), &origin);
@@ -252,13 +242,6 @@ impl CommitRecorder {
         }
         self.typed_again = again;
         self.recorded = self.habits.record(all, &takes);
-    }
-
-    /// `taking`: notes the first candidate shown before a syllable is taken.
-    pub fn taking(&mut self, nine_keys: &NineKeys, candidates: &[Cand], rest: usize, aside: &dyn Fn(&Cand) -> bool) {
-        if !nine_keys.any_taken() {
-            self.first_at_take = first_shown(candidates, rest, aside).map(|c| u16s(&c.text));
-        }
     }
 
     /// `pin`: pins [text] first, or unpins, under the code [at] computes.
@@ -318,11 +301,12 @@ impl CommitRecorder {
         self.with_record(|j, r| j.own(r, &word.text, record));
     }
 
-    /// `pick`: [c] picked from [candidates] as learning takes it; [stood]: one's words as they stood before a syllable
-    /// was changed alone, None with none so.
+    /// `pick`: [c] picked from [candidates], its words over the keys to [ends], as learning takes it; [stood]: one's words as they stood before a syllable
+    /// was changed alone or its reading taken, None with none so.
     pub fn pick(
         &self,
         c: &Cand,
+        ends: &[usize],
         from: usize,
         rest: usize,
         words: Option<Vec<Word>>,
@@ -331,19 +315,19 @@ impl CommitRecorder {
         text: &dyn Fn(i32) -> Text,
         stood: &dyn Fn(&Cand) -> Option<Vec<Text>>,
         taken: bool,
-        first_piece: bool,
         own: bool,
-        slips: BTreeMap<usize, u16>,
+        slips: Meant,
         in_parts: bool,
     ) -> Option<Pick> {
         if !self.learns() {
             return None;
         }
-        let ends = if words.is_some() { c.ends.iter().map(|e| from + e).collect() } else { vec![from + c.end] };
+        let end = *ends.last().expect("a word");
+        let ends = if words.is_some() { ends.iter().map(|e| from + e).collect() } else { vec![from + end] };
         let first = first_shown(candidates, rest, aside);
         let how = if taken {
             b'H'
-        } else if c.end < rest {
+        } else if end < rest {
             b'C'
         } else if first.is_some_and(|f| std::rc::Rc::ptr_eq(f, c)) {
             // the first of the words shown: a pinned phrase or emoji before it is none
@@ -352,18 +336,17 @@ impl CommitRecorder {
             b'B'
         } as u16;
         let over = first_shown(candidates, c.end, aside);
-        let reference: Text = if let Some(words) = over.and_then(stood) {
-            words.concat()
-        } else if taken && first_piece {
-            let t = self.first_at_take.clone().unwrap_or_default();
-            t[..t.len().min(c.text.encode_utf16().count())].to_vec()
-        } else {
-            over.map(|s| u16s(&s.text)).unwrap_or_default()
-        };
+        let stood_over = over.and_then(stood);
+        // the first of what a change left is not the decoder's own first
+        let own = own && stood_over.is_none();
+        let reference: Text =
+            stood_over.map_or_else(|| over.map(|s| u16s(&s.text)).unwrap_or_default(), |words| words.concat());
         let shown = first.filter(|s| in_parts || !s.words.contains(&NO_WORD)).map(|s| Shown {
             from,
-            texts: stood(s)
-                .unwrap_or_else(|| s.words.iter().map(|&w| if w == NO_WORD { Text::new() } else { text(w) }).collect()),
+            texts: match stood(s) {
+                Some(words) => words.into_iter().map(|t| Some(t).filter(|t| !t.is_empty())).collect(),
+                None => s.words.iter().map(|&w| Some(if w == NO_WORD { Text::new() } else { text(w) })).collect(),
+            },
             ends: s.ends.iter().map(|e| from + e).collect(),
         });
         Some(Pick {
@@ -381,7 +364,6 @@ impl CommitRecorder {
 
     pub fn clear(&mut self) {
         self.pressed.clear();
-        self.first_at_take = None;
     }
 }
 
@@ -409,18 +391,4 @@ pub fn first_shown<'c>(candidates: &'c [Cand], end: usize, aside: &dyn Fn(&Cand)
 /// `words`: syllables space-separated.
 pub fn words(entries: &[Entry]) -> Vec<Word> {
     entries.iter().map(|e| Word::new(e.text.clone(), e.spelled())).collect()
-}
-
-/// `withoutLast`: [text] without its last code point.
-pub fn without_last(text: &[u16]) -> Text {
-    let n = text.len();
-    if n == 0 {
-        return Text::new();
-    }
-    let drop = if n >= 2 && (0xDC00..0xE000).contains(&text[n - 1]) && (0xD800..0xDC00).contains(&text[n - 2]) {
-        2
-    } else {
-        1
-    };
-    text[..n - drop].to_vec()
 }

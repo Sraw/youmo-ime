@@ -9,13 +9,13 @@ import android.os.Looper
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_UNLIMITED
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.ui.main.settings.EditTextIntPreference
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.until
@@ -48,7 +48,7 @@ class ClipboardLimitUatTest {
 
     private val limit get() = AppPrefs.getInstance().clipboard.clipboardHistoryLimit
 
-    private fun settle() = runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+    private fun settle() = onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
 
     private fun copy(text: String) {
         // the limit goes by time: each copied at a time of its own
@@ -59,7 +59,10 @@ class ClipboardLimitUatTest {
         until("$text stored") { settle(); ClipboardManager.lastEntry?.text == text }
     }
 
-    private fun history() = runBlocking { settle(); (0 until 50).mapNotNull { ClipboardManager.get(it)?.text } }
+    private fun history(): List<String> {
+        settle()
+        return onClipboard { (0 until 50).mapNotNull { ClipboardManager.get(it)?.text } }
+    }
 
     private fun dialog() = ShadowDialog.getLatestDialog() as AlertDialog
 
@@ -72,9 +75,9 @@ class ClipboardLimitUatTest {
         prefs.set(limit, 10)
         val words = listOf("今天", "天气", "我们", "一起", "散步")
         for (w in words) copy(w)
-        val kept = runBlocking { (0 until 50).firstNotNullOf { ClipboardManager.get(it)?.takeIf { e -> e.text == "今天" } } }
+        val kept = onClipboard { (0 until 50).firstNotNullOf { ClipboardManager.get(it)?.takeIf { e -> e.text == "今天" } } }
         // a copy in 收藏: its recent one counts against the limit, the favourite not
-        runBlocking { ClipboardManager.favorite(kept.id) }
+        onClipboard { ClipboardManager.favorite(kept.id) }
         st.open(SettingsRoute.Clipboard)
         // another test's dialog may still be the latest: wait for this one
         val before = ShadowDialog.getLatestDialog()

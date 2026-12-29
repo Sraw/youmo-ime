@@ -1,4 +1,4 @@
-//! Kotlin ExpandTest: includes, `when=`, bindings, defaults.
+//! Includes, `when=`, bindings, defaults.
 mod common;
 use common::*;
 use std::collections::BTreeSet;
@@ -89,6 +89,29 @@ fn with_eq(e: &Env) -> BTreeSet<String> {
 // 060-render-p3 T5: the input method, the field and the board as the theme's scenes; the field's kinds
 // past an address's (a password, a number) leave the keys shown as they were
 #[test]
+fn the_nine_keys_1_says_what_it_does_in_a_tables_code() {
+    let nine = ok(reader::layout(&test_data("nine.xml")));
+    let shown = |ime: &str, table: Option<&str>, composing: bool, looking_up: bool| {
+        let table = table.map(Into::into);
+        let input = Input { ime: Some(ime.into()), table, composing, looking_up, ..Input::default() };
+        ok(rows(&nine, &with_input(input)))[0]
+            .items
+            .iter()
+            .find_map(|i| match i {
+                Item::Key(k) if k.key.id == "1" => k.label.clone(),
+                _ => None,
+            })
+            .unwrap()
+    };
+    let one = |ime: &str, table: Option<&str>, composing: bool| shown(ime, table, composing, false);
+    assert_eq!(one("pinyin", None, true), "分词");
+    assert_eq!(one("table", Some("wubi"), true), "万能");
+    assert_eq!(one("table", Some("ziranma"), true), "1", "its codes have no wildcard");
+    assert_eq!(shown("table", Some("wubi"), true, true), "分词", "its characters looked up by pinyin");
+    assert_eq!(one("table", Some("wubi"), false), one("pinyin", None, false));
+}
+
+#[test]
 fn what_is_typed_is_the_themes_scenes() {
     let env = portrait();
     let typed = Env {
@@ -104,6 +127,9 @@ fn what_is_typed_is_the_themes_scenes() {
     let base: BTreeSet<String> = env.scenes().into_iter().filter(|x| !x.starts_with("im=")).collect();
     let got: BTreeSet<String> = typed.scenes().into_iter().filter(|x| !base.contains(x)).collect();
     assert_eq!(set(&["im=table", "im=wubi", "field=password", "keyboard=nine"]), got);
+    // keys of several letters tell the table alone
+    let table = with_input(Input { ime: None, table: Some("wubi".into()), ..Input::default() });
+    assert_eq!(set(&["im=table", "im=wubi"]), with_eq(&table));
     assert_eq!(set(&["im=pinyin"]), with_eq(&env), "a text field and no board: the input method alone");
     assert_eq!(
         set(&["im=shuangpin", "field=url"]),
@@ -279,6 +305,7 @@ fn a_row_with_nothing_shown_is_a_problem() {
     assert!(problem(rows(&l, &portrait())).contains("nothing shown"));
 }
 
+// @Uat("KB-68")
 #[test]
 fn letter_case_setting_cases_the_letter_faces_only() {
     let env = portrait();
@@ -307,6 +334,33 @@ fn letter_case_setting_cases_the_letter_faces_only() {
     assert_eq!(",", t(b("case", Some(",")), &upper));
 }
 
+// @Uat("SP-121")
+#[test]
+fn a_key_of_several_letters_shows_what_double_pinyin_has_on_them() {
+    let l = layout(&format!(
+        r#"<keyboard xmlns="{NAMESPACE}" id="t" name="t" family="symbols" columns="10">
+  <row><key id="v" label="{{sp-keys:vq}}" letters="vq"/><key id="q" label="q" alt="{{sp-hint:q}}"/></row>
+</keyboard>"#
+    ));
+    let keys = |e: &Env| -> Vec<ExpandedKey> { ok(rows(&l, e))[0].items.iter().map(|i| key(i).clone()).collect() };
+    let of = |other: &[(&str, &str)]| {
+        let texts = Texts { other: m(other), letter_case: LetterCase::Upper, ..portrait().texts };
+        let k = keys(&Env { texts, ..portrait() });
+        (k[0].label.clone().unwrap(), k[0].a11y.clone(), k[1].alt.clone())
+    };
+    // the initials of both before their finals, one on both keys once
+    let xiaohe = of(&[("sp-hint:v", "zh ui üe"), ("sp-hint:q", "iu üe")]);
+    assert_eq!(xiaohe, ("VQ\nzh ui üe iu".into(), "V Q".into(), Some("iu üe".into())));
+    // another input method's: the letters alone
+    assert_eq!(of(&[]).0, "VQ");
+    assert!(reader::layout(&format!(
+        r#"<keyboard xmlns="{NAMESPACE}" id="t" name="t" family="symbols" columns="10"><row><key id="v" label="v" alt="{{sp-keys:vq}}"/></row></keyboard>"#
+    ))
+    .or_null()
+    .is_none());
+}
+
+// @Uat("KB-68")
 #[test]
 fn a_screen_reader_hears_the_letter_as_following_shift_shows_it() {
     let l = layout(&format!(

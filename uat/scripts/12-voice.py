@@ -262,7 +262,7 @@ def tap_mic(d):
     if not voice:
         raise Blocked("工具栏上没有「语音输入」（工具栏收起了？）")
     d.tap(voice.c, 0.8)
-    hint = d.screen().find(text="点这里或麦克风 结束", where="ime")
+    hint = d.screen().find(text="等字出齐，再点这里或麦克风结束", where="ime")
     check(hint, "点麦克风后没有盖层（没找到它的提示）")
     return hint
 
@@ -270,7 +270,7 @@ def tap_mic(d):
 def mask_gone(d, timeout=15):
     """the field once the mask is gone (what was heard recognized and typed)"""
     try:
-        d.wait(lambda s: not s.find(text="点这里或麦克风 结束", where="ime"), timeout, step=0.3, what="盖层收起")
+        d.wait(lambda s: not s.find(text="等字出齐，再点这里或麦克风结束", where="ime"), timeout, step=0.3, what="盖层收起")
     except Blocked:
         raise Fail(f"结束后 {timeout} s 盖层还在")
     time.sleep(0.5)
@@ -867,7 +867,7 @@ def vo28(d):
     # tapped, not held: the mask over the keys, its hint on it and no button
     d.tap(voice.c, 0.8)
     s = d.screen()
-    hint = s.find(text="点这里或麦克风 结束", where="ime")
+    hint = s.find(text="等字出齐，再点这里或麦克风结束", where="ime")
     check(hint, "点麦克风后没有盖层（没找到它的提示）")
     # the keyboard's Enter under it is named as the field's (the chat's: 发送); none on the mask itself
     enters = [n for n in s.ime() if n.desc in ("发送", "回车")]
@@ -1336,6 +1336,9 @@ for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-8
     case(_id, platforms="harmony", needs=HARMONY_VOICE)(lambda d: None)
 case("VO-121", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone")(lambda d: None)
+
+case("VO-170", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt")(lambda d: None)
 
 
 @case("VO-120", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙没有语音包时的麦克风",

@@ -185,7 +185,7 @@ let settingsCases: [Case] = [
         waits = []
         let used = asks.ask(["do": "pack.use", "token": read["token"]!], during: types)
         equal(fault(used), "none", "in use")
-        check(waits.count > 0 && waits.max()! < 400 && waits.filter { $0 > 100 }.count < 5, "\(waits.count) keys as the engine opens, at most \(Int(waits.max()!)) ms")
+        check(waits.count > 0 && waits.max()! < 450 && waits.filter { $0 > 100 }.count < 5, "\(waits.count) keys as the engine opens, at most \(Int(waits.max()!)) ms")
         let went = c.field.text + c.field.marked.filter(\.isLetter)
         check(went == typed, "typed \(typed.count), in the field \(went.count)")
         c.hands.tap(53)

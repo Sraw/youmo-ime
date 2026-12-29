@@ -34,7 +34,9 @@ import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting.Problem
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import org.fcitx.fcitx5.android.ui.main.addEditDeleteMenu
@@ -56,12 +58,11 @@ import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.wrapContent
 import splitties.views.setPaddingDp
 import timber.log.Timber
-import java.io.File
 import java.io.IOException
 import java.time.LocalDate
 
 /** 语音写法: 单位写成符号 above the user's own rules, which only this page writes. */
-class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule>, SearchAnchors {
+class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule>, SearchAnchors, HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
 
@@ -83,11 +84,21 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
 
     private var dirty = false
 
+    private val dialogs = PageDialogs(this)
+
+    override val typed get() = dialogs.typed
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        dialogs.save(outState)
+    }
+
     private lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var exportLauncher: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dialogs.restore(savedInstanceState)
         importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { it?.let(::importRules) }
         exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(::exportRules) }
     }
@@ -170,7 +181,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
             add(writtenLayout, lParams(matchParent))
             add(afterNumber, lParams(matchParent) { topMargin = ctx.dp(4) })
         }
-        AlertDialog.Builder(ctx)
+        val dialog = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setView(layout)
             .setPositiveButton(android.R.string.ok, null)
@@ -181,6 +192,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
                 }
             }
             .show()
+        dialogs.own(dialog, of = entry?.said)
             .onPositiveButtonClick onClick@{
                 val said = saidField.str.trim()
                 val written = writtenField.str.trim()
@@ -256,6 +268,10 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
             requireActivity().invalidateMenu()
             viewModel.toolbarButton.value = if (ui.entries.isNotEmpty()) ButtonMode.EDIT else ButtonMode.NONE
             SearchHighlight.ready(this@VoiceWritingFragment)
+            dialogs.askAgain { of ->
+                val entry = ui.entries.firstOrNull { it.said == of }
+                edit(getString(if (entry == null) R.string.add else R.string.edit), entry) { ui.addItem(item = it) }
+            }
         }
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
@@ -281,18 +297,25 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
     @VisibleForTesting
     internal fun deleteAll() {
         if (ui.entries.isEmpty() && unread.isEmpty()) return
-        AlertDialog.Builder(requireContext())
+        val lines = unread
+        val count = skipped
+        val dialog = AlertDialog.Builder(requireContext())
             .setMessage(
-                if (skipped > 0) getString(R.string.voice_writing_delete_all_unread, ui.entries.size, skipped)
+                if (count > 0) getString(R.string.voice_writing_delete_all_unread, ui.entries.size, count)
                 else getString(R.string.voice_writing_delete_all, ui.entries.size),
             )
             .setPositiveButton(R.string.delete_all) { _, _ ->
-                showUnread(emptyList(), 0)
-                dirty = true
-                ui.removeItems(0, ui.entries.size)
+                // the lines not read go and come back with the rules
+                var gone = false
+                ui.changeAll(emptyList(), resources.getString(R.string.removed_n_items, ui.entries.size + count)) {
+                    gone = !gone
+                    if (gone) showUnread(emptyList(), 0) else showUnread(lines, count)
+                    dirty = true
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(dialog)
     }
 
     @VisibleForTesting
@@ -320,18 +343,17 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
             reasons.take(REASONS_SHOWN).forEach { append('\n').append(it) }
             if (reasons.size > REASONS_SHOWN) append("\n…")
         }
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.import_file)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val now = VoiceWriting.importing(ui.entries.toList(), parsed.rules)
                 if (now.added + now.updated == 0) return@setPositiveButton
-                // shown whole: an add offered an undo that deleted the rules there before
-                ui.showAll(now.rules)
-                dirty = true
+                ui.changeAll(now.rules, getString(R.string.voice_writing_import_done, now.added, now.updated)) { dirty = true }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(dialog)
     }
 
     @VisibleForTesting
@@ -343,15 +365,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
             val rules = ui.entries.toList()
             val lines = unread
             ctx.showingFileErrors("voice writing export") {
-                withContext(Dispatchers.IO) {
-                    val temp = File(ctx.cacheDir, "voicewriting.export")
-                    try {
-                        VoiceWritingManager.write(rules, lines, temp)
-                        ctx.contentResolver.openOutputStreamOrThrow(uri).use { out -> temp.inputStream().use { it.copyTo(out) } }
-                    } finally {
-                        temp.delete()
-                    }
-                }
+                ctx.exportTo(uri) { VoiceWritingManager.export(rules, lines, it) }
             }
         }
     }
@@ -407,6 +421,11 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
         save()
         ui.exitMultiSelect()
         super.onStop()
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     override fun onDestroy() {

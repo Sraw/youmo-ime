@@ -30,7 +30,7 @@ class RustKeyPoliciesTest {
     private fun one() = random.nextBoolean()
 
     private fun custom(id: String) = CustomChoice(
-        id, "名 $id", FAMILIES.random(random), BASES.random(random), GROUPS.random(random), random.nextInt(5) > 0, one(),
+        id, "名 $id", FAMILIES.random(random), BASES.random(random), GROUPS.random(random), random.nextInt(5) > 0, TYPED.random(random),
         "${random.nextInt(3)}", listOf(emptyList(), listOf("full")).random(random),
     )
 
@@ -42,7 +42,8 @@ class RustKeyPoliciesTest {
         val look = all.random(random)
         val kinds = List(4) { if (one()) ImKeyboard.CUSTOM else ImKeyboard.entries.random(random) }
         val layouts = ImKeyboards.SLOTS.filter { random.nextInt(4) > 0 }.associateWith { IDS.random(random) }
-        val chosen = ImKeyboards.Chosen(kinds[0], kinds[1], kinds[2], kinds[3], layouts, all.filter { random.nextInt(5) > 0 }.associateBy { it.id })
+        val tables = ImKeyboards.SLOTS.drop(3).filter { one() }.associateWith { ImKeyboard.entries.random(random) }
+        val chosen = ImKeyboards.Chosen(kinds[0], kinds[1], kinds[2], kinds[3], tables, layouts = layouts, customs = all.filter { random.nextInt(5) > 0 }.associateBy { it.id })
         val password = one()
         t += listOf(
             RustImKeyboards.choices(im, scheme), RustImKeyboards.ownKeyboard(scheme), RustImKeyboards.usable(im, look, scheme), RustImKeyboards.customs(im, scheme, all),
@@ -126,9 +127,9 @@ class RustKeyPoliciesTest {
                 val (key, letters, on) = Triple("23".random(random), listOf("abc", "", "def").random(random), one())
                 t += rust.peek(key, letters, time)
                 if (random.nextInt(9) == 0) rust.reset() else t += rust.press(key, letters, time)
-                t += rust.typed to rust.marks
+                t += rust.typed to rust.marks.associateBy { "a" }
                 rust.typed = "$it"
-                rust.marks = mapOf("a" to "$it")
+                rust.marks = listOf("$it")
                 when (random.nextInt(6)) {
                     0 -> shift.reset()
                     1 -> t += shift.typed()
@@ -157,6 +158,7 @@ class RustKeyPoliciesTest {
         val IMS = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH, InputMethodCatalog.STROKE, "") + InputMethodCatalog.TABLES.keys.take(2)
         val IDS = listOf("a", "b", "c")
         val FAMILIES = listOf("letters", "nine", "grouped", "grouped", "number")
+        val TYPED = listOf("", "abdefghijklmnopqrstuvwxyz;*", "abcdefghijklmnopqrstuvwxy", "abcdefghijklmnopqrstuvwxyz", "abcdefghijklmnopqrstuvwxyz;*")
         val BASES = listOf(null, "k18", "k14", "nine", "qwerty")
         val GROUPS = listOf(
             emptyList(), listOf("qw", "er"),

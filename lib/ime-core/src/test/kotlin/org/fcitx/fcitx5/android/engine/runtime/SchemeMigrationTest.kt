@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.host.EngineOptions
@@ -13,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 双拼 down to 小鹤, 微软 and 自然码, 小鹤 the default.
+ * 双拼's scheme: 小鹤 the default, a user's own kept.
  *
  * contract: the configs as 0.4.0 stores them (its schemes' names), which mutation cannot see.
  */
@@ -42,7 +43,7 @@ class SchemeMigrationTest {
     fun anUpgradeWithNoneIsPinnedToZiranma() {
         for (text in listOf("", "# ShuangpinProfile=Ziranma\nPageSize=5\n", "PageSize=5\n")) {
             val options = read(text, upgrade = true)
-            assertEquals(text, SchemeMigration.Outcome(EngineSettings.ZIRANMA), options.schemeMigrated)
+            assertEquals(text, EngineSettings.ZIRANMA, options.schemeMigrated)
             assertEquals(text, EngineSettings.ZIRANMA, options.toSettings(ModelLevel.HIGH).shuangpin)
             // written explicitly (not the default now), so a later read, settled, says 自然码 too
             assertTrue(text, options.text().lines().contains("ShuangpinProfile=Ziranma"))
@@ -66,29 +67,24 @@ class SchemeMigrationTest {
     }
 
     @Test
-    fun eachDroppedSchemeIsXiaoheAndSaidWhich() {
-        val dropped = listOf("Ziguang", "ABC", "Zhongwenzhixing", "PinyinJiajia", "GB Standard")
-        assertEquals(dropped.toSet(), SchemeMigration.RETIRED)
-        for (name in dropped) {
+    @Uat("SP-115")
+    fun aUsersSchemeIsKeptZeroFoursAmongThem() {
+        for (name in listOf("Ziguang", "ABC", "Zhongwenzhixing", "PinyinJiajia", "GB Standard", "Sogou", "own-3f9a1c07")) {
             val quoted = if (' ' in name) "\"$name\"" else name
             for (upgrade in listOf(false, true)) {
                 val options = read("ShuangpinProfile=$quoted\nPageSize=5\n", upgrade)
-                assertEquals(name, SchemeMigration.Outcome(EngineSettings.XIAOHE, retired = name), options.schemeMigrated)
-                assertEquals(name, EngineSettings.XIAOHE, options.toSettings(ModelLevel.HIGH).shuangpin)
-                assertEquals(name, 5, options.toSettings(ModelLevel.HIGH).pageSize)
-                // written so (the default: left out), read again: nothing more to do
-                val again = read(options.text())
-                assertNull(name, again.schemeMigrated)
-                assertEquals(name, EngineSettings.XIAOHE, again.toSettings(ModelLevel.HIGH).shuangpin)
+                assertNull(name, options.schemeMigrated)
+                assertEquals(name, name, options.toSettings(ModelLevel.HIGH).shuangpin)
+                assertEquals(name, name, read(options.text()).toSettings(ModelLevel.HIGH).shuangpin)
             }
         }
     }
 
     @Test
     fun anUpgradeWithAnEmptyOrUnknownSchemeIsPinnedToZiranmaAsWithNone() {
-        assertRows(listOf("" to "empty", "Foo" to "no scheme, current or retired"), { "${it.first}: ${it.second}" }) { (stored, _) ->
+        assertRows(listOf("" to "empty", "Foo" to "no scheme", "own-../../x" to "no id", "own-3F9A1C07" to "no id"), { "${it.first}: ${it.second}" }) { (stored, _) ->
             val options = read("ShuangpinProfile=$stored\n", upgrade = true)
-            assertEquals(SchemeMigration.Outcome(EngineSettings.ZIRANMA), options.schemeMigrated)
+            assertEquals(EngineSettings.ZIRANMA, options.schemeMigrated)
             assertEquals(EngineSettings.ZIRANMA, options.toSettings(ModelLevel.HIGH).shuangpin)
             val settled = read("ShuangpinProfile=$stored\n")
             assertNull(settled.schemeMigrated)

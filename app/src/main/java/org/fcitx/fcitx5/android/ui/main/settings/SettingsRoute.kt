@@ -18,22 +18,25 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.ui.main.AboutFragment
-import org.fcitx.fcitx5.android.ui.main.IntroListFragment
 import org.fcitx.fcitx5.android.ui.main.DeveloperFragment
+import org.fcitx.fcitx5.android.ui.main.IntroListFragment
 import org.fcitx.fcitx5.android.ui.main.LicensesFragment
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.BackupFragment
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceBoardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodConfigFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.SharedInputFragment
+import org.fcitx.fcitx5.android.ui.main.settings.im.ShuangpinSchemesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.SettingsSearchFragment
+import org.fcitx.fcitx5.android.ui.main.settings.theme.BoardStylesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 
 @Parcelize
@@ -54,6 +57,12 @@ sealed class SettingsRoute : Parcelable {
 
     @Serializable
     data object Theme : SettingsRoute()
+
+    /** 外观 with [uri], a theme or a keyboard layout opened from another app, asked about on arrival. */
+    @Serializable
+    data class OpenedLook(val uri: String, val layout: Boolean) : SettingsRoute() {
+        constructor(uri: Uri, layout: Boolean) : this(uri.toString(), layout)
+    }
 
     /** 按键, one of the three pages of AppPrefs.Keyboard. */
     @Serializable
@@ -141,6 +150,16 @@ sealed class SettingsRoute : Parcelable {
     @Serializable
     data class ScrollList(val id: String) : SettingsRoute()
 
+    /** 按键字符和快捷键 at one key's editor, by its one name; [layout]: the user's layout it was held on. */
+    @Serializable
+    data class KeyList(val name: String, val layout: String? = null) : SettingsRoute()
+
+    /** [uri]: a scheme opened from another app, looked at on arrival. */
+    @Serializable
+    data class ShuangpinSchemes(val uri: String? = null) : SettingsRoute() {
+        constructor(uri: Uri) : this(uri.toString())
+    }
+
     // not NineKeyLetters, the letters' class that NineKeyLettersFragment edits
     @Serializable
     data object T9Letters : SettingsRoute()
@@ -159,10 +178,16 @@ sealed class SettingsRoute : Parcelable {
     data object SwipeMarkPlaces : SettingsRoute()
 
     @Serializable
+    data object BoardStyles : SettingsRoute()
+
+    @Serializable
     data object Gestures : SettingsRoute()
 
     @Serializable
     data object VoiceWriting : SettingsRoute()
+
+    @Serializable
+    data object VoiceBoard : SettingsRoute()
 
     @Serializable
     data object Search : SettingsRoute()
@@ -185,9 +210,8 @@ sealed class SettingsRoute : Parcelable {
             fragment<InputMethodConfigFragment, InputMethodConfig>()
             fragment<SharedInputFragment, SharedInput>()
 
-            fragment<ThemeFragment, Theme> {
-                label = ctx.getString(R.string.theme_and_size)
-            }
+            fragment<ThemeFragment, Theme> { label = ctx.getString(R.string.theme_and_size) }
+            fragment<ThemeFragment, OpenedLook> { label = ctx.getString(R.string.theme_and_size) }
             // titled as the home page's rows that open them (MainFragment.HOME)
             fragment<KeysSettingsFragment, Keys> {
                 label = ctx.getString(R.string.virtual_keyboard)
@@ -233,21 +257,21 @@ sealed class SettingsRoute : Parcelable {
             fragment<PopupOverridesFragment, ScrollList> {
                 label = ctx.getString(R.string.long_press_characters)
             }
+            fragment<PopupOverridesFragment, KeyList> { label = ctx.getString(R.string.long_press_characters) }
+            fragment<ShuangpinSchemesFragment, ShuangpinSchemes> { label = ctx.getString(R.string.shuangpin_schemes) }
             fragment<NineKeyLettersFragment, T9Letters> {
                 label = ctx.getString(R.string.t9_letters)
             }
             fragment<ToolbarButtonsFragment, ToolbarButtons> {
                 label = ctx.getString(R.string.toolbar_buttons)
             }
-            fragment<SwipeMarkPlacesFragment, SwipeMarkPlaces> {
-                label = ctx.getString(R.string.swipe_mark_places)
-            }
+            fragment<SwipeMarkPlacesFragment, SwipeMarkPlaces> { label = ctx.getString(R.string.swipe_mark_places) }
+            fragment<BoardStylesFragment, BoardStyles> { label = ctx.getString(R.string.board_styles) }
             fragment<GestureSettingsFragment, Gestures> {
                 label = ctx.getString(R.string.gestures)
             }
-            fragment<VoiceWritingFragment, VoiceWriting> {
-                label = ctx.getString(R.string.voice_writing)
-            }
+            fragment<VoiceWritingFragment, VoiceWriting> { label = ctx.getString(R.string.voice_writing) }
+            fragment<VoiceBoardFragment, VoiceBoard> { label = ctx.getString(R.string.voice_board) }
             fragment<AddressSettingsFragment, Addresses> {
                 label = ctx.getString(R.string.address_suggestions)
             }

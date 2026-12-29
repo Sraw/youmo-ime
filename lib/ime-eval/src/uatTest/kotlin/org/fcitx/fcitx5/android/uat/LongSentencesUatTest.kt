@@ -12,10 +12,14 @@ import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md's cases of a sentence added by hand: offered whole from its first syllables. */
 class LongSentencesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
+
     private fun replay(settings: EngineSettings = UatEngines.BASELINE) = EngineReplay(settings(settings)).apply {
         assertTrue(engines.addWord(SENTENCE, "cang mang de tian ya shi wo de ai"))
     }

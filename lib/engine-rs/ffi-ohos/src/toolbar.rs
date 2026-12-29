@@ -51,6 +51,7 @@ const BUTTONS: &[Button] = &[
     Button::Keyboard,
     Button::OneHanded,
     Button::Floating,
+    Button::VoiceBoard,
     Button::Habits,
     Button::ClearRecent,
     Button::TradSimp,

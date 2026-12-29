@@ -6,11 +6,11 @@ package org.fcitx.fcitx5.android.input.bar
 
 import android.content.Context
 import android.view.View
-import android.widget.PopupMenu
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.IconMenu
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.status.PanelActions
 import org.fcitx.fcitx5.android.utils.AppUtil
@@ -29,20 +29,14 @@ class ToolbarButtonMenu(
      * [changed]: the bar arranged anew, by the undo too.
      */
     fun show(button: ToolbarButton?, anchor: View, actions: PanelActions, changed: () -> Unit = {}) {
-        val popup = PopupMenu(context, anchor)
+        val rows = mutableListOf<Pair<IconMenu.Row, () -> Unit>>()
         button?.let { RustBarRules.toolbarMenu(toolbarButtons.getValue(), it, room(), here()) }?.let { menu ->
             for ((place, fits) in menu.places) if (place != menu.here) {
-                popup.menu.add(ToolbarPlaces.choice(context, menu, place, fits)).setEnabled(fits).setOnMenuItemClickListener {
-                    choose(button, place, changed)
-                    true
-                }
+                rows += IconMenu.Row(ToolbarPlaces.choice(context, menu, place, fits), enabled = fits) to { choose(button, place, changed) }
             }
         }
-        popup.menu.add(R.string.toolbar_settings).setOnMenuItemClickListener {
-            AppUtil.launchMainToToolbar(context)
-            true
-        }
-        actions.show(popup)
+        rows += IconMenu.Row(context.getString(R.string.toolbar_settings)) to { AppUtil.launchMainToToolbar(context) }
+        actions.show(IconMenu(anchor, rows.map { it.first }) { rows[it].second() })
     }
 
     // saved and laid out at once, said with its undo, which leaves a bar changed since alone

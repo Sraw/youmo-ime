@@ -73,6 +73,11 @@ impl<'a> DataFile<'a> {
         ours.then(|| rd32(head, 20))
     }
 
+    /// What tells the file in [buf], opened already, from any other: its header, every section's checksum in it.
+    pub(super) fn identity(buf: &[u8]) -> u32 {
+        crc32(&buf[..Self::HEADER_BYTES + rd32(buf, 16) as usize * Self::ENTRY_BYTES])
+    }
+
     pub fn has(&self, id: i32) -> bool {
         self.sections.contains_key(&id)
     }

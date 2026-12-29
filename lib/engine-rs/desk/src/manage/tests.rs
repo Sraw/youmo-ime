@@ -4,6 +4,7 @@ use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack};
 use crate::system::Computer;
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
+use std::time::Instant;
 use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::scratch;
@@ -364,7 +365,7 @@ fn a_phrase_is_put_changed_and_taken_away_and_typed_at_once() {
     assert!(!typist(&mut e).contains(&"长安街一号".to_owned()), "turned off");
     assert_eq!(e.ok(json!({"do": "phrases.put", "old": two}))["rows"], json!([]));
     assert_eq!(e.error(json!({"do": "phrases.put", "old": two})), "gone");
-    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": ""});
+    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": "", "variables": false});
     assert_eq!(e.ok(json!({"do": "quick.put", "new": quick}))["rows"], json!([quick]));
     assert_eq!(e.ok(json!({"do": "quick.put", "old": quick}))["rows"], json!([]));
     e.close();
@@ -383,7 +384,7 @@ fn what_does_not_read_is_refused_and_takes_nothing_away() {
         assert_eq!(e.error(json!({"do": "phrases.put", "old": new})), "asked");
     }
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([mine]));
-    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": ""});
+    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": "", "variables": false});
     e.ok(json!({"do": "quick.put", "new": quick}));
     assert_eq!(e.error(json!({"do": "quick.put", "old": quick, "new": {"key": "dh", "content": 7}})), "asked");
     assert_eq!(e.ok(json!({"do": "quick"}))["rows"], json!([quick]));
@@ -479,6 +480,7 @@ fn a_phones_luan17_shows_as_what_is_typed_with_and_stays_in_the_file() {
     fs::write(root.join("settings.json"), r#"{"ShuangpinProfile": "Luan17"}"#).unwrap();
     let mut e = Engine::open(&root);
     assert_eq!(e.is("ShuangpinProfile"), json!("Xiaohe"));
+    assert_eq!(e.error(json!({"do": "settings.set", "values": {"ShuangpinProfile": "Luan17"}})), "settings.value");
     assert_eq!(e.is("Prediction"), json!(false), "a desk's own default");
     e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
     let file = fs::read_to_string(root.join("settings.json")).unwrap();
@@ -1002,6 +1004,7 @@ fn restores_and_undoes_until_it_is_killed() {
         let preview = e.ok(json!({"do": "backup.file", "path": root.join("phone.zip")}));
         println!("round {round}");
         e.ok(json!({"do": "backup.restore", "token": preview["token"]}));
+        println!("restored {round}");
         e.ok(json!({"do": "backup.undo"}));
     }
 }
@@ -1018,6 +1021,8 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
     make_a_word_in(&mut e, &mut typist);
     e.close();
     let (mut seen, mut undone) = ([0; 2], false);
+    // what a restore and its undo take on this machine, as busy as it is
+    let mut round = Duration::ZERO;
     for kill in 0..24 {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "manage::tests::restores_and_undoes_until_it_is_killed", "--nocapture"])
@@ -1026,9 +1031,19 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
             .spawn()
             .unwrap();
         let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
-        assert!(lines.by_ref().map_while(Result::ok).any(|l| l.contains("round 0")), "{:?}", child.wait());
-        std::thread::sleep(Duration::from_micros(kill * 9_300));
+        let mut says = |what| lines.by_ref().map_while(Result::ok).any(|l| l.contains(what));
+        let mut told = says("round 0");
+        let begun = Instant::now();
+        match kill {
+            0 => {
+                told &= says("round 1");
+                round = begun.elapsed();
+            }
+            23 => told &= says("restored 0"),
+            _ => std::thread::sleep(round * kill / 24),
+        }
         child.kill().unwrap();
+        assert!(told, "{kill}: {:?}", child.wait());
         child.wait().unwrap();
         let mut e = Engine::new(&root);
         let state = e.ok(json!({"do": "state"}));

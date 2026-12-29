@@ -7,6 +7,7 @@ use crate::lattice::{CharReadings, char_readings_of};
 use crate::pinyin::syllables;
 use crate::text::{is_ideographic, is_letter};
 use std::cell::OnceCell;
+use std::rc::Rc;
 
 /// What 候选词注音 shows per candidate character: nothing, toned pinyin, or zhuyin (`ReadingStyle`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,7 +123,7 @@ fn letter_unit(c: char) -> bool {
 }
 
 /// Each code point's reading of a candidate in a style, empty where not Han or unread (`CandidateReadings.kt`).
-/// A character whose tone is unknown (䏝 chun) is toneless in pinyin and empty in zhuyin, where toneless would
+/// A character whose tone is unknown (囖 lo) is toneless in pinyin and empty in zhuyin, where toneless would
 /// read as tone 1. A candidate whose session knows its words goes by them; others by text, longest model words
 /// first, each read the likeliest way.
 pub struct CandidateReadings<'d> {
@@ -131,7 +132,7 @@ pub struct CandidateReadings<'d> {
     table: &'d dyn ReadingTable,
     // traditional to simplified per character, the dictionary's (說 as 说)
     simplify: Box<dyn Fn(&str) -> String + 'd>,
-    char_readings: OnceCell<CharReadings>,
+    char_readings: Rc<OnceCell<Rc<CharReadings>>>,
 }
 
 impl<'d> CandidateReadings<'d> {
@@ -141,11 +142,17 @@ impl<'d> CandidateReadings<'d> {
         table: &'d dyn ReadingTable,
         simplify: Box<dyn Fn(&str) -> String + 'd>,
     ) -> Self {
-        CandidateReadings { data, index, table, simplify, char_readings: OnceCell::new() }
+        CandidateReadings { data, index, table, simplify, char_readings: Rc::default() }
+    }
+
+    /// The characters' readings kept in [held], which others of the same data read by too, not in a copy of its own.
+    pub fn with_char_readings(mut self, held: Rc<OnceCell<Rc<CharReadings>>>) -> Self {
+        self.char_readings = held;
+        self
     }
 
     fn char_readings(&self) -> &CharReadings {
-        self.char_readings.get_or_init(|| char_readings_of(&self.data.dictionary, &self.data.vocabulary))
+        self.char_readings.get_or_init(|| Rc::new(char_readings_of(&self.data.dictionary, &self.data.vocabulary)))
     }
 
     fn unread() -> i32 {
@@ -254,6 +261,12 @@ impl<'d> CandidateReadings<'d> {
             (Some(one), None) => one as i32,
             _ => code_point,
         }
+    }
+
+    /// The tones of [code_point]'s common readings, a bit each ([`ToneMark`]'s number); 0 where it has none.
+    pub fn tones_of(&self, code_point: i32) -> u8 {
+        let readings = self.data.char_readings.of(self.read_from(code_point), false);
+        readings.iter().fold(0, |bits, r| bits | 1 << r.tone)
     }
 
     /// `ordered`: [code_point]'s readings, first the one it has in the longest dictionary word ending with
@@ -457,7 +470,7 @@ impl<'d> CandidateReadings<'d> {
                 let n = if is_high(units[at]) && at + 1 < units.len() { 2 } else { 1 };
                 let c = String::from_utf16_lossy(&units[at..at + n]);
                 let cp = c.chars().next().map_or(0, |c| c as i32);
-                // a dictionary-only character: its first reading with a known tone (䏝 zhuān, not toneless chun),
+                // a dictionary-only character: its first reading with a known tone (囖 luó, not toneless lo),
                 // else the first; with none, a syllable no character has, so it stays unmarked
                 let all = self.char_readings().get(&(cp as u32));
                 let toned = all.and_then(|all| {

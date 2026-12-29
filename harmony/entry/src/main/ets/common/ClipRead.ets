@@ -3,7 +3,7 @@
 // was down is taken in when it comes up; with 记录剪贴板历史 off or no grant nothing is read.
 
 /** What the pasteboard holds: its text (undefined for none), when it was copied (wall-clock ms) and the pasteboard's own
- *  mark of that copy, where told. */
+ *  mark of that copy, where told; none of them where it could not be read. */
 export interface Copied {
   text?: string;
   at?: number;
@@ -48,6 +48,12 @@ export interface ClipMarks {
 
 /** The app's note of [ClipReadHost.onAt], in the data group's directory: the keyboard's own sandbox is not the app's. */
 export const CLIP_ON_AT = 'clip-on-at';
+
+/** 最近's limit: the clips over it go once it is kept, as with the old one still there they would be lost for nothing. */
+export async function limitClips(keep: () => Promise<void>, trim: () => void): Promise<void> {
+  await keep();
+  trim();
+}
 
 export class ClipRead {
   private readonly host: ClipReadHost;
@@ -95,6 +101,17 @@ export class ClipRead {
     this.seen = copies;
     const copied = await host.read();
     const text = copied.text;
+    if (text === undefined && copied.stamp === undefined) {
+      // read again at the next look, unless another copy was looked at meanwhile
+      if (this.seen === copies) {
+        this.seen = undefined;
+        if (justOn) {
+          marks.off = true;
+          host.note(marks);
+        }
+      }
+      return;
+    }
     // found as it comes on and of no known time, it may be from while it was off: not taken in, by the next process
     // neither (a read that gives text always gives a stamp)
     if (justOn && copied.at === undefined) {

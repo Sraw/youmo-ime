@@ -121,16 +121,18 @@ final class ScenePainter {
 
     /// A text of a scene measured in the theme's fonts.
     func measured(_ t: Lacking) -> SceneSize {
-        let line = Self.line(t.text, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing,
-                                     face: files?.font(t.font, size: t.size))
+        let whole = Self.whole(t.size), k = t.size / whole
+        let line = Self.line(t.text, weight: t.weight, size: whole, letterSpacing: t.letterSpacing,
+                                     face: files?.font(t.font, size: whole))
         var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
-        let advance = CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
+        let advance = CTLineGetTypographicBounds(line, &ascent, &descent, &leading) * k
         var ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         if ink.isNull || ink.isInfinite { ink = .zero }
+        ink = ink.applying(CGAffineTransform(scaleX: k, y: k))
         // Core Text's y is up from the baseline; the scene's is down
         return SceneSize(
             text: t.text, font: t.font, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing, advance: advance,
-            inkLeft: ink.minX, inkTop: -ink.maxY, inkRight: ink.maxX, inkBottom: -ink.minY, top: -ascent, bottom: descent)
+            inkLeft: ink.minX, inkTop: -ink.maxY, inkRight: ink.maxX, inkBottom: -ink.minY, top: -ascent * k, bottom: descent * k)
     }
 
     // MARK: images
@@ -323,8 +325,10 @@ final class ScenePainter {
 
     /// [op]'s glyphs as one path (y up from the baseline, as Core Text's), through [transform].
     private func glyphs(_ op: TextOp, _ transform: CGAffineTransform) -> CGPath {
-        let line = Self.line(op.text, weight: op.weight, size: op.size, letterSpacing: op.letterSpacing,
-                             face: files?.font(op.font, size: op.size))
+        let whole = Self.whole(op.size), k = op.size / whole
+        let placed = CGAffineTransform(scaleX: k, y: k).concatenating(transform)
+        let line = Self.line(op.text, weight: op.weight, size: whole, letterSpacing: op.letterSpacing,
+                             face: files?.font(op.font, size: whole))
         let out = CGMutablePath()
         for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
             let n = CTRunGetGlyphCount(run)
@@ -338,7 +342,7 @@ final class ScenePainter {
             CTRunGetPositions(run, CFRange(location: 0, length: n), &positions)
             for i in 0..<n {
                 guard let g = CTFontCreatePathForGlyph(font, glyphs[i], nil) else { continue }
-                out.addPath(g, transform: CGAffineTransform(translationX: positions[i].x, y: positions[i].y).concatenating(transform))
+                out.addPath(g, transform: CGAffineTransform(translationX: positions[i].x, y: positions[i].y).concatenating(placed))
             }
         }
         return out
@@ -376,6 +380,10 @@ final class ScenePainter {
         m = m.concatenating(CGAffineTransform(translationX: left, y: top)).concatenating(t)
         return path.copy(using: &m)
     }
+
+    /// The pixel size a text of [size] is set at, then scaled to it: the system keeps a font for each size asked (over
+    /// 20 KB), and a label fitted to its key has a size of its own, so 300 keys came to 250 MB.
+    private static func whole(_ size: Double) -> Double { max(1, size.rounded()) }
 }
 
 /// SVG path data (the icons' `d`) added to a CGPath: M L H V C S Q T A Z, absolute and relative.

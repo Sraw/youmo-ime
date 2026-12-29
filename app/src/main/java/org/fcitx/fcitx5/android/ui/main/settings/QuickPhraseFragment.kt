@@ -17,10 +17,12 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.activity.result.ActivityResultLauncher
@@ -60,6 +62,7 @@ import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseMine
 import org.fcitx.fcitx5.android.host.QuickPhraseStore
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import org.fcitx.fcitx5.android.ui.main.addOverflowMenu
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
@@ -84,7 +87,7 @@ import splitties.views.dsl.core.wrapContent
 import timber.log.Timber
 
 /** Each change is saved at once and the keyboard rereads. */
-class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
+class QuickPhraseFragment : ProgressFragment(), SearchAnchors, HoldsTyped {
 
     private val args by lazyRoute<SettingsRoute.QuickPhrase>()
 
@@ -313,6 +316,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         val key: EditText,
         val content: EditText,
         val note: EditText,
+        private val variables: CheckBox,
         private val folderButton: TextView,
         folder: String,
     ) {
@@ -326,7 +330,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             this.folder = folder
         }
 
-        val typed get() = QuickPhraseEntry(key.str, content.str, note.str, folder)
+        val typed get() = QuickPhraseEntry(key.str, content.str, note.str, folder, variables.isChecked)
 
         var saving = false
 
@@ -381,6 +385,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         }
         val (noteLayout, noteField) = ctx.materialTextInput { hint = getString(R.string.quick_phrase_note) }
         noteField.isSingleLine = true
+        val help = TextVariableHelp(ctx, contentField)
         val folderButton = MaterialButton(ctx, null, MaterialR.attr.materialButtonOutlinedStyle).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
@@ -388,24 +393,27 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             keyField.setText(it.key)
             contentField.setText(it.content)
             noteField.setText(it.note)
+            help.tick.isChecked = it.variables
         }
         val layout = ctx.verticalLayout {
             setPadding(dp(20), dp(10), dp(20), 0)
             add(keyLayout, lParams(matchParent))
             add(contentLayout, lParams(matchParent))
+            add(help.tick, lParams())
+            add(help.view, lParams(matchParent))
             add(noteLayout, lParams(matchParent))
             add(folderButton, lParams(matchParent))
         }
         val dialog = AlertDialog.Builder(ctx)
             .setTitle(if (entry == null) R.string.quick_phrase_new else R.string.quick_phrase_change)
-            .setView(layout)
+            .setView(ScrollView(ctx).apply { addView(layout) })
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
             .apply { if (entry != null) setNeutralButton(R.string.delete) { _, _ -> delete(entry) } }
             .show()
         val ed = Editor(
             // a new one from a folder deleted meanwhile, nothing typed, is not asked to be given up
-            dialog, entry, (filled ?: QuickPhraseEntry("", "")).let { f -> if (f.folder in folders) f else f.copy(folder = "") }, keyField, contentField, noteField, folderButton,
+            dialog, entry, (filled ?: QuickPhraseEntry("", "")).let { f -> if (f.folder in folders) f else f.copy(folder = "") }, keyField, contentField, noteField, help.tick, folderButton,
             (typed ?: filled)?.folder?.takeIf { it in folders }.orEmpty(),
         )
         folderButton.setOnClickListener { pickFolder(ed) }
@@ -447,7 +455,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             ed.note.requestFocus()
             return false
         }
-        val new = QuickPhraseEntry(key, content, note, ed.folder)
+        val new = ed.typed.copy(note = note)
         // the list's at once; the file's (the keyboard may have added it meanwhile) as it is saved
         if (all.any { it.unfiled != ed.entry?.unfiled && it.sameAs(new) }) {
             ed.content.error = getString(R.string.quick_phrase_duplicate)
@@ -484,16 +492,16 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             .show()
     }
 
+    override val typed get() = editor?.let { it.typed != it.filled } ?: editorWas?.let { it.entry(TYPED) != it.entry(FILLED) } ?: false
+
     /** Taken here if the editor has changes, which are not dropped unasked; false: the page is opened anew as usual. */
     fun takeRequest(request: SettingsRoute.QuickPhrase): Boolean {
+        if (!typed) return false
         val ed = editor ?: run {
             // restored while the page still reads its files: asked once it is shown again
-            val was = editorWas ?: return false
-            if (was.entry(TYPED) == was.entry(FILLED)) return false
             pending = request
             return true
         }
-        if (ed.typed == ed.filled) return false
         if (request.edit) {
             confirmDiscard(ed.dialog) {
                 val entry = request.entry
@@ -728,6 +736,9 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             if (e.note.isNotEmpty()) {
                 out.append("  ").append(e.note, ForegroundColorSpan(ctx.styledColor(MaterialR.attr.colorOnSurfaceVariant)), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
+            if (e.variables) {
+                out.append("  ").append(getString(R.string.text_mark_variables), ForegroundColorSpan(ctx.styledColor(androidx.appcompat.R.attr.colorPrimary)), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             return out
         }
 
@@ -871,6 +882,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         private const val TYPED = "typed"
         private const val SAVING = "saving"
         private const val SHELF = "shelf"
+        private const val VARIABLES = "variables"
 
         private const val KEPT = QuickPhraseBook.MAX_CONTENT + 1
 
@@ -883,7 +895,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         internal var load: () -> QuickPhraseMine = { QuickPhraseManager.loadAll() }
 
         private fun Bundle.putEntry(name: String, entry: QuickPhraseEntry?) {
-            if (entry != null) putStringArray(name, arrayOf(entry.key, entry.content, entry.note, entry.folder))
+            if (entry != null) putStringArray(name, arrayOf(entry.key, entry.content, entry.note, entry.folder, if (entry.variables) VARIABLES else ""))
         }
 
         // two strings: state saved before notes and folders existed
@@ -891,6 +903,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             when (it.size) {
                 2 -> QuickPhraseEntry(it[0], it[1])
                 4 -> QuickPhraseEntry(it[0], it[1], it[2], it[3])
+                5 -> QuickPhraseEntry(it[0], it[1], it[2], it[3], variables = it[4] == VARIABLES)
                 else -> null
             }
         }

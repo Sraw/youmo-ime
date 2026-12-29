@@ -4,10 +4,7 @@
 //! 键盘高度, 两侧边距 and 底部边距 (ime-core's `KeyboardSizes`, `KeyboardHeightLevels`, `KeyboardHeightCap`, `ImeRoom` and
 //! `LevelPick`): at 跟随主题 the theme's where it gives one, else the setting's numbers; [keys_height] comes after.
 
-use youmo_scene::engine::env::Env;
-use youmo_scene::engine::expand;
-use youmo_scene::kt::{OMap, first_min_by, round_int};
-use youmo_scene::layout::model::{Fragment, Layout};
+use youmo_scene::kt::{first_min_by, round_int};
 use youmo_scene::theme::model::KeyboardSizes as ThemeSizes;
 use youmo_scene::theme::values::Twin;
 
@@ -58,6 +55,16 @@ pub const MAX_FROM_EDGE_DP: i32 = 100;
 
 /// 无, 少, 多 of 底部边距, upright and turned: over the system's bar.
 pub const BOTTOM_STEPS: [[i32; 2]; 3] = [[0, 0], [8, 4], [20, 12]];
+
+/// A way up's slider of 自己调 where the keys stay over the system's row: where it starts, the keys' distance from the
+/// screen's edge now; and what is stored while it is not moved, the number and what it keeps over the row (none: counted
+/// from the edge already).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OwnEdge {
+    pub from: i32,
+    pub kept: i32,
+    pub over: Option<i32>,
+}
 
 /// 底部边距 as the settings list shows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -156,6 +163,13 @@ impl KeyboardSizes {
     pub fn from_edge_dp(&self, landscape: bool, bar: f64) -> i32 {
         let padding = self.bottom_padding_dp(landscape);
         round_int(if self.flush(landscape) { padding } else { bar + padding }).clamp(0, MAX_FROM_EDGE_DP)
+    }
+
+    /// [OwnEdge] over the system's `row`, dp.
+    pub fn own_edge(&self, landscape: bool, row: f64) -> OwnEdge {
+        let from = round_int(row + self.over_row_dp(landscape, row)).clamp(0, MAX_FROM_EDGE_DP);
+        let kept = if self.flush(landscape) { round_int(self.bottom_padding_dp(landscape)) } else { from };
+        OwnEdge { from, kept, over: self.kept_over_dp(landscape) }
     }
 
     /// By the height followed, the theme's percentages rounded as a setting's; one answer for both orientations.
@@ -257,12 +271,6 @@ pub fn row_units(heights: &[f64]) -> f64 {
     heights().reduce(f64::max).map_or(DEFAULT_ROWS, |tallest| heights().sum::<f64>() / tallest)
 }
 
-/// As the keyboard and settings expand it (注音's five); four where it does not expand.
-pub fn layout_row_units(layout: &Layout, fragments: &OMap<String, Fragment>, env: &Env) -> f64 {
-    let rows = expand::rows(layout, fragments, env, None).or_null();
-    rows.map_or(DEFAULT_ROWS, |rows| row_units(&rows.iter().map(|r| r.height).collect::<Vec<_>>()))
-}
-
 /// Room the docked keyboard and app share: the IME window less the nav bar room the input view keeps. One sum for the first
 /// frame, the settings preview and tests. `display_height` the whole display (below API 35 the screen height already left a
 /// bar out); `status_bar` 0 where it is not shown; the input method's bar `ime_nav` (48 dp with gestures, not apps' 24 dp)
@@ -340,6 +348,16 @@ mod tests {
         assert_eq!(35.0, bottom(80, 60, true).over_row_dp(false, 45.0));
         assert_eq!(0.0, bottom(20, 0, true).over_row_dp(false, 45.0));
         assert_eq!(20.0, bottom(20, 12, false).over_row_dp(false, 45.0));
+    }
+
+    // @Uat("ST-402")
+    #[test]
+    fn over_a_row_not_to_be_had_a_slider_not_moved_keeps_what_is_stored() {
+        let edge = |s: KeyboardSizes, row| s.own_edge(false, row);
+        assert_eq!(OwnEdge { from: 95, kept: 95, over: Some(20) }, edge(bottom(20, 12, false), 75.0));
+        assert_eq!(OwnEdge { from: 80, kept: 80, over: None }, edge(bottom(80, 60, true), 75.0));
+        // under the row the keys cannot go: shown over it, the number kept
+        assert_eq!(OwnEdge { from: 75, kept: 20, over: None }, edge(bottom(20, 0, true), 75.0));
     }
 
     // @Uat("ST-402")

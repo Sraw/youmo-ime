@@ -1,15 +1,18 @@
-//! Kotlin ThemeSoundsIconsTest, KeyStyleOverTest.
+//! Theme sounds icons, key style over.
 mod common;
 use common::*;
 use std::rc::Rc;
+use youmo_scene::engine::bar_look;
 use youmo_scene::engine::env::{Env, KeyStyleOver, Level, gap_compact};
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
 use youmo_scene::engine::scene_builder::SceneBuilder;
+use youmo_scene::json::env_json;
 use youmo_scene::parsed::Parsed;
 use youmo_scene::scene::{KeyNode, KeyState, Op, Scene};
 use youmo_scene::shape::Shape;
 use youmo_scene::theme::Theme;
 use youmo_scene::theme::cascade::Cascades;
+use youmo_scene::theme::colors::Argb;
 use youmo_scene::theme::reader::theme_plain;
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::values::Value;
@@ -257,6 +260,98 @@ fn without_borders_nothing_sinks_or_has_depth() {
     assert_eq!(Some(&Value::Number(0.0)), youmo_scene::kt::oget(&o, "depth"));
 }
 
+const WHITE: Argb = Argb(-1);
+const INK: Argb = Argb(0xff37474fu32 as i32);
+
+// what the label or icon of key [id] is drawn in without borders, at rest and pressed, on the keyboard's [fill]
+fn bare_ink(fill: &str, extra: &str, id: &str, env: &str) -> [Argb; 2] {
+    let t = ks_theme(&format!("<style select=\"@flat keyboard\" fill=\"{fill}\"/>{extra}"), &base());
+    let env = Env { pictures: ok(env_json::read(env)).pictures, ..portrait() };
+    let s = ks_scene(&t, Some(&over(None, None, None, true)), &env);
+    let of = |pressed: bool| {
+        let ops = key(&s, id).faces.iter().find(|(s, _)| s.contains(&KeyState::Pressed) == pressed).unwrap().1;
+        ops.iter()
+            .find_map(|o| match o {
+                Op::Text(t) if t.part.as_deref() == Some("label") => Some(t.color),
+                Op::Icon { tint, .. } => Some(*tint),
+                _ => None,
+            })
+            .unwrap()
+    };
+    [of(false), of(true)]
+}
+
+const DRAWS: &str = r#"{"width": 1, "height": 1, "density": 1}"#;
+const DRAWS_NONE: &str = r#"{"width": 1, "height": 1, "density": 1, "pictures": false}"#;
+
+#[test]
+fn without_borders_a_gradients_every_stop_is_the_ground() {
+    let white = r##"<style select="key" color="#ffffff"/>"##;
+    let on = |fill: &str| bare_ink(fill, white, "a", DRAWS)[0];
+    assert_eq!(WHITE, on("linear(90deg, #101010 0%, #303040 100%)"));
+    assert_eq!(INK, on("linear(90deg, #ffffff 0%, #eceff1 100%)"));
+    // read on one stop: left
+    assert_eq!(WHITE, on("linear(90deg, #ffffff 0%, #101010 100%)"));
+    // the key text's colour reads on one of the two, black on both
+    let grey = r##"<style select="key" color="#888888"/>"##;
+    let black = Argb(0xff000000u32 as i32);
+    assert_eq!(black, bare_ink("linear(90deg, #707070 0%, #909090 100%)", grey, "a", DRAWS)[0]);
+    // nothing is known of an image's colours
+    assert_eq!(WHITE, on("image(k.png, 1 1 1 1)"));
+}
+
+#[test]
+fn without_borders_a_pressed_keys_text_is_judged_on_its_overlay() {
+    let white = |overlay: &str| {
+        let extra =
+            format!(r##"<style select="key" color="#ffffff"/><style select="key:pressed" overlay="{overlay}"/>"##);
+        bare_ink("#eceff1", &extra, "a", DRAWS)
+    };
+    assert_eq!([INK, WHITE], white("#ff263238"));
+    // a tint: as it rests
+    assert_eq!([INK, INK], white("#1f000000"));
+    // written for the ground, lost on the overlay
+    let dark = r##"<style select="key:pressed" overlay="#ff37474f"/>"##;
+    assert_eq!([INK, WHITE], bare_ink("#eceff1", dark, "a", DRAWS));
+    // on a gradient it reads on at one end, as at rest
+    let thin = r##"<style select="key" color="#ffffff"/><style select="key:pressed" overlay="#1fffffff"/>"##;
+    assert_eq!([WHITE, WHITE], bare_ink("linear(90deg, #ffffff 0%, #b0b0b0 100%)", thin, "a", DRAWS));
+    // a face pressed lays none
+    let faced = format!(r##"<style select="key" color="#ffffff" press="face"/>{dark}"##);
+    assert_eq!([INK, INK], bare_ink("#eceff1", &faced, "a", DRAWS));
+}
+
+#[test]
+fn without_borders_the_ground_is_known_where_no_picture_is_drawn() {
+    let white = r##"<style select="key" color="#ffffff"/>"##;
+    assert_eq!(WHITE, bare_ink("picture", white, "a", DRAWS)[0]);
+    assert_eq!(INK, bare_ink("picture", white, "a", DRAWS_NONE)[0]);
+    // what the theme lays over its picture is laid on the background there too
+    assert_eq!(WHITE, bare_ink("picture(0dp, 100%, #f0101010)", white, "a", DRAWS_NONE)[0]);
+}
+
+#[test]
+fn without_borders_an_outline_excuses_the_words_not_the_icons() {
+    let outlined = r##"<style select="key" color="#ffffff" icon-color="#ffffff" stroke="1dp #000000"/><style select="key.function" color="#ffffff" icon-color="#ffffff"/>"##;
+    assert_eq!(WHITE, bare_ink("#eceff1", outlined, "a", DRAWS)[0]);
+    assert_eq!(INK, bare_ink("#eceff1", outlined, "backspace", DRAWS)[0]);
+}
+
+#[test]
+fn without_borders_a_faint_text_is_made_no_stronger_than_it_must() {
+    let faint = r##"<style select="key" color="#30ffffff" icon-color="#30ffffff"/><style select="key.function" color="#30ffffff" icon-color="#30ffffff"/>"##;
+    let ground = Argb(0xffeceff1u32 as i32);
+    let reads = |c: Argb| bar_look::contrast(bar_look::over(c, ground), ground) >= 2.0;
+    let now = bare_ink("#eceff1", faint, "a", DRAWS)[0];
+    let of = |alpha: i32| Argb::of(alpha, INK.red(), INK.green(), INK.blue());
+    assert_eq!(of(now.alpha()), now);
+    assert!(reads(now) && !reads(of(now.alpha() - 1)) && now.alpha() < 160, "{now:?}");
+    assert_eq!(now, bare_ink("#eceff1", faint, "backspace", DRAWS)[0]);
+    // a file's own colours would come out stronger by its alpha alone
+    let own = format!("{faint}<icon name=\"backspace\" src=\"b.svg\"/>");
+    assert_eq!(of(0x30), bare_ink("#eceff1", &own, "backspace", DRAWS)[0]);
+}
+
 // one theme's cascade kept across its scenes (the app's, by the theme): a scene of another key style or form
 // never takes a look worked out for one before
 #[test]
@@ -284,7 +379,7 @@ fn a_shared_cascade_keeps_each_key_styles_and_forms_own_looks() {
     assert_eq!(key(&ks_scene(&t, None, &portrait()), "a").faces, key(&built(None, &portrait()), "a").faces);
 }
 
-// ------------------------------------------------------------------ Kotlin SkinFixtures: a Baidu and a Sogou skin
+// ------------------------------------------------------------------ a Baidu and a Sogou skin
 
 mod skin_fixtures {
     use std::path::Path;
@@ -396,7 +491,7 @@ mod skin_fixtures {
         out
     }
 
-    /// Kotlin `SkinFixtures.baidu()`: one version at the top, Android's way.
+    /// One version at the top, Android's way.
     pub fn baidu() -> Entries {
         let mut f = Entries::new();
         f.put("Info.txt".into(), text("[Info]\nName=Sea Breeze\nAuthor=Ann\nVersion=1\n"));
@@ -455,7 +550,7 @@ mod skin_fixtures {
         f
     }
 
-    /// Kotlin `SkinFixtures.sogou()`: a day period and a night one.
+    /// A day period and a night one.
     pub fn sogou() -> Entries {
         let mut f = Entries::new();
         f.put("phoneTheme.ini".into(), text("[General]\nskin_name=Warm Orange\nskin_author=Bo\nskin_version=1\n"));
@@ -511,7 +606,7 @@ mod skin_fixtures {
         youmo_scene::skin::sogou::SogouSkin::new(&f).unwrap().look(Variant::Light).unwrap()
     }
 
-    /// Kotlin `SkinFixtures.read(SkinFixtures.convert(files))`: converted, its theme.xml read with no problem or warning.
+    /// Converted, its theme.xml read with no problem or warning.
     pub fn converted(files: &Entries) -> Rc<Theme> {
         let c = converter::convert(files, &Platform(app_layouts()), "file").unwrap_or_else(|e| panic!("{e:?}"));
         match theme(&c.theme_xml, &SystemColors::default(), Some("0.6.3"), MAX_STYLES) {
@@ -660,4 +755,10 @@ fn a_themes_sounds_are_held_to_a_number_and_a_size_decoded() {
     assert_eq!(None, over(&vec![info(1, 44100, 1000); 64]));
     assert_eq!(Some(Over::Files), over(&vec![info(1, 8000, 10); 65]));
     assert_eq!(Some(Over::Decoded), over(&vec![info(2, 48000, 1000); 46]));
+}
+
+// @Uat("ST-95")
+#[test]
+fn the_compact_gap_is_forty_percent_to_the_nearest_dp() {
+    assert_eq!([0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 24].map(gap_compact), [0, 1, 1, 1, 2, 2, 2, 3, 4, 4, 10]);
 }

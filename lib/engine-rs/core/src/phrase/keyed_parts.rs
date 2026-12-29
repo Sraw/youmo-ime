@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{Chaizi, distinct, java_compare};
-use crate::data::{PinyinData, PinyinDictionary, java_max};
+use super::{Chaizi, distinct};
+use crate::data::{PinyinData, PinyinDictionary};
 use crate::pinyin::split;
 use crate::pinyin::{NineKeyLetters, SEPARATOR, ShuangpinScheme, syllables};
+use crate::util::{java_compare, java_max};
 use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::ops::Range;

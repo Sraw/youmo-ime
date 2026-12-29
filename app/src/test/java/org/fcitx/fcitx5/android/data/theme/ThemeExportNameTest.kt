@@ -4,9 +4,9 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class ThemeExportNameTest {
+    private val longest = SceneConsts.number("theme/reader.rs", "MAX_NAME").toInt()
 
     @Test
     fun aThreeZeroNameIsMadeAPacksName() {
@@ -34,9 +35,9 @@ class ThemeExportNameTest {
             "nothing left of dots: the default" to row("...", "theme"),
             "nothing left of a version's ending: the default" to row("#dark", "theme"),
             "a `/`: a pack's folder can have none" to row("a/b", "a_b"),
-            "too long: cut to a pack's length" to row("x".repeat(ThemeReader.MAX_NAME + 10), "x".repeat(ThemeReader.MAX_NAME)),
+            "too long: cut to a pack's length" to row("x".repeat(longest + 10), "x".repeat(longest)),
             "`.`-led and cut to end in a version's name: that ending gone too" to
-                row("." + "x".repeat(ThemeReader.MAX_NAME - 5) + "#dark" + "yyyy", "x".repeat(ThemeReader.MAX_NAME - 5)),
+                row("." + "x".repeat(longest - 5) + "#dark" + "yyyy", "x".repeat(longest - 5)),
         )
     }
 }

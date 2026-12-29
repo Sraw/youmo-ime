@@ -12,9 +12,13 @@ import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.input.SceneShownKey
+import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
+import org.fcitx.fcitx5.android.input.keyboard.canvas.LayoutSource
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.scene.KeyNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,63 +27,68 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** 双拼's 18 keys: a tap sends the group's code, never a letter, and no place across the key (pinyin's does). */
+/** 双拼's 18 keys: a tap sends the group's code, never a letter. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class GroupedKeyboard18Test {
 
     private val context = RuntimeEnvironment.getApplication()
 
-    // pinyin's 18 keys send where across the key the tap fell (Keyboard.pinyin18Tap), 双拼's the code alone
+    private fun board(kind: ImKeyboards.Layout, id: String, edit: (String) -> String = { it }): Pair<RustLetterBoard, (String) -> KeyNode> {
+        val before = SceneLayouts.source
+        SceneLayouts.source = { ctx ->
+            val own = BuiltInLayouts(ctx)
+            object : LayoutSource {
+                override val key = "edited"
+
+                override fun text(id: String) = own.text(id)?.let(edit)
+            }
+        }
+        try {
+            check(SceneLayouts.of(context, id) != null)
+            val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, kind).laidOut()
+            val nodes = keyboard.shownKeys().filterIsInstance<SceneShownKey>().mapNotNull { it.canvas.keyAt(it.id!!) }
+            return keyboard.board to { group -> nodes.single { it.letters?.group == group } }
+        } finally {
+            SceneLayouts.source = before
+        }
+    }
+
+    private fun sym(code: Int) = KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual)
+
     @Test
     @Uat("PY-152")
-    fun pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone() {
-        val we = GroupedKeyboard.code(NineKeyLetters.G18.key('w'))
-        val k18 = SceneLayouts.of(context, "k18")!!
-        val leaning = RustSceneGroups.leaning(NineKeyLetters.G18, RustSceneGroups(k18.layout, k18.fragments))
-        assertTrue("we" in leaning && "bn" in leaning && "q" !in leaning)
-        assertEquals(we, GroupedKeyboard.tapped(we, 0.1f, NineKeyLetters.G18, leaning))
-        assertEquals(we, GroupedKeyboard.tapped(we, 0.9f, NineKeyLetters.G18, leaning))
-        val pinyinWe = GroupedKeyboard.code(NineKeyLetters.G18.key('w'), Keyboard::pinyin18Key)
-        val code = NineKeyLetters.G18.key('w')
+    fun aTapGoesWithWhereItFellInItsInputMethodsCode() {
+        val (b18, k18) = board(ImKeyboards.Layout.SHUANGPIN18, "k18")
+        val (b14, k14) = board(ImKeyboards.Layout.SHUANGPIN14, "k14")
+        assertEquals(sym(Keyboard.shuangpinTap(NineKeyLetters.G18.key('b'), 0.9f)), b18.press(k18("bn"), 0.9f, 0.5f)?.action())
+        assertEquals(sym(NineKeyLetters.G18.key('b').code), b18.press(k18("bn"))?.action())
+        assertEquals(sym(Keyboard.shuangpinTap(NineKeyLetters.G14.key('b'), 0.9f)), b14.press(k14("bn"), 0.9f, 0.5f)?.action())
+        assertEquals(sym(Keyboard.shuangpin14Key(NineKeyLetters.G14.key('b'))), b14.press(k14("bn"))?.action())
+        val (pinyin, key) = board(ImKeyboards.Layout.PINYIN18, "k18")
+        val we = NineKeyLetters.G18.key('w')
         for (at in listOf(0f, 0.1f, 0.9f, 1f)) {
-            val sent = GroupedKeyboard.tapped(pinyinWe, at, NineKeyLetters.G18, leaning)
-            assertEquals(KeyAction.SymAction(KeySym(UNICODE + Keyboard.pinyin18Tap(code, at)), KeyStates.Virtual), sent)
-            assertEquals(code, Keyboard.tappedCode((sent as KeyAction.SymAction).sym.sym - UNICODE))
+            val sent = pinyin.press(key("we"), at, 0.5f)?.action()
+            assertEquals(sym(Keyboard.pinyin18Tap(we, at)), sent)
+            assertEquals(we, Keyboard.tappedCode((sent as KeyAction.SymAction).sym.sym - UNICODE))
         }
-        // no place (TalkBack's click) or a group not leaning: the code alone
-        assertEquals(pinyinWe, GroupedKeyboard.tapped(pinyinWe, Float.NaN, NineKeyLetters.G18, leaning))
-        assertEquals(pinyinWe, GroupedKeyboard.tapped(pinyinWe, 0.1f, NineKeyLetters.G18, leaning - "we"))
-        // a one-letter key has its place too, for a slip from it onto a key of two; where nothing leans, the code alone
-        for (shown in listOf("Q", "L")) {
-            val one = NineKeyLetters.G18.key(shown.lowercase().single())
-            val key = GroupedKeyboard.code(one, Keyboard::pinyin18Key)
-            assertEquals(KeyAction.SymAction(KeySym(UNICODE + Keyboard.pinyin18Tap(one, 0.9f)), KeyStates.Virtual), GroupedKeyboard.tapped(key, 0.9f, NineKeyLetters.G18, leaning))
-            assertEquals(key, GroupedKeyboard.tapped(key, 0.9f, NineKeyLetters.G18, emptySet()))
-        }
-        assertTrue("l;" in leaning)
+        // no place: TalkBack's click
+        assertEquals(sym(Keyboard.pinyin18Key(we)), pinyin.press(key("we"))?.action())
+        // a one-letter key has its place too, for a slip from it onto a key of two
+        assertEquals(sym(Keyboard.pinyin18Tap(NineKeyLetters.G18.key('q'), 0.9f)), pinyin.press(key("q"), 0.9f, 0.5f)?.action())
     }
 
     // a layout stacking a key's two letters (W over E): a tap's place goes by down, the top letter first; in one row, across
     @Test
     fun aStackedKeysTapGoesByWhereDownItFell() {
-        val g18 = NineKeyLetters.G18.tag().split(',')
-        val stacked = NineKeyLetters.custom(g18.map { if (it == "we") "w e" else it })
-        assertEquals(NineKeyLetters.G18, stacked)
-        val pinyinWe = GroupedKeyboard.code(NineKeyLetters.G18.key('w'), Keyboard::pinyin18Key)
-        val we = NineKeyLetters.G18.key('w')
-        fun typed(at: Float, down: Float, letters: NineKeyLetters) =
-            GroupedKeyboard.tapped(pinyinWe, at, letters, setOf("we"), down).let { Keyboard.typedLetter((it as KeyAction.SymAction).sym.sym - UNICODE) }
-        assertEquals('w', typed(0.9f, 0.1f, stacked))
-        assertEquals('e', typed(0.1f, 0.9f, stacked))
-        assertEquals(KeyAction.SymAction(KeySym(UNICODE + Keyboard.pinyin18Tap(we, 0.9f)), KeyStates.Virtual), GroupedKeyboard.tapped(pinyinWe, 0.1f, stacked, setOf("we"), 0.9f))
-        assertEquals('e', typed(0.9f, 0.1f, NineKeyLetters.G18))
-        assertEquals(pinyinWe, GroupedKeyboard.tapped(pinyinWe, 0.1f, stacked, setOf("we"), Float.NaN))
-        val g14 = NineKeyLetters.custom(NineKeyLetters.G14.tag().split(',').map { if (it == "qw") "q w" else it })
-        val qw = NineKeyLetters.G14.key('q')
-        val sent = GroupedKeyboard.tapped(GroupedKeyboard.code(qw), 0.1f, g14, setOf("qw"), 0.9f) as KeyAction.SymAction
-        assertEquals(Keyboard.tapKey(qw, 0.9f), sent.sym.sym - UNICODE)
-        assertEquals('w', Keyboard.typedLetter(sent.sym.sym - UNICODE))
+        val (stacked, key) = board(ImKeyboards.Layout.PINYIN18, "k18") { it.replace("letters=\"we\"", "letters=\"w e\"") }
+        val (flat, flatKey) = board(ImKeyboards.Layout.PINYIN18, "k18")
+        fun typed(sent: KeyAction?) = Keyboard.typedLetter((sent as KeyAction.SymAction).sym.sym - UNICODE)
+        assertEquals('w', typed(stacked.press(key("we"), 0.9f, 0.1f)?.action()))
+        assertEquals('e', typed(stacked.press(key("we"), 0.1f, 0.9f)?.action()))
+        assertEquals('e', typed(flat.press(flatKey("we"), 0.9f, 0.1f)?.action()))
+        val (k14, qw) = board(ImKeyboards.Layout.PINYIN14, "k14") { it.replace("letters=\"qw\"", "letters=\"q w\"") }
+        assertEquals(sym(Keyboard.tapKey(NineKeyLetters.G14.key('q'), 0.9f)), k14.press(qw("qw"), 0.1f, 0.9f)?.action())
     }
 
     // pinyin's 18 keys have no ;: L alone on the key; 双拼's L;
@@ -87,20 +96,20 @@ class GroupedKeyboard18Test {
     @Uat("SP-28")
     fun pinyinsEighteenKeysShowLWithoutTheSemicolon() {
         fun faces(k: GroupedKeyboard) = k.laidOut().shownKeys().filter { it.id?.matches(Regex("r[0-9]c[0-9]")) == true }.map { it.label }
-        val pinyin = faces(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false))
+        val pinyin = faces(GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.PINYIN18))
         assertTrue(pinyin.toString(), "L" in pinyin && "L;" !in pinyin)
-        assertTrue("L;" in faces(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18)))
+        assertTrue("L;" in faces(GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true)))
     }
 
     @Test
     @Uat("SP-21")
     fun theSpaceIsAtLeast15PercentOfTheRowInEveryField() {
-        assertSpaceAtLeast15Percent(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18))
+        assertSpaceAtLeast15Percent(GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true))
     }
 
     @Test
     fun theKeyboardHasItsBottomRowAndTalkBackReadsEachGroup() {
-        val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18).laidOut()
+        val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).laidOut()
         listOf(R.id.button_lang, R.id.button_space, R.id.button_return, R.id.button_comma, R.id.button_backspace).forEach {
             assertTrue(keyboard.resources.getResourceEntryName(it), keyboard.shownKeyWithId(it) != null)
         }

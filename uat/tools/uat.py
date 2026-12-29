@@ -10,6 +10,9 @@
                                    the resource packs (app/build/packs: ./gradlew :app:packs) imported
                                    first, the voice pack too unless --no-voice; --voice-fun: the enhanced one
                                    instead, its cases run (needs=voicefun:), the basic pack's elsewhere
+  uat.py release [--devices 5554,5556|auto] [--areas …] [--ids …]
+                                   a release's whole device run: every case on the release APK but those needs=debug,
+                                   then these on the debug APK, in one record; both APKs and the text pack looked for first
   uat.py run --platform ios [--sim NAME] [--pack P] [--ids …] [--keep]
                                    the cases tagged for iOS on that simulator (a clone of its own; ios/tools/build.sh
                                    first), the app importing the text pack P; results in dev/uat-out/<day>-ios-<ver>/
@@ -37,6 +40,7 @@ Output is kept short on purpose (counts and paths): an agent reading it re-reads
 """
 import argparse
 import ast
+import contextlib
 import datetime
 import fnmatch
 import glob
@@ -49,6 +53,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -71,7 +76,13 @@ OUT = os.path.join(REPO, "dev", "uat-out")
 BUILD = os.environ.get("UAT_BUILD", "debug")
 if BUILD not in ("debug", "release"):
     sys.exit(f"UAT_BUILD={BUILD}: debug or release")
-PKG = "io.github.sraw.youmo" + (".debug" if BUILD == "debug" else "")
+
+
+def package_of(build):
+    return "io.github.sraw.youmo" + (".debug" if build == "debug" else "")
+
+
+PKG = package_of(BUILD)
 # UAT_G12=1: each case starts by asking the debug build's RustEngineProbe that the engine loaded and mapped its files
 G12 = os.environ.get("UAT_G12") == "1"
 if G12 and BUILD != "debug":
@@ -272,7 +283,7 @@ class Elsewhere(Exception):
 
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
 ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音",
-             "novoice": "没有语音包", "harmony": "鸿蒙",
+             "novoice": "没有语音包", "debug": "debug 包", "harmony": "鸿蒙",
              "ios": "iOS 的 XCUITest", "iosunit": "iOS 的 harness", "harmonyunit": "鸿蒙的 harness"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
 # voice,either: the enhanced pack's run (--voice-fun) runs it too
@@ -283,6 +294,8 @@ RUNS_HERE = {"harmony": lambda d, kinds: getattr(d, "platform", "android") == "h
              # voice_dirty: a voice pack left behind that drop_voice could not take away
              "novoice": lambda d, kinds: (not d.voice and not getattr(d, "voice_fun", False) and BUILD == "debug"
                                           and not getattr(d, "voice_dirty", False)),
+             # Android's alone: the case on another platform has no such build
+             "debug": lambda d, kinds: BUILD == "debug" or getattr(d, "platform", "android") != "android",
              "release": lambda d, kinds: "scripted" in kinds and BUILD == "release"}
 # what a case in the .md with no script is registered as: tally reports each
 NO_SCRIPT = "block:没有脚本"
@@ -369,7 +382,7 @@ class Case:
         where = place(self.needs)
         if where == "release":
             return "scripted" in self.needs.split(":", 1)[0].split(",") and BUILD == "release"
-        return where == "device"
+        return where == "device" or where == "debug" and BUILD == "debug"
 
     @property
     def group(self):
@@ -390,7 +403,8 @@ def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, nee
     from), True (changes settings, words, the system). clean: the case needs no learning before it.
     visual: part of the 预期 is only seen on a screenshot -> 待看图 unless a machine check failed.
     needs: "skip:<why>" / "block:<why>" when the emulator cannot run it at all; "voice:<why>" for the
-    voice build only; "release:<why>" run by hand at a release ("release,scripted:<why>": scripted,
+    voice build only; "debug:<why>" what a release build cannot do (given by mark_debug to a case whose script
+    does it; written by hand only where the script does not show it); "release:<why>" run by hand at a release ("release,scripted:<why>": scripted,
     run only when UAT_BUILD=release), "manual:<why>" on a real phone, "jvm:<tests>" asserted by JVM tests carrying its @Uat (`uat.py jvm`
     records it from those; the Class.method names, separated by 、, must each carry it too; a case with a **JVM** line and no
     script is registered so by load_scripts, its tests read off @Uat): those four are 在别处跑 where unmet, no reset. heavy: the case loads the host (a big
@@ -447,6 +461,8 @@ def script(stem):
 def load_scripts(areas=None, files=None):
     with _LOADING:
         _load_scripts(areas, files)
+        if not areas and not files:
+            mark_debug(CASES.values())
 
 
 def _load_scripts(areas, files):
@@ -484,6 +500,64 @@ def _load_scripts(areas, files):
         for c in list(CASES.values()):
             if c.id in md:
                 c.title, _, c.expect, _ = md[c.id]
+
+
+# what a release build refuses: run-as (it is not debuggable) and the providers of app/src/debug
+DEBUG_DOOR = re.compile(r"(?<![\w.-])run-as (?![\u4e00-\u9fff])|\.(uat\.idle|uat\.packs|voiceclip|rust\.engine|board(?= --method))\b")
+DEBUG_URIS = {"RUST_URI": "RustEngineProbe", "PACK_URI": "PackImportProvider", "CLIP_URI": "VoiceClipProvider"}
+
+
+def both_builds(fn):
+    """a helper or a case that goes another way on a release build: a debug door in it makes no case a debug one"""
+    fn.both_builds = True
+    return fn
+
+
+def _code_of(fn):
+    """(the names fn's code uses, its strings but its docstring), the functions written in it too"""
+    names, strings, codes = set(), set(), [(fn.__code__, fn.__doc__)]
+    while codes:
+        co, doc = codes.pop()
+        names |= {*co.co_names, *co.co_freevars}
+        for k in co.co_consts:
+            if inspect.iscode(k):
+                codes.append((k, k.co_consts[0] if k.co_flags & 0x4000000 and k.co_consts else None))
+            else:
+                strings |= {x for x in (k if isinstance(k, (tuple, frozenset)) else (k,)) if isinstance(x, str) and x != doc}
+    return names, strings
+
+
+def debug_door(fn, seen=None):
+    """(why a release build cannot run fn, the function that goes through the door), looked for in fn and in what it
+    calls: its script's helpers, this module's, a Device's steps, those of a script it asks for (script("14-settings"));
+    None where it can"""
+    seen = set() if seen is None else seen
+    if fn in seen or getattr(fn, "both_builds", False):
+        return None
+    seen.add(fn)
+    names, strings = _code_of(fn)
+    if any(m and not m.group(1) for m in map(DEBUG_DOOR.search, strings)):
+        return "正式包不能 run-as", fn.__name__
+    if doors := sorted({DEBUG_URIS[n] for n in names if n in DEBUG_URIS} |
+                       {m.group(1) for m in map(DEBUG_DOOR.search, strings) if m}):
+        return f"正式包里没有 {'、'.join(doors)}", fn.__name__
+    own = fn.__globals__
+    spaces = [own, globals(), vars(Device)]
+    spaces += [vars(own[n]) for n in names if inspect.ismodule(own.get(n)) and own[n].__name__.startswith("uat_")]
+    spaces += [vars(script(s)) for s in strings if re.fullmatch(r"\d\d-[a-z0-9-]+", s)
+               and os.path.exists(os.path.join(UAT, "scripts", f"{s}.py"))]
+    for n in sorted(names):
+        for space in spaces:
+            if inspect.isfunction(f := space.get(n)) and (found := debug_door(f, seen)):
+                return found
+    return None
+
+
+def mark_debug(cases):
+    """needs= "debug:<why>" for each Android case with none whose script goes through a debug door (debug_door)"""
+    for c in list(cases):   # a script asked for only now adds its cases
+        if c.needs is None and "android" in c.platforms and (found := debug_door(c.fn)):
+            c.needs = f"debug:{found[0]}" + ("" if found[1] == c.fn.__name__ else f"（{found[1]}）")
 
 
 class Node:
@@ -725,7 +799,7 @@ class Device(Driver):
         self._scrolled, self._at_top = False, False
         self._quiet_at = 0.0   # a read waits till then (owe)
         self.fwd = None        # the host port forwarded to Dumper while it runs (start_dumper)
-        self._kb_at = None     # the keyboard's bounds once settled (keys)
+        self._kb_at = None     # the keyboard's and its keys' bounds once settled (need_keyboard)
         self._tapped_on = None   # the screen's texts as tap_text tapped (goto waits for a change)
 
     def adb(self, *args, binary=False, check=False, timeout=60):
@@ -733,6 +807,9 @@ class Device(Driver):
                            text=not binary, timeout=timeout)
         if check and r.returncode:
             raise Blocked(f"adb {' '.join(args)}: {(r.stderr or '')[:200]}")
+        if args[0] == "push" and r.returncode == 0 and args[-1].startswith("/sdcard/Download/"):
+            # push keeps the file's old time, which sorts it under all the others in the file picker
+            self.sh(f"touch {shlex.quote(args[-1])}")
         return r.stdout
 
     def sh(self, cmd):
@@ -905,6 +982,7 @@ class Device(Driver):
             time.sleep(0.5)
         raise Blocked("uiautomator dump failed")
 
+    @both_builds
     def idle(self, timeout=10):
         """wait till the debug build reports idle (UatIdleProvider: no fcitx job or background work,
         the main queue empty) twice running: a key `input` may not have arrived at the first.
@@ -1102,6 +1180,13 @@ class Device(Driver):
             if not n and not self._at_top:
                 self.scroll_top()
                 n, s = self._scan_down(text, where, contains)
+            end = time.time() + 1.5
+            # a row a choice above it had put in anew fades in, not on screen to a reader till then; a page that does
+            # not scroll was looked through sooner
+            while not n and time.time() < end:
+                time.sleep(0.15)
+                s = self.screen()
+                n = self.visible(text, s, where, contains)
         if n:
             # what was on screen as it was tapped (the screen it was found on): goto waits for a change from this
             self._tapped_on = s.texts()
@@ -1218,15 +1303,17 @@ class Device(Driver):
         """our keyboard's view, waited for. Not up after a few seconds (the system may fall back to
         LatinIME after a `pm clear`, or the field lost the request): ours set again and the field
         tapped, once. Blocked with what was current, so a log tells a lost keyboard from a dead process"""
-        # the window slides up: settled once its bounds read the same twice, or are where the keyboard last settled
+        # the window slides up: settled once its bounds and each key's read the same twice, or are where they last
+        # settled. The view's alone do not tell: read node by node while it slides, one key's can be off the screen
         kb = [self._kb_at] if self._kb_at else []
 
         def up(s):
             v = s.find(rid="keyboard_view", where="ime")
-            settled = v is not None and kb == [v.b]
-            kb[:] = [v.b] if v else []
+            at = v and (v.b, *(n.b for n in v.walk() if n.clickable))
+            settled = v is not None and kb == [at]
+            kb[:] = [at] if v else []
             if settled:
-                self._kb_at = v.b
+                self._kb_at = at
             return v if settled else None
         try:
             return self.wait(up, min(6, timeout), what="the keyboard")
@@ -1329,8 +1416,17 @@ class Device(Driver):
         queue = self.sh("dumpsys input | grep -A60 RecentQueue")
         self._evidence = f"{note}\npreedit: {self.preedit()}\n\n{queue}"
 
+    def end_screen(self):
+        """what the screen showed as the case failed, into the run's directory (kept by a rerun): the picture, and the
+        nodes with their places"""
+        stem = os.path.join(self.run.dir if self.run else OUT, f"{self.case.id if self.case else 'typed'}-{datetime.datetime.now():%H%M%S}-end")
+        with open(f"{stem}.png", "wb") as f:
+            f.write(self.adb("exec-out", "screencap", "-p", binary=True))
+        write_atomic(f"{stem}.txt", "\n".join(f"{n!r} {n.pkg} {n.wtype}" for n in self.screen().nodes if n.text or n.desc or n.rid))
+
     def kept_evidence(self):
-        """the last miss's evidence and the log, into the run's directory"""
+        """end_screen; the last miss's evidence and the log, into the run's directory"""
+        self.end_screen()
         if not getattr(self, "_evidence", None):
             return
         pids = "".join(f"| {p} " for p in self.sh(f"pidof {PKG}").split())
@@ -1506,14 +1602,13 @@ class Device(Driver):
         """the testbed app (:testbed, uat/TESTBED.md) at one page ("" its list): installed from its
         built APK where missing (emulators start from a read-only snapshot without it), or Blocked"""
         if "package:" not in self.sh(f"pm path {TESTBED}"):
-            dp = os.path.join(REPO, "testbed/build/outputs/apk/debug")
-            apks = sorted((os.path.join(dp, f) for f in (os.listdir(dp) if os.path.isdir(dp) else [])
-                           if f.endswith(".apk")), key=os.path.getmtime)
-            if not apks:
+            apk = testbed_apk()
+            if not apk:
                 raise Blocked("没装输入测试台：./gradlew :testbed:assembleDebug")
-            self.adb("install", "-r", apks[-1], check=True, timeout=600)
+            self.adb("install", "-r", apk, check=True, timeout=600)
         extra = f" --es page {shlex.quote(page)}" if page else ""
         self.sh(f"am start -W -n {TESTBED}/.MainActivity{extra}")
+        self.page = None  # else soft_reset takes the testbed's field for the test page's
 
     def testbed_state(self):
         """the testbed's native fields on screen: {name: {text, selStart, selEnd, compStart, compEnd,
@@ -1549,6 +1644,8 @@ class Device(Driver):
         last = []
 
         def ready(s):
+            if not page_loaded(self, s):
+                return None
             for n in s.app():
                 if n.cls == "EditText" and n.pkg == "org.chromium.webview_shell" and n.rid != "url_field":
                     settled = last == [n.b]
@@ -1677,7 +1774,7 @@ class Device(Driver):
             self.tap_text("展开工具栏", where="ime", scroll=False)
 
     def hide_keyboard(self):
-        n = self.screen().find(desc="隐藏键盘", where="ime")
+        n = self.screen().find(desc="收起键盘", where="ime")
         if n:
             self.tap(n.c)
             self._kb_at = None   # gone: the next one up slides in again
@@ -1819,7 +1916,9 @@ class Device(Driver):
         return sum(px) / len(px)
 
     def top_activity(self):
-        out = self.sh("dumpsys activity activities | grep -m1 topResumedActivity")
+        # Android 10 has no top one
+        out = self.sh("dumpsys activity activities | grep -m1 topResumedActivity") or \
+            self.sh("dumpsys activity activities | grep -m1 mResumedActivity")
         m = re.search(r"\{[^ ]+ [^ ]+ ([^ ]+)", out)
         return m.group(1) if m else out.strip()
 
@@ -2108,6 +2207,7 @@ HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-
 HARMONY_PINYIN_KEYBOARDS = {"B0-九键": "九键"}
 HARMONY_BASES.update({b: HARMONY_BASES["B0"] for b in HARMONY_PINYIN_KEYBOARDS})
 HARMONY_FIELDS = {"text": "try-lines", "url": "try-url", "email": "try-email"}
+TRY_FIELDS = {*HARMONY_FIELDS.values(), "try-number"}
 # the HarmonyOS testbed (harmony-testbed/, uat/TESTBED-harmony.md) and its built, unsigned HAP
 HARMONY_TESTBED = "io.github.sraw.youmo.testbed"
 HARMONY_TESTBED_HAP = os.path.join(REPO, "harmony-testbed/entry/build/default/outputs/default/entry-default-unsigned.hap")
@@ -2129,6 +2229,37 @@ def newest_text_pack():
 
 def harmony_pack():
     return os.environ.get("HARMONY_TEXT_PACK") or newest_text_pack()
+
+
+def harmony_voice_pack():
+    """the voice pack a case imports itself: HARMONY_VOICE_PACK, else the build's newest basic one; None without either"""
+    return os.environ.get("HARMONY_VOICE_PACK") or max(
+        glob.glob(os.path.join(REPO, "app/build/packs/youmo-voice-basic-v*.youmopack")), key=os.path.getmtime, default=None)
+
+
+# where uat/tools/harmony-haps.sh leaves the UAT builds, one directory each: main (with the text pack) and nopack (without)
+HARMONY_HAPS = os.path.join(OUT, "harmony-haps")
+# what a case needs of HarmonyOS beside the main package, after "harmony," in its needs=: nopack runs on the package without
+# a text pack alone, bothpacks on that one too; voicepack imports a voice pack itself; unfolded wants a foldable's open screen
+HARMONY_NOPACK, HARMONY_BOTH, HARMONY_VOICE, HARMONY_UNFOLDED = "nopack", "bothpacks", "voicepack", "unfolded"
+
+
+def harmony_wants(c):
+    return set((c.needs or "").split(":", 1)[0].split(","))
+
+
+def harmony_lacks(c, package, width):
+    """why [c] cannot run on the installed [package] ("main", "nopack") and a screen [width] px wide, or None"""
+    wants = harmony_wants(c)
+    if HARMONY_NOPACK in wants and package != "nopack":
+        return "要不带文字包的测试包：uat/tools/harmony-haps.sh 编，uat.py run --platform harmony --haps 装上跑"
+    if not wants & {HARMONY_NOPACK, HARMONY_BOTH} and package == "nopack":
+        return "要自带文字包的测试包：uat/tools/harmony-haps.sh 编，uat.py run --platform harmony --haps 装上跑"
+    if HARMONY_VOICE in wants and not harmony_voice_pack():
+        return "要语音包：HARMONY_VOICE_PACK 指一个，或先 ./gradlew :app:packVoicePack"
+    if HARMONY_UNFOLDED in wants and width < 1800:
+        return f"要展开的折叠屏（Mate X7 模拟器），这台屏宽 {width} px"
+    return None
 KEY_LOG_RE = re.compile(r"youmo: key (\S+)=(-?\d+),(-?\d+),(-?\d+),(-?\d+)")
 
 
@@ -2156,6 +2287,28 @@ class HdcShell:
 
     def send(self, local, remote):
         self._hdc("file", "send", local, remote)
+
+    def send_app(self, local, name):
+        """local into the app's own files as name (a debug build's alone)"""
+        said = self._hdc("file", "send", "-b", HARMONY_BUNDLE, local, f"data/storage/el2/base/files/{name}", text=True).stdout
+        if "FileTransfer finish" not in said:
+            raise Blocked(f"没放进 App 的目录：{said.strip()[-160:]}")
+
+    def install(self, path):
+        return self._hdc("install", "-r", path, text=True).stdout
+
+    def restart(self, timeout=180):
+        self._hdc("target", "boot")
+        end = time.time() + timeout
+        time.sleep(5)
+        while "true" not in self.sh("param get bootevent.boot.completed"):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙重启后 {timeout} s 没起来")
+            time.sleep(3)
+            self._hdc("tconn", self.serial)
+        # the screen on and staying so, the launcher up
+        self.sh("power-shell wakeup; power-shell setmode 602")
+        time.sleep(8)
 
 
 def _layout_nodes(node, prefix):
@@ -2223,13 +2376,13 @@ HARMONY_SETTING_PAGES = {
                 "engine/ShuangpinKeysShown", "engine/ShuangpinUnpairedSlips", "engine/WubiVersion", "engine/Stroke/",
                 "engine/EnglishSuggest", "engine/EnglishAutoSpace"],
     "typing": ["key-drawing", "stroke-lift", "stroke_plain_keys", "auto_pairs", "addresses", "pause", "double-space", "aux-import",
-               "fuzzy", "fuzzy-", "engine/StrokeSingles", "engine/StrokeMode", "engine/ToneMode", "engine/Prediction", "engine/SpacePicksPrediction",
+               "fuzzy", "fuzzy-", "corrections", "engine/StrokeSingles", "engine/StrokeMode", "engine/ToneMode", "engine/Prediction", "engine/SpacePicksPrediction",
                "engine/Emoji", "engine/Symbols", "engine/BuiltInPhrases", "engine/ModelLevel", "engine/CandidateReading",
-               "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode"],
+               "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode", "engine/FuzzyEven"],
     "words": ["words-", "items-", "custom-phrases", "quick-phrases", "common-words", "rare-chars", "base-dictionaries",
               "word-files", "use-habits", "clear-learned", "auto-backup", "kept-backups"],
-    "look": ["follow-dark", "themes", "size-style", "layouts", "split_dock", "wide_side", "floating_handle",
-             "always_show_floating_handle"],
+    "look": ["follow-dark", "themes", "size-style", "layouts", "keyboard_style_portrait", "keyboard_style_landscape", "split_dock",
+             "wide_side", "board-styles", "floating_handle", "always_show_floating_handle"],
     "keys": ["key-swipes", "toolbar", "gestures", "popup_on_key_press", "letter_case", "long-press", "swipe_up", "swipe_down", "swipe_left",
              "swipe_right", "swipe-places", "swipe_guard_typing", "space_swipe_move_cursor"],
     "sound": ["haptic", "vibration_strength_level", "sound", "button-sound-volume", "key-sound-source"],
@@ -2271,6 +2424,7 @@ class HarmonyDriver(Driver):
         self._keys = None
         self._step = None
         self._faults = None
+        self._testbed_put = False
         # whether the build has the data group the keyboard reads settings from; told by the first reset
         self.grouped = True
 
@@ -2458,17 +2612,32 @@ class HarmonyDriver(Driver):
             time.sleep(1)
             node = self._node(self.field)
         if not node:
-            raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
-        self._click(*_middle(node["bounds"]))
+            raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框，屏上是 {self._shown()}")
+        # the page may move between the look and the tap (it scrolls as the keyboard comes, its first card changes
+        # height), and another field gets the tap: once more then
+        for _ in range(4):
+            self._click(*_middle(node["bounds"]))
+            time.sleep(0.4)
+            fields = _layout_nodes(self.hdc.layout(), "try-")
+            wrong = [k for k, a in fields.items() if a.get("focused") == "true" and k in TRY_FIELDS and k != self.field]
+            if not wrong:
+                return
+            node = fields.get(self.field, node)
+        raise Blocked(f"点了四次「{name}」框，焦点还在 {wrong}")
 
     def testbed(self, page="", field=None):
-        """the testbed at one page ("" its list), installed from its built HAP where missing; field: the id of the field
+        """the testbed at one page ("" its list), installed from its built HAP at the run's first; field: the id of the field
         tapped, which field_text then reads"""
         self._need("打开输入测试台")
-        if HARMONY_TESTBED not in self.hdc.sh("bm dump -a"):
+        # this checkout's, once a run: the one a run of another branch left there has other pages (KB-384 found its text)
+        if not self._testbed_put:
             if not os.path.exists(HARMONY_TESTBED_HAP):
                 raise Blocked("没编输入测试台：harmony-testbed 里 hvigorw assembleHap（uat/TESTBED-harmony.md）")
-            self.hdc._hdc("install", "-r", HARMONY_TESTBED_HAP)
+            self.hdc.sh(f"bm uninstall -n {HARMONY_TESTBED}")
+            said = self.hdc.install(HARMONY_TESTBED_HAP)
+            if "successfully" not in said:
+                raise Blocked(f"输入测试台没装上：{said.strip()[-160:]}")
+            self._testbed_put = True
         # a field's case starts from an empty page and log (the web page logs its fields' places once, as it loads)
         if field:
             self.hdc.sh(f"aa force-stop {HARMONY_TESTBED}; hilog -r")
@@ -2523,6 +2692,7 @@ class HarmonyDriver(Driver):
             raise Blocked(f"鸿蒙的键盘还没有基线 {base}")
         if page not in (None, "text"):
             raise Blocked(f"鸿蒙的 App 页上没有「{page}」框")
+        self.room()
         # the keys logged before are another board's, the last case's; first, as a keyboard started anew logs a board once
         # (with no log limits, which dropped them while the keyboard started, and room for them: 1 MB is full in seconds)
         self.hdc.sh("hilog -Q pidoff; hilog -Q domainoff; hilog -G 16M; hilog -r")
@@ -2534,7 +2704,7 @@ class HarmonyDriver(Driver):
         # in full mode: the system refuses the panel of a keyboard in the basic one, a new install's
         self.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
-        time.sleep(2)
+        self.at_home()
         self._import_pack()
         added = HARMONY_BASES[base][0]
         self._set_methods(["engine-pinyin", "keyboard-us"] + ([added] if added else []))
@@ -2547,6 +2717,35 @@ class HarmonyDriver(Driver):
         self.press("lang", HARMONY_BASES[base][1], after=0.5)
         if base in HARMONY_PINYIN_KEYBOARDS:
             self.choose_keyboard("pinyin", HARMONY_PINYIN_KEYBOARDS[base])
+
+    def _shown(self):
+        """what the screen says, for a case blocked by a page it did not expect"""
+        return [t for t in _layout_texts(self.hdc.layout()) if t][:12]
+
+    def skip_guide(self, timeout=0):
+        """the first-run guide, or a version's introduction, over the home page left by its 跳过; whether there was one"""
+        end = time.time() + timeout
+        while not (skip := self._node("guide-skip")):
+            if time.time() >= end:
+                return False
+            time.sleep(0.5)
+        self._click(*_middle(skip["bounds"]))
+        time.sleep(1)
+        return True
+
+    def at_home(self, timeout=20):
+        """the app just started is waited for until its home page is there, the guide over it skipped; Blocked with what is
+        shown in its place"""
+        end = time.time() + timeout
+        while True:
+            layout = self.hdc.layout()
+            if self._node("guide-skip", layout):
+                self.skip_guide()
+            elif self._node("open-settings", layout) or self._node(HARMONY_FIELDS["text"], layout):
+                return
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App 打开 {timeout} s 还不在首页，屏上是 {self._shown()}")
+            time.sleep(0.5)
 
     def _come_up(self):
         self.open_field("text")
@@ -2616,6 +2815,78 @@ class HarmonyDriver(Driver):
                 raise Fail(f"包带数据组 {HARMONY_GROUP}，App 却拿不到：{said[-1]}")
         if said[-1] != "reset" and self.grouped:
             raise Blocked(f"鸿蒙的 App 没清掉数据组：{said[-1]}")
+
+    def _uat_voice(self, ask, local=None, remote=None, timeout=120):
+        """the UAT build's [ask] of the voice pack or the microphone (UatReset.ets), [local] put in the app's files as
+        [remote] first: what it did"""
+        if local:
+            self.hdc.send_app(local, remote)
+        # it looks at what it is asked as it is made alone
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        self.hdc.sh("hilog -r")
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat {ask}")
+        end = time.time() + timeout
+        while not (said := re.findall(rf"youmo: uat: (.*{ask}.*|not .*)", self.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: uat'"))):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App {timeout} s 没做完 {ask}")
+            time.sleep(1)
+        # it ends itself; the keyboard reads what is new as it starts
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+        self.at_home()
+        return said[-1].strip()
+
+    def import_voice(self):
+        """a voice pack imported, gone again with the next baseline"""
+        said = self._uat_voice("voice-pack", harmony_voice_pack(), "voice.youmopack")
+        if not re.match(r"voice-pack \d", said):
+            raise Blocked(f"语音包没导进去：{said}")
+
+    def hear(self, wav):
+        """[wav] (16 kHz mono) what the keyboard's microphone hears from now to the next baseline: needs no grant"""
+        said = self._uat_voice("voice-clip", wav, "clip.wav")
+        if said != "voice-clip":
+            raise Blocked(f"录音没放进去：{said}")
+
+    def package(self):
+        """the installed UAT build: "main" carries its text pack, "nopack" does not"""
+        dump = self.hdc.sh(f"bm dump -n {HARMONY_BUNDLE}")
+        if '"entry"' not in dump:
+            raise Blocked(f"鸿蒙上没装幽默输入法：{dump.strip()[:80]}")
+        return "main" if '"textpack"' in dump else "nopack"
+
+    def install(self, directory):
+        """the package in [directory] in place of the one there: its HAP, then its text pack's HSP"""
+        files = [os.path.join(directory, f) for f in ("entry-default-signed.hap", "textpack-default-signed.hsp")]
+        self.hdc.sh(f"bm uninstall -n {HARMONY_BUNDLE}")
+        for f in files:
+            if os.path.exists(f):
+                said = self.hdc.install(f)
+                if "successfully" not in said:
+                    raise Blocked(f"没装上 {f}：{said.strip()[-160:]}")
+        self.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
+        # told of the build before
+        self.signed_group = None
+        self._keys = None
+
+    def free_mb(self):
+        """what is free of the device's data partition; None where df does not say"""
+        m = re.search(r"^\S+\s+\d+\s+\d+\s+(\d+)\s+\d+%", self.hdc.sh("df -k /data/local/tmp"), re.M)
+        return int(m[1]) // 1024 if m else None
+
+    def room(self, least=1200):
+        """the emulator started anew where less than [least] MB is free: each pack imported and deleted since it started
+        keeps its size of the disk till then, and an import that finds none fails the case"""
+        free = self.free_mb()
+        if free is None or free >= least or not self.serial.startswith(("127.0.0.1:", "localhost:")):
+            return
+        self.hdc.restart()
+        self._keys = None
+        free = self.free_mb()
+        if free is not None and free < least:
+            raise Blocked(f"鸿蒙的存储重启后只剩 {free} MB，导入资源包要 {least} MB：清 {HARMONY_DOWNLOAD}")
+
+    def width(self):
+        return int(re.findall(r"-?\d+", self.hdc.layout().get("attributes", {}).get("bounds", "[0,0][0,0]"))[2])
 
     def hold(self, i):
         """the bar's i-th candidate held: its menu's lines"""
@@ -2778,21 +3049,64 @@ class HarmonyDriver(Driver):
         """what the page's field told the app it holds (onChange)"""
         return self._text("try-told", "读 App 收到的字")
 
+    def menu_node(self, id):
+        """the open long-press menu's line of id, the menu scrolled to it: it is as high as the keyboard, and a line under
+        its fold is in no layout. None where the menu ends without it"""
+        prefix, last = id.rsplit("-", 1)[0] + "-", None
+        for _ in range(6):
+            lines = _layout_nodes(self.hdc.layout(), prefix)
+            if id in lines:
+                return lines[id]
+            low = max(lines.values(), key=lambda n: _middle(n["bounds"])[1], default=None)
+            if low is None or low["bounds"] == last:
+                return None
+            last = low["bounds"]
+            x, y = _middle(last)
+            self.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {max(y - 300, 1)} 1000")
+            time.sleep(0.6)
+        return None
+
+    def menu_lines_of(self, prefix):
+        """every line of the open long-press menu by its text, those under its fold too: {text: id}"""
+        found = {}
+        for _ in range(6):
+            lines = _layout_nodes(self.hdc.layout(), prefix)
+            down = sorted(lines, key=lambda k: _middle(lines[k]["bounds"])[1])
+            new = {lines[k].get("text", ""): k for k in down if k not in found.values()}
+            if not new:
+                return found
+            found.update(new)
+            x, y = max((_middle(n["bounds"]) for n in lines.values()), key=lambda p: p[1])
+            self.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {max(y - 300, 1)} 1000")
+            time.sleep(0.6)
+        return found
+
     def _tap_node(self, id):
-        node = self._node(id)
-        if not node:
-            raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+        # what opened it may still be moving in, and on a loaded machine a dump comes back without the keyboard
+        end = time.time() + 3
+        while not (node := self._node(id)):
+            if time.time() >= end:
+                raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+            time.sleep(0.3)
         self._click(*_middle(node["bounds"]))
         time.sleep(0.6)
 
+    def open_bar(self):
+        """the toolbar opened where it is shut: › tapped until its ⋯ is there, as a loaded emulator can hold the finger's
+        lift back past 长按延迟, and › held does nothing"""
+        for _ in range(3):
+            # the toolbar left open has its ⋯: › would shut it
+            layout = self.hdc.layout()
+            if self._node("bar-more", layout) or not self._node("bar-menu", layout):
+                return
+            self._tap_node("bar-menu")
+
     def bar(self, key):
         """the idle bar's button of key tapped: on the bar, in the toolbar shut, or behind ⋯"""
-        for opener in ("bar-menu", "bar-more"):
-            if self._node(f"bar-{key}"):
-                break
-            # the toolbar left open has its ⋯: › would shut it
-            if self._node(opener) and not (opener == "bar-menu" and self._node("bar-more")):
-                self._tap_node(opener)
+        if not self._node(f"bar-{key}"):
+            self.open_bar()
+        if not self._node(f"bar-{key}") and self._node("bar-more"):
+            self._tap_node("bar-more")
         self._tap_node(f"bar-{key}" if self._node(f"bar-{key}") else f"more-{key}")
 
     def fill(self, id, text, over=False):
@@ -2811,7 +3125,15 @@ class HarmonyDriver(Driver):
     def _back_home(self):
         """from a page of the app to its home page"""
         for _ in range(6):
-            if self._node("open-settings"):
+            layout = self.hdc.layout()
+            if self._node("open-settings", layout):
+                break
+            if any(self._node(id, layout) for id in ("pack-import", *HARMONY_FIELDS.values())):
+                # there, scrolled to the field: another Back, once the keyboard is away, would leave the app
+                if self._node("keyboard", layout) or self._node("gate", layout):
+                    self.hdc.sh("uitest uiInput keyEvent Back")
+                    time.sleep(0.6)
+                self._scroll_to("open-settings", back=True)
                 break
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.8)
@@ -3022,7 +3344,12 @@ class HarmonyDriver(Driver):
         first case alone waits for it, and one after a case that deleted it"""
         # under the steps, below a phone's screen while there are steps left to explain
         self._scroll_to("pack-import")
-        state = (self._node("pack-state") or {}).get("text", "")
+        # the page looks for the pack as it opens, and says nothing till it has looked
+        for _ in range(20):
+            state = (self._node("pack-state") or {}).get("text", "")
+            if state and state != "文字包现在读不了":
+                break
+            time.sleep(0.5)
         # Index.ets's words for a build without the data group; with no pack of its own the keyboard only gates, a case would fail on nothing of its own
         if state.startswith("读不到和键盘共用的数据"):
             self._scroll_to("open-settings", back=True)
@@ -3048,13 +3375,17 @@ class HarmonyDriver(Driver):
         """the app's 导入文字包, local picked in the system's file picker: what the page says at the end"""
         name = "uat-" + os.path.basename(local)
         self.hdc.send(local, f"{HARMONY_DOWNLOAD}/{name}")
-        self._tap_node("pack-import")
-        self._choose(name)
-        end = time.time() + 120
-        while not (said := self._node("pack-said")):
-            if time.time() >= end:
-                raise Blocked("鸿蒙的 App 120 s 没导完文字包")
-            time.sleep(1)
+        try:
+            self._tap_node("pack-import")
+            self._choose(name)
+            end = time.time() + 120
+            while not (said := self._node("pack-said")):
+                if time.time() >= end:
+                    raise Blocked("鸿蒙的 App 120 s 没导完文字包")
+                time.sleep(1)
+        except Blocked:   # a pack left there would fill the emulator
+            self.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
+            raise
         if "there" not in self.hdc.sh(f"ls {HARMONY_DOWNLOAD}/{name} && echo there"):
             raise Fail("导入以后，下载里的原文件没有了")
         self.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
@@ -3079,7 +3410,7 @@ class HarmonyDriver(Driver):
                     break
             else:
                 time.sleep(0.5)
-        raise Blocked(f"鸿蒙的文件选择器里找不到「{name}」")
+        raise Blocked(f"鸿蒙的文件选择器里找不到「{name}」，屏上是 {self._shown()}")
 
     def themes_page(self):
         """the app's 设置 → 主题, from the home page"""
@@ -3398,6 +3729,7 @@ def add_im(d, name):
         raise Blocked(f"添加「{name}」后输入法页是 {s.texts()[:8]}")
 
 
+@both_builds
 def clear_keeping_packs(d):
     """the app's data cleared as `pm clear` does, but for the resource packs (files/packs in its
     device-protected storage), imported once per device. A debug build's run-as deletes the rest, the
@@ -3407,6 +3739,9 @@ def clear_keeping_packs(d):
         d.sh(f"pm clear {PKG}")
         skip_guide(d)
         import_packs_ui(d)
+        # guide_done's one setting of the baselines, turned off as a user does
+        gear(d, "英文")
+        d.switch("句首自动大写", False)
         return
     # what pm clear resets besides the files: the microphone's denial flags and the per-app language (absent on API 29)
     d.sh(f"ime disable {IME}; am force-stop {PKG}; pm revoke {PKG} android.permission.RECORD_AUDIO 2>/dev/null; "
@@ -3500,6 +3835,7 @@ def skip_guide(d):
         d.tap(s.find(text="跳过引导").c, 1.0)
 
 
+@both_builds
 def reset(d, base, page):
     """the app as freshly installed (but for the resource packs), then the baseline"""
     clear_keeping_packs(d)
@@ -3869,12 +4205,10 @@ def open_host(d, **extras):
             u.unhost = True
             d.after_case.append(u)
         if not d.sh(f"pm path {HOST_PKG}").strip():
-            dp = os.path.join(REPO, "app/build/outputs/apk/debug")
-            apks = sorted((os.path.join(dp, f) for f in (os.listdir(dp) if os.path.isdir(dp) else [])
-                           if ABI in f and f.endswith(".apk")), key=os.path.getmtime)
-            if not apks:
-                raise Blocked(f"正式包跑时要 debug 包当测试宿主：BUILD_ABI={ABI} ./gradlew :app:assembleDebug")
-            d.adb("install", "-r", apks[-1], check=True, timeout=600)
+            apk = newest_apk("debug")
+            if not apk:
+                raise Blocked(f"正式包跑时要 debug 包当测试宿主：{no_apk('debug')}")
+            d.adb("install", "-r", apk, check=True, timeout=600)
         d.sh(f"ime disable {HOST_PKG}/org.fcitx.fcitx5.android.input.FcitxInputMethodService")
         ensure_ime(d)
     args = " ".join(f"--ez {k} {str(v).lower()}" if isinstance(v, bool) else f"--ei {k} {v}" if isinstance(v, int) else f"--es {k} {shlex.quote(v)}"
@@ -3927,6 +4261,12 @@ def unhost(d):
         print(f"! {d.case.id if d.case else ''}: pm uninstall {HOST_PKG}: {out[:80]}", flush=True)
 
 
+def page_loaded(d, s):
+    """the test page of the last load, by its title (fields.html writes its r= there): till it shows, the page before
+    it is on screen with its field and, over it, its keyboard"""
+    return any(n.cls == "WebView" and n.text.endswith(f" {d.reload_n}") for n in s.app())
+
+
 def open_url(d, page, field=0):
     """the test page with this hash (or "" for all fields), the field-th field tapped"""
     d.reload_n += 1
@@ -3935,7 +4275,7 @@ def open_url(d, page, field=0):
     def ready(s):
         f = [n for n in s.app() if n.cls == "EditText" and n.pkg == "org.chromium.webview_shell"
              and n.rid != "url_field"]
-        return f if len(f) > field else None
+        return f if len(f) > field and page_loaded(d, s) else None
     f = d.wait(ready, 20, what="the test page")
     d.tap(f[field].c, 1.0)
     d.page = None
@@ -3991,6 +4331,7 @@ class Run:
         os.makedirs(self.dir, exist_ok=True)
         # what the matrix reads (run_platform), not the name
         write_atomic(os.path.join(self.dir, "platform"), platform + "\n")
+        self.build = {"build": BUILD} if platform == "android" else {}   # of the attempts made now
         self.lock = threading.Lock()
         self.ids = ids
         rj, sj = os.path.join(self.dir, "results.json"), os.path.join(self.dir, "shots.json")
@@ -4002,13 +4343,27 @@ class Run:
         self.held = {cid: self.results.pop(cid) for cid in self.prev}
         self.spans = []     # [port, case id, start, end] of every case ended, for "beside"
         self.active = {}    # port: (case id, start) of the case running there now
-        self.shots = [x for x in old if x[0] not in ids]   # [case id, group, file, note]
+        self.shots = old         # [case id, group, file, note]
+        self.stale = set(ids)    # whose shots are of the run before: gone once the case is run again
+        self.away = set()        # recorded 在别处跑 by this run
+
+    def _drop_old_shots(self, cid):
+        if cid not in self.stale:
+            return
+        self.stale.discard(cid)
+        self.shots = [x for x in self.shots if x[0] != cid]
         for f in os.listdir(self.dir):
-            if f.endswith(".png") and f.rsplit("-", 1)[0] in ids:
+            if f.endswith(".png") and f.rsplit("-", 1)[0] == cid:
                 os.remove(os.path.join(self.dir, f))
+
+    def _ran_before(self, cid):
+        """cid's result from before this run, if a build ran it: this run's 在别处跑 says nothing newer"""
+        was = self.held.get(cid)
+        return was if was and was[0] != "在别处跑" and build_ran(was) else None
 
     def add_shot(self, c, im, note):
         with self.lock:
+            self._drop_old_shots(c.id)
             n = sum(1 for x in self.shots if x[0] == c.id) + 1
             f = f"{c.id}-{n}.png"
             im.save(os.path.join(self.dir, f))
@@ -4035,10 +4390,17 @@ class Run:
             beside = [x[1] for x in self.spans if x[0] != dev and x[2] < end and x[3] > start] + \
                      [cid for p, (cid, s) in self.active.items() if p != dev and s <= end]
             self.spans.append([dev, c.id, start, end])
-            att = self.prev.pop(c.id, []) + [{"at": datetime.datetime.now().isoformat(timespec="seconds"),
-                                              "dev": dev, "state": state, "seen": seen,
-                                              "secs": round(secs, 1), "beside": list(dict.fromkeys(beside))}]
-            self.results[c.id] = (state, seen, dev, secs, att)
+            before = self.prev.pop(c.id, [])
+            if state == "在别处跑":
+                self.away.add(c.id)
+            if state == "在别处跑" and (was := self._ran_before(c.id)):
+                self.results[c.id] = was
+            else:
+                self._drop_old_shots(c.id)
+                att = before + [{"at": datetime.datetime.now().isoformat(timespec="seconds"),
+                                 "dev": dev, "state": state, "seen": seen,
+                                 "secs": round(secs, 1), "beside": list(dict.fromkeys(beside)), **self.build}]
+                self.results[c.id] = (state, seen, dev, secs, att)
             tag = {"通过": ".", "失败": "F", "阻塞": "B", "跳过": "s", "待看图": "v", "在别处跑": "o"}[state]
             print(f"{tag} {c.id} {state} [{dev} {secs:.0f}s]" + (f" {seen[:80]}" if state in ("失败", "阻塞") else ""),
                   flush=True)
@@ -4125,7 +4487,7 @@ def run_case(d, c, run):
         state, seen = "跳过", str(e)
     except Elsewhere as e:
         state, seen = "在别处跑", str(e)
-    except Exception as e:  # a script error: blocked, with where
+    except (Exception, SystemExit) as e:  # a script error, a helper's sys.exit: blocked, with where
         tb = traceback.extract_tb(e.__traceback__)[-1]
         state, seen = "阻塞", stepped(d, f"脚本出错 {type(e).__name__}: {e} ({os.path.basename(tb.filename)}:{tb.lineno})")
     if ran:
@@ -4166,6 +4528,8 @@ class Scheduler:
         self.heavy = [[c] for c in sorted((c for c in cases if c.heavy and c.heavy_here()), key=lambda c: c.id)]
         self.active = []
         self.busy = set()   # the ports running a group now
+        self.stopped = {}   # port: why its thread ended before the cases did
+        self.left = {}      # case id: the port that ended with it in its group
         self.lock = threading.Condition()
         self.run, self.ports, self.voice, self.voice_fun = run, ports, voice, voice_fun
 
@@ -4207,6 +4571,7 @@ class Scheduler:
 
     def device_loop(self, port):
         d = Device(port, self.run, self.voice, self.voice_fun)
+        g = []
         try:
             if not d.start_dumper():
                 d.stop_dumper()   # falls back to `uiautomator dump`
@@ -4231,7 +4596,12 @@ class Scheduler:
                             dirty = False
                         else:
                             soft_reset(d, c.base, c.page)
-                    except Exception as e:   # any: the case is blocked, the device goes on
+                    except (Exception, SystemExit) as e:   # any: the case is blocked, the device goes on
+                        d.case = c
+                        try:
+                            d.end_screen()
+                        except Exception:   # evidence only
+                            pass
                         tb = traceback.extract_tb(e.__traceback__)[-1]
                         where = "" if isinstance(e, (Blocked, Fail)) else \
                             f"{type(e).__name__} ({os.path.basename(tb.filename)}:{tb.lineno}) "
@@ -4246,11 +4616,19 @@ class Scheduler:
                     # a case that failed half-way may have left anything behind
                     if self.run.results[c.id][0] in ("失败", "阻塞") and c.mutates:
                         dirty = True
-        except Exception as e:  # keep the other device going
-            print(f"device {port} stopped: {e}", flush=True)
+        except BaseException as e:  # a sys.exit too: said, and the other devices go on
+            why = str(e) if isinstance(e, (Blocked, SystemExit)) else f"{type(e).__name__}: {e}"
+            self.stopped[port] = why
+            self.left.update({c.id: port for c in g or ()})
+            print(f"device {port} stopped: {why}", flush=True)
         finally:
             self.done(port)   # a device stopped holds back no heavy case
             d.stop_dumper()
+
+    def why_left(self, cid):
+        """why case cid was not reached: its own device's end, else every device's"""
+        ends = {self.left[cid]: self.stopped[self.left[cid]]} if cid in self.left else self.stopped
+        return "没跑到（设备停了" + "".join(f"；{p}：{why}" for p, why in ends.items()) + "）"
 
     def done(self, port):
         """port runs nothing now and will take no more"""
@@ -4374,6 +4752,11 @@ def result_cell(v):
     return f"{v[0]}（第 {len(att)} 次；{before}）".replace("|", "/").replace("\n", " ")
 
 
+def build_ran(v):
+    """the build a result's last attempt ran on; "" where it ran elsewhere or no build was noted"""
+    return "" if v[0] == "在别处跑" else attempts_of(v)[-1].get("build", "")
+
+
 def by_id(i):
     return (i.split("-")[0], int(re.sub(r"\D", "", i) or 0), i)
 
@@ -4381,14 +4764,16 @@ def by_id(i):
 def table(results):
     """the results file's table, from results.json's {id: [state, seen, …]}; the cases that run
     elsewhere in a list of their own after it"""
-    lines = ["| 编号 | 结果 | 看到的 |", "|---|---|---|"]
+    builds = {cid: build_ran(v) for cid, v in results.items()}
+    both = len({b for b in builds.values() if b}) > 1   # a release's record: which build each ran on
+    lines = ["| 编号 | 包 | 结果 | 看到的 |", "|---|---|---|---|"] if both else ["| 编号 | 结果 | 看到的 |", "|---|---|---|"]
     away = []
     for cid in sorted(results, key=by_id):
         st, seen, *_ = results[cid]
         if st == "在别处跑":
             away.append(f"- {cid}：{seen}")
             continue
-        lines.append(f"| {cid} | {result_cell(results[cid])} | {seen.replace('|', '/').replace(chr(10), ' ')} |")
+        lines.append(f"| {cid} | " + (f"{builds[cid]} | " if both else "") + f"{result_cell(results[cid])} | {seen.replace('|', '/').replace(chr(10), ' ')} |")
     if away:
         lines += ["", f"## 在别处跑（{len(away)} 条，不在这里跑，不算跳过）", ""] + away
     return lines
@@ -4403,11 +4788,15 @@ def write_results(run, cases, version, ports, wall, sheets, voice=True):
     dev = (f"- 设备：Android 模拟器（AVD {AVD}，android-{sdk} google_apis {ABI}），1080×2340，"
            f"440 dpi，简体中文；{len(ports)} 台（{', '.join('emulator-' + p for p in ports)}）；"
            f"实体键盘是 uat/tools/emu-keyboard.sh 的 uinput USB 键盘")
+    ran = [build_ran(v) for v in run.results.values()]
+    ran = {b: ran.count(b) for b in ("release", "debug") if b in ran}
+    packages = "、".join(f"{b}（{package_of(b)}）跑 {n} 条" for b, n in ran.items()) + f"，{version}" if len(ran) > 1 else \
+        f"{BUILD}（{PKG}）{version}"
     lines = [f"# {run.name}", "", dev,
-             f"- 包：{ABI} {BUILD}（{PKG}）{version}，{'文字包和语音包' if voice and BUILD == 'debug' else '文字包'}"
+             f"- 包：{ABI} {packages}，{'文字包和语音包' if voice and BUILD == 'debug' else '文字包'}"
              + ("；UAT_G12=1（每条用例开头经 RustEngineProbe 的 get 核对引擎已加载、文件已映射）" if G12 else ""),
              # the ids of a short rerun say which rows are new; a whole run is just its count
-             f"- 跑法：`uat/tools/uat.py run`（最近一次跑 {sum(1 for i in run.ids if run.results.get(i, ('',))[0] != '在别处跑')} 条"
+             f"- 跑法：`uat/tools/uat.py {'release' if len(ran) > 1 else 'run'}`（最近一次跑 {sum(1 for i in run.ids if i not in run.away)} 条"
              f"{'：' + ', '.join(run.ids) if len(run.ids) <= 12 else ''}，用时 {wall:.0f} s）；"
              f"共 {sum(1 for v in run.results.values() if v[0] != '在别处跑')} 条：" + counts_text(run.results),
              f"- 图：`dev/uat-out/{run.name}/`（{len(sheets)} 张拼图）；待看图的看过拼图后用 `uat.py mark` 改",
@@ -4737,23 +5126,100 @@ def up(port="5556"):
 
 
 
-def install(d, voice=True, packs=True, voice_fun=False):
+# a run's own copy of the APKs and packs it installs (hold_files), laid out as the checkout is; a release's two runs
+# get it from the command over them
+HELD = os.environ.get("UAT_HELD")
+
+
+def newest_apk(build):
+    """the newest installable APK of [build], None when there is none"""
     # UAT_APK_REPO: another checkout's build under this one's cases (the voice cases need a debug build)
-    apk_repo = os.environ.get("UAT_APK_REPO", REPO)
-    apks = sorted((os.path.join(dp, f) for dp in [os.path.join(apk_repo, f"app/build/outputs/apk/{BUILD}")]
-                   if os.path.isdir(dp) for f in os.listdir(dp) if ABI in f and f.endswith(".apk") and not f.endswith("-unsigned.apk")),
-                  key=os.path.getmtime)
-    if not apks:
-        msg = f"no {BUILD} {ABI} APK: BUILD_ABI={ABI} ./gradlew :app:assemble{BUILD.capitalize()}"
-        if BUILD == "release":
-            msg += " (signed: the release key's environment set; an -unsigned.apk does not install)"
-        if d.case:   # inside a case (SET-01): that case is blocked, the run goes on
-            raise Blocked(msg)
-        sys.exit(msg)
+    dp = os.path.join(HELD or os.environ.get("UAT_APK_REPO", REPO), f"app/build/outputs/apk/{build}")
+    return max((os.path.join(dp, f) for f in (os.listdir(dp) if os.path.isdir(dp) else [])
+                if ABI in f and f.endswith(".apk") and not f.endswith("-unsigned.apk")), key=os.path.getmtime, default=None)
+
+
+def no_apk(build):
+    return f"no {build} {ABI} APK: BUILD_ABI={ABI} ./gradlew :app:assemble{build.capitalize()}" + \
+        (" (signed: the release key's environment set; an -unsigned.apk does not install)" if build == "release" else "")
+
+
+def testbed_apk():
+    dp = os.path.join(HELD or REPO, "testbed/build/outputs/apk/debug")
+    return max((os.path.join(dp, f) for f in (os.listdir(dp) if os.path.isdir(dp) else []) if f.endswith(".apk")),
+               key=os.path.getmtime, default=None)
+
+
+def clone(src, dst):
+    """[src] at [dst], its time kept (the newest is taken): on APFS a clone, neither time nor room"""
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if sys.platform != "darwin" or subprocess.run(["/bin/cp", "-cp", src, dst], capture_output=True).returncode:
+        shutil.copy2(src, dst)
+
+
+@contextlib.contextmanager
+def hold_files(builds, voice=False, voice_fun=False):
+    """the APKs of [builds] and the packs, all looked for before anything starts, then cloned into a directory of this
+    run's own: a Gradle task empties app/build/packs as it makes the packs anew, and a run under way reads them at every
+    reset. Removed as the run ends"""
+    global HELD
+    if HELD:
+        yield
+        return
+    lacking = [no_apk(b) for b in builds if not newest_apk(b)]
+    try:
+        listings = pack_listings(voice, voice_fun)
+        lacking += [f"no {pack}, which its listing names: ./gradlew :app:packs"
+                    for pack, _ in map(listed_pack, listings.values()) if not os.path.exists(pack)]
+        if not (voice or voice_fun):
+            # a novoice case may import it (ST-250): there if it was made, else that case says it is not
+            with contextlib.suppress(Blocked, SystemExit):
+                more = pack_listings(voice=True)
+                if os.path.exists(listed_pack(more["voice"])[0]):
+                    listings = more
+    except (Blocked, SystemExit) as e:
+        lacking.append(str(e))
+    if lacking:
+        sys.exit("\n".join(lacking))
+    here = os.path.join(OUT, f"held-{os.getpid()}")
+    for old in glob.glob(os.path.join(OUT, "held-*")):   # of a run that was killed
+        if re.fullmatch(r"held-\d+", os.path.basename(old)) and not running(int(old.rsplit("-", 1)[1])):
+            shutil.rmtree(old, ignore_errors=True)
+    try:
+        # the debug APK beside a release one where there is one: open_host's
+        for b in dict.fromkeys((*builds, "debug")):
+            if apk := newest_apk(b):
+                clone(apk, os.path.join(here, f"app/build/outputs/apk/{b}", os.path.basename(apk)))
+        if apk := testbed_apk():
+            clone(apk, os.path.join(here, "testbed/build/outputs/apk/debug", os.path.basename(apk)))
+        for listing in listings.values():
+            for f in (listing, listed_pack(listing)[0]):
+                clone(f, os.path.join(here, "app/build/packs", os.path.basename(f)))
+        HELD = here
+        yield
+    finally:
+        HELD = None
+        shutil.rmtree(here, ignore_errors=True)
+
+
+def running(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
+def install(d, voice=True, packs=True, voice_fun=False):
+    apk = newest_apk(BUILD)
+    if not apk:
+        stop(d, no_apk(BUILD))
     # the same version name is rebuilt between commits: the installed file is compared, not the name
     import hashlib
     h = hashlib.sha1()
-    with open(apks[-1], "rb") as f:
+    with open(apk, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     # one 幽默输入法 on the device: with both builds there the setup wizard (SET-01) can pick the other
@@ -4763,7 +5229,7 @@ def install(d, voice=True, packs=True, voice_fun=False):
     path = d.sh(f"pm path {PKG}").strip().split(":", 1)[-1]
     on_device = d.sh(f"sha1sum {path}").split()[:1] if path else []
     if on_device != [h.hexdigest()]:
-        d.adb("install", "-r", apks[-1], check=True, timeout=600)
+        d.adb("install", "-r", apk, check=True, timeout=600)
     d.sh(f"ime enable {IME}; ime set {IME}")
     if packs:
         import_packs(d, voice, voice_fun)
@@ -4778,20 +5244,31 @@ PACK_FILE_NAMES = {"voice": "voice-basic", "voice-fun": "voice-enhanced"}
 def pack_files(voice=True, voice_fun=False):
     """{slot: (the newest .youmopack the build made, its version)} of the packs a run imports; voice_fun:
     the enhanced voice pack (listing id voice-fun) fills the voice slot"""
+    return {slot: listed_pack(listing) for slot, listing in pack_listings(voice, voice_fun).items()}
+
+
+def listed_pack(listing):
+    """(the pack a listing names, beside it, its version)"""
+    with open(listing) as f:
+        meta = json.load(f)
+    return os.path.join(os.path.dirname(listing), meta["file"]), meta["version"]
+
+
+def pack_listings(voice=True, voice_fun=False):
+    """{slot: the newest listing (.json) of the pack} of the packs a run imports"""
+    packs = os.path.join(HELD, "app/build/packs") if HELD else PACKS
     out = {}
     ids = ["text"] + (["voice-fun"] if voice_fun else ["voice"] if voice else [])
     for pid in ids:
         # `youmo-voice-v`, not `youmo-voice-`: that would take the voice-fun pack's listing for the voice pack's
         prefixes = (f"youmo-{PACK_FILE_NAMES.get(pid, pid)}-v", f"youmo-{pid}-v")
-        listings = sorted((f for f in (os.listdir(PACKS) if os.path.isdir(PACKS) else [])
+        listings = sorted((f for f in (os.listdir(packs) if os.path.isdir(packs) else [])
                            if f.startswith(prefixes) and f.endswith(".json")),
-                          key=lambda f: os.path.getmtime(os.path.join(PACKS, f)))
+                          key=lambda f: os.path.getmtime(os.path.join(packs, f)))
         if not listings:
             task = "packVoiceFunPack -Pyoumo.voiceFunModelDir=<dir>" if pid == "voice-fun" else "packs"
-            sys.exit(f"no {pid} pack in app/build/packs: ./gradlew :app:{task}")
-        with open(os.path.join(PACKS, listings[-1])) as f:
-            meta = json.load(f)
-        out["voice" if pid == "voice-fun" else pid] = (os.path.join(PACKS, meta["file"]), meta["version"])
+            stop(None, f"no {pid} pack in app/build/packs: ./gradlew :app:{task}")
+        out["voice" if pid == "voice-fun" else pid] = os.path.join(packs, listings[-1])
     return out
 
 
@@ -4830,6 +5307,7 @@ def file_sha256(path):
     return h.hexdigest()
 
 
+@both_builds
 def import_packs(d, voice=True, voice_fun=False):
     """the packs a run needs imported, once a device: those there at the build's version, of the same
     file as last imported and still the generation that import made, are kept (an import of the same
@@ -5011,18 +5489,140 @@ def start_server():
     return p
 
 
-def run_name(day, ver, avd):
-    """the run's record: another AVD's run (UAT_AVD=youmo29) its own, or the same day's runs of one
-    build on two AVDs read and wrote each other's results"""
-    return f"{day.isoformat()}-emulator-{ver}" + ("" if avd == "youmo" else f"-{avd}")
+def run_name(day, ver, avd, build):
+    """the run's record: each build's its own, and another AVD's (UAT_AVD=youmo29), or the same day's runs of one
+    version read and wrote each other's results"""
+    return f"{day.isoformat()}-emulator-{ver}-{build}" + ("" if avd == "youmo" else f"-{avd}")
+
+
+def asked(a):
+    """the cases --ids and --areas name, all of them for neither"""
+    # every script loaded (the sheets and the results file show all cases of the run)
+    load_scripts()
+    areas = a.areas.split(",") if a.areas else None
+    return [c for c in CASES.values() if (not a.ids or c.id in a.ids.split(","))
+            and (not areas or c.area in areas)]
+
+
+def with_devices(devices, run):
+    """run(ports): the ports given, up already; "auto": as many as memory allows, started here and brought down after"""
+    if devices != "auto":
+        return run([emu_port(p) for p in devices.split(",")])
+    ports = auto_ports()
+    try:   # a Ctrl-C while they boot too: each in its own session, the signal does not reach them
+        return run(up_many(ports))
+    finally:
+        down_all(ports)
+
+
+STOP_S = 60   # what a run told to stop has for its finally blocks
+
+
+def end_on_signals():
+    """SIGTERM ends this process as Ctrl-C does, its finally blocks run; only the first of either counts, or a second
+    would cut them short"""
+    def end(*_):
+        for s in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(s, signal.SIG_IGN)
+        raise KeyboardInterrupt
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, end)
+
+
+def run_part(args, env):
+    """a `run` of its own to its end, its exit status; stopped with this process, by a signal it can clean up after
+    (killed, it leaves its page server on the port)"""
+    p = subprocess.Popen(args, env=env)
+    try:
+        return p.wait()
+    finally:
+        if p.poll() is None:
+            p.send_signal(signal.SIGTERM)
+            try:
+                p.wait(STOP_S)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+
+
+# the file the big word list's cases are written for
+FROST_SHA256 = "86473190c505691c7f1ef7b87345a16b555c75fea30527f472a151b6eb1ad41f"
+
+
+def _is_frost(path):
+    if not path or not os.path.isfile(path):
+        return False
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest() == FROST_SHA256
+
+
+# what cases take from outside the app's APK and the packs: (which, by id or by the helper their code calls; whether it is
+# there; how to have it)
+OUTSIDE = (
+    ("frost", lambda: _is_frost(os.environ.get("UAT_FROST")), "UAT_FROST=<frost_dict_for_fcitx5.txt> (uat/README.md)"),
+    ("testbed", lambda: testbed_apk() is not None, "./gradlew :testbed:assembleDebug"),
+    (("ST-203", "ST-215"), lambda: shutil.which("node") is not None, "node on the PATH"),
+    (("ST-215",), lambda: os.path.isfile(os.path.join(REPO, "lib/keyboard-scene/build/youmo-engine/youmo-engine.js")),
+     "./gradlew :lib:keyboard-scene:youmoEngine"),
+)
+
+
+def takes(c, which):
+    return c.fn is not None and which in _code_of(c.fn)[0] if isinstance(which, str) else c.id in which
+
+
+def lacking(cases):
+    """a line for each thing [cases] need that is not there"""
+    lines = []
+    for which, there, how in OUTSIDE:
+        ids = [c.id for c in cases if takes(c, which)]
+        if ids and not there():
+            lines.append(f"{'、'.join(ids[:5])}{'…' if len(ids) > 5 else ''}: {how}")
+    return lines
+
+
+def cmd_release(a):
+    """a release's device run: what the release build can do on the release APK, then the debug cases, and those of no
+    voice pack, on the debug one, each a `run` of its own (a build is this module's for its whole life), into one record"""
+    cases = asked(a)
+    if not cases:
+        sys.exit("no cases")
+    lacks = lacking([c for c in cases if place(c.needs) in ("device", "release", "debug", "novoice")])
+    if lacks:
+        sys.exit("\n".join(["not started, these cases lack what they need:", *lacks]))
+    parts = {b: [c.id for c in cases if (place(c.needs) in ("debug", "novoice")) == (b == "debug")]
+             for b in ("release", "debug")}
+    with hold_files(("release", "debug"), voice=any(place(c.needs) == "novoice" for c in cases)):
+        versions = {b: apk_version(newest_apk(b), b) for b in parts}
+        if len(set(versions.values())) > 1:
+            sys.exit(f"the two APKs are not of one version, build both anew: {versions}")
+        name = run_name(datetime.date.today(), versions["release"], AVD, "release")
+
+        def both(ports):
+            failed = []
+            for build, ids in parts.items():
+                if ids and run_part([sys.executable, os.path.abspath(__file__), "run", "--devices", ",".join(ports), "--no-voice",
+                                     "--record", name, "--ids", ",".join(ids)],
+                                    {**os.environ, "UAT_BUILD": build, "UAT_HELD": HELD}):
+                    failed.append(build)
+            return failed
+        failed = with_devices(a.devices, both)
+    results = read_json(os.path.join(OUT, name, "results.json"), {})
+    told = [f"the {' and the '.join(failed)} build's part did not finish"] if failed else []
+    told += [f"{state} {'、'.join(ids)}" for state in ("失败", "阻塞")
+             if (ids := [c.id for c in cases if results.get(c.id, ("",))[0] == state])]
+    if told:
+        sys.exit("\n".join([*told, f"the record: uat/runs/{name}.md"]))
+
+
+def apk_version(path, build):
+    """the version in an APK's file name (io.github.sraw.youmo-<version>-<abi>-<build>.apk)"""
+    m = re.fullmatch(rf"{re.escape(package_of('release'))}-(.+)-{ABI}-{build}\.apk", os.path.basename(path))
+    return m.group(1) if m else os.path.basename(path)
 
 
 def cmd_run(a):
-    # every script loaded (the sheets and the results file show all cases of the run), these run
-    load_scripts()
-    areas = a.areas.split(",") if a.areas else None
-    cases = [c for c in CASES.values() if (not a.ids or c.id in a.ids.split(","))
-             and (not areas or c.area in areas)]
+    cases = asked(a)
     platform = getattr(a, "platform", "android")
     if platform != "android":
         cases = [c for c in cases if platform in c.platforms or a.ids]
@@ -5032,13 +5632,9 @@ def cmd_run(a):
         return run_ios(a, cases)
     if platform == "harmony":
         return run_harmony(a, cases)
-    if a.devices == "auto":   # as many as memory allows, started here and brought down after
-        ports = auto_ports()
-        try:   # a Ctrl-C while they boot too: each in its own session, the signal does not reach them
-            return run_on(a, cases, up_many(ports))
-        finally:
-            down_all(ports)
-    return run_on(a, cases, [emu_port(p) for p in a.devices.split(",")])
+    debug = BUILD == "debug"   # the release build's cases take no voice pack
+    with hold_files((BUILD,), voice=debug and not a.no_voice, voice_fun=debug and getattr(a, "voice_fun", False)):
+        return with_devices(a.devices, lambda ports: run_on(a, cases, ports))
 
 
 def up_many(ports):
@@ -5078,9 +5674,6 @@ def run_on(a, cases, ports):
         print(f"--voice-fun ignored: only a debug build imports the enhanced voice pack (UAT_BUILD={BUILD}); "
               "its cases are reported elsewhere", file=sys.stderr, flush=True)
     HTTP_PORT = HTTP_PORT or http_port(ports[0])
-    if BUILD != "debug":
-        # checked before any device starts: a missing pack's exit on a device's thread would end it unrecorded
-        pack_files(voice=False)
     for p in ports:
         d = Device(p)
         if d.sh("getprop sys.boot_completed").strip() != "1":
@@ -5093,7 +5686,7 @@ def run_on(a, cases, ports):
         install(d, not a.no_voice and BUILD == "debug", packs=BUILD == "debug", voice_fun=fun)
         d.adb("reverse", "tcp:8000", f"tcp:{HTTP_PORT}", check=True)
     ver = version(Device(ports[0]))
-    name = run_name(datetime.date.today(), ver, AVD)
+    name = getattr(a, "record", None) or run_name(datetime.date.today(), ver, AVD, BUILD)
     run = Run(name, [c.id for c in cases])
     # a case since removed from the scripts leaves the record, or its last row comes back each run
     for cid in [k for k in run.results if k not in CASES]:
@@ -5102,7 +5695,8 @@ def run_on(a, cases, ports):
     t0 = time.time()
     try:
         sch = Scheduler(cases, run, ports, not a.no_voice, fun)
-        threads = [threading.Thread(target=sch.device_loop, args=(p,)) for p in ports]
+        # daemons: a run told to stop ends with the case under way, not after all the rest
+        threads = [threading.Thread(target=sch.device_loop, args=(p,), daemon=True) for p in ports]
         for t in threads:
             t.start()
         for t in threads:
@@ -5113,18 +5707,21 @@ def run_on(a, cases, ports):
     wall = time.time() - t0
     for c in cases:
         if c.id not in run.results:
-            run.record(c, "阻塞", "没跑到（设备停了）", "-", 0)
+            run.record(c, "阻塞", sch.why_left(c.id), "-", 0)
     sheets = build_sheets(run, cases)
     p = write_results(run, cases, ver, ports, wall, sheets, not a.no_voice)
     counts = {}
     for cid in run.ids:
-        st = run.results[cid][0]
-        counts[st] = counts.get(st, 0) + 1
-    nshots = sum(1 for x in run.shots if x[0] in run.ids)
-    away = counts.pop("在别处跑", 0)
+        if cid not in run.away:
+            st = run.results[cid][0]
+            counts[st] = counts.get(st, 0) + 1
+    nshots = sum(1 for x in run.shots if x[0] in run.ids and x[0] not in run.away)
+    away = len(run.away)
     print(f"{len(run.ids) - away} cases in {wall:.0f} s: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
           + (f"; {away} run elsewhere (在别处跑)" if away else ""))
     print(f"results {os.path.relpath(p, REPO)}; {len(sheets)} sheets, {nshots} shots in {os.path.relpath(run.dir, REPO)}/")
+    if sch.stopped:
+        sys.exit("stopped before its cases were done: " + "; ".join(f"{p}: {why}" for p, why in sorted(sch.stopped.items())))
 
 
 class Faults:
@@ -5303,9 +5900,55 @@ def harmony_version():
     return m.group(1) if m else "?"
 
 
+# from the best to the worst: what a case run on both packages is recorded as
+HARMONY_WORST = ("通过", "待看图", "跳过", "阻塞", "失败")
+
+
+def harmony_passes(d, cases, run, haps=None):
+    """[cases] on each package that has some: those in [haps] installed in turn, else the one installed"""
+    if haps:
+        packages = [p for p in ("main", "nopack") if any(p == "nopack" and harmony_wants(c) & {HARMONY_NOPACK, HARMONY_BOTH}
+                                                         or p == "main" and HARMONY_NOPACK not in harmony_wants(c) for c in cases)]
+        missing = [p for p in packages if not os.path.exists(os.path.join(haps, p, "entry-default-signed.hap"))]
+        if missing:
+            sys.exit(f"{haps} 里没有 {'、'.join(missing)}：先跑 uat/tools/harmony-haps.sh")
+    else:
+        packages = [d.package()]
+    elsewhere = {}
+    for p in packages:
+        if haps:
+            d.room()
+            d.install(os.path.join(haps, p))
+            if d.package() != p:
+                sys.exit(f"{haps}/{p} 装上以后不是 {p} 包（自带文字包的才是 main）")
+        width = d.width()
+        here = []
+        for c in cases:
+            if c.unmet(d):   # neither package's
+                if c.id not in run.results:
+                    here.append(c)
+            elif why := harmony_lacks(c, p, width):
+                elsewhere[c.id] = why
+            else:
+                here.append(c)
+        before = {c.id: run.results[c.id] for c in here if c.id in run.results}
+        run.prev.update({cid: r[4] for cid, r in before.items()})
+        run_cases_on(d, here, run)
+        for c in here:
+            if c.id in before:
+                old, new = before[c.id], run.results[c.id]
+                if HARMONY_WORST.index(old[0]) > HARMONY_WORST.index(new[0]):
+                    run.results[c.id] = (old[0], f"{old[1]}（另一个包：{new[0]}）", *new[2:])
+                    run.save()
+    for c in cases:
+        if c.id not in run.results:
+            run.record(c, "在别处跑", f"鸿蒙：{elsewhere[c.id]}", d.port, 0)
+
+
 def run_harmony(a, cases):
-    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time; the app
-    installed there before (harmony/tools/build-hap.sh, hdc install); its text pack is imported by the first case"""
+    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time. With --haps the run installs
+    the packages of uat/tools/harmony-haps.sh itself: main for all but the cases that want nopack, then nopack for those;
+    without it the app is the one installed there before, and the other package's cases are 在别处跑"""
     serial = a.hdc or (subprocess.run([HDC, "list", "targets"], capture_output=True, text=True).stdout.split() or [""])[0]
     if not serial or serial.startswith("["):
         sys.exit("no HarmonyOS device (--hdc <serial>; hdc list targets)")
@@ -5322,7 +5965,7 @@ def run_harmony(a, cases):
     except Blocked as e:
         sys.exit(f"{e}：闪退了也不会知道")
     t0 = time.time()
-    run_cases_on(d, cases, run)
+    harmony_passes(d, cases, run, a.haps)
     counts = {}
     for cid in run.ids:
         counts[run.results[cid][0]] = counts.get(run.results[cid][0], 0) + 1
@@ -5332,7 +5975,7 @@ def run_harmony(a, cases):
 
 # the test sources `uat.py jvm` reads @Uat from
 JVM_ROOTS = [os.path.join(REPO, p) for p in ("app/src/test", "lib/ime-core/src/test", "lib/engine-binding/src/test",
-                                             "lib/ime-eval/src/uatTest", "lib/keyboard-scene/src/commonTest")]
+                                             "lib/ime-eval/src/uatTest", "lib/keyboard-scene/src/commonTest", "lib/keyboard-scene/src/jvmTest")]
 # the Rust tests it reads // @Uat from, and the `cargo test` output their results come from
 CARGO_ROOTS = [os.path.join(REPO, "lib/engine-rs")]
 CARGO_LOG = "lib/engine-rs/target/test.log"
@@ -5751,7 +6394,7 @@ def not_neutral(c):
     that is not an input method or keyboard chosen, a step beyond DRIVER_STEPS or called with arguments Driver's
     does not take, or the driver handed to anything (a helper may do what DRIVER_STEPS cannot)"""
     why = []
-    if c.needs:
+    if c.needs and kinds_of(c.needs) != ["debug"]:   # Android's build alone
         why.append(f"needs {c.needs}")
     if c.base != "B0" and c.base not in IM_BASES and c.base not in PINYIN_KEYBOARDS:
         why.append(f"base {c.base}")
@@ -5821,7 +6464,7 @@ def tally(cases, priority, jvm_line, everywhere=(), ios_found=None, harmony_foun
         n[where] += 1
         if where == "device" and cid in jvm_line:
             n["smoke"] += 1
-        if where == "device" and cid in everywhere:
+        if where in ("device", "debug") and cid in everywhere:
             n["everywhere"] += 1
         if where == "jvm" and cid not in jvm_line:
             problems.append(f"{cid}: needs=jvm but no **JVM** line in its .md")
@@ -5953,13 +6596,13 @@ def counts_line(n):
     elsewhere = n["total"] - n["device"]
     return (f"现在共 {n['total']} 条（" + "、".join(f"{k} {v}" for k, v in n["prios"].items()) + "）："
             f"模拟器上跑 {n['device']} 条（其中 {n['smoke']} 条在 JVM 上也断言，设备上留作冒烟或照跑；"
-            f"{n['everywhere']} 条标了三个平台都跑），"
+            f"算上 debug 包的，{n['everywhere']} 条标了三个平台都跑），"
             f"在别处跑 {elsewhere} 条（" + "、".join(f"{v} {n[k]}" for k, v in ELSEWHERE.items()) + "）。")
 
 
 # the crates of lib/engine-rs every platform runs (voice: every one with voice typing), dict, which compiles the data all
 # of them read, and replay, which feeds recorded keys and touches to the board
-SHARED_CRATES = ("backup", "board", "core", "dict", "host", "kernel", "pack", "replay", "scene", "settings", "voice", "zip")
+SHARED_CRATES = ("backup", "board", "core", "dict", "host", "kernel", "pack", "replay", "scene", "settings", "skin-zip", "voice", "zip")
 # the others, the doors to the shared code and what only HarmonyOS and iPhone put over it, and the platforms they are
 # under: a test in them never reaches the platform's own code, so it is told apart and shows no platform's part
 DOOR_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("harmony",), "ffi-ios": ("ios",),
@@ -5967,6 +6610,8 @@ DOOR_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("ha
 REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
+# each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
+UNSHOWN = {"android": 219, "harmony": 1011, "ios": 634}
 
 
 def crate_problems(root):
@@ -6024,8 +6669,8 @@ def scripted_on(c, p):
     where = place(c.needs)
     if where == "release":
         return "scripted" in kinds
-    return where in {"android": ("device", "voice", "voicefun", "novoice"), "harmony": ("device", "harmony"),
-                     "ios": ("device", "ios")}[p]
+    return where in {"android": ("device", "voice", "voicefun", "novoice", "debug"), "harmony": ("device", "debug", "harmony"),
+                     "ios": ("device", "debug", "ios")}[p]
 
 
 def parity(cases, priority, marked, absent, side):
@@ -6068,6 +6713,20 @@ def parity(cases, priority, marked, absent, side):
     return out, problems
 
 
+def unshown_problems(par, most):
+    """where more of a platform's own cases go unasserted than [most] ({platform: number}) or, the number out of date, fewer"""
+    out = []
+    for p in PLATFORMS:
+        n = len(par[p]["own"] - par[p]["shown"])
+        if n > most[p]:
+            out.append(f"{p}: {n} cases have the feature and no test or script of its own that asserts them, {most[p]} at most "
+                       f"(UNSHOWN in uat.py). Give each new case a test with its @Uat there, a script with platforms=, or a line "
+                       f"in uat/platforms.tsv saying why {p} has no such feature; `uat.py counts --gaps {p}` lists them")
+        elif n < most[p]:
+            out.append(f"{p}: {n} cases go unasserted now, fewer than the {most[p]} of UNSHOWN in uat.py: write {n} there")
+    return out
+
+
 def parity_lines(par, priority):
     """the README's lines of the platforms' counts, P0 apart"""
     def n(ids):
@@ -6087,6 +6746,30 @@ def parity_lines(par, priority):
 
 
 CASES_RE = re.compile(r"\d\d-.*\.md$")
+# the line a debug case has in its .md
+DEBUG_NOTE = "- **注**：脚本在 debug 包上跑"
+
+
+def debug_noted():
+    """the ids of the cases whose .md has DEBUG_NOTE"""
+    out, cur = set(), None
+    for f in sorted(os.listdir(UAT)):
+        if CASES_RE.match(f):
+            for line in open(os.path.join(UAT, f), encoding="utf-8"):
+                if m := HEAD_RE.match(line):
+                    cur = m.group(1)
+                elif line.startswith(DEBUG_NOTE):
+                    out.add(cur)
+    return out
+
+
+def debug_problems(cases, noted):
+    """where a script and its page tell the build otherwise, and a case for the release build that needs the debug one"""
+    marked = {c.id for c in cases if place(c.needs) == "debug"}
+    return [f"{i}: needs=debug but its .md has no line 「{DEBUG_NOTE}…」" for i in sorted(marked - noted, key=by_id)] + \
+        [f"{i}: its .md has the line 「{DEBUG_NOTE}…」 but its script runs on a release build too" for i in sorted(noted - marked, key=by_id)] + \
+        [f"{c.id}: needs={c.needs.split(':', 1)[0]} runs on the release build, which cannot do what it does: {'，'.join(found)}"
+         for c in cases if {"release", "scripted"} <= set(kinds_of(c.needs)) and (found := debug_door(c.fn))]
 
 
 def shared_marked():
@@ -6142,8 +6825,9 @@ def cmd_counts(a):
     texts = {f: open(os.path.join(UAT, f), encoding="utf-8").read() for f in os.listdir(UAT) if CASES_RE.match(f)}
     problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
+    problems += debug_problems(CASES.values(), debug_noted())
     par, _, more = platforms_now()
-    problems += more
+    problems += more + unshown_problems(par, UNSHOWN)
     if a.gaps:
         for cid in sorted(par[a.gaps]["own"] - par[a.gaps]["shown"], key=lambda i: (priority.get(i, ""), by_id(i))):
             print(priority.get(cid), cid, CASES[cid].title + ("（只测了接口）" if cid in par[a.gaps]["door"] else ""))
@@ -6175,7 +6859,12 @@ def cmd_platforms(a):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    rel = sub.add_parser("release", help="a release's device run: the release APK's cases, then the debug APK's, in one record")
+    rel.add_argument("--areas")
+    rel.add_argument("--ids")
+    rel.add_argument("--devices", default="auto")
     r = sub.add_parser("run")
+    r.add_argument("--record", help=argparse.SUPPRESS)   # the record's name, for cmd_release
     r.add_argument("--areas")
     r.add_argument("--ids")
     r.add_argument("--devices", default=",".join(PORTS))
@@ -6183,6 +6872,9 @@ def main():
                    help="ios: the cases tagged for it on the simulator --sim (ios/tools/build.sh first); harmony: "
                         "on the device --hdc (the app installed first: harmony/tools/build-hap.sh)")
     r.add_argument("--hdc", help="HarmonyOS: the device's serial (default hdc's first)")
+    r.add_argument("--haps", nargs="?", const=HARMONY_HAPS,
+                   help="HarmonyOS: install the packages of uat/tools/harmony-haps.sh and run each case on the one it wants "
+                        "(default directory dev/uat-out/harmony-haps)")
     r.add_argument("--real-device", action="store_true",
                    help="HarmonyOS: run on a device that is not an emulator (each case clears the app's data)")
     r.add_argument("--sim", default="youmo-ios-uat", help="the iOS simulator's name (a clone of its own)")
@@ -6228,11 +6920,16 @@ def main():
     mx.add_argument("runs", nargs="*", help="run names under dev/uat-out or run dirs; none: the newest of each platform")
     mx.add_argument("--name", help="the record's name (default <day>-matrix-<git describe>)")
     a = ap.parse_args()
+    if a.cmd in ("run", "release"):
+        end_on_signals()
     if a.cmd == "run":
         cmd_run(a)
+    elif a.cmd == "release":
+        cmd_release(a)
     elif a.cmd == "list":
-        load_scripts(a.areas.split(",") if a.areas else None)
-        for c in sorted(CASES.values(), key=lambda c: (c.group, c.order(), c.id)):
+        load_scripts()   # all: mark_debug's
+        areas = a.areas.split(",") if a.areas else None
+        for c in sorted((c for c in CASES.values() if not areas or c.area in areas), key=lambda c: (c.group, c.order(), c.id)):
             print(c.group, c.id, {0: "read", 1: "learn-clean", 2: "learn", 3: "mutate"}[c.order()],
                   "visual" if c.visual else "", c.needs or "")
     elif a.cmd == "packs":
@@ -6270,4 +6967,7 @@ def main():
 sys.modules.setdefault("uat", sys.modules[__name__])
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("stopped")

@@ -10,6 +10,7 @@ mod chaizi;
 mod common_word_book;
 mod common_words;
 mod custom_phrases;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod emoji;
 mod keyed_lines;
@@ -28,14 +29,14 @@ pub use common_word_book::{CommonWordBook, SaveWords, Spelling};
 pub use common_words::{
     Also, CommonWords, Found, Guess, Imported, Index, Problem, Read, Skipped, Spell, Word, WordKind,
 };
-pub use custom_phrases::{CustomPhrases, Offered, Phrase};
+pub use custom_phrases::{CustomPhrases, ImportedPhrases, MAX_PHRASES, Offered, Phrase};
 pub use emoji::EmojiData;
 pub use keyed_parts::{CharWeights, KeyedParts};
 pub use phrase_book::{PhraseBook, SavePhrases};
 pub use phrase_keys::{PhraseKeys, Taken, Ways};
 pub use shuangpin_parts::{ShuangpinParts, with_taken};
 pub use symbols::Symbols;
-pub use text_variables::{Now, Piece, TextProblem, TextVariables};
+pub use text_variables::{Now, Piece, Rate, TextProblem, TextVariables};
 
 /// Kotlin's `lines()`: apart at `\r\n`, `\n` or `\r`; a final break leaves an empty last line.
 pub fn kt_lines(text: &str) -> Vec<&str> {
@@ -87,15 +88,6 @@ pub(crate) fn regex_space(c: char) -> bool {
 /// A String's `length`: UTF-16 units.
 pub(crate) fn len16(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
-}
-
-/// `Float.compareTo`: -0 before 0, NaN after everything.
-pub(crate) fn java_compare(a: f32, b: f32) -> std::cmp::Ordering {
-    let key = |x: f32| if x.is_nan() { f32::NAN.to_bits() as i32 } else { x.to_bits() as i32 };
-    let (ka, kb) = (key(a), key(b));
-    // Java's floatToIntBits order: flipping the negatives' magnitude bits sorts them as numbers
-    let flip = |k: i32| if k < 0 { k ^ i32::MAX } else { k };
-    flip(ka).cmp(&flip(kb))
 }
 
 /// `distinct()`: first of each, in order.

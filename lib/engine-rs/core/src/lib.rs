@@ -13,6 +13,7 @@
 //! the bit on every platform, which the golden files hold them to.
 
 pub mod data;
+#[cfg(feature = "golden")]
 pub mod dump;
 pub mod english;
 pub mod glide;
@@ -26,11 +27,12 @@ pub mod reading;
 pub mod rerank;
 pub mod runtime;
 pub mod session;
+#[cfg(feature = "golden")]
 pub mod stand_in;
 pub mod store;
 pub mod stroke;
 pub mod table;
-pub mod table_dump;
+#[cfg(feature = "golden")]
 pub mod table_session_dump;
 pub mod text;
 pub mod user;

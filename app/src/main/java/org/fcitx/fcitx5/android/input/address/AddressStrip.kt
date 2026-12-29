@@ -21,7 +21,7 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustAddressSuggestions
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
+import org.fcitx.fcitx5.android.input.editing.FieldWritten
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.utils.rippleDrawable
 import splitties.dimensions.dp
@@ -66,7 +66,7 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
         }
         learns = !capFlags.hasAny(CapabilityFlag.PasswordOrSensitive) && !FcitxApplication.getInstance().isDirectBootMode &&
             prefs.internal.useHabits.getValue()
-        val name = ContextMemory.field(info.packageName, info.fieldId, info.inputType, info.fieldName, info.hintText)
+        val name = FieldWritten.field(info.packageName, info.fieldId, info.inputType, info.fieldName, info.hintText)
         val read = if (field != null && learns) Around.read(service.currentInputConnection, info.initialSelStart == info.initialSelEnd && info.initialSelStart >= 0) else null
         service.addressLearning.start(name, field, learns, read?.whole, read = read != null, AddressStore.forgotten)
             ?.let(AddressStore::learn)

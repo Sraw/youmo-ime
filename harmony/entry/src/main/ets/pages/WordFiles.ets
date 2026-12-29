@@ -8,30 +8,33 @@ import { prepareImport } from 'libyoumo_ohos.so';
 import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed, PickedForBase } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
 import { saveCopy } from '../common/Files';
-import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
+import { OpenedFiles } from '../common/OpenedFiles';
+import { kindOf } from '../common/OpenedKind';
+import { NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
+import { clearToDo } from '../common/ClearLearned';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
-  exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId,
+  exportToDo, IMPORT_ASKED, ImportAsk, importAskedToo, importConfirm, importFile, importResult, importsAsked, importStatus, importToDo, LET_GO, MAKE, nextId,
   listDescribed, PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
-import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
+import { AnswerWatch, ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
 import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// how often what the keyboard wrote is read while it is waited for
-const WAITING_MS = 1000;
 
 @Entry
 @ComponentV2
 struct WordFilesPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local busy: boolean = false;
   @Local reading: boolean = false;
   @Local field: string = '';
   private readonly read: ListsRead = new ListsRead();
-  private timer: number = -1;
+  private readonly watch: AnswerWatch = new AnswerWatch(
+    () => this.waiting() || this.s.wordsAsked !== this.s.wordsAnswered, () => this.reread());
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.context(), Writer.APP);
@@ -39,25 +42,25 @@ struct WordFilesPage {
     if (this.store.shared && this.s.appOk) {
       this.put(WORDS_ASKED, `${Date.now()}`);
     }
+    const opened = OpenedFiles.take('pages/WordFiles');
+    if (opened !== undefined) {
+      // the data moved first; one that did not move, the import says
+      this.store.migrate().catch(() => {}).then(() => this.importPicked(opened));
+    }
   }
 
   onPageShow(): void {
     this.reread();
     this.sweep();
-    // the keyboard opened on this page's field answers while the page stays shown
-    this.timer = setInterval(() => {
-      if (this.waiting() || this.s.wordsAsked !== this.s.wordsAnswered) {
-        this.reread();
-      }
-    }, WAITING_MS);
+    this.watch.shown();
   }
 
   onPageHide(): void {
-    clearInterval(this.timer);
+    this.watch.hidden();
   }
 
   aboutToDisappear(): void {
-    clearInterval(this.timer);
+    this.watch.hidden();
   }
 
   private waiting(): boolean {
@@ -144,18 +147,20 @@ struct WordFilesPage {
     return store;
   }
 
-  private async importPicked(): Promise<void> {
+  // [from]: opened from another app
+  private async importPicked(from?: string): Promise<void> {
     const store = this.usable();
     if (store === undefined || this.busy) {
       return;
     }
     this.busy = true;
-    const last = Math.max(importAsked(this.s)?.id ?? 0, importResult(this.s)?.id ?? 0, this.s.importTried);
+    const last = Math.max(0, importResult(this.s)?.id ?? 0, this.s.importTried, ...importsAsked(this.s).map((a: ImportAsk) => a.id));
     const id = nextId(last, Date.now());
     working.push(id);
     let asked = false;
     try {
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }
@@ -178,7 +183,7 @@ struct WordFilesPage {
         fileIo.closeSync(file);
       }
       if (found.outcome === 'refused') {
-        await this.ask('导入错误', refusedSaid(found), '确定');
+        await this.ask('导入错误', refusedSaid(found, kindOf(uris[0]) === 'backup'), '确定');
         return;
       }
       const backup = found.outcome === 'backup';
@@ -194,12 +199,16 @@ struct WordFilesPage {
         if (into !== 1) {
           return;
         }
-      } else if (!await this.ask(backup ? '从备份恢复' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
+      } else if (!await this.ask(backup ? '恢复学到的词' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
         return;
       }
       const ask: ImportAsk = { id: id, name: name, words: backup ? -1 : found.words };
+      // as it is now: the keyboard may have done some while this one was read and asked about
+      if (this.usable() === undefined) {
+        return;
+      }
       asked = true;
-      await this.put(IMPORT_ASKED, JSON.stringify(ask));
+      await this.put(IMPORT_ASKED, importAskedToo(this.s, ask));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'words import: %{public}s', (e as Error).message);
       this.toast(`没能导入：${(e as Error).message}`);
@@ -304,7 +313,7 @@ struct WordFilesPage {
   @Builder
   batches() {
     Text('导入的词').fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
-    Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone)).fontSize(13).fontColor(GREY)
+    Text(listStatus(this.read.of(this.s.words).at, opsOf(this.s.wordOps), this.s.wordsDone)).fontSize(13).fontColor(GREY)
     ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (m: string) => {
       Text(m).fontSize(13).fontColor(RED)
     }, (m: string) => m)
@@ -330,8 +339,8 @@ struct WordFilesPage {
 
   build() {
     Column() {
-      PageBar({ title: '导入和导出词库' })
-      Scroll() {
+      PageBar({ title: '导入和导出词库', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column() {
           if (this.store !== undefined && !this.store.shared) {
             Text(NO_SHARED_DATA)

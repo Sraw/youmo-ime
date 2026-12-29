@@ -26,7 +26,7 @@ pub fn of(c: char) -> Option<Cat> {
     CATS.get(i).filter(|&&(first, _, _)| u32::from(first) <= cp).map(|&(_, _, cat)| cat)
 }
 
-/// Kotlin `Char.isLetter`: an L* on the basic plane (past it Kotlin sees a surrogate, no letter).
+/// An L* on the basic plane (past it Kotlin sees a surrogate, no letter).
 pub fn is_letter(c: char) -> bool {
     of(c) == Some(Cat::Letter)
 }

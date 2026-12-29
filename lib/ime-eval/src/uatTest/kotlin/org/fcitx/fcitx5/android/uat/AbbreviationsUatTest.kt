@@ -10,10 +10,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** 简拼 (通用输入): off, no keyboard offers a word by its initials, the 双拼 word typed once included; a last syllable begun still reads. */
 class AbbreviationsUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun HostReplay.send(codes: String) {
         codes.codePoints().forEach { key(EngineReplay.symOf(it)) }

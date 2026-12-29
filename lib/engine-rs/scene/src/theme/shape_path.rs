@@ -1,4 +1,4 @@
-//! Kotlin `ShapePath.kt`: `shape="path(…)"`, SVG's path data in 0–1 of the box, flattened to straight edges.
+//! `shape="path(…)"`, SVG's path data in 0–1 of the box, flattened to straight edges.
 use crate::shape::{PathOp, Point, Rect, Shape, coerce_in, kmax};
 use std::f64::consts::PI;
 
@@ -343,7 +343,6 @@ pub(crate) fn number(s: &[char], start: usize) -> Option<usize> {
     Some(i)
 }
 
-/// Kotlin `ShapePath.roundedOutline`.
 pub fn rounded_outline(b: Rect, radii: &[f64; 4], tail: Option<(f64, f64)>, tolerance: f64) -> Shape {
     let mut ops = Vec::new();
     let [tl, tr, br, bl] = *radii;
@@ -378,7 +377,7 @@ fn arc(ops: &mut Vec<PathOp>, cx: f64, cy: f64, r: f64, from: f64, tolerance: f6
     }
 }
 
-/// Kotlin `ShapePath.distance`: from a point to a segment.
+/// From a point to a segment.
 pub fn distance(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64) -> f64 {
     let dx = bx - ax;
     let dy = by - ay;

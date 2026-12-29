@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.input.keyboard.LongPopup
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
 import org.fcitx.fcitx5.android.input.keyboard.SwipeFirst
 import org.fcitx.fcitx5.android.input.keyboard.SwipeKey
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
@@ -29,10 +30,7 @@ import kotlin.math.abs
  */
 @Suppress("TooManyFunctions")
 class RustKeySwipes<F : SwipeFirst>(
-    private val threshold: Float,
-    private val disabledThreshold: Float,
-    private val selectThreshold: Float,
-    private val lineStep: Float,
+    private val thresholds: SwipeThresholds,
     private val calendar: () -> Calendar,
     private val slotsText: () -> String,
     private val port: KeySwipeTouch.Port,
@@ -65,7 +63,7 @@ class RustKeySwipes<F : SwipeFirst>(
         if (!TouchLibrary.loaded) return false
         TouchLibrary.checkThread()
         if (handle == 0L) {
-            val made = make(threshold, disabledThreshold, selectThreshold, lineStep)
+            val made = with(thresholds) { make(swipe, disabled, select, line) }
             handle = made
             Cleaner.getCleaner().register(this) { release(made) }
         }
@@ -98,8 +96,8 @@ class RustKeySwipes<F : SwipeFirst>(
         when (answer and SHOWS) {
             DISMISS -> port.dismiss(target.ref)
             SHOWS_OWN -> port.previewUpdate(target.ref, content)
-            SHOWS_FIRST -> key.first?.let { port.previewUpdate(target.ref, it.preview(alternative), shown = it.kind == SwipeFirst.Kind.Output) }
-            SHOWS_SHORTCUT -> port.previewUpdate(target.ref, label(shortcut(key, answer shr SHOWS_WAY_SHIFT)), words = true)
+            SHOWS_FIRST -> key.first?.let { port.previewUpdate(target.ref, it.preview(alternative), shown = it.kind == SwipeFirst.Kind.Output, live = it.live) }
+            SHOWS_SHORTCUT -> shortcut(key, answer shr SHOWS_WAY_SHIFT).let { port.previewUpdate(target.ref, label(it), words = true, live = live(it)) }
             SHOWS_SELECT -> port.previewUpdate(target.ref, port.commandLabel(KeyCommand.SwipeSelect), words = true)
         }
     }
@@ -112,8 +110,12 @@ class RustKeySwipes<F : SwipeFirst>(
         is KeyShortcut.Command -> port.commandLabel(shortcut.command)
         // the clock read only for variables: this runs each Move
         is KeyShortcut.Text -> if (shortcut.variables) filled(shortcut) else shortcut.text
+        is KeyShortcut.Press -> "${shortcut.c}"
         KeyShortcut.None -> ""
     }
+
+    private fun live(shortcut: KeyShortcut): LiveText? =
+        (shortcut as? KeyShortcut.Text)?.takeIf { it.variables }?.let { LiveText(it.text) { filled(it) } }
 
     // the bubble's text with variables, filled in once a second: each Move asks
     private var filledOf: KeyShortcut.Text? = null
@@ -139,6 +141,7 @@ class RustKeySwipes<F : SwipeFirst>(
     private fun read(slot: String?): KeyShortcut = when (slot?.firstOrNull()) {
         null -> KeyShortcut.None
         'c' -> KeyCommand.ofKey(slot.substring(1))?.let(KeyShortcut::Command) ?: KeyShortcut.None
+        'p' -> KeyShortcut.Press(slot[1])
         else -> KeyShortcut.Text(slot.substring(1), variables = slot[0] == 'v')
     }
 

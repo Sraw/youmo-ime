@@ -19,10 +19,13 @@ import org.fcitx.fcitx5.android.host.KeySyms
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md's 14-key cases: keys tapped as GroupedKeyboard sends them, each with where across its key it fell. */
 class Keys14UatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private val nihao = NineKeyLetters.G14.typings("nihao").single() // BN UI GH AS OP
     private val centre = List(5) { 0.5f }

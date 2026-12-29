@@ -1,4 +1,4 @@
-//! `SkinSound.kt`: a skin's key sound made one a theme takes ([sound_file]): Baidu's iOS skins click in AIFF, which
+//! A skin's key sound made one a theme takes ([sound_file]): Baidu's iOS skins click in AIFF, which
 //! becomes WAV; a WAV of 8- or 16-bit PCM is cut to [sound_file::MAX_MS], then made mono and halved in rate till it is
 //! within [sound_file::MAX_BYTES]; an Ogg or MP3 is taken as it is where [sound_file] takes it. Anything else, or a file
 //! that lies about its lengths, is none: every length is held to the bytes there before it is read.

@@ -31,7 +31,7 @@ space
 # 31 个打字日没在 他 下打 dl：那里学到的作废
 ctx 他
 type dl
-expect first 带来
+expect notfirst 点了
 
 scenario a month away keeps everything
 # 没打字的日子不计：一个月没用输入法，回来一切照旧

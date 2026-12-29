@@ -5,7 +5,7 @@
 //! skeletonised raster with 8 gradient maps, and a path. Strokes are x, y pixel pairs, at least one point.
 
 use super::fdlibm;
-use crate::data::java_max;
+use crate::util::java_max;
 
 pub const RASTER: usize = 128;
 pub const SIZE: usize = 64;

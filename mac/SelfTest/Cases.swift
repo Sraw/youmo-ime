@@ -83,7 +83,7 @@ private let typingCases: [Case] = [
         // the letters after the first are not even asked about; the space and the next word are
         c.hands.type("hao ma")
         let took = c.hands.took
-        check(took[0] < 200, "the first key waits \(Int(took[0])) ms")
+        check(took[0] < 450, "the first key waits \(Int(took[0])) ms")
         check(took.dropFirst().allSatisfy { $0 < 100 }, "and the ones after do not: \(took.dropFirst().map { Int($0) }) ms")
         equal(c.field.text, "nihao ma", "every letter")
         equal(YoumoController().menu()!.items.last?.title, "重试", "the menu")

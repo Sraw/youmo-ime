@@ -7,7 +7,7 @@ final class CandidateMenu: UIView {
 
     private static let fits = UILayoutPriority(740)
     private let lines = UIStackView()
-    private let scroll = UIScrollView()
+    private let scroll = ButtonScroll()
     private let look: PanelLook
     private let act: (Int32) -> Void
     private let closed: () -> Void
@@ -52,7 +52,7 @@ final class CandidateMenu: UIView {
         } else {
             let t = UILabel()
             t.text = text
-            t.font = .systemFont(ofSize: 16, weight: .medium)
+            t.font = .panel(16, .medium)
             t.textColor = look.text
             t.accessibilityTraits = .header
             title = t
@@ -81,7 +81,7 @@ final class CandidateMenu: UIView {
             outside.bottomAnchor.constraint(equalTo: bottomAnchor),
             card.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
             card.topAnchor.constraint(equalTo: topAnchor, constant: 2),
-            card.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -6),
+            card.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -2),
             scroll.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
             scroll.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
             scroll.topAnchor.constraint(equalTo: card.topAnchor, constant: 6),
@@ -113,7 +113,7 @@ final class CandidateMenu: UIView {
             guard item.enabled else {
                 let said = UILabel()
                 said.text = item.label
-                said.font = .systemFont(ofSize: 15)
+                said.font = .panel(15)
                 said.textColor = look.color("candidateComment", .secondaryLabel)
                 said.numberOfLines = 0
                 said.accessibilityIdentifier = "menu-said"
@@ -126,11 +126,13 @@ final class CandidateMenu: UIView {
                 self.act(item.id)
             })
             b.setTitle(item.label, for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 16)
+            b.titleLabel?.font = .panel(16)
             b.setTitleColor(look.text, for: .normal)
             b.contentHorizontalAlignment = .leading
             b.accessibilityIdentifier = "menu-\(item.label)"
             b.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+            // larger words take of their own margin first
+            b.setContentCompressionResistancePriority(Self.fits - 10, for: .vertical)
             let high = b.heightAnchor.constraint(equalToConstant: 40)
             high.priority = Self.fits - 10
             high.isActive = true

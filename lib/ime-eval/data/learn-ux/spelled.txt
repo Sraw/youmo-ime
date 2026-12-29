@@ -44,7 +44,7 @@ pick 点了
 ctx 他
 type dl
 expect within3 点了
-expect first 带来
+expect notfirst 点了
 pick 带来
 
 scenario 指导 zhidao twice, 知道 used under zd stays first

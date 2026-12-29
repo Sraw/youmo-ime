@@ -1,4 +1,4 @@
-//! Kotlin KeyMarkYieldTest: a mark gives way in its own corner only, never smaller; a class of glyphs one size; what
+//! A mark gives way in its own corner only, never smaller; a class of glyphs one size; what
 //! still meets left out.
 use youmo_scene::rules::key_mark_yield::{
     self as kmy, DROP_DOWN_SHORTCUT, DROP_LEFT, DROP_RIGHT, DROP_SHORTCUT, DROP_SYMBOL, Edge, FIT_SLACK, Group,
@@ -65,7 +65,6 @@ impl Key {
         }
     }
 
-    /// Kotlin's `Member(glyph, x, y, marks, room, edge)`.
     fn member(&self, glyph: Ink, marks: Vec<Mark<'static>>) -> Member<'static> {
         Member {
             edge: self.edge.clone(),

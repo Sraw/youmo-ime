@@ -12,6 +12,7 @@ use super::spelled_form::SpelledForm;
 use crate::text::{Text, all_han, code_point_count};
 use crate::util::LinkedMap;
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// 最近: in typing days.
@@ -82,6 +83,10 @@ pub struct Changes {
     pub removed: LinkedMap<Text, Text>,
     pub forgotten: Vec<Text>,
     pub recount: bool,
+    // counted anew for more than commits taken back
+    anew: bool,
+    /// Pinyin's and the tables' commits taken back.
+    pub undone: Vec<Commit>,
     pub window: bool,
     pub commits: Vec<Commit>,
     pub imports: bool,
@@ -89,15 +94,27 @@ pub struct Changes {
 }
 
 impl Changes {
+    /// An English commit taken back is none: the user model counts no English.
     pub fn is_empty(&self) -> bool {
         self.formed.is_empty()
             && self.removed.is_empty()
             && self.forgotten.is_empty()
-            && !self.recount
+            && (!self.recount || self.only_undone().is_some_and(<[Commit]>::is_empty))
             && !self.window
             && self.commits.is_empty()
             && !self.imports
             && !self.pins
+    }
+
+    /// The commits taken back, where the counts change for those alone.
+    pub fn only_undone(&self) -> Option<&[Commit]> {
+        let more = self.anew || self.window || self.imports || self.pins;
+        (self.recount && !more && self.removed.is_empty() && self.commits.is_empty()).then_some(&self.undone)
+    }
+
+    fn all_anew(&mut self) {
+        self.recount = true;
+        self.anew = true;
     }
 
     /// From [was] to [now], a state rebuilt: user words that came and went, every count anew.
@@ -117,7 +134,7 @@ impl Changes {
                 c.formed.insert(text.clone(), m.reading.clone());
             }
         }
-        c.recount = true;
+        c.all_anew();
         c.imports = true;
         c
     }
@@ -142,19 +159,15 @@ pub struct LearnState {
     pub local_day: i32,
     pub next_seq: i64,
     pub restored_minute: i32,
-    stat_map: HashMap<StatKey, Stat>,
-    // in insertion order, as Kotlin's LinkedHashMaps: their order reaches what sessions inject
-    stats_by_code: HashMap<Code, LinkedMap<StatKey, ()>>,
-    stats_by_word: HashMap<(Text, Text), LinkedMap<StatKey, ()>>,
-    spelled_by_first: HashMap<(Text, u16), LinkedMap<StatKey, ()>>,
+    stat_map: HashMap<Arc<StatKey>, Stat>,
+    // the map's keys, in insertion order, as Kotlin's LinkedHashMaps: their order reaches what sessions inject
+    stats_by_code: HashMap<Code, Vec<Arc<StatKey>>>,
+    stats_by_word: HashMap<(Text, Text), Vec<Arc<StatKey>>>,
+    spelled_by_first: HashMap<(Text, u16), Vec<Arc<StatKey>>>,
     pub word_uses: HashMap<Text, HashMap<Text, DayCounts>>,
-    /// Words of characters 笔画 typed one at a time, for its 分词 alone.
-    pub runs: HashMap<Text, DayCounts>,
-    // the commits of the last day each of [runs] was typed by with the day each was counted on, for their undo, and the
-    // last each text was put in whole by: these order the texts of one day, the last of the two kept in their rows
-    run_by: HashMap<Text, Vec<(i64, i32)>>,
+    // the last commit each text was put in whole by: orders the texts of one day, kept in their rows
     put_in: HashMap<Text, i64>,
-    // the texts put in whole, typed in a run or become the user's, with the version each was at; all from the second
+    // the texts put in whole or become the user's, with the version each was at; all from the second
     put_in_at: VecDeque<(i64, Text)>,
     put_in_from: i64,
     pub firsts: LinkedMap<FirstKey, First>,
@@ -215,8 +228,6 @@ impl LearnState {
             stats_by_word: HashMap::new(),
             spelled_by_first: HashMap::new(),
             word_uses: HashMap::new(),
-            runs: HashMap::new(),
-            run_by: HashMap::new(),
             put_in: HashMap::new(),
             put_in_at: VecDeque::new(),
             put_in_from: 0,
@@ -248,7 +259,7 @@ impl LearnState {
         }
     }
 
-    pub fn stats(&self) -> &HashMap<StatKey, Stat> {
+    pub fn stats(&self) -> &HashMap<Arc<StatKey>, Stat> {
         &self.stat_map
     }
 
@@ -267,8 +278,8 @@ impl LearnState {
         self.indexed(self.spelled_by_first.get(&(keyboard.to_vec(), first)))
     }
 
-    fn indexed(&self, keys: Option<&LinkedMap<StatKey, ()>>) -> Vec<(&StatKey, &Stat)> {
-        keys.map(|ks| ks.keys().map(|k| self.stat_map.get_key_value(k).unwrap()).collect()).unwrap_or_default()
+    fn indexed(&self, keys: Option<&Vec<Arc<StatKey>>>) -> Vec<(&StatKey, &Stat)> {
+        keys.into_iter().flatten().map(|k| self.stat_map.get_key_value(k).map(|(k, s)| (&**k, s)).unwrap()).collect()
     }
 
     /// Makes [was]'s imported words this state's, keeping their places.
@@ -292,7 +303,6 @@ impl LearnState {
     pub fn is_empty(&self) -> bool {
         self.stat_map.is_empty()
             && self.word_uses.is_empty()
-            && self.runs.is_empty()
             && self.firsts.is_empty()
             && self.pending.is_empty()
             && self.mine.is_empty()
@@ -318,7 +328,7 @@ impl LearnState {
         }
         self.version += 1;
         // the rest may take a text away, or change any
-        if !matches!(record, Commit(_) | RunTyped { .. } | Pin { .. } | EnCommit(_)) {
+        if !matches!(record, Commit(_) | Pin { .. } | EnCommit(_)) {
             self.forget_put_in();
         }
         if matches!(
@@ -357,7 +367,7 @@ impl LearnState {
                 self.forget(text);
             }
             PhraseForget { text, .. } => {
-                self.changes.recount = true;
+                self.changes.all_anew();
                 self.phrases.remove(text);
             }
             NoPredict { prev, text, on, .. } => {
@@ -383,9 +393,6 @@ impl LearnState {
             Restored { minute } => self.restored_minute = *minute,
             Absorbed { minute, added, removed, .. } => self.absorb(*minute, added, removed),
             FirstsMoved { tables, kept, .. } => self.move_firsts(tables, kept),
-            RunTyped { seq, day, words, .. } => {
-                words.iter().for_each(|w| self.run_typed(w, *day, *seq));
-            }
             ImportBatch { .. } | Imported { .. } | ImportUndo { .. } => {
                 let changed = self.imports.apply(record);
                 // wanted again: its batch undone later is no deletion of it
@@ -462,10 +469,6 @@ impl LearnState {
             WordUseRow { text, reading, uses, last } => {
                 self.put_in_row(text, *last);
                 self.word_uses.entry(text.clone()).or_default().insert(reading.clone(), uses.clone());
-            }
-            RunRow { text, uses, last } => {
-                self.put_in_row(text, *last);
-                self.runs.insert(text.clone(), uses.clone());
             }
             DateRow { day, local_day } => {
                 self.dates.insert(*day, *local_day);
@@ -566,15 +569,8 @@ impl LearnState {
             });
             !readings.is_empty()
         });
-        self.runs.retain(|_, uses| {
-            uses.drop_before(from);
-            !uses.is_empty()
-        });
-        let (words, runs) = (&self.word_uses, &self.runs);
-        self.put_in.retain(|t, _| words.contains_key(t) || runs.contains_key(t));
-        self.run_by.retain(|t, _| runs.contains_key(t));
-        // yesterday's are past undoing
-        self.run_by.values_mut().for_each(|by| by.drain(..by.len().saturating_sub(1)).for_each(drop));
+        let words = &self.word_uses;
+        self.put_in.retain(|t, _| words.contains_key(t));
         self.firsts.retain(|_, f| !old(f.last_day, today));
         self.dates.retain(|&d, _| d >= from);
         self.pending.retain(|_, p| !old(p.first_day, today));
@@ -815,17 +811,20 @@ impl LearnState {
     }
 
     fn put_stat(&mut self, key: StatKey, stat: Stat) {
-        self.stat_map.insert(key.clone(), stat);
-        self.stats_by_code.entry(key.code.clone()).or_default().insert(key.clone(), ());
+        // one key for the map and its three indexes: codes and texts are most of the record's memory
+        let key = Arc::new(key);
+        if self.stat_map.insert(key.clone(), stat).is_some() {
+            return;
+        }
+        self.stats_by_code.entry(key.code.clone()).or_default().push(key.clone());
         let Some(spelled) = spelled_key(&key) else { return };
-        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().insert(key.clone(), ());
-        self.spelled_by_first.entry(spelled).or_default().insert(key, ());
+        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().push(key.clone());
+        self.spelled_by_first.entry(spelled).or_default().push(key);
     }
 
     fn remove_stat(&mut self, key: &StatKey) {
-        if self.stat_map.remove(key).is_none() {
-            return;
-        }
+        let Some((key, _)) = self.stat_map.remove_entry(key) else { return };
+        let key = &key;
         drop_from(&mut self.stats_by_code, &key.code, key);
         let Some(spelled) = spelled_key(key) else { return };
         drop_from(&mut self.stats_by_word, &(key.text.clone(), key.reading.clone()), key);
@@ -833,52 +832,29 @@ impl LearnState {
     }
 
     fn remove_stats_if(&mut self, drop: impl Fn(&StatKey, &Stat) -> bool) {
-        let gone: Vec<StatKey> = self.stat_map.iter().filter(|(k, s)| drop(k, s)).map(|(k, _)| k.clone()).collect();
+        let gone: Vec<Arc<StatKey>> =
+            self.stat_map.iter().filter(|(k, s)| drop(k, s)).map(|(k, _)| k.clone()).collect();
         for k in &gone {
             self.remove_stat(k);
         }
     }
 
-    fn run_typed(&mut self, word: &[u16], day: i32, seq: i64) {
-        self.runs.entry(word.to_vec()).or_default().add(day, 1);
-        self.run_by.entry(word.to_vec()).or_default().push((seq, day));
-        self.note_put_in(word);
-    }
-
-    // the words commit [seq] ended go with it
-    fn run_undone(&mut self, seq: i64) {
-        let LearnState { runs, run_by, .. } = self;
-        run_by.retain(|text, by| {
-            while let Some(i) = by.iter().position(|&(s, _)| s == seq) {
-                let (_, day) = by.remove(i);
-                if let Some(uses) = runs.get_mut(text) {
-                    uses.add(day, -1);
-                    if uses.is_empty() {
-                        runs.remove(text);
-                    }
-                }
-            }
-            !by.is_empty()
-        });
-    }
-
     fn put_in_row(&mut self, text: &Text, last: i64) {
-        if last != 0 {
+        if last > self.put_in.get(text).copied().unwrap_or(0) {
             self.put_in.insert(text.clone(), last);
         }
     }
 
-    /// The commit [text] was last put in whole or typed in a run by, 0 not known: orders those of one day.
+    /// The commit [text] was last put in whole by, 0 not known: orders those of one day.
     pub fn last_put_in(&self, text: &[u16]) -> i64 {
-        let run = self.run_by.get(text).and_then(|by| by.last()).map(|(seq, _)| seq);
-        run.max(self.put_in.get(text)).copied().unwrap_or(0)
+        self.put_in.get(text).copied().unwrap_or(0)
     }
 
     fn undo(&mut self, undone_seq: i64, undone: &LearnRecord, befores: &[Before]) {
         self.changes.recount = true;
         match undone {
             LearnRecord::Commit(c) => {
-                self.run_undone(undone_seq);
+                self.changes.undone.push(c.clone());
                 self.uncount(c)
             }
             LearnRecord::EnCommit(c) => {
@@ -1010,29 +986,18 @@ impl LearnState {
     /// Forgets [text] under every code and after every word, and its pieces' habits of following each other in it;
     /// no undo restores its firsts.
     fn forget(&mut self, text: &[u16]) {
-        self.changes.recount = true;
+        self.changes.all_anew();
         self.changes.forgotten.push(text.to_vec());
         self.remove_stats_if(|k, _| k.text == text);
         self.word_uses.remove(text);
-        self.runs.remove(text);
-        self.run_by.remove(text);
         self.put_in.remove(text);
-        let keys: Vec<FirstKey> = self.firsts.keys().cloned().collect();
-        for key in keys {
-            if key.prev == text {
-                self.firsts.remove(&key);
-                continue;
-            }
-            let f = self.firsts.get(&key).unwrap();
-            // a piece picked after the piece before it in [text] would rank the deleted word first again
-            let gone = |w: &Words| w.text == text || within(text, &key.prev, &w.text);
-            let first = f.first.clone().filter(|w| !gone(w));
-            let set: Vec<Words> = f.set.iter().filter(|w| !gone(w)).cloned().collect();
-            if first != f.first || set.len() != f.set.len() {
-                let last_day = f.last_day;
-                self.firsts.insert(key, First { first, set, last_day, last_by: FORGOTTEN });
-            }
-        }
+        self.firsts.retain(|key, _| key.prev != text);
+        let less: Vec<_> = self
+            .firsts
+            .iter()
+            .filter_map(|(key, f)| Some((key.clone(), first_without(f, &|w| w == text || within(text, &key.prev, w))?)))
+            .collect();
+        less.into_iter().for_each(|(key, f)| drop(self.firsts.insert(key, f)));
         self.pending.remove(text);
         self.drop_mine(text);
         self.pairs.retain(|k, _| k.prev != text && k.next != text && !within(text, &k.prev, &k.next));
@@ -1040,9 +1005,63 @@ impl LearnState {
         self.note_imports(changed);
     }
 
+    /// [gone], forgotten, as they were before it by the [rows] it [takes](Gone::takes); what was learned since stays.
+    pub fn remember(&mut self, gone: &Gone, rows: &[LearnRecord]) {
+        use LearnRecord::*;
+        self.buried.retain(|t| !gone.words.contains(t));
+        for r in rows.iter().filter(|r| gone.takes(r)) {
+            let since = match r {
+                StatRow { code, words: w, .. } => {
+                    let key = StatKey { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() };
+                    self.stat_map.contains_key(&key)
+                }
+                FirstRow { code, prev, value } => {
+                    let now = self.firsts.get(&FirstKey { code: code.clone(), prev: prev.clone() });
+                    let left = first_without(value, &|w| gone.after(prev, w));
+                    now.is_some_and(|f| gone.words.contains(prev) || Some(f) != left.as_ref())
+                }
+                PendingRow { text, .. } => self.pending.contains_key(text),
+                MineRow { text, .. } => self.mine.contains_key(text),
+                PairRow { prev, next, next_reading, .. } => {
+                    let key = PairKey { prev: prev.clone(), next: next.clone(), next_reading: next_reading.clone() };
+                    self.pairs.contains_key(&key)
+                }
+                WordUseRow { text, reading, .. } => self.word_uses.get(text).is_some_and(|u| u.contains_key(reading)),
+                TableWordRow { im, code, text, .. } => {
+                    self.table_words.contains_key(&(im.clone(), code.clone(), text.clone()))
+                }
+                PinRow { code, .. } => self.pins.contains_key(code),
+                _ => false,
+            };
+            if !since {
+                self.row(r);
+            }
+        }
+    }
+
+    /// [remember](Self::remember) for English [words].
+    pub fn remember_english(&mut self, words: &HashSet<Text>, rows: &[LearnRecord]) {
+        use LearnRecord::*;
+        for r in rows {
+            let gone = match r {
+                EnWordRow { word, .. } => words.contains(word),
+                EnPairRow { prev, word, .. } => {
+                    // a pair with a word forgotten since would bring that one back
+                    (words.contains(word) || words.contains(prev) && self.en_words.contains_key(word))
+                        && !self.en_pairs.contains_key(&(prev.clone(), word.clone()))
+                }
+                PinRow { code, text, .. } => words.contains(text) && !self.pins.contains_key(code),
+                _ => false,
+            };
+            if gone {
+                self.row(r);
+            }
+        }
+    }
+
     fn absorb(&mut self, minute: i32, added: &[LearnRecord], removed: &[LearnRecord]) {
         use LearnRecord::*;
-        self.changes.recount = true;
+        self.changes.all_anew();
         for r in removed {
             match r {
                 MineRow { text, .. } => self.forget(text),
@@ -1259,9 +1278,6 @@ impl LearnState {
                 row(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone(), last });
             }
         }
-        for (text, uses) in sorted(&self.runs) {
-            row(RunRow { text: text.clone(), uses: uses.clone(), last: self.last_put_in(text) });
-        }
         for (&d, &local) in sorted(&self.dates) {
             row(DateRow { day: d, local_day: local });
         }
@@ -1277,10 +1293,11 @@ fn sorted<'m, K: Ord + 'm, V: 'm>(m: impl IntoIterator<Item = (&'m K, &'m V)>) -
     v
 }
 
-fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, LinkedMap<StatKey, ()>>, at: &K, key: &StatKey) {
-    let Some(of) = index.get_mut(at) else { return };
-    of.remove(key);
-    if of.is_empty() {
+fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, Vec<Arc<StatKey>>>, at: &K, key: &Arc<StatKey>) {
+    let Some(keys) = index.get_mut(at) else { return };
+    // the key itself, not one like it: an initial's list has thousands
+    keys.retain(|k| !Arc::ptr_eq(k, key));
+    if keys.is_empty() {
         index.remove(at);
     }
 }
@@ -1301,13 +1318,62 @@ fn within(text: &[u16], prev: &[u16], next: &[u16]) -> bool {
     !prev.is_empty() && !next.is_empty() && text.windows(n).any(|w| w.starts_with(prev) && w.ends_with(next))
 }
 
+// [f] with the [gone] words forgotten; None where it has none of them
+fn first_without(f: &First, gone: &dyn Fn(&[u16]) -> bool) -> Option<First> {
+    let first = f.first.as_ref().filter(|w| !gone(&w.text)).cloned();
+    let set: Vec<Words> = f.set.iter().filter(|w| !gone(&w.text)).cloned().collect();
+    let less = first != f.first || set.len() != f.set.len();
+    less.then_some(First { first, set, last_day: f.last_day, last_by: FORGOTTEN })
+}
+
+/// Words forgotten together.
+pub struct Gone {
+    words: HashSet<Text>,
+    /// Their stretches of two characters or more: [within] of any of them.
+    stretches: HashSet<Text>,
+}
+
+impl Gone {
+    pub fn new(words: HashSet<Text>) -> Self {
+        let of = |t: &Text| (2..=t.len()).flat_map(|n| t.windows(n).map(<[u16]>::to_vec)).collect::<Vec<_>>();
+        let stretches = words.iter().flat_map(of).collect();
+        Gone { words, stretches }
+    }
+
+    // a piece picked after the piece before it in a word would rank the deleted word first again
+    fn after(&self, prev: &[u16], next: &[u16]) -> bool {
+        self.words.contains(next)
+            || !prev.is_empty() && !next.is_empty() && self.stretches.contains(&[prev, next].concat())
+    }
+
+    /// Whether forgetting them takes [row], or some of it.
+    pub fn takes(&self, row: &LearnRecord) -> bool {
+        use LearnRecord::*;
+        match row {
+            StatRow { words, .. } => self.words.contains(&words.text),
+            PendingRow { text, .. }
+            | MineRow { text, .. }
+            | WordUseRow { text, .. }
+            | TableWordRow { text, .. }
+            | ImportedRow { text, .. }
+            | PinRow { text, .. }
+            | BuriedRow { text } => self.words.contains(text),
+            PairRow { prev, next, .. } => self.words.contains(prev) || self.after(prev, next),
+            FirstRow { prev, value, .. } => {
+                self.words.contains(prev) || first_without(value, &|w| self.after(prev, w)).is_some()
+            }
+            _ => false,
+        }
+    }
+}
+
 // a table's or handwriting's whole commit, under no keys: its words' uses and pairs only, for 联想
 fn keyed(row: &Row) -> bool {
     !row.code.keys.is_empty() || !kinds::by_text(&row.code.kind)
 }
 
 // the pairs a commit's words make, after the word before them
-fn pairs_of(row: &Row) -> Vec<PairKey> {
+pub(crate) fn pairs_of(row: &Row) -> Vec<PairKey> {
     let mut out = Vec::new();
     let mut prev = row.prev.clone();
     for w in heard(row) {
@@ -1320,7 +1386,7 @@ fn pairs_of(row: &Row) -> Vec<PairKey> {
 }
 
 /// Whole phrases [c] used: its whole rows' texts and the phrase a 联想 pick continued with.
-fn phrases_of(c: &Commit) -> Vec<Text> {
+pub(crate) fn phrases_of(c: &Commit) -> Vec<Text> {
     let mut out = Vec::new();
     for row in &c.rows {
         if !row.whole() || row.flags & Row::RETYPED != 0 || kinds::is(&row.code.kind, kinds::PREDICTION) {
@@ -1377,6 +1443,52 @@ mod tests {
         Code::new(u16s("qp"), u16s("shi"))
     }
 
+    #[test]
+    fn the_stats_indexes_are_the_rows_in_the_order_they_came() {
+        let (mut state, mut rows) = (LearnState::new(), Vec::<StatKey>::new());
+        let mut seed = 7u64;
+        let mut any = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n
+        };
+        for _ in 0..3000 {
+            let kind = ["qp", "sp:ZIRANMA", "t9", "wbx"][any(4)];
+            let keys = ["shi", "s", "ta", "sh", "t"][any(5)];
+            let (text, reading) = [("是", "shi"), ("时", "shi"), ("他", "ta"), ("是", "")][any(4)];
+            let key = StatKey { code: Code::new(u16s(kind), u16s(keys)), text: u16s(text), reading: u16s(reading) };
+            if any(5) < 3 {
+                let stat = Stat {
+                    words: words(text, reading),
+                    uses: DayCounts::default(),
+                    corrections: DayCounts::default(),
+                    older: 0,
+                    first_seq: 0,
+                };
+                state.put_stat(key.clone(), stat);
+                if !rows.contains(&key) {
+                    rows.push(key);
+                }
+            } else {
+                state.remove_stat(&key);
+                rows.retain(|k| *k != key);
+            }
+            let like = |of: &dyn Fn(&StatKey) -> bool| rows.iter().filter(|k| of(k)).collect::<Vec<_>>();
+            let at = |found: Vec<(&StatKey, &Stat)>| found.into_iter().map(|(k, _)| k.clone()).collect::<Vec<_>>();
+            assert_eq!(state.stats().len(), rows.len());
+            for k in &rows {
+                assert_eq!(at(state.stats_of(&k.code)).iter().collect::<Vec<_>>(), like(&|o| o.code == k.code));
+                let Some((kind, first)) = spelled_key(k) else { continue };
+                let word = like(&|o| (&o.text, &o.reading) == (&k.text, &k.reading) && spelled_key(o).is_some());
+                assert_eq!(at(state.stats_of_word(&k.text, &k.reading)).iter().collect::<Vec<_>>(), word);
+                let from = like(&|o| spelled_key(o) == Some((kind.clone(), first)));
+                assert_eq!(at(state.spelled_from(&kind, first)).iter().collect::<Vec<_>>(), from);
+            }
+        }
+        rows.iter().for_each(|k| state.remove_stat(k));
+        let left = (state.stats_by_code.len(), state.stats_by_word.len(), state.spelled_by_first.len());
+        assert_eq!(left, (0, 0, 0));
+    }
+
     fn demote(on: bool) -> LearnRecord {
         LearnRecord::Demote { minute: 1, day: 1, code: code(), text: u16s("是"), reading: u16s("shi"), on }
     }
@@ -1423,6 +1535,35 @@ mod tests {
             takes: vec![],
             continued: Text::new(),
         })
+    }
+
+    // the record of 0.8.0, which took a word deleted back; this version writes no such commit
+    #[test]
+    fn a_word_deleted_and_put_in_twice_by_an_older_version_is_still_the_users() {
+        let mut s = LearnState::new();
+        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("甜王"), older: false, buries: true });
+        for seq in 1..=2 {
+            let row = Row {
+                flags: Row::PICK | Row::WHOLE,
+                code: Code::new(u16s("qp"), u16s("tianwang")),
+                prev: Text::new(),
+                words: words("甜王", "tian wang"),
+                how: Row::HOW_PICKED,
+                origin: Row::NONE,
+                shown: Text::new(),
+            };
+            s.apply(&LearnRecord::Commit(Commit {
+                seq,
+                minute: 2,
+                day: 1,
+                local_day: 20000,
+                flags: 0,
+                rows: vec![row],
+                takes: vec![],
+                continued: Text::new(),
+            }));
+        }
+        assert!(s.mine.contains_key(&u16s("甜王")));
     }
 
     #[test]
@@ -1482,49 +1623,6 @@ mod tests {
         let tables = vec![u16s("tb:wbx"), u16s("tb:cj")];
         s.apply(&LearnRecord::FirstsMoved { minute: 2, tables, kept: vec![(u16s("tb:wbx"), 3)] });
         s
-    }
-
-    #[test]
-    fn words_typed_apart_by_strokes_are_no_words_of_the_users_and_go_with_their_commit_or_unused() {
-        let typed = |seq| LearnRecord::RunTyped { seq, minute: 1, day: 1, words: vec![u16s("甜王"), u16s("李四")] };
-        let undo = |seq| LearnRecord::Undo {
-            undone_seq: seq,
-            minute: 1,
-            day: 1,
-            local_day: 20001,
-            undone: Box::new(table_pick(seq, 1, "王", false)),
-            befores: vec![],
-        };
-        let mut s = LearnState::new();
-        let (first, second) = (s.next_seq, s.next_seq + 1);
-        for seq in [first, second] {
-            s.apply(&table_pick(seq, 1, "王", false));
-            s.apply(&typed(seq));
-        }
-        let uses = |s: &LearnState, t: &str| s.runs.get(&u16s(t)).map_or(0, |u| u.sum_from(1));
-        assert_eq!((uses(&s, "甜王"), s.last_put_in(&u16s("甜王"))), (2, second));
-        assert!(s.mine.is_empty() && !s.word_uses.contains_key(&u16s("甜王")));
-        let mut again = LearnState::new();
-        s.snapshot(0).iter().for_each(|r| _ = again.apply(r));
-        assert_eq!((again.snapshot(0), uses(&again, "李四")), (s.snapshot(0), 2));
-        s.apply(&undo(second));
-        assert_eq!(uses(&s, "甜王"), 1);
-        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("甜王"), older: false, buries: true });
-        assert_eq!((uses(&s, "甜王"), uses(&s, "李四")), (0, 1));
-        s.apply(&undo(first));
-        assert!(s.runs.is_empty());
-        again.sweep_to(WINDOW);
-        assert_eq!(uses(&again, "甜王"), 2);
-        again.sweep_to(WINDOW + 1);
-        assert!(again.runs.is_empty());
-
-        // its commit of the day before, as about midnight
-        let mut s = LearnState::new();
-        let seq = s.next_seq;
-        s.apply(&table_pick(seq, 1, "王", false));
-        s.apply(&LearnRecord::RunTyped { seq, minute: 1, day: 2, words: vec![u16s("甜王")] });
-        s.apply(&undo(seq));
-        assert!(s.runs.is_empty());
     }
 
     #[test]

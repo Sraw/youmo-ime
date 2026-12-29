@@ -15,6 +15,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import java.util.concurrent.TimeUnit
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -26,6 +27,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.Capability
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
@@ -34,7 +36,6 @@ import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
-import org.fcitx.fcitx5.android.input.popup.PopupKeyboardUi
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
@@ -49,8 +50,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.util.concurrent.TimeUnit
-import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
 
 /**
  * The column reads what it shows when one is picked: a syllable goes with its list's id, for the engine to drop if
@@ -64,137 +63,88 @@ class T9KeyboardTest {
     @Test
     fun whileTypingTheColumnOffersTheSyllablesOfItsList() {
         val state = T9State(composing = true, syllables = listOf("ni", "mi", "o"), id = 3)
-        assertEquals(listOf("ni", "mi", "o"), T9Keyboard.labels(state))
+        assertEquals(listOf("ni", "mi", "o"), T9Side.labels(state))
         // fcitx's key for a Unicode character: 0x01000000 plus its code point
         assertEquals(
             KeyAction.SymAction(KeySym(0x01000000 + Keyboard.syllableKey(1, 3).code), KeyStates.Virtual),
-            T9Keyboard.pick(state, 1)
+            T9Side.pick(state, 1)
         )
     }
 
-    @Test
-    fun aDigitPressedAgainSoonIsItsNextLetterInPlaceOfTheLast() {
-        val tap = RustMultiTap(600)
-        val keys = KeyActionListener.Source.Keyboard
-        val four = KeyAction.HostKeyAction("4")
-        assertEquals(four, T9Keyboard.resolve(four, keys, tap, 0))
-        assertEquals(letter('h', again = true), T9Keyboard.resolve(four, keys, tap, 100))
-        val back = KeyAction.SymAction(KeySym(0xff08))
-        assertEquals(back, T9Keyboard.resolve(back, keys, tap, 150))
-        assertEquals(four, T9Keyboard.resolve(four, keys, tap, 200))
-        val off = RustMultiTap(0)
-        assertEquals(four, T9Keyboard.resolve(four, keys, off, 0))
-        assertEquals(four, T9Keyboard.resolve(four, keys, off, 1))
-    }
+    private fun pinyin(tapMillis: Long = 600, letters: NineKeyLetters = NineKeyLetters.STANDARD) =
+        RustLetterBoard(ImKeyboards.Layout.PINYIN_NINE, multiTapMillis = tapMillis).letters(letters)
+
+    private fun RustLetterBoard.press(
+        key: Char, time: Long = 0, composing: Boolean = false, marks: Map<String, String> = emptyMap(), drawn: List<String> = emptyList(), upper: Boolean = false,
+        spells: Boolean = false,
+    ) = press(key.toString(), drawn.joinToString(""), now = RustLetterBoard.Now(time, composing, marks, drawn, upper, spells))?.action()
 
     @Test
     @Config(application = FcitxApplication::class)
     fun aDigitPressedAgainGoesThroughTheLettersTheUserPutOnIt() {
-        val tap = RustMultiTap(600)
-        val keys = KeyActionListener.Source.Keyboard
         val letters = NineKeyLetters.of(listOf("abc", "def", "gi", "jkl", "mnoh"))
-        val six = KeyAction.HostKeyAction("6")
-        assertEquals(six, T9Keyboard.resolve(six, keys, tap, 0, letters = letters))
-        assertEquals(letter('n', again = true), T9Keyboard.resolve(six, keys, tap, 100, letters = letters))
-        assertEquals(letter('o', again = true), T9Keyboard.resolve(six, keys, tap, 200, letters = letters))
-        assertEquals(letter('h', again = true), T9Keyboard.resolve(six, keys, tap, 300, letters = letters))
+        val board = pinyin(letters = letters)
+        assertEquals(coded('6'), board.press('6', 0))
+        assertEquals(listOf('n', 'o', 'h').map(::again), listOf(100L, 200L, 300L).map { board.press('6', it) })
         val drawn = T9Keyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, letters, semicolon = false).laidOut()
         assertTrue(drawn.shownKeys().any { it.label == "MNOH" })
-    }
-
-    @Test
-    fun theLongPressCommitsTheLetterOrDigitChosenAsItIs() {
-        val tap = RustMultiTap(600)
-        val popup = KeyActionListener.Source.Popup
-        assertEquals(KeyAction.CommitAction("g"), T9Keyboard.resolve(KeyAction.HostKeyAction("g"), popup, tap, 0))
-        assertEquals(KeyAction.CommitAction("G"), T9Keyboard.resolve(KeyAction.HostKeyAction("G"), popup, tap, 5, composing = true))
-        // never the GHI key, nor a candidate picked
-        assertEquals(KeyAction.CommitAction("4"), T9Keyboard.resolve(KeyAction.HostKeyAction("4"), popup, tap, 10))
-        assertEquals(KeyAction.CommitAction("1"), T9Keyboard.resolve(KeyAction.HostKeyAction("1"), popup, tap, 15, composing = true))
-        assertEquals(KeyAction.HostKeyAction("4"), T9Keyboard.resolve(KeyAction.HostKeyAction("4"), KeyActionListener.Source.Keyboard, tap, 20))
     }
 
     // the marks changed between two taps of a run (the engine tells the full-width map after the first ,): the run types
     // with its first tap's map and takes back what the last tap committed
     @Test
     fun oneAgainTypesWithTheRunsFirstMarksThoughTheyChanged() {
-        val tap = RustMultiTap(600)
-        val keys = KeyActionListener.Source.Keyboard
-        val one = KeyAction.HostKeyAction("1")
-        assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Keyboard.resolve(one, keys, tap, 0, composing = false, marks = emptyMap()))
-        assertEquals(KeyAction.CommitAction(".", replacing = ",", punctuation = true), T9Keyboard.resolve(one, keys, tap, 100, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolve(one, keys, tap, 2000, composing = false, marks = ZH))
-        T9Keyboard.resolve(KeyAction.HostKeyAction("4"), keys, tap, 2100)
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolve(one, keys, tap, 2200, composing = false, marks = ZH))
+        val board = pinyin()
+        assertEquals(KeyAction.CommitAction(","), board.press('1', 0))
+        assertEquals(KeyAction.CommitAction(".", replacing = ","), board.press('1', 100, marks = ZH))
+        assertEquals(KeyAction.CommitAction("，"), board.press('1', 2000, marks = ZH))
+        board.press('4', 2100)
+        assertEquals(KeyAction.CommitAction("，"), board.press('1', 2200, marks = ZH))
     }
 
+    // ……, two characters, and taken back whole
     @Test
-    fun oneWithNothingTypedIsPunctuationTheNextInPlaceOfTheLastIfPressedAgainSoon() {
-        val tap = RustMultiTap(600)
-        val keys = KeyActionListener.Source.Keyboard
-        val one = KeyAction.HostKeyAction("1")
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolve(one, keys, tap, 0, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction("。", replacing = "，", punctuation = true), T9Keyboard.resolve(one, keys, tap, 100, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction("？", replacing = "。", punctuation = true), T9Keyboard.resolve(one, keys, tap, 200, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction("！", replacing = "？", punctuation = true), T9Keyboard.resolve(one, keys, tap, 300, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction("，", replacing = "！", punctuation = true), T9Keyboard.resolve(one, keys, tap, 400, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolve(one, keys, tap, 2000, composing = false, marks = ZH))
-        assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Keyboard.resolve(one, keys, tap, 4000, composing = false))
-        assertEquals(one, T9Keyboard.resolve(one, keys, tap, 2100, composing = true))
-    }
-
-    // 2 to 9's to the engine, as the full keyboard's; a user's literal item as it is; 1's defaults are source characters
-    // typed through the punctuation, which the popup's own action carries
-    @Test
-    fun aLongPressedSymbolGoesOnAsThePopupGivesIt() {
-        val tap = RustMultiTap(600)
-        val popup = KeyActionListener.Source.Popup
-        for (symbol in listOf("@", "!", "\"", "+", "#", "(", "\\", "*", "?", ":", "😀", "^_^")) {
-            val picked = PopupKeyboardUi.keyAction(symbol)
-            assertEquals(symbol, picked, T9Keyboard.resolve(picked, popup, tap, 0, composing = true))
-        }
-        for (symbol in listOf("…", "：", ".", "-", "@", "、")) {
-            val picked = KeyAction.CommitAction(symbol)
-            assertEquals(symbol, picked, T9Keyboard.resolve(picked, popup, tap, 0, composing = true))
-        }
-        val two = KeyAction.HostKeyAction("2")
-        val keys = KeyActionListener.Source.Keyboard
-        assertEquals(two, T9Keyboard.resolve(two, keys, tap, 1000))
-        T9Keyboard.resolve(PopupKeyboardUi.keyAction("!"), popup, tap, 1100, composing = true)
-        assertEquals(two, T9Keyboard.resolve(two, keys, tap, 1200))
+    fun oneTypesTheMarksItIsDrawnWith() {
+        val drawn = listOf("～", "……", "@")
+        assertEquals(drawn, RustLetterBoard.ones("～……@", drawn, ZH))
+        assertEquals("a theme's picture or no column of them", MARKS, RustLetterBoard.ones("，。？！", drawn, ZH))
+        assertEquals(MARKS, RustLetterBoard.ones("", emptyList(), ZH))
+        val board = pinyin()
+        fun press(time: Long) = board.press('1', time, drawn = drawn)
+        assertEquals(KeyAction.CommitAction("～"), press(0))
+        assertEquals(KeyAction.CommitAction("……", replacing = "～"), press(100))
+        assertEquals(KeyAction.CommitAction("@", replacing = "……"), press(200))
+        assertEquals(KeyAction.CommitAction("～", replacing = "@"), press(300))
     }
 
     // the 8 key's U is 拆字's code of the nine keys' session, full pinyin's or 双拼's; English's the letter
     @Test
     @Uat("T9-86")
     fun theLongPressedUIsChaiziOfTheNineKeysSession() {
-        val tap = RustMultiTap(600)
-        val popup = KeyActionListener.Source.Popup
         fun sent(session: String) = KeyAction.SymAction(KeySym(0x01000000 + Keyboard.chaiziU(session)), KeyStates.Virtual)
-        assertEquals(sent(InputMethodCatalog.T9), T9Keyboard.resolve(KeyAction.HostKeyAction("U"), popup, tap, 0))
-        assertEquals(sent(InputMethodCatalog.SHUANGPIN_NINE), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("U"), popup, tap, 0, composing = false, semicolon = false))
-        assertEquals(KeyAction.CommitAction("u"), T9Keyboard.resolve(KeyAction.HostKeyAction("u"), popup, tap, 0))
-        assertEquals(KeyAction.CommitAction("U"), T9Keyboard.resolveEnglish(KeyAction.HostKeyAction("U"), popup, tap, 0, false, spells = false, upper = false))
-        assertEquals(KeyAction.CommitAction("T"), T9Keyboard.resolve(KeyAction.HostKeyAction("T"), popup, tap, 0))
+        fun u(kind: ImKeyboards.Layout) = RustLetterBoard(kind).picked('U')?.action()
+        assertEquals(sent(InputMethodCatalog.T9), u(ImKeyboards.Layout.PINYIN_NINE))
+        assertEquals(sent(InputMethodCatalog.SHUANGPIN_NINE), u(ImKeyboards.Layout.SHUANGPIN_NINE))
+        assertEquals(KeyAction.CommitAction("u"), pinyin().picked('u')?.action())
+        assertEquals(KeyAction.CommitAction("U"), u(ImKeyboards.Layout.ENGLISH_NINE))
     }
 
     private fun keypad(d: Int) = KeyAction.SymAction(KeySym(FcitxKeyMapping.FcitxKey_KP_0 + d), KeyStates.Virtual)
 
-    private fun letter(c: Char, again: Boolean) =
-        KeyAction.SymAction(KeySym(0x01000000 + Keyboard.letterKey(c, again)), KeyStates.Virtual)
+    private fun again(c: Char) = KeyAction.SymAction(KeySym(0x01000000 + Keyboard.letterKey(c, again = true)), KeyStates.Virtual)
 
     @Test
     fun withNothingToOfferTheColumnCommitsPunctuation() {
         val zh = ChinesePunctuation.map
         listOf(T9State(), T9State(composing = true)).forEach { state ->
             // as the punctuation maps it, shown as typed
-            assertEquals(listOf("，", "。", "？", "！", "…"), T9Keyboard.labels(state, marks = zh).take(5))
-            assertEquals(listOf(",", ".", "?", "!", "…"), T9Keyboard.labels(state).take(5))
-            assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.pick(state, 0, marks = zh))
-            assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Keyboard.pick(state, 0))
+            assertEquals(listOf("，", "。", "？", "！", "…"), T9Side.labels(state, marks = zh).take(5))
+            assertEquals(listOf(",", ".", "?", "!", "…"), T9Side.labels(state).take(5))
+            assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Side.pick(state, 0, marks = zh))
+            assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Side.pick(state, 0))
             // … and 、 no key's mark: as they are, not held back
-            assertEquals(KeyAction.CommitAction("…"), T9Keyboard.pick(state, 4, marks = zh))
-            assertEquals(KeyAction.CommitAction("@", punctuation = true), T9Keyboard.pick(state, T9Keyboard.labels(state).lastIndex))
+            assertEquals(KeyAction.CommitAction("…"), T9Side.pick(state, 4, marks = zh))
+            assertEquals(KeyAction.CommitAction("@", punctuation = true), T9Side.pick(state, T9Side.labels(state).lastIndex))
         }
     }
 
@@ -205,13 +155,13 @@ class T9KeyboardTest {
         try {
             val keyboard = T9Keyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, semicolon = false)
             val sent = mutableListOf<KeyAction>()
-            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += action.placeless() }
+            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += action.bare() }
             val items = (0 until keyboard.childCount).map { keyboard.getChildAt(it) }.filterIsInstance<ScrollView>().single().getChildAt(0) as ViewGroup
             fun column() = (0 until items.childCount).map { items.getChildAt(it) as TextView }.filter { it.isVisible }.map { it.text.toString() }
             keyboard.onPunctuationUpdate(ChinesePunctuation.map)
-            assertEquals(T9Keyboard.labels(T9State(), marks = ChinesePunctuation.map), column())
+            assertEquals(T9Side.labels(T9State(), marks = ChinesePunctuation.map), column())
             items.getChildAt(0).performClick()
-            assertEquals(T9Keyboard.pick(T9State(), 0, marks = ChinesePunctuation.map), sent.last())
+            assertEquals(T9Side.pick(T9State(), 0, marks = ChinesePunctuation.map), sent.last())
             // the user's list, which the defaults' labels and pick never read
             pref.setValue(ScrollListStore.Empty.with(ScrollDefaults.NINE, listOf(ScrollItem.Text("!"), ScrollItem.Text("x"))).serialize())
             assertEquals(listOf("！", "x"), column())
@@ -273,7 +223,7 @@ class T9KeyboardTest {
         assertEquals(emptyList<KeyAction>(), picked)
         tap(keyboard.columnItem(0))
         looper.idle()
-        assertEquals(listOf(T9Keyboard.pick(next, 0)), picked)
+        assertEquals(listOf(T9Side.pick(next, 0)), picked)
     }
 
     private class Owner : LifecycleOwner {
@@ -286,6 +236,8 @@ class T9KeyboardTest {
     }
 
     /** The clock stands still here: every press is within the multi-tap timeout of the last. */
+    private fun KeyAction.bare() = placeless().let { (it as? KeyAction.CommitAction)?.copy(marks = null) ?: it }
+
     private fun keyboard(
         sent: MutableList<KeyAction>,
         previews: MutableList<PopupAction> = ArrayList(),
@@ -295,7 +247,7 @@ class T9KeyboardTest {
         AppPrefs.getInstance().keyboard.t9MultiTap.setValue(multiTap)
         return T9Keyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, letters, semicolon = false).apply {
             setViewTreeLifecycleOwner(Owner())
-            keyActionListener = KeyActionListener { action, _ -> sent += action.placeless() }
+            keyActionListener = KeyActionListener { action, _ -> sent += action.bare() }
             popupActionListener = PopupActionListener { previews += it }
             onPunctuationUpdate(ZH)
         }
@@ -347,7 +299,7 @@ class T9KeyboardTest {
         // the punctuation resets the engine, which tells of nothing typed again
         keyboard.show(T9State())
         keyboard.key('1').click()
-        assertEquals(listOf(KeyAction.CommitAction("，", punctuation = true), KeyAction.CommitAction("。", replacing = "，", punctuation = true)), sent)
+        assertEquals(listOf(KeyAction.CommitAction(":", punctuation = true), KeyAction.CommitAction(";", replacing = ":", punctuation = true)), sent)
     }
 
     // the ， now before the cursor may be the user's own
@@ -359,7 +311,7 @@ class T9KeyboardTest {
         keyboard.key('1').click()
         keyboard.cursorMoved()
         keyboard.key('1').click()
-        assertEquals(listOf(KeyAction.CommitAction("，", punctuation = true), KeyAction.CommitAction("，", punctuation = true)), sent)
+        assertEquals(listOf(KeyAction.CommitAction(":", punctuation = true), KeyAction.CommitAction(":", punctuation = true)), sent)
     }
 
     // the app types it as its digit: nothing is typed in the engine, which tells nothing new
@@ -370,7 +322,7 @@ class T9KeyboardTest {
         val keyboard = keyboard(sent, letters = NineKeyLetters.of(listOf("abc", "")))
         keyboard.key('3').click()
         keyboard.key('1').click()
-        assertEquals(listOf(KeyAction.HostKeyAction("3"), KeyAction.CommitAction("，", punctuation = true)), sent)
+        assertEquals(listOf(KeyAction.HostKeyAction("3"), KeyAction.CommitAction(":", punctuation = true)), sent)
     }
 
     @Test
@@ -382,7 +334,7 @@ class T9KeyboardTest {
         tap(keyboard.key('3'))
         tap(keyboard.key('3'))
         assertEquals(listOf("ABC", "B"), previews.filterIsInstance<PopupAction.PreviewAction>().map { it.content })
-        assertEquals(listOf(coded('3'), letter('b', again = true)), sent)
+        assertEquals(listOf(coded('3'), again('b')), sent)
     }
 
     @Test
@@ -398,7 +350,7 @@ class T9KeyboardTest {
         tap(keyboard.key('4'))
         tap(keyboard.key('4'))
         val four = coded('4')
-        assertEquals(listOf(KeyAction.CommitAction("，", punctuation = true), KeyAction.CommitAction("，", punctuation = true), four, four), sent)
+        assertEquals(listOf(KeyAction.CommitAction(":", punctuation = true), KeyAction.CommitAction(":", punctuation = true), four, four), sent)
         assertEquals(listOf("GHI", "GHI"), previews.filterIsInstance<PopupAction.PreviewAction>().map { it.content })
     }
 
@@ -406,15 +358,14 @@ class T9KeyboardTest {
     @Test
     fun whileTypingEveryDigitIsItsCode() {
         val emptied = NineKeyLetters.of(listOf("abc", "def", "ghi", "jkl", "", "pqrs", "tuv", "wxyz"))
-        fun of(d: Char, typing: Boolean, letters: NineKeyLetters = NineKeyLetters.STANDARD) =
-            T9Keyboard.coded(KeyAction.HostKeyAction(d.toString()), typing, letters)
-        assertEquals(coded('0'), of('0', typing = true))
-        assertEquals(KeyAction.HostKeyAction("0"), of('0', typing = false))
-        assertEquals(coded('1'), of('1', typing = true))
-        assertEquals(KeyAction.HostKeyAction("1"), of('1', typing = false))
-        assertEquals(coded('6'), of('6', typing = false))
-        assertEquals(coded('6'), of('6', typing = true, emptied))
-        assertEquals(KeyAction.HostKeyAction("6"), of('6', typing = false, emptied))
+        val board = pinyin(tapMillis = 0)
+        assertEquals(coded('0'), board.press('0', composing = true))
+        assertEquals(KeyAction.HostKeyAction("0"), board.press('0'))
+        assertEquals(coded('1'), board.press('1', composing = true))
+        assertEquals(coded('6'), board.press('6'))
+        val without = pinyin(tapMillis = 0, emptied)
+        assertEquals(coded('6'), without.press('6', composing = true))
+        assertEquals(KeyAction.HostKeyAction("6"), without.press('6'))
     }
 
     private fun coded(d: Char) = KeyAction.SymAction(KeySym(0x01000000 + Keyboard.pinyinNineKey(d)), KeyStates.Virtual)
@@ -422,58 +373,12 @@ class T9KeyboardTest {
     private fun nineKey(d: Char, upper: Boolean = false) =
         KeyAction.SymAction(KeySym(0x01000000 + Keyboard.nineKey(d, upper)), KeyStates.Virtual)
 
+    // what uses up English's Shift
     @Test
-    @Config(application = FcitxApplication::class)
-    fun englishSpellsWithTheKeysTheLongPressPinsItsLetterInTheWord() {
-        val tap = RustMultiTap(600)
-        val keys = KeyActionListener.Source.Keyboard
-        val popup = KeyActionListener.Source.Popup
-        val four = KeyAction.HostKeyAction("4")
-        fun spell(action: KeyAction, source: KeyActionListener.Source = keys, composing: Boolean = false, upper: Boolean = false) =
-            T9Keyboard.resolveEnglish(action, source, tap, 0, composing, spells = true, upper = upper)
-        assertEquals(nineKey('4'), spell(four))
-        assertEquals(nineKey('4', upper = true), spell(four, upper = true))
-        assertEquals(nineKey('4'), spell(four))
-        fun pinned(c: Char) = KeyAction.SymAction(KeySym(0x01000000 + Keyboard.nineLetter(c)), KeyStates.Virtual)
-        assertEquals(pinned('x'), spell(KeyAction.HostKeyAction("x"), popup, composing = true, upper = true))
-        assertEquals(pinned('X'), spell(KeyAction.HostKeyAction("X"), popup))
-        assertTrue(T9Keyboard.startsLetter(pinned('x')))
-        assertEquals(KeyAction.CommitAction("4"), spell(four, popup, composing = true))
-        assertEquals(KeyAction.CommitAction("x"), T9Keyboard.resolveEnglish(KeyAction.HostKeyAction("x"), popup, tap, 0, false, spells = false, upper = false))
-        // 1 in a word an apostrophe (366 1 8, don't); 0 English's own key
-        assertEquals(KeyAction.HostKeyAction("'"), spell(KeyAction.HostKeyAction("1"), composing = true))
-        assertEquals(KeyAction.HostKeyAction("0"), spell(KeyAction.HostKeyAction("0"), composing = true))
+    fun aLetterStartsOneAgainDoesNot() {
+        assertTrue(T9Keyboard.startsLetter(KeyAction.SymAction(KeySym(0x01000000 + Keyboard.nineLetter('x')), KeyStates.Virtual)))
         assertTrue(T9Keyboard.startsLetter(nineKey('4')))
         assertFalse(T9Keyboard.startsLetter(keypad(4)))
-    }
-
-    @Test
-    @Config(application = FcitxApplication::class)
-    fun englishOneWithNothingTypedIsPinyinsMarksInTurn() {
-        val tap = RustMultiTap(600)
-        val one = KeyAction.HostKeyAction("1")
-        fun press(time: Long, marks: Map<String, String> = emptyMap()) =
-            T9Keyboard.resolveEnglish(one, KeyActionListener.Source.Keyboard, tap, time, composing = false, spells = true, upper = false, marks = marks)
-        // , . ? ! as pinyin's, no ' or - (the long presses have them)
-        assertEquals(KeyAction.CommitAction(",", punctuation = true), press(0))
-        assertEquals(KeyAction.CommitAction(".", replacing = ",", punctuation = true), press(100))
-        assertEquals(KeyAction.CommitAction("?", replacing = ".", punctuation = true), press(200))
-        assertEquals(KeyAction.CommitAction("!", replacing = "?", punctuation = true), press(300))
-        assertEquals(KeyAction.CommitAction(",", replacing = "!", punctuation = true), press(400))
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), press(2000, ZH))
-    }
-
-    @Test
-    @Config(application = FcitxApplication::class)
-    fun englishALetterAtATimeTheCaseTheRunStartedIn() {
-        val tap = RustMultiTap(600)
-        val four = KeyAction.HostKeyAction("4")
-        fun press(time: Long, upper: Boolean, runUpper: Boolean = upper) =
-            T9Keyboard.resolveEnglish(four, KeyActionListener.Source.Keyboard, tap, time, composing = false, spells = false, upper = upper, runUpper = runUpper)
-        assertEquals(KeyAction.CommitAction("G"), press(0, upper = true))
-        assertEquals(KeyAction.CommitAction("H", replacing = "G"), press(100, upper = false, runUpper = true))
-        assertEquals(KeyAction.CommitAction("I", replacing = "H"), press(200, upper = false, runUpper = true))
-        assertEquals(KeyAction.CommitAction("g"), press(2000, upper = false))
         assertTrue(T9Keyboard.startsLetter(KeyAction.CommitAction("g")))
         assertFalse(T9Keyboard.startsLetter(KeyAction.CommitAction("h", replacing = "g")))
     }
@@ -485,8 +390,8 @@ class T9KeyboardTest {
         val labels = english.shownKeys().map { it.label }
         assertTrue(labels.toString(), "ghi" in labels && "重输" !in labels)
         assertTrue(english.shownKeyWithId(R.id.button_caps) != null)
-        assertEquals(listOf(",", ".", "?", "!", "'"), T9Keyboard.labels(T9State(composing = true), english = true).take(5))
-        assertEquals(KeyAction.HostKeyAction(","), T9Keyboard.pick(T9State(composing = true), 0, english = true))
+        assertEquals(listOf(",", ".", "?", "!", "'"), T9Side.labels(T9State(composing = true), english = true).take(5))
+        assertEquals(KeyAction.HostKeyAction(","), T9Side.pick(T9State(composing = true), 0, english = true))
     }
 
     @Test
@@ -495,7 +400,7 @@ class T9KeyboardTest {
         val sent = ArrayList<KeyAction>()
         val keyboard = T9Keyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, english = true, semicolon = false).apply {
             setViewTreeLifecycleOwner(Owner())
-            keyActionListener = KeyActionListener { action, _ -> sent += action.placeless() }
+            keyActionListener = KeyActionListener { action, _ -> sent += action.bare() }
         }
         keyboard.laidOut().shownKeyWithId(R.id.button_caps)!!.click()
         keyboard.key('4').click()
@@ -521,7 +426,7 @@ class T9KeyboardTest {
         for (english in listOf(false, true)) {
             val keyboard = T9Keyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, english = english, semicolon = false)
             val sent = mutableListOf<KeyAction>()
-            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += action.placeless() }
+            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += action.bare() }
             val items = (0 until keyboard.childCount).map { keyboard.getChildAt(it) }.filterIsInstance<ScrollView>().single().getChildAt(0) as ViewGroup
             fun column() = (0 until items.childCount).map { items.getChildAt(it) as TextView }.filter { it.isVisible }.map { it.text.toString() }
             fun pickFirst() = items.getChildAt(0).performClick()
@@ -535,12 +440,12 @@ class T9KeyboardTest {
             pickFirst()
             assertEquals(KeyAction.CommitAction("@"), sent.last())
             keyboard.address = AddressKeys.NONE
-            assertEquals(T9Keyboard.labels(T9State(), english), column())
+            assertEquals(T9Side.labels(T9State(), english), column())
         }
         val typing = T9State(composing = true, syllables = listOf("ni", "mi"))
-        assertEquals(listOf("ni", "mi"), T9Keyboard.labels(typing, address = AddressKeys.URL))
-        assertEquals(KeyAction.CommitAction(".com"), T9Keyboard.pick(T9State(), 2, address = AddressKeys.URL))
-        assertEquals(KeyAction.CommitAction(".com"), T9Keyboard.pick(T9State(composing = true), 2, english = true, address = AddressKeys.URL))
+        assertEquals(listOf("ni", "mi"), T9Side.labels(typing, address = AddressKeys.URL))
+        assertEquals(KeyAction.CommitAction(".com"), T9Side.pick(T9State(), 2, address = AddressKeys.URL))
+        assertEquals(KeyAction.CommitAction(".com"), T9Side.pick(T9State(composing = true), 2, english = true, address = AddressKeys.URL))
     }
 
     @Test
@@ -572,7 +477,7 @@ class T9KeyboardTest {
         try {
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, composing = true, syllables = listOf("bu", "nu"), id = 1)
             looper.idle()
-            assertEquals(T9Keyboard.labels(T9State()), column())
+            assertEquals(T9Side.labels(T9State()), column())
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN, composing = true, syllables = listOf("ni", "mi"), id = 2)
             looper.idle()
             assertEquals(listOf("ni", "mi"), column())
@@ -581,13 +486,14 @@ class T9KeyboardTest {
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, composing = true, syllables = listOf("bu"), id = 3)
             activity.setContentView(keyboard)
             looper.idle()
-            assertEquals(T9Keyboard.labels(T9State()), column())
+            assertEquals(T9Side.labels(T9State()), column())
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()
         }
     }
 
     private companion object {
+        val MARKS = listOf("，", "。", "？", "！")
         val ZH = mapOf("," to "，", "." to "。", "?" to "？", "!" to "！")
     }
 }

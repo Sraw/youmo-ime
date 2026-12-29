@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::a11y_words;
 use youmo_board::board_touch::Pointer;
 use youmo_board::finger_menu;
+use youmo_board::hold::SpaceHold;
 use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches, edit_cells};
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
@@ -48,14 +49,19 @@ pub fn two_finger_offered() -> Vec<crate::swipe_door::CommandGroup> {
 #[cfg(test)]
 mod tests;
 
-/// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
-/// keyboard are not here.
-pub const DONE: [KeyCommand; 35] = [
+/// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating keyboard are
+/// not here.
+pub const DONE: [KeyCommand; 59] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
     KeyCommand::Clear,
     KeyCommand::Restore,
+    KeyCommand::RepeatCommit,
+    KeyCommand::CursorLeft,
+    KeyCommand::CursorRight,
+    KeyCommand::CursorUp,
+    KeyCommand::CursorDown,
     KeyCommand::FieldStart,
     KeyCommand::FieldEnd,
     KeyCommand::EditMenu,
@@ -86,6 +92,25 @@ pub const DONE: [KeyCommand; 35] = [
     KeyCommand::Tone3,
     KeyCommand::Tone4,
     KeyCommand::Toolbar,
+    KeyCommand::Candidate2,
+    KeyCommand::Candidate3,
+    KeyCommand::NewLine,
+    KeyCommand::DeleteWord,
+    KeyCommand::Kaomoji,
+    KeyCommand::ClipboardFavorites,
+    KeyCommand::SwitchLanguage,
+    KeyCommand::ImPinyin,
+    KeyCommand::ImShuangpin,
+    KeyCommand::ImWubi,
+    KeyCommand::ImCangjie,
+    KeyCommand::ImZiranma,
+    KeyCommand::ImErbi,
+    KeyCommand::ImWubiPinyin,
+    KeyCommand::ImStroke,
+    KeyCommand::ImEnglish,
+    KeyCommand::OneHanded,
+    KeyCommand::KeySound,
+    KeyCommand::KeyVibration,
 ];
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -174,7 +199,7 @@ pub struct TouchLive {
     pub down: bool,
     pub space_moves: bool,
     pub glide: bool,
-    /// 笔画筛选灵敏度 as stored (High, Medium, Low); nil: no strokes in this field and input method, typed or not
+    /// 筛选灵敏度 as stored (High, Medium, Low); nil: no strokes in this field and input method, typed or not
     /// ([KeyTouches::typed] tells when).
     pub stroke_lift: Option<String>,
     /// 只从没有下滑命令的键起笔.
@@ -195,6 +220,12 @@ pub struct TouchLive {
     pub nine: bool,
     pub composing: bool,
     pub password: bool,
+    /// A line break may go in: slides up and down go by lines.
+    #[uniffi(default = false)]
+    pub multi_line: bool,
+    /// What is typed is in the field, English's word: no code for the lines to leave alone.
+    #[uniffi(default = false)]
+    pub in_field: bool,
     /// 两指手势 as stored (`two_finger_gestures`); nil: none, as with VoiceOver on, which takes two fingers itself.
     #[uniffi(default = None)]
     pub gestures: Option<String>,
@@ -236,8 +267,10 @@ pub enum TouchAct {
     BubbleCommand {
         command: String,
     },
+    /// [template]: of variables, what [text] is filled in from.
     BubbleText {
         text: String,
+        template: Option<String>,
     },
     BubbleGone,
     Long,
@@ -252,11 +285,19 @@ pub enum TouchAct {
     Command {
         command: String,
     },
+    /// 按键: the key of this character tapped.
+    Press {
+        key: String,
+    },
     Text {
         text: String,
     },
     Cursor {
         steps: i32,
+    },
+    /// Down, up negative.
+    Lines {
+        lines: i32,
     },
     Menu {
         command: String,
@@ -266,6 +307,9 @@ pub enum TouchAct {
     DeleteBegin,
     DeleteMove {
         steps: i32,
+    },
+    DeleteLines {
+        lines: i32,
     },
     DeleteEnd,
     Reset,
@@ -347,20 +391,22 @@ impl Inner {
             Act::Bubble => TouchAct::Bubble,
             Act::BubbleFirst => TouchAct::BubbleFirst,
             Act::BubbleCommand(command) => TouchAct::BubbleCommand { command: command.into() },
-            Act::BubbleText(text) => TouchAct::BubbleText { text },
+            Act::BubbleText(text) => TouchAct::BubbleText { text, template: None },
+            Act::BubbleVariables { text, template } => TouchAct::BubbleText { text, template: Some(template) },
             Act::BubbleGone => TouchAct::BubbleGone,
             Act::Long => TouchAct::Long,
             Act::PopupMove(x, y) => TouchAct::PopupMove { x, y },
             Act::PopupUp { cancelled } => TouchAct::PopupUp { cancelled },
             Act::First => TouchAct::First,
             Act::Command(command) => TouchAct::Command { command: command.into() },
+            Act::Press(c) => TouchAct::Press { key: c.into() },
             Act::Text(text) => TouchAct::Text { text },
             Act::Cursor(steps) => TouchAct::Cursor { steps },
+            Act::Lines(lines) => TouchAct::Lines { lines },
             // no handwriting on iOS's keys: Live.writes is never on
-            Act::Lines(_) | Act::Ink(_) => return None,
-            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd | Act::DeleteLines(_) => {
-                return None;
-            }
+            Act::Ink(_) => return None,
+            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd => return None,
+            Act::DeleteLines(lines) => TouchAct::DeleteLines { lines },
             Act::Menu { command, disabled, down } => TouchAct::Menu { command: command.into(), disabled, down },
             Act::DeleteBegin => TouchAct::DeleteBegin,
             Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },
@@ -430,8 +476,8 @@ impl KeyTouches {
             guard: live.guard,
             nine: live.nine,
             composing: live.composing,
-            in_field: false,
-            multi_line: false,
+            in_field: live.in_field,
+            multi_line: live.multi_line,
             password: live.password,
             writes: false,
             written: false,
@@ -543,6 +589,13 @@ pub struct MethodMenu {
     pub current: Option<i32>,
 }
 
+/// What holding the space does now, of `space_long_press_behavior` as stored; nil where the hold is not taken. 语音输入
+/// never is: a keyboard extension has no microphone.
+#[uniffi::export]
+pub fn space_held(stored: String) -> Option<String> {
+    calm(|| None, || SpaceHold::of(&stored).taken(false).map(|h| h.key().into()))
+}
+
 /// Of the [enabled] input methods, at most [fit] cells with 更多…, the finger on [toward] (where 🌐 goes now).
 #[uniffi::export]
 pub fn method_menu(enabled: Vec<String>, current: String, fit: u32, toward: Option<String>) -> MethodMenu {
@@ -562,7 +615,8 @@ pub struct PopupKeys {
 
 #[uniffi::export]
 impl PopupKeys {
-    /// Of a [KeyList](crate::scene::KeyList) over the key [trigger], within [outer].
+    /// Of a [KeyList](crate::scene::KeyList) over the key [trigger], within [outer]; [centred]: the same keys left to
+    /// right on every screen.
     #[uniffi::constructor]
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -574,16 +628,22 @@ impl PopupKeys {
         lift: i32,
         outer: TouchBox,
         trigger: TouchBox,
+        centred: bool,
     ) -> Arc<Self> {
         let at = |n: i32| usize::try_from(n).unwrap_or_default();
         let list = Listed { count: count as usize, row: at(row), first, focus: at(focus) };
         let trigger = trigger.into();
-        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger);
+        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger).centred(centred);
         Arc::new(PopupKeys { inner, trigger })
     }
 
     pub fn columns(&self) -> i32 {
         calm(|| 1, || self.inner.columns() as i32)
+    }
+
+    /// What its keys share, for [scene_popup_keys](crate::scene::scene_popup_keys); none where [outer] is empty.
+    pub fn room(&self) -> Option<f64> {
+        calm(|| None, || self.inner.room().map(f64::from))
     }
 
     pub fn open(&self, key_width: f64) -> Arc<PopupOpen> {
@@ -643,6 +703,11 @@ impl PopupOpen {
     /// What a lift here picks, -1 for nothing.
     pub fn picked(&self) -> i32 {
         calm(|| -1, || lock(&self.0).picked().unwrap_or(-1))
+    }
+
+    /// What to announce of it, [labels] its items'.
+    pub fn said(&self, labels: Vec<String>) -> String {
+        calm(String::new, || lock(&self.0).said(&labels))
     }
 }
 

@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 
 use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::runtime::engines::EngineHost;
+use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offers, Snapshot};
@@ -31,14 +32,17 @@ use youmo_host::punctuation::{PunctuationConfig, PunctuationProfile};
 use youmo_host::quickphrase_book::QuickPhraseBook;
 use youmo_host::quickphrase_table::{PkgDataDir, QuickPhraseTable};
 
-/// What a CHAR composes (none: every key passed on), and the events seen; the settings told.
+/// What a CHAR composes (none: every key passed on), and the events seen; the settings told; what the app typed itself.
 #[derive(Clone, Default)]
-struct Engine(Arc<Mutex<(String, Vec<i32>)>>, Arc<Mutex<Vec<EngineSettings>>>);
+struct Engine(Arc<Mutex<(String, Vec<i32>)>>, Arc<Mutex<Vec<EngineSettings>>>, Arc<Mutex<String>>);
 
 impl EngineHost for Engine {
-    fn event(&mut self, _im: &str, ev: i32, _arg: i32, _learning: bool, _payload: Option<&Action>) -> Snapshot {
+    fn event(&mut self, _im: &str, ev: i32, arg: i32, _learning: bool, _payload: Option<&Action>) -> Snapshot {
         let mut s = self.0.lock().unwrap();
         s.1.push(ev);
+        if ev == event::TYPED {
+            self.2.lock().unwrap().push(char::from_u32(arg as u32).unwrap());
+        }
         let composing = !s.0.is_empty() && ev == event::CHAR;
         let preedit = if composing { u16s(&s.0) } else { Text::new() };
         Snapshot::new(Text::new(), preedit, Vec::new(), 0, false, false, composing, false)
@@ -213,9 +217,6 @@ impl Mods {
     fn new() -> Self {
         let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n, ，\n"));
         inputs.punctuation_config = PunctuationConfig { half_width_after_latin_or_number: false, ..Default::default() };
-        let dir = Mem(vec![("data/QuickPhrase.mb", "dz 北京市\ndzz 海淀区\n")]);
-        let book = Arc::new(QuickPhraseBook::new(QuickPhraseTable::load(&[&dir]), Vec::new(), HashMap::new()));
-        inputs.quick_phrases = Box::new(move || book.clone());
         Self::with(inputs)
     }
 
@@ -234,7 +235,10 @@ impl Mods {
         Self::with(inputs)
     }
 
-    fn with(inputs: ModuleInputs) -> Self {
+    fn with(mut inputs: ModuleInputs) -> Self {
+        let dir = Mem(vec![("data/QuickPhrase.mb", "dz 北京市\ndzz 海淀区\n")]);
+        let book = Arc::new(QuickPhraseBook::new(QuickPhraseTable::load(&[&dir]), Vec::new(), HashMap::new()));
+        inputs.quick_phrases = Box::new(move || book.clone());
         let mut strings = HostStrings::english();
         strings.tips = ["PunctuationEnabled", "PunctuationDisabled", "TraditionalEnabled", "SimplifiedEnabled"]
             .map(|t| format!("tip:{t}"));
@@ -436,6 +440,54 @@ fn the_start_keys_are_a_new_hosts_not_the_current_contexts() {
     assert!(m.core.start_punctuation_keys().is_empty());
 }
 
+// @Uat("TBL-69")
+#[test]
+fn a_chinese_methods_marks_are_told_with_english_the_first() {
+    let mut m = Mods::new();
+    m.core.set_input_methods(&[KEYBOARD_US.to_string(), "engine-pinyin".to_string()]);
+    assert!(m.core.start_punctuation_keys().is_empty(), "a new host's first keyboard is English's");
+    assert_eq!(start_marks(), marks(&m.core.chinese_punctuation_keys()));
+}
+
+// @Uat("PY-433")
+#[test]
+fn a_chinese_session_is_told_what_the_app_typed_for_a_key_it_passed_on() {
+    let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n. ．\n, ，\n^ ……\n( （ ）\n"));
+    inputs.punctuation_config = PunctuationConfig { half_width_after_latin_or_number: false, ..Default::default() };
+    let mut m = Mods::with(inputs);
+    m.open(Capability::CLIENT_UNFOCUS_COMMIT);
+    let typed = |m: &mut Mods, keys: &str| {
+        m.type_virtual(keys);
+        std::mem::take(&mut *m.engine.2.lock().unwrap())
+    };
+    assert_eq!(typed(&mut m, " 1,^"), " 1，……");
+    assert_eq!(typed(&mut m, "("), "（", "the cursor stands before the other half");
+    assert_eq!(typed(&mut m, "."), "", "the marks are on offer");
+    m.core.send_key(Key::of(KeySyms::BACKSPACE), false, true, -1, None);
+    assert_eq!(typed(&mut m, " "), " ", "the marks were put away");
+    typed(&mut m, ".");
+    m.core.select(1, "");
+    assert_eq!(typed(&mut m, ""), "．");
+    m.act("fullwidth");
+    assert_eq!(typed(&mut m, " a"), "\u{3000}ａ");
+    m.act("fullwidth");
+    m.core.send_key(Key::of(' ' as i32), false, false, -1, None);
+    assert_eq!(typed(&mut m, ""), "", "the app reports a hardware key's text");
+    m.core.send_key(Key::of(KeySyms::RETURN), false, true, -1, None);
+    m.core.send_key(Key::of(' ' as i32), true, true, -1, None);
+    assert_eq!(typed(&mut m, ""), "", "a line's end, and a key let go");
+    m.engine.0.lock().unwrap().0 = "n".into();
+    assert_eq!(typed(&mut m, "n"), "", "the session took it");
+    m.engine.0.lock().unwrap().0.clear();
+    m.toggle();
+    assert_eq!(typed(&mut m, " "), "", "English");
+    for flags in [Capability::SENSITIVE, Capability::TERMINAL | Capability::SENSITIVE, Capability::PASSWORD] {
+        let mut m = Mods::new();
+        m.open(flags);
+        assert_eq!(typed(&mut m, " ,"), "", "{flags}");
+    }
+}
+
 #[test]
 fn full_width_goes_out_with_the_status() {
     let mut m = Mods::new();
@@ -575,6 +627,31 @@ fn the_unicode_button_with_the_data_searches_by_name_and_a_tap_commits() {
     assert_eq!(vec!["°"], m.commits());
 }
 
+// two open at once would show the one and send the keys to the other
+// @Uat("QU-58")
+#[test]
+fn quick_input_and_unicode_end_each_other() {
+    let mut m = Mods::unicode();
+    m.open(Capability::PREEDIT | Capability::CLIENT_UNFOCUS_COMMIT);
+    m.core.trigger_quick_phrase();
+    m.core.trigger_unicode();
+    m.pull();
+    assert!(m.last_panel().1.starts_with("Unicode"), "{}", m.last_panel().1);
+    m.type_virtual("degree");
+    assert!(m.last_list().contains(&"°".to_string()));
+    m.core.trigger_quick_phrase();
+    m.pull();
+    assert!(m.last_panel().1.starts_with("快速输入"), "{}", m.last_panel().1);
+    m.type_virtual("dz");
+    assert_eq!(vec!["北京市", "海淀区"], m.last_list());
+    assert!(m.core.select(1, "海淀区"));
+    m.pull();
+    assert!(m.core.is_empty(), "neither is left open behind the other");
+    m.engine.0.lock().unwrap().1.clear();
+    m.type_virtual("d");
+    assert!(!m.engine.0.lock().unwrap().1.is_empty(), "the keys are the engine's again");
+}
+
 #[test]
 fn the_paged_window_is_vertical_for_unicode() {
     let mut m = Mods::unicode();
@@ -605,7 +682,7 @@ fn the_globe_key_enumerates_the_group_round_english_then_back_to_pinyin() {
 fn engine_options_reach_the_router_and_the_engines() {
     let mut m = Mods::new();
     let mut options = EngineOptions::new();
-    options.load("PageSize=9\n", false);
+    options.load("PageSize=9\n");
     m.core.configure(&options);
     assert_eq!(9, m.core.router.options.page_size);
     assert!(m.core.router.options.english_suggest);
@@ -617,7 +694,7 @@ fn a_new_shuangpin_scheme_tells_shuangpins_keyboard_anew() {
     const SHUANGPIN: &str = youmo_engine::runtime::im::SHUANGPIN;
     let options = |text: &str| {
         let mut o = EngineOptions::new();
-        o.load(text, false);
+        o.load(text);
         o
     };
     let mut m = Mods::new();
@@ -758,4 +835,49 @@ fn a_reload_reads_a_converter_that_failed_again() {
     m.log.clear();
     m.type_virtual(".");
     assert_eq!(vec!["☆"], m.commits());
+}
+
+/// What a swipe or a long press picks while something is typed: what is typed goes in first, then it, as with nothing
+/// typed; the session never reads it as a code of its own.
+// @Uat("KB-489", "KB-490")
+#[test]
+fn a_picked_character_goes_in_after_what_is_typed_and_is_no_code() {
+    let picked = |im: &str, c: char| {
+        let mut m = Mods::new();
+        m.core.set_input_methods(&[im.to_string()]);
+        m.open(Capability::CLIENT_UNFOCUS_COMMIT);
+        m.engine.0.lock().unwrap().0 = "ni".into();
+        m.type_virtual("n");
+        m.engine.0.lock().unwrap().1.clear();
+        let took = m.core.send_key(Key::new(c as i32, KeyStates::VIRTUAL | KeyStates::PICKED), false, true, -1, None);
+        m.pull();
+        let events = m.engine.0.lock().unwrap().1.clone();
+        (took, events, m.commits())
+    };
+    let past = vec![event::COMMIT_FIRST, event::TYPED];
+    for (im, c) in [
+        (im::PINYIN, 'i'),
+        (im::SHUANGPIN, 'I'),
+        (im::SHUANGPIN, 'n'),
+        (im::WUBI, 'z'),
+        (im::PINYIN, '3'),
+        (im::PINYIN, '\''),
+    ] {
+        assert_eq!((false, past.clone(), vec![]), picked(im, c), "{im} {c}: the app types it itself");
+    }
+    for (im, c) in [(im::CANGJIE, '*'), (im::ERBI, ';'), (im::STROKE, '*'), (im::WUBI, 'U')] {
+        assert_eq!((false, past.clone(), vec![]), picked(im, c), "{im} {c}");
+    }
+    assert_eq!((true, past, vec!["，".into()]), picked(im::PINYIN, ','));
+    // 拆字 begins on U, and 二笔's `/` is on no key of its keyboard
+    for (im, c) in [(im::PINYIN, 'U'), (im::SHUANGPIN, 'U'), (im::ERBI, '/')] {
+        assert_eq!(
+            (true, vec![event::CHAR]),
+            {
+                let (a, b, _) = picked(im, c);
+                (a, b)
+            },
+            "{im} {c}"
+        );
+    }
 }

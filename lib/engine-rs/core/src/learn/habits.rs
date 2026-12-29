@@ -57,6 +57,18 @@ pub struct Kept {
     pub words: Words,
 }
 
+/// What the user puts first under a code after the word [prev], after any where None: [sure], picked over another twice
+/// running; else once.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PutFirst {
+    pub prev: Option<Text>,
+    pub text: Text,
+    pub sure: bool,
+}
+
+/// [PutFirst]s by the keys of their code.
+pub type Firsts = HashMap<Text, Vec<PutFirst>>;
+
 /// The user's habits (`Habits`). Reads and writes take `&self`: a session shares them with the others.
 pub trait Habits: Send + Sync {
     fn learns(&self) -> bool;
@@ -68,7 +80,7 @@ pub trait Habits: Send + Sync {
     fn pin(&self, code: &Code, text: &[u16], reading: &[u16], on: bool);
     /// What is learned of [text]; the user's own word is deleted ([delete](Self::delete)).
     fn forget(&self, text: &[u16]);
-    /// [text] no word of the user's again till they pick or add it.
+    /// [text] no word of the user's again till they add it or import it.
     fn delete(&self, text: &[u16]) {
         self.forget(text);
     }
@@ -114,9 +126,6 @@ pub trait Habits: Send + Sync {
     fn record_of_run(&self, rows: Vec<Row>, _by: Option<i64>) {
         self.record(rows, &[]);
     }
-    /// [word] typed a character at a time in 笔画: its 分词 recalls it ([typed_whole](Self::typed_whole)), and it is no
-    /// word of the user's. Taken back as [make_mine_of_run](Self::make_mine_of_run)'s.
-    fn run_typed(&self, _word: Text, _by: Option<i64>) {}
     /// A word for `LastWord`: the user's.
     fn is_word(&self, text: &[u16]) -> bool;
     /// [words] across one keyboard [kind]'s spellings: uses under codes spelling it in full, corrections under 简拼
@@ -129,13 +138,8 @@ pub trait Habits: Send + Sync {
         Arc::new(Vec::new())
     }
     /// The texts of [length] characters put in whole with no reading (by strokes or a table) in the last 30 typing
-    /// days, or typed by strokes a character at a time and the user's since, most used first, then the last used; of
-    /// all lengths, with [typed_apart](Self::typed_apart)'s, the first [TYPED_MOST].
+    /// days, most used first, then the last used; of all lengths the first [TYPED_MOST].
     fn typed_whole(&self, _length: usize) -> Arc<Vec<Text>> {
-        Arc::default()
-    }
-    /// Those only ever typed by strokes a character at a time ([run_typed](Self::run_typed)), in the same order.
-    fn typed_apart(&self, _length: usize) -> Arc<Vec<Text>> {
         Arc::default()
     }
     /// How often each syllable was taken for [digits] on the nine keys of [layout].
@@ -144,6 +148,10 @@ pub trait Habits: Send + Sync {
     fn undo(&self, _commit: &Commit) -> bool {
         false
     }
+    /// [undo](Self::undo) of each of [commits] in turn: whether each was.
+    fn undo_all(&self, commits: &[Commit]) -> Vec<bool> {
+        commits.iter().map(|c| self.undo(c)).collect()
+    }
     /// Which writing of the record this is: on a change, commits a session kept are no longer the record's.
     fn rewrites(&self) -> i64 {
         0
@@ -151,6 +159,10 @@ pub trait Habits: Send + Sync {
     /// Pins under [kind]'s codes and the user's multi-character firsts: what the user's sentences keep.
     fn kept(&self, _kind: &[u16]) -> Arc<Vec<Kept>> {
         Arc::new(Vec::new())
+    }
+    /// The user's firsts under the codes of [kind].
+    fn firsts_of(&self, _kind: &[u16]) -> Arc<Firsts> {
+        Arc::default()
     }
     // no defaults below: a wrapper that forgot one would silently lose the user's blocks or resets
     /// Texts blocked under a table's [code] alone.
@@ -248,6 +260,7 @@ pub struct RankView<'a> {
     mine: bool,
     imports: bool,
     added: &'a [Text],
+    alone: bool,
 }
 
 impl<'a> RankView<'a> {
@@ -255,10 +268,15 @@ impl<'a> RankView<'a> {
     pub fn with_added(self, added: &'a [Text]) -> Self {
         RankView { added, ..self }
     }
+
+    /// With [words] alone the user's own, though the record has others.
+    pub fn with_alone(self, words: &'a [Text]) -> Self {
+        RankView { added: words, alone: true, ..self }
+    }
 }
 
 pub fn rank_view(habits: &dyn Habits, pins: bool, mine: bool, imports: bool) -> RankView<'_> {
-    RankView { habits, pins, mine, imports, added: &[] }
+    RankView { habits, pins, mine, imports, added: &[], alone: false }
 }
 
 impl View for RankView<'_> {
@@ -281,7 +299,7 @@ impl View for RankView<'_> {
         if !self.mine {
             return -1;
         }
-        let m = self.habits.mine_order(text);
+        let m = if self.alone && !self.added.iter().any(|t| t == text) { -1 } else { self.habits.mine_order(text) };
         if m >= 0 { m } else { self.added.iter().position(|t| t == text).map_or(-1, |i| HAND + i as i64) }
     }
     fn import_order(&self, text: &[u16]) -> i64 {
@@ -294,8 +312,6 @@ impl View for RankView<'_> {
 
 type Bars = HashMap<(Text, Text), HashMap<Text, i32>>;
 type KeptByKind = HashMap<Text, Arc<Vec<Kept>>>;
-/// [Habits::typed_whole]'s and [Habits::typed_apart]'s of one length.
-type TypedWhole = [Arc<Vec<Text>>; 2];
 
 // what is gathered once per record state (its id and version): asked many times a key
 #[derive(Default)]
@@ -305,6 +321,7 @@ struct Caches {
     from_cache: HashMap<(Text, u16), Arc<Vec<SpelledWord>>>,
     bars: Option<(u64, i64, Arc<Bars>)>,
     kept: Option<(u64, i64, Arc<KeptByKind>)>,
+    firsts: Option<(u64, i64, Text, Arc<Firsts>)>,
     whole: Option<Whole>,
 }
 
@@ -450,12 +467,12 @@ impl LogHabits {
 
     // each 分词 key asks, and the record may hold tens of thousands of words: gathered whole once a day or after a
     // deletion, and each commit's texts put in place
-    fn typed(&self, apart: bool, length: usize) -> Arc<Vec<Text>> {
+    fn typed(&self, length: usize) -> Arc<Vec<Text>> {
         self.read(|s| {
             let mut c = lock(&self.caches);
             let whole = c.whole.get_or_insert_default();
             whole.read(s);
-            whole.of(length)[apart as usize].clone()
+            whole.of(length)
         })
     }
 }
@@ -466,7 +483,7 @@ struct Whole {
     of: Option<(u64, i64, i32)>,
     // in order, the first TYPED_MOST
     most: Vec<PutIn>,
-    by: HashMap<usize, TypedWhole>,
+    by: HashMap<usize, Arc<Vec<Text>>>,
 }
 
 // the most used first, then the last used, then by text
@@ -474,26 +491,14 @@ struct Whole {
 struct PutIn {
     used: Reverse<(i32, i32, i64)>,
     text: Text,
-    apart: bool,
 }
 
 impl PutIn {
     fn of(s: &LearnState, text: &Text) -> Option<PutIn> {
-        let whole = s.word_uses.get(text).and_then(|readings| readings.get(&[][..]));
-        let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
-        let (mut count, mut last) = (0, i32::MIN);
-        for u in whole.into_iter().chain(s.runs.get(text)) {
-            let n = u.sum_from(from);
-            if n > 0 {
-                count += n;
-                last = last.max(u.last_day());
-            }
-        }
-        (count > 0 && text.len() > 1).then(|| PutIn {
-            used: Reverse((count, last, s.last_put_in(text))),
-            text: text.clone(),
-            apart: whole.is_none() && !s.mine.contains_key(text),
-        })
+        let uses = s.word_uses.get(text)?.get(&[][..])?;
+        let count = uses.sum_from(s.day.wrapping_sub(WINDOW).wrapping_add(1));
+        (count > 0 && text.len() > 1)
+            .then(|| PutIn { used: Reverse((count, uses.last_day(), s.last_put_in(text))), text: text.clone() })
     }
 }
 
@@ -521,9 +526,7 @@ impl Whole {
     }
 
     fn gather(&mut self, s: &LearnState) {
-        let whole = s.word_uses.iter().filter(|(_, readings)| readings.contains_key(&[][..])).map(|(t, _)| t);
-        let runs = s.runs.keys().filter(|t| !s.word_uses.get(*t).is_some_and(|r| r.contains_key(&[][..])));
-        let mut all: Vec<PutIn> = whole.chain(runs).filter_map(|t| PutIn::of(s, t)).collect();
+        let mut all: Vec<PutIn> = s.word_uses.keys().filter_map(|t| PutIn::of(s, t)).collect();
         if all.len() > TYPED_MOST {
             all.select_nth_unstable(TYPED_MOST);
             all.truncate(TYPED_MOST);
@@ -534,14 +537,13 @@ impl Whole {
     }
 
     // by characters, not UTF-16 units, a part of 分词 being a character
-    fn of(&mut self, length: usize) -> &TypedWhole {
+    fn of(&mut self, length: usize) -> Arc<Vec<Text>> {
         let most = &self.most;
-        self.by.entry(length).or_insert_with(|| {
-            [false, true].map(|apart| {
-                let fits = |p: &&PutIn| p.apart == apart && length > 1 && code_point_count(&p.text) == length;
-                Arc::new(most.iter().filter(fits).map(|p| p.text.clone()).collect())
-            })
-        })
+        let texts = self.by.entry(length).or_insert_with(|| {
+            let fits = |p: &&PutIn| length > 1 && code_point_count(&p.text) == length;
+            Arc::new(most.iter().filter(fits).map(|p| p.text.clone()).collect())
+        });
+        texts.clone()
     }
 }
 
@@ -602,10 +604,6 @@ impl Habits for LogHabits {
         self.guarded((), |log| log.record_of_run(rows, by))
     }
 
-    fn run_typed(&self, word: Text, by: Option<i64>) {
-        self.guarded((), |log| log.run_typed(word, by))
-    }
-
     fn block_under(&self, code: &Code, text: &[u16], on: bool) {
         self.guarded((), |log| {
             log.event(|minute, _| LearnRecord::TableBlock {
@@ -641,6 +639,13 @@ impl Habits for LogHabits {
 
     fn undo(&self, commit: &Commit) -> bool {
         self.guarded(false, |log| log.undo_recent(commit.seq, Some(&LearnRecord::Commit(commit.clone()))))
+    }
+
+    fn undo_all(&self, commits: &[Commit]) -> Vec<bool> {
+        let mut undone = Vec::with_capacity(commits.len());
+        self.guarded((), |log| log.undo_all(commits, &mut |u| undone.push(u)));
+        undone.resize(commits.len(), false);
+        undone
     }
 
     fn failed(&self, why: &str) {
@@ -695,7 +700,6 @@ impl Habits for LogHabits {
                 || !s.imports.places_of(text).is_empty()
                 || s.pending.contains_key(text)
                 || s.word_uses.contains_key(text)
-                || s.runs.contains_key(text)
                 || self.row_texts(s).contains(text)
         })
     }
@@ -709,11 +713,7 @@ impl Habits for LogHabits {
     }
 
     fn typed_whole(&self, length: usize) -> Arc<Vec<Text>> {
-        self.typed(false, length)
-    }
-
-    fn typed_apart(&self, length: usize) -> Arc<Vec<Text>> {
-        self.typed(true, length)
+        self.typed(length)
     }
 
     fn spelled_from(&self, kind: &[u16], first: u16) -> Arc<Vec<SpelledWord>> {
@@ -791,6 +791,30 @@ impl Habits for LogHabits {
                 }
             };
             by_kind.get(kind).cloned().unwrap_or_default()
+        })
+    }
+
+    fn firsts_of(&self, kind: &[u16]) -> Arc<Firsts> {
+        self.read(|s| {
+            let mut c = lock(&self.caches);
+            if let Some((id, v, k, firsts)) = &c.firsts
+                && (*id, *v, k.as_slice()) == (s.id, s.version, kind)
+            {
+                return firsts.clone();
+            }
+            let mut firsts = Firsts::new();
+            for (key, f) in s.firsts.iter().filter(|(key, _)| key.code.kind == kind) {
+                if let Some(w) = f.first.as_ref().or(f.set.last()) {
+                    let prev = (key.prev != ANY_PREV).then(|| key.prev.clone());
+                    let put = PutFirst { prev, text: w.text.clone(), sure: f.first.is_some() };
+                    firsts.entry(key.code.keys.clone()).or_default().push(put);
+                }
+            }
+            // a hash map's order is no order
+            firsts.values_mut().for_each(|f| f.sort_by(|a, b| a.prev.cmp(&b.prev)));
+            let firsts = Arc::new(firsts);
+            c.firsts = Some((s.id, s.version, kind.to_vec(), firsts.clone()));
+            firsts
         })
     }
 

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main
 
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
@@ -18,6 +19,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.utils.addPreference
 import org.fcitx.fcitx5.android.utils.openUrl
+import org.json.JSONArray
 
 class LicensesFragment : PaddingPreferenceFragment() {
 
@@ -38,6 +40,10 @@ class LicensesFragment : PaddingPreferenceFragment() {
             VoiceFeature.Credit(getString(R.string.engine_data_emoji), "Unicode-3.0", "https://www.unicode.org/license.txt"),
             VoiceFeature.Credit(getString(R.string.engine_data_chaizi), "CC-BY-3.0", "https://github.com/kfcd/chaizi"),
             VoiceFeature.Credit(getString(R.string.engine_data_aux_code), "CC-BY-4.0", "https://github.com/amzxyz/rime_wanxiang"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_moran), "CC-BY-NC-SA-4.0", "https://github.com/rimeinn/rime-moran"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_moqi), "MIT, Copyright (c) 2024 gaboolic", "https://github.com/gaboolic/moqima-tables"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_hexing), "CC-BY-4.0", "https://github.com/amzxyz/rime-wanxiang"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_huma), "CC-BY-4.0", "https://github.com/amzxyz/rime-wanxiang"),
             VoiceFeature.Credit(
                 getString(R.string.engine_data_stroke_order), "MIT, Copyright (c) 2017 - present theajack",
                 "https://github.com/theajack/cnchar/blob/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/LICENSE",
@@ -45,6 +51,7 @@ class LicensesFragment : PaddingPreferenceFragment() {
             VoiceFeature.Credit(getString(R.string.engine_data_unihan), "Unicode-3.0", "https://www.unicode.org/license.txt"),
             VoiceFeature.Credit(getString(R.string.engine_data_pinyin_data), "MIT", "https://github.com/mozillazg/pinyin-data"),
             VoiceFeature.Credit(getString(R.string.engine_data_phrase_pinyin), "MIT", "https://github.com/mozillazg/phrase-pinyin-data"),
+            VoiceFeature.Credit(getString(R.string.engine_data_icons), "Apache-2.0", "https://github.com/google/material-design-icons"),
             VoiceFeature.Credit("onnxruntime:$ort", "MIT", "https://github.com/microsoft/onnxruntime/blob/main/LICENSE"),
             // others' code built into libonnxruntime.so: the notices of the release it is built from
             VoiceFeature.Credit(
@@ -54,6 +61,7 @@ class LicensesFragment : PaddingPreferenceFragment() {
         )
         lifecycleScope.launch {
             // a few hundred libraries' entries: read and parsed off the main thread
+            val crates = withContext(Dispatchers.IO) { crates(res) }
             val libraries = withContext(Dispatchers.IO) {
                 val jsonString = res.openRawResource(R.raw.aboutlibraries)
                     .bufferedReader()
@@ -80,9 +88,29 @@ class LicensesFragment : PaddingPreferenceFragment() {
                         showLicenseDialog(it.uniqueId, it.licenses)
                     }
                 }
+                crates.forEach { (credit, text) ->
+                    addPreference(title = credit.title, summary = credit.licence) {
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(credit.title)
+                            .setMessage(text)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .setNeutralButton(R.string.license_website) { _, _ -> requireContext().openUrl(credit.url) }
+                            .show()
+                    }
+                }
             }
         }
     }
+
+    // the engine's Rust libraries, whose licences ask for their notices along with the app: app/licenses/licenses.py's page
+    private fun crates(res: Resources): List<Pair<VoiceFeature.Credit, String>> {
+        val page = JSONArray(res.openRawResource(R.raw.rust_licenses).bufferedReader().use { it.readText() })
+        return page.objects().flatMap { it.getJSONArray("credits").objects() }.map {
+            VoiceFeature.Credit(it.getString("name"), it.getString("licence"), it.getString("url")) to it.getString("text")
+        }
+    }
+
+    private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
 
     private fun showLicenseDialog(uniqueId: String, licenses: Set<License>): Boolean {
         when (licenses.size) {

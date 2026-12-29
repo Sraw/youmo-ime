@@ -39,12 +39,16 @@ pub enum ClipboardAction {
     SaveQuickPhrase,
     Share,
     Delete,
+    /// 收藏到…, a second menu ([crate::clip_folders::targets]).
+    FavoriteTo,
+    /// 移到分类, a second menu, of the entry's favourite.
+    MoveTo,
 }
 
 impl ClipboardAction {
     /// In a screen reader's actions menu without the long press.
     pub fn read_out(self) -> bool {
-        matches!(self, Self::Favorite | Self::Unfavorite | Self::MoveFirst)
+        matches!(self, Self::Favorite | Self::FavoriteTo | Self::Unfavorite | Self::MoveTo | Self::MoveFirst)
     }
 }
 
@@ -129,11 +133,13 @@ pub fn unfavorited(dropped: bool, moved: bool) -> Unfavorited {
 /// An entry's long-press menu. `masked`: shown as dots, its pieces would show it; `sensitive`: never quick input, offered on
 /// every keyboard. A favourite goes by 取消收藏, not 删除; one of 最近 shown as `starred`, in a search, is one already.
 pub fn actions(page: ClipboardPage, sensitive: bool, masked: bool, first: bool, starred: bool) -> Vec<ClipboardAction> {
-    use ClipboardAction::{Delete, Edit, Favorite, MoveFirst, SaveQuickPhrase, Share, Split, Unfavorite};
+    use ClipboardAction::*;
     let recent = page == ClipboardPage::Recent;
     let all = [
         (recent && !starred, Favorite),
+        (recent && !starred, FavoriteTo),
         (!recent || starred, Unfavorite),
+        (!recent || starred, MoveTo),
         (!recent && !first, MoveFirst),
         (!masked, Split),
         (true, Edit),
@@ -182,10 +188,10 @@ mod tests {
 
     #[test]
     fn one_of_最近_starred_is_unfavourited_not_favourited_again() {
-        use ClipboardAction::{Delete, Edit, Favorite, Share, Split, Unfavorite};
+        use ClipboardAction::{Delete, Edit, Favorite, FavoriteTo, MoveTo, Share, Split, Unfavorite};
         let menu = |starred| actions(ClipboardPage::Recent, true, false, true, starred);
-        assert_eq!(menu(false), [Favorite, Split, Edit, Share, Delete]);
-        assert_eq!(menu(true), [Unfavorite, Split, Edit, Share, Delete]);
+        assert_eq!(menu(false), [Favorite, FavoriteTo, Split, Edit, Share, Delete]);
+        assert_eq!(menu(true), [Unfavorite, MoveTo, Split, Edit, Share, Delete]);
     }
 
     #[test]

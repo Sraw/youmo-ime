@@ -78,6 +78,8 @@ elseif(NOT OHOS)
   find_package(Threads REQUIRED)
   add_executable(fa-replay tools/fa-replay.cpp)
   target_link_libraries(fa-replay PRIVATE funasr-core Threads::Threads)
+  add_executable(fa-parts EXCLUDE_FROM_ALL tools/fa-parts.cpp)
+  target_link_libraries(fa-parts PRIVATE funasr-core Threads::Threads)
   # funasr-cli builds as measured (their own sources and headers, not in this repository), each against the same ggml:
   # -DFA_REF_CLIS=a.cpp;b.cpp gives ref-a and ref-b
   foreach(src ${FA_REF_CLIS})

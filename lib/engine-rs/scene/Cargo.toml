@@ -1,6 +1,6 @@
 [package]
 name = "youmo-scene"
-description = "youmo-ime's keyboard drawing engine: layouts, themes and the Scene (a port of lib/keyboard-scene)"
+description = "youmo-ime's keyboard drawing engine: layouts, themes and the Scene"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,8 +11,8 @@ publish.workspace = true
 [dependencies]
 
 [features]
-# Sogou's key for its encrypted skin container: none of the platforms that import skins through Rust (iOS, HarmonyOS)
-# ship it, so their binaries hold no key and no decryption (Android's own Kotlin import keeps it)
+# Sogou's key for its encrypted skin container: Android and the web's page have it; iOS and HarmonyOS do not
+# ship it, so their binaries hold no key and no decryption
 sealed-skins = []
 
 [dev-dependencies]

@@ -52,6 +52,12 @@ sealed class InputWindow : Dependent {
      */
     abstract fun onDetached()
 
+    /** Back with a menu of the window's up that takes no focus to hear it: true where it closed one. */
+    open fun dismissMenu(): Boolean = false
+
+    /** A touch going down where such a menu is up or just went: true, it only closes the menu. */
+    open fun menuTakes(downTime: Long): Boolean = false
+
     final override fun handle(scopeEvent: ScopeEvent) = manager.handle(scopeEvent)
 
     abstract class SimpleInputWindow<T : SimpleInputWindow<T>> : IUniqueComponent<T>,

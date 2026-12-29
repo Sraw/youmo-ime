@@ -249,6 +249,31 @@ fn a_sentence_with_the_word_demoted_leaves_the_first_page() {
     assert!(!has(&moved[..3], &page[0]), "{moved:?}");
 }
 
+// 汪小明 added is in the decoder's 汪小明|知道了, 指导 pinned is not: held to the first two all the same
+// @Uat("PY-345")
+#[test]
+fn with_two_of_the_users_words_the_first_holding_one_the_other_comes_among_the_first_two() {
+    let words = [
+        ("王", -2.0, "wang"),
+        ("汪", -1.0, "wang"),
+        ("小明", -2.0, "xiao ming"),
+        ("知道", -1.5, "zhi dao"),
+        ("指导", -4.0, "zhi dao"),
+        ("知道了", -2.5, "zhi dao le"),
+        ("了", -1.5, "le"),
+        ("乐", -2.0, "le"),
+        ("勒", -2.2, "le"),
+    ];
+    let mut s = added(lexicon(&words, &[]), |_| {});
+    let fresh = s.all("wangxiaomingzhidaole");
+    assert_eq!(fresh[0], "汪小明知道了");
+    assert!(!fresh[..2].iter().any(|c| c.contains("指导")), "{fresh:?}");
+    s.pins("zhidao", "指导", true);
+    let page = s.all("wangxiaomingzhidaole");
+    assert_eq!(page[0], "汪小明知道了");
+    assert!(page[1].starts_with("汪小明指导"), "{page:?}");
+}
+
 // 老师 pinned is in the decoder's 老师|知道了, 指导 pinned is not
 #[test]
 fn a_pin_the_decoders_first_lacks_goes_first_though_another_is_in_it() {

@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.input.bar
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.scene.Icons
+import org.fcitx.fcitx5.android.scene.SceneIconNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,11 +19,11 @@ class BarIconsTest {
     @Uat("ST-128")
     @Test
     fun everyToolbarButtonAndTheMenuKeyHaveANameAThemeMayWrite() {
-        for (b in ToolbarButton.entries) assertTrue("$b: ${BarIcons.of(b).name}", BarIcons.of(b).name in Icons.ALL)
-        for (open in listOf(true, false)) assertTrue(BarIcons.menu(open).name in Icons.ALL)
+        for (b in ToolbarButton.entries) assertTrue("$b: ${BarIcons.of(b).name}", BarIcons.of(b).name in SceneIconNames.ALL)
+        for (open in listOf(true, false)) assertTrue(BarIcons.menu(open).name in SceneIconNames.ALL)
         assertEquals(listOf("toolbar-collapse", "toolbar-expand"), listOf(BarIcons.menu(true).name, BarIcons.menu(false).name))
         assertEquals(listOf("trad-simp", "trad-simp-off"), listOf(BarIcons.of(ToolbarButton.TradSimp, true).name, BarIcons.of(ToolbarButton.TradSimp, false).name))
-        for (i in all) assertTrue(i.name, i.name in Icons.ALL)
+        for (i in all) assertTrue(i.name, i.name in SceneIconNames.ALL)
         assertTrue(BarIcons.BAR.containsAll(ToolbarButton.entries.map(BarIcons::of)))
         // both states read ahead, the bar's button and its cell in ⋯'s panel drawing the same
         assertTrue(BarIcons.BAR.containsAll(ToolbarButton.entries.flatMap { listOf(BarIcons.of(it, true), BarIcons.of(it, false)) }))
@@ -60,16 +60,16 @@ class BarIconsTest {
     @Uat("ST-129")
     @Test
     fun aNameIsOneThingDone() {
-        val shared = all.map { it.name }.filter { it in Icons.COMMANDS }.toSet()
+        val shared = all.map { it.name }.filter { it in SceneIconNames.COMMANDS }.toSet()
         assertEquals(
             setOf("undo", "redo", "cursor-move", "clipboard", "quick-input", "emoji", "voice", "hide-keyboard", "choose-keyboard", "trad-simp",
-                "full-width", "punctuation", "handwriting", "floating", "language", "more"),
+                "full-width", "punctuation", "handwriting", "floating", "language", "more", "cursor-left", "cursor-right", "one-handed", "voice-board", "key-sound", "vibration"),
             shared,
         )
         for ((name, icons) in all.groupBy { it.name }) assertEquals(name, 1, icons.map { it.fallback }.distinct().size)
         // the bar's own are no key's nor command's
-        assertTrue(Icons.TOOLBAR.none { it in Icons.COMMANDS || it in Icons.KEYS })
-        assertTrue(Icons.PANEL.none { it in Icons.COMMANDS || it in Icons.KEYS })
-        assertEquals((Icons.TOOLBAR + Icons.PANEL).toSet(), all.map { it.name }.toSet() - Icons.COMMANDS.toSet() - Icons.KEYS.toSet())
+        assertTrue(SceneIconNames.TOOLBAR.none { it in SceneIconNames.COMMANDS || it in SceneIconNames.KEYS })
+        assertTrue(SceneIconNames.PANEL.none { it in SceneIconNames.COMMANDS || it in SceneIconNames.KEYS })
+        assertEquals((SceneIconNames.TOOLBAR + SceneIconNames.PANEL).toSet(), all.map { it.name }.toSet() - SceneIconNames.COMMANDS.toSet() - SceneIconNames.KEYS.toSet())
     }
 }

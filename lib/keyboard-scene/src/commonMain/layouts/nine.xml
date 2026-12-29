@@ -14,8 +14,11 @@
     <key id="1" label="{punct:,.?!}" text-size="16" preview="off" send="1" shortcut="t9/1">
       <!-- 1 键随输入中变（T9Keyboard.kt:672,683-687）：第一个成立的 variant 盖上去 -->
       <variant when="ime=english composing" label="'"/>
-      <!-- 微软双拼：输入中 1 打 ;（声母后是 ing，别处分词，T9Keyboard.resolveShuangpin），键面写出来（060-s6-review L3） -->
+      <!-- 微软双拼：输入中 1 打 ;（声母后是 ing，别处分词；键码由 board 的 letter_board.rs 发），键面写出来 -->
       <variant when="scheme-types=semicolon composing" label="分词;"/>
+      <!-- 码表：输入中 1 是万能键；自然码没有万能，打出 1（session.one_guesses） -->
+      <variant when="table=ziranma composing !looking-up" label="1"/>
+      <variant when="table composing !looking-up" label="万能"/>
       <variant when="composing" label="分词"/>
       <popup from="nine"/>
     </key>
@@ -60,8 +63,19 @@
          send="layout:Symbol" shortcut="symbols"/>
     <key id="numbers" role="numbers" kind="function" width="14" label="123" text-size="16" text-style="bold"
          send="layout:Number" shortcut="numbers"/>
+    <!-- 码表的 拼；二笔的 ; , . 也只在它要的时候才有，别的输入法的底行不变 -->
+    <key id="lookup" role="lookup" kind="function" width="9" label="拼" text-size="18" text-style="bold"
+         send="code:U+F0104" when="table table-lookup !looking-up, table !table-lookup table-extra=apostrophe">
+      <!-- 五笔打开整句连打后，打编码时是 分词；五笔拼音没有 拼，一直是 分词 -->
+      <variant when="composing table-extra=apostrophe, !table-lookup table-extra=apostrophe" label="分词" text-size="16" a11y="a11y_key_separator" role="apostrophe" send="'"/>
+    </key>
+    <key id="lookup-on" role="lookup-on" kind="enter" face="keep" width="9" label="拼" text-size="18" text-style="bold"
+         send="code:U+F0104" when="table table-lookup looking-up"/>
+    <key id="semicolon" role="semicolon" kind="function" width="6" label=";" send=";" mark="false" when="table-extra=semicolon"/>
+    <key id="comma" role="comma" kind="function" width="6" label="," send="," mark="false" when="table-extra=semicolon"/>
     <key id="space" role="space" kind="space" face="special" width="fill" label="{ime-name}" text-size="13"
          badge="{hold-badge}" sound="space" send="sym:space" swipe-axis="both" shortcut="space"/>
+    <key id="period" role="period" kind="function" width="6" label="." send="." mark="false" when="table-extra=semicolon"/>
     <key id="lang" role="lang" kind="letter" class="alt-text" width="10" icon="language" a11y="a11y_key_switch_language"
          shortcut="lang" send="lang" when="lang-key"/>
     <key id="enter" role="enter" kind="enter" face="special" width="18" icon="{return-icon}" a11y="{return}"

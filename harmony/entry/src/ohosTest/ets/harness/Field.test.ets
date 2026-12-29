@@ -1,14 +1,18 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { sumRead, TouchAct } from 'libyoumo_ohos.so';
+import { journalClear, journalRead, sumRead, TouchAct } from 'libyoumo_ohos.so';
 import { preferences } from '@kit.ArkData';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { EDIT_TELLS, IME_AWAY } from './ClientCases';
 import { FakeField } from './FakeField';
+import { Ink } from '../../../main/ets/ime/Ink';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { FIELD_INFO } from '../../../main/ets/common/FieldInfo';
+import { putInspector } from '../../../main/ets/common/Journal';
+import { FIELD_INSPECTOR } from '../../../main/ets/common/Settings';
 import { storedAs, WUBI_VERSION } from '../../../main/ets/common/InputMethods';
 
 // [key] after a code typed in [field]: the field's text, with + where the code goes on by it
@@ -43,6 +47,175 @@ export default function fieldHarnessTest() {
       expect(deleted).assertEqual('deleteForward 1');
       expect(toldDelete).assertEqual('1 1');
       expect(text).assertEqual('你');
+    }));
+    // @Uat("LC-54")
+    it('aKeyHeldGoesOnInItsFieldStartedAgainAndInNoOther', 0, async () => harnessCase('FieldHarness/aKeyHeldGoesOnInItsFieldStartedAgainAndInNoOther',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const typed = (pattern: number = inputMethodEngine.PATTERN_TEXT, text: string = '甲乙丙丁', windowId: number = 1): FakeField => {
+          const f = new FakeField(pattern, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, '', '', false, '', windowId);
+          f.text = text;
+          f.start = f.end = text.length;
+          return f;
+        };
+        // ⌫ held in [first] till [next] starts, then 500 ms more: characters gone before and after
+        const held = (first: FakeField, next: (f: FakeField) => FakeField, types: boolean = true): string => {
+          h.switchField(first);
+          if (types) {
+            Typing.text('一二三四五六七八');
+          }
+          h.settle();
+          const f = h.press('backspace');
+          h.clock.advance(600);
+          h.settle();
+          const before = (types ? 12 : 4) - first.text.length;
+          const other = next(first);
+          const from = other.text.length;
+          h.switchField(other);
+          h.clock.advance(200);
+          h.settle();
+          const after = from - other.text.length;
+          h.lift(f, 'backspace');
+          return `${before > 0} ${after > 0}`;
+        };
+        const alike = (f: FakeField, windowId: number = 1): FakeField => typed(inputMethodEngine.PATTERN_TEXT, f.text, windowId);
+        const password = inputMethodEngine.PATTERN_PASSWORD;
+        const rows = [
+          held(typed(), (f: FakeField) => f),
+          held(typed(), (f: FakeField) => alike(f)),
+          // as long, other words: another box of the same form
+          held(typed(), (f: FakeField) => typed(inputMethodEngine.PATTERN_TEXT, '子'.repeat(f.text.length))),
+          held(typed(), () => typed()),
+          // nothing written in it: told by what ⌫ read
+          held(typed(), (f: FakeField) => typed(inputMethodEngine.PATTERN_TEXT, '子'.repeat(f.text.length)), false),
+          held(typed(), (f: FakeField) => alike(f, 2)),
+          held(typed(), (f: FakeField) => typed(password, f.text)),
+          held(typed(password), (f: FakeField) => f)
+        ];
+        h.close();
+        expect(rows.join()).assertEqual('true true,true true,true false,true false,true false,true false,true false,true false');
+      }));
+    // @Uat("LC-54")
+    it('aLetterHeldIsTypedOnceItsFieldStartedAgain', 0, async () => harnessCase('FieldHarness/aLetterHeldIsTypedOnceItsFieldStartedAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const held = (next: () => FakeField): string => {
+        h.switchField(field);
+        Typing.text('甲');
+        h.settle();
+        const f = h.press('q');
+        h.switchField(next());
+        h.lift(f, 'q');
+        const typed = h.preedit();
+        Typing.key('backspace');
+        h.settle();
+        return typed;
+      };
+      const same = held(() => field);
+      const other = held(() => new FakeField());
+      h.close();
+      expect(same).assertEqual('q');
+      expect(other).assertEqual('');
+    }));
+    // @Uat("LC-54")
+    it('whatIsHalfWrittenStaysInItsFieldStartedAgain', 0, async () => harnessCase('FieldHarness/whatIsHalfWrittenStaysInItsFieldStartedAgain',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, new Map([['handwriting_pause', 'Slowest']]));
+        Typing.text('甲');
+        h.settle();
+        if (!Typing.shown.handwriting) {
+          Typing.flipHandwriting();
+        }
+        const ink = Typing.ink as Ink;
+        ink.down(80, 150);
+        ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
+        ink.up();
+        await h.until(() => Typing.composing(), 10000);
+        const read = h.preedit();
+        h.switchField(field);
+        const again = `${ink.written()} ${h.preedit() === read} ${Typing.shown.said}|${field.text}`;
+        h.tap('space');
+        h.settle();
+        const text = field.text;
+        // nothing written before the ink: another box as long, other words
+        const box = (text: string): FakeField => {
+          const f = new FakeField();
+          f.text = text;
+          f.start = f.end = text.length;
+          return f;
+        };
+        const inks: boolean[] = [];
+        for (const words of ['甲乙', '丙丁']) {
+          h.switchField(box('甲乙'));
+          ink.down(80, 150);
+          ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
+          ink.up();
+          h.switchField(box(words));
+          inks.push(ink.written());
+        }
+        h.switchField(field);
+        // written once more, and gone in a password's
+        ink.down(80, 150);
+        ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
+        ink.up();
+        const next = new FakeField(inputMethodEngine.PATTERN_PASSWORD);
+        next.text = field.text;
+        next.start = next.end = next.text.length;
+        h.switchField(next);
+        const password = `${ink.written()} ${Typing.composing()} ${Typing.shown.said}|${next.text === field.text}`;
+        h.close();
+        expect(again).assertEqual('true true |甲');
+        expect(text).assertEqual('甲一');
+        expect(inks.join()).assertEqual('true,false');
+        expect(password).assertEqual('false false |true');
+      }));
+    // the log can be sent to us: a field is there by its numbers, never what is typed in it or what it says of itself
+    // @Uat("ST-29")
+    it('theLogHasTheFieldAndNothingTyped', 0, async () => harnessCase('FieldHarness/theLogHasTheFieldAndNothingTyped', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const root = Typing.voiceRoot() ?? '';
+      journalClear(root);
+      const next = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH);
+      // twice within a moment, as the system starts a field
+      h.switchField(next);
+      h.switchField(next);
+      h.type('nihao');
+      h.tap('space');
+      h.settle();
+      const log = journalRead(root);
+      const text = next.text;
+      h.close();
+      expect(text).assertEqual('你好');
+      expect(log.split('field: pattern=').length).assertEqual(2);
+      expect(/你好|nihao|bundle/.test(log)).assertFalse();
+    }));
+    // @Uat("ST-591")
+    it('theInspectorKeepsAFieldOnlyWhileOnAndNeverAPassword', 0, async () => harnessCase('FieldHarness/theInspectorKeepsAFieldOnlyWhileOnAndNeverAPassword', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const kept = (): boolean => h.store().dataFiles.list().includes(FIELD_INFO);
+      await putInspector(h.store(), true);
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_PASSWORD));
+      const password = kept();
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_URI));
+      const on = kept();
+      await putInspector(h.store(), false);
+      const off = kept();
+      // told of the field before it reads the settings anew
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH));
+      const next = kept();
+      h.close();
+      expect([password, on, off, next].join()).assertEqual('false,true,false,false');
+    }));
+    // @Uat("ST-591")
+    it('aFieldStartedBeforeTheDataDirectoryIsFoundIsNoted', 0, async () => harnessCase('FieldHarness/aFieldStartedBeforeTheDataDirectoryIsFoundIsNoted', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_GO), new Map([[FIELD_INSPECTOR, true]]), undefined, true);
+      const files = h.store().dataFiles;
+      await h.until(() => files.list().includes(FIELD_INFO), 5000);
+      const log = journalRead(Typing.voiceRoot() ?? '');
+      h.close();
+      expect(log.split('field: pattern=').length).assertEqual(2);
     }));
     // ⌫ back to a sum offers it again, as a digit typed would; with the cursor mid-number (10*2|5) the sum before it is
     // not the one written: nothing

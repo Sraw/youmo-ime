@@ -121,7 +121,12 @@ class StrokeKeyboard(
     private fun nineLetters() = KeyListsCache.nineLettersOf(AppPrefs.getInstance().keyboard.t9Letters.getValue())
 
     // a long press's or swipe's letter or digit as it is: sent as a key, h s p n z would be strokes
-    override fun onAction(action: KeyAction, source: KeyActionListener.Source) = super.onAction(GroupedKeyboard.resolve(action, source), source)
+    override fun onAction(action: KeyAction, source: KeyActionListener.Source) = super.onAction(asItIs(action, source), source)
+
+    private fun asItIs(action: KeyAction, source: KeyActionListener.Source): KeyAction {
+        val c = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()?.takeIf { source == KeyActionListener.Source.Popup }
+        return if (c != null && c.code < 128 && c.isLetterOrDigit()) KeyAction.CommitAction(c.toString()) else action
+    }
 
     // 手写 alone, on the 3×3 the nine keys are written on; no places while it is off, or the guard of swipes while typing
     // and the two-finger swipes, which go by them, would take these keys for letters
@@ -154,7 +159,7 @@ class StrokeKeyboard(
             punctuation = keysPunctuation,
             a11ySpace = context.getString(R.string.a11y_key_space_with_ime),
         ).withReturn()
-        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, texts = texts, marks = keyMarks(layout))
+        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, split = splitInPlace(layout), texts = texts, marks = keyMarks(layout))
     }
 
     // last: the scene reads the state above

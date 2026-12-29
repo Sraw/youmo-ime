@@ -8,12 +8,17 @@ import android.content.Context
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.BaseAdapter
+import android.widget.CheckBox
+import android.widget.Checkable
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
 
@@ -34,7 +39,52 @@ fun AlertDialog.Builder.showTwoLineItems(items: List<TwoLineItem>, pick: (Int) -
         listView.updatePadding(bottom = context.dp(LIST_END))
     }
 
-private class TwoLineItemAdapter(private val ctx: Context, private val items: List<TwoLineItem>) : BaseAdapter() {
+/** A dialog's view of [items] to tick any of, [checked] kept as they are. */
+fun tickedItems(context: Context, items: List<TwoLineItem>, checked: BooleanArray) = ListView(context).apply {
+    choiceMode = ListView.CHOICE_MODE_MULTIPLE
+    divider = null
+    isScrollbarFadingEnabled = false
+    clipToPadding = false
+    updatePadding(top = context.dp(LIST_END), bottom = context.dp(LIST_END))
+    adapter = TwoLineItemAdapter(context, items, ticked = true)
+    checked.forEachIndexed { i, on -> setItemChecked(i, on) }
+    setOnItemClickListener { _, _, position, _ -> checked[position] = isItemChecked(position) }
+}
+
+private class TwoLineItemAdapter(private val ctx: Context, private val items: List<TwoLineItem>, private val ticked: Boolean = false) : BaseAdapter() {
+
+    /** A [Row] with a box at its end; the row is what is ticked and read, the box only drawn. */
+    private class TickedRow(ctx: Context) : LinearLayout(ctx), Checkable {
+        val row = Row(ctx)
+        private val box = CheckBox(ctx).apply {
+            isClickable = false
+            isFocusable = false
+            background = null
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        init {
+            gravity = Gravity.CENTER_VERTICAL
+            row.updatePaddingRelative(end = dp(BESIDE_BOX))
+            addView(row, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            addView(box, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(BOX_SIDE) })
+        }
+
+        override fun isChecked() = box.isChecked
+
+        override fun setChecked(checked: Boolean) {
+            box.isChecked = checked
+        }
+
+        override fun toggle() = box.toggle()
+
+        override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(info)
+            info.className = CheckBox::class.java.name
+            info.isCheckable = true
+            info.isChecked = isChecked
+        }
+    }
 
     /** One stop of a screen reader: nothing in it takes focus, so the list's row is read, name then description. */
     private class Row(ctx: Context) : LinearLayout(ctx) {
@@ -60,18 +110,26 @@ private class TwoLineItemAdapter(private val ctx: Context, private val items: Li
 
     override fun getItemId(position: Int) = position.toLong()
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-        (convertView as? Row ?: Row(ctx)).apply {
-            val item = items[position]
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val item = items[position]
+        val view = convertView ?: if (ticked) TickedRow(ctx) else Row(ctx)
+        (if (view is TickedRow) view.row else view as Row).apply {
             name.text = item.name
             about.text = item.about
             about.isVisible = !item.about.isNullOrEmpty()
+            // a list of bare names (模糊音's thirteen) keeps to a touch target's height
+            minimumHeight = context.dp(if (ticked && !about.isVisible) BARE_HEIGHT else MIN_HEIGHT)
         }
+        return view
+    }
 }
 
 private const val NAME_SP = 16f
 private const val ABOUT_SP = 14f
 private const val MIN_HEIGHT = 64
+private const val BARE_HEIGHT = 48
 private const val ABOVE_BELOW = 12
 private const val SIDE = 24
+private const val BESIDE_BOX = 12
+private const val BOX_SIDE = 16
 private const val LIST_END = 12

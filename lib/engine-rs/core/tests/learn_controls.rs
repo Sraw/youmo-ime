@@ -18,7 +18,7 @@ use youmo_engine::learn::control::learning_control::{ALL, Files, SharedLog, Take
 use youmo_engine::learn::control::log_rewrites;
 use youmo_engine::learn::control::{LearningControl, Span};
 use youmo_engine::learn::record::{kinds, words};
-use youmo_engine::learn::records::{FORMAT, encode};
+use youmo_engine::learn::records::{self, FORMAT, encode};
 use youmo_engine::learn::{Code, LearnLog, LearnRecord, LearnState, LogOptions, Row, log};
 use youmo_engine::platform::{LogFile, StdFile};
 use youmo_engine::store::EMPTIED;
@@ -150,17 +150,6 @@ impl Scene {
         s
     }
 
-    // 指导 in a file damaged under it, as a rewrite refused found
-    fn damaged() -> Scene {
-        let s = Scene::guided();
-        let mut log = s.dir.log();
-        log[FORMAT.header().len() + 4] ^= 1;
-        std::fs::write(s.dir.0.join(log::FILE), log).unwrap();
-        assert!(s.log().rewrite(&mut |_, _| true).is_err());
-        assert!(s.log().on_disk() && !s.log().takes_rewrites());
-        s
-    }
-
     /// The next start, [disk] refusing.
     fn reopened(self, disk: Refusing) -> Scene {
         self.log().close();
@@ -225,6 +214,12 @@ impl Scene {
         (uses(self.log().state(), "指导"), uses(&self.filed(), "指导"))
     }
 
+    // how many records the file lacks, and whether it takes any
+    fn lacks(&self) -> (usize, bool) {
+        let log = self.log();
+        (log.unwritten(), log.saving())
+    }
+
     fn told(&self) -> usize {
         self.told.load(Ordering::SeqCst)
     }
@@ -278,13 +273,14 @@ fn a_clear_of_a_record_that_stopped_taking_writes_fails_with_no_backup_told_to_g
 #[test]
 fn a_clear_of_a_span_the_disk_refused_takes_it_from_memory_too() {
     // (what was typed half an hour before the clear and within its ten minutes: whether the file took each, whether
-    // the user model is told)
-    for (before, since, hears) in [
-        (&[true][..], &[false][..], true),
-        (&[true], &[true, false], true),
-        // one refused before the span goes too: it would not outlast the process
-        (&[true, false], &[false], true),
-        (&[true], &[], false),
+    // the user model is told; whether the storage is still full at the clear, what the file has after)
+    for (before, since, hears, full, filed) in [
+        (&[true][..], &[false][..], true, false, 1),
+        (&[true], &[true, false], true, false, 1),
+        (&[true, false], &[false], true, false, 2),
+        // older ones refused too, and still no room to write the record anew
+        (&[true, false], &[false], true, true, 1),
+        (&[true], &[], false, false, 1),
     ] {
         let why = format!("{before:?} {since:?}");
         let mut s = Scene::new();
@@ -302,13 +298,14 @@ fn a_clear_of_a_span_the_disk_refused_takes_it_from_memory_too() {
         let first = typed(before)[0];
         s.clock.minutes(30);
         typed(since);
+        s.full(full);
         let heard = Arc::new(AtomicUsize::new(0));
         let h = heard.clone();
         s.log().listener = Some(Box::new(move |_| {
             h.fetch_add(1, Ordering::SeqCst);
         }));
         assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some(), "{why}");
-        assert_eq!(s.uses(), (1, 1), "{why}");
+        assert_eq!(s.uses(), (before.len() as i32, filed), "{why}");
         assert_eq!(heard.load(Ordering::SeqCst), hears as usize, "{why}: the user model told");
         assert!(!s.log().undo(first), "{why}: no commit before is taken back");
     }
@@ -329,7 +326,7 @@ fn a_forget_the_file_never_took_is_taken_back_in_memory() {
     set(&s.disk.opens, true);
     set(&s.disk.next, true);
     let token = s.forget("指导");
-    assert!(!s.log().takes_rewrites());
+    assert!(!s.log().saving());
     s.taken_back_in_memory(token, "the record stopped");
 }
 
@@ -357,7 +354,7 @@ fn a_forget_is_not_taken_back_where_the_disk_still_refuses() {
 }
 
 #[test]
-fn pins_the_file_took_in_part_are_not_said_to_be_taken_back_while_it_has_one() {
+fn pins_the_file_took_in_part_are_off_it_once_the_disk_takes_that() {
     let pinned = |full: bool| {
         let mut s = Scene::guided();
         let (log, disk) = (s.log.clone(), s.disk.clone());
@@ -376,11 +373,15 @@ fn pins_the_file_took_in_part_are_not_said_to_be_taken_back_while_it_has_one() {
         s.full(full);
         (s, token)
     };
-    let (mut s, token) = pinned(true);
-    s.not_taken_back(token, TakenBack::Failed, "the storage still full");
-    let (mut s, token) = pinned(false);
-    assert_eq!(s.control.take_back(token), TakenBack::Done);
-    assert!(s.filed().pins.is_empty() && s.log().state().pins.is_empty());
+    for full in [true, false] {
+        let (mut s, token) = pinned(full);
+        assert_eq!(s.control.take_back(token), TakenBack::Done);
+        let kept = s.log().state().pins.len();
+        assert_eq!((kept, s.filed().pins.len()), (0, full as usize), "{full}");
+        s.full(false);
+        s.log().retry();
+        assert!(s.filed().pins.is_empty(), "{full}");
+    }
 }
 
 #[test]
@@ -454,15 +455,21 @@ fn taking_an_act_back_never_drops_what_else_the_disk_refused() {
     let token = s.forget("指导");
     s.taken_back_in_memory(token, "nothing else unwritten");
 
+    // the disk full all along
     let mut s = Scene::guided();
     s.clicked();
     s.full(true);
     s.guide();
     s.until();
     let token = s.forget("直到");
-    s.not_taken_back(token, TakenBack::Gone, "learned and deleted, the disk full all along");
-    assert_eq!(s.uses(), (2, 1));
-    assert_eq!(uses(s.log().state(), "直到"), 0, "the file has none of it to bring back");
+    let written = s.dir.log();
+    assert_eq!(s.control.take_back(token), TakenBack::Done);
+    assert_eq!((s.uses(), s.lacks()), ((2, 1), (2, false)));
+    assert_eq!(uses(s.log().state(), "直到"), 1);
+    assert!(written == s.dir.log() && s.told() == 0);
+    s.full(false);
+    s.log().retry();
+    assert!(s.state() == dump(&s.filed()));
 
     let mut s = Scene::guided();
     s.clicked();
@@ -481,29 +488,49 @@ fn taking_an_act_back_never_drops_what_else_the_disk_refused() {
     s.full(false);
     let token = s.forget_in_part();
     s.full(false);
-    s.not_taken_back(token, TakenBack::Gone, "taken in part, another learned in memory before");
-    assert_eq!(uses(s.log().state(), "直到"), 1);
+    assert_eq!(s.control.take_back(token), TakenBack::Done, "taken in part, another refused before");
+    assert_eq!((s.uses(), uses(&s.filed(), "直到"), uses(&s.filed(), "点了")), ((1, 1), 1, 1));
 }
 
 // @Uat("WD-46")
 #[test]
-fn what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files() {
+fn an_act_refused_and_written_since_is_taken_back_out_of_the_file() {
     let mut s = Scene::guided();
-    s.clicked();
     s.full(true);
-    s.guide();
-    s.full(false);
-    let token = s.forget("点了");
-    assert_eq!(s.log().unwritten(), 1);
-    assert_eq!(s.control.take_back(token), TakenBack::Done);
-    assert!(s.state() == dump(&s.filed()));
-    assert_eq!((s.uses(), s.log().unwritten()), ((1, 1), 0));
-    s.full(true);
+    s.until();
     let token = s.forget("指导");
-    s.taken_back_in_memory(token, "after the rewrite");
+    s.full(false);
+    s.log().retry();
+    assert_eq!((s.uses(), s.lacks()), ((0, 0), (0, true)));
+    assert_eq!(s.control.take_back(token), TakenBack::Done);
+    assert_eq!((s.uses(), uses(&s.filed(), "直到")), ((1, 1), 1));
+}
 
-    let mut s = Scene::guided();
+// @Uat("WD-46")
+#[test]
+fn what_the_disk_refused_is_written_before_what_is_learned_after_it() {
+    let s = Scene::guided();
     s.full(true);
+    s.until();
+    s.clicked();
+    assert_eq!(s.log().unwritten(), 2);
+    s.full(false);
+    s.guide();
+    assert_eq!((s.lacks(), s.uses()), ((0, true), (2, 2)));
+    assert!(s.state() == dump(&s.filed()));
+    // the last tried as the record is closed
+    s.full(true);
+    s.until();
+    s.full(false);
+    let state = s.state();
+    s.log().close();
+    assert!(state == dump(&s.filed()));
+}
+
+// @Uat("WD-46")
+#[test]
+fn an_import_the_disk_refused_is_not_done_and_nothing_waits_behind_it() {
+    let s = Scene::guided();
     let imported = |order, text: &str, reading: &str| LearnRecord::Imported {
         batch: 1,
         order,
@@ -515,13 +542,16 @@ fn what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files() 
         imported(0, "鲸园", "jing yuan"),
         imported(1, "汪小明", "wang xiao ming"),
     ];
-    let log = s.log.clone();
-    let token = s.control.undoable(|| {}, || log.lock().unwrap().imports(batch));
-    assert_eq!(s.log().unwritten(), 3);
-    assert!(s.state() != dump(&s.filed()), "the batch in the state");
-    assert_eq!(s.control.take_back(token), TakenBack::Done);
-    assert!(s.state() == dump(&s.filed()));
-    assert_eq!(s.told(), 0);
+    s.disk.room.store(60, Ordering::SeqCst);
+    let before = s.state();
+    assert!(!s.log().imports(batch.clone()));
+    assert!(before == s.state() && before == dump(&s.filed()));
+    assert_eq!(s.lacks(), (0, false));
+    s.full(false);
+    s.until();
+    assert_eq!(uses(&s.filed(), "直到"), 1, "a small one there is room for");
+    assert!(s.log().imports(batch));
+    assert_eq!(s.log().state().imports.size, 2);
 }
 
 // @Uat("WD-46")
@@ -810,97 +840,39 @@ fn only_the_logs_last_records_are_dropped_an_emptied_mark_not_among_them() {
     assert_eq!(dropped(&[log, encode(&forget("你"))].concat(), &[act]), None, "not the last");
 }
 
+// 0.8.0's words waiting to be learned
 #[test]
-fn every_clear_takes_the_staged_stretches_with_it() {
-    let staged =
-        |s: &Scene, before: &str| s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s(before), &u16s(""));
-    let rows = [
-        ("the recent", false, 0),
-        ("what is learned", false, 1),
-        ("everything", false, 2),
-        ("what is learned, the record damaged", true, 1),
-        ("everything, the record damaged", true, 2),
+fn a_start_deletes_the_staged_file_an_older_version_left() {
+    let s = with_files_beside();
+    let mut log = LearnLog::new(Some(s.dir.file(log::FILE)), s.clock.clone(), LogOptions::default());
+    log.open();
+    assert_eq!(holding(&s.dir, "甜王"), [""; 0]);
+    assert!(log.state().buried.contains(&u16s("指导")));
+}
+
+// contract: 0.8.0's record of 甜王 typed in 笔画 a character at a time, an event and a snapshot's row
+// @Uat("TBL-106")
+#[test]
+fn the_words_0_8_0_kept_of_strokes_typed_apart_are_read_as_nothing_and_gone_once_the_record_is_written_anew() {
+    let sweet = [&[0, 6][..], "甜王".as_bytes()].concat();
+    let typed = [&1i64.to_be_bytes()[..], &[0, 0, 0, 9, 0, 0, 0, 1, 0, 1], &sweet].concat();
+    let row = [&sweet[..], &[0, 1, 0, 0, 0, 1, 0, 2], &1i64.to_be_bytes()].concat();
+    let old = [FORMAT.record(records::RUN_ROW, &row), FORMAT.record(records::RUN_TYPED, &typed)].concat();
+    let holds = |s: &Scene| s.dir.log().windows(6).any(|w| w == "甜王".as_bytes());
+    let rewrites: [fn(&mut Scene); 2] = [
+        |s| assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some()),
+        |s| assert!(s.control.clear_learned(false, &mut |_| {}).unwrap()),
     ];
-    let left = rows.map(|(why, damaged, clear)| {
-        let mut s = if damaged { Scene::damaged() } else { Scene::guided() };
-        assert!(!staged(&s, "叫"));
-        let on_disk = s.dir.file(&format!("{}.staged", log::FILE));
-        assert!(on_disk.exists());
-        match clear {
-            0 => assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some()),
-            _ => assert!(s.control.clear_learned(clear == 2, &mut |_| {}).unwrap()),
-        }
-        // a stretch still staged is learned as it is seen again
-        (why, on_disk.exists(), staged(&s, "去"))
-    });
-    assert_eq!(left, rows.map(|(why, ..)| (why, false, false)));
-}
-
-// 甜王 and as many more as it takes, each seen once; those the file beside the record has
-fn stages(s: &Scene, from: u32, n: u32) {
-    for i in from..from + n {
-        let text = format!("{}王", char::from_u32(0x4e00 + i).unwrap());
-        assert!(!s.log().staged().seen(&u16s("wubi"), &u16s(&text), &u16s("叫"), &u16s("")));
-    }
-}
-
-fn staged_on_disk(s: &Scene) -> Vec<String> {
-    let file = std::fs::read_to_string(s.dir.0.join(format!("{}.staged", log::FILE))).unwrap();
-    file.lines().skip(1).map(|l| l.split('\t').nth(1).unwrap().chars().next().unwrap().to_string()).collect()
-}
-
-#[test]
-fn a_stretch_the_disk_did_not_take_is_in_the_file_at_the_next_one_seen() {
-    let s = Scene::guided();
-    stages(&s, 0, 1);
-    set(&s.disk.next, true);
-    stages(&s, 1, 1);
-    assert_eq!(staged_on_disk(&s), ["一"]);
-    stages(&s, 2, 1);
-    assert_eq!(staged_on_disk(&s), ["一", "丁", "丂"]);
-}
-
-#[test]
-fn a_full_disk_is_not_asked_to_write_the_staged_stretches_anew_at_each_one_seen() {
-    // (seen before the disk was full, seen after it until those meanwhile are in the file)
-    let rows = [("with a file", 1, 2), ("with none yet", 0, 200)];
-    let told = rows.map(|(why, before, after)| {
+    for rewrite in rewrites {
         let s = Scene::guided();
-        stages(&s, 0, before);
-        s.full(true);
-        s.disk.kill_in.store(1000, Ordering::SeqCst);
-        stages(&s, 1, 100);
-        let few = 1000 - s.disk.kill_in.load(Ordering::SeqCst) < 10;
-        s.full(false);
-        stages(&s, 101, after);
-        (why, few, staged_on_disk(&s).contains(&"乢".to_string()))
-    });
-    assert_eq!(told, rows.map(|r| (r.0, true, true)));
-}
-
-// @Uat("PR-112")
-#[test]
-fn a_clear_of_the_recent_takes_the_words_typed_a_character_at_a_time_in_it() {
-    let runs = |s: &LearnState| {
-        let mut words: Vec<String> = s.runs.keys().map(|t| String::from_utf16_lossy(t)).collect();
-        words.sort();
-        words
-    };
-    let mut s = Scene::new();
-    let typed = |s: &Scene, word: &str, by: Option<i64>| s.log().run_typed(u16s(word), by);
-    let seq = s.guide();
-    typed(&s, "甲子", Some(seq));
-    s.clock.minutes(60);
-    let seq = s.guide();
-    typed(&s, "乙丑", Some(seq));
-    typed(&s, "丙寅", None);
-    let seq = s.guide();
-    typed(&s, "丁卯", Some(seq));
-    assert!(s.log().undo(seq));
-    assert_eq!(runs(s.log().state()), ["丙寅", "乙丑", "甲子"], "丁卯 backspaced");
-    assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some());
-    assert_eq!(runs(s.log().state()), ["甲子"]);
-    assert_eq!(runs(&s.filed()), ["甲子"]);
+        let (rows, log) = (dump(s.log().state()), [s.dir.log(), old.clone()].concat());
+        std::fs::write(s.dir.0.join(log::FILE), log).unwrap();
+        let mut s = s.reopened(Refusing::default());
+        assert!(holds(&s));
+        assert_eq!(dump(s.log().state()), rows);
+        rewrite(&mut s);
+        assert!(!holds(&s));
+    }
 }
 
 // the lines of the file beside the record, its header left out
@@ -915,7 +887,7 @@ fn the_old_firsts_the_disk_did_not_take_as_moved_are_moved_at_the_next_start() {
     let rows = [("the file not opened", true), ("its write refused", false)];
     let got = rows.map(|(why, opens)| {
         let s = Scene::guided().reopened(Refusing { opens: AtomicBool::new(opens), ..Default::default() });
-        set(&s.disk.next, !opens);
+        set(&s.disk.full, !opens);
         s.log().move_firsts(&order());
         assert!(s.log().state().firsts_moved);
         let refused = kept(&s.dir);
@@ -930,13 +902,15 @@ fn the_old_firsts_the_disk_did_not_take_as_moved_are_moved_at_the_next_start() {
 #[test]
 fn the_words_deleted_beside_the_record_are_those_it_has() {
     let mut s = Scene::guided();
-    set(&s.disk.next, true);
+    s.full(true);
     s.forget("直到");
-    s.forget("指导");
     assert_eq!(s.log().unwritten(), 1);
     assert_eq!(kept(&s.dir), [""; 0], "not while the record lacks one");
-    assert!(s.log().drop_unwritten().unwrap());
-    assert_eq!(kept(&s.dir), ["buried\t指导"]);
+    s.full(false);
+    s.forget("指导");
+    let mut both = kept(&s.dir);
+    both.sort();
+    assert_eq!(both, ["buried\t指导", "buried\t直到"]);
 }
 
 #[test]
@@ -964,13 +938,14 @@ fn holding(dir: &Dir, text: &str) -> Vec<String> {
     names
 }
 
-/// 指导 deleted, and 甜王 staged; what a writing of each file killed halfway left beside it.
+/// 指导 deleted, and 甜王 staged by 0.8.0; what a writing of each file killed halfway left beside it.
 fn with_files_beside() -> Scene {
     let mut s = Scene::guided();
     s.forget("指导");
-    assert!(!s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s("叫"), &u16s("")));
     std::fs::write(s.dir.0.join("learn.log.kept.new"), "youmo-kept 1\nburied\t指导\n").unwrap();
-    std::fs::write(s.dir.0.join("learn.log.staged.new"), "youmo-staged 1\nwubi\t甜王\t叫\t\n").unwrap();
+    for name in ["learn.log.staged", "learn.log.staged.new"] {
+        std::fs::write(s.dir.0.join(name), "youmo-staged 1\nwubi\t甜王\t叫\t\n").unwrap();
+    }
     assert_eq!(holding(&s.dir, "指导"), ["", ".kept", ".kept.new"]);
     assert_eq!(holding(&s.dir, "甜王"), [".staged", ".staged.new"]);
     s

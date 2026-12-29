@@ -1457,46 +1457,47 @@ e	panel	@-1	@-1	@-1	0	0
 e	paged	-1	0	0	NotSet
 e	status	keyboard-us	0	
 > key 65363 0
-e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	panel	:0@-1	Unicode: :0@-1	@-1	0	0
 e	paged	-1	0	0	NotSet
-c	1. 	https://www.baidu.com	百度	
-c	2. 	https://www.sina.com.cn	新浪	
-c	3. 	+ Add		
 = 1
 > type n
-e	panel	n:0@1	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
+e	panel	n:0@1	Unicode: :0@-1	@-1	0	0
+e	paged	0	0	0	Vertical
+c	A-1. 	n	LATIN SMALL LETTER N	
 = 1
 > type nw
-e	panel	nn:0@2	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	panel	nnw:0@3	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
+e	panel	nn:0@2	Unicode: :0@-1	@-1	0	0
+e	paged	0	0	1	Vertical
+c	A-1. 	ࡤ	SYRIAC LETTER MALAYALAM NNA	
+c	A-2. 	ࡥ	SYRIAC LETTER MALAYALAM NNNA	
+c	A-3. 	ण	DEVANAGARI LETTER NNA	
+c	A-4. 	ऩ	DEVANAGARI LETTER NNNA	
+c	A-5. 	ণ	BENGALI LETTER NNA	
+e	panel	nnw:0@3	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
 = 1
 > type gae
-e	panel	nnwg:0@4	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	panel	nnwga:0@5	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	panel	nnwgae:0@6	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
+e	panel	nnwg:0@4	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwga:0@5	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwgae:0@6	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
 = 1
 > type oin
-e	panel	nnwgaeo:0@7	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	panel	nnwgaeoi:0@8	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	panel	nnwgaeoin:0@9	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
+e	panel	nnwgaeo:0@7	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwgaeoi:0@8	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwgaeoin:0@9	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
 = 1
 > caps 34
 > type vw
-e	clientpreedit	nnwgaeoinv:8@10
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	clientpreedit	nnwgaeoinvw:8@11
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
+e	panel	nnwgaeoinv:0@10	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwgaeoinvw:0@11	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
 = 1
 > select 3
 = 0
@@ -1505,29 +1506,23 @@ e	paged	-1	0	0	NotSet
 > select 5
 = 0
 > type gzv
-e	clientpreedit	nnwgaeoinvwg:8@12
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	clientpreedit	nnwgaeoinvwgz:8@13
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
-e	clientpreedit	nnwgaeoinvwgzv:8@14
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	paged	-1	0	0	NotSet
+e	panel	nnwgaeoinvwg:0@12	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwgaeoinvwgz:0@13	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+e	panel	nnwgaeoinvwgzv:0@14	Unicode: :0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
 = 1
 > paging 0
-e	candidates	0	0	0	0
+e	candidates	0	0	-1	0
 > key 70 5
 e	key	70	5	70	0	-1
 = 0
 > type hzw
-e	clientpreedit	nnwgaeoinvwgzvh:8@15
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	clientpreedit	nnwgaeoinvwgzvhz:8@16
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	clientpreedit	nnwgaeoinvwgzvhzw:8@17
-e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	nnwgaeoinvwgzvh:0@15	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	nnwgaeoinvwgzvhz:0@16	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	nnwgaeoinvwgzvhzw:0@17	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1

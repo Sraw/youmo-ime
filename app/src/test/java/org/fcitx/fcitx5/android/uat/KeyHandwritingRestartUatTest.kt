@@ -136,6 +136,39 @@ class KeyHandwritingRestartUatTest {
         assertEquals("given to the engine again", emptyList<String>(), inks().filter { it.endsWith("人)") })
     }
 
+    // the cursor alone tells no box: the next one's text may end where the first one's did
+    @Uat("HW-09")
+    @Test
+    fun aCharacterHalfWrittenDoesNotGoOnInABoxWhoseCursorStandsWhereTheFirstOnesDid() {
+        prefs.set(AppPrefs.getInstance().keyboard.handwritingPause, HandwritingPause.Slowest)
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+        // [written]: what the box started with, [then] what is in it as the character is drawn, [next] at the restart
+        fun finishedAfter(written: String, then: String, next: String): Int {
+            open?.close()
+            open = KeyboardHarness(im = KeyboardHarness.PINYIN)
+            h.start(fieldId = -1) { it.setText(written); it.setSelection(written.length) }
+            if (then != written) {
+                h.field.setText(then)
+                h.field.setSelection(then.length)
+                h.service.onUpdateSelection(written.length, written.length, then.length, then.length, -1, -1)
+            }
+            draw(h.key("t"))
+            until("read") { inks().isNotEmpty() && h.service.inkFieldKnown }
+            val pad = board().keyInkForTest!!.pad
+            h.field.setText(next)
+            h.field.setSelection(next.length)
+            h.restart()
+            return pad.finished.size
+        }
+        assertRows(
+            "its own restart" to { assertEquals(1, finishedAfter("abc", "abc", "abc")) },
+            "its own, a letter changed for another before" to { assertEquals(1, finishedAfter("abc", "abd", "abd")) },
+            "its own, rewritten by the page before" to { assertEquals(1, finishedAfter("abc", "ABC", "ABC")) },
+            "another text as long" to { assertEquals(0, finishedAfter("abc", "abc", "xyz")) },
+            "another, this one's typed since it started" to { assertEquals(0, finishedAfter("", "abc", "xyz")) },
+        )
+    }
+
     // the engine's focus out puts in what it was given: what it read of the piece going on is taken back first, and given
     // again under the new number once the field is focused, so the character goes in once (HostCasesUatTest has the
     // engine's half). Restarted before a reading came, the read waiting, of the number the focus out ended, goes in under

@@ -87,6 +87,23 @@ impl TypedNodes {
         }
     }
 
+    /// [word]'s readings besides the model's, any other gone.
+    pub fn read_at(&mut self, word: i32, others: Vec<Vec<i32>>) {
+        if !self.in_dictionary(word) {
+            return;
+        }
+        let had = self.other_readings.get(&word);
+        if others.len() == had.map_or(0, Vec::len) && had.is_none_or(|h| others.iter().all(|r| h.contains(r))) {
+            return;
+        }
+        if others.is_empty() {
+            self.other_readings.remove(&word)
+        } else {
+            self.other_readings.insert(word, others)
+        };
+        self.stale = true;
+    }
+
     pub fn by_hand(&mut self, m: &Marking, word: i32, syllables: &[i32], added: bool) {
         if added {
             if add(&mut self.by_hand, word, syllables) && !self.stale {
@@ -103,11 +120,8 @@ impl TypedNodes {
         }
     }
 
-    pub fn forget_readings(&mut self, words: Option<&std::collections::HashSet<i32>>) {
-        match words {
-            None => self.other_readings.clear(),
-            Some(w) => self.other_readings.retain(|k, _| !w.contains(k)),
-        }
+    pub fn forget_readings(&mut self) {
+        self.other_readings.clear();
         self.stale = true;
     }
 

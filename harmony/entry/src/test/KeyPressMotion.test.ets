@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { eased, KeyPressMotion } from '../main/ets/ime/KeyPressMotion';
-import { Box, KeyNode, KeyTime, PressMotion } from '../main/ets/ime/scene/SceneBytes';
+import { Box, FillOp, KeyNode, KeyTime, PressMotion, ShadowOp, Shape, TextOp, TextShadow } from '../main/ets/ime/scene/SceneBytes';
 
 // Android's KeyboardCanvasView.pressMoves: 85%, 4 px down over 80 ms; let go, back over a 600 ms linear fade
 function key(id: string): KeyNode {
@@ -46,8 +46,8 @@ export default function keyPressMotionTest() {
       const e = key('e');
       const s = new KeyPressMotion(false);
       s.pressed(w, true, true, 10000);
-      s.pressed(w, false, true, 10100);
-      s.pressed(e, true, true, 10300);
+      expect(s.pressed(w, false, true, 10100)).assertFalse();
+      expect(s.pressed(e, true, true, 10300)).assertTrue();
       const at = s.at(e, 10300)!;
       expect(at.scale).assertEqual(0.85);
       expect(at.sink).assertEqual(4);
@@ -67,6 +67,33 @@ export default function keyPressMotionTest() {
       s.pressed(w, true, true, 10650);
       expect(s.at(w, 10650)!.scale).assertEqual(0.85);
       expect(s.at(w, 10650)!.releasing).assertFalse();
+    });
+
+    it('as_far_as_its_shadow_reaches_is_drawn_again', 0, () => {
+      const w = key('w');
+      expect(w.reach()).assertEqual(24);
+      const far = key('e');
+      // 16dp down and 16dp of blur at 3.5 px a dp
+      far.faces.set('', [new ShadowOp(new Shape(new Box(0, 56, 100, 216), undefined, undefined), 56, 0)]);
+      expect(far.reach() >= 56 + 56 * 1.74).assertTrue();
+      const lit = new TextOp();
+      lit.shadow = new TextShadow(0, 56, 56, 0);
+      const text = key('r');
+      text.faces.set('', [lit]);
+      expect(text.reach() >= 56 + 56 * 1.74).assertTrue();
+      const wide = key('t');
+      wide.faces.set('', [new FillOp(new Shape(new Box(-60, 0, 100, 160), undefined, undefined), 0, undefined)]);
+      expect(wide.drawnIn().left <= -60).assertTrue();
+      far.press!.scale = 1.2;
+      const s = new KeyPressMotion(false);
+      const drawn: Box[] = [];
+      s.redraw = (b: Box) => {
+        drawn.push(b);
+      };
+      s.pressed(far, true, true, 10000);
+      s.frame();
+      expect(drawn.length).assertEqual(1);
+      expect(drawn[0].bottom >= 160 + 16 + far.reach() * 1.2).assertTrue();
     });
 
     it('off_it_neither_scales_nor_sinks', 0, () => {

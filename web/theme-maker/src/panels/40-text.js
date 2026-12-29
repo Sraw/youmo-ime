@@ -48,6 +48,13 @@
     return svg.ok ? [] : svg.problems.map((p) => (p.line ? '第 ' + p.line + ' 行：' : '') + p.message);
   }
 
+  // by the file's bytes: the tab is drawn again at every tap
+  const checked = new WeakMap();
+  function problemsOf(api, bytes, lim) {
+    if (!checked.has(bytes)) checked.set(bytes, iconProblems(api.engine, api.lib, bytes, lim));
+    return checked.get(bytes);
+  }
+
   // the reader refuses icon(name) where no <icon> nor the app has it: each value naming [name] taken out, a style left bare gone
   function unnamed(xml, name) {
     for (const s of F.styles(xml).reverse()) {
@@ -302,6 +309,7 @@
     el.append(rules);
     rules.append(h('p', { className: 'muted', textContent: 'App 只收只有填充路径的 SVG：<svg>、<g>、<path> 和 fill 一类的属性，没有 transform、style、描边、渐变；不能用的会在这里说，也存不了。' }));
     const lim = api.limits();
+    const icons = api.icons(); // reads the whole theme: once, not a row each
     rules.append(h('p', { className: 'muted', textContent: 'PNG 和静态 WebP：大的自动缩小到边长 ' + lim.rasterIconSide + '、' + Math.round(lim.rasterIconBytes / 1024) + ' KB 以内，放进图标的框里、不放大到原图的 3 倍以上；勾「上色」只用图的形状，颜色是图标颜色，不勾保留图自己的颜色。要 0.6.3 以上的输入法。' }));
     rules.append(h('p', { className: 'muted', textContent: '“栏”是候选栏、工具栏、剪贴板条和悬浮键盘的条；“状态面板”是工具栏 ⋯ 打开的那一页。' }));
     const tinted = ops.tinted(d.xml);
@@ -372,9 +380,9 @@
 
     function iconRow(name, notes) {
       const bytes = own[name] && d.files[own[name]];
-      const problems = bytes ? iconProblems(api.engine, api.lib, bytes, lim) : [];
+      const problems = bytes ? problemsOf(api, bytes, lim) : [];
       const isRaster = !!(bytes && raster(api.lib, bytes));
-      const thumb = panels.iconPicture(api.icons()[name]);
+      const thumb = panels.iconPicture(icons[name]);
       // after the buttons: the row is a label, and a click on it goes to its first control
       const tintBox = isRaster ? h('input', { type: 'checkbox', checked: tinted.includes(name), title: '上色：只用图的形状，颜色是图标颜色', on: { change: () => api.apply((x) => ops.setTint(x, name, tintBox.checked)) } }) : null;
       const r = row(panels.iconLabel(name), thumb, h('span', { className: problems.length ? 'bad' : 'muted', textContent: (own[name] ? own[name] + (problems.length ? '：' + problems[0] : '') : '') + (notes.length ? '（' + notes.join('；') + '）' : '') }),

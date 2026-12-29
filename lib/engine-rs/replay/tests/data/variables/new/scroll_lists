@@ -1,0 +1,3 @@
+@2
+nine	t|$5	t|#	r|##	t|【变量】	t|${date}	r|,	c|copy	v|$fullhour:$minute
+url	t|$date	t|a|b\\c

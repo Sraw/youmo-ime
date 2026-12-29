@@ -1,0 +1,153 @@
+# What HarmonyOS (ohos) and iPhone (ios) lack of Android: only the exceptions, all else is on every platform.
+# tests/platforms.rs (cargo test -p youmo-platforms) holds each line to the code; specs/conventions.md says who writes one.
+# Each: platform<Tab>kind<Tab>name<Tab>answer. The kinds: 设置 (its key), 命令, 按钮, 组合 (an input method/its keyboard, or a slot/a user's layout's family), 缺口.
+# 缺口 P<n>: a gap still to be filled and what the user meets. Filled: delete its line, and every line naming it, here and in uat/platforms.tsv.
+# The answers: 缺 P<n> (left for that gap); 做不到 <why>; 只带着 (does nothing there, kept for a backup's way back to Android);
+# 只在应用 <why> (the app alone obeys it, the keyboard has nothing to);
+# 部分 <values> P<n>, or 部分 <values> 做不到 <why> (read, but these values do nothing); 经由 <file> <text> (read by a name put together or a shared rule: where, and the text that does it).
+
+ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
+ohos	缺口	P90	没有动态取色：应用能用的只有作废的 wallpaper.getColors，模拟器上没有这个模块；先在真机试，给不出就写成做不到
+
+ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/address_backups_door.rs addresses::back_up_with(
+ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::remembered(
+ohos	设置	app_language	只带着
+ohos	设置	clipboard_mask_sensitive	只带着
+ohos	设置	button_vibration_press_milliseconds	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	button_vibration_long_press_milliseconds	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	button_vibration_press_amplitude	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	button_vibration_long_press_amplitude	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	keyboard_style_portrait	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
+ohos	设置	keyboard_style_landscape	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
+ohos	设置	toolbar_buttons	经由 harmony/entry/src/main/ets/common/Settings.ets text(chosen(app, ime), TOOLBAR_BUTTONS)
+ohos	设置	voice_board_on	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets flag(VOICE_BOARD_ON)
+ohos	设置	voice_board_portrait_x	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	voice_board_portrait_y	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	voice_board_landscape_x	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	voice_board_landscape_y	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	floating_portrait_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
+ohos	设置	floating_landscape_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
+ohos	设置	floating_portrait_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])
+ohos	设置	floating_landscape_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])
+ohos	设置	floating_portrait_width_dp	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[0])
+ohos	设置	floating_landscape_width_dp	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[0])
+ohos	设置	keyboard_style_portrait_under	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(underKey(landscape))
+ohos	设置	keyboard_style_landscape_under	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(underKey(landscape))
+ohos	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
+ohos	设置	wubi_keyboard	经由 harmony/entry/src/main/ets/common/Settings.ets keyboard(tableKeyboardKey(im)
+ohos	设置	cangjie_keyboard	经由 harmony/entry/src/main/ets/common/Settings.ets keyboard(tableKeyboardKey(im)
+ohos	设置	ziranma_keyboard	经由 harmony/entry/src/main/ets/common/Settings.ets keyboard(tableKeyboardKey(im)
+ohos	设置	erbi_keyboard	经由 harmony/entry/src/main/ets/common/Settings.ets keyboard(tableKeyboardKey(im)
+ohos	设置	wubipinyin_keyboard	经由 harmony/entry/src/main/ets/common/Settings.ets keyboard(tableKeyboardKey(im)
+ohos	设置	wubi_keyboard_layout	经由 harmony/entry/src/main/ets/common/Settings.ets text(keys, tableLayoutKey(im))
+ohos	设置	cangjie_keyboard_layout	经由 harmony/entry/src/main/ets/common/Settings.ets text(keys, tableLayoutKey(im))
+ohos	设置	ziranma_keyboard_layout	经由 harmony/entry/src/main/ets/common/Settings.ets text(keys, tableLayoutKey(im))
+ohos	设置	erbi_keyboard_layout	经由 harmony/entry/src/main/ets/common/Settings.ets text(keys, tableLayoutKey(im))
+ohos	设置	wubipinyin_keyboard_layout	经由 harmony/entry/src/main/ets/common/Settings.ets text(keys, tableLayoutKey(im))
+ohos	命令	undo	做不到 系统不让输入法叫应用撤销
+ohos	命令	redo	做不到 系统不让输入法叫应用撤销
+ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
+ohos	按钮	redo	做不到 系统不让输入法叫应用撤销
+ohos	按钮	number_row	做不到 只在密码框里有，密码框由系统换成它自己的键盘
+
+ios	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
+ios	缺口	P23	14 键、18 键、双拼九键上不能画笔画、声调
+ios	缺口	P24	乱序17 不按落点纠偏
+ios	缺口	P25	长按 ⇧ 不锁大写
+ios	缺口	P26	长按滑动列里的一项没有菜单
+ios	缺口	P27	滑动列一重画就回到最上面；两指同按会各打一项
+ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字键盘 pad=full 的键不出现
+ios	缺口	P114	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
+ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
+
+ios	设置	address.counts	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::back_up_with(
+ios	设置	address.remembered	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::remembered(
+ios	设置	app_language	只带着
+ios	设置	always_show_floating_handle	只带着
+ios	设置	floating_handle	只带着
+ios	设置	floating_keyboard_x	只带着
+ios	设置	floating_keyboard_y	只带着
+ios	设置	floating_portrait_x	只带着
+ios	设置	floating_portrait_y	只带着
+ios	设置	floating_landscape_x	只带着
+ios	设置	floating_landscape_y	只带着
+ios	设置	floating_portrait_width_dp	只带着
+ios	设置	floating_landscape_width_dp	只带着
+ios	设置	candidates_window_font_size	只带着
+ios	设置	candidates_window_orientation	只带着
+ios	设置	show_candidates_window	只带着
+ios	设置	hardware_switch_shortcuts	只带着
+ios	设置	keyboard_button_x	只带着
+ios	设置	guide_pending	只在应用 引导和版本介绍是 App 的
+ios	设置	guide_step	只在应用 引导和版本介绍是 App 的
+ios	设置	intro_never	只在应用 引导和版本介绍是 App 的
+ios	设置	intro_seen	只在应用 引导和版本介绍是 App 的
+ios	设置	keyboard_button_y	只带着
+ios	设置	code_row_style	部分 InField 做不到 网页清空输入框后会丢字（模拟器上实测）
+ios	设置	shuangpin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	english_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	pinyin_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	shuangpin_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	english_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	table_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	number_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	symbols_panel_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	keyboard_layouts_offered	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	enter_sends	做不到 键盘扩展没有「执行回车键动作」的接口
+ios	设置	handwriting_open	做不到 iPhone 不做手写（用户定）
+ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
+ios	设置	landscape_under_cutout	做不到 横屏时系统给键盘留的地方在刘海里边，铺不过去
+ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_slots	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_undo	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_portrait_x	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_portrait_y	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_landscape_x	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_landscape_y	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_end_mark	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_marks_as_spaces	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_pause_playback	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_sensitivity	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_unit_symbols	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	keyboard_height_percent_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_height_percent"
+ios	设置	keyboard_side_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_side_padding"
+ios	设置	keyboard_bottom_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_padding"
+ios	设置	keyboard_bottom_over_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_over"
+ios	设置	keyboard_style_portrait	经由 ios/Keyboard/SizeStyle.swift style: store?.string(forKey: key) ?? ""
+ios	设置	keyboard_style_portrait_under	经由 ios/Keyboard/SizeStyle.swift under: store?.string(forKey: key + "_under") ?? ""
+ios	设置	keyboard_style_landscape	经由 ios/Keyboard/SizeStyle.swift style: store?.string(forKey: key) ?? ""
+ios	设置	keyboard_style_landscape_under	经由 ios/Keyboard/SizeStyle.swift under: store?.string(forKey: key + "_under") ?? ""
+ios	设置	swipe_up_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	swipe_down_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	swipe_left_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	swipe_right_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
+ios	设置	wubi_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	cangjie_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	ziranma_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	erbi_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	wubipinyin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	wubi_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	cangjie_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	ziranma_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	erbi_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	wubipinyin_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	命令	select_all	做不到 键盘扩展不能选文字
+ios	命令	select_to_start	做不到 键盘扩展不能选文字
+ios	命令	select_to_end	做不到 键盘扩展不能选文字
+ios	命令	swipe_select	做不到 键盘扩展不能选文字
+ios	命令	undo	做不到 键盘扩展不能叫应用撤销
+ios	命令	redo	做不到 键盘扩展不能叫应用撤销
+ios	命令	voice	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	命令	handwriting	做不到 iPhone 不做手写（用户定）
+ios	命令	floating	做不到 键盘扩展画不到自己的框外面，没有悬浮键盘
+ios	命令	voice_board	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	按钮	undo	做不到 键盘扩展不能叫应用撤销
+ios	按钮	redo	做不到 键盘扩展不能叫应用撤销
+ios	按钮	voice	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	按钮	handwriting	做不到 iPhone 不做手写（用户定）
+ios	按钮	voice_board	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	按钮	floating	做不到 键盘扩展画不到自己的框外面，没有悬浮键盘
+ios	按钮	theme	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
+ios	按钮	input_method_settings	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
+ios	按钮	key_settings	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用

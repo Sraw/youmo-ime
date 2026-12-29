@@ -5,8 +5,8 @@ import { inputMethod } from '@kit.IMEKit';
 import { webview } from '@kit.ArkWeb';
 import { BusinessError } from '@kit.BasicServicesKit';
 
-const PAGES: string[] = ['types', 'enter', 'limits', 'behavior', 'chat', 'web', 'custom'];
-const PAGE_NAMES: string[] = ['输入类型', '回车动作', '长度和过滤', '应用行为', '聊天', '网页', '自绘框（终端）'];
+const PAGES: string[] = ['types', 'enter', 'limits', 'behavior', 'chat', 'web', 'custom', 'quiet'];
+const PAGE_NAMES: string[] = ['输入类型', '回车动作', '长度和过滤', '应用行为', '聊天', '网页', '自绘框（终端）', '不叫键盘的框'];
 // the address bar's completions, as a browser's
 const SITES: string[] = ['www.baidu.com', 'www.bilibili.com', 'github.com', 'example.com/中文路径'];
 
@@ -351,7 +351,7 @@ struct Index {
 
   // a field of its own drawing, as a terminal's: the keyboard attached through InputMethodController, text and keys
   // taken from its callbacks
-  async attachCustom(): Promise<void> {
+  async attachCustom(asks: boolean = true): Promise<void> {
     const ime = inputMethod.getController();
     this.ime = ime;
     const cfg: inputMethod.TextConfig = {
@@ -359,7 +359,7 @@ struct Index {
     };
     // listeners only once attached: before, on() throws "input method client detached"
     try {
-      await ime.attach(true, cfg);
+      await ime.attach(asks, cfg);
     } catch (e) {
       const err = e as BusinessError;
       this.note('terminal', 'app', `attach failed: ${err.code} ${err.message}`, false);
@@ -384,7 +384,29 @@ struct Index {
       this.emit(e);
       this.custom += '\n$ ';
     });
-    this.note('terminal', 'app', 'attach', false);
+    this.note('terminal', 'app', asks ? 'attach' : 'attach without the keyboard', false);
+  }
+
+  // fields an app focuses, or attaches to, without asking for a keyboard
+  @Builder
+  quietPage() {
+    Text('quiet：enableKeyboardOnFocus(false)，按钮给焦点时不叫键盘；手指点它照常出来').fontSize(12).fontColor('#666')
+    TextInput({ placeholder: '不叫键盘' }).id('quiet').enableKeyboardOnFocus(false)
+      .onChange((v: string) => this.note('quiet', 'text', v, false))
+      .onEditChange((on: boolean) => this.note('quiet', 'app', on ? 'editing' : 'not editing', false))
+    Button('给 quiet 焦点').focusable(false).id('quiet_focus').onClick(() => {
+      this.getUIContext().getFocusController().requestFocus('quiet');
+      this.note('quiet', 'app', 'requestFocus', false);
+    })
+    Text('own_keys：customKeyboard，应用自己的键盘').fontSize(12).fontColor('#666')
+    TextInput({ placeholder: '自带键盘' }).id('own_keys').customKeyboard(this.ownKeys())
+    Button('attach(false)').focusable(false).id('quiet_attach').onClick(() => { this.attachCustom(false); })
+    Button('detach').focusable(false).id('quiet_detach').onClick(() => { this.ime?.detach(); })
+  }
+
+  @Builder
+  ownKeys() {
+    Text('应用自己的键盘').height(200).width('100%').backgroundColor('#EEE')
   }
 
   @Builder
@@ -428,6 +450,8 @@ struct Index {
             this.webPage()
           } else if (this.page === 'custom') {
             this.customPage()
+          } else if (this.page === 'quiet') {
+            this.quietPage()
           }
           if (this.page !== '') {
             Text('事件记录（新的在上面）').fontSize(12).margin({ top: 12 })

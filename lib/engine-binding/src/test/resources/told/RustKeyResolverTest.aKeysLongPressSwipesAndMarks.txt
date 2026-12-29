@@ -1,7 +1,7 @@
-true
-MarkSettings(upAt=BottomLeft, downAt=Bottom, symbols=true, charShortcuts=false, upOn=false, downOn=true, firstUp=false, shortcuts={full/q:up=Icon(name=content-copy), full/q:down=Empty, full/a:up=Icon(name=select-all), full/a:down=Symbol(text=a), full/;:up=Empty, full/;:down=Symbol(text=;), t9/1:up=Empty, t9/1:down=Icon(name=content-copy), k18/l:up=Empty, k18/l:down=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), luan17/h:up=Empty, luan17/h:down=Symbol(text=。), zy9/1:up=Empty, zy9/1:down=Empty, stroke/1:up=Empty, stroke/1:down=Empty, space:up=Icon(name=cursor-move), space:down=Empty, comma:up=Symbol(text=。), comma:down=Empty}, user=[full/q:up, t9/1:down, k18/l:down], leftAt=Left, rightAt=Right, leftOn=false, rightOn=false)
+202612080900
+MarkSettings(upAt=BottomLeft, downAt=Bottom, symbols=true, charShortcuts=false, upOn=false, downOn=true, firstUp=false, shortcuts={full/q:up=Icon(name=content-copy), full/q:down=Empty, full/a:up=Icon(name=select-all), full/a:down=Symbol(text=a), full/;:up=Empty, full/;:down=Symbol(text=;), t9/1:up=Empty, t9/1:down=Icon(name=content-copy), k18/l:up=Empty, k18/l:down=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), luan17/h:up=Empty, luan17/h:down=Symbol(text=。), zy9/1:up=Empty, zy9/1:down=Empty, stroke/1:up=Empty, stroke/1:down=Empty, space:up=Icon(name=cursor-move), space:down=Empty, comma:up=Symbol(text=。), comma:down=Empty}, user=[full/q:up, t9/1:down, k18/l:down], leftAt=Left, rightAt=Right, leftOn=false, rightOn=false, nineOne=[])
 {full/a=a, full/;=;, luan17/h=。}
-ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
+ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[], centred=false), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
 。
 KeyEdit(items=[L, :, 。, l, ;, ), ], }], first=。, user=null)
 DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=2)
@@ -12,41 +12,41 @@ ResolvedKey(id=full/;, popup=Roots(text=根;), first=Item(text=A, commit=AsKey),
 A
 KeyEdit(items=[a, ß, 1, :], first=a, user=UserList(off=false, items=[a, ß, 1, :], first=Default, marks={1=AsIs, :=Variables}))
 DefaultList(row=[Item(text=A, commit=AsKey), Item(text=B, commit=AsKey), Item(text=4, commit=Keypad(digit=4)), Item(text=a, commit=AsKey), Item(text=b, commit=AsKey)], symbols=[Item(text=@, commit=AsKey), Item(text=!, commit=AsKey), Item(text=¡, commit=AsKey)], first=Item(text=4, commit=Keypad(digit=4)), focus=2)
-ResolvedKey(id=t9/1, popup=Items(items=[Item(text=A, commit=AsIs)], labels=[A], inRow=-1, focus=0, own=-1, templates=[A]), first=Item(text=A, commit=AsIs), firstShown=A, swipe=Key(char=true, up=Empty, down=Command(command=Copy, asText=true, label=短), hasFirst=true), upMark=Empty, downMark=Icon(name=content-copy), corner=A, firstTemplate=A)
+ResolvedKey(id=t9/1, popup=Items(items=[Item(text=A, commit=AsIs)], labels=[A], inRow=-1, focus=0, own=-1, templates=[A], centred=true), first=Item(text=A, commit=AsIs), firstShown=A, swipe=Key(char=true, up=Empty, down=Command(command=Copy, asText=true, label=短), hasFirst=true), upMark=Empty, downMark=Icon(name=content-copy), corner=A, firstTemplate=A)
 A
 KeyEdit(items=[A], first=A, user=UserList(off=false, items=[A], first=Default, marks={A=Variables}))
 null
-ResolvedKey(id=k18/l, popup=Items(items=[Item(text=。, commit=AsKey)], labels=[。], inRow=-1, focus=0, own=-1, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Empty, down=Text(text=$minute, variables=true, label=null), hasFirst=true), upMark=Empty, downMark=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), corner=。, firstTemplate=null)
+ResolvedKey(id=k18/l, popup=Items(items=[Item(text=。, commit=AsKey)], labels=[。], inRow=-1, focus=0, own=-1, templates=[], centred=false), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Empty, down=Text(text=$minute, variables=true, label=null), hasFirst=true), upMark=Empty, downMark=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), corner=。, firstTemplate=null)
 。
 KeyEdit(items=[。], first=。, user=null)
 DefaultList(row=[], symbols=[Item(text=。, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=0)
-ResolvedKey(id=luan17/h, popup=Items(items=[Item(text=。, commit=AsIs), Item(text=a, commit=AsIs)], labels=[。, a], inRow=-1, focus=0, own=-1, templates=[。, a]), first=Item(text=。, commit=AsIs), firstShown=。, swipe=Key(char=true, up=Empty, down=First, hasFirst=true), upMark=Empty, downMark=Symbol(text=。), corner=。, firstTemplate=。)
+ResolvedKey(id=luan17/h, popup=Items(items=[Item(text=。, commit=AsIs), Item(text=a, commit=AsIs)], labels=[。, a], inRow=-1, focus=0, own=-1, templates=[。, a], centred=false), first=Item(text=。, commit=AsIs), firstShown=。, swipe=Key(char=true, up=Empty, down=First, hasFirst=true), upMark=Empty, downMark=Symbol(text=。), corner=。, firstTemplate=。)
 。
 KeyEdit(items=[。, a], first=。, user=UserList(off=false, items=[。, a], first=Default, marks={。=Variables, a=Variables}))
 DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=😀, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=😀, commit=AsKey), focus=2)
-ResolvedKey(id=zy9/1, popup=Items(items=[Item(text=1, commit=AsIs)], labels=[1], inRow=-1, focus=0, own=-1, templates=[1]), first=null, firstShown=null, swipe=Key(char=true, up=Empty, down=First, hasFirst=false), upMark=Empty, downMark=Empty, corner=null, firstTemplate=null)
+ResolvedKey(id=zy9/1, popup=Items(items=[Item(text=1, commit=AsIs)], labels=[1], inRow=-1, focus=0, own=-1, templates=[1], centred=false), first=null, firstShown=null, swipe=Key(char=true, up=Empty, down=First, hasFirst=false), upMark=Empty, downMark=Empty, corner=null, firstTemplate=null)
 KeyEdit(items=[1], first=null, user=UserList(off=false, items=[1], first=None, marks={1=Variables}))
 DefaultList(row=[], symbols=[Item(text=:, commit=AsKey)], first=Item(text=:, commit=AsKey), focus=0)
-ResolvedKey(id=stroke/1, popup=Items(items=[Item(text=1, commit=AsIs)], labels=[1], inRow=-1, focus=0, own=-1, templates=[1]), first=null, firstShown=null, swipe=Key(char=true, up=Empty, down=First, hasFirst=false), upMark=Empty, downMark=Empty, corner=null, firstTemplate=null)
+ResolvedKey(id=stroke/1, popup=Items(items=[Item(text=1, commit=AsIs)], labels=[1], inRow=-1, focus=0, own=-1, templates=[1], centred=false), first=null, firstShown=null, swipe=Key(char=true, up=Empty, down=First, hasFirst=false), upMark=Empty, downMark=Empty, corner=null, firstTemplate=null)
 KeyEdit(items=[1], first=null, user=UserList(off=false, items=[1], first=None, marks={1=Variables}))
 DefaultList(row=[], symbols=[Item(text=ab, commit=AsKey)], first=Item(text=ab, commit=AsKey), focus=0)
 ResolvedKey(id=fn/space, popup=null, first=null, firstShown=null, swipe=Key(char=false, up=Command(command=EditMenu, asText=false, label=null), down=Empty, hasFirst=false), upMark=Icon(name=cursor-move), downMark=Empty, corner=null, firstTemplate=null)
 KeyEdit(items=[], first=null, user=null)
 null
-ResolvedKey(id=fn/comma, popup=Items(items=[Item(text=., commit=AsKey), Item(text=?, commit=AsKey), Item(text=!, commit=AsKey), Item(text=:, commit=AsKey), Item(text=;, commit=AsKey), Item(text=", commit=AsKey), Item(text=', commit=AsKey), Item(text=(, commit=AsKey), Item(text=), commit=AsKey), Item(text=~, commit=AsKey)], labels=[。, ?, !, :, ;, ", ', (, ), ~], inRow=-1, focus=0, own=-1, templates=[]), first=Item(text=., commit=AsKey), firstShown=。, swipe=Key(char=true, up=First, down=Empty, hasFirst=true), upMark=Symbol(text=。), downMark=Empty, corner=。, firstTemplate=null)
+ResolvedKey(id=fn/comma, popup=Items(items=[Item(text=., commit=AsKey), Item(text=?, commit=AsKey), Item(text=!, commit=AsKey), Item(text=:, commit=AsKey), Item(text=;, commit=AsKey), Item(text=", commit=AsKey), Item(text=', commit=AsKey), Item(text=(, commit=AsKey), Item(text=), commit=AsKey), Item(text=~, commit=AsKey)], labels=[。, ?, !, :, ;, ", ', (, ), ~], inRow=-1, focus=0, own=-1, templates=[], centred=false), first=Item(text=., commit=AsKey), firstShown=。, swipe=Key(char=true, up=First, down=Empty, hasFirst=true), upMark=Symbol(text=。), downMark=Empty, corner=。, firstTemplate=null)
 .
 KeyEdit(items=[., ?, !, :, ;, ", ', (, ), ~], first=., user=null)
 DefaultList(row=[], symbols=[Item(text=., commit=AsKey), Item(text=?, commit=AsKey), Item(text=!, commit=AsKey), Item(text=:, commit=AsKey), Item(text=;, commit=AsKey), Item(text=", commit=AsKey), Item(text=', commit=AsKey), Item(text=(, commit=AsKey), Item(text=), commit=AsKey), Item(text=~, commit=AsKey)], first=Item(text=., commit=AsKey), focus=0)
-ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
+ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[], centred=false), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
 。
 KeyEdit(items=[L, :, 。, l, ;, ), ], }], first=。, user=null)
 DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=2)
 ResolvedKey(id=full/z, popup=null, first=null, firstShown=null, swipe=Key(char=true, up=Command(command=Undo, asText=false, label=null), down=First, hasFirst=false), upMark=Icon(name=undo), downMark=Empty, corner=null, firstTemplate=null)
 KeyEdit(items=[], first=null, user=null)
 null
-MarkSettings(upAt=BottomLeft, downAt=Bottom, symbols=true, charShortcuts=false, upOn=false, downOn=true, firstUp=false, shortcuts={full/q:up=Icon(name=content-copy), full/q:down=Empty, full/a:up=Icon(name=select-all), full/a:down=Symbol(text=a), full/;:up=Empty, full/;:down=Symbol(text=;), t9/1:up=Empty, t9/1:down=Icon(name=content-copy), k18/l:up=Empty, k18/l:down=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), luan17/h:up=Empty, luan17/h:down=Symbol(text=。), zy9/1:up=Empty, zy9/1:down=Empty, stroke/1:up=Empty, stroke/1:down=Empty, space:up=Icon(name=cursor-move), space:down=Empty, comma:up=Symbol(text=。), comma:down=Empty}, user=[full/q:up, t9/1:down, k18/l:down], leftAt=Left, rightAt=Right, leftOn=false, rightOn=false)
+MarkSettings(upAt=BottomLeft, downAt=Bottom, symbols=true, charShortcuts=false, upOn=false, downOn=true, firstUp=false, shortcuts={full/q:up=Icon(name=content-copy), full/q:down=Empty, full/a:up=Icon(name=select-all), full/a:down=Symbol(text=a), full/;:up=Empty, full/;:down=Symbol(text=;), t9/1:up=Empty, t9/1:down=Icon(name=content-copy), k18/l:up=Empty, k18/l:down=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), luan17/h:up=Empty, luan17/h:down=Symbol(text=。), zy9/1:up=Empty, zy9/1:down=Empty, stroke/1:up=Empty, stroke/1:down=Empty, space:up=Icon(name=cursor-move), space:down=Empty, comma:up=Symbol(text=。), comma:down=Empty}, user=[full/q:up, t9/1:down, k18/l:down], leftAt=Left, rightAt=Right, leftOn=false, rightOn=false, nineOne=[])
 {full/a=a, full/;=;, luan17/h=。}
-ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
+ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[], centred=false), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
 。
 KeyEdit(items=[L, :, 。, l, ;, ), ], }], first=。, user=null)
 DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=2)
@@ -57,302 +57,302 @@ ResolvedKey(id=full/;, popup=Roots(text=根;), first=Item(text=A, commit=AsKey),
 A
 KeyEdit(items=[a, ß, 1, :], first=a, user=UserList(off=false, items=[a, ß, 1, :], first=Default, marks={1=AsIs, :=Variables}))
 DefaultList(row=[Item(text=A, commit=AsKey), Item(text=B, commit=AsKey), Item(text=4, commit=Keypad(digit=4)), Item(text=a, commit=AsKey), Item(text=b, commit=AsKey)], symbols=[Item(text=@, commit=AsKey), Item(text=!, commit=AsKey), Item(text=¡, commit=AsKey)], first=Item(text=4, commit=Keypad(digit=4)), focus=2)
-ResolvedKey(id=t9/1, popup=Items(items=[Item(text=A, commit=AsIs)], labels=[A], inRow=-1, focus=0, own=-1, templates=[A]), first=Item(text=A, commit=AsIs), firstShown=A, swipe=Key(char=true, up=Empty, down=Command(command=Copy, asText=true, label=短), hasFirst=true), upMark=Empty, downMark=Icon(name=content-copy), corner=A, firstTemplate=A)
-61-260 9710767a12341df5
-261-460 3180278d18a3bea4
-461-660 2d448bcec2223b23
-661-860 503069fc31d3a428
-861-1060 a40765308df64982
-1061-1260 7b1192762671aa31
-1261-1460 9ea86bcee23a3094
-1461-1660 03392217abfeb82d
-1661-1860 95d85618bf31f11b
-1861-2060 511a19f5694d291c
-2061-2260 cb29a7e32b52a17e
-2261-2460 23b37e0495bd5dc5
-2461-2660 58fd59c4d6107fdb
-2661-2860 5a96705694b62a9c
-2861-3060 e802390a1b7932fe
-3061-3260 780145c8092b0d85
-3261-3460 0b398da66da687e6
-3461-3660 654833e9dfba6c93
-3661-3860 4c916b6fe2f52561
-3861-4060 5575dd02e8286d7f
-4061-4260 7cfa3783f8c06c9e
-4261-4460 c4e3132d41a6a9d2
-4461-4660 03541b1d44f7616a
-4661-4860 48c14bb24d4913a7
-4861-5060 b602153a77c87811
-5061-5260 7c524cf6ee1d018b
-5261-5460 28c4fa43d5a2ad52
-5461-5660 d1ed399ee051ff78
-5661-5860 3341d1e8bfd3ee89
-5861-6060 539f9b41a78dcd08
-6061-6260 fb6f18ca21ca040f
-6261-6460 a63cd3e266420290
-6461-6660 a3a2e27a81c909f7
-6661-6860 66d60e0b3cdb2fea
-6861-7060 41f6febe83d68bb8
-7061-7260 8540a4dfae71de0b
-7261-7460 0d2ecbe7a64bf539
-7461-7660 fc1298c41f67cc2f
-7661-7860 14d14fac7fcfb504
-7861-8060 bf1e6a1ab55ed1f3
-8061-8260 9cd7d640df7f1709
-8261-8460 8ef98db1f2e7ee55
-8461-8660 b060ae22732e59de
-8661-8860 6e5913dd3aaf247e
-8861-9060 5b362f0886aa9c43
-9061-9260 f21328155363b161
-9261-9460 741d17c56766fc87
-9461-9660 9c121898ce62778d
-9661-9860 b818e422ce838225
-9861-10060 4d5fa9b23f5a4121
-10061-10260 aa7c14e77a956c1b
-10261-10460 ab63549bca092da1
-10461-10660 726f22285a4252e9
-10661-10860 c35faa733e96c1fe
-10861-11060 cb13385844102be4
-11061-11260 866320cd44a4f28d
-11261-11460 fbe7aa062aa24995
-11461-11660 4d652073b27a4646
-11661-11860 b7590f3dcbc643ca
-11861-12060 d8f6f30076efc31f
-12061-12260 edb2dd00d6105372
-12261-12460 b4a9a757ec06af4b
-12461-12660 e0f29dc61c93ce9e
-12661-12860 b6d035056baf49d9
-12861-13060 a3af5fcbc11ab44d
-13061-13260 af89ef0fb93acb8f
-13261-13460 5148e33516dc8d4b
-13461-13660 62ec3dc32998d274
-13661-13860 658c9975d59e3821
-13861-14060 172721af4b45e206
-14061-14260 09e2c57569865946
-14261-14460 ea7773144c0de716
-14461-14660 b7a475b3b87de2eb
-14661-14860 87cdfbe00bd294cb
-14861-15060 2bde52deacd37b97
-15061-15260 c0c1907553c2f9e7
-15261-15460 2d248d93da000487
-15461-15660 ce5cbbc5f00571b4
-15661-15860 8296f2bc334f86a2
-15861-16060 d2155fa25c6898d1
-16061-16260 7a0664caad0c3e43
-16261-16460 7ec97647894f5978
-16461-16660 c60f668889fdf84f
-16661-16860 9a6e4c7d9f8daa1c
-16861-17060 8f25bea73be1d51d
-17061-17260 e02da63fd3e0af2c
-17261-17460 ba8567d7237156ed
-17461-17660 e0035baf8b756125
-17661-17860 a45d7455a08dfb58
-17861-18060 bd2ed327678848a2
-18061-18260 f366018d365119a7
-18261-18460 f48057f5d3aa06bb
-18461-18660 37cdcf74181ebf6f
-18661-18860 8a5d9982eb317ccc
-18861-19060 4653f67078d90930
-19061-19260 6119faaccda234b4
-19261-19460 17021b041b0228f8
-19461-19660 2b0b2f81b73ebe18
-19661-19860 9d483e40fe1e589e
-19861-20060 2cc9d6b1310718a4
-20061-20260 9c6d99aba5318444
-20261-20460 fac28bdf408ff90d
-20461-20660 8c51e6f9cda5dd37
-20661-20860 a2ef5ee6556206a4
-20861-21060 7d77056494e6cf49
-21061-21260 abd46df16f23a8e2
-21261-21460 379fa1206522ba0c
-21461-21660 9128cfe0bd05dc36
-21661-21860 48d7263e3e7b273d
-21861-22060 af0c9dcecda9e65f
-22061-22260 d0bc366a04c2153b
-22261-22460 9668997a9aa30538
-22461-22660 7ac2c2d7c5eb2f92
-22661-22860 afdce89f0449f702
-22861-23060 dab9a1d7a8c00e57
-23061-23260 12528c8ae02219fe
-23261-23460 079289076f87d912
-23461-23660 b2acd3bb2275bd11
-23661-23860 d8c26b25a5753a7d
-23861-24060 6811c817e73eb22e
-24061-24260 99c6009b7defc409
-24261-24460 c982db65b56c5b75
-24461-24660 db680e79ed4c677a
-24661-24860 b973dc6c30c2d333
-24861-25060 06898cd74f4489b6
-25061-25260 f569f8f788f75c30
-25261-25460 c7f927e33748a85e
-25461-25660 77b87f7851a2c0fe
-25661-25860 751df499b3e399fa
-25861-26060 706f569c31fa68eb
-26061-26260 d485cf5494878b3c
-26261-26460 bfad5d06e289b62c
-26461-26660 ddf6efebaea260ee
-26661-26860 7a75e6b7e69593fc
-26861-27060 8ad6f4c360e66719
-27061-27260 0fc59eee8a7a2b0b
-27261-27460 6be82a2397269cfd
-27461-27660 13e4f0acf0a60966
-27661-27860 77c2d71ce7d97a37
-27861-28060 b934a85744869899
-28061-28260 e22168ac703078be
-28261-28460 ea934d20ac53fe1c
-28461-28660 0b10179a33fb549b
-28661-28860 fe8518031ef4f173
-28861-29060 7f776390beb5cbe5
-29061-29260 16d11ea113e983e7
-29261-29460 d76bd93462e4cd6e
-29461-29660 00a348bfdcd70d6c
-29661-29860 50921d1489760595
-29861-30060 6f6b0caf0dad3726
-30061-30260 1874367c34ad54dd
-30261-30460 53d29ac66f326688
-30461-30660 6ed520ef2d9aa7a2
-30661-30860 a587763dcda10985
-30861-31060 fb30c3334e2d82e1
-31061-31260 a3fb21d855743d4b
-31261-31460 7fc824565fb253f0
-31461-31660 96cc42b41e0895b3
-31661-31860 fbf9fbaaf110ad7d
-31861-32060 934167dc6e59cb8d
-32061-32260 221a6011544be968
-32261-32460 ab8638bcfa30bdec
-32461-32660 edcc85e962f2c038
-32661-32860 9b11077eb6481ce7
-32861-33060 7088b5ea16de77d2
-33061-33260 d37acf433edbc1c2
-33261-33460 7822acb5cc804a87
-33461-33660 f48fa02d64df4e30
-33661-33860 ffed185435318075
-33861-34060 5c96aa8d75e25321
-34061-34260 5e073be31a371ffc
-34261-34460 91ecb8299df0fa5c
-34461-34660 6c0b8775ef36f42b
-34661-34860 a7a51f13268b07e3
-34861-35060 9a52b5c7ead03ac0
-35061-35260 2865513017c53ff9
-35261-35460 9555c7ec96bc8b24
-35461-35660 6303be573efc3cbb
-35661-35860 fef9953d23866c49
-35861-36060 bf403d7ba5646b06
-36061-36260 535216f3d57d3f53
-36261-36460 73414fee619055fd
-36461-36660 e6dd7778e5ceff22
-36661-36860 84a384a47aa31601
-36861-37060 d243088792374064
-37061-37260 efe54eceebb1a214
-37261-37460 e7e53d6c3b877c55
-37461-37660 1ba26fc1ee080561
-37661-37860 b2bd3a4035e14756
-37861-38060 e7d90989c9d38bea
-38061-38260 572ea9ee4c06839a
-38261-38460 dc76d5b793e3e960
-38461-38660 6f5f11db91bd8f08
-38661-38860 dbd385afc784777a
-38861-39060 4a1bba758e253cbc
-39061-39260 1774dc1f865322ff
-39261-39460 bdc75f990acf7330
-39461-39660 5cb49519d8d38ff7
-39661-39860 785ab8183a20bb7e
-39861-40060 f793c312c18e2713
-40061-40260 c2da5247c7c271b6
-40261-40460 cd2858d96510fa8a
-40461-40660 b667ab0f004ce2c0
-40661-40860 6da52b591089e5b7
-40861-41060 0fcf7d1f6cf4ff99
-41061-41260 4a853a2208f30ff8
-41261-41460 94e516fc74b77877
-41461-41660 21875a9f93af53a6
-41661-41860 7a1ba5bae5c7a4aa
-41861-42060 d0b80167cfbb109a
-42061-42260 12d09bdeb2445970
-42261-42460 d20933475d50cb9e
-42461-42660 e8ec4fa2bc6e7ba0
-42661-42860 2454f693e9afaa4f
-42861-43060 370b2228558e9cbf
-43061-43260 6a656c5df4cc942f
-43261-43460 2fe838455628c201
-43461-43660 966bfefb71c08fcd
-43661-43860 755bf5e827165296
-43861-44060 3d554e9ce70d3900
-44061-44260 88814c003723cbc3
-44261-44460 a5ac9f1da97c43f0
-44461-44660 7275c8968d0106cd
-44661-44860 45bff9928f74d2c2
-44861-45060 0ff2b5fc4b4a0cdb
-45061-45260 521d967829d575cb
-45261-45460 65e5c622da02fc79
-45461-45660 82976ac879457f44
-45661-45860 c70280bb941bff8d
-45861-46060 a074f4416a949786
-46061-46260 1d0f4482d42cce8e
-46261-46460 58d09acdbe046414
-46461-46660 5adf73f6f8ce6f61
-46661-46860 da922591d0e472bd
-46861-47060 83a4732ad13b9348
-47061-47260 f6d53c5fb5a1553c
-47261-47460 59f867adab712646
-47461-47660 32e8c08bcf9294b6
-47661-47860 d19ebd09b1077e22
-47861-48060 b862036861a020be
-48061-48260 df5a41e61967a295
-48261-48460 1c094b5cdcf7fa3e
-48461-48660 c8b6144eced8172d
-48661-48860 bf5347a295009b6d
-48861-49060 8015fa5bf96d3012
-49061-49260 ebfc8412922eaa21
-49261-49460 ade3f43ccd6eefd0
-49461-49660 fa4964c198aea404
-49661-49860 8f5b066b5fc80b0d
-49861-50060 c19b7b6b91eb64c4
-50061-50260 d78ab43dbc859c2e
-50261-50460 ab606978551bac7a
-50461-50660 bc1a93737e07c554
-50661-50860 306a06e4b6f08a8d
-50861-51060 fbb6b3c6ee0a260f
-51061-51260 1271ac876812140a
-51261-51460 6b7e0ce0541b7199
-51461-51660 c739f783c0ce79ae
-51661-51860 7036eee1e3edb7b5
-51861-52060 5836dfc56dfea73e
-52061-52260 88b18c4003924a6b
-52261-52460 68579ad2c4627156
-52461-52660 4a7d022490f73cf0
-52661-52860 c6450e9778f6f1f8
-52861-53060 e1d42515f8739df3
-53061-53260 3e72f85b14510c8e
-53261-53460 fca95269678c3f2e
-53461-53660 97b2f4af31bed48d
-53661-53860 f43dc1b603b3d9dd
-53861-54060 8e4640f1a7ef30ab
-54061-54260 256dabb065a24cce
-54261-54460 0289f8f319bff7b0
-54461-54660 48135c718b284b8f
-54661-54860 448dea7317663246
-54861-55060 f4ce37235fa70fd5
-55061-55260 ddf67dce46f3cf7c
-55261-55460 74d277fec3b32f7f
-55461-55660 02349c7b6920dc2e
-55661-55860 ad106d146d797918
-55861-56060 4d96b91ed3547e77
-56061-56260 ed23d306c708de40
-56261-56460 41368f2e2bdff3f9
-56461-56660 89661a4f4533483f
-56661-56860 3bd3e03350807442
-56861-57060 faac6b1623dfe374
-57061-57260 990229a0f36c4a49
-57261-57460 138b26ae0b1a2c60
-57461-57660 42fe3d149d3356d3
-57661-57860 9a6257fb8b8ede43
-57861-58060 882eb3c65b1d28dd
-58061-58260 e101001f4d65361c
-58261-58460 5de38809dc4bd424
-58461-58660 e185a7e5990443e8
-58661-58860 aac34cce507f8f6d
-58861-59060 4ec2f7ddab72d283
-59061-59260 964f52136f84f2c6
-59261-59460 9f28f3f51ded42f4
+ResolvedKey(id=t9/1, popup=Items(items=[Item(text=A, commit=AsIs)], labels=[A], inRow=-1, focus=0, own=-1, templates=[A], centred=true), first=Item(text=A, commit=AsIs), firstShown=A, swipe=Key(char=true, up=Empty, down=Command(command=Copy, asText=true, label=短), hasFirst=true), upMark=Empty, downMark=Icon(name=content-copy), corner=A, firstTemplate=A)
+61-260 516182301c8f8518
+261-460 a32d5aa85e1d9a33
+461-660 67c656741731bb12
+661-860 b7953f002c2a2f73
+861-1060 14a480bd001b9d33
+1061-1260 b3f3614e361f8f07
+1261-1460 05ec4bb60a3c94f1
+1461-1660 974a0003e157207c
+1661-1860 9b8133f07514a954
+1861-2060 563db367e61c991c
+2061-2260 bc36fe7d2e57648f
+2261-2460 09798d1fb1b4c217
+2461-2660 61ef400cbdaa40c0
+2661-2860 a7114270d5073980
+2861-3060 f52650469d5908fa
+3061-3260 c00666b33bb36dc3
+3261-3460 a1c22306d4b1e50b
+3461-3660 52ba638402a1b4e1
+3661-3860 944d59d79596598a
+3861-4060 2f8cc408f56d91e0
+4061-4260 6a927a48db12e67a
+4261-4460 91be685f8ea8397d
+4461-4660 f17dece7dc873b7b
+4661-4860 5bb59269c258e076
+4861-5060 9e4d30ebc360a784
+5061-5260 23c59dce9b7c8b88
+5261-5460 e384b771fd4a5ade
+5461-5660 beec427079bcf222
+5661-5860 ac5ae3907a2efa40
+5861-6060 b539aac41e1c0518
+6061-6260 6fb110dde41ed7da
+6261-6460 1e4164915cbc5c03
+6461-6660 b7a4c71cb64cb9bb
+6661-6860 e7242e4a4db6680d
+6861-7060 b70254a869b258b7
+7061-7260 56924ecc2e8fc14b
+7261-7460 1618aa6df79ffd06
+7461-7660 f9b32eb7f7fb5440
+7661-7860 5541f04afc24a9c0
+7861-8060 b04c8ca12c75963c
+8061-8260 82d6dbc49c8bf778
+8261-8460 9ee9c37c9fc524d4
+8461-8660 9f376fb5bc9a1c77
+8661-8860 ae845c4d38aea740
+8861-9060 c366747675eca3d7
+9061-9260 93f75506204e7345
+9261-9460 a2d8879994265a8f
+9461-9660 8364509f94bf0fb2
+9661-9860 523c2bc2f31bee63
+9861-10060 8f4830f314ccd563
+10061-10260 9133dfc09197ade7
+10261-10460 5ce52e2c127b842d
+10461-10660 a21f0635d5633585
+10661-10860 dd2eda50576a1910
+10861-11060 e8c5b840d2f03796
+11061-11260 9e9a1819c06c9b4c
+11261-11460 c0cc88106cdcd51e
+11461-11660 76e6bd090aaec49c
+11661-11860 9e128a8380d4b687
+11861-12060 dc115c1df18f1dfa
+12061-12260 8f91d72608fe9bd5
+12261-12460 57bc7f340d42ddcb
+12461-12660 fb3d840f206cde75
+12661-12860 997d0a6561f648c0
+12861-13060 0f648b8ecdad213e
+13061-13260 e9a3c6e72d7fcf47
+13261-13460 d29b6deeee5d096c
+13461-13660 3c574d66f7c1647e
+13661-13860 bc19cdef844ed79a
+13861-14060 bd919528d62de07e
+14061-14260 ecd59a671ea24ab8
+14261-14460 7b63075e313104c7
+14461-14660 68ddc784a25096ca
+14661-14860 10e852c8fe23602b
+14861-15060 b7f6d8470c00f03f
+15061-15260 74d4c421f306c0ab
+15261-15460 00b72183b8a0ff0d
+15461-15660 7eefa463c6132299
+15661-15860 86f0c7d53810ca6c
+15861-16060 416027e84ff7e860
+16061-16260 43f1d1584b04191b
+16261-16460 901161b5062119e3
+16461-16660 b0ae25fe922cbff9
+16661-16860 dd6d4d6ab75bd12c
+16861-17060 729c6e59f15452bf
+17061-17260 386511b10be4988b
+17261-17460 20f0ebb470d43d39
+17461-17660 2d6bd1428df5d96e
+17661-17860 74f2b9b365544374
+17861-18060 6b80d4abc0783a43
+18061-18260 0ab634bd613023a0
+18261-18460 59faca8bd4a6a895
+18461-18660 233065f3f3daaf77
+18661-18860 524dcddafc828a21
+18861-19060 8c9f671dbc1ce8a9
+19061-19260 423f92a3a4e1d6f3
+19261-19460 e76395eec758ee5b
+19461-19660 c9e48cc71d4a0165
+19661-19860 ef2a04615c7b3c73
+19861-20060 f733f2da6d2ba6e2
+20061-20260 9fcb2ab754de69fc
+20261-20460 b28c41abd351bc6b
+20461-20660 38b2fe7138a7e023
+20661-20860 f9b380a14f445c66
+20861-21060 f0429ef65f90323a
+21061-21260 89028360899275c1
+21261-21460 d59a7281364a332f
+21461-21660 369ab62754a81b5c
+21661-21860 0848bae927adb363
+21861-22060 b46a7314cd8c3454
+22061-22260 e994ff74972b8442
+22261-22460 44ba3954b9a260a7
+22461-22660 34bc2ae32e361bad
+22661-22860 0c9b63724d1ec70a
+22861-23060 a3c5361e9a8767fe
+23061-23260 94c45b61b8846bb3
+23261-23460 a668668523d21474
+23461-23660 ce1665971f3b6503
+23661-23860 7afed989fc0d9474
+23861-24060 1a8fe778ce177aa3
+24061-24260 bec53c70b548ced7
+24261-24460 a78c3ea99056e6a9
+24461-24660 a4e237219b0f261b
+24661-24860 804e3c5c980f8ac4
+24861-25060 5ee98c80d7887f71
+25061-25260 503438cc7c024b1e
+25261-25460 9e750c1022652934
+25461-25660 a9adafbc22bb64ba
+25661-25860 1b15df37eff4bf1d
+25861-26060 9a87a7b3e7135197
+26061-26260 a6fc99ddb981e0bf
+26261-26460 c9b3a380e47e12c3
+26461-26660 01f7c31a1842f576
+26661-26860 c1831b820f2d1547
+26861-27060 365e375b3218752a
+27061-27260 a3ddc1bca62da1aa
+27261-27460 544943262cb7bafb
+27461-27660 bd42061b96b86ec3
+27661-27860 6c1a484d671da223
+27861-28060 7bbb1674ba06cf25
+28061-28260 f0ddd8713f66c8bd
+28261-28460 c320f52177b0687b
+28461-28660 836b5c8dcb63ca91
+28661-28860 42f504ec07a1d09d
+28861-29060 c8391239d72c041a
+29061-29260 8798d03094ebd56d
+29261-29460 3966d7f3c83f1664
+29461-29660 93be019688666a77
+29661-29860 11bb4c9ddda38fbb
+29861-30060 85b8d4160f523787
+30061-30260 fff315bf77da723d
+30261-30460 8ef60bcf196e12f4
+30461-30660 a3396bbfabb0debb
+30661-30860 8e4f90dcc24996c2
+30861-31060 6eb625acafbc32e4
+31061-31260 7bdfdc89748ea417
+31261-31460 212d382623c6c90f
+31461-31660 58c0707349059fb6
+31661-31860 c49c23fcb74ce540
+31861-32060 2bab3a0efda6f3d2
+32061-32260 697d036aa91ffea4
+32261-32460 8efa80975230b9b0
+32461-32660 de9c1b952483f04e
+32661-32860 c8e02f343f24ce78
+32861-33060 213f9276b82daf3a
+33061-33260 fb8d912b34305ce0
+33261-33460 6813d692ef3954cc
+33461-33660 60964e285578cb50
+33661-33860 236f0978632e87f5
+33861-34060 0536e9e19e9b16af
+34061-34260 db568e7d93d38860
+34261-34460 51e3c4840d364dd7
+34461-34660 c4b31cc991339573
+34661-34860 ed1ba1ad4c1afdb0
+34861-35060 92419a6eaef1ce31
+35061-35260 59556adb07fc2edb
+35261-35460 dd40d2a75ed3be9e
+35461-35660 cfb00f6fa151712a
+35661-35860 fdfa6204b4f8f196
+35861-36060 8c048310ba3adaf4
+36061-36260 0b4233d080885173
+36261-36460 8395fa886c92207e
+36461-36660 4e6efd8b6d1734bb
+36661-36860 c2eb5aa30b23402f
+36861-37060 7c3e166a786a04e8
+37061-37260 1af90e42626b85b7
+37261-37460 a6957d859ea177c4
+37461-37660 58cc439e6714cade
+37661-37860 cbc415e3d3085aba
+37861-38060 c972a4a1d67596c7
+38061-38260 4bee2aed2456364e
+38261-38460 9447cd79ba5d3095
+38461-38660 c247a878c70ebb0a
+38661-38860 1e12e80b4a25e44f
+38861-39060 45a6ccd6b02e7ae6
+39061-39260 e0930c5c0875bc70
+39261-39460 e253b36e1026356e
+39461-39660 6acaf7d98b9aead4
+39661-39860 86ad0b068d2f000f
+39861-40060 77ef17f54b7ad4fc
+40061-40260 21ccbf280fbc6c7c
+40261-40460 b86f2532481cd01a
+40461-40660 0615034b9ed8f530
+40661-40860 a7bbc3665fdb56d9
+40861-41060 30cd176a534da4f1
+41061-41260 f5d2f5fff50c2c4b
+41261-41460 08a3fd475c5aa40d
+41461-41660 ccc70019153bb6cd
+41661-41860 d0fda08468edab66
+41861-42060 d50d4074086a44af
+42061-42260 b9d3cbd625770a84
+42261-42460 fd8909386db4a1d1
+42461-42660 74e6f054c5033a2c
+42661-42860 230e2a4de1207ee6
+42861-43060 23f3e492d9cc8d7e
+43061-43260 3f026b4e6fa654a9
+43261-43460 10768c70bdb27b36
+43461-43660 17e3bda012d0a458
+43661-43860 170b0d8dd5688318
+43861-44060 2644ba0efebf3554
+44061-44260 c692ab42aa7361f8
+44261-44460 8e2e9747c94c134b
+44461-44660 7615cf627ede7c64
+44661-44860 a3f70d9bc4d37571
+44861-45060 d7c8c1d807e906df
+45061-45260 8ab59a709ebd1527
+45261-45460 9bbeb1b598ef3efb
+45461-45660 a5da645bf772835c
+45661-45860 e699d4148cd95c51
+45861-46060 51dda84a0be4ada2
+46061-46260 227aa15a015c374f
+46261-46460 c9cbeaa8f8188f9b
+46461-46660 060f4f8a811bbd03
+46661-46860 5aba944bc559ca76
+46861-47060 fd299f5d4c3d6359
+47061-47260 de5fc69b014676b6
+47261-47460 6e0320504d885498
+47461-47660 c7fdea1f294317a2
+47661-47860 0f8be937f847ba5d
+47861-48060 700689883923833c
+48061-48260 93352123f05a1e36
+48261-48460 8123d260b6ca1fac
+48461-48660 3c46546b0b995549
+48661-48860 d240b3174473eff5
+48861-49060 29d4dfedd517d467
+49061-49260 5ba2c2d36876d5b1
+49261-49460 8ccca26c2afc60f8
+49461-49660 dd33eeb69ce61f89
+49661-49860 7a494ff784f76472
+49861-50060 7abe0085acbf0a57
+50061-50260 645a8ea2b8ef2e9e
+50261-50460 b7aecc66a924fb15
+50461-50660 42d2a47b337259d0
+50661-50860 613fe6daff60189b
+50861-51060 abb791a11da5cdd6
+51061-51260 a764ed43965ec2f7
+51261-51460 820eace368a03bb5
+51461-51660 03eccd046baca47c
+51661-51860 420d6de303df10c9
+51861-52060 01dd5b7128c3e33d
+52061-52260 e97c77144f76de9f
+52261-52460 9521681e07ee524f
+52461-52660 e2bd5306c66fd1d9
+52661-52860 de845b096a3a4996
+52861-53060 fbefae4d0bee9985
+53061-53260 12c27e6549a8d9cb
+53261-53460 2f21921e159b2fe1
+53461-53660 e47890717ad80822
+53661-53860 a670c24ba95f8b7e
+53861-54060 35dab2f66dc0ad66
+54061-54260 c17ce0e9c0e27e45
+54261-54460 8957b53998171cbd
+54461-54660 13029c96f13e0568
+54661-54860 acbd83ba53da23a9
+54861-55060 d6445be9fe7ec2d6
+55061-55260 d98a7346e9f19057
+55261-55460 2553775e5ba0ac35
+55461-55660 b53498fd3ed3ac7a
+55661-55860 e6e27ae3f5f15f23
+55861-56060 320fdaf9162a985f
+56061-56260 c15f8d1c8f7e6d12
+56261-56460 01113381ebfd593f
+56461-56660 201cccaf03cf1bbb
+56661-56860 216089e5fe1b12d7
+56861-57060 55c5ebcf183ad854
+57061-57260 0846dc67292d234b
+57261-57460 d3ec0b6ab9160cd8
+57461-57660 0955bc0905d52197
+57661-57860 4aae802b311c3bba
+57861-58060 42f492bdba9928f5
+58061-58260 d3139f0140f29b01
+58261-58460 d1d2e07ded45d180
+58461-58660 82e1f3cc91d0f49b
+58661-58860 c520d2b5a9d05a89
+58861-59060 81ad2173b0a2d66c
+59061-59260 0b2cb047f23be709
+59261-59460 439f4b028f696f6e
 59461-59462 47990cc2d04fa30e

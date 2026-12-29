@@ -139,7 +139,11 @@ SETTING	pref:CandidateReading	false	Candidate readings	Each character's reading 
 VALUE	value:CandidateReading=Off	false	Off		Shared typingChinese input methodsCandidate readings	
 VALUE	value:CandidateReading=Pinyin	false	Pinyin		Shared typingChinese input methodsCandidate readings	
 VALUE	value:CandidateReading=Zhuyin	false	Zhuyin		Shared typingChinese input methodsCandidate readings	
-SETTING	pref:Fuzzy/NG_GN	false	Fix typos and slipped keys	A key tapped at its edge, by the key next to it, is read as that key too (a tap in its middle is left alone); full pinyin also reads slips such as gn for ng, Shuangpin on the full keyboard the u after j, q, x, y typed with ü's key	Shared typingPinyin (full, shuangpin, 9 keys)	typosautocorrect
+SETTING	pref:Corrections	false	Corrections		Shared typingPinyin (full, shuangpin, 9 keys)	typosautocorrectdouble pressmissing keytransposed
+VALUE	value:Corrections=NG_GN	false	Misspellings and slipped keys		Shared typingPinyin (full, shuangpin, 9 keys)Corrections	
+VALUE	value:Corrections=KEY_TWICE	false	A key pressed twice		Shared typingPinyin (full, shuangpin, 9 keys)Corrections	
+VALUE	value:Corrections=KEY_MISSED	false	A key left out		Shared typingPinyin (full, shuangpin, 9 keys)Corrections	
+VALUE	value:Corrections=KEYS_SWAPPED	false	Two keys swapped		Shared typingPinyin (full, shuangpin, 9 keys)Corrections	
 SETTING	pref:LatinWords	false	Type English words	In full pinyin and Shuangpin, as iphone for iPhone or app for APP; on the 9, 14 and 18 keys too	Shared typingPinyin (full, shuangpin, 9 keys)	
 SETTING	pref:Chaizi	false	Characters by their parts	A long press of a key with U, then U (on the full keyboard: u in full pinyin, ⇧U in Shuangpin), then the pinyin of a character's parts: U niu niu niu 犇. Off, Shuangpin's strokes after U are off too	Shared typingPinyin (full, shuangpin, 9 keys)	characters by their partspartsradicalsrare charactersShuangpin partsU key
 SETTING	pref:Abbreviations	false	Initials alone	Words by their initials: zg for 中国, wsm for 为什么. Off, only whole syllables and the last one still being typed; in Shuangpin, on the 9 keys and in Zhuyin too	Shared typingPinyin (full, shuangpin, 9 keys)	

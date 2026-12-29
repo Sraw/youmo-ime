@@ -7,14 +7,20 @@ import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.rawPrefs
 import org.fcitx.fcitx5.android.core.zipOf
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.BuiltinPacks
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.CANGJIE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFavorite
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLocal
@@ -23,6 +29,8 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupOwn
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPlatform
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
 import org.fcitx.fcitx5.android.host.EngineOptions
+import org.fcitx.fcitx5.android.host.HandwritingRetire
+import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,6 +38,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -67,12 +76,12 @@ class PortableRestoreTest {
     }
 
     /** As on a phone: the external storage a volume of its own. */
-    private fun phone(name: String) = File(folder.root, name).let { root ->
+    private fun phone(name: String, config: String = "files/host-config") = File(folder.root, name).let { root ->
         File(root, "files").mkdirs()
         File(root, "external").mkdirs()
         UserDataManager.Dirs(
             File(root, "shared_prefs"), File(root, "databases"), File(root, "external"), File(root, "files/recently_used"), File(root, "files/engine"),
-            File(root, "files/host-config"), File(root, "files/host-data"), File(root, "files/host-theme"),
+            File(root, config), File(root, "files/host-data"), File(root, "files/host-theme"),
             layouts = File(root, "files/layouts"), volumes = listOf(File(root, "files"), File(root, "external")),
         )
     }
@@ -96,7 +105,7 @@ class PortableRestoreTest {
             BackupOwn(
                 1, if (platform == BackupPlatform.ANDROID) BuildConfig.APPLICATION_ID else null, 1000, """{"v":1,"values":$settings}""",
                 """{"v":1,"enabled":[${methods.joinToString { "\"$it\"" }}],"offered":["$PINYIN","$ENGLISH"]}""",
-                listOf(BackupFavorite("收藏", 5, false)), emptyList(), android.map { (name, file) -> BackupNamedPath(name, file.path) },
+                listOf(BackupFavorite("收藏", 5, false, "")), emptyList(), emptyList(), android.map { (name, file) -> BackupNamedPath(name, file.path) },
             ),
             null, out.path,
         )
@@ -133,6 +142,28 @@ class PortableRestoreTest {
         theme.put("v4/mine/theme.xml", pack("mine"))
         external.put("notes/a.txt", "the phone's")
         external.put("notes/b.txt", "the phone's")
+    }
+
+    /** Backups an iPhone simulator made (iOS `BackupTests.testABackupSaysThatNoKeysWereCopied`): with no mark, as 0.8.0 writes, and as now. */
+    @Test
+    @Uat("ST-610")
+    fun keysChangedOnAnIPhoneAreNotCopiedToTheKeysOf17AndStrokes() {
+        for (made in listOf("ios-keys-unmarked", "ios-keys")) {
+            rawPrefs().edit().remove("key_lists").remove("key_swipes").commit()
+            try {
+                val file = File("src/test/resources/backups/xplat/$made.youmobackup")
+                assertFalse(UserDataManager.read(file.inputStream(), phone(made)).restore().stillPending)
+                // as the next start does
+                AppPrefs(rawPrefs()).dropRetired()
+                for (key in listOf("key_lists", "key_swipes")) {
+                    val text = rawPrefs().getString(key, null).orEmpty()
+                    assertTrue("$made $key: $text", "full/h" in text && "t9/2" in text)
+                    assertFalse("$made $key: $text", "luan17/" in text || "stroke/" in text)
+                }
+            } finally {
+                rawPrefs().edit().remove("key_lists").remove("key_swipes").commit()
+            }
+        }
     }
 
     @Test
@@ -242,6 +273,143 @@ class PortableRestoreTest {
     }
 
     @Test
+    @Uat("PR-153")
+    fun theInputMethodsInUseStay() {
+        val phone = inUse()
+        val settings = PhoneSettings(rawPrefs(), phone.config)
+        settings.writeInputMethods("""{"enabled":["$PINYIN","$SHUANGPIN","$ENGLISH"]}""")
+        val profile = File(phone.config, "profile")
+        val before = profile.readText()
+        fun list() = Regex("(?m)^Name=((?:engine|keyboard)-.*)$").findAll(profile.readText()).map { it.groupValues[1] }.toList()
+        val backup = written(phone("ios"), BackupPlatform.IOS, methods = listOf(ENGLISH))
+        fun restore() = assertFalse(UserDataManager.read(backup.inputStream(), phone).restore().stillPending)
+        restore()
+        assertEquals(listOf(ENGLISH, PINYIN, SHUANGPIN), list())
+        assertFalse(undo(phone).stillPending)
+        assertEquals(before, profile.readText())
+        restore()
+        restore()
+        assertEquals("the same file again", listOf(ENGLISH, PINYIN, SHUANGPIN), list())
+    }
+
+    private fun profile(vararg methods: String, default: String = ENGLISH, more: String = "") =
+        "[Groups/0]\nName=默认\nDefault Layout=us\nDefaultIM=$default\n" +
+            methods.withIndex().joinToString("") { (i, m) -> "[Groups/0/Items/$i]\nName=$m\nLayout=${if (i == 0) "dvorak" else ""}\n" } + more + "[GroupOrder]\n0=默认\n"
+
+    private fun loaded(dirs: UserDataManager.Dirs) = Profile.load(File(dirs.config, "profile").readText(), KotlinHost.available + HandwritingRetire.OLD, "none")
+
+    /** An Android's own backup, whose profile is [text]; none for null. */
+    private fun androidBackup(name: String, text: String?, vararg more: Pair<String, String>): File {
+        val old = phone(name)
+        old.config.put("conf/other.conf", "its")
+        if (text != null) old.config.put("profile", text)
+        for ((path, its) in more) old.theme.put(path, its)
+        return written(old, android = old.config.listFiles()!!.flatMap { f -> f.walkTopDown().filter { it.isFile } }.associateBy { "external/config/${it.toRelativeString(old.config)}" })
+    }
+
+    private fun restored(backup: File, phone: UserDataManager.Dirs) = UserDataManager.read(backup.inputStream(), phone).also { assertTrue(it.preview.androidSame) }.restore()
+
+    @Test
+    @Uat("PR-153")
+    fun androidsOwnListIsMergedToo() {
+        val another = "[Groups/1]\nName=B\nDefault Layout=us\nDefaultIM=\n[Groups/1/Items/0]\nName=$STROKE\nLayout=\n"
+        val backup = androidBackup("old", profile(WUBI, CANGJIE, ENGLISH, more = another))
+        val phone = inUse()
+        phone.config.put("profile", profile(PINYIN, SHUANGPIN, ENGLISH, default = SHUANGPIN))
+        val root = File(folder.root, "new")
+        val before = tree(root)
+        assertFalse(restored(backup, phone).stillPending)
+        val merged = listOf(WUBI, CANGJIE, ENGLISH, PINYIN, SHUANGPIN)
+        fun check(why: String) = loaded(phone).let { p ->
+            assertEquals(why, merged to ENGLISH, p.current.items.map { it.name } to p.current.defaultInputMethod)
+            assertEquals("$why: the rest is the backup's", listOf("dvorak", "", "") to listOf(STROKE), p.current.items.take(3).map { it.layout } to p.groups.single { it.name == "B" }.items.map { it.name })
+        }
+        check("once")
+        assertFalse(undo(phone).stillPending)
+        assertEquals(before, tree(root))
+        repeat(2) { assertFalse(restored(backup, phone).stillPending) }
+        check("the same file again")
+
+        val new = phone("installed")
+        new.config.put("profile", profile(PINYIN, ENGLISH))
+        repeat(2) {
+            assertFalse(restored(backup, new).stillPending)
+            assertEquals("as installed, it gave way", merged.take(3), loaded(new).current.items.map { it.name })
+        }
+    }
+
+    @Test
+    @Uat("PR-153")
+    fun aProfileThatSaysNoneLeavesThePhones() {
+        val own = profile(PINYIN, SHUANGPIN, ENGLISH)
+        for ((name, text) in listOf("none" to null, "unread" to "x", "later" to profile("engine-later"))) {
+            val phone = phone("to-$name").apply { config.put("profile", own) }
+            assertFalse(restored(androidBackup(name, text), phone).stillPending)
+            assertEquals(name, own to "its", File(phone.config, "profile").readText() to File(phone.config, "conf/other.conf").readText())
+        }
+        val none = phone("to-first")
+        assertFalse(restored(androidBackup("first", own), none).stillPending)
+        assertEquals("the phone has none", own, File(none.config, "profile").readText())
+
+        // 0.6.0's, for the next start to make 拼音
+        val old = phone("to-060").apply { config.put("profile", profile(WUBI, ENGLISH)) }
+        assertFalse(restored(androidBackup("060", profile(HandwritingRetire.OLD, ENGLISH)), old).stillPending)
+        assertEquals(listOf(HandwritingRetire.OLD, ENGLISH, WUBI), loaded(old).current.items.map { it.name })
+        assertEquals(listOf(PINYIN, ENGLISH, WUBI), loaded(old).retireHandwriting().profile.current.items.map { it.name })
+    }
+
+    // ConfigHome's NOT_MOVED: the configuration on the external storage still, another volume
+    @Test
+    @Uat("PR-153")
+    fun aListOnTheExternalStorageIsMergedThere() {
+        val phone = phone("new", "external/config").apply { config.put("profile", profile(PINYIN, SHUANGPIN, ENGLISH)) }
+        val root = File(folder.root, "new")
+        val before = tree(root)
+        assertFalse(restored(androidBackup("old", profile(WUBI, ENGLISH)), phone).stillPending)
+        assertEquals(listOf(WUBI, ENGLISH, PINYIN, SHUANGPIN), loaded(phone).current.items.map { it.name })
+        assertFalse(undo(phone).stillPending)
+        assertEquals(before, tree(root))
+        // the phone's list left, and the backup's as it is
+        assertFalse(restored(androidBackup("none", null), phone).stillPending)
+        assertEquals(before["external/config/profile"], File(phone.config, "profile").readText())
+        assertFalse(restored(androidBackup("same", profile(SHUANGPIN, PINYIN, ENGLISH)), phone).stillPending)
+        assertEquals(profile(SHUANGPIN, PINYIN, ENGLISH), File(phone.config, "profile").readText())
+    }
+
+    @Test
+    @Uat("PR-153")
+    fun aBackupLeftWithEnglishAloneKeepsThePinyinInstalled() {
+        val phone = phone("new").apply { config.put("profile", profile(PINYIN, ENGLISH)) }
+        // 0.4's 九键拼音, gone since
+        assertFalse(restored(androidBackup("old", profile("engine-t9", ENGLISH)), phone).stillPending)
+        assertEquals(listOf(ENGLISH, PINYIN), loaded(phone).current.items.map { it.name })
+    }
+
+    @Test
+    @Uat("PR-153")
+    fun aRestoreBrokenOffHalfWayMergesTheListOnceItGoesOn() {
+        val backup = androidBackup("old", profile(WUBI, ENGLISH), "v4/薄荷/theme.xml" to pack("薄荷"))
+        val phone = inUse()
+        phone.config.put("profile", profile(PINYIN, SHUANGPIN, ENGLISH))
+        phone.theme.put("v4/薄荷/theme.xml", pack("薄荷") + "<!-- the phone's -->")
+        val root = File(folder.root, "new")
+        val before = tree(root)
+        // a directory not writable moves nowhere
+        val stuck = File(phone.theme, "v4/薄荷")
+        stuck.setWritable(false)
+        try {
+            assumeFalse(File(stuck, "x").runCatching { createNewFile() }.getOrDefault(false))
+            assertTrue(restored(backup, phone).stillPending)
+        } finally {
+            stuck.setWritable(true)
+        }
+        PhoneBackup(phone).run { assertFalse(settle(backups.recover()).stillPending) }
+        assertEquals(listOf(WUBI, ENGLISH, PINYIN, SHUANGPIN), loaded(phone).current.items.map { it.name })
+        assertFalse(undo(phone).stillPending)
+        assertEquals(before, tree(root))
+    }
+
+    @Test
     @Uat("PR-104")
     fun aTablesAutoSelectFromBeforeTopOnNextTopsAsItDid() {
         val phone = inUse()
@@ -253,6 +421,19 @@ class PortableRestoreTest {
         val options = EngineOptions().apply { load(conf.readText()) }
         assertEquals("False" to "False", options["Wubi/AutoSelect"] to options["Wubi/TopOnNext"])
         assertEquals("a backup of 0.7.3 has both", "False" to "True", options["Erbi/AutoSelect"] to options["Erbi/TopOnNext"])
+    }
+
+    @Test
+    fun wholeSentencesGoesWithABackupAndOneWithoutItLeavesThePhones() {
+        val phones = listOf("from", "to").map { phone(it) }
+        val confs = phones.map { File(it.config, EngineOptions.PATH).apply { parentFile!!.mkdirs() } }
+        confs[0].writeText(EngineOptions().apply { set("WubiPinyin/Sentence", EngineOptions.TRUE) }.text())
+        val to = PhoneSettings(rawPrefs(), phones[1].config)
+        fun on(group: String = "WubiPinyin") = EngineOptions().apply { load(confs[1].readText()) }["$group/Sentence"]
+        to.writeSettings(PhoneSettings(rawPrefs(), phones[0].config).carried().settingsJson)
+        assertEquals("each table's its own", "True" to "False", on() to on("Wubi"))
+        to.writeSettings("""{"v":1,"values":{"Wubi/Hint":false}}""")
+        assertEquals("a backup of 0.8.0", "True", on())
     }
 
     @Test

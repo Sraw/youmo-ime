@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="theme_pages" type="id" />
+    <item name="move_row_up" type="id" />
+    <item name="move_row_down" type="id" />
+</resources>

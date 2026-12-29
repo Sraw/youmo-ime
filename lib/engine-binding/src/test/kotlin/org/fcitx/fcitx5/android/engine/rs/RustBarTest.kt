@@ -10,6 +10,7 @@ import kotlin.random.Random
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.runtime.KeyedKeyboards
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.HideSwipe
 import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
@@ -40,10 +41,26 @@ class RustBarTest {
     @Test
     fun theFilterBarByInputMethodAndItsHeight() {
         assertEquals(
-            listOf(RustBar.FILTER_TONES, RustBar.FILTER_STROKES, RustBar.FILTER_SINGLES, RustBar.FILTER_NONE),
+            listOf(RustBar.FILTER_KINDS, RustBar.FILTER_KINDS, RustBar.FILTER_TONES, RustBar.FILTER_NONE),
             listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH).map(RustBar::filterBar),
         )
         assertEquals(80, RustBar.filterBarHeight(100))
+        // Kotlin's own list, the guide's
+        val ims = InputMethodCatalog.TABLES.keys + KeyedKeyboards.KEYED + listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH, "")
+        assertEquals(ims.filter { RustBar.filterBar(it) == RustBar.FILTER_KINDS }, ims.filter(InputMethodCatalog::filtersByStrokes))
+    }
+
+    @Test
+    fun anIconAsLargeAsAskedWithinItsSlotAndRow() {
+        assertEquals(listOf(44, 55, 77), listOf(80.0, 100.0, 140.0).map { RustBar.iconSide(20, it, 110, 110, 2.75f) })
+        assertEquals(listOf(24, 22), listOf(30 to 40, 40 to 28).map { (cell, row) -> RustBar.iconSide(20, 140.0, cell, row, 1f) })
+    }
+
+    @Test
+    fun aButtonsTwoStatesTakeOneSizeFromTheSceneThatWins() {
+        val rules = "key-sound-off\t\t140.0\nkey-sound\tlandscape\t80.0\nlock\tcompact landscape\t90.0"
+        assertEquals(listOf(80.0, 80.0, 90.0, null), listOf("key-sound", "key-sound-off", "lock-open", "emoji").map { RustBar.iconPercent(it, rules) })
+        assertEquals(140.0, RustBar.iconPercent("key-sound", rules.lineSequence().first()))
     }
 
     // toolbar.rs' reading_flipped and letter_board.rs' chaizi_key through the door

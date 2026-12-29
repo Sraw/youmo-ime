@@ -7,7 +7,9 @@ use std::fs::File;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
+use youmo_kept::files::Trouble;
 use youmo_kept::panel::GivenPhrases;
+use youmo_typist::fonts;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist};
 
@@ -26,25 +28,37 @@ mod dictionaries_door;
 mod double_space_door;
 mod editing;
 mod field_door;
+mod field_walk;
 mod fx_door;
+mod guide_door;
+mod import_door;
+mod journal_door;
 mod kept_door;
 mod key_lists_door;
+mod last_commit_door;
 mod layouts_door;
+mod log_door;
+mod looks_door;
+mod mark_offers_door;
 mod menu_door;
 mod methods_door;
 mod nine_letters_door;
 mod offers_door;
+mod opened_file_door;
 mod pages_door;
 mod panels_door;
 mod panics;
 mod pet_door;
 mod restore_door;
 mod scene;
+mod scheme_door;
+mod search_door;
 mod settings_door;
 mod sizes_door;
 mod sticky_door;
 mod style_door;
 mod swipe_door;
+mod text_variables_door;
 mod themes;
 mod toggles_door;
 mod touch_door;
@@ -57,6 +71,26 @@ uniffi::setup_scaffolding!();
 mod replay_door;
 #[cfg(feature = "replay")]
 mod replay_doors;
+
+// for youmo-platforms' test, which holds the list and the keyboards of each platform to platforms.tsv
+pub use boards_door::board_choices;
+pub use layouts_door::{ChosenLayouts, LayoutPage};
+pub use settings_door::SettingValue;
+pub use touch_door::DONE;
+
+/// What the [index]th of a list's words says now, and the variables text it is filled in from.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LiveWord {
+    pub index: i32,
+    pub text: String,
+    pub template: String,
+}
+
+impl From<youmo_typist::typist::LiveWord> for LiveWord {
+    fn from(w: youmo_typist::typist::LiveWord) -> Self {
+        LiveWord { index: w.index, text: w.text, template: w.template }
+    }
+}
 
 /// What one key or pick does to the field and the bar: delete [delete_before] code points before the cursor, insert
 /// [commit] and move the cursor back by [cursor_back], show [aux], [preedit] and [candidates], each with its one of
@@ -72,6 +106,8 @@ pub struct KeyReply {
     /// for none.
     pub code_syllables: Vec<i32>,
     pub syllable_listed: i32,
+    /// The places of [preedit] read as other keys than typed, as [code_syllables].
+    pub corrected: Vec<i32>,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -85,6 +121,8 @@ pub struct KeyReply {
     pub hints: Vec<String>,
     /// Each candidate's readings, one a code point; none at all where none has.
     pub readings: Vec<Vec<String>>,
+    /// Those of [candidates] of variables; a pick names one by its text in [candidates].
+    pub live: Vec<LiveWord>,
     pub cursor_back: i32,
     pub aux: String,
     /// 快速输入 is open: the preedit is its keyword, the candidates its phrases.
@@ -96,6 +134,9 @@ pub struct KeyReply {
     /// The candidate bar's 形: shown, and lit.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// The candidate of the page space commits, drawn as the first; -1 none. After [lead_in] ms only, till then none is.
+    pub lead: i32,
+    pub lead_in: i64,
 }
 
 impl From<Reply> for KeyReply {
@@ -107,6 +148,7 @@ impl From<Reply> for KeyReply {
             preedit_cursor: r.preedit_cursor,
             code_syllables: r.code_syllables,
             syllable_listed: r.syllable_listed,
+            corrected: r.corrected,
             candidates: r.candidates,
             predicting: r.predicting,
             has_previous_page: r.has_previous_page,
@@ -117,6 +159,7 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
+            live: r.live.into_iter().map(Into::into).collect(),
             cursor_back: r.cursor_back,
             aux: r.aux,
             quick_phrase: r.quick_phrase,
@@ -124,8 +167,17 @@ impl From<Reply> for KeyReply {
             singles_only: r.singles_only,
             aux_code_offered: r.aux_code_offered,
             aux_code_on: r.aux_code_on,
+            lead: r.lead,
+            lead_in: r.lead_in,
         }
     }
+}
+
+/// The emoji, and the characters one at a time, that candidates may hold and a font may lack.
+#[derive(uniffi::Record)]
+pub struct FontTexts {
+    pub emoji: Vec<String>,
+    pub text: Vec<String>,
 }
 
 /// A learned word on the app's word page.
@@ -145,6 +197,10 @@ impl From<LearnedWord> for Word {
 pub enum TypingError {
     /// The other process (the app or the keyboard) has the learning store past the wait.
     Busy,
+    /// Of the clipboard's, the quick phrases' or the lists' files (youmo-kept).
+    Kept {
+        trouble: Trouble,
+    },
     Failed {
         message: String,
     },
@@ -154,6 +210,7 @@ impl std::fmt::Display for TypingError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             TypingError::Busy => f.write_str("the learning store is in use"),
+            TypingError::Kept { trouble } => f.write_str(trouble.said()),
             TypingError::Failed { message } => f.write_str(message),
         }
     }
@@ -182,6 +239,26 @@ impl Keyboard {
         Arc::new(Keyboard { typist: Mutex::new(typist), store, keeps, phrases: Mutex::default() })
     }
 
+    // [assets]: Opener::open's
+    fn over(
+        data: &str,
+        assets: Option<&str>,
+        user_dir: Option<&str>,
+        offset_ms: i32,
+        lock_wait_ms: u32,
+    ) -> Result<Arc<Keyboard>, TypingError> {
+        let wait = Duration::from_millis(u64::from(lock_wait_ms));
+        let lent = assets.map(|d| lent(Path::new(d))).unwrap_or_default();
+        let source = youmo_pack::DataSource::open(Path::new(data))
+            .and_then(|pack| lent.into_iter().try_fold(pack, |s, (n, f, o, l)| s.lend(&n, f, o, l)))
+            .map_err(|e| failed(format!("{data}: {e}")))?;
+        let typist = Typist::over(source, user_dir.map(Path::new), offset_ms, wait).map_err(|e| match e {
+            OpenError::Busy => TypingError::Busy,
+            OpenError::Failed(m) => failed(m),
+        })?;
+        Ok(Keyboard::of(typist))
+    }
+
     fn typist(&self) -> MutexGuard<'_, Typist> {
         self.typist.lock().unwrap_or_else(|p| p.into_inner())
     }
@@ -199,14 +276,7 @@ impl Keyboard {
         offset_ms: i32,
         lock_wait_ms: u32,
     ) -> Result<Arc<Self>, TypingError> {
-        let wait = Duration::from_millis(u64::from(lock_wait_ms));
-        let typist = Typist::open(Path::new(&data), user_dir.as_deref().map(Path::new), offset_ms, wait).map_err(
-            |e| match e {
-                OpenError::Busy => TypingError::Busy,
-                OpenError::Failed(m) => failed(m),
-            },
-        )?;
-        Ok(Keyboard::of(typist))
+        Keyboard::over(&data, None, user_dir.as_deref(), offset_ms, lock_wait_ms)
     }
 
     /// Whether what it learns is kept: false when it learns in memory alone (the store busy, not to be had).
@@ -236,6 +306,22 @@ impl Keyboard {
         self.typist().commit_first(learning).map(Into::into).map_err(failed)
     }
 
+    /// All there is to test the system's fonts for; any thread, and no key waits for it.
+    pub fn font_asks(&self) -> FontTexts {
+        let none = || FontTexts { emoji: Vec::new(), text: Vec::new() };
+        crate::panics::calm(none, || {
+            let fonts = self.typist().fonts();
+            let t = fonts.asks();
+            FontTexts { emoji: t.emoji, text: t.text }
+        })
+    }
+
+    /// Those of [font_asks] the fonts lack: no candidates from now on.
+    pub fn fonts_lack(&self, lacking: FontTexts) -> Result<(), TypingError> {
+        let lacking = fonts::FontTexts { emoji: lacking.emoji, text: lacking.text };
+        self.typist().fonts().lack(lacking).map_err(failed)
+    }
+
     pub fn reset(&self) -> Result<KeyReply, TypingError> {
         self.typist().reset().map(Into::into).map_err(failed)
     }
@@ -253,19 +339,9 @@ impl Keyboard {
         self.typist().mapped().map_err(failed)
     }
 
-    /// The messages since the last take, oldest first.
-    pub fn take_logs(&self) -> Vec<String> {
-        self.typist().take_logs()
-    }
-
     /// The learned words, for the app's word page.
     pub fn learned_words(&self) -> Result<Vec<Word>, TypingError> {
         self.typist().learned_words().map(|v| v.into_iter().map(Into::into).collect()).map_err(failed)
-    }
-
-    /// Forgets a learned word as listed; false if it is not learned.
-    pub fn forget(&self, text: String, pinyin: String) -> Result<bool, TypingError> {
-        self.typist().forget(&text, &pinyin).map_err(failed)
     }
 
     /// Closes the engine and lets go of the learning store, waiting up to [timeout_ms] for its writes; false if they
@@ -388,16 +464,37 @@ const SPACE_MARGIN: u64 = 16 << 20;
 
 /// Reads the pack at [path] through as Android's import does (signature, manifest, every file's hash) and writes it to
 /// [out] as the build makes packs (STORED, to be mapped in place) whatever zip it came as; nothing left at [out] if it
-/// is refused. Refused before anything is written: a pack not a text pack, one that does not fit in [free] bytes, or
-/// one older than the [installed] version. Throws Failed saying why.
+/// is refused. Refused before anything is written: a pack not a text pack, one no newer than the app's [own] (its
+/// version), one that does not fit in [free] bytes, or one older than the [installed] version. Throws Failed saying why.
 #[uniffi::export]
-pub fn check_pack(path: String, out: String, free: u64, installed: Option<i32>) -> Result<PackInfo, TypingError> {
+pub fn check_pack(
+    path: String,
+    out: String,
+    free: u64,
+    own: Option<i32>,
+    installed: Option<i32>,
+) -> Result<PackInfo, TypingError> {
+    checked(&youmo_pack::built::checker(), Path::new(&path), Path::new(&out), free, own, installed)
+}
+
+fn checked(
+    checker: &youmo_pack::shelf::Checker,
+    path: &Path,
+    out: &Path,
+    free: u64,
+    own: Option<i32>,
+    installed: Option<i32>,
+) -> Result<PackInfo, TypingError> {
     use youmo_pack::manifest::PackKind;
     use youmo_pack::shelf::Refusal;
-    let checking = youmo_pack::built::checker().begin(Path::new(&path)).map_err(refused)?;
+    let checking = checker.begin(path).map_err(refused)?;
     let m = checking.manifest();
     if m.kind != PackKind::Text {
         return Err(failed("这是语音包，不是文字包".to_string()));
+    }
+    // before the room is asked for: what the app has already needs none
+    if let Some(own) = own.filter(|&v| m.version <= v) {
+        return Err(failed(format!("App 自带的文字包（v{own}）不比它旧，不用导入")));
     }
     let need = m.size().saturating_add(SPACE_MARGIN);
     if need > free {
@@ -406,7 +503,7 @@ pub fn check_pack(path: String, out: String, free: u64, installed: Option<i32>) 
     if installed.is_some_and(|v| m.version < v) {
         return Err(failed(format!("这个包（{}）比已导入的（{}）旧", m.version, installed.unwrap_or_default())));
     }
-    let m = checking.write_to(Path::new(&out)).map_err(refused)?;
+    let m = checking.write_to(out).map_err(refused)?;
     Ok(PackInfo { version: m.version, format: m.format, size: m.size() })
 }
 
@@ -471,6 +568,16 @@ pub fn pack_has_wubi98(path: String) -> bool {
     let has =
         |m| shelf::table_method(m).is_some_and(|t| pack.find(&format!("{}/{}", shelf::TABLE_DIR, t.file)).is_ok());
     has(im::WUBI98) && has(im::WUBI_PINYIN98)
+}
+
+/// `AuxCode`'s values whose table the text pack at [path] does not have: all but 自然码 before v5, or where it does not
+/// open.
+#[uniffi::export]
+pub fn pack_aux_codes_lacking(path: String) -> Vec<String> {
+    use youmo_engine::stroke::aux_code::AuxScheme;
+    let pack = youmo_pack::DataSource::open(Path::new(&path)).ok();
+    let lacking = AuxScheme::lacking(|f| pack.as_ref().is_some_and(|p| p.find(f).is_ok()));
+    lacking.into_iter().map(|s| s.key().to_string()).collect()
 }
 
 /// The gate for the pack at [path] when its head is what stops it; nil when the head is fine (a pack that still does
@@ -544,5 +651,69 @@ mod gate_tests {
         );
         assert_eq!(gate_of(Refusal::Unreadable("gone".into())), PackGate::Damaged);
         assert_eq!(pack_gate("/nonexistent/text.youmopack".into()), Some(PackGate::Damaged));
+    }
+}
+
+#[cfg(test)]
+mod import_tests {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+    use sha2::{Digest, Sha256};
+    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION, requirements};
+    use youmo_pack::manifest::hex;
+    use youmo_pack::shelf::Checker;
+    use youmo_pack::testing::{any_zip, scratch, test_seed};
+
+    const DATA: &[u8] = b"the text pack's words, more than a line of them";
+
+    fn pack(version: i32, deflate: bool) -> Vec<u8> {
+        let manifest = format!(
+            r#"{{"pack":"text","version":{version},"format":{TEXT_FORMAT},"key":"test","files":[{{"path":"engine/pinyin.data","size":{},"sha256":"{}"}}]}}"#,
+            DATA.len(),
+            hex(&Sha256::digest(DATA))
+        );
+        let signature = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+        let files =
+            [("manifest.json", manifest.as_bytes()), ("manifest.sig", &signature), ("engine/pinyin.data", DATA)];
+        any_zip(&files, deflate, deflate)
+    }
+
+    fn take(name: &str, pack: &[u8], free: u64, own: Option<i32>) -> Result<i32, String> {
+        let key = SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes();
+        let checker = Checker::new(vec![key], requirements()).unwrap();
+        let dir = scratch(&format!("ios-import-{name}"));
+        let (picked, out) = (dir.join("in.zip"), dir.join("text.youmopack.part"));
+        std::fs::write(&picked, pack).unwrap();
+        let r = checked(&checker, &picked, &out, free, own, None);
+        assert_eq!(out.exists(), r.is_ok());
+        r.map(|m| m.version).map_err(|e| {
+            let TypingError::Failed { message } = e else { panic!("{e:?}") };
+            message
+        })
+    }
+
+    // @Uat("ST-63")
+    #[test]
+    fn a_pack_no_newer_than_the_apps_own_is_refused_before_the_room_is_asked_for() {
+        let own = TEXT_MIN_VERSION + 1;
+        let told = Err(format!("App 自带的文字包（v{own}）不比它旧，不用导入"));
+        for deflate in [false, true] {
+            assert_eq!(take("own", &pack(own, deflate), 0, Some(own)), told, "{deflate}");
+            assert_eq!(take("own", &pack(own - 1, deflate), 0, Some(own)), told, "{deflate}");
+            assert_eq!(take("own", &pack(own + 1, deflate), 0, Some(own)), Err("空间不够".into()), "{deflate}");
+            assert_eq!(take("own", &pack(own + 1, deflate), u64::MAX, Some(own)), Ok(own + 1), "{deflate}");
+            assert_eq!(take("own", &pack(own, deflate), u64::MAX, None), Ok(own), "{deflate}");
+        }
+    }
+
+    #[test]
+    fn a_pack_cut_off_says_to_download_it_again() {
+        for deflate in [false, true] {
+            let whole = pack(TEXT_MIN_VERSION, deflate);
+            // within the last file, the end record's 22 bytes after it
+            let cut = &whole[..whole.len() - 22 - 30];
+            let told = "包里的文件坏了（engine/pinyin.data），请重新下载";
+            assert_eq!(take("cut", cut, u64::MAX, None), Err(told.into()), "{deflate}");
+        }
     }
 }

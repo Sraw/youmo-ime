@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.ui.main.MainActivity
@@ -43,7 +44,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 import org.robolectric.shadows.ShadowToast
 import java.io.File
 
@@ -339,10 +339,7 @@ class QuickPhraseKeyboardUatTest {
         h.idle()
     }
 
-    private fun menuTitles(): List<String> {
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        return (0 until menu.size()).map { menu.getItem(it).title.toString() }
-    }
+    private fun menuTitles(): List<String> = h.menuTitles()
 
     @Test
     @Uat("QU-18")
@@ -384,6 +381,22 @@ class QuickPhraseKeyboardUatTest {
         } finally {
             cm.lastClipTimestamp = stampWas
             cm.lastEntry = entryWas
+        }
+    }
+
+    @Test
+    @Uat("QU-340")
+    fun aPhraseOfVariablesIsCopiedAsItIsNow() {
+        h.start()
+        val clipboard = h.service.getSystemService(ClipboardManager::class.java)
+        for ((now, copied) in listOf("12:30:07" to "12:30:07", null to "\$hour:\$minute:\$second")) {
+            h.api.candidateSays = { now }
+            h.api.quickPhrases[0] = QuickPhraseBook.Found("sj", "\$hour:\$minute:\$second", mine = true)
+            candidates("12:30:05")
+            longPress("12:30:05")
+            pick(s(R.string.quick_phrase_copy))
+            h.idle()
+            assertEquals(copied, clipboard.primaryClip!!.getItemAt(0).text.toString())
         }
     }
 }

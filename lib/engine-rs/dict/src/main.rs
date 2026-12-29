@@ -4,6 +4,7 @@
 //! Compiles the data files the engine maps, from their text sources (specs/data-and-build.md), on the build host.
 
 mod apart;
+mod aux_codes;
 mod char_readings;
 mod chars;
 mod container;
@@ -23,8 +24,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::process::ExitCode;
 use text::{Fail, Ordered, Result, ensure, fixed, read};
 use youmo_engine::PinyinData;
-use youmo_engine::data::{CharInfo, CharLevels, Misreading, WordLayers};
+use youmo_engine::data::{CharInfo, CharLevels, CodeTable, Misreading, WordIndex, WordLayers};
 use youmo_engine::runtime::factory;
+use youmo_engine::stroke::{Strokes, char_score, rank_words};
 use youmo_engine::user::word_pack;
 use youmo_engine::voice::is_han_script;
 use youmo_host::chinese_converter::{ChineseConverter, OpenCcData};
@@ -39,9 +41,9 @@ struct Command {
 
 const MANY: usize = usize::MAX;
 
-const COMMANDS: [Command; 15] = [
+const COMMANDS: [Command; 17] = [
     Command {
-        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
+        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--char-readings <char-readings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
 the text's words corrected by lexicon/'s lists; the tones of Unihan's readings (likeliest list first), of
 phrase-pinyin-data's words and tones.tsv's; what --apart and --together have to no use fails it, or with --idle,
@@ -64,6 +66,13 @@ for a model they were not made for, is written there",
         run: wubi98,
     },
     Command {
+        synopsis: "auxcode -o <out> --form <tabbed|column|wubi> [--column <name>] [--note <text>] <table>",
+        about: "a 辅助码 table (字=码) from 墨奇码's or 魔然's 字<tab>码 lines, a column of 万象's aux_code.csv, or the full
+codes of a 五笔 table `table` compiles; --note is a comment on its first line: whose it is and its terms",
+        inputs: (1, 1),
+        run: aux_code,
+    },
+    Command {
         synopsis: "opencc -o <out> <STPhrases.txt> <STCharacters.txt> <TWVariants.txt>",
         about: "OpenCC 1.2.0's s2tw dictionaries as ChineseConverter maps them",
         inputs: (3, 3),
@@ -74,6 +83,12 @@ for a model they were not made for, is written there",
         about: "each character's one stroke order: the shapes, then the kinds of the rest",
         inputs: (2, 2),
         run: strokes,
+    },
+    Command {
+        synopsis: "stroke-words -o <out> --pinyin <pinyin.data> <stroke.data>",
+        about: "the pinyin data's words by their characters' first strokes, ranked, as 笔画's 分词 finds them",
+        inputs: (1, 1),
+        run: stroke_words,
     },
     Command {
         synopsis: "emoji -o <out> --test <emoji-test.txt> --lexicon <emoji.tsv> --pinyin <pinyin.data> <annotations/zh.xml>",
@@ -350,6 +365,8 @@ fn pinyin_data(o: &Options) -> Result<()> {
         removed,
         readings: o.text("--readings")?.map_or(Ok(Ordered::new()), |(t, path)| lists::curated(&t, path))?,
         misread: Ordered::new(),
+        chars: o.text("--char-readings")?.map_or(Ok(Ordered::new()), |(t, path)| lists::char_edits(&t, path))?,
+        met: HashSet::new(),
         entries: 0,
         corrections: 0,
         unknown: BTreeMap::new(),
@@ -485,6 +502,22 @@ fn wubi98(o: &Options) -> Result<()> {
     o.write(text)
 }
 
+fn aux_code(o: &Options) -> Result<()> {
+    let (path, form) = (&o.inputs[0], o.path("--form"));
+    let text = read(path)?;
+    let made = match (form, o.values.get("--column")) {
+        ("tabbed", None) => aux_codes::tabbed(&text, path)?,
+        ("column", Some(name)) => aux_codes::column(&text, path, name)?,
+        ("wubi", None) => aux_codes::full_codes(&table::Table::read(&text, path)?, path)?,
+        _ => return Err(format!("not a form, or not with its --column: {form}").into()),
+    };
+    let note = o.values.get("--note").map(|n| format!("# {n}\n")).unwrap_or_default();
+    ensure!(note.lines().count() <= 1, "--note is one line");
+    let table = &made.table;
+    println!("auxcode: {} characters, {} codes, {} left out", table.chars(), table.codes_count(), made.left_out);
+    o.write(note + &table.normalized())
+}
+
 fn opencc(o: &Options) -> Result<()> {
     // by position: another order (STCharacters first) would convert character by character and still compile
     let names: Vec<&str> = o.inputs.iter().map(|p| name_of(p).trim_end_matches(".txt")).collect();
@@ -498,6 +531,14 @@ fn strokes(o: &Options) -> Result<()> {
     let table = table::strokes((&read(orders)?, orders), (&read(kinds)?, kinds))?;
     println!("strokes: {} characters", table.entries.len());
     o.write(table.bytes()?)
+}
+
+fn stroke_words(o: &Options) -> Result<()> {
+    let (held, table) = (o.data("--pinyin")?, bytes(&o.inputs[0])?);
+    let data = PinyinData::open(&held, true)?;
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let strokes = Strokes::new(CodeTable::open(&table, true)?, char_score(&data, &index))?;
+    o.write(rank_words(&strokes, &data, &index))
 }
 
 fn emoji_data(o: &Options) -> Result<()> {
@@ -871,12 +912,16 @@ mod tests {
     // contract: lexicon/'s files, passed as EngineDataPlugin passes them, are read by this build
     #[test]
     fn the_lists_the_app_build_passes_compile() {
-        let d = lists("lexicon");
         let lexicon = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../lexicon");
-        let flags = ["remove", "reject", "apart", "together", "readings", "misreadings", "tones"]
+        // char-readings.tsv's lines are of a dictionary that has what they change
+        let edits = std::fs::read_to_string(format!("{lexicon}/char-readings.tsv")).unwrap();
+        let edited = edits.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').collect::<Vec<_>>());
+        let had: String = edited.filter(|f| f[2] != "add").map(|f| format!("{} {} 0\n", f[0], f[1])).collect();
+        let d = lists("lexicon").with(&[("chars.txt", &had)]);
+        let flags = ["remove", "reject", "apart", "together", "readings", "misreadings", "char-readings", "tones"]
             .map(|list| format!("--{list} {lexicon}/{list}.tsv"));
         d.run(&format!(
-            "pinyin -o @p.data --lm @lm.arpa --idle @idle.tsv {} @dict.txt {lexicon}/latin.words",
+            "pinyin -o @p.data --lm @lm.arpa --idle @idle.tsv {} @dict.txt @chars.txt {lexicon}/latin.words",
             flags.join(" ")
         ))
         .unwrap();

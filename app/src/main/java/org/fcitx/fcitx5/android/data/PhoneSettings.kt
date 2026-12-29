@@ -156,7 +156,7 @@ internal class PhoneSettings(private val prefs: SharedPreferences, private val c
     private class Schema(val version: Int, val prefs: Map<String, String>, val engine: Map<String, String>)
 
     companion object {
-        private const val PROFILE = "profile"
+        const val PROFILE = "profile"
 
         private const val UNSET = "unset"
         private const val FILE = "file"

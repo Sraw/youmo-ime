@@ -53,17 +53,24 @@ function fontReads(path: string): boolean {
   }
 }
 
-function codec(): ThemeCodec {
+function codec(left?: SharedArrayBuffer): ThemeCodec {
   return {
     imageSize: imageReads,
     fontReads: fontReads,
+    letGo: () => left !== undefined && leftNow(left),
     pixels: (bytes: Uint8Array, max: number) =>
       withSource(() => image.createImageSource(bytes.slice().buffer), (s: image.ImageSource) => pixelsOf(s, max))
   };
 }
 
-export function opened(path: string, name: string, themes: string, builtIn: boolean, layouts: ThemeLayouts): ThemeOpened {
-  return openTheme(path, name, themes, builtIn, layouts, codec());
+// the page that asked is left: set on its thread, read on the task's
+export function leftNow(left: SharedArrayBuffer): boolean {
+  return Atomics.load(new Int32Array(left), 0) !== 0;
+}
+
+export function opened(path: string, name: string, themes: string, builtIn: boolean, layouts: ThemeLayouts,
+  left?: SharedArrayBuffer): ThemeOpened {
+  return openTheme(path, name, themes, builtIn, layouts, codec(left));
 }
 
 // whether the system opens every picture and font of the theme in [dir]; a restore's are asked before they are put in place

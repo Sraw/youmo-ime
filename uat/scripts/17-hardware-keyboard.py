@@ -685,6 +685,77 @@ def hk53(d):
 case("HK-54", platforms="harmony", needs="manual:鸿蒙真机接实体键盘：模拟器拔不了键盘，点框也不是真的手指")(lambda d: None)
 
 
+def hm_icon_back(d, what):
+    """the window alone with its icon, which brings the touch keyboard back"""
+    hm_window(d, what)
+    d.hard_icon()
+    for _ in range(8):
+        icon, touch = d.hard_window()
+        if touch:
+            break
+        time.sleep(0.5)
+    check(touch and icon is None, f"{what}，点图标后：小窗{'还在' if icon else '没了'}，屏幕键盘{'在' if touch else '没回来'}")
+
+
+@case("HK-61", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk61(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    d.step("点另一个框")
+    d.open_field("url")
+    time.sleep(1.5)
+    hm_window(d, "换到网址框、还没按键时")
+    d.step("回桌面再回来点框")
+    d.hdc.sh("uitest uiInput keyEvent Home")
+    time.sleep(2)
+    d.hdc.sh("aa start -a EntryAbility -b io.github.sraw.youmo")
+    time.sleep(3)
+    d.open_field("text")
+    time.sleep(1.5)
+    hm_icon_back(d, "回桌面再回来、还没按键时")
+    d.open_field("url")
+    time.sleep(1.5)
+    d.open_field("text")
+    time.sleep(1.5)
+    icon, touch = d.hard_window()
+    check(touch and icon is None, f"再换回来：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d.type("hao")
+    check("好" in d.cands()[:5], f"屏幕键盘打 hao 的候选 {d.cands()[:5]}")
+    return "换框、回桌面再回来后光标旁都有键盘图标，点它屏幕键盘回来"
+
+
+@case("HK-62", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk62(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    hm_window(d, "上屏后")
+    d.hard_settings(window="禁用")
+    time.sleep(1.0)
+    icon, touch = d.hard_window()
+    check(touch and icon is None, f"改成禁用后：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d.kb("type", "ni ")
+    t = d.expect_field("你你")
+    d.hard_settings(window="根据输入设备而定")
+    return f"小窗用着时改成禁用，屏幕键盘回来；「{t}」"
+
+
+@case("HK-63", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk63(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    hm_window(d, "上屏后")
+    d.testbed("quiet")
+    time.sleep(1)
+    d._tap_node("quiet_focus")
+    time.sleep(2)
+    icon, touch = d.hard_window()
+    check(icon is None and not touch, f"应用给焦点后：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d._tap_node("quiet")
+    time.sleep(2)
+    hm_window(d, "手指点框后")
+    return "应用只给焦点时什么都不出来，手指点框小窗才出来"
+
+
 def hm_node(d, id):
     return d._node(id)
 
@@ -812,6 +883,56 @@ case("HK-60", platforms="harmony", needs="manual:鸿蒙实体键盘的小键盘�
 def _hm_middle(node):
     x1, y1, x2, y2 = hm_box(node)
     return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+@case("HK-73", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk73(d):
+    d.settings(**{"engine/CandidateReading": "Zhuyin"})
+    d.kb("type", "nihao")
+    time.sleep(1.0)
+    hm_window(d, "按 n i h a o 后")
+    d.shot("full", "小窗里的注音")
+    texts = str(d.hdc.layout())
+    check("ㄋ" in texts and "ㄏ" in texts, "小窗的候选没有注音")
+    low = hm_box(hm_node(d, "hw-window"))
+    lines = d.hold_node("cand-0")
+    d.shot("full", "长按候选的菜单")
+    high = hm_box(hm_node(d, "hw-window"))
+    check(hm_node(d, "hw-menu") is not None and lines, f"长按候选没有菜单：{lines}")
+    check(high[3] - high[1] > low[3] - low[1], f"小窗没变高：{low} → {high}")
+    d.kb("type", "m")
+    time.sleep(1.0)
+    after = hm_box(hm_node(d, "hw-window"))
+    check(hm_node(d, "hw-menu") is None and after[3] - after[1] == low[3] - low[1], f"接着打字，菜单还在或小窗没变回去：{after}")
+    d.kb("key", "ESC")
+    d.settings(input_methods='["engine-wubi"]')
+    d.kb("type", "gg")
+    time.sleep(1.0)
+    hm_window(d, "五笔按 g g 后")
+    d.shot("full", "小窗里的编码提示")
+    hinted = d.cands()
+    check(any(re.search(r" [a-y]+$", c) for c in hinted), f"五笔的候选后面没有编码：{hinted}")
+    d.kb("key", "ESC")
+    # on its side the menu has less room: the system refuses a window higher than 0.7 of the screen
+    seen = {}
+    for lie in ("自动", "纵向"):
+        d.hard_settings(orientation=lie)
+        d.turn(True)
+        d.kb("type", "gg")
+        time.sleep(1.0)
+        hm_window(d, f"横屏{lie}按 g g 后")
+        low = hm_box(hm_node(d, "hw-window"))
+        lines = d.hold_node("cand-0")
+        time.sleep(0.6)
+        d.shot("full", f"横屏{lie}的菜单")
+        high, menu = hm_box(hm_node(d, "hw-window")), hm_node(d, "hw-menu")
+        check(menu is not None and lines, f"横屏{lie}长按候选没有菜单")
+        check(high[3] - high[1] >= low[3] - low[1] and hm_box(menu)[3] <= high[3] + 2, f"横屏{lie}小窗没变高或菜单出了小窗：{low} → {high}，菜单 {hm_box(menu)}")
+        seen[lie] = (low, high)
+        d.kb("key", "ESC")
+        d.turn(False)
+    d.hard_settings(orientation="自动")
+    return f"有注音，菜单 {lines}，五笔 {hinted[:3]}，横屏 {seen}"
 
 
 @case("HK-70", base="B0-实体", mutates=True)

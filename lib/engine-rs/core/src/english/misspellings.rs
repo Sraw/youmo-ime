@@ -4,9 +4,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-// the Kotlin engine's own list, so the two never drift apart
-const LIST: &str =
-    include_str!("../../../../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/english/misspellings.txt");
+const LIST: &str = include_str!("misspellings.txt");
 
 /// `Misspellings.MAP`: misspellings the model learned as words (recieve, definately) to the word meant.
 pub fn misspellings() -> &'static HashMap<String, String> {

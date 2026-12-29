@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 internal class SwipeFatesLoader(
     private val fragment: Fragment,
+    private val punctuation: () -> Map<String, String>,
     private val imes: suspend () -> Pair<List<InputMethodEntry>, Map<String, String?>>,
 ) {
     private var page: SwipeFates.Page? = null
@@ -60,7 +61,7 @@ internal class SwipeFatesLoader(
             }
             val ctx = fragment.context ?: return@launch
             if (fragment.view == null) return@launch
-            val made = SwipeFates.Page(ctx, on, labels)
+            val made = SwipeFates.Page(ctx, on, labels, punctuation)
             page = made
             waiting.toList().also { waiting.clear() }.forEach { it(made) }
         }

@@ -142,7 +142,9 @@ export async function newcomer({ b, js, check, url }) {
   await js(`document.querySelector('#tab-keys .when button').click()`);
   await wait(200);
   check(await when() === '', 'and is let go by 取消');
+  await js(`(() => { const M = window.YoumoMaker, of = M.iconsOf; window.__icons = 0; M.iconsOf = (...a) => { window.__icons++; return of(...a); }; })()`);
   await tab('text');
+  check(await js('window.__icons') < 10, 'the icons tab reads the theme for its icons once, not a row each: ' + await js('window.__icons'));
   await tapKey('a');
   check((await scope())[0] === '*只改 a', '字和图标: the key tapped is the one changed there too');
 
@@ -214,8 +216,13 @@ export async function newcomer({ b, js, check, url }) {
   check(first.every((c) => c >= 4.5), 'black and white stripes: the letters read on every key, light and dark: ' + first.map((c) => c.toFixed(1)));
   check((await legible())[0], 'and the page says so: ' + (await legible())[1]);
   const slide = async (label, v) => { await inRow(label, `(r) => { const i = r.querySelector('input[type=range]'); i.value = ${v}; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }`); await wait(700); };
+  // the keyboards measured are drawn one a task: together they are half a second of a phone on which nothing answers
+  await js(`(() => { const c = CanvasRenderingContext2D.prototype, read = c.getImageData; let now = 0; window.__measured = [0, 0];
+    c.getImageData = function (x, y, w, h) { if (w > 500 && h > 100) { __measured[0]++; __measured[1] = Math.max(__measured[1], ++now); setTimeout(() => { now = 0; }); } return read.apply(this, arguments); }; })()`);
   await slide('键底遮罩', 10);
   const bad = await legible();
+  const drawn = await js('window.__measured');
+  check(drawn[0] >= 4 && drawn[1] === 1, 'the letters are measured with a rest between two keyboards: ' + drawn);
   check(!bad[0] && /看不清/.test(bad[1]) && await worst() < 3, 'a cover of 10 %: said to be hard to read: ' + bad[1]);
   await js(`[...document.querySelectorAll('#tab-background .legible button')].find((x) => /调清楚/.test(x.textContent)).click()`);
   await wait(900);

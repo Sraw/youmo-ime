@@ -26,6 +26,8 @@ pub struct BoardNow {
     pub time: f64,
     pub composing: bool,
     pub marks: HashMap<String, String>,
+    /// The env's marks' `nineOne`.
+    pub nine_one: Vec<String>,
     pub upper: bool,
     pub spells: bool,
 }
@@ -48,11 +50,25 @@ impl LetterBoard {
         boards::board(&kind, &scheme, multi_tap_ms as i64, layout.as_deref(), &nine_letters).map(LetterBoard)
     }
 
+    /// The marks the table typed reads ([TableBoard]'s keys).
+    #[napi(catch_unwind)]
+    pub fn set_table_keys(&mut self, keys: String) {
+        self.0.set_table_keys(&keys);
+    }
+
     /// Null: not a key of these. [x], [y]: where on the key, 0 to 1.
     #[napi(catch_unwind)]
     pub fn press(&mut self, key: BoardKey, x: f64, y: f64, now: BoardNow) -> Option<BoardSent> {
         let marks: Vec<_> = now.marks.into_iter().collect();
-        boards::press(&mut self.0, key.face(), (x, y), told(&marks, now.time, now.composing, now.upper, now.spells))
+        let told = Now {
+            time: now.time as i64,
+            composing: now.composing,
+            marks: &marks,
+            nine_one: &now.nine_one,
+            upper: now.upper,
+            spells: now.spells,
+        };
+        boards::press(&mut self.0, key.face(), (x, y), told)
     }
 
     /// A long press's or a swipe's character; null: as any keyboard's.
@@ -66,20 +82,16 @@ impl LetterBoard {
         self.0.peek(&send, time as i64)
     }
 
-    /// Each key's character for the taps' neighbours, empty for one that types no letter.
+    /// Each key's character for the taps' neighbours ([LetterBoard::typing_mark]), empty for one that types no letter.
     #[napi(catch_unwind)]
     pub fn typing_chars(&self, keys: Vec<BoardKey>) -> Vec<String> {
-        keys.iter().map(|k| self.0.typing_char(k.face()).map(String::from).unwrap_or_default()).collect()
+        keys.iter().map(|k| self.0.typing_mark(k.face())).collect()
     }
 
     #[napi(catch_unwind)]
     pub fn reset(&mut self) {
         self.0.reset();
     }
-}
-
-fn told(marks: &[(String, String)], time: f64, composing: bool, upper: bool, spells: bool) -> Now<'_> {
-    Now { time: time as i64, composing, marks, upper, spells }
 }
 
 /// The code row's dp in the keyboard over the keyboard [shown] (boardShown's).
@@ -148,10 +160,17 @@ pub fn board_shown(
     pinyin: String,
     shuangpin: String,
     english: String,
+    table: String,
     scheme: String,
     password: bool,
 ) -> String {
-    boards::shown(&im, [&pinyin, &shuangpin, &english], &scheme, password)
+    boards::shown(&im, [&pinyin, &shuangpin, &english, &table], &scheme, password)
+}
+
+/// The keyboard [letters] (boardShown's) gives way to while 快速输入 is open; itself where its keys type the keywords.
+#[napi(catch_unwind)]
+pub fn quick_input_letters(letters: String) -> String {
+    boards::in_quick_input(&letters)
 }
 
 /// The letters of 2–9 as `t9_letters` [text] has them, for the nine keys' faces.

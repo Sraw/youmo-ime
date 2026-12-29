@@ -1,7 +1,6 @@
-//! Kotlin NumberPadsTest: ⌫ top right of every pad, the pads on the nine keys' frame, the bottom rows, 返回 and its lock.
-//! Not ported: theAppsLookTintsTheLockTheAccent (the look package, which stays in Kotlin, xplat.md 1.3).
+//! ⌫ top right of every pad, the pads on the nine keys' frame, the bottom rows, 返回 and its lock.
 mod common;
-use common::{assert_rows, forms, material_light, ok, test_data};
+use common::{assert_rows, forms, material_light, ok, portrait, test_data};
 use youmo_scene::engine::env::Env;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
@@ -103,6 +102,7 @@ fn the_nine_keys_backspace_is_in_the_top_row() {
 }
 
 // a key the nine keys have a match for sits exactly on it, so going 123 and back from the nine keys moves none of them
+// @Uat("KB-90")
 #[test]
 fn every_pad_sits_on_the_nine_keys_frame() {
     assert_rows(
@@ -181,6 +181,7 @@ fn the_bottom_row_starts_as_the_letter_boards_with_符_then_the_way_back() {
     );
 }
 
+// @Uat("KB-91")
 #[test]
 fn the_symbol_panels_bottom_row_is_back_then_123_then_the_lock() {
     assert_rows(
@@ -202,6 +203,7 @@ fn the_symbol_panels_bottom_row_is_back_then_123_then_the_lock() {
     );
 }
 
+// @Uat("KB-92")
 #[test]
 fn every_way_back_says_返回() {
     assert_rows(
@@ -233,6 +235,7 @@ fn no_place_is_blank() {
 
 // contract: the old boards are as users hold them and layout-check/number-0xx.xml the app's of that version; never
 // edited to pass
+// @Uat("ST-170")
 #[test]
 fn an_older_copy_with_the_merged_pads_conditions_is_laid_out_as_the_apps_pad() {
     let mut e = forms::env("number", &forms::block());
@@ -301,6 +304,7 @@ fn locked(e: &Env) -> Env {
 }
 
 // locked, 返回 is in the lock's state and a small lock sits in its top right corner, its words where they were
+// @Uat("PAN-42")
 #[test]
 fn locked_返回_wears_a_lock_in_its_corner() {
     assert_rows(
@@ -333,6 +337,7 @@ fn locked_返回_wears_a_lock_in_its_corner() {
 }
 
 // a user's 返回 with a way marked in a top corner: the lock in the other; in both, the lock over the top left's mark
+// @Uat("PAN-42")
 #[test]
 fn the_lock_takes_the_top_corner_left_free() {
     let text = test_data("number.xml")
@@ -369,6 +374,24 @@ fn the_lock_takes_the_top_corner_left_free() {
             assert!(marks.iter().all(|m| m.center_x() > c), "{ways:?}: kept at the top right: {marks:?}");
         },
     );
+}
+
+// ST-221's strip in the import's preview, a third as high as the keyboard: the marks stood below its face
+#[test]
+fn a_low_rows_marks_are_no_higher_than_its_face() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../uat/fixtures/layouts/uat-qwerty-scroll.layout");
+    let strip = ok(reader::layout(&std::fs::read_to_string(path).unwrap()));
+    for (height, whole) in [(720.0, true), (330.0, false)] {
+        let mut e = Env { height, ..portrait() };
+        e.scroll_items = Some(vec![("nine".into(), vec![ScrollItem::Text { text: "+".into(), as_is: false }])]);
+        let slot = built(&e, &strip, &Vec::new()).slots.remove(0);
+        let face =
+            slot.ops.iter().find_map(|o| if let Op::Fill { shape, .. } = o { Some(shape.bounds()) } else { None });
+        let face = face.expect("a face");
+        let text = slot.ops.iter().find_map(|o| if let Op::Text(t) = o { Some(t) } else { None }).expect("a mark");
+        assert!(text.size <= face.height() + EPS, "{height}: {} on {face:?}", text.size);
+        assert_eq!(text.size == 16.0 * e.density, whole, "{height}: {}", text.size);
+    }
 }
 
 // where no view of the app's draws it (a card, the web): a command item its icon, whole and in proportion inside its

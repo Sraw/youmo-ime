@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,7 +82,7 @@ class ThemePackListingTest : ThemePackFixture() {
         // a later build's, unread here: kept, said so
         val later = listOf(
             xml(meta = """<meta min-app="99.0.0"/>""", styles = "<later/>"),
-            """<theme xmlns="${ThemeReader.NAMESPACE}" name="mine" version="5.0"><sound/></theme>""",
+            """<theme xmlns="https://youmo-ime/theme/4" name="mine" version="5.0"><sound/></theme>""",
         )
         for (text in later) {
             File(packs, "mine/theme.xml").writeText(text)
@@ -214,9 +213,9 @@ class ThemePackListingTest : ThemePackFixture() {
         }
     }
 
-    // a two-version pack follows the system whatever the slot names
+    // whatever the system's dark mode
     @Test
-    fun aPackOfBothVersionsFollowsTheSystemABuiltInPairKeepsItsSlots() {
+    fun aPackOfBothVersionsIsShownInTheVersionChosenAsABuiltInPair() {
         val (light, dark) = placed(sample())
         val darkSlot = ThemeManager.prefs.darkModeTheme.getValue()
         val day = Configuration(appContext.resources.configuration).apply {
@@ -228,13 +227,13 @@ class ThemePackListingTest : ThemePackFixture() {
         try {
             ThemeManager.onSystemPlatteChange(day)
             ThemeManager.setNormalModeTheme(dark)
-            assertEquals("mine#light", ThemeManager.activeTheme.name)
+            assertEquals("mine#dark", ThemeManager.activeTheme.name)
             ThemeManager.onSystemPlatteChange(night)
             assertEquals("mine#dark", ThemeManager.activeTheme.name)
             assertEquals(ThemeManager.packPair(light), light to dark)
             ThemeManager.prefs.darkModeTheme.setValue(light)
             ThemeManager.prefs.followSystemDayNightTheme.setValue(true)
-            assertEquals("mine#dark", ThemeManager.activeTheme.name)
+            assertEquals("mine#light", ThemeManager.activeTheme.name)
             ThemeManager.prefs.followSystemDayNightTheme.setValue(false)
             ThemeManager.setNormalModeTheme(ThemeManager.builtin("material#light"))
             assertEquals("material#light", ThemeManager.activeTheme.name)
@@ -286,5 +285,40 @@ class ThemePackListingTest : ThemePackFixture() {
         File(packs, "other/theme.xml").writeText(xml(name = "else"))
         assertEquals(emptyList<Theme.Pack>(), ThemeFilesManager.listPacks())
         assertTrue(File(packs, "broken/theme.xml").exists())
+    }
+
+    // listed again as nothing changed: no pack read; one changed, that one
+    @Test
+    fun onlyAPackWhoseFilesChangedIsReadAgain() {
+        for (i in 1..20) placed(sample(sampleXml.replace("name=\"mine\"", "name=\"mine$i\"")))
+        ThemePackFiles.forgetListings()
+        fun read(): Int {
+            val before = ThemePackFiles.packsRead
+            ThemeManager.refreshThemes()
+            return ThemePackFiles.packsRead - before
+        }
+        val builtIn = BuiltinPacks.FILES.size
+        assertEquals(20 + builtIn, read())
+        val names = ThemeManager.Packs.map { it.name }
+        assertEquals(40, names.size)
+        assertEquals(0, read())
+        assertEquals(names, ThemeManager.Packs.map { it.name })
+        fun later(name: String) = File(packs, name).let { it.setLastModified(it.lastModified() + 10_000L) }
+        later("mine3/theme.xml")
+        assertEquals(1, read())
+        later("mine4/layouts/qwerty.xml")
+        assertEquals(1, read())
+        // a restored backup's check is not the app's word
+        ThemePackFiles.dropStamps(dir)
+        assertEquals(20, read())
+        assertTrue(File(packs, "mine5/.checked").isFile)
+        // a file a pack needs gone: not listed, though its theme.xml is as it was
+        read()
+        File(packs, "mine6/enter.png").delete()
+        read()
+        assertEquals(38, ThemeManager.Packs.size)
+        File(packs, "mine7").deleteRecursively()
+        read()
+        assertEquals(36, ThemeManager.Packs.size)
     }
 }

@@ -8,14 +8,16 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 
 /** What a 双拼 user is taught to press for each syllable: engine-data/shuangpin.tsv (the engine's, checked by youmo-dict's tests). */
 object ShuangpinKeys {
+    private val lines by lazy {
+        checkNotNull(javaClass.getResourceAsStream("/engine-data/shuangpin.tsv")).bufferedReader().readLines()
+    }
+    private val schemes by lazy { lines.first { it.startsWith("# syllable\t") }.split('\t').drop(1) }
     private val rows: Map<String, List<String>> by lazy {
-        checkNotNull(javaClass.getResourceAsStream("/engine-data/shuangpin.tsv")).bufferedReader().useLines { lines ->
-            lines.filter { !it.startsWith("#") }.map { it.split('\t') }.associate { it[0] to it.drop(1) }
-        }
+        lines.filter { !it.startsWith("#") }.map { it.split('\t') }.associate { it[0] to it.drop(1) }
     }
 
     fun of(scheme: ShuangpinScheme, syllable: String): String =
-        rows.getValue(syllable)[scheme.ordinal].also { check(it != "-") { "$scheme has no keys for $syllable" } }
+        rows.getValue(syllable)[schemes.indexOf(scheme.name)].also { check(it != "-") { "$scheme has no keys for $syllable" } }
 
     /** [spelling] cut into two to four syllables, longer ones first (xian, not xi an); null if it does not cut so. */
     fun cut(spelling: String): List<String>? {

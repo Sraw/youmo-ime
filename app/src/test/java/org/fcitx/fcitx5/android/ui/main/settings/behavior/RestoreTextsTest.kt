@@ -44,14 +44,21 @@ class RestoreTextsTest {
 
     @Test
     fun whatIsSkippedIsToldByNameNeverByContent() = assertEquals(
-        "自定义短语：读不出来或不完整，没有恢复\n2 项设置：要更新的版本才认识 (a_key, b_key)",
+        "自定义短语：读不出来或不完整，没有恢复\n2 项设置：要更新的版本才认识\n3 项设置：这个平台没有这一项 (回车键直接发送…)",
         RestoreTexts.skipped(
             ctx,
             listOf(
                 BackupSkip(BackupKind.CUSTOM_PHRASE, BackupSkipReason.BAD_ITEM, 1, emptyList()),
                 BackupSkip(BackupKind.SETTINGS, BackupSkipReason.UNKNOWN_SETTING, 2, listOf("a_key", "b_key")),
+                BackupSkip(BackupKind.SETTINGS, BackupSkipReason.SETTING_HIDDEN, 3, listOf("enter_sends", "handwriting_open")),
             ),
         ),
+    )
+
+    @Test
+    fun theLayoutsLeftOutComeFirstByName() = assertRows(
+        "none" to { assertEquals("", RestoreTexts.layoutsLeft(ctx, emptyList())) },
+        "two" to { assertEquals("没有恢复的布局：我的、k18\n", RestoreTexts.layoutsLeft(ctx, listOf("我的", "k18"))) },
     )
 
     // a theme setting's theme is told of itself
@@ -65,6 +72,19 @@ class RestoreTextsTest {
                 BackupLacks(BackupKind.SETTINGS, BackupWhy.BAD_VALUE, "key_lists"),
                 BackupLacks(BackupKind.SETTINGS, BackupWhy.BAD_VALUE, "scroll_lists"),
                 BackupLacks(BackupKind.SETTINGS, BackupWhy.THEME_MISSING, "dark_mode_theme"),
+            ),
+        ),
+    )
+
+    // the learning is not in the file; what else is too large is, for a restore to skip
+    @Test
+    fun whatIsTooLargeIsToldAsLeftOutOrSkipped() = assertEquals(
+        "学到的词 (learning.fxlb)：太大，没有备份\n自定义短语 (custom-phrases.txt)：这一项太大，恢复时会跳过",
+        RestoreTexts.lacks(
+            ctx,
+            listOf(
+                BackupLacks(BackupKind.LEARNING, BackupWhy.TOO_BIG, "words/learning.fxlb"),
+                BackupLacks(BackupKind.CUSTOM_PHRASE, BackupWhy.TOO_BIG, "words/custom-phrases.txt"),
             ),
         ),
     )

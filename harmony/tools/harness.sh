@@ -3,7 +3,7 @@
 # case needs and lacks fails it, and the run passes only when every case expected logged both its HARNESS-RAN and its
 # HARNESS-DONE (hypium has no "skipped": a case returning early passes). No case run is a failure, nor may the app or the
 # keyboard crash or freeze meanwhile.
-# harness.sh [unit|<Class>/<case>]: all the harness's cases, or one, which must be among them.
+# harness.sh [unit|<Class>|<Class>/<case>]: all the harness's cases, a class's, or one, which must be among them.
 # HDC_SERIAL: the device (default hdc's only one); HARNESS_NO_BUILD=1 installs the HAPs as last built; the rest as for
 # build-hap.sh (TEXT_PACK, YOUMO_ORT_DIR). Each case's outcome goes to entry/build/harness-results.tsv, which
 # uat.py harmony-unit records against the cases' // @Uat.
@@ -32,29 +32,16 @@ case "${1:-unit}" in
     expected="$1"
     classes="$(echo "$1" | tr / '#')" ;;
   *)
-    echo "usage: harness.sh [unit|<Class>/<case>]" >&2; exit 2 ;;
+    expected="$(echo "$expected" | grep "^$1/")" || { echo "usage: harness.sh [unit|<Class>|<Class>/<case>]" >&2; exit 2; }
+    classes="$1" ;;
 esac
 if [ "${HARNESS_NO_BUILD:-}" != 1 ]; then
   "$here/build-hap.sh"
   (cd "$here/.." && "$deveco/tools/hvigor/bin/hvigorw" --mode module -p module=entry@ohosTest -p isOhosTest=true \
     -p product=default -p buildMode=test assembleHap --no-daemon)
 fi
-out="$here/../entry/build/default/outputs"
-# the text pack, installed with the app
-pack_hsp="$here/../textpack/build/default/outputs/default/textpack-default-signed.hsp"
-[ -f "$pack_hsp" ] || { echo "no text pack beside the HAP: build with TEXT_PACK" >&2; exit 1; }
-put_all() {
-  $hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap"
-  # after them: hdc sends one at a time, in its own order, and a module does not go on an app of another version
-  $hdc install -r "$pack_hsp"
-}
-installed="$(put_all)"
-# a HAP signed otherwise (another build's, uat.py's) is in the way: taken off, its data with it
-if echo "$installed" | grep -q 'sign info inconsistent'; then
-  $hdc uninstall $bundle >/dev/null
-  installed="$(put_all)"
-fi
-echo "$installed" | grep -q 'failed to install' && { echo "$installed" >&2; exit 1; }
+. "$here/install-tests.sh"
+install_tests
 # our own crashes and freezes: the system brings the keyboard back by itself, so a case after one may still pass
 faults() {
   # hdc's status says nothing of the shell's: the last word does
@@ -70,10 +57,11 @@ $hdc shell hilog -G 16M >/dev/null
 $hdc shell hilog -r >/dev/null
 report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTestRunner -s class "$classes" \
   -s youmoStrict 1 -s timeout 300000)"
-echo "$report" | grep -E 'stream=|Tests run' | grep -v 'stream=$' || true
-log="$($hdc shell hilog -x -D 0x5970 | grep -o 'HARNESS-[A-Z]* [A-Za-z0-9/]*' || true)"
-ran="$(echo "$log" | sed -n 's/^HARNESS-RAN //p' | sort)"
-done_="$(echo "$log" | sed -n 's/^HARNESS-DONE //p' | sort)"
+echo "$report" | grep -E 'stream=|Tests run' | grep -v -e 'stream=$' -e HARNESS- || true
+# the cases' marks from the report and from the log: a busy device drops lines of its log without a word
+log="$({ echo "$report"; $hdc shell hilog -x -D 0x5970; } | grep -o 'HARNESS-[A-Z]* [A-Za-z0-9/]*' || true)"
+ran="$(echo "$log" | sed -n 's/^HARNESS-RAN //p' | sort -u)"
+done_="$(echo "$log" | sed -n 's/^HARNESS-DONE //p' | sort -u)"
 count="$(echo "$expected" | wc -l | tr -d ' ')"
 fail=0
 # each case's outcome for uat.py harmony-unit: <Class>/<case>, 通过/失败/阻塞, why

@@ -7,6 +7,7 @@ import { skipLine } from '../ui/pages/backup.js';
 import { steps } from '../ui/pages/home.js';
 import { told } from '../ui/pages/common.js';
 import { keys, leave } from '../ui/pages/keys.js';
+import { auxTables, schemes } from '../ui/pages/methods.js';
 import { about, box } from '../ui/pages/rare.js';
 import { t } from '../ui/text.js';
 
@@ -75,4 +76,16 @@ test('a group of rare characters says how much of it is held', () => {
   assert.equal(box({ ...group, total: 0 }), 'none', 'an empty one is not held whole');
   assert.ok(!about(group).includes('undefined') && about(group).includes(t('rare_group_trad_about')));
   assert.ok(about({ ...group, unread: 5 }).endsWith(t('rare_chars_unread', '5')));
+});
+
+test('an auxiliary table the pack has not is offered only where it is chosen already', () => {
+  const names = (lacking, now) => auxTables(lacking, now).map(([v]) => v);
+  assert.equal(names([], 'Off').length, 9);
+  assert.deepEqual(names(['Moran', 'Moqi', 'Hexing', 'Huma', 'Wubi86', 'Wubi98'], 'Off'), ['Off', 'Ziranma', 'Imported']);
+  assert.ok(names(['Moran'], 'Moran').includes('Moran'));
+});
+
+test('a scheme of the user\'s own is listed while it is typed with', () => {
+  assert.equal(schemes('Xiaohe').length, 4);
+  assert.deepEqual(schemes('own-3f9a1c07').at(-1), ['own-3f9a1c07', t('shuangpin_schemes')]);
 });

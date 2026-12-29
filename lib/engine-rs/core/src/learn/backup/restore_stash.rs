@@ -9,14 +9,21 @@ use super::learn_backup::{self, Backup, ListedWord};
 use crate::learn::LearnState;
 use crate::learn::log::{FILE, replay};
 use crate::learn::records::FORMAT;
-use crate::platform::UserFiles;
-use crate::text::Text;
+use crate::platform::{LogFile, UserFiles, write};
+use crate::store::replace_file;
+use crate::text::{Text, lossy};
 use std::sync::Arc;
 use std::{fmt, io};
 
 pub const DIR: &str = "learn.restore";
 /// Beside [DIR]: unreadable stashes, reported once rather than retried every start.
 pub const UNREADABLE: &str = "learn.restore.unreadable";
+/// Beside [DIR]: what the merges brought of imports, a line each ([noted]), where the host holds only so many. The user's
+/// own are never in it.
+pub const BROUGHT: &str = "learn.restored";
+/// Beside [DIR]: what a merge under way brings ([brings]), after its stash's time: once one is killed the record may have
+/// them, not the note.
+const BRINGING: &str = "learn.restoring";
 
 /// Told to an `on_error` when a stash did not read and was set aside: its learning is not merged, and the user is to be
 /// told (`RestoreStash.Unreadable`).
@@ -66,7 +73,56 @@ pub fn drop_pending(user_dir: &dyn UserFiles) -> io::Result<()> {
             dropped = Err(io::Error::other(format!("cannot delete {}", dir.path())));
         }
     }
+    forget_brought(user_dir);
     dropped
+}
+
+/// For what gives the batches' ids anew.
+pub fn forget_brought(user_dir: &dyn UserFiles) {
+    user_dir.file(BROUGHT).delete();
+    user_dir.file(BRINGING).delete();
+}
+
+/// A batch's line in [BROUGHT].
+pub fn noted(id: i32, day: i32, file: &str) -> String {
+    format!("{id} {day} {}", file.replace('\n', " "))
+}
+
+/// A batch's line where its id is not known: what a merge tells one by.
+pub fn brings(day: i32, count: i32, file: &Text) -> String {
+    noted(count, day, &lossy(file))
+}
+
+/// The merge of the stash left at [time] begins, to bring [lines]. Those of a try of it that was killed.
+pub fn begin(user_dir: &dyn UserFiles, time: i64, lines: impl Iterator<Item = String>) -> io::Result<Vec<String>> {
+    let file = user_dir.file(BRINGING);
+    let was = if file.exists() { String::from_utf8_lossy(&file.read()?).into_owned() } else { String::new() };
+    let head = format!("{time}\n");
+    let killed: Vec<String> = was.strip_prefix(&head).unwrap_or_default().lines().map(str::to_string).collect();
+    let all: Vec<String> = killed.iter().cloned().chain(lines.filter(|l| !killed.contains(l))).collect();
+    write_lines(&*file, head, &all)?;
+    Ok(killed)
+}
+
+/// The merge begun ends, before its stash is deleted: [rows] join [BROUGHT].
+pub fn note(user_dir: &dyn UserFiles, mut rows: Vec<String>) -> io::Result<()> {
+    let file = user_dir.file(BROUGHT);
+    let written = (|| {
+        if rows.is_empty() {
+            return Ok(());
+        }
+        let was = if file.exists() { String::from_utf8_lossy(&file.read()?).into_owned() } else { String::new() };
+        rows.retain(|r| !was.lines().any(|l| l == r));
+        write_lines(&*file, was, &rows)
+    })();
+    // the user goes on from here, and may import what reads the same
+    user_dir.file(BRINGING).delete();
+    written
+}
+
+fn write_lines(file: &dyn LogFile, mut text: String, lines: &[String]) -> io::Result<()> {
+    lines.iter().for_each(|l| text.extend([l.as_str(), "\n"]));
+    replace_file(file, &*file.beside(".new"), |f| write(f, text.as_bytes()))
 }
 
 // Kotlin's toLongOrNull for the names the app gives: a sign, then decimal digits

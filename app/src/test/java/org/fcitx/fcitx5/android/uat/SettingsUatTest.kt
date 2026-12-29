@@ -7,7 +7,12 @@ package org.fcitx.fcitx5.android.uat
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
@@ -25,33 +30,33 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.data.pack.TestShelves
-import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
-import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.host.ConfigTree
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
+import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.NineKeyLettersFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeListAdapter
 import org.fcitx.fcitx5.android.until
 import org.junit.After
-import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -59,6 +64,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import splitties.dimensions.dp
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -250,6 +256,102 @@ class SettingsUatTest {
     }
 
     @Test
+    @Uat("ST-599")
+    fun eachCorrectionIsTickedByItself() {
+        val es = EngineSettings
+        val names = listOf(R.string.im_typos, R.string.im_key_twice, R.string.im_key_missed, R.string.im_keys_swapped)
+        val notes = listOf(R.string.im_typos_summary, R.string.im_key_twice_summary, R.string.im_key_missed_summary, R.string.im_keys_swapped_summary)
+        val keys = listOf(es.TYPOS, es.KEY_TWICE, es.KEY_MISSED, es.KEYS_SWAPPED).map { "${es.FUZZY}/$it" }
+        pages()
+        activity
+        open(SettingsRoute.SharedInput)
+        fun tick(at: Int) {
+            st.pref(R.string.im_corrections).performClick()
+            idle()
+            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            val list = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<ListView>().first()
+            assertEquals(names.zip(notes) { n, x -> "${s(n)}\n${s(x)}" }, (0 until list.adapter.count).map { list.adapter.getItem(it).toString() })
+            list.performItemClick(list.adapter.getView(at, null, list), at, at.toLong())
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            saved()
+        }
+        val on = mutableSetOf(0)
+        fun shown() {
+            assertEquals(on.sorted().joinToString("  ") { s(names[it]) }.ifEmpty { s(R.string.im_fuzzy_none) }, summary(R.string.im_corrections))
+            assertEquals(keys.indices.map { if (it in on) "True" else "False" }, keys.map { options[it] })
+        }
+        shown()
+        for (at in listOf(1, 2, 3, 0, 1, 2, 3)) {
+            tick(at)
+            if (!on.add(at)) on.remove(at)
+            shown()
+        }
+    }
+
+    // 纠错's four: a name and what it is ran into the next one's, a line drawn tight between them
+    @Test
+    @Uat("ST-599")
+    fun eachToTickIsARowTheNameOverItsDescriptionTheBoxBesideBoth() {
+        pages()
+        activity
+        open(SettingsRoute.SharedInput)
+        st.pref(R.string.im_corrections).performClick()
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val list = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<ListView>().first()
+        assertEquals(4, list.childCount)
+        assertNull(list.divider)
+        val dp = activity.dp(1)
+        val rows = (0 until list.childCount).map { list.getChildAt(it) as ViewGroup }
+        rows.forEachIndexed { i, row ->
+            val box = KeyboardHarness.all(row).filterIsInstance<CheckBox>().single()
+            val (name, about) = KeyboardHarness.all(row).filterIsInstance<TextView>().filter { it !is CheckBox }.toList()
+            assertEquals(name.bottom, about.top)
+            assertTrue(name.textSize > about.textSize)
+            assertTrue("${name.text}", name.top >= 12 * dp && row.height - about.bottom >= 12 * dp)
+            assertTrue("${name.text}", box.left >= (about.parent as View).left + about.right + 12 * dp)
+            assertEquals(i == 0, box.isChecked)
+            val said = AccessibilityNodeInfo.obtain().also(row::onInitializeAccessibilityNodeInfo)
+            assertEquals(true to (i == 0), said.isCheckable to said.isChecked)
+        }
+        list.performItemClick(rows[1], 1, 1L)
+        assertTrue(KeyboardHarness.all(rows[1]).filterIsInstance<CheckBox>().single().isChecked)
+        dialog.dismiss()
+    }
+
+    // under 模糊音 while a pair is on, shown and hidden as the pairs are ticked, its value kept
+    @Test
+    @Uat("ST-582")
+    fun fuzzyRankedWithTheExactIsThereWhileAPairIsOn() {
+        val es = EngineSettings
+        pages()
+        activity
+        open(SettingsRoute.SharedInput)
+        fun tick() {
+            st.pref(R.string.im_fuzzy).performClick()
+            idle()
+            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            val list = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<ListView>().first()
+            val at = (0 until list.adapter.count).first { list.adapter.getItem(it).toString() == "in ↔ ing" }
+            list.performItemClick(list.adapter.getView(at, null, list), at, at.toLong())
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            saved()
+        }
+        val title = s(R.string.im_fuzzy_even)
+        assertFalse(title in titles())
+        tick()
+        assertEquals(s(R.string.im_fuzzy), titles().let { it[it.indexOf(title) - 1] })
+        val even = st.pref(R.string.im_fuzzy_even) as TwoStatePreference
+        assertFalse(even.isChecked)
+        even.performClick()
+        saved()
+        assertEquals("True", options[es.FUZZY_EVEN])
+        tick()
+        assertFalse(title in titles())
+        assertEquals("True", options[es.FUZZY_EVEN])
+    }
+
+    @Test
     @Uat("ST-32")
     fun anInputMethodsPageAndTheHardwareKeyboardsSavedLeaveTheSharedOptions() {
         val es = EngineSettings
@@ -345,8 +447,6 @@ class SettingsUatTest {
         assertEquals(groups, st.titles().filter { it in groups })
         assertTrue(st.titles().toString(), st.titles().none { "punctuation" in it.lowercase() || "标点" in it })
         assertEquals(drawingSummary(R.string.swipe_off), summary(R.string.key_drawing))
-        // every keyboard reads a slip, 注音九键 too: no 不适用 line
-        assertEquals(s(R.string.im_typos_summary), summary(R.string.im_typos))
         // no 不适用 line names English: the Chinese section's title says it for its rows
         val chinese = st.preferences().map { it.summary.toString() }
         assertTrue(chinese.flatMap { it.lines() }.none { c.ENGLISH.let { e -> InputMethodNames.of(activity, e, e) } in it && "Not for" in it })
@@ -356,7 +456,7 @@ class SettingsUatTest {
         assertTrue(fuzzy.toString(), fuzzy.any { notFor(c.T9, c.SHUANGPIN_NINE) in it })
         ShadowDialog.getLatestDialog().dismiss()
         idle()
-        val shared = listOf(R.string.im_page_size, R.string.im_prediction, R.string.im_model_level, R.string.im_typos, R.string.im_fuzzy).map(::s)
+        val shared = listOf(R.string.im_page_size, R.string.im_prediction, R.string.im_model_level, R.string.im_corrections, R.string.im_fuzzy).map(::s)
         im(c.PINYIN)
         assertEquals(s(R.string.shared_input_link), st.titles().first())
         assertTrue(s(R.string.im_latin_words) !in st.titles())
@@ -402,7 +502,6 @@ class SettingsUatTest {
             summary(R.string.im_chaizi).let { assertTrue(it, it.endsWith(notFor(c.ZHUYIN_NINE, c.ZHUYIN))) }
             // 中英混输: every 全拼 and 双拼 keyboard but zhuyin
             summary(R.string.im_latin_words).let { assertTrue(it, it.endsWith(notFor(c.ZHUYIN_NINE, c.ZHUYIN))) }
-            for (k in listOf(c.PINYIN_KEYS, c.SHUANGPIN_KEYS14)) assertFalse(summary(R.string.im_typos), InputMethodNames.of(activity, k, k) in summary(R.string.im_typos))
             im(c.PINYIN)
             val keys14 = PinyinKeyboard.Keys14
             listed(R.string.pinyin_keyboard).let { if (it.callChangeListener(keys14.name)) it.value = keys14.name }
@@ -435,7 +534,8 @@ class SettingsUatTest {
             activity
             im(c.SHUANGPIN)
             val titles = st.titles()
-            assertEquals(titles.indexOf(s(R.string.im_shuangpin_scheme)) + 1, titles.indexOf(s(R.string.shuangpin_keyboard)))
+            val scheme = titles.indexOf(s(R.string.im_shuangpin_scheme))
+            assertEquals(listOf(R.string.im_shuangpin_scheme, R.string.shuangpin_schemes, R.string.shuangpin_keyboard).map(::s), titles.subList(scheme, scheme + 3))
             val keyboard = listed(R.string.shuangpin_keyboard)
             assertEquals(s(R.string.pinyin_keyboard_full), keyboard.entry.toString())
             assertEquals(

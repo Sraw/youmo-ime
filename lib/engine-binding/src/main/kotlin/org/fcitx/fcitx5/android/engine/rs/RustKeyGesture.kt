@@ -46,6 +46,14 @@ object TouchLibrary {
     }
 }
 
+/** [ask]'s answer, [none] where its code panicked: for what no caller expects to throw. */
+internal inline fun <T> unlessPanicked(none: T, ask: () -> T): T = try {
+    ask()
+} catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+    CoreLog.e("the engine library's code panicked: $e")
+    none
+}
+
 /** A touch door's calls: one it refused, from inside a callback that lent nothing, runs as the call it came inside ends. */
 internal class TouchCalls {
     var depth = 0

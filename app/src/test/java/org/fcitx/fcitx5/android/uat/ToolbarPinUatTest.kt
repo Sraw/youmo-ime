@@ -19,6 +19,8 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.menuPopup
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
@@ -43,7 +45,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowPopupMenu
 
 /** Where a toolbar button goes from its long press, the bar without its menu key, 🌐 on the bar, the 工具栏 command. */
 @RunWith(RobolectricTestRunner::class)
@@ -82,16 +83,11 @@ class ToolbarPinUatTest {
 
     private val everywhere = ToolbarConfig.Situation(voice = true, tradSimp = false, oneHanded = true, keyboards = true)
 
-    private fun menuTitles(): List<String> {
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        return (0 until menu.size()).map { menu.getItem(it).title.toString() }
-    }
-
     // held as the view's long click is: CustomGestureView's own timing is the harness's concern elsewhere
     private fun hold(description: Int): List<String> {
         assertTrue(h.described(s(description)).performLongClick())
         h.idle()
-        return menuTitles()
+        return h.menuTitles()
     }
 
     @Test
@@ -137,8 +133,8 @@ class ToolbarPinUatTest {
         h.waitFor("⋯'s panel") { h.relayout(); panel().isNotEmpty() }
         assertEquals("all but ⋯'s slot is taken: none left to open", listOf(R.string.undo, R.string.redo).map(::s), panel().take(2))
         assertEquals(listOf("放到左边（满了）", "放到右边（满了）", "展开后显示（要空出两格）"), holdCell(R.string.undo).take(3))
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        assertEquals(listOf(false, false, false, true, true, true), (0 until menu.size()).map { menu.getItem(it).isEnabled })
+        val rows = h.menuPopup()!!.listView!!.adapter
+        assertEquals(listOf(false, false, false, true, true, true), (0 until rows.count).map(rows::isEnabled))
     }
 
     // 语音 has left the bar for the while, and wants its slot back in the next field
@@ -166,7 +162,7 @@ class ToolbarPinUatTest {
     private fun holdCell(label: Int): List<String> {
         assertTrue("${s(label)} takes a long press", cell(label).performLongClick())
         h.idle()
-        return menuTitles()
+        return h.menuTitles()
     }
 
     private fun panel() = ToolbarSpacingUatTest.panelEntries(h)
@@ -191,7 +187,7 @@ class ToolbarPinUatTest {
         val sides = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_show)
         val inPanel = (sides + R.string.toolbar_hide + R.string.toolbar_settings).map(::s)
         assertEquals("the toolbar's, with no slot", (sides + R.string.toolbar_remove + R.string.toolbar_hide + R.string.toolbar_settings).map(::s), holdCell(R.string.toolbar_globe))
-        for (own in listOf(R.string.input_method_options, R.string.virtual_keyboard, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent, R.string.theme)) {
+        for (own in listOf(R.string.input_method_options, R.string.toolbar_key_settings, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent, R.string.theme)) {
             assertEquals(s(own), inPanel, holdCell(own))
         }
 
@@ -242,8 +238,8 @@ class ToolbarPinUatTest {
     @Uat("TB-392")
     fun afterTheUpdateThePanelIsAsItWas() {
         val own = listOf(
-            R.string.theme, R.string.input_method_options, R.string.virtual_keyboard, R.string.status_keyboard, R.string.one_handed,
-            R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent,
+            R.string.theme, R.string.input_method_options, R.string.toolbar_key_settings, R.string.shortcut_choose_keyboard, R.string.one_handed,
+            R.string.floating_keyboard, R.string.voice_board, R.string.learning_habits_off, R.string.learning_clear_recent,
         ).map(::s)
         val lists = mapOf(
             "" to listOf(s(R.string.toolbar_globe)) + own,
@@ -451,7 +447,7 @@ class ToolbarPinUatTest {
         val clear = h.described(s(R.string.learning_clear_recent))
         h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("ni"), intArrayOf(0), 2), FormattedText.Empty, FormattedText.Empty)
         h.tap(clear)
-        ShadowPopupMenu.getLatestPopupMenu().menu.run { performIdentifierAction(getItem(0).itemId, 0) }
+        h.menuPick(s(R.string.learning_span_ten_minutes))
         h.api.calls.clear()
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         h.after(500)

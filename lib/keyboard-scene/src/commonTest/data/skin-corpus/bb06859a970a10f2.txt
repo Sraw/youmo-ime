@@ -1,0 +1,14 @@
+platform	plain	12582912
+file	file
+in	info.ini	5436c5ff3ef050d6
+in	p.png	06d38ecf68d62c29
+in	font.ttf	dd0ef6790c22b410
+in	1080/res/bg.png	e20090e17abcf06f
+in	1080/res/key.png	c95b4e3de9c00c32
+in	1080/res/press.png	fe22cf353302e192
+in	1080/res/fn.png	54e47a175a51f857
+in	1080/res/del.png	a44a5b9490162a9f
+in	1080/image.ini	c0cf969500660fd0
+in	1080/style.ini	98088b3f1215c050
+===
+error	NO_KEYBOARD	

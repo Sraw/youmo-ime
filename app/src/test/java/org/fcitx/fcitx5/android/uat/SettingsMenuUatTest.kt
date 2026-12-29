@@ -269,26 +269,33 @@ class SettingsMenuUatTest {
         }
     }
 
-    private fun strokeFilterFindsSix(query: String, alias: String) {
+    // 笔画筛选, its name before the tones; the guard's summary has the English of it
+    private fun strokeFilterFindsAll(query: String, choiceFirst: Boolean = false) {
         val found = results(query)
+        val choice = st.s(R.string.stroke_filter)
+        val mode = st.s(R.string.stroke_mode)
         assertEquals(
             found.toString(),
-            // the guard's summary says what a stroke does there
-            listOf(
-                st.s(R.string.stroke_filter), st.s(R.string.stroke_mode), st.s(R.string.stroke_lift), st.s(R.string.stroke_singles),
-                st.s(R.string.search_stroke_commands), st.s(R.string.swipe_guard_typing),
-            ),
+            (if (choiceFirst) listOf(choice, mode) else listOf(mode, choice)) +
+                listOf(R.string.stroke_singles, R.string.search_stroke_commands, R.string.stroke_lift).map(st::s) +
+                listOfNotNull(st.s(R.string.swipe_guard_typing).takeIf { choiceFirst }),
             found.map { it.first },
         )
-        assertTrue(found[0].second, found[0].second.lines().first().endsWith(" · " + st.s(R.string.search_is_choice)))
-        assertTrue(found[3].second, found[3].second.lines().first().endsWith(" · " + st.s(R.string.search_also_called, alias)))
-        assertTrue(found[4].second, found[4].second.lines().first().endsWith(" · " + st.s(R.string.search_is_command) + " · " + st.s(R.string.search_also_called, alias)))
+        fun line(title: String) = found.single { it.first == title }.second.lines().first()
+        assertTrue(found.toString(), line(choice).endsWith(" · " + st.s(R.string.search_is_choice) + " · " + st.s(R.string.search_also_called, query)))
+        assertTrue(found.toString(), line(st.s(R.string.stroke_singles)).endsWith(" · " + st.s(R.string.search_also_called, query)))
+        assertTrue(
+            found.toString(),
+            line(st.s(R.string.search_stroke_commands))
+                .endsWith(" · " + st.s(R.string.search_is_command) + " · " + st.s(R.string.search_also_called, query)),
+        )
     }
 
     @Test
     @Uat("ST-156")
     fun searchingAChoiceOpensItsSetting() {
-        strokeFilterFindsSix("笔画筛选", "笔画筛选")
+        strokeFilterFindsAll("笔画筛选")
+        assertEquals(st.s(R.string.stroke_filter), results(st.s(R.string.stroke_filter)).first().first)
         val (key, via) = searchAndOpen(st.s(R.string.stroke_filter)) { st.s(R.string.search_is_choice) in it }
         assertTrue(route, "SharedInput" in route)
         assertEquals("pref:" + AppPrefs.KEY_DRAWING to null, key to via)
@@ -344,12 +351,12 @@ class SettingsMenuUatTest {
     @Test
     @Uat("ST-159")
     @Config(qualifiers = "zh-rTW-w393dp-h851dp-port-440dpi")
-    fun strokeFilterFindsTheSameSixInTraditionalChinese() = strokeFilterFindsSix("筆畫篩選", "筆畫篩選")
+    fun strokeFilterFindsTheSameInTraditionalChinese() = strokeFilterFindsAll("筆畫篩選")
 
     @Test
     @Uat("ST-159")
     @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
-    fun strokeFilterFindsTheSameSixInEnglish() = strokeFilterFindsSix("stroke filter", "stroke filter")
+    fun strokeFilterFindsTheSameInEnglish() = strokeFilterFindsAll("stroke filter", choiceFirst = true)
 
     private fun flashedFor(query: String, title: String = query, under: (String) -> Boolean): View? {
         SearchHighlight.Hooks.flashed = null

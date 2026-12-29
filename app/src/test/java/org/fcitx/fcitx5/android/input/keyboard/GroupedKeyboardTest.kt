@@ -8,7 +8,6 @@ import android.graphics.Rect
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
@@ -16,8 +15,6 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.g14Code
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
@@ -45,60 +42,39 @@ class GroupedKeyboardTest {
         AppPrefs.getInstance().keyboard.showLangSwitchKey.let { it.setValue(it.defaultValue) }
     }
 
-    // the key list's U is 拆字's code of the keyboard's own session under full pinyin and 双拼, a letter otherwise
+    // the key list's U is 拆字's code of the keyboard's own session under full pinyin and 双拼
     @Test
     @Uat("PY-176", "SP-87")
     fun theKeyListsUIsChaiziOfTheKeyboardsSession() {
-        val popup = KeyActionListener.Source.Popup
-        val u = Keyboard.chaiziU(InputMethodCatalog.PINYIN_KEYS)
-        assertEquals(KeyAction.SymAction(KeySym(UNICODE + u), KeyStates.Virtual), GroupedKeyboard.resolve(KeyAction.HostKeyAction("U"), popup, u))
-        assertEquals(KeyAction.CommitAction("U"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("U"), popup, null))
-        assertEquals(KeyAction.CommitAction("u"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("u"), popup, u))
-        assertEquals(KeyAction.HostKeyAction("U"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("U"), KeyActionListener.Source.Keyboard, u))
-        fun entry(im: String) = InputMethodEntry(im, im, "", im, "zh_CN")
-        val boards = listOf(
-            Triple(GroupedKeyboard(context, TestThemes.PixelDark), InputMethodCatalog.PINYIN, InputMethodCatalog.PINYIN_KEYS),
-            Triple(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false), InputMethodCatalog.PINYIN, InputMethodCatalog.PINYIN_KEYS18),
-            Triple(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18), InputMethodCatalog.SHUANGPIN, InputMethodCatalog.SHUANGPIN_KEYS18),
-            Triple(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key), InputMethodCatalog.SHUANGPIN, InputMethodCatalog.SHUANGPIN_KEYS14),
-        )
-        for ((k, im, session) in boards) {
-            k.onInputMethodUpdate(entry(im))
-            assertEquals(session, Keyboard.chaiziU(session), k.chaiziU)
-            k.onInputMethodUpdate(entry(InputMethodCatalog.ENGLISH))
-            assertEquals(session, null, k.chaiziU)
+        for ((kind, session) in listOf(
+            ImKeyboards.Layout.PINYIN14 to InputMethodCatalog.PINYIN_KEYS,
+            ImKeyboards.Layout.PINYIN18 to InputMethodCatalog.PINYIN_KEYS18,
+            ImKeyboards.Layout.SHUANGPIN18 to InputMethodCatalog.SHUANGPIN_KEYS18,
+            ImKeyboards.Layout.SHUANGPIN14 to InputMethodCatalog.SHUANGPIN_KEYS14,
+        )) {
+            val board = GroupedKeyboard(context, TestThemes.PixelDark, kind).board
+            assertEquals(session, KeyAction.SymAction(KeySym(UNICODE + Keyboard.chaiziU(session)), KeyStates.Virtual), board.picked('U')?.action())
+            assertEquals(session, KeyAction.CommitAction("u"), board.picked('u')?.action())
         }
-    }
-
-    @Test
-    fun aLetterOrDigitOfTheLongPressIsCommittedAsItIs() {
-        val popup = KeyActionListener.Source.Popup
-        assertEquals(KeyAction.CommitAction("q"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("q"), popup))
-        assertEquals(KeyAction.CommitAction("W"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("W"), popup))
-        assertEquals(KeyAction.CommitAction("1"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("1"), popup))
-        assertEquals(KeyAction.HostKeyAction("%"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("%"), popup))
-        val keys = KeyActionListener.Source.Keyboard
-        assertEquals(KeyAction.HostKeyAction("'"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("'"), keys))
-        assertEquals(GroupedKeyboard.code(g14Code('b')), GroupedKeyboard.resolve(GroupedKeyboard.code(g14Code('b')), keys))
     }
 
     @Test
     @Uat("PY-91", "SP-20")
     fun theBottomRowHasNoChineseEnglishKeyAndTheLanguageSwitchFollowsItsSetting() {
         assertRows(
-            listOf("PY-91: fourteen keys" to NineKeyLetters.G14, "SP-20: eighteen keys" to NineKeyLetters.G18),
+            listOf("PY-91: fourteen keys" to ImKeyboards.Layout.PINYIN14, "SP-20: eighteen keys" to ImKeyboards.Layout.SHUANGPIN18),
             { it.first },
-        ) { (_, letters) ->
+        ) { (_, kind) ->
             val showLang = AppPrefs.getInstance().keyboard.showLangSwitchKey
             showLang.setValue(showLang.defaultValue)
-            val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, letters).laidOut()
+            val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, kind).laidOut()
             assertTrue(keyboard.shownKeyWithId(R.id.button_lang) != null)
             listOf(R.id.button_space, R.id.button_return, R.id.button_comma, R.id.button_period, R.id.button_backspace).forEach {
                 assertTrue(keyboard.resources.getResourceEntryName(it), keyboard.shownKeyWithId(it) != null)
             }
             showLang.setValue(false)
             assertEquals(null, keyboard.shownKeyWithId(R.id.button_lang))
-            assertEquals(null, GroupedKeyboard(context, TestThemes.PixelDark, letters).laidOut().shownKeyWithId(R.id.button_lang))
+            assertEquals(null, GroupedKeyboard(context, TestThemes.PixelDark, kind).laidOut().shownKeyWithId(R.id.button_lang))
         }
     }
 
@@ -129,7 +105,7 @@ class GroupedKeyboardTest {
         assertEquals(14, described.size)
         assertEquals(context.getString(R.string.a11y_key_separator), keyboard.shownKey("分词").description)
         // L shown without its `;` is still a group key: once it was matched against "L;" and left out
-        val g18 = GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false).laidOut()
+        val g18 = GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.PINYIN18).laidOut()
         val keys18 = g18.shownKeys().filter { it.id?.matches(PLACE) == true }
         val l = keys18.single { it.label == "L" }
         assertEquals(context.getString(R.string.a11y_key_grouped, "L", l.alt), l.description)

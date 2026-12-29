@@ -9,9 +9,12 @@ use youmo_scene::built_in;
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
+use youmo_typist::typist::{Level, to_sink};
 
 const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: true, pet: true, effects: true };
+    t::said::Shows {
+        keyboard: "iPhone 键盘", picture: false, sounds: true, pet: true, effects: true, no_boards: &[]
+    };
 
 /// An image's pixels, RGBA, not premultiplied, row by row.
 #[derive(uniffi::Record)]
@@ -31,6 +34,9 @@ pub trait ThemeCodec: Send + Sync {
 
     /// nil: no image, or one past [most] pixels (by its header, before decoding).
     fn image(&self, bytes: Vec<u8>, most: u64) -> Option<ThemePixels>;
+
+    /// Whether the user has left the import: a skin's conversion ends, and leaves nothing.
+    fn let_go(&self) -> bool;
 }
 
 struct Codec(Arc<dyn ThemeCodec>);
@@ -43,6 +49,10 @@ impl t::Codec for Codec {
 
     fn font_reads(&self, file: &Path) -> bool {
         self.0.font_reads(file.to_string_lossy().into_owned())
+    }
+
+    fn let_go(&self) -> bool {
+        self.0.let_go()
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
@@ -67,6 +77,10 @@ pub struct ThemeOpened {
     pub said: String,
     /// its boards may become the user's layouts, as [said] tells
     pub layouts: bool,
+    /// How many of them; fewer written ([Themes::place]) is to be told.
+    pub boards: u32,
+    /// Another input method's skin: its boards are taken only where the user ticks 一起导入.
+    pub skin: bool,
 }
 
 #[derive(uniffi::Record)]
@@ -80,6 +94,8 @@ pub struct UserTheme {
     pub drawn: bool,
     /// this copy of it, as [Themes::ended] names one: another once imported anew
     pub key: String,
+    /// 信息: author, version, licence, format, a line each; empty where it does not read
+    pub info: String,
 }
 
 /// What the keyboard draws of a theme, by their names in it.
@@ -125,13 +141,20 @@ pub struct ThemeDrawn {
     pub height: u32,
 }
 
-/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; nil: not set.
+/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme, and the three's
+/// `_kept`; nil: not set.
 #[derive(uniffi::Record)]
 pub struct ThemeSlots {
     pub follow: Option<bool>,
     pub light: Option<String>,
     pub dark: Option<String>,
     pub normal: Option<String>,
+    #[uniffi(default = false)]
+    pub light_kept: bool,
+    #[uniffi(default = false)]
+    pub dark_kept: bool,
+    #[uniffi(default = false)]
+    pub normal_kept: bool,
 }
 
 /// A theme picked, as each of the two settings names it.
@@ -179,15 +202,20 @@ impl Themes {
 
     /// The theme or skin at [path], named [name] by who gave it.
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
-        let l = crate::layouts_door::theme_layouts(&self.home);
-        // a skin's boards are the user's to take or leave, and there is nothing here to say so with: left, and said to be
-        let how = t::Import { layouts: t::names::is_theme(&name).then_some(&l), built_in: false };
-        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
-            .map_err(|r| failed(t::said::refused(&r, &name)))?;
+        let l = crate::layouts_door::theme_layouts(&self.home).map_err(io)?;
+        let how = t::Import { layouts: Some(&l), built_in: false };
+        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec)).map_err(|r| {
+            if let Some((why, detail)) = r.logged() {
+                to_sink(Level::Warn, &format!("a skin refused: {why}"), detail);
+            }
+            failed(t::said::refused(&r, &name))
+        })?;
         Ok(ThemeOpened {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
             layouts: !o.made.is_empty(),
+            boards: o.made.len() as u32,
+            skin: o.notes.is_some(),
             id: o.id,
             name: o.name,
             dir: o.dir.to_string_lossy().into_owned(),
@@ -197,7 +225,7 @@ impl Themes {
     /// What [open] left in [dir] made one of the user's, in the place of one of its name; with [layouts], its boards
     /// made the user's layouts too (the ids written; those past the list's room left out).
     pub fn place(&self, dir: String, layouts: bool) -> Result<Vec<String>, TypingError> {
-        let l = layouts.then(|| crate::layouts_door::theme_layouts(&self.home));
+        let l = layouts.then(|| crate::layouts_door::theme_layouts(&self.home)).transpose().map_err(io)?;
         let (_, made) = t::place(&self.themes, Path::new(&dir), None, l.as_ref()).map_err(io)?;
         match l {
             Some(l) => crate::layouts_door::keep_theme_layouts(&self.home, l, made).map_err(io),
@@ -223,6 +251,7 @@ impl Themes {
             dark: l.dark,
             readable: l.readable,
             drawn: l.drawn,
+            info: l.info,
         };
         Ok(t::list(&self.themes).map_err(io)?.into_iter().map(one).collect())
     }
@@ -260,8 +289,15 @@ impl Themes {
                         .then(|| t::drawn(&self.themes.join(id)))
                         .flatten()
                 };
-                let slots =
-                    t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+                let slots = t::Slots {
+                    follow: slots.follow,
+                    light: slots.light,
+                    dark: slots.dark,
+                    normal: slots.normal,
+                    light_kept: slots.light_kept,
+                    dark_kept: slots.dark_kept,
+                    normal_kept: slots.normal_kept,
+                };
                 // the built-in packs are in the keyboard's bundle, and not guarded
                 let s = t::shown(&slots, system_dark, |id, user| {
                     if user { drawn(id).map(|d| (d.light, d.dark)) } else { t::built_in(id) }
@@ -461,6 +497,12 @@ pub fn theme_picked(id: String, user: bool, light: bool, dark: bool) -> ThemePic
     ThemePick { light, dark }
 }
 
+/// What `<the setting>_kept` is written with a setting's choice.
+#[uniffi::export]
+pub fn theme_kept(slot: String) -> bool {
+    t::kept(&slot)
+}
+
 /// The id of the user's theme a setting names; nil for a built-in or none.
 #[uniffi::export]
 pub fn theme_user_id(slot: String) -> Option<String> {
@@ -508,6 +550,9 @@ mod layout_tests {
         fn image_opens(&self, _: String) -> bool {
             false
         }
+        fn let_go(&self) -> bool {
+            false
+        }
         fn font_reads(&self, _: String) -> bool {
             false
         }
@@ -543,8 +588,13 @@ mod layout_tests {
         fs::write(&file, yaml).unwrap();
         let themes = Themes::new(home.path().to_string_lossy().into_owned());
         let o = themes.open(file.to_string_lossy().into_owned(), "my.trime.yaml".into(), Arc::new(Plain)).unwrap();
-        assert!(!o.layouts && !o.said.contains("一起导入"), "{}", o.said);
-        assert!(o.said.contains("以下没有转过来") && o.said.contains("按键的位置和大小"), "{}", o.said);
+        assert!(o.skin && o.layouts && o.said.contains("勾上「一起导入」"), "{}", o.said);
+        assert_eq!(themes.place(o.dir, false).unwrap(), Vec::<String>::new(), "left where not ticked");
+        assert!(!home.path().join("layouts").exists());
+        let o = themes.open(file.to_string_lossy().into_owned(), "my.trime.yaml".into(), Arc::new(Plain)).unwrap();
+        let ids = themes.place(o.dir, true).unwrap();
+        assert_eq!(ids.len(), 1);
+        assert!(home.path().join(format!("layouts/{}.xml", ids[0])).is_file());
     }
 
     #[test]
@@ -576,6 +626,9 @@ mod layout_tests {
     impl ThemeCodec for Short {
         fn image_opens(&self, _: String) -> bool {
             true
+        }
+        fn let_go(&self) -> bool {
+            false
         }
         fn font_reads(&self, _: String) -> bool {
             false

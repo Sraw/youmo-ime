@@ -159,7 +159,7 @@
     <ol>
       <li>「文件 › 新建」：从内置键盘（26 键、14 键、18 键、九键、数字键盘、符号面板）或示例（17 键、AZERTY、大按键数字键盘）开始，或者打开一个 .layout 文件；打开 .theme 主题时，预览换成这个主题，还可以从它带的键盘开始。</li>
       <li>上面是预览，点一个键就选中它<span class="mouse-only">，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选</span><span class="touch-only">，按住 0.3 秒再拖换位置，按住选中键的右边缘再拖改宽</span>；先点预览下面的「加选」，再点键可以选几个。预览下面换输入法和主题，「更多预览选项」里换输入框、设备和横竖屏。</li>
-      <li>下面的标签页逐项改：「键」加键、改字和图标、按下和长按做什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、从哪块键盘改来、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。</li>
+      <li>下面的标签页逐项改：「键」加键、改字和图标、点按打什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、从哪块键盘改来、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。长按和滑动不在这里设，在 App 的 按键 → 按键字符和快捷键 里设。</li>
       <li>「问题」里有错误时不能保存（App 会拒收），提醒可以不管。点一条就到那个键或那一项。</li>
       <li>右上角「保存」。装进手机的步骤保存后会列出来，也在「文件 › 怎么装进手机…」里。</li>
     </ol>
@@ -180,6 +180,7 @@
         <li>打开「幽默输入法」App，进 <b>外观 → 布局</b>。</li>
         <li>点右下角的 <b>＋ → 导入布局文件</b>，选刚保存的文件，一般在「下载」里。</li>
         <li>确认导入后，它会问 <b>现在就用在</b> 哪个输入法上，勾上就换好了。数字键盘和符号面板是点 <b>数字键盘用这个</b> 或 <b>符号面板用这个</b>。</li>
+        <li>0.8.1 起也可以直接点下载好的 .layout 文件，选用幽默输入法打开，直接到确认那一步。</li>
       </ol>
     </details>
     <details name="saved-where" id="saved-harmony">
@@ -198,7 +199,7 @@
         <li>打开「幽默输入法」App，进 <b>布局 → 导入布局文件</b>，选它。</li>
         <li>导入后它会问用在哪里，选好就换上了；以后点这块布局再改。</li>
       </ol>
-      <p class="muted">iPhone 版还没上架 App Store。</p>
+      <p class="muted">iPhone 版已在中国大陆以外的 App Store 上架，中国大陆还没上架。</p>
     </details>
     <details name="saved-where" id="saved-computer">
       <summary>我在电脑上</summary>
@@ -252,6 +253,15 @@
 </script>
 <script id="youmo-maker">
 {{maker}}
+</script>
+<script id="youmo-browser">
+{{browser}}
+</script>
+<script id="youmo-drawn">
+{{drawn}}
+</script>
+<script id="youmo-form-dom">
+{{form-dom}}
 </script>
 <script id="youmo-layout-maker">
 {{layout-maker}}

@@ -1,8 +1,7 @@
-//! Kotlin `Colors.kt`: a colour, and a colour as a theme writes it before its variables are known.
+//! A colour, and a colour as a theme writes it before its variables are known.
 use crate::kt::{len16, round_int, trim};
 use std::fmt;
 
-/// Kotlin `Argb`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct Argb(pub i32);
 
@@ -37,7 +36,6 @@ impl fmt::Display for Argb {
     }
 }
 
-/// Kotlin `ColorExpr`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ColorExpr {
     Literal(Argb),

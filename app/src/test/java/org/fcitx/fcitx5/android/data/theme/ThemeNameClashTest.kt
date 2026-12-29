@@ -168,7 +168,7 @@ class ThemeNameClashTest {
         File(dir, "mine.json").copyTo(File(dir, "bar.json"))
         File(dir, "baz.json").writeText(File(dir, "mine.json").readText().replaceFirst("{", "{ "))
         val another = TestThemes.TransparentLight.deriveCustomNoBackground("mine")
-        File(dir, "qux.json").writeText(kotlinx.serialization.json.Json.encodeToString(CustomThemeSerializer, another))
+        File(dir, "qux.json").writeText(CustomThemeSerializer.write(another))
         store("monokai", "mine", "x")
         val moved = move()
         assertEquals(listOf("mine", uuid("monokai")), moved.map { it.name })

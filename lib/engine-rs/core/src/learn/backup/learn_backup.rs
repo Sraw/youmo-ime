@@ -180,7 +180,7 @@ pub fn holds_any(bytes: &[u8]) -> bool {
             ADDRESS_COUNTS | ADDRESSES => DataIn::new(fields).utf().is_ok_and(|t| !t.is_empty()),
             // the once-only conversion's mark: kept through a clear, it is nothing learned
             records::HEAD | records::KIND | records::CUT | records::DATE_ROW | records::FIRSTS_MOVED_ROW => false,
-            _ => !(HEAD..=LAST).contains(&kind),
+            _ => !(HEAD..=LAST).contains(&kind) && !records::retired(kind),
         };
         Ok(())
     });
@@ -452,6 +452,24 @@ mod tests {
         let read = read(&bytes).unwrap();
         assert_eq!((read.head.unwrap().install_id, read.added.len()), (2, 1));
         assert_eq!(read.state.kept, [unknown(60)]);
+    }
+
+    // contract: 0.8.0's RUN_TYPED and RUN_ROW, 甜王 typed in 笔画 a character at a time
+    // @Uat("TBL-106")
+    #[test]
+    fn the_words_0_8_0_kept_of_strokes_typed_apart_are_left_out_of_its_backup() {
+        let sweet = [&[0, 6][..], "甜王".as_bytes()].concat();
+        let typed = [&7i64.to_be_bytes()[..], &[0, 0, 0, 9, 0, 0, 0, 1, 0, 1], &sweet].concat();
+        let row = [&sweet[..], &[0, 1, 0, 0, 0, 1, 0, 2], &7i64.to_be_bytes()].concat();
+        let mut state = pinned();
+        for (kind, fields) in [(records::RUN_TYPED, typed), (records::RUN_ROW, row)] {
+            state.apply(&LearnRecord::Unknown { kind, fields });
+        }
+        let read = read(&saved(&state, None)).unwrap();
+        assert_eq!((read.added.len(), read.state.snapshot(0)), (1, pinned().snapshot(0)));
+        state.pins = Default::default();
+        let head = BackupHead { time: 1, day: 3, install_id: 2, kind: BackupHead::SAVED, version: u16s("1") };
+        assert!(!holds_any(&bytes(&head, &state, &[], &[], None, &[]).unwrap()));
     }
 
     #[test]

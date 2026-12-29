@@ -4,9 +4,11 @@
  */
 package org.fcitx.fcitx5.android.input.candidates
 
+import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.graphics.createBitmap
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
@@ -18,6 +20,7 @@ import org.fcitx.fcitx5.android.input.candidates.expanded.GridPagingCandidateVie
 import org.fcitx.fcitx5.android.input.candidates.floating.LabeledCandidateItemUi
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -82,6 +85,23 @@ class ReadingBaselineTest {
         return ui.root
     }
 
+    @Test
+    @Uat("PY-121")
+    fun aFloatingCandidateIsOfItsLooksColourReadOrNot() {
+        EngineState.candidateReadingState.value = ReadingStyle.PINYIN
+        for (active in listOf(false, true)) for (word in listOf(read, plain[0])) {
+            val ui = LabeledCandidateItemUi(ctx, TestThemes.PixelLight, { textSize = 40f })
+            ui.update(word, active, first = active)
+            val view = ui.root
+            view.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            val image = createBitmap(view.width, view.height).also { view.draw(Canvas(it)) }
+            val inked = IntArray(image.width * image.height).also { image.getPixels(it, 0, image.width, 0, 0, image.width, image.height) }
+                .count { it == ui.bar.candidate(active, active).color.value }
+            assertTrue("$active ${word.text}: $inked", inked > INKED)
+        }
+    }
+
     // below API 33 the span cannot ask the character's own fonts (ReadingSpan.hanLine). Robolectric's fonts have no
     // fallback of another height, so this guards the arithmetic only; the device's look is PY-121's screenshot
     @Test
@@ -110,6 +130,7 @@ class ReadingBaselineTest {
     }
 
     private companion object {
+        const val INKED = 20
         const val WIDTH = 300
     }
 }

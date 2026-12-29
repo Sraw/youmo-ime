@@ -27,23 +27,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.PortableBackup
 import org.fcitx.fcitx5.android.data.RestoreAtStart
 import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
+import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLearningUndo
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupUndoInfo
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
+import org.fcitx.fcitx5.android.ui.main.settings.LearningRestore
 import org.fcitx.fcitx5.android.ui.main.settings.PickedSave
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
+import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
@@ -62,6 +69,8 @@ import timber.log.Timber
 class BackupFragment : PaddingPreferenceFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
+
+    private val dialogs = PageDialogs(this)
 
     private var exportTimestamp = System.currentTimeMillis()
 
@@ -114,7 +123,7 @@ class BackupFragment : PaddingPreferenceFragment() {
                     }
                     val favorites = ClipboardManager.favoritesToBackUp()
                     val summary = withContext(Dispatchers.IO) {
-                        PortableBackup.export(save::open, time, learning, favorites.orEmpty(), written = { save.written(it) })
+                        PortableBackup.export(save::open, time, learning, favorites ?: KeptFavorites(), written = { save.written(it) })
                     }
                     // said: the picker closes on its own and nothing else shows it worked
                     val name = withContext(Dispatchers.IO) { runCatching { app.contentResolver.queryFileName(uri) }.getOrNull() }
@@ -168,7 +177,7 @@ class BackupFragment : PaddingPreferenceFragment() {
     // not to be missed: a dialog while the page is up; a toast shows two lines, so [away] has the warning first
     private fun warn(ctx: Context, title: String, message: String, away: String) {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            AlertDialog.Builder(ctx).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok, null).show()
+            dialogs.own(AlertDialog.Builder(ctx).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok, null).show())
         } else {
             ctx.applicationContext.toast(away, Toast.LENGTH_LONG)
         }
@@ -177,21 +186,26 @@ class BackupFragment : PaddingPreferenceFragment() {
     // the kind told by its content, not its name, which a provider may give otherwise; asked about once it is read
     internal fun picked(uri: Uri) {
         val ctx = requireContext()
+        // the restart after a restore would end an import half done, unsaid
+        PackImports.busy()?.let { return ctx.toast(it) }
         val open = { ctx.contentResolver.openInputStreamOrThrow(uri) }
         lifecycleScope.withLoadingDialog(ctx) {
             try {
                 if (!settled(ctx)) return@withLoadingDialog
+                // 学习备份's file: asked and merged as its own page does
+                val learned = withContext(Dispatchers.IO) { open().use { withEngineLibrary { ImportedText.isLearningBackup(it.readAtMost(LearningRestore.HEAD)) } } }
+                if (learned) return@withLoadingDialog LearningRestore(this@BackupFragment, dialogs, { viewModel.fcitx }).from(uri)
                 val read = withContext(Dispatchers.IO) { if (UserDataManager.isPortable(open())) UserDataManager.read(open()) else null }
                 if (read == null) {
                     confirm(ctx, R.string.import_user_data, ctx.getString(R.string.confirm_import_user_data)) {
-                        replace(ctx) { open().use { UserDataManager.import(it).getOrThrow() }.let { imported(ctx, it.exportTime) } }
+                        replace(ctx) { open().use { UserDataManager.import(it).getOrThrow() }.let { RestoreTexts.layoutsLeft(ctx, it.layoutsLeft) + imported(ctx, it.exportTime) } }
                     }
                 } else {
                     confirmRead(ctx, read)
                 }
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 currentCoroutineContext().ensureActive()
-                ctx.importErrorDialog(RestoreTexts.failed(ctx, e))
+                dialogs.own(ctx.importErrorDialog(RestoreTexts.failed(ctx, e)))
             }
         }
     }
@@ -209,16 +223,17 @@ class BackupFragment : PaddingPreferenceFragment() {
         }
         var restoring = false
         val dialog = confirm(ctx, R.string.import_user_data, RestoreTexts.confirm(ctx, read.preview), read.preview.skip.takeIf { it.isNotEmpty() }?.let { RestoreTexts.skipped(ctx, it) }) {
-            restoring = true
-            replace(ctx) {
+            restoring = replace(ctx) {
                 read.restore()
                 imported(ctx, read.preview.created)
             }
         }
-        dialog.setOnDismissListener {
+        fun gone() {
             alive.cancel()
             if (!restoring) FcitxApplication.getInstance().coroutineScope.launch(Dispatchers.IO) { runCatching { read.discard() } }
         }
+        // the page gone as it was read: closed already, no listener is told
+        if (dialog.isShowing) dialog.setOnDismissListener { gone() } else gone()
     }
 
     private fun confirm(ctx: Context, @StringRes title: Int, message: String, details: String? = null, yes: () -> Unit): AlertDialog =
@@ -230,10 +245,11 @@ class BackupFragment : PaddingPreferenceFragment() {
             .setNegativeButton(android.R.string.cancel, null)
             .apply { if (details != null) setNeutralButton(R.string.portable_data_skipped_details, null) }
             .show()
+            .let(dialogs::own)
             .also { dialog ->
                 // over it, which stays
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
-                    AlertDialog.Builder(ctx).setTitle(R.string.portable_data_skipped_details).setMessage(details).setPositiveButton(android.R.string.ok, null).show()
+                    dialogs.own(AlertDialog.Builder(ctx).setTitle(R.string.portable_data_skipped_details).setMessage(details).setPositiveButton(android.R.string.ok, null).show())
                 }
             }
 
@@ -250,6 +266,7 @@ class BackupFragment : PaddingPreferenceFragment() {
 
     // the start does the rest, a revert of the learning too; a start each time, so that it can be given up after three
     private fun again(ctx: Context) {
+        PackImports.busy()?.let { return ctx.toast(it) }
         lifecycleScope.withLoadingDialog(ctx) {
             outliving {
                 withContext(Dispatchers.IO) { HostDaemon.stopFcitx() }
@@ -266,16 +283,22 @@ class BackupFragment : PaddingPreferenceFragment() {
         block()
     }
 
-    /** [block], which replaces the phone's files, then what it says and a restart; where it throws, all is as it was. */
-    private fun replace(ctx: Context, block: () -> String) {
+    /** [block], which replaces the phone's files, then what it says and a restart; where it throws, all is as it was. False: not begun. */
+    private fun replace(ctx: Context, block: () -> String): Boolean {
+        // begun while it was asked
+        PackImports.busy()?.let {
+            ctx.toast(it)
+            return false
+        }
         lifecycleScope.withLoadingDialog(ctx) {
             outliving {
-                ctx.toast(closed(block))
+                ctx.toast(closed(block), Toast.LENGTH_LONG)
                 // the toast made before the process ends
                 delay(400L)
                 AppUtil.restart(ctx.applicationContext)
-            }?.let { ctx.importErrorDialog(RestoreTexts.failed(ctx, it)) }
+            }?.let { dialogs.own(ctx.importErrorDialog(RestoreTexts.failed(ctx, it))) }
         }
+        return true
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -323,6 +346,11 @@ class BackupFragment : PaddingPreferenceFragment() {
         // the learning's revert ends while the page is open
         RestoreAtStart.changed = { lifecycleScope.launch { if (isAdded) refresh() } }
         refresh()
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     override fun onStop() {
@@ -373,7 +401,7 @@ class BackupFragment : PaddingPreferenceFragment() {
 
     private fun askAboutKept() {
         val ctx = requireContext()
-        AlertDialog.Builder(ctx)
+        val dialog = AlertDialog.Builder(ctx)
             .setTitle(R.string.restore_kept)
             .setMessage(R.string.restore_kept_summary)
             .setPositiveButton(R.string.export) { _, _ -> keptLauncher.launch("youmo_old_files.zip") }
@@ -381,12 +409,13 @@ class BackupFragment : PaddingPreferenceFragment() {
             .setNeutralButton(R.string.delete) { _, _ ->
                 confirm(ctx, R.string.restore_kept, ctx.getString(R.string.restore_kept_delete_confirm)) {
                     lifecycleScope.withLoadingDialog(ctx) {
-                        withContext(Dispatchers.IO) { runCatching { Restores.dropKept() } }.onFailure { ctx.importErrorDialog(RestoreTexts.failed(ctx, it)) }
+                        withContext(Dispatchers.IO) { runCatching { Restores.dropKept() } }.onFailure { dialogs.own(ctx.importErrorDialog(RestoreTexts.failed(ctx, it))) }
                         refresh()
                     }
                 }
             }
             .show()
+        dialogs.own(dialog)
     }
 
     // hand-drawn here: the search finds them by these
@@ -421,12 +450,15 @@ internal suspend fun outliving(
     reopen: suspend () -> Unit = { restartAfterFailedImport({ ClipboardManager.reopenDatabase() }) { HostDaemon.startFcitx() } },
     block: suspend () -> Unit,
 ): Exception? = scope.async(Dispatchers.Main.immediate) {
+    PackImports.restoring = true
     try {
         block()
         null
     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
         reopen()
         e
+    } finally {
+        PackImports.restoring = false
     }
 }.await()
 

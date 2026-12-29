@@ -16,7 +16,7 @@ object RustExpandedZones {
     /** Whether [x] of a page [width] wide is in the part a line is drawn on. */
     fun draws(x: Float, width: Float): Boolean = KeyPolicyDoor.ask(DRAWS) { number(x).number(width) }?.flag() == true
 
-    /** How far a finger goes before it draws, in px: 笔画筛选灵敏度's [lift] (its name) of a row [row] px high. */
+    /** How far a finger goes before it draws, in px: 筛选灵敏度's [lift] (its name) of a row [row] px high. */
     fun linePx(lift: String, row: Float, density: Float): Float =
         KeyPolicyDoor.ask(LINE) { text(lift).number(row).number(density) }?.text()?.toFloat() ?: Float.MAX_VALUE
 

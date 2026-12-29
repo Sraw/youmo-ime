@@ -6,6 +6,8 @@
 
 mod abbreviations;
 mod args;
+mod audit_2a;
+mod aux_direct;
 mod data_check;
 mod engine;
 mod english;
@@ -14,16 +16,18 @@ mod key_times;
 mod key_work;
 mod learn_ux;
 mod learner;
+mod mark_readings;
 mod metrics;
 mod pinyin;
 mod random;
 mod reads;
 mod sets;
-mod stroke_recall;
 mod stroke_sentences;
 mod strokes;
 mod table;
 mod table_blind;
+mod table_grouped;
+mod table_sentences;
 mod table_words;
 mod touch;
 mod tuning;
@@ -35,6 +39,9 @@ use args::{Command, Options};
 use metrics::{flips, flips_table, score as scores, table as scores_table};
 use sets::{RunResult, Sample};
 use std::io::Write;
+
+#[global_allocator]
+static COUNTED: audit_2a::Counted = audit_2a::Counted;
 
 /// What stopped a command, and the exit code: 1 a run that failed, 2 one asked wrongly.
 #[derive(Clone, Debug)]
@@ -108,7 +115,9 @@ fn to_shuangpin(operands: &[String], o: &Options) -> Result<i32> {
     let keys = match on {
         None => None,
         Some(k) => match typed::shuangpin_keys(k) {
-            None => return usage(format!("shuangpin: --keys 18, 14 or nine, not {k}")),
+            None => {
+                return usage(format!("shuangpin: --keys 18, 14, nine or a layout's own groups (qw,er,…), not {k}"));
+            }
             keys => keys,
         },
     };
@@ -129,7 +138,7 @@ fn to_shuangpin(operands: &[String], o: &Options) -> Result<i32> {
 fn to_t9(operands: &[String], o: &Options) -> Result<i32> {
     let set = &operands[0];
     let presses = o.one_of("presses", &["once", "letters"])?.unwrap_or("once");
-    let on = o.one_of("keys", &["nine", "14", "18"])?.unwrap_or("nine");
+    let on = o.get("keys").unwrap_or("nine");
     ensure!(presses == "once" || on == "nine", "t9: --presses {presses} is the nine keys' alone, not --keys {on}");
     let Some(keys) = typed::t9_keys(on) else {
         return usage(format!("t9: no keys {on}"));
@@ -217,9 +226,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "pinyin",
-        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,...] [--half <half>] [--neighbours on|off] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip>[:<seed>] [--touched <set.tsv>]]",
+        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,... [--fuzzy-cost <log10>]] [--half <half>] [--neighbours on|off] [--corrections twice,missed,swapped] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
         operands: (3, 3),
-        options: "scheme fuzzy half neighbours typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched",
+        options: "scheme fuzzy fuzzy-cost half neighbours corrections typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
         run: pinyin::command,
     },
     Command {
@@ -293,6 +302,20 @@ const COMMANDS: &[Command] = &[
         run: learner::history_log,
     },
     Command {
+        name: "mark-readings",
+        usage: "<pinyin.data> <stroke.data> <out.tsv> <set.tsv>... [--keys t9,g14,g18,luan17,zy9,sp9] [--half tune|held-out] [--limit <n>] [--tier low|medium|high] [--models <dir>] [--threads <n>]",
+        operands: (4, usize::MAX),
+        options: "keys half limit tier models threads",
+        run: mark_readings::command,
+    },
+    Command {
+        name: "aux-direct",
+        usage: "<pinyin.data> <set.tsv> <auxcode.data> [--scheme <name>] [--codes on] [--limit <n>] [--neighbours on] [--corrections twice,missed,swapped] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>]] [--tier low|medium|high] [--models <dir>] [--threads <n>]",
+        operands: (3, 3),
+        options: "scheme codes limit neighbours corrections touch tier models threads",
+        run: aux_direct::command,
+    },
+    Command {
         name: "predict-set",
         usage: "<pinyin.data> <set.tsv> <predict.tsv>",
         operands: (3, 3),
@@ -322,14 +345,14 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "shuangpin",
-        usage: "<scheme> <set.tsv> <shuangpin-set.tsv> [--keys 18|14|nine] [--same <set-kept.tsv>]",
+        usage: "<scheme> <set.tsv> <shuangpin-set.tsv> [--keys 18|14|nine|<qw,er,…>] [--same <set-kept.tsv>]",
         operands: (3, 3),
         options: "keys same",
         run: to_shuangpin,
     },
     Command {
         name: "t9",
-        usage: "<set.tsv> <t9-set.tsv> [--presses once|letters] [--keys nine|14|18] [--same <set-kept.tsv>]",
+        usage: "<set.tsv> <t9-set.tsv> [--presses once|letters] [--keys nine|14|18|<qw,er,…>] [--same <set-kept.tsv>]",
         operands: (2, 2),
         options: "presses keys same",
         run: to_t9,
@@ -419,13 +442,6 @@ const COMMANDS: &[Command] = &[
         run: stroke_sentences::command,
     },
     Command {
-        name: "stroke-recall",
-        usage: "<data dir> <text.txt or set.tsv>... [--limit <lines>]",
-        operands: (2, usize::MAX),
-        options: "limit",
-        run: stroke_recall::command,
-    },
-    Command {
         name: "readings",
         usage: "<pinyin.data> <readings.tsv> [--typed] [--misses <out.tsv>] [--gate]",
         operands: (2, 2),
@@ -446,6 +462,27 @@ const COMMANDS: &[Command] = &[
         operands: (2, 2),
         options: "preset pinyin tier models",
         run: table::command,
+    },
+    Command {
+        name: "audit-2a",
+        usage: "<text pack's directory> <work dir> <probe>,...|seed:<sets dir> [--rounds <n>] [--level LOW|MEDIUM|HIGH] [--seeds <user>,...]",
+        operands: (3, 3),
+        options: "rounds level seeds",
+        run: audit_2a::command,
+    },
+    Command {
+        name: "table-grouped",
+        usage: "<table.data> <pinyin.data> <set.tsv> --table <preset> [--keys 26|18|17|14|9|6|<rows by /, keys by ,>] [--typing full|simple|table] [--tier low|medium --models <dir>; without, the table's order] [--picked-char <log10>|off] [--by-place on|off] [--hand <σ, TouchSim's: s0.2side>] [--learned] [--own <words>] [--merged <words>] [--top on|off] [--half tune|held-out] [--threads <n>] [--misses <out.tsv>] [--scan <strings of keys>]",
+        operands: (3, 3),
+        options: "table keys typing tier models picked-char by-place hand learned own merged top half threads misses scan",
+        run: table_grouped::command,
+    },
+    Command {
+        name: "table-sentences",
+        usage: "<table.data> <pinyin.data> <set.tsv> --table <preset> [--keys 26|18|17|14|9|<rows by /, keys by ,>] [--codes short,full,chars,mixed,some,half,pinyin] [--tier low|medium|high --models <dir>] [--half tune|held-out] [--limit <n>] [--threads <n>] [--misses <out.tsv>] [--type <codes>] [--learn <times>]",
+        operands: (3, 3),
+        options: "table keys codes tier models half limit threads misses type learn",
+        run: table_sentences::command,
     },
     Command {
         name: "table-slips",

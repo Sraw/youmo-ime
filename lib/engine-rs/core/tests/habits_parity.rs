@@ -285,7 +285,7 @@ impl Runner {
                     let cuts: Vec<&[Text]> = s[2..].chunks(2).collect();
                     picks.last_mut().unwrap().shown = Some(commit_rows::Shown {
                         from: string(&s[1]).parse().unwrap(),
-                        texts: cuts.iter().map(|c| c[0].clone()).collect(),
+                        texts: cuts.iter().map(|c| Some(c[0].clone())).collect(),
                         ends: cuts.iter().map(|c| string(&c[1]).parse().unwrap()).collect(),
                     });
                 }

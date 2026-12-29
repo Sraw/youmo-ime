@@ -335,11 +335,7 @@ function readability(d) {
 
 // ---- what the app tells a keyboard ----
 
-// each table's code keys beside the letters and its 拼 key: the 26 keys' when= ask for them
-const TABLES = {
-  wubi: {}, wubipinyin: {}, cangjie: { tableExtra: 'star', tableLookUp: true }, ziranma: { tableLookUp: true },
-  erbi: { tableExtra: 'semicolon', tableLookUp: true },
-};
+const { TABLES } = K.M;
 const IME_NAMES = { pinyin: '拼音', shuangpin: '双拼', english: 'English', wubi: '五笔', wubipinyin: '五笔拼音', cangjie: '仓颉', ziranma: '自然码', erbi: '二笔', stroke: '笔画' };
 const kindOf = (ime) => (TABLES[ime] ? 'table' : ime);
 
@@ -353,7 +349,6 @@ function envOf(shot, family) {
   }
   const ime = shot.ime || 'pinyin';
   e.input = Object.assign({ field: shot.field || 'text', ime }, e.input);
-  if (TABLES[ime]) Object.assign(e.input, { ime: 'table', table: 'table' }, TABLES[ime]);
   // 微软's asks the most of a layout: a ; key
   if (ime === 'shuangpin' && family !== 'luan17') e.input.schemeTypes = ['semicolon'];
   if (shot.composing) e.input.composing = true;
@@ -395,7 +390,10 @@ function movedApart(states) {
   const what = (k) => k.role || k.id;
   const lines = [];
   for (const place of PLACES) {
-    const seen = place.map((name) => ({ name, state: states.find((s) => s.keys.some((k) => what(k) === name)) })).filter((x) => x.state);
+    const shows = (s, name) => s.keys.some((k) => what(k) === name);
+    // one there together with another of the place has a place of its own: the nine keys' 拼, beside 重输
+    const seen = place.map((name) => ({ name, state: states.find((s) => shows(s, name)) }))
+      .filter((x, i) => x.state && !place.slice(0, i).some((name) => states.some((s) => shows(s, name) && shows(s, x.name))));
     if (!seen.length) continue;
     const others = (s) => s.keys.filter((k) => !place.includes(what(k))).map((k) => k.id);
     // its place among the keys both states show, so one that is there in one of them alone (; or .com) moves nothing
@@ -407,7 +405,8 @@ function movedApart(states) {
     const both = (x, y) => [x, y].some((s) => s.state.keys.some((k) => what(k) === x.name) && s.state.keys.some((k) => what(k) === y.name));
     const away = rest.filter((x) => !both(first, x) && rank(first, x) !== rank(x, first));
     if (away.length) lines.push('同一个位置轮流出现的键分开了：' + first.name + '（' + first.state.title + '）和 ' + away.map((x) => x.name + '（' + x.state.title + '）').join('、') + '。App 里它们在一个位置，分开以后换状态时别的键会跳走；有意的可以留，不然整组挪到一起');
-    const gone = states.find((s) => s.typing && !s.keys.some((k) => place.includes(what(k))));
+    const empty = (s) => !place.some((name) => shows(s, name));
+    const gone = states.find((s) => s.typing && empty(s) && !empty(states.find((x) => !x.typing && x.ime === s.ime)));
     if (gone) lines.push('同一个位置轮流出现的键缺了一个：' + seen.map((x) => x.name).join('、') + ' 平时在，' + gone.title + '不见了，要补上 ' + place.filter((n) => !seen.some((x) => x.name === n)).join(' 或 '));
   }
   return lines;
@@ -446,6 +445,7 @@ async function checked(got, opts) {
   for (const p of warnings) lines.push(said('警告', '第', named(p)));
   if (!errors.length && r.report) {
     lines.push('提示 能给这些输入法用：' + (Array.from(r.report.ims || []).join('、') || '无（数字键盘、符号面板是全局的）'));
+    if (LM.tablesWords(r.report)) lines.push('提示 ' + LM.tablesWords(r.report));
     if (r.report.minApp) lines.push('提示 要 App ' + r.report.minApp + ' 或更新');
     if (r.layout) for (const l of movedApart(inStates(r.layout, r.layout.family, Array.from(r.report.ims || [])))) lines.push('建议 ' + l);
   }
@@ -711,7 +711,7 @@ const FONTS = [['Youmo Latin', 400, 'latin-400'], ['Youmo Latin', 700, 'latin-70
 function pageOf(job) {
   const faces = FONTS.map(([family, weight, f]) => `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url(data:font/woff2;base64,${readFileSync(join(LIB, 'fonts', f + '.woff2')).toString('base64')}) format("woff2"); }`).join('\n');
   const data = JSON.stringify({ ...job, format: K.FORMAT, icons: json('youmo-engine-icons.json'), barIcons: json('youmo-bar-icons.json') }).replace(/</g, '\\u003c');
-  const scripts = [...PAGE_SCRIPTS.map(text), text('engine.cjs'), 'globalThis.youmoJob = ' + data + ';', readFileSync(join(HERE, 'preview.js'), 'utf8')];
+  const scripts = [...PAGE_SCRIPTS.map(text), text('drawn.js'), text('engine.cjs'), 'globalThis.youmoJob = ' + data + ';', readFileSync(join(HERE, 'preview.js'), 'utf8')];
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">${CSP}<title>预览</title>
 <style>body { margin: 16px; background: #888; } canvas { max-width: 100%; height: auto; }

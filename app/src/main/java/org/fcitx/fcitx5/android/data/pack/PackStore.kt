@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustAuxCode
 import org.fcitx.fcitx5.android.engine.rs.RustPackShelf
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
@@ -120,6 +121,10 @@ object PackStore {
     /** Whether the text pack has 五笔 98's tables (v2 on): by its file list, not its version. */
     fun hasWubi98(): Boolean =
         (status(PackKind.TEXT) as? PackStatus.Ready)?.manifest?.files?.let { files -> InputMethodCatalog.hasWubi98(files.map { it.path }) } == true
+
+    /** 辅助码's schemes the text pack has no table for, by its file list; all of the pack's without a pack. */
+    fun auxCodesLacking(): List<String> =
+        RustAuxCode.lacking((status(PackKind.TEXT) as? PackStatus.Ready)?.manifest?.files.orEmpty().map { it.path })
 
     fun warmUp() {
         mutableState.value

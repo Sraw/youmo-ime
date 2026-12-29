@@ -7,9 +7,11 @@ package org.fcitx.fcitx5.android.engine.platform
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.nio.ByteBuffer
 
-/** A directory of user files (learning record, backups, word lists, stashes, table indexes), reached only by name through this and [LogFile]. [toString] names it in errors. */
+/**
+ * A directory of the user's files, reached only by name through this and [LogFile], for ConfigHome (an older build's
+ * directories moved in) and replaceFile; the engine's own files are Rust's. [toString] names it in errors.
+ */
 interface UserFiles {
     fun file(name: String): LogFile
 
@@ -36,9 +38,6 @@ interface UserFiles {
     /** Everything in it, directory lengths too; 0 if absent. */
     fun size(): Long
 
-    /** Only if empty; false if absent. */
-    fun delete(): Boolean
-
     fun deleteAll(): Boolean
 
     /** Renames onto [dest] (same platform; absent or an empty directory, replaced as rename(2) does). */
@@ -61,16 +60,8 @@ interface LogFile {
     @Throws(IOException::class)
     fun read(): ByteArray
 
-    /** As they are now: another thread may be appending. */
-    @Throws(IOException::class)
-    fun read(length: Int): ByteArray
-
     @Throws(IOException::class)
     fun input(): InputStream
-
-    /** Mapped where the platform maps, never read through. */
-    @Throws(IOException::class)
-    fun map(): ByteBuffer
 
     /** 0 if absent. */
     fun lastModified(): Long
@@ -86,24 +77,11 @@ interface LogFile {
     @Throws(IOException::class)
     fun append(): LogOutput
 
-    /** Zeros past the old end; made if absent; an open append writes on at the new end. */
-    @Throws(IOException::class)
-    fun truncate(length: Long)
-
     /** Replaces a file at [dest], not a directory; a directory at its path moves as [UserFiles.renameTo]. */
     fun renameTo(dest: LogFile): Boolean
 
     /** Deletes it, or an empty directory at its path. */
     fun delete(): Boolean
-
-    /** Makes it empty unless anything is at its path: whether it was made. */
-    @Throws(IOException::class)
-    fun createNew(): Boolean
-
-    fun mkdirs()
-
-    /** The sibling file named as this plus [suffix]. */
-    fun beside(suffix: String): LogFile
 }
 
 /** [sync] puts the bytes written so far on disk. */

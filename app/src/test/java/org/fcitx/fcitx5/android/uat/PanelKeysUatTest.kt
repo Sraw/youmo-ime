@@ -158,6 +158,38 @@ class PanelKeysUatTest {
     }
 
     @Test
+    @Uat("KB-511")
+    fun theWordBeforeInTheSearchIsItsQuery() {
+        val slots = SwipeSlots.Default.with("fn/backspace", up = true, SwipeSlot.Command(KeyCommand.DeleteWord))
+            .with("fn/backspace", up = false, SwipeSlot.Command(KeyCommand.Restore))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, slots.serialize())
+        prefs.setWays(up = true, down = true)
+        val h = harness()
+        val s = h.search()
+        fun query() = KeyboardHarness.all(s).filterIsInstance<TextView>().first().text.toString()
+        h.swipeUp(h.searchKeys(s).named("fn/backspace"))
+        assertEquals(h.service.getString(R.string.emoji_search_hint), query())
+        h.swipeUp(h.searchKeys(s).named("fn/backspace"))
+        assertEquals("nor the field's once it is empty", written, h.field.text.toString())
+        h.swipeDown(h.searchKeys(s).named("fn/backspace"))
+        assertEquals("xiao", query())
+        assertEquals(written, h.field.text.toString())
+    }
+
+    @Test
+    @Uat("KB-512")
+    fun aNewLineInTheSearchIsNobodys() {
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("fn/backspace", up = true, SwipeSlot.Command(KeyCommand.NewLine)).serialize())
+        prefs.setWays(up = true, down = true)
+        val h = harness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        val s = h.search()
+        h.swipeUp(h.searchKeys(s).named("fn/backspace"))
+        h.idle()
+        assertEquals("xiao", KeyboardHarness.all(s).filterIsInstance<TextView>().first().text.toString())
+        assertEquals(written, h.field.text.toString())
+    }
+
+    @Test
     @Uat("PAN-26")
     fun punctuationLongPress() {
         // laid out from where the key is, so their order on the screen is not compared

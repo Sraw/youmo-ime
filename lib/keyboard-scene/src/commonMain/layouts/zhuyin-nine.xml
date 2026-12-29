@@ -15,7 +15,7 @@
 <keyboard xmlns="https://youmo-ime/layout/1" id="zhuyin-nine" name="注音九键" family="zhuyin-nine" columns="100">
   <defaults kind="letter" text-size="20" width="24" mark="false"/>
   <row>
-    <key id="r1c1" kind="function" width="14" class="tone" label="ˉ" preview="on" send="action:tone-1" shortcut="zy9/tone-1">
+    <key id="r1c1" kind="function" width="14" class="tone" label="ˉ" preview="on" send="action:tone-1" a11y="a11y_filter_tone_1" shortcut="zy9/tone-1">
       <popup from="list">
         <item text="˙" send="action:tone-5"/>
       </popup>
@@ -33,7 +33,7 @@
          sound="delete" send="sym:BackSpace" repeat="true" swipe-axis="both" shortcut="backspace"/>
   </row>
   <row>
-    <key id="r2c1" kind="function" width="14" class="tone" label="ˊ" preview="on" send="action:tone-2" shortcut="zy9/tone-2"/>
+    <key id="r2c1" kind="function" width="14" class="tone" label="ˊ" preview="on" send="action:tone-2" a11y="a11y_filter_tone_2" shortcut="zy9/tone-2"/>
     <key id="r2c2" label="ㄆㄊㄛ" text-size="18" send="action:zhuyin" shortcut="zy9/4">
       <popup from="group"/>
     </key>
@@ -46,7 +46,7 @@
     <key id="r2c5" kind="function" width="14" label="{punct:?}" text-size="23" preview="on" send="?" shortcut="zy9/question"/>
   </row>
   <row>
-    <key id="r3c1" kind="function" width="14" class="tone" label="ˇ" preview="on" send="action:tone-3" shortcut="zy9/tone-3"/>
+    <key id="r3c1" kind="function" width="14" class="tone" label="ˇ" preview="on" send="action:tone-3" a11y="a11y_filter_tone_3" shortcut="zy9/tone-3"/>
     <key id="r3c2" label="ㄇㄋㄜ" text-size="18" send="action:zhuyin" shortcut="zy9/7">
       <popup from="group"/>
     </key>
@@ -59,7 +59,7 @@
     <key id="r3c5" kind="function" width="14" label="{punct:!}" text-size="23" preview="on" send="!" shortcut="zy9/exclam"/>
   </row>
   <row>
-    <key id="r4c1" kind="function" width="14" class="tone" label="ˋ" preview="on" send="action:tone-4" shortcut="zy9/tone-4"/>
+    <key id="r4c1" kind="function" width="14" class="tone" label="ˋ" preview="on" send="action:tone-4" a11y="a11y_filter_tone_4" shortcut="zy9/tone-4"/>
     <key id="r4c2" label="ㄈㄌㄝ" text-size="18" send="action:zhuyin" shortcut="zy9/10">
       <popup from="group"/>
     </key>

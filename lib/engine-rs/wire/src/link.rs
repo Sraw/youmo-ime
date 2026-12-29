@@ -7,8 +7,15 @@ use crate::message::{Answer, Envelope, Reply, Request};
 
 /// Waits as long as it takes.
 pub const FOREVER: u64 = u64::MAX;
-/// How long a key may wait for its answer.
+/// How long a key may wait for its answer from an engine that keeps up: a miss leaves the rest of the word as letters, so
+/// one held up for a moment is waited for.
+pub const FIRST_MS: u64 = 400;
+/// How long just after a miss, until an answer comes in time: one that hangs holds up few keys, and those briefly.
 pub const CALL_MS: u64 = 150;
+// no longer than this after the miss, or an engine that always takes more than CALL_MS would never be heard again
+const SHORT_FOR_MS: u64 = 1_000;
+// a wait that ran out may end a tick of the clock early
+const TICK_MS: u64 = 20;
 /// How long the greeting may take: in the background, over an engine maybe still opening.
 pub const HELLO_MS: u64 = 5_000;
 // between dials that failed; only a key or a focus change starts one
@@ -84,6 +91,9 @@ pub struct Link<P: Ports> {
     // calls given up since it last kept up, and the answers in time after the last of them
     given_up: u32,
     answered: u32,
+    // when a call waited FIRST_MS for nothing, until an answer comes in time; a pipe that broke says nothing of the next
+    // engine's pace
+    missed_at: Option<u64>,
     redial_at: u64,
     welcome: Option<Welcome>,
 }
@@ -98,6 +108,7 @@ impl<P: Ports> Link<P> {
             failed: 0,
             given_up: 0,
             answered: 0,
+            missed_at: None,
             redial_at: 0,
             welcome: None,
         };
@@ -137,14 +148,16 @@ impl<P: Ports> Link<P> {
         matches!(self.state, State::Up(_))
     }
 
-    /// The engine's answer, within [CALL_MS]; None: the key is the program's, and so are the ones after it until
-    /// [Link::settle] has a connection again. Not for what is not answered ([Link::tell]).
+    /// The engine's answer, within [FIRST_MS], or [CALL_MS] just after a miss; None: the key is the program's, and so are
+    /// the ones after it until [Link::settle] has a connection again. Not for what is not answered ([Link::tell]).
     pub fn call(&mut self, request: Request) -> Option<Reply> {
         debug_assert!(request.answered());
+        let (since, most) = (self.ports.now_ms(), self.waits());
         let State::Up(pipe) = &mut self.state else { return None };
         self.seq += 1;
-        let until = self.ports.now_ms() + CALL_MS;
-        let answer = exchange(pipe, &self.ports, Envelope { seq: self.seq, expires_ms: until, request });
+        let e = Envelope { seq: self.seq, expires_ms: since + most, request };
+        let answer = exchange(pipe, &self.ports, e);
+        self.waited(since, most, answer.is_some());
         if answer.is_none() {
             self.trip();
         } else if self.given_up > 0 {
@@ -159,10 +172,28 @@ impl<P: Ports> Link<P> {
     /// Says what is not answered.
     pub fn tell(&mut self, request: Request) {
         debug_assert!(!request.answered());
+        let (since, most) = (self.ports.now_ms(), self.waits());
         let State::Up(pipe) = &mut self.state else { return };
         self.seq += 1;
-        if pipe.send(&Envelope { seq: self.seq, expires_ms: u64::MAX, request }.frame(), CALL_MS).is_none() {
+        if pipe.send(&Envelope { seq: self.seq, expires_ms: u64::MAX, request }.frame(), most).is_none() {
+            self.waited(since, most, false);
             self.trip();
+        }
+    }
+
+    fn waits(&self) -> u64 {
+        match self.missed_at {
+            Some(at) if self.ports.now_ms().saturating_sub(at) < SHORT_FOR_MS => CALL_MS,
+            _ => FIRST_MS,
+        }
+    }
+
+    fn waited(&mut self, since: u64, most: u64, answered: bool) {
+        let now = self.ports.now_ms();
+        if answered {
+            self.missed_at = None;
+        } else if most == FIRST_MS && now.saturating_sub(since) + TICK_MS >= most {
+            self.missed_at = Some(now);
         }
     }
 
@@ -326,12 +357,12 @@ mod tests {
         let (w, mut link) = up();
         w.borrow_mut().script.push_back(Act::Never);
         assert!(link.call(would(1)).is_none());
-        assert_eq!(w.borrow().now, CALL_MS);
+        assert_eq!(w.borrow().now, FIRST_MS);
         for sym in 2..50 {
             link.settle();
             assert!(link.call(would(sym)).is_none());
         }
-        assert_eq!(w.borrow().now, CALL_MS, "nothing waited");
+        assert_eq!(w.borrow().now, FIRST_MS, "nothing waited");
         assert_eq!(w.borrow().dials.len(), 2, "the first, and one since");
     }
 
@@ -377,17 +408,17 @@ mod tests {
     #[test]
     fn an_answer_in_time_is_taken_and_one_past_it_is_not() {
         let (w, mut link) = up();
-        w.borrow_mut().script.extend([Act::Late(CALL_MS - 1), Act::Late(CALL_MS + 1)]);
+        w.borrow_mut().script.extend([Act::Late(FIRST_MS), Act::Late(FIRST_MS + 1)]);
         assert!(link.call(would(1)).is_some());
         assert!(link.call(would(2)).is_none() && !link.is_up());
         let e = w.borrow().sent[0].clone();
-        assert_eq!(e.expires_ms, CALL_MS, "the engine is told when the key is given up");
+        assert_eq!(e.expires_ms, FIRST_MS, "the engine is told when the key is given up");
     }
 
     #[test]
     fn an_engine_that_greets_but_never_answers_in_time_holds_up_fewer_and_fewer_keys() {
         let (w, mut link) = up();
-        let mut held_up = Vec::new();
+        let (mut held_up, mut waited) = (Vec::new(), 0);
         // a key every 100 ms for two minutes, each dial greeted at once
         for sym in 0..1_200 {
             w.borrow_mut().dialled = VecDeque::from([true]);
@@ -397,10 +428,12 @@ mod tests {
             assert!(link.call(would(sym)).is_none());
             if w.borrow().now > before {
                 held_up.push(before);
+                waited += w.borrow().now - before;
             }
             w.borrow_mut().now += 100;
         }
         assert!(held_up.len() <= 10, "{held_up:?}");
+        assert!(waited <= 4_000, "{waited}");
 
         w.borrow_mut().now += REDIAL_MOST_MS;
         w.borrow_mut().script.clear();
@@ -412,6 +445,91 @@ mod tests {
         w.borrow_mut().script.push_back(Act::Never);
         link.call(would(1));
         assert_eq!(w.borrow().dials.len(), dials + 1, "kept up for a while, so dialled again at once");
+    }
+
+    #[test]
+    fn an_engine_now_and_then_late_on_a_busy_machine_answers_every_key() {
+        for one_in in [3, 5, 7, 9, 20] {
+            let (w, mut link) = up();
+            busy(&w, &mut link, one_in);
+            // and after it was held up longer than any key waits
+            w.borrow_mut().script = VecDeque::from([Act::Never]);
+            assert!(link.call(would(0)).is_none());
+            w.borrow_mut().dialled = VecDeque::from([true]);
+            assert!(link.settle().is_some());
+            busy(&w, &mut link, one_in);
+        }
+    }
+
+    // a minute's calls, one in so many answered after 200 ms: none is given up
+    fn busy(w: &Shared, link: &mut Link<FakePorts>, one_in: i32) {
+        for n in 1..=1_200 {
+            w.borrow_mut().script = VecDeque::from([Act::Late(if n % one_in == 0 { 200 } else { 1 })]);
+            link.settle();
+            assert!(link.call(would(n)).is_some(), "{n}, one in {one_in}");
+            w.borrow_mut().now += 50;
+        }
+    }
+
+    #[test]
+    fn a_pipe_that_broke_shortens_no_wait_for_the_engine_after_it() {
+        let (w, mut link) = up();
+        w.borrow_mut().script = VecDeque::from([Act::Broken, Act::Late(FIRST_MS - 10)]);
+        assert!(link.call(would(1)).is_none());
+        w.borrow_mut().dialled.push_back(true);
+        assert!(link.settle().is_some(), "dialled at once");
+        assert!(link.call(would(2)).is_some());
+        w.borrow_mut().script = VecDeque::from([Act::Broken]);
+        assert!(link.call(would(3)).is_none());
+        assert_eq!(w.borrow().dials.len(), 2, "but dialled later once it breaks again");
+    }
+
+    // A minute's typing, three calls a key: the next key 120 ms after the last, or once that one's calls returned. The
+    // calls, those not answered, and the longest from the first call of a run not answered to the next that is.
+    fn typed(link: &mut Link<FakePorts>, w: &Shared, takes: &[u64]) -> (usize, usize, u64) {
+        let (mut calls, mut lost, mut longest, mut lost_since) = (0, 0, 0, None);
+        let end = w.borrow().now + 60_000;
+        while w.borrow().now < end {
+            let pressed = w.borrow().now;
+            for _ in 0..3 {
+                w.borrow_mut().dialled = VecDeque::from([true]);
+                w.borrow_mut().script = VecDeque::from([Act::Late(takes[calls % takes.len()])]);
+                link.settle();
+                let before = w.borrow().now;
+                calls += 1;
+                if link.call(would(1)).is_some() {
+                    longest = longest.max(lost_since.take().map_or(0, |since| before - since));
+                } else {
+                    lost += 1;
+                    lost_since.get_or_insert(before);
+                }
+            }
+            let now = w.borrow().now;
+            w.borrow_mut().now = now.max(pressed + 120);
+        }
+        (calls, lost, longest.max(lost_since.map_or(0, |since| end - since)))
+    }
+
+    #[test]
+    fn an_engine_slow_but_in_time_loses_no_call_and_after_a_miss_is_heard_again_within_two_seconds() {
+        let mixed = [120, 280, 160, 240, 200, 130, 270];
+        let mixed_slow_first = [280, 160, 240, 200, 270, 130, 120];
+        for takes in [&[200][..], &[250], &[300], &[390], &mixed, &mixed_slow_first] {
+            let (w, mut link) = up();
+            let clean = typed(&mut link, &w, takes);
+            assert_eq!(clean.1, 0, "{takes:?}");
+
+            w.borrow_mut().script = VecDeque::from([Act::Never]);
+            assert!(link.call(would(0)).is_none());
+            let missed = typed(&mut link, &w, takes);
+            assert!(missed.2 <= 2_200, "{takes:?}: {missed:?}");
+            assert_eq!(typed(&mut link, &w, takes).1, 0, "{takes:?}: once heard, every call after it");
+
+            let dials = w.borrow().dials.len();
+            w.borrow_mut().script = VecDeque::from([Act::Never]);
+            assert!(link.call(would(0)).is_none());
+            assert_eq!(w.borrow().dials.len(), dials + 1, "{takes:?}: it kept up, so dialled again at once");
+        }
     }
 
     #[test]

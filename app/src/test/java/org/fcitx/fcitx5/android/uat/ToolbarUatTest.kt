@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
 import androidx.navigation.fragment.NavHostFragment
@@ -15,10 +16,13 @@ import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.menuPopup
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
@@ -45,7 +49,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -287,10 +290,9 @@ class ToolbarUatTest {
     }
 
     private fun deleteAll(confirm: Boolean = true): String {
-        val before = ShadowPopupMenu.getLatestPopupMenu()
         h.tap(h.described(s(R.string.delete_all_recent_description)))
-        h.waitFor("the question") { ShadowPopupMenu.getLatestPopupMenu() !== before }
-        val question = ShadowPopupMenu.getLatestPopupMenu().menu.getItem(0).title.toString()
+        assertFalse("the editor keeps the window focus", h.menuPopup()!!.isModal)
+        val question = h.menuTitles().first()
         if (confirm) h.menuPick(h.service.getString(android.R.string.ok))
         h.after(500)
         h.relayout()
@@ -344,7 +346,7 @@ class ToolbarUatTest {
         val im = opened(s(R.string.input_method_options))
         page(im).let { assertTrue(it, it.contains("InputMethodConfig")) }
         h.start()
-        val keys = opened(s(R.string.virtual_keyboard))
+        val keys = opened(s(R.string.toolbar_key_settings))
         page(keys).let { assertTrue(it, it.contains("Keys")) }
         h.start()
         val gear = opened(null, R.string.open_input_method_settings)
@@ -573,7 +575,7 @@ class ToolbarUatTest {
 
     private fun barButtons(): List<String> {
         val names = ToolbarButton.entries.map { s(ToolbarButtonLooks.of(it).label) }.toSet() +
-            listOf(R.string.status_simplified, R.string.status_traditional, R.string.learning_habits_on).map(::s)
+            listOf(R.string.status_traditional, R.string.learning_habits_on).map(::s)
         return KeyboardHarness.all(h.bar).filter { h.shown(it) && it.contentDescription?.toString() in names }
             .sortedBy { h.box(it).left }.map { it.contentDescription.toString() }.toList()
     }
@@ -620,18 +622,16 @@ class ToolbarUatTest {
         assertNotNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
         h.tap(h.described(s(R.string.input_method_options)))
         assertNotNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
-        val before = ShadowPopupMenu.getLatestPopupMenu()
         h.tap(h.described(s(R.string.learning_clear_recent)))
-        assertTrue(ShadowPopupMenu.getLatestPopupMenu() !== before)
-        assertEquals(s(R.string.learning_span_ten_minutes), ShadowPopupMenu.getLatestPopupMenu().menu.getItem(0).title.toString())
+        assertEquals(s(R.string.learning_span_ten_minutes), h.menuTitles().first())
         assertFalse(lit(R.string.floating_keyboard))
-        val spans = ShadowPopupMenu.getLatestPopupMenu()
-        assertTrue(shadowOf(spans).isShowing)
         // the input view made anew for it: the spans gone with the old one
-        h.tap(h.described(s(R.string.floating_keyboard)))
+        val spans = h.menuPopup()!!
+        assertFalse("the editor keeps the window focus", spans.isModal)
+        h.described(s(R.string.floating_keyboard)).performClick()
         assertEquals(KeyboardStyle.FLOATING, TestStyles.stored(landscape = false))
         h.after(500)
-        assertFalse(shadowOf(spans).isShowing)
+        assertFalse(spans.isShowing)
     }
 
     @Test
@@ -657,5 +657,45 @@ class ToolbarUatTest {
         val all = barButtons()
         assertTrue(all.toString(), s(R.string.status_area) in all && s(R.string.input_method_options) in all)
         assertFalse(all.toString(), s(R.string.one_handed) in all)
+    }
+
+    // with nothing selected the editor tells of no change: 选择 follows what the panel itself did
+    @Test
+    @Uat("TB-451")
+    fun selectIsLitOnlyWhileItSelects() {
+        h.start()
+        typed("你好")
+        editing()
+        val select = button(s(R.string.select))
+        h.tap(select)
+        assertTrue(select.isActivated)
+        h.tap(button(h.service.getString(android.R.string.paste)))
+        assertFalse("after 粘贴", select.isActivated)
+        h.tap(select)
+        h.described(s(R.string.backspace)).performClick()
+        h.idle()
+        assertFalse("after ⌫", select.isActivated)
+    }
+
+    // the same button, said as the bar says it
+    @Test
+    @Uat("TB-452")
+    fun thePanelSaysOnAndOffAsTheBarDoes() {
+        // more than the bar has room for: the last in ⋯
+        prefs.set(toolbarButtons, "undo,redo,text_editing,quick_phrases,clipboard,emoji,voice,input_method_settings,clear_recent,habits,one_handed,key_sound,|,hide")
+        prefs.set(AppPrefs.getInstance().keyboard.soundOnKeyPress, InputFeedbackMode.Enabled)
+        prefs.setStyleDefault()
+        h.start()
+        expand()
+        ToolbarSpacingUatTest.openMore(h)
+        h.described(s(ToolbarButtonLooks.said(ToolbarButton.KeySound, on = true)))
+        fun node(text: Int): AccessibilityNodeInfo {
+            val v = button(s(text))
+            return AccessibilityNodeInfo.obtain(v).also(v::onInitializeAccessibilityNodeInfo)
+        }
+        val floating = node(R.string.floating_keyboard)
+        assertTrue(floating.isCheckable)
+        assertFalse(floating.isChecked)
+        assertFalse("a page opened, not a switch", node(R.string.theme).isCheckable)
     }
 }

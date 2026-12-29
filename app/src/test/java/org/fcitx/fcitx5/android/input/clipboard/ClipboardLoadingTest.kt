@@ -8,12 +8,14 @@ import android.annotation.SuppressLint
 import android.widget.TextView
 import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.arch.core.executor.DefaultTaskExecutor
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -24,7 +26,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.util.concurrent.ConcurrentLinkedQueue
 
 /** While Room's first query is out, the empty panel shows the hint, not the clear button over no rows (the first load state was taken for a list). */
 @RunWith(RobolectricTestRunner::class)
@@ -60,7 +61,7 @@ class ClipboardLoadingTest {
     @Test
     fun theEmptyHistorysHintStaysWhileItsListLoads() {
         h.start()
-        runBlocking { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
         ArchTaskExecutor.getInstance().setDelegate(holding)
         h.clipboard()
         assertFalse("no query let through", held.isEmpty())
@@ -69,5 +70,14 @@ class ClipboardLoadingTest {
         assertTrue("the hint shown", shown.any { it is TextView && it.text.toString() == hint })
         val clear = h.service.getString(R.string.delete_all_recent_description)
         assertFalse("the clear button shown", shown.any { it.contentDescription == clear })
+    }
+
+    @Test
+    fun withALimitOfNoneTheEmptyHistorySaysNothingIsKept() {
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardHistoryLimit, 0)
+        h.start()
+        onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+        h.clipboard()
+        assertTrue(h.texts(h.inputView).any { it == h.service.getString(R.string.recent_empty_limit_zero) })
     }
 }

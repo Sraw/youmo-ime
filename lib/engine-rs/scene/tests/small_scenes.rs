@@ -1,4 +1,4 @@
-//! Kotlin BackspaceTopTest, AnimatedPictureTest, LetterCaseRuleTest, ZhuyinGroupsTest.
+//! Backspace top, animated picture, letter case rule, zhuyin groups.
 mod common;
 use common::*;
 use std::collections::BTreeSet;
@@ -11,6 +11,7 @@ use youmo_scene::theme::writer;
 // 展开候选's ⌫ goes where the keyboard it opens over has its own (the symbols' panel has no ⌄)
 const TYPING: [&str; 9] = ["qwerty", "nine", "k14", "k18", "luan17", "zhuyin", "zhuyin-nine", "stroke", "number"];
 
+// @Uat("KB-132", "KB-137", "KB-133")
 #[test]
 fn the_boards_of_backspace_on_top_are_the_nine_keys_the_strokes_and_the_numbers_in_every_form() {
     for (name, form) in forms::all() {
@@ -25,6 +26,7 @@ fn a_board_of_no_backspace_has_it_nowhere_on_top() {
     assert!(!forms::scene("number-row", &forms::env("number-row", &forms::block())).backspace_on_top());
 }
 
+// @Uat("KB-132")
 #[test]
 fn the_column_has_backspace_first_over_such_a_board_the_others_in_their_order_below() {
     for (name, form) in forms::all() {
@@ -163,6 +165,7 @@ fn ids(s: &[&str]) -> BTreeSet<String> {
     s.iter().map(|x| x.to_string()).collect()
 }
 
+// @Uat("ST-260")
 #[test]
 fn each_class_of_the_full_board_is_its_group_alone() {
     let groups = [("initial", INITIALS), ("medial", MEDIALS), ("final", FINALS), ("tone", TONES)];
@@ -175,6 +178,7 @@ fn each_class_of_the_full_board_is_its_group_alone() {
     assert_eq!(41, all, "every symbol key in one group");
 }
 
+// @Uat("ST-260")
 #[test]
 fn the_nine_keys_tones_are_a_class_their_mixed_groups_none() {
     assert_eq!(ids(&["r1c1", "r2c1", "r3c1", "r4c1"]), marked("zhuyin-nine", "zhuyin-nine/*.tone"));

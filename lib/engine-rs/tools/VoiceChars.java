@@ -43,7 +43,7 @@ public class VoiceChars {
         System.out.println("// Written by tools/VoiceChars.java on Java " + System.getProperty("java.version") + ": do not edit.");
         System.out.println();
         String p = ranges(punctuation);
-        System.out.println("/// `UnicodePunctuation`'s UTF-16 units, as inclusive ranges in order.");
+        System.out.println("/// Java's seven punctuation categories' UTF-16 units, as inclusive ranges in order.");
         System.out.println("#[rustfmt::skip]");
         System.out.println("pub(super) static PUNCTUATION: [(u16, u16); " + n + "] = [" + p + "\n];");
         System.out.println();

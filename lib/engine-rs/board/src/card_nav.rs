@@ -112,12 +112,6 @@ impl CardNav {
     }
 }
 
-/// Of the candidates' text.
-pub const CHAR_SCALE: f32 = 3.0;
-
-/// Of the candidates' text.
-pub const WORD_SCALE: f32 = 2.0;
-
 /// For a row or button tapped.
 pub const MIN_ROW_DP: i32 = 48;
 

@@ -291,24 +291,91 @@ final class KeysUatHarnessTests: UatHarnessCase {
     func testTheNineKeysOne() throws {
         try launch(nine: true)
         func face() -> String { h.controller.keys.scene?.keys.first { $0.id == "1" }?.label ?? "" }
-        XCTAssertEqual(face(), "，。？！")
-        XCTAssertEqual(list("1").labels, ["1", "……", "：", "；", "～", "。", "-", "@", "、", "“"])
+        XCTAssertEqual(face(), "：；～")
+        XCTAssertEqual(list("1").labels, ["1", "～", "；", "……", "：", "、", "“", "@", "-", "。"])
         flipPunctuation()
-        XCTAssertEqual(face(), ",.?!")
-        XCTAssertEqual(list("1").labels, ["1", "^", ":", ";", "~", ".", "-", "@", "\\", "\""])
+        XCTAssertEqual(face(), ":;~^")
+        XCTAssertEqual(list("1").labels, ["1", "~", ";", "^", ":", "\\", "\"", "@", "-", "."])
         flipPunctuation()
-        XCTAssertEqual(face(), "，。？！")
+        XCTAssertEqual(face(), "：；～")
         taps(["6", "4"])
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         let word = app.buttons["cand-0"].label
         swipeUp("1")
-        XCTAssertTrue(h.until { fieldText() == word }, "\(fieldText()), not the first: \(word)")
+        XCTAssertTrue(h.until { fieldText() == word + "1" }, "\(fieldText()), not the first and a 1: \(word)")
         // English's nine keys: the same, half width; changed for one it is changed for both
         try launch(nine: true, options: "english_keyboard=NineKeys,key_lists=@2\\nt9/1\tset\t*\t1\t.\t@")
         XCTAssertEqual(list("1").labels, ["1", "。", "@"])
         app.buttons["key-lang"].tap()
-        XCTAssertEqual(face(), ",.?!")
+        XCTAssertEqual(face(), "@.")
         XCTAssertEqual(list("1").labels, ["1", ".", "@"])
+    }
+
+    /// What it shows, the user's list as it pops up, is what a tap types; 分词 while typing.
+    // @Uat("KB-497")
+    func testTheNineKeysOneShowsTheUsersList() throws {
+        func face() -> String { h.controller.keys.scene?.keys.first { $0.id == "1" }?.label ?? "" }
+        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t~\t@\t1")
+        XCTAssertEqual(face(), "～@")
+        app.buttons["key-1"].tap()
+        wait("～")
+        app.buttons["key-6"].tap()
+        XCTAssertTrue(h.until { face() == "分词" })
+        // a , ends an option
+        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t?\t!\t.\t~\t，")
+        XCTAssertEqual(face(), "，。？！")
+        // the column without one of the four: they stay on the key
+        try launch(nine: true, options: "scroll_lists=@1\\nnine\tt|~")
+        XCTAssertEqual(face(), "，。？！")
+    }
+
+    /// The rest of 1's list on the bar, one picked in the mark's place; gone with the next key, ⌫ or a move.
+    // @Uat("KB-498")
+    func testTheNineKeysOneOffersTheRestOfItsList() throws {
+        func offered() -> [String] { Array(KeyboardViewController.barMarks.words.prefix(2)) }
+        try launch(nine: true)
+        app.buttons["key-1"].tap()
+        wait("：")
+        XCTAssertEqual(offered(), ["；", "～"])
+        candidate("～").tap()
+        wait("～")
+        XCTAssertEqual(offered(), ["：", "；"])
+        candidate("；").tap()
+        wait("；")
+        app.buttons["key-backspace"].tap()
+        wait("在这里打字")
+        XCTAssertEqual(offered(), [])
+        XCTAssertFalse(app.buttons["drop-predictions"].exists)
+        app.buttons["key-1"].tap()
+        wait("：")
+        app.buttons["drop-predictions"].tap()
+        XCTAssertEqual(offered(), [])
+        app.buttons["key-1"].tap()
+        app.buttons["key-6"].tap()
+        XCTAssertEqual(offered(), [])
+        XCTAssertFalse(app.buttons["drop-predictions"].exists)
+    }
+
+    // @Uat("KB-498")
+    func testMarksPastTheBarsEndAreInItsList() throws {
+        try launch(nine: true, options: "candidate_bar_count=Four,key_lists=@2\nt9/1\tset\t*\t……\t（）\t，\t。\t？\t！\t、\t～")
+        // it pops up as ， …… （） 。 and 、 ？ ！ ～ over them
+        app.buttons["key-1"].tap()
+        wait("，")
+        XCTAssertEqual(app.buttons["expand"].isHittable, true)
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual((0..<3).map { app.cells["expanded-\($0)"].label }, ["？", "！", "～"])
+        app.cells["expanded-2"].tap()
+        wait("～")
+        XCTAssertEqual(Array(KeyboardViewController.barMarks.words.prefix(2)), ["，", "……"])
+    }
+
+    func testASumStaysOnTheBarAfterOne() throws {
+        try launch(["-text", "3+3"], nine: true, options: "key_lists=@2\nt9/1\tset\t*\t=\t~")
+        app.buttons["key-1"].tap()
+        wait("3+3=")
+        XCTAssertEqual(KeyboardViewController.barMarks.words, [])
     }
 
     // MARK: 🌐
@@ -703,5 +770,243 @@ final class KeysUatHarnessTests: UatHarnessCase {
         first("你是我最喜欢的")
         app.buttons["key-space"].tap()
         wait("你是我最喜欢的")
+    }
+
+    // MARK: strokes, ⇧ held, a layout's own keys
+
+    /// A line drawn on the 14 and 18 keys and 双拼's nine is a stroke, as on the full keyboard; a tap types still.
+    // @Uat("KB-42")
+    func testStrokesOnKeysOfSeveralLetters() throws {
+        let rows = [("engine-pinyin", "pinyin_keyboard=Keys14", ["r2c3", "r1c4"], "r1c1"),
+                    ("engine-pinyin", "pinyin_keyboard=Keys18", ["r2c4", "r1c5"], "r1c1"),
+                    ("engine-shuangpin", "ShuangpinProfile=Ziranma,shuangpin_keyboard=NineKeys", ["9", "6"], "2"),
+                    ("engine-shuangpin", "ShuangpinProfile=Ziranma,shuangpin_keyboard=Keys14", ["r2c3", "r1c4"], "r1c1")]
+        try eachRow(rows, { "\($0.0) \($0.1)" }) { im, options, typed, key in
+            try launch(methods: "\(im),keyboard-us", options: options + ",key_drawing=StrokeFilter", key: "key-\(key)")
+            taps(typed)
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            let code = preedit
+            for (dx, dy, stroke) in [(90.0, 0.0, "一"), (0, 80, "丨")] {
+                swipe(key, dx, dy)
+                XCTAssertTrue(h.until { preedit.hasSuffix(stroke) }, "\(dx),\(dy): \(preedit)")
+                app.buttons["key-backspace"].tap()
+                XCTAssertEqual(preedit, code)
+            }
+            app.buttons["key-\(key)"].tap()
+            XCTAssertNotEqual(preedit, code)
+        }
+    }
+
+    /// 声调 the same way: a line to the right is the first tone.
+    // @Uat("KB-42")
+    func testATonesLineOnFourteenKeys() throws {
+        try launch(options: "pinyin_keyboard=Keys14,key_drawing=StrokeFilter", key: "key-r1c1")
+        h.controller.keys.gesture(.command("filter_kind"))
+        taps(["r2c3", "r1c4"])
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let code = preedit
+        swipe("r1c1", 90, 0)
+        XCTAssertTrue(h.until { preedit != code }, preedit)
+        XCTAssertFalse(preedit.hasSuffix("一"), preedit)
+    }
+
+    /// 乱序17's taps go with where they landed, as the full keyboard's.
+    // @Uat("SP-101")
+    func testLuan17sTapsHaveTheirPlace() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17", key: "key-lang")
+        var places: [KeyTouch?] = []
+        let tapped = h.controller.keys.tapped
+        h.controller.keys.tapped = { name, touch in
+            places.append(touch)
+            tapped(name, touch)
+        }
+        type("hh")
+        XCTAssertEqual(places.count, 2)
+        for touch in places {
+            let t = try XCTUnwrap(touch)
+            XCTAssertEqual(t.keys[Int(t.hit)].send, "h")
+        }
+        XCTAssertEqual(preedit, "hua")
+    }
+
+    /// 乱序17's keys go by their own settings, not the full keyboard's.
+    // @Uat("KB-142")
+    func testLuan17sKeysHaveTheirOwnSettings() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17,key_swipes=@1\\nfull/h.up\ttext:full", key: "key-lang")
+        swipe("h", 0, -60)
+        XCTAssertFalse(fieldText().contains("full"), fieldText())
+        XCTAssertEqual(list("d").labels.last, "U")
+        XCTAssertEqual(list("d").first, "+")
+    }
+
+    /// ⇧ held locks capitals, as a double tap; held again, off.
+    // @Uat("KB-522")
+    func testShiftHeldLocksCapitals() throws {
+        try launch(["-fieldCaps", "never"], methods: "keyboard-us", key: "key-q")
+        app.buttons["key-shift"].press(forDuration: 0.6)
+        type("qw")
+        XCTAssertEqual(fieldText(), "QW")
+        app.buttons["key-shift"].press(forDuration: 0.6)
+        type("e")
+        XCTAssertEqual(fieldText(), "QWe")
+    }
+
+    private func putLayout(_ board: String, _ change: (String) -> String) throws {
+        let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: board, withExtension: "xml"))
+        var text = change(try String(contentsOf: file, encoding: .utf8))
+        let head = try XCTUnwrap(text.range(of: "id=\"\(board)\" name=\"[^\"]*\"", options: .regularExpression))
+        text.replaceSubrange(head, with: "id=\"my-\(board)\" name=\"我的\" based-on=\"\(board)\"")
+        let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try text.write(to: dir.appendingPathComponent("my-\(board).xml"), atomically: true, encoding: .utf8)
+    }
+
+    /// docs/layout-format.md's commands as a key's own tap, and code: whatever ⇧ is.
+    // @Uat("ST-720")
+    func testAnImportedLayoutsCommandsAreTapped() throws {
+        func shown<V: UIView>(_: V.Type) -> V? {
+            func find(_ v: UIView) -> V? { v as? V ?? v.subviews.lazy.compactMap(find).first }
+            return find(h.controller.view)
+        }
+        let rows: [(String, () -> Bool)] = [
+            ("ime-picker", { shown(MethodPicker.self) != nil }), ("quickphrase", { shown(CandidateBar.self)?.shown.quick == true }), ("unicode", { self.preedit.hasPrefix("Unicode") }),
+            ("newline", { self.h.proxy.text == "字\n" }), ("shortcut:cursor_left", { self.h.proxy.selection.location == 0 }),
+            ("code:U+00E9", { self.h.proxy.text == "字é" }),
+        ]
+        try eachRow(rows, { $0.0 }) { send, done in
+            try harness()
+            try putLayout("qwerty") { 
+                $0.replacingOccurrences(of: #"id="comma" role="comma""#, with: #"id="cmd""#)
+                    .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: "label=\"令\" send=\"\(send)\"")
+            }
+            try launch(["-text", "字"], options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty")
+            app.buttons["key-shift"].tap()
+            app.buttons["key-cmd"].tap()
+            XCTAssertTrue(done(), "\(send): \(h.proxy.text) \(preedit) \(app.debugDescription)")
+        }
+    }
+
+    /// A row of the filters' commands on the nine keys of 双拼: a stroke, a tone, and ⌫ after each; nothing typed, nothing done.
+    // @Uat("ST-737")
+    func testARowOfFilterKeysNarrowsTheCandidates() throws {
+        let filters = ["stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z", "tone_1", "tone_2", "tone_3", "tone_4"]
+        try harness()
+        try putLayout("nine") {
+            let keys = filters.map { "<key id=\"\($0)\" kind=\"function\" label=\"\($0)\" width=\"11\" send=\"shortcut:\($0)\"/>" }.joined()
+            return $0.replacingOccurrences(of: "<row", with: "<row>\(keys)</row><row", range: $0.range(of: "<row"))
+        }
+        try launch(["-text", "字"], methods: "engine-shuangpin,keyboard-us",
+                   options: "ShuangpinProfile=Ziranma,shuangpin_keyboard=Custom,shuangpin_keyboard_layout=my-nine", key: "key-4")
+        filters.forEach { app.buttons["key-\($0)"].tap() }
+        XCTAssertEqual(h.proxy.text + preedit, "字")
+        app.buttons["key-4"].tap()
+        app.buttons["key-5"].tap()
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let first = app.buttons["cand-0"].label, typed = preedit
+        // 好 has every tone, and would stay first by one alone
+        for (keys, word) in [(["stroke_z", "stroke_p"], "好"), (["tone_1", "stroke_n", "stroke_h"], "高"), (["tone_4", "stroke_s"], "号")] {
+            keys.forEach { app.buttons["key-\($0)"].tap() }
+            XCTAssertTrue(h.until(5) { app.buttons["cand-0"].label == word }, "\(keys): \(app.buttons["cand-0"].label)")
+            keys.forEach { _ in app.buttons["key-backspace"].tap() }
+            XCTAssertTrue(h.until(5) { app.buttons["cand-0"].label == first }, "⌫ after \(keys): \(app.buttons["cand-0"].label)")
+            XCTAssertEqual(preedit, typed)
+        }
+        XCTAssertEqual(h.proxy.text.first, "字")
+    }
+
+    /// A private code the engine refuses types nothing: the selection stays.
+    // @Uat("ST-720")
+    func testACodeNoEngineTakesLeavesTheSelection() throws {
+        try harness()
+        try putLayout("qwerty") {
+            $0.replacingOccurrences(of: #"id="comma" role="comma""#, with: #"id="cmd""#)
+                .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: #"label="码" send="code:U+E123""#)
+        }
+        try launch(["-text", "字"], options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty")
+        h.proxy.select(NSRange(location: 0, length: 1))
+        // closed for memory, its pack gone since: no engine takes the key
+        h.removePack()
+        Typing.shared.close()
+        app.buttons["key-cmd"].tap()
+        XCTAssertEqual(h.proxy.text, "字")
+        XCTAssertEqual(h.proxy.calls.filter { $0.hasPrefix("insert") }, [])
+    }
+
+    /// `direction="horizontal"`: a scroll list's items side by side, scrolled left and right.
+    // @Uat("ST-721")
+    func testAnImportedLayoutsScrollListMayGoAcross() throws {
+        try harness()
+        try putLayout("number") {
+            $0.replacingOccurrences(of: #"list="number" width="16" rows="3""#, with: #"list="number" direction="horizontal" width="40" show="3""#)
+        }
+        try launch(options: "number_keyboard_layout=my-number,scroll_lists=@1\\nnumber\tt|%\tt|a\tt|b\tt|c\tt|d")
+        app.buttons["key-numbers"].tap()
+        func at(_ t: String) throws -> CGRect { h.frame(of: try XCTUnwrap(h.find("scroll-\(t)"), app.debugDescription)) }
+        let (first, second) = (try at("%"), try at("a"))
+        XCTAssertEqual(first.minY, second.minY)
+        XCTAssertEqual(first.maxX, second.minX, accuracy: 1)
+        // UIKit's own pan is not faked: where it would end, and where the list rests instead
+        let list = try XCTUnwrap((h.find("scroll-a") as? UIView)?.superview as? SlotList)
+        var end = CGPoint(x: first.width * 0.8, y: 0)
+        list.delegate?.scrollViewWillEndDragging?(list, withVelocity: .zero, targetContentOffset: &end)
+        list.contentOffset = end
+        h.settle()
+        XCTAssertEqual(try at("a").minX, first.minX, accuracy: 2, "scrolled by one")
+        let was = h.proxy.text
+        app.buttons["scroll-a"].tap()
+        XCTAssertEqual(h.proxy.text, was + "a")
+    }
+
+    /// 五笔's 全部字根 at 紧凑, where two lines of roots cannot be read: names, held as names are.
+    // @Uat("TBL-51")
+    func testWubisAllRootsAreItsNamesAtCompact() throws {
+        for (upright, turned, compact) in [(20, 34, true), (30, 49, false)] {
+            try launch(methods: "engine-wubi,keyboard-us",
+                       options: "Wubi/KeyLabels=Roots,keyboard_height_follow_theme=false,keyboard_height_percent=\(upright),"
+                        + "keyboard_height_percent_landscape=\(turned)")
+            XCTAssertEqual(h.controller.keys.compact, compact, "\(upright)")
+            XCTAssertEqual(face("g")?.label == "王", compact, "\(upright): \(face("g")?.label ?? "")")
+            XCTAssertEqual(h.controller.keys.method.table?.roots.isEmpty, compact)
+        }
+    }
+
+    /// 五笔's names on the keys: the corner is the letter, but where the user set the swipe.
+    func testALettersCornerUnderItsNameIsWhatTheUserSet() throws {
+        try launch(methods: "engine-wubi,keyboard-us", options: "Wubi/KeyLabels=Names,key_swipes=@1\\nfull/q.up\tpress_u002f")
+        XCTAssertEqual(face("q")?.label, "金")
+        XCTAssertTrue(drawn("q").contains("/"), "\(drawn("q"))")
+        XCTAssertTrue(drawn("w").contains { $0.lowercased() == "w" }, "\(drawn("w"))")
+    }
+
+    /// A user's layout: `commit:;` is that mark in Chinese too; a number pad's `pad=full` keys are there.
+    // @Uat("KB-523")
+    func testAUsersLayoutsKeys() throws {
+        try harness()
+        try putLayout("qwerty") { $0.replacingOccurrences(of: #"<key id="q" label="{case:q}" send="q""#, with: #"<key id="q" label="{case:q}" send="commit:;""#) }
+        try putLayout("number") {
+            $0.replacingOccurrences(of: #"<key id="=" kind="letter""#, with: #"<key id="padkey" when="pad=full" kind="letter""#)
+        }
+        try launch(options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty,number_keyboard_layout=my-number")
+        app.buttons["key-;"].tap()
+        XCTAssertEqual(fieldText(), ";")
+        app.buttons["key-shift"].tap()
+        app.buttons["key-;"].tap()
+        XCTAssertEqual(fieldText(), ";;")
+        XCTAssertEqual(face("w")?.label, "w", "⇧ once is used up by it")
+        app.buttons["key-numbers"].tap()
+        XCTAssertTrue(h.controller.keys.scene?.keys.contains { $0.id == "padkey" } == true, app.debugDescription)
+    }
+
+    // @Uat("KB-551")
+    func testOffTheHeldKeyNothingIsPickedAndBackOnItPicksAgain() throws {
+        try launch()
+        let q = at("q")
+        let out: [(CGFloat, CGFloat, Double)] = [(q.x, q.y, 0), (q.x, q.y + 1, 0.7), (q.x, q.y + 80, 0.8), (q.x, q.y + 80, 0.9)]
+        h.touches([out])
+        h.advance(1)
+        XCTAssertEqual(h.proxy.text, "", "let go off the key")
+        h.touches([out + [(q.x, q.y, 1.0), (q.x, q.y, 1.1)]])
+        h.advance(1)
+        XCTAssertEqual(h.proxy.text, "1", "back on it")
     }
 }

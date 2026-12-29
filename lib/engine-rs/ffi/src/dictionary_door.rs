@@ -270,6 +270,12 @@ pub fn imported_text(bytes: Vec<u8>) -> String {
     word_lists::decode(&bytes)
 }
 
+/// [imported_text] of a file the user picked; None for one that is no text.
+#[uniffi::export]
+pub fn picked_text(bytes: Vec<u8>) -> Option<String> {
+    word_lists::picked_text(&bytes).ok()
+}
+
 /// Whether a file that starts with [head] is an export of the user dictionary this app wrote.
 #[uniffi::export]
 pub fn is_own_export(head: Vec<u8>) -> bool {

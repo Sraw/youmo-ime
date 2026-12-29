@@ -3,7 +3,7 @@
 
 //! Whether two starts are in one field (ime-core's `VoiceCommit.sameField` and `FieldTrack`).
 
-/// As `ContextMemory`'s field is named, so the inputs one view holds (a WebView's) are told apart.
+/// As `FieldWritten`'s field is named, so the inputs one view holds (a WebView's) are told apart.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Field {
     pub package: Option<String>,

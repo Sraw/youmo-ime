@@ -1,8 +1,8 @@
-//! Kotlin layout/ExampleLayoutsTest and GroupsTest: the layout maker's examples, each checked clean and drawn as the app
+//! The layout maker's examples, each checked clean and drawn as the app
 //! draws a layout of the user's; a grouped keyboard's letters.
 mod common;
 use common::forms::{self, fragments};
-use common::{material_light, ok, src, test_data};
+use common::{hold_data, material_light, ok, src, test_data};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
 use youmo_scene::engine::scene_builder::SceneBuilder;
@@ -13,7 +13,7 @@ use youmo_scene::layout::model::groups;
 use youmo_scene::layout::reader;
 use youmo_scene::scene_text;
 
-const IDS: [&str; 3] = ["k17", "azerty", "big-number"];
+const IDS: [&str; 4] = ["k17", "xiaohe17", "azerty", "big-number"];
 
 fn example(id: &str) -> String {
     std::fs::read_to_string(src().join(format!("../../../web/theme-maker/examples/layouts/{id}.layout"))).unwrap()
@@ -45,20 +45,24 @@ fn strs(s: &[&str]) -> Vec<String> {
     s.iter().map(|s| s.to_string()).collect()
 }
 
+// @Uat("ST-177", "ST-178", "ST-179")
 #[test]
 fn each_checks_clean_where_it_says_it_is_used() {
     let used = [
-        ("k17", strs(&["pinyin"]), strs(&[])),
-        ("azerty", strs(&["pinyin", "shuangpin", "english", "table"]), strs(&[])),
-        ("big-number", strs(&[]), strs(&["full"])),
+        ("k17", "0.6.1", strs(&["pinyin", "shuangpin", "table"]), strs(&[])),
+        ("xiaohe17", "0.8.1", strs(&["pinyin", "shuangpin", "table"]), strs(&[])),
+        ("azerty", "0.6.1", strs(&["pinyin", "shuangpin", "english", "table"]), strs(&[])),
+        ("big-number", "0.6.1", strs(&[]), strs(&["full"])),
     ];
     let s = sources();
-    for (id, ims, pads) in used {
-        let r = check::check(&example(id), &s, "0.6.1", Some(&material_light()), true);
+    for (id, app, ims, pads) in used {
+        let r = check::check(&example(id), &s, app, Some(&material_light()), true);
         assert!(r.errors.is_empty(), "{id}: {:?}", r.errors);
-        assert!(r.warnings.is_empty(), "{id}: {:?}", r.warnings);
+        // 二笔's `;` is no key of a 双拼 layout's
+        let told: Vec<&str> = r.warnings.iter().map(|w| w.key.as_str()).collect();
+        assert_eq!(told, if id == "xiaohe17" { vec!["table-some"] } else { vec![] }, "{id}: {:?}", r.warnings);
         assert_eq!((ims, pads), (r.ims, r.pads), "{id}");
-        assert_eq!("0.6.1", r.min_app, "{id}");
+        assert_eq!(app, r.min_app, "{id}");
     }
 }
 
@@ -106,20 +110,17 @@ fn shots() -> Vec<(String, Option<String>)> {
     out
 }
 
+// @Uat("ST-177", "ST-178", "ST-179")
 #[test]
 fn each_drawn_in_every_form_as_held() {
-    let shots: Vec<(String, String)> = shots().into_iter().filter_map(|(n, t)| t.map(|t| (n, t))).collect();
-    let failed: Vec<String> = shots
-        .iter()
-        .filter(|(name, text)| test_data(&format!("example-layouts/{name}.txt")) != *text)
-        .map(|(name, _)| format!("example-layouts/{name}.txt differs"))
-        .collect();
-    assert!(failed.is_empty(), "{failed:?}");
-    let mut written: Vec<String> = shots.iter().map(|(n, _)| format!("{n}.txt")).collect();
+    let shots = shots().into_iter().filter_map(|(n, t)| Some((format!("example-layouts/{n}.txt"), t?)));
+    let shots: Vec<(String, String)> = shots.collect();
+    hold_data(&shots);
+    let mut written: Vec<String> = shots.iter().map(|(n, _)| n.clone()).collect();
     written.sort();
     let mut held: Vec<String> = std::fs::read_dir(src().join("commonTest/data/example-layouts"))
         .unwrap()
-        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .map(|e| format!("example-layouts/{}", e.unwrap().file_name().to_string_lossy()))
         .collect();
     held.sort();
     assert_eq!(written, held, "a snapshot no shot writes");

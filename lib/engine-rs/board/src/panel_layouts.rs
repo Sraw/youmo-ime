@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The number keyboard's and symbol panel's layout (ime-core's `PanelLayouts`): one choice each for every input method;
+//! The number keyboard's and symbol panel's layout: one choice each for every input method;
 //! a number board serves the pads its `pads=` names (`full` by default).
 
 use youmo_scene::kt::oget;

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A merged dictionary's words coded for one table (`table/CodedIndex.kt`): two characters or more, none the table
+//! A merged dictionary's words coded for one table: two characters or more, none the table
 //! has so. File: a header (magic, version, key, code width, count), then records sorted by code length, code, place
 //! (the code NUL-padded to the width, then the place), then a CRC32; big-endian, as Kotlin's streams write it, so
 //! either side reads what the other built. A cache, rebuilt whenever the key differs.
 
 use super::TableDictionary;
 use super::merged::Coded;
-use super::rules::code_point_count;
 use crate::data::Bytes;
 use crate::platform::{LogFile, UserFiles};
+use crate::text::code_point_count;
 use crate::user::dictionary_file::DictionaryFile;
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -385,39 +385,45 @@ impl Iterator for Longer<'_> {
     }
 }
 
-/// `InBackground<CodedIndex>` for one table: the index of the merged file asked last, made in place or on an
-/// executor; a later ask stops an earlier make, whose result is then dropped.
-#[derive(Default)]
-pub struct Indexing<K> {
+/// `InBackground<CodedIndex>` for one table, or another index [T] of a merged file: the index of the merged file asked
+/// last, made in place or on an executor; a later ask stops an earlier make, whose result is then dropped.
+pub struct Indexing<K, T = CodedIndex> {
     asked: Option<K>,
-    slot: Arc<Mutex<Slot>>,
+    slot: Arc<Mutex<Slot<T>>>,
+    // the last make failed, told
+    fell: bool,
 }
 
-#[derive(Default)]
-struct Slot {
+impl<K, T> Default for Indexing<K, T> {
+    fn default() -> Self {
+        Indexing { asked: None, slot: Arc::new(Mutex::new(Slot { asks: 0, made: None, failed: None })), fell: false }
+    }
+}
+
+struct Slot<T> {
     asks: u64,
-    made: Option<Arc<CodedIndex>>,
+    made: Option<Arc<T>>,
     failed: Option<io::Error>,
 }
 
-fn slot(s: &Mutex<Slot>) -> std::sync::MutexGuard<'_, Slot> {
+fn slot<T>(s: &Mutex<Slot<T>>) -> std::sync::MutexGuard<'_, Slot<T>> {
     s.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// A make's work: given whether it is still asked for, the index or what failed.
-pub type MakeIndex = Box<dyn FnOnce(&dyn Fn() -> bool) -> io::Result<CodedIndex> + Send>;
+pub type MakeIndex<T = CodedIndex> = Box<dyn FnOnce(&dyn Fn() -> bool) -> io::Result<T> + Send>;
 
 /// [MakeIndex] holding what stays on the asking thread.
-pub type MakeHere<'w> = Box<dyn FnOnce(&dyn Fn() -> bool) -> io::Result<CodedIndex> + 'w>;
+pub type MakeHere<'w, T = CodedIndex> = Box<dyn FnOnce(&dyn Fn() -> bool) -> io::Result<T> + 'w>;
 
 /// How an ask makes its index: [Make::Sent] to an executor (in place where there is none or it refuses), or
 /// [Make::Here], holding what cannot cross threads.
-pub enum Make<'w> {
-    Sent(MakeIndex),
-    Here(MakeHere<'w>),
+pub enum Make<'w, T = CodedIndex> {
+    Sent(MakeIndex<T>),
+    Here(MakeHere<'w, T>),
 }
 
-impl<K> Indexing<K> {
+impl<K, T: Send + Sync + 'static> Indexing<K, T> {
     /// `get`: the index made for [key] (compared by [same]), None while being made. [work] is asked once per key.
     /// A make's failure is told [on_error] on the asking thread, at this ask or the next.
     pub fn get<'w>(
@@ -425,13 +431,14 @@ impl<K> Indexing<K> {
         key: K,
         same: impl Fn(&K, &K) -> bool,
         executor: Option<&dyn crate::store::Executor>,
-        work: impl FnOnce() -> Make<'w>,
+        work: impl FnOnce() -> Make<'w, T>,
         on_error: &dyn Fn(io::Error),
-    ) -> Option<Arc<CodedIndex>> {
+    ) -> Option<Arc<T>> {
         if self.asked.as_ref().is_some_and(|k| same(k, &key)) {
             return self.made(on_error);
         }
         self.asked = Some(key);
+        self.fell = false;
         let ask = {
             let mut s = slot(&self.slot);
             s.asks += 1;
@@ -442,7 +449,7 @@ impl<K> Indexing<K> {
         let shared = self.slot.clone();
         let still = move || slot(&shared).asks == ask;
         let shared = self.slot.clone();
-        let keep = move |made: io::Result<CodedIndex>| {
+        let keep = move |made: io::Result<T>| {
             let mut s = slot(&shared);
             if s.asks == ask {
                 match made {
@@ -473,15 +480,23 @@ impl<K> Indexing<K> {
         self.made(on_error)
     }
 
-    fn made(&self, on_error: &dyn Fn(io::Error)) -> Option<Arc<CodedIndex>> {
+    fn made(&mut self, on_error: &dyn Fn(io::Error)) -> Option<Arc<T>> {
         let (made, failed) = {
             let mut s = slot(&self.slot);
             (s.made.clone(), s.failed.take())
         };
         if let Some(e) = failed {
+            self.fell = true;
             on_error(io::Error::new(e.kind(), format!("coding the merged dictionaries for a table: {e}")));
         }
         made
+    }
+
+    /// The next [get](Self::get) makes again what the last could not (a full disk).
+    pub fn retry(&mut self) {
+        if std::mem::take(&mut self.fell) {
+            self.asked = None;
+        }
     }
 
     /// Stops a make under way, as the engines close: it writes nothing more.

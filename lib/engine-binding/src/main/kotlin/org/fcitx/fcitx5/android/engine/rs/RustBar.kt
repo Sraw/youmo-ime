@@ -51,19 +51,26 @@ object RustBar {
     /** The expanded page's. */
     fun columns(landscape: Boolean): Int = if (TouchLibrary.loaded) columnsAcross(landscape) else 1
 
+    /** The px of a bar button's icon drawn [dp] at 100%: [percent] of it as the theme says, no more than a slot [cell] px wide in a row [row] px high holds. */
+    fun iconSide(dp: Int, percent: Double, cell: Int, row: Int, density: Float): Int =
+        if (TouchLibrary.loaded) iconSideOf(dp, percent, cell, row, density) else (dp * density).toInt()
+
+    /** The icon [name]'s % by [rules], a "name\tscenes\tpercent" line each, the winning one last; null where they set none. */
+    fun iconPercent(name: String, rules: String): Double? =
+        if (TouchLibrary.loaded) iconPercentOf(name, rules).takeIf { it > 0 } else null
+
     /** 展开候选's bar under the list and keys, the list's rows [row] px high. */
     fun filterBarHeight(row: Int): Int = if (TouchLibrary.loaded) filterBarHeightOf(row) else row
 
     /**
-     * What that bar filters [im]'s candidates by: [FILTER_NONE] (no bar), [FILTER_STROKES], [FILTER_TONES] (and strokes),
-     * [FILTER_SINGLES] (lone characters alone); 全/单 and × in each.
+     * What that bar filters [im]'s candidates by: [FILTER_NONE] (no bar), [FILTER_KINDS] (strokes or tones, the
+     * key between them) or [FILTER_TONES] (tones alone); 全/单 and × in each.
      */
     fun filterBar(im: String): Int = if (TouchLibrary.loaded) filterBarOf(im) else FILTER_NONE
 
     const val FILTER_NONE = 0
-    const val FILTER_STROKES = 1
-    const val FILTER_TONES = 2
-    const val FILTER_SINGLES = 3
+    const val FILTER_KINDS = 2
+    const val FILTER_TONES = 3
 
     /**
      * The columns of [columns] each word takes into [spans], the first from column [at]; [ems] the [n] words' widths, the
@@ -85,6 +92,9 @@ object RustBar {
     ): Int
     @JvmStatic private external fun columnsAcross(landscape: Boolean): Int
     @JvmStatic private external fun filterBarHeightOf(row: Int): Int
+
+    @JvmStatic private external fun iconPercentOf(name: String, rules: String): Double
+    @JvmStatic private external fun iconSideOf(dp: Int, percent: Double, cell: Int, row: Int, density: Float): Int
     @JvmStatic private external fun filterBarOf(im: String): Int
     @Suppress("LongParameterList")
     @JvmStatic private external fun spans(columns: Int, at: Int, ems: FloatArray, n: Int, ends: Boolean, spans: IntArray)

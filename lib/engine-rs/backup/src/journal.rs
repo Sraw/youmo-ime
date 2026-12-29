@@ -359,7 +359,7 @@ fn unchosen(dir: &Path, theme: &str, listed: &mut Value) -> Result<Vec<String>, 
     let chosen = |k: &str, v: &Value| k.ends_with("_theme") && v.as_str().is_some_and(|t| theme_version(t).0 == theme);
     let left: Vec<String> = values.iter().filter(|(k, v)| chosen(k, v)).map(|(k, _)| k.clone()).collect();
     if !left.is_empty() {
-        values.retain(|k, _| !left.contains(k));
+        values.retain(|k, _| !left.iter().any(|l| k == l || k.strip_suffix("_kept") == Some(l)));
         let json = format!("{v}\n");
         disk::put(&at, json.as_bytes()).map_err(refusal)?;
         listed[SETTINGS_JSON] = json.len().into();

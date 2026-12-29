@@ -4,11 +4,16 @@
  */
 package org.fcitx.fcitx5.android.ui.main
 
+import java.util.concurrent.atomic.AtomicInteger
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
+import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.Shelf
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceShelves
@@ -21,7 +26,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.concurrent.atomic.AtomicInteger
 
 /** The home page's 语音输入 row: what the page holds while voice runs, else why it does not, said anew as the pack changes. */
 @RunWith(RobolectricTestRunner::class)
@@ -98,5 +102,24 @@ class MainFragmentVoiceRowTest {
     private companion object {
         const val RETURNS = 3
         const val SETTLE_MS = 50L
+    }
+
+    @Test
+    @Uat("GD-22")
+    fun thePacksRowSaysTheTextPackIsNotIn() {
+        TestShelves.use(text = false)
+        st.activity
+        st.idle()
+        fun packs() = st.pref(R.string.packs).summary?.toString()
+        assertEquals(st.s(R.string.pack_text_needed), packs())
+        val whole = TestShelves.shelf(PackKind.TEXT)
+        val manifest = (whole.status(PackKind.TEXT) as PackStatus.Ready).manifest
+        PackStore.useShelf(object : Shelf by whole {
+            override fun status(kind: PackKind) = PackStatus.Damaged(manifest)
+        })
+        val damaged = st.s(R.string.pack_text_status, st.s(R.string.pack_status_damaged, manifest.version))
+        until("damaged said", { packs() }, step = st::idle) { packs() == damaged }
+        TestShelves.use()
+        until("in", { packs() }, step = st::idle) { packs() == st.s(R.string.home_packs_summary) }
     }
 }

@@ -5,38 +5,20 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import java.util.concurrent.Executor
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
 
 /** Off-input-thread work queued or running; zero is part of the debug build's idle signal, which device UAT waits for so late results are not read half-way. */
 open class BackgroundCount internal constructor() {
     private val running = AtomicInteger()
-    private val lock = ReentrantLock()
-    private val none = lock.newCondition()
 
     val busy: Int get() = running.get()
 
     /** [work], counted from now till it has run. */
     fun counted(work: Runnable): Runnable = Counted(work, this, null)
 
-    /** Waits up to [timeoutMillis] for [busy] to reach zero; false if it has not. */
-    fun awaitIdle(timeoutMillis: Long): Boolean {
-        var left = TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
-        lock.withLock {
-            while (running.get() > 0) {
-                if (left <= 0) return false
-                left = none.awaitNanos(left)
-            }
-        }
-        return true
-    }
-
     private fun ended() {
-        // signalled under the lock, so a waiter between its check and its wait still hears it
-        if (running.decrementAndGet() == 0) lock.withLock { none.signalAll() }
+        running.decrementAndGet()
     }
 
     /**

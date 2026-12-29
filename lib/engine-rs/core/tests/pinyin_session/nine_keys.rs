@@ -308,6 +308,29 @@ fn a_letter_taken_is_an_initial() {
     assert!(preedit(&m).starts_with("m'") && shown(&m)[0].starts_with('米'));
 }
 
+// @Uat("T9-120")
+#[test]
+fn a_z_taken_reads_zh_too_as_a_typed_one_does() {
+    let l = || {
+        lexicon(
+            &[
+                ("中国", -3.0, "zhong guo"),
+                ("在", -2.0, "zai"),
+                ("中", -2.0, "zhong"),
+                ("怎", -2.5, "zen"),
+                ("国", -2.5, "guo"),
+            ],
+            &[],
+        )
+    };
+    let mut s = over(l());
+    let page = s.keys("9");
+    let page = take(&mut s, &page, "z");
+    assert_eq!((preedit(&page), shown(&page).contains(&"中".to_string())), ("z".into(), true));
+    let page = s.keys("4");
+    assert_eq!((preedit(&page), shown(&page)[0].clone()), ("z'g".into(), "中国".into()));
+}
+
 #[test]
 fn enter_puts_in_the_pinyin_shown_and_not_the_digits() {
     let mut s = nine();
@@ -334,7 +357,7 @@ fn a_fuzzy_reading_shows_and_commits_its_whole_syllable() {
 }
 
 #[test]
-fn a_separator_typed_shows_once_and_stays_through_a_syllable_taken_and_given_back() {
+fn a_separator_typed_shows_once_and_is_deleted_before_a_syllable_taken_is_given_back() {
     let mut s = nine();
     let read = preedit(&s.keys("64"));
     assert_eq!(preedit(&s.key('1')), format!("{read}'"));
@@ -349,16 +372,18 @@ fn a_separator_typed_shows_once_and_stays_through_a_syllable_taken_and_given_bac
         s.act(Action::Backspace);
     }
     assert_eq!(preedit(&s.act(Action::Backspace)), "ni'");
+    assert_eq!(preedit(&s.act(Action::Backspace)), "ni");
     let back = s.act(Action::Backspace);
-    assert_eq!((preedit(&back), bar(&back)), ("ni'".into(), NI_BAR.map(String::from).to_vec()));
+    assert_eq!((preedit(&back), bar(&back)), ("ni".into(), NI_BAR.map(String::from).to_vec()));
     // pressed for after: the syllable's own unseen one shows, the user's from now on
     s.act(Action::Reset);
     s.keys("64");
     assert_eq!(preedit(&s.act(Action::Syllable { index: 0, of: -1 })), "ni");
     assert_eq!(preedit(&s.key('1')), "ni'");
     assert_eq!(preedit(&s.key('1')), "ni'");
+    assert_eq!(preedit(&s.act(Action::Backspace)), "ni");
     let back = s.act(Action::Backspace);
-    assert_eq!((preedit(&back), bar(&back)), ("ni'".into(), NI_BAR.map(String::from).to_vec()));
+    assert_eq!((preedit(&back), bar(&back)), ("ni".into(), NI_BAR.map(String::from).to_vec()));
 }
 
 #[test]

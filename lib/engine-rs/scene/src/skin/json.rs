@@ -1,4 +1,4 @@
-//! `SkinJson.kt`: JSON read as plain data (FlorisBoard's `extension.json` and stylesheets): an object in its order, a
+//! JSON read as plain data (FlorisBoard's `extension.json` and stylesheets): an object in its order, a
 //! number its text. Lenient where it costs nothing (a trailing comma); none for text that is no JSON at all; held to
 //! [super::yaml::MAX_DEPTH]. Read by UTF-16 units, as Kotlin's.
 

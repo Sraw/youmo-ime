@@ -11,7 +11,7 @@ use youmo_scene::keys::{DefaultList, KeyId};
 use youmo_scene::kt::{OBuild, OMap, is_whitespace, oget, oput};
 use youmo_scene::skin::text::lines;
 
-use crate::shortcut::{escape, unescape};
+use crate::shortcut::{escape, presses, unescape};
 use crate::swipe_slots::{COPIED, same_entries, sorted};
 
 /// The default's, none, or the item of `Literal`'s text.
@@ -52,16 +52,24 @@ pub enum ItemMark {
     Variables,
     /// 不转中文标点 (`r`).
     AsIs,
+    /// 按键 (`k`), of a character [presses] alone: 0.8.0 and before read it as unmarked.
+    Press,
 }
 
 impl ItemMark {
-    fn letter(self) -> char {
-        if self == Self::Variables { 'v' } else { 'r' }
+    pub const ALL: [Self; 3] = [Self::Variables, Self::AsIs, Self::Press];
+
+    pub fn letter(self) -> char {
+        match self {
+            Self::Variables => 'v',
+            Self::AsIs => 'r',
+            Self::Press => 'k',
+        }
     }
 
     // one mark an item: of variables, typed as it is already, over as-is; an unknown letter (a later version's) as none
     fn of(letters: &str) -> Option<Self> {
-        [Self::Variables, Self::AsIs].into_iter().find(|m| letters.contains(m.letter()))
+        Self::ALL.into_iter().find(|m| letters.contains(m.letter()))
     }
 }
 
@@ -93,7 +101,7 @@ impl UserList {
             if items.len() == MAX_ITEMS {
                 break;
             }
-            let mark = stored.get(text.as_str()).copied();
+            let mark = stored.get(text.as_str()).copied().filter(|m| *m != ItemMark::Press || can_press(text));
             let item = clip(text, mark);
             if let Some(mark) = mark {
                 marks.entry(item).or_insert(mark);
@@ -103,7 +111,12 @@ impl UserList {
             }
         }
         let first = match &self.first {
-            First::Literal(text) => First::Literal(clip(text, Some(ItemMark::Variables)).into()),
+            // cut as its item was; 0.8.0 stored it whole beside an item it had cut
+            First::Literal(text) => {
+                let (whole, cut) = (clip(text, Some(ItemMark::Variables)), clip(text, None));
+                let has = |t: &str| items.iter().any(|i| i == t);
+                First::Literal(if !has(whole) && has(cut) { cut } else { whole }.into())
+            }
             first => first.clone(),
         };
         let marks = items.iter().filter_map(|t| Some((t.clone(), *marks.get(t.as_str())?))).collect();
@@ -118,6 +131,12 @@ impl UserList {
             && default.items().iter().map(|i| &i.text).eq(&self.items)
             && self.first.of(&self.items) == default.first.as_ref().map(|f| f.text.as_str())
     }
+}
+
+/// Whether an item may be 按键 (`ItemMark::Press`).
+pub fn can_press(item: &str) -> bool {
+    let mut chars = item.chars();
+    chars.next().is_some_and(presses) && chars.next().is_none()
 }
 
 pub(crate) fn is_blank(s: &str) -> bool {
@@ -206,6 +225,11 @@ impl KeyLists {
         oput(&mut self.lists, id, list.cleaned());
     }
 
+    /// [KeyLists::put] of many whose keys have none, which the caller looked up: no scan for each.
+    pub fn add_new(&mut self, lists: Vec<(KeyId, UserList)>) {
+        self.lists.extend(lists.into_iter().map(|(id, l)| (id, l.cleaned())));
+    }
+
     pub fn mark_copied(&mut self, mark: &str) {
         self.copied.insert(mark.into());
     }
@@ -257,6 +281,11 @@ impl KeyLists {
     /// The one version `key_lists_migration::upgrade` changes.
     pub fn is_version_1(text: &str) -> bool {
         header(text) == HEADER_1
+    }
+
+    /// A later version's: read as none, never written over.
+    pub fn newer(text: &str) -> bool {
+        Self::parse(text, true).is_none() && !Self::needs_migration(text)
     }
 
     /// None where not this format. A `set` of no items is off (`empty_is_off`; `@1`'s upgrade reads it as is).

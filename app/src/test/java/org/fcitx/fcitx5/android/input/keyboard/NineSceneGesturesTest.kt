@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.centre
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
@@ -114,7 +115,7 @@ class NineSceneGesturesTest {
         assertTrue(scene.joinToString("\n"), scene.any { it.startsWith("5 long press: [") && "J" in it && "5" in it && "l" in it })
     }
 
-    // shown as typed: ，。？！ with Chinese punctuation on, , . ? ! off, toggled with the keyboard up
+    // shown as typed, full-width with Chinese punctuation on, half off, toggled with the keyboard up
     @Test
     fun pinyinsOneAndColumnTypeAsThePunctuationMapsThem() {
         val out = harness(Variant(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS)).use { h ->
@@ -134,7 +135,7 @@ class NineSceneGesturesTest {
             out
         }
         GestureSnapshot.check("nine-pinyin-punctuation", out)
-        assertEquals(listOf("on: 1=，。？！ column=[，, 。, ？, ！, …, 、, ：, ～, @]", "on typed: ，，！", "off: 1=,.?! column=[,, ., ?, !, …, 、, :, ~, @]", "off typed: ,,!"), out)
+        assertEquals(listOf("on: 1=：；～ column=[，, 。, ？, ！, …, 、, ：, ～, @]", "on typed: ：，！", "off: 1=:;~^ column=[,, ., ?, !, …, 、, :, ~, @]", "off typed: :,!"), out)
     }
 
     private fun column(h: KeyboardHarness): List<TextView> = KeyboardHarness.all(h.keyboard).filterIsInstance<ScrollView>().first { h.shown(it) }
@@ -158,7 +159,7 @@ class NineSceneGesturesTest {
         val scene = gestures(Variant(SHUANGPIN, ImKeyboards.Chosen(shuangpin = ImKeyboard.NINE_KEYS), ShuangpinScheme.MICROSOFT))
         GestureSnapshot.check("nine-shuangpin-microsoft", scene)
         assertTrue(scene.first(), "5=JKL/5" in scene.first())
-        assertTrue(scene.first(), "1=,.?!/1," in scene.first())
+        assertTrue(scene.first(), "1=:;~^/1," in scene.first())
     }
 
     @Test

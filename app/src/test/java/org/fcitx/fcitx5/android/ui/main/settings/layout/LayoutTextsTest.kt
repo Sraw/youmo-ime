@@ -4,11 +4,15 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.layout
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.content.Context
 import android.content.res.Configuration
+import java.util.Locale
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
+import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.Assert.assertEquals
@@ -19,7 +23,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.Locale
 
 /** Every finding the check makes has its string. */
 @RunWith(RobolectricTestRunner::class)
@@ -32,7 +35,7 @@ class LayoutTextsTest {
 
     @Test
     fun everyFindingOfTheCheckIsSaidInWordsOfItsOwn() {
-        for (key in LayoutCheck.KEYS) {
+        for (key in SceneConsts.strings("layout/check/mod.rs", "KEYS")) {
             assertNotNull(key, LayoutTexts.string(key))
             for (ctx in listOf(appContext, zh())) {
                 val text = LayoutTexts.finding(ctx, sample(key))
@@ -43,12 +46,12 @@ class LayoutTextsTest {
         assertEquals("需要幽默输入法 0.6.2 或更新（min-app）", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "newer", listOf("0.6.2"))))
         assertEquals("缺 based-on：从哪块内置键盘改来", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "based-on", listOf(""))))
         assertEquals("没有键能切到数字键盘、符号面板", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "no-way", listOf("Number", "Symbol"))))
-        assertEquals("文件 70000 字节，超过 64 KB", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "too-big", listOf("70000", "65536"))))
+        assertEquals("文件 140000 字节，超过 128 KB", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "too-big", listOf("140000", "131072"))))
         assertEquals("左下角通常是 符、返回（和 App 自带的一样）", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "bottom-left", listOf("symbols back"))))
-        assertEquals("第 30 行：g18/h 是 18 键的键，这里写的长按、角标、滑动不起作用", LayoutTexts.finding(zh(), LayoutCheck.Finding(30, "held", listOf("g18/h", "k18"))))
-        assertEquals("第 4 行：+ 是数字键盘的键，这里写的长按、角标、滑动不起作用", LayoutTexts.finding(zh(), LayoutCheck.Finding(4, "held", listOf("+", "number"))))
+        assertEquals("长按和滑动请在 App 里设：3 个键上写的不起作用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "gestures", listOf("3"))))
+        assertEquals("缺 C、; 键，码表不能用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "table-none", listOf("c;"))))
+        assertEquals("缺 ;、* 键，二笔不能用", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "table-some", listOf("engine-erbi", ";*"))))
         // every board of the app's by its name, never its id; a space between 18 键 and the Chinese around it
-        assertEquals("第 2 行：fn/x 是数字行的键，这里写的长按、角标、滑动不起作用", LayoutTexts.finding(zh(), LayoutCheck.Finding(2, "held", listOf("fn/x", "number-row"))))
         assertEquals("第 30 行：g18/h 是 18 键的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名", LayoutTexts.finding(zh(), LayoutCheck.Finding(30, "held-letters", listOf("g18/h", "k18"))))
         assertEquals("这里写的 popups= 不起作用，跟 18 键一样", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "held-popups", listOf("k18"))))
         assertEquals("这里写的 popups= 不起作用，跟乱序17 一样", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "held-popups", listOf("luan17"))))
@@ -85,7 +88,7 @@ class LayoutTextsTest {
     // replacing one an input method cannot type on now: said under the line of what it replaces
     @Test
     fun aReplacementSaysWhatGoesBack() {
-        val layout = LayoutImport.layout(BuiltInLayouts(appContext).text("k18")!!.replaceFirst("id=\"k18\"", "id=\"mine\" based-on=\"k18\""))!!
+        val layout = (SceneFiles.layoutRead(BuiltInLayouts(appContext).text("k18")!!.replaceFirst("id=\"k18\"", "id=\"mine\" based-on=\"k18\"")).orNull() as Parsed.Ok).value
         val report = LayoutCheck.Report(emptyList(), emptyList(), "grouped", listOf("pinyin"), emptyList(), emptyList(), "0.6.1")
         val ok = LayoutImport.Verdict.Ok(layout, report, LayoutImport.Installed("mine", "我的", null), emptyList(), 0)
         val back = zh().getString(R.string.layout_import_goes_back, "双拼", zh().getString(R.string.layout_goes_back, "双拼", "18 键"))

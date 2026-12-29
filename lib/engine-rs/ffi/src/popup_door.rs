@@ -2,18 +2,31 @@
 //! `popup_focus`, `preview_label`, `picker`, `emoji_tones`) through [crate::policy_door]; the preview's place, asked at every
 //! key, through plain JNI on Kotlin's `RustPreview`. Nothing calls back.
 
-use jni_sys::{JNIEnv, jboolean, jclass, jint, jlong};
+use jni_sys::{JNIEnv, jclass, jint, jlong};
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::ffi::c_void;
 use youmo_board::emoji_tones;
+use youmo_board::key_lists::{ItemMark, UserList};
+use youmo_board::key_resolver::KeyEdit;
+use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
+use youmo_board::motion::Settings;
 use youmo_board::notice_place::Frame;
 use youmo_board::picker::{self, EmojiSearchQuery, Outcome, PickerSections, RecentItems, SymbolPanel};
+use youmo_board::popup_editor::PopupEditor;
 use youmo_board::popup_focus::PopupFocus;
 use youmo_board::popup_layout::{self as popup, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
+use youmo_board::popup_motion::{self, Move, Popup};
 use youmo_board::preview_label;
+use youmo_board::shortcut::KeyCommand;
+use youmo_board::shortcut_pages;
+use youmo_scene::engine::popups::PopupMotion;
+use youmo_scene::keys::{Commit, DefaultList, Item, KeyId, nine_one};
+use youmo_scene::theme::{Appear, Transition};
 
 use crate::jni_door::method;
 use crate::policy_door::{In, Out};
+use crate::swipe_page_door;
 use crate::touch_door::bind;
 
 /// RustPopupLayout's, RustPreview's and RustPicker's ops.
@@ -74,10 +87,28 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         87 => o.all(picker::long_press(&i.text()).unwrap_or_default(), |o, s| o.text(s)),
         // whether it draws as one emoji is Kotlin's to see
         88 => o.text(&emoji_tones::preferred(&i.text(), i.number() as usize, |_| true)),
+        91 => {
+            let popup = Popup::of(&i.text()).expect("a popup");
+            let appear = i.maybe().map(|kind| Appear { kind, ms: i.number() as i32 });
+            let going = i.maybe().map(|easing| Transition { ms: i.number() as i32, easing });
+            let motion = PopupMotion { appear, going };
+            let since = i.number();
+            let settings = Settings { system_scale: i.float(), disabled: i.flag() };
+            let moves = popup_motion::shown(popup, Some(&motion), since, &settings);
+            o.motion(moves.coming).motion(moves.going)
+        }
+        90 => o.flag(shortcut_pages::edits_list(&i.text(), i.flag())),
         _ => {
             let others = emoji_tones::others(&i.text(), i.number() as usize, |_| true);
             o.all(others.unwrap_or_default(), |o, e| o.text(&e))
         }
+    }
+}
+
+impl Out {
+    fn motion(self, m: Option<Move>) -> Self {
+        let Some(m) = m else { return self.flag(false) };
+        self.flag(true).number(m.ms).all([m.scale, m.rise_dp].into_iter().chain(m.curve), |o, f| o.text(&f.to_string()))
     }
 }
 
@@ -87,10 +118,50 @@ impl In<'_> {
         Frame { left: side(), top: side(), right: side(), bottom: side() }
     }
 
+    pub(crate) fn item_mark(&mut self) -> Option<ItemMark> {
+        match self.number() {
+            0 => Some(ItemMark::Variables),
+            1 => Some(ItemMark::AsIs),
+            2 => Some(ItemMark::Press),
+            _ => None,
+        }
+    }
+
+    // RustListEditor's: the texts are all the layout asks of a default's items
+    fn list_editing(&mut self) -> ListEditing {
+        let (items, first, max) = (self.texts(), self.maybe(), self.number() as usize);
+        let marks: Vec<(String, ItemMark)> =
+            self.many(|i| (i.text(), i.item_mark())).into_iter().filter_map(|(t, m)| Some((t, m?))).collect();
+        if !self.flag() {
+            return ListEditing::Scroll(PopupEditor::new(&items, first.as_deref(), &marks, max));
+        }
+        let own = self.flag();
+        let default = self.default_list();
+        let user = own.then(|| UserList { marks, ..Default::default() });
+        let menu = MenuEditor::new(&KeyEdit { items, first, user }, default.as_ref(), max);
+        ListEditing::Menu(Box::new(menu.centred(nine_one::is(&KeyId::of(&self.text())))))
+    }
+
+    pub(crate) fn default_list(&mut self) -> Option<DefaultList> {
+        let item = |text| Item { text, commit: Commit::AsKey };
+        self.flag().then(|| {
+            let row = self.texts().into_iter().map(item).collect();
+            let symbols = self.texts().into_iter().map(item).collect();
+            DefaultList::new(row, symbols, self.maybe().map(item))
+        })
+    }
+
+    fn menu_key(&mut self) -> MenuKey {
+        let (outer, trigger) = (self.frame(), self.frame());
+        let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
+        MenuKey { outer, trigger, size }
+    }
+
     fn popup_keys(&mut self) -> PopupKeysLayout {
         let (outer, trigger) = (self.frame(), self.frame());
         let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
-        PopupKeysLayout::new(outer, trigger, size, self.number() as usize, self.number() as usize, self.number() as i32)
+        let (count, split, in_row) = (self.number() as usize, self.number() as usize, self.number() as i32);
+        PopupKeysLayout::new(outer, trigger, size, count, split, in_row).pencil(self.flag()).centred(self.flag())
     }
 }
 
@@ -99,6 +170,90 @@ pub(crate) enum Kept {
     Popup(Placed, PopupFocus),
     Search(EmojiSearchQuery),
     Symbols(SymbolPanel),
+    List(ListEditing),
+}
+
+const TOWARD: [Toward; 4] = [Toward::Left, Toward::Right, Toward::Up, Toward::Down];
+
+/// RustListEditor's calls; each answers its own, then the list as it is after.
+fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    let o = match op {
+        1 => {
+            list.tap(i.number() as usize);
+            o
+        }
+        2 => {
+            list.make_first();
+            o
+        }
+        3 => {
+            let (item, toward) = (i.number() as usize, TOWARD[i.number() as usize]);
+            o.flag(list.step(item, toward))
+        }
+        4 => o.flag(list.drop_on(i.number() as usize, i.number() as usize)),
+        5 => {
+            list.delete();
+            o
+        }
+        6 => {
+            let (text, mark) = (i.text(), i.item_mark());
+            let keys: HashSet<String> = i.texts().into_iter().collect();
+            o.flag(list.add(&text, mark, &keys))
+        }
+        7 => {
+            if let Some(mark) = i.item_mark() {
+                list.toggle(mark);
+            }
+            o
+        }
+        8 => {
+            let mark = i.item_mark();
+            let keys: HashSet<String> = i.texts().into_iter().collect();
+            return o.flag(mark.is_some_and(|m| list.can_mark(m, &keys)));
+        }
+        9 => {
+            let key = i.menu_key();
+            let asked = list.menu().map(|m| (m.columns(&key) as i32, m.room(&key)));
+            let (columns, room) = asked.unwrap_or((1, None));
+            return o.number(columns).number(room.unwrap_or(-1));
+        }
+        10 => {
+            let (key, width) = (i.menu_key(), i.number() as i32);
+            let Some(grid) = list.menu().map(|m| m.place(key, width)) else { return o };
+            let o = o.number(grid.left).number(grid.top).number(grid.start.0 as i32).number(grid.start.1 as i32);
+            let o = o
+                .number(grid.rows.len() as i32)
+                .all(&grid.rows, |o, row| o.number(row.len() as i32).all(row, |o, slot| o.number(*slot)));
+            // each item's row and place, as read
+            let count = list.editor().items().len();
+            o.number(count as i32).all(0..count, |o, item| {
+                let spot = grid.spot(item);
+                o.number(spot.map_or(0, |s| s.row) as i32).number(spot.map_or(0, |s| s.place) as i32)
+            })
+        }
+        11 => {
+            let item = i.number() as usize;
+            return o.all(TOWARD, |o, toward| o.flag(list.can_step(item, toward)));
+        }
+        13 => {
+            let punctuation = i.many(|i| (i.text(), i.text())).into_iter().collect();
+            return o.all(list.menu().map(|m| m.shown(&punctuation)).unwrap_or_default(), |o, t| o.text(&t));
+        }
+        12 => return swipe_page_door::saved(i, Some(list.editor())),
+        _ => o,
+    };
+    let e = list.editor();
+    let index = |at: Option<usize>| at.map_or(-1, |at| at as i32);
+    let o = o.number(e.items().len() as i32).all(e.items(), |o, item| {
+        let mark = e.mark(item).map_or(-1, |m| m as i32);
+        o.text(item).number(mark)
+    });
+    o.number(index(e.selected()))
+        .maybe(e.first())
+        .number(index(list.under()))
+        .flag(list.can_make_first())
+        .all([Toward::Left, Toward::Right], |o, t| o.flag(e.selected().is_some_and(|s| list.can_step(s, t))))
 }
 
 impl Kept {
@@ -124,6 +279,7 @@ impl Kept {
                 Self::Popup(placed, focus)
             }
             42 => Self::Search(EmojiSearchQuery::default()),
+            44 => Self::List(i.list_editing()),
             _ => {
                 let (categories, first) = (i.number() as usize, i.number() as usize);
                 Self::Symbols(SymbolPanel::new(categories, first, usize::try_from(i.number()).ok()))
@@ -142,8 +298,7 @@ impl Kept {
                 let outcome = match op {
                     0 => q.type_letters(&i.text()),
                     1 => q.backspace(i.flag()),
-                    2 => q.clear_all(),
-                    3 => q.restore(),
+                    2 => KeyCommand::of_key(&i.text()).map_or(Outcome::Passed, |c| q.command(c)),
                     _ => {
                         q.clear();
                         Outcome::Changed
@@ -152,6 +307,7 @@ impl Kept {
                 o.number(outcome as i32).text(q.text())
             }
             Self::Symbols(_) => o,
+            Self::List(list) => edited(list, op, i),
         }
     }
 
@@ -170,7 +326,7 @@ impl Kept {
                 }
                 panel.selected() as i64
             }
-            Self::Search(_) => 0,
+            Self::Search(_) | Self::List(_) => 0,
         }
     }
 }
@@ -205,19 +361,12 @@ extern "system" fn preview_left(_: *mut JNIEnv, _: jclass, since: jlong) -> jlon
     popup::preview_left(since).unwrap_or(0)
 }
 
-/// Below 0: no such motion.
-extern "system" fn preview_moves(_: *mut JNIEnv, _: jclass, since: jlong, appear: jint, going: jint) -> jboolean {
-    let ms = |ms: jint| (ms >= 0).then_some(ms);
-    popup::preview_moves(since, ms(appear), ms(going))
-}
-
 /// # Safety
 /// As [crate::touch_door::register].
 pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     let door = [
         method(b"place\0", b"(IIIIIII)J\0", preview_at as *mut c_void),
         method(b"rest\0", b"(J)J\0", preview_left as *mut c_void),
-        method(b"moving\0", b"(JII)Z\0", preview_moves as *mut c_void),
     ];
     // SAFETY: as above
     unsafe { bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustPreview", &door).is_some() }

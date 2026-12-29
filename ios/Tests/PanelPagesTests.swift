@@ -22,7 +22,7 @@ final class PanelPagesTests: XCTestCase {
     }
 
     private func phrase(_ key: String, _ content: String, folder: String = "") -> QuickPhrase {
-        QuickPhrase(key: key, content: content, note: "", folder: folder)
+        QuickPhrase(key: key, content: content, note: "", folder: folder, variables: false)
     }
 
     func testTheShelvesAndTheSearch() {
@@ -48,6 +48,38 @@ final class PanelPagesTests: XCTestCase {
         XCTAssertEqual(try phrases.list().off, ["latex.mb"])
     }
 
+    /// The time it was used does not write (a folder is in its way): the phrase is in the list all the same.
+    // @Uat("QU-321")
+    func testAPhraseIsSavedThoughWhenItWasUsedIsNot() throws {
+        let host = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: host) }
+        let phrases = QuickPhrases(host: host.path)
+        XCTAssertTrue(try phrases.put(old: nil, phrase: phrase("a", "甲"), now: 1))
+        let used = host.appendingPathComponent("data/quickphrase.d/mine.used.new")
+        try? FileManager.default.removeItem(at: used)
+        try FileManager.default.createDirectory(at: used.appendingPathComponent("x"), withIntermediateDirectories: true)
+        XCTAssertTrue(try phrases.put(old: nil, phrase: phrase("b", "乙"), now: 2))
+        XCTAssertEqual(try phrases.list().entries.map(\.key), ["a", "b"])
+    }
+
+    /// Edited into what another says, one is left; one copied again after 清空 is there once when 清空 is taken back.
+    // @Uat("TB-448", "TB-449")
+    func testAClipIsThereOnce() throws {
+        try keepingClipboard()
+        ClipStore.keepHere(try XCTUnwrap(Shared.container?.appendingPathComponent("clipboard")))
+        let clips = try XCTUnwrap(ClipStore.clips)
+        try clips.clear(now: 0)
+        for (at, t) in ["甲", "乙"].enumerated() { XCTAssertTrue(try clips.add(text: t, now: Int64(at + 1), limit: 9)) }
+        let recent = { try clips.list(favorites: false, mask: true).map(\.shown) }
+        let gone = try clips.deleteRecent(id: nil)
+        XCTAssertTrue(try clips.add(text: "甲", now: 5, limit: 9))
+        XCTAssertTrue(try clips.undo(undo: gone))
+        XCTAssertEqual(try recent().sorted(), ["乙", "甲"])
+        let id = try XCTUnwrap(try clips.list(favorites: false, mask: true).first { $0.shown == "乙" }).id
+        XCTAssertEqual(try clips.setText(id: id, text: "甲"), "saved")
+        XCTAssertEqual(try recent(), ["甲"])
+    }
+
     /// A file of 0.5.x: Chinese after a keyword is its note; one all Chinese has none, is said and listed till given one.
     // @Uat("QU-27")
     func testOldKeywordsInChinese() throws {
@@ -60,7 +92,7 @@ final class PanelPagesTests: XCTestCase {
         var list = try phrases.list()
         XCTAssertEqual(list.entries.map { [$0.key, $0.note, $0.content] },
                        [["#wz", "百度", "www.baidu.com"], ["#wz", "新浪", "www.sina.com.cn"], ["", "地址", "北京市海淀区"]])
-        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条原来的关键词是中文"), true)
+        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条没有关键词"), true)
         let one = try XCTUnwrap(PhraseShelf.keyless.shows(list, "").first)
         var given = one
         given.key = "dz"
@@ -105,7 +137,7 @@ final class PanelPagesTests: XCTestCase {
         let items = [["text": "back", "time": 1], ["text": String(repeating: "x", count: 100_001), "time": 2]]
         let waiting = dir.appendingPathComponent("favorites-to-merge.json")
         try JSONSerialization.data(withJSONObject: ["v": 1, "items": items]).write(to: waiting)
-        XCTAssertEqual(try ClipStore.clips?.list(favorites: true).map(\.shown), ["back"])
+        XCTAssertEqual(try ClipStore.clips?.list(favorites: true, mask: true).map(\.shown), ["back"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: waiting.path))
         XCTAssertEqual(try clips.leftOut(), 1)
         try ClipStore.change { try clips.clear(now: 2) }

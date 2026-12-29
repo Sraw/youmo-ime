@@ -11,10 +11,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** 拆字 on every grouped keyboard and 乱序17 on the app's data: the cases' characters, and how often a spelling's first character is first and in the first three. */
 class ChaiziAllKeyboardsUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private class Board(val name: String, val im: String, val shuangpin: String, val session: String, val keys: (String) -> String)
 

@@ -10,9 +10,16 @@ use std::sync::{Mutex, PoisonError};
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
+use youmo_typist::typist::{Level, to_sink};
 
-const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "这一版", picture: true, sounds: true, pet: true, effects: true };
+const SHOWS: t::said::Shows = t::said::Shows {
+    keyboard: "这一版",
+    picture: true,
+    sounds: true,
+    pet: true,
+    effects: true,
+    no_boards: &["number-row"],
+};
 
 fn thrown(said: String) -> Error {
     Error::new(Status::GenericFailure, said)
@@ -52,6 +59,8 @@ pub struct ThemeOpened {
     pub from_skin: bool,
     /// boards that may become the user's layouts (一起导入)
     pub layouts: bool,
+    /// how many of them; fewer made by `placeTheme` is to be told
+    pub boards: u32,
 }
 
 /// A board of a theme made a user's layout; `hash` to be kept for the next import's `ThemeLayouts.made`.
@@ -98,6 +107,8 @@ pub struct ThemeCodec<'a> {
     pub font_reads: Function<'a, String, bool>,
     /// The image's bytes, and the most pixels it may have.
     pub pixels: Function<'a, FnArgs<(Uint8Array, f64)>, Option<ThemePixels>>,
+    /// Whether the user has left the import: a skin's conversion ends, and leaves nothing.
+    pub let_go: Function<'a, (), bool>,
 }
 
 struct Codec<'a> {
@@ -125,6 +136,10 @@ impl t::Codec for Codec<'_> {
 
     fn font_reads(&self, file: &Path) -> bool {
         self.asked(&self.of.font_reads, file.to_string_lossy().into_owned(), Some).unwrap_or(false)
+    }
+
+    fn let_go(&self) -> bool {
+        self.asked(&self.of.let_go, (), Some).unwrap_or(false)
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
@@ -163,8 +178,12 @@ pub fn open_theme(
 ) -> Result<ThemeOpened> {
     let l = layouts(user_layouts);
     let how = t::Import { layouts: Some(&l), built_in };
-    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec })
-        .map_err(|r| thrown(t::said::refused(&r, &name)))?;
+    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec }).map_err(|r| {
+        if let Some((why, detail)) = r.logged() {
+            to_sink(Level::Warn, &format!("a skin refused: {why}"), detail);
+        }
+        thrown(t::said::refused_with_page(&r, &name))
+    })?;
     Ok(ThemeOpened {
         said: t::said::confirm(&o, &SHOWS),
         dir: o.dir.to_string_lossy().into_owned(),
@@ -172,6 +191,7 @@ pub fn open_theme(
         preview: o.preview,
         from_skin: o.notes.is_some(),
         layouts: !o.made.is_empty(),
+        boards: o.made.len() as u32,
     })
 }
 
@@ -281,13 +301,17 @@ pub fn theme_trial_bubbles() -> Vec<String> {
     t::trial::BUBBLES.iter().map(|b| b.to_string()).collect()
 }
 
-/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; none: not set.
+/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme, and the three's
+/// `_kept`; none: not set.
 #[napi(object)]
 pub struct ThemeSlots {
     pub follow: Option<bool>,
     pub light: Option<String>,
     pub dark: Option<String>,
     pub normal: Option<String>,
+    pub light_kept: Option<bool>,
+    pub dark_kept: Option<bool>,
+    pub normal_kept: Option<bool>,
 }
 
 /// The theme the keyboard draws: `name` as the setting names it without its version (`user:<id>`, a built-in's id),
@@ -304,7 +328,15 @@ pub struct ThemeShown {
 /// there, does not read, or ended the keyboard twice (`stoppedThemes`).
 #[napi(catch_unwind)]
 pub fn theme_shown(home: String, slots: ThemeSlots, system_dark: bool) -> ThemeShown {
-    let slots = t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+    let slots = t::Slots {
+        follow: slots.follow,
+        light: slots.light,
+        dark: slots.dark,
+        normal: slots.normal,
+        light_kept: slots.light_kept.unwrap_or(false),
+        dark_kept: slots.dark_kept.unwrap_or(false),
+        normal_kept: slots.normal_kept.unwrap_or(false),
+    };
     let s = crate::theme_shown::shown(Path::new(&home), &slots, system_dark);
     ThemeShown { name: s.name, dark: s.dark, dir: s.dir, key: s.key }
 }
@@ -328,17 +360,27 @@ pub fn theme_key_name(key: String) -> String {
 }
 
 /// The keyboard's alone, made once its data directory `home` is found: a mark it finds there is of a keyboard that
-/// ended drawing (in the app it would be of one drawing now).
+/// ended drawing (in the app it would be of one drawing now). `picture`: of the themes' moving pictures.
 #[napi]
 pub struct ThemeGuard {
     guard: Mutex<Guard>,
+    home: String,
+    name: &'static str,
 }
 
 #[napi]
 impl ThemeGuard {
     #[napi(constructor, catch_unwind)]
-    pub fn new(home: String) -> Self {
-        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), guard::KEYBOARD, guard::KEYBOARD_MOST)) }
+    pub fn new(home: String, picture: bool) -> Self {
+        let (name, most) =
+            if picture { (guard::PICTURE, guard::PICTURE_MOST) } else { (guard::KEYBOARD, guard::KEYBOARD_MOST) };
+        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), name, most)), home, name }
+    }
+
+    /// Whether `key` ended the keyboard too often to be begun again.
+    #[napi(catch_unwind)]
+    pub fn stopped(&self, key: String) -> bool {
+        guard::stopped(Path::new(&self.home), self.name).contains(&key)
     }
 
     fn held<T>(&self, f: impl FnOnce(&mut Guard) -> T) -> T {

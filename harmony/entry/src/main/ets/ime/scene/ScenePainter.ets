@@ -63,7 +63,8 @@ function together(c: CanvasRenderer, text: string, size: number): number[] | und
   });
 }
 
-// an opening bracket's ink is measured as if closed up to the line's start, and drawn where it is: its closing one's, mirrored
+// the ink of a text an opening bracket starts is measured as if closed up to the line's start, and drawn where it is:
+// the bracket's, its closing one's mirrored
 const OPENING = '（〔［｛《〈「『【';
 const CLOSING = '）〕］｝》〉」』】';
 
@@ -75,8 +76,11 @@ export function measured(c: CanvasRenderer, t: Lacking, family: string): SceneSi
   const marks = together(c, t.text, t.size);
   const n = marks === undefined ? 0 : marks.length;
   const last = n === 0 ? undefined : c.measureText(t.text.substring(n - 1));
-  const closing = t.text.length === 1 ? CLOSING.charAt(OPENING.indexOf(t.text)) : '';
-  const shift = closing.length === 0 ? 0 : m.width + c.measureText(closing).actualBoundingBoxLeft - m.actualBoundingBoxRight;
+  const first = t.text.charAt(0);
+  const opens = OPENING.indexOf(first);
+  const own = opens < 0 ? undefined : c.measureText(first);
+  const shift = own === undefined ? 0 :
+    own.width + c.measureText(CLOSING.charAt(opens)).actualBoundingBoxLeft - own.actualBoundingBoxRight;
   const size: SceneSize = {
     text: t.text,
     font: t.font,
@@ -99,6 +103,8 @@ export interface Picture {
   image: image.PixelMap;
   width: number;
   height: number;
+  // its size over the file's, where it was decoded smaller
+  shrunk: number;
 }
 
 /** A theme's files as the painter needs them: web CanvasPainter's PaintAssets. */
@@ -185,13 +191,15 @@ function hasSize(b: Box): boolean {
   return b.right > b.left && b.bottom > b.top;
 }
 
-// web/theme-maker's nineSliceCut (canvas.js)
-function nineSliceCut(srcW: number, srcH: number, insets: number[], pxPerDp: number, target: Box,
+// web/theme-maker's nineSliceCut (canvas.js); insets and pxPerDp are in the file's own pixels, srcW and srcH [shrunk] of
+// them
+export function nineSliceCut(srcW: number, srcH: number, shrunk: number, insets: number[], filePerDp: number, target: Box,
   density: number): Piece[] {
-  const left = insets[0];
-  const top = insets[1];
-  const right = insets[2];
-  const bottom = insets[3];
+  const left = insets[0] * shrunk;
+  const top = insets[1] * shrunk;
+  const right = insets[2] * shrunk;
+  const bottom = insets[3] * shrunk;
+  const pxPerDp = filePerDp * shrunk;
   if (left === 0 && top === 0 && right === 0 && bottom === 0) {
     return [new Piece(new Box(0, 0, srcW, srcH), target)];
   }
@@ -270,6 +278,9 @@ export class ScenePainter {
 
   // the alpha of texts, icons and stickers: less on the keys written on
   faded: number = 1;
+  // the alpha a face is drawn in, on the canvas too. Images are given it each time: while a canvas's alpha is not set,
+  // drawImage keeps the last image's, which restore() does not take back
+  alpha: number = 1;
 
   drawAll(ops: Op[]): void {
     for (const op of ops) {
@@ -335,6 +346,7 @@ export class ScenePainter {
       c.save();
       this.trace(op.shape);
       c.clip();
+      c.globalAlpha = this.alpha;
       c.drawImage(p, 0, -this.pictureTop, this.width, whole);
       c.restore();
     } else {
@@ -375,13 +387,10 @@ export class ScenePainter {
       return;
     }
     c.save();
-    const m = c.getTransform();
-    const a = m.scaleX ?? 1;
-    const b = m.rotateY ?? 0;
     c.shadowColor = css(color);
-    c.shadowBlur = 2 * sigma(radius) * Math.sqrt(a * a + b * b);
-    c.shadowOffsetX = a * FAR;
-    c.shadowOffsetY = b * FAR;
+    c.shadowBlur = 2 * sigma(radius);
+    // unlike a web canvas's, ArkUI's shadow offset and blur turn and scale with the canvas
+    c.shadowOffsetX = FAR;
     c.translate(-FAR, 0);
     c.fillStyle = OPAQUE;
     c.strokeStyle = OPAQUE;
@@ -418,7 +427,7 @@ export class ScenePainter {
     const shadow = op.shadow;
     if (shadow !== undefined) {
       this.blurred(shadow.blur, shadow.color, () => this.glyphs(op, op.x + shadow.dx, op.baseline + shadow.dy,
-        stroke === undefined ? 0 : stroke.width));
+        stroke === undefined ? 0 : stroke.width, shadow.blur > 0));
     }
     if (stroke !== undefined) {
       c.fillStyle = css(stroke.color);
@@ -434,7 +443,7 @@ export class ScenePainter {
     }
   }
 
-  private glyphs(op: TextOp, x: number, y: number, stroke: number): void {
+  private glyphs(op: TextOp, x: number, y: number, stroke: number, far: boolean = false): void {
     const c = this.c;
     const spacing = op.letterSpacing * op.size;
     c.save();
@@ -447,6 +456,10 @@ export class ScenePainter {
     c.translate(x + spacing * op.scaleX / 2, y);
     if (op.scaleX !== 1) {
       c.scale(op.scaleX, 1);
+      if (far) {
+        // the squeeze shortens the shadow's offset too
+        c.shadowOffsetX = FAR / op.scaleX;
+      }
     }
     const marks = together(c, op.text, op.size);
     const draw = (text: string, at: number): void => {
@@ -477,7 +490,9 @@ export class ScenePainter {
     c.save();
     this.trace(op.shape);
     c.clip();
-    for (const p of nineSliceCut(picture.width, picture.height, op.insets, op.pxPerDp, op.shape.bounds, this.density)) {
+    c.globalAlpha = this.alpha;
+    for (const p of nineSliceCut(picture.width, picture.height, picture.shrunk, op.insets, op.pxPerDp, op.shape.bounds,
+      this.density)) {
       const sl = Math.trunc(p.src.left);
       const st = Math.trunc(p.src.top);
       const sw = Math.trunc(p.src.right) - sl;

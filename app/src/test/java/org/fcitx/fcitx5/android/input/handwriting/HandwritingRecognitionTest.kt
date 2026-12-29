@@ -74,6 +74,17 @@ class HandwritingRecognitionTest {
     }
 
     @Test
+    fun aKeyBehindAReadGetsItThoughAnotherStrokeIsDrawnBehindTheKey() {
+        val got = ArrayList<String>()
+        recognition.read(InkPad.Read(strokes(1), 7, 1)) { got += it.texts }
+        recognition.read(InkPad.Read(strokes(2), 7, 2)) { got += it.texts }
+        recognition.afterReads { got += "key" }
+        recognition.read(InkPad.Read(strokes(3), 7, 3)) { got += it.texts }
+        runAll()
+        assertEquals(listOf("2", "key", "3"), got)
+    }
+
+    @Test
     fun aReadOfAPieceTheEngineEndedIsDropped() {
         val got = ArrayList<String>()
         ended = 7

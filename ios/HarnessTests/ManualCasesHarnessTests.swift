@@ -44,23 +44,23 @@ final class ManualCasesHarnessTests: HarnessCase {
         try launch()
         let comma = app.buttons["key-comma"]
         XCTAssertEqual(comma.label, "，")
-        toggle("英文标点")
+        toggle(chinese: false)
         XCTAssertEqual(comma.label, ",")
         comma.tap()
         until("an English comma") { self.fieldText() == "," }
-        toggle("中文标点")
+        toggle(chinese: true)
         XCTAssertEqual(comma.label, "，")
         comma.tap()
         until("a Chinese comma") { self.fieldText() == ",，" }
     }
 
-    private func toggle(_ to: String) {
+    private func toggle(chinese: Bool) {
         if app.buttons["drop-predictions"].exists { app.buttons["drop-predictions"].tap() }
         if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
         app.buttons["bar-more"].tap()
         XCTAssertTrue(app.buttons["more-punctuation"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["more-punctuation"].tap()
-        XCTAssertEqual(app.buttons["more-punctuation"].label, to)
+        XCTAssertEqual(app.buttons["more-punctuation"].value as? String, chinese ? "已开" : "已关")
         app.buttons["more-close"].tap()
         XCTAssertTrue(app.buttons["key-comma"].waitForExistence(timeout: 5), app.debugDescription)
     }
@@ -180,16 +180,20 @@ final class ManualCasesHarnessTests: HarnessCase {
         until("the plain text") { self.fieldText() == "原来的字" }
     }
 
-    /// A copied link is kept in 最近 as it was copied: iOS has no rules to clean it by (their licence, docs/platforms.md).
+    /// A copied link loses its trackers in 最近, not on the pasteboard; the setting off, it is kept as it was copied.
     // @Uat("TB-13")
-    func testACopiedLinkIsKeptAsItIs() throws {
+    func testACopiedLinkLosesItsTrackers() throws {
         try launch(["-testPanels", "YES", "-fillClips", "0"])
-        let link = "https://example.com/a?id=1&utm_source=x"
-        UIPasteboard.general.string = link
-        openPanel("clipboard")
-        XCTAssertTrue(any("clip-0").waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertEqual(any("clip-0").label, link)
-        XCTAssertEqual(UIPasteboard.general.string, link)
+        for (path, on) in [("a", true), ("b", false)] {
+            h.settings.asTheApp { h.settings.set(on, forKey: ClipSettings.cleansKey) }
+            let link = "https://example.com/\(path)?id=1&utm_source=x"
+            UIPasteboard.general.string = link
+            openPanel("clipboard")
+            XCTAssertTrue(any("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertEqual(any("clip-0").label, on ? "https://example.com/\(path)?id=1" : link)
+            XCTAssertEqual(UIPasteboard.general.string, link)
+            app.buttons["clip-back"].tap()
+        }
     }
 
     /// Brackets on the clipboard go in as they are: a pair with the cursor after both, a lone one not paired.

@@ -1,6 +1,6 @@
 // The keyboard's choices of board, scene input and key sends that need no canvas nor engine, apart so they are tested.
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { PINYIN, SHUANGPIN } from '../common/InputMethods';
+import { SHUANGPIN } from '../common/InputMethods';
 
 /** The board drawn where the letters are shown: [letters], the one boardShown chose. */
 export function shownBoard(board: string, letters: string): string {
@@ -9,7 +9,7 @@ export function shownBoard(board: string, letters: string): string {
 
 /** Handwriting writes on the letters typed with: not on the emoji search's nor English's nine keys (as Android's). */
 export function writtenOn(board: string): boolean {
-  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinNine', 'ZhuyinFull',
+  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'Table14', 'Table18', 'TableNine', 'ZhuyinNine', 'ZhuyinFull',
     'Stroke'].includes(board);
 }
 
@@ -21,20 +21,9 @@ export function strokeLetters(shortcut: string | undefined, writing: boolean): s
   return writing && /^stroke\/[1-9]$/.test(shortcut ?? '') ? ' ' : '';
 }
 
-/** SemicolonKey: 微软 双拼 types a final on `;`. */
-export function semicolonKey(im: string, scheme: string): boolean {
-  return im === SHUANGPIN && scheme === 'MS';
-}
-
-// TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names
-const EXTRA_KEYS: string[][] = [[';', 'semicolon'], ['*', 'star']];
-
-/**
- * TableKeyboard.extraKey: the key beside the letters for one of a table's [keys] the face has nowhere else ([corners]:
- * the letters' swipes, which roots on the keys hide), by the layout's name; undefined for none.
- */
-export function extraKey(keys: string, corners: string[], labelled: boolean): string | undefined {
-  return EXTRA_KEYS.find((k: string[]) => keys.includes(k[0]) && (labelled || !corners.includes(k[0])))?.[1];
+/** SemicolonKey: [typed], whether 双拼's scheme types on `;` (微软's ing). */
+export function semicolonKey(im: string, typed: boolean): boolean {
+  return im === SHUANGPIN && typed;
 }
 
 /** The env's marks as KeyResolving makes them (env_json's names). */
@@ -47,25 +36,14 @@ export interface Marks {
   downOn?: boolean;
   firstUp?: boolean;
   user?: string[];
+  /** What the nine keys' 1 shows and types; empty: ，。？！. */
+  nineOne?: string[];
 }
 
 /** yyyyMMddHHmmss, a text's variables' time. */
 export function clockOf(d: Date): number {
   return [d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
     .reduce((n: number, part: number) => n * 100 + part, d.getFullYear());
-}
-
-/**
- * ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`); not while the keys
- * are written on, where a stroke may start at Shift with the character half read.
- */
-export function separating(im: string, preedit: string, writing: boolean): boolean {
-  return !writing && (im === PINYIN || im === SHUANGPIN) && preedit.length > 0;
-}
-
-/** 笔画's * and 、 are 通配 and 分词 while strokes are typed: a tap puts what is written in and types them as they are. */
-export function strokesTyped(preedit: string, inking: boolean): boolean {
-  return preedit.length > 0 && !inking;
 }
 
 /** One code point: not by Array.from, which ArkTS's runtime takes a pair's halves from one by one. */
@@ -146,7 +124,7 @@ export function tapOn(keys: TypingKey[], pressed: number, x: number, y: number, 
   keys.forEach((k: TypingKey, i: number) => {
     if (typing.test(k.send)) {
       if (i === pressed) {
-        tap.hit = tap.chars.length;
+        tap.hit = tap.boxes.length / 4;
       }
       tap.chars += k.send;
       // in whole pixels, as the cells drawn are
@@ -166,11 +144,6 @@ export function keypadKey(text: string): string {
   return /^\d$/.test(text) ? `keypad:${text}` : text;
 }
 
-/** Whether the number board's column types [item] as a keypad's key (ScrollLists.Typed.Keypad), not as it is. */
-export function keypadItem(item: string): boolean {
-  return Array.from(KEYPAD.values()).includes(item);
-}
-
 /** The number board's `sym:KP_` keys, the engine's in 快速输入 alone. */
 export function keypadBy(action: string): string | undefined {
   if (!action.startsWith('sym:KP_')) {
@@ -178,25 +151,6 @@ export function keypadBy(action: string): string | undefined {
   }
   const name = action.substring('sym:KP_'.length);
   return /^\d$/.test(name) ? name : KEYPAD.get(name);
-}
-
-const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Clear', 'sym:Escape', 'layout:Text', 'layout:Number',
-  'layout:Symbol'];
-
-/** Whether this keyboard does [action] on [gesture] (LayoutAction's), as KeyboardPage.act and firstOf do. The 布局 page
- *  reads ffi-ohos layout_page.rs's copy of it (`acts`): change both together. */
-export function acts(gesture: string, action: string): boolean {
-  switch (gesture) {
-    case 'send': return COMMANDS.includes(action) || typedBy(action) !== undefined || keypadBy(action) !== undefined;
-    case 'swipe-up': return swipedBy(action) !== undefined;
-    case 'double-tap': return action === 'caps:lock';
-    default: return false;
-  }
-}
-
-/** A swipe up's text: an action that is no text (a command's name) types nothing. */
-export function swipedBy(action: string): Typed | undefined {
-  return SYMS.has(action) ? undefined : typedBy(action);
 }
 
 // a layout's file may write thousands, all measured and drawn at each move of the finger

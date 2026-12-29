@@ -166,6 +166,29 @@ export default function symbolsTest() {
       expect(SymbolStore.open((n: string) => files.open(n), early).shown(true).length).assertEqual(0);
     });
 
+    it('a_clear_from_a_time_keeps_what_was_used_before_it_on_disk_and_in_a_store_open', 0, () => {
+      const files = new Files();
+      const emoji: string[] = [];
+      for (let i = 0; i < 15; i++) {
+        emoji.push(`e${i}`);
+      }
+      const old = files.open('picker_recently_used');
+      old.save([['symbol', '["@","#"]'], ['symbol.times', '[1000,2000]'], ['emoji', JSON.stringify(emoji)],
+        ['emoji.times', JSON.stringify(emoji.map((e: string, i: number) => i))], ['emoticon', '["^_^"]']]);
+      const s = SymbolStore.open((n: string) => files.open(n));
+      SymbolStore.clear((n: string) => files.open(n), 2000);
+      expect(s.shown(true).join('')).assertEqual('@');
+      s.use('、', true);
+      expect(SymbolStore.open((n: string) => files.open(n)).shown(true).join('')).assertEqual('、@');
+      // more than the symbols' limit; without times, of long ago
+      expect(SymbolStore.open((n: string) => files.open(n), undefined, 'emoji', 21).shown(true).length).assertEqual(15);
+      expect(SymbolStore.open((n: string) => files.open(n), undefined, 'emoticon').shown(true).join('')).assertEqual('^_^');
+      // two clears unseen: the earlier time is what counts
+      SymbolStore.clear((n: string) => files.open(n), 1000);
+      SymbolStore.clear((n: string) => files.open(n), 5000);
+      expect(s.shown(true).length).assertEqual(0);
+    });
+
     it('before_the_first_unlock_it_is_memorys_and_the_files_get_it_after', 0, () => {
       const files = new Files();
       files.locked = true;

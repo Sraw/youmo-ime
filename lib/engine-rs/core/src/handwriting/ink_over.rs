@@ -4,7 +4,7 @@
 use super::session::{HandwritingSession, NO_PIECE};
 use crate::learn::Commit;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offers, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, Context, Offers, Session, Snapshot, Why};
 use crate::text::{Text, code_point_count, offset_by_code_points, take_last};
 
 // far more than anyone types at once; the loop also ends where a pick changes nothing
@@ -82,7 +82,7 @@ impl<'d, S: Session> InkOver<'d, S> {
         if self.made.is_none() {
             let mut h = (self.make)();
             h.set_learning(self.session.learning());
-            let c = Action::Context(Context::of(self.written.clone()));
+            let c = self.context();
             lent(&mut self.lend, &mut h, |h| h.apply(&c));
             self.made = Some(h);
         }
@@ -397,8 +397,16 @@ impl<S: Session> Session for InkOver<'_, S> {
         !self.inking() && self.session.picks_by_digit()
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
+    }
+
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.session.written_after(wrote);
     }
 
     fn set_learning(&mut self, on: bool) {
@@ -426,6 +434,10 @@ impl<S: Session> Session for InkOver<'_, S> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.shown(|s| s.looked_up(index))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.shown(|s| s.template(index))
     }
 
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
@@ -478,8 +490,16 @@ impl<S: Session> Session for InkOver<'_, S> {
         self.session.typed(text);
     }
 
-    fn hand_back(&mut self) -> HandedBack {
-        self.session.hand_back()
+    fn before_cursor(&self) -> Text {
+        self.written.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.written = take_last(before, Context::HOST_CHARS);
+        self.session.rank_after(before);
+        if let Some(h) = self.made.as_mut() {
+            lent(&mut self.lend, h, |h| h.rank_after(before));
+        }
     }
 }
 

@@ -36,6 +36,8 @@ final class Typing {
         /// The syllables of the preedit a tap lists (UTF-16), and which of them is listed, -1 for none.
         var codeSyllables: [ClosedRange<Int>] = []
         var syllableListed = -1
+        /// The pieces of the preedit read other than as typed (UTF-16).
+        var corrected: [ClosedRange<Int>] = []
         var candidates: [String] = []
         var predicting = false
         var hasPreviousPage = false
@@ -50,6 +52,8 @@ final class Typing {
         var hints: [String] = []
         /// Each candidate's readings, one a character, or none at all.
         var readings: [[String]] = []
+        /// Those of [candidates] of variables.
+        var live: [LiveWord] = []
         var cursorBack: Int32 = 0
         /// Before the preedit: a table's 拼.
         var aux = ""
@@ -64,6 +68,9 @@ final class Typing {
         /// The bar's 形: shown, and lit while an aux code is typed.
         var auxCodeOffered = false
         var auxCodeOn = false
+        /// The candidate space commits, drawn as the first, after [leadIn] seconds; -1 for none.
+        var lead = -1
+        var leadIn: TimeInterval = 0
 
         static let empty = Shown()
 
@@ -86,6 +93,7 @@ final class Typing {
                 Int(r.codeSyllables[$0])...Int(r.codeSyllables[$0 + 1])
             }
             syllableListed = Int(r.syllableListed)
+            corrected = stride(from: 0, to: r.corrected.count - 1, by: 2).map { Int(r.corrected[$0])...Int(r.corrected[$0 + 1]) }
             candidates = r.candidates
             predicting = r.predicting
             hasPreviousPage = r.hasPreviousPage
@@ -96,6 +104,9 @@ final class Typing {
             syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
+            live = r.live
+            lead = Int(r.lead)
+            leadIn = TimeInterval(r.leadIn) / 1000
             cursorBack = r.cursorBack
             aux = r.aux
             quick = r.quickPhrase
@@ -130,6 +141,7 @@ final class Typing {
     /// A password shown as typed: English, whatever is typed with elsewhere, until another is chosen there.
     private var password = false
     private var wordHints = true
+    private var corrects = true
     /// The field takes English's suggestions: 单词提示 is offered (board's `word_hint_offered`).
     var wordHintsHere: Bool { english && wordHints }
     /// The input method typed with, by Android's name.
@@ -139,6 +151,9 @@ final class Typing {
     var english: Bool { im == InputMethod.english }
     var enabled: [String] { methods.enabled() }
     private(set) var scheme = ""
+    private(set) var schemeHints: [String: String] = [:]
+    /// What to say where the scheme chosen does not read, and what was said: once for each, and again after one that did.
+    private var schemeUnread: String?, schemeSaid: String?
     /// The controller showing the keyboard: one hiding after another showed does not close the other's engine. Weak: one
     /// let go without its field's end (its host killed) is not taken for the next made at its address.
     private weak var owner: AnyObject?
@@ -226,6 +241,7 @@ final class Typing {
             level = want
         }
         engine.setWordHints(on: wordHints)
+        engine.setCorrects(on: corrects)
     }
 
     /// A setting changed while the keyboard is shown. Not open: told as it opens.
@@ -233,9 +249,23 @@ final class Typing {
         if engine != nil { prepare() }
     }
 
+    /// 双拼's scheme as the app has it now, before the boards are asked about it.
+    func readScheme() {
+        let now = Schemes.read()
+        scheme = now.stored
+        schemeHints = schemeKeyHints(scheme: scheme)
+        schemeUnread = now.notice
+        if schemeUnread == nil { schemeSaid = nil }
+    }
+
+    func takeSchemeUnread() -> String? {
+        defer { schemeSaid = schemeUnread }
+        return schemeUnread == schemeSaid ? nil : schemeUnread
+    }
+
     /// A field starts: the settings as the app has them now, and what the field takes.
-    func startField(password: Bool, wordHints: Bool) {
-        scheme = EngineOptions.set([EngineOptions.scheme], in: Shared.settings)[EngineOptions.scheme] ?? ""
+    func startField(password: Bool, wordHints: Bool, corrects: Bool) {
+        copy?.schemes()
         methods.setListed(list: Shared.inputMethods)
         if previousKept == nil {
             let kept = Shared.settings?.string(forKey: Self.lastOtherKey) ?? ""
@@ -245,6 +275,7 @@ final class Typing {
         nine = UserLayouts.shared.nine
         self.password = password
         self.wordHints = wordHints
+        self.corrects = corrects
     }
 
     /// Another keyboard picked: whether pinyin is typed by the nine keys now.
@@ -303,6 +334,43 @@ final class Typing {
         keepPrevious()
     }
 
+    /// 中英切换; false with nothing to go to.
+    func switchLanguage() -> Bool {
+        if password {
+            password = false
+            // English shown there over a Chinese one: back to that
+            guard english else { return true }
+        }
+        let moved = methods.switchLanguage()
+        keepPrevious()
+        return moved
+    }
+
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    func switchFirst() -> Bool {
+        if password {
+            password = false
+            // English shown there over a Chinese one: back to that
+            guard english else { return true }
+        }
+        let moved = methods.switchFirst()
+        keepPrevious()
+        return moved
+    }
+
+    /// The command's switch to an input method: whether it is in the user's list; nil for another command.
+    func switchNamed(_ command: String) -> Bool? {
+        let added = methods.switchNamed(name: command)
+        if added == true { password = false }
+        keepPrevious()
+        return added
+    }
+
+    /// 删除前一个词: how many characters of [before] ⌫'s swipe takes; word_before.rs's READ.
+    func wordLength(before: String) -> Int {
+        Int(wordBefore(before: String(before.suffix(256)), engine: engine))
+    }
+
     private var quickOn: Bool { Shared.settings?.object(forKey: InputMethod.quickSwitchKey) as? Bool ?? true }
 
     private static var nowMs: Int64 { KeyClock.now() }
@@ -314,10 +382,11 @@ final class Typing {
         Shared.settings?.set(now, forKey: Self.lastOtherKey)
     }
 
-    /// What the table's keyboard shows; nil for an input method that is none.
-    func table() -> TableBoard? {
+    /// What the table's keyboard shows; nil for an input method that is none. [compact]: 紧凑 height; [shown]:
+    /// the letters' keyboard by `Layout`'s name, [own]: of a layout's own groups.
+    func table(compact: Bool, shown: String, own: Bool) -> TableBoard? {
         guard isTable(im: im), let engine else { return nil }
-        return try? engine.tableBoard()
+        return try? engine.tableBoard(compact: compact, shown: shown, own: own)
     }
 
     /// The text before the cursor told to the engine where it did not put it.
@@ -336,20 +405,21 @@ final class Typing {
     var lastTold: String?
     #endif
 
-    func tell(before: String, started: Bool, learning: Bool) {
+    /// [after], [selected]: a commit gone back to is found only by both; nil where the field does not show what follows.
+    func tell(before: String, after: String?, selected: Bool, started: Bool, learning: Bool) {
         #if DEBUG
         lastTold = before
         #endif
         do {
-            try engine?.field(before: before, started: started, learning: learning)
+            try engine?.field(before: before, after: after, selected: selected, started: started, learning: learning)
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
     }
 
     private func open() {
-        // a panic in a door without `throws` is answered as nothing done there, and logged by [logPanics]
-        hookPanics()
+        EngineLog.start()
+        Journal.open(keyboard: true)
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -376,6 +446,8 @@ final class Typing {
             self.copy = copy
             marks = nil
             lastToggles = []
+            FontGaps.tell(opened) { [weak self] in self?.engine }
+            if !Shared.readOnly, let host = ClipStore.host { try? opened.keepLists(host: host) }
             keeps = !Shared.readOnly && opened.keeps()
             noteStore(opened, keeps)
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time
@@ -397,6 +469,7 @@ final class Typing {
             opens += 1
             level = nil
             told = .opened
+            tellOwnKeys()
             methods.setAvailable(available: opened.methods().filter { $0 != InputMethod.nine })
             if !use(engineIm, in: opened) {
                 // its data does not open: the first of the user's that does
@@ -407,12 +480,26 @@ final class Typing {
                 }
             }
             Shared.log.notice("engine opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(id.size) bytes")
+            Journal.note("engine opened", ["ms": Int(Date().timeIntervalSince(t0) * 1000), "bytes": Int(id.size)])
         } catch {
             Shared.log.error("open failed: \(String(describing: error), privacy: .public)")
+            Journal.error("engine not opened", error)
             // the app's own in its place
             if Shared.passOver(pack, file) { return open() }
             problem = "文字包打不开，请在幽默输入法 App 里重新导入"
             refused = KeyboardGate.refused(packGate(path: pack.path))
+        }
+    }
+
+    /// The groups of the letters on the user's layout shown last.
+    var ownKeys: [String] = [] {
+        didSet { if ownKeys != oldValue { tellOwnKeys() } }
+    }
+
+    private func tellOwnKeys() {
+        guard !ownKeys.isEmpty else { return }
+        do { try engine?.setOwnKeys(groups: ownKeys) } catch {
+            Shared.log.error("own keys: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -450,6 +537,7 @@ final class Typing {
             return
         }
         Shared.log.error("the engine's writes outlasted the wait: the store kept until they end")
+        Journal.error("writes outlasted the wait")
         lingering = old
         // still kept from suspension meanwhile (told it is to be suspended, the store is let go 2.5 s later)
         OffMain.run(.utility) {
@@ -468,6 +556,9 @@ final class Typing {
         if engine.takeKeptAside() { keptAside = true }
         if engine.takeUnkept(), keeps { unkept = true }
     }
+
+    /// What is learned reaches the disk, for ⋯'s line; an engine that keeps nothing by design has nothing to say.
+    var learningSaved: Bool { !keeps || engine?.learningSaved() != false }
 
     /// 允许完全访问 was turned on or off: the engine open is on the other's store.
     func accessChanged() {
@@ -498,6 +589,7 @@ final class Typing {
     /// The system's memory warning: acted on now with nothing on the bar, else before the next word.
     func warned() {
         Shared.log.error("memory warning at \(self.footprintLine(), privacy: .public)")
+        Journal.error("memory warning", ["left MB": Int(memoryLeft >> 20)])
         memory.warn()
         if !composing { watchMemory() }
     }
@@ -520,6 +612,7 @@ final class Typing {
         let loaded = largeLoaded
         guard let act = memory.look(high: Shared.modelLevel == "HIGH", loaded: loaded) else { return }
         Shared.log.error("memory short: \(act == .small ? "HIGH runs as MEDIUM" : "the engine opened again", privacy: .public), \(self.footprintLine(), privacy: .public)")
+        Journal.error("memory short", ["left MB": Int(memoryLeft >> 20), "opened again": act == .small ? 0 : 1])
         if act == .rebuild || loaded { close() } else if engine != nil { prepare() }
     }
 
@@ -543,8 +636,8 @@ final class Typing {
 
     var glides: Bool { methodGlides(im: engineIm) }
     var filters: Bool { methodFilters(im: engineIm) }
-    /// Tones to filter by: pinyin's kinds, where a reading is typed (the bar's 2).
-    var tones: Bool { filterBar(im: engineIm) == 2 }
+    /// Tones to filter by: every Chinese input method's.
+    var tones: Bool { filterBar(im: engineIm) != 0 }
 
     func glide(_ path: [Float], _ centres: [GlideKey], shift: Bool, capsLock: Bool, learning: Bool) -> Shown? {
         call(starts: !typing) {
@@ -560,6 +653,17 @@ final class Typing {
     /// The menu of a held candidate: the page's, or the whole list's ([paged] false).
     func menu(_ index: Int, _ text: String, paged: Bool, learning: Bool) -> [HeldLine] {
         (try? engine?.menu(index: Int32(index), text: text, paged: paged, learning: learning)) ?? []
+    }
+
+    /// 快速输入's entry at [index] of its whole list; nil for ＋添加.
+    func phraseMenu(_ index: Int, _ text: String) -> PhraseMenu? {
+        (try? engine?.phraseMenu(index: Int32(index), text: text)).flatMap { $0 }
+    }
+
+    /// Its entries changed while it is open.
+    func phrasesChanged() -> Shown? {
+        guard let host = ClipStore.host else { return nil }
+        return call { try $0.phrasesChanged(host: host) }
     }
 
     /// A held candidate's card, asked for or stepped through; nil for none.
@@ -585,6 +689,11 @@ final class Typing {
     /// The whole list's from the [from]th.
     func candidates(from: Int, count: Int) -> [CandidateRead] {
         (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
+    }
+
+    /// What a candidate of variables says now, by its place on the bar's page or in the whole list ([all]).
+    func candidateNow(_ index: Int, all: Bool) -> String? {
+        try? engine?.candidateNow(index: Int32(index), all: all)
     }
 
     /// 快速输入's open list's folders and a folder's candidates, as the engine tells them.
@@ -698,17 +807,14 @@ final class Typing {
     }
 
     /// The cursor was moved: what the engine knows of the text before it is of elsewhere, also with nothing on the bar.
-    /// A closed engine knows nothing and is not opened for it.
-    func moved() -> Shown? {
-        engine == nil ? nil : reset()
+    /// A closed engine knows nothing and is not opened for it. [told]: the engine is told the text there next, and finds
+    /// the word gone back to by it; else it starts anew.
+    func moved(told: Bool) -> Shown? {
+        guard engine != nil else { return nil }
+        return told ? call { try $0.moved() } : reset()
     }
 
-    /// Rust's panics since the last time, to the log: what they say may hold typed text.
-    func logPanics() {
-        for line in takePanics() {
-            Shared.log.error("rust panic \(panicCount(), privacy: .public): \(line, privacy: .private)")
-        }
-    }
+    func logPanics() { EngineLog.panics() }
 
     func footprintLine() -> String {
         let f = Shared.footprint()
@@ -753,6 +859,7 @@ final class Typing {
             // as Android's host: the engine's state dropped, the key typed as if there were none; its error may quote
             // what was typed
             Shared.log.error("key failed: \(String(describing: error), privacy: .private)")
+            Journal.error("key failed", error)
             logPanics()
             _ = try? engine.reset()
             fieldDrop()

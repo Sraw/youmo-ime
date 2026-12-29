@@ -26,12 +26,79 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(engineOptions(stored: SettingValues.stored(engine: true, in: settings)), ["Prediction": "False"])
     }
 
+    // @Uat("ST-582")
+    func testFuzzyEvenIsShownWhileAPairIsOn() {
+        func row(_ stored: [String: SettingValue]) -> SettingRow? { settingRows(stored: stored, facts: [])["FuzzyEven"] }
+        XCTAssertEqual(row([:])?.value, .bool(on: false))
+        XCTAssertEqual(row(["FuzzyEven": .bool(on: true)])?.shown, false)
+        let ticked = row(["FuzzyEven": .bool(on: true), "Fuzzy/IN_ING": .bool(on: true)])
+        XCTAssertEqual(ticked?.shown, true)
+        XCTAssertEqual(ticked?.value, .bool(on: true))
+    }
+
+    // @Uat("ST-681")
+    func testTheTwoWaysIntoTheAuxCodeAreShownWithACodeTable() {
+        let ways = ["AuxCodeButton", "AuxCodeDirect"]
+        func rows(_ stored: [String: SettingValue]) -> [SettingRow] {
+            let rows = settingRows(stored: stored, facts: [])
+            return ways.compactMap { rows[$0] }
+        }
+        XCTAssertEqual(rows([:]).map(\.shown), [false, false])
+        let chosen = rows(["AuxCode": .text(text: "Hexing")])
+        XCTAssertEqual(chosen.map(\.shown), [true, true])
+        XCTAssertEqual(chosen.map(\.value), [.bool(on: true), .bool(on: false)])
+        let listed = SettingTexts.shared.flatMap(\.items).map(\.id)
+        XCTAssertTrue(ways.allSatisfy(listed.contains), "\(listed)")
+    }
+
+    func testNowIsWhatIsStoredOrTheKeyboardsDefault() {
+        XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"))
+        XCTAssertEqual(["Wubi/Hint", "Cangjie/Hint"].map { SettingValues.now($0, in: settings) }, [.bool(on: true), .bool(on: false)])
+        settings.set(true, forKey: "Cangjie/Hint")
+        settings.set("Radicals", forKey: "Cangjie/KeyLabels")
+        XCTAssertEqual(SettingValues.now("Cangjie/Hint", in: settings), .bool(on: true))
+        XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"), "what the keyboard cannot take")
+    }
+
+    // @Uat("ST-599")
+    func testEachCorrectionIsASwitchOfItsOwn() {
+        guard case .noted(_, let flags)? = SettingTexts.shared.flatMap(\.items).first(where: { $0.id == "Corrections" })?.look else {
+            return XCTFail("no 纠错")
+        }
+        XCTAssertEqual(flags.map(\.key), ["Fuzzy/NG_GN", "Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"])
+        func on(_ stored: [String: SettingValue]) -> [Bool] {
+            let rows = settingRows(stored: stored, facts: [])
+            return flags.map { rows[$0.key]?.value == .bool(on: true) }
+        }
+        XCTAssertEqual(on([:]), [true, false, false, false])
+        for (i, f) in flags.enumerated().dropFirst() {
+            XCTAssertEqual(on([f.key: .bool(on: true)]), flags.indices.map { $0 == 0 || $0 == i })
+        }
+    }
+
+    // @Uat("TBL-469")
+    func testWholeSentencesTurnOffTheirOwnTablesCommits() {
+        func live(_ sentence: Bool?) -> [Bool] {
+            ["Wubi", "WubiPinyin", "Cangjie"].map { InputMethodSettings.commitsItself($0, sentence: $0 == "Wubi" ? sentence : nil, in: settings) }
+        }
+        XCTAssertEqual(live(nil), [true, true, true])
+        XCTAssertEqual(live(true), [false, true, true], "as switched, before it is stored")
+        SettingValues.put("Wubi/Sentence", .bool(on: true), in: settings)
+        SettingValues.put("Wubi/TopOnNext", .bool(on: true), in: settings)
+        XCTAssertEqual(live(nil), [false, true, true])
+        XCTAssertEqual(settingRows(stored: SettingValues.stored(in: settings), facts: [])["Wubi/TopOnNext"]?.enabled, false)
+        XCTAssertEqual(SettingValues.now("Wubi/TopOnNext", in: settings), .bool(on: true), "the value is kept")
+        XCTAssertEqual(live(false), [true, true, true])
+    }
+
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
         let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look
         for item in pages.flatMap(\.items) {
             switch item.look {
             case .flags(_, let flags):
+                for f in flags { XCTAssertEqual(rows[f.key]?.kind, .switch, f.key) }
+            case .noted(_, let flags):
                 for f in flags { XCTAssertEqual(rows[f.key]?.kind, .switch, f.key) }
             case .levels(let levels):
                 XCTAssertTrue(levels.contains { .int(number: $0.number) == rows[item.id]?.value }, item.id)
@@ -40,7 +107,9 @@ final class SettingValuesTests: XCTestCase {
                 case .switch, .number: XCTAssertTrue(names.isEmpty, item.id)
                 case .choice(let values):
                     XCTAssertTrue(names.allSatisfy { values.contains($0.value) }, item.id)
-                    XCTAssertTrue(names.contains { .text(text: $0.value) == rows[item.id]?.value }, item.id)
+                    // 长按空格's default, 语音输入, is none of this phone's: 无 is shown, as it does
+                    XCTAssertEqual(names.contains { .text(text: $0.value) == rows[item.id]?.value },
+                                   item.id != "space_long_press_behavior", item.id)
                 default: XCTFail("\(item.id) is no row")
                 }
             case .level(let names):
@@ -49,9 +118,23 @@ final class SettingValuesTests: XCTestCase {
                 XCTAssertLessThan(Int(now?.index ?? 99), names.count, item.id)
                 XCTAssertEqual(levelPicked(row: item.id, index: UInt32(names.count)), [], "\(item.id): a name past its levels")
                 XCTAssertFalse(levelPicked(row: item.id, index: UInt32(names.count - 1)).isEmpty, "\(item.id): fewer levels than names")
-            case .link: break
+            // rows of several settings, by rules of their own (sizes_door, style_door)
+            case .link, .bottom, .style: break
             }
         }
+    }
+
+    /// 自己调's slider dragged: what it would store is drawn, nothing stored yet.
+    // @Uat("ST-402")
+    func testABottomMarginTriedIsWhatItsWritesSay() {
+        let style = SizeStyle(settings), below = [34.0, 21.0]
+        let writes = bottomOwned(theme: nil, set: style.sizes, below: below, turned: false, to: 90)
+        let tried = style.trying(writes)
+        XCTAssertEqual(bottomShown(theme: nil, set: tried.sizes, below: below).from, [90, 21])
+        XCTAssertNil(settings.object(forKey: "keyboard_bottom_padding"))
+        for w in writes { if let v = w.value { SettingValues.put(w.key, v, in: settings) } }
+        XCTAssertEqual(SizeStyle(settings), tried)
+        XCTAssertEqual(style.trying(nil), style)
     }
 
     /// 工具栏占满编码行: off, and never greyed: whichever its height, the row is in the keyboard.
@@ -72,5 +155,12 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(SettingItem.offered("InField", names), "Floating")
         SettingValues.put("code_row_style", .text(text: "InField"), in: settings)
         XCTAssertEqual(settingRows(stored: SettingValues.stored(in: settings), facts: [])["code_row_style"]?.value, .text(text: "InField"))
+    }
+
+    /// The room under the keyboard each way up is known however the app is held.
+    func testTheRoomUnderTheKeyboardIsKnownTurned() {
+        XCTAssertEqual(ScreenRoom.below(now: 34, landscape: false), [34, 21])
+        XCTAssertEqual(ScreenRoom.below(now: 21, landscape: true), [34, 21])
+        XCTAssertEqual(ScreenRoom.below(now: 0, landscape: true), [0, 0], "a home button")
     }
 }

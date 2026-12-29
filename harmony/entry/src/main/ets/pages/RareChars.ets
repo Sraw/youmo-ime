@@ -195,7 +195,7 @@ struct RareCharsPage {
         this.status = '这里用不了生僻字屏蔽：读不出字的分级表';
         return;
       }
-      page.setUndrawn(await undrawnOf(page.chars()));
+      page.setUndrawn(await undrawnOf(page.chars(), this.context().config.fontId ?? ''));
       this.page = page;
       const state = page.state();
       if (state.newer) {

@@ -180,7 +180,10 @@ class PickerGridAdapter(
                     // never "consume" the gesture on touch down
                     false
                 }
-                KeyGesture.GestureType.Move -> changeFocus(view.keyRef, event.x, event.y)
+                KeyGesture.GestureType.Move -> {
+                    popupActionListener.onPopupAction(PopupAction.ChangeFocusAction(view.keyRef, event.x, event.y))
+                    false
+                }
                 KeyGesture.GestureType.Up -> (!event.cancelled && trigger(view.keyRef)).also {
                     popupActionListener.onPopupAction(PopupAction.DismissAction(view.keyRef))
                 }
@@ -204,12 +207,6 @@ class PickerGridAdapter(
         popupActionListener.onPopupAction(PopupAction.PreviewAction(view.keyRef, item, boundsOf(view)))
     }
 
-    private fun changeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-        val action = PopupAction.ChangeFocusAction(key, x, y)
-        popupActionListener.onPopupAction(action)
-        return action.outResult
-    }
-
     private fun trigger(key: KeyRef): Boolean {
         val action = PopupAction.TriggerAction(key)
         popupActionListener.onPopupAction(action)
@@ -217,7 +214,7 @@ class PickerGridAdapter(
         val text = when (val picked = action.outAction) {
             is HostKeyAction -> picked.act
             is CommitAction -> picked.text
-            else -> return false
+            else -> return action.outConsumed
         }
         commit(text)
         popupActionListener.onPopupAction(PopupAction.DismissAction(key))

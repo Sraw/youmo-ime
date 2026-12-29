@@ -1,4 +1,4 @@
-//! Kotlin `LayoutReader`: a layout file read and checked; what depends on the environment is the engine's to check.
+//! A layout file read and checked; what depends on the environment is the engine's to check.
 use super::model::*;
 use crate::keys::{KeyId, scroll_defaults};
 use crate::kt::{OMap, len16, oput, trim};
@@ -6,6 +6,7 @@ use crate::parsed::{Parsed, Problems};
 use crate::pat;
 use crate::rules::key_names;
 use crate::scene_text::n;
+use crate::theme::reader::newer;
 use crate::xml::{self, Attributes, XmlElement, attributes};
 
 pub const NAMESPACE: &str = "https://youmo-ime/layout/1";
@@ -44,8 +45,8 @@ pub const SLOT_KINDS: [&str; 6] =
 pub const NEEDED_SLOTS: [&str; 5] =
     ["handwriting-pad", "nine-side", "handwriting-candidates", "symbol-categories", "symbol-grid"];
 pub const SCROLL_FAMILIES: [&str; 5] = ["letters", "grouped", "nine", "number", "wide"];
-pub const MAX_SCROLLS: usize = 2;
-pub const MAX_SHOW: i32 = 8;
+pub const MAX_SCROLLS: usize = 10;
+pub const MAX_SHOW: i32 = 20;
 pub const SCROLL_LOOK: &str = "function";
 pub const SCROLL_FACE: Face = Face::Keep;
 const ACTIONS: [&str; 5] = ["send", "long-press", "swipe-up", "swipe-down", "double-tap"];
@@ -126,12 +127,20 @@ fn app_version(s: &str) -> bool {
     p.len() == 3 && p.iter().all(|x| pat::digits(x, 1, 4))
 }
 
-/// Kotlin `LayoutReader.layout(source)`.
 pub fn layout(source: &str) -> Parsed<Layout> {
     match xml::parse(source, false) {
         Parsed::Failed(p) => Parsed::Failed(p),
         Parsed::Ok { value, .. } => layout_of(&value),
     }
+}
+
+/// The `<meta min-app>` of a layout, read or not, where it is newer than [app].
+pub fn later_build(source: &str, app: &str) -> Option<String> {
+    let Parsed::Ok { value: root, .. } = xml::parse(source, false) else { return None };
+    if root.name != "keyboard" {
+        return None;
+    }
+    root.all("meta").find_map(|m| m.get("min-app").filter(|v| newer(v, app)).map(String::from))
 }
 
 pub fn fragment(source: &str) -> Parsed<Fragment> {
@@ -147,7 +156,7 @@ fn namespace(a: &mut Attributes<'_>) {
     }
 }
 
-/// Kotlin `LayoutReader.layout(root)`: whatever goes wrong reading it is a problem of the file.
+/// Whatever goes wrong reading it is a problem of the file.
 pub fn layout_of(root: &XmlElement) -> Parsed<Layout> {
     crate::parsed::safely("the layout could not be read", root.line, || read_layout(root))
 }
@@ -844,7 +853,6 @@ fn look(a: &mut Attributes<'_>) -> KeyAttrs {
     }
 }
 
-/// Kotlin `LayoutReader.text`.
 pub fn text(raw: &str) -> Option<Text> {
     if !raw.contains(['{', '}']) {
         return Some(Text::Literal(raw.to_string()));
@@ -852,10 +860,10 @@ pub fn text(raw: &str) -> Option<Text> {
     binding(raw).filter(|b| matches!(b, Text::Binding { name, .. } if !text::ICONS.contains(&name.as_str())))
 }
 
-// a run of {punct:} is the face's alone: older readers took one
+// a run of {punct:} is the face's alone: older readers took one; {sp-keys:} is two lines
 fn one_mark(raw: &str) -> Option<Text> {
     text(raw).filter(
-        |t| !matches!(t, Text::Binding { name, arg } if name == text::PUNCT && arg.as_deref().map_or(0, len16) > 1),
+        |t| !matches!(t, Text::Binding { name, arg } if name == text::SP_KEYS || name == text::PUNCT && arg.as_deref().map_or(0, len16) > 1),
     )
 }
 
@@ -881,6 +889,9 @@ fn binding(raw: &str) -> Option<Text> {
         }
         Some(a) if name == text::GROUP => {
             (1..=2).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b == b';')
+        }
+        Some(a) if name == text::SP_KEYS => {
+            (1..=8).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b == b';')
         }
         Some(a) if text::WITH_LETTER.contains(&name) => {
             let mut c = a.chars();
@@ -933,7 +944,6 @@ const ACTION_WORDS: [&str; 21] = [
     "filter-clear",
 ];
 
-/// Kotlin `LayoutReader.action`.
 pub fn action(raw: &str) -> Option<String> {
     let name_chars = |s: &str| s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'-');
     let mut chars = raw.chars();

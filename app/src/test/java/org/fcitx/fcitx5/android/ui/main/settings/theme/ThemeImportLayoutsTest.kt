@@ -23,16 +23,12 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardPicker
 import org.fcitx.fcitx5.android.input.keyboard.OfferedLayouts
-import org.fcitx.fcitx5.android.scene.skin.SkinFill
-import org.fcitx.fcitx5.android.scene.skin.SkinKey
-import org.fcitx.fcitx5.android.scene.skin.SkinLook
-import org.fcitx.fcitx5.android.scene.skin.SkinSource
-import org.fcitx.fcitx5.android.scene.skin.SkinTheme
-import org.fcitx.fcitx5.android.scene.skin.Variant
+import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.uat.SkinUatSamples
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.until
+import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,25 +50,11 @@ class ThemeImportLayoutsTest : ThemePackFixture() {
     @After
     fun close() = st.close()
 
-    private fun skin(): ThemeFilesManager.Opened.Pack {
-        val look = SkinLook(1080).apply {
-            boardColor = 0xFFDDE4EE.toInt()
-            keys["key"] = SkinKey(SkinFill.Color(0xFFFFFFFF.toInt()), SkinFill.Color(0xFFCCCCCC.toInt()), 0xFF222222.toInt(), null, icons = false)
-            layouts += SkinUatSamples.qwertyBoard()
-        }
-        val source = object : SkinSource {
-            override val name = "Sea Breeze"
-            override val author = ""
-            override val preview: ByteArray? = null
-            override val variants = setOf(Variant.LIGHT)
-            override fun look(variant: Variant) = look
-        }
-        val conversion = SkinTheme(source, { null }, "sea.bds", CustomLayouts.sources).write()
-        return ThemeFilesManager.converted(conversion, ThemeManager.getAllThemes())
-    }
+    private fun skin(): ThemeFilesManager.Opened.Pack =
+        ThemeFilesManager.openSkin(SkinUatSamples.zip(SkinUatSamples.plain("Sea Breeze")).inputStream(), "sea.bds").getOrThrow()
 
     private fun themePack(): ThemeFilesManager.Opened.Pack {
-        val qwerty = CustomLayouts.sources.layouts.getValue("qwerty").replace("name=\"26 键\"", "name=\"主题 26 键\"")
+        val qwerty = BuiltInLayouts(appContext).text("qwerty")!!.replace("name=\"26 键\"", "name=\"主题 26 键\"")
         return opened(zip("theme.xml" to xml("mint"), "layouts/qwerty.xml" to qwerty))
     }
 

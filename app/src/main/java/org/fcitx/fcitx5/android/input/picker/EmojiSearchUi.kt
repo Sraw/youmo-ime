@@ -7,10 +7,13 @@ package org.fcitx.fcitx5.android.input.picker
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Typeface
+import android.os.SystemClock
 import android.view.Gravity
+import android.view.MotionEvent
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isVisible
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyState
@@ -108,18 +111,27 @@ class EmojiSearchUi(context: Context, private val theme: Theme) : LinearLayout(c
                 else -> theme.keyTextColor
             }
         )
-        row.removeAllViews()
-        for (e in emoji) {
-            row.addView(TextView(context).apply {
-                text = e
-                textSize = 24f
-                gravity = Gravity.CENTER
-                background = if (keyRipple) rippleDrawable(theme.keyPressHighlightColor) else null
-                if (!keyRipple) foreground = pressHighlightDrawable(theme.keyPressHighlightColor)
-                setOnClickListener { onPick?.invoke(e) }
-            }, LayoutParams(dp(RESULT_WIDTH), LayoutParams.MATCH_PARENT))
+        val cancel = SystemClock.uptimeMillis().let { MotionEvent.obtain(it, it, MotionEvent.ACTION_CANCEL, 0f, 0f, 0) }
+        for (i in 0 until maxOf(emoji.size, row.childCount)) {
+            val cell = row.getChildAt(i) as TextView? ?: cell().also { row.addView(it, LayoutParams(dp(RESULT_WIDTH), LayoutParams.MATCH_PARENT)) }
+            // a finger on it was on the emoji before: let go, it puts in nothing
+            cell.onTouchEvent(cancel)
+            cell.cancelPendingInputEvents()
+            cell.jumpDrawablesToCurrentState()
+            cell.isVisible = i < emoji.size
+            if (i < emoji.size) cell.text = emoji[i]
         }
+        cancel.recycle()
         results.scrollTo(0, 0)
+    }
+
+    // kept from one letter to the next: the first finds the most, 64
+    private fun cell() = TextView(context).apply {
+        textSize = 24f
+        gravity = Gravity.CENTER
+        background = if (keyRipple) rippleDrawable(theme.keyPressHighlightColor) else null
+        if (!keyRipple) foreground = pressHighlightDrawable(theme.keyPressHighlightColor)
+        setOnClickListener { onPick?.invoke(text.toString()) }
     }
 
     companion object {

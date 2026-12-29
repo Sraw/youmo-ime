@@ -11,30 +11,31 @@ struct WordsHome: View {
         Form {
             Section {
                 Toggle(isOn: $habits) {
-                    SettingLabel(title: "用我的输入习惯", summary: "关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用")
+                    SettingLabel(title: "用我的输入习惯", summary: "关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关")
                 }
                 .changed(habits) { on in Shared.settings?.set(on, forKey: Shared.useHabitsKey) }
                 .accessibilityIdentifier("setting-\(Shared.useHabitsKey)")
+                .searched(Shared.useHabitsKey)
                 Toggle(isOn: $backups) {
                     SettingLabel(title: "自动备份", summary: "每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了")
                 }
                 .changed(backups) { on in Shared.settings?.set(on, forKey: Shared.autoBackupKey) }
                 .accessibilityIdentifier("setting-\(Shared.autoBackupKey)")
+                .searched(Shared.autoBackupKey)
             }
             Section("用户词库") {
-                NavigationLink(WordListView.title(.added)) { WordListView(kind: .added) }
-                    .accessibilityIdentifier("addedWords")
-                NavigationLink(WordListView.title(.learned)) { WordListView(kind: .learned) }
-                    .accessibilityIdentifier("learnedWords")
-                NavigationLink(WordListView.title(.blocked)) { WordListView(kind: .blocked) }
-                    .accessibilityIdentifier("blockedWords")
+                words(.words(.added), "addedWords").searched("user_words_added")
+                words(.words(.learned), "learnedWords").searched("user_words_learned")
+                words(.english, "englishWords").searched("english_words")
+                words(.words(.blocked), "blockedWords").searched("user_words_blocked")
                 ForEach([LearnedList.noPredict, .pins, .demoted, .tableBlocks], id: \.self) { l in
-                    NavigationLink(LearnedItemsView.title(l)) { LearnedItemsView(list: l) }
+                    NavigationLink(LearnedItemsView.title(l)) { LearnedItemsView(list: l) }.searched(Self.searched(l))
                 }
                 Button { clearing = true } label: {
                     SettingLabel(title: "清空学到的", summary: cleared).foregroundStyle(Color.primary)
                 }
                 .accessibilityIdentifier("clearLearned")
+                .searched("learning_clear_learned")
             }
             Section("文件") {
                 NavigationLink { WordFilesView() } label: {
@@ -46,13 +47,14 @@ struct WordsHome: View {
                 }
                 .accessibilityIdentifier("baseDictionaries")
                 NavigationLink { KeptBackupsView() } label: {
-                    SettingLabel(title: "学习备份", summary: "从备份恢复，或退回恢复前")
+                    SettingLabel(title: "学习备份", summary: "恢复学到的词，或退回恢复前")
                 }
                 .accessibilityIdentifier("learningBackups")
+                .searched("learning_backups")
             }
             Section("短语") {
                 NavigationLink { PhrasesView() } label: {
-                    SettingLabel(title: "自定义短语", summary: "打拼音时打一个缩写出一段话，比如 dz 出你的地址")
+                    SettingLabel(title: "自定义短语", summary: "打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」")
                 }
                 .accessibilityIdentifier("customPhrases")
                 NavigationLink { CommonWordsView() } label: {
@@ -74,6 +76,19 @@ struct WordsHome: View {
         .onAppear { habits = Shared.useHabits; backups = Shared.autoBackup }
         .sheet(isPresented: $clearing) { ClearLearned { cleared = $0 } }
     }
+
+    private static func searched(_ l: LearnedList) -> String {
+        switch l {
+        case .noPredict: return "learned_no_predict"
+        case .pins: return "learned_pins"
+        case .demoted: return "learned_demoted"
+        case .tableBlocks: return "table_blocks"
+        }
+    }
+
+    private func words(_ source: WordSource, _ id: String) -> some View {
+        NavigationLink(source.title) { WordListView(source: source) }.accessibilityIdentifier(id)
+    }
 }
 
 /// Android's 清空学到的 dialog: what goes and what stays, and 全部清空.
@@ -91,7 +106,7 @@ private struct ClearLearned: View {
         · 符号面板的「最近」
 
         留下：
-        · 手动加的词、固定、往后排、屏蔽、不再联想
+        · 手动加的词、固定、往后排、屏蔽、不再联想、英文里不再自动改的词
         · 你的词（次数清零，仍是你的词）
         · 导入的词（回到没用过的样子）
         """
@@ -100,7 +115,7 @@ private struct ClearLearned: View {
         · 各处学到的顺序（码表的也清）、改选和次数，前后搭配和学到的联想
         · 英文的次数和排序，符号面板的「最近」
         · 你的词、手动加的词、导入的词
-        · 固定、往后排、屏蔽、不再联想：屏蔽的词会重新出现
+        · 固定、往后排、屏蔽、不再联想、英文里不再自动改的词：屏蔽的词会重新出现
 
         留下：
         · 自定义短语（到「自定义短语」里删）

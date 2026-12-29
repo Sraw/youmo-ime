@@ -329,6 +329,12 @@
     return l.length <= 2 ? '{group:' + l + '}' : l.toUpperCase();
   }
 
+  /** A group key's letters over what 双拼's scheme has on them, as many as the reader takes; more: the letters alone. */
+  function spLabel(letters) {
+    const l = letters.replace(/ /g, '');
+    return l.length >= 1 && l.length <= 8 ? '{sp-keys:' + l + '}' : groupLabel(letters);
+  }
+
   /**
    * [xml] with the key at [at]'s group letters [letters] (the 分组字母 box; null: taken out). Its face follows them where
    * it is the group's own: none, a `{group:…}` (one a page before L8 wrote of three letters too, which the reader
@@ -342,7 +348,8 @@
     if (!c) return xml;
     const a = c.a;
     const own = !a.label || /^\{group:[a-z;]*\}$/.test(a.label) || a.label === groupLabel(a.letters || '');
-    let out = retag(xml, c, { letters: letters || null, ...(own && letters ? { label: groupLabel(letters) } : {}) });
+    const keys = a.label === spLabel(a.letters || '');
+    let out = retag(xml, c, { letters: letters || null, ...((own || keys) && letters ? { label: keys ? spLabel(letters) : groupLabel(letters) } : {}) });
     if (!letters || !held) return out;
     const now = cellAt(parse(out), at);
     const i = LM.info(out) || {};
@@ -605,7 +612,7 @@
   }
 
   /** What a grouped board is typed with, said before a merge and while the board is one. */
-  const MERGED = '只有拼音能用；双拼要分组和 14 键或 18 键的一样才能用，英文不能用';
+  const MERGED = '拼音能用；双拼要每个字母都在键上（微软还要 ;）才能用，英文不能用';
 
   /** How many keys type each letter a–z and ; as a group (§12.3 分组字母): `{a: 1, …}`, a letter no key types absent. */
   function coverage(xml) {
@@ -622,7 +629,7 @@
   function labelParts(raw) {
     if (raw == null || raw === '') return { type: 'none', arg: '' };
     // one binding alone; a label of two ({punct:,}{punct:.}) is written as it is, never one binding of `,}{punct:.`
-    const m = /^\{(case|punct|group):([^{}]+)\}$/.exec(raw);
+    const m = /^\{(case|punct|group|sp-keys):([^{}]+)\}$/.exec(raw);
     if (m) return { type: m[1], arg: m[2] };
     return { type: /[{}]/.test(raw) ? 'other' : 'text', arg: raw };
   }
@@ -634,114 +641,60 @@
   function labelText(type, arg) {
     if (type === 'none' || !arg) return null;
     if (type === 'case') return '{case:' + arg.toLowerCase() + '}';
-    return type === 'punct' || type === 'group' ? '{' + type + ':' + arg + '}' : arg;
+    return type === 'punct' || type === 'group' || type === 'sp-keys' ? '{' + type + ':' + arg + '}' : arg;
   }
 
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */
   const ACTION_TYPES = [
     ['', '无'], ['char', '打一个字'], ['commit', '打一段文字'], ['sym', '按一个功能键'], ['layout', '切换面板'],
-    ['shortcut', '快捷操作'], ['keypad', '选第几个候选'], ['other', '其它（照写）'],
+    ['shortcut', '快捷操作'], ['press', '按键'], ['keypad', '选第几个候选'], ['other', '其它（照写）'],
   ];
   /** What an action of a type can be of, in the app's words; a type not here takes text. */
   const ACTION_ARGS = {
     sym: [['BackSpace', '退格'], ['Return', '回车'], ['space', '空格'], ['Tab', 'Tab'], ['Escape', 'Esc'], ['Left', '光标左移'], ['Right', '光标右移'], ['Up', '光标上移'], ['Down', '光标下移']],
     layout: [['Text', '字母键盘'], ['Number', '数字键盘'], ['Symbol', '符号面板']],
     keypad: [...'1234567890'].map((n) => [n, '第 ' + (n === '0' ? 10 : n) + ' 个']),
+    // another key's tap: goes on with what is typed
+    press: [..."abcdefghijklmnopqrstuvwxyz;'*/"].map((c) => [c, c]),
     shortcut: [
-      ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['undo', '撤销'], ['redo', '重做'], ['clear', '清除'], ['restore', '恢复刚删除的'],
+      ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['undo', '撤销'], ['redo', '重做'], ['clear', '清除'], ['restore', '恢复刚删除的'], ['repeat_commit', '重复上屏'],
+      ['cursor_left', '光标左移'], ['cursor_right', '光标右移'], ['cursor_up', '光标上移'], ['cursor_down', '光标下移'],
       ['field_start', '光标到开头'], ['field_end', '光标到结尾'], ['select_to_start', '选中至文首'], ['select_to_end', '选中至文尾'], ['edit_menu', '编辑菜单'], ['swipe_select', '滑选'],
       ['panel', '打开 ⋯ 面板'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['emoji', '表情'], ['voice', '语音输入'], ['symbols', '符号面板'], ['number_pad', '数字键盘'], ['chaizi', '拆字'],
       ['trad_simp', '切简繁'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['candidate_reading', '候选词注音'], ['handwriting', '手写'], ['floating', '悬浮键盘'], ['choose_keyboard', '切键盘'],
       ['switch_input_method', '切输入法'], ['choose_input_method', '选输入法'], ['hide_keyboard', '收起键盘'],
       ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'], ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'],
       ['filter_kind', '切换笔画/声调筛选'], ['singles', '全/单（只列单字）'], ['tone_1', '一声'], ['tone_2', '二声'], ['tone_3', '三声'], ['tone_4', '四声'], ['toolbar', '展开/收起工具栏'],
+      ['candidate_2', '选第二个候选'], ['candidate_3', '选第三个候选'], ['new_line', '换行'], ['delete_word', '删除前一个词'], ['kaomoji', '颜文字'], ['clipboard_favorites', '剪贴板收藏'],
+      ['switch_language', '中英切换'], ['im_pinyin', '切到拼音'], ['im_shuangpin', '切到双拼'], ['im_wubi', '切到五笔'], ['im_cangjie', '切到仓颉'], ['im_ziranma', '切到自然码'],
+      ['im_erbi', '切到二笔'], ['im_wubi_pinyin', '切到五笔拼音'], ['im_stroke', '切到笔画'], ['im_english', '切到英文'], ['one_handed', '单手模式'], ['key_sound', '按键音'],
+      ['vibration', '振动'], ['voice_board', '悬浮语音键盘'],
     ],
   };
-  /** The attributes of a key's actions, in the panel's order, with their names. */
-  const ACTIONS = [['send', '点按'], ['long-press', '长按'], ['swipe-up', '上滑'], ['swipe-down', '下滑'], ['double-tap', '双击']];
+  const PRESS = 'shortcut:press_';
+  const pressText = (c) => PRESS + (/[a-z]/.test(c) ? c : 'u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
   /** An action as the panel edits it: `{type, arg}`. */
   function actionParts(raw) {
     if (!raw) return { type: '', arg: '' };
+    const pressed = ACTION_ARGS.press.find(([c]) => pressText(c) === raw);
+    if (pressed) return { type: 'press', arg: pressed[0] };
     const m = /^(commit|sym|layout|shortcut|keypad):([\s\S]*)$/.exec(raw);
     if (m) return { type: m[1], arg: m[2] };
     return { type: [...raw].length === 1 ? 'char' : 'other', arg: raw };
   }
   function actionText(type, arg) {
     if (!type || !arg) return null;
+    if (type === 'press') return pressText(arg);
+    // a space of any script but ASCII's: Android before 0.8.1 reads none as a character
+    if (type === 'char' && /^\s$/.test(arg)) return 'commit:' + arg;
     return type === 'char' || type === 'other' ? arg : type + ':' + arg;
   }
 
-  const BOARD_OF = { full: '26 键', g14: '14 键', g18: '18 键', t9: '九键', zy9: '注音九键', zyfull: '注音全键盘', num: '数字键盘', fn: '功能键' };
-
-  /**
-   * Why a key's actions but its tap are not the layout's to say (§9, §19.2): it shares a name with the app's
-   * keys (or has none: its base's key's), what the user sets in the app goes for both. Null: its own name, all of them
-   * its layout's defaults. [prefixes]: the app's name prefixes (layoutFormat's).
-   */
-  function sharedName(a, prefixes) {
-    const s = a.shortcut;
-    if (!s) return '长按、上下滑和双击跟原来那块键盘上同 id 的键一样，在 App 的「按键 → 按键字符和快捷键」里设';
-    const at = s.indexOf('/');
-    const form = at < 0 ? 'fn' : s.slice(0, at);
-    if (at >= 0 && !prefixes.includes(form)) return null;
-    const key = at < 0 ? s : s.slice(at + 1);
-    return '长按、上下滑和双击跟 App 自带的「' + (BOARD_OF[form] || form) + ' ' + (form === 'fn' ? key : key.toUpperCase()) + '」一样，在 App 的「按键 → 按键字符和快捷键」里设';
-  }
-
-  /**
-   * The cell's long press as written: null where it has no <popup> (its character's built-in list), else
-   * `{from, preset, items: [{text, send}]}` (`from` preset where it says none, as the reader takes it).
-   */
-  function popupOf(xml, at) {
-    const c = cellAt(parse(xml), at);
-    if (!c) return null;
-    const text = xml.slice(c.start, c.end);
-    const pop = F.elements(text, 'popup')[0];
-    if (!pop) return null;
-    const a = attrs(pop);
-    const items = F.elements(text.slice(pop.start, pop.end), 'item').map((x) => ({ text: attrs(x).text || '', send: attrs(x).send ?? null }));
-    return { from: a.from || 'preset', preset: a.preset ?? null, items };
-  }
-
-  /**
-   * [xml] with the cell's long-press list [items] (texts), what the app shows unless the user set one: a <popup> of
-   * its own changed in place (its tag's other attributes, as-is= and the rest, kept; only its items new), else one
-   * from="list" put in, an item whose text stays keeping its send=; no items: the <popup> gone (a list of none is no list).
-   */
-  function setPopup(xml, at, items) {
-    const c = cellAt(parse(xml), at);
-    if (!c || c.name !== 'key') return xml;
-    const ind = indentAt(xml, c.start);
-    let text = xml.slice(c.start, c.end);
-    const pop = F.elements(text, 'popup')[0];
-    // an item kept (its text still there) keeps what it sends
-    const sends = new Map(pop ? F.elements(text.slice(pop.start, pop.end), 'item').map((x) => [attrs(x).text, attrs(x).send]) : []);
-    const inner = items.map((t) => el('item', { text: t, send: sends.get(t) })).join('');
-    if (pop && !items.length) text = cut(text, pop.start, pop.end);
-    else if (pop) {
-      const tag = LM.withAttr(LM.withAttr(pop.tag, 'from', 'list'), 'preset', null).replace(/\s*\/>$/, '>');
-      text = put(text, pop.start, pop.end, tag + inner + '</popup>');
-    } else if (items.length) {
-      const list = '<popup from="list">' + inner + '</popup>';
-      if (c.tag.endsWith('/>')) text = c.tag.replace(/\s*\/>$/, '>') + '\n' + ind + '  ' + list + '\n' + ind + '</key>';
-      else text = put(text, c.tag.length, c.tag.length, '\n' + ind + '  ' + list);
-    }
-    // a key left with nothing inside closes itself
-    const open = F.elements(text, 'key')[0].tag;
-    if (!open.endsWith('/>') && !text.slice(open.length, -'</key>'.length).trim()) text = open.replace(/>$/, '/>');
-    return put(xml, c.start, c.end, text);
-  }
-
-  /** A long-press list as the form writes it: spaces between, an item with a space in it in quotes (`"` in one doubled). */
-  function listText(items) {
-    const quoted = (t) => '"' + t.replace(/"/g, '""') + '"';
-    const plain = items.map((t) => (/\s/.test(t) ? quoted(t) : t)).join(' ');
-    return listItems(plain).join('\0') === items.join('\0') ? plain : items.map((t) => (/[\s"]/.test(t) ? quoted(t) : t)).join(' ');
-  }
-  /** What [listText] wrote, or a person typed, item by item; a quote with no other end is itself. */
-  function listItems(text) {
-    return [...text.matchAll(/"((?:[^"]|"")+)"(?=\s|$)|(\S+)/g)].map((m) => (m[1] != null ? m[1].replace(/""/g, '"') : m[2]));
+  /** Whether the key is one of the app's by its name (or has none: its base's key's). [prefixes]: the app's name prefixes (layoutFormat's). */
+  function appNamed(a, prefixes) {
+    const at = (a.shortcut || '').indexOf('/');
+    return at < 0 || prefixes.includes(a.shortcut.slice(0, at));
   }
 
   /** [units] snapped as a width is dragged (§12.3): to 0.5, to 1 (1 %) on a board of [columns] 100; 0.5 to 100. */
@@ -788,10 +741,10 @@
   }
 
   root.YoumoLayoutEdit = {
-    PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
+    MERGED, ACTION_TYPES, ACTION_ARGS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow, spans,
-    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
-    labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
+    freeId, letterKey, groupLabel, spLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, coverage,
+    labelParts, labelProblem, labelText, actionParts, actionText, appNamed, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

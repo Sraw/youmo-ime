@@ -1,4 +1,4 @@
-//! Kotlin `Faces` and `FaceGeometry`: a key's face, cap, shadow and border line, by its look.
+//! A key's face, cap, shadow and border line, by its look.
 use crate::layout::model::Face;
 
 use crate::shape::{PathOp, Rect, Shape, coerce_in, kmax, kmin};

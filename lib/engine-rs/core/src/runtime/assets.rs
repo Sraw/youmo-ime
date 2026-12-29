@@ -63,14 +63,14 @@ impl<K> Mappings<K> {
         self.first.get().is_none()
     }
 }
-use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
+use crate::data::{CharInfo, PinyinData, PinyinDictionary, Vocabulary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
 use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
 use crate::platform::UserFiles;
 use crate::reading::CandidateReadings;
 use crate::stroke::Strokes;
-use crate::stroke::aux_code::{AuxFile, AuxTable};
+use crate::stroke::aux_code::{AuxFile, AuxScheme, AuxTable};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::io;
@@ -83,6 +83,8 @@ pub mod files {
     pub const PINYIN_DATA: &str = "engine/pinyin.data";
     pub const ENGLISH_DATA: &str = "engine/english.data";
     pub const STROKE_DATA: &str = "engine/stroke.data";
+    /// 笔画's words ready ranked ([`WordFile`](crate::stroke::word_file::WordFile)); older text packs have none.
+    pub const STROKE_WORDS: &str = "engine/table/stroke-words.data";
     pub const EMOJI_DATA: &str = "engine/emoji.data";
     pub const CHAIZI_DATA: &str = "engine/chaizi.data";
     pub const AUX_CODE_DATA: &str = crate::stroke::aux_code::BUILT_IN;
@@ -121,7 +123,12 @@ impl Blobs for MemoryBlobs {
 }
 
 // a grouped keyboard's tag and its 双拼 scheme's name
-type PartsKey = (String, Option<&'static str>);
+type PartsKey = (String, Vec<u16>, Option<*const ShuangpinScheme>);
+
+// two keyboards may group alike, each on codes of its own
+fn parts_key(letters: &NineKeyLetters, scheme: Option<&'static ShuangpinScheme>) -> PartsKey {
+    (letters.tag(), letters.codes.clone(), scheme.map(std::ptr::from_ref))
+}
 
 /// Told an optional file's failure, once.
 pub type OnError = Box<dyn Fn(io::Error)>;
@@ -168,6 +175,8 @@ enum Warm<'d> {
     Strokes(&'d Strokes<'d>),
     StrokeWords(Rc<crate::stroke::StrokeWords<'d, 'd>>),
     English(&'d EnglishData<'d>),
+    Chaizi,
+    KeyedParts(NineKeyLetters, Option<&'static ShuangpinScheme>),
 }
 
 type Readings<'d> = Rc<RefCell<Vec<std::rc::Weak<RefCell<crate::rerank::Reading<'d, 'd>>>>>>;
@@ -226,7 +235,7 @@ pub struct EngineAssets<'d> {
     shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
-    aux_code: OnceCell<Option<Rc<AuxTable>>>,
+    aux_code: RefCell<Option<(AuxScheme, Option<Rc<AuxTable>>)>>,
     aux_imported: RefCell<AuxFile>,
     char_readings: OnceCell<PartReadings>,
     readings: OnceCell<CandidateReadings<'d>>,
@@ -236,6 +245,8 @@ pub struct EngineAssets<'d> {
     emoji_shown: RefCell<HashMap<String, bool>>,
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
+    // the grouped keyboard typed on, whose 拆字 table is warmed
+    parts_wanted: RefCell<Option<(NineKeyLetters, Option<&'static ShuangpinScheme>)>>,
     reads_ahead: bool,
     merged_files: Option<&'d dyn MergedFiles>,
     // voice's copy of each character's readings, made at the first homophones
@@ -270,7 +281,7 @@ impl<'d> EngineAssets<'d> {
             text_shows: Box::new(|_| true),
             emoji: OnceCell::new(),
             chaizi: OnceCell::new(),
-            aux_code: OnceCell::new(),
+            aux_code: RefCell::new(None),
             aux_imported: RefCell::default(),
             char_readings: OnceCell::new(),
             readings: OnceCell::new(),
@@ -280,6 +291,7 @@ impl<'d> EngineAssets<'d> {
             emoji_shown: RefCell::default(),
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
+            parts_wanted: RefCell::default(),
             reads_ahead: false,
             merged_files: None,
             voice_chars: OnceCell::new(),
@@ -397,15 +409,17 @@ impl<'d> EngineAssets<'d> {
 
     /// `warmUp`: one piece of what the next keys would otherwise make, as Kotlin's warm-ups after a field starts:
     /// the word index, the sentence models [level] runs, 笔画's order once it was in a field, English's keys and
-    /// index once its data was asked; whether some is left.
+    /// index once its data was asked, the grouped keyboard's 拆字 table; whether some is left.
     pub fn warm_up(&self, level: super::settings::ModelLevel) -> bool {
         match self.next_warm_up(level) {
             Some(Warm::Index) => self.index.warm_up(),
             Some(Warm::Small) => drop(self.models.get()),
             Some(Warm::Large) => drop(self.large.get()),
             Some(Warm::Strokes(s)) => s.warm_up(),
-            Some(Warm::StrokeWords(w)) => w.build(),
+            Some(Warm::StrokeWords(w)) => _ = w.warm_up_some(),
             Some(Warm::English(e)) => e.warm_up(),
+            Some(Warm::Chaizi) => _ = self.chaizi(),
+            Some(Warm::KeyedParts(letters, scheme)) => _ = self.keyed_parts(&letters, scheme),
             None => return false,
         }
         self.next_warm_up(level).is_some()
@@ -430,7 +444,14 @@ impl<'d> EngineAssets<'d> {
         {
             return Some(Warm::StrokeWords(w));
         }
-        self.english.opened().filter(|e| !e.is_warm()).map(Warm::English)
+        if let Some(e) = self.english.opened().filter(|e| !e.is_warm()) {
+            return Some(Warm::English(e));
+        }
+        let (letters, scheme) = self.parts_wanted.borrow().clone()?;
+        if self.keyed_parts.borrow().contains_key(&parts_key(&letters, scheme)) {
+            return None;
+        }
+        Some(if self.chaizi.get().is_none() { Warm::Chaizi } else { Warm::KeyedParts(letters, scheme) })
     }
 
     /// `charInfo`: `charinfo.data` opened by the owner at the first ask; None: no character cards.
@@ -520,19 +541,37 @@ impl<'d> EngineAssets<'d> {
         all.into_iter().filter(|e| *shown.entry(e.clone()).or_insert_with(|| (self.emoji_shows)(e))).collect()
     }
 
+    /// What the phone's fonts draw is asked again.
+    pub fn fonts_told(&self) {
+        self.emoji_shown.borrow_mut().clear();
+        self.drawn.borrow_mut().clear();
+    }
+
     /// 符号候选: [word]'s symbols the phone can draw.
     pub fn symbols_of(&self, word: &str) -> Vec<String> {
         crate::phrase::Symbols::drawn(word, |c| self.shows(c))
     }
 
-    /// 自然码辅助码's table, the app's own, read at first need; None where it does not read.
-    pub fn aux_code(&self) -> Option<Rc<AuxTable>> {
-        self.aux_code
-            .get_or_init(|| {
-                let read = |b: Bytes| AuxTable::parse(&b).ok().map(|r| Rc::new(r.table));
-                self.read_or(files::AUX_CODE_DATA, "no aux codes", None, read)
-            })
-            .clone()
+    /// A built-in 辅助码's table, read at first need, the last scheme's kept; None where it does not read, as a scheme
+    /// newer than the text pack; any other failure is told.
+    pub fn aux_code(&self, scheme: AuxScheme) -> Option<Rc<AuxTable>> {
+        if let Some((_, table)) = self.aux_code.borrow().as_ref().filter(|(s, _)| *s == scheme) {
+            return table.clone();
+        }
+        let read = |name: &str| {
+            let read = AuxTable::parse(&self.blobs.load(name)?);
+            read.map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{e:?}")))
+        };
+        let table = scheme.file().and_then(|name| match read(name) {
+            Ok(r) => Some(Rc::new(r.table)),
+            Err(e) if e.kind() == io::ErrorKind::NotFound && scheme != AuxScheme::Ziranma => None,
+            Err(e) => {
+                (self.on_error)(io::Error::new(e.kind(), format!("cannot read {name}: no aux codes: {e}")));
+                None
+            }
+        });
+        *self.aux_code.borrow_mut() = Some((scheme, table.clone()));
+        table
     }
 
     /// The user's imported aux code table in [files], read again where it changed.
@@ -563,20 +602,33 @@ impl<'d> EngineAssets<'d> {
         self.chaizi().spellings().flat_map(|(_, chars)| chars.map(str::to_string)).collect()
     }
 
+    /// A grouped keyboard's 拆字 is on: [warm_up](Self::warm_up) makes its table, tens of ms on a phone at the first U.
+    pub fn want_parts(&self, letters: &NineKeyLetters, scheme: Option<&'static ShuangpinScheme>) {
+        *self.parts_wanted.borrow_mut() = Some((letters.clone(), scheme));
+    }
+
     /// `keyedParts`: a grouped keyboard's 拆字 table, by its tag and 双拼 scheme, built at first need.
     pub fn keyed_parts(
         &self,
         letters: &NineKeyLetters,
         scheme: Option<&'static ShuangpinScheme>,
     ) -> Rc<KeyedParts<'static>> {
-        let key = (letters.tag(), scheme.map(scheme_name));
+        let key = parts_key(letters, scheme);
         if let Some(p) = self.keyed_parts.borrow().get(&key) {
             return p.clone();
         }
         let weights = KeyedParts::weights(self.pinyin);
         let made = Rc::new(KeyedParts::of(self.chaizi(), letters, scheme, &|c| weights.of(c)));
-        self.keyed_parts.borrow_mut().insert(key, made.clone());
+        // a user's scheme is remade at each edit: its last table goes
+        let mut tables = self.keyed_parts.borrow_mut();
+        tables.retain(|(_, _, s), _| s.is_none_or(|s| Some(s) == key.2 || ShuangpinScheme::is_built_in(s)));
+        tables.insert(key, made.clone());
         made
+    }
+
+    #[cfg(test)]
+    pub(super) fn parts_made(&self) -> usize {
+        self.keyed_parts.borrow().len()
     }
 
     /// `shownParts`: [found] leaving out those the phone cannot draw, at most [KeyedParts::MAX], with their hints.
@@ -618,20 +670,17 @@ impl<'d> EngineAssets<'d> {
             let simplified = self.simplified.clone();
             let simplify =
                 Box::new(move |t: &str| crate::text::lossy(&simplified.get().simplify(&crate::text::u16s(t))));
-            CandidateReadings::new(data, index, &data.tones, simplify)
+            let readings = CandidateReadings::new(data, index, &data.tones, simplify);
+            match &self.shelf {
+                Some(shelf) => readings.with_char_readings(shelf.char_readings_held()),
+                None => readings,
+            }
         })
     }
 }
 
-fn scheme_name(s: &'static ShuangpinScheme) -> &'static str {
-    ["ZIRANMA", "MICROSOFT", "XIAOHE", "SHOUDAO", "LUAN17"]
-        .into_iter()
-        .find(|n| ShuangpinScheme::named(n).is_some_and(|k| std::ptr::eq(k, s)))
-        .unwrap_or("")
-}
-
 /// `charReadings`: single characters' readings by weight, likeliest first (stable among equals), at most three. Flat
-/// arrays, as a map of strings over the 27,000 characters took several MB of an iOS keyboard's 77 (iPhone 11).
+/// arrays, as a map of strings over the 42,834 characters took several MB of an iOS keyboard's 77 (iPhone 11).
 struct PartReadings {
     // sorted code points and each one's syllables, NO_SYLLABLE past its last
     chars: Vec<u32>,
@@ -639,6 +688,19 @@ struct PartReadings {
 }
 
 const NO_SYLLABLE: u16 = u16::MAX;
+
+// [word] if it is one character, of one unit or two
+fn one_char(vocabulary: &Vocabulary, word: usize) -> Option<char> {
+    let units = vocabulary.length(word);
+    if units > 2 {
+        return None;
+    }
+    let mut chars = char::decode_utf16((0..units).map(|i| vocabulary.char_at(word, i)));
+    match (chars.next(), chars.next()) {
+        (Some(c), None) => Some(c.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        _ => None,
+    }
+}
 
 impl PartReadings {
     fn new(data: &PinyinData) -> Self {
@@ -649,17 +711,16 @@ impl PartReadings {
             nodes.clone().flat_map(|node| (0..dictionary.word_count(node)).map(move |i| (node, i))).filter_map(
                 |(node, i)| {
                     let word = dictionary.word(node, i) as usize;
-                    (vocabulary.length(word) == 1).then(|| (vocabulary.char_at(word, 0), node, i))
+                    one_char(vocabulary, word).map(|c| (c, node, i))
                 },
             )
         };
         // counted first: a list grown by doubling leaves its smaller copies' pages in the heap
         let mut all: Vec<(u32, f32, u16)> = Vec::with_capacity(singles().count());
-        all.extend(singles().map(|(c, node, i)| {
-            let c = char::from_u32(u32::from(c)).unwrap_or(char::REPLACEMENT_CHARACTER);
-            (c as u32, dictionary.weight(node, i), dictionary.syllable(node) as u16)
-        }));
-        all.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(b.1, a.1)));
+        all.extend(
+            singles().map(|(c, node, i)| (c as u32, dictionary.weight(node, i), dictionary.syllable(node) as u16)),
+        );
+        all.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| crate::util::java_compare(b.1, a.1)));
         let runs = || all.chunk_by(|a, b| a.0 == b.0);
         let count = runs().count();
         let (mut chars, mut syllables) = (Vec::with_capacity(count), Vec::with_capacity(count));
@@ -701,7 +762,7 @@ mod flat_tests {
         for node in first..first + dictionary.child_count(PinyinDictionary::ROOT) {
             for i in 0..dictionary.word_count(node) {
                 let word = dictionary.word(node, i);
-                if vocabulary.length(word as usize) != 1 {
+                if one_char(vocabulary, word as usize).is_none() {
                     continue;
                 }
                 readings
@@ -713,7 +774,7 @@ mod flat_tests {
         readings
             .into_iter()
             .map(|(c, mut r)| {
-                r.sort_by(|a, b| crate::phrase::java_compare(b.0, a.0));
+                r.sort_by(|a, b| crate::util::java_compare(b.0, a.0));
                 let mut seen: Vec<&str> = Vec::new();
                 for (_, s) in r {
                     if !seen.contains(&s) {

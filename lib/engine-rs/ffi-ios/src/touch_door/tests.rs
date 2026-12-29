@@ -59,6 +59,8 @@ impl Board {
             nine: false,
             composing: false,
             password: false,
+            multi_line: true,
+            in_field: false,
         });
         let (typed, trail, pressed) = Default::default();
         Board { touches, keys: keys.into(), now: 1000, wake: -1, typed, trail, pressed }
@@ -77,6 +79,7 @@ impl Board {
                 TouchAct::Click { .. } => self.typed.push(name.into()),
                 TouchAct::Repeat => self.typed.push(format!("{name} again")),
                 TouchAct::Cursor { steps } => self.typed.push(format!("cursor {steps}")),
+                TouchAct::Lines { .. } | TouchAct::DeleteLines { .. } => self.typed.push(format!("{name} {act:?}")),
                 TouchAct::Glided { path, centres } => {
                     self.typed.push(format!("glided {} over {}", path.len() / 2, centres.len()));
                 }
@@ -198,6 +201,23 @@ fn a_held_backspace_stops_when_its_finger_is_taken() {
         b.pass(5000);
         assert_eq!((b.typed.len(), b.wake), (again, -1));
     }
+}
+
+// @Uat("TB-07", "TB-28")
+#[test]
+fn a_slide_up_goes_by_lines() {
+    let mut b = Board::new(&["space", "backspace"], false);
+    b.down(1, 0.5, &[1]);
+    b.moved(1, 0.1, 75.0);
+    b.moved(1, 0.1, -5.0);
+    b.up(1, 0.1);
+    assert_eq!(b.typed.last().unwrap(), "space Lines { lines: -1 }");
+    b.typed.clear();
+    b.down(1, 1.5, &[1]);
+    b.moved(1, 1.0, 75.0);
+    b.moved(1, 1.0, -5.0);
+    b.up(1, 1.0);
+    assert_eq!(b.typed, ["backspace DeleteLines { lines: -1 }"]);
 }
 
 #[test]

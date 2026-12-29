@@ -61,7 +61,7 @@ class WithoutLibraryTest {
             h.relayout()
         }
         fun back(label: Int) = KeyboardHarness.all(h.inputView).single { it.contentDescription == h.service.getString(label) && h.shown(it) }
-        shown { windows.attachWindow(ClipboardChunksWindow("你好 world", 1, ClipboardPage.Recent)) }
+        shown { windows.attachWindow(ClipboardChunksWindow("你好 world", 1, ClipboardPage.Recent, sensitive = false)) }
         shown { h.tap(back(R.string.back_to_clipboard)) }
         shown { h.tap(back(R.string.back_to_keyboard)) }
         // these two's way back is a key of their own, drawn by the library as the keyboard's are: the bar that opened them stays

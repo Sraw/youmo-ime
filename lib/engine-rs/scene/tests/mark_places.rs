@@ -1,4 +1,4 @@
-//! Kotlin KeyMarksTopTest, LongMarksStayOnTheirKeyTest, MarkJumpTest, OneCharTextCornerTest.
+//! Key marks top, long marks stay on their key, mark jump, one char text corner.
 mod common;
 use common::*;
 use std::collections::HashMap;
@@ -33,7 +33,8 @@ fn fates_of(s: &Scene, id: &str) -> Vec<(bool, MarkFate)> {
     s.keys.iter().find(|k| k.id == id).unwrap().fates.clone()
 }
 
-// 顶部 (0.6.1) drawn as ContentTest draws the other places: apart from it, which is too large for another
+// 顶部 (0.6.1) drawn as content.rs draws the other places: apart from it, which is too large for another
+// @Uat("KB-89")
 #[test]
 fn a_symbol_at_the_top_is_the_top_edges_middle_the_label_where_it_was() {
     // 顶部 (user 2026-11-13): over the letter, its box's top at the face's top as a corner's is; the label not moved
@@ -85,6 +86,7 @@ fn text_ops(o: &[Op]) -> Vec<&TextOp> {
         .collect()
 }
 
+// @Uat("KB-89")
 #[test]
 fn a_text_at_the_top_is_kept_between_the_corners_on_its_edge() {
     // review 061-small S6: 「你好」 at 顶部 read on into 右上's 「1」 as 「你好1」; steps down where it does not fit
@@ -182,7 +184,7 @@ fn a_long_first_stays_on_its_key() {
 
 #[test]
 fn a_first_wider_than_its_key_is_left_out_and_said_so_a_short_one_is_drawn() {
-    // a mark with no room is left out (specs/app.md): the settings page tells it (MarkFate.Dropped)
+    // a mark with no room is left out (specs/keys.md): the settings page tells it (MarkFate.Dropped)
     let env = forms::env("qwerty", &forms::block());
     let marks = MarkSettings {
         up_at: At::BottomRight,
@@ -323,6 +325,7 @@ fn corner(s: &Scene, name: &str, text: &str) -> TextOp {
         .unwrap_or_else(|| panic!("no {text} on {name}"))
 }
 
+// @Uat("T9-71")
 #[test]
 fn a_one_character_text_looks_as_the_firsts_beside_it() {
     let alike = |two: &TextOp, t: &TextOp| assert_eq!(style(two), style(t));
@@ -354,6 +357,7 @@ fn a_one_character_text_looks_as_the_firsts_beside_it() {
     );
 }
 
+// @Uat("T9-71")
 #[test]
 fn a_real_shortcut_beside_it_stays_the_first_shortcut() {
     let set = vec![
@@ -394,6 +398,7 @@ fn a_real_shortcut_beside_it_stays_the_first_shortcut() {
     assert_eq!(DROP_SHORTCUT, way(false));
 }
 
+// @Uat("T9-71")
 #[test]
 fn crowded_on_a_narrow_key_it_takes_the_texts_look() {
     let drawn = |form: &Env| {

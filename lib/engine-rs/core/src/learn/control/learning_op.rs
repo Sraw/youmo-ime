@@ -21,7 +21,7 @@ pub enum CandidateAct {
     Block,
     /// 固定首位 under the typed keys, replacing any pin.
     Pin,
-    /// 取消固定, also 从自定义词组中删除: the candidate's kind tells the engine which.
+    /// 取消固定, also 从自定义短语中删除: the candidate's kind tells the engine which.
     Unpin,
     /// 往后排 under the typed keys (`LearningOp.Demote`).
     Demote,
@@ -86,6 +86,8 @@ pub enum LearningOp {
     OnPage(OnCandidate),
     /// The chip's 撤销 of [LearningResult::Done]'s undo.
     Undo(i64),
+    /// That undo is no longer offered: what it would take back need not be held.
+    UndoGone(i64),
     /// 「用我的输入习惯」 on or off: sessions are rebuilt.
     UseHabits(bool),
     /// 清掉最近.
@@ -100,6 +102,15 @@ pub enum LearningOp {
     ListItems(Listed),
     /// 一起删掉 on the lexicon page: added words deleted, learned ones forgotten, blocked ones shown again; undoable.
     RemoveWords(Vec<UserWord>),
+    /// English words forgotten: uses, pairs, whether added or never corrected; undoable.
+    ForgetEnglish(Vec<Text>),
+    /// 编辑 of a listed word: [LearningResult::Unavailable] where [text] [pinyin] does not read, [LearningResult::Failed]
+    /// where the disk refused it; either way the word is as it was.
+    EditWord {
+        word: UserWord,
+        text: Text,
+        pinyin: Text,
+    },
     /// 恢复 English correction of the texts, uses kept.
     RestoreCorrection(Vec<Text>),
     /// 「以后总是换」 of an added word on or off.

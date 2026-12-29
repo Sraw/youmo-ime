@@ -13,8 +13,11 @@ struct LayoutsView: View {
         List {
             if let shown {
                 Section(shown.name) {
-                    LayoutPreview(card: shown, dark: scheme == .dark)
+                    LayoutPreview(board: shown.id, text: shown.text, dark: scheme == .dark)
                         .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
+                        // turned, a whole row's width would fill the screen
+                        .frame(maxWidth: ThemeDrawing.size.width + 40)
+                        .frame(maxWidth: .infinity)
                         .listRowInsets(EdgeInsets())
                         .accessibilityIdentifier("layoutPreview")
                 }
@@ -33,7 +36,7 @@ struct LayoutsView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             if case let .success(url) = result { model.open(url) }
         }
-        .modifier(LayoutQuestions())
+        .modifier(LayoutQuestions(outside: false))
     }
 
     private func section(_ title: String, _ panel: String) -> some View {
@@ -91,9 +94,10 @@ private struct LayoutThumbnail: View {
     }
 }
 
-/// A layout in the theme shown now, as the keyboard draws it.
+/// A layout in the theme shown now, as the keyboard draws it: the user's own [text], or the app's [board].
 private struct LayoutPreview: UIViewRepresentable {
-    let card: LayoutCard
+    let board: String
+    let text: String?
     let dark: Bool
 
     final class Keys: UIView {
@@ -121,10 +125,10 @@ private struct LayoutPreview: UIViewRepresentable {
         guard let source = ThemeSource.shown(systemDark: dark, packs: ThemeDrawing.packs) else { return }
         do {
             let drawing = ThemeDrawing(source)
-            if let text = card.text {
+            if let text {
                 try drawing.draw(userSceneLayout(text: text), to: view.keys)
             } else {
-                try drawing.draw(card.id, to: view.keys)
+                try drawing.draw(board, to: view.keys)
             }
         } catch {
             Shared.log.error("layout preview: \(String(describing: error), privacy: .private)")
@@ -132,42 +136,95 @@ private struct LayoutPreview: UIViewRepresentable {
     }
 }
 
-/// An import's questions, 用在…, the deletion's, and what was done.
-private struct LayoutQuestions: ViewModifier {
+/// What is asked and said of a layout (an import's questions, 用在…, the deletion's, what was done): on 布局, or [outside] on the first page, where another app's file comes to.
+struct LayoutQuestions: ViewModifier {
+    let outside: Bool
     @ObservedObject private var model = LayoutModel.shared
 
     func body(content: Content) -> some View {
         content
-            .alert(model.opened?.said.title ?? "", isPresented: Binding(get: { model.opened != nil }, set: { _ in })) {
-                Button("导入") { model.save() }
-                Button("取消", role: .cancel) { model.opened = nil }
-            } message: { Text(model.opened?.said.said ?? "") }
-            .alert("布局", isPresented: Binding(get: { yesOrNo != nil }, set: { _ in }), presenting: yesOrNo) { a in
+            .sheet(item: Binding(get: { here ? model.opened.map(Asked.init) : nil }, set: { _ in }), onDismiss: {
+                // the next question only once this one's sheet has gone: two at a time are not shown
+                if let o = model.taken { model.save(o) }
+            }) { LayoutImportSheet(opened: $0.opened) }
+            .alert("布局", isPresented: Binding(get: { yesOrNo != nil && here }, set: { _ in }), presenting: yesOrNo) { a in
                 Button("用") {
                     model.asking = nil
                     if a.ask.one { model.ticked(a, Set(a.ask.slots.map(\.id))) } else { model.usePanel(a.ask.panel, a.id) }
                 }
                 Button("先不用", role: .cancel) { model.asking = nil }
             } message: { Text($0.ask.title) }
-            .sheet(isPresented: Binding(get: { model.asking != nil && yesOrNo == nil }, set: { if !$0 { model.asking = nil } })) {
+            .sheet(isPresented: Binding(get: { model.asking != nil && yesOrNo == nil && here }, set: { if !$0 { model.asking = nil } })) {
                 if let a = model.asking { LayoutUses(asking: a) }
             }
-            .alert("删除布局", isPresented: Binding(get: { model.deleting != nil }, set: { _ in })) {
+            .alert("删除布局", isPresented: Binding(get: { model.deleting != nil && here }, set: { _ in })) {
                 Button("删除", role: .destructive) {
                     if let d = model.deleting { model.delete(d.id) }
                     model.deleting = nil
                 }
                 Button("取消", role: .cancel) { model.deleting = nil }
             } message: { Text(model.deleting?.said ?? "") }
-            .alert(model.message?.title ?? "", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+            .alert(model.message?.title ?? "", isPresented: Binding(get: { model.message != nil && here }, set: { if !$0 { model.message = nil } })) {
                 Button("好") {}
             } message: { Text(model.message?.said ?? "") }
-            .sheet(isPresented: Binding(get: { model.exported != nil }, set: { if !$0 { model.exported = nil } })) {
+            .sheet(isPresented: Binding(get: { model.exported != nil && here }, set: { if !$0 { model.exported = nil } })) {
                 if let url = model.exported { ShareSheet(url: url) }
             }
+            .onAppear { model.pages += outside ? 0 : 1 }
+            .onDisappear { model.pages -= outside ? 0 : 1 }
     }
 
+    private struct Asked: Identifiable {
+        let opened: (bytes: Data, said: LayoutOpened)
+        var id: Data { opened.bytes }
+    }
+
+    // both are there while the page is over the first one: the page alone asks then
+    private var here: Bool { outside == (model.pages == 0) }
+
     private var yesOrNo: LayoutModel.Asking? { model.asking.flatMap { $0.ask.one || !$0.ask.panel.isEmpty ? $0 : nil } }
+}
+
+/// The question of an import, with the layout's picture as Android's.
+private struct LayoutImportSheet: View {
+    let opened: (bytes: Data, said: LayoutOpened)
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Pages {
+            Form {
+                Section {
+                    LayoutPreview(board: opened.said.id, text: String(decoding: opened.bytes, as: UTF8.self), dark: scheme == .dark)
+                        .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .frame(maxWidth: ThemeDrawing.size.width)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement()
+                        .accessibilityLabel("键盘预览")
+                        .accessibilityIdentifier("layoutPicture")
+                }
+                Section {
+                    // here whole: a title is one line
+                    Text(opened.said.title).font(.headline)
+                    if !opened.said.said.isEmpty { Text(opened.said.said).accessibilityIdentifier("layoutSaid") }
+                }
+            }
+            .navigationTitle("导入布局")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { LayoutModel.shared.opened = nil } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("导入") {
+                        LayoutModel.shared.taken = opened
+                        LayoutModel.shared.opened = nil
+                    }
+                    .accessibilityIdentifier("layoutImport")
+                }
+            }
+        }
+        // its buttons alone answer it
+        .interactiveDismissDisabled()
+    }
 }
 
 private struct LayoutUses: View {
@@ -183,7 +240,11 @@ private struct LayoutUses: View {
     var body: some View {
         Pages {
             List(asking.ask.slots, id: \.id) { s in
-                Toggle(s.name, isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } }))
+                Toggle(isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } })) {
+                    Text(s.name)
+                    if !s.refused.isEmpty { Text(s.refused).font(.footnote).foregroundStyle(.secondary) }
+                }
+                    .disabled(!s.refused.isEmpty)
                     .accessibilityIdentifier("layout-slot-\(s.id)")
             }
             .navigationTitle(asking.ask.title)
@@ -216,6 +277,8 @@ struct KeyboardChoice: ViewModifier {
     struct Row: View {
         let im: String
         @Binding var state: Choices
+        private static let searched = [InputMethod.pinyin: "pinyin_keyboard", InputMethod.shuangpin: "shuangpin_keyboard",
+                                       InputMethod.english: "english_keyboard"]
 
         var body: some View {
             switch state {
@@ -230,6 +293,7 @@ struct KeyboardChoice: ViewModifier {
                     }
                     .pickedOnItsPage()
                     .accessibilityIdentifier(im == InputMethod.pinyin ? "setting-\(Shared.pinyinKeyboardKey)" : "keyboard-\(im)")
+                    .searched(Self.searched[im] ?? "table_keyboard_layout")
                 }
             }
         }

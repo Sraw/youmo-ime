@@ -40,9 +40,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -54,9 +52,6 @@ import java.util.Locale
 // the real application initialises the AppPrefs the nine keys' and English pages read
 @Config(application = FcitxApplication::class)
 class SettingsIndexTest {
-
-    @get:Rule
-    val folder = TemporaryFolder()
 
     private fun context(): Context = PlaceholderStrings(RuntimeEnvironment.getApplication())
 
@@ -151,40 +146,18 @@ class SettingsIndexTest {
         for (table in InputMethodCatalog.TABLES.keys) {
             val on = all.filter { (it.target.route as? SettingsRoute.InputMethodConfig)?.uniqueName == table }
             assertEquals(table, 1, on.count { it.target.key == null })
-            // the tables' keyboard hidden unless a user layout has the tables' keys: else five results opened a page without it
-            assertEquals(table, keysOn(ctx, table) - InputMethodSettings.SHARED_LINK - AppPrefs.TABLE_KEYBOARD_LAYOUT, on.mapNotNull { it.target.key }.toSet())
+            assertEquals(table, keysOn(ctx, table) - InputMethodSettings.SHARED_LINK, on.mapNotNull { it.target.key }.toSet())
         }
     }
 
     @Test
     @Uat("ST-194")
-    fun theTablesKeyboardIsFoundWhileALayoutOfTheUsersOnForThemHasItsKeys() {
+    fun eachTablesKeyboardIsFound() {
         val ctx = context()
-        val dirWas = CustomKeyboards.dir
-        val dir = File(folder.root, "layouts").apply { mkdirs() }
-        CustomKeyboards.dir = { dir }
-        try {
-            fun found() = entries(ctx).filter { it.target.key == AppPrefs.TABLE_KEYBOARD_LAYOUT }
-                .map { (it.target.route as SettingsRoute.InputMethodConfig).uniqueName }.sorted()
-            assertEquals("none of the user's", emptyList<String>(), found())
-            val qwerty = BuiltInLayouts(ctx).text("qwerty")!!
-            File(dir, "my-qwerty.xml").writeText(qwerty.replaceFirst("id=\"qwerty\"", "id=\"my-qwerty\" based-on=\"qwerty\""))
-            CustomKeyboards.forget("my-qwerty")
-            assertTrue(CustomKeyboards.choice("my-qwerty")!!.tableExtras)
-            assertEquals("not turned on for the tables", emptyList<String>(), found())
-            val keyboard = AppPrefs.getInstance().keyboard
-            keyboard.setOfferedLayouts(keyboard.offeredLayouts().with(ImKeyboards.TABLE, "my-qwerty"))
-            assertEquals("the tables' pages", InputMethodCatalog.TABLES.keys.sorted(), found())
-            for (table in InputMethodCatalog.TABLES.keys) {
-                assertTrue(table, AppPrefs.TABLE_KEYBOARD_LAYOUT in keysOn(ctx, table))
-                assertTrue(table, pageOf(ctx, table).findPreference<Preference>(AppPrefs.TABLE_KEYBOARD_LAYOUT)!!.isVisible)
-            }
-            File(dir, "my-qwerty.xml").delete()
-            CustomKeyboards.forget("my-qwerty")
-            assertEquals("gone", emptyList<String>(), found())
-        } finally {
-            AppPrefs.getInstance().keyboard.keyboardLayoutsOffered.setValue("")
-            forgetTheTestsLayouts(dirWas)
+        val found = entries(ctx).filter { it.target.key == AppPrefs.TABLE_KEYBOARD_LAYOUT }.map { (it.target.route as SettingsRoute.InputMethodConfig).uniqueName }
+        assertEquals("one a table's page", InputMethodCatalog.TABLES.keys.sorted(), found.sorted())
+        for (table in InputMethodCatalog.TABLES.keys) {
+            assertTrue(table, pageOf(ctx, table).findPreference<Preference>(AppPrefs.TABLE_KEYBOARD_LAYOUT)!!.isVisible)
         }
     }
 
@@ -194,7 +167,7 @@ class SettingsIndexTest {
         for ((route, on) in SettingsIndex.build(context()).filter { it.isRow }.groupBy { it.target.route }) {
             // the page itself: neither a row's, a control's (view:) nor one said where it is (↶, ⋮'s)
             val page = on.count { it.target.key == null && it.target.view == null && it.target.where == 0 }
-            assertEquals("$route", if (route == SettingsRoute.Addresses || route == SettingsRoute.Index) 0 else 1, page)
+            assertEquals("$route", if (route in listOf(SettingsRoute.Addresses, SettingsRoute.ShuangpinSchemes(), SettingsRoute.Index)) 0 else 1, page)
             val keys = on.mapNotNull { it.target.key }
             assertEquals("$route: $keys", keys.size, keys.toSet().size)
         }
@@ -431,26 +404,29 @@ class SettingsIndexTest {
         assertTrue(found.map { it.entry.target }.toString(), found.any { it.entry.target.key == EngineSettings.MODEL_LEVEL })
     }
 
-    private fun strokeFilterFindsSix(ctx: Context, query: String) {
+    private fun strokeFilterFindsAll(ctx: Context, query: String, choiceFirst: Boolean = false) {
         val found = RustSettingsSearch(SettingsIndex.build(ctx)).find(query)
         assertEquals(
             found.map { it.entry.id }.toString(),
-            listOf(
-                "value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${EngineSettings.STROKE_MODE}", "pref:${AppPrefs.STROKE_LIFT}",
-                "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES, "pref:${AppPrefs.SWIPE_GUARD_TYPING}",
-            ),
+            listOf("pref:${EngineSettings.STROKE_MODE}", "value:${AppPrefs.KEY_DRAWING}=StrokeFilter")
+                .let { if (choiceFirst) it.reversed() else it } +
+                listOf("pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES, "pref:${AppPrefs.STROKE_LIFT}") +
+                listOfNotNull("pref:${AppPrefs.SWIPE_GUARD_TYPING}".takeIf { choiceFirst }),
             found.map { it.entry.id },
         )
-        assertEquals(listOf(null, null, null, query, query, null), found.map { it.alias?.lowercase() })
+        assertEquals(
+            listOf("value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES),
+            found.filter { it.alias?.lowercase() == query }.map { it.entry.id },
+        )
     }
 
     @Test
     @Uat("ST-156", "ST-159")
-    fun strokeFilterFindsSixInEachLanguage() {
+    fun strokeFilterIsFoundByItsFormerNameInEachLanguage() {
         assertRows(
-            "zh-CN: 笔画筛选" to { strokeFilterFindsSix(inLanguage("zh-CN"), "笔画筛选") },
-            "zh-TW: 筆畫篩選" to { strokeFilterFindsSix(inLanguage("zh-TW"), "筆畫篩選") },
-            "en: stroke filter" to { strokeFilterFindsSix(inLanguage("en"), "stroke filter") },
+            "zh-CN: 笔画筛选" to { strokeFilterFindsAll(inLanguage("zh-CN"), "笔画筛选") },
+            "zh-TW: 筆畫篩選" to { strokeFilterFindsAll(inLanguage("zh-TW"), "筆畫篩選") },
+            "en: stroke filter" to { strokeFilterFindsAll(inLanguage("en"), "stroke filter", choiceFirst = true) },
         )
     }
 

@@ -1,4 +1,4 @@
-//! `TrimeSkin.kt`: a Trime (同文) theme: a `*.trime.yaml`, alone or in a ZIP with its `backgrounds/`, `fonts/` and the
+//! A Trime (同文) theme: a `*.trime.yaml`, alone or in a ZIP with its `backgrounds/`, `fonts/` and the
 //! files it `__include`s or `__patch`es ([RimeCompose] puts them together first). Read: `name`, `author`, `style`, one
 //! scheme of `preset_color_schemes` with its `dark_scheme` (or, a dark one, its `light_scheme`) and the first letter
 //! keyboard `style/keyboards` lists. Written from the format's documentation, none of Trime's code.
@@ -48,7 +48,6 @@ pub const FALLBACK: [(&str, &str); 21] = [
 const ASSUMED_WIDTH: i32 = 1080;
 const MAX_HOPS: i32 = 12;
 const MAX_INSET: i32 = 24;
-const MAX_RADIUS: f64 = 32.0;
 const FULL: f64 = 100.0;
 const ROUNDING: f64 = 0.01;
 const DEFAULT_KEY_WIDTH: f64 = 10.0;
@@ -95,7 +94,7 @@ fn role(name: &str) -> Option<String> {
 }
 
 fn size(v: Option<&Y>) -> Option<f64> {
-    yaml::string(v?).and_then(to_double).filter(|d| d.is_finite() && *d >= 0.0).map(|d| d.min(MAX_KEY_SIZE))
+    yaml::string(v?).and_then(to_double).filter(|d| *d >= 0.0).map(|d| d.min(MAX_KEY_SIZE))
 }
 
 fn truthy(v: Option<&Y>) -> bool {
@@ -272,7 +271,7 @@ impl<'f> TrimeSkin<'f> {
         };
         let author = get_str(&yaml, "author").unwrap_or_default().to_string();
         let folder = get_str(&style, "background_folder").unwrap_or_default().to_string();
-        let board = keyboard(&yaml, &style);
+        let board = keyboard(&yaml);
         Ok(TrimeSkin { f, style, roots, folder, skipped, more, board, name, author })
     }
 }
@@ -284,7 +283,8 @@ fn text_of(f: &SkinFiles, name: &str) -> R<String> {
     Ok(f.text(Some(name)))
 }
 
-// the largest theme file there that, put together, has colour schemes
+// the largest theme file there that, put together, has colour schemes; one after it where its letters' board has no ⌫ or
+// ⏎ (a repository's variants for other devices) and that one's has
 fn chosen(f: &SkinFiles, inc: &Includes) -> R<(String, Composed)> {
     let names: Vec<&str> = f.names().collect();
     let mut tops = candidates(&names);
@@ -294,6 +294,7 @@ fn chosen(f: &SkinFiles, inc: &Includes) -> R<(String, Composed)> {
     let Some(&main) = tops.first() else { return Err(SkinError::new(Reason::NoKeyboard)) };
     let mut broken = false;
     let mut main_error: Option<SkinError> = None;
+    let mut lacking: Option<(String, Composed)> = None;
     for &name in &tops {
         let text = text_of(f, name)?;
         let tree = yaml::parse(&text);
@@ -314,7 +315,11 @@ fn chosen(f: &SkinFiles, inc: &Includes) -> R<(String, Composed)> {
         match composed {
             Ok(c) => {
                 if is_map(get(&c.root, "preset_color_schemes")) {
-                    return Ok((name.to_string(), c));
+                    let letters = letter_boards(&c.root);
+                    if letters.iter().any(|b| whole(b)) || lacking.is_none() && letters.is_empty() {
+                        return Ok((name.to_string(), c));
+                    }
+                    lacking.get_or_insert((name.to_string(), c));
                 }
             }
             Err(e) => {
@@ -324,35 +329,43 @@ fn chosen(f: &SkinFiles, inc: &Includes) -> R<(String, Composed)> {
             }
         }
     }
+    if let Some(l) = lacking {
+        return Ok(l);
+    }
     Err(main_error.unwrap_or_else(|| SkinError::with(if broken { Reason::Broken } else { Reason::NoKeyboard }, main)))
 }
 
-// the first letter keyboard `style/keyboards` lists, a Chinese one before an English one: as the app's 26 keys
-fn keyboard(yaml: &Y, style: &Y) -> Option<SkinBoard> {
-    let presets = get(yaml, "preset_keyboards").filter(|p| yaml::map(p).is_some())?;
+// the first letter keyboard `style/keyboards` lists, a Chinese one before an English one: as the app's 26 keys; none
+// without ⌫ and ⏎, which its own app has elsewhere
+fn keyboard(yaml: &Y) -> Option<SkinBoard> {
+    let keys = letter_boards(yaml).into_iter().find(|b| whole(b))?;
+    Some(SkinBoard { id: "qwerty".into(), rows: vec![keys], width: FULL })
+}
+
+// the keyboards of all the letters `style/keyboards` lists, Chinese ones first
+fn letter_boards(yaml: &Y) -> Vec<Vec<SkinKeyBox>> {
+    let is_map = |y: &&Y| yaml::map(y).is_some();
+    let Some(presets) = get(yaml, "preset_keyboards").filter(is_map) else { return Vec::new() };
+    let empty: Y = None;
+    let style = get(yaml, "style").filter(is_map).unwrap_or(&empty);
     let listed: Vec<&str> = match get(style, "keyboards").and_then(yaml::list) {
         Some(l) => l.iter().filter_map(yaml::string).collect(),
         None => vec![".default"],
     };
-    let mut boards: Vec<(&Y, Vec<SkinKeyBox>)> = Vec::new();
+    let mut boards: Vec<(bool, Vec<SkinKeyBox>)> = Vec::new();
     for n in listed.iter().take(MAX_KEYBOARDS) {
-        let Some(kb) = get(presets, n.strip_prefix('.').unwrap_or(n)).filter(|k| yaml::map(k).is_some()) else {
-            continue;
-        };
+        let Some(kb) = get(presets, n.strip_prefix('.').unwrap_or(n)).filter(is_map) else { continue };
         let keys = boxes(yaml, style, kb, presets);
-        let letters: Vec<char> =
-            keys.iter().filter_map(|k| if let SkinAction::Letter(c) = k.action { Some(c) } else { None }).collect();
-        if ('a'..='z').all(|c| letters.contains(&c)) {
-            boards.push((kb, keys));
+        if ('a'..='z').all(|c| keys.iter().any(|k| k.action == SkinAction::Letter(c))) {
+            boards.push((truthy(get(kb, "ascii_mode")), keys));
         }
     }
-    let i = boards.iter().position(|(kb, _)| !truthy(get(kb, "ascii_mode"))).or(if boards.is_empty() {
-        None
-    } else {
-        Some(0)
-    })?;
-    let keys = boards.swap_remove(i).1;
-    Some(SkinBoard { id: "qwerty".into(), rows: vec![keys], width: FULL })
+    boards.sort_by_key(|(ascii, _)| *ascii);
+    boards.into_iter().map(|(_, keys)| keys).collect()
+}
+
+fn whole(keys: &[SkinKeyBox]) -> bool {
+    ["backspace", "enter"].iter().all(|r| keys.iter().any(|k| matches!(&k.action, SkinAction::Role(x) if x == r)))
 }
 
 // a keyboard's keys placed as Trime does: left to right in percents of its width, a new row where one would not fit
@@ -483,6 +496,10 @@ impl Look<'_, '_> {
         self.keys();
         self.look.candidate = self.color("candidate_text_color");
         self.look.first = self.color("hilited_candidate_text_color");
+        let ground = self.color("candidate_back_color");
+        self.look.first_fill = self
+            .color("hilited_candidate_back_color")
+            .filter(|c| super::pixels::alpha(*c) != 0 && Some(*c) != self.look.bar_color && Some(*c) != ground);
         self.look.preedit = self.color("text_color");
         self.look.hint_fill = self.fill("preview_back_color");
         self.look.hint_text = self.color("preview_text_color");
@@ -493,14 +510,24 @@ impl Look<'_, '_> {
             self.look.inset = Some((round_int(v / 2.0).clamp(0, MAX_INSET), round_int(h / 2.0).clamp(0, MAX_INSET)));
         }
         if let Some(r) = get_str(style, "round_corner").and_then(to_double) {
-            self.look.radius = Some(r.clamp(0.0, MAX_RADIUS));
+            self.look.corner(r);
         }
-        if let Some(font) = get_str(style, "key_font").filter(|f| !trim(f).is_empty()) {
-            match self.t.f.bytes(&format!("fonts/{font}")).filter(|b| b.len() <= limits::MAX_FONT_BYTES) {
-                Some(b) => {
-                    self.look.font = Some((font.rsplit('/').next().unwrap_or(font).to_lowercase(), b.to_vec()));
-                }
-                None => self.look.notes.add(SkinNote::Font),
+        // one font, or several, each standing in for what the one before has not: the first there is
+        let named = match get(style, "key_font") {
+            Some(v) if yaml::list(v).is_some() => {
+                yaml::list(v).into_iter().flatten().filter_map(yaml::string).collect()
+            }
+            v => v.and_then(yaml::string).into_iter().collect::<Vec<_>>(),
+        };
+        let fonts: Vec<&str> = named.into_iter().filter(|f| !trim(f).is_empty()).collect();
+        if !fonts.is_empty() {
+            self.look.font = fonts.iter().find_map(|font| {
+                let at = self.t.f.first(&[&format!("fonts/{font}")])?;
+                let b = self.t.f.bytes(at).filter(|b| b.len() <= limits::MAX_FONT_BYTES)?;
+                Some((font.rsplit('/').next().unwrap_or(font).to_lowercase(), b.to_vec()))
+            });
+            if self.look.font.is_none() {
+                self.look.notes.add(SkinNote::Font);
             }
         }
         if let Some(b) = &self.t.board {

@@ -3,8 +3,7 @@
 
 //! How a [TableSession] ranks a code (`TableSession.rank` and its helpers).
 
-use super::lookup::{java_compare, own_first};
-use super::merged::{Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
+use super::merged::{Coded, Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
 use super::saved::{ByCode, is_saved};
@@ -13,8 +12,12 @@ use crate::lattice::previous;
 use crate::learn::Code;
 use crate::session::table_habit_order as habit_order;
 use crate::text::{Text, lossy, u16s};
+use crate::util::java_compare;
 use std::collections::HashSet;
 use std::rc::Rc;
+
+/// On keys of several letters, how many of the user's own words go before the table's second.
+const MINE: usize = 2;
 
 /// The head of a code's order and the parts it is read from, before habits and models place it.
 struct Head<'d> {
@@ -29,6 +32,9 @@ impl<'d> TableSession<'d> {
     /// `rank`: [code]'s candidates ranked lazily: outside words after the table's own of equal length (only the
     /// user's own where a lone entry would commit itself), blocked ones out, the pin first.
     pub(super) fn rank(&mut self, code: &[u16]) -> Ranking<'d> {
+        if self.options.grouping.is_some() {
+            return self.rank_grouped(code);
+        }
         let here = self.keyed(code);
         let blocked_here: HashSet<Text> = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
         let saved = self.saved.by_code();
@@ -56,7 +62,7 @@ impl<'d> TableSession<'d> {
                 || (pinned.as_ref() != Some(t) && !demoted.is_empty() && demoted.contains(&s.simplify(t)))
         };
         let own_at = |at: usize| found.own(at);
-        let by_habit = self.by_habit(code, placed, ranks, own_at, aside, text);
+        let by_habit = self.by_habit(code, &[code.to_vec()], placed, ranks, own_at, aside, text);
         let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
         // one pinned past what is shown put first, its later place skipped
         let front = pinned.filter(|p| !shown.iter().any(|&at| found.text(at, table) == *p)).and_then(|p| {
@@ -64,12 +70,12 @@ impl<'d> TableSession<'d> {
             order.first(&mut found, |f, at| f.text(at, table) == p, word)
         });
         let next = head.len();
-        let source = Source { found, order, front, shown, shown_at: 0, next };
+        let source = Source { found, order, front, shown, shown_at: 0, next, rest: None };
         Ranking::new(Some(source), blocked_here, own, custom).with_demoted(demoted, pinned_text, self.options.page_size)
     }
 
     // `hidden`: blocked under the code, or 生僻字屏蔽
-    fn hidden(&self, blocked_here: &HashSet<Text>, t: &[u16]) -> bool {
+    pub(super) fn hidden(&self, blocked_here: &HashSet<Text>, t: &[u16]) -> bool {
         blocked_here.contains(t) || self.language.as_ref().is_some_and(|l| (l.held)(t))
     }
 
@@ -84,11 +90,14 @@ impl<'d> TableSession<'d> {
         // one blocked everywhere keeps nothing from outside out; [Ranking::only] still lets nothing commit itself there
         let lone = self.alone(&coded, &hidden).filter(|_| spelt.is_empty());
         let alone = lone.is_some_and(|t| !shared.blocked(&t));
-        let others: Vec<Item> = (if alone { shared.mine(code) } else { shared.words(code) })
-            .into_iter()
-            .filter(|(c, t)| !is_saved(saved, c, t))
-            .map(Item::outside)
-            .collect();
+        let (others, longer) = if alone {
+            (shared.mine(code), Box::new(std::iter::empty()) as Box<dyn Iterator<Item = Coded> + 'd>)
+        } else if o.sort_by_code_length {
+            shared.by_length(code)
+        } else {
+            (shared.words(code), shared.longer(code, false))
+        };
+        let others: Vec<Item> = others.into_iter().filter(|(c, t)| !is_saved(saved, c, t)).map(Item::outside).collect();
         let coded_count = coded.len();
         let mut entries = coded;
         entries.extend_from_slice(&spelt);
@@ -105,17 +114,8 @@ impl<'d> TableSession<'d> {
             })
             .collect();
         keys.sort();
-        let tail: Box<dyn Iterator<Item = Item> + 'd> = if alone {
-            Box::new(std::iter::empty())
-        } else {
-            let saved = saved.clone();
-            Box::new(
-                shared
-                    .longer(code, o.sort_by_code_length)
-                    .filter(move |(c, t)| !is_saved(&saved, c, t))
-                    .map(Item::outside),
-            )
-        };
+        let saved = saved.clone();
+        let tail = Box::new(longer.filter(move |(c, t)| !is_saved(&saved, c, t)).map(Item::outside));
         let mut order = MergedOrder::new(keys.clone(), tail, o.sort_by_code_length);
         // the 重码: whole-code candidates past those kept in order; none after the first longer code
         let longer = keys.iter().position(|&k| ((k >> LENGTH_SHIFT) & MAX_LENGTH) > code.len() as i64);
@@ -256,9 +256,12 @@ impl<'d> TableSession<'d> {
         self.shared.words(&c).into_iter().find(|(wc, wt)| *wc == c && wt == text).map(Item::outside)
     }
 
-    fn by_habit(
+    // [codes]: those [code], what was typed, is
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn by_habit(
         &mut self,
         code: &[u16],
+        codes: &[Text],
         original: Vec<usize>,
         reach: usize,
         own: impl Fn(usize) -> bool,
@@ -270,7 +273,7 @@ impl<'d> TableSession<'d> {
             None
         } else {
             let prev = self.word_before();
-            let mut mine: Vec<Text> = self.shared.mine(code).into_iter().map(|(_, t)| t).collect();
+            let mut mine: Vec<Text> = self.shared.mine_under(codes).into_iter().map(|(_, t)| t).collect();
             // what the table has itself too, as a learned one is found
             let mut added: Vec<(usize, Text)> = original[..reach]
                 .iter()
@@ -281,9 +284,26 @@ impl<'d> TableSession<'d> {
             added.sort_unstable();
             mine.extend(added.into_iter().map(|(_, t)| t));
             // the user's of 0.7.3 that could not be converted
-            mine.extend(self.saved.saved(code).into_iter().filter(|(c, _)| c == code).map(|(_, t)| t));
+            mine.extend(codes.iter().flat_map(|c| self.saved.saved(c)).map(|(_, t)| t));
+            let grouped = self.options.grouping.is_some();
+            if grouped {
+                // under one code they are a few, under hundreds a page
+                let theirs: HashSet<Text> = mine.into_iter().collect();
+                mine = original[..reach].iter().map(|&at| text(at)).filter(|t| theirs.contains(t)).take(MINE).collect();
+            }
             let aside = |at: usize| aside(self, &text(at));
-            habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &aside, &text)
+            habit_order::order(
+                &*h,
+                &self.keyed(code),
+                &prev,
+                Some(&mine),
+                grouped,
+                &original,
+                reach,
+                &own,
+                &aside,
+                &text,
+            )
         };
         match ordered {
             Some((placed, ranked)) => {
@@ -328,9 +348,10 @@ impl<'d> TableSession<'d> {
         if rankable.len() < 2 {
             return order;
         }
-        let context = self.predictions.context(self.learning);
+        let context = self.read_before();
+        let before = self.ranked_before();
         let l = self.language.as_mut().expect("a language");
-        let (prev2, prev) = previous(&l.words.last_two(&self.predictions.before));
+        let (prev2, prev) = previous(&l.words.last_two(&before));
         let texts: Vec<Text> = rankable.iter().map(|&k| table.text(kinds[k].expect("a kind"))).collect();
         let scores = l.log_probs(&texts, prev2, prev);
         let mut by_score: Vec<usize> = (0..rankable.len()).collect();
@@ -366,5 +387,17 @@ impl<'d> TableSession<'d> {
             .into_iter()
             .map(|o| (o.index, Item { phrase: Some(o.phrase), ..Item::outside((code.to_vec(), u16s(&o.text))) }))
             .collect()
+    }
+}
+
+// `ownFirst`: a code's own candidate first, if it has one (libime's rule), before what pinyin spelt.
+fn own_first(order: &mut [usize], spelt: impl Fn(usize) -> bool) {
+    if order.is_empty() || !spelt(order[0]) {
+        return;
+    }
+    if let Some(own) = order.iter().position(|&at| !spelt(at))
+        && own > 0
+    {
+        order[..=own].rotate_right(1);
     }
 }

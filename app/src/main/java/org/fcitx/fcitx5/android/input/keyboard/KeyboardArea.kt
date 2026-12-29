@@ -60,6 +60,16 @@ object KeyboardArea {
         return RustKeyboardSizes(sizes)
     }
 
+    /** The keyboard preference [key] is one [sizes] reads. */
+    fun sizedBy(key: String): Boolean = AppPrefs.getInstance().keyboard.run {
+        listOf(
+            keyboardHeightFollowTheme, keyboardHeightPercent, keyboardHeightPercentLandscape,
+            keyboardSidePaddingFollowTheme, keyboardSidePadding, keyboardSidePaddingLandscape,
+            keyboardBottomPaddingFollowTheme, keyboardBottomPadding, keyboardBottomPaddingLandscape,
+            keyboardBottomFlush, keyboardBottomOver, keyboardBottomOverLandscape,
+        )
+    }.any { it.key == key }
+
     /**
      * [realHeightPx] is the whole height; never [heightPx], which below API 35 already left out the navigation
      * bar. [shortSideDp] includes the bars: a 601 dp tablet whose bar left 553 is no phone.
@@ -442,7 +452,15 @@ object KeyboardArea {
 
     /** The cutout's width left and right that InputView pads the keys by: turned, with [underCutout] off. */
     fun cutoutsBeside(ctx: Context, insets: WindowInsetsCompat): Pair<Int, Int> {
-        if (!landscape(ctx) || underCutout()) return 0 to 0
+        return if (underCutout()) 0 to 0 else cutoutsTurned(ctx, insets)
+    }
+
+    /** The cutout's width left and right that the keys reach under, which the side area alone keeps clear of. */
+    fun cutoutsUnder(ctx: Context, insets: WindowInsetsCompat): Pair<Int, Int> =
+        if (underCutout()) cutoutsTurned(ctx, insets) else 0 to 0
+
+    private fun cutoutsTurned(ctx: Context, insets: WindowInsetsCompat): Pair<Int, Int> {
+        if (!landscape(ctx)) return 0 to 0
         val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
         return cutout.left to cutout.right
     }
@@ -496,6 +514,4 @@ object KeyboardArea {
         val room = RustFloating.room(s.realHeightPx.toFloat(), s.statusBarPx.toFloat(), s.imeNavPx.toFloat(), mark, overBar = false).toInt()
         return RustFloating.bounds(s.widthDp, widthDp(s, floating = false), floatingBase(s), bars, room)
     }
-
-    fun splits(s: Screen): Boolean = KeyboardStyles.of(s).splits
 }

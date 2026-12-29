@@ -20,6 +20,7 @@ import android.view.inputmethod.CursorAnchorInfo
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.Size
+import androidx.lifecycle.lifecycleScope
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
@@ -29,6 +30,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustFloatingButton
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
+import org.fcitx.fcitx5.android.input.candidates.LiveCandidates
 import org.fcitx.fcitx5.android.input.candidates.floating.PagedCandidatesUi
 import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement.Area
 import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement.Spot
@@ -139,8 +141,9 @@ class CandidatesView(
         onCandidateClick = { index, text -> fcitx.launchOnReady { it.select(index, text) } },
         onCandidateAction = { index, text, view -> showCandidateActionMenu(index, text, view) },
         onPrevPage = { fcitx.launchOnReady { it.offsetCandidatePage(-1) } },
-        onNextPage = { fcitx.launchOnReady { it.offsetCandidatePage(1) } }
-    )
+        onNextPage = { fcitx.launchOnReady { it.offsetCandidatePage(1) } },
+        beside = dp(BUTTON_DP),
+    ).also { LiveCandidates(it.root, live, fcitx, service.lifecycleScope) }
 
     // as Gboard's floating button: an app that tells no IME of a tap in its field (Chrome) leaves no other way
     private val keyboardButton = imageView {
@@ -159,7 +162,7 @@ class CandidatesView(
 
     override fun onStartHandleFcitxEvent() {
         // read together; a change meanwhile has its event come after, to the collector
-        val (panel, page) = fcitx.runImmediately { inputPanelCached to pagedCached }
+        val (panel, page) = fcitx.cached { inputPanelCached to pagedCached }
         handleFcitxEvent(panel)
         handleFcitxEvent(page)
     }
@@ -197,11 +200,7 @@ class CandidatesView(
         shouldUpdatePosition = true
     }
 
-    /**
-     * Shown with nothing typed too, the keyboard button alone beside the cursor. With no cursor told, at
-     * the top right, not the bottom-left stand-in, where it would cover an app's button. Hidden is
-     * INVISIBLE, not GONE: RecyclerView won't update its items when ancestor view is GONE.
-     */
+    /** Shown with nothing typed too, the keyboard button alone. */
     private fun updateVisibility() {
         visibility = VISIBLE
     }
@@ -479,7 +478,7 @@ class CandidatesView(
             before(keyboardButton)
             bottomOfParent()
         })
-        add(keyboardButton, lParams(dp(36), dp(36)) {
+        add(keyboardButton, lParams(dp(BUTTON_DP), dp(BUTTON_DP)) {
             endOfParent()
             bottomOfParent()
         })
@@ -525,6 +524,7 @@ class CandidatesView(
     private companion object {
         const val RECEIVER_SETTLE_MS = 150L
 
+        const val BUTTON_DP = 36
         const val TOUCH_KEYBOARD_ICON_DP = 24
     }
 }

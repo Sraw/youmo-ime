@@ -4,9 +4,11 @@
  */
 package org.fcitx.fcitx5.android.uat
 
-import java.io.File
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRow
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
@@ -20,26 +22,22 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.HostStrings
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
-import org.fcitx.fcitx5.android.input.preedit.CodeRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import java.io.File
 
 /** A uat/ case's 操作 replayed through the host ([UatHost]) with its modules and a [FakeEditor] field. */
 class HostReplay(
     val engines: EngineDoors = UatEngines.fresh(),
     im: String = InputMethodCatalog.PINYIN,
     field: EngineReplay.Field = EngineReplay.Field.TEXT,
-    /** [ContextMemory]'s fresh: short in a case, as the engine's own timers run on the clock too. */
-    freshMillis: Long = ContextMemory.FRESH_MILLIS,
     /** The input methods enabled, in order (a parity file's header gives a device's). */
     private val inputMethods: List<String> = InputMethodCatalog.LISTED.map { it.name },
     /** fcitx's English unless given (a parity replay gives the device's, [ResourceHostStrings]). */
     strings: HostStrings = HostStrings.ENGLISH,
-    /** The first field's name, as ContextMemory.field names it. */
+    /** The first field's name, as FieldWritten.field names it. */
     private val firstField: String = "field1",
     /** The user's own quick phrases. */
     quickPhrases: List<RsQuickPhraseEntry> = emptyList(),
@@ -130,6 +128,10 @@ class HostReplay(
         pause()
     }
 
+    /** Whether the last context told was of a field its app emptied, a message sent. */
+    var contextCleared: Boolean = false
+        private set
+
     /** Whether the editor itself answered the last context told ([Action.Context.said]). */
     var contextSaid: Boolean = false
         private set
@@ -150,13 +152,15 @@ class HostReplay(
         core.setCandidatePagingMode(1)
     }
 
-    private val memory = ContextMemory(fresh = freshMillis)
-    private val policy = FieldPolicy(memory)
+    // the app's own; [editor] is written by itself, this one's not at all
+    private val editing = RustEditing(FakeEditor())
+    private val written = editing.written
+    private val policy = editing.policy
 
-    // the service's commitText: field and memory, nothing told (the engine knows its own commits)
+    // the service's commitText: field and what is kept of it, nothing told (the engine knows its own commits)
     private fun commit(text: String) {
         editor.commitText(text, 1)
-        memory.committed(text, -1, uptimeMillis())
+        written.committed(text)
     }
     private var recall = false
 
@@ -243,14 +247,14 @@ class HostReplay(
     private var lastPiece = -1
 
     /** A glide across [keys]' centres on [layout], as the keyboard hands it over: the GLIDE key (KotlinHost.offerGlide). */
-    fun glide(keys: String, layout: GlideLayout = GlideLayout.QWERTY, shift: Boolean = false) {
+    fun glide(keys: String, layout: GlideLayout = GlideLayouts.QWERTY, shift: Boolean = false) {
         key(EngineReplay.symOf(Keyboard.GLIDE), HostKeyStates.VIRTUAL, payload = UatEngines.glide(engines, im, keys, layout, shift))
         pause()
     }
 
-    /** The code row tapped at [offset] into [row] (the `|` counts): the cursor placed as CodeRow.tapAt finds it, sent via the host. */
+    /** The code row tapped at [offset] into [row] (the `|` counts): the cursor placed as RustCodeRow.tapAt finds it, sent via the host. */
     fun tapRow(offset: Int) {
-        core.moveCursor(CodeRow.tapAt(offset, rowCursor, rowAux, preedit))
+        core.moveCursor(RustCodeRow.tapAt(offset, rowCursor, rowAux, preedit))
         recalled()
         pause()
     }
@@ -364,7 +368,7 @@ class HostReplay(
     /** Text the keyboard commits over the engine (a long press's letter, .com, @), as FcitxInputMethodService.commitOverEngine. */
     fun commitOverEngine(text: String): PendingInputPolicy.Resolution {
         val resolution = commitAndReset()
-        editor.commitText(text, 1)
+        commit(text)
         pause()
         return resolution
     }
@@ -419,8 +423,8 @@ class HostReplay(
             EngineReplay.BACKSPACE -> if (editor.selectionEnd > 0) {
                 val selected = editor.selectionStart != editor.selectionEnd
                 val units = if (selected) 0 else Character.charCount(editor.text.codePointBefore(editor.selectionStart))
-                // the screen's: off the field's memory too, as handleBackspaceKey does
-                if (virtual) memory.backspace(editor.selectionStart, editor.selectionEnd)
+                // the screen's: off what is kept of the field too, as handleBackspaceKey does
+                if (virtual) written.backspace(editor.selectionStart, editor.selectionEnd)
                 editor.deleteSurroundingText(1, 0, true)
                 // the screen's Backspace has its cursor report predicted a unit back: told only if the editor took more
                 if (!virtual || selected || units != 1) told()
@@ -457,7 +461,7 @@ class HostReplay(
             is HostEvent.DeleteSurrounding -> {
                 // in code points, as the service deletes
                 editor.deleteSurroundingText(event.before, event.after, true)
-                repeat(event.before) { memory.deleted() }
+                written.deleted(event.before)
             }
             is HostEvent.ClientPreedit -> {
                 clientPreedit = event.text.toString()
@@ -495,9 +499,10 @@ class HostReplay(
         val cursor = editor.selectionStart
         val text = editor.text
         val selected = editor.selectionEnd != cursor
-        val c = policy.told(uptimeMillis(), { text.substring(0, cursor) }, { text.substring(cursor) }, started, selected) ?: return
+        val c = policy.told({ text.substring(0, cursor) }, { text.substring(cursor) }, started, selected) ?: return
         contextTold = c.before
         contextSaid = c.said
+        contextCleared = c.cleared
         val offers = engines.context(
             im, c.before, learning = !policy.sensitive, cleared = c.cleared,
             started = c.started, after = c.after, selected = c.selected, said = c.said,

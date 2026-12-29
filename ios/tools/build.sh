@@ -31,7 +31,7 @@ what=${1:-all}
 
 # one hash of what the engine is built from, as it is now, uncommitted and new files with it
 engine_sources() {
-  (cd "$repo" && git ls-files -z -co --exclude-standard -- lib/engine-rs lib/ime-core/src/main/resources app/pack-keys \
+  (cd "$repo" && git ls-files -z -co --exclude-standard -- lib/engine-rs app/pack-keys \
     app/packs.properties app/src/main/host-assets lib/keyboard-scene/src/commonMain \
     ':(exclude,glob)lib/engine-rs/*/tests/**' ':(exclude)lib/engine-rs/parity' | sort -zu | xargs -0 shasum -a 256 2>/dev/null || true) |
     shasum -a 256 | cut -d' ' -f1

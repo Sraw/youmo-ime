@@ -97,7 +97,9 @@ class WindowLooks(private val cascades: Cascades) {
         val a = f.angle * PI / HALF_TURN
         val down = -cos(a)
         val t = HALF + HALF * down / (abs(sin(a)) + abs(down))
-        val stops = Paint.stops(f)
+        // each no nearer than the one before it, CSS's rule
+        var last = 0.0
+        val stops = f.stops.map { (c, at) -> c to (at / PERCENT).coerceIn(last, 1.0).also { last = it } }
         val after = stops.indexOfFirst { it.second >= t }
         return when {
             after < 0 -> theme.color(stops.last().first)
@@ -137,7 +139,7 @@ class WindowLooks(private val cascades: Cascades) {
 
         const val HANDLE_INK_TENTHS = 1
 
-        /** Not `mix()`, which mixes the alpha too; each channel rounded half up, matching the app's float sums of before and JS's doubles. */
+        /** Not `mix()`, which mixes the alpha too; each channel rounded half up, matching the app's float sums of before. */
         fun handleColor(base: Argb, ink: Argb): Argb {
             fun mix(b: Int, i: Int) = (TENTHS * b + HANDLE_INK_TENTHS * (i - b) + TENTHS / 2) / TENTHS
             return Argb.of(base.alpha, mix(base.red, ink.red), mix(base.green, ink.green), mix(base.blue, ink.blue))

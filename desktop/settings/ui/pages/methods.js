@@ -73,35 +73,55 @@ async function importCodes() {
   return t('aux_code_import_done', done.chars, done.codes, done.skipped);
 }
 
-function pinyin(app, chars) {
-  const aux = [['Off', t('aux_code_off')], ['Ziranma', t('aux_code_ziranma')], ['Imported', t('aux_code_imported')]];
+const AUX = {
+  Off: 'aux_code_off', Ziranma: 'aux_code_ziranma', Moran: 'aux_code_moran', Moqi: 'aux_code_moqi', Hexing: 'aux_code_hexing',
+  Huma: 'aux_code_huma', Wubi86: 'aux_code_wubi86', Wubi98: 'aux_code_wubi98', Imported: 'aux_code_imported',
+};
+
+/** Its tables the text pack here has; one a phone's backup chose is shown all the same. */
+export const auxTables = (lacking, now) => Object.entries(AUX).filter(([v]) => v === now || !lacking.includes(v)).map(([v, name]) => [v, t(name)]);
+
+function pinyin(app, { chars, lacking }) {
+  const aux = auxTables(lacking, app.is('AuxCode'));
   const fuzzy = Object.entries(FUZZY).map(([flag, text]) => h('label', {},
     h('input', { type: 'checkbox', checked: app.is(`Fuzzy/${flag}`), 'data-id': flag, onchange: (e) => app.set({ [`Fuzzy/${flag}`]: e.target.checked }) }), text));
   return section(t('section_pinyin'),
     switchRow(app, 'Fuzzy/NG_GN', 'im_typos'),
+    switchRow(app, 'Fuzzy/KEY_TWICE', 'im_key_twice'),
+    switchRow(app, 'Fuzzy/KEY_MISSED', 'im_key_missed'),
+    switchRow(app, 'Fuzzy/KEYS_SWAPPED', 'im_keys_swapped'),
     switchRow(app, 'LatinWords', 'im_latin_words'),
     switchRow(app, 'Chaizi', 'im_chaizi'),
     switchRow(app, 'Abbreviations', 'im_abbreviations'),
     choiceRow(app, 'AuxCode', 'aux_code', aux, 'aux_code_summary'),
     app.is('AuxCode') !== 'Off' && choiceRow(app, 'AuxCodeMode', 'aux_mode',
       [['Head', t('filter_way_head')], ['PerChar', t('filter_way_per_char')], ['Any', t('filter_way_any')]], 'aux_mode_summary'),
+    app.is('AuxCode') !== 'Off' && switchRow(app, 'AuxCodeDirect', 'aux_direct'),
     app.is('AuxCode') === 'Imported' && row({ title: t('aux_code_import'), summary: chars > 0 ? t('aux_code_import_count', chars) : t('aux_code_import_none') },
       button(t('import_file'), () => app.does(importCodes), 'small', { 'aria-label': t('aux_code_import') })),
     row({ title: t('im_fuzzy') }),
-    h('div', { class: 'checks', role: 'group', 'aria-label': t('im_fuzzy') }, fuzzy));
+    h('div', { class: 'checks', role: 'group', 'aria-label': t('im_fuzzy') }, fuzzy),
+    Object.keys(FUZZY).some((flag) => app.is(`Fuzzy/${flag}`)) && switchRow(app, 'FuzzyEven', 'im_fuzzy_even'));
 }
 
+/** Those that come with it, and the user's own where a phone's backup chose one. */
+export const schemes = (now) => [...Object.entries(SCHEMES).map(([v, name]) => [v, t(name)]), ...(now in SCHEMES ? [] : [[now, t('shuangpin_schemes')]])];
+
 const shuangpin = (app) => section(t('im_shuangpin'),
-  choiceRow(app, 'ShuangpinProfile', 'im_shuangpin_scheme', Object.entries(SCHEMES).map(([v, name]) => [v, t(name)])),
+  choiceRow(app, 'ShuangpinProfile', 'im_shuangpin_scheme', schemes(app.is('ShuangpinProfile'))),
   // two keys that make no syllable are two initials while those are read
   switchRow(app, 'ShuangpinUnpairedSlips', 'im_shuangpin_unpaired_slips',
     app.is('Abbreviations') ? { off: true, summary: 'im_shuangpin_unpaired_slips_off' } : {}));
 
+// what sentences are typed without is greyed
+const alone = (app, of) => (app.is(`${of}/Sentence`) ? { off: true, summary: 'im_in_sentences_off' } : {});
+
 const table = (app, of, name) => section(t(name),
   of.startsWith('Wubi') && choiceRow(app, 'WubiVersion', 'im_wubi_version',
     [['86', t('im_wubi_version_86')], ['98', t('im_wubi_version_98')]], 'im_wubi_version_summary'),
-  switchRow(app, `${of}/AutoSelect`, 'im_auto_select'),
-  switchRow(app, `${of}/TopOnNext`, 'im_top_on_next'),
+  switchRow(app, `${of}/AutoSelect`, 'im_auto_select', alone(app, of)),
+  switchRow(app, `${of}/TopOnNext`, 'im_top_on_next', alone(app, of)),
+  of.startsWith('Wubi') && switchRow(app, `${of}/Sentence`, 'im_sentence'),
   switchRow(app, `${of}/Hint`, 'im_hint'));
 
 // a computer's English: suggestions while a word is typed, picked by digit or Tab; correcting is its own choice here
@@ -114,17 +134,19 @@ const english = (app) => section(t('im_english'),
 const PAGES = {
   'engine-pinyin': pinyin,
   // 双拼 reads its syllables as pinyin does
-  'engine-shuangpin': (app, chars) => [shuangpin(app), pinyin(app, chars)],
+  'engine-shuangpin': (app, aux) => [shuangpin(app), pinyin(app, aux)],
   'keyboard-us': (app) => english(app),
   ...Object.fromEntries(TABLES.map(([id, of, name]) => [id, (app) => table(app, of, name)])),
 };
+
+const READS_PINYIN = ['engine-pinyin', 'engine-shuangpin'];
 
 export async function methods(app) {
   if (PAGES[app.at]) {
     const label = NAMES[app.at] ? t(NAMES[app.at]) : app.at;
     return [
       h('h1', {}, button('‹', () => app.go('methods'), 'small', { 'aria-label': t('input_methods'), 'data-id': 'back' }), label),
-      PAGES[app.at](app, app.is('AuxCode') === 'Imported' ? (await ask('aux')).chars : 0),
+      PAGES[app.at](app, READS_PINYIN.includes(app.at) ? await ask('aux') : null),
     ];
   }
   return [

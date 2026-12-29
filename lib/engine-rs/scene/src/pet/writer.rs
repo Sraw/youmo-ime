@@ -1,4 +1,4 @@
-//! Kotlin `PetWriter`: a theme's pet back into its `<pet>` element.
+//! A theme's pet back into its `<pet>` element.
 use super::Pet;
 use crate::theme::writer::number;
 

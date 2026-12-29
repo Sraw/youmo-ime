@@ -43,13 +43,13 @@ pub fn across_seam(text: &[u16], words: &mut dyn FunWords) -> Text {
     if cleaned != plain { cleaned } else { each }
 }
 
-/// What is never typed: a blocked phrase written another way, else taken out.
+/// A blocked phrase written another way, else taken out ([blocking::gapped]).
 pub fn clean(text: &[u16], words: &mut dyn FunWords) -> Text {
     let mut t = text.to_vec();
     for _ in 0..CLEAN_TRIES {
         match words.fix(&t) {
             Fix::Clean(c) => return c,
-            Fix::Redecode(phrases, judged) => t = blocking::deleted(&judged, &phrases),
+            Fix::Redecode(phrases, judged) => t = blocking::gapped(&judged, &phrases),
         }
     }
     // what is left with the phrases found taken out, rather than the block lost

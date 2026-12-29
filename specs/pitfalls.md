@@ -20,7 +20,7 @@ if present). Check with `javap`/`dexdump` that the delegate has the method.
 ### The engine data rebuilds
 
 Editing anything under `build-logic` changes the data task's implementation, so the next build
-compiles `pinyin.data` and the tables again (minutes, ~4 GB). So does a change to the Rust
+compiles `pinyin.data` and the tables again (minutes; memory: data-and-build.md). So does a change to the Rust
 engine that reaches `youmo-dict`'s binary (`cargoDataTool`). Expected, not a bug.
 
 ### Memory
@@ -92,7 +92,7 @@ into the app as composing text; pinyin and a table's code show above the candida
 not be added to `composesText`.
 
 编码行 输入框里 (实验性, 0.6.1) writes the code into the field all the same, as the user's choice, under
-one rule (dev/design/061-code-in-field.md §0): nothing the keyboard cannot prove it wrote is deleted or
+one rule: nothing the keyboard cannot prove it wrote is deleted or
 replaced. A code in the field (`EditingSession.Kind.CODE`, `FieldCode`) ends one of two ways only: taken
 away once read back character for character where it was written, else let go of as text
 (`finishComposingText`). The read and the delete are both around the editor's own cursor
@@ -234,11 +234,25 @@ is put aside where this one cannot be read: a busy app may take it later. It is 
 ended, another starts, or the same one starts again without it; still shown a second on, it is let go of, unsaid. Back
 is such a case: it cuts IME Kit's connection before a talk's last text comes, no `inputStop` told, and every call then
 throws `input method client error`, with the talk's preview left in the box as text, so only the rest is offered
-(`voice::rest_of`). The read before a write is `getForwardSync`, made
+(youmo-voice's `taken::rest_of`). The read before a write is `getForwardSync`, made
 only where the text is not known. And a field's end is often not told, so what is kept goes with `attach` to a field of another kind or application.
 
 On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types
-over what was copied. `Typing.copyOut` puts the cursor at its end where it still stands.
+over what was copied. `Typing.takeSelected` puts the cursor at its end where it still stands; a web page (ArkWeb) takes
+no `selectByRangeSync` and keeps it. A selection of the user's own goes through the app's COPY and CUT, whose order
+against a key typed right after IME Kit does not promise: the key may replace what is selected before it is copied.
+
+With nothing selected the whole field is never selected for 复制 or 剪切: IME Kit sends the actions by themselves, not in
+turn with a key's text, so a key could replace it all before it was copied, or after the app refused. `Typing.takeAll`
+reads it, puts the text on the pasteboard itself and, for 剪切, only then deletes it, all in one turn, so after any order
+of events the field has its text or the pasteboard does (its change count tells a refusal that throws nothing).
+`Editing::take_out` decides: a field that has not told what was just typed is asked again (a write meanwhile ends it),
+one not known whole (a side not given, one shorter than its cursor says, a picture's U+FFFC, as a web page gives it) is
+left as it is, and said. So is one with a side past what IME Kit gives (30,000 characters came in 2 ms on an emulator,
+100,000 were refused). The text is plain: styles are not copied.
+A picture in ArkUI's RichEditor shows in neither the text nor the lengths: it is read as a space and counted as one (seen
+on an emulator), so 剪切 of the whole field takes it and the pasteboard has a space there.
+In a password's field neither is done: not every app refuses it.
 
 ### `EditorInfo` decides a lot
 
@@ -249,13 +263,74 @@ in a password field and an address field, not only a plain one.
 "The same field" is not one rule across the app. A posted commit (`PostedCommit.lands`) goes in
 only under the very `EditorInfo` it was asked under: a restart that brings a new one drops it.
 Voice (`VoiceCommit.sameField`) takes a restart with the same app, view id, input type, field name
-and hint as the same field, as `ContextMemory.field` names it, and goes on typing there. Left as
+and hint as the same field, as `FieldWritten.field` names it, and goes on typing there. Left as
 it is (a paste lost on a restart is rare and harmless); mind it when one of them changes.
 
 ### Restoring user data needs a new process
 
 The host holds the config and the engine holds its logs open; replacing them under a running process
 leaves it writing to the old files. A restore stops the host, replaces, then restarts the process.
+
+### An iPhone keyboard's root stays empty until it first appears
+
+When iOS starts the keyboard's process anew (after its end with the keyboard up), it may make a controller, load it, drop it
+unshown and make another. iOS 27.2's simulator never frees the dropped one if its root has something visible in auto layout by
+then; a bare `UIInputViewController` with one button does the same, and emptying it once iOS takes it from its parent is too late.
+Kept, it still hears the host's calls and holds a bar and keys, one for each such process. So `KeyboardViewController`
+puts its views in at the first `viewWillAppear` (`fill`), not in `viewDidLoad`. It also cured the first showing
+of a process: with the views in at `viewDidLoad` the keys were drawn squashed (297 pt of 391) for some 70 ms. The full height
+comes as soon as before (recorded on the simulator, medians of 30: 1.27 s and 1.24 s after the globe's row).
+
+### An iPhone keyboard's root is no UIInputView
+
+A UIInputView made and let go is never freed (iOS 27.2's simulator, with nothing in it, whatever its style, emptied or not),
+and UIKit makes one for each controller. Each showing left one with its layout engine: 50 KB (200 showings of one process),
+11 KB for a controller that does nothing. `KeyboardViewController.loadView` gives a plain view, `KeyboardRoot`, which looks
+the same and answers UIKit's question for the key click: 5 KB, as a bare controller with such a view has.
+
+### An iPhone's proxy shows a few sentences and does not say so
+
+`UITextDocumentProxy` gives the sentence the cursor is in and a few before it (after it, nothing at a line's end though
+more lines follow), at most some 500 units; Apple promises only "the text near the insertion point". So no single read
+proves a field whole, and 剪切 of what is shown would lose the rest. What was seen on the simulator:
+
+- After `adjustTextPosition` the proxy shows its own guess, made of the text shown before; the app's answer is there at
+  `textDidChange`, 6 to 20 ms later, a web page telling the old state once more first.
+- A move past either end is not made at all, though it is told. Moves of one turn are added up to one.
+- A web page counts characters, the other fields UTF-16 units.
+- A web page's text that is cut at a line break has a space after it that the field does not have: `FieldGestures.sure`
+  leaves that start out, for all that reads the text before the cursor.
+- A Backspace costs the keyboard some 0.01 ms and the app about 1 ms, all of them before it does anything else: 500 took
+  0.7 s in a UITextView, 1,000 1.1 s, 5,000 5 s, 20,000 24 s, and in a web page's
+  textarea 1,000 0.5 s, 5,000 10 s, 20,000 did not end.
+- `selectedText` of a long selection is its first and last 250 or so units joined, with no sign of what is left out, and
+  one ⌫ takes all of it. `clears.rs`' `selection_known` holds for one surely whole: no other is cut, copied or kept for 恢复.
+
+`ffi-ios/src/field_walk.rs` (`FieldWalk`) therefore walks: one move, then wait for the answer (`FieldGestures.go`, by
+`ProxyTurn.next`, the keys pressed meanwhile behind it), a state taken only where it is as expected and not as before the
+move. An edge is known by a step past it that did nothing and one back that did. 复制 and 剪切 of the whole field, 清除 after a
+cursor at the start, ⇤ ⇥ and the lines (↑ ↓, the space's slide) all go through it; a new one belongs there too, never on
+one read of `documentContextBeforeInput` and `documentContextAfterInput`. The order for 剪切 (`FieldGestures.takeOut`): both edges known, the pasteboard written and
+read back, only then the Backspaces, in the turn the last answer came in. Whatever else happens (a tap, another field, an
+app that tells nothing, two seconds over, more to delete than `PRESSES`, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
+text and says so. News told while the keyboard itself writes is the proxy's guess and no answer: `news` leaves it out.
+
+No gesture takes text away that 撤销 cannot give back, a password's apart. 清除 and ⌫'s swipe stop at a picture
+(`clears_reach`) and leave a selection not shown whole; a run given up keeps what it took (`FieldGestures.keptOf`). What a
+selection or a held ⌫ took with a picture comes back without it. Lost: a tap of ⌫ on a long selection, a held ⌫ past
+the text shown as it began, and what a run took before a tap elsewhere stopped it. A chat may keep an @ name as U+FFFC
+too, so the refusals say 图片或特殊内容.
+
+It is kept in memory alone (`clears.rs`), of every field but a password's: also of one that does not say whether it is
+secret (`secret == nil`), where nothing is learned, as it goes back into that field only and is dropped with it. A page's
+fields share one document identifier and an empty one reads like the next, so `field_told` lets go of all of it at any news
+later than an answer to our own edits (`Editing::others`), whatever the field shows; `PRESS_MS` more for each Backspace of a
+run, which the app is slow to take. The notice's 撤销 goes with what it holds (`offersNothing`).
+
+Lines are to the next line break: where the app wraps one is told to no keyboard.
+
+Held by `field_walk/tests.rs` (20,000 random orders on a field behaving as above), `EditingHarnessTests` on `FakeProxy.cut`,
+and on real fields `ProxySmokeUITests.testWholeField`: a change of how the proxy answers goes into all three.
 
 ### Android 10 lacks what lint does not see
 
@@ -300,7 +375,16 @@ A new preference the keyboard needs at a lock screen must be in that copy.
 A toast from the keyboard is dropped while the app may not post notifications, Android 13's default
 (logcat: `Suppressing toast from package … by user request`): the input method is never the
 foreground app. What the keyboard says goes in its notice instead, `FcitxInputMethodService.say`
-(`tell` from another thread), see [Notices](app.md#notices). The settings' toasts are fine.
+(`tell` from another thread), see [Notices](keyboard.md#notices). The settings' toasts are fine.
+
+### HarmonyOS: a canvas's images keep the last alpha
+
+`drawImage` on an ArkUI canvas takes `globalAlpha` only where it has been set; where it has not, it draws with the alpha of
+the image drawn before, and `restore()` does not take that back (the brush for images is not among the states saved;
+OpenHarmony's `canvas_paint_method.cpp`, 5.0 to 6.1). Paths and texts are not affected. A pressed key's face fades out at
+less and less alpha, so the keys and the picture drawn after it were all but invisible. So on a canvas anything fades on, whatever
+draws an image sets `globalAlpha` for it: `ScenePainter` gives each image its `alpha` (1, or a moving face's, which `KeyboardPage.drawMoved`
+sets beside the canvas's own); stickers, raster icons and `KeyEffects` set theirs. A new `drawImage` there does the same. Held by `CommonHarness/imagesAreWholeAfterAPressFadedOne`, which reads the pixels.
 
 ## Device testing
 
@@ -346,9 +430,15 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
 - A downgrade to 0.3.2 lists no `.txt.gz`: imported base dictionaries are hidden there (the files
   stay; 0.3.2 deletes `merged.ymd` v2 and the `.ymc`s) and come back on re-upgrade; a same-name
   import made in 0.3.2 wins then (its `.txt` is converted over the `.gz`).
-- The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or bumping
-  `clbdb`'s version makes 0.6.2 and before, restoring a newer backup, drop the whole clipboard: they
-  fall back destructively on a downgrade.
+- The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or raising
+  `clbdb`'s version makes any older app that opens the file drop the whole clipboard (`fallbackToDestructiveMigrationOnDowngrade`):
+  the version stays 4 unless the owner accepts that loss.
+  So 收藏's folders go in tables of our own beside Room's, made in `onOpen` and asked with `@SkipQueryVerification`: Room and an
+  older app pass over them, `clearAllTables` does not clear them, and a change in them invalidates no open `PagingSource`.
+  An entity changed without a new version is worse: new installs work, and Room's identity check refuses every user's file.
+  `ClipboardDatabaseMigrationTest` holds each exported schema (`app/schemas/`) to its `shipped` hash; never change a hash there.
+  The favourites in a backup are JSON of their own: an app ignores a field it does not know, so one is added without raising
+  `DATA_V`, which would have older apps refuse the backup.
 - Room's `PagingSource` (room-paging 2.8, `LimitOffsetPagingSource`) lets by a change that Room reports while its
   first load runs: a load that read before the commit stays valid, and the clipboard panel listed a deleted entry (or
   missed an undone one) till the next change. `ClipboardManager` invalidates every page it handed out after each of its
@@ -402,3 +492,26 @@ the only other way is to add letters, none replaced; `docs/faq.md` says to long-
 two reads, for more than the two seconds the second one waits, may still delete the new letter. A paste of lines is kept out (`pasteText`): a terminal runs
 each line it is sent, and only its own paste brackets them. Anything of no class counts (remote desktops, emulators,
 old games): there the toolbar's undo only says it can't.
+
+HarmonyOS tells no such type, but the field's app: `board::field::terminal_box` takes for a terminal's own a box of plain
+text with no placeholder in one of `TERMINAL_APPS` (its other boxes, for a host's name or a search, have a placeholder or
+another pattern). `Typing.terminalField` is that, and does there what Android does; the engine is told by `set_terminal`
+(`TERMINAL` and `SENSITIVE`). Nothing before the cursor is read, and a paste is typed in where the clipboard may be read,
+else the app's own paste is asked for. IME Kit has no undo to refuse. A wrong name costs words not learned in that app,
+so only names seen are listed:
+- in the app's AppGallery link in its project's README: `app.hackeris.hish` (HiSH), `com.rssh.app` (RSSH),
+  `top.rwecho.cortexterminal` (云枢终端), `org.electerm.electerm` (Electerm), `com.nashaofu.shell360` (Shell360);
+- in `AppScope/app.json5` of its sources alone: `dev.hackeris.hish` (HiSH self-signed), `je.jia.termony` (Termony),
+  `com.leantty.app` (LeanTTY), `dev.sshairy.sshairy` (Sshairy).
+
+Not listed, their names not found: Xshell and the terminal of HarmonyOS PCs. The app's name of a field is in the editor
+inspector. Tests: `Terminal.test.ets`, `a_terminals_own_box_is_told_by_its_app`, youmo-typist's
+`a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned`.
+
+### The keyboard does not come up after an update
+
+Android's, not ours: an input method killed by an install over it is bound again only by the system, as another field
+starts input. On Android 16 (before QPR2) a field in front during the install, or come back to within 3 s of it, stays
+without a keyboard whatever is tapped; an empty input method and Gboard do the same. Another field, another app or the
+screen off and on brings it back. The app cannot ask for it: a receiver of `MY_PACKAGE_REPLACED` and a changed subtype, both
+tried, do nothing. A test that installs goes to another field after it, not the same one.

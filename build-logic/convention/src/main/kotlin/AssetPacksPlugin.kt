@@ -43,7 +43,9 @@ import java.time.LocalDateTime
 import java.util.Base64
 import java.util.Properties
 import java.util.zip.CRC32
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /** The resource packs: signed reproducible `.youmopack` zips and the release's APK bundles; without `youmo.packKey` only [TEST_KEY_BUILDS] build. */
@@ -113,7 +115,7 @@ class AssetPacksPlugin : Plugin<Project> {
             "text" to listOf(
                 EngineDataPlugin.COMPILE_TASK, EngineDataPlugin.ENGLISH_TASK, EngineDataPlugin.MODEL_TASK,
                 EngineDataPlugin.TABLES_TASK, HandwritingDataPlugin.EXTRACT_TASK,
-            ),
+            ) + EngineDataPlugin.AUX_TABLE_TASKS,
             "voice" to listOf(VoiceDataPlugin.COPY_TASK),
             "voice-fun" to listOf(VoiceFunDataPlugin.COPY_TASK),
         )
@@ -175,6 +177,26 @@ class AssetPacksPlugin : Plugin<Project> {
 
         fun storedFile(zip: ZipOutputStream, name: String, file: File, crc: Long) =
             stored(zip, name, file.length(), crc) { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } }
+
+        /** The packs a release has [smaller]: the enhanced voice pack would lose a twentieth, not worth a new file for the same version. */
+        private val SMALLER = setOf("text", "voice")
+
+        /**
+         * [pack] with its files compressed, for a download: the app's import (since 0.6.0) takes it and keeps the files as they
+         * were. Not for a pack an app carries, which is mapped in place.
+         */
+        fun smaller(pack: File, out: File) {
+            ZipInputStream(pack.inputStream().buffered(1 shl 16)).use { from ->
+                ZipOutputStream(out.outputStream().buffered(1 shl 16)).use { to ->
+                    to.setLevel(Deflater.BEST_COMPRESSION)
+                    generateSequence { from.nextEntry }.forEach { e ->
+                        to.putNextEntry(ZipEntry(e.name).apply { timeLocal = ZIP_TIME })
+                        from.copyTo(to, 1 shl 16)
+                        to.closeEntry()
+                    }
+                }
+            }
+        }
 
         fun sums(file: File): Pair<Long, String> {
             val crc = CRC32()
@@ -254,37 +276,31 @@ class AssetPacksPlugin : Plugin<Project> {
             return minVersion
         }
 
-        /** The release's files in [out]: every check runs before anything is written, so a failed run leaves nothing releasable. */
+        /**
+         * The release's files in [out], with those [more] makes elsewhere: every check runs before anything is written, [more]'s
+         * too, so a failed run leaves nothing releasable.
+         */
         fun writeBundles(
-            apk: File, text: Listing, voice: Listing, version: String, before: Map<String, Listing>, out: File, profileable: Boolean = false,
-            alone: List<Listing> = emptyList(),
+            apk: File, packs: List<Listing>, version: String, before: Map<String, Listing>, out: File, profileable: Boolean = false,
+            more: () -> List<File> = { emptyList() },
         ) {
             if (apk.name.endsWith("-unsigned.apk")) throw GradleException("${apk.name} is not signed: set the release key (SIGN_KEY_FILE or SIGN_KEY_BASE64, BUILDING.md)")
             if (profileable) throw GradleException("buildProfileable is set: a release APK is never profileable (unset BUILD_PROFILEABLE / -PbuildProfileable)")
             if (!Versions.isTaggedName(version)) throw GradleException("version $version is not a release's tag: build at the release's tag (git tag v<version>)")
-            val packs = listOf(text, voice) + alone
             packs.forEach { check(it.releaseKey) { "the ${it.id} pack is signed with the test key: a release ships the release key's" } }
             val changed = packs.map { changed(before[it.id], it) }
+            val made = more()
             out.deleteRecursively()
             out.mkdirs()
-            val apkName = "youmo-$version.apk"
-            apk.copyTo(out.resolve(apkName))
-            bundle(out.resolve("youmo-$version-text.zip"), apk, apkName, listOf(text), README_TEXT)
-            bundle(out.resolve("youmo-$version-voice.zip"), apk, apkName, listOf(text, voice), README_VOICE)
-            packs.forEach { it.file.copyTo(out.resolve(it.file.name)) }
+            apk.copyTo(out.resolve("youmo-$version.apk"))
+            made.forEach { it.copyTo(out.resolve(it.name)) }
             val lines = packs.zip(changed) { p, c ->
+                val file = out.resolve(p.file.name)
+                if (p.id in SMALLER) smaller(p.file, file) else p.file.copyTo(file)
                 "  {\"pack\": ${jsonString(p.id)}, \"version\": ${p.version}, \"format\": ${p.format}, \"file\": ${jsonString(p.file.name)}, " +
-                    "\"size\": ${p.file.length()}, \"sha256\": \"${p.sha256}\", \"contentSha256\": \"${p.contentSha256}\", \"changed\": $c}"
+                    "\"size\": ${file.length()}, \"sha256\": \"${sums(file).second}\", \"contentSha256\": \"${p.contentSha256}\", \"changed\": $c}"
             }
             out.resolve("release-packs.json").writeText("{\"app\": ${jsonString(version)}, \"packs\": [\n${lines.joinToString(",\n")}\n]}\n")
-        }
-
-        private fun bundle(zip: File, apk: File, apkName: String, packs: List<Listing>, readme: String) {
-            ZipOutputStream(zip.outputStream().buffered(1 shl 16)).use { out ->
-                storedBytes(out, "安装说明.txt", readme.toByteArray())
-                storedFile(out, apkName, apk, sums(apk).first)
-                packs.forEach { storedFile(out, it.file.name, it.file, sums(it.file).first) }
-            }
         }
     }
 
@@ -328,13 +344,14 @@ class AssetPacksPlugin : Plugin<Project> {
         // under the text pack's own version: an import of the full one is compared with it
         target.tasks.register<PackTask>(taskName(TEXT_IOS)) {
             signed()
-            description = "The text pack the iOS app carries: without handwriting, which iOS has none of"
+            description = "The text pack the iOS app carries: without handwriting, which iOS has none of, and 魔然's codes"
             packId.set(TEXT_IOS)
             slot.set("text")
             version.set(prop("text.version"))
             format.set(prop("text.format"))
             owned.set(OWNED.getValue("text") - HANDWRITING)
-            sources.from((SOURCES.getValue("text") - HandwritingDataPlugin.EXTRACT_TASK).map { target.tasks.named(it) })
+            // 魔然's CC BY-NC-SA forbids further restrictions, which the App Store's encryption is
+            sources.from((SOURCES.getValue("text") - HandwritingDataPlugin.EXTRACT_TASK - EngineDataPlugin.AUX_MORAN_TASK).map { target.tasks.named(it) })
         }
         target.tasks.register("packs") {
             group = "build"
@@ -378,7 +395,7 @@ class AssetPacksPlugin : Plugin<Project> {
             if (variant.name == "release") {
                 target.tasks.register<ReleaseBundlesTask>("releaseBundles") {
                     group = "build"
-                    description = "The release APK with the text pack, and with the text and voice packs; the enhanced voice pack alone; which packs changed"
+                    description = "What a release uploads: the APK, the text and voice packs, which packs changed, the group bot's knowledge"
                     apkDir.set(variant.artifacts.get(SingleArtifact.APK))
                     loader.set(variant.artifacts.getBuiltArtifactsLoader())
                     textPack.set(packs.getValue("text").flatMap { it.outputDir })
@@ -566,6 +583,21 @@ class AssetPacksPlugin : Plugin<Project> {
         @get:OutputDirectory
         abstract val outputDir: DirectoryProperty
 
+        /**
+         * A release asset the group bot answers from, and its .sha256; none for a pre-release, or the bot would explain
+         * features not out yet. build_kb.py fails on broken docs links, gone references and its size cap.
+         */
+        private fun knowledge(): List<File> {
+            val version = versionName.get()
+            if (!Regex("\\d+(\\.\\d+)*").matches(version)) {
+                logger.lifecycle("v$version is a pre-release: no knowledge bundle for the group bot")
+                return emptyList()
+            }
+            val out = temporaryDir.resolve("youmo-kb-v$version.json")
+            exec.exec { commandLine("python3", docsDir.get().asFile.resolve("kb/tools/build_kb.py").path, "--tag", "v$version", "--out", out.path) }
+            return listOf(out, out.resolveSibling("${out.name}.sha256"))
+        }
+
         @TaskAction
         fun bundle() {
             // before anything is made: a release that compared with nothing would call every pack changed
@@ -575,25 +607,14 @@ class AssetPacksPlugin : Plugin<Project> {
             val packs = listOf("text" to textPack, "voice" to voicePack, "voice-fun" to voiceFunPack).map { (id, dir) ->
                 Listing.read(listingIn(dir.get().asFile, id))
             }
-            writeBundles(apk, packs[0], packs[1], versionName.get(), before, outputDir.get().asFile, profileable.get(), packs.drop(2))
-            // a release asset the group bot answers from (with its .sha256); not for a pre-release, or the bot would
-            // explain features not out yet. build_kb.py fails on broken docs links, gone references and its size cap.
-            if (Regex("\\d+(\\.\\d+)*").matches(versionName.get())) {
-                val docs = docsDir.get().asFile
-                exec.exec {
-                    commandLine("python3", docs.resolve("kb/tools/build_kb.py").path, "--tag", "v${versionName.get()}",
-                        "--out", outputDir.get().asFile.resolve("youmo-kb-v${versionName.get()}.json").path)
-                }
-            } else {
-                logger.lifecycle("v${versionName.get()} is a pre-release: no knowledge bundle for the group bot")
-            }
+            writeBundles(apk, packs, versionName.get(), before, outputDir.get().asFile, profileable.get(), ::knowledge)
             logger.lifecycle(
                 packs.joinToString("\n") { p ->
                     val old = before[p.id]
                     "${p.id} v${p.version}: " + when {
                         old == null -> "new (no previous listing for it)"
-                        old.contentSha256 == p.contentSha256 && old.version == p.version -> "unchanged since v${old.version}: not uploaded again"
-                        else -> "changed (v${old.version} -> v${p.version}): upload"
+                        old.contentSha256 == p.contentSha256 && old.version == p.version -> "unchanged since v${old.version}: an upgrade needs the APK alone"
+                        else -> "changed (v${old.version} -> v${p.version}): the release notes say so"
                     }
                 },
             )
@@ -616,23 +637,3 @@ class AssetPacksPlugin : Plugin<Project> {
         }
     }
 }
-
-private val README_TEXT = """
-    幽默输入法 文字版
-
-    1. 安装 APK。
-    2. 打开幽默输入法的设置 → 资源包 → 导入，选这个压缩包解开后的 youmo-text-*.youmopack。
-    3. 导入完成后，那个 .youmopack 文件可以删掉。
-
-    以后升级：大多数时候只需要下载新的 APK 覆盖安装；资源包有新版本时，发布说明会写明。
-""".trimIndent() + "\n"
-
-private val README_VOICE = """
-    幽默输入法 语音版
-
-    1. 安装 APK。
-    2. 打开幽默输入法的设置 → 资源包 → 导入，同时选这个压缩包解开后的 youmo-text-*.youmopack 和 youmo-voice-basic-*.youmopack（可以多选）。
-    3. 导入完成后，那两个 .youmopack 文件可以删掉。第一次用语音输入时，系统会问是否允许录音。
-
-    以后升级：大多数时候只需要下载新的 APK 覆盖安装；资源包有新版本时，发布说明会写明。
-""".trimIndent() + "\n"

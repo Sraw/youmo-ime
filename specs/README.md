@@ -9,7 +9,11 @@ user, and every setting, is in [`docs/`](../docs/README.md).
 |---|---|
 | [architecture.md](architecture.md) | any change: the modules, the processes and threads, a key's way from the screen to the editor |
 | [engine.md](engine.md) | touching `lib/engine-rs/core`: pinyin, tables, English, learning, ranking, the data files |
-| [app.md](app.md) | touching `app`: the service, the keyboard views, settings, persistence, the resource packs' side |
+| [app.md](app.md) | touching `app`: its packages, settings, persistence and backups, permissions; the entry to the next four |
+| [keyboard.md](keyboard.md) | touching the service or the keyboard's view: notices, motion, size and shape, the bar, floating, a hardware keyboard, the code row |
+| [keys.md](keys.md) | touching a key, a gesture or a command, the drawing, a layout, which keyboard is shown |
+| [themes.md](themes.md) | touching theme files, packs, what a theme draws, skins of other input methods |
+| [voice.md](voice.md) | touching voice input, either voice pack |
 | [data-and-build.md](data-and-build.md) | touching `build-logic`, a data release, `lexicon/`, native code, versions, CI |
 | [testing.md](testing.md) | finishing any change: which tests, the evaluation, trying it on a device |
 | [conventions.md](conventions.md) | writing code, comments, commits; adding a setting; product rules that are decided |
@@ -28,7 +32,7 @@ user, and every setting, is in [`docs/`](../docs/README.md).
   best sentences, and what the user typed. All on the phone; the app has no network permission.
 - One APK; the dictionaries and models are two resource packs the user imports: the text pack, and
   the optional voice pack (offline voice input: X-ASR on sherpa-onnx, or the enhanced one, Fun-ASR-Nano) ([data-and-build.md](data-and-build.md#resource-packs)).
-  Android's is released for arm64-v8a. iOS (`ios/`) is in rust-engine.md and testing.md, HarmonyOS in `harmony/README.md`.
+  Android's is released for arm64-v8a. iOS's files (`ios/`) are in [architecture.md](architecture.md#the-iphones-files), HarmonyOS's in [harmony/README.md](../harmony/README.md).
 - Data (language model, new words, English, sentence models) is built outside the app and pinned
   by SHA-256 to this repository's GitHub releases; the build fetches and compiles it.
 

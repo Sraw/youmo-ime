@@ -14,6 +14,9 @@ settings:
     MARKETING_VERSION: "${YOUMO_VERSION}"
     CURRENT_PROJECT_VERSION: "${YOUMO_BUILD}"
     YOUMO_SOURCE_TAG: "${YOUMO_SOURCE_TAG}"
+    YOUMO_COMMIT: "${YOUMO_COMMIT}"
+    YOUMO_COMMIT_TIME: "${YOUMO_COMMIT_TIME}"
+    YOUMO_DATA: "${YOUMO_DATA}"
     # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
@@ -71,19 +74,13 @@ targetTemplates:
       - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml
         buildPhase: resources
         group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/number-row.xml
         buildPhase: resources
         group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/wide-pad.xml
         buildPhase: resources
         group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-bottom.xml
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/wide-columns.xml
         buildPhase: resources
         group: Scene
       - path: ../web/theme-maker/generated/youmo-engine-icons.json
@@ -105,6 +102,14 @@ targets:
       - Shared
       # the theme page draws a theme as the keyboard does
       - path: Keyboard/Scene/Bitmaps.swift
+        group: Scene
+      # a marked clip shared as the keyboard shares it
+      - path: Keyboard/Panels/ClipTake.swift
+        group: Panels
+      - path: Keyboard/Panels/MarkedCopy.swift
+        group: Panels
+      # 大小与样式's preview is sized as the keyboard is
+      - path: Keyboard/SizeStyle.swift
         group: Scene
       - path: Keyboard/Scene/SceneBytes.swift
         group: Scene
@@ -148,10 +153,15 @@ targets:
         YoumoPrivacyPolicyURL: ""
         # the tag 关于's 源代码 leads to, empty for a build of no such tag
         YoumoSourceTag: $(YOUMO_SOURCE_TAG)
-        # for an iPad build (TARGETED_DEVICE_FAMILY "1,2"), portrait alone there too: without it App Store validation
-        # wants all four orientations (multitasking). An iPhone-only build has it unused
+        # 关于's 构建 Git 哈希, 提交时间 and 基础数据
+        YoumoCommit: $(YOUMO_COMMIT)
+        YoumoCommitTime: $(YOUMO_COMMIT_TIME)
+        YoumoData: $(YOUMO_DATA)
+        # for an iPad build (TARGETED_DEVICE_FAMILY "1,2"): without it App Store validation wants all four orientations
+        # (multitasking). An iPhone-only build has it unused
         UIRequiresFullScreen: true
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         LSSupportsOpeningDocumentsInPlace: false
         # .youmopack: 用其他应用打开 and the share sheet offer the app; the system copies the file into Documents/Inbox
         CFBundleDocumentTypes:
@@ -165,6 +175,16 @@ targets:
           - CFBundleTypeName: 幽默输入法备份
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.sraw.youmo.backup]
+          - CFBundleTypeName: 幽默输入法双拼方案
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.scheme]
+          - CFBundleTypeName: 幽默输入法布局
+            # .layout is others' too
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [io.github.sraw.youmo.layout]
+          - CFBundleTypeName: 词库
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [io.github.sraw.youmo.words, io.github.sraw.youmo.learning, public.plain-text]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: io.github.sraw.youmo.pack
             UTTypeDescription: 幽默输入法资源包
@@ -181,6 +201,28 @@ targets:
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [youmobackup]
+          - UTTypeIdentifier: io.github.sraw.youmo.scheme
+            UTTypeDescription: 幽默输入法双拼方案
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [youmosp]
+          - UTTypeIdentifier: io.github.sraw.youmo.layout
+            UTTypeDescription: 幽默输入法布局
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [layout]
+          - UTTypeIdentifier: io.github.sraw.youmo.learning
+            UTTypeDescription: 幽默输入法学习数据
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [fxlb]
+        # libime's and Sogou's, not this app's to declare as its own
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.sraw.youmo.words
+            UTTypeDescription: 词库
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [dict, scel]
     entitlements:
       path: App/Youmo.entitlements
       properties:
@@ -242,17 +284,17 @@ targets:
         group: UnitTests
       - path: Keyboard/Scene/ThemeCache.swift
         group: UnitTests
+      - path: Keyboard/Scene/KeptScenes.swift
+        group: UnitTests
       - path: Keyboard/KeyFingers.swift
         group: UnitTests
       - path: Shared/KeyClock.swift
         group: UnitTests
       - path: Keyboard/KeySettings.swift
         group: UnitTests
-      - path: Keyboard/FieldGestures.swift
+      - path: Shared/Clock.swift
         group: UnitTests
       - path: Shared/FullAccess.swift
-        group: UnitTests
-      - path: Keyboard/BackspaceRun.swift
         group: UnitTests
       - path: Keyboard/FieldTraits.swift
         group: UnitTests
@@ -307,6 +349,8 @@ targets:
         # Shared.group's: the harness gives its own container and settings
         YoumoAppGroup: harness.youmo
         UILaunchScreen: {}
+        # the split keyboard's tests turn it
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeRight]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
     settings:

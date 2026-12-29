@@ -7,8 +7,10 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -17,8 +19,7 @@ import org.fcitx.fcitx5.android.host.Capability
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
+import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -168,7 +169,7 @@ class EngineReplay(
         else engines.context(im, before.toString(), learning = true, after = "", said = true)
     }
 
-    /** The field emptied by the app, as a chat box once sent: Enter, then the engine told, what was written remembered. */
+    /** The field emptied by the app, as a chat box once sent: Enter, then the engine told it is. */
     fun sent() {
         sending = true
         try {
@@ -176,28 +177,25 @@ class EngineReplay(
         } finally {
             sending = false
         }
-        val now = memoryClock++
-        // a sensitive field's text neither remembered nor told; never a password's (requirePlain sends it to HostReplay)
+        // a sensitive field's text neither kept nor told; never a password's (requirePlain sends it to HostReplay)
         policy.focusAnother(FIELD, password = false, sensitive = field.sensitive)
-        memory.context(before.toString(), now) { "" }
+        checkNotNull(policy.told({ before.toString() }, { "" }))
         before.setLength(0)
         panel = IDLE
-        val told = checkNotNull(policy.told(now, { "" }, { "" }))
+        val told = checkNotNull(policy.told({ "" }, { "" }))
         engines.context(im, told.before, learning = !field.sensitive, cleared = told.cleared, after = told.after, said = told.said)
     }
 
     private var sending = false
 
-    private val memory = ContextMemory()
-    private val policy = FieldPolicy(memory)
-    private var memoryClock = 1L
+    private val policy = RustEditing(FakeEditor()).policy
 
     /** A long press's [op] on a candidate (KotlinHost.learning), sent only if the menu offers it on the candidate still shown. */
     fun learn(op: LearningOp): LearningResult =
         engines.learning(im, op, core::shownText) { event, index, text -> core.actOnCandidate(index, event, text).also { flush() } }.also { pause() }
 
     /** A glide across [keys]' centres on [layout], as the keyboard hands it to the engine (UatEngines.glide). */
-    fun glide(keys: String, layout: GlideLayout = GlideLayout.QWERTY, shift: Boolean = false) {
+    fun glide(keys: String, layout: GlideLayout = GlideLayouts.QWERTY, shift: Boolean = false) {
         key(symOf(Keyboard.GLIDE), virtual = true, payload = UatEngines.glide(engines, im, keys, layout, shift))
         pause()
     }
@@ -298,8 +296,9 @@ class EngineReplay(
     }
 
     /** A key as the service hands it to the host: [sym] an X keysym, [virtual] the screen's; one no one took is the app's. */
-    fun key(sym: Int, virtual: Boolean = true, payload: Action? = null) {
-        core.sendKey(sym, if (virtual) HostKeyStates.VIRTUAL else 0, virtual = virtual, payload = payload)
+    fun key(sym: Int, virtual: Boolean = true, payload: Action? = null, picked: Boolean = false) {
+        val states = (if (virtual) HostKeyStates.VIRTUAL else 0) or (if (picked) HostKeyStates.PICKED else 0)
+        core.sendKey(sym, states, virtual = virtual, payload = payload)
         flush()
     }
 
@@ -417,8 +416,6 @@ class EngineReplay(
     companion object {
         // X keysyms (fcitx's FcitxKey_*)
         const val SPACE = 0x20
-        const val MINUS = 0x2d
-        const val EQUAL = 0x3d
         const val DELETE = 0x7f
         const val BACKSPACE = 0xff08
         const val TAB = 0xff09
@@ -429,7 +426,6 @@ class EngineReplay(
         const val RIGHT = 0xff53
         const val PAGE_UP = 0xff55
         const val PAGE_DOWN = 0xff56
-        const val END = 0xff57
         const val KP_ENTER = 0xff8d
 
         /** The named keys the cases press, by fcitx's names; [EngineReplayContractTest] holds them to KeySyms. */

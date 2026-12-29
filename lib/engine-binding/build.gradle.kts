@@ -8,6 +8,7 @@
 // where cargo is not on the PATH.
 plugins {
     `java-library`
+    `java-test-fixtures`
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.animalsniffer)
 }
@@ -34,23 +35,14 @@ val hostLib = engineRs.file(
     "target/android-dev/" + System.mapLibraryName("youmo_engine_ffi"),
 )
 
-val cargoSources = files(
-    fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
-        "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**") },
-    // what core reads with include_str!
-    fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
-    // what youmo-pack's build.rs reads: the trusted keys and the formats
-    fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
-    // the built-in layouts and themes scene reads with include_str!
-    fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") },
-)
+val cargoSources = engineSources()
 
 // the binding built for this machine: the JVM tests load it, and UniFFI reads the API from it
 val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     description = "The Rust engine's binding (youmo-engine-ffi) built for this machine, for the JVM tests and uniffiBindings."
     workingDir = engineRs.asFile
-    // debug-seams: the bindings generated from this build name the debug builds' seams (slowEngineWrites)
-    commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--lib", "-p", "youmo-engine-ffi", "--features", "debug-seams")
+    // sealed-skins: as the app's own build has it. debug-seams: the bindings generated from this build name the debug builds' seams (slowEngineWrites)
+    commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--lib", "-p", "youmo-engine-ffi", "--features", "debug-seams,sealed-skins")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.files(cargoSources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
@@ -160,6 +152,10 @@ tasks.test {
     systemProperty("scene.src", sceneSrc.path)
     inputs.dir(File(sceneSrc, "commonMain")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneSources")
     systemProperty("scene.bench", providers.gradleProperty("scene.bench").orNull ?: "false")
+    // UserFiles: the files users have had
+    systemProperty("repo.dir", rootDir.path)
+    inputs.files(fileTree(rootDir) { include("uat/fixtures/layouts/**", "uat/fixtures/theme-sounds-icons/**", "web/theme-maker/examples/**", "web/theme-maker/test/testdata/**", "app/src/main/res/raw/*.theme") })
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("userFiles")
     testLogging { events("failed") }
     filter { excludeTestsMatching("*.HostSandboxesTest") }
     dependsOn(hostSandboxes)

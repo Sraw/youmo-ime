@@ -266,7 +266,8 @@ uint32_t fa_cpu_missing(void) {
 fa_ctx *fa_open(const char *backend_dir, const char *enc_gguf, const char *llm_gguf, int32_t n_threads,
                 uint64_t cpumask, uint32_t flags, char *err, size_t err_cap) {
     std::string e;
-    auto c = std::make_unique<fa_ctx>();
+    // whatever is thrown (out of memory), the thread pool goes with it
+    std::unique_ptr<fa_ctx, decltype(&fa_close)> c(new fa_ctx, fa_close);
     ggml_backend_dev_t dev = cpu_device(backend_dir);
     if (!dev) {
         e = "no CPU backend for this CPU";
@@ -293,7 +294,6 @@ fa_ctx *fa_open(const char *backend_dir, const char *enc_gguf, const char *llm_g
         }
     }
     if (err && err_cap) snprintf(err, err_cap, "%s", e.c_str());
-    fa_close(c.release());
     return nullptr;
 }
 

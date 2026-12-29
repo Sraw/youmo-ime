@@ -1,4 +1,4 @@
-//! Kotlin ThemeTest's theCapAndTheBubbleRead and theTextOnAKeyReads: a key's face and its text as read and cascaded.
+//! A key's face and its text as read and cascaded.
 mod common;
 use common::{material_light, material_light_source, ok, problems, warnings, with_style};
 use std::rc::Rc;

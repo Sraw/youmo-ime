@@ -51,6 +51,24 @@ class ConfigWriterTest {
         assertFalse(File(tmp.root, "conf/chttrans.conf.new").exists())
     }
 
+    // a full disk: kept for the next write or flush, not tried over and over
+    @Test
+    fun `what could not be written waits for the next write or flush`() {
+        var full = true
+        val writer = ConfigWriter(true, tasks::add) { p, t -> if (full) false else record(p, t) }
+        writer.write("profile") { "old" }
+        writer.write("conf/pinyin.conf") { "PageSize=9" }
+        runTasks()
+        assertTrue(written.isEmpty())
+        writer.write("profile") { "new" }
+        full = false
+        runTasks()
+        assertEquals(setOf("conf/pinyin.conf" to "PageSize=9", "profile" to "new"), written.toSet())
+        written.clear()
+        writer.flush()
+        assertTrue(written.isEmpty())
+    }
+
     @Test
     fun `flush writes what is pending at once, not on the background thread`() {
         val writer = ConfigWriter(true, tasks::add, record)

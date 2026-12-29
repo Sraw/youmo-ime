@@ -64,9 +64,23 @@ object PackImports {
     internal var importer: PackImporter =
         { resolver, uri, progress, replace -> PackStore.import(resolver, uri, progress, replace) }
 
-    /** False (nothing started) if an import is under way. */
+    /** A restore's files are being replaced, before the app starts again; on the main thread. */
+    internal var restoring = false
+
+    /** Why neither an import nor a restore can begin now. */
+    @StringRes
+    fun busy(): Int? = when {
+        // it waits for an answer, however long
+        replaceQuestionNow.value != null -> R.string.pack_import_asking
+        runningNow.value != null -> R.string.pack_import_busy
+        // it ends in a restart, and an import with it
+        restoring -> R.string.backup_restoring
+        else -> null
+    }
+
+    /** False (nothing started) if [busy]. */
     fun start(context: Context, uris: List<Uri>): Boolean {
-        if (runningNow.value != null || uris.isEmpty()) return false
+        if (busy() != null || uris.isEmpty()) return false
         val resolver = context.applicationContext.contentResolver
         runningNow.value = Running("", 0)
         FcitxApplication.getInstance().coroutineScope.launch {
@@ -128,6 +142,7 @@ object PackImports {
         runningNow.value = null
         replaceQuestionNow.value = null
         done.value = null
+        restoring = false
     }
 
     fun seen() {
@@ -176,8 +191,16 @@ object PackImports {
         }
     }
 
+    /** Why the keys type no Chinese, in a line of its own; null once the text pack is in. */
+    fun textNeeded(context: Context, @StringRes missing: Int = R.string.pack_text_needed): String? = when (val status = PackStore.status(PackKind.TEXT)) {
+        is PackStatus.Ready -> null
+        // one may well be there, unread
+        PackStatus.Missing -> context.getString(if (PackStore.unloaded) R.string.engine_unavailable_here else missing)
+        else -> context.getString(R.string.pack_text_status, describe(context, status))
+    }
+
     fun describe(context: Context, status: PackStatus): String = when (status) {
-        PackStatus.Missing -> context.getString(R.string.pack_status_missing)
+        PackStatus.Missing -> context.getString(if (PackStore.unloaded) R.string.engine_unavailable_here else R.string.pack_status_missing)
         is PackStatus.Ready -> context.getString(R.string.pack_status_ready, status.manifest.version)
         is PackStatus.NeedsUpdate -> context.getString(R.string.pack_status_needs_update, status.needed.oldest(status.manifest), status.manifest.version)
         is PackStatus.NeedsNewerApp -> context.getString(R.string.pack_status_needs_app, status.manifest.version)

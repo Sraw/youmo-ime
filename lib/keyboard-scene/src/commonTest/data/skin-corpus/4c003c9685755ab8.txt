@@ -1,0 +1,12 @@
+platform	plain	12582912
+file	file
+in	phoneTheme.ini	7a51cd1cd7588b05
+in	square.png	06d38ecf68d62c29
+in	640/skin.ini	d5c0289b87c1b58c
+in	1080/bg.png	74ae6aff9bad73e2
+in	1080/key.png	87c2a2cecede0f7d
+in	1080/press.png	214c4f10f2f992d5
+in	1080/none.png	bd93463a193be5f4
+in	1080/skin.ini	2d95791384915630
+===
+error	NO_KEYBOARD	

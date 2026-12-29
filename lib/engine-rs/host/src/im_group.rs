@@ -3,6 +3,8 @@
 
 //! `ImGroup` (`InputContexts.kt`), fcitx's `InputMethodGroup`.
 
+use youmo_engine::runtime::im;
+
 /// `ImGroup.KEYBOARD_US`.
 pub const KEYBOARD_US: &str = "keyboard-us";
 
@@ -36,9 +38,17 @@ impl ImGroup {
     }
 
     /// `withInputMethods`, `InputMethodManager::setGroup` as `setEnabledInputMethods` builds it: unavailable ones
-    /// dropped, the default kept if listed.
+    /// dropped, the default kept if listed. None left (all deleted, or a pack's data gone): 拼音 and English, or the first
+    /// there is; a keyboard of no input method types nothing but the letters.
     pub fn with_input_methods(&self, list: &[String], available: &[String]) -> Self {
-        let kept = list.iter().filter(|i| available.contains(i)).cloned().collect();
+        let usable = |list: &[String]| list.iter().filter(|i| available.contains(i)).cloned().collect::<Vec<_>>();
+        let mut kept = usable(list);
+        if kept.is_empty() {
+            kept = usable(&im::INSTALLED.map(str::to_owned));
+        }
+        if kept.is_empty() {
+            kept = available.first().cloned().into_iter().collect();
+        }
         ImGroup { name: self.name.clone(), input_methods: kept, default_input_method: String::new() }
             .with_default(&self.default_input_method)
     }
@@ -69,5 +79,12 @@ mod tests {
         assert_eq!(kept.input_methods, v(&["a", "c"]));
         assert_eq!(kept.default_input_method, "c");
         assert_eq!(g.with_input_methods(&v(&["a", "b"]), &v(&["a", "b"])).default_input_method, "b");
+        // every one deleted
+        let all = v(&["wubi", im::PINYIN, KEYBOARD_US]);
+        for list in [&[][..], &["x"]] {
+            assert_eq!(g.with_input_methods(&v(list), &all).input_methods, v(&[im::PINYIN, KEYBOARD_US]));
+        }
+        assert_eq!(g.with_input_methods(&[], &v(&["wubi"])).input_methods, v(&["wubi"]));
+        assert!(g.with_input_methods(&[], &[]).input_methods.is_empty());
     }
 }

@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::dictionary::TableDictionary;
 use super::options::TableOptions;
-use crate::data::java_max;
 use crate::pinyin::{Near, SlipCost, Touch};
+use crate::util::java_max;
 
 /// What reading a tap as another key costs (`TableSlips.Costs`): [cost] where the key leads nowhere,
 /// [topping_floor] where it would commit something.
@@ -24,6 +23,8 @@ pub struct SlipHooks<'h> {
     pub is_code: &'h dyn Fn(u16) -> bool,
     /// `leadsAnywhere`: some code, or saved or shared word, starts with it.
     pub leads_anywhere: &'h dyn Fn(&[u16]) -> bool,
+    /// The first text of a code going on from this one; None where only pinyin does.
+    pub first_of: &'h dyn Fn(&[u16]) -> Option<Vec<u16>>,
     /// `topped`: what the key would commit (顶字), None where it commits nothing.
     pub topped: &'h dyn Fn() -> Option<Vec<u16>>,
     /// `language.words.logProb(text)`: None without a language, every text 0 then.
@@ -34,7 +35,7 @@ pub struct SlipHooks<'h> {
 pub type Score<'h> = &'h dyn Fn(&[u16]) -> f32;
 
 /// A table key tapped off-centre read as a neighbour only where the typed key would lead nowhere (空码, or 顶字
-/// committing the first shown) and the neighbour leads on (`table/TableSlips.kt`): the nearest, then the one whose
+/// committing the first shown) and the neighbour leads on: the nearest, then the one whose
 /// first candidate the word model weighs more. Marks the code places so read.
 pub struct TableSlips {
     costs: SlipCosts,
@@ -48,8 +49,8 @@ impl TableSlips {
         TableSlips { costs, options, at: 0 }
     }
 
-    /// `read`: the key [c] tapped at [touch] after [code] of [table], as meant.
-    pub fn read(&mut self, table: &TableDictionary, c: u16, touch: &Touch, code: &[u16], hooks: &SlipHooks) -> u16 {
+    /// `read`: the key [c] tapped at [touch] after [code], as meant.
+    pub fn read(&mut self, c: u16, touch: &Touch, code: &[u16], hooks: &SlipHooks) -> u16 {
         let cost = self.costs.cost;
         // a tap near no other key, most of them: nothing to look up
         if !self.readable(c, hooks) || touch.near.iter().all(|n| n.char == c || cost.of(touch, n, false).is_nan()) {
@@ -72,11 +73,8 @@ impl TableSlips {
         for near in &touch.near {
             let near_cost = self.cost_of(c, touch, near, hooks);
             // NaN (too far, or no key to read) fails the comparison
-            let first = if near_cost >= java_max(floor, best) {
-                self.first_of(table, &with(near.char), &whole, hooks)
-            } else {
-                None
-            };
+            let first =
+                if near_cost >= java_max(floor, best) { self.first_of(&with(near.char), &whole, hooks) } else { None };
             let Some(first) = first else { continue };
             let s = score(&first);
             let least = *least.get_or_insert_with(|| whole.as_deref().map_or(f32::NEG_INFINITY, score));
@@ -133,17 +131,11 @@ impl TableSlips {
     }
 
     // the table's first text of [code]; none where it leads nowhere, to pinyin alone, or to [whole]
-    fn first_of(
-        &self,
-        table: &TableDictionary,
-        code: &[u16],
-        whole: &Option<Vec<u16>>,
-        hooks: &SlipHooks,
-    ) -> Option<Vec<u16>> {
+    fn first_of(&self, code: &[u16], whole: &Option<Vec<u16>>, hooks: &SlipHooks) -> Option<Vec<u16>> {
         if !(hooks.leads_anywhere)(code) {
             return None;
         }
-        let text = table.text(table.first_of(code)?);
+        let text = (hooks.first_of)(code)?;
         if whole.as_ref() == Some(&text) { None } else { Some(text) }
     }
 

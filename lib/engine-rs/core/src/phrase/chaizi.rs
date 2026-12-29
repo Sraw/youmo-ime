@@ -4,7 +4,7 @@
 use super::keyed_lines::KeyedLines;
 use super::kt_lines;
 use crate::data::Bytes;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Characters by the pinyin of their parts (拆字, from kfcd/chaizi, CC BY 3.0): `niuniuniu` 犇 (`Chaizi.kt`). Full
 /// pinyin offers them after [KEY](Self::KEY), like 搜狗's U mode. File lines: `<letters><TAB><character>...`,
@@ -47,6 +47,11 @@ impl Chaizi {
     pub fn of(&self, letters: &str) -> Vec<String> {
         let found = self.lines.get(letters).and_then(Self::parse);
         found.map(|(_, chars)| chars.map(str::to_string).collect()).unwrap_or_default()
+    }
+
+    /// Every character [of](Self::of) can give.
+    pub fn every(&self) -> BTreeSet<String> {
+        self.spellings().flat_map(|(_, chars)| chars.map(str::to_string).collect::<Vec<_>>()).collect()
     }
 
     pub fn size(&self) -> usize {

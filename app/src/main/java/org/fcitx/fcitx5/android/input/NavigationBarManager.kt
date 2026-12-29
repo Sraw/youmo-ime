@@ -20,7 +20,10 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.input.theme.NavbarTint
 import org.fcitx.fcitx5.android.utils.DeviceUtil
 
-class NavigationBarManager {
+class NavigationBarManager(
+    /** 悬浮语音键盘 is up: over the app as the floating keyboard is. */
+    private val overApp: () -> Boolean = { false },
+) {
 
     private var shouldUpdateNavbarForeground = false
     private var shouldUpdateNavbarBackground = false
@@ -58,8 +61,10 @@ class NavigationBarManager {
         isNavigationBarContrastEnforced = enforced
     }
 
+    private fun floats(window: Window) = overApp() || KeyboardStyles.floating(window.context)
+
     private fun evaluateWithVirtualKeyboard(window: Window) {
-        if (KeyboardStyles.floating(window.context)) {
+        if (floats(window)) {
             // floating, the app is under the bar, not the keyboard: the system's
             shouldUpdateNavbarForeground = false
             shouldUpdateNavbarBackground = false
@@ -126,7 +131,7 @@ class NavigationBarManager {
     private fun update(window: Window) {
         val theme = ThemeManager.activeTheme
         // null, follow: the colour under the keys. Floating, the app's under it; the hardware keyboard's the theme's
-        val floating = virtual && KeyboardStyles.floating(window.context)
+        val floating = virtual && floats(window)
         val scenes = SceneWindow.scenes(window.context, theme, placement = if (virtual) placement else emptySet())
         val set = if (floating) null else SceneWindow.navbar(theme, scenes)
         // the hardware keyboard's bar is under no keys, nor picture of them

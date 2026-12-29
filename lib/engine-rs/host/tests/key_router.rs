@@ -6,9 +6,10 @@
 
 use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::runtime::engines::EngineHost;
-use youmo_engine::runtime::im;
+use youmo_engine::runtime::im::{self, TableBoard};
 use youmo_engine::runtime::keyboard::{
-    G14_FIRST, G18_FIRST, NINE_SP_FIRST, STROKE_KEYS, TAP_STEPS, TAPS, TAPS_18, event, stroke_key, tap_key,
+    G14_FIRST, G18_FIRST, NINE_SP_FIRST, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, STROKE_KEYS, TAP_STEPS, TAPS, TAPS_18,
+    event, stroke_key, table_as_itself, table_look_up, table_tap, tap_key,
 };
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offers, Snapshot};
@@ -139,7 +140,8 @@ fn codes() -> Vec<i32> {
 }
 
 fn grouped_or_tap(c: i32) -> bool {
-    (G18_FIRST..=NINE_SP_FIRST + 8).contains(&c) || TAPS.has(c) || TAPS_18.has(c)
+    (G18_FIRST..=NINE_SP_FIRST + 8).contains(&c)
+        || [TAPS, TAPS_18, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18].iter().any(|b| b.has(c))
 }
 
 #[test]
@@ -172,14 +174,39 @@ fn a_code_of_another_input_methods_keyboard_is_swallowed() {
     let tap = tap_key(g14('b') as u16, 0.75);
     // pinyin's 18 keys' tap pinyin's though 双拼's 18 keys send its G18 code (0xF8C1)
     let tap18 = pinyin18_tap(0xF8C1, 0.75);
-    for (im_name, read) in [(im::PINYIN, vec![g14('b'), tap, tap18]), (im::SHUANGPIN, vec![0xF8C1, nine_sp('6')])] {
+    let (own14, own18) = (SHUANGPIN_TAPS.0 + 29, SHUANGPIN_TAPS_18.0 + 29);
+    for (im_name, read) in
+        [(im::PINYIN, vec![g14('b'), tap, tap18]), (im::SHUANGPIN, vec![0xF8C1, nine_sp('6'), own14, own18])]
+    {
         let (mut r, mut ic, mut h) = (KeyRouter::default(), context(PREEDIT_COMMIT), Host::default());
-        for c in [g14('b'), 0xF8C1, nine_sp('6'), g14('w'), tap, tap18] {
+        for c in [g14('b'), 0xF8C1, nine_sp('6'), g14('w'), tap, tap18, own14, own18] {
             assert!(send(&mut r, &mut ic, &mut h, im_name, c, true));
         }
         assert!(h.commits.is_empty());
         let told: Vec<i32> = h.engine.events.iter().map(|e| e.1).filter(|&c| grouped_or_tap(c)).collect();
         assert_eq!(read, told, "{im_name}");
+    }
+}
+
+#[test]
+fn a_tables_keys_of_several_letters_are_every_tables_to_read_and_no_others() {
+    let g18 = youmo_engine::pinyin::NineKeyLetters::g18().codes[1];
+    let codes = [
+        table_tap(TableBoard::Keys18, g18, 0.25, 0.5),
+        table_tap(TableBoard::Keys14, g14('b') as u16, 0.25, 0.5),
+        table_tap(TableBoard::Nine, u16::from(b'9'), 0.25, 0.5),
+        table_tap(TableBoard::Own, 0xF840, 0.25, 0.5),
+        table_as_itself(TableBoard::Nine, b'1'),
+        table_look_up(TableBoard::Own),
+    ];
+    for im_name in im::TABLES.into_iter().chain([im::PINYIN, im::SHUANGPIN, im::STROKE, im::ENGLISH]) {
+        let (mut r, mut ic, mut h) = (KeyRouter::default(), context(PREEDIT_COMMIT), Host::default());
+        for c in codes {
+            assert!(send(&mut r, &mut ic, &mut h, im_name, c, true), "{c:x}");
+        }
+        assert!(h.commits.is_empty());
+        let told: Vec<i32> = h.engine.events.iter().map(|e| e.1).filter(|c| codes.contains(c)).collect();
+        assert_eq!(told, if im::is_table(im_name) { codes.to_vec() } else { Vec::new() }, "{im_name}");
     }
 }
 
@@ -193,9 +220,10 @@ fn a_tap_is_pinyins_to_read() {
 }
 
 #[test]
-fn a_stroke_is_read_by_the_pinyins_alone_and_never_typed() {
+fn a_stroke_is_read_by_every_chinese_input_method_but_strokes_and_never_typed() {
     let stroke = stroke_key(b'n' as u16);
-    for (im_name, told) in [(im::PINYIN, true), (im::SHUANGPIN, true), (im::WUBI, false), (im::ENGLISH, false)] {
+    let ims = [(im::PINYIN, true), (im::SHUANGPIN, true), (im::WUBI, true), (im::STROKE, false), (im::ENGLISH, false)];
+    for (im_name, told) in ims {
         for fails in [false, true] {
             let (mut r, mut ic, mut h) = (KeyRouter::default(), context(PREEDIT_COMMIT), Host::default());
             h.engine.fails = fails;

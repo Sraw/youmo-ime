@@ -29,6 +29,29 @@ extension TypingUITests {
         back()
     }
 
+    /// An Android phone's backup with every kind of command this keyboard has not, at the text sizes on either end.
+    // @Uat("PR-143")
+    func testRestoredFromAndroid() {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("uat/fixtures/backups/android-commands.youmobackup")
+        launch(["-testBackup", file.path])
+        for size in ["", "-text-huge"] {
+            open("settings-backup")
+            app.buttons["backup-import"].tap()
+            XCTAssertTrue(app.staticTexts["backup-question"].waitForExistence(timeout: 30), app.debugDescription)
+            app.buttons["backup-restore"].tap()
+            let said = app.alerts.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '已恢复'")).firstMatch
+            XCTAssertTrue(said.waitForExistence(timeout: 60), app.debugDescription)
+            XCTAssertTrue(said.label.contains("个命令这台手机用不了：全选、撤销、选中至文首、"), said.label)
+            XCTAssertTrue(said.label.hasSuffix("都留着，换回原来的手机照常。"), said.label)
+            step("47-restored-commands\(size)")
+            XCTAssertTrue(app.alerts.buttons["好"].isHittable, "no room for its button")
+            app.alerts.buttons["好"].tap()
+            back()
+        }
+        step("48-text-normal")
+    }
+
     /// A backup made, the phone wiped, the backup restored, the restore undone.
     // @Uat("PR-10", "PR-77", "PR-83")
     func testBackup() {
@@ -38,6 +61,7 @@ extension TypingUITests {
         open("addedWords")
         app.buttons["addWord"].tap()
         fill("wordText", "莫猴键")
+        pinyinFilled()
         done()
         XCTAssertTrue(app.descendants(matching: .any)["word-莫猴键"].waitForExistence(timeout: 10))
         back()
@@ -76,7 +100,6 @@ extension TypingUITests {
         turn("clearAll", true)
         app.buttons["clearNow"].tap()
         XCTAssertTrue(app.staticTexts["已清掉"].waitForExistence(timeout: 15), app.debugDescription)
-        back()
         back()
         open("settings-shared")
         turn("setting-Prediction", true)

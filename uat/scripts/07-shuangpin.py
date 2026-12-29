@@ -100,6 +100,31 @@ def sp51(d):
     return f"拼音、双拼都能用；WE 在 Q 左边；候选 {c[:3]}；点「你好」上屏；键盘写 UAT 换位 18 键（自定义）"
 
 
+@case("SP-111", base="B0-18键", mutates=True, visual=True)
+def sp111(d):
+    # H and JK on one key: groups of its own, 双拼's too
+    script("06-pinyin").import_grouped(d, "uat-k17-1.0", "UAT 17 键")
+    check(d.wait_text("现在就用在", timeout=6, where="all", contains=True), f"没问用在哪：{d.screen().texts('all')[:10]}")
+    d.tap_text("双拼", where="all", scroll=False, after=0.5)
+    d.tap_text("确定", where="all", scroll=False, after=2.0)
+    d.open_page("text")
+    d.switch_im("双拼")
+    k = d.keys(refresh=True)
+    check("hjk" in k and "jk" not in k and "h" not in k, f"键盘上不是 17 键（有 HJK，没有 H、JK）：{sorted(k)}")
+    d.shot("ime", "双拼用导入的 17 键：第 2 行 A SD FG HJK L")
+    # 自然码 ni hk
+    grouped_keys(d, "bn io hjk hjk")
+    c = d.cands()
+    check("你好" in c[:5], f"BN IO HJK HJK 的候选 {c[:8]}")
+    d.pick("你好")
+    text = d.field_text()
+    d.clear()
+    check(text == "你好", f"框里是 {text!r}")
+    gear(d, "双拼")
+    check(d.wait_text("UAT 17 键（自定义）", timeout=5, contains=True), f"双拼的「键盘」没写 UAT 17 键（自定义）：{d.screen().texts()[:16]}")
+    return f"双拼能用；HJK 一个键；候选 {c[:3]}；点「你好」上屏；键盘写 UAT 17 键（自定义）"
+
+
 def keys_shown_on(d):
     # 编码行显示双拼按键 on, back on the test page in 双拼
     gear(d, "双拼")
@@ -434,7 +459,7 @@ def sp78(d):
     tb = script("05-toolbar")
     tb.status_panel(d)
     panel = d.screen().texts("ime")
-    d.shot("kb", "乱序17 下 ⋯ 里没有「键盘」")
+    d.shot("kb", "乱序17 下 ⋯ 里没有「切键盘」")
     d.back(0.8)
     gear(d, "双拼")
     choose(d, "双拼方案", "小鹤")
@@ -448,7 +473,7 @@ def sp78(d):
     k = d.keys(refresh=True)
     d.shot("kb", "改回小鹤：键盘一行回来是全键盘，键盘是 26 键")
     check(row is None, "乱序17 下设置里还有「键盘」一行")
-    check("键盘" not in panel, f"⋯ 里 {panel}")
+    check("切键盘" not in panel, f"⋯ 里 {panel}")
     check(back is not None and back.startswith("全键盘"), f"改回小鹤后「键盘」是「{back}」")
     check(all(ch in k for ch in "aeiou"), f"改回小鹤后键盘 {sorted(k)[:30]}")
     return f"乱序17 无键盘一行、⋯ 无键盘；改回小鹤「{back}」"
@@ -737,3 +762,9 @@ def sp95(d):
 
 case("SP-108",
      needs="iosunit,harmonyunit:iOS harness 的 TypingHarnessTests.testLuan17sSyllablesBesideTheCode，鸿蒙 harness 的 BoardsHarness 的 luan17sSyllablesBesideTheCode")(lambda d: None)
+
+
+case("SP-112", platforms="harmony,ios", needs="manual:鸿蒙和 iPhone 模拟器上导入 17 键，拼音和双拼各打一遍")(lambda d: None)
+
+
+case("SP-124", platforms="ios", needs="ios,iosunit:harness 的 FullAccessHarnessTests.testAnOwnSchemeTypesWithoutFullAccess")(lambda d: None)

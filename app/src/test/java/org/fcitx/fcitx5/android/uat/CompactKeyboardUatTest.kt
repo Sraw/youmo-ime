@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.graphics.RectF
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
@@ -30,7 +31,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield.MAX_CLASS_SHRINK as LETTER_YIELD
 
 /** 键盘高度 紧凑: the keys' text 0.9 of the size, every mark drawn, the keys made anew only as the level goes into or out of it. */
 @RunWith(RobolectricTestRunner::class)
@@ -77,6 +77,9 @@ class CompactKeyboardUatTest {
     private fun backspaceIcons(): Int = h.keyNamed("backspace").drawnIcons
 
     private fun ShownKey.marks() = (this as SceneShownKey).markPlaces()
+
+    // what a class of letters may shrink by for its marks
+    private val letterYield = SceneConsts.number("rules/key_mark_yield.rs", "MAX_CLASS_SHRINK").toFloat()
 
     @Test
     @Uat("ST-51")
@@ -170,12 +173,12 @@ class CompactKeyboardUatTest {
         // the smaller, not the product; the letters' class then a little smaller for the marks to fit
         val nominal = size * minOf(KeyTextScale.COMPACT.toFloat(), floating)
         val lower = lettersStayClearOfTheirSymbols()
-        assertTrue("${lower.first().size()} of $nominal", lower.first().size() in nominal * (1 - LETTER_YIELD.toFloat()) - 0.5f..nominal + 0.5f)
+        assertTrue("${lower.first().size()} of $nominal", lower.first().size() in nominal * (1 - letterYield) - 0.5f..nominal + 0.5f)
         h.tap(h.describedKey("Shift"))
         h.idle()
         assertEquals("Q", h.key("Q").label)
         val upper = lettersStayClearOfTheirSymbols(dropped = true)
-        assertTrue("${upper.first().size()} of $nominal", upper.first().size() in nominal * (1 - LETTER_YIELD.toFloat()) - 0.5f..nominal + 0.5f)
+        assertTrue("${upper.first().size()} of $nominal", upper.first().size() in nominal * (1 - letterYield) - 0.5f..nominal + 0.5f)
     }
 
     @Test

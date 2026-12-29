@@ -5,10 +5,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Once;
 use std::sync::atomic::{AtomicU32, Ordering};
+use youmo_board::motion::Settings;
+use youmo_board::popup_motion::{self, Moves, Popup};
 use youmo_board::shortcut::KeyCommand;
 use youmo_scene::engine::measure::TextMetrics;
 use youmo_scene::shape::Rect;
 use youmo_scene::theme::Argb;
+use youmo_scene::theme::animated_webp;
 use youmo_scene::theme::model::SystemColors;
 use youmo_scene::wire::{self, LayoutText, Sizes, ThemeText};
 use youmo_typist::typist::{self, Level};
@@ -121,6 +124,15 @@ pub fn picture(theme: &ThemeText) -> Option<(Option<String>, Option<String>, f64
     wire::theme_picture(theme).map(|p| (cut(&p.cuts, "portrait"), cut(&p.cuts, "landscape"), p.blur_dp, p.brightness))
 }
 
+/// The animated file that picture is cut from, where the theme has it move.
+pub fn moving_picture(theme: &ThemeText) -> Option<String> {
+    wire::theme_picture(theme).filter(|p| p.animated).map(|p| p.src)
+}
+
+pub fn moving_frames(file: &str) -> Option<animated_webp::Header> {
+    animated_webp::plays(&mut std::fs::File::open(file).ok()?)
+}
+
 /// The bar's own ground, as Android's SceneBar.background: a colour, or the picture's part under it (blur in dp,
 /// brightness in %, a colour over it, the colour without the picture); none where the keyboard's shows through.
 #[derive(Debug, PartialEq)]
@@ -159,6 +171,8 @@ pub struct KeyList {
     pub focus: i32,
     /// By item, the text of variables it was filled in from ("": none); none where no item has any.
     pub templates: Option<Vec<String>>,
+    /// Its popup is centred ([PopupKeys](crate::popups_door::PopupKeys)); none: no.
+    pub centred: Option<bool>,
 }
 
 pub(crate) fn commit_name(commit: &youmo_scene::keys::Commit) -> String {
@@ -172,11 +186,12 @@ pub(crate) fn commit_name(commit: &youmo_scene::keys::Commit) -> String {
 }
 
 pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyList> {
-    wire::key_lists_of(layout, caps, semicolon)
+    wire::key_lists_of(layout, caps, semicolon, false)
         .into_iter()
         .map(|(name, l)| {
             let items = l.items();
             let first = l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
+            let centred = youmo_scene::keys::nine_one::is(&youmo_scene::keys::KeyId::of(&name)).then_some(true);
             KeyList {
                 name,
                 commits: items.iter().map(|i| commit_name(&i.commit)).collect(),
@@ -185,19 +200,25 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
                 first,
                 focus: l.focus,
                 templates: None,
+                centred,
             }
         })
         .collect()
 }
 
 /// What a swipe does here: IME Kit undoes nothing (its ExtendAction is select all, cut, copy and paste).
-pub const DONE: [KeyCommand; 42] = [
+pub const DONE: [KeyCommand; 67] = [
     KeyCommand::SelectAll,
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
     KeyCommand::Clear,
     KeyCommand::Restore,
+    KeyCommand::RepeatCommit,
+    KeyCommand::CursorLeft,
+    KeyCommand::CursorRight,
+    KeyCommand::CursorUp,
+    KeyCommand::CursorDown,
     KeyCommand::FieldStart,
     KeyCommand::FieldEnd,
     KeyCommand::SelectToStart,
@@ -234,6 +255,26 @@ pub const DONE: [KeyCommand; 42] = [
     KeyCommand::Tone3,
     KeyCommand::Tone4,
     KeyCommand::Toolbar,
+    KeyCommand::Candidate2,
+    KeyCommand::Candidate3,
+    KeyCommand::NewLine,
+    KeyCommand::DeleteWord,
+    KeyCommand::Kaomoji,
+    KeyCommand::ClipboardFavorites,
+    KeyCommand::SwitchLanguage,
+    KeyCommand::ImPinyin,
+    KeyCommand::ImShuangpin,
+    KeyCommand::ImWubi,
+    KeyCommand::ImCangjie,
+    KeyCommand::ImZiranma,
+    KeyCommand::ImErbi,
+    KeyCommand::ImWubiPinyin,
+    KeyCommand::ImStroke,
+    KeyCommand::ImEnglish,
+    KeyCommand::OneHanded,
+    KeyCommand::KeySound,
+    KeyCommand::KeyVibration,
+    KeyCommand::VoiceBoard,
 ];
 
 /// Those of `commands` [DONE] here, and the one `stored`: another platform's is kept, and shown as what it is.
@@ -242,10 +283,23 @@ pub fn offered_here(commands: impl IntoIterator<Item = KeyCommand>, stored: Opti
     commands.map(|c| c.key().to_string()).collect()
 }
 
+/// `youmo_backup::undone` by what this keyboard does; `buttons`: the bar's here.
+pub fn undone_here(settings: &str, from: &str, layouts: &std::path::Path, buttons: &[String]) -> youmo_backup::Undone {
+    youmo_backup::undone(settings, from, layouts, &youmo_backup::Does { commands: &DONE, buttons })
+}
+
 /// `wire::popup`: the popup's scene or numbers, the problems that refused it, or the texts to be told first.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: wire::PopupAsk) -> Vec<u8> {
     hook_panics();
     wire::popup(theme, env, sizes, ask, &said)
+}
+
+/// How a popup comes and goes: the theme's way where `themes` lets it play, else the app's own unless `still`.
+pub fn popup_moves(theme: &ThemeText, env: &str, widget: &str, since: i64, themes: bool, still: bool) -> Moves {
+    hook_panics();
+    let Some(popup) = Popup::of(widget) else { return Moves::default() };
+    let motion = themes.then(|| wire::popup_motion(theme, env, widget, &said)).flatten();
+    popup_motion::shown(popup, motion.as_ref(), since, &Settings { disabled: still, ..Settings::default() })
 }
 
 /// A theme's SVG icon as the painter's icon data: its view box, and each path's outline, own colour, rule and alpha.
@@ -509,6 +563,21 @@ mod tests {
         assert_eq!(picture(&t), Some((Some("/d/p.png".into()), None, 4.0, 80.0)));
         let none = theme(pixel, false, HashMap::new(), HashMap::new(), None);
         assert_eq!(picture(&none), None);
+    }
+
+    // @Uat("ST-693")
+    #[test]
+    fn a_moving_picture_is_its_own_file_in_the_themes_directory() {
+        let pixel: String = built_in::theme("pixel").unwrap().into();
+        let of = |animated: &str| {
+            let picture = format!(
+                "<picture src=\"b.webp\"{animated}><cut orientation=\"portrait\" file=\"p.png\"/></picture>\n  <style"
+            );
+            let t = pixel.replacen("<style", &picture, 1);
+            moving_picture(&theme(t, false, HashMap::new(), HashMap::new(), Some("/d/".into())))
+        };
+        assert_eq!(of(" animated=\"true\""), Some("/d/b.webp".into()));
+        assert_eq!(of(""), None);
     }
 
     #[test]

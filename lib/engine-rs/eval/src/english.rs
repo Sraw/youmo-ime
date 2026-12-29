@@ -250,8 +250,8 @@ fn digit_of(c: char) -> Option<char> {
     ('2'..='9').find(|&d| NineKeyLetters::standard().letters(d as u32 as u16).iter().any(|&l| l as u32 == c))
 }
 
-/// [keys] each slipping at the rate [noise], each with the key meant: half to a key beside it, the rest left out, doubled
-/// or swapped; never all left out.
+/// [keys] each slipping at the rate [noise], each with the key meant: half to a key beside it, the rest left out, hit
+/// with one beside it or swapped; never all left out.
 fn slips(keys: &str, noise: f64, random: &mut XorWow) -> Aimed {
     let keys: Vec<char> = keys.chars().collect();
     let mut out = Vec::new();

@@ -1,4 +1,4 @@
-//! Kotlin `SvgSubset`: the SVG a theme's `<icon>` may be, filled paths and nothing else; anything that reaches outside
+//! The SVG a theme's `<icon>` may be, filled paths and nothing else; anything that reaches outside
 //! the file, runs, or that a painter would have to grow for is refused.
 use crate::parsed::{Parsed, Problem};
 use crate::shape::Rect;

@@ -1,0 +1,20 @@
+# follow	setting in use	its _kept	system	shown	version
+on	user:pair#light		light	pair	light
+on	user:pair#light	kept	light	pair	light
+on	user:pair#dark		light	pair	light
+on	user:pair#dark	kept	light	pair	dark
+on	user:pair#light		dark	pair	dark
+on	user:pair#light	kept	dark	pair	light
+on	user:pair#dark		dark	pair	dark
+on	user:pair#dark	kept	dark	pair	dark
+off	user:pair#light		light	pair	light
+off	user:pair#light	kept	light	pair	light
+off	user:pair#dark		light	pair	light
+off	user:pair#dark	kept	light	pair	dark
+off	user:pair#light		dark	pair	dark
+off	user:pair#light	kept	dark	pair	light
+off	user:pair#dark		dark	pair	dark
+off	user:pair#dark	kept	dark	pair	dark
+off	suya#light		dark	suya	light
+off	user:day		dark	day	light
+off	user:day#dark	kept	dark	day	light

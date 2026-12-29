@@ -34,29 +34,25 @@ pub fn filter_bar_height(row: i32) -> i32 {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FilterBar {
     /// No bar: English's words have neither strokes nor tones to filter by.
-    None,
-    /// Lone characters and strokes: a table, where no reading is typed to know a character's tone by.
-    Strokes,
-    /// Tones too, the key between them choosing: the pinyin kinds.
-    Tones,
-    /// Lone characters alone: 笔画, whose typed strokes already filter as the bar's would.
-    Singles,
+    None = 0,
+    /// Lone characters, and strokes or tones, the key between them choosing.
+    Kinds = 2,
+    /// Lone characters and tones: 笔画, whose typed strokes already filter as the bar's would.
+    Tones = 3,
 }
 
 impl FilterBar {
     pub fn of(im: &str) -> FilterBar {
         if im::filters_by_strokes(im) {
-            FilterBar::Tones
-        } else if im == im::STROKE {
-            FilterBar::Singles
+            FilterBar::Kinds
         } else if im::filters_candidates(im) {
-            FilterBar::Strokes
+            FilterBar::Tones
         } else {
             FilterBar::None
         }
     }
 
-    /// As the platforms pass it: 0 none, 1 strokes, 2 tones, 3 lone characters alone.
+    /// As the platforms pass it: 0 none, 2 strokes or tones, 3 tones alone (1 was strokes alone).
     pub fn code(self) -> i32 {
         self as i32
     }
@@ -64,9 +60,8 @@ impl FilterBar {
     /// [code] as the platforms pass it back.
     pub fn of_code(code: i32) -> FilterBar {
         match code {
-            1 => FilterBar::Strokes,
-            2 => FilterBar::Tones,
-            3 => FilterBar::Singles,
+            2 => FilterBar::Kinds,
+            3 => FilterBar::Tones,
             _ => FilterBar::None,
         }
     }
@@ -127,6 +122,13 @@ impl Grid {
         Grid { cells: cells.collect(), row_height: bar.height() }
     }
 
+    /// The words from the `from`th on laid out anew as `rest`, whose first begins a row: those before stay as they are.
+    pub fn go_on(&mut self, from: usize, rest: Grid) {
+        let row = self.cells.get(from).map_or(0, |c| c.row);
+        self.cells.truncate(from);
+        self.cells.extend(rest.cells.into_iter().map(|c| Cell { row: row + c.row, ..c }));
+    }
+
     pub fn height(&self) -> i32 {
         self.cells.last().map_or(0, |c| (c.row as i32 + 1) * self.row_height)
     }
@@ -182,23 +184,37 @@ mod tests {
     use super::*;
     use youmo_engine::reading::ReadingStyle;
 
+    const BAR: Bar = Bar {
+        width: 600,
+        density: 1.0,
+        text_sp: 20,
+        reading: ReadingStyle::Off,
+        height_percent: 100.0,
+        padding: None,
+        gap_dp: 0.0,
+        predicting: false,
+        handwriting: false,
+        pet: (0, 0),
+        most: 0,
+    };
+
+    #[test]
+    fn words_added_from_the_last_row_on_lie_as_all_laid_out_at_once() {
+        let ems: Vec<f32> = (0..200).map(|i| [1.0, 2.0, 4.5, 1.0, 7.0, 3.0, 1.0][i * i % 7]).collect();
+        let mut grid = Grid::of(&BAR, 600, 6, &[]);
+        let mut shown = 0;
+        while shown < ems.len() {
+            shown = (shown + 23).min(ems.len());
+            let from = grid.cells.last().map_or(0, |l| grid.cells.iter().position(|c| c.row == l.row).unwrap());
+            grid.go_on(from, Grid::of(&BAR, 600, 6, &ems[from..shown]));
+            assert_eq!(grid.cells, Grid::of(&BAR, 600, 6, &ems[..shown]).cells);
+        }
+    }
+
     // 10 rows of 2 in a view 3.5 rows tall: a page is the rows whole in view
     #[test]
     fn a_page_key_goes_on_from_the_cells_whole_in_view() {
-        let bar = Bar {
-            width: 600,
-            density: 1.0,
-            text_sp: 20,
-            reading: ReadingStyle::Off,
-            height_percent: 100.0,
-            padding: None,
-            gap_dp: 0.0,
-            predicting: false,
-            handwriting: false,
-            pet: (0, 0),
-            most: 0,
-        };
-        let grid = Grid::of(&bar, 600, 6, &[4.5; 20]);
+        let grid = Grid::of(&BAR, 600, 6, &[4.5; 20]);
         assert_eq!((grid.row_height, grid.height()), (40, 400));
         assert_eq!(grid.pages(0, 140), (false, true));
         let down = |at| grid.paged(true, at, 140);
@@ -207,7 +223,7 @@ mod tests {
         let up = |at| grid.paged(false, at, 140);
         // row 7 is the first whole at 260: row 6 to the bottom
         assert_eq!([up(260), up(140), up(20), up(0)], [140, 20, 0, 0]);
-        let none = Grid::of(&bar, 600, 6, &[]);
+        let none = Grid::of(&BAR, 600, 6, &[]);
         assert_eq!((none.height(), none.pages(0, 140), none.paged(true, 0, 140)), (0, (false, false), 0));
     }
 
@@ -216,17 +232,17 @@ mod tests {
         assert_eq!(
             [im::PINYIN, im::T9, im::SHUANGPIN, im::WUBI, im::STROKE, im::ENGLISH, ""].map(FilterBar::of),
             [
+                FilterBar::Kinds,
+                FilterBar::Kinds,
+                FilterBar::Kinds,
+                FilterBar::Kinds,
                 FilterBar::Tones,
-                FilterBar::Tones,
-                FilterBar::Tones,
-                FilterBar::Strokes,
-                FilterBar::Singles,
                 FilterBar::None,
                 FilterBar::None
             ]
         );
-        let all = [FilterBar::None, FilterBar::Strokes, FilterBar::Tones, FilterBar::Singles];
-        assert_eq!(all.map(FilterBar::code), [0, 1, 2, 3]);
+        let all = [FilterBar::None, FilterBar::Kinds, FilterBar::Tones];
+        assert_eq!(all.map(FilterBar::code), [0, 2, 3]);
         assert_eq!(filter_bar_height(45), 36);
     }
 }

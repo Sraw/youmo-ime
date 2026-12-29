@@ -10,7 +10,7 @@ use youmo_board::code_route::{CodeInField, Route};
 use youmo_board::fake::FakeEditor;
 use youmo_board::field::EditorTraits;
 use youmo_board::formatted::FormattedText;
-use youmo_board::session::EditingSession;
+use youmo_board::session::{CursorUpdate, EditingSession};
 
 fn u(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
@@ -99,6 +99,27 @@ fn with_text_selected_the_code_is_on_the_strip_and_the_selection_whole() {
     t.report();
     t.session.leave_composition(false);
     assert_eq!("前面选中的后面", t.text());
+}
+
+// @Uat("PY-430")
+#[test]
+fn a_tap_in_the_code_lists_its_syllable_and_one_at_its_end_the_whole_again() {
+    let mut t = typing("说：", 2, 2);
+    t.place(Some("ni hao"));
+    let mut taps = |at: i32| {
+        let ((from, to), before) = (t.session.editor.composing(), t.session.editor.selection().0);
+        t.session.editor.report_selection(at, at);
+        let told = t.session.on_cursor_update(at, at, from, to);
+        // the engine's cursor comes there too: nothing to write
+        let code = FormattedText { strings: vec![u("ni hao")], flags: vec![0], cursor: at - 2 };
+        assert!(t.session.write_code(code));
+        assert_eq!((t.text(), t.session.editor.composing(), before != at), ("说：ni hao".into(), (from, to), true));
+        match told {
+            CursorUpdate::MovePreeditCursor { code_point_position, lists, .. } => (code_point_position, lists),
+            other => panic!("{at}: {other:?}"),
+        }
+    };
+    assert_eq!([taps(6), taps(2), taps(8), taps(7)], [(4, true), (0, true), (6, false), (5, true)]);
 }
 
 /// What of the code ends up in a field that `does` something to it, the next of it on the strip.

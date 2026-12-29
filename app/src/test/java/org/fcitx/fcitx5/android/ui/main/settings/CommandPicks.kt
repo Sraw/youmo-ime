@@ -5,8 +5,11 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
 import android.widget.CheckedTextView
 import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -39,7 +42,17 @@ class CommandPicks {
     fun rows(): List<CheckedTextView> = KeyboardHarness.all(dialog.findViewById(R.id.command_pages)!!).filterIsInstance<CheckedTextView>()
         .filter { it.isShown && it.getGlobalVisibleRect(android.graphics.Rect()) }.toList()
 
-    fun names() = rows().map { it.text.toString() }
+    private fun list(): RecyclerView = KeyboardHarness.all((dialog.findViewById<View>(R.id.command_pages) as ViewGroup).getChildAt(0))
+        .filterIsInstance<RecyclerView>().last { it.isShown && it.getGlobalVisibleRect(android.graphics.Rect()) }
+
+    private fun rowAt(position: Int): CheckedTextView {
+        list().scrollToPosition(position)
+        idle()
+        return list().findViewHolderForAdapterPosition(position)!!.itemView as CheckedTextView
+    }
+
+    /** Every row of the open tab, scrolled through. */
+    fun names() = (0 until list().adapter!!.itemCount).map { rowAt(it).text.toString() }.also { rowAt(0) }
 
     fun marked() = rows().filter { it.isChecked }.map { it.text.toString() }
 
@@ -49,7 +62,7 @@ class CommandPicks {
     fun pick(command: KeyCommand) {
         open(dialog.context.getString(KeyShortcutLooks.groupName(command.group)))
         val name = dialog.context.getString(KeyShortcutLooks.of(command).label)
-        rows().first { it.text.toString() == name }.performClick()
+        rowAt(names().indexOf(name)).performClick()
         idle()
     }
 }

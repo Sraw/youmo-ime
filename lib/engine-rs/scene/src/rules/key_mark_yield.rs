@@ -1,4 +1,4 @@
-//! Kotlin `KeyMarkYield`: how a key's label and marks give way to each other, line for line.
+//! How a key's label and marks give way to each other, line for line.
 use super::key_marks::Slot;
 use crate::kt::{at_least, first_max_by, first_min_by, same};
 use crate::shape::{coerce_in, kmax, kmin};

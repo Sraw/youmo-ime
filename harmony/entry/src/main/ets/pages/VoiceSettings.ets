@@ -6,11 +6,12 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, voiceStartLine } from 'libyoumo_ohos.so';
-import { DiagAsk, HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
+import { CALIBRATION, calibrationDevice } from '../common/VoiceCalibration';
+import { voiceEstimate, VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, voiceStartLine } from 'libyoumo_ohos.so';
+import { CategoryAsk, DiagAsk, HOME_PAGE, SETTINGS_PAGE, VOICE_BOARD_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
-  HOLD_TALKS, Settings, SettingsStore, SPACE_LONG_PRESS, VOICE_END_MARK, VOICE_END_MARKS, VOICE_MARKS_AS_SPACES,
+  HOLD_TALKS, Settings, SettingsStore, VOICE_ASK, VOICE_END_MARK, VOICE_END_MARKS, VOICE_MARKS_AS_SPACES,
   VOICE_PAUSE, VOICE_SENSITIVITIES, VOICE_SENSITIVITY, Writer
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
@@ -29,9 +30,6 @@ interface Titled {
   summary: string;
 }
 
-// the space's long press as this page offers it: the rest of Android's choices do nothing here
-const HOLD_CHOICES: string[][] = [[HOLD_TALKS, '长按空格说话'], ['None', '长按空格不说话']];
-
 function lastTalk(root: string): string {
   try {
     return fs.readTextSync(`${root}/${VOICE_LAST}`);
@@ -43,6 +41,7 @@ function lastTalk(root: string): string {
 @Entry
 @ComponentV2
 struct VoiceSettingsPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local imports: VoiceImports = VOICE_IMPORTS;
@@ -243,6 +242,10 @@ struct VoiceSettingsPage {
       await capturer.start();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice probe: %{public}s', JSON.stringify(e));
+      // stopped as it started, and maybe started again since
+      if (run !== this.probeRun) {
+        return;
+      }
       this.stopProbe();
       this.getUIContext().getPromptAction().showToast({ message: '麦克风打不开' });
     }
@@ -282,8 +285,10 @@ struct VoiceSettingsPage {
     }
     this.lastTalk = lastTalk(store.dataFiles.path('.'));
     try {
-      const p = voicePackState(store.dataFiles.path('.'));
-      this.packLine = p.line;
+      const root = store.dataFiles.path('.');
+      const p = voicePackState(root);
+      const estimate = voiceEstimate(root, `${root}/${CALIBRATION}`, calibrationDevice());
+      this.packLine = estimate.length > 0 ? `${p.line} · ${estimate}` : p.line;
       this.card = this.imports.running ? '正在导入资源包…' : p.tip;
     } catch (e) {
       this.packLine = `语音包现在读不了：${(e as Error).message}`;
@@ -308,6 +313,12 @@ struct VoiceSettingsPage {
 
   private long(choices: string[][]): boolean {
     return longChoices(this.getUIContext(), choices);
+  }
+
+  private spaceRow(): void {
+    const ask: CategoryAsk = { cat: 'keys', toEnd: true };
+    this.getUIContext().getRouter().pushUrl({ url: SETTINGS_PAGE, params: ask })
+      .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
   }
 
   private home(): void {
@@ -388,8 +399,8 @@ struct VoiceSettingsPage {
 
   build() {
     Column() {
-      PageBar({ title: this.diag ? '诊断' : '语音输入' })
-      Scroll() {
+      PageBar({ title: this.diag ? '诊断' : '语音输入', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column() {
           if (this.diag) {
             this.diagnostics()
@@ -423,11 +434,15 @@ struct VoiceSettingsPage {
             .id('settings-microphone')
 
             this.section('说话')
-            pickRow({
-              title: '怎么开始说话', summary: voiceStartLine(this.s.holdTalks, this.s.toolbar), choices: HOLD_CHOICES,
-              value: HOLD_CHOICES[this.s.holdTalks ? 0 : 1][0], said: '', id: 'voice-how-to-talk', offered: true, wide: this.long(HOLD_CHOICES),
-              pick: (i: number) => this.put(SPACE_LONG_PRESS, HOLD_CHOICES[i][0])
-            })
+            // as Android's: 长按空格 is a row of 按键
+            Row() {
+              this.titled({ title: '怎么开始说话', summary: voiceStartLine(this.s.spaceHold === HOLD_TALKS, this.s.toolbar) })
+              Chevron()
+            }
+            .width('100%')
+            .padding({ top: 10, bottom: 10 })
+            .onClick(() => this.spaceRow())
+            .id('voice-how-to-talk')
             SwitchLine({
               title: '说话时暂停播放', summary: '说话时其他应用的音乐、视频暂停，说完继续', on: this.s.voicePause, offered: this.card.length === 0, name: 'voice-pause-playback',
               put: (on: boolean) => this.put(VOICE_PAUSE, on)
@@ -484,6 +499,19 @@ struct VoiceSettingsPage {
             .opacity(this.card.length === 0 ? 1 : 0.4)
             .onClick(() => this.getUIContext().getRouter().pushUrl({ url: VOICE_WRITING_PAGE }))
             .id('voice-writing')
+            SwitchLine({
+              title: '改错后问要不要记住', summary: '语音打错的词整个删掉、用拼音或手写重打成读音（连声调）一样的字后，问一次要不要让语音记住；点「记住」才加进用户词库',
+              on: this.s.voiceAsk, offered: this.card.length === 0, name: 'voice-ask',
+              put: (on: boolean) => this.put(VOICE_ASK, on)
+            })
+            Row() {
+              this.titled({ title: '悬浮语音键盘', summary: '浮在 App 上的两行键盘：四个小格、撤销和位置' })
+              Chevron()
+            }
+            .width('100%')
+            .padding({ top: 10, bottom: 10 })
+            .onClick(() => this.getUIContext().getRouter().pushUrl({ url: VOICE_BOARD_PAGE }))
+            .id('voice-board-settings')
           }
         }
         .alignItems(HorizontalAlign.Start)

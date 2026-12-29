@@ -1,22 +1,25 @@
 //! A held candidate's menu and the whole list behind ⌄ for Swift: the typist's `menu`, `candidates` and `pick_at`.
 
-use crate::{KeyReply, Keyboard, TypingError, failed};
+use crate::{KeyReply, Keyboard, LiveWord, TypingError, failed};
 use youmo_board::expanded_layout::{self, Spans};
+use youmo_kept::lists::Lists;
 use youmo_typist::menu::{MenuDone, MenuLine};
 
 /// A line of the menu: tapped, [Keyboard::menu_act] by [id] and [then] in the lines' place, none closing the menu. Not
-/// [enabled]: a line to read.
+/// [enabled]: a line to read. [listed]: it takes the word out of 自定义短语 or 常用词, a file in the App Group.
 #[derive(uniffi::Record)]
 pub struct HeldLine {
     pub id: i32,
     pub label: String,
     pub enabled: bool,
+    pub listed: bool,
     pub then: Vec<HeldLine>,
 }
 
 impl From<MenuLine> for HeldLine {
     fn from(l: MenuLine) -> Self {
-        HeldLine { id: l.id, label: l.label, enabled: l.enabled, then: l.then.into_iter().map(Into::into).collect() }
+        let then = l.then.into_iter().map(Into::into).collect();
+        HeldLine { id: l.id, label: l.label, enabled: l.enabled, listed: l.listed, then }
     }
 }
 
@@ -36,11 +39,15 @@ impl From<MenuDone> for HeldDone {
     }
 }
 
-/// A candidate of the whole list, its [readings] one a character as [KeyReply]'s; none without.
+/// A candidate of the whole list, its [readings] one a character as [KeyReply]'s, none without, and its [hint] beside it
+/// (a table's keys still to press).
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct CandidateRead {
     pub text: String,
     pub readings: Vec<String>,
+    pub hint: String,
+    /// Of variables: what it says now; a pick names it by [text].
+    pub live: Option<LiveWord>,
 }
 
 #[uniffi::export]
@@ -87,9 +94,20 @@ impl Keyboard {
         crate::panics::calm(|| false, || self.typist().take_kept_aside())
     }
 
+    /// 自定义短语 and 常用词 deleted from a held candidate are written under [host]: under a lock, so [Keyboard::menu_act] of a
+    /// [HeldLine::listed] is not to be suspended.
+    pub fn keep_lists(&self, host: String) {
+        crate::panics::calm(|| (), || self.typist().keep_lists(Some(Lists::new(&host).saver())))
+    }
+
     /// Whether the disk refused something learned or a list since the last ask ([Typist::take_unkept]).
     pub fn take_unkept(&self) -> bool {
         crate::panics::calm(|| false, || self.typist().take_unkept())
+    }
+
+    /// [Typist::learning_saved].
+    pub fn learning_saved(&self) -> bool {
+        crate::panics::calm(|| true, || self.typist().learning_saved())
     }
 
     /// 联想's ×.
@@ -101,8 +119,22 @@ impl Keyboard {
     pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<CandidateRead>, TypingError> {
         let page = self.typist().candidates_read(from, count).map_err(failed)?;
         let mut readings = page.readings.into_iter();
-        let read = |text| CandidateRead { text, readings: readings.next().unwrap_or_default() };
-        Ok(page.words.into_iter().map(read).collect())
+        let mut hints = page.hints.into_iter();
+        let mut live = page.live.into_iter().peekable();
+        let read = |(i, text)| CandidateRead {
+            text,
+            live: live.next_if(|w| w.index == i).map(|w| LiveWord { index: from + i, ..w.into() }),
+            readings: readings.next().unwrap_or_default(),
+            hint: hints.next().unwrap_or_default(),
+        };
+        Ok((0..).zip(page.words).map(read).collect())
+    }
+
+    /// What a candidate of variables says now, none for another: the [index]th of [KeyReply::candidates], or of the whole
+    /// list ([all]).
+    pub fn candidate_now(&self, index: i32, all: bool) -> Result<Option<String>, TypingError> {
+        let typist = self.typist();
+        if all { typist.candidate_now(index) } else { typist.page_word_now(index) }.map_err(failed)
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
@@ -125,12 +157,6 @@ impl Keyboard {
 #[uniffi::export]
 pub fn expanded_columns(landscape: bool) -> u32 {
     expanded_layout::columns(landscape) as u32
-}
-
-/// The expanded page's bar under the list and keys, the list's rows [row] points high.
-#[uniffi::export]
-pub fn filter_bar_height(row: i32) -> i32 {
-    expanded_layout::filter_bar_height(row)
 }
 
 /// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes, 3 lone characters alone.

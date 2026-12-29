@@ -48,6 +48,6 @@ class NumberKeyboard(
 
     // last: the user's board where it reads and is taken, the app's where it is not
     init {
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, LAYOUT))
+        drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, LAYOUT))
     }
 }

@@ -147,7 +147,7 @@ impl Manager {
                     table: field(r, "table"),
                 };
                 let rows: Vec<_> = rows.iter().map(row).collect();
-                kept(t, |t| t.remove_words(kind, &rows))?
+                kept(t, |t| t.remove_words(kind, &rows))?.count
             }
             List::Items(list) => {
                 let row = |r: &Json| ItemRow {
@@ -163,7 +163,7 @@ impl Manager {
             }
             List::English => {
                 let texts: Vec<String> = rows.iter().map(|r| field(r, "text")).collect();
-                kept(t, |t| t.forget_english_words(&texts).map(|()| texts.len()))?
+                kept(t, |t| t.forget_english_words(&texts))?.count
             }
         };
         Ok(json!({"removed": n}))
@@ -195,7 +195,7 @@ impl Manager {
     pub(super) fn words_clear(&mut self, at: &Here, ask: &Json) -> Done {
         let t = learning(at)?;
         let done = match ask["recent"].as_str() {
-            Some(span) => t.clear_recent(span)?,
+            Some(span) => t.clear_recent(span)?.is_some(),
             // the lists rewritten too
             None if ask["all"] == true => kept(t, |t| t.clear_learned(true))?,
             None => t.clear_learned(false)?,
@@ -297,6 +297,7 @@ fn refused(r: Refusal) -> Fail {
         Refusal::Backup => fail("words.not_a_backup"),
         Refusal::Words => fail("words.too_many"),
         Refusal::Format(reason) => Fail::with("words.format", json!({"reason": reason.name()})),
+        Refusal::Cancelled => fail("gone"),
         Refusal::Io(e) => e.into(),
     }
 }

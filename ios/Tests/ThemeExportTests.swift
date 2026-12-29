@@ -43,7 +43,7 @@ final class ThemeExportTests: XCTestCase {
         m.open(url)
         wait("asked") { m.opened != nil || m.message != nil }
         XCTAssertNil(m.message)
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading && m.cards.contains { $0.name == name } }
         return (m, try XCTUnwrap(m.cards.first { $0.name == name }, "\(m.cards)"))
     }

@@ -53,8 +53,7 @@ class PopupMarksEditorTest : PopupOverridesFragmentTest.EditorDialog() {
 
     // its cap said with the mark's words after it
     private fun AlertDialog.tapMarked(item: String) {
-        views().first { it.contentDescription?.toString()?.substringBefore(", ") == item && it.hasOnClickListeners() }.performClick()
-        st.idle()
+        tapItem(item)
     }
 
     // unit tests have no assets: the built-in table's converted marks as the user's table, plus [more]
@@ -90,7 +89,7 @@ class PopupMarksEditorTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(mapOf(item to ItemMark.Variables), q.marks)
         assertTrue(AppPrefs.getInstance().internal.keyLists.getValue().startsWith(KeyLists.HEADER_3))
         dialogOf("q").apply {
-            assertTrue(views().any { it.contentDescription?.toString() == "$item, ${st.s(R.string.text_mark_variables)}" })
+            assertTrue(spoken().any { it.startsWith("$item, ${st.s(R.string.text_mark_variables)}") })
             tapMarked(item)
             assertTrue(shown().toString(), shown().any { it.startsWith(st.s(R.string.text_variables_now, "").trim()) })
             assertTrue(toggle(R.string.text_variables_use).isChecked)

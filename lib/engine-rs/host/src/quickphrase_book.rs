@@ -4,10 +4,12 @@
 //! `QuickPhraseBook.kt`: the user's quick phrases (`QuickPhraseEntry`, `QuickPhraseMine`), their files
 //! (`QuickPhraseFiles`), the book that orders and finds them with the app's tables, and `QuickPhraseExcerpt`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
+use unicode_properties::UnicodeEmoji;
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_engine::user::source_text::{is_blank, is_whitespace, trim};
 
 use crate::ini::{escape_for_value, unescape_for_value};
@@ -42,6 +44,8 @@ pub struct QuickPhraseEntry {
     pub content: String,
     pub note: String,
     pub folder: String,
+    /// 使用变量: `content` is filled in as it is shown and typed.
+    pub variables: bool,
 }
 
 impl QuickPhraseEntry {
@@ -58,7 +62,12 @@ impl QuickPhraseEntry {
         self
     }
 
-    /// The same entry to the user: key case and folder aside (a move is no new entry).
+    /// 使用变量 `ticked`: of variables only where they change what it types.
+    pub fn ticked(self, ticked: bool) -> Self {
+        Self { variables: ticked && TextVariables::fills_in(&self.content), ..self }
+    }
+
+    /// The same entry to the user: key case, folder and 使用变量 aside (a move is no new entry).
     pub fn same_as(&self, other: &Self) -> bool {
         self.identity() == other.identity()
     }
@@ -67,9 +76,9 @@ impl QuickPhraseEntry {
         (folded(&self.key), &self.note, &self.content)
     }
 
-    /// Out of any folder: what `mine.used` keys its time by, and what finds it again after a move.
+    /// Out of any folder, 使用变量 aside: what `mine.used` keys its time by, and what finds it again after a move.
     pub fn unfiled(&self) -> Self {
-        Self { folder: String::new(), ..self.clone() }
+        Self { folder: String::new(), variables: false, ..self.clone() }
     }
 
     /// No key: an old Chinese-first key moved into `note` on read ([`files::split`]); listed with nothing typed.
@@ -92,6 +101,7 @@ pub struct Found {
     pub mine: bool,
     pub note: String,
     pub folder: String,
+    pub variables: bool,
 }
 
 impl Found {
@@ -101,7 +111,13 @@ impl Found {
             content: self.content.clone(),
             note: self.note.clone(),
             folder: self.folder.clone(),
+            variables: self.variables,
         }
+    }
+
+    /// What picking it at `now` types.
+    pub fn typed(&self, now: &Now) -> String {
+        if self.variables { TextVariables::expand(&self.content, now) } else { self.content.clone() }
     }
 
     pub fn of(e: &QuickPhraseEntry) -> Self {
@@ -111,6 +127,7 @@ impl Found {
             mine: true,
             note: e.note.clone(),
             folder: e.folder.clone(),
+            variables: e.variables,
         }
     }
 }
@@ -212,6 +229,7 @@ impl QuickPhraseBook {
             mine: false,
             note: String::new(),
             folder: String::new(),
+            variables: false,
         }));
         out
     }
@@ -277,6 +295,8 @@ fn starts(key: &str, typed: &[HashSet<u32>], ignore_case: bool) -> bool {
 /// ｜地址 "北京市海淀区\n3 号楼"
 /// 【目录】网址
 /// gh https://github.com
+/// 【变量】
+/// rq｜今天 $year年$month月$day日
 /// ```
 ///
 /// [`HEADER`](files::HEADER) has no whitespace, so fcitx skips it. A key ends at its first ASCII whitespace, so notes'
@@ -289,6 +309,8 @@ pub mod files {
     pub const USED_HEADER: &str = "#youmo-quickphrase-used-v2";
     pub const NOTE_MARK: char = '｜';
     pub const FOLDER_MARK: &str = "【目录】";
+    /// A line of its own before an entry of variables: skipped where it is not known, the entry then typed as it is.
+    pub const VARIABLES_MARK: &str = "【变量】";
     const NBSP: char = '\u{a0}';
     const BOM: &[u8] = b"\xEF\xBB\xBF";
 
@@ -350,11 +372,13 @@ pub mod files {
         let text = bytes.strip_prefix(BOM).unwrap_or(bytes);
         let folder = RefCell::new(String::new());
         let folders = RefCell::new(Vec::<String>::new());
+        let variables = Cell::new(false);
         let mut v2 = false;
         let mut lines = Vec::new();
         QuickPhraseTable::parse_with_bare(
             text,
             |line| {
+                variables.set(line == VARIABLES_MARK);
                 if line == HEADER {
                     v2 = true;
                 } else if let Some(name) = line.strip_prefix(FOLDER_MARK) {
@@ -368,14 +392,15 @@ pub mod files {
                     *folder.borrow_mut() = name;
                 }
             },
-            |kv| lines.push((folder.borrow().clone(), kv)),
+            |kv| lines.push((folder.borrow().clone(), variables.take(), kv)),
         );
         // a key field with no key char is a note alone, kept keyless; blank too, nothing to write it back by
         let entries = lines
             .into_iter()
-            .filter_map(|(f, (k, content))| {
+            .filter_map(|(f, ticked, (k, content))| {
                 let (key, note) = split(&k);
-                (!(key.is_empty() && is_blank(&note))).then_some(QuickPhraseEntry { key, content, note, folder: f })
+                let entry = QuickPhraseEntry { key, content, note, folder: f, variables: false };
+                (!(entry.key.is_empty() && is_blank(&entry.note))).then(|| entry.ticked(ticked))
             })
             .collect();
         Parsed { entries, folders: folders.into_inner(), v2 }
@@ -420,6 +445,10 @@ pub mod files {
         let mut out = format!("{HEADER}\n");
         let line = |out: &mut String, f: &str| {
             for e in mine.entries.iter().filter(|e| e.folder == f) {
+                if e.variables {
+                    out.push_str(VARIABLES_MARK);
+                    out.push('\n');
+                }
                 out.push_str(&joined(e));
                 out.push(' ');
                 out.push_str(&escape_for_value(&e.content));
@@ -451,7 +480,7 @@ pub mod files {
             let (Ok(at), Some(content)) = (parts[0].parse::<i64>(), unescape_for_value(parts[2])) else { continue };
             let (key, note) = split(parts[1]);
             if !key.is_empty() || !is_blank(&note) {
-                out.insert(QuickPhraseEntry { key, content, note, folder: String::new() }, at);
+                out.insert(QuickPhraseEntry { key, content, note, ..Default::default() }, at);
             }
         }
         out
@@ -485,6 +514,77 @@ pub mod files {
     /// Not blank, at most [`MAX_FOLDER`], as [`note`] keeps it, and not reserved.
     pub fn valid_folder(name: &str) -> bool {
         !name.is_empty() && name == note(name) && name.chars().count() <= MAX_FOLDER && !reserved_folder(name)
+    }
+
+    /// What the row over the clipboard's 收藏 has besides the user's folders, in every language the app has: a backup moves
+    /// between phones as it is.
+    pub const RESERVED_CLIP_FOLDERS: [&str; 13] = [
+        "全部",
+        "号码",
+        "號碼",
+        "链接",
+        "連結",
+        "地址",
+        "未分类",
+        "未分類",
+        "All",
+        "Numbers",
+        "Links",
+        "Addresses",
+        "No folder",
+    ];
+
+    /// Without what does not show, which would make two names of one look: an emoji's joiners, selectors and letters stay.
+    fn shown(raw: &str) -> String {
+        let emoji = |c: Option<char>| c.is_some_and(|c| !c.is_ascii() && c.is_emoji_char());
+        let mut out = String::with_capacity(raw.len());
+        let mut before = None;
+        let mut chars = raw.chars().peekable();
+        while let Some(c) = chars.next() {
+            let next = chars.peek().copied();
+            let stays = match c {
+                '\u{200d}' => (emoji(before) || before == Some('\u{fe0f}')) && emoji(next),
+                '\u{fe0f}' => emoji(before) || next == Some('\u{20e3}'),
+                // England's flag is a black one and letters
+                '\u{e0020}'..='\u{e007f}' => matches!(before, Some('\u{1f3f4}' | '\u{e0020}'..='\u{e007f}')),
+                _ => !(c.is_control() && !is_whitespace(c) || invisible(c)),
+            };
+            if stays {
+                out.push(c);
+                before = Some(c);
+            }
+        }
+        out
+    }
+
+    /// Unicode's Default_Ignorable_Code_Point, the interlinear marks and the blank Braille.
+    fn invisible(c: char) -> bool {
+        matches!(c, '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}'..='\u{1160}' | '\u{17b4}'..='\u{17b5}'
+            | '\u{180b}'..='\u{180f}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}'
+            | '\u{2800}' | '\u{3164}' | '\u{fe00}'..='\u{fe0f}' | '\u{feff}' | '\u{ffa0}' | '\u{fff0}'..='\u{fffb}'
+            | '\u{1bca0}'..='\u{1bca3}' | '\u{1d173}'..='\u{1d17a}' | '\u{e0000}'..='\u{e0fff}')
+    }
+
+    /// As the half-width letters it looks like.
+    fn half_width(name: &str) -> String {
+        let half = |c| match c {
+            '\u{ff01}'..='\u{ff5e}' => char::from_u32(c as u32 - 0xfee0).unwrap_or(c),
+            _ => c,
+        };
+        name.chars().map(half).collect()
+    }
+
+    /// `raw` as the name of a folder of 收藏 is kept, without what does not show; else why it cannot be: `reserved`, or
+    /// `invalid`, blank or past [`MAX_FOLDER`].
+    pub fn clip_folder(raw: &str) -> Result<String, &'static str> {
+        let name = note(&shown(raw));
+        if name.is_empty() || name.chars().count() > MAX_FOLDER {
+            Err("invalid")
+        } else if RESERVED_CLIP_FOLDERS.iter().any(|r| r.eq_ignore_ascii_case(&half_width(&name))) {
+            Err("reserved")
+        } else {
+            Ok(name)
+        }
     }
 
     /// [`merge`]'s result: how many lines it skipped, and how many keyless ones it added.

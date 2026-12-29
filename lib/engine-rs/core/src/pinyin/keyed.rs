@@ -3,8 +3,7 @@
 
 //! `KeyedSegmenter`: a segmenter of grouped keys, whose input is key codes and whose syllables are taken off a bar.
 
-use super::graph::{SEPARATOR, SyllableGraph};
-use super::keys::Touch;
+use super::graph::SEPARATOR;
 use super::nine_keys::NineKeyLetters;
 use super::{Segmenter, syllables};
 use crate::text::Text;
@@ -26,11 +25,6 @@ pub trait Keyed: Segmenter {
     /// several syllables (乱序17), so what it learned stays its own.
     fn pins(&self) -> bool {
         false
-    }
-
-    /// [segment_touched](Segmenter::segment_touched) with the places of [pins] read as taken.
-    fn segment_pinned(&self, input: &[u16], touches: Option<&[Option<Touch>]>, _pins: &[Pin]) -> SyllableGraph {
-        self.segment_touched(input, None, touches)
     }
 
     /// What stands in the input for the letter [c] (a capital) taken off the bar.

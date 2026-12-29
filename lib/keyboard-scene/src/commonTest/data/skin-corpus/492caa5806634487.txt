@@ -30,7 +30,7 @@ image	l-key-p.png	98	148	2097152	false	14185e7502f13da5
 image	l-key-function-n.png	98	148	2097152	false	fb2576ead0328df5
 image	l-key-enter-n.png	98	148	2097152	false	b58bf1e32c9e1ba5
 image	l-qwerty-q-n.png	98	148	2097152	false	69aa5176e8a629a5
-xml	4538
+xml	4786
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="light" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.0" preview="preview.png"/>
@@ -77,6 +77,8 @@ xml	4538
   <style select="key.function:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="key.enter" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="key[role=lang]:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="qwerty/q" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="qwerty/q:pressed" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>

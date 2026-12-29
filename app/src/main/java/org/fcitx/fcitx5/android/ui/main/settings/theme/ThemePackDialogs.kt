@@ -13,18 +13,15 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.data.layout.CustomLayouts
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
-import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinNote
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutTexts
 import org.fcitx.fcitx5.android.scene.theme.Meta
-import org.fcitx.fcitx5.android.scene.skin.SkinNote
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import splitties.dimensions.dp
 import java.io.File
 
@@ -35,7 +32,7 @@ object ThemePackDialogs {
         meta?.author?.let { ctx.getString(R.string.theme_info_author, it) },
         meta?.version?.let { ctx.getString(R.string.theme_info_version, it) },
         meta?.license?.let { ctx.getString(R.string.theme_info_license, it) },
-        meta?.minApp?.takeIf { ThemeReader.newer(it, FIRST_4_0_APP) }
+        meta?.minApp?.takeIf { Meta.newer(it, FIRST_4_0_APP) }
             ?.let { ctx.getString(R.string.theme_info_format_min_app, format, it) }
             ?: ctx.getString(R.string.theme_info_format, format),
     )
@@ -53,6 +50,10 @@ object ThemePackDialogs {
         SoundKey.ENTER -> R.string.sound_class_enter
         SoundKey.BACKSPACE -> R.string.sound_class_backspace
     }
+
+    /** A 3.0 theme's: it has no author nor version to say. */
+    fun confirmText(ctx: Context, theme: ThemeFilesManager.Opened.Unasked): String =
+        (lines(ctx, null, CUSTOM_FORMAT) + listOfNotNull(ctx.getString(R.string.theme_pack_replaces).takeIf { theme.replaces })).joinToString("\n")
 
     fun confirmText(ctx: Context, pack: ThemeFilesManager.Opened.Pack): String {
         val staged = pack.staged
@@ -81,32 +82,27 @@ object ThemePackDialogs {
         if (sounds.isNotEmpty()) out += ctx.getString(R.string.theme_pack_sounds, sounds.joinToString(listSeparator(ctx)) { ctx.getString(it) })
         if (staged.warnings.isNotEmpty()) out += ctx.getString(R.string.theme_pack_warnings) + "\n" + staged.warnings.joinToString("\n") { "· $it" }
         if (pack.notes.isNotEmpty()) {
-            // each board's layout parsed once, though several notes name it
-            val names = HashMap<String, String>()
-            val name = { id: String -> names.getOrPut(id) { builtInName(id) ?: id } }
+            // as the app's own layout of that id is named, and so a pack's
+            val name = { id: String -> SceneLayouts.builtIn(ctx, id)?.layout?.name ?: id }
             out += ctx.getString(R.string.theme_pack_skin_notes) + "\n" + pack.notes.entries.joinToString("\n") { (note, args) -> "· " + skinNote(ctx, note, args, name) }
         }
         return out.joinToString("\n")
     }
 
-    // the name the app's own layout of that id has, as a pack's layouts are named
-    private fun builtInName(id: String): String? =
-        CustomLayouts.sources.layouts[id]?.let { (LayoutReader.layout(it) as? Parsed.Ok)?.value?.name }
-
     // a count the reader did not give is left unsaid
-    private fun skinNote(ctx: Context, note: SkinNote, args: List<String>, name: (String) -> String): String {
+    private fun skinNote(ctx: Context, note: RsSkinNote, args: List<String>, name: (String) -> String): String {
         val count = args.firstOrNull()?.toIntOrNull()
         val boards = { args.joinToString(listSeparator(ctx), transform = name) }
         return when (note) {
-            SkinNote.LAYOUT_SOME -> ctx.getString(R.string.theme_pack_skin_note_layout_some, boards())
+            RsSkinNote.LAYOUT_SOME -> ctx.getString(R.string.theme_pack_skin_note_layout_some, boards())
             // one line each, as the caller marks the first
-            SkinNote.LAYOUT_LACKS -> args.map { it.split('\t') }.joinToString("\n· ") { a ->
+            RsSkinNote.LAYOUT_LACKS -> args.map { it.split('\t') }.joinToString("\n· ") { a ->
                 ctx.getString(R.string.theme_pack_skin_note_layout_lacks, name(a[0]), LayoutTexts.finding(ctx, LayoutCheck.Finding(0, "lacks", a.drop(1))))
             }
-            SkinNote.LAYOUT_EXTRA -> ctx.getString(R.string.theme_pack_skin_note_layout_extra, boards())
-            SkinNote.TOOLBAR_ICONS -> count?.let { ctx.getString(R.string.theme_pack_skin_note_toolbar_icons_count, it) }
+            RsSkinNote.LAYOUT_EXTRA -> ctx.getString(R.string.theme_pack_skin_note_layout_extra, boards())
+            RsSkinNote.TOOLBAR_ICONS -> count?.let { ctx.getString(R.string.theme_pack_skin_note_toolbar_icons_count, it) }
                 ?: ctx.getString(R.string.theme_pack_skin_note_toolbar_icons)
-            SkinNote.INCLUDES -> count?.let { ctx.getString(R.string.theme_pack_skin_note_includes_count, it) }
+            RsSkinNote.INCLUDES -> count?.let { ctx.getString(R.string.theme_pack_skin_note_includes_count, it) }
                 ?: ctx.getString(R.string.theme_pack_skin_note_includes)
             // a note given no words yet said by its name, not a crash on the main thread
             else -> SKIN_NOTES[note]?.let(ctx::getString) ?: note.name
@@ -114,23 +110,23 @@ object ThemePackDialogs {
     }
 
     // the notes said without arguments; a test holds it to every other note
-    internal val SKIN_NOTES: Map<SkinNote, Int> = mapOf(
-        SkinNote.LAYOUT to R.string.theme_pack_skin_note_layout,
-        SkinNote.DECORATION to R.string.theme_pack_skin_note_decoration,
-        SkinNote.ANIMATION to R.string.theme_pack_skin_note_animation,
-        SkinNote.KEYBOARD_ANIMATION to R.string.theme_pack_skin_note_keyboard_animation,
-        SkinNote.FRAME_ANIMATION to R.string.theme_pack_skin_note_frame_animation,
-        SkinNote.TEXT_SIZE to R.string.theme_pack_skin_note_text_size,
-        SkinNote.FONT to R.string.theme_pack_skin_note_font,
-        SkinNote.KEY_ICONS to R.string.theme_pack_skin_note_key_icons,
-        SkinNote.LETTER_IMAGES to R.string.theme_pack_skin_note_letter_images,
-        SkinNote.SOUND to R.string.theme_pack_skin_note_sound,
-        SkinNote.DARK_PICTURE to R.string.theme_pack_skin_note_dark_picture,
-        SkinNote.NO_DARK to R.string.theme_pack_skin_note_no_dark,
-        SkinNote.MORE_PERIODS to R.string.theme_pack_skin_note_more_periods,
-        SkinNote.IMAGES to R.string.theme_pack_skin_note_images,
-        SkinNote.MORE_THEMES to R.string.theme_pack_skin_note_more_themes,
-        SkinNote.PANELS to R.string.theme_pack_skin_note_panels,
+    internal val SKIN_NOTES: Map<RsSkinNote, Int> = mapOf(
+        RsSkinNote.LAYOUT to R.string.theme_pack_skin_note_layout,
+        RsSkinNote.DECORATION to R.string.theme_pack_skin_note_decoration,
+        RsSkinNote.ANIMATION to R.string.theme_pack_skin_note_animation,
+        RsSkinNote.KEYBOARD_ANIMATION to R.string.theme_pack_skin_note_keyboard_animation,
+        RsSkinNote.FRAME_ANIMATION to R.string.theme_pack_skin_note_frame_animation,
+        RsSkinNote.TEXT_SIZE to R.string.theme_pack_skin_note_text_size,
+        RsSkinNote.FONT to R.string.theme_pack_skin_note_font,
+        RsSkinNote.KEY_ICONS to R.string.theme_pack_skin_note_key_icons,
+        RsSkinNote.LETTER_IMAGES to R.string.theme_pack_skin_note_letter_images,
+        RsSkinNote.SOUND to R.string.theme_pack_skin_note_sound,
+        RsSkinNote.DARK_PICTURE to R.string.theme_pack_skin_note_dark_picture,
+        RsSkinNote.NO_DARK to R.string.theme_pack_skin_note_no_dark,
+        RsSkinNote.MORE_PERIODS to R.string.theme_pack_skin_note_more_periods,
+        RsSkinNote.IMAGES to R.string.theme_pack_skin_note_images,
+        RsSkinNote.MORE_THEMES to R.string.theme_pack_skin_note_more_themes,
+        RsSkinNote.PANELS to R.string.theme_pack_skin_note_panels,
     )
 
     fun infoText(ctx: Context, theme: Theme): String = when (theme) {

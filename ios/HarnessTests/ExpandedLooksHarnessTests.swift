@@ -46,7 +46,7 @@ final class ExpandedLooksHarnessTests: HarnessCase {
         try launch()
         let page = UIView(frame: CGRect(x: 0, y: 0, width: 240, height: 200)), expanded = ExpandedCandidates()
         h.window.addSubview(page)
-        expanded.fetch = { from, _ in from > 0 ? [] : [String(repeating: "长", count: 20), "短"].map { CandidateRead(text: $0, readings: []) } }
+        expanded.fetch = { from, _ in from > 0 ? [] : [String(repeating: "长", count: 20), "短"].map { CandidateRead(text: $0, readings: [], hint: "", live: nil) } }
         let list = try XCTUnwrap(expanded.place(page.bounds, PanelLook(), landscape: false) as? UICollectionView)
         page.addSubview(list)
         expanded.show(from: 0)

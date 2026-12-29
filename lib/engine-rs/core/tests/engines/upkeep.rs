@@ -9,13 +9,14 @@ use std::fs;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use youmo_engine::learn::backup::AddressData;
 use youmo_engine::learn::control::BackupOp;
-use youmo_engine::learn::control::learning_op::CandidateAct;
+use youmo_engine::learn::control::learning_op::{CandidateAct, LearningOp};
 use youmo_engine::runtime::UserWordKind::{Added, Blocked, Learned};
 use youmo_engine::runtime::im::PINYIN;
 use youmo_engine::runtime::upkeep::Start;
-use youmo_engine::store::{Background, Executor};
+use youmo_engine::store::{Background, Executor, Writer};
 use youmo_engine::text::{lossy, u16s};
 
 const STASHES: &str = "learn.restore";
@@ -223,6 +224,55 @@ fn a_backup_is_made_on_the_first_typing_day_in_the_background() {
     let again = Dir::new();
     run(&twenty(), With { start: start(&again, None), ..With::dir(&dir) }, |w| {
         assert!(!w.backup(BackupOp::Kept).backups[0].own);
+    });
+}
+
+/// A disk that answers only who waits for it.
+#[derive(Default)]
+struct Asked(Mutex<Vec<Background>>);
+
+impl Executor for Asked {
+    fn execute(&self, task: Background) -> Result<(), Background> {
+        self.0.lock().unwrap().push(task);
+        Ok(())
+    }
+}
+
+impl Writer for Asked {
+    fn settle(&self, _timeout: Duration) -> bool {
+        let tasks = std::mem::take(&mut *self.0.lock().unwrap());
+        tasks.into_iter().for_each(|t| t());
+        true
+    }
+}
+
+#[test]
+fn a_backup_a_restore_and_a_clear_wait_for_what_typing_left_to_write() {
+    use youmo_engine::learn::log::replay;
+    let (dir, install) = (Dir::new(), Dir::new());
+    let uses = || replay(&fs::read(dir.path().join("learn.log")).unwrap()).word_uses.len();
+    let start = Start {
+        install_file: Some(install.files().file("learn.install")),
+        writer: Some(Arc::new(Asked::default())),
+        ..Start::default()
+    };
+    run(&twenty(), With { start, ..With::dir(&dir) }, |w| {
+        // the day's first is backed up at once, from the file
+        w.picked(PINYIN, "ba", &char_at(0, 2));
+        let kept = w.backup(BackupOp::Kept).backups;
+        assert_eq!((kept.len(), uses()), (1, 1));
+        w.picked(PINYIN, "ne", &char_at(19, 1));
+        assert_eq!(uses(), 1, "waits");
+        let now = firsts(w);
+        // a restore merges into the file: what waited is in it
+        let bytes = elsewhere(corrected);
+        assert!(w.backup(BackupOp::Restore(bytes)).ok);
+        assert!(w.backup(BackupOp::Revert).ok);
+        assert_eq!((uses(), firsts(w)), (2, now));
+        w.picked(PINYIN, "ne", &char_at(19, 2));
+        w.engines.apply(None, &LearningOp::ClearLearned(true));
+        w.engines.close();
+        assert_eq!(uses(), 0);
     });
 }
 
@@ -486,4 +536,83 @@ fn what_a_start_merges_and_what_is_typed_after_are_in_the_one_record() {
     let mut texts = strings(&record(&dir).stats().keys().map(|k| k.text.clone()).collect::<Vec<_>>());
     texts.sort();
     assert_eq!(texts, [char_at(0, 0), char_at(1, 0)]);
+}
+
+fn copy_all(from: &std::path::Path, to: &std::path::Path) {
+    fs::create_dir_all(to).unwrap();
+    for f in fs::read_dir(from).unwrap().map(|f| f.unwrap()) {
+        let to = to.join(f.file_name());
+        if f.path().is_dir() { copy_all(&f.path(), &to) } else { fs::copy(f.path(), to).map(|_| ()).unwrap() }
+    }
+}
+
+#[test]
+fn what_a_merge_brought_of_imports_is_noted_though_it_was_killed_before_the_note() {
+    let import = |w: &mut World, file: &str, lines: &[&str]| {
+        w.engines.import_words(&lines.iter().map(|l| l.to_string()).collect::<Vec<_>>(), file);
+    };
+    let ids = |w: &mut World| {
+        w.engines.import_batches().iter().map(|b| (lossy(&b.file), b.id)).collect::<std::collections::HashMap<_, _>>()
+    };
+    let (theirs, both) = (["八你 ba'ni 5"], ["你八 ni'ba 5"]);
+    let other = Dir::new();
+    let address = || Some(AddressData { counts: u16s("theirs"), addresses: u16s("a.cn") });
+    let start =
+        Start { addresses: Some(Box::new(address)), put_addresses: Some(Box::new(|_, _| {})), ..Start::default() };
+    let bytes = run(&twenty(), With { start, ..With::dir(&other) }, |w| {
+        import(w, "theirs.txt", &theirs);
+        import(w, "both.txt", &both);
+        w.backup(BackupOp::Copy).bytes.unwrap()
+    });
+
+    let (dir, killed) = (Dir::new(), Dir::new());
+    run(&twenty(), With::dir(&dir), |w| import(w, "both.txt", &both));
+    fs::write(stash(&dir, 1000).join(BACKUP), &bytes).unwrap();
+    let (from, to) = (dir.path().to_path_buf(), killed.path().to_path_buf());
+    let put = move |_: &AddressData, merged: bool| {
+        if merged {
+            copy_all(&from, &to)
+        }
+    };
+    let noting = || Start { notes_restored: true, ..Start::default() };
+    let note = |dir: &Dir| fs::read_to_string(dir.path().join("learn.restored"));
+    run(
+        &twenty(),
+        With {
+            start: Start { addresses: Some(Box::new(address)), put_addresses: Some(Box::new(put)), ..noting() },
+            ..With::dir(&dir)
+        },
+        |w| {
+            let line = format!("{} ", ids(w)["theirs.txt"]);
+            assert!(note(&dir).unwrap().starts_with(&line) && note(&dir).unwrap().lines().count() == 1);
+            assert!(w.backup(BackupOp::Revert).ok);
+            assert!(note(&dir).is_err(), "its batches' ids are given anew");
+        },
+    );
+
+    assert!(note(&killed).is_err() && killed.path().join(STASHES).join("1000").exists());
+    let again = Dir::new();
+    copy_all(killed.path(), again.path());
+    let line = run(&twenty(), With { start: noting(), ..With::dir(&killed) }, |w| {
+        assert_eq!(w.engines.import_batches().len(), 2);
+        format!("{} ", ids(w)["theirs.txt"])
+    });
+    assert!(note(&killed).unwrap().starts_with(&line) && note(&killed).unwrap().lines().count() == 1);
+    assert!(!killed.path().join(STASHES).exists());
+
+    // a list of the user's that reads the same is there too: which was brought is not known
+    run(&twenty(), With::dir(&again), |w| {
+        let had = w.engines.import_batches().len();
+        import(w, "theirs.txt", &["八八 ba'ba 5"]);
+        assert_eq!(w.engines.import_batches().len(), had + 1);
+    });
+    fs::write(stash(&again, 1000).join(BACKUP), &bytes).unwrap();
+    let one = run(&twenty(), With::dir(&again), |w| {
+        let b = w.engines.import_batches().iter().find(|b| lossy(&b.file) == "theirs.txt").unwrap().clone();
+        format!("1000\n{} {} theirs.txt\n", b.count, b.local_day)
+    });
+    fs::write(again.path().join("learn.restoring"), one).unwrap();
+    fs::write(stash(&again, 1000).join(BACKUP), &bytes).unwrap();
+    run(&twenty(), With { start: noting(), ..With::dir(&again) }, |_| ());
+    assert!(note(&again).is_err());
 }

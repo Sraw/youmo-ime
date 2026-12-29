@@ -79,7 +79,6 @@ class SettingConditionsTest {
         val drawn = listOf(false, true)
         assertEquals(drawn, drawn.map { SettingConditions.shown("pinyin_nine_keys", emptyMap(), mapOf("pinyin_nine_drawn" to it)) })
         assertEquals(drawn, drawn.map { SettingConditions.shown("english_nine_keys", emptyMap(), mapOf("english_nine_drawn" to it)) })
-        assertEquals(drawn, drawn.map { SettingConditions.shown(AppPrefs.TABLE_KEYBOARD_LAYOUT, emptyMap(), mapOf("user_letter_layouts" to it)) })
     }
 
     // the stored Ints must reach the schema as its Longs, or 0 ms would never match and the row would stay enabled

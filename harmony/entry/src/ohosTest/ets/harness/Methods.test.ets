@@ -1,7 +1,10 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
-import { MenuLine, syllableKey } from 'libyoumo_ohos.so';
+import { util } from '@kit.ArkTS';
+import {
+  MenuLine, schemeAddReady, schemeDelete, schemeKeep, SchemeRow, schemeRows, schemeText, syllableKey
+} from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
@@ -11,6 +14,7 @@ import {
   ENABLED_METHODS, ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, STROKE, TABLE_SETTINGS, TableSettings, WUBI_VERSION
 } from '../../../main/ets/common/InputMethods';
 import { PINYIN_KEYBOARD, SHUANGPIN_KEYBOARD } from '../../../main/ets/common/Layouts';
+import { schemeRemoved } from '../../../main/ets/common/Schemes';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 
 const ERBI = 'engine-erbi';
@@ -117,6 +121,29 @@ export default function methodsHarnessTest() {
       expect(`${lit} ${face} ${after} ${again}`).assertEqual('once H none once');
       expect(field.text.trimEnd()).assertEqual('Hi. Ok');
     }));
+    // @Uat("EN-61")
+    it('backFromAPanelASentenceStillStartsWithACapital', 0,
+      async () => harnessCase('MethodsHarness/backFromAPanelASentenceStillStartsWithACapital', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['english_auto_caps', true], [ENABLED_METHODS, JSON.stringify([ENGLISH])]));
+        h.acts.openPanel('Emoji');
+        h.acts.showLayout('Text');
+        const back = h.acts.shift;
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        const symbols = h.acts.shift;
+        taps(h, ['h', 'i']);
+        h.acts.openPanel('Emoji');
+        h.settle();
+        h.acts.showLayout('Text');
+        const inWord = h.acts.shift;
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        const inWordAgain = h.acts.shift;
+        h.close();
+        expect(`${back} ${symbols} ${inWord} ${inWordAgain}`).assertEqual('once once none none');
+        expect(field.text).assertEqual('Hi');
+      }));
     // @Uat("PY-84", "PY-91", "PY-93")
     it('theFourteenKeysAndEnglishsOwn', 0, async () => harnessCase('MethodsHarness/theFourteenKeysAndEnglishsOwn', async () => {
       const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'Keys14']));
@@ -189,6 +216,25 @@ export default function methodsHarnessTest() {
       expect(text).assertEqual('我们今天去吃饭');
       expect(ownCodes(text)).assertFalse();
     }));
+    // 自然码's BN and IO by their left edges and by their right ones
+    // @Uat("PY-152")
+    it('shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped', 0, async () => harnessCase('MethodsHarness/shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped', async () => {
+      const ranks: number[][] = [];
+      for (const across of [0.02, 0.98]) {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
+          [SHUANGPIN_KEYBOARD, 'Keys18'], [storedAs(SHUANGPIN_SCHEME), 'Ziranma']));
+        // BN, IO
+        ['r3c4', 'r1c6'].forEach((id: string) => h.tap(id, 40, across));
+        h.settle();
+        const words = Typing.candidatesFrom(0, 500).words;
+        // one not listed ranks after all that are
+        ranks.push(['比', '诺'].map((word: string) => words.includes(word) ? words.indexOf(word) : words.length));
+        h.close();
+      }
+      // [比, 诺] by the left edges, then by the right ones
+      const told = JSON.stringify(ranks);
+      expect(`${told} ${ranks[0][0] < ranks[1][0] && ranks[1][1] < ranks[0][1]}`).assertEqual(`${told} true`);
+    }));
     // @Uat("SP-15")
     it('shuangpinOnNineKeysASentence', 0, async () => harnessCase('MethodsHarness/shuangpinOnNineKeysASentence', async () => {
       const field = new FakeField();
@@ -221,6 +267,63 @@ export default function methodsHarnessTest() {
       expect(Typing.shown.scheme).assertEqual('Xiaohe');
       expect(Array.from(SHUANGPIN_SCHEME.values).sort().join(' ')).assertEqual('Luan17 MS Shoudao Xiaohe Ziranma');
     }));
+    // its ; a key, an edit in the app typed from the next field; its file gone, 小鹤 types and says so once
+    // @Uat("SP-113", "SP-116")
+    it('aSchemeOfTheUsersOwnTypes', 0, async () => harnessCase('MethodsHarness/aSchemeOfTheUsersOwnTypes', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
+        [storedAs(SHUANGPIN_SCHEME), 'Sogou']), new Map<string, string>());
+      const dir = h.engineDir();
+      schemeAddReady(dir, 'Sogou');
+      h.switchField(new FakeField());
+      h.settle();
+      const semicolon = h.scene().keys.some((k: KeyNode) => k.id === 'semicolon');
+      taps(h, ['n', 'i', 'h', 'k', 'space']);
+      const first = present(h.field, 'the field').text;
+      const text = present(schemeText(dir, 'Sogou'), 'its text').replace('ao=K', 'ao=C');
+      const kept = schemeKeep(dir, new util.TextEncoder().encodeInto(text), '搜狗', 'Sogou');
+      h.switchField(new FakeField());
+      h.settle();
+      taps(h, ['n', 'i', 'h', 'c', 'space']);
+      const edited = present(h.field, 'the field').text;
+      schemeDelete(dir, 'Sogou');
+      await h.put(storedAs(SHUANGPIN_SCHEME), 'own-0badf00d');
+      h.switchField(new FakeField());
+      h.settle();
+      const said = Typing.shown.said;
+      taps(h, ['n', 'i', 'h', 'c', 'space']);
+      const standing = present(h.field, 'the field').text;
+      const scheme = Typing.shown.scheme;
+      h.close();
+      expect(semicolon).assertTrue();
+      expect(first).assertEqual('你好');
+      expect(kept.error ?? '').assertEqual('');
+      expect(edited).assertEqual('你好');
+      expect(said).assertEqual('双拼方案「我的方案」读不出，暂用小鹤');
+      expect(standing).assertEqual('你好');
+      expect(scheme).assertEqual('Xiaohe');
+    }));
+    // the page reads the rows as it writes the setting, which adds a ready-made one still chosen
+    // @Uat("SP-123")
+    it('aReadyMadeSchemeInUseIsDeletedForGood', 0, async () => harnessCase('MethodsHarness/aReadyMadeSchemeInUseIsDeletedForGood',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])]));
+        const dir = h.engineDir();
+        let stored = 'Sogou';
+        const own = () => schemeRows(dir, stored).filter((r: SchemeRow) => r.own);
+        const row = own()[0];
+        const kept = schemeRemoved(dir, row, (to: string) => {
+          stored = to;
+          own();
+        });
+        const left = own().length;
+        h.close();
+        expect(row.stored).assertEqual('Sogou');
+        expect(row.inUse).assertTrue();
+        expect(kept.error ?? '').assertEqual('');
+        expect(stored).assertEqual('Xiaohe');
+        expect(left).assertEqual(0);
+      }));
     // 「拼」 in Shift's place, its other face while pinyin is looked up
     // @Uat("TBL-47")
     it('theLookUpKeyStaysOnTillPressedAgain', 0, async () => harnessCase('MethodsHarness/theLookUpKeyStaysOnTillPressedAgain',

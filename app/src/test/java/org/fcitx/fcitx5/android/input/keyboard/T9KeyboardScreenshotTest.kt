@@ -35,7 +35,7 @@ class T9KeyboardScreenshotTest {
         h.chinesePunctuation()
         h.relayout()
         val labels = h.texts()
-        assertTrue(labels.toString(), "，。？！" in labels && "，" in labels)
+        assertTrue(labels.toString(), "：；～" in labels && "，" in labels)
         for (d in '1'..'9') assertTrue("$d in $labels", d.toString() in labels)
         for (l in listOf("ABC", "DEF", "WXYZ", "重输", "0", "符", "123")) assertTrue("$l in $labels", l in labels)
         assertTrue("space names the input method: $labels", "Pinyin" in labels)

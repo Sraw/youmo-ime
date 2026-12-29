@@ -9,7 +9,9 @@ pub mod card;
 pub mod clips;
 pub mod common_words;
 pub mod english_words;
+pub mod fonts;
 pub mod host;
+pub mod import_work;
 pub mod kept_backups;
 pub mod menu;
 pub mod methods;
@@ -20,7 +22,9 @@ pub mod table_board;
 pub mod touch;
 pub mod typist;
 pub mod voice;
+pub mod voice_ask;
 pub mod word_files;
+pub mod word_rows;
 
 pub use youmo_pack::DataSource;
 

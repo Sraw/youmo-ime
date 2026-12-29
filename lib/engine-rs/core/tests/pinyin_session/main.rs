@@ -21,6 +21,8 @@ mod pinyin;
 #[path = "../../../dict/src/text.rs"]
 mod text;
 
+mod corrections;
+mod direct_aux;
 mod hints;
 mod learn_log;
 mod learning;
@@ -33,6 +35,7 @@ mod reads;
 mod retype;
 mod session;
 mod shuangpin;
+mod shuangpin_cursor;
 mod slips;
 mod touch;
 mod typist;

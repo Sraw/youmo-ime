@@ -1,4 +1,4 @@
-//! Kotlin ThemeScenesTest: what is typed as a theme's scenes, the cascades they make, the keyboard's size.
+//! What is typed as a theme's scenes, the cascades they make, the keyboard's size.
 mod common;
 use common::*;
 use std::rc::Rc;
@@ -221,6 +221,29 @@ fn the_keyboards_size_is_read_and_checked() {
         );
     }
     single(warnings(&with_style(&["<style select=\"candidate\" height=\"40dp\"/>"])), "height= is not supported");
+    // the toolbar's icons', all or a button's own, 80%–140% too; the same lit and pressed
+    for on in ["toolbar", "toolbar/emoji", "@landscape toolbar/key-sound-off", "toolbar, toolbar/voice"] {
+        let style = |v: &str| with_style(&[&format!("<style select=\"{on}\" height=\"{v}\"/>")]);
+        assert_eq!(Vec::<String>::new(), warnings(&style("140%")), "{on}");
+        for wrong in ["28dp", "79%", "141%", "100% 90%"] {
+            // as 0.8.0 took it: imported, said to do nothing
+            single(warnings(&style(wrong)), "80%–140%, ignored");
+        }
+    }
+    let told = |select: &str, props: &str| warnings(&with_style(&[&format!("<style select=\"{select}\" {props}/>")]));
+    for state in ["selected", "pressed"] {
+        single(
+            told(&format!("toolbar:{state}"), "height=\"120%\""),
+            &format!("height= on toolbar:{state} does nothing"),
+        );
+        single(
+            told(&format!("toolbar/emoji:{state}"), "height=\"120%\""),
+            &format!("height= on toolbar/emoji:{state} does nothing"),
+        );
+    }
+    single(told("toolbar/emoji", "fill=\"#123456\""), "fill= on toolbar/emoji does nothing: it reads height");
+    single(told("toolbar/emojis", "height=\"120%\""), "toolbar/emojis is no button of the toolbar");
+    single(told("@floating toolbar/emoji", "height=\"120%\""), "@floating toolbar/emoji never matches");
     // with today's properties, the keyboard's fill still works
     let both = read(&["<style select=\"keyboard\" fill=\"#123456\" height=\"40%\"/>"]);
     let mut keys: Vec<&str> = both.styles.last().unwrap().values.iter().map(|x| x.0.as_str()).collect();

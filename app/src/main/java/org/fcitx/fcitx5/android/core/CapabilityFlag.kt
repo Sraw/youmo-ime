@@ -11,8 +11,8 @@ import org.fcitx.fcitx5.android.host.Capability
 import splitties.bitflags.hasFlag
 
 /**
- * fcitx's capability bits ([capabilityflags.h](https://github.com/fcitx/fcitx5/blob/5.1.1/src/lib/fcitx-utils/capabilityflags.h)):
- * those the host reads from its [Capability], the rest set here alone, which no host code looks at.
+ * fcitx's capability bits ([capabilityflags.h](https://github.com/fcitx/fcitx5/blob/5.1.1/src/lib/fcitx-utils/capabilityflags.h)): those the host or the
+ * app reads, of its [Capability].
  */
 enum class CapabilityFlag(bits: Long) {
     NoFlag(0L),
@@ -20,18 +20,9 @@ enum class CapabilityFlag(bits: Long) {
     Password(Capability.PASSWORD),
     ClientUnfocusCommit(Capability.CLIENT_UNFOCUS_COMMIT),
     Email(Capability.EMAIL),
-    Uppercase(1L shl 9),
     Url(Capability.URL),
-    Dialable(1L shl 13),
     Number(Capability.NUMBER),
-    SpellCheck(1L shl 16),
     NoSpellCheck(Capability.NO_SPELL_CHECK),
-    UppercaseWords(1L shl 19),
-    UppercaseSentences(1L shl 20),
-    Alpha(1L shl 21),
-    Date(1L shl 33),
-    Time(1L shl 34),
-    Multiline(1L shl 35),
     Sensitive(Capability.SENSITIVE),
 
     CommitStringWithCursor(Capability.COMMIT_STRING_WITH_CURSOR),
@@ -71,9 +62,6 @@ value class CapabilityFlags constructor(val flags: ULong) {
         fun fromEditorInfo(info: EditorInfo): CapabilityFlags {
             var flags = DefaultFlags.flags
             info.imeOptions.let {
-                if (it.hasFlag(EditorInfo.IME_FLAG_FORCE_ASCII)) {
-                    flags += CapabilityFlag.Alpha
-                }
                 if (it.hasFlag(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)) {
                     flags += CapabilityFlag.Sensitive
                 }
@@ -89,25 +77,6 @@ value class CapabilityFlags constructor(val flags: ULong) {
                     InputType.TYPE_CLASS_TEXT -> {
                         // NO_SUGGESTIONS is not read: chat apps set it to keep the system's spell check away, and only a
                         // password, URL or email field keeps English's word hints out
-                        (it and InputType.TYPE_MASK_FLAGS).run {
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)) {
-                                flags += CapabilityFlag.SpellCheck
-                            }
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS)) {
-                                flags += CapabilityFlag.Uppercase
-                            }
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)) {
-                                flags += CapabilityFlag.UppercaseSentences
-                            }
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_CAP_WORDS)) {
-                                flags += CapabilityFlag.UppercaseWords
-                            }
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE) ||
-                                hasFlag(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
-                            ) {
-                                flags += CapabilityFlag.Multiline
-                            }
-                        }
                         (it and InputType.TYPE_MASK_VARIATION).run {
                             if (equals(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) ||
                                 equals(InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
@@ -134,19 +103,6 @@ value class CapabilityFlags constructor(val flags: ULong) {
                         // a PIN: as a password
                         if ((it and InputType.TYPE_MASK_VARIATION) == InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
                             flags += CapabilityFlag.Password
-                        }
-                    }
-                    InputType.TYPE_CLASS_PHONE -> {
-                        flags += CapabilityFlag.Dialable
-                    }
-                    InputType.TYPE_CLASS_DATETIME -> {
-                        (it and InputType.TYPE_MASK_VARIATION).run {
-                            if (hasFlag(InputType.TYPE_DATETIME_VARIATION_DATE)) {
-                                flags += CapabilityFlag.Date
-                            }
-                            if (hasFlag(InputType.TYPE_DATETIME_VARIATION_TIME)) {
-                                flags += CapabilityFlag.Time
-                            }
                         }
                     }
                 }

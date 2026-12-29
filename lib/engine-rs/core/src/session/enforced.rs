@@ -344,6 +344,7 @@ mod tests {
     }
 
     // 我 pinned is in the decoder's 我|知道了, 指导 pinned is not: it goes first only where another sentence takes it in
+    // @Uat("PY-345")
     #[test]
     fn an_item_not_in_the_first_goes_in_where_another_sentence_takes_it() {
         let first = sentence(&[("我", 2), ("知道了", 10)]);

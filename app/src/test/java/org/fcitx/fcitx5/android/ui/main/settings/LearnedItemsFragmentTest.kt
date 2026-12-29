@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
-import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.engine.learn.Code
@@ -20,15 +19,12 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.nineSp
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.SchemeMigration
 import org.fcitx.fcitx5.android.engine.shuangpinKeys
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.until
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,9 +56,14 @@ class LearnedItemsFragmentTest {
         assertEquals(R.string.learning_kind_table, kind(Kinds.table("wbx")))
         assertEquals(R.string.learning_kind_keys14, kind(Kinds.keys(NineKeyLetters.G14.tag())))
         assertEquals(R.string.learning_kind_shuangpin_keys18, kind(shuangpinKeys("Ziranma", NineKeyLetters.G18.tag())))
-        assertEquals(R.string.learning_kind_shuangpin_nine, kind(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())))
+        val nine = shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())
+        assertEquals(R.string.learning_kind_shuangpin_nine, LearnedItemsFragment.kind(Code(nine, nineSp("64"))))
+        // a layout's own groups, the same as written: its codes are others
+        val same = NineKeyLetters.custom(NineKeyLetters.NINE_SP.tag().split(','))
+        assertEquals(R.string.learning_kind_shuangpin_keys_own, LearnedItemsFragment.kind(Code(nine, same.key('m').toString())))
         assertEquals(R.string.learning_kind_keys18, kind(Kinds.keys(NineKeyLetters.G18.tag())))
         assertEquals(R.string.learning_kind_shuangpin_keys14, kind(shuangpinKeys("Ziranma", NineKeyLetters.G14.tag())))
+        assertEquals(R.string.learning_kind_shuangpin_keys_own, kind(shuangpinKeys("Xiaohe", OWN.tag())))
         assertEquals(R.string.learning_kind_strokes, kind(Kinds.table(StrokeKeys.BLOCK_TABLE)))
         assertEquals(R.string.learning_kind_keys_own, kind(Kinds.keys(OWN.tag())))
         assertEquals(R.string.keyboard_zhuyin_nine, kind(Kinds.ZHUYIN_NINE))
@@ -111,15 +112,29 @@ class LearnedItemsFragmentTest {
             val ctx = RuntimeEnvironment.getApplication()
             fun label(kind: String) = LearnedItemsFragment.label(ctx, Code(kind, "ab"))
             assertEquals("Shuangpin, 18 keys · Ziranma", label(shuangpinKeys("Ziranma", NineKeyLetters.G18.tag())))
-            assertEquals("Shuangpin, 9 keys · Xiaohe", label(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())))
-            // a retired scheme (SchemeMigration.RETIRED): still named, what was learned under it kept
-            assertEquals("Shuangpin, 18 keys · Ziguang", label(shuangpinKeys("Ziguang", NineKeyLetters.G18.tag())))
-            assertEquals("Shuangpin · GB standard", label(Kinds.shuangpin("GB Standard")))
-            for (scheme in EngineSettings.SCHEMES.keys + SchemeMigration.RETIRED) assertNotNull(scheme, ShuangpinNames.of(ctx, scheme))
+            assertEquals("Shuangpin, 9 keys · Xiaohe", LearnedItemsFragment.label(ctx, Code(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag()), nineSp("64"))))
+            // 0.4's, before it is added again: what was learned under it is kept, and named
+            assertEquals("Shuangpin, 18 keys · 紫光", label(shuangpinKeys("Ziguang", NineKeyLetters.G18.tag())))
+            assertEquals("Shuangpin · 国标", label(Kinds.shuangpin("GB Standard")))
             assertEquals("Shuangpin, 18 keys", label(shuangpinKeys("Nope", NineKeyLetters.G18.tag())))
             assertTrue(label(Kinds.shuangpin("Ziranma")).startsWith(ctx.getString(R.string.learning_kind_shuangpin) + " · "))
             assertEquals(ctx.getString(R.string.learning_kind_keys14), label(Kinds.keys(NineKeyLetters.G14.tag())))
             assertEquals("Pinyin, own grouped keys", label(Kinds.keys(OWN.tag())))
+        }
+
+        @Test
+        @Uat("PY-94")
+        fun aTablesKeyboardIsNamedAndItsKeysAreLetters() {
+            val ctx = RuntimeEnvironment.getApplication()
+            fun onKeys(keys: NineKeyLetters) = LearnedItemsFragment.onKeys(ctx, "Wubi 98", Code(Kinds.table("engine-wubi98") + ":" + keys.tag(), ""))
+            val nine = NineKeyLetters.custom(NineKeyLetters.STANDARD.tag().split(','))
+            assertEquals(
+                listOf("18 keys", "14 keys", "9 keys", "Own grouped keys").map { "Wubi 98 · $it" },
+                listOf(NineKeyLetters.G18, NineKeyLetters.G14, nine, OWN).map(::onKeys),
+            )
+            assertEquals("Wubi 98", LearnedItemsFragment.onKeys(ctx, "Wubi 98", Code(Kinds.table("engine-wubi98"), "wqiy")))
+            assertEquals("qw qw ui ty", LearnedItemsFragment.keys(Code(Kinds.table("engine-wubi98") + ":" + NineKeyLetters.G14.tag(), g14("qw qw ui ty"))))
+            assertEquals("engine-wubi98", Kinds.tableOf(Kinds.table("engine-wubi98") + ":" + NineKeyLetters.G14.tag()))
         }
     }
 

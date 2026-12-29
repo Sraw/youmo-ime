@@ -7,8 +7,9 @@
 //! and run again once the labels came.
 
 use crate::jtext::{Text, among, ch, letter, push_code_point, starts_with, u16s};
-use crate::marks::{self, SEAM, unseamed};
+use crate::marks::{self, RECOGNIZED, SEAM, unseamed};
 use crate::numbers::{self, Kind};
+use crate::said;
 use std::collections::{HashMap, HashSet};
 use youmo_engine::text::{is_ideographic, is_letter, is_letter_or_digit};
 
@@ -30,34 +31,9 @@ const SOUNDS: &str = "嗯呃额啊唔哦噢欸诶呀哈";
 const WORD_ENDS: &str = ",?!:;.";
 /// Never deleted; 点 among them (三点五).
 pub const NUMBER_CHARS: &str = "一二两三四五六七八九十百千万亿零〇幺点";
-// the marks Fun-ASR writes: those the tagger writes, their ASCII forms, quotes; not ' (don't); and the seam
-const FUN_MARKS: &str = "，。？！、…：；“”,.?!:;\"‘’\u{2063}";
-// a talk's end the recognizer marked itself: its mark stays, whatever it is
-const RECOGNIZED_MARKS: &str = "，。？！、…：；“”,.?!:;\"‘’\u{2063}…";
-
-/// Idioms said with number characters that are no number (「十全十美」): four characters and more.
-pub const IDIOMS: &str = "十全十美 一心一意 七上八下 三心二意 一五一十 四面八方 五颜六色 乱七八糟 一模一样 万无一失 一干二净 \
-九牛一毛 千方百计 千言万语 三言两语 一举两得 一石二鸟 独一无二 接二连三 三番五次 七嘴八舌 横七竖八 \
-五花八门 六神无主 百发百中 千军万马 千变万化 千家万户 万紫千红 十拿九稳 九死一生 一清二楚 不三不四 \
-丢三落四 颠三倒四 低三下四 说三道四 朝三暮四 四分五裂 七零八落 八九不离十 百里挑一 一日千里 一刀两断 \
-三长两短 一穷二白 一差二错 一来二去 两全其美 一分为二 一时半刻 三三两两 七七八八 千千万万 万万千千 \
-五湖四海 三头六臂 四平八稳 一言九鼎 一字千金 一诺千金 千篇一律 万众一心 一呼百应 举一反三 \
-一劳永逸 一本正经 一帆风顺 一路顺风 二话不说 三思而行 十字路口 九九归一 八仙过海 七十二变 \
-三更半夜 五光十色 十有八九 十万八千里 一千零一夜";
 
 fn cp_in(c: u32, set: &str) -> bool {
     set.chars().any(|s| s as u32 == c)
-}
-
-static IDIOM_CODES: std::sync::LazyLock<Vec<Vec<u32>>> =
-    std::sync::LazyLock::new(|| IDIOMS.split(' ').map(|w| w.chars().map(|c| c as u32).collect()).collect());
-
-static IDIOM_LONGEST: std::sync::LazyLock<usize> =
-    std::sync::LazyLock::new(|| IDIOM_CODES.iter().map(Vec::len).max().unwrap_or(0));
-
-/// How far back of a stream window idioms are looked for.
-pub fn idiom_longest() -> usize {
-    *IDIOM_LONGEST
 }
 
 fn is_ascii_word(c: u32) -> bool {
@@ -196,7 +172,7 @@ impl VoicePolishTags {
             return None;
         }
         let &last = out.iter().rev().find(|&&c| !crate::jtext::is_ws(c))?;
-        if among(last, RECOGNIZED_MARKS) {
+        if among(last, RECOGNIZED) {
             return None;
         }
         for i in (0..op.len()).rev() {
@@ -239,6 +215,7 @@ impl VoicePolishTags {
         lead: &[u32],
         words: &[Vec<u32>],
         ends: Option<&[bool]>,
+        marks: Option<&[Text]>,
     ) {
         for i in 0..text.len() {
             if text[i] < 0x80 && is_letter(text[i]) {
@@ -252,9 +229,11 @@ impl VoicePolishTags {
             }
         }
         keep_repeats_apart(text, op, lead, ends);
+        keep_numbers_apart(text, op);
         let Some(num) = num else { return };
         let all: Vec<u32> = [lead, text].concat();
-        for (from, to) in find_idioms(&all, &IDIOM_CODES).into_iter().chain(find_idioms(&all, words)) {
+        said::keep(text, num, lead, marks);
+        for (from, to) in find_words(&all, words) {
             for i in from..to {
                 if i >= lead.len() {
                     num[i - lead.len()] = 0;
@@ -262,6 +241,40 @@ impl VoicePolishTags {
             }
         }
         beside_digits(text, num, lead);
+        whole_prices(text, num);
+        if let Some(time) = self.kinds.iter().position(|&k| k == Kind::Time) {
+            clocks(text, num, time as i32);
+        }
+        self.keep_values(text, op, after, num, marks.map(|m| &m[lead.len()..]));
+    }
+
+    /// A number the labels would write as another stays as said.
+    fn keep_values(&self, text: &[u32], op: &[i32], after: &[i32], num: &mut [i32], marks: Option<&[Text]>) {
+        let of_it = |i: usize| {
+            op[i] == DEL || cp_in(text[i], NUMBER_CHARS) || is_digit(text[i]) || cp_in(text[i], "分之比:.%/")
+        };
+        let mut i = 0;
+        while i < text.len() {
+            let from = i;
+            // up to a mark, which ends a number
+            while i < text.len() && of_it(i) {
+                i += 1;
+                if after[i - 1] != 0 || marks.is_some_and(|m| !m[i - 1].is_empty()) {
+                    break;
+                }
+            }
+            if i == from {
+                i += 1;
+            } else if num[from..i].iter().any(|&k| k != 0) {
+                // 周 of 周五九点
+                let part = if from > 0 && !of_it(from - 1) { from - 1..i } else { from..i };
+                let (text, op, after) = (&text[part.clone()], &op[part.clone()], &after[part.clone()]);
+                let written = |num| self.apply(text, op, after, None, num, None, None, false);
+                if !crate::values::same(&written(None), &written(Some(&num[part]))) {
+                    num[from..i].fill(0);
+                }
+            }
+        }
     }
 
     /// [norm]ed [raw] and its per-character facts; [unmarked]: the recognizer's marks apart, after each character.
@@ -452,6 +465,95 @@ fn same(all: &[u32], a: usize, b: usize, n: usize) -> bool {
     (0..n).all(|k| all[a + k] == all[b + k])
 }
 
+/// What is between two numbers is not deleted, 343块3毛 becoming 3433毛, but a sound or a 那个 (二零那个二六年).
+fn keep_numbers_apart(text: &[u32], op: &mut [i32]) {
+    let numeral = |c: u32| cp_in(c, NUMBER_CHARS) || is_digit(c);
+    let mut i = 1;
+    while i < text.len() {
+        let from = i;
+        while i < text.len() && op[i] == DEL {
+            i += 1;
+        }
+        if i > from && i < text.len() && numeral(text[from - 1]) && numeral(text[i]) {
+            let sound = |c: &char| "嗯呃额啊哦唔诶哎".contains(*c) || !is_letter_or_digit(u32::from(*c));
+            let gone: String = text[from..i].iter().filter_map(|&c| char::from_u32(c)).filter(|c| !sound(c)).collect();
+            if !["", "那个", "这个"].contains(&gone.as_str()) {
+                op[from..i].fill(KEEP);
+            }
+        }
+        i += usize::from(i == from);
+    }
+}
+
+/// 十点零五 is a clock's, 10:05, only with 分 after it, a time word right before it, 的票 and the like after it or the tagger's say (现在是十点零五,
+/// 八点零五分到), and none before a unit or a score's (六点零八级, 考了九点零五分); else its labels are left (增长三点零五).
+fn clocks(text: &[u32], num: &mut [i32], time: i32) {
+    const UNITS: &str = "米公里厘毫微克千斤吨升度倍元块毛角万亿个折秒平寸英码版人年天小兆赫级伏瓦安比涨跌降%％点";
+    const TIMES: &str = "早上 早晨 清晨 上午 中午 下午 傍晚 晚上 夜里 半夜 凌晨 今天 明天 昨天 前天 后天 今早 明早 今晚 明晚 昨晚 \
+                         每天 当天 当晚 现在 刚才 时间 闹钟 闹钟定";
+    const TIMED: &str = "票 预约 高铁 动车 火车 飞机 航班 车 会 课 电影 闹钟";
+    const SCORES: &str = "考了 得了 打了 给了 评分 得分 均分 分数 平均 豆瓣 拿了 得到 打出 满意度 口碑 系数";
+    let codes = |s: &str| s.chars().map(u32::from).collect::<Vec<u32>>();
+    let numeral = |c: u32| cp_in(c, NUMBER_CHARS) || is_digit(c);
+    // where the word of [words] before [at] starts, a 是 的 在 between
+    let word = |at: usize, words: &str| {
+        let at = at - usize::from(at > 0 && cp_in(text[at - 1], "是的在"));
+        words.split_whitespace().map(codes).find(|w| text[..at].ends_with(w)).map(|w| at - w.len())
+    };
+    // from, to, a clock's
+    let mut all: Vec<(usize, usize, bool)> = Vec::new();
+    for i in (1..text.len().saturating_sub(2)).filter(|&i| cp_in(text[i], "点") && cp_in(text[i + 1], "零〇")) {
+        let from = (0..i).rev().find(|&k| !numeral(text[k])).map_or(0, |k| k + 1);
+        let to = i + 3;
+        let hour = said::value(&text[from..i]).is_some_and(|h| (0..=24).contains(&h));
+        let of_it = hour && said::value(&text[to - 1..to]).is_some_and(|m| (1..10).contains(&m));
+        let at = |k: usize, set: &str| text.get(k).is_some_and(|&c| cp_in(c, set));
+        let fen = at(to, "分") && !at(to + 1, "之贝米钟");
+        if !of_it || num[from..to].iter().all(|&k| k == 0) || (at(to, "分") && !fen) || at(to, UNITS) {
+            continue;
+        }
+        // 十点零五分十秒
+        if fen && text.get(to + 1).is_some_and(|&c| numeral(c)) {
+            num[from..=to].fill(0);
+            continue;
+        }
+        // 股价现在是九点零七
+        let timed = word(from, TIMES).is_some_and(|w| w == 0 || !cp_in(text[w - 1], "价率值数"));
+        let score = fen && word(from, SCORES).is_some();
+        // 七点零五的票
+        let kept = at(to, "的") && TIMED.split(' ').any(|w| text[to + 1..].starts_with(&codes(w)));
+        let sign = (fen || timed || kept || num[from..to].contains(&time)) && !score;
+        all.push((from, to + usize::from(fen), sign));
+    }
+    // 早上八点零五到九点零五: one is as the other
+    let ranged = |a: &(usize, usize, bool), b: &(usize, usize, bool)| a.1 + 1 == b.0 && cp_in(text[a.1], "到至");
+    for i in 1..all.len() {
+        if ranged(&all[i - 1], &all[i]) {
+            let sign = all[i - 1].2 || all[i].2;
+            (all[i - 1].2, all[i].2) = (sign, sign);
+        }
+    }
+    for (from, to, _) in all.into_iter().filter(|one| one.2) {
+        num[from..to].fill(time);
+    }
+}
+
+/// 四十七块三, 五块五: one side in digits puts the other in digits.
+fn whole_prices(text: &[u32], num: &mut [i32]) {
+    let one = |i: usize| text.get(i).is_some_and(|&c| cp_in(c, "一二三四五六七八九"));
+    for i in (1..text.len().saturating_sub(1)).filter(|&i| cp_in(text[i], "块")) {
+        let ends = text.get(i + 2).is_none_or(|&c| cp_in(c, "的了吧呢吗啊，。？！、"));
+        if !ends || !one(i + 1) || !cp_in(text[i - 1], NUMBER_CHARS) {
+            continue;
+        }
+        if num[i - 1] != 0 {
+            num[i + 1] = num[i - 1];
+        } else if num[i + 1] != 0 && (i == 1 || !cp_in(text[i - 2], NUMBER_CHARS)) {
+            num[i - 1] = num[i + 1];
+        }
+    }
+}
+
 // digits the recognizer wrote stay as written and the characters next to them as said: 3十 is no 310
 fn beside_digits(text: &[u32], num: &mut [i32], lead: &[u32]) {
     for i in -1..text.len() as isize {
@@ -472,15 +574,15 @@ fn beside_digits(text: &[u32], num: &mut [i32], lead: &[u32]) {
     }
 }
 
-fn find_idioms(text: &[u32], idioms: &[Vec<u32>]) -> Vec<(usize, usize)> {
+fn find_words(text: &[u32], words: &[Vec<u32>]) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
-    for idiom in idioms {
-        if idiom.len() > text.len() {
+    for word in words {
+        if word.len() > text.len() {
             continue;
         }
-        for i in 0..=text.len() - idiom.len() {
-            if idiom.iter().enumerate().all(|(k, &c)| text[i + k] == c) {
-                found.push((i, i + idiom.len()));
+        for i in 0..=text.len() - word.len() {
+            if word.iter().enumerate().all(|(k, &c)| text[i + k] == c) {
+                found.push((i, i + word.len()));
             }
         }
     }
@@ -564,7 +666,7 @@ pub fn ascii_marks(raw: &[u16], normed: &[u32]) -> Vec<bool> {
 // a point inside a number or a word (3.5, e.g) is part of it
 fn is_fun_mark(at: usize, length: usize, code: impl Fn(usize) -> u32) -> bool {
     let c = code(at);
-    if c >= 0x10000 || !cp_in(c, FUN_MARKS) {
+    if c >= 0x10000 || !cp_in(c, RECOGNIZED) {
         return false;
     }
     if c != u32::from(b'.') || at == 0 || at + 1 >= length {
@@ -889,8 +991,8 @@ impl VoicePolishStream {
         if self.guard {
             let numbered: Vec<Vec<u32>> =
                 self.words.iter().filter(|w| w.iter().any(|&c| among(c, NUMBER_CHARS))).map(|w| codes(w)).collect();
-            let longest = idiom_longest().max(numbered.iter().map(Vec::len).max().unwrap_or(0));
-            let back = (longest - 1).max(REPEAT_LEAD);
+            let longest = numbered.iter().map(Vec::len).max().unwrap_or(0);
+            let back = longest.max(REPEAT_LEAD);
             let lead_from = start.saturating_sub(back);
             // the recognizer's stops and a block's pause, and its segments' ends; the talk's start, its end at the last
             let ends: Option<Vec<bool>> = if self.marks.is_none() && self.closed_ends.is_empty() {
@@ -912,7 +1014,8 @@ impl VoicePolishStream {
                 )
             };
             let lead = self.text[lead_from..start].to_vec();
-            self.tags.guarded(&part, &mut op, &mut after, Some(&mut num), &lead, &numbered, ends.as_deref());
+            let marks = self.marks.as_ref().map(|m| &m[lead_from..end]);
+            self.tags.guarded(&part, &mut op, &mut after, Some(&mut num), &lead, &numbered, ends.as_deref(), marks);
             if let Some(e) = &ends
                 && !last
             {
@@ -925,11 +1028,24 @@ impl VoicePolishStream {
         self.seen_num[self.frozen..self.frozen + n - skip].copy_from_slice(&num[skip..]);
         let to =
             if last { end } else { (end as isize - self.freeze_after as isize).min(hold as isize).max(0) as usize };
-        self.frozen = self.frozen.max(to);
+        self.frozen = self.frozen.max(if last || !self.guard { to } else { self.number_start(to, end) });
         self.done = end;
         self.stepped_ends = self.closed_ends.clone();
         self.stepped_marks = self.marks.clone();
         Some(())
+    }
+
+    // a number is frozen whole, its labels being of one reading; a long one is not waited for
+    fn number_start(&self, to: usize, end: usize) -> usize {
+        let numeral = |i: usize| cp_in(self.text[i], NUMBER_CHARS) || is_digit(self.text[i]);
+        let least = end.saturating_sub(2 * self.freeze_after).max((end + 1).saturating_sub(self.window));
+        if to == 0 || to >= end || !numeral(to) {
+            return to;
+        }
+        // up to a mark, which ends a number
+        let ends = |i: usize| self.seen_after[i] != 0 || self.marks.as_ref().is_some_and(|m| !m[i].is_empty());
+        let from = (0..to).rev().find(|&i| !numeral(i) || ends(i)).map_or(0, |i| i + 1);
+        if from >= least { from } else { to }
     }
 
     fn ends_moved(&self) -> bool {

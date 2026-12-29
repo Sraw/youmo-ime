@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Place
-import org.fcitx.fcitx5.android.input.preedit.CodeRow
 import org.fcitx.fcitx5.android.input.preedit.CodeStripPlacement
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
 
@@ -153,7 +152,7 @@ object RustNoticePlace {
 
 /** The code typed above the bar. */
 object RustCodeRow {
-    /** [CodeRow.tapAt]. */
+    /** The board's `code_row`: in code points; [cursor] -1 for none, no character of the preedit; on the aux before, the start, after or past the end, the end. */
     fun tapAt(offset: Int, cursor: Int, aux: Int, preedit: String): Int =
         KeyPolicyDoor.ask(63) { number(offset).number(cursor).number(aux).text(preedit) }?.number() ?: 0
 

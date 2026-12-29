@@ -56,9 +56,6 @@ class TextKeyboard(
     private val board: String = LAYOUT,
 ) : BaseKeyboard(context, theme, board), AutoCapsKeys, TypingKeys {
 
-    // split, 双拼's ing is L's long press, and a table's code key has a key of its own
-    private val isSplit = splits(context)
-
     enum class CapsState { None, Once, Lock }
 
     companion object {
@@ -77,14 +74,13 @@ class TextKeyboard(
         // cases, so no letter key to a glide, a stroke, ink or the bubble either
         private fun letterSent(node: KeyNode): Char? = node.actions["send"]?.singleOrNull()?.takeIf { it in 'a'..'z' }
 
-        /** The 键盘样式 of the screen's current shape ([KeyboardStyles]). */
-        fun splits(context: Context): Boolean = KeyboardArea.splits(KeyboardArea.screen(context))
+        /** Whether [board]'s style splits on the screen's current shape ([KeyboardStyles]). */
+        fun splits(context: Context, board: String = LAYOUT): Boolean = KeyboardStyles.splits(KeyboardArea.screen(context), board)
 
         /** Floating: its own. */
         fun widthDp(context: Context): Int = KeyboardArea.widthDp(KeyboardArea.screen(context))
 
         // the first wanted first
-        private val EXTRA_SLOTS = listOf(';', '*')
 
     }
 
@@ -121,22 +117,25 @@ class TextKeyboard(
         get() = table?.let { it.labels == KeyLabels.ROOTS && it.roots != null } != true
 
     // the drawn keys' too
-    private var extraKey: Char? = null
+    private var extraKey: String? = null
 
     private var rootsShownOn: KeyRef? = null
 
     private var scope: CoroutineScope? = null
 
+    // what the keys are set to press (按键 `;`): their own key is not shown then
+    private var keysPressed = ""
+
     // Shift is 分词 meanwhile (ShiftSeparator)
     private var separating = false
 
     // told from any other `'` by identity ([pressed])
-    private val separatorTyped = KeyAction.HostKeyAction(ShiftSeparator.TYPED)
+    private val separatorTyped = KeyAction.HostKeyAction(ShiftSeparator.TYPED, whileTyping = true)
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val marks = keyMarks(layout)
         val state = TextBoardState(
-            semicolonScheme = RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme),
+            semicolonScheme = ';' !in keysPressed && RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme),
             table = imeName in InputMethodCatalog.TABLES,
             // the first frame comes before the engine tells the table: its 拼 is the method's own, not a ⇧ flashing
             tableLookUp = table?.lookUpKey ?: InputMethodCatalog.TABLES[imeName]?.lookUpKey ?: false,
@@ -159,7 +158,7 @@ class TextKeyboard(
             // the corners as said, and a table's roots
             alts = keyReadings(layout),
             // a letter with no root left empty: the engine shows it as {case:x} would
-            other = SceneLetters.roots(table),
+            other = SceneLetters.roots(table) + schemeTexts.toDraw(keysIm),
             // the formats as they are: the engine fills their places (getString with no arguments formats nothing)
             a11yGrouped = context.getString(R.string.a11y_key_grouped),
             a11ySpace = context.getString(R.string.a11y_key_space_with_ime),
@@ -167,7 +166,7 @@ class TextKeyboard(
         return SceneEnvs.of(
             this, look, theme.isDark, width, height,
             input = state.input(),
-            split = isSplit,
+            split = splitInPlace(layout),
             shift = shift(),
             texts = texts,
             marks = marks,
@@ -203,10 +202,10 @@ class TextKeyboard(
         super.onDetachedFromWindow()
     }
 
-    // or of another input method's (none of this one's then)
+    // or of another input method's or of keys of several letters (none of this one's then)
     private fun showTable(state: TableKeyboard?) {
         // 全部字根 shown as 键名 at 紧凑 (remade into and out of it)
-        val shown = state?.takeIf { it.im == imeName }?.atHeight(keyboardCompact())
+        val shown = state?.takeIf { it.im == imeName && it.board == null }?.atHeight(keyboardCompact())
         if (shown == table) return
         // another table's roots too: 五笔's 键名 to 仓颉's, both NAMES
         val relabels = shown?.labels != table?.labels || shown?.roots !== table?.roots
@@ -214,6 +213,8 @@ class TextKeyboard(
         // another table's roots relabel the swipe marks too
         canvas?.invalidateScene()
         if (relabels) showSwipeMarks()
+        // its keys may come after the word was said to be typed
+        separating = separates(EngineState.syllables.value)
         showSemicolonKey()
     }
 
@@ -222,9 +223,8 @@ class TextKeyboard(
     private var glides = false
 
     private fun showSemicolonKey() {
-        // not on a corner its swipe types, unless the corners show roots
-        val extra = table?.extraKey(EXTRA_SLOTS, BOTTOM_ROW_KEYS + if (table?.labelled == true) emptySet() else cornerKeys())
-        extraKey = extra
+        keysPressed = keyResolver()?.pressed(keyState()).orEmpty()
+        extraKey = table?.let { RustKeyRules.tableExtra(it.keys, keysPressed, writes) }
         canvas?.invalidateScene()
     }
 
@@ -233,20 +233,6 @@ class TextKeyboard(
         super.onKeyListsChanged()
         showSemicolonKey()
     }
-
-    // kept while the resolver and state are the same: 26 keys resolved once
-    private fun cornerKeys(): Set<Char> {
-        val resolver = keyResolver() ?: return emptySet()
-        val state = keyState()
-        corners?.takeIf { it.resolver === resolver && it.state == state }?.let { return it.keys }
-        val keys = ('a'..'z').mapNotNullTo(HashSet()) { c -> resolver.resolve(KeyId("full/$c"), state).first?.text?.singleOrNull() }
-        corners = Corners(resolver, state, keys)
-        return keys
-    }
-
-    private class Corners(val resolver: RustKeyResolver, val state: KeysState, val keys: Set<Char>)
-
-    private var corners: Corners? = null
 
     // a letter's key is the one that sends it (send="q"), whatever its id: a theme pack's key of id q need not
     // send q, and by id a glide, stroke and ink would read another letter than typed. Two keys sending one
@@ -260,11 +246,11 @@ class TextKeyboard(
     }
 
     // both copies of a split row's, and 微软 双拼's `;`
-    override fun typingKeys(): List<Pair<Char, KeyRef>> {
+    override fun typingKeys(): List<TypingKey> {
         val semicolon = RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme)
         return canvas?.shownKeys.orEmpty().mapNotNull { node ->
             val typed = letterSent(node) ?: node.actions["send"]?.singleOrNull()?.takeIf { semicolon && it == ';' }
-            typed?.let { it to KeyRef(node.id, node.copy == 1) }
+            typed?.let { TypingKey(it, KeyRef(node.id, node.copy == 1)) }
         }
     }
 
@@ -302,9 +288,12 @@ class TextKeyboard(
     }
 
     // written on, Shift stays: a stroke may start there with the character half read
-    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes)
+    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes, table?.keys.orEmpty())
 
-    override fun onWritesChanged() = showSeparator(separates(EngineState.syllables.value))
+    override fun onWritesChanged() {
+        showSeparator(separates(EngineState.syllables.value))
+        showSemicolonKey()
+    }
 
     private fun transformPunctuation(p: String) = keysPunctuation.getOrDefault(p, p)
 
@@ -367,6 +356,8 @@ class TextKeyboard(
         }
         super.onAction(transformed, source)
     }
+
+    override fun onPress(c: Char) = onAction(KeyAction.HostKeyAction("$c"), KeyActionListener.Source.Keyboard)
 
     override fun onAttach() {
         capsState = CapsState.None
@@ -463,14 +454,12 @@ class TextKeyboard(
     init {
         // hidden until an input method says it types on it: shown, every A row had an 11th key at a cold start
         showSemicolonKey()
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, board))
+        drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, board))
     }
 }
 
 // here, not in the companion: previewOf's JVM test would otherwise load a View. The 双拼 `;` shows as is (; not ；)
 private val ADDRESS_NAMES = setOf("slash", "at", "dot", "domain", "semicolon", "star")
-
-private val BOTTOM_ROW_KEYS = setOf(',', '.')
 
 /** An address's keys show what they commit, . not 。, as their labels do. */
 internal fun previewOf(content: String, key: KeyRef, letter: (String) -> String, punctuation: (String) -> String): String = when {

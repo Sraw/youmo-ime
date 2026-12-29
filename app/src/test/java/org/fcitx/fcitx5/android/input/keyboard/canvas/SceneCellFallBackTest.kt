@@ -4,19 +4,20 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.app.Activity
 import android.view.View
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.LookXml
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardCanvasViewTest
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.Part
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
 import org.fcitx.fcitx5.android.scene.layout.Text
-import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,7 +83,7 @@ class SceneCellFallBackTest {
     @Test
     fun aThemeNotConvertedPopupsAndCellsTheBuiltIns() {
         val t = custom()
-        SceneThemes.source = { look, name, dark -> if (name == t.name) "<theme/>" else LookTheme.xml(look, name, dark) }
+        SceneThemes.source = { look, name, dark -> LookXml(if (name == t.name) "<theme/>" else TestScenes.themeXml(look, name, dark), emptyMap()) }
         val lines = logged {
             assertEquals(builtIn.name, SceneBoard.drawnTheme(t).name)
             assertTrue(PopupScenes(View(context), t).ready)
@@ -101,7 +102,7 @@ class SceneCellFallBackTest {
             object : LayoutSource {
                 override val key = "refused-qwerty"
 
-                override fun text(id: String) = if (id == "qwerty") TOO_WIDE.replace("ID", id) else app.text(id)
+                override fun text(id: String) = if (id == "qwerty") REFUSED.replace("ID", id) else app.text(id)
             }
         }
         fun board(id: String, refused: Boolean = false): SceneBoard {
@@ -155,7 +156,7 @@ class SceneCellFallBackTest {
     @Test
     fun theBuiltInRefusedTooNothing() {
         val t = custom()
-        SceneThemes.source = { _, _, _ -> "<theme/>" }
+        SceneThemes.source = { _, _, _ -> LookXml("<theme/>", emptyMap()) }
         assertFalse(PopupScenes(View(context), t).ready)
         assertEquals(emptyList<Op>(), cell(t).drawn())
     }
@@ -188,8 +189,8 @@ class SceneCellFallBackTest {
 
     private companion object {
         // read, but the engine places none of it (Parsed.Failed)
-        const val TOO_WIDE = """<keyboard xmlns="https://youmo-ime/layout/1" id="ID" name="x" family="number-row" columns="1">
-  <row><key id="a" label="a" send="sym:a" width="2"/></row>
+        const val REFUSED = """<keyboard xmlns="https://youmo-ime/layout/1" id="ID" name="x" family="number-row" columns="1">
+  <row><key id="a" label="a" send="sym:a" when="lang-key !lang-key"/></row>
 </keyboard>"""
     }
 }

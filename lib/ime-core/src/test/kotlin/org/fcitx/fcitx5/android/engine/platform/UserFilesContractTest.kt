@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.engine.platform
 
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -17,7 +16,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 
-/** What the engine asks of [UserFiles] and [LogFile], held alike on [JvmFiles] and [MemoryFiles]. */
+/** What ConfigHome and replaceFile ask of [UserFiles] and [LogFile], held alike on [JvmFiles] and [MemoryFiles]. */
 abstract class UserFilesContractTest {
     /** An empty directory of the files under test. */
     abstract fun root(): UserFiles
@@ -49,7 +48,7 @@ abstract class UserFilesContractTest {
     fun aDirectoryAtAFilesPathIsNeitherReadNorWritten() {
         root.dir("d").mkdirs()
         val d = root.file("d")
-        listOf<() -> Any>({ d.read() }, { d.read(1) }, { d.input() }, { d.map() }, { d.create() }, { d.append() })
+        listOf<() -> Any>({ d.read() }, { d.input() }, { d.create() }, { d.append() })
             .forEach { assertThrows(IOException::class.java) { it() } }
         assertThrows(IOException::class.java) { root.file("none").read() }
     }
@@ -58,9 +57,7 @@ abstract class UserFilesContractTest {
     fun aWriteNeedsItsDirectory() {
         val f = root.dir("no").file("f")
         assertThrows(IOException::class.java) { f.create() }
-        assertThrows(IOException::class.java) { f.truncate(1) }
-        assertThrows(IOException::class.java) { f.createNew() }
-        f.mkdirs()
+        root.dir("no").mkdirs()
         f.write("x".toByteArray())
         assertEquals("x", f.text())
     }
@@ -79,21 +76,17 @@ abstract class UserFilesContractTest {
     }
 
     @Test
-    fun anAppendOpenOnAFileWrittenAnewOrCutWritesOnAtItsNewEnd() {
+    fun anAppendOpenOnAFileWrittenAnewWritesOnAtItsNewEnd() {
         val f = root.file("log")
         f.append().use { out ->
             out.text("abc")
             out.flush()
             f.write("xy".toByteArray())
             out.text("d")
-            out.flush()
-            assertEquals("xyd", f.text())
-            f.truncate(1)
-            out.text("e")
             out.sync()
-            assertEquals("xe", f.text())
+            assertEquals("xyd", f.text())
         }
-        assertEquals(2L, f.length())
+        assertEquals(3L, f.length())
     }
 
     @Test
@@ -121,56 +114,30 @@ abstract class UserFilesContractTest {
     }
 
     @Test
-    fun aCutLongerAddsZerosAndMakesAFileNotThere() {
-        val f = root.file("m")
-        f.truncate(3)
-        assertArrayEquals(ByteArray(3), f.read())
-        f.write("abcdef".toByteArray())
-        f.truncate(2)
-        assertEquals("ab", f.text())
-        assertArrayEquals("ab".toByteArray(), f.read(2))
-        assertThrows(IOException::class.java) { f.read(3) }
-    }
-
-    @Test
     fun aDeleteSaysWhetherItDeleted() {
         val f = root.file("f")
         assertFalse(f.delete())
-        f.createNew()
+        f.write(ByteArray(0))
         assertTrue(f.delete())
         assertFalse(f.taken())
         root.dir("e").mkdirs()
         assertTrue(root.file("e").delete())
         assertFalse(root.dir("e").exists())
-        root.dir("full").apply { mkdirs() }.file("x").createNew()
+        root.dir("full").apply { mkdirs() }.file("x").write(ByteArray(0))
         assertFalse(root.file("full").delete())
-        assertFalse(root.dir("full").delete())
-        assertFalse(root.dir("none").delete())
         assertTrue(root.dir("none").deleteAll())
         assertTrue(root.dir("full").deleteAll())
         assertFalse(root.dir("full").exists())
-        root.dir("empty").mkdirs()
-        assertTrue(root.dir("empty").delete())
         // a file where a directory is wanted goes with it, as a directory's place is emptied before it is made
-        root.file("plain").createNew()
+        root.file("plain").write(ByteArray(0))
         assertTrue(root.dir("plain").deleteAll())
         assertFalse(root.file("plain").taken())
         assertTrue(root.dir("plain").mkdirs())
     }
 
     @Test
-    fun aFileIsMadeNewOnlyWhereNothingIs() {
-        root.dir("d").mkdirs()
-        assertFalse(root.file("d").createNew())
-        val f = root.file("f")
-        assertTrue(f.createNew())
-        assertFalse(f.createNew())
-        assertEquals(0L, f.length())
-    }
-
-    @Test
     fun aDirectoryAtAFilesPathMovesAsADirectory() {
-        root.dir("d").apply { mkdirs() }.file("x").createNew()
+        root.dir("d").apply { mkdirs() }.file("x").write(ByteArray(0))
         assertTrue(root.file("d").renameTo(root.file("e")))
         assertFalse(root.dir("d").exists())
         assertEquals(listOf("x"), root.dir("e").files())
@@ -186,9 +153,9 @@ abstract class UserFilesContractTest {
         root.dir("c").mkdirs()
         assertTrue(root.dir("b").renameTo(root.dir("c")))
         assertEquals(listOf("sub"), root.dir("c").dirs())
-        root.dir("full").apply { mkdirs() }.file("y").createNew()
+        root.dir("full").apply { mkdirs() }.file("y").write(ByteArray(0))
         assertFalse(root.dir("c").renameTo(root.dir("full")))
-        root.file("f").createNew()
+        root.file("f").write(ByteArray(0))
         assertFalse(root.dir("c").renameTo(root.dir("f")))
         assertTrue(root.dir("c").exists())
         assertFalse(root.dir("none").renameTo(root.dir("other")))
@@ -206,7 +173,7 @@ abstract class UserFilesContractTest {
 
     @Test
     fun filesAndDirectoriesAreListedByName() {
-        listOf("c", "a", "b").forEach { root.file(it).createNew() }
+        listOf("c", "a", "b").forEach { root.file(it).write(ByteArray(0)) }
         listOf("z", "y").forEach { root.dir(it).mkdirs() }
         assertEquals(listOf("a", "b", "c"), root.files())
         assertEquals(listOf("y", "z"), root.dirs())
@@ -221,15 +188,6 @@ abstract class UserFilesContractTest {
         file.create().use { it.text("x") }
         assertTrue(file.setLastModified(1_600_000_000_000))
         assertEquals(1_600_000_000_000, file.lastModified())
-    }
-
-    @Test
-    fun aMappedFileReadsAsItsBytes() {
-        val f = root.file("m").apply { write(byteArrayOf(1, 2, 3)) }
-        val map = f.map()
-        assertEquals(3, map.capacity())
-        assertEquals(2.toByte(), map.get(1))
-        assertEquals(0, root.file("e").apply { createNew() }.map().capacity())
     }
 }
 

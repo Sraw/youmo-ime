@@ -128,7 +128,7 @@ class IdleUi(
     val menuButton = ToolButton(ctx, BarIcons.menu(menuOpen), theme, toolbar).apply {
         backgroundMaxPx = ctx.dp(KawaiiBarComponent.heightDp(ctx))
         iconRotation = menuRotation(menuOpen)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     init {
@@ -141,9 +141,11 @@ class IdleUi(
     // one that failed once read is turned for the state drawn now, not left upright till the next. A read pending
     // at a forget is followed anew; one in already is not told (PackIcons.forget tells the waiting alone)
     private fun followMenuIcons() {
-        val px = ctx.dp(KawaiiBarComponent.ICON_DP)
-        val side = BarIconDrawables.decodeSide(ctx, px)
-        for (state in BarIcons.menuStates) packIcons.file(state.name)?.let { packIcons.icon(it, px, px, ::menuIconRead, side, side) }
+        for (state in BarIcons.menuStates) packIcons.file(state.name)?.let {
+            val px = menuButton.iconSide(state)
+            val side = BarIconDrawables.decodeSide(ctx, px)
+            packIcons.icon(it, px, px, ::menuIconRead, side, side)
+        }
     }
 
     private fun menuIconRead() {
@@ -168,7 +170,7 @@ class IdleUi(
         val view = ToolButton(ctx, looks.icon, theme, toolbar).apply {
             backgroundMaxPx = ctx.dp(KawaiiBarComponent.heightDp(ctx))
             contentDescription = ctx.getString(looks.label)
-            fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+            fitIcon()
         }
         made[button] = view
         view.available = button !in arranged?.unavailable.orEmpty()
@@ -290,8 +292,7 @@ class IdleUi(
         margin(pinnedBar, if (spots.isEmpty()) start else 0)
         margin(numberRow, if (start > 0) cell + start else 0, if (end > 0) cell + end else 0)
         if (currentState == Display.Toolbar) showToolbar()
-        val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(ICON_MARGIN_DP)).coerceAtLeast(1)
-        (listOf(menuButton) + made.values).forEach { it.fixIconSize(icon) }
+        (listOf(menuButton) + made.values).forEach { it.fitIcon(cell) }
         if (moreOnly != wasMoreOnly) onMoreOnlyChanged?.invoke()
     }
 
@@ -767,8 +768,5 @@ class IdleUi(
 
         // a swipe across the bar at least this, or a slot's width where that is more
         private const val SWIPE_DP = 40
-
-        // a cell narrower than the icon and this shrinks the icon
-        private const val ICON_MARGIN_DP = 6
     }
 }

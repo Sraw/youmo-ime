@@ -4,14 +4,23 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.layout
 
+import android.app.Activity
 import android.content.DialogInterface
+import android.content.Intent
+import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -23,13 +32,15 @@ import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.OfferedLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
-import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.uat.withoutLibrary
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -37,6 +48,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -47,10 +59,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
-import java.io.File
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executor
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -112,6 +120,78 @@ class LayoutListFragmentTest {
         st.idle()
     }
 
+    // a file of the user's chosen to be written over was emptied first
+    @Test
+    fun anExportThatFailsLeavesTheChosenFileAlone() {
+        val st = SettingsHarness()
+        try {
+            val page = page(st)
+            LayoutListFragment::class.java.getDeclaredField("beingExported").apply { isAccessible = true }.set(page, "gone")
+            val launcher = LayoutListFragment::class.java.getDeclaredField("exportLauncher").apply { isAccessible = true }.get(page)
+            @Suppress("UNCHECKED_CAST")
+            (launcher as ActivityResultLauncher<String>).launch("mine.layout")
+            val asked = shadowOf(st.activity).nextStartedActivityForResult
+            val uri = Uri.parse("content://saver/mine.layout")
+            var opened = 0
+            shadowOf(appContext.contentResolver).registerOutputStreamSupplier(uri) { opened++; ByteArrayOutputStream() }
+            st.activity.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, Intent().setData(uri))
+            until("said", step = st::idle) { ShadowToast.getLatestToast() != null }
+            assertEquals(0, opened)
+        } finally {
+            st.close()
+        }
+    }
+
+    @Test
+    fun withoutTheLibraryALayoutIsNotSaidToBeUnreadable() {
+        SettingsHarness().use { st ->
+            val page = page(st)
+            CustomLayouts.forgetAll()
+            withoutLibrary { page.info(CustomLayouts.list(layouts).single()) }
+            val views = ArrayList<View>()
+            shownDialog(st).window!!.decorView.findViewsWithText(views, st.s(R.string.engine_unavailable_here), View.FIND_VIEWS_WITH_TEXT)
+            assertEquals(1, views.size)
+        }
+    }
+
+    // it holds back the others' long presses and swipes: said while they wait, and deleting it moves them
+    @Test
+    @Uat("ST-600")
+    fun oneNotReadSaysItHoldsTheOthersBackTillDeleted() {
+        val texts = AppPrefs.getInstance().internal.run { listOf(keyLists, keySwipes) }
+        val was = texts.map { it.getValue() }
+        val marked = { texts.all { "#copied\tlayouts" in it.getValue() } }
+        val stuck = File(CustomLayouts.dir().apply { mkdirs() }, "stuck.xml").apply { writeText("x") }
+        assumeTrue("root reads it all the same", stuck.setReadable(false) && !stuck.canRead())
+        try {
+            texts.forEach { it.setValue("") }
+            SettingsHarness().use { st ->
+                val page = page(st)
+                val entry = CustomLayouts.list().single { it.id == "stuck" }
+                fun said(text: Int): Boolean {
+                    page.info(entry)
+                    val dialog = shownDialog(st)
+                    val views = ArrayList<View>()
+                    dialog.window!!.decorView.findViewsWithText(views, st.s(text), View.FIND_VIEWS_WITH_TEXT)
+                    dialog.dismiss()
+                    return views.isNotEmpty()
+                }
+                assertTrue(said(R.string.layout_info_unreadable_holds))
+                AppPrefs.getInstance().migration.moveLayoutGestures()
+                assertFalse("held back", marked())
+                page.delete(entry)
+                until("asked") { st.idle(); ShadowDialog.getLatestDialog().isShowing }
+                press(st, shownDialog(st), DialogInterface.BUTTON_POSITIVE)
+                until("moved") { st.idle(); marked() }
+                assertFalse(stuck.exists())
+                assertFalse("no more waits", said(R.string.layout_info_unreadable_holds))
+            }
+        } finally {
+            stuck.delete()
+            texts.zip(was).forEach { (pref, v) -> pref.setValue(v) }
+        }
+    }
+
     // ticked: on and used; unticked: off, back on its base; the other left as it was
     @Test
     @Uat("ST-227")
@@ -150,7 +230,7 @@ class LayoutListFragmentTest {
                 val keyboard = AppPrefs.getInstance().keyboard
                 assertEquals(st.s(R.string.layout_updated_in_use, "我的 2", st.s(R.string.layout_im_pinyin)), ShadowToast.getTextOfLatestToast())
                 val dialog = shownDialog(st)
-                assertEquals(st.s(R.string.layout_use_now, st.s(R.string.layout_im_shuangpin)), dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+                assertEquals(st.s(R.string.layout_im_shuangpin), dialog.listView.getItemAtPosition(0).toString())
                 press(st, dialog, DialogInterface.BUTTON_NEGATIVE)
                 assertEquals(ImKeyboard.CUSTOM, keyboard.imKeyboards().pinyin)
                 assertEquals(listOf("mine"), keyboard.offeredLayouts().of(InputMethodCatalog.PINYIN))
@@ -190,8 +270,8 @@ class LayoutListFragmentTest {
             assertEquals(OfferedLayouts.NONE, keyboard.offeredLayouts())
             // asked of every input method that can type on it, none ticked
             val dialog = shownDialog(st)
-            assertEquals(4, dialog.listView.count)
-            assertTrue((0 until 4).none { dialog.listView.isItemChecked(it) })
+            assertEquals(ImKeyboards.SLOTS.size, dialog.listView.count)
+            assertTrue(ImKeyboards.SLOTS.indices.none { dialog.listView.isItemChecked(it) })
         }
     }
 

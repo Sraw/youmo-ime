@@ -5,12 +5,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::im_keyboards::{self, ImKeyboard, Layout, spells_words};
+use youmo_board::key_resolver::BesideOne;
+use youmo_board::key_slots;
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
 use youmo_board::letter_keys::semicolon_key;
+use youmo_board::scheme_page;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{NINE_DIGITS, NINE_LETTERS};
-use youmo_engine::runtime::settings::EngineSettings;
 use youmo_scene::layout::user;
 
 /// The settings' names of the keyboards (`pinyin_keyboard` and the others), as Android's `ImKeyboard`.
@@ -34,10 +36,8 @@ fn multi_tap_ms(setting: &str) -> i64 {
 }
 
 /// The engine's name of the stored `ShuangpinProfile`, empty for the default.
-pub(crate) fn scheme_name(stored: &str) -> &'static str {
-    let default = EngineSettings::default();
-    let shuangpin = if stored.is_empty() { default.shuangpin.clone() } else { stored.to_string() };
-    EngineSettings { shuangpin, ..default }.scheme_name()
+pub(crate) fn scheme_name(stored: &str) -> &str {
+    scheme_page::board_name(stored).unwrap_or("ZIRANMA")
 }
 
 pub(crate) fn layout_named(name: &str) -> Option<Layout> {
@@ -70,6 +70,8 @@ pub struct BoardNow {
     pub time: i64,
     pub composing: bool,
     pub marks: HashMap<String, String>,
+    /// [nine_one] as the scene was drawn with it.
+    pub nine_one: Vec<String>,
     pub upper: bool,
     pub spells: bool,
 }
@@ -122,11 +124,27 @@ impl LetterKeys {
 
 #[uniffi::export]
 impl LetterKeys {
+    /// The user's layout's own groups of the letters, for [Keyboard::set_own_keys]; empty where they are the app's.
+    pub fn own_groups(&self) -> Vec<String> {
+        self.calm(Vec::new(), |board| board.own().unwrap_or_default().to_vec())
+    }
+
+    /// The marks the table typed reads ([TableBoard]'s keys).
+    pub fn set_table_keys(&self, keys: String) {
+        self.calm((), |board| board.set_table_keys(&keys));
+    }
+
     /// Nil: not a key of these, the keyboard's own to act on. [x], [y]: where on the key, 0 to 1.
     pub fn press(&self, key: BoardKey, x: f64, y: f64, now: BoardNow) -> Option<BoardSent> {
         let marks: Vec<(String, String)> = now.marks.into_iter().collect();
-        let told =
-            Now { time: now.time, composing: now.composing, marks: &marks, upper: now.upper, spells: now.spells };
+        let told = Now {
+            time: now.time,
+            composing: now.composing,
+            marks: &marks,
+            nine_one: &now.nine_one,
+            upper: now.upper,
+            spells: now.spells,
+        };
         // a user's nine key may be labelled "2 ABC": its letters are what it types
         let letters = if key.letters.is_empty() { &key.label } else { &key.letters };
         let mut sent = self.calm(None, |board| {
@@ -159,12 +177,11 @@ impl LetterKeys {
         self.calm(None, |board| board.peek(&send, time))
     }
 
-    /// Each key's character for the taps between neighbours, empty for one that types no letter.
+    /// Each key's character for the taps between neighbours ([LetterBoard::typing_mark]), empty for one that types no
+    /// letter.
     pub fn typing_chars(&self, keys: Vec<BoardKey>) -> Vec<String> {
         let none = vec![String::new(); keys.len()];
-        self.calm(none, |board| {
-            keys.iter().map(|k| board.typing_char(k.face()).map(String::from).unwrap_or_default()).collect()
-        })
+        self.calm(none, |board| keys.iter().map(|k| board.typing_mark(k.face())).collect())
     }
 
     /// The next press is a key of its own: something else was written, the cursor moved.
@@ -220,6 +237,22 @@ pub fn nine_spells(english_typing: String, suggests: bool, password: bool, addre
     crate::panics::calm(|| false, || spells_words(english_typing != "MultiTap", suggests, password || address))
 }
 
+/// What the nine keys' 1 shows and types with nothing typed, the env's marks' `nineOne`, with the user's `key_lists`
+/// ([lists]) and `scroll_lists` ([scroll]); [field]: `url`, `email` or another. Empty: ，。？！.
+#[uniffi::export]
+pub fn nine_one(
+    punctuation: HashMap<String, String>,
+    lists: String,
+    scroll: String,
+    english: bool,
+    field: String,
+) -> Vec<String> {
+    crate::panics::calm(Vec::new, || {
+        let beside = BesideOne { lists: scroll.into(), english, field: Some(field) };
+        key_slots::nine_one(&lists, punctuation.into_iter().collect(), beside)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -229,7 +262,7 @@ mod tests {
     }
 
     fn now(time: i64, spells: bool) -> BoardNow {
-        BoardNow { time, composing: false, marks: HashMap::new(), upper: false, spells }
+        BoardNow { time, composing: false, marks: HashMap::new(), nine_one: Vec::new(), upper: false, spells }
     }
 
     // @Uat("T9-99")

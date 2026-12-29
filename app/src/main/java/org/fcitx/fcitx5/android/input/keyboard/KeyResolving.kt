@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.KeyOutput
 import org.fcitx.fcitx5.android.input.keys.KeyPopup
 import org.fcitx.fcitx5.android.input.keys.KeyState
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.Item
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
@@ -25,6 +26,7 @@ internal class KeyResolving(private val board: Board) {
         val layout: SceneLayout?
         val im: String
         val nineLetters: Map<Char, String>?
+        fun split(layout: SceneLayout): Boolean
         fun state(): KeyState
     }
 
@@ -41,6 +43,7 @@ internal class KeyResolving(private val board: Board) {
         val layout: SceneLayout,
         val im: String,
         val nineLetters: Map<Char, String>?,
+        val split: Boolean,
         val listsVersion: Int,
         val slots: SwipeSlots,
         val scheme: ShuangpinScheme,
@@ -52,9 +55,9 @@ internal class KeyResolving(private val board: Board) {
     /** Null before a scene's made. */
     fun resolver(layout: SceneLayout? = board.layout): RustKeyResolver? {
         layout ?: return null
-        val now = MadeOf(layout, board.im, board.nineLetters, KeyListsCache.user.versionNow, SwipeSlotsCache.current, EngineState.shuangpinScheme)
+        val now = MadeOf(layout, board.im, board.nineLetters, board.split(layout), KeyListsCache.user.versionNow, SwipeSlotsCache.current, EngineState.shuangpinScheme)
         if (now != madeOf) {
-            made = SceneBoard.resolver(layout, now.im, now.nineLetters)
+            made = SceneBoard.resolver(layout, now.im, now.nineLetters, split = now.split)
             madeOf = now
         }
         return made
@@ -71,6 +74,11 @@ internal class KeyResolving(private val board: Board) {
         placeholders.remove(ref)
         filledIn.remove(ref)
     }
+
+    fun nameOf(ref: String): String? = namesById[ref]
+
+    /** [opens], and on a list: a table's roots are none. */
+    fun lists(ref: String): Boolean = opens(ref) && resolver()?.resolve(KeyId.of(namesById.getValue(ref)), board.state())?.popup is KeyPopup.Items
 
     /** A table's roots count too. Asked as it would fire, a key's long press wired whatever its list. */
     fun opens(ref: String): Boolean {
@@ -95,9 +103,8 @@ internal class KeyResolving(private val board: Board) {
             return if (id.isFunction && !listed) null else BaseKeyboard.SwipeChoice.None
         }
         val action = KeyOutput.of(first)?.toKeyAction(placeholder) ?: return BaseKeyboard.SwipeChoice.None
-        // filled in as the swipe lifts, not as it began
-        val now = r.firstTemplate?.let { t -> { KeyAction.CommitAction(resolver.output(first, t)) } }
-        return BaseKeyboard.SwipeChoice.Output(action, r.firstShown ?: first.text, now)
+        val live = r.firstTemplate?.let { t -> LiveText(t) { resolver.output(first, t) } }
+        return BaseKeyboard.SwipeChoice.Output(action, r.firstShown ?: first.text, live)
     }
 
     /** Filled in by the item picked, never by its text (a plain 14 beside a `$day` drawn 14 before midnight types 14). */
@@ -111,14 +118,14 @@ internal class KeyResolving(private val board: Board) {
     fun popup(ref: String): Popup? {
         val name = namesById[ref] ?: return null
         val resolver = resolver() ?: return null
-        return Popup(resolved(ref, resolver.resolve(KeyId.of(name), board.state()).popup, placeholders[ref] ?: { null }))
+        return Popup(resolved(ref, resolver, resolver.resolve(KeyId.of(name), board.state()).popup, placeholders[ref] ?: { null }))
     }
 
     /** [keyboard] null where it has none (turned off, or none built in). */
     class Popup(val keyboard: KeyDef.Popup.Keyboard.Resolved?)
 
     /** Null for none (roots are a keyboard's own). */
-    private fun resolved(ref: String, popup: KeyPopup?, placeholder: (String) -> KeyAction?): KeyDef.Popup.Keyboard.Resolved? {
+    private fun resolved(ref: String, resolver: RustKeyResolver, popup: KeyPopup?, placeholder: (String) -> KeyAction?): KeyDef.Popup.Keyboard.Resolved? {
         filledIn.remove(ref)
         val items = (popup as? KeyPopup.Items) ?: return null
         val kept = items.items.indices.mapNotNull { i ->
@@ -129,7 +136,8 @@ internal class KeyResolving(private val board: Board) {
         if (templates.isNotEmpty()) filledIn[ref] = templates.toMap()
         if (kept.isEmpty()) return null
         val at = placesOf(kept.map { it.first }, items.inRow, items.focus, items.own)
-        return KeyDef.Popup.Keyboard.Resolved(kept.map { it.second }, kept.map { it.third }, at.split, at.inRow, at.focus)
+        val live = kept.map { (i, _, _) -> items.templates.getOrNull(i)?.let { t -> LiveText(t) { resolver.output(items.items[i], t) } } }
+        return KeyDef.Popup.Keyboard.Resolved(kept.map { it.second }, kept.map { it.third }, at.split, at.inRow, at.focus, live, centred = items.centred)
     }
 
     data class Places(val split: Int, val inRow: Int, val focus: Int)

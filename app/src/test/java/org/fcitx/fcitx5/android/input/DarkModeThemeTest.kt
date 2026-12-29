@@ -4,13 +4,15 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.content.res.Configuration
 import android.os.Build
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemeMonet
-import org.fcitx.fcitx5.android.scene.theme.ColorExpr
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -99,12 +101,19 @@ class DarkModeThemeTest {
             }
             assertNotEquals(0xff415f91.toInt(), light.accentKeyBackgroundColor)
             val system = ThemeMonet.systemColors(appContext)
-            assertEquals(ColorExpr.SYSTEM_NAMES, system.light.keys)
-            assertEquals(ColorExpr.SYSTEM_NAMES, system.dark.keys)
+            assertThemesNames(system)
         }
         // the text's colour at 12% (light) and 20% (dark)
         assertEquals(light.keyTextColor and 0xffffff or (0x1f shl 24), light.keyPressHighlightColor)
         assertEquals(dark.keyTextColor and 0xffffff or (0x33 shl 24), dark.keyPressHighlightColor)
+    }
+
+    // each a name a theme may write, and all of them
+    private fun assertThemesNames(system: SystemColors) {
+        val roles = Regex("\"([a-z-]+)\"").findAll(SceneConsts.source("theme/colors.rs").substringAfter("fn system_name").substringBefore("\n}")).map { it.groupValues[1] }
+        assertEquals(system.light.keys, system.dark.keys)
+        assertTrue(roles.none { it !in system.light && "$it-500" !in system.light })
+        for (name in system.light.keys) TestScenes.theme(TestScenes.themeXml(TestThemes.PixelLight.look, "t", false).replace(Regex("(<color name=\"key\" value=)\"[^\"]*\""), "$1\"system($name, #ffffff)\""))
     }
 
     // Android 12 and 13 have no roles: the palette tones ThemeMonet approximates with. Not run at 29
@@ -113,8 +122,7 @@ class DarkModeThemeTest {
     fun onAndroid13MonetIsThePalettesTonesForTheRoles() {
         fun color(id: Int) = appContext.getColor(id)
         val system = ThemeMonet.systemColors(appContext)
-        assertEquals(ColorExpr.SYSTEM_NAMES, system.light.keys)
-        assertEquals(ColorExpr.SYSTEM_NAMES, system.dark.keys)
+        assertThemesNames(system)
         fun light(role: String) = system.light.getValue(role).value
         fun dark(role: String) = system.dark.getValue(role).value
         assertEquals(color(android.R.color.system_neutral1_50), light("surface-container"))

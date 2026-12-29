@@ -4,11 +4,36 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BarText, codeStripDp, KeyboardRoom, SceneBarLook, SizeSettings, keyboardRoom } from 'libyoumo_ohos.so';
+import { BarText, codeStripDp, KeyboardRoom, SceneBarLook, SizeSettings, SystemRowLook, keyboardRoom } from 'libyoumo_ohos.so';
 import { SizeStyle, SYSTEM_ROW } from '../common/SizeStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+
+/** What the turned keyboard keeps clear of left and right, px: how far in the cutouts [rects] reach, each of the edge it is
+ *  nearest; a top corner's is the top's, a bottom one's the side's. */
+export function cutoutsBeside(rects: display.Rect[], wide: number, high: number): number[] {
+  if (wide <= high) {
+    return [0, 0];
+  }
+  let left = 0;
+  let right = 0;
+  for (const r of rects) {
+    const end = wide - r.left - r.width;
+    if (Math.min(r.left, end) < Math.min(r.top, high - r.top)) {
+      if (r.left <= end) {
+        left = Math.max(left, r.left + r.width);
+      } else {
+        right = Math.max(right, wide - r.left);
+      }
+    }
+  }
+  return [left, right];
+}
+
+function argb(color: number): string {
+  return `#${(color >>> 0).toString(16).padStart(8, '0')}`;
+}
 
 @ObservedV2
 export class PanelRoom {
@@ -17,9 +42,12 @@ export class PanelRoom {
   @Trace above: number = 0;
   // the system's row (🌐) over the panel's bottom
   @Trace below: number = 0;
-  // turned, the system's buttons stand beside the keyboard
+  // turned, the system's buttons stand beside the keyboard, or a cutout the keys keep clear of
   @Trace left: number = 0;
   @Trace right: number = 0;
+  // turned with 横屏时铺到刘海下面, how far in a cutout reaches over the keys, vp: the side area keeps clear of it
+  @Trace underLeft: number = 0;
+  @Trace underRight: number = 0;
   @Trace density: number = 1;
   // 大小与样式: each side's padding and the bottom's, px
   @Trace side: number = 0;
@@ -29,6 +57,11 @@ export class PanelRoom {
   @Trace code: number = 0;
   // 工具栏占满编码行
   @Trace toolbarFills: boolean = false;
+  // the system's row, as the theme has it (Android's NavigationBarManager)
+  @Trace row: SystemRowLook | undefined = undefined;
+  private rowDrawn: string = '';
+  // 横屏时铺到刘海下面
+  private underCutout: boolean = false;
   private codeRow: string = 'Floating';
   private letters: string = '';
   // 候选字号, 候选词注音 and 首选词加底色, which the bar reads too
@@ -80,6 +113,43 @@ export class PanelRoom {
     return { left: 0, right: 0, bottom: Math.round(SYSTEM_ROW * screen.densityPixels) };
   }
 
+  // turned, how far in the cutouts reach (KeyboardArea.cutoutsTurned)
+  private async cutouts(screen: display.Display): Promise<number[]> {
+    try {
+      const cut = await screen.getCutoutInfo();
+      return cutoutsBeside(cut.boundingRects, screen.width, screen.height);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'cutout: %{public}s', JSON.stringify(e));
+      return [0, 0];
+    }
+  }
+
+  /** The theme's look of the system's row; floating, the row is the system's over the app. */
+  rowLook(look: SystemRowLook | undefined): void {
+    // before API 22 the buttons keep the system's colours, made for a keyboard's ground, not for navbar's
+    this.row = look === undefined || deviceInfo.sdkApiVersion >= 22 ? look :
+      { ground: look.underKeys, underKeys: look.underKeys, darkButtons: look.darkButtons };
+    this.colorRow();
+  }
+
+  private async colorRow(): Promise<void> {
+    const look = this.afloat ? undefined : this.row;
+    const fill = look === undefined ? undefined : look.darkButtons ? '#ff000000' : '#ffffffff';
+    const ground = look === undefined ? undefined : argb(look.ground);
+    const drawn = `${fill} ${ground}`;
+    if (this.panel === undefined || this.held || deviceInfo.sdkApiVersion < 22 || drawn === this.rowDrawn) {
+      return;
+    }
+    this.rowDrawn = drawn;
+    try {
+      await this.panel.setSystemPanelButtonColor(fill, ground);
+      hilog.info(DOMAIN, TAG, 'system row drawn: %{public}s', drawn);
+    } catch (e) {
+      this.rowDrawn = '';
+      hilog.warn(DOMAIN, TAG, 'system row: %{public}s', JSON.stringify(e));
+    }
+  }
+
   private room(wide: number, high: number): KeyboardRoom {
     return keyboardRoom(wide, high, this.below, this.density, this.look, this.sizes, this.handle);
   }
@@ -92,14 +162,19 @@ export class PanelRoom {
     }
     const screen = display.getDefaultDisplaySync();
     const system = await this.systemRow(panel, screen);
+    const cut = await this.cutouts(screen);
+    const beside = this.underCutout ? [0, 0] : cut;
     const below = system.bottom;
     if (turn !== this.asked || this.held) {
       return;
     }
     this.density = screen.densityPixels;
     this.below = below;
-    this.left = system.left;
-    this.right = system.right;
+    this.left = Math.max(system.left, beside[0]);
+    this.right = Math.max(system.right, beside[1]);
+    this.underLeft = this.underCutout ? Math.ceil(Math.max(0, cut[0] - system.left) / this.density) : 0;
+    this.underRight = this.underCutout ? Math.ceil(Math.max(0, cut[1] - system.right) / this.density) : 0;
+    this.colorRow();
     const short = Math.min(screen.width, screen.height);
     const long = Math.max(screen.width, screen.height);
     const upright = this.room(short, long);
@@ -184,11 +259,13 @@ export class PanelRoom {
   /** The panel was sized by another (the hardware keyboard's window): the next fit sizes it again. */
   forget(): void {
     this.fitted = '';
+    this.rowDrawn = '';
   }
 
   /** Floating or docked again: the next fit sizes it anew. */
   float(on: boolean): void {
     this.afloat = on;
+    this.colorRow();
     this.shift = 0;
     this.fitted = '';
     this.told = '';
@@ -223,8 +300,9 @@ export class PanelRoom {
       bottomFollow: s.bottomFollow, bottom: s.bottom.slice(0, 2), bottomFlush: s.bottom[2] === 1, bottomOver: s.bottomOver, text: this.text,
       codeDp: this.codeDp()
     };
-    if (JSON.stringify(sizes) !== JSON.stringify(this.sizes)) {
+    if (JSON.stringify(sizes) !== JSON.stringify(this.sizes) || s.underCutout !== this.underCutout) {
       this.sizes = sizes;
+      this.underCutout = s.underCutout;
       this.refit();
     }
   }

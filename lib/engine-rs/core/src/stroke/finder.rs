@@ -3,11 +3,13 @@
 
 use super::sentence::{CharSet, Spans};
 use super::words::{BUCKETED, MAX_LOOKED as MAX_LOOKED_WORDS, MIN_LENGTH};
-use super::{StrokeIndex, StrokeKeys, StrokeWords, java_compare};
+use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes};
 use crate::data::NO_WORD;
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
 use crate::learn::habit_ranker::IMPORTS_AFTER;
+use crate::session::pinyin_session::recent_tail;
 use crate::text::code_point_count;
+use crate::util::java_compare;
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -42,13 +44,20 @@ pub trait StrokeUser {
         Vec::new()
     }
 
-    /// `Habits.typedWhole`: the texts of [n] characters put in whole with no reading lately, most used first.
-    fn typed_whole(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
-        Arc::default()
+    /// The words of the dictionaries merged into the base whose characters start with [parts], [sets] theirs, likeliest
+    /// first.
+    fn merged(
+        &self,
+        _strokes: &Strokes,
+        _parts: &[Vec<u16>],
+        _sets: &[Rc<CharSet>],
+        _fits: &mut dyn FnMut(&[u16]) -> bool,
+    ) -> Vec<Vec<u16>> {
+        Vec::new()
     }
 
-    /// `Habits.typedApart`: those only typed a character at a time, never picked.
-    fn typed_apart(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
+    /// `Habits.typedWhole`: the texts of [n] characters put in whole with no reading lately, most used first.
+    fn typed_whole(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
         Arc::default()
     }
 
@@ -125,9 +134,6 @@ const MAX_LOOKED: usize = 3000;
 const OWN_FIRST: usize = 2;
 // a pattern of a stroke a character matches many: the most used lead, the rest wait for the dictionary's best
 const TYPED_FIRST: usize = 4;
-// one only recalled from characters typed apart, never picked, may be any two neighbours (才烧): so many of the
-// dictionary's, then so many of these, so that the dictionary's first five stay and one is on the first page of ten
-const APART_AMONG: [(usize, usize); 2] = [(5, 1), (4, 3)];
 // how many sentences are listed
 const SENTENCES: usize = 10;
 // sentences, first parts' words and first characters before the rest of each: some of all on a page of seven, and a
@@ -150,8 +156,6 @@ const WHOLE_PLACES: [usize; 2] = [1, 2];
 const WHOLE_WORD_STROKES: usize = 3;
 // the characters of just a part's strokes looked through for one neither held nor blocked
 const WHOLE_LOOKED: usize = 8;
-// PinyinSession's RECENT: the text before a session keeps
-const RECENT: usize = 128;
 
 /// What the 笔画 session ([`StrokeSession`](super::StrokeSession)) lists for a pattern after the text before: one
 /// character's strokes or a 分词 pattern, the user's part through [`StrokeUser`].
@@ -286,10 +290,7 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             // each first character looked up once: the user's may be tens of thousands
             let mut firsts = FirstMatches::new(self.words, &parts);
             let mut fits = |t: &[u16]| firsts.matches(t) && ok(t);
-            let mut matching =
-                |texts: Arc<Vec<Vec<u16>>>| -> Vec<Vec<u16>> { texts.iter().filter(|t| fits(t)).cloned().collect() };
-            let typed = matching(self.user.typed_whole(parts.len()));
-            let apart = matching(self.user.typed_apart(parts.len()));
+            let typed: Vec<Vec<u16>> = self.user.typed_whole(parts.len()).iter().filter(|t| fits(t)).cloned().collect();
             // the user's typed most first, a few ahead of the dictionary's
             let mine = self.user.own_words(parts.len(), &mut fits);
             let imported = self.user.imported(parts.len(), &mut fits);
@@ -313,16 +314,13 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let mut texts = Listed::default();
             typed.iter().take(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
-            let (mut top, mut apart) = (ahead.iter(), apart.iter());
-            for (dictionary, recalled) in APART_AMONG {
-                top.by_ref().take(dictionary).for_each(|t| texts.add(t));
-                apart.by_ref().take(recalled).for_each(|t| texts.add(t));
-            }
-            top.for_each(|t| texts.add(t));
+            ahead.iter().for_each(|t| texts.add(t));
             typed.iter().skip(TYPED_FIRST).for_each(|t| texts.add(t));
-            apart.for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
+            // after all the dictionary's, as a table has them
+            let merged = self.user.merged(self.words.strokes(), &parts, &sets, &mut |t| ok(t));
+            merged.iter().for_each(|t| texts.add(t));
             let of_part = |p: &Vec<u16>| self.index.whole(p, usize::MAX);
             let wholes: Vec<_> = if imported.is_empty() { Vec::new() } else { parts.iter().map(of_part).collect() };
             let written_out = |t: &[u16]| {
@@ -473,13 +471,4 @@ fn with_whole(texts: &[Vec<u16>], whole: &[Vec<u16>]) -> Vec<Vec<u16>> {
         }
     }
     head.into_iter().flatten().chain(rest).collect()
-}
-
-// `recentTail`: the last RECENT units of [text], not starting inside a pair
-fn recent_tail(text: &[u16]) -> &[u16] {
-    if text.len() <= RECENT {
-        return text;
-    }
-    let from = text.len() - RECENT;
-    &text[if (0xDC00..0xE000).contains(&text[from]) { from + 1 } else { from }..]
 }

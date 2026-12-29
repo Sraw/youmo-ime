@@ -73,6 +73,11 @@ pub fn offset_back_by_code_points(s: &[u16], index: usize, n: usize) -> usize {
     i
 }
 
+/// `withoutLast`: [text] without its last code point.
+pub fn without_last(text: &[u16]) -> Text {
+    text[..offset_back_by_code_points(text, text.len(), usize::from(!text.is_empty()))].to_vec()
+}
+
 /// `takeLast(n)`: the last [n] units.
 pub fn take_last(s: &[u16], n: usize) -> Text {
     s[s.len().saturating_sub(n)..].to_vec()
@@ -168,6 +173,8 @@ mod tests {
         assert!(!is_letter('1' as u32) && !is_letter(' ' as u32) && !is_letter('😀' as u32));
         let s: Text = u16s("a😀").into_iter().chain([0xDC00]).collect();
         assert_eq!(code_points(&s).collect::<Vec<_>>(), [0x61, 0x1F600, 0xDC00]);
+        let less = |n| s[..n].to_vec();
+        assert_eq!((without_last(&s), without_last(&less(3)), without_last(&[])), (less(3), less(1), vec![]));
         assert!(all_han(&u16s("你好")) && !all_han(&u16s("你a")) && !all_han(&[]));
     }
 }

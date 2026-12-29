@@ -1,4 +1,4 @@
-//! Kotlin GeometryGuardsTest: the engine's guards at the edges of its geometry and paint (no stop drawn, corners
+//! The engine's guards at the edges of its geometry and paint (no stop drawn, corners
 //! unequal, a squeeze on a squeeze, nothing spaced), each a case only its guard gets right.
 use std::rc::Rc;
 use youmo_scene::engine::content;
@@ -34,7 +34,7 @@ fn square() -> Shape {
 #[test]
 fn a_gradient_of_nothing_but_transparent_is_not_drawn() {
     let t = theme(&source());
-    let paint = Paint { theme: &t, density: 1.0 };
+    let paint = Paint { theme: &t, density: 1.0, bare: None };
     let clear = ColorExpr::Literal(Argb::TRANSPARENT);
     let none = Fill::Linear { angle: 90.0, stops: vec![(clear.clone(), 0.0), (clear.clone(), 100.0)] };
     assert!(paint.fill(&square(), Some(&none)).is_none());
@@ -46,10 +46,11 @@ fn a_gradient_of_nothing_but_transparent_is_not_drawn() {
 }
 
 // a theme writes a stop's place in percent, the painters take 0..1; one written before the stop ahead of it is moved up to it (CSS)
+// @Uat("ST-266")
 #[test]
 fn a_gradients_stops_are_placed_as_the_theme_writes_them() {
     let t = theme(&source());
-    let paint = Paint { theme: &t, density: 1.0 };
+    let paint = Paint { theme: &t, density: 1.0, bare: None };
     let at = |fill: &str| match paint.fill(&square(), values::fill(fill).as_ref()) {
         Some(Op::Gradient { stops, .. }) => stops.iter().map(|s| s.1).collect::<Vec<_>>(),
         o => panic!("{o:?}"),

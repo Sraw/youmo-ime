@@ -6,7 +6,7 @@
 use std::io::{self, Write};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
-use youmo_engine::platform::{Listing, LogFile, LogOutput, UserFiles};
+use youmo_engine::platform::{LogFile, LogOutput, UserFiles};
 
 /// What the disk refuses now.
 #[derive(Default)]
@@ -75,9 +75,6 @@ impl UserFiles for OnDisk<dyn UserFiles> {
     fn dirs(&self) -> Vec<String> {
         self.real.dirs()
     }
-    fn listing(&self) -> Option<Listing> {
-        self.real.listing()
-    }
     fn size(&self) -> u64 {
         self.real.size()
     }
@@ -117,9 +114,6 @@ impl LogFile for OnDisk<dyn LogFile> {
     fn last_modified(&self) -> i64 {
         self.real.last_modified()
     }
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.real.set_last_modified(time)
-    }
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {
         self.refusing.changes();
         if on(&self.refusing.full) || on(&self.refusing.creates) { refused() } else { self.real.create() }
@@ -150,6 +144,9 @@ impl LogFile for OnDisk<dyn LogFile> {
     }
     fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
         Arc::new(OnDisk { real: self.real.beside(suffix), refusing: self.refusing.clone() })
+    }
+    fn delete_beside(&self, ending: &str) {
+        self.real.delete_beside(ending);
     }
     fn path(&self) -> String {
         self.real.path()

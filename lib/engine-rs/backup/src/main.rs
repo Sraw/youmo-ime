@@ -75,7 +75,6 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             LearnRecord::WordUseRow { text: t, reading, uses: u, .. } => {
                 row("word", text(&t), text(&reading), u.sum_from(i32::MIN))
             }
-            LearnRecord::RunRow { text: t, uses: u, .. } => row("run", text(&t), String::new(), u.sum_from(i32::MIN)),
             LearnRecord::PairRow { prev, next, next_reading, count, .. } => {
                 row("pair", format!("{} {}", text(&prev), text(&next)), text(&next_reading), count)
             }
@@ -135,8 +134,7 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::Imported { .. }
             | LearnRecord::ImportUndo { .. }
             | LearnRecord::Absorbed { .. }
-            | LearnRecord::FirstsMoved { .. }
-            | LearnRecord::RunTyped { .. } => {}
+            | LearnRecord::FirstsMoved { .. } => {}
         }
     }
     for w in &b.added {
@@ -214,12 +212,14 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
     if platform == Platform::Android {
         themes.push(built_in("monet", true));
     }
-    let android = platform == Platform::Android;
+    // as each app's own says; the iPhone only carries 语音写法
+    let mut owns: Vec<ItemKind> = replaced().into_iter().map(|(k, _)| k).collect();
+    owns.retain(|k| platform != Platform::Ios || *k != ItemKind::VoiceWriting);
     let caps = Caps {
         platform,
         app_version: m.app.version.clone(),
         restores,
-        owns: if android { replaced().into_iter().map(|(k, _)| k).collect() } else { vec![] },
+        owns,
         themes,
         input_methods: here.clone(),
         free: vec![Room { volume: dir.to_path_buf(), free: u64::MAX / 2, disk: 0 }],
@@ -264,8 +264,11 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
     }
     for f in favorites["items"].as_array().into_iter().flatten() {
         let text = f["text"].as_str().unwrap_or_default().to_owned();
-        own.favorites.push(Favorite { text, time: f["time"].as_i64().unwrap_or(0), sensitive: false });
+        let folder = f["folder"].as_str().unwrap_or_default().to_owned();
+        own.favorites.push(Favorite { text, time: f["time"].as_i64().unwrap_or(0), sensitive: false, folder });
     }
+    let folders = favorites["folders"].as_array().into_iter().flatten();
+    own.clip_folders = folders.filter_map(|f| f.as_str()).map(Into::into).collect();
     // what the engine would merge into none of its own
     let engine = &roots.root(RootId::Engine).path;
     let stashes = engine.join(restore_stash::DIR);

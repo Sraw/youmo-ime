@@ -11,7 +11,7 @@ pub fn typed(text: &[u16], same_field: bool, password_field: bool) -> Option<Tex
     (!text.is_empty() && same_field && !password_field).then(|| text.to_vec())
 }
 
-/// As ContextMemory.field names it, so the inputs one view holds (a WebView's) are told apart.
+/// As FieldWritten.field names it, so the inputs one view holds (a WebView's) are told apart.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Field {
     pub package_name: Option<String>,
@@ -99,12 +99,8 @@ pub fn talk_line_base(kept: i32, dropped: i32) -> String {
     format!("base kept={kept} dropped={dropped}")
 }
 
-/// [cpu]: the Fun runtime's cpu info, none before the model opens.
-pub fn talk_line_enhanced(odds_speech: i32, blocks: i32, wholes: i32, part_ends: i32, cpu: Option<&str>) -> String {
-    format!(
-        "fun oddsSpeech={odds_speech} blocks={blocks} wholes={wholes} partEnds={part_ends} cpu=[{}]",
-        cpu.unwrap_or("null")
-    )
+pub fn talk_line_enhanced(odds_speech: i32, blocks: i32, wholes: i32, part_ends: i32) -> String {
+    format!("fun oddsSpeech={odds_speech} blocks={blocks} wholes={wholes} partEnds={part_ends}")
 }
 
 pub fn talk_line_capture(env_peak: Option<f64>, peak_gain_db: f64, vad_windows: i32) -> String {

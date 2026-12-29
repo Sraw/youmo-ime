@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use youmo_host::module_configs::{CHTTRANS, PUNCTUATION, punctuation_over};
+use youmo_typist::host::punctuation_marks;
 
 const NAMES: [&str; 2] = [CHTTRANS, PUNCTUATION];
 
@@ -80,6 +81,12 @@ impl Confs {
     }
 }
 
+/// `punctuation_marks` with the marks' file under [dir] as it is now; one that does not read is as none kept.
+pub fn marks_in(dir: &str) -> Vec<(String, String)> {
+    let text = Kept::new(PathBuf::from(dir)).read(PUNCTUATION).ok().flatten().map(|b| text_of(&b));
+    punctuation_marks(text.as_deref())
+}
+
 fn text_of(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
@@ -107,6 +114,19 @@ mod tests {
         let read = [changed[0].clone(), changed[2].clone()];
         assert_eq!(text(&c), read);
         assert!(!dir.path().join("data").exists());
+    }
+
+    // @Uat("TBL-69")
+    #[test]
+    fn the_settings_marks_are_the_keyboards_as_the_toggle_was_left() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let at = dir.path().to_str().unwrap();
+        let mark = |k: &str| marks_in(at).into_iter().find(|m| m.0 == k).map(|m| m.1);
+        assert_eq!((mark(","), mark(".")), (Some("，".into()), Some("。".into())));
+        let c = Confs::new(at);
+        c.files();
+        c.keep(&[(PUNCTUATION.into(), "Enabled=False\n".into())]).unwrap();
+        assert_eq!(marks_in(at), []);
     }
 
     // @Uat("TM-05")

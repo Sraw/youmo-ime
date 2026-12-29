@@ -5,15 +5,19 @@ use crate::typist::{CONTEXT, Level, PackListener, Reply, WordPage};
 use std::collections::HashMap;
 use std::io::ErrorKind;
 use std::sync::Arc;
+use youmo_engine::text::lossy;
 use youmo_engine_ffi::{
     EngineError, RsCandidateEntry, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsLayoutHint,
     RsModuleData, RsModuleFiles, RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed,
     RustEngine, RustHost, Time, Utf16, open_host,
 };
+use youmo_host::formatted_text::TextFormatFlag;
 use youmo_host::host_core::HostSetup;
 use youmo_host::key::KeySyms;
 use youmo_host::module_configs::{self, CHTTRANS, PUNCTUATION};
+use youmo_host::punctuation::{Punctuation, PunctuationProfile};
 use youmo_host::quickphrase_book::{DIR, MINE, QuickPhraseEntry, USED, files};
+use youmo_host::status_area::StatusArea;
 use youmo_pack::source::read_exact_at;
 
 /// 繁體's OpenCC data and Unicode input's names, by their names in the data: none, no such conversion or input.
@@ -41,10 +45,10 @@ pub(crate) fn strings() -> RsHostStrings {
         half: "（半角）".into(),
         offers: of(&[
             "忘记词汇",
-            "以自定义词组的方式置顶",
-            "从自定义词组中删除",
+            "以自定义短语的方式置顶",
+            "从自定义短语中删除",
             "不再显示这个词",
-            "从自定义词组中删除",
+            "从自定义短语中删除",
             "从常用词中删除",
             "往后排",
             "取消往后排",
@@ -59,7 +63,7 @@ pub(crate) fn strings() -> RsHostStrings {
         quick_phrase_add: "＋添加".into(),
         quick_phrase_hint: "打关键词，或点＋添加自己的".into(),
         unicode_aux: "Unicode：".into(),
-        unicode_hint: "(输入编码或者描述来搜索 Unicode 字符)".into(),
+        unicode_hint: "打英文名（arrow）或编码（2192）找字符".into(),
         char_names: of(&[
             "中日韩统一表意文字-%X",
             "韩文音节 %s",
@@ -165,6 +169,14 @@ impl UserFiles {
     }
 }
 
+/// The host's `start_punctuation_keys` without one, for the settings to draw a key as the keyboard does: what each
+/// punctuation key types under a Chinese input method, [conf] the text of `conf/punctuation.conf` (none where not kept).
+pub fn punctuation_marks(conf: Option<&str>) -> Vec<(String, String)> {
+    let (profile, config) = (PunctuationProfile::parse(PUNCTUATION_TABLE), module_configs::punctuation(conf));
+    let marks = Punctuation::<i32>::new(profile, config, &mut StatusArea::new()).keys_with(true);
+    marks.into_iter().map(|(k, v)| (lossy(&k), lossy(&v))).collect()
+}
+
 /// The host made over [engine] with every input method in its group, pinyin the first, its context not yet focused.
 pub(crate) fn open(
     engine: &Arc<RustEngine>,
@@ -207,6 +219,19 @@ fn text(t: &RsFormattedText) -> String {
     t.strings.iter().map(Utf16::lossy).collect()
 }
 
+fn corrected(t: &RsFormattedText) -> Vec<i32> {
+    let mut at = 0;
+    let mut out = Vec::new();
+    for (s, flags) in t.strings.iter().zip(&t.flags) {
+        let end = at + s.lossy().encode_utf16().count() as i32;
+        if flags & TextFormatFlag::CORRECTED != 0 && end > at {
+            out.extend([at, end - 1]);
+        }
+        at = end;
+    }
+    out
+}
+
 impl Reply {
     /// What an entry of the host's told, [self] what was shown until then and what went into the field so far.
     pub(crate) fn told(&mut self, out: RsHostOut, host: &RustHost, files: &mut UserFiles) -> Result<(), EngineError> {
@@ -242,16 +267,17 @@ impl Reply {
                 RsHostEvent::InputPanel { preedit, aux_up, quick_phrase, code_syllables, syllable_listed, .. } => {
                     self.code_syllables = code_syllables.iter().flat_map(|r| [r.first, r.last]).collect();
                     self.syllable_listed = syllable_listed;
+                    self.corrected = corrected(&preedit);
                     self.preedit = text(&preedit);
                     self.preedit_cursor = preedit.cursor;
                     self.aux = text(&aux_up);
                     self.quick_phrase = quick_phrase;
                 }
-                RsHostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint } => {
+                RsHostEvent::Paged { candidates, cursor_index, lead_in, has_prev, has_next, layout_hint } => {
                     self.list(&candidates);
                     self.has_previous_page = has_prev;
                     self.has_next_page = has_next;
-                    (self.total, self.lead, self.lead_in) = (0, 0, 0);
+                    (self.total, self.lead, self.lead_in) = (0, cursor_index, lead_in);
                     self.page_cursor = cursor_index;
                     self.vertical = layout_hint == RsLayoutHint::Vertical;
                 }
@@ -283,6 +309,7 @@ impl Reply {
     fn list(&mut self, candidates: &[RsCandidateEntry]) {
         let page = WordPage::of(candidates);
         (self.hints, self.readings, self.candidates) = (page.hints, page.readings, page.words);
+        self.live = page.live;
     }
 
     /// What stays shown for the next entry: all but what went into the field and was said once.
@@ -296,5 +323,24 @@ impl Reply {
             add_phrase: false,
             ..self.clone()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use youmo_engine_ffi::Utf16;
+
+    // @Uat("PY-183")
+    #[test]
+    fn the_places_corrected_are_first_and_last_in_utf_16() {
+        let c = TextFormatFlag::CORRECTED;
+        let piece = |s: &str| Utf16(s.encode_utf16().collect());
+        let t = RsFormattedText {
+            strings: ["𠮷 ", "hoa", "", " ", "x"].map(piece).to_vec(),
+            flags: vec![0, c, c, 0, c],
+            cursor: -1,
+        };
+        assert_eq!(corrected(&t), [3, 5, 7, 7]);
     }
 }

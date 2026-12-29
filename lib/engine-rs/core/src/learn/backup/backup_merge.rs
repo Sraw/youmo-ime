@@ -243,7 +243,6 @@ fn imports(r: &LearnRecord) -> bool {
 enum Key {
     Stat(Code, Text, Text),
     Use(Text, Text),
-    Run(Text),
     First(Code, Text),
     Pending(Text),
     Mine(Text),
@@ -263,7 +262,6 @@ fn key(r: &LearnRecord) -> Option<Key> {
     Some(match r {
         StatRow { code, words, .. } => Key::Stat(code.clone(), words.text.clone(), words.reading.clone()),
         WordUseRow { text, reading, .. } => Key::Use(text.clone(), reading.clone()),
-        RunRow { text, .. } => Key::Run(text.clone()),
         FirstRow { code, prev, .. } => Key::First(code.clone(), prev.clone()),
         PendingRow { text, .. } => Key::Pending(text.clone()),
         MineRow { text, .. } => Key::Mine(text.clone()),
@@ -307,7 +305,6 @@ fn key(r: &LearnRecord) -> Option<Key> {
         | Imported { .. }
         | ImportUndo { .. }
         | FirstsMoved { .. }
-        | RunTyped { .. }
         | Absorbed { .. } => return None,
     })
 }
@@ -329,7 +326,6 @@ fn both(ours: LearnRecord, theirs: LearnRecord) -> LearnRecord {
         (WordUseRow { text, reading, uses, last }, WordUseRow { uses: u, .. }) => {
             WordUseRow { text, reading, uses: max(&uses, &u), last }
         }
-        (RunRow { text, uses, last }, RunRow { uses: u, .. }) => RunRow { text, uses: max(&uses, &u), last },
         (MineRow { text, value: o }, MineRow { value: t, .. }) => {
             // another reading is another word: the phone's
             if t.reading != o.reading {
@@ -408,7 +404,6 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
             first_seq,
         },
         WordUseRow { text, reading, uses, last } => WordUseRow { text, reading, uses: shifted_counts(&uses, by), last },
-        RunRow { text, uses, last } => RunRow { text, uses: shifted_counts(&uses, by), last },
         FirstRow { code, prev, mut value } => {
             value.last_day = value.last_day.wrapping_add(by);
             FirstRow { code, prev, value }
@@ -465,7 +460,6 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         | Imported { .. }
         | ImportUndo { .. }
         | FirstsMoved { .. }
-        | RunTyped { .. }
         | Absorbed { .. }) => r,
     }
 }

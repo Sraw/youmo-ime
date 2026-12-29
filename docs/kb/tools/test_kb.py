@@ -48,7 +48,8 @@ class KnowledgeBundle(unittest.TestCase):
         self.assertEqual([], [k for k in kb.SCHEMA_KEYS.values() if k not in schema])
         own = [r[1][5:].split("@") for r in kb.tsv("settings.tsv") if r[1].startswith("pref:") and "@engine-" in r[1]]
         self.assertTrue(own)
-        self.assertEqual([], [f"{key}@{im}" for key, im in own if not kb.schema_row(schema, key, im)])
+        # 我的双拼方案 opens a list, and keeps no setting
+        self.assertEqual(["shuangpin_schemes@engine-shuangpin"], [f"{key}@{im}" for key, im in own if not kb.schema_row(schema, key, im)])
 
     def test_defaults_are_in_the_users_words(self):
         # a raw schema value (Off, Default, pixel#light) or the test machine's reading means nothing to a user
@@ -80,7 +81,7 @@ class KnowledgeBundle(unittest.TestCase):
         self.assertTrue(all(c.startswith("有") for c in row("笔画")[1:]), row("笔画"))
         self.assertEqual("没有", row("手写")[3])
         self.assertTrue(row("手写")[1].startswith("有"))
-        self.assertIn("回车键直接发送（通用输入 › 所有输入法）｜有｜没有｜没有", table)
+        self.assertIn("回车键直接发送（通用输入 › 所有输入法）｜有｜有｜没有", table)
         self.assertIn("安卓有；鸿蒙有；iPhone有", self.entities["page:InputMethodConfig/engine-stroke"]["summary"])
         self.assertIn("iPhone没有", self.entities["toolbar:handwriting"]["summary"])
 
@@ -113,6 +114,11 @@ class Checks(unittest.TestCase):
         files = {"a.md": "# A\n[x](b.md#没有)\n[y](#a)\n[z](nope.md)\n[w](https://x.org/a.md)\n"}
         errors = kb.broken_links({**files, "b.md": "# B\n"}, {"a.md#a", "b.md#b"})
         self.assertEqual(2, len(errors), errors)
+
+    def test_a_link_is_read_from_the_docs_directory(self):
+        said = lambda target: bool(kb.broken_links({"faq.md": f"[x]({target})\n"}, set()))
+        self.assertEqual([], [t for t in ("../PRIVACY.md", "./faq.md", "kb/README.md", "images/" + os.listdir(os.path.join(kb.DOCS, "images"))[0]) if said(t)])
+        self.assertEqual([], [t for t in ("guide/faq.md", "PRIVACY.md", "../faq.md", "images/none.png") if not said(t)])
 
     def test_over_the_cap_fails_the_build(self):
         cap = kb.MAX_RESIDENT

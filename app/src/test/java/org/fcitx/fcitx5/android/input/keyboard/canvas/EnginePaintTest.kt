@@ -4,6 +4,14 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.scene.engine.MarkContent
+import org.fcitx.fcitx5.android.scene.engine.MarkSettings
+import org.fcitx.fcitx5.android.scene.engine.Texts
+import org.fcitx.fcitx5.android.scene.engine.Input
+import org.fcitx.fcitx5.android.scene.engine.Env
+import org.fcitx.fcitx5.android.engine.rs.RustScenes
+import org.fcitx.fcitx5.android.scene.SceneIconNames
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
@@ -13,12 +21,15 @@ import android.graphics.RectF
 import android.view.View
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.double
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.SCREENSHOT_SDK
 import org.fcitx.fcitx5.android.Uat
@@ -28,15 +39,10 @@ import org.fcitx.fcitx5.android.data.theme.ThemeMakerTestdata
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.scene.Box
-import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.MenuCell
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
-import org.fcitx.fcitx5.android.scene.getOr
-import org.fcitx.fcitx5.android.scene.json.EnvJson
-import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.ui.main.settings.theme.VectorIconJson
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -102,10 +108,10 @@ class EnginePaintTest {
     fun theBarsIconsAreThePages() {
         fun list(names: List<String>) = names.distinct().joinToString(",", "[", "]") { "\"$it\"" }
         val groups = linkedMapOf(
-            "return" to Icons.RETURN, "keys" to Icons.KEYS + Icons.SHORT_TEXT, "commands" to Icons.COMMANDS,
+            "return" to SceneIconNames.RETURN, "keys" to SceneIconNames.KEYS + SceneIconNames.SHORT_TEXT, "commands" to SceneIconNames.COMMANDS,
             "bar" to BarIcons.BAR.map { it.name }, "panel" to BarIcons.PANELS.map { it.name },
         )
-        assertEquals(Icons.ALL, groups.values.flatten().toSet())
+        assertEquals(SceneIconNames.ALL, groups.values.flatten().toSet())
         val own = (BarIcons.BAR + BarIcons.PANELS).distinct().filter { ToolbarButtonLooks.drawable(it.fallback) != SceneIcons.of(it.name) }
         assertEquals(setOf("hide-keyboard", "choose-keyboard"), own.map { it.name }.toSet())
         val fallback = own.sortedBy { it.name }.joinToString(",\n", "{\n", "\n}") { i ->
@@ -117,7 +123,7 @@ class EnginePaintTest {
         ThemeMakerTestdata.block("youmo-bar-icons", json)
     }
 
-    private class Shot(val name: String, val board: String?, val theme: JsonObject, val env: String, val request: JsonObject?)
+    private class Shot(val name: String, val board: String?, val theme: JsonObject, val env: JsonObject, val request: JsonObject?)
 
     private fun readShots(): Map<String, Shot> {
         val file = listOf("../lib/keyboard-scene", "lib/keyboard-scene").map { File(it, "src/commonTest/data/facade/shots.json") }.first { it.exists() }
@@ -126,14 +132,14 @@ class EnginePaintTest {
             o.getValue("name").jsonPrimitive.content,
             if (popup) null else o.getValue("board").jsonPrimitive.content,
             o.getValue("theme").jsonObject,
-            o.getValue("env").toString(),
+            o.getValue("env").jsonObject,
             if (popup) o.getValue("request").jsonObject else null,
         )
         return (root.getValue("shots").jsonArray.map { shot(it.jsonObject, false) } + root.getValue("popups").jsonArray.map { shot(it.jsonObject, true) })
             .associateBy { it.name }
     }
 
-    // as SnapshotTest's ThemeSource: the file, its fonts after its colours, its styles at its end
+    // as Rust's tests/common/shots.rs: the file, its fonts after its colours, its styles at its end
     private fun theme(t: JsonObject): org.fcitx.fcitx5.android.scene.theme.Theme {
         val dir = listOf("../lib/keyboard-scene", "lib/keyboard-scene").map { File(it, "src/commonTest/data") }.first { it.exists() }
         val text = File(dir, t.getValue("file").jsonPrimitive.content).readText()
@@ -144,26 +150,26 @@ class EnginePaintTest {
         } else {
             text.replace("</colors>", "</colors>$fonts").replace("</theme>", styles.joinToString("\n", postfix = "\n</theme>"))
         }
-        return ThemeReader.theme(made).getOr { error("$it") }
+        return TestScenes.theme(made)
     }
 
     private fun scene(shot: Shot): Scene {
-        val env = EnvJson.read(shot.env).getOr { error("$it") }
-        val b = SceneBuilder(theme(shot.theme).variant(env.dark), env, FixedMeasurer)
+        val env = env(shot.env)
+        val theme = theme(shot.theme).variant(env.dark)
+        val b = RustScenes.popups(theme, env, FixedMeasurer)
         val r = shot.request ?: return requireNotNull(SceneLayouts.of(context, shot.board!!)).let { layout ->
-            b.build(layout.layout, layout.fragments).getOr { error("$it") }
+            TestScenes.scene(theme, layout.texts, env)
         }
         fun ints(name: String) = r.getValue(name).jsonArray.map { it.jsonPrimitive.int }
         fun strings(name: String) = r.getValue(name).jsonArray.map { it.jsonPrimitive.content }
-        return when (r.getValue("kind").jsonPrimitive.content) {
+        return TestScenes.ok(when (r.getValue("kind").jsonPrimitive.content) {
             "preview" -> {
-                val size = if (r["size"]?.jsonPrimitive?.content == "words") b.previewWordsSize().getOr { error("$it") }.first else null
+                val size = if (r["size"]?.jsonPrimitive?.content == "words") TestScenes.ok(b.previewWordsSize()).first else null
                 b.preview(r.getValue("text").jsonPrimitive.content, r.getValue("keyWidth").jsonPrimitive.content.toDouble(), size)
             }
             "keys" -> {
                 val labels = strings("labels")
-                val keys = b.popupKeys(labels, r.getValue("columns").jsonPrimitive.int, r.getValue("room").jsonPrimitive.content.toDouble())
-                    .getOr { error("$it") }
+                val keys = TestScenes.ok(b.popupKeys(labels, r.getValue("columns").jsonPrimitive.int, r.getValue("room").jsonPrimitive.content.toDouble()))
                 b.popup(labels, r.getValue("rows").jsonArray.map { row -> row.jsonArray.map { it.jsonPrimitive.int } }, keys, r.getValue("selected").jsonPrimitive.int)
             }
             else -> {
@@ -173,7 +179,46 @@ class EnginePaintTest {
                 }
                 b.menu(cells, ints("order"), r.getValue("selected").jsonPrimitive.int, ints("disabled").toSet())
             }
-        }.getOr { error("$it") }
+        })
+    }
+
+    private fun words(of: JsonElement) = of.jsonObject.mapValues { it.value.jsonPrimitive.content }
+
+    private fun texts(of: JsonObject) = of.entries.fold(Texts()) { t, (k, x) ->
+        when (k) {
+            "imeName" -> t.copy(imeName = x.jsonPrimitive.content)
+            "comma" -> t.copy(comma = x.jsonPrimitive.content)
+            "period" -> t.copy(period = x.jsonPrimitive.content)
+            "returnLabel" -> t.copy(returnLabel = x.jsonPrimitive.content)
+            "alts" -> t.copy(alts = words(x))
+            "punctuation" -> t.copy(punctuation = words(x))
+            "a11yGrouped" -> t.copy(a11yGrouped = x.jsonPrimitive.content)
+            "a11ySpace" -> t.copy(a11ySpace = x.jsonPrimitive.content)
+            else -> error("texts $k")
+        }
+    }
+
+    // what the painted shots' environments say; more is an error, not drawn otherwise
+    private fun env(of: JsonObject): Env {
+        var env = Env(0.0, 0.0, 0.0)
+        for ((name, v) in of) env = when (name) {
+            "width" -> env.copy(width = v.jsonPrimitive.double)
+            "height" -> env.copy(height = v.jsonPrimitive.double)
+            "density" -> env.copy(density = v.jsonPrimitive.double)
+            "floating" -> env.copy(floating = v.jsonPrimitive.double)
+            "flat" -> env.copy(flat = v.jsonPrimitive.boolean)
+            "dark" -> env.copy(dark = v.jsonPrimitive.boolean)
+            "landscape" -> env.copy(landscape = v.jsonPrimitive.boolean)
+            "compact" -> env.copy(compact = v.jsonPrimitive.boolean)
+            "input" -> env.copy(input = v.jsonObject.entries.fold(Input()) { i, (k, x) -> when (k) { "ime" -> i.copy(ime = x.jsonPrimitive.content); "pad" -> i.copy(pad = x.jsonPrimitive.content); else -> error("input $k") } })
+            "texts" -> env.copy(texts = texts(v.jsonObject))
+            "marks" -> env.copy(marks = MarkSettings(shortcuts = v.jsonObject.also { check(it.keys == setOf("shortcuts")) }.getValue("shortcuts").jsonObject.mapValues { (_, m) ->
+                val (kind, text) = words(m).entries.singleOrNull() ?: return@mapValues MarkContent.Empty
+                if (kind == "icon") MarkContent.Icon(text) else MarkContent.Symbol(text)
+            }))
+            else -> error("env $name")
+        }
+        return env
     }
 
     /** A line per thing drawn, device pixels to one decimal, colours `#aarrggbb`; what a canvas cannot tell is taken from [op]. */

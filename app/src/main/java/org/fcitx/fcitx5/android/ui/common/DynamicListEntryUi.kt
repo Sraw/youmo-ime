@@ -42,6 +42,7 @@ class DynamicListEntryUi(override val ctx: Context) : Ui {
             setTint(styledColor(android.R.attr.colorControlNormal))
         }
         setPaddingDp(3, 0, 3, 0)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     val multiselectCheckBox = checkBox()

@@ -107,13 +107,16 @@ abstract class HostPreferenceFragment : PaddingPreferenceFragment(), ReadyLater 
     /** Options another page may change while this one waits behind it: read again on coming back, the screen made anew if one changed. */
     protected open val readAgain: Set<String> get() = emptySet()
 
+    /** Whether the screen shows what another page changes beyond its options (双拼's schemes' names): made anew on coming back. */
+    protected open val showsMore: Boolean get() = false
+
     override fun onStart() {
         super.onStart()
         viewModel.setToolbarTitle(getPageTitle())
         if (configLoaded && readAgain.isNotEmpty()) lifecycleScope.launch {
             val read = fcitx.runOnReady { obtainConfig(this) } ?: return@launch
             val changed = readAgain.filter { key -> read[key] != null && read[key] != options[key] }
-            if (changed.isEmpty() || !configLoaded) return@launch
+            if (changed.isEmpty() && !showsMore || !configLoaded) return@launch
             changed.forEach { key -> options[key] = read.getValue(key) }
             preferenceScreen = createScreen(options)
         }

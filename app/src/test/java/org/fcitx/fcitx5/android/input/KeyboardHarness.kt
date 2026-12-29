@@ -23,8 +23,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedText
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import android.widget.AbsListView
 import android.widget.EditText
+import android.widget.ListPopupWindow
 import android.widget.PopupWindow
 import android.widget.TextView
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -32,6 +36,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -42,12 +47,15 @@ import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.host.StatusEntry
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
+import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.core.whenReady
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
@@ -73,7 +81,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowPopupMenu
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 
@@ -98,6 +105,9 @@ class KeyboardHarness(
      */
     autoCaps: Boolean = false,
 ) : AutoCloseable {
+
+    // first: the harness idles as it is made
+    private val popups = PopupsSeen()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -169,7 +179,7 @@ class KeyboardHarness(
     val sentKeys = mutableListOf<KeyEvent>()
 
     /**
-     * [fieldId] tells fields apart as ContextMemory.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view;
+     * [fieldId] tells fields apart as FieldWritten.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view;
      * [sends]: a chat's lines with Return its action, as WeChat's view clears the IME_FLAG_NO_ENTER_ACTION a multi-line
      * TextView sets.
      */
@@ -225,7 +235,7 @@ class KeyboardHarness(
                 val read = when {
                     nothingBeforeGiven || !open -> null
                     // Termux sends what it is given on and holds none of it
-                    terminal -> ""
+                    terminal || textNeverTold -> ""
                     else -> super.getTextBeforeCursor(n, flags).also { beforeReads += n }
                 }
                 ShadowSystemClock.advanceBy(Duration.ofMillis(answersAfterMs))
@@ -238,7 +248,10 @@ class KeyboardHarness(
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.getSurroundingText(beforeLength, afterLength, flags)
 
             override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
-                if (nothingAfterGiven || !open) null else super.getTextAfterCursor(n, flags)
+                if (nothingAfterGiven || !open) null else if (textNeverTold) "" else super.getTextAfterCursor(n, flags)
+
+            override fun getExtractedText(request: ExtractedTextRequest?, flags: Int): ExtractedText? =
+                if (textNeverTold) null else super.getExtractedText(request, flags)
 
             override fun takeSnapshot(): android.view.inputmethod.TextSnapshot? =
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.takeSnapshot()
@@ -439,6 +452,7 @@ class KeyboardHarness(
             while (!looper.isIdle) {
                 check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
                 looper.runOneTask()
+                popups.look()
             }
             if (!readsAwaited || !HandwritingRecognition.sharedBusy) break
             check(System.currentTimeMillis() < end) { "the handwriting recognizer's reads not in after $WAIT_MS ms" }
@@ -451,6 +465,9 @@ class KeyboardHarness(
 
     /** getTextBeforeCursor, getSurroundingText and takeSnapshot give null: the testbed's `null_before` field. */
     var nothingBeforeGiven = false
+
+    /** The editor answers "" whatever it holds and gives no text whole, as a plain BaseInputConnection does. */
+    var textNeverTold = false
 
     val beforeReads = mutableListOf<Int>()
 
@@ -596,6 +613,7 @@ class KeyboardHarness(
             if (looper.isIdle && (next == 0L || next > end)) break
             check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
             looper.runOneTask()
+            popups.look()
         }
         looper.idleFor(java.time.Duration.ofMillis(maxOf(0L, end - SystemClock.uptimeMillis())))
         selectionDelivered()
@@ -633,7 +651,7 @@ class KeyboardHarness(
                 .map { k -> PopupKey((k.a11y ?: k.label).orEmpty(), sceneBox(v, at, k)) }
         }
 
-    /** Held past the long press, slid onto [pick] (stays put when null) and lifted; returns the popup's labels. */
+    /** Held past the long press, slid to [pick] (stays put when null) and lifted; returns the popup's labels. */
     fun longPress(v: View, pick: String? = null): List<String> = longPress(box(v), pick)
 
     fun longPress(k: ShownKey, pick: String? = null, meanwhile: () -> Unit = {}): List<String> = longPress(k.bounds, pick, meanwhile)
@@ -649,12 +667,12 @@ class KeyboardHarness(
         val labels = popup.map { it.text }
         if (pick != null) {
             val t = (popup.firstOrNull { it.text == pick } ?: error("no $pick in the popup: $labels")).box
-            // in steps: the popup follows each move
+            // in steps: the popup follows each move; up, the way it goes by (0.6 of a row as drawn): onto the character is the pencil's
             val (x0, y0) = x to y
             for (i in 1..4) {
                 after(16)
                 x = x0 + (t.exactCenterX() - x0) * i / 4
-                y = y0 + (t.exactCenterY() - y0) * i / 4
+                y = y0 + (t.exactCenterY() - popup.first { it.focused }.box.exactCenterY()) * 0.6f * i / 4
                 finger(MotionEvent.ACTION_MOVE, x, y)
             }
         }
@@ -728,34 +746,17 @@ class KeyboardHarness(
     fun waitFor(what: String, ok: () -> Boolean) =
         until(what, state = { "; shown ${texts(inputView)}" }, step = { idle(); relayout() }, done = ok)
 
-    /** Picked as a tap does, by title: the app adds every item with one id. */
+    /** Picked as a tap does, by title. */
     fun menuPick(title: String) {
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        val item = (0 until menu.size()).map(menu::getItem).firstOrNull { it.title.toString() == title }
-            ?: error("no $title in ${(0 until menu.size()).map { menu.getItem(it).title }}")
-        // a tap puts the menu away first: the notice it leads to is the popup up next
-        menuUp()
-        ShadowPopupMenu.getLatestPopupMenu().dismiss()
-        // MenuItemImpl's own, what its view's tap calls
-        item.javaClass.getMethod("invoke").invoke(item)
+        val open = menuPopup() ?: error("no menu for $title")
+        val titles = menuTitles()
+        check(open.performItemClick(titles.indexOf(title))) { "no $title in $titles" }
         idle()
         relayout()
     }
 
-    /** The popup up last is a menu, never taken for a notice. */
-    fun menuUp() {
-        shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow?.let { menus += it }
-    }
-
-    fun notice(): PopupWindow? {
-        val latest = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow
-        // a menu shown over a notice is the latest popup, the notice still up under it
-        if (latest != null && latest !in menus) lastNotice = latest
-        return lastNotice?.takeIf { it.isShowing }
-    }
-
-    private var lastNotice: PopupWindow? = null
-    private val menus = mutableSetOf<PopupWindow>()
+    /** The notice up, a menu over it or not. */
+    fun notice(): PopupWindow? = popups.notice()
 
     /** Its rows faded in, not the one it replaced. */
     fun noticeTexts(): List<String> {
@@ -901,11 +902,11 @@ class KeyboardHarness(
         if (closed) return
         closed = true
         // the clipboard's database outlives the test, held open by the app's object
-        runBlocking { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
+        var idleFailed = clearClipboard(::idle)
         // the next test's fake clock starts where this one's did: its first clip would carry the last one's time
         org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.resetDuplicateCheck()
         // posted recognizer reads run first; what that throws is rethrown once the rest is let go, after the test's own failure
-        val idleFailed = runCatching { idle() }.exceptionOrNull()
+        runCatching { idle() }.onFailure { idleFailed = idleFailed ?: it }
         // first: it learns the last field's address
         destroy()
         // and what destroying set off: taking the keyboard off finishes what the pad holds behind the reads
@@ -935,7 +936,9 @@ class KeyboardHarness(
     }
 
     private class HarnessConnection(override val lifecycleScope: CoroutineScope, val host: HostApi, val ready: org.fcitx.fcitx5.android.core.KotlinHost?) : HostConnection {
-        override fun <T> runImmediately(block: suspend HostApi.() -> T): T = runBlocking { block(host) }
+        override fun <T> cached(read: HostCached.() -> T): T = host.read()
+        // the keyboard reads what is kept, never waiting on another thread
+        override fun <T> runImmediately(block: suspend HostApi.() -> T): T = error("the main thread would wait")
         // as the daemon's: a host not up yet does it once it is
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
             // only the wait is timed, with a plain error a cancelled job cannot swallow; on the paused main looper it is the
@@ -971,7 +974,11 @@ class KeyboardHarness(
         inline fun <reified T : View> find(v: View): T? = all(v).firstNotNullOfOrNull { it as? T }
 
         /** Keys with words, top row first; a menu's icons are [shownIcons]'s; [popupChoices] the ones up now. */
+        /** The one over a long press's list, no choice of it. */
+        const val PENCIL = "popup/edit"
+
         fun sceneChoices(v: PopupSceneView, at: Rect): List<PopupKey> = v.scene?.keys.orEmpty()
+            .filter { it.id != PENCIL }
             .filter { it.kind == "popup" || it.kind == "preview" || (it.kind == "menu" && it.ops(false).none { op -> op is Op.Icon }) }
             .sortedWith(compareBy({ it.bounds.top }, { it.bounds.left }))
             .map { k ->
@@ -1048,3 +1055,51 @@ fun framesInTime(act: () -> Unit) {
         ShadowChoreographer.setPaused(was)
     }
 }
+
+/**
+ * [act] on the clipboard's store, the main thread going on meanwhile. A write under way holds the store's lock till the
+ * main thread takes it on: in a runBlocking there, neither would ever end.
+ */
+fun <T> onClipboard(idle: () -> Unit = { shadowOf(Looper.getMainLooper()).idle() }, act: suspend CoroutineScope.() -> T): T {
+    val done = CoroutineScope(Dispatchers.Default).async(block = act)
+    until("the clipboard's store done", step = idle) { done.isCompleted }
+    return runBlocking { done.await() }
+}
+
+/** What [idle] threw first, if it did. */
+private fun clearClipboard(idle: () -> Unit): Throwable? {
+    var failed: Throwable? = null
+    onClipboard({ runCatching(idle).onFailure { failed = failed ?: it } }) { org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.nukeTable() }
+    return failed
+}
+
+/** Told apart after each task: only the latest popup is kept, and a menu may come over a notice before a case asks for it. */
+private class PopupsSeen {
+    private var latest: PopupWindow? = null
+    private var notice: PopupWindow? = null
+
+    fun look() {
+        val now = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow ?: return
+        if (now === latest) return
+        latest = now
+        // a menu is the one with a list, and with nothing in it once closed
+        val content: View? = now.contentView
+        if (content != null && KeyboardHarness.all(content).none { it is AbsListView }) notice = now
+    }
+
+    fun notice(): PopupWindow? {
+        look()
+        return notice?.takeIf { it.isShowing }
+    }
+}
+
+/** The menu up over the keyboard: the panel's, else the bar's. */
+fun KeyboardHarness.menuPopup(): ListPopupWindow? = when (val window = inputView.windowManager.currentWindow) {
+    is ClipboardWindow -> window.shownMenu
+    is StatusAreaWindow -> window.shownMenu
+    else -> null
+} ?: inputView.kawaiiBar.panelActions.shownMenu
+
+/** Its rows, none where it is not up. */
+fun KeyboardHarness.menuTitles(): List<String> =
+    menuPopup()?.listView?.adapter?.let { a -> (0 until a.count).map { a.getItem(it).toString() } }.orEmpty()

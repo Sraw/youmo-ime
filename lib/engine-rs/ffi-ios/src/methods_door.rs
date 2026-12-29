@@ -9,9 +9,12 @@ use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode};
 use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
-use youmo_board::letter_keys::{semicolon_key, shift_separates};
+use youmo_board::letter_board::marked;
+use youmo_board::letter_keys::{self, semicolon_key};
 use youmo_board::pending_input;
+use youmo_board::shortcut::KeyCommand;
 use youmo_engine::runtime::im;
+use youmo_typist::methods::Named;
 use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::{methods, typist};
 
@@ -77,6 +80,22 @@ impl InputMethods {
         calm(|| false, || lock(&self.inner).switch_quick(now_ms, quick))
     }
 
+    /// 中英切换; false with nothing to go to.
+    pub fn switch_language(&self) -> bool {
+        calm(|| false, || lock(&self.inner).switch_language())
+    }
+
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    pub fn switch_first(&self) -> bool {
+        calm(|| false, || lock(&self.inner).switch_first())
+    }
+
+    /// The command `name`'s switch to an input method: whether it is in the user's list; nil for another command.
+    pub fn switch_named(&self, name: String) -> Option<bool> {
+        let im = KeyCommand::of_key(&name)?.method()?;
+        calm(|| None, || Some(lock(&self.inner).switch_named(im) != Named::NotAdded))
+    }
+
     /// Where 🌐 would go now, for 选输入法's finger.
     pub fn quick_target(&self, now_ms: i64, quick: bool) -> Option<String> {
         calm(|| None, || lock(&self.inner).quick_target(now_ms, quick))
@@ -136,8 +155,7 @@ impl KeyTouch {
         let mut hit = None;
         let mut boxes = Vec::new();
         for (i, k) in self.keys.iter().enumerate() {
-            let mut sent = k.send.chars();
-            let (Some(char), None) = (sent.next(), sent.next()) else { continue };
+            let [(char, stacked)] = marked(&k.send)[..] else { continue };
             // `;` is drawn only where the input method types with it
             let types = if self.coded {
                 true
@@ -150,7 +168,7 @@ impl KeyTouch {
                 if i == self.hit as usize {
                     hit = Some(boxes.len());
                 }
-                boxes.push(KeyBox { char, left: k.left, top: k.top, right: k.right, bottom: k.bottom });
+                boxes.push(KeyBox { char, left: k.left, top: k.top, right: k.right, bottom: k.bottom, stacked });
             }
         }
         Some((boxes, hit?))
@@ -168,10 +186,6 @@ impl Keyboard {
         self.typist().method().to_string()
     }
 
-    pub fn has_wubi98(&self) -> bool {
-        self.typist().has_wubi98()
-    }
-
     /// [typist::Typist::set_method]: the reply is what was typed, to go in; nil where it was the input method already.
     pub fn set_method(&self, name: String, learning: bool) -> Result<Option<KeyReply>, TypingError> {
         self.typist().set_method(&name, learning).map(|r| r.map(Into::into)).map_err(failed)
@@ -183,6 +197,11 @@ impl Keyboard {
         self.typist().set_options(&level, &options).map_err(failed)
     }
 
+    /// [typist::Typist::set_own_keys]: what the codes of a user's layout's keys are read by.
+    pub fn set_own_keys(&self, groups: Vec<String>) -> Result<(), TypingError> {
+        self.typist().set_own_keys(Some(groups)).map_err(failed)
+    }
+
     pub fn set_word_hints(&self, on: bool) {
         calm(
             || {},
@@ -192,10 +211,16 @@ impl Keyboard {
         )
     }
 
-    /// Nil for an input method that is no table.
-    pub fn table_board(&self) -> Result<Option<TableBoard>, TypingError> {
+    /// [typist::Typist::set_corrects].
+    pub fn set_corrects(&self, on: bool) {
+        calm(|| {}, || self.typist().set_corrects(on))
+    }
+
+    /// Nil for an input method that is no table. [compact]: 紧凑 height; [shown]: the keyboard shown,
+    /// [own]: of a layout's own groups.
+    pub fn table_board(&self, compact: bool, shown: String, own: bool) -> Result<Option<TableBoard>, TypingError> {
         let by_letter = |v: Vec<(char, String)>| v.into_iter().map(|(c, t)| (c.to_string(), t)).collect();
-        let board = self.typist().table_board().map_err(failed)?;
+        let board = self.typist().table_board(compact, &shown, own).map_err(failed)?;
         Ok(board.map(|b| TableBoard {
             labels: by_letter(b.labels),
             roots: by_letter(b.roots),
@@ -217,8 +242,20 @@ impl Keyboard {
     }
 
     /// [typist::Typist::field].
-    pub fn field(&self, before: String, started: bool, learning: bool) -> Result<(), TypingError> {
-        self.typist().field(&before, started, learning).map_err(failed)
+    pub fn field(
+        &self,
+        before: String,
+        after: Option<String>,
+        selected: bool,
+        started: bool,
+        learning: bool,
+    ) -> Result<(), TypingError> {
+        self.typist().field(&before, after.as_deref(), selected, started, learning).map_err(failed)
+    }
+
+    /// The cursor moved, and [Keyboard::field] tells at once where to ([typist::Typist::moved]).
+    pub fn moved(&self) -> Result<KeyReply, TypingError> {
+        self.typist().moved().map(Into::into).map_err(failed)
     }
 
     /// [typist::Typist::unseen_field].
@@ -283,55 +320,45 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
                 other => format!("{other:?}"),
             };
             let semicolon = semicolon_key(&im, scheme);
-            let table = im::is_table(&im);
-            // TextBoardState.input: no other 双拼 is one to the keys
-            let ime = match im.as_str() {
-                _ if semicolon => "shuangpin",
-                _ if table => "table",
-                im::STROKE => "stroke",
-                im::ENGLISH => "english",
-                _ => "pinyin",
-            };
-            let told = table || matches!(layout, Layout::PinyinNine | Layout::Stroke | Layout::EnglishNine);
+            let drawn = youmo_board::drawn::drawn(&im, &board, semicolon, composing, false);
             Letters {
                 board,
-                ime: ime.into(),
+                ime: drawn.ime.into(),
                 semicolon,
-                composing: if told { composing } else { shift_separates(&im, &im, composing) },
+                composing: drawn.composing,
                 row_syllables: code_row::holds_syllables(layout),
             }
         },
     )
 }
 
+/// The keyboard [letters] (`ChosenLayouts.letters`') gives way to while 快速输入 is open; itself where its keys type the
+/// keywords.
+#[uniffi::export]
+pub fn quick_input_letters(letters: String) -> String {
+    calm(|| letters.clone(), || layout_named(&letters).map_or(letters.clone(), |l| format!("{:?}", l.in_quick_input())))
+}
+
 /// Whether [key] goes into a URL's or an email's field as it is (`pending_input::types_as_is`: a digit would pick, `_`
-/// be ——), not one [im] types with (InputMethodCatalog.readsAsKey): the nine keys' digits, a 双拼 [scheme]'s ; and, while
-/// [composing], the divider, the strokes' wildcard and a table's own [table_keys].
+/// be ——), not one [im] types with (`reads_as_key`).
 #[uniffi::export]
 pub fn types_as_is(key: String, im: String, scheme: String, composing: bool, table_keys: String) -> bool {
-    let reads = |c: char| match c {
-        '0'..='9' if im == im::T9 => true,
-        ';' if semicolon_key(&im, scheme_name(&scheme)) => true,
-        _ if im::is_table(&im) => composing && table_keys.contains(c),
-        _ => composing && (c == '\'' || c == '*' && im == im::STROKE),
-    };
+    let semicolon = semicolon_key(&im, scheme_name(&scheme));
+    let reads = |c: char| pending_input::reads_as_key(c, &im, semicolon, composing, &table_keys);
     calm(|| false, || pending_input::types_as_is(&key, true, reads))
 }
 
-// TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names
-const EXTRA_KEYS: [(&str, &str); 2] = [(";", "semicolon"), ("*", "star")];
-
-/// TableKeyboard.extraKey: the key beside the letters for one of a table's [keys] that the letters' swipes ([corners])
-/// do not type, or whose corner its roots hide ([labelled]); nil for none.
+/// Whether an address's field takes a swipe's or a long press's [key] as it is, after the code as typed.
 #[uniffi::export]
-pub fn table_extra(keys: String, corners: Vec<String>, labelled: bool) -> Option<String> {
-    calm(
-        || None,
-        || {
-            let wanted = |k: &&(&str, &str)| keys.contains(k.0) && (labelled || !corners.iter().any(|c| c == k.0));
-            EXTRA_KEYS.iter().find(wanted).map(|k| k.1.to_string())
-        },
-    )
+pub fn picked_as_is(key: String) -> bool {
+    calm(|| false, || pending_input::picked_as_is(&key))
+}
+
+/// The key beside the letters for one of a table's [keys] none of the keyboard is set to press ([pressed]), by the
+/// layouts' name; nil for none. The iPhone's keys are never written on.
+#[uniffi::export]
+pub fn table_extra(keys: String, pressed: String) -> Option<String> {
+    calm(|| None, || letter_keys::table_extra(&keys, &pressed, false).map(Into::into))
 }
 
 /// The field's `autocapitalizationType`.
@@ -344,9 +371,10 @@ pub enum Capitals {
 }
 
 /// The capitals a sentence start gets under 句首自动大写 (the board's `english_field`): never in a [code] field (a
-/// password, a URL, an email), else what the field [asked], sentences where it asked none.
+/// password, a URL, an email), else what the field [asked], sentences where it asked none. In one that [corrects]
+/// nothing (a one-time code's) no sentence starts: iOS tells `.sentences` of a field that says nothing.
 #[uniffi::export]
-pub fn field_capitals(code: bool, asked: Capitals) -> Capitals {
+pub fn field_capitals(code: bool, corrects: bool, asked: Capitals) -> Capitals {
     calm(
         || Capitals::Never,
         || {
@@ -358,6 +386,7 @@ pub fn field_capitals(code: bool, asked: Capitals) -> Capitals {
             };
             match english_field::caps_mode(code, asked) {
                 None => Capitals::Never,
+                Some(CapsMode::Sentences) if !corrects => Capitals::Never,
                 Some(CapsMode::Words) => Capitals::Words,
                 Some(CapsMode::Sentences) => Capitals::Sentences,
                 Some(CapsMode::Characters) => Capitals::All,
@@ -456,9 +485,22 @@ mod tests {
 
     #[test]
     fn a_field_asking_no_capitals_starts_sentences_a_code_field_never() {
-        assert!(field_capitals(false, Capitals::Never) == Capitals::Sentences);
-        assert!(field_capitals(false, Capitals::Words) == Capitals::Words);
-        assert!(field_capitals(true, Capitals::Sentences) == Capitals::Never);
+        assert!(field_capitals(false, true, Capitals::Never) == Capitals::Sentences);
+        assert!(field_capitals(false, true, Capitals::Words) == Capitals::Words);
+        assert!(field_capitals(true, true, Capitals::Sentences) == Capitals::Never);
+    }
+
+    // @Uat("EN-62")
+    #[test]
+    fn a_one_time_code_has_the_capitals_its_field_asks_and_no_sentences() {
+        for (asked, wants) in [
+            (Capitals::Never, Capitals::Never),
+            (Capitals::Sentences, Capitals::Never),
+            (Capitals::Words, Capitals::Words),
+            (Capitals::All, Capitals::All),
+        ] {
+            assert!(field_capitals(false, false, asked) == wants, "{}", asked as u8);
+        }
     }
 
     #[test]
@@ -488,11 +530,9 @@ mod tests {
 
     #[test]
     fn a_tables_keys_not_on_the_letters_have_a_key() {
-        let corners = || vec![";".to_string()];
-        assert_eq!(table_extra(";*".into(), vec![], false).as_deref(), Some("semicolon"));
-        assert_eq!(table_extra(";*".into(), corners(), false).as_deref(), Some("star"));
-        assert_eq!(table_extra(";*".into(), corners(), true).as_deref(), Some("semicolon"));
-        assert_eq!(table_extra(String::new(), vec![], false), None);
+        assert_eq!(table_extra(";*".into(), String::new()).as_deref(), Some("semicolon"));
+        assert_eq!(table_extra(";*".into(), ";".into()).as_deref(), Some("star"));
+        assert_eq!(table_extra(String::new(), String::new()), None);
     }
 
     #[test]
@@ -557,5 +597,9 @@ mod tests {
             coded: true,
         };
         assert_eq!(typing(coded), Some(("\u{F0001}\u{F0002}".into(), 1)));
+        let stacked =
+            KeyTouch { keys: ["\u{F0001}|", "\u{F0002}"].map(key).into(), hit: 0, coded: true, ..touch(0, false) };
+        let (keys, _) = stacked.typing().unwrap();
+        assert_eq!(keys.iter().map(|k| k.stacked).collect::<Vec<_>>(), [true, false]);
     }
 }

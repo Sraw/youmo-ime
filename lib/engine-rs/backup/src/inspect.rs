@@ -6,12 +6,13 @@ use crate::data::{self, InputMethods, Left, QuickPhraseState, version_for};
 use crate::disk::{self, lock, refusal};
 use crate::export::theme_id;
 use crate::items::{
-    Dst, How, ItemKind, KNOWN_V, QUICK_PHRASES, RootId, classify, entry_fits, never_restored, on_phone, replaced,
+    Dst, How, ItemKind, KNOWN_V, QUICK_PHRASES, RootId, SCHEMES, classify, entry_fits, never_restored, on_phone,
+    replaced,
 };
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
 use crate::manifest::Manifest;
-use crate::paths::{Names, fits_here, ignorable, place, valid_id, windows_keeps};
+use crate::paths::{Names, ignorable, place, valid_id};
 use crate::slot::{self, Place, token_dir, way};
 use crate::zip::{Sink, read};
 use crate::{BackupError, Refusal};
@@ -23,8 +24,13 @@ use std::io::{BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use youmo_engine::learn::backup::learn_backup::FORMAT as FXLB;
+use youmo_engine::pinyin::own_schemes::{Known, MOST_SCHEMES, OwnSchemes, id_of, numbered};
+use youmo_engine::pinyin::scheme_file::{self, SchemeKeys};
+use youmo_engine::runtime::settings::XIAOHE;
 use youmo_engine::store::RecordFormat;
+use youmo_host::engine_options::SHUANGPIN_PROFILE;
 use youmo_host::quickphrase_book::{BUILT_IN, USED, disable};
+use youmo_os_file::{fits_here, windows_keeps};
 use youmo_scene::theme::reader;
 use youmo_settings::schema::{schema, theme_version};
 
@@ -273,6 +279,15 @@ const LOOK: u64 = 4 << 20;
 const EXAMPLES: usize = 3;
 const SHOWN: usize = 64;
 
+/// `EngineOptions`' file in Android's own part of a backup.
+const ANDROID_OPTIONS: &str = "android/external/config/conf/androidengine.conf";
+
+// the options' line of 双拼's scheme, before their sections, and its value
+fn scheme_line(options: &str) -> Option<(&str, &str)> {
+    let mut top = options.lines().take_while(|l| !l.starts_with('['));
+    top.find_map(|l| Some((l, l.strip_prefix(SHUANGPIN_PROFILE)?.strip_prefix('=')?.trim())))
+}
+
 enum Fate {
     Staged(ItemKind, Dst),
     Skipped(SkipReason),
@@ -423,7 +438,9 @@ fn preview(
                 for (reason, key) in part.iter().flat_map(|p| &p.1) {
                     skipped(Some(*k), *reason, 1, shown_key(key));
                 }
-                if n > 0 || !matches!(k, ItemKind::Android | ItemKind::Settings | ItemKind::Favorites) {
+                if n > 0
+                    || !matches!(k, ItemKind::Android | ItemKind::Settings | ItemKind::Favorites | ItemKind::Shuangpin)
+                {
                     let sum = restore.entry(*k).or_default();
                     *sum = sum.saturating_add(n);
                 }
@@ -439,12 +456,13 @@ fn preview(
             }
         }
     }
-    let mut out: Vec<Restore> =
-        restore.into_iter().map(|(kind, count)| Restore { kind, count, how: kind.how() }).collect();
     let mut cleared: BTreeMap<ItemKind, u64> = BTreeMap::new();
-    for (k, _) in clears(m, caps) {
+    // some of a kind (标点等配置) in the backup: the kind is made the backup's, and is not told as cleared too
+    for (k, _) in clears(m, caps).into_iter().filter(|(k, _)| !restore.contains_key(k)) {
         *cleared.entry(k).or_default() += 1;
     }
+    let mut out: Vec<Restore> =
+        restore.into_iter().map(|(kind, count)| Restore { kind, count, how: kind.how() }).collect();
     out.extend(cleared.into_iter().map(|(kind, count)| Restore { kind, count, how: How::Clear }));
     Preview {
         from: Origin { platform: m.app.platform.clone(), version: m.app.version.clone(), created: m.created },
@@ -505,6 +523,8 @@ struct Staging<'a> {
     made: BTreeMap<String, u64>,
     /// the built-in tables' switches put on or taken from the phone's own directory
     switches: Vec<Step>,
+    /// why the scheme the backup's 双拼 types with is not here after it: its setting is left out too
+    no_scheme: Option<SkipReason>,
 }
 
 impl Staging<'_> {
@@ -716,8 +736,24 @@ impl Staging<'_> {
             let took = match kind {
                 ItemKind::Settings => {
                     let from = (m.app.platform.as_str(), m.app.build);
-                    data::settings(&bytes, &schema(), self.caps.platform.name(), from, &|k, t| self.theme(m, k, t))
-                        .map(|(v, left)| (v.len() as u64, left, Some(data::settings_json(&v))))
+                    data::settings(&bytes, &schema(), self.caps.platform.name(), from, &|k, t| self.theme(m, k, t)).map(
+                        |(mut v, mut left)| {
+                            if let Some(why) = self.no_scheme
+                                && v.remove(SHUANGPIN_PROFILE).is_some()
+                            {
+                                left.push((why, SHUANGPIN_PROFILE.into()));
+                            }
+                            // Android's own start copies what an old Android's backup has
+                            let android = Platform::Android.name();
+                            if self.caps.platform != Platform::Android || m.app.platform != android {
+                                data::settle_keys(&mut v, &m.app.platform, self.caps.platform);
+                            }
+                            let taken = v.len() as u64;
+                            data::settle_tables(&mut v);
+                            data::settle_themes(&mut v);
+                            (taken, left, Some(data::settings_json(&v)))
+                        },
+                    )
                 }
                 ItemKind::InputMethods => InputMethods::read(&bytes).map(|mut i| {
                     let left = i.only(&self.caps.input_methods, self.caps.platform.computer());
@@ -736,6 +772,106 @@ impl Staging<'_> {
                     }
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// The staged 双拼 schemes that do not read skipped, and those past how many the phone holds with its own, the one
+    /// the backup types with first among them; a name another scheme has here numbered, as at an import; the table of
+    /// ids made the phone's with the backup's put in.
+    fn check_schemes(&mut self) -> Result<(), Refusal> {
+        let phone = OwnSchemes::at(&self.roots.root(RootId::Engine).path);
+        let mut held: BTreeMap<String, String> = phone.list().into_iter().map(|s| (s.id, s.name)).collect();
+        let typed = self.scheme_typed()?;
+        let id = |s: &Self, item: usize| {
+            s.paths[item].strip_prefix(SCHEMES).and_then(id_of).map(str::to_owned).unwrap_or_default()
+        };
+        let mut items: Vec<usize> =
+            (0..self.fates.len()).filter(|i| matches!(self.fates[*i], Fate::Staged(ItemKind::Shuangpin, _))).collect();
+        // the table last: it says the names as they are here
+        items.sort_by_key(|i| match id(self, *i) {
+            of if of.is_empty() => 2,
+            of => i32::from(typed.as_ref() != Some(&of)),
+        });
+        for item in items {
+            let Fate::Staged(_, dst) = &self.fates[item] else { continue };
+            let at = self.staged(self.volume(dst), &self.paths[item]);
+            let bytes = fs::read(&at).map_err(refusal)?;
+            let id = id(self, item);
+            let text = if id.is_empty() {
+                self.parts.insert(item, (0, Left::new()));
+                let mut known = phone.known().merged(&Known::parse(&bytes));
+                held.iter().for_each(|(id, name)| known.named(id, name));
+                known.text()
+            } else {
+                let Ok(read) = scheme_file::read(&bytes) else {
+                    self.skip(item, SkipReason::BadItem)?;
+                    continue;
+                };
+                if held.len() >= MOST_SCHEMES && !held.contains_key(&id) {
+                    self.skip(item, SkipReason::TooMany)?;
+                    continue;
+                }
+                let others: BTreeSet<String> = held.iter().filter(|(i, _)| **i != id).map(|(_, n)| n.clone()).collect();
+                let name = numbered(read.name.as_deref(), &others);
+                let same = read.name.as_ref() == Some(&name);
+                held.insert(id.clone(), name.clone());
+                if same {
+                    continue;
+                }
+                read.keys.write(&name, &id)
+            };
+            fs::write(&at, &text).map_err(refusal)?;
+            self.listed.entry(item).or_default().insert(self.paths[item].clone(), text.len() as u64);
+        }
+        if let Some(typed) = typed.filter(|t| !held.contains_key(t)) {
+            let file = format!("{SCHEMES}{typed}.youmosp");
+            self.no_scheme = match self.paths.iter().position(|p| *p == file).map(|i| &self.fates[i]) {
+                Some(Fate::Skipped(why)) => Some(*why),
+                // one the app has ready needs no file
+                _ => SchemeKeys::ready(&typed).is_none().then_some(SkipReason::BadItem),
+            };
+            if self.no_scheme.is_some() && self.rules == Rules::AndroidSame {
+                self.keep_phones_scheme()?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The backup's 双拼 scheme by its setting, where it is one of the user's.
+    fn scheme_typed(&self) -> Result<Option<String>, Refusal> {
+        let set = if self.rules == Rules::AndroidSame {
+            self.staged_options()?.and_then(|(_, text)| scheme_line(&text).map(|(_, v)| v.to_owned()))
+        } else {
+            let at = self.fates.iter().position(|f| matches!(f, Fate::Staged(ItemKind::Settings, _)));
+            let bytes = at.map(|i| fs::read(self.staged(0, &self.paths[i]))).transpose().map_err(refusal)?;
+            bytes.and_then(|b| data::text_of(&b, SHUANGPIN_PROFILE))
+        };
+        Ok(set.filter(|s| scheme_file::is_id(s)))
+    }
+
+    // the engine's options as Android's own restore puts them on the phone
+    fn staged_options(&self) -> Result<Option<(PathBuf, String)>, Refusal> {
+        let Some((root, _)) = self.roots.android(ANDROID_OPTIONS) else { return Ok(None) };
+        let at = self.staged(root.volume as usize, ANDROID_OPTIONS);
+        match fs::read(&at) {
+            Ok(b) => Ok(String::from_utf8(b).ok().map(|t| (at, t))),
+            Err(e) if disk::absent(&e) => Ok(None),
+            Err(e) => Err(refusal(e)),
+        }
+    }
+
+    fn keep_phones_scheme(&mut self) -> Result<(), Refusal> {
+        let Some((at, text)) = self.staged_options()? else { return Ok(()) };
+        let Some((line, _)) = scheme_line(&text) else { return Ok(()) };
+        let phone = self.roots.android(ANDROID_OPTIONS).map(|(root, rel)| root.path.join(rel));
+        let phone = phone.and_then(|p| fs::read_to_string(p).ok()).unwrap_or_default();
+        let own = scheme_line(&phone).map_or(XIAOHE, |(_, v)| v);
+        let text = text.replacen(line, &format!("{SHUANGPIN_PROFILE}={own}"), 1);
+        fs::write(&at, &text).map_err(refusal)?;
+        let item = self.fates.iter().position(|f| matches!(f, Fate::Staged(ItemKind::Android, _)));
+        if let Some(listed) = item.and_then(|i| self.listed.get_mut(&i)) {
+            listed.insert(ANDROID_OPTIONS.into(), text.len() as u64);
         }
         Ok(())
     }
@@ -985,6 +1121,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         listed: BTreeMap::new(),
         made: BTreeMap::new(),
         switches: Vec::new(),
+        no_scheme: None,
     };
     let held = lock(roots, None).map_err(refusal)?;
     slot::open(roots, owner, launch, &held)?;
@@ -1001,6 +1138,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         .and_then(|m| {
             s.check_odd()?;
             s.check_items()?;
+            s.check_schemes()?;
             s.check_data(&m)?;
             s.check_quick_phrases(&m)?;
             s.still_owned()?;

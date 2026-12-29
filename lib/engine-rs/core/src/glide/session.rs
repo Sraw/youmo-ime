@@ -4,7 +4,7 @@
 use crate::learn::Commit;
 use crate::reading::WordReading;
 use crate::session::{
-    Action, BlockScope, Choice, Context, GlidePath, GlideReading, HandedBack, Offer, Offers, Session, Snapshot, Why,
+    Action, BlockScope, Choice, Context, GlidePath, GlideReading, Offer, Offers, Session, Snapshot, Why,
 };
 use crate::text::{Text, code_point_count, offset_back_by_code_points, take_last};
 
@@ -209,6 +209,8 @@ impl<'d, S: Session> GlideSession<'d, S> {
             None
         } else if self.last.as_ref().is_none_or(|l| !l.candidates) {
             self.taken_back()
+        } else if !self.session.has_room(best.keys.len()) {
+            return self.session.apply(&Action::Step(0));
         } else {
             let s = self.session.apply(&self.between);
             commit.extend_from_slice(&s.commit);
@@ -368,6 +370,14 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.shown(s)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.session.aux_by_key(on)
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        self.session.codes_over(text, hint)
+    }
+
     fn reads(&self, c: u16) -> bool {
         self.session.reads(c)
     }
@@ -392,8 +402,16 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.picks_by_digit()
     }
 
+    fn has_room(&self, keys: usize) -> bool {
+        self.session.has_room(keys)
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
+    }
+
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.session.written_after(wrote);
     }
 
     fn set_learning(&mut self, on: bool) {
@@ -429,12 +447,20 @@ impl<S: Session> Session for GlideSession<'_, S> {
         if self.other(index).is_some() { None } else { self.session.why(self.inner(index)) }
     }
 
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        if self.other(index).is_some() { None } else { self.session.typed_reading(self.inner(index)) }
+    }
+
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         if self.other(index).is_some() { None } else { self.session.reading_of(self.inner(index)) }
     }
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         if self.other(index).is_some() { None } else { self.session.looked_up(self.inner(index)) }
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        if self.other(index).is_some() { None } else { self.session.template(self.inner(index)) }
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
@@ -482,7 +508,11 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.typed(text);
     }
 
-    fn hand_back(&mut self) -> HandedBack {
-        self.session.hand_back()
+    fn before_cursor(&self) -> Text {
+        self.session.before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.session.rank_after(before);
     }
 }

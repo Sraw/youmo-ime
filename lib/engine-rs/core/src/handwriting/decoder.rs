@@ -138,14 +138,7 @@ pub struct HandwritingDecoder<'d, 'a> {
     ink_weight: f64,
     alternatives: usize,
     beam: usize,
-    kept_to: i32,
-    searched_beams: Vec<Option<Beam>>,
-    beams_of: Vec<Rc<InkReading>>,
-    beams_prev2: i32,
-    beams_prev: i32,
-    known: Vec<Rc<InkReading>>,
-    known_from: Vec<Rc<Vec<Rc<HwArc>>>>,
-    likeliest: HashMap<i32, i32>,
+    memory: Memory,
 }
 
 impl<'d, 'a> HandwritingDecoder<'d, 'a> {
@@ -173,14 +166,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
             ink_weight: INK_WEIGHT,
             alternatives: ALTERNATIVES,
             beam: BEAM,
-            kept_to: -1,
-            searched_beams: Vec::new(),
-            beams_of: Vec::new(),
-            beams_prev2: NO_WORD,
-            beams_prev: NO_WORD,
-            known: Vec::new(),
-            known_from: Vec::new(),
-            likeliest: HashMap::new(),
+            memory: Memory::default(),
         }
     }
 
@@ -197,34 +183,18 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
 
     /// The decoder with [memory]'s searches: a session keeps them while its parts are borrowed anew for each call.
     pub fn with_memory(mut self, memory: Memory) -> Self {
-        self.kept_to = memory.kept_to;
-        self.searched_beams = memory.searched_beams;
-        self.beams_of = memory.beams_of;
-        self.beams_prev2 = memory.beams_prev2;
-        self.beams_prev = memory.beams_prev;
-        self.known = memory.known;
-        self.known_from = memory.known_from;
-        self.likeliest = memory.likeliest;
+        self.memory = memory;
         self
     }
 
     /// What [with_memory](Self::with_memory) takes back.
     pub fn into_memory(self) -> Memory {
-        Memory {
-            kept_to: self.kept_to,
-            searched_beams: self.searched_beams,
-            beams_of: self.beams_of,
-            beams_prev2: self.beams_prev2,
-            beams_prev: self.beams_prev,
-            known: self.known,
-            known_from: self.known_from,
-            likeliest: self.likeliest,
-        }
+        self.memory
     }
 
     /// `keptTo`: where the last decode started anew, -1 before any.
     pub fn kept_to(&self) -> i32 {
-        self.kept_to
+        self.memory.kept_to
     }
 
     /// `sure`: whether [word] has its only possible reading; 行 alone is a guess.
@@ -241,10 +211,10 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
 
     /// `forgetSearch`: drops the cached search, which would still find a character the user has since blocked.
     pub fn forget_search(&mut self) {
-        self.known.clear();
-        self.known_from.clear();
-        self.searched_beams.clear();
-        self.beams_of.clear();
+        self.memory.known.clear();
+        self.memory.known_from.clear();
+        self.memory.searched_beams.clear();
+        self.memory.beams_of.clear();
     }
 
     /// `reads`: whether any of [position]'s readings is not held.
@@ -261,7 +231,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
         }
         let mut beams: Vec<Option<Beam>> = vec![None; n + 1];
         let from = self.keep(&read, prev2, prev, &mut beams);
-        self.kept_to = from as i32;
+        self.memory.kept_to = from as i32;
         let ending = self.arcs(&read);
         for end in from + 1..=n {
             let mut next = Vec::new();
@@ -282,10 +252,10 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
             beams[end] = Some(Rc::new(if end == n { next } else { self.distinct(&next) }));
         }
         let all = self.alone_lower(beams[n].clone().unwrap_or_default());
-        self.searched_beams = beams;
-        self.beams_of = read;
-        self.beams_prev2 = prev2;
-        self.beams_prev = prev;
+        self.memory.searched_beams = beams;
+        self.memory.beams_of = read;
+        self.memory.beams_prev2 = prev2;
+        self.memory.beams_prev = prev;
         let mut ends: HashSet<Text> = HashSet::new();
         let endings: Vec<Sentence> =
             all.iter().filter(|s| ends.insert(last_character(s.text()).to_vec())).map(|s| sentence_of(s)).collect();
@@ -305,16 +275,20 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
     // reuses [beams] where the positions before are the same objects after the same words, as pinyin's decoder keeps
     // its prefix: learning meanwhile counts from the next sentence
     fn keep(&self, positions: &[Rc<InkReading>], prev2: i32, prev: i32, beams: &mut [Option<Beam>]) -> usize {
-        let k = if prev2 == self.beams_prev2 && prev == self.beams_prev { self.standing(positions) } else { -1 };
+        let k = if prev2 == self.memory.beams_prev2 && prev == self.memory.beams_prev {
+            self.standing(positions)
+        } else {
+            -1
+        };
         if k < 0 {
             let root = State { score: 0.0, prev: prev2, word: prev, arc: None, back: None };
             beams[0] = Some(Rc::new(vec![Rc::new(root)]));
             return 0;
         }
         let k = k as usize;
-        let last = self.beams_of.len();
+        let last = self.memory.beams_of.len();
         for (e, beam) in beams.iter_mut().enumerate().take(k + 1) {
-            *beam = self.searched_beams[e]
+            *beam = self.memory.searched_beams[e]
                 .as_ref()
                 .map(|it| if e == last && e < positions.len() { Rc::new(self.distinct(it)) } else { Rc::clone(it) });
         }
@@ -322,12 +296,12 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
     }
 
     fn standing(&self, positions: &[Rc<InkReading>]) -> i32 {
-        let last = self.beams_of.len();
-        if self.searched_beams.len() != last + 1 {
+        let last = self.memory.beams_of.len();
+        if self.memory.searched_beams.len() != last + 1 {
             return -1;
         }
         let mut k = 0;
-        while k < positions.len().min(last) && Rc::ptr_eq(&positions[k], &self.beams_of[k]) {
+        while k < positions.len().min(last) && Rc::ptr_eq(&positions[k], &self.memory.beams_of[k]) {
             k += 1;
         }
         if k == positions.len() && k < last { k as i32 - 1 } else { k as i32 }
@@ -403,7 +377,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
         let mut from = Vec::with_capacity(positions.len());
         for start in 0..positions.len() {
             let arcs = if self.same(positions, start) {
-                Rc::clone(&self.known_from[start])
+                Rc::clone(&self.memory.known_from[start])
             } else {
                 self.arcs_from(positions, start)
             };
@@ -412,20 +386,20 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
             }
             from.push(arcs);
         }
-        self.known = positions.to_vec();
-        self.known_from = from;
+        self.memory.known = positions.to_vec();
+        self.memory.known_from = from;
         ending
     }
 
     fn same(&self, positions: &[Rc<InkReading>], start: usize) -> bool {
-        if start >= self.known.len() {
+        if start >= self.memory.known.len() {
             return false;
         }
         let end = positions.len().min(start + MAX_WORD);
-        if self.known.len().min(start + MAX_WORD) != end {
+        if self.memory.known.len().min(start + MAX_WORD) != end {
             return false;
         }
-        (start..end).all(|i| Rc::ptr_eq(&positions[i], &self.known[i]))
+        (start..end).all(|i| Rc::ptr_eq(&positions[i], &self.memory.known[i]))
     }
 
     fn arcs_from(&mut self, positions: &[Rc<InkReading>], start: usize) -> Rc<Vec<Rc<HwArc>>> {
@@ -499,11 +473,11 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
         }
         let cp = first_code_point(c)?;
         let syllables = self.readings.get(&(cp as u32)).filter(|s| !s.is_empty())?;
-        if let Some(&s) = self.likeliest.get(&cp) {
+        if let Some(&s) = self.memory.likeliest.get(&cp) {
             return Some(vec![s]);
         }
         let s = self.likeliest_of(c, syllables);
-        self.likeliest.insert(cp, s);
+        self.memory.likeliest.insert(cp, s);
         Some(vec![s])
     }
 

@@ -52,6 +52,22 @@ export function readWhole(fd: number, most: number): Uint8Array | undefined {
   return whole;
 }
 
+/** The first [most] bytes of the file [fd], all of a shorter one's. */
+export function readHead(fd: number, most: number): Uint8Array {
+  const bytes = new Uint8Array(most);
+  let n = 0;
+  while (n < most) {
+    const part = new ArrayBuffer(most - n);
+    const read = fileIo.readSync(fd, part);
+    if (read <= 0) {
+      break;
+    }
+    bytes.set(new Uint8Array(part, 0, read), n);
+    n += read;
+  }
+  return bytes.slice(0, n);
+}
+
 /** Of an export there is no room for, nothing touched yet. */
 export const NO_ROOM = '剩余空间不够，没有写，原来的文件没动';
 /** Of one not all of which was taken. */

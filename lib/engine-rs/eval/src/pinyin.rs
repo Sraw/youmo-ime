@@ -14,11 +14,11 @@ use std::time::Instant;
 use youmo_engine::data::{ModelScorer, WordIndex};
 use youmo_engine::lattice::{
     Candidate, CoarseWords, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, Decoder, DecoderParts, Decoding,
-    LayerPrior, PackLayers, Penalties, UserWords, WordScorer, previous,
+    LayerPrior, PackLayers, Penalties, UserWords, WordScorer, previous, spaces_as_commas,
 };
-use youmo_engine::pinyin::{Segmenter, Touch};
+use youmo_engine::pinyin::{Segmenter, Touch, Typed};
 use youmo_engine::rerank::SentencePicker;
-use youmo_engine::session::coarse_candidates::CoarseCandidates;
+use youmo_engine::session::coarse_candidates::{Asked, CoarseCandidates};
 use youmo_engine::session::{Cand, Keys, by_keys_read};
 use youmo_engine::text::{Text, u16s};
 use youmo_engine::user::dictionary_compiler;
@@ -199,7 +199,7 @@ impl PinyinRun<'_> {
 
     /// The whole-input readings of [input] typed after [context], best first, with the decoder's scores.
     pub fn sentences(&mut self, input: &str, context: &str) -> Vec<Candidate> {
-        self.decode(&u16s(input), &self.words.last_two(&u16s(context)), None, None).sentences
+        self.decode(&u16s(input), &self.words.last_two(&spaces_as_commas(&u16s(context))), None, None).sentences
     }
 
     fn decode(
@@ -209,7 +209,9 @@ impl PinyinRun<'_> {
         taps: Option<&[f32]>,
         touches: Option<&[Option<Touch>]>,
     ) -> Decoding {
-        let graph = self.keys.segment(input, taps, touches);
+        let by_hand = vec![true; input.len()];
+        let typed = Typed { taps, touches, by_hand: Some(&by_hand), ..Typed::default() };
+        let graph = self.keys.segment(input, &typed);
         let (prev2, prev) = previous(before);
         self.decoder.decode_with(&graph, prev2, prev, self.setup.sentences, DEFAULT_WORDS)
     }
@@ -223,7 +225,7 @@ impl PinyinRun<'_> {
         touches: Option<&[Option<Touch>]>,
         picker: Option<&mut Picker>,
     ) -> Vec<Cand> {
-        let mut context = u16s(context);
+        let mut context = spaces_as_commas(&u16s(context)).into_owned();
         let before = self.words.last_two(&context);
         // text that ends in no word is no context for the reranker either, as in the session
         if before.is_empty() {
@@ -250,7 +252,7 @@ impl PinyinRun<'_> {
         by_keys_read(&mut listed);
         // as the app lists them: a coarse word the user never typed waits past the first page
         let page = youmo_engine::runtime::settings::DEFAULT_PAGE_SIZE as usize;
-        let held = self.listed.held(&listed, page, &|_| false);
+        let held = self.listed.held(Asked::default(), &listed, page, &|_| false);
         let mut shown = self.listed.order(&listed, page, &held);
         shown.truncate(CANDIDATES);
         shown
@@ -262,6 +264,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let [data_path, set_path, result_path] = operands else { return Ok(2) };
     ensure!(o.has("touch") || !o.has("touched"), "--touched with --touch");
     let mut penalties = Penalties::default();
+    penalties.fuzzy = o.float("fuzzy-cost", penalties.fuzzy)?;
     if o.get("sp-abbrev") != Some("off") {
         penalties.abbrev = o.float("sp-abbrev", penalties.abbrev)?;
     }
@@ -276,7 +279,9 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     if let Some(spec) = o.get("touch") {
         samples = TouchSim::parse(spec)?.convert(&samples);
         ensure!(!samples.is_empty(), "--touch: no sample of {set_path} has a key on that keyboard");
-        if let Some(keys) = engine::keys_of(scheme) {
+        let grouped = scheme.and_then(crate::typed::grouped_scheme).map(|g| g.1);
+        let places = o.on("places", true)?;
+        if let Some(keys) = engine::keys_of(scheme).or(grouped).filter(|_| places) {
             samples = with_places(samples, keys);
         }
     }

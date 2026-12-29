@@ -27,6 +27,8 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.data.theme.Theme as AppTheme
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.scene.theme.Theme as SceneTheme
 
 /**
@@ -254,10 +256,13 @@ data class PackIcons(val files: Map<String, String>, val tinted: Set<String> = e
                 Timber.w(it, "theme icon %s unread; the app's drawn", file)
                 return null
             }
-            return when (val read = SvgSubset.read(text)) {
-                is Parsed.Ok -> Outline(read.value, read.value.paths.map { pathOf(it) })
-                is Parsed.Failed -> null.also { Timber.w("theme icon %s: %s; the app's drawn", file, read.problems.firstOrNull()) }
+            val read = SceneFiles.iconRead(text)
+            val icon = (read.orNull() as? Parsed.Ok)?.value
+            if (icon == null) {
+                val why = (read.orNull() as? Parsed.Failed)?.problems?.firstOrNull() ?: (read as? Answer.Broken)?.why
+                Timber.w("theme icon %s: %s; the app's drawn", file, why)
             }
+            return icon?.let { Outline(it, it.paths.map(::pathOf)) }
         }
 
         private fun pathOf(p: SvgSubset.Path): Path = Path().apply {

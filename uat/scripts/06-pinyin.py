@@ -4,7 +4,7 @@ import re
 import time
 
 from uat import (PKG, Blocked, _layout_nodes, block_candidate, case, check, choose, first, gear, grouped_keys, home, keys_at, open_url,
-                 script)
+                 script, sym_char)
 
 
 
@@ -137,6 +137,21 @@ def py175(d):
     return "；".join(out) + "，点了整句上屏"
 
 
+@case("PY-434", mutates="learn")
+def py434(d):
+    d.type("zuotianwanshangxialeyichang")
+    d.space()
+    d.expect_field("昨天晚上下了一场")
+    sym_char(d, "、")
+    d.expect_field("昨天晚上下了一场、")
+    d.type("daxue")
+    c = d.cands()
+    d.shot("ime", "符号面板点了「、」以后打 daxue 的候选")
+    d.clear()
+    check(c[:1] == ["大学"], f"「、」后面 daxue 的候选 {c[:4]}")
+    return f"「、」后面 daxue：{c[:3]}"
+
+
 def import_grouped(d, name, title):
     """uat/fixtures/layouts/<name>.layout imported through 外观 → 布局 (14-settings' helpers); its 导入 tapped,
     the 现在就用在 question that follows left open; the confirm dialog's texts returned"""
@@ -154,8 +169,11 @@ def py153(d):
     told = import_grouped(d, "uat-k17-1.0", "UAT 17 键")
     held = [t for t in told if "是 18 键的键" in t]
     check(not held, f"确认框提醒了 App 的键：{held}")
-    check(d.wait_text("现在就用在 拼音 上吗？", timeout=6, where="all"), f"没只问拼音：{d.screen().texts('all')[:10]}")
-    d.tap_text("用", where="all", scroll=False, after=2.0)
+    check(d.wait_text("现在就用在", timeout=6, where="all", contains=True), f"没问用在哪：{d.screen().texts('all')[:10]}")
+    check(d.screen().find(text="双拼", where="all"), "「现在就用在」里没有双拼")
+    check(not d.screen().find(text="英文", where="all"), "「现在就用在」里有英文")
+    d.tap_text("拼音", where="all", scroll=False, after=0.5)
+    d.tap_text("确定", where="all", scroll=False, after=2.0)
     d.open_page("text")
     k = d.keys(refresh=True)
     check("hjk" in k and "jk" not in k and "h" not in k, f"键盘上不是 17 键（有 HJK，没有 H、JK）：{sorted(k)}")
@@ -184,7 +202,7 @@ def py153(d):
     st.slots_tab(d, "UAT 17 键")
     st.key_dialog(d, "HJK")
     st.dialog_card(d, "长按菜单")
-    items = [n.desc for n in d.screen().app() if n.clickable and n.desc and len(n.desc) == 1]
+    items = list(st.menu_items(d.screen()))
     d.shot("full", "按键字符和快捷键的 UAT 17 键：HJK 的长按菜单有 h j k")
     d.tap_text("取消", where="all", scroll=False, after=1.0)
     check(all(x in items for x in "hjk"), f"HJK 的长按菜单没有 h、j、k：{items}")
@@ -405,7 +423,7 @@ def py116(d):
     # the keyboard up, the bar showing its tools: nothing typed
     d.type("a")
     d.clear()
-    trad = tb.status_toggle(d, "简体")
+    trad = tb.status_toggle(d, "繁体")
     try:
         d.type("guojia")
         c = d.cands(timeout=30)
@@ -435,11 +453,11 @@ case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCo
 
 @case("PY-121", base="B0-设置", mutates=True, visual=True)
 def py121(d):
-    """the readings are drawn, not in the bar's accessibility: the machine finds the rare characters of
-    chun in the expanded list, the shots show their toneless chun (none in zhuyin) and each row's
+    """the readings are drawn, not in the bar's accessibility: the machine finds the character of no
+    known tone under lo in the bar or the expanded list, the shots show its toneless lo (none in zhuyin) and each row's
     characters on one line; and the floating window's emoji and word in English as tall as the candidates
     with readings, their bottoms aligned"""
-    rare = ("䏝", "䏰", "䄝")
+    rare = ("囖",)
     d.goto("通用输入")
     choose(d, "候选词注音", "拼音")
     d.open_page("text")
@@ -452,14 +470,17 @@ def py121(d):
             d.goto("通用输入")
             choose(d, "候选词注音", "注音符号")
             d.open_page("text")
-        d.type("chun")
-        d.cands()
+        d.type("lo")
+        # what the bar has room for is not in the expanded list again
+        found = [c for c in rare if c in d.cands()]
+        if found:
+            d.shot("kb", f"{style}：候选栏里的 囖 " + ("上方是不带声调的 lo，别的字带调" if style == "拼音" else "不标注音")
+                   + "；字底边在一条线上")
         b = d.screen().find(desc="展开候选词列表", where="ime")
         if not b:
-            raise Blocked("chun 的候选栏没有「展开候选词列表」")
+            raise Blocked("lo 的候选栏没有「展开候选词列表」")
         d.tap(b.c, 0.6)
-        found = []
-        for _ in range(15):
+        for _ in range(0 if found else 15):
             s = d.screen()
             grid = s.find(rid="expanded_candidate_view", where="ime")
             texts = [n.text.split(" ", 1)[0] for n in (grid.walk() if grid else []) if n.cls == "TextView" and n.text]
@@ -470,9 +491,9 @@ def py121(d):
             if not nxt or not nxt.enabled:
                 break
             d.tap(nxt.c, 0.5)
-        check(found, f"{style}：chun 的展开候选里没翻到 {'、'.join(rare)}")
-        d.shot("kb", f"{style}：{'、'.join(found)} " + ("上方是不带声调的 chun，别的字带调" if style == "拼音" else "不标注音")
-               + "；每一行的字底边在一条线上")
+        check(found, f"{style}：lo 的候选栏和展开候选里没找到 {'、'.join(rare)}")
+        d.shot("kb", f"{style}：展开候选，每一行的字底边在一条线上（囖 在这里的话，"
+               + ("上方是不带声调的 lo）" if style == "拼音" else "不标注音）"))
         if style == "拼音":
             d.clear()
             d.type("haha")
@@ -492,7 +513,7 @@ def py121(d):
             finally:
                 d.kb("down")
                 time.sleep(3)
-    return f"翻到 {'、'.join(found)}，读音和对齐看图"
+    return f"找到 {'、'.join(found)}，读音和对齐看图"
 
 
 case("PY-121a", needs="manual:youmo29（API 29）上测试页打不开（WebView shell 要 API 34+）：在输入测试台 types 页的 text 框接 emu-keyboard.sh 的实体键盘手工跑，看悬浮候选窗的图")(lambda d: None)
@@ -529,7 +550,7 @@ def py122(d):
     return f"光标点到第 {at} 位，「{t1}」→「{t2}」"
 
 
-@case("PY-124", base="B0", visual=True)
+@case("PY-124", base="B0")
 def py124(d):
     """the reading line over the menu, the word card it opens, a character's card and the way back;
     the views' children are hidden from accessibility, so each step is found by its description, as
@@ -541,18 +562,24 @@ def py124(d):
     s = d.screen()
     line = s.find(desc="银行，yín háng", where="all")
     check(line is not None, f"没有读音行：{[t for t in menu if len(t) < 16][:12]}")
-    check(all(x in menu for x in ("屏蔽", "固定首位")), f"菜单项变了：{[t for t in menu if len(t) < 16][:12]}")
+    rows = ["屏蔽", "固定首位", "往后排", "为什么排在这"]
+    check([t for t in menu if t in rows] == rows, f"菜单项变了：{[t for t in menu if len(t) < 16][:12]}")
     d.tap(line.c, after=0.8)
     s = d.screen()
     d.shot("full", "点读音行：词卡")
     check(s.find(desc="银行，读音 yín háng", where="all") is not None, "点开后没有词卡")
-    row = next((n for n in s.nodes if n.desc.startswith("行，háng")), None)
-    check(row is not None, f"词卡里没有「行」那一行：{[n.desc for n in s.nodes if n.desc][:12]}")
+    told = [n.desc for n in s.nodes if n.desc]
+    check("银，yín，部首 钅，11 画" in told, f"词卡里没有「银」那一行：{told[:12]}")
+    row = next((n for n in s.nodes if n.desc == "行，háng，部首 行，6 画"), None)
+    check(row is not None, f"词卡里没有「行」那一行：{told[:12]}")
+    check({"上屏", "复制"} <= set(s.texts(where="all")), "词卡下面不是 上屏、复制")
     d.tap(row.c, after=0.8)
     s = d.screen()
     d.shot("full", "点「行」：字卡，返回行，只有复制")
     back = s.find(desc="返回 银行", where="all")
     check(back is not None, "字卡上没有返回行")
+    check(any(n.desc.startswith("行，读音 háng、") for n in s.nodes),
+          f"字卡的读音不是从 háng 开始：{[n.desc for n in s.nodes if n.desc][:12]}")
     texts = s.texts(where="all")
     check("复制「行」" in texts and "上屏" not in texts, f"字卡的按钮：{[t for t in texts if len(t) < 8][:12]}")
     d.tap(back.c, after=0.8)
@@ -736,8 +763,11 @@ def py159(d):
                      "we io m we bn jk io bn rt io a bn q u xc h io fg a bn")
 
 
-@case("PY-160", base="B0-设置", mutates=True, visual=True)
+@case("PY-160", base="B0-设置", mutates=True)
 def py160(d):
+    keyboard = script("02-keyboard")
+    keyboard.first_block(d, True)   # the look of the 首选, which is what the block shows
+    d.open_settings()
     d.goto("通用输入")
     d.switch("空格上屏联想词", True)
     d.open_page("text")
@@ -749,6 +779,8 @@ def py160(d):
     shown = d.cands()
     d.shot("kb", "开着：联想的第一个词画成首选的样子")
     check(shown, "「今天」后没有联想")
+    drawn = keyboard.blocks(d)
+    check(drawn[:1] == [True] and not any(drawn[1:]), f"不是只有第一个联想词有首选的底色：{drawn}（联想 {shown[:3]}）")
     d.space()
     want = "今天" + first(shown)
     d.expect_field(want, msg=f"空格后框里「{{got}}」，不是「{want}」（联想 {shown[:3]}）")
@@ -766,7 +798,7 @@ def py160(d):
     time.sleep(1.0)
     d.space()
     off = d.expect_field("今天 ", msg="关着时空格没打出空格：「{got}」")
-    return f"开着：「{want}」，再一下空格加空格；关着：「{off}」"
+    return f"开着：第一个联想词有首选的底色，「{want}」，再一下空格加空格；关着：「{off}」"
 
 
 @case("PY-169", base="B0", mutates="learn", clean=True, visual=True)
@@ -1010,7 +1042,7 @@ case("PY-187", needs="manual:键上划的笔画和底栏点的叠在一起、逐
 def py347(d):
     """逐字: 中国 picked of 丨 丨 丿 leaves 丿 on what is left, ⌫ gives the pick and its two strokes back"""
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     choose(d, "笔画筛选方式", "逐字")
     d.open_page("text")
     d.clear()
@@ -1282,7 +1314,7 @@ def py343(d):
     return f"wozhidao {before[:3]} → {after[:3]}；固定「{y}」后 {pinned[:3]}"
 
 
-@case("PY-344", mutates="learn")
+@case("PY-344", mutates="learn", clean=True)   # 西安 picked before leaves guo'xi'an no sentence that parts guo xi from an
 def py344(d):
     d.type("guoxian")
     before = _words(d.cands())
@@ -1320,35 +1352,6 @@ def py344(d):
     return f"「{x}」固定：guoxian {after[:2]}，guo'xi'an {split[:2]}"
 
 
-@case("PY-345", base="B0-设置", mutates=True)
-def py345(d):
-    words = script("13-words")
-    words.add_word(d, "油墨后")
-    # a hand-added word with homophones (幽默, 油墨 on youmo) is not kept; pinned, it is
-    words.add_word(d, "有膜")
-    d.open_page("text")
-    d.type("youmo")
-    if "有膜" not in _words(d.cands()):
-        raise Blocked(f"加了「有膜」后 youmo 的候选栏上没有它：{d.cands()}")
-    d.long_pick("有膜")
-    d.tap_text("固定首位", where="all", scroll=False, after=0.8)
-    d.bksp(5)
-    d.type("youmo")
-    pinned = _words(d.cands())
-    d.bksp(5)
-    d.type("youmohou")
-    c = _words(d.cands())
-    d.clear()
-    check(c[:1] == ["油墨后"] and pinned[:1] == ["有膜"], f"加了「油墨后」、固定「有膜」后 youmo {pinned[:3]}，youmohou {c[:4]}")
-    if len(c) < 2 or not c[1].startswith("有膜"):
-        # 油墨后 over the whole input overlaps the pin, and each sentence read you mo|hou
-        # settles to it (有膜 gives way), so no sentence with 有膜 is put in; pins whose words are not over the whole
-        # input (老师 + 过人 on laoshizhongguoren, 老师 + 到了 on laoshizhidaole) leave the list as read: the beam holds
-        # no sentence split as the second needs. The rule is asserted on fixture data (see the .md)
-        raise Blocked(f"真实数据造不出两个不重叠、本来第一只带一个的照用词：youmohou {c[:4]}")
-    return f"youmohou {c[:3]}"
-
-
 case("PY-372", needs="manual:删除固定过的词、撤销、重启后再打；规则由 Rust 的测试断言")(lambda d: None)
 
 
@@ -1373,6 +1376,43 @@ def _tap_end(d):
     end = d.screen().find(rid="code_row_end", where="ime")
     check(end and end.b[2] - end.b[0] >= 48, f"放大的编码行右边没有回整句的空处：{end and end.b}")
     d.tap(end.c, 0.8)
+
+
+@case("PY-430", mutates="learn", visual=True)
+def py430(d):
+    lc = script("18-lifecycle")
+    lc.testbed_in_field(d, "types", "text")
+    d.type("nihaoma")
+    whole = d.cands()
+
+    def tap(low, high):
+        f = next(x for x in d.screen().app() if x.rid == "text" and x.pkg == lc.TESTBED)
+        for i in range(1, 40):
+            d.tap((f.b[0] + i * int(6 * d.dpx()), (f.b[1] + f.b[3]) // 2), 0.6)
+            st = lc.tb(d, "text")
+            if low <= st.get("selStart", -1) <= high:
+                return st
+        raise Blocked(f"点不到第 {low}–{high} 位")
+    st = tap(4, 5)
+    listed = d.cands()
+    check(st.get("text") == "ni hao ma" and (st.get("compStart"), st.get("compEnd")) == (0, 9), f"点 hao 后框「{st.get('text')}」")
+    check(_alone(listed), f"点 hao 后候选 {listed[:5]}")
+    d.shot("app", "框里的 hao 有底色")
+    one = first([c for c in listed[1:] if len(c) == 1])
+    d.pick(one)
+    time.sleep(0.6)
+    t = lc.tb(d, "text").get("text") or ""
+    check(t.replace(" ", "") == f"ni{one}ma", f"选「{one}」后框「{t}」")
+    d.shot("app", f"只有中间变成「{one}」")
+    changed = d.cands()
+    tap(len(t) - 1, len(t) - 1)
+    check(_alone(d.cands()), f"点 ma 后候选 {d.cands()[:5]}")
+    tap(len(t), len(t))
+    check(d.cands()[:1] == changed[:1] and changed[:1] != whole[:1], f"点末尾后 {d.cands()[:2]}，原来 {changed[:2]}")
+    d.space()
+    time.sleep(0.6)
+    t = lc.tb(d, "text").get("text") or ""
+    check(len(t) == 3 and t[1] == one, f"空格后框「{t}」")
 
 
 @case("PY-420", base="B0-九键", mutates="learn", visual=True)
@@ -1471,3 +1511,51 @@ case("PY-423", needs="manual:读屏的念法要人听；各音节的节点和点
 case("PY-424", needs="jvm:core pinyin_typing::marked 的 one_backspace_takes_back_the_character_and_the_next_its_reading")(lambda d: None)
 case("PY-427", needs="jvm:core pinyin_typing::marked 的 a_change_after_a_piece_picked_leaves_what_was_chosen_under_it")(lambda d: None)
 case("PY-425", needs="jvm:core pinyin_typing::marked 的 what_is_chosen_or_taken_already_costs_no_backspace_again")(lambda d: None)
+case("PY-437", needs="jvm:core pinyin_typing::mixed 的 a_character_of_another_reading_changes_that_syllables_reading_alone")(lambda d: None)
+case("PY-438", needs="jvm:core pinyin_typing::mixed 的 a_character_held_off_the_first_page_chosen_leaves_the_rest_as_it_reads")(lambda d: None)
+
+
+def _hm_words(d, n):
+    """the code row's (left, top, right, bottom) and the [n] stretches of letters drawn in it, (left, right) each: px"""
+    node = d._node("preedit")
+    check(node, "没有编码行")
+    row = [int(v) for v in re.findall(r"-?\d+", node["bounds"])[:4]]
+    im = script("19-motion-notices")._hm_screen(d).convert("L").crop(row)
+    ink = [x for x in range(im.width) if im.crop((x, im.height // 4, x + 1, im.height * 3 // 4)).getextrema()[0] < 110]
+    gaps = sorted(sorted(zip(ink, ink[1:]), key=lambda g: g[0] - g[1])[:n - 1])
+    ends = [ink[0]] + [x for g in gaps for x in g] + [ink[-1]]
+    return row, [(row[0] + a, row[0] + b) for a, b in zip(ends[::2], ends[1::2])]
+
+
+@case("PY-429", base="B0-九键", mutates="learn", platforms="harmony", needs="harmony:画的编码行", covers="PY-420", visual=True)
+def py429(d):
+    for base, keys in (("B0-九键", "6442662"), ("B0", "nihaoma")):
+        if base == "B0":
+            d.reach("B0", "text")
+        for i, syllable in enumerate(("ni", "hao", "ma")):
+            d.step(f"{base} 小行第一下点 {syllable}")
+            for c in keys:
+                d.press(c)
+            time.sleep(1)
+            small, words = _hm_words(d, 3)
+            vp = (small[3] - small[1]) / 24
+            d._click(sum(words[i]) // 2, (small[1] + small[3]) // 2)
+            time.sleep(1)
+            check(_alone(d.cands()) and "|" in d.preedit(), f"{d.preedit()}：{d.cands()[:4]}")
+            grown, words = _hm_words(d, 3)
+            check(grown[3] - grown[1] > small[3] - small[1], f"编码行没有放大：{small} → {grown}")
+            node = d._node("code-syllable-mark")
+            check(node, f"没有标出 {syllable}")
+            mark = [int(v) for v in re.findall(r"-?\d+", node["bounds"])]
+            check(abs(mark[0] - words[i][0]) <= 2.5 * vp and abs(mark[2] - words[i][1]) <= 2.5 * vp,
+                  f"底色 {mark[0]}–{mark[2]}，{syllable} 画在 {words[i][0]}–{words[i][1]}")
+            d.shot("kb", f"{base}：小行第一下点 {syllable}，底色正在它下面")
+            one = first([d.cands()[1]])
+            d.pick(d.cands()[1])
+            time.sleep(0.5)
+            check(one in d.preedit() and not d._node("code-syllable-mark"), f"选「{one}」后 {d.preedit()}，底色还在")
+            d.shot("kb", f"{base}：选「{one}」后行缩回，没有底色")
+            d.space()
+            t = d.field_text()
+            check(len(t) == 3 and t[i] == one, f"选「{one}」后上屏「{t}」")
+            d.clear()

@@ -115,7 +115,7 @@ fn a_syllable_taken_ends_the_filters_before_it_and_backspace_undoes_the_last_fir
 }
 
 #[test]
-fn a_word_picked_leaves_the_bar_to_the_next_keys_and_backspace_takes_it_back_with_its_syllable() {
+fn a_word_picked_leaves_the_bar_to_the_next_keys_and_is_taken_back_before_its_syllable() {
     world().run(|e| {
         let all = e.keys(SHUANGPIN, "hhhh");
         let pa = take(e, &all, "pa");
@@ -123,6 +123,8 @@ fn a_word_picked_leaves_the_bar_to_the_next_keys_and_backspace_takes_it_back_wit
         let one = listed(&pa).iter().position(|t| t == "怕").expect("a character alone");
         let next = e.press(SHUANGPIN, event::PICK, one as i32);
         assert!(text(&next.preedit).starts_with('怕') && bar(&next)[0] == "hua", "{:?}", text(&next.preedit));
+        let back = e.press(SHUANGPIN, event::BACKSPACE, 0);
+        assert_eq!((text(&back.preedit), bar(&back)), ("pa hua".to_string(), bar(&pa)));
         let back = e.press(SHUANGPIN, event::BACKSPACE, 0);
         // as on the 18 keys
         assert_eq!((text(&back.preedit), bar(&back)), ("hua hua".to_string(), bar(&all)));
@@ -169,7 +171,10 @@ fn an_aux_code_filters_the_syllable_listed_and_the_pick_is_its_own() {
         let typed = e.keys(SHUANGPIN, "hhhh");
         assert_eq!(text(&typed.preedit), "hua hua");
         let tapped = e.press(SHUANGPIN, event::TAP, 1);
-        assert_eq!((listed(&tapped), tapped.syllable_listed), (vec!["花".to_string(), "话".into()], 0));
+        assert_eq!(
+            (listed(&tapped), tapped.syllable_listed),
+            (vec!["花".to_string(), "话".into(), "怕".into(), "爬".into()], 0)
+        );
         assert!(tapped.aux_code_offered);
         // the key 话's code starts on
         let found = ('a'..='z').any(|c| {
@@ -221,4 +226,25 @@ fn every_filters_way_is_the_same_for_a_syllable_listed() {
     assert!(first.iter().any(|l| l == &["话"]) && first.iter().any(|l| l.is_empty()), "{first:?}");
     assert_eq!(keep(StrokeMode::PerChar), first);
     assert_eq!(keep(StrokeMode::Any), first);
+}
+
+// a table that is there and does not read is told, once; one the text pack is too old to have is not
+#[test]
+fn an_aux_code_table_that_does_not_read_is_told() {
+    let told = |file: Option<&str>| {
+        let mut w = world();
+        w.settings.aux_code = AuxScheme::Moqi;
+        if let Some(text) = file {
+            w.put(AuxScheme::Moqi.file().unwrap(), text.into());
+        }
+        w.run(|e| {
+            for _ in 0..2 {
+                assert!(!e.keys(SHUANGPIN, "hw").aux_code_offered);
+                e.reset(SHUANGPIN);
+            }
+        });
+        w.told()
+    };
+    assert_eq!(told(None), Vec::<String>::new());
+    assert_eq!(told(Some("no codes\n")), ["cannot read engine/table/auxcode-moqi.data: no aux codes: Empty"]);
 }

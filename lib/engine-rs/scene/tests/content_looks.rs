@@ -1,4 +1,4 @@
-//! Kotlin ContentLooksTest: the text on a key, each of a theme's looks on material-light.
+//! The text on a key, each of a theme's looks on material-light.
 mod common;
 use common::*;
 use std::rc::Rc;

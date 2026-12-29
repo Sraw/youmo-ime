@@ -4,44 +4,13 @@
  */
 package org.fcitx.fcitx5.android.scene.rules
 
-import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SplitKeyboardTest {
-
-    @Test
-    fun eachHalfIsAFullGridAgainstTheRoomInTheMiddle() {
-        val sizes = Sizes(800)
-        val row = sizes.row(listOf("q", "w", "e", "r", "t"), listOf("y", "u", "i", "o", "p"), "_")
-        assertEquals(listOf("q", "w", "e", "r", "t", "_", "y", "u", "i", "o", "p"), row.map { it.first })
-        assertEquals(1.0, row.sumOf { it.second }, 1e-5)
-        // nothing at the edges: the gap in the middle, the letters as wide as each other
-        assertEquals(sizes.gap, row[5].second)
-        assertEquals(1, row.map { it.second }.filterIndexed { i, _ -> i != 5 }.distinct().size)
-    }
-
-    @Test
-    fun theRoomBetweenIsWhatTenLettersAtTheirWidestLeave() {
-        // a small phone on its side: 480 of 640 dp in letters
-        assertEquals(0.25, Sizes(640).gap, 1e-5)
-        assertEquals(640 * Sizes(640).letter, SplitKeyboard.KEY_DP.toDouble(), 1e-3)
-        // a tablet: no wider than MAX_GAP, the letters wider then
-        assertEquals(SplitKeyboard.MAX_GAP, Sizes(1280).gap)
-        // a phone upright, split all the same: letters narrower than their widest, some room kept
-        assertEquals(SplitKeyboard.MIN_GAP, Sizes(360).gap)
-    }
-
-    @Test
-    fun theBottomRowKeepsItsKeysAsWideInLettersAndTheSpaceFills() {
-        val sizes = Sizes(800)
-        assertEquals(sizes.letter * 1.5, sizes.width(0.15), 1e-6)
-        assertEquals(0.0, sizes.width(0.0))
-    }
 
     @Test
     fun theOtherBoardsGoToASideOnlyWhileTheLettersSplit() {
@@ -109,10 +78,5 @@ class SplitKeyboardTest {
         assertNull(SplitKeyboard.placement(left, right, splitting = true, lettersShown = true, widthDp = 800))
         assertEquals(SplitKeyboard.Placement(right, SplitKeyboard.dockWidth(800)), SplitKeyboard.placement(left, right, true, false, 800))
         assertNull(SplitKeyboard.placement(left, full, splitting = true, lettersShown = false, widthDp = 800))
-    }
-
-    @Test
-    fun aHalfOfOtherThanFiveKeysIsAMistake() {
-        assertFailsWith<IllegalArgumentException> { Sizes(800).row(List(6) { it }, List(5) { it }, -1) }
     }
 }

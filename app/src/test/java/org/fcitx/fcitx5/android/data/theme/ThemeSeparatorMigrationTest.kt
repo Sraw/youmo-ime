@@ -4,6 +4,9 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipInputStream
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
@@ -17,6 +20,7 @@ import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
+import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -31,9 +35,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.util.zip.ZipInputStream
 
 /** Old packs get the app's 分词 once per install or restore; never one imported later, and never a start lost to it. */
 @RunWith(RobolectricTestRunner::class)
@@ -119,6 +120,21 @@ class ThemeSeparatorMigrationTest : ThemePackFixture() {
         val later = old("later")
         run()
         assertFalse(later.separated())
+    }
+
+    // the engine did not load: no marker touched, whatever the last start left
+    @Test
+    fun withoutTheLibraryTheNextStartThatHasItDoesIt() {
+        val file = old("mine")
+        withoutLibrary { run() }
+        assertFalse(marker.parentFile!!.exists())
+        trying.parentFile!!.mkdirs()
+        trying.writeText("")
+        withoutLibrary { run() }
+        assertEquals(listOf(trying.name), marker.parentFile!!.list()!!.toList())
+        assertFalse(file.separated())
+        run()
+        assertTrue(file.separated())
     }
 
     // not before themes can be written: nothing, no marker; the next able start does it

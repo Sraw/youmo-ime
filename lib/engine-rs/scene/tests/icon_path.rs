@@ -1,4 +1,4 @@
-//! Kotlin IconPathTest: an icon's path data made absolute, and its refusals.
+//! An icon's path data made absolute, and its refusals.
 use youmo_scene::theme::icon_path::{self, MAX_ARC_CUBICS, MAX_NUMBERS, Read, java_double};
 use youmo_scene::theme::shape_path::Segment::{self, Close, Cubic, Line, Move, Quad};
 
@@ -93,6 +93,12 @@ fn bad_path_data_says_why() {
     assert_eq!("'5' at 6: Z takes no numbers", bad("M0 0Z5"));
     assert_eq!("'2' at 14 is no arc flag (0 or 1)", bad("M0 0A1 1 0 0 2 1 1"));
     assert_eq!("1e999 at 2 is past a number's range", bad("M1e999 0"));
+}
+
+#[test]
+fn more_numbers_than_the_budget_are_too_many() {
+    assert_eq!(Read::TooMany, icon_path::parse("M0 0 1 1", 3));
+    assert!(matches!(icon_path::parse("M0 0 1 1", 4), Read::Ok { numbers: 4, .. }));
 }
 
 #[test]

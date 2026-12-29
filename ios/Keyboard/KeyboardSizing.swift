@@ -14,7 +14,7 @@ final class KeyboardSizing {
     // the code row grown for editing: the keyboard as much taller
     private var codeGrown = false
     // the first candidate's block as last read: of this theme, turned or not, 首选词加底色 or not
-    private var blocked: (theme: ObjectIdentifier, turned: Bool, block: Bool)?
+    private var blocked: (theme: SceneTheme, scenes: [String], block: Bool)?
 
     /// [rows]: the bar over the keys, held to [view]'s edges here.
     init(view: UIView, rows: UIView, bar: CandidateBar, keys: SceneView) {
@@ -31,6 +31,14 @@ final class KeyboardSizing {
         NSLayoutConstraint.activate([leading, trailing, bottom, barHeight, height,
                                      rows.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.barTop)])
         bar.magnifierHost = view
+        // over the keys, wherever 单手 or 分体 puts them
+        let moved = { [weak bar, weak keys] in
+            guard let hands = keys?.hands.beside, let split = keys?.split?.beside else { return }
+            bar?.beside = (hands.left + split.left, hands.right + split.right)
+        }
+        keys.hands.moved = moved
+        keys.split?.moved = moved
+        keys.hands.slid = { [weak bar] m, was, now in bar?.slide(m, was: was, now: now) }
         bar.codeGrown = { [weak self] on in
             self?.codeGrown = on
             self?.heights()
@@ -62,7 +70,12 @@ final class KeyboardSizing {
         leading.constant = side
         trailing.constant = -side
         bottom.constant = -CGFloat(r.bottom)
-        keys.compact = r.compact
+        if keys.compact != r.compact {
+            keys.compact = r.compact
+            // a table's keys may show something else at another height
+            if keys.method.table != nil { keys.method.table = keys.tableShown(letters: keys.method.letters) }
+        }
+        showBlock()
         bar?.syllablesInWords = r.syllablesInWords
         heights()
     }
@@ -89,10 +102,18 @@ final class KeyboardSizing {
     }
 
     private func showBlock() {
-        guard let theme = keys?.sceneTheme?.theme, let screen = view?.window?.screen.bounds.size else { return }
-        let now = (ObjectIdentifier(theme), screen.width > screen.height, style.firstBlock)
-        if let blocked, blocked == now { return }
-        blocked = now
-        bar?.block = firstBlock(theme: theme, turned: now.1, block: now.2)
+        guard let keys, let theme = keys.sceneTheme?.theme, let screen = view?.window?.screen.bounds.size else { return }
+        let turned = screen.width > screen.height
+        let scenes = windowScenes(landscape: turned, compact: keys.compact, keyStyle: keys.keyStyleJson)
+        let block = style.firstBlock
+        if let blocked, blocked.theme === theme, (blocked.scenes, blocked.block) == (scenes, block) { return }
+        blocked = (theme, scenes, block)
+        let looks = ThemeLooks(bar: sceneBarLook(theme: theme, scenes: scenes, block: block),
+                               shell: sceneShellLook(theme: theme, scenes: scenes),
+                               tabs: scenePickerLook(theme: theme, scenes: scenes, side: false), files: keys.painter.files)
+        bar?.theme = looks
+        keys.hands.theme = looks
+        keys.split?.theme = looks
+        bar?.iconSizes = barIconSizes(theme: theme, scenes: scenes)
     }
 }

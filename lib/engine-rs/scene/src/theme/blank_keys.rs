@@ -1,4 +1,4 @@
-//! Kotlin `BlankKeys`: a theme that hides everything on shift, backspace, space or enter, in some scene or state, and
+//! A theme that hides everything on shift, backspace, space or enter, in some scene or state, and
 //! lays no picture there instead, leaves a key no one can find; packs are refused for it (rule 5).
 use crate::engine::env::Env;
 use crate::engine::measure::{FixedMeasurer, Material};
@@ -15,6 +15,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 pub const REQUIRED_ROLES: [&str; 4] = ["shift", "backspace", "space", "enter"];
+/// Bumped when what is found changes: a pack checked under another rule is checked again (Android's stamp).
 pub const RULE: i32 = 5;
 const FORMS: [&str; 7] = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
 const MAX_SCENE_SETS: usize = 512;
@@ -67,7 +68,7 @@ impl std::fmt::Display for Blank {
     }
 }
 
-/// Kotlin `unions`: every union of up to three of [sets], in the order first met, or None past [MAX_SCENE_SETS].
+/// Every union of up to three of [sets], in the order first met, or None past [MAX_SCENE_SETS].
 fn unions<T: Ord + Clone>(sets: &[BTreeSet<T>], possible: &dyn Fn(&BTreeSet<T>) -> bool) -> Option<Vec<BTreeSet<T>>> {
     let each: Vec<&BTreeSet<T>> = sets.iter().filter(|s| !s.is_empty() && possible(s)).collect();
     let mut out: Vec<BTreeSet<T>> = vec![BTreeSet::new()];
@@ -115,7 +116,7 @@ fn env(scenes: &Set, board: &str, base: Option<&str>) -> Env {
     e
 }
 
-/// Kotlin `BlankKeys.find`: up to [limit] blank keys over [boards], trying every scene and state set the theme's
+/// Up to [limit] blank keys over [boards], trying every scene and state set the theme's
 /// fill, hidden and sticker styles could combine into.
 pub fn find(theme: &Rc<Theme>, boards: &[Board], limit: usize) -> Vec<Blank> {
     let deciding: Vec<&crate::theme::selector::Selector> = theme

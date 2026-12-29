@@ -44,8 +44,6 @@ fn an_old_first_stays_till_the_stored_settings_are_told_and_then_goes_by_them() 
     let others = |t: &mut Typist| {
         t.set_method(im::WUBI, true).unwrap();
         t.set_use_habits(true).unwrap();
-        t.set_model_level("LOW").unwrap();
-        t.set_settings("HIGH", &["L_N".to_string()]).unwrap();
     };
     assert_eq!(phone.run(others), as_it_was, "what else a host calls says nothing of 调频");
     let told = phone.run(|t| {
@@ -128,6 +126,42 @@ fn a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used() {
     assert_eq!(notices("notice-new", false, &[], &all), [false; 5], "a new install");
     let strokes = [("Wubi/OrderPolicy", "Freq"), ("Stroke/OrderPolicy", "No")];
     assert_eq!(notices("notice-strokes", true, &strokes, &[im::WUBI, im::STROKE, im::STROKE]), [false, true, false]);
+}
+
+// @Uat("TBL-103")
+#[test]
+fn a_restored_backup_of_073_tells_of_the_order_where_the_table_is_first_used() {
+    let old = Phone::new("notice-copied");
+    record_of_073(&old.user);
+    let copy = old.user.join("copy");
+    old.run(|t| t.export_words(&copy).map(drop).unwrap());
+    let restored = |name: &str, used: bool, stored: &[(&str, &str)]| {
+        let phone = Phone::new(name);
+        if used {
+            record_of_073(&phone.user);
+        }
+        phone.run(|t| {
+            t.set_options("HIGH", &options(stored)).unwrap();
+            assert_eq!(told(t, im::WUBI), used && stored.is_empty(), "{name}: its own upgrade");
+        });
+        let stash = phone.user.join("learn.restore/1");
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(&copy, stash.join("learning.fxlb")).unwrap();
+        // taken in by a start that is killed before anything is shown
+        phone.run(|t| t.set_options("HIGH", &options(stored)).unwrap());
+        assert!(!stash.exists(), "{name}");
+        let mut out = Vec::new();
+        for _ in 0..2 {
+            phone.run(|t| {
+                t.set_options("HIGH", &options(stored)).unwrap();
+                out.extend([im::PINYIN, im::STROKE, im::WUBI].map(|im| told(t, im)));
+            });
+        }
+        out
+    };
+    assert_eq!(restored("notice-restored", false, &[]), [false, false, true, false, false, false], "once");
+    assert_eq!(restored("notice-restored-on", false, &FREQ), [false; 6], "its order by use was on");
+    assert_eq!(restored("notice-restored-used", true, &[]), [false; 6], "told on this phone before");
 }
 
 // @Uat("TBL-110")

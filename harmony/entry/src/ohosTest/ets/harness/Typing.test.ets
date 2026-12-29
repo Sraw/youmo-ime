@@ -1,14 +1,24 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { afterCase, harnessCase } from './Strict';
-import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
+import { afterCase, harnessCase, present } from './Strict';
+import { VoiceHooks } from '../../../main/ets/ime/FieldVoice';
+import { Typing } from '../../../main/ets/ime/Typing';
 import { Piece } from '../../../main/ets/ime/VoiceLost';
+import { VoiceHeat } from '../../../main/ets/ime/VoiceHeat';
+import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
-import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
-import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
-import type { AddressOffer } from 'libyoumo_ohos.so';
+import { nearestEdge, startThatFits } from '../../../main/ets/ime/CodeEdges';
+import { OverApp } from '../../../main/ets/ime/OverApp';
+import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
+import { choose, MorePanel, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { ExpandedGrid, GRID } from '../../../main/ets/ime/ExpandedGrid';
+import { CANDIDATES } from '../../../main/ets/ime/CandidateBar';
+import { ENGLISH } from '../../../main/ets/common/InputMethods';
+import { storeFree } from '../../../main/ets/common/StoreCalls';
+import { AddressOffer, prepareImport } from 'libyoumo_ohos.so';
+import { IMPORT_ASKED, ImportAsk, importFile, importsToDo } from '../../../main/ets/common/WordFiles';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { inputMethodEngine } from '@kit.IMEKit';
@@ -16,7 +26,8 @@ import { preferences } from '@kit.ArkData';
 import { fileIo } from '@kit.CoreFileKit';
 import { Want } from '@kit.AbilityKit';
 import { ComponentContent, FrameNode, UIContext, window } from '@kit.ArkUI';
-import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { abilityDelegatorRegistry, Driver } from '@kit.TestKit';
+import { BAR_TOGGLES, BAR_WORKS } from '../../../main/ets/common/BarButtons';
 
 // 连按两下空格打出 「。」
 const FULL_STOP: Map<string, preferences.ValueType> = new Map<string, preferences.ValueType>([['double_space', 'FullStop']]);
@@ -55,16 +66,62 @@ function bareAlone(_of: Object) {
   BareToolbar()
 }
 
+@Builder
+function noticeAlone(_of: Object) {
+  OverApp()
+}
+
+// the words' cells drawn on the expanded page, as each asks its font
+let cellsMade: number = 0;
+
+@Builder
+function gridAlone(_of: Object) {
+  Column() {
+    ExpandedGrid({
+      measure: (t: string) => t.length * 60,
+      family: () => {
+        cellsMade++;
+        return 'sans-serif';
+      }
+    })
+  }
+  .width('100%')
+  .height(200)
+}
+
+class MoreRoom {
+  high: number = 0;
+}
+
+@Builder
+function moreAlone(room: Object) {
+  Column() {
+    MorePanel()
+  }
+  .width('100%')
+  .height((room as MoreRoom).high)
+}
+
+// where a node is in the window, in px: left, top, right, bottom; the part of it in sight or not
+function placeOf(ui: UIContext, id: string): number[] {
+  const node = present(ui.getFrameNodeById(id), id);
+  const at = node.getPositionToWindow();
+  const size = node.getMeasuredSize();
+  const x = ui.vp2px(at.x);
+  const y = ui.vp2px(at.y);
+  return [x, y, x + size.width, y + size.height];
+}
+
 // the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
 async function drawBar(h: KeyboardHarness): Promise<UIContext> {
   return drawOver(h, wrapBuilder<[Object]>(barAlone), 'bar-hide');
 }
 
-async function drawOver(h: KeyboardHarness, what: WrappedBuilder<[Object]>, shows: string): Promise<UIContext> {
+async function drawOver(h: KeyboardHarness, what: WrappedBuilder<[Object]>, shows: string, given: Object = new Object()): Promise<UIContext> {
   const delegator = abilityDelegatorRegistry.getAbilityDelegator();
   const top = await delegator.getCurrentTopAbility();
   const ui = (await window.getLastWindow(top.context)).getUIContext();
-  const content = new ComponentContent<Object>(ui, what, new Object());
+  const content = new ComponentContent<Object>(ui, what, given);
   ui.getOverlayManager().addComponentContent(content);
   afterCase(() => {
     ui.getOverlayManager().removeComponentContent(content);
@@ -169,15 +226,15 @@ export default function typingHarnessTest() {
             same = kept;
           }, taken: () => {}
         };
-        Typing.voiceBegan(talk);
-        const shown = Typing.voiceCompose('', '今天');
+        Typing.voice.began(talk);
+        const shown = Typing.voice.compose('', '今天');
         const next = new FakeField(inputMethodEngine.PATTERN_EMAIL);
         next.text = '今天';
         next.start = next.end = 2;
         next.preview = '今天';
         h.switchField(next);
         h.clock.advance(100);
-        const took = Typing.voiceCommit('今天');
+        const took = Typing.voice.commit('今天');
         const calls = next.calls.filter((c: string) => c.startsWith('insert'));
         const left = next.preview;
         h.close();
@@ -198,19 +255,19 @@ export default function typingHarnessTest() {
           ImeEvents.attributeChanged(new FakeField(pattern, key).getEditorAttributeSync());
           h.settle();
         };
-        Typing.voiceBegan({
+        Typing.voice.began({
           field: '', restarted: (same: boolean, owns: boolean) => {
             told.push(`${same} ${owns}`);
           }, taken: () => {}
         });
-        Typing.voiceCompose('', '今天');
+        Typing.voice.compose('', '今天');
         turns(inputMethodEngine.ENTER_KEY_TYPE_SEND);
-        const goesOn = Typing.voiceCompose('今天', '天气');
-        Typing.voiceCompose('天气', '');
+        const goesOn = Typing.voice.compose('今天', '天气');
+        Typing.voice.compose('天气', '');
         turns(inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED);
-        const took = Typing.voiceCommit('很好');
+        const took = Typing.voice.commit('很好');
         turns(inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, inputMethodEngine.PATTERN_EMAIL);
-        const elsewhere = Typing.voiceCommit('不去');
+        const elsewhere = Typing.voice.commit('不去');
         const text = field.text;
         h.close();
         expect(goesOn && took && !elsewhere).assertTrue();
@@ -231,7 +288,7 @@ export default function typingHarnessTest() {
         const starts = async (waits: number): Promise<string> => {
           const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEXT));
           let kept = true;
-          Typing.voiceBegan({
+          Typing.voice.began({
             field: '', restarted: (same: boolean) => {
               kept = same;
             }, taken: () => {}
@@ -242,7 +299,7 @@ export default function typingHarnessTest() {
             h.clock.advance(waits);
           }
           h.switchField(next);
-          const took = Typing.voiceCommit('今天');
+          const took = Typing.voice.commit('今天');
           h.close();
           return `${kept} ${took} ${next.text}`;
         };
@@ -291,8 +348,8 @@ export default function typingHarnessTest() {
     it('whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut', 0, async () => harnessCase('TypingHarness/whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField());
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
-        Typing.voiceCompose('', '今天');
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.voice.compose('', '今天');
         const next = new FakeField(inputMethodEngine.PATTERN_URI);
         next.text = 'example.com';
         next.end = next.text.length;
@@ -311,14 +368,14 @@ export default function typingHarnessTest() {
         let taken = 0;
         h.type('nihao');
         Typing.commitFirst();
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {
           taken++;
         } });
-        Typing.voiceCompose('', '今天');
+        Typing.voice.compose('', '今天');
         h.clock.advance(100);
-        Typing.voiceCompose('', '今天天气');
+        Typing.voice.compose('', '今天天气');
         h.clock.advance(100);
-        Typing.voiceCommit('今天天气不错');
+        Typing.voice.commit('今天天气不错');
         h.clock.advance(100);
         const text = field.text;
         h.close();
@@ -336,10 +393,10 @@ export default function typingHarnessTest() {
         for (const goes of ['hidden', 'then hidden', 'has it', 'ends', 'held up', 'refuses']) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
-          Typing.voiceCompose('', begun);
-          const shown = Typing.voiceShows();
+          Typing.voice.compose('', begun);
+          const shown = Typing.voice.shows();
           if (goes === 'refuses') {
             field.inserts = 'throws';
           } else {
@@ -348,9 +405,9 @@ export default function typingHarnessTest() {
           if (goes === 'hidden') {
             h.hide();
           }
-          const took = Typing.voiceCommit(whole);
-          const rest = Typing.voiceRest(whole, shown);
-          Typing.voiceEnded();
+          const took = Typing.voice.commit(whole);
+          const rest = Typing.voice.rest(whole, shown);
+          Typing.voice.ended();
           if (!took) {
             Typing.offerAtNext(rest);
           }
@@ -372,7 +429,7 @@ export default function typingHarnessTest() {
           h.close();
         }
         const offer = '刚才没上屏的：起去公园吧。';
-        expect(said.join(' / ')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, 'held up||',
+        expect(said.join(' / ')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, `held up||${offer}`,
           `refuses|刚才没上屏的：${whole}|刚才没上屏的：${whole}`].join(' / '));
       }));
     // @Uat("VO-121")
@@ -381,14 +438,14 @@ export default function typingHarnessTest() {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
         const pieces: Piece[] = [];
-        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
         field.inserts = 'throws';
         for (const text of ['今天', '很好']) {
-          Typing.voiceCommit(text);
+          Typing.voice.commit(text);
           pieces.push({ text: text, aside: Typing.voiceAside() });
           field.readable = false;
         }
-        Typing.voiceEnded();
+        Typing.voice.ended();
         h.hide();
         Typing.offerPieces(pieces);
         field.readable = true;
@@ -408,12 +465,12 @@ export default function typingHarnessTest() {
         const held = async (then: (h: KeyboardHarness, field: FakeField, has: (now: string) => void) => void): Promise<string> => {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
-          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
           field.inserts = 'throws';
           field.readable = false;
-          Typing.voiceCommit(text);
-          Typing.voiceEnded();
+          Typing.voice.commit(text);
+          Typing.voice.ended();
           Typing.offerAtNext(text);
           then(h, field, (now: string) => {
             field.readable = true;
@@ -434,7 +491,7 @@ export default function typingHarnessTest() {
           }),
           // taken, and a key typed after it
           await held((_h: KeyboardHarness, _field: FakeField, has: (now: string) => void) => has(`${text}a`)),
-          // started again still held up, and it stays shown: let go of
+          // started again still held up, and then seen without it
           await held((h: KeyboardHarness, field: FakeField, has: (now: string) => void) => {
             h.hide();
             h.clock.advance(2000);
@@ -462,7 +519,299 @@ export default function typingHarnessTest() {
             h.switchField(new FakeField());
           })
         ];
-        expect(rows.join(' / ')).assertEqual(' /  /  / 刚才没上屏的：再见 /  / 刚才没上屏的：你好');
+        expect(rows.join(' / ')).assertEqual(' /  / 刚才没上屏的：你好 / 刚才没上屏的：再见 /  / 刚才没上屏的：你好');
+      }));
+    // @Uat("VO-170")
+    it('whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt', 0,
+      async () => harnessCase('TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt', async () => {
+        const said: string[] = [];
+        // neither ever, before what was typed, or late, once read without it
+        for (const taken of ['no', 'yes', 'late']) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voice.commit('你好');
+          Typing.voice.ended();
+          Typing.offerAtNext('你好');
+          h.switchField(field);
+          // the app takes calls again, what was typed goes in, and only then can it be read
+          field.inserts = 'made';
+          if (taken === 'yes') {
+            field.insertTextSync('你好');
+          }
+          Typing.text('很远');
+          h.clock.advance(1100);
+          field.readable = true;
+          // read at 3 s, and again a second later
+          h.clock.advance(2000);
+          const early = Typing.shown.said;
+          if (taken === 'late') {
+            field.text = '你好很远';
+            field.start = field.end = field.text.length;
+          }
+          h.clock.advance(1000);
+          said.push(`${field.text}|${early}|${Typing.shown.said}`);
+          h.close();
+        }
+        expect(said.join(' / ')).assertEqual('很远||刚才没上屏的：你好 / 你好很远|| / 你好很远||');
+      }));
+    // @Uat("VO-170")
+    it('aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt', 0,
+      async () => harnessCase('TypingHarness/aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt', async () => {
+        const moves = (at: number): void => ImeEvents.selectionChanged(at, at);
+        const puts = (field: FakeField, text: string): void => {
+          field.text = text;
+          field.start = field.end = text.length;
+          moves(text.length);
+        };
+        // [what is done once the app took it, what is said after]
+        const rows: [string, (h: KeyboardHarness, field: FakeField) => void][] = [
+          // told to the app, which puts the line in itself
+          ['Return', (h: KeyboardHarness, field: FakeField) => {
+            h.tap('enter');
+            expect(field.calls.some((c: string) => c.startsWith('keyFunction '))).assertTrue();
+            field.text = '你好\n';
+            field.start = field.end = 3;
+          }],
+          ['sent', (_h: KeyboardHarness, field: FakeField) => {
+            puts(field, '你好');
+            puts(field, '');
+          }],
+          ['the cursor moved', (_h: KeyboardHarness, field: FakeField) => {
+            field.start = field.end = 0;
+            moves(0);
+          }],
+          ['the cursor moved by the keyboard', () => Typing.moveCursor(false, -1)],
+          ['a space of the app\'s', (_h: KeyboardHarness, field: FakeField) => {
+            field.text = '你好 ';
+            field.start = field.end = 3;
+          }],
+          ['a character deleted', (h: KeyboardHarness, field: FakeField) => {
+            h.tap('backspace');
+            field.text = '你';
+            field.start = field.end = 1;
+          }],
+          ['the next talk\'s preview', (_h: KeyboardHarness, field: FakeField) => {
+            Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+            Typing.voice.compose('', '今天');
+            field.text = '你好今天';
+            field.start = field.end = 4;
+          }]
+        ];
+        const said: string[] = [];
+        for (const row of rows) {
+          const field = new FakeField(undefined, row[0] === 'Return' ? inputMethodEngine.ENTER_KEY_TYPE_SEND : undefined, '', '', true);
+          const h = await KeyboardHarness.typing(field);
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voice.commit('你好');
+          Typing.voice.ended();
+          Typing.offerAtNext('你好');
+          field.inserts = 'made';
+          field.text = '你好';
+          field.start = field.end = 2;
+          row[1](h, field);
+          field.readable = true;
+          let shown = '';
+          for (let i = 0; i < 8; i++) {
+            h.clock.advance(1000);
+            shown = shown.length > 0 ? shown : Typing.shown.said;
+          }
+          said.push(`${row[0]}:${shown}`);
+          h.close();
+        }
+        expect(said.join(' / ')).assertEqual(rows.map((r) => `${r[0]}:`).join(' / '));
+      }));
+    // @Uat("VO-170")
+    it('wordsThatMayBeInAreSaidWithNothingToPutThemInBy', 0,
+      async () => harnessCase('TypingHarness/wordsThatMayBeInAreSaidWithNothingToPutThemInBy', async () => {
+        const leaves = (h: KeyboardHarness): void => {
+          h.hide();
+          ImeEvents.inputStop();
+          h.switchField(new FakeField());
+        };
+        const has = (field: FakeField, text: string, at: number = text.length): void => {
+          field.readable = true;
+          field.text = text;
+          field.start = field.end = at;
+        };
+        const rows: [string[], (h: KeyboardHarness, field: FakeField) => void, string][] = [
+          // never read
+          [['你好'], (h: KeyboardHarness) => {
+            Typing.text('a');
+            leaves(h);
+          }, '可能没上屏：你好|false'],
+          [['你好'], (h: KeyboardHarness) => {
+            Typing.moveCursor(false, -1);
+            leaves(h);
+          }, '可能没上屏：你好|false'],
+          // read once without it, then held up again
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '说');
+            h.clock.advance(1000);
+            field.readable = false;
+            Typing.moveCursor(false, -1);
+            leaves(h);
+          }, '刚才没上屏的：你好|true'],
+          // the cursor moved in a long note
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '说'.repeat(1500), 1200);
+            ImeEvents.selectionChanged(1200, 1200);
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '可能没上屏：你好|false'],
+          // taken late and sent, then something else there before the next read
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            for (const now of ['你好', '', '嗯']) {
+              has(field, now);
+              ImeEvents.selectionChanged(now.length, now.length);
+            }
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '可能没上屏：你好|false'],
+          // offered, then taken with the keyboard hidden, and its box come back to
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '说');
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+            expect(Typing.shown.said).assertEqual('刚才没上屏的：你好');
+            h.hide();
+            has(field, '说你好');
+            ImeEvents.inputStop();
+            h.switchField(field);
+          }, '|false'],
+          // two of them, both taken, or the first alone
+          [['今天', '很好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '今天，很好');
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '|false'],
+          [['今天', '很好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '今天 ');
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '刚才没上屏的：很好|true']
+        ];
+        const seen: string[] = [];
+        for (const row of rows) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          for (const text of row[0]) {
+            Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+            Typing.voice.commit(text);
+            Typing.voice.ended();
+            Typing.offerAtNext(text);
+          }
+          field.inserts = 'made';
+          row[1](h, field);
+          const said = Typing.shown.said;
+          seen.push(`${said}|${said.length > 0 && Typing.shown.undoable}`);
+          h.close();
+        }
+        expect(seen.join(' / ')).assertEqual(rows.map((r) => r[2]).join(' / '));
+      }));
+    // @Uat("VO-170")
+    it('anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice', 0,
+      async () => harnessCase('TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice', async () => {
+        const seen: string[] = [];
+        for (const told of [true, false]) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voice.commit('你好');
+          Typing.voice.ended();
+          Typing.offerAtNext('你好');
+          field.inserts = 'made';
+          field.readable = true;
+          h.clock.advance(1000);
+          h.clock.advance(1000);
+          h.clock.advance(1000);
+          const offered = Typing.shown.said;
+          field.text = '你好';
+          field.start = field.end = 2;
+          if (told) {
+            ImeEvents.selectionChanged(2, 2);
+          }
+          const after = Typing.shown.said;
+          Typing.undoAct();
+          seen.push(`${offered}|${after}|${field.text}`);
+          h.close();
+        }
+        expect(seen.join(' / ')).assertEqual('刚才没上屏的：你好||你好 / 刚才没上屏的：你好|刚才没上屏的：你好|你好');
+      }));
+    // @Uat("VO-170")
+    it('aFieldThatCannotBeReadIsAskedLessAndLess', 0, async () => harnessCase('TypingHarness/aFieldThatCannotBeReadIsAskedLessAndLess',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        Typing.voice.began({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.shown.showing = true;
+        field.inserts = 'throws';
+        field.readable = false;
+        Typing.voice.commit('你好');
+        Typing.voice.ended();
+        Typing.offerAtNext('你好');
+        field.reads.splice(0);
+        const at: number[] = [];
+        for (let s = 1; s <= 95; s++) {
+          h.clock.advance(1000);
+          if (field.reads.length > 0) {
+            at.push(s);
+          }
+          field.reads.splice(0);
+        }
+        h.close();
+        expect(at.join()).assertEqual('1,3,7,15,31,61,91');
+      }));
+    // @Uat("VO-62")
+    it('thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds', 0,
+      async () => harnessCase('TypingHarness/thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        let level = 1;
+        let mode = 600;
+        let changed: () => void = () => {};
+        let stopped = 0;
+        const told: string[] = [];
+        const heat = new VoiceHeat({
+          heat: () => level,
+          powerMode: () => mode,
+          listen: (c: () => void) => {
+            changed = c;
+          },
+          stop: () => {
+            stopped++;
+          }
+        });
+        heat.watch((l: number, m: number) => {
+          told.push(`${l} ${m}`);
+        });
+        level = 3;
+        changed();
+        mode = 601;
+        h.clock.advance(10000);
+        heat.close();
+        heat.close();
+        changed();
+        h.clock.advance(30000);
+        h.close();
+        expect(told.join()).assertEqual('1 600,3 600,3 601');
+        expect(stopped).assertEqual(1);
       }));
     // @Uat("VO-82")
     it('aTalkShowsNothingOverWhatIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsNothingOverWhatIsSelected',
@@ -473,15 +822,15 @@ export default function typingHarnessTest() {
         field.insertTextSync('明天下午三点开会');
         h.settle();
         h.clock.advance(100);
-        Typing.voiceBegan({ field: '', restarted: (_same: boolean, kept: boolean) => {
+        Typing.voice.began({ field: '', restarted: (_same: boolean, kept: boolean) => {
           owns = kept;
         }, taken: () => {} });
         field.selectByRangeSync({ start: 2, end: 6 });
         h.settle();
         h.clock.advance(100);
-        Typing.voiceCompose('', '上午');
+        Typing.voice.compose('', '上午');
         const kept = field.text;
-        Typing.voiceCommit('上午九点');
+        Typing.voice.commit('上午九点');
         const text = field.text;
         h.close();
         expect(owns).assertFalse();
@@ -507,6 +856,21 @@ export default function typingHarnessTest() {
         expect(said).assertEqual('刚才没上屏的：你好');
         expect(before).assertEqual('');
         expect(after).assertEqual('你好');
+      }));
+    // @Uat("VO-96")
+    it('anOfferStaysAsTheInputMethodChanges', 0, async () => harnessCase('TypingHarness/anOfferStaysAsTheInputMethodChanges',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.offerAtNext('你好');
+        const next = new FakeField();
+        h.switchField(next);
+        Typing.chooseMethod(ENGLISH);
+        const said = Typing.shown.said;
+        Typing.undoAct();
+        const text = next.text;
+        h.close();
+        expect(said).assertEqual('刚才没上屏的：你好');
+        expect(text).assertEqual('你好');
       }));
     // @Uat("VO-96")
     it('anOfferGoesAsItsFieldTurnsIntoAPasswordAndAfterFiveMinutes', 0, async () => harnessCase('TypingHarness/anOfferGoesAsItsFieldTurnsIntoAPasswordAndAfterFiveMinutes',
@@ -811,7 +1175,7 @@ export default function typingHarnessTest() {
       // a slow app: it still copies what is selected
       let answer = (): void => {};
       field.extended = new Promise<void>((done: () => void) => answer = done);
-      Typing.copyOut();
+      Typing.takeOut(false, false);
       h.clock.advance(1000);
       const slow = `${field.start} ${field.end}`;
       answer();
@@ -823,6 +1187,238 @@ export default function typingHarnessTest() {
       expect(slow).assertEqual('0 2');
       expect(text).assertEqual('今天，开会');
     }));
+    // @Uat("KB-519")
+    it('withNothingSelectedTheWholeFieldIsCopiedOrCut', 0, async () => harnessCase('TypingHarness/withNothingSelectedTheWholeFieldIsCopiedOrCut',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        // the field after a mark typed at once, the pasteboard, and what is said
+        const does = async (name: string, field: FakeField, text: string, start: number, end: number = start): Promise<string> => {
+          let copied = '';
+          let count = 0;
+          Typing.board = {
+            set: (t: string): void => {
+              copied = t;
+              count++;
+            },
+            count: (): number => count
+          };
+          h.switchField(field);
+          field.text = text;
+          field.start = start;
+          field.end = end;
+          ImeEvents.selectionChanged(start, end);
+          Typing.shown.said = '';
+          Typing.command(name);
+          // the app's own of a selection is answered
+          if (start !== end) {
+            await h.wait(50);
+          }
+          const said = Typing.shown.said;
+          Typing.text('，');
+          return `${field.text}|${field.copied}${copied}|${said}`;
+        };
+        const password = inputMethodEngine.PATTERN_PASSWORD;
+        const page = new FakeField();
+        page.web = true;
+        const untold = new FakeField();
+        untold.untold = true;
+        const rows = [
+          await does('copy', new FakeField(), '今天开会', 1), await does('copy', new FakeField(), '今天开会', 0, 2),
+          await does('copy', new FakeField(), '', 0), await does('cut', new FakeField(), '今天开会', 1),
+          await does('cut', new FakeField(), '', 0), await does('copy', page, '今天开会', 1), await does('cut', page, '今天开会', 1),
+          // neither asked for
+          await does('copy', new FakeField(password), 'abcd', 2), await does('cut', new FakeField(password), 'abcd', 2),
+          // an app that gives no text is no empty field, and nothing of it goes
+          await does('copy', untold, '今天', 2), await does('cut', untold, '今天', 2)];
+        h.close();
+        expect(rows.join('\n')).assertEqual(['今，天开会|今天开会|已复制', '今天，开会|今天|已复制', '，||没有内容可以复制',
+          '，|今天开会|', '，||没有内容可以剪切', '今，天开会|今天开会|已复制', '，|今天开会|', 'ab，cd||', 'ab，cd||',
+          '今天，||没有复制上', '今天，||没有剪切，字都还在'].join('\n'));
+      }));
+    // @Uat("KB-519")
+    it('whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard', 0, async () => harnessCase('TypingHarness/whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const next: Map<string, (f: FakeField) => void> = new Map([
+          ['nothing', (_f: FakeField): void => {}],
+          ['key', (_f: FakeField): void => {
+            h.tap('q');
+          }],
+          ['mark', (_f: FakeField): void => {
+            Typing.text('，');
+          }],
+          ['backspace', (_f: FakeField): void => {
+            h.tap('backspace');
+          }],
+          ['paste', (_f: FakeField): void => {
+            Typing.command('paste');
+          }],
+          ['cut', (_f: FakeField): void => {
+            Typing.command('cut');
+          }],
+          ['arrow', (_f: FakeField): void => {
+            Typing.command('cursor_left');
+          }],
+          ['slide', (_f: FakeField): void => {
+            h.swipe('space', -1);
+          }],
+          ['restart', (f: FakeField): void => {
+            h.switchField(f);
+          }],
+          ['another', (_f: FakeField): void => {
+            h.switchField(new FakeField());
+          }],
+          ['hide', (_f: FakeField): void => {
+            h.hide();
+          }]
+        ]);
+        const lost: string[] = [];
+        let done = 0;
+        for (const name of ['copy', 'cut']) {
+          for (const app of ['plain', 'web', 'untold', 'deaf', 'never']) {
+            for (const refused of [false, true]) {
+              for (const then of next.keys()) {
+                for (const ms of [0, 50]) {
+                  let board = '';
+                  let count = 0;
+                  // a refusal throws nothing: only the count stays
+                  Typing.board = {
+                    set: (t: string): void => {
+                      if (!refused) {
+                        board = t;
+                        count++;
+                      }
+                    },
+                    count: (): number => count
+                  };
+                  const field = new FakeField();
+                  field.web = app === 'web';
+                  field.untold = app === 'untold';
+                  h.switchField(field);
+                  Typing.shown.showing = true;
+                  Typing.text('今天开会');
+                  // deaf: what was typed is told only after; never: not at all
+                  if (app !== 'deaf' && app !== 'never') {
+                    h.settle();
+                  }
+                  Typing.command(name);
+                  h.clock.advance(ms);
+                  (next.get(then) as (f: FakeField) => void)(field);
+                  if (app !== 'never') {
+                    h.settle();
+                  }
+                  h.clock.advance(1000);
+                  Typing.text('。');
+                  h.settle();
+                  done++;
+                  // ⌫ takes its own character
+                  const kept = (s: string): boolean => (then === 'backspace' ? '今天开' : '今天开会').split('').every((c: string) => s.includes(c));
+                  if (!kept(field.text) && !kept(board)) {
+                    lost.push(`${name} ${app} ${refused} ${then} ${ms}: ${field.text}|${board}`);
+                  }
+                }
+                // 440 in one go hold the main thread past the 6 s the system calls a freeze
+                await new Promise<void>((done: () => void) => {
+                  setTimeout(done, 20);
+                });
+              }
+            }
+          }
+        }
+        h.close();
+        expect(lost.join('\n')).assertEqual('');
+        expect(done).assertEqual(440);
+      }));
+    // @Uat("KB-519")
+    it('aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll', 0, async () => harnessCase('TypingHarness/aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        let board = '';
+        let count = 0;
+        Typing.board = {
+          set: (t: string): void => {
+            board = t;
+            count++;
+          },
+          count: (): number => count
+        };
+        const seen = (): string => `${field.text}|${board}`;
+        // letters half typed go in first, all in the command's own turn
+        h.type('ni');
+        const typed = h.preedit().length > 0;
+        Typing.command('copy');
+        const copied = seen();
+        h.type('hao');
+        Typing.command('cut');
+        const cut = seen();
+        h.settle();
+        // held up, it answers from before what was typed: asked again, its end alone read till then
+        field.stale = '';
+        Typing.text('今天');
+        field.reads.splice(0, field.reads.length);
+        Typing.command('cut');
+        h.clock.advance(120);
+        const waits = `${seen()} ${Math.max(...field.reads) < 1000}`;
+        field.stale = undefined;
+        h.settle();
+        h.clock.advance(60);
+        const told = seen();
+        h.settle();
+        // a selection is the app's own to copy
+        Typing.text('明天');
+        h.settle();
+        field.selectByRangeSync({ start: 0, end: 1 });
+        h.settle();
+        field.reads.splice(0, field.reads.length);
+        Typing.command('copy');
+        const selected = field.reads.every((n: number) => n < 1000);
+        await h.wait(50);
+        h.close();
+        expect(typed).assertTrue();
+        expect(copied).assertEqual('你|你');
+        expect(cut).assertEqual('|你好');
+        expect(waits).assertEqual('今天|你好 true');
+        expect(told).assertEqual('|今天');
+        expect(selected).assertTrue();
+      }));
+    // @Uat("KB-470")
+    it('returnSendsInAKnownChatAndHeldBreaksTheLine', 0, async () => harnessCase('TypingHarness/returnSendsInAKnownChatAndHeldBreaksTheLine',
+      async () => {
+        const box = (app: string, pattern: number = inputMethodEngine.PATTERN_TEXT, placeholder: string = '',
+          enter: number = inputMethodEngine.ENTER_KEY_TYPE_NEWLINE): FakeField => new FakeField(pattern, enter, '', app, false, placeholder);
+        const chat = box('com.tencent.wechat');
+        const h = await KeyboardHarness.typing(chat, new Map([['enter_sends', true]]));
+        // what Return shows, and does: tapped, then as 换行
+        const does = (field: FakeField): string => {
+          h.switchField(field);
+          field.calls.splice(0, field.calls.length);
+          h.tap('enter');
+          const tapped = field.calls.splice(0, field.calls.length).join();
+          Typing.newline();
+          h.settle();
+          return `${Typing.shown.action}: ${tapped}: ${field.calls.join()}`;
+        };
+        const send = inputMethodEngine.ENTER_KEY_TYPE_SEND;
+        const line = inputMethodEngine.ENTER_KEY_TYPE_NEWLINE;
+        const rows = [does(chat), does(box('com.tencent.mqq')), does(box('com.tencent.wechat', inputMethodEngine.PATTERN_TEXT, '这一刻的想法')),
+          does(box('com.example.notes')), does(box('com.tencent.wechat', inputMethodEngine.PATTERN_PASSWORD))];
+        // what is typed goes in first, and is not sent
+        h.switchField(chat);
+        chat.calls.splice(0, chat.calls.length);
+        h.type('ni');
+        h.tap('enter');
+        h.settle();
+        const typed = chat.calls.filter((c: string) => c.startsWith('insert') || c.startsWith('keyFunction')).join();
+        await h.put('enter_sends', false);
+        const off = does(box('com.tencent.wechat'));
+        h.close();
+        const sends = `send: keyFunction ${send}: keyFunction ${line}`;
+        const breaks = `enter: keyFunction ${line}: keyFunction ${line}`;
+        expect(rows.join('\n')).assertEqual([sends, sends, breaks, breaks, breaks].join('\n'));
+        expect(typed).assertEqual('insert ni');
+        expect(off).assertEqual(breaks);
+      }));
     // @Uat("VO-82")
     it('aTalkShowsInTheFieldAgainOnceNothingIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsInTheFieldAgainOnceNothingIsSelected',
       async () => {
@@ -832,7 +1428,7 @@ export default function typingHarnessTest() {
         field.insertTextSync('明天下午三点开会');
         h.settle();
         h.clock.advance(100);
-        Typing.voiceBegan({ field: '', restarted: (_same: boolean, owns: boolean) => {
+        Typing.voice.began({ field: '', restarted: (_same: boolean, owns: boolean) => {
           told.push(owns);
         }, taken: () => {} });
         field.selectByRangeSync({ start: 2, end: 6 });
@@ -1050,16 +1646,20 @@ export default function typingHarnessTest() {
           new Map<string, preferences.ValueType>([['input_methods', '["engine-stroke"]']]));
         // the words are read off the main thread: strokes typed before them list characters alone, not listed again
         for (let tries = 0; tries < 50 && !Typing.shown.candidates.includes('晚上'); tries++) {
-          while (Typing.shown.code !== '') {
+          for (let left = 40; Typing.shown.code !== ''; left--) {
+            if (left === 0) {
+              throw new Error(`40 backspaces leave ${Typing.shown.code}`);
+            }
             h.tap('backspace');
-            h.settle();
+            // lets the main thread go too, as below
+            await h.wait(1);
           }
           await new Promise<void>((done: () => void) => {
             setTimeout(done, 100);
           });
           for (const c of "sz'sh'sz'nn'sz'pz") {
             Typing.key(c);
-            h.settle();
+            await h.wait(1);
           }
         }
         Typing.codeCursorTo(1);
@@ -1201,6 +1801,83 @@ export default function typingHarnessTest() {
       expect(Math.abs(wide[0] - wide[2]) <= 1 && wide[1] > wide[0]).assertTrue();
       expect(wide[0] + wide[1] + wide[2] > ui.vp2px(300)).assertTrue();
     }));
+    it('theExpandedPageMakesOnlyTheRowsInView', 0, async () => harnessCase('TypingHarness/theExpandedPageMakesOnlyTheRowsInView', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const density = PANEL_ROOM.density;
+      afterCase(() => {
+        PANEL_ROOM.density = density;
+      });
+      PANEL_ROOM.density = h.acts.density;
+      h.type('yi');
+      const measure = (t: string): number => t.length * 60;
+      CANDIDATES.scened(present(h.acts.theme, 'theme'), false);
+      CANDIDATES.layOut(Typing.shown, false, h.acts.pxWidth, measure);
+      GRID.open(0, h.acts.pxWidth, false, measure);
+      while (GRID.rows.length < 60) {
+        const had = GRID.rows.length;
+        GRID.more(measure);
+        if (GRID.rows.length === had) {
+          break;
+        }
+      }
+      const rows = GRID.rows.length;
+      cellsMade = 0;
+      await drawOver(h, wrapBuilder<[Object]>(gridAlone), 'page-grid');
+      let looks = 0;
+      await h.until(() => ++looks > 10, 5000);
+      const words = GRID.rows.reduce((n: number, r) => n + r.places.length, 0);
+      const opened = cellsMade;
+      GRID.list.scrollToIndex(30);
+      looks = 0;
+      await h.until(() => ++looks > 10, 5000);
+      const scrolled = cellsMade - opened;
+      h.close();
+      const few = rows >= 60 && opened > 0 && opened < words / 2 && scrolled > 0 && scrolled < words / 2;
+      // how many, in the failure
+      expect(few ? '' : `${rows} rows, ${words} words: ${opened} made, ${scrolled} more scrolled`).assertEqual('');
+    }));
+    // @Uat("MN-100")
+    it('aNoticesButtonIsWholeOnTheScreenAtTheLargestText', 0, async () => harnessCase('TypingHarness/aNoticesButtonIsWholeOnTheScreenAtTheLargestText',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const app = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext();
+        const room = [PANEL_ROOM.density, PANEL_ROOM.above, PANEL_ROOM.code];
+        afterCase(() => {
+          app.setFontSizeScale(1);
+          PANEL_ROOM.density = room[0];
+          PANEL_ROOM.above = room[1];
+          PANEL_ROOM.code = room[2];
+        });
+        Typing.tell('已删除', () => {
+        }, undefined, 60_000);
+        const ui = await drawOver(h, wrapBuilder<[Object]>(noticeAlone), 'undo-act');
+        PANEL_ROOM.density = ui.vp2px(1);
+        PANEL_ROOM.above = ui.vp2px(120);
+        PANEL_ROOM.code = 0;
+        const wide = ui.px2vp((await window.getLastWindow(ui.getHostContext() as Context)).getWindowProperties().windowRect.width);
+        const seen: string[] = [];
+        const whole: boolean[] = [];
+        for (const scale of [1, 1.75, 3.2]) {
+          app.setFontSizeScale(scale);
+          for (const said of ['已删除', '导入语音包后才能使用语音输入', '刚才没上屏的：今天下午三点在公司楼下的咖啡馆见面，记得带上电脑和充电器']) {
+            Typing.tell(said, () => {
+            }, '去导入', 60_000);
+            let looks = 0;
+            await h.until(() => ++looks > 10, 5000);
+            const act = ui.getFrameNodeById('undo-act');
+            const words = ui.getFrameNodeById('said');
+            const left = act?.getPositionToWindow().x ?? -1;
+            const right = left + ui.px2vp(act?.getMeasuredSize().width ?? 0);
+            const from = words?.getPositionToWindow().x ?? -1;
+            const to = from + ui.px2vp(words?.getMeasuredSize().width ?? 0);
+            seen.push(`${scale} ${said.length}: ${Math.round(from)}-${Math.round(to)} ${Math.round(left)}-${Math.round(right)} of ${Math.round(wide)}`);
+            whole.push(from >= 15 && to <= left + 1 && right <= wide - 15 && right - left >= 3 * 14 * Math.min(scale, 1.75));
+          }
+        }
+        h.close();
+        // where they stood, in the failure
+        expect(whole.every((w: boolean) => w) ? '' : seen.join('; ')).assertEqual('');
+      }));
     // put away by the arrow, the addresses stay so while their field only changes its Return key; another field's cover the bar
     // @Uat("TB-396")
     it('addressesPutAwayStaySoInTheirField', 0, async () => harnessCase('TypingHarness/addressesPutAwayStaySoInTheirField', async () => {
@@ -1343,6 +2020,225 @@ export default function typingHarnessTest() {
       expect(said).assertEqual('主题放进展开栏了，剪贴板挪到了面板');
       expect(open).assertTrue();
     }));
+    // by real fingers: a cell the panel cuts off can be neither tapped nor held
+    // @Uat("TB-487")
+    it('everyCellOfMoreIsReachedHoweverLowTheKeys', 0, async () => harnessCase('TypingHarness/everyCellOfMoreIsReachedHoweverLowTheKeys', async () => {
+      const keys = BAR_WORKS.filter((k: string) => k !== 'hide' && !BAR_TOGGLES.includes(k));
+      const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([
+        ['toolbar_buttons', `|,hide,+,${keys.map((k: string) => `+${k}`).join()}`]]));
+      const was: [string[], number, boolean, number] = [TOOLBAR.works, TOOLBAR.room, TOOLBAR.menu, TOOLBAR.reserved];
+      afterCase(() => {
+        TOOLBAR.works = was[0];
+        TOOLBAR.room = was[1];
+        TOOLBAR.menu = was[2];
+        TOOLBAR.reserved = was[3];
+        TOOLBAR.pressing = '';
+        TOOLBAR.pressingInPanel = false;
+      });
+      TOOLBAR.room = 360;
+      TOOLBAR.menu = true;
+      TOOLBAR.reserved = 0;
+      const driver = Driver.create();
+      const wrong: string[] = [];
+      const rows: string[] = [];
+      // the keys as high as they come, at their lowest, and on a screen on its side
+      for (const high of [244, 160, 189]) {
+        for (const cells of [13, 17]) {
+          const shown = keys.slice(0, cells - 1).concat('settings');
+          TOOLBAR.works = shown.concat('hide');
+          const room = new MoreRoom();
+          room.high = high;
+          await harnessCase(`TypingHarness/more-${high}-${cells}`, async () => {
+            const on = await drawOver(h, wrapBuilder<[Object]>(moreAlone), 'more-settings', room);
+            let looks = 0;
+            await h.until(() => ++looks > 10, 5000);
+            const panel = placeOf(on, 'more-panel');
+            const middle = (key: string): [number, number] => {
+              const b = placeOf(on, `more-${key}`);
+              return [Math.round((b[0] + b[2]) / 2), Math.round((b[1] + b[3]) / 2)];
+            };
+            const inside = (key: string): boolean => middle(key)[1] > panel[1] && middle(key)[1] < panel[3];
+            // from the top down, as the panel orders them
+            shown.sort((a: string, b: string) => middle(a)[1] - middle(b)[1]);
+            const first = placeOf(on, `more-${shown[0]}`);
+            rows.push(`${Math.round(on.px2vp(first[3] - first[1]))}`);
+            const x = Math.round((panel[0] + panel[2]) / 2);
+            let swipes = 0;
+            for (const key of shown) {
+              while (!inside(key) && swipes < 10) {
+                swipes++;
+                // a fling may run past a row: back for it, as a hand goes
+                const back = middle(key)[1] < panel[1];
+                await driver.swipe(x, Math.round(back ? panel[1] + 20 : panel[3] - 20), x, Math.round(back ? panel[3] - 20 : panel[1] + 20), 600);
+                await driver.delayMs(700);
+              }
+              if (!inside(key) || TOOLBAR.pressing.length > 0) {
+                wrong.push(`${high} ${cells} ${key} ${middle(key)} of ${panel} ${TOOLBAR.pressing}`);
+              }
+            }
+            // held where it came to rest, the last row
+            const held = shown.filter((k: string) => k !== 'settings' && inside(k)).pop() ?? '';
+            const at = middle(held);
+            await driver.longClick(at[0], at[1]);
+            await h.until(() => TOOLBAR.pressing.length > 0, 3000);
+            if (TOOLBAR.pressing !== held || !TOOLBAR.pressingInPanel) {
+              wrong.push(`${high} ${cells} held ${held}: ${TOOLBAR.pressing}`);
+            }
+            TOOLBAR.pressing = '';
+          });
+        }
+      }
+      h.close();
+      expect(wrong.join('; ')).assertEqual('');
+      // thirteen in four lower rows; else as ever and scrolled
+      expect(rows.join(' ')).assertEqual('61 72 72 72 72 72');
+    }));
+    // @Uat("TB-482")
+    it('whatNoFontDrawsIsNoCandidate', 0, async () => harnessCase('TypingHarness/whatNoFontDrawsIsNoCandidate', async () => {
+      const kept = FontGapsMemory.it;
+      const offered = async (lacking: string | undefined): Promise<boolean> => {
+        if (lacking !== undefined) {
+          kept.save([['emoji', lacking]]);
+        }
+        const h = await KeyboardHarness.typing(new FakeField());
+        await h.until(() => kept.get('of').length > 0, 30000);
+        'xiao'.split('').forEach((k: string) => h.tap(k));
+        h.settle();
+        const all = Typing.shown.candidates.includes('😄');
+        h.close();
+        return all;
+      };
+      const drawn = await offered(undefined);
+      const found = kept.get('emoji');
+      afterCase(() => kept.save([['emoji', found]]));
+      const lacking = await offered('😄');
+      expect(`${drawn} ${lacking}`).assertEqual('true false');
+    }));
+    // as after a restore, for which the app has the keyboard let go of the learning: opening the engine at the field's
+    // start holds the main thread, and the first keys may come before the field's cursor, or what it has selected
+    // @Uat("PR-149")
+    it('keysTypedBeforeTheFieldTellsItsCursorAreKept', 0, async () => harnessCase('TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const rows: string[] = [];
+      for (const at of [['', '0', '0'], ['你好', '2', '2'], ['你好', '0', '2']]) {
+        ImeEvents.inputStop();
+        expect(await storeFree(h.engineDir())).assertTrue();
+        const field = new FakeField();
+        field.text = at[0];
+        field.start = Number(at[1]);
+        field.end = Number(at[2]);
+        h.field = field;
+        ImeEvents.attributeChanged(field.getEditorAttributeSync());
+        ImeEvents.inputStart(field);
+        ImeEvents.keyboardShow();
+        h.settle();
+        h.tap('d');
+        ImeEvents.selectionChanged(field.start, field.end);
+        ImeEvents.selectionChanged(field.start, field.end);
+        h.settle();
+        h.tap('z');
+        h.settle();
+        rows.push(h.preedit().replace(/[ |']/g, ''));
+        // the user's own move still ends it
+        ImeEvents.selectionChanged(1, 1);
+        rows.push(h.preedit());
+      }
+      expect(rows.join()).assertEqual('dz,,dz,,dz,');
+    }));
+    // 编码行「输入框里」: on the strip over a selection, the text selected still there; else in the field
+    // @Uat("PR-149")
+    it('theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField', 0, async () => harnessCase('TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map([['code_row_style', 'InField']]));
+      const field = new FakeField(undefined, undefined, '', '', true);
+      field.text = '你好';
+      field.start = 2;
+      field.end = 2;
+      h.field = field;
+      ImeEvents.attributeChanged(field.getEditorAttributeSync());
+      ImeEvents.inputStart(field);
+      ImeEvents.keyboardShow();
+      h.settle();
+      h.tap('d');
+      // an app that selects as its field is focused has the cursor told before
+      ImeEvents.selectionChanged(2, 2);
+      field.start = 0;
+      ImeEvents.selectionChanged(0, 2);
+      h.settle();
+      h.tap('z');
+      h.settle();
+      const rows: string[] = [h.preedit().replace(/[ |']/g, ''), `${field.text}${field.preview}`];
+      h.tap('space');
+      h.settle();
+      rows.push(`${field.text.length > 0 && !field.text.includes('你好')}`);
+      h.tap('d');
+      h.settle();
+      rows.push(field.preview);
+      expect(rows.join()).assertEqual('dz,你好,true,d');
+    }));
+    // a restore asks for the learning each second till it has it
+    // @Uat("PR-149")
+    it('keysTypedAsTheEngineIsLetGoAreKeptInOrder', 0, async () => harnessCase('TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const rows: string[] = [];
+      const code = (): string => h.preedit().replace(/[ |']/g, '');
+      // mid-word it is not let go
+      h.tap('n');
+      const asked = storeFree(h.engineDir());
+      await h.wait(300);
+      h.type('i');
+      rows.push(code());
+      // nor under a finger, whose key is typed at the lift
+      h.tap('space');
+      h.settle();
+      const down = h.press('h');
+      await h.wait(900);
+      h.lift(down, 'h');
+      rows.push(code());
+      h.tap('space');
+      h.settle();
+      // idle: gone, and the next keys have another
+      rows.push(`${await asked}`);
+      h.type('dz');
+      rows.push(code());
+      expect(rows.join()).assertEqual('ni,h,true,dz');
+    }));
+    it('theFieldStartedAgainIsToldFromAnother', 0, async () => harnessCase('TypingHarness/theFieldStartedAgainIsToldFromAnother', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const rows: boolean[] = [Typing.sameField()];
+      h.hide();
+      h.switchField(field);
+      rows.push(Typing.sameField());
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL));
+      rows.push(Typing.sameField());
+      h.switchField(field);
+      rows.push(Typing.sameField());
+      expect(rows.join()).assertEqual('false,true,false,false');
+    }));
+    // @Uat("WD-138")
+    it('keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter', 0, async () => harnessCase('TypingHarness/keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map(), new Map([['picked.txt', '你浩萌\tni hao meng\n']]));
+      const files = h.store().mailFiles;
+      const picked = fileIo.openSync(files.path('picked.txt'));
+      const found = await prepareImport(picked.fd, 'picked.txt', files.path(importFile(5)));
+      fileIo.closeSync(picked);
+      const ask: ImportAsk = { id: 5, name: 'picked.txt', words: found.words };
+      await h.put(IMPORT_ASKED, JSON.stringify(ask));
+      const first = new FakeField();
+      h.switchField(first);
+      // its mark is on the way to the disk
+      h.tap('n');
+      await h.wait(50);
+      h.type('ihao');
+      const typed = h.preedit().replace(/[ |']/g, '');
+      const waits = importsToDo(h.store().read()).length;
+      h.tap('space');
+      h.settle();
+      await h.until(() => importsToDo(h.store().read()).length === 0, 10000);
+      h.type('nihaomeng');
+      expect(`${typed} ${waits} ${first.text} ${Typing.shown.candidates.includes('你浩萌')}`).assertEqual('nihao 1 你好 true');
+    }));
     it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {
       let measures = 0;
       // ten a character, 𠮷 (two units) one of them; Array.from would count its units on the device
@@ -1360,6 +2256,11 @@ export default function typingHarnessTest() {
       measures = 0;
       nearestEdge('a'.repeat(60), 333, width);
       expect(measures <= 7).assertTrue();
+      // "…" is one of the characters measured
+      expect([99, 40, 39, 30, 20, 10, 5].map((room: number) => startThatFits('a𠮷b', room, width)).join()).assertEqual('0,0,1,1,3,4,4');
+      measures = 0;
+      expect(startThatFits('a'.repeat(200), 333, width)).assertEqual(168);
+      expect(measures <= 8).assertTrue();
     }));
   });
 }

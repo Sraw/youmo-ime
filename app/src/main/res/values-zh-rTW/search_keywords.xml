@@ -7,6 +7,12 @@
         <item>五筆畫</item>
         <item>橫豎撇點折</item>
         <item>按筆畫</item>
+        <item>筆畫篩選</item>
+        <item>聲調篩選</item>
+        <item>聲調</item>
+    </string-array>
+    <string-array name="kw_stroke_lift">
+        <item>筆畫篩選靈敏度</item>
     </string-array>
     <string-array name="kw_stroke_commands">
         <item>筆畫篩選</item>
@@ -49,6 +55,14 @@
         <item>前後鼻音</item>
         <item>平翹舌</item>
         <item>方言</item>
+    </string-array>
+    <string-array name="kw_aux_direct">
+        <item>直接輔助碼</item>
+        <item>不用點形</item>
+    </string-array>
+    <string-array name="kw_fuzzy_even">
+        <item>模糊音排序</item>
+        <item>模糊音靠前</item>
     </string-array>
     <string-array name="kw_haptic">
         <item>震動</item>
@@ -170,10 +184,15 @@
         <item>第一個候選</item>
         <item>首選顏色</item>
     </string-array>
-    <string-array name="kw_typos">
+    <string-array name="kw_corrections">
+        <item>糾正錯拼和按偏的鍵</item>
         <item>按錯</item>
         <item>拼錯</item>
-        <item>糾錯</item>
+        <item>臨鍵</item>
+        <item>按重</item>
+        <item>多按</item>
+        <item>少按</item>
+        <item>顛倒</item>
     </string-array>
     <string-array name="kw_model_level">
         <item>卡頓</item>

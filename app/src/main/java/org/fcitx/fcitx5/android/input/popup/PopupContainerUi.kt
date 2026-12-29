@@ -18,7 +18,6 @@ abstract class PopupContainerUi(
     val theme: Theme,
     val outerBounds: Rect,
     val triggerBounds: Rect,
-    val onDismissSelf: PopupContainerUi.() -> Unit
 ) : Ui {
 
     /**
@@ -36,28 +35,19 @@ abstract class PopupContainerUi(
      */
     abstract val offsetY: Int
 
-    fun changeFocus(x: Float, y: Float): Boolean {
-        return onChangeFocus(x - offsetX, y - offsetY)
-    }
+    fun changeFocus(x: Float, y: Float) = onChangeFocus(x - offsetX, y - offsetY)
 
-    /**
-     * [x], [y] axis are relative to container itself.
-     *
-     * @return Whether the gesture should be consumed, ie. no more gesture events should
-     * be dispatched to the trigger view.
-     */
-    abstract fun onChangeFocus(x: Float, y: Float): Boolean
+    /** [x], [y] axis are relative to container itself. */
+    abstract fun onChangeFocus(x: Float, y: Float)
 
+    /** Off the key ([PopupFocus.CANCELLED]) it stays with nothing lit, felt only as the finger comes back. */
     protected inline fun moveFocus(
-        placed: RustPlaced, x: Float, y: Float, from: Int, draw: (Int) -> Boolean, moved: (Int) -> Unit
-    ): Boolean {
+        placed: RustPlaced, x: Float, y: Float, from: Int, draw: (Int) -> Boolean, moved: (Int) -> Unit, felt: (View) -> Unit
+    ) {
         val newFocus = placed.moveTo(x, y)
-        if (newFocus == PopupFocus.CANCELLED) {
-            onDismissSelf(this)
-            return true
-        }
-        if (newFocus != from && draw(newFocus)) moved(newFocus)
-        return false
+        if (newFocus == from || !draw(newFocus)) return
+        moved(newFocus)
+        if (newFocus != PopupFocus.CANCELLED) felt(root)
     }
 
     abstract fun onTrigger(): KeyAction?

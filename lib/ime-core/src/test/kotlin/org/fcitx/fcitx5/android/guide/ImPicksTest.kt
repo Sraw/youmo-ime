@@ -27,13 +27,8 @@ class ImPicksTest {
     private val fresh = ImPicks.Now(listOf(PINYIN, ENGLISH), ImKeyboard.FULL, EngineSettings.XIAOHE)
 
     @Test
-    fun theRowsAndChoicesInTheirOrder() {
+    fun theRowsInTheirOrder() {
         assertEquals(listOf(PINYIN, SHUANGPIN, WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN, STROKE), ImPicks.LISTED)
-        assertEquals(listOf(EngineSettings.XIAOHE, EngineSettings.ZIRANMA, EngineSettings.MS, EngineSettings.SHOUDAO, EngineSettings.LUAN17), ImPicks.SCHEMES)
-        assertEquals(
-            listOf(ImKeyboard.FULL, ImKeyboard.KEYS18, ImKeyboard.KEYS14, ImKeyboard.NINE_KEYS, ImKeyboard.ZHUYIN_NINE, ImKeyboard.ZHUYIN_FULL),
-            ImPicks.keyboards(),
-        )
     }
 
     @Test
@@ -49,6 +44,14 @@ class ImPicksTest {
         assertNull(ImPicks.after(custom, ImPicks.of(custom).toggle(PINYIN).toggle(PINYIN)))
         // re-ticked after: an order of the user's, English after the ticked
         assertEquals(listOf(PINYIN, WUBI, ENGLISH), ImPicks.after(custom, ImPicks.of(custom).toggle(WUBI).toggle(WUBI))?.enabled)
+    }
+
+    // read as 小鹤, the pages for 双拼 would be told of a scheme they do not type
+    @Test
+    fun aSchemeOfTheUsersOwnIsNotTakenForXiaohe() {
+        val own = ImPicks.Now(listOf(SHUANGPIN), ImKeyboard.FULL, "own-0123abcd")
+        assertEquals("own-0123abcd", own.uses(ImKeyboards.Chosen()).scheme.name)
+        assertEquals("XIAOHE", own.copy(scheme = "Gone").uses(ImKeyboards.Chosen()).scheme.name)
     }
 
     @Test

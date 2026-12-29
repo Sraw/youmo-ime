@@ -4,6 +4,7 @@
 //! A glide over the keys (`engine/glide`): the layout's key centres ([`GlideLayout`]) and a path as decoders
 //! walk it ([`GlidePath`]). English's decoder is [`crate::english::GlideDecoder`].
 
+#[cfg(feature = "golden")]
 pub mod dump;
 mod layout;
 mod path;

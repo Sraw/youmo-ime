@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { baseDetected, baseRefusedSaid, INTO_BASE, keptName, Listed, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
+import { baseDetected, baseRefusedSaid, INTO_BASE, keptName, Listed, NotCompiled, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -60,9 +60,14 @@ struct BaseDictionariesPage {
     if (shelf === undefined || this.working.length > 0 || shelf.dir() === undefined) {
       return;
     }
+    // an import may begin while nothing is said of the look
+    let mine = false;
     try {
       const updated = await shelf.updateOwed(false, () => {
-        this.working = UPDATING;
+        if (this.working.length === 0) {
+          this.working = UPDATING;
+          mine = true;
+        }
       });
       if (!updated) {
         return;
@@ -71,7 +76,10 @@ struct BaseDictionariesPage {
       hilog.error(DOMAIN, TAG, 'base update: %{public}s', (e as Error).message);
       await this.ask('词库', UPDATE_FAILED, '确定');
     } finally {
-      this.working = '';
+      // an import may have put its own line there
+      if (mine && this.working === UPDATING) {
+        this.working = '';
+      }
     }
     await this.reread();
   }
@@ -107,7 +115,11 @@ struct BaseDictionariesPage {
       }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'base change: %{public}s', (e as Error).message);
-      this.toast('修改失败');
+      if (e instanceof NotCompiled) {
+        await this.ask('词库', UPDATE_FAILED, '确定');
+      } else {
+        this.toast('修改失败');
+      }
     } finally {
       this.working = '';
     }

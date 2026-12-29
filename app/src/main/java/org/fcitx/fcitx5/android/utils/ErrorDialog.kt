@@ -12,7 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 
-suspend fun Context.importErrorDialog(message: String) {
+/** Given back for the page that shows it to dismiss as it goes. */
+suspend fun Context.importErrorDialog(message: String): AlertDialog =
     withContext(Dispatchers.Main.immediate) {
         AlertDialog.Builder(this@importErrorDialog)
             .setTitle(R.string.import_error)
@@ -21,12 +22,9 @@ suspend fun Context.importErrorDialog(message: String) {
             .setIconAttribute(android.R.attr.alertDialogIcon)
             .show()
     }
-}
 
-suspend fun Context.importErrorDialog(t: Throwable) {
+suspend fun Context.importErrorDialog(t: Throwable): AlertDialog =
     importErrorDialog(t.localizedMessage ?: t.stackTraceToString())
-}
 
-suspend fun Context.importErrorDialog(@StringRes resId: Int, vararg formatArgs: Any?) {
+suspend fun Context.importErrorDialog(@StringRes resId: Int, vararg formatArgs: Any?): AlertDialog =
     importErrorDialog(getString(resId, *formatArgs))
-}

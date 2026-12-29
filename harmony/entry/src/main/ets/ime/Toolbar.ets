@@ -5,10 +5,13 @@ import {
   AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, BarSpot, barSpread, barSwipedAcross, BarToggle,
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
+import {
+  BAR_BUTTON, BAR_NAMES, BAR_TOGGLES, BAR_WORKS, barChoice, barDropRefused, barLit, barMovedSaid, barName, barStateSaid, barWithPins,
+  MORE_GAP, MORE_ROW, moreLit, moreRow
+} from '../common/BarButtons';
 import { TouchGuide } from './Speech';
-import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
-import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
+import { ENGLISH, KEYS_PAGE, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
+import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, hidesKeyboard, holdMs, ToolGround, UNAVAILABLE } from './CandidateBar';
 import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
@@ -16,10 +19,11 @@ import { Shown, Typing } from './Typing';
 import { BAR_FOLD, SUMS, SumState } from './SumOffer';
 import { ADDRESSES, AddressOffers } from './AddressOffers';
 import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
-import { PANEL_ROOM } from './PanelRoom';
+import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost } from './Pet';
 import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './ClipWatch';
 import { VOICE } from './Voice';
+import { VOICE_BOARD } from './VoiceBoard';
 import { Clock } from './Touches';
 import { clipPreview } from 'libyoumo_ohos.so';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
@@ -162,40 +166,47 @@ export function choose(key: string, place: string): void {
 // a sideways move this far is a swipe across the bar, not a tap that wobbled
 const SWIPE_START_VP = 16;
 
-// ToolButton.UNAVAILABLE_ALPHA
-const UNAVAILABLE = 0.38;
+// Android's learning_not_saving
+const NOT_SAVED = '学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。';
 
-// a button lit while what it turns on is on, and faint where it does nothing
+// habits off is lit: the keyboard is not as the user left it
+function isOn(key: string, shown: Shown): boolean {
+  return toggleOf(key, shown)?.on === true || key === 'handwriting' && shown.handwriting && shown.handwritable ||
+    key === 'habits' && !Typing.habits() || key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
+}
+
+// a button's colour on the bar, or in ⋯ while it is off
 function lit(key: string, shown: Shown, colors: Record<string, number>, look?: SceneBarLook): string {
-  // habits off is lit: the keyboard is not as the user left it
-  const on = key === 'handwriting' && shown.handwriting && shown.handwritingHere || key === 'habits' && !Typing.habits() ||
-    key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
-  return on ? colorOf(colors, 'accentKey') :
+  return barLit(key, isOn(key, shown)) ? (look === undefined || CANDIDATES.shell === undefined ? colorOf(colors, 'accentKey') : css(CANDIDATES.shell.toolOnIcon)) :
     look !== undefined ? css(look.icon) : colorOf(colors, 'altKeyText');
 }
 
+// where it does nothing
 function faint(key: string, shown: Shown): number {
-  return key === 'handwriting' && !shown.handwritingHere ? UNAVAILABLE : 1;
+  return key === 'handwriting' && !shown.handwritable ? UNAVAILABLE : 1;
 }
 
-// the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
-const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
+// on or off beside a name that does not change
+const SWITCHES: string[] = ['handwriting', 'floating', 'one_handed'];
 // 按键音 and 振动: the settings page's switches, drawn on or off
 const FEEDBACK: string[] = ['key_sound', 'vibration'];
 // 清掉最近's spans, as Android's LearningOp.Span
 const SPANS: string[][] = [['TenMinutes', '最近 10 分钟'], ['Hour', '最近 1 小时'], ['Today', '今天']];
 const CLEAR_MESSAGE = '这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。';
-// a toggle's state's name, on and off, as Android's ToolbarButtonLooks.said
-const STATES: Map<string, string[]> = new Map([
-  ['trad_simp', ['繁体', '简体']], ['full_width', ['全角', '半角']], ['punctuation', ['中文标点', '英文标点']]
-]);
+// a toggle by what it turns on, as Android's ToolbarButtonLooks.toggle: lit while it is
+const TOGGLE_NAMES: Map<string, string> = new Map([['trad_simp', '繁体'], ['full_width', '全角'], ['punctuation', '中文标点']]);
 
 // the toggle of key offered here, and whether it is on
 function toggleOf(key: string, shown: Shown): BarToggle | undefined {
   return shown.toggles.find((t: BarToggle) => t.key === key);
 }
 
-// a toggle by its state, as Android's ToolbarButtonLooks.said
+// a cell's name in ⋯
+function named(key: string, shown: Shown): string {
+  return TOGGLE_NAMES.get(key) ?? (key === 'habits' ? said(key, shown) : BAR_NAMES.get(key)) ?? '设置';
+}
+
+// what a screen reader says: a toggle with whether it is on
 function said(key: string, shown: Shown): string | undefined {
   if (key === 'word_hint') {
     return Typing.wordHintOn() ? '单词提示：开' : '单词提示：关';
@@ -206,12 +217,11 @@ function said(key: string, shown: Shown): string | undefined {
   if (FEEDBACK.includes(key)) {
     return `${BAR_NAMES.get(key)}：${Typing.feedbackOn(key === 'key_sound') ? '开' : '关'}`;
   }
-  const toggle = toggleOf(key, shown);
-  if (toggle !== undefined) {
-    return STATES.get(key)?.[toggle.on ? 0 : 1];
+  const name = TOGGLE_NAMES.get(key) ?? BAR_NAMES.get(key);
+  if (name === undefined || !SWITCHES.includes(key) && toggleOf(key, shown) === undefined) {
+    return name;
   }
-  const name = BAR_NAMES.get(key);
-  return key !== 'handwriting' ? name : !shown.handwritingHere ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
+  return key === 'handwriting' && !shown.handwritable ? `${name}，这里用不了` : barStateSaid(name, isOn(key, shown));
 }
 
 // a button's picture in its state
@@ -228,7 +238,7 @@ function iconOf(b: BarButton, shown: Shown): string {
 
 // the buttons that do something here now
 function works(shown: Shown): string[] {
-  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
+  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(BAR_TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
     !(k === 'one_handed' && STYLE.floating) && !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain || shown.field !== 'text')));
 }
 
@@ -247,7 +257,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   }
   VOICE.outside();
   // ⋯ stays open over a toggle of the engine's, as Android's status area
-  if (TOGGLES.includes(key)) {
+  if (BAR_TOGGLES.includes(key)) {
     Typing.inTurn('other', () => Typing.flipToggle(key));
     return;
   }
@@ -279,7 +289,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   if (key === 'keyboard') {
     KEYBOARD_PICKER.open();
   } else if (key === 'emoji') {
-    openPanel('Emoji');
+    openPanel(Typing.settingsNow().lastPicker);
   } else if (key === 'clipboard') {
     Typing.inTurn('other', () => Typing.openClipboard());
   } else if (key === 'quick_input') {
@@ -292,12 +302,16 @@ export function act(key: string, openPanel: (send: string) => void): void {
     Typing.openApp(THEMES_PAGE);
   } else if (key === 'input_method_settings') {
     Typing.openMethods();
+  } else if (key === 'key_settings') {
+    Typing.openApp(KEYS_PAGE);
   } else if (key === 'settings') {
     Typing.openApp(SETTINGS_PAGE);
   } else if (key === 'cursor_move') {
     EDITING.show();
   } else if (key === 'floating') {
     STYLE.toggle(FLOATING);
+  } else if (key === 'voice_board') {
+    VOICE_BOARD.open();
   } else if (key === 'one_handed') {
     STYLE.toggle(ONE_HANDED);
   }
@@ -315,6 +329,8 @@ export struct Toolbar {
   @Local addresses: AddressOffers = ADDRESSES;
   @Local wide: number = 0;
   @Local sumRoom: number = 0;
+  // the button under the finger
+  @Local down: string = '';
   @Local pet: PetHost = PET;
   // cells a pet sunk into the bar's start and end takes
   private petRoom: number[] = [0, 0];
@@ -331,6 +347,9 @@ export struct Toolbar {
 
   private held(key: string, e: TouchEvent): void {
     pressFeel(e);
+    if (e.type !== TouchType.Move) {
+      this.down = e.type === TouchType.Down ? key : '';
+    }
     if (!ARROWS.has(key)) {
       return;
     }
@@ -394,6 +413,11 @@ export struct Toolbar {
     } else if (key === 'globe') {
       this.state.command('choose_input_method');
     }
+  }
+
+  // vp: a swipe on ⌄ is as long, as on the candidates' own
+  private high(): number {
+    return PANEL_ROOM.bar / PANEL_ROOM.density;
   }
 
   private swiped(x: number, y: number): void {
@@ -500,6 +524,11 @@ export struct Toolbar {
     return menu.concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
   }
 
+  // vp, of a slot [cell] vp wide
+  private side(name: string, cell: number): number {
+    return barIconVp(this.bar.look, name, cell * PANEL_ROOM.density);
+  }
+
   private tap(b: BarButton): void {
     if (this.arrowTouched && ARROWS.has(b.key)) {
       this.arrowTouched = false;
@@ -518,7 +547,7 @@ export struct Toolbar {
   @Builder
   clipHint(shown: string) {
     Row({ space: 4 }) {
-      BarIcon({ icon: this.icons.get('clipboard'), color: lit(CLIP, this.shown, this.colors, this.bar.look) })
+      BarIcon({ icon: this.icons.get('clipboard'), color: lit(CLIP, this.shown, this.colors, this.bar.look), side: this.side('clipboard', BAR_BUTTON) })
       Text(shown)
         .fontSize(16)
         .fontColor(lit(CLIP, this.shown, this.colors, this.bar.look))
@@ -533,7 +562,7 @@ export struct Toolbar {
     .accessibilityText(CLIP_HINT.masked ? '剪贴板：已隐藏' : `剪贴板：${shown}`)
     .onTouch(pressFeel)
     .onClick(() => Typing.inTurn('other', () => takeClipHint()))
-    .gesture(LongPressGesture().onAction(() => {
+    .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
       KeyFeedback.buzz(true);
       Typing.inTurn('other', () => splitClipHint());
     }))
@@ -628,7 +657,8 @@ export struct Toolbar {
           this.addressRow()
         } else {
           Stack() {
-            BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look) })
+            ToolGround({ on: barLit(b.key, isOn(b.key, this.shown)), down: this.down === b.key, wide: this.cell })
+            BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look), side: this.side(b.icon, this.cell) })
           }
           .opacity(faint(b.key, this.shown))
           .width(this.spotOf(b.key).to - this.spotOf(b.key).from)
@@ -639,12 +669,20 @@ export struct Toolbar {
             b.key === BACK ? (this.state.moreOnly ? '返回工具栏' : '展开工具栏') : b.key === MORE ? '更多' : said(b.key, this.shown) ?? '')
           .onClick(() => this.tap(b))
           .onTouch((e: TouchEvent) => this.held(b.key, e))
-          .gesture(LongPressGesture().onAction(() => {
-            if (b.key !== 'menu' && b.key !== BACK) {
-              KeyFeedback.buzz(true);
-              this.pressed(b.key);
-            }
-          }))
+          .gesture(GestureGroup(GestureMode.Exclusive,
+            // ⌄'s alone; the others' fingers go on to the bar's own swipe
+            PanGesture({ direction: b.key === 'hide' ? PanDirection.Down : PanDirection.None, distance: this.high() })
+              .onActionEnd((e: GestureEvent) => {
+                if (hidesKeyboard(e.offsetX, e.offsetY, this.high())) {
+                  act('hide', this.openPanel);
+                }
+              }),
+            LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
+              if (b.key !== 'menu' && b.key !== BACK) {
+                KeyFeedback.buzz(true);
+                this.pressed(b.key);
+              }
+            })))
           .onDisAppear(() => this.arrowGone(b.key))
           .id(`bar-${b.key === BACK ? 'menu' : b.key}`)
         }
@@ -661,6 +699,9 @@ export struct Toolbar {
   }
 }
 
+// a cell's name in ⋯
+const NAME_FONT = 12;
+
 /** ⋯'s panel: the buttons the bar has no room for or does not show, and the app's settings. */
 @ComponentV2
 export struct MorePanel {
@@ -669,6 +710,13 @@ export struct MorePanel {
   @Param openPanel: (board: string) => void = () => {};
   @Local shown: Shown = Typing.shown;
   @Local state: ToolbarState = TOOLBAR;
+  @Local saved: boolean = true;
+  @Local high: number = 0;
+  @Local noticeHigh: number = 0;
+
+  aboutToAppear(): void {
+    this.saved = Typing.learningSaved();
+  }
 
   private cells(_turns: number): BarButton[] {
     const s = slotsNow();
@@ -678,7 +726,7 @@ export struct MorePanel {
     // the app's settings before the engine's toggles, as Android's (not one the toolbar has no slot for, first here); no
     // button of the bar's, so always here
     const first = here.findIndex((b: BarButton) => !s.overflow.some((o: BarButton) => o.key === b.key));
-    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && TOGGLES.includes(b.key));
+    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && BAR_TOGGLES.includes(b.key));
     here.splice(toggles < 0 ? here.length : toggles, 0, { key: 'settings', icon: 'app-settings' });
     return here;
   }
@@ -708,6 +756,9 @@ export struct MorePanel {
     }
     .width('100%')
     .height('100%')
+    .onSizeChange((_old: SizeOptions, now: SizeOptions) => {
+      this.high = now.height as number;
+    })
     .onDisAppear(() => {
       this.state.clearing = '';
       this.state.pressing = '';
@@ -774,25 +825,74 @@ export struct MorePanel {
     .id('clear-recent-ask')
   }
 
+  // a name's one line, with room for what hangs under it
+  private nameLine(): number {
+    const ui = this.getUIContext();
+    return ui.px2vp(ui.fp2px(NAME_FONT * 1.4));
+  }
+
+  @Computed
+  get row(): number {
+    return moreRow(this.high - (this.saved ? 0 : this.noticeHigh), this.cells(this.state.turns).length, this.nameLine());
+  }
+
   @Builder
   cellsShown() {
+    Scroll() {
+      Column() {
+        if (!this.saved) {
+          Text(NOT_SAVED).fontSize(12).fontColor(colorOf(this.colors, 'keyText')).width('100%')
+            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+            .onSizeChange((_old: SizeOptions, now: SizeOptions) => {
+              this.noticeHigh = now.height as number;
+            })
+            .id('more-not-saved')
+        }
+        this.grid()
+      }
+    }
+    .align(Alignment.Top)
+    .scrollBar(BarState.Off)
+    .width('100%')
+    .height('100%')
+    .backgroundColor(colorOf(this.colors, 'background'))
+    .id('more-panel')
+  }
+
+  @Builder
+  grid() {
     Flex({ wrap: FlexWrap.Wrap }) {
       ForEach(this.cells(this.state.turns), (b: BarButton) => {
-        Column({ space: 6 }) {
-          BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors) })
-          Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
-            .fontSize(12)
+        Column({ space: MORE_GAP }) {
+          Stack() {
+            if (isOn(b.key, this.shown)) {
+              Circle().width('100%').height('100%').fill(colorOf(this.colors, 'genericActiveBackground'))
+            }
+            BarIcon({
+              icon: this.icons.get(b.icon), side: BAR_ICON,
+              color: isOn(b.key, this.shown) ? colorOf(this.colors, 'genericActiveForeground') : lit(b.key, this.shown, this.colors)
+            })
+          }
+          .width(moreLit(this.row, this.nameLine()))
+          .height(moreLit(this.row, this.nameLine()))
+          Text(named(b.key, this.shown))
+            .fontSize(NAME_FONT)
+            // a low row has room for one line: a long name smaller
+            .maxLines(this.row < MORE_ROW ? 1 : Infinity)
+            .minFontSize(this.row < MORE_ROW ? 8 : NAME_FONT)
+            .maxFontSize(NAME_FONT)
             .fontColor(colorOf(this.colors, 'keyText'))
         }
         .justifyContent(FlexAlign.Center)
         .width('25%')
-        .height(72)
+        .height(this.row)
         .accessibilityGroup(true)
+        .accessibilityText(said(b.key, this.shown) ?? named(b.key, this.shown))
         .opacity(faint(b.key, this.shown))
         .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
         .onTouch(pressFeel)
         .onClick(() => act(b.key, this.openPanel))
-        .gesture(LongPressGesture().onAction(() => {
+        .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
           KeyFeedback.buzz(true);
           if (b.key === 'settings') {
             openToolbarPage();
@@ -805,8 +905,5 @@ export struct MorePanel {
       }, (b: BarButton) => `${b.key}:${b.icon}:${said(b.key, this.shown)}`)
     }
     .width('100%')
-    .height('100%')
-    .backgroundColor(colorOf(this.colors, 'background'))
-    .id('more-panel')
   }
 }

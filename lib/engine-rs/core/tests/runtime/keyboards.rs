@@ -140,6 +140,12 @@ fn shuangpins_keyboards_are_typed_in_turn_too_and_a_key_its_scheme_types_is_the_
 struct Boarded(HashMap<String, (Option<Keyboard>, Told)>);
 
 impl Boards for Boarded {
+    fn reads(&self, _: &str, _: u16) -> bool {
+        false
+    }
+
+    fn written_after(&mut self, _: &str, _: &[u16]) {}
+
     fn event(&mut self, name: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
         let (board, session) = self.made(name);
         board.on_event(session, event, arg, learning, payload)

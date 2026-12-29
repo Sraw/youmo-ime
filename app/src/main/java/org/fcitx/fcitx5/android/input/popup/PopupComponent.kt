@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustInputMethodMenu
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
 import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
+import org.fcitx.fcitx5.android.engine.rs.RustPopupMotion
 import org.fcitx.fcitx5.android.engine.rs.RustPreview
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
@@ -31,10 +32,14 @@ import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
+import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
+import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyClock
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyMotionSwitch
@@ -48,9 +53,8 @@ import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.PopupMotion
 import org.fcitx.fcitx5.android.scene.engine.Popups
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
-import org.fcitx.fcitx5.android.scene.theme.Transition
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
-import org.fcitx.fcitx5.android.utils.popIn
+import org.fcitx.fcitx5.android.utils.motionSettings
 import org.mechdancer.dependency.Dependent
 import org.mechdancer.dependency.manager.ManagedHandler
 import org.mechdancer.dependency.manager.managedHandler
@@ -71,6 +75,10 @@ class PopupComponent :
     private val theme by manager.theme()
     private val punctuation: PunctuationComponent by manager.must()
 
+    private val inputView by manager.inputView()
+
+    private val live by lazy { inputView.live.source(::tellLive) }
+
     private val showingEntryUi = HashMap<KeyRef, PopupEntryUi>()
     private val dismissJobs = HashMap<KeyRef, Job>()
     private val freeEntryUi = LinkedList<PopupEntryUi>()
@@ -78,7 +86,7 @@ class PopupComponent :
     private val showingContainerUi = HashMap<KeyRef, PopupContainerUi>()
 
     // each popup's theme `transition` (null: at once), and the views fading out now with what follows
-    private val goings = HashMap<View, Transition>()
+    private val goings = HashMap<View, RustPopupMotion.Move>()
     private val fading = HashMap<View, () -> Unit>()
 
     // a bubble sooner than its motion after the last does not move (as a key typed fast)
@@ -156,8 +164,20 @@ class PopupComponent :
         }
     }
 
+    // what is shown of variables, first made what it says now
+    private fun tellLive() {
+        val keys = showingContainerUi.values.mapNotNull { ui -> (ui as? PopupKeyboardUi)?.takeIf { it.templates.isNotEmpty() } }
+        val bubbles = showingEntryUi.filterValues { it.live != null }
+        if (keys.isEmpty() && bubbles.isEmpty()) return live.none()
+        val clock = KeyClock.calendar()
+        keys.forEach { it.current() }
+        bubbles.forEach { (key, popup) -> popup.live?.let { showWords(key, it.now(), words = true) } }
+        live.show(keys.flatMap { it.templates } + bubbles.mapNotNull { it.value.live?.template }, clock)
+    }
+
     private fun showPopup(key: KeyRef, content: String, bounds: Rect) {
         showingEntryUi[key]?.apply {
+            live = null
             dismissJobs[key]?.also {
                 dismissJobs.remove(key)?.cancel()
             }
@@ -172,6 +192,7 @@ class PopupComponent :
         // a fading bubble back to the pool first (after scenesFor: a theme change clears the pool)
         endFades()
         val popup = (freeEntryUi.pollFirst() ?: PopupEntryUi(context, scenes)).apply {
+            live = null
             lastShowTime = SystemClock.uptimeMillis()
         }
         if (!show(popup, content, null, bounds.width())) {
@@ -199,18 +220,17 @@ class PopupComponent :
         val now = SystemClock.uptimeMillis()
         val since = now - lastPreviewAt
         lastPreviewAt = now
-        val m = motionOf("preview") ?: return
-        if (!RustPreview.moves(since, m.appear?.ms, m.going?.ms)) return
+        val m = RustPopupMotion.shown("preview", motionOf("preview") ?: return, since, motionSettings())
         m.going?.let { goings[popup.root] = it }
-        val a = m.appear ?: return
+        val coming = m.coming ?: return
         val lp = popup.root.layoutParams as FrameLayout.LayoutParams
-        PopupMoves.appear(popup.root, a, (bounds.centerX() - lp.leftMargin).toFloat(), (bounds.centerY() - lp.topMargin).toFloat())
+        PopupMoves.come(popup.root, coming, (bounds.centerX() - lp.leftMargin).toFloat(), (bounds.centerY() - lp.topMargin).toFloat())
     }
 
     /** Null where none, or where nothing may move now ([KeyMotionSwitch], asked only of a theme that moves). */
     private fun motionOf(widget: String): PopupMotion? {
         val s = scenes.takeIf { it.ready && it.moves } ?: return null.also { motions = null }
-        // an Env is a value: read once per theme's scenes in an environment, not a SceneBuilder per bubble
+        // an Env is a value: read once per theme's scenes in an environment, not once per bubble
         val env = s.env()
         val known = motions?.takeIf { it.scenes == s && it.env == env }?.byWidget
             ?: HashMap<String, PopupMotion?>().also { motions = MotionCache(s, env, it) }
@@ -249,7 +269,15 @@ class PopupComponent :
     private fun show(popup: PopupEntryUi, text: String, fit: PreviewLabel.Fit?, keyWidth: Int): Boolean =
         popup.showScene(fit?.text ?: text, fit?.size?.toDouble(), keyWidth)
 
-    private fun updatePopup(key: KeyRef, content: String, words: Boolean) {
+    private fun updatePopup(key: KeyRef, content: String, words: Boolean, of: LiveText?) {
+        val had = showingEntryUi[key]?.live
+        showingEntryUi[key]?.live = of
+        showWords(key, content, words)
+        // each move of a swipe comes here
+        if (had?.template != of?.template) tellLive()
+    }
+
+    private fun showWords(key: KeyRef, content: String, words: Boolean) {
         // a long press's keys shown: a letter's preview still sends this on every move, not to show it over them
         if (key in showingContainerUi) return
         showingEntryUi[key]?.apply {
@@ -320,6 +348,9 @@ class PopupComponent :
         var inRow = -1
         var focus = -1
         var actions: List<KeyAction>? = null
+        var pencil: KeyAction? = null
+        var centred = false
+        var texts = emptyList<LiveText?>()
         when (keyboard) {
             // a key of no name (a theme's): its character's built-in list, no setting reaches it
             is KeyDef.Popup.Keyboard.Preset -> {
@@ -341,9 +372,12 @@ class PopupComponent :
             is KeyDef.Popup.Keyboard.Resolved -> {
                 labels = keyboard.labels.toTypedArray()
                 keys = labels
+                texts = keyboard.live
                 split = keyboard.split
                 inRow = keyboard.inRow
                 focus = keyboard.focus
+                pencil = keyboard.pencil
+                centred = keyboard.centred
                 actions = keyboard.actions
             }
             // made as it opens (BaseKeyboard.onPopupAction): none here is no list now
@@ -356,7 +390,6 @@ class PopupComponent :
             theme,
             rootBounds,
             bounds,
-            { dismissPopup(key) },
             scenes.px(Popups.KEY_MIN_WIDTH_DP),
             scenes.px(Popups.KEY_HEIGHT_DP),
             scenes.px(Popups.LIFT_DP),
@@ -367,8 +400,11 @@ class PopupComponent :
             inRow,
             actions,
             opensOn = focus,
+            pencil = pencil,
+            centred = centred,
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             scenes = scenes,
+            live = texts,
         )
         if (keyboardUi.unmade) return
         showingEntryUi[key]?.let {
@@ -376,6 +412,7 @@ class PopupComponent :
             dismissPopupEntry(key, it, atOnce = true)
         }
         showPopupContainer(key, keyboardUi, "popup")
+        tellLive()
     }
 
     private fun showMenu(key: KeyRef, menu: KeyDef.Popup.Menu, bounds: Rect) {
@@ -385,7 +422,6 @@ class PopupComponent :
             theme,
             rootBounds,
             bounds,
-            { dismissPopup(key) },
             menu.items,
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             scenes = scenes,
@@ -414,7 +450,7 @@ class PopupComponent :
         val scenes = scenesFor(key) ?: return false
         // cells of words, as wide as the engine draws those (Popups.menuKeys)
         val width = floor(scenes.px(Popups.MENU_CELL_DP) * Popups.MENU_WORDS_WIDTH).toInt().coerceAtLeast(1)
-        val (all, current) = fcitx.runImmediately { enabledImeCached to inputMethodEntryCached.uniqueName }
+        val (all, current) = fcitx.cached { enabledImeCached to inputMethodEntryCached.uniqueName }
         val enabled = service.switchable(all.toTypedArray())
         val byName = enabled.associateBy { it.uniqueName }
         val names = enabled.map { it.uniqueName }
@@ -439,7 +475,6 @@ class PopupComponent :
             theme,
             rootBounds,
             bounds,
-            { dismissPopup(key) },
             items.toTypedArray(),
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             fixed = PopupMenuUi.Fixed(fixed.start, at, fixed.down),
@@ -459,6 +494,8 @@ class PopupComponent :
     }
 
     private fun showPopupContainer(key: KeyRef, ui: PopupContainerUi, widget: String) {
+        // a second finger held on the key opens its own
+        showingContainerUi.remove(key)?.let { goAway(it.root, atOnce = true) {} }
         // a scene's room round it for its shadow: its box where the views' would be
         val out = (ui.root as? PopupSceneView)?.outset ?: NO_OUTSET
         root.apply {
@@ -479,18 +516,9 @@ class PopupComponent :
         // grows out of the key pressed. Focus follows the finger by position, not scale: it slides over as it comes up
         val pivotX = (ui.triggerBounds.width() / 2 - ui.offsetX + out.left).toFloat()
         val pivotY = (ui.triggerBounds.height() / 2 - ui.offsetY + out.top).toFloat()
-        val m = motionOf(widget)
-        m?.going?.let { goings[ui.root] = it }
-        val a = m?.appear
-        if (a != null) PopupMoves.appear(ui.root, a, pivotX, pivotY) else ui.root.popIn(pivotX, pivotY)
-    }
-
-    private fun changeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-        return showingContainerUi[key]?.changeFocus(x, y) ?: false
-    }
-
-    private fun triggerFocused(key: KeyRef): KeyAction? {
-        return showingContainerUi[key]?.onTrigger()
+        val m = RustPopupMotion.shown(widget, motionOf(widget), 0L, motionSettings())
+        m.going?.let { goings[ui.root] = it }
+        m.coming?.let { PopupMoves.come(ui.root, it, pivotX, pivotY) }
     }
 
     private fun dismissPopup(key: KeyRef) {
@@ -515,6 +543,7 @@ class PopupComponent :
         showingContainerUi[key]?.also {
             showingContainerUi.remove(key)
             goAway(it.root, atOnce = false) {}
+            tellLive()
         }
         menuGone(key)
     }
@@ -528,6 +557,7 @@ class PopupComponent :
     private fun dismissPopupEntry(key: KeyRef, popup: PopupEntryUi, atOnce: Boolean = false) {
         showingEntryUi.remove(key)
         goAway(popup.root, atOnce) { pool(popup) }
+        if (popup.live != null) tellLive()
     }
 
     // only if made in the theme drawn now, else it would come back drawing the old one
@@ -556,25 +586,42 @@ class PopupComponent :
             pool(entry)
         }
         showingEntryUi.clear()
+        tellLive()
     }
 
     val listener = PopupActionListener { action ->
         with(action) {
             when (this) {
-                is PopupAction.ChangeFocusAction -> outResult = changeFocus(key, x, y)
+                is PopupAction.ChangeFocusAction -> showingContainerUi[key]?.let {
+                    it.changeFocus(x, y)
+                    outShown = true
+                }
                 is PopupAction.DismissAction -> dismissPopup(key)
                 is PopupAction.PreviewAction -> showPopup(key, content, bounds)
-                is PopupAction.PreviewUpdateAction -> updatePopup(key, content, words)
+                is PopupAction.PreviewUpdateAction -> updatePopup(key, content, words, live)
                 is PopupAction.ShowKeyboardAction -> showKeyboard(key, keyboard, bounds)
                 is PopupAction.ShowMenuAction -> showMenu(key, menu, bounds)
                 is PopupAction.ShowEditMenuAction -> outShown = showEditMenu(key, bounds, password, down)
                 is PopupAction.ShowInputMethodMenuAction -> outShown = showInputMethodMenu(key, bounds, down)
-                is PopupAction.TriggerAction -> outAction = triggerFocused(key)
+                is PopupAction.TriggerAction -> showingContainerUi[key]?.let {
+                    outAction = it.onTrigger()
+                    // nothing picked: gone with the lift, which types nothing
+                    if (outAction == null) {
+                        dismissPopup(key)
+                        outConsumed = true
+                    }
+                }
             }
         }
     }
 
     companion object {
+        fun menuRoom(bar: View, notice: UndoChipPlacement.Place): MenuRoom {
+            val at = IntArray(2).also { bar.getLocationInWindow(it) }
+            // the toolbar over the code row too is taller upwards
+            return MenuRoom(notice, at[1] + bar.height - bar.dp(KawaiiBarComponent.heightDp(bar.context)) / 2)
+        }
+
         internal fun explicitLabels(keyboard: KeyDef.Popup.Keyboard.Explicit, mapped: (String) -> String): Array<String> =
             RustPopupItems.labels(keyboard.items, keyboard.symbolsFrom, keyboard.asIs, mapped)
 

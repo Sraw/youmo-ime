@@ -5,6 +5,17 @@ struct SystemPasteboard: Pasteboard {
     var changeCount: Int { UIPasteboard.general.changeCount }
     var types: [[String]] { UIPasteboard.general.types(forItemSet: nil) ?? [] }
 
+    func looks(_ told: @escaping (ClipTake.Kind) -> Void) {
+        let numbers: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.number, \.phoneNumbers]
+        let links: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.probableWebURL, \.links, \.emailAddresses]
+        // which match, not what they are (detectValues): that is a read, and the user is told of it
+        UIPasteboard.general.detectPatterns(for: numbers.union(links).union([\.postalAddresses])) { found in
+            guard case .success(let found) = found else { return told(.text) }
+            told(!found.isDisjoint(with: links) ? .link : found.contains(\.postalAddresses) ? .address
+                : !found.isDisjoint(with: numbers) ? .number : .text)
+        }
+    }
+
     /// By way of a file, whose size is known before it is read: a whole book as a string would end the keyboard.
     func text(most: Int) -> ClipTake.Copy {
         let items = UIPasteboard.general.itemProviders
@@ -69,6 +80,7 @@ struct SystemPasteboard: Pasteboard {
             defer { done.signal() }
             guard let url, let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
                 Shared.log.error("paste: \(String(describing: error), privacy: .public)")
+                if let error { Journal.error("paste failed", error) } else { Journal.error("paste: nothing came") }
                 return
             }
             if size > most {
@@ -83,6 +95,7 @@ struct SystemPasteboard: Pasteboard {
         // a provider that never calls back would leave the panel reading for good, and this copy never kept
         guard done.wait(timeout: .now() + 10) == .success else {
             Shared.log.error("paste: no file in 10 s")
+            Journal.error("paste: no file in 10 s")
             return Loaded(copy: .slow)
         }
         return loaded

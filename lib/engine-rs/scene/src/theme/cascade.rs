@@ -1,4 +1,4 @@
-//! Kotlin `Cascade.kt`: a theme's styles laid over each other for one target, as CSS would, property by property.
+//! A theme's styles laid over each other for one target, as CSS would, property by property.
 use super::colors::{Argb, ColorExpr};
 use super::model::{Style, Theme};
 use super::selector::{Set, Target};
@@ -19,12 +19,12 @@ struct Bucket {
     key: Option<String>,
 }
 
-/// Kotlin `Cascade`.
 pub struct Cascade {
     pub theme: Rc<Theme>,
     // scenes checked once here, not per target; a selector and its style's index
     index: HashMap<Bucket, Vec<(usize, usize)>>,
     named: HashSet<String>,
+    none: Values,
     looked: RefCell<HashMap<Target, Values>>,
     kept: RefCell<HashMap<&'static str, Rc<dyn Any>>>,
 }
@@ -66,11 +66,21 @@ impl Cascade {
             }
         }
         let named = index.keys().filter_map(|b| b.key.clone()).collect();
-        Cascade { theme, index, named, looked: RefCell::new(HashMap::new()), kept: RefCell::new(HashMap::new()) }
+        Cascade {
+            theme,
+            index,
+            named,
+            none: Values::default(),
+            looked: RefCell::new(HashMap::new()),
+            kept: RefCell::new(HashMap::new()),
+        }
     }
 
     /// Cached and shared by every caller.
     pub fn of(&self, target: &Target) -> Values {
+        if self.index.is_empty() {
+            return self.none.clone();
+        }
         let general = self.general(target);
         if let Some(v) = self.looked.borrow().get(&general) {
             return v.clone();
@@ -105,7 +115,7 @@ impl Cascade {
         }
     }
 
-    /// Kotlin `kept`: what a look keeps with the cascade, under a name its type owns.
+    /// What a look keeps with the cascade, under a name its type owns.
     pub fn kept<T: Any>(&self, key: &'static str, make: impl FnOnce() -> T) -> Rc<T> {
         if let Some(v) = self.kept.borrow().get(key) {
             return v.clone().downcast::<T>().unwrap_or_else(|_| panic!("kept {key} under another type"));
@@ -176,7 +186,7 @@ impl Cascade {
     }
 }
 
-/// Kotlin `Cascades`: a theme's cascades by scene, the least recently used dropped first.
+/// A theme's cascades by scene, the least recently used dropped first.
 pub struct Cascades {
     pub theme: Rc<Theme>,
     made: RefCell<Vec<(Set, Rc<Cascade>)>>,
@@ -215,7 +225,6 @@ fn get<'a>(v: &'a OMap<String, Value>, k: &str) -> Option<&'a Value> {
     oget(v, k)
 }
 
-/// Kotlin `KeyLook`.
 pub struct KeyLook<'a> {
     pub v: &'a OMap<String, Value>,
     pub theme: &'a Theme,
@@ -233,6 +242,10 @@ impl KeyLook<'_> {
             Some(Value::OfColor(c)) => Some(self.theme.color(c)),
             _ => None,
         }
+    }
+    /// What is laid on the key while it is pressed.
+    pub fn pressed_overlay(&self) -> Option<Argb> {
+        self.overlay().filter(|o| !o.transparent() && self.press() != "face")
     }
     fn word(&self, n: &str) -> Option<&str> {
         match get(self.v, n) {
@@ -344,7 +357,6 @@ impl KeyLook<'_> {
     }
 }
 
-/// Kotlin `TextLook`.
 #[derive(Clone)]
 pub struct TextLook<'a> {
     pub v: std::borrow::Cow<'a, OMap<String, Value>>,

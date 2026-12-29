@@ -134,10 +134,6 @@ impl KeyA11y {
     pub fn clicks(&self) -> bool {
         self.enabled && self.clickable
     }
-
-    pub fn long_clicks(&self) -> bool {
-        self.enabled && self.long_clickable
-    }
 }
 
 fn rounded(b: &Rect) -> [i32; 4] {
@@ -184,7 +180,7 @@ pub struct PopupA11y {
     pub image: bool,
 }
 
-/// Every key that has words; `outset`: the room left and top of the scene ([crate::ink_extent::popup_outset]).
+/// Every key that has words; `outset`: the room left and top of the scene.
 pub fn popup_nodes(scene: &Scene, outset: (i32, i32)) -> Vec<PopupA11y> {
     let node = |(key, k): (usize, &KeyNode)| {
         let [left, top, right, bottom] = rounded(&k.bounds);

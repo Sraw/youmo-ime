@@ -7,7 +7,7 @@ use super::look::SkinFill;
 use super::patch;
 use super::pixels::{Pixels, PxBox, SkinImage};
 use super::text::{self, Ini};
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -30,6 +30,17 @@ pub trait SkinPlatform {
     fn layout_sources(&self) -> Option<&crate::layout::check::Sources> {
         None
     }
+
+    /// Whether [bytes], a font's, are one the system opens: a theme with one it does not is refused whole.
+    fn font_reads(&self, _bytes: &[u8]) -> bool {
+        true
+    }
+
+    /// Whether the import is to end (out of time, or let go): no more is drawn, and what came of it is the asker's to
+    /// refuse.
+    fn stopped(&self) -> bool {
+        false
+    }
 }
 
 // AES-256-CBC, from the MIT-licensed unSSF project
@@ -38,10 +49,10 @@ pub const SOGOU_KEY: &str = "5236461AD38503669045162879033623DDBE6F03FF04E3CAD57
 #[cfg(feature = "sealed-skins")]
 pub const SOGOU_IV: &str = "E07AAD35E090AA038A51FD05DF8C5D0F";
 
-/// A skin's files in the order given (the order a reader's "first" is of), found by name.
+/// A skin's files in the order given (the order a reader's "first" is of), found by name; a copy shares their bytes.
 #[derive(Clone, Default)]
 pub struct Entries {
-    list: Vec<(String, Vec<u8>)>,
+    list: Vec<(String, Rc<Vec<u8>>)>,
     index: HashMap<String, usize>,
 }
 
@@ -52,6 +63,10 @@ impl Entries {
 
     /// Replacing one of the same name in its place, as a `LinkedHashMap`.
     pub fn put(&mut self, name: String, bytes: Vec<u8>) {
+        self.share(name, Rc::new(bytes));
+    }
+
+    fn share(&mut self, name: String, bytes: Rc<Vec<u8>>) {
         match self.index.get(&name) {
             Some(&i) => self.list[i].1 = bytes,
             None => {
@@ -65,6 +80,17 @@ impl Entries {
         self.index.get(name).map(|&i| self.list[i].1.as_slice())
     }
 
+    /// Those [name] gives one to, under it, in their order.
+    pub fn renamed<'n>(&'n self, name: impl Fn(&'n str) -> Option<&'n str>) -> Entries {
+        let mut out = Entries::new();
+        for (n, b) in &self.list {
+            if let Some(to) = name(n) {
+                out.share(to.to_string(), b.clone());
+            }
+        }
+        out
+    }
+
     pub fn contains(&self, name: &str) -> bool {
         self.index.contains_key(name)
     }
@@ -75,6 +101,10 @@ impl Entries {
 
     pub fn iter(&self) -> impl Iterator<Item = (&str, &[u8])> {
         self.list.iter().map(|(n, b)| (n.as_str(), b.as_slice()))
+    }
+
+    fn entry(&self, name: &str) -> Option<(&str, &[u8])> {
+        self.index.get(name).map(|&i| (self.list[i].0.as_str(), self.list[i].1.as_slice()))
     }
 
     pub fn len(&self) -> usize {
@@ -106,6 +136,8 @@ type NineRead = (Rc<Pixels>, Option<PxBox>);
 pub struct SkinFiles<'a> {
     entries: &'a Entries,
     platform: &'a dyn SkinPlatform,
+    // skins are made on systems whose file names have no case: `bg.png` is written for a `BG.PNG`
+    by_lower_case: OnceCell<HashMap<String, usize>>,
     images: RefCell<HashMap<String, Option<Rc<dyn SkinImage>>>>,
     kept_pixels: Cell<i64>,
     // all of an image's pixels, by name: one copy however many times it is asked for, counted in the same
@@ -124,6 +156,7 @@ impl<'a> SkinFiles<'a> {
         SkinFiles {
             entries,
             platform,
+            by_lower_case: OnceCell::new(),
             images: RefCell::default(),
             kept_pixels: Cell::new(0),
             whole: RefCell::default(),
@@ -142,7 +175,7 @@ impl<'a> SkinFiles<'a> {
         self.entries
     }
 
-    /// Whether an image failed to decode or was past the limits (said to the user once).
+    /// Whether an image failed to decode, was past the limits or is not there (said to the user once).
     pub fn image_failed(&self) -> bool {
         self.image_failed.get()
     }
@@ -155,9 +188,24 @@ impl<'a> SkinFiles<'a> {
         self.entries.get(name)
     }
 
-    /// The first of [names] there is.
-    pub fn first<'n>(&self, names: &[&'n str]) -> Option<&'n str> {
-        names.iter().copied().find(|n| self.contains(n))
+    /// The first of [names] there is, else the first there is in another case.
+    pub fn first(&self, names: &[&str]) -> Option<&'a str> {
+        if let Some((n, _)) = names.iter().find_map(|n| self.entries.entry(n)) {
+            return Some(n);
+        }
+        let by = self.by_lower_case.get_or_init(|| {
+            let mut m = HashMap::new();
+            for (i, n) in self.entries.names().enumerate() {
+                m.entry(n.to_lowercase()).or_insert(i);
+            }
+            m
+        });
+        names.iter().find_map(|n| by.get(&n.to_lowercase())).map(|&i| self.entries.list[i].0.as_str())
+    }
+
+    /// A picture the skin names is not in it: said as one that does not read is.
+    pub fn missing(&self) {
+        self.image_failed.set(true);
     }
 
     /// [name] as text, or "" where it is not there or past [limits::MAX_TEXT_BYTES].

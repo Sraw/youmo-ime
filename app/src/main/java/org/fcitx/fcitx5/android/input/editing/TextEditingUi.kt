@@ -198,7 +198,7 @@ class TextEditingUi(
 
     val clipboardButton = ToolButton(ctx, BarIcons.CLIPBOARD, theme).apply {
         contentDescription = ctx.getString(R.string.clipboard)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     val extension = horizontalLayout {

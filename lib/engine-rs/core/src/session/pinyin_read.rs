@@ -5,8 +5,9 @@
 //! user's habits (`PinyinSession.read`, `decode`, `place`, `Shows`, `Owned`).
 
 use super::coarse_candidates::{CoarseCandidates, word_text};
+use super::direct_aux::DirectRead;
 use super::enforced;
-use super::habit_order::{Ctx, Level, PUT_FIRST};
+use super::habit_order::{Ctx, Level, Ordered, PUT_FIRST};
 use super::long_placing;
 use super::pinyin_session::{NINE_KEYS_SEPARATOR, PinyinSession, with_decoder};
 use super::prediction_order::Rank;
@@ -14,18 +15,19 @@ use super::preedit_places::{PlacesBuilder, PreeditPlaces};
 use super::reading::{Reading, reading};
 use super::{ById, Cand, aside_blocks, cand, holds};
 use crate::data::{NO_WORD, PinyinData};
-use crate::lattice::{Candidate, DEFAULT_WORDS, UserWords};
+use crate::lattice::{Candidate, DEFAULT_SENTENCES, DEFAULT_WORDS, UserWords};
 use crate::learn::habit_ranker::Tier;
 use crate::phrase::PartsLookup;
 use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase, with_taken};
 use crate::pinyin::{
-    CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables, taken_letter,
+    CHAIZI, Keyed, Kind, Meant, NineKeyLetters, SEPARATOR, Slip, SyllableGraph, Typed, ZhuyinKeys, syllables,
+    taken_letter,
 };
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
 use crate::user::long_completions::Completion;
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 // a kept reading's end and start, 16 bits each, beside its word: a longer input's readings are not kept
@@ -73,6 +75,29 @@ pub(super) struct Read {
     pub offered: Option<Vec<Cand>>,
     // the reading of all the input the preedit shows
     pub best: Option<Cand>,
+    // 辅助码直接接着打's reading among the candidates
+    pub direct: Option<DirectRead>,
+}
+
+/// What [PinyinSession::listed] made of a reading, for the snapshot to show.
+struct Listed {
+    key: String,
+    time: Option<Now>,
+    placed: HashMap<String, Phrase>,
+    ordered: Ordered,
+    /// The list before the letters themselves or a piece gone back to go first.
+    placed_order: Vec<Cand>,
+    /// Where the dictionary's word put before an import came from.
+    dictionary_next: Option<usize>,
+    held: Vec<Cand>,
+    demoted: HashSet<ById>,
+    /// The letters taken off the bar, all of the input fixed by them.
+    spelt: Option<String>,
+    shown_order: Vec<Cand>,
+    offered: Option<Vec<Cand>>,
+    shown_common: HashMap<String, Found>,
+    aside: HashMap<String, String>,
+    unsettled: bool,
 }
 
 impl Default for PreeditPlaces {
@@ -130,6 +155,7 @@ impl Read {
             ranks,
             marks: self.marks,
             best: self.best,
+            direct: self.direct,
         }
     }
 
@@ -169,10 +195,7 @@ impl Shows {
 pub(super) struct Owned {
     found_of: Option<u64>,
     found_for: Text,
-    found_in: u64,
     found: Vec<Found>,
-    /// Bumped when the common words change.
-    pub generation: u64,
 }
 
 /// A note for the nine keys of a word's syllables as the preedit shows them.
@@ -214,6 +237,7 @@ impl<'d> PinyinSession<'d> {
             self.last_read.places = h.places.clone();
             self.last_read.marks = h.marks.clone();
         }
+        self.read_direct();
     }
 
     fn offer_syllables(&mut self, graph: &SyllableGraph) {
@@ -245,11 +269,18 @@ impl<'d> PinyinSession<'d> {
             let graph = decoded.graph.clone();
             let p = &self.p;
             let user = self.user.as_ref().map(|u| &u.model);
-            let words: Vec<Cand> = with_decoder(p, user, &mut self.decoder, |d| d.words(&graph, prev2, prev, asked))
-                .into_iter()
-                .map(Rc::new)
-                .collect();
+            let mut words: Vec<Cand> =
+                with_decoder(p, user, &mut self.decoder, |d| d.words(&graph, prev2, prev, asked))
+                    .into_iter()
+                    .map(Rc::new)
+                    .collect();
             let more = words.len() >= asked;
+            if self.sides().is_some() {
+                // those weighed stay where that put them
+                let weighed: HashSet<i32> = decoded.words.iter().map(|c| c.words[0]).collect();
+                let rest = words.into_iter().filter(|c| !weighed.contains(&c.words[0]));
+                words = decoded.words.iter().cloned().chain(rest).collect();
+            }
             let next = Decoded {
                 graph: decoded.graph.clone(),
                 free: decoded.free.clone(),
@@ -291,8 +322,18 @@ impl<'d> PinyinSession<'d> {
             self.shows.borrow_mut().clear();
             self.pins_read = pins;
         }
-        let graph =
-            self.p.segmenter.segment_pinned(&self.input[from..], taps.as_deref(), touches.as_deref(), &self.pins_read);
+        let by_hand = self.recorder.pressed.by_hand(from, len);
+        let graph = self.p.segmenter.segment(
+            &self.input[from..],
+            &Typed {
+                taps: taps.as_deref(),
+                touches: touches.as_deref(),
+                by_hand: Some(&by_hand),
+                pins: &self.pins_read,
+                goes_on: self.held.as_ref().is_some_and(|h| !h.input.is_empty())
+                    || self.direct.as_ref().is_some_and(|d| d.goes_on),
+            },
+        );
         let (graph, free) = self.held_graph(graph);
         let (prev2, prev) = self.prev_pair();
         let after = self.ranked_after();
@@ -300,10 +341,16 @@ impl<'d> PinyinSession<'d> {
         let user = self.user.as_ref().map(|u| &u.model);
         let recorder = &self.recorder;
         let ho = &self.habit_order;
+        let sides = self.sides();
+        let texts = &self.words;
         let (sentences, with, words, levels) = with_decoder(p, user, &mut self.decoder, |d| {
             let decoding = d.decode(&graph, prev2, prev);
-            let sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
-            let words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
+            let mut sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
+            let mut words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
+            if let Some(s) = &sides {
+                words = s.order(d, texts, words);
+                sentences = words.iter().filter(|c| !s.is_now(c)).take(DEFAULT_SENTENCES).cloned().collect();
+            }
             let cx = Ctx {
                 data: p.data,
                 index: p.index,
@@ -372,6 +419,12 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn place(&mut self, decoded: Rc<Decoded>, time: Option<Now>) {
+        let listed = self.listed(&decoded, time);
+        self.show(decoded, listed);
+    }
+
+    // the list as shown: each rule reorders what the one before left, so where one goes in is its place here
+    fn listed(&mut self, decoded: &Decoded, time: Option<Now>) -> Listed {
         let from = self.read_from();
         let rest = self.input.len() - from;
         let key = lossy(&self.input[from..]);
@@ -447,7 +500,7 @@ impl<'d> PinyinSession<'d> {
         }
         in_blocks(&mut ordered.list);
         // by keys read before the phrases and emoji go in: theirs are places in the list as shown
-        let mut read = self.with_long(&ordered, &decoded, rest);
+        let mut read = self.with_long(&ordered, decoded, rest);
         by_keys_read(&mut read);
         let pinned = ordered.pinned();
         // a phrase of order k a place down where a pin leads: the pin stays first
@@ -468,13 +521,14 @@ impl<'d> PinyinSession<'d> {
         let coarse = CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user };
         let page = self.p.page_size;
         let read_placed = with_phrases(&read);
-        let read_held = coarse.held(&read_placed, page, &kept);
+        let asked = coarse.asked(&graph, &read_placed, &kept);
+        let read_held = coarse.held(asked, &read_placed, page, &kept);
         // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the
         // input is not their key
         let now = || time.unwrap_or_else(|| self.now());
         let word_phrases = |word: &str| {
             if self.p.built_in_phrases && placed.is_empty() {
-                self.p.phrase_book.built_ins_of(word, now)
+                self.p.phrase_book.built_ins_of(word, now).into_iter().map(|o| self.p.clock.fill(o)).collect()
             } else {
                 Vec::new()
             }
@@ -514,14 +568,14 @@ impl<'d> PinyinSession<'d> {
         );
         let same = with_aside.aside.is_empty();
         let listed = if same { read_placed } else { with_phrases(&with_aside.candidates) };
-        let held = if same { read_held } else { coarse.held(&listed, page, &kept) };
-        let mut aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
+        let held = if same { read_held } else { coarse.held(asked, &listed, page, &kept) };
+        let aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
         // the common words' replacements first, a pin after them
         let ordered_list = coarse.order(&listed, page, &held);
         let (mut common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
         // a demotion, the user's word on this very candidate, moves it after
         in_blocks(&mut common);
-        let (mut placed_order, demoted, low) = self.place_demoted(common, &held, &kept, &graph, &placed);
+        let (mut placed_order, demoted, low) = self.place_demoted(common, &held, &kept, asked, &graph, &placed);
         // an import is never first for the first being put back or held: the dictionary's next is
         let dictionary_next = match placed_order.first() {
             Some(f) if ordered.tier(f) == Some(Tier::Imported) => placed_order.iter().position(|c| {
@@ -552,6 +606,11 @@ impl<'d> PinyinSession<'d> {
             let now = lossy(m.now());
             if let Some(i) = shown_order.iter().position(|c| c.text == now) {
                 shown_order[..=i].rotate_right(1);
+            } else if !now.is_empty() {
+                // rarer than what is read yet
+                let word = Some(self.p.index.find(m.now()))
+                    .filter(|&w| w >= 0 && self.reading(&graph, graph.start, graph.end(), w).is_some());
+                shown_order.insert(0, cand(now, rest, 0.0, vec![word.unwrap_or(NO_WORD)], vec![rest]));
             }
         } else if let Some(h) = &self.held {
             let now = lossy(&h.pieces[0].text);
@@ -561,6 +620,47 @@ impl<'d> PinyinSession<'d> {
             };
             shown_order.insert(0, c);
         }
+        // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
+        let unsettled = !held.is_empty() && listed.len() - held.len() < page
+            || !demoted.is_empty() && placed_order.len() < page + demoted.len() + low;
+        Listed {
+            key,
+            time,
+            placed,
+            ordered,
+            placed_order,
+            dictionary_next,
+            held,
+            demoted,
+            spelt,
+            shown_order,
+            offered,
+            shown_common,
+            aside,
+            unsettled,
+        }
+    }
+
+    // [listed] shown: the preedit, its places and its marks go by it
+    fn show(&mut self, decoded: Rc<Decoded>, listed: Listed) {
+        let Listed {
+            key,
+            time,
+            placed,
+            ordered,
+            placed_order,
+            dictionary_next,
+            held,
+            demoted,
+            spelt,
+            shown_order,
+            offered,
+            shown_common,
+            mut aside,
+            unsettled,
+        } = listed;
+        let graph = decoded.graph.clone();
+        let rest = self.input.len() - self.read_from();
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; one not
         // demoted if there is
         let fits = |c: &&Cand| c.end == rest && !holds(&held, c);
@@ -571,6 +671,8 @@ impl<'d> PinyinSession<'d> {
             .chain(&ordered.list)
             .find(|c| fits(c) && !demoted.contains(&ById((*c).clone())))
             .or_else(|| ordered.list.iter().find(fits))
+            // held back or not, else what is around a character chosen shows as keys
+            .or_else(|| ordered.list.iter().find(|c| graph.has_chosen() && c.end == rest))
             .cloned()
             .or_else(|| {
                 placed_order
@@ -580,7 +682,6 @@ impl<'d> PinyinSession<'d> {
                     .map(|c| through_end(c, graph.end()))
             });
         let aside_first = shown_order.first().map(|c| c.text.clone()).filter(|t| aside.contains_key(t));
-        let ranks = ordered.ranks.clone();
         let mut notes = Vec::new();
         let shown = self.preedit(&graph, best.as_ref(), &key, aside_first.as_deref(), &mut notes);
         // Enter puts in the keys as read without 拆字: the parts' spelling is no reading of them
@@ -601,9 +702,6 @@ impl<'d> PinyinSession<'d> {
             .collect();
         let mut preedit = picked;
         preedit.extend_from_slice(&rest_shown);
-        // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
-        let unsettled = !held.is_empty() && listed.len() - held.len() < page
-            || !demoted.is_empty() && placed_order.len() < page + demoted.len() + low;
         if let Some(t) = spelt {
             aside.insert(t, String::new());
         }
@@ -618,10 +716,11 @@ impl<'d> PinyinSession<'d> {
             places,
             unsettled,
             aside,
-            ranks,
+            ranks: ordered.ranks,
             marks,
             offered,
             best,
+            direct: None,
         };
         if let Some(n) = self.nine_keys.as_mut() {
             for (from, ends, syllables) in notes {
@@ -665,7 +764,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     // the user's sentences shown last, by candidate: their readings are longer than the input, so no walk finds them
-    fn with_long(&self, ordered: &super::habit_order::Ordered, decoded: &Decoded, rest: usize) -> Vec<Cand> {
+    fn with_long(&self, ordered: &Ordered, decoded: &Decoded, rest: usize) -> Vec<Cand> {
         let level = decoded.levels.iter().find(|l| l.end == rest).filter(|_| !decoded.long.is_empty());
         let habits = self.recorder.habits.clone();
         let pinned = level.and_then(|l| habits.pinned(&l.code)).map(|w| lossy(&w.text));
@@ -693,7 +792,7 @@ impl<'d> PinyinSession<'d> {
     ) -> (Vec<Cand>, HashMap<String, Found>) {
         let key16 = u16s(key);
         let o = &self.owned;
-        if o.found_of != Some(graph.id()) || o.found_for != key16 || o.found_in != o.generation {
+        if o.found_of != Some(graph.id()) || o.found_for != key16 {
             let found = if self.recorder.pressed.glided(self.read_from(), self.input.len()) {
                 Vec::new()
             } else {
@@ -709,7 +808,6 @@ impl<'d> PinyinSession<'d> {
             let o = &mut self.owned;
             o.found_of = Some(graph.id());
             o.found_for = key16;
-            o.found_in = o.generation;
             o.found = found;
         }
         // a word taken off the bar's other readings is not typed
@@ -737,28 +835,27 @@ impl<'d> PinyinSession<'d> {
         Some(out)
     }
 
-    /// `Shows.slips`: the keys of [c] read as their neighbours, each place to the key meant: learned so.
-    pub(super) fn slips(&self, graph: &SyllableGraph, readings: Option<&[Reading]>) -> BTreeMap<usize, u16> {
-        let mut out = BTreeMap::new();
+    /// `Shows.slips`: the keys of [c] read other than as typed, each place to those meant: learned so.
+    pub(super) fn slips(&self, graph: &SyllableGraph, readings: Option<&[Reading]>) -> Meant {
+        let mut out = Meant::new();
         if !graph.has_other_readings() {
             return out;
         }
         let from = self.read_from();
         for r in readings.unwrap_or_default() {
-            for (&at, &key) in &r.slips {
-                out.insert(from + at, key);
-            }
+            out.extend(r.slips.iter().map(|(&at, keys)| (from + at, keys.clone())));
         }
         out
     }
 
     // the rest of the preedit for [best], with each place's input position: syllables spaced, or `'` where typed
-    fn preedit_of(&self, graph: &SyllableGraph, best: &Cand, notes: &mut Vec<Note>) -> PlacesBuilder {
+    pub(super) fn preedit_of(&self, graph: &SyllableGraph, best: &Cand, notes: &mut Vec<Note>) -> PlacesBuilder {
         let base = self.read_from();
         let mut parts: Vec<Text> = Vec::new();
         let mut ends: Vec<usize> = Vec::new();
         let mut marked: Vec<bool> = Vec::new();
         let mut syllable: Vec<bool> = Vec::new();
+        let mut cuts: HashMap<usize, (usize, usize)> = HashMap::new();
         let mut from = graph.start;
         let mut raw = false;
         let seg = &self.p.segmenter;
@@ -775,6 +872,11 @@ impl<'d> PinyinSession<'d> {
                 }
                 Some(r) => {
                     let chosen = |k: usize| self.chosen_at(base + graph.from(r.edges[k]));
+                    for (k, &e) in r.edges.iter().enumerate() {
+                        if let Some(cut) = self.cut(graph, e, r.syllables[k], &r.shown[k]) {
+                            cuts.insert(parts.len() + k, cut);
+                        }
+                    }
                     parts.extend((0..r.shown.len()).map(|k| chosen(k).unwrap_or(&r.shown[k]).clone()));
                     syllable.extend(r.syllables.iter().map(|&s| !crate::pinyin::is_letter(s)));
                     ends.extend_from_slice(&r.ends);
@@ -808,14 +910,42 @@ impl<'d> PinyinSession<'d> {
         let at = self.cursor as i64 - base as i64;
         let keys_shown = self.p.keys_shown && self.keyed().is_some();
         let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(&self.input, at));
+        let unseen = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.unseen_at(at));
         let chosen = |at: usize| self.chosen_at(at).is_some();
-        joined(graph, &parts, &ends, base, &marked, &syllable, &chosen, &added, &|start, end, shown| {
+        joined(graph, &parts, &ends, base, &marked, &syllable, &cuts, &chosen, &added, &unseen, &|start, end, shown| {
             chosen(base + start)
                 || keys_shown
                     && (b'a' as u16..=b'z' as u16).contains(&graph.input[start])
                     && shown.len() < end - start
                     && !(start as i64 + 1..end as i64).contains(&at)
         })
+    }
+
+    // where 双拼's two keys part [shown]: the letters of the first, and the place in [graph]'s input after it. Of a key
+    // pressed twice its first press is the second key's; of one left out the place is where it goes; swapped ones have
+    // none between them
+    fn cut(&self, graph: &SyllableGraph, edge: usize, syllable: i32, shown: &[u16]) -> Option<(usize, usize)> {
+        let text = graph.edge_text(edge);
+        let fixed = graph.fix(edge, syllable);
+        let keys = self.keys_of(graph, edge, syllable);
+        let letters = || self.p.segmenter.first_key_letters(&keys, shown);
+        let after = match graph.slip(edge, syllable).filter(|_| fixed.is_some()) {
+            None => 1,
+            // only 双拼 shows its keys
+            Some(_) if !self.p.keys_shown && letters().is_none() => return None,
+            Some((2, Slip::Twice)) => 2,
+            Some((_, Slip::Twice)) => 1,
+            Some((1, Slip::Missed(_))) => 0,
+            Some(_) => return Some((shown.len(), graph.to(edge))),
+        };
+        let last = text.len().checked_sub(after).filter(|&l| l > 0 && graph.kind(edge) == Kind::Syllable)?;
+        // a syllable taken whole stands in the input as its letters
+        if self.keyed().is_some_and(|k| last < text.len() && !k.is_key(text[last])) {
+            return None;
+        }
+        // a letter a key, but for one pressed twice or left out
+        let letters = if keys == shown { fixed.map(|_| 1) } else { letters() };
+        Some((letters?, graph.from(edge) + last))
     }
 
     pub(super) fn shown(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
@@ -855,16 +985,9 @@ impl<'d> PinyinSession<'d> {
 
     fn keys_of(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
         let text = graph.edge_text(edge);
-        let slip = graph.slips(edge);
-        let i = slip.and_then(|_| graph.matches(edge).syllables.iter().position(|&s| s == syllable));
-        let meant: Text = match (slip, i) {
-            (Some(s), Some(i)) => {
-                let mut m = text.to_vec();
-                m[s.at(i)] = s.meant(i);
-                m
-            }
-            _ => text.to_vec(),
-        };
+        let slips = graph.meant(edge, syllable);
+        let own = |(i, &c): (usize, &u16)| slips.get(&(graph.from(edge) + i)).cloned().unwrap_or_else(|| vec![c]);
+        let meant: Text = text.iter().enumerate().flat_map(own).collect();
         let keyed = self.keyed();
         keyed.and_then(|k| k.keys_shown(&meant, syllable)).unwrap_or_else(|| self.p.segmenter.typed_or_self(&meant))
     }
@@ -893,7 +1016,7 @@ impl<'d> PinyinSession<'d> {
         r
     }
 
-    fn walk(&self, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
+    pub(super) fn walk(&self, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
         self.shows.borrow_mut().walked += 1;
         let own = self.model().filter(|_| word >= self.p.data.vocabulary.size() as i32).map(|u| u as &dyn UserWords);
         reading(graph, from, to, word, &self.p.data.dictionary, own, &mut |e, s| self.shown(graph, e, s))
@@ -901,10 +1024,13 @@ impl<'d> PinyinSession<'d> {
 }
 
 /// `misreading`: a word often misread typed by a misreading: the true reading with tones, else "". Syllables may be
-/// typed by their start, the last ones not at all, but the typing must not fit the true reading too.
+/// typed by their start, the last ones not at all, but the typing must not fit the true reading too, unless it is a
+/// misreading whole (嘞 le, a start of lei).
 pub(super) fn misreading(data: &PinyinData, text: &str, typed: &str) -> String {
     let Some(word) = data.misreadings.get(text) else { return String::new() };
-    if typed.is_empty() || fits(&aside_blocks::toneless(&word.reading), typed) {
+    let reading = aside_blocks::toneless(&word.reading);
+    let whole = |spelling: &str| spelling.replace('\'', "") == typed;
+    if typed.is_empty() || whole(&reading) || fits(&reading, typed) && !word.misread.iter().any(|m| whole(m)) {
         return String::new();
     }
     if word.misread.iter().any(|m| fits(m, typed)) { word.reading.clone() } else { String::new() }
@@ -982,8 +1108,10 @@ fn joined(
     base: usize,
     marked: &[bool],
     syllable: &[bool],
+    cuts: &HashMap<usize, (usize, usize)>,
     chosen: &dyn Fn(usize) -> bool,
     added: &dyn Fn(usize) -> bool,
+    unseen: &dyn Fn(usize) -> bool,
     whole: &dyn Fn(usize, usize, &[u16]) -> bool,
 ) -> PlacesBuilder {
     let mut out = PlacesBuilder::default();
@@ -991,7 +1119,8 @@ fn joined(
     for k in 0..parts.len() {
         let start = if k == 0 { graph.start } else { ends[k - 1] };
         if k > 0 && graph.input[start - 1] == SEPARATOR {
-            out.add(&[SEPARATOR], base + start - 1, base + start, false);
+            let joiner = if unseen(base + start - 1) { b' ' as u16 } else { SEPARATOR };
+            out.add(&[joiner], base + start - 1, base + start, false);
         } else if k > 0 {
             out.add(&[b' ' as u16], base + start, base + start, false);
         }
@@ -1007,7 +1136,10 @@ fn joined(
         if syllable[k] && !shown.is_empty() {
             out.syllables.push((out.text.len(), out.text.len() + shown.len() - 1, base + start));
         }
-        out.add_marked(&shown, base + start, base + end, w, marked[k]);
+        match cuts.get(&k).filter(|_| !w) {
+            Some(&(cut, last)) => out.add_cut(&shown, base + start, base + last, base + end, cut, marked[k]),
+            None => out.add_marked(&shown, base + start, base + end, w, marked[k]),
+        };
         // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does
         // not
         if k + 1 == parts.len() && end < ends[k] && !added(base + end) {

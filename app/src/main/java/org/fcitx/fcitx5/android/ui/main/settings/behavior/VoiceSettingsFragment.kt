@@ -126,19 +126,10 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         section(screen, R.string.section_voice_talk).addPreference(howToTalk)
         probe = probeRow(ctx)
         section(screen, R.string.section_voice_talk).addPreference(probe)
+        val board = pageRow(ctx, BOARD_KEY, R.string.voice_board, R.string.voice_board_summary, SettingsRoute.VoiceBoard)
+        section(screen, R.string.section_voice_talk).addPreference(board)
         val text = section(screen, R.string.section_voice_text)
-        val writing = Preference(ctx).apply {
-            key = WRITING_KEY
-            isIconSpaceReserved = false
-            isSingleLineTitle = false
-            isPersistent = false
-            setTitle(R.string.voice_writing)
-            setSummary(R.string.voice_writing_summary)
-            setOnPreferenceClickListener {
-                navigateWithAnim(SettingsRoute.VoiceWriting)
-                true
-            }
-        }
+        val writing = pageRow(ctx, WRITING_KEY, R.string.voice_writing, R.string.voice_writing_summary, SettingsRoute.VoiceWriting)
         text.addPreference(writing)
         // read by the keyboard as a talk's text goes in: nothing to tell the engine
         asks = SwitchPreferenceCompat(ctx).apply {
@@ -160,6 +151,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             screen.findPreference(keyboard.voicePausePlayback.key),
             screen.findPreference(keyboard.voiceSensitivity.key),
             probe,
+            board,
             screen.findPreference(keyboard.voiceEndMark.key),
             screen.findPreference(keyboard.voiceMarksAsSpaces.key),
             writing,
@@ -168,6 +160,19 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         keyboard.voiceMarksAsSpaces.registerOnChangeListener(spacedChanged)
         // the first frame as it will be: the shelf is read by then (FcitxApplication), the library as last read
         show()
+    }
+
+    private fun pageRow(ctx: Context, name: String, title: Int, summary: Int, page: SettingsRoute) = Preference(ctx).apply {
+        key = name
+        isIconSpaceReserved = false
+        isSingleLineTitle = false
+        isPersistent = false
+        setTitle(title)
+        setSummary(summary)
+        setOnPreferenceClickListener {
+            navigateWithAnim(page)
+            true
+        }
     }
 
     private fun section(screen: PreferenceScreen, @StringRes title: Int): PreferenceCategory =
@@ -343,6 +348,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         const val WRITING_KEY = "voice_writing"
         const val CARD_KEY = "voice_card"
         const val PROBE_KEY = "voice_sensitivity_test"
+        const val BOARD_KEY = "voice_board_page"
         private const val PROBE_PAD_DP = 20
         private const val PROBE_LEVEL_MAX = 100
 

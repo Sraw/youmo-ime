@@ -12,7 +12,7 @@
 # never an argument, never printed. The paths of the four are hap-sign-tool's and python3's arguments, which `ps` shows to this
 # machine's other users while it signs: the tool takes them no other way.
 # The pack is `:app:packTextPack`'s, signed with the release key (specs/data-and-build.md#resource-packs), or the file RELEASE_TEXT_PACK
-# names, say the one a GitHub release has: another pack than this version's, or one signed otherwise, is refused.
+# names (not a GitHub release's, which is compressed): another pack than this version's, or one signed otherwise, is refused.
 # DEVECO, YOUMO_ORT_DIR as for build-hap.sh; GRADLE: how Gradle is run (default ./gradlew); YOUMO_RELEASES as for keep-release.sh.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"

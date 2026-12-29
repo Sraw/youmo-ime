@@ -1,4 +1,4 @@
-//! Kotlin BlankKeysTest: rule 5, the keys a theme leaves blank.
+//! Rule 5, the keys a theme leaves blank.
 use std::collections::BTreeSet;
 use std::rc::Rc;
 use youmo_scene::layout::reader;
@@ -99,6 +99,7 @@ fn too_many_scenes_together_are_refused_not_half_asked() {
 }
 
 // each list within its own limit, together a quarter of an hour
+// @Uat("ST-54")
 #[test]
 fn many_selectors_in_many_scenes_and_states_are_refused_before_they_are_asked() {
     let of = |classes: usize| {

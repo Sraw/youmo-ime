@@ -6,21 +6,29 @@ final class FullAccessHarnessTests: HarnessCase {
 
     private func group(writable: Bool) throws {
         let all = FileManager.default.enumerator(at: h.home, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
-        let dirs = [h.home] + all.filter(\.hasDirectoryPath)
+        // nor the words' own directories, copied with their mode: the copy could not be deleted
+        let dirs = [h.home] + all.filter { $0.hasDirectoryPath && !$0.deletingLastPathComponent().pathComponents.contains("engine") }
         for d in dirs { try FileManager.default.setAttributes([.posixPermissions: writable ? 0o755 : 0o555], ofItemAtPath: d.path) }
         // a file is written in place too. Not the pack, the run's own, linked; nor the words, which the keyboard copies
         // to open for writing: the copy would take this mode along, as no sandbox gives it one ([contents] sees to them)
         for f in all where !f.hasDirectoryPath && f.lastPathComponent != "text.youmopack" && !f.pathComponents.contains("engine") {
             try FileManager.default.setAttributes([.posixPermissions: writable ? 0o644 : 0o444], ofItemAtPath: f.path)
         }
+        guard !writable else { return }
+        // iOS ends the keyboard as the switch is turned, so its log is never still open to write; the same directory
+        // opened again is left as it is, hence another between
+        let other = FileManager.default.temporaryDirectory.appendingPathComponent("journal-other")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        journalOpen(dir: other.path, keyboard: true, verbose: false)
+        Journal.open(keyboard: true)
     }
 
     private func files() -> Set<String> {
         Set((FileManager.default.enumerator(atPath: h.home.path)?.allObjects as? [String]) ?? [])
     }
 
-    private func without(_ more: [String] = [], options: String = "") throws {
-        try launch(more, options: options)
+    private func without(_ more: [String] = [], methods: String = "engine-pinyin,keyboard-us", options: String = "") throws {
+        try launch(more, methods: methods, options: options)
         h.hide()
         try group(writable: false)
         h.fullAccess = false
@@ -53,6 +61,38 @@ final class FullAccessHarnessTests: HarnessCase {
         h.show()
         XCTAssertFalse(app.staticTexts["notice"].exists, "said three times")
         XCTAssertEqual(files(), before)
+    }
+
+    /// 双拼 by a scheme of the user's own, read from the group; one the app changed since is typed from the next field.
+    // @Uat("SP-124")
+    func testAnOwnSchemeTypesWithoutFullAccess() throws {
+        try harness()
+        XCTAssertNil(schemeAddReady(userDir: Schemes.dir, id: "Sogou").error)
+        try without(methods: "engine-shuangpin", options: "ShuangpinProfile=Sogou")
+        XCTAssertTrue(app.buttons["key-;"].exists)
+        type("nihk")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        try group(writable: true)
+        let text = try XCTUnwrap(schemeText(userDir: Schemes.dir, id: "Sogou")).replacingOccurrences(of: "ao=K", with: "ao=C")
+        XCTAssertNil(schemeKeep(userDir: Schemes.dir, bytes: Data(text.utf8), name: "搜狗", over: "Sogou").error)
+        try group(writable: false)
+        h.otherField()
+        type("nihc")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// A phrase's line is offered, and says why it does nothing.
+    // @Uat("WD-43")
+    func testAListIsNotChangedWithoutFullAccess() throws {
+        try harness()
+        try WordText.phrases.write("dz,1=北京市海淀区\n", in: h.home)
+        try without()
+        type("dz")
+        hold(candidate("北京市海淀区"))
+        app.buttons["menu-从自定义短语中删除"].tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, FullAccess.unlisting)
+        XCTAssertTrue(candidate("北京市海淀区").exists)
+        XCTAssertEqual(try WordText.phrases.read(in: h.home), "dz,1=北京市海淀区\n")
     }
 
     /// What the engine is told of a field that holds text, and of it again once the cursor moved there.
@@ -361,6 +401,38 @@ final class FullAccessHarnessTests: HarnessCase {
             let kept = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'emoji-0-' AND label == %@", used)).firstMatch
             XCTAssertFalse(kept.waitForExistence(timeout: 2))
         }
+    }
+
+    /// ＋添加 and an entry's 删除 say why not, and the entry stays; the symbol panel's lock holds for now and says so.
+    // @Uat("SET-24", "QU-331", "QU-332", "PAN-190")
+    func testQuickPhrasesSayWhy() throws {
+        try launch()
+        let book = try QuickPhrases(host: XCTUnwrap(ClipStore.host))
+        let mine = QuickPhrase(key: "yi", content: "甲甲", note: "", folder: "", variables: false)
+        _ = try book.put(old: nil, phrase: mine, now: ClipStore.now)
+        h.hide()
+        try group(writable: false)
+        h.fullAccess = false
+        h.show()
+        UIPasteboard.general.string = "别处复制的"
+        idleBar()
+        h.controller.panels.act("quick_input")
+        hold(candidate("甲甲"))
+        app.buttons["menu-删除"].tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, FullAccess.deleting)
+        XCTAssertTrue(candidate("甲甲").exists)
+        candidate("＋添加").tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, FullAccess.adding)
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["key-lock"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-lock"].tap()
+        h.advance(0.5)
+        XCTAssertTrue(app.staticTexts["notice"].label.contains(FullAccess.unkept), app.staticTexts["notice"].label)
+        app.buttons["category-ascii"].tap()
+        for _ in 0..<2 { app.buttons["symbol-@"].tap() }
+        XCTAssertEqual(fieldText(), "@@")
+        XCTAssertEqual(try book.list().entries, [mine])
+        XCTAssertEqual(h.settings.writtenWithout, [], "the group's settings")
     }
 
     /// A symbol used is not kept in 最近.

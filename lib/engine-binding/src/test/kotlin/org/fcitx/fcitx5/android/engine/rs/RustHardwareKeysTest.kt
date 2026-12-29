@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +27,7 @@ class RustHardwareKeysTest {
         override var shortcutsOn = true
         override var inTextField = true
         override var current = "pinyin"
+        override var previous = ""
         var ims = listOf("pinyin", "keyboard-us")
         override fun post(job: suspend HardwareKeys.Host.() -> Unit) {
             jobs += job
@@ -84,6 +86,20 @@ class RustHardwareKeysTest {
             switched += told.count { ' ' in it }
         }
         assertTrue("$switched switched", switched > SEEDS / 2)
+    }
+
+    @Test
+    fun openedAgainInEnglishTheChineseOneLastUsed() {
+        val board = Keyboard().apply {
+            current = "keyboard-us"
+            previous = "wubi"
+            ims = listOf("keyboard-us", "pinyin", "wubi")
+        }
+        val keys = RustHardwareKeys(board)
+        keys.inputMethodChanged("keyboard-us")
+        keys.switchLanguage { board.told += "nowhere" }
+        repeat(2) { board.run() }
+        assertEquals(listOf("TOGGLE keyboard-us wubi"), board.told)
     }
 
     @Test

@@ -1,4 +1,4 @@
-//! The rest of Kotlin ThemeWriterTest: what is written reads back as itself.
+//! What is written reads back as itself.
 mod common;
 use common::{ok, test_data};
 use std::rc::Rc;
@@ -32,7 +32,7 @@ fn sorted<V: Clone>(m: &OMap<String, V>) -> OMap<String, V> {
     v
 }
 
-/// Kotlin `assertSameTheme`: its maps compared as maps, the styles that set something in order.
+/// Its maps compared as maps, the styles that set something in order.
 fn assert_same_theme(e: &Theme, a: &Theme, what: &str) {
     assert_eq!(e.name, a.name, "{what}: name");
     assert_eq!(e.dark, a.dark, "{what}: dark");

@@ -64,6 +64,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
 import org.fcitx.fcitx5.android.engine.rs.RustCardNav
 import org.fcitx.fcitx5.android.engine.rs.RustChipTyping
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
+import org.fcitx.fcitx5.android.engine.rs.RustPopupMotion
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -78,10 +79,11 @@ import org.fcitx.fcitx5.android.input.learning.CandidateMenu
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.CardNav
 import org.fcitx.fcitx5.android.input.popup.CharCardLayout
+import org.fcitx.fcitx5.android.input.popup.PopupMoves
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.fcitx.fcitx5.android.utils.navbarFrameHeight
-import org.fcitx.fcitx5.android.utils.popIn
+import org.fcitx.fcitx5.android.utils.motionSettings
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
@@ -107,7 +109,7 @@ abstract class BaseInputView(
         eventHandlerJob = service.lifecycleScope.launch {
             // caches read once subscribed: an event in between (a rebuild's reset) comes after them; the flow
             // keeps none for late comers
-            fcitx.runImmediately { eventFlow }.onSubscription { onStartHandleFcitxEvent() }.collect {
+            fcitx.cached { eventFlow }.onSubscription { onStartHandleFcitxEvent() }.collect {
                 // the menu holds an index: in a changed list it names another candidate, and "Forget word" would
                 // forget that one
                 if (it is HostEvent.Candidates || it is HostEvent.Paged) {
@@ -131,8 +133,15 @@ abstract class BaseInputView(
             }
         }
 
+    /** True where one was up. */
+    fun dismissCandidateMenu(): Boolean {
+        val open = candidateActionMenu ?: return false
+        open.dismiss()
+        return true
+    }
+
     // the events that close the menu are no longer collected: its index would age unchecked, the chip's undo with it
-    protected fun dismissPopups() {
+    fun dismissPopups() {
         candidateActionMenu?.dismiss()
         undoChip?.dismiss()
     }
@@ -155,6 +164,9 @@ abstract class BaseInputView(
     private var undoChip: UndoChip? = null
 
     protected open val undoAnchor: View get() = this
+
+    /** Shown whenever a notice may be. */
+    protected open val noticeHost: View get() = undoAnchor
 
     /** Used instead when over [undoAnchor] it would hide candidates. */
     protected open val undoAbove: View get() = this
@@ -236,7 +248,7 @@ abstract class BaseInputView(
         // said twice, which crossfades in the same chip and looks like one
         Timber.i("say")
         chipTyping.chipShown()
-        val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
+        val chip = undoChip ?: UndoChip(noticeHost, theme, ::undoPlace).also {
             it.placed = ::noticePlaced
             undoChip = it
         }
@@ -308,7 +320,7 @@ abstract class BaseInputView(
      * menu with the card in the same trip; else, for an addon's input method, its own words.
      */
     private suspend fun candidateMenu(idx: Int, text: String): Pair<List<CandidateLearningMenu.Line>, CandidateCard?> {
-        val im = fcitx.runImmediately { inputMethodEntryCached }.uniqueName
+        val im = fcitx.cached { inputMethodEntryCached }.uniqueName
         val engines = EngineBridge.isEngines(im)
         val phrase = if (pagedCandidates) null else fcitx.runOnReady { quickPhraseAt(idx) }
         if (phrase != null) return quickPhraseLines(idx, text, phrase) to null
@@ -326,6 +338,8 @@ abstract class BaseInputView(
     }
 
     fun showCandidateActionMenu(idx: Int, text: String, view: View) {
+        // nothing of the engine's to forget or pin
+        if (service.markOffers.words.isNotEmpty()) return
         candidateActionMenu?.dismiss()
         service.lifecycleScope.launch {
             val (lines, card) = candidateMenu(idx, text)
@@ -352,8 +366,14 @@ abstract class BaseInputView(
                 // a header's type keeps the one live head out of the list's scrap: a measure put it there, and the
                 // list scrolling then detached it from the window while shown, its taps posted and never run
                 override fun getItemViewType(position: Int) = if (position == 0 && head != null) AdapterView.ITEM_VIEW_TYPE_HEADER_OR_FOOTER else 0
-                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-                    if (position == 0 && head != null) head else super.getView(position, convertView, parent)
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    if (position == 0 && head != null) return head
+                    // the popup's list lets a row that is a TextView run on sideways, cut off, instead of wrapping
+                    val row = convertView as? FrameLayout ?: FrameLayout(themedContext)
+                    val line = super.getView(position, row.getChildAt(0), row)
+                    if (line.parent == null) row.addView(line)
+                    return row
+                }
             }
             adapter.add(if (head == null) title else text)
             adapter.addAll(shown.map { it.label })
@@ -403,7 +423,9 @@ abstract class BaseInputView(
                     setContentWidth(width())
                     show()
                 }
+                var letBack = {}
                 setOnDismissListener {
+                    letBack()
                     candidateActionMenuClosed = SystemClock.uptimeMillis()
                     if (candidateActionMenu === menu) candidateActionMenu = null
                     cardFocused = null
@@ -411,6 +433,7 @@ abstract class BaseInputView(
                 // not the platform's drop-down animation: grown out of the candidate pressed (Motion)
                 animationStyle = 0
                 show()
+                letBack = takeBack(view)
                 listView?.rootView?.let(::notSlid)
                 scrollbarShown(listView, card = head != null)
                 listView?.rootView?.let { decor -> decor.doOnPreDraw { growFrom(decor, view) } }
@@ -505,7 +528,10 @@ abstract class BaseInputView(
         var removed: QuickPhraseStore.Removed? = null
         fun act(act: CandidateMenu.Act) = when (act) {
             CandidateMenu.Phrase.COMMIT -> service.postFcitxJob { select(idx, text) }
-            CandidateMenu.Phrase.COPY -> copy(found.content)
+            CandidateMenu.Phrase.COPY -> service.lifecycleScope.launch {
+                // a phrase of variables as it is now
+                copy(fcitx.runOnReady { candidateNow(idx) } ?: found.content)
+            }
             CandidateMenu.Phrase.EDIT -> AppUtil.launchQuickPhraseEditor(context, found.entry)
             CandidateMenu.Phrase.DELETE -> quickPhraseChange { removed = QuickPhraseManager.remove(found.entry) }
             // after the deletion: an equal entry added meanwhile is kept as it is
@@ -590,8 +616,24 @@ abstract class BaseInputView(
     /** A menu of the keyboard's, unfocusable as the candidate menu is: closed by the touch gone down at [downTime], which then only closes it. */
     protected open fun keyboardMenuTakes(downTime: Long): Boolean = false
 
+    val live = LiveVariables()
+
+    private var screenOn = true
+
+    override fun onScreenStateChanged(screenState: Int) {
+        super.onScreenStateChanged(screenState)
+        screenOn = screenState == SCREEN_STATE_ON
+        live.seen(screenOn && windowVisibility == VISIBLE)
+    }
+
+    // a value drawn anew is no news to a screen reader
+    override fun notifySubtreeAccessibilityStateChanged(child: View, source: View, changeType: Int) {
+        if (!live.quiet) super.notifySubtreeAccessibilityStateChanged(child, source, changeType)
+    }
+
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
+        live.seen(screenOn && visibility == VISIBLE)
         if (visibility != VISIBLE) {
             candidateActionMenu?.dismiss()
             if (holdsUndo) service.offerHides()
@@ -668,7 +710,8 @@ abstract class BaseInputView(
         menuGrown++
         val at = IntArray(2).also(decor::getLocationOnScreen)
         val from = IntArray(2).also(pressed::getLocationOnScreen)
-        decor.popIn((from[0] + pressed.width / 2 - at[0]).toFloat(), (from[1] + pressed.height / 2 - at[1]).toFloat())
+        val coming = RustPopupMotion.shown("menu", null, 0L, motionSettings()).coming ?: return
+        PopupMoves.come(decor, coming, (from[0] + pressed.width / 2 - at[0]).toFloat(), (from[1] + pressed.height / 2 - at[1]).toFloat())
     }
 
     private fun ListAdapter.widest(parent: ViewGroup): Int {

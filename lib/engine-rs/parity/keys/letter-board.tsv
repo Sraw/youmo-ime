@@ -223,229 +223,229 @@ group	Pinyin18	m	0.53 0.1	U+F05D4
 group	Pinyin18	m	0.9 0.3	U+F05DA
 group	Pinyin18	m	1 1	U+F05DC
 group	Shuangpin14	qw	-	U+F0440
-group	Shuangpin14	qw	0 0	U+F0440
-group	Shuangpin14	qw	0.2 0.9	U+F0440
-group	Shuangpin14	qw	0.5 0.5	U+F0440
-group	Shuangpin14	qw	0.53 0.1	U+F0440
-group	Shuangpin14	qw	0.9 0.3	U+F0440
-group	Shuangpin14	qw	1 1	U+F0440
+group	Shuangpin14	qw	0 0	U+F3510
+group	Shuangpin14	qw	0.2 0.9	U+F3513
+group	Shuangpin14	qw	0.5 0.5	U+F3518
+group	Shuangpin14	qw	0.53 0.1	U+F3518
+group	Shuangpin14	qw	0.9 0.3	U+F351E
+group	Shuangpin14	qw	1 1	U+F3520
 group	Shuangpin14	er	-	U+F0434
-group	Shuangpin14	er	0 0	U+F0434
-group	Shuangpin14	er	0.2 0.9	U+F0434
-group	Shuangpin14	er	0.5 0.5	U+F0434
-group	Shuangpin14	er	0.53 0.1	U+F0434
-group	Shuangpin14	er	0.9 0.3	U+F0434
-group	Shuangpin14	er	1 1	U+F0434
+group	Shuangpin14	er	0 0	U+F3444
+group	Shuangpin14	er	0.2 0.9	U+F3447
+group	Shuangpin14	er	0.5 0.5	U+F344C
+group	Shuangpin14	er	0.53 0.1	U+F344C
+group	Shuangpin14	er	0.9 0.3	U+F3452
+group	Shuangpin14	er	1 1	U+F3454
 group	Shuangpin14	ty	-	U+F0443
-group	Shuangpin14	ty	0 0	U+F0443
-group	Shuangpin14	ty	0.2 0.9	U+F0443
-group	Shuangpin14	ty	0.5 0.5	U+F0443
-group	Shuangpin14	ty	0.53 0.1	U+F0443
-group	Shuangpin14	ty	0.9 0.3	U+F0443
-group	Shuangpin14	ty	1 1	U+F0443
+group	Shuangpin14	ty	0 0	U+F3543
+group	Shuangpin14	ty	0.2 0.9	U+F3546
+group	Shuangpin14	ty	0.5 0.5	U+F354B
+group	Shuangpin14	ty	0.53 0.1	U+F354B
+group	Shuangpin14	ty	0.9 0.3	U+F3551
+group	Shuangpin14	ty	1 1	U+F3553
 group	Shuangpin14	ui	-	U+F0444
-group	Shuangpin14	ui	0 0	U+F0444
-group	Shuangpin14	ui	0.2 0.9	U+F0444
-group	Shuangpin14	ui	0.5 0.5	U+F0444
-group	Shuangpin14	ui	0.53 0.1	U+F0444
-group	Shuangpin14	ui	0.9 0.3	U+F0444
-group	Shuangpin14	ui	1 1	U+F0444
+group	Shuangpin14	ui	0 0	U+F3554
+group	Shuangpin14	ui	0.2 0.9	U+F3557
+group	Shuangpin14	ui	0.5 0.5	U+F355C
+group	Shuangpin14	ui	0.53 0.1	U+F355C
+group	Shuangpin14	ui	0.9 0.3	U+F3562
+group	Shuangpin14	ui	1 1	U+F3564
 group	Shuangpin14	op	-	U+F043E
-group	Shuangpin14	op	0 0	U+F043E
-group	Shuangpin14	op	0.2 0.9	U+F043E
-group	Shuangpin14	op	0.5 0.5	U+F043E
-group	Shuangpin14	op	0.53 0.1	U+F043E
-group	Shuangpin14	op	0.9 0.3	U+F043E
-group	Shuangpin14	op	1 1	U+F043E
+group	Shuangpin14	op	0 0	U+F34EE
+group	Shuangpin14	op	0.2 0.9	U+F34F1
+group	Shuangpin14	op	0.5 0.5	U+F34F6
+group	Shuangpin14	op	0.53 0.1	U+F34F6
+group	Shuangpin14	op	0.9 0.3	U+F34FC
+group	Shuangpin14	op	1 1	U+F34FE
 group	Shuangpin14	as	-	U+F0430
-group	Shuangpin14	as	0 0	U+F0430
-group	Shuangpin14	as	0.2 0.9	U+F0430
-group	Shuangpin14	as	0.5 0.5	U+F0430
-group	Shuangpin14	as	0.53 0.1	U+F0430
-group	Shuangpin14	as	0.9 0.3	U+F0430
-group	Shuangpin14	as	1 1	U+F0430
+group	Shuangpin14	as	0 0	U+F3400
+group	Shuangpin14	as	0.2 0.9	U+F3403
+group	Shuangpin14	as	0.5 0.5	U+F3408
+group	Shuangpin14	as	0.53 0.1	U+F3408
+group	Shuangpin14	as	0.9 0.3	U+F340E
+group	Shuangpin14	as	1 1	U+F3410
 group	Shuangpin14	df	-	U+F0433
-group	Shuangpin14	df	0 0	U+F0433
-group	Shuangpin14	df	0.2 0.9	U+F0433
-group	Shuangpin14	df	0.5 0.5	U+F0433
-group	Shuangpin14	df	0.53 0.1	U+F0433
-group	Shuangpin14	df	0.9 0.3	U+F0433
-group	Shuangpin14	df	1 1	U+F0433
+group	Shuangpin14	df	0 0	U+F3433
+group	Shuangpin14	df	0.2 0.9	U+F3436
+group	Shuangpin14	df	0.5 0.5	U+F343B
+group	Shuangpin14	df	0.53 0.1	U+F343B
+group	Shuangpin14	df	0.9 0.3	U+F3441
+group	Shuangpin14	df	1 1	U+F3443
 group	Shuangpin14	gh	-	U+F0436
-group	Shuangpin14	gh	0 0	U+F0436
-group	Shuangpin14	gh	0.2 0.9	U+F0436
-group	Shuangpin14	gh	0.5 0.5	U+F0436
-group	Shuangpin14	gh	0.53 0.1	U+F0436
-group	Shuangpin14	gh	0.9 0.3	U+F0436
-group	Shuangpin14	gh	1 1	U+F0436
+group	Shuangpin14	gh	0 0	U+F3466
+group	Shuangpin14	gh	0.2 0.9	U+F3469
+group	Shuangpin14	gh	0.5 0.5	U+F346E
+group	Shuangpin14	gh	0.53 0.1	U+F346E
+group	Shuangpin14	gh	0.9 0.3	U+F3474
+group	Shuangpin14	gh	1 1	U+F3476
 group	Shuangpin14	jk	-	U+F0439
-group	Shuangpin14	jk	0 0	U+F0439
-group	Shuangpin14	jk	0.2 0.9	U+F0439
-group	Shuangpin14	jk	0.5 0.5	U+F0439
-group	Shuangpin14	jk	0.53 0.1	U+F0439
-group	Shuangpin14	jk	0.9 0.3	U+F0439
-group	Shuangpin14	jk	1 1	U+F0439
+group	Shuangpin14	jk	0 0	U+F3499
+group	Shuangpin14	jk	0.2 0.9	U+F349C
+group	Shuangpin14	jk	0.5 0.5	U+F34A1
+group	Shuangpin14	jk	0.53 0.1	U+F34A1
+group	Shuangpin14	jk	0.9 0.3	U+F34A7
+group	Shuangpin14	jk	1 1	U+F34A9
 group	Shuangpin14	l	-	U+F043B
-group	Shuangpin14	l	0 0	U+F043B
-group	Shuangpin14	l	0.2 0.9	U+F043B
-group	Shuangpin14	l	0.5 0.5	U+F043B
-group	Shuangpin14	l	0.53 0.1	U+F043B
-group	Shuangpin14	l	0.9 0.3	U+F043B
-group	Shuangpin14	l	1 1	U+F043B
+group	Shuangpin14	l	0 0	U+F34BB
+group	Shuangpin14	l	0.2 0.9	U+F34BE
+group	Shuangpin14	l	0.5 0.5	U+F34C3
+group	Shuangpin14	l	0.53 0.1	U+F34C3
+group	Shuangpin14	l	0.9 0.3	U+F34C9
+group	Shuangpin14	l	1 1	U+F34CB
 group	Shuangpin14	zx	-	U+F0449
-group	Shuangpin14	zx	0 0	U+F0449
-group	Shuangpin14	zx	0.2 0.9	U+F0449
-group	Shuangpin14	zx	0.5 0.5	U+F0449
-group	Shuangpin14	zx	0.53 0.1	U+F0449
-group	Shuangpin14	zx	0.9 0.3	U+F0449
-group	Shuangpin14	zx	1 1	U+F0449
+group	Shuangpin14	zx	0 0	U+F35A9
+group	Shuangpin14	zx	0.2 0.9	U+F35AC
+group	Shuangpin14	zx	0.5 0.5	U+F35B1
+group	Shuangpin14	zx	0.53 0.1	U+F35B1
+group	Shuangpin14	zx	0.9 0.3	U+F35B7
+group	Shuangpin14	zx	1 1	U+F35B9
 group	Shuangpin14	cv	-	U+F0432
-group	Shuangpin14	cv	0 0	U+F0432
-group	Shuangpin14	cv	0.2 0.9	U+F0432
-group	Shuangpin14	cv	0.5 0.5	U+F0432
-group	Shuangpin14	cv	0.53 0.1	U+F0432
-group	Shuangpin14	cv	0.9 0.3	U+F0432
-group	Shuangpin14	cv	1 1	U+F0432
+group	Shuangpin14	cv	0 0	U+F3422
+group	Shuangpin14	cv	0.2 0.9	U+F3425
+group	Shuangpin14	cv	0.5 0.5	U+F342A
+group	Shuangpin14	cv	0.53 0.1	U+F342A
+group	Shuangpin14	cv	0.9 0.3	U+F3430
+group	Shuangpin14	cv	1 1	U+F3432
 group	Shuangpin14	bn	-	U+F0431
-group	Shuangpin14	bn	0 0	U+F0431
-group	Shuangpin14	bn	0.2 0.9	U+F0431
-group	Shuangpin14	bn	0.5 0.5	U+F0431
-group	Shuangpin14	bn	0.53 0.1	U+F0431
-group	Shuangpin14	bn	0.9 0.3	U+F0431
-group	Shuangpin14	bn	1 1	U+F0431
+group	Shuangpin14	bn	0 0	U+F3411
+group	Shuangpin14	bn	0.2 0.9	U+F3414
+group	Shuangpin14	bn	0.5 0.5	U+F3419
+group	Shuangpin14	bn	0.53 0.1	U+F3419
+group	Shuangpin14	bn	0.9 0.3	U+F341F
+group	Shuangpin14	bn	1 1	U+F3421
 group	Shuangpin14	m	-	U+F043C
-group	Shuangpin14	m	0 0	U+F043C
-group	Shuangpin14	m	0.2 0.9	U+F043C
-group	Shuangpin14	m	0.5 0.5	U+F043C
-group	Shuangpin14	m	0.53 0.1	U+F043C
-group	Shuangpin14	m	0.9 0.3	U+F043C
-group	Shuangpin14	m	1 1	U+F043C
+group	Shuangpin14	m	0 0	U+F34CC
+group	Shuangpin14	m	0.2 0.9	U+F34CF
+group	Shuangpin14	m	0.5 0.5	U+F34D4
+group	Shuangpin14	m	0.53 0.1	U+F34D4
+group	Shuangpin14	m	0.9 0.3	U+F34DA
+group	Shuangpin14	m	1 1	U+F34DC
 group	Shuangpin18	q	-	U+F8D0
-group	Shuangpin18	q	0 0	U+F8D0
-group	Shuangpin18	q	0.2 0.9	U+F8D0
-group	Shuangpin18	q	0.5 0.5	U+F8D0
-group	Shuangpin18	q	0.53 0.1	U+F8D0
-group	Shuangpin18	q	0.9 0.3	U+F8D0
-group	Shuangpin18	q	1 1	U+F8D0
+group	Shuangpin18	q	0 0	U+F3710
+group	Shuangpin18	q	0.2 0.9	U+F3713
+group	Shuangpin18	q	0.5 0.5	U+F3718
+group	Shuangpin18	q	0.53 0.1	U+F3718
+group	Shuangpin18	q	0.9 0.3	U+F371E
+group	Shuangpin18	q	1 1	U+F3720
 group	Shuangpin18	we	-	U+F8D6
-group	Shuangpin18	we	0 0	U+F8D6
-group	Shuangpin18	we	0.2 0.9	U+F8D6
-group	Shuangpin18	we	0.5 0.5	U+F8D6
-group	Shuangpin18	we	0.53 0.1	U+F8D6
-group	Shuangpin18	we	0.9 0.3	U+F8D6
-group	Shuangpin18	we	1 1	U+F8D6
+group	Shuangpin18	we	0 0	U+F3776
+group	Shuangpin18	we	0.2 0.9	U+F3779
+group	Shuangpin18	we	0.5 0.5	U+F377E
+group	Shuangpin18	we	0.53 0.1	U+F377E
+group	Shuangpin18	we	0.9 0.3	U+F3784
+group	Shuangpin18	we	1 1	U+F3786
 group	Shuangpin18	rt	-	U+F8D1
-group	Shuangpin18	rt	0 0	U+F8D1
-group	Shuangpin18	rt	0.2 0.9	U+F8D1
-group	Shuangpin18	rt	0.5 0.5	U+F8D1
-group	Shuangpin18	rt	0.53 0.1	U+F8D1
-group	Shuangpin18	rt	0.9 0.3	U+F8D1
-group	Shuangpin18	rt	1 1	U+F8D1
+group	Shuangpin18	rt	0 0	U+F3721
+group	Shuangpin18	rt	0.2 0.9	U+F3724
+group	Shuangpin18	rt	0.5 0.5	U+F3729
+group	Shuangpin18	rt	0.53 0.1	U+F3729
+group	Shuangpin18	rt	0.9 0.3	U+F372F
+group	Shuangpin18	rt	1 1	U+F3731
 group	Shuangpin18	y	-	U+F8D8
-group	Shuangpin18	y	0 0	U+F8D8
-group	Shuangpin18	y	0.2 0.9	U+F8D8
-group	Shuangpin18	y	0.5 0.5	U+F8D8
-group	Shuangpin18	y	0.53 0.1	U+F8D8
-group	Shuangpin18	y	0.9 0.3	U+F8D8
-group	Shuangpin18	y	1 1	U+F8D8
+group	Shuangpin18	y	0 0	U+F3798
+group	Shuangpin18	y	0.2 0.9	U+F379B
+group	Shuangpin18	y	0.5 0.5	U+F37A0
+group	Shuangpin18	y	0.53 0.1	U+F37A0
+group	Shuangpin18	y	0.9 0.3	U+F37A6
+group	Shuangpin18	y	1 1	U+F37A8
 group	Shuangpin18	u	-	U+F8D4
-group	Shuangpin18	u	0 0	U+F8D4
-group	Shuangpin18	u	0.2 0.9	U+F8D4
-group	Shuangpin18	u	0.5 0.5	U+F8D4
-group	Shuangpin18	u	0.53 0.1	U+F8D4
-group	Shuangpin18	u	0.9 0.3	U+F8D4
-group	Shuangpin18	u	1 1	U+F8D4
+group	Shuangpin18	u	0 0	U+F3754
+group	Shuangpin18	u	0.2 0.9	U+F3757
+group	Shuangpin18	u	0.5 0.5	U+F375C
+group	Shuangpin18	u	0.53 0.1	U+F375C
+group	Shuangpin18	u	0.9 0.3	U+F3762
+group	Shuangpin18	u	1 1	U+F3764
 group	Shuangpin18	io	-	U+F8C8
-group	Shuangpin18	io	0 0	U+F8C8
-group	Shuangpin18	io	0.2 0.9	U+F8C8
-group	Shuangpin18	io	0.5 0.5	U+F8C8
-group	Shuangpin18	io	0.53 0.1	U+F8C8
-group	Shuangpin18	io	0.9 0.3	U+F8C8
-group	Shuangpin18	io	1 1	U+F8C8
+group	Shuangpin18	io	0 0	U+F3688
+group	Shuangpin18	io	0.2 0.9	U+F368B
+group	Shuangpin18	io	0.5 0.5	U+F3690
+group	Shuangpin18	io	0.53 0.1	U+F3690
+group	Shuangpin18	io	0.9 0.3	U+F3696
+group	Shuangpin18	io	1 1	U+F3698
 group	Shuangpin18	p	-	U+F8CF
-group	Shuangpin18	p	0 0	U+F8CF
-group	Shuangpin18	p	0.2 0.9	U+F8CF
-group	Shuangpin18	p	0.5 0.5	U+F8CF
-group	Shuangpin18	p	0.53 0.1	U+F8CF
-group	Shuangpin18	p	0.9 0.3	U+F8CF
-group	Shuangpin18	p	1 1	U+F8CF
+group	Shuangpin18	p	0 0	U+F36FF
+group	Shuangpin18	p	0.2 0.9	U+F3702
+group	Shuangpin18	p	0.5 0.5	U+F3707
+group	Shuangpin18	p	0.53 0.1	U+F3707
+group	Shuangpin18	p	0.9 0.3	U+F370D
+group	Shuangpin18	p	1 1	U+F370F
 group	Shuangpin18	a	-	U+F8C0
-group	Shuangpin18	a	0 0	U+F8C0
-group	Shuangpin18	a	0.2 0.9	U+F8C0
-group	Shuangpin18	a	0.5 0.5	U+F8C0
-group	Shuangpin18	a	0.53 0.1	U+F8C0
-group	Shuangpin18	a	0.9 0.3	U+F8C0
-group	Shuangpin18	a	1 1	U+F8C0
+group	Shuangpin18	a	0 0	U+F3600
+group	Shuangpin18	a	0.2 0.9	U+F3603
+group	Shuangpin18	a	0.5 0.5	U+F3608
+group	Shuangpin18	a	0.53 0.1	U+F3608
+group	Shuangpin18	a	0.9 0.3	U+F360E
+group	Shuangpin18	a	1 1	U+F3610
 group	Shuangpin18	sd	-	U+F8D2
-group	Shuangpin18	sd	0 0	U+F8D2
-group	Shuangpin18	sd	0.2 0.9	U+F8D2
-group	Shuangpin18	sd	0.5 0.5	U+F8D2
-group	Shuangpin18	sd	0.53 0.1	U+F8D2
-group	Shuangpin18	sd	0.9 0.3	U+F8D2
-group	Shuangpin18	sd	1 1	U+F8D2
+group	Shuangpin18	sd	0 0	U+F3732
+group	Shuangpin18	sd	0.2 0.9	U+F3735
+group	Shuangpin18	sd	0.5 0.5	U+F373A
+group	Shuangpin18	sd	0.53 0.1	U+F373A
+group	Shuangpin18	sd	0.9 0.3	U+F3740
+group	Shuangpin18	sd	1 1	U+F3742
 group	Shuangpin18	fg	-	U+F8C5
-group	Shuangpin18	fg	0 0	U+F8C5
-group	Shuangpin18	fg	0.2 0.9	U+F8C5
-group	Shuangpin18	fg	0.5 0.5	U+F8C5
-group	Shuangpin18	fg	0.53 0.1	U+F8C5
-group	Shuangpin18	fg	0.9 0.3	U+F8C5
-group	Shuangpin18	fg	1 1	U+F8C5
+group	Shuangpin18	fg	0 0	U+F3655
+group	Shuangpin18	fg	0.2 0.9	U+F3658
+group	Shuangpin18	fg	0.5 0.5	U+F365D
+group	Shuangpin18	fg	0.53 0.1	U+F365D
+group	Shuangpin18	fg	0.9 0.3	U+F3663
+group	Shuangpin18	fg	1 1	U+F3665
 group	Shuangpin18	h	-	U+F8C7
-group	Shuangpin18	h	0 0	U+F8C7
-group	Shuangpin18	h	0.2 0.9	U+F8C7
-group	Shuangpin18	h	0.5 0.5	U+F8C7
-group	Shuangpin18	h	0.53 0.1	U+F8C7
-group	Shuangpin18	h	0.9 0.3	U+F8C7
-group	Shuangpin18	h	1 1	U+F8C7
+group	Shuangpin18	h	0 0	U+F3677
+group	Shuangpin18	h	0.2 0.9	U+F367A
+group	Shuangpin18	h	0.5 0.5	U+F367F
+group	Shuangpin18	h	0.53 0.1	U+F367F
+group	Shuangpin18	h	0.9 0.3	U+F3685
+group	Shuangpin18	h	1 1	U+F3687
 group	Shuangpin18	jk	-	U+F8C9
-group	Shuangpin18	jk	0 0	U+F8C9
-group	Shuangpin18	jk	0.2 0.9	U+F8C9
-group	Shuangpin18	jk	0.5 0.5	U+F8C9
-group	Shuangpin18	jk	0.53 0.1	U+F8C9
-group	Shuangpin18	jk	0.9 0.3	U+F8C9
-group	Shuangpin18	jk	1 1	U+F8C9
+group	Shuangpin18	jk	0 0	U+F3699
+group	Shuangpin18	jk	0.2 0.9	U+F369C
+group	Shuangpin18	jk	0.5 0.5	U+F36A1
+group	Shuangpin18	jk	0.53 0.1	U+F36A1
+group	Shuangpin18	jk	0.9 0.3	U+F36A7
+group	Shuangpin18	jk	1 1	U+F36A9
 group	Shuangpin18	l;	-	U+F8CB
-group	Shuangpin18	l;	0 0	U+F8CB
-group	Shuangpin18	l;	0.2 0.9	U+F8CB
-group	Shuangpin18	l;	0.5 0.5	U+F8CB
-group	Shuangpin18	l;	0.53 0.1	U+F8CB
-group	Shuangpin18	l;	0.9 0.3	U+F8CB
-group	Shuangpin18	l;	1 1	U+F8CB
+group	Shuangpin18	l;	0 0	U+F36BB
+group	Shuangpin18	l;	0.2 0.9	U+F36BE
+group	Shuangpin18	l;	0.5 0.5	U+F36C3
+group	Shuangpin18	l;	0.53 0.1	U+F36C3
+group	Shuangpin18	l;	0.9 0.3	U+F36C9
+group	Shuangpin18	l;	1 1	U+F36CB
 group	Shuangpin18	z	-	U+F8D9
-group	Shuangpin18	z	0 0	U+F8D9
-group	Shuangpin18	z	0.2 0.9	U+F8D9
-group	Shuangpin18	z	0.5 0.5	U+F8D9
-group	Shuangpin18	z	0.53 0.1	U+F8D9
-group	Shuangpin18	z	0.9 0.3	U+F8D9
-group	Shuangpin18	z	1 1	U+F8D9
+group	Shuangpin18	z	0 0	U+F37A9
+group	Shuangpin18	z	0.2 0.9	U+F37AC
+group	Shuangpin18	z	0.5 0.5	U+F37B1
+group	Shuangpin18	z	0.53 0.1	U+F37B1
+group	Shuangpin18	z	0.9 0.3	U+F37B7
+group	Shuangpin18	z	1 1	U+F37B9
 group	Shuangpin18	xc	-	U+F8D7
-group	Shuangpin18	xc	0 0	U+F8D7
-group	Shuangpin18	xc	0.2 0.9	U+F8D7
-group	Shuangpin18	xc	0.5 0.5	U+F8D7
-group	Shuangpin18	xc	0.53 0.1	U+F8D7
-group	Shuangpin18	xc	0.9 0.3	U+F8D7
-group	Shuangpin18	xc	1 1	U+F8D7
+group	Shuangpin18	xc	0 0	U+F3787
+group	Shuangpin18	xc	0.2 0.9	U+F378A
+group	Shuangpin18	xc	0.5 0.5	U+F378F
+group	Shuangpin18	xc	0.53 0.1	U+F378F
+group	Shuangpin18	xc	0.9 0.3	U+F3795
+group	Shuangpin18	xc	1 1	U+F3797
 group	Shuangpin18	v	-	U+F8D5
-group	Shuangpin18	v	0 0	U+F8D5
-group	Shuangpin18	v	0.2 0.9	U+F8D5
-group	Shuangpin18	v	0.5 0.5	U+F8D5
-group	Shuangpin18	v	0.53 0.1	U+F8D5
-group	Shuangpin18	v	0.9 0.3	U+F8D5
-group	Shuangpin18	v	1 1	U+F8D5
+group	Shuangpin18	v	0 0	U+F3765
+group	Shuangpin18	v	0.2 0.9	U+F3768
+group	Shuangpin18	v	0.5 0.5	U+F376D
+group	Shuangpin18	v	0.53 0.1	U+F376D
+group	Shuangpin18	v	0.9 0.3	U+F3773
+group	Shuangpin18	v	1 1	U+F3775
 group	Shuangpin18	bn	-	U+F8C1
-group	Shuangpin18	bn	0 0	U+F8C1
-group	Shuangpin18	bn	0.2 0.9	U+F8C1
-group	Shuangpin18	bn	0.5 0.5	U+F8C1
-group	Shuangpin18	bn	0.53 0.1	U+F8C1
-group	Shuangpin18	bn	0.9 0.3	U+F8C1
-group	Shuangpin18	bn	1 1	U+F8C1
+group	Shuangpin18	bn	0 0	U+F3611
+group	Shuangpin18	bn	0.2 0.9	U+F3614
+group	Shuangpin18	bn	0.5 0.5	U+F3619
+group	Shuangpin18	bn	0.53 0.1	U+F3619
+group	Shuangpin18	bn	0.9 0.3	U+F361F
+group	Shuangpin18	bn	1 1	U+F3621
 group	Shuangpin18	m	-	U+F8CC
-group	Shuangpin18	m	0 0	U+F8CC
-group	Shuangpin18	m	0.2 0.9	U+F8CC
-group	Shuangpin18	m	0.5 0.5	U+F8CC
-group	Shuangpin18	m	0.53 0.1	U+F8CC
-group	Shuangpin18	m	0.9 0.3	U+F8CC
-group	Shuangpin18	m	1 1	U+F8CC
+group	Shuangpin18	m	0 0	U+F36CC
+group	Shuangpin18	m	0.2 0.9	U+F36CF
+group	Shuangpin18	m	0.5 0.5	U+F36D4
+group	Shuangpin18	m	0.53 0.1	U+F36D4
+group	Shuangpin18	m	0.9 0.3	U+F36DA
+group	Shuangpin18	m	1 1	U+F36DC
 own	qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m,pq rs,abc,xyz
 group	Own	qw	-	U+F840
 group	Own	qw	0 0	U+F1000
@@ -586,6 +586,16 @@ run	PinyinNine+400	9@0 9@100 9@200 9@300 9@400	U+F0409?X U+F0031?Y U+F0032?Z U+F
 run	PinyinNine+400	5@0c 5@700c 5@1300c	U+F0405?K U+F0405?K U+F0405?K
 run	PinyinNine+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	U+F0402?B R U+F0402?B U+F001B?C b< U+F0402?B U+F001B?C
 run	PinyinNine+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	U+F0403?E e< U+F0403?E U+F001E?F - U+F0403?E R U+F0403?E
+run	PinyinNine~+400	2@0 2@300 2@900 2@1000 3@1100 0@1200 1@1300	U+F0402?B U+F001B?C U+F0402?B U+F001B?C U+F0403?E U+0030 ～<
+run	PinyinNine~+400	2@0c 2@300c 1@350c 7@500c 7@600c 7@700c 7@800c 7@900c 0@1000c	U+F0402?B U+F001B?C U+F0401 U+F0407?Q U+F002A?R U+F002B?S U+F002C?P U+F0029?Q U+F0400
+run	PinyinNine~+400	1@0 1@100 1@200 1@300 1@400 1@1200 2@1300 1@1400	～< @<～ ……<@ ～<…… @<～ ～< U+F0402?B ～<
+run	PinyinNine~+400	2@0u 2@100 2@200 2@300 3@400u 3@500u 3@2000	U+F0402?B U+F001B?C U+F001C?A U+F001A?B U+F0403?E U+F001E?F U+F0403?E
+run	PinyinNine~+400	4@0s 6@10cs 6@20cs 3@30csu 1@40cs 0@50cs	U+F0404?H U+F0406?N U+F0027?O U+F0403?E U+F0401 U+F0400
+run	PinyinNine~+400	1@0 2@100c 1@200c 1@300	～< U+F0402?B U+F0401 ～<
+run	PinyinNine~+400	9@0 9@100 9@200 9@300 9@400	U+F0409?X U+F0031?Y U+F0032?Z U+F0033?W U+F0030?X
+run	PinyinNine~+400	5@0c 5@700c 5@1300c	U+F0405?K U+F0405?K U+F0405?K
+run	PinyinNine~+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	U+F0402?B R U+F0402?B U+F001B?C b< U+F0402?B U+F001B?C
+run	PinyinNine~+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	U+F0403?E e< U+F0403?E U+F001E?F - U+F0403?E R U+F0403?E
 run	ShuangpinNine	2@0 2@300 2@900 2@1000 3@1100 0@1200 1@1300	U+F8F4 U+F8F4 U+F8F4 U+F8F4 U+F8F5 U+0030 ，<
 run	ShuangpinNine	2@0c 2@300c 1@350c 7@500c 7@600c 7@700c 7@800c 7@900c 0@1000c	U+F8F4 U+F8F4 U+0027 U+F8F9 U+F8F9 U+F8F9 U+F8F9 U+F8F9 U+0030
 run	ShuangpinNine	1@0 1@100 1@200 1@300 1@400 1@1200 2@1300 1@1400	，< ，< ，< ，< ，< ，< U+F8F4 ，<
@@ -626,6 +636,16 @@ run	EnglishNine+400	9@0 9@100 9@200 9@300 9@400	w<*?x x<w?y y<x?z z<y?w w<z?x
 run	EnglishNine+400	5@0c 5@700c 5@1300c	j<*?k j<*?k j<*?k
 run	EnglishNine+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	a<*?b R a<*?b b<a?c b<* a<*?b b<a?c
 run	EnglishNine+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	D<*?E e<* D<*?E E<D?F - d<*?e R d<*?e
+run	EnglishNine~+400	2@0 2@300 2@900 2@1000 3@1100 0@1200 1@1300	a<*?b b<a?c a<*?b b<a?c d<*?e U+0030 ～<
+run	EnglishNine~+400	2@0c 2@300c 1@350c 7@500c 7@600c 7@700c 7@800c 7@900c 0@1000c	a<*?b b<a?c U+0027 p<*?q q<p?r r<q?s s<r?p p<s?q U+0030
+run	EnglishNine~+400	1@0 1@100 1@200 1@300 1@400 1@1200 2@1300 1@1400	～< @<～ ……<@ ～<…… @<～ ～< a<*?b ～<
+run	EnglishNine~+400	2@0u 2@100 2@200 2@300 3@400u 3@500u 3@2000	A<*?B B<A?C C<B?A A<C?B D<*?E E<D?F d<*?e
+run	EnglishNine~+400	4@0s 6@10cs 6@20cs 3@30csu 1@40cs 0@50cs	U+F0044* U+F0046* U+F0046* U+F004D* U+0027 U+0030
+run	EnglishNine~+400	1@0 2@100c 1@200c 1@300	～< a<*?b U+0027 ～<
+run	EnglishNine~+400	9@0 9@100 9@200 9@300 9@400	w<*?x x<w?y y<x?z z<y?w w<z?x
+run	EnglishNine~+400	5@0c 5@700c 5@1300c	j<*?k j<*?k j<*?k
+run	EnglishNine~+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	a<*?b R a<*?b b<a?c b<* a<*?b b<a?c
+run	EnglishNine~+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	D<*?E e<* D<*?E E<D?F - d<*?e R d<*?e
 pick	Pinyin14	a	-	a<
 pick	Pinyin14	U	-	U+F04D1
 pick	Pinyin14	u	-	u<
@@ -698,20 +718,20 @@ pick	EnglishNine	ㄦ	-	-
 pick	EnglishNine	ㄦ	s	-
 pick	EnglishNine	˙	-	-
 pick	EnglishNine	˙	s	-
-pick	ZhuyinNine	a	-	-
-pick	ZhuyinNine	U	-	-
-pick	ZhuyinNine	u	-	-
-pick	ZhuyinNine	Z	-	-
-pick	ZhuyinNine	3	-	-
+pick	ZhuyinNine	a	-	a<
+pick	ZhuyinNine	U	-	U<
+pick	ZhuyinNine	u	-	u<
+pick	ZhuyinNine	Z	-	Z<
+pick	ZhuyinNine	3	-	3<
 pick	ZhuyinNine	!	-	-
 pick	ZhuyinNine	ㄉ	-	U+F0465
 pick	ZhuyinNine	ㄦ	-	U+F0482
 pick	ZhuyinNine	˙	-	U+F0460
-pick	ZhuyinFull	a	-	-
-pick	ZhuyinFull	U	-	-
-pick	ZhuyinFull	u	-	-
-pick	ZhuyinFull	Z	-	-
-pick	ZhuyinFull	3	-	-
+pick	ZhuyinFull	a	-	a<
+pick	ZhuyinFull	U	-	U<
+pick	ZhuyinFull	u	-	u<
+pick	ZhuyinFull	Z	-	Z<
+pick	ZhuyinFull	3	-	3<
 pick	ZhuyinFull	!	-	-
 pick	ZhuyinFull	ㄉ	-	U+F0494
 pick	ZhuyinFull	ㄦ	-	U+F04B1
@@ -839,6 +859,109 @@ zhuyin	ZhuyinFull	action:zhuyin	ㄡ	-	U+F04AC
 zhuyin	ZhuyinFull	action:zhuyin	ㄡ	c	U+F04AC
 zhuyin	ZhuyinFull	action:zhuyin	ㄥ	-	U+F04B0
 zhuyin	ZhuyinFull	action:zhuyin	ㄥ	c	U+F04B0
+table	Table18	r1c1	-	U+F0818
+table	Table18	r1c1	c	U+F0818
+table	Table18	r1c2	-	U+F087E
+table	Table18	r1c2	c	U+F087E
+table	Table18	r1c3	-	U+F0829
+table	Table18	r1c3	c	U+F0829
+table	Table18	r1c4	-	U+F08A0
+table	Table18	r1c4	c	U+F08A0
+table	Table18	r1c5	-	U+F085C
+table	Table18	r1c5	c	U+F085C
+table	Table18	r1c6	-	U+F0790
+table	Table18	r1c6	c	U+F0790
+table	Table18	r1c7	-	U+F0807
+table	Table18	r1c7	c	U+F0807
+table	Table18	r2c1	-	U+F0708
+table	Table18	r2c1	c	U+F0708
+table	Table18	r2c2	-	U+F083A
+table	Table18	r2c2	c	U+F083A
+table	Table18	r2c3	-	U+F075D
+table	Table18	r2c3	c	U+F075D
+table	Table18	r2c4	-	U+F077F
+table	Table18	r2c4	c	U+F077F
+table	Table18	r2c5	-	U+F07A1
+table	Table18	r2c5	c	U+F07A1
+table	Table18	r2c6	-	U+F07C3
+table	Table18	r2c6	c	U+F07C3
+table	Table18	semicolon	-	U+F523B
+table	Table18	semicolon	c	U+F523B
+table	Table18	r3c1	-	U+F08B1
+table	Table18	r3c1	c	U+F08B1
+table	Table18	r3c2	-	U+F088F
+table	Table18	r3c2	c	U+F088F
+table	Table18	r3c3	-	U+F086D
+table	Table18	r3c3	c	U+F086D
+table	Table18	r3c4	-	U+F0719
+table	Table18	r3c4	c	U+F0719
+table	Table18	r3c5	-	U+F07D4
+table	Table18	r3c5	c	U+F07D4
+table-pick	Table18	a	U+F5261
+table-pick	Table18	U	U<
+typing	Table18	r1c1=U+F8D0 r1c2=U+F8D6 r1c3=U+F8D1 r1c4=U+F8D8 r1c5=U+F8D4 r1c6=U+F8C8 r1c7=U+F8CF r2c1=U+F8C0 r2c2=U+F8D2 r2c3=U+F8C5 r2c4=U+F8C7 r2c5=U+F8C9 r2c6=U+F8CB r3c1=U+F8D9 r3c2=U+F8D7 r3c3=U+F8D5 r3c4=U+F8C1 r3c5=U+F8CC
+table	Table14	r1c1	-	U+F0A18
+table	Table14	r1c1	c	U+F0A18
+table	Table14	r1c2	-	U+F094C
+table	Table14	r1c2	c	U+F094C
+table	Table14	r1c3	-	U+F0A4B
+table	Table14	r1c3	c	U+F0A4B
+table	Table14	r1c4	-	U+F0A5C
+table	Table14	r1c4	c	U+F0A5C
+table	Table14	r1c5	-	U+F09F6
+table	Table14	r1c5	c	U+F09F6
+table	Table14	r2c1	-	U+F0908
+table	Table14	r2c1	c	U+F0908
+table	Table14	r2c2	-	U+F093B
+table	Table14	r2c2	c	U+F093B
+table	Table14	r2c3	-	U+F096E
+table	Table14	r2c3	c	U+F096E
+table	Table14	r2c4	-	U+F09A1
+table	Table14	r2c4	c	U+F09A1
+table	Table14	r2c5	-	U+F09C3
+table	Table14	r2c5	c	U+F09C3
+table	Table14	semicolon	-	U+F52BB
+table	Table14	semicolon	c	U+F52BB
+table	Table14	r3c1	-	U+F0AB1
+table	Table14	r3c1	c	U+F0AB1
+table	Table14	r3c2	-	U+F092A
+table	Table14	r3c2	c	U+F092A
+table	Table14	r3c3	-	U+F0919
+table	Table14	r3c3	c	U+F0919
+table	Table14	r3c4	-	U+F09D4
+table	Table14	r3c4	c	U+F09D4
+table-pick	Table14	a	U+F52E1
+table-pick	Table14	U	U<
+typing	Table14	r1c1=U+F8EA r1c2=U+F8DE r1c3=U+F8ED r1c4=U+F8EE r1c5=U+F8E8 r2c1=U+F8DA r2c2=U+F8DD r2c3=U+F8E0 r2c4=U+F8E3 r2c5=U+F8E5 r3c1=U+F8F3 r3c2=U+F8DC r3c3=U+F8DB r3c4=U+F8E6
+table	TableNine	1	c	U+F5331
+table	TableNine	2	-	U+F0B08
+table	TableNine	2	c	U+F0B08
+table	TableNine	3	-	U+F0B19
+table	TableNine	3	c	U+F0B19
+table	TableNine	4	-	U+F0B2A
+table	TableNine	4	c	U+F0B2A
+table	TableNine	5	-	U+F0B3B
+table	TableNine	5	c	U+F0B3B
+table	TableNine	6	-	U+F0B4C
+table	TableNine	6	c	U+F0B4C
+table	TableNine	7	-	U+F0B5D
+table	TableNine	7	c	U+F0B5D
+table	TableNine	8	-	U+F0B6E
+table	TableNine	8	c	U+F0B6E
+table	TableNine	9	-	U+F0B7F
+table	TableNine	9	c	U+F0B7F
+table	TableNine	0	c	0<
+table	TableNine	lookup	-	U+F5402
+table	TableNine	lookup	c	U+F5402
+table	TableNine	semicolon	-	U+F533B
+table	TableNine	semicolon	c	U+F533B
+table	TableNine	comma	-	U+F532C
+table	TableNine	comma	c	U+F532C
+table	TableNine	period	-	U+F532E
+table	TableNine	period	c	U+F532E
+table-pick	TableNine	a	U+F5361
+table-pick	TableNine	U	U<
+typing	TableNine	2=U+0032 3=U+0033 4=U+0034 5=U+0035 6=U+0036 7=U+0037 8=U+0038 9=U+0039
 typing	Pinyin14	r1c1=U+F8EA r1c2=U+F8DE r1c3=U+F8ED r1c4=U+F8EE r1c5=U+F8E8 r2c1=U+F8DA r2c2=U+F8DD r2c3=U+F8E0 r2c4=U+F8E3 r2c5=U+F8E5 r3c1=U+F8F3 r3c2=U+F8DC r3c3=U+F8DB r3c4=U+F8E6
 typing	Pinyin18	r1c1=U+F8D0 r1c2=U+F8D6 r1c3=U+F8D1 r1c4=U+F8D8 r1c5=U+F8D4 r1c6=U+F8C8 r1c7=U+F8CF r2c1=U+F8C0 r2c2=U+F8D2 r2c3=U+F8C5 r2c4=U+F8C7 r2c5=U+F8C9 r2c6=U+F8CB r3c1=U+F8D9 r3c2=U+F8D7 r3c3=U+F8D5 r3c4=U+F8C1 r3c5=U+F8CC
 typing	Shuangpin14	r1c1=U+F8EA r1c2=U+F8DE r1c3=U+F8ED r1c4=U+F8EE r1c5=U+F8E8 r2c1=U+F8DA r2c2=U+F8DD r2c3=U+F8E0 r2c4=U+F8E3 r2c5=U+F8E5 r3c1=U+F8F3 r3c2=U+F8DC r3c3=U+F8DB r3c4=U+F8E6

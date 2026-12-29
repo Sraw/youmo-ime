@@ -9,6 +9,9 @@ final class KeyboardPanels {
         /// Text typed as it is.
         let type: (String) -> Void
         let reply: (Typing.Shown?) -> Void
+        /// 1's mark on the bar picked; false where the bar's are the engine's.
+        let mark: (Int) -> Bool
+        let endMarks: () -> Bool
         /// The candidates shown are still for where the cursor is; else they are dropped.
         let stays: () -> Bool
         let learning: () -> Bool
@@ -27,11 +30,15 @@ final class KeyboardPanels {
         /// A setting changed with nothing typed: read again, the field and its board left as they are.
         let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        /// A long sentence said once, some seconds more.
+        let sayOnce: (String) -> Void
         let hush: () -> Void
         /// What is typed goes in before a panel of its own opens.
         let finish: () -> Void
         let quickInput: () -> Void
         let clipboard: () -> ClipboardPanel
+        let pasting: () -> ClipboardPanel.Host
+        let field: () -> UITextInputTraits?
     }
 
     private let bar: CandidateBar
@@ -42,6 +49,8 @@ final class KeyboardPanels {
     private let expanded = ExpandedCandidates()
     // open or shut as the user left it, past this showing
     private static var fold = BarFold()
+    // the keyboard the bar is of: what one put away asked the pasteboard may be answered only now
+    private static weak var showing: KeyboardPanels?
 
     #if DEBUG
     static func resetForTests() {
@@ -51,44 +60,71 @@ final class KeyboardPanels {
     #endif
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
     private let offers = BarOffers()
+    private let copied = ClipOffer(SystemPasteboard())
+    private var copyTake: ClipTake?
+    private var copyTimer: KeyTimer?
+    private var copyWatch: NSObjectProtocol?
+    private var wasIdle = false
+    private lazy var copyButton = ClipOffer.button { [weak self] in self?.pasteCopied() }
     private var menu: CandidateMenu?
     private weak var shade: UIView?
-    private var more: MorePanel?
+    private var more: MorePanel? {
+        didSet { covering() }
+    }
     // the candidates ⋯'s command opened it over: others shown, it gives way to them
     private var moreOver: [UInt64]?
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
+    private var fieldInfo: FieldInfoPanel?
     private var barMenuPanel: ToolbarMenuPanel?
     private var clipboard: ClipboardPanel?
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
-    private var look: PanelLook { PanelLook(colors: keys.colors) }
+    var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
 
     init(_ bar: CandidateBar, _ keys: SceneView, turn: ProxyTurn, host: Host) {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
         bar.changed = { [weak self] in self?.update() }
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
+        bar.live = (keys.live, { Typing.shared.candidateNow($0, all: false) })
+        expanded.live = (keys.live, { Typing.shared.candidateNow($0, all: true) })
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
-        bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
+        bar.inEnglish = { Typing.shared.english }
+        bar.dropPredictions = { turn.run { if !host.endMarks() { host.reply(Typing.shared.dropPredictions()) } } }
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
         bar.syllableTapped = { at in turn.run { host.reply(Typing.shared.tapCode(at)) } }
         bar.codeStepped = { [weak keys] in keys?.touches.feedback.buzz(longPress: false) }
         bar.auxCode = { [weak self] in self?.filter("aux") }
         bar.tonesDrawn = { [weak self, weak keys] in
             guard let self, let keys else { return false }
-            return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.tones
+            return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.filters
         }
+        bar.iconsChanged = { [weak self] in self?.toolbar.setNeedsLayout() }
         toolbar.celled = { [weak bar] in bar?.endSlot = $0 }
         bar.endSlotIn = { [weak toolbar] in toolbar?.cell(in: $0) ?? Toolbar.button }
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
+        toolbar.oneHanded = { [weak self] in self?.keys.hands.dock != "full" }
+        toolbar.digits = { [weak self] in self?.numberRow() }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         toolbar.backed = { [weak self] in
-            self?.offers.drop()
-            self?.update()
+            guard let self else { return }
+            if self.offers.isEmpty {
+                self.copied.done()
+                self.dropCopied()
+            } else {
+                self.offers.drop()
+                // not seen yet, its time anew
+                if self.copied.kind != nil { self.showCopied(ago: 0) }
+            }
+            self.update()
+        }
+        copyWatch = NotificationCenter.default.addObserver(forName: UIPasteboard.changedNotification, object: nil, queue: .main) { [weak self] _ in
+            // one put away is told too
+            if let self, self.keys.window != nil { self.lookAtCopied() }
         }
         offers.picked = { text, replacing in
             turn.run {
@@ -99,22 +135,34 @@ final class KeyboardPanels {
         }
         emoji.picked = { text in turn.run { host.type(text) } }
         emoji.keeps = host.learning
+        emoji.buzzes = { [weak keys] in keys?.touches.feedback.buzz(longPress: true) }
         keys.keepsRecent = host.learning
         emoji.open = { board in keys.board = board }
-        expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
+        expanded.fetch = { from, count in
+            let marks = KeyboardViewController.barMarks.words
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "", live: nil) } }
+            return Typing.shared.candidates(from: from, count: count)
+        }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
         expanded.moved = { keys.statesChanged() }
         expanded.picked = { i, text in
-            turn.run { if host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
+            turn.run { if !host.mark(i), host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
         }
         keys.panels = self
         update()
+    }
+
+    deinit {
+        copyTimer?.invalidate()
+        copyWatch.map(NotificationCenter.default.removeObserver)
     }
 
     /// The controller goes, maybe told nothing before (its host app ended): every panel out of the root view.
     /// [leaving]: the host app going; another field or board keeps the keyboard, and what was pasted is moved first.
     func remove(leaving: Bool = true) {
         close(leaving: leaving)
+        copyTake?.drop()
+        copyTake = nil
         closeQuickList()
         closeBarMenu()
         closeMenu()
@@ -122,6 +170,7 @@ final class KeyboardPanels {
         closeKeyboardPicker()
         closeEditing()
         closeClearing()
+        closeFieldInfo()
     }
 
     /// The toolbar's `clipboard` or `quick_input`.
@@ -131,8 +180,17 @@ final class KeyboardPanels {
         switch name {
         case "quick_input": host.quickInput()
         case "clipboard": showClipboard()
+        case "clipboard_favorites":
+            showClipboard()
+            clipboard?.showFavorites()
         default: break
         }
+    }
+
+    /// The 颜文字 command: as 表情, on its own page.
+    func openKaomoji() {
+        closeMore()
+        keys.board = "Emoticon"
     }
 
     private func showClipboard() {
@@ -157,7 +215,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
+                p.show(expanded.fetch, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -169,12 +227,26 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
+            p.live = expanded.live
+            p.show(expanded.fetch, engine: Typing.shared.quickFolders)
             update()
         }
     }
 
-    private func phrases(from: Int, count: Int) -> [String] { expanded.fetch(from, count).map(\.text) }
+    /// The folder 快速输入's open list shows: its ＋添加 adds there, as Android's.
+    var quickFolder: String { quickList?.folder ?? "" }
+
+    /// ＋添加 with nothing selected: what was last copied, read as 粘贴 reads it.
+    func addCopied(folder: String) {
+        copyTake?.drop()
+        let from = host.pasting()
+        let take = ClipboardPanel.take(from, empty: PhraseActs.nothing, quiet: true, type: {
+            // passing: on the pasteboard for a moment, never kept
+            PhraseActs.save($0.cleaned, sensitive: $0.sensitive || $0.passing, folder: folder, shows: true, from)
+        }, done: {}, kept: {})
+        copyTake = take
+        take.tapped()
+    }
 
     static let quickListKey = "quick_phrase_list"
 
@@ -183,6 +255,7 @@ final class KeyboardPanels {
         quickList = nil
         bar.header = nil
         p.removeFromSuperview()
+        keys.live.none("quick")
         update()
     }
 
@@ -192,6 +265,7 @@ final class KeyboardPanels {
     /// The host app is left, in the [background] or only inactive.
     func hostLeaves(background: Bool) {
         if clipboard?.closes(background: background) == true { close(leaving: true) }
+        if background { copyTake?.drop() }
     }
 
     /// The clipboard closed; [leaving]: the keyboard may be suspended at any moment.
@@ -208,24 +282,121 @@ final class KeyboardPanels {
     var addresses: AddressRow { toolbar.addresses }
 
     /// [edits] written to the field of [proxy].
-    func wrote(_ edits: [FieldEdit], in proxy: UITextDocumentProxy) {
+    func wrote(_ edits: [FieldEdit], in proxy: UITextDocumentProxy, password: Bool) {
         offers.before = { [weak proxy] in proxy?.documentContextBeforeInput }
-        offers.wrote(edits, before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput, password: keys.touches.password)
+        offers.wrote(edits, before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput, password: password)
         update()
     }
+
+    var offersSum: Bool { !offers.isEmpty }
 
     /// The field of [proxy] told of a change.
     func fieldMoved(in proxy: UITextDocumentProxy) {
         offers.moved(before: proxy.documentContextBeforeInput)
+        if barIdle { askAfterCopied() }
         update()
     }
 
     func fieldStarted(password: Bool) {
+        Self.showing = self
         offers.drop()
         remove(leaving: false)
+        Self.fold.layoutSwitched(number: keys.board == "Number")
         Self.fold.fieldStarted(password: password)
         toolbar.setNeedsLayout()
+        copied.forget()
+        dropCopied()
+        lookAtCopied()
         update()
+    }
+
+    /// The field turned a password's under the keys.
+    func passwordSeen() {
+        Self.fold.fieldStarted(password: true)
+        toolbar.setNeedsLayout()
+        lookAtCopied()
+    }
+
+    // 数字行: the scene's own keys on the bar, its digits typed as the number board's
+    private func numberRow() -> SceneView {
+        let row = SceneView()
+        row.touches.feedback = keys.touches.feedback
+        row.touches.settings = keys.touches.settings
+        row.touches.password = true
+        row.compact = keys.compact
+        row.keyStyleJson = keys.keyStyleJson
+        row.board = SceneView.numberRow
+        row.touching = keys.touching
+        row.tapped = keys.tapped
+        row.typed = keys.typed
+        row.gesture = keys.gesture
+        row.langHeld = keys.langHeld
+        row.acts = { [weak keys] k, send, _ in
+            guard let keys else { return }
+            let digits = (0...9).map { "sym:\($0)" }
+            guard let digit = digits.firstIndex(of: send) else { return keys.act(k, send, nil) }
+            keys.otherKey()
+            keys.digit(String(digit))
+        }
+        row.touches.putAway = (bar.lineHeight, { [weak self] in
+            Self.fold.askNumberRow(asked: false)
+            self?.toolbar.setNeedsLayout()
+        })
+        return row
+    }
+
+    // MARK: what was just copied
+
+    /// As the field starts and as something is copied under the keyboard.
+    func lookAtCopied() {
+        let settings = ClipSettings()
+        copied.look(allowed: !Shared.readOnly && settings.offers && !keys.touches.password && host.learning(), masks: settings.masks) { [weak self] ago in
+            guard let self, Self.showing === self else { return }
+            if let ago { self.showCopied(ago: ago) } else { self.dropCopied() }
+            self.update()
+        }
+    }
+
+    private func askAfterCopied() {
+        copied.ask { [weak self] in self?.lookAtCopied() }
+    }
+
+    private func showCopied(ago: Int64) {
+        copyTimer?.invalidate()
+        guard Self.fold.copied(now: KeyClock.now(), ago: ago), let at = Self.fold.clipWakeAt() else {
+            copied.forget()
+            return
+        }
+        copyTimer = KeyClock.after(Double(at - KeyClock.now()) / 1000) { [weak self] in
+            guard let self, Self.showing === self else { return }
+            self.copied.forget()
+            self.dropCopied()
+            self.update()
+        }
+    }
+
+    private func dropCopied() {
+        copyTimer?.invalidate()
+        copyTimer = nil
+        Self.fold.dropClip()
+    }
+
+    /// Read only now, the system maybe asking first. As Android's: typed as 最近 keeps it, its link without the trackers.
+    private func pasteCopied() {
+        guard let count = copied.count else { return }
+        copied.done()
+        dropCopied()
+        let host = host.pasting()
+        let take = ClipboardPanel.take(host, type: { host.type($0.cleaned, $0.sensitive) }, done: {}, kept: {})
+        copyTake = take
+        turn.run { take.tapped(only: count) }
+        update()
+    }
+
+    /// The newest clip deleted.
+    func copiedGone() {
+        copied.done()
+        dropCopied()
     }
 
     /// Another input method, or its keyboard: the bar's buttons it has.
@@ -234,6 +405,7 @@ final class KeyboardPanels {
     /// Memory is short: the emoji let go of.
     func warned() {
         if emoji.board != nil { keys.board = keys.beneath }
+        toolbar.row?.memoryShort()
     }
 
     func fingerDown() { emoji.fingerDown() }
@@ -260,6 +432,9 @@ final class KeyboardPanels {
         return true
     }
 
+    /// A key's or the pet's command in a search: what takes away or puts back does it to the query, not the field.
+    func command(_ name: String) -> Bool { emoji.command(name) || clipboard?.command(name) == true }
+
     // MARK: the scene's
 
     /// The panel's board a key's send opens.
@@ -267,6 +442,8 @@ final class KeyboardPanels {
 
     func boardChanged(_ board: String) {
         remove(leaving: false)
+        Self.fold.layoutSwitched(number: board == "Number")
+        toolbar.setNeedsLayout()
         emoji.show(board)
         if emoji.board != nil { host.hush() }
         if !board.hasPrefix(Self.expandedBoard) { expanded.close() }
@@ -299,8 +476,8 @@ final class KeyboardPanels {
         let s = bar.shown
         let kinds = bars == 2
         return [
-            "composing": !s.preedit.isEmpty && !s.predicting, "filterKinds": kinds, "filterStrokes": bars != 3,
-            "filterTones": kinds && tonesShown, "filterSingles": s.singlesOnly,
+            "composing": !s.preedit.isEmpty && !s.predicting, "filterKinds": kinds, "filterStrokes": true,
+            "filterTones": !kinds || tonesShown, "filterSingles": s.singlesOnly,
         ]
     }
 
@@ -319,7 +496,7 @@ final class KeyboardPanels {
 
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
-        let look = PanelLook(colors: colors)
+        let look = PanelLook(colors: colors, theme: bar.theme)
         expanded.looks(like: bar)
         if expanded.open { return expanded.place(frame, look, landscape: landscape) }
         return emoji.board == nil ? nil : emoji.place(frame, look)
@@ -353,22 +530,39 @@ final class KeyboardPanels {
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
-    private var barIdle: Bool { bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty }
+    /// Something may be over the keys that was not, or no more.
+    var covering: () -> Void = {}
+    /// A panel is in the keys' place: a board of its own, or over them.
+    var coversKeys: Bool {
+        clipboard != nil || editing != nil || quickList != nil || more != nil || !["Text", "Number", "EmojiSearch"].contains(keys.board)
+    }
+
+    /// What is laid over the keys: a page that takes the whole width, the clipboard.
+    var over: (page: Bool, clipboard: Bool) { (more != nil || editing != nil || quickList != nil, clipboard != nil) }
+
+    // a notice is said over the toolbar, in the code row
+    private var barIdle: Bool { bar.isEmpty && (bar.status ?? "").isEmpty }
 
     private func update() {
         toolbar.look = look
         offers.look = look
         // not the panel's accessibilityViewIsModal: its 返回 and tabs are in the bar
         keys.accessibilityElementsHidden = clipboard != nil || editing != nil || quickList != nil
+        keys.covered = keys.accessibilityElementsHidden
         listTold()
+        covering()
         if clipboard != nil || editing != nil || quickList != nil {
             bar.cover(nil)
         } else if emoji.board != nil {
             bar.cover(emoji.tabs, alone: true)
         } else {
             let idle = barIdle
+            // what was typed is done with: something may have been copied since
+            if idle, !wasIdle { askAfterCopied() }
+            wasIdle = idle
             if !idle, moreOver == nil || moreOver != bar.shown.list { closeMore() }
-            toolbar.over = offers.isEmpty ? nil : offers
+            if let kind = copied.kind { ClipOffer.dress(copyButton, kind, look) }
+            toolbar.over = !offers.isEmpty ? offers : copied.kind == nil ? nil : copyButton
             bar.cover(idle ? toolbar : nil)
         }
     }
@@ -391,10 +585,14 @@ final class KeyboardPanels {
                     if flipped != nil { ReadOnlySettings.alsoChanged() }
                 }
             }
-        case "clipboard", "quick_input":
+        case "clipboard", "clipboard_favorites", "quick_input":
             closeMore()
             turn.run { [weak self] in self?.open(key) }
         case Toolbar.more: if more == nil { showMore() } else { closeMore() }
+        case "number_row":
+            closeMore()
+            Self.fold.askNumberRow(asked: true)
+            toolbar.setNeedsLayout()
         case "word_hint": flipWordHint()
         case "key_sound", "vibration": flipFeedback(key)
         case "habits": flipHabits()
@@ -436,6 +634,7 @@ final class KeyboardPanels {
             if key == "globe" { keys.gesture(.command("choose_input_method")) }
             return
         }
+        keys.touches.feedback.buzz(longPress: true)
         closeMore()
         showBarMenu(key)
     }
@@ -447,7 +646,7 @@ final class KeyboardPanels {
         closeBarMenu()
         let room = toolbar.room
         guard let menu = barMenu(stored: Self.storedBar, works: room.works, key: key, row: room.row, preferred: Int32(Toolbar.button),
-                                 menu: room.menu, reserved: 0) else { return }
+                                 menu: room.menu, reserved: 0, digits: Self.fold.offersNumberRow()) else { return }
         let p = ToolbarMenuPanel(name: ToolbarWorks.name(key), places: menu.places.filter { $0.place != menu.here }, look: look, chosen: { [weak self] place in
             self?.closeBarMenu()
             // read again: the last move may have been undone under the menu
@@ -463,12 +662,12 @@ final class KeyboardPanels {
 
     // saved at once and said with its undo
     private func choose(_ key: String, _ place: String, _ before: String) {
-        // a notice puts ⋯ away: it stays, its cells as the bar now is
+        // an open ⋯ is shown anew: its cells as the bar now is
         let open = more != nil
         defer { if open { showMore() } }
         let room = toolbar.room
         guard let moved = barMoved(stored: before, works: room.works, key: key, place: place, at: nil, row: room.row,
-                                   preferred: Int32(Toolbar.button), menu: room.menu, reserved: 0)
+                                   preferred: Int32(Toolbar.button), menu: room.menu, reserved: 0, digits: Self.fold.offersNumberRow())
         else { return host.say("两边满了，先拿一个下来", nil) }
         let after = moved.stored
         Shared.settings?.set(after, forKey: ToolbarWorks.key)
@@ -557,7 +756,7 @@ final class KeyboardPanels {
     private func askClear() {
         closeMore()
         // nothing to ask what cannot be done
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         closeClearing()
         let p = ClearRecentPanel(look: look, cleared: { [weak self] span in
             self?.closeClearing()
@@ -567,42 +766,59 @@ final class KeyboardPanels {
         lay(p)
     }
 
+    private func showFieldInfo() {
+        closeMore()
+        closeFieldInfo()
+        guard let field = host.field() else { return }
+        let p = FieldInfoPanel(field, look: look) { [weak self] in self?.closeFieldInfo() }
+        fieldInfo = p
+        lay(p)
+    }
+
+    private func closeFieldInfo() {
+        fieldInfo?.removeFromSuperview()
+        fieldInfo = nil
+    }
+
     private func closeClearing() {
         clearing?.removeFromSuperview()
         clearing = nil
     }
 
     private func clearRecent(_ span: String) {
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         guard let engine = Typing.shared.engineNow(opened: host.restart) else {
             host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
             return
         }
         host.clears()
         do {
-            guard try engine.clearRecent(span: span) else {
+            guard let cleared = try engine.clearRecent(span: span) else {
                 // a keyboard on memory alone has no record: the app has the store
                 host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：App 正在用词库", nil)
                 return
             }
-            host.say("已清掉", nil)
+            let from = max(0, Int64(cleared.fromMinute) * 60_000)
+            RecentStore.clear(from: from)
+            RecentSymbols.clear(from: from, in: Shared.settings)
+            host.say(cleared.said, nil)
         } catch {
             host.say("没清掉，再试一次", nil)
             return
         }
         // a restore's undo would bring back what was cleared; the lock may be the app's a while
         guard let dir = Shared.container else { return }
-        let say = host.say
+        let say = host.sayOnce
         OffMain.run(.utility) {
             do {
                 let backups = try Backups(roots: .inGroup(dir), launch: nil)
                 // the backups' lock is in the App Group: suspended holding it, the keyboard is killed
                 try ClipStore.change { try backups.dropUndo() }
                 guard !backups.keptAside().isEmpty else { return }
-                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除", nil) }
+                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除") }
             } catch {
                 Shared.log.error("a restore's undo not dropped: \(String(describing: error), privacy: .private)")
-                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它", nil) }
+                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它") }
             }
         }
     }
@@ -612,9 +828,13 @@ final class KeyboardPanels {
     private func showEditing() {
         closeMore()
         closeEditing()
-        let p = TextEditPanel(look: look) { [weak self] in self?.closeEditing() }
+        let p = TextEditPanel(look: look, clipboard: { [weak self] in
+            self?.closeEditing()
+            self?.act("clipboard")
+        }, closed: { [weak self] in self?.closeEditing() })
         p.gesture = { [weak self] g in self?.keys.gesture(g) }
         p.tapped = { [weak self] name in self?.keys.tapped(name, nil) }
+        p.busy = { [weak self] in self?.turn.changing ?? false }
         editing = p
         lay(p)
         bar.header = p.header
@@ -631,8 +851,20 @@ final class KeyboardPanels {
 
     // MARK: ⋯
 
+    // 开发者's, no button of the bar's
+    private static let inspector = "field_info"
+
     private func showMore() {
-        let panel = MorePanel(toolbar.panel.map(cell), look: look, held: { [weak self] in self?.showBarMenu($0) },
+        var cells = toolbar.panel.map(cell)
+        if Shared.settings?.bool(forKey: Journal.inspectorKey) == true {
+            cells.append(.init(key: Self.inspector, name: "编辑器信息检查器", icon: "") { [weak self] in self?.showFieldInfo() })
+        }
+        let panel = MorePanel(cells, look: look, saved: Typing.shared.learningSaved,
+                              held: { [weak self] in
+                                  guard let self, $0 != Self.inspector else { return }
+                                  self.keys.touches.feedback.buzz(longPress: true)
+                                  self.showBarMenu($0)
+                              },
                               closed: { [weak self] in self?.closeMore() })
         let over = moreOver
         closeMore()
@@ -657,6 +889,7 @@ final class KeyboardPanels {
         switch b.key {
         case "one_handed":
             c.on = keys.hands.dock != "full"
+            c.toggles = true
             c.act = { [weak self] in
                 self?.closeMore()
                 self?.act("one_handed")
@@ -674,9 +907,10 @@ final class KeyboardPanels {
             c.icon = barIcon(key: b.key, on: c.on)
         default:
             guard let t = Typing.shared.toggles.first(where: { $0.key == b.key }) else { break }
-            c.name = Toolbar.said(t)
+            c.name = Toolbar.toggles[b.key] ?? c.name
             c.icon = t.icon
             c.on = t.on
+            c.toggles = true
         }
         return c
     }
@@ -701,7 +935,8 @@ final class KeyboardPanels {
             self?.closeKeyboardPicker()
             guard let value else { return }
             for put in page.choose(im: im, value: value) { SettingValues.put(put.key, .text(text: put.value)) }
-            self?.host.picked()
+            // the one ticked: what is typed goes on
+            if value != choices.now { self?.host.picked() }
         }
         keyboardPicker = p
         lay(p)
@@ -712,17 +947,23 @@ final class KeyboardPanels {
         keyboardPicker = nil
     }
 
-    private func lay(_ v: UIView) {
-        guard let root = keys.superview?.superview else { return }
+    /// Said above the keys, [undo] beside it.
+    func say(_ text: String, _ undo: (() -> Void)?) { host.say(text, undo) }
+
+    /// Over the keys, or [on], the board beside them; [overBar]: the bar too, so that a tap there is [v]'s.
+    func lay(_ v: UIView, overBar: Bool = false, on: SceneView? = nil) {
+        guard let root = keys.split?.superview?.superview else { return }
         // a finger on a key under it is let go of
         keys.letGo()
+        keys.closeColumnMenu()
+        let on = on ?? keys
         v.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(v)
         NSLayoutConstraint.activate([
-            v.leadingAnchor.constraint(equalTo: keys.leadingAnchor),
-            v.trailingAnchor.constraint(equalTo: keys.trailingAnchor),
-            v.topAnchor.constraint(equalTo: keys.topAnchor),
-            v.bottomAnchor.constraint(equalTo: keys.bottomAnchor),
+            v.leadingAnchor.constraint(equalTo: on.leadingAnchor),
+            v.trailingAnchor.constraint(equalTo: on.trailingAnchor),
+            v.topAnchor.constraint(equalTo: overBar ? root.topAnchor : on.topAnchor),
+            v.bottomAnchor.constraint(equalTo: on.bottomAnchor),
         ])
         UIAccessibility.post(notification: .layoutChanged, argument: v)
     }
@@ -757,7 +998,7 @@ final class KeyboardPanels {
         let typing = !s.preedit.isEmpty && !s.predicting
         guard let lift, expandedSplit(bars: bars, typing: typing, strokesDrawn: true, screenReader: UIAccessibility.isVoiceOverRunning)
         else { return nil }
-        return .init(lift: lift, tones: { [weak self] in self.map { $0.bars == 2 && $0.tonesShown } ?? false }) { [weak self] key in
+        return .init(lift: lift, tones: { [weak self] in self.map { $0.bars == 3 || $0.tonesShown } ?? false }) { [weak self] key in
             _ = self?.key("action:" + key)
         }
     }
@@ -788,17 +1029,25 @@ final class KeyboardPanels {
 
     private func hold(_ index: Int, _ text: String, paged: Bool) {
         turn.run { [weak self] in
-            guard let self else { return }
+            // 1's marks: nothing of the engine's to forget or pin
+            guard let self, KeyboardViewController.barMarks.words.isEmpty else { return }
             // another's: the engine keeps the last one's alone
             self.closeMenu()
             guard self.host.stays() else { return }
-            let lines = Typing.shared.menu(index, text, paged: paged, learning: self.host.acts())
+            let phrase = self.bar.shown.quick ? Typing.shared.phraseMenu(index, text) : nil
+            let lines = phrase.map(PhraseActs.lines) ?? Typing.shared.menu(index, text, paged: paged, learning: self.host.acts())
             let card = Typing.shared.card { try $0.card(index: Int32(index), text: text, paged: paged) }
             guard !lines.isEmpty || card != nil else { return }
             // as a held key buzzes: by 按键时振动, Android's long click by the system's touch feedback
             self.keys.touches.feedback.buzz(longPress: true)
             let m = CandidateMenu(text, lines, card: card, look: self.look, act: { [weak self] id in
-                self?.turn.run { self?.menuAct(id) }
+                self?.turn.run {
+                    if let phrase, id < 0 {
+                        self?.phraseAct(phrase, id, index, text, paged: paged)
+                    } else {
+                        self?.menuAct(id, listed: lines.contains { $0.id == id && $0.listed })
+                    }
+                }
             }, carded: { [weak self] tap in self?.carded(tap, index, text, paged: paged) },
             closed: { [weak self] in self?.closeMenu() })
             self.menu = m
@@ -815,12 +1064,7 @@ final class KeyboardPanels {
         case .back: return Typing.shared.card { $0.cardBack() }
         case .commit:
             closeMenu()
-            let learning = host.learning()
-            turn.run { [weak self] in
-                guard let self, self.host.stays() else { return }
-                self.host.reply(paged ? Typing.shared.pick(index, text, learning: learning)
-                                      : Typing.shared.pickAt(index, text, learning: learning))
-            }
+            turn.run { [weak self] in self?.commit(index, text, paged: paged) }
         case let .copy(copied):
             closeMenu()
             copy(copied)
@@ -828,9 +1072,48 @@ final class KeyboardPanels {
         return nil
     }
 
-    private func menuAct(_ id: Int32) {
+    private func commit(_ index: Int, _ text: String, paged: Bool) {
+        let learning = host.learning()
+        guard host.stays() else { return }
+        host.reply(paged ? Typing.shared.pick(index, text, learning: learning)
+                         : Typing.shared.pickAt(index, text, learning: learning))
+    }
+
+    /// A line of 快速输入's entry (Android's quickPhraseLines).
+    private func phraseAct(_ menu: PhraseMenu, _ id: Int32, _ index: Int, _ text: String, paged: Bool) {
+        closeMenu()
+        switch menu.acts[Int(-1 - id)] {
+        case "commit": commit(index, text, paged: paged)
+        case "copy": copy(Typing.shared.candidateNow(index, all: true) ?? menu.phrase.content)
+        case "edit": host.say(PhraseActs.edit, nil)
+        case "delete":
+            guard !Shared.readOnly else { return host.say(FullAccess.deleting, nil) }
+            var gone: RemovedPhrase?
+            guard PhraseActs.change(host.say, { gone = try $0.remove(phrase: menu.phrase) }) else { return }
+            phrasesChanged()
+            host.say("已删除", gone.map { gone in
+                { [weak self, host] in
+                    if PhraseActs.change(host.say, { _ = try $0.restore(removed: gone) }) { self?.phrasesChanged() }
+                }
+            })
+        default: break
+        }
+    }
+
+    // the list still open as it is now
+    func phrasesChanged() {
+        if bar.shown.quick { host.reply(Typing.shared.phrasesChanged()) }
+    }
+
+    // [listed]: it changes a file of the app's lists
+    private func menuAct(_ id: Int32, listed: Bool) {
+        if listed, Shared.readOnly {
+            closeMenu()
+            return host.say(FullAccess.unlisting, nil)
+        }
+        let act = { Typing.shared.menuAct(id) }
         // the candidates were for where the cursor was
-        guard host.stays(), let (shown, done) = Typing.shared.menuAct(id) else {
+        guard host.stays(), let (shown, done) = listed ? (try? ClipStore.change(act)) ?? nil : act() else {
             closeMenu()
             host.say("候选已经变了，没做", nil)
             return

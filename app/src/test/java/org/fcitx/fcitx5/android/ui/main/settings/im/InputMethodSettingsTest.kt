@@ -32,7 +32,7 @@ internal fun List<Item>.flat(): List<Item> = flatMap { if (it is Section) it.ite
 internal fun keys(page: String): List<String> = InputMethodSettings.of(page)!!.flat().map {
     when (it) {
         is Toggle -> it.key
-        is Flags -> it.path
+        is Flags -> it.key
         is InputMethodSettings.Titled -> it.key
         is Section -> error("$it")
     }
@@ -93,7 +93,7 @@ class InputMethodSettingsTest {
     private fun sharedKeys(): List<String> = InputMethodSettings.SHARED.flat().map {
         when (it) {
             is Toggle -> it.key
-            is Flags -> it.path
+            is Flags -> it.key
             is InputMethodSettings.Titled -> it.key
             is Section -> error("$it")
         }
@@ -105,8 +105,8 @@ class InputMethodSettingsTest {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, EngineSettings.TONE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.ENTER_SENDS, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.SYMBOLS, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_MODE, AUX_CODE_IMPORT,
-            EngineSettings.FUZZY,
+            InputMethodSettings.CORRECTIONS, EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_BUTTON, EngineSettings.AUX_MODE, EngineSettings.AUX_DIRECT, AUX_CODE_IMPORT,
+            EngineSettings.FUZZY, EngineSettings.FUZZY_EVEN,
         )
         assertEquals(shared, sharedKeys())
         appInputMethods.forEach { page ->
@@ -122,15 +122,16 @@ class InputMethodSettingsTest {
     fun eachPageHasItsOwnOptionsAfterTheWayToTheSharedOnes() {
         val own = mapOf(
             InputMethodCatalog.PINYIN to listOf(AppPrefs.PINYIN_KEYBOARD) + nineKeys,
-            InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS),
+            InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, InputMethodSettings.SHUANGPIN_SCHEMES, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS),
             InputMethodCatalog.ENGLISH to listOf(
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
                 EngineSettings.ENGLISH_SUGGEST, EngineSettings.ENGLISH_AUTO_SPACE, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
             ),
             InputMethodCatalog.STROKE to emptyList(),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
-            TableSettings.KEYS.toList() + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
+            TableSettings.KEYS.toList() + AppPrefs.TABLE_KEYBOARD_LAYOUT + InputMethodSettings.T9_LETTERS + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
+            .mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + TableSettings.SENTENCE else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->
             val keys = keys(page)
@@ -160,13 +161,15 @@ class InputMethodSettingsTest {
         assertEquals(emptyList<String>(), notFor(EngineSettings.SYMBOLS))
         assertEquals(emptyList<String>(), notFor(EngineSettings.BUILT_IN_PHRASES))
         assertEquals(emptyList<String>(), notFor(EngineSettings.MODEL_LEVEL))
-        assertEquals(emptyList<String>(), notFor("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}"))
         // 注音's keys have no letters to type a code by
         val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
         assertEquals(zhuyin, notFor(EngineSettings.AUX_CODE))
         assertEquals(zhuyin, notFor(EngineSettings.AUX_MODE))
+        assertEquals(zhuyin, notFor(EngineSettings.AUX_BUTTON))
+        assertEquals(zhuyin, notFor(EngineSettings.AUX_DIRECT))
         // u and v are both on 8: only that pair is no use to the nine keys
-        val fuzzy = rows.filterIsInstance<Flags>().single()
+        val (corrections, fuzzy) = rows.filterIsInstance<Flags>()
+        assertEquals(emptyMap<String, List<String>>(), corrections.notFor)
         assertEquals(mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE)), fuzzy.notFor)
         // an unknown one would be said by its id
         val named = appInputMethods.toSet() + InputMethodCatalog.T9 + InputMethodCatalog.PINYIN_KEYS18 + InputMethodCatalog.PINYIN_KEYS +
@@ -186,10 +189,33 @@ class InputMethodSettingsTest {
     // one the engine adds gets a row
     @Test
     fun everyFuzzyPairAndTableOptionOfTheEngineHasARow() {
-        val fuzzy = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>().single()
+        val (corrections, fuzzy) = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>()
         assertEquals(EngineSettings.FUZZY, fuzzy.path)
-        assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.first }.sorted())
-        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
+        assertEquals(EngineSettings.FUZZY, corrections.path)
+        assertEquals(
+            listOf(EngineSettings.TYPOS, EngineSettings.KEY_TWICE, EngineSettings.KEY_MISSED, EngineSettings.KEYS_SWAPPED),
+            corrections.flags.map { it.name },
+        )
+        assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.name }.sorted())
+        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION + TableSettings.SENTENCE).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT, InputMethodSettings.T9_LETTERS) }.sorted())
+    }
+
+    // the text pack's tables are refused while it lacks them; 自然码's and the user's own never are
+    @Test
+    @Uat("PY-431")
+    fun anAuxCodeOfTheTextPacksNeedsItsTable() {
+        val aux = InputMethodSettings.SHARED.flat().filterIsInstance<Choice>().single { it.key == EngineSettings.AUX_CODE }
+        val packed = EngineSettings.AUX_CODES - listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)
+        val was = auxCodesLacking
+        try {
+            auxCodesLacking = { packed }
+            assertEquals(packed, aux.values.filter { aux.refused(it) != null })
+            auxCodesLacking = { emptyList() }
+            assertTrue(aux.values.none { aux.refused(it) != null })
+        } finally {
+            auxCodesLacking = was
+        }
+        assertEquals("a later version's", EngineSettings.AUX_OFF, aux.nearest("NewerThanThis"))
     }
 
     // one choice on both 五笔 pages; 98 refused while the text pack lacks its tables

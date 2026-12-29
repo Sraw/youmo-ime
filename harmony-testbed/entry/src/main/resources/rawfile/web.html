@@ -13,6 +13,7 @@
 <label>w_editable contenteditable<div id=w_editable contenteditable=true style="min-height:2em"></div></label>
 <label>w_rewrite JS 在 input 里转大写<input id=w_rewrite type=text></label>
 <form id=w_form><label>w_form_input 回车提交后清空<input id=w_form_input type=text></label></form>
+<button id=w_script type=button>JS 6 秒后给 w_text 焦点</button>
 <script>
 const log = (field, event, extra) => console.log(JSON.stringify(Object.assign({ field, event }, extra)));
 const valueOf = e => e.isContentEditable ? e.textContent : e.value;
@@ -33,10 +34,12 @@ document.getElementById('w_form').addEventListener('submit', ev => {
   i.value = '';
   log('w_form_input', 'web_input', { inputType: 'app', value: '' });
 });
+// long after the tap, so it is the page's own doing
+document.getElementById('w_script').addEventListener('click', () => setTimeout(() => document.getElementById('w_text').focus(), 6000));
 // where each field is, for a driver to tap (the page is one node to uitest): CSS px from the page's corner, and the ratio to px
 const rects = () => {
   const r = {};
-  for (const e of document.querySelectorAll('input,textarea,[contenteditable]')) {
+  for (const e of document.querySelectorAll('input,textarea,[contenteditable],button')) {
     const b = e.getBoundingClientRect();
     r[e.id] = [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)];
   }

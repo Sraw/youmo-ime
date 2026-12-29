@@ -11,6 +11,8 @@ import androidx.preference.PreferenceScreen
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.ui.main.settings.HostPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.lazyRoute
@@ -21,7 +23,8 @@ class InputMethodConfigFragment : HostPreferenceFragment() {
 
     private val items by lazy { InputMethodSettings.of(args.uniqueName) }
 
-    override val readAgain: Set<String> get() = items?.let(InputMethodSettings::readAgain).orEmpty()
+    override val readAgain: Set<String>
+        get() = items?.let(InputMethodSettings::readAgain).orEmpty() + if (showsMore) setOf(EngineSettings.SHUANGPIN_PROFILE) else emptySet()
 
     override fun getPageTitle(): String = InputMethodNames.of(requireContext(), args.uniqueName, args.name)
 
@@ -48,6 +51,9 @@ class InputMethodConfigFragment : HostPreferenceFragment() {
             }
         }
     }
+
+    // 我的双拼方案, opened from this page, changes both
+    override val showsMore get() = args.uniqueName == InputMethodCatalog.SHUANGPIN
 
     override suspend fun obtainConfig(fcitx: HostApi) = if (retired) emptyMap() else fcitx.imOptions(args.uniqueName)
 

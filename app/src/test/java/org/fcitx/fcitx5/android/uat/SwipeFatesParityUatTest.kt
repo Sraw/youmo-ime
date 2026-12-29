@@ -59,7 +59,7 @@ class SwipeFatesParityUatTest {
                 .with("fn/backspace", false, SwipeSlot.Text("删掉这一整句话")).serialize(),
     )
 
-    private fun page(h: KeyboardHarness) = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap())
+    private fun page(h: KeyboardHarness) = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()) { emptyMap() }
 
     // Robolectric measures no text: every way would fit, as set
     @Before

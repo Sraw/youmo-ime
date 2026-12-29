@@ -19,7 +19,7 @@ case("MN-42", base="B0-设置", needs="manual:两根手指同时按和 TalkBack 
 @case("MN-27", base="B0-设置", mutates=True)
 def mn27(d):
     """a skin's press shrink (backspace's, to 90%) drawn with 键盘动效 on, not with it off; its press-scale and
-    transition are BaiduClassicTest's"""
+    transition are skin_corpus.rs's"""
     s14 = sys.modules["uat_14_settings"]
     s14.appearance_tab(d, "大小与样式")
     d.switch("跟随系统深色模式", False)
@@ -381,7 +381,7 @@ def mn40(d):
     pet_theme(d, "uat-pet-corner", pet='<pet place="above" size="64dp">', states={"idle": (2, 2)}, sheet=corner_sheet)
     s = chat("uat-pet-corner")
     send = next((n for n in s.app() if n.rid == "chat_send"), None)
-    hide = s.find(desc="隐藏键盘", where="ime")
+    hide = s.find(desc="收起键盘", where="ime")
     bar = d.png()
     drawn = drawn_box(d)
     d.shot("full", "宠物站在「发送」上")
@@ -429,7 +429,7 @@ def mn40(d):
     check(sunk, "键盘上方找不到沉下去的宠物")
     # the bar's top is the keyboard's, where the first pet stood
     check(sunk[3] >= y1 + 16 * p, f"宠物 {sunk} 没沉进栏（键盘上沿 {y1}）")
-    now = s.find(desc="隐藏键盘", where="ime")
+    now = s.find(desc="收起键盘", where="ime")
     if hide:
         check(now and now.b == hide.b, f"宠物沉进来后 ⌄ 挪了：{hide.b} → {now and now.b}")
         check(-4 <= hide.b[0] - sunk[2] <= 16 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄ 左边 {hide.b[0]} 里侧")
@@ -850,8 +850,11 @@ def mn70(d):
     field = d._node(d.field)
     check(field is not None, "找不到输入框")
     left = int(re.findall(r"-?\d+", field["bounds"])[0])
-    moved = _hm_drag_pet(d, box, left + (box[2] - box[0]) // 2, (box[1] + box[3]) // 2)
-    # the field stands higher than the pet on a tall screen: the cursor goes down a line at a time till it is under it
+    # up as well: from the keyboard's edge the pet does not reach the field. Before typing, after which it is no one's to
+    # drag for a while (pet_touch.rs QUIET_MS)
+    moved = _hm_drag_pet(d, box, left + (box[2] - box[0]) // 2, (box[1] + box[3]) // 2 - 100)
+    check(moved is not None and moved[0] < box[0], f"长按拖不动宠物：{box} → {moved}")
+    # the cursor goes down a line at a time till it is under it
     lines = 0
     while (faded := _hm_log(d, "pet faded", 1)) != "true" and lines < 6:
         d.press("enter")
@@ -971,6 +974,10 @@ case("MN-66", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePet
 case("MN-73", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePressMotion")(lambda d: None)
 case("MN-74", platforms="ios", needs="manual:iOS 开 VoiceOver 试宠物的动作；逻辑见 ffi-ios pet_door::tests")(lambda d: None)
 case("MN-75", platforms="ios", needs="ios:ffi-ios pet_door::tests 的 a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing")(lambda d: None)
+case("MN-103", platforms="ios", needs="iosunit:MotionHarnessTests 的 testABubbleRisesInFadesOutAndNeverWaitsForTheLast、testALongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce、testAPopupLetGoWhileItComesKeepsItsSize")(lambda d: None)
+case("MN-104", platforms="ios", needs="iosunit:MotionHarnessTests 的 testTheOneHandedKeysSlideOverAndWidenBack，ffi-ios style_door::tests")(lambda d: None)
+case("MN-105", platforms="ios", needs="iosunit:MotionHarnessTests 的 testThePetIsAwayWhileAPanelIsOpen、testAKeyRunsThePetsWaitingTapFirst、testATapThatChangesTheBoardLeavesTheFingerToTheOldOne、testAFingerDownAsTheKeyboardGoesIsForgotten，ffi-ios pet_door::tests")(lambda d: None)
+case("MN-102", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 KeysHarness 的 aBubbleRisesInAndFadesOutAndNeverWaitsForTheLast、aLongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce、aPopupLetGoWhileItComesFadesFromWhereItWas、aFadingBubblesVariablesAreNoLongerFollowed、aTurnedTextsShadowStaysWithItAsItGrows")(lambda d: None)
 case("MN-76", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPetCard，board swipe_editor_tests")(lambda d: None)
 
 

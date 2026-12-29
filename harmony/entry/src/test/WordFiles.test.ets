@@ -1,14 +1,15 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
-import { clearAsk, Settings } from '../main/ets/common/Settings';
+import { Settings } from '../main/ets/common/Settings';
+import { clearAsk, clearNotes } from '../main/ets/common/ClearLearned';
 import {
   batchDetail, EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportAgain, exportAnswer, Exported, exportFor, exportFound, exportLet, exportName, ExportQuestion, exportQuestion, exportReady, exportRemakes, exportResult, ExportResult, exportSaid, exportStatus,
   exportToDo, exportUnsaved, FileDoors, FileMail, IMPORT_ASKED, LET_GO, MAKE, REMAKE, SAVE,
-  IMPORT_DONE, IMPORT_TRIED, importConfirm, ImportCounts, importResult, Imports, importStatus, importToDo, listDescribed, MailFiles,
+  IMPORT_DONE, IMPORT_TRIED, ImportAsk, importAskedToo, importConfirm, ImportCounts, importResult, Imports, importsAsked, importsToDo, importStatus, importToDo, listDescribed, MailFiles,
   nextId, PickedFile, PickedList, refusedSaid, strayFiles, sweepFiles
 } from '../main/ets/common/WordFiles';
 import { noSync } from '../main/ets/common/Files';
-import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordRow, ItemRow, ImportBatch, EnglishRow, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
+import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordsGone, WordRow, ItemRow, ImportBatch, EnglishRow, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
 
 class Doors implements FileDoors, MailFiles, WordDoors {
   kept: boolean = true;
@@ -17,6 +18,7 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   calls: string[] = [];
   there: string[] = [];
   outcome: string = 'words';
+  dropped: number = 0;
   keeps(): boolean {
     return this.kept;
   }
@@ -35,7 +37,7 @@ class Doors implements FileDoors, MailFiles, WordDoors {
     if (this.throws) {
       throw new Error('cut short');
     }
-    return { outcome: this.outcome, imported: 2, added: 1, blocked: 0, unread: 3 };
+    return { outcome: this.outcome, imported: 2, added: 1, blocked: 0, unread: 3, dropped: this.dropped };
   }
   path(name: string): string {
     return `/d/${name}`;
@@ -49,8 +51,14 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   putWord(text: string, pinyin: string, block: boolean): WordPut {
     return { outcome: 'put' };
   }
-  removeWords(kind: string, rows: WordRow[]): number {
-    return 0;
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
+    return { count: 0 };
+  }
+  undoRemoval(undo: string): string {
+    return 'gone';
+  }
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    return { outcome: 'invalid' };
   }
   userWords(kind: string): WordRow[] {
     return [];
@@ -75,8 +83,9 @@ class Doors implements FileDoors, MailFiles, WordDoors {
     this.calls.push(`add_english:${text}`);
     return text !== '你';
   }
-  forgetEnglishWords(texts: string[]): void {
+  forgetEnglishWords(texts: string[]): WordsGone {
     this.calls.push(`forget_english:${texts.join()}`);
+    return { count: texts.length, undo: `english ${texts.join()}` };
   }
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);
@@ -121,6 +130,21 @@ export default function wordFilesTest() {
       expect(importStatus(m)).assertEqual('表.txt：导入完成：导入 2 个词，添加 1 个，屏蔽 0 个，3 行没能读懂');
       expect(await imports.run(d, m, d, YES, p.put)).assertFalse();
       expect(d.calls.length).assertEqual(2);
+    });
+
+    it('aBackupsWordsPastTheMemoryAreSaid', 0, async () => {
+      const said = async (outcome: string, dropped: number): Promise<string> => {
+        const d = new Doors();
+        d.outcome = outcome;
+        d.dropped = dropped;
+        const m = mail(5, -1);
+        // the engine has it, and what was typed went with its sessions
+        expect(await new Imports().run(d, m, d, YES, new Puts().put)).assertTrue();
+        return importStatus(m);
+      };
+      expect(await said('restored', 0)).assertEqual('表.txt：已恢复');
+      expect(await said('restored', 3)).assertEqual('表.txt：已恢复；备份里导入的词太多，键盘的内存放不下，其中 3 个没有并进来');
+      expect(await said('undropped', 0)).assertContain('没能撤掉');
     });
 
     it('anImportThatEndedTheKeyboardIsNotBegunAgain', 0, async () => {
@@ -357,6 +381,43 @@ export default function wordFilesTest() {
       expect(noSync(13900005) || noSync(13900025)).assertFalse();
     });
 
+    it('anImportAskedForWhileOthersWaitIsDoneAfterThem', 0, async () => {
+      const ask = (id: number, name: string): ImportAsk => ({ id: id, name: name, words: 2 });
+      const m = mail(0, 0);
+      m.importAsked = importAskedToo(m, ask(5, '甲.txt'));
+      m.importAsked = importAskedToo(m, ask(6, '乙.txt'));
+      expect(importStatus(m)).assertEqual('甲.txt：键盘打开、没在打字时导入\n乙.txt：键盘打开、没在打字时导入');
+      expect(strayFiles(['import-4', 'import-5', 'import-6'], m, []).join()).assertEqual('import-4');
+      const d = new Doors();
+      const p = new Puts();
+      const imports = new Imports();
+      await imports.run(d, m, d, YES, p.put);
+      expect(importToDo(m)?.id).assertEqual(6);
+      const said = '导入完成：导入 2 个词，添加 1 个，屏蔽 0 个，3 行没能读懂';
+      expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：键盘打开、没在打字时导入`);
+      await imports.run(d, m, d, YES, p.put);
+      expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：${said}`);
+      expect(d.calls.join()).assertEqual('import /d/import-5 甲.txt 2,remove import-5,import /d/import-6 乙.txt 2,remove import-6');
+      // the next drops those done, and their results go with them
+      m.importAsked = importAskedToo(m, ask(7, '丙.txt'));
+      expect(importStatus(m)).assertEqual('丙.txt：键盘打开、没在打字时导入');
+      await imports.run(d, m, d, YES, p.put);
+      expect(importResult(m)?.before?.length).assertEqual(0);
+    });
+
+    it('theOneRequestAnEarlierVersionLeftIsStillDone', 0, () => {
+      const m = mail(5, 2);
+      expect(importToDo(m)?.id).assertEqual(5);
+      m.importAsked = importAskedToo(m, { id: 6, name: '乙.txt', words: 2 });
+      expect(importsToDo(m).map((a: ImportAsk) => a.id).join()).assertEqual('5,6');
+      m.importDone = '{"id":5,"done":{"outcome":"words"}}';
+      expect(importsToDo(m).map((a: ImportAsk) => a.id).join()).assertEqual('6');
+      ['[', 'null', '[null,3,{"id":"x"}]'].forEach((broken: string) => {
+        m.importAsked = broken;
+        expect(importToDo(m)).assertUndefined();
+      });
+    });
+
     it('onlyTheFilesOfNoRequestAreSwept', 0, () => {
       const names = ['import-4', 'import-5', 'import-5.tmp', 'import-6.tmp', 'export-8.fxlb', 'export-8.fxlb.tmp', 'export-7.fxlb',
         'words.json', 'custom_phrases.txt', 'words.json.tmp'];
@@ -375,25 +436,48 @@ export default function wordFilesTest() {
       expect(d.calls.some((c: string) => c.includes('words') || c.includes('phrases'))).assertFalse();
     });
 
-    it('aClearDropsTheImportItWouldTake', 0, () => {
-      const asks = (words: number, all: boolean): boolean => {
+    it('aClearDropsTheImportsItWouldTakeAndNamesEach', 0, () => {
+      const list: ImportAsk = { id: 5, name: '表.txt', words: 2 };
+      const other: ImportAsk = { id: 7, name: '词.dict', words: 3 };
+      const backup: ImportAsk = { id: 6, name: '学.fxlb', words: -1 };
+      const cleared = (asked: string, all: boolean, done: string = '', tried: number = 0): string => {
         const s = new Settings();
         s.appOk = true;
         s.imeOk = true;
         s.wordsGen = 1;
-        s.importAsked = mail(5, words).importAsked;
-        return clearAsk(s, all, 1, 0, false, false).some((w: [string, preferences.ValueType]) => w[0] === IMPORT_ASKED && w[1] === '');
+        s.importAsked = asked;
+        s.importDone = done;
+        s.importTried = tried;
+        const put = clearAsk(s, all, 1, 0, false, false).find((w: [string, preferences.ValueType]) => w[0] === IMPORT_ASKED);
+        const after = mail(0, 0);
+        after.importAsked = String(put?.[1] ?? '');
+        const left = put === undefined ? 'as it was' : put[1] === '' ? 'none' : importsAsked(after).map((x: ImportAsk) => x.name).join();
+        return `${left}; ${clearNotes(s, all).join('')}`;
       };
-      expect(asks(2, true)).assertTrue();
-      expect(asks(-1, false)).assertTrue();
-      expect(asks(2, false)).assertFalse();
+      const gone = (...names: string[]): string => names.map((n: string) => `${n} 还没导入，清空后不再导入。`).join('');
+      const asked = (...asks: ImportAsk[]): string => JSON.stringify(asks);
+      expect(cleared(asked(list, backup), false)).assertEqual(`表.txt; ${gone('学.fxlb')}`);
+      expect(cleared(asked(backup, list), false)).assertEqual(`表.txt; ${gone('学.fxlb')}`);
+      expect(cleared(asked(list, other), false)).assertEqual('as it was; ');
+      expect(cleared(asked(list, backup, other), false)).assertEqual(`表.txt,词.dict; ${gone('学.fxlb')}`);
+      expect(cleared(asked(list, backup), true)).assertEqual(`none; ${gone('表.txt', '学.fxlb')}`);
+      expect(cleared(asked(backup, list), true)).assertEqual(`none; ${gone('学.fxlb', '表.txt')}`);
+      // 0.8.0's, a single one
+      expect(cleared(JSON.stringify(backup), false)).assertEqual(`none; ${gone('学.fxlb')}`);
+      expect(cleared(JSON.stringify(list), false)).assertEqual('as it was; ');
+      expect(cleared(JSON.stringify(list), true)).assertEqual(`none; ${gone('表.txt')}`);
+      // begun, it may be on its way in: what it brings is then left by a plain clear, and gone with 全部清空
+      expect(cleared(asked(backup, list), false, '', 6)).assertEqual('表.txt; 学.fxlb 可能正在导入：导完再清，里面的词、固定、屏蔽会留下。');
+      expect(cleared(asked(backup, list), true, '', 6)).assertEqual(`none; ${gone('学.fxlb', '表.txt')}`);
+      // one done already is none of its business
+      expect(cleared(asked(backup, list), false, '{"id":6}')).assertEqual('as it was; ');
     });
 
     it('aBatchIsListedAndDroppedThroughTheQueue', 0, () => {
       const d = new Doors();
       const batch: ImportBatch = { id: 3, file: '表.txt', day: 1, left: 2 };
       const op: WordOp = { id: 1, op: 'drop_import', kind: BLOCKED, text: '表.txt', pinyin: '', rows: [], batch: batch };
-      const m: WordMail = { wordOps: JSON.stringify([op]), wordsDone: 0, wordsAsked: '', wordsAnswered: '' };
+      const m: WordMail = { wordOps: JSON.stringify([op]), wordsDone: 0, wordsAsked: '', wordsAnswered: '', words: '', wordsUndo: '', clearedAt: 0 };
       const lists = wordsAnswer(d, m, 4).find((w: [string, string | number]) => w[0] === WORDS);
       expect(d.calls.join()).assertEqual('drop 3 表.txt');
       expect(listsOf(String(lists?.[1])).imports[0].file).assertEqual('表.txt');
@@ -404,6 +488,8 @@ export default function wordFilesTest() {
       expect(refusedSaid(picked('refused', 'BACKUP'))).assertEqual('不是本输入法的备份');
       expect(refusedSaid(picked('refused', 'BINARY'))).assertEqual('格式不支持：这不是文本文件');
       expect(refusedSaid(picked('refused', 'IO'))).assertEqual('没能读出文件：why');
+      // a whole backup, by where it is restored
+      expect(refusedSaid(picked('refused', 'BINARY'), true)).assertContain('到「备份与恢复」里点「从备份恢复」');
       const l: PickedList = {
         rime: false, charset: 'GBK', pinyinFirst: true, reading: 'Spaces', weight: 'Count', words: 2, textOnly: 1, unread: 0
       };

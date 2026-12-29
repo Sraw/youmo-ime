@@ -1,15 +1,15 @@
 //! 布局's page as a platform without the 14 and 18 keys, nor nine keys but pinyin's, has it.
 
 use std::time::{Duration, Instant};
-use youmo_board::im_keyboards::ImKeyboard;
-use youmo_board::layout_page::{Ask, Entry, Here, Opened, Page, Puts, Settings, export_name};
+use youmo_board::im_keyboards::{self, ImKeyboard};
+use youmo_board::layout_page::{self, Ask, Entry, Here, Opened, Page, Puts, Settings, export_name};
 use youmo_board::panel_layouts::Panel;
 use youmo_engine::runtime::im;
 
 const HERE: Here = Here {
     keyboard: "这个键盘",
     has: |slot, k| k == ImKeyboard::Full || (k == ImKeyboard::NineKeys && slot == im::PINYIN),
-    acts: |gesture, _| gesture != "menu",
+    acts: |_| true,
     lacks: &[],
 };
 
@@ -53,8 +53,11 @@ fn an_import_is_asked_about_then_used_where_ticked() {
     assert_eq!(p.card(&p.entries[0]).used, "");
     let Ask::Many { title, slots } = p.ask("azerty", true) else { panic!("not asked") };
     assert_eq!(title, "现在就用在");
-    let asked: Vec<&str> = slots.iter().map(|s| s.0).collect();
-    assert!(asked.starts_with(&[im::PINYIN, im::SHUANGPIN, im::ENGLISH]) && slots.iter().all(|s| !s.2));
+    let asked: Vec<&str> = slots.iter().map(|s| s.id).collect();
+    assert!(
+        asked.starts_with(&[im::PINYIN, im::SHUANGPIN, im::ENGLISH])
+            && slots.iter().all(|s| !s.on && s.refused.is_empty())
+    );
     put(&mut set, p.ticked("azerty", &asked, &[im::PINYIN, im::ENGLISH], true));
     assert_eq!((set["pinyin_keyboard"].as_str(), set["pinyin_keyboard_layout"].as_str()), ("Custom", "azerty"));
     assert!(!set.contains_key("shuangpin_keyboard"));
@@ -133,6 +136,13 @@ fn one_that_does_not_read_is_said_so_and_only_deleted() {
     assert_eq!(p.info("azerty").1, "这个布局的文件读不出，只能删除。");
     let waits = page(vec![Entry::of("azerty", None, "", "0.7.2")], &set);
     assert!(waits.info("azerty").1.contains("稍后"));
+    // the other layouts' gestures wait for it: said till they are moved
+    assert!(waits.info("azerty").1.contains("删掉它就能存"));
+    let mut moved = set.clone();
+    let (lists, swipes) = youmo_board::file_gestures::moved("", "", &[]).unwrap();
+    moved.extend([("key_lists".to_string(), lists), ("key_swipes".into(), swipes)]);
+    let waits = page(vec![Entry::of("azerty", None, "", "0.7.2")], &moved);
+    assert_eq!(waits.info("azerty").1, "这个布局的文件暂时读不出，稍后再打开这一页。");
     // under another file's id
     assert!(entry("mine", &example("azerty")).layout.is_none());
     let Opened::Refused { title, said } = p.open("<keyboard", None) else { panic!("taken") };
@@ -198,7 +208,7 @@ fn a_file_is_named_by_what_a_name_may_hold() {
 #[test]
 fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
     use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout};
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     for (id, typed, layout) in [
         ("zhuyin", ImKeyboard::ZhuyinFull, Layout::ZhuyinFull),
         ("zhuyin-nine", ImKeyboard::ZhuyinNine, Layout::ZhuyinNine),
@@ -238,10 +248,81 @@ fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
     }
 }
 
+// @Uat("KB-495")
+#[test]
+fn a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why() {
+    const WITH_TABLES: Here = Here { has: |_, k| k == ImKeyboard::Full, ..HERE };
+    let whole = example("azerty");
+    let cut = |t: &str, id: &str| {
+        let from = t.find(&format!("<key id=\"{id}\"")).unwrap();
+        let open = from + t[from..].find('>').unwrap() + 1;
+        let to = if t[..open].ends_with("/>") { open } else { from + t[from..].find("</key>").unwrap() + 6 };
+        format!("{}{}", &t[..from], &t[to..])
+    };
+    let table = |text: &str| {
+        let set = Settings::new();
+        let p = Page::new(vec![entry("azerty", text)], set, "XIAOHE", "0.7.2", &WITH_TABLES);
+        let Ask::Many { slots, .. } = p.ask("azerty", false) else { panic!("not asked") };
+        assert!(slots.iter().all(|s| !s.on));
+        let why = |t: &str| slots.iter().find(|s| s.id == t).expect("each table a row").refused.clone();
+        im::TABLES.map(why)
+    };
+    assert_eq!(table(&whole), [""; 5]);
+    // 二笔's `;` alone: `*` is no key of a code
+    assert_eq!(table(&cut(&cut(&whole, "semicolon"), "star")), ["", "", "", "缺 ; 键", ""]);
+    assert_eq!(table(&cut(&whole, "c")), ["缺 C 键"; 5]);
+}
+
+// @Uat("SP-110")
+#[test]
+fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_it() {
+    use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout, TypedWith};
+    use youmo_engine::runtime::im;
+    let of = |groups: &str| CustomChoice {
+        id: "my-17".into(),
+        name: "17".into(),
+        family: "grouped".into(),
+        based_on: Some("k18".into()),
+        groups: groups.split(' ').map(String::from).collect(),
+        drawn: true,
+        table_keys: String::new(),
+        stamp: String::new(),
+        pads: vec![],
+    };
+    let xiaohe17 = "qw er ty u i op as d fg h jk l z xc vb n m";
+    let (whole, semicolon) = (of(xiaohe17), of(&xiaohe17.replace(" l ", " l; ")));
+    let (no_v, wq14) = (of(&xiaohe17.replace("vb", "b")), of("wq er ty ui op as df gh jk l zx cv bn m"));
+    for (layout, ms) in [(&whole, false), (&semicolon, true), (&wq14, false)] {
+        for scheme in ["XIAOHE", "ZIRANMA", "SHOUDAO"] {
+            assert_eq!(vec![im::PINYIN, im::SHUANGPIN], im_keyboards::usable_by(layout, scheme), "{scheme}");
+        }
+        assert_eq!(ms, im_keyboards::usable(im::SHUANGPIN, layout, "MICROSOFT"));
+        assert!(!im_keyboards::usable(im::SHUANGPIN, layout, "LUAN17"), "its keys are its own 17");
+    }
+    assert_eq!(vec![im::PINYIN], im_keyboards::usable_by(&no_v, "XIAOHE"), "zh is on none of its keys");
+    let chosen = Chosen {
+        shuangpin: ImKeyboard::Custom,
+        layouts: vec![(im::SHUANGPIN.into(), "my-17".into())],
+        customs: vec![("my-17".into(), whole.clone())],
+        ..Chosen::default()
+    };
+    let shown = im_keyboards::shown(im::SHUANGPIN, &chosen, "XIAOHE", false);
+    assert_eq!((Layout::Shuangpin14, Some(&whole)), (shown.layout, shown.custom));
+    // 微软 falls to its base, the 18 keys, the choice stored so
+    let ms = im_keyboards::shown(im::SHUANGPIN, &chosen, "MICROSOFT", false);
+    assert_eq!((Layout::Shuangpin18, None), (ms.layout, ms.custom));
+    let kept = im_keyboards::fallback(im::SHUANGPIN, ImKeyboard::Custom, "MICROSOFT", Some(&whole));
+    assert_eq!(Some(ImKeyboard::Keys18), kept);
+    // retyped on the same groups alone
+    let TypedWith { groups, .. } = im_keyboards::typed_with(im::SHUANGPIN, &chosen, "XIAOHE");
+    assert_eq!(Some(whole.groups.clone()), groups);
+}
+
+// @Uat("KB-265")
 #[test]
 fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
     use youmo_board::im_keyboards::{self, Chosen, Layout};
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(app)
         .unwrap()
@@ -315,7 +396,7 @@ fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
 // @Uat("SP-94")
 #[test]
 fn under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it() {
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(app)
         .unwrap()
@@ -361,4 +442,75 @@ fn the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored() {
     assert_eq!(choices[1].1, "azerty（读不出，暂用 全键盘）");
     let puts = p.choose(im::ENGLISH, "Full");
     assert!(puts.iter().any(|(k, v)| *k == "english_keyboard" && v == "Full"), "{puts:?}");
+}
+
+// every platform's 用在… is usable_by's slots, and its keyboard draws what shown says
+// @Uat("TBL-135")
+#[test]
+fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
+    const ALL: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
+    for (id, text) in [("azerty", example("azerty")), ("k17", example("k17"))] {
+        let page = |set: &Settings| Page::new(vec![entry(id, &text)], set.clone(), "XIAOHE", "0.8.1", &ALL);
+        let choice = entry(id, &text).choice.unwrap();
+        let Ask::Many { slots, .. } = page(&Settings::new()).ask(id, true) else { panic!("{id} not asked") };
+        let slots: Vec<&str> = slots.iter().map(|s| s.id).collect();
+        assert_eq!(slots, im_keyboards::usable_by(&choice, "XIAOHE"), "{id}");
+        for slot in slots {
+            let mut set = Settings::new();
+            let puts = page(&set).ticked(id, &[slot], &[slot], true);
+            put(&mut set, puts);
+            let chosen = layout_page::chosen(&set, |_| Some(choice.clone()));
+            let shown = im_keyboards::shown(slot, &chosen, "XIAOHE", false);
+            assert_eq!(shown.custom.map(|c| c.id.as_str()), Some(id), "{id} for {slot}");
+        }
+    }
+}
+
+// 九键's settings go with the keys drawn, not with the app's own nine keys alone
+#[test]
+fn a_nine_key_layout_of_the_users_is_the_nine_keys() {
+    let text = std::fs::read_to_string(format!(
+        "{}/../../keyboard-scene/src/commonMain/layouts/nine.xml",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
+    .replace("id=\"nine\" name=\"九键\"", "id=\"my9\" name=\"我的九键\"");
+    let nine =
+        |set: &[(&str, &str)]| page(vec![entry("my9", &text), entry("azerty", &example("azerty"))], &settings(set));
+    let own = nine(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "my9")]);
+    assert_eq!(own.keyboards(im::PINYIN).unwrap().1, "custom:my9");
+    assert!(own.nine_drawn(im::PINYIN) && !own.nine_drawn(im::ENGLISH));
+    assert!(nine(&[("pinyin_keyboard", "NineKeys")]).nine_drawn(im::PINYIN));
+    let named = |page: &Page| format!("{:?}", page.drawn(im::PINYIN));
+    assert_eq!((named(&own), named(&nine(&[]))), ("PinyinNine".into(), "Text".into()));
+    assert!(!nine(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "azerty")]).nine_drawn(im::PINYIN));
+}
+
+#[test]
+fn every_letter_keyboard_goes_by_a_style_of_its_own() {
+    let mut set = settings(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "azerty")]);
+    let none =
+        example("azerty").replace("on-split=\"split\"", "on-split=\"none\"").replace("id=\"azerty\"", "id=\"whole\"");
+    let entries = || vec![entry("azerty", &example("azerty")), entry("whole", &none), entry("broken", "<keyboard")];
+    let p = page(entries(), &set);
+    let methods = [im::PINYIN, im::STROKE].map(String::from);
+    let of = |p: &Page| -> Vec<(String, String, bool)> {
+        p.style_boards(&methods).into_iter().map(|b| (b.board, b.name, b.splits)).collect()
+    };
+    let shown = of(&p);
+    assert_eq!(shown.iter().map(|b| b.0.as_str()).take(8).collect::<Vec<_>>(), youmo_board::board_styles::BOARDS);
+    assert_eq!((shown[0].1.as_str(), shown[5].1.as_str()), ("26 键", "笔画（在用）"));
+    let name = p.entry("azerty").unwrap().name();
+    assert_eq!(shown[8..], [("azerty".into(), format!("{name}（自定义）（在用）"), true)], "whole: no method has it");
+    assert_eq!(p.splitting(), ["azerty"], "neither one that takes no split nor one that does not read");
+    set.insert("english_keyboard_layout".into(), "whole".into());
+    set.insert("english_keyboard".into(), "Custom".into());
+    let shown = of(&page(entries(), &set));
+    assert!(shown.iter().any(|b| b.0 == "whole" && !b.2), "{shown:?}");
+    // a table's keys are those keys
+    for (keyboard, board) in [("Keys18", "k18"), ("Keys14", "k14"), ("NineKeys", "nine")] {
+        let p = page(entries(), &settings(&[("wubi_keyboard", keyboard)]));
+        let used = p.style_boards(&[im::WUBI.into()]).into_iter().filter(|b| b.name.ends_with("（在用）"));
+        assert_eq!(used.map(|b| b.board).collect::<Vec<_>>(), [board]);
+    }
 }

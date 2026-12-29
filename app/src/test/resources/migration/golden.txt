@@ -1,0 +1,177 @@
+== v0.3.0
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "TopRight" -> none
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== v0.3.1
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "TopRight" -> none
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== v0.3.2
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "TopRight" -> none
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== v0.4.0-b
+english_on_nine_keys: Boolean "false" -> none
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== v0.4.0
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "TopRight" -> none
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== v0.5.0
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== v0.6.1-beta2
+key_lists: String "@2" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: String "@1\tfirst-up" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+== v0.6.3-321
+key_lists: String "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: String "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+== v0.6.3
+key_lists: String "@2" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: String "@1\tfirst-up" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+== v0.7.0-57
+key_lists: String "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: String "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+== v0.7.0
+key_lists: String "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: String "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+== a new install
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.3
+expand_keypress_area: Boolean "true" -> none
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q\tset\t*\t!\t1\tQ\nluan17/q\tset\t*\t!\t1\tQ"
+key_swipes: none -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+swipe_symbol_behavior: String "Up" -> none
+toolbar_handwriting_looked: none -> Boolean "true"
+vivo_keypress_workaround: Boolean "true" -> none
+== 0.4
+english_on_nine_keys: Boolean "true" -> none
+glide_typing: Boolean "true" -> none
+key_drawing: none -> String "Glide"
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfn/comma\tset\t*\t。\t？\nfull/q\tset\t*\t!\t1\tQ\nluan17/q\tset\t*\t!\t1\tQ\nstroke/1\tset\t*\t1\t.\t,\nt9/1\tset\t*\t1\t.\t,"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "Bottom" -> none
+swipe_down: none -> Boolean "false"
+swipe_down_position: none -> String "Bottom"
+swipe_symbol_behavior: String "Disabled" -> none
+swipe_up: none -> Boolean "false"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.5.0
+glide_typing: Boolean "false" -> none
+key_drawing: none -> String "StrokeFilter"
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q\tset\t*\t!\t1\tQ\nfull/w\toff\nluan17/q\tset\t*\t!\t1\tQ\nluan17/w\toff\nstroke/1\tset\t*\t1\t.\t,\nt9/1\tset\t*\t1\t.\t,"
+key_shortcuts: String "full/q\ttext:你好\nfn/space.up\tnone" -> none
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q.up\ttext:你好\nfn/space.up\tnone\nluan17/q.up\ttext:你好"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "BottomRight" -> none
+shortcut_mark_position: String "TopLeft" -> none
+stroke_filter: Boolean "true" -> none
+swipe_down_position: none -> String "BottomRight"
+swipe_layers: String "SymbolDownOnly" -> none
+swipe_up: none -> Boolean "false"
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.5.2, both marks in one place
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: String "TopLeft" -> none
+shortcut_mark_position: String "TopLeft" -> none
+swipe_down: none -> Boolean "false"
+swipe_down_position: none -> String "BottomLeft"
+swipe_layers: String "Off" -> none
+swipe_up: none -> Boolean "false"
+swipe_up_position: none -> String "TopLeft"
+toolbar_buttons: String "undo,redo,cursor_move,clipboard,|,emoji,voice,hide" -> String "undo,redo,cursor_move,clipboard,globe,-trad_simp,-full_width,-punctuation,-floating,-one_handed,-habits,-clear_recent,-theme,-input_method_settings,-keyboard,-quick_input,-word_hint,-cursor_left,-cursor_right,-key_sound,-vibration,-key_settings,-voice_board,|,emoji,handwriting,voice,hide"
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.5's of other types
+glide_typing: String "x" -> none
+key_drawing: none -> String "Off"
+key_lists: Integer "3" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_shortcuts: Integer "2" -> none
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+punctuation_position: Boolean "true" -> none
+swipe_down_position: none -> String "TopRight"
+swipe_symbol_behavior: Integer "1" -> none
+swipe_up_position: none -> String "TopLeft"
+toolbar_handwriting_looked: none -> Boolean "true"
+== a beta of 0.6
+canvas_keyboard: Boolean "true" -> none
+key_lists: String "@1\nfull/w\toff" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\tset\t*\t2\nluan17/w\tset\t*\t2"
+key_swipes: String "@1\tfirst-up" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+toolbar_handwriting_looked: none -> Boolean "true"
+voice_polish: Boolean "false" -> none
+== 0.6.0
+key_drawing: String "Handwriting" -> String "Off"
+key_handwriting_unseen: none -> Boolean "true"
+key_lists: String "@2\nfull/w\toff\nt9/2\toff" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff\nstroke/2\toff\nt9/2\toff"
+key_swipes: String "@1\tfirst-down\nfull/q.up\ttext:你好" -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q.up\ttext:你好\nluan17/q.up\ttext:你好"
+keyboard_layouts_offered: none -> String "@1"
+last_candidate_reading: String "Pinyin" -> none
+rust_engine: Boolean "true" -> none
+swipe_up_position: String "TopLeft" -> String "BottomLeft"
+toolbar_buttons: String "undo,|,voice,hide" -> String "undo,globe,-redo,-cursor_move,-clipboard,-emoji,-trad_simp,-full_width,-punctuation,-floating,-one_handed,-habits,-clear_recent,-theme,-input_method_settings,-keyboard,-quick_input,-word_hint,-cursor_left,-cursor_right,-key_sound,-vibration,-key_settings,-voice_board,|,handwriting,voice,hide"
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.6.0 with 0.5's merged in
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_shortcuts: String "full/q\tcopy" -> none
+key_swipes: String "@1\tfirst-up\nfull/a.up\tnone" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/a.up\tnone"
+keyboard_layouts_offered: none -> String "@1"
+swipe_layers: String "Off" -> none
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.6.1
+key_lists: none -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+key_swipes: none -> String "@1\tfirst-down\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+keyboard_layouts_offered: none -> String "@1"
+swipe_down_position: none -> String "TopRight"
+swipe_up_position: none -> String "TopLeft"
+== 0.7.0
+key_lists: String "@2\n#copied\tluan17\nt9/2\toff" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nstroke/2\toff\nt9/2\toff"
+key_swipes: String "@1\tfirst-up\n#copied\tluan17\nfn/zero.up\ttext:w" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfn/zero.up\ttext:w\nstroke/0.up\ttext:w"
+keyboard_layouts_offered: none -> String "@1"
+rust_engine_off_by_panics: Boolean "true" -> none
+toolbar_handwriting_looked: none -> Boolean "true"
+== 0.8.0
+calculation_replaces_sum: Boolean "true" -> none
+key_lists: String "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff" -> String "@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff"
+key_swipes: String "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q.up\tcopy" -> String "@1\tfirst-up\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q.up\tcopy"
+keyboard_layouts_offered: none -> String "@1"
+stroke_page_hint_shown: Boolean "true" -> none
+toolbar_buttons: String "undo,redo,cursor_move,clipboard,|,emoji,voice,hide" -> String "undo,redo,cursor_move,clipboard,globe,-trad_simp,-full_width,-punctuation,-floating,-one_handed,-habits,-clear_recent,-theme,-input_method_settings,-keyboard,-quick_input,-word_hint,-cursor_left,-cursor_right,-key_sound,-vibration,-key_settings,-voice_board,|,emoji,handwriting,voice,hide"
+toolbar_handwriting_looked: none -> Boolean "true"
+== a later version
+toolbar_handwriting_looked: none -> Boolean "true"

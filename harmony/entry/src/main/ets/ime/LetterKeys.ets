@@ -19,12 +19,13 @@ export class LetterKeys {
   /** Before each question: null where the keys of [letters] (Typing.shown's) type themselves. */
   private of(letters: string): LetterBoard | null {
     const nine = Typing.keySettings().nineLetters;
-    const kind = `${letters} ${Typing.shown.scheme} ${Typing.multiTapMs()} ${nine}`;
+    const kind = `${letters} ${Typing.shown.scheme} ${Typing.shown.semicolon} ${Typing.multiTapMs()} ${nine}`;
     if (kind !== this.made || this.drawn !== this.madeFor) {
       this.made = kind;
       this.madeFor = this.drawn;
       this.board = LetterBoard.of(letters, Typing.shown.scheme, Typing.multiTapMs(), this.drawn, nine);
     }
+    this.board?.setTableKeys(Typing.shown.table?.keys ?? '');
     return this.board;
   }
 
@@ -56,10 +57,10 @@ export class LetterKeys {
 
   /** x, y: where the finger came down, px. */
   press(letters: string, key: KeyNode, send: string, x: number, y: number, time: number, shifted: boolean,
-    marks: Record<string, string>): BoardSent | null {
+    marks: Record<string, string>, nineOne: string[] = []): BoardSent | null {
     const b = key.bounds;
     return this.pressed(letters)?.press(faceOf(key, send), (x - b.left) / (b.right - b.left), (y - b.top) / (b.bottom - b.top), {
-      time: time, composing: Typing.composing(), marks: send === '1' ? marks : {}, upper: shifted, spells: Typing.nineSpells()
+      time: time, composing: Typing.composing(), marks: send === '1' ? marks : {}, nineOne: nineOne, upper: shifted, spells: Typing.nineSpells()
     }) ?? null;
   }
 

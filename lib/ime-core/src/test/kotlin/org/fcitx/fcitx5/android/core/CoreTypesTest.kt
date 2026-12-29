@@ -35,4 +35,17 @@ class CoreTypesTest {
         assertEquals(KeyState.Ctrl.state.toInt(), KeyStates.of(KeyState.Ctrl.state.toInt()).toInt())
         assertEquals(KeyStates.Empty, KeyStates(0u))
     }
+
+    // @Uat("PY-430")
+    @Test
+    fun aRangeMarkedCutsThePiecesAtItsEnds() {
+        val line = TextFormatFlag.Underline.flag
+        val lit = line or TextFormatFlag.HighLight.flag
+        val code = FormattedText(arrayOf("你", "hao ma"), intArrayOf(0, line), 7)
+        assertEquals(
+            FormattedText(arrayOf("你", "hao", " ma"), intArrayOf(0, lit, line), 7),
+            code.highlighted(1..3)
+        )
+        assertEquals(FormattedText(arrayOf("你", "hao ma"), intArrayOf(TextFormatFlag.HighLight.flag, line), 7), code.highlighted(0..0))
+    }
 }

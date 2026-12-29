@@ -1,5 +1,6 @@
 """uat/15-privacy-backup.md. The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
+import json
 import os
 import re
 import tempfile
@@ -162,7 +163,7 @@ def pr110(d):
     check("明天" not in c and box == before, f"滑行出了 {c[:3]}，框里「{before}」→「{box}」")
 
     d.step("在键上划选笔画筛选")
-    glide_on(d, page="password", option="笔画筛选")
+    glide_on(d, page="password", option="笔画/声调筛选")
     d._keys = None
     check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
     d.type("ni")
@@ -181,7 +182,6 @@ def pr110(d):
     return f"长按空格没有听，划 mingtian 候选 {c[:3]}，框里「{box}」；ni 划一撇前后都是「{code}」{was[:3]}"
 
 
-case("PR-112", needs="manual:笔画逐字打成的词随清掉最近删掉；规则由 Rust 的测试断言")(lambda d: None)
 case("PR-113", needs="manual:删掉导入的词后恢复备份；规则由 Rust 的测试断言")(lambda d: None)
 
 
@@ -516,9 +516,6 @@ case("PR-42", needs="jvm:KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndThe
 def pr76(d):
     """the debug build: a stash of three garbage bytes where a restore leaves the backup's learning stands for one
     that does not read (a newer build's, or damaged); the notice, the set-aside and the typing are the glue's"""
-    import uat
-    if uat.BUILD == "release":
-        raise Blocked("正式包不能 run-as（放一份读不出来的恢复存档）：在 debug 包上跑")
     told = "恢复的备份里学到的读不出来"
     py = script("06-pinyin")
     d.step("先在手机上学一个词（PY-34）：提示说手机上原来学到的照常使用")
@@ -700,7 +697,14 @@ def pr90(d):
     clip = _harmony_clip(d)
     check(clip == "收藏", f"安卓的备份恢复后剪贴板收藏第一条是「{clip}」")
     d.type("youmohou")
-    learned = d.cands()[1]
+    # once the bar stands still: the sentence model puts its order in after the first words are shown
+    shown = d.cands()
+    for _ in range(10):
+        time.sleep(0.8)
+        was, shown = shown, d.cands()
+        if was == shown:
+            break
+    learned = shown[1]
     # twice, as the engine puts a choice first at its second time; left in the field: deleted right away, it would not
     # be learned
     d.pick(learned)
@@ -726,6 +730,82 @@ def pr90(d):
     d.undo_restore()
     got = _harmony_has(d)
     check(got == (False, fresh), f"撤销后：{got}，要「{fresh}」")
+
+
+ANDROID_COMMANDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fixtures/backups/android-commands.youmobackup")
+
+
+case("PR-147", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:BackupTests 的 testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo；鸿蒙 harness 的 RestoresHarness 的 whatTheBackupHasNoneOfIsClearedAndBackWithUndo；鸿蒙的确认框手工看")(lambda d: None)
+
+
+HARMONY_072 = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "../../app/src/test/resources/backups/xplat/harmony-0.7.2.youmobackup")
+
+
+@case("PR-152", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr152(d):
+    done = "已恢复，键盘下次打开时生效"
+
+    def restored(file, what):
+        d.read_backup(file)
+        said = " ".join(d.restore_read())
+        d.shot("full", what)
+        check("清空" not in said and "读不出" not in said and "已恢复" in said, f"{what}：「{said[-200:]}」，要「{done}」")
+
+    def favorites():
+        d.back_to_field()
+        d.bar("clipboard")
+        d._tap_node("clip-favorites")
+        got = [t for i in range(4) if (t := (d._node(f"clip-{i}") or {}).get("text", ""))]
+        d.shot("full", "剪贴板的收藏")
+        d._tap_node("clip-back")
+        return sorted(got)
+
+    # a new install: twice with the keyboard never shown
+    d.backup_page()
+    restored(HANDED_ROUND, "刚装好，第一次恢复")
+    restored(HARMONY_072, "刚装好，马上第二次")
+    # not read by anything yet: the undo keeps them all the same
+    d.undo_restore()
+    got = favorites()
+    check(got == ["收藏"], f"刚装好的手机恢复两次后收藏是 {got}")
+    d.type("nihao")
+    d.pick(first(d.cands()))
+    d.backup_page()
+    restored(HANDED_ROUND, "用过的，第一次恢复")
+    restored(HARMONY_072, "用过的，马上第二次")
+    d.undo_restore()
+    got = favorites()
+    check(got == ["收藏"], f"撤销后收藏是 {got}")
+
+
+@case("PR-143", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr143(d):
+    def commands(path):
+        with zipfile.ZipFile(path) as z:
+            values = json.loads(z.read("settings.json"))["values"]
+        return {k: values.get(k) for k in ("key_swipes", "scroll_lists", "two_finger_gestures", "pet_actions",
+                                           "toolbar_buttons", "space_long_press_behavior")}
+    d.backup_page()
+    d.read_backup(ANDROID_COMMANDS)
+    said = " ".join(d.restore_read())
+    want = "有 1 个命令这台手机用不了：撤销。都留着，换回安卓照常。"
+    d.shot("full", "恢复完的提示")
+    check("已恢复，键盘下次打开时生效" in said and want in said, f"恢复完的提示「{said[:200]}」")
+    _hm_tap_last(d, "确定")
+    with tempfile.TemporaryDirectory() as tmp:
+        own = os.path.join(tmp, "own.youmobackup")
+        d.make_backup(own)
+        kept, was = commands(own), commands(ANDROID_COMMANDS)
+        # the sample is of before 乱序17 had its own: the restore copies 全键盘's to it once, and marks that it did
+        kept["key_swipes"] = "\n".join(l for l in kept["key_swipes"].split("\n") if not l.startswith(("#copied", "luan17/")))
+        check(kept == was, f"鸿蒙再备份出来的 {kept}，安卓的 {was}")
+        d._back_home()
+        d.backup_page()
+        d.read_backup(own)
+        said = " ".join(d.restore_read())
+    check("用不了" in said, f"在这台上设过的照样说：「{said[:200]}」")
+    _hm_tap_last(d, "确定")
 
 
 @case("PR-91", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
@@ -925,6 +1005,7 @@ case("PR-102", platforms="harmony", needs="manual:鸿蒙用 hdc aa start 带参�
 case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 clipboard/clips.json 写坏，看拒绝的提示，全部清空后再恢复")(lambda d: None)
 case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)
 case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)
+case("PR-145", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aBackupWaitsForALearningRestoreNotDone")(lambda d: None)
 case("PR-118", needs="manual:恢复、退回以后看学到的、导入的词还在；规则由 Rust 的测试断言")(lambda d: None)
 case("PR-119", platforms="ios", needs="iosunit:FullAccessHarnessTests 的 testASensitiveFieldIsNotReadWithFullAccess、testASensitiveFieldIsNotReadWithoutFullAccess")(lambda d: None)
 
@@ -1111,3 +1192,6 @@ def pr142(d):
     allowed = {"ohos.permission.VIBRATE", "ohos.permission.READ_PASTEBOARD", "ohos.permission.MICROPHONE"}
     check(got <= allowed, f"多要了权限：{sorted(got - allowed)}")
     return f"要的权限 {sorted(p.rsplit('.', 1)[-1] for p in got)}"
+
+
+case("PR-149", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 keysTypedBeforeTheFieldTellsItsCursorAreKept、keysTypedAsTheEngineIsLetGoAreKeptInOrder、theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField")(lambda d: None)
