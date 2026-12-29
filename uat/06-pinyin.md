@@ -294,9 +294,9 @@
 - **iOS**：FlowsUatHarnessTests.testTheNextWordsAndTheirCross。
 
 ### PY-160 [P1] 空格上屏联想词：开着时空格上屏联想词，后面不多空格
-- **前提**：B0，**通用输入** 里打开 **空格上屏联想词**。空框。
-- **操作**：点 j i n t i a n，点空格；等 1 秒，看候选栏（截图），点空格；看框；马上再点空格。清空，打 j i n t i a n，快速连点两下空格。关掉开关，回空框同样打「今天」，等 1 秒点空格。
-- **预期**：开着时联想的第一个词画成首选的样子；空格后框里是「今天」加第一个联想词，后面没有空格；紧接着的那一下空格打出一个空格。快速连点两下的，框里是「今天 」（一个空格），没有上屏联想词，编码行是空的（联想刚出来的 0.3 秒里空格还是空格）。关着时空格收起联想、打出一个空格。码表里一样；码表自动上屏后紧接的那一下空格不取联想词（JVM）。
+- **前提**：B0，**通用输入** 里打开 **空格上屏联想词**，**外观 → 大小与样式** 里打开 **首选加底色**（默认关，关着时首选看不出来）。空框。
+- **操作**：点 j i n t i a n，点空格；等 1 秒，看候选栏，点空格；看框；马上再点空格。清空，打 j i n t i a n，快速连点两下空格。关掉开关，回空框同样打「今天」，等 1 秒点空格。
+- **预期**：开着时联想的第一个词画成首选的样子（有底色，别的联想词没有）；空格后框里是「今天」加第一个联想词，后面没有空格；紧接着的那一下空格打出一个空格。快速连点两下的，框里是「今天 」（一个空格），没有上屏联想词，编码行是空的（联想刚出来的 0.3 秒里空格还是空格）。关着时空格收起联想、打出一个空格。码表里一样；码表自动上屏后紧接的那一下空格不取联想词（JVM）。
 - **JVM**：ime-eval `PinyinUatTest.aSpaceTakesThePredictionShownThenTypesASpace`（真数据，经键盘的空格）+ app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`、Rust `a_space_takes_the_first_prediction_shown_a_while_only_with_the_switch_on`（快速连点两下）；设备上跑，快速连点那一步手工（adb 两次点按不一定在 0.3 秒内）。
 - **iOS**：FlowsUatHarnessTests.testSpaceTakesTheNextWord。
 
@@ -1110,7 +1110,7 @@
 ### PY-124 [P0] 长按拼音打出的词：最上面一行是读音，点开是词卡，菜单项照旧
 - **前提**：B0，「普通文本」框。
 - **操作**：打 yinhang，长按候选「银行」；点最上面一行；点「行」那一行；点「‹ 银行」；点 **上屏**。
-- **预期**：菜单第一行是「银行　yín háng　›」，下面 **屏蔽**、**固定首位**、**为什么排在这** 和以前一样多、一样的顺序；点开后是词卡：大字「银行」、yín háng、ㄧㄣˊ ㄏㄤˊ，银、行各一行（读音、注音、部首、笔画、›），下面 **上屏**、**复制**；点「行」是行的字卡，háng 在第一行（强调色），最上面「‹ 银行　yín háng」，下面只有 **复制「行」**；返回后又是词卡；点上屏，框里是「银行」。
+- **预期**：菜单第一行是「银行　yín háng　›」，下面依次是 **屏蔽**、**固定首位**、**往后排**、**为什么排在这**（见 PY-33）；点开后是词卡：大字「银行」、yín háng、ㄧㄣˊ ㄏㄤˊ，银、行各一行（读音、注音、部首、笔画、›），下面 **上屏**、**复制**；点「行」是行的字卡，háng 在第一行（强调色），最上面「‹ 银行　yín háng」，下面只有 **复制「行」**；返回后又是词卡；点上屏，框里是「银行」。
 - **JVM**：app `CandidateMenuUatTest.aHeldWordShowsItsReadingThenItsCardAndEachCharacters`（图 `reading_line`、`word_card_port`、`char_of_word`）、`CandidateMenuUatTest.copyFromAWordCardAndFromItsCharacter`、`CandidateMenuUatTest.theSameFromTheExpandedGrid`（展开的候选网格）；`:lib:ime-eval:uatTest` 的 `WordCardUatTest`（真数据：银行的读音和部首；聊天词前 100 个和全部常读错的词，卡上读音 == 候选栏读音，拼音、注音两种）；设备上照跑。
 - **iOS**：`ios/tools/sim-test.sh` 的 testWordCard（你好：读音行 → 词卡 → 「你」的字卡 → ‹ 返回 → 上屏）。
 

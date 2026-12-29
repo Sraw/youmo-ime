@@ -53,6 +53,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -1176,6 +1177,13 @@ class Device(Driver):
             if not n and not self._at_top:
                 self.scroll_top()
                 n, s = self._scan_down(text, where, contains)
+            end = time.time() + 1.5
+            # a row a choice above it had put in anew fades in, not on screen to a reader till then; a page that does
+            # not scroll was looked through sooner
+            while not n and time.time() < end:
+                time.sleep(0.15)
+                s = self.screen()
+                n = self.visible(text, s, where, contains)
         if n:
             # what was on screen as it was tapped (the screen it was found on): goto waits for a change from this
             self._tapped_on = s.texts()
@@ -3804,17 +3812,10 @@ def choose(d, title, option):
     ok = s.find(text="确定") if dialog(s) else None
     if ok:
         d.tap(ok.c, 0.3 if not SLOW else 1.0)
-    def listed(s):
-        return s.find(rid="select_dialog_listview")
     try:   # the dialog gone
         d.wait(lambda s: not dialog(s), 3, step=0.15)
     except Blocked:
-        # another may have opened (a note to confirm); the list itself still up took no tap: once more, else the next
-        # step would look for its row on the list
-        s = d.screen()
-        if listed(s) and opt(s):
-            d.tap(opt(s).c, 0.3)
-            d.wait(lambda s: not listed(s), 5, step=0.15, what=f"「{title}」的列表收起")
+        pass
 
 
 def path_steps(pts, per_hop=6):
@@ -5291,6 +5292,8 @@ def cmd_release(a):
     cases = asked(a)
     if not cases:
         sys.exit("no cases")
+    # stopped by kill -TERM: the run under it, the emulators it started and its files go with it
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
     parts = {b: [c.id for c in cases if (place(c.needs) == "debug") == (b == "debug")] for b in ("release", "debug")}
     with hold_files(("release", "debug")):
         versions = {b: apk_version(newest_apk(b), b) for b in parts}

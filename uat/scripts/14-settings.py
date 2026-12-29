@@ -1391,7 +1391,7 @@ def st90(d):
         d.shot("kb", note + "：按下的样子（有气泡时气泡上也是主题的图标）",
                png=d.adb("exec-out", "cat", "/sdcard/uat-p.png", binary=True))
         if name == "enter":
-            # screencap outlasts the 300 ms long-press: Return's menu opened and the lift chose its Emoji
+            # screencap outlasts the 300 ms long-press: Return's menu opened and the lift chose its 换行
             d.to_letters()
     if "shift" in k:
         x, y = k["shift"]
@@ -1407,20 +1407,38 @@ def st90(d):
         d.tap((x, y), 0.6)   # back to 未按 for what follows
     if "enter" in k:
         x, y = k["enter"]
-        # Return's in-keyboard menu (Emoji): drawn by the keyboard; its icon is emoji, which the theme does not replace
+        # Return's in-keyboard menu (Emoji and 换行): the theme replaces enter, not emoji
         d.touch(("down", x, y), ("sleep", 0.9))
-        d.shot("full", "长按回车：键盘里画的菜单（Emoji 是自带图标，主题没换 emoji），菜单用主题的颜色")
+        d.shot("full", "长按回车：键盘里画的菜单，Emoji 是自带图标（主题没换 emoji），换行是主题的宽箭头，菜单用主题的颜色")
         d.touch(("up", x, y))
         time.sleep(0.5)   # the menu left open: the next page's keyboard comes up afresh
     d.open_page("search")   # Return's action is search: the theme replaced enter only
     d.shot("full", "搜索框：回车是自带的搜索图标；工具栏是自带图标")
     d.step("深色")
+
+    def face(want, note):
+        # g's face off its letter; theme.xml's key colour in the version asked for
+        k = d.keys(refresh=True)
+        pitch = abs(k["h"][0] - k["g"][0])
+        d.shot("full", note)
+        got = d.png().convert("RGB").getpixel((int(k["g"][0] - pitch * 0.3), int(k["g"][1] + pitch * 0.25)))
+        check(max(abs(a - b) for a, b in zip(got, want)) <= 8, f"{note}：键面是 {got}，不是主题的 {want}")
+        return k
+
+    # the theme stays in the version chosen while 跟随 is off (ST-83)
+    appearance_tab(d, "大小与样式")
+    d.switch("跟随系统深色模式", True)
+    appearance_tab(d, "主题")
+    d.tap(custom_item(d).c, 1.5)
+    d.open_page("long")
+    face((0xec, 0xef, 0xf4), "跟随开着、系统浅色：主题的浅色版")
     d.sh("cmd uimode night yes")
     try:
         time.sleep(1.5)
         d.open_page("long")
-        d.keys(refresh=True)
-        d.shot("full", "系统深色：这个主题的深色版，退格、回车、Shift、星仍是主题的")
+        k = face((0x4c, 0x56, 0x6a), "跟随开着、系统深色：主题的深色版，退格、回车、Shift、星仍是主题的")
+        dark = reds(d, k["space"])
+        check(dark > 30, f"深色版的空格上没有星的红色圆（{dark} 个红点）")
     finally:
         # back to light even when a step above fails: the next case expects it
         d.sh("cmd uimode night no")
@@ -1433,7 +1451,7 @@ def st90(d):
     m = reds(d, space)
     d.shot("full", "内置主题，自带图标")
     check(m < 5, f"删掉主题后空格键上还有红色（{m} 个红点）")
-    return f"空格上星的红点 {n}，换回内置后 {m}"
+    return f"空格上星的红点 {n}，深色版 {dark}，换回内置后 {m}；系统浅色、深色时键面是主题那一版的颜色"
 
 
 case("ST-82", needs="release:发版时手工跑：A、B 在 debug 包上（测试密钥签的语音包 v1，用不上，直接说；比手机上旧、用得上的文字包 v1，问框、保留、替换、转屏；只有 debug 包认测试密钥），C 在发布包上（装着 0.6.1 测试版语音包 v3 时导入 0.6.0 的语音包 v2，先问、替换）")(lambda d: None)
@@ -3777,6 +3795,7 @@ def st220(d):
     p.key(d, "numbers")
     on_url = p.column_all(d)
     d.shot("kb", "网址框里数字键盘的列：/ .io")
+    d.to_letters()   # the pad opened by 123 stays for the next field unless the keyboard hid between
     d.open_page("text")
     d.clear()
     p.key(d, "numbers")

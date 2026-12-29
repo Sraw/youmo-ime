@@ -327,7 +327,7 @@ def t9101(d):
     return f"接着点 8：「{tapped}」；不点：「{stroked}」"
 
 
-@case("T9-112", base="B0-九键", visual=True)
+@case("T9-112", base="B0-九键", mutates="learn", visual=True)
 def t9112(d):
     p = script("04-panels")
     d.open_page("text")

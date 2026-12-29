@@ -736,7 +736,7 @@ case("TB-64", needs="jvm:BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedCol
                "BarIconsThemeTest.aThemesIconNotReadYetIsNothingTillItIsNeverTheAppsFirst")(lambda d: None)
 
 
-@case("TB-86", visual=True)
+@case("TB-86", mutates="learn", visual=True)
 def tb86(d):
     """⌄ at the far right while typing and with 联想's × alike: a button moving under the thumb is tapped wrongly"""
     d.open_page("text")

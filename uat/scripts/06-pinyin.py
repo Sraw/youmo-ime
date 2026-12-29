@@ -550,7 +550,7 @@ def py122(d):
     return f"光标点到第 {at} 位，「{t1}」→「{t2}」"
 
 
-@case("PY-124", base="B0", visual=True)
+@case("PY-124", base="B0")
 def py124(d):
     """the reading line over the menu, the word card it opens, a character's card and the way back;
     the views' children are hidden from accessibility, so each step is found by its description, as
@@ -562,18 +562,24 @@ def py124(d):
     s = d.screen()
     line = s.find(desc="银行，yín háng", where="all")
     check(line is not None, f"没有读音行：{[t for t in menu if len(t) < 16][:12]}")
-    check(all(x in menu for x in ("屏蔽", "固定首位")), f"菜单项变了：{[t for t in menu if len(t) < 16][:12]}")
+    rows = ["屏蔽", "固定首位", "往后排", "为什么排在这"]
+    check([t for t in menu if t in rows] == rows, f"菜单项变了：{[t for t in menu if len(t) < 16][:12]}")
     d.tap(line.c, after=0.8)
     s = d.screen()
     d.shot("full", "点读音行：词卡")
     check(s.find(desc="银行，读音 yín háng", where="all") is not None, "点开后没有词卡")
-    row = next((n for n in s.nodes if n.desc.startswith("行，háng")), None)
-    check(row is not None, f"词卡里没有「行」那一行：{[n.desc for n in s.nodes if n.desc][:12]}")
+    told = [n.desc for n in s.nodes if n.desc]
+    check("银，yín，部首 钅，11 画" in told, f"词卡里没有「银」那一行：{told[:12]}")
+    row = next((n for n in s.nodes if n.desc == "行，háng，部首 行，6 画"), None)
+    check(row is not None, f"词卡里没有「行」那一行：{told[:12]}")
+    check({"上屏", "复制"} <= set(s.texts(where="all")), "词卡下面不是 上屏、复制")
     d.tap(row.c, after=0.8)
     s = d.screen()
     d.shot("full", "点「行」：字卡，返回行，只有复制")
     back = s.find(desc="返回 银行", where="all")
     check(back is not None, "字卡上没有返回行")
+    check(any(n.desc.startswith("行，读音 háng、") for n in s.nodes),
+          f"字卡的读音不是从 háng 开始：{[n.desc for n in s.nodes if n.desc][:12]}")
     texts = s.texts(where="all")
     check("复制「行」" in texts and "上屏" not in texts, f"字卡的按钮：{[t for t in texts if len(t) < 8][:12]}")
     d.tap(back.c, after=0.8)
@@ -757,8 +763,11 @@ def py159(d):
                      "we io m we bn jk io bn rt io a bn q u xc h io fg a bn")
 
 
-@case("PY-160", base="B0-设置", mutates=True, visual=True)
+@case("PY-160", base="B0-设置", mutates=True)
 def py160(d):
+    keyboard = script("02-keyboard")
+    keyboard.first_block(d, True)   # the look of the 首选, which is what the block shows
+    d.open_settings()
     d.goto("通用输入")
     d.switch("空格上屏联想词", True)
     d.open_page("text")
@@ -770,6 +779,8 @@ def py160(d):
     shown = d.cands()
     d.shot("kb", "开着：联想的第一个词画成首选的样子")
     check(shown, "「今天」后没有联想")
+    drawn = keyboard.blocks(d)
+    check(drawn[:1] == [True] and not any(drawn[1:]), f"不是只有第一个联想词有首选的底色：{drawn}（联想 {shown[:3]}）")
     d.space()
     want = "今天" + first(shown)
     d.expect_field(want, msg=f"空格后框里「{{got}}」，不是「{want}」（联想 {shown[:3]}）")
@@ -787,7 +798,7 @@ def py160(d):
     time.sleep(1.0)
     d.space()
     off = d.expect_field("今天 ", msg="关着时空格没打出空格：「{got}」")
-    return f"开着：「{want}」，再一下空格加空格；关着：「{off}」"
+    return f"开着：第一个联想词有首选的底色，「{want}」，再一下空格加空格；关着：「{off}」"
 
 
 @case("PY-169", base="B0", mutates="learn", clean=True, visual=True)
@@ -1303,7 +1314,7 @@ def py343(d):
     return f"wozhidao {before[:3]} → {after[:3]}；固定「{y}」后 {pinned[:3]}"
 
 
-@case("PY-344", mutates="learn")
+@case("PY-344", mutates="learn", clean=True)   # 西安 picked before leaves guo'xi'an no sentence that parts guo xi from an
 def py344(d):
     d.type("guoxian")
     before = _words(d.cands())

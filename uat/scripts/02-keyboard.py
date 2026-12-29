@@ -19,7 +19,7 @@ def kb01(d):
     return f"`{p}`，候选 {c[:4]}"
 
 
-@case("KB-112")
+@case("KB-112", mutates="learn")
 def kb112(d):
     d.open_page("text")
     d.clear()
@@ -77,7 +77,7 @@ case("KB-33", needs="jvm:HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChanged
      "TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId")(lambda d: None)
 
 
-@case("KB-106", visual=True)
+@case("KB-106", mutates="learn", visual=True)
 def kb106(d):
     d.open_page("text")
     d.clear()

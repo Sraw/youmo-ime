@@ -1172,6 +1172,19 @@ class JvmTest(unittest.TestCase):
         self.assertEqual([uat.PAUSE["tap_text"]], slept)
         self.assertGreaterEqual(d._quiet_at, t0 + uat.OLD["tap_text"] - uat.PAUSE["tap_text"])
 
+    def test_tap_text_finds_a_row_that_fades_in_on_a_page_that_does_not_scroll(self):
+        # SP-89: 键盘 put in anew by the scheme chosen above it
+        d = uat.Device.__new__(uat.Device)
+        d._scrolled, d._at_top, node, tapped = False, True, SimpleNamespace(c=(1, 2)), []
+        d.screen = lambda: SimpleNamespace(texts=lambda: [])
+        found = [None, None, None, node]
+        d.visible = lambda *a: found.pop(0) if len(found) > 1 else found[0]
+        d.scroll = lambda s: False
+        d.tap = lambda at, *a, **k: tapped.append(at)
+        with mock.patch.object(uat.time, "sleep"):
+            d.tap_text("键盘")
+        self.assertEqual([(1, 2)], tapped)
+
 
 # adb for UpTest: answers from files in $FAKE_DIR (avd, hang, boot_after, whoami, sdk) and logs each call
 FAKE_ADB = r"""#!/bin/sh
@@ -1408,7 +1421,7 @@ class HoldFilesTest(unittest.TestCase):
             return SimpleNamespace(returncode=code)
         self.real = subprocess.run
         with mock.patch.object(uat, "load_scripts"), mock.patch.dict(uat.CASES, cases, clear=True), \
-                mock.patch.object(uat.subprocess, "run", run):
+                mock.patch.object(uat.subprocess, "run", run), mock.patch.object(uat.signal, "signal"):
             try:
                 uat.cmd_release(SimpleNamespace(areas=None, ids=ids, devices="5562,5564"))
                 return runs, None
@@ -1479,6 +1492,26 @@ class DeviceEndsTest(unittest.TestCase):
         sch.stopped, sch.left = {"5554": "a", "5556": "b"}, {"A-1": "5556"}
         self.assertEqual("没跑到（设备停了；5556：b）", sch.why_left("A-1"))
         self.assertEqual("没跑到（设备停了；5554：a；5556：b）", sch.why_left("A-2"))
+
+
+class LearnMarkTest(unittest.TestCase):
+    # committed where nothing is learned
+    NOT_LEARNED = {"PR-106": "a password field", "PR-109": "a password field", "ST-165": "the app's own search box"}
+
+    def test_a_case_putting_words_in_a_field_is_marked_as_learning(self):
+        """the cases that read only run first, with no reset after them: what one of them leaves learned moves the
+        candidates of all that follow"""
+        was, loaded = dict(uat.CASES), set(sys.modules)
+        try:
+            uat.load_scripts()
+            commits = {c.id for c in uat.CASES.values() if "android" in c.platforms and not c.mutates
+                       and uat.place(c.needs) in ("device", "debug") and uat._code_of(c.fn)[0] & {"pick", "space"}}
+        finally:
+            uat.CASES.clear()
+            uat.CASES.update(was)
+            for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m) and m not in loaded]:
+                sys.modules.pop(m)
+        self.assertEqual(set(self.NOT_LEARNED), commits)
 
 
 class DebugCasesTest(unittest.TestCase):
