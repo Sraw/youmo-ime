@@ -155,10 +155,14 @@ class ClipFoldersUatTest {
         }
     }
 
+    // opened once the entry is found still there, read off the main thread
     private fun opened(): Intent {
-        h.idle()
-        return checkNotNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity) { "no window opened" }
-            .also { assertEquals(ClipFolderActivity::class.java.name, it.component!!.className) }
+        val app = shadowOf(RuntimeEnvironment.getApplication())
+        until("window opened") {
+            h.idle()
+            app.peekNextStartedActivity() != null
+        }
+        return app.nextStartedActivity.also { assertEquals(ClipFolderActivity::class.java.name, it.component!!.className) }
     }
 
     private fun threeFiled() {
