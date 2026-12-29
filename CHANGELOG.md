@@ -44,7 +44,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **码表里也能在键上划着筛候选**：开着 **在键上划 → 笔画/声调筛选** 的，打五笔、仓颉这些编码时，在字母键上划现在算画一笔。这一项原来叫 **笔画筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，选过的不变，默认还是关。
 - **鸿蒙、iPhone 恢复备份时，备份里没有的会清空**：自定义短语、常用词、生僻字屏蔽、快速输入、标点等配置，鸿蒙还有语音写法，和安卓一样；确认框里会写明，能 **撤销上次恢复**。0.8.0 及以前在鸿蒙、iPhone 上做的备份照旧不清。
 - **鸿蒙、iPhone 升级后请打开一次 App**：它会在后台整理词库，整理好以后，笔画和五笔这些码表才打得出并入 **基础词库** 的大词库里的词。
-- **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip`。第一次安装下安装包（`.apk`）和文字包（`.youmopack`），装好后在 **设置 → 资源包** 导入文字包；要语音输入再下语音包（[安装与上手](docs/getting-started.md#下载什么)）。
+- **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip`。第一次安装下安装包（`.apk`）和文字包（`.youmopack`），装好后在 **设置 → 资源包** 导入文字包；要语音输入再下语音包。文字包、语音包的文件也压小了约四分之一，以前导入过的语音包不用再导入（[安装与上手](docs/getting-started.md#下载什么)）。
 
 **打字**
 
@@ -311,7 +311,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Drawing on the keys filters in code tables too**: with **在键上划 → 笔画/声调筛选** on, a swipe over a letter key while a Wubi, Cangjie or other code is typed now draws a stroke. The setting was called **笔画筛选**, and **笔画筛选灵敏度** is now **筛选灵敏度**; what you chose stays, and off is still the default.
 - **A restore on HarmonyOS and iPhone clears what the backup has none of**: custom phrases, common words, rare characters, quick input and punctuation settings, on HarmonyOS the voice writing too, as on Android. The question says so, and **撤销上次恢复** brings them back. Backups made on HarmonyOS or iPhone by 0.8.0 or older clear nothing, as before.
 - **On HarmonyOS and iPhone, open the app once after updating**: it prepares the dictionaries in the background, and only then do strokes, Wubi and the other tables type the words of a large dictionary merged into **基础词库**.
-- **Downloads are single files** (Android): the release page no longer has `-text.zip` and `-voice.zip`. For a first install, download the APK and the text pack (`.youmopack`), and import the pack under **Settings → Resource packs** once the app is installed; a voice pack too for voice input ([help](docs/getting-started.md#下载什么)).
+- **Downloads are single files** (Android): the release page no longer has `-text.zip` and `-voice.zip`. For a first install, download the APK and the text pack (`.youmopack`), and import the pack under **Settings → Resource packs** once the app is installed; a voice pack too for voice input. The text pack and the voice pack are about a quarter smaller to download; a voice pack imported before need not be imported again ([help](docs/getting-started.md#下载什么)).
 
 **Typing**
 
