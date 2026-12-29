@@ -1717,6 +1717,25 @@ fn a_file_being_read_for_the_dictionaries_is_stopped_by_cancel_and_by_the_page_g
     e.close();
 }
 
+// macOS' settings program has a copy made for the engine, gone with the answer
+#[test]
+fn a_file_taken_away_once_it_is_answered_for_is_read_to_its_end() {
+    let root = scratch("manage-bases-taken-away");
+    let mut e = Engine::open(&root);
+    let file = dictionary(&root, "mine.txt", &many(20_000));
+    e.ok(json!({"do": "bases.file", "path": file}));
+    fs::remove_file(&file).unwrap();
+    let read = loop {
+        let now = e.ok(json!({"do": "bases.read"}));
+        if now["working"].is_null() {
+            break now;
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    };
+    assert_eq!((&read["name"], &read["words"]), (&json!("mine"), &json!(20_000)), "{read}");
+    e.close();
+}
+
 #[test]
 fn a_change_done_is_told_to_the_engine_though_the_next_one_fails() {
     let root = scratch("manage-bases-untold");

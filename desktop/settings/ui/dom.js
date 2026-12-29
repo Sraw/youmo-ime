@@ -115,11 +115,8 @@ let later = null;
 /** `go` now, or with a dialog open once it and those that come straight after it are closed: `waits`, else never. */
 export function afterDialogs(go, waits) {
   const open = () => document.querySelector('dialog') !== null;
-  if (!open()) {
-    go();
-    return;
-  }
-  if (!waits || later) return;
+  if (!open()) return go();
+  if (!waits || later) return undefined;
   let clear = 0;
   later = setInterval(() => {
     clear = open() ? 0 : clear + 1;
@@ -128,4 +125,5 @@ export function afterDialogs(go, waits) {
     later = null;
     go();
   }, 200);
+  return undefined;
 }
