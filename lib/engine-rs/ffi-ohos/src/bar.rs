@@ -8,7 +8,7 @@ use youmo_board::keyboard_sizes::{self as sizes, KeyboardSizes, Setting};
 use youmo_board::notice_place::{self, Chip, Docked, Frame, StripPlace};
 use youmo_engine::reading::ReadingStyle;
 use youmo_scene::engine::bar_look::{BarLook, CandidateLook};
-use youmo_scene::engine::bar_sample;
+use youmo_scene::engine::{bar_sample, panel_looks};
 use youmo_scene::theme::model::KeyboardSizes as ThemeSizes;
 use youmo_scene::theme::values::Twin;
 use youmo_scene::wire::{self, ThemeText};
@@ -36,7 +36,14 @@ pub struct BarWordLook {
     pub inset: Vec<f64>,
 }
 
-pub const HALF: f64 = 1000.0;
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct BarIconPercent {
+    pub name: String,
+    pub percent: f64,
+}
+
+pub const HALF: f64 = panel_looks::HALF_DP;
 
 /// `labels`: a number or a dot before each, "" for none. `panel`: the expanded page's ground, none where the keyboard's
 /// shows. `keys_percent`: the keys' height of the screen's, upright and turned, where the theme says. `padding`: left, right.
@@ -53,6 +60,9 @@ pub struct SceneBarLook {
     pub panel: Option<u32>,
     pub preedit: u32,
     pub icon: u32,
+    /// The buttons' icons, % of the app's size, and those of the ones set apart, by icon name.
+    pub icon_percent: f64,
+    pub icon_percents: Vec<BarIconPercent>,
     pub keys_percent: Option<Vec<f64>>,
     /// The theme's side and bottom paddings, dp upright and turned.
     pub side_dp: Option<Vec<f64>>,
@@ -74,6 +84,14 @@ pub fn look(theme: &ThemeText, scenes: Vec<String>, block: bool) -> Option<Scene
         panel: b.panel.map(|c| c.0 as u32),
         preedit: b.preedit.color.0 as u32,
         icon: b.toolbar.icon.0 as u32,
+        icon_percent: b.toolbar.sizes.all,
+        icon_percents: b
+            .toolbar
+            .sizes
+            .own
+            .into_iter()
+            .map(|(name, percent)| BarIconPercent { name, percent })
+            .collect(),
         keys_percent: sizes.height.map(|t| vec![t.portrait, t.landscape]),
         side_dp: sizes.side_padding.map(|t| vec![t.portrait, t.landscape]),
         bottom_dp: sizes.bottom_padding.map(|t| vec![t.portrait, t.landscape]),
@@ -90,7 +108,7 @@ fn word_look(b: &BarLook, c: &CandidateLook) -> BarWordLook {
         comment_color: c.comment_color.0 as u32,
         font: c.font.clone(),
         weight: c.weight.unwrap_or(400),
-        radius: if radius.half { vec![HALF; 4] } else { radius.corners.to_vec() },
+        radius: panel_looks::corners(radius),
         inset: vec![inset.top, inset.right, inset.bottom, inset.left],
     }
 }
@@ -105,6 +123,8 @@ pub struct ScenePickerLook {
     pub text: u32,
     pub shown_side: Option<u32>,
     pub shown_text: u32,
+    /// The theme writes some of it.
+    pub written: bool,
 }
 
 pub fn picker_look(theme: &ThemeText, side: bool, scenes: Vec<String>) -> Option<ScenePickerLook> {
@@ -115,6 +135,64 @@ pub fn picker_look(theme: &ThemeText, side: bool, scenes: Vec<String>) -> Option
         text: p.categories.color.0 as u32,
         shown_side: p.selected.fill.map(|c| c.0 as u32),
         shown_text: p.selected.color.0 as u32,
+        written: p.written,
+    })
+}
+
+/// What else a theme writes ([panel_looks::Shell]) of what is drawn here: null where it writes nothing. Corners in vp as
+/// [BarWordLook]'s.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SceneShellLook {
+    /// The code's cursor, in the code's colour where null.
+    pub cursor: Option<u32>,
+    pub tool_fill: Option<u32>,
+    pub tool_on_fill: Option<u32>,
+    pub tool_on_icon: u32,
+    pub tool_radius: Option<Vec<f64>>,
+    pub tool_pressed: Option<u32>,
+    pub clipboard_fill: u32,
+    pub clipboard_color: u32,
+    pub clipboard_radius: Option<Vec<f64>>,
+    pub editing_fill: Option<u32>,
+    pub editing_radius: Option<Vec<f64>>,
+    pub voice_fill: Option<u32>,
+    pub voice_blur_dp: Option<f64>,
+    /// The wave of a talk, and the pill it is in.
+    pub wave: Option<u32>,
+    pub wave_fill: Option<u32>,
+    pub side_fill: Option<u32>,
+    pub side_icon: Option<u32>,
+    /// Null: a circle.
+    pub side_radius: Option<Vec<f64>>,
+    pub side_pressed: Option<u32>,
+}
+
+pub fn shell_look(theme: &ThemeText, scenes: Vec<String>) -> Option<SceneShellLook> {
+    let scenes = scenes.into_iter().collect();
+    let s = wire::theme_shell(theme, &scenes)?;
+    let argb = |c: youmo_scene::theme::Argb| c.0 as u32;
+    let corners = |r: &Option<_>| r.as_ref().map(panel_looks::corners);
+    Some(SceneShellLook {
+        cursor: s.cursor.map(argb),
+        tool_fill: s.tool_fill.map(argb),
+        tool_on_fill: s.tool_on_fill.map(argb),
+        tool_on_icon: argb(wire::theme_bar(theme, &scenes)?.toolbar.on_icon),
+        tool_radius: corners(&s.tool_radius),
+        tool_pressed: s.tool_pressed.map(argb),
+        clipboard_fill: argb(s.clipboard_fill),
+        clipboard_color: argb(s.clipboard_color),
+        clipboard_radius: corners(&s.clipboard_radius),
+        editing_fill: s.editing_fill.map(argb),
+        editing_radius: corners(&s.editing_radius),
+        voice_fill: s.voice_fill.map(argb),
+        voice_blur_dp: s.voice_blur_dp,
+        wave: s.wave.map(argb),
+        wave_fill: s.wave_fill.map(argb),
+        side_fill: s.side_fill.map(argb),
+        side_icon: s.side_icon.map(argb),
+        side_radius: corners(&s.side_radius),
+        side_pressed: s.side_pressed.map(argb),
     })
 }
 
@@ -446,6 +524,34 @@ mod tests {
         assert_eq!((p.side, p.shown_side, p.shown_text), (Some(0xffeeeeee), Some(0xff4285f4), 0xffffffff));
     }
 
+    // a button on is drawn in the theme's toolbar:selected, not in the accent, which on these bars is hardly seen
+    #[test]
+    fn a_lit_button_and_the_cursor_are_the_themes() {
+        let plain = shell_look(&pixel(false), vec![]).unwrap();
+        assert_eq!((plain.tool_on_icon, plain.cursor), (crate::scene::colors(&pixel(false))["accentKey"], None));
+        let text = built_in::theme("pixel").unwrap().replace(
+            "</theme>",
+            r##"<style select="toolbar:selected" icon-color="#4aa3ff"/><style select="preedit" cursor-color="#ff0000"/></theme>"##,
+        );
+        let l = shell_look(&crate::scene::theme(text, false, HashMap::new(), HashMap::new(), None), vec![]).unwrap();
+        assert_eq!((l.tool_on_icon, l.cursor), (0xff4aa3ff, Some(0xffff0000)));
+    }
+
+    #[test]
+    fn the_buttons_icon_sizes_are_the_themes() {
+        let text = built_in::THEMES.iter().find(|t| t.0 == "pixel").unwrap().1.replace(
+            "</theme>",
+            "<style select=\"toolbar\" height=\"90%\"/><style select=\"toolbar/voice\" height=\"140%\"/></theme>",
+        );
+        let l = look(&crate::scene::theme(text, false, HashMap::new(), HashMap::new(), None), vec![], false).unwrap();
+        assert_eq!(
+            (l.icon_percent, l.icon_percents),
+            (90.0, vec![BarIconPercent { name: "voice".into(), percent: 140.0 }])
+        );
+        let plain = look(&pixel(false), vec![], false).unwrap();
+        assert_eq!((plain.icon_percent, plain.icon_percents), (100.0, vec![]));
+    }
+
     #[test]
     fn the_keyboard_is_androids_standard_height() {
         let look = look(&pixel(false), vec![], false).unwrap();
@@ -525,6 +631,7 @@ mod tests {
         let readings = include_str!("../../../../harmony/entry/src/main/ets/ime/Readings.ets");
         assert!(readings.contains(&format!("const READING_SCALE = {};", youmo_board::bar_layout::READING_SCALE)));
         assert!(readings.contains(&format!("const READING_LINE = {};", youmo_board::bar_layout::READING_LINE)));
+        assert!(readings.contains(&format!("const HINT_FLOOR = {};", youmo_board::bar_layout::HINT_FLOOR_SP)));
     }
 
     // @Uat("MN-06")

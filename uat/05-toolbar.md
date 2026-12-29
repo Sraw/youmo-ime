@@ -46,6 +46,7 @@
 - **操作**：点 **全选**，点 **剪切**；点左上角 **←**。
 - **预期**：全选选中「你好」；剪切后框里为空；← 回到字母键盘。
 - **JVM**：`ToolbarUatTest.editingPanelSelectAllCutBack`（全选、剪切后框空，返回回到键盘）；设备上不跑。
+- **iOS**：没有 **全选**，先在 App 里选好；剪切后提示「已剪切」。`FieldGesturesTests.testCommands`；⌫ 上滑在光标在开头时清后面的、**撤销** 放回：`EditingHarnessTests.testClearAtTheStart`。
 
 ### TB-08 [P0] 剪贴板：复制过的内容可以点一下粘贴
 - **前提**：B0，「长文本」框里长按选中「公园」并用系统菜单复制。
@@ -58,13 +59,16 @@
 - **前提**：B0，在「长文本」里复制「散步」。
 - **操作**：30 秒内点「普通文本」框，看工具栏；点栏上的「散步」。
 - **预期**：工具栏上直接显示「散步」；点了以后框里是「散步」。
+  iPhone 上提示写「复制的内容」，不写「散步」；复制号码、链接写「复制的号码」「复制的链接」；出现提示时系统不说「幽默输入法已粘贴」，点了才问或才说。密码框里没有提示，换到普通框才有。
 - **JVM**：`ToolbarUatTest.justCopiedOnTheBar`（复制后候选栏出现刚复制的内容，点一下上屏）；设备上不跑。
+- **iOS**：`ClipOfferTests`（只问变过几次、种类和像什么，不读）；harness 的 `ClipOfferHarnessTests`（没读内容就提示，点一下上屏并记下，密码框、关掉设置、没有完全访问时不提示；收起的键盘晚到的结果不把下一个键盘展开的工具栏收起来）。系统说不说要在真机上看。
 
 ### TB-40 [P2] 剪贴板提示 30 秒后消失
 - **前提**：B0，在「长文本」里复制「散步」。
 - **操作**：马上点「普通文本」框，看工具栏；等到复制后 30 秒以上再看。
 - **预期**：先是工具栏上显示「散步」；复制超过 30 秒后提示消失。
 - **JVM**：`ToolbarUatTest.justCopiedGoneAfterThirtySeconds`（刚复制的提示 30 秒后从候选栏消失）；设备上不跑。
+- **iOS**：harness 的 `ClipOfferHarnessTests.testTheOfferGoesAfterThirtySeconds`、`testTheArrowPutsTheOfferAway`；从键盘第一次看到这次复制算起。
 
 ### TB-09a [P1] 剪贴板提示：长按打开切词，返回和上屏都回到键盘
 - **前提**：B0，设备是 Android 13 或更新（看打点的那一步）；在「长文本」里复制「发到 li@x.com 看看」。
@@ -101,10 +105,10 @@
 ### TB-13 [P1] 复制的链接去掉跟踪参数
 - **前提**：B0，点「链接」框（预先填好 `https://example.com/a?id=1&utm_source=x`），用文本编辑面板的 **全选**、**复制** 复制它。
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
-- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上面板里也是原样（iPhone 版不带 ClearURLs 规则）。
+- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上一样（用自己的短表，只去常见的）；iPhone 面板上的「粘贴」照原样上屏，点条目和栏上的提示是去掉以后的。
   链接里像跟踪参数、后面却不是一个网址的（比如 `https://www.instagram.com/p/AB1/?igsh=MTc4NQU=` 里的 `U=`）不能把整条链接换成那几个字符：面板里还是一条能打开的链接。Google 的 AMP 链接（`https://www.google.com/amp/s/www.example.com/a`）换成原网页，带 `https://`。
 - **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；`ClearURLsTest.whatARedirectionNamesIsTakenOnlyWhereItIsALink`、Rust 同名用例（鸿蒙）断言不是网址的不换；`aPageAnAmpLinkNamesWithoutItsSchemeIsALink`、Rust 同名用例断言 AMP 链接；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptAsItIs（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 和粘贴板都是原样，带 utm_source；iOS 的文本编辑面板没有全选）；包里没有规则由 `ios/tools/release-check.py` 看；安卓、鸿蒙备份里的这项设置在 iPhone 上跳过由 `youmo-backup` 的 `what_this_phone_has_no_setting_for_is_left` 断言。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkLosesItsTrackers（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 没有 utm_source，粘贴板仍是原样；关掉设置后照原样存；iOS 的文本编辑面板没有全选）、Rust `youmo-kept` 的 `trackers` 用例（短表）；包里没有 ClearURLs 的规则由 `ios/tools/release-check.py` 看。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
 - **前提**：B0-设置，**剪贴板与表情 → 记录剪贴板历史** 关掉。
@@ -114,20 +118,20 @@
 
 ### TB-15 [P0] 状态面板切换简繁
 - **前提**：B0。
-- **操作**：展开工具栏，点 **…**，点 **简 / 繁** 切到繁体；回到键盘打 g u o j i a 空格。
+- **操作**：展开工具栏，点 **…**，点 **繁体**，看它亮起；回到键盘打 g u o j i a 空格。
 - **预期**：框里是「國家」。（测完再切回简体。）
 - **JVM**：`BarUatTest.theStatusPanelTurnsTraditionalOn`（真宿主的状态面板：简繁那格切换；打 guojia 出「國家」在 :lib:ime-eval:uatTest `StatusPanelHostUatTest`）；设备上不跑。
 - **iOS**：BarUatHarnessTests.testSwitchedThenKilled。
 
 ### TB-16 [P1] 状态面板切换中英文标点
 - **前提**：B0。
-- **操作**：在状态面板把 **中文标点** 切成英文标点；回到键盘点底排的 **，**。
+- **操作**：在状态面板点 **中文标点** 关掉它（不亮了）；回到键盘点底排的 **，**。
 - **预期**：框里是半角「,」。
 - **JVM**：`BarUatTest.theStatusPanelTurnsEnglishPunctuationOn`（标点那格切换；打「,」上屏半角在 `StatusPanelHostUatTest`）；设备上不跑。
 
 ### TB-17 [P1] 状态面板切换全角
 - **前提**：B0。
-- **操作**：在状态面板把 **半角** 切成全角；回键盘向上滑 q 打 1。
+- **操作**：在状态面板点 **全角**，看它亮起；回键盘向上滑 q 打 1。
 - **预期**：框里是全角「１」。切到英文再打 1，还是半角「1」。
 - **JVM**：`BarUatTest.theStatusPanelTurnsFullWidthOn`（全角那格切换；「1」上屏「１」、英文里也全角在 `StatusPanelHostUatTest`）；设备上不跑。
 
@@ -140,7 +144,7 @@
 ### TB-19 [P1] 英文里状态面板没有简繁、标点、全角
 - **前提**：B0，切到英文。
 - **操作**：打开状态面板。
-- **预期**：没有简 / 繁、中文标点、半角 / 全角这三项。
+- **预期**：没有繁体、中文标点、全角这三项。
 - **JVM**：`BarUatTest.englishsStatusPanelHasNoChineseToggles`（英文的状态面板没有简繁、标点、全角）；设备上不跑。
 - **iOS**：FlowsUatHarnessTests.testEnglishsMorePanel。
 
@@ -218,12 +222,14 @@
 - **操作**：展开工具栏，点光标图标；点 **|<**；点 **选择**（打开，但不移动，没有选区）；点 **复制**；点 →。
 - **预期**：复制后提示「没有内容可以复制」，光标还在开头、没有选区，**选择** 仍是打开的；→ 选中第一个字。（裸 Home/End 键只在不接受文字编辑的原始按键输入框里用到，测试页做不出这种框，不测。）
 - **JVM**：`ToolbarUatTest.copyingNothingLeavesTheCursor`（没选中时复制不动光标，「选择」保持打开）；设备上不跑。
+- **iOS**：没有 **选择**；面板有 **↑ ↓**，按真正的换行走。`EditingHarnessTests.testEditPanelsLines`、`FieldGesturesTests.testLines`；没选中时点复制、剪切只提示。
 
 ### TB-29 [P1] 有候选时长按 ⌄ 收起键盘
 - **前提**：B0，点「普通文本」框。
 - **操作**：打 `ni`（候选栏出现，右边是展开候选的 ⌄）；长按这个 ⌄。再点框调出键盘，打 `ni` 选「你」上屏，联想出现时点一下 ⌄；收起表格后再长按 ⌄。
 - **预期**：两次长按都让键盘收起，没有展开候选表格；联想时点一下 ⌄ 照常展开联想表格。（点一下 ⌄ 仍是展开候选，见 TB-05 一类用例；docs/keyboard.md 写的在 ⌄ 上往下滑也收起，由人顺手试一下。）
 - **JVM**：`ToolbarUatTest.holdingTheCandidatesExpandButtonHides`（有候选时长按 ⌄ 请求收起、不开表格；联想时点 ⌄ 展开、收起后再长按又收起）；设备上不跑。
+- **iOS**：BarUatHarnessTests.testASwipeDownOnTheListsButtonHides（往下滑过一条候选栏的高度也收起，手指滑歪一点仍是点）；真的手指见 TypingUITests.testExpandUnderAFinger。
 
 ### TB-30 [P2] 复制、剪切后有提示
 - **前提**：B0，点「长文本」框。
@@ -248,7 +254,7 @@
 - **前提**：B0-设置，**外观 → 大小与样式 → 按键样式** 里 **按键边框** 选「无边框」（键平铺）。
 - **操作**：点「普通文本」框，在工具栏 **⋯** 里点 **悬浮键盘**，看四角；转成横屏，在 ⋯ 里再点 **悬浮键盘**（横屏的样式另记），再看；看完 **按键边框** 改回「跟随主题」。
 - **预期**：竖屏、横屏时键盘背景的四角都和外框一样圆（背景不露出外框的角）。
-- 真机或模拟器上手工跑（看图；keyboard-scene `FloatingKeyboardCornerTest` 在 `:lib:keyboard-scene:check` 里查同一件事，`uat.py jvm` 不记录），不在自动跑里。
+- 真机或模拟器上手工跑（看图；Rust `look_theme.rs` 在 `:lib:keyboard-scene:check` 里查同一件事，`uat.py jvm` 不记录），不在自动跑里。
 
 ### TB-34 [P1] 悬浮键盘拖到底边：出现落点框，松手放回底部，再悬浮回到原处
 - **前提**：B0，按 TB-22 开着悬浮键盘并拖到屏幕中间。
@@ -283,7 +289,7 @@
 ### TB-92 [P1] 工具栏放上全角、中英文标点，图跟着开关变
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 的面板里有 **全角**、**中英文标点**；把两个拖到「展开后」，并把 **撤销**、**重做** 拖到面板里（窄屏上栏放不下时多出的按钮排进 **⋯** 面板）。
 - **操作**：在「普通文本」框用拼音展开工具栏（截图）；点 **全角**（半角时的那个图），打 1 2 3；再点一次 **全角** 回到半角；点 **中英文标点**，打 `,`；再打开 **⋯** 面板看全角、中文标点两格（截图）；切到英文再展开工具栏。
-- **预期**：拼音里两个按钮在展开的工具栏里，半角时是半角的图、读屏念「半角」，中文标点时是中文标点的图、念「中文标点」；点了全角后按钮换成全角的图、亮起、念「全角」，打出全角的１２３，再点回到半角的图；点了中英文标点后换成英文标点的图、念「英文标点」，打出的是半角逗号 `,`。⋯ 面板里两格和栏上的按钮一样的图、一样的状态，面板里不多出两格。英文里没有这两个按钮（英文没有这两个开关），栏上别的按钮照常。
+- **预期**：拼音里两个按钮在展开的工具栏里，半角时是半角的图、不亮，中文标点时是中文标点的图、亮着；读屏一直念「全角」「中文标点」，后面念开没开；点了全角后按钮换成全角的图、亮起，打出全角的１２３，再点回到半角的图；点了中英文标点后换成英文标点的图、不亮，打出的是半角逗号 `,`。⋯ 面板里两格和栏上的按钮一样的图、一样的状态，面板里不多出两格。英文里没有这两个按钮（英文没有这两个开关），栏上别的按钮照常。
 - **JVM**：`ToolbarSituationsUatTest.fullWidthAndPunctuationOnTheBarFollowTheEngine`（没有开关时不在栏上；读法、亮不亮、点了发引擎的开关、开关变了按钮跟着变）、`BarIconsTest.aButtonsStatesAreTheEnginesIconsOfThem`（栏上和面板里同一张图）；设备上手工跑（还没写成脚本）。
 
 ### TB-37 [P2] 悬浮键盘开着时，外观设置里的预览字母照常大小
@@ -314,8 +320,8 @@
 
 ### TB-43 [P1] ⋯ 面板里的项放到工具栏上，和面板里点一样
 - **前提**：B0，按 TB-42 在工具栏按钮里把这几个放到「展开后」： **不用我的输入习惯**、**单手模式**、**简繁切换**。
-- **操作**：在拼音下展开工具栏，点 **简体**（简繁）、**单手模式**、**不用我的输入习惯**（截图）；再把 **主题**、**输入法设置**、**清掉最近**、**悬浮键盘**、**键盘** 放上来各点一下（**键盘** 在拼音下点，再换到五笔看）；悬浮时把十来个按钮都放到右边。
-- **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**键盘** 弹出和 ⋯ → 键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**键盘** 在面板里。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
+- **操作**：在拼音下展开工具栏，点 **繁体**（简繁）、**单手模式**、**不用我的输入习惯**（截图）；再把 **主题**、**输入法设置**、**清掉最近**、**悬浮键盘**、**切键盘** 放上来各点一下（**切键盘** 在拼音下点，再换到五笔看）；悬浮时把十来个按钮都放到右边。
+- **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**切键盘** 弹出和 ⋯ → 切键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**切键盘** 在面板里。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
 - **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `RustBarTest.everyButtonIsOnThePageOnceWhereTheListHasIt`；设备上不跑。
 - **鸿蒙**：harness/Typing.test.ets 的 oneHandedIsNotOnTheBarWhileTheKeyboardFloats（悬浮时栏上没有单手模式）。
 
@@ -343,11 +349,11 @@
 - **预期**：选中的块底色是强调色（和候选栏选中项同色），块上的字和序号在两种主题下都看得清。
 - **JVM**：没有（颜色 JVM 不查）；在真机或模拟器上手工看。
 
-### TB-47 [P0] ⋯ 里的「键盘」：当前输入法的键盘就地换
+### TB-47 [P0] ⋯ 里的「切键盘」：当前输入法的键盘就地换
 - **前提**：B0，在 **输入法** 里添加"双拼"和"五笔"。
-- **操作**：展开工具栏，点 **⋯**，点 **键盘**，看弹出的列表，点「九键」；再打开一次看哪个打着勾。点地球键切到英文，同样打开 **⋯ → 键盘**，点「九键」。切到双拼，在设置里把方案改成"微软"，回来打开 **⋯ → 键盘**，点「18 键」。切到五笔，打开 **⋯**。再到 **外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，**用在…** 勾 **码表**，回来重新点一下框，五笔下打开 **⋯ → 键盘**，点「UAT 26 键（自定义）」；删掉这个布局，重新点一下框，再打开 **⋯**。双拼的方案改成「乱序17」，导入 `uat-luan17-1.0.layout`、**用在…** 勾 **双拼**，同样做一遍。
-- **预期**：拼音的列表是 全键盘 / 18 键 / 14 键 / 九键，「全键盘」打着勾；点了九键后键盘马上变成九键（有"重输"），再打开时勾在「九键」上，**输入法 → 拼音 → 键盘** 也是「九键」。英文的列表是 全键盘 / 九键，点九键只改英文的，拼音的仍是九键。双拼（微软）的列表是 全键盘 / 18 键 / 九键，没有 14 键。五笔的 **⋯** 里没有 **键盘**。给码表打开布局后五笔的 **⋯** 里有 **键盘**，列表是「全键盘」和「UAT 26 键（自定义）」，「全键盘」打着勾，点了布局键盘马上换成它；删掉布局后又没有 **键盘**。乱序17 的双拼一样，列表是「乱序17」和「UAT 乱序17（自定义）」。
-- **注音**：拼音的列表还有「注音九键」「注音全键盘」。拼音已是繁体时点「注音九键」不提示；简体时点「注音全键盘」提示一次「注音一般配繁体」，之后不再提示。iPhone 再看两种（都是简体、装好后还没提示过）：把 d 的上滑设成 **切键盘**（**按键 → 按键字符和快捷键**），打 `ni`，上滑 d 选「注音全键盘」，打着字时不提示，点到另一个框才提示一次；**输入法 → 拼音 → 键盘** 先选好「注音全键盘」，在英文里点地球键换到拼音，也提示一次。
+- **操作**：展开工具栏，点 **⋯**，点 **切键盘**，看弹出的列表，点「九键」；再打开一次看哪个打着勾。点地球键切到英文，同样打开 **⋯ → 切键盘**，点「九键」。切到双拼，在设置里把方案改成"微软"，回来打开 **⋯ → 切键盘**，点「18 键」。切到五笔，打开 **⋯**。再到 **外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，**用在…** 勾 **码表**，回来重新点一下框，五笔下打开 **⋯ → 切键盘**，点「UAT 26 键（自定义）」；删掉这个布局，重新点一下框，再打开 **⋯**。双拼的方案改成「乱序17」，导入 `uat-luan17-1.0.layout`、**用在…** 勾 **双拼**，同样做一遍。
+- **预期**：拼音的列表是 全键盘 / 18 键 / 14 键 / 九键，「全键盘」打着勾；点了九键后键盘马上变成九键（有"重输"），再打开时勾在「九键」上，**输入法 → 拼音 → 键盘** 也是「九键」。英文的列表是 全键盘 / 九键，点九键只改英文的，拼音的仍是九键。双拼（微软）的列表是 全键盘 / 18 键 / 九键，没有 14 键。五笔的 **⋯** 里没有 **切键盘**。给码表打开布局后五笔的 **⋯** 里有 **切键盘**，列表是「全键盘」和「UAT 26 键（自定义）」，「全键盘」打着勾，点了布局键盘马上换成它；删掉布局后又没有 **切键盘**。乱序17 的双拼一样，列表是「乱序17」和「UAT 乱序17（自定义）」。
+- **注音**：拼音的列表还有「注音九键」「注音全键盘」。拼音已是繁体时点「注音九键」不提示；简体时点「注音全键盘」提示一次「注音一般配繁体」，之后不再提示。鸿蒙也只提示一次。iPhone 再看两种（都是简体、装好后还没提示过）：把 d 的上滑设成 **切键盘**（**按键 → 按键字符和快捷键**），打 `ni`，上滑 d 选「注音全键盘」，先上屏首选，换过去就提示一次；**输入法 → 拼音 → 键盘** 先选好「注音全键盘」，在英文里点地球键换到拼音，也提示一次。
 - **JVM**：`KeyboardPickerUatTest.eachInputMethodsKeyboardsPickedFromTheStatusArea`（拼音六个、英文两个、双拼微软三个，打勾的是在用的，点了写进设置、键盘重建；五笔没有这一项）；设备上不跑。自己的布局那两步在安卓、鸿蒙上手工。
 - **iOS**：BarUatHarnessTests.testEachInputMethodsKeyboards、BarUatHarnessTests.testATablesKeyboardsAreTheUsersLayouts、BarUatHarnessTests.testZhuyinSaysOnceItGoesWithTraditional、BarUatHarnessTests.testZhuyinIsToldOfAsItComesUp、BarUatHarnessTests.testZhuyinIsToldOfOverNothingElse。
 - **鸿蒙**：设备脚本 TB-126（拼音的六个键盘、打勾、换了就地生效）。英文、双拼、五笔和自己的布局没有测试，手工看。
@@ -463,7 +469,7 @@
 - **前提**：B0-设置，跟随系统深色模式关；一个主题包带 `one-handed`、`trad-simp-off`、`undo` 的 `<icon>`，和 `<style select="toolbar:selected" icon-color="…"/>`；工具栏里放上简繁。
 - **操作**：点这个主题，点开工具栏点单手，看单手按钮；点简繁换成繁体再换回；收起键盘，在设置里 **停止输入法** 后重新打开测试页的输入框，看工具栏打开那一刻。
 - **预期**：单手开着时主题的图用 `toolbar:selected` 的图标颜色，关掉回到平常的颜色；简体时是主题的 `trad-simp-off`，繁体时是自带的（`trad-simp` 没写）。重开键盘时主题写了的图标不会先画一下自带的再换成主题的（读完前空着），没写的马上画自带的。
-- **JVM**：`BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedColour`（像素）、`BarIconsThemeTest.tradSimpsTwoStatesAreTwoNames`、`BarIconsThemeTest.aThemesIconNotReadYetIsNothingTillItIsNeverTheAppsFirst`（读完前空着、预读）；设备上不跑。
+- **JVM**：`BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedColour`（像素）、`BarIconsThemeTest.tradSimpsTwoStatesAreTwoIcons`、`BarIconsThemeTest.aThemesIconNotReadYetIsNothingTillItIsNeverTheAppsFirst`（读完前空着、预读）；设备上不跑。
 
 ### TB-66 [P1] 从 0.6.0 升级、改过工具栏按钮的，手写也在右边
 - **前提**：0.6.0 里在 **工具栏按钮** 改过（比如去掉剪贴板），常驻区是表情、语音、收起；装 0.6.1 升级（不清数据）。
@@ -490,11 +496,22 @@
 - **JVM**：`ToolbarMoreUatTest.aToolbarWithNothingToShowHasMoreForTheMenuKey`（菜单键是 ⋯、读「更多」、点了开面板、不展开；剪贴板提示时是返回箭头）；设备上不跑。
 
 ### TB-70 [P0] 收藏一条，从收藏页粘贴
-<!-- dev/design/063-clipboard-favorites -->
 - **前提**：B0，复制「公园」。
 - **操作**：打开剪贴板面板，长按「公园」选 **收藏**；点栏上的 **收藏** 标签（截图）；点「公园」。浅色、深色主题各看一次。
 - **预期**：键盘上方提示「已收藏」，最近里「公园」还在；收藏页列出「公园」，标签「收藏」是选中的颜色；点它粘贴「公园」并回到键盘。
 - **JVM**：`ClipboardFavoritesUatTest.aFavouriteIsMadeFrom最近AndPastedFrom收藏`（提示、最近还在、收藏页有、点了粘贴；图）；设备上冒烟。
+
+### TB-422 [P1] 长按剪贴板的一条，菜单不抢输入框的焦点，面板留着
+- **前提**：B0，复制「北京」「公园」；网页里的输入框和普通输入框各一次。
+- **操作**：打开剪贴板面板，长按「公园」；菜单开着时点「北京」；再长按「公园」，按返回；开读屏双击按住「公园」。
+- **预期**：菜单出来时面板不关、光标还在输入框里；点「北京」和按返回都只关菜单，不粘贴，面板还在；读屏的焦点到菜单第一项，也能摸到别的项。
+- **JVM**：`ClipboardFavoritesUatTest.anEntrysMenuTakesNoFocusAndGoesByATouchOrBackWithThePanelKept`；网页里的看设备。
+
+### TB-442 [P1] 键盘上别的菜单也不抢输入框的焦点：清空最近、长按工具栏按钮、键盘、清掉最近
+- **前提**：B0，复制「北京」「公园」；网页里会重新开始输入的框（测试 App 的 WebView 页）和普通输入框各一次。中文、English 界面各看一次菜单。
+- **操作**：打开剪贴板面板，长按「公园」选 **删除**，点 **撤销**；点垃圾桶，按返回；再点垃圾桶选 **确定**，点 **撤销**。回到键盘，长按工具栏的 **剪贴板**；打开 **⋯** 面板，长按 **主题**，点 **键盘**，点 **清掉最近**；每个菜单按返回关一次、点键盘别处关一次，**键盘** 里换一种再换回来。
+- **预期**：菜单出来、关掉、选了以后，面板都不自己关，光标还在框里；「已删除 N 项」带 **撤销** 的提示留着，撤销后都回来。返回和点别处只关菜单，键盘不收、不打字。**键盘** 里用着的那个打勾；菜单里的字都看得全。
+- **JVM**：`ClipboardFavoritesUatTest.theMenusOfThePanelsAndTheBarGoByBackOrATouchAlone`、`ClipboardFavoritesUatTest.aQuestionWiderThanTheScreenWraps`、`ClipboardFavoritesUatTest.aToolbarButtonsMenuGoesAsAnotherPanelOpensWithNoTouch`、`ToolbarUatTest.clearingRecentAskedUndoneFavoritesStay`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`；网页里的看设备。
 
 ### TB-71 [P1] 最近和收藏互不干扰
 - **前提**：B0，复制「公园」「散步」，收藏「公园」。
@@ -505,7 +522,7 @@
 ### TB-72 [P1] 取消收藏：可撤销；最近里没有同样的就放回最近
 - **前提**：B0，复制「公园」「北京」，两条都收藏，再在最近里删掉「北京」。
 - **操作**：点 **收藏** 标签，试着左右滑一条；长按「公园」选 **取消收藏**，点提示里的 **撤销**；长按「北京」选 **取消收藏**，看最近，再撤销。
-- **预期**：收藏页不能左右滑删除，没有垃圾桶；取消「公园」后它从收藏消失（最近里那份还在），提示「已取消收藏」，撤销回到原位；取消「北京」后它出现在最近第一条，提示「已取消收藏，放回「最近」」，撤销后回到收藏原位、最近里不再有它；中间又复制或粘贴过它时，撤销后最近里最新的那条留着，收藏也回到原位（只在 JVM 上断言）。收藏存不下时（设备上造不出来，只在 JVM 上断言）提示「剪贴板现在读不出或存不下，过一会儿再试」，那条留在收藏里。
+- **预期**：收藏页不能左右滑删除，没有垃圾桶；取消「公园」后它从收藏消失（最近里那份还在），提示「已取消收藏」，撤销回到原位；取消「北京」后它出现在最近第一条，提示「已取消收藏，放回「最近」」，撤销后回到收藏原位、最近里不再有它；中间又复制或粘贴过它时，撤销后最近里最新的那条留着，收藏也回到原位（只在 JVM 上断言）。收藏存不下时（设备上造不出来，只在 JVM 上断言）安卓提示「剪贴板现在读不出或存不下，过一会儿再试」，鸿蒙、iPhone 按原因说（空间满了是「存储空间不够，剪贴板存不下：腾出一些空间再试」，正忙是「剪贴板正忙，过一会儿再试」），那条都留在收藏里。
 - **JVM**：`ClipboardFavoritesUatTest.unfavouritingTakesTheCopyOrMovesTheOnlyOneTo最近AndIsUndone`、`ClipboardFavoritesTest.anUndoAfterTheMovedOneWasCopiedAgainLeavesTheCopyIn最近`、`ClipboardFavoritesTest.unfavouritingWithTheTextIn最近TakesTheCopyAndItsUndoBringsItBack`、`ClipboardFavoritesTest.unfavouritingOneWithNoCopyIn最近MovesItThereFirstAndItsUndoBackInPlace`、`ClipboardFavoritesTest.anUndoAfterTheSameTextWasFavouritedAgainMakesNoSecond`、`ClipboardFavoritesUatTest.oneThatCannotBeUnfavouritedSaysSoAndStays`（存不下）；设备上不跑。
 
 ### TB-73 [P1] 移到最前；重复收藏；收藏敏感的
@@ -533,7 +550,6 @@
 - **JVM**：`ClipboardFavoritesUatTest.anUpgradesPinsAreSaidMovedOnce`（有收藏时提示一次，再开不说）、`ClipboardFavoritesUatTest.anInstallWithNoPinsIsNeverToldTheyMoved`（没有收藏不提示，之后收藏了也不提示）、`ClipboardFavoritesUatTest.anUpgradesPinsAreSaidMovedOnceCountedNotBefore`（收藏数从库文件数出来之前打开面板：不提示也不记下；数出来后的下一次打开提示）、`ClipboardDatabaseMigrationTest`（库的版本不变，置顶的就是收藏）；要两个版本的包，设备上手动，发版时跑。
 
 ### TB-77 [P0] 剪贴板加锁：锁上后连着贴几条，解锁照旧回到键盘
-<!-- dev/design/070-pending-decisions-ui.md D60–D61 -->
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
 - **操作**：在「普通文本」框打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「散步」、再点「公园」；点锁解开，点「公园」；再点锁锁上，长按「公园」→ 切词，点一块，点 **上屏**。
 - **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）；锁着时切词的 上屏 输入后留在切词面板（所选清空；切词这一步只在 JVM 上断言，设备冒烟只跑到解锁后粘贴）。
@@ -546,20 +562,21 @@
 - **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「搜索」框（只有一行，回车是搜索）打开面板点锁，看栏，点「公园」，点 ⏎，看页面。再到测试台 `ime` 页的「回车是 send」框 `ime_send`（只报一行、回车是发送，和开着「回车发送」的 QQ 聊天框一样）打开面板点锁，点「公园」，点 ⏎，再点「散步」，看框和事件记录（这一步脚本不跑，手工照做）。最后到设置的 **剪贴板与表情** 里关掉 **粘贴后回到键盘**，回「聊天」框打开剪贴板面板，看栏。
 - **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；聊天框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「搜索」框锁着也有 ⏎，点了和点回车一样执行搜索（页面上出现「搜索：公园」）。`ime_send` 框锁着也有 ⏎，点了是换行（「公园」换行「散步」），事件记录里没有 send，和长按回车一样（KB-370）。"粘贴后回到键盘"关掉时栏上没有锁（贴完本来就留着），也有 ⏎。
 - **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、Rust `board/src/field.rs` 里 `newline_commits` 的测试（只报一行、回车是发送的普通文字框也算聊天框，⏎ 和长按回车同一条规则）、`ClipboardSearchUatTest.aFieldOfOneLinesEnterKeyIsReturn`（搜索框锁着有 ⏎，点了是搜索）、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）。
-- **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也有）。iOS 系统只有一种回车：点它送一个换行符，回车会发送或搜索的框里会发送或搜索（和长按回车的「换行」一样）。
+- **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也有）。回车是「发送」的框里点它只换行、不发送，回车是搜索这类的框和点回车一样（和长按回车的「换行」一样，`BoardsUatHarnessTests.testHoldingReturnNeverSends`）。
 - **鸿蒙**：手工照做，在 UAT 包 `aa start … --ps uat fields` 打开的页（聊天框 `uat-chat`、搜索框 `uat-search`、多行框 `uat-lines`、邮箱框 `uat-email`；`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：打开面板没有「换行」；点「停留」后出现，哪种框里都有；点了和长按回车的「换行」一样：回车是换行的框发回车键（ArkWeb 会丢掉插入的换行符），回车是「发送」的框插入换行、不发送，回车是搜索、完成这类的框和点回车一样；再点「停留」后不见。浏览器里的网页 textarea 和网页聊天框（`enterkeyhint=send`）也要各试一次。
-- **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：有「换行」，点了会发送（iOS 只有一种回车，和长按回车的「换行」一样）。
+- **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：有「换行」，预期点了只换行、不发送（和长按回车的「换行」一样；这两个应用在 iPhone 上还没试过，自己一见换行就发送的 App 仍会发）。
 - **2026-12-13 鸿蒙模拟器（Pura 90，dev/0.7.3 @ 2497432ec 的 UAT 调试 HAP；截图 dev/uat-out/20261213-hm-emu/，不入库）**：剪贴板面板点 **停留** 后，多行框（回车换行）的栏上出现「换行」（文字，不是 ⏎ 图标），点了框里多一个 `\n`，搜索、清空、停留基本没挪；邮箱框（单行）和 ArkUI 的发送框（多行、回车是发送）锁着都没有「换行」。鸿蒙只认回车是换行的框，所以发送框没有，和安卓这条（聊天框也有 ⏎）不一样。
 - **2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）**：锁着时哪种框里都有「换行」（12-13 用户定），没锁时没有：发送框里点 **停留** 后点两下「换行」框里是 `\n\n`、没有发送；「搜索：回车搜索」框 `uat-search` 里点了和点回车一样执行搜索（`uat search SEARCHED`）；邮箱框（回车是完成）里点了照回车收起，框里没有换行；多行框里点了是 `\n`。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### TB-355 [P1] 工具栏的 ← →：点一下光标移一个字，按住一直移，默认不在栏上
-<!-- dev/design/073-pending-decisions.md TB1 -->
 - **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 的「已隐藏」里点 **向左移动光标**、**向右移动光标**，都选 **放到左边**。
 - **操作**：在「普通文本」框从剪贴板贴「公园」，看栏（截图）；点 ← 一下，再贴一次「公园」；按住 → 不放约 1.5 秒，再贴一次「公园」。
 - **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们在「已隐藏」里，**⋯** 面板里也没有；放好后栏左边菜单键之后有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。放在展开的工具栏里时点一下也移一个字，按住是按钮的菜单（TB-372）；排进 ⋯ 面板时点一下也移一个字。
 - **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置放上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
 - **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里放到左边）。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：要的设置直接写进 App 的设置文件（`run-as`，正式包不让）。
 
 ### TB-78 [P1] 锁到收起键盘为止
 - **前提**：B0，从「长文本」框复制「公园」。
@@ -575,7 +592,6 @@
 - **鸿蒙**：手工照做（`clip-lock` 不在栏上，在剪贴板面板自己那一排）：**设置 → 剪贴板与表情 → 剪贴板** 关掉 **粘贴后回到键盘**，回到框里重新打开键盘、开剪贴板面板：那一排没有「停留」（`clip-lock`），点「甲」后留在面板；打开开关后再开面板，「停留」回来（面板每次画都读这个设置）。
 
 ### TB-80 [P0] 剪贴板搜索：拼音、首字母、英文，最近和收藏都搜
-<!-- dev/design/070-pending-decisions-ui.md D62–D64 -->
 - **前提**：B0，依次复制「去公园散步」「北京」「my Gmail」，收藏「北京」，再复制「散会」。
 - **操作**：打开剪贴板面板，点栏上的放大镜；点 g y（截图）；退格两次，点 b j；退格两次，点 g m a i l；点找到的「my Gmail」。再复制「公园散步」「公园」，打开搜索打 g y，按住「公园」不松手，马上另一指点 s，等「公园」从结果里没了、手指下换成「公园散步」再抬手；然后点「公园散步」。
 - **预期**：面板换成搜索：上面一行左边是打的字母，右边是找到的条目，下面是三排字母键，栏上没有垃圾桶。`gy` 找到「去公园散步」（「公园」加粗、带下划线）；`bj` 找到「北京」，前面有星（收藏的）；`gmail` 找到「my Gmail」；点它粘贴「my Gmail」并回到键盘。按住的「公园」在手指下换成了「公园散步」（「去公园散步」还在它后面）：抬手什么都不粘贴，也不出菜单，搜索还开着；再点一下才粘贴「公园散步」。
@@ -586,7 +602,7 @@
 ### TB-379 [P0] 剪贴板搜索的结果长按：和列表里一样的菜单，做完搜索还开着
 - **前提**：B0，依次复制「公司」「公园」。
 - **操作**：打开剪贴板面板点放大镜，点 g；长按「公园」（截图），点 **收藏**；再长按它（截图）；点 **取消收藏**，点 **撤销**；长按「公司」点 **删除**，点 **撤销**；长按「公园」点 **删除**，再长按「公园」；点 **切词**，点返回。
-- **预期**：第一次长按和列表里长按同一条一样：收藏、切词、编辑、存为快速输入、分享、删除，菜单不超出屏幕。收藏后提示「已收藏」，字母 `g` 和结果都还在、位置不变，「公园」前面多了星；带星的菜单里是 **取消收藏**，没有 **收藏**。取消后星没了，撤销后星回来；删除「公司」后只剩「公园」，撤销后回到原位。最近里的「公园」删掉后还找得到收藏的那份（带星，排在后面），它的菜单没有 **删除**。切词打开格子，返回后安卓是打开搜索的那一页列表（搜索关了），鸿蒙、iPhone 是原来的搜索。菜单开着时点字母、关掉搜索、收起键盘，菜单都跟着关。整个过程没有往框里粘贴。搜索开着时条目被条数上限清掉：带星的 **取消收藏** 照样成功，其余的 **删除** 等提示「这一条已经删除」，结果里不再有它。iPhone 的 **编辑**、**存为快速输入** 只提示到 App 里做，没有 **分享**。
+- **预期**：第一次长按和列表里长按同一条一样：收藏、切词、编辑、存为快速输入、分享、删除，菜单不超出屏幕。收藏后提示「已收藏」，字母 `g` 和结果都还在、位置不变，「公园」前面多了星；带星的菜单里是 **取消收藏**，没有 **收藏**。取消后星没了，撤销后星回来；删除「公司」后只剩「公园」，撤销后回到原位。最近里的「公园」删掉后还找得到收藏的那份（带星，排在后面），它的菜单没有 **删除**。切词打开格子，返回后安卓是打开搜索的那一页列表（搜索关了），鸿蒙、iPhone 是原来的搜索。菜单开着时点字母、关掉搜索、收起键盘，菜单都跟着关。整个过程没有往框里粘贴。搜索开着时条目被条数上限清掉：带星的 **取消收藏** 照样成功，其余的 **删除** 等提示「这一条已经删除」，结果里不再有它。iPhone 的 **编辑** 只提示到 App 里做，**存为快速输入** 直接存、能撤销（TB-470），**分享** 见 TB-486。
 - **JVM**：`ClipboardSearchUatTest.aResultsMenuIsItsCardsAndTheSearchStaysUpToDate`（图 `search_starred`）、`ClipboardSearchUatTest.aFavouriteFoundMovesFirstAndItsPiecesComeBackToTheListsPage`（**移到最前**、读屏的动作、切词返回）、`ClipboardSearchUatTest.aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard`、`ClipboardSearchUatTest.aStarredResultTheLimitCleanedUpIsStillUnfavourited`、`ClipboardSearchUatTest.aResultTheLimitCleanedUpSaysSoAndGoes`（上限清理）；设备上冒烟：搜索、长按、收藏、删除、撤销。
 - **鸿蒙**：设备脚本 TB-420。
 - **iOS**：`PanelsUITests.testClipboardSearchMenu`。
@@ -608,6 +624,7 @@
 - **操作**：打开剪贴板面板，点放大镜，点 g；点 **返回**；在 **剪贴板与表情** 里关掉"记录剪贴板历史"，回来打开面板点放大镜，点 g。
 - **预期**：第一次找到「公司」「公园」（「公园」两页都有，只列一次），没有圆点那条；关掉记录后只找到收藏的「公园」。
 - **JVM**：`ClipboardSearchUatTest.hiddenSensitiveOnesAndWithTheHistoryOff最近AreNotSearched`；设备上不跑。
+- **iOS**：Rust `youmo-kept` 的 `one_drawn_as_dots_is_not_found_and_shown_it_is_no_quick_phrase`；harness 的 `PanelsHarnessTests.testClipboardPrivate`（圆点、读屏说「敏感内容，已隐藏」、点一下上屏、关掉 **隐藏敏感信息** 后看得见）。
 
 ### TB-84 [P1] 单手、悬浮、横屏时的锁和搜索
 - **前提**：B0，复制「公园」「散步」（「公园散步」复制成两行也行）。
@@ -655,8 +672,9 @@
 
 ### TB-93 [P0] 鸿蒙：剪贴板面板里点「粘贴」上屏并记下，能收藏、搜索、切词、删除
 - **前提**：B0，鸿蒙；没允许读取剪贴板（没声明 `READ_PASTEBOARD` 的包，或刚装好还没允许）。
-- **操作**：在「多行」框里有 `hello world`，全选复制，清空；点栏上的 **› → 剪贴板**，点系统的 **粘贴**；再打开剪贴板，点那一条；再打开，长按那一条点 **收藏**；点 **搜索** 打 w o；关掉搜索，长按那一条点 **切词**，点 world，点 **上屏**；再打开剪贴板，长按那一条点 **删除**，点 **撤销**；再点 **清空 → 确定**；看 **收藏**，点那一条。
-- **预期**：刚打开时「最近」是空的（系统不让键盘自己读剪贴板），说复制后点「粘贴」；点了上屏 `hello world`，面板回到键盘；再打开时「最近」里有它，点了又上屏一次、面板收起；收藏后说「已收藏」；搜索 wo 找到它，带 ★；切词上屏只上 `world`；删除后说「已删除 1 项」，撤销后回来；清空后「最近」空了，「收藏」里还有它，点了上屏。
+- **操作**：在「多行」框里有 `hello world`，全选复制，清空；点栏上的 **› → 剪贴板**，点系统的 **粘贴**；再打开剪贴板，点那一条；再打开，长按那一条点 **收藏**；点 **搜索** 打 w o，按住 **⌫**；关掉搜索，长按那一条点 **切词**，点 world，点 **上屏**；再打开剪贴板，长按那一条点 **删除**，点 **撤销**；再点 **清空 → 确定**；看 **收藏**，点那一条。
+- **预期**：刚打开时「最近」是空的（系统不让键盘自己读剪贴板），说复制后点「粘贴」；点了上屏 `hello world`，面板回到键盘；再打开时「最近」里有它，点了又上屏一次、面板收起；收藏后说「已收藏」；搜索 wo 找到它，带 ★，按住 ⌫ 连着删空，框里的字不动；切词上屏只上 `world`；删除后说「已删除 1 项」，撤销后回来；清空后「最近」空了，「收藏」里还有它，点了上屏。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theClipboardSearchsBackspaceIsAKeysBackspace（⌫ 连删、上滑清除、下滑恢复）、aSweepAtTheEdgeScrollsThePieces（切词拖到边上接着滚）、aBackspaceHeldEndsWithTheSearch（按住 ⌫ 时关掉搜索，框里的字不删）。系统字体调到最大、悬浮键盘缩到最窄时，「粘贴」也要完整、点了上屏。
 
 ### TB-347 [P1] 鸿蒙：剪贴板搜索快打、删字，结果跟着最后打的
 - **前提**：B0，鸿蒙；「最近」里有「今天 hello」「明天 world」和二三十条别的。
@@ -693,9 +711,9 @@
 
 ### TB-110 [P1] iOS：没打字时的工具栏，按钮不挪位置
 - **前提**：B0，iOS。
-- **操作**：点栏左边的 ›；打 nihao，点空格，点联想右边的 ×；点 ⋯、**键盘**、**九键**，再点 ⋯、**键盘**、**全键盘**；点 **隐藏键盘**。
-- **预期**：打字和出联想时按钮让给候选，点 × 后回来，都在原来的位置，⌄ 和 **隐藏键盘** 在同一处；点 › 后多出 **剪贴板** 和 ⋯，**快速输入** 在 ⋯ 里；⋯ 里有 **关闭**；⋯ 里的 **键盘** 能换拼音的键盘，英文里是单词提示；没有语音、手写、撤销、重做和打开 App 的按钮。能用的按钮多到放不下时，⋯ 的位置是展开、隐藏工具栏的菜单键。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testToolbar、testExpandKeyStaysAtEveryWidth（320–844 pt 宽，⌄ 和 **隐藏键盘** 一点不差）。
+- **操作**：点栏左边的 ›；打 nihao，点空格，点联想右边的 ×；点 ⋯、**切键盘**、**九键**，再点 ⋯、**切键盘**、**全键盘**；点 **收起键盘**。
+- **预期**：打字和出联想时按钮让给候选，点 × 后回来，都在原来的位置，⌄ 和 **收起键盘** 在同一处；点 › 后多出 **剪贴板** 和 ⋯，**快速输入** 在 ⋯ 里；⋯ 里有 **关闭**；⋯ 里的 **切键盘** 能换拼音的键盘，英文里是单词提示；没有语音、手写、撤销、重做和打开 App 的按钮。能用的按钮多到放不下时，⋯ 的位置是展开、隐藏工具栏的菜单键。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testToolbar、testExpandKeyStaysAtEveryWidth（320–844 pt 宽，⌄ 和 **收起键盘** 一点不差）。
 
 ### TB-120 [P1] 鸿蒙：候选栏、⌄ 展开页和联想的 ×
 - **前提**：B0，鸿蒙。
@@ -717,19 +735,19 @@
 - **操作**：打 `hello`，点候选 hello；点联想的 ×；打 `,`。
 - **预期**：框里是 `hello, `，和没点 × 时一样。
 
-### TB-124 [P1] 鸿蒙：⋯ 里的简体、繁体，键盘重开后照旧
+### TB-124 [P1] 鸿蒙：⋯ 里的繁体，键盘重开后照旧
 - **前提**：B0，鸿蒙。
-- **操作**：点 **⋯**，看「简体」那一格；点它；回到键盘打 `zhongguo`；杀掉 App 和键盘，重开，回到「普通文本」框打 `zhongguo`；点 **⋯**，再点那一格，打 `zhongguo`。
-- **预期**：那一格是「简体」，点后成了「繁体」（面板不关）；候选的第一个是「中國」；重开后那一格还是「繁体」，候选还是「中國」；点回「简体」后候选是「中国」。
+- **操作**：点 **⋯**，看「繁体」那一格；点它；回到键盘打 `zhongguo`；杀掉 App 和键盘，重开，回到「普通文本」框打 `zhongguo`；点 **⋯**，再点那一格，打 `zhongguo`。
+- **预期**：那一格是「繁体」，不亮；点后亮起，名字不变（面板不关）；候选的第一个是「中國」；重开后那一格还亮着，候选还是「中國」；再点不亮了，候选是「中国」。
 
 ### TB-125 [P1] 鸿蒙：英文里没有简繁，滑动的「切简繁」什么也不做
 - **前提**：B0，鸿蒙；按键滑动里 g 键上滑设成 **切简繁**。
 - **操作**：拼音里 g 键上滑，打 `zhongguo`；换到英文，看 **⋯**，g 键上滑；换回拼音，打 `zhongguo`。
-- **预期**：上滑后候选第一个是「中國」；英文的 ⋯ 里没有简体、繁体那一格，上滑什么也不上屏；回到拼音还是繁体（「中國」）。
+- **预期**：上滑后候选第一个是「中國」；英文的 ⋯ 里没有「繁体」那一格，上滑什么也不上屏；回到拼音还是繁体（「中國」）。
 
-### TB-126 [P1] 鸿蒙：⋯ 里的「键盘」选 18 键，App 设置页跟着变
+### TB-126 [P1] 鸿蒙：⋯ 里的「切键盘」选 18 键，App 设置页跟着变
 - **前提**：B0，鸿蒙。
-- **操作**：点 **⋯ → 键盘**，看列出的键盘，点 **18 键**；用 18 键打「你好」；到 App 的 **设置** 看拼音的键盘；在设置页把它改回 **全键盘**，回到框里打 `nihao`。
+- **操作**：点 **⋯ → 切键盘**，看列出的键盘，点 **18 键**；用 18 键打「你好」；到 App 的 **设置** 看拼音的键盘；在设置页把它改回 **全键盘**，回到框里打 `nihao`。
 - **预期**：列表里有全键盘、18 键、14 键、九键，全键盘标为已选；选后键盘换成 18 键，打得出「你好」；设置页显示「18 键」；改回后键盘是全键盘，打 `nihao` 出「你好」。
 
 ### TB-127 [P2] 鸿蒙：滑动的「粘贴」没贴上时，提示条给「打开」剪贴板
@@ -739,8 +757,8 @@
 
 ### TB-301 [P1] 鸿蒙：⋯ 里的中英文标点、全角，标点的选择键盘重开后照旧
 - **前提**：B0，鸿蒙。
-- **操作**：点 **⋯**，看「中文标点」「半角」两格；点「中文标点」，回到键盘点 **，**；杀掉 App 和键盘，重开，回到「普通文本」框点 **，**，看 **⋯** 里那一格；点「半角」，回到键盘点 **。**；再把两格点回「中文标点」「半角」。
-- **预期**：两格是「中文标点」「半角」；点后成了「英文标点」（面板不关），打出的是 `,`；重开后还是 `,`、那一格还是「英文标点」；点「半角」后成「全角」，句号键打出全角的「．」。
+- **操作**：点 **⋯**，看「中文标点」「全角」两格；点「中文标点」，回到键盘点 **，**；杀掉 App 和键盘，重开，回到「普通文本」框点 **，**，看 **⋯** 里那一格；点「全角」，回到键盘点 **。**；再把两格点回来（中文标点亮、全角不亮）。
+- **预期**：「中文标点」亮着，「全角」不亮；点「中文标点」后不亮了（面板不关），打出的是 `,`；重开后还是 `,`、那一格还不亮；点「全角」后亮起，句号键打出全角的「．」。两格的名字一直不变。
 
 ### TB-302 [P1] 鸿蒙：打算式栏上出两个结果，点了填在等号后面或换掉算式
 - **前提**：B0，鸿蒙。
@@ -759,8 +777,9 @@
 
 ### TB-313 [P1] 鸿蒙：⋯ 里的「不用我的输入习惯」「清掉最近」
 - **前提**：B0，鸿蒙。
-- **操作**：点 **⋯**，点「不用我的输入习惯」；再点 **⋯** 看那一格，点回来；点「清掉最近」，选「最近 1 小时」，再点「清掉」。再到「密码」框，点 **⋯** → **清掉最近** → **最近 1 小时** → **清掉**。
-- **预期**：第一次点后提示「已不用我的输入习惯，在 ⋯ 里恢复」，那一格变成「恢复我的输入习惯」（亮着）；点回后提示「已恢复用我的输入习惯」；清掉最近先列三段时间，再问「清掉最近 1 小时学到的？」，清掉后提示「已清掉」。密码框里也清掉，提示「已清掉」，不说「先解锁手机」（密码框这一步脚本没做，手工看）。
+- **操作**：在表情面板点一个表情、符号面板点 @。点 **⋯**，点「不用我的输入习惯」；再点 **⋯** 看那一格，点回来；点「清掉最近」，选「最近 1 小时」，再点「清掉」。再到「密码」框，点 **⋯** → **清掉最近** → **最近 1 小时** → **清掉**。
+- **预期**：第一次点后提示「已不用我的输入习惯，在 ⋯ 里恢复」，那一格变成「恢复我的输入习惯」（亮着）；点回后提示「已恢复用我的输入习惯」；清掉最近先列三段时间，再问「清掉最近 1 小时学到的？」，清掉后提示「已清掉」，表情、符号面板的「最近」里没有刚点的那两个，一小时以前用的还在。密码框里也清掉，提示「已清掉」，不说「先解锁手机」（密码框这一步脚本没做，手工看）。
+- **鸿蒙**：`KeySwipesHarness/clearingTakesThePanelsRecents`；单测 `a_clear_from_a_time_keeps_what_was_used_before_it_on_disk_and_in_a_store_open`。
 
 ### TB-314 [P1] 鸿蒙：网址/邮箱后缀
 - **前提**：B0，鸿蒙。
@@ -770,8 +789,8 @@
 
 ### TB-315 [P1] 鸿蒙：剪贴板去链接跟踪、滑选切词、分享、左滑删除
 - **前提**：B0，鸿蒙，普通文本框，剪贴板历史开着、「去除链接跟踪」开着（默认）；没允许读取剪贴板（没声明 `READ_PASTEBOARD` 的包，或刚装好还没允许）。
-- **操作**：复制 `https://www.google.com/search?q=youmo&utm_source=x`，开剪贴板点 **粘贴**；再开剪贴板看「最近」第一条；长按它点 **切词**，从第一块横着滑到第三块，点上屏；再开剪贴板长按第一条点 **分享**，看系统分享面板，返回；回到输入框开剪贴板，把第一条往左滑走。
-- **预期**：粘贴上屏的是复制的原样（带 utm_source）；「最近」里记的是去掉跟踪参数的 `https://www.google.com/search?q=youmo`；滑过的三块按顺序选中，上屏的是这三块连起来的原文；菜单里有「分享」，点了弹出系统的分享面板（经由幽默 App 打开，键盘自己打不开）；左滑后这一条删掉，上方提示「已删除 1 项」带撤销。分享时这一条已经被删（手工难做：在键盘上点分享、App 正起来时在另一处删掉同一条），App 提示「这一条已经删除」，不弹分享面板；做不出时按设备上不可达记。同安卓 ClipboardWindow 和 ClipboardChunksWindow。
+- **操作**：复制 `https://qq.com/search?q=youmo&utm_source=x`，开剪贴板点 **粘贴**；再开剪贴板看「最近」第一条；长按它点 **切词**，从第一块横着滑到第三块，点上屏；再开剪贴板长按第一条点 **分享**，看系统分享面板，返回；回到输入框开剪贴板，把第一条往左滑走。
+- **预期**：粘贴上屏的是复制的原样（带 utm_source）；「最近」里记的是去掉跟踪参数的 `https://qq.com/search?q=youmo`；滑过的三块按顺序选中，上屏的是这三块连起来的原文；菜单里有「分享」，点了弹出系统的分享面板（经由幽默 App 打开，键盘自己打不开）；左滑后这一条删掉，上方提示「已删除 1 项」带撤销。分享时这一条已经被删（手工难做：在键盘上点分享、App 正起来时在另一处删掉同一条），App 提示「这一条已经删除」，不弹分享面板；做不出时按设备上不可达记。同安卓 ClipboardWindow 和 ClipboardChunksWindow。
 - **设备**：分享这一步在模拟器和真机上各手工跑一次（键盘经 App 打开分享，App 只认自己的 uid）。
 
 ### TB-340 [P1] 鸿蒙：允许读取剪贴板后，复制的内容自动记下，候选栏提示一键上屏
@@ -814,16 +833,16 @@
 - **预期**：框里是「粗体字」（没有标签），「最近」第一条也是「粗体字」；不提示「没读到：系统没允许，或里面没有文字」。超过约 30 万字节的 HTML：开头写明了编码的（网页、Office 一般都写），贴出系统给的纯文字「联通的汉字」；没写明的不贴，说「内容太长，键盘不读，请用系统的粘贴」（不冒乱码的险）。两项时框里是「第二项」：第一项读不出字就读下一项，不说没读到。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testHtmlOnlyCopiesPasteTheirText（ManualCasesHarnessTests：粘贴板只放没写编码的 UTF-8 HTML，一项、两项；系统自己按 GBK 转出的纯文字不用）、testACopyWithItsOwnPlainTextPastesIt（自己带纯文字的用纯文字）、testHtmlTooLongPastesItsPlainText（太长的 HTML）；Mac 经模拟器同步过来的那条路手工照做。
 
-### TB-128 [P1] iOS：⋯ 里的「键盘」
+### TB-128 [P1] iOS：⋯ 里的「切键盘」
 - **前提**：B0，iOS。
-- **操作**：点 ⋯，点 **键盘**；点 **18 键**；再点 ⋯、**键盘**、**全键盘**。
+- **操作**：点 ⋯，点 **切键盘**；点 **18 键**；再点 ⋯、**切键盘**、**全键盘**。
 - **预期**：列出拼音能用的键盘（全键盘、18 键、14 键、九键、注音九键、注音全键盘，和用在拼音上的自己的布局），用着的标出来；点了马上换成那种键盘，设置页的 **拼音键盘** 跟着变。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testChooseKeyboard。
 
-### TB-129 [P1] iOS：⋯ 里的简体/繁体、半角/全角、中文标点/英文标点
+### TB-129 [P1] iOS：⋯ 里的繁体、全角、中文标点
 - **前提**：B0，iOS。
-- **操作**：点 ⋯，点 **简体**；打 zhongguo，点「中國」；点 ⋯，点 **繁体**；点 **中文标点** 两次。
-- **预期**：三个开关写着现在的样子，点了就变；繁体时候选是「中國」；键盘重开后简繁照旧（存在 `config/conf/chttrans.conf`，备份带走）；英文里没有这三个。
+- **操作**：点 ⋯，点 **繁体**；打 zhongguo，点「中國」；点 ⋯，点 **繁体**；点 **中文标点** 两次。
+- **预期**：三个开关的名字不变，开着就亮，点了就变；繁体亮着时候选是「中國」；键盘重开后简繁照旧（存在 `config/conf/chttrans.conf`，备份带走）；英文里没有这三个。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testToggles。
 
 ### TB-346 [P1] iOS：换成英文标点后，键面、气泡和长按也是英文标点
@@ -833,10 +852,10 @@
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheCommaKeyFollowsThePunctuationToggle（ManualCasesHarnessTests：键面和打出的跟着开关变；气泡和长按仍手工看）。
 
 ### TB-380 [P1] iOS：小屏上 ⋯ 面板的「关闭」、长按候选的菜单都看得全
-- **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍。
+- **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍；系统字号调到最大再看一遍。
 - **操作**：点 ⋯；往上滑面板；点 **关闭**；打 s h i，长按第三个候选，看菜单；点菜单外面。
 - **预期**：**关闭** 一直在键盘最下面、整个看得见，按钮放不下时上面那些能滑；菜单是一张圆角、带阴影的卡片，四边离开键盘边，后面的键变暗，最后一行是整行；点外面关上。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPanelsFitLowKeys；testCandidateMenu；样子看截图。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPanelsFitLowKeys、testPanelsFitLowKeysInTheLargestText、testTheMorePanelIsWholeInTheLargestText；testCandidateMenu；样子看截图。
 
 ### TB-130 [P1] iOS：文本编辑面板（只有能做的那几个键）
 - **前提**：B0，iOS，「普通文本」框里打出「你好」。
@@ -846,9 +865,9 @@
 
 ### TB-131 [P1] iOS：「不用我的输入习惯」「清掉最近」在 ⋯ 和工具栏上
 - **前提**：B0，iOS。
-- **操作**：点 **⋯**，点「不用我的输入习惯」，回 App 打开 **词库与短语** 看「用我的输入习惯」开关，再回键盘点回来；点「清掉最近」，选「最近 1 小时」，再点「清掉」。在 App 的 **按键 → 工具栏按钮** 里点面板里的这两个，各选 **展开后显示**，回到框里展开工具栏，点「不用我的输入习惯」两次。
-- **预期**：同 TB-313：第一次提示「已不用我的输入习惯，在 ⋯ 里恢复」，那一格变成「恢复我的输入习惯」（亮着），App 里那一页的开关是关的（每次出现都重读）；点回后提示「已恢复用我的输入习惯」；清掉最近先列三段时间和取消，再问「清掉最近 1 小时学到的？」（写明自己做的不撤、清掉以后不能再「退回恢复前」），点「清掉」后提示「已清掉」，回到键盘；上次恢复留下的旧文件还在时再提示可以去「备份与恢复」删。（手工、需造失败）丢掉恢复前的撤销失败时，清掉后另提示「「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它」；B0 上不出现。工具栏上的两个按钮和 ⋯ 里的一样（习惯关着时按钮亮起），⋯ 里不再有这两格。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testHabitsButtons。
+- **操作**：在表情面板点一个表情、符号面板点 @。点 **⋯**，点「不用我的输入习惯」，回 App 打开 **词库与短语** 看「用我的输入习惯」开关，再回键盘点回来；点「清掉最近」，选「最近 1 小时」，再点「清掉」。在 App 的 **按键 → 工具栏按钮** 里点面板里的这两个，各选 **展开后显示**，回到框里展开工具栏，点「不用我的输入习惯」两次。
+- **预期**：同 TB-313：第一次提示「已不用我的输入习惯，在 ⋯ 里恢复」，那一格变成「恢复我的输入习惯」（亮着），App 里那一页的开关是关的（每次出现都重读）；点回后提示「已恢复用我的输入习惯」；清掉最近先列三段时间和取消，再问「清掉最近 1 小时学到的？」（写明自己做的不撤、清掉以后不能再「退回恢复前」），点「清掉」后提示「已清掉」，回到键盘，表情、符号面板的「最近」里没有刚点的那两个，一小时以前用的还在；上次恢复留下的旧文件还在时再提示可以去「备份与恢复」删。（手工、需造失败）丢掉恢复前的撤销失败时，清掉后另提示「「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它」；B0 上不出现。工具栏上的两个按钮和 ⋯ 里的一样（习惯关着时按钮亮起），⋯ 里不再有这两格。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testHabitsButtons、testClearRecentClearsThePanelsRecents；单测 `testClearedFromATimeOn`。
 
 ### TB-132 [P1] iOS：英文里工具栏上的「单词提示」
 - **前提**：B0，iOS，在 App 的 **按键 → 工具栏按钮** 里点「已隐藏」里的 **单词提示**，选 **展开后显示**。
@@ -877,7 +896,7 @@
 - **预期**：悬浮键盘四角跟按键一样圆，四周有一圈淡淡的阴影；往下拖到最低处时（导航栏上方还空着一条），这条空位里从下往上展开一条蓝框（主题的强调色）并振一下；这时松手，键盘放回底部、全宽，⋯ 里 **悬浮键盘** 关着；再开悬浮键盘，回到往下拖之前停的地方。往下拖没到最低处就松手，键盘停在松手的地方，不放回。
 
 ### TB-324 [P1] 鸿蒙：读屏时调整悬浮键盘大小的放大、缩小，调到头振一下
-- **前提**：B0（竖屏），鸿蒙 6.1（API 26）以上开着读屏；按 TB-321 开着悬浮键盘。
+- **前提**：B0（竖屏），鸿蒙 26（API 26）以上开着读屏；按 TB-321 开着悬浮键盘。
 - **操作**：读屏焦点移到拖动条左端的「调整悬浮键盘大小」，打开操作菜单，选 **放大**，多选几次；再选 **缩小** 多次。不开读屏时：按住斜双箭头一直往左上拖到不再变大，再往右下拖到不再变小。
 - **预期**：每选一次键盘大一成（或小一成），右边那个角不动；到最大时读「已是最大」，到最小时读「已是最小」，并振一下；手指拖到最大、最小时也各振一下（跟随"按键振动"设置）。鸿蒙 6.0（API 20–24）的读屏没有自定义操作，菜单里没有放大、缩小（见 xplat.md §8）。
 
@@ -1007,6 +1026,104 @@
 - **预期**：图标先是开着的；第一次点后提示「按键音：关」，图标变成打叉的喇叭，打字没声音；再点提示「按键音：开」，图标变回喇叭，设置页是「启用」；点振动提示「振动：关」，图标是打斜线的手机，设置页「按键时振动」是「禁用」。系统触摸提示音关着时图标是打叉的喇叭（键本来就不响），点一下提示「按键音：开」、设置页是「启用」，打字有声音。这两个按钮在 ⋯ 面板里时同样亮/不亮，点了面板不关、图标马上变。鸿蒙版一样（看系统的按键音、触感反馈开关）；iPhone 读不到系统的开关：「跟随系统」的振动图标是关着的，点一下是「振动：开」；按键音图标是开着的，点一下是「按键音：关」（鸿蒙、iPhone 手工照做）。
 - **JVM**：`FeedbackButtonsUatTest.theBarsSoundAndVibrationFlipTheSettingsAndSaySo`、`FeedbackButtonsUatTest.withTheSystemsOffFollowingItIsDrawnOffAndTheFirstTapTurnsItOn`、`FeedbackButtonsUatTest.inThePanelATapFlipsItAndThePanelStays`；设备上冒烟一遍。
 
+### TB-430 [P0] 剪贴板按号码、链接、地址筛，粘贴的是整条
+- **前提**：B0；依次复制 `SF0000000000012`、`https://example.com/a`、`张三 13800000002 小熊路18号`、`明天见`。
+- **操作**：打开剪贴板面板（截图）；依次点 **号码**（截图）、**链接**、**地址**；在 **地址** 里点那一条；再打开面板。
+- **预期**：卡片上面一行「全部 号码 链接 地址」，**全部** 选中。号码里是第一、三条，链接里是第二条，地址里是第三条，次序不变，那一行不动，只换选中的。粘贴的是第三条整条。再打开时回到 **全部**，四条都在。读屏念「筛选：号码」和已选中。
+- **JVM**：`ClipboardKindsUatTest.eachKindShowsItsEntriesAndPastesThemWhole`；鸿蒙 harness `PanelsHarness/theClipboardFiltersByKind`；iOS harness `PanelsHarnessTests.testClipKinds`。
+
+### TB-489 [P1] [共用] 密钥、颜色、文件名不算号码，和它们写在一起的号码照算
+- **前提**：B0；依次复制 `#000000`、`IMG_20240506_123456.jpg`、一段字母数字混在一起的长串（如 `Ncef8CHRLzvdfzIjlCaleHah9i84D4cVegnI`）、`订单 #123456`、`#1F2937 13800000001`。
+- **操作**：打开剪贴板面板，点 **号码**。
+- **预期**：只有后两条；**全部** 里五条都在。
+- **JVM**：Rust 的 `what_is_made_for_machines_is_no_number`。
+
+### TB-431 [P1] 剪贴板没有哪类内容就没有哪个按钮，最后一条没了回到「全部」
+- **前提**：B0；只复制过 `明天见`。
+- **操作**：打开剪贴板面板；开着时再复制 `https://example.com/a`；点 **链接**；长按那条选 **收藏**，再长按选 **删除**；点 **收藏** 标签。
+- **预期**：先没有那一行；复制后出现「全部 链接」；删掉后那一行没了，`明天见` 又在；收藏页里是「全部 链接 ＋」。
+- **JVM**：`ClipboardKindsUatTest.theRowComesWithTheFirstOfAKindAndGoesWithTheLast`。
+
+### TB-432 [P0] 显示成圆点的敏感内容不进筛选，也不让按钮出现
+- **前提**：B0；**隐藏敏感信息（如密码）** 开着；复制 `https://example.com/a`，再复制标了敏感的 `13800000001`。
+- **操作**：打开剪贴板面板；关掉 **隐藏敏感信息（如密码）** 再打开。
+- **预期**：先只有「全部 链接」；关掉后多了 **号码**，里面有它。
+- **JVM**：`ClipboardKindsUatTest.oneShownAsDotsIsOfNoKind`（关掉以后的手工看）。
+
+### TB-433 [P1] 筛着时搜索搜全部，清空也是清空全部
+- **前提**：同 TB-430。
+- **操作**：点 **链接**；点放大镜，再点一下；点垃圾桶，看确认框，点确定。
+- **预期**：搜索时没有那一行，搜的是全部；退出后还筛着链接。确认框写着「包括没显示出来的」，确定后四条都没了。
+- **JVM**：`ClipboardKindsUatTest.theSearchIsOfAllAndClearingSaysSo`。
+
+### TB-434 [P1] 剪贴板筛选在窄屏、大字体、最小悬浮和上千条时
+- **前提**：历史上限「无限制」；有 1000 条，含几条 10 万字的，也有号码、链接、地址。
+- **操作**：竖屏、单手、左右分开、悬浮缩到最小各打开一次剪贴板面板（截图）；系统字体调到最大再看；来回切几类；深色和浅色主题各看一次；从 0.8.0 升级、从旧备份恢复后再看一次。
+- **预期**：打开和切换不卡，那一行一次出现；放不下时整行左右滑，不换行、不缩字；面板太矮、放不下一行加一张卡片时，那一行跟着卡片滚上去；以前的条目也分得出。鸿蒙、iPhone 一样。
+
+### TB-435 [P0] 收藏时直接放进分类，点开分类只看它的
+- **前提**：B0；收藏里有分类「工作」「家」（TB-436 的做法）；依次复制 `明天见`、`https://example.com/a`、`13800000001`。
+- **操作**：最近里长按 `明天见`，点 **收藏到… ▸**（截图），点 **工作**；长按 `https://example.com/a`，**收藏到… ▸ → 家**；长按 `13800000001`，点 **收藏**；点 **收藏** 标签（截图）；依次点 **工作**、**号码**、**家**，点里面那一条；再打开面板。
+- **预期**：第一层菜单里 **收藏** 照旧一点就收藏，**收藏到… ▸** 紧跟在它下面；第二层是「工作」「家」「新建分类」。提示「已收藏到「工作」」「已收藏到「家」」「已收藏」。收藏上面一行是「全部 工作 家 号码 链接 ＋」；工作里只有 `明天见`，家里只有链接，**全部** 里三条都在，新收藏的在前。点分类时那一行不动。粘贴的是整条。再打开回到 **全部**。最近的那一行和以前一样，没有分类和 ＋。
+- **JVM**：`ClipFoldersUatTest.keptStraightIntoAFolderWhichShowsItsOwn`，`ClipFoldersTest.oneIsKeptIntoAFolderMovesAndLeavesInItsPlace`；Rust `the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`one_is_kept_into_a_folder_and_moves_to_another`。
+- **鸿蒙**：harness `PanelsHarness/aClipGoesStraightIntoAFolder`。
+- **iOS**：PanelsHarnessTests.testAClipIsKeptIntoAFolderAndMoves。
+
+### TB-436 [P0] 还没有分类时一点就收藏；新建分类时一起收藏进去
+- **前提**：B0；没有收藏、没有分类；依次复制 `明天见`、`后天见`。
+- **操作**：长按 `明天见`，点 **收藏**，看收藏页；最近里长按 `后天见`，**收藏到… ▸ → 新建分类**，打 `工作`，确定；看收藏页；点 **＋**，取消；再点 **＋**，依次输入 `工作`、`链接`、空格、21 个字、` 家 `。
+- **预期**：收藏一步就好，不多问；这时收藏页那一行只有「全部 ＋」。新建后提示「已收藏到「工作」」，那一行是「全部 工作 ＋」，工作里是 `后天见`。取消什么都不变。`工作` 说「已经有这个分类了」，`链接` 说「「链接」是固定的分类，换个名字」，空格和 21 个字建不了；最后建出的是「家」，首尾没有空格，排在「工作」后面，点开是「这个分类里还没有收藏」。iPhone 上选新建分类、点 ＋ 说「在幽默输入法 App 的「剪贴板」里新建分类」。
+- **JVM**：`ClipFoldersUatTest.withNoFoldersOneTapKeepsAndANewOneTakesTheEntry`，`ClipFoldersTest.aNewFolderTakesTheEntryInTheSameActAndANameNotAllowedNothing`；Rust `one_is_kept_into_a_folder_and_moves_to_another`、`the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`、`a_folder_has_a_name_of_its_own`。
+- **鸿蒙**：harness `PanelsHarness/aFoldersNameIsAskedOfTheApp`（App 里的表单手工看）、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **iOS**：PanelsHarnessTests.testWithNoFolderATapKeepsAndANameIsForTheApp（键盘上）；XCUITest `testClipFoldersInTheApp`（App 里起名字）。
+
+### TB-455 [P1] [共用] 一条收藏都没有时先建分类，再往里放
+- **前提**：B0；没有收藏、没有分类；复制 `明天见`。
+- **操作**：打开剪贴板，看最近，点 **收藏**（截图，深浅各一张）；点 **＋** 建「工作」（鸿蒙、iPhone 在 App 里打名字）；点 **工作**，长按它看菜单，**删除分类** 再 **撤销**；最近里长按 `明天见`，**收藏到… ▸ → 工作**；回收藏看，把它 **取消收藏**；清空剪贴板数据库（鸿蒙、iPhone 是 **全部清空**）。最小悬浮、横屏、最大字体各看一次空的收藏页。
+- **预期**：最近没有那一行。收藏里那一行是「全部 ＋」，**全部** 选中，＋ 在最右边，下面是「还没有收藏」和怎么收藏。建好后是「全部 工作 ＋」，工作里是「这个分类里还没有收藏」，菜单是 **改名**、**删除分类**。放进第一条、拿走最后一条时，**全部** 和 ＋ 都不动。清空后又是「全部 ＋」。键盘小、字体大时提示不盖住那一行，也不缺字。iPhone 没开完全访问时面板照旧只有一句说明，没有那一行。
+- **JVM**：Rust `the_row_has_what_there_is_to_choose_and_a_new_one_at_the_end_of_收藏s`；`ClipFoldersUatTest.aFolderIsMadeBeforeAnyFavouriteAndNothingInTheRowMoves`、`ClipFoldersUatTest.anEmptyFolderOnItsSide`、`ClipFoldersUatTest.anEmptyFolderOnTheSmallestFloating`、`ClipFoldersUatTest.anEmptyFolderInTheLargestFont`。
+- **鸿蒙**：harness `PanelsHarness/aFolderIsMadeBeforeAnyFavourite`（样子手工看）。
+- **iOS**：PanelsHarnessTests.testAFolderIsMadeBeforeAnyFavourite（深浅、最大字体，存图）；XCUITest `testClipFoldersInTheApp`（App 里）。
+
+### TB-437 [P1] 移到别的分类、移出分类，已收藏的再「收藏到」
+- **前提**：同 TB-435 做完。
+- **操作**：收藏里长按 `明天见`，**移到分类 ▸**（截图），点 **家**；再长按它，**移到分类 ▸ → 未分类**；最近里长按 `明天见`，**收藏到… ▸ → 工作**；筛着 **工作** 时把它移到 **家**；把 `明天见` **取消收藏** 再点 **撤销**；编辑收藏里一条未分类的，改成和「家」里那条一样。
+- **预期**：第二层第一行是 **未分类**，现在在的分类勾着。提示依次是「已移到「家」」「已移出分类」「已移到「工作」」「已移到「家」」；先后不变，不多出一条。筛着时移走的马上不见，那一行还筛着 **工作**。撤销后回到原来的分类。两条改成一样后只剩一条，在「家」里。
+- **JVM**：`ClipFoldersUatTest.movedToAnotherFolderAndOutOfOne`，`ClipFoldersTest.unfavouritedAndUndoneItIsInItsFolderAgain`、`ClipFoldersTest.oneCopiedAgainBeforeItsUndoIsInItsFolderAndStaysIn最近`、`ClipFoldersTest.twoEditedIntoOneAreInTheFolderEitherHad`；Rust `a_favourites_folder_is_ticked_and_it_can_leave_it`、`one_is_kept_into_a_folder_and_moves_to_another`、`a_favourite_given_up_leaves_its_folder_and_its_undo_goes_back_to_it`、`two_edited_into_one_are_in_the_folder_either_had`。
+- **鸿蒙**：harness `PanelsHarness/aFavouriteMovesBetweenFolders`、`aHitsFavouriteMovesAndItsUndoGoesBack`、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **iOS**：PanelsHarnessTests.testAClipIsKeptIntoAFolderAndMoves；PanelsHarnessTests.testFoldersNamedAsTheMenusOwnLinesAreTickedAlone。
+
+### TB-438 [P0] 分类改名、左右移、删除和撤销，内容一条不少
+- **前提**：B0；分类「一」「二」「三」，「二」里有两条收藏。
+- **操作**：长按 **一**、**二**、**三** 看菜单（截图）；**二** 左移，再右移两次；点开 **二**，长按它改名为 `第二`；改名为 `三`；**删除分类**，3 秒内点 **撤销**；再删除，把其中一条移到 **一**，点 **撤销**；再删除，不撤销；清空剪贴板数据库。
+- **预期**：最左的没有 **左移**，最右的没有 **右移**。改名后还筛着它，里面两条都在；改成 `三` 说「已经有这个分类了」。删除不先问，提示「已删除分类「第二」，内容还在收藏里」，正筛着它就回到 **全部**，两条都在；撤销后名字、位置和里面的都回来，移到 **一** 的那条留在 **一**。清空后分类也没了，那一行只剩「全部 ＋」。
+- **JVM**：改名在小窗口里做，面板这时关了，再打开停在 **全部**：点 **第二**，里面两条都在。`ClipFoldersUatTest.aFoldersOwnMenuRenamesMovesDeletesAndUndoes`、`ClipFoldersUatTest.aFoldersMoveDeletionAndUndoSayWhyTheyDidNothing`（菜单开着时分类没了、存不下、清空后才撤销），`ClipFoldersTest.renamedMovedDeletedAndUndoneWithWhatIsInIt`；Rust `a_folder_moves_no_further_than_an_end`、`a_deleted_folders_favourites_stay_and_go_back_with_it`、`a_folder_has_a_name_of_its_own`。
+- **鸿蒙**：改名在 App 里做，回到键盘后面板停在 **全部**：点 **第二**，里面两条都在。harness `PanelsHarness/aFolderMovesAndGoesWithItsClipsKept`、本机 `whatIsSaidOfTheClipboardsFolders`。
+- **iOS**：PanelsHarnessTests.testAFolderHeldIsMovedAndDeleted；PanelsHarnessTests.testACopyReadShowsTheFoldersAsTheyAre；改名：XCUITest `testClipFoldersInTheApp`。
+
+### TB-439 [P1] 分类很多、名字很长、键盘很小时
+- **前提**：B0；20 个分类，有几个名字 20 个字，两条 10 万字的收藏。
+- **操作**：竖屏、横屏、单手、左右分开、悬浮缩到最小各打开一次收藏（截图），左右滑那一行，点最后一个分类；打开 **移到分类 ▸** 滑到底；系统字体调到最大再看；深色和浅色主题各看一次。
+- **预期**：＋ 一直在最右边，不跟着滑；选中的分类滑进看得见的地方；长名字用「…」截断；第二层菜单能上下滚，点旁边整个关掉，什么也不变。面板太矮时那一行连同 ＋ 跟着卡片滚上去。不卡，＋ 和选中的颜色看得清。
+- **JVM**：`ClipFoldersUatTest.manyFoldersOnAPhoneUpright`、`ClipFoldersUatTest.manyFoldersOnItsSide`、`ClipFoldersUatTest.manyFoldersOneHanded`、`ClipFoldersUatTest.manyFoldersOnTheSmallestFloating`、`ClipFoldersUatTest.manyFoldersInTheLargestFont`、`ClipFoldersUatTest.manyFoldersInADarkTheme`，空分类的提示 `ClipFoldersUatTest.anEmptyFolderOnItsSide`、`ClipFoldersUatTest.anEmptyFolderOnTheSmallestFloating`、`ClipFoldersUatTest.anEmptyFolderInTheLargestFont`（两条 10 万字的和左右分开手工看）。
+- **鸿蒙**：harness `PanelsHarness/manyFoldersAllHaveTheirButtonsAndLines`（按钮和菜单的行都在），样子手工截图。
+- **iOS**：PanelsHarnessTests.testManyFolders（二十个分类，深浅、最大字体，存图）；同一条里单手（iPhone 的面板单手时也占满宽度）；SplitHarnessTests.testTheFoldersRowSideways（横屏、左右分开）；PanelsHarnessTests.testTheMenusLinesAreWholeInTheLargestText；PanelsHarnessTests.testTheFoldersRowGoesUpInALowPanel（80 pt 高的面板，那一行和 ＋ 一起滚上去）；iPhone 没有悬浮键盘。
+
+### TB-440 [P1] 敏感的、搜索结果里长按、读屏
+- **前提**：B0；**隐藏敏感信息（如密码）** 开着；分类「工作」；复制标了敏感的 `hunter2` 和普通的 `明天见`。
+- **操作**：把两条都 **收藏到… ▸ → 工作**；看 **工作**；搜索 `mtj`，长按结果；开 TalkBack，走一遍那一行、分类的操作菜单、卡片的操作菜单和第二层菜单。
+- **预期**：敏感的提示「已收藏到「工作」（敏感内容不进备份）」，在分类里仍是圆点。搜索结果（带星）的菜单是 **取消收藏**、**移到分类 ▸**，勾着「工作」，移走后收藏里那一份换了分类，搜索还开着。读屏念「筛选：工作，已选中」，分类的长按念「改名、移动或删除」，＋ 念「新建分类」；卡片的操作菜单里有 **收藏到…** 或 **移到分类**；打开第二层时焦点在第一行。
+- **JVM**：`ClipFoldersUatTest.aSensitiveOneStaysDottedAndAllOfItIsRead`、`ClipboardSearchUatTest.aResultMovesItsFavouriteAndTheSearchStays`（TalkBack 走一遍手工做）。
+- **鸿蒙**：harness `PanelsHarness/aFavouriteMovesBetweenFolders`、`aHitsFavouriteMovesAndItsUndoGoesBack`（搜索结果里长按那一段）；没有敏感标记，读屏手工看。
+- **iOS**：PanelsHarnessTests.testFoldersOfSecretsInTheSearchAndSaid。
+
+### TB-441 [P0] iPhone：分类在 App 里建和改名，键盘上用
+- **前提**：iPhone，允许完全访问；最近里有几条。
+- **操作**：App 的 **剪贴板** 页收藏里新建「工作」「家」，把一条移进「工作」；键盘上打开剪贴板的收藏，点 **工作**；键盘上把另一条 **收藏到… ▸ → 家**，把 **家** 左移，再删除 **工作** 并撤销；键盘上长按 **家** 选 **改名**；回 App 看。
+- **预期**：键盘上马上看得到 App 里建的分类；键盘上的改动回到 App 也在；键盘上改名说「在幽默输入法 App 的「剪贴板」里改名」。关掉完全访问时面板和以前一样只有一句说明，App 里照样能管分类。
+- **JVM**：无。
+- **iOS**：XCUITest `testClipFoldersInTheApp`；PanelsHarnessTests.testAFolderHeldIsMovedAndDeleted。
+
 ### TB-420 [P0] 鸿蒙：剪贴板搜索的结果长按，和列表里一样的菜单，做完搜索还开着
 - **前提**：鸿蒙，B0；**设置 → 剪贴板** 里加「公司」「公园」两条。
 - **操作**：键盘上打开剪贴板，点放大镜，点 g；长按「公园」选 **收藏**；再长按它选 **取消收藏**，点 **撤销**；长按「公司」选 **删除**，点 **撤销**，再删一次；长按「公园」选 **删除**，再长按它，选 **切词**，返回。
@@ -1016,3 +1133,184 @@
 - **前提**：鸿蒙，B0。
 - **操作**：点工具栏右边的 **⌄**；再点试用框。
 - **预期**：键盘收起；再点框又出来。
+
+### TB-404 [P1] 切词里复制选中的几块，留在切词里
+- **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」；**设置 → 剪贴板与表情** 里 **隐藏敏感信息（如密码）** 开着。
+- **操作**：回「普通文本」框，打开剪贴板面板，长按这一条选 **切词**（截图）；点「x.com」「li」（截图），点 **复制**；点左上角的返回，看最近；回到键盘看栏上。再在「长文本」里复制同一段，回来长按栏上的提示，点「x.com」，点 **复制**，点返回，点栏上的提示。
+- **预期**：什么都没选时 **复制**、**上屏** 都是灰的，点了没反应；选了以后两个都亮，**重选**、**复制**、**上屏** 三个按钮不挪位置。点 **复制** 后提示「已复制」，框里没有多字，块上的 1、2 消失，两个按钮又变灰，还在切词里，栏上没有弹出剪贴板提示。返回后最近第一条是 `x.com li`（和上屏拼的一样）；回到键盘，栏上提示的是它。从栏上的提示进来的，返回键盘后提示的是刚复制的 `x.com`，点了上屏。关掉 **隐藏敏感信息（如密码）** 时能给敏感的条目切词，从里面复制的在系统剪贴板和最近里都还标着敏感（再打开这一项就显示成圆点）。
+- **JVM**：`ClipboardSplitUatTest.thePiecesCopiedStayOnThePageAndAreTheHistorysFirst`（灰和亮、按钮位置、拼接、提示、所选清空、留在切词、最近第一条）、`ClipboardSplitUatTest.aSensitiveEntrysPiecesAreCopiedSensitive`、`ClipboardSplitUatTest.copiedFromTheBarsSuggestionThePiecesAreItsNextOne`；设备上不跑（安卓 13 起系统自己弹的「已复制」预览会不会挡住栏，手工看一眼）。
+
+### TB-402 [P1] 鸿蒙：切词里复制，留在切词里
+- **前提**：同 TB-340，已允许读取剪贴板；「多行」框里复制 `hello world`。
+- **操作**：打开剪贴板，长按第一条点 **切词**；点 world，点 **复制**；点 **返回剪贴板**。再在没允许读取剪贴板的包上做一遍，回来后点系统的 **粘贴**。
+- **预期**：什么都没选时 **复制**、**上屏** 是灰的，点了没反应；选了以后三个按钮不挪位置；点 **复制** 后说「已复制」，框里没有多字，所选清空，还在切词里，上面不盖剪贴板提示；返回后「最近」第一条是 `world`。没允许读取的：**粘贴** 上屏的是 `world`，这时才记进「最近」。
+- **鸿蒙**：脚本跑允许了的那一遍；没允许的手工做。
+
+### TB-403 [P1] iOS：切词里复制，留在切词里
+- **前提**：iPhone 或模拟器，开了 **允许完全访问**；剪贴板里有一条。
+- **操作**：打开剪贴板，长按第一条点 **切词**；点第一块，点 **复制**；点 **返回剪贴板**、**返回**，再打开剪贴板。
+- **预期**：什么都没选时 **复制**、**上屏** 是灰的，点了没反应；选了以后三个按钮不挪位置；点 **复制** 后说「已复制」，所选清空，还在切词里；再打开剪贴板，「最近」第一条是复制的那块（系统不该问「允许粘贴」：是键盘自己复制的，真机上看）。没开完全访问时剪贴板面板只写着为什么用不了，没有条目，也就没有切词和复制（SET-24）。
+- **iOS**：`ios/tools/sim-test.sh` 的 `testPiecesCopied`；系统问不问在真机上手工看。
+
+### TB-443 [P1] 主题给每个工具栏按钮单独设图标大小
+- **前提**：B0；一个主题里写 `<style select="toolbar/emoji" height="140%"/>`、`<style select="toolbar/voice" height="80%"/>`、`<style select="toolbar/key-sound-off" height="140%"/>`，导入并选用。工具栏左右两侧有表情、语音，工具栏里有按键音。
+- **操作**：竖屏看收着和展开的工具栏（截图），点按键音关开各一次，打 `ni` 看 **⌄**，横过来再看一遍（截图）；再把主题换成 `toolbar` 上写 `height="80%"`、`height="140%"` 的各看一遍（截图）。
+- **预期**：表情大一圈、语音小一圈、别的照旧，中心都在一条线上；按键音开着关着一样大；每个按钮的位置、点按范围、栏高和键都和原来一样；写在 `toolbar` 上时一排全变，⌄ 也跟着；横屏栏矮时图标不顶到栏边。⋯ 面板和键上的同名图标不变。`@landscape`、`@compact`、`@flat`、`@dark` 下另写的大小和 `icon-color`，横过来、改成紧凑、关掉按键边框、换深色时跟着变。
+- **JVM**：`BarToolbarThemeTest.eachButtonsIconIsItsOwnSizeAndNothingElseMoves`、`BarToolbarThemeTest.aStatesIconKeepsTheButtonsSizeUnlessWrittenApart`（大小、位置、两个样子在同一场景里取、栏矮和格子窄时缩小）；设备上手工看图。
+
+### TB-444 [P1] 鸿蒙：主题给每个工具栏按钮单独设图标大小
+- **前提**：鸿蒙，同 TB-443 的主题。
+- **操作**：同 TB-443。
+- **预期**：同 TB-443。
+- **鸿蒙**：装置测试 `CommonHarness/eachToolbarIconHasItsOwnSizeWithinItsSlot`（大小、缩小、问外观时带的场景）；漏传 `side` 编译不过；一排的样子手工看。
+
+### TB-445 [P1] iOS：主题给每个工具栏按钮单独设图标大小
+- **前提**：iPhone 或模拟器，同 TB-443 的主题。
+- **操作**：同 TB-443；再打开 **工具栏占满编码行** 看一遍。
+- **预期**：同 TB-443，但没打开那一项时 140% 和原来一样大（24 pt），打开后才变大；⌄ 一直最大 24 pt。
+- **iOS**：装置测试 `LooksHarnessTests.testEachToolbarIconHasItsOwnSize`（大小、位置、⌄、栏矮和格子窄时缩小）；一排的样子手工看。
+
+### TB-446 [P1] 鸿蒙：主题写给候选栏、编码行、面板的样子
+- **前提**：鸿蒙，依次用 **墨灰**、**清心**、**素雅**；再导入一个给 `candidate`、`preedit`、`toolbar`、`clipboard`、`editing`、`voice mic`、`side-button` 都写了底色和圆角、换了 `backspace` 图标的主题。
+- **操作**：打开手写，看工具栏的手写按钮；打 `nihao`，点编码行中间让光标出来；开剪贴板、文本编辑、语音，打开单手模式；横过来再看一遍（主题给 `@landscape` 另写了颜色时）。
+- **预期**：亮着的按钮是主题 `toolbar:selected` 的颜色，三个内置主题上都一眼看得出；光标、剪贴板卡片、编辑按钮和 ⌫ 的图、语音的波纹、单手模式旁边的按钮照主题；横过来换成横屏的颜色。没写这些的主题（默认的）和以前一样。
+- **鸿蒙**：装置测试 `PanelsHarness/theThemesLooksComeAgainAsTheWindowTurns`（亮着的颜色、卡片、转屏后重新问）；一排的样子手工看。
+
+### TB-447 [P1] iOS：主题写给候选栏、编码行、面板的样子
+- **前提**：iPhone 或模拟器，同 TB-446 的主题。
+- **操作**：打 `nihao`，点编码行中间让光标出来，点 ⌄；开剪贴板、文本编辑、⋯ 和单手模式。
+- **预期**：候选的底色、圆角、序号、字体，编码的颜色和光标，工具栏按钮的底和主题换的图标，剪贴板卡片、编辑按钮、单手模式旁边的按钮照主题；默认主题上第一个候选和别的一个颜色，其余和以前一样。
+- **iOS**：装置测试 `LooksHarnessTests.testTheThemesStylesReachTheBarAndThePanels`；一排的样子手工看。
+
+### TB-448 [P1] 剪贴板：编辑成和另一条一样，只留一条
+- **前提**：「最近」里有「甲」「乙」。
+- **操作**：长按「乙」点 **编辑**，改成 甲，确定。
+- **预期**：「最近」里只有一条「甲」。
+- **JVM**：`ClipboardFavoritesTest.anEntryEditedIntoAnothersTextIsThereOnce`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore`。
+
+### TB-449 [P2] 剪贴板：清空后又复制同样的，撤销不多出一条
+- **前提**：「最近」里有「甲」「乙」。
+- **操作**：点垃圾桶清空；马上再复制 甲；点 **撤销**。
+- **预期**：「甲」「乙」各一条。
+- **JVM**：`ClipboardFavoritesTest.oneCopiedAgainAfterItsDeletionIsThereOnceWhenUndone`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore`。
+
+### TB-450 [P2] 剪贴板：删掉刚复制的那条，栏上不再给它
+- **前提**：刚复制了 甲，栏上显示着它。
+- **操作**：在剪贴板里删掉它，返回键盘。
+- **预期**：栏上没有「甲」。
+- **JVM**：`ClipboardFavoritesTest.theLastCopyDeletedIsTheLastNoMore`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore`。
+
+### TB-451 [P2] 文本编辑：粘贴、⌫ 之后「选择」不再亮着
+- **前提**：框里有「你好」，什么都没选中。
+- **操作**：点 **选择**，点 **粘贴**；再点 **选择**，点 ⌫。
+- **预期**：每次之后「选择」都不亮。
+- **JVM**：`ToolbarUatTest.selectIsLitOnlyWhileItSelects`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/selectIsLitOnlyWhileItSelects`；读屏念「选择，已开」。
+
+### TB-452 [P2] ⋯ 面板的开关，读屏念得出开着还是关着
+- **前提**：系统读屏开着，按键音开。
+- **操作**：打开 **⋯**，摸 **按键音**、**单手模式**、**悬浮键盘**（iPhone 没有）、**主题**；打开单手模式，再摸一次。
+- **预期**：按键音念出开着，单手模式、悬浮键盘念出关着（安卓「未选中」，鸿蒙、iPhone「已关」），主题不念状态；单手打开后念开着；和放在工具栏上时念的一样。繁体、全角、中文标点开着时只在 **⋯** 面板里亮，在鸿蒙、iPhone 的工具栏上颜色不变，只换图标。
+- **JVM**：`ToolbarUatTest.thePanelSaysOnAndOffAsTheBarDoes`；设备上不跑。
+- **鸿蒙**：单测 `BarButtons.test.ets` 的 `a_switch_is_said_with_its_state`（念法）、`the_bar_does_not_light_the_engines_toggles`；⋯ 面板里念的在读屏开着时手工听。
+- **iOS**：harness 测试 testOneHandedIsSaidOnAndOff（面板里和工具栏上）、testTheBarDoesNotLightTheEnginesToggles。
+
+### TB-453 [P1] 剪贴板：编辑到一半转屏、切走、关掉都不丢
+- **前提**：「最近」里有「公园」「散步」。
+- **操作**：长按「公园」点 **编辑**，改成 去公园散步；转屏；去看别的 App，从最近任务回来；点 **取消**；再来一次，按返回键、从屏幕边上滑返回、点窗口外面各一次。
+- **预期**：转屏和回来后改的字都在；取消、返回、点外面都先问要不要放弃；这一条已经不在了时说明没存，页面留着。没改过时切走、返回、点外面都直接关掉。带敏感标记的条目不进最近任务，也截不了屏。
+- **JVM**：`ClipboardEditCopyTest`；返回键和返回手势在 Android 16 的模拟器上看。
+- **鸿蒙**：见 TB-454。
+
+### TB-454 [P1] 鸿蒙：剪贴板编辑到一半，返回、取消先问
+- **前提**：B0，鸿蒙，剪贴板「最近」里有「park」。
+- **操作**：长按它点 **编辑**，直接返回；再点 **编辑**，加上 walk，返回，点 **继续编辑**；点 **取消**，点 **放弃**。
+- **预期**：没改过的直接关；改过的先问，继续编辑时字都在，放弃后这一条没变。
+
+### TB-480 [P1] iOS：太长的候选截短，英文三个词一样宽
+- **前提**：B0，iOS，用户词库里手动加一句十几个字的话。
+- **操作**：打这句话开头两个字的拼音，看候选栏；点截短的那个。换到英文，打 th；再打 inter。
+- **预期**：第一个候选整个写着，栏太窄时缩小；后面的候选最多占半条栏，写不下的末尾是「…」，再后面的候选还看得见；点了上屏的是整句，读屏也念整句。英文候选三个一排、一样宽，占满这一行；有很长的词时它多占一些。
+- **iOS**：BarUatHarnessTests.testALongCandidateIsCutButTheFirst、testEnglishHasThreeEqualPlaces。
+
+### TB-481 [P1] iOS：长拼音跟着光标滚，能拖着看
+- **前提**：B0，iOS。
+- **操作**：打 womenmingtianyiqiqugongyuanchifanranhouhuijiashuijiao；在编码行上往右拖；再打一个字母；长按编码行拖到最左边。
+- **预期**：编码行一直看得见末尾；拖着能看前面的拼音，松手停在那里，光标不动；再打字回到末尾；光标移到开头时开头看得见。
+- **iOS**：BarUatHarnessTests.testALongCodeFollowsTheCursorAndIsDragged。
+
+### TB-482 [P1] 鸿蒙、iOS：系统字体画不出的表情、符号不当候选
+- **前提**：B0，鸿蒙或 iOS，系统比最新的表情旧；刚更新系统或 App 的，先打开键盘等几秒。
+- **操作**：打表情的名字（如 xiao），打开符号候选后打 sheshidu，看候选栏和展开的候选。
+- **预期**：没有显示成方框或拆成两个的表情、符号；画得出的照常出。安卓早就这样。
+- **iOS**：BarUatHarnessTests.testWhatNoFontDrawsIsNoCandidate。
+- **鸿蒙**：harness 的 TypingHarness/whatNoFontDrawsIsNoCandidate；只测一次、记下来见单元测试 FontGaps.test.ets。
+
+### TB-483 [P1] iOS：只说一句的提示停 1 秒，能撤销的停 3 秒
+- **前提**：B0，iOS，没开读屏。
+- **操作**：没选中文字时点文本编辑里的 **复制**；在剪贴板面板删一条。
+- **预期**：前一句约 1 秒后收起，接着打字也收起；带 **撤销** 的停 3 秒。输入法自己报的「没做成」停 2 秒，开始打拼音就收（它盖着编码行）；没开完全访问时点 **清掉最近** 这类只说一次的长句停 8 秒。
+- **iOS**：OrderNoticeHarnessTests.testHowLongANoticeStays。
+
+### TB-484 [P1] 鸿蒙：「编辑菜单」放在滑动列、宠物、两指手势里，打开文本编辑
+- **前提**：B0，鸿蒙；数字键盘的滑动列里加一项 **编辑菜单** 命令，两指上滑和宠物的轻点也设成它。
+- **操作**：各点（滑）一次。空格上滑再试一次。
+- **预期**：前三样都打开 **文本编辑**，框里什么也没多；空格上滑还是弹出那一排格子。
+
+### TB-485 [P1] iOS：键盘说提示时工具栏照样能用
+- **前提**：B0，iOS，没开「允许完全访问」，刚装好（那句提示前三次打开键盘时说）；工具栏打开着。
+- **操作**：点输入框，提示还在时看工具栏，点 **⋯**，关上；等提示收起。长按工具栏上的 **剪贴板**，选 **左边**，点提示旁的 **撤销**。再说一次提示，点它的字。打开 **工具栏占满编码行** 重来一遍。
+- **预期**：提示写在编码行上，不挡图标；工具栏的按钮都在、左右位置和收起后一样，⌄ 不挪，键盘高度不变；⋯ 打得开。**撤销** 有效；点提示的字，提示收起。占满编码行时，图标在提示期间往下让出那一行，收起后回到中间。
+- **iOS**：ToolbarExtrasHarnessTests.testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar。
+
+### TB-487 [P1] 鸿蒙、iPhone：⋯ 面板里按钮再多，每个都点得到
+- **前提**：B0；工具栏是默认的（⋯ 里有十三格）；再在 **工具栏按钮** 里把按钮都放进面板，弄成十七格以上。
+- **操作**：键盘高度平常、最低、横屏、悬浮各一次：打开 **⋯**，看最后一排；手指从一个按钮上按下，往上滑到底，点最后一格；再滑到底，长按最后一排的一格。
+- **预期**：鸿蒙平常高度下十三格四排（iPhone 十二格三排）一屏放得下，每排矮一点，名字都写全、不出格子；放不下时每排还是原来那么高，往上滑看得到最后一排的整格，点了有用，长按出挪位置的菜单；滑的时候不会点到按钮、也不弹菜单。栏上的 ⋯ 和 ⌄ 不动。iPhone 的 **关闭** 一直在面板最下面。
+- **鸿蒙**：harness `TypingHarness/everyCellOfMoreIsReachedHoweverLowTheKeys`；单测 `BarButtons.test.ets` 的 `mores_rows_are_lower_where_that_shows_all_of_them_and_else_as_ever`。
+- **iOS**：`PanelsUITests.testTheMorePanelIsScrolledByAFingerOnAButton`；harness 测试 testMoresRowsAreLowerWhereThatShowsThemAll。
+
+### TB-488 [P1] iPhone：选键盘、换输入法这些列表，手指从按钮上滑也滚得动
+- **前提**：B0，iPhone；键盘高度调到最低、横屏；**输入法** 里加满九种。
+- **操作**：依次打开 **⋯ → 切键盘**、长按 🌐 的 **选择输入法**、长按候选的菜单、表情搜索（打 `xiao`）、邮箱框里的后缀、快速输入列表的分类：手指从一个按钮上按下，顺着列表滑，松开；再轻点一项（手指稍微晃一下）。
+- **预期**：列表跟着滑，不点到按下的那一项；轻点照样选中，长按照旧。
+- **iOS**：UI 测试 `testTheKeyboardPickerIsScrolledByAFingerOnAButton`、`testTheMethodPickerIsScrolledByAFingerOnAButton`、`testTheCandidateMenuIsScrolledByAFingerOnALine`、`testTheFoundEmojiAreScrolledByAFingerOnOne`、`testTheAddressEndingsAreScrolledByAFingerOnOne`，一屏放得下的列表手指滑一点仍算点：`testAListThatFitsLeavesASlippingFingerToTheButton`；快速输入的分类见 harness 测试 testTheListIsSeenByFolders。
+
+### TB-460 [P2] 鸿蒙：工具栏的「按键设置」按钮打开设置里的按键页
+- **前提**：B0，鸿蒙；**工具栏按钮** 里把「按键设置」放到栏上。
+- **操作**：点栏上的「按键设置」。
+- **预期**：打开 App 的 **设置 → 按键** 页。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theKeySettingsButtonOpensTheirPage。
+
+### TB-461 [P2] 鸿蒙：编辑面板右上角的剪贴板按钮
+- **前提**：B0，鸿蒙。
+- **操作**：点栏上的 **› → 编辑**，点标题右边的剪贴板图标，再点返回。
+- **预期**：编辑面板换成剪贴板面板；返回后是键盘，不是编辑面板。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theEditPanelsClipboardButton。
+
+### TB-462 [P2] 鸿蒙：在栏最右边的 ⌄ 上往下滑收起键盘
+- **前提**：B0，鸿蒙。
+- **操作**：在 ⌄ 上往下滑过一条栏高；点输入框叫回键盘，在 ⌄ 上横着划。
+- **预期**：往下滑键盘收起；横着划和在栏上别处一样，键盘还在。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.aSwipeDownOnTheArrowIsTheBarsHeight。
+
+### TB-470 [P1] iOS：剪贴板里长按一条，存为快速输入
+- **前提**：B0，iOS，开了允许完全访问，复制过一段字。
+- **操作**：打开剪贴板，长按这条，选「存为快速输入」，点「撤销」；点「搜索」找到它，长按再存，再存一次。
+- **预期**：提示「已存为快速输入」，撤销后快速输入里没有它；从搜索结果存也一样；第二次说「快速输入里已经有这一条」，只有一条；剪贴板里那条不变。
+- **iOS**：harness 测试 testAClipIsSavedAsAQuickPhrase（PanelsHarnessTests）。
+
+### TB-471 [P2] iOS：编辑面板右上角的剪贴板按钮
+- **前提**：B0，iOS。
+- **操作**：点工具栏的 **文本编辑**，点最右边的剪贴板图标，再点返回；浅色、深色、换了工具栏剪贴板图标的主题各看一眼。
+- **预期**：编辑面板换成剪贴板面板；返回后是键盘，不是编辑面板；图标跟着主题。
+- **iOS**：harness 测试 testTheEditPanelOpensTheClipboard（PanelsHarnessTests）；样子手工看。
+
+### TB-486 [P1] iOS：剪贴板里长按一条，分享
+- **前提**：B0，iOS，「最近」里有两条。
+- **操作**：打开剪贴板，长按一条，选「分享」；点分享面板旁边；再分享一次，点「拷贝」；框里有字时再分享一次，点到这些字的开头；再分享一次，点 App 里的另一个框。真机上再分享到一个聊天 App。
+- **预期**：键盘的位置弹出系统的分享面板，上面是这条的内容；点旁边、点「拷贝」、点到框里别的字后面板关掉，回到剪贴板；点另一个框后是字母键盘。输入框里的字一直不变。
+- **iOS**：`PanelsUITests.testClipboardShare`；显示成圆点的那条在面板里点「拷贝」，再开剪贴板还是一条、还是圆点，App 的剪贴板页里分享也一样：`testClipboardShareMarked`；分享到别的 App 手工看。

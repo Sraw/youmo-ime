@@ -74,9 +74,8 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
                 if (before == null) readNow.value = Read.Failed
                 return@launch
             }
-            // picks the user has not touched follow what is now the user's; touched, they are kept
-            val picks = picksNow.value
-            if (picks == null || before != null && picks == ImPicks.of(before)) pick(ImPicks.of(now))
+            // changed under the guide, by a restore: written on the way on, picks of before it would undo it
+            if (picksNow.value == null || before != null && now != before) pick(ImPicks.of(now))
             if (failureNow.value == Failure.UNREACHED) failureNow.value = null
             readNow.value = Read.Done(now)
         }

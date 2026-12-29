@@ -12,7 +12,7 @@ note	PANELS
 note	MORE_THEMES
 note	IMAGES
 bytes	skin-moss.ttf	4	dd0ef6790c22b410
-xml	7679
+xml	7763
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Moss Day" variants="light dark" version="4.0">
   <meta author="Di" version="1" min-app="0.6.0"/>
@@ -110,10 +110,10 @@ xml	7679
   <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
   <style select="@dark key" fill="#203020" color="#e0f0e0"/>
   <style select="@dark key:pressed" fill="#203020" overlay="@keyPressHighlight" color="#e0f0e0"/>
-  <style select="@dark key.enter" fill="#203020" color="#e0f0e0"/>
-  <style select="@dark key.enter:pressed" fill="#203020" overlay="@keyPressHighlight" color="#e0f0e0"/>
-  <style select="@dark key.function" fill="#203020" color="#e0f0e0"/>
-  <style select="@dark key.function:pressed" fill="#203020" overlay="@keyPressHighlight" color="#e0f0e0"/>
+  <style select="@dark key.enter" fill="#203020" color="#e0f0e0" icon-color="#e0f0e0"/>
+  <style select="@dark key.enter:pressed" fill="#203020" overlay="@keyPressHighlight" color="#e0f0e0" icon-color="#e0f0e0"/>
+  <style select="@dark key.function" fill="#203020" color="#e0f0e0" icon-color="#e0f0e0"/>
+  <style select="@dark key.function:pressed" fill="#203020" overlay="@keyPressHighlight" color="#e0f0e0" icon-color="#e0f0e0"/>
   <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="@dark candidate" color="@candidateText"/>
   <style select="@dark candidate:first" color="@first"/>

@@ -29,6 +29,8 @@ import org.fcitx.fcitx5.android.utils.snapshot
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 import java.io.IOException
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 object ThemeManager {
 
@@ -55,7 +57,7 @@ object ThemeManager {
     }
 
     private val keyboardStyleKeys = with(prefs) {
-        setOf(keyboardStylePortrait.key, keyboardStyleLandscape.key, keyboardStyleUnderPortrait.key, keyboardStyleUnderLandscape.key)
+        setOf(keyboardStylePortrait.key, keyboardStyleLandscape.key, keyboardStyleUnderPortrait.key, keyboardStyleUnderLandscape.key, boardStyles.key)
     }
 
     // a user 3.0 theme of one of these names is moved off it ([clashesBuiltin])
@@ -95,6 +97,8 @@ object ThemeManager {
      * slot was renamed.
      */
     private fun finishReplacements(atStart: Boolean = false): Boolean {
+        // nothing is listed: not for want of the pack or the theme
+        if (!SceneFiles.loaded) return false
         val recorded = runCatching { ThemeFilesManager.replacing() }.getOrElse {
             Timber.w(it, "Themes replaced by packs not read")
             return false
@@ -144,7 +148,7 @@ object ThemeManager {
     private var crashConsulted = false
 
     private fun packsListed() {
-        if (crashConsulted || !ThemeFilesManager.writable) return
+        if (crashConsulted || !ThemeFilesManager.writable || !SceneFiles.loaded) return
         crashConsulted = true
         PackDrawGuard.crashed()?.let(::packCrashed)
     }
@@ -167,6 +171,7 @@ object ThemeManager {
     /** A user theme named as a built-in (`monokai`) is resaved under a UUID; then 0.5's names migrated. Whether a setting changed. */
     @VisibleForTesting
     internal fun listCustomThemes(prefs: ThemePrefs): Pair<List<Theme.Custom>, Boolean> {
+        if (!SceneFiles.loaded) return emptyList<Theme.Custom>() to false
         var changed = false
         val themes = ThemeFilesManager.moveClashing(
             ThemeFilesManager.listThemes(prefs.legacyLook()),
@@ -183,10 +188,11 @@ object ThemeManager {
     internal fun clashesBuiltin(name: String) = BuiltinThemeFiles.find(builtinThemes, name) != null || name in BuiltinThemeFiles.RETIRED ||
         name in builtinPackNames
 
-    /** User 3.0, then pack version (`name#dark`), then built-in, then an unmigrated 0.5 name. */
+    /** User 3.0, then pack version (`name#dark`), then built-in, then an unmigrated 0.5 name, then the version a pack has left. */
     fun getTheme(name: String): Theme? =
         customThemes.find { it.name == name } ?: BuiltinThemeFiles.find(packs, name) ?: builtinRef(name)
             ?: BuiltinThemeFiles.moved(name)?.let(::builtinRef)
+            ?: packs.find { it.name == it.file && BuiltinThemeFiles.ref(it.file, !it.isDark, paired = true) == name }
 
     private fun builtinRef(ref: String): Theme? = BuiltinThemeFiles.find(builtinThemes, ref) ?: BuiltinThemeFiles.find(builtinPacks, ref)
 
@@ -306,6 +312,9 @@ object ThemeManager {
         if (refuseIfNotSettled()) return false
         try {
             ThemeFilesManager.saveThemeFiles(theme)
+        } catch (e: EngineNotLoaded) {
+            appContext.toast(e.localizedMessage, Toast.LENGTH_LONG)
+            return false
         } catch (e: IOException) {
             // a full disk: file and list as they were; the message is an app-files path, so the user is told in words
             Timber.w(e, "Theme ${theme.name} not saved")
@@ -390,21 +399,23 @@ object ThemeManager {
         // which calls `fireChange()`.
         // `activateTheme`'s setter would also trigger `fireChange()` when theme actually changes.
         // write to backing property directly to avoid unnecessary `fireChange()`
-        _activeTheme = systemVersion(theme)
+        // its name there already: no listener is told that the version, 0.8.0's choice, is now the user's
+        val untold = _activeTheme != theme && prefs.normalModeTheme.getValue() == theme
+        _activeTheme = theme
         prefs.normalModeTheme.setValue(theme)
+        if (untold) fireChange()
     }
 
     private fun evaluateActiveTheme(): Theme {
-        return systemVersion(
-            if (prefs.followSystemDayNightTheme.getValue()) {
-                if (isDarkMode) prefs.darkModeTheme else prefs.lightModeTheme
-            } else {
-                prefs.normalModeTheme
-            }.getValue(),
-        )
+        val slot = if (prefs.followSystemDayNightTheme.getValue()) {
+            if (isDarkMode) prefs.darkModeTheme else prefs.lightModeTheme
+        } else {
+            prefs.normalModeTheme
+        }
+        return slot.getValue().let { if (slot.kept.getValue()) it else systemVersion(it) }
     }
 
-    /** An imported pair follows the system's dark mode regardless of the slot; built-in pairs keep the slot's version. */
+    /** An imported pair whose version is none the user chose ([ManagedThemePreference.kept]): the system's. */
     private fun systemVersion(theme: Theme): Theme {
         if (theme !is Theme.Pack || theme.builtin || theme.isDark == isDarkMode) return theme
         return packs.firstOrNull { it.file == theme.file && it.isDark == isDarkMode } ?: theme
@@ -425,6 +436,7 @@ object ThemeManager {
         if (finishing) return@OnChangeListener
         when (key) {
             in prefs.dayNightModePrefNames -> activeTheme = evaluateActiveTheme()
+            prefs.normalModeTheme.kept.key -> Unit
             // InputView moves the board itself; a float/split change remakes views keeping the text (ViewRebuild.STYLE)
             prefs.splitDock.key, prefs.wideSide.key, prefs.oneHandedSide.key, in keyboardStyleKeys -> Unit
             in keyStyleKeys -> {
@@ -459,9 +471,9 @@ object ThemeManager {
         }
     }
 
-    // not while unsettled or an older theme is unsaved
+    // not while unsettled or an older theme is unsaved, nor where the user's themes are not read
     private fun settleKeyStyle() {
-        if (!ThemeFilesManager.writable || ThemeFilesManager.rewriteFailed) return
+        if (!ThemeFilesManager.writable || ThemeFilesManager.rewriteFailed || !SceneFiles.loaded) return
         val slots = listOf(prefs.normalModeTheme, prefs.lightModeTheme, prefs.darkModeTheme).map { p ->
             ThemeLookMigration.Slot(get = p::getValue, set = { p.setValue(it) })
         }

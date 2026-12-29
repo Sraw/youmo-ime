@@ -160,7 +160,7 @@ impl Android {
         let mut typist = typist(name);
         typist.hardware_paging(true).unwrap();
         typist.set_desk_english(Some(false)).unwrap();
-        typist.field("", true, false).unwrap();
+        typist.field("", None, false, true, false).unwrap();
         let keys = HardwareKeys::default();
         let mut switching = keys.switching();
         let methods = vec![im::PINYIN.to_owned(), im::ENGLISH.to_owned()];
@@ -185,7 +185,7 @@ impl Android {
         {
             commit = self.typist.set_method(&to, false).unwrap().unwrap_or_default().commit;
             self.switching.input_method_changed(&to, &to, &self.methods);
-            self.typist.field("", false, false).unwrap();
+            self.typist.field("", None, false, false, false).unwrap();
         }
         let mut out = if decision.consumed {
             Shown { taken: true, ..panel(&shown(self.typist.shown_now(), false)) }
@@ -556,7 +556,7 @@ fn it_would_take_what_it_takes_in_every_input_method() {
         let list = vec![method.to_owned(), im::ENGLISH.to_owned()];
         for t in [&mut walk.room.desk.typist, &mut walk.android.typist] {
             t.set_method(method, false).unwrap();
-            t.field("", false, false).unwrap();
+            t.field("", None, false, false, false).unwrap();
             let all = t.toggles().unwrap();
             for toggle in toggled.iter().filter_map(|&i| all.get(i)) {
                 t.toggle(toggle.id).unwrap();
@@ -587,7 +587,16 @@ fn it_would_take_what_it_takes_in_every_input_method() {
                 walk.step(which, Key { sym, states, up, repeat: false, time_ms: now, ..Key::default() });
             }
             if next(200) == 0 {
-                let options = [("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
+                let mut options = vec![("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
+                let more = [
+                    "Fuzzy/KEY_TWICE",
+                    "Fuzzy/KEY_MISSED",
+                    "Fuzzy/KEYS_SWAPPED",
+                    "Wubi/Sentence",
+                    "WubiPinyin/Sentence",
+                    "AuxCodeDirect",
+                ];
+                options.extend(more.into_iter().filter(|_| next(2) == 0).map(|k| (k.to_owned(), "True".to_owned())));
                 for t in [&walk.room.desk.typist, &walk.android.typist] {
                     t.set_options("HIGH", &options).unwrap();
                 }
@@ -1763,6 +1772,7 @@ fn quick_inputs_list_is_turned_through_its_folders_by_the_arrows() {
         content: content.into(),
         note: String::new(),
         folder: folder.into(),
+        variables: false,
     };
     let tell = |r: &Room, all: &[youmo_kept::phrases::QuickPhrase]| {
         let kept = youmo_kept::phrases::Phrases::new(&scratch("desk-quick-folders-kept").to_string_lossy());
@@ -1974,7 +1984,7 @@ fn a_text_told_over_the_words_that_may_follow_ends_them() {
 
 // what the engine keeps after 专 is told, 丄 is typed after it and one more word after that; `again`: with the text told
 // before the second too
-fn kept_after(name: &str, again: bool) -> Vec<u8> {
+fn kept_after(name: &str, again: bool) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
     let dir = scratch(name);
     let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
     let mut r = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
@@ -1989,7 +1999,7 @@ fn kept_after(name: &str, again: bool) -> Vec<u8> {
     r.typed(7, "xin");
     r.tap(7, KeySyms::SPACE);
     r.desk.close();
-    kept(&dir.join("user")).into_values().flatten().collect()
+    kept(&dir.join("user"))
 }
 
 // what the engine keeps after words typed by `method`, picked and followed by what may follow, each with `marker` standing
@@ -2009,7 +2019,7 @@ fn kept_beside(n: usize, method: &str, marker: &str, written: bool) -> (Vec<u8>,
     for keys in keys {
         for row in [0, 1] {
             if written {
-                r.desk.typist.field(marker, false, true).unwrap();
+                r.desk.typist.field(marker, None, false, false, true).unwrap();
             } else {
                 assert_eq!(r.say(1, before(7, marker)), None);
             }
@@ -2074,8 +2084,14 @@ fn no_input_method_keeps_a_word_that_was_read_before_the_cursor() {
 fn what_was_read_before_the_cursor_is_in_nothing_the_engine_keeps() {
     let count = |bytes: &[u8], text: &str| bytes.windows(text.len()).filter(|w| *w == text.as_bytes()).count();
     let (once, again) = (kept_after("before-kept", false), kept_after("before-kept-again", true));
-    assert_eq!((count(&once, "专"), count(&again, "专")), (0, 0));
-    // told again of its own word, the engine still has it as the word the next one is after
-    assert!(count(&once, "丄") > 0);
-    assert_eq!(count(&once, "丄"), count(&again, "丄"));
+    for (path, bytes) in once.iter().chain(&again) {
+        assert_eq!(count(bytes, "专"), 0, "{path:?}");
+    }
+    // told again of its own word, the engine still has it as the word the next one is after; in the learning record
+    // alone, as the first day's backup, made beside the typing, has the second word or not
+    let learned = |kept: &std::collections::BTreeMap<PathBuf, Vec<u8>>| {
+        let log = kept.iter().find(|(path, _)| path.ends_with("learn.log")).expect("a learning record").1;
+        count(log, "丄")
+    };
+    assert_eq!((learned(&once), learned(&again)), (3, 3));
 }

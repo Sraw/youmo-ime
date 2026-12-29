@@ -21,6 +21,7 @@ fun ThemeFilesManager.importTheme(
     openTheme(src, themes).mapCatching { opened ->
         when (opened) {
             is ThemeFilesManager.Opened.Json -> opened.imported
+            is ThemeFilesManager.Opened.Unasked -> error("asked about, though not told to")
             is ThemeFilesManager.Opened.Pack -> {
                 opened.discard()
                 error("a theme 4.0 pack, not a 3.0 theme")
@@ -38,7 +39,7 @@ fun ThemeFilesManager.exportJson(theme: Theme.Custom, dest: OutputStream): Resul
             }
             val named = theme.copy(look = theme.look.mapFiles { File(it).name })
             zip.putNextEntry(ZipEntry("${named.name}.json"))
-            zip.write(Json.encodeToString(CustomThemeSerializer, named).encodeToByteArray())
+            zip.write(CustomThemeSerializer.write(named).encodeToByteArray())
             zip.closeEntry()
         }
     }

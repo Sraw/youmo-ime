@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.scene.engine
 import org.fcitx.fcitx5.android.scene.Box
 
 /**
- * How big text is, which only a platform knows (its fonts): Android's Paint, the web page's canvas,
+ * How big text is, which only a platform knows (its fonts): Android's Paint,
  * a test's fixed table. Everything else about where text goes is the
  * engine's, the same everywhere.
  */
@@ -24,7 +24,7 @@ fun interface TextMeasurer {
     fun measure(text: String, font: String, weight: Int, size: Double, letterSpacing: Double): TextMetrics {
         val m = measure(text, font, weight, size)
         // by code points, not Android's grapheme clusters: a combining mark or ZWJ emoji spaces a little wider here than on a device
-        val n = Content.codePoints(text)
+        val n = text.count { !it.isLowSurrogate() }
         if (letterSpacing == 0.0 || n == 0) return m
         val space = letterSpacing * size
         val ink = m.ink
@@ -38,19 +38,3 @@ fun interface TextMeasurer {
  * top and bottom), the same for any text of that font and size.
  */
 data class TextMetrics(val advance: Double, val ink: Box, val top: Double, val bottom: Double)
-
-/**
- * An icon's own size, dp across and down: its drawable's, which an icon key draws it at (rules B §5,
- * ImageKeyView's wrap_content). Only the platform has the drawables. A theme's `<icon>` that replaces one
- * is drawn in the same box whatever its SVG's size, scaled alike and centred ([SvgSubset.Icon.fit]).
- */
-fun interface IconSizes {
-    fun dp(name: String): Pair<Double, Double>
-
-    companion object {
-        private const val MATERIAL_DP = 24.0
-
-        /** The app's keyboard icons: every one a Material icon's 24 dp (ic_baseline_*_24, ic_capslock_*, ic_number_pad). */
-        val MATERIAL = IconSizes { MATERIAL_DP to MATERIAL_DP }
-    }
-}

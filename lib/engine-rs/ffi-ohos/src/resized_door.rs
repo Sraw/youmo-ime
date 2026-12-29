@@ -1,12 +1,12 @@
 //! A fold, an unfold or a turn under the keyboard: board's `resized` rule. IME Kit's attribute has no field id nor name,
-//! so a field is its app, its pattern and Return's kind for `ContextMemory::field`'s id and kind, its ability and
+//! so a field is its app, its pattern and Return's kind for `FieldWritten::field`'s id and kind, its ability and
 //! capitalize mode for the name (the app's other window, a name field's words capitalized), its placeholder the hint.
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
-use youmo_board::memory::ContextMemory;
 #[cfg(any(target_env = "ohos", test))]
 use youmo_board::resized::Kept;
 use youmo_board::resized::Start;
+use youmo_board::written::FieldWritten;
 
 /// How long after a resize an app may take to start its same field again (Android's).
 pub const KEPT_MS: i64 = 2000;
@@ -14,7 +14,7 @@ pub const KEPT_MS: i64 = 2000;
 pub fn field_key(app: &str, pattern: i32, enter: i32, placeholder: &str, ability: &str, capitalize: i32) -> String {
     let some = |s: &str| (!s.is_empty()).then_some(s.to_string());
     let name = format!("{ability}/{capitalize}");
-    ContextMemory::field(some(app).as_deref(), enter, pattern, Some(&name), some(placeholder).as_deref())
+    FieldWritten::field(some(app).as_deref(), enter, pattern, Some(&name), some(placeholder).as_deref())
 }
 
 pub fn start_name(s: Start) -> &'static str {

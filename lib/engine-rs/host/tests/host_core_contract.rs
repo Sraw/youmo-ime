@@ -556,7 +556,7 @@ fn the_paged_window_shows_the_page_labels_by_number_and_turns_while_composing() 
     t.core.set_candidate_paging_mode(1);
     t.mark();
     t.typed(&strs(&cs(1..=10)), 5, None, 0);
-    let Some(HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint }) =
+    let Some(HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint, .. }) =
         t.log.iter().rev().find(|e| matches!(e, HostEvent::Paged { .. })).cloned()
     else {
         panic!("{:?}", t.log)
@@ -780,6 +780,47 @@ fn the_name_overlay_can_be_turned_off() {
 }
 
 #[test]
+fn the_name_goes_as_its_field_is_left() {
+    type Leave = fn(&mut T);
+    // a second on, the field that showed it is no longer the active one and its empty panel goes nowhere
+    let leave: [(&str, Leave); 5] = [
+        ("the field left", |t| t.core.focus(false)),
+        ("its app unbound", |t| t.core.deactivate(1)),
+        ("both", |t| {
+            t.core.focus(false);
+            t.core.deactivate(1);
+        }),
+        ("another app bound first", |t| {
+            t.core.activate(2);
+            t.core.focus(true);
+            t.core.deactivate(1);
+        }),
+        ("another app bound, its field later", |t| {
+            t.core.activate(2);
+            t.core.deactivate(1);
+            t.core.focus(true);
+        }),
+    ];
+    for (how, leave) in leave {
+        let mut t = T::new();
+        t.open();
+        // as the engine's reset answers with nothing on show: no panel of its own
+        t.answer(Box::new(|_| unhandled()));
+        t.core.toggle();
+        t.pull();
+        assert_ne!("", t.last_panel().1, "{how}");
+        leave(&mut t);
+        t.core.advance(2 * INFO_MILLIS);
+        t.pull();
+        assert_eq!("", t.last_panel().1, "{how}");
+        t.core.activate(1);
+        t.core.focus(true);
+        t.pull();
+        assert_eq!("", t.last_panel().1, "{how}, and come back to");
+    }
+}
+
+#[test]
 fn focus_out_resets_the_engine_without_committing() {
     let mut t = T::new();
     t.open();
@@ -823,6 +864,22 @@ fn another_app_bound_before_the_focused_one_unbound_gets_an_empty_panel_once() {
     let panels = t.panels();
     assert_eq!(1, panels.len(), "{:?}", t.log);
     assert_eq!("", panels[0].0);
+    assert_eq!(0, t.last_total());
+}
+
+#[test]
+fn an_app_unbound_after_the_next_one_bound_leaves_no_code_before_that_ones_field_opens() {
+    let mut t = T::new();
+    t.open();
+    t.answer(on_char(snap("", "ni", &["你"])));
+    t.press('n');
+    t.answer(Box::new(|_| unhandled()));
+    t.mark();
+    t.core.activate(2);
+    t.core.deactivate(1);
+    t.core.focus(true);
+    t.pull();
+    assert_eq!("", t.last_panel().0);
     assert_eq!(0, t.last_total());
 }
 

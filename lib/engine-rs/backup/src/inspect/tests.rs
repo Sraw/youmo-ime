@@ -4,7 +4,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use tempfile::TempDir;
+use youmo_engine::pinyin::own_schemes::{self, OwnSchemes};
+use youmo_engine::pinyin::scheme_file::{self, SchemeKeys};
 use youmo_scene::theme::pack_check;
+use youmo_settings::schema::SETTINGS_V;
 
 /// A phone: the App's files on volume 0, its external storage on volume 1, Android's way.
 pub(crate) struct Phone {
@@ -284,9 +287,8 @@ fn stages_each_item_on_its_volume_and_tells_what_it_would_do() {
             r(ItemKind::Layout, 1, How::Merge),
             r(ItemKind::Favorites, 1, How::Merge),
             r(ItemKind::Android, 2, How::Replace),
-            // owned and left out: emptied on the writer; chttrans.conf of fcitx-config too
+            // owned and left out: emptied on the writer. chttrans.conf of fcitx-config too, which is told of above
             r(ItemKind::CommonWords, 1, How::Clear),
-            r(ItemKind::FcitxConfig, 1, How::Clear),
         ]
     );
     assert_eq!(
@@ -344,12 +346,50 @@ fn another_platform_skips_what_it_has_none_of_and_clears_by_the_writers_owns() {
     assert!(p.restore.contains(&clear), "the writer's owns, whoever reads");
     assert!(!staged(&ph, 0, "android").exists() && !staged(&ph, 0, "clipboard").exists());
 
-    // an iOS backup owns nothing: an Android reader keeps its phrases
+    // one of iOS up to 0.8.0 owns nothing: an Android reader keeps its phrases
     let ph = phone();
     let zip = written("ios", &[], vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
     let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
     assert_eq!(p.restore, [Restore { kind: ItemKind::Settings, count: 1, how: How::Merge }]);
     assert_eq!(p.rules, Rules::Portable);
+    // one since does, but not 语音写法, which it has no page for
+    let ph = phone();
+    let owns = ["customphrase", "commonwords", "rarechars", "quickphrase", "fcitx-config"];
+    let zip = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    let cleared: Vec<_> = p.restore.iter().filter(|r| r.how == How::Clear).map(|r| r.kind).collect();
+    assert!(cleared.contains(&ItemKind::CustomPhrase) && !cleared.contains(&ItemKind::VoiceWriting), "{cleared:?}");
+}
+
+/// An Android backup has chttrans.conf and seldom punctuation.conf: 标点等配置 stood under both 会换成 and 会清空.
+#[test]
+fn a_kind_is_told_as_replaced_or_as_cleared_never_both() {
+    let config = |items: Vec<Item>, files: &[(&str, &[u8])]| {
+        let ph = phone();
+        let zip = written("android", &["fcitx-config"], items, files);
+        let p = inspect(saved(&zip).path(), &ios(ph.caps.clone()), &ph.roots, &token(), &launch()).unwrap();
+        p.restore.iter().filter(|r| r.kind == ItemKind::FcitxConfig).map(|r| (r.count, r.how)).collect::<Vec<_>>()
+    };
+    let settings = || it("settings", "settings.json");
+    let chttrans = it("fcitx-config", "config/conf/chttrans.conf");
+    let some = config(
+        vec![settings(), chttrans],
+        &[("settings.json", SETTINGS_JSON), ("config/conf/chttrans.conf", b"[Behavior]\n")],
+    );
+    assert_eq!(some, [(1, How::Replace)]);
+    assert_eq!(config(vec![settings()], &[("settings.json", SETTINGS_JSON)]), [(2, How::Clear)], "none of it");
+}
+
+#[test]
+fn a_backup_of_080_leaves_no_table_on_a_keyboard_of_its_own() {
+    let ph = phone();
+    let settings = br#"{"v":1,"values":{"table_keyboard_layout":"abc"}}"#;
+    let zip = written("ios", &[], vec![it("settings", "settings.json")], &[("settings.json", settings)]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.restore, [Restore { kind: ItemKind::Settings, count: 1, how: How::Merge }], "told as the file has it");
+    let json: serde_json::Value = serde_json::from_slice(&fs::read(staged(&ph, 0, "settings.json")).unwrap()).unwrap();
+    assert_eq!(json["values"]["wubi_keyboard"], "");
+    assert_eq!(json["values"]["table_keyboard_layout"], "abc");
 }
 
 #[test]
@@ -407,9 +447,10 @@ fn settings_and_input_methods_are_this_phones_and_no_value_is_told() {
         let json = |s: Option<String>| serde_json::from_str::<serde_json::Value>(&s.unwrap()).unwrap();
         assert_eq!(
             json(pending.settings_json),
-            serde_json::json!({"v": 1, "values": {"address_url_suffixes": secret, "normal_mode_theme": theme}})
+            serde_json::json!({"v": 1, "values": {"address_url_suffixes": secret, "normal_mode_theme": theme,
+                "normal_mode_theme_kept": false}})
         );
-        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "wubi98"]));
+        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "pinyin", "wubi98"]));
     }
 }
 
@@ -444,7 +485,8 @@ fn a_theme_setting_is_given_a_version_its_theme_has() {
         (dark, "pixel#light", Some("pixel#light")),
         (light, "amoled-black", Some("amoled-black")),
         (dark, "amoled-black#dark", Some("amoled-black")),
-        (light, "amoled-black#light", None),
+        // its one version, whichever was chosen when it had two
+        (light, "amoled-black#light", Some("amoled-black")),
         // a built-in pack, its name the phone's
         (normal, "suya#dark", Some("素雅#dark")),
         (light, "suya", Some("素雅#light")),
@@ -452,7 +494,7 @@ fn a_theme_setting_is_given_a_version_its_theme_has() {
         (light, "user:two", Some("薄荷#light")),
         (normal, "user:two#light", Some("薄荷#light")),
         (normal, "user:one#dark", Some("夜")),
-        (light, "user:one#light", None),
+        (light, "user:one#light", Some("夜")),
         (normal, "user:three", None),
     ] {
         assert_eq!(restored(Platform::Android, key, value).as_deref(), android, "{key} {value}");
@@ -583,7 +625,7 @@ fn a_bad_item_is_skipped_and_the_rest_restored() {
         ("not text", vec![("themes/mine/theme.xml", b"\xff\xfe")]),
         ("theme.xml past 1 MB", vec![("themes/mine/theme.xml", &big)]),
         ("a layout that is none", vec![good, ("themes/mine/layouts/a.png", b"x")]),
-        ("a layout past 64 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..65 << 10])]),
+        ("a layout past 128 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..129 << 10])]),
         ("past 300 files", many),
         ("past 16 layouts", boards),
     ];
@@ -595,9 +637,13 @@ fn a_bad_item_is_skipped_and_the_rest_restored() {
     let (own, other) = (layout_xml("mine"), layout_xml("other"));
     let mine = |b: &[u8]| with_phrases(&ph, "layout", "layouts/mine.xml", &[("layouts/mine.xml", b)]);
     assert_eq!(mine(own.as_bytes()), []);
-    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..65 << 10], b"\xff"] {
+    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..129 << 10], b"\xff"] {
         assert_eq!(mine(no), bad(ItemKind::Layout));
     }
+    let later = own.replacen("label=\"", "label=\"{later:x}", 1);
+    assert_eq!(mine(later.as_bytes()), bad(ItemKind::Layout));
+    let later = later.replacen("<defaults", "<meta min-app=\"99.0.0\"/><defaults", 1);
+    assert_eq!(mine(later.as_bytes()), [skip(Some(ItemKind::Layout), SkipReason::NewerItem, 1, &["我的"])]);
     let learning = |b: &[u8]| with_phrases(&ph, "learning", "words/learning.fxlb", &[("words/learning.fxlb", b)]);
     assert_eq!(learning(&fxlb()), []);
     assert_eq!((learning(b"not a learning file"), learning(b"")), (bad(ItemKind::Learning), bad(ItemKind::Learning)));
@@ -679,8 +725,8 @@ fn a_themes_layouts_are_the_ones_the_app_draws() {
     assert_eq!(skipped("zhuyin/backspace", "zhuyin", b"<layout/>"), 1, "or its own");
     assert_eq!(skipped("qwerty/backspace", "qwerty", qwerty.as_bytes()), 1, "one the user picks is never the pack's");
     assert_eq!(skipped("zhuyin/backspace", "zhuyin.xml", zhuyin.as_bytes()), 1);
-    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 64 KB
-    for bad in [1, 20 << 10] {
+    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 128 KB
+    for bad in [1, 43 << 10] {
         let text = [zhuyin.as_bytes(), b"<!--", &vec![0xFF; bad], b"-->"].concat();
         assert_eq!(skipped("zhuyin/gone", "zhuyin", &text), 1, "{bad}");
     }
@@ -785,6 +831,13 @@ fn a_skipped_item_is_never_taken_for_an_emptied_one() {
     // another module's config, a later app's
     let x = "config/conf/x.conf";
     assert_eq!(with(vec![it("fcitx-config", x)], &[(x, b"")]), all[..3]);
+    // read whole at each opening of the keyboard: a page of options, no more
+    let conf = |bytes: usize| {
+        let c = "config/conf/chttrans.conf";
+        previewed(&written("ohos", &[], vec![it("fcitx-config", c)], &[(c, &big[..bytes])]), &phone()).skip
+    };
+    assert!(conf(64 << 10).is_empty());
+    assert_eq!(conf(1 + (64 << 10)), [skip(Some(ItemKind::FcitxConfig), SkipReason::BadItem, 1, &[])]);
 }
 
 #[test]
@@ -970,6 +1023,21 @@ fn no_more_layouts_than_the_phone_holds() {
         p.skip.iter().map(|s| (s.reason, s.count)).collect::<Vec<_>>(),
         [(SkipReason::BadItem, 100), (SkipReason::TooMany, 3)]
     );
+}
+
+#[test]
+fn a_theme_the_phone_has_is_replaced_however_many_there_are() {
+    let ph = phone();
+    let dir = ext(ph.dir.path()).join("theme/v4");
+    // with the one of its own
+    for n in 1..100 {
+        fs::create_dir_all(dir.join(format!("p{n}"))).unwrap();
+    }
+    let items = ["mine", "new"].map(|i| Item { id: Some(i.into()), ..it("theme", &format!("themes/{i}/")) }).to_vec();
+    let texts = ["mine", "new"].map(theme_named);
+    let entries = [("themes/mine/theme.xml", texts[0].as_bytes()), ("themes/new/theme.xml", texts[1].as_bytes())];
+    let p = previewed(&written("android", &[], items, &entries), &ph);
+    assert_eq!(p.skip, [skip(Some(ItemKind::Theme), SkipReason::TooMany, 1, &["new"])]);
 }
 
 #[test]
@@ -1244,6 +1312,7 @@ fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
         listed: BTreeMap::new(),
         made: BTreeMap::new(),
         switches: Vec::new(),
+        no_scheme: None,
     };
     // the external one on volume 1 written more than the one on volume 0
     for (name, bytes) in [("android/shared_prefs/p.xml", &b"x"[..]), ("android/external/profile", &[0; 5000][..])] {
@@ -1315,6 +1384,256 @@ fn the_aux_code_table_is_replaced_where_the_backup_has_one_and_never_cleared() {
     let without = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
     let p = previewed(&without, &ph);
     assert!(p.restore.iter().all(|r| r.kind != ItemKind::AuxCode), "{:?}", p.restore);
+}
+
+fn restored_on(zip: &[u8], ph: &Phone) {
+    inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    prepare(&ph.roots, &token(), &LocalState::default(), vec![]).unwrap();
+    commit(&ph.roots, &token()).unwrap();
+}
+
+fn scheme(id: &str, name: &str, ing: char) -> String {
+    let keys = SchemeKeys::built_in("XIAOHE").unwrap().write(name, id);
+    keys.replace("ing=K", &format!("ing={ing}"))
+}
+
+/// The user's schemes on the phone.
+fn schemes(ph: &Phone) -> OwnSchemes {
+    OwnSchemes::at(&ph.roots.root(RootId::Engine).path)
+}
+
+fn names_of(ph: &Phone) -> Vec<(String, String)> {
+    schemes(ph).list().into_iter().map(|s| (s.id, s.name)).collect()
+}
+
+// @Uat("SP-122")
+#[test]
+fn the_schemes_of_a_backup_join_the_phones_and_take_the_place_of_their_own() {
+    let ph = phone();
+    let of = |id: &str, name: &str, ing| scheme_file::read(scheme(id, name, ing).as_bytes()).unwrap();
+    for (id, name, ing) in
+        [("own-00000001", "手机的", 'K'), ("own-00000002", "两边都有", 'K'), ("own-00000003", "删掉的", 'L')]
+    {
+        schemes(&ph).keep(&of(id, name, ing), "", own_schemes::Place::New).unwrap();
+    }
+    schemes(&ph).delete("own-00000003").unwrap();
+    let both = scheme("own-00000002", "改过的", ';');
+    let (path, gone, bad) = (
+        format!("{SCHEMES}own-00000002.youmosp"),
+        format!("{SCHEMES}ABC.youmosp"),
+        format!("{SCHEMES}own-00000009.youmosp"),
+    );
+    let known = format!("{SCHEMES}known.tsv");
+    let ready = scheme("ABC", "智能ABC", 'Y');
+    let items = [&path, &gone, &bad, &known].map(|p| it("shuangpin", p)).to_vec();
+    let rows = "0000000000000001\town-0000000a\t别处删的\n";
+    let zip = written(
+        "ios",
+        &["shuangpin"],
+        items,
+        &[(&path, both.as_bytes()), (&gone, ready.as_bytes()), (&bad, b"junk"), (&known, rows.as_bytes())],
+    );
+    let p = previewed(&zip, &ph);
+    assert_eq!(p.restore, [Restore { kind: ItemKind::Shuangpin, count: 2, how: How::Merge }]);
+    assert_eq!(
+        p.skip.iter().map(|s| (s.kind, s.reason, s.count)).collect::<Vec<_>>(),
+        [(Some(ItemKind::Shuangpin), SkipReason::BadItem, 1)]
+    );
+    restored_on(&zip, &ph);
+    let mut here = names_of(&ph);
+    here.sort();
+    let want = [("ABC", "智能ABC"), ("own-00000001", "手机的"), ("own-00000002", "改过的")];
+    assert_eq!(here, want.map(|(i, n)| (i.to_string(), n.to_string())));
+    let deleted = |id| schemes(&ph).name_of(id).unwrap();
+    assert_eq!([deleted("own-00000003"), deleted("own-0000000a")].map(|d| d.0), ["删掉的", "别处删的"]);
+    // imported again, the one deleted here is the same scheme
+    let again = scheme("", "x", 'L').replace("编号=\n", "");
+    let again = scheme_file::read(again.as_bytes()).unwrap();
+    assert_eq!(schemes(&ph).keep(&again, "", own_schemes::Place::New).unwrap(), "own-00000003");
+}
+
+#[test]
+fn a_backup_from_before_the_schemes_leaves_the_phones_and_twenty_are_the_most() {
+    let ph = phone();
+    let finals = "QWERTYUIOPASDFGHJKLZ";
+    for ing in finals.chars().take(19) {
+        let read = scheme_file::read(scheme("", "x", ing).replace("编号=\n", "").as_bytes()).unwrap();
+        schemes(&ph).keep(&read, "", own_schemes::Place::New).unwrap();
+    }
+    let without = written("ios", &[], vec![it("auxcode", AUX_CODE)], &[(AUX_CODE, "啊=kk\n".as_bytes())]);
+    let other = phone();
+    schemes(&other).add_ready("ABC").unwrap();
+    restored_on(&without, &other);
+    assert_eq!(names_of(&other).len(), 1);
+    let paths = ["own-0000000a", "own-0000000b"].map(|id| format!("{SCHEMES}{id}.youmosp"));
+    let texts = ["own-0000000a", "own-0000000b"].map(|id| scheme(id, id, 'Z'));
+    let entries: Vec<_> = paths.iter().zip(&texts).map(|(p, t)| (p.as_str(), t.as_bytes())).collect();
+    let zip = written("ios", &[], paths.iter().map(|p| it("shuangpin", p)).collect(), &entries);
+    let p = previewed(&zip, &ph);
+    assert_eq!(p.skip.iter().map(|s| s.reason).collect::<Vec<_>>(), [SkipReason::TooMany]);
+    restored_on(&zip, &ph);
+    assert_eq!(names_of(&ph).len(), 20);
+}
+
+/// Nineteen of the user's schemes on the phone, room for one.
+fn nearly_full() -> Phone {
+    let ph = phone();
+    for ing in "QWERTYUIOPASDFGHJKL".chars() {
+        let read = scheme_file::read(scheme("", "x", ing).replace("编号=\n", "").as_bytes()).unwrap();
+        schemes(&ph).keep(&read, "", own_schemes::Place::New).unwrap();
+    }
+    ph
+}
+
+const OPTIONS: &str = "android/external/config/conf/androidengine.conf";
+
+/// A backup of `texts`' schemes typing with `typed`, `from` a platform; Android's own with its engine's options.
+fn typing_with(from: &str, typed: &str, texts: &[(&str, String)]) -> Vec<u8> {
+    let paths: Vec<String> = texts.iter().map(|(id, _)| format!("{SCHEMES}{id}.youmosp")).collect();
+    let settings = format!(r#"{{"v":{SETTINGS_V},"values":{{"ShuangpinProfile":"{typed}"}}}}"#);
+    let options = format!("PageSize=7\nShuangpinProfile={typed}\n\n[Fuzzy]\nL_N=True\n");
+    let mut items: Vec<Item> = paths.iter().map(|p| it("shuangpin", p)).collect();
+    items.push(it("settings", "settings.json"));
+    let mut entries: Vec<(&str, &[u8])> =
+        paths.iter().zip(texts).map(|(p, (_, t))| (p.as_str(), t.as_bytes())).collect();
+    entries.push(("settings.json", settings.as_bytes()));
+    if from == "android" {
+        items.push(it("android", "android/"));
+        entries.push((OPTIONS, options.as_bytes()));
+    }
+    written(from, &[], items, &entries)
+}
+
+/// 双拼's scheme by the settings a restore of `zip` on `ph` leaves, and why schemes and settings were left out.
+fn typed_after(zip: &[u8], ph: &Phone, android: bool) -> (Option<String>, Vec<(Option<ItemKind>, SkipReason)>) {
+    let p = inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    // Android's own restore places its files by its own steps
+    let staging = ph.roots.volumes()[1].as_ref().unwrap().join(RESTORE_DIR).join("t1").join(STAGING);
+    let mut steps = Vec::new();
+    if android {
+        let (src, rel) = (format!("{STAGING}/{OPTIONS}"), "config/conf/androidengine.conf".to_owned());
+        assert!(staging.join(OPTIONS).exists());
+        steps.push(Step { src: Some(src), dst: Place { root: "external".into(), rel } });
+        for n in crate::disk::names(&staged(ph, 0, SCHEMES)).unwrap_or_default() {
+            let dst = Place { root: "engine".into(), rel: format!("shuangpin/{n}") };
+            steps.push(Step { src: Some(format!("{STAGING}/{SCHEMES}{n}")), dst });
+        }
+    }
+    let input_methods_json = r#"{"v":1,"enabled":["pinyin"],"offered":["pinyin"]}"#.to_owned();
+    prepare(&ph.roots, &token(), &LocalState { input_methods_json, ..LocalState::default() }, steps).unwrap();
+    let mut pending = commit(&ph.roots, &token()).unwrap();
+    let typed = if android {
+        let text = fs::read_to_string(ext(ph.dir.path()).join("config/conf/androidengine.conf")).unwrap();
+        assert!(text.starts_with("PageSize=7\n") && text.ends_with("\n\n[Fuzzy]\nL_N=True\n"), "{text}");
+        text.lines().find_map(|l| l.strip_prefix("ShuangpinProfile=").map(str::to_owned))
+    } else {
+        let json: serde_json::Value = serde_json::from_str(pending.settings_json.as_deref().unwrap_or("{}")).unwrap();
+        json["values"]["ShuangpinProfile"].as_str().map(str::to_owned)
+    };
+    while let Some(step) = pending.steps.first().cloned() {
+        pending = platform_step_done(&ph.roots, &pending.turn, &step).unwrap();
+    }
+    (typed, p.skip.iter().map(|s| (s.kind, s.reason)).collect())
+}
+
+// @Uat("SP-122")
+#[test]
+fn the_scheme_a_backup_types_with_comes_first_or_its_setting_stays_behind() {
+    let two = ["own-0000000a", "own-0000000b"].map(|id| (id, scheme(id, id, 'Z')));
+    let bad = [two[0].clone(), ("own-0000000b", "junk".to_owned())];
+    let left = (Some(ItemKind::Shuangpin), SkipReason::TooMany);
+    for from in ["ios", "android"] {
+        let android = from == "android";
+        let ph = nearly_full();
+        let after = typed_after(&typing_with(from, "own-0000000b", &two), &ph, android);
+        assert_eq!(after, (Some("own-0000000b".into()), vec![left]), "{from}");
+        assert!(schemes(&ph).load("own-0000000b").is_some() && schemes(&ph).load("own-0000000a").is_none());
+
+        // no room at all, or a file that does not read
+        for (n, texts, why) in [(1, &two[..], SkipReason::TooMany), (0, &bad[..], SkipReason::BadItem)] {
+            let ph = nearly_full();
+            if n == 1 {
+                schemes(&ph).add_ready("ABC").unwrap();
+            }
+            fs::create_dir_all(ext(ph.dir.path()).join("config/conf")).unwrap();
+            let own = ext(ph.dir.path()).join("config/conf/androidengine.conf");
+            fs::write(own, "ShuangpinProfile=MS\n").unwrap();
+            let (typed, skip) = typed_after(&typing_with(from, "own-0000000b", texts), &ph, android);
+            assert_eq!(typed.as_deref(), android.then_some("MS"), "{from} {why:?}");
+            assert_eq!(skip.contains(&(Some(ItemKind::Settings), why)), !android, "{skip:?}");
+        }
+        // one that needs no file
+        let ph = nearly_full();
+        assert_eq!(typed_after(&typing_with(from, "Sogou", &[]), &ph, android).0.as_deref(), Some("Sogou"));
+    }
+}
+
+/// `from-0.8.0.zip`: what 0.8.0's own code wrote (tag v0.8.0, `youmo-backup again android`), typing with 微软, a place
+/// pinned under it.
+// @Uat("SP-122")
+#[test]
+fn a_backup_0_8_0_wrote_is_restored_whole() {
+    let ph = phone();
+    schemes(&ph).add_ready("ABC").unwrap();
+    let zip = include_bytes!("../../tests/from-0.8.0.zip");
+    assert_eq!(typed_after(zip, &ph, false), (Some("MS".into()), vec![]));
+    assert_eq!(names_of(&ph), [("ABC".to_owned(), "智能ABC".to_owned())], "the phone's own stay");
+    let engine = &ph.roots.root(RootId::Engine).path;
+    let stash = crate::disk::names(&engine.join("learn.restore")).unwrap();
+    let words = fs::read(engine.join("learn.restore").join(&stash[0]).join("learning.fxlb")).unwrap();
+    let words = youmo_engine::learn::backup::learn_backup::read(&words).unwrap();
+    let rows = format!("{:?}", words.state.snapshot(words.state.cut));
+    let pinned = format!("{:?}", "sp:MS".encode_utf16().collect::<Vec<u16>>());
+    assert!(rows.contains(&pinned), "{rows}");
+}
+
+#[test]
+fn a_thousand_deleted_schemes_are_still_known_after_a_restore() {
+    let ph = phone();
+    let name = "\u{20000}".repeat(scheme_file::MOST_NAME);
+    let rows: String = (0..1000).map(|i| format!("{i:016x}\town-{i:08x}\t{name}\n")).collect();
+    assert!(rows.len() > 64 << 10);
+    let known = format!("{SCHEMES}known.tsv");
+    let zip = written("ios", &[], vec![it("shuangpin", &known)], &[(&known, rows.as_bytes())]);
+    assert_eq!(previewed(&zip, &ph).skip, []);
+    restored_on(&zip, &ph);
+    assert_eq!(schemes(&ph).name_of("own-00000000"), Some((name, false)));
+}
+
+#[test]
+fn a_restored_schemes_name_is_numbered_where_another_has_it() {
+    let ph = phone();
+    let of = |id: &str, name: &str| scheme_file::read(scheme(id, name, 'K').as_bytes()).unwrap();
+    for (id, name) in [("own-00000001", "同名"), ("own-00000002", "换掉的")] {
+        schemes(&ph).keep(&of(id, name), "", own_schemes::Place::New).unwrap();
+    }
+    let ids = ["own-00000002", "own-0000000a", "own-0000000b"];
+    let texts = [scheme(ids[0], "同名", 'L'), scheme(ids[1], "同名", 'Z'), scheme(ids[2], "换掉的", 'X')];
+    let paths = ids.map(|id| format!("{SCHEMES}{id}.youmosp"));
+    let known = format!("{SCHEMES}known.tsv");
+    let rows = "0000000000000001\town-0000000a\t同名\n";
+    let mut entries: Vec<_> = paths.iter().zip(&texts).map(|(p, t)| (p.as_str(), t.as_bytes())).collect();
+    entries.push((&known, rows.as_bytes()));
+    let items = entries.iter().map(|(p, _)| it("shuangpin", p)).collect();
+    restored_on(&written("ios", &[], items, &entries), &ph);
+    let mut here = names_of(&ph);
+    here.sort();
+    let want = [("own-00000001", "同名"), (ids[0], "同名 2"), (ids[1], "同名 3"), (ids[2], "换掉的")];
+    assert_eq!(here, want.map(|(i, n)| (i.to_string(), n.to_string())));
+    schemes(&ph).delete(ids[1]).unwrap();
+    assert_eq!(schemes(&ph).name_of(ids[1]).unwrap().0, "同名 3");
+}
+
+// the phone's own backup put back
+#[test]
+fn a_restored_scheme_the_phone_has_keeps_its_name() {
+    let ph = phone();
+    let mine = scheme("own-00000001", "我的双拼", 'L');
+    schemes(&ph).keep(&scheme_file::read(mine.as_bytes()).unwrap(), "", own_schemes::Place::New).unwrap();
+    let path = format!("{SCHEMES}own-00000001.youmosp");
+    let zip = written("ios", &[], vec![it("shuangpin", &path)], &[(&path, mine.as_bytes())]);
+    restored_on(&zip, &ph);
+    assert_eq!(names_of(&ph), [("own-00000001".to_string(), "我的双拼".to_string())]);
 }
 
 fn quick(ph: &Phone) -> Vec<String> {

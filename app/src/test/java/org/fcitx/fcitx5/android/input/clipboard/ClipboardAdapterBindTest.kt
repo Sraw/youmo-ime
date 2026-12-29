@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.clipboard
 
 import android.app.Activity
 import android.os.Looper
+import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.paging.Pager
@@ -61,7 +62,9 @@ class ClipboardAdapterBindTest {
                 pasted += entry.text
             }
             override fun onFavorite(id: Int) = Unit
+            override fun onFavoriteTo(view: View, id: Int) = Unit
             override fun onUnfavorite(id: Int) = Unit
+            override fun onMoveTo(view: View, id: Int) = Unit
             override fun onMoveFirst(id: Int) = Unit
             override fun onEdit(id: Int) = Unit
             override fun onSplit(entry: ClipboardEntry) = Unit

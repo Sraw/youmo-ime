@@ -6,14 +6,15 @@
 use crate::small::*;
 use std::cell::RefCell;
 use std::rc::Rc;
+use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::control::learning_op::{CandidateAct, LearningResult, NO_UNDO};
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::phrase::{CommonWords, CustomPhrases};
-use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys};
+use youmo_engine::pinyin::{Corrections, Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys};
 use youmo_engine::runtime::assets::files;
-use youmo_engine::runtime::im::{ENGLISH, SHUANGPIN, SHUANGPIN_KEYS18, T9, ZHUYIN};
-use youmo_engine::runtime::keyboard::{event, pinyin_nine_key, syllable_key};
+use youmo_engine::runtime::im::{ENGLISH, SHUANGPIN, SHUANGPIN_KEYS18, STROKE, T9, ZHUYIN};
+use youmo_engine::runtime::keyboard::{INK, event, pinyin_nine_key, syllable_key};
 use youmo_engine::runtime::lexicon::{Additions, Save};
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
 use youmo_engine::runtime::{Engines, UserWordKind};
@@ -333,6 +334,7 @@ fn toward(left: u16) -> Touch {
         dy: 0.0,
         width_dp: 36.0,
         height_dp: 52.0,
+        stacked: false,
         near: vec![Near { char: left, nx: -1.0, ny: 0.0, nw: 1.0, nh: 1.0, stacked: false }],
     }
 }
@@ -377,6 +379,27 @@ fn settings_shape_what_is_typed_after_them_and_setting_them_again_changes_nothin
         assert_eq!(e.afresh(PINYIN, "li"), NI);
         e.set_settings(set);
         assert_eq!(text(&e.keys(PINYIN, " ").commit), "你", "still typed");
+    });
+}
+
+#[test]
+fn a_correction_turned_on_alone_is_read_from_the_next_key_on() {
+    World::new().run(|e| {
+        let read = |e: &mut Engines<'_>, keys: &str| e.afresh(PINYIN, keys).contains(&"好".to_string());
+        let off = Corrections::default();
+        let on = |corrections| EngineSettings { corrections, abbreviations: false, ..EngineSettings::default() };
+        e.set_settings(on(off));
+        assert_eq!(["haao", "honi", "aho"].map(|keys| read(e, keys)), [false; 3]);
+        for (corrections, keys) in [
+            (Corrections { twice: true, ..off }, "haao"),
+            (Corrections { missed: true, ..off }, "honi"),
+            (Corrections { swapped: true, ..off }, "aho"),
+        ] {
+            e.set_settings(on(corrections));
+            assert!(read(e, keys), "{keys}");
+        }
+        e.set_settings(on(off));
+        assert!(!read(e, "aho"));
     });
 }
 
@@ -646,5 +669,336 @@ fn what_a_setting_turned_off_adds_to_a_tables_word_is_not_offered() {
                 assert_eq!(shown.iter().any(|t| t.contains(adds)), offered, "{word}: {shown:?}");
             }
         }
+    });
+}
+
+/// 耕 is likelier than 庚 but after 你, than 羹 but after 。; 乙 is likelier than 甲 but after ，; both on one key of each keyboard, and 丙 follows ，甲.
+fn commas() -> World {
+    let data = Pinyin::new()
+        .word("你", -2.0, "ni")
+        .word("，", -2.0, "o")
+        .word("甲", -3.0, "jia")
+        .word("乙", -2.5, "jia")
+        .after("，", "甲", -0.3)
+        .word("丙", -4.0, "bing")
+        .word("丁", -4.0, "ding")
+        .after("甲", "丁", -0.6)
+        .word("。", -2.0, "o")
+        .word("耕", -2.5, "geng")
+        .word("庚", -3.0, "geng")
+        .after("你", "庚", -0.3)
+        .word("羹", -3.0, "geng")
+        .after("。", "羹", -0.3)
+        .with(|b| b.model.ngram(&["，", "甲", "丙"], -0.1, 0.0).unwrap());
+    let mut w = World::of(data);
+    w.put_table(
+        "wbx.data",
+        wubi(&[("aaaa", "乙"), ("aaaa", "甲"), ("bbbb", "丙"), ("cccc", "丁"), ("dddd", "你"), ("dddd", "妮")]),
+    );
+    w.put(files::STROKE_DATA, strokes(&[("你", "p"), ("甲", "hh"), ("乙", "hh"), ("丙", "s"), ("丁", "n")]));
+    w
+}
+
+/// One of [texts] written on [im]'s pad.
+fn written(e: &mut Engines<'_>, im: &str, texts: &[&str]) {
+    let reading = InkReading::new(texts.iter().map(|t| u16s(t)).collect(), vec![0.0; texts.len()]);
+    let ink = Action::Ink { piece: e.ink_ended() + 1, reading: Some(reading) };
+    e.sent(im, INK, &ink);
+}
+
+/// What stands first for 甲 and 乙 typed next on each: pinyin, its nine keys, 五笔, strokes and the pad over pinyin's
+/// keys.
+fn firsts(e: &mut Engines<'_>, before: impl Fn(&mut Engines<'_>, &str)) -> [String; 5] {
+    let nine = ['5', '4', '2'].map(|c| pinyin_nine_key(c as u16));
+    let mut of = |im: &'static str, keys: &dyn Fn(&mut Engines<'_>)| {
+        // the keyboard in use from here on
+        keys(e);
+        e.reset(im);
+        before(e, im);
+        keys(e);
+        let first = e.listed(im)[0].clone();
+        e.press(im, event::RESET, event::RESET_DROP);
+        first
+    };
+    [
+        of(PINYIN, &|e| drop(e.keys(PINYIN, "jia"))),
+        of(PINYIN, &|e| drop(e.codes(PINYIN, &nine))),
+        of(WUBI, &|e| drop(e.keys(WUBI, "aaaa"))),
+        of(STROKE, &|e| drop(e.keys(STROKE, "hh"))),
+        of(PINYIN, &|e| written(e, PINYIN, &["乙", "甲"])),
+    ]
+}
+
+// a key the engine leaves to the app, then what the app typed for it
+fn passed(e: &mut Engines<'_>, im: &str, key: char, typed: char) {
+    e.press(im, event::CHAR, key as i32);
+    e.press(im, event::TYPED, typed as i32);
+}
+
+// @Uat("PY-433", "PY-434")
+#[test]
+fn a_space_or_a_comma_ranks_what_follows_on_every_keyboard_told_or_typed() {
+    commas().run(|e| {
+        let (after, plain) = (["甲"; 5], ["乙"; 5]);
+        for (text, want) in [("你", plain), ("你，", after), ("你 ", after), ("a ", plain)] {
+            assert_eq!(firsts(e, |e, im| e.before(im, text)), want, "{text:?} told");
+        }
+        for (key, typed, want) in [(' ', ' ', after), (' ', '\u{3000}', after), (',', '，', after), ('1', '1', plain)]
+        {
+            let first = firsts(e, |e, im| {
+                e.before(im, "你");
+                passed(e, im, key, typed);
+            });
+            assert_eq!(first, want, "{typed:?} typed");
+        }
+        let first = firsts(e, |e, im| {
+            e.before(im, "你");
+            passed(e, im, ' ', ' ');
+            e.press(im, event::ENTER, 0);
+        });
+        assert_eq!(first, plain, "a line begun after the space");
+        for (backspaces, want) in [(1, after), (2, plain)] {
+            let first = firsts(e, |e, im| {
+                e.before(im, "你");
+                passed(e, im, ' ', ' ');
+                passed(e, im, ' ', ' ');
+                for _ in 0..backspaces {
+                    e.press(im, event::BACKSPACE, 0);
+                }
+            });
+            assert_eq!(first, want, "{backspaces} of two spaces taken back");
+        }
+        let first = firsts(e, |e, im| {
+            e.before(im, "你");
+            passed(e, im, ' ', ' ');
+            e.before(im, "你");
+        });
+        assert_eq!(first, plain, "the app left the space out and tells so");
+    });
+}
+
+// what 甲 alone after a comma is followed by, on the keyboards whose 联想 reads the text itself and in pinyin
+// @Uat("PY-433")
+#[test]
+fn what_is_offered_after_a_word_after_a_space_is_as_after_a_comma() {
+    commas().run(|e| {
+        for (im, keys) in [(PINYIN, "jia"), (WUBI, "aaaa"), (STROKE, "hh")] {
+            for (text, want) in [("你", "丁"), ("你，", "丙"), ("你 ", "丙")] {
+                e.reset(im);
+                e.before(im, text);
+                e.keys(im, keys);
+                e.pick(im, "甲");
+                assert_eq!(e.listed(im)[0], want, "{im} after {text:?}");
+            }
+        }
+    });
+}
+
+/// What 甲 is learned after, typed on [im] with [keys] (none: written).
+fn learned_after(im: &str, keys: &str, before: impl Fn(&mut Engines<'_>)) -> Vec<String> {
+    let disk = Disk::new();
+    let mut w = commas().on(disk.files());
+    w.settings = EngineSettings { prediction: false, ..EngineSettings::default() };
+    w.run(|e| {
+        e.reset(im);
+        before(e);
+        if keys.is_empty() {
+            written(e, im, &["乙", "甲"]);
+        } else {
+            e.keys(im, keys);
+        }
+        e.pick(im, "甲");
+        e.reset(im);
+    });
+    disk.records()
+        .into_iter()
+        .filter_map(|r| if let LearnRecord::Commit(c) = r { Some(c.rows) } else { None })
+        .flatten()
+        .filter(|r| r.words.text == u16s("甲"))
+        .map(|r| text(&r.prev))
+        .collect()
+}
+
+// @Uat("PY-433")
+#[test]
+fn what_the_app_typed_changes_nothing_learned() {
+    // none: written on its pad
+    for (im, ni, jia) in [
+        (PINYIN, "ni", "jia"),
+        (PINYIN, "ni", ""),
+        (PINYIN, "", "jia"),
+        (PINYIN, "", ""),
+        (WUBI, "dddd", "aaaa"),
+        (STROKE, "p", "hh"),
+        (STROKE, "p", ""),
+        (STROKE, "", "hh"),
+        (STROKE, "", ""),
+    ] {
+        let ni = |e: &mut Engines<'_>| {
+            if ni.is_empty() {
+                written(e, im, &["你"]);
+            } else {
+                e.keys(im, ni);
+            }
+            e.pick(im, "你");
+        };
+        for (key, typed) in [(' ', ' '), (',', '，')] {
+            for (inked, backspaces) in [(false, 0), (false, 1), (true, 1)] {
+                let [untold, told] = [false, true].map(|told| {
+                    learned_after(im, jia, |e| {
+                        ni(e);
+                        e.press(im, event::CHAR, key as i32);
+                        if told {
+                            e.press(im, event::TYPED, typed as i32);
+                        }
+                        if inked {
+                            written(e, im, &["乙"]);
+                            e.press(im, event::BACKSPACE, 0);
+                        }
+                        for _ in 0..backspaces {
+                            e.press(im, event::BACKSPACE, 0);
+                        }
+                    })
+                });
+                let at = format!("{im} {jia:?} after {typed:?}, {backspaces} taken back, written before: {inked}");
+                assert_eq!(told, untold, "{at}");
+                assert!(backspaces > 0 || !told.contains(&"你".to_string()), "{at}: {told:?}");
+            }
+        }
+    }
+    // the space taken back and the field telling what is there, the word is one the next follows again
+    let again = learned_after(PINYIN, "jia", |e| {
+        e.before(PINYIN, "你");
+        passed(e, PINYIN, ' ', ' ');
+        e.press(PINYIN, event::BACKSPACE, 0);
+        e.before(PINYIN, "你");
+    });
+    assert_eq!(again, ["你"]);
+}
+
+// @Uat("PY-433")
+#[test]
+fn a_character_taken_back_leaves_the_words_before_it_told_or_typed() {
+    commas().run(|e| {
+        let geng = |e: &mut Engines<'_>, before: &dyn Fn(&mut Engines<'_>)| {
+            e.reset(PINYIN);
+            before(e);
+            e.keys(PINYIN, "geng");
+            let first = e.listed(PINYIN)[0].clone();
+            e.press(PINYIN, event::RESET, event::RESET_DROP);
+            first
+        };
+        for (text, key, want) in [("你", '1', "庚"), ("你", ' ', "庚"), ("你。", ' ', "羹"), ("你。", '1', "羹")]
+        {
+            let typed = geng(e, &|e| {
+                e.before(PINYIN, text);
+                passed(e, PINYIN, key, key);
+                e.press(PINYIN, event::BACKSPACE, 0);
+            });
+            assert_eq!(typed, want, "{text:?} then {key:?}");
+        }
+        assert_eq!(geng(e, &|e| e.before(PINYIN, "你1")), "耕");
+        let told = geng(e, &|e| {
+            e.before(PINYIN, "你1");
+            e.press(PINYIN, event::BACKSPACE, 0);
+        });
+        assert_eq!(told, "庚", "told with the digit");
+        // the mark put 你 in itself
+        let put_in = geng(e, &|e| {
+            assert_eq!(text(&e.keys(PINYIN, "ni,").commit), "你");
+            e.press(PINYIN, event::TYPED, '，' as i32);
+            e.press(PINYIN, event::BACKSPACE, 0);
+        });
+        assert_eq!(put_in, "庚", "a mark straight after what was typed");
+        let written = geng(e, &|e| {
+            written(e, PINYIN, &["你"]);
+            e.pick(PINYIN, "你");
+        });
+        assert_eq!(written, "庚", "the pad's word");
+    });
+}
+
+// @Uat("PY-433")
+#[test]
+fn the_first_thing_written_follows_what_was_typed() {
+    commas().run(|e| {
+        e.keys(PINYIN, "ni");
+        e.pick(PINYIN, "你");
+        passed(e, PINYIN, ' ', ' ');
+        written(e, PINYIN, &["乙", "甲"]);
+        assert_eq!(e.listed(PINYIN)[0], "甲");
+    });
+}
+
+// @Uat("PY-433")
+#[test]
+fn a_space_typed_and_taken_back_leaves_habits_and_the_word_before_as_untold() {
+    let [untold, told] = [false, true].map(|told| {
+        let disk = Disk::new();
+        let data = Pinyin::new()
+            .word("你", -2.0, "ni")
+            .word("，", -2.0, "o")
+            .word("甲", -3.0, "jia")
+            .word("乙", -2.5, "jia")
+            .word("丁", -4.0, "ding")
+            .word("你甲", -1.0, "ni jia");
+        let mut w = World::of(data).on(disk.files());
+        w.settings = EngineSettings { prediction: false, ..EngineSettings::default() };
+        let first = w.run(|e| {
+            let picked = |e: &mut Engines<'_>, before: &str, word: &str| {
+                e.reset(PINYIN);
+                e.before(PINYIN, before);
+                e.keys(PINYIN, "jia");
+                e.pick(PINYIN, word);
+            };
+            for _ in 0..2 {
+                picked(e, "你", "甲");
+            }
+            for _ in 0..3 {
+                picked(e, "", "乙");
+            }
+            e.reset(PINYIN);
+            e.before(PINYIN, "你");
+            assert_eq!(listed(&e.keys(PINYIN, "jia"))[0], "甲", "what was picked after 你");
+            e.reset(PINYIN);
+            e.before(PINYIN, "你");
+            e.press(PINYIN, event::CHAR, ' ' as i32);
+            if told {
+                e.press(PINYIN, event::TYPED, ' ' as i32);
+            }
+            e.press(PINYIN, event::BACKSPACE, 0);
+            let first = listed(&e.keys(PINYIN, "jia"))[0].clone();
+            // 你甲 is a word, but not typed here
+            e.pick(PINYIN, "甲");
+            e.keys(PINYIN, "ding");
+            e.pick(PINYIN, "丁");
+            e.reset(PINYIN);
+            first
+        });
+        let commits =
+            disk.records().into_iter().filter_map(|r| if let LearnRecord::Commit(c) = r { Some(c) } else { None });
+        let ding = commits.flat_map(|c| c.rows).filter(|r| r.words.text == u16s("丁")).map(|r| text(&r.prev));
+        (first, ding.collect::<Vec<_>>())
+    });
+    assert_eq!(told, untold);
+    assert_eq!(told, ("乙".to_string(), vec!["甲".to_string()]));
+}
+
+// @Uat("PY-433")
+#[test]
+fn blocking_the_word_before_a_space_taken_back_leaves_the_ranking_after_it() {
+    commas().run(|e| {
+        e.reset(PINYIN);
+        e.before(PINYIN, "你");
+        e.press(PINYIN, event::CHAR, ' ' as i32);
+        e.press(PINYIN, event::TYPED, ' ' as i32);
+        e.press(PINYIN, event::BACKSPACE, 0);
+        e.keys(PINYIN, "ni");
+        let at = e.at(PINYIN, "你");
+        e.press(PINYIN, event::BLOCK, at);
+        e.press(PINYIN, event::BACKSPACE, 0);
+        e.press(PINYIN, event::BACKSPACE, 0);
+        // nothing is learned after that 你, so it has nothing to forget
+        assert_eq!(listed(&e.keys(PINYIN, "geng"))[0], "庚");
     });
 }

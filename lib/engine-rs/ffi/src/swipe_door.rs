@@ -9,22 +9,24 @@ use jni_sys::{
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ffi::c_void;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use youmo_board::glide::Ways;
 use youmo_board::key_gesture::{Event, GestureType, KeyGesture};
 use youmo_board::key_swipe::{self, Lift, Preview};
 use youmo_board::key_swipe_touch::{
     self, Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds, own_ways,
 };
+use youmo_board::live_texts::LiveTexts;
 use youmo_board::shortcut::{KeyCommand, KeyShortcut};
 use youmo_board::space_cursor::Line;
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, Way};
-use youmo_engine::phrase::{Now, TextVariables};
+use youmo_engine::phrase::{Now, Phrase, TextVariables};
 use youmo_scene::keys::KeyId;
 
 use crate::board_door::{string, units};
 use crate::board_touch_door::{boxed, release};
 use crate::jni_door::method;
+use crate::policy_door::{In, Out};
 use crate::touch_door::{Lent, bind, guarded, ids, thrown};
 
 // RustKeySwipes' codes
@@ -144,6 +146,62 @@ pub(crate) fn now_of(now: i64) -> Now {
 #[uniffi::export]
 pub fn text_variables_expand(template: String, clock: i64) -> String {
     TextVariables::expand(&template, &now_of(clock))
+}
+
+/// A custom phrase's value as its editor shows it: 使用变量 ticked or not ([Phrase::form_of]).
+#[derive(uniffi::Record)]
+pub struct CustomPhraseForm {
+    pub text: String,
+    pub ticked: bool,
+}
+
+#[uniffi::export]
+pub fn custom_phrase_form(value: String) -> CustomPhraseForm {
+    let (text, ticked) = Phrase::form_of(&value);
+    CustomPhraseForm { text, ticked }
+}
+
+/// What it is stored as again ([Phrase::value_of]).
+#[uniffi::export]
+pub fn custom_phrase_value(text: String, ticked: bool) -> String {
+    Phrase::value_of(&text, ticked)
+}
+
+/// [youmo_board::live_texts::LiveTexts]: `clock` Kotlin's `clockNumber`, `ms` the wall clock's.
+#[derive(uniffi::Object, Default)]
+pub struct RustLiveTexts {
+    texts: Mutex<LiveTexts>,
+}
+
+#[uniffi::export]
+impl RustLiveTexts {
+    #[uniffi::constructor]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn show(&self, by: String, templates: Vec<String>, clock: i64) {
+        self.locked().show(&by, templates, clock);
+    }
+
+    pub fn seen(&self, seen: bool) {
+        self.locked().seen(seen);
+    }
+
+    pub fn turn(&self, clock: i64) -> Vec<String> {
+        self.locked().turn(clock)
+    }
+
+    /// -1: no timer.
+    pub fn wait(&self, ms: i64) -> i64 {
+        self.locked().wait(ms).unwrap_or(-1)
+    }
+}
+
+impl RustLiveTexts {
+    fn locked(&self) -> MutexGuard<'_, LiveTexts> {
+        self.texts.lock().unwrap_or_else(PoisonError::into_inner)
+    }
 }
 
 impl Caller<'_> {
@@ -339,6 +397,12 @@ unsafe fn swipes<'a>(handle: jlong) -> &'a Swipes {
     unsafe { &*(handle as usize as *const Swipes) }
 }
 
+/// RustSwipeThresholds'.
+pub(crate) fn thresholds(i: &mut In) -> Out {
+    let t = Thresholds::of(i.float());
+    Out::default().all([t.swipe, t.disabled, t.select, t.line], |o, px| o.text(&px.to_string()))
+}
+
 unsafe extern "system" fn make(
     _: *mut JNIEnv,
     _: jclass,
@@ -460,6 +524,7 @@ fn code(shortcut: &KeyShortcut) -> Option<String> {
     match shortcut {
         KeyShortcut::Command(command) => Some(format!("c{}", command.key())),
         KeyShortcut::Text { text, variables } => Some(format!("{}{text}", if *variables { 'v' } else { 't' })),
+        KeyShortcut::Press(c) => Some(format!("p{c}")),
         KeyShortcut::None => None,
     }
 }

@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.guide.ImPicks
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
@@ -140,7 +141,7 @@ class ImPicksFragment : Fragment() {
     }
 
     /** Pinyin's keyboards; a layout of the user's in use shown too, kept, never picked anew. */
-    private fun choices(now: ImPicks.Now): List<ImKeyboard> = ImPicks.keyboards() + listOfNotNull(ImKeyboard.CUSTOM.takeIf { now.keyboard == it })
+    private fun choices(now: ImPicks.Now): List<ImKeyboard> = ImPicks.keyboards(RustImKeyboards) + listOfNotNull(ImKeyboard.CUSTOM.takeIf { now.keyboard == it })
 
     private fun build(now: ImPicks.Now) {
         val ctx = requireContext()
@@ -205,7 +206,8 @@ class ImPicksFragment : Fragment() {
         }
         val group = RadioGroup(ctx)
         group.addView(text(R.string.guide_ims_scheme, 14f))
-        for (scheme in ImPicks.SCHEMES) {
+        // 小鹤, the default, first; the user's own already on the phone too; none is added here
+        for (scheme in ShuangpinNames.offered(ctx, model.picks.value?.scheme.orEmpty()).sortedByDescending { it == EngineSettings.XIAOHE }) {
             group.addView(RadioButton(ctx).apply {
                 id = View.generateViewId()
                 schemeButtons[scheme] = this

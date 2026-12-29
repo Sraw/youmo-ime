@@ -38,23 +38,23 @@ class ThemeListAdapterTest {
     @Test
     fun deletingAThemeAfterTheActiveOneLeavesTheMarkWhereItWas() {
         val list = adapter(a, x, y, b).apply { setSelectedThemes(a) }
-        list.removeTheme("b")
+        list.removeTheme(b)
         assertEquals(listOf("a" to State.Selected, "x" to State.Normal, "y" to State.Normal), list.marks())
-        list.removeTheme("x")
+        list.removeTheme(x)
         assertEquals(listOf("a" to State.Selected, "y" to State.Normal), list.marks())
     }
 
     @Test
     fun deletingAThemeBeforeTheMarkedOnesMovesTheirMarksUpWithThem() {
         val list = adapter(a, x, y, b).apply { setSelectedThemes(b, light = x, dark = y) }
-        list.removeTheme("a")
+        list.removeTheme(a)
         assertEquals(listOf("x" to State.LightMode, "y" to State.DarkMode, "b" to State.Selected), list.marks())
     }
 
     @Test
     fun deletingTheActiveThemeLeavesNoRowMarked() {
         val list = adapter(a, x, y, b).apply { setSelectedThemes(x) }
-        list.removeTheme("x")
+        list.removeTheme(x)
         assertEquals(listOf("a" to State.Normal, "y" to State.Normal, "b" to State.Normal), list.marks())
     }
 
@@ -125,14 +125,14 @@ class ThemeListAdapterTest {
         val dark = Theme.Pack("x#dark", true, "x", "/x", 0)
         val list = adapter(a, x, light, dark, b).apply { setSelectedThemes(b) }
         // the version the card doesn't show still removes the pack's card; the 3.0 "x" kept
-        list.removeTheme(dark as Theme)
+        list.removeTheme(dark)
         assertEquals(listOf("a", "x", "b"), list.entries.map { it.name })
         assertEquals("b" to State.Selected, list.marks().last())
         // a theme no card shows: nothing removed
-        list.removeTheme(Theme.Pack("z", false, "z", "/z", 0) as Theme)
+        list.removeTheme(Theme.Pack("z", false, "z", "/z", 0))
         assertEquals(listOf("a", "x", "b"), list.entries.map { it.name })
         // the 3.0 theme of the pack's name: its own card
-        list.removeTheme(x as Theme)
+        list.removeTheme(x)
         assertEquals(listOf("a", "b"), list.entries.map { it.name })
         assertEquals(listOf("a" to State.Normal, "b" to State.Selected), list.marks())
     }

@@ -6,6 +6,7 @@
 use crate::small::*;
 use std::sync::atomic::Ordering::SeqCst;
 use youmo_engine::learn::control::backup_ops::BackupOp;
+use youmo_engine::learn::control::learning_control::TakenBack;
 use youmo_engine::learn::control::learning_op::{BlockScope, CandidateAct, LearningOp, LearningResult, MenuItem};
 use youmo_engine::runtime::im::{ENGLISH, SHUANGPIN, T9};
 use youmo_engine::runtime::keyboard::event;
@@ -612,6 +613,34 @@ fn an_import_dropped_leaves_the_users_own_words_and_comes_back_by_its_undo() {
 }
 
 #[test]
+fn a_word_two_imports_have_stays_till_both_are_dropped() {
+    let disk = Disk::new();
+    World::new().on(disk.files()).run(|e| {
+        let left = |e: &mut Engines| e.import_batches().iter().map(|b| b.left).collect::<Vec<_>>();
+        assert_eq!(import(e, &["妮浩 ni'hao", "浩妮 hao'ni"]).imported, 2);
+        // the same file again is no other batch
+        assert_eq!((import(e, &["浩妮 hao'ni", "妮浩 ni'hao"]).imported, left(e)), (0, vec![2]));
+        // the new one alone is told; each word is counted once
+        assert_eq!((import(e, &["浩拟 hao'ni", "浩妮 hao'ni"]).imported, left(e)), (1, vec![2, 1]));
+        let ids: Vec<i32> = e.import_batches().iter().map(|b| b.id).collect();
+        assert_eq!(e.drop_import(ids[0]), Some(1), "the one no other has");
+        assert_eq!(left(e), [2]);
+        assert!(offers(e, PINYIN, "haoni", "浩妮") && !offers(e, PINYIN, "nihao", "妮浩"));
+        assert!(e.restore_import(ids[0]));
+        assert_eq!(left(e), [2, 1]);
+        // out of the file too, then taken back
+        assert_eq!(e.drop_import(ids[0]), Some(1));
+        let undo = e.dropped_import(ids[0]).unwrap();
+        assert!(e.purge_import(ids[0]));
+        assert_eq!(e.put_back_within(&undo, 2), TakenBack::Full, "one word more");
+        assert_eq!(e.put_back_within(&undo, 3), TakenBack::Done);
+        assert_eq!((e.put_back_within(&undo, 3), left(e)), (TakenBack::Gone, vec![2, 1]));
+        assert_eq!((e.drop_import(ids[1]), offers(e, PINYIN, "haoni", "浩妮")), (Some(1), true));
+        assert_eq!((e.drop_import(ids[0]), offers(e, PINYIN, "haoni", "浩妮")), (Some(2), false));
+    });
+}
+
+#[test]
 fn a_word_deleted_comes_back_to_its_place_in_the_list_by_its_undo() {
     let disk = Disk::new();
     world().on(disk.files()).run(|e| {
@@ -623,5 +652,19 @@ fn a_word_deleted_comes_back_to_its_place_in_the_list_by_its_undo() {
         e.apply(Some(PINYIN), &LearningOp::Undo(undo));
         assert_eq!(e.words(Added), ["妮浩", "星航"]);
         assert!(offers(e, PINYIN, "nihao", "妮浩"));
+    });
+}
+
+// @Uat("WD-46")
+#[test]
+fn an_export_the_disk_refuses_learns_only_what_it_says() {
+    let disk = Disk::new();
+    world().on(disk.files()).run(|e| {
+        assert_eq!(learned(e), []);
+        disk.refusing.full.store(true, SeqCst);
+        assert_eq!(import_export(e, &["~ 拟好 ni'hao 2.0"]).learned, 0);
+        assert_eq!(learned(e), []);
+        disk.refusing.full.store(false, SeqCst);
+        assert_eq!(import_export(e, &["~ 拟好 ni'hao 2.0"]).learned, 1);
     });
 }

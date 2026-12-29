@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  lookForPack, OpenPack, PackDoors, PackFound, PackGate, packLine, PackLook, packToUse, PackTries, PackWatch
+  lookForPack, OpenPack, PACK_PAGES, PackDoors, PackFound, PackGate, packLine, PackLook, packToUse, PackTries, PackWatch
 } from '../main/ets/common/Packs';
 import { NO_FILE } from '../main/ets/common/Files';
 import { PackImports, PackRun, PART_NAME } from '../main/ets/common/PackImports';
@@ -146,6 +146,12 @@ function look(d: Doors): PackLook {
 
 export default function packsTest() {
   describe('Packs', () => {
+    // @Uat("SET-18")
+    it('a_pack_is_downloaded_from_either_page', 0, () => {
+      expect(Array.from(PACK_PAGES.entries()).map((p: [string, string]) => p.join(' ')).join('|')).assertEqual(
+        'GitHub 下载 https://github.com/Sraw/youmo-ime/releases|123 云盘下载 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#');
+    });
+
     it('only_a_missing_file_in_an_open_directory_is_no_pack', 0, () => {
       const d = new Doors();
       expect(look(d).found).assertEqual(PackFound.NONE);
@@ -342,6 +348,8 @@ export default function packsTest() {
       expect(packLine(look(d))).assertEqual('正在用导入的 v5（311 MB），应用自带 v4');
       d.standing = 'spare';
       expect(packLine(look(d))).assertEqual('随应用自带，v4（328 MB）。以前导入的用不上了，键盘下次打开时自动删掉');
+      d.gate = 'damaged';
+      expect(packLine(look(d))).assertEqual('随应用自带，v4（328 MB）。导入的那份已损坏，要用请重新导入');
       d.standing = 'kept';
       d.gate = 'needsNewerApp';
       expect(packLine(look(d))).assertEqual('随应用自带，v4（328 MB）。导入的 v5 是给更新版应用的，先留着');
@@ -363,6 +371,7 @@ export default function packsTest() {
       expect(PackGate.refused('later', 0)).assertUndefined();
     });
 
+    // @Uat("SET-48")
     it('one_import_runs_at_a_time_and_nothing_touches_its_files_meanwhile', 0, async (done: Function) => {
       const imports = new PackImports();
       const run = new Run();
@@ -382,7 +391,7 @@ export default function packsTest() {
       expect(dropped.length).assertEqual(0);
       imports.cancel();
       expect(run.cancelled).assertTrue();
-      run.end({ outcome: 'cancelled', version: 0, said: '' });
+      run.end({ outcome: 'cancelled', version: 0, newer: 0, said: '' });
       await first;
       expect(imports.running).assertFalse();
       expect(imports.packs).assertEqual(0);
@@ -393,9 +402,11 @@ export default function packsTest() {
         throw new Error('not closed');
       }, '/group', 1, 0);
       expect(imports.running).assertTrue();
-      next.end({ outcome: 'imported', version: 2, said: '' });
+      next.end({ outcome: 'imported', version: 2, newer: 3, said: '' });
       await second;
-      expect(imports.said).assertEqual('已导入文字包 v2');
+      expect(imports.said).assertEqual('文字包：已用 v2 替换了更新的 v3');
+      imports.kept(3, 2);
+      expect(imports.said).assertEqual('文字包：保留了更新的 v3，没有导入 v2');
       expect(imports.packs).assertEqual(1);
       done();
     });

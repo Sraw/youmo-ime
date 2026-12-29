@@ -6,11 +6,12 @@ import { voiceLibraries } from 'libyoumo_voice.so';
 import {
   Voice, voiceCpu, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField,
   voiceSpeed, voiceSpeedStop, voiceStamp, voiceStartLine,
-  VoiceTalk, VoiceTurn, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead
+  VoiceTalk, VoiceTurn, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead, VoiceAskNow
 } from 'libyoumo_ohos.so';
 import { need } from '../harness/Strict';
 import { HeldShown, VoiceHeld } from '../../../main/ets/common/VoiceHeld';
 
+const NOWHERE: VoiceAskNow = { on: false, sensitive: false, started: false };
 const FIELD: VoiceField = {
   search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
 };
@@ -156,7 +157,7 @@ export default function voiceTest() {
       let voice: Voice | undefined = undefined;
       const ended = new Promise<void>((done: () => void) => {
         voice = new Voice(silero(), () => {
-          for (const t of voice!.turn(null)) {
+          for (const t of voice!.turn(null, NOWHERE)) {
             turns.push(t);
             if (t.kind === 'end') {
               done();
@@ -224,7 +225,7 @@ export default function voiceTest() {
         let said = '';
         const ended = new Promise<void>((done: () => void) => {
           onTurns = () => {
-            for (const t of v.turn(null)) {
+            for (const t of v.turn(null, NOWHERE)) {
               turns.push(t);
               if (t.kind === 'status') {
                 layer.status(shown, t.text);

@@ -50,7 +50,7 @@ pub struct CharLevels<'a> {
 }
 
 impl<'a> CharLevels<'a> {
-    /// `DataFile.KIND_CHAR_LEVELS`.
+    /// The kind of this `DataFile`, in its header.
     pub const KIND: u32 = 6;
     /// `CharLevels.VERSION`: bumped on any layout change.
     pub const VERSION: u32 = 1;

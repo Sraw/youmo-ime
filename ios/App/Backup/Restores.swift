@@ -2,6 +2,8 @@ import Foundation
 
 /// A failure of the app's own, beside the backup crate's: thrown, nothing was changed.
 enum RestoreFailure: Error {
+    /// picked was a backup of the learned words alone
+    case learningBackup
     /// the keyboard, or a word page, did not let go of the learning
     case keyboardBusy
     /// the learning is there and does not read: a backup without it would pass for a whole one
@@ -10,6 +12,22 @@ enum RestoreFailure: Error {
     case noPack
     /// an earlier restore's favourites wait to go into a clipboard that does not read
     case clipboardUnread
+    /// the clipboard's lock was not come by, the clipboard being whole
+    case clipboardBusy
+    /// no space to take them in, or to write a lock
+    case clipboardFull
+    /// the clipboard did not do as asked for some other reason of the system's
+    case clipboardFailed
+
+    /// Of [e], a failure of the clipboard's or the quick phrases' files.
+    init(kept e: Error) {
+        switch ClipStore.trouble(e) {
+        case .busy: self = .clipboardBusy
+        case .full: self = .clipboardFull
+        case .unread: self = .clipboardUnread
+        case nil: self = .clipboardFailed
+        }
+    }
 }
 
 /// The app's side of 备份与恢复, as Android's PhoneBackup and Restores: what is here is told to youmo-backup, which makes
@@ -41,13 +59,20 @@ final class Restores {
     private(set) var pending: BackupPending?
     /// Files or settings were put in place since last looked.
     var changed = false
+    /// The last restore's settings, as its step gave them, and its backup's platform: kept till told, a restore gone on
+    /// with later in this run told too. A start after it knows neither.
+    private var brought: String?
+    private var from: String?
 
     // settings not written with less left were for want of it
     private static let noRoom = 1 << 20
     private static let restores: [BackupKind] = [
         .settings, .inputMethods, .learning, .englishBlocked, .customPhrase, .commonWords, .rareChars, .voiceWriting, .auxCode,
+        .shuangpin,
         .quickPhrase, .quickPhraseState, .dictionary, .fcitxConfig, .theme, .layout, .favorites,
     ]
+    /// What there is a page or a button for here: a restore of a backup without one empties it. Not 语音写法, which is only carried.
+    private static let owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .quickPhrase, .fcitxConfig]
     // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)
     private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"
 
@@ -84,7 +109,7 @@ final class Restores {
     }
 
     func caps() -> BackupCaps {
-        BackupCaps(platform: .ios, appVersion: readsAppVersion(), restores: Self.restores, owns: [],
+        BackupCaps(platform: .ios, appVersion: readsAppVersion(), restores: Self.restores, owns: Self.owns,
                    themes: builtInThemes().map { BackupBuiltIn(id: $0.id, here: $0.id, light: $0.light, dark: $0.dark) },
                    inputMethods: InputMethod.all.map(\.id), free: [BackupRoom(volume: dir.path, free: free, disk: 0)])
     }
@@ -128,23 +153,37 @@ final class Restores {
         // the App Group's locks held: a process suspended with them is killed
         return try ClipStore.change {
             let hold: StoreHold
-            do { hold = try StoreHold(dir: engine.path, waitMs: wait) } catch { throw RestoreFailure.keyboardBusy }
+            do { hold = try StoreHold(dir: engine.path, waitMs: wait) } catch {
+                if case TypingError.Kept = error { throw RestoreFailure(kept: error) }
+                throw RestoreFailure.keyboardBusy
+            }
             defer { hold.release() }
             return try work()
         }
     }
 
-    /// The restored learning merged here, where there is memory for it, not in the keyboard: how many of its imported
-    /// words there was no room for. Without a pack it waits for one.
-    @discardableResult
-    func merge() -> UInt64 {
-        guard !listed(engine.appendingPathComponent("learn.restore")).isEmpty else { return 0 }
+    /// The restored learning merged here, where there is memory for it, not in the keyboard; one the keyboard merged
+    /// first is looked at too (the engine's note of it, learn.restored). How many of its imported words were let go for
+    /// the keyboard's memory; nil: the disk refused that, tried again at the app's next start. Without a pack it waits
+    /// for one. One not over waits for its [recover]: what it is told then says how many.
+    func merge() -> UInt64? {
+        guard pending == nil else { return 0 }
+        let note = engine.appendingPathComponent("learn.restored").path
+        let waits = !listed(engine.appendingPathComponent("learn.restore")).isEmpty
+        guard waits || FileManager.default.fileExists(atPath: note) else { return 0 }
         do {
-            guard let left = try onStore({ try $0.trimRestored(userDir: engine.path) }) else { return 0 }
-            KeptAside.shared.over()
-            return left
+            let left = try onStore { e in Result { try e.trimRestored(userDir: engine.path) } }
+            guard let left else { return 0 }
+            // one the keyboard merged is no news of what this engine found
+            if waits { KeptAside.shared.over() }
+            do { return try left.get() } catch {
+                Shared.log.error("restore: imported words past the limit stay: \(String(describing: error), privacy: .private)")
+                Journal.error("restore: imported words past the limit stay", error)
+                return nil
+            }
         } catch {
             Shared.log.error("restore: the learning waits: \(String(describing: error), privacy: .private)")
+            Journal.error("restore: the learning waits", error)
             return 0
         }
     }
@@ -161,21 +200,24 @@ final class Restores {
             return try Data(contentsOf: words)
         }
         let local = local()
-        let favorites = self.favorites()
+        let favorites = try self.favorites()
         let build = Self.build(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
         let own = BackupOwn(build: build, package: nil, created: Int64(now.timeIntervalSince1970 * 1000), settingsJson: local.settingsJson,
-                            inputMethodsJson: local.inputMethodsJson, favorites: favorites ?? [], customThemes: [], android: [])
+                            inputMethodsJson: local.inputMethodsJson, favorites: favorites?.all ?? [], clipFolders: favorites?.folders ?? [], customThemes: [], android: [])
         return Exported(summary: try backups.export(caps: caps(), own: own, learning: learning, out: out.path), learning: learning != nil,
                         favorites: favorites != nil)
     }
 
     /// nil where they do not read, which is not none.
-    private func favorites() -> [BackupFavorite]? {
+    private func favorites() throws -> (all: [BackupFavorite], folders: [String])? {
         do {
             // a read here takes no restore's in: they would be in no backup made before the clipboard next changes
             if clips.restored() { try ClipStore.change { try clips.takeIn() } }
-            return try clips.favorites().map { BackupFavorite(text: $0.text, time: $0.time, sensitive: false) }
+            let kept = try clips.forBackup()
+            return (kept.all.map { BackupFavorite(text: $0.text, time: $0.time, sensitive: $0.sensitive, folder: $0.folder) }, kept.folders)
         } catch {
+            let why = RestoreFailure(kept: error)
+            if why == .clipboardBusy || why == .clipboardFull { throw why }
             log("favourites not read for a backup", error)
             return nil
         }
@@ -192,7 +234,10 @@ final class Restores {
     func inspect(_ file: URL) throws -> Read {
         try refuseWhilePending()
         let owner = Self.random()
-        var read = Read(id: owner, preview: try backups.inspect(file: file.path, caps: caps(), owner: owner))
+        let preview: BackupPreview
+        do { preview = try backups.inspect(file: file.path, caps: caps(), owner: owner) } catch BackupFailure.NotABackup
+            where isLearningBackup(path: file.path) { throw RestoreFailure.learningBackup }
+        var read = Read(id: owner, preview: preview)
         do { try prepareThemes(&read) } catch {
             discard(owner)
             throw error
@@ -223,7 +268,7 @@ final class Restores {
 
     /// Thrown, nothing was changed; else it is done, or [pending] says what is left. How many imported words there was no
     /// room for.
-    func restore(_ owner: String) throws -> UInt64 {
+    func restore(_ owner: String, from: String? = nil) throws -> UInt64? {
         do {
             try refuseWhilePending()
             let staged = (try backups.tokenDirs(owner: owner).first ?? nil).map {
@@ -231,20 +276,37 @@ final class Restores {
             }
             let extra = staged.map { FileManager.default.fileExists(atPath: $0.path) } == true
                 ? [BackupStep(src: Self.favoritesFile, root: "clipboard", rel: Self.favoritesToMerge)] : []
-            // those of a restore before this one are taken in first; told by its cause where they cannot be, else every
-            // restore fails alike and only a clear of the clipboard ends it
-            if clips.restored() {
-                do { try ClipStore.change { try clips.takeIn() } } catch { throw RestoreFailure.clipboardUnread }
-            }
+            try takeIn()
+            (brought, self.from) = (nil, from)
             try committing {
                 try backups.prepare(owner: owner, local: local(), extra: extra)
                 return try backups.commit(owner: owner)
             }
         } catch {
+            (brought, self.from) = (nil, nil)
             discard(owner)
             throw error
         }
         return merge()
+    }
+
+    /// The favourites of the last restore, which a new one's would go over. Told by its cause where they cannot be, else
+    /// every restore fails alike, and of a clipboard that does not read only a clear ends it.
+    private func takeIn() throws { try ofRestored { try $0.takeIn() } }
+
+    private func ofRestored(_ work: (Clips) throws -> Void) throws {
+        let clips = clips
+        guard clips.restored() else { return }
+        do { try ClipStore.change { try work(clips) } } catch { throw RestoreFailure(kept: error) }
+    }
+
+    /// The commands a restore now over brought that this keyboard does not do, once; nil for none.
+    func undone() -> (RestoredUndone, from: String)? {
+        guard pending == nil, let brought, let from else { return nil }
+        (self.brought, self.from) = (nil, nil)
+        let layouts = dir.appendingPathComponent("layouts", isDirectory: true).path
+        let u = restoredUndone(json: brought, from: from, layouts: layouts, buttons: ToolbarWorks.names.map(\.key))
+        return u.commands.isEmpty ? nil : (u, from: from)
     }
 
     func undoInfo() -> BackupUndoInfo? {
@@ -255,12 +317,16 @@ final class Restores {
         try refuseWhilePending()
         // asked for now, not left half done till there is a pack
         if backups.undoInfo()?.learning == .latest, usable == nil { throw RestoreFailure.noPack }
+        // the favourites it brought stay, whether or not anything read them since
+        try ofRestored { try $0.keepRestored() }
+        (brought, from) = (nil, nil)
         try committing { try backups.undo(owner: Self.random(), local: local()) }
     }
 
     /// What was given up, with what could not be put back.
     func abandon() throws -> BackupPending {
-        try committing { try backups.abandon() }
+        (brought, from) = (nil, nil)
+        return try committing { try backups.abandon() }
     }
 
     /// Thrown, nothing was changed; else [pending] is what is left.
@@ -273,7 +339,9 @@ final class Restores {
             failed: { self.backups.platformStepFailed(turn: $0, noRoom: self.free < Self.noRoom) }, recover: { self.backups.recover() }, warn: log)
         let p = try turn.run(before: pending, commit)
         pending = p.stillPending ? p : nil
+        if p.abandoning { (brought, from) = (nil, nil) }
         changed = true
+        if pending == nil { SettingsMigration.moveLayoutGestures(settings, home: dir, restored: true) }
         // a backup has the base's dictionaries without their compiled file: the keyboard has them once compiled here
         let dictionaries = dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true)
         if FileManager.default.fileExists(atPath: dictionaries.path) {
@@ -284,6 +352,7 @@ final class Restores {
 
     private func write(_ step: String, _ p: BackupPending) throws {
         if step == "settings" {
+            if from != nil { brought = p.settingsJson }
             let change = try restoredSettings(json: p.settingsJson ?? "")
             change.removes.forEach(settings.removeObject)
             change.puts.forEach { SettingValues.put($0.key, $0.value, in: settings) }
@@ -310,6 +379,7 @@ final class Restores {
             // thrown, nothing is committed any more
             do { try committing { backups.recover() } } catch {
                 pending = nil
+                (brought, from) = (nil, nil)
                 log("recover", error)
             }
         } else {
@@ -345,5 +415,6 @@ final class Restores {
     // an error's own words may hold a setting's value
     private func log(_ what: String, _ e: Error) {
         Shared.log.error("restore: \(what, privacy: .public): \(String(describing: e), privacy: .private)")
+        Journal.error("restore: a part not done", e)
     }
 }

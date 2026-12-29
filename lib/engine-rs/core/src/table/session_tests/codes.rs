@@ -4,13 +4,14 @@
 //! Which keys a code takes, what ends or commits it, and the pinyin lookup its keys turn to.
 
 use super::*;
-use crate::session::{Choice, HandedBack};
+use crate::session::Choice;
+use crate::table::{HandedBack, LookUpSession};
 
 const LETTERS: &str = "abcdefghijklmnopqrstuvwxyz";
 
 fn bare(table: &Dictionary, options: TableOptions, pinyin: Option<Pinyin>) -> Typing {
     let typist = Typist::new();
-    let pinyin = pinyin.map(|p| Box::new(p) as Box<dyn Session>);
+    let pinyin = pinyin.map(|p| Box::new(p) as Box<dyn LookUpSession>);
     typist.with(table, TableParts { language: None, pinyin, ..typist.parts(table, options) })
 }
 
@@ -118,6 +119,22 @@ fn the_code_is_shown_in_roots_only_where_the_keys_are_labelled_with_one_each() {
     ]);
 }
 
+// @Uat("QU-340")
+#[test]
+fn a_tables_phrase_of_variables_is_typed_as_at_the_pick() {
+    let typist = Typist::new();
+    typist.clock.now.set([2026, 12, 25, 14, 5, 59]);
+    let book =
+        PhraseBook::new(CustomPhrases::parse("qm,1=#$minute:$second"), CustomPhrases::empty(), Box::new(|_| Ok(())));
+    let table = dictionary(&["w 人"]);
+    let mut t = typist.with(&table, TableParts { phrases: book, ..typist.parts(&table, TableOptions::wubi()) });
+    let page = t.keys("qm");
+    let at = page.candidates.iter().position(|c| lossy(c) == "05:59").expect("listed") as i32;
+    assert_eq!(t.session.template(at).as_deref(), Some("$minute:$second"));
+    typist.clock.now.set([2026, 12, 25, 14, 6, 1]);
+    assert_eq!(lossy(&t.act(Action::Pick(at)).commit), "06:01");
+}
+
 /// Pinyin as far as a lookup sees it: 我 for wo, 你 for ni, the start of longer keys picked as a piece; keys go in at
 /// the cursor, Enter gives them, a ' first is refused.
 #[derive(Default)]
@@ -207,7 +224,9 @@ impl Session for Pinyin {
     fn keys_held(&self) -> usize {
         self.typed.len() + 2 * self.pieces.len()
     }
+}
 
+impl LookUpSession for Pinyin {
     fn hand_back(&mut self) -> HandedBack {
         let keys = self.typed.clone();
         HandedBack { picked: self.clear(), record: None, keys }
@@ -273,6 +292,30 @@ fn keys_go_over_to_a_lookup_and_back_as_its_key_is_pressed() {
         t.keys(keys);
         let s = t.act(Action::LookUp);
         (why, (shown(&s), s.looking_up), (pair(commit, preedit), up))
+    }));
+}
+
+// @Uat("TBL-464")
+#[test]
+fn a_lookup_left_gives_a_sentence_all_of_its_keys() {
+    let typist = Typist::new();
+    // (why, pressed first, typed, what the key then leaves: shown, looking up)
+    let rows = [
+        ("every key", true, "aawthaob", ("aawt haob", false)),
+        ("a sentence has no wildcard", true, "aawtzhaob", ("aawt haob", false)),
+        ("one code has", true, "tzn", ("tzn", false)),
+        ("and all go over", false, "aawthaob", ("aawthaob", true)),
+    ];
+    agree(rows.map(|(why, first, keys, (preedit, up))| {
+        let pinyin: Option<Box<dyn LookUpSession>> = Some(Box::new(Pinyin::default()));
+        let parts = TableParts { pinyin, ..typist.parts(&wubi(), with_key().in_sentences()) };
+        let mut t = typist.with(&wubi(), parts);
+        if first {
+            t.act(Action::LookUp);
+        }
+        t.keys(keys);
+        let s = t.act(Action::LookUp);
+        (why, (shown(&s), s.looking_up), (pair("", preedit), up))
     }));
 }
 
@@ -363,7 +406,7 @@ fn what_a_lookup_put_in_is_what_a_backspace_deletes() {
     let table = dictionary(&["kkkk 叫", "kkkk 员", "wqiy 你", "haob 好"]);
     agree(rows.into_iter().map(|(why, look_up, deletes)| {
         let typist = Typist::new();
-        let pinyin: Option<Box<dyn Session>> = Some(Box::new(Pinyin::default()));
+        let pinyin: Option<Box<dyn LookUpSession>> = Some(Box::new(Pinyin::default()));
         let mut t = typist.with(&table, TableParts { pinyin, ..typist.parts(&table, with_key()) });
         t.keys("kkkk ");
         look_up(&mut t);
@@ -374,24 +417,27 @@ fn what_a_lookup_put_in_is_what_a_backspace_deletes() {
 }
 
 #[test]
-fn a_lookup_in_a_cleared_field_follows_what_was_typed_since() {
+fn a_lookup_follows_what_was_typed_since_a_text_read() {
     let table = dictionary(&["g 亾", "abcd 丨"]);
-    let (mut t, told) = looking(&table, TableOptions { pinyin_key: Some(b'z' as u16), ..TableOptions::wubi() });
-    t.act(Action::Context(Context { cleared: true, ..Context::of(u16s("万")) }));
-    let looked = |t: &mut Typing| {
-        told.borrow_mut().clear();
-        t.keys("zwo");
-        let contexts: Vec<Context> = told
-            .borrow()
-            .iter()
-            .filter_map(|a| if let Action::Context(c) = a { Some(c.clone()) } else { None })
-            .collect();
-        for _ in 0..3 {
-            t.act(Action::Backspace);
-        }
-        contexts.into_iter().map(|c| (lossy(&c.before), c.cleared, c.cleared_to)).collect::<Vec<_>>()
-    };
-    assert_eq!(looked(&mut t), [("万".to_owned(), true, 0)]);
-    t.keys("g ");
-    assert_eq!(looked(&mut t), [("万亾".to_owned(), false, 1)]);
+    // a phone's field told as cleared, a computer's text read
+    for read_to in [0, 1] {
+        let (mut t, told) = looking(&table, TableOptions { pinyin_key: Some(b'z' as u16), ..TableOptions::wubi() });
+        t.act(Action::Context(Context { cleared: true, read_to, ..Context::of(u16s("万")) }));
+        let looked = |t: &mut Typing| {
+            told.borrow_mut().clear();
+            t.keys("zwo");
+            let contexts: Vec<Context> = told
+                .borrow()
+                .iter()
+                .filter_map(|a| if let Action::Context(c) = a { Some(c.clone()) } else { None })
+                .collect();
+            for _ in 0..3 {
+                t.act(Action::Backspace);
+            }
+            contexts.into_iter().map(|c| (lossy(&c.before), c.cleared, c.read_to)).collect::<Vec<_>>()
+        };
+        assert_eq!(looked(&mut t), [("万".to_owned(), true, read_to)]);
+        t.keys("g ");
+        assert_eq!(looked(&mut t), [("万亾".to_owned(), false, read_to)]);
+    }
 }

@@ -23,7 +23,10 @@ import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.data.theme.ThemePackLayouts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts
@@ -73,13 +76,18 @@ object ThemeLayoutsToList {
         boards: Collection<String> = KeyData.LISTED,
         ids: (String) -> String = { PackLayouts.idOf(theme, it) },
     ): List<Pair<String, PackLayouts.Converted>> {
-        val fragments = PackLayouts.FRAGMENTS.mapNotNull { src -> ThemePackLayouts.read(layouts, src)?.let { src to it } }.toMap()
+        val fragments = ThemePackLayouts.fragments(layouts)
         return boards.mapNotNull { board ->
             val file = File(layouts, "$board.xml")
             if (!file.isFile) return@mapNotNull null
             if (file.length() > ThemeAssetLimits.MAX_LAYOUT_BYTES) return@mapNotNull board to PackLayouts.Converted.Not("too big")
-            board to runCatching { PackLayouts.convert(theme, meta, board, file.readText(), fragments, CustomLayouts.sources, appVersion, ids(board)) }
-                .getOrElse { PackLayouts.Converted.Not(it.toString()) }
+            board to runCatching {
+                when (val a = SceneFiles.packConvert(theme, meta, board, file.readText(), fragments, appVersion, ids(board))) {
+                    is Answer.Of -> a.value
+                    is Answer.Broken -> PackLayouts.Converted.Not(a.why)
+                    Answer.NoLibrary -> PackLayouts.Converted.Not("the engine library is not loaded")
+                }
+            }.getOrElse { PackLayouts.Converted.Not(it.toString()) }
         }
     }
 
@@ -395,8 +403,8 @@ object ThemeLayoutsToList {
         }
         val panels = chosen.entries.associate { (panel, id) -> panel.family to id.takeUnless { PanelLayouts.missing(panel, chosen, listed) }.orEmpty() }
         // the 双拼 scheme was read seconds before as the engine started
-        val plan = ThemeLayoutSwitch.plan(keyboard.imKeyboards(), EngineState.shuangpinScheme, panels, shown?.file, other?.file, read.map { it.first })
-        plan.slots.forEach { (slot, id) -> keyboard.setImKeyboard(ImKeyboards.imOf(slot), ImKeyboard.CUSTOM, id) }
+        val plan = ThemeLayoutSwitch.plan(keyboard.imKeyboards(), EngineState.shuangpinScheme, panels, shown?.file, other?.file, read.map { it.first }, RustImKeyboards)
+        plan.slots.forEach { (slot, id) -> keyboard.setImKeyboard(slot, ImKeyboard.CUSTOM, id) }
         plan.panels[ThemeLayoutSwitch.NUMBER]?.let { keyboard.numberKeyboardLayout.setValue(it) }
         plan.panels[ThemeLayoutSwitch.SYMBOLS]?.let { keyboard.symbolsPanelLayout.setValue(it) }
         val own = read.associate { (m, l) -> m to l.done.own }
@@ -422,7 +430,7 @@ object ThemeLayoutsToList {
         val separator = ctx.getString(R.string.layout_list_separator)
         val lines = plan.uses.entries.groupBy { it.key.pack }.map { (pack, uses) ->
             val names = uses.joinToString(separator) { own[it.key] ?: it.key.choice.name }
-            val users = uses.flatMap { it.value }.distinct().joinToString(separator) { userName(ctx, it) }
+            val users = uses.flatMap { it.value }.map { userName(ctx, it) }.distinct().joinToString(separator)
             ctx.getString(R.string.theme_layouts_in_use, pack, names, users)
         }.toMutableList()
         if (lines.isEmpty()) return ""

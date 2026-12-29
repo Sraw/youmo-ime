@@ -9,7 +9,7 @@ use super::assets::EngineAssets;
 use super::engines::Engines;
 use super::factory::Parts;
 use super::keyboard::event;
-use super::queries::{MAX_WORD_CHARS, pinyins_of};
+use super::queries::{MAX_WORD_CHARS, pinyins_of, text_words};
 use super::{UserWord, UserWordKind, im};
 use crate::data::{NO_WORD, PinyinData, PinyinDictionary};
 use crate::learn::Simplifier;
@@ -80,11 +80,6 @@ pub fn voice_pick(assets: &EngineAssets, h: &VoiceHomophones, text: &[u16], befo
     let after = take_last(&bare(before), VOICE_BEFORE);
     let words = text_words(assets);
     h.pick(text, &allowed, blocked, &mut |texts| texts.iter().map(|t| words.log_prob_after(&bare(t), &after)).collect())
-}
-
-fn text_words<'d>(assets: &EngineAssets<'d>) -> crate::lattice::TextWords<'d, 'd, crate::lattice::ModelScores<'d, 'd>> {
-    let model = &assets.pinyin.model;
-    crate::lattice::TextWords::new(model, assets.index, crate::lattice::ModelScores(model))
 }
 
 /// `EngineAssets.voiceHomophonesAllowed`: by the dictionary's words and the model's counts.
@@ -644,7 +639,7 @@ impl<'d> Engines<'d> {
                 if self.voice.edits.added_here(r) {
                     old.places = lexicon.added_places(&[], std::slice::from_ref(r));
                     old.always = lexicon.voice_always().contains(&lossy(r));
-                    lexicon.un_add(r);
+                    lexicon.un_add(r, &[]);
                 } else {
                     old.always = lexicon.set_voice_always(&lossy(r), false);
                 }
@@ -672,7 +667,7 @@ impl<'d> Engines<'d> {
         if ask.added {
             return;
         }
-        lexicon.un_add(&ask.word);
+        lexicon.un_add(&ask.word, &[]);
     }
 }
 

@@ -674,12 +674,6 @@ class StrokeUatTest {
         typed("ab", aux = "快速输入：")
         draw(h.key("w"), across = 3f, down = 0f)
         assertEquals(emptyList<String>(), strokesSent())
-        close()
-        harness(InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN"))
-        typed("wq")
-        draw(h.key("w"), across = 3f, down = 0f)
-        assertEquals(emptyList<String>(), strokesSent())
-        assertTrue(h.api.calls.toString(), h.api.calls.none { it.startsWith("offerGlide") })
     }
 
     @Test

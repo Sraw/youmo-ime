@@ -71,7 +71,7 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
     }
 
     /**
-     * Calls run again. FunTalk calls it before each call under its own lock, the one it aborts under, so no abort is
+     * Calls run again. FunCalls makes it before each call under its own lock, the one it aborts under, so no abort is
      * lost or lands on the next; this object's lock only orders it against [close].
      */
     fun resetAbort() = synchronized(lock) {

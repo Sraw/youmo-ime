@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -23,13 +24,19 @@ import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.utils.lazyRoute
+import org.fcitx.fcitx5.android.utils.toast
 
 /** Pins, demoted words and turned-off predictions the learning record keeps; tapping one undoes it. A few dozen at most, so a preference page. */
 class LearnedItemsFragment : PaddingPreferenceFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
+
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     private val args by lazyRoute<SettingsRoute.LearnedItems>()
 
@@ -48,6 +55,11 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
         viewModel.setToolbarTitle(getString(title(what)))
     }
 
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
+
     // no engine, no text pack, or locked since boot: why said on the page rather than a blank one
     private fun saidWhyNot() {
         val why = engineMissing(context ?: return) ?: return
@@ -62,11 +74,12 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
 
     private fun load() {
         lifecycleScope.launch {
-            val listed = viewModel.fcitx.runOnReady { learning(LearningOp.ListItems(what)) } as? LearningResult.Listed
+            val listed = viewModel.fcitx.engineOrNull("learned items") { learning(LearningOp.ListItems(what)) } as? LearningResult.Listed
                 ?: return@launch saidWhyNot()
             val ctx = requireContext()
             // as the list page names them: translated, not fcitx's own
-            names = viewModel.fcitx.runOnReady { availableIme() }.associate { it.uniqueName to InputMethodNames.of(ctx, it) }
+            names = viewModel.fcitx.engineOrNull("input methods' names") { availableIme() }.orEmpty()
+                .associate { it.uniqueName to InputMethodNames.of(ctx, it) }
             val screen = preferenceScreen
             screen.removeAll()
             if (listed.items.isEmpty()) {
@@ -93,14 +106,14 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
     private fun detail(item: ListedItem): String {
         // a whole phrase is off everywhere, after no word
         val code = item.code ?: return if (item.prev.isEmpty()) getString(R.string.learning_no_predict_phrase_detail) else getString(R.string.learning_no_predict_detail, item.prev)
-        val table = code.kind.takeIf { it.startsWith(TABLE) }?.let { names[it.removePrefix(TABLE)] }
+        val table = Kinds.tableOf(code.kind)?.let { im -> names[im] ?: InputMethodNames.of(requireContext(), im, "").ifEmpty { null } }
         val detail = when {
             item.blocked -> R.string.learning_table_blocked_detail
             item.demoted -> R.string.learning_demoted_detail
             Kinds.readNoMore(code) -> R.string.learning_pinned_old_detail
             else -> R.string.learning_pinned_detail
         }
-        return getString(detail, keys(code), table ?: label(requireContext(), code))
+        return getString(detail, keys(code), table?.let { onKeys(requireContext(), it, code) } ?: label(requireContext(), code))
     }
 
     private fun confirmRemove(item: ListedItem) {
@@ -116,18 +129,17 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
                 },
             ) { _, _ ->
                 lifecycleScope.launch {
-                    viewModel.fcitx.runOnReady {
+                    viewModel.fcitx.engineOrNull("remove a learned item") {
                         sayIfNotKept(R.string.learning_change_refused) { learning(LearningOp.RemoveItems(listOf(item))) }
-                    }
+                    } ?: requireContext().let { it.toast(engineMissing(it) ?: R.string.dict_change_failed) }
                     load()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     companion object {
-        private val TABLE = Kinds.table("")
         private val KEYS = Kinds.keys("")
 
         /**
@@ -157,6 +169,16 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
             return if (scheme == null) kind else context.getString(R.string.learning_kind_with_scheme, kind, scheme)
         }
 
+        /** [table]'s name, and its keyboard where keys have several letters (`五笔 98 · 14 键`). */
+        fun onKeys(context: Context, table: String, code: Code): String {
+            val keys = when (Kinds.keysOf(code) ?: return table) {
+                NineKeyLetters.G18 -> R.string.keyboard_18
+                NineKeyLetters.G14 -> R.string.pinyin_keyboard_14
+                else -> if (Kinds.keysTag(code.kind) == NineKeyLetters.STANDARD.tag()) R.string.keyboard_nine else R.string.learning_kind_own_groups
+            }
+            return context.getString(R.string.learning_kind_with_scheme, table, context.getString(keys))
+        }
+
         fun kind(code: Code) = when {
             code.kind == Kinds.FULL -> R.string.learning_kind_full
             code.kind == Kinds.HANDWRITING -> R.string.learning_kind_handwriting
@@ -165,10 +187,11 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
             code.kind == STROKES -> R.string.learning_kind_strokes
             code.kind.startsWith(Kinds.shuangpin("")) -> R.string.learning_kind_shuangpin
             // the scheme is said by [label]
-            Kinds.isShuangpin(code.kind) -> when (Kinds.keysTag(code.kind)) {
-                NineKeyLetters.NINE_SP.tag() -> R.string.learning_kind_shuangpin_nine
-                NineKeyLetters.G14.tag() -> R.string.learning_kind_shuangpin_keys14
-                else -> R.string.learning_kind_shuangpin_keys18
+            Kinds.isShuangpin(code.kind) -> when (Kinds.keysOf(code)) {
+                NineKeyLetters.NINE_SP -> R.string.learning_kind_shuangpin_nine
+                NineKeyLetters.G14 -> R.string.learning_kind_shuangpin_keys14
+                NineKeyLetters.G18 -> R.string.learning_kind_shuangpin_keys18
+                else -> R.string.learning_kind_shuangpin_keys_own
             }
             code.kind.startsWith(Kinds.nineKeys("")) || code.kind.startsWith(Kinds.nineKeysMultiTap("")) -> R.string.learning_kind_nine_keys
             // pinyin's 18 and 14 keys by tag; a theme's own groups

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{Now, PhraseKeys, TextVariables, kt_lines, len16};
+use super::{Now, PhraseKeys, Rate, TextVariables, kt_lines, len16};
+use crate::text::{Text, u16s};
 use crate::util::LinkedMap;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -23,6 +24,42 @@ impl Phrase {
     pub fn dynamic(&self) -> bool {
         self.value.starts_with('#')
     }
+
+    /// The value the editor's text is stored as, 使用变量 `ticked` or not. A `#` before a variable is a tick typed by hand,
+    /// as the format has it; before anything else it is itself, which only a text filled in can start with.
+    pub fn value_of(text: &str, ticked: bool) -> String {
+        match text.strip_prefix('#') {
+            _ if ticked => format!("#{text}"),
+            Some(rest) if TextVariables::rate(rest) == Rate::Still => format!("#{}", text.replace('$', "$$")),
+            _ => text.to_string(),
+        }
+    }
+
+    /// What the editor shows of [value]: the text and whether 使用变量 is ticked, [Self::value_of] giving back [value].
+    pub fn form_of(value: &str) -> (String, bool) {
+        let Some(filled) = value.strip_prefix('#') else { return (value.to_string(), false) };
+        let itself = filled.replace("$$", "$");
+        if filled.starts_with('#') && Self::value_of(&itself, false) == value {
+            (itself, false)
+        } else {
+            (filled.to_string(), true)
+        }
+    }
+
+    /// What it is filled in from, where that changes with the time.
+    pub fn template(&self) -> Option<&str> {
+        self.value.strip_prefix('#').filter(|t| TextVariables::rate(t) != Rate::Still)
+    }
+}
+
+/// The whole list is written at each save and read by the engine at each start.
+pub const MAX_PHRASES: usize = 5000;
+
+/// A file's phrases to go after the user's list, and how many more had no room.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImportedPhrases {
+    pub added: Vec<Phrase>,
+    pub over: usize,
 }
 
 impl std::fmt::Display for Phrase {
@@ -49,6 +86,8 @@ pub struct CustomPhrases {
     // asked every key on grouped keys and tables: indexed once
     keys_by_length: OnceCell<HashMap<usize, Vec<String>>>,
     keys_on: OnceCell<BTreeSet<String>>,
+    // [keys_on] in UTF-16, sorted so
+    keys_on16: OnceCell<Vec<Text>>,
 }
 
 const BUILT_IN: &str = "rq,2=#$year年$month月$day日
@@ -112,7 +151,7 @@ pub(crate) fn unescape_value(s: &str) -> String {
 
 impl CustomPhrases {
     fn new(phrases: LinkedMap<String, Vec<Phrase>>) -> Self {
-        CustomPhrases { phrases, keys_by_length: OnceCell::new(), keys_on: OnceCell::new() }
+        CustomPhrases { phrases, keys_by_length: OnceCell::new(), keys_on: OnceCell::new(), keys_on16: OnceCell::new() }
     }
 
     pub fn empty() -> Self {
@@ -195,14 +234,41 @@ impl CustomPhrases {
 
     /// `leadsTo`: a table's code leading somewhere.
     pub fn leads_to(&self, prefix: &str) -> bool {
-        let on = self.keys_on.get_or_init(|| {
+        self.on().range(prefix.to_string()..).next().is_some_and(|k| k.starts_with(prefix))
+    }
+
+    fn on(&self) -> &BTreeSet<String> {
+        self.keys_on.get_or_init(|| {
             self.phrases.iter().filter(|(_, l)| l.iter().any(Phrase::enabled)).map(|(k, _)| k.clone()).collect()
+        })
+    }
+
+    /// The phrases' keys that start with one of the characters of each of [places] in turn, on keys of several letters.
+    pub fn leading(&self, places: &[Text]) -> impl Iterator<Item = &Text> {
+        let all = self.keys_on16.get_or_init(|| {
+            let mut all: Vec<Text> = self.on().iter().map(|k| u16s(k)).collect();
+            all.sort_unstable();
+            all
         });
-        on.range(prefix.to_string()..).next().is_some_and(|k| k.starts_with(prefix))
+        // those of a run start alike, so each next character is in order in it
+        let mut runs: Vec<_> = std::iter::once(0..all.len()).collect();
+        for (at, on) in places.iter().enumerate() {
+            let narrowed = runs.iter().flat_map(|r| {
+                on.iter().map(|c| {
+                    let run = &all[r.clone()];
+                    let from = run.partition_point(|k| k.get(at) < Some(c));
+                    let to = run.partition_point(|k| k.get(at) <= Some(c));
+                    r.start + from..r.start + to
+                })
+            });
+            runs = narrowed.filter(|r| !r.is_empty()).collect();
+        }
+        runs.into_iter().flat_map(|r| &all[r])
     }
 
     /// `lookup`: each offered phrase's place and text.
-    pub fn lookup(&self, key: &str, now: &Now) -> Vec<(i32, String)> {
+    #[cfg(test)]
+    fn lookup(&self, key: &str, now: &Now) -> Vec<(i32, String)> {
         self.offered_one(key, now).into_iter().map(|o| (o.index, o.text)).collect()
     }
 
@@ -365,6 +431,28 @@ impl CustomPhrases {
         Self::new(phrases)
     }
 
+    /// [mine]'s changes since [base] over the file as it is now, [theirs], an editor's save in between kept: a key [mine]
+    /// changed takes [mine]'s order, less what the file lost since, then what it gained; other keys as the file has them.
+    pub fn merged(base: &CustomPhrases, mine: &CustomPhrases, theirs: &CustomPhrases) -> CustomPhrases {
+        let mut phrases = theirs.phrases.clone();
+        let keys: BTreeSet<&String> = base.phrases.keys().chain(mine.phrases.keys()).collect();
+        for k in keys {
+            let (b, m, t) = (base.of(k), mine.of(k), theirs.of(k));
+            if m == b {
+                continue;
+            }
+            let kept = m.iter().filter(|p| !b.contains(p) || t.contains(p));
+            let gained = t.iter().filter(|p| !b.contains(p) && !m.contains(p));
+            let list: Vec<Phrase> = kept.chain(gained).cloned().collect();
+            if list.is_empty() {
+                phrases.remove(k);
+            } else {
+                phrases.insert(k.clone(), list);
+            }
+        }
+        Self::new(phrases)
+    }
+
     /// `format`: as fcitx5-chinese-addons saves them, quoting values it would escape; an empty value is `""`, else
     /// it would take the following lines.
     pub fn format(phrases: &[Phrase]) -> String {
@@ -381,6 +469,29 @@ impl CustomPhrases {
             }
         }
         out
+    }
+
+    /// The phrases of [text], a file, that [list] has not yet, on or off alike.
+    pub fn imported(list: &[Phrase], text: &str) -> ImportedPhrases {
+        let same = |p: &Phrase| (p.key.clone(), p.order.unsigned_abs(), p.value.clone());
+        let mut have: HashSet<_> = list.iter().map(same).collect();
+        let mut added: Vec<Phrase> = Self::parse(text).all().into_iter().filter(|p| have.insert(same(p))).collect();
+        let over = added.len().saturating_sub(MAX_PHRASES.saturating_sub(list.len()));
+        added.truncate(added.len() - over);
+        ImportedPhrases { added, over }
+    }
+
+    /// What of [typed] in a key's field is kept: letters alone, lower case, as they are matched.
+    pub fn key_typed(typed: &str) -> String {
+        typed.chars().filter(char::is_ascii_alphabetic).map(|c| c.to_ascii_lowercase()).collect()
+    }
+
+    /// The place [typed] in its field, in full-width digits too: 1 for no number, and for 0, which would be neither on
+    /// (positive) nor off.
+    pub fn order_typed(typed: &str) -> i32 {
+        let half = |c| if matches!(c, '０'..='９') { char::from(b'0' + (c as u32 - '０' as u32) as u8) } else { c };
+        let typed: String = typed.trim().chars().map(half).collect();
+        typed.parse::<i32>().ok().filter(|n| !matches!(*n, 0 | i32::MIN)).unwrap_or(1)
     }
 
     /// `isKey`: letters only: `'` or `;` would end it.
@@ -441,6 +552,48 @@ mod tests {
 
     fn shown(phrases: &CustomPhrases, key: &str) -> Vec<String> {
         phrases.all().iter().filter(|p| p.key == key).map(Phrase::to_string).collect()
+    }
+
+    #[test]
+    fn the_editor_gives_back_every_value_as_it_was() {
+        let shown = |v: &str| Phrase::form_of(v);
+        for (value, text, ticked) in [
+            ("$5", "$5", false),
+            ("#$year年", "$year年", true),
+            ("#标签", "标签", true),
+            ("##标签", "#标签", false),
+            ("##", "#", false),
+            ("#", "", true),
+            ("##a$$b", "#a$b", false),
+            ("##5$", "#5$", true),
+            ("##$year", "#$year", true),
+            ("###", "##", false),
+            ("#$$$$", "$$$$", true),
+        ] {
+            assert_eq!(shown(value), (text.to_string(), ticked), "{value}");
+            assert_eq!(Phrase::value_of(text, ticked), value, "{value}");
+        }
+        // typed new, not ticked
+        assert_eq!(Phrase::value_of("#标签", false), "##标签");
+        assert_eq!(Phrase::value_of("#$year年", false), "#$year年", "ticked by hand, as docs/words.md had it");
+        assert_eq!(Phrase::value_of("#$yaer", false), "##$$yaer");
+        let typed = |v: &str| CustomPhrases::parse(&format!("a,1={v}")).lookup("a", &now());
+        assert_eq!(typed(&Phrase::value_of("#$yaer", false)), at(&[(0, "#$yaer")]));
+        assert_eq!(typed("##标签"), at(&[(0, "#标签")]));
+    }
+
+    #[test]
+    fn the_keys_leading_on_from_several_letters_a_place_are_those_starting_so() {
+        let p = CustomPhrases::parse("ab,1=1\nabc,1=2\nac,1=3\nb,1=4\nbd,-1=5\ncbe,1=6\n");
+        let of = |places: &[&str]| -> Vec<String> {
+            let places: Vec<Text> = places.iter().map(|l| u16s(l)).collect();
+            p.leading(&places).map(|k| String::from_utf16_lossy(k)).collect()
+        };
+        assert_eq!(of(&["abc", "bd"]), ["ab", "abc", "cbe"], "bd is off");
+        assert_eq!(of(&["ba"]), ["b", "ab", "abc", "ac"]);
+        assert_eq!(of(&["abc", "b", "e"]), ["cbe"]);
+        assert!(of(&["x"]).is_empty() && of(&["b", "b"]).is_empty());
+        assert_eq!(of(&[]).len(), 5);
     }
 
     #[test]
@@ -572,6 +725,38 @@ mod tests {
         assert!(phrases.contains("dh") && !without.contains("dh"));
         assert!(CustomPhrases::is_key("nihao") && !CustomPhrases::is_key("xi'an") && !CustomPhrases::is_key(""));
         assert!(std::panic::catch_unwind(|| CustomPhrases::empty().pinned("xi'an", "西安")).is_err());
+    }
+
+    fn phrase(key: &str, order: i32, value: &str) -> Phrase {
+        Phrase { key: key.into(), order, value: value.into() }
+    }
+
+    #[test]
+    fn an_import_adds_what_the_list_lacks_up_to_the_limit() {
+        let list = [phrase("ni", -1, "泥")];
+        let made = CustomPhrases::imported(&list, "ni,1=泥\nni,2=你\nni,2=你\nNI,-3=\"a b\"\n");
+        assert_eq!(made.added, [phrase("ni", -3, "a b"), phrase("ni", 2, "你")], "one turned off is there");
+        assert_eq!(made.over, 0);
+        let long = |n: usize| (1..=n as i32).map(|i| phrase("a", i, "x")).collect::<Vec<_>>();
+        let made = CustomPhrases::imported(&long(MAX_PHRASES - 1), "b,1=1\nb,2=2\nb,3=3\n");
+        assert_eq!((made.added, made.over), (vec![phrase("b", 1, "1")], 2));
+        let full = CustomPhrases::imported(&long(MAX_PHRASES + 5), "b,1=1\n");
+        assert_eq!((full.added, full.over), (vec![], 1));
+    }
+
+    #[test]
+    fn a_key_is_typed_as_letters_and_a_place_as_a_number() {
+        // the Kelvin sign's lower case is k
+        assert_eq!(["Ni Hao1", "xi'an", "\u{212a}你"].map(CustomPhrases::key_typed), ["nihao", "xian", ""]);
+        let typed = ["3", " 12 ", "-2", "+4", "150", "", "0", "2abc", "9999999999", "-2147483648", "１２", "-３0"];
+        assert_eq!(typed.map(CustomPhrases::order_typed), [3, 12, -2, 4, 150, 1, 1, 1, 1, 1, 12, -30]);
+    }
+
+    // the least i32 has no opposite to turn it on with
+    #[test]
+    fn a_files_place_has_its_opposite() {
+        let read = CustomPhrases::parse("a,-2147483648=x\na,2147483648=x\na,-2147483647=y\na,0=z\n");
+        assert_eq!(read.all(), [phrase("a", -i32::MAX, "y")]);
     }
 
     // a table's code leads on to a phrase's key, not to one turned off

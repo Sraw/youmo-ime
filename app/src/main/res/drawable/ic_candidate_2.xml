@@ -1,0 +1,10 @@
+<!-- 2 in a frame: the second candidate picked -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M4,4H20V20H4ZM6,6V18H18V6ZM9,8H15V13H11V14H15V16H9V11H13V10H9Z" />
+</vector>

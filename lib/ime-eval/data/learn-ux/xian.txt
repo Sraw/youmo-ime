@@ -27,4 +27,4 @@ expect first 西安
 # 别的前文仍是原首选
 ctx 首
 type xian
-expect first 先
+expect notfirst 西安

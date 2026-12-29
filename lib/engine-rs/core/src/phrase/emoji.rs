@@ -4,7 +4,7 @@
 use super::keyed_lines::KeyedLines;
 use super::{distinct, kt_lines, len16};
 use crate::data::Bytes;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 /// The emoji (`engine/emoji.data`, `EmojiData.kt`): the panel's Unicode [groups](Self::groups) and the Chinese words
 /// each stands for (CLDR keywords plus `lexicon/emoji.tsv`; [of](Self::of)); the panel searches them by pinyin
@@ -104,6 +104,11 @@ impl EmojiData {
     pub fn of(&self, word: &str) -> Vec<String> {
         let Some(line) = self.lines.get(word).and_then(Self::parse) else { return Vec::new() };
         distinct(items(line.emoji)).into_iter().take(Self::MAX_EMOJI).map(str::to_string).collect()
+    }
+
+    /// Every emoji [of](Self::of) can give.
+    pub fn every(&self) -> BTreeSet<String> {
+        self.lines.all().filter_map(|(_, l)| Self::parse(l)).flat_map(|l| self.of(l.word)).collect()
     }
 
     pub fn size(&self) -> usize {

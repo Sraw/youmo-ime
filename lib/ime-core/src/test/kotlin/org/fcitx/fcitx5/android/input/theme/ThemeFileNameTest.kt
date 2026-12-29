@@ -26,11 +26,6 @@ class ThemeFileNameTest {
             assertTrue(name, ThemeFileName.isSkinFile(name))
         }
         for (name in listOf("a.theme", ".ssf", "ssf", "a.json", "a.itx", "a.bd", "", null)) assertFalse(name.toString(), ThemeFileName.isSkinFile(name))
-        assertTrue(ThemeFileName.isYaml("星天.trime.yaml"))
-        assertTrue(ThemeFileName.isYaml("a.YML"))
-        assertFalse(ThemeFileName.isYaml("a.yaml.zip"))
-        assertFalse(ThemeFileName.isYaml(".yaml"))
-        assertFalse(ThemeFileName.isYaml(null))
         assertTrue(ThemeFileName.isZip("a.ZIP"))
         assertFalse(ThemeFileName.isZip("a.flex"))
         assertFalse(ThemeFileName.isZip(null))

@@ -4,6 +4,7 @@
 //! bytes UniFFI writes into a RustBuffer, which the generated Kotlin converters read. The answer's first byte says
 //! which: 0 the value, 1 an [EngineError].
 
+use crate::board_door::units;
 use crate::host::RustHost;
 use crate::{EngineError, RsAction, RsGlidePath, RustEngine, Time, UniFfiTag, Utf16};
 use jni_sys::{
@@ -52,22 +53,6 @@ pub(crate) unsafe fn bytes_out(env: *mut JNIEnv, bytes: &[u8]) -> jbyteArray {
             (f.v1_6.SetByteArrayRegion)(env, array, 0, bytes.len() as jsize, bytes.as_ptr().cast());
         }
         array
-    }
-}
-
-/// # Safety
-/// [env] is the calling thread's, [s] a live String or null.
-unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
-    if s.is_null() {
-        return Vec::new();
-    }
-    // SAFETY: as above; the region is the string's own length
-    unsafe {
-        let f = &**env;
-        let n = (f.v1_6.GetStringLength)(env, s);
-        let mut out = vec![0u16; n as usize];
-        (f.v1_6.GetStringRegion)(env, s, 0, n, out.as_mut_ptr());
-        out
     }
 }
 
@@ -435,6 +420,9 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
             || !crate::board_touch_door::register(env)
             || !crate::swipe_door::register(env)
             || !crate::edit_door::register(env)
+            || !crate::last_commit_door::register(env)
+            || !crate::voice_board_door::register(env)
+            || !crate::mark_offers_door::register(env)
             || !crate::hardware_door::register(env)
             || !crate::policy_door::register(env)
             || !crate::bar_door::register(env)
@@ -442,6 +430,7 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
             || !crate::floating_door::register(env)
             || !crate::panel_door::register(env)
             || !crate::voice_door::register(env)
+            || !crate::files_door::register(env)
         {
             return JNI_ERR;
         }

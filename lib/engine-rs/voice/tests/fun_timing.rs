@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The enhanced voice's timing rules, as ime-core's FunCalibrationTest, FunIntervalTest, FunReleaseTest, FunHeatTest
-//! and FunCoresTest hold them.
+//! The enhanced voice's timing rules.
 
 use youmo_voice::fun::config::FunConfig;
 use youmo_voice::fun::timing::*;
@@ -29,6 +28,13 @@ fn nothing_known_the_guess_then_the_guess_line_scaled_to_one_tick() {
     close(100.0, c.now.tick_ms(2.0), 0.01);
     close(GUESS.tick_ms_per_s / GUESS.tick_ms0, c.now.tick_ms_per_s / c.now.tick_ms0, 1e-9);
     close(GUESS.whole_ms_per_s * c.now.tick_ms(5.0) / GUESS.tick_ms(5.0), c.now.whole_ms_per_s, 1e-9);
+}
+
+#[test]
+fn an_eight_second_parts_tick_within_a_second_streams() {
+    assert_eq!(None, CalibrationState::NONE.streams());
+    assert_eq!(Some(true), state(200.0, 100.0, 0.0, 1).streams());
+    assert_eq!(Some(false), state(200.0, 101.0, 0.0, 1).streams());
 }
 
 #[test]

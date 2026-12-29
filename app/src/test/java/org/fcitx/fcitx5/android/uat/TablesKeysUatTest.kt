@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.res.Configuration
+import android.graphics.Rect
+import android.view.MotionEvent
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -17,12 +19,16 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,7 +107,8 @@ class TablesKeysUatTest {
         h.capture("TablesKeysUatTest/cangjie_roots", h.inputView)
         h.told(cangjie.copy(labels = KeyLabels.NONE))
         assertTrue(h.texts().toString(), "a" in h.texts() && "日" !in h.texts())
-        assertNull(h.keyWithId(R.id.button_star))
+        // l's corner has a * too, but types it as it is: the wildcard keeps its key
+        assertNotNull(h.keyWithId(R.id.button_star))
     }
 
     @Test
@@ -152,6 +159,116 @@ class TablesKeysUatTest {
         h.tap(h.keyWithId(R.id.button_caps)!!)
         assertEquals("A", letterKey(h, "a").label)
         h.capture("TablesKeysUatTest/wubi_shifted", h.inputView)
+    }
+
+    @Test
+    @Uat("TBL-464")
+    fun wubiTypedInSentencesHasSeparatorInShiftsPlace() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", TableKeyboard(InputMethodCatalog.WUBI, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false))
+        fun leftKey() = h.keys().map { it.id }.filter { it == "shift" || it == "apostrophe" }
+        try {
+            assertEquals(listOf("shift"), leftKey())
+            h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("wqvb"), intArrayOf(0), 4), FormattedText.Empty, FormattedText.Empty)
+            EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI, composing = true)
+            h.typed("wqvb")
+            h.idle()
+            assertEquals(listOf("apostrophe"), leftKey())
+            val from = h.api.calls.size
+            h.tap(h.keyNamed("apostrophe"))
+            h.idle()
+            assertTrue(h.api.calls.drop(from).toString(), h.api.calls.drop(from).any { it.startsWith("sendKey") && "'" in it })
+            // 整句连打 off again: ⇧ stays while a code is typed
+            h.told(TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NONE, null, lookUpKey = false))
+            assertEquals(listOf("shift"), leftKey())
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
+    }
+
+    // the table's keys come with its first answer, after the word was said to be typed
+    @Test
+    @Uat("TBL-464")
+    fun shiftDownBeforeTheTablesFirstAnswerIsTheSeparatorOnceThatIsInItsPlace() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", null)
+        try {
+            val shift = h.describedKey("Shift")
+            val place = Rect(shift.bounds)
+            val upAt = h.at(shift)
+            val finger = h.Finger { intArrayOf(place.left, place.top) }
+            finger.send(MotionEvent.ACTION_DOWN, upAt)
+            h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("wqvb"), intArrayOf(0), 4), FormattedText.Empty, FormattedText.Empty)
+            EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI, composing = true)
+            h.typed("wqvb")
+            h.told(TableKeyboard(InputMethodCatalog.WUBI, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false))
+            h.keyNamed("apostrophe")
+            val from = h.api.calls.size
+            finger.up(upAt)
+            h.idle()
+            val sent = h.api.calls.drop(from)
+            assertTrue(sent.toString(), sent.any { it.startsWith("sendKey") && "'" in it })
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
+    }
+
+    @Test
+    @Uat("TBL-464")
+    fun wubiTypedInSentencesHasSeparatorInTheLookUpKeysPlaceOnKeysOfSeveralLetters() {
+        val rows = listOf(
+            Triple(ImKeyboard.KEYS14, TableBoard.KEYS14, "apostrophe"),
+            Triple(ImKeyboard.KEYS18, TableBoard.KEYS18, "apostrophe"),
+            Triple(ImKeyboard.NINE_KEYS, TableBoard.NINE, "lookup"),
+        )
+        try {
+            assertRows(rows, { "${it.first}" }) { (keyboard, board, id) ->
+                h?.close()
+                AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.WUBI, keyboard)
+                val h = harness(InputMethodCatalog.WUBI, "五笔", null)
+                fun told(vararg keys: Char) = h.told(TableKeyboard(InputMethodCatalog.WUBI, keys.toSet(), false, KeyLabels.NONE, null, board = board))
+                fun leftKey() = h.keyNamed(id).label
+                EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI)
+                told('\'')
+                assertEquals("拼", leftKey())
+                EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI, composing = true)
+                h.typed("wqvb")
+                assertEquals("分词", leftKey())
+                told()
+                assertEquals("整句连打 off", "拼", leftKey())
+            }
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
+    }
+
+    // it has no 拼 to give its place back to
+    @Test
+    @Uat("TBL-467")
+    fun wubiPinyinTypedInSentencesHasSeparatorOnKeysOfSeveralLetters() {
+        val rows = listOf(
+            Triple(ImKeyboard.KEYS14, TableBoard.KEYS14, "apostrophe"),
+            Triple(ImKeyboard.KEYS18, TableBoard.KEYS18, "apostrophe"),
+            Triple(ImKeyboard.NINE_KEYS, TableBoard.NINE, "lookup"),
+        )
+        try {
+            assertRows(rows, { "${it.first}" }) { (keyboard, board, id) ->
+                h?.close()
+                AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.WUBI_PINYIN, keyboard)
+                val h = harness(InputMethodCatalog.WUBI_PINYIN, "五笔拼音", null)
+                h.told(TableKeyboard(InputMethodCatalog.WUBI_PINYIN, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false, board = board))
+                val idle = Rect(h.keyNamed(id).bounds)
+                EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI_PINYIN, composing = true)
+                h.typed("wqvb")
+                val key = h.keyNamed(id)
+                assertEquals("分词", key.label)
+                assertEquals(idle, Rect(key.bounds))
+                val from = h.api.calls.size
+                h.tap(key)
+                h.idle()
+                assertTrue(h.api.calls.drop(from).any { it.startsWith("sendKey") && "'" in it })
+            }
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
     }
 
     @Test
@@ -259,6 +376,34 @@ class TablesKeysUatTest {
         h.switchTo(entry(InputMethodCatalog.WUBI, "五笔"))
         h.told(wubi())
         assertNull(h.keyWithId(R.id.button_semicolon))
+    }
+
+    // no list to pick from: a finger that stirs after the delay still types it
+    @Test
+    @Uat("TBL-50")
+    fun aKeyOfNoListHeldTypesItself() {
+        val erbi = TableKeyboard(InputMethodCatalog.ERBI, setOf(';', '\'', ',', '.', '/', '*'), false, KeyLabels.NONE, null)
+        val h = harness(InputMethodCatalog.ERBI, "二笔", erbi)
+        val b = h.keyWithId(R.id.button_semicolon)!!.bounds
+        h.drag(b, b.exactCenterX() + 1, b.exactCenterY(), holdMs = AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L, steps = 1)
+        assertTrue(h.popupChoices().isEmpty())
+        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("sendKey") && ";" in it })
+    }
+
+    // a swipe that types the mark is no code: the key stays, but where one is set to press it
+    @Test
+    @Uat("TBL-131")
+    fun aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes() {
+        val erbi = TableKeyboard(InputMethodCatalog.ERBI, setOf(';', '\'', ',', '.', '/'), false, KeyLabels.NONE, null)
+        fun shown(im: String, name: String, table: TableKeyboard, slot: SwipeSlot): List<Boolean> {
+            prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/m", up = true, slot).serialize())
+            val h = harness(im, name, table)
+            return listOf(R.id.button_semicolon, R.id.button_star).map { h.keyWithId(it) != null }.also { h.close() }
+        }
+        assertEquals(listOf(true, false), shown(InputMethodCatalog.ERBI, "二笔", erbi, SwipeSlot.Text(";")))
+        assertEquals(listOf(false, true), shown(InputMethodCatalog.CANGJIE, "仓颉", cangjie, SwipeSlot.Text("*")))
+        assertEquals(listOf(false, false), shown(InputMethodCatalog.ERBI, "二笔", erbi, SwipeSlot.Press(';')))
+        h = null
     }
 
     // the key after L in the right half, the room between the halves giving way, the keyboard no wider

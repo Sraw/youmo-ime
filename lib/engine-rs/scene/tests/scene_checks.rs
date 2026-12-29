@@ -1,4 +1,4 @@
-//! Kotlin SceneChecksTest: what every scene the snapshots hold must be, checked rather than looked at: on each key, the
+//! What every scene the snapshots hold must be, checked rather than looked at: on each key, the
 //! label and the marks kept apart and inside its face; the keys' touch areas apart, and together the whole board but
 //! its gaps and a split's middle.
 mod common;
@@ -40,6 +40,7 @@ fn drawn() -> Vec<Drawn> {
     shots::drawn()
         .into_iter()
         .map(|(name, board, env, theme)| {
+            let theme = theme.read();
             let scene = forms::scene_in(board, &env, &theme);
             Drawn { name, board: board.into(), env, theme, scene }
         })
@@ -276,4 +277,14 @@ fn the_touch_areas_cover_the_board() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn no_board_warns_in_any_form() {
+    let warned: Vec<String> = shots_drawn()
+        .iter()
+        .filter(|s| !s.scene.warnings.is_empty())
+        .map(|s| format!("{}: {:?}", s.name, s.scene.warnings))
+        .collect();
+    assert!(warned.is_empty(), "{}", warned.join("\n"));
 }

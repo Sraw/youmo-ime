@@ -70,10 +70,8 @@ class CandidateLearningMenu(
                 }
                 is CandidateMenu.Report -> {
                     val report = fcitx.runOnReady { learning(act.op) }
-                    if (report is LearningResult.Text) {
-                        context.clipboardManager.setPrimaryClip(ClipData.newPlainText(null, report.text))
-                        done(say(act.done), LearningResult.NO_UNDO)
-                    }
+                    if (report is LearningResult.Text) context.clipboardManager.setPrimaryClip(ClipData.newPlainText(null, report.text))
+                    done(say(if (report is LearningResult.Text) act.done else CandidateMenu.Said(Words.LEARNING_NOT_DONE)), LearningResult.NO_UNDO)
                 }
                 is CandidateMenu.Phrase -> error("quick input's, not the engine's")
             }

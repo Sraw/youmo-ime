@@ -16,7 +16,7 @@ use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{self, CUSTOM_BLOCK, STROKES, event};
 use youmo_engine::runtime::keyboard_pair;
 use youmo_engine::session::{Action, Choice, Offer, Offers, Snapshot};
-use youmo_engine::text::{Text, code_point_count, u16s};
+use youmo_engine::text::{Text, code_point_count, code_points, u16s};
 
 use crate::formatted_text::{FormattedText, TextFormatFlag};
 use crate::input_context::{Capability, InputContext};
@@ -116,11 +116,13 @@ pub struct RouterOptions {
     pub english_suggest: bool,
     /// A computer's: English suggests on its hardware keys too, Escape puts the word in, Tab picks.
     pub hardware_english: bool,
+    /// 拆字 is on: a picked U begins it.
+    pub chaizi: bool,
 }
 
 impl Default for RouterOptions {
     fn default() -> Self {
-        Self { page_size: DEFAULT_PAGE_SIZE, english_suggest: true, hardware_english: false }
+        Self { page_size: DEFAULT_PAGE_SIZE, english_suggest: true, hardware_english: false, chaizi: true }
     }
 }
 
@@ -182,7 +184,7 @@ pub const OFFER_ACTIONS: [(Offer, i32); 8] = [
 
 /// `ListedInputMethod.chinese`.
 pub fn is_chinese(im_name: &str) -> bool {
-    LISTED_CHINESE.contains(&im_name)
+    im::CHINESE.contains(&im_name)
 }
 
 /// `composesText`: what `im_name` types is the text itself, shown in the app.
@@ -190,17 +192,14 @@ pub fn composes_text(im_name: &str) -> bool {
     im_name == im::ENGLISH
 }
 
-/// `InputMethodCatalog.LISTED`'s Chinese input methods.
-pub const LISTED_CHINESE: [&str; 8] =
-    [im::PINYIN, im::SHUANGPIN, im::WUBI, im::CANGJIE, im::ZIRANMA, im::ERBI, im::WUBI_PINYIN, im::STROKE];
-
 /// `InputMethodCatalog.isCode`: a grouped keyboard's code, never text for a field.
 pub fn is_code(c: i32) -> bool {
     let nine_key_codes = keyboard::G18_FIRST..=keyboard::NINE_SP_FIRST + 8;
     nine_key_codes.contains(&c)
         || CUSTOM_BLOCK.has(c)
         || keyboard::is_tap(c)
-        || (keyboard::PINYIN_NINE.0..keyboard::CHAIZI_U.1).contains(&c)
+        || (keyboard::PINYIN_NINE.0..keyboard::SHUANGPIN_OWN.1).contains(&c)
+        || keyboard::table_board_of(c).is_some()
 }
 
 /// `InputMethodCatalog.readsCode`: a code belongs to one keyboard, so one another input method gets is dropped.
@@ -208,6 +207,12 @@ pub fn reads_code(im_name: &str, c: i32) -> bool {
     use keyboard::*;
     if CHAIZI_U.has(c) {
         return im_name == chaizi_im(c);
+    }
+    if table_board_of(c).is_some() {
+        return im::is_table(im_name);
+    }
+    if [SHUANGPIN_PLACES, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, SHUANGPIN_TAPS_NINE].iter().any(|b| b.has(c)) {
+        return im_name == im::SHUANGPIN;
     }
     if is_tap(c)
         || CUSTOM_BLOCK.has(c)
@@ -218,7 +223,7 @@ pub fn reads_code(im_name: &str, c: i32) -> bool {
     {
         return im_name == im::PINYIN;
     }
-    if SHUANGPIN_14.has(c) {
+    if SHUANGPIN_14.has(c) || SHUANGPIN_OWN.has(c) {
         return im_name == im::SHUANGPIN;
     }
     if STROKE_KEYS.has(c) || c == STROKE_ZERO {
@@ -238,6 +243,8 @@ pub struct EngineWord {
     pub text: Text,
     pub comment: Text,
     pub readings: Vec<Text>,
+    /// The variables text it was filled in from.
+    pub template: Option<String>,
 }
 
 /// `EngineCandidateList`: a snapshot's candidates as one scrolling list, the rest fetched in chunks as asked;
@@ -273,6 +280,7 @@ impl EngineCandidateList {
                 text: text.clone(),
                 comment: s.hints.get(i).cloned().unwrap_or_default(),
                 readings: s.readings.get(i).cloned().unwrap_or_default(),
+                template: None,
             })
             .collect();
         let size = words.len();
@@ -363,7 +371,9 @@ impl EngineCandidateList {
             // asked once: a failed fetch is not retried for each index
             if self.before.is_none() {
                 let fetched = engine.fetch(host, &self.im, 0, self.offset);
-                self.before = Some(fetched.into_iter().enumerate().map(|(i, c)| word(i as i32, c)).collect());
+                let mut before: Vec<_> = fetched.into_iter().enumerate().map(|(i, c)| word(i as i32, c)).collect();
+                engine.fill_templates(host, &self.im, &mut before);
+                self.before = Some(before);
             }
             return self.before.as_ref().and_then(|b| b.get(index as usize).cloned());
         }
@@ -374,10 +384,12 @@ impl EngineCandidateList {
             if (more.len() as i32) < count {
                 self.total = from + more.len() as i32;
             }
+            let had = self.words.len();
             for c in more {
                 let at = self.offset + self.words.len() as i32;
                 self.words.push(word(at, c));
             }
+            engine.fill_templates(host, &self.im, &mut self.words[had..]);
             if self.total >= 0 && index >= self.total {
                 return None;
             }
@@ -407,7 +419,7 @@ impl EngineCandidateList {
 }
 
 fn word(index: i32, c: Choice) -> EngineWord {
-    EngineWord { index, text: c.text, comment: c.hint, readings: c.readings }
+    EngineWord { index, text: c.text, comment: c.hint, readings: c.readings, template: None }
 }
 
 /// A punctuation key's marks on offer: the list, each word's `(mark, after, key pushed again)`.
@@ -471,6 +483,19 @@ impl Engine {
         })
     }
 
+    // `words`, one after another in the list, each told the variables text it was filled in from
+    fn fill_templates(&mut self, host: &mut dyn EngineHost, im_name: &str, words: &mut [EngineWord]) {
+        let Some(first) = words.first() else { return };
+        let asked = AssertUnwindSafe(|| host.templates(im_name, first.index, words.len() as i32));
+        let found = catch_unwind(asked).unwrap_or_else(|_| {
+            self.failed("templates", im_name, -1);
+            Vec::new()
+        });
+        for (w, t) in words.iter_mut().zip(found) {
+            w.template = t;
+        }
+    }
+
     /// Where the engine has `text` now: `index` if still there, else its first place up to a chunk past it, -1 if gone.
     fn now(&mut self, host: &mut dyn EngineHost, im_name: &str, index: i32, text: &[u16]) -> i32 {
         if self.fetch(host, im_name, index, 1).first().is_some_and(|c| c.text == text) {
@@ -501,6 +526,8 @@ pub struct KeyRouter {
     glided_as_is: bool,
     // what was typed since nothing was, for 清除's undo; None once part was committed or a candidate acted on
     typed: Option<Vec<Typed>>,
+    // a Chinese input method left the key to the app: told what it typed once that is known
+    passed: bool,
 }
 
 impl Default for HostStrings {
@@ -523,6 +550,7 @@ impl KeyRouter {
             engine: Engine::default(),
             glided_as_is: false,
             typed: Some(Vec::new()),
+            passed: false,
         }
     }
 
@@ -541,12 +569,17 @@ impl KeyRouter {
 
     /// 联想's ×: drops the predictions shown, not the setting nor the context; false if none show.
     pub fn drop_predictions(&mut self, ic: &mut InputContext, im_name: &str, sv: &mut dyn RouterHost) -> bool {
-        let predicting = ic.panel.candidate_list == Some(PanelList::Engine)
-            && ic.property_if_made::<EngineCandidateList>().is_some_and(|l| l.predicting);
+        let predicting = Self::predicting(ic);
         if predicting {
             self.send(ic, im_name, event::DROP_PREDICTIONS, 0, None, sv);
         }
         predicting
+    }
+
+    /// Whether the list shown is of what may come next, nothing typed.
+    pub fn predicting(ic: &mut InputContext) -> bool {
+        ic.panel.candidate_list == Some(PanelList::Engine)
+            && ic.property_if_made::<EngineCandidateList>().is_some_and(|l| l.predicting)
     }
 
     /// `AndroidEngine::deactivate`: `switching` keeps what was typed, as libime's pinyin does; losing focus drops it.
@@ -559,8 +592,17 @@ impl KeyRouter {
 
     /// What `im_name` shows committed as Return commits it, marks on offer taken first.
     pub fn enter(&mut self, ic: &mut InputContext, im_name: &str, sv: &mut dyn RouterHost) {
-        self.end_punctuation(ic, true, sv);
+        self.end_punctuation(ic, im_name, true, sv);
         self.send(ic, im_name, event::ENTER, 0, None, sv);
+    }
+
+    /// Whether a swipe's or a long press's `key` goes in as it is after what is typed ([`KeyStates::PICKED`]): only a tap
+    /// types a code. Not U, which begins 拆字, nor 二笔's `/`, a code no key of its keyboard has.
+    pub fn types_picked(&self, im_name: &str, key: Key) -> bool {
+        let cp = KeySyms::to_unicode(key.sym);
+        let ascii = (SPACE + 1..DEL).contains(&cp);
+        let begins = cp == CAPITAL_U && self.options.chaizi && [im::PINYIN, im::SHUANGPIN].contains(&im_name);
+        is_chinese(im_name) && ascii && !begins && !(im_name == im::ERBI && cp == '/' as i32)
     }
 
     /// `KeyEngine.keyEvent`, `im_name` the context's input method: androidengine's branches one for one, in its order.
@@ -568,13 +610,14 @@ impl KeyRouter {
         if e.release {
             return;
         }
+        self.passed = false;
         let key = e.key();
         if key.is_modifier() {
             return;
         }
         // shortcuts are the app's: a mark on offer goes in first, so the app's action (a paste) comes after it
         if key.states & SHORTCUT != 0 {
-            self.end_punctuation(ic, true, sv);
+            self.end_punctuation(ic, im_name, true, sv);
             // a computer's English letters are typed as far as the person sees: in before the program's shortcut
             // (Ctrl+Enter sends), which the program still gets
             if !is_chinese(im_name) && !e.is_virtual && self.options.hardware_english && english_typed(ic) {
@@ -589,16 +632,16 @@ impl KeyRouter {
             return;
         }
         // Backspace takes back a punctuation key's marks on offer; any other key takes the first
-        if key.sym == KeySyms::BACKSPACE && self.end_punctuation(ic, false, sv) {
+        if key.sym == KeySyms::BACKSPACE && self.end_punctuation(ic, im_name, false, sv) {
             e.filter_and_accept();
             return;
         }
         let picks = key.sym == KeySyms::SPACE || key.sym == KeySyms::RETURN || key.sym == KeySyms::KP_ENTER;
-        if picks && self.end_punctuation(ic, true, sv) {
+        if picks && self.end_punctuation(ic, im_name, true, sv) {
             e.filter_and_accept();
             return;
         }
-        self.end_punctuation(ic, true, sv);
+        self.end_punctuation(ic, im_name, true, sv);
         // grouped keyboards' codes, taps with places and strokes are never let through (the app would type them):
         // read by the input method whose keyboard it is, swallowed by any other (a switch not yet caught up)
         let cp = KeySyms::to_unicode(key.sym);
@@ -632,6 +675,18 @@ impl KeyRouter {
                 e.filter_and_accept();
             } else {
                 self.as_is(ic, im_name, e, sv);
+            }
+            return;
+        }
+        if e.picked {
+            // the predictions it goes past end, what came before them stays
+            if Self::predicting(ic) {
+                self.send(ic, im_name, event::DROP_PREDICTIONS, 0, None, sv);
+            }
+            if self.push_punctuation(ic, im_name, key, sv) {
+                e.filter_and_accept();
+            } else {
+                self.passed = self.engine.answered.contains(im_name);
             }
             return;
         }
@@ -672,10 +727,18 @@ impl KeyRouter {
         if self.send(ic, im_name, sent, arg, payload, sv)
             || code
             || retype
-            || (what == event::CHAR && chinese && self.push_punctuation(ic, key, sv))
+            || (what == event::CHAR && chinese && self.push_punctuation(ic, im_name, key, sv))
         {
             e.filter_and_accept();
+            return;
         }
+        // a hardware key's text the app reports as any it wrote itself
+        self.passed = chinese
+            && e.is_virtual
+            && matches!(what, event::CHAR | event::KEYPAD)
+            && cp >= SPACE
+            && cp != DEL
+            && self.engine.answered.contains(im_name);
     }
 
     /// Whether [`key_event`](Self::key_event) has anything to do with the press of a hardware `key`, normalized: takes
@@ -877,7 +940,9 @@ impl KeyRouter {
             ic.panel.aux_up = temp_keys::text(u16s(LOOKING_UP), 0, -1);
         }
         if !s.candidates.is_empty() {
-            *ic.property::<EngineCandidateList>() = EngineCandidateList::new(im_name, &s);
+            let mut list = EngineCandidateList::new(im_name, &s);
+            self.engine.fill_templates(sv.engine(), im_name, &mut list.words);
+            *ic.property::<EngineCandidateList>() = list;
             ic.panel.candidate_list = Some(PanelList::Engine);
         }
         sv.update_preedit(ic);
@@ -890,8 +955,31 @@ impl KeyRouter {
         sv.update_panel(ic);
     }
 
+    /// Whether the last key was left for the app to type, asked once.
+    pub fn take_passed(&mut self) -> bool {
+        std::mem::take(&mut self.passed)
+    }
+
+    /// `text` went into the field after a key the Chinese session passed on.
+    pub fn app_typed(&mut self, ic: &mut InputContext, im_name: &str, text: &[u16], sv: &mut dyn RouterHost) {
+        if !is_chinese(im_name) || ic.has(Capability::PASSWORD_OR_SENSITIVE) {
+            return;
+        }
+        for c in code_points(text) {
+            self.engine.call(sv.engine(), im_name, event::TYPED, c as i32, true, None);
+        }
+    }
+
     /// `commitPunctuation`: `text`, then `after` (a pair's other half), the cursor between.
-    fn commit_punctuation(ic: &mut InputContext, text: &[u16], after: &[u16], sv: &mut dyn RouterHost) {
+    fn commit_punctuation(
+        &mut self,
+        ic: &mut InputContext,
+        im_name: &str,
+        text: &[u16],
+        after: &[u16],
+        sv: &mut dyn RouterHost,
+    ) {
+        self.app_typed(ic, im_name, text, sv);
         let length = code_point_count(text);
         let both = [text, after].concat();
         if !after.is_empty() && ic.has(Capability::COMMIT_STRING_WITH_CURSOR) && length != 0 {
@@ -905,7 +993,7 @@ impl KeyRouter {
     }
 
     /// `AndroidEngine::pushPunctuation`: a key with several marks offers them all, the first going in unless another is picked.
-    fn push_punctuation(&mut self, ic: &mut InputContext, key: Key, sv: &mut dyn RouterHost) -> bool {
+    fn push_punctuation(&mut self, ic: &mut InputContext, im_name: &str, key: Key, sv: &mut dyn RouterHost) -> bool {
         let unicode = KeySyms::to_unicode(key.sym);
         let Some(marks) = sv.punctuation_candidates(unicode) else { return false };
         if key.is_key_pad() {
@@ -916,7 +1004,7 @@ impl KeyRouter {
             return false;
         }
         if marks.len() < 2 {
-            Self::commit_punctuation(ic, &text, &after, sv);
+            self.commit_punctuation(ic, im_name, &text, &after, sv);
             return true;
         }
         let mut typed = Text::new();
@@ -955,7 +1043,7 @@ impl KeyRouter {
     }
 
     /// A punctuation mark on offer picked, by its index among all.
-    pub fn select_punctuation(&mut self, ic: &mut InputContext, index: usize, sv: &mut dyn RouterHost) {
+    pub fn select_punctuation(&mut self, ic: &mut InputContext, im_name: &str, index: usize, sv: &mut dyn RouterHost) {
         let Some((mark, after, key)) =
             ic.property_if_made::<PunctuationMarks>().and_then(|m| m.words.get(index).cloned())
         else {
@@ -964,18 +1052,18 @@ impl KeyRouter {
         if key != 0 {
             sv.punctuation_push(ic, key);
         }
-        Self::commit_punctuation(ic, &mark, &after, sv);
+        self.commit_punctuation(ic, im_name, &mark, &after, sv);
         // last: the list that holds this word goes with the panel
         Self::clear_panel(ic, sv);
     }
 
     /// `endPunctuation`: `take` commits the first mark on offer, else none goes in; whether there were.
-    fn end_punctuation(&mut self, ic: &mut InputContext, take: bool, sv: &mut dyn RouterHost) -> bool {
+    fn end_punctuation(&mut self, ic: &mut InputContext, im_name: &str, take: bool, sv: &mut dyn RouterHost) -> bool {
         if ic.panel.candidate_list != Some(PanelList::Temp(TempOwner::Punctuation)) {
             return false;
         }
         if take {
-            self.select_punctuation(ic, 0, sv);
+            self.select_punctuation(ic, im_name, 0, sv);
         } else {
             Self::clear_panel(ic, sv);
         }

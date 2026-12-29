@@ -1,6 +1,5 @@
-//! Kotlin `clusterEnds` (Popups.kt): grapheme clusters near Android's BreakIterator's, as the Kotlin engine cuts them.
-//! MARKS: the basic plane's Mn, Mc and Me, from Unicode 17.0.0, made by tools/unicode_tables.py; Kotlin reads its
-//! platform's.
+//! Grapheme clusters near Android's BreakIterator's.
+//! MARKS: the basic plane's Mn, Mc and Me, from Unicode 17.0.0, made by tools/unicode_tables.py.
 
 const MARKS: [(u16, u16); 191] = [
     (0x0300, 0x036F),

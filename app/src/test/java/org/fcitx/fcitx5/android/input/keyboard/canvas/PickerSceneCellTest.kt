@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -27,7 +28,6 @@ import org.fcitx.fcitx5.android.input.picker.PickerPolicy
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.engine.Content
 import org.fcitx.fcitx5.android.scene.layout.Text
 import org.fcitx.fcitx5.android.scene.look.Insets
 import org.fcitx.fcitx5.android.scene.look.KeyFill
@@ -102,7 +102,7 @@ class PickerSceneCellTest {
     private fun outside(cell: SceneKeyCell): String? {
         val (l, r) = ink(cell)
         val face = cell.keyNode!!.shape.bounds
-        val inset = Content.ROOM_H_DP * cell.resources.displayMetrics.density
+        val inset = SceneConsts.number("engine/content.rs", "ROOM_H_DP") * cell.resources.displayMetrics.density
         val left = face.left + inset
         val right = face.right - inset
         return if (l < left - HALF_PX || r > right + HALF_PX) "${cell.keyNode?.label} ink $l..$r in $left..$right" else null
@@ -159,7 +159,6 @@ class PickerSceneCellTest {
 
     @Test
     fun everyEmoticonWholeInItsCellAt393dp() = everyEmoticonWhole("+w393dp")
-
 
     // the long ones two cells wide, at the size the others have
     @Test

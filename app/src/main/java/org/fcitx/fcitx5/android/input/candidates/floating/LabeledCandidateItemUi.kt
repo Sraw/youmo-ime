@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.candidates.floating
 
 import android.content.Context
 import android.graphics.Typeface
+import android.text.Layout
 import android.text.Spanned
 import android.util.TypedValue
 import android.widget.TextView
@@ -51,7 +52,18 @@ class LabeledCandidateItemUi(
     // set again only as it changes
     private var shown: CandidateLook? = null
 
+    /** Of variables as it is now, in the width it has: the next key's take theirs anew. */
+    fun current(candidate: CandidateWord, active: Boolean) {
+        val room = root.width
+        // a width of its own: a TextView of one lays nothing out for another text
+        root.layoutParams.width = room
+        update(candidate, active, first = active)
+        val wide = Layout.getDesiredWidth(root.text, root.paint) + root.compoundPaddingLeft + root.compoundPaddingRight
+        if (wide > room) root.textScaleX = (room - root.compoundPaddingLeft - root.compoundPaddingRight) / (wide - root.compoundPaddingLeft - root.compoundPaddingRight)
+    }
+
     fun update(candidate: CandidateWord, active: Boolean, first: Boolean = false) {
+        root.textScaleX = 1f
         val look = bar.candidate(first, active)
         if (look != shown) {
             if (look.fill != shown?.fill || look.radius != shown?.radius || look.inset != shown?.inset) root.background = SceneBar.candidateBackground(ctx, bar, look, pressable = false)
@@ -63,6 +75,8 @@ class LabeledCandidateItemUi(
         val labelFg = look.labelColor.value
         val fg = look.color.value
         val altFg = look.commentColor.value
+        // a character under a reading is a ReplacementSpan, given the view's colour and not a colour span's
+        root.setTextColor(fg)
         val label = when (bar.labelStyle) {
             BarLook.LabelStyle.Number, null -> candidate.label
             BarLook.LabelStyle.None -> ""
@@ -76,9 +90,9 @@ class LabeledCandidateItemUi(
                 if (EngineState.candidateReading.value == ReadingStyle.OFF && candidate.readings.isNotEmpty()) {
                     val fm = root.paint.fontMetrics
                     val baseline = root.paddingTop + if (root.includeFontPadding) -fm.top else -fm.ascent
-                    ReadingSpan.annotate(this, candidate.text, candidate.readings, altFg, ReadingSpan.hintSize(root.paint, baseline, floor), baseline)
+                    ReadingSpan.annotate(this, candidate.shown, candidate.readings, altFg, ReadingSpan.hintSize(root.paint, baseline, floor), baseline)
                 } else {
-                    ReadingSpan.annotate(this, candidate.text, candidate.readings, altFg, floor = floor)
+                    ReadingSpan.annotate(this, candidate.shown, candidate.readings, altFg, floor = floor)
                 }
             }
             appendComment(candidate, altFg)

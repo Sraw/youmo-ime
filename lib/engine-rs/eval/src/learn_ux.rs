@@ -66,6 +66,11 @@ enum Status {
 }
 
 impl Status {
+    // an expectation held or not: one pending says nothing of the rules
+    fn checked(self) -> bool {
+        matches!(self, Status::Pass | Status::Fail)
+    }
+
     fn name(self) -> &'static str {
         ["PASS", "FAIL", "PENDING", "NOTE"][self as usize]
     }
@@ -719,7 +724,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         outcomes.extend(run.run());
     }
     report(&scenarios, &outcomes);
-    let checked = outcomes.iter().any(|o| o.status != Status::Note);
+    let checked = outcomes.iter().any(|o| o.status.checked());
     if !checked {
         println!("no expectation checked in {}", scripts.display());
     }
@@ -802,6 +807,14 @@ mod tests {
             assert!(!holds(no) && Expect::parse(no, no).is_ok(), "{no}");
         }
         assert!(Expect::parse("", "top0 ").is_err() && Expect::parse("", "near 甲").is_err());
+    }
+
+    #[test]
+    fn a_pending_expectation_checks_nothing() {
+        assert_eq!(
+            [Status::Pass, Status::Fail, Status::Pending, Status::Note].map(Status::checked),
+            [true, true, false, false]
+        );
     }
 
     #[test]

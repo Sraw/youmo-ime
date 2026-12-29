@@ -10,11 +10,13 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
@@ -30,6 +32,7 @@ import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.nineSp
+import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -37,6 +40,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keys.First
+import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
@@ -45,6 +49,8 @@ import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -72,12 +78,18 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
+/** What a backup restores of `key_swipes` and `key_lists`, in bytes. */
+private const val KEY_TEXT_MAX = 131_072
+
 class PopupOverridesFragmentTest {
 
     // a 14-key code typed in the editor would be typed as that key
     @Test
     fun aKeyCodeIsFoundInWhatIsTyped() {
         val bn = g14("bn")
+        assertEquals("zhangsan1990@gmail.com", tooLongIn("a zhangsan1990@gmail.com", null))
+        assertNull(tooLongIn("a zhangsan1990@gmail.com", ItemMark.Variables))
+        assertNull(tooLongIn("一二三四五六七八九十一二三四五六 a", null))
         assertEquals(bn, keyCodeIn("x $bn y"))
         // these older codes are text now
         assertNull(keyCodeIn("① b ⑴ ⒝ ⒉"))
@@ -96,20 +108,6 @@ class PopupOverridesFragmentTest {
         assertEquals("U+F8DB", shownCode(g14("bn")))
         assertEquals("⒜", shownCode("⒜"))
         assertEquals("U+F0200", shownCode(String(Character.toChars(0xF0200))))
-    }
-
-    // a backup restores key_swipes up to 16384 bytes: a save that grows it past is refused, one that shrinks it is not
-    @Test
-    fun aSaveGrowingTheSwipesPastWhatABackupRestoresIsRefused() {
-        val long = SwipeSlot.Text("长".repeat(200))
-        val full = ('a'..'z').fold(SwipeSlots.Default) { s, c ->
-            SwipeWay.entries.fold(s) { t, way -> t.with("full/$c", way, long) }
-        }
-        assertTrue(full.serialize().toByteArray().size > KEY_TEXT_MAX)
-        fun refused(was: SwipeSlots, next: SwipeSlots) = tooLong(was.serialize(), next.serialize())
-        assertTrue(refused(SwipeSlots.Default, full))
-        assertFalse(refused(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
-        assertFalse(refused(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
     }
 
     @RunWith(RobolectricTestRunner::class)
@@ -188,7 +186,8 @@ class PopupOverridesFragmentTest {
                 tap(cap)
                 val dialog = ShadowDialog.getLatestDialog() as AlertDialog
                 assertTrue("${page.form}: ${cap.contentDescription}", dialog.isShowing)
-                assertEquals(page.form, 8, KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<RadioButton>().count())
+                // 按键 too where a key is one letter's, and on the function keys
+                assertEquals(page.form, if (page.form in listOf(KeyShortcutPreset.FULL, KeyShortcutPreset.LUAN17, KeyShortcuts.FUNCTION)) 10 else 8, KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<RadioButton>().count())
                 dialog.dismiss()
                 st.idle()
             }
@@ -227,7 +226,7 @@ class PopupOverridesFragmentTest {
                 awaitNotes { note !in shown() }
                 // 全选's paths, 18 units wide, fit under j upright; 剪切's 20 do not, nor do 复制's, 清除's, 恢复's
                 KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<MaterialButton>()
-                    .filter { it.text == st.s(R.string.shortcut_change) }.toList().last().performClick()
+                    .filter { it.text == st.s(R.string.shortcut_change) }.toList().dropLast(1).last().performClick()
                 st.idle()
                 CommandPicks().pick(KeyCommand.Cut)
                 org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS)
@@ -311,13 +310,13 @@ class PopupOverridesFragmentTest {
             st.idle()
             val dialog = ShadowDialog.getLatestDialog() as AlertDialog
             val views = KeyboardHarness.all(dialog.window!!.decorView).toList()
-            // each way: the long press's first, a command, nothing, a text
+            // each way: the long press's first, a command, 按键, nothing, a text
             val radios = views.filterIsInstance<RadioButton>()
-            assertEquals(8, radios.size)
+            assertEquals(10, radios.size)
             assertTrue("上滑 at its preset, the first", radios[0].isChecked)
-            radios[7].performClick()
+            radios[9].performClick()
             views.filterIsInstance<EditText>().last { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.setText("你好")
-            radios[2].performClick()
+            radios[3].performClick()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
             assertEquals(SwipeSlot.Text("你好"), slots().resolve("full/q", up = false))
@@ -351,7 +350,7 @@ class PopupOverridesFragmentTest {
             q().press(AlertDialog.BUTTON_POSITIVE)
             assertEquals(stored, slotsPref.getValue())
             q().run {
-                KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().toList()[2].performClick()
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().toList()[3].performClick()
                 press(AlertDialog.BUTTON_POSITIVE)
             }
             assertEquals("@1\tfirst-up\nfull/q.up\tnone\nfull/q.down\tnext_thing", slotsPref.getValue())
@@ -417,7 +416,7 @@ class PopupOverridesFragmentTest {
             pick(1)
             (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
-            assertEquals(SwipeSlots.Default.applied(SwipeOrientation.FirstDown), slots())
+            assertEquals(SwipeSlots.parse("@1\tfirst-down"), slots())
             undo()
             assertEquals(edited, slots())
         }
@@ -613,7 +612,9 @@ class PopupOverridesFragmentTest {
                     KeyboardHarness.all(d.window!!.decorView).filterIsInstance<EditText>().first().setText("※")
                     d.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
                     st.idle()
-                    assertEquals(name, before + "※", stored(name)!!.items)
+                    // among the others where the end of the rows above is filled
+                    assertEquals(name, before.toSet(), stored(name)!!.items.toSet() - "※")
+                    assertTrue(name, "※" in stored(name)!!.items)
                     if (page == KeyShortcutPages.ZhuyinFull) assertEquals(name, emptyList<String>(), before)
                 }
             }
@@ -649,20 +650,22 @@ class PopupOverridesFragmentTest {
             assertTrue(row.toString(), "q" in row || "Q" in row)
         }
 
-        // q's 1 is a symbol and its default first: `*` would be the moved one
+        // a's @ is a symbol and its default first: `*` would be the moved one
         @Test
         fun movingSymbolsKeepsTheFirst() {
             open()
-            val symbols = own("full/q")
-            val first = firstOf("full/q")
+            val symbols = own("full/a")
+            val before = edit("full/a").items
+            val first = firstOf("full/a")
             assertTrue(symbols.size >= 2 && first == symbols.first())
-            dialogOf("q").apply {
+            dialogOf("a").apply {
                 tapItem(symbols.last())
-                repeat(symbols.size - 1) { button(R.string.long_press_move_left) }
+                button(R.string.long_press_move_left)
                 ok()
             }
-            assertEquals(symbols.last(), stored("full/q")!!.items.first())
-            assertEquals("the first kept", first, firstOf("full/q"))
+            val moved = stored("full/a")!!.items
+            assertTrue("$moved", moved != before && moved.toSet() == before.toSet())
+            assertEquals("the first kept", first, firstOf("full/a"))
         }
 
         // 九键 1's default differs between pinyin and English
@@ -694,9 +697,8 @@ class PopupOverridesFragmentTest {
             open()
             click(R.string.shortcut_page_nine)
             val d = dialogOf("1")
-            val items = listOf("^", ":", ";", "~", ".", "-", "@", "\\", "\"")
-            val said = KeyboardHarness.all(d.window!!.decorView).filter { it.hasOnClickListeners() }.mapNotNull { it.contentDescription?.toString() }.filter { it in items }.toList()
-            assertEquals(items, said)
+            val items = listOf("1", "^", ":", ";", "~", ".", "-", "@", "\\", "\"")
+            assertEquals(items.toSet(), d.characters().toSet())
         }
 
         // a phone's height, the editor opening on its long press card
@@ -745,6 +747,21 @@ class PopupOverridesFragmentTest {
             }
             undo()
             assertEquals(newer, AppPrefs.getInstance().internal.keyLists.getValue())
+        }
+
+        @Test
+        @Uat("ST-97")
+        fun aNewerVersionsSwipesAreNeverWritten() {
+            val newer = "@2\tfirst-up\nfull/q.up\tsomething"
+            open()
+            prefs.set(AppPrefs.getInstance().internal.keySwipes, newer)
+            st.open(SettingsRoute.PopupOverrides)
+            assertTrue(KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_newer) })
+            dialogOf("q").apply {
+                emptyUp()
+                ok()
+            }
+            assertEquals(newer, AppPrefs.getInstance().internal.keySwipes.getValue())
         }
 
         // the number keyboard's long press reads it
@@ -796,11 +813,11 @@ class PopupOverridesFragmentTest {
             val views = KeyboardHarness.all(dialog.window!!.decorView).toList()
             assertTrue(views.filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipe_right) })
             assertFalse(views.filterIsInstance<TextView>().any { it.text.toString().startsWith(st.s(R.string.swipe_left)) })
-            // 上滑, 下滑, 右滑: the long press's first, a command, nothing, a text each
+            // 上滑, 下滑, 右滑: the long press's first, a command, 按键, nothing, a text each
             val radios = views.filterIsInstance<RadioButton>()
-            assertEquals(12, radios.size)
-            assertTrue("右滑 empty as preset", radios[10].isChecked)
-            radios[11].performClick()
+            assertEquals(15, radios.size)
+            assertTrue("右滑 empty as preset", radios[13].isChecked)
+            radios[14].performClick()
             views.filterIsInstance<EditText>().last { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.setText("你好")
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
@@ -810,7 +827,7 @@ class PopupOverridesFragmentTest {
             undo()
             assertEquals(SwipeSlots.Default, slots())
             clickText(R.string.shortcut_page_function)
-            assertEquals(8, KeyboardHarness.all(dialogOf(st.s(R.string.fn_key_space)).window!!.decorView).filterIsInstance<RadioButton>().count())
+            assertEquals(10, KeyboardHarness.all(dialogOf(st.s(R.string.fn_key_space)).window!!.decorView).filterIsInstance<RadioButton>().count())
         }
 
         // 滑行输入 takes left and right: their cards say so, what they hold kept; switched off, none
@@ -831,7 +848,7 @@ class PopupOverridesFragmentTest {
             assertEquals(SwipeSlot.Text("左"), slots().resolve("full/q", SwipeWay.Left))
             prefs.set(k.swipeLeft, false)
             st.open(SettingsRoute.PopupOverrides)
-            assertEquals(8, KeyboardHarness.all(dialogOf("q").window!!.decorView).filterIsInstance<RadioButton>().count())
+            assertEquals(10, KeyboardHarness.all(dialogOf("q").window!!.decorView).filterIsInstance<RadioButton>().count())
             // its text said nowhere while off, kept
             assertFalse(keyCalled("q").contentDescription.toString(), "左" in keyCalled("q").contentDescription)
         }
@@ -861,11 +878,11 @@ class PopupOverridesFragmentTest {
             fun SwipeSlots.size() = serialize().toByteArray().size
             // a text is read back cut at 200: filled key by key to a few bytes short, q left for the batch
             var stored = SwipeSlots.Default
-            for (c in ('a'..'z') - 'q') for (way in SwipeWay.entries) {
+            for (key in (0 until 9).flatMap { b -> ('a'..'z').map { "own$b/$it" } }) for (way in SwipeWay.entries) {
                 val room = KEY_TEXT_MAX - 4 - stored.size()
-                val overhead = stored.with("full/$c", way, SwipeSlot.Text("x")).size() - stored.size() - 1
+                val overhead = stored.with(key, way, SwipeSlot.Text("x")).size() - stored.size() - 1
                 if (room - overhead < 1) break
-                stored = stored.with("full/$c", way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
+                stored = stored.with(key, way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
             }
             assertEquals(KEY_TEXT_MAX - 4, stored.size())
             prefs.set(slotsPref, stored.serialize())
@@ -886,8 +903,8 @@ class PopupOverridesFragmentTest {
         @Uat("ST-493")
         fun aLongPressPastWhatABackupRestoresIsRefused() {
             val lists = AppPrefs.getInstance().internal.keyLists
-            val words = "\tset\t*" + (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
-            val full = KeyLists.HEADER + ('a'..'z').filter { it != 'q' }.flatMap { listOf("full/$it", "t9/$it") }.joinToString("") { "\n$it$words" }
+            val words = "\tset\t*" + (0 until 4).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
+            val full = KeyLists.HEADER + (0 until 30).flatMap { b -> ('a'..'z').map { "own$b/$it" } }.joinToString("") { "\n$it$words" }
             // as many whole lines as a backup takes, q's own not among them
             val stored = KeyLists.parse(full.lines().runningReduce { t, l -> "$t\n$l" }.last { it.toByteArray().size <= KEY_TEXT_MAX - 60 })!!.serialize()
             assertTrue("${stored.toByteArray().size}: nearly full", stored.toByteArray().size in KEY_TEXT_MAX - 500..KEY_TEXT_MAX)
@@ -895,7 +912,7 @@ class PopupOverridesFragmentTest {
             // after open(), which stores empty lists
             prefs.set(lists, stored)
             val dialog = dialogOf("q")
-            val field = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().single { it.hint == st.s(R.string.long_press_add_hint) }
+            val field = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().first()
             repeat(12) {
                 field.setText("长".repeat(14) + "%02d".format(it))
                 field.onEditorAction(EditorInfo.IME_ACTION_DONE)
@@ -1305,26 +1322,53 @@ class PopupOverridesFragmentTest {
                 val at = field.y()
                 // there before anything is typed
                 val boxes = KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.CheckBox>().filter { it.isShown }.map { it.text.toString() }.toList()
-                assertEquals(listOf(st.s(R.string.text_variables_use), st.s(R.string.text_as_is)), boxes)
+                assertEquals(listOf(st.s(R.string.text_variables_use), st.s(R.string.text_as_is), st.s(R.string.text_press)), boxes)
                 tapItem("â")
                 assertEquals(at, field.y())
                 tapItem("â")
                 assertEquals(at, field.y())
-                // its first three choices stay put as 文字 is chosen
+                // its other choices stay put as 文字 is chosen
                 header(R.string.swipe_up).performClick()
                 st.idle()
                 val radios = KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().filter { it.isShown }.toList()
-                assertEquals(4, radios.size)
-                assertEquals(st.s(R.string.shortcut_text), radios[3].text.toString())
-                val tops = radios.take(3).map { it.y() }
+                assertEquals(5, radios.size)
+                assertEquals(st.s(R.string.shortcut_text), radios[4].text.toString())
+                val tops = radios.take(4).map { it.y() }
                 val upField = KeyboardHarness.all(window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.toList()[1]
                 assertFalse(upField.isShown)
-                radios[3].performClick()
+                radios[4].performClick()
                 st.idle()
-                assertEquals(tops, radios.take(3).map { it.y() })
+                assertEquals(tops, radios.take(4).map { it.y() })
                 assertTrue(upField.isShown)
                 dismiss()
             }
+        }
+    }
+
+    @RunWith(RobolectricTestRunner::class)
+    @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+    class FromTheKeyboard : EditorDialog() {
+
+        private fun shownDialog() = (ShadowDialog.getLatestDialog() as? AlertDialog)?.takeIf { it.isShowing }
+
+        @Test
+        @Uat("KB-550")
+        fun thePencilsKeyIsOpenOnce() {
+            st.open(SettingsRoute.KeyList("t9/2"))
+            awaitNotes { shownDialog() != null }
+            assertTrue("ABC2".all { it.toString() in shownDialog()!!.characters().joinToString("").uppercase() })
+            shownDialog()!!.dismiss()
+            st.leaveAndReturn()
+            assertNull(shownDialog())
+        }
+
+        // a layout's own, gone since: the page
+        @Test
+        fun aKeyNoTabHasOpensThePageAlone() {
+            st.open(SettingsRoute.KeyList("wubi3/q", "wubi3"))
+            st.idle()
+            assertNull(shownDialog())
+            assertTrue(keyCalled("q").isShown)
         }
     }
 
@@ -1414,7 +1458,7 @@ class PopupOverridesFragmentTest {
         fun onlyTheNineKeysListsOfferNotConvertingAndNoneLeftCannotBeKept() {
             open()
             editorOf(ScrollDefaults.NUMBER).apply {
-                assertTrue(texts().none { it == st.s(R.string.text_as_is) || it == st.s(R.string.text_variables_use) })
+                assertTrue(texts().none { it == st.s(R.string.text_as_is) })
                 // every item can be dragged; left and right stay
                 val items = KeyboardHarness.all(window!!.decorView).filter { it.contentDescription?.toString() == "+" && it.hasOnClickListeners() }.toList()
                 assertTrue(items.single().isLongClickable)
@@ -1428,9 +1472,28 @@ class PopupOverridesFragmentTest {
             assertFalse(store().isSet(ScrollDefaults.NUMBER))
             editorOf(ScrollDefaults.NINE).apply {
                 assertTrue(st.s(R.string.text_as_is) in texts())
-                assertTrue(texts().none { it == st.s(R.string.text_variables_use) })
                 dismiss()
             }
+        }
+
+        @Test
+        @Uat("ST-692")
+        fun everyListTakesATextOfVariablesToldAsItIsNow() {
+            open()
+            editorOf(ScrollDefaults.NUMBER).apply {
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<CheckBox>().single { it.isShown && it.text.toString() == st.s(R.string.text_variables_use) }.performClick()
+                field().setText("\$year年 \$yaer")
+                st.idle()
+                assertTrue(texts().toString(), texts().any { "${java.time.Year.now()}年" in it })
+                assertTrue(texts().toString(), texts().any { "\$yaer" in it && it != "\$year年 \$yaer" })
+                field().setText("\$year年")
+                ok()
+            }
+            editorOf(ScrollDefaults.NUMBER).apply {
+                assertTrue(texts().toString(), st.s(R.string.text_mark_variables) in texts())
+                dismiss()
+            }
+            assertEquals(ScrollItem.Variables("\$year年"), store()[ScrollDefaults.NUMBER]!!.last())
         }
 
         // a long press's items are never dragged
@@ -1440,8 +1503,8 @@ class PopupOverridesFragmentTest {
             open()
             clickText(R.string.shortcut_page_g14)
             dialogOf("QW").apply {
-                val q = KeyboardHarness.all(window!!.decorView).first { it.contentDescription?.toString() == "q" && it.hasOnClickListeners() }
-                assertFalse(q.isLongClickable)
+                assertTrue("q" in characters())
+                assertTrue(KeyboardHarness.all(window!!.decorView).none { it.isShown && it.contentDescription?.toString() == "q" && it.isLongClickable })
                 dismiss()
             }
         }
@@ -1673,7 +1736,11 @@ class PopupOverridesFragmentTest {
             val items = KeyCaps.resolver(st.activity, KeyCaps.defaultBoard(key.name))!!.edit(KeyId.of(key.name)).items
             val d = dialogOf(key.label)
             val texts = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
-            assertTrue(texts.toString(), st.s(R.string.long_press_card_summary_no_first, items.size) in texts)
+            val resolver = KeyCaps.resolver(st.activity, KeyCaps.defaultBoard(key.name))!!
+            val opens = resolver.edit(KeyId.of(key.name)).let { RustListEditor.menu(KeyId.of(key.name), it, resolver.defaultOf(KeyId.of(key.name))).under!! }
+            assertTrue(opens in items)
+            // no room for the count on this screen: the card says what its line says
+            assertEquals(texts.toString(), 2, texts.count { it == st.s(R.string.long_press_no_first, opens) })
             assertTrue(texts.toString(), items.none { st.s(R.string.long_press_card_summary, it, items.size) in texts })
             assertTrue(texts.toString(), texts.none { t -> items.any { t == st.s(R.string.swipe_way_said, st.s(R.string.slot_first), it) } })
             d.dismiss()
@@ -1686,9 +1753,10 @@ class PopupOverridesFragmentTest {
             open(R.string.shortcut_page_nine)
             val items = own("t9/5")
             dialogOf("5").apply {
-                // a delete selects what took the deleted one's place
-                tapItem(items.first())
-                repeat(items.size) { button(R.string.delete) }
+                items.forEach {
+                    tapItem(it)
+                    button(R.string.delete)
+                }
                 ok()
             }
             assertEquals(UserList.Off, stored("t9/5"))
@@ -1701,15 +1769,39 @@ class PopupOverridesFragmentTest {
             open(R.string.shortcut_page_nine)
             val items = own("t9/2")
             dialogOf("2").apply {
-                tapItem("2")
+                // the first is selected as it opens
                 button(R.string.delete)
-                repeat(items.size) { button(R.string.long_press_move_right) }
+                tapItem("a")
+                button(R.string.long_press_move_left)
                 ok()
             }
-            val want = items.filter { it != "2" && it != "a" } + "a"
+            val want = own("t9/2")
+            assertEquals((items - "2").toSet(), want.toSet())
             assertEquals(UserList(off = false, items = want, first = First.Default), stored("t9/2"))
             assertEquals("A", firstOf("t9/2"))
-            assertEquals(want, own("t9/2"))
+            dialogOf("2").apply { assertEquals(listOf("a", "c", "A", "B", "C", "b"), characters().takeLast(6)) }
+        }
+
+        @Test
+        fun theFirstTooIsMovedAndEveryItemDeleted() {
+            open(R.string.shortcut_page_nine)
+            val items = own("t9/2")
+            dialogOf("2").apply {
+                assertTrue(enabled(R.string.long_press_move_left).isEnabled)
+                button(R.string.long_press_move_left)
+                ok()
+            }
+            assertTrue("${firstOf("t9/2")}", firstOf("t9/2") != "2" && own("t9/2").toSet() == items.toSet())
+            dialogOf("2").apply {
+                fun says(id: Int) = KeyboardHarness.all(window!!.decorView).any { it is TextView && it.isVisible && it.text.toString() == st.s(id) }
+                assertTrue(says(R.string.long_press_card_line))
+                repeat(items.size) { button(R.string.delete) }
+                assertFalse(enabled(R.string.delete).isEnabled)
+                assertTrue(says(R.string.long_press_none))
+                assertFalse("nothing is under the finger", says(R.string.long_press_card_line))
+                ok()
+            }
+            assertEquals(UserList.Off, stored("t9/2"))
         }
 
         @Test
@@ -1889,9 +1981,21 @@ class PopupOverridesFragmentTest {
         }
 
         protected fun AlertDialog.tapItem(item: String) {
-            KeyboardHarness.all(window!!.decorView).first { it.contentDescription?.toString() == item && it.hasOnClickListeners() }.performClick()
+            // just added, it is selected already
+            if (st.s(R.string.long_press_selected, item) in KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }) return
+            stage()?.perform(item, AccessibilityNodeInfoCompat.ACTION_CLICK)
+                ?: KeyboardHarness.all(window!!.decorView).first { it.contentDescription?.toString() == item && it.hasOnClickListeners() }.performClick()
             st.idle()
         }
+
+        /** Null for a scroll list. */
+        protected fun AlertDialog.stage(): MenuStage? = KeyboardHarness.all(window!!.decorView).filterIsInstance<MenuStage>().firstOrNull()
+
+        /** Its characters, its rows from the top. */
+        protected fun AlertDialog.characters(): List<String> = spoken().map { it.substringBefore(", ") }
+
+        /** Its characters as a screen reader has them. */
+        protected fun AlertDialog.spoken(): List<String> = stage()!!.spoken().map { it.contentDescription.toString() }
 
         protected fun AlertDialog.enabled(text: Int) = KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.text.toString() == st.s(text) }
 

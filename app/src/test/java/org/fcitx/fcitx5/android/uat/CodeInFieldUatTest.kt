@@ -5,10 +5,13 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.os.Build
+import android.os.Looper
 import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
+import android.text.style.BackgroundColorSpan
+import android.text.style.UnderlineSpan
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
 import android.widget.HorizontalScrollView
@@ -39,6 +42,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 /** 编码行 输入框里: the code in the field as composing text, and where it floats instead. Nothing the keyboard did not write is deleted. */
 @RunWith(RobolectricTestRunner::class)
@@ -134,12 +138,14 @@ class CodeInFieldUatTest {
         open(prefill = { it.setText("说："); it.setSelection(2) })
         typed("n", "ni", "ni h", "ni hao")
         val whileTyping = Triple(text, composing, stripCode())
+        val underlined = spans<UnderlineSpan>()
         chosen("你好")
         val afterChoice = text
         typed("n", "ni")
         h.hide()
         assertRows(
             "typed: in the field, underlined as composing text, after what was there" to {
+                assertEquals(listOf(2 to 8), underlined)
                 assertEquals("说：ni hao", whileTyping.first); assertEquals(2 to 8, whileTyping.second)
             },
             "the strip shows none of it" to { assertEquals("", whileTyping.third) },
@@ -252,25 +258,79 @@ class CodeInFieldUatTest {
     }
 
     @Test
-    @Uat("PY-122")
-    fun aTapInsideTheCodeMovesTheEnginesCursor() {
+    @Uat("PY-122", "PY-430")
+    fun aTapInsideTheCodeListsItsSyllableAndMarksIt() {
         open()
         typed("n", "ni", "ni h", "ni hao")
         h.api.calls.clear()
-        h.field.setSelection(3)
-        h.idle()
-        val moved = h.api.calls.toList()
-        val written = text
-        // the engine's cached panel a key behind the one placed: what is written back is the placed one's
+        fun tap(at: Int) {
+            // the click is told first, the cursor with the next frame
+            h.service.onViewClicked(false)
+            if (h.field.selectionStart != at) h.field.setSelection(at)
+            h.idle()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
+            h.idle()
+        }
+        tap(4)
+        val tapped = h.api.calls.toList()
+        h.emit(panel("ni hao").copy(codeSyllables = listOf(0..1, 3..5), syllableListed = 1))
+        val shown = Triple(text, composing, marked())
+        val strip = stripCode()
+        tap(h.field.selectionStart)
+        val again = h.api.calls.count { it.startsWith("tapCode") }
+        h.api.calls.clear()
+        h.emit(panel("ni hao").copy(codeSyllables = listOf(0..1, 3..5)))
+        tap(h.field.selectionStart)
+        val stripAfter = stripCode()
+        val idle = h.api.calls.filter { it.startsWith("tapCode") }
         h.api.inputPanelCached = panel("ni ha")
-        h.field.setSelection(2)
-        h.idle()
+        tap(2)
         assertRows(
-            "the engine's cursor moved where the tap put it" to { assertTrue(moved.toString(), "moveCursor(3)" in moved) },
-            "the code as it was" to { assertEquals("ni hao", written) },
-            "a cached panel behind the placed one not written back" to { assertEquals("ni hao", text) },
+            "the syllable where the tap put it, listed" to { assertTrue(tapped.toString(), "tapCode(4)" in tapped && tapped.none { it.startsWith("moveCursor") }) },
+            "the code as it was, still composed, that syllable marked" to { assertEquals(Triple("ni hao", 0 to 6, listOf(3 to 6)), shown) },
+            "on the strip too while it is listed" to { assertEquals("ni hao" to "", strip to stripAfter) },
+            "a tap at the same place tells the engine again" to { assertEquals(2, again) },
+            "with none listed it tells nothing" to { assertEquals(emptyList<String>(), idle) },
+            "a cached panel behind the placed one: neither tapped nor written back" to {
+                assertTrue(h.api.calls.none { it.startsWith("tapCode") }); assertEquals("ni hao" to emptyList<Pair<Int, Int>>(), text to marked())
+            },
         )
     }
+
+    // the strip's tap moves the field's cursor too: a tap there is that syllable's, not the one last tapped in the field
+    @Test
+    @Uat("PY-430")
+    fun aTapAtTheFieldsCursorIsWhereTheStripPutIt() {
+        open()
+        typed("ni hao ma")
+        h.field.setSelection(4)
+        h.idle()
+        val syllables = listOf(0..1, 3..5, 7..8)
+        h.emit(panel("ni hao ma").copy(preedit = FormattedText(arrayOf("ni hao ma"), intArrayOf(0), 4), codeSyllables = syllables, syllableListed = 1))
+        h.emit(panel("ni hao ma").copy(preedit = FormattedText(arrayOf("ni hao ma"), intArrayOf(0), 8), codeSyllables = syllables, syllableListed = 2))
+        h.idle()
+        h.api.calls.clear()
+        h.service.onViewClicked(false)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
+        h.idle()
+        assertEquals(8 to listOf("tapCode(8)"), h.field.selectionStart to h.api.calls.filter { it.startsWith("tapCode") })
+    }
+
+    @Test
+    @Uat("PY-430")
+    fun aTapAtTheCodesEndIsTheWholeCodes() {
+        open()
+        typed("ni hao")
+        h.emit(panel("ni hao").copy(preedit = FormattedText(arrayOf("ni hao"), intArrayOf(0), 2)))
+        h.api.calls.clear()
+        h.field.setSelection(6)
+        h.idle()
+        assertTrue(h.api.calls.toString(), "moveCursor(6)" in h.api.calls && h.api.calls.none { it.startsWith("tapCode") })
+    }
+
+    private fun marked() = spans<BackgroundColorSpan>()
+
+    private inline fun <reified T> spans() = h.field.text.run { getSpans(0, length, T::class.java).map { getSpanStart(it) to getSpanEnd(it) }.distinct() }
 
     @Test
     fun aPairChosenWithTheCodeInTheFieldIsSteppedOverAsOnTheStrip() {

@@ -14,12 +14,13 @@ use crate::learn::imported::spelled;
 use crate::learn::record::kinds;
 use crate::learn::spelled_form::SpelledForm;
 use crate::learn::{Code, Habits, Word, Words};
-use crate::pinyin::{Kind, SyllableGraph, ZhuyinKeys, is_letter, syllables};
+use crate::pinyin::flags::{SWAP_OUT, goes_on};
+use crate::pinyin::{Kind, Meant, SyllableGraph, ZhuyinKeys, is_letter, syllables};
 use crate::text::{Text, all_han, code_point_count, code_points, lossy, u16s};
 use crate::user::UserModel;
 use crate::user::habit_counts::entry_of_word;
 use crate::util::LinkedMap;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 // the longest word a pinned sentence is split into
@@ -282,7 +283,7 @@ impl HabitOrder {
         habits_only: bool,
     ) -> Option<Level> {
         let habits = cx.habits();
-        let code = code(cx, Some(graph), from, end, &[], &BTreeMap::new());
+        let code = code(cx, Some(graph), from, end, &[], &Meant::new());
         if code.keys.is_empty() {
             return None;
         }
@@ -590,7 +591,7 @@ impl HabitOrder {
 
     // pins and firsts of several characters whose keys the input has, read along its syllables
     fn kept(&mut self, cx: &Ctx, decoder: &mut Decoder, graph: &SyllableGraph, from: usize) -> Vec<Enforce> {
-        let rest = cx.recorder.code(from, from + graph.end(), &[], &BTreeMap::new());
+        let rest = cx.recorder.code(from, from + graph.end(), &[], &Meant::new());
         let kept = cx.habits().kept(&rest.kind);
         if self.kept_list.as_ref().is_none_or(|k| !Arc::ptr_eq(k, &kept)) {
             let mut by: LinkedMap<Text, Vec<Kept>> = LinkedMap::new();
@@ -623,7 +624,7 @@ impl HabitOrder {
         items: &mut Vec<Enforce>,
     ) {
         let p = &cx.recorder.pressed;
-        let none = BTreeMap::new();
+        let none = Meant::new();
         // a code starts at a key, not at a separator before it
         if p.keys(from + a, from + a + 1, &none).is_empty() {
             return;
@@ -790,13 +791,17 @@ struct Walker<'w> {
 impl Walker<'_> {
     // a record of no words (a log of another's, or broken) reads nowhere, not past the last one
     fn walks(&self, start: usize, ends: &mut [usize]) -> bool {
-        !self.sylls.is_empty() && self.go(0, 0, start, ends)
+        !self.sylls.is_empty() && self.go(0, 0, start, 0, ends)
     }
 
-    fn go(&self, word: usize, k: usize, at: usize, ends: &mut [usize]) -> bool {
+    // [fixed]: [goes_on]'s of the word so far
+    fn go(&self, word: usize, k: usize, at: usize, fixed: i32, ends: &mut [usize]) -> bool {
         if k == self.sylls[word].len() {
+            if fixed & SWAP_OUT != 0 {
+                return false;
+            }
             ends[word] = at;
-            return if word == self.sylls.len() - 1 { at == self.end } else { self.go(word + 1, 0, at, ends) };
+            return if word == self.sylls.len() - 1 { at == self.end } else { self.go(word + 1, 0, at, 0, ends) };
         }
         let g = self.graph;
         for e in g.edges(at) {
@@ -804,9 +809,10 @@ impl Walker<'_> {
                 continue;
             }
             let m = g.matches(e);
-            if m.syllables.contains(&self.sylls[word][k])
+            let i = m.syllables.iter().position(|s| *s == self.sylls[word][k]);
+            if let Some(fixed) = i.and_then(|i| goes_on(fixed, m.flags[i]))
                 && self.agrees(e, word, k)
-                && self.go(word, k + 1, g.to(e), ends)
+                && self.go(word, k + 1, g.to(e), fixed, ends)
             {
                 return true;
             }
@@ -972,14 +978,7 @@ fn spelt_out(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings)
 
 /// `code`: what [graph]'s input from [from] to [end] is ranked, pinned and demoted under: its keys, or a glide's as
 /// the full pinyin it spells whole (a glide's letters are no keys); failing that [words]' full pinyin.
-pub fn code(
-    cx: &Ctx,
-    graph: Option<&SyllableGraph>,
-    from: usize,
-    end: usize,
-    words: &[Word],
-    slips: &BTreeMap<usize, u16>,
-) -> Code {
+pub fn code(cx: &Ctx, graph: Option<&SyllableGraph>, from: usize, end: usize, words: &[Word], slips: &Meant) -> Code {
     let r = cx.recorder;
     let Some(graph) = graph.filter(|_| r.pressed.glided(from, from + end)) else {
         return r.code(from, from + end, words, slips);
@@ -1146,7 +1145,6 @@ fn words_of(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings) 
     Some(Words::new(out))
 }
 
-// [word] read along [graph] from [from] to [to], each syllable spelt
 /// `syllableEnds`: where the syllables of [c] end, read from [start] by [read]; a piece no word reads, at its end.
 fn syllable_ends(start: usize, c: &Cand, mut read: impl FnMut(usize, usize, i32) -> Option<Reading>) -> Vec<usize> {
     let mut from = start;

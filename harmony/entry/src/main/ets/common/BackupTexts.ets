@@ -1,11 +1,12 @@
 // What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 // everything anew as it next opens.
-import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSkip, BackupUndoInfo } from 'libyoumo_ohos.so';
+import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSkip, BackupUndoInfo, RestoredUndone } from 'libyoumo_ohos.so';
 import { UNSURE } from './Files';
+import { commandName } from './CommandNames';
 
 const NAMES: Record<string, string> = {
   'Settings': '设置', 'InputMethods': '输入法列表', 'Learning': '学到的词', 'EnglishBlocked': '屏蔽的英文词', 'CustomPhrase': '自定义短语',
-  'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'QuickPhrase': '快速输入', 'QuickPhraseState': '快速输入的开关',
+  'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'Shuangpin': '双拼方案', 'QuickPhrase': '快速输入', 'QuickPhraseState': '快速输入的开关',
   'Dictionary': '词库', 'FcitxConfig': '标点等配置', 'Theme': '主题', 'Layout': '布局', 'Favorites': '剪贴板收藏', 'Android': '只有安卓用得上的'
 };
 const FROM: Record<string, string> = { 'android': '安卓手机', 'ios': 'iPhone', 'ohos': '鸿蒙手机', 'windows': 'Windows 电脑', 'macos': 'Mac',
@@ -17,11 +18,17 @@ export const KEYBOARD_BUSY = 'KeyboardBusy';
 export const MAIL_WAITS = 'MailWaits';
 export const SETTINGS_UNREAD = 'SettingsUnread';
 export const CLIPBOARD_UNREAD = 'ClipboardUnread';
+export const CLIPBOARD_BUSY = 'ClipboardBusy';
+export const CLIPBOARD_FULL = 'ClipboardFull';
+export const CLIPBOARD_FAILED = 'ClipboardFailed';
 
 const OWN: Record<string, string> = {
   'KeyboardBusy': '键盘还在用学到的词，没等到它放手：什么都没有动。在任意输入框点出键盘再收起，马上回来再试；还不行就重启手机',
-  'MailWaits': '还有加的词、导入或清空没做完：先随便打开一次键盘，再回来。什么都没有动',
+  'MailWaits': '还有加的词、导入、清空或学习备份的恢复、退回没做完：先随便打开一次键盘，再回来。什么都没有动',
   'SettingsUnread': '没能读出设置：什么都没有动。稍后再试',
+  'ClipboardBusy': '剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试',
+  'ClipboardFull': '存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试',
+  'ClipboardFailed': '剪贴板现在用不了：什么都没有动。稍后再试，还不行就重启手机',
   'ClipboardUnread': '上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复'
 };
 
@@ -49,7 +56,8 @@ export function confirmText(p: BackupPreview): string {
     `恢复前的样子留 7 天，可以用「撤销上次恢复」换回去。${NEXT_OPEN}继续吗？`;
 }
 
-export function skippedText(skips: BackupSkip[]): string {
+// [titles]: libyoumo_ohos.so's settingTitles, a setting's key being no name for the user
+export function skippedText(skips: BackupSkip[], titles: (keys: string[]) => string[]): string {
   return skips.map((s: BackupSkip) => {
     const kind = nameOfKind(s.kind);
     let line = `${kind}：这个平台没有`;
@@ -78,7 +86,8 @@ export function skippedText(skips: BackupSkip[]): string {
       default:
         break;
     }
-    return s.examples.length === 0 ? line : `${line} (${s.examples.join(', ')}${s.count > s.examples.length ? '…' : ''})`;
+    const names = String(s.kind) === 'Settings' ? titles(s.examples) : s.examples;
+    return names.length === 0 ? line : `${line} (${names.join(', ')}${s.count > names.length ? '…' : ''})`;
   }).join('\n');
 }
 
@@ -94,6 +103,10 @@ export function lacksText(lacks: BackupLacks[], learning: boolean, favorites: bo
       return `设置 (${LISTS[l.what] ?? l.what})：取值太长或认不出，没有带上`;
     }
     const what = `${nameOfKind(l.kind)} (${l.what.replace(/\/+$/, '').split('/').pop()})`;
+    // not in the file at all
+    if (String(l.kind) === 'Learning') {
+      return `${what}：太大，没有备份`;
+    }
     return String(l.why) === 'TooBig' ? `${what}：这一项太大，恢复时会跳过` : `${what}：名字不能用，或和另一个只差大小写，没有带上`;
   });
   return (learning ? [] : ['学到的词没有带上：还没有文字包，或它现在打不开'])
@@ -110,6 +123,7 @@ function said(message: string, texts: Record<string, string>, other: string): st
 export function failedText(message: string): string {
   return said(message, {
     'NotABackup': '这个文件不是本应用的备份。安卓 0.7.1 或更早的 .zip 备份这里读不了：先在安卓上用 0.7.2 恢复它、重新备份，再在这里恢复新的 .youmobackup',
+    'Learning': '这不是整份备份，是学到的词的备份或者词库。到「用户词库」里点「导入词库」选它',
     'NewerFormat': '这个备份来自更新的版本，请先升级应用',
     'Corrupt': '备份不完整：什么都没有恢复',
     'BadPath': '备份不完整：什么都没有恢复',
@@ -151,6 +165,29 @@ export function busyText(p: BackupPending): string {
       '正在退回恢复前，还没做完。点「接着做上次恢复」再试一次。';
   }
   return p.reason === 'NoRoom' ? '上次恢复还没做完：存储空间不够。腾出一些空间后，点「接着做上次恢复」。' : '上次恢复还没做完。点「接着做上次恢复」再试一次。';
+}
+
+// the bar's button Android alone has, by the name of its settings
+const ANDROIDS: Record<string, string> = {
+  'key_settings': '按键设置按钮'
+};
+
+// [dropped] of a restore's imported words let go for the keyboard's memory; undefined: they could not be
+export function tooManyText(dropped: number | undefined): string {
+  if (dropped === undefined) {
+    return '导入的词超过键盘放得下的，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批';
+  }
+  return dropped > 0 ? `导入的词超过键盘放得下的，有 ${dropped} 个没有恢复` : '';
+}
+
+// from: the backup's platform; '' for nothing undone
+export function undoneText(u: RestoredUndone, from: string): string {
+  if (u.commands.length === 0) {
+    return '';
+  }
+  const names = u.commands.map((k: string) => ANDROIDS[k] ?? commandName(k)).join('、');
+  const back = `${u.worksOn === from ? '换回' : '换到'}${u.worksOn === 'ohos' ? '鸿蒙' : '安卓'}`;
+  return `有 ${u.commands.length} 个命令这台手机用不了：${names}。都留着，${back}照常。`;
 }
 
 export function abandonedText(p: BackupPending): string {

@@ -4,6 +4,7 @@
 use crate::checks::{LAYOUT_BYTES, PACK_LAYOUTS, THEME_BYTES, THEME_FILE_BYTES, THEME_XML, THEME_XML_BYTES};
 use crate::items::ItemKind;
 use crate::manifest::MANIFEST;
+use youmo_engine::pinyin::own_schemes;
 use youmo_zip::Limits;
 
 pub const FILE_BYTES: u64 = 2 << 30;
@@ -57,6 +58,11 @@ pub fn entry_cap(name: &str) -> u64 {
 
 /// a text file the engine or the host reads whole
 pub const TEXT_BYTES: u64 = 16 << 20;
+// a page of options, a kilobyte or two
+const CONFIG_BYTES: u64 = 64 << 10;
+// what the engine reads of a scheme, and writes of the table of the ids there were
+const SCHEME_BYTES: u64 = youmo_engine::pinyin::scheme_file::MOST_BYTES as u64;
+const KNOWN_BYTES: u64 = own_schemes::KNOWN_BYTES as u64;
 const AUX_BYTES: u64 = youmo_engine::stroke::aux_code::MOST_BYTES as u64;
 
 /// The most bytes the file `name` of an item of `kind` may have, and all the item's, for the item to be restored;
@@ -80,10 +86,12 @@ pub fn item_cap(kind: ItemKind, name: &str) -> (u64, u64) {
         | ItemKind::CommonWords
         | ItemKind::RareChars
         | ItemKind::VoiceWriting
-        | ItemKind::QuickPhraseState
-        | ItemKind::FcitxConfig => (TEXT_BYTES, TEXT_BYTES),
+        | ItemKind::QuickPhraseState => (TEXT_BYTES, TEXT_BYTES),
+        ItemKind::FcitxConfig => (CONFIG_BYTES, CONFIG_BYTES),
         // past what the engine reads a table restored would do nothing
         ItemKind::AuxCode => (AUX_BYTES, AUX_BYTES),
+        ItemKind::Shuangpin if name.ends_with(own_schemes::KNOWN) => (KNOWN_BYTES, KNOWN_BYTES),
+        ItemKind::Shuangpin => (SCHEME_BYTES, SCHEME_BYTES),
         _ => (ENTRY_BYTES, TOTAL_BYTES),
     }
 }
@@ -104,6 +112,7 @@ mod tests {
         assert_eq!(entry_cap("words/learning.fxlb"), 64 << 20);
         assert_eq!(entry_cap("data/pinyin/dictionaries/a.txt"), 1 << 30);
         assert_eq!(item_cap(ItemKind::AuxCode, "engine/auxcode.txt"), (8 << 20, 8 << 20));
+        assert_eq!(item_cap(ItemKind::FcitxConfig, "config/conf/punctuation.conf"), (64 << 10, 64 << 10));
         // the bytes the writer takes between two looks
         const { assert!(RATIO_SLACK_WRITTEN + (1 << 16) <= RATIO_SLACK) };
         assert!(fits(0, ROOM_MARGIN) && !fits(1, ROOM_MARGIN) && !fits(u64::MAX, u64::MAX));

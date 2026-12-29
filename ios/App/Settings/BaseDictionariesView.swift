@@ -14,6 +14,8 @@ struct BaseDictionariesView: View {
     @State private var rows: [BaseDictionaryRow] = []
     @State private var note: String? = "读取中…"
     @State private var working: String?
+    /// The import under way, shown with its 取消.
+    @State private var run: ImportRun?
     @State private var status = "支持 .txt、.dict 和搜狗 .scel 文件"
     @State private var picking = false
     @State private var asked: Asked?
@@ -25,7 +27,9 @@ struct BaseDictionariesView: View {
         List {
             Section("基础词库") {
                 SettingLabel(title: "内置词库", summary: "常用词和近几年的新词，随应用更新 · 只读")
-                if let working {
+                if let run {
+                    ImportProgress(run: run)
+                } else if let working {
                     SettingLabel(title: "正在更新词库", summary: working).accessibilityIdentifier("basesWorking")
                 }
                 if let note { Text(note).foregroundStyle(.secondary).accessibilityIdentifier("basesNote") }
@@ -44,7 +48,7 @@ struct BaseDictionariesView: View {
             } header: {
                 Text("导入")
             } footer: {
-                Text("适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。")
+                Text("适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。")
             }
         }
         .navigationTitle("基础词库")
@@ -55,7 +59,7 @@ struct BaseDictionariesView: View {
         .alert("并入基础词库", isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { a in
             Button("取消", role: .cancel) { try? FileManager.default.removeItem(at: a.at) }
             Button("导入词库") { importing(a) }
-        } message: { Text(Self.describe($0.picked) + "\n\n适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。") }
+        } message: { Text(Self.describe($0.picked) + "\n\n适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。") }
         .confirmationDialog(acting?.name ?? "", isPresented: Binding(get: { acting != nil }, set: { if !$0 { acting = nil } }),
                             titleVisibility: .visible, presenting: acting) { r in
             Button(r.on ? "关闭" : "开启") { turn(r) }
@@ -67,6 +71,7 @@ struct BaseDictionariesView: View {
             Button("删除", role: .destructive) { delete(r) }
         } message: { Text("删除词库「\($0.name)」？") }
         .telling($problem)
+        .onDisappear { run?.pageLeft() }
         .onAppear {
             Self.sweep
             // a new text pack, or a change the app was stopped in: compiled anew where owed
@@ -86,15 +91,18 @@ struct BaseDictionariesView: View {
     private func change(_ said: String, _ work: ((String) throws -> String?)?) {
         guard let dir = Self.dir else { return note = "App Group 不可用" }
         working = said
+        let mine = run
         BaseShelf.change(in: dir, work) { told, listed in
-            working = nil
+            // a file may be read since the page's own first look
+            if run === mine { (working, run) = (nil, nil) }
             switch listed {
             case .success(let v):
                 rows = v
                 note = nil
             case .failure(let e): note = "读不了：\(LearnedWords.describe(e))"
             }
-            if let told { problem = told }
+            guard let told else { return }
+            if let mine { mine.tell(told) { problem = $0 } } else { problem = told }
         }
     }
 
@@ -145,9 +153,20 @@ struct BaseDictionariesView: View {
         working = "正在读取词库…"
         let out = Self.temporary()
         let pack = Shared.pack?.path
-        PickedFile.run({ try PickedFile.with(url) { basePrepare(path: $0.path, name: file, out: out.path, pack: pack) } }) { r in
-            working = nil
+        let run = ImportRun()
+        self.run = run
+        PickedFile.run({ try PickedFile.with(url, by: run.file) { at in
+            #if DEBUG
+            // the tests' import held under way: `-holdImport <file>`, as long as that file is there
+            if let hold = UserDefaults.standard.string(forKey: "holdImport") {
+                while FileManager.default.fileExists(atPath: hold) { usleep(50_000) }
+            }
+            #endif
+            return basePrepare(path: at.path, name: file, out: out.path, pack: pack, work: run.work)
+        } }) { r in
+            if self.run === run { (working, self.run) = (nil, nil) }
             switch r {
+            case _ where run.cancelled: try? FileManager.default.removeItem(at: out)
             case .success(let p) where p.refused == nil: asked = Asked(name: name, at: out, picked: p)
             case .success(let p):
                 try? FileManager.default.removeItem(at: out)
@@ -160,13 +179,25 @@ struct BaseDictionariesView: View {
     }
 
     private func importing(_ a: Asked) {
+        let run = ImportRun(confirmed: true)
+        self.run = run
         change("正在导入…") { dir in
             defer { try? FileManager.default.removeItem(at: a.at) }
-            if let refused = baseImport(dir: dir, lines: a.at.path, name: a.name, words: a.picked.words) {
-                return Self.refusal(refused, name: a.name)
+            if let refused = baseImport(dir: dir, lines: a.at.path, name: a.name, words: a.picked.words, pack: Shared.pack?.path, ims: Shared.inputMethods,
+                                        work: run.work) {
+                return Self.notImported(refused, name: a.name)
             }
             DispatchQueue.main.async { status = "导入完成：\(a.name)，\(a.picked.words) 个词" }
             return nil
+        }
+    }
+
+    /// What to tell of an import into the base that was [refused]: nothing of one cancelled, unless some of it stayed.
+    static func notImported(_ refused: BasePicked, name: String) -> String? {
+        switch refused.refused {
+        case "CANCELLED": return nil
+        case "IO": return "没导入成：\(refused.message)"
+        default: return refusal(refused, name: name)
         }
     }
 
@@ -184,6 +215,7 @@ struct BaseDictionariesView: View {
         case "NAME": return "文件 \(name) 的拓展名不是词库"
         case "TAKEN": return "词库已存在"
         case "EMPTY": return "\(name) 里没有本输入法能读的词"
+        case "UNMADE": return "没导入：词库没能更新（手机空间不够？）。打字仍用原来的词库。"
         case "IO": return "读不了：\(p.message)"
         case let r?: return "格式不支持：\(reasons[r] ?? r)"
         case nil: return ""
@@ -220,6 +252,16 @@ enum BaseShelf {
         }
     }
 
+    /// What a new pack or an input method put on leaves to compile or index, done unasked; not where it failed, or ended
+    /// the app twice: the page's then.
+    static func updateOwed() {
+        guard let dir = Shared.dictionariesDir else { return }
+        queue.async {
+            guard (try? baseOwed(dir: dir.path, pack: Shared.pack?.path, ims: Shared.inputMethods)) == true else { return }
+            DispatchQueue.main.async { change(in: dir, nil) { _, _ in } }
+        }
+    }
+
     /// [work] on the dictionaries in [dir], then their compile with the text pack at [pack], on the queue and kept running
     /// in the background; [done] with what to tell and the list, on the main thread.
     static func change(in dir: URL, pack: String? = Shared.pack?.path, _ work: ((String) throws -> String?)?,
@@ -235,7 +277,7 @@ enum BaseShelf {
             do {
                 told = try work?(dir.path)
                 making = true
-                _ = try baseMake(dir: dir.path, pack: pack)
+                _ = try baseMake(dir: dir.path, pack: pack, ims: Shared.inputMethods)
             } catch {
                 // the change's own failure (a lock, a file it could not remove) is not one of room
                 told = told ?? (making ? "词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。" : LearnedWords.describe(error))

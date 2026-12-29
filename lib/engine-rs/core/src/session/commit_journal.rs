@@ -8,7 +8,7 @@ use super::Context;
 use crate::learn::Commit;
 use crate::learn::log::UNDOABLE;
 use crate::text::marks::is_mark;
-use crate::text::{Text, code_point_count, code_points};
+use crate::text::{Text, code_point_count, code_points, offset_by_code_points};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -28,23 +28,8 @@ pub struct Entry {
 
 impl Entry {
     fn shown(&self) -> Text {
-        if self.left == self.length {
-            return self.text.clone();
-        }
-        let mut at = 0;
-        for _ in 0..self.left {
-            at += if is_high(self.text[at]) && at + 1 < self.text.len() && is_low(self.text[at + 1]) { 2 } else { 1 };
-        }
-        self.text[..at].to_vec()
+        self.text[..offset_by_code_points(&self.text, 0, self.left)].to_vec()
     }
-}
-
-fn is_high(c: u16) -> bool {
-    (0xD800..0xDC00).contains(&c)
-}
-
-fn is_low(c: u16) -> bool {
-    (0xDC00..0xE000).contains(&c)
 }
 
 type E = Rc<RefCell<Entry>>;
@@ -120,20 +105,23 @@ impl CommitJournal {
         self.unverified = true;
     }
 
-    /// `settle`: takes back what was deleted whole since the last action, last written first.
-    pub fn settle(&mut self, undo: &mut dyn FnMut(&Commit) -> bool) {
+    /// `settle`: takes back what was deleted whole since the last action, last written first; [undo] says of each
+    /// whether it was.
+    pub fn settle(&mut self, undo: &mut dyn FnMut(&[Commit]) -> Vec<bool>) {
         self.charge = None;
         if self.deleting.is_empty() {
             return;
         }
         self.deleting.sort_by_key(|e| std::cmp::Reverse(e.borrow().order));
         let deleting = std::mem::take(&mut self.deleting);
+        let commits: Vec<Commit> = deleting.iter().filter_map(|e| e.borrow().commit.clone()).collect();
+        let mut undone = undo(&commits).into_iter();
         for e in deleting {
-            let (commit, order, retype) = {
+            let (written, order, retype) = {
                 let b = e.borrow();
-                (b.commit.clone(), b.order, b.retype)
+                (b.commit.is_some(), b.order, b.retype)
             };
-            let taken = commit.is_some_and(|c| undo(&c));
+            let taken = written && undone.next().unwrap_or(false);
             if !taken {
                 self.deleted.retain(|d| d.borrow().order <= order);
             } else if retype {
@@ -485,11 +473,11 @@ mod tests {
 
         fn settle(&mut self) {
             let (undone, undoes) = (&mut self.undone, self.undoes);
-            self.journal.settle(&mut |c| {
+            self.journal.settle(&mut |all| {
                 if undoes {
-                    undone.push(c.seq);
+                    undone.extend(all.iter().map(|c| c.seq));
                 }
-                undoes
+                vec![undoes; all.len()]
             });
         }
 

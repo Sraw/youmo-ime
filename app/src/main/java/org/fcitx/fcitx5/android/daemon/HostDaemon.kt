@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.HostLifecycle
 import org.fcitx.fcitx5.android.core.KotlinHost
@@ -24,7 +25,6 @@ import org.fcitx.fcitx5.android.core.lifeCycleScope
 import org.fcitx.fcitx5.android.core.whenReady
 import org.fcitx.fcitx5.android.daemon.HostDaemon.connect
 import org.fcitx.fcitx5.android.daemon.HostDaemon.disconnect
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
 import org.fcitx.fcitx5.android.engine.runtime.EngineSlot
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
@@ -43,8 +43,6 @@ object HostDaemon {
 
     private val realFcitx: HostInstance by lazy { KotlinHost(appContext) }
 
-    private val fcitxImpl by lazy { PunctuationManager.forgettingOnReload(realFcitx) }
-
     private fun mkConnection(name: String) = object : HostConnection {
 
         private inline fun <T> ensureConnected(block: () -> T) =
@@ -53,21 +51,23 @@ object HostDaemon {
                 block()
             else throw IllegalStateException("$name is disconnected")
 
+        override fun <T> cached(read: HostCached.() -> T): T = ensureConnected { realFcitx.read() }
+
         override fun <T> runImmediately(block: suspend HostApi.() -> T): T = ensureConnected {
             runBlocking(realFcitx.lifeCycleScope.coroutineContext) {
-                block(fcitxImpl)
+                block(realFcitx)
             }
         }
 
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T = ensureConnected {
-            realFcitx.lifecycle.whenReady { block(fcitxImpl) }
+            realFcitx.lifecycle.whenReady { block(realFcitx) }
         }
 
         override fun runIfReady(block: suspend HostApi.() -> Unit) {
             ensureConnected {
                 if (realFcitx.isReady)
                     realFcitx.lifeCycleScope.launch {
-                        block(fcitxImpl)
+                        block(realFcitx)
                     }
             }
         }
@@ -87,11 +87,6 @@ object HostDaemon {
     /** Per instance: a remade owner connects before the old one disconnects, and a shared name would disconnect both. */
     fun clientName(owner: Any) = "${owner.javaClass.name}#${clientSeq.incrementAndGet()}"
 
-    // fcitx reads its punctuation tables as it starts: the cache goes
-    private fun start() {
-        PunctuationManager.starting(realFcitx::start)
-    }
-
     /** Test seam: [connect] hands out this instead of starting the host, so Robolectric can build the whole service on a fake engine. */
     @VisibleForTesting
     var testConnection: ((String) -> HostConnection)? = null
@@ -106,7 +101,7 @@ object HostDaemon {
             return@withLock clients.getValue(name)
         if (realFcitx.lifecycle.currentState == HostLifecycle.State.STOPPED) {
             Timber.d("HostDaemon start fcitx")
-            start()
+            realFcitx.start()
         }
         val new = mkConnection(name)
         clients[name] = new
@@ -130,7 +125,7 @@ object HostDaemon {
     fun runIfRunning(block: suspend HostApi.() -> Unit): Unit = lock.withLock {
         testConnection?.let { return@withLock it("runIfRunning").runIfReady(block) }
         if (clients.isNotEmpty())
-            realFcitx.lifecycle.launchWhenReady { block(fcitxImpl) }
+            realFcitx.lifecycle.launchWhenReady { block(realFcitx) }
     }
 
     /**
@@ -144,7 +139,7 @@ object HostDaemon {
             lock.withLock {
                 if (clients.isEmpty()) return@withLock false
                 realFcitx.stop()
-                start()
+                realFcitx.start()
                 true
             }
         }
@@ -211,7 +206,7 @@ object HostDaemon {
         return restartCounted(realFcitx.lifecycle.stateFlow, RESTART_WAIT_MS) {
             lock.withLock {
                 realFcitx.stop()
-                start()
+                realFcitx.start()
             }
         }
     }
@@ -246,7 +241,7 @@ object HostDaemon {
 
     /** Only when stopped and a user-data import failed. */
     fun startFcitx() {
-        if (testConnection == null) start()
+        if (testConnection == null) realFcitx.start()
         restartsDone.update { it + 1 }
     }
 

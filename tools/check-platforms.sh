@@ -15,21 +15,30 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo"
 LOGS=${LOGS:-$repo/build/check-platforms}
 mkdir -p "$LOGS"
-. "$repo/tools/rust.sh"
+# every part builds the engine: without the pinned Rust none can
+if rust_missing=$(. "$repo/tools/rust.sh" 2>&1); then
+  rust_missing=""
+  . "$repo/tools/rust.sh"
+fi
+rust_missing=$(echo "$rust_missing" | paste -sd' ' -)
+# <target>...: what rust.sh says of those not there
+targets_lack() { (rust_targets "$@") 2>&1 || true; }
 gradle() { ${GRADLE:-./gradlew} -Pcargo="$(command -v "$CARGO")" "$@"; }
 # where Android Studio puts it, which Gradle does not look at
 if [ -z "${ANDROID_HOME:-}" ] && [ -d "$HOME/Library/Android/sdk" ]; then export ANDROID_HOME=$HOME/Library/Android/sdk; fi
 deveco=${DEVECO:-/Applications/DevEco-Studio.app/Contents}
 
+rust_lacks() { targets_lack aarch64-linux-android aarch64-apple-ios aarch64-unknown-linux-ohos; }
 rust() (
   set -e
-  rust_targets aarch64-linux-android aarch64-apple-ios aarch64-unknown-linux-ohos
   cd lib/engine-rs
   # only names where a link would look, and nothing is linked
   export OHOS_NDK_HOME=/nonexistent
   check() { "$CARGO" check --locked "$@"; }
   check --all-targets -p youmo-engine-ffi -p youmo-engine-ios -p youmo-engine-ohos
   check -p youmo-engine-ffi --target aarch64-linux-android
+  # without Android's binding, as the desktops take it
+  check -p youmo-engine-ffi --no-default-features
   check -p youmo-engine-ios --target aarch64-apple-ios
   check -p youmo-engine-ohos --target aarch64-unknown-linux-ohos
 )
@@ -43,7 +52,9 @@ android() { gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :app:
 data() {
   gradle :app:compileEmojiData :app:compileChaiziData :app:compileAuxCode :app:compileCharInfo :app:compileCharLevels :app:compileOpenccData
 }
-harmony_lacks() { [ -d "$deveco" ] || echo "no DevEco Studio at $deveco (DEVECO)"; }
+harmony_lacks() {
+  if [ -d "$deveco" ]; then targets_lack aarch64-unknown-linux-ohos; else echo "no DevEco Studio at $deveco (DEVECO)"; fi
+}
 harmony() (
   set -e
   data
@@ -57,7 +68,8 @@ harmony() (
 ios_lacks() {
   xcodebuild -version >/dev/null 2>&1 || { echo "no Xcode"; return; }
   xcrun --sdk iphonesimulator --show-sdk-path >/dev/null 2>&1 || { echo "no iPhone simulator SDK in Xcode"; return; }
-  command -v xcodegen >/dev/null || echo "no xcodegen (brew install xcodegen)"
+  command -v xcodegen >/dev/null || { echo "no xcodegen (brew install xcodegen)"; return; }
+  targets_lack aarch64-apple-ios aarch64-apple-ios-sim
 }
 ios() { data && ios/tools/build.sh; }
 
@@ -67,8 +79,7 @@ for part; do
 done
 failed=0 skipped=0
 for part; do
-  lacks=
-  [ "$part" = rust ] || lacks=$("${part}_lacks")
+  lacks=${rust_missing:-$("${part}_lacks")}
   if [ -n "$lacks" ]; then
     printf '%-8s SKIPPED        %s\n' "$part" "$lacks"
     skipped=1

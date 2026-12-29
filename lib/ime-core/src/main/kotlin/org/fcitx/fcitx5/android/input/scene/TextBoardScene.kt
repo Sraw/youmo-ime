@@ -31,10 +31,12 @@ data class TextBoardState(
     val semicolonScheme: Boolean = false,
     /** 确定 in Return's place while a code is typed. */
     val table: Boolean = false,
+    /** Which it is, as `table=` names it: the nine keys' 1 is 自然码's own. */
+    val tableName: String = "table",
     /** TableKeyboard.lookUpKey: its 拼 key in Shift's place. */
     val tableLookUp: Boolean = false,
-    /** TableKeyboard.extraKey: `;` or `*`. */
-    val tableExtra: Char? = null,
+    /** The board's `table_extra`: `semicolon` or `star`. */
+    val tableExtra: String? = null,
     val lookingUp: Boolean = false,
     /** Return commits it (ReturnKeyAppearance.composing). */
     val composing: Boolean = false,
@@ -53,14 +55,10 @@ data class TextBoardState(
             else -> "pinyin"
         },
         schemeTypes = if (semicolonScheme) setOf("semicolon") else emptySet(),
-        table = if (table) "table" else null,
+        table = if (table) tableName else null,
         roots = roots,
         tableLookUp = table && tableLookUp,
-        tableExtra = when (tableExtra) {
-            ';' -> "semicolon"
-            '*' -> "star"
-            else -> null
-        },
+        tableExtra = tableExtra,
         field = when (address) {
             AddressKeys.URL -> "url"
             AddressKeys.EMAIL -> "email"
@@ -145,6 +143,7 @@ object SceneMarks {
         is KeyShortcut.Text -> (if (s.variables) s.typed(now(), fill) else s.text).takeIf { it.isNotEmpty() }?.let {
             if (KeyMarkText.line(it).isEmpty()) MarkContent.Text(KeyMarkText.of(it), KeyMarkText.shorter(it)) else named(it, MarkContent.Text.SIGN)
         }
+        is KeyShortcut.Press -> symbol("${s.c}")
         KeyShortcut.None -> null
     }
 

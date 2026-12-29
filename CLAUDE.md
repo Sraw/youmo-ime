@@ -39,16 +39,17 @@ any change to behaviour or settings.
 
 | What | Command |
 |---|---|
-| Everything CI checks, one list for CI and local runs (`verifyCore`, `verifyApp`, `verifyApp29`, `verifyPlay`, which makes the text pack; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
-| Whether the three platforms compile, their tests' sources too: **before a branch is merged**, as neither `verify` nor CI builds ArkTS or Swift (a part at a time: `rust`, a minute, `android`, `harmony`, `ios`; exit 1 failed, 3 something this machine cannot build) | `tools/check-platforms.sh` |
+| Everything CI checks, one list for CI and local runs (`verifyCore`, `verifyScene`, `verifyApp`, `verifyApp29`, `verifyPlay`, which makes the text pack; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
+| Whether the three platforms compile, their tests' sources too: **before a branch is merged**, as neither `verify` nor CI builds the HarmonyOS and iPhone apps (a part at a time: `rust`, a minute, `android`, `harmony`, `ios`; exit 1 failed, 3 something this machine cannot build) | `tools/check-platforms.sh` |
 | Core logic tests + API-level check + coverage floors | `./gradlew :lib:ime-core:check` |
-| Drawing engine (060 redraw) tests on JVM and JS, API-level check, coverage floors; snapshots anew: `:lib:keyboard-scene:jvmTest -Psnapshots.record=true` | `./gradlew :lib:keyboard-scene:check` |
+| Drawing engine tests; snapshots anew: `PARITY_RECORD=1` before it | `cargo test -p youmo-scene` (in `lib/engine-rs`) |
+| Its values as the app has them: tests, API-level check, coverage floors | `./gradlew :lib:keyboard-scene:check` |
 | The theme maker's engine (the Rust scene as wasm, rustup's `wasm32-unknown-unknown`; specs/testing.md), then the page's node tests | `./gradlew :lib:keyboard-scene:youmoEngine`; `node --test web/theme-maker/test/*.test.mjs` |
 | App JVM tests (Robolectric where needed) | `./gradlew :app:testDebugUnitTest` |
 | The same at SDK 29 (Android 10, minSdk: must keep working; specs/testing.md) | `./gradlew :app:testDebugUnitTestAt29` |
 | Engine UAT replay (uat/ cases through Engines with the app's data; not in check, minutes the first time) | `./gradlew :lib:ime-eval:uatTest` |
 | The two resource packs (signed with `youmo.packKey` of local.properties if set, else the committed test key, which only debug and benchmark builds trust; the voice pack needs `youmo.voiceModelDir`, absolute or `~/`, in ~/.gradle/gradle.properties: without it `:app:packTextPack`, the text pack alone) | `./gradlew :app:packs` → `app/build/packs/` |
-| A release's downloads: the APK with the text pack (文字版), with both (语音版), the enhanced voice pack apart, and which packs changed (the release key; needs `youmo.voiceFunModelDir` too) | `./gradlew :app:releaseBundles` |
+| A release's downloads: the APK, the text pack and both voice packs, each a file of its own, and which packs changed (the release key; needs `youmo.voiceFunModelDir` too) | `./gradlew :app:releaseBundles` |
 | The enhanced voice pack (Fun-ASR-Nano; `youmo.voiceFunModelDir` in ~/.gradle/gradle.properties, like the voice pack's) | `./gradlew :app:packVoiceFunPack` → `app/build/packs/youmo-voice-enhanced-v<N>.youmopack` |
 | The Fun-ASR runtime's C++ unit tests on this machine (no model; CI runs it; `host-golden.sh` against funasr-cli needs the model) | `lib/funasr/host-test.sh` |
 | The Rust engine's binding (`lib/engine-binding`, the host's build of `lib/engine-rs/ffi`; the app's .so per ABI by cargo-ndk, release with cargo's release profile, each APK checked for both .so and 16 KB alignment), its Kotlin bindings and their JVM tests; debug and benchmark builds answer `adb shell content call --uri content://<package>.rust.engine --method get` (panics, the scene's too, restarts, a load failure, the mapped files) and `--method slow --arg <ms>`. Every build needs cargo (`-Pcargo=<path>` where it is not on the PATH), the APK also cargo-ndk (`~/.cargo/bin`) | `./gradlew :lib:engine-binding:test`; `./gradlew :app:assembleDebug` |
@@ -76,10 +77,14 @@ any change to behaviour or settings.
 | English typing measured: committed as meant, wrongly corrected, slips fixed, words offered before a key (`--keys nine`: the nine keys; `--hand s0.2`: taps with a place, read and not) | `youmo-eval english <english.data> lib/ime-eval/data/english.txt [--keys nine] [--hand s0.2] [--misses <out.tsv>]` |
 | English glide typing measured on simulated paths: first, first three, time a word | `youmo-eval english-glide <english.data> lib/ime-eval/data/english.txt [--wobble 0.3] [--misses <out.tsv>]` |
 | Pinyin glide typing measured the same way, a dictionary word at a time (`--word nihao`: one clean path's readings; 双拼, the nine keys, a table's codes instead) | `youmo-eval pinyin-glide <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv [--shuangpin Ziranma \| --keys nine [--fuzzy off\|all] \| --table <wbx.data>] [--misses <out.tsv>]` |
-| What learning does to a table, and what a key costs with thousands of the user's own words, through the app's `Engines` (`<data>`: an unpacked text pack or `app/build/generated`; texts and labels are paths, none in the repo; specs/testing.md): first places wrong and gained for one who types the fixed order by heart; words got by typing characters apart, and the codes they stop from committing themselves; what 笔画 recalls of text typed a character at a time; a key's time (nothing else running) | `youmo-eval table-blind <data> <text>...`; `youmo-eval table-words <data> <text>... --labels <labels.tsv>`; `youmo-eval stroke-recall <data> <text>...`; `youmo-eval key-times <data> lib/ime-eval/data/pinyin-chat.tsv` |
+| A table typed on keys of several letters (18, 14, nine, or a layout's own groups): first, in five, whole sentences, keys a character, a key's time (specs/testing.md) | `youmo-eval table-grouped <table.data> <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv --table wubi98 --keys 14 --tier low` |
+| 整句连打, codes typed on end: the sentence first and in five by short, whole or single characters' codes, on the 26 keys or on keys of several letters, a key's time (specs/testing.md) | `youmo-eval table-sentences <table.data> <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv --table wubi --keys 26 --half held-out --tier medium --models <dir>` |
+| What learning does to a table, and what a key costs with thousands of the user's own words, through the app's `Engines` (`<data>`: an unpacked text pack or `app/build/generated`; texts and labels are paths, none in the repo; specs/testing.md): first places wrong and gained for one who types the fixed order by heart; words got by typing characters apart, and the codes they stop from committing themselves; a key's time (nothing else running) | `youmo-eval table-blind <data> <text>...`; `youmo-eval table-words <data> <text>... --labels <labels.tsv>`; `youmo-eval key-times <data> lib/ime-eval/data/pinyin-chat.tsv` |
+| 辅助码直接接着打 on against off: characters shown that change and sentences right for one who types no codes (`--codes on`: where one who does finds the character; `--touch`: with slips); fails past its bounds (specs/engine.md) | `youmo-eval aux-direct <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv <auxcode.data> [--scheme <name>] [--tier low\|medium\|high --models <dir>] [--limit <n>]` |
+| Where a syllable tapped lists the character meant, sentences typed and their wrong syllables tapped, each keyboard of several letters a key; the tap's time | `youmo-eval mark-readings <pinyin.data> <stroke.data> <out.tsv> lib/ime-eval/data/pinyin-chat.tsv [--half held-out] [--tier low\|medium\|high --models <dir>] [--limit <n>]` |
 | Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `youmo-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--fun-marks strip\|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]\|<rules.txt>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
 
-Unit tests need no NDK or CMake (the repo has no submodules); they need cargo for the Rust binding (the app's JVM tests
+Unit tests need no NDK or CMake (the repo has no submodules); they need python3 (the app's, `:app:rustLicenses`) and cargo for the Rust binding (the app's JVM tests
 and `:lib:engine-binding`'s build it for this machine, `cargoHostFfi`), the APK also cargo-ndk. Instrumented tests (`HostTest`, `SoftKeyboardTest`)
 need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulator`.
 
@@ -91,9 +96,9 @@ need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulat
   it dumb: store config, record calls, simulate no input.
 - `unitTests.isReturnDefaultValues = false` on purpose: a JVM test that reaches an android.jar
   stub should fail loudly. Anything needing the framework runs under Robolectric.
-- `HostApi` (its parts `TypingApi`, `EngineSettingsApi.imOptions`, `PunctuationApi.punctuationMap` and friends) is `suspend` and runs on the fcitx thread.
-  Do not add `runBlocking` on the main thread; `HostConnection.runImmediately` is for cached
-  reads and `eventFlow` only.
+- `HostApi` (its parts `TypingApi`, `EngineSettingsApi.imOptions` and friends) is `suspend` and runs on the fcitx thread.
+  Do not wait for it on the main thread: `HostConnection.cached` reads what the host keeps, `runOnReady` asks it from a
+  coroutine. `runImmediately` blocks, and is for the save as the phone shuts down only.
 - detekt findings are frozen in `config/detekt/baseline-*.xml`. New code must not add to them;
   don't regenerate the baseline just to silence a new finding.
 - Comments are short and say *why* only (a bug that bit, an Android quirk, a hidden coupling): one sentence,

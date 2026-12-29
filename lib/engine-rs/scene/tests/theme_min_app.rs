@@ -1,4 +1,4 @@
-//! Kotlin theme/ThemeMinAppTest: a theme using what 0.6.3 added is told to say so in `min-app`, never refused for it.
+//! A theme using what 0.6.3 added is told to say so in `min-app`, never refused for it.
 mod common;
 use common::{material_light_source, problems, warnings, with_style};
 use youmo_scene::theme::features;
@@ -63,6 +63,7 @@ fn a_pet_standing_on_the_keyboard_needs_the_newest() {
 }
 
 // 0.7.0 refuses the whole theme for it, though it reads as the state before the part does
+// @Uat("ST-265")
 #[test]
 fn a_state_after_the_part_needs_the_newest() {
     let rows = [
@@ -84,6 +85,7 @@ fn a_state_after_the_part_needs_the_newest() {
     }
 }
 
+// @Uat("ST-265")
 #[test]
 fn a_state_after_the_part_is_found_in_any_listed_selector() {
     let rows = [

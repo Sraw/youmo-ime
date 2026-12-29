@@ -14,12 +14,14 @@ pub mod chars;
 mod corrections;
 mod data;
 mod decoder;
+#[cfg(feature = "golden")]
 pub mod dump;
 mod glide_decoder;
 mod misspellings;
 mod nine_key_words;
 mod phrases;
 mod session;
+#[cfg(feature = "golden")]
 pub mod session_dump;
 pub mod text;
 mod typed_keys;
@@ -42,8 +44,6 @@ pub use session::{DEFAULT_PAGE_SIZE, EnglishParts, EnglishSession, SUGGESTED};
 pub use typed_keys::TypedKeys;
 pub use user::{ADDED_COUNT, EnglishUser};
 
-use std::cmp::Ordering;
-
 /// Kotlin's `minOf(a, b)` of floats, which is Java's `Math.min`: NaN wins, and -0 is below +0.
 #[inline(always)]
 pub(crate) fn java_min(a: f32, b: f32) -> f32 {
@@ -55,17 +55,6 @@ pub(crate) fn java_min(a: f32, b: f32) -> f32 {
         a
     } else {
         b
-    }
-}
-
-/// Java's `Float.compare`, which Kotlin's comparators on a float use: -0 below +0, NaN above all.
-#[inline]
-pub(crate) fn java_compare(a: f32, b: f32) -> Ordering {
-    match (a.is_nan(), b.is_nan()) {
-        (true, true) => Ordering::Equal,
-        (true, false) => Ordering::Greater,
-        (false, true) => Ordering::Less,
-        _ => a.total_cmp(&b),
     }
 }
 
@@ -97,8 +86,6 @@ mod tests {
         assert!(java_min(0.0, -0.0).is_sign_negative());
         assert!(java_min(-0.0, 0.0).is_sign_negative());
         assert!(java_min(f32::NAN, 1.0).is_nan() && java_min(1.0, f32::NAN).is_nan());
-        assert_eq!(java_compare(-0.0, 0.0), Ordering::Less);
-        assert_eq!(java_compare(f32::NAN, f32::INFINITY), Ordering::Greater);
         let sorted = [5.0f32, 3.0, 3.0, 1.0];
         assert_eq!(kotlin_insertion(4, |i| if sorted[i] > 3.0 { -1 } else { 1 }), 1);
         assert_eq!(kotlin_insertion(0, |_| 1), 0);

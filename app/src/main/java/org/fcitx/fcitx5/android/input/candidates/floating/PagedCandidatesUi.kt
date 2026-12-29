@@ -18,12 +18,15 @@ import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayoutManager
+import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.LayoutHint
+import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
+import org.fcitx.fcitx5.android.input.candidates.LiveCandidates
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import splitties.views.dsl.core.Ui
-import splitties.views.dsl.recyclerview.recyclerView
+import kotlin.math.max
 
 class PagedCandidatesUi(
     override val ctx: Context,
@@ -32,7 +35,9 @@ class PagedCandidatesUi(
     private val onCandidateClick: (Int, String) -> Unit,
     private val onCandidateAction: (Int, String, View) -> Unit,
     private val onPrevPage: () -> Unit,
-    private val onNextPage: () -> Unit
+    private val onNextPage: () -> Unit,
+    /** The width something beside it takes, in px. */
+    private val beside: Int = 0,
 ) : Ui {
 
     private var data = HostEvent.Paged.EMPTY
@@ -42,7 +47,16 @@ class PagedCandidatesUi(
     private var isVertical = false
 
     sealed class UiHolder(open val ui: Ui) : RecyclerView.ViewHolder(ui.root) {
-        class Candidate(override val ui: LabeledCandidateItemUi) : UiHolder(ui)
+        class Candidate(override val ui: LabeledCandidateItemUi) : UiHolder(ui), LiveCandidates.Cell {
+            override var at = -1
+            override var word = CandidateWord.Empty
+            var active = false
+
+            override fun current(word: CandidateWord) {
+                this.word = word
+                ui.current(word, active)
+            }
+        }
         class Pagination(override val ui: PaginationUi) : UiHolder(ui)
     }
 
@@ -80,6 +94,9 @@ class PagedCandidatesUi(
             when (holder) {
                 is UiHolder.Candidate -> {
                     val candidate = data.candidates[position]
+                    holder.at = position
+                    holder.word = candidate
+                    holder.active = position == data.cursorIndex
                     // the first is what space commits: the cursor's, already drawn selected
                     holder.ui.update(candidate, active = position == data.cursorIndex, first = position == data.cursorIndex)
                     holder.ui.root.setOnClickListener {
@@ -106,6 +123,7 @@ class PagedCandidatesUi(
 
         override fun onViewRecycled(holder: UiHolder) {
             if (holder is UiHolder.Candidate) {
+                holder.at = -1
                 holder.ui.root.setOnClickListener(null)
                 holder.ui.root.setOnLongClickListener(null)
             }
@@ -117,12 +135,22 @@ class PagedCandidatesUi(
         flexWrap = FlexWrap.WRAP
     }
 
-    override val root = recyclerView {
+    // asked how wide it would be, it answers within what is left beside: ConstraintLayout holds to the answer, and a
+    // wider one ran out at both ends, over the first candidate's number and under the button
+    private inner class Row : RecyclerView(ctx) {
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            val left = MeasureSpec.getSize(widthSpec) - beside
+            super.onMeasure(if (MeasureSpec.getMode(widthSpec) == MeasureSpec.AT_MOST) MeasureSpec.makeMeasureSpec(max(left, 0), MeasureSpec.AT_MOST) else widthSpec, heightSpec)
+        }
+    }
+
+    override val root: RecyclerView = Row().apply {
         isFocusable = false
         adapter = candidatesAdapter
         layoutManager = candidatesLayoutManager
         overScrollMode = View.OVER_SCROLL_NEVER
         itemAnimator = null
+        recycledViewPool.setMaxRecycledViews(0, CandidateViewHolder.SPARE)
     }
 
     @SuppressLint("NotifyDataSetChanged")

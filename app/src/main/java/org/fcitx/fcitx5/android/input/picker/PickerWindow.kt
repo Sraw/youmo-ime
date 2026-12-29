@@ -32,7 +32,6 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
-import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.wm.EssentialWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindow
@@ -185,12 +184,9 @@ class PickerWindow(
         }
     }
 
-    // ⌫'s slots' 清空 and 恢复 on the query, not the field
-    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome = when ((shortcut as? KeyShortcut.Command)?.command) {
-        KeyCommand.Clear -> query.clearAll()
-        KeyCommand.Restore -> query.restore()
-        else -> EmojiSearchQuery.Outcome.PASSED
-    }
+    // what takes away or puts back does it to the query, not the field
+    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome =
+        (shortcut as? KeyShortcut.Command)?.command?.let(query::command) ?: EmojiSearchQuery.Outcome.PASSED
 
     private fun search(on: Boolean) {
         // made the first time it opens, not with the panel

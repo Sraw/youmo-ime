@@ -481,6 +481,7 @@ impl Manager {
         let mut defs = Map::new();
         for d in settings::here(at.home.computer()) {
             let set = stored.get(d.key).and_then(settings::value).and_then(|v| d.kind.accept(&v));
+            let set = set.map(|v| if let Value::Text(t) = v { Value::Text(settings::here_as(d.key, t)) } else { v });
             let is = set.as_ref().or(d.default.as_ref()).map_or(Json::Null, json_of);
             let mut def = kind(&d);
             def["is"] = if d.key == settings::FONT_SIZE && set.is_none() { Json::Null } else { is };
@@ -506,6 +507,9 @@ impl Manager {
                 continue;
             }
             let v = settings::value(v).and_then(|v| def.kind.accept(&v)).ok_or_else(wrong)?;
+            if matches!(&v, Value::Text(t) if settings::here_as(key, t.clone()) != *t) {
+                return Err(wrong());
+            }
             stored.insert(key.clone(), json_of(&v));
         }
         if let Some(on) = ask["methods"].as_array() {

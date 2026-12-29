@@ -6,11 +6,11 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.ClipData
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.junit.Assert.assertEquals
@@ -29,13 +29,15 @@ class ClipboardUatTest {
     @Before
     fun fresh() = ClipboardManager.resetDuplicateCheck()
 
-    private fun copy(text: String) = runBlocking {
-        ClipboardManager.coroutineContext.job.children.forEach { it.join() }
+    private fun settle() = onClipboard { ClipboardManager.coroutineContext.job.children.forEach { it.join() } }
+
+    private fun copy(text: String) {
+        settle()
         appContext.clipboardManager.setPrimaryClip(ClipData.newPlainText(null, text))
-        ClipboardManager.coroutineContext.job.children.forEach { it.join() }
+        settle()
     }
 
-    private fun history() = runBlocking {
+    private fun history() = onClipboard {
         ClipboardManager.coroutineContext.job.children.forEach { it.join() }
         (0 until 50).mapNotNull { ClipboardManager.get(it)?.text }
     }

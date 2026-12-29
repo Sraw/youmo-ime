@@ -71,14 +71,14 @@ sealed class ClipboardInstructionUi(override val ctx: Context, protected val the
         }
 
         private val instructionText = textView {
-            if (favorites) {
-                gravity = Gravity.CENTER_HORIZONTAL
-                setPaddingDp(12, 0, 12, 0)
-            } else {
-                setText(R.string.instruction_copy)
-            }
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPaddingDp(12, 0, 12, 0)
+            if (!favorites) setText(R.string.instruction_copy)
             setTextColor(theme.keyTextColor)
         }
+
+        /** 最近's: to copy something is no help where [limit] keeps none. */
+        fun setHint(limit: Int) = instructionText.setText(if (limit == 0) R.string.recent_empty_limit_zero else R.string.instruction_copy)
 
         fun setHint(empty: FavoritesEmpty) {
             val hint = when (empty) {
@@ -88,6 +88,9 @@ sealed class ClipboardInstructionUi(override val ctx: Context, protected val the
             }
             instructionText.text = "${ctx.getString(R.string.favorites_empty)}\n${ctx.getString(hint)}"
         }
+
+        /** A folder's with nothing in it. */
+        fun setFolderHint() = instructionText.setText(R.string.clip_folder_empty)
 
         // turned, the panel can be four rows of 36 dp high, where a 90 dp icon pushed the words out of the bottom. The
         // gap is the text's 16 dp alone: a margin on each side of the link adds up

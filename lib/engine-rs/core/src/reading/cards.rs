@@ -10,7 +10,7 @@ use crate::stroke::{StrokeShape, Strokes};
 use crate::text::is_ideographic;
 
 /// A candidate's reading of a character, for its word-card row or card's first row; [tone] None where unknown
-/// (䏝 chun): `CardReading`.
+/// (囖 lo): `CardReading`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CardReading {
     pub syllable: i32,
@@ -148,11 +148,9 @@ impl CharCard {
         // read only then
         let order = match entry.as_ref().and_then(|e| e.order.clone()) {
             Some(o) => Some(o),
-            None => strokes().and_then(|s| Self::table_order(text, entry.as_ref().map(|e| e.strokes), s)),
+            None => strokes().and_then(|s| Self::table_order(cp, entry.as_ref().map(|e| e.strokes), s)),
         };
-        // counted as the order shown: Unihan's count may be Taiwan's glyph's (范 9, mainland order 8)
-        let count =
-            order.as_ref().map(|o| o.len() as i32).or_else(|| entry.as_ref().map(|e| e.strokes).filter(|&s| s > 0));
+        let count = Self::count(order.as_deref(), entry.as_ref().map(|e| e.strokes));
         Some(CharCard {
             text: text.to_string(),
             readings: rows,
@@ -183,10 +181,13 @@ impl CharCard {
         out
     }
 
-    fn table_order(text: &str, count: Option<i32>, strokes: &Strokes) -> Option<Vec<StrokeShape>> {
-        let mut chars = text.chars();
-        let (Some(c), None) = (chars.next(), chars.next()) else { return None };
-        let all = strokes.orders_of(c as i32);
+    // counted as the order shown: Unihan's [strokes] may be Taiwan's glyph's (范 9, mainland order 8)
+    fn count(order: Option<&[StrokeShape]>, strokes: Option<i32>) -> Option<i32> {
+        order.map(|o| o.len() as i32).or(strokes.filter(|&s| s > 0))
+    }
+
+    fn table_order(c: i32, count: Option<i32>, strokes: &Strokes) -> Option<Vec<StrokeShape>> {
+        let all = strokes.orders_of(c);
         let pick = all.iter().find(|o| Some(o.len() as i32) == count).or_else(|| all.first())?;
         Some(pick.iter().map(|&k| StrokeShape::of_key(k).expect("a stroke key")).collect())
     }
@@ -300,7 +301,13 @@ impl WordCard {
 
     /// `of`: [pinyin] and [zhuyin] are per code point of what [text] was read as; radical and strokes from [info]
     /// for the shown form, counted as the char card counts them.
-    pub fn of(text: &str, pinyin: &[String], zhuyin: &[String], info: Option<&CharInfo>) -> WordCard {
+    pub fn of<'s>(
+        text: &str,
+        pinyin: &[String],
+        zhuyin: &[String],
+        info: Option<&CharInfo>,
+        strokes: impl Fn() -> Option<&'s Strokes<'s>>,
+    ) -> WordCard {
         let mut rows = Vec::new();
         for (i, c) in text.chars().enumerate() {
             if !is_ideographic(c as u32) {
@@ -309,10 +316,14 @@ impl WordCard {
             let entry = info.and_then(|i| i.of(c as i32));
             let p = pinyin.get(i).cloned().unwrap_or_default();
             let z = zhuyin.get(i).cloned().unwrap_or_default();
-            let strokes = entry
-                .as_ref()
-                .and_then(|e| e.order.as_ref().map(|o| o.len() as i32))
-                .or_else(|| entry.as_ref().map(|e| e.strokes).filter(|&s| s > 0));
+            let known = entry.as_ref().map(|e| e.strokes);
+            let strokes = match entry.as_ref().and_then(|e| e.order.as_deref()) {
+                Some(o) => CharCard::count(Some(o), known),
+                None => {
+                    let order = strokes().and_then(|s| CharCard::table_order(c as i32, known, s));
+                    CharCard::count(order.as_deref(), known)
+                }
+            };
             let reading = Self::reading_of(&p, &z);
             rows.push(WordRow {
                 text: c.to_string(),
@@ -327,7 +338,7 @@ impl WordCard {
     }
 
     /// `readingOf`: a character's syllable and tone from its candidate pinyin and zhuyin; tone None where neither
-    /// marks it (䏝 chun); None for none, or 儿化's r.
+    /// marks it (囖 lo); None for none, or 儿化's r.
     pub fn reading_of(pinyin: &str, zhuyin: &str) -> Option<CardReading> {
         let (spelling, tone) = ToneMark::parse(pinyin)?;
         let syllable = syllables().id(&spelling);

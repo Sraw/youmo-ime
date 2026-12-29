@@ -2,16 +2,11 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! 筛选方式: strokes or tones, one choice the keys, 展开候选's bar and page, the two-finger swipe and the quick command
-//! all read and change (stored as `expanded_filter_kind`). Tones only where pinyin is typed: a table, 笔画 and English
-//! have no reading to know a tone by.
+//! all read and change (stored as `expanded_filter_kind`). 笔画 has tones alone, its strokes being what it types.
 
-use youmo_engine::runtime::im;
 use youmo_engine::stroke::FilterAct;
 
 use crate::{stroke_shape, tone_shape};
-
-/// The setting's key, local to the install.
-pub const KEY: &str = "expanded_filter_kind";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FilterKind {
@@ -41,11 +36,6 @@ impl FilterKind {
         }
     }
 
-    /// What [im]'s candidates are filtered by under this choice: strokes where there are no tones.
-    pub fn in_im(self, im: &str) -> Self {
-        if self == Self::Tones && im::filters_by_strokes(im) { Self::Tones } else { Self::Strokes }
-    }
-
     /// A line drawn (in key widths, y down) read as this kind's filter; None where it is neither.
     pub fn read(self, path: &[f32]) -> Option<FilterAct> {
         match self {
@@ -67,15 +57,6 @@ mod tests {
         );
         assert_eq!(FilterKind::default().stored(), "Stroke");
         assert_eq!(FilterKind::Tones.flipped().stored(), "Stroke");
-    }
-
-    #[test]
-    fn tones_only_where_pinyin_is_typed() {
-        let tones =
-            [im::PINYIN, im::SHUANGPIN, im::T9, im::WUBI, im::STROKE, im::ENGLISH].map(|i| FilterKind::Tones.in_im(i));
-        use FilterKind::{Strokes, Tones};
-        assert_eq!(tones, [Tones, Tones, Tones, Strokes, Strokes, Strokes]);
-        assert_eq!(FilterKind::Strokes.in_im(im::PINYIN), Strokes);
     }
 
     #[test]

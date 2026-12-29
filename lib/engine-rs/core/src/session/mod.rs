@@ -9,6 +9,8 @@ pub mod coarse_candidates;
 pub mod commit_journal;
 pub mod commit_recorder;
 pub mod demotions;
+mod direct_aux;
+#[cfg(feature = "golden")]
 pub mod dump;
 pub mod enforced;
 pub mod field_journal;
@@ -19,21 +21,25 @@ pub mod nine_keys;
 pub mod offer_rules;
 pub mod pager;
 mod pinyin_read;
-mod pinyin_session;
+pub(crate) mod pinyin_session;
 pub mod prediction_order;
 pub mod predictions;
 pub mod preedit_places;
 pub mod pressed_keys;
 pub mod reading;
 pub mod retype;
+#[cfg(feature = "golden")]
 pub mod script;
+pub(crate) mod space_picks;
 mod stood;
 pub mod table_habit_order;
 pub mod table_run;
 pub mod table_run_words;
 
 pub use commit_journal::CommitJournal;
+pub use direct_aux::DirectParts;
 pub use field_journal::FieldJournal;
+pub use marked::SyllableShown;
 pub use pager::Pager;
 pub use pinyin_read::by_keys_read;
 pub use pinyin_session::{
@@ -46,10 +52,11 @@ pub use crate::handwriting::InkReading;
 use crate::lattice::Candidate;
 use crate::learn::Commit;
 pub use crate::learn::control::learning_op::{BlockScope, Why};
+use crate::phrase::{Now, Offered, TextVariables};
 use crate::pinyin::Touch;
 use crate::reading::WordReading;
 use crate::text::Text;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
@@ -92,11 +99,40 @@ pub struct Clock {
     pub uptime: Cell<i64>,
     /// The wall clock for the phrases' variables: year, month, day, hour, minute, second.
     pub now: Cell<[i32; 6]>,
+    /// What the built-in phrases beside a word (时间's 09:05) were last filled in as, by what from: there they are texts
+    /// among emoji, so a pick finds here what to fill in anew.
+    filled: RefCell<Vec<(String, String)>>,
 }
 
 impl Clock {
     pub fn shared() -> Rc<Clock> {
-        Rc::new(Clock { uptime: Cell::new(0), now: Cell::new([2026, 1, 1, 0, 0, 0]) })
+        Rc::new(Clock { uptime: Cell::new(0), now: Cell::new([2026, 1, 1, 0, 0, 0]), filled: RefCell::default() })
+    }
+
+    pub fn calendar(&self) -> Now {
+        let [year, month, day, hour, minute, second] = self.now.get();
+        Now::new(year, month, day, hour, minute, second)
+    }
+
+    /// [o]'s text, its variables text kept for [Self::template].
+    pub fn fill(&self, o: Offered) -> String {
+        if let Some(t) = o.phrase.template() {
+            let mut filled = self.filled.borrow_mut();
+            filled.retain(|(of, _)| of != t);
+            filled.push((t.to_string(), o.text.clone()));
+        }
+        o.text
+    }
+
+    /// What [text], one that stands beside a word, was filled in from.
+    pub fn template(&self, text: &str) -> Option<String> {
+        self.filled.borrow().iter().find(|(_, t)| t == text).map(|(of, _)| of.clone())
+    }
+
+    /// [template] as it is now; None where it has nothing to say now (a lunar year past the table).
+    pub fn typed(&self, template: &str) -> Option<String> {
+        let now = self.calendar();
+        (!TextVariables::lacks_value(template, &now)).then(|| TextVariables::expand(template, &now))
     }
 }
 
@@ -132,9 +168,17 @@ pub trait Session {
         false
     }
 
+    /// Whether [keys] more would all go into the input: a glide goes in whole or not at all.
+    fn has_room(&self, _keys: usize) -> bool {
+        true
+    }
+
     fn learning(&self) -> bool;
 
     fn set_learning(&mut self, on: bool);
+
+    /// Another field is come to, [wrote] what another input method wrote after this one's last commit.
+    fn written_after(&mut self, _wrote: &[u16]) {}
 
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice>;
 
@@ -148,13 +192,30 @@ pub trait Session {
         None
     }
 
+    /// [reading_of](Self::reading_of) as typed: also of a table's entry spelt in pinyin.
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        self.reading_of(index)
+    }
+
     fn looked_up(&mut self, _index: i32) -> Option<Text> {
+        None
+    }
+
+    /// The variables text the candidate was filled in from: its text is what it said when it was listed, a pick types what
+    /// it says then.
+    fn template(&mut self, _index: i32) -> Option<String> {
         None
     }
 
     /// [text]'s [hint] over its characters, one each, where it is of aux codes: letters, never pinyin (`la`, `ou`).
     fn codes_over(&self, _text: &[u16], _hint: &[u16]) -> Vec<Text> {
         Vec::new()
+    }
+
+    /// 形 is lit ([on]) or no longer: while it is, the keys before it are no aux code of themselves (辅助码直接接着打).
+    /// What is typed as it is listed now, None where nothing changed.
+    fn aux_by_key(&mut self, _on: bool) -> Option<Snapshot> {
+        None
     }
 
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
@@ -176,6 +237,15 @@ pub trait Session {
     }
 
     fn typed(&mut self, _text: &[u16]) {}
+
+    /// The text before the cursor as the session has it: nothing without learning.
+    fn before_cursor(&self) -> Text {
+        Text::new()
+    }
+
+    /// The app typed the key passed on: [before], ending in it, is what the next words are ranked after. Nothing is
+    /// learned with it.
+    fn rank_after(&mut self, _before: &[u16]) {}
 
     /// How many picks of the start of what is typed stand before its rest; a Backspace that takes one back leaves
     /// fewer.
@@ -213,27 +283,10 @@ pub trait Session {
     fn tapped(&mut self, s: Snapshot) -> Snapshot {
         s
     }
-
-    /// `handBack`: what is typed ended with nothing learned of what was not picked.
-    fn hand_back(&mut self) -> HandedBack {
-        let was = self.learning();
-        self.set_learning(false);
-        let keys = self.apply(&Action::CommitRaw).commit;
-        self.set_learning(was);
-        HandedBack { picked: Text::new(), record: None, keys }
-    }
 }
 
 /// `Session.ERASED`: what the app typed for a Backspace it did itself.
 pub const ERASED: u16 = 0x08;
-
-/// `HandedBack`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct HandedBack {
-    pub picked: Text,
-    pub record: Option<Commit>,
-    pub keys: Text,
-}
 
 /// `Offer`: what a long press may offer, by its bit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -398,15 +451,17 @@ pub enum Action {
 pub struct Context {
     pub before: Text,
     pub cleared: bool,
-    /// The start of [before] that stood there when the field cleared: scored with, nothing learned after it.
-    pub cleared_to: usize,
+    /// The start of [before] that was read in the field, not typed here (a computer's): scored with, nothing learned
+    /// after it. A phone's field told as [cleared] has none: its text was typed there.
+    pub read_to: usize,
     pub host: bool,
     pub started: bool,
     pub after: Option<Text>,
     pub selected: bool,
     pub offers: bool,
     pub said: bool,
-    /// The end of [before] a session dropped had just written, whose space the next mark may take back.
+    /// The end of [before] a session dropped had just written, whose space the next mark may take back; to a table, what
+    /// another input method wrote after it.
     pub wrote: Text,
 }
 
@@ -418,7 +473,7 @@ impl Context {
         Context {
             before,
             cleared: false,
-            cleared_to: 0,
+            read_to: 0,
             host: false,
             started: false,
             after: None,

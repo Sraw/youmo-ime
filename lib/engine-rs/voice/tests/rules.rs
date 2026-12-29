@@ -8,10 +8,11 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use youmo_voice::blocking::Fix;
-use youmo_voice::choice::Language;
+use youmo_voice::choice::{self, Heard, Language};
 use youmo_voice::fun::blocking::FunBlocking;
 use youmo_voice::fun::hints::{FAST_TARGET_NS, FunHints, HintFailed, HintSession, HintSystem};
-use youmo_voice::fun::talk::FunPace;
+use youmo_voice::fun::talk::{FunPace, FunWords};
+use youmo_voice::fun::typed;
 use youmo_voice::jtext::{Text, contains};
 use youmo_voice::session::*;
 
@@ -75,17 +76,11 @@ fn how_a_talk_starts() {
 #[test]
 fn the_talk_lines_read_as_the_kotlin_ones() {
     let quiet = youmo_voice::quiet::VoiceQuiet::new().summary();
-    let cpu = "hwcaps=asimddp variant=x";
-    let line = talk_line(
-        "closed",
-        &talk_line_enhanced(7, 2, 1, 0, Some(cpu)),
-        &talk_line_capture(Some(12.25), 3.0, 40),
-        &quiet,
-        true,
-    );
+    let line =
+        talk_line("closed", &talk_line_enhanced(7, 2, 1, 0), &talk_line_capture(Some(12.25), 3.0, 40), &quiet, true);
     assert_eq!(
         format!(
-            "voice talk: end=closed engine=fun oddsSpeech=7 blocks=2 wholes=1 partEnds=0 cpu=[{cpu}] envPeak=12.3 peakGainDb=3.0 vadWindows=40 {quiet} typed=1"
+            "voice talk: end=closed engine=fun oddsSpeech=7 blocks=2 wholes=1 partEnds=0 envPeak=12.3 peakGainDb=3.0 vadWindows=40 {quiet} typed=1"
         ),
         line
     );
@@ -95,7 +90,6 @@ fn the_talk_lines_read_as_the_kotlin_ones() {
         ),
         talk_line("done", &talk_line_base(3, 1), &talk_line_capture(None, 0.0, 0), &quiet, false)
     );
-    assert!(talk_line_enhanced(-1, -1, -1, -1, None).ends_with("cpu=[null]"));
 }
 
 // the likeliest is the text with 再见; no boundaries: a blocked word anywhere in the text stands
@@ -444,4 +438,87 @@ fn dropped_without_a_close_both_go_all_the_same() {
     drop(h);
     assert_eq!("close", log(&p, 0).last().unwrap());
     assert_eq!("close", log(&p, 1).last().unwrap());
+}
+
+// the search blocks a word spelled in its own tokens: one with letters, or a sentence, it cannot
+// @Uat("VO-10")
+#[test]
+fn a_blocked_word_the_search_cannot_block_gives_way_to_another_reading() {
+    let sentence = "这一句话说得很长一共不止十二个字";
+    let choose = |blocked: &[&str], heard: &[&str]| {
+        let nbest: Vec<Text> = heard.iter().map(|h| t(h)).collect();
+        let heard = Heard { scores: vec![0.0; nbest.len()], text: nbest[0].clone(), nbest };
+        let blocked: Vec<Text> = blocked.iter().map(|b| t(b)).collect();
+        choice::choose(&heard, &blocked, &mut standard(), &|_| false, || heard.clone())
+    };
+    assert_eq!(t("我买了诶股"), choose(&["A股"], &["我买了 A 股", "我买了诶股"]));
+    assert_eq!(t("别的"), choose(&[sentence], &[sentence, "别的"]));
+    // no other reading: as heard, no gap
+    for word in ["A股", sentence, "坏词"] {
+        assert_eq!(t(word), choose(&[word], &[word]));
+    }
+}
+
+/// [Alike] with the ends of words where the text has `|`.
+struct Split(Alike, HashMap<Text, Vec<i32>>);
+
+impl Split {
+    fn new(alike: Alike, texts: &[&str]) -> Self {
+        let ends = |s: &str| {
+            let mut at = vec![0];
+            for w in s.split('|') {
+                at.push(at[at.len() - 1] + t(w).len() as i32);
+            }
+            at
+        };
+        Split(alike, texts.iter().map(|s| (t(&s.replace('|', "")), ends(s))).collect())
+    }
+}
+
+impl Language for Split {
+    fn boundaries(&mut self, texts: &[Text]) -> HashMap<Text, Vec<i32>> {
+        texts.iter().filter_map(|x| Some((x.clone(), self.1.get(x)?.clone()))).collect()
+    }
+
+    fn log_probs(&mut self, texts: &[Text]) -> Option<Vec<f32>> {
+        self.0.log_probs(texts)
+    }
+
+    fn alike(&mut self, text: &[u16]) -> Vec<Text> {
+        self.0.alike(text)
+    }
+}
+
+struct Heeded<'a>(FunBlocking, &'a mut dyn Language);
+
+impl FunWords for Heeded<'_> {
+    fn fix(&mut self, text: &[u16]) -> Fix {
+        self.0.fix(text, self.1)
+    }
+
+    fn hotwords(&mut self, _heard: &[u16]) -> Vec<Text> {
+        Vec::new()
+    }
+}
+
+// @Uat("VO-10")
+#[test]
+fn a_blocked_word_with_letters_is_changed_only_where_it_stands_and_leaves_no_gap() {
+    let typed = |blocked: &[&str], text: &str, language: &mut dyn Language| {
+        typed::clean(&t(text), &mut Heeded(blocking(blocked, &[]), language))
+    };
+    // no boundaries: letters alone tell the word is not one
+    for text in ["the class starts at nine", "he was showing it", "hello everyone", "我想买 sexy 的裙子", "买KA股"]
+    {
+        assert_eq!(t(text), typed(&["ass", "hell", "sex", "A股"], text, &mut standard()));
+        let heard = Heard { nbest: vec![t(text), t("别的")], scores: vec![0.0, 0.0], text: t(text) };
+        let blocked = ["ass", "hell", "sex", "A股"].map(t);
+        assert_eq!(t(text), choice::choose(&heard, &blocked, &mut standard(), &|_| false, || unreachable!()));
+    }
+    let split = |pairs| Split::new(alike(pairs), &["A|股票|A股", "A|股票|诶谷", "A股|坏词", "A股|怀瓷"]);
+    assert_eq!(t("A股票 诶谷"), typed(&["A股"], "A股票 A股", &mut split(&[("A股", &["诶谷"])])));
+    assert_eq!(t("A股票 A股"), typed(&["A股"], "A股票 A股", &mut split(&[])));
+    // one all in Chinese beside it: written another way as without it, else gone
+    assert_eq!(t("A股 怀瓷"), typed(&["A股", "坏词"], "A股 坏词", &mut split(&[("坏词", &["怀瓷"])])));
+    assert_eq!(t("A股 "), typed(&["A股", "坏词"], "A股 坏词", &mut split(&[])));
 }

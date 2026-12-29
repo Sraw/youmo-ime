@@ -14,7 +14,7 @@ use youmo_typist::voice::VoiceWords;
 use youmo_voice::choice::Language;
 use youmo_voice::fun::config::FunConfig;
 use youmo_voice::fun::talk::{FunCall, FunNotice, FunResult};
-use youmo_voice::fun::timing::CalibrationState;
+use youmo_voice::fun::timing::{CalibrationState, MODERATE, Tier, heat_tier};
 use youmo_voice::jtext::Text;
 use youmo_voice::polish::{Labels, Tagger, VoicePolishTags, VoicePolishVocab};
 use youmo_voice::run::{
@@ -22,6 +22,7 @@ use youmo_voice::run::{
     VoiceRun,
 };
 use youmo_voice::session::{VoiceHold, Zone};
+use youmo_voice::taken::rest_after;
 
 use crate::voice_room::{Place, Room};
 use crate::voice_watch::{self, Decode, Stage, Talked, Watch, timed};
@@ -37,8 +38,6 @@ const KEEP_MS: u64 = 2 * 60 * 1000;
 const FUN_KEEP_MS: u64 = 60 * 1000;
 // the enhanced pack's slowest load seen, with room
 const LOAD_WAIT_MS: u64 = 30_000;
-/// `VoiceTap.QUIET_MS`: a forgotten talk does not listen on for good.
-const QUIET_MS: i64 = 60_000;
 
 /// Milliseconds of one monotonic clock, the talk's and its events' alike.
 pub fn now_ms() -> i64 {
@@ -52,7 +51,7 @@ pub enum Press {
     Mask,
     /// Off the mask (the bar's other buttons, the candidates): it then acts as usual.
     Outside,
-    /// [QUIET_MS] with nothing new heard.
+    /// A minute with nothing new heard: the keyboard's to count (VoiceQuiet), as this thread may hang in a model's call.
     Quiet,
     /// The field kept.
     Hidden,
@@ -116,7 +115,7 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
-            // over at once, or once what was said while the models loaded is recognized
+            // over at once, or once what was said while the models loaded, or on a hot phone, and shows nowhere is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
@@ -192,6 +191,15 @@ impl Holding {
             HoldSaid::Press(Press::InputEnded)
         }
     }
+}
+
+/// Android's rule ([heat_tier]) for HarmonyOS's thermal.ThermalLevel and power.DevicePowerMode, each below 0 unknown: its
+/// HOT, where an app is to lower what is not critical, is Android's MODERATE. No forecast is told there.
+pub fn phone_tier(level: i32, power_mode: i32) -> Tier {
+    const HOT: i32 = 3;
+    // MODE_POWER_SAVE, MODE_EXTREME_POWER_SAVE, MODE_CUSTOM_POWER_SAVE
+    let saves = matches!(power_mode, 601 | 603 | 650);
+    heat_tier(if level >= HOT { MODERATE } else { 0 }, None, saves)
 }
 
 /// Models dropped off the keyboard's thread: onnxruntime's and Fun-ASR's teardown takes a while.
@@ -407,6 +415,18 @@ pub struct Calibrations {
 }
 
 impl Calibrations {
+    /// What an earlier version kept in [old], the keyboard's own files, moved to where the app reads it too.
+    pub fn take_over(&self, old: &std::path::Path) {
+        if self.path.exists() || !old.exists() {
+            return;
+        }
+        // another file system: a rename of it would not do. Copied beside first: cut short, half a file is never read
+        let new = self.path.with_extension("new");
+        if std::fs::copy(old, &new).and_then(|_| std::fs::rename(&new, &self.path)).is_ok() {
+            let _ = std::fs::remove_file(old);
+        }
+    }
+
     fn key(&self, engine: Engine, version: i32) -> String {
         let device = self.device.replace(['\t', '\n'], " ");
         format!("{device}|{}|v{version}|{} threads", pack::name(engine), self.threads)
@@ -495,103 +515,6 @@ fn notice(n: FunNotice) -> &'static str {
 pub const FIELD_LEFT: &str = "离开了输入框，上次说的没有上屏";
 /// Some of it is in the field.
 pub const PARTLY_LEFT: &str = "离开了输入框，上次说的没有全部上屏";
-
-/// What of [text] is not in a field that has the preview [shown] in its place and took nothing after. Heard otherwise by
-/// then, it goes on after the preview's last characters where they are again, else after as much as was shown. Marks
-/// alone are nothing.
-pub fn rest_of(text: &str, shown: &str) -> String {
-    let (text, shown): (Vec<char>, Vec<char>) = (text.chars().collect(), shown.chars().collect());
-    let mut same = text.iter().zip(&shown).take_while(|(a, b)| a == b).count();
-    // a word or number heard otherwise from its middle on is another whole one
-    while (1..shown.len()).contains(&same) && goes_on(&text, same) {
-        same -= 1;
-    }
-    let mut at = same;
-    if let Some(&end) = shown.get(same..).and_then(<[char]>::last) {
-        at = after_tail(&text, &shown, same, after_as_much(&text, same, &shown[same..]));
-        while text.get(at).is_some_and(|c| matches!(c, '%' | '％') || !end.is_alphanumeric() && !c.is_alphanumeric()) {
-            at += 1;
-        }
-    }
-    let rest = &text[at..];
-    if rest.iter().any(|c| c.is_alphanumeric()) { rest.iter().collect() } else { String::new() }
-}
-
-fn is_letter(c: char) -> bool {
-    c.is_alphabetic() && c < '\u{2e80}'
-}
-
-fn is_figure(c: char) -> bool {
-    "零〇一二两三四五六七八九十百千万亿点分之".contains(c)
-}
-
-/// Whether [at] is within a word of letters or a number in figures.
-fn goes_on(text: &[char], at: usize) -> bool {
-    let (Some(&a), Some(&b)) = (at.checked_sub(1).and_then(|i| text.get(i)), text.get(at)) else { return false };
-    let digit = |i: usize| text.get(i).is_some_and(char::is_ascii_digit);
-    is_letter(a) && is_letter(b)
-        || a.is_ascii_digit() && (digit(at) || matches!(b, '.' | ',' | ':') && digit(at + 1))
-        || matches!(a, '.' | ',' | ':') && at > 1 && digit(at - 2) && digit(at)
-}
-
-/// The end of the word or number that starts at [at]: one in characters too where the other text has [digits].
-fn token_end(text: &[char], at: usize, digits: bool) -> usize {
-    let mut end = at + 1;
-    while goes_on(text, end) {
-        end += 1;
-    }
-    let figures = |from: usize| text[from..].iter().take_while(|c| is_figure(**c)).count();
-    if text[at].is_ascii_digit() {
-        // 3万: not 3点钟's 点
-        end + text[end..].iter().take_while(|c| "百千万亿".contains(**c)).count()
-    } else if digits && is_figure(text[at]) {
-        at + figures(at)
-    } else {
-        end
-    }
-}
-
-/// Where [text] from [from] on has said as much as [shown]: a number is as much as a number however written, a word of
-/// letters at most its letters, and shown one a third of them, too little passed over rather than too much.
-fn after_as_much(text: &[char], from: usize, shown: &[char]) -> usize {
-    let has_digits = |t: &[char]| t.iter().any(char::is_ascii_digit);
-    let (in_text, in_shown) = (has_digits(&text[from..]), has_digits(shown));
-    let (mut much, mut i) = (0, 0);
-    while i < shown.len() {
-        let end = token_end(shown, i, in_text);
-        much += if is_letter(shown[i]) { (end - i).div_ceil(3) } else { usize::from(shown[i].is_alphanumeric()) };
-        i = end;
-    }
-    let mut at = from;
-    while much > 0 && at < text.len() {
-        let end = token_end(text, at, in_shown);
-        much -= if is_letter(text[at]) { much.min(end - at) } else { usize::from(text[at].is_alphanumeric()) };
-        at = end;
-    }
-    at
-}
-
-/// After [shown]'s last three characters, or two, where [text] has them past [from], the nearest to [near]; else [near].
-fn after_tail(text: &[char], shown: &[char], from: usize, near: usize) -> usize {
-    let said = |t: &[char]| -> Vec<(usize, char)> {
-        let said = t.iter().enumerate().filter(|(_, c)| c.is_alphanumeric());
-        said.map(|(i, c)| (i, c.to_lowercase().next().unwrap_or(*c))).collect()
-    };
-    let (text_said, shown_said) = (said(text), said(shown));
-    let reach = (shown.len() - from).max(4);
-    for many in [3, 2] {
-        let Some(tail) = shown_said.len().checked_sub(many).map(|i| &shown_said[i..]) else { continue };
-        let ends = text_said.windows(many).filter(|w| w.iter().map(|x| x.1).eq(tail.iter().map(|x| x.1)));
-        let ends = ends.map(|w| w[many - 1].0 + 1).filter(|e| *e > from && e.abs_diff(near) <= reach);
-        if let Some(mut end) = ends.min_by_key(|e| e.abs_diff(near)) {
-            while goes_on(text, end) {
-                end += 1;
-            }
-            return end;
-        }
-    }
-    near
-}
 
 /// What the notice bar says as a talk ends; none: nothing.
 pub fn said(message: Message) -> &'static str {
@@ -825,6 +748,8 @@ pub struct Start {
     pub writing: youmo_voice::writing::VoiceWriting,
     /// The space held, its cancel distance; none: tapped.
     pub hold: Option<f32>,
+    /// 悬浮语音键盘's key pressed, the finger's till [Voice::goes_on].
+    pub pressed: bool,
 }
 
 /// The language over the keyboard's thread: each question waits for its answer, or none past [LANGUAGE_MS].
@@ -1006,11 +931,18 @@ struct Talk {
     words: VoiceWords,
     writing: Option<youmo_voice::writing::VoiceWriting>,
     calibration: CalibrationState,
-    last_heard: i64,
     // the Shows given out
     shows: usize,
     // none once the talk is over
     watch: Option<Watch>,
+    beat: Beat,
+}
+
+// goes up as the talk's thread gets on with something; no time, which a stopped process's clock runs on through
+type Beat = Arc<std::sync::atomic::AtomicU32>;
+
+fn beats(beat: &Beat) {
+    beat.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// What is kept between talks: the models with Fun's thread, a while after the last.
@@ -1106,6 +1038,7 @@ impl Talk {
         }
         let mut tick = now_ms() + TICK_MS;
         while !self.run.over() {
+            beats(&self.beat);
             let wait = Duration::from_millis((tick - now_ms()).max(0) as u64);
             match self.inbox.recv_timeout(wait) {
                 // no record position read on HarmonyOS yet: the tail counts from the read
@@ -1119,7 +1052,12 @@ impl Talk {
                         self.push(e);
                     }
                 }
-                Ok(In::Event(e)) => self.push(e),
+                Ok(In::Event(e)) => {
+                    if matches!(e, VoiceEvent::GoesOn) {
+                        self.tap.hold = false;
+                    }
+                    self.push(e);
+                }
                 Ok(In::Taken { how, seen }) => {
                     if self.out.send(Out::Told).is_ok() {
                         (self.notify)();
@@ -1149,12 +1087,6 @@ impl Talk {
             let now = now_ms();
             if now >= tick {
                 tick = now + TICK_MS;
-                if self.tap.state == TapState::Listening
-                    && now - self.last_heard >= QUIET_MS
-                    && let Some(e) = self.tap.event(Press::Quiet, now)
-                {
-                    self.push(e);
-                }
                 self.push(VoiceEvent::Tick { now });
             }
         }
@@ -1254,6 +1186,7 @@ impl Talk {
         while let Some(e) = events.pop_front() {
             for op in self.run.push(e) {
                 self.op(op, &mut events);
+                beats(&self.beat);
             }
         }
     }
@@ -1306,7 +1239,6 @@ impl Talk {
                 events.push_back(VoiceEvent::Tagged(labels));
             }
             VoiceOp::Show(text) => {
-                self.last_heard = now_ms();
                 self.shows += 1;
                 self.send(Turn::Show(String::from_utf16_lossy(&text)));
             }
@@ -1409,7 +1341,7 @@ pub struct Voice {
 }
 
 impl Drop for Voice {
-    // the talk's thread would otherwise listen on for nobody till the quiet ends it
+    // the talk's thread would otherwise listen on for nobody
     fn drop(&mut self) {
         self.cancel();
     }
@@ -1432,12 +1364,26 @@ struct TalkDoor {
     took: String,
     // the last of it left in the field as text, not sent: no caller says so yet, [PreviewWatch] knows gone and away alone
     left: bool,
+    beat: Beat,
 }
 
 impl TalkDoor {
     fn new(to: Sender<In>, from: Receiver<Out>, answers: Sender<(u64, Answer)>) -> Self {
         let (pcm, dropped, composed, took) = Default::default();
-        TalkDoor { to, from, answers, pcm, over: false, seen: 0, takes: 0, dropped, composed, took, left: false }
+        TalkDoor {
+            to,
+            from,
+            answers,
+            pcm,
+            over: false,
+            seen: 0,
+            takes: 0,
+            dropped,
+            composed,
+            took,
+            left: false,
+            beat: Beat::default(),
+        }
     }
 
     // [text] the talk ends on, without what the app took before the talk heard of it
@@ -1446,12 +1392,7 @@ impl TalkDoor {
         if self.takes == 0 {
             return text;
         }
-        let rest = rest_of(&text, &self.took);
-        // left in the field with a mark, English said on behind another keeps the space that parts them
-        let spaced = self.left && !rest.is_empty() && !self.took.ends_with(char::is_whitespace);
-        let space =
-            text.strip_suffix(rest.as_str()).and_then(|t| t.chars().last()).filter(|c| spaced && c.is_whitespace());
-        space.into_iter().collect::<String>() + &rest
+        rest_after(&text, &self.took, self.left)
     }
 }
 
@@ -1508,6 +1449,12 @@ impl Voice {
         self.talked.as_ref().map(|t| t.said(to_text)).unwrap_or_default()
     }
 
+    /// How far the talk's thread has got: no further look after look, it hangs in a model's call, and nothing told it is
+    /// heard.
+    pub fn beats(&self) -> u32 {
+        self.talk.as_ref().map_or(0, |t| t.beat.load(std::sync::atomic::Ordering::Relaxed))
+    }
+
     /// A talk is on.
     pub fn talking(&self) -> bool {
         self.talk.as_ref().is_some_and(|t| !t.over)
@@ -1562,7 +1509,7 @@ impl Voice {
             (vad, first, c)
         };
         start.config.polish_hinted = self.polish_hinted();
-        let hold = start.hold;
+        let (hold, pressed) = (start.hold, start.pressed);
         let pack = start.pack.clone();
         let language = Asking {
             out: out.clone(),
@@ -1573,6 +1520,8 @@ impl Voice {
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let room = self.room;
+        let beat = Beat::default();
+        let heard = beat.clone();
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
             // silero, the base stream and the polish run here
             let _busy = crate::VoiceBusy::new();
@@ -1590,7 +1539,7 @@ impl Voice {
                 loader,
                 room,
                 kept,
-                tap: VoiceTap { hold: hold.is_some(), ..VoiceTap::default() },
+                tap: VoiceTap { hold: hold.is_some() || pressed, ..VoiceTap::default() },
                 status: CardStatus::default(),
                 vad,
                 held: None,
@@ -1601,9 +1550,9 @@ impl Voice {
                 words: start.words,
                 writing: Some(start.writing),
                 calibration,
-                last_heard: now_ms(),
                 shows: 0,
                 watch: None,
+                beat: heard,
             };
             // as Android's door latches a panic: the talk ends as failed, the microphone closed, not left on
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| talk.run(first))).is_err() {
@@ -1621,7 +1570,7 @@ impl Voice {
             load_over(&self.shelf, id);
         }
         spawned?;
-        self.talk = Some(TalkDoor::new(to, from, answers));
+        self.talk = Some(TalkDoor { beat, ..TalkDoor::new(to, from, answers) });
         self.holding = hold.map(Holding::new);
         Ok(())
     }
@@ -1689,9 +1638,19 @@ impl Voice {
         self.held_said(said);
     }
 
+    /// Begun by a press that was a tap ([VoiceEvent::GoesOn]).
+    pub fn goes_on(&self) {
+        self.send(In::Event(VoiceEvent::GoesOn));
+    }
+
     /// The microphone could not be opened or read.
     pub fn failed(&self, why: Failure) {
         self.send(In::Event(VoiceEvent::Failed(why)));
+    }
+
+    /// The phone as it is now ([phone_tier]): the enhanced voice hears part by part while it is hot, or saves power.
+    pub fn heat(&self, level: i32, power_mode: i32) {
+        self.send(In::Event(VoiceEvent::Heat(phone_tier(level, power_mode))));
     }
 
     pub fn field(&self, same_field: bool, password: bool, owns_composing: bool) {
@@ -1782,13 +1741,19 @@ pub mod pack {
     use std::io::{Read, Seek, SeekFrom};
     use std::path::{Path, PathBuf};
     use youmo_pack::manifest::{Manifest, PackKind};
-    use youmo_pack::shelf::{CURRENT, Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status};
+    use youmo_pack::shelf::{CURRENT, Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status, VerifyDue};
     use youmo_voice::run::Engine;
 
     // room past the files for the file system
     const MARGIN: u64 = 16 << 20;
 
-    struct Given(u64);
+    /// Why this phone cannot run a pack's engine ([youmo_pack::built::engine_refusal]); asked of an import alone.
+    pub type Phone = fn(&str) -> Option<Reason>;
+
+    struct Given {
+        free: u64,
+        phone: Phone,
+    }
 
     impl Ports for Given {
         fn now_ms(&self) -> i64 {
@@ -1796,11 +1761,11 @@ pub mod pack {
         }
 
         fn free_space(&self, _dir: &Path) -> u64 {
-            self.0
+            self.free
         }
 
-        fn refusal(&self, _engine: &str) -> Option<Reason> {
-            None
+        fn refusal(&self, engine: &str) -> Option<Reason> {
+            (self.phone)(engine)
         }
 
         fn log(&self, line: &str) {
@@ -1808,8 +1773,12 @@ pub mod pack {
         }
     }
 
-    fn shelf(checker: Checker, root: &Path, free: u64) -> Shelf {
-        let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given(free)));
+    fn shelf(checker: Checker, root: &Path) -> Shelf {
+        importing(checker, root, 0, |_| None)
+    }
+
+    fn importing(checker: Checker, root: &Path, free: u64, phone: Phone) -> Shelf {
+        let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given { free, phone }));
         s.load(false);
         s
     }
@@ -1826,18 +1795,28 @@ pub mod pack {
         }
     }
 
-    /// Bytes as the user reads them: GB past one, else MB.
+    /// Bytes as the user reads them: GB past one, else MB, rounded up.
     pub fn shown_size(bytes: u64) -> String {
+        shown(bytes, u64::div_ceil)
+    }
+
+    /// The room left, rounded down: too little never reads as the size needed.
+    pub fn shown_free(bytes: u64) -> String {
+        shown(bytes, |n, by| n / by)
+    }
+
+    fn shown(bytes: u64, rounded: fn(u64, u64) -> u64) -> String {
         if bytes >= 1_000_000_000 {
-            format!("{:.1} GB", bytes as f64 / 1e9)
+            let tenths = rounded(bytes, 100_000_000);
+            format!("{}.{} GB", tenths / 10, tenths % 10)
         } else {
-            format!("{} MB", bytes.div_ceil(1_000_000))
+            format!("{} MB", rounded(bytes, 1_000_000))
         }
     }
 
     /// The installed voice pack; none without one this build takes.
     pub fn installed(checker: Checker, root: &Path) -> Option<PackAt> {
-        let s = shelf(checker, root, 0);
+        let s = shelf(checker, root);
         let m = s.installed(PackKind::Voice).filter(|_| matches!(s.status(PackKind::Voice), Status::Ready(_)))?;
         let dir: PathBuf = s.dir(PackKind::Voice)?.join("voice");
         Some(PackAt { dir: dir.to_string_lossy().into_owned(), engine: engine_of(&m), version: m.version })
@@ -1869,7 +1848,7 @@ pub mod pack {
     }
 
     pub fn state(checker: Checker, root: &Path) -> State {
-        let s = shelf(checker, root, 0);
+        let s = shelf(checker, root);
         match s.status(PackKind::Voice) {
             Status::Missing => State::Missing,
             Status::Ready(m) => State::Ready { engine: engine_of(&m), version: m.version, size: m.size() },
@@ -1921,11 +1900,36 @@ pub mod pack {
         std::fs::read_to_string(root.join(PackKind::Voice.id()).join(CURRENT)).unwrap_or_default()
     }
 
+    /// Which slot the picked file is for by its signed manifest; none for one that is not a pack of ours.
+    pub fn kind(checker: Checker, file: File, root: &Path) -> Option<PackKind> {
+        shelf(checker, root).manifest_of(file).map(|m| m.kind)
+    }
+
+    /// The pack read through where it is due ([Shelf::due]), as Android does: once after its import, then every 30 days
+    /// while [charging]. Whether it turned out damaged, which the shelf keeps.
+    pub fn verify(checker: Checker, root: &Path, charging: bool) -> bool {
+        let s = shelf(checker, root);
+        let due = s.due(PackKind::Voice);
+        (due == VerifyDue::Unverified || due == VerifyDue::Stale && charging) && s.verify(PackKind::Voice)
+    }
+
+    /// The settings row's estimate of how the enhanced pack keeps up here (`voice_estimate_*`); empty for another pack, or
+    /// before a talk taught it.
+    pub fn estimate(state: &State, kept: &super::Calibrations) -> &'static str {
+        let State::Ready { engine: engine @ Engine::Fun, version, .. } = state else { return "" };
+        match kept.load(*engine, *version).and_then(|c| c.streams()) {
+            Some(true) => "估计：这台手机说话时就出字",
+            Some(false) => "估计：这台手机说完一段出一段",
+            None => "",
+        }
+    }
+
     /// What importing the pack in [file] from [offset] would replace, as the question asked first (Android's
     /// `pack_replace_engine`, `pack_replace_newer`); none: nothing to ask.
-    pub fn replacing(checker: Checker, mut file: File, offset: u64, root: &Path) -> Option<String> {
+    /// Nor where the import would refuse it, which then says why.
+    pub fn replacing(checker: Checker, phone: Phone, mut file: File, offset: u64, root: &Path) -> Option<String> {
         file.seek(SeekFrom::Start(offset)).ok()?;
-        let s = shelf(checker, root, 0);
+        let s = importing(checker, root, 0, phone);
         let m = s.manifest_of(file)?;
         let r = s.replacing(&m)?;
         let (old, new) = (&r.installed, &m);
@@ -1974,8 +1978,10 @@ pub mod pack {
     /// The pack in [file] from [offset] for [length] bytes (a HAP's rawfile lies inside the HAP) put on the shelf at
     /// [root], [free] bytes free there, [watch] told how far it is and asked whether to stop. The pack in use is as
     /// it was unless all of the new one checks; the one it replaces is kept till [sweep].
+    #[allow(clippy::too_many_arguments)]
     pub fn import_watched(
         checker: fn() -> Checker,
+        phone: Phone,
         mut file: File,
         offset: u64,
         length: u64,
@@ -1994,7 +2000,7 @@ pub mod pack {
             Err(r) => return Err(refused(r)),
         }
         file.seek(SeekFrom::Start(offset)).map_err(io)?;
-        let s = shelf(checker(), root, free);
+        let s = importing(checker(), root, free, phone);
         let before = s.installed(PackKind::Voice);
         let input = Watched { inner: file.take(length), watch };
         let made = s.import(input, &mut |copied, total| watch.told(copied, total));
@@ -2017,9 +2023,9 @@ pub mod pack {
                 Some(_) => format!(
                     "空间不够：替换需要约 {} 空闲空间（旧包在新包装好后才删），现在只有 {}",
                     shown_size(need),
-                    shown_size(free)
+                    shown_free(free)
                 ),
-                None => format!("空间不够：导入需要约 {} 空闲空间，现在只有 {}", shown_size(need), shown_size(free)),
+                None => format!("空间不够：导入需要约 {} 空闲空间，现在只有 {}", shown_size(need), shown_free(free)),
             })),
             ImportResult::Refused(r) => Err(refused(r)),
         }
@@ -2028,13 +2034,14 @@ pub mod pack {
     /// [import_watched] with no one watching: its version, or what is told why not.
     pub fn import(
         checker: fn() -> Checker,
+        phone: Phone,
         file: File,
         offset: u64,
         length: u64,
         root: &Path,
         free: u64,
     ) -> Result<i32, String> {
-        match import_watched(checker, file, offset, length, root, free, &Watch::default()) {
+        match import_watched(checker, phone, file, offset, length, root, free, &Watch::default()) {
             Ok(i) => Ok(i.version),
             Err(Stopped::Refused(said)) => Err(said),
             Err(Stopped::Cancelled) => Err("cancelled".into()),
@@ -2044,7 +2051,7 @@ pub mod pack {
     /// The generations an import replaced, the one in use kept. A keyboard still reading an old one keeps its open
     /// files and maps.
     pub fn sweep(checker: Checker, root: &Path) {
-        shelf(checker, root, 0).sweep();
+        shelf(checker, root).sweep();
     }
 
     /// The voice pack gone: nothing names a generation in use, so all of them go.
@@ -2054,7 +2061,7 @@ pub mod pack {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
             _ => {}
         }
-        shelf(checker, root, 0).tidy();
+        shelf(checker, root).tidy();
         Ok(())
     }
 }
@@ -2348,11 +2355,13 @@ mod tests {
         // a decode failing once this much is fed, or panicking
         breaks_at: Option<usize>,
         panics: bool,
+        ms: u64,
     }
 
     impl Stream for FakeStream {
         fn feed(&mut self, samples: &[f32], said: &mut Vec<VoiceEvent>) -> Result<(), String> {
             self.fed += samples.len();
+            std::thread::sleep(Duration::from_millis(self.ms));
             if self.fed >= SAMPLE_RATE / 2 {
                 said.push(VoiceEvent::Partial(self.says.clone()));
             }
@@ -2378,13 +2387,14 @@ mod tests {
         lists: Arc<Mutex<Vec<(String, String)>>>,
         breaks_at: Option<usize>,
         panics: bool,
+        ms: u64,
     }
 
     impl Recognizer for FakeRecognizer {
         fn stream(&mut self, hotwords: &str, blocked: &str) -> Result<Box<dyn Stream>, String> {
             self.lists.lock().unwrap().push((hotwords.into(), blocked.into()));
-            let (breaks_at, panics) = (self.breaks_at, self.panics);
-            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界"), breaks_at, panics }))
+            let (breaks_at, panics, ms) = (self.breaks_at, self.panics, self.ms);
+            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界"), breaks_at, panics, ms }))
         }
     }
 
@@ -2429,6 +2439,8 @@ mod tests {
         load_ms: u64,
         breaks_at: Option<usize>,
         panics: bool,
+        // each decode this slow
+        feed_ms: u64,
         // silero failing after this many windows
         vad_fails_after: Option<usize>,
         loads: AtomicUsize,
@@ -2454,7 +2466,7 @@ mod tests {
                 pack: pack.clone(),
                 recognizer: base.then(|| {
                     let (lists, breaks_at, panics) = (self.lists.clone(), self.breaks_at, self.panics);
-                    Box::new(FakeRecognizer { lists, breaks_at, panics }) as Box<dyn Recognizer>
+                    Box::new(FakeRecognizer { lists, breaks_at, panics, ms: self.feed_ms }) as Box<dyn Recognizer>
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
@@ -2489,6 +2501,7 @@ mod tests {
             config,
             words: VoiceWords::none(),
             writing: youmo_voice::writing::VoiceWriting::none(),
+            pressed: false,
             hold: None,
         }
     }
@@ -2563,34 +2576,6 @@ mod tests {
 
     fn none(_: &Ask) -> Answer {
         Answer::None
-    }
-
-    // @Uat("VO-91")
-    #[test]
-    fn the_rest_of_a_text_is_what_its_preview_lacks() {
-        for (text, shown, rest) in [
-            ("今天天气不错，下午一起去公园吧。", "今天天气不错，下午一", "起去公园吧。"),
-            ("今天天气。", "", "今天天气。"),
-            ("今天天气。", "今天天气", ""),
-            ("今天，天气", "今天。", "天气"),
-            ("今天天气，很好", "今天天汽", "，很好"),
-            ("今天天气，很好", "今天天汽，", "很好"),
-            ("hello world", "hello wor", "ld"),
-            ("今天", "今天天气", ""),
-            ("今天天气不错，下午一起去公园吧。", "今天天气不错下午一", "起去公园吧。"),
-            ("涨了50%左右吧。", "涨了百分之五十", "左右吧。"),
-            ("涨了百分之五十左右吧。", "涨了50%", "左右吧。"),
-            ("一共12.3万人参加。", "一共十二点三万", "人参加。"),
-            ("一共12.5万人参加。", "一共12.3万", "人参加。"),
-            ("用iPhone打字", "用爱疯", "打字"),
-            ("用iPhone打字", "用iphone", "打字"),
-            ("用爱疯打字", "用iPhone", "打字"),
-            ("hello world again", "hello wars", " again"),
-            ("天气一起去公园", "天汽一起", "去公园"),
-            ("我们下午3点钟去公园", "我们下午三", "点钟去公园"),
-        ] {
-            assert_eq!(rest_of(text, shown), rest, "{text} {shown}");
-        }
     }
 
     #[test]
@@ -2875,6 +2860,23 @@ mod tests {
         assert_eq!(1, loader.loads.load(Ordering::SeqCst));
     }
 
+    #[test]
+    fn a_let_go_takes_the_kept_models_and_none_of_a_talk() {
+        for engine in [Engine::Base, Engine::Fun] {
+            let loader = Arc::new(FakeLoader::default());
+            let mut v = voice(loader.clone());
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.let_go();
+            v.press(Press::Interrupted);
+            till_end(&mut v, &mut none);
+            till_shelved(&v);
+            assert_eq!(1, loader.loads.load(Ordering::SeqCst), "{engine:?}");
+            v.let_go();
+            assert!(v.shelf.lock().unwrap().shelved.is_none(), "{engine:?}");
+        }
+    }
+
     // @Uat("VO-92")
     #[test]
     fn a_measurement_waits_for_the_kept_models_to_be_let_go() {
@@ -2961,6 +2963,27 @@ mod tests {
         let turns = till_end_listening(&mut v);
         assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
         assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn a_talks_beats_go_on_till_its_thread_hangs() {
+        let gets_on = |v: &Voice| {
+            let before = v.beats();
+            std::thread::sleep(Duration::from_millis(500));
+            v.beats() != before
+        };
+        let mut v = voice(Arc::new(FakeLoader { feed_ms: 1_500, ..Default::default() }));
+        v.begin(start(Engine::Base)).unwrap();
+        // the thread ticks on with nothing told it
+        assert!(gets_on(&v));
+        talk(&mut v, 40, true);
+        let mut waited = 0;
+        while gets_on(&v) {
+            waited += 1;
+            assert!(waited < 40, "it never came to the recognizer's call");
+        }
+        v.cancel();
+        assert_eq!(0, v.beats());
     }
 
     // @Uat("VO-96")
@@ -3081,6 +3104,41 @@ mod tests {
             till_shelved(&v);
         }
         assert_eq!(1, loader.loads.load(Ordering::SeqCst));
+    }
+
+    // @Uat("VO-62")
+    #[test]
+    fn a_hot_phone_hears_the_enhanced_voice_part_by_part() {
+        for (level, mode, hot) in [
+            (-1, -1, false),
+            (0, 600, false),
+            (2, 602, false),
+            (3, 600, true),
+            (7, 600, true),
+            (1, 601, true),
+            (1, 603, true),
+            (1, 650, true),
+        ] {
+            assert_eq!(phone_tier(level, mode) == Tier::PartByPart, hot, "{level} {mode}");
+        }
+        // three seconds of speech and no pause, the models in before it: a cool phone shows some of it and a tap types
+        // that at once, a hot one shows none and the tap has its part recognized
+        for (level, hot) in [(1, false), (3, true)] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
+            v.begin(start(Engine::Fun)).unwrap();
+            v.heat(level, 600);
+            till_shown(&mut v, &[Turn::Status("准备中…")]);
+            talk(&mut v, 30, true);
+            if !hot {
+                till_shown(&mut v, &[Turn::Show("你好世界".into())]);
+            }
+            v.press(Press::Mic);
+            let turns = till_end_listening(&mut v);
+            assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{level}: {turns:?}");
+            let shows = turns.iter().position(|t| matches!(t, Turn::Show(_)));
+            let mic_closed = turns.iter().position(|t| *t == Turn::StopMic);
+            assert!(!hot || shows > mic_closed, "{level}: {turns:?}");
+        }
     }
 
     // a whole block's call of nothing, its part's end first or not
@@ -3361,6 +3419,89 @@ mod tests {
         youmo_pack::testing::stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), (name, data)])
     }
 
+    fn runs(_: &str) -> Option<youmo_pack::shelf::Reason> {
+        None
+    }
+
+    // @Uat("SET-48")
+    #[test]
+    fn the_enhanced_pack_is_refused_on_a_phone_that_cannot_run_it_with_nothing_asked_or_copied() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-phone");
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let open = || std::fs::File::open(&at).unwrap();
+        let small: pack::Phone = |e| engine_refusal(e, Some(0), FUN_MEMORY - 1);
+        let old: pack::Phone = |e| engine_refusal(e, Some(1), FUN_MEMORY);
+        assert_eq!(Ok(VOICE_MIN_VERSION), pack::import(test_checker, small, open(), 0, u64::MAX, &root, 1 << 30));
+        std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
+        for (phone, why) in [
+            (small, "增强语音包要 6 GB 或更大内存的手机才能用。没有改动任何包"),
+            (old, "增强语音包用不了：这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度）。没有改动任何包"),
+        ] {
+            assert_eq!(None, pack::replacing(test_checker(), phone, open(), 0, &root));
+            assert_eq!(Err(why.to_string()), pack::import(test_checker, phone, open(), 0, u64::MAX, &root, 1 << 30));
+            assert_eq!(Engine::Base, pack::installed(test_checker(), &root).unwrap().engine);
+        }
+        assert!(pack::replacing(test_checker(), runs, open(), 0, &root).is_some());
+    }
+
+    #[test]
+    fn too_little_room_never_reads_as_the_size_needed() {
+        for (need, free) in [(17_800_000, 17_200_000), (1_040_000_000, 1_020_000_000), (1_000_000_000, 999_900_000)] {
+            assert_ne!(pack::shown_size(need), pack::shown_free(free));
+        }
+        assert_eq!((pack::shown_size(17_800_000), pack::shown_free(17_800_000)), ("18 MB".into(), "17 MB".into()));
+        assert_eq!(pack::shown_size(1_040_000_000), "1.1 GB");
+    }
+
+    // @Uat("VO-60")
+    #[test]
+    fn the_settings_row_says_whether_the_enhanced_pack_writes_while_one_speaks() {
+        let dir = youmo_pack::testing::scratch("ohos-voice-estimate");
+        let kept = Calibrations { path: dir.join("calibration"), device: "phone".into(), threads: 1 };
+        let ready = |engine| pack::State::Ready { engine, version: 2, size: 8 };
+        let taught =
+            |per_s: f64| CalibrationState { tick_ms0: 200.0, tick_ms_per_s: per_s, whole_ms_per_s: 0.0, samples: 1 };
+        assert_eq!("", pack::estimate(&ready(Engine::Fun), &kept));
+        kept.save(Engine::Fun, 2, &taught(100.0));
+        assert_eq!("估计：这台手机说话时就出字", pack::estimate(&ready(Engine::Fun), &kept));
+        kept.save(Engine::Fun, 2, &taught(101.0));
+        assert_eq!("估计：这台手机说完一段出一段", pack::estimate(&ready(Engine::Fun), &kept));
+        assert_eq!("", pack::estimate(&ready(Engine::Base), &kept));
+        assert_eq!("", pack::estimate(&pack::State::Missing, &kept));
+        // one the keyboard kept in its own files: taken once, and never over a newer
+        let moved = Calibrations { path: dir.join("shared"), device: "phone".into(), threads: 1 };
+        moved.take_over(&kept.path);
+        assert_eq!(Some(taught(101.0)), moved.load(Engine::Fun, 2));
+        assert!(!kept.path.exists());
+        assert!(!dir.join("shared.new").exists());
+        kept.save(Engine::Fun, 2, &taught(1.0));
+        moved.take_over(&kept.path);
+        assert_eq!(Some(taught(101.0)), moved.load(Engine::Fun, 2));
+    }
+
+    #[test]
+    fn an_imported_voice_pack_is_read_through_once_and_a_changed_file_is_said() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-verify");
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let open = || std::fs::File::open(&at).unwrap();
+        assert!(!pack::verify(test_checker(), &root, true));
+        pack::import(test_checker, runs, open(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let file = Path::new(&pack::installed(test_checker(), &root).unwrap().dir).join("tokens.txt");
+        assert!(!pack::verify(test_checker(), &root, false));
+        std::fs::write(&file, b"<blk> 1\n").unwrap();
+        assert!(!pack::verify(test_checker(), &root, true), "read through already, not due for 30 days");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION + 1, VOICE_FORMAT)).unwrap();
+        pack::import(test_checker, runs, open(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let file = Path::new(&pack::installed(test_checker(), &root).unwrap().dir).join("tokens.txt");
+        std::fs::write(&file, b"<blk> 1\n").unwrap();
+        assert!(pack::verify(test_checker(), &root, false));
+        assert!(matches!(pack::state(test_checker(), &root), pack::State::Damaged { .. }));
+    }
+
     #[test]
     fn a_voice_pack_is_unpacked_onto_the_shelf_and_found_there() {
         use youmo_pack::built::*;
@@ -3370,7 +3511,7 @@ mod tests {
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         assert_eq!(
             Ok(VOICE_MIN_VERSION),
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
         );
         let found = pack::installed(test_checker(), &root).unwrap();
         assert_eq!((Engine::Base, VOICE_MIN_VERSION), (found.engine, found.version));
@@ -3380,18 +3521,22 @@ mod tests {
         let inside: Vec<u8> = b"hap".iter().copied().chain(packed.iter().copied()).chain(*b"more").collect();
         std::fs::write(&at, &inside).unwrap();
         let file = std::fs::File::open(&at).unwrap();
-        assert_eq!(Ok(VOICE_MIN_VERSION + 1), pack::import(test_checker, file, 3, packed.len() as u64, &root, 1 << 30));
+        assert_eq!(
+            Ok(VOICE_MIN_VERSION + 1),
+            pack::import(test_checker, runs, file, 3, packed.len() as u64, &root, 1 << 30)
+        );
         // the enhanced one in its place
         std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
-        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         assert_eq!(Engine::Fun, pack::installed(test_checker(), &root).unwrap().engine);
         std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
         assert_eq!(
             Err("这是文字包，不是语音包：请点「导入文字包」".into()),
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
         );
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
-        let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10).unwrap_err();
+        let said =
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10).unwrap_err();
         // the enhanced one stays till the new one is in
         assert!(said.starts_with("空间不够：替换需要约 17 MB 空闲空间（旧包在新包装好后才删）"), "{said}");
     }
@@ -3403,7 +3548,7 @@ mod tests {
         let at = root.join("picked");
         for version in [VOICE_MIN_VERSION, VOICE_MIN_VERSION + 1] {
             std::fs::write(&at, signed("voice", "xasr", version, VOICE_FORMAT)).unwrap();
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         }
         let dir = root.join("voice");
         let generations = || {
@@ -3436,9 +3581,9 @@ mod tests {
         assert_eq!(Some("请在幽默输入法 App 里导入语音包".to_string()), pack::tip(&missing));
         let at = root.join("picked");
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
-        let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10);
-        assert!(said.unwrap_err().starts_with("空间不够：导入需要约 17 MB 空闲空间，现在只有 1 MB"));
-        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let said = pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10);
+        assert!(said.unwrap_err().starts_with("空间不够：导入需要约 17 MB 空闲空间，现在只有 0 MB"));
+        pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         let ready = pack::state(test_checker(), &root);
         assert_eq!(pack::State::Ready { engine: Engine::Base, version: VOICE_MIN_VERSION, size: 8 }, ready);
         assert_eq!(None, pack::tip(&ready));
@@ -3447,7 +3592,7 @@ mod tests {
         assert!(!first.is_empty());
         // the enhanced one in its place is asked about first, and is another generation
         std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
-        let asked = pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root).unwrap();
+        let asked = pack::replacing(test_checker(), runs, std::fs::File::open(&at).unwrap(), 0, &root).unwrap();
         assert_eq!(
             format!(
                 "导入增强语音包（v{VOICE_FUN_MIN_VERSION}，1 MB）会替换现在的基础语音包（v{VOICE_MIN_VERSION}，1 MB），要替换吗？"
@@ -3455,8 +3600,16 @@ mod tests {
             asked
         );
         let watch = crate::packs::Watch::default();
-        let made =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        let made = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &watch,
+        );
         assert_eq!(
             Ok(pack::Imported {
                 engine: Engine::Fun,
@@ -3474,17 +3627,25 @@ mod tests {
         pack::sweep(test_checker(), &root);
         assert_eq!(2, generations());
         // the same again: nothing copied, nothing asked
-        assert_eq!(None, pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root));
-        let again =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        assert_eq!(None, pack::replacing(test_checker(), runs, std::fs::File::open(&at).unwrap(), 0, &root));
+        let again = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &watch,
+        );
         assert!(again.unwrap().already);
         // an older one of the same engine is asked about
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION + 1, VOICE_FORMAT)).unwrap();
-        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         assert_eq!(
             Some(format!("手机上是更新的 v{}，要换成 v{VOICE_MIN_VERSION} 吗？", VOICE_MIN_VERSION + 1)),
-            pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root)
+            pack::replacing(test_checker(), runs, std::fs::File::open(&at).unwrap(), 0, &root)
         );
         pack::delete(test_checker(), &root).unwrap();
         assert_eq!(pack::State::Missing, pack::state(test_checker(), &root));
@@ -3501,8 +3662,16 @@ mod tests {
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         let watch = crate::packs::Watch::default();
         watch.cancel();
-        let made =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        let made = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &watch,
+        );
         assert_eq!(Err(crate::packs::Stopped::Cancelled), made);
         assert_eq!(pack::State::Missing, pack::state(test_checker(), &root));
         assert!(
@@ -3511,6 +3680,7 @@ mod tests {
         std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
         let text = pack::import_watched(
             test_checker,
+            runs,
             std::fs::File::open(&at).unwrap(),
             0,
             u64::MAX,
@@ -3523,8 +3693,16 @@ mod tests {
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         let mut late = Watch::default();
         late.cancel_when_read = true;
-        let made =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &late);
+        let made = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &late,
+        );
         assert!(late.cancelled());
         assert!(matches!(made, Ok(pack::Imported { already: false, .. })), "{made:?}");
         assert!(matches!(pack::state(test_checker(), &root), pack::State::Ready { .. }));
@@ -3564,6 +3742,28 @@ mod tests {
         assert!(!v.talking());
         std::thread::sleep(Duration::from_millis(100));
         assert!(v.turn(&mut none).is_empty());
+    }
+
+    // @Uat("VO-122", "VO-127")
+    #[test]
+    fn a_press_is_the_fingers_till_it_was_a_tap() {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        let pressed = || Start { pressed: true, ..start(Engine::Base) };
+        v.begin(pressed()).unwrap();
+        assert!(!v.holding(), "the space is not what is held");
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(committed(&v.turn(&mut none)).is_empty(), "only the finger ends it");
+        v.press(Press::Lift);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end_listening(&mut v)));
+        // a tap: the next one ends it with what shows
+        v.begin(pressed()).unwrap();
+        v.goes_on();
+        talk(&mut v, 20, true);
+        till_shown(&mut v, &[Turn::Show("你好世界".into())]);
+        v.press(Press::Mic);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
     }
 
     // @Uat("VO-91")

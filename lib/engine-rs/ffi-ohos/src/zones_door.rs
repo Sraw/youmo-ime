@@ -37,7 +37,7 @@ pub fn expanded_draws(x: f64, width: f64) -> bool {
     zones::zone(x as f32, width as f32) == Zone::Draw
 }
 
-/// How far a finger goes on the left before it draws, in px: 笔画筛选灵敏度 [lift] (its name) of a row [row] px high,
+/// How far a finger goes on the left before it draws, in px: 筛选灵敏度 [lift] (its name) of a row [row] px high,
 /// [density] px a vp.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn expanded_line(lift: String, row: f64, density: f64) -> f64 {
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn the_page_split_and_its_mask_through_the_door() {
-        assert!(expanded_split(1, true, true, false) && !expanded_split(1, false, true, false));
+        assert!(expanded_split(2, true, true, false) && !expanded_split(2, false, true, false));
         assert!(expanded_draws(10.0, 100.0) && !expanded_draws(80.0, 100.0));
         assert_eq!(expanded_line("Medium".into(), 100.0, 2.0), 48.0);
         assert_eq!(expanded_drawn(false, vec![100.0, 0.0, 80.0, 30.0, 60.0, 60.0]).as_deref(), Some("stroke-p"));

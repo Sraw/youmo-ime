@@ -45,9 +45,11 @@ pub enum CursorUpdate {
     None,
     /// The cursor moved with nothing composed: fcitx's panel belongs to where it was, so reset it.
     ResetIfNotEmpty,
-    /// Move fcitx's preedit cursor unless `update_index` is stale.
+    /// Move fcitx's preedit cursor unless `update_index` is stale; `lists`: a tap in the code, the syllable there listed
+    /// too. The editor tells a tap and an app's own `setSelection` alike.
     MovePreeditCursor {
         code_point_position: i32,
+        lists: bool,
         update_index: i32,
     },
     /// The cursor left the composition, finished in place here: a reset would commit fcitx's preedit at the new
@@ -219,7 +221,7 @@ impl<E: Editor> EditingSession<E> {
                 return CursorUpdate::None;
             }
             let code_point_position = self.composing_text.code_point_count_until(position);
-            return CursorUpdate::MovePreeditCursor { code_point_position, update_index };
+            return CursorUpdate::MovePreeditCursor { code_point_position, lists: false, update_index };
         }
         if self.provisional() {
             let (start, end) =
@@ -386,6 +388,10 @@ impl<E: Editor> EditingSession<E> {
         let cursor_moves = text.length() > 0 && text.cursor >= 0 && text.cursor + self.composing.start != last.start;
         let same = self.composing_text.span_equals(&text);
         if same && !cursor_moves {
+            // the code's cursor where a tap put it already: the next tap is told from there
+            if self.kind == Kind::Code {
+                self.composing_text = text;
+            }
             return;
         }
         self.editor.begin_batch();

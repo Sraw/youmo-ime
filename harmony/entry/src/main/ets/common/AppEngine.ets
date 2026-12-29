@@ -3,10 +3,11 @@
 import { common } from '@kit.AbilityKit';
 import { text } from '@kit.ArkGraphics2D';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRareChars, Opener, RareChars } from 'libyoumo_ohos.so';
+import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRareChars, Opener, RareChars, WordRows } from 'libyoumo_ohos.so';
 import { OpenPack } from './Packs';
-import { SettingsStore, Writer } from './Settings';
+import { Settings, SettingsStore, Writer } from './Settings';
 import { withPack } from './SystemPacks';
+import { otherWork } from './TrialLists';
 
 function appPack<T>(context: common.Context, use: (pack: OpenPack) => T): T {
   return withPack(SettingsStore.of(context, Writer.APP), context, use);
@@ -29,6 +30,12 @@ export function withEngine<T>(context: common.Context, use: (engine: Engine) => 
 export function commonWordsImported(context: common.Context, list: CommonWord[], file: number): Promise<CommonImport> {
   return appPack<Promise<CommonImport>>(context,
     (pack: OpenPack) => importCommonWords(pack.fd, pack.offset, pack.length, list, file));
+}
+
+// why some of [rows] cannot be typed with the tables among the user's input methods, for their lines
+export function cutShort(context: common.Context, rows: WordRows, s: Settings): Promise<void> {
+  return appPack<Promise<void>>(context, (pack: OpenPack) =>
+    rows.findCutShort(pack.fd, pack.offset, pack.length, [], s.methods, s.engineOptions(), s.rareChars));
 }
 
 // beside the pack for 生僻字屏蔽's grid: the levels, and the characters 拆字 types
@@ -66,10 +73,25 @@ function glyphsOf(chars: string[]): number[] {
   return glyphs;
 }
 
-// the places in [chars] of those the phone's fonts lack; a piece at a time, the page drawn between
-export async function undrawnOf(chars: string[]): Promise<number[]> {
+// what undrawnOf found last, and of which characters in which font: neither changes from one opening of the page to the next
+let undrawnFor: string = '';
+let undrawn: number[] = [];
+
+/** The places in [chars] of those the phone's fonts lack, [font] the system's now; a piece at a time, the page drawn between. */
+export async function undrawnOf(chars: string[], font: string): Promise<number[]> {
+  const asked = `${font}\n${chars.join('')}`;
+  if (asked !== undrawnFor) {
+    undrawn = await undrawnFound(chars);
+    undrawnFor = asked;
+  }
+  return undrawn;
+}
+
+/** [undrawnOf] found anew; [turn] awaited before each piece, for one who types meanwhile. */
+export async function undrawnFound(chars: string[], turn?: () => Promise<void>): Promise<number[]> {
   const out: number[] = [];
   for (let from = 0; from < chars.length; from += CHECKED) {
+    await turn?.();
     const piece = chars.slice(from, from + CHECKED);
     const glyphs = glyphsOf(piece);
     // not one to a character, which says nothing of any: all taken as drawn
@@ -82,9 +104,7 @@ export async function undrawnOf(chars: string[]): Promise<number[]> {
     } else {
       hilog.warn(0x5970, 'youmo', 'glyphs: %{public}d of %{public}d', glyphs.length, piece.length);
     }
-    await new Promise<void>((done: () => void) => {
-      setTimeout(done, 0);
-    });
+    await otherWork();
   }
   return out;
 }

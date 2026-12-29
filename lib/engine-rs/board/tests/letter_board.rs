@@ -5,7 +5,8 @@
 //! to the same file, so the same taps are the same codes (whose candidates the engine's golden files hold).
 
 use youmo_board::im_keyboards::Layout;
-use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick};
+use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick, marked, ones_marks};
+use youmo_engine::runtime::im;
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 use youmo_scene::layout::reader;
 use youmo_scene::parsed::Parsed;
@@ -31,8 +32,8 @@ fn fragments() -> Vec<(String, Fragment)> {
 
 fn board(kind: Layout, semicolon: bool, tap_ms: i64) -> LetterBoard {
     let file = match kind {
-        Layout::Pinyin14 | Layout::Shuangpin14 => "k14",
-        Layout::Pinyin18 | Layout::Shuangpin18 => "k18",
+        Layout::Pinyin14 | Layout::Shuangpin14 | Layout::Table14 => "k14",
+        Layout::Pinyin18 | Layout::Shuangpin18 | Layout::Table18 => "k18",
         _ => "nine",
     };
     let drawn = layout(youmo_scene::built_in::layout(file).expect("a layout"));
@@ -79,6 +80,8 @@ const RUNS: [&str; 10] = [
 ];
 
 fn runs(out: &mut String, name: &str, make: impl Fn() -> LetterBoard) {
+    // drawn with the first of its long press
+    let ones = if name.contains('~') { ["～", "@", "……"].map(String::from).to_vec() } else { Vec::new() };
     let marks = [(",".to_string(), "，".to_string()), ("?".to_string(), "？".to_string())];
     for run in RUNS {
         let mut b = make();
@@ -90,6 +93,7 @@ fn runs(out: &mut String, name: &str, make: impl Fn() -> LetterBoard) {
                 let now = Now {
                     time: rest[..rest.len() - flags.len()].parse().unwrap(),
                     composing: flags.contains('c'),
+                    nine_one: &ones,
                     marks: if name.starts_with("EnglishNine") { &[] } else { &marks },
                     upper: flags.contains('u'),
                     spells: flags.contains('s'),
@@ -100,7 +104,7 @@ fn runs(out: &mut String, name: &str, make: impl Fn() -> LetterBoard) {
                         b.reset();
                         "R".into()
                     }
-                    None => said(b.press(Face { send, ..Face::default() }, None, now)),
+                    None => said(b.press(Face { send, label: &ones.concat(), ..Face::default() }, None, now)),
                 };
                 let started = if send != "R" && b.started() { "*" } else { "" };
                 // what the key pressed again would type, for its bubble
@@ -145,6 +149,31 @@ fn attr(key: &str, name: &str) -> String {
     key.split_once(&format!(" {name}=\"")).map(|(_, v)| v.split('"').next().unwrap().to_string()).unwrap_or_default()
 }
 
+// 二笔, whose table reads the marks: each key while something is typed, and those of its code with nothing typed
+fn tables(out: &mut String, name: &str, kind: Layout, file: &str) {
+    let mut b = board(kind, false, 0);
+    b.set_table_keys(";,.");
+    let text = youmo_scene::built_in::layout(file).expect("a layout");
+    for key in text.split("<key ").skip(1) {
+        let key = format!(" {}", key.split('>').next().unwrap());
+        let (id, send, letters) = (attr(&key, "id"), attr(&key, "send"), attr(&key, "letters"));
+        let digit = send.len() == 1 && send.as_bytes()[0].is_ascii_digit();
+        let code = !letters.is_empty() || matches!(send.as_str(), ";" | "," | "." | "code:U+F0104");
+        for composing in [false, true] {
+            // 拼 lit sends what it does unlit
+            if id == "lookup-on" || !(code || digit && (composing || !matches!(send.as_str(), "0" | "1"))) {
+                continue;
+            }
+            let face = Face { id: &id, send: &send, letters: &letters, ..Face::default() };
+            let sent = said(b.press(face, Some((0.5, 0.5)), Now { composing, ..Now::default() }));
+            *out += &format!("table\t{name}\t{id}\t{}\t{sent}\n", if composing { "c" } else { "-" });
+        }
+    }
+    for c in ['a', 'U'] {
+        *out += &format!("table-pick\t{name}\t{c}\t{}\n", said(b.picked(c, Now::default())));
+    }
+}
+
 // each key's character for the taps between neighbours
 fn typing(out: &mut String, name: &str, b: &LetterBoard, text: &str) {
     let mut keys: Vec<String> = text
@@ -176,12 +205,12 @@ fn every_press_sends_what_androids_does() {
     let written = own.own().expect("groups of its own").join(",");
     out += &format!("own\t{written}\n");
     groups(&mut out, "Own", &mut own, &written.replace(' ', ""));
-    for (name, tap_ms) in [("PinyinNine", 0), ("PinyinNine+400", 400)] {
+    for (name, tap_ms) in [("PinyinNine", 0), ("PinyinNine+400", 400), ("PinyinNine~+400", 400)] {
         runs(&mut out, name, || board(Layout::PinyinNine, false, tap_ms));
     }
     runs(&mut out, "ShuangpinNine", || board(Layout::ShuangpinNine, false, 0));
     runs(&mut out, "ShuangpinNine;", || board(Layout::ShuangpinNine, true, 0));
-    for (name, tap_ms) in [("EnglishNine", 0), ("EnglishNine+400", 400)] {
+    for (name, tap_ms) in [("EnglishNine", 0), ("EnglishNine+400", 400), ("EnglishNine~+400", 400)] {
         runs(&mut out, name, || board(Layout::EnglishNine, false, tap_ms));
     }
     for (name, kind) in [
@@ -200,6 +229,14 @@ fn every_press_sends_what_androids_does() {
     picks(&mut out, "Own", &mut own);
     zhuyin(&mut out, "ZhuyinNine", Layout::ZhuyinNine, "zhuyin-nine");
     zhuyin(&mut out, "ZhuyinFull", Layout::ZhuyinFull, "zhuyin");
+    for (name, kind, file) in [
+        ("Table18", Layout::Table18, "k18"),
+        ("Table14", Layout::Table14, "k14"),
+        ("TableNine", Layout::TableNine, "nine"),
+    ] {
+        tables(&mut out, name, kind, file);
+        typing(&mut out, name, &board(kind, false, 0), youmo_scene::built_in::layout(file).expect("a layout"));
+    }
     for (name, kind, file) in [
         ("Pinyin14", Layout::Pinyin14, "k14"),
         ("Pinyin18", Layout::Pinyin18, "k18"),
@@ -228,10 +265,57 @@ fn the_built_in_keys_undrawn_send_what_they_do_drawn() {
     }
 }
 
+// 双拼's codes are its own, a leaning key's with where it was tapped: after a switch pinyin never reads one still on its way
+// @Uat("SP-111")
+#[test]
+fn a_layouts_own_groups_send_shuangpin_its_own_codes() {
+    use youmo_engine::pinyin::place;
+    use youmo_engine::runtime::keyboard::{SHUANGPIN_OWN, SHUANGPIN_PLACES, chaizi_session, untapped};
+    let k17 = layout(K17);
+    for kind in [Layout::Shuangpin14, Layout::Shuangpin18] {
+        let (mut b, refused) = LetterBoard::new(kind, false, 0, Some((&k17, &fragments()))).unwrap();
+        assert!(!refused);
+        let written = b.own().expect("groups of its own").to_vec();
+        for (n, group) in written.iter().map(|g| g.replace(' ', "")).enumerate() {
+            let mut press = |at| match b.press(Face { letters: &group, ..Face::default() }, at, Now::default()) {
+                Some(Sent::Key(c)) => c as i32,
+                other => panic!("{group}: {other:?}"),
+            };
+            let alone = SHUANGPIN_OWN.0 + n as i32;
+            assert_eq!(press(None), alone, "{group}");
+            let tapped = press(Some((0.125, 0.5)));
+            if group == "abc" {
+                assert_eq!(tapped, alone, "lean=off");
+            } else {
+                assert!(SHUANGPIN_PLACES.has(tapped), "{group}");
+                assert_eq!(untapped(tapped), (0xF840 + n as u16, place(0.125, 0.5)), "{group}");
+            }
+        }
+        let Some(Sent::Key(u)) = b.picked('U', Now::default()) else { panic!("U") };
+        assert_eq!(chaizi_session(u as i32), im::SHUANGPIN_KEYS_OWN);
+        assert_eq!(chaizi_key(im::SHUANGPIN, kind, true, true), Some(u as i32));
+    }
+}
+
+// @Uat("SP-126")
+#[test]
+fn shuangpins_nine_keys_send_where_across_the_digit_the_tap_fell() {
+    use youmo_engine::runtime::keyboard::untapped;
+    let mut b = board(Layout::ShuangpinNine, false, 0);
+    let mut press = |at| match b.press(Face { send: "9", ..Face::default() }, at, Now::default()) {
+        Some(Sent::Key(c)) => c as i32,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(untapped(press(Some((0.75, 0.1)))), (0xF8FB, 0.75));
+    assert_eq!(press(None), 0xF8FB);
+    assert_eq!(press(Some((f32::NAN, 0.5))), 0xF8FB);
+}
+
 #[test]
 fn groups_of_another_keyboard_are_refused() {
     let k17 = layout(K17);
-    let (b, refused) = LetterBoard::new(Layout::Shuangpin14, false, 0, Some((&k17, &fragments()))).unwrap();
+    // 微软's ; is on none of its keys
+    let (b, refused) = LetterBoard::new(Layout::Shuangpin14, true, 0, Some((&k17, &fragments()))).unwrap();
     assert!(refused && b.own().is_none());
     assert!(LetterBoard::new(Layout::Text, false, 0, None).is_none());
 }
@@ -267,6 +351,19 @@ fn a_typing_key_is_filed_by_what_its_session_reads() {
     assert_eq!(of(Layout::ZhuyinFull, face("action:zhuyin", "ㄆ", "")), Some(0xF881));
     assert_eq!(of(Layout::ZhuyinFull, face("action:tone-3", "ˇ", "")), None);
     assert_eq!(of(Layout::ZhuyinNine, face("action:zhuyin", "ㄅㄉㄚ", "")), Some(0xF880 + 37));
+}
+
+#[test]
+fn a_stacked_key_is_marked_with_its_character() {
+    // QW as a layout stacks it, and ER as the app has it
+    let drawn = youmo_scene::built_in::layout("k14").unwrap().replace("letters=\"qw\"", "letters=\"q w\"");
+    let (b, refused) =
+        LetterBoard::new(Layout::Shuangpin14, false, 0, Some((&layout(&drawn), &fragments()))).expect("a board");
+    assert!(!refused);
+    let mark = |letters| b.typing_mark(Face { letters, ..Face::default() });
+    let (qw, er) = (mark("qw"), mark("er"));
+    assert_eq!(marked(&format!("{qw}{er}")).iter().map(|k| k.1).collect::<Vec<_>>(), [true, false]);
+    assert_eq!(b.typing_mark(Face { send: "sym:space", ..Face::default() }), "");
 }
 
 #[test]
@@ -329,5 +426,29 @@ fn the_chaizi_command_types_what_opens_it_on_each_keyboard() {
         (im::STROKE, Layout::Stroke),
     ] {
         assert_eq!(key(name, kind), None, "{name} {kind:?}");
+    }
+}
+
+#[test]
+fn one_types_what_it_is_drawn_with() {
+    let nine_one = ["～", "@"].map(String::from);
+    let marks = [(",".to_string(), "，".to_string())];
+    assert_eq!(ones_marks("～@", &nine_one, &marks), nine_one);
+    assert_eq!(ones_marks("标点", &nine_one, &marks), ["，", ".", "?", "!"], "a layout's own label");
+    assert_eq!(ones_marks("", &[], &marks), ["，", ".", "?", "!"]);
+    assert_eq!(ones_marks("分词", &nine_one, &marks), nine_one, "tapped before 分词 is off the key");
+}
+
+#[test]
+fn one_with_a_mark_alone_types_it_at_each_press() {
+    let nine_one = ["～".to_string()];
+    let mut b = board(Layout::PinyinNine, false, 600);
+    for time in [0, 100, 200] {
+        let sent = b.press(
+            Face { send: "1", label: "～", ..Face::default() },
+            None,
+            Now { time, nine_one: &nine_one, ..Now::default() },
+        );
+        assert_eq!(sent, Some(Sent::Commit { text: "～".into(), replacing: String::new() }), "{time}");
     }
 }

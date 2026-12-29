@@ -14,6 +14,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.UnderlineSpan
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -132,6 +133,57 @@ class BarToolbarThemeTest {
         themes.styled("<style select=\"bar\" height=\"120%\"/>", "<style select=\"@landscape bar\" height=\"90%\"/>")
         assertEquals(90.0, SceneBar.heightPercent(ctx), 0.0)
         assertEquals(36, KawaiiBarComponent.heightDp(ctx))
+    }
+
+    // the px of each button's image, in the row at rest or open
+    private fun icon(b: ToolButton): Int = (0 until b.childCount).map(b::getChildAt).filterIsInstance<ImageView>().single().layoutParams.width
+
+    @Test
+    @Uat("TB-443")
+    fun eachButtonsIconIsItsOwnSizeAndNothingElseMoves() {
+        class Bar(val icons: Map<String, Int>, val places: List<List<Int>>, val height: Int)
+        fun bar(): Bar = KeyboardHarness().use { h ->
+            h.start()
+            h.after(1000)
+            val idle = h.inputView.kawaiiBar.idleUi
+            fun b(x: ToolbarButton) = idle.button(x)
+            val all = mapOf("menu" to idle.menuButton, "emoji" to b(ToolbarButton.Emoji), "voice" to b(ToolbarButton.Voice), "undo" to b(ToolbarButton.Undo))
+            Bar(all.mapValues { icon(it.value) }, all.values.map { listOf(it.left, it.width, it.height) }, h.inputView.kawaiiBar.view.height)
+        }
+        val before = bar()
+        assertEquals(setOf(dp(20)), before.icons.values.toSet())
+        themes.styled(
+            "<style select=\"toolbar\" height=\"120%\"/>", "<style select=\"toolbar/emoji\" height=\"140%\"/>",
+            "<style select=\"toolbar/voice\" height=\"80%\"/>", "<style select=\"toolbar/toolbar-expand\" height=\"100%\"/>",
+        )
+        val after = bar()
+        assertEquals(mapOf("menu" to dp(20), "emoji" to dp(28), "voice" to dp(16), "undo" to dp(24)), after.icons)
+        assertEquals(before.places, after.places)
+        assertEquals(before.height, after.height)
+    }
+
+    @Test
+    @Uat("TB-443")
+    fun aStatesIconKeepsTheButtonsSizeUnlessWrittenApart() {
+        themes.styled("<style select=\"toolbar/key-sound-off\" height=\"140%\"/>", "<style select=\"toolbar/lock\" height=\"80%\"/>", "<style select=\"toolbar/lock-open\" height=\"120%\"/>")
+        val theme = ThemeManager.activeTheme
+        val b = ToolButton(ctx, BarIcons.KEY_SOUND, theme).apply { fitIcon() }
+        assertEquals(dp(28), icon(b))
+        b.setOn(false, BarIcons.KEY_SOUND_OFF)
+        assertEquals(dp(28), icon(b))
+        b.setIcon(BarIcons.LOCK)
+        assertEquals(dp(16), icon(b))
+        b.setIcon(BarIcons.LOCK_OPEN)
+        assertEquals(dp(24), icon(b))
+        // the bar low, the slot narrow
+        b.fitIcon(rowPx = dp(24))
+        assertEquals(dp(24) - dp(6), icon(b))
+        b.fitIcon(cellPx = dp(20))
+        assertEquals(dp(20) - dp(6), icon(b))
+        // the title row's and the candidates'
+        assertEquals(dp(20), icon(CandidateUi(ctx, theme, View(ctx)).expandButton))
+        themes.styled("<style select=\"toolbar/candidates-collapse\" height=\"140%\"/>")
+        assertEquals(dp(28), icon(CandidateUi(ctx, ThemeManager.activeTheme, View(ctx)).expandButton))
     }
 
     @Test

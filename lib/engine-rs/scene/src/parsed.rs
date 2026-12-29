@@ -1,7 +1,6 @@
-//! Kotlin `Parsed.kt`: a reader's value with its warnings, or why it failed.
+//! A reader's value with its warnings, or why it failed.
 use std::fmt;
 
-/// Kotlin `Problem`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Problem {
     pub line: i32,
@@ -20,7 +19,6 @@ impl fmt::Display for Problem {
     }
 }
 
-/// Kotlin `Parsed`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Parsed<T> {
     Ok { value: T, warnings: Vec<Problem> },
@@ -72,7 +70,6 @@ impl<T> Parsed<T> {
     }
 }
 
-/// Kotlin `Problems`.
 #[derive(Default, Debug)]
 pub struct Problems {
     list: Vec<Problem>,

@@ -75,6 +75,7 @@ class SharedInputFragment : HostPreferenceFragment() {
                     when (done.failure) {
                         null -> ctx.getString(R.string.aux_code_import_done, done.chars, done.codes, done.skipped)
                         "too_large" -> ctx.getString(R.string.aux_code_import_too_large)
+                        "too_many" -> ctx.getString(R.string.aux_code_import_too_many)
                         "empty" -> ctx.getString(R.string.aux_code_import_empty)
                         "not_text" -> ctx.getString(R.string.aux_code_import_not_text)
                         else -> ctx.getString(R.string.aux_code_import_failed)

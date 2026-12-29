@@ -18,12 +18,18 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceManager
+import java.io.File
+import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.core.fixture
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
@@ -35,7 +41,10 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.materialPack
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
@@ -47,7 +56,11 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.sent
+import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.engine.Env
+import org.fcitx.fcitx5.android.scene.engine.Input
+import org.fcitx.fcitx5.android.scene.engine.Texts
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
@@ -60,6 +73,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -69,8 +83,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
-import kotlin.math.roundToInt
 
 /** A user's layout as an input method's keyboard: drawn in place of the app's, its base where its file is refused or gone, put back on its base when deleted. */
 @RunWith(RobolectricTestRunner::class)
@@ -105,7 +117,7 @@ class CustomKeyboardTest {
         prefs.pinyinKeyboard.setValue(prefs.pinyinKeyboard.defaultValue)
         prefs.englishKeyboard.setValue(prefs.englishKeyboard.defaultValue)
         prefs.shuangpinKeyboard.setValue(prefs.shuangpinKeyboard.defaultValue)
-        listOf(prefs.pinyinKeyboardLayout, prefs.shuangpinKeyboardLayout, prefs.englishKeyboardLayout, prefs.tableKeyboardLayout).forEach { it.setValue("") }
+        listOf(prefs.pinyinKeyboardLayout, prefs.shuangpinKeyboardLayout, prefs.englishKeyboardLayout, prefs.tableKeyboardLayout).plus(prefs.eachTableKeyboard.values).plus(prefs.eachTableKeyboardLayout.values).forEach { it.setValue("") }
         prefs.keyboardLayoutsOffered.setValue("")
     }
 
@@ -155,7 +167,14 @@ class CustomKeyboardTest {
         assertEquals("ㄅ", labelOf(drawn, "q"))
         assertEquals("ㄅ", labelOf(ZhuyinKeyboard(context, TestThemes.PixelDark, nine = false).laidOut(), "1"))
         // a key types the symbol it shows
-        assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄆ", nine = false), ZhuyinKeyboard.placeholder("zhuyin", labelOf(drawn, "1"), nine = false))
+        fun typed(keyboard: ZhuyinKeyboard, id: String): KeyAction {
+            val sent = ArrayList<KeyAction>()
+            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += action }
+            keyboard.shownKeys().first { it.id == id }.click()
+            return sent.single()
+        }
+        fun sym(code: Int) = KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual)
+        assertEquals(sym(Keyboard.zhuyinKey('ㄆ')), typed(drawn, "1"))
         // 注音九键's first two groups swapped: each key types the group it shows
         val nine = own("my-zhuyin-nine", base = "zhuyin-nine") {
             it.replace("<key id=\"r1c2\" label=\"ㄅㄉㄚ\"", "<key id=\"r1c2\" label=\"@\"").replace("<key id=\"r1c3\" label=\"ㄍㄐㄞ\"", "<key id=\"r1c3\" label=\"ㄅㄉㄚ\"")
@@ -165,7 +184,7 @@ class CustomKeyboardTest {
         val mine = ZhuyinKeyboard(context, TestThemes.PixelDark, nine = true, custom = "${nine.id}@${nine.stamp}").laidOut()
         assertEquals("ㄅㄉㄚ", labelOf(ZhuyinKeyboard(context, TestThemes.PixelDark, nine = true).laidOut(), "r1c2"))
         assertEquals(listOf("ㄍㄐㄞ", "ㄅㄉㄚ"), listOf(labelOf(mine, "r1c2"), labelOf(mine, "r1c3")))
-        assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄍㄐㄞ", nine = true), ZhuyinKeyboard.placeholder("zhuyin", labelOf(mine, "r1c2"), nine = true))
+        assertEquals(sym(Keyboard.zhuyinNineKey(ZhuyinKeys.GROUP_SYMBOLS.indexOf("ㄍㄐㄞ"))), typed(mine, "r1c2"))
     }
 
     // ST-360's layout: 乱序17 with its first two keys swapped, drawn on 乱序17's board under that scheme alone
@@ -209,6 +228,22 @@ class CustomKeyboardTest {
         assertEquals(slot.bounds.width.roundToInt(), column.width)
     }
 
+    @Test
+    @Uat("SP-121")
+    fun theNineKeysShowTheSchemesFinalsWhile双拼IsTyped() {
+        val nine = own("my-nine", base = "nine") { it.replace("label=\"{nine-letters:2}\"", "label=\"{sp-keys:abc}\"") }!!
+        val was = EngineState.shuangpinHints
+        try {
+            EngineState.shuangpinHints = mapOf("sp-hint:a" to "a", "sp-hint:b" to "in", "sp-hint:c" to "ao")
+            val t9 = T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = false, custom = "${nine.id}@${nine.stamp}").laidOut()
+            t9.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
+            t9.catchUpMoment()
+            assertEquals("ABC\na in ao", labelOf(t9, "2"))
+        } finally {
+            EngineState.shuangpinHints = was
+        }
+    }
+
     // ST-221's layout: a row of its own over the bottom one, the nine keys' list across it
     @Test
     @Uat("ST-221")
@@ -245,7 +280,7 @@ class CustomKeyboardTest {
     }
 
     @Test
-    @Uat("ST-221")
+    @Uat("ST-221", "ST-721")
     fun aTouchInTheColumnIsItsAloneAndTheSpaceStillMovesTheCursor() {
         File(dir, "uat-qwerty-scroll.xml").writeText(fixture("layouts/uat-qwerty-scroll.layout").readText())
         CustomKeyboards.forget("uat-qwerty-scroll")
@@ -427,17 +462,42 @@ class CustomKeyboardTest {
         assertTrue(mine.drawn)
         assertEquals("k18", mine.basedOn)
         assertEquals(ImKeyboard.KEYS18, ImKeyboards.baseOf(mine))
-        val drawn = SceneLayouts.custom(context, mine.id, mine.stamp)!!
+        val drawn = SceneLayouts.custom(mine.id, mine.stamp)!!
         assertEquals("styles and marks of, styles of, drawn in its place", listOf("qwerty", "qwerty", "k18"), listOf(drawn.base, drawn.stylesOf, drawn.fallback))
         // 18 keys typed; the 11th group's corner is the 18 keys' `(`, not 14's `~`, on the keyboard and in the editor alike
-        assertEquals(KeyboardVariant.Form.Grouped18, KeyboardVariants.of(drawn.layout, "", ShuangpinScheme.ZIRANMA, shape = drawn.fallback).form)
+        assertEquals(KeyboardVariant.Form.Grouped18, KeyboardVariants.of(drawn.form, "", ShuangpinScheme.ZIRANMA).form)
         val h = KeyId.of("g18/h")
         assertEquals("(", SceneBoard.resolver(drawn, InputMethodCatalog.PINYIN).defaultOf(h)?.first?.text)
         assertEquals("(", KeyCaps.resolver(context, mine.id)!!.defaultOf(h)?.first?.text)
         assertEquals("grouped", SceneLayouts.builtIn(context, drawn.fallback)!!.layout.family)
         // replaced by one of another family since made: not drawn by a stamp it no longer has
         File(dir, "my-k18.xml").writeText(BuiltInLayouts(context).text("qwerty")!!.replaceFirst("id=\"qwerty\"", "id=\"my-k18\""))
-        assertNull(SceneLayouts.custom(context, mine.id, mine.stamp + "x"))
+        assertNull(SceneLayouts.custom(mine.id, mine.stamp + "x"))
+    }
+
+    // the main thread waits for the engine once a layout: chosen, drawn and drawn again by one answer, its rows by another
+    @Test
+    fun aLayoutIsAskedOfTheEngineOnce() {
+        own("mine")
+        SceneLayouts.invalidate()
+        CustomKeyboards.forget("mine")
+        var asked = 0
+        TouchLibrary.answerInTests = { asked++; true }
+        try {
+            val stamp = CustomKeyboards.choice("mine")!!.stamp
+            assertEquals(1, asked)
+            val drawn = SceneLayouts.custom("mine", stamp)!!
+            assertSame(drawn, SceneLayouts.custom("mine", stamp))
+            assertEquals(1, asked)
+            val env = Env(1080.0, 720.0, 2.625, input = Input())
+            assertEquals(4.0, drawn.rowUnits(env), 0.0)
+            assertEquals(2, asked)
+            // what the keys show changed: its rows are the same
+            drawn.rowUnits(env.copy(texts = Texts(imeName = "双拼"), states = mapOf("shift" to setOf(KeyState.Shifted))))
+            assertEquals(2, asked)
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
     }
 
     // a settings cap of the user's layout takes its base's theme styles, as SceneBoard does, not only its own id's
@@ -474,18 +534,21 @@ class CustomKeyboardTest {
     // an input start asks the layouts as last listed: no file read for it
     @Test
     fun anInputStartAsksTheLayoutsAsLastListed() {
-        val wubi = InputMethodCatalog.TABLES.keys.first { InputMethodCatalog.hasTableKeys(it) }
-        val picker = KeyboardPicker(context) { wubi }
-        assertTrue(own("my-qwerty")!!.tableExtras)
+        assertTrue("五笔's own four", KeyboardPicker(context) { InputMethodCatalog.WUBI }.offers())
+        // 双拼 under 乱序17, whose keyboard is one: the user's alone
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        val picker = KeyboardPicker(context) { InputMethodCatalog.SHUANGPIN }
+        File(dir, "uat-luan17.xml").writeText(fixture("layouts/uat-luan17-1.0.layout").readText())
+        CustomKeyboards.forget("uat-luan17")
         // listed off the main thread; an earlier test's listing drained first, so none lands late
         CustomKeyboards.awaitListed()
         CustomKeyboards.relist()
         CustomKeyboards.awaitListed()
         prefs.setOfferedLayouts(OfferedLayouts.NONE)
-        assertFalse("listed but not turned on for the tables", picker.offers())
-        prefs.setOfferedLayouts(prefs.offeredLayouts().with(ImKeyboards.TABLE, "my-qwerty"))
+        assertFalse("listed but not turned on for 双拼", picker.offers())
+        prefs.setOfferedLayouts(prefs.offeredLayouts().with(InputMethodCatalog.SHUANGPIN, "uat-luan17"))
         assertTrue(picker.offers())
-        File(dir, "my-qwerty.xml").delete()
+        File(dir, "uat-luan17.xml").delete()
         assertTrue("as last listed", picker.offers())
         // the main thread's own listing (⋯ opened) is not what an input start asks
         assertTrue(CustomKeyboards.all().isEmpty())
@@ -506,7 +569,7 @@ class CustomKeyboardTest {
         // as 删除 does: the file, then each one's preference
         File(dir, "my-k18.xml").delete()
         CustomKeyboards.forget(mine.id)
-        after.forEach { (slot, k) -> prefs.setImKeyboard(ImKeyboards.imOf(slot), k) }
+        after.forEach { (slot, k) -> prefs.setImKeyboard(slot, k) }
         val chosen = prefs.imKeyboards()
         assertEquals(ImKeyboard.KEYS18, chosen.of(InputMethodCatalog.PINYIN))
         assertEquals(ImKeyboard.KEYS18, chosen.of(InputMethodCatalog.SHUANGPIN))

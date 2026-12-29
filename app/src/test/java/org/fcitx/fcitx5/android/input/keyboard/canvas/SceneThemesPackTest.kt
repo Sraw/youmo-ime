@@ -10,10 +10,13 @@ import org.fcitx.fcitx5.android.data.theme.BuiltinThemeFiles
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
+import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -43,5 +46,22 @@ class SceneThemesPackTest {
         val again = old.copy()
         assertNotSame(old.drawn, again.drawn)
         assertSame(again.drawn, SceneThemes.of(again, look))
+    }
+
+    @Test
+    fun aThemeIsAskedOfTheEngineOnce() {
+        val theme = ThemeManager.builtin("pixel#dark")
+        SceneThemes.forgetAll()
+        var asked = 0
+        TouchLibrary.answerInTests = { asked++; true }
+        try {
+            val drawn = SceneThemes.of(theme, theme.look)!!
+            val first = asked
+            assertTrue(first > 0)
+            assertSame(drawn, SceneThemes.of(theme, theme.look))
+            assertEquals(first, asked)
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
     }
 }

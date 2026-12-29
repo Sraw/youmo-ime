@@ -126,7 +126,7 @@ impl Follow {
         self.e.context(&Context {
             before: u(before),
             cleared,
-            cleared_to: 0,
+            read_to: 0,
             host: true,
             started: false,
             after: Some(u(after)),

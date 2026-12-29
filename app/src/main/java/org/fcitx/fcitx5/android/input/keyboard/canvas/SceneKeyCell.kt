@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Scene
+import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.LetterCase
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
@@ -128,6 +129,8 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
         /** A foldable's inner screen and a tablet are. */
         val landscape: Boolean = false,
         val resize: Double = 1.0,
+        /** What each punctuation key types ([PunctuationStartKeys][org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys]); empty types itself. */
+        val punctuation: Map<String, String> = emptyMap(),
     )
 
     var board: Board? = null
@@ -203,15 +206,31 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
     // as it is docked (the marks the page's)
     private fun onBoard(t: org.fcitx.fcitx5.android.scene.theme.Theme, b: Board): Scene? {
         val layout = SceneLayouts.board(context, b.layout) ?: return null
-        val env = SceneEnvs.of(this, look, theme.isDark, b.width, b.height, Input(), texts = Texts(alts = b.alts, letterCase = b.letterCase), marks = marks)
+        val texts = Texts(
+            alts = b.alts, letterCase = b.letterCase,
+            comma = b.punctuation[","] ?: ",", period = b.punctuation["."] ?: ".", punctuation = b.punctuation,
+        )
+        val env = SceneEnvs.of(this, look, theme.isDark, b.width, b.height, Input(), texts = texts, marks = marks)
             // a user's layout's styles its base's too, as there
             .copy(board = layout.id, base = layout.stylesOf, keyStyle = overPack(), landscape = b.landscape)
             .let { if (b.floating != null || b.split) it.copy(floating = b.floating ?: it.floating, split = b.split, density = it.density * b.resize) else it }
-        return when (val s = RustScenes.build(t, layout.layout, layout.fragments, env, measurer, SceneThemes.packOf(theme))) {
-            is Parsed.Ok -> s.value.also { v -> if (v.keys.none { it.shortcut == b.shortcut }) Timber.e("key cell: no key of %s on %s", b.shortcut, b.layout) }
-            is Parsed.Failed -> null.also { Timber.e("key cell: no scene of %s: %s; nothing drawn", b.layout, s.problems) }
-        }
+        val measurer = this.measurer
+        val scene = boards.lastOrNull { it.theme === t && it.layout === layout && it.measurer === measurer && it.env == env }?.scene
+            ?: when (val s = RustScenes.build(t, layout.texts, env, measurer, SceneThemes.packOf(theme))) {
+                is Parsed.Ok -> s.value.also {
+                    boardsMade++
+                    boards.addLast(OnBoard(t, layout, measurer, env, it))
+                    if (boards.size > BOARDS_KEPT) boards.removeFirst()
+                }
+                is Parsed.Failed -> return null.also { Timber.e("key cell: no scene of %s: %s; nothing drawn", b.layout, s.problems) }
+            }
+        if (scene.keys.none { it.shortcut == b.shortcut }) Timber.e("key cell: no key of %s on %s", b.shortcut, b.layout)
+        return scene
     }
+
+    private class OnBoard(
+        val theme: org.fcitx.fcitx5.android.scene.theme.Theme, val layout: SceneLayout, val measurer: AndroidTextMeasurer, val env: Env, val scene: Scene,
+    )
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -280,6 +299,13 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
 
     companion object {
         const val KEY = "key"
+
+        // a page's caps are keys of one board: made once for all of them, and of the board beside it (another tab's)
+        private const val BOARDS_KEPT = 2
+        private val boards = ArrayDeque<OnBoard>()
+
+        @VisibleForTesting
+        internal var boardsMade = 0
         private const val OUTLINE_DP = 2.0
         private const val RGB = 0xFFFFFF
         private const val ALPHA_SHIFT = 24

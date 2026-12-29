@@ -19,8 +19,8 @@ c	乿亦	业亦	亁亦	三亦	亀亦	乿	业
 ?card	engine-pinyin	2	+	0
 Q	Word	ren ta
 K	ren ta		亁亦，读音 ren ta
-k	亁	ren		-	-	ren:?	亁，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	亁	ren		-	8	ren:?	亁，ren，8 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 ?words	BLOCKED
 e	engine-pinyin	1	0	1
 =		ren t	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -75,8 +75,8 @@ c	亶乀	亵乀	亸丼	亶丿	亵丿	亸	亹
 ?card	engine-pinyin	1	*	0
 Q	Word	xian ge
 K	xian ge		亵乀，读音 xian ge
-k	亵	xian		-	-	xian:?	亵，xian
-k	乀	ge		-	-	ge:?	乀，ge
+k	亵	xian		-	2	xian:?	亵，xian，2 画
+k	乀	ge		-	3	ge:?	乀，ge，3 画
 ?words	ADDED
 @uptime	5740
 e	engine-pinyin	6	0	1
@@ -122,10 +122,10 @@ c	乗亽丘乙	乗亽两乙	乗亽严乙	乗亽丘乘	乗亽丣乙	乗
 ?card	engine-pinyin	2	+	0
 Q	Word	ju you da jue
 K	ju you da jue		乗亽严乙，读音 ju you da jue
-k	乗	ju		-	-	ju:?	乗，ju
-k	亽	you		-	-	you:?	亽，you
-k	严	da		-	-	da:?	严，da
-k	乙	jue		-	-	jue:?	乙，jue
+k	乗	ju		-	3	ju:?	乗，ju，3 画
+k	亽	you		-	2	you:?	亽，you，2 画
+k	严	da		-	6	da:?	严，da，6 画
+k	乙	jue		-	7	jue:?	乙，jue，7 画
 @uptime	9376
 e	engine-pinyin	6	0	1
 =	乗亽丘乙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -150,7 +150,7 @@ c	𠜎世	𠜎丒	𠜎专	介世	仉世	𠜎	仉
 Q	Word	zi ba
 K	zi ba		𠜎世，读音 zi ba
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	世	ba		-	-	ba:?	世，ba
+k	世	ba		-	3	ba:?	世，ba，3 画
 ?charcard	东
 C	东	-	6	-	0 2 0 32 32 2
 s	东，6 画，笔顺 一、丨、一、乛、乛、丨
@@ -186,8 +186,8 @@ c	一乓	一乑	丅乓	丅乑	丌乓	丄乕	丑
 ?card	engine-pinyin	0	*	1
 Q	Word	a jian
 K	a jian		一乓，读音 a jian
-k	一	a		-	-	a:?	一，a
-k	乓	jian		-	-	jian:?	乓，jian
+k	一	a		-	11	a:?	一，a，11 画
+k	乓	jian		-	13	jian:?	乓，jian，13 画
 e	engine-pinyin	6	0	1
 =	一乓		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乣丑	之乘
@@ -210,8 +210,8 @@ c	𠜎世	𠜎丒	𠜎乞	介世	仉世	𠜎	仉
 ?card	engine-pinyin	4	+	1
 Q	Word	zi le
 K	zi le		仉世，读音 zi le
-k	仉	zi		-	-	zi:?	仉，zi
-k	世	le		-	-	le:?	世，le
+k	仉	zi		-	4	zi:?	仉，zi，4 画
+k	世	le		-	3	le:?	世，le，3 画
 @uptime	12463
 e	engine-pinyin	0	32	1
 =	𠜎世		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
@@ -238,9 +238,9 @@ c	丼丘亦	丼丙亦	丽丘亦	丼丗亦	丸丘亦	丼	丽
 ?card	engine-pinyin	2	+	1
 Q	Word	er bu ta
 K	er bu ta		丽丘亦，读音 er bu ta
-k	丽	er		-	-	er:?	丽，er
-k	丘	bu		-	-	bu:?	丘，bu
-k	亦	ta		-	-	ta:?	亦，ta
+k	丽	er		-	8	er:?	丽，er，8 画
+k	丘	bu		-	15	bu:?	丘，bu，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 e	engine-pinyin	0	65292	1
 =	丼丘亦		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 !unpin	engine-pinyin	3	*
@@ -269,9 +269,9 @@ c	乼亦丯	乼亦丰	乼亦丫	乼亦临	乼亦丶	乼	乻
 ?card	engine-pinyin	0	*	0
 Q	Word	qu ta de
 K	qu ta de		乼亦丯，读音 qu ta de
-k	乼	qu		-	-	qu:?	乼，qu
-k	亦	ta		-	-	ta:?	亦，ta
-k	丯	de		-	-	de:?	丯，de
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	丯	de		-	6	de:?	丯，de，6 画
 ?words	LEARNED
 Q	𠜎世	zi le	0	20428	0	1
 !menu	engine-pinyin	4	*
@@ -316,9 +316,9 @@ c	乲亶亶	乲亵亶	乲亶亵	乲亶亸	乲亵亵	乲	乭
 ?card	engine-pinyin	1	+	0
 Q	Word	ni xian xian
 K	ni xian xian		乲亵亶，读音 ni xian xian
-k	乲	ni		-	-	ni:?	乲，ni
-k	亵	xian		-	-	xian:?	亵，xian
-k	亶	xian		-	-	xian:?	亶，xian
+k	乲	ni		-	11	ni:?	乲，ni，11 画
+k	亵	xian		-	2	xian:?	亵，xian，2 画
+k	亶	xian		-	2	xian:?	亶，xian，2 画
 ?offers	engine-pinyin	4
 Q	
 @uptime	15703
@@ -411,9 +411,9 @@ c	乼亦丯	乼亦丰	乼亦丫	乼亦临	乼亦丶	乼	乻
 ?card	engine-pinyin	0	*	1
 Q	Word	qu ta de
 K	qu ta de		乼亦丯，读音 qu ta de
-k	乼	qu		-	-	qu:?	乼，qu
-k	亦	ta		-	-	ta:?	亦，ta
-k	丯	de		-	-	de:?	丯，de
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	丯	de		-	6	de:?	丯，de，6 画
 @uptime	23376
 e	engine-pinyin	0	32	1
 =	乼亦丯		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
@@ -458,10 +458,10 @@ c	亦丼乗亦	亦丽乗亦	亦丸乗亦	亦为乗亦	亦主乗亦	亦	交
 ?card	engine-pinyin	0	*	0
 Q	Word	ta er ju ta
 K	ta er ju ta		亦丼乗亦，读音 ta er ju ta
-k	亦	ta		-	-	ta:?	亦，ta
-k	丼	er		-	-	er:?	丼，er
-k	乗	ju		-	-	ju:?	乗，ju
-k	亦	ta		-	-	ta:?	亦，ta
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	丼	er		-	3	er:?	丼，er，3 画
+k	乗	ju		-	3	ju:?	乗，ju，3 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 e	engine-pinyin	6	3	1
 =	亦为乗亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
@@ -522,10 +522,10 @@ c	丼亅丢习	丼丅丢习	丼亅专不	丼亃丢习	丼丅专不	丼	为
 ?card	engine-pinyin	0	+	0
 Q	Word	er shang chu lüe
 K	er shang chu lüe		丼亅丢习，读音 er shang chu lüe
-k	丼	er		-	-	er:?	丼，er
-k	亅	shang		-	-	shang:?	亅，shang
-k	丢	chu		-	-	chu:?	丢，chu
-k	习	lüe		-	-	lve:?	习，lüe
+k	丼	er		-	3	er:?	丼，er，3 画
+k	亅	shang		-	10	shang:?	亅，shang，10 画
+k	丢	chu		-	10	chu:?	丢，chu，10 画
+k	习	lüe		-	8	lve:?	习，lüe，8 画
 !unpin	engine-pinyin	1	*
 L	Unavailable
 @uptime	31147
@@ -581,11 +581,11 @@ c	亸乓乀亲两	亸乕亲两	亸乑乀亲两	亸乓丿亲两	亸乑丿亲两	�
 ?card	engine-pinyin	4	+	1
 Q	Word	xiang jian ge xi da
 K	xiang jian ge xi da		亸乑丿亲两，读音 xiang jian ge xi da
-k	亸	xiang		-	-	xiang:?	亸，xiang
-k	乑	jian		-	-	jian:?	乑，jian
-k	丿	ge		-	-	ge:?	丿，ge
-k	亲	xi		-	-	xi:?	亲，xi
-k	两	da		-	-	da:?	两，da
+k	亸	xiang		-	11	xiang:?	亸，xiang，11 画
+k	乑	jian		-	14	jian:?	乑，jian，14 画
+k	丿	ge		-	7	ge:?	丿，ge，7 画
+k	亲	xi		-	6	xi:?	亲，xi，6 画
+k	两	da		-	10	da:?	两，da，10 画
 ?charcard	一
 C	一	-	11	-	4 0 4 2 5 5 0 5 0 0 32
 s	一，11 画，笔顺 丿、一、丿、丨、丶、丶、一、丶、一、一、乛
@@ -637,10 +637,10 @@ c	乗亽丘乙	乗丆丘乙	乗亽丘乘	乗东丘乙	乗亽丘乗丼	乗
 ?card	engine-pinyin	0	+	0
 Q	Word	ju you da jue
 K	ju you da jue		乗亽丘乙，读音 ju you da jue
-k	乗	ju		-	-	ju:?	乗，ju
-k	亽	you		-	-	you:?	亽，you
-k	丘	da		-	-	da:?	丘，da
-k	乙	jue		-	-	jue:?	乙，jue
+k	乗	ju		-	3	ju:?	乗，ju，3 画
+k	亽	you		-	2	you:?	亽，you，2 画
+k	丘	da		-	15	da:?	丘，da，15 画
+k	乙	jue		-	7	jue:?	乙，jue，7 画
 @uptime	39389
 e	engine-pinyin	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -680,10 +680,10 @@ c	一乸丢于	一乸丢二	一乷丢于	一乸丢些	一乸丢亚	一	七
 ?card	engine-pinyin	4	+	1
 Q	Word	a ou chu shi
 K	a ou chu shi		一乸丢亞，读音 a ou chu shi
-k	一	a		-	-	a:?	一，a
-k	乸	ou		-	-	ou:?	乸，ou
-k	丢	chu		-	-	chu:?	丢，chu
-k	亞	shi		-	-	shi:?	亞，shi
+k	一	a		-	11	a:?	一，a，11 画
+k	乸	ou		-	11	ou:?	乸，ou，11 画
+k	丢	chu		-	10	chu:?	丢，chu，10 画
+k	亞	shi		-	3	shi:?	亞，shi，3 画
 e	engine-pinyin	1	0	1
 =		a ou chu sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	一乸丢于	一乸丢亃	一乸丢予	一乸丢二	一乷丢于	一	七
@@ -724,8 +724,8 @@ c	一亦	丅亦	丑亦	丌亦	下亦	丑	一
 ?card	engine-pinyin	2	+	1
 Q	Word	ang ta
 K	ang ta		丑亦，读音 ang ta
-k	丑	ang		-	-	ang:?	丑，ang
-k	亦	ta		-	-	ta:?	亦，ta
+k	丑	ang		-	15	ang:?	丑，ang，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 @uptime	45711
 e	engine-pinyin	0	65292	1
 =	一亦		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -752,8 +752,8 @@ c	乿亦	业亦	三亦	亁亦	亀亦	乿	业
 ?card	engine-pinyin	2	*	0
 Q	Word	ren ta
 K	ren ta		三亦，读音 ren ta
-k	三	ren		-	-	ren:?	三，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	三	ren		-	13	ren:?	三，ren，13 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 ?counts
 Q	0	3	0
 @uptime	47388
@@ -793,8 +793,8 @@ c	亶乀	亵乀	亸丼	亶丿	亵丿	亸	亹
 ?card	engine-pinyin	1	+	1
 Q	Word	xian ge
 K	xian ge		亵乀，读音 xian ge
-k	亵	xian		-	-	xian:?	亵，xian
-k	乀	ge		-	-	ge:?	乀，ge
+k	亵	xian		-	2	xian:?	亵，xian，2 画
+k	乀	ge		-	3	ge:?	乀，ge，3 画
 e	engine-pinyin	5	0	1
 =		xian ge	1	1	1	1	0	17	7	1		0	0	-1	0	0	-1	0	0
 c	亷	亶	亵	亴	亰丌	亰	亳
@@ -835,8 +835,8 @@ o	丿一丿丨丶丶一丶一一乛	p	-
 ?card	engine-pinyin	4	*	0
 Q	Word	u yi ang
 K	u yi ang		u人丑，读音 u yi ang
-k	人	yi		-	-	yi:?	人，yi
-k	丑	ang		-	-	ang:?	丑，ang
+k	人	yi		-	5	yi:?	人，yi，5 画
+k	丑	ang		-	15	ang:?	丑，ang，15 画
 ?charcard	不	dong1
 C	不	-	9	-	0 4 5 2 5 0 0 5 2
 c	0	dōng	ㄉㄨㄥ		1
@@ -874,8 +874,8 @@ r
 ?card	engine-pinyin	2	+	0
 Q	Word	u bu de
 K	u bu de		u丘丯，读音 u bu de
-k	丘	bu		-	-	bu:?	丘，bu
-k	丯	de		-	-	de:?	丯，de
+k	丘	bu		-	15	bu:?	丘，bu，15 画
+k	丯	de		-	6	de:?	丯，de，6 画
 ?card	engine-pinyin	0	*	0
 Q	Looked
 C	三	-	13	-	0 2 2 2 32 4 0 5 0 2 2 5 0
@@ -884,8 +884,8 @@ o	一丨丨丨乛丿一丶一丨丨丶一	p	-
 ?card	engine-pinyin	2	+	0
 Q	Word	u bu de
 K	u bu de		u丘丯，读音 u bu de
-k	丘	bu		-	-	bu:?	丘，bu
-k	丯	de		-	-	de:?	丯，de
+k	丘	bu		-	15	bu:?	丘，bu，15 画
+k	丯	de		-	6	de:?	丯，de，6 画
 @uptime	54792
 e	engine-pinyin	6	0	1
 =	三		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1017,10 +1017,10 @@ r	da
 ?card	engine-pinyin	3	*	1
 Q	Word	da zi zhang shi
 K	da zi zhang shi		丘𠜎丐些，读音 da zi zhang shi
-k	丘	da		-	-	da:?	丘，da
+k	丘	da		-	15	da:?	丘，da，15 画
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	丐	zhang		-	-	zhang:?	丐，zhang
-k	些	shi		-	-	shi:?	些，shi
+k	丐	zhang		-	12	zhang:?	丐，zhang，12 画
+k	些	shi		-	4	shi:?	些，shi，4 画
 ?cand	engine-pinyin	0	8
 Q	丘𠜎丐于		da,zi,zhang,shi
 Q	丘𠜎丐二		da,zi,zhang,shi
@@ -1446,8 +1446,8 @@ r	chang
 Q	Word	chang qu xiang
 K	chang qu xiang		業乼亸，读音 chang qu xiang
 k	業	chang		-	-	chang:?	業，chang
-k	乼	qu		-	-	qu:?	乼，qu
-k	亸	xiang		-	-	xiang:?	亸，xiang
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亸	xiang		-	11	xiang:?	亸，xiang，11 画
 ?charcard	东	dong1
 C	东	-	6	-	0 2 0 32 32 2
 c	0	dōng	ㄉㄨㄥ		1
@@ -1515,8 +1515,8 @@ r	ren
 ?card	engine-pinyin	2	*	0
 Q	Word	ren ta
 K	ren ta		三亦，读音 ren ta
-k	三	ren		-	-	ren:?	三，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	三	ren		-	13	ren:?	三，ren，13 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 ?counts
 Q	0	3	0
 @uptime	65792
@@ -1652,10 +1652,10 @@ r	da
 ?card	engine-pinyin	3	*	0
 Q	Word	da zi zhang shi
 K	da zi zhang shi		丘𠜎丐些，读音 da zi zhang shi
-k	丘	da		-	-	da:?	丘，da
+k	丘	da		-	15	da:?	丘，da，15 画
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	丐	zhang		-	-	zhang:?	丐，zhang
-k	些	shi		-	-	shi:?	些，shi
+k	丐	zhang		-	12	zhang:?	丐，zhang，12 画
+k	些	shi		-	4	shi:?	些，shi，4 画
 ?charcard	一	yi2
 C	一	-	11	-	4 0 4 2 5 5 0 5 0 0 32
 c	0	yí	ㄧˊ		1
@@ -1819,9 +1819,9 @@ r	chang
 ?card	engine-pinyin	4	*	0
 Q	Word	chang qu xi
 K	chang qu xi		业乼亱，读音 chang qu xi
-k	业	chang		-	-	chang:?	业，chang
-k	乼	qu		-	-	qu:?	乼，qu
-k	亱	xi		-	-	xi:?	亱，xi
+k	业	chang		-	15	chang:?	业，chang，15 画
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亱	xi		-	12	xi:?	亱，xi，12 画
 !overview
 L	Overview	3	0	1	0	0	1	0
 e	engine-pinyin	6	0	1
@@ -1858,7 +1858,7 @@ r	m
 ?card	engine-pinyin	4	*	1
 Q	Word	m en
 K	m en		乣en，读音 m en
-k	乣	m		-	-	m:?	乣，m
+k	乣	m		-	6	m:?	乣，m，6 画
 ?cand	engine-pinyin	2	4
 Q	乩		men
 Q	乫		men
@@ -1954,9 +1954,9 @@ r	zhang
 ?card	engine-pinyin	1	*	0
 Q	Word	zhang zi er
 K	zhang zi er		仄𠜎丼，读音 zhang zi er
-k	仄	zhang		-	-	zhang:?	仄，zhang
+k	仄	zhang		-	9	zhang:?	仄，zhang，9 画
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	丼	er		-	-	er:?	丼，er
+k	丼	er		-	3	er:?	丼，er，3 画
 ?cand	engine-pinyin	1	10
 Q	仄𠜎丼		zhang,zi,er
 Q	丐𠜎丽		zhang,zi,er
@@ -2031,8 +2031,8 @@ r	ren
 ?card	engine-pinyin	3	*	0
 Q	Word	ren ta
 K	ren ta		亁亦，读音 ren ta
-k	亁	ren		-	-	ren:?	亁，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	亁	ren		-	8	ren:?	亁，ren，8 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 !undo	engine-pinyin
 L	Unavailable
 e	engine-pinyin	6	0	1
@@ -2143,9 +2143,9 @@ r	zi
 Q	Word	zi ou shi he
 K	zi ou shi he		𠜎乸一之，读音 zi ou shi he
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	乸	ou		-	-	ou:?	乸，ou
-k	一	shi		-	-	shi:?	一，shi
-k	之	he		-	-	he:?	之，he
+k	乸	ou		-	11	ou:?	乸，ou，11 画
+k	一	shi		-	11	shi:?	一，shi，11 画
+k	之	he		-	3	he:?	之，he，3 画
 ?charcard	东
 C	东	-	6	-	0 2 0 32 32 2
 s	东，6 画，笔顺 一、丨、一、乛、乛、丨
@@ -2395,11 +2395,11 @@ r	he
 ?card	engine-pinyin	3	*	0
 Q	Word	he xian ni zhong ge
 K	he xian ni zhong ge		之亵乲仆乀，读音 he xian ni zhong ge
-k	之	he		-	-	he:?	之，he
-k	亵	xian		-	-	xian:?	亵，xian
-k	乲	ni		-	-	ni:?	乲，ni
-k	仆	zhong		-	-	zhong:?	仆，zhong
-k	乀	ge		-	-	ge:?	乀，ge
+k	之	he		-	3	he:?	之，he，3 画
+k	亵	xian		-	2	xian:?	亵，xian，2 画
+k	乲	ni		-	11	ni:?	乲，ni，11 画
+k	仆	zhong		-	13	zhong:?	仆，zhong，13 画
+k	乀	ge		-	3	ge:?	乀，ge，3 画
 e	engine-pinyin	6	0	1
 =	之亵乲仆		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖丝
@@ -2592,10 +2592,10 @@ r	da
 ?card	engine-pinyin	4	*	0
 Q	Word	da zi zhang shi
 K	da zi zhang shi		丘𠜎丐亚，读音 da zi zhang shi
-k	丘	da		-	-	da:?	丘，da
+k	丘	da		-	15	da:?	丘，da，15 画
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	丐	zhang		-	-	zhang:?	丐，zhang
-k	亚	shi		-	-	shi:?	亚，shi
+k	丐	zhang		-	12	zhang:?	丐，zhang，12 画
+k	亚	shi		-	11	shi:?	亚，shi，11 画
 ?charcard	東	yi2
 C	東	-	-	-	-
 c	0	yí	ㄧˊ		1
@@ -2660,8 +2660,8 @@ r	ren
 ?card	engine-pinyin	0	+	0
 Q	Word	ren ta
 K	ren ta		乿亦，读音 ren ta
-k	乿	ren		-	-	ren:?	乿，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	乿	ren		-	11	ren:?	乿，ren，11 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 e	engine-pinyin	6	5	1
 =		乿ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亦	交	亩	亨	亥	产
@@ -2732,9 +2732,9 @@ r	ta
 ?card	engine-pinyin	3	+	1
 Q	Word	ta ren ta
 K	ta ren ta		亦三亦，读音 ta ren ta
-k	亦	ta		-	-	ta:?	亦，ta
-k	三	ren		-	-	ren:?	三，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	三	ren		-	13	ren:?	三，ren，13 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 e	engine-pinyin	6	2	1
 =	乿亦业亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
@@ -2846,10 +2846,10 @@ r	bu
 ?card	engine-pinyin	3	+	0
 Q	Word	bu ba ang ren
 K	bu ba ang ren		丘世丑乿，读音 bu ba ang ren
-k	丘	bu		-	-	bu:?	丘，bu
-k	世	ba		-	-	ba:?	世，ba
-k	丑	ang		-	-	ang:?	丑，ang
-k	乿	ren		-	-	ren:?	乿，ren
+k	丘	bu		-	15	bu:?	丘，bu，15 画
+k	世	ba		-	3	ba:?	世，ba，3 画
+k	丑	ang		-	15	ang:?	丑，ang，15 画
+k	乿	ren		-	11	ren:?	乿，ren，11 画
 !page	pin	engine-pinyin	3	*
 L	Done	2
 @uptime	99829
@@ -2913,8 +2913,8 @@ r
 ?card	engine-pinyin	2	+	1
 Q	Word	
 K	ren ta		三亦，读音 ren ta
-k	三	ren		-	-	ren:?	三，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	三	ren		-	13	ren:?	三，ren，13 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 e	engine-pinyin	6	0	1
 =	乿亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
@@ -3102,7 +3102,7 @@ r
 Q	Word	
 K	zi ba		𠜎专，读音 zi ba
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	专	ba		-	-	ba:?	专，ba
+k	专	ba		-	2	ba:?	专，ba，2 画
 !menu	engine-pinyin	4	*
 L	Menu	仉世	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	ziba		0	0
@@ -3233,10 +3233,10 @@ r
 ?card	engine-pinyin	1	*	0
 Q	Word	
 K	da zi zhang shi		丘𠜎仄于，读音 da zi zhang shi
-k	丘	da		-	-	da:?	丘，da
+k	丘	da		-	15	da:?	丘，da，15 画
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	仄	zhang		-	-	zhang:?	仄，zhang
-k	于	shi		-	-	shi:?	于，shi
+k	仄	zhang		-	9	zhang:?	仄，zhang，9 画
+k	于	shi		-	2	shi:?	于，shi，2 画
 e	engine-pinyin	5	0	1
 =		da zi zhang shi	1	1	0	1	0	10	7	1		0	0	-1	0	0	-1	0	0
 c	严	两	丣
@@ -3384,8 +3384,8 @@ r
 Q	Word	
 K	chang qu xi		業乼亰，读音 chang qu xi
 k	業	chang		-	-	chang:?	業，chang
-k	乼	qu		-	-	qu:?	乼，qu
-k	亰	xi		-	-	xi:?	亰，xi
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亰	xi		-	14	xi:?	亰，xi，14 画
 ?words	BLOCKED
 e	engine-pinyin	6	0	1
 =	业乼亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3688,9 +3688,9 @@ r
 ?card	engine-pinyin	1	*	1
 Q	Word	
 K	chang qu xi		业乼亰，读音 chang qu xi
-k	业	chang		-	-	chang:?	业，chang
-k	乼	qu		-	-	qu:?	乼，qu
-k	亰	xi		-	-	xi:?	亰，xi
+k	业	chang		-	15	chang:?	业，chang，15 画
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亰	xi		-	14	xi:?	亰，xi，14 画
 ?words	BLOCKED
 Q	𠜎世	zi ba	0	-2147483648	-2147483648	0
 @uptime	120937
@@ -3743,7 +3743,7 @@ r
 Q	Word	
 K	zi ba		𠜎专，读音 zi ba
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	专	ba		-	-	ba:?	专，ba
+k	专	ba		-	2	ba:?	专，ba，2 画
 ?charcard	东	ge?
 C	东	-	6	-	0 2 0 32 32 2
 c	0	ge			1
@@ -3980,8 +3980,8 @@ r
 ?card	engine-pinyin	4	*	1
 Q	Word	
 K	xiang er		亸丼，读音 xiang er
-k	亸	xiang		-	-	xiang:?	亸，xiang
-k	丼	er		-	-	er:?	丼，er
+k	亸	xiang		-	11	xiang:?	亸，xiang，11 画
+k	丼	er		-	3	er:?	丼，er，3 画
 ?counts
 Q	0	8	1
 @uptime	126832
@@ -4271,8 +4271,8 @@ r
 ?card	engine-pinyin	1	+	1
 Q	Word	
 K	xian ge		亶乀，读音 xian ge
-k	亶	xian		-	-	xian:?	亶，xian
-k	乀	ge		-	-	ge:?	乀，ge
+k	亶	xian		-	2	xian:?	亶，xian，2 画
+k	乀	ge		-	3	ge:?	乀，ge，3 画
 @uptime	133199
 e	engine-pinyin	6	0	1
 =	亵乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4342,8 +4342,8 @@ r
 ?card	engine-pinyin	3	*	0
 Q	Word	
 K	xiang er		亸丼，读音 xiang er
-k	亸	xiang		-	-	xiang:?	亸，xiang
-k	丼	er		-	-	er:?	丼，er
+k	亸	xiang		-	11	xiang:?	亸，xiang，11 画
+k	丼	er		-	3	er:?	丼，er，3 画
 e	engine-pinyin	0	12290	1
 =	亵乀		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	18	0	1
@@ -4577,10 +4577,10 @@ r
 ?card	engine-pinyin	2	+	0
 Q	Word	
 K	da zi zhang shi		丘𠜎丐二，读音 da zi zhang shi
-k	丘	da		-	-	da:?	丘，da
+k	丘	da		-	15	da:?	丘，da，15 画
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	丐	zhang		-	-	zhang:?	丐，zhang
-k	二	shi		-	-	shi:?	二，shi
+k	丐	zhang		-	12	zhang:?	丐，zhang，12 画
+k	二	shi		-	2	shi:?	二，shi，2 画
 ?charcard	不	yi2
 C	不	-	9	-	0 4 5 2 5 0 0 5 2
 c	0	yí	ㄧˊ		1
@@ -4656,9 +4656,9 @@ y	ㄦ	ㄓㄨㄤ	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄓ	ㄗ
 ?card	engine-pinyin#zhuyin9	0	+	0
 Q	Word	
 K	er shang xian		丼亅亶，读音 er shang xian
-k	丼	er		-	-	er:?	丼，er
-k	亅	shang		-	-	shang:?	亅，shang
-k	亶	xian		-	-	xian:?	亶，xian
+k	丼	er		-	3	er:?	丼，er，3 画
+k	亅	shang		-	10	shang:?	亅，shang，10 画
+k	亶	xian		-	2	xian:?	亶，xian，2 画
 @uptime	144827
 e	engine-pinyin#zhuyin9	2	0	1
 =	ㄦㄕㄤㄒㄧㄢ		0	0	0	1	0	0	0	0		12	0	-1	0	0	-1	0	0
@@ -4692,10 +4692,10 @@ y	ㄔㄨ	ㄔㄨㄟ	ㄘㄨㄟ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 ?card	engine-pinyin#zhuyin9	3	*	0
 Q	Word	
 K	yi shi qu xiang		丑于乼亸，读音 yi shi qu xiang
-k	丑	yi		-	-	yi:?	丑，yi
-k	于	shi		-	-	shi:?	于，shi
-k	乼	qu		-	-	qu:?	乼，qu
-k	亸	xiang		-	-	xiang:?	亸，xiang
+k	丑	yi		-	15	yi:?	丑，yi，15 画
+k	于	shi		-	2	shi:?	于，shi，2 画
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亸	xiang		-	11	xiang:?	亸，xiang，11 画
 ?words	BLOCKED
 Q	𠜎世	zi ba	0	-2147483648	-2147483648	0
 @uptime	146802
@@ -4717,8 +4717,8 @@ y	ㄦ	ㄗㄚ	ㄓㄚ	ㄢ	ㄓ	ㄗ
 ?card	engine-pinyin#zhuyin9	2	*	1
 Q	Word	
 K	an ba		丌世，读音 an ba
-k	丌	an		-	-	an:?	丌，an
-k	世	ba		-	-	ba:?	世，ba
+k	丌	an		-	14	an:?	丌，an，14 画
+k	世	ba		-	3	ba:?	世，ba，3 画
 e	engine-pinyin#zhuyin9	13	3	1
 =		ㄦ ㄅㄚ	0	0	1	1	0	18	0	1		19	0	-1	0	0	-1	0	0
 c	丼世	𠜎丒	丌世	下	𠜎	丼	丌
@@ -4935,10 +4935,10 @@ y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
 ?card	engine-pinyin#zhuyin9	1	+	1
 Q	Word	
 K	ren xi ju wo		乿亰乗亭，读音 ren xi ju wo
-k	乿	ren		-	-	ren:?	乿，ren
-k	亰	xi		-	-	xi:?	亰，xi
-k	乗	ju		-	-	ju:?	乗，ju
-k	亭	wo		-	-	wo:?	亭，wo
+k	乿	ren		-	11	ren:?	乿，ren，11 画
+k	亰	xi		-	14	xi:?	亰，xi，14 画
+k	乗	ju		-	3	ju:?	乗，ju，3 画
+k	亭	wo		-	11	wo:?	亭，wo，11 画
 ?counts
 Q	0	10	2
 @uptime	154636
@@ -4977,9 +4977,9 @@ y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
 ?card	engine-pinyin#zhuyin9	0	*	0
 Q	Word	
 K	qu ta de		乼亦丯，读音 qu ta de
-k	乼	qu		-	-	qu:?	乼，qu
-k	亦	ta		-	-	ta:?	亦，ta
-k	丯	de		-	-	de:?	丯，de
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	丯	de		-	6	de:?	丯，de，6 画
 !menu	engine-pinyin#zhuyin9	3	*
 L	Menu	乼亦临	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	zy:nine			0	0
@@ -5008,8 +5008,8 @@ y	ㄔㄨ	ㄔㄨㄞ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 ?card	engine-pinyin#zhuyin9	2	*	1
 Q	Word	
 K	chu ge		专乀，读音 chu ge
-k	专	chu		-	-	chu:?	专，chu
-k	乀	ge		-	-	ge:?	乀，ge
+k	专	chu		-	2	chu:?	专，chu，2 画
+k	乀	ge		-	3	ge:?	乀，ge，3 画
 ?charcard	一	yi2
 C	一	-	11	-	4 0 4 2 5 5 0 5 0 0 32
 c	0	yí	ㄧˊ		1
@@ -5099,9 +5099,9 @@ y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
 ?card	engine-pinyin#zhuyin9	4	+	0
 Q	Word	
 K	qu ta de		乼亦丶，读音 qu ta de
-k	乼	qu		-	-	qu:?	乼，qu
-k	亦	ta		-	-	ta:?	亦，ta
-k	丶	de		-	-	de:?	丶，de
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	丶	de		-	11	de:?	丶，de，11 画
 @uptime	160171
 e	engine-pinyin#zhuyin9	1	0	1
 =		ㄑㄩ ㄊㄚ ㄚ	0	0	0	1	0	7	0	1		45	0	-1	0	0	-1	0	0
@@ -5210,11 +5210,11 @@ y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 ?card	engine-pinyin#zhuyin9	1	*	1
 Q	Word	
 K	ju yi ou da jue		乗亼乸丘乙，读音 ju yi ou da jue
-k	乗	ju		-	-	ju:?	乗，ju
-k	亼	yi		-	-	yi:?	亼，yi
-k	乸	ou		-	-	ou:?	乸，ou
-k	丘	da		-	-	da:?	丘，da
-k	乙	jue		-	-	jue:?	乙，jue
+k	乗	ju		-	3	ju:?	乗，ju，3 画
+k	亼	yi		-	6	yi:?	亼，yi，6 画
+k	乸	ou		-	11	ou:?	乸，ou，11 画
+k	丘	da		-	15	da:?	丘，da，15 画
+k	乙	jue		-	7	jue:?	乙，jue，7 画
 ?charcard	一
 C	一	-	11	-	4 0 4 2 5 5 0 5 0 0 32
 s	一，11 画，笔顺 丿、一、丿、丨、丶、丶、一、丶、一、一、乛
@@ -5245,8 +5245,8 @@ c	仇世	仈世	仇丒	仆世	仈丒	仇	仈
 ?card	engine-shuangpin	4	*	0
 Q	Word	zhong le
 K	zhong le		仈丒，读音 zhong le
-k	仈	zhong		-	-	zhong:?	仈，zhong
-k	丒	le		-	-	le:?	丒，le
+k	仈	zhong		-	9	zhong:?	仈，zhong，9 画
+k	丒	le		-	11	le:?	丒，le，11 画
 e	engine-shuangpin	6	0	1
 =	仇世		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乥
@@ -5284,10 +5284,10 @@ c	乗亽丘乙	乗亽丘乙亦	乗丆丘乙	乗亽丘乘	乗东丘乙	乗	乓
 ?card	engine-shuangpin	0	*	0
 Q	Word	ju you da jue
 K	ju you da jue		乗亽丘乙，读音 ju you da jue
-k	乗	ju		-	-	ju:?	乗，ju
-k	亽	you		-	-	you:?	亽，you
-k	丘	da		-	-	da:?	丘，da
-k	乙	jue		-	-	jue:?	乙，jue
+k	乗	ju		-	3	ju:?	乗，ju，3 画
+k	亽	you		-	2	you:?	亽，you，2 画
+k	丘	da		-	15	da:?	丘，da，15 画
+k	乙	jue		-	7	jue:?	乙，jue，7 画
 e	engine-shuangpin	6	0	1
 =	乗亽丘乙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乎仂
@@ -5327,8 +5327,8 @@ c	乿亦	业亦	亁亦	三亦	亀亦	乿	业
 ?card	engine-shuangpin	2	*	0
 Q	Word	ren ta
 K	ren ta		亁亦，读音 ren ta
-k	亁	ren		-	-	ren:?	亁，ren
-k	亦	ta		-	-	ta:?	亦，ta
+k	亁	ren		-	8	ren:?	亁，ren，8 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
 ?charcard	个	ge?
 C	个	-	5	-	0 32 5 32 32
 c	0	ge			1
@@ -5370,9 +5370,9 @@ c	丅一世	丅一丒	万一世	丈一世	丅七世	丅	万
 ?card	engine-shuangpin	3	*	1
 Q	Word	ai a le
 K	ai a le		丈一世，读音 ai a le
-k	丈	ai		-	-	ai:?	丈，ai
-k	一	a		-	-	a:?	一，a
-k	世	le		-	-	le:?	世，le
+k	丈	ai		-	4	ai:?	丈，ai，4 画
+k	一	a		-	11	a:?	一，a，11 画
+k	世	le		-	3	le:?	世，le，3 画
 ?charcard	不	ge?
 C	不	-	9	-	0 4 5 2 5 0 0 5 2
 c	0	ge			1
@@ -5405,9 +5405,9 @@ c	乼亦丯	乼亦丰	乼亦丫	乼亦临	乼亦丶	乼	乻
 ?card	engine-shuangpin	3	*	0
 Q	Word	qu ta de
 K	qu ta de		乼亦临，读音 qu ta de
-k	乼	qu		-	-	qu:?	乼，qu
-k	亦	ta		-	-	ta:?	亦，ta
-k	临	de		-	-	de:?	临，de
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亦	ta		-	10	ta:?	亦，ta，10 画
+k	临	de		-	4	de:?	临，de，4 画
 ?charcard	不
 C	不	-	9	-	0 4 5 2 5 0 0 5 2
 s	不，9 画，笔顺 一、丿、丶、丨、丶、一、一、丶、丨
@@ -5488,10 +5488,10 @@ c	乡乲亅亽	乡乲亃亽	乡乲丅亽	乡乲亅丆	乡乲亄亽	乡乲	习
 ?card	engine-shuangpin	2	+	0
 Q	Word	lüe ni shang you
 K	lüe ni shang you		乡乲丅亽，读音 lüe ni shang you
-k	乡	lüe		-	-	lve:?	乡，lüe
-k	乲	ni		-	-	ni:?	乲，ni
-k	丅	shang		-	-	shang:?	丅，shang
-k	亽	you		-	-	you:?	亽，you
+k	乡	lüe		-	3	lve:?	乡，lüe，3 画
+k	乲	ni		-	11	ni:?	乲，ni，11 画
+k	丅	shang		-	7	shang:?	丅，shang，7 画
+k	亽	you		-	2	you:?	亽，you，2 画
 ?cand	engine-shuangpin	1	8
 Q	乡乲亃亽		
 Q	乡乲丅亽		
@@ -5531,9 +5531,9 @@ c	亟丰什	亟丰丝	亟丬什	亟临什	亟丬丝	亟	亢
 ?card	engine-shuangpin	2	*	1
 Q	Word	shuo de zai
 K	shuo de zai		亟丬什，读音 shuo de zai
-k	亟	shuo		-	-	shuo:?	亟，shuo
-k	丬	de		-	-	de:?	丬，de
-k	什	zai		-	-	zai:?	什，zai
+k	亟	shuo		-	10	shuo:?	亟，shuo，10 画
+k	丬	de		-	9	de:?	丬，de，9 画
+k	什	zai		-	12	zai:?	什，zai，12 画
 @uptime	177470
 e	engine-shuangpin	6	4	1
 =	亟丬丝		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -5580,10 +5580,10 @@ c	丯亰下乀	丯亰丌乀	丯亰丌丿	丯亳下乀	丯亱下乀	丯	丘
 ?card	engine-shuangpin	0	+	1
 Q	Word	de xi an ge
 K	de xi an ge		丯亰下乀，读音 de xi an ge
-k	丯	de		-	-	de:?	丯，de
-k	亰	xi		-	-	xi:?	亰，xi
-k	下	an		-	-	an:?	下，an
-k	乀	ge		-	-	ge:?	乀，ge
+k	丯	de		-	6	de:?	丯，de，6 画
+k	亰	xi		-	14	xi:?	亰，xi，14 画
+k	下	an		-	12	an:?	下，an，12 画
+k	乀	ge		-	3	ge:?	乀，ge，3 画
 e	engine-shuangpin	5	0	1
 =		亶d xi an ge	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	丯亰下乀	丯亰丌乀	丯亰丌丿	丯亳下乀	丯亱下乀	丯	丘
@@ -5662,8 +5662,8 @@ c	𠜎丒	𠜎专	介世	𠜎世一	𠜎	仉	介
 Q	Word	zi ba a
 K	zi ba a		𠜎世一，读音 zi ba a
 k	𠜎	zi		-	-	zi:?	𠜎，zi
-k	世	ba		-	-	ba:?	世，ba
-k	一	a		-	-	a:?	一，a
+k	世	ba		-	3	ba:?	世，ba，3 画
+k	一	a		-	11	a:?	一，a，11 画
 ?charcard	不	ge?
 C	不	-	9	-	0 4 5 2 5 0 0 5 2
 c	0	ge			1
@@ -5708,9 +5708,9 @@ c	业乼亰	业乼亳	业乼亱	丛乼亰	东乼亰	业乼亸	业
 ?card	engine-shuangpin	1	*	1
 Q	Word	chang qu xi
 K	chang qu xi		业乼亳，读音 chang qu xi
-k	业	chang		-	-	chang:?	业，chang
-k	乼	qu		-	-	qu:?	乼，qu
-k	亳	xi		-	-	xi:?	亳，xi
+k	业	chang		-	15	chang:?	业，chang，15 画
+k	乼	qu		-	15	qu:?	乼，qu，15 画
+k	亳	xi		-	3	xi:?	亳，xi，3 画
 e	engine-shuangpin	6	2	1
 =	业乼亱		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @at	1765090180000

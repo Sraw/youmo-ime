@@ -3,7 +3,7 @@ List
 LongPressARecent
 false
 Dropped
-[Favorite, Split, Edit, Share, Delete] [Favorite]
+[Favorite, FavoriteTo, Split, Edit, Share, Delete] [Favorite, FavoriteTo]
 []
 字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
 Recent
@@ -11,7 +11,7 @@ List
 LongPressARecent
 false
 Dropped
-[Unfavorite, Split, Edit, Share] [Unfavorite]
+[Unfavorite, MoveTo, Split, Edit, Share] [Unfavorite, MoveTo]
 [b false, a false, c false]
 字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
 Favorites
@@ -19,7 +19,7 @@ List
 LongPressARecent
 false
 Dropped
-[Favorite, Split, Edit, Share, Delete] [Favorite]
+[Favorite, FavoriteTo, Split, Edit, Share, Delete] [Favorite, FavoriteTo]
 [b false, a false, c false]
 字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
 Favorites
@@ -27,7 +27,7 @@ EnableListening
 TurnOnHistory
 false
 Merged
-[Favorite, Split, Edit, SaveQuickPhrase, Share, Delete] [Favorite]
+[Favorite, FavoriteTo, Split, Edit, SaveQuickPhrase, Share, Delete] [Favorite, FavoriteTo]
 []
 字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
 Recent
@@ -35,7 +35,7 @@ Empty
 LimitIsZero
 false
 Dropped
-[Favorite, Edit, Share, Delete] [Favorite]
+[Favorite, FavoriteTo, Edit, Share, Delete] [Favorite, FavoriteTo]
 [b false, a false]
 ••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••\n••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••\n••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••\n•••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 Favorites
@@ -43,7 +43,7 @@ List
 LongPressARecent
 false
 Dropped
-[Favorite, Split, Edit, Share, Delete] [Favorite]
+[Favorite, FavoriteTo, Split, Edit, Share, Delete] [Favorite, FavoriteTo]
 []
 字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字
 Favorites
@@ -51,26 +51,26 @@ List
 TurnOnHistory
 false
 Merged
-[Unfavorite, MoveFirst, Split, Edit, SaveQuickPhrase, Share] [Unfavorite, MoveFirst]
+[Unfavorite, MoveTo, MoveFirst, Split, Edit, SaveQuickPhrase, Share] [Unfavorite, MoveTo, MoveFirst]
 []
 字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字
 Favorites
 List
 LongPressARecent
 false
-61-260 89d72484b252cfcb
-261-460 08d9805bc6d65642
-461-660 c7539ae43e35196f
-661-860 ad8cfeea9644f5f1
-861-1060 25efb39ab870def9
-1061-1260 399f80f995de0366
-1261-1460 9799a5bd182dd51c
-1461-1660 b4a1e09327419250
-1661-1860 356431a13e359b17
-1861-2060 32b1ef0e9fee4149
-2061-2260 b25ae4a16d1d8612
-2261-2460 30d80296f03fcf01
-2461-2660 222725c886d00e2b
-2661-2860 5f2cdbe9da831307
-2861-3060 c8a48f191f024f86
-3061-3200 744cbf4f8505da9a
+61-260 64a34dca1ed44865
+261-460 a4ba7437a20f12ce
+461-660 18a0c9e1424727e9
+661-860 2766f37696f92467
+861-1060 a080a98cf8a2e51c
+1061-1260 c559ecacbbf06993
+1261-1460 da4d9acf6ffa585a
+1461-1660 087e446566b5f897
+1661-1860 5fad3a9066d7481b
+1861-2060 b38d7fbf6d94e673
+2061-2260 23ac564ca7c520e9
+2261-2460 08f7e244ef3f5ba4
+2461-2660 3359787e55282566
+2661-2860 7b31d1d804d5168d
+2861-3060 0c3e460b8b0385cd
+3061-3200 3ea5e6c97a6e10b6

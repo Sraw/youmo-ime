@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.input.picker
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.phrase.EmojiData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +17,15 @@ class PickerDataTest {
     /** A group with no tab would be dropped from the emoji panel whole, and nothing would say so. */
     @Test
     fun eachEmojiGroupHasATab() {
-        assertEquals(EmojiData.GROUPS.toSet(), PickerData.EmojiCategories.keys)
+        val engine = File("../lib/engine-rs/core/src/phrase/emoji.rs").readText().substringAfter("GROUPS").substringAfter("[\"").substringBefore(']')
+        assertEquals(engine.split(',').map { it.trim(' ', '"') }.toSet(), PickerData.EmojiCategories.keys)
+    }
+
+    @Test
+    fun theEmojiFilesGroupsAreItsLinesOfAnAtSign() {
+        val file = "# a header\n@smileys\t😀 ☺️\n@flags\t🏁\n@none\n哈哈\t😃 😄\tha ha\n"
+        assertEquals(listOf("smileys" to listOf("😀", "☺️"), "flags" to listOf("🏁")), PickerData.emojiGroups(file))
+        assertEquals(emptyList<Pair<String, List<String>>>(), PickerData.emojiGroups(""))
     }
 
     // kept by the category's id; one no longer listed, none
@@ -73,16 +80,10 @@ class PickerDataTest {
         assertTrue("each one character, so ⌫ takes it whole", letters.all { it.length == 1 })
     }
 
-    // three lists kept by hand: a symbol added on one platform alone fails here
-    @Test
-    @Uat("PAN-61")
-    fun iosAndHarmonyHaveTheSameSymbols() {
-        val here = PickerData.Symbol.map { (category, symbols) -> category.id to symbols.toList() }
-        assertEquals(11, here.size)
-        listOf(
-            "../ios/Keyboard/Symbols.swift" to Regex("""^ +SymbolCategory\(id: "(\w+)", name: "[^"]+", symbols: \[(.*)]\),?$"""),
-            "../harmony/entry/src/main/ets/ime/Symbols.ets" to Regex("""^ +new SymbolCategory\('(\w+)', '[^']+', \[(.*)]\),?$"""),
-        ).forEach { (path, line) ->
+    // three lists kept by hand: one added to on one platform alone fails here
+    private fun assertSameElsewhere(lists: List<Pair<PickerData.Category, Array<String>>>, elsewhere: Map<String, Regex>) {
+        val here = lists.map { (category, items) -> category.id.ifEmpty { category.label } to items.toList() }
+        elsewhere.forEach { (path, line) ->
             val there = File(path).readLines().mapNotNull { line.find(it) }.map { m ->
                 // each a string in double quotes, of escapes only \" and \\
                 m.groupValues[1] to Regex(""""((?:[^"\\]|\\.)+)"""").findAll(m.groupValues[2])
@@ -91,5 +92,40 @@ class PickerDataTest {
             assertEquals("$path: the categories", here.map { it.first }, there.map { it.first })
             here.zip(there).forEach { (a, b) -> assertEquals("$path: ${a.first}", a.second, b.second) }
         }
+    }
+
+    @Test
+    @Uat("PAN-61")
+    fun iosAndHarmonyHaveTheSameSymbols() {
+        assertEquals(11, PickerData.Symbol.size)
+        assertSameElsewhere(
+            PickerData.Symbol,
+            mapOf(
+                "../ios/Keyboard/Symbols.swift" to Regex("""^ +SymbolCategory\(id: "(\w+)", name: "[^"]+", symbols: \[(.*)]\),?$"""),
+                "../harmony/entry/src/main/ets/ime/Symbols.ets" to Regex("""^ +new SymbolCategory\('(\w+)', '[^']+', \[(.*)]\),?$"""),
+            ),
+        )
+    }
+
+    @Test
+    fun iosAndHarmonyHaveTheSameEmoticons() {
+        assertEquals(6, PickerData.Emoticon.size)
+        assertSameElsewhere(
+            PickerData.Emoticon,
+            mapOf(
+                "../ios/Keyboard/Panels/EmojiData.swift" to Regex("""^ +\("([^"]+)", \[(.*)]\),?$"""),
+                "../harmony/entry/src/main/ets/ime/EmojiData.ets" to Regex("""^ +\["([^"]+)", \[(.*)]],?$"""),
+            ),
+        )
+    }
+
+    @Test
+    fun iosAndHarmonyHaveTheSameEmojiTabs() {
+        val drawn = mapOf(
+            "../ios/Keyboard/Panels/EmojiData.swift" to Regex("""^ +EmojiCategory\(id: "(\w+)", name: "([^"]+)", icon: "([^"]+)"\),?$"""),
+            "../harmony/entry/src/main/ets/ime/EmojiData.ets" to Regex("""^ +new EmojiCategory\('(\w+)', '([^']+)', '([^']+)'\),?$"""),
+        ).map { (path, tab) -> File(path).readLines().mapNotNull { tab.find(it) }.map { it.groupValues.drop(1) } }
+        assertEquals("the tabs", listOf(PickerData.RecentlyUsedCategory.id) + PickerData.EmojiCategories.keys, drawn[0].map { it[0] })
+        assertEquals("the tabs' names and pictures", drawn[0], drawn[1])
     }
 }

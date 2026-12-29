@@ -10,14 +10,16 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     var open: (String) -> Void = { _ in }
     /// False in a field nothing of which is kept.
     var keeps: () -> Bool = { true }
+    /// The tones opened, as a held key's bubble buzzes.
+    var buzzes: () -> Void = {}
     /// `Emoji`, `Emoticon` or `EmojiSearch` while shown.
     private(set) var board: String?
     /// The one of the two the emoji key opens: the last opened.
-    private(set) static var last = "Emoji"
-
-    #if DEBUG
-    static func resetForTests() { last = "Emoji" }
-    #endif
+    private(set) static var last: String {
+        get { Shared.settings?.string(forKey: lastKey) == "Emoticon" ? "Emoticon" : "Emoji" }
+        set { if newValue != last { Shared.settings?.set(newValue, forKey: lastKey) } }
+    }
+    private static let lastKey = "last_picker_type"
     private static let boards = ["Emoji", "Emoticon", "EmojiSearch"]
 
     let view = UIView()
@@ -199,6 +201,14 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
         return outcome != .passed
     }
 
+    /// True where it was the search's.
+    func command(_ name: String) -> Bool {
+        guard board == "EmojiSearch" else { return false }
+        let outcome = query.command(name: name)
+        if outcome == .changed { showSearch() }
+        return outcome != .passed
+    }
+
     /// A finger came down on the keys: the next Backspace is no repeat.
     func fingerDown() { deletes = 0 }
 
@@ -262,9 +272,10 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     private func paintTabs() {
         for (i, v) in tabs.arrangedSubviews.enumerated() {
             // a block behind it: an accent on the icon alone is hard to see in some themes
-            v.backgroundColor = i == tab ? look.accent : .clear
+            let own = look.theme.ownTabs
+            v.backgroundColor = own.map { (i == tab ? $0.shownSide : $0.side).map { UIColor(argb: $0) } ?? .clear } ?? (i == tab ? look.accent : .clear)
             v.layer.cornerRadius = 8
-            v.tintColor = i == tab ? look.color("accentKeyText", .white) : look.quiet
+            v.tintColor = own.map { UIColor(argb: i == tab ? $0.shownText : $0.text) } ?? (i == tab ? look.color("accentKeyText", .white) : look.quiet)
             v.accessibilityTraits = i == tab ? [.button, .selected] : .button
         }
     }
@@ -360,6 +371,7 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
             let t = TonePicker(others, over: cell.convert(cell.bounds, to: view), in: view.bounds, look: look, scale: view.traitCollection.displayScale)
             view.addSubview(t)
             tones = t
+            buzzes()
             list.isScrollEnabled = false
         case .changed: tones?.move(to: p)
         case .ended, .cancelled, .failed:
@@ -482,7 +494,7 @@ private final class TonePicker: UIView {
 private final class EmojiSearchLine: UIView {
     var picked: (String) -> Void = { _ in }
     private let typed = UILabel()
-    private let scroll = UIScrollView()
+    private let scroll = ButtonScroll()
     private let row = UIStackView()
 
     override init(frame: CGRect) {

@@ -1,4 +1,4 @@
-//! Kotlin `ThemeFeatures`: what 0.6.3, 0.7.0 and 0.7.1 added to a theme, so it says `min-app`, and the reader's checks of it.
+//! What 0.6.3, 0.7.0 and 0.7.1 added to a theme, so it says `min-app`, and the reader's checks of it.
 use super::model::{Meta, Picture, Style, Theme};
 use super::raster_icon;
 use super::reader::{self, distinct};

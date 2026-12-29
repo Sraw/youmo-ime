@@ -22,6 +22,7 @@
 - 三个文件：原图 `src`（长边 2560 以内就够），竖屏裁剪 `portrait`、横屏裁剪 `landscape`。App 实际显示的是裁剪图。键盘（含候选栏）竖屏约 1080×810，横屏约 2340×590；裁成这个比例，竖屏图至少 1080 宽、横屏图至少 1600 宽。存 JPEG（质量 85 上下）：同一张图存 PNG 要大十倍。
 - 裁剪时让图的主体避开正中间：中间全是字母。天空、远景、大色块、虚化的图最合适；细碎的花纹、有字的图不行。
 - 让字看得清，三种办法按顺序试：键面用半透明的底色（浅色版 `#b3ffffff`，深色版 `#80000000`）；`<picture brightness="70%">`；`<picture blur="8dp">`。
+- 工具栏图标的大小：`<style select="toolbar" height="120%"/>` 改全部，`<style select="toolbar/emoji, toolbar/voice" height="140%"/>` 改这几个，80%–140%，按图标名选（`toolbar/toolbar-expand` 是菜单键，`toolbar/candidates-expand` 是候选栏的 ⌄）。0.8.1 起的 App 才画，旧版照常导入、图标是原来的大小，不用写 `min-app`。不要写在 `:selected`、`:pressed` 上；场景只有 `@compact`、`@landscape`、`@dark`、`@flat` 管用，`@im=`、`@field=` 等在栏上不起作用。
 - 候选栏直接画在图上，没有键面托着：看图时先看候选词。不清楚就给栏一层底：`<style select="bar" fill="picture(8dp, 60%)"/>`，或盖一层半透明的颜色。两版要不同的底时，自己加一个颜色名：浅色 `<colors>` 里 `<color name="barVeil" value="#d9dfe3f0"/>`，深色里 `#b30b0f24`，样式写 `fill="@barVeil"`。
 - 浅色版和深色版可以共用一张图：深色版把键面和栏换成半透明的黑。深色版另用一张图要写 `<picture variant="dark">`。
 - 有背景图时要写 `<style select="keyboard" fill="picture"/>`，不写图不出来。
@@ -62,8 +63,8 @@
 - **数字行**：`<key id="n1" label="1" send="sym:KP_1" shortcut="布局id/n1"/>`。`sym:KP_1` 直接打出 1；十个键的行写 `split="halves"`，分体时跟字母一起分开；`<row height="0.8">` 让它矮一点。
 - **标点键**：默认写什么就打什么。中文标点写 `label="，" send="，"`；半角的写 `label="," send="commit:,"`（写 `send=","` 打中文时出来是 `，`）。用户要它跟着中英文变，才写 `label="{punct:?}" send="?"`；逗号、句号用 App 底行自带的 `comma`、`period`。
 - ⌫ 和回车放右边，**符**、**123** 放左下角：和 App 其他键盘同位，切换时手不用找。
-- 加一行（比如数字行）会让每行变矮：键盘总高不变。加键之前先想想长按、上滑能不能解决。
-- 改完看总图里的每一张：竖屏、打字时、横屏、分体，和它能用的每种输入法。给一种码表做的，再单看那一种打字时的样子：`--ime wubipinyin --composing`；码表键上的字根不画，九键打字时左边一列空着（App 在那里列拼音）。双拼（微软）要 `;`，有的码表要 `;` 和 `*`，这些键在 App 的键盘里带着 `when=`。
+- 加一行（比如数字行）会让每行变矮：键盘总高不变。加键之前先想想用户在 App 里给键设长按、上滑能不能解决。
+- 改完看总图里的每一张：竖屏、打字时、横屏、分体，和它能用的每种输入法。给一种码表做的，再单看那一种打字时的样子：`--ime wubipinyin --composing`；码表键上的字根不画，九键打字时左边一列空着（App 在那里列拼音）。双拼（微软）和二笔要 `;`，二笔、仓颉的万能键是 `*`，这些键在 App 的键盘里带着 `when=`。
 - 给自己做的布局配主题：`preview 我的.layout 图.png --theme 我的.theme`，或 `preview 主题文件夹 图.png --layout 我的.layout`。
 
 ## 看图时看什么

@@ -1,4 +1,4 @@
-//! Kotlin FaceTest: rules B §2 (KeyFaceGeometry) as Faces has it, and the layers Paint draws.
+//! Rules B §2 (KeyFaceGeometry) as Faces has it, and the layers Paint draws.
 mod common;
 use common::*;
 use std::rc::Rc;
@@ -207,7 +207,7 @@ fn kind(o: &Op) -> &'static str {
 fn paint_face(g: &FaceGeometry, v: &[(&str, &str)], pressed: bool) -> Vec<Op> {
     let t = material_light();
     let vals = values(v);
-    Paint { theme: &t, density: D }.face(g, &KeyLook { v: &vals, theme: &t }, pressed)
+    Paint { theme: &t, density: D, bare: None }.face(g, &KeyLook { v: &vals, theme: &t }, pressed)
 }
 
 // the layers: shadow, band, fill, inner shadow, pressed, border (CSS's inset shadow over the background)

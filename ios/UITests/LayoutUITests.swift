@@ -7,8 +7,8 @@ extension TypingUITests {
         launch(methods: methods)
         // the page's rows without the keyboard over them
         app.terminate()
+        // asked about on the first page, as another app's file is
         start(["-importLayout", "\(dir)/\(file).layout"] + more)
-        open("layouts")
     }
 
     private func key(_ name: String) -> CGRect { app.buttons["key-\(name)"].frame }
@@ -27,12 +27,14 @@ extension TypingUITests {
         XCTAssertFalse((row.value as? String ?? "").contains("（自定义）"), app.debugDescription)
         app.terminate()
         try importLayout("azerty", methods: methods)
-        XCTAssertTrue(app.alerts.buttons["导入"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.buttons["layoutImport"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["layoutPicture"].firstMatch.exists, app.debugDescription)
         step("40-layout-ask")
-        app.alerts.buttons["导入"].tap()
+        app.buttons["layoutImport"].tap()
         XCTAssertTrue(app.switches["layout-slot-engine-pinyin"].waitForExistence(timeout: 10), app.debugDescription)
         for im in ["pinyin", "shuangpin"] { app.switches["layout-slot-engine-\(im)"].switches.firstMatch.tap() }
         app.buttons["layout-slots-done"].tap()
+        open("layouts")
         XCTAssertTrue(app.staticTexts["用在：拼音、双拼"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["layout-azerty"].tap()
         XCTAssertTrue(app.otherElements["layoutPreview"].waitForExistence(timeout: 5), app.debugDescription)
@@ -73,12 +75,11 @@ extension TypingUITests {
     /// The keyboard ended twice as it drew the layout: the app's board, then said in the app.
     func testLayoutThatCrashed() throws {
         try importLayout("big-number", ["-testLayoutEnds", "YES"])
-        XCTAssertTrue(app.alerts.buttons["导入"].waitForExistence(timeout: 20), app.debugDescription)
-        app.alerts.buttons["导入"].tap()
+        XCTAssertTrue(app.buttons["layoutImport"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["layoutImport"].tap()
         XCTAssertTrue(app.alerts.buttons["用"].waitForExistence(timeout: 10), app.debugDescription)
         app.alerts.buttons["用"].tap()
         app.alerts.buttons["好"].tap()
-        back()
         // each time the board is drawn the keyboard ends, until the app's is
         for _ in 0..<4 {
             typeAgain("key-lang")
@@ -204,6 +205,7 @@ extension TypingUITests {
         open("addedWords")
         app.buttons["addWord"].tap()
         fill("wordText", "莫猴键")
+        pinyinFilled()
         done()
         back()
         back()

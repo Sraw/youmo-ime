@@ -3,19 +3,22 @@ import { common } from '@kit.AbilityKit';
 import { zlib } from '@kit.BasicServicesKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BackupPending, BackupUndoInfo } from 'libyoumo_ohos.so';
+import { BackupPending, BackupUndoInfo, settingTitles } from 'libyoumo_ohos.so';
 import { Exported } from '../common/BackupTasks';
 import {
   abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notBackedUpText, notExportedText, skippedText, undoAsk, undoSummary
 } from '../common/BackupTexts';
 import { saveCopy } from '../common/Files';
-import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
+import { OpenedFiles } from '../common/OpenedFiles';
+import { kindOf } from '../common/OpenedKind';
+import { BACKUP_IN, BACKUP_OUT, importTemp, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
 import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
 const HEARTBEAT_MS = 60000;
 const EXPORT = 'backup-export';
 const IMPORT = 'backup-import';
 const UNDO = 'backup-undo';
+const RESTORED = '已恢复，键盘下次打开时生效';
 const ABANDON = 'backup-abandon';
 const KEPT = 'backup-kept';
 
@@ -41,8 +44,16 @@ struct Backup {
   @Local details: boolean = false;
 
   aboutToAppear(): void {
-    this.restores = new Restores(this.context());
-    this.work(() => this.restores?.recover() ?? Promise.resolve(), failedText);
+    const restores = new Restores(this.context());
+    this.restores = restores;
+    const opened = OpenedFiles.take('pages/Backup');
+    this.work(async () => {
+      await this.recover(restores);
+      // one restore is finished before the next is asked about
+      if (opened !== undefined && Restores.pending === undefined) {
+        await this.pick(restores, opened);
+      }
+    }, failedText);
   }
 
   aboutToDisappear(): void {
@@ -139,23 +150,27 @@ struct Backup {
     }
   }
 
-  private async pick(restores: Restores): Promise<void> {
-    const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+  // [from]: opened from another app
+  private async pick(restores: Restores, from?: string): Promise<void> {
+    const uris = from !== undefined ? [from] :
+      await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
     if (uris.length === 0) {
       return;
     }
-    const copy = this.temp(BACKUP_IN);
+    const copy = importTemp(this.context().cacheDir, BACKUP_IN);
     try {
-      const from = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       try {
-        if (fileIo.statSync(from.fd).size > MAX_FILE) {
+        if (fileIo.statSync(file.fd).size > MAX_FILE) {
           throw new Error('TooBig');
         }
-        await fileIo.copyFile(from.fd, copy);
+        await fileIo.copyFile(file.fd, copy);
       } finally {
-        fileIo.closeSync(from);
+        fileIo.closeSync(file);
       }
-      const read = await restores.inspect(copy);
+      const read = await restores.inspect(copy).catch((e: Error) => {
+        throw e.message === 'NotABackup' && kindOf(uris[0]) === 'dictionary' ? new Error('Learning') : e;
+      });
       this.read = read;
       // an hour unheard from, it would be cleaned away
       this.alive = setInterval(() => restores.heartbeat(read.owner), HEARTBEAT_MS);
@@ -179,14 +194,32 @@ struct Backup {
     this.details = false;
   }
 
-  private async restore(restores: Restores, owner: string): Promise<void> {
+  private async restore(restores: Restores, owner: string, from: string): Promise<void> {
     try {
-      await restores.restore(owner);
+      await restores.restore(owner, from);
     } catch (e) {
       await restores.discard(owner);
       throw e as Error;
     }
-    this.toast(Restores.pending === undefined ? '已恢复，键盘下次打开时生效' : busyText(Restores.pending));
+    if (Restores.pending !== undefined) {
+      this.toast(busyText(Restores.pending));
+    } else if (!this.tellUndone(restores)) {
+      this.toast(RESTORED);
+    }
+  }
+
+  private async recover(restores: Restores): Promise<void> {
+    await restores.recover();
+    this.tellUndone(restores);
+  }
+
+  // in a dialog: a toast is gone before the names are read
+  private tellUndone(restores: Restores): boolean {
+    const undone = [Restores.tooMany(), restores.undone()].filter((t: string) => t.length > 0).join('\n');
+    if (undone.length > 0) {
+      this.tell(RESTORED, undone);
+    }
+    return undone.length > 0;
   }
 
   private async exportKept(restores: Restores): Promise<void> {
@@ -220,7 +253,7 @@ struct Backup {
       const now = Date.now();
       this.run((r: Restores) => this.export(r, now), (why: string) => notBackedUpText(why, now));
     } else if (id === IMPORT) {
-      this.run((r: Restores) => Restores.pending === undefined ? this.pick(r) : r.recover(), failedText);
+      this.run((r: Restores) => Restores.pending === undefined ? this.pick(r) : this.recover(r), failedText);
     } else if (id === UNDO && undo !== undefined) {
       this.ask('撤销上次恢复', undoAsk(undo), () => this.run(async (r: Restores) => {
         await r.undo();
@@ -261,7 +294,7 @@ struct Backup {
     Column({ space: 12 }) {
       Text(this.details ? '详情' : '从备份恢复').fontSize(20).fontWeight(FontWeight.Medium)
       Scroll() {
-        Text(this.details ? skippedText(read.preview.skip) : confirmText(read.preview)).fontSize(15).id('backup-question')
+        Text(this.details ? skippedText(read.preview.skip, settingTitles) : confirmText(read.preview)).fontSize(15).id('backup-question')
       }
       .constraintSize({ maxHeight: 420 })
       Row({ space: 8 }) {
@@ -274,7 +307,7 @@ struct Backup {
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.drop()).id('backup-cancel')
         Button('恢复').onClick(() => {
           this.close();
-          this.run((r: Restores) => this.restore(r, read.owner), failedText);
+          this.run((r: Restores) => this.restore(r, read.owner, read.preview.platform), failedText);
         }).id('backup-restore')
       }
       .width('100%')
@@ -296,7 +329,7 @@ struct Backup {
           if (this.restores?.shared ?? true) {
             this.row({
               id: EXPORT, title: '备份全部', on: this.pending === undefined,
-              summary: '设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。安卓和 iPhone 版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人'
+              summary: '设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏（不含标了敏感的），存成一个文件。安卓和 iPhone 版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人'
             })
             this.row({
               id: IMPORT, title: this.pending === undefined ? '从备份恢复' : '接着做上次恢复', on: true,

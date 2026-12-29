@@ -1,9 +1,9 @@
-//! Kotlin `BarLook`: the candidate bar's look out of a theme, for the app's own bar to draw.
+//! The candidate bar's look out of a theme, for the app's own bar to draw.
 use crate::kt::{oget, round_int};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascade, Cascades};
 use crate::theme::colors::Argb;
-use crate::theme::selector::{Set, Target};
+use crate::theme::selector::{Set, TOOLBAR, Target};
 use crate::theme::values::{Border, Fill, Inset, Radius, Value};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -64,6 +64,88 @@ pub struct ToolbarLook {
     pub pressed: Argb,
     pub on_fill: Option<Argb>,
     pub on_icon: Argb,
+    pub sizes: ToolIconSizes,
+}
+
+/// `height=` on `toolbar/<name>` in the scenes on, written under [scenes].
+#[derive(Clone, Debug, PartialEq)]
+pub struct ToolIconRule {
+    pub name: String,
+    pub scenes: String,
+    pub percent: f64,
+}
+
+/// How large the bar's icons are, % of the size the app draws each at: [all], and those of the buttons set apart, by icon name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ToolIconSizes {
+    pub all: f64,
+    pub own: Vec<(String, f64)>,
+}
+
+impl ToolIconSizes {
+    /// [name] none for a button no theme's icon replaces.
+    pub fn percent(&self, name: Option<&str>) -> f64 {
+        name.and_then(|n| self.own.iter().find(|(own, _)| own == n)).map_or(self.all, |(_, p)| *p)
+    }
+}
+
+const ICON_MARGIN_DP: f64 = 6.0;
+
+/// An icon's side in px where the app draws it [dp] at 100%, in a slot [cell] px wide and a row [row] px high: as many
+/// [percent] of it as fit there, so nothing but the icon changes.
+pub fn icon_side(dp: f64, percent: f64, cell: i32, row: i32, density: f64) -> i32 {
+    let room = cell.min(row) - (ICON_MARGIN_DP * density) as i32;
+    ((dp * percent / 100.0 * density) as i32).min(room).max(1)
+}
+
+/// A button's icon in its other state: one size written is both's.
+pub fn twin(name: &str) -> String {
+    match name {
+        "toolbar-expand" => "toolbar-collapse".into(),
+        "toolbar-collapse" => "toolbar-expand".into(),
+        "candidates-expand" => "candidates-collapse".into(),
+        "candidates-collapse" => "candidates-expand".into(),
+        "lock" => "lock-open".into(),
+        "lock-open" => "lock".into(),
+        _ => name.strip_suffix("-off").map_or_else(|| format!("{name}-off"), str::to_string),
+    }
+}
+
+/// [name]'s size under [rules] (the winning one last), none where they set none. Both states take it from the scene that
+/// wins for either: a button turned on or off does not jump.
+pub fn icon_percent(name: &str, rules: &[ToolIconRule]) -> Option<f64> {
+    let other = twin(name);
+    let won = rules.iter().rev().find(|r| r.name == name || r.name == other)?;
+    let own = rules.iter().rev().find(|r| r.name == name && r.scenes == won.scenes);
+    Some(own.unwrap_or(won).percent)
+}
+
+fn icon_rules(theme: &Theme, scene: &Set) -> Vec<ToolIconRule> {
+    let mut found: Vec<((i32, i32), ToolIconRule)> = Vec::new();
+    for style in theme.styles.iter() {
+        let Some(Value::Percent(percent)) = oget(&style.values, "height") else { continue };
+        for s in &style.selectors {
+            let Some(name) = s.tool().filter(|n| crate::icons::BAR.contains(n)) else { continue };
+            if s.matches(&Target { board: s.board.clone(), key: s.key.clone(), ..Target::widget("key") }, scene) {
+                let mut scenes: Vec<&str> = s.scenes.iter().map(String::as_str).collect();
+                scenes.sort_unstable();
+                let rule = ToolIconRule { name: name.into(), scenes: scenes.join(" "), percent: *percent };
+                found.push(((s.specificity(), style.order), rule));
+            }
+        }
+    }
+    found.sort_by_key(|(at, _)| *at);
+    found.into_iter().map(|(_, r)| r).collect()
+}
+
+fn icon_sizes(c: &Cascade, theme: &Theme, scene: &Set) -> ToolIconSizes {
+    let all = match oget(&c.of(&Target::widget(TOOLBAR)), "height") {
+        Some(Value::Percent(p)) => *p,
+        _ => FULL,
+    };
+    let rules = icon_rules(theme, scene);
+    let own = crate::icons::BAR.iter().filter_map(|n| Some((n.to_string(), icon_percent(n, &rules)?))).collect();
+    ToolIconSizes { all, own }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -95,6 +177,10 @@ const ACCENT_TINT: f64 = 0.28;
 const TEXT_TINT: f64 = 0.14;
 const SEEN: f64 = 1.2;
 const READ: f64 = 3.0;
+/// An imported skin's words are held to the same (`skin::theme`).
+const BARE_READ: f64 = 2.0;
+/// A press's tint may take a little from a text that reads without it: no change of colour for that.
+const PRESSED_READ: f64 = 1.5;
 const LIGHTER: [f64; 3] = [1.0, 0.8, 0.6];
 const BYTE: f64 = 255.0;
 const OPAQUE: i32 = 255;
@@ -144,6 +230,77 @@ fn base(v: Option<&Value>, theme: &Theme) -> Option<Base> {
     }
 }
 
+fn under(theme: &Theme) -> Argb {
+    over(
+        variable(theme, "background"),
+        if theme.dark { Argb::of(OPAQUE, 0, 0, 0) } else { Argb::of(OPAQUE, OPAQUE, OPAQUE, OPAQUE) },
+    )
+}
+
+/// The keyboard's own fill, as it is drawn on the theme's background.
+fn ground(c: &Cascade, theme: &Theme) -> Argb {
+    let under = under(theme);
+    solid(oget(&c.of(&Target::widget("keyboard")), "fill"), theme, None).map_or(under, |g| over(g, under))
+}
+
+/// What keys without faces are drawn on, a gradient's every stop; none where a picture shows, whose colours are not
+/// known here. [pictures]: the platform draws the theme's.
+pub fn bare_grounds(c: &Cascade, theme: &Theme, pictures: bool) -> Vec<Argb> {
+    let laid: Vec<Argb> = match oget(&c.of(&Target::widget("keyboard")), "fill") {
+        Some(Value::OfFill(Fill::Solid(c))) => vec![theme.color(c)],
+        Some(Value::OfFill(Fill::Linear { stops, .. })) => stops.iter().map(|(c, _)| theme.color(c)).collect(),
+        Some(Value::OfFill(Fill::Picture { over, .. })) if !pictures => {
+            vec![over.as_ref().map_or(Argb::TRANSPARENT, |c| theme.color(c))]
+        }
+        Some(Value::OfFill(_)) => return Vec::new(),
+        _ => vec![Argb::TRANSPARENT],
+    };
+    if pictures && theme.shown_picture().is_some() && laid.iter().any(|c| c.alpha() != OPAQUE) {
+        return Vec::new();
+    }
+    laid.into_iter().map(|c| over(c, under(theme))).collect()
+}
+
+/// [text] of a key without its face: written for the face, so where it is all but the colour of each of [grounds], the
+/// keys' text colour, else black or white, whichever reads on them all, no stronger than that takes; [own_alpha]: as
+/// faded as it was all the same.
+pub fn on_bare(text: Argb, grounds: &[Argb], theme: &Theme, own_alpha: bool) -> Argb {
+    let least = |c: Argb| grounds.iter().map(|g| contrast(over(c, *g), *g)).fold(f64::INFINITY, crate::shape::kmin);
+    let reads = |c: Argb| least(c) >= BARE_READ;
+    if text.transparent() || grounds.is_empty() || grounds.iter().any(|g| contrast(over(text, *g), *g) >= BARE_READ) {
+        return text;
+    }
+    let (black, white) = (Argb::of(OPAQUE, 0, 0, 0), Argb::of(OPAQUE, OPAQUE, OPAQUE, OPAQUE));
+    let plain = if least(black) >= least(white) { black } else { white };
+    let Some(ink) = [variable(theme, "keyText"), plain].into_iter().find(|c| reads(*c)) else { return text };
+    let faded = |alpha: i32| Argb::of(alpha, ink.red(), ink.green(), ink.blue());
+    if own_alpha {
+        return faded(text.alpha());
+    }
+    (text.alpha()..=OPAQUE).map(faded).find(|c| reads(*c)).unwrap_or(ink)
+}
+
+/// [on_bare] of a key pressed, [overlay] laid on it: as it rests where that still reads, a colour of the theme's own a
+/// little less than that ([PRESSED_READ]), else as the overlay asks.
+pub fn on_pressed(text: Argb, grounds: &[Argb], overlay: Argb, theme: &Theme, own_alpha: bool) -> Argb {
+    let rest = on_bare(text, grounds, theme, own_alpha);
+    if grounds.is_empty() {
+        return rest;
+    }
+    let laid: Vec<Argb> = grounds.iter().map(|g| over(overlay, *g)).collect();
+    let reads = |g: &Argb, least: f64| contrast(over(rest, *g), *g) >= least;
+    // one left as it was reads on some stop of a gradient only
+    let stays = if rest == text {
+        laid.iter().any(|g| reads(g, PRESSED_READ))
+    } else {
+        laid.iter().all(|g| reads(g, BARE_READ))
+    };
+    if stays {
+        return rest;
+    }
+    on_bare(text, &laid, theme, own_alpha)
+}
+
 pub fn over(top: Argb, under: Argb) -> Argb {
     let a = top.alpha() as f64 / BYTE;
     let mix = |t: i32, u: i32| round_int(t as f64 * a + u as f64 * (1.0 - a));
@@ -168,7 +325,7 @@ fn tint(c: Argb, alpha: f64) -> Argb {
     Argb::of(round_int(c.alpha() as f64 * alpha), c.red(), c.green(), c.blue())
 }
 
-/// Kotlin `BarLook.blocked`: a first candidate the theme leaves unfilled gets a tint of the accent, or else of the
+/// A first candidate the theme leaves unfilled gets a tint of the accent, or else of the
 /// text, that shows on the bar and keeps the words readable.
 pub fn blocked(
     look: &CandidateLook,
@@ -209,7 +366,7 @@ fn preedit(c: &Cascade, theme: &Theme) -> PreeditLook {
     PreeditLook { color: col, cursor: color(oget(&v, "cursor-color"), theme).unwrap_or(col), underline }
 }
 
-fn toolbar(c: &Cascade, theme: &Theme) -> ToolbarLook {
+fn toolbar(c: &Cascade, theme: &Theme, scenes: &Set) -> ToolbarLook {
     let v = c.of(&Target::widget("toolbar"));
     let on = c.stated(&t("toolbar", &[SELECTED], None), SELECTED);
     let fill = solid(oget(&v, "fill"), theme, None);
@@ -224,6 +381,7 @@ fn toolbar(c: &Cascade, theme: &Theme) -> ToolbarLook {
             .unwrap_or_else(|| variable(theme, "keyPressHighlight")),
         on_fill: if oget(&on, "fill").is_some() { solid(oget(&on, "fill"), theme, None) } else { fill },
         on_icon: color(oget(&on, "icon-color"), theme).unwrap_or_else(|| variable(theme, "accentKey")),
+        sizes: icon_sizes(c, theme, scenes),
     }
 }
 
@@ -300,13 +458,7 @@ impl BarLook {
             _ => NO_INSET,
         };
         let base = base(oget(&c.of(&Target::widget("bar")), "fill"), theme);
-        let under = over(
-            variable(theme, "background"),
-            if theme.dark { Argb::of(OPAQUE, 0, 0, 0) } else { Argb::of(OPAQUE, OPAQUE, OPAQUE, OPAQUE) },
-        );
-        let ground = solid(oget(&c.of(&Target::widget("keyboard")), "fill"), theme, None)
-            .map(|g| over(g, under))
-            .unwrap_or(under);
+        let ground = ground(&c, theme);
         let behind = match &base {
             Some(Base::Solid(color)) => over(*color, ground),
             Some(Base::Picture { fallback, .. }) => over(*fallback, ground),
@@ -351,7 +503,7 @@ impl BarLook {
                 _ => FULL,
             },
             preedit: preedit(&c, theme),
-            toolbar: toolbar(&c, theme),
+            toolbar: toolbar(&c, theme, scenes),
             radius,
             inset,
         }

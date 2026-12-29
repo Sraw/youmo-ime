@@ -41,59 +41,59 @@ image	d-key-n.png	150	168	2097152	false	8307e7fad7136f25
 image	d-key-p.png	150	168	2097152	false	1c6c533928b013e5
 image	d-key-function-n.png	150	168	2097152	false	c8c92126c9089da5
 image	board-dark.png	1080	726	16777216	true	8e67492e33932ce5
-image	st-q.png	40	40	262144	true	06f8deb22fd8abe5
-image	st-w.png	40	40	262144	true	3c4b45c9cdbacd55
-image	st-e.png	40	40	262144	true	b16107b67eb3e8fd
-image	st-r.png	40	40	262144	true	57e4de9cc36c2479
-image	st-t.png	40	40	262144	true	537aebee9af8b221
-image	st-y.png	40	40	262144	true	b16107b67eb3e8fd
-image	st-u.png	40	40	262144	true	8cc400ce30c26e6d
-image	st-i.png	40	40	262144	true	c38ad22363f36c0d
-image	st-o.png	40	40	262144	true	b16107b67eb3e8fd
-image	st-p.png	40	40	262144	true	15a5913ffd36ea91
-image	st-a.png	40	40	262144	true	8cc400ce30c26e6d
-image	st-s.png	40	40	262144	true	c38ad22363f36c0d
-image	st-d.png	40	40	262144	true	428599e2e23484a9
-image	st-f.png	40	40	262144	true	15a5913ffd36ea91
-image	st-g.png	40	40	262144	true	06f8deb22fd8abe5
-image	st-h.png	40	40	262144	true	57e4de9cc36c2479
-image	st-j.png	40	40	262144	true	537aebee9af8b221
-image	st-k.png	40	40	262144	true	8cc400ce30c26e6d
-image	st-l.png	40	40	262144	true	7ff78334e6f56b01
-image	st-z.png	40	40	262144	true	15a5913ffd36ea91
-image	st-x.png	40	40	262144	true	428599e2e23484a9
-image	st-c.png	40	40	262144	true	3c4b45c9cdbacd55
-image	st-v.png	40	40	262144	true	7ff78334e6f56b01
-image	st-b.png	40	40	262144	true	7ff78334e6f56b01
-image	st-n.png	40	40	262144	true	428599e2e23484a9
-image	st-m.png	40	40	262144	true	3c4b45c9cdbacd55
-image	st-q-p.png	40	40	262144	true	bd66e50f7bf39eb5
-image	st-w-p.png	40	40	262144	true	af957b2f3d928d65
-image	st-e-p.png	40	40	262144	true	04b2f4b129d71635
-image	st-r-p.png	40	40	262144	true	3b18a63235b39975
-image	st-t-p.png	40	40	262144	true	47d131d8c26c8e05
-image	st-y-p.png	40	40	262144	true	803f14d7107eba35
-image	st-u-p.png	40	40	262144	true	c4570375f33a96b5
-image	st-i-p.png	40	40	262144	true	4022afe5fc6414b5
-image	st-o-p.png	40	40	262144	true	45716c5a2c5eafa5
-image	st-p-p.png	40	40	262144	true	9bb898c2269fbb25
-image	st-a-p.png	40	40	262144	true	52bf617c7fce51b5
-image	st-s-p.png	40	40	262144	true	5994c45ac0e58c45
-image	st-d-p.png	40	40	262144	true	e692b1549459f005
-image	st-f-p.png	40	40	262144	true	d0e9360ff3f6cb75
-image	st-g-p.png	40	40	262144	true	e278f2ae026ce565
-image	st-h-p.png	40	40	262144	true	ad89c190636538e5
-image	st-j-p.png	40	40	262144	true	34bf341cd5e11675
-image	st-k-p.png	40	40	262144	true	4b2e9ad9b2d792c5
-image	st-l-p.png	40	40	262144	true	555d8a8e0b200d05
-image	st-z-p.png	40	40	262144	true	b56e32fba615c675
-image	st-x-p.png	40	40	262144	true	a9b88cee43864fe5
-image	st-c-p.png	40	40	262144	true	6f55fa0998ca4245
-image	st-v-p.png	40	40	262144	true	20d6aa3eaafb3075
-image	st-b-p.png	40	40	262144	true	b1a92808ad7fb775
-image	st-n-p.png	40	40	262144	true	523c122aa270d975
-image	st-m-p.png	40	40	262144	true	7b97e24bef05fe35
-layout	qwerty	6807
+image	st-q.png	108	150	262144	true	dbf18ab2f9a2ab65
+image	st-w.png	108	150	262144	true	01f0c9d2ecfd1a55
+image	st-e.png	108	150	262144	true	cc80813339a4bf7d
+image	st-r.png	108	150	262144	true	1202acd4d838c239
+image	st-t.png	108	150	262144	true	adbe5fdebd3a2461
+image	st-y.png	108	150	262144	true	cc80813339a4bf7d
+image	st-u.png	108	150	262144	true	8649134a3beb0a6d
+image	st-i.png	108	150	262144	true	9ce351ddcdd7178d
+image	st-o.png	108	150	262144	true	cc80813339a4bf7d
+image	st-p.png	108	150	262144	true	8f9d15139ad77251
+image	st-a.png	108	150	262144	true	8649134a3beb0a6d
+image	st-s.png	108	150	262144	true	9ce351ddcdd7178d
+image	st-d.png	108	150	262144	true	f902ec220a72dd69
+image	st-f.png	108	150	262144	true	8f9d15139ad77251
+image	st-g.png	108	150	262144	true	dbf18ab2f9a2ab65
+image	st-h.png	108	150	262144	true	1202acd4d838c239
+image	st-j.png	108	150	262144	true	adbe5fdebd3a2461
+image	st-k.png	108	150	262144	true	8649134a3beb0a6d
+image	st-l.png	108	150	262144	true	79b6b9e37d7956c1
+image	st-z.png	108	150	262144	true	8f9d15139ad77251
+image	st-x.png	108	150	262144	true	f902ec220a72dd69
+image	st-c.png	108	150	262144	true	01f0c9d2ecfd1a55
+image	st-v.png	108	150	262144	true	79b6b9e37d7956c1
+image	st-b.png	108	150	262144	true	79b6b9e37d7956c1
+image	st-n.png	108	150	262144	true	f902ec220a72dd69
+image	st-m.png	108	150	262144	true	01f0c9d2ecfd1a55
+image	st-q-p.png	108	150	262144	true	61c3ca7a82bb5d35
+image	st-w-p.png	108	150	262144	true	a42838e6cbf907e5
+image	st-e-p.png	108	150	262144	true	3a2bea4c607335b5
+image	st-r-p.png	108	150	262144	true	52c97540920b04f5
+image	st-t-p.png	108	150	262144	true	65bd1a1e8e754185
+image	st-y-p.png	108	150	262144	true	0dce48ddee5dfcb5
+image	st-u-p.png	108	150	262144	true	e6b74cc768ba9035
+image	st-i-p.png	108	150	262144	true	4086989df151e735
+image	st-o-p.png	108	150	262144	true	586e217212c1be25
+image	st-p-p.png	108	150	262144	true	220f8194533bf1a5
+image	st-a-p.png	108	150	262144	true	54f22e1877055c35
+image	st-s-p.png	108	150	262144	true	853d60f33ea7cec5
+image	st-d-p.png	108	150	262144	true	cc8944d36cd05c85
+image	st-f-p.png	108	150	262144	true	0041bb77d79fa7f5
+image	st-g-p.png	108	150	262144	true	6f5494b5938bd5e5
+image	st-h-p.png	108	150	262144	true	f4825fa1dbf29965
+image	st-j-p.png	108	150	262144	true	d1d96d415645f3f5
+image	st-k-p.png	108	150	262144	true	7d55f3f7f280c245
+image	st-l-p.png	108	150	262144	true	ff8ae7335df12285
+image	st-z-p.png	108	150	262144	true	3f7bb899974d70f5
+image	st-x-p.png	108	150	262144	true	bc38c50ea8d31865
+image	st-c-p.png	108	150	262144	true	42de34735e277ac5
+image	st-v-p.png	108	150	262144	true	26e353e38c5db8f5
+image	st-b-p.png	108	150	262144	true	61535451fe4cbff5
+image	st-n-p.png	108	150	262144	true	507a37363155adf5
+image	st-m-p.png	108	150	262144	true	8002220b3b2b89b5
+layout	qwerty	6886
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -217,14 +217,14 @@ layout	qwerty	6807
       </menu>
     </key>
     <key id="backspace" icon="backspace" kind="function" role="backspace" a11y="a11y_key_backspace" sound="delete" send="sym:BackSpace" swipe-axis="both" repeat="true" shortcut="backspace" width="1.48"/>
-    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.48"/>
-    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.48"/>
+    <key id="shift" when="!table !composing, table !table-lookup !composing, table !table-lookup !table-extra" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.48"/>
+    <key id="apostrophe" when="composing !table, composing table-extra=apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.48"/>
     <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.48"/>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.48"/>
   </row>
 </keyboard>
 
-xml	12773
+xml	12929
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Sea Breeze" variants="light dark" version="4.0">
   <meta author="Ann" version="1" min-app="0.6.3" preview="preview.png"/>
@@ -259,6 +259,7 @@ xml	12773
     <color name="background" value="#474f57"/>
     <color name="keyboard" value="#474f57"/>
     <color name="key" value="#333333"/>
+    <color name="keyText" value="#ffffff"/>
     <color name="candidateText" value="#eeeeee"/>
     <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
     <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
@@ -268,7 +269,9 @@ xml	12773
     <color name="keyPressHighlight" value="#33ffffff"/>
     <color name="popupBackground" value="#333333"/>
     <color name="popupText" value="#eeeeee"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
     <color name="clipboardEntry" value="#333333"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
     <color name="toolbarIcon" value="#eeeeee"/>
   </colors>
   <picture src="board.png">
@@ -319,7 +322,7 @@ xml	12773
   <style select="@dark key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 2dp"/>
   <style select="@dark @compact key" inset="1dp 2dp"/>
   <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
-  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#2a2a40"/>
+  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#ffffff"/>
   <style select="@dark key:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0090"/>
   <style select="@dark key.function" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>
   <style select="@dark key.function:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>

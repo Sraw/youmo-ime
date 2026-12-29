@@ -46,6 +46,12 @@ impl Tmp {
         self.0.join(format!("words.log{suffix}"))
     }
 
+    /// What a compaction wrote and none has put in place.
+    fn compacting(&self) -> Option<PathBuf> {
+        let mut there = fs::read_dir(&self.0).unwrap().map(|e| e.unwrap().path());
+        there.find(|p| p.to_string_lossy().ends_with(".compacting"))
+    }
+
     fn bytes(&self) -> Vec<u8> {
         fs::read(self.file()).unwrap()
     }
@@ -83,6 +89,13 @@ fn garbled(word: &str) -> Vec<u8> {
     let mut r = added(word);
     let last = r.len() - 1;
     r[last] = r[last].wrapping_add(1);
+    r
+}
+
+// a record whose length is [length], its bytes otherwise sound
+fn of_length(word: &str, length: i32) -> Vec<u8> {
+    let mut r = added(word);
+    r[..4].copy_from_slice(&length.to_be_bytes());
     r
 }
 
@@ -333,6 +346,17 @@ fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
         ("a run", cat(&[&added("a"), &garbled("b"), &garbled("c"), &added("d")]), vec!["a", "d"], false),
         ("a torn append after", cat(&[&added("a"), &garbled("b"), &added("c"), &torn]), vec!["a", "c"], false),
         ("a garbled last after", cat(&[&added("a"), &garbled("b"), &added("c"), &garbled("d")]), vec!["a", "c"], true),
+        // near the end, where a torn append has such a length too
+        ("a length past the end", cat(&[&added("a"), &of_length("b", 60_000), &added("d")]), vec!["a", "d"], false),
+        (
+            "one past any",
+            cat(&[&added("a"), &of_length("b", -5), &added("c"), &added("d")]),
+            vec!["a", "c", "d"],
+            false,
+        ),
+        ("none", cat(&[&added("a"), &of_length("b", 0), &added("d"), &torn]), vec!["a", "d"], false),
+        ("one after a garbled one", cat(&[&garbled("a"), &of_length("b", 60_000), &added("d")]), vec!["d"], false),
+        ("one into the next", cat(&[&added("a"), &of_length("b", 9), &added("d")]), vec!["a", "d"], false),
     ];
     for (why, records, words, stops) in rows {
         let tmp = Tmp::new("garbled-mid");
@@ -358,6 +382,24 @@ fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
         assert!(again.lock().unwrap().is_empty(), "{why}");
         assert!(!exists(&tmp.beside(".unreadable.1")), "{why}");
     }
+}
+
+#[test]
+fn a_record_that_is_a_field_of_another_is_never_read_as_one_of_its_own() {
+    // as an undo has the commit it takes back
+    let nested = added("b");
+    let whole = FORMAT.record(PADDING, &cat(&[&(nested.len() as u32).to_be_bytes(), &nested, &[0, 0]]));
+    let before = cat(&[&header(), &added("a")]);
+    for end in 0..whole.len() {
+        let tmp = Tmp::new("nested-torn");
+        fs::write(tmp.file(), cat(&[&before, &whole[..end]])).unwrap();
+        let e = errors();
+        assert_eq!(map(&[("a", 1)]), read(&tmp, &e), "torn at {end}");
+        assert_eq!((messages(&e), tmp.bytes()), (vec![], before.clone()), "torn at {end}: no damage");
+    }
+    let tmp = Tmp::new("nested-garbled");
+    fs::write(tmp.file(), cat(&[&before, &[0; 4], &whole[4..], &added("c")])).unwrap();
+    assert_eq!(map(&[("a", 1), ("c", 1)]), read(&tmp, &errors()));
 }
 
 #[test]
@@ -446,6 +488,22 @@ fn a_torn_append_is_cut_without_a_word_but_a_length_past_what_append_writes_is_d
 }
 
 #[test]
+fn a_length_garbled_since_the_log_was_opened_is_damage_with_records_after_it_whole() {
+    let tmp = Tmp::new("garbled-length-open");
+    let (kept, e) = (kept(), errors());
+    let mut s = store(&tmp, &kept, &e, Opts::default());
+    for word in ["a", "b", "c"] {
+        learn(&mut s, &kept, word);
+    }
+    let log = cat(&[&header(), &added("a"), &of_length("b", 60_000), &added("c")]);
+    fs::write(tmp.file(), &log).unwrap();
+    assert!(s.rewrite(&mut |log, to| to.write_all(log).is_ok()).is_err(), "written anew it would lose c");
+    assert_eq!(log, tmp.bytes());
+    s.close();
+    assert_eq!(map(&[("a", 1), ("c", 1)]), read(&tmp, &e));
+}
+
+#[test]
 fn a_compaction_an_append_made_due_is_written_by_the_executor_and_put_in_place_by_the_next_append() {
     let tmp = Tmp::new("bg");
     let later = Arc::new(Later::default());
@@ -461,7 +519,7 @@ fn a_compaction_an_append_made_due_is_written_by_the_executor_and_put_in_place_b
     assert_eq!(8 + 4 * added("a").len(), tmp.bytes().len());
     learn(&mut s, &k, "a");
     assert_eq!(cat(&[&header(), &count("a", 3), &added("a"), &added("a")]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     s.close();
     assert_eq!(map(&[("a", 5)]), read(&tmp, &errors()));
 }
@@ -489,14 +547,22 @@ fn a_compaction_that_fails_in_the_background_is_said_so_and_the_log_kept() {
     let tmp = Tmp::new("bg-fail");
     let later = Arc::new(Later::default());
     let (k, e) = (kept(), errors());
-    fs::create_dir_all(tmp.beside(".compacting")).unwrap();
-    let mut s =
-        store(&tmp, &k, &e, Opts { compact_at: Some(40), background: Some(later.clone()), ..Default::default() });
+    let fold: Arc<Fold> = Arc::new(|_: &[u8], to: &mut dyn Write| {
+        to.write_all(&header())?;
+        Err(io::Error::other("disk full"))
+    });
+    let mut s = store(
+        &tmp,
+        &k,
+        &e,
+        Opts { compact_at: Some(40), background: Some(later.clone()), fold: Some(fold), ..Default::default() },
+    );
     for _ in 0..3 {
         learn(&mut s, &k, "a");
     }
     later.run();
     assert_eq!(0, e.lock().unwrap().len(), "heard of by the store, at its next append");
+    assert!(tmp.compacting().is_none(), "cut short, not left behind");
     learn(&mut s, &k, "a");
     assert_eq!(1, e.lock().unwrap().len());
     learn(&mut s, &k, "a");
@@ -550,7 +616,7 @@ fn a_fold_with_nothing_to_fold_leaves_the_log_as_it_was_and_is_not_due_again_at_
     later.run();
     learn(&mut s, &k, "a");
     assert_eq!(cat(&[&header(), &added("a"), &added("a"), &added("a"), &added("a")]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     learn(&mut s, &k, "a");
     assert_eq!(1, later.len());
     s.close();
@@ -632,9 +698,9 @@ fn an_explicit_compaction_first_puts_one_in_the_background_in_place_and_is_not_u
     k.lock().unwrap().remove("a");
     s.compact();
     assert_eq!(cat(&[&header(), &count("b", 1)]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     later.run();
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     learn(&mut s, &k, "b");
     assert_eq!(cat(&[&header(), &count("b", 1), &added("b")]), tmp.bytes());
     s.close();
@@ -653,7 +719,7 @@ fn a_compaction_killed_before_it_was_put_in_place_is_done_again_in_the_backgroun
     }
     learn(&mut killed, &k, "b");
     first.run();
-    assert_eq!(cat(&[&header(), &count("a", 3)]), fs::read(tmp.beside(".compacting")).unwrap());
+    assert_eq!(cat(&[&header(), &count("a", 3)]), fs::read(tmp.compacting().unwrap()).unwrap());
     // no append nor close puts it in place: the process dies
     std::mem::forget(killed);
     let log = cat(&[&header(), &added("a"), &added("a"), &added("a"), &added("b")]);
@@ -672,7 +738,7 @@ fn a_compaction_killed_before_it_was_put_in_place_is_done_again_in_the_backgroun
     later.run();
     learn(&mut s, &reopened, "b");
     assert_eq!(cat(&[&header(), &count("a", 3), &count("b", 1), &added("b")]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     s.close();
     assert_eq!(map(&[("a", 3), ("b", 2)]), read(&tmp, &errors()));
 }
@@ -688,39 +754,12 @@ fn counts_written_in_the_background_but_gone_when_put_in_place_are_said_so_and_t
         learn(&mut s, &k, "a");
     }
     later.run();
-    fs::remove_file(tmp.beside(".compacting")).unwrap();
+    fs::remove_file(tmp.compacting().unwrap()).unwrap();
     learn(&mut s, &k, "a");
     assert_eq!(1, e.lock().unwrap().len());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert_eq!(cat(&[&header(), &added("a"), &added("a"), &added("a"), &added("a")]), tmp.bytes());
     s.close();
-    assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
-}
-
-#[test]
-fn a_file_whose_write_fails_is_not_left_behind() {
-    let tmp = Tmp::new("dev-full");
-    let next = tmp.beside(".compacting");
-    // Linux alone has a device whose writes fail
-    #[cfg(unix)]
-    let linked = Path::new("/dev/full").exists() && std::os::unix::fs::symlink("/dev/full", &next).is_ok();
-    #[cfg(not(unix))]
-    let linked = false;
-    if !linked {
-        return;
-    }
-    let later = Arc::new(Later::default());
-    let (k, e) = (kept(), errors());
-    let mut s =
-        store(&tmp, &k, &e, Opts { compact_at: Some(40), background: Some(later.clone()), ..Default::default() });
-    for _ in 0..3 {
-        learn(&mut s, &k, "a");
-    }
-    later.run();
-    learn(&mut s, &k, "a");
-    s.close();
-    assert_eq!(1, e.lock().unwrap().len());
-    assert!(fs::symlink_metadata(&next).is_err());
     assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
 }
 
@@ -760,7 +799,7 @@ fn a_store_that_stopped_taking_writes_after_a_failed_one_does_not_compact_nor_th
     assert!(!s.writing());
     s.compact();
     s.close();
-    assert_eq!(vec!["disk full", "cannot open"], messages(&e));
+    assert_eq!(vec!["disk full", "cannot open", "cannot open"], messages(&e), "tried again as it is asked to write");
     assert_eq!(header(), tmp.bytes());
 }
 
@@ -887,9 +926,6 @@ impl LogFile for HeldAtSync {
     fn last_modified(&self) -> i64 {
         self.file.last_modified()
     }
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.file.set_last_modified(time)
-    }
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {
         Ok(Box::new(HeldOutput { real: self.file.create()?, held: self.held.clone() }))
     }
@@ -913,6 +949,9 @@ impl LogFile for HeldAtSync {
     }
     fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
         Arc::new(HeldAtSync { file: self.file.beside(suffix), held: self.held.clone() })
+    }
+    fn delete_beside(&self, ending: &str) {
+        self.file.delete_beside(ending);
     }
     fn path(&self) -> String {
         self.file.path()
@@ -997,7 +1036,7 @@ fn a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_si
         assert!(!s.writing(), "{why}");
         // puts the compaction in place, itself declined
         assert!(s.rewrite(&mut |_, _| false).unwrap().is_none(), "{why}");
-        assert!(!exists(&tmp.beside(".compacting")), "{why}");
+        assert!(tmp.compacting().is_none(), "{why}");
         let mut log = if folds { [header(), added("a").repeat(3)].concat() } else { cat(&[&header(), &count("a", 3)]) };
         if when == Refused::AfterItAndOneBefore {
             log.extend(added("a"));
@@ -1042,24 +1081,25 @@ fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_n
     later.run();
     assert!(s.writing(), "taking writes till the compaction is put in place");
     refuse.store(true, Ordering::SeqCst);
-    let mut asked = false;
-    let mut rewrite = |s: &mut RecordStore| {
+    let rewrite = |s: &mut RecordStore| {
         s.rewrite(&mut |_, out| {
-            asked = true;
             out.extend(header());
             true
         })
     };
     assert!(rewrite(&mut s).is_err());
     assert!(!s.writing());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
     assert!(rewrite(&mut s).is_err());
     assert!(s.check_rewrites().is_err());
-    assert!(!asked, "the log was not read to be rewritten");
-    s.close();
-    assert_eq!(vec!["not opened"], messages(&e));
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
+    assert!(messages(&e).iter().all(|m| m == "not opened"));
+    refuse.store(false, Ordering::SeqCst);
+    learn(&mut s, &k, "a");
+    assert!(s.writing(), "opened again");
+    s.close();
+    assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
 }
 
 /// A thread of its own for each compaction, as Engines' default is.
@@ -1141,7 +1181,7 @@ fn records_appended_while_a_fold_runs_follow_its_counts() {
         "the fold read the log as it was when due"
     );
     assert_eq!(cat(&[&header(), &count("a", 3), &since]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert!(e.lock().unwrap().is_empty());
     let read = words(&tmp.bytes());
     assert_eq!(Some(&3), read.get("a"));
@@ -1164,7 +1204,7 @@ fn records_appended_while_counts_are_written_follow_them() {
     threads.join();
     learn(&mut s, &k, "last");
     s.close();
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert_eq!(*k.lock().unwrap(), words(&tmp.bytes()));
     assert!(e.lock().unwrap().is_empty());
 }

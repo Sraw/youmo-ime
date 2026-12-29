@@ -8,10 +8,13 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** This app's own fields on the host: the service marks them Sensitive, [EngineReplay.Field.NO_LEARNING] here. */
 class OwnFieldEngineUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("PR-16")

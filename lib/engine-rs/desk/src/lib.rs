@@ -473,7 +473,7 @@ impl Desk {
             self.card = None;
             let _ = self.typist.reset();
         }
-        let _ = self.typist.unseen_field(text, true);
+        let _ = self.typist.read_before(text);
     }
 
     // Begins what the user is to be told, as a word begins: it stands over the word, as the next letter is there before
@@ -586,7 +586,7 @@ impl Desk {
 
     // words offered and learning, as the field and its program are
     fn told_field(&mut self) {
-        self.typist.set_terminal(self.in_terminal());
+        let _ = self.typist.set_terminal(self.in_terminal());
         self.typist.set_word_hints(!self.in_terminal() && !self.kind().address);
         let _ = self.typist.tell_field_kind(self.learns());
     }
@@ -629,7 +629,7 @@ impl Desk {
             self.focus = Some(field);
             self.order_asked = false;
             self.told_field();
-            let _ = self.typist.field("", true, self.learns());
+            let _ = self.typist.field("", None, false, true, self.learns());
         }
     }
 
@@ -665,7 +665,7 @@ impl Desk {
     fn outside(&mut self, connection: u32) {
         self.leave();
         let terminal = self.clients.get(&connection).is_some_and(|c| c.program == Program::Terminal);
-        self.typist.set_terminal(terminal);
+        let _ = self.typist.set_terminal(terminal);
         let _ = self.typist.tell_field_kind(false);
     }
 
@@ -679,7 +679,7 @@ impl Desk {
         self.keys.down(NO_PRESS, true);
         self.shortcut = TakenKey::default();
         let _ = self.typist.reset();
-        let _ = self.typist.field("", true, false);
+        let _ = self.typist.field("", None, false, true, false);
     }
 
     fn would_take(&self, key: &Key) -> bool {
@@ -993,7 +993,7 @@ impl Desk {
         self.switching.input_method_changed(&to, &to, &self.methods);
         self.order_asked = false;
         self.stands = Stands::default();
-        self.typist.field("", false, self.learns())?;
+        self.typist.field("", None, false, false, self.learns())?;
         Ok(reply)
     }
 }

@@ -2,11 +2,11 @@
 <!--
   布局编辑器的示例「17 键」：App 的 18 键（k18）第 2 行 H 和 JK 并成一个键 HJK。
   从 18 键留下的键名字照旧（g18/q…），长按、上下滑和 App 的 18 键共用，在 App 的 按键字符和快捷键 里改；
-  HJK 是新键，名字是「布局 id/键 id」（k17/hjk），键上写死 HJK（{group:} 只收一两个字母），长按列出 h j k，角标和上滑是 (，这些是它的默认值，用户在 App 里改的优先。
-  分组不是 14 键、18 键那几组，所以只有拼音能用。
+  HJK 是新键，名字是「布局 id/键 id」（k17/hjk），键上写死 HJK（{group:} 只收一两个字母），长按和滑动也在 App 里设。
+  分组不是 14 键、18 键那几组，拼音和双拼按它自己的分组打（双拼要 0.8.1 起）。
 -->
 <keyboard xmlns="https://youmo-ime/layout/1" id="k17" name="17 键" family="grouped" based-on="k18" columns="100">
-  <meta author="幽默输入法" version="1.0" license="CC0-1.0" min-app="0.6.1" description="18 键的 H 和 JK 并成一个键 HJK，只有拼音能用"/>
+  <meta author="幽默输入法" version="1.0" license="CC0-1.0" min-app="0.6.1" description="18 键的 H 和 JK 并成一个键 HJK，拼音和双拼能用"/>
   <defaults kind="letter" text-size="20" width="fill"/>
   <row>
     <key id="r1c1" label="{group:q}" letters="q" shortcut="g18/q"/>
@@ -21,7 +21,7 @@
     <key id="r2c1" label="{group:a}" letters="a" shortcut="g18/a"/>
     <key id="r2c2" label="{group:sd}" letters="sd" shortcut="g18/sd"/>
     <key id="r2c3" label="{group:fg}" letters="fg" shortcut="g18/fg"/>
-    <key id="hjk" label="HJK" letters="hjk" alt="{punct:(}" swipe-up="(" shortcut="k17/hjk"/>
+    <key id="hjk" label="HJK" letters="hjk" shortcut="k17/hjk"/>
     <key id="r2c6" label="{group:l}" letters="l;" shortcut="g18/l">
       <variant when="ime=shuangpin scheme-types=semicolon" label="{group:l;}"/>
     </key>

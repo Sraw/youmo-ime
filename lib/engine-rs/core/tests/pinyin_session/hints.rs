@@ -13,11 +13,12 @@ use youmo_engine::session::{Action, Keys, Session, Snapshot};
 use youmo_engine::text::{lossy, u16s};
 
 // each word's true reading, as written, and its misreading
-const MISREAD: [(&str, &str, &str, &str); 4] = [
+const MISREAD: [(&str, &str, &str, &str); 5] = [
     ("般若", "bo re", "bō rě", "ban ruo"),
     ("莘莘学子", "shen shen xue zi", "shēn shēn xué zǐ", "xin xin xue zi"),
     ("说服", "shuo fu", "shuō fú", "shui fu"),
     ("暴露", "bao lu", "bào lù", "pu lu"),
+    ("嘞", "lei", "lei", "le"),
 ];
 
 fn misread(hints: bool) -> Lexicon {
@@ -70,6 +71,10 @@ fn a_word_typed_by_its_misreading_shows_its_reading() {
         ("说服", "sf", Some("")),
         ("说服", "shf", Some("")),
         ("说服", "shuof", Some("")),
+        // the misreading whole, though a start of the reading too
+        ("嘞", "le", Some("lei")),
+        ("嘞", "l", Some("")),
+        ("嘞", "lei", Some("")),
     ];
     agree(rows.map(|(word, keys, expected)| (keys, hint(&mut s, keys, word), expected.map(String::from))));
 }

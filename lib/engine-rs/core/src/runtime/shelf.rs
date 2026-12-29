@@ -6,15 +6,19 @@
 //! assets own the [Shelf]; what it makes is shared, so an owner holding the data and the engine together can hold it.
 
 use super::LoadError;
-use super::assets::Blobs;
+use super::assets::{Blobs, files};
 use crate::data::{CodeTable, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, ModelScores, TextWords, char_readings_of};
+use crate::platform::{LogFile, UserFiles};
 use crate::session::predictions::ModelWords;
-use crate::stroke::{StrokeIndex, StrokeWords, Strokes};
+use crate::store::Executor;
+use crate::stroke::word_file::WordFile;
+use crate::stroke::{StrokeIndex, StrokeWords, Strokes, WordFiles};
 use crate::table::{TableDictionary, TableOptions};
 use std::cell::{OnceCell, RefCell};
 use std::io;
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// `InputMethodCatalog.TABLE_DIR`.
 pub const TABLE_DIR: &str = "engine/table";
@@ -62,7 +66,8 @@ pub struct Shelf<'d> {
     // let go while another input method types ([drop_strokes](Self::drop_strokes))
     stroke_index: RefCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
     stroke_words: RefCell<Option<Rc<StrokeWords<'d, 'd>>>>,
-    char_readings: OnceCell<Rc<CharReadings>>,
+    char_readings: Rc<OnceCell<Rc<CharReadings>>>,
+    word_files: Rc<StrokeWordFiles<'d>>,
     /// The model's words of a text, as tables and 笔画 weigh them where no user is.
     pub words: &'d ModelWords<'d>,
 }
@@ -83,9 +88,25 @@ impl<'d> Shelf<'d> {
             strokes,
             stroke_index: RefCell::new(None),
             stroke_words: RefCell::new(None),
-            char_readings: OnceCell::new(),
+            char_readings: Rc::default(),
+            word_files: Rc::new(StrokeWordFiles {
+                blobs,
+                cache: RefCell::default(),
+                background: RefCell::default(),
+                mapped: OnceCell::new(),
+            }),
             words,
         }
+    }
+
+    /// Where 笔画's words are kept once ranked, beside the tables' indexes, where the text pack has them not.
+    pub fn keep_stroke_words(&self, indexes: Option<&dyn UserFiles>) {
+        *self.word_files.cache.borrow_mut() = indexes.map(|d| d.file(STROKE_WORDS_CACHE));
+    }
+
+    /// The thread they are written on.
+    pub fn keep_on(&self, executor: Option<Arc<dyn Executor>>) {
+        *self.word_files.background.borrow_mut() = executor;
     }
 
     /// The model's words the shelf is made with, which the owner keeps beside the data.
@@ -103,6 +124,10 @@ impl<'d> Shelf<'d> {
         read.map(Some).map_err(|error| LoadError::Format { file, error })
     }
 
+    pub fn strokes(&self) -> Option<&'d Strokes<'d>> {
+        self.strokes
+    }
+
     /// `strokeIndex()`: None without the strokes.
     pub fn stroke_index(&self) -> Option<Rc<StrokeIndex<'d, 'd>>> {
         let strokes = self.strokes?;
@@ -114,7 +139,12 @@ impl<'d> Shelf<'d> {
     pub fn stroke_words(&self) -> Option<Rc<StrokeWords<'d, 'd>>> {
         let strokes = self.strokes?;
         let mut held = self.stroke_words.borrow_mut();
-        Some(held.get_or_insert_with(|| Rc::new(StrokeWords::of(strokes, self.data, self.index))).clone())
+        Some(
+            held.get_or_insert_with(|| {
+                Rc::new(StrokeWords::of(strokes, self.data, self.index).with_files(self.word_files.clone()))
+            })
+            .clone(),
+        )
     }
 
     /// `dropStrokes`: 笔画's ranks and word buckets (megabytes) let go while another input method types, made again
@@ -134,6 +164,11 @@ impl<'d> Shelf<'d> {
         self.char_readings
             .get_or_init(|| Rc::new(char_readings_of(&self.data.dictionary, &self.data.vocabulary)))
             .clone()
+    }
+
+    /// Where [char_readings](Self::char_readings) are kept, for 候选词注音 to read by the same.
+    pub fn char_readings_held(&self) -> Rc<OnceCell<Rc<CharReadings>>> {
+        self.char_readings.clone()
     }
 
     pub fn data(&self) -> &'d PinyinData<'d> {
@@ -159,6 +194,57 @@ impl<'d> Shelf<'d> {
             for i in 0..t.size() {
                 super::queries::beyond_basic(&t.text(i), into);
             }
+        }
+    }
+}
+
+// named as the tables' indexes, which backups leave out
+const STROKE_WORDS_CACHE: &str = "stroke-words.ymc";
+
+// 笔画's words ready ranked: the text pack's, or the cache made for an older one
+struct StrokeWordFiles<'d> {
+    blobs: &'d dyn Blobs,
+    cache: RefCell<Option<Arc<dyn LogFile>>>,
+    // where the cache is written, on the caller's thread without
+    background: RefCell<Option<Arc<dyn Executor>>>,
+    // kept through every switch: opening the cache reads it whole, and the system pages a mapped file out by itself
+    mapped: OnceCell<Rc<WordFile>>,
+}
+
+impl StrokeWordFiles<'_> {
+    fn held(&self, file: WordFile) -> Rc<WordFile> {
+        let file = Rc::new(file);
+        if file.is_mapped() {
+            let _ = self.mapped.set(file.clone());
+        }
+        file
+    }
+}
+
+impl WordFiles for StrokeWordFiles<'_> {
+    fn ready(&self, key: &str, words: usize) -> Option<Rc<WordFile>> {
+        if let Some(file) = self.mapped.get() {
+            return Some(file.clone());
+        }
+        // an unreadable one is as none: the words are ranked here, as with a pack that has it not
+        let packed = self.blobs.load(files::STROKE_WORDS).ok();
+        if let Some(file) = packed.and_then(|b| WordFile::open(b, key, words, false).ok()) {
+            if let Some(cache) = self.cache.borrow().as_ref().filter(|c| c.exists()) {
+                cache.delete();
+            }
+            return Some(self.held(file));
+        }
+        WordFile::cached(&**self.cache.borrow().as_ref()?, key, words).map(|f| self.held(f))
+    }
+
+    fn keep(&self, key: &str, words: usize, made: Arc<Vec<u8>>) {
+        let Some(dest) = self.cache.borrow().clone() else { return };
+        let key = key.to_string();
+        // not written, for want of room say: made again next time
+        let write = move || _ = WordFile::keep(&*dest, &key, words, &made);
+        match &*self.background.borrow() {
+            Some(e) => _ = e.execute(Box::new(write)),
+            None => write(),
         }
     }
 }
@@ -228,6 +314,40 @@ mod tests {
         super::super::dump::run(&data, &blobs, &then, &mut out);
         // another setting changed: the table stays
         assert_eq!(blobs.reads("wbx98.data"), 2, "{:?}", blobs.loaded.borrow());
+    }
+
+    // half a MB on a phone's keyboard, and 20 ms on a key to make the second
+    #[test]
+    fn one_table_of_readings_serves_the_readings_beside_candidates_and_the_sessions() {
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        super::super::dump::with_engines(&data, &Counted::new(vec![], vec![]), |e| {
+            let assets = &e.parts.assets;
+            let held = assets.shelf().expect("a shelf").char_readings_held();
+            let word = (0..data.vocabulary.size()).find(|&w| data.vocabulary.length(w) == 2).expect("a word");
+            assert!(held.get().is_none());
+            let text = crate::text::lossy(&data.vocabulary.utf16(word));
+            assert!(!assets.candidate_readings().of(&text, crate::reading::ReadingStyle::Pinyin, None).is_empty());
+            assert!(held.get().is_some(), "{text} read by the shelf's");
+        });
+    }
+
+    #[test]
+    fn the_grouped_keyboards_parts_are_made_as_the_keyboard_idles() {
+        use super::super::im;
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        super::super::dump::with_engines(&data, &Counted::new(vec![], vec![]), |e| {
+            let made = |e: &super::super::Engines| e.parts.assets.parts_made();
+            while e.warm_up() {}
+            assert_eq!(made(e), 0, "none on the full keyboard");
+            for (im, tables) in [(im::T9, 1), (im::PINYIN_KEYS18, 2)] {
+                e.make(im).expect("a session");
+                assert_eq!(made(e), tables - 1);
+                while e.warm_up() {}
+                assert_eq!(made(e), tables, "{im}");
+            }
+        });
     }
 
     #[test]

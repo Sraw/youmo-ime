@@ -6,11 +6,13 @@ package org.fcitx.fcitx5.android.ui.main.settings.layout
 
 import android.content.Context
 import android.view.View
+import java.util.Calendar
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.input.ThemePictureDrawable
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
@@ -32,7 +34,7 @@ object LayoutBoards {
 
     /** The user's, by category: no native column draws them on a preview. */
     fun scrollItems(): Map<String, List<ScrollItem>> =
-        ScrollListStore.parse(AppPrefs.getInstance().internal.scrollLists.getValue()).let { s -> ScrollDefaults.IDS.associateWith { s[it] } }
+        ScrollListStore.parse(AppPrefs.getInstance().internal.scrollLists.getValue()).let { s -> ScrollDefaults.IDS.associateWith { id -> ScrollListStore.filled(s[id]) { RustTextVariables.at(it, Calendar.getInstance()) } } }
 
     fun view(ctx: Context, theme: Theme, layout: SceneLayout): View {
         val look = ThemeManager.shownLook(theme)

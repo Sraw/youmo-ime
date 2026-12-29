@@ -66,6 +66,7 @@ open class HorizontalCandidateViewAdapter(val theme: Theme, val bar: BarLook) :
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         recyclerView.addOnLayoutChangeListener(resized)
+        recyclerView.recycledViewPool.setMaxRecycledViews(0, CandidateViewHolder.SPARE)
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {

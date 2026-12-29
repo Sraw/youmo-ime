@@ -50,6 +50,29 @@ private struct NativeTextField: UIViewRepresentable {
     }
 }
 
+/// A chat's box as many apps have it (`-chatField YES`): its Return says 发送, and a "\n" asked to be let in sends.
+struct TestChatField: UIViewRepresentable {
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView()
+        v.accessibilityIdentifier = "chatView"
+        v.font = .systemFont(ofSize: 17)
+        v.returnKeyType = .send
+        v.delegate = context.coordinator
+        return v
+    }
+
+    func updateUIView(_: UITextView, context: Context) {}
+
+    func makeCoordinator() -> Sends { Sends() }
+
+    final class Sends: NSObject, UITextViewDelegate {
+        func textView(_ v: UITextView, shouldChangeTextIn _: NSRange, replacementText text: String) -> Bool {
+            if text == "\n" { v.text = "" }
+            return text != "\n"
+        }
+    }
+}
+
 private struct NativeTextView: UIViewRepresentable {
     var id = "nativeView"
 

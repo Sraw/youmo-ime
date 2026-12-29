@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import android.graphics.Rect
-import android.text.InputType
 import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.TextView
@@ -271,7 +270,7 @@ class NumberColumnTest {
     }
 
     // the lock is 返回 held: 返回 said as ever, locked it is in the lock's state, the pad's own keys kept (the lock drawn:
-    // NumberPadsTest, StickyNumbersUatTest)
+    // Rust's number_pads.rs, StickyNumbersUatTest)
     @Test
     @Uat("AX-24")
     fun theLockIsShownOn返回AndThePadsKeysKept() {

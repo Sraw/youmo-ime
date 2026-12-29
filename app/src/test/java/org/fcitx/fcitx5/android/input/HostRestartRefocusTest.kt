@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
 import android.view.inputmethod.InputBinding
 import android.view.inputmethod.InputMethod
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -53,6 +55,24 @@ class HostRestartRefocusTest {
             val activate = calls.indexOfFirst { it.startsWith("activate($UID,") }
             val flags = calls.indexOfFirst { it.startsWith("setCapFlags") }
             assertTrue(calls.toString(), activate >= 0 && flags > activate && calls.indexOf("focus(true)") > flags)
+        }
+    }
+
+    // the new host sends the bar's candidates till told: the window by the cursor stayed empty
+    @Test
+    fun aHostRestartedUnderHardwareKeysIsToldToSendTheWindowsCandidates() {
+        KeyboardHarness().use { h ->
+            h.start()
+            h.service.onKeyDown(
+                KeyEvent.KEYCODE_N,
+                KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_N, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0)
+            )
+            h.idle()
+            assertTrue(h.api.calls.toString(), "setCandidatePagingMode(1)" in h.api.calls)
+            h.api.calls.clear()
+            assertTrue(HostDaemon.restartFcitx())
+            h.idle()
+            assertTrue(h.api.calls.toString(), "setCandidatePagingMode(1)" in h.api.calls)
         }
     }
 

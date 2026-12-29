@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  UAT 的键名布局（ST-185–188，uat/14-settings.md）：照 18 键（k18）改的自定义布局。
+  UAT 的键名布局（ST-185–188、ST-600，uat/14-settings.md）：照 18 键（k18）改的自定义布局。
   H 和 JK 并成一个自己起名的键 HJK（uat-names/hjk），多一个自己起名的键「哈」（uat-names/ha）：点按打「哈」，
-  上滑「哈哈」、长按列表「嘿」，都是布局里写的。WE 仍用 18 键的名字 g18/we，是 App 自带的那个键（「共用」）：
-  它写的下滑「我们」不起作用，导入时提醒第 14 行。别的键照抄 18 键。
-  改这个文件时保持 WE 在第 14 行（LayoutImportTest、ST-188 按行号断言）。
+  写着上滑「哈哈」、长按列表「嘿」；WE 仍用 18 键的名字 g18/we（「共用」），写着下滑「我们」。
+  这些 0.8.1 起都不起作用，0.8.0 时「哈」的两样起作用，升级时存进设置。别的键照抄 18 键。
 -->
 <keyboard xmlns="https://youmo-ime/layout/1" id="uat-names" based-on="k18" name="UAT 键名" family="grouped" columns="100">
-  <meta author="UAT" version="1.0" license="CC0" description="验收测试用：18 键的 H、JK 并成 HJK，多一个打「哈」的键；WE 上写的下滑不起作用"/>
+  <meta author="UAT" version="1.0" license="CC0" description="验收测试用：18 键的 H、JK 并成 HJK，多一个打「哈」的键；写着的长按、滑动不起作用"/>
   <defaults kind="letter" text-size="20" width="fill"/>
   <row>
     <key id="r1c1" label="{group:q}" letters="q" lean="off" shortcut="g18/q"/>

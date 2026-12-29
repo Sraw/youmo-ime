@@ -135,7 +135,7 @@ fn context(f: &[&str]) -> Context {
     Context {
         before: unesc(f[1]),
         cleared: flags.contains('c'),
-        cleared_to: 0,
+        read_to: 0,
         host: flags.contains('h'),
         started: flags.contains('s'),
         after: f.get(3).filter(|s| **s != "-").map(|s| unesc(s)),

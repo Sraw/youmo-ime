@@ -198,8 +198,8 @@ impl Field {
     }
 
     fn again(&mut self, text: &str, replacing: &str) {
-        let (before, cursor, _) = self.read(Asks { before: true, after: false });
-        let made = self.e.replace(text, replacing, Read { before: before.as_deref(), cursor });
+        let (before, cursor, after) = self.read(self.e.erase_asks(true));
+        let made = self.e.replace(text, replacing, true, Read { before: before.as_deref(), cursor }, after.as_deref());
         self.make(made);
     }
 }
@@ -347,6 +347,20 @@ fn a_mark_that_takes_back_englishs_space_steps_over_the_closer() {
     }
 }
 
+// as Android's: what it put in there may not be ours any more
+#[test]
+fn a_closer_is_not_stepped_over_once_the_app_started_the_field_again() {
+    let typed = |again: bool| {
+        let mut f = Field::new("|", Takes::All, Tells::Each);
+        f.type_all("(你", 100);
+        assert!(!again || f.e.same_field(Read { before: Some("(你"), cursor: Some(2) }));
+        f.type_all(")", 100);
+        f.shown()
+    };
+    assert_eq!(typed(false), "(你)|");
+    assert_eq!(typed(true), "(你)|)");
+}
+
 #[test]
 fn a_run_takes_back_only_its_own_letter() {
     for tells in TELLS {
@@ -365,6 +379,31 @@ fn a_run_takes_back_only_its_own_letter() {
         f.type_all("a", 700);
         f.again("b", "a");
         assert_eq!(f.shown(), "x|", "{tells:?}");
+    }
+}
+
+#[test]
+fn a_run_starting_with_a_bracket_takes_its_closer_back_too() {
+    for tells in TELLS {
+        for every in [0, 100, 700] {
+            let mut f = Field::new("x|", Takes::All, tells);
+            f.type_all("(", every);
+            f.again("~", "(");
+            f.wait(700);
+            assert_eq!(f.shown(), "x~|", "{tells:?} {every}");
+            // a pair typed whole
+            let mut f = Field::new("x|", Takes::All, tells);
+            f.text("()");
+            f.wait(every);
+            f.again("~", "()");
+            f.wait(700);
+            assert_eq!(f.shown(), "x~|", "{tells:?} {every}: whole");
+            // a closer of the user's own stays
+            let mut f = Field::new("(|)", Takes::All, tells);
+            f.again("~", "(");
+            f.wait(700);
+            assert_eq!(f.shown(), "~|)", "{tells:?} {every}");
+        }
     }
 }
 

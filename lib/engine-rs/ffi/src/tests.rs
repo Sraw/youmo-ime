@@ -162,6 +162,7 @@ pub(crate) fn start(user_dir: Option<String>) -> RsStart {
         simplifier: false,
         kernel: None,
         kernel_tested: false,
+        notes_restored: false,
         time: time(),
     }
 }
@@ -172,7 +173,11 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         shuangpin_keys_shown: s.shuangpin_keys_shown,
         shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
         fuzzy: s.fuzzy.iter().map(|f| f.name().to_string()).collect(),
+        fuzzy_even: s.fuzzy_even,
         typos: s.typos,
+        key_twice: s.corrections.twice,
+        key_missed: s.corrections.missed,
+        keys_swapped: s.corrections.swapped,
         prediction: s.prediction,
         space_picks_prediction: s.space_picks_prediction,
         emoji: s.emoji,
@@ -195,6 +200,8 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
         aux_mode: s.aux_mode.key().into(),
+        aux_button: s.aux_button,
+        aux_direct: s.aux_direct,
         tone_mode: s.tone_mode.key().into(),
     }
 }
@@ -680,6 +687,19 @@ fn settings_cross_by_the_kotlin_entries_names() {
     assert_eq!(&e.nine_keys, youmo_engine::pinyin::NineKeyLetters::g14());
 }
 
+// @Uat("ST-599")
+#[test]
+fn each_correction_crosses_alone() {
+    for on in 0..3 {
+        let mut s = rs_settings(&dump_settings());
+        (s.key_twice, s.key_missed, s.keys_swapped) = (on == 0, on == 1, on == 2);
+        let e: EngineSettings = (&s).into();
+        assert_eq!([e.corrections.twice, e.corrections.missed, e.corrections.swapped], [on == 0, on == 1, on == 2]);
+        let back = crate::convert::rs_settings(&e, s.nine_keys.clone());
+        assert_eq!((back.key_twice, back.key_missed, back.keys_swapped), (on == 0, on == 1, on == 2));
+    }
+}
+
 fn merged_file(line: &str, stamp: &str) -> Vec<u8> {
     youmo_engine::user::dictionary_compiler::compile(&[&[line]], stamp, "", &|_, _| false, &["made-up"])
         .expect("compiled")
@@ -696,6 +716,7 @@ fn merged_additions(path: &Path, stamp: &str) -> RsAdditions {
         indexes: None,
         dictionary_stale: false,
         unread: false,
+        indexes_made: false,
     }
 }
 
@@ -742,14 +763,14 @@ fn dropped_unclosed_on_another_thread_the_engines_threads_end() {
     s.background = true;
     let e = RustEngine::open(Arc::new(Files::default()), s);
     key(&e, 'n');
-    let threads: Vec<Arc<background::Background>> = [&e.bg, &e.warm].into_iter().flatten().cloned().collect();
-    assert_eq!(threads.len(), 2);
+    let threads: Vec<Arc<background::Background>> = [&e.bg, &e.learn, &e.warm].into_iter().flatten().cloned().collect();
+    assert_eq!(threads.len(), 3);
     std::thread::spawn(move || drop(e)).join().unwrap();
     let until = std::time::Instant::now() + Duration::from_secs(10);
     while !threads.iter().all(|b| b.ended()) && std::time::Instant::now() < until {
         std::thread::sleep(Duration::from_millis(5));
     }
-    assert!(threads.iter().all(|b| b.ended()), "both threads ended");
+    assert!(threads.iter().all(|b| b.ended()), "its threads ended");
 }
 
 #[test]
@@ -869,24 +890,21 @@ fn imported_and_exported_words_answer_as_the_core() {
     let buf = std::fs::read(parity().join("fixture.data")).unwrap();
     let data = PinyinData::open(&buf, true).unwrap();
     let blobs = DumpBlobs(Some(parity().join("engine/files")));
-    let (core_words, core_export) = with_engines(&data, &blobs, |c| {
+    let core_words = with_engines(&data, &blobs, |c| {
         c.import_words(&lines, "list.txt");
-        let w: Vec<(String, String, i32)> = c
-            .imported_words(None)
+        c.imported_words(None)
             .into_iter()
             .map(|w| (String::from_utf16_lossy(&w.text), String::from_utf16_lossy(&w.pinyin), w.batch))
-            .collect();
-        (w, c.export_words())
+            .collect::<Vec<_>>()
     });
     let ours: Vec<(String, String, i32)> = words.iter().map(|w| (w.text.lossy(), w.pinyin.lossy(), w.batch)).collect();
     assert_eq!(ours, core_words);
     assert!(imported.imported > 0 && !ours.is_empty(), "{imported:?}");
     assert_eq!(e.imported_words(batch).unwrap().len(), ours.len());
     assert!(e.imported_words(Some(-1)).unwrap().is_empty());
-    assert_eq!(e.export_words().unwrap().iter().map(Utf16::lossy).collect::<Vec<_>>(), core_export);
     e.restore_english_correction(time(), vec!["teh".into()]).unwrap();
     e.close_engine().unwrap();
-    assert_eq!(e.export_words(), Err(EngineError::Closed));
+    assert_eq!(e.imported_words(None).err(), Some(EngineError::Closed));
 }
 
 fn made(e: &RustEngine) -> bool {
@@ -1024,9 +1042,10 @@ fn english_character_info_and_the_models_are_read_at_their_first_ask() {
 }
 
 #[test]
-fn english_or_a_model_that_does_not_read_is_told_once_and_the_rest_types_on() {
+fn english_a_model_or_the_strokes_that_do_not_read_are_told_once_and_the_rest_types_on() {
     let _one = MODELS_READ.lock().unwrap_or_else(|e| e.into_inner());
-    for damaged in [&[files::ENGLISH_DATA][..], &[files::SENTENCE_MODEL], &[files::LARGE_MODEL]] {
+    for damaged in [&[files::ENGLISH_DATA][..], &[files::SENTENCE_MODEL], &[files::LARGE_MODEL], &[files::STROKE_DATA]]
+    {
         let files = Arc::new(Files { models: true, damaged, ..Files::default() });
         let e = RustEngine::open(files.clone(), start(None));
         let mut high = rs_settings(&dump_settings());

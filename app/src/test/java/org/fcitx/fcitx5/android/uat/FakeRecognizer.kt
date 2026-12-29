@@ -166,6 +166,8 @@ class FakeRecognizer : VoiceModels {
         if (warm) main.post { on() }
     }
 
+    override fun closeMicrophone() = stopMicrophone()
+
     override fun stopMicrophone() {
         micOpen = false
     }

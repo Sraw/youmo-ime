@@ -1,4 +1,4 @@
-//! Kotlin `Env`, `Input`, `Texts`, `MarkSettings`, `Shift`, `LetterCase` and `KeyStyleOver`: what the scene is built for.
+//! What the scene is built for.
 use super::mark_content::MarkContent;
 use crate::keys::scroll_defaults::ScrollItem;
 use crate::kt::{OMap, oget};
@@ -26,6 +26,8 @@ pub struct Env {
     pub dock: Dock,
     pub dark: bool,
     pub flat: bool,
+    /// The platform draws a theme's background picture; the iPhone's draws the background colour for it.
+    pub pictures: bool,
     pub input: Input,
     pub shift: Shift,
     pub texts: Texts,
@@ -52,6 +54,7 @@ impl Env {
             dock: Dock::Right,
             dark: false,
             flat: false,
+            pictures: true,
             input: Input::default(),
             shift: Shift::None,
             texts: Texts::default(),
@@ -79,7 +82,7 @@ impl Env {
         oget(&self.states, id).cloned().unwrap_or_default()
     }
 
-    /// Kotlin `scenes`: a LinkedHashSet, order as added.
+    /// A LinkedHashSet, order as added.
     pub fn scenes(&self) -> Vec<String> {
         let mut s: Vec<String> = Vec::new();
         let mut add = |x: String| {
@@ -107,6 +110,7 @@ impl Env {
                     add(format!("im={i}"));
                 }
                 if let Some(t) = &self.input.table {
+                    add("im=table".into());
                     add(format!("im={t}"));
                 }
                 if let Some(f) = self.input.field.as_ref().filter(|f| selector::FIELDS.contains(&f.as_str())) {
@@ -248,7 +252,6 @@ pub enum LetterCase {
     Upper,
 }
 
-/// Kotlin `LetterCaseRule`.
 pub mod letter_case {
     use super::{LetterCase, Shift};
 
@@ -329,6 +332,8 @@ pub struct MarkSettings {
     pub right_at: At,
     pub left_on: bool,
     pub right_on: bool,
+    /// What the nine keys' 1 shows and types beside a column that has ，。？！ (`keys::nine_one`); empty: those.
+    pub nine_one: Vec<String>,
 }
 
 impl Default for MarkSettings {
@@ -347,6 +352,7 @@ impl Default for MarkSettings {
             right_at: At::Right,
             left_on: false,
             right_on: false,
+            nine_one: Vec::new(),
         }
     }
 }
@@ -356,10 +362,6 @@ fn way_of(up: bool) -> &'static str {
 }
 
 impl MarkSettings {
-    pub fn is_user(&self, name: Option<&str>, up: bool) -> bool {
-        self.is_user_way(name, way_of(up))
-    }
-
     pub fn of(&self, name: Option<&str>, up: bool) -> MarkContent {
         self.of_way(name, way_of(up))
     }
@@ -374,7 +376,7 @@ impl MarkSettings {
     }
 }
 
-/// Kotlin `Gap.compact` (look/ThemeLook): a 3.0 theme's top and bottom shrunk on a compact board.
+/// A 3.0 theme's top and bottom shrunk on a compact board.
 pub fn gap_compact(dp: i32) -> i32 {
     if dp <= 0 { 0 } else { 1.max((dp * 40 + 50) / 100) }
 }
@@ -385,7 +387,7 @@ pub struct Level {
     pub landscape: i32,
 }
 
-/// Kotlin `KeyStyleOver`: the user's key style laid over a theme's.
+/// The user's key style laid over a theme's.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct KeyStyleOver {
     pub across: Option<Level>,

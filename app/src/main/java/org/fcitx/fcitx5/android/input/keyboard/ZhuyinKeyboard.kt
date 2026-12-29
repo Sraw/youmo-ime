@@ -23,12 +23,12 @@ import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.popup.PopupAction
-import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.scene.TextBoardState
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.KeyNode
@@ -61,51 +61,27 @@ class ZhuyinKeyboard(
         const val NameNine = "ZhuyinNine"
         const val NameFull = "ZhuyinFull"
 
-        private fun sym(code: Int) = KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual)
-
-        /** Null for anything but a zhuyin symbol or a tone mark of [ZhuyinKeys.MARKS]. */
-        internal fun codeOf(c: Char, nine: Boolean): Int? {
-            val tone = ZhuyinKeys.MARKS.indexOf(c) + 1
-            return when {
-                tone > 0 -> if (nine) Keyboard.zhuyinNineTone(tone) else Keyboard.zhuyinTone(tone)
-                c !in ZhuyinKeys.SYMBOLS -> null
-                nine -> Keyboard.zhuyinNineSymbol(c)
-                else -> Keyboard.zhuyinKey(c)
-            }
-        }
+        private val SAID = mapOf(
+            "a11y_filter_tone_1" to R.string.a11y_filter_tone_1,
+            "a11y_filter_tone_2" to R.string.a11y_filter_tone_2,
+            "a11y_filter_tone_3" to R.string.a11y_filter_tone_3,
+            "a11y_filter_tone_4" to R.string.a11y_filter_tone_4,
+            "a11y_key_tone_5" to R.string.a11y_key_tone_5,
+        )
 
         internal fun layoutOf(nine: Boolean): String = if (nine) KeyNames.ZHUYIN_NINE else KeyNames.ZHUYIN
 
-        /**
-         * `zhuyin` the shown symbol's code (注音九键: its group's), `tone-1`…`tone-5` the tone's, `zhuyin-slot`
-         * the slot with nothing typed ([onAction] makes it 分词 while typing); null else (the key does nothing, logged).
-         */
-        internal fun placeholder(name: String, label: String?, nine: Boolean): KeyAction? = when {
-            name.startsWith(TONE) -> name.removePrefix(TONE).toIntOrNull()?.let { ZhuyinKeys.MARKS.getOrNull(it - 1) }?.let { codeOf(it, nine) }?.let(::sym)
-            name == "zhuyin-slot" -> if (nine) slotAction(typing = false) else null
-            name != "zhuyin" -> null
-            nine -> ZhuyinKeys.GROUP_SYMBOLS.indexOf(label).takeIf { it >= 0 }?.let { sym(Keyboard.zhuyinNineKey(it)) }
-            else -> label?.singleOrNull()?.let { codeOf(it, nine = false) }?.let(::sym)
-        }
-
-        private const val TONE = "tone-"
-
         private const val ZHUYIN_ACTION = "action:zhuyin"
 
-        /** Its comma a key sym, not the bottom row's HostKeyAction: [onAction] tells the two apart by it. */
-        internal fun slotAction(typing: Boolean): KeyAction =
-            if (typing) sym(Keyboard.zhuyinNineTone(0)) else KeyAction.SymAction(KeySym(','.code), KeyStates.Virtual)
+        private const val SLOT = "action:zhuyin-slot"
+
+        /** The slot with nothing typed: a key sym, not the bottom row's HostKeyAction, by which [onAction] tells the two apart. */
+        private val COMMA = KeyAction.SymAction(KeySym(','.code), KeyStates.Virtual)
 
         /** Not a tone: one tapped with nothing typed types nothing, and the engine would never tell the slot back to punctuation. */
         internal fun typesSymbol(action: KeyAction): Boolean {
             val code = (action as? KeyAction.SymAction)?.sym?.sym?.minus(UNICODE) ?: return false
             return code in Keyboard.ZHUYIN_NINE && (code - Keyboard.ZHUYIN_NINE.first).let { it < ZhuyinKeys.GROUPS || it > ZhuyinKeys.GROUPS + ZhuyinKeys.TONES }
-        }
-
-        internal fun resolve(action: KeyAction, source: KeyActionListener.Source, nine: Boolean): KeyAction {
-            if (source != KeyActionListener.Source.Popup) return action
-            val c = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
-            return codeOf(c, nine)?.let(::sym) ?: action
         }
     }
 
@@ -126,6 +102,12 @@ class ZhuyinKeyboard(
     }
 
     private var typing = false
+
+    private val board = RustLetterBoard(if (nine) ImKeyboards.Layout.ZHUYIN_NINE else ImKeyboards.Layout.ZHUYIN_FULL)
+
+    /** `zhuyin` the shown symbol's (注音九键: its group's), `tone-1`…`tone-5` the tone's, `zhuyin-slot` 分词 while typing, else a comma; null else. */
+    private fun placeholder(send: String, label: String?, typing: Boolean): KeyAction? =
+        board.press(send, label.orEmpty(), now = RustLetterBoard.Now(composing = typing))?.action()?.let { if (send == SLOT && !typing) COMMA else it }
 
     private var scope: CoroutineScope? = null
 
@@ -153,8 +135,11 @@ class ZhuyinKeyboard(
     }
 
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) {
-        val out = if (nine && source == KeyActionListener.Source.Keyboard && action == slotAction(typing = false)) slotAction(typing) else action
-        val sent = resolve(out, source, nine)
+        val sent = when {
+            nine && source == KeyActionListener.Source.Keyboard && action == COMMA -> placeholder(SLOT, null, typing)
+            source == KeyActionListener.Source.Popup -> (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()?.let(board::picked)?.action()
+            else -> null
+        } ?: action
         // the engine has not told yet; not to another input method, which would never tell it back
         if (nine && typesSymbol(sent) && EngineState.syllables.value.im == InputMethodCatalog.PINYIN) showTyping(true)
         super.onAction(sent, source)
@@ -174,7 +159,7 @@ class ZhuyinKeyboard(
     }
 
     override val sceneTable = object : SceneKeyDef.Table {
-        override fun action(name: String, node: KeyNode): KeyAction? = placeholder(name, node.label, nine)
+        override fun action(name: String, node: KeyNode): KeyAction? = placeholder("action:$name", node.label, typing = false)
 
         // action:zhuyin's code is made from the face as the key is made: a key kept through a face changed went on
         // sending the last face's symbol
@@ -182,15 +167,9 @@ class ZhuyinKeyboard(
     }
 
     // not a tone's
-    override fun typingKeys(): List<Pair<Char, KeyRef>> = canvas?.shownKeys.orEmpty().mapNotNull { node ->
-        if (ZHUYIN_ACTION !in node.actions.values) return@mapNotNull null
-        val code = if (nine) {
-            ZhuyinKeys.GROUP_SYMBOLS.indexOf(node.label).takeIf { it >= 0 }?.let(Keyboard::zhuyinNineKey)
-        } else {
-            node.label?.singleOrNull()?.let { codeOf(it, nine = false) }
-        }
-        code?.let(Keyboard::keyedChar)?.let { it to KeyRef(node.id, node.copy == 1) }
-    }
+    override fun typingKeys(): List<TypingKey> = board.typingKeys(canvas?.shownKeys.orEmpty())
+
+    override fun sceneString(name: String): String? = SAID[name]?.let(context::getString) ?: super.sceneString(name)
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val state = TextBoardState(address = address, langKey = showLangSwitchKey.getValue(), holdVoice = holdsToTalk)
@@ -206,11 +185,11 @@ class ZhuyinKeyboard(
             // the format as it is: the engine fills its place (getString with no arguments formats nothing)
             a11ySpace = context.getString(R.string.a11y_key_space_with_ime),
         ).withReturn()
-        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, texts = texts, marks = keyMarks(layout))
+        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, split = splitInPlace(layout), texts = texts, marks = keyMarks(layout))
     }
 
     // last: the scene reads the state above
     init {
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, layoutOf(nine)))
+        drawKeysWithScene(custom?.let(::customLayout) ?: SceneLayouts.of(context, layoutOf(nine)))
     }
 }

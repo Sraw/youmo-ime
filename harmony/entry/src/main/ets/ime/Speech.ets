@@ -74,6 +74,16 @@ export class TouchGuide {
       hilog.error(DOMAIN, TAG, 'announce: %{public}s', e.message);
     });
   }
+
+  /** The reader goes on from the node [id]. */
+  static goOnFrom(id: string): void {
+    if (!TouchGuide.now) {
+      return;
+    }
+    const event = new accessibility.EventInfo('requestFocusForAccessibility', BUNDLE, 'common');
+    event.customId = id;
+    accessibility.sendAccessibilityEvent(event).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'focus: %{public}s', e.message));
+  }
 }
 
 /** A key's swipe that runs something, as the reader offers it (右滑：粘贴). */
@@ -124,7 +134,7 @@ export function spoken(was: SpokenKey[], keys: KeyNode[], numberPad: boolean, le
   });
 }
 
-// a key's swipes as the reader's custom actions: those are HarmonyOS 6.1's (API 26), so set only there
+// a key's swipes as the reader's custom actions: those are HarmonyOS 26's (API 26), so set only there
 class KeyActions implements AttributeModifier<TextAttribute> {
   private readonly actions: SpokenAction[];
 

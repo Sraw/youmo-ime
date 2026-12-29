@@ -13,6 +13,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 /**
  * Built-in themes that are theme 4.0 packs, shipped as raw-resource `.theme` zips (Robolectric has raw, not assets) and
@@ -61,6 +62,8 @@ object BuiltinPacks {
     ): Boolean {
         val stamp = File(root, STAMP)
         if (stamp.isFile && runCatching { stamp.readText() }.getOrNull() == version && placed(root)) return true
+        // their names are in their files: what is there is left as it is
+        if (!SceneFiles.loaded) return false
         val attempt = "${root.path}|$version"
         if (synchronized(failedHere) { failedHere[attempt]?.let { now() - it < RETRY_NANOS } == true }) return false
         return try {
@@ -100,7 +103,7 @@ object BuiltinPacks {
     fun list(root: File, builtins: List<Theme.Builtin>, taken: Set<String> = emptySet()): List<Theme.Pack> {
         if (!File(root, STAMP).isFile) return emptyList()
         val order = File(root, ORDER).takeIf { it.isFile }?.readLines().orEmpty()
-        return ThemePackFiles.list(root, builtins, fresh = false).filter { it.file !in taken }.map { it.copy(builtin = true) }
+        return ThemePackFiles.list(root, builtins).filter { it.file !in taken }.map { it.copy(builtin = true) }
             .sortedBy { p -> order.indexOf(p.file).let { if (it < 0) Int.MAX_VALUE else it } }
     }
 

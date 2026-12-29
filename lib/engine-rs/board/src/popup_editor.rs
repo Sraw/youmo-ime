@@ -8,7 +8,8 @@ use std::collections::{HashMap, HashSet};
 
 use youmo_scene::kt::trim;
 
-use crate::key_lists::{First, ItemMark, clip, rejects};
+use crate::key_lists::{First, ItemMark, can_press, clip, rejects};
+use crate::scroll_list_store::command_in;
 
 #[derive(Clone, Debug)]
 pub struct PopupEditor {
@@ -63,14 +64,6 @@ impl PopupEditor {
         self.chosen().is_some_and(|item| Some(item) != self.first.as_ref())
     }
 
-    pub fn can_move_left(&self) -> bool {
-        self.selected.is_some_and(|i| i > 0)
-    }
-
-    pub fn can_move_right(&self) -> bool {
-        self.selected.is_some_and(|i| i + 1 < self.items.len())
-    }
-
     /// One mark per item; 不转中文标点 only on an English mark `keys` convert. A variables item longer than [crate::key_lists::MAX_ITEM] keeps its
     /// mark, or it would be cut.
     pub fn can_mark(&self, mark: ItemMark, keys: &HashSet<String>) -> bool {
@@ -79,7 +72,11 @@ impl PopupEditor {
         if has.is_some_and(|m| m != mark) || has == Some(ItemMark::Variables) && clip(item, None).len() < item.len() {
             return false;
         }
-        mark != ItemMark::AsIs || can_keep_as_is(item, keys)
+        match mark {
+            ItemMark::Variables => command_in(item).is_none(),
+            ItemMark::AsIs => can_keep_as_is(item, keys),
+            ItemMark::Press => can_press(item),
+        }
     }
 
     /// Or off where it has it.
@@ -96,6 +93,17 @@ impl PopupEditor {
         if let Some(item) = self.chosen() {
             self.first = Some(item.clone());
         }
+    }
+
+    /// The same items in another order, `first` one of them; what was selected stays selected.
+    pub(crate) fn arrange(&mut self, items: Vec<String>, first: Option<String>) {
+        let was = self.chosen().cloned();
+        self.selected = was.and_then(|w| items.iter().position(|i| *i == w));
+        (self.items, self.first) = (items, first);
+    }
+
+    pub(crate) fn select(&mut self, item: Option<&str>) {
+        self.selected = item.and_then(|item| self.items.iter().position(|i| i == item));
     }
 
     /// Dragged (or a step left or right): `from` put at `to`; whatever was selected stays selected.
@@ -121,14 +129,15 @@ impl PopupEditor {
         self.selected = self.items.len().checked_sub(1).map(|last| at.min(last));
     }
 
-    /// Adds `text`'s items not there yet, up to the most; false when some did not fit. [ItemMark::Variables]: one item
+    /// Adds `text`'s items not there yet, up to the most; false when some did not fit. One [too_long_in] is not added,
+    /// which the page says before it asks. [ItemMark::Variables]: one item
     /// ([template]), marked whether it holds a variable or not (the user's mark, drawn as 「变量」); [ItemMark::AsIs]: those
-    /// [can_keep_as_is]. An unmarked item already there takes `mark`.
+    /// [can_keep_as_is]; [ItemMark::Press]: those [can_press]. An unmarked item already there takes `mark`.
     pub fn add(&mut self, text: &str, mark: Option<ItemMark>, keys: &HashSet<String>) -> bool {
         let template = template(text);
         let typed = match mark {
             Some(ItemMark::Variables) => distinct(Some(template.as_str()).filter(|t| !t.is_empty()).into_iter()),
-            _ => distinct(tokens(text)),
+            _ => distinct(tokens(text).filter(|t| !too_long(t))),
         };
         let new: Vec<&String> = typed.iter().filter(|t| !self.items.contains(t)).collect();
         let room = self.max.saturating_sub(self.items.len());
@@ -140,7 +149,11 @@ impl PopupEditor {
         self.items.extend(added);
         if let Some(mark) = mark {
             for item in typed {
-                let marks = mark == ItemMark::Variables || can_keep_as_is(&item, keys);
+                let marks = match mark {
+                    ItemMark::Variables => true,
+                    ItemMark::AsIs => can_keep_as_is(&item, keys),
+                    ItemMark::Press => can_press(&item),
+                };
                 if marks && self.items.contains(&item) {
                     self.marks.entry(item).or_insert(mark);
                 }
@@ -163,6 +176,17 @@ pub fn tokens(text: &str) -> impl Iterator<Item = &str> {
 /// The first of `text`'s items no list keeps; within longer text a key code is text.
 pub fn key_code_in(text: &str) -> Option<&str> {
     tokens(text).find(|t| rejects(t))
+}
+
+/// The first item [PopupEditor::add] of `text` leaves out as longer than one may be; none with [ItemMark::Variables],
+/// whose one item the field shows cut.
+pub fn too_long_in(text: &str, mark: Option<ItemMark>) -> Option<&str> {
+    tokens(text).find(|t| mark != Some(ItemMark::Variables) && too_long(t))
+}
+
+// a command as `scroll_list_store` marks it off is no text
+fn too_long(item: &str) -> bool {
+    clip(item, None).len() < item.len() && command_in(item).is_none()
 }
 
 /// One character a Chinese punctuation table of `keys` converts.

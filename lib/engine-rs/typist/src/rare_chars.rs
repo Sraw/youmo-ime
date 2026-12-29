@@ -265,6 +265,11 @@ impl RarePage {
         self.step(chars.map(|&cp| Change::One(cp, held)).collect())
     }
 
+    /// 放行 on a word page (`RareCharsManager.allow`): [chars] let through.
+    pub fn allow(&mut self, chars: &[String]) -> Result<(), String> {
+        self.step(chars.iter().filter_map(|c| c.chars().next()).map(|c| Change::One(c as i32, false)).collect())
+    }
+
     /// A group's box pressed: held whole, or let through where it was.
     pub fn check_group(&mut self, level: Level) -> Result<(), String> {
         let held = self.edits.held_in(&self.grid)[level.ordinal()];

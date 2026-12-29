@@ -6,10 +6,12 @@ package org.fcitx.fcitx5.android.utils
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
+import org.fcitx.fcitx5.android.ui.main.ClipFolderActivity
 import org.fcitx.fcitx5.android.ui.main.ClipboardEditActivity
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -36,6 +38,8 @@ object AppUtil {
     fun isLaunchRoute(route: SettingsRoute) = when (route) {
         SettingsRoute.Keys, SettingsRoute.InputMethodList, SettingsRoute.Theme, SettingsRoute.Packs, SettingsRoute.ToolbarButtons,
         is SettingsRoute.InputMethodConfig, is SettingsRoute.QuickPhrase -> true
+        // an unknown one opens the page alone
+        is SettingsRoute.KeyList -> true
         is SettingsRoute.ScrollList -> ScrollDefaults.of(route.id) != null
         else -> false
     }
@@ -57,6 +61,10 @@ object AppUtil {
     /** A scroll list's editor, from its long press menu. */
     fun launchMainToScrollList(context: Context, id: String) =
         launchMainToDest(context, SettingsRoute.ScrollList(id))
+
+    /** The long press of the key [name], from the pencil over it; [layout]: the user's layout it is on. */
+    fun launchMainToKeyList(context: Context, name: String, layout: String?) =
+        launchMainToDest(context, SettingsRoute.KeyList(name, layout))
 
     fun launchMainToThemeList(context: Context) =
         launchMainToDest(context, SettingsRoute.Theme)
@@ -91,10 +99,25 @@ object AppUtil {
         return true
     }
 
+    /** 备份全部's file [uri], opened as one from another app is, in place of the guide. */
+    fun launchRestore(context: Context, uri: Uri) = context.startActivity(
+        Intent(Intent.ACTION_VIEW, uri, context, MainActivity::class.java).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    )
+
     fun launchClipboardEdit(context: Context, id: Int) = KeyboardPages.open {
         context.startActivity<ClipboardEditActivity> {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(ClipboardEditActivity.ENTRY_ID, id)
+        }
+    }
+
+    /** To name a folder of 收藏: a new one, the entry [keep] or the favourite [move] to go in it, or [rename] anew. */
+    fun launchClipFolder(context: Context, keep: Int? = null, move: Int? = null, rename: String? = null) = KeyboardPages.open {
+        context.startActivity<ClipFolderActivity> {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            keep?.let { putExtra(ClipFolderActivity.KEEP, it) }
+            move?.let { putExtra(ClipFolderActivity.MOVE, it) }
+            rename?.let { putExtra(ClipFolderActivity.RENAME, it) }
         }
     }
 

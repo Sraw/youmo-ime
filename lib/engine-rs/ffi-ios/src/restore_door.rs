@@ -6,7 +6,6 @@ use crate::{Keyboard, TypingError, failed};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -90,6 +89,24 @@ pub fn restored_settings(json: String) -> Result<SettingsChange, TypingError> {
     Ok(out)
 }
 
+/// `youmo_backup::Undone`.
+#[derive(uniffi::Record, Debug, Default, PartialEq)]
+pub struct RestoredUndone {
+    /// A command's or a button's key each, or `space:` and the long press's value.
+    pub commands: Vec<String>,
+    /// Whose keyboard does them: a preview's platform.
+    pub works_on: String,
+}
+
+/// What a restore brought that this keyboard does not do, [json] its `settings` step's, [from] the preview's platform,
+/// [layouts] where the user's are, [buttons] the bar's here.
+#[uniffi::export]
+pub fn restored_undone(json: String, from: String, layouts: String, buttons: Vec<String>) -> RestoredUndone {
+    let does = youmo_backup::Does { commands: &crate::touch_door::DONE, buttons: &buttons };
+    let u = youmo_backup::undone(&json, &from, layouts.as_ref(), &does);
+    RestoredUndone { commands: u.commands, works_on: u.works_on.into() }
+}
+
 /// The input methods as a backup's `input-methods.json`: [enabled] in order of all this app has ([offered]), [stored]
 /// the setting they are kept in.
 #[uniffi::export]
@@ -117,8 +134,8 @@ pub struct StoreHold(Mutex<Option<[File; 3]>>);
 
 #[uniffi::export]
 impl StoreHold {
-    /// [dir]: the learning's directory, in the App Group; Busy where its engine does not let go within [wait_ms], or a
-    /// change to the phrases or the clipboard goes on.
+    /// [dir]: the learning's directory, in the App Group; Busy where its engine does not let go within [wait_ms], Kept
+    /// where a change to the phrases or the clipboard goes on.
     #[uniffi::constructor]
     pub fn new(dir: String, wait_ms: u32) -> Result<Arc<Self>, TypingError> {
         let dir = Path::new(&dir);
@@ -129,10 +146,7 @@ impl StoreHold {
             Err(OpenError::Failed(m)) => return Err(failed(m)),
         };
         let group = dir.parent().unwrap_or(dir);
-        let kept = |name: &str| match Kept::new(group.join(name)).hold() {
-            Err(e) if e.kind() == ErrorKind::WouldBlock => Err(TypingError::Busy),
-            held => held.map_err(|e| failed(e.to_string())),
-        };
+        let kept = |name: &str| crate::kept_door::told(Kept::new(group.join(name)).hold());
         let held = [learning, kept("host/data/quickphrase.d")?, kept("clipboard")?];
         Ok(Arc::new(StoreHold(Mutex::new(Some(held)))))
     }
@@ -159,6 +173,7 @@ impl Keyboard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use youmo_kept::files::Trouble;
 
     fn text(t: &str) -> SettingValue {
         SettingValue::Text { text: t.into() }
@@ -232,7 +247,8 @@ mod tests {
         let dir = group.join("engine").to_string_lossy().into_owned();
         for name in ["host/data/quickphrase.d", "clipboard"] {
             let changing = Kept::new(group.join(name)).hold().unwrap();
-            assert!(matches!(StoreHold::new(dir.clone(), 0), Err(TypingError::Busy)), "{name}");
+            let refused = StoreHold::new(dir.clone(), 0);
+            assert!(matches!(refused, Err(TypingError::Kept { trouble: Trouble::Busy })), "{name}");
             drop(changing);
             StoreHold::new(dir.clone(), 0).unwrap().release();
         }

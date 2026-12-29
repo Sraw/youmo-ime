@@ -4,17 +4,29 @@
 //! One key the same on every keyboard: ，'s long press, its edit and its first, the nine keys' 1 and 5, and what a key
 //! shows is what it types.
 
+#[path = "../../scene/tests/common/mod.rs"]
+mod common;
+
+use common::forms;
 use std::sync::Arc;
-use youmo_board::key_lists::{First, ItemMark, KeyLists, UserList};
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState, ResolvedKey};
+use youmo_board::key_lists::{First, ItemMark, KeyLists, MAX_ITEMS, UserList};
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState, ResolvedKey};
+use youmo_board::menu_editor::{MenuEditor, MenuKey};
+use youmo_board::notice_place::Frame;
+use youmo_board::popup_layout::PopupKeysSize;
+use youmo_board::popup_open::{KeysLayout, Listed};
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots};
 use youmo_engine::phrase::Now;
 use youmo_scene::built_in;
+use youmo_scene::engine::env::Env;
 use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::engine::measure::{FixedMeasurer, Material};
+use youmo_scene::engine::popups::PopupBuilder;
 use youmo_scene::keys::{Form, KeyId, KeyboardVariant, default_marks};
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::reader;
 use youmo_scene::parsed::Parsed;
+use youmo_scene::theme::cascade::Cascade;
 
 const FULL: (&str, Form) = ("qwerty", Form::Full);
 const NINE: (&str, Form) = ("nine", Form::Nine);
@@ -175,6 +187,123 @@ fn the_nine_keys_one_is_one_list_as_the_punctuation_maps_it() {
     // edited, for pinyin and English alike: one key, one list
     let mut on = Settings::default().list("t9/1", &["1", ".", "@"], First::Default).on(NINE);
     assert_eq!(vec!["1", ".", "@"], held(&key(&mut on, "t9/1", false)).0);
+}
+
+/// What 1 shows and types with nothing typed, beside the column of `lists` in `field`.
+fn one(settings: Settings, chinese: bool, lists: &str, field: Option<&str>) -> Vec<String> {
+    let beside_one = BesideOne { lists: lists.into(), english: !chinese, field: field.map(String::from) };
+    settings.on(NINE).nine_one(&KeyState { beside_one, ..state(chinese) })
+}
+
+#[test]
+fn one_shows_the_first_of_its_long_press_where_the_column_has_the_four() {
+    let user = |items: &[&str]| Settings::default().list("t9/1", items, First::Default);
+    assert_eq!(one(Settings::default(), true, "", None), ["：", "；", "～"]);
+    assert_eq!(one(Settings::default(), false, "", None), [":", ";", "~", "^"]);
+    assert_eq!(one(user(&["~", "@", "\\"]), true, "", None), ["、", "～", "@"], "as it pops up round the first");
+    assert_eq!(one(user(&[".", "?", ",", "!"]), true, "", None), ["，", "。", "？", "！"], "the old key back");
+    let day = UserList {
+        marks: [("$day".to_string(), ItemMark::Variables)].into(),
+        ..UserList::set(vec!["$day".into(), "~".into()], First::Default)
+    };
+    let filled = Settings { lists: vec![(KeyId::of("t9/1"), day)], ..Settings::default() };
+    assert_eq!(one(filled, true, "", None), ["～"], "a variable is no mark");
+    // as 1 : ; ~ ^ is round the 1, not as the list is stored
+    assert_eq!(one(user(&["1", "^", ":", ";", "~"]), true, "", None), ["～", "：", "……"]);
+    // no column of the four: an address's, one the user took a mark from, a board without the key
+    let none: Vec<String> = Vec::new();
+    for field in ["url", "email"] {
+        assert_eq!(one(Settings::default(), true, "", Some(field)), none, "{field}");
+    }
+    assert_eq!(one(Settings::default(), true, "", Some("password")), ["：", "；", "～"]);
+    assert_eq!(one(Settings::default(), true, "@1\nnine\tt|,\tt|.\tt|!", None), none);
+    assert_eq!(one(Settings::default(), true, "@1\nnine\tt|？\tt|,\tt|.\tt|!", None), ["：", "；", "～"]);
+    let mut full = Settings::default().on(FULL);
+    assert_eq!(full.nine_one(&state(true)), none);
+    let marks = Settings::default().on(NINE).marks(&state(true));
+    assert_eq!(marks.nine_one, ["：", "；", "～"]);
+}
+
+/// The 1's popup as `env` has room for it, `above` over its key: each row's items as shown, from the bottom, and the one
+/// under the finger.
+fn ones_popup(env: &Env, on: &mut KeyResolver, chinese: bool, above: f64) -> (Vec<Vec<String>>, String) {
+    let theme = common::material_light();
+    let s = forms::scene("nine", env);
+    let one = s.keys.iter().find(|k| k.shortcut.as_deref() == Some("t9/1")).expect("1").shape.bounds();
+    let px = |dp: f64| (dp * env.density).floor() as i32;
+    let outer = Frame { left: 0, top: -px(above), right: env.width as i32, bottom: env.height as i32 };
+    let side = |v: f64| v.round() as i32;
+    let trigger = Frame { left: side(one.left), top: side(one.top), right: side(one.right), bottom: side(one.bottom) };
+    let key = key(on, "t9/1", chinese);
+    let Some(KeyPopup::Items { labels, in_row, focus, centred, .. }) = &key.popup else { panic!("no long press") };
+    let list = Listed { count: labels.len(), row: (*in_row).max(0) as usize, first: *focus as i32, focus: *focus };
+    let size = PopupKeysSize { key_height: px(40.0), lift: px(6.0) };
+    let layout = KeysLayout::new(list, size, outer, trigger).centred(*centred);
+    let cascade = Cascade::new(theme.clone(), &env.scenes().into_iter().collect());
+    let builder = PopupBuilder { theme: &theme, env, measurer: &FixedMeasurer, icons: &Material, cascade: &cascade };
+    let (columns, room) = (layout.columns() as i32, layout.room().map(f64::from));
+    let width = builder.popup_keys(labels, columns, room, px(34.0).into(), px(40.0).into()).width as i32;
+    let popup = layout.open(width, trigger);
+    // the page that edits it draws the same
+    let id = KeyId::of("t9/1");
+    let mut menu = MenuEditor::new(&on.edit(&id), on.default_of(&id, false).as_ref(), MAX_ITEMS).centred(true);
+    let at = MenuKey { outer, trigger, size };
+    let sizing = (menu.shown(&state(chinese).punctuation), menu.columns(&at) as i32, menu.room(&at).map(f64::from));
+    assert_eq!(sizing, (labels.clone(), columns, room));
+    let grid = menu.place(at, width);
+    assert_eq!((grid.left, grid.top, grid.rows.as_slice()), (popup.left, popup.top, popup.rows()));
+    assert!(popup.left >= 0 && popup.left + columns * width <= outer.right, "off the screen");
+    let middle = popup.rows()[0].iter().position(|i| *i == *focus as i32).expect("in the lowest row") as i32;
+    let from = popup.left + middle * width;
+    let center = (trigger.left + trigger.right) / 2;
+    assert!((from + width / 2 - center).abs() <= 1, "{center} not in the middle of {from} and {width}");
+    let shown = |i: &i32| usize::try_from(*i).ok().map(|i| labels[i].clone());
+    let rows = popup.rows().iter().map(|r| r.iter().filter_map(shown).collect()).collect();
+    (rows, labels[*focus].clone())
+}
+
+// @Uat("KB-497")
+#[test]
+fn one_shows_its_popup_left_to_right_on_every_screen() {
+    let user = |items: &[&str], first: First| Settings::default().list("t9/1", items, first);
+    let lists = [
+        Settings::default(),
+        user(&["1", "——", "^", "……", "~", ":", ";"], First::Default),
+        user(&["~", "@", "\\"], First::Default),
+        user(&[":", ";", "~", "^", "@"], First::Default),
+        user(&["1", ":", ";", "~", "^", "@", ".", ","], First::Literal("~".into())),
+        user(&["1", ":", ";", "~", "^", "@", ".", ",", "?", "!", "-", "+"], First::Default),
+    ];
+    let mut screens: Vec<(String, Env)> = [320.0, 360.0, 375.0, 393.0, 411.0, 430.0]
+        .map(|dp| {
+            let mut env = forms::block();
+            env.width = dp * env.density;
+            (format!("{dp}"), env)
+        })
+        .into();
+    screens.extend(forms::all().into_iter().map(|(name, env)| (name.to_string(), env)));
+    for (name, env) in &screens {
+        // the iPhone's keyboard has its bar alone above the 1, for one row
+        for above in [300.0, 48.0] {
+            for (list, chinese) in lists.iter().flat_map(|l| [(l, true), (l, false)]) {
+                let (rows, under) = ones_popup(&forms::env("nine", env), &mut list.on(NINE), chinese, above);
+                let face = one(list.clone(), chinese, "", None);
+                let seen: Vec<String> = rows.concat().into_iter().filter(|i| i != "1").collect();
+                assert!(!face.is_empty());
+                assert_eq!(face, seen[..face.len()], "{name}, {above} above: {rows:?} round {under}");
+            }
+        }
+    }
+    let mut env = forms::block();
+    env.width = 360.0 * env.density;
+    let (rows, _) = ones_popup(&forms::env("nine", &env), &mut Settings::default().on(NINE), true, 300.0);
+    assert_eq!(rows[0], ["：", "；", "1", "～", "……"]);
+    let (rows, _) = ones_popup(&forms::env("nine", &env), &mut Settings::default().on(NINE), true, 48.0);
+    assert_eq!(
+        rows.concat(),
+        ["：", "；", "1", "～", "……", "。", "@", "、", "“", "-"],
+        "one row of all, as two are read"
+    );
 }
 
 // @Uat("KB-83")

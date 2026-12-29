@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.input.keyboard.LongPopup
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
 import org.fcitx.fcitx5.android.input.keyboard.SwipeFirst
 import org.fcitx.fcitx5.android.input.keyboard.SwipeKey
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
@@ -62,7 +63,7 @@ class RustKeySwipesTest {
         lateinit var swipes: RustKeySwipes<First>
         val inside = Gesture()
         var taken: Boolean? = null
-        swipes = RustKeySwipes(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = {
+        swipes = RustKeySwipes(SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, board::slotsText, board, guarded = {
             if (taken == null) taken = swipes.attach(inside, DEFS[0])
             false
         })
@@ -138,12 +139,9 @@ class RustKeySwipesTest {
         override fun endSwipeSelect() = acted("end")
         override fun runShortcut(shortcut: KeyShortcut) = acted("run $shortcut")
         override fun commandLabel(command: KeyCommand) = "<${command.key}>"
-        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean) = tell("preview $key $content $words $shown")
+        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean, live: LiveText?) = tell("preview $key $content $words $shown")
         override fun dismiss(key: KeyRef) = tell("dismiss $key")
-        override fun popupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-            tell("focus $key $x $y")
-            return true
-        }
+        override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = tell("focus $key $x $y")
         override fun popupTrigger(key: KeyRef, cancelled: Boolean): Boolean {
             val triggered = random.nextBoolean()
             acted("trigger $key $cancelled")
@@ -189,7 +187,7 @@ class RustKeySwipesTest {
         )
     }
 
-    private fun driven(board: Board) = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board).run {
+    private fun driven(board: Board) = RustKeySwipes<First>(SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, board::slotsText, board).run {
         val held = board.keys.map { Held() }
         Driven(
             ::began,
@@ -256,7 +254,7 @@ class RustKeySwipesTest {
         var asked = 0
         // guarded at the first ask only: a second would let the lift paste
         val swipes = RustKeySwipes<First>(
-            24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { asked++ == 0 },
+            SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, board::slotsText, board, guarded = { asked++ == 0 },
         )
         val a = board.keys[0]
         swipes.began(a.ref)
@@ -268,7 +266,7 @@ class RustKeySwipesTest {
 
         val free = Board(Random(1))
         free.slotsText = board.slotsText
-        val unguarded = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, free::slotsText, free, guarded = { false })
+        val unguarded = RustKeySwipes<First>(SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, free::slotsText, free, guarded = { false })
         val b = free.keys[0]
         unguarded.began(b.ref)
         unguarded.bubble(b, KeyGesture.Event(GestureType.Move, false, 10f, 60f, 0, 1, 0, 1), "alt", "own", b.popup)
@@ -280,7 +278,7 @@ class RustKeySwipesTest {
         val board = Board(Random(1))
         board.slotsText = "@1\tfirst-up\nfull/a.up\tchoose_input_method\nfull/a.down\tcopy\nfn/space.down\ttext:hi"
         var guarded = false
-        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { guarded })
+        val swipes = RustKeySwipes<First>(SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, board::slotsText, board, guarded = { guarded })
         val a = DEFS[0]
         assertEquals(KeySwipe.Ways(up = true, down = true), swipes.ownWays(a))
         guarded = true
@@ -295,7 +293,7 @@ class RustKeySwipesTest {
     fun `a character key's left and right are its own ways once on, its threshold across set at each down`() {
         val board = Board(Random(1))
         board.slotsText = "@1\tfirst-up\nfull/a.right\ttext:hi\nfn/space.left\ttext:no"
-        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { false })
+        val swipes = RustKeySwipes<First>(SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, board::slotsText, board, guarded = { false })
         val (a, space) = DEFS[0] to DEFS[1]
         val gesture = Gesture()
         swipes.attach(gesture, a)
@@ -314,7 +312,7 @@ class RustKeySwipesTest {
         val board = Board(Random(1))
         board.slotsText = "@1\tfirst-up\nfull/a.up\tvtext:up \${second}\nfull/a.down\tvtext:\${second}"
         var second = 5
-        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, { GregorianCalendar(2026, Calendar.DECEMBER, 16, 23, 16, second) }, board::slotsText, board)
+        val swipes = RustKeySwipes<First>(SwipeThresholds(24f, 800f, 10f, 28f), { GregorianCalendar(2026, Calendar.DECEMBER, 16, 23, 16, second) }, board::slotsText, board)
         val a = board.keys[0]
         swipes.began(a.ref)
         fun move(up: Boolean = false) =
@@ -332,7 +330,7 @@ class RustKeySwipesTest {
     fun `a label with the door's separators is told whole, those taken out`() {
         val board = Board(Random(1))
         board.slotsText = "@1\tfirst-up\nfull/a.up\ttext:hi\nfull/a.up.label\ta\u001Eb\u001Fc"
-        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { false })
+        val swipes = RustKeySwipes<First>(SwipeThresholds(24f, 800f, 10f, 28f), ::calendar, board::slotsText, board, guarded = { false })
         assertEquals("abc", swipes.actions(DEFS[0]).single { it.way == SwipeWay.Up }.label)
     }
 

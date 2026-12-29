@@ -4,10 +4,7 @@
  */
 package org.fcitx.fcitx5.android.scene.rules
 
-/**
- * The names themes call keys by, as ime-core's `input.theme.KeyNames` has them (copied for P1; P2
- * moves ime-core onto this one and deletes that). Published names: never renamed (KeyNames.kt:16).
- */
+/** The names themes call keys by; ime-core's `input.theme.KeyNames` has their places. Published names: never renamed. */
 object KeyNames {
     /** A key's role: what `*`/role and `[role=…]` select (layout-1.xsd's `role`, word for word). */
     val ROLES: List<String> = listOf(
@@ -15,12 +12,6 @@ object KeyNames {
         "comma", "period", "semicolon", "star", "apostrophe", "reset", "lookup", "lookup-on",
         "slash", "at", "dot", "domain", "search", "lock", "emoji", "emoticon",
     )
-
-    /** The boards' names (`qwerty/q`'s first half). */
-    val BOARDS: List<String> = listOf("qwerty", "zhuyin", "nine", "zhuyin-nine", "stroke", "k14", "k18", "number", "symbols", "handwriting")
-
-    /** The action that locks a panel, tapped or held: a key holding it is drawn and read in the lock's state. */
-    const val PANEL_LOCK = "panel-lock"
 
     /** The board of a theme's single key that is a function key on every board (`*`/backspace). */
     const val ALL = "*"
@@ -44,39 +35,4 @@ object KeyNames {
 
     /** Whether [key] is a function key's role, which `*`/[key] styles on every board. */
     fun isRole(key: String): Boolean = key in ROLES
-
-    /** The letters the 26 keys are named by. */
-    val LETTERS: List<String> = ('a'..'z').map(Char::toString)
-
-    /**
-     * The resource names the old key views had (`R.id.button_*`), by role: what a screen reader's
-     * node of a key gives as its id (060-render-p2 S3), so UAT (`uat.py keys()`, `SoftKeyboardTest`)
-     * finds a key the scene draws by the name it found its view by. Only the roles whose views had
-     * one; Shift's and Return's were named for what they did (caps, return). Published as the views'
-     * were: never renamed. A board's key whose view had a name of its own: [BOARD_RESOURCES].
-     */
-    val RESOURCES: Map<String, String> = mapOf(
-        "shift" to "button_caps",
-        "backspace" to "button_backspace",
-        "space" to "button_space",
-        "enter" to "button_return",
-        "confirm" to "button_confirm",
-        "lang" to "button_lang",
-        "comma" to "button_comma",
-        "period" to "button_period",
-        "semicolon" to "button_semicolon",
-        "star" to "button_star",
-        "lookup" to "button_lookup",
-        "lookup-on" to "button_lookup_on",
-        "slash" to "button_slash",
-        "at" to "button_at",
-        "dot" to "button_dot",
-        "domain" to "button_domain",
-    )
-
-    /** The keys whose views had a name of their board's own (`board/key`), over [RESOURCES]: the number pad's space, the symbol panel's lock. */
-    val BOARD_RESOURCES: Map<String, String> = mapOf(
-        "number/space" to "button_mini_space",
-        "symbols/lock" to "button_panel_lock",
-    )
 }

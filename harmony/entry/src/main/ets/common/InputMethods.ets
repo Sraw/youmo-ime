@@ -21,12 +21,21 @@ export const PHRASES_PAGE = 'pages/QuickPhrases';
 export const CLIPBOARD_PAGE = 'pages/Clipboard';
 export const THEMES_PAGE = 'pages/Themes';
 export const SETTINGS_PAGE = 'pages/Settings';
+// its 按键 page: a page and, after the ?, which of its categories
+export const KEYS_PAGE = 'pages/Settings?keys';
 export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 export const VOICE_PAGE = 'pages/VoiceSettings';
 export const VOICE_WRITING_PAGE = 'pages/VoiceWriting';
+export const VOICE_BOARD_PAGE = 'pages/VoiceBoardSettings';
 export const TOOLBAR_PAGE = 'pages/ToolbarButtons';
+/** SETTINGS_PAGE's params: a category's own page, scrolled to its end if asked: 按键's 空格和语言键 is the last there. */
+export interface CategoryAsk {
+  cat: string;
+  toEnd?: boolean;
+}
+
 // those the keyboard opens the app on
-export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE,
+export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE, KEYS_PAGE,
   KEY_SWIPES_PAGE, VOICE_PAGE, VOICE_WRITING_PAGE, TOOLBAR_PAGE];
 
 // what a page is opened with: VOICE_PAGE for its diagnostics alone (关于 → 诊断)
@@ -82,6 +91,26 @@ export function movedUp(enabled: string[], im: string): string[] {
   return list;
 }
 
+/** [enabled] with [im] dragged to [to]; as it was where [im] is no more. */
+export function movedTo(enabled: string[], im: string, to: number): string[] {
+  if (!enabled.includes(im)) {
+    return enabled;
+  }
+  const list = enabled.filter((m: string) => m !== im);
+  list.splice(to, 0, im);
+  return list;
+}
+
+/** [enabled] with [im], just removed from [at], there again. */
+export function putBack(enabled: string[], im: string, at: number): string[] {
+  if (enabled.includes(im)) {
+    return enabled;
+  }
+  const list = enabled.slice();
+  list.splice(at, 0, im);
+  return list;
+}
+
 /** [enabled] without [im]; the last one stays, as a keyboard types with something. */
 export function removed(enabled: string[], im: string): string[] {
   return enabled.length > 1 ? enabled.filter((m: string) => m !== im) : enabled;
@@ -105,6 +134,8 @@ export function nameOf(im: string): string {
 export interface EngineOption {
   key: string;
   values: string[];
+  // what else may be stored: the user's own
+  others?: RegExp;
 }
 
 const ON_FIRST: string[] = ['True', 'False'];
@@ -112,10 +143,14 @@ const OFF_FIRST: string[] = ['False', 'True'];
 
 export const ENGLISH_SUGGEST: EngineOption = { key: 'EnglishSuggest', values: ON_FIRST };
 export const ENGLISH_AUTO_SPACE: EngineOption = { key: 'EnglishAutoSpace', values: ON_FIRST };
-export const SHUANGPIN_SCHEME: EngineOption = { key: 'ShuangpinProfile', values: ['Xiaohe', 'Ziranma', 'MS', 'Shoudao', 'Luan17'] };
+// own_schemes::is_id
+export const SHUANGPIN_SCHEME: EngineOption = {
+  key: 'ShuangpinProfile', values: ['Xiaohe', 'Ziranma', 'MS', 'Shoudao', 'Luan17'],
+  others: /^(own-[0-9a-f]{8}|ABC|PinyinJiajia|Ziguang|GB Standard|Zhongwenzhixing|Sogou)$/
+};
+// the schemes that type on `;`: 微软, and the user's as their files were last read (Schemes.schemeRead)
+export const SEMICOLON_SCHEMES: Set<string> = new Set(['MS']);
 export const SHUANGPIN_KEYS_SHOWN: EngineOption = { key: 'ShuangpinKeysShown', values: OFF_FIRST };
-// ShuangpinNames, as Android's page lists them
-export const SCHEMES: string[][] = [['Ziranma', '自然码'], ['MS', '微软'], ['Xiaohe', '小鹤'], ['Shoudao', '首道'], ['Luan17', '乱序17']];
 // 五笔 and 五笔拼音 share it
 export const WUBI_VERSION: EngineOption = { key: 'WubiVersion', values: ['86', '98'] };
 
@@ -126,6 +161,8 @@ export class TableSettings {
   readonly labels: EngineOption | undefined;
   readonly autoSelect: EngineOption;
   readonly topOnNext: EngineOption;
+  // 整句连打, 五笔's and 五笔拼音's
+  readonly sentence: EngineOption | undefined;
   readonly hint: EngineOption;
   readonly order: EngineOption;
 
@@ -134,18 +171,19 @@ export class TableSettings {
     this.labels = labels.length > 0 ? { key: `${group}/KeyLabels`, values: labels } : undefined;
     this.autoSelect = { key: `${group}/AutoSelect`, values: ON_FIRST };
     this.topOnNext = { key: `${group}/TopOnNext`, values: ON_FIRST };
+    this.sentence = im === WUBI || im === WUBI_PINYIN ? { key: `${group}/Sentence`, values: ['False', 'True'] } : undefined;
     this.hint = { key: `${group}/Hint`, values: hint };
     // 0.7.3's 调频, on no page now: told the engine so it keeps the old firsts of a table it was on for
     this.order = { key: `${group}/OrderPolicy`, values: ['No', 'Freq', 'Fast'] };
   }
 
   options(): EngineOption[] {
-    return [this.labels, this.autoSelect, this.topOnNext, this.hint, this.order]
+    return [this.labels, this.autoSelect, this.topOnNext, this.sentence, this.hint, this.order]
       .filter((o: EngineOption | undefined) => o !== undefined) as EngineOption[];
   }
 }
 
-export const KEY_LABELS: string[][] = [['None', '字母'], ['Names', '键名（王土大木工…）'], ['Roots', '全部字根']];
+export const KEY_LABELS: string[][] = [['None', '字母'], ['Names', '键名（王土大木工…）'], ['Roots', '全部字根（键盘高度紧凑时显示键名）']];
 const WUBI_LABELS: string[] = KEY_LABELS.map((l: string[]) => l[0]);
 export const TABLE_SETTINGS: TableSettings[] = [
   new TableSettings(WUBI, 'Wubi', WUBI_LABELS, ON_FIRST), new TableSettings(CANGJIE, 'Cangjie', ['Names', 'None'], OFF_FIRST),
@@ -161,17 +199,43 @@ export const SYMBOLS: EngineOption = { key: 'Symbols', values: OFF_FIRST };
 export const BUILT_IN_PHRASES: EngineOption = { key: 'BuiltInPhrases', values: ON_FIRST };
 export const MODEL_LEVEL: EngineOption = { key: 'ModelLevel', values: ['Auto', 'Low', 'Medium', 'High'] };
 export const CANDIDATE_READING: EngineOption = { key: 'CandidateReading', values: ['Off', 'Pinyin', 'Zhuyin'] };
-// gn for ng is the one pair on by default, so it is the switch for every slip, not one of 模糊音's
+// 纠错: Fuzzy/NG_GN is the switch for every slip, not one of 模糊音's pairs
 export const TYPOS: EngineOption = { key: 'Fuzzy/NG_GN', values: ON_FIRST };
+export const KEY_TWICE: EngineOption = { key: 'Fuzzy/KEY_TWICE', values: OFF_FIRST };
+export const KEY_MISSED: EngineOption = { key: 'Fuzzy/KEY_MISSED', values: OFF_FIRST };
+export const KEYS_SWAPPED: EngineOption = { key: 'Fuzzy/KEYS_SWAPPED', values: OFF_FIRST };
+
+export interface Correction {
+  option: EngineOption;
+  title: string;
+  summary: string;
+}
+
+export const CORRECTIONS: Correction[] = [
+  { option: TYPOS, title: '错拼和按偏的键', summary: '按在键的边上、靠着旁边哪个键，也按那个键读；全拼还认 gn 当成 ng 这类错拼' },
+  { option: KEY_TWICE, title: '连按了两下的键', summary: '多出来的一下当没按：nnihao → 你好' },
+  { option: KEY_MISSED, title: '漏按的键', summary: '少按了一个键也猜得出：zhogguo → 中国' },
+  { option: KEYS_SWAPPED, title: '按反的键', summary: '挨着的两个键按反了也读得出：zhidoa → 知道' },
+];
+
+export function correctionsSaid(options: string[][]): string {
+  const on = CORRECTIONS.filter((c: Correction) => optionIn(options, c.option) === 'True').map((c: Correction) => c.title);
+  return on.length === 0 ? '未开启' : on.join('，');
+}
 export const LATIN_WORDS: EngineOption = { key: 'LatinWords', values: ON_FIRST };
 export const CHAIZI: EngineOption = { key: 'Chaizi', values: ON_FIRST };
 export const ABBREVIATIONS: EngineOption = { key: 'Abbreviations', values: ON_FIRST };
 export const STROKE_SINGLES: EngineOption = { key: 'StrokeSingles', values: ['2', '0', '1', '3', '4', '5'] };
 export const SHUANGPIN_UNPAIRED_SLIPS: EngineOption = { key: 'ShuangpinUnpairedSlips', values: OFF_FIRST };
+// shown while a 模糊音 pair is on
+export const FUZZY_EVEN: EngineOption = { key: 'FuzzyEven', values: OFF_FIRST };
 export const STROKE_MODE: EngineOption = { key: 'StrokeMode', values: ['Head', 'PerChar', 'Any'] };
 export const TONE_MODE: EngineOption = { key: 'ToneMode', values: ['PerChar', 'Head', 'Any'] };
-export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Imported'] };
+export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Moran', 'Moqi', 'Hexing', 'Huma', 'Wubi86', 'Wubi98', 'Imported'] };
 export const AUX_MODE: EngineOption = { key: 'AuxCodeMode', values: ['Head', 'PerChar', 'Any'] };
+// 候选栏显示「形」, and the last keys as the code without it
+export const AUX_BUTTON: EngineOption = { key: 'AuxCodeButton', values: ON_FIRST };
+export const AUX_DIRECT: EngineOption = { key: 'AuxCodeDirect', values: OFF_FIRST };
 export const AUX_IMPORTED = 'Imported';
 
 export const MODEL_LEVELS: string[][] = [['Low', '低档：只按词频和搭配，最省电'], ['Medium', '中档：每次按键按整句通顺程度重排'],
@@ -180,7 +244,8 @@ export const READING_STYLES: string[][] = [['Off', '关闭'], ['Pinyin', '拼音
 export const STROKE_SINGLE_COUNTS: string[][] = [['0', '关'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']];
 // each filter's own: strokes, tones, aux letters
 export const FILTER_WAYS: string[][] = [['Head', '首字'], ['PerChar', '逐字'], ['Any', '任意字']];
-export const AUX_CODES: string[][] = [['Off', '关'], ['Ziranma', '自然码'], ['Imported', '导入的码表']];
+export const AUX_CODES: string[][] = [['Off', '关'], ['Ziranma', '自然码'], ['Moran', '魔然'], ['Moqi', '墨奇码'], ['Hexing', '鹤形'], ['Huma', '虎码首末'],
+  ['Wubi86', '五笔 86 前两码'], ['Wubi98', '五笔 98 前两码'], ['Imported', '导入的码表']];
 
 export function isTable(im: string): boolean {
   return TABLE_SETTINGS.some((t: TableSettings) => t.im === im);
@@ -193,8 +258,9 @@ export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4'
 export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: ['Freq', 'Fast', 'No'] };
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
-  PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
-  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, PAGE_SIZE]
+  PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, LATIN_WORDS,
+  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, AUX_BUTTON,
+  AUX_DIRECT, FUZZY_EVEN, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 
 // where the app keeps an engine option
@@ -205,7 +271,7 @@ export function storedAs(o: EngineOption): string {
 /** The engine options set apart from their defaults, each its key and value; 顶字 wherever it is kept. */
 export function optionsOf(app: (key: string, fallback: preferences.ValueType) => preferences.ValueType): string[][] {
   return ENGINE_OPTIONS.map((o: EngineOption) => [o.key, String(app(storedAs(o), o.values[0]))])
-    .filter((v: string[], i: number) => ENGINE_OPTIONS[i].values.indexOf(v[1]) > 0 ||
+    .filter((v: string[], i: number) => ENGINE_OPTIONS[i].values.indexOf(v[1]) > 0 || ENGINE_OPTIONS[i].others?.test(v[1]) === true ||
       (v[0].endsWith(TOP_ON_NEXT) && app(storedAs(ENGINE_OPTIONS[i]), '') !== ''));
 }
 
@@ -214,6 +280,11 @@ const TOP_ON_NEXT = '/TopOnNext';
 /** 顶字 as the engine reads it: one never kept follows AutoSelect, which once held both. */
 export function topOnNextIn(options: string[][], t: TableSettings): string {
   return options.find((v: string[]) => v[0] === t.topOnNext.key)?.[1] ?? optionIn(options, t.autoSelect);
+}
+
+/** Whether [t] is typed in whole sentences: 直接上屏 and 顶字 do nothing then, their values kept. */
+export function inSentences(options: string[][], t: TableSettings): boolean {
+  return t.sentence !== undefined && optionIn(options, t.sentence) === 'True';
 }
 
 /** Whether 顶字 is kept apart from AutoSelect. */

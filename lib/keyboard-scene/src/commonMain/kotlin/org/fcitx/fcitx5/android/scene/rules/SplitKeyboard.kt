@@ -7,15 +7,6 @@ package org.fcitx.fcitx5.android.scene.rules
 /** The letters keyboard split in two for the thumbs, as Gboard splits it; widths are shares of the keyboard's width. */
 object SplitKeyboard {
 
-    const val HALF_KEYS = 5
-
-    const val KEY_DP = 48
-
-    const val MIN_GAP = 0.12
-    const val MAX_GAP = 0.4
-
-    private const val LETTER = 0.1
-
     /** Across a wide screen the keys at its middle are out of either thumb's reach, so the other boards go to a side. */
     enum class Dock { RIGHT, LEFT, FULL }
 
@@ -47,7 +38,7 @@ object SplitKeyboard {
             .takeIf { widthDp - it >= ONE_HANDED_MIN_FREE_DP }?.let { Placement(oneHanded, it) }
     }
 
-    /** `wide_side`: what sits beside a docked narrow keyboard on a large screen. */
+    /** `wide_side`: what sits beside a narrow keyboard docked by a split. */
     enum class WideSide { PAD, COLUMNS, NONE }
 
     /** The swap button between a docked keyboard and its pad, as wide as the side buttons. */
@@ -64,25 +55,30 @@ object SplitKeyboard {
     data class Wide(val boardXDp: Int, val area: Area?)
 
     /**
-     * Only for a split's dock (a [placement] with splitting on: never one-handed nor floating) on a large screen; null
-     * keeps the dock as it is. Panels ([narrow] false) keep their side under a pad and sit centred under columns.
+     * Only for a split's dock (a [placement] with splitting on: never one-handed nor floating), on any screen; null, also
+     * where the side area has no room, keeps the dock as it is. Panels ([narrow] false) keep their side under a pad and
+     * sit centred under columns. [cut] is how far a cutout reaches in under the keys from the left and right: no side key
+     * goes under it.
      */
-    fun wide(large: Boolean, side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int): Wide? {
-        val p = dock?.takeIf { large } ?: return null
+    fun wide(side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int, cut: Pair<Int, Int> = 0 to 0): Wide? {
+        val p = dock ?: return null
         val k = p.widthDp
         return when (side) {
             WideSide.NONE -> null
             WideSide.PAD -> {
-                val pad = minOf(k, widthDp - k - SWAP_DP)
-                if (!narrow || pad < DOCK_MIN_FREE_DP) return null
                 val left = p.side == Dock.LEFT
-                Wide(if (left) 0 else widthDp - k, Area(AreaKind.PAD, if (left) widthDp - pad else 0, pad))
+                val clear = if (left) cut.second else cut.first
+                val pad = minOf(k, widthDp - k - SWAP_DP - clear)
+                if (!narrow || pad < DOCK_MIN_FREE_DP) return null
+                Wide(if (left) 0 else widthDp - k, Area(AreaKind.PAD, if (left) widthDp - pad - clear else clear, pad))
             }
             WideSide.COLUMNS -> {
                 val column = (k * COLUMN_SHARE).toInt()
                 val whole = k + 2 * column
-                val area = Area(AreaKind.COLUMNS, (widthDp - whole) / 2, whole).takeIf { narrow && whole <= widthDp }
-                Wide(area?.let { it.xDp + column } ?: ((widthDp - k) / 2), area)
+                val room = widthDp - cut.first - cut.second
+                if (whole > room) return null
+                val area = Area(AreaKind.COLUMNS, cut.first + (room - whole) / 2, whole).takeIf { narrow }
+                Wide(area?.let { it.xDp + column } ?: (cut.first + (room - k) / 2), area)
             }
         }
     }
@@ -94,18 +90,5 @@ object SplitKeyboard {
         Window.OTHER_LAYOUT, Window.PICKER, Window.CLIPBOARD -> true
         Window.EXPANDED_CANDIDATES -> !lettersLast
         Window.LETTERS, Window.OTHER -> false
-    }
-
-    class Sizes(widthDp: Int) {
-        val gap: Double = (1 - 2.0 * HALF_KEYS * KEY_DP / widthDp.coerceAtLeast(1)).coerceIn(MIN_GAP, MAX_GAP)
-
-        val letter: Double = (1 - gap) / 2 / HALF_KEYS
-
-        fun width(width: Double): Double = width / LETTER * letter
-
-        fun <K> row(left: List<K>, right: List<K>, gap: K): List<Pair<K, Double>> {
-            require(left.size == HALF_KEYS && right.size == HALF_KEYS) { "a half of other than $HALF_KEYS keys" }
-            return left.map { it to letter } + (gap to this.gap) + right.map { it to letter }
-        }
     }
 }

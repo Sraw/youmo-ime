@@ -1,4 +1,5 @@
-//! `engine-bg`: a thread of the engine's own running its queued work (compactions, backups; or a table's index), each
+//! `engine-bg`: a thread of the engine's own running its queued work (compactions, backups; or a table's index; or,
+//! `engine-learn`, what typing learned to be written), each
 //! piece caught if it panics. Closing stops new work and waits only for this engine's.
 
 use crate::error::caught;
@@ -11,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 use youmo_engine::runtime::background::Queued;
-use youmo_engine::store::{Background as Work, Executor};
+use youmo_engine::store::{Background as Work, Executor, Writer};
 
 // the debug seam G8's switch test sets: each round of the writes' thread waits this long first
 #[cfg(feature = "debug-seams")]
@@ -127,6 +128,12 @@ impl Executor for Background {
                 resume_unwind(payload);
             }
         }))
+    }
+}
+
+impl Writer for Background {
+    fn settle(&self, timeout: Duration) -> bool {
+        self.queued.settle(timeout)
     }
 }
 

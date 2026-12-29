@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use crate::data::{NgramModel, PinyinDictionary, Vocabulary};
+use crate::data::{NO_WORD, NgramModel, PinyinDictionary, Vocabulary};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, TextWordsScratch};
 use crate::learn::{Code, Habits, Off};
 use crate::rerank::SentencePicker;
@@ -80,7 +80,7 @@ pub type BlockHook<'d> = Box<dyn Fn(&Entry) + 'd>;
 /// The texts a code shows no more.
 pub type UnderCode<'d> = Box<dyn Fn(&Code) -> HashSet<Text> + 'd>;
 
-/// What a table shares with the other Chinese input methods (`table/TableLanguage.kt`): the word model ranking
+/// What a table shares with the other Chinese input methods: the word model ranking
 /// 重码, the user model, 联想, and the sentence models.
 pub struct TableLanguage<'d> {
     pub words: &'d ModelWords<'d>,
@@ -92,6 +92,8 @@ pub struct TableLanguage<'d> {
     pub predictor: Option<TablePredictor<'d>>,
     pub reranker: Option<Box<dyn SentencePicker + 'd>>,
     pub block: Option<BlockHook<'d>>,
+    /// The words a sentence never puts in unasked.
+    pub coarse: Option<CoarseWords>,
     /// Told a forgotten prediction's text.
     pub forgotten: OfText<'d, ()>,
     pub emoji: OfWord<'d>,
@@ -122,6 +124,7 @@ impl<'d> TableLanguage<'d> {
             predictor: None,
             reranker: None,
             block: None,
+            coarse: None,
             forgotten: Box::new(|_| {}),
             emoji: Box::new(|_| Vec::new()),
             symbols: Box::new(|_| Vec::new()),
@@ -165,6 +168,17 @@ impl<'d> TableLanguage<'d> {
             }
             None => texts.iter().map(|t| self.words.log_prob_in(t, prev2, prev, &mut scratch)).collect(),
         })
+    }
+
+    /// What the model holds each of [texts] to be worth whatever goes before: near [log_probs](Self::log_probs), and
+    /// a fraction of its work.
+    pub fn log_probs_alone(&self, texts: &[Text]) -> Vec<f32> {
+        let mut scratch = TextWordsScratch::default();
+        let alone = |t: &Text| match self.words.id(t) {
+            NO_WORD => self.words.log_prob_in(t, NO_WORD, NO_WORD, &mut scratch),
+            id => self.words.model().score1(id),
+        };
+        texts.iter().map(alone).collect()
     }
 
     /// `words.logProb(text, before)`.

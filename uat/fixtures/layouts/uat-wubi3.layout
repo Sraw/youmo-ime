@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<keyboard xmlns="https://youmo-ime/layout/1" id="uat-wubi3" name="UAT 三行五笔" family="letters" based-on="qwerty" columns="10" on-split="side">
+  <meta author="UAT" version="1.0" license="CC0-1.0" description="三行 25 键，没有 Z：只写键的位置和样子，长按、滑动在 App 里设"/>
+  <defaults kind="letter" text-size="21"/>
+  <row>
+    <key id="q" label="Q" send="q" shortcut="uat-wubi3/q"><variant when="roots" label="{root:q}"/></key>
+    <key id="w" label="W" send="w" shortcut="uat-wubi3/w"><variant when="roots" label="{root:w}"/></key>
+    <key id="e" label="E" send="e" shortcut="uat-wubi3/e"><variant when="roots" label="{root:e}"/></key>
+    <key id="r" label="R" send="r" shortcut="uat-wubi3/r"><variant when="roots" label="{root:r}"/></key>
+    <key id="t" label="T" send="t" shortcut="uat-wubi3/t"><variant when="roots" label="{root:t}"/></key>
+    <key id="y" label="Y" send="y" shortcut="uat-wubi3/y"><variant when="roots" label="{root:y}"/></key>
+    <key id="u" label="U" send="u" shortcut="uat-wubi3/u"><variant when="roots" label="{root:u}"/></key>
+    <key id="i" label="I" send="i" shortcut="uat-wubi3/i"><variant when="roots" label="{root:i}"/></key>
+    <key id="o" label="O" send="o" shortcut="uat-wubi3/o"><variant when="roots" label="{root:o}"/></key>
+    <key id="p" label="P" send="p" shortcut="uat-wubi3/p"><variant when="roots" label="{root:p}"/></key>
+  </row>
+  <row>
+    <key id="a" label="A" send="a" shortcut="uat-wubi3/a"><variant when="roots" label="{root:a}"/></key>
+    <key id="s" label="S" send="s" shortcut="uat-wubi3/s"><variant when="roots" label="{root:s}"/></key>
+    <key id="d" label="D" send="d" shortcut="uat-wubi3/d"><variant when="roots" label="{root:d}"/></key>
+    <key id="f" label="F" send="f" shortcut="uat-wubi3/f"><variant when="roots" label="{root:f}"/></key>
+    <key id="g" label="G" send="g" shortcut="uat-wubi3/g"><variant when="roots" label="{root:g}"/></key>
+    <key id="h" label="H" send="h" shortcut="uat-wubi3/h"><variant when="roots" label="{root:h}"/></key>
+    <key id="j" label="J" send="j" shortcut="uat-wubi3/j"><variant when="roots" label="{root:j}"/></key>
+    <key id="k" label="K" send="k" shortcut="uat-wubi3/k"><variant when="roots" label="{root:k}"/></key>
+    <key id="l" label="L" send="l" shortcut="uat-wubi3/l"><variant when="roots" label="{root:l}"/></key>
+    <key id="m" label="M" send="m" shortcut="uat-wubi3/m"><variant when="roots" label="{root:m}"/></key>
+  </row>
+  <row>
+    <key id="return" role="enter" kind="function" width="1" label="{return}" text-size="17" a11y="a11y_key_return" sound="return" send="sym:Return" shortcut="uat-wubi3/return" swipe-axis="vertical">
+      <menu><item label="Newline" icon="enter" do="newline"/><item label="Emoji" icon="emoji" do="picker:"/><item label="符号" do="layout:Symbol"/><item label="123" do="layout:Number"/><item label="切换" do="shortcut:switch_input_method"/></menu>
+    </key>
+    <key id="x" label="X" send="x" shortcut="uat-wubi3/x"><variant when="roots" label="{root:x}"/></key>
+    <key id="c" label="C" send="c" shortcut="uat-wubi3/c"><variant when="roots" label="{root:c}"/></key>
+    <key id="v" label="V" send="v" shortcut="uat-wubi3/v"><variant when="roots" label="{root:v}"/></key>
+    <key id="b" label="B" send="b" shortcut="uat-wubi3/b"><variant when="roots" label="{root:b}"/></key>
+    <key id="n" label="N" send="n" shortcut="uat-wubi3/n"><variant when="roots" label="{root:n}"/></key>
+    <key id="semicolon" role="semicolon" label=";" send=";" mark="false" when="table-extra=semicolon"/>
+    <key id="star" role="star" label="*" send="*" mark="false" when="table-extra=star"/>
+    <key id="space" role="space" kind="space" width="fill" label="{ime-name}" text-size="13" badge="{hold-badge}" sound="space" send="sym:space" swipe-axis="both" shortcut="space"/>
+    <key id="backspace" role="backspace" kind="function" width="2" icon="backspace" a11y="a11y_key_backspace" sound="delete" send="sym:BackSpace" repeat="true" swipe-axis="both" shortcut="backspace"/>
+  </row>
+</keyboard>

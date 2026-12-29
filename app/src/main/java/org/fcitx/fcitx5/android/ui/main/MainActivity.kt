@@ -18,9 +18,11 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
@@ -39,14 +41,15 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivityMainBinding
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.engine.rs.RustGuideOpening
+import org.fcitx.fcitx5.android.engine.rs.RustOpenedFile
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.Intro
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.pack.OpenedFile
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
-import org.fcitx.fcitx5.android.ui.main.settings.mergesIntoBase
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.ui.setup.imsNow
 import org.fcitx.fcitx5.android.utils.AppUtil
@@ -55,10 +58,10 @@ import org.fcitx.fcitx5.android.utils.navigateWithAnim
 import org.fcitx.fcitx5.android.utils.parcelable
 import org.fcitx.fcitx5.android.utils.queryFileName
 import org.fcitx.fcitx5.android.utils.toast
-import org.fcitx.fcitx5.android.utils.withLowercaseExtension
 import splitties.views.topPadding
 import timber.log.Timber
 import java.io.File
+import java.io.InputStream
 
 class MainActivity : AppCompatActivity() {
 
@@ -102,8 +105,13 @@ class MainActivity : AppCompatActivity() {
             // no up arrow at the top level (system back still leaves)
             supportActionBar?.setDisplayHomeAsUpEnabled(!dest.hasRoute<SettingsRoute.Index>())
         }
-        // recreated: the pages are restored and the intent was acted on
-        val entry = if (savedInstanceState == null) processIntent(intent) else GuidePolicy.Entry.LAUNCHER
+        // recreated: the pages are restored and the intent was acted on, but for a file still read or asked about
+        val unanswered = savedInstanceState?.getString(KEY_OPENED)?.toUri()
+        val entry = when {
+            savedInstanceState == null -> processIntent(intent)
+            unanswered != null -> openFile(unanswered)
+            else -> GuidePolicy.Entry.LAUNCHER
+        }
         opening = try {
             Hooks.opening(entry, savedInstanceState?.getBoolean(KEY_DECIDE))
         } catch (e: LinkageError) {
@@ -118,6 +126,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (opened?.isActive == true || asked?.isShowing == true) outState.putString(KEY_OPENED, openedUri?.toString())
         opening?.let { outState.putBoolean(KEY_DECIDE, it.saved(reading = introRead?.isActive == true)) }
     }
 
@@ -227,6 +236,10 @@ class MainActivity : AppCompatActivity() {
         return navController.navigateUp() || super.onSupportNavigateUp() || moveTaskToBack(false)
     }
 
+    private var opened: Job? = null
+    private var openedUri: Uri? = null
+    private var asked: AlertDialog? = null
+
     private fun processIntent(intent: Intent?): GuidePolicy.Entry {
         if (intent?.getBooleanExtra(EXTRA_HOME, false) == true) navController.popBackStack(SettingsRoute.Index, false)
         val action = intent?.action ?: return GuidePolicy.Entry.LAUNCHER
@@ -234,16 +247,7 @@ class MainActivity : AppCompatActivity() {
             // a file to import: nothing else shown over its question; one not opened asks nothing, as the launcher
             Intent.ACTION_VIEW -> {
                 val uri = intent.data?.takeIf { importable(this, it) } ?: return GuidePolicy.Entry.LAUNCHER
-                lifecycleScope.launch {
-                    val (kind, name) = withContext(Dispatchers.IO) {
-                        val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
-                        val kind = runCatching { contentResolver.openInputStream(uri)?.let { OpenedFile.of(it, name) } }.getOrNull()
-                        (kind ?: OpenedFile.OTHER) to name
-                    }
-                    // application/octet-stream's filter offers the app for every file of no known type: no question for those
-                    if (kind == OpenedFile.OTHER && !namedAsDictionary(name)) toast(R.string.opened_file_not_importable) else askImport(uri, kind)
-                }
-                return GuidePolicy.Entry.KEYBOARD_ROUTE
+                return openFile(uri)
             }
             Intent.ACTION_RUN -> {
                 val route = try {
@@ -268,40 +272,102 @@ class MainActivity : AppCompatActivity() {
                     // the keyboard refuses a longer one before sending; another app's is refused here
                     if (route.content.length > QuickPhraseBook.MAX_CONTENT) return came
                     // quick input's page with its editor changed: it asks before that is dropped
-                    val page = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)?.childFragmentManager?.primaryNavigationFragment
-                    if ((page as? QuickPhraseFragment)?.takeRequest(route) == true) return came
+                    if ((shownPage() as? QuickPhraseFragment)?.takeRequest(route) == true) return came
                 }
-                navController.popBackStack(SettingsRoute.Index, false)
-                navController.navigateWithAnim(SettingsRoute.now(route))
+                // not a file's question: none to open again if this one goes with the activity
+                openedUri = null
+                leavePage {
+                    navController.popBackStack(SettingsRoute.Index, false)
+                    navController.navigateWithAnim(SettingsRoute.now(route))
+                }
                 return came
             }
         }
         return GuidePolicy.Entry.LAUNCHER
     }
 
+    private fun shownPage(): Fragment? =
+        supportFragmentManager.findFragmentById(R.id.nav_host_fragment)?.childFragmentManager?.primaryNavigationFragment
+
+    /** [open] at once, or once the user drops what the page shown holds typed. */
+    private fun leavePage(open: () -> Unit) {
+        asked?.dismiss()
+        if ((shownPage() as? HoldsTyped)?.typed != true) return open()
+        asked = AlertDialog.Builder(this)
+            .setMessage(R.string.quick_phrase_discard_confirm)
+            .setNegativeButton(R.string.quick_phrase_keep_editing, null)
+            .setPositiveButton(R.string.quick_phrase_discard) { _, _ -> open() }
+            .show()
+    }
+
+    private fun openFile(uri: Uri): GuidePolicy.Entry {
+        // the last one opened is the one asked about
+        opened?.cancel()
+        asked?.dismiss()
+        openedUri = uri
+        opened = lifecycleScope.launch {
+            val kind = withContext(Dispatchers.IO) {
+                val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
+                try {
+                    Hooks.openedKind(runCatching { contentResolver.openInputStream(uri) }.getOrNull(), name)
+                } catch (e: LinkageError) {
+                    Timber.w(e, "opened file: the engine did not load")
+                    null
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    // as the guide's
+                    Timber.w(e, "opened file: the engine failed")
+                    null
+                }
+            }
+            // application/octet-stream's filter offers the app for every file of no known type: no question for those
+            when (kind) {
+                null -> toast(R.string.engine_unavailable_here)
+                OpenedFile.OTHER -> toast(R.string.opened_file_not_importable)
+                else -> askImport(uri, kind)
+            }
+        }
+        return GuidePolicy.Entry.KEYBOARD_ROUTE
+    }
+
     private fun askImport(uri: Uri, kind: OpenedFile) {
-        if (kind == OpenedFile.BACKUP) {
-            // the backup page asks with what the backup holds
-            navController.popBackStack(SettingsRoute.Index, false)
-            navController.navigateWithAnim(SettingsRoute.Backup(uri))
+        // these pages ask with what the file holds
+        val page = when (kind) {
+            OpenedFile.BACKUP -> SettingsRoute.Backup(uri)
+            OpenedFile.THEME -> SettingsRoute.OpenedLook(uri, layout = false)
+            OpenedFile.LAYOUT -> SettingsRoute.OpenedLook(uri, layout = true)
+            OpenedFile.SCHEME -> SettingsRoute.ShuangpinSchemes(uri)
+            OpenedFile.PACK, OpenedFile.DICTIONARY, OpenedFile.OTHER -> null
+        }
+        if (page != null) {
+            leavePage {
+                navController.popBackStack(SettingsRoute.Index, false)
+                navController.navigateWithAnim(page)
+            }
             return
         }
         val pack = kind == OpenedFile.PACK
-        AlertDialog.Builder(this)
+        asked = AlertDialog.Builder(this)
             .setTitle(if (pack) R.string.packs else R.string.pinyin_dict)
             .setMessage(if (pack) R.string.whether_import_pack else R.string.whether_import_dict)
             .setNegativeButton(android.R.string.cancel) { _, _ -> }
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                navController.popBackStack(SettingsRoute.Index, false)
-                if (pack) {
-                    // the packs page shows its progress and results
-                    if (!PackImports.start(this, listOf(uri))) toast(R.string.pack_import_busy)
-                    navController.navigateWithAnim(SettingsRoute.Packs)
-                } else {
-                    navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                leavePage {
+                    navController.popBackStack(SettingsRoute.Index, false)
+                    if (pack) {
+                        // the packs page shows its progress and results
+                        PackImports.busy()?.let { toast(it) } ?: PackImports.start(this, listOf(uri))
+                        navController.navigateWithAnim(SettingsRoute.Packs)
+                    } else {
+                        navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                    }
                 }
             }
             .show()
+    }
+
+    override fun onDestroy() {
+        asked?.dismiss()
+        super.onDestroy()
     }
 
     override fun onStop() {
@@ -315,6 +381,7 @@ class MainActivity : AppCompatActivity() {
     @VisibleForTesting
     internal object Hooks {
         var opening: (GuidePolicy.Entry, Boolean?) -> RustGuideOpening = ::RustGuideOpening
+        var openedKind: (InputStream?, String?) -> OpenedFile = RustOpenedFile::of
     }
 
     companion object {
@@ -327,6 +394,7 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_HOME = "${BuildConfig.APPLICATION_ID}.EXTRA_HOME"
 
         private const val KEY_DECIDE = "guide_decide"
+        private const val KEY_OPENED = "opened_unanswered"
 
         /**
          * `content://`, or `file://` outside this app's own directories: read with the app's rights, such a path would import
@@ -344,10 +412,6 @@ class MainActivity : AppCompatActivity() {
             }
             else -> false
         }.also { if (!it) Timber.w("Not opened: ${uri.scheme} ${uri.path}") }
-
-        /** A name the dictionary import takes (its own export `.fxlb` too); a file named otherwise, or not at all, is none. */
-        internal fun namedAsDictionary(name: String?): Boolean =
-            name != null && (mergesIntoBase(name) || withLowercaseExtension(name).endsWith(".fxlb"))
     }
 
 }

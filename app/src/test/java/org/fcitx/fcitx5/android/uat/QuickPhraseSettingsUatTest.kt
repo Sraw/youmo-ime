@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Looper
 import android.view.View
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
@@ -86,8 +87,12 @@ class QuickPhraseSettingsUatTest {
         until("the page read") { st.page.view != null && KeyboardHarness.all(st.activity.window.decorView).any { it is FloatingActionButton } }
     }
 
+    // but the spinner of a page slow to read its files, up while a restored editor is not yet
     private fun dialog(): AlertDialog {
-        until("a dialog showing") { ShadowDialog.getLatestDialog()?.isShowing == true }
+        until("a dialog showing") {
+            val d = ShadowDialog.getLatestDialog()
+            d?.isShowing == true && KeyboardHarness.all(d.window!!.decorView).none { it is ProgressBar }
+        }
         return ShadowDialog.getLatestDialog() as AlertDialog
     }
 

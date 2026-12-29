@@ -18,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** The toolbar's 手写: where it is offered, when it writes, its ink and the letters faded. */
 class HandwritingModeTest {
@@ -33,6 +34,19 @@ class HandwritingModeTest {
         assertFalse(HandwritingMode.offered(InputMethodCatalog.ENGLISH, password = false))
         // a keyboard not told its input method yet
         assertFalse(HandwritingMode.offered("", password = false))
+    }
+
+    // Rust's handwriting by the same table, board/src/handwriting.rs
+    @Test
+    @Uat("HW-54")
+    fun writtenOnByTheTable() = assertRows(
+        File("../engine-rs/board/tests/data/handwriting_writable.tsv").readLines().filterNot { it.startsWith("#") }.map { it.split('\t') },
+        { it[0] },
+    ) { r ->
+        fun yes(i: Int) = r[i] == "yes"
+        val temp = HandwritingMode.tempMode(r[4], codeEmpty = !yes(5), quickInput = yes(3))
+        assertEquals("temp mode", yes(8), temp)
+        assertEquals("writable", yes(9), HandwritingMode.writable(r[1], yes(2), temp, letters = yes(6), touchExploring = yes(7)))
     }
 
     private data class Row(

@@ -2,7 +2,7 @@ name: Key Marks Everywhere
 
 # KeyMarksEverywhereUatTest alone, at SDK 35 and 29: every key of every keyboard (standard, 紧凑, floating,
 # one-handed, landscape), every pair of mark places the settings allow, nothing drawn over anything
-# else (specs/app.md). Half the app tests' time, so unit_test.yml leaves it out (-PskipExhaustive)
+# else (specs/keys.md). Half the app tests' time, so unit_test.yml leaves it out (-PskipExhaustive)
 # and it runs here: when what places a key's marks or draws its keys changes, and weekly for
 # whatever else moved them (a theme, a font, a dependency).
 
@@ -26,6 +26,9 @@ on:
       # the yield rules (scene.rules.KeyMarks) and the scene layout the test checks
       - "lib/keyboard-scene/src/commonMain/**"
       - "lib/keyboard-scene/build.gradle.kts"
+      # what the app draws with: the same rules and layout in Rust, and its binding
+      - "lib/engine-rs/scene/src/**"
+      - "lib/engine-binding/src/main/**"
       - "app/src/test/java/org/fcitx/fcitx5/android/uat/KeyMarksEverywhereUatTest.kt"
       - "app/src/test/java/org/fcitx/fcitx5/android/input/KeyboardHarness.kt"
       - "app/src/test/resources/robolectric.properties"

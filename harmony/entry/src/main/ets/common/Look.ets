@@ -2,6 +2,7 @@
 // page keeps on an unfolded or tablet screen.
 import { UIContext } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { SearchAim } from './SearchAim';
 
 export const GREY: Resource = $r('sys.color.font_secondary');
 export const FAINT: Resource = $r('sys.color.font_tertiary');
@@ -70,6 +71,22 @@ export struct PageBar {
   // the page's own back (a sheet open on it closes first); true when it took the press
   @Param onBack: () => boolean = () => false;
   @BuilderParam end: () => void = nothing;
+  // the page's scroll, for a result of settings search to bring its row into sight; [atEnd]: its rows are at a list's end
+  @Param scroller: Scroller | undefined = undefined;
+  @Param atEnd: boolean = false;
+  private aim: SearchAim | undefined = undefined;
+
+  aboutToAppear(): void {
+    const ask = SearchAim.asked(this.getUIContext());
+    if (ask !== undefined) {
+      this.aim = new SearchAim(this.getUIContext(), this.getUniqueId(), this.scroller, this.atEnd);
+      this.aim.point(ask.aim);
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.aim?.stop();
+  }
 
   build() {
     Row({ space: 4 }) {
@@ -150,6 +167,7 @@ export struct SwitchLine {
     .accessibilityDescription(this.summary)
     .accessibilityChecked(this.on)
     .onClick(() => this.put(!this.on))
+    .id(`row-${this.name}`)
   }
 }
 
@@ -230,6 +248,7 @@ export function pickRow(r: PickRow) {
     .width('100%')
     .padding({ top: 8, bottom: 8 })
     .opacity(r.offered ? 1 : 0.4)
+    .id(`row-${r.id}`)
   } else {
     Row({ space: 12 }) {
       pickWords({ title: r.title, summary: r.summary })
@@ -241,6 +260,7 @@ export function pickRow(r: PickRow) {
     .width('100%')
     .padding({ top: 8, bottom: 8 })
     .opacity(r.offered ? 1 : 0.4)
+    .id(`row-${r.id}`)
   }
 }
 

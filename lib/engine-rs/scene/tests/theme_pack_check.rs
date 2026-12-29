@@ -1,4 +1,4 @@
-//! Kotlin ThemePackCheckTest (ime-core): what a theme pack names, each by what it is, and its words hard to read.
+//! What a theme pack names, each by what it is, and its words hard to read.
 //! The Kotlin test's theme is the default look's; here the test data's material-light, which names no file either.
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -98,6 +98,19 @@ fn words_hard_to_read_on_their_keys_are_found_by_version() {
     assert_eq!(
         vec![false],
         pack_check::low_contrast(&theme("", "", "", "", &[("keyText", "#777777"), ("key", "#888888")]))
+    );
+}
+
+#[test]
+fn without_its_picture_a_key_is_over_the_background() {
+    let glass = theme("", "", "", "", &[("keyText", "#ffffff"), ("key", "#80000000"), ("background", "#ffffff")]);
+    assert!(pack_check::low_contrast(&glass).is_empty());
+    // half black over white: 128 grey, 3.9:1; a quarter: 1.8:1
+    assert!(pack_check::low_contrast_bare(&glass).is_empty());
+    let clear = theme("", "", "", "", &[("keyText", "#ffffff"), ("key", "#40000000"), ("background", "#ffffff")]);
+    assert_eq!(
+        (Vec::<bool>::new(), vec![false]),
+        (pack_check::low_contrast(&clear), pack_check::low_contrast_bare(&clear))
     );
 }
 

@@ -10,26 +10,38 @@ import android.graphics.RectF
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.core.TinyEngine
+import org.fcitx.fcitx5.android.core.putPunctuationTable
+import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
+import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.theme.KeyNames
+import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.ui.main.settings.cards.KeyboardGlyphView
+import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,8 +97,8 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(CustomKeyboards.choice("my-k17")!!.drawn)
     }
 
-    private fun openPage() {
-        prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER)
+    private fun openPage(lists: String = KeyLists.HEADER) {
+        prefs.set(AppPrefs.getInstance().internal.keyLists, lists)
         st.activity
         st.open(SettingsRoute.PopupOverrides)
     }
@@ -116,17 +128,57 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(keyCalled("WE").contentDescription.toString(), keyCalled("WE").contentDescription.endsWith(", $shared"))
         assertFalse(keyCalled("HJK").contentDescription.toString().endsWith(", $shared"))
         val we = dialogOf("WE")
-        assertTrue(KeyboardHarness.all(we.window!!.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.shortcut_shared_with, st.s(R.string.shortcut_page_g18)) })
+        assertTrue(KeyboardHarness.all(we.window!!.decorView).filterIsInstance<TextView>().any { it.text.startsWith(st.s(R.string.shortcut_shared_with, st.s(R.string.shortcut_page_g18))) })
         we.dismiss()
         st.idle()
-        // as the layout writes it: 哈哈 first, then 嘿
+        // what the layout writes held or swiped is not the key's: it is set here alone
         val ha = dialogOf("哈")
         assertTrue(ha.isShowing)
         ha.dismiss()
         st.idle()
         val list = KeyCaps.resolver(st.activity, "my-k17")!!.edit(KeyId("my-k17/ha"))
-        assertEquals(listOf("哈哈", "嘿"), list.items.take(2))
-        assertEquals("哈哈", list.first)
+        assertEquals(emptyList<String>(), list.items)
+        assertNull(list.first)
+    }
+
+    @Test
+    @Uat("KB-491")
+    fun aLettersLayoutsOwnKeysMayBeAnothersTap() {
+        File(dir, "uat-wubi3.xml").writeText(File("../uat/fixtures/layouts/uat-wubi3.layout").readText())
+        CustomKeyboards.forget("uat-wubi3")
+        val name = CustomKeyboards.choice("uat-wubi3")!!.name
+        k17()
+        keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "uat-wubi3")
+        keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, "my-k17")
+        openPage()
+        fun offered(tab: String, key: String): Boolean {
+            clickName(tab)
+            val dialog = dialogOf(key)
+            return KeyboardHarness.all(dialog.window!!.decorView).any { it.id == R.id.swipe_slot_press }.also {
+                dialog.dismiss()
+                st.idle()
+            }
+        }
+        assertTrue(offered(name, "X"))
+        assertFalse("three letters' key", offered("我的 17 键", "HJK"))
+    }
+
+    // the keyboard drawn over has no such key as it is typed on there: the items in their own order, not an empty card
+    @Test
+    @Uat("ST-544")
+    fun aKeyItsOwnWhenHidesIsEditedInAFlatList() {
+        k17 { it.replace("<key id=\"ha\"", "<key id=\"ha\" when=\"ime=english\"") }
+        assertTrue("ha\" when=\"ime=english\"" in File(dir, "my-k17.xml").readText())
+        keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-k17")
+        openPage("@2\nmy-k17/ha\tset\t*\t哈哈\t嘿")
+        clickName("我的 17 键")
+        val d = dialogOf("哈")
+        fun views() = KeyboardHarness.all(d.window!!.decorView)
+        assertTrue(views().filterIsInstance<MenuStage>().none())
+        val items = views().filter { it.hasOnClickListeners() }.mapNotNull { it.contentDescription?.toString()?.substringBefore(", ") }.toList()
+        assertTrue("$items", listOf("哈哈", "嘿").all { it in items })
+        d.dismiss()
+        st.idle()
     }
 
     // an app-named key is the app's: letters and swipes the layout's own, the long press and editor the 18 keys'; the layout
@@ -143,8 +195,8 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(app.toString(), app!!.items.indexOfFirst { it.text == "w" } < app.items.indexOfFirst { it.text == "e" })
         clickName("我的 17 键")
         val we = dialogOf("WE")
-        val items = KeyboardHarness.all(we.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
-        assertTrue(items.toString(), "w" in items && items.indexOf("w") < items.indexOf("e") && items.none { "我们" in it })
+        val items = we.characters()
+        assertTrue(items.toString(), "w" in items && "e" in items && items.none { "我们" in it })
         we.dismiss()
         st.idle()
         // let go: the page remade on the tab it had, which is gone
@@ -155,12 +207,12 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(full.isSelected)
     }
 
-    // a key name two layouts share is 共用, edited on its layout with its own default (嘿), not on the app board, which lacks it
+    // a key name two layouts share is 共用, edited on its layout with what the user set (嘿), not on the app board, which lacks it
     @Test
     fun aKeyOfItsOwnNameTwoLayoutsShareIsEditedOnItsLayout() {
         k17()
         val qwerty = BuiltInLayouts(st.activity).text("qwerty")!!.replaceFirst("id=\"qwerty\" name=\"26 键\"", "id=\"my-qw\" name=\"我的 26 键\" based-on=\"qwerty\"")
-            .replaceFirst("  <row>\n    <key id=\"symbols\"", "  <row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"my-k17/ha\"><popup from=\"list\"><item text=\"嘿\"/></popup></key></row>\n  <row>\n    <key id=\"symbols\"")
+            .replaceFirst("  <row>\n    <key id=\"symbols\"", "  <row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"my-k17/ha\"/></row>\n  <row>\n    <key id=\"symbols\"")
         assertTrue("my-k17/ha" in qwerty)
         File(dir, "my-qw.xml").writeText(qwerty)
         CustomKeyboards.forget("my-qw")
@@ -172,12 +224,12 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         prefs.set(keyboard.englishKeyboardLayout, "")
         keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-k17")
         keyboard.setImKeyboard(InputMethodCatalog.ENGLISH, ImKeyboard.CUSTOM, "my-qw")
-        openPage()
+        openPage("@2\nmy-k17/ha\tset\t*\t嘿")
         clickName("我的 17 键")
         val shared = st.s(R.string.shortcut_shared_tag)
         assertTrue(keyCalled("哈").contentDescription.toString(), keyCalled("哈").contentDescription.endsWith(", $shared"))
         val ha = dialogOf("哈")
-        val items = KeyboardHarness.all(ha.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
+        val items = ha.characters()
         assertTrue(items.toString(), "嘿" in items)
         ha.dismiss()
         st.idle()
@@ -232,11 +284,81 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         st.recreate()
         clickName(name)
         val d = dialogOf("D")
-        val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
+        val items = d.characters()
         assertTrue(items.toString(), listOf("+", "D", "ð", "U").all { it in items })
         d.dismiss()
         st.idle()
         assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
+    }
+
+    @Test
+    fun aKeyEnglishAloneShowsIsDrawnWithEnglishsMarks() {
+        st.api.chinesePunctuationCached = ChinesePunctuation.map
+        fun comma(vararg names: String): List<String> {
+            st.api.enabledIme = names.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+            openPage()
+            clickName(st.s(R.string.shortcut_page_function))
+            return KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<SceneKeyCell>().mapNotNull { it.keyNode }.single { it.shortcut == "fn/comma" }
+                .ops(false).filterIsInstance<Op.Text>().map { it.text }
+        }
+        assertEquals("，", comma(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH).first())
+        assertEquals(",", comma(InputMethodCatalog.ENGLISH).first())
+    }
+
+    // 滑动列's and 宠物's cards hold no keys, and what is on decides how a page's keys are drawn
+    @Test
+    @Uat("KB-552")
+    fun everyCardOfThePageOpensWithInputMethodsOn() {
+        val on = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH)
+        st.api.enabledIme = on.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+        openPage()
+        fun cards() = KeyboardHarness.all(st.activity.window.decorView).filter { (it.tag as? String)?.startsWith("view:keys/board/") == true }
+        val tags = cards().map { it.tag as String }.toList()
+        assertTrue(tags.toString(), listOf("scroll", "pet").all { "view:keys/board/$it" in tags })
+        tags.forEach { tag ->
+            val card = cards().first { it.tag == tag }
+            KeyboardHarness.all(card).first { it.hasOnClickListeners() }.performClick()
+            st.idle()
+            assertTrue(tag, cards().any { it.tag == tag })
+        }
+        st.recreate()
+        assertEquals(tags, cards().map { it.tag as String }.toList())
+    }
+
+    // the marks the host itself tells: its next start's first keyboard is English's, with none
+    @Test
+    @Uat("TBL-69")
+    fun withEnglishTheFirstTheChineseKeyboardsKeysAreDrawnWithTheHostsMarks() {
+        val home = File(folder.root, "home")
+        val host = startedHost(TinyEngine(home))
+        try {
+            runBlocking {
+                // the built-in table is not among the test's assets
+                host.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "，", ""), PunctuationMapEntry(".", "。", ""), PunctuationMapEntry(";", "；", "")))
+                host.setEnabledIme(arrayOf(InputMethodNames.KEYBOARD, InputMethodCatalog.PINYIN, InputMethodCatalog.STROKE))
+                host.reloadConfig()
+            }
+            assertEquals("the next start's", emptyMap<String, String>(), PunctuationStartKeys.known)
+            SettingsHarness(host = host).use { page ->
+                page.open(SettingsRoute.PopupOverrides)
+                fun drawn(tab: Int, shortcut: String): String {
+                    var v: android.view.View = KeyboardHarness.all(page.activity.window.decorView).filterIsInstance<TextView>().first { it.text.toString() == page.s(tab) }
+                    while (!v.hasOnClickListeners()) v = v.parent as android.view.View
+                    v.performClick()
+                    page.idle()
+                    return KeyboardHarness.all(page.activity.window.decorView).filterIsInstance<SceneKeyCell>().mapNotNull { it.keyNode }.first { it.shortcut == shortcut }
+                        .ops(false).filterIsInstance<Op.Text>().first().text
+                }
+                assertEquals("，", drawn(R.string.im_stroke, "stroke/8"))
+                assertEquals("，", drawn(R.string.shortcut_page_function, "fn/comma"))
+                page.open(SettingsRoute.T9Letters)
+                val one = KeyboardHarness.all(page.activity.window.decorView).filterIsInstance<SceneKeyCell>().first().keyNode!!.ops(false).filterIsInstance<Op.Text>().map { it.text }
+                assertTrue(one.toString(), one.any { "；" in it })
+            }
+        } finally {
+            host.stop()
+            PunctuationStartKeys.forget(appContext)
+        }
     }
 
     // 笔画's 3×3 and 0 are its own (stroke/1 … 9, stroke/0): a tab only while 笔画 is added, its keys as built in the nine keys' of their places
@@ -254,6 +376,12 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         st.recreate()
         clickName(name)
         for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。", "0")) keyCalled(label)
+        // drawn as the keyboard's keys
+        st.api.chinesePunctuationCached = ChinesePunctuation.map
+        st.recreate()
+        clickName(name)
+        fun drawn(label: String) = KeyboardHarness.all(keyCalled(label)).filterIsInstance<SceneKeyCell>().single().keyNode!!.ops(false).filterIsInstance<Op.Text>().map { it.text }
+        assertEquals(listOf("，", "。"), listOf("，", "。").map { drawn(it).first() })
         // each row in the keyboard's columns, not centred alone: 、 under 一, 。 under 丿, the 0 in the column right of them
         fun left(label: String) = IntArray(2).also { keyCalled(label).getLocationOnScreen(it) }[0].toFloat()
         fun right(label: String) = left(label) + keyCalled(label).width
@@ -278,7 +406,7 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         // the 0 ends at the picture's right edge
         assertEquals((glyph.width * (1 + KeyboardGlyphView.WIDTH_PART) - gap) / 2, picture[2][3].right, 0.5f)
         val d = dialogOf("丨")
-        val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
+        val items = d.characters()
         assertTrue(items.toString(), listOf("A", "2", "a", "c").all { it in items })
         d.dismiss()
         st.idle()

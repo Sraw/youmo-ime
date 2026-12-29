@@ -3,7 +3,7 @@ import Foundation
 /// What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 /// everything anew as it next opens.
 enum BackupTexts {
-    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。其他手机上的幽默输入法也能从它恢复它有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
+    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏（不含标了敏感的），存成一个文件。其他手机上的幽默输入法也能从它恢复它有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
     private static let nextOpen = "键盘下次打开时生效。"
     private static let busy = "上次恢复还没做完。点「接着做上次恢复」再试一次。"
 
@@ -18,6 +18,7 @@ enum BackupTexts {
         case .rareChars: return "生僻字屏蔽"
         case .voiceWriting: return "语音写法"
         case .auxCode: return "辅助码码表"
+        case .shuangpin: return "双拼方案"
         case .quickPhrase: return "快速输入"
         case .quickPhraseState: return "快速输入的开关"
         case .dictionary: return "词库"
@@ -73,7 +74,9 @@ enum BackupTexts {
             case .badItem: line = "\(kind)：读不出来、不完整或键盘放不下，没有恢复"
             case .tooMany: line = "\(kind)：iPhone 上已有 100 个，没有恢复"
             }
-            return s.examples.isEmpty ? line : "\(line) (\(s.examples.joined(separator: ", "))\(s.count > s.examples.count ? "…" : ""))"
+            // a setting's key is no name for the user
+            let names = s.kind == .settings ? settingTitles(keys: s.examples, english: false) : s.examples
+            return names.isEmpty ? line : "\(line) (\(names.joined(separator: ", "))\(s.count > names.count ? "…" : ""))"
         }.joined(separator: "\n")
     }
 
@@ -90,6 +93,8 @@ enum BackupTexts {
         let lines = lacks.filter { $0.kind != .settings || $0.why == .badValue }.map { l -> String in
             if l.kind == .settings { return "设置 (\(lists[l.what] ?? l.what))：取值太长或认不出，没有带上" }
             let what = "\(name(l.kind)) (\(l.what.split(separator: "/").last ?? ""))"
+            // not in the file at all
+            if l.kind == .learning { return "\(what)：太大，没有备份" }
             return l.why == .tooBig ? "\(what)：这一项太大，恢复时会跳过" : "\(what)：名字不能用，或和另一个只差大小写，没有带上"
         }
         return ((learning ? [] : ["学到的词没有带上：还没有文字包，或它现在打不开"])
@@ -100,7 +105,11 @@ enum BackupTexts {
         switch e {
         case .keyboardBusy: return "键盘还在用学到的词，没等到它放手：什么都没有动。收起键盘，稍后再试"
         case .wordsUnread: return "学到的词现在读不出来：什么都没有动。腾出一些空间，再试一次"
+        case .learningBackup: return "这是学到的词的备份，不是「备份全部」的：到「词库与短语 → 导入和导出词库」里选它。什么都没有恢复"
         case .noPack: return "学到的词要用文字包才能换回去：先导入文字包，再撤销。什么都没有动"
+        case .clipboardBusy: return "剪贴板或快速输入正忙，没等到：什么都没有动。过一会儿再试"
+        case .clipboardFull: return "存储空间不够，剪贴板存不下：什么都没有动。腾出一些空间再试"
+        case .clipboardFailed: return "剪贴板现在用不了：什么都没有动。稍后再试，还不行就重启手机"
         case .clipboardUnread:
             return "上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在「剪贴板」里全部清空（收藏也会删掉），再恢复"
         }
@@ -147,9 +156,30 @@ enum BackupTexts {
         return room ? "上次恢复还没做完：存储空间不够。腾出一些空间后，点「接着做上次恢复」。" : busy
     }
 
-    static func restored(tooMany words: UInt64) -> String {
-        "已恢复，键盘下次打开时生效" + (words > 0 ? "\n导入的词超过键盘放得下的，有 \(words) 个没有恢复" : "")
+    /// [undone]: Restores.undone's.
+    static func restored(tooMany words: UInt64?, undone: (RestoredUndone, from: String)? = nil) -> String {
+        "已恢复，键盘下次打开时生效" + (words == 0 ? "" : "\n" + tooMany(words))
+            + (undone.map { "\n" + kept($0.0, $0.from) } ?? "")
     }
+
+    /// [words] of a restore's imported ones let go for the keyboard's memory; nil: they could not be.
+    static func tooMany(_ words: UInt64?) -> String {
+        words.map { "导入的词超过键盘放得下的，有 \($0) 个没有恢复" }
+            ?? "导入的词超过键盘放得下的，现在又存不下改动，没能撤掉：腾出空间后到「导入和导出词库」里撤掉几批"
+    }
+
+    private static func kept(_ u: RestoredUndone, _ from: String) -> String {
+        let names = u.commands.map(command).joined(separator: "、")
+        // no other platform by name: the App Store refuses it (2.3.10)
+        return "有 \(u.commands.count) 个命令这台手机用不了：\(names)。都留着，\(u.worksOn == from ? "换回原来的手机" : "换到能用它们的手机")照常。"
+    }
+
+    /// The bar's buttons Android alone has, by the names of its settings.
+    private static let androids = [
+        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮", "voice_board": "悬浮语音键盘按钮",
+    ]
+
+    private static func command(_ key: String) -> String { CommandNames.all[key] ?? androids[key] ?? ToolbarWorks.name(key) }
 
     static func abandonAsk(_ p: BackupPending) -> String {
         p.unreadable ? "上次恢复的记录读不出来。放弃后 iPhone 保持现在的样子。继续吗？" : "已经换上的会换回恢复前的样子，还没换的不再换。\(nextOpen)继续吗？"

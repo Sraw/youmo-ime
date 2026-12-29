@@ -226,6 +226,16 @@ class FieldLeftUatTest {
         assertFalse(offer in h.noticeTexts())
     }
 
+    /** What was said as the box finishes is typed in it: offered as well, a tap would put it in twice. */
+    @Test
+    fun whatWasSaidAsTheSameBoxRestartedIsNotOfferedOnTop() {
+        h.start(fieldId = LAYOUTS)
+        h.service.commitVoiceLeaving("人")
+        h.restart()
+        assertEquals("人", text)
+        assertFalse(h.noticeTexts().toString(), offer in h.noticeTexts())
+    }
+
     @Test
     @Uat("HW-09")
     fun theKeyboardPutAwayItGoesIn() {

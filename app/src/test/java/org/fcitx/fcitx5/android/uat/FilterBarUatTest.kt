@@ -217,19 +217,23 @@ class FilterBarUatTest {
 
     @Test
     @Uat("PY-145", "TBL-94")
-    fun aTableHasStrokesAloneStrokeNoneAndEnglishNoBar() {
+    fun aTableHasStrokesAndTonesStrokeTonesAloneAndEnglishNoBar() {
         start(InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN"))
         page()
         assertEquals(string(R.string.a11y_filter_singles_off), said().first())
-        assertTrue(said().toString(), string(R.string.a11y_key_stroke_h) in said() && string(R.string.a11y_filter_tones) !in said() &&
-            string(R.string.a11y_filter_strokes) !in said() && string(R.string.a11y_filter_tone_1) !in said())
+        assertTrue(said().toString(), string(R.string.a11y_key_stroke_h) in said() && string(R.string.a11y_filter_tone_1) !in said())
+        assertTrue(said().toString(), string(R.string.a11y_filter_strokes) in said() || string(R.string.a11y_filter_tones) in said())
         val ends = { listOf(h.keys(bar()!!).first().bounds.left, h.keys(bar()!!).last().bounds.right) }
         val table = ends()
         close()
-        // 笔画's typed strokes filter already: 全/单 and × alone, where pinyin's are
+        // 笔画's typed strokes filter already: tones alone, 全/单 and × where a table's are
         start(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"))
         page()
-        assertEquals(listOf(R.string.a11y_filter_singles_off, R.string.a11y_filter_clear).map(::string), said())
+        assertEquals(
+            listOf(R.string.a11y_filter_singles_off, R.string.a11y_filter_tone_1, R.string.a11y_filter_tone_2,
+                R.string.a11y_filter_tone_3, R.string.a11y_filter_tone_4, R.string.a11y_filter_clear).map(::string),
+            said(),
+        )
         assertEquals(table, ends())
         close()
         start(KeyboardHarness.ENGLISH)

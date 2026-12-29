@@ -63,7 +63,7 @@ object RustGuide {
 
     /** Each of [pages] or its stand-in for [uses]; who a feature is for the app says ([GuideFeature.availableTo]). */
     fun shownTo(pages: List<GuidePage>, uses: Uses): List<GuidePage> =
-        guideShownTo(pages.map { it.toRs() }, GuideFeature.entries.filter { it.availableTo(uses) }.map { it.name }).map { it.toKotlin() }
+        guideShownTo(pages.map { it.toRs() }, GuideFeature.entries.filter { it.availableTo(uses, RustImKeyboards) }.map { it.name }).map { it.toKotlin() }
 
     fun shownTo(intro: Intro, uses: Uses): Intro = intro.copy(pages = shownTo(intro.pages, uses))
 

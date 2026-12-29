@@ -6,9 +6,14 @@ package org.fcitx.fcitx5.android.uat
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.preference.PreferenceManager
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.AppHostStrings
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -49,6 +54,51 @@ class AppLanguageUatTest {
         KeyboardHarness().use { h ->
             h.start()
             assertTrue(h.texts().toString(), h.described("Emoji") != null)
+        }
+    }
+
+    // the host's texts and the toasts are the application's: no activity gives it the language
+    @Test
+    @Uat("QU-01")
+    @Config(qualifiers = "en-rUS-w393dp-h851dp-port-440dpi")
+    fun whatTheAppSaysOutsideAPageIsInTheLanguagePicked() {
+        fun said() = listOf(AppHostStrings(appContext).quickPhrase, appContext.getString(R.string.user_data_exported, "x"))
+        val english = said()
+        AppLanguage.set("zh-CN")
+        assertEquals(listOf("快速输入: ", "已备份到 x"), said())
+        AppLanguage.set("")
+        assertEquals(english, said())
+    }
+
+    // appcompat takes the application's languages for the phone's as it is told: the old pick's would stay on the page
+    @Test
+    @Uat("ST-25")
+    @Config(qualifiers = "en-rUS-w393dp-h851dp-port-440dpi")
+    fun theApplicationIsInTheLanguagePickedBeforeAppcompatIsTold() {
+        fun language() = appContext.resources.configuration.locales[0].language
+        val atTelling = mutableListOf<String>()
+        mockkStatic(AppCompatDelegate::class)
+        try {
+            every { AppCompatDelegate.setApplicationLocales(any()) } answers { atTelling += language() }
+            AppLanguage.set("zh-CN")
+            AppLanguage.set("")
+        } finally {
+            unmockkStatic(AppCompatDelegate::class)
+        }
+        assertEquals(listOf("zh", "en"), atTelling)
+    }
+
+    // a backup brings the app's copy alone
+    @Test
+    @Uat("ST-25")
+    fun aRestoredLanguageIsThePagesTooFromTheNextStart() {
+        val copy = AppPrefs.getInstance().internal.appLanguage
+        for (restored in listOf("zh-CN", "")) {
+            AppLanguage.set("en")
+            copy.setValue(restored)
+            assertEquals("ticked, so that English can be picked", restored, AppLanguage.current())
+            FcitxApplication.getInstance().startPrefs(PreferenceManager.getDefaultSharedPreferences(appContext))
+            assertEquals(restored, AppCompatDelegate.getApplicationLocales().toLanguageTags())
         }
     }
 

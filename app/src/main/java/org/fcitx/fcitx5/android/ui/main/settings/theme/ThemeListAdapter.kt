@@ -80,8 +80,6 @@ abstract class ThemeListAdapter : RecyclerView.Adapter<ThemeListAdapter.ViewHold
         else -> index
     }
 
-    fun removeTheme(name: String) = removeAt(entries.indexOfFirst { it.name == name })
-
     /** A pack and a 3.0 theme of the same name are two cards. */
     fun removeTheme(theme: Theme) = removeAt(
         entries.indexOfFirst {
@@ -114,6 +112,8 @@ abstract class ThemeListAdapter : RecyclerView.Adapter<ThemeListAdapter.ViewHold
 
     fun replaceTheme(theme: Theme) {
         val index = entries.indexOfFirst { it.name == theme.name }
+        // a list not yet shown its themes, the page made anew behind the picker
+        if (index < 0) return prependTheme(theme)
         entries.removeAt(index)
         entries.add(0, theme)
         activeIndex = indexAfterReplace(index, activeIndex)

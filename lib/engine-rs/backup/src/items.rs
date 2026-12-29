@@ -5,6 +5,7 @@ use crate::Refusal;
 use crate::manifest::Item;
 use crate::paths::{fold, valid_id};
 use crate::slot::Place;
+use youmo_engine::pinyin::own_schemes::{KNOWN, id_of};
 
 /// The newest `v` of every kind this reader knows; a higher one is skipped (`NewerItem`).
 pub const KNOWN_V: u64 = 1;
@@ -20,6 +21,8 @@ pub enum ItemKind {
     RareChars,
     VoiceWriting,
     AuxCode,
+    /// one of the user's 双拼 schemes, or the table of the ids they had
+    Shuangpin,
     QuickPhrase,
     /// which of the built-in tables are off, and when each of the user's was used: apart, as an earlier app refuses
     /// the phrases beside any file but a `.mb`
@@ -84,7 +87,7 @@ pub enum Dst {
     Android,
 }
 
-pub const ALL: [ItemKind; 17] = [
+pub const ALL: [ItemKind; 18] = [
     ItemKind::Settings,
     ItemKind::InputMethods,
     ItemKind::Learning,
@@ -94,6 +97,7 @@ pub const ALL: [ItemKind; 17] = [
     ItemKind::RareChars,
     ItemKind::VoiceWriting,
     ItemKind::AuxCode,
+    ItemKind::Shuangpin,
     ItemKind::QuickPhrase,
     ItemKind::QuickPhraseState,
     ItemKind::Dictionary,
@@ -106,6 +110,9 @@ pub const ALL: [ItemKind; 17] = [
 
 /// The imported 辅助码 table in a backup.
 pub const AUX_CODE: &str = "engine/auxcode.txt";
+
+/// The user's 双拼 schemes' directory in a backup.
+pub const SCHEMES: &str = "engine/shuangpin/";
 
 /// The quick phrases' directory in a backup, and what goes with them.
 pub(crate) const QUICK_PHRASES: &str = "data/quickphrase.d/";
@@ -143,6 +150,7 @@ impl ItemKind {
             ItemKind::RareChars => "rarechars",
             ItemKind::VoiceWriting => "voice-writing",
             ItemKind::AuxCode => "auxcode",
+            ItemKind::Shuangpin => "shuangpin",
             ItemKind::QuickPhrase => "quickphrase",
             ItemKind::QuickPhraseState => "quickphrase-state",
             ItemKind::Dictionary => "dictionary",
@@ -189,7 +197,9 @@ impl ItemKind {
             ItemKind::QuickPhraseState => QUICK_PHRASE_STATE,
             ItemKind::Favorites => "clipboard/favorites.json",
             ItemKind::Android => "android/",
-            ItemKind::Dictionary | ItemKind::FcitxConfig | ItemKind::Theme | ItemKind::Layout => return None,
+            ItemKind::Shuangpin | ItemKind::Dictionary | ItemKind::FcitxConfig | ItemKind::Theme | ItemKind::Layout => {
+                return None;
+            }
         })
     }
 }
@@ -210,6 +220,14 @@ pub fn classify(item: &Item) -> Result<Option<(ItemKind, Dst)>, Refusal> {
         ItemKind::Android => Dst::Android,
         ItemKind::QuickPhraseState => Dst::QuickPhrases,
         ItemKind::AuxCode => root(RootId::Engine, &p["engine/".len()..]),
+        ItemKind::Shuangpin => {
+            let name = p.strip_prefix(SCHEMES).ok_or_else(corrupt)?;
+            // a later app's file beside them is not this one's to put there
+            if name != KNOWN && id_of(name).is_none() {
+                return if name.contains('/') { Err(corrupt()) } else { Ok(None) };
+            }
+            root(RootId::Engine, &p["engine/".len()..])
+        }
         // fcitx keeps quick phrases under data/ of its data directory, the rest at its top
         ItemKind::QuickPhrase => root(RootId::HostData, p),
         ItemKind::CustomPhrase | ItemKind::CommonWords | ItemKind::RareChars | ItemKind::VoiceWriting => {
@@ -327,6 +345,15 @@ mod tests {
         assert_eq!(d("customphrase", "data/pinyin/customphrase"), at(RootId::HostData, "pinyin/customphrase"));
         assert_eq!(d("quickphrase", "data/quickphrase.d/"), at(RootId::HostData, "data/quickphrase.d/"));
         assert_eq!(d("voice-writing", "data/voice/writing.txt"), at(RootId::HostData, "voice/writing.txt"));
+        assert_eq!(
+            d("shuangpin", "engine/shuangpin/own-3f9a1c07.youmosp"),
+            at(RootId::Engine, "shuangpin/own-3f9a1c07.youmosp")
+        );
+        assert_eq!(d("shuangpin", "engine/shuangpin/known.tsv"), at(RootId::Engine, "shuangpin/known.tsv"));
+        assert_eq!(d("shuangpin", "engine/shuangpin/later.bin"), None);
+        for bad in ["engine/shuangpin/../learn.log", "engine/shuangpin/a/b", "engine/own-3f9a1c07.youmosp"] {
+            assert!(dst("shuangpin", bad).is_err(), "{bad}");
+        }
         assert_eq!(d("auxcode", "engine/auxcode.txt"), at(RootId::Engine, youmo_engine::stroke::aux_code::IMPORTED));
         assert_eq!(
             d("dictionary", "data/pinyin/dictionaries/a.txt.gz"),

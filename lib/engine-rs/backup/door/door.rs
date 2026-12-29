@@ -30,7 +30,7 @@ macro_rules! mirrors {
 mirrors! {
     BackupPlatform of Platform { Android, Ios, Ohos, Windows, Mac, Linux }
     BackupKind of ItemKind {
-        Settings, InputMethods, Learning, EnglishBlocked, CustomPhrase, CommonWords, RareChars, VoiceWriting, AuxCode,
+        Settings, InputMethods, Learning, EnglishBlocked, CustomPhrase, CommonWords, RareChars, VoiceWriting, AuxCode, Shuangpin,
         QuickPhrase, QuickPhraseState, Dictionary, FcitxConfig, Theme, Layout, Favorites, Android,
     }
     /// Replace: the phone's taken away, the backup's put in its place; Merge: the phone's others kept; Clear: the
@@ -234,6 +234,8 @@ object! {
         pub time: i64,
         /// not written
         pub sensitive: bool,
+        /// the user's own folder it is in, "" for none
+        pub folder: String,
     }
 }
 
@@ -259,6 +261,8 @@ object! {
         pub settings_json: String,
         pub input_methods_json: String,
         pub favorites: Vec<BackupFavorite>,
+        /// the user's own folders of them, in their order
+        pub clip_folders: Vec<String>,
         pub custom_themes: Vec<BackupNamedPath>,
         pub android: Vec<BackupNamedPath>,
     }
@@ -498,7 +502,12 @@ impl Door {
     /// `learning`: the engine's copy of it; none where the App cannot reach the keyboard's.
     pub fn export(&self, c: BackupCaps, own: BackupOwn, learning: Option<Vec<u8>>, out: &str) -> Done<BackupSummary> {
         caught(|| {
-            let favorite = |f: BackupFavorite| b::Favorite { text: f.text, time: f.time, sensitive: f.sensitive };
+            let favorite = |f: BackupFavorite| b::Favorite {
+                text: f.text,
+                time: f.time,
+                sensitive: f.sensitive,
+                folder: f.folder,
+            };
             let custom = |t: BackupNamedPath| b::CustomTheme { name: t.name, pack: t.path.into() };
             let own = b::Own {
                 build: unsigned(own.build),
@@ -508,6 +517,7 @@ impl Door {
                 input_methods_json: own.input_methods_json,
                 learning,
                 favorites: own.favorites.into_iter().map(favorite).collect(),
+                clip_folders: own.clip_folders,
                 custom_themes: own.custom_themes.into_iter().map(custom).collect(),
                 android: own.android.into_iter().map(|f| (f.name, f.path.into())).collect(),
             };
@@ -653,6 +663,13 @@ impl Door {
     pub fn drop_kept(&self) -> Done<()> {
         caught(|| Ok(b::drop_kept(&self.roots)?))
     }
+}
+
+/// What the settings' pages call [keys], a skip's examples; one with no row there has none.
+pub fn setting_titles(keys: &[String], english: bool) -> Vec<String> {
+    use youmo_settings::search::{index::title, words::Language};
+    let language = if english { Language::English } else { Language::Chinese };
+    keys.iter().filter_map(|k| title(k, language)).map(Into::into).collect()
 }
 
 #[cfg(test)]

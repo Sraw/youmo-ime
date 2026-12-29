@@ -20,8 +20,16 @@ struct DataFile: FileDocument {
 }
 
 enum PhraseEdits {
-    /// Letters alone, lower case, as the engine matches keys.
-    static func key(_ typed: String) -> String { typed.lowercased().filter { $0.isASCII && $0.isLetter } }
+    /// Where [order] puts a phrase, on or off; not abs, which traps on the least Int32.
+    static func place(_ order: Int32) -> Int32 { Int32(clamping: order.magnitude) }
+
+    /// Where the phrases at the places [picked] of [old] are in [new], the nth of several alike the nth still.
+    static func followed(_ picked: Set<Int>, from old: [CustomPhrase], to new: [CustomPhrase]) -> Set<Int> {
+        guard !picked.isEmpty, old != new else { return picked }
+        let now = Dictionary(grouping: new.indices) { new[$0] }
+        let was = Dictionary(grouping: old.indices) { old[$0] }
+        return Set(was.flatMap { p, at in zip(at, now[p] ?? []).filter { picked.contains($0.0) }.map(\.1) })
+    }
 }
 
 struct PhrasesView: View {
@@ -38,46 +46,58 @@ struct PhrasesView: View {
     @State private var busy = false
     @State private var undo: Undo?
     @State private var editing: Editing?
+    @State private var picking = EditMode.inactive
+    /// By place in [list].
+    @State private var picked: Set<Int> = []
     @State private var problem: String?
     @State private var importing = false
     @State private var exported: DataFile?
 
     var body: some View {
-        List {
+        List(selection: $picked) {
             Section {
                 ForEach(Array(list.enumerated()), id: \.offset) { at, p in
+                    let form = phraseForm(value: p.value)
                     // beside the switch, not its label: VoiceOver reads a Toggle with its label as the switch alone
                     HStack {
                         Button { editing = Editing(isNew: false, phrase: p) } label: {
-                            SettingLabel(title: p.value, summary: "\(p.key) · 第 \(abs(p.order)) 位").lineLimit(2)
+                            SettingLabel(title: form.text, summary: "\(p.key) · 第 \(PhraseEdits.place(p.order)) 位\(form.ticked ? " · 变量" : "")").lineLimit(2)
                                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        // a tap picks the row then
+                        .allowsHitTesting(picking != .active)
                         .accessibilityHint("编辑")
                         .accessibilityIdentifier("phrase-\(p.key)")
-                        Toggle("启用「\(p.value)」", isOn: Binding(get: { p.order > 0 }, set: { on in
+                        Toggle("启用「\(form.text)」", isOn: Binding(get: { p.order > 0 }, set: { on in
                             var next = list
-                            next[at].order = (on ? 1 : -1) * abs(p.order)
+                            next[at].order = (on ? 1 : -1) * PhraseEdits.place(p.order)
                             problem = save(next)
                         }))
                         .labelsHidden()
+                        .disabled(picking == .active)
                         .accessibilityIdentifier("phraseOn-\(p.key)")
                     }
                     .swipeActions {
                         Button("删除", role: .destructive) {
-                            problem = save(list.enumerated().filter { $0.offset != at }.map(\.element), said: "已移除 \(p.value)")
+                            problem = save(list.enumerated().filter { $0.offset != at }.map(\.element), said: "已移除 \(form.text)")
                         }
                     }
                 }
             } footer: {
                 Text(unread ? "没能读出自定义短语，这里先不显示也不保存，免得盖掉原来的。稍后重新打开这一页。" :
-                    "打拼音时打一个缩写出一段话，比如 dz 出你的地址。改动在下次打开键盘时生效。")
+                    "打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」。改动在下次打开键盘时生效。")
             }
         }
-        .navigationTitle("自定义短语")
+        .environment(\.editMode, $picking)
+        .navigationTitle(picking == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : "自定义短语")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            PickBar(editing: $picking, picked: $picked, all: Array(list.indices), removal: "删除", busy: busy) {
+                let left = list.enumerated().filter { !picked.contains($0.offset) }.map(\.element)
+                problem = save(left, said: "已移除 \(picked.count) 个项目")
+                (picking, picked) = (.inactive, [])
+            } more: {
                 Button("添加", systemImage: "plus") {
                     editing = Editing(isNew: true, phrase: CustomPhrase(key: "", order: 1, value: ""))
                 }
@@ -91,12 +111,15 @@ struct PhrasesView: View {
             }
         }
         .overlay { if busy { ProgressView() } }
-        .offering($undo) { problem = save(text: $0.text) }
+        .offering($undo, busy: busy) { u in
+            (undo, problem) = page.takeBack(u)
+            load()
+        }
         .sheet(item: $editing) { e in
             PhraseEditor(phrase: e.phrase, isNew: e.isNew) { p in
                 var next = list
                 if !e.isNew, let at = next.firstIndex(of: e.phrase) { next[at] = p } else { next.append(p) }
-                return save(next, said: "\(e.isNew ? "已添加" : "已编辑") \(p.value)")
+                return save(next, said: "\(e.isNew ? "已添加" : "已编辑") \(phraseForm(value: p.value).text)")
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { r in
@@ -111,6 +134,8 @@ struct PhrasesView: View {
     }
 
     private func load() {
+        let before = list
+        defer { picked = PhraseEdits.followed(picked, from: before, to: list) }
         do {
             list = try phrasesOf(text: try page.read())
             unread = false
@@ -131,7 +156,7 @@ struct PhrasesView: View {
         defer { load() }
         do {
             try page.write(text)
-            undo = said.flatMap { said in before.map { Undo(said: said, text: $0) } }
+            undo = said.flatMap { said in before.map { Undo(said: said, text: $0, over: text) } }
             return nil
         } catch {
             return "没能保存：\(LearnedWords.describe(error))"
@@ -164,22 +189,32 @@ private struct PhraseEditor: View {
     let isNew: Bool
     /// What went wrong, nil once it is saved: what was typed stays till then.
     let done: (CustomPhrase) -> String?
+    // the value as it is read and typed, and whether it uses variables
+    @State private var form: PhraseForm
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
+
+    init(phrase: CustomPhrase, isNew: Bool, done: @escaping (CustomPhrase) -> String?) {
+        _phrase = State(initialValue: phrase)
+        (self.isNew, self.done) = (isNew, done)
+        _form = State(initialValue: phraseForm(value: phrase.value))
+    }
 
     var body: some View {
         EditSheet(title: isNew ? "添加" : "编辑", problem: problem, done: save) {
             Section("输入码") {
                 TextField("只用字母", text: $phrase.key).plainTyping().accessibilityIdentifier("phraseKey")
-                    .changed(phrase.key) { typed in phrase.key = PhraseEdits.key(typed) }
+                    .changed(phrase.key) { typed in phrase.key = phraseKeyTyped(typed: typed) }
             }
             Section("候选位置") {
-                Stepper("第 \(abs(phrase.order)) 位", value: Binding(get: { Int(abs(phrase.order)) }, set: {
+                Stepper("第 \(PhraseEdits.place(phrase.order)) 位", value: Binding(get: { Int(PhraseEdits.place(phrase.order)) }, set: {
                     phrase.order = (phrase.order < 0 ? -1 : 1) * Int32($0)
-                }), in: 1...99)
+                }), in: 1...Int(Int32.max))
             }
             Section("短语") {
-                GrowingField("短语", text: $phrase.value).accessibilityIdentifier("phraseValue")
+                GrowingField("短语", text: $form.text).accessibilityIdentifier("phraseValue")
+                Toggle("使用变量", isOn: $form.ticked).accessibilityIdentifier("phraseVariables")
+                if form.ticked { TextVariableHelp(text: $form.text) }
             }
         }
     }
@@ -187,9 +222,10 @@ private struct PhraseEditor: View {
     private func save() {
         if phrase.key.isEmpty {
             problem = "输入码不能为空"
-        } else if phrase.value.isEmpty {
+        } else if form.text.isEmpty {
             problem = "短语不能为空"
         } else {
+            phrase.value = phraseValue(text: form.text, ticked: form.ticked)
             problem = done(phrase)
             if problem == nil { dismiss() }
         }
@@ -210,6 +246,9 @@ struct CommonWordsView: View {
     /// Why the list is neither shown nor saved over.
     @State private var closed: String?
     @State private var editing: Editing?
+    @State private var choosing = EditMode.inactive
+    /// By text.
+    @State private var picked: Set<String> = []
     @State private var problem: String?
     @State private var picking = false
     @State private var made: CommonWordsImport?
@@ -231,13 +270,15 @@ struct CommonWordsView: View {
     }
 
     var body: some View {
-        List {
+        List(selection: $picked) {
             Section {
                 ForEach(list, id: \.text) { w in
                     Button { editing = Editing(word: w) } label: {
                         SettingLabel(title: "\(w.text) → \(w.replacements.joined(separator: "、"))", summary: keys(w))
                             .foregroundStyle(Color.primary)
                     }
+                    // a tap picks the row then
+                    .allowsHitTesting(choosing != .active)
                     .accessibilityIdentifier("common-\(w.text)")
                     .swipeActions {
                         Button("删除", role: .destructive) {
@@ -249,10 +290,14 @@ struct CommonWordsView: View {
                 Text(closed ?? "打一个词的拼音或首字母，先出你定的替换项，比如 mzp 出「米」「糸」。改动在下次打开键盘时生效。")
             }
         }
-        .navigationTitle("常用词")
+        .environment(\.editMode, $choosing)
+        .navigationTitle(choosing == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : "常用词")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            PickBar(editing: $choosing, picked: $picked, all: list.map(\.text), removal: "删除", busy: busy) {
+                problem = save(list.filter { !picked.contains($0.text) }, said: "已移除 \(picked.count) 个项目")
+                (choosing, picked) = (.inactive, [])
+            } more: {
                 Button("添加", systemImage: "plus") { editing = Editing(word: nil) }
                     .disabled(closed != nil)
                     .accessibilityIdentifier("addCommon")
@@ -266,7 +311,10 @@ struct CommonWordsView: View {
             }
         }
         .overlay { if busy { ProgressView() } }
-        .offering($undo) { problem = save(text: $0.text) }
+        .offering($undo, busy: busy) { u in
+            (undo, problem) = page.takeBack(u)
+            load()
+        }
         .confirmationDialog("删除全部 \(list.count) 个常用词？", isPresented: $deletingAll, titleVisibility: .visible) {
             Button("全部删除", role: .destructive) { problem = save([], said: "已移除 \(list.count) 个项目") }
         }
@@ -291,6 +339,7 @@ struct CommonWordsView: View {
     }
 
     private func load() {
+        defer { picked.formIntersection(list.map(\.text)) }
         do {
             let read = try commonWordsOf(text: try page.read())
             list = read ?? []
@@ -317,7 +366,7 @@ struct CommonWordsView: View {
         defer { load() }
         do {
             try page.write(text)
-            undo = said.flatMap { said in before.map { Undo(said: said, text: $0) } }
+            undo = said.flatMap { said in before.map { Undo(said: said, text: $0, over: text) } }
             return nil
         } catch {
             return "没能保存：\(LearnedWords.describe(error))"
@@ -388,9 +437,8 @@ private struct CommonWordEditor: View {
             LearnedWords.dictionary({ try $0.pinyinOf(text: text) }) { r in
                 busy = false
                 switch r {
-                case .success(let found?):
-                    pinyin = found
-                    put(text)
+                // filled in, not saved: a polyphone's word may read otherwise, for the user to check
+                case .success(let found?): (pinyin, problem) = (found, nil)
                 case .success(nil): problem = Self.unknown
                 case .failure(let e): problem = LearnedWords.describe(e)
                 }

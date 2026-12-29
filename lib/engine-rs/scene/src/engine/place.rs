@@ -1,4 +1,4 @@
-//! Kotlin `Place` and `Placed`: expanded rows laid out in a board's box, a pixel apart.
+//! Expanded rows laid out in a board's box, a pixel apart.
 use super::env::Env;
 use super::expand::{ExpandedRow, Item};
 use crate::layout::model::{OnSplit, RowSplit, Width};
@@ -26,6 +26,9 @@ struct Kept {
     at: f64,
     to: f64,
 }
+
+/// How the warning of a row squeezed into the board's columns starts.
+pub const WIDE: &str = "the row is ";
 
 struct Laid {
     items: Vec<(Item, i32, Width)>,
@@ -65,7 +68,7 @@ pub fn rows(
         spans.sort_by(|a, b| a.at.total_cmp(&b.at));
         let from = past(&spans, board.left);
         let room = (board.width() - taken(&spans)) / unit;
-        let laid = match &sizes {
+        let mut laid = match &sizes {
             None => Laid {
                 items: row.items.iter().map(|it| (it.clone(), 0, it.width())).collect(),
                 indent: row.indent,
@@ -73,17 +76,20 @@ pub fn rows(
             },
             Some(s) => split(row, s, columns, warnings),
         };
-        let widths = &laid.items;
-        let mut fixed = 0.0;
-        for w in widths {
-            fixed += if let Width::Units(u) = w.2 { u } else { 0.0 };
-        }
-        fixed = fixed + laid.indent + laid.end_indent;
-        let fills = widths.iter().filter(|w| w.2 == Width::Fill).count();
+        let mut fixed = fixed_of(&laid);
         let over = fixed > room + EPSILON;
         if over {
-            p.add(row.line, format!("the row is {} units wide here, over the {} it has", n(fixed), n(room)));
+            let wide = format!("{WIDE}{} units wide here, over the {} it has", n(fixed), n(room));
+            if room > EPSILON {
+                warnings.add(row.line, wide);
+                squeeze(&mut laid, fixed, room);
+                fixed = fixed_of(&laid);
+            } else {
+                p.add(row.line, wide);
+            }
         }
+        let widths = &laid.items;
+        let fills = widths.iter().filter(|w| w.2 == Width::Fill).count();
         let fill_units = if fills > 0 { kmax(0.0, room - fixed) / fills as f64 } else { 0.0 };
         let used = fixed + fill_units * fills as f64;
         let mut x = from + ((room - used) / 2.0 + laid.indent) * unit;
@@ -95,7 +101,7 @@ pub fn rows(
             let at = past(&spans, x);
             starts[i] = i == 0 || at > x + EPSILON;
             x = at;
-            if !over && reaches(&spans, x, w) {
+            if room > EPSILON && reaches(&spans, x, w) {
                 p.add(row.line, "an item reaches into the room an item across rows above takes");
             }
             let nr = item.rows();
@@ -126,7 +132,27 @@ pub fn rows(
         }
         kept.extend(new_kept);
     }
-    p.result(|| out.clone())
+    p.result(|| out)
+}
+
+fn fixed_of(laid: &Laid) -> f64 {
+    let mut fixed = 0.0;
+    for w in &laid.items {
+        fixed += if let Width::Units(u) = w.2 { u } else { 0.0 };
+    }
+    fixed + laid.indent + laid.end_indent
+}
+
+// each narrower by as much; a filling item, which no room is left for, counts as wide as the row's others are on average
+fn squeeze(laid: &mut Laid, fixed: f64, room: f64) {
+    let fills = laid.items.iter().filter(|w| w.2 == Width::Fill).count();
+    let one = fixed / kmax(1.0, (laid.items.len() - fills) as f64);
+    let by = room / (fixed + one * fills as f64);
+    for w in &mut laid.items {
+        w.2 = Width::Units(by * if let Width::Units(u) = w.2 { u } else { one });
+    }
+    laid.indent *= by;
+    laid.end_indent *= by;
 }
 
 fn bottoms(rows: &[ExpandedRow], board: &Rect, row: &dyn Fn(f64) -> f64) -> Vec<f64> {
@@ -215,13 +241,17 @@ pub fn unhalved(row: &ExpandedRow) -> Option<usize> {
     (n != 2 * split_keyboard::HALF_KEYS && n != ODD_HALVES).then_some(n)
 }
 
+const TEN: f64 = 2.0 * split_keyboard::HALF_KEYS as f64;
+
 fn split(row: &ExpandedRow, sizes: &Sizes, columns: f64, warnings: &mut Problems) -> Laid {
     let letter = sizes.letter * columns;
-    let scaled = |w: Width| if let Width::Units(u) = w { Width::Units(u * letter) } else { w };
+    // a letter of the ten that fill the board is as narrow as one of the halves, whatever the columns
+    let by = sizes.letter * TEN;
+    let scaled = |w: Width| if let Width::Units(u) = w { Width::Units(u * by) } else { w };
     let scale = || Laid {
         items: row.items.iter().map(|it| (it.clone(), 0, scaled(it.width()))).collect(),
-        indent: row.indent * letter,
-        end_indent: row.end_indent * letter,
+        indent: row.indent * by,
+        end_indent: row.end_indent * by,
     };
     if row.split == RowSplit::Scale {
         return scale();

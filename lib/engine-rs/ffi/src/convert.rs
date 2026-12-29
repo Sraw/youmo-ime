@@ -12,7 +12,7 @@ use youmo_engine::learn::control::learning_op::{
 };
 use youmo_engine::learn::control::{BackupOp, BackupResult, LearningOp, LearningResult};
 use youmo_engine::learn::record::Code;
-use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys, syllables};
+use youmo_engine::pinyin::{Corrections, Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys, syllables};
 use youmo_engine::reading::{CandidateCard, CardReading, CharCard, CharRow, Part, ReadingStyle, WordCard, WordRow};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
@@ -138,6 +138,7 @@ pub struct RsTouch {
     pub dy: f32,
     pub width_dp: f32,
     pub height_dp: f32,
+    pub stacked: bool,
     pub near: Vec<RsNear>,
 }
 
@@ -148,6 +149,7 @@ impl From<RsTouch> for Touch {
             dy: t.dy,
             width_dp: t.width_dp,
             height_dp: t.height_dp,
+            stacked: t.stacked,
             near: t
                 .near
                 .into_iter()
@@ -164,6 +166,7 @@ impl From<Touch> for RsTouch {
             dy: t.dy,
             width_dp: t.width_dp,
             height_dp: t.height_dp,
+            stacked: t.stacked,
             near: t
                 .near
                 .into_iter()
@@ -318,7 +321,7 @@ impl From<RsAction> for Action {
             RsAction::Context { context: c } => Action::Context(Context {
                 before: c.before.0,
                 cleared: c.cleared,
-                cleared_to: 0,
+                read_to: 0,
                 host: c.host,
                 started: c.started,
                 after: c.after.map(|a| a.0),
@@ -431,6 +434,8 @@ pub struct RsTableSettings {
     pub key_labels: Option<String>,
     #[cfg_attr(feature = "binding", uniffi(default = None))]
     pub top_on_next: Option<bool>,
+    #[cfg_attr(feature = "binding", uniffi(default = None))]
+    pub sentence: Option<bool>,
 }
 
 /// `EngineSettings`, enums by their Kotlin entries' names (`Z_ZH`, `HIGH`, `PINYIN`); a table's by its group (`Wubi`),
@@ -442,7 +447,11 @@ pub struct RsSettings {
     pub shuangpin_keys_shown: bool,
     pub shuangpin_unpaired_slips: bool,
     pub fuzzy: Vec<String>,
+    pub fuzzy_even: bool,
     pub typos: bool,
+    pub key_twice: bool,
+    pub key_missed: bool,
+    pub keys_swapped: bool,
     pub prediction: bool,
     pub space_picks_prediction: bool,
     pub emoji: bool,
@@ -473,6 +482,8 @@ pub struct RsSettings {
     /// 辅助码: `Off`, `Ziranma` or `Imported`.
     pub aux_code: String,
     pub aux_mode: String,
+    pub aux_button: bool,
+    pub aux_direct: bool,
     pub tone_mode: String,
 }
 
@@ -480,10 +491,14 @@ impl From<&RsSettings> for EngineSettings {
     fn from(s: &RsSettings) -> Self {
         EngineSettings {
             shuangpin: s.shuangpin.clone(),
+            // read by the engines from the user directory
+            own_scheme: None,
             shuangpin_keys_shown: s.shuangpin_keys_shown,
             shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
             fuzzy: s.fuzzy.iter().filter_map(|f| Fuzzy::of_name(f)).collect(),
+            fuzzy_even: s.fuzzy_even,
             typos: s.typos,
+            corrections: Corrections { twice: s.key_twice, missed: s.key_missed, swapped: s.keys_swapped },
             prediction: s.prediction,
             space_picks_prediction: s.space_picks_prediction,
             emoji: s.emoji,
@@ -505,6 +520,7 @@ impl From<&RsSettings> for EngineSettings {
                             order_by_use: t.order_by_use,
                             key_labels: t.key_labels.clone(),
                             top_on_next: t.top_on_next,
+                            sentence: t.sentence,
                         },
                     )
                 })
@@ -528,6 +544,8 @@ impl From<&RsSettings> for EngineSettings {
             symbols: s.symbols,
             aux_code: AuxScheme::of(&s.aux_code),
             aux_mode: StrokeMode::of(&s.aux_mode, StrokeMode::Head),
+            aux_button: s.aux_button,
+            aux_direct: s.aux_direct,
             tone_mode: StrokeMode::of(&s.tone_mode, StrokeMode::PerChar),
             stand_in: false,
         }
@@ -541,7 +559,11 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         shuangpin_keys_shown: s.shuangpin_keys_shown,
         shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
         fuzzy: s.fuzzy.iter().map(|f| f.name().to_string()).collect(),
+        fuzzy_even: s.fuzzy_even,
         typos: s.typos,
+        key_twice: s.corrections.twice,
+        key_missed: s.corrections.missed,
+        keys_swapped: s.corrections.swapped,
         prediction: s.prediction,
         space_picks_prediction: s.space_picks_prediction,
         emoji: s.emoji,
@@ -561,6 +583,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
                     order_by_use: t.order_by_use,
                     key_labels: t.key_labels.clone(),
                     top_on_next: t.top_on_next,
+                    sentence: t.sentence,
                 };
                 (k.clone(), t)
             })
@@ -582,6 +605,8 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
         aux_mode: s.aux_mode.key().into(),
+        aux_button: s.aux_button,
+        aux_direct: s.aux_direct,
         tone_mode: s.tone_mode.key().into(),
     }
 }
@@ -804,6 +829,7 @@ pub enum RsLearningOp {
     OnCandidate { on: RsOnCandidate },
     OnPage { on: RsOnCandidate },
     Undo { token: i64 },
+    UndoGone { token: i64 },
     UseHabits { on: bool },
     ClearRecent { span: RsSpan },
     ClearLearned { all: bool },
@@ -811,6 +837,8 @@ pub enum RsLearningOp {
     Saving,
     ListItems { list: RsListed },
     RemoveWords { words: Vec<RsUserWord> },
+    ForgetEnglish { texts: Vec<Utf16> },
+    EditWord { word: RsUserWord, text: Utf16, pinyin: Utf16 },
     RestoreCorrection { texts: Vec<Utf16> },
     VoiceAlways { text: Utf16, on: bool },
     RemoveItems { items: Vec<RsListedItem> },
@@ -827,6 +855,7 @@ impl From<RsLearningOp> for LearningOp {
             RsLearningOp::OnCandidate { on } => LearningOp::OnCandidate(on_candidate(on)),
             RsLearningOp::OnPage { on } => LearningOp::OnPage(on_candidate(on)),
             RsLearningOp::Undo { token } => LearningOp::Undo(token),
+            RsLearningOp::UndoGone { token } => LearningOp::UndoGone(token),
             RsLearningOp::UseHabits { on } => LearningOp::UseHabits(on),
             RsLearningOp::ClearRecent { span } => LearningOp::ClearRecent(match span {
                 RsSpan::TenMinutes => Span::TenMinutes,
@@ -843,6 +872,10 @@ impl From<RsLearningOp> for LearningOp {
                 RsListed::Demoted => Listed::Demoted,
             }),
             RsLearningOp::RemoveWords { words } => LearningOp::RemoveWords(user_words(words)),
+            RsLearningOp::ForgetEnglish { texts } => LearningOp::ForgetEnglish(units(texts)),
+            RsLearningOp::EditWord { word, text, pinyin } => {
+                LearningOp::EditWord { word: word.into(), text: text.0, pinyin: pinyin.0 }
+            }
             RsLearningOp::RestoreCorrection { texts } => LearningOp::RestoreCorrection(units(texts)),
             RsLearningOp::VoiceAlways { text, on } => LearningOp::VoiceAlways { text: text.0, on },
             RsLearningOp::RemoveItems { items } => LearningOp::RemoveItems(items.into_iter().map(Into::into).collect()),

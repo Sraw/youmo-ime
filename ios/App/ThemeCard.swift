@@ -60,6 +60,7 @@ final class ThemeCardView: UIView {
             try ThemeDrawing(source).draw("qwerty", to: keys)
         } catch {
             Shared.log.error("theme card: \(String(describing: error), privacy: .private)")
+            Journal.error("theme card not drawn", error)
         }
         if source.key != nil { drawGuard?.drew() }
     }

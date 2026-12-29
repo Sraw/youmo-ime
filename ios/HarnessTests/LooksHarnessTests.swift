@@ -61,6 +61,42 @@ final class LooksHarnessTests: HarnessCase {
         }
     }
 
+    /// A panel's words follow the system's text size: never under their own, and no larger than the panel holds.
+    func testAPanelsWordsFollowTheSystemsTextSize() {
+        func size(_ c: UIContentSizeCategory) -> CGFloat { UIFont.panel(16, .regular, UITraitCollection(preferredContentSizeCategory: c)).pointSize }
+        XCTAssertEqual(size(.extraSmall), 16)
+        XCTAssertEqual(size(.large), 16)
+        XCTAssertGreaterThan(size(.extraExtraExtraLarge), 18)
+        XCTAssertEqual(size(.accessibilityExtraExtraExtraLarge), 16 * 1.45, accuracy: 0.01)
+    }
+
+    /// ⋯'s cells and the line under them are whole in the largest text, nothing half under 关闭.
+    func testTheMorePanelIsWholeInTheLargestText() throws {
+        UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        defer { UIFont.panelTraits = nil }
+        try launch()
+        app.buttons["bar-menu"].tap()
+        app.buttons["bar-more"].tap()
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 5), app.debugDescription)
+        h.settle()
+        let scroll = try XCTUnwrap(view("more-panel")?.subviews.compactMap { $0 as? UIScrollView }.first)
+        XCTAssertLessThanOrEqual(scroll.contentSize.height, scroll.bounds.height + 0.5)
+    }
+
+    /// A held bar button's menu shows all its lines, 取消 whole under them.
+    func testAHeldBarButtonsLinesAllShow() throws {
+        try launch(["-testPanels", "YES"])
+        app.buttons["bar-menu"].tap()
+        app.buttons["bar-clipboard"].press(forDuration: 1)
+        XCTAssertTrue(app.buttons["toolbar-menu-cancel"].waitForExistence(timeout: 5), app.debugDescription)
+        h.settle()
+        let cancel = try XCTUnwrap(view("toolbar-menu-cancel")), menu = try XCTUnwrap(cancel.superview)
+        XCTAssertGreaterThanOrEqual(cancel.bounds.height, cancel.intrinsicContentSize.height - 0.5)
+        XCTAssertTrue(menu.bounds.contains(cancel.frame), "\(cancel.frame) in \(menu.bounds)")
+        let last = try XCTUnwrap(view("toolbar-settings"))
+        XCTAssertLessThanOrEqual(last.convert(last.bounds, to: menu).maxY, cancel.frame.minY)
+    }
+
     private func faces(under v: UIView) -> [CandidateFace] {
         (v as? CandidateFace).map { [$0] } ?? v.subviews.flatMap { faces(under: $0) }
     }
@@ -70,15 +106,145 @@ final class LooksHarnessTests: HarnessCase {
     func testTheFirstBlockIsUnderTheFirstCandidate() throws {
         try launch()
         typed("nihao")
-        XCTAssertNil(bar?.block, "pixel fills no first candidate of its own")
+        XCTAssertNil(bar?.theme.bar?.first.fill, "pixel fills no first candidate of its own")
         try launch(options: "candidate_first_block=true")
         typed("nihao")
-        XCTAssertNotNil(bar?.block)
+        XCTAssertNotNil(bar?.theme.bar?.first.fill)
         func filled(_ id: String) -> Bool {
             (view(id)?.layer.sublayers ?? []).contains { ($0 as? CAShapeLayer)?.fillColor != nil }
         }
         XCTAssertTrue(filled("cand-0"), "no block drawn under cand-0")
         XCTAssertFalse(filled("cand-1"), "a block under cand-1")
+    }
+
+    private static let styles = """
+    <style select="candidate" fill="#112233" radius="4dp" padding="0 9dp" gap="6dp" label-style="number"/>
+    <style select="candidate:first" color="#ff0000"/><style select="candidate comment" color="#0000ff"/>
+    <style select="preedit" color="#00ff00" cursor-color="#ff0000"/>
+    <style select="toolbar" fill="#445566"/><style select="editing" fill="#778899" radius="3dp"/>
+    <style select="picker:selected categories" fill="#0a0b0c" color="#fafbfc"/>
+    <style select="side-button" fill="#abcdef"/><style select="@landscape preedit" color="#010203"/>
+    <icon name="backspace" src="own.svg"/><icon name="toolbar-expand" src="own.svg"/><icon name="toolbar-collapse" src="own.svg"/>
+    """
+    private static let svg = """
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#ff0000" d="M2,2h20v20h-20z"/></svg>
+    """
+
+    // the bar on pixel, or on it with [styles]
+    private func dressed(_ styled: Bool) throws -> CandidateBar {
+        if h == nil { try harness() }
+        let dir = h.home.appendingPathComponent("test-themes/dressed", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let pixel = try XCTUnwrap(builtInThemeText(id: "pixel"))
+        try pixel.replacingOccurrences(of: "</theme>", with: Self.styles + "</theme>")
+            .write(to: dir.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
+        try Self.svg.write(to: dir.appendingPathComponent("own.svg"), atomically: true, encoding: .utf8)
+        try launch(options: styled ? "testTheme=dressed" : "")
+        h.controller?.panels.act("one_handed")
+        h.settle()
+        return try XCTUnwrap(bar)
+    }
+
+    private func codeColors(_ bar: CandidateBar, _ s: Typing.Shown) throws -> [UIColor] {
+        bar.show(s)
+        let text = try XCTUnwrap((view("preedit") as? UILabel)?.attributedText)
+        return (0..<text.length).map { text.attribute(.foregroundColor, at: $0, effectiveRange: nil) as? UIColor ?? (view("preedit") as? UILabel)?.textColor ?? .clear }
+    }
+
+    /// What a theme writes for the candidates, the code, the buttons and the panels is drawn; one that writes nothing has
+    /// the first word as the others, and a corrected piece of the code paler all the same.
+    // @Uat("TB-447", "PY-183")
+    func testTheThemesStylesReachTheBarAndThePanels() throws {
+        var typed = Typing.Shown.empty
+        (typed.preedit, typed.code, typed.cursor, typed.corrected) = ("nihoa", "ni|hoa", 2, [2...4])
+        (typed.candidates, typed.lead) = (["你好", "你"], 0)
+        func face(_ i: Int) throws -> CandidateFace.Look { try XCTUnwrap(view("cand-\(i)") as? CandidateFace).look }
+
+        var bar = try dressed(false)
+        var code = try codeColors(bar, typed)
+        XCTAssertEqual(code[3], code[5])
+        XCTAssertNotEqual(code[0], code[3], "the corrected piece paler")
+        XCTAssertEqual(code[0], code[2], "the cursor in the code's colour")
+        XCTAssertEqual(try codeColors(bar, typed), code)
+        // its first letters: the label's own colour is read off them once shown
+        var first = typed
+        (first.preedit, first.code, first.cursor, first.corrected) = ("zhonguo", "zhonguo", -1, [0...3])
+        let once = try codeColors(bar, first)
+        XCTAssertNotEqual(once[0], once[4])
+        XCTAssertEqual(once[4], code[0])
+        XCTAssertEqual(try codeColors(bar, first), once, "the next key's")
+        let code0 = try XCTUnwrap(view("preedit")), keys = try XCTUnwrap(h.controller?.keys), free = bar.beside.left + bar.beside.right
+        bar.layoutIfNeeded()
+        XCTAssertGreaterThan(free, 0)
+        XCTAssertGreaterThanOrEqual(code0.convert(code0.bounds, to: keys).minX, bar.beside.left, "over the keys, one-handed")
+        XCTAssertLessThanOrEqual(code0.convert(code0.bounds, to: keys).maxX, keys.bounds.width - bar.beside.right)
+        XCTAssertEqual(try face(0), try face(1), "no accent of its own")
+        XCTAssertNil(try face(0).fill)
+        XCTAssertNil(try XCTUnwrap(view("one-handed-exit") as? ToolButton).ground.fill)
+
+        bar = try dressed(true)
+        XCTAssertEqual((view("bar-menu") as? ToolButton)?.ground.fill, 0xff445566)
+        XCTAssertEqual((view("bar-menu") as? UIButton)?.image(for: .normal)?.renderingMode, .alwaysOriginal, "the theme's icon")
+        XCTAssertEqual((view("bar-hide") as? UIButton)?.image(for: .normal)?.renderingMode, .alwaysTemplate, "the app's")
+        XCTAssertEqual((view("one-handed-exit") as? ToolButton)?.ground.fill, 0xffabcdef)
+        code = try codeColors(bar, typed)
+        XCTAssertEqual([0, 2, 3].map { code[$0] }, [0xff00ff00, 0xffff0000, 0xff0000ff].map { UIColor(argb: $0) })
+        XCTAssertEqual(try face(0).color, UIColor(argb: 0xffff0000))
+        XCTAssertNotEqual(try face(1).color, UIColor(argb: 0xffff0000))
+        XCTAssertEqual(try face(1).fill, UIColor(argb: 0xff112233))
+        XCTAssertEqual(try [face(0).label, face(1).label], ["1", "2"])
+        XCTAssertEqual(try face(1).padding, [9, 9])
+
+        h.controller?.panels.act("clipboard")
+        h.settle()
+        let recent = try XCTUnwrap(view("clip-recent") as? UIButton), kept = try XCTUnwrap(view("clip-favorites") as? UIButton)
+        XCTAssertEqual(recent.backgroundColor, UIColor(argb: 0xff0a0b0c))
+        XCTAssertEqual(recent.titleColor(for: .normal), UIColor(argb: 0xfffafbfc))
+        XCTAssertNil(kept.backgroundColor)
+
+        let edit = TextEditPanel(look: PanelLook(colors: [:], theme: bar.theme), clipboard: {}, closed: {})
+        edit.frame = CGRect(x: 0, y: 0, width: 300, height: 200)
+        edit.layoutIfNeeded()
+        func button(_ v: UIView, _ id: String) -> UIButton? {
+            v.accessibilityIdentifier == id ? v as? UIButton : v.subviews.lazy.compactMap { button($0, id) }.first
+        }
+        let back = try XCTUnwrap(button(edit, "edit-backspace")), copy = try XCTUnwrap(button(edit, "edit-copy"))
+        XCTAssertNotNil(back.image(for: .normal))
+        XCTAssertEqual(copy.backgroundColor, UIColor(argb: 0xff778899))
+        XCTAssertEqual(copy.layer.cornerRadius, 3)
+    }
+
+    /// Each button's icon as large as the theme has it, in its own middle; ⌄ and the slots stay where they are.
+    // @Uat("TB-445")
+    func testEachToolbarIconHasItsOwnSize() throws {
+        // the code row over the toolbar leaves it 29 pt, where the app's own 24 is the largest; filled, all 44
+        for (fills, large) in [(false, 24.0), (true, 33.0)] {
+            try launch(options: "toolbar_fills_code_row=\(fills)")
+            let bar = try XCTUnwrap(self.bar)
+            XCTAssertTrue(h.until(5) { bar.rowHeight > 0 }, "the keyboard is not placed")
+            func shown(_ id: String) throws -> (icon: CGFloat, frame: CGRect) {
+                let b = try XCTUnwrap(view(id) as? UIButton, id)
+                return (try XCTUnwrap(b.image(for: .normal)).size.width, b.frame)
+            }
+            let ids = try XCTUnwrap(view("toolbar")).subviews.compactMap { ($0 as? UIButton)?.accessibilityIdentifier }
+            XCTAssertGreaterThan(ids.count, 1)
+            let before = try ids.map { try shown($0) }
+            XCTAssertEqual(Set(before.map(\.icon)), [24])
+            bar.iconSizes = BarIconSizes(all: 80, own: ["toolbar-expand": 140, "toolbar-collapse": 140, "candidates-expand": 90],
+                                         icon: 0xff112233, onIcon: 0xff445566)
+            view("toolbar")?.layoutIfNeeded()
+            XCTAssertEqual((view("bar-menu") as? UIButton)?.tintColor, UIColor(argb: 0xff112233), "the theme's icon-color")
+            for (id, was) in zip(ids, before) {
+                let now = try shown(id)
+                XCTAssertEqual(now.icon, id == "bar-menu" ? large : 19, "\(id) \(fills)")
+                XCTAssertEqual(now.frame, was.frame, id)
+            }
+            typed("nihao")
+            XCTAssertEqual(try shown("expand").icon, 21)
+        }
+        XCTAssertEqual(barIconSide(side: 24, percent: 140, cell: 32, row: 44), 26, "a narrow slot")
+        XCTAssertEqual(barIconSide(side: 24, percent: 100, cell: 28, row: 44), 24, "the app's own size is not cut")
+        XCTAssertEqual(barIconSide(side: 24, percent: 140, cell: 44, row: 32), 26, "a low bar")
     }
 
     /// No border, loose spacing and round corners reach the scene: key q narrower and shaped otherwise.
@@ -289,6 +455,24 @@ final class LooksHarnessTests: HarnessCase {
             XCTAssertTrue(h.until(5) { self.view("bar-hide")?.window != nil })
             h.settle()
             try level("bar-hide")
+        }
+    }
+
+    /// One-handed, a pet stands over the keys, on whichever side they are.
+    func testAPetIsOverTheKeysOneHanded() throws {
+        try eachRow(["fx-above", "fx-bar"]) { theme in
+            try harness()
+            try launch(["-testTheme", theme], options: "keyboard_motion=true,disable_animation=false")
+            XCTAssertTrue(h.until { self.view("pet") != nil }, app.debugDescription)
+            h.controller?.panels.act("one_handed")
+            for side in 0..<2 {
+                h.settle()
+                let shown = try XCTUnwrap(bar), all = h.frame(of: shown), pet = h.frame(of: try XCTUnwrap(view("pet")))
+                XCTAssertGreaterThan(shown.beside.left + shown.beside.right, 0)
+                XCTAssertGreaterThanOrEqual(pet.minX, all.minX + shown.beside.left - 1, "\(side)")
+                XCTAssertLessThanOrEqual(pet.maxX, all.maxX - shown.beside.right + 1, "\(side)")
+                app.buttons["one-handed-move"].tap()
+            }
         }
     }
 

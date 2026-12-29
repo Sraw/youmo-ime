@@ -26,30 +26,46 @@ pub fn name(keyboard: ImKeyboard) -> String {
     KEYBOARDS.iter().find(|(_, k)| *k == keyboard).map_or("Full", |(n, _)| n).into()
 }
 
-/// The input method of a layout's slot.
-pub fn im_of(slot: &str) -> &'static str {
-    match slot {
-        "shuangpin" => im::SHUANGPIN,
-        "english" => im::ENGLISH,
-        _ => im::PINYIN,
-    }
-}
+/// Each slot a layout is chosen for as Layouts.ets names it, and as im_keyboards does.
+pub const SLOTS: [(&str, &str); 8] = [
+    ("pinyin", im::PINYIN),
+    ("shuangpin", im::SHUANGPIN),
+    ("english", im::ENGLISH),
+    (im::WUBI, im::WUBI),
+    (im::CANGJIE, im::CANGJIE),
+    (im::ZIRANMA, im::ZIRANMA),
+    (im::ERBI, im::ERBI),
+    (im::WUBI_PINYIN, im::WUBI_PINYIN),
+];
 
-/// The engine's name of a 双拼 scheme as the app's settings call it.
+/// The boards' name of a 双拼 scheme as the app's settings call it.
 pub fn scheme_in_app(scheme: &str) -> &str {
-    match scheme {
-        "MS" => "MICROSOFT",
-        "Luan17" => "LUAN17",
-        other => other,
-    }
+    youmo_board::scheme_page::board_name(scheme).unwrap_or(scheme)
 }
 
-/// The keyboard shown for [im] (`Layout`'s name), of pinyin's, 双拼's and English's keyboards [chosen].
-pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> String {
-    let [pinyin, shuangpin, english] = chosen.map(keyboard);
-    let chosen = Chosen { pinyin, shuangpin, english, ..Chosen::default() };
+/// The keyboard shown for [im] (`Layout`'s name), of pinyin's, 双拼's and English's keyboards [chosen], and [im]'s own
+/// where it is a table.
+pub fn shown(im: &str, chosen: [&str; 4], scheme: &str, password: bool) -> String {
+    let [pinyin, shuangpin, english, table] = chosen.map(keyboard);
+    let chosen = Chosen { pinyin, shuangpin, english, table, ..Chosen::default() };
     let Shown { layout, .. } = im_keyboards::shown(im, &chosen, scheme_in_app(scheme), password);
     format!("{layout:?}")
+}
+
+/// The keyboard [letters] ([shown]'s) gives way to while 快速输入 is open; itself where its keys type the keywords.
+pub fn in_quick_input(letters: &str) -> String {
+    format!("{:?}", layout_named(letters).in_quick_input())
+}
+
+/// The layout id [shown]'s board is drawn with (`board_styles`' boards).
+pub fn board_id(shown: &str) -> &'static str {
+    layout_named(shown).board()
+}
+
+#[cfg(target_env = "ohos")]
+#[napi_derive_ohos::napi(js_name = "boardId", catch_unwind)]
+pub fn board_id_napi(shown: String) -> String {
+    board_id(&shown).into()
 }
 
 fn layout_named(shown: &str) -> Layout {
@@ -91,8 +107,7 @@ pub fn board(kind: &str, scheme: &str, multi_tap_ms: i64, drawn: Option<&str>, n
 
 /// The letters of 2–9 as `t9_letters` [text] has them; anything not eight keys as on a phone.
 pub fn nine_letters(text: &str) -> Vec<String> {
-    let letters = NineKeyLetters::parse(text);
-    (b'2'..=b'9').map(|d| String::from_utf16_lossy(letters.letters(u16::from(d)))).collect()
+    NineKeyLetters::parse(text).phone_keys()
 }
 
 /// A press as ArkTS writes it: `key` through the engine, `plain` what it types where that fails; or `text` past it.
@@ -152,15 +167,21 @@ mod tests {
     #[test]
     fn each_input_method_shows_the_keyboard_chosen() {
         let of = |im: &str, chosen, scheme: &str| shown(&format!("engine-{im}"), chosen, scheme, false);
-        assert_eq!(of("pinyin", ["Keys14", "Keys18", "NineKeys"], "Ziranma"), "Pinyin14");
-        assert_eq!(of("shuangpin", ["Keys14", "Keys18", "NineKeys"], "Ziranma"), "Shuangpin18");
-        assert_eq!(shown("keyboard-us", ["Keys14", "Keys18", "NineKeys"], "Ziranma", false), "EnglishNine");
-        assert_eq!(shown("keyboard-us", ["", "", "NineKeys"], "Ziranma", true), "Text");
-        assert_eq!(of("pinyin", ["ZhuyinFull", "", ""], "Ziranma"), "ZhuyinFull");
+        assert_eq!(of("pinyin", ["Keys14", "Keys18", "NineKeys", ""], "Ziranma"), "Pinyin14");
+        assert_eq!(of("shuangpin", ["Keys14", "Keys18", "NineKeys", ""], "Ziranma"), "Shuangpin18");
+        assert_eq!(shown("keyboard-us", ["Keys14", "Keys18", "NineKeys", ""], "Ziranma", false), "EnglishNine");
+        assert_eq!(shown("keyboard-us", ["", "", "NineKeys", ""], "Ziranma", true), "Text");
+        assert_eq!(of("pinyin", ["ZhuyinFull", "", "", ""], "Ziranma"), "ZhuyinFull");
+        assert_eq!(of("wubi", ["Keys14", "", "", ""], "Ziranma"), "Text", "never chosen for");
+        assert_eq!(
+            ["Keys18", "Keys14", "NineKeys", "Custom"].map(|k| of("erbi", ["", "", "", k], "Ziranma")),
+            ["Table18", "Table14", "TableNine", "Text"]
+        );
+        assert_eq!(choices("engine-cangjie", "").len(), 4);
         // 微软 has no 14 keys, 乱序17 its own
-        assert_ne!(of("shuangpin", ["", "Keys14", ""], "MS"), "Shuangpin14");
-        assert_eq!(of("shuangpin", ["", "Keys14", ""], "Luan17"), "Shuangpin17");
-        assert_eq!(of("pinyin", ["??", "", ""], "Ziranma"), "Text");
+        assert_ne!(of("shuangpin", ["", "Keys14", "", ""], "MS"), "Shuangpin14");
+        assert_eq!(of("shuangpin", ["", "Keys14", "", ""], "Luan17"), "Shuangpin17");
+        assert_eq!(of("pinyin", ["??", "", "", ""], "Ziranma"), "Text");
         assert!(!choices("engine-shuangpin", "MS").contains(&"Keys14".to_string()));
         assert_eq!(choices("engine-pinyin", "Ziranma").len(), 6);
         assert_eq!(fallback("Keys14", "MS").as_deref(), Some("Keys18"));

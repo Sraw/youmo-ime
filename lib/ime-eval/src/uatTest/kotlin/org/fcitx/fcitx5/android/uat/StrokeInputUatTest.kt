@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
@@ -30,6 +31,8 @@ internal fun HostReplay.strokes(keys: String) {
 
 /** uat/10-tables.md's 笔画 cases: the 笔画 keyboard's keys (h s p n z, `*` 通配, `'` 分词) through the host on the app's data. */
 class StrokeInputUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("TBL-63")
@@ -114,38 +117,43 @@ class StrokeInputUatTest {
 
     @Test
     @Uat("TBL-107")
-    fun aWordWithACharacterOfTwoUnitsIsRecalledBySplit() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
-        for ((keys, c) in listOf("hzsppnhszh" to "𬌗", "hhsh" to "王")) {
-            strokes(keys)
-            pick(c)
-        }
+    fun aWordWithACharacterOfTwoUnitsIsFirstOncePutIn() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("hzsppnhszh'hhsh")
+        pick("𬌗王")
         expectText("𬌗王")
+        focus("")
         strokes("hzsp'hh")
-        assertEquals(candidates.toString(), RECALLED, candidates.indexOf("𬌗王"))
+        assertEquals("$candidates", "𬌗王", candidates[0])
     }
 
     @Test
     @Uat("TBL-106")
-    fun charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
-        fun recalled(): List<String> {
+    fun charactersTypedOneAtATimeTeachNoWordASplitTwiceDoes() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        fun shown(): List<String> {
             strokes("ph'h")
-            return candidates.take(SHOWN).also { key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL) }
+            return candidates.take(SHOWN).also { clear() }
         }
-        val before = recalled()
+        val before = shown()
         assertTrue(before.toString(), "甜王" !in before)
-        for ((keys, c) in listOf("phsszhhsshh" to "甜", "hhsh" to "王", "hnphspn" to "来", "zs" to "了")) {
-            strokes(keys)
-            pick(c)
+        repeat(2) {
+            for ((keys, c) in listOf("phsszhhsshh" to "甜", "hhsh" to "王", "hnphspn" to "来", "zs" to "了")) {
+                strokes(keys)
+                pick(c)
+            }
+            expectText("甜王来了")
+            // the very 分词 after them, then after another field
+            assertTrue("$candidates", "甜王" !in shown())
+            focus("")
+            assertTrue("$candidates", "甜王" !in shown())
         }
-        expectText("甜王来了")
-        // nothing typed between: the very 分词 after it has it
-        val after = recalled()
-        // 第一's and 第二's medals stand among them
-        val words = after.filter { word -> word.all { Character.isIdeographic(it.code) } }
-        assertEquals(after.toString(), RECALLED, words.indexOf("甜王"))
-        ime(InputMethodCatalog.PINYIN)
-        type("tianwang")
-        assertTrue(candidates.toString(), "甜王" !in candidates.take(FIRST_PAGE))
+        assertTrue(engines.userWords().toString(), engines.userWords().isEmpty())
+        repeat(2) {
+            strokes("phsszhhsshh'hhsh")
+            pick("甜王")
+            focus("")
+        }
+        assertEquals("甜王", shown()[0])
+        assertTrue("甜王" in engines.userWords().map { it.text })
     }
 
     @Test
@@ -292,7 +300,5 @@ class StrokeInputUatTest {
     private companion object {
         const val FIRST_PAGE = 5
         const val SHOWN = 10
-        // a word typed a character at a time, never picked: after the dictionary's first five
-        const val RECALLED = 5
     }
 }

@@ -1,0 +1,5 @@
+# a line as stored, then as it is kept (KeyLists' cleaned): each item cut, the first with it. Read by board/tests/key_lists.rs and KeyListsFormatTest.
+full/q|set|:zhangsan1990@gmail.com|a|zhangsan1990@gma	full/q|set|:zhangsan1990@gma|a|zhangsan1990@gma
+full/q|set|:zhangsan1990@gmail.com|a|zhangsan1990@gmail.com	full/q|set|:zhangsan1990@gma|a|zhangsan1990@gma
+full/q|set|:b|a|b	full/q|set|:b|a|b
+full/q|set|:gone|a|b	full/q|set|:gone|a|b

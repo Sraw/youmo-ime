@@ -31,12 +31,12 @@ xml	3507
     <color name="spaceBar" value="#444444"/>
     <color name="divider" value="alpha(#eeeeee, 12%)"/>
     <color name="clipboardEntry" value="#444444"/>
-    <color name="genericActiveBackground" value="#333333"/>
+    <color name="genericActiveBackground" value="#aa0000"/>
     <color name="genericActiveForeground" value="#ffffff"/>
     <color name="keyBorder" value="transparent"/>
     <color name="keyHint" value="alpha(#eeeeee, 60%)"/>
     <color name="toolbarIcon" value="#aa0000"/>
-    <color name="first" value="#333333"/>
+    <color name="first" value="#aa0000"/>
   </colors>
   <style select="keyboard" fill="@keyboard"/>
   <style select="bar" fill="@bar"/>

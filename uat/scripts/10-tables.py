@@ -3,7 +3,7 @@ follows its case's 前提/操作/预期."""
 import statistics
 import time
 
-from uat import (Blocked, add_im, block_candidate, case, check, gear, home, reset, script)
+from uat import (Blocked, add_im, block_candidate, case, check, gear, glide_on, home, reset, script, swipe_key)
 
 
 def word(c):
@@ -45,6 +45,19 @@ def expand(d):
     time.sleep(0.8)
 
 
+def in_grid(d, word, pages=10):
+    """[word]'s node in the open expanded list, turned to its page; None past the last"""
+    for _ in range(pages):
+        s = d.screen()
+        grid = s.find(rid="expanded_candidate_view", where="ime")
+        n = next((n for n in (grid.walk() if grid else []) if n.cls == "TextView" and n.text.split(" ", 1)[0] == word), None)
+        more = s.find(desc="更多候选词", where="ime")
+        if n or not more or not more.enabled:
+            return n
+        d.tap(more.c, 0.5)
+    return None
+
+
 @case("TBL-93", base="B0-五笔", mutates="learn")
 def tbl93(d):
     """单 on, the code full: the next key commits 单's first and the next code lists all"""
@@ -66,16 +79,49 @@ def tbl93(d):
 
 @case("TBL-94", base="B0-五笔", mutates="learn", visual=True)
 def tbl94(d):
-    """a table's bar: 全, the five strokes, ×; no 调/笔"""
+    """a table's bar is pinyin's: 全, 笔, the five strokes, ×; 笔 turns it to the tones"""
     d.type("wqv")
     d.cands()
     expand(d)
     d.shot("kb", "五笔展开候选底栏：全 的字比候选小，五个笔画在键的上下正中")
     s = d.screen()
-    has = [desc for desc in ("只列单字：关", "横", "折", "清空声调和笔画") if s.find(desc=desc, where="ime")]
-    tones = [desc for desc in ("按声调筛选，点按改按笔画", "按笔画筛选，点按改按声调", "一声") if s.find(desc=desc, where="ime")]
-    check(len(has) == 4 and not tones, f"底栏有 {has}，调/声调 {tones}")
-    return f"底栏 {has}"
+    has = [desc for desc in ("只列单字：关", "按笔画筛选，点按改按声调", "横", "折", "清空声调和笔画") if s.find(desc=desc, where="ime")]
+    check(len(has) == 5, f"底栏有 {has}")
+    bar_key(d, "按笔画筛选，点按改按声调")
+    s = d.screen()
+    tones = [desc for desc in ("按声调筛选，点按改按笔画", "一声", "四声") if s.find(desc=desc, where="ime")]
+    bar_key(d, "按声调筛选，点按改按笔画")
+    check(len(tones) == 3, f"点 笔 后底栏有 {tones}")
+    return f"底栏 {has}，声调 {tones}"
+
+
+@case("TBL-141", base="B0-五笔", mutates=True, visual=True)
+def tbl141(d):
+    """a line on 五笔's keys is a stroke of what is composed, a tone once so chosen; nothing is typed by either"""
+    glide_on(d, im="五笔", option="笔画/声调筛选")
+    d.type("t")
+    all_ = words(d.cands())
+    swipe_key(d, "u", -1.2, 1.2)
+    time.sleep(0.8)
+    d.shot("kb", "五笔打 t 后画一撇：编码行多一个 丿")
+    stroked, code = words(d.cands()), d.preedit()
+    check(code.endswith("丿") and d.field_text() == "", f"编码行「{code}」，框里「{d.field_text()}」")
+    d.bksp(1)
+    time.sleep(0.6)
+    check(words(d.cands()) == all_, "退格后候选没有回到原样")
+    expand(d)
+    bar_key(d, "按笔画筛选，点按改按声调")
+    d.shot("kb", "五笔的展开候选底栏换成声调")
+    d.tap(d.screen().find(desc="隐藏候选词列表", where="ime").c)
+    time.sleep(0.6)
+    swipe_key(d, "g", 1.5, -1.2)
+    time.sleep(0.8)
+    d.shot("kb", "五笔打 t 后画 ˊ：候选都有二声的读音")
+    toned, code = words(d.cands()), d.preedit()
+    check(code.endswith("ˊ") and d.field_text() == "", f"编码行「{code}」，框里「{d.field_text()}」")
+    d.space()
+    check(d.field_text() == toned[0], f"空格上屏「{d.field_text()}」，筛完第一个是「{toned[0]}」")
+    return f"t {all_[:4]}，丿 {stroked[:4]}，ˊ {toned[:4]}"
 
 
 @case("TBL-11", base="B0-五笔", mutates="learn", clean=True)
@@ -96,16 +142,42 @@ def tbl11(d):
     check(not asked, f"停下后有提示 {asked}")
     found = after(",", "sbj")
     check("李明" in found, f"sbj 的候选 {found[:8]}")
-    once = after("wynbgd twt geq ,", "twge")
-    check("徐静" not in once, f"徐静只见过一处，twge 的候选 {once[:8]}")
-    twice = after("twt geq je gd ,", "twge")
-    check("徐静" in twice, f"徐静见过两处，twge 的候选 {twice[:8]}")
+    d.step("今天徐静")
+    xu = after("wynbgd twt geq ,", "twge")
+    check("徐静" in xu, f"徐静打过一次，twge 的候选 {xu[:8]}")
+    d.step("赣江公")
+
+    def gan():
+        d.type("ujtm")
+        if d.field_text() != "赣":
+            d.pick("赣")
+        d.type("ia wc ")
+        d.expect_field("赣江公")
+        d.type(",")
+        d.clear()
+        d.type("uiw")
+        # the open list leaves out what the bar shows
+        on_bar = "赣江公" in words(d.cands())
+        expand(d)
+        d.shot("kb", "u i w 展开的候选")
+        return in_grid(d, "赣江公"), on_bar
+
+    whole, _ = gan()
+    check(whole, "uiw 展开的候选里没有「赣江公」")
+    d.hold(whole.c, 900)
+    time.sleep(0.8)
+    d.tap_text("删除", where="all", scroll=False, after=0.8)
+    if d.screen().find(text="确定", where="all"):
+        d.tap_text("确定", where="all", scroll=False, after=0.8)
+    d.clear()
+    check(not any(gan()), "删掉后再打一遍，uiw 的候选里又有「赣江公」")
+    d.clear()
     d.switch_im("拼音")
     d.type("liming")
     menu = d.long_pick("李明")
     d.back(after=0.6)
     check("删除" in menu, f"拼音里「李明」的菜单 {menu}")
-    return f"没有提示条；sbj {found[:4]}；twge {once[:3]} → {twice[:3]}"
+    return f"没有提示条；sbj {found[:4]}；twge {xu[:3]}；uiw 有「赣江公」，删了不再学"
 
 
 @case("TBL-47a", base="B0-五笔", mutates="learn", visual=True)
@@ -452,7 +524,7 @@ def tbl68(d):
     on_keys = {t for n in kb.walk() if n.clickable for t in n.texts()}
     d.touch(("down", *two), ("sleep", 0.9))
     held = [n.text for n in d.screen().nodes if n.text and not n.clickable and n.text not in on_keys]
-    d.shot("kb", "长按 丨：弹出 A B C 2 a b c 和符号，和九键 2 一样")
+    d.shot("full", "长按 丨：弹出 A B C 2 a b c 和符号，和九键 2 一样")
     d.touch(("up", *two))
     time.sleep(0.5)
     d.clear()
@@ -461,16 +533,17 @@ def tbl68(d):
     d.expect_field("2")
     stroke_keys(d, "丨乛一丨")
     cs = words(d.cands())
-    if len(cs) < 2:
-        raise Blocked(f"丨乛一丨 的候选不到两个：{cs}")
+    if not cs:
+        raise Blocked("丨乛一丨 没有候选")
     d.swipe(two, (two[0], two[1] - 120), 150, after=0.8)
-    d.expect_field("2" + cs[1])
+    d.expect_field("2" + cs[0] + "2")
     # the 0 as the nine keys' 0: no corner mark, nothing held
     check(not keys["0"].alt, f"0 的角标 {keys['0'].alt}")
-    before = set(d.screen().texts(where="all"))
+    # the keyboard's own: the status bar's clock goes on meanwhile
+    before = set(d.screen().texts(where="ime"))
     zero = keys["0"].c
     d.touch(("down", *zero), ("sleep", 0.9))
-    popped = set(d.screen().texts(where="all")) - before
+    popped = set(d.screen().texts(where="ime")) - before
     d.shot("kb", "长按 0：什么都不弹（和九键的 0 一样）")
     d.touch(("up", *zero))
     time.sleep(0.5)
@@ -487,7 +560,7 @@ def tbl68(d):
     s = d.screen()
     off, typed = d.preedit(s), d.field_text(s)
     check(not off and typed == "", f"按住 0 往左滑到 。 上松手，编码栏「{off}」，框里「{typed}」")
-    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」，长按 0 不弹，滑出 一 打出 一、滑出 0 不打字"
+    return f"角标 {''.join(marks)}，打字时上滑 丨 是「{cs[0]}2」，长按 0 不弹，滑出 一 打出 一、滑出 0 不打字"
 
 
 @case("TBL-69", base="B0-笔画", mutates=True, visual=True)
@@ -503,9 +576,14 @@ def tbl69(d):
     d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。 0，键上的角标和九键一样；"
                    "、 ， 。 在 一 丨 丿 正下方，0 单占右边一列、不突出，标签页图片也这样排")
     st.key_dialog(d, "丨")
-    texts = d.screen().texts(where="all")
-    check(all(t in texts for t in ("A", "2")), f"丨 的对话框 {texts[:20]}")
+    st.dialog_card(d, "长按菜单")
+    items = st.menu_items(d.screen())
+    check("A" in items and "2" in items, f"丨 的对话框 {list(items)[:20]}")
     d.back()
+    if d.platform == "android":
+        script("18-lifecycle").first_im(d, "英文")
+        st.slots_tab(d, "笔画")
+        d.shot("full", "英文排在输入法列表第一：笔画卡片下面一行仍是 、 ， 。，不是半角")
     return f"卡片 {tabs}"
 
 
@@ -542,7 +620,7 @@ def tbl121(d):
     typed = split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"])
     stroke_keys(d, typed)
     cs = words(d.cands())
-    d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」，第一页还有单字")
+    d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」")
     # a sentence goes before the characters, past the bar's end
     page = words(d.all_cands())[:8]
     check(cs[0] == "晚上" and any(len(c) == 1 for c in page), f"候选 {page}")
@@ -706,3 +784,43 @@ def tbl92(d):
     check("大小天下人文方" in added[:5], f"加的词：一'丨'一'一'丿'丶'丶 第一页 {added[:5]}")
     check(p.count("'") == 11, f"十三次 一 分词 后笔画「{p}」")
     return f"长词 {long[:3]}；加的词 {added[:3]}；笔画 {p.count(chr(39)) + 1} 段"
+
+
+case("TBL-131", needs="jvm:TablesKeysUatTest.aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes")(lambda d: None)
+
+
+@case("TBL-469", base="B0-五笔", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def tbl469(d):
+    row = script("14-settings")._harmony_setting
+    top, auto, sentence = (f"settings-engine/Wubi/{k}" for k in ("TopOnNext", "AutoSelect", "Sentence"))
+    said = "开着整句连打时不起作用"
+
+    def shown():
+        """直接上屏 and 顶字, each its (enabled, checked), and how often the page says why not"""
+        d._scroll_to(top)
+        layout = d.hdc.layout()
+        disabled = script("14-settings")._in_disabled
+        return ([(not disabled(layout, k), d._node(k, layout).get("checked") == "true") for k in (auto, top)],
+                sum(t == said for t in script("14-settings")._layout_texts(layout)))
+
+    def tap(id):
+        d._scroll_to(id)
+        d._tap_node(id)
+        time.sleep(0.8)
+    d._back_home()
+    row(d, "engine/Wubi/AutoSelect")
+    tap(top)
+    before = shown()
+    check(before == ([(True, True), (True, False)], 0), f"整句连打关着：{before}")
+    tap(sentence)
+    on = shown()
+    d._tap_node(top)
+    tapped = shown()
+    tap(sentence)
+    off = shown()
+    check(on == ([(False, False)] * 2, 2), f"整句连打一打开：{on}")
+    check(tapped == on, f"灰着时点了：{tapped}")
+    check(off == before, f"整句连打关掉后：{off}")
+    tap(top)
+    d.back_to_field()
+    return "整句连打一打开两项变灰、说明为什么，点了不动；关掉后和原来一样"

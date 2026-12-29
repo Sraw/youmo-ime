@@ -123,8 +123,8 @@ class RustEngineConversionsTest {
 
     @Test
     fun everyActionCrossesAsItsVariant() {
-        val touch = Touch(0.1f, 0.2f, 30f, 40f, listOf(Near('w', 1f, 0f, 1f, 1f, true)))
-        val rsTouch = RsTouch(0.1f, 0.2f, 30f, 40f, listOf(RsNear('w'.code.toUShort(), 1f, 0f, 1f, 1f, true)))
+        val touch = Touch(0.1f, 0.2f, 30f, 40f, listOf(Near('w', 1f, 0f, 1f, 1f, true)), stacked = true)
+        val rsTouch = RsTouch(0.1f, 0.2f, 30f, 40f, true, listOf(RsNear('w'.code.toUShort(), 1f, 0f, 1f, 1f, true)))
         val layout = GlideLayout(listOf('a' to (0.5f to 1.5f), ';' to (9.5f to 1.5f)))
         val glide = Glide(floatArrayOf(1f, 2f, 3f, 4f), layout, shift = true)
         val path = RsGlidePath(listOf(1f, 2f, 3f, 4f), listOf(RsGlideKey('a'.code.toUShort(), 0.5f, 1.5f), RsGlideKey(';'.code.toUShort(), 9.5f, 1.5f)), true, false)
@@ -194,6 +194,8 @@ class RustEngineConversionsTest {
             candidateReading = ReadingStyle.ZHUYIN, strokeSingles = 3, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true,
             auxCode = EngineSettings.AUX_ZIRANMA,
             auxMode = EngineSettings.STROKE_PER_CHAR,
+            auxButton = false,
+            auxDirect = true,
             toneMode = EngineSettings.STROKE_ANY,
         )
         val rs = rsSettings(s)
@@ -205,13 +207,14 @@ class RustEngineConversionsTest {
         assertEquals(EngineSettings.STROKE_PER_CHAR, rs.strokeMode)
         assertEquals(EngineSettings.AUX_ZIRANMA, rs.auxCode)
         assertEquals(EngineSettings.STROKE_PER_CHAR, rs.auxMode)
+        assertEquals(false to true, rs.auxButton to rs.auxDirect)
         assertEquals(EngineSettings.STROKE_ANY, rs.toneMode)
     }
 
     @Test
     fun settingsTheRustHostSentComeBackAsTheAppSetsThem() {
         val base = EngineSettings(
-            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), modelLevel = ModelLevel.LOW, pageSize = 7,
+            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), fuzzyEven = true, modelLevel = ModelLevel.LOW, pageSize = 7,
             tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS), "zhengma" to TableSettings(hint = false)),
             ownKeys = listOf("qw", "er"), candidateReading = ReadingStyle.PINYIN, strokeSingles = 2, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true, typos = false,
             auxCode = EngineSettings.AUX_IMPORTED,
@@ -226,6 +229,16 @@ class RustEngineConversionsTest {
             assertEquals(rsSettings(s), rsSettings(settingsOf(rsSettings(s))))
         }
         assertEquals(EngineSettings(), settingsOf(rsSettings(EngineSettings())))
+    }
+
+    @Test
+    fun eachCorrectionCrossesAlone() {
+        val sent = listOf(EngineSettings(keyTwice = true), EngineSettings(keyMissed = true), EngineSettings(keysSwapped = true))
+        sent.forEachIndexed { i, s ->
+            val rs = rsSettings(s)
+            assertEquals(listOf(i == 0, i == 1, i == 2), listOf(rs.keyTwice, rs.keyMissed, rs.keysSwapped))
+            assertEquals(s, settingsOf(rs))
+        }
     }
 
     @Test
@@ -254,6 +267,7 @@ class RustEngineConversionsTest {
             LearningOp.Report(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.REPORT, 1, "a")),
             LearningOp.OnPage(LearningOp.Pin(2, "b")) to RsLearningOp.OnPage(RsOnCandidate(RsCandidateAct.PIN, 2, "b")),
             LearningOp.Undo(9) to RsLearningOp.Undo(9),
+            LearningOp.UndoGone(9) to RsLearningOp.UndoGone(9),
             LearningOp.UseHabits(false) to RsLearningOp.UseHabits(false),
             LearningOp.ClearRecent(LearningOp.Span.TEN_MINUTES) to RsLearningOp.ClearRecent(RsSpan.TEN_MINUTES),
             LearningOp.ClearRecent(LearningOp.Span.HOUR) to RsLearningOp.ClearRecent(RsSpan.HOUR),
@@ -266,6 +280,8 @@ class RustEngineConversionsTest {
             LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS) to RsLearningOp.ListItems(RsListed.TABLE_BLOCKS),
             LearningOp.ListItems(LearningOp.Listed.DEMOTED) to RsLearningOp.ListItems(RsListed.DEMOTED),
             LearningOp.RemoveWords(listOf(word)) to RsLearningOp.RemoveWords(listOf(rsWord)),
+            LearningOp.ForgetEnglish(listOf("teh")) to RsLearningOp.ForgetEnglish(listOf("teh")),
+            LearningOp.EditWord(word, "你号", "ni hao") to RsLearningOp.EditWord(rsWord, "你号", "ni hao"),
             LearningOp.RestoreCorrection(listOf("x")) to RsLearningOp.RestoreCorrection(listOf("x")),
             LearningOp.VoiceAlways("x", true) to RsLearningOp.VoiceAlways("x", true),
             LearningOp.RemoveItems(listOf(item)) to RsLearningOp.RemoveItems(listOf(rsItem)),

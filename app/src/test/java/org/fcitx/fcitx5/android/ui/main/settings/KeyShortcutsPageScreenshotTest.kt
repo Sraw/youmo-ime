@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
@@ -58,6 +59,7 @@ class KeyShortcutsPageScreenshotTest {
         val p = AppPrefs.getInstance().internal
         prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"), *more)
         prefs.set(p.keyLists, keyLists(mapOf(KeyId("full/b") to UserList.Off)).serialize())
+        st.api.chinesePunctuationCached = ChinesePunctuation.map
         st.activity
         st.open(SettingsRoute.PopupOverrides)
     }
@@ -264,6 +266,8 @@ class KeyShortcutsPageScreenshotTest {
         assertEquals(st.s(R.string.shortcut_group_cursor), picks.openTab())
         assertEquals("the command set is the one marked", listOf(st.s(R.string.shortcut_select_all)), picks.marked())
         captureScreen("dialog_commands")
+        picks.open(st.s(R.string.shortcut_group_keyboard))
+        captureScreen("dialog_commands_keyboard")
         (ShadowDialog.getLatestDialog() as AlertDialog).dismiss()
         letter.dismiss()
         st.idle()

@@ -5,15 +5,17 @@
 //! press, its first, its swipes and what is drawn of them.
 
 use std::cell::LazyCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use youmo_engine::phrase::{Now, TextVariables};
+use youmo_engine::phrase::{Now, Rate, TextVariables};
 use youmo_scene::categories::is_letter;
 use youmo_scene::engine::env::MarkSettings;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::{self, NodeFacts};
-use youmo_scene::keys::{Commit, DefaultList, Form, Item, KeyId, KeyboardVariant, default_marks};
+use youmo_scene::keys::{
+    Commit, DefaultList, Form, Item, KeyId, KeyboardVariant, default_marks, nine_one, scroll_lists,
+};
 use youmo_scene::kt::{OMap, len16, oget};
 use youmo_scene::rules::key_marks::{At, Spots};
 
@@ -21,7 +23,9 @@ use crate::glide::Ways;
 use crate::key_lists::{First, ItemMark, KeyLists, UserList};
 use crate::key_output::KeyOutput;
 use crate::key_swipe::SwipedKey;
-use crate::shortcut::KeyCommand;
+use crate::popup_open::Listed;
+use crate::scroll_list_store::ScrollListStore;
+use crate::shortcut::{KeyCommand, press_key, press_of};
 use crate::slot_marks;
 use crate::swipe_editor;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way, types_a_char};
@@ -41,11 +45,43 @@ pub struct KeyState {
     pub spots: Spots,
     /// Where left's and right's marks go.
     pub side_spots: (At, At),
-    /// The minute where the user's lists or slots fill in variables ([KeyResolver::fills_in]), else 0: a new minute is a
-    /// new state.
-    pub minute: i64,
+    /// By [KeyResolver::rate]: another moment is a new state.
+    pub moment: i64,
     /// A command's short name by the app's language, for a slot drawn as text.
     pub command_texts: Arc<OMap<KeyCommand, String>>,
+    pub beside_one: BesideOne,
+}
+
+/// The nine keys' left column, which 1 shows what it lacks of: `lists` the stored `scroll_lists`; `field` as the lists'
+/// rule reads it (`url`, `email`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BesideOne {
+    pub lists: Arc<str>,
+    pub english: bool,
+    pub field: Option<String>,
+}
+
+impl BesideOne {
+    fn has_the_marks(&self) -> bool {
+        let ime = self.english.then_some("english");
+        let field = self.field.as_deref();
+        let side = scroll_lists::NINE_SIDE;
+        nine_one::is_column(side, None, field)
+            && matches!(scroll_lists::shown(side, None, field, ime, false), scroll_lists::Shown::Category(id)
+                if nine_one::beside(&ScrollListStore::parse(&self.lists).get(&id)))
+    }
+}
+
+impl KeyState {
+    fn draws(&self, way: Way) -> bool {
+        let at = match way {
+            Way::Up => self.spots.symbol,
+            Way::Down => self.spots.shortcut,
+            Way::Left => self.side_spots.0,
+            Way::Right => self.side_spots.1,
+        };
+        self.ways.on(way) && at != At::None
+    }
 }
 
 impl Default for KeyState {
@@ -58,8 +94,9 @@ impl Default for KeyState {
             ways: Ways::BOTH,
             spots: Spots { symbol: At::SYMBOL_DEFAULT, shortcut: At::SHORTCUT_DEFAULT },
             side_spots: (At::Left, At::Right),
-            minute: 0,
+            moment: 0,
             command_texts: Arc::default(),
+            beside_one: BesideOne::default(),
         }
     }
 }
@@ -77,6 +114,8 @@ pub enum KeyPopup {
         own: i32,
         /// By item, the variables text it was filled in from (None: none; empty: no item has any).
         templates: Vec<Option<String>>,
+        /// [PopupKeysLayout::centred](crate::popup_layout::PopupKeysLayout::centred).
+        centred: bool,
     },
     Roots(String),
 }
@@ -112,8 +151,8 @@ pub struct KeyResolver {
     nodes: Arc<[(String, KeyId)]>,
     facts: HashMap<KeyId, NodeFacts>,
     clock: Clock,
-    fills_in: bool,
-    made_minute: i64,
+    rate: Rate,
+    made_moment: i64,
     // by the key, then Shift: fixed while the keyboard shows
     made: HashMap<(KeyId, bool), Option<Arc<Made>>>,
     // what follows is each made again only for another state
@@ -132,14 +171,14 @@ impl KeyResolver {
         clock: Clock,
     ) -> Self {
         Self {
-            fills_in: lists.lists().iter().any(|(_, l)| of_variables(l)) || slots.fills_in(),
+            rate: lists.lists().iter().map(|(_, l)| rate_of(l)).max().unwrap_or_default().max(slots.rate()),
             nodes: nodes.iter().map(|(name, _)| (name.clone(), KeyId::of(name))).collect(),
             facts: nodes.into_iter().map(|(name, facts)| (KeyId::of(&name), facts)).collect(),
             variant,
             lists,
             slots,
             clock,
-            made_minute: 0,
+            made_moment: 0,
             made: HashMap::new(),
             resolved_for: None,
             resolved: HashMap::new(),
@@ -148,15 +187,36 @@ impl KeyResolver {
         }
     }
 
-    /// Then [KeyState::minute] is asked for, each minute's values made anew.
-    pub fn fills_in(&self) -> bool {
-        self.fills_in
+    /// [KeyState::moment] is the second or the minute it is by this, of the user's lists and slots; `Still`: 0 for good.
+    pub fn rate(&self) -> Rate {
+        self.rate
+    }
+
+    /// The variables texts of the marks drawn, each once.
+    pub fn drawn_templates(&mut self, state: &KeyState) -> Vec<String> {
+        let mut drawn: Vec<String> = Vec::new();
+        if self.rate == Rate::Still {
+            return drawn;
+        }
+        for (_, id) in self.nodes.clone().iter() {
+            let r = self.resolve(id, state);
+            for way in Way::ALL.into_iter().filter(|&w| state.draws(w) && (w.vertical() || r.swipe.sideways)) {
+                let template = match r.swipe.slot(way) {
+                    SwipeSlot::First => r.first_template.as_ref().filter(|_| r.corner == r.first_shown),
+                    SwipeSlot::Text { variables: true, text, label } => Some(label.as_ref().unwrap_or(text)),
+                    _ => None,
+                };
+                let live = template.filter(|t| TextVariables::rate(t) != Rate::Still && !drawn.contains(t));
+                drawn.extend(live.cloned());
+            }
+        }
+        drawn
     }
 
     /// With no user setting (the editor's start, [KeyLists::set]'s).
     pub fn default_of(&self, id: &KeyId, caps: bool) -> Option<DefaultList> {
         let none = NodeFacts { place: -1, ..Default::default() };
-        key_defaults::of(Some(id), &self.variant, self.facts.get(id).unwrap_or(&none), caps && id.form() == FULL)
+        key_defaults::of(Some(id), &self.variant, self.facts.get(id).unwrap_or(&none), caps && of_a_letter(id))
     }
 
     /// As the key pops up with no Shift, the user's own where set, items of variables as their text.
@@ -192,12 +252,12 @@ impl KeyResolver {
     }
 
     fn resolved(&mut self, id: &KeyId, state: &KeyState) -> ResolvedKey {
-        if state.minute != self.made_minute {
+        if state.moment != self.made_moment {
             let lists = &self.lists;
             self.made.retain(|(key, _), _| !lists.get(key).is_some_and(of_variables));
-            self.made_minute = state.minute;
+            self.made_moment = state.moment;
         }
-        let m = self.made(id, state.caps && id.form() == FULL);
+        let m = self.made(id, state.caps && of_a_letter(id));
         let letter = single(id.key());
         let roots = (state.roots.as_ref().filter(|_| id.form() == FULL))
             .and_then(|r| oget(r, &letter?))
@@ -222,6 +282,7 @@ impl KeyResolver {
                 focus: m.focus,
                 own: m.own,
                 templates: m.templates.clone(),
+                centred: nine_one::is(id),
             }),
         };
         let swipe = SwipedKey {
@@ -234,8 +295,7 @@ impl KeyResolver {
             has_first: first.is_some(),
         };
         // looking up roots, the corner is the letter the roots are of
-        let letter_corner = roots.is_some()
-            || state.letter_corners && [FULL, LUAN17].contains(&id.form()) && letter.is_some_and(is_letter);
+        let letter_corner = roots.is_some() || state.letter_corners && on_a_letter(id);
         let corner = if letter_corner {
             Some(id.key().to_string())
         } else {
@@ -249,13 +309,36 @@ impl KeyResolver {
         ResolvedKey { popup, first, first_shown, swipe, up_mark, down_mark, corner, first_template }
     }
 
+    /// The characters any key of the keyboard is set to 按键 of, by a swipe that is on or in its long press: what no key
+    /// need be shown for (`table_extra`, `semicolon_key`).
+    pub fn pressed(&mut self, state: &KeyState) -> String {
+        // the key of `;` itself pressing `;` would hide itself
+        let other = |id: &KeyId, c: &char| single(id.key()) != Some(*c);
+        let pressed_by = |item: &Item| match &item.commit {
+            Commit::Action(send) => send.strip_prefix("shortcut:").and_then(press_of),
+            _ => None,
+        };
+        let mut pressed = BTreeSet::new();
+        for (_, id) in self.nodes.clone().iter() {
+            let r = self.resolve(id, state);
+            let ways = Way::ALL.into_iter().filter(|&w| state.ways.on(w) && (w.vertical() || r.swipe.sideways));
+            pressed.extend(ways.filter_map(|w| match r.swipe.slot(w) {
+                SwipeSlot::Press(c) => Some(*c).filter(|c| other(id, c)),
+                _ => None,
+            }));
+            if let Some(KeyPopup::Items { items, .. }) = &r.popup {
+                pressed.extend(items.iter().filter_map(pressed_by).filter(|c| other(id, c)));
+            }
+        }
+        pressed.into_iter().collect()
+    }
+
     /// Every drawn corner by key name, as the scene's texts read them for a screen reader.
     pub fn readings(&mut self, state: &KeyState) -> Arc<OMap<String, String>> {
         if let Some((_, readings)) = self.readings.as_ref().filter(|(of, _)| of == state) {
             return readings.clone();
         }
-        let up = state.ways.up && state.spots.symbol != At::None;
-        let down = state.ways.down && state.spots.shortcut != At::None;
+        let (up, down) = (state.draws(Way::Up), state.draws(Way::Down));
         let mut readings = OMap::new();
         for (name, id) in self.nodes.clone().iter() {
             let r = self.resolve(id, state);
@@ -308,9 +391,34 @@ impl KeyResolver {
             first_up: self.slots.orientation() == SwipeOrientation::FirstUp,
             shortcuts,
             user,
+            nine_one: self.nine_one(state),
             ..Default::default()
         };
         self.marks.insert((state.clone(), Arc::new(marks))).1.clone()
+    }
+
+    /// What 1 shows and types with nothing typed, where its key and the column beside it are the nine keys'; empty: ，。？！.
+    pub fn nine_one(&mut self, state: &KeyState) -> Vec<String> {
+        let there = self.nodes.iter().any(|(_, n)| *n == KeyId::of(nine_one::NAME));
+        if !there || !state.beside_one.has_the_marks() {
+            return Vec::new();
+        }
+        nine_one::face(self.ones_items(state).iter(), &state.punctuation)
+    }
+
+    /// [nine_one::offers] of the key's long press.
+    pub fn ones_offers(&mut self, state: &KeyState) -> Vec<String> {
+        nine_one::offers(self.ones_items(state).iter(), &state.punctuation)
+    }
+
+    // as they pop up, which is how the page that edits them draws them; the list's own order nobody sees
+    fn ones_items(&mut self, state: &KeyState) -> Vec<Item> {
+        let Some(m) = self.made(&KeyId::of(nine_one::NAME), false) else { return Vec::new() };
+        // a value filled in from variables is no mark, and another by the time it is typed
+        let plain = |i: usize| !matches!(m.templates.get(i), Some(Some(_)));
+        let items = m.items(&state.punctuation);
+        let list = Listed { count: items.len(), row: m.in_row.max(0) as usize, first: m.focus as i32, focus: m.focus };
+        list.seen().into_iter().filter(|i| plain(*i)).map(|i| items[i].clone()).collect()
     }
 
     // a character key of `mark="false"` (注音's) draws and says no default first; a user list's still shows
@@ -329,10 +437,16 @@ impl KeyResolver {
     }
 
     fn make(&self, id: &KeyId, caps: bool) -> Option<Made> {
-        let d = self.default_of(id, caps);
+        let mut d = self.default_of(id, caps);
         let Some(user) = self.lists.get(id) else {
             return d.map(Made::default_list).filter(|m| !m.items.is_empty());
         };
+        // the user's `;` is the character, 按键 where they said so
+        for i in d.iter_mut().flat_map(|d| d.row.iter_mut().chain(&mut d.symbols)) {
+            if i.commit == Commit::Action(key_defaults::PRESS_SEMICOLON.into()) {
+                i.commit = Commit::AsKey;
+            }
+        }
         if user.off {
             return None;
         }
@@ -356,6 +470,7 @@ impl KeyResolver {
                     Some(TextVariables::expand(t, &now)).filter(|value| !value.is_empty()).map(as_is)
                 }
                 Some(ItemMark::AsIs) => Some(as_is(shown(t))),
+                Some(ItemMark::Press) => Some(Item { text: shown(t), commit: Commit::Action(press_send(t)) }),
                 None => Some(plain(shown(t))),
             })
             .collect();
@@ -383,9 +498,7 @@ impl KeyResolver {
             _ => first_text.and_then(|f| items.iter().find(|i| i.text == f.text)).cloned(),
         };
         let focus = first.as_ref().and_then(|f| position(&items, f)).unwrap_or(0);
-        // the row: the default row's leading items, or a single ASCII letter or digit; none (-1), all as symbols
-        let in_the_row = |i: &&Item| row.iter().any(|r| r.text == i.text) || is_own(&i.text);
-        let in_row = if row.is_empty() { 0 } else { items.iter().take_while(in_the_row).count() };
+        let in_row = leading_row(&row, items.iter().map(|i| i.text.as_str()));
         let own = match in_row {
             0 => -1,
             _ if first.is_some() && focus < in_row => focus as i32,
@@ -450,11 +563,31 @@ impl Made {
     }
 }
 
+// a layout's `send=` for 按键; [text] one the list's mark holds
+fn press_send(text: &str) -> String {
+    format!("shortcut:{}", text.chars().next().map(press_key).unwrap_or_default())
+}
+
 const FULL: &str = "full";
+
+// whose list Shift makes capitals
+fn of_a_letter(id: &KeyId) -> bool {
+    id.form() == FULL || id.own_letter().is_some()
+}
 const LUAN17: &str = "luan17";
+
+/// Whose corner [KeyState::letter_corners] makes the letter.
+pub fn on_a_letter(id: &KeyId) -> bool {
+    [FULL, LUAN17].contains(&id.form()) && single(id.key()).is_some_and(is_letter)
+}
 
 fn of_variables(list: &UserList) -> bool {
     list.marks.iter().any(|(_, m)| *m == ItemMark::Variables)
+}
+
+fn rate_of(list: &UserList) -> Rate {
+    let marked = list.marks.iter().filter(|(_, m)| *m == ItemMark::Variables);
+    marked.map(|(t, _)| TextVariables::rate(t)).max().unwrap_or_default()
 }
 
 fn position(items: &[Item], item: &Item) -> Option<usize> {
@@ -465,6 +598,17 @@ fn position(items: &[Item], item: &Item) -> Option<usize> {
 fn single(text: &str) -> Option<char> {
     let mut chars = text.chars();
     chars.next().filter(|c| c.len_utf16() == 1 && chars.next().is_none())
+}
+
+/// How many of a user's `items` make the row under the finger: the default `row`'s leading items, or a single ASCII letter
+/// or digit; none, all as symbols.
+pub(crate) fn leading_row<'a>(row: &[Item], items: impl Iterator<Item = &'a str>) -> usize {
+    if row.is_empty() { 0 } else { items.take_while(|t| in_row(row, t)).count() }
+}
+
+/// An item that stands in the row where it leads the list.
+pub(crate) fn in_row(row: &[Item], text: &str) -> bool {
+    row.iter().any(|r| r.text == text) || is_own(text)
 }
 
 fn is_own(text: &str) -> bool {

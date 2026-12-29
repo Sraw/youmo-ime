@@ -6,7 +6,7 @@
 mod common;
 
 use common::Fake;
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use youmo_engine::voice::homophones::VoiceHomophones;
 use youmo_voice::choice::{Heard, Language};
@@ -16,6 +16,7 @@ use youmo_voice::fun::talk::{FunCallKind, FunNotice, FunResult};
 use youmo_voice::fun::timing::{CalibrationState, Tier};
 use youmo_voice::jtext::{Text, lossy};
 use youmo_voice::live::VoiceLive;
+use youmo_voice::marks::one_each;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
 use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::*;
@@ -117,6 +118,8 @@ struct Executor {
     vad_silent: bool,
     // silero's odds while speaking
     odds: f32,
+    // the base stream's endpoints: once this much was fed, the sentence closed
+    endpoints: VecDeque<(usize, Text)>,
 }
 
 impl Executor {
@@ -137,7 +140,15 @@ impl Executor {
                                 .collect(),
                         ),
                     ),
-                    VoiceOp::FeedStream(s) => self.fed += s.len(),
+                    VoiceOp::FeedStream(s) => {
+                        self.fed += s.len();
+                        if self.endpoints.front().is_some_and(|(at, _)| *at <= self.fed) {
+                            let (_, text) = self.endpoints.pop_front().expect("one");
+                            let result = SegmentResult { text: text.clone(), first_time: Some(0.1) };
+                            let heard = Heard { nbest: vec![text.clone()], scores: vec![0.0], text };
+                            queue.insert(0, VoiceEvent::Endpoint { result, heard });
+                        }
+                    }
                     VoiceOp::RunTagger(_) if self.tagger_silent => {}
                     VoiceOp::DecodeFun(_) if self.fun_silent => {}
                     VoiceOp::RunTagger(text) => {
@@ -237,6 +248,7 @@ fn executor(field: Field) -> Executor {
         tagger_silent: false,
         vad_silent: false,
         odds: 0.9,
+        endpoints: VecDeque::new(),
     }
 }
 
@@ -443,6 +455,61 @@ fn a_tap_past_what_the_load_held_up_types_what_shows() {
     }
 }
 
+// a hot phone, its models at hand: nothing shows till a part ends, so a tap would type nothing of the last one
+// @Uat("VO-62", "VO-78")
+#[test]
+fn a_tap_on_a_hot_phone_recognizes_the_part_that_shows_nowhere_yet() {
+    let hot = || {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, true);
+        x.push(loaded(Engine::Fun));
+        x.push(VoiceEvent::Heat(Tier::PartByPart));
+        x
+    };
+    let mut x = hot();
+    x.finish_with = t("你好世界");
+    x.talk(10);
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    assert!(x.log.contains(&VoiceOp::Hint(Hint::Recognizing)));
+    x.tail();
+    x.till_over();
+    assert_eq!(vec![t("你好世界")], x.committed());
+
+    // a sentence that shows, and another after it
+    let mut x = hot();
+    x.finish_with = t("今天下雨。");
+    x.talk(20);
+    x.speaking = false;
+    x.talk(15);
+    assert!(x.log.contains(&VoiceOp::Show(t("今天下雨。"))));
+    x.speaking = true;
+    x.talk(10);
+    // a pause short enough: recognized together with the one before
+    x.finish_with = t("今天下雨。明天天晴。");
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    x.tail();
+    x.till_over();
+    assert!(matches!(x.fun_calls.last(), Some(FunCallKind::Seam { .. })), "{:?}", x.fun_calls);
+    assert_eq!(vec![t("今天下雨。明天天晴。")], x.committed());
+
+    // all of it shows: typed at once
+    let mut x = hot();
+    x.finish_with = t("你好世界");
+    x.talk(20);
+    x.speaking = false;
+    x.talk(15);
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    assert!(x.run.over());
+    assert_eq!(vec![t("你好世界")], x.committed());
+
+    // nothing said: over at once
+    let mut x = hot();
+    x.speaking = false;
+    x.talk(10);
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::Nothing))), x.log.last());
+}
+
 // @Uat("VO-96")
 #[test]
 fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
@@ -466,6 +533,35 @@ fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
     assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last());
 }
 
+// @Uat("VO-62", "VO-96")
+#[test]
+fn leaving_the_field_with_what_a_hot_phone_has_not_shown_says_so() {
+    let hot = |speaking: bool| {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, true);
+        x.fun_silent = true;
+        x.speaking = speaking;
+        x.push(loaded(Engine::Fun));
+        x.push(VoiceEvent::Heat(Tier::PartByPart));
+        x.talk(10);
+        x
+    };
+    for (tapped, same_field) in [(false, true), (true, true), (false, false), (true, false)] {
+        let mut x = hot(true);
+        if tapped {
+            x.push(VoiceEvent::UserTypeShown { now: x.now });
+            assert!(!x.run.over());
+        }
+        x.push(VoiceEvent::FieldInfo { same_field, password: false, owns_composing: same_field });
+        x.push(VoiceEvent::Leaving);
+        assert!(x.committed().is_empty());
+        assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last(), "{tapped} {same_field}");
+    }
+    let mut x = hot(false);
+    x.push(VoiceEvent::Leaving);
+    assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last(), "nothing said");
+}
+
 // the mic tapped by mistake
 // @Uat("VO-96")
 #[test]
@@ -478,6 +574,39 @@ fn leaving_before_the_models_with_nothing_said_says_nothing_of_it() {
         x.push(VoiceEvent::FieldInfo { same_field, password: false, owns_composing: false });
         x.push(VoiceEvent::Leaving);
         assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
+    }
+}
+
+// a noisy room and a pause between them: the second one's own sound is judged, not the noise it all ends with
+// @Uat("VO-160")
+#[test]
+fn two_sentences_said_while_the_models_load_are_both_typed() {
+    let mut x = executor(Field::Other);
+    x.push(VoiceEvent::Loading);
+    x.speaking = true;
+    x.talk(20);
+    noise(&mut x, 15);
+    x.speaking = true;
+    x.talk(20);
+    noise(&mut x, 7);
+    // told 1.2 s into the pause
+    x.endpoints.push_back((SAMPLE_RATE as usize * 32 / 10, t("你好世界")));
+    x.finish_with = t("今天下雨");
+    x.push(loaded(Engine::Base));
+    x.push(VoiceEvent::UserStop { now: x.now });
+    x.till_over();
+    assert_eq!(vec![t("你好世界今天下雨")], x.committed());
+    // the first sentence's start is its own, 0.1 s in
+    assert!(x.log.contains(&VoiceOp::Log("voice segments: speechStart=1600 segments=2 dropped=0".into())));
+}
+
+// louder than a quiet room, nobody speaking
+fn noise(x: &mut Executor, blocks: usize) {
+    x.speaking = false;
+    for _ in 0..blocks {
+        x.now += 100;
+        let samples = block(true).iter().map(|s| s * 0.1).collect();
+        x.push(VoiceEvent::Pcm { samples, now: x.now, at: None });
     }
 }
 
@@ -600,7 +729,8 @@ fn the_polish_tagger_asked_of_the_platform_writes_as_it_would_in_process() {
     x.push(VoiceEvent::UserStop { now });
     x.till_over();
     assert!(x.tagged > 0);
-    assert_eq!(vec![expected], x.committed());
+    // the fake's 。 beside another mark
+    assert_eq!(vec![one_each(&expected)], x.committed());
     assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
 }
 
@@ -1242,4 +1372,41 @@ fn what_follows_a_number_typed_in_digits_is_typed_once() {
         assert_eq!(t(typed).len(), talk.heard(&heard(typed, t(typed).len(), false), true).typed.len(), "{typed}");
         assert_eq!(Some(t(rest)), talk.rest(Some(&t(raw)), true), "{typed}");
     }
+}
+
+// 悬浮语音键盘: a press opens the microphone before it is known to be a tap; told before the models come in or after,
+// the talk types what is settled as one begun so
+// @Uat("VO-127")
+#[test]
+fn a_press_found_a_tap_goes_on_as_a_talk_that_types_as_it_goes() {
+    #[derive(Clone, Copy)]
+    enum Told {
+        FromTheStart,
+        BeforeLoaded,
+        AfterLoaded,
+        Never,
+    }
+    let typed_as_said = |told: Told| {
+        let mut x = executor(Field::Other);
+        x.run = run_as(Field::Other, false, true, matches!(told, Told::FromTheStart));
+        if matches!(told, Told::BeforeLoaded) {
+            x.push(VoiceEvent::GoesOn);
+        }
+        x.push(loaded(Engine::Base));
+        if matches!(told, Told::AfterLoaded) {
+            x.push(VoiceEvent::GoesOn);
+        }
+        x.talk(20);
+        for s in ["今天天气很好。", "我们去公园"] {
+            let result = SegmentResult { text: t(s), first_time: Some(0.1) };
+            x.push(VoiceEvent::Endpoint { result, heard: Heard { nbest: vec![t(s)], scores: vec![0.0], text: t(s) } });
+        }
+        let typed = |o: &VoiceOp| if let VoiceOp::Compose { typed, .. } = o { Some(typed.clone()) } else { None };
+        x.log.iter().filter_map(typed).collect::<Vec<_>>().concat()
+    };
+    let begun_so = typed_as_said(Told::FromTheStart);
+    assert!(!begun_so.is_empty());
+    assert_eq!(begun_so, typed_as_said(Told::BeforeLoaded));
+    assert_eq!(begun_so, typed_as_said(Told::AfterLoaded));
+    assert!(typed_as_said(Told::Never).is_empty(), "held, all of it goes in at the lift");
 }

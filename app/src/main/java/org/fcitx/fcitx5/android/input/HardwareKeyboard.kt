@@ -27,6 +27,7 @@ class HardwareKeyboard(
     private val keys = RustHardwareKeys(object : HardwareKeys.Port {
         override val shortcutsOn get() = this@HardwareKeyboard.shortcutsOn()
         override val inTextField get() = this@HardwareKeyboard.inTextField()
+        override val previous get() = quickSwitch().previous
         override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this).job() }
     })
 
@@ -48,6 +49,9 @@ class HardwareKeyboard(
     fun up(keyCode: Int, timeMs: Long): Boolean = keys.up(keyOf(keyCode), timeMs)
 
     fun fieldStarted() = keys.fieldStarted()
+
+    /** The keyboard's own 中英切换; [nowhere] is told the one typed with where there is nothing to go to, on the host's thread. */
+    fun switchLanguage(nowhere: (String) -> Unit) = keys.switchLanguage(nowhere)
 
     fun inputMethodChanged(im: String) = keys.inputMethodChanged(im)
 

@@ -132,8 +132,6 @@ interface EngineDoors : Closeable {
 
     fun addEnglishWord(text: String): Boolean
 
-    fun forgetEnglishWords(texts: Collection<String>)
-
     /** 恢复纠正 of English words the user kept from correction: corrected again, counts kept. */
     fun restoreEnglishCorrection(texts: Collection<String>)
 
@@ -147,9 +145,6 @@ interface EngineDoors : Closeable {
 
     /** Words only imported, of [batch] if given (来自导入), in import order. */
     fun importedWords(batch: Int? = null): List<ImportLayer.Word>
-
-    /** The user's words as a word list exports them: added, learned with `~` and a count, blocked with `!`. */
-    fun exportWords(): List<String>
 
     fun reload()
 

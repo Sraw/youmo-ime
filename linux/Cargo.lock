@@ -1172,6 +1172,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "unicode-normalization",
+ "youmo-board",
  "youmo-engine",
  "youmo-host",
  "youmo-os-file",
@@ -1250,8 +1251,6 @@ version = "0.1.0"
 dependencies = [
  "memmap2",
  "self_cell",
- "youmo-backup",
- "youmo-board",
  "youmo-engine",
  "youmo-engine-kernel",
  "youmo-host",
@@ -1285,6 +1284,7 @@ dependencies = [
 name = "youmo-host"
 version = "0.1.0"
 dependencies = [
+ "unicode-properties",
  "youmo-engine",
 ]
 
@@ -1301,6 +1301,7 @@ dependencies = [
  "youmo-board",
  "youmo-host",
  "youmo-os-file",
+ "youmo-settings",
  "youmo-typist",
 ]
 
@@ -1336,6 +1337,16 @@ name = "youmo-settings"
 version = "0.1.0"
 
 [[package]]
+name = "youmo-skin-zip"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide",
+ "youmo-os-file",
+ "youmo-scene",
+ "youmo-zip",
+]
+
+[[package]]
 name = "youmo-themes"
 version = "0.1.0"
 dependencies = [
@@ -1344,6 +1355,7 @@ dependencies = [
  "youmo-engine",
  "youmo-os-file",
  "youmo-scene",
+ "youmo-skin-zip",
  "youmo-zip",
 ]
 

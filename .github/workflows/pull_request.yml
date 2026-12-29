@@ -46,6 +46,13 @@ jobs:
       - name: Build Release APK and the text pack
         run: ./gradlew --build-cache "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8 -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000" :app:assembleRelease :app:packTextPack verifyPlay
 
+      # the app alone opens Sogou's encrypted skins: the key found here is what the iPhone's and HarmonyOS's libraries are
+      # held not to have (unit_test.yml)
+      - name: Check that the key of Sogou's skins is in the engine's library
+        run: |
+          unzip -q app/build/outputs/apk/release/*.apk 'lib/*' -d "$RUNNER_TEMP/apk"
+          tools/check-sealed.sh in "$RUNNER_TEMP"/apk/lib/*/libyoumo_engine_ffi.so
+
       - name: Upload app
         uses: actions/upload-artifact@v7
         with:

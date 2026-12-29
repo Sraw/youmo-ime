@@ -23,7 +23,10 @@ class InputMethodQuickSwitch private constructor(
     constructor(previous: String, quick: () -> Boolean, keep: (String) -> Unit, clock: () -> Long = SystemClock::uptimeMillis) :
         this(RustQuickSwitch(previous), quick, keep, clock)
 
-    private var kept = rust.previous.orEmpty()
+    /** "" for none. */
+    val previous get() = rust.previous.orEmpty()
+
+    private var kept = previous
 
     /** A password field's own, kept nowhere: this one stays as if the field had not been. */
     fun forPassword() = InputMethodQuickSwitch(rust.forPassword(), quick, keep = {}, clock)
@@ -45,7 +48,7 @@ class InputMethodQuickSwitch private constructor(
 
     @Synchronized
     private fun keepPrevious() {
-        val now = rust.previous.orEmpty()
+        val now = previous
         if (now != kept) keep(now).also { kept = now }
     }
 

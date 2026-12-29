@@ -6,13 +6,13 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.view.View
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeMakerTestdata
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -64,6 +64,7 @@ class SceneKeyDefTest {
     }
 
     @Test
+    @Uat("ST-720")
     fun eachWordIsTheActionTheOldKeysHad() {
         val placeholders = mapOf("zhuyin" to KeyAction.CommitAction("ㄅ"))
         val words = mapOf(
@@ -204,7 +205,8 @@ class SceneKeyDefTest {
         }
     }
 
-    // read once a process from each source, by its key and the layout's id; one missing or unreadable falls back to the app's own
+    // read once a process from each source, by its key and the layout's id, the fragments it includes by the engine; one
+    // missing or unreadable falls back to the app's own
     @Test
     fun aLayoutReadOnceFromEachSourceTheAppsOwnWhereTheSourcesDoesNotRead() {
         for (id in listOf("qwerty", "k14", "k18")) assertNotNull(id, SceneLayouts.of(context, id))
@@ -217,22 +219,22 @@ class SceneKeyDefTest {
             assertTrue(k14.layout.parts.isNotEmpty())
             assertEquals(k14, SceneLayouts.of(context, "k14"))
             assertEquals(listOf("k14"), pack.asked)
-            assertEquals(listOf("k14", "grouped-bottom"), app.asked)
+            assertEquals(listOf("k14"), app.asked)
             assertNotNull(SceneLayouts.of(context, "k18"))
-            assertEquals(listOf("k14", "k18", "grouped-bottom"), pack.asked)
-            assertEquals(listOf("k14", "grouped-bottom"), app.asked)
+            assertEquals(listOf("k14", "k18"), pack.asked)
+            assertEquals(listOf("k14"), app.asked)
             assertNull(SceneLayouts.of(context, "not-moved"))
             assertNull(SceneLayouts.of(context, "not-moved"))
-            assertEquals(listOf("k14", "k18", "grouped-bottom", "not-moved"), pack.asked)
-            assertEquals(listOf("k14", "grouped-bottom", "not-moved"), app.asked)
+            assertEquals(listOf("k14", "k18", "not-moved"), pack.asked)
+            assertEquals(listOf("k14", "not-moved"), app.asked)
             SceneLayouts.invalidate("pack")
             SceneLayouts.of(context, "k14")
             SceneLayouts.of(context, "k18")
-            assertEquals(listOf("k14", "k18", "grouped-bottom", "not-moved", "k14", "k18", "grouped-bottom"), pack.asked)
-            assertEquals(listOf("k14", "grouped-bottom", "not-moved"), app.asked)
+            assertEquals(listOf("k14", "k18", "not-moved", "k14", "k18"), pack.asked)
+            assertEquals(listOf("k14", "not-moved"), app.asked)
             SceneLayouts.invalidate()
             SceneLayouts.of(context, "k14")
-            assertEquals(listOf("k14", "grouped-bottom", "not-moved", "k14", "grouped-bottom"), app.asked)
+            assertEquals(listOf("k14", "not-moved", "k14"), app.asked)
         }
         // a source that throws: none from it; the app's own the one step back
         sources(Counted("throws") { error("no file") }, app) { assertNotNull(SceneLayouts.of(context, "k18")) }
@@ -254,7 +256,7 @@ class SceneKeyDefTest {
             sources(Counted("pack") { "<keyboard/>" }, Counted(BuiltInLayouts.KEY) { "<keyboard/>" }) {
                 val keyboards = listOf(
                     GroupedKeyboard(context, TestThemes.PixelLight).laidOut(),
-                    GroupedKeyboard(context, TestThemes.PixelLight, NineKeyLetters.G18).laidOut(),
+                    GroupedKeyboard(context, TestThemes.PixelLight, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).laidOut(),
                     TextKeyboard(context, TestThemes.PixelLight).laidOut(),
                     TextKeyboard(context, TestThemes.PixelLight).laidOut(),
                     // a theme not the built-in: no scene is no theme's fault, the built-in's not tried (no warning)

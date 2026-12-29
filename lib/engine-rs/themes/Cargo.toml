@@ -16,6 +16,7 @@ youmo-backup = { path = "../backup" }
 youmo-engine = { path = "../core" }
 youmo-os-file = { path = "../os-file" }
 youmo-scene = { path = "../scene" }
+youmo-skin-zip = { path = "../skin-zip" }
 youmo-zip = { path = "../zip" }
 
 [features]
@@ -24,6 +25,7 @@ sealed-skins = ["youmo-scene/sealed-skins"]
 
 [dev-dependencies]
 tempfile = "3"
+youmo-golden = { path = "../golden" }
 
 [lints]
 workspace = true

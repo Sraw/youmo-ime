@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The libm functions the sound's numbers call, as Java's `StrictMath` (its `FdLibm`) computes them; the Kotlin side
-//! calls `StrictMath` too, as x86_64's JVM intrinsifies `Math` and rounds the last bit otherwise. A platform's own libm
-//! may round it otherwise as well, which x86 and arm64 would then disagree on, so they are ported rather than called.
+//! The libm functions the sound's numbers call, as Java's `StrictMath` (its `FdLibm`) computes them. A platform's
+//! own libm may round the last bit otherwise, and x86 and arm64 would then disagree with each other and with the golden
+//! files, so they are ported rather than called.
 
 // FdLibm's own spelling, kept so it reads against the Java: x - x makes the NaN, its constants as written there
 #![allow(clippy::eq_op, clippy::excessive_precision)]

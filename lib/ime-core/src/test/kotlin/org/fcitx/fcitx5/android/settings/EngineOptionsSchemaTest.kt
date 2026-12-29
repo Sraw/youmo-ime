@@ -36,6 +36,7 @@ class EngineOptionsSchemaTest {
         val (inside, outside) = when (row.type) {
             "bool" -> listOf("True", "False") to listOf("true", "1")
             "int" -> row.range.split("..").map(String::toInt).let { (lo, hi) -> listOf("$lo", "$hi") to listOf("${lo - 1}", "${hi + 1}") }
+            "text" -> listOf("Ziranma", "MS", "Luan17", "GB Standard", "Sogou", "own-3f9a1c07") to listOf("Nope", "own-1", "own-3F9A1C07")
             else -> row.range.split(",") to listOf("Nope")
         }
         return inside.filter { read(row.path, it) != it }.map { "${row.path}: $it not kept" } +
@@ -64,6 +65,7 @@ class EngineOptionsSchemaTest {
         return when (val kind = option.kind) {
             EngineOptions.Flag -> Row(path, "bool", (default == EngineOptions.TRUE).toString(), "")
             is EngineOptions.Number -> Row(path, "int", default, "${kind.range.first}..${kind.range.last}")
+            EngineOptions.Scheme -> Row(path, "text", default, "checked")
             is EngineOptions.Names -> Row(path, "choice", default, kind.names.joinToString(","))
         }
     }
@@ -85,6 +87,7 @@ class EngineOptionsSchemaTest {
                 }
                 val range = when (type) {
                     "int" -> "${num("min")}..${num("max")}"
+                    "text" -> str("text")
                     "choice" -> (o.members.getValue("values") as JsonValue.Array).items.joinToString(",") { (it as JsonValue.Str).value }
                     else -> ""
                 }

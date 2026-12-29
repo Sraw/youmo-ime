@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.input.pet
 
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.scene.pet.PetLimits
-import org.fcitx.fcitx5.android.scene.theme.RasterIcon
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
@@ -25,7 +25,7 @@ object PetFiles {
                 PetLimits.check(s, 1, 1, length)
             } else {
                 // the bytes alone say its size and whether it moves
-                val h = RasterIcon.header(head(f))
+                val h = SceneFiles.rasterHeader(head(f)).orNull()
                 if (h == null) "not a PNG or WebP" else PetLimits.check(s, h.width, h.height, length, h.animated)
             }
             wrong?.let {
@@ -38,7 +38,7 @@ object PetFiles {
         }
     }
 
-    // RasterIcon.header reads no further than a WebP's VP8X chunk, 30 bytes in: not up to 512 KB a state for it
+    // the engine reads a header no further than a WebP's VP8X chunk, 30 bytes in: not up to 512 KB a state for it
     private const val HEAD_BYTES = 64
 
     private fun head(f: File): ByteArray = f.inputStream().use { s ->

@@ -10,6 +10,8 @@
   const LM = window.YoumoLayoutMaker;
   const LE = window.YoumoLayoutEdit;
   const F = window.YoumoForm;
+  const D = window.YoumoDrawn;
+  const B = window.YoumoBrowser;
   const $ = (id) => document.getElementById(id);
   const ICONS = JSON.parse($('youmo-engine-icons').textContent);
   const EXAMPLES = JSON.parse($('youmo-layout-examples').textContent);
@@ -18,16 +20,22 @@
   const TFORMAT = JSON.parse($('youmo-format').textContent);
   // not one of E.themes(), so a draft kept with it restores the default
   const OPENED = 'opened';
+  const MAKING = 'making'; // the theme maker's draft, the default theme where there is none
+  // `chosen`: a draft without it is from before 正在做的主题, its Material never told from a choice
+  const newEnv = () => Object.assign({}, LM.ENV, { theme: MAKING, chosen: true });
 
   let FORMAT = null; // the engine's layoutFormat()
   let history = null; // a document: M.doc(the layout's text)
-  let env = Object.assign({}, LM.ENV);
+  let env = newEnv();
   const untouched = new WeakSet(); // the documents nothing has been made of yet: never written over the kept draft
   let keeping = null;
   let measurer = null; // {key: its fonts, m}
-  let opened = null; // a .theme opened: {name, theme, images, fonts}, its bitmaps and font faces let go when another is
+  let opened = null; // a .theme opened, as drawable() gives it, let go when another is
+  let making = null; // the theme maker's draft, the same way
   const themes = new Map(); // a built-in theme read, by id
-  const store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
+  let store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
+
+  const themeStore = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
   const OLD_GROUPS = (keys) => (keys ? '；' + keys + ' 个分组键显示的字改成了大写字母（旧版页面写的 {group:…} 超过两个字母，App 读不了）' : '');
 
@@ -108,7 +116,7 @@
       if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
-      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      if (!ok && store && !keepFailed) toast('草稿存不下了：关掉页面前记得保存');
       keepFailed = !ok;
       return ok;
     });
@@ -170,8 +178,12 @@
   }
 
 
+  const themeShown = () => (env.theme === MAKING && !making ? LM.ENV.theme : env.theme);
+  const ownTheme = () => (env.theme === OPENED ? opened : env.theme === MAKING ? making : null);
+
   function themeOf(id) {
     if (id === OPENED) return opened && opened.theme;
+    if (id === MAKING) return making ? making.theme : themeOf(LM.ENV.theme);
     if (!themes.has(id)) {
       const r = E.readTheme(E.themeSource(id), null, null);
       themes.set(id, r.ok ? r.theme : null);
@@ -192,8 +204,10 @@
     showProblems(r.problems);
     fillShape(r.info && r.info.family);
     const grouped = !!r.info && r.info.family === 'grouped';
-    $('grouped-note').hidden = !grouped;
-    if (grouped) $('grouped-note').textContent = '分组键盘：' + (r.report && [...(r.report.ims || [])].includes('shuangpin') ? '拼音和双拼能用，英文不能用' : LE.MERGED);
+    const tables = r.info && r.info.family !== 'letters' ? LM.tablesWords(r.report) : '';
+    $('grouped-note').hidden = !grouped && !tables;
+    $('grouped-note').textContent = tables;
+    if (grouped) $('grouped-note').textContent = '分组键盘：' + (r.report && [...(r.report.ims || [])].includes('shuangpin') ? (/<key\b[^>]*\sletters="[^"]*;/.test(xml) ? '拼音和双拼能用' : '拼音和双拼能用（微软双拼除外：没有 ; 键）') + '，英文不能用' + (tables && '；' + tables) : LE.MERGED);
     stale = !r.scene;
     $('preview-stage').classList.toggle('stale', stale && !!shown);
     $('preview-stage').classList.toggle('empty', stale && !shown);
@@ -247,8 +261,8 @@
 
   // the field a problem's attribute is on, by the name the form gives it
   const KEY_FIELD = {
-    width: '宽度', rows: '跨几行', label: '显示的字', icon: '图标', a11y: '读屏念什么', kind: '种类', letters: '分组字母', lean: 'lean', send: '点按的参数', 'long-press': '长按的参数',
-    'swipe-up': '上滑的参数', 'swipe-down': '下滑的参数', 'double-tap': '双击的参数', popup: '长按列表', list: '滑动列类别', direction: '滑动方向', show: '显示几项',
+    width: '宽度', rows: '跨几行', label: '显示的字', icon: '图标', a11y: '读屏念什么', kind: '种类', letters: '分组字母', lean: 'lean', send: '点按的参数',
+    list: '滑动列类别', direction: '滑动方向', show: '显示几项',
   };
   const ROW_FIELD = { height: '行高', indent: '缩进' };
   const BOARD_FIELD = { id: 'id', name: '名字', family: 'family', 'based-on': '从哪块键盘改来', columns: '列数', 'on-split': '分体方式' };
@@ -299,7 +313,7 @@
       paintShown();
       return field('key', p.add === 'letters' ? '字母' : /digits/.test(p.add) ? '字符键打出的文字' : '加功能键');
     }
-    if (p.at && LE.cellAt(parsed(), p.at) && (KEY_FIELD[p.attr] || (!p.attr && ['unnamed', 'held', 'held-popups', 'command', 'gap-look', 'commit-long'].includes(p.key)))) {
+    if (p.at && LE.cellAt(parsed(), p.at) && (KEY_FIELD[p.attr] || (!p.attr && ['unnamed', 'command', 'gap-look', 'commit-long'].includes(p.key)))) {
       selectCell(p.at);
       if (p.attr) field('key', KEY_FIELD[p.attr]);
       else $('preview').focus();
@@ -346,17 +360,18 @@
     $('env-field').value = env.field;
     $('env-up').value = env.upAt;
     $('env-down').value = env.downAt;
-    $('env-theme').value = env.theme;
+    $('env-theme').value = themeShown();
     $('dark').setAttribute('aria-pressed', String(env.dark));
     $('dark').textContent = env.dark ? '深色' : '浅色';
   }
 
   function readEnv() {
     const dev = M.DEVICES.find((x) => x.id === $('env-device').value) || M.DEVICES[0];
+    const theme = $('env-theme').value;
     Object.assign(env, {
       device: dev.id, w: dev.w, h: dev.h, density: dev.density, turned: $('env-turned').value === 'turned', form: $('env-form').value,
       ime: $('env-ime').value, composing: !!$('env-composing').value, shift: $('env-shift').value, field: $('env-field').value,
-      upAt: $('env-up').value, downAt: $('env-down').value, theme: $('env-theme').value,
+      upAt: $('env-up').value, downAt: $('env-down').value, theme: theme === themeShown() ? env.theme : theme,
     });
     $('env-composing').disabled = env.ime === 'english';
     keep();
@@ -482,13 +497,25 @@
   }
 
 
+  /** The part of [own]'s picture under the keys: the app lays it under the candidate bar and the keys as one. */
+  function pictureOf(own) {
+    const p = own.theme.info(env.dark).picture;
+    const cut = p && own.images[D.cutOf(p, LM.shape(E, env).landscape)];
+    if (!cut) return null;
+    if (!own.pictures.has(cut.image)) own.pictures.set(cut.image, new Map());
+    const { width, height } = shown.scene;
+    const above = E.buildBar(themeOf(LM.ENV.theme), LM.envJson(E, env), E.fixedMeasurer()).scene.height;
+    return D.pictureAt(D.picture(p, cut.image, width, height + above, env.density, own.pictures.get(cut.image)), 0, above, width, height);
+  }
+
   function paintShown() {
     const canvas = $('preview');
     if (!shown) return;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const own = env.theme === OPENED && opened;
-    E.paint(shown.scene, ctx, { pressed: null, icons: ICONS, images: own ? opened.images : {}, fonts: fontsNow() });
+    const own = ownTheme();
+    const picture = own && pictureOf(own);
+    E.paint(shown.scene, ctx, Object.assign({ pressed: null, icons: own ? own.icons : ICONS, images: own ? own.images : {}, fonts: fontsNow() }, picture && { picture }));
     const p = parsed();
     const ids = new Set(sel.map((at) => LE.cellAt(p, at)).filter(Boolean).map((c) => c.a.id));
     if (fragmentKey) ids.add(fragmentKey.id);
@@ -542,7 +569,9 @@
     const kw = k.bounds[2] - k.bounds[0];
     const px = Math.max(10, kw + p.x - press.x);
     const pp = parsed();
-    const c = LE.cellAt(pp, sel[0]);
+    const c = sel.length ? LE.cellAt(pp, sel[0]) : null;
+    // Escape or Delete in the middle of the drag: nothing is left to widen
+    if (!c) { press.px = press.units = null; return; }
     const columns = columnsOf(xmlNow());
     const w = parseFloat(LE.widthOf(xmlNow(), pp, c));
     const per = Number.isFinite(w) && kw > 0 ? w / kw : columns / shown.json.width;
@@ -602,23 +631,41 @@
     const far = Math.hypot(p.x - press.x, p.y - press.y) / p.scale;
     if (press.mode === 'pending') {
       if (press.touch && far > 10) { clearTimeout(press.timer); press = null; return; }
-      if (!press.touch && far > 6) press.mode = 'move';
+      if (press.touch || far <= 6) return;
+      press.mode = 'move';
     }
-    if (press.mode === 'move') press.target = dropTarget(p);
-    else if (press.mode === 'width') widthAt(p);
-    paintShown();
+    press.to = p;
+    // a mouse may move several times a frame
+    following = following || requestAnimationFrame(() => { following = 0; if (follow()) paintShown(); });
+  }
+
+  let following = 0;
+  /** The drag brought to where the pointer is; whether what is drawn of it changed. */
+  function follow() {
+    const p = press && press.to;
+    if (!p) return false;
+    press.to = null;
+    if (press.mode === 'width') {
+      const was = press.px;
+      widthAt(p);
+      return press.px !== was;
+    }
+    const was = press.target;
+    press.target = dropTarget(p);
+    return !was !== !press.target || !!was && ['row', 'index', 'x', 'y0'].some((k) => was[k] !== press.target[k]);
   }
 
   function pointerUp(e) {
     if (!press || e.pointerId !== press.id) return;
     const done = press;
     clearTimeout(done.timer);
-    press = null;
+    // a press left set would go on dragging with no button down
+    try { follow(); } finally { press = null; }
     if (done.mode === 'pending' && done.touch) select(done.key, adding);
     else if (done.mode === 'move' && done.target) {
       const r = LE.move(xmlNow(), done.at, done.target);
       edit(r.xml, r.at);
-    } else if (done.mode === 'width' && done.units != null) {
+    } else if (done.mode === 'width' && done.units != null && sel.length) {
       edit(LE.setAttrs(xmlNow(), sel[0], { width: LE.num(done.units) }));
     }
     paintShown();
@@ -668,6 +715,9 @@
     if ($('selected').textContent !== say) $('selected').textContent = say;
   }
 
+  const { typedIn } = window.YoumoFormDom;
+  const form = window.YoumoFormDom.keeper($('edit'), { tab: () => $('tab-' + tab), show: () => showTab(tab) });
+
   function showTab(t) {
     tab = t;
     for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === t));
@@ -677,10 +727,7 @@
     const el = $('tab-' + t);
     const kids = render(t);
     if (!kids) return;
-    const key = el.contains(document.activeElement) && document.activeElement.matches(CONTROLS) ? controlKey(document.activeElement) : null;
-    el.replaceChildren(...kids);
-    const again = key && [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-    if (again) again.focus({ preventScroll: true });
+    form.redraw(() => el.replaceChildren(...kids));
   }
 
   // nodes kept, values updated, so the field being typed in, its caret and a touch keyboard over it stay
@@ -691,80 +738,7 @@
     tidy();
     const kids = render(tab);
     if (!kids) return;
-    const fresh = h('div', {}, ...kids);
-    const active = document.activeElement;
-    const skip = !external && el.contains(active) && typedIn(active) && active === dirty ? active : null;
-    const key = el.contains(active) && active.matches(CONTROLS) ? controlKey(active) : null;
-    const same = el.childNodes.length === fresh.childNodes.length && [...fresh.childNodes].every((n, i) => sync(el.childNodes[i], n, skip));
-    if (!same) { rebuildSoon(); return; }
-    if (key && !el.contains(document.activeElement)) {
-      const again = [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-      if (again) again.focus({ preventScroll: true });
-    }
-  }
-
-  let dirty = null;
-  const typedIn = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|range|color|file)$/.test(el.type)));
-  const CONTROLS = 'input, select, textarea, button';
-
-  // a part whose data-key differs is replaced whole, never kept with stale handlers
-  function sync(to, from, skip) {
-    if (to.nodeType !== from.nodeType || to.nodeName !== from.nodeName) return false;
-    if (to.nodeType === Node.TEXT_NODE) { if (to.data !== from.data) to.data = from.data; return true; }
-    if (to.nodeType !== Node.ELEMENT_NODE) return true;
-    if (to.dataset.key !== from.dataset.key) {
-      if (to.contains(skip)) return false;
-      to.replaceWith(from);
-      return true;
-    }
-    const kids = to.childNodes.length === from.childNodes.length;
-    if (!to.matches(CONTROLS) && !to.querySelector(CONTROLS) && !from.querySelector(CONTROLS)) {
-      if (!kids || !to.isEqualNode(from)) to.replaceWith(from);
-      return true;
-    }
-    if (!kids || (to.tagName === 'INPUT' && to.type !== from.type)) return false;
-    // read before the children: an <option> synced across is moved out of [from], and its value with it
-    const value = 'value' in from ? from.value : undefined;
-    const checked = from.checked;
-    for (let i = from.childNodes.length - 1; i >= 0; i--) if (!sync(to.childNodes[i], from.childNodes[i], skip)) return false;
-    if (to.className !== from.className) to.className = from.className;
-    if (to.matches(CONTROLS) && to !== skip) {
-      if (value !== undefined && to.value !== value) to.value = value;
-      if (to.checked !== checked) to.checked = checked;
-      to.disabled = from.disabled;
-      to.title = from.title;
-      for (const name of ['placeholder', 'list']) {
-        if (to.getAttribute(name) !== from.getAttribute(name)) {
-          if (from.hasAttribute(name)) to.setAttribute(name, from.getAttribute(name)); else to.removeAttribute(name);
-        }
-      }
-    }
-    return true;
-  }
-
-  // redrawn a task later: on touch the old field's change fires inside the next tap, before focus moves
-  let rebuilding = null;
-  function rebuildSoon() {
-    clearTimeout(rebuilding);
-    rebuilding = setTimeout(() => {
-      const el = $('tab-' + tab);
-      const a = document.activeElement;
-      const typed = typedIn(a) && a === dirty && el.contains(a) ? { value: a.value, from: a.selectionStart, to: a.selectionEnd, key: controlKey(a) } : null;
-      showTab(tab);
-      const b = document.activeElement;
-      if (typed && typedIn(b) && controlKey(b) === typed.key && b.value !== typed.value) {
-        b.value = typed.value;
-        dirty = b;
-        try { b.setSelectionRange(typed.from, typed.to); } catch (e) { /* a number field has no caret */ }
-      }
-    }, 0);
-  }
-
-  function controlKey(c) {
-    const row = c.closest('.row, li, p');
-    const what = row && row.querySelector('.what');
-    const inRow = row ? [...row.querySelectorAll(CONTROLS)].indexOf(c) : -1;
-    return c.tagName + '|' + (what ? what.textContent : '') + '|' + (c.getAttribute('aria-label') || '') + '|' + inRow + '|' + (what ? '' : c.textContent || c.type);
+    form.update(h('div', {}, ...kids), external);
   }
 
   async function ownBottom(include) {
@@ -883,7 +857,6 @@
 
   const KINDS = [['', '默认'], ['letter', '字母键'], ['function', '功能键'], ['space', '空格'], ['enter', '回车']];
   const LABELS = [['none', '不显示字'], ['text', '文字'], ['case', '随 Shift 大小写'], ['punct', '按标点转换'], ['other', '绑定（照写）']];
-  const POPUP_FROM = { preset: '原来那块键盘上同 id 的键', nine: '九键的数字（from="nine"）', group: '键上的分组字母（from="group"）', none: '没有：长按不弹（from="none"）' };
 
   function keyTab(p) {
     const out = [];
@@ -956,9 +929,9 @@
       button('上一行', () => go(LE.step(xmlNow(), at, 0, -1))),
       button('下一行', () => go(LE.step(xmlNow(), at, 0, 1))),
       c.name !== 'slot' && button('复制', () => {
-        const own = !!c.a.shortcut && !LE.sharedName(c.a, FORMAT.prefixes);
+        const own = !!c.a.shortcut && !LE.appNamed(c.a, FORMAT.prefixes);
         go(LE.duplicate(xmlNow(), at, source));
-        toast('复制了一个，在右边' + (c.name === 'key' && !own && /\//.test(c.a.shortcut || '') ? '。它的长按、上下滑不跟原来那个键，要用就自己填' : ''));
+        toast('复制了一个，在右边' + (c.name === 'key' && !own && /\//.test(c.a.shortcut || '') ? '。它的长按、上下滑在 App 里另设' : ''));
         fitAfter(at.row);
       }),
       button('删除', () => edit(LE.remove(xmlNow(), at), null)));
@@ -972,14 +945,14 @@
     const widths = line('宽度', field(a.width === 'fill' ? '' : a.width, (v) => set1({ width: v.trim() }), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: units || '默认', disabled: fill, 'aria-label': '宽度' }),
       h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => (e.target.checked ? set1({ width: 'fill' }) : edit(LE.unfill(xmlNow(), at, drawnUnits(at)))) }), '占满'), slider);
     const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (keyName(c) || '')), moves, widths];
-    const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: 4, step: 1, placeholder: '1', 'aria-label': '跨几行' }));
+    const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: Math.max(1, p.rows.length - at.row), step: 1, placeholder: '1', 'aria-label': '跨几行' }));
     if (a.when) {
       out.push(h('p', { className: 'when' }, '这个' + (c.name === 'key' ? '键' : c.name === 'gap' ? '空位' : '位置') + '只在这时出现：' + LM.whenWords(a.when, (LM.info(xml) || {}).family) + '。' + (isShown(c) ? '' : '按现在的预览选项它不出现。')));
     }
     if (c.name === 'slot') out.push(span);
     if (c.name === 'slot' && a.kind === 'scroll') out.push(...scrollOptions(at, a));
     if (c.name !== 'key') return out;
-    const shared = LE.sharedName(a, FORMAT.prefixes);
+    const shared = LE.appNamed(a, FORMAT.prefixes);
     const label = LE.labelParts(a.label);
     const writeLabel = (type, arg) => {
       const why = LE.labelProblem(type, arg);
@@ -988,16 +961,17 @@
       return !why;
     };
     // a group key's face is its letters: said as 「AD（分组）」, changed in 分组字母
-    const grouped = label.type === 'group';
+    const ofLetters = (type) => type === 'group' || type === 'sp-keys';
+    const grouped = ofLetters(label.type);
     const labelInput = field(grouped ? groupWords(label.arg) : label.arg, (v) => writeLabel(labelKind.value, v), { 'aria-label': '显示的字', maxlength: 32, disabled: label.type === 'none' || grouped });
-    const labelKind = choice(a.letters || grouped ? [...LABELS, ['group', '分组字母']] : LABELS, label.type, (v) => {
-      labelInput.disabled = v === 'none' || v === 'group';
-      if (v === 'group') return set1({ label: LE.groupLabel(now().letters || '') });
+    const labelKind = choice(a.letters || grouped ? [...LABELS, ['group', '分组字母'], ['sp-keys', '分组字母和双拼的声母韵母']] : LABELS, label.type, (v) => {
+      labelInput.disabled = v === 'none' || ofLetters(v);
+      if (ofLetters(v)) return set1({ label: (v === 'group' ? LE.groupLabel : LE.spLabel)(now().letters || LE.labelParts(now().label).arg) });
       // a group's field says 「RT（分组）」: its letters are what is written
       const was = LE.labelParts(now().label);
-      if (writeLabel(v, was.type === 'group' ? was.arg.replace(/ /g, '').toUpperCase() : labelInput.value)) return;
+      if (writeLabel(v, ofLetters(was.type) ? was.arg.replace(/ /g, '').toUpperCase() : labelInput.value)) return;
       labelKind.value = was.type;
-      labelInput.disabled = was.type === 'none' || was.type === 'group';
+      labelInput.disabled = was.type === 'none' || ofLetters(was.type);
     }, { 'aria-label': '显示的字是' });
     const icons = [['', '无'], ...Object.keys(ICONS).sort().map((n) => [n, M.iconLabel(n) === n ? n : M.iconLabel(n) + '（' + n + '）'])];
     const iconName = a.icon && !/[{}]/.test(a.icon) ? a.icon : '';
@@ -1042,45 +1016,26 @@
         mark.how === 'follows' ? null : button('跟着中英文变', () => set1(LE.FOLLOWS(mark.mark)))));
     }
     out.push(h('h3', {}, '动作'));
-    if (!shared) out.push(h('p', { className: 'muted' }, '这里写的是默认值：用户在 App 里改过的以用户的为准。'));
-    // the app's to say for a key of the app's name: one sentence, not rows that cannot be changed
-    for (const [name, what] of shared ? LE.ACTIONS.slice(0, 1) : LE.ACTIONS) {
-      const ap = LE.actionParts(a[name]);
-      // chosen by name where the app has a list, typed in else
-      const argOf = (type, value) => {
-        const write = (v) => { if (v) set1({ [name]: LE.actionText(kind.value, v) }); };
-        const names = LE.ACTION_ARGS[type];
-        if (!names) return field(value, (v) => set1({ [name]: LE.actionText(kind.value, v) }), { disabled: !type, 'aria-label': what + '的参数' });
-        const known = !value || names.some(([v]) => v === value);
-        return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { 'aria-label': what + '的参数' });
-      };
-      let arg = argOf(ap.type, ap.arg);
-      const kind = choice(LE.ACTION_TYPES, ap.type, (v) => {
-        const typed = arg.tagName === 'INPUT' && !LE.ACTION_ARGS[v] ? arg.value : '';
-        if (!v || typed) return set1({ [name]: v ? LE.actionText(v, typed) : null });
-        const next = argOf(v, '');
-        arg.replaceWith(next);
-        arg = next;
-        arg.focus();
-      }, { 'aria-label': what });
-      out.push(line(what, kind, arg));
-    }
-    if (shared) {
-      out.push(h('p', { className: 'muted' }, shared));
-      const also = [...LE.ACTIONS.slice(1), ['alt', '角标'], ['repeat', '按住连发']].filter(([n]) => a[n]).map(([n, what]) => what + '（' + n + '）');
-      if (LE.popupOf(xml, at)) also.push('长按列表（popup）');
-      if (also.length) out.push(h('p', { className: 'muted' }, '源码里给它另写了：' + also.join('、') + '。要改就到「源码」里改。'));
-      return out;
-    }
-    out.push(line('角标', field(a.alt, (v) => set1({ alt: v.trim() || null }), { 'aria-label': '角标', maxlength: 16, placeholder: '键角上的小字' })),
-      line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
-    const pop = LE.popupOf(xml, at);
-    const list = pop && pop.from === 'list';
-    if (pop && !list) {
-      out.push(h('p', { className: 'muted' }, '这个键的长按来自' + (pop.from === 'preset' && pop.preset ? '键 ' + pop.preset : POPUP_FROM[pop.from] || pop.from) + '；在下面写列表会换成自己的。'));
-    }
-    out.push(line('长按列表', field(list ? LE.listText(pop.items.map((x) => x.text)) : '', (v) => edit(LE.setPopup(xmlNow(), at, LE.listItems(v))),
-      { placeholder: list || !pop ? '空格分开；自己带空格的加引号，如 ， 。 "Hi there"' : '写了就换掉上面说的', 'aria-label': '长按列表' })));
+    const ap = LE.actionParts(a.send);
+    // chosen by name where the app has a list, typed in else
+    const argOf = (type, value) => {
+      const write = (v) => { if (v) set1({ send: LE.actionText(kind.value, v) }); };
+      const names = LE.ACTION_ARGS[type];
+      if (!names) return field(value, (v) => set1({ send: LE.actionText(kind.value, v) }), { disabled: !type, 'aria-label': '点按的参数' });
+      const known = !value || names.some(([v]) => v === value);
+      return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { 'aria-label': '点按的参数' });
+    };
+    let arg = argOf(ap.type, ap.arg);
+    const kind = choice(LE.ACTION_TYPES, ap.type, (v) => {
+      const typed = arg.tagName === 'INPUT' && !LE.ACTION_ARGS[v] ? arg.value : '';
+      if (!v || typed) return set1({ send: v ? LE.actionText(v, typed) : null });
+      const next = argOf(v, '');
+      arg.replaceWith(next);
+      arg = next;
+      arg.focus();
+    }, { 'aria-label': '点按' });
+    out.push(line('点按', kind, arg));
+    if (!shared) out.push(line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
     return out;
   }
 
@@ -1254,7 +1209,8 @@
       // a file far past the limit is not read whole to be refused
       const bytes = new Uint8Array(await f.slice(0, FORMAT.limits.bytes + 1).arrayBuffer());
       const read = M.oldGroupFaces(LM.openText(bytes, FORMAT.limits.bytes, f.size));
-      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + begin(read.xml));
+      const clean = LM.withoutGestures(read.xml);
+      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + (clean === read.xml ? '' : '。长按和滑动请在 App 里设，文件里写的去掉了') + begin(clean) + (unread ? '。' + M.UNREAD_DRAFT : ''));
       return true;
     } catch (e) {
       toast('打不开 ' + f.name + '：' + (e.message || e));
@@ -1263,7 +1219,10 @@
   }
 
   function fontsNow() {
-    return Object.assign({}, FONTS, env.theme === OPENED && opened ? opened.fonts : {});
+    const own = ownTheme();
+    const fonts = Object.assign({}, FONTS);
+    for (const [font, file] of Object.entries((own && own.theme.info(env.dark).fonts) || {})) if (own.families[file]) fonts[font] = own.families[file];
+    return fonts;
   }
 
   let opening = 0;
@@ -1294,7 +1253,7 @@
         const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: '从「' + b.name + '」开始' });
         btn.addEventListener('click', () => {
           $('theme-panel').close();
-          toast('已打开「' + theme.name + '」带的 ' + (LM.BASE_LABEL[b.board] || b.board) + '（id ' + b.id + '）' + begin(b.text));
+          toast('已打开「' + theme.name + '」带的 ' + (LM.BASE_LABEL[b.board] || b.board) + '（id ' + b.id + '）' + begin(LM.withoutGestures(b.text)));
         });
         li.append(btn);
       } else li.textContent = (LM.BASE_LABEL[b.board] || b.board) + '：转不出来（' + b.why + '）';
@@ -1304,12 +1263,11 @@
     return true;
   }
 
-  // only the images the app would take are decoded; its picture is not drawn here
-  async function useTheme(d, theme, current) {
+  /** [theme], the one of [d], with what it is painted with. Only the images the app would take are decoded. */
+  async function drawable(d, theme) {
     const images = {};
-    const fonts = {};
     const faces = [];
-    const safe = new Set(M.decodableImages(L, TFORMAT, d, ['key']));
+    const safe = new Set(M.decodableImages(L, TFORMAT, d, ['key', 'picture', 'icon']));
     const families = {};
     for (const [name, bytes] of Object.entries(d.files)) {
       try {
@@ -1327,25 +1285,71 @@
       } catch (e) {
       }
     }
+    return { theme, images, faces, families, icons: M.iconsOf(E, ICONS, d, new Map(), images, TFORMAT.limits.iconBytes), pictures: new Map() };
+  }
+
+  function letGo(own) {
+    if (!own) return;
+    for (const i of Object.values(own.images)) i.image.close();
+    for (const face of own.faces) document.fonts.delete(face);
+  }
+
+  function offer(id, label, first) {
+    const sel = $('env-theme');
+    for (const o of [...sel.options]) if (o.value === id) o.remove();
+    if (label) sel.add(new Option(label, id), first ? 0 : null);
+    fillEnv();
+  }
+
+  async function useTheme(d, theme, current) {
+    const next = await drawable(d, theme);
     if (!current()) {
-      for (const i of Object.values(images)) i.image.close();
-      for (const face of faces) document.fonts.delete(face);
+      letGo(next);
       return false;
     }
-    for (const [font, file] of Object.entries(theme.info(env.dark).fonts || {})) if (families[file]) fonts[font] = families[file];
-    if (opened) {
-      for (const i of Object.values(opened.images)) i.image.close();
-      for (const face of opened.faces) document.fonts.delete(face);
-    }
-    opened = { name: theme.name, theme, images, fonts, faces };
-    const sel = $('env-theme');
-    for (const o of [...sel.options]) if (o.value === OPENED) o.remove();
-    sel.add(new Option(theme.name + '（打开的 .theme）', OPENED));
+    letGo(opened);
+    opened = next;
     env.theme = OPENED;
-    fillEnv();
+    offer(OPENED, theme.name + '（打开的 .theme）');
     keep();
     if (history) preview();
     return true;
+  }
+
+  // null for a draft that does not draw: it is no file checked on opening, so its sizes are looked at here
+  async function draftTheme(d) {
+    try {
+      const { themeXmlBytes, totalBytes } = TFORMAT.limits;
+      if (new Blob([d.xml]).size > themeXmlBytes || Object.values(d.files).reduce((n, b) => n + b.length, 0) > totalBytes) return null;
+      const r = E.readTheme(d.xml, null, null);
+      return r.ok ? await drawable(d, r.theme) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let makingKey = null;
+  let looking = 0;
+  /** The theme maker's draft taken up where it is another than the one here. */
+  async function lookAtMaking() {
+    if (!themeStore) return;
+    const mine = ++looking;
+    let key;
+    let kept = null;
+    try {
+      const head = await M.draftHead(themeStore);
+      key = head && head.key;
+      if (mine !== looking || key === makingKey) return;
+      kept = key && await M.firstDraft(themeStore);
+    } catch (e) {
+      return; // not answered: what is here stays, and the next look asks again
+    }
+    const next = kept && await draftTheme(kept.doc);
+    if (mine !== looking) return letGo(next);
+    letGo(making);
+    [making, makingKey] = [next, key];
+    offer(MAKING, making && '正在做的主题', true);
+    if (history && env.theme === MAKING) preview();
   }
 
   async function save() {
@@ -1370,13 +1374,7 @@
     }
     set(r.xml);
     const name = LM.fileName(r.xml);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/xml' }));
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    B.download(name, r.xml);
     toast('已保存 ' + name);
     if (told) return;
     told = true;
@@ -1413,7 +1411,7 @@
       if (!s.ok) continue;
       big.width = s.scene.width;
       big.height = s.scene.height;
-      E.paint(s.scene, big.getContext('2d'), { pressed: null, icons: ICONS, images: {}, fonts: fontsNow() });
+      E.paint(s.scene, big.getContext('2d'), { pressed: null, icons: ICONS, images: {}, fonts: FONTS });
       small.width = 320;
       small.height = Math.round(320 * big.height / big.width);
       const ctx = small.getContext('2d');
@@ -1469,6 +1467,11 @@
     options($('env-down'), LM.AT);
     options($('env-theme'), E.themes().map((t) => [t, THEME_LABEL[t] || t]));
     $('env-bar').addEventListener('change', readEnv);
+    // the theme maker writes its draft as its tab is hidden, maybe a moment after this one shows
+    const back = () => { if (document.visibilityState === 'visible') { lookAtMaking(); setTimeout(lookAtMaking, 1000); } };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) back(); });
     const more = (open) => {
       $('env-rest').hidden = !open;
       $('env-more').setAttribute('aria-expanded', String(open));
@@ -1499,6 +1502,10 @@
       e.preventDefault();
       const f = e.dataTransfer.files[0];
       if (!f) return;
+      // while the draft is read (tried again for up to 0.8 s): it, or the new one, would be put over the file
+      const mine = ++drops;
+      while (starting && !$('restore-panel').open) await new Promise((r) => setTimeout(r, 50));
+      if (mine !== drops) return; // another file dropped since
       const asking = document.querySelector('dialog[open]');
       if (asking && !['new-panel', 'help-panel', 'ai-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
@@ -1548,12 +1555,6 @@
     });
     $('undo').addEventListener('click', () => { typed(); if (history.canUndo) { history.undo(); changed(true); } });
     $('redo').addEventListener('click', () => { typed(); if (history.canRedo) { history.redo(); changed(true); } });
-    $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
-    $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
-    // typed back to what it was: no change event, so the field is let go on leaving it
-    let focusValue = null;
-    $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
-    $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || !history || document.querySelector('dialog[open]')) return;
       const k = e.key.toLowerCase();
@@ -1607,23 +1608,28 @@
     chooseBase('qwerty');
   }
 
+  let starting = false;
+  let drops = 0;
+  let unread = false; // the draft could not be read: none is kept
   async function start() {
     if (!E) {
-      // a browser too old to read the engine's script leaves no 'youmo-engine' either
-      document.body.textContent = !globalThis['youmo-engine-left-out']
-        ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
-        : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
+      document.body.textContent = B.noEngine();
       return;
     }
     FORMAT = E.layoutFormat();
     wire();
+    lookAtMaking(); // not waited for: the layout opens whatever becomes of it
+    await B.fonts();
+    let kept = null;
     try {
-      await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
+      kept = store && await M.firstDraft(store);
     } catch (e) {
+      store = null; // one may be there: nothing written over it until the page is loaded again
+      unread = true;
     }
-    let kept = store ? await M.draft(store) : null;
     const restore = (from) => {
-      env = LM.restoreEnv(from, [...E.themes()]);
+      env = Object.assign(LM.restoreEnv(from, [...E.themes(), MAKING]), { chosen: true });
+      if (from && !from.chosen && from.theme === LM.ENV.theme) env.theme = MAKING;
       fillEnv();
       const read = M.oldGroupFaces(kept.doc.xml);
       const d = M.doc(read.xml);
@@ -1639,7 +1645,7 @@
     };
     const unrestored = () => {
       history = keptKey = keptDoc = null;
-      env = Object.assign({}, LM.ENV);
+      env = newEnv();
       $('top').inert = $('main').inert = true;
     };
     // the draft gone, the one it stood over the draft again: null where there was none
@@ -1700,7 +1706,9 @@
     }
     fillEnv();
     showNew();
+    if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
-  start();
+  starting = true;
+  start().finally(() => { starting = false; });
 })();

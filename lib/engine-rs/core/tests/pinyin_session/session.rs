@@ -341,6 +341,28 @@ fn while_learning_is_off_the_fields_text_is_read_by_nothing() {
     assert_eq!(told.last(), "");
 }
 
+// @Uat("PY-432")
+#[test]
+fn a_space_after_chinese_is_read_as_a_comma() {
+    let l = lexicon(
+        &[("我", -2.0, "wo"), ("，", -2.0, "o"), ("在", -2.0, "zai"), ("再", -2.5, "zai"), ("宰", -4.0, "zai")],
+        &[("，", "再", -0.5)],
+    );
+    let (mut s, told) = telling(&Learner::new(l), |_| 0);
+    for (text, first, read) in [("我，", "再", "我，"), ("我 ", "再", "我，"), ("我", "在", "我"), ("a ", "在", "")]
+    {
+        context(&mut s, text);
+        assert_eq!(zai(&mut s), first, "{text:?}");
+        assert_eq!(told.last(), read, "{text:?}");
+    }
+    // the space stays what the app's text is known by, and a Backspace leaves the word before it
+    context(&mut s, "我 ");
+    committed(&mut s, "wo");
+    context(&mut s, "我 我");
+    s.keys("zai");
+    assert_eq!(told.last(), "我，我");
+}
+
 #[test]
 fn text_ending_in_no_word_is_told_to_no_reranker() {
     let (mut s, told) = telling(&Learner::new(few_words()), |_| 0);

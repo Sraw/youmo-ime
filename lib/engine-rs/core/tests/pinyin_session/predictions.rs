@@ -12,7 +12,7 @@ use youmo_engine::lattice::{
 };
 use youmo_engine::learn::habit_ranker::Tier;
 use youmo_engine::learn::{Code, Habits, Off, Row, Words};
-use youmo_engine::session::predictions::{ModelWords, Parts, Predictions, WORDS_KEPT};
+use youmo_engine::session::predictions::{Gone, ModelWords, Parts, Predictions, WORDS_KEPT};
 use youmo_engine::session::{Action, Clock, Offer, Session, UserSide, prediction_order};
 use youmo_engine::text::{Text, lossy, u16s};
 use youmo_engine::user::UserModel;
@@ -89,7 +89,9 @@ impl Foretelling {
     }
 
     fn pick(&mut self, index: i32) -> Option<String> {
-        self.with(|p, parts| p.pick(parts, index)).map(|t| lossy(&t))
+        let picked = self.with(|p, parts| p.pick(parts, index)).map(|t| lossy(&t));
+        self.with(|p, parts| p.predict(parts));
+        picked
     }
 
     // [text] picked after 你
@@ -384,6 +386,30 @@ fn the_text_before_never_starts_in_the_middle_of_a_pair() {
     assert!(f.after("高").is_empty());
 }
 
+// @Uat("PY-433")
+#[test]
+fn what_the_app_typed_is_learned_after_only_where_the_session_kept_its_text() {
+    for (kept, cleared) in [(true, false), (false, true)] {
+        let mut f = high();
+        f.p.wrote(&u16s("高"), None, true);
+        if kept {
+            f.p.wrote(&u16s(","), None, true);
+        } else {
+            f.p.forget_before();
+        }
+        f.p.rank_after(&u16s("高，"), true);
+        f.p.deleted();
+        assert_eq!((f.p.before.clone(), f.p.cleared), (u16s("高"), cleared), "kept: {kept}");
+    }
+}
+
+#[test]
+fn a_space_after_chinese_ranks_as_a_comma_and_is_kept_as_typed() {
+    let mut f = high();
+    f.p.go_on_from(&u16s("高 "), true);
+    assert_eq!((f.p.context(true), f.p.ranked_after(), f.p.before.clone()), (u16s("高，"), u16s("高，"), u16s("高 ")));
+}
+
 #[test]
 fn without_a_model_nothing_is_offered() {
     let mut f = high();
@@ -415,15 +441,17 @@ fn a_long_press_forgets_what_was_learned_of_a_prediction_or_blocks_it() {
     assert_eq!(f.offers(0), [Offer::Block]);
     let press = |f: &mut Foretelling, offer: Offer| {
         let (mut forgotten, mut blocked) = (Vec::new(), Vec::new());
-        let habits = f.l.habits.clone();
-        let done = f.with(|p, parts| {
-            let mut forget = |t: &[u16]| {
-                forgotten.push(lossy(t));
-                habits.forget(t);
-            };
-            let mut block = |e: &youmo_engine::user::Entry| blocked.push(lossy(&e.text));
-            p.press(parts, 0, offer, &|_| true, &mut forget, Some(&mut block))
-        });
+        let gone = f.with(|p, parts| p.press(parts, 0, offer, true, &|_| true));
+        let done = gone.is_some();
+        match gone {
+            Some(Gone::Word(t)) => {
+                forgotten.push(lossy(&t));
+                f.l.habits.forget(&t);
+            }
+            Some(Gone::Blocked(e)) => blocked.push(lossy(&e.text)),
+            Some(Gone::Phrase) | None => {}
+        }
+        f.with(|p, parts| p.predict(parts));
         (done, forgotten, blocked)
     };
     assert_eq!(press(&mut f, Offer::Forget), (false, vec![], vec![]));
@@ -546,15 +574,20 @@ fn a_space_takes_the_first_prediction_shown_a_while_only_with_the_switch_on() {
 
 // 匐 is in the model as a part of 匍匐 alone
 #[test]
-fn what_follows_a_word_begun_in_a_cleared_text_is_offered_and_filed_under_nothing() {
-    for (cleared, filed) in [(false, vec!["匍匐"]), (true, vec![])] {
+fn what_follows_a_word_begun_in_a_text_read_is_offered_and_filed_under_nothing() {
+    for (cleared, read_to, filed) in [(false, 0, vec!["匍匐"]), (true, 0, vec!["匍匐"]), (true, 1, vec![])] {
         let words = [("匍匐", -3.0, "pu fu"), ("前进", -3.0, "qian jin")];
         let mut f = Foretelling::new(lexicon(&words, &[("匍匐", "前进", -0.2)]));
         f.p.go_on_from(&u16s("匍"), true);
         f.p.learn_from(cleared);
-        assert_eq!(f.after("匐"), ["前进"], "cleared {cleared}");
+        f.p.read_only(1, read_to);
+        assert_eq!(f.after("匐"), ["前进"], "cleared {cleared}, read to {read_to}");
         assert_eq!(f.pick(0).as_deref(), Some("前进"));
         let log = f.l.log.lock().unwrap();
-        assert_eq!(log.state().pairs.keys().map(|p| lossy(&p.prev)).collect::<Vec<_>>(), filed, "cleared {cleared}");
+        assert_eq!(
+            log.state().pairs.keys().map(|p| lossy(&p.prev)).collect::<Vec<_>>(),
+            filed,
+            "cleared {cleared}, read to {read_to}"
+        );
     }
 }

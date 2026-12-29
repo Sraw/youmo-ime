@@ -12,7 +12,8 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im::{PINYIN, SHUANGPIN, WUBI};
 use youmo_engine::runtime::keyboard::{
-    CUSTOM_BLOCK, G14_FIRST, G18_FIRST, INK, PINYIN_18, PLACES, SHUANGPIN_14, TAP_ROWS, TAP_STEPS, TAPS_18, event,
+    CUSTOM_BLOCK, G14_FIRST, G18_FIRST, INK, NINE_SP_FIRST, PINYIN_18, PLACES, SHUANGPIN_14, SHUANGPIN_OWN,
+    SHUANGPIN_PLACES, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, SHUANGPIN_TAPS_NINE, TAP_ROWS, TAP_STEPS, TAPS_18, event,
     pinyin_nine_key,
 };
 use youmo_engine::runtime::settings::EngineSettings;
@@ -23,11 +24,11 @@ fn nine(digits: &str) -> Vec<i32> {
     digits.encode_utf16().map(pinyin_nine_key).collect()
 }
 
-fn eighteen(letters: &str) -> Vec<i32> {
+pub(super) fn eighteen(letters: &str) -> Vec<i32> {
     letters.encode_utf16().map(|c| PINYIN_18.0 + i32::from(NineKeyLetters::g18().key(c)) - G18_FIRST).collect()
 }
 
-fn shuangpin14(keys: &str) -> Vec<i32> {
+pub(super) fn shuangpin14(keys: &str) -> Vec<i32> {
     keys.encode_utf16().map(|c| SHUANGPIN_14.0 + i32::from(NineKeyLetters::g14().key(c)) - G14_FIRST).collect()
 }
 
@@ -37,7 +38,7 @@ impl World<'_, '_> {
     }
 
     /// The candidates [codes] show after nothing.
-    fn coded(&mut self, im: &str, codes: &[i32]) -> Vec<String> {
+    pub(super) fn coded(&mut self, im: &str, codes: &[i32]) -> Vec<String> {
         self.afresh(im);
         strings(&self.codes(im, codes).candidates)
     }
@@ -221,6 +222,97 @@ fn what_is_picked_on_a_layouts_own_groups_is_learned_under_them_and_told_by_thei
         let g14 = NineKeyLetters::g14();
         let on14 = w.coded(PINYIN, &[i32::from(g14.key(u16::from(b'n'))), i32::from(g14.key(u16::from(b'i')))]);
         assert_ne!(on14[0], "拟");
+    });
+}
+
+fn shuangpin_own(own: &Own, groups: &[&str]) -> Vec<i32> {
+    own.codes(groups).into_iter().map(|c| SHUANGPIN_OWN.0 + c - CUSTOM_BLOCK.0).collect()
+}
+
+const XIAOHE17: [&str; 17] =
+    ["qw", "er", "ty", "u", "i", "op", "as", "d", "fg", "h", "jk", "l", "z", "xc", "vb", "n", "m"];
+
+// 自然码's nihk on [OWN]
+const NI_HK: [&str; 4] = ["bn", "ui", "gh", "jkl"];
+
+// @Uat("SP-109")
+#[test]
+fn a_layouts_own_groups_type_shuangpin_and_learn_apart() {
+    let (dir, own) = (Dir::new(), Own::of(&OWN));
+    run(&Files::default(), With { settings: Some(told(&OWN)), ..With::dir(&dir) }, |w| {
+        assert!(w.coded(SHUANGPIN, &shuangpin_own(&own, &NI_HK)).iter().take(3).any(|c| c == "你好"));
+        w.afresh(SHUANGPIN);
+        let kind = lossy(&kinds::shuangpin_keys(&u16s("Ziranma"), &u16s(&own.0.tag())));
+        assert_eq!(w.learned_under(SHUANGPIN, &shuangpin_own(&own, &NI)), kind);
+        let LearningResult::Text(report) = w.press(SHUANGPIN, CandidateAct::Report, "拟") else { panic!() };
+        assert!(lossy(&report).contains(" bn ui\n"), "{}", lossy(&report));
+        // pinyin on the same keys learned nothing of it, nor 双拼's 14 keys
+        w.afresh(PINYIN);
+        assert_ne!(w.coded(PINYIN, &own.codes(&NI))[0], "拟");
+        w.afresh(SHUANGPIN);
+        assert_ne!(w.coded(SHUANGPIN, &shuangpin14("ni"))[0], "拟");
+        w.afresh(SHUANGPIN);
+        assert_eq!(w.coded(SHUANGPIN, &shuangpin_own(&own, &NI))[0], "拟");
+    });
+}
+
+// @Uat("SP-126")
+#[test]
+fn where_a_shuangpin_tap_fell_on_a_layouts_own_key_picks_the_letter() {
+    let own = Own::of(&OWN);
+    let words = Files::with_words(&[("你", -2.0, "ni"), ("不", -2.0, "bu")]);
+    run(&words, With::settings(told(&OWN)), |w| {
+        let mut tapped = |x: f32| {
+            let taps: Vec<i32> = NI.iter().map(|g| SHUANGPIN_PLACES.0 + own.tap(g, x) - PLACES.0).collect();
+            let shown = w.coded(SHUANGPIN, &taps);
+            w.afresh(SHUANGPIN);
+            shown
+        };
+        assert_eq!(tapped(0.0)[0], "不");
+        assert_eq!(tapped(1.0)[0], "你");
+        let middle = tapped(0.5);
+        assert_eq!(middle, w.coded(SHUANGPIN, &shuangpin_own(&own, &NI)));
+    });
+}
+
+// @Uat("SP-126")
+#[test]
+fn where_a_shuangpin_tap_fell_on_the_apps_grouped_keys_picks_the_letter() {
+    let words = [("你", "ni"), ("比", "bi"), ("不", "bu"), ("诺", "nuo"), ("屋", "wu"), ("租", "zu")];
+    let words = Files::with_words(&words.map(|(word, syllable)| (word, -2.0, syllable)));
+    let (left, middle, right) = (0, TAP_STEPS / 2, TAP_STEPS - 1);
+    // UI's left is u, IO's is i
+    let ni14 = (['n', 'i'], [([left, left], "不"), ([right, right], "你")]);
+    let ni18 = (['n', 'i'], [([left, left], "比"), ([right, right], "诺")]);
+    // WXYZ, TUV
+    let wu = (['w', 'u'], [([left, middle], "屋"), ([right, middle], "租")]);
+    run(&words, With::default(), |w| {
+        for (keys, taps, alone, first, (typed, sides)) in [
+            (NineKeyLetters::g14(), SHUANGPIN_TAPS, SHUANGPIN_14.0, G14_FIRST, ni14),
+            (NineKeyLetters::g18(), SHUANGPIN_TAPS_18, G18_FIRST, G18_FIRST, ni18),
+            (NineKeyLetters::nine_sp(), SHUANGPIN_TAPS_NINE, NINE_SP_FIRST, NINE_SP_FIRST, wu),
+        ] {
+            let key = typed.map(|c| i32::from(keys.key(c as u16)) - first);
+            let mut tapped = |at: [i32; 2]| w.coded(SHUANGPIN, &[0, 1].map(|n| taps.0 + key[n] * TAP_STEPS + at[n]));
+            for (at, word) in sides {
+                assert_eq!(tapped(at)[0], word, "{} {at:?}", keys.tag());
+            }
+            assert_eq!(tapped([middle; 2]), w.coded(SHUANGPIN, &key.map(|n| alone + n)), "{}", keys.tag());
+        }
+    });
+}
+
+// @Uat("SP-109")
+#[test]
+fn other_groups_make_shuangpins_own_keyboard_anew_and_none_swallow_its_keys() {
+    let own = Own::of(&OWN);
+    run(&Files::default(), With::settings(told(&OWN)), |w| {
+        assert!(!w.codes(SHUANGPIN, &shuangpin_own(&own, &NI)).preedit.is_empty());
+        w.engines.set_settings(shown());
+        assert!(w.codes(SHUANGPIN, &shuangpin_own(&own, &NI)).candidates.is_empty(), "no layout of the kind in use");
+        w.engines.set_settings(told(&XIAOHE17));
+        let xiaohe17 = Own::of(&XIAOHE17);
+        assert_eq!(w.coded(SHUANGPIN, &shuangpin_own(&xiaohe17, &["n", "i"]))[0], "你");
     });
 }
 

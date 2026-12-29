@@ -39,16 +39,24 @@ import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.wrapContent
 import java.util.Calendar
 
-/** The text field sits under the last choice so the others never move. [off]: the way is switched off, its choice kept. */
-class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlot, @StringRes offNote: Int = R.string.slot_card_off_note) {
+/** The text field sits under the last choice so the others never move. [off]: the way is switched off, its choice kept. [presses]: 按键 is offered. */
+class SwipeSlotSection(
+    private val ctx: Context,
+    off: Boolean,
+    initial: SwipeSlot,
+    @StringRes offNote: Int = R.string.slot_card_off_note,
+    presses: Boolean = false,
+) {
 
+    private var press = (initial as? SwipeSlot.Press)?.c ?: KeyShortcut.Press.KEYS.first()
     private var command = (initial as? SwipeSlot.Command)?.command ?: KeyCommand.SelectAll
 
     private val first = RadioButton(ctx).apply { setText(R.string.slot_first) }
     private val commandButton = RadioButton(ctx)
+    private val pressButton = RadioButton(ctx).apply { id = R.id.swipe_slot_press }
     private val textButton = RadioButton(ctx).apply { setText(R.string.shortcut_text) }
     private val empty = RadioButton(ctx).apply { setText(R.string.slot_empty) }
-    private val radios = listOf(first, commandButton, empty, textButton)
+    private val radios = listOf(first, commandButton, pressButton, empty, textButton)
 
     private val field = EditText(ctx).apply {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -119,20 +127,23 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         visibility = View.GONE
     }
 
+    private fun changed(button: RadioButton, choose: () -> Unit) = ctx.horizontalLayout {
+        gravity = Gravity.CENTER_VERTICAL
+        add(button, lParams(0, wrapContent) { weight = 1f })
+        add(MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            setText(R.string.shortcut_change)
+            setOnClickListener { choose() }
+        }, lParams())
+    }
+
     val view: LinearLayout = ctx.verticalLayout {
         if (off) add(small().apply { setText(offNote) }, lParams(matchParent) { bottomMargin = ctx.dp(4) })
         add(first, lParams(matchParent))
-        add(ctx.horizontalLayout {
-            gravity = Gravity.CENTER_VERTICAL
-            add(commandButton, lParams(0, wrapContent) { weight = 1f })
-            add(MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                setText(R.string.shortcut_change)
-                setOnClickListener { chooseCommand() }
-            }, lParams())
-        }, lParams(matchParent))
+        add(changed(commandButton, ::chooseCommand), lParams(matchParent))
         add(asText, lParams(matchParent) { marginStart = ctx.dp(32) })
         // always there, greyed where it does nothing: the choices under it never move
         add(commandLabel.row, lParams(matchParent) { marginStart = ctx.dp(64) })
+        if (presses || initial is SwipeSlot.Press) add(changed(pressButton, ::choosePress), lParams(matchParent))
         add(empty, lParams(matchParent))
         add(textButton, lParams(matchParent))
         add(field, lParams(matchParent) { marginStart = ctx.dp(32) })
@@ -152,10 +163,12 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
             ctx.getSystemService(InputMethodManager::class.java)?.showSoftInput(field, 0)
         }
         showCommand()
+        showPress()
         pick(
             when (initial) {
                 SwipeSlot.First -> first
                 is SwipeSlot.Command -> commandButton
+                is SwipeSlot.Press -> pressButton
                 is SwipeSlot.Text -> textButton
                 SwipeSlot.Empty -> empty
             },
@@ -187,6 +200,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
     fun peek(): SwipeSlot? = when {
         first.isChecked -> SwipeSlot.First
         commandButton.isChecked -> commandSlot()
+        pressButton.isChecked -> SwipeSlot.Press(press)
         textButton.isChecked -> text()
         else -> SwipeSlot.Empty
     }
@@ -220,9 +234,25 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         }.show(AlertDialog.Builder(ctx).setTitle(R.string.shortcut_command))
     }
 
+    private fun showPress() {
+        pressButton.text = ctx.getString(R.string.shortcut_command_is, ctx.getString(R.string.shortcut_press), "$press")
+    }
+
+    private fun choosePress() {
+        val keys = KeyShortcut.Press.KEYS
+        AlertDialog.Builder(ctx).setTitle(R.string.shortcut_press)
+            .setSingleChoiceItems(keys.map { "$it" }.toTypedArray(), keys.indexOf(press)) { dialog, at ->
+                press = keys[at]
+                showPress()
+                pick(pressButton)
+                dialog.dismiss()
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
     fun chosen(): SwipeSlot? = when {
         first.isChecked -> SwipeSlot.First
         commandButton.isChecked -> commandSlot()
+        pressButton.isChecked -> SwipeSlot.Press(press)
         textButton.isChecked -> text()
             ?: null.also { field.error = ctx.getString(R.string.invalid_value) }
         else -> SwipeSlot.Empty
@@ -238,6 +268,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
                 else -> ctx.getString(R.string.shortcut_summary_as_text, name)
             }
         }
+        pressButton.isChecked -> pressButton.text.toString()
         textButton.isChecked -> summed(
             ctx.getString(R.string.shortcut_command_is, ctx.getString(R.string.shortcut_text), typed()),
             SwipeSlot.labelOf(textLabel.field.text.toString()),
@@ -257,6 +288,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
             SwipeSlot.First -> ctx.getString(R.string.slot_first)
             is SwipeSlot.Command -> ctx.getString(KeyShortcutLooks.of(slot.command).label)
             is SwipeSlot.Text -> slot.text
+            is SwipeSlot.Press -> ctx.getString(R.string.shortcut_press_said, "${slot.c}")
             SwipeSlot.Empty -> null
         }
     }

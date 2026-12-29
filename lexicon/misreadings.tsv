@@ -3,6 +3,16 @@
 # misreadings (`,` between them), so either types it; typed by a misreading, the candidate shows the
 # reading, with its tones (lexicon/README.md). Readings as 《现代汉语词典》 (7th ed.) has them, but no
 # 轻声: a syllable it reads neutral is in its character's own tone (刽子手 guì zǐ shǒu; the user, 2026-11-02).
+# A character alone goes here too: its other readings stay as they are (唔 wu), and char-readings.tsv may weigh a
+# misreading otherwise. 嗯 does not: nearly everyone types it en.
+唔	ńg	en
+帧	zhēn	zheng
+幀	zhēn	zheng
+骰	tóu	shai
+骰子	tóu zǐ	shai'zi
+豉	chǐ	shi
+鳜	guì	jue
+嘞	lei	le
 般若	bō rě	ban'ruo
 莘莘学子	shēn shēn xué zǐ	xin'xin'xue'zi
 龟裂	jūn liè	gui'lie

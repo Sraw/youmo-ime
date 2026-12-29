@@ -5,6 +5,7 @@ import UIKit
 struct ClipSettings: Equatable {
     static let onKey = "clipboard_enable", limitKey = "clipboard_limit", usedFirstKey = "clipboard_move_used_first"
     static let returnsKey = "clipboard_return_after_paste", pageKey = "clipboard_page"
+    static let offersKey = "clipboard_suggestion", masksKey = "clipboard_mask_sensitive", cleansKey = "clipboard_clear_urls"
     /// 无上限.
     static let unlimited = Int(Int32.max)
 
@@ -13,6 +14,12 @@ struct ClipSettings: Equatable {
     var usedFirst = true
     var returns = true
     var favorites = false
+    /// 显示剪贴板提示, with the history on.
+    var offers = true
+    /// 隐藏敏感信息.
+    var masks = true
+    /// 去除链接中的跟踪参数.
+    var cleans = true
 
     init(_ settings: UserDefaults? = Shared.settings) {
         func flag(_ key: String) -> Bool { settings?.object(forKey: key) as? Bool ?? true }
@@ -20,6 +27,9 @@ struct ClipSettings: Equatable {
         limit = min(max(settings?.object(forKey: Self.limitKey) as? Int ?? 10, 0), Self.unlimited)
         usedFirst = flag(Self.usedFirstKey)
         returns = flag(Self.returnsKey)
+        offers = on && flag(Self.offersKey)
+        masks = flag(Self.masksKey)
+        cleans = flag(Self.cleansKey)
         favorites = settings?.string(forKey: Self.pageKey) == "Favorites"
     }
 
@@ -43,6 +53,16 @@ enum PasteMarks {
     static var trying: Int? {
         get { get("clipboard.trying") }
         set { set("clipboard.trying", newValue) }
+    }
+
+    /// The change the bar offered last and when it first did, by the clock (ms); 0 once used or put away.
+    static var offered: (count: Int, at: Int64)? {
+        get {
+            guard let mark = Shared.settings?.array(forKey: "clipboard.offered"), mark.count == 3, let count = mark[0] as? Int,
+                  let at = mark[2] as? NSNumber, mark[1] as? String == session else { return nil }
+            return (count, at.int64Value)
+        }
+        set { Shared.settings?.set(newValue.map { [$0.count, session, NSNumber(value: $0.at)] as [Any] }, forKey: "clipboard.offered") }
     }
 
     // this boot of the phone: no clock in it, which the user may set and kern.boottime follows
@@ -74,19 +94,62 @@ enum ClipStore {
     private static var dir: URL? { Shared.container?.appendingPathComponent("clipboard") }
 
     static var clips: Clips? {
-        guard let dir else { return nil }
-        keepHere(dir)
-        let clips = Clips(dir: dir.path)
-        if clips.restored() {
-            do { try change { try clips.takeIn() } } catch {
-                Shared.log.error("clipboard, restored: \(String(describing: error), privacy: .public)")
-            }
-        }
+        guard let clips = kept() else { return nil }
+        _ = takeIn(clips)
         return clips
     }
 
+    /// [clips], with why a restore's favourites wait still, or once that they did not read: of one wait for the lock.
+    static func opened() -> (clips: Clips, waits: String?, lost: String?)? {
+        kept().map {
+            let waits = takeIn($0)
+            return ($0, waits, waits == nil ? lost($0) : nil)
+        }
+    }
+
+    private static func kept() -> Clips? {
+        guard let dir else { return nil }
+        keepHere(dir)
+        return Clips(dir: dir.path)
+    }
+
+    /// Why a restore's favourites wait still, the clips being shown without them; nil for none waiting.
+    private static func takeIn(_ clips: Clips) -> String? {
+        guard clips.restored() else { return nil }
+        do { try change { try clips.takeIn() } } catch {
+            Shared.log.error("clipboard, restored: \(String(describing: error), privacy: .public)")
+            return "上次恢复的收藏还没放进来：" + words(error).said
+        }
+        return nil
+    }
+
+    /// Why they wait, or once that they did not read; nil for nothing to say.
+    static func restored(_ clips: Clips) -> String? { takeIn(clips) ?? lost(clips) }
+
+    private static func lost(_ clips: Clips) -> String? {
+        clips.lost() ? "上次恢复的收藏读不出，没有放进来，可以把那份备份再恢复一次" : nil
+    }
+
+    /// Which of youmo-kept's troubles [e] is; the system's no to being kept from suspension with the lock is its being busy.
+    static func trouble(_ e: Error) -> Trouble? {
+        if case TypingError.Kept(let trouble) = e { return trouble }
+        return (e as? CocoaError)?.code == .fileLocking ? .busy : nil
+    }
+
+    /// Why the clipboard did not do as asked, for a notice; the panel's with nothing else to show. A clear is named only of
+    /// one that does not read: of any other the user would lose what is whole.
+    static func words(_ e: Error) -> (said: String, title: String, hint: String, id: String) {
+        switch trouble(e) {
+        case .busy: return ("剪贴板正忙，过一会儿再试", "剪贴板正忙", "过一会儿再打开", "clip-busy")
+        case .full: return ("存储空间不够，剪贴板存不下：腾出一些空间再试", "存储空间不够", "腾出一些空间再打开", "clip-full")
+        case .unread:
+            return ("剪贴板现在读不出，过一会儿再试", "剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
+        case nil: return ("剪贴板现在用不了，过一会儿再试", "剪贴板现在用不了", "过一会儿再打开，还不行就重启手机", "clip-failed")
+        }
+    }
+
     /// Out of iCloud's and a computer's backups, as Android's clipboard is: a password copied would go along, and stay there
-    /// once cleared here. Said of the directory, made if missing: one put in its place (a restore) is to be told again.
+    /// once cleared here; the log (Journal) too. Said of the directory, made if missing: one put in its place (a restore) is to be told again.
     static func keepHere(_ dir: URL) {
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -95,7 +158,7 @@ enum ClipStore {
             out.isExcludedFromBackup = true
             try dir.setResourceValues(out)
         } catch {
-            Shared.log.error("clipboard in backups: \(String(describing: error), privacy: .public)")
+            Shared.log.error("\(dir.lastPathComponent, privacy: .public) in backups: \(String(describing: error), privacy: .public)")
         }
     }
 

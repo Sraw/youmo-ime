@@ -8,10 +8,13 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md PY-173's keyboards on the data: when an imported long sentence is offered. */
 class LongImportsUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.importIt() =
         assertEquals(1, engines.importWords(sequenceOf("$IMPORTED cang mang de tian kong piao zhe yun"), "long.txt").imported)

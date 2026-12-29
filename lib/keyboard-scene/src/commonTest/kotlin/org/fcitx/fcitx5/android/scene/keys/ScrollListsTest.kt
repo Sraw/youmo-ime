@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.scene.keys
 
 import org.fcitx.fcitx5.android.scene.keys.ScrollLists.Shown
 import org.fcitx.fcitx5.android.scene.keys.ScrollLists.Typed
-import org.fcitx.fcitx5.android.scene.skin.assertRows
+import org.fcitx.fcitx5.android.scene.assertRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

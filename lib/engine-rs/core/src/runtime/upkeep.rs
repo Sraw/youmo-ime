@@ -8,6 +8,7 @@
 use super::engines::Engines;
 use super::learner::{Learner, OnError, locked};
 use super::lexicon::{Lexicon, apostrophed, spaced};
+use super::word_import::ImportBatch;
 use super::{UserWord, UserWordKind};
 use crate::learn::LearnLog;
 use crate::learn::backup::backup_control::PutFn;
@@ -19,10 +20,10 @@ use crate::learn::backup::restore_stash;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::control::learning_control::Files;
-use crate::learn::log;
+use crate::learn::log::{self, Opened};
 use crate::learn::records::FORMAT;
 use crate::platform::{LogFile, UserFiles};
-use crate::store::{Executor, check_whole};
+use crate::store::{Executor, Writer, check_whole};
 use crate::text::lossy;
 use crate::user::backup_lists::BackupLists;
 use std::cell::{Cell, RefCell};
@@ -53,6 +54,10 @@ pub struct Start {
     pub legacy_files: Files,
     /// Where compactions and due backups run; in place without.
     pub background: Option<Arc<dyn Executor>>,
+    /// Whether [restore_stash::BROUGHT] is kept, for a host that holds only so many imported words.
+    pub notes_restored: bool,
+    /// Where what typing learns is written, so no key waits for the disk; in place without.
+    pub writer: Option<Arc<dyn Writer>>,
     /// Where a table's index of the merged dictionaries is built (`warmUps`); in place without. Not waited for at
     /// close: a build then stops, writing nothing more.
     pub warm_ups: Option<Arc<dyn Executor>>,
@@ -64,6 +69,8 @@ pub struct Upkeep<'d> {
     backups: Option<BackupControl<'d>>,
     // a restore rewrote the record or the lists: every session remade once the act is done
     drop_asked: Rc<Cell<bool>>,
+    // [Start::notes_restored]
+    notes_restored: bool,
     pub(super) latin: super::latin_sync::LatinSync,
 }
 
@@ -75,16 +82,24 @@ impl<'d> Engines<'d> {
             let mut l = learner.borrow_mut();
             l.legacy_files = start.legacy_files;
             l.background = start.background.clone();
+            l.writer = start.writer.clone();
             l.unkept = start.unkept;
             (l.files().cloned(), l.on_error().clone(), l.clock().clone())
         };
+        self.upkeep.notes_restored = start.notes_restored;
         let dir = files.as_ref().map(|d| d.dir(backups::DIR));
         let id = backups::install_id(start.install_file.as_deref(), &|e| on_error(e));
         let made = Backups::new(dir, id, on_error.clone(), start.background, clock.clone());
         let drop = self.upkeep.drop_asked.clone();
         let mut control = control(made, clock, &start.app_version, learner.clone(), lexicon, files.clone(), drop);
+        if let Some(dir) = files.clone() {
+            control = control.log_bytes(log_bytes(dir, start.writer, learner.borrow().opened.clone()));
+        }
         if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
             control = control.addresses(get, put);
+        }
+        if let Some(shelf) = self.parts.assets.shelf() {
+            shelf.keep_on(start.warm_ups.clone());
         }
         self.parts.tables.set_warm_ups(start.warm_ups);
         self.parts.assets.simplified.set(start.simplifier);
@@ -127,6 +142,13 @@ impl<'d> Engines<'d> {
         let Some(control) = &self.upkeep.backups else { return BackupResult { ok: false, ..BackupResult::default() } };
         let result = control.run(op);
         self.dropped_if_asked();
+        // the batches' ids given anew
+        if matches!(op, BackupOp::Revert)
+            && result.ok
+            && let Some(files) = self.parts.learner.borrow().files()
+        {
+            restore_stash::forget_brought(&**files);
+        }
         result
     }
 
@@ -198,6 +220,17 @@ impl<'d> Engines<'d> {
             Ok(b) => b,
             Err(e) => return unreadable(e),
         };
+        let had = self.import_batches();
+        let line = |b: &ImportBatch| restore_stash::brings(b.local_day, b.count, &b.file);
+        let killed = self.upkeep.notes_restored.then(|| {
+            let lines = backup.state.imports.batches();
+            let lines = lines.iter().map(|b| restore_stash::brings(b.local_day, b.count, &b.file));
+            let had: Vec<String> = had.iter().map(line).collect();
+            restore_stash::begin(user_dir, time, lines.filter(|l| !had.contains(l))).unwrap_or_else(|e| {
+                on_error(e);
+                Vec::new()
+            })
+        });
         let Some(control) = &self.upkeep.backups else { return false };
         // a 退回恢复前 copy from an earlier killed try is kept: it is the phone's prior state
         let merged = control.restore(backup, Some(time)).and_then(|_| match control.backups.unsaved_restore() {
@@ -205,6 +238,17 @@ impl<'d> Engines<'d> {
             None => Ok(()),
         });
         self.dropped_if_asked();
+        if let Some(killed) = killed {
+            let now = self.import_batches();
+            // the user's own may read the same: then neither
+            let alone = |b: &ImportBatch| now.iter().filter(|o| line(o) == line(b)).count() == 1;
+            let brought = |b: &&ImportBatch| !had.iter().any(|h| h.id == b.id) || killed.contains(&line(b)) && alone(b);
+            // merged but not saved too: it is the phone's as it is typed with
+            let rows = now.iter().filter(brought).map(|b| restore_stash::noted(b.id, b.local_day, &lossy(&b.file)));
+            if let Err(e) = restore_stash::note(user_dir, rows.collect()) {
+                on_error(e);
+            }
+        }
         if let Err(e) = merged {
             on_error(io::Error::new(e.kind(), format!("a restored backup's learning not merged yet: {e}")));
             return false;
@@ -234,13 +278,14 @@ fn control<'d>(
     drop: Rc<Cell<bool>>,
 ) -> BackupControl<'d> {
     let (l1, l2, l3, l4) = (learner.clone(), learner.clone(), learner.clone(), learner.clone());
-    let (l5, l6, l7, l8) = (learner.clone(), learner.clone(), learner.clone(), learner);
+    let (l5, l6, l7, l8) = (learner.clone(), learner.clone(), learner.clone(), learner.clone());
+    let (l9, l10) = (learner.clone(), learner);
     let (x1, x2, x3, x4, x5, x6) =
         (lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone());
     let (x7, x8) = (lexicon.clone(), lexicon);
     let (d1, d2, d3, d4) = (drop.clone(), drop.clone(), drop.clone(), drop);
     let record = files.clone();
-    let mut control = BackupControl::new(
+    BackupControl::new(
         made,
         clock,
         crate::text::u16s(version),
@@ -284,6 +329,10 @@ fn control<'d>(
         BackupLists,
     )
     .old_order(move || l8.borrow().old_order())
+    .order_changed(
+        move |theirs| l9.borrow_mut().order_changed_by(theirs),
+        move |ims| l10.borrow_mut().order_changed(ims),
+    )
     .voice_always(
         move || x5.borrow().voice_always().iter().map(|t| crate::text::u16s(t)).collect(),
         move |texts, merge| {
@@ -303,18 +352,29 @@ fn control<'d>(
             let log = locked(&log);
             lists && log.saving() && log.unwritten() == 0
         },
-    );
-    if let Some(dir) = files {
-        control = control.log_bytes(move || {
-            let file = dir.file(log::FILE);
-            if !file.exists() {
-                return Ok(None);
-            }
-            let log = file.read()?;
-            check_whole(&*file, FORMAT, &log).map(|_| Some(log))
-        });
+    )
+}
+
+// the record for a backup, once [writer] wrote what was learned before it, with what the disk refused
+fn log_bytes(
+    dir: Arc<dyn UserFiles>,
+    writer: Option<Arc<dyn Writer>>,
+    opened: Arc<Opened>,
+) -> impl Fn() -> io::Result<Option<Vec<u8>>> + Send + Sync + 'static {
+    move || {
+        if writer.as_ref().is_some_and(|w| !w.settle(log::SETTLE)) {
+            return Err(log::unanswered());
+        }
+        if let Some(log) = opened.history() {
+            return log.map(Some);
+        }
+        let file = dir.file(log::FILE);
+        if !file.exists() {
+            return Ok(None);
+        }
+        let log = file.read()?;
+        check_whole(&*file, FORMAT, &log).map(|_| Some(log))
     }
-    control
 }
 
 // `listed`: a list as backups keep it, syllables apostrophed
@@ -336,7 +396,7 @@ fn rewrite(
 ) -> io::Result<bool> {
     let log = learner.borrow_mut().log();
     let mut wrote: Option<Vec<u8>> = None;
-    let done = locked(&log).rewrite(&mut |old: &[u8], out: &mut Vec<u8>| {
+    let done = locked(&log).rewrite_whole(&mut |old: &[u8], out: &mut Vec<u8>| {
         let mut bytes = Vec::new();
         let ok = transform(old, &mut bytes);
         if ok {

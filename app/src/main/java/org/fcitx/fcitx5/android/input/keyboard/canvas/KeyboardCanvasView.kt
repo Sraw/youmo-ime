@@ -74,7 +74,7 @@ class KeyboardCanvasView(
         val icons: PackIcons = PackIcons.EMPTY,
     )
 
-    /** A key's swipe as a screen reader's action: [way] its SwipeWay's ordinal, [words] what it is offered by. */
+    /** A key's swipe as a screen reader's action, or [EDIT_LIST]: [way] its SwipeWay's ordinal, [words] what it is offered by. */
     class Action(val way: Int, val words: String, val run: () -> Unit)
 
     interface Host {
@@ -82,7 +82,7 @@ class KeyboardCanvasView(
 
         fun key(node: KeyNode): SceneKey?
 
-        /** [node]'s swipes that run something now, as a screen reader's actions. */
+        /** [node]'s swipes that run something now and its long press's edit, as a screen reader's actions. */
         fun actions(node: KeyNode): List<Action> = emptyList()
 
         val board: String? get() = null
@@ -793,23 +793,27 @@ class KeyboardCanvasView(
 
     private fun stringNamed(name: String): String? = host.string(name) ?: A11Y_STRINGS[name]?.let(context::getString)
 
-    private companion object {
-        const val NANOS_A_MS = 1e6
+    companion object {
+        /** After the ways. */
+        const val EDIT_LIST = 4
 
-        // a key's swipe up, down, left, right as a screen reader's action
-        val SWIPE_ACTIONS = intArrayOf(
+        private const val NANOS_A_MS = 1e6
+
+        // a key's swipe up, down, left, right and its list's edit as a screen reader's action
+        private val SWIPE_ACTIONS = intArrayOf(
             org.fcitx.fcitx5.android.R.id.key_swipe_up, org.fcitx.fcitx5.android.R.id.key_swipe_down,
             org.fcitx.fcitx5.android.R.id.key_swipe_left, org.fcitx.fcitx5.android.R.id.key_swipe_right,
+            org.fcitx.fcitx5.android.R.id.key_edit_list,
         )
 
         // a node's room past what it draws, for its edges' anti-aliasing
-        const val EDGE_PX = 2.0
+        private const val EDGE_PX = 2.0
 
-        const val ANIM_TRACE = "canvas anim"
+        private const val ANIM_TRACE = "canvas anim"
 
-        const val PICTURE_PLACE = 4
+        private const val PICTURE_PLACE = 4
 
-        val A11Y_STRINGS = mapOf(
+        private val A11Y_STRINGS = mapOf(
             "a11y_key_shift" to org.fcitx.fcitx5.android.R.string.a11y_key_shift,
             "a11y_key_backspace" to org.fcitx.fcitx5.android.R.string.a11y_key_backspace,
             "a11y_candidates_prev_page" to org.fcitx.fcitx5.android.R.string.a11y_candidates_prev_page,

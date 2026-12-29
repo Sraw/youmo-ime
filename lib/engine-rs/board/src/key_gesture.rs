@@ -115,6 +115,8 @@ impl Place {
 pub struct KeyGesture {
     recognizer: KeyGestureRecognizer,
     long_press_triggered: bool,
+    // told, whether or not it took the touch: a popup may be up
+    long_press_told: bool,
     clock: KeyHoldClock,
     woken_for: i64,
     // in `wake`: what it sets is returned, not asked for
@@ -136,6 +138,7 @@ impl KeyGesture {
         Self {
             recognizer: KeyGestureRecognizer::new(touch_slop),
             long_press_triggered: false,
+            long_press_told: false,
             clock: KeyHoldClock::default(),
             woken_for: NEVER,
             waking: false,
@@ -185,6 +188,7 @@ impl KeyGesture {
     /// for good.
     fn stop_timers(&mut self, key: &mut dyn Key) {
         self.long_press_triggered = false;
+        self.long_press_told = false;
         self.clock.stop();
         self.rewake(key);
     }
@@ -218,6 +222,7 @@ impl KeyGesture {
             if self.long_press_feedback {
                 key.buzz(true);
             }
+            self.long_press_told = true;
             self.long_press_triggered = key.long_click(self);
         }
         // the long press may have stopped the touch, as two timers it would have taken the repeat with it
@@ -263,7 +268,11 @@ impl KeyGesture {
             Action::Move => return self.moved(key, x, y, pointer_id),
             Action::Cancel => {
                 self.no_places();
-                self.dispatch(key, Event { cancelled: true, ..self.event(GestureType::Up, x, y) });
+                self.dispatch(
+                    key,
+                    pointer_id,
+                    Event { cancelled: true, ..self.event(GestureType::Up, pointer_id, x, y) },
+                );
                 self.cancel_gestures(key);
             }
         }
@@ -281,11 +290,14 @@ impl KeyGesture {
             self.downs[i] = self.down_at;
         }
         self.no_places();
+        if self.long_press_told {
+            self.recognizer.under_popup(pointer_id);
+        }
         key.hotspot(x, y);
         key.show_pressed(true);
         key.buzz(false);
         key.sound();
-        self.dispatch(key, self.event(GestureType::Down, x, y));
+        self.dispatch(key, pointer_id, self.event(GestureType::Down, pointer_id, x, y));
         if self.recognizer.live.repeat {
             self.hold = Arc::default();
             key.hold_began(self);
@@ -325,8 +337,9 @@ impl KeyGesture {
         // a swipe whose slot is nothing clicks the key at its Up: where it came down
         self.click_at = at;
         self.fell_at = at;
-        self.dispatch(key, Event { last_finger: alone, ..self.event(GestureType::Up, x, y) });
+        // first: the event's steps are this finger's, not those of the one that moved last
         self.recognizer.lift_at(x, y, pointer_id);
+        self.dispatch(key, pointer_id, Event { last_finger: alone, ..self.event(GestureType::Up, pointer_id, x, y) });
         let outcome =
             self.recognizer.on_up(event_time, self.long_press_triggered, self.clock.repeat_started(), pointer_id);
         // if it stayed a tap, past no threshold: where it came down, though it rolled off the key (14 键's half-key
@@ -372,9 +385,9 @@ impl KeyGesture {
                 count_y: outcome.count_y,
                 count_cross_y: outcome.count_cross_y,
                 tap_gone: self.recognizer.tap_gone() && alone,
-                ..self.event(GestureType::Move, x, y)
+                ..self.event(GestureType::Move, pointer_id, x, y)
             };
-            self.dispatch(key, event);
+            self.dispatch(key, pointer_id, event);
         }
         true
     }
@@ -384,11 +397,11 @@ impl KeyGesture {
         self.downs.iter().enumerate().all(|(i, d)| Some(i) == own || d.across.is_nan())
     }
 
-    fn event(&self, kind: GestureType, x: f32, y: f32) -> Event {
+    fn event(&self, kind: GestureType, pointer_id: i32, x: f32, y: f32) -> Event {
         let r = &self.recognizer;
         Event {
             kind,
-            consumed: r.gesture_consumed(),
+            consumed: r.gesture_consumed(pointer_id),
             x,
             y,
             count_x: 0,
@@ -404,9 +417,10 @@ impl KeyGesture {
         }
     }
 
-    fn dispatch(&mut self, key: &mut dyn Key, event: Event) {
+    fn dispatch(&mut self, key: &mut dyn Key, pointer_id: i32, event: Event) {
         if key.on_gesture(self, &event) {
-            self.recognizer.mark_gesture_consumed();
+            // a long press's popup is the key's: no finger on it taps
+            self.recognizer.mark_gesture_consumed(pointer_id, self.long_press_told);
         }
     }
 }

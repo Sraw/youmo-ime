@@ -272,7 +272,7 @@ class CandidateMenuUatTest {
     )
     private val wordCard = CandidateCard.Word("yín háng", yinhang)
 
-    private fun head(): View? = (menu!!.listView!!.adapter.getView(0, null, menu!!.listView!!) as? FrameLayout)?.getChildAt(0)
+    private fun head(): View? = (menu!!.listView!!.adapter.getView(0, null, menu!!.listView!!) as? FrameLayout)?.getChildAt(0)?.takeIf { it.id != android.R.id.text1 }
 
     private fun TextView.isLabel(label: String) = text.toString() == label
 
@@ -497,6 +497,23 @@ class CandidateMenuUatTest {
         candidates("银行")
         longPress("银行")
         assertEquals(null, head())
+    }
+
+    @Config(qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
+    @Test
+    @Uat("PY-115")
+    fun theConfirmationOfABlockUnderACharactersCardIsReadWhole() {
+        engine(dictionary.copy(text = "行", scope = BlockScope.UNDER_CODE))
+        h.api.candidateCards["行"] = CandidateCard.Looked(hang)
+        h.start()
+        candidates("行")
+        longPress("行")
+        pick(s(R.string.learning_block))
+        h.relayout()
+        val list = menu!!.listView!!
+        val said = KeyboardHarness.all(list).filterIsInstance<TextView>().first { it.text.toString() == s(R.string.learning_block_under_code, "行") }
+        assertTrue("${said.layout.lineCount} lines", said.layout.lineCount > 1)
+        assertTrue("the row as high as its lines", said.height >= said.layout.height)
     }
 
     @Config(qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")

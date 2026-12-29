@@ -12,6 +12,8 @@ struct AddressesView: View {
     @State private var remembered: [RememberedAddress] = []
     @State private var forgetting: String?
     @State private var forgettingAll = false
+    @State private var problem: String?
+    @Environment(\.scenePhase) private var phase
 
     static func stored() -> AddressSuffixes {
         addressSuffixes(email: Shared.settings?.string(forKey: emailKey), url: Shared.settings?.string(forKey: urlKey))
@@ -35,10 +37,12 @@ struct AddressesView: View {
                     SettingLabel(title: "邮箱后缀", summary: lists.email.map { "@" + $0 }.joined(separator: "  "))
                 }
                 .accessibilityIdentifier("addressEmail")
+                .searched("address_email_suffixes")
                 NavigationLink { AddressSuffixesView(email: false) } label: {
                     SettingLabel(title: "网址后缀", summary: lists.url.joined(separator: "  "))
                 }
                 .accessibilityIdentifier("addressUrl")
+                .searched("address_url_suffixes")
                 Toggle(isOn: Binding(get: { remember }, set: {
                     remember = $0
                     Shared.settings?.set($0, forKey: Self.rememberKey)
@@ -47,6 +51,7 @@ struct AddressesView: View {
                                  summary: "在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。iPhone 不告诉键盘哪个框是无痕的，那里打的也会记")
                 }
                 .accessibilityIdentifier("addressRemember")
+                .searched("address_remember")
             }
             Section("记住的邮箱地址") {
                 if remembered.isEmpty {
@@ -67,6 +72,9 @@ struct AddressesView: View {
             lists = Self.stored()
             listRemembered()
         }
+        // typed in another app meanwhile
+        .changed(phase) { if $0 == .active { listRemembered() } }
+        .telling($problem)
         .alert(forgetting ?? "", isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }),
                presenting: forgetting) { a in
             Button("删除", role: .destructive) { forget(a) }
@@ -90,6 +98,8 @@ struct AddressesView: View {
         guard let book = Self.book else { return }
         do { try forgetAddresses(dir: book, address: address) } catch {
             Shared.log.error("addresses not forgotten: \(String(describing: error), privacy: .public)")
+            // once the question is gone: an alert asked for while it leaves may never show
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { problem = "没能删除，请稍后再试" }
         }
         listRemembered()
     }

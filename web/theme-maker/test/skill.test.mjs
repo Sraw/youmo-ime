@@ -7,11 +7,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
+import { crc32, deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { NAME, REFERENCE, reference, skillFiles, zip } from '../tools/pack-skill.mjs';
 import { assemble, ENGINE, LAYOUT_SRC } from '../tools/assemble.mjs';
+import { decodePng } from './pixel-smoke.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..', '..');
@@ -185,8 +187,12 @@ test('what the app refuses is an error with its line and exit code 1, and is not
   const layout = readFileSync(join(skill, 'assets', 'examples', 'layouts', 'k17.layout'), 'utf8');
   writeFileSync(join(dir, 'wide.layout'), layout.replace('width="fill"', 'width="60"').replace(/<key id="r1c1"/, '<key id="r1c1" width="60"'));
   const r = run('check', 'wide.layout');
-  assert.equal(r.code, 1, r.all);
-  assert.match(r.out, /错误 第 \d+ 行 .*太宽了，放不下/);
+  assert.equal(r.code, 0, r.all);
+  assert.match(r.out, /警告 第 \d+ 行 这一行的键加起来宽 .*App 按比例压窄/);
+  writeFileSync(join(dir, 'blank.layout'), layout.replace('</keyboard>', '<row><key id="never" label="+" send="+" when="ime=stroke"/></row></keyboard>'));
+  const none = run('check', 'blank.layout');
+  assert.equal(none.code, 1, none.all);
+  assert.match(none.out, /错误 第 \d+ 行/);
   assert.equal(run('check', 'nothing.theme').code, 2);
   assert.equal(run('frobnicate').code, 2);
 });
@@ -222,6 +228,32 @@ test('a picture of the result: a page that asks for nothing, or a PNG where ther
     assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
     assert.ok(png.readUInt32BE(16) >= 1000 && png.readUInt32BE(20) >= 500);
   }
+});
+
+test('a preview shows the toolbar\'s icons in their size, and a blurred picture whole to its edges', (t) => {
+  const shot = (name, xml, files, ...args) => {
+    mkdirSync(join(dir, name));
+    for (const [f, data] of Object.entries({ 'theme.xml': xml, ...files })) writeFileSync(join(dir, name, f), data);
+    const r = run('preview', name, name + '.png', ...args, ...(process.env.CI ? ['--no-sandbox'] : []));
+    if (r.code === 2 && !process.env.CI && /没找到|没画出来/.test(r.err)) return null;
+    assert.equal(r.code, 0, r.all);
+    return decodePng(readFileSync(join(dir, name + '.png')));
+  };
+  const plain = E.themeSource('material');
+  const small = shot('icons-100', plain, {}, '--bar', 'idle');
+  if (!small) { t.skip('no browser here'); return; }
+  const big = shot('icons-140', plain.replace('</theme>', '<style select="toolbar" height="140%"/></theme>'), {}, '--bar', 'idle');
+  // the bar's height: the keys under it are the same in both
+  const inkOf = ({ width, rgba }) => { let n = 0; for (let i = 0; i < width * 90 * 4; i += 4) if (Math.abs(rgba[i] - rgba[0]) > 60) n++; return n; };
+  assert.ok(inkOf(big) > inkOf(small) * 1.3, inkOf(small) + ' → ' + inkOf(big));
+
+  const chunk = (type, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length); b.write(type, 4, 'latin1'); data.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + data.length)), 8 + data.length); return b; };
+  const head = Buffer.from([0, 0, 0, 90, 0, 0, 0, 60, 8, 2, 0, 0, 0]);
+  const red = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: 60 }, () => Buffer.concat([Buffer.from([0]), Buffer.alloc(270, Buffer.from([220, 20, 20]))]))))), chunk('IEND', Buffer.alloc(0))]);
+  const pictured = plain.replace(/ variants="light dark"/, ' variants="light"').replace(/\s*<colors variant="dark">[\s\S]*?<\/colors>/, '')
+    .replace('</colors>', '</colors>\n<picture src="red.png" brightness="100%" blur="20dp"><cut orientation="portrait" file="red.png"/></picture>').replace('</theme>', '<style select="keyboard" fill="picture"/></theme>');
+  const { rgba } = shot('blurred', pictured, { 'red.png': red }, '--bar', 'none');
+  assert.ok(Math.abs(rgba[0] - 220) < 6 && rgba[1] < 30 && rgba[2] < 30 && rgba[3] > 250, 'the corner: ' + rgba.subarray(0, 4).join());
 });
 
 test('the scripts use no network, and the skill says nothing of who made it or where', () => {
@@ -326,7 +358,7 @@ test('a preview is of what was asked for, or says why not', () => {
   refused(/--theme/, mint, 'x.html', '--theme', 'mint');
   refused(/只能用一个/, mint, 'x.html', '--split', '--compact');
   refused(/没有 id 是 nokey 的键/, mint, 'x.html', '--pressed', 'nokey');
-  refused(/不能给|用不了/, layout, 'x.html', '--ime', 'wubi');
+  refused(/不能给|用不了/, layout, 'x.html', '--ime', 'english');
   refused(/--composing/, mint, 'x.html', '--ime', 'english', '--composing');
   refused(/--composing/, mint, 'x.html', '--board', 'number', '--composing');
   refused(/--looking-up/, mint, 'x.html', '--ime', 'wubi', '--looking-up');
@@ -494,13 +526,13 @@ test('SKILL.md says which phones can have the app as docs/platforms.md does, and
   assert.doesNotMatch(s, /Windows/);
   const platforms = readFileSync(join(repo, 'docs', 'platforms.md'), 'utf8');
   const status = /^\| 状态 \|(.*)\|(.*)\|$/m.exec(platforms);
-  for (const said of [/TestFlight/, /还没上架 App Store/]) {
+  for (const said of [/已在中国大陆以外的 App Store 上架/, /中国大陆还没上架/]) {
     assert.match(status[2], said);
     assert.match(/iPhone 版[^。]*。/.exec(s)[0], said);
   }
   assert.match(status[1], /已在华为应用市场上架/);
   assert.match(s, /鸿蒙版已在华为应用市场上架/);
-  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version not released/);
+  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone \(App Store, outside mainland China\)/);
 });
 
 test('the lowest versions SKILL.md gives are those the engine writes', () => {
@@ -508,10 +540,10 @@ test('the lowest versions SKILL.md gives are those the engine writes', () => {
   const least = (r) => (/min-app="([\d.]+)"/.exec(r) || [])[1];
   const packedLayout = (from) => { const r = run('pack', 'b-' + from + '.layout', 'm-' + from + '.layout'); assert.equal(r.code, 0, r.all); return least(readFileSync(join(dir, 'm-' + from + '.layout'), 'utf8')); };
   const line = s.split('\n').find((l) => l.startsWith('**旧版 App**'));
-  assert.equal(packedLayout('k18'), '0.6.1');
-  assert.equal(packedLayout('qwerty'), '0.6.3');
+  assert.equal(packedLayout('symbols'), '0.6.1');
+  for (const b of ['qwerty', 'k18', 'k14', 'nine']) assert.equal(packedLayout(b), '0.6.3', b);
   for (const b of ['zhuyin', 'zhuyin-nine', 'luan17']) assert.equal(packedLayout(b), '0.7.3');
-  assert.match(line, /布局.*0\.6\.1.*26 键.*0\.6\.3.*注音.*乱序17.*0\.7\.3/);
+  assert.match(line, /布局.*0\.6\.1.*26、18、14 键和九键.*0\.6\.3.*注音.*乱序17.*0\.7\.3/);
   const eighteen = readFileSync(join(dir, 'b-k18.layout'), 'utf8');
   writeFileSync(join(dir, 'b-newer.layout'), eighteen.replace('<include src="grouped-bottom"/>', '<row><key id="sym" kind="function" label="符号" width="20" send="shortcut:symbols" shortcut="b-k18/sym"/></row><include src="grouped-bottom"/>'));
   assert.equal(packedLayout('newer'), '0.8.0');

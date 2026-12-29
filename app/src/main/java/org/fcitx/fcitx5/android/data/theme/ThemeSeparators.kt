@@ -5,8 +5,7 @@
 package org.fcitx.fcitx5.android.data.theme
 
 import androidx.annotation.VisibleForTesting
-import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.io.File
@@ -43,6 +42,9 @@ object ThemeSeparators {
             val restored = restoredFile()
             val trying = tryingFile()
             val all = !marker.exists()
+            if (!all && !restored.exists() && !trying.exists()) return
+            // not done, and none of the markers says so: the next start that can does it
+            if (!SceneFiles.loaded) return
             val names = if (all) null else if (restored.exists()) restored.readLines().filter { it.isNotEmpty() }.toSet() else null
             if (!all && names == null) {
                 trying.delete()
@@ -82,14 +84,9 @@ object ThemeSeparators {
 
     @Suppress("TooGenericExceptionCaught")
     private fun addSeparators(dirs: List<File>) {
-        val app = SceneLayouts.parseBuiltIn(appContext, "qwerty") ?: run {
-            Timber.w("Theme packs not given 分词: the app's qwerty does not read")
-            return
-        }
-        val appText = BuiltInLayouts(appContext)::text
         for (pack in dirs) {
             try {
-                val why = ThemePackFiles.addSeparator(ThemeFilesManager.dir, pack, app, appText)
+                val why = ThemePackFiles.addSeparator(ThemeFilesManager.dir, pack)
                 if (why == null) Timber.i("Theme pack ${pack.name} given 分词") else Timber.i("Theme pack ${pack.name} not given 分词: $why")
             } catch (e: Exception) {
                 Timber.w(e, "Theme pack ${pack.name} not given 分词")

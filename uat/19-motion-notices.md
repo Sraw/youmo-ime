@@ -1,6 +1,6 @@
 # 提示条、动画、始终显示悬浮条、候选字号
 
-规则见 [specs/app.md](../specs/app.md) 的提示一节；用户文档 [键盘](../docs/keyboard.md) 的提示和悬浮键盘两节、[设置](../docs/settings.md) 的外观一节。
+规则见 [specs/keyboard.md](../specs/keyboard.md) 的提示一节；用户文档 [键盘](../docs/keyboard.md) 的提示和悬浮键盘两节、[设置](../docs/settings.md) 的外观一节。
 
 ## 提示条
 
@@ -122,11 +122,10 @@
 - **JVM**：`ToastTest`（短 1 秒、长 2 秒后取消，按 `getRecommendedTimeoutMillis` 延长，新的一条马上顶掉还在的一条；SDK 29 和 35）、`UndoChipTest.aLongerTimeoutAskedOfTheSystemIsKept`（键盘上方提示同样延长：只说一句的按阅读时长，带按钮的也按操作时长）；设备上见 impl report 的模拟器核对。
 
 ### MN-27 [P2] 皮肤转来的按下缩放受「键盘动效」开关管
-<!-- dev/design/063-skin-import §1 -->
 - **前提**：B0-设置，**跟随系统深色模式** 关掉；脚本现做的百度皮肤 `uat-skin-press.bds`：退格按下时缩到 90%、255 ms（放在退格上：字母键按住时有气泡盖着键面）。
 - **操作**：导入、选用；按住退格。到 **外观 → 大小与样式** 关掉 **键盘动效**，再按住退格；最后把它打开。
 - **预期**：开着时按住的退格比松开时窄，约九成，动画很短（不超过 80 ms）；关掉后不缩。
-- **JVM**：转换出的 `press-scale`、`transition`（最长 80 ms）由 `BaiduClassicTest` 断言，这个样本只在退格上写由 `SkinImportUatTest.aSkinsPressShrinkComesOverOnBackspace` 断言；按下后缩没缩在设备上看（动画，同 ST-26，`19-motion-notices.py` 截图量退格键面的宽度）。
+- **JVM**：转换出的 `press-scale`、`transition`（最长 80 ms）由 `skin_corpus.rs` 断言，这个样本只在退格上写由 `SkinImportUatTest.aSkinsPressShrinkComesOverOnBackspace` 断言；按下后缩没缩在设备上看（动画，同 ST-26，`19-motion-notices.py` 截图量退格键面的宽度）。
 
 ## 宠物
 
@@ -269,7 +268,7 @@
 
 ### MN-70 [P1] 鸿蒙：站在键盘上面的宠物挡住光标时变淡，点下去落到框里
 - **前提**：鸿蒙模拟器，B0；`pet_actions` 的 **轻点** 设成「全选」；脚本现做的 `uat-pet-above.theme`。
-- **操作**：导入、选用；框是空的；把宠物沿键盘上沿拖到框的左头；光标不在宠物后面时按回车，让它一行一行往下走，直到宠物变淡（首页的框在高屏上离键盘有一段）；打 h，点宠物，退格。
+- **操作**：导入、选用；框是空的；把宠物拖到框的左下角；光标不在宠物后面时按回车，让它一行一行往下走，直到宠物变淡；打 h，点宠物，退格。
 - **预期**：宠物在右头时不淡；光标走到宠物后面时键盘的日志 `pet faded: true`、宠物变淡；点它没有全选（落到框里），退格只删掉那个 h，前面的换行都还在（全选的话会删光）；`pet gesture` 没有出现。
 - **鸿蒙**：设备上跑 `MN-70`；挡没挡住光标由 board 的 `pet_host` 断言，光标位置来自 IME Kit 的 `cursorContextChange`。
 
@@ -362,7 +361,31 @@
 ### MN-100 [P0] 鸿蒙：提示从键盘上沿出来，不盖候选栏，点一下收起，没人管自己走
 - **前提**：鸿蒙，B0。
 - **操作**：打 hello 按回车，工具栏 → 文本编辑 → 全选 → 复制，看提示，不碰它等 3 秒；打 shi，长按第二个候选选 **固定首位**，马上点一下提示（不点 **撤销**）；再固定一次第二个，点 **撤销** 左边那条细线。
-- **预期**：「已复制」在键盘上方，不盖栏，3 秒后没了；点一下提示马上收起，固定的照样在第一个；点细线和点 **撤销** 一样，候选换回原来的先后。
+- **预期**：「已复制」在键盘上方，不盖栏，3 秒后没了；点一下提示马上收起，固定的照样在第一个；点细线和点 **撤销** 一样，候选换回原来的先后。系统字号调到最大、没有语音包时点麦克风：提示折成两行，**去导入** 整个在屏里，点得到。
+
+### MN-102 [P1] 鸿蒙：气泡、长按框、菜单的出现和消失
+- **前提**：鸿蒙，B0；**按键时弹出显示字符** 开。
+- **操作**：长按 q，看弹出的字怎么出来，松手；⌫ 上滑到编辑菜单看一眼。选用写了 `<style select="preview" appear="rise 100ms" transition="100ms ease-out"/>`、`<style select="popup" appear="scale 100ms" transition="100ms ease-out"/>` 的主题，慢慢点几个字母、再很快地打一串，长按 q。关掉 **键盘动效** 再长按；打开 **禁用动画** 再长按。
+- **预期**：内置主题：长按框和菜单从键的中间由 90% 淡入放大，100 ms，松手直接消失；气泡直接出来、直接消失。那个主题：慢打时气泡从下面 12 vp 淡入升起、松手淡出，长按框从 60% 放大、淡出；快打时气泡不播，下一个键的气泡从不等上一个。键盘动效关掉后和内置主题一样；禁用动画（或系统移除动画）后都直接出来、直接消失。读屏开着时消失不淡出。
+- **鸿蒙**：harness `KeysHarness/aBubbleRisesInAndFadesOutAndNeverWaitsForTheLast`、`aLongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce`；规则由 board 的 `popup_motion::tests` 断言。
+
+### MN-103 [P1] iPhone：气泡、长按框、菜单的出现和消失
+- **前提**：iOS，B0；其余同 MN-102。
+- **操作**：同 MN-102；**禁用动画** 之外再试系统的「减弱动态效果」。
+- **预期**：同 MN-102。
+- **iOS**：MotionHarnessTests.testABubbleRisesInFadesOutAndNeverWaitsForTheLast、testALongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce。
+
+### MN-104 [P1] iPhone：单手换边时键盘滑过去
+- **前提**：iOS，B0。
+- **操作**：⋯ → **单手模式**；点箭头换到另一边，再马上点回来；点斜箭头退出。单手时转横屏再转回来；打开 **禁用动画** 再换一次边。
+- **预期**：按键、滑动列和候选栏里的内容一起滑到另一边（150 ms），中途换回来时从当时的位置接着走；退出时从那一边展开到整个宽度。转屏、换框时直接到位；禁用动画或「减弱动态效果」时也直接到位。
+- **iOS**：MotionHarnessTests.testTheOneHandedKeysSlideOverAndWidenBack；时长和方式由 `ffi-ios` 的 `style_door::tests` 断言。
+
+### MN-105 [P1] iPhone：开面板时宠物藏起来；打字扫到、两根手指、按键抢先
+- **前提**：iOS，B0；测试主题 `fx-above`，宠物轻点设成「全选」以外能看出来的命令（如「表情」），双击设成「撤销」。
+- **操作**：打开剪贴板、文本编辑、⋯、表情，各关一次。打字母后马上点宠物；点一下宠物马上按一个字母；两根手指按着宠物再松开；长按宠物拿起来，再拖到另一头。
+- **预期**：面板开着时宠物不在，回到键盘后从待机第一帧开始。手指离开按键、候选栏 300 ms 内点宠物不算。点了宠物接着按键，先做轻点的命令再打字母，不做两次；那条命令换了键盘或打开了面板时，按着的键算取消，不打字，也不落到新键盘的键上。两根手指按着什么都不做，拿起来的放回原处。拿起时重振一下，到一头吸住时轻振一下（开着振动和完全访问时）。
+- **iOS**：MotionHarnessTests.testThePetIsAwayWhileAPanelIsOpen、testAKeyRunsThePetsWaitingTapFirst；不算的 300 ms 由 `pet_door::tests::typing_keeps_it_quiet_and_runs_the_tap_that_waits` 断言；两根手指和振动手工。
 
 ### MN-101 [P0] 鸿蒙：站在「发送」上的宠物，透明的地方点到的是 App
 - **前提**：鸿蒙，B0；选用只画了右下四分之一的 `size="64dp"` 站上面的宠物主题；输入测试台「聊天」页。

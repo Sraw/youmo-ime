@@ -1,6 +1,6 @@
 # The host: fcitx5 in Rust
 
-The app's input method framework is fcitx5's, ported (`dev/design/fcitx-replacement.md`, v3):
+The app's input method framework is fcitx5's, ported (v3):
 `lib/engine-rs/host`, run by the app's `KotlinHost`; the values that pass between them, the options and the
 profile's writer are ime-core's `host` package. It is the only host; the native fcitx5, libime and chinese-addons sources are gone. This page is the contract
 the pieces that plug into it follow: the engine host, the modules (punctuation, fullwidth, chttrans,
@@ -11,8 +11,8 @@ Every class names the fcitx function it ports and its line. `fcitx/…` and `fci
 `lib/ime-core/tools/upstream.sh fcitx5|chinese-addons` downloads either (SHA-256 pinned, cached in
 `~/.cache/youmo-upstream`) and prints its directory. `androidengine.cpp`, `androidfrontend.cpp`,
 `native-lib.cpp` and `Fcitx.kt` are the former native host, under `app/src/main/cpp/` and
-`app/src/main/java/…/core/` at the tag `native-last`. Methods are written as fcitx and
-Kotlin spell them (`handBack` is `out_hand_back`, `keyResult` is `key_result`). A behaviour that differs from fcitx on
+`app/src/main/java/…/core/` at the tag `native-last`. Methods are named as the Rust has them; the
+fcitx function each ports is in its comment. A behaviour that differs from fcitx on
 purpose is said so where it is written (the design's Q9 list; CHANGELOG 0.4.0).
 
 ## A key through `KeyPipeline`
@@ -28,10 +28,10 @@ phase's row says. The first that **filters** ends the key; a key nobody **accept
 
 | # | Phase | What runs | `KeyStages` method |
 |---|---|---|---|
-| 1 | — | `KeyEvent` normalizes `origKey` into `key` (`Key.normalize`, `fcitx-utils/key.cpp:493-533`); handlers match on `key` | — |
+| 1 | — | `KeyEvent` normalizes `orig_key` into `key` (`Key.normalize`, `fcitx-utils/key.cpp:493-533`); handlers match on `key` | — |
 | 2 | ReservedFirst | e.g. hide the input method name overlay on a press | `pre_key` |
 | 3 | PreInputMethod | an active temp mode takes every key; the engine never sees it. A grouped keyboard's code (`NineKeyLetters.CODES`: 18 键's U+F8C0–F8D9, 14 键's U+F8DA–F8F3, 九键双拼's U+F8F4–F8FC) or a tap (`Keyboard.TAPS`, a layout's own keyboard's `Keyboard.PLACES` and codes `NineKeyLetters.CUSTOM_BLOCK`) reaches the mode as its letter (`Keyboard.typedLetter`: the half tapped, the first at the centre; on its own keyboard the letter tapped nearest), and the modes type no private use character | `temp_key_event` (`temp_mode_manager`, over the `TempMode`s) |
-| 4 | InputMethod | the engine's `keyEvent`; a grouped keyboard's code goes only to the input method that reads it (`InputMethodCatalog.readsCode`: pinyin G14's U+F8DA–F8F3, 双拼 G18's U+F8C0–F8D9 and NINE_SP's U+F8F4–F8FC; see engine.md *Codes*), and a tap (`Keyboard.TAPS`, `Keyboard.PLACES`) and a layout's own keyboard's code (`NineKeyLetters.CUSTOM_BLOCK`) are pinyin's alone; `KeyRouter` swallows them for any other input method | `engine_key_event` (`KeyRouter`) |
+| 4 | InputMethod | the engine's `keyEvent`; a keyboard's private-use code goes only to the input method that reads it and `KeyRouter` swallows it for any other: a new block of codes is entered in `reads_code` (`key_router.rs`) and `InputMethodCatalog.readsCode`, or its keys do nothing (which block is whose: engine.md, *Codes*) | `engine_key_event` (`KeyRouter`) |
 | 5 | PostInputMethod | temp mode triggers first, then the hooks: fullwidth's conversion, Ctrl+. (punctuation), Ctrl+Shift+F (chttrans) | `temp_trigger`, then `post_key` |
 | 6 | ReservedLast | the engine's `filterKey`, then punctuation's last letter or digit | `engine_filter_key`, then `key_result` |
 | 7 | — | not accepted: the key as it came is handed back, **press and release alike** | `out_hand_back` |
@@ -39,11 +39,11 @@ phase's row says. The first that **filters** ends the key; a key nobody **accept
 Releases go through every phase too; each handler that only wants presses checks `e.release` itself, as
 each fcitx module does. Other entry points:
 
-- `forwardKey(ic, key, release)`: a key the engine sends on (a cursor move). `forwarded` sees
+- `forward_key(ic, key, release)`: a key the engine sends on (a cursor move). `forwarded` sees
   it (punctuation updates its last character, `ca/punctuation/punctuation.cpp:249-254`), then it is
   handed back with timestamp -1.
-- `invokeAction(ic, InvokeActionEvent)`: a tap in the code row; an active temp mode's, else the engine's.
-- `reset`, `focusOut`, `switchedInputMethod`: active temp modes leave (`fcitx/tempmodemanager.cpp:28-52`);
+- `invoke_action(ic, InvokeActionEvent)`: a tap in the code row; an active temp mode's, else the engine's.
+- `reset`, `focusOut`, `switched_input_method`: active temp modes leave (`fcitx/tempmodemanager.cpp:28-52`);
   the modules get `on_reset` / `on_focus_in` / `on_focus_out` (punctuation clears its state on reset,
   `punctuation.cpp:287-302`).
 
@@ -58,7 +58,7 @@ each fcitx module does. Other entry points:
   segments as one string, cut it back into the old segments' lengths in characters (code points),
   keep each segment's flags, keep the cursor's count of characters. The frontend checks a selected
   candidate against the **filtered** text (`androidfrontend.cpp:302-305`).
-- `deleteSurrounding` and `handBack` go out at once too. `updatePanel(ic)` marks the panel; it is sent
+- `deleteSurrounding` and `hand_back` go out at once too. `update_panel(ic)` marks the panel; it is sent
   **once, at the end of the event** (`fcitx/inputcontext.cpp:433-466`), so a key's commit precedes the
   panel that clears its preedit.
 
@@ -78,7 +78,7 @@ Per-context state a module keeps is in a map by uid (`Punctuation::state`, dropp
 ## Which input method: `InputContexts`
 
 One context per app uid (`activate(uid)`, LRU of 80 like `androidfrontend/inputcontextcache.h`), each
-with an `InputState` (`active`, `localIm`). `ShareInputState=All`, fcitx's default on Android
+with an `InputState` (`active`, `local_im`). `ShareInputState=All`, fcitx's default on Android
 (`fcitx/globalconfig.cpp:189-191`):
 
 - a change to one context's state is every context's (`propagateProperty`); a new context starts from an
@@ -92,8 +92,8 @@ with an `InputState` (`active`, `localIm`). `ShareInputState=All`, fcitx's defau
 - `toggle`, `enumerate`, `setCurrentInputMethod`, `setInputMethods` port `instance.cpp:2231-2242`,
   `:2311-2350`, `:2102-2160` and `InputMethodManager::setGroup`. Every focused context whose input method
   changed comes back as a `Switch`, its reason `SwitchReason` in the app's
-  `SwitchInputMethodEvent.Reason` order; the host deactivates the old engine and activates the new one
-  (`instance.cpp:1178-1188`), and leaves temp modes (`KeyPipeline.switchedInputMethod`).
+  `SwitchReason`'s order, fcitx's; the host deactivates the old engine and activates the new one
+  (`instance.cpp:1178-1188`), and leaves temp modes (`KeyPipeline.switched_input_method`).
 
 A password field (`chooses_in_password`: PASSWORD, not a PIN's NUMBER, not DISABLE) opens in `keyboard-us`; `toggle`,
 `enumerate` and `setCurrentInputMethod` there, local or not, choose over the group's list and English
@@ -116,7 +116,7 @@ resets punctuation alone; a commit punctuation, fullwidth, chttrans; the output 
 the panel again by `ModuleEvent::PanelChanged`.
 
 - **`StatusArea`**: the modules `register` their name (ids 1.. in registration order); when
-  the host activates an input method it calls `setInputMethodActions(ic, …)`: `chttrans, punctuation,
+  the host activates an input method it calls `set_input_method_actions(ic, …)`: `chttrans, punctuation,
   fullwidth` for a Chinese one, none otherwise (`instance.cpp:2491` clears, `androidengine.cpp:500-509`
   adds). A module acts on a context only while its action is in that list. `entries(ic)` is what the
   panel shows (`StatusEntry`: id, name, icon, shortText, active (each module's `ActionLook`, whether the toggle is on); the app labels the three by `name`), `activate(ic, id)` a tap.
@@ -125,9 +125,9 @@ the panel again by `ModuleEvent::PanelChanged`.
   the app makes the text, "summary: body" as `androidnotification.cpp:84`. A tap in the status area tips nothing.
 - **`Punctuation`**: `PunctuationProfile.load(system, user)`: a user file replaces the built-in table
   wholesale; `parse` keeps fcitx's line rules, `fromEntries` the edit page's, `format` its save format.
-  Per-context state (`lastIsEngOrDigit`, the pair stack) clears on reset; the key router
-  calls `pushPunctuationV2`, `getPunctuation`, `getPunctuationCandidates` as `androidengine` calls
-  `IPunctuation` (fcitx's V1 `pushPunctuation` and `cancelLast` have no caller here and are not ported). `PunctuationConfig` is `punctuation.conf`: `Enabled` is every field's toggle but a terminal's, which has its
+  Per-context state (`last_is_eng_or_digit`, the pair stack) clears on reset; the key router
+  calls `push_punctuation_v2`, `get_punctuation`, `get_punctuation_candidates` as `androidengine` calls
+  `IPunctuation` (fcitx's V1 `push_punctuation` and `cancelLast` have no caller here and are not ported). `PunctuationConfig` is `punctuation.conf`: `Enabled` is every field's toggle but a terminal's, which has its
   own (`EnabledInTerminal`; `set_terminal`; [pitfalls.md](pitfalls.md#terminals)). That line is not in the file until it is first turned, off without it; an older version leaves it be.
   Rebuilding the state from surrounding text is not ported (unreachable today).
 - **`FullWidth`**: off at start, not saved, no hotkey; a press with no modifier of U+0020–U+007E commits
@@ -163,7 +163,7 @@ points are the frontend's calls (`activate`, `focus`, `setCapabilities`, `sendKe
 `offsetCandidatePage`, `moveCursor`, `reset`, `toggle`, `enumerate`, `setCurrentInputMethod`,
 `setInputMethods`); each is one event (`KeyStages::event`). Output is `HostEvent`s in order, taken after each
 call (`take_events`), nothing dropped (the app's `KotlinHost` wraps them as its flow). Commits, deletes and keys go out at once; the client preedit at
-once too (`updatePreedit`, only with the Preedit capability, two empty ones once); the panel and
+once too (`update_preedit`, only with the Preedit capability, two empty ones once); the panel and
 the candidates once at the end of the event, for the active context only.
 
 | Piece | Ports | Notes |
@@ -192,22 +192,25 @@ compactions and backups run where a test can run them in place.
 ## Temp modes: quick input and Unicode
 
 Both are `TempMode`s asked in this order (`ChineseModules::temp_modes`; fcitx loads quickphrase
-before unicode). They answer with `TempEvent`s: a commit goes through the pipeline's
+before unicode). One is on at a time: the button of either ends the other first (`HostCore::trigger_quick_phrase`,
+`trigger_unicode`; the Unicode one only once its data starts it), else the later shows and the earlier takes the keys
+(`quick_input_and_unicode_end_each_other`). Unicode's box takes `Delete` as backspace and types no control character
+(U+0000–U+001F, U+007F), given by a key or by its code. They answer with `TempEvent`s: a commit goes through the pipeline's
 commit filters, a `TempPanel` hands over the mode's whole panel (preedit or client
 preedit, aux, `TempCandidateList`), `TempPanel.EMPTY` when the mode leaves — fcitx resets the input
 panel then, and the engine's panel only comes back with the engine's next event. A tapped candidate
 goes through the host's panel list, which runs the candidate's `select`. The paging constants (5 a page, Up/Down, Tab/Shift+Tab) are
-`temp_mode.rs`'s (design §1.4); the lists' labels are fcitx's `keyToLabel` ("1. ", "A-1. ").
+`temp_mode.rs`'s (design §1.4); the lists' labels are fcitx's `key_to_label` ("1. ", "A-1. ").
 
 - `QuickPhrase` (`modules/quickphrase/quickphrasetempmode.cpp`): Super+grave / Super+semicolon or
   `trigger(ic)` (the keyboard button). Matches come from `QuickPhraseTable` only: no callback
   providers, no spell hints, so every match commits and the digits select. Space commits the
   cursor's, Return what was typed, Backspace/Delete on empty leave, Home/End/Left/Right move,
-  30 characters at most. Beyond fcitx (design 051-quickphrase): `readsCodes`, so it gets the
+  30 characters at most. Beyond fcitx (design 051-quickphrase): `reads_codes`, so it gets the
   keyboard's private-use codes and `quickphrase_keys.rs` turns each into the set of characters it may be
   (nine keys by the user's letters, a 14/18 key's whole group), kept in step with the buffer; with
   nothing typed it lists the user's entries and a ＋添加 (`QuickPhraseHooks.add`), Space then leaves
-  with a space and digits are typed; the user's entries commit through `commitAsIs` (no chttrans or
+  with a space and digits are typed; the user's entries commit through `commit_as_is` (no chttrans or
   full width) and their use goes to `QuickPhraseHooks.used` except in a `PASSWORD_OR_SENSITIVE`
   field; `withMine` false (借手机) hides them. `Panel.quickPhrase` tells the app the panel is quick
   input's (the letters typed then, not written on: `HandwritingMode.writes`); `HostCore.quickPhraseAt` gives the
@@ -229,7 +232,12 @@ goes through the host's panel list, which runs the candidate's `select`. The pag
   its start as no key (`keyless`) with the old key as the note: listed with nothing typed, found by
   none, said on the page (待补关键词) until given a key. A key that was `｜` alone (0.5.x took it) keeps `｜` as its note; an entry with neither key nor note is no entry, read or imported; an import takes each note as `note` keeps it. Notes and folder names keep no whitespace but spaces (`note`), so they read back
   as written; a folder cannot take a shelf's name, case aside (`reservedFolder`). A read never writes; the
-  next change writes version 2. `mine.used` (`#youmo-quickphrase-used-v2`, then
+  next change writes version 2. An entry of variables (使用变量) has a bare line `【变量】` right before its own: fcitx and older
+  builds skip it as they do a folder's and type the entry as it is, so the version stays 2 (one of them that writes the file again
+  drops it). An entry without the line is text whatever `$` it holds. Two entries that differ in it alone are one, and an import
+  leaves the phone's as it is. Its candidate, as a custom phrase's of variables, is its value when listed plus its template
+  (`Candidate.now`): the host asks for the present value to show (`candidate_now`) and commits the one of the pick, however it was
+  picked (tap, Space, a digit, a mark), which is what learning, 重复上屏 and 撤销 see. `mine.used` (`#youmo-quickphrase-used-v2`, then
   `millis<TAB>key｜note<TAB>content escaped as fcitx's value`) keys times by the entry out of its folder,
   so a move keeps its time; one without its first line splits as version 1. Of the user's directory
   only `mine.*` and `*.disable` are read. `mine.mb` is read with a leading UTF-8 BOM dropped; the
@@ -295,9 +303,13 @@ backup read as they are, and v0.3.x reads what the host writes.
   key `a `, which no option has), values unquoted/escaped as `stringutils.cpp:390-425`. Written without
   fcitx's description comments (translated text fcitx never reads). A node is implicit if it or a node
   above it is (`RawConfig::isImplicit`). `ConfigTree` is fcitx's `RawConfig`.
+  A line whose path goes past 16 levels is skipped and nothing read past 4096 lines: a restored backup may hold a
+  file made to harm, and the tree is freed a level a stack frame (`ini.rs`, whose overflow no `catch_unwind` stops) and
+  a name found among its siblings one by one. fcitx's own go five levels deep. Both sides change together, held to
+  `host/tests/data/ini_deep.tsv` (`tests/ini.rs`, `IniFileTest`).
 - `EngineOptions` is `androidengine.h`'s option table with `Configuration`'s rules: a value that does
   not read falls back to its default, never clamped; a key it has no option for is dropped at the next
-  save; a table group missing from the file is the table's defaults (`engineTable(hint)`: 仓颉 and 二笔
+  save; a table group missing from the file is the table's defaults (仓颉 and 二笔
   without hints), a group there with an item missing gets a fresh group's (hints on), as fcitx does.
   `page(im)` is `getConfigForInputMethod` (a table's own keys at the top), `setPage` the partial save;
   `toSettings(auto)` is what the engine reads: every value, defaults too, each table's group among them,
@@ -312,6 +324,8 @@ backup read as they are, and v0.3.x reads what the host writes.
   The drain is `synchronized`, so a flush waits for a write the background thread already took
   instead of returning while that write is still in flight (`ConfigWriterTest`). Before the user unlocks
   nothing is written, stop included.
+  One that cannot be written (a full disk) stays pending for the next write or flush, not retried in a loop, and the app says so
+  once a run (`KotlinHost`'s sink, `config_not_written`).
   A file `hold` names is never written this run (what was pending for it dropped): one that did not
   read.
 - **Where they are, and a read that fails (A4).** In the app's own files, `files/host-config`
@@ -360,21 +374,24 @@ on the host from upstream fcitx5 at 442edbc9 (`tools/upstream.sh`) with the form
 table (`lib/ime-core/tools/fcitx-ini/options.inc`, `androidengine.h`'s as of `native-last`), including the
 v0.3.0–0.3.2 devices' `androidengine.conf` from
 `uat/fixtures/upgrade`.
+A new engine option goes by hand into the cases' `in.ini`, `saved.ini` and `pages.ini`: `options.inc` does not have it, and
+`gen.py` over the whole set would drop those added so far (`EngineOptionsGoldenTest`'s header; `engine_options_golden.rs` reads
+the same files).
 
 ## The app's side: `KotlinHost`
 
 `HostDaemon` starts `KotlinHost`, the only `HostInstance`. It implements the `HostApi` and runs
 every call on `HostDispatcher`, the single "fcitx-main" thread ([architecture.md](architecture.md#processes-and-threads)).
-`startup` settles the host's config and data directories (`ConfigHome.settle`), starts the engine, reads the profile, `androidengine.conf`,
-`punctuation.conf` and `chttrans.conf`, starts the quick phrase tables loading on a thread of their own,
-opens the Rust host on the engine, then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepStartKeys` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([app.md](app.md)). Built-in data comes from the APK's `pkgdata/`
+`startup` settles the host's config and data directories (`ConfigHome.settle`), starts the engine, reads the profile,
+`punctuation.conf`, `chttrans.conf`, then `androidengine.conf` (last: reading it may queue the first write into their directory), starts the quick phrase tables loading on a thread of their own,
+opens the Rust host on the engine, then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepPunctuation` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([keys.md](keys.md#a-keys-glyph-and-marks-size-and-room)). Built-in data comes from the APK's `pkgdata/`
 assets (`BUILT_IN`), OpenCC's from `engine/opencc-s2tw.data`, mapped at the first traditional text;
 the gettext translations are gone, the host's own texts are app resources (`AppHostStrings`).
 
 - **The `HostApi`, by part.** `HostApi` is the host's cached state (`eventFlow`, the input method,
   status area, preedit and panel as last told), `save` and `reloadConfig`, over one interface per
   part: `TypingApi` (keys, candidates, the field, the status area, the engine's typing-time calls),
-  `InputMethodsApi`, `EngineSettingsApi`, `PunctuationApi`, `LexiconApi` (the user's words) and
+  `InputMethodsApi`, `EngineSettingsApi`, `LexiconApi` (the user's words) and
   `LearningApi`. Every call is `suspend` and runs on the host thread.
 - **The `EngineSide` seam.** `KotlinHost` owns its `EngineBridge` (`bridge`, made with it: one per
   host) and takes an `EngineSide`: the engine host, `data()` (fcitx's data directory and whether it is written, `HostConfigDir.settle(DATA)`), `config()` (the config's
@@ -399,8 +416,7 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
 - **Settings pages.** `imOptions(im)` is the page's options by path (`Fuzzy/L_N`) to value, the
   leaves of `EngineOptions.page`, null for an input method with no page. `setImOptions` takes those
   a page shows (`InputMethodSettings.only`) into `EngineOptions.setPage`, a partial load that keeps
-  the rest. `punctuationMap(lang)` is zh_CN's map as entries, another language's empty; the map is
-  read-only (0.6.1 dropped the punctuation page, and with it `setPunctuationMap`).
+  the rest.
 - **Reloading config.** `reloadConfig` reads the module files again. It calls
   `Chttrans.reload(enabled)` (chttrans.cpp:218), then sends the status area out again.
 - **Focus out.** Pinyin's typing is dropped when the field loses focus, as on the native host:

@@ -10,9 +10,9 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckedTextView
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -24,11 +24,19 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.syllable
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
+import org.fcitx.fcitx5.android.input.menuTitles
+import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.onClipboard
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,10 +46,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 /** The clipboard panel's lock (a paste stays in the panel) and its search by letters over both pages. */
 @RunWith(RobolectricTestRunner::class)
@@ -105,6 +111,43 @@ class ClipboardSearchUatTest {
         h.idle()
         h.menuPick(s(R.string.clipboard_favorite))
         h.waitFor("$text a favourite") { ClipboardManager.favoriteCount > 0 }
+    }
+
+    @Test
+    @Uat("KB-511")
+    fun theWordBeforeInTheSearchIsItsQuery() {
+        val slots = SwipeSlots.Default.with("fn/backspace", up = true, SwipeSlot.Command(KeyCommand.DeleteWord))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, slots.serialize())
+        prefs.setWays(up = true, down = true)
+        readings()
+        h.start(prefill = { it.setText("two words"); it.setSelection(9) })
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("gy")
+        found("gy", listOf("公园"))
+        val backspace = h.keys(search()!!.keyboard).filterIsInstance<SceneShownKey>().single { k -> k.node.shortcut?.let { KeyId.of(it).name } == "fn/backspace" }
+        h.swipe(backspace, 0f, -backspace.height * 1.3f)
+        found("nothing searched for", emptyList())
+        assertEquals("two words", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("KB-512")
+    fun aNewLineInTheSearchIsNobodys() {
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("fn/backspace", up = true, SwipeSlot.Command(KeyCommand.NewLine)).serialize())
+        prefs.setWays(up = true, down = true)
+        readings()
+        h.start(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, prefill = { it.setText("two words"); it.setSelection(9) })
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("gy")
+        val backspace = h.keys(search()!!.keyboard).filterIsInstance<SceneShownKey>().single { k -> k.node.shortcut?.let { KeyId.of(it).name } == "fn/backspace" }
+        h.swipe(backspace, 0f, -backspace.height * 1.3f)
+        h.idle()
+        found("gy", listOf("公园"))
+        assertEquals("two words", h.field.text.toString())
     }
 
     @Test
@@ -273,9 +316,7 @@ class ClipboardSearchUatTest {
     private fun menuItems(entry: View): List<String> {
         entry.performLongClick()
         h.idle()
-        h.menuUp()
-        val menu = ShadowPopupMenu.getLatestPopupMenu()
-        return (0 until menu.menu.size()).map { menu.menu.getItem(it).title.toString() }.also { menu.dismiss() }
+        return h.menuTitles().also { h.inputView.dismissMenu() }
     }
 
     private fun menu(entry: View, item: Int) {
@@ -299,6 +340,37 @@ class ClipboardSearchUatTest {
     }
 
     private fun tab(page: Int) = h.entry(s(page))!!
+
+    // 最近's own entry of that text is in no folder
+    @Test
+    @Uat("TB-440")
+    fun aResultMovesItsFavouriteAndTheSearchStays() {
+        // else 收藏's own notice is up first
+        prefs.set(AppPrefs.getInstance().internal.clipboardPinsMovedTold, true)
+        h.start()
+        readings()
+        h.copied("公园")
+        onClipboard {
+            for (name in listOf("上班", "在家")) ClipboardManager.newFolder(name)
+            ClipboardManager.favoriteTo(ClipboardManager.lastEntry!!.id, "上班")
+        }
+        h.clipboard("公园")
+        openSearch()
+        type("g")
+        h.waitFor("starred") { starred("公园") }
+        assertTrue(result("公园").performLongClick())
+        h.idle()
+        val first = h.menuTitles()
+        h.menuPick(s(R.string.clipboard_move_to) + " ▸")
+        val ticked = h.menuPopup()!!.listView!!.let { list -> (0 until list.childCount).map { list.getChildAt(it) }.filter { it is CheckedTextView && it.isChecked }.map { (it as TextView).text.toString() } }
+        h.menuPick("在家")
+        said(s(R.string.clipboard_moved_to).format("在家"))
+        val shelf = onClipboard { ClipboardManager.shelf() }
+        assertEquals(listOf(R.string.clipboard_unfavorite, R.string.clipboard_move_to).map(::s), first.take(2).map { it.removeSuffix(" ▸") })
+        assertEquals(listOf("上班"), ticked)
+        assertEquals(listOf("在家"), shelf.of.values.toList())
+        h.waitFor("the search as it was") { starred("公园") && results().size == 1 }
+    }
 
     @Test
     @Uat("TB-379")
@@ -339,10 +411,14 @@ class ClipboardSearchUatTest {
             "a card's menu" to { assertEquals(card, plain) },
             "in its place with the letters typed" to { assertEquals(listOf("公园", "公司"), afterFavorite) },
             "starred: 取消收藏 for 收藏, the rest as on 最近" to {
-                assertEquals(card.map { if (it == s(R.string.clipboard_favorite)) s(R.string.clipboard_unfavorite) else it }, star)
+                val instead = listOf(R.string.clipboard_favorite to R.string.clipboard_unfavorite, R.string.clipboard_favorite_to to R.string.clipboard_move_to)
+                assertEquals(card.map { line -> instead.fold(line) { was, (of, now) -> if (was.removeSuffix(" ▸") == s(of)) was.replace(s(of), s(now)) else was } }, star)
             },
             "the favourite itself: no 删除, the only one nowhere to move" to {
-                assertEquals(list(R.string.clipboard_unfavorite, R.string.clipboard_split, R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share), favorite)
+                assertEquals(
+                    list(R.string.clipboard_unfavorite, R.string.clipboard_move_to, R.string.clipboard_split, R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share),
+                    favorite.map { it.removeSuffix(" ▸") },
+                )
             },
             "unstarred in its place, read out as it is now" to {
                 assertTrue(unstarred.toString(), s(R.string.clipboard_favorite) in unstarred && s(R.string.clipboard_unfavorite) !in unstarred)
@@ -404,7 +480,7 @@ class ClipboardSearchUatTest {
         found("both", listOf("公园", "公司"))
         h.copied("今天")
         h.copied("天气")
-        h.waitFor("cleaned up") { runBlocking { ClipboardManager.entries(false) }.none { it.text in results() } }
+        h.waitFor("cleaned up") { onClipboard { ClipboardManager.entries(false) }.none { it.text in results() } }
         // the cards behind move as 最近 reads the copies: that still to come, it ran the clock past a notice of a second
         h.waitFor("the copies listed") { h.entry("天气") != null }
         h.idle()
@@ -437,29 +513,30 @@ class ClipboardSearchUatTest {
     fun aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard() {
         h.start()
         readings()
+        // the second letter leaves one of them: its results are told from those before
+        h.copied("公行")
         h.copied("公园")
         h.clipboard("公园")
         openSearch()
         type("g")
-        found("one", listOf("公园"))
+        found("both", listOf("公园", "公行"))
         fun openAfter(leave: () -> Unit): Boolean {
             result("公园").performLongClick()
             h.idle()
-            h.menuUp()
-            val menu = ShadowPopupMenu.getLatestPopupMenu()
-            assertTrue("open", shadowOf(menu).isShowing)
+            val menu = h.menuPopup()!!
+            assertTrue("open", menu.isShowing)
             leave()
             h.idle()
-            return shadowOf(menu).isShowing
+            return menu.isShowing
         }
         val typed = openAfter { type("y") }
-        found("still", listOf("公园"))
+        found("one", listOf("公园"))
         val hidden = openAfter { h.hide() }
         h.restart()
         h.clipboard("公园")
         openSearch()
         type("g")
-        found("again", listOf("公园"))
+        found("again", listOf("公园", "公行"))
         val closed = openAfter { h.tap(h.described(s(R.string.clipboard_search))) }
         assertEquals("still up after a letter, the keys hidden, the search closed", listOf(false, false, false), listOf(typed, hidden, closed))
     }
@@ -481,7 +558,7 @@ class ClipboardSearchUatTest {
         type("s")
         found("narrowed under it", listOf("公园散步"))
         h.advance(ViewConfiguration.getLongPressTimeout() + 100L)
-        assertNull("held on, no menu of the one now there", ShadowPopupMenu.getLatestPopupMenu())
+        assertNull("held on, no menu of the one now there", h.menuPopup())
         finger.up(h.at(chip))
         assertEquals("", h.field.text.toString())
         assertTrue("still searching", searching())

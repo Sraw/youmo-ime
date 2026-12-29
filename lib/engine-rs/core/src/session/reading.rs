@@ -3,19 +3,18 @@
 
 use crate::data::PinyinDictionary;
 use crate::lattice::{StartWords, UserWords};
-use crate::pinyin::flags::{FUZZY, NEIGHBOUR, TYPO};
-use crate::pinyin::{Kind, SyllableGraph, SyllableMatches};
-use std::collections::BTreeMap;
+use crate::pinyin::flags::{ABBREV, FUZZY, NEIGHBOUR, SWAP_OUT, TYPO, goes_on};
+use crate::pinyin::{Kind, Meant, SyllableGraph, SyllableMatches};
 
-/// `Reading`: how a word reads along a syllable graph: each syllable shown, its end and id, and [slips] (place to
-/// key meant), empty exactly where the path has no slip edge.
+/// `Reading`: how a word reads along a syllable graph: each syllable shown, its end and id, and [slips], the
+/// keys meant, empty exactly where the path has no slip edge.
 #[derive(Clone, Debug)]
 pub struct Reading {
     pub shown: Vec<Vec<u16>>,
     pub ends: Vec<usize>,
     pub syllables: Vec<i32>,
     pub exact: bool,
-    pub slips: BTreeMap<usize, u16>,
+    pub slips: Meant,
     pub edges: Vec<usize>,
 }
 
@@ -40,14 +39,23 @@ pub fn reading(
         syllables: Vec::new(),
         edges: Vec::new(),
         misread: 0,
-        slips: BTreeMap::new(),
+        fixed: 0,
+        // the decoder reads a lone key as an initial only in words typed before
+        lone: own.is_some_and(|u| u.typed(word)),
     };
     // shown only once found: most steps are dead ends
     if !w.walk(from, trie.root()) {
-        return None;
+        if w.lone {
+            return None;
+        }
+        w.lone = true;
+        if !w.walk(from, trie.root()) {
+            return None;
+        }
     }
+    let slips = w.edges.iter().zip(&w.syllables).flat_map(|(&e, &s)| graph.meant(e, s)).collect();
     let shown = (0..w.edges.len()).map(|i| show(w.edges[i], w.syllables[i])).collect();
-    Some(Reading { shown, ends: w.ends, syllables: w.syllables, exact: w.misread == 0, slips: w.slips, edges: w.edges })
+    Some(Reading { shown, ends: w.ends, syllables: w.syllables, exact: w.misread == 0, slips, edges: w.edges })
 }
 
 struct Walk<'a, 'd> {
@@ -58,13 +66,15 @@ struct Walk<'a, 'd> {
     syllables: Vec<i32>,
     edges: Vec<usize>,
     misread: i32,
-    slips: BTreeMap<usize, u16>,
+    // [goes_on]'s
+    fixed: i32,
+    lone: bool,
 }
 
 impl Walk<'_, '_> {
     fn walk(&mut self, at: usize, node: i32) -> bool {
         if at == self.to {
-            return !self.syllables.is_empty() && self.trie.spells(node);
+            return !self.syllables.is_empty() && self.fixed & SWAP_OUT == 0 && self.trie.spells(node);
         }
         let graph = self.graph;
         for e in graph.edges(at) {
@@ -77,15 +87,15 @@ impl Walk<'_, '_> {
                 let i = steps[k] as usize;
                 let child = steps[k + 1];
                 let off = if m.flags[i] & MISREAD != 0 { 1 } else { 0 };
-                let slip = graph.slips(e);
-                let slip_at = slip.map(|s| graph.from(e) + s.at(i));
+                let Some(fixed) = goes_on(self.fixed, m.flags[i]) else { continue };
+                if m.flags[i] & ABBREV != 0 && !self.lone {
+                    continue;
+                }
+                let before = std::mem::replace(&mut self.fixed, fixed);
                 self.ends.push(graph.to(e));
                 self.syllables.push(m.syllables[i]);
                 self.edges.push(e);
                 self.misread += off;
-                if let (Some(s), Some(a)) = (slip, slip_at) {
-                    self.slips.insert(a, s.meant(i));
-                }
                 if self.walk(graph.to(e), child) {
                     return true;
                 }
@@ -93,9 +103,7 @@ impl Walk<'_, '_> {
                 self.syllables.pop();
                 self.edges.pop();
                 self.misread -= off;
-                if let Some(a) = slip_at {
-                    self.slips.remove(&a);
-                }
+                self.fixed = before;
             }
         }
         false

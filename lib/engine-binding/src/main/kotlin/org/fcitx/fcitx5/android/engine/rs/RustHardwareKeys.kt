@@ -21,6 +21,19 @@ class RustHardwareKeys(private val port: HardwareKeys.Port) {
         if (TouchLibrary.loaded) make().also { made -> Cleaner.getCleaner().register(this) { release(made) } } else NOT_LOADED
     }
 
+    // before anything the host's thread asks
+    private var restored = false
+
+    private suspend fun Host.switching(op: Int, changed: String? = null): String? {
+        if (handle == NOT_LOADED) return null
+        val enabled = enabled().toTypedArray()
+        if (!restored) {
+            restored = true
+            port.previous.takeIf { it.isNotEmpty() }?.let { switching(handle, SEE, it, current, enabled) }
+        }
+        return switching(handle, op, changed, current, enabled)
+    }
+
     private fun applies() = port.shortcutsOn && port.inTextField
 
     fun down(key: Key, ctrl: Boolean, shift: Boolean, others: Boolean, repeat: Boolean, timeMs: Long): Boolean {
@@ -40,12 +53,18 @@ class RustHardwareKeys(private val port: HardwareKeys.Port) {
 
     private fun switch(action: Action) = port.post job@{
         val from = current
-        val to = switching(handle, if (action == Action.TOGGLE) TOGGLE else NEXT, null, from, enabled().toTypedArray()) ?: return@job
+        val to = switching(if (action == Action.TOGGLE) TOGGLE else NEXT) ?: return@job
         activate(to, from, action)
     }
 
+    fun switchLanguage(nowhere: (String) -> Unit) = port.post {
+        val from = current
+        val to = switching(TOGGLE)
+        if (to == null) nowhere(from) else activate(to, from, Action.TOGGLE)
+    }
+
     private suspend fun Host.see(changed: String? = null) {
-        if (handle != NOT_LOADED) switching(handle, SEE, changed, current, enabled().toTypedArray())
+        switching(SEE, changed)
     }
 
     fun fieldStarted() = port.post { see() }

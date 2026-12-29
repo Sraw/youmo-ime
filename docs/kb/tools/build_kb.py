@@ -87,16 +87,17 @@ def summary(sec, children):
 
 
 def broken_links(files, ids):
-    """Relative links between docs that point at a file or heading that is not there."""
+    """Relative links in docs/ to a file (a picture too) that is not there from docs/, where they are read, or to a
+    heading of another docs page that is not there."""
     errors = []
     for name, text in files.items():
         for i, line in enumerate(text.splitlines(), 1):
             for target in re.findall(r"\]\(([^)\s]+)\)", line):
-                if re.match(r"[a-z]+:", target) or target.startswith("images/") or not (".md" in target or target.startswith("#")):
+                if re.match(r"[a-z]+:", target):
                     continue
                 f, _, a = target.partition("#")
-                f = os.path.basename(f) if f else name
-                if f not in files and not os.path.exists(os.path.join(DOCS, f)) and not os.path.exists(os.path.join(ROOT, f)):
+                f = os.path.normpath(f) if f else name
+                if f not in files and not os.path.exists(os.path.join(DOCS, f)):
                     errors.append(f"docs/{name}:{i}: link to missing file {target}")
                 elif a and f in files and f"{f}#{a}" not in ids:
                     errors.append(f"docs/{name}:{i}: link to missing heading {target}")
@@ -232,12 +233,13 @@ def platform_versions():
 
 
 # Where each platform's code lists its input methods and toolbar buttons: (file, the list's opening, how an item is
-# written there). An item is in a platform when its key (Android) or name (iPhone, HarmonyOS) is in that list.
+# written there). An item is in a platform when its key (Android) or name (iPhone, HarmonyOS) is in that list. OLD_LISTS: where
+# releases before had it.
 LISTS = {
     "输入法": {
         "android": ("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/InputMethodCatalog.kt", "", '"{key}"'),
         "ohos": ("harmony/entry/src/main/ets/common/InputMethods.ets", "export const INPUT_METHODS", "'{name}'"),
-        "ios": ("ios/Shared/InputMethods.swift", "static let all", '"{name}"'),
+        "ios": ("lib/engine-rs/core/src/runtime/mod.rs", "pub const LISTED", '"{name}"'),
     },
     "工具栏按钮": {
         "android": ("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/input/bar/ToolbarConfig.kt", "", '("{key}")'),
@@ -245,6 +247,7 @@ LISTS = {
         "ios": ("ios/Shared/ToolbarWorks.swift", "static let names", '("{key}",'),
     },
 }
+OLD_LISTS = {("输入法", "ios"): ("ios/Shared/InputMethods.swift", "static let all")}
 AVAIL_PLATFORMS = ("android", "ohos", "ios")
 
 
@@ -271,6 +274,15 @@ def release_tags():
     return [t for t in tags if RELEASE_TAG.fullmatch(t)]
 
 
+def list_at(tag, places):
+    """The list as [tag] had it, in the last of [places] that has one; None where that release had none."""
+    for path, opening in places:
+        r = subprocess.run(["git", "show", f"{tag}:{path}"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0 and (block := list_block(r.stdout, opening)):
+            return block
+    return None
+
+
 def first_release(history):
     """[(tag, present or None when the file was not there)] → the first tag it is in, ≤ when it was in the file's first."""
     seen_file = False
@@ -295,10 +307,8 @@ def availability(items_by_kind):
             now = list_block(open(p, encoding="utf-8").read(), opening) if os.path.exists(p) else ""
             if not now:
                 raise SystemExit(f"{path}: no {opening or 'list'} to read {PLATFORMS[plat]}'s {kind} from")
-            old = {}
-            for t in tags:
-                r = subprocess.run(["git", "show", f"{t}:{path}"], cwd=ROOT, capture_output=True, text=True)
-                old[t] = list_block(r.stdout, opening) if r.returncode == 0 else None
+            places = [(path, opening)] + [OLD_LISTS[k] for k in ((kind, plat),) if k in OLD_LISTS]
+            old = {t: list_at(t, places) for t in tags}
             for row in out[-len(items):]:
                 lit = pattern.format(key=row["key"], name=row["name"])
                 has = lit in now

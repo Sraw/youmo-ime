@@ -13,17 +13,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // node for lib/keyboard-scene's JS tests here, as FAIL_ON_PROJECT_REPOS forbids Kotlin/JS adding it to the root
-        exclusiveContent {
-            forRepository {
-                ivy("https://nodejs.org/dist") {
-                    name = "Node.js"
-                    patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }
-                    metadataSources { artifact() }
-                }
-            }
-            filter { includeModule("org.nodejs", "node") }
-        }
     }
 }
 

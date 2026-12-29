@@ -242,6 +242,115 @@ fn a_down_after_a_gesture_no_lift_ended_types_as_ever() {
     assert!(b.typed.contains(&"e".to_string()), "{:?}", b.typed);
 }
 
+// 14 键's UI for "ui", 左滑 and 右滑 on: each finger's steps are its own, not the way from one thumb to the other
+// @Uat("PY-119")
+#[test]
+fn two_thumbs_on_one_wide_key_both_type_with_the_swipes_across_on() {
+    // Android and HarmonyOS tell every finger at each move, the iPhone those that moved
+    for told in [&[(0, 0.27, 75.0), (1, 0.75, 75.0)][..], &[(0, 0.27, 75.0)]] {
+        let mut b = Board::at_density(&["u"], 1.0);
+        b.live = Live { left: true, right: true, up: true, down: true, long_press_ms: 300, ..b.live };
+        b.down(0, 0.25, &[0]);
+        b.pass(40);
+        b.down(1, 0.75, &[0, 1]);
+        b.event(told, &[]);
+        b.pass(20);
+        b.event(told, &[]);
+        b.up(0, 0.27, 75.0);
+        b.pass(30);
+        b.up(1, 0.75, 75.0);
+        assert_eq!("u; u", b.took());
+    }
+}
+
+#[test]
+fn a_thumb_that_swipes_leaves_the_others_tap_on_that_key() {
+    let mut b = Board::at_density(&["u"], 1.0);
+    b.live = Live { left: true, right: true, long_press_ms: 300, ..b.live };
+    b.touches.set_swipes("@1\tfirst-up\nfull/u.left\tcopy");
+    b.down(0, 0.25, &[0]);
+    b.down(1, 0.75, &[0, 1]);
+    b.event(&[(0, 0.25, 75.0), (1, 0.3, 75.0)], &[]);
+    assert_eq!("u BubbleCommand(\"copy\")", b.took());
+    b.up(0, 0.25, 75.0);
+    assert_eq!("u", b.took());
+    b.up(1, 0.3, 75.0);
+    assert!(b.took().contains("copy"));
+}
+
+// 14 键's two letters: one swiped for its mark, the other tapped, whichever lifts first
+// @Uat("PY-119")
+#[test]
+fn a_swipe_that_lifts_first_leaves_the_others_tap_on_that_key() {
+    for swiped_first in [true, false] {
+        let mut b = Board::new(&["u"]);
+        b.down(0, 0.25, &[0]);
+        b.pass(40);
+        b.down(1, 0.75, &[0, 1]);
+        b.event(&[(0, 0.25, -20.0), (1, 0.75, 75.0)], &[]);
+        let lift = |b: &mut Board, swiped: bool| if swiped { b.up(0, 0.25, -20.0) } else { b.up(1, 0.75, 75.0) };
+        lift(&mut b, swiped_first);
+        lift(&mut b, !swiped_first);
+        assert_eq!(b.typed.iter().filter(|t| *t == "u").count(), 1, "{:?}", b.typed);
+        assert_eq!(b.typed.iter().filter(|t| *t == "u First").count(), 1, "{:?}", b.typed);
+    }
+}
+
+// a key whose swipe repeats: one thumb slides on it, the other taps it before the first lifts, or lifts after it
+#[test]
+fn a_slide_on_space_or_backspace_leaves_the_others_tap_on_that_key() {
+    for (key, slid) in [("space", "space Cursor("), ("backspace", "backspace DeleteMove(")] {
+        for tap_first in [true, false] {
+            let mut b = Board::new(&["a", key]);
+            b.down(1, 1.9, &[1]);
+            b.pass(40);
+            for i in 1..=4 {
+                b.moved(1, 1.9 - 0.2 * i as f32, 75.0);
+            }
+            b.down(0, 1.5, &[0, 1]);
+            b.pass(40);
+            let lift = |b: &mut Board, tap: bool| if tap { b.up(0, 1.5, 75.0) } else { b.up(1, 1.1, 75.0) };
+            lift(&mut b, tap_first);
+            lift(&mut b, !tap_first);
+            assert!(b.typed.iter().any(|t| t.starts_with(slid)), "{tap_first} {:?}", b.typed);
+            // the selection's own too: a slide's deletes at its lift no more once another finger is on the key
+            assert_eq!(b.typed.iter().filter(|t| *t == key).count(), 1, "{tap_first} {:?}", b.typed);
+            assert_eq!(b.typed.last().map(String::as_str), Some(key), "{tap_first} {:?}", b.typed);
+        }
+    }
+}
+
+// one that comes down while another picks from the popup
+#[test]
+fn a_finger_down_under_a_popup_is_no_tap() {
+    let mut b = Board::new(&["a"]);
+    b.down(0, 0.25, &[0]);
+    b.pass(400);
+    b.moved(0, 0.3, 40.0);
+    b.down(1, 0.75, &[0, 1]);
+    b.pass(20);
+    b.up(1, 0.75, 75.0);
+    b.up(0, 0.3, 40.0);
+    assert!(b.typed.iter().any(|t| t.starts_with("a PopupUp")), "{:?}", b.typed);
+    assert!(!b.typed.contains(&"a".to_string()), "{:?}", b.typed);
+}
+
+// the popup is the key's: the finger that lifts after it picked types no tap
+#[test]
+fn a_popup_picked_by_one_finger_is_no_tap_of_the_others() {
+    for picks in [0, 1] {
+        let mut b = Board::new(&["a"]);
+        b.down(0, 0.25, &[0]);
+        b.pass(40);
+        b.down(1, 0.75, &[0, 1]);
+        b.pass(300);
+        b.up(picks, 0.5, 75.0);
+        b.up(1 - picks, 0.5, 75.0);
+        assert!(b.typed.iter().any(|t| t == "a PopupUp { cancelled: false }"), "{:?}", b.typed);
+        assert!(!b.typed.contains(&"a".to_string()), "{:?}", b.typed);
+    }
+}
+
 #[test]
 fn a_key_redrawn_under_the_finger_still_types() {
     let mut b = Board::new(&["a", "shift"]);
@@ -875,7 +984,7 @@ fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
         b.lift(0, 150.0, 425.0);
         assert_eq!(b.typed_now(), "8");
     }
-    // short of 笔画筛选灵敏度 a tap whatever its pace, past it one
+    // short of 筛选灵敏度 a tap whatever its pace, past it one
     let mut b = column();
     b.drift(0, 150.0, 85.0, 30.0 * DP, 400);
     b.lift(0, 150.0, 160.0);
@@ -1380,6 +1489,14 @@ fn swipe(b: &mut Board, to: (f32, f32)) -> String {
     b.moved(0, to.0, to.1);
     b.up(0, to.0, to.1);
     b.took()
+}
+
+#[test]
+fn a_bubble_of_variables_says_what_it_is_filled_in_from() {
+    let mut b = sideways(true);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.right\tvtext:$$1");
+    let took = swipe(&mut b, (1.45, 75.0));
+    assert_eq!(took, "a BubbleVariables { text: \"$1\", template: \"$$1\" }; a Text(\"$1\")");
 }
 
 #[test]

@@ -24,16 +24,12 @@ import org.fcitx.fcitx5.android.scene.engine.PopupKeys
 import org.fcitx.fcitx5.android.scene.engine.PopupMotion
 import org.fcitx.fcitx5.android.scene.engine.Popups
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
-import org.fcitx.fcitx5.android.scene.layout.Fragment
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
-import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.LayoutWriter
 import org.fcitx.fcitx5.android.scene.layout.Text
 import org.fcitx.fcitx5.android.scene.theme.Theme
-import org.fcitx.fcitx5.android.scene.theme.ThemeWriter
 
 /**
- * The keyboard's scenes, built by the Rust scene engine (lib/engine-rs/scene): what `SceneBuilder.build` answers.
+ * The keyboard's scenes, built by the Rust scene engine (lib/engine-rs/scene).
  * A theme and a layout are handed over once each (by instance: the app keeps its own) as their files' text; the text
  * sizes a build lacks are measured here and told to Rust, kept per measurer.
  */
@@ -46,28 +42,25 @@ object RustScenes {
     // 10 (its labels shrunk a step at a time); after that the sizes are known
     private const val MAX_ROUNDS = 32
 
-    // by the pack's theme too: the same theme handed over first without its pack would name its files wrongly
-    private val themes = ArrayDeque<Pair<Pair<Theme, Theme?>, SceneTheme>>()
-    private val layouts = ArrayDeque<Pair<Pair<Layout, Map<String, Fragment>>, SceneLayout>>()
+    // by the pack's directory too: the same theme handed over first without it would name its files wrongly
+    private val themes = ArrayDeque<Pair<Pair<Theme, String?>, SceneTheme>>()
+    private val layouts = ArrayDeque<Pair<LayoutDrawn.Texts, SceneLayout>>()
     private val measurers = ArrayDeque<Pair<TextMeasurer, SceneMeasurer>>()
 
-    /** [pack]: where [theme] is a pack's, the theme as read and its directory, by whose paths [theme] names its files. */
+    /** [pack]: where [theme] is a pack's, its directory, by whose paths [theme] names its files. */
     fun build(
         theme: Theme,
-        layout: Layout,
-        fragments: Map<String, Fragment>,
+        layout: LayoutDrawn.Texts,
         env: Env,
         measurer: TextMeasurer,
-        pack: Pair<Theme, String>? = null,
+        pack: String? = null,
     ): Parsed<Scene> =
         built(theme, pack, env, measurer) {
-            kept(layouts, layout to fragments, KEPT_LAYOUTS) {
-                SceneLayout(LayoutWriter.write(layout), fragments.mapValues { (_, f) -> LayoutWriter.write(f) })
-            }
+            kept(layouts, layout, KEPT_LAYOUTS) { SceneLayout(layout.layout, layout.fragments) }
         }
 
     /** SceneKeyCell's one key of [attrs], made as it is: no file could say all a grid's cell may have. */
-    fun cell(theme: Theme, attrs: KeyAttrs, env: Env, measurer: TextMeasurer, pack: Pair<Theme, String>? = null): Parsed<Scene> {
+    fun cell(theme: Theme, attrs: KeyAttrs, env: Env, measurer: TextMeasurer, pack: String? = null): Parsed<Scene> {
         if (attrs.width != null) return Parsed.Failed(0, "a cell's width is the cell's")
         // a grid makes dozens: freed now, not when the GC's cleaner gets to them
         var made: SceneLayout? = null
@@ -89,9 +82,9 @@ object RustScenes {
 
     private fun cellText(t: Text) = CellText(if (t is Text.Literal) t.text else t.toString(), t is Text.Binding)
 
-    /** A popup's scenes and sizes, as `SceneBuilder(theme, env, measurer)`'s popup methods answer: one env, theme and measurer. */
-    fun popups(theme: Theme, env: Env, measurer: TextMeasurer, pack: Pair<Theme, String>? = null): RustPopups =
-        // no popup is of the board's size, and the view asking may not be laid out yet (EnvJson wants sizes above 0)
+    /** A popup's scenes and sizes: one env, theme and measurer. */
+    fun popups(theme: Theme, env: Env, measurer: TextMeasurer, pack: String? = null): RustPopups =
+        // no popup is of the board's size, and the view asking may not be laid out yet (the engine wants sizes above 0)
         RustPopups(theme, SceneEnvJson.write(env.copy(width = env.width.coerceAtLeast(1.0), height = env.height.coerceAtLeast(1.0))), env.density, measurer, pack)
 
     class RustPopups internal constructor(
@@ -99,7 +92,7 @@ object RustScenes {
         private val env: String,
         private val density: Double,
         private val measurer: TextMeasurer,
-        private val pack: Pair<Theme, String>?,
+        private val pack: String?,
     ) {
         fun preview(text: String, keyWidth: Double, size: Double? = null): Parsed<Scene> =
             ask(PopupAsk.Preview(text, keyWidth, size), SceneBytes::popupScene)
@@ -141,7 +134,7 @@ object RustScenes {
     }
 
     // the layout made inside answered's catch: a library not loaded first fails there
-    private inline fun built(theme: Theme, pack: Pair<Theme, String>?, env: Env, measurer: TextMeasurer, crossinline layout: () -> SceneLayout): Parsed<Scene> {
+    private inline fun built(theme: Theme, pack: String?, env: Env, measurer: TextMeasurer, crossinline layout: () -> SceneLayout): Parsed<Scene> {
         val e = SceneEnvJson.write(env)
         var l: SceneLayout? = null
         return answered(theme, pack, measurer, { t, m -> sceneBuild(t, l ?: layout().also { l = it }, e, m) }, SceneBytes::read)
@@ -160,21 +153,17 @@ object RustScenes {
     @Suppress("TooGenericExceptionCaught")
     private fun <T> answered(
         theme: Theme,
-        pack: Pair<Theme, String>?,
+        pack: String?,
         measurer: TextMeasurer,
         call: (SceneTheme, SceneMeasurer) -> ByteArray,
         read: (ByteArray, (String, String, Int, Double, Double) -> Unit) -> Parsed<T>?,
     ): Parsed<T> {
         unloaded?.let { return Parsed.Failed(0, "the scene library is not loaded: $it") }
         return try {
-            val t = try {
-                kept(themes, theme to pack?.first, KEPT_THEMES) {
-                    val read = pack?.first ?: theme
-                    SceneTheme(ThemeWriter.write(read), read.dark, colors(read.systemColors.light), colors(read.systemColors.dark), pack?.second)
-                }
-            } catch (e: IllegalArgumentException) {
-                // a theme the writer cannot say (one never read from a file)
-                return Parsed.Failed(0, "the theme could not be handed over: ${e.message}")
+            // one made of values, not read from a file: nothing to hand over
+            val source = theme.source ?: return Parsed.Failed(0, "the theme was not read from a file")
+            val t = kept(themes, theme to pack, KEPT_THEMES) {
+                SceneTheme(source, theme.dark, colors(theme.systemColors.light), colors(theme.systemColors.dark), pack)
             }
             val m = kept(measurers, measurer, KEPT_MEASURERS) { SceneMeasurer() }
             repeat(MAX_ROUNDS) {
@@ -214,5 +203,5 @@ object RustScenes {
     }
 
     private fun same(a: Any?, b: Any?): Boolean =
-        if (a is Pair<*, *> && b is Pair<*, *>) a.first === b.first && a.second === b.second else a === b
+        if (a is Pair<*, *> && b is Pair<*, *>) a.first === b.first && a.second == b.second else a === b
 }

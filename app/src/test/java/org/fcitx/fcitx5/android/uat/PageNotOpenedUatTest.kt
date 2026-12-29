@@ -31,8 +31,10 @@ import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.KeyboardPages
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,7 +103,7 @@ class PageNotOpenedUatTest {
     @Test
     @Uat("LC-52")
     fun theKeysPageRefusedIsSaidAndAgainTheNextTime() {
-        refused(R.string.virtual_keyboard)
+        refused(R.string.toolbar_key_settings)
         h.after(7000)
         assertNull("gone by itself", h.notice())
         AppUtil.launchMainToKeyboard(h.service)
@@ -232,6 +234,20 @@ class PageNotOpenedUatTest {
         h.idle()
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(button).performClick()
         h.idle()
+    }
+
+    // the first one's going, told after the second is up, took the second for gone: it stayed over the app
+    @Test
+    fun theDialogShownOverAnotherGoesWithTheKeyboard() {
+        h.service.lifecycleScope.launch {
+            repeat(2) { h.service.showDialog(InputMethodPickerDialog.build(h.api, h.service, h.inputView.context)) }
+        }
+        h.idle()
+        val second = ShadowDialog.getLatestDialog()
+        assertTrue(second.isShowing)
+        h.service.onFinishInputView(true)
+        h.idle()
+        assertFalse(second.isShowing)
     }
 
     @Test

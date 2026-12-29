@@ -4,11 +4,16 @@
  */
 package org.fcitx.fcitx5.android.data.layout
 
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport.Verdict
+import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,9 +27,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -126,7 +128,7 @@ class CustomLayoutsTest {
         File(backup, "evil.txt").writeText(own("evil"))
         File(backup, "huge.xml").writeText(own("huge").replace("</keyboard>", "<!--" + "x".repeat(CustomLayoutFiles.MAX_BYTES.toInt()) + "--></keyboard>"))
         File(backup, CustomLayoutFiles.CONVERTED).writeText("q@2\np@1\n")
-        CustomLayouts.restore(backup, dir, "0.6.1")
+        assertEquals(3, CustomLayouts.restore(backup, dir, "0.6.1").size)
         val listed = CustomLayouts.list(dir)
         assertEquals(listOf("kept", "new", "same"), listed.map { it.id }.sorted())
         assertEquals("备份的", listed.single { it.id == "same" }.name)
@@ -147,8 +149,8 @@ class CustomLayoutsTest {
         val backup = File(folder.root, "backup").apply { mkdirs() }
         // one of the phone's ids (replaced, room or not), then new ones: only the first new one has room
         File(backup, "p1.xml").writeText(own("p1", name = "备份的"))
-        listOf("q1", "q2", "q3").forEach { File(backup, "$it.xml").writeText(own(it)) }
-        CustomLayouts.restore(backup, dir, "0.6.1")
+        listOf("q1", "q2", "q3").forEach { File(backup, "$it.xml").writeText(own(it, name = "布局$it")) }
+        assertEquals(listOf("布局q2", "布局q3"), CustomLayouts.restore(backup, dir, "0.6.1"))
         val ids = dir.list()!!.mapNotNull(CustomLayoutFiles::idOf).toSet()
         assertEquals(max, ids.size)
         assertTrue("q1" in ids && "q2" !in ids && "q3" !in ids)
@@ -186,6 +188,37 @@ class CustomLayoutsTest {
         }
     }
 
+    // a start whose engine did not load: every file as it was, none said to be unreadable
+    @Test
+    fun withoutTheLibraryNothingIsSaidOfTheFilesNorDoneToThem() {
+        CustomLayouts.save("mine", own("mine", name = "我的"), dir)
+        val backup = File(folder.root, "backup").apply { mkdirs() }
+        File(backup, "mine.xml").writeText(own("mine", name = "备份的"))
+        val before = dir.listFiles()!!.associate { it.name to it.readText() }
+        CustomLayouts.forgetAll()
+        withoutLibrary {
+            val entry = CustomLayouts.list(dir).single()
+            assertTrue(entry.noLibrary)
+            assertEquals("mine", entry.name)
+            assertSame(CustomLayouts.Opened.NoEngine, open(own("other")))
+            assertEquals(listOf("mine"), CustomLayouts.restore(backup, dir, "0.6.1"))
+        }
+        assertEquals(before, dir.listFiles()!!.associate { it.name to it.readText() })
+        CustomLayouts.forgetAll()
+        assertEquals("我的", CustomLayouts.list(dir).single().name)
+    }
+
+    // refused as it is drawn (an older build's, a restore's): its card shows its keys all the same
+    @Test
+    fun oneRefusedIsListedAsItReads() {
+        dir.mkdirs()
+        File(dir, "rtl.xml").writeText(own("rtl").replaceFirst("<row", "<row><key id=\"rlo\" label=\"x\" send=\"commit:&#x202E;\" shortcut=\"rtl/rlo\"/></row>\n  <row"))
+        val entry = CustomLayouts.list(dir).single()
+        assertTrue(CustomLayouts.read(entry.file)!!.drawn is LayoutDrawn.Not)
+        assertEquals("letters", entry.family)
+        assertTrue(entry.cells.isNotEmpty())
+    }
+
     @Test
     fun aLayoutsNameIsShownWithoutWhatIsNotShown() {
         dir.mkdirs()
@@ -203,6 +236,6 @@ class CustomLayoutsTest {
         CustomLayouts.save("my-k18", own("my-k18", "k18"), dir)
         assertEquals(mapOf("big-num" to "number", "my-sym" to "symbols", "my-k18" to "grouped"), CustomLayouts.list(dir).associate { it.id to it.family })
         // the grouped board's bottom row is the app's fragment it includes
-        assertEquals(setOf("grouped-bottom"), CustomLayouts.list(dir).single { it.id == "my-k18" }.fragments.keys)
+        assertEquals(setOf("grouped-bottom"), CustomLayouts.list(dir).single { it.id == "my-k18" }.shown!!.fragments.keys)
     }
 }

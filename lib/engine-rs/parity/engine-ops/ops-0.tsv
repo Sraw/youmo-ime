@@ -229,35 +229,43 @@ Q	一	yi	0	-2147483648	-2147483648	0
 ?counts
 Q	1	0	1
 !undo	-
-L	Unavailable
+L	Done	0
 ?words	ADDED
-Q	中国	zhong guo	0	20428	0	0
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+Q	大家	da jia	0	20428	0	2
 ?words	LEARNED
 ?words	BLOCKED
 Q	一	yi	0	-2147483648	-2147483648	0
 ?counts
-Q	1	0	1
+Q	3	0	1
 !removewords	LEARNED	all
 L	Done	2
 !removewords	BLOCKED	all
 L	Done	3
 ?words	ADDED
-Q	中国	zhong guo	0	20428	0	0
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+Q	大家	da jia	0	20428	0	2
 ?words	LEARNED
 ?words	BLOCKED
 ?counts
-Q	1	0	0
+Q	3	0	0
 !undo	-
 L	Done	0
 ?words	ADDED
-Q	中国	zhong guo	0	20428	0	0
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+Q	大家	da jia	0	20428	0	2
 ?words	LEARNED
 ?words	BLOCKED
 Q	一	yi	0	-2147483648	-2147483648	0
 ?counts
-Q	1	0	1
+Q	3	0	1
 ?export
+Q	上下 shang'xia
 Q	中国 zhong'guo
+Q	大家 da'jia
 Q	!一 yi
 e	keyboard-us	0	116	1
 =		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -426,5 +434,7 @@ Q	the	ADDED	1073741824	1
 Q	don't	LEARNED	1065353216	0
 Q	teh	LEARNED	1065353216	0
 ?export
+Q	上下 shang'xia
 Q	中国 zhong'guo
+Q	大家 da'jia
 Q	!一 yi

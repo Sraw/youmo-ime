@@ -22,11 +22,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 /** uat/13-words.md, the user lexicon's half, through the HostApi calls the pages make; an import's file read as the page reads it. */
 class LexiconUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.listed(kind: UserWord.Kind) = engines.userWords(kind).map { it.text }
 
@@ -69,6 +72,20 @@ class LexiconUatTest {
             ),
             { it.first },
         ) { it.second() }
+    }
+
+    // lexicon/char-readings.tsv, and misreadings.tsv's characters
+    @Test
+    @Uat("PY-363")
+    fun aCharactersReadingsAreTodays() = with(EngineReplay()) {
+        assertFalse("被" in typed("pi"))
+        typed("ga").let { assertTrue("$it", it.indexOf("嘎") in 0..<it.indexOf("夹")) }
+        typed("en").let { assertTrue("$it", it.indexOf("嗯") in 0..<it.indexOf("唔")) }
+        assertEquals(listOf("ńg", ""), listOf(readingOf("唔"), readingOf("嗯")))
+        typed("le")
+        assertEquals("lei", readingOf("嘞"))
+        typed("wu")
+        assertEquals("", readingOf("唔"))
     }
 
     // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
@@ -137,18 +154,24 @@ class LexiconUatTest {
 
     @Test
     @Uat("WD-08b")
-    fun aLearnedWordDeletedRoundAfterRoundRanksAsBefore() = with(EngineReplay()) {
+    fun aLearnedWordDeletedIsNotLearnedAgainTypedRoundAfterRound() = with(EngineReplay()) {
         val before = typed("mohou").first()
-        for (round in 1..5) {
+        fun apart() {
             typed("mohou")
             pick("莫")
             pick("猴")
-            typed("mohou")
-            pick("莫猴")
-            val learned = engines.userWords(UserWord.Kind.LEARNED).filter { it.text == "莫猴" }
-            assertEquals("round $round", 1, learned.size)
-            engines.removeWords(learned)
+        }
+        apart()
+        typed("mohou")
+        pick("莫猴")
+        val learned = engines.userWords(UserWord.Kind.LEARNED).filter { it.text == "莫猴" }
+        assertEquals(1, learned.size)
+        engines.removeWords(learned)
+        for (round in 1..5) {
             assertEquals("round $round", before, typed("mohou").first())
+            assertFalse("round $round", "莫猴" in candidates)
+            assertFalse("round $round", "莫猴" in listed(UserWord.Kind.LEARNED))
+            apart()
         }
     }
 

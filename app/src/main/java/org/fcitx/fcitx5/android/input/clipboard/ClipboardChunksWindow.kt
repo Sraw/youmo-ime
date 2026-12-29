@@ -14,6 +14,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -25,6 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardChunks
@@ -41,6 +43,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
+import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.mechdancer.dependency.manager.must
 import splitties.dimensions.dp
 import splitties.views.backgroundColor
@@ -55,11 +58,14 @@ import splitties.views.setPaddingDp
 /**
  * 「上屏」 commits those picked in the order tapped or swept (a sweep's appended in text order). [id]: the entry split,
  * used as a paste uses it; [page]: the panel's page it was opened from, null from the bar's suggestion (back to the keys).
+ * [sensitive]: 「复制」 marks its copy as the entry is.
  */
 class ClipboardChunksWindow(
     private val text: String,
     private val id: Int,
     private val page: ClipboardPage?,
+    private val sensitive: Boolean,
+    private val filter: ClipFilter = ClipFilter(),
 ) : InputWindow.ExtendedInputWindow<ClipboardChunksWindow>() {
 
     private val service: FcitxInputMethodService by manager.inputMethodService()
@@ -75,11 +81,14 @@ class ClipboardChunksWindow(
     private val shown = RustClipboardChunks.cut(text, MAX_CHARS)
 
     private val ui by lazy {
-        ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length) {
-            if (!service.pasteText(it)) return@ClipboardChunksUi
+        ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length, onCopy = {
+            context.clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(it, sensitive))
+            service.say(R.string.text_copied)
+        }) {
+            if (!service.pasteText(it, sensitive)) return@ClipboardChunksUi
             // now, not when it closes as the panel's: no list here to shift under the finger
             if (moveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(id)) }
-            if (ClipboardWindow.returnsAfterPaste(returnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
+            if (ClipboardWindow.returnsAfterPaste(returnAfterPaste || service.overVoiceBoard)) windowManager.attachWindow(KeyboardWindow)
         }
     }
 
@@ -102,13 +111,14 @@ class ClipboardChunksWindow(
 
     override val title: String by lazy { context.getString(R.string.clipboard_split) }
 
-    override val returnTo: (() -> InputWindow)? = page?.let { from -> { ClipboardWindow(backFrom = from) } }
+    override val returnTo: (() -> InputWindow)? = page?.let { from -> { ClipboardWindow(backFrom = from, chosen = filter) } }
     override val returnLabel = if (page == null) R.string.back_to_keyboard else R.string.back_to_clipboard
 
     private val extension by lazy {
         context.horizontalLayout {
             gravity = Gravity.END
             add(ui.resetButton, lParams(wrapContent, dp(KawaiiBarComponent.heightDp(context))))
+            add(ui.copyButton, lParams(wrapContent, dp(KawaiiBarComponent.heightDp(context))))
             add(ui.commitButton, lParams(wrapContent, dp(KawaiiBarComponent.heightDp(context))))
         }
     }
@@ -140,12 +150,16 @@ class ClipboardChunksUi(
     private val look: PanelLooks.Clipboard,
     private val text: String,
     private val cut: Boolean,
+    private val onCopy: (String) -> Unit,
     private val onCommit: (String) -> Unit,
 ) : Ui {
 
     private var pieces: List<Chunk> = emptyList()
 
     val picked = ArrayList<Chunk>()
+
+    @VisibleForTesting
+    internal var bound = 0
 
     private val radius = ScenePanels.clipboardRadius(ctx, look)
 
@@ -158,12 +172,16 @@ class ClipboardChunksUi(
         setOnClickListener { onClick() }
     }
 
-    val commitButton = barButton(R.string.clipboard_split_commit) {
-        if (picked.isEmpty()) return@barButton
+    private fun take(then: (String) -> Unit) {
+        if (picked.isEmpty()) return
         val joined = RustClipboardChunks.join(text, pieces, picked)
         pick(emptyList())
-        onCommit(joined)
+        then(joined)
     }
+
+    val commitButton = barButton(R.string.clipboard_split_commit) { take(onCommit) }
+
+    val copyButton = barButton(R.string.clipboard_split_copy) { take(onCopy) }
 
     val resetButton = barButton(R.string.clipboard_split_reset) { pick(emptyList()) }
 
@@ -207,10 +225,13 @@ class ClipboardChunksUi(
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
+            bound++
             if (position >= pieces.size) {
                 // what was not split: nothing to tap
                 holder.label.text = ctx.getString(R.string.clipboard_split_cut, ClipboardChunksWindow.MAX_CHARS)
                 holder.label.alpha = 0.6f
+                // a picked chunk's holder comes here with its colour
+                holder.label.setTextColor(look.color.value)
                 holder.badge.isVisible = false
                 holder.cell.background = null
                 holder.cell.setOnClickListener(null)
@@ -344,21 +365,33 @@ class ClipboardChunksUi(
         addOnItemTouchListener(sweep)
     }
 
-    @SuppressLint("NotifyDataSetChanged")
+    // a sweep picks at each piece it passes: only those whose colour or number changed are bound again
     private fun pick(now: List<Chunk>) {
+        val was = orders()
+        choose(now)
+        val order = orders()
+        pieces.forEachIndexed { i, piece -> if (was[piece] != order[piece]) adapter.notifyItemChanged(i) }
+    }
+
+    private fun orders(): Map<Chunk, Int> = picked.withIndex().associate { (i, piece) -> piece to i }
+
+    private fun choose(now: List<Chunk>) {
         val keep = now.toList()
         picked.clear()
         picked += keep
-        commitButton.isEnabled = picked.isNotEmpty()
-        commitButton.alpha = if (commitButton.isEnabled) 1f else DISABLED_ALPHA
-        adapter.notifyDataSetChanged()
+        for (button in listOf(copyButton, commitButton)) {
+            button.isEnabled = picked.isNotEmpty()
+            button.alpha = if (button.isEnabled) 1f else DISABLED_ALPHA
+        }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     fun show(pieces: List<Chunk>) {
         // a sweep's anchor and range index the pieces replaced: it ends, its picks remapped like any
         sweep.end()
         this.pieces = pieces
-        pick(ClipboardChunksWindow.remap(picked, pieces))
+        choose(ClipboardChunksWindow.remap(picked, pieces))
+        adapter.notifyDataSetChanged()
     }
 
     private companion object {

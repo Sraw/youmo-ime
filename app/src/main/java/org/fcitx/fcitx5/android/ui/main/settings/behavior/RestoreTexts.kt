@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkip
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupWhy
+import org.fcitx.fcitx5.android.engine.rs.ffi.settingTitles
 import org.fcitx.fcitx5.android.utils.formatDateTime
 import timber.log.Timber
 
@@ -62,8 +63,14 @@ internal object RestoreTexts {
             // the learning is always within reach on Android
             BackupSkipReason.NOT_ON_THIS_PLATFORM, BackupSkipReason.NO_LEARNING_ACCESS -> ctx.getString(R.string.skip_not_on_platform, kind)
         }
-        if (skip.examples.isEmpty()) line else "$line (${skip.examples.joinToString(", ")}${if (skip.count > skip.examples.size) "…" else ""})"
+        // a setting's key is no name for the user
+        val names = if (skip.kind == BackupKind.SETTINGS) settingTitles(skip.examples, english = ctx.resources.configuration.locales[0].language != "zh") else skip.examples
+        if (names.isEmpty()) line else "$line (${names.joinToString(", ")}${if (skip.count > names.size) "…" else ""})"
     }
+
+    /** Before the rest: a toast shows two lines. */
+    fun layoutsLeft(ctx: Context, names: List<String>): String =
+        if (names.isEmpty()) "" else ctx.getString(R.string.restore_layouts_left, names.joinToString(ctx.getString(R.string.portable_item_separator))) + "\n"
 
     /** What a restore of the backup just made will lack, a line each; a setting only on another platform: Android has its file whole. */
     fun lacks(ctx: Context, lacks: List<BackupLacks>): String = lacks.filter { it.kind != BackupKind.SETTINGS || it.why == BackupWhy.BAD_VALUE }.joinToString("\n") {
@@ -71,6 +78,8 @@ internal object RestoreTexts {
         when {
             it.kind == BackupKind.SETTINGS -> ctx.getString(R.string.backup_lacks_setting, setting(ctx, it.what))
             it.kind == BackupKind.FAVORITES -> ctx.getString(R.string.backup_lacks_favorites, it.what)
+            // not in the file at all
+            it.kind == BackupKind.LEARNING -> ctx.getString(R.string.backup_lacks_learning_too_big, what)
             it.why == BackupWhy.TOO_BIG -> ctx.getString(R.string.backup_lacks_too_big, what)
             else -> ctx.getString(R.string.backup_lacks_name, what)
         }
@@ -108,6 +117,7 @@ internal object RestoreTexts {
         BackupKind.RARE_CHARS -> R.string.backup_item_rare_chars
         BackupKind.VOICE_WRITING -> R.string.backup_item_voice_writing
         BackupKind.AUX_CODE -> R.string.backup_item_aux_code
+        BackupKind.SHUANGPIN -> R.string.backup_item_shuangpin
         BackupKind.QUICK_PHRASE -> R.string.backup_item_quick_phrase
         BackupKind.QUICK_PHRASE_STATE -> R.string.backup_item_quick_phrase_state
         BackupKind.DICTIONARY -> R.string.backup_item_dictionary

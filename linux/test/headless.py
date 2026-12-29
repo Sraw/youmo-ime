@@ -711,7 +711,7 @@ def an_engine_that_hangs_costs_one_wait_and_types_nothing_after(fc):
         os.kill(pid, signal.SIGCONT)
     f.pump(1)
     same((t.text, t.preedit), ("nihao ni hao ", ""))
-    same((sum(w > 100 for w in waits), max(waits) < 200), (1, True))
+    same((sum(w > 100 for w in waits), max(waits) < 450), (1, True))
     t.get_ready()
     t.type("nihao ")
     same(t.text, "你好")

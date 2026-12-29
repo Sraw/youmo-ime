@@ -8,13 +8,13 @@ package org.fcitx.fcitx5.android.input.bar
  * The icons outside a keyboard's scene, by the names a theme's `<icon>` replaces; one table, so no view names its
  * own. A button doing a command's job has its name (`undo`, `hide-keyboard`), so a theme replaces both. Without the
  * name, [Icon.fallback] (which may differ from the key's). Names are written here, not made of [ToolbarButton.key]
- * (a preference value); a test holds them to the scene's `Icons.ALL`.
+ * (a preference value); a test holds them to the scene's (Rust's icons.rs).
  */
 object BarIcons {
 
     /** The app's drawable of a place (its ToolbarButtonLooks). */
     enum class Fallback {
-        ExpandMore, ExpandLess, Undo, Redo, CursorMove, Clipboard, MoreHoriz, TagFaces, Voice, ArrowDropDown,
+        ExpandMore, ExpandLess, Undo, Redo, CursorMove, Clipboard, MoreHoriz, TagFaces, Voice, VoiceBoard, ArrowDropDown,
         ChttransTrad, ChttransSimp, OpenWith, PanTool, ViewPrivate, DeleteSweep, Palette, Language, Dialpad,
         Keyboard, QuickPhrase, Handwriting, Close, OpenInFull, PuncActive, PuncInactive, FullwidthActive,
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
@@ -39,6 +39,7 @@ object BarIcons {
     val MORE = Icon("more", Fallback.MoreHoriz)
     val EMOJI = Icon("emoji", Fallback.TagFaces)
     val VOICE = Icon("voice", Fallback.Voice)
+    val VOICE_BOARD = Icon("voice-board", Fallback.VoiceBoard)
     val HIDE_KEYBOARD = Icon("hide-keyboard", Fallback.ArrowDropDown)
 
     /** 简繁, traditional on. */
@@ -150,6 +151,7 @@ object BarIcons {
         ToolbarButton.Vibration -> VIBRATION
         ToolbarButton.Globe -> LANGUAGE
         ToolbarButton.KeySettings -> KEYBOARD_SETTINGS
+        ToolbarButton.VoiceBoard -> VOICE_BOARD
     }
 
     /** Its picture [on] or off: the bar's button and its cell in ⋯'s panel both draw this one. */
@@ -167,7 +169,7 @@ object BarIcons {
 
     val menuStates: List<Icon> get() = listOf(TOOLBAR_EXPAND, TOOLBAR_COLLAPSE)
 
-    /** By fcitx's icon name (chinese-addons' four, on and off); null for unikey's, absent here, or unknown. */
+    /** By fcitx's icon name (chinese-addons' four, on and off; no engine gives 联想's any more, but themes have its pictures); null for another. */
     fun engine(icon: String): Icon? = ENGINE[icon]
 
     private val ENGINE = mapOf(
@@ -191,7 +193,7 @@ object BarIcons {
 
     /** The status panel's and the panels' command buttons. */
     val PANELS: List<Icon> = (
-        listOf(THEME, INPUT_METHOD_SETTINGS, KEYBOARD_SETTINGS, CHOOSE_KEYBOARD, ONE_HANDED, FLOATING, HABITS_OFF, CLEAR_RECENT) +
+        listOf(THEME, INPUT_METHOD_SETTINGS, KEYBOARD_SETTINGS, CHOOSE_KEYBOARD, ONE_HANDED, FLOATING, VOICE_BOARD, HABITS_OFF, CLEAR_RECENT) +
             ENGINE.values + listOf(APP_SETTINGS, CLIPBOARD, BACKSPACE, CLIPBOARD_SEARCH, LOCK, LOCK_OPEN)
         ).distinct()
 }

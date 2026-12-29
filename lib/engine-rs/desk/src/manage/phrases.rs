@@ -28,13 +28,14 @@ fn part<T>(ask: &Json, name: &str, read: fn(&Json) -> Option<T>, wrong: &'static
 }
 
 fn quick_row(e: &QuickPhrase) -> Json {
-    json!({"key": e.key, "content": e.content, "note": e.note, "folder": e.folder})
+    json!({"key": e.key, "content": e.content, "note": e.note, "folder": e.folder, "variables": e.variables})
 }
 
 fn quick_line(j: &Json) -> Option<QuickPhrase> {
     let part = |name: &str| j[name].as_str().unwrap_or_default().to_owned();
     let content = j["content"].as_str()?.to_owned();
-    Some(QuickPhrase { key: part("key"), content, note: part("note"), folder: part("folder") })
+    let variables = j["variables"] == true;
+    Some(QuickPhrase { key: part("key"), content, note: part("note"), folder: part("folder"), variables })
 }
 
 impl Manager {

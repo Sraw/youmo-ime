@@ -18,10 +18,15 @@ import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.engine.rs.RustOpenedFile
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.input.learning.failedMessage
+import org.fcitx.fcitx5.android.pack.OpenedFile
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.formatDateTime
+import org.fcitx.fcitx5.android.utils.queryFileName
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 
@@ -31,6 +36,7 @@ import timber.log.Timber
  */
 internal class LearningRestore(
     private val fragment: Fragment,
+    private val dialogs: PageDialogs,
     private val fcitx: () -> HostConnection,
     private val ran: () -> Unit = {},
 ) {
@@ -55,7 +61,17 @@ internal class LearningRestore(
         confirm(R.string.learning_restore, message, restore)
     }
 
-    fun confirm(title: Int, message: String, ok: () -> Unit) = confirmDialog(ctx, title, message, ok)
+    fun confirm(title: Int, message: Int, ok: () -> Unit) = confirm(title, ctx.getString(message), ok)
+
+    fun confirm(title: Int, message: String, ok: () -> Unit) {
+        val dialog = AlertDialog.Builder(ctx)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> ok() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        dialogs.own(dialog)
+    }
 
     /** The engine's reason is logged only (an exception's text); an unreadable file is told apart in [from]. */
     private suspend fun failed(ctx: Context, op: BackupOp, result: BackupResult?) {
@@ -100,6 +116,12 @@ internal class LearningRestore(
         val ctx = ctx
         fragment.lifecycleScope.withLoadingDialog(ctx) {
             ctx.showingFileErrors("learning restore") {
+                // 备份全部's file: its own page asks and restores it
+                val whole = withContext(Dispatchers.IO) {
+                    val name = ctx.contentResolver.queryFileName(uri)
+                    ctx.contentResolver.openInputStreamOrThrow(uri).use { withEngineLibrary { RustOpenedFile.of(it, name) } } == OpenedFile.BACKUP
+                }
+                if (whole) return@showingFileErrors AppUtil.launchRestore(ctx, uri)
                 // the picker takes any file: a wrong one (a video) is told from its head, never read whole, a backup read with a bound
                 val bytes = withContext(Dispatchers.IO) {
                     ctx.contentResolver.openInputStreamOrThrow(uri).use { input ->
@@ -126,19 +148,9 @@ internal class LearningRestore(
 
     companion object {
         // enough to tell a backup or an export (PinyinDictionaryFragment's peek)
-        private const val HEAD = 64 shl 10
+        const val HEAD = 64 shl 10
 
         // far more than years of typing make
         private const val MAX_BACKUP = 64 shl 20
-
-        /** The one every learning and input method page asks. */
-        fun confirmDialog(ctx: Context, title: Int, message: CharSequence, ok: () -> Unit) {
-            AlertDialog.Builder(ctx)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok) { _, _ -> ok() }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
     }
 }

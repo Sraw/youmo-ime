@@ -5,8 +5,9 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedPhrase, wrongFolder, wrongPhrase } from 'libyoumo_ohos.so';
 import {
-  ALL, FOLDER, KEYLESS, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
+  ALL, askedPhrase, FOLDER, KEYLESS, keylessSaid, MAX_FOLDER, PanelAsk, phraseGone, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
+import { VariablesPart } from '../common/VariableHelp';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
@@ -19,6 +20,7 @@ const MAX_FILE = 32 * 1024 * 1024;
 @Entry
 @ComponentV2
 struct QuickPhrasesPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   private files: QuickPhrases | undefined = undefined;
   @Local list: QuickPhraseList = { entries: [], folders: [], off: [] };
@@ -31,6 +33,7 @@ struct QuickPhrasesPage {
   @Local word: string = '';
   @Local content: string = '';
   @Local note: string = '';
+  @Local variables: boolean = false;
   @Local folder: string = '';
   @Local error: string = '';
   // what the form was filled with: left changed, it is asked about
@@ -68,10 +71,10 @@ struct QuickPhrasesPage {
         this.edit(undefined, clip.text);
       }
     } else if (ask?.phrase !== undefined) {
-      const old = this.list.entries.find((e: QuickPhrase) => e.key === ask.key && e.content === ask.phrase);
-      if (old === undefined) {
+      const old = askedPhrase(this.list.entries, ask);
+      if (phraseGone(this.readable, old)) {
         this.toast('这一条已经删除');
-      } else {
+      } else if (this.readable) {
         this.edit(old);
       }
     } else if (ask?.add === true) {
@@ -126,7 +129,7 @@ struct QuickPhrasesPage {
   }
 
   private typed(): QuickPhrase {
-    return { key: this.word, content: this.content, note: phraseNote(this.note), folder: this.folder };
+    return { key: this.word, content: this.content, note: phraseNote(this.note), folder: this.folder, variables: this.variables };
   }
 
   private edit(old: QuickPhrase | undefined, content: string = '', folder?: string): void {
@@ -134,6 +137,7 @@ struct QuickPhrasesPage {
     this.word = old?.key ?? '';
     this.content = old?.content ?? content;
     this.note = old?.note ?? '';
+    this.variables = old?.variables ?? false;
     this.folder = old?.folder ?? folder ?? (this.shelf.startsWith(FOLDER) ? this.shelf.substring(FOLDER.length) : '');
     this.error = '';
     this.filled = JSON.stringify(this.typed());
@@ -317,6 +321,10 @@ struct QuickPhrasesPage {
         TextArea({ text: this.content }).height(120).onChange((s: string) => {
           this.content = s;
         }).id('quick-content')
+        VariablesPart({
+          text: this.content, ticked: this.variables, name: 'quick', tick: (on: boolean) => this.variables = on,
+          put: (written: string) => this.content = this.content + written
+        })
         this.label('注释（可空，显示在候选里内容旁边）')
         TextInput({ text: this.note }).onChange((s: string) => {
           this.note = s;
@@ -366,7 +374,8 @@ struct QuickPhrasesPage {
       }
       Row({ space: 12 }) {
         if (this.naming !== '') {
-          Button('删除目录').role(ButtonRole.ERROR).onClick(() => this.deleteFolder(this.naming ?? '')).id('quick-folder-delete')
+          Button('删除目录').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .role(ButtonRole.ERROR).onClick(() => this.deleteFolder(this.naming ?? '')).id('quick-folder-delete')
         }
         Blank()
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => {
@@ -416,7 +425,7 @@ struct QuickPhrasesPage {
 
   build() {
     Column() {
-      PageBar({ title: '快速输入', onBack: () => this.onBackPress() })
+      PageBar({ title: '快速输入', onBack: () => this.onBackPress(), scroller: this.scroller, atEnd: true })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.editing) {
@@ -456,7 +465,7 @@ struct QuickPhrasesPage {
           }
         }
         .width('100%')
-        Text('点键盘栏上的「快速输入」进来，打关键词的开头挑一段存好的文字；什么都不打时列出全部，像翻笔记本。打拼音时顺手出的缩写，用「自定义短语」。')
+        Text('长按「符」进来，打关键词的开头挑一段存好的文字；什么都不打时列出全部，像翻笔记本。打拼音时顺手出的缩写，用「自定义短语」。')
           .fontSize(13)
           .fontColor(GREY)
           .margin({ top: 4, bottom: 8 })
@@ -479,29 +488,43 @@ struct QuickPhrasesPage {
             .id('quick-no-group')
         }
         if (this.readable) {
+          if (this.keyless() > 0) {
+            Text(keylessSaid(this.keyless())).fontSize(13).fontColor(RED).margin({ bottom: 8 }).id('quick-keyless-why')
+          }
           this.shelves()
           TextInput({ text: this.query, placeholder: '搜索关键词、注释或内容' }).onChange((s: string) => {
             this.query = s;
           }).id('quick-search')
         }
-        List() {
-          ForEach(phrasesOn(this.list, this.shelf, this.query), (e: QuickPhrase, i: number) => {
-            ListItem() {
-              Column({ space: 2 }) {
-                Text() {
-                  Span(e.key.length === 0 ? '（没有关键词）' : e.key).fontColor(e.key.length === 0 ? RED : undefined)
-                  Span(e.note.length === 0 ? '' : `  ${e.note}`).fontColor(GREY)
-                }
-                .fontSize(16)
-                Text(e.content).fontSize(14).fontColor(GREY).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-              }
-              .alignItems(HorizontalAlign.Start)
-              .width('100%')
-              .padding({ top: 10, bottom: 10 })
+        List({ scroller: this.scroller }) {
+          // its own group: a list makes the rows of one Repeat alone as they are scrolled to; none when empty, for its line
+          if (phrasesOn(this.list, this.shelf, this.query).length > 0) {
+            ListItemGroup() {
+              Repeat<QuickPhrase>(phrasesOn(this.list, this.shelf, this.query))
+                .each((r: RepeatItem<QuickPhrase>) => {
+                  ListItem() {
+                    Column({ space: 2 }) {
+                      Text() {
+                        Span(r.item.key.length === 0 ? '（没有关键词）' : r.item.key).fontColor(r.item.key.length === 0 ? RED : undefined)
+                        Span(r.item.note.length === 0 ? '' : `  ${r.item.note}`).fontColor(GREY)
+                        Span(r.item.variables ? '  变量' : '').fontColor(BLUE)
+                      }
+                      .fontSize(16)
+                      Text(r.item.content).fontSize(14).fontColor(GREY).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+                    }
+                    .alignItems(HorizontalAlign.Start)
+                    .width('100%')
+                    .padding({ top: 10, bottom: 10 })
+                  }
+                  .onClick(() => this.edit(r.item))
+                  .id(`quick-${r.index}`)
+                })
+                .key((e: QuickPhrase, i: number) => `${i}:${e.folder}\n${e.key}\n${e.note}\n${e.content}\n${e.variables}`)
+                .virtualScroll()
             }
-            .onClick(() => this.edit(e))
-            .id(`quick-${i}`)
-          }, (e: QuickPhrase) => JSON.stringify(e))
+            // a list's own divider takes whole pixels, a group's does not
+            .divider({ strokeWidth: `${Math.round(this.getUIContext().vp2px(0.5))}px`, color: LINE })
+          }
           ListItem() {
             Text('自带的').fontSize(14).fontColor(BLUE).padding({ top: 16, bottom: 4 })
           }
@@ -541,7 +564,7 @@ struct QuickPhrasesPage {
       .height('100%')
 
       if (this.readable) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('quick-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加快速输入').onClick(() => this.edit(undefined)).id('quick-add')
       }
     }
     .width('100%')

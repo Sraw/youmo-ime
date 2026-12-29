@@ -657,8 +657,8 @@ h	a	a	a	a	a
 c	丙	乙	乔	丠	乁
 h					
 @uptime	80030
-?handback
-Q		pdqa	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	84030
 @at	1765529631413
 >next
@@ -1464,8 +1464,8 @@ h	qgbq	qgbp	qgbg	qgpq	qgqq
 c	乀世二丯	乀世二丰	乀世二丫	乀世于丯	乀世亅丯
 h	qgbq	qgbp	qgbg	qgpq	qgqq
 @uptime	196600
-?handback
-Q		glsd	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	200600
 >key	e
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
@@ -1493,8 +1493,9 @@ Q	丸	bhqj
 Q	为	pbcp	
 @uptime	203690
 ?reread
-=		e a	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		e a	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
 c	丼万	丼丑	丼一	丼丅	丼下
+h	dnpg	dnpr	dngh	dndd	dnpc
 @uptime	204590
 >block	1
 =		e a	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
@@ -1986,8 +1987,9 @@ c	于	二	些	亚	五
 h	pn'c	bwwf	pvmb	gupm	ucat
 @uptime	276810
 ?reread
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
 c	于	二	些	亚	五
+h	pn'c	bwwf	pvmb	gupm	ucat
 @uptime	278010
 @at	1766077620235
 >step	-1
@@ -2268,8 +2270,8 @@ c	乀乼	丿乼	乄乼	乃乼	乂乼
 h	qdqf	ppqf	uqqf	qqqf	pgqf
 pm	2-3
 @uptime	323600
-?handback
-Q		gqv	-
+>reset
+=			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	323720
 >forget	0
 =			0	0	0	0	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2358,8 +2360,8 @@ Q	PIN,BLOCK,DEMOTE
 c	丰
 h	
 @uptime	346960
-?handback
-Q		pfgr	-
+>reset
+=			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	347000
 ?reread
 =			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2675,8 +2677,8 @@ c	丗个
 h	
 @uptime	394200
 @at	1766435945010
-?handback
-Q		pqub	-
+>reset
+=			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	395100
 >select	0
 =			0	0	0	0	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2694,8 +2696,8 @@ Q	-
 c	两	乄	乕
 h			
 @uptime	396540
-?handback
-Q		u	-
+>reset
+=			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	396790
 >pin	2
 =			0	0	0	0	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2733,8 +2735,8 @@ h	gqvw	gwuh	guqu	dn'o	uuai
 c	乿	业	三	亁	亀
 h	gqvw	gwuh	guqu	dn'o	uuai
 @uptime	401510
-?handback
-Q		ren	-
+>reset
+=			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	401550
 >pin	2
 =			0	0	0	0	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2955,8 +2957,9 @@ c	pup世	pup丒	pup丘	pup专	pup丙
 h					
 @uptime	447100
 ?reread
-=		pup b	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		pup b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	pup世	pup丒	pup丘	pup专	pup丙
+h					
 @uptime	447140
 >unpin	0
 =		pup b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -3242,8 +3245,9 @@ c	丯ce	丰ce	丫ce	临ce	丶ce
 h					
 @uptime	513300
 ?reread
-=		d ce	0	0	1	1	0	27	0	1		0	0	-1	0	0	-1	0	0
+=		d ce	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
 c	丯ce	丰ce	丫ce	临ce	丶ce
+h					
 @uptime	513340
 >forget	4
 =		d ce	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
@@ -3320,8 +3324,8 @@ h
 c	乤丝	乯	龃
 h		d	''
 @uptime	530400
-?handback
-Q		ur	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	534400
 >key	'	0	-	-0.2,0.0,36.0,48.0|[,-0.25,-1.0,1.0,1.0|;,-1.0,0.0,1.0,1.0|/,-0.5,1.0,1.0,1.0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3455,8 +3459,8 @@ c	乼丰亦乭	乼丰亦乴	乼丬亦乭	乼丬亦乴	乼临亦乭
 h	qpbq	qpbp	qubq	qubp	qbbq
 @uptime	541810
 @at	1767000029077
-?handback
-Q		qudtn	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	545810
 >unpin	4
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3584,8 +3588,9 @@ c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
 h					
 @uptime	557650
 ?reread
-=		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
+h					
 @uptime	558850
 ?why	2
 Q	-
@@ -3607,8 +3612,9 @@ c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
 h					
 @uptime	561650
 ?reread
-=		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
+h					
 @uptime	562000
 >prev
 =		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
@@ -3650,8 +3656,9 @@ h
 @uptime	567100
 @at	1767165529017
 ?reread
-=		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	p乓乀	p乑乀	p乌乀	p乓丿	p乑丿
+h					
 @uptime	568300
 >select	2
 =	p乌乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3678,16 +3685,16 @@ c	丆	丈	丞
 h	h	h	h
 >key	h	0	-	-0.01,-0.5,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		dc'h	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丞	丈	丆
+c	亲	丈	丞
 h			
 @uptime	569280
 >select	3
 =		dc'h	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丞	丈	丆
+c	亲	丈	丞
 h			
 @uptime	570480
 >key	,
-=	丞		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亲		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	571680
 >key	 
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3707,20 +3714,18 @@ c	下	乱乧
 h	'	'
 >key	'	0	-	-0.34,-0.27,36.0,48.0|[,-0.25,-1.0,1.0,1.0|;,-1.0,0.0,1.0,1.0|/,-0.5,1.0,1.0,1.0
 =		pcq'	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	乱乧	下
+c	下	乱乧
 h		
 @uptime	574680
 @at	1767201586694
 >select	0
-=	乱乧		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	乞亼	亠丗乽乜
+=	下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	574930
 >select	1
-=	亠丗乽乜		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	乲主丞乞	乛乵严亀
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	575830
 ?offers	1
-Q	BLOCK
+Q	
 @uptime	576180
 @at	1767214765238
 >bs
@@ -4157,8 +4162,9 @@ c	guu世乀世p乀乂	guu世乀世p乀乀	guu世乀世p乀丿	guu世丿世p乀�
 h					
 @uptime	647330
 ?reread
-=		guu l g b p ge g	0	0	0	1	0	5	0	1		0	0	7	0	0	-1	0	0
+=		guu l g b p ge g	0	0	0	1	0	5	0	1		0	0	7	1	0	-1	0	0
 c	guu世乀世p乀乂	guu世乀世p乀乀	guu世乀世p乀丿	guu世丿世p乀乂	guu世乀丒p乀乂
+h					
 @uptime	647450
 >context	両乏亠k'亠 𠜎𠜎;dbpbugvbpa主up丞乼qpdbiv p乓丿zi丞, 乱乧亠丗乽乙之乱亹c亓f 乃乤京亦乫予乭三乎仂uqpq乲仆pu下tu2	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4302,8 +4308,9 @@ h
 @uptime	670830
 @at	1767828303323
 ?reread
-=		pcu s	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		pcu s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	pcu于	pcu亃	pcu予	pcu二	pcu丅
+h					
 ?saved
 Q	
 ?state
@@ -5229,8 +5236,8 @@ Q	USED	3	tb:zrm	g		0	0
 ?why	2
 Q	-
 @uptime	829510
-?handback
-Q		g	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	829630
 >key	a	0	-	0.4,-0.15,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5573,8 +5580,8 @@ Q
 c	丷	举	亲
 h			c
 @uptime	875240
-?handback
-Q		d	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	876140
 >block	0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5780,8 +5787,9 @@ c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
 h					
 @uptime	909450
 ?reread
-=		g r m v	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+=		g r m v	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
+h					
 @uptime	909700
 >lookup
 =		grmv	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -5811,8 +5819,8 @@ h	x	x	x
 c	万	不	争
 h			
 @uptime	914980
-?handback
-Q		pgmx	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	918980
 >key	r	0	-	0.25,0.51,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6119,8 +6127,8 @@ h		r
 c	龔	丰
 h		r
 @uptime	989580
-?handback
-Q		pfg	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	989700
 >key	b
 =		b	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -6231,8 +6239,8 @@ h
 ?ends	 
 Q	1
 @uptime	1007300
-?handback
-Q		dpvw	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1007420
 >prev
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6548,8 +6556,8 @@ c	丐	享	亍
 h			l
 @uptime	1070310
 @at	1768982282544
-?handback
-Q		g	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?saved
 Q	
 ?state
@@ -6814,8 +6822,8 @@ h
 c	pv乀世	pv丿世	pv乀丒	pv乀乛	pv乃世
 h					
 @uptime	1096220
-?handback
-Q		pvgl'	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1096470
 ?reading	0
 Q	-
@@ -6838,8 +6846,9 @@ h	gnbg	bsvb	gvfj	bnz'	pdqa
 Q	DICTIONARY	0	qp	b		0	0
 @uptime	1098160
 ?reread
-=		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+=		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
 c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 @uptime	1099060
 @at	1769092053061
 ?offers	4
@@ -6944,11 +6953,11 @@ c	仉之之乚	亸乗为丱	两乔乖
 h	b	g	n
 >key	u
 =		uppu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	仈丑乙两	七乂亶丂	京书丝乷
+c	京书丝乷	七乂亶丂	仈丑乙两
 h			
 @uptime	1108570
 >select	0
-=	仈丑乙两		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	京书丝乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1108920
 >key	q
 =		q	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -6980,11 +6989,11 @@ c	乏义乇乢	亱仆乇之	产亱
 h	p	p	r
 >key	p	0	-	0.13,-0.16,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		bubp	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	亱仆乇之	乏义乇乢
+c	乏义乇乢	亱仆乇之
 h		
 @uptime	1110290
 >key	u	0	-	0.25,-0.32,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
-=	亱仆乇之	u	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+=	乏义乇乢	u	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	两	乄	乕
 h			
 @uptime	1111190
@@ -7068,8 +7077,9 @@ h
 @uptime	1126140
 @at	1769238517365
 ?reread
-=		u r d t	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		u r d t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	u亁严亦	u乿丰亦	u亁严交	u乿丬亦	u乿临亦
+h					
 @uptime	1126390
 ?offers	1
 Q	
@@ -7163,8 +7173,8 @@ h	qqgh	qqpr	qqpg	qqdd	qqpc
 c	乼乼一v	乼乼丑v	乼乼丅v	乼乼下v	乼乼七v
 h					
 @uptime	1143510
-?handback
-Q		qqav	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1143760
 >select	0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7946,8 +7956,8 @@ h
 ?offers	0
 Q	FORGET
 @uptime	1277190
-?handback
-Q		p	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1277310
 >context	乼gaf,pp乼A丯丘丼乂q乄乳享乻乡 	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8055,8 +8065,8 @@ Q	PIN,BLOCK,DEMOTE
 >key	e
 =		pdule	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1299890
-?handback
-Q		pdule	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1300140
 >key	t
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8173,8 +8183,9 @@ c	p丰乼一	p丬乼一	p临乼一	p丯乼一	p丶乼一
 h					
 @uptime	1312310
 ?reread
-=		p d q a	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		p d q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	p丰乼一	p丬乼一	p临乼一	p丯乼一	p丶乼一
+h					
 @uptime	1316310
 >lookup
 =		pdqa	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -8208,8 +8219,8 @@ c	亷乩
 >key	a
 =		gngca	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1319680
-?handback
-Q		gngca	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1319800
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8594,8 +8605,9 @@ c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
 h					
 @uptime	1388870
 ?reread
-=		p q d g	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		p q d g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
+h					
 @uptime	1390070
 >key	'
 =		p q d g'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -9409,8 +9421,8 @@ h	d
 c	丗	乗	短语
 h			
 @uptime	1546850
-?handback
-Q		p	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1546970
 ?why	0
 Q	-
@@ -9443,14 +9455,14 @@ c	不乚	亹丒丸亢	之丱专
 h	h	p	s
 >key	u
 =		pgbu	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	乘买乏	乴买亪
+c	乂乞	乘买乏	乴买亪
 h			
 @uptime	1555420
 ?offers	2
 Q	PIN,BLOCK,DEMOTE
 @uptime	1555460
 >key	'
-=	乗乩乞两		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乂乞		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1555810
 >key	p	0	-	-0.14,-0.29,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -10205,8 +10217,8 @@ c	乤丝	乯	龃
 h		d	''
 @uptime	1654290
 @uptime	1655490
-?handback
-Q		ur	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1659490
 ?why	2
 Q	-
@@ -10244,8 +10256,8 @@ Q	PIN,BLOCK,DEMOTE
 ?ends	 
 Q	1
 @uptime	1666300
-?handback
-Q		pbcp	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1666340
 @at	1771168534852
 >key	;
@@ -10749,8 +10761,8 @@ h
 c	丰丯v乣u	丰丰v乣u	丰丫v乣u	丰临v乣u	丬丯v乣u
 h					
 @uptime	1768500
-?handback
-Q		ddvmu	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1768850
 >key	'
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11448,8 +11460,8 @@ Q	0
 c	乸	龉	亜
 h			
 @uptime	1888980
-?handback
-Q		q	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1889330
 ?scope	0
 Q	-
@@ -11492,8 +11504,8 @@ c	乐	亭	🎉
 h	p		
 @uptime	1904250
 @at	1771676130532
-?handback
-Q		b	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1905450
 @at	1771700370122
 >key	c	0	-	-0.12,-0.19,36.0,48.0|d,-0.5,-1.0,1.0,1.0|f,0.5,-1.0,1.0,1.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0
@@ -11522,11 +11534,11 @@ h		bh	bp
 ?ends	1
 Q	1
 @uptime	1909410
-?handback
-Q		pg	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1909660
-?handback
-Q			-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1910560
 >key	e	0	-	0.38,-0.33,36.0,48.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.75,1.0,1.0,1.0|d,0.25,1.0,1.0,1.0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11832,8 +11844,8 @@ c	丘乿	丘业	丘三	严乿	丘亁
 h	bngq	bngw	bngu	brgq	bndn
 @uptime	1949100
 @at	1771896327810
-?handback
-Q		daren	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1950300
 >prev
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11954,8 +11966,8 @@ h
 c	世pp	丒pp	专pp	丙pp	丗pp
 h					
 @uptime	1977610
-?handback
-Q		bpp	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1977650
 >prev
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12119,8 +12131,8 @@ h
 ?reading	0
 Q	-
 @uptime	2002230
-?handback
-Q		dpyy	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2002480
 >step	min
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12180,8 +12192,8 @@ h	g	u
 c	专亃乨仉
 h	
 @uptime	2010390
-?handback
-Q		bqpu	-
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2010510
 @at	1772006325235
 >select	1
@@ -12609,8 +12621,9 @@ c	义	之	乇	与	么
 h	uspi	pcxs	buqw	ulzd	qdga
 @uptime	2084500
 ?reread
-=		h	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		h	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	义	之	乇	与	么
+h	uspi	pcxs	buqw	ulzd	qdga
 @uptime	2085400
 >select	1
 =	之		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12622,8 +12635,9 @@ h
 @uptime	2090600
 @uptime	2090640
 ?reread
-=		p	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+=		p	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	p
+h	
 @uptime	2090990
 @at	1772307893872
 >key	n

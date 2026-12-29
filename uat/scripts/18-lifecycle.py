@@ -202,7 +202,7 @@ def lc11(d):
 @case("LC-13", mutates=True)
 def lc13(d):
     tb = script("05-toolbar")
-    trad = tb.status_toggle(d, "简体")
+    trad = tb.status_toggle(d, "繁体")
     punc = tb.status_toggle(d, "中文标点")
     # killed at once: the settings must already be on disk, not waiting for a later save
     pid = d.sh(f"pidof {PKG}").strip()
@@ -222,8 +222,8 @@ def lc13(d):
     t = d.field_text()
     check(t == "國家,", f"切到「{trad}」「{punc}」后杀掉，打出「{t}」")
     tb.status_panel(d)
-    check(tb.status_find(d, "繁體", "繁体"), "⋯ 里不是繁體")
-    check(tb.status_find(d, "英文标点"), "⋯ 里不是英文标点")
+    check(tb.status_on(d, "繁体"), "⋯ 里不是繁體")
+    check(not tb.status_on(d, "中文标点"), "⋯ 里不是英文标点")
     tb.back_to_keys(d)
     return f"「{t}」"
 
@@ -296,7 +296,7 @@ def lc21(d):
     t1 = d.field_text()
     d.type("ni")
     d.cands()
-    # the system's back (the toolbar's 隐藏键盘 is under the candidates while a code is typed)
+    # the system's back (the toolbar's 收起键盘 is under the candidates while a code is typed)
     d.back(1.0)
     up = keyboard_up(d)
     t2 = fields(d)[0].text if fields(d) else None
@@ -684,8 +684,6 @@ def learned_probe(d):
 @case("LC-38", mutates=True)
 def lc38(d):
     import uat
-    if uat.BUILD != "debug":
-        raise Blocked("要 debug 包：拖慢写入的开关在 RustEngineProbe 里")
     # writes queued at a restart are waited for, not lost: the edits' writes slowed past the way to the developer
     # page, and one queued at the restart (G8, 200 restarts under load, is pending: not written yet)
     uat.engine_probe(d, "slow", "8000")
@@ -742,6 +740,7 @@ def lc38_steps(d):
 case("LC-39", needs="release:0.7.1 的「备份全部」恢复到这一版；发版时手动跑")(lambda d: None)
 case("LC-40", needs="manual:要去掉 libyoumo_engine_ffi.so 后用 debug 密钥重签的 APK（check<Variant>EngineLibs 不让 Gradle 打出），手工装上照 .md 跑")(lambda d: None)
 case("LC-42", platforms="ios", needs="manual:iOS 拉下控制中心再回来，打括号、看网址框的后缀")(lambda d: None)
+case("LC-68", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:TypingHarnessTests；KeyboardActs 的 anotherKeyboardPickedLeavesNothingBehind；从 ⋯ 里点，鸿蒙手工看")(lambda d: None)
 
 
 @case("LC-43", base="B0", mutates=True, platforms="harmony", needs="harmony:数据组包；hdc 停 App、读 faultlog")
@@ -972,7 +971,7 @@ def lc51(d):
 @case("LC-52", mutates=True)
 def lc52(d):
     note = "页面没有打开"
-    entries = ("主题", "输入法设置", "按键")
+    entries = ("主题", "输入法设置", "按键设置")
 
     def panel(title):
         d.expand_toolbar()
@@ -1126,7 +1125,8 @@ def lc81(d):
         d._tap_node("bar-menu")
     d._tap_node("bar-more")
     d._await("more-trad_simp", "⋯ 的面板", 5)
-    x = [uat._middle(d._node(k)["bounds"]) for k in ("more-trad_simp", "more-punctuation")]
+    toolbar = uat.script("05-toolbar")
+    x = [toolbar._in_more(d, k) for k in ("trad_simp", "punctuation")]
     # within a second of the taps
     d.hdc.sh("; ".join(f"uitest uiInput click {a} {o}" for a, o in x) + f"; aa force-stop {b}")
     killed()
@@ -1134,12 +1134,8 @@ def lc81(d):
     d.expect_field("國家")
     d.type(",")
     d.expect_field("國家,")
-    if not d._node("bar-more"):
-        d._tap_node("bar-menu")
-    d._tap_node("bar-more")
-    d._await("more-trad_simp", "⋯ 的面板", 5)
-    said = [(d._node(f"more-{k}") or {}).get("text", "") for k in ("trad_simp", "punctuation")]
+    said = [toolbar._cell_seen(d, k) for k in ("trad_simp", "punctuation")]
     d.shot("kb", "杀掉后 ⋯ 里还是繁体、英文标点")
     check(learned.index(word) < c.index(word) if word in learned else False, f"学到的「{word}」没了：{c[:3]} → {learned}")
-    check("繁" in said[0] and "英文" in said[1], f"⋯ 里是 {said}")
+    check(said == ["「繁体」亮", "「中文标点」不亮"], f"⋯ 里是 {said}")
     return f"「{word}」学到的还在 {learned}；改的 {said} 马上杀掉也还在"

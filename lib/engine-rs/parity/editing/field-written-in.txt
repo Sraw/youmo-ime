@@ -1,0 +1,800 @@
+committed =中 3
+shown =x
+holds
+focus e
+holds
+cut
+backspace 0 2
+backspace 1 2
+focus null
+committed =\uD83D\uDE00x 3
+deleted
+backspace 2 1
+focus d
+committed =\uDE00\uD83D\uDE00b\uD83D 1
+focus c
+focus e
+shown =\uD83D\uDE00。
+shown =\uDE00。a\uD83D\uDE00
+backspace 1 0
+committed =ba 1
+shown =\uD83D
+shown =\uDE00b\uD83D\uDE00文
+backspace 0 2
+committed =文x文 0
+holds
+focus b
+deleted
+shown =文b\uD83D\uDE00
+backspace 2 1
+cut
+focus a
+backspace 1 0
+focus b
+deleted
+backspace 2 0
+backspace 2 1
+shown =x
+backspace 0 0
+focus c
+focus e
+shown =文\uD83D\uDE00
+deleted
+deleted
+committed =。 2
+backspace 0 0
+focus c
+deleted
+committed =b 1
+holds
+holds
+holds
+committed = 4
+holds
+holds
+cut
+holds
+cut
+backspace 2 2
+backspace 0 0
+committed =\uDE00 3
+backspace 0 2
+cut
+focus b
+deleted
+backspace 0 0
+committed =a 4
+holds
+committed = 1
+committed = 2
+deleted
+committed =b 3
+committed = 0
+holds
+backspace 1 2
+deleted
+cut
+cut
+backspace 1 1
+cut
+focus b
+backspace 2 2
+holds
+focus a
+committed =\uD83D\uDE00中。文 2
+deleted
+holds
+committed =\uDE00中\uDE00 0
+deleted
+focus null
+focus null
+committed =文 3
+backspace 1 2
+holds
+backspace 0 1
+deleted
+backspace 0 2
+backspace 2 2
+backspace 2 1
+focus a
+focus b
+backspace 2 1
+holds
+deleted
+shown =x文
+holds
+holds
+focus e
+holds
+deleted
+focus b
+focus d
+shown =文x\uDE00中
+deleted
+backspace 2 1
+backspace 0 1
+committed = 3
+backspace 0 2
+deleted
+holds
+deleted
+holds
+backspace 2 1
+holds
+cut
+committed =ba\uD83D -1
+backspace 1 0
+focus null
+holds
+committed =x 1
+cut
+holds
+focus a
+holds
+focus a
+committed =x 0
+deleted
+focus c
+holds
+backspace 0 2
+backspace 2 2
+backspace 1 0
+committed =\uD83D。x\uD83D 0
+holds
+shown =。
+committed = 4
+committed =\uD83D\uDE00ba 4
+backspace 1 2
+holds
+backspace 2 0
+committed =中x 3
+backspace 0 1
+holds
+committed =中\uDE00\uD83D\uDE00。 -1
+holds
+committed =b 4
+holds
+backspace 2 0
+backspace 2 0
+committed =\uDE00 2
+committed =\uD83D\uDE00b中 4
+deleted
+holds
+backspace 2 0
+cut
+backspace 0 0
+shown =a
+shown =\uD83D\uDE00\uDE00\uD83D\uDE00\uDE00
+committed =\uD83D\uDE00\uD83D 0
+shown =\uDE00\uD83D\uDE00b
+committed =\uD83D\uDE00x\uDE00中 3
+focus e
+shown =文
+committed =。 -1
+focus e
+backspace 2 0
+backspace 1 0
+focus null
+deleted
+holds
+focus a
+focus d
+cut
+holds
+committed =\uD83Db\uD83D\uDE00 -1
+holds
+focus null
+committed =。a 2
+committed =bx\uD83D\uDE00 4
+holds
+committed =文中\uDE00a 4
+backspace 0 2
+shown =\uDE00x\uDE00中
+holds
+committed =b -1
+cut
+focus null
+backspace 2 2
+committed =中。文 4
+holds
+focus a
+deleted
+focus d
+holds
+backspace 2 0
+focus d
+focus c
+committed = 2
+backspace 2 2
+backspace 1 2
+focus e
+backspace 2 1
+shown =文
+backspace 2 2
+committed = 4
+focus b
+deleted
+shown =中
+shown =\uD83D\uDE00\uDE00
+shown =中x
+focus a
+focus null
+backspace 1 1
+deleted
+deleted
+backspace 1 0
+backspace 1 1
+holds
+holds
+backspace 0 1
+committed =。b\uD83D\uDE00 4
+backspace 1 0
+holds
+deleted
+focus c
+holds
+shown =中bxb
+committed =。x 2
+holds
+holds
+cut
+holds
+backspace 0 1
+holds
+holds
+committed =\uD83D\uDE00中中b 4
+deleted
+holds
+focus c
+holds
+holds
+committed =中 1
+committed = -1
+focus b
+focus a
+holds
+shown =a
+backspace 2 1
+backspace 2 2
+focus e
+backspace 1 0
+holds
+committed =a\uD83D\uDE00 1
+holds
+focus c
+committed =\uDE00\uDE00文 3
+backspace 2 0
+shown =x\uD83D
+shown =a。
+focus d
+focus e
+holds
+backspace 0 1
+backspace 2 2
+holds
+backspace 2 2
+backspace 1 0
+holds
+backspace 1 1
+holds
+deleted
+backspace 0 0
+backspace 1 0
+focus b
+backspace 1 0
+holds
+committed = 3
+committed =文\uD83D中 0
+holds
+focus a
+backspace 2 2
+shown =\uD83D\uD83D\uD83D\uDE00中
+committed =。 0
+backspace 2 2
+holds
+shown =\uD83D\uDE00b。中
+committed = 3
+holds
+holds
+shown =\uDE00x
+focus e
+committed =\uDE00\uD83D -1
+shown =中。\uD83D
+deleted
+holds
+holds
+focus d
+committed =\uD83D\uDE00\uD83D\uDE00 4
+shown =x
+focus b
+focus c
+committed =a\uD83D。\uDE00 -1
+backspace 2 1
+backspace 0 2
+backspace 1 1
+holds
+holds
+committed = 4
+committed =\uDE00 0
+shown =。x\uD83Db
+backspace 1 2
+committed =xx中 2
+deleted
+holds
+cut
+focus b
+committed =\uD83D 3
+backspace 0 1
+committed = 1
+committed =\uD83D\uDE00 4
+cut
+backspace 2 1
+committed =b 0
+shown =中
+committed =\uDE00中x 0
+committed =\uD83D\uD83D\uDE00 3
+holds
+holds
+committed =a -1
+holds
+holds
+shown =文x\uDE00x
+focus d
+deleted
+holds
+deleted
+holds
+focus b
+focus e
+cut
+deleted
+holds
+backspace 1 2
+committed =文 4
+shown =中a
+committed =\uDE00ab。 -1
+backspace 1 0
+deleted
+backspace 1 2
+committed =\uD83D 3
+shown =文\uD83D
+backspace 0 0
+focus a
+backspace 1 0
+backspace 0 1
+focus null
+focus b
+holds
+holds
+holds
+deleted
+committed =x中文 4
+committed =。 3
+holds
+cut
+focus d
+backspace 0 2
+shown =文
+backspace 1 0
+focus d
+committed =文b\uD83D中 -1
+focus a
+holds
+backspace 0 2
+holds
+cut
+committed = 0
+focus b
+committed =。 2
+holds
+committed =b -1
+holds
+cut
+backspace 2 1
+backspace 2 2
+holds
+committed =x中 4
+cut
+backspace 0 0
+focus b
+focus e
+shown =。\uD83D文
+cut
+holds
+backspace 1 1
+backspace 1 2
+committed =\uD83D\uD83D 1
+focus null
+cut
+holds
+holds
+backspace 0 2
+holds
+holds
+holds
+holds
+holds
+holds
+deleted
+backspace 2 2
+backspace 0 1
+cut
+cut
+holds
+committed =\uD83D\uDE00\uDE00 0
+cut
+focus a
+committed =\uD83D\uDE00文\uD83D -1
+shown =中b\uD83D\uDE00\uD83D\uDE00
+cut
+deleted
+focus a
+holds
+holds
+holds
+holds
+shown =文\uD83D\uDE00
+focus e
+backspace 1 2
+deleted
+holds
+shown =\uD83D\uDE00bx\uD83D\uDE00
+cut
+holds
+cut
+deleted
+holds
+backspace 2 2
+backspace 2 0
+cut
+holds
+shown =\uD83D\uDE00
+holds
+committed =文。中 3
+holds
+focus a
+committed =。x\uDE00\uD83D -1
+backspace 1 0
+holds
+focus b
+focus d
+holds
+holds
+holds
+focus e
+cut
+focus a
+holds
+shown =\uDE00
+backspace 0 2
+deleted
+holds
+shown =\uD83D\uDE00
+committed =aa 4
+holds
+focus e
+cut
+shown =\uD83D中
+cut
+cut
+holds
+committed =中x -1
+holds
+holds
+focus c
+committed =b\uDE00\uDE00 0
+focus c
+cut
+deleted
+holds
+backspace 0 1
+backspace 0 0
+holds
+backspace 2 2
+committed =b 3
+backspace 2 0
+backspace 0 1
+committed =文\uDE00b -1
+backspace 2 0
+cut
+backspace 1 2
+shown =a文。
+backspace 0 0
+shown =\uD83D\uDE00\uDE00中
+holds
+focus a
+deleted
+backspace 0 0
+backspace 1 2
+focus e
+cut
+holds
+cut
+deleted
+focus c
+committed =中 2
+holds
+cut
+committed =中x文文 1
+focus c
+cut
+committed = 3
+focus e
+holds
+holds
+committed =中 0
+committed =\uD83D\uDE00\uDE00 2
+committed =中 1
+committed =x中b -1
+focus b
+focus null
+focus a
+holds
+committed =\uDE00\uDE00中文 -1
+focus c
+deleted
+focus e
+focus a
+focus null
+cut
+backspace 0 2
+backspace 0 0
+backspace 2 0
+holds
+committed =\uD83D\uDE00a 4
+committed = 3
+committed = 3
+focus a
+holds
+holds
+backspace 0 0
+focus e
+committed =文 3
+focus b
+focus e
+holds
+backspace 0 2
+shown =a
+cut
+focus null
+holds
+focus d
+holds
+committed = -1
+backspace 0 0
+shown =\uD83D
+shown =文
+holds
+holds
+cut
+committed =x\uD83D\uDE00 -1
+backspace 2 2
+focus b
+deleted
+focus b
+holds
+holds
+deleted
+shown =\uDE00中
+cut
+focus b
+cut
+shown =\uD83D\uDE00
+holds
+backspace 1 0
+cut
+backspace 2 2
+committed = 3
+shown =文\uDE00文
+committed =\uDE00 0
+focus b
+committed =\uD83D中\uD83D 4
+committed =ba。 3
+cut
+holds
+holds
+deleted
+focus null
+shown =\uDE00。a\uD83D
+focus d
+cut
+shown =x\uD83D\uDE00文\uDE00
+cut
+committed =\uDE00b\uD83D 4
+focus a
+focus b
+cut
+focus d
+committed =ax。 4
+shown =\uD83Dx中
+backspace 0 1
+backspace 1 1
+backspace 0 0
+backspace 0 2
+committed =\uD83D\uDE00\uDE00中\uD83D\uDE00 4
+focus b
+focus b
+shown =\uDE00。b
+holds
+backspace 2 1
+committed =b文b。 3
+backspace 1 0
+deleted
+holds
+committed =\uDE00a\uD83D。 4
+committed = 3
+focus b
+committed =。\uD83Da -1
+committed =\uDE00 -1
+cut
+holds
+committed =\uD83D\uDE00中x\uDE00 -1
+shown =\uD83D\uDE00
+holds
+backspace 0 0
+cut
+focus a
+holds
+focus null
+holds
+holds
+focus b
+backspace 0 2
+holds
+cut
+cut
+committed =b 0
+cut
+backspace 0 2
+holds
+shown =文中中中
+cut
+cut
+focus a
+cut
+backspace 1 0
+shown =a\uD83D\uDE00
+committed =\uD83D\uDE00 0
+backspace 1 0
+focus null
+holds
+backspace 0 0
+shown =\uD83D\uDE00x
+focus null
+committed =\uD83D\uDE00 1
+holds
+committed =。中 2
+shown =\uD83D。
+cut
+backspace 1 1
+shown =文b\uD83D。
+holds
+holds
+backspace 1 0
+cut
+deleted
+focus e
+backspace 2 1
+backspace 0 0
+holds
+cut
+holds
+focus e
+shown =。文
+backspace 1 0
+focus c
+holds
+focus e
+holds
+committed =\uD83D。 0
+focus null
+focus b
+shown =\uD83D\uDE00文
+deleted
+holds
+backspace 2 0
+committed =b 2
+holds
+shown =b\uDE00\uD83D\uD83D\uDE00
+backspace 0 1
+holds
+backspace 0 2
+holds
+committed = 0
+holds
+holds
+holds
+holds
+deleted
+deleted
+holds
+focus null
+backspace 1 0
+focus null
+focus a
+cut
+holds
+committed =b 0
+committed =\uD83D中 1
+holds
+committed =x\uD83D\uD83D\uDE00 4
+cut
+backspace 0 2
+focus d
+holds
+backspace 1 1
+committed =\uD83D\uDE00\uD83Dxa 1
+deleted
+committed =文文 2
+holds
+committed =。a 1
+committed =。b 2
+holds
+holds
+focus d
+holds
+backspace 0 0
+committed =ba 4
+focus c
+backspace 0 2
+focus a
+holds
+committed =\uD83D。x 2
+committed =文中\uD83D\uDE00 -1
+focus e
+shown =x\uD83D\uDE00。
+backspace 1 2
+committed =\uD83D文 2
+cut
+holds
+holds
+committed =\uDE00中中文 1
+backspace 0 0
+deleted
+holds
+committed = 2
+focus e
+committed = 4
+deleted
+committed = 2
+backspace 1 1
+backspace 1 1
+committed = 1
+committed =\uD83Db\uD83D\uDE00a 1
+cut
+cut
+focus e
+shown =\uD83D
+focus d
+holds
+committed =\uDE00。。\uD83D\uDE00 2
+holds
+holds
+focus d
+backspace 0 2
+shown =x
+focus a
+holds
+cut
+shown =文\uDE00\uD83D\uDE00
+cut
+cut
+deleted
+holds
+holds
+committed =\uDE00 4
+committed =中 0
+shown =a\uDE00
+deleted
+committed =\uDE00 -1
+backspace 2 2
+holds
+backspace 2 1
+focus d
+holds
+holds
+backspace 1 2
+shown =\uDE00b\uD83D\uDE00
+focus e
+holds
+holds

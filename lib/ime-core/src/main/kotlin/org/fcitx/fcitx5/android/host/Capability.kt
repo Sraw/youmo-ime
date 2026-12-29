@@ -8,7 +8,6 @@ package org.fcitx.fcitx5.android.host
 object Capability {
     /** Client preedit. */
     const val PREEDIT = 1L shl 1
-    const val FORMATTED_PREEDIT = 1L shl 4
     const val CLIENT_UNFOCUS_COMMIT = 1L shl 5
     const val PASSWORD = 1L shl 3
     const val EMAIL = 1L shl 7

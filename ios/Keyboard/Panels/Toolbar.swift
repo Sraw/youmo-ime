@@ -5,15 +5,9 @@ import UIKit
 final class Toolbar: UIView {
     /// Android's key of a bar button this keyboard has and its words (ToolbarWorks, which 工具栏按钮 offers).
     static let names = Dictionary(uniqueKeysWithValues: ToolbarWorks.names.map { ($0.key, $0.name) })
-    /// The engine's toggles' names in a state (ToolbarButtonLooks.said), for ⋯'s cells and VoiceOver.
-    static func said(_ t: BarToggle) -> String {
-        switch t.key {
-        case "trad_simp": return t.on ? "繁体" : "简体"
-        case "full_width": return t.on ? "全角" : "半角"
-        case "punctuation": return t.on ? "中文标点" : "英文标点"
-        default: return names[t.key] ?? ""
-        }
-    }
+    /// The engine's toggles by what each turns on (ToolbarButtonLooks.toggle), for ⋯'s cells and VoiceOver: lit while it is.
+    static let toggles = ["trad_simp": "繁体", "full_width": "全角", "punctuation": "中文标点"]
+    static func onSaid(_ on: Bool) -> String { on ? "已开" : "已关" }
     static let more = "more", menu = "menu"
     private static let back = "back"
     static func feedbackSaid(_ key: String, on: Bool) -> String {
@@ -34,7 +28,9 @@ final class Toolbar: UIView {
     /// ⋯'s panel: the toolbar's with no room on it, then its own.
     private(set) var panel: [BarButton] = []
     private let fold: BarFold
-    private var buttons: [String: UIButton] = [:]
+    private var buttons: [String: ToolButton] = [:]
+    // what the theme writes, as the buttons were made for it
+    private var dressed: ThemeLooks?
     /// The address suggestions, in the room the folded toolbar leaves.
     let addresses = AddressRow()
 
@@ -53,6 +49,9 @@ final class Toolbar: UIView {
         }
     }
     var backed: () -> Void = {}
+    /// The digits, made as they are asked for; over all of the bar.
+    var digits: () -> SceneView? = { nil }
+    private(set) var row: SceneView?
     /// Where what it shows starts: under the code row, or at the bar's top while it fills that. The buttons' touch is all
     /// the bar's height.
     private var top: CGFloat = 0
@@ -65,6 +64,7 @@ final class Toolbar: UIView {
         case "keyboard": return KeyboardPicker.offered(Typing.shared.im, scheme: Typing.shared.scheme)
         case "trad_simp", "full_width", "punctuation": return toggles.contains { $0.key == key }
         case "word_hint": return Typing.shared.wordHintsHere
+        case "number_row": return fold.offersNumberRow()
         default: return true
         }
     }
@@ -88,13 +88,21 @@ final class Toolbar: UIView {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
+    // as the theme's toolbar has them in the scenes on
+    private func tint(lit: Bool) -> UIColor {
+        let sizes = (superview as? CandidateBar)?.iconSizes
+        return (lit ? sizes?.onIcon : sizes?.icon).map { UIColor(argb: $0) } ?? (lit ? look.accent : look.quiet)
+    }
+
     var look = PanelLook() {
         didSet {
-            for (key, b) in buttons { b.tintColor = key == "habits" && !Shared.useHabits ? look.accent : look.quiet }
+            for (key, b) in buttons { b.tintColor = tint(lit: key == "habits" && !Shared.useHabits) }
             addresses.look = look
         }
     }
 
+    /// Whether the keyboard is one-handed.
+    var oneHanded: () -> Bool = { false }
     /// The width of its buttons, told at each layout.
     var celled: (CGFloat) -> Void = { _ in }
 
@@ -105,7 +113,8 @@ final class Toolbar: UIView {
         let works = Self.names.keys.filter { offered($0, toggles) }.sorted()
         let setting = Shared.settings?.object(forKey: "toolbar_expand_button") as? Bool ?? true
         let menu = barMenuShown(setting: setting, screenReader: UIAccessibility.isVoiceOverRunning)
-        let s = barSlots(stored: stored, works: works, row: Int32(width), preferred: Int32(Self.button), menuHidden: !menu)
+        let s = barSlots(stored: stored, works: works, row: Int32(width), preferred: Int32(Self.button), menuHidden: !menu,
+                         digits: fold.offersNumberRow())
         return (s, stored, works, menu)
     }
 
@@ -119,7 +128,8 @@ final class Toolbar: UIView {
         let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
         let habits = Shared.useHabits
         let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
-        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
+        let oneHanded = oneHanded()
+        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits),one_handed=\(oneHanded)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
         // s.menu is off too while there is nothing to open, which a button moved there brings back
         let everything = barSlots(stored: stored, works: Self.names.keys.sorted(), row: Int32(bounds.width), preferred: Int32(Self.button), menuHidden: !menuShown)
@@ -134,9 +144,9 @@ final class Toolbar: UIView {
         let cell = CGFloat(s.cell)
         if bounds.width > 0 { celled(cell) }
         let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
-        // shown only while the code row is empty (KeyboardPanels.barIdle)
+        // no code while it is shown (KeyboardPanels.barIdle), but a notice there may be
         let bar = superview as? CandidateBar
-        let fills = toolbarFills(on: bar?.style.toolbarFills ?? false, rowInKeyboard: true, rowEmpty: true, toolbarShown: !covered)
+        let fills = toolbarFills(on: bar?.style.toolbarFills ?? false, rowInKeyboard: true, rowEmpty: bar?.notice == nil, toolbarShown: !covered)
         bar?.rowFilled = fills
         top = fills ? 0 : bar?.codeHeight ?? 0
         let high = max(0, bounds.height - top)
@@ -145,10 +155,16 @@ final class Toolbar: UIView {
         // of the empty bar, where its buttons leave room
         addresses.folded = over == nil && (covered || !open && !even && s.addresses)
         over?.frame = all
-        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high)"
-        if let shown, shown == (bounds.width, state, stored, works, lit) { return }
+        let digits = fold.numberRowShown()
+        over?.isHidden = digits
+        if digits { addresses.folded = false }
+        showRow(digits ? CGRect(x: 0, y: top, width: bounds.width, height: high) : nil)
+        let state = "\(open),\(digits),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high),\(bar?.iconSizes.all ?? 100),\(bar?.iconSizes.icon ?? 0),\(bar?.iconSizes.onIcon ?? 0),\((bar?.iconSizes.own ?? [:]).sorted { $0.key < $1.key })"
+        let theme = bar?.theme ?? ThemeLooks()
+        if let shown, shown == (bounds.width, state, stored, works, lit), dressed == theme { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, state, stored, works, lit)
+        dressed = theme
         panel = s.panel
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
@@ -159,6 +175,7 @@ final class Toolbar: UIView {
         let spots = even && !open && !covered
             ? barSpread(row: bounds.width, cell: cell, left: UInt32(s.left.count), right: UInt32(s.pinned.count), petStart: 0, petEnd: 0) : []
         if covered { placed = [(BarButton(key: Self.back, icon: menuIcon(open: false)), 0)] + placed.suffix(s.pinned.isEmpty ? 0 : 1) }
+        if digits { placed = [] }
         let sides = Set((s.left + s.pinned).map(\.key))
         var gone = buttons
         for (i, (b, x)) in placed.enumerated() {
@@ -171,13 +188,20 @@ final class Toolbar: UIView {
             let toggle = toggles.first { $0.key == b.key }
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
-            v.setImage(PanelIcon.named(icon), for: .normal)
-            if let toggle { v.accessibilityLabel = Self.said(toggle) }
+            // habits off is lit, as Android's: the keyboard is not as the user left it. A toggle is told by its icon alone
+            // here, and lit in ⋯
+            let lit = b.key == "habits" && !habits
+            v.setImage(theme.icon(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side, tint: tint(lit: lit)), for: .normal)
+            v.ground = .init(theme.shell, lit: lit, most: bar?.lineHeight ?? high)
+            if let toggle {
+                v.accessibilityLabel = Self.toggles[b.key]
+                v.accessibilityValue = Self.onSaid(toggle.on)
+            }
+            if b.key == "one_handed" { v.accessibilityValue = Self.onSaid(oneHanded) }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
             if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
-            // habits off is lit, as Android's: the keyboard is not as the user left it
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
-            v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet
+            v.tintColor = tint(lit: lit)
             if spots.isEmpty {
                 v.contentEdgeInsets = UIEdgeInsets(top: top, left: 0, bottom: 0, right: 0)
                 v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
@@ -196,25 +220,49 @@ final class Toolbar: UIView {
         }
         // left to right, whatever was made first
         var read: [UIView] = placed.compactMap { buttons[$0.0.key] }
-        if covered { read.insert(over ?? addresses, at: 1) } else { read.append(addresses) }
+        if let row { read = [row] } else if covered { read.insert(over ?? addresses, at: 1) } else { read.append(addresses) }
         accessibilityElements = read
+    }
+
+    /// The number row is all that is read of the bar.
+    override func accessibilityPerformEscape() -> Bool {
+        guard row != nil else { return super.accessibilityPerformEscape() }
+        fold.askNumberRow(asked: false)
+        setNeedsLayout()
+        return true
+    }
+
+    private func showRow(_ at: CGRect?) {
+        guard let at else {
+            row?.removeFromSuperview()
+            row = nil
+            return
+        }
+        if row == nil, let made = digits() {
+            row = made
+            addSubview(made)
+        }
+        row?.roomAbove = at.minY
+        if row?.frame != at { row?.frame = at }
     }
 
     /// The menu key's tap, there or taken off: the 工具栏 command's.
     func menuTapped() {
         if over != nil { return goBack() }
-        fold.menuTapped()
+        fold.menuTapped(now: KeyClock.now())
         setNeedsLayout()
     }
 
     // to the toolbar, or the bar at rest where it has nothing to open
     private func goBack() {
         guard over != nil else {
-            fold.menuTapped()
+            fold.menuTapped(now: KeyClock.now())
             return setNeedsLayout()
         }
         backed()
-        if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped() }
+        // a copy offered under the sum
+        if over != nil { return setNeedsLayout() }
+        if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped(now: KeyClock.now()) }
         setNeedsLayout()
     }
 
@@ -235,38 +283,41 @@ final class Toolbar: UIView {
         guard g.state == .ended else { return }
         let t = g.translation(in: self)
         guard barSwipedAcross(x: t.x, y: t.y, threshold: max(Self.button, 40)) else { return }
-        if fold.swiped() { setNeedsLayout() }
+        let at = g.location(in: self), from = CGPoint(x: at.x - t.x, y: at.y - t.y)
+        // ⌄ swiped sideways, as Android's
+        if fold.offersNumberRow(), buttons["hide"]?.frame.contains(from) == true { return tapped("number_row") }
+        if fold.swiped(now: KeyClock.now()) { setNeedsLayout() }
     }
 
     private let hold = ButtonHold()
 
-    private func made(_ key: String, repeats: Bool) -> UIButton {
+    private func made(_ key: String, repeats: Bool) -> ToolButton {
         if gestureRecognizers?.contains(swipe) != true { addGestureRecognizer(swipe) }
-        let b: UIButton
+        let b: ToolButton
         if Self.arrows.contains(key) && repeats {
-            b = UIButton(type: .system)
+            b = ToolButton(type: .system)
             b.addAction(UIAction { [weak self] _ in self?.down(key) }, for: .touchDown)
             b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
             repeating.insert(key)
         } else {
             repeating.remove(key)
-            b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
+            b = ToolButton(type: .system, primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
                 if self.hold.ended() { return }
                 if key == Self.back {
                     self.goBack()
                 } else if key == Self.menu {
-                    self.fold.menuTapped()
+                    self.fold.menuTapped(now: KeyClock.now())
                     self.setNeedsLayout()
                 } else {
                     self.tapped(key)
                 }
             })
         }
-        if key != Self.menu && key != Self.back && !(Self.arrows.contains(key) && repeats) {
+        if ![Self.menu, Self.back, "number_row"].contains(key) && !(Self.arrows.contains(key) && repeats) {
             hold.on(b) { [weak self] in self?.pressed(key) }
         }
-        b.tintColor = look.quiet
+        b.tintColor = tint(lit: false)
         b.accessibilityIdentifier = "bar-\(key == Self.back ? Self.menu : key)"
         b.accessibilityLabel = key == Self.more ? "更多" : Self.names[key]
         buttons[key] = b
@@ -303,7 +354,7 @@ extension Toolbar: UIGestureRecognizerDelegate {
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g === swipe else { return super.gestureRecognizerShouldBegin(g) }
         let t = swipe.translation(in: self)
-        guard over == nil, timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
+        guard over == nil, row == nil, timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
         return addresses.isHidden || !addresses.frame.contains(under(g.location(in: self)))
     }
 }
@@ -348,22 +399,56 @@ final class MorePanel: UIView {
     struct Cell {
         var key: String
         var name: String
+        /// empty: ⓘ, which no theme draws
         var icon: String
         var on = false
+        /// Whether it is on, said by VoiceOver beside a name that does not change.
+        var toggles = false
         var act: () -> Void
     }
 
     private let closed: () -> Void
     private let hold = ButtonHold()
+    private let look: PanelLook
+    private var made: [(button: UIButton, cell: Cell, height: NSLayoutConstraint)] = []
+    private let all: UIStackView
+    private let rows = UIStackView()
+    private var row: CGFloat = 0
 
-    /// [held]: a cell's long press, by its key.
-    init(_ cells: [Cell], look: PanelLook, held: @escaping (String) -> Void, closed: @escaping () -> Void) {
+    /// A row as ever: a name in two lines under a lit button's ground.
+    private static var usual: CGFloat { max(72, 42 + 2 * UIFont.panel(12).lineHeight) }
+    /// A low one's: a smaller ground over a name in one line.
+    private static let lowLit: CGFloat = 30
+    private static var least: CGFloat { lowLit + 6 + UIFont.panel(12).lineHeight }
+
+    /// How high a row of [count] is in [room], by Android's rule (StatusAreaGrid): as ever where all fit, lower to fit
+    /// them, but never under [least], else as ever and scrolled.
+    static func rowHeight(_ room: CGFloat, rows count: Int) -> CGFloat {
+        let each = (room / CGFloat(max(1, count))).rounded(.down)
+        return each >= least && each < usual ? each : usual
+    }
+
+    // a button on, on a ground as Android's
+    private static func lit(_ icon: String, _ look: PanelLook, side: CGFloat) -> UIImage? {
+        let ink = look.color("genericActiveForeground", .white)
+        guard let image = look.theme.icon(icon, tint: ink) else { return nil }
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { r in
+            look.color("genericActiveBackground", .tintColor).setFill()
+            r.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: side, height: side))
+            (image.renderingMode == .alwaysOriginal ? image : image.withTintColor(ink))
+                .draw(at: CGPoint(x: (side - image.size.width) / 2, y: (side - image.size.height) / 2))
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
+    /// [held]: a cell's long press, by its key. [saved]: what is learned reaches the disk.
+    init(_ cells: [Cell], look: PanelLook, saved: Bool, held: @escaping (String) -> Void, closed: @escaping () -> Void) {
         self.closed = closed
+        self.look = look
+        all = UIStackView(arrangedSubviews: [rows])
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
         accessibilityIdentifier = "more-panel"
         accessibilityViewIsModal = true
-        let rows = UIStackView()
         rows.axis = .vertical
         for from in stride(from: 0, to: cells.count, by: 4) {
             let row = UIStackView()
@@ -374,49 +459,100 @@ final class MorePanel: UIView {
                     continue
                 }
                 let cell = cells[i]
-                var c = UIButton.Configuration.plain()
-                c.image = PanelIcon.named(cell.icon)
-                c.imagePlacement = .top
-                c.imagePadding = 6
-                var name = AttributedString(cell.name)
-                name.font = .systemFont(ofSize: 12)
-                name.foregroundColor = look.text
-                c.attributedTitle = name
-                c.baseForegroundColor = cell.on ? look.accent : look.quiet
-                let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in
+                let b = UIButton(configuration: .plain(), primaryAction: UIAction { [weak self] _ in
                     if self?.hold.ended() != true { cell.act() }
                 })
                 hold.on(b) { held(cell.key) }
                 b.accessibilityIdentifier = "more-\(cell.key)"
                 b.accessibilityLabel = cell.name
+                if cell.toggles { b.accessibilityValue = Toolbar.onSaid(cell.on) }
                 b.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "改按钮位置") { _ in
                     held(cell.key)
                     return true
                 }]
-                b.heightAnchor.constraint(equalToConstant: 72).isActive = true
+                let height = b.heightAnchor.constraint(equalToConstant: Self.usual)
+                height.isActive = true
+                made.append((b, cell, height))
                 row.addArrangedSubview(b)
             }
             rows.addArrangedSubview(row)
         }
         let told = UILabel()
         told.text = "主题、输入法和其他设置在幽默输入法 App 里。"
-        told.font = .systemFont(ofSize: 13)
+        told.font = .panel(13)
         told.textColor = look.quiet
         told.textAlignment = .center
-        told.numberOfLines = 0
+        // in larger words two lines were cut by 关闭
+        told.adjustsFontSizeToFitWidth = true
+        told.minimumScaleFactor = 0.6
         let close = UIButton(type: .system, primaryAction: UIAction { _ in closed() })
         close.setTitle("关闭", for: .normal)
-        close.titleLabel?.font = .systemFont(ofSize: 16)
+        close.titleLabel?.font = .panel(16)
         close.setTitleColor(look.text, for: .normal)
         close.accessibilityIdentifier = "more-close"
         close.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        let all = UIStackView(arrangedSubviews: [rows, told])
+        all.addArrangedSubview(told)
+        if !saved {
+            // Android's learning_not_saving
+            let line = UILabel()
+            line.text = "学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。"
+            line.font = .panel(12)
+            line.textColor = look.text
+            line.numberOfLines = 0
+            line.accessibilityIdentifier = "more-not-saved"
+            all.insertArrangedSubview(line, at: 0)
+        }
         all.axis = .vertical
-        all.spacing = 12
+        all.spacing = 8
         lay(all, over: close, insets: UIEdgeInsets(top: 12, left: 8, bottom: 0, right: 8), spacing: 4)
+        dress(Self.usual)
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, let scroll = all.superview, let close = subviews.last else { return }
+        // what is under and over the rows: the line of the settings, the notice
+        let others = all.arrangedSubviews.filter { $0 !== rows }.reduce(0) {
+            $0 + $1.systemLayoutSizeFitting(CGSize(width: scroll.bounds.width, height: 0), withHorizontalFittingPriority: .required,
+                                            verticalFittingPriority: .fittingSizeLevel).height + all.spacing
+        }
+        let room = bounds.height - scroll.frame.minY - 4 - close.bounds.height - others
+        dress(Self.rowHeight(room, rows: rows.arrangedSubviews.count))
+    }
+
+    /// The cells for a row that high; where it is a low one, a name in one line, smaller where it is long.
+    private func dress(_ high: CGFloat) {
+        guard high != row else { return }
+        row = high
+        let low = high < Self.usual, width = bounds.width / 4 - 8
+        for (b, cell, height) in made {
+            height.constant = high
+            var c = UIButton.Configuration.plain()
+            c.image = cell.on ? Self.lit(cell.icon, look, side: low ? Self.lowLit : 36)
+                : cell.icon.isEmpty ? UIImage(systemName: "info.circle") : look.theme.icon(cell.icon, tint: look.quiet)
+            c.imagePlacement = .top
+            // the ground's edge takes the gap's room
+            c.imagePadding = cell.on ? 0 : low ? 3 : 6
+            c.contentInsets.top = 0
+            // 不用我的输入习惯 in two lines on a 375 pt screen, in the largest text
+            c.contentInsets.leading = 1
+            c.contentInsets.trailing = 1
+            c.contentInsets.bottom = cell.on && !low ? 6 : 0
+            var name = AttributedString(cell.name), font = UIFont.panel(12)
+            if low {
+                let long = (cell.name as NSString).size(withAttributes: [.font: font]).width
+                if long > width { font = font.withSize(font.pointSize * width / long) }
+                c.titleLineBreakMode = .byClipping
+            }
+            name.font = font
+            name.foregroundColor = look.text
+            c.attributedTitle = name
+            c.baseForegroundColor = look.quiet
+            b.configuration = c
+        }
+    }
 
     override func accessibilityPerformEscape() -> Bool {
         closed()

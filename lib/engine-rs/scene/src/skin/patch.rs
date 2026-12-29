@@ -1,4 +1,4 @@
-//! `SkinPatch.kt`: what the theme formats' readers (Trime, Floris) share: uncompiled nine-patches, CSS colours, a board.
+//! What the theme formats' readers (Trime, Floris) share: uncompiled nine-patches, CSS colours, a board.
 
 use super::look::{SkinFill, SkinLook};
 use super::pixels::{Pixels, PxBox, alpha, argb_of};

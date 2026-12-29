@@ -6,10 +6,10 @@ import type { BarPlace } from 'libyoumo_ohos.so';
 export const BAR_BUTTON = 40;
 
 export const BAR_NAMES: Map<string, string> = new Map([
-  ['emoji', '表情'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['handwriting', '手写'], ['hide', '收起键盘'], ['theme', '主题'], ['input_method_settings', '输入法设置'],
-  ['trad_simp', '简繁切换'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['keyboard', '键盘'], ['word_hint', '单词提示'],
+  ['emoji', '表情'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['handwriting', '手写'], ['hide', '收起键盘'], ['theme', '主题'], ['input_method_settings', '输入法设置'], ['key_settings', '按键设置'],
+  ['trad_simp', '简繁切换'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['keyboard', '切键盘'], ['word_hint', '单词提示'],
   ['cursor_move', '文本编辑'], ['habits', '不用我的输入习惯'], ['clear_recent', '清掉最近'],
-  ['floating', '悬浮键盘'], ['one_handed', '单手模式'], ['cursor_left', '向左移动光标'], ['cursor_right', '向右移动光标'], ['key_sound', '按键音'],
+  ['floating', '悬浮键盘'], ['one_handed', '单手模式'], ['voice_board', '悬浮语音键盘'], ['cursor_left', '向左移动光标'], ['cursor_right', '向右移动光标'], ['key_sound', '按键音'],
   ['vibration', '振动'], ['voice', '语音输入'], ['globe', '切换输入法'], ['more', '「更多」按钮']
 ]);
 export const BAR_WORKS: string[] = Array.from(BAR_NAMES.keys());
@@ -28,6 +28,41 @@ const BAR_WORDS_PAD = 4;
 
 export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
+}
+
+// the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
+export const BAR_TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
+
+/** Whether the bar draws a button that is [on] lit: an engine's toggle is told there by its icon alone, and lit in ⋯ only. */
+export function barLit(key: string, on: boolean): boolean {
+  return on && !BAR_TOGGLES.includes(key);
+}
+
+// ⋯'s panel, in vp: a row as ever, the ground of a button on in it and in a low one, the room around that and the name
+export const MORE_ROW = 72;
+export const MORE_LIT = 36;
+const MORE_LOW_LIT = 30;
+export const MORE_GAP = 2;
+export const MORE_ACROSS = 4;
+
+/**
+ * How high a row of ⋯'s [cells] is in [high], by Android's rule (StatusAreaGrid): as ever where all fit, lower to fit
+ * them, but never under what a name of one [line] takes, else as ever and scrolled.
+ */
+export function moreRow(high: number, cells: number, line: number): number {
+  // whole: rounded up to pixels, the rows would be a pixel too high together
+  const each = Math.floor(high / Math.max(1, Math.ceil(cells / MORE_ACROSS)));
+  return each >= MORE_LOW_LIT + 3 * MORE_GAP + line && each < MORE_ROW ? each : MORE_ROW;
+}
+
+/** The ground of a button on, in a [row] that high. */
+export function moreLit(row: number, line: number): number {
+  return row >= MORE_LIT + 3 * MORE_GAP + line ? MORE_LIT : MORE_LOW_LIT;
+}
+
+/** What a screen reader says of a button that is a switch, wherever it stands. */
+export function barStateSaid(name: string, on: boolean): string {
+  return `${name}，${on ? '已开' : '已关'}`;
 }
 
 // why a place does not fit; twoFree: the opened bar needs two free slots, of which one may be in view

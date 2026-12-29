@@ -10,6 +10,9 @@ import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZonedDateTime
 
 /**
  * A record that takes no [rewrites] says to restart the keyboard first: it takes none till the process
@@ -24,9 +27,28 @@ internal fun clearedMessage(cleared: LearningResult?, rewrites: Boolean = true, 
 }
 
 /** Not marked @StringRes: on a suspend fun lint sees the continuation's Object returned. */
-internal suspend fun HostApi.clearAndTell(op: LearningOp, @StringRes notNow: Int = R.string.learning_not_now): Int {
-    val cleared = learning(op)
+internal suspend fun HostApi.clearAndTell(
+    op: LearningOp,
+    @StringRes notNow: Int = R.string.learning_not_now,
+    did: (LearningResult) -> Unit = {},
+): Int {
+    val cleared = learning(op).also(did)
     return clearedMessage(cleared, rewrites = cleared != LearningResult.Failed || rewritesOrUnknown(), notNow = notNow)
+}
+
+/**
+ * The local time a 清掉最近 of [span], done by [now], cleared from where that is later than was asked: what a restore, or
+ * a record written whole, folded in cannot be told apart. Null where it reached as far.
+ */
+internal fun LearningResult.clearedFrom(span: LearningOp.Span, now: ZonedDateTime): LocalTime? {
+    val from = (this as? LearningResult.Cleared)?.fromMinute ?: return null
+    val asked = when (span) {
+        LearningOp.Span.TEN_MINUTES -> now.minusMinutes(10)
+        LearningOp.Span.HOUR -> now.minusHours(1)
+        LearningOp.Span.TODAY -> now.toLocalDate().atStartOfDay(now.zone)
+    }
+    val since = Instant.ofEpochSecond(from * 60L)
+    return since.atZone(now.zone).toLocalTime().takeIf { since > asked.toInstant() }
 }
 
 /** Only a clear that happened drops a restore's undo: a failed or refused one cleared nothing that undo would bring back. */

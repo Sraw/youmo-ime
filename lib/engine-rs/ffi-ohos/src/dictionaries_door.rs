@@ -34,7 +34,7 @@ pub(crate) struct Merging {
 }
 
 pub(crate) fn merging(pack: PackAt) -> Mutex<Merging> {
-    let merged = Merged { dictionary: None, token: String::new(), stale: false, pending: false };
+    let merged = Merged { dictionary: None, token: String::new(), stale: false, pending: false, unindexed: false };
     Mutex::new(Merging { pack, base: None, listed: Some(String::new()), merged, additions: Default::default() })
 }
 
@@ -134,8 +134,8 @@ mod tests {
         let mut m = merging(PackAt::Path(PathBuf::new())).into_inner().unwrap();
         assert!(m.unchanged(""));
         assert!(!m.unchanged("a\u{0}1\u{0}2"));
-        let before = Merged { dictionary: None, token: "t1".into(), stale: false, pending: false };
-        m.merged = Merged { dictionary: None, token: "t2".into(), stale: true, pending: false };
+        let before = Merged { dictionary: None, token: "t1".into(), stale: false, pending: false, unindexed: false };
+        m.merged = Merged { dictionary: None, token: "t2".into(), stale: true, pending: false, unindexed: false };
         m.reload_failed(before);
         assert!(!m.unchanged(""));
         assert_eq!((m.merged.token.as_str(), m.merged.stale), ("t1", false));

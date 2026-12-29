@@ -3,6 +3,11 @@
 <resources>
     <string-array name="kw_stroke_filter">
         <item>strokes</item>
+        <item>stroke filter</item>
+        <item>tone filter</item>
+    </string-array>
+    <string-array name="kw_stroke_lift">
+        <item>stroke filter sensitivity</item>
     </string-array>
     <string-array name="kw_stroke_commands">
         <item>stroke filter</item>
@@ -38,6 +43,12 @@
     </string-array>
     <string-array name="kw_fuzzy">
         <item>fuzzy</item>
+    </string-array>
+    <string-array name="kw_aux_direct">
+        <item>direct auxiliary code</item>
+    </string-array>
+    <string-array name="kw_fuzzy_even">
+        <item>fuzzy order</item>
     </string-array>
     <string-array name="kw_haptic">
         <item>haptic</item>
@@ -149,9 +160,12 @@
         <item>highlight</item>
         <item>first candidate</item>
     </string-array>
-    <string-array name="kw_typos">
+    <string-array name="kw_corrections">
         <item>typos</item>
         <item>autocorrect</item>
+        <item>double press</item>
+        <item>missing key</item>
+        <item>transposed</item>
     </string-array>
     <string-array name="kw_model_level">
         <item>battery</item>

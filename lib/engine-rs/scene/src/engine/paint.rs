@@ -1,4 +1,5 @@
-//! Kotlin `Paint`: a key's look and content as ops.
+//! A key's look and content as ops.
+use super::bar_look;
 use super::drawn::{Drawn, Part};
 use super::faces::FaceGeometry;
 use crate::kt::oget;
@@ -9,10 +10,23 @@ use crate::theme::cascade::{KeyLook, TextLook};
 use crate::theme::colors::{Argb, ColorExpr};
 use crate::theme::raster_icon;
 use crate::theme::values::Fill;
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+/// The colours worked out so far, by what each was, what is laid on its key, and whether its alpha is its own.
+pub type Inks = RefCell<HashMap<(Argb, Option<Argb>, bool), Argb>>;
+
+/// What is behind a key whose face the user's key style took away, and laid on it while pressed.
+pub struct Bare<'a> {
+    pub grounds: &'a [Argb],
+    pub overlay: Option<Argb>,
+    pub inks: &'a Inks,
+}
 
 pub struct Paint<'a> {
     pub theme: &'a Theme,
     pub density: f64,
+    pub bare: Option<Bare<'a>>,
 }
 
 pub fn stops(stops: &[(ColorExpr, f64)]) -> Vec<(ColorExpr, f64)> {
@@ -41,6 +55,20 @@ pub fn icon(theme: &Theme, name: &str, bx: Rect, tint: Argb, rotation: f64) -> O
 impl Paint<'_> {
     fn opaque(&self, c: &ColorExpr) -> Option<Argb> {
         Some(self.theme.color(c)).filter(|c| !c.transparent())
+    }
+
+    fn ink(&self, c: Argb, own_alpha: bool) -> Argb {
+        let Some(b) = &self.bare else { return c };
+        let made = || match b.overlay {
+            Some(o) => bar_look::on_pressed(c, b.grounds, o, self.theme, own_alpha),
+            None => bar_look::on_bare(c, b.grounds, self.theme, own_alpha),
+        };
+        *b.inks.borrow_mut().entry((c, b.overlay, own_alpha)).or_insert_with(made)
+    }
+
+    // a file's own colours, which an SVG may have, are drawn whatever the tint: a new alpha alone would show
+    fn icon_ink(&self, name: &str, tint: Argb) -> Argb {
+        self.ink(tint, oget(&self.theme.icons, name).is_some() && !self.theme.tinted_icons.iter().any(|t| t == name))
     }
 
     pub fn fill(&self, shape: &Shape, fill: Option<&Fill>) -> Option<Op> {
@@ -88,8 +116,7 @@ impl Paint<'_> {
             out.extend(self.fill(face, look.fill()));
             out.extend(self.inner(face, look));
         }
-        let overlay = look.overlay().filter(|o| !o.transparent() && look.press() != "face");
-        if let Some(o) = overlay.filter(|_| pressed && g.pressed.bounds().has_size()) {
+        if let Some(o) = look.pressed_overlay().filter(|_| pressed && g.pressed.bounds().has_size()) {
             out.push(if look.press() == "ripple" {
                 Op::Ripple { shape: g.pressed.clone(), color: o }
             } else {
@@ -118,7 +145,7 @@ impl Paint<'_> {
     pub fn content<'l>(&self, d: &Drawn, looks: &dyn Fn(Part) -> TextLook<'l>) -> Vec<Op> {
         let mut out = Vec::new();
         for i in &d.icons {
-            let tint = looks(i.part).icon_color();
+            let tint = self.icon_ink(&i.name, looks(i.part).icon_color());
             if !tint.transparent() {
                 out.push(icon(self.theme, &i.name, i.bx, tint, 0.0));
             }
@@ -129,10 +156,11 @@ impl Paint<'_> {
             .iter()
             .filter_map(|t| {
                 let look = looks(t.part);
-                let color = look.color();
                 let stroke = look.stroke().and_then(|s| {
                     s.color.as_ref().and_then(|c| self.opaque(c)).map(|c| TextStroke { width: s.width * dn, color: c })
                 });
+                let outlined = stroke.as_ref().is_some_and(|s| self.ink(s.color, false) == s.color);
+                let color = if outlined { look.color() } else { self.ink(look.color(), false) };
                 let shadow = look.text_shadow().and_then(|s| {
                     s.color.as_ref().and_then(|c| self.opaque(c)).map(|c| TextShadow {
                         dx: s.dx * dn,

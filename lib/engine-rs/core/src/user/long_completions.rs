@@ -28,7 +28,7 @@ impl Keys for EntryKeys<'_> {
     }
 }
 
-struct ImportKeys<'i>(&'i ImportedWords);
+pub(super) struct ImportKeys<'i>(pub &'i ImportedWords);
 
 impl Keys for ImportKeys<'_> {
     fn length(&self, index: i32) -> usize {

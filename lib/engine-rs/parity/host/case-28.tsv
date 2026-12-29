@@ -357,34 +357,52 @@ e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	
 e	candidates	0	0	-1	0
 > im engine-shuangpin
 > type ggd
-e	panel	oudiahsweehwugvdg:0@17	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	oudiahsweehwugvdgg:0@18	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	oudiahsweehwugvdggd:0@19	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	g:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		g	LATIN SMALL LETTER G	
+c		C	LATIN CAPITAL LETTER C	
+e	panel	gg:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	50	0	0	0
+c		ॻ	DEVANAGARI LETTER GGA	
+c		ᄁ	HANGUL CHOSEONG SSANGKIYEOK	
+c		ᆩ	HANGUL JONGSEONG SSANGKIYEOK	
+c		ጘ	ETHIOPIC SYLLABLE GGA	
+c		ጙ	ETHIOPIC SYLLABLE GGU	
+c		ጚ	ETHIOPIC SYLLABLE GGI	
+c		ጛ	ETHIOPIC SYLLABLE GGAA	
+c		ጜ	ETHIOPIC SYLLABLE GGEE	
+c		ጝ	ETHIOPIC SYLLABLE GGE	
+c		ጞ	ETHIOPIC SYLLABLE GGO	
+c		ጟ	ETHIOPIC SYLLABLE GGWAA	
+c		ⶓ	ETHIOPIC SYLLABLE GGWA	
+c		ⶔ	ETHIOPIC SYLLABLE GGWI	
+c		ⶕ	ETHIOPIC SYLLABLE GGWEE	
+c		ⶖ	ETHIOPIC SYLLABLE GGWE	
+c		ꈔ	YI SYLLABLE GGIT	
+e	panel	ggd:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > type uia
-e	panel	oudiahsweehwugvdggdu:0@20	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	oudiahsweehwugvdggdui:0@21	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	oudiahsweehwugvdggduia:0@22	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	ggdu:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	ggdui:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	ggduia:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > key 65364 0
-e	panel	oudiahsweehwugvdggduia:0@22	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	ggduia:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > droppred
 = 0
 > select 0
 = 0
 > type su
-e	panel	oudiahsweehwugvdggduias:0@23	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	oudiahsweehwugvdggduiasu:0@24	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	ggduias:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	ggduiasu:0@8	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > reset
 e	panel	@-1	@-1	@-1	0	0

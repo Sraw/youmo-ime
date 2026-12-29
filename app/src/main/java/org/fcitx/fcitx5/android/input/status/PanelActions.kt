@@ -7,8 +7,10 @@ package org.fcitx.fcitx5.android.input.status
 import android.app.AlertDialog
 import android.content.Context
 import android.view.View
-import android.widget.PopupMenu
+import android.widget.ListPopupWindow
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,6 +31,8 @@ import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.IconMenu
+import org.fcitx.fcitx5.android.input.OpenMenu
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
@@ -37,15 +41,18 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.learning.clearAndTell
 import org.fcitx.fcitx5.android.input.learning.clearedAny
+import org.fcitx.fcitx5.android.input.learning.clearedFrom
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.AppUtil
+import java.time.LocalTime
+import java.time.ZonedDateTime
 
 /** The panel and the bar's buttons call the same, so a button and its entry never differ. */
 class PanelActions(
     private val context: Context,
     private val service: FcitxInputMethodService,
     private val fcitx: HostConnection,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val windowManager: InputWindowManager,
 ) {
 
@@ -54,7 +61,7 @@ class PanelActions(
     val habitsOn get() = useHabits.getValue()
 
     // each shape its own 键盘样式: not the screen there is now, a turn's view not yet made
-    private val screen get() = service.screenBuilt ?: KeyboardArea.screen(context)
+    private val screen get() = service.rebuilds.screenBuilt ?: KeyboardArea.screen(context)
 
     val floating get() = KeyboardStyles.of(screen).floating
 
@@ -63,10 +70,13 @@ class PanelActions(
     // floating, one-handed is of no use. Split, one-handed over it, and off is split again
     val oneHandedOffered get() = !floating
 
-    private var popupMenu: PopupMenu? = null
+    private val menu = OpenMenu()
+
+    @VisibleForTesting
+    internal val shownMenu: ListPopupWindow? get() = menu.shown
 
     // as the keyboard last heard of it (asking fcitx would block)
-    private val keyboardPicker by lazy { KeyboardPicker(context) { fcitx.runImmediately { inputMethodEntryCached }.uniqueName } }
+    private val keyboardPicker by lazy { KeyboardPicker(context) { fcitx.cached { inputMethodEntryCached }.uniqueName } }
 
     val keyboardsOffered get() = keyboardPicker.offers()
 
@@ -74,7 +84,7 @@ class PanelActions(
         fcitx.launchOnReady { it.activateAction(action.id) }
     }
 
-    fun inputMethodSettings() = fcitx.runImmediately { inputMethodEntryCached }.let {
+    fun inputMethodSettings() = fcitx.cached { inputMethodEntryCached }.let {
         AppUtil.launchMainToInputMethodConfig(context, it.uniqueName, InputMethodNames.of(context, it))
     }
 
@@ -86,14 +96,14 @@ class PanelActions(
     // bar TalkBack's focus goes back to the new view's button
     fun toggleOneHanded(fromBar: Boolean = false) {
         val s = screen
-        val splitBefore = KeyboardStyles.of(s).splits
-        if (fromBar) service.focusAfterStyleRebuild = ToolbarButton.OneHanded
+        val madeBefore = KeyboardStyles.madeWith(s)
+        if (fromBar) service.rebuilds.focusAfterStyleRebuild = ToolbarButton.OneHanded
         try {
             KeyboardStyles.toggleOneHanded(s)
         } finally {
-            service.focusAfterStyleRebuild = null
+            service.rebuilds.focusAfterStyleRebuild = null
         }
-        val rebuilt = KeyboardStyles.of(s).splits != splitBefore
+        val rebuilt = KeyboardStyles.madeWith(s) != madeBefore
         if (!fromBar && !rebuilt) windowManager.attachWindow(KeyboardWindow)
     }
 
@@ -165,55 +175,46 @@ class PanelActions(
 
     /** Asked once more, saying what stays and what goes with it. */
     fun clearRecent(anchor: View) {
-        val popup = PopupMenu(context, anchor)
         val spans = listOf(
             LearningOp.Span.TEN_MINUTES to R.string.learning_span_ten_minutes,
             LearningOp.Span.HOUR to R.string.learning_span_hour,
             LearningOp.Span.TODAY to R.string.learning_span_today,
         )
-        for ((span, label) in spans) {
-            popup.menu.add(label).setOnMenuItemClickListener {
-                confirmClear(span, label)
-                true
-            }
-        }
-        popupMenu?.dismiss()
-        popupMenu = popup
-        popup.show()
+        show(IconMenu(anchor, spans.map { (_, label) -> IconMenu.Row(context.getString(label)) }) {
+            val (span, label) = spans[it]
+            confirmClear(span, label)
+        })
     }
 
     /** A toolbar button's own menu, put away as the others are. */
-    fun show(popup: PopupMenu) {
-        popupMenu?.dismiss()
-        popupMenu = popup
-        popup.show()
-    }
+    fun show(menu: IconMenu) = this.menu.show(menu)
 
     fun chooseKeyboard(anchor: View) {
-        popupMenu?.dismiss()
-        popupMenu = keyboardPicker.show(anchor)
+        keyboardPicker.menu(anchor)?.let(::show)
     }
 
-    fun dismiss() {
-        popupMenu?.dismiss()
-        popupMenu = null
-    }
+    /** True where a menu was up. */
+    fun dismiss(): Boolean = menu.close()
+
+    fun menuTakes(downTime: Long): Boolean = menu.takes(downTime)
 
     private fun confirmClear(span: LearningOp.Span, @StringRes label: Int) {
         val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.learning_clear_recent_title, context.getString(label)))
             .setMessage(R.string.learning_clear_recent_message)
             .setPositiveButton(R.string.learning_clear) { _, _ ->
-                scope.launch {
+                // the service's scope: the view this was asked over may be made anew under the question (turned, folded, the system's dark mode)
+                service.lifecycleScope.launch {
                     // a restart first while learning is not saving
                     val notNow = engineMissing(context) ?: R.string.learning_not_now
                     val address = service.inAddressField
+                    var from: LocalTime? = null
                     val said = fcitx.runOnReady {
                         // the sessions are made anew: what is half typed goes in first, and is cleared with the rest
                         with(service) { commitAndReset(address) }
-                        clearAndTell(LearningOp.ClearRecent(span), notNow)
+                        clearAndTell(LearningOp.ClearRecent(span), notNow) { from = it.clearedFrom(span, ZonedDateTime.now()) }
                     }
-                    service.say(said)
+                    service.say(from?.let { context.getString(R.string.learning_cleared_from, "%02d:%02d".format(it.hour, it.minute)) } ?: context.getString(said))
                     if (clearedAny(said)) Restores.dropUndo(context)
                 }
             }

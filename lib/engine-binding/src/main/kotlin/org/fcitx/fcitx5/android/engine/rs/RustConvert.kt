@@ -111,10 +111,10 @@ private fun Char.unit(): UShort = code.toUShort()
 private fun UShort.char(): Char = toInt().toChar()
 
 internal fun rsTouch(t: Touch) = RsTouch(
-    t.dx, t.dy, t.widthDp, t.heightDp, t.near.map { RsNear(it.char.unit(), it.nx, it.ny, it.nw, it.nh, it.stacked) },
+    t.dx, t.dy, t.widthDp, t.heightDp, t.stacked, t.near.map { RsNear(it.char.unit(), it.nx, it.ny, it.nw, it.nh, it.stacked) },
 )
 
-internal fun touchOf(t: RsTouch) = Touch(t.dx, t.dy, t.widthDp, t.heightDp, t.near.map { Near(it.char.char(), it.nx, it.ny, it.nw, it.nh, it.stacked) })
+internal fun touchOf(t: RsTouch) = Touch(t.dx, t.dy, t.widthDp, t.heightDp, t.near.map { Near(it.char.char(), it.nx, it.ny, it.nw, it.nh, it.stacked) }, t.stacked)
 
 internal fun rsGlide(g: Glide) = RsGlidePath(
     g.path.toList(), g.layout.keys.map { (c, at) -> RsGlideKey(c.unit(), at.first, at.second) }, g.shift, g.capsLock,
@@ -183,16 +183,19 @@ internal fun rsNineKeys(k: NineKeyLetters): RsNineKeys {
 
 internal fun rsSettings(s: EngineSettings) = RsSettings(
     shuangpin = s.shuangpin, shuangpinKeysShown = s.shuangpinKeysShown, shuangpinUnpairedSlips = s.shuangpinUnpairedSlips,
-    fuzzy = s.fuzzy.map { it.name }, typos = s.typos, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
+    fuzzy = s.fuzzy.map { it.name }, fuzzyEven = s.fuzzyEven, typos = s.typos,
+    keyTwice = s.keyTwice, keyMissed = s.keyMissed, keysSwapped = s.keysSwapped, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
     emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
     latinWords = s.latinWords, abbreviations = s.abbreviations,
-    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext) },
+    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext, t.sentence) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
     symbols = s.symbols,
     auxCode = s.auxCode,
     auxMode = s.auxMode,
+    auxButton = s.auxButton,
+    auxDirect = s.auxDirect,
     toneMode = s.toneMode,
 )
 
@@ -212,16 +215,18 @@ internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
 /** The settings the Rust host sent the engine, as the app keeps them. */
 internal fun settingsOf(s: RsSettings) = EngineSettings(
     shuangpin = s.shuangpin, shuangpinKeysShown = s.shuangpinKeysShown, shuangpinUnpairedSlips = s.shuangpinUnpairedSlips,
-    fuzzy = s.fuzzy.map(Fuzzy::valueOf).toSet(), typos = s.typos, prediction = s.prediction,
+    fuzzy = s.fuzzy.map(Fuzzy::valueOf).toSet(), fuzzyEven = s.fuzzyEven, typos = s.typos,
+    keyTwice = s.keyTwice, keyMissed = s.keyMissed, keysSwapped = s.keysSwapped, prediction = s.prediction,
     spacePicksPrediction = s.spacePicksPrediction, emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases,
     pageSize = s.pageSize, modelLevel = ModelLevel.valueOf(s.modelLevel), latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) ->
-        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.topOnNext)
+        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.topOnNext, t.sentence)
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
-    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode,
+    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode, auxMode = s.auxMode, auxButton = s.auxButton,
+    auxDirect = s.auxDirect, toneMode = s.toneMode,
 )
 
 // ---- learning
@@ -285,6 +290,7 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
     is LearningOp.OnCandidate -> RsLearningOp.OnCandidate(rsOn(op))
     is LearningOp.OnPage -> RsLearningOp.OnPage(rsOn(op.op))
     is LearningOp.Undo -> RsLearningOp.Undo(op.token)
+    is LearningOp.UndoGone -> RsLearningOp.UndoGone(op.token)
     is LearningOp.UseHabits -> RsLearningOp.UseHabits(op.on)
     is LearningOp.ClearRecent -> RsLearningOp.ClearRecent(
         when (op.span) {
@@ -305,6 +311,8 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
         },
     )
     is LearningOp.RemoveWords -> RsLearningOp.RemoveWords(op.words.map(::rsUserWord))
+    is LearningOp.ForgetEnglish -> RsLearningOp.ForgetEnglish(op.texts)
+    is LearningOp.EditWord -> RsLearningOp.EditWord(rsUserWord(op.word), op.text, op.pinyin)
     is LearningOp.RestoreCorrection -> RsLearningOp.RestoreCorrection(op.texts)
     is LearningOp.VoiceAlways -> RsLearningOp.VoiceAlways(op.text, op.on)
     is LearningOp.RemoveItems -> RsLearningOp.RemoveItems(op.items.map(::rsListedItem))

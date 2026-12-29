@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
 import { aiTip } from './ai-tip.mjs';
+import { composing, THEME } from './composing.mjs';
 import { newcomer } from './newcomer.mjs';
 import { usability } from './usability.mjs';
 import { late } from './late.mjs';
@@ -168,6 +169,26 @@ async function main() {
     const src = await source();
     check(/name="aaa" value="#123456"/.test(src) && !/name="bbb"/.test(src), 'undo a rename: the row edits the colour it shows');
 
+    // one added while the dark version is shown is a colour of both; a name longer than the app takes is refused there
+    await click('这个主题有浅色版');
+    await wait(300);
+    const toneWas = await js(`document.getElementById('dark').textContent`);
+    if (toneWas !== '深色') await js(`document.getElementById('dark').click()`);
+    await wait(300);
+    const add = async (name) => {
+      await click('加一个');
+      await js(`document.activeElement.select()`);
+      await type(name);
+      await js(`[...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '加').click()`);
+      await wait(400);
+    };
+    await add('inDark');
+    check((await source()).split('name="inDark"').length === 3 && !/inDark/.test(await js(`document.getElementById('problems').textContent`)), 'a colour added in 深色: in both versions, no problem: ' + await js(`document.getElementById('problems').textContent`));
+    await add('n'.repeat(33));
+    check(!/n{33}/.test(await source()) && /32/.test(await js(`document.getElementById('toast').textContent`)), 'a colour name of 33 characters is refused');
+    for (const id of ['undo', 'undo', ...(toneWas === '深色' ? [] : ['dark'])]) await js(`document.getElementById('${id}').click()`);
+    await wait(300);
+
     await js(`document.querySelector('[data-tab=background]').click()`);
     await wait(200);
     const choose = (color) => js(`(async () => {
@@ -327,7 +348,7 @@ async function main() {
     for (let i = 0; i < 100 && !(bigLayout = await js(`document.getElementById('toast').textContent`)); i++) await wait(100);
     const readMost = await js(`(() => { Blob.prototype.arrayBuffer = window.__arrayBuffer; return window.__readMost; })()`);
     const layoutMax = await js(`globalThis['youmo-engine'].YoumoEngine.layoutFormat().limits.bytes`);
-    check(bigLayout === '打不开这个布局：文件 ' + ((64 << 20) + 1) + ' 字节，布局最大 64 KB' && readMost === layoutMax + 1, '打开 .layout… a video: refused by its size, not read whole: ' + bigLayout + ' ' + readMost);
+    check(bigLayout === '打不开这个布局：文件 ' + ((64 << 20) + 1) + ' 字节，布局最大 ' + layoutMax / 1024 + ' KB' && readMost === layoutMax + 1, '打开 .layout… a video: refused by its size, not read whole: ' + bigLayout + ' ' + readMost);
     const k17 = readFileSync(new URL('../examples/layouts/k17.layout', import.meta.url), 'utf8');
     await js(`(() => {
       for (const id of ['env-bar', 'env-show', 'env-sheet']) { const s = document.getElementById(id); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -472,7 +493,7 @@ async function main() {
     const theme = await drop('nord.theme', skins['sea.bds'].subarray(0, 200));
     check(/^打不开这个文件：/.test(theme.said) && !/皮肤/.test(theme.said), 'a broken .theme: the theme\'s own words: ' + theme.said);
     const cang = await drop('lotus.cskin', skins['lotus.cskin']);
-    check(cang.said === '打不开这个文件：仓输入法的皮肤 暂不支持导入', '.cskin: ' + cang.said);
+    check(cang.said === '打不开这个文件：仓、元书输入法的皮肤 暂不支持导入', '.cskin: ' + cang.said);
 
     // 文件 › 打开文件… filters by no type (Android greys out a .theme otherwise): the file is checked once picked
     const pickOpen = async (name, bytesExpr) => {
@@ -498,6 +519,11 @@ async function main() {
     await js(`(() => { window.__reads = 0; const r = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { window.__reads++; return r.call(this); }; })()`);
     const video = await pickOpen('video.mp4', 'new Uint8Array((64 << 20) + 1)');
     check(video === '打不开这个文件：文件太大或文件太多，超过了 App 的限制' && await js(`window.__reads`) === 0, 'a video picked through 打开文件…: refused unread: ' + video + ' ' + await js(`window.__reads`));
+    // the skin converter not starting: said, not nothing at all
+    await js(`(() => { const E = window['youmo-engine'].YoumoEngine; window.__format = E.skinFormat; E.skinFormat = () => { throw new Error('试'); }; })()`);
+    const unstarted = await pickOpen('a.theme', 'new Uint8Array(10)');
+    await js(`void (window['youmo-engine'].YoumoEngine.skinFormat = window.__format)`);
+    check(/^打不开这个文件：/.test(unstarted), 'a file opened where the converter does not start: said: ' + unstarted);
     const pickAny = async (tab, button, name, bytesExpr) => {
       await js(`document.getElementById('toast').textContent = ''`);
       await js(`document.querySelector('[data-tab=${tab}]').click()`);
@@ -582,6 +608,29 @@ async function main() {
     await js(`document.getElementById('undo').click()`);
     await wait(300);
     check(/<font [^>]*tiny/.test(lettered) && /<style [^>]*\bfont="tiny/.test(lettered) && await source() === unlettered, '上传字体…: added and chosen, one ↶ takes both back: ' + (/<style [^>]*\bfont="[^>]*>/.exec(lettered) || [''])[0]);
+    // one cut short: said in the problems, as the app's import may refuse it
+    await put('上传字体…', 'cut.ttf', 'new Uint8Array(' + JSON.stringify(tiny.slice(0, 200)) + ')');
+    const cutShort = await js(`document.getElementById('problems').textContent`);
+    await js(`document.getElementById('undo').click()`);
+    await wait(300);
+    check(/字体「cut\.ttf」读不出来/.test(cutShort) && !/读不出来/.test(await js(`document.getElementById('problems').textContent`)), 'a font that does not read: said, and gone with it: ' + cutShort);
+    // the theme's own icon: its picture made once, not again at every key tapped
+    await put('换…', 'mine.png', 'window.__red');
+    const thumb = `document.querySelector('#tab-text [data-icon] img.icon-thumb')`;
+    const reddened = await js(`${thumb}?.src`);
+    await js(`(() => { window.__drawn = 0; const to = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (...a) { window.__drawn++; return to.apply(this, a); };
+      window.__checked = 0; const M = window.YoumoMaker, of = M.rasterProblem; M.rasterProblem = (...a) => { window.__checked++; return of(...a); }; })()`);
+    await touchKey(0.25, 0.4);
+    await touchKey(0.65, 0.4);
+    const [drawnAgain, checkedAgain] = await js(`[window.__drawn, window.__checked]`);
+    await put('换…', 'mine.png', 'window.__blue');
+    const blued = await js(`${thumb}?.src`);
+    // once as it is picked, once by its row
+    const checkedNew = await js(`window.__checked`);
+    check(/^data:image/.test(reddened) && drawnAgain === 0 && checkedAgain === 0 && checkedNew === 2 && /^data:image/.test(blued) && blued !== reddened, '换图标: the picture beside it neither encoded nor checked again at a tap (' + [drawnAgain, checkedAgain, checkedNew] + '), another picture shown for it');
+    await js(`document.getElementById('undo').click(); document.getElementById('undo').click()`);
+    await wait(300);
+    check(await source() === unlettered, 'and both taken back');
 
     await js(`document.querySelector('[data-tab=keys]').click()`);
     await range('all');
@@ -806,6 +855,7 @@ async function main() {
     await aiTip({ b, js, check, url, what: '主题' });
     await usability({ b, js, check, url });
     await late({ b, js, check, url });
+    await composing({ b, js, check, url, ...THEME });
   } finally {
     await b.close();
     server.close();

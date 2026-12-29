@@ -22,7 +22,6 @@ use youmo_engine::pinyin::LatinWords;
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{Blobs, DirBlobs, EngineAssets, Lazy};
 use youmo_engine::runtime::engines::Engines;
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
@@ -31,7 +30,7 @@ use youmo_engine::session::predictions::ModelWords;
 use youmo_engine::session::table_run::is_han_script;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::stroke::Strokes;
-use youmo_engine::table::{TableDictionary, TableOptions};
+use youmo_engine::table::{NoShared, TableDictionary, TableOptions};
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
 /// A table by its preset's name, the input method its version learns as, and the one listed.
@@ -157,6 +156,18 @@ impl World {
 
     /// A keyboard of [listed], its table's 98 version where [own] says so, with nothing learned.
     pub fn keyboard(&self, listed: &'static str, own: &'static str, as_set: &As) -> Keyboard {
+        self.keyboard_kept(listed, own, as_set, None, 20_000 * DAY)
+    }
+
+    /// [keyboard](Self::keyboard) with its record in [files], from the time [now].
+    pub fn keyboard_kept(
+        &self,
+        listed: &'static str,
+        own: &'static str,
+        as_set: &As,
+        files: Option<Arc<dyn youmo_engine::platform::UserFiles>>,
+        now: i64,
+    ) -> Keyboard {
         let data = self.data;
         let shelf = Shelf::new(data, self.index, self.blobs, self.strokes, self.shelf_words);
         let on_error = || Box::new(|e| eprintln!("{e}"));
@@ -167,9 +178,8 @@ impl World {
         if as_set.level > ModelLevel::Low {
             assets = assets.with_models(Lazy::of(self.small), Lazy::of(self.large));
         }
-        let clock = Arc::new(StepClock(AtomicI64::new(20_000 * DAY)));
-        let mut engines =
-            Engines::new(Rc::new(assets), None, None, clock.clone(), Clock::shared(), silent(), Box::new(NoSeams));
+        let clock = Arc::new(StepClock(AtomicI64::new(now)));
+        let mut engines = Engines::new(Rc::new(assets), files, None, clock.clone(), Clock::shared(), silent());
         let group = TableSettings::default();
         engines.set_settings(EngineSettings {
             prediction: as_set.as_typed,
@@ -365,6 +375,10 @@ impl Keyboard {
         self.clock.0.store((20_000 + n as i64) * DAY, Ordering::Relaxed);
     }
 
+    pub fn at_time(&self, now: i64) {
+        self.clock.0.store(now, Ordering::Relaxed);
+    }
+
     /// The words that are the user's, whichever way they became so.
     pub fn own_words(&self) -> BTreeSet<Text> {
         let log = self.engines.learner().borrow_mut().log();
@@ -374,13 +388,6 @@ impl Keyboard {
         // 笔画's go where words added by hand do
         let added = self.engines.lexicon().borrow().added_texts();
         state.mine.keys().cloned().chain(remembered).chain(added).collect()
-    }
-
-    /// The words 笔画 recalls of characters typed one at a time.
-    pub fn recalled(&self) -> BTreeSet<Text> {
-        let log = self.engines.learner().borrow_mut().log();
-        let log = log.lock().unwrap_or_else(|e| e.into_inner());
-        log.state().runs.keys().cloned().collect()
     }
 
     pub fn is_own(&self, word: &Text) -> bool {
@@ -475,7 +482,7 @@ impl Order {
     /// [text] under [code]; None where it does not show, or another goes in first.
     pub fn under(&self, code: &[u16], text: &[u16]) -> Option<Known> {
         const LOOKED: i32 = 50;
-        let mut session = table::session(&self.dictionary, &self.options, None, None);
+        let mut session = table::session(&self.dictionary, &self.options, None, None, Rc::new(NoShared));
         for (i, &c) in code.iter().enumerate() {
             let done = session.apply(&Action::key(c)).commit;
             if !done.is_empty() {
@@ -489,7 +496,7 @@ impl Order {
 
     /// Whether [code] puts its one entry in by itself, and no shorter one of it does.
     pub fn commits_itself(&self, code: &[u16]) -> bool {
-        let mut session = table::session(&self.dictionary, &self.options, None, None);
+        let mut session = table::session(&self.dictionary, &self.options, None, None, Rc::new(NoShared));
         let went: Vec<bool> = code.iter().map(|&c| !session.apply(&Action::key(c)).commit.is_empty()).collect();
         went.iter().position(|&w| w) == code.len().checked_sub(1)
     }

@@ -1,4 +1,4 @@
-//! Kotlin RuleB8aTest: a label wider than its key's room shrinks its class, then alone; ink standing out moved back in.
+//! A label wider than its key's room shrinks its class, then alone; ink standing out moved back in.
 mod common;
 use common::*;
 use youmo_scene::engine::env::Env;

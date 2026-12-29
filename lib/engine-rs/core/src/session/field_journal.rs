@@ -44,7 +44,7 @@ impl FieldJournal {
 
     pub fn settle(&mut self, r: &Record) {
         let habits = r.habits;
-        self.now(r).settle(&mut |c| habits.learns() && habits.undo(c));
+        self.now(r).settle(&mut |all| if habits.learns() { habits.undo_all(all) } else { vec![false; all.len()] });
     }
 
     /// `before`: a context checks the field; anything else settles deletions, a Reset leaving the field unknown.
@@ -79,8 +79,8 @@ impl FieldJournal {
         if !c.host {
             return self.own_context(r, &c.before);
         }
-        // a cleared field is empty, not the remembered text
-        let before = if c.cleared { Text::new() } else { (r.simplify)(&c.before[c.cleared_to..]) };
+        // not known to be there still, where the app shows no text
+        let before = if c.cleared { Text::new() } else { (r.simplify)(&c.before[c.read_to..]) };
         let after = c.after.as_ref().map(|a| (r.simplify)(a));
         self.now(r).context(&before, after.as_deref(), c.started, c.cleared, c.selected, c.said);
     }

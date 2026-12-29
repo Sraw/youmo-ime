@@ -1,4 +1,4 @@
-//! Kotlin SoundKeyTest, SpokenTest, ScriptsTest, ScreenShapeTest, CascadeSourcesTest.
+//! Sound key, spoken, scripts, screen shape, cascade sources.
 mod common;
 use common::*;
 use std::rc::Rc;

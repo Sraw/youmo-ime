@@ -14,6 +14,8 @@ final class LayoutModel: ObservableObject {
     @Published private(set) var cards: [LayoutCard] = []
     /// A file read, to be asked about: [save] or dropped.
     @Published var opened: (bytes: Data, said: LayoutOpened)?
+    /// The one said yes to, saved once its question has gone.
+    var taken: (bytes: Data, said: LayoutOpened)?
     @Published var asking: Asking?
     @Published var message: (title: String, said: String)?
     @Published var deleting: (id: String, said: String)?
@@ -24,11 +26,17 @@ final class LayoutModel: ObservableObject {
     /// Another each time a setting is stored here.
     @Published private(set) var version = 0
 
+    /// A file read or a setting stored now.
+    var busy: Bool { works > 0 }
+    private var works = 0
+
     private let line = DispatchQueue(label: "layouts", qos: .userInitiated)
 
     /// What an input method's page shows its choices by.
     static func page() throws -> LayoutPage {
         guard let home = Shared.container else { throw CocoaError(.fileNoSuchFile) }
+        // which keyboards 双拼 takes is asked by its scheme's keys
+        Schemes.read()
         return try LayoutPage(home: home.path, stored: SettingValues.stored())
     }
 
@@ -38,8 +46,13 @@ final class LayoutModel: ObservableObject {
 
     func refresh() { work { _ in } done: { _ in } }
 
-    func open(_ url: URL) {
+    /// 布局 there now, over the app's first page.
+    @Published var pages = 0
+
+    /// [given]: from onOpenURL, the system's copy then removed once read.
+    func open(_ url: URL, given: Bool = false) {
         work { page in
+            defer { if given { OpenedFiles.removeCopy(url) } }
             let bytes = try Self.read(url)
             let packs = ThemeDrawing.packs
             let theme = ThemeSource.shown(systemDark: false, packs: packs).map {
@@ -47,12 +60,18 @@ final class LayoutModel: ObservableObject {
             }
             return (bytes, page.open(bytes: bytes, theme: theme))
         } done: { (bytes: Data, said: LayoutOpened) in
-            if said.id.isEmpty { self.message = (said.title, said.said) } else { self.opened = (bytes, said) }
+            let ask = {
+                if said.id.isEmpty { self.message = (said.title, said.said) } else { self.opened = (bytes, said) }
+            }
+            // read while another is asked about or saved: after it
+            let free = self.opened == nil && self.taken == nil && self.asking == nil && self.message == nil && !self.busy
+            if free { ask() } else { OpenedModel.shared.later(ask) }
         }
     }
 
-    // a byte past what a layout may have tells it is none
-    private static func read(_ url: URL) throws -> Data {
+    /// The file's first [most] bytes once it is there whole, as iCloud's may still have to come down: a byte past what a
+    /// layout may have tells it is none.
+    static func read(_ url: URL, most: Int = 128 * 1024 + 1) throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         var coordination: NSError?, read: Result<Data, Error>?
@@ -60,16 +79,17 @@ final class LayoutModel: ObservableObject {
             read = Result {
                 let f = try FileHandle(forReadingFrom: at)
                 defer { try? f.close() }
-                return try f.read(upToCount: 64 * 1024 + 1) ?? Data()
+                return try f.read(upToCount: most) ?? Data()
             }
         }
         if let coordination { throw coordination }
         return try read?.get() ?? Data()
     }
 
-    func save() {
-        guard let (bytes, o) = opened else { return }
-        opened = nil
+    /// [asked]: the one the question was about.
+    func save(_ asked: (bytes: Data, said: LayoutOpened)) {
+        let (bytes, o) = asked
+        taken = nil
         work { page in
             let change = try page.save(bytes: bytes)
             Self.put(change.puts)
@@ -130,7 +150,11 @@ final class LayoutModel: ObservableObject {
     }
 
     func delete(_ id: String) {
-        work { Self.put(try $0.delete(id: id)) } done: { _ in }
+        work {
+            Self.put(try $0.delete(id: id))
+            // one not read may have held the others' gestures back
+            if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
+        } done: { _ in }
     }
 
     /// At each return to the app, so without reading the layouts where none did; one that fails is for the next.
@@ -163,10 +187,12 @@ final class LayoutModel: ObservableObject {
     }
 
     private func work<T>(_ f: @escaping (LayoutPage) throws -> T, done: @escaping (T) -> Void) {
+        works += 1
         line.async {
             let result = Result { try f(Self.page()) }
             let cards = try? Self.page().cards()
             DispatchQueue.main.async {
+                self.works -= 1
                 if let cards { self.cards = cards }
                 self.version += 1
                 switch result {

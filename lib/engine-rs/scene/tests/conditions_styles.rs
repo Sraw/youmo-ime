@@ -1,4 +1,4 @@
-//! Kotlin ConditionTest, BasedOnStylesTest, LabelLinesTest, BuiltInMarksAsBeforeTest.
+//! Condition, based on styles, label lines, built in marks as before.
 mod common;
 use common::*;
 use std::rc::Rc;
@@ -259,6 +259,7 @@ fn is_label(t: &TextOp) -> bool {
     t.part.as_deref() == Some("label")
 }
 
+// @Uat("SP-76")
 #[test]
 fn luan17s_keys_show_only_their_initials() {
     let s = forms::scene("luan17", &forms::env("luan17", &portrait()));
@@ -271,6 +272,7 @@ fn luan17s_keys_show_only_their_initials() {
     assert_eq!(initials, labels);
 }
 
+// @Uat("SP-76")
 #[test]
 fn a_labels_lines_give_way_to_the_keys_marks_as_one_label() {
     // short keys, and a long shortcut on x and q: a pack's two lines and 乱序17's own one alike
@@ -299,8 +301,7 @@ fn a_labels_lines_give_way_to_the_keys_marks_as_one_label() {
     }
 }
 
-// With no mark of the user's, every board in every form draws its built-in marks as committed (built-in-marks.txt,
-// recorded by the Kotlin tests), for every place the two ways' marks may be put.
+// With no mark of the user's, every board in every form draws its built-in marks as committed (built-in-marks.txt), for every place the two ways' marks may be put.
 const MARK_BOARDS: [&str; 8] = ["qwerty", "nine", "k14", "k18", "zhuyin", "zhuyin-nine", "number", "symbols"];
 const AT: [At; 7] = [At::TopRight, At::BottomRight, At::TopLeft, At::BottomLeft, At::Top, At::Bottom, At::None];
 
@@ -345,6 +346,9 @@ fn built_in_marks_are_drawn_as_before() {
         for (f, env) in &forms {
             lines.push(marks_line(b, f, env));
         }
+    }
+    if youmo_golden::recording() {
+        return hold_data(&[("built-in-marks.txt".to_string(), lines.join("\n") + "\n")]);
     }
     let committed: Vec<String> =
         test_data("built-in-marks.txt").lines().filter(|l| !l.is_empty()).map(String::from).collect();

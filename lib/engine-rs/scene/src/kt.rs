@@ -6,14 +6,20 @@ pub fn len16(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
 }
 
-/// `String.take(n)`: the first [n] UTF-16 units, a pair split in half kept whole (Rust has no lone surrogate).
+/// A string's text as the JVM encodes it: half a surrogate pair, which UTF-8 has no form of, is `?`.
+pub fn encoded(units: &[u16]) -> String {
+    char::decode_utf16(units.iter().copied()).map(|c| c.unwrap_or('?')).collect()
+}
+
+/// The first [n] UTF-16 units at most, a pair they would split left out: past [n] a reader held to it refuses it, and a
+/// half is no character. `String.take(n)` where none is split.
 pub fn take16(s: &str, n: usize) -> &str {
     let mut units = 0;
     for (i, c) in s.char_indices() {
-        if units >= n {
+        units += c.len_utf16();
+        if units > n {
             return &s[..i];
         }
-        units += c.len_utf16();
     }
     s
 }
@@ -160,7 +166,6 @@ pub fn same(a: f64, b: f64) -> bool {
     (a.is_nan() && b.is_nan()) || a.to_bits() == b.to_bits()
 }
 
-/// Kotlin `coerceAtLeast`.
 pub fn at_least(v: f64, least: f64) -> f64 {
     if v < least { least } else { v }
 }

@@ -115,7 +115,7 @@ class ExpandedCandidateLayout(
 
 
     /**
-     * Lone characters, then tones or strokes, the 调/笔 key between them where both are: what [tapped] names; [filters]
+     * Lone characters, then tones or strokes with the 调/笔 key between them, or tones alone: what [tapped] names; [filters]
      * as [RustBar.filterBar] gives them.
      */
     class FilterBar(context: Context, theme: Theme, val filters: Int) : BaseKeyboard(context, theme) {
@@ -143,14 +143,14 @@ class ExpandedCandidateLayout(
         /** By the key's id: `singles`, `kind`, `clear`, `tone-1`…`tone-4`, `stroke-h`…`stroke-z`. */
         var tapped: (String) -> Unit = {}
 
-        private val kinds = filters == RustBar.FILTER_TONES
+        private val kinds = filters == RustBar.FILTER_KINDS
         private var typing = false
         private var singles = false
-        private var showsTones = kinds
+        private var showsTones = true
 
         /** No key while nothing is [typing] (联想); [singles] lone characters only, [tones] beside the 调/笔 key. */
         fun show(typing: Boolean, singles: Boolean, tones: Boolean) {
-            val t = tones && kinds
+            val t = tones || !kinds
             if (typing == this.typing && singles == this.singles && t == showsTones) return
             this.typing = typing
             this.singles = singles
@@ -170,7 +170,7 @@ class ExpandedCandidateLayout(
             val input = Input(
                 composing = typing,
                 filterKinds = kinds,
-                filterStrokes = filters != RustBar.FILTER_SINGLES,
+                filterStrokes = true,
                 filterTones = showsTones,
                 filterSingles = singles,
             )

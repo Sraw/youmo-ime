@@ -8,11 +8,11 @@
 use crate::PinyinData;
 use crate::data::{NO_WORD, WordIndex};
 use crate::lattice::{CharReadings, CoarseWords, ModelScores, TextWords, char_readings_of};
+use crate::learn::LearnTo;
 use crate::learn::clock::LearnClock;
 use crate::learn::habits::{Habits, LogHabits, Off};
 use crate::learn::log::{LearnLog, LogOptions};
 use crate::learn::record::kinds;
-use crate::learn::{LearnRecord, LearnTo, records};
 use crate::phrase::{CustomPhrases, PhraseBook};
 use crate::pinyin::{PinyinSegmenter, SlipCost};
 use crate::reading::WordReading;
@@ -21,14 +21,14 @@ use crate::session::dump::write;
 use crate::session::predictions::ModelWords;
 use crate::session::script::{action, esc, unesc};
 use crate::session::{
-    Action, BlockScope, Choice, Clock, HandedBack, Keys, Offers, PinyinParts, PinyinSession, Session, Snapshot,
-    UserSide, Why,
+    Action, BlockScope, Choice, Clock, Keys, Offers, PinyinParts, PinyinSession, Session, Snapshot, UserSide, Why,
 };
 use crate::table::{
     CodedWords, KeyLabels, SLIPS, SavedPhrases, SharedWords, SlipCosts, TableDictionary, TableLanguage, TableOptions,
-    TableParts, TablePredictor, TableSession, TableUser, code_point_count,
+    TableParts, TablePredictor, TableSession, TableUser,
 };
-use crate::text::{Text, u16s};
+use crate::table::{HandedBack, LookUpSession};
+use crate::text::{Text, code_point_count, u16s};
 use crate::user::UserModel;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -93,7 +93,7 @@ impl Shared {
             }
         }
         Shared {
-            coded: CodedWords::new(table, texts.iter().map(Vec::as_slice)),
+            coded: CodedWords::new(table, |put| texts.iter().for_each(|t| put(t))),
             mine: shared.iter().filter_map(|t| strip(t, b'*')).collect(),
             blocked: Rc::new(RefCell::new(shared.iter().filter_map(|t| strip(t, b'!')).collect())),
             merged: coded_merged,
@@ -315,6 +315,9 @@ impl Session for SharedPinyin<'_> {
     fn keys_held(&self) -> usize {
         self.0.borrow().keys_held()
     }
+}
+
+impl LookUpSession for SharedPinyin<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.0.borrow_mut().hand_back()
     }
@@ -450,7 +453,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         let language = c.on("language").then(|| self.language(shared.blocked.clone()));
         let log = c.on("saved").then(|| self.log.clone());
         let saved = Rc::new(SavedPhrases::new(x.table.clone(), c.im.clone(), log));
-        let pinyin: Option<Box<dyn Session + 'l>> = if c.on("lookup") {
+        let pinyin: Option<Box<dyn LookUpSession + 'l>> = if c.on("lookup") {
             let p = Rc::new(RefCell::new(PinyinSession::new(self.pinyin_parts(), self.pinyin_user.take())));
             self.pinyin = Some(p.clone());
             Some(Box::new(SharedPinyin(p)))
@@ -585,11 +588,6 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
                 None => q(out, &["-".into()]),
                 Some(snapshot) => write(&snapshot, out),
             },
-            "?handback" => {
-                let h = s.hand_back();
-                let record = h.record.map(|c| hex(&records::encode(&LearnRecord::Commit(c))));
-                q(out, &[esc(&h.picked), esc(&h.keys), record.unwrap_or_else(|| "-".into())]);
-            }
             "?passedon" => s.passed_on(),
             "?reads" => q(out, &[b(s.reads(unesc(f[1])[0])).into()]),
             "?ends" => q(out, &[b(s.ends_input(unesc(f[1])[0])).into()]),
@@ -601,8 +599,4 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
             other => panic!("no question {other}"),
         }
     }
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }

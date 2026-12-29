@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { HardSettings } from '../main/ets/common/HardwareSettings';
-import { optionsOf, PAGE_SIZE, storedAs } from '../main/ets/common/InputMethods';
+import { optionsOf, PAGE_SIZE, SHUANGPIN_SCHEME, storedAs } from '../main/ets/common/InputMethods';
 
 function from(stored: Record<string, preferences.ValueType>): (key: string, fallback: preferences.ValueType) => preferences.ValueType {
   return (key: string, fallback: preferences.ValueType) => stored[key] ?? fallback;
@@ -33,6 +33,17 @@ export default function hardwareSettingsTest() {
           .filter((o: string[]) => o[0] === 'PageSize').map((o: string[]) => o[1]).join();
       };
       expect(`${page('3')}|${page('7')}`).assertEqual('3|');
+    });
+
+    // left out, the engine would type 小鹤 while the page says the user's own
+    it('a_scheme_of_the_users_own_reaches_the_engine_and_one_that_is_none_does_not', 0, () => {
+      const scheme = (v: string) => {
+        const stored: Record<string, preferences.ValueType> = {};
+        stored[storedAs(SHUANGPIN_SCHEME)] = v;
+        return optionsOf(from(stored)).filter((o: string[]) => o[0] === SHUANGPIN_SCHEME.key).map((o: string[]) => o[1]).join();
+      };
+      expect(['own-0123abcd', 'GB Standard', 'MS', 'Xiaohe', 'own-0123ABCD', 'own-0123abcd/..', 'Gone'].map(scheme).join())
+        .assertEqual('own-0123abcd,GB Standard,MS,,,,');
     });
   });
 }

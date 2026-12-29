@@ -11,7 +11,7 @@ use super::lexicon::entry_of;
 use super::{UserWord, UserWordKind};
 use crate::lattice::{ModelScores, TextWords};
 use crate::learn::imported::spelled;
-use crate::text::{Text, code_points, lossy, u16s};
+use crate::text::{Text, code_points, lossy, offset_by_code_points, u16s};
 use crate::user::RareGrid;
 use crate::user::imports::word_text;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -39,18 +39,13 @@ pub fn pinyins_of(assets: &EngineAssets, texts: &[Text], stray_first: bool) -> H
 
 // each character's start, and the end; None for no text or one too long
 fn offsets_of(text: &[u16]) -> Option<Vec<usize>> {
-    let mut at: Vec<usize> = Vec::new();
-    let mut i = 0;
-    while i < text.len() {
-        at.push(i);
-        let pair = (0xD800..0xDC00).contains(&text[i]) && i + 1 < text.len() && (0xDC00..0xE000).contains(&text[i + 1]);
-        i += if pair { 2 } else { 1 };
+    let mut at = vec![0];
+    let mut end = 0;
+    while end < text.len() {
+        end = offset_by_code_points(text, end, 1);
+        at.push(end);
     }
-    if at.is_empty() || at.len() > MAX_WORD_CHARS {
-        return None;
-    }
-    at.push(text.len());
-    Some(at)
+    (2..=MAX_WORD_CHARS + 1).contains(&at.len()).then_some(at)
 }
 
 // `piecesOf`: every piece of [least] to [MAX_PIECE_CHARS] characters of each text
@@ -99,7 +94,7 @@ fn reading(text: &[u16], at: &[usize], readings: &std::collections::BTreeMap<Tex
     Some(spelled(&syllables))
 }
 
-fn text_words<'d>(assets: &EngineAssets<'d>) -> TextWords<'d, 'd, ModelScores<'d, 'd>> {
+pub(super) fn text_words<'d>(assets: &EngineAssets<'d>) -> TextWords<'d, 'd, ModelScores<'d, 'd>> {
     let model = &assets.pinyin.model;
     TextWords::new(model, assets.index, ModelScores(model))
 }
@@ -221,7 +216,7 @@ impl<'d> Engines<'d> {
         self.forgotten();
     }
 
-    /// `exportWords`: added `幽默 you'mo`, learned with `~` and a count, blocked with `!`.
+    /// The user's words as the lines [import_words](Self::import_words) reads back (no app exports them so): added `幽默 you'mo`, learned with `~` and a count, blocked with `!`.
     pub fn export_words(&mut self) -> Vec<String> {
         let mut learner = self.parts.learner.borrow_mut();
         self.parts.lexicon.borrow_mut().export_words(&mut learner)
@@ -244,7 +239,7 @@ impl<'d> Engines<'d> {
                 u
             })
             .collect();
-        words.sort_by(|a, b| crate::phrase::java_compare(b.count, a.count).then_with(|| a.text.cmp(&b.text)));
+        words.sort_by(|a, b| crate::util::java_compare(b.count, a.count).then_with(|| a.text.cmp(&b.text)));
         // a set's union in Kotlin: a word counted and kept is listed once
         words.dedup_by(|a, b| a.text == b.text);
         words

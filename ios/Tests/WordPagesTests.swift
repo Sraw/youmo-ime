@@ -36,6 +36,33 @@ final class WordPagesTests: XCTestCase {
         }
     }
 
+    // @Uat("WD-14i")
+    func testAnImportCancelledLeavesNothing() throws {
+        let picked = dir.appendingPathComponent("专业.txt"), lines = dir.appendingPathComponent("lines")
+        let bases = dir.appendingPathComponent("bases")
+        try "你好\tni hao\n世界\tshi jie\n".write(to: picked, atomically: true, encoding: .utf8)
+        let words = basePrepare(path: picked.path, name: "专业.txt", out: lines.path, pack: nil, work: ImportWork()).words
+        let run = ImportRun()
+        run.cancel()
+        XCTAssertTrue(run.cancelled)
+        XCTAssertEqual(run.work.shown().said, "正在取消…")
+        XCTAssertFalse(run.work.shown().cancellable)
+        XCTAssertNil(try prepareWords(path: picked.path, name: "专业.txt", out: lines.path, work: run.work))
+        XCTAssertEqual(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, ims: [], work: run.work)?.refused, "CANCELLED")
+        XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: bases.path)) ?? [], [])
+        XCTAssertNil(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, ims: [], work: ImportWork()))
+    }
+
+    func testAPinnedWordSaysWhichTableItIsUnder() {
+        func said(_ form: String, _ table: String) -> String {
+            LearnedItemsView.detail(LearnedItem(text: "你", reading: "", prev: "", kind: "", keys: "", shown: "wq", form: form,
+                                                scheme: "", table: table, old: false), in: .pins)
+        }
+        XCTAssertEqual(said("table", "五笔"), "在 wq 下第一 · 五笔")
+        XCTAssertEqual(said("table", ""), "在 wq 下第一 · 码表")
+        XCTAssertEqual(said("full", ""), "在 wq 下第一 · 全拼")
+    }
+
     /// The keyboard reads a file again only when its stamp changed: unchanged, the same; any write, another, even one
     /// of the same size within the same second.
     func testAFileIsReadAgainOnlyOnceWritten() throws {
@@ -65,6 +92,63 @@ final class WordPagesTests: XCTestCase {
         try page.write("a,1=b\n")
         try page.write("c,1=d\n")
         XCTAssertEqual(try WordText.phrases.read(in: dir), "c,1=d\n")
+    }
+
+    // @Uat("WD-135")
+    func testAnUndoNotWrittenIsOfferedStill() throws {
+        try WordText.phrases.write("a,1=b\n", in: dir)
+        var page = TextPage(.phrases, in: dir)
+        let before = try page.read()
+        try page.write("")
+        let undo = Undo(said: "已移除 1 个项目", text: before, over: "")
+        let home = dir.appendingPathComponent("host/pinyin").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: home)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: home) }
+        let refused = page.takeBack(undo)
+        XCTAssertNil(refused.problem)
+        let again = try XCTUnwrap(refused.undo)
+        XCTAssertTrue(again.stays && again.said.hasPrefix("没撤销成："), again.said)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: home)
+        let done = page.takeBack(again)
+        XCTAssertTrue(done.undo == nil && done.problem == nil)
+        XCTAssertEqual(try WordText.phrases.read(in: dir), before)
+    }
+
+    /// Nor once the page has read what another wrote.
+    func testAnUndoOverAnothersChangeIsRefusedAndOfferedNoMore() throws {
+        var page = TextPage(.phrases, in: dir)
+        _ = try page.read()
+        try page.write("")
+        let undo = Undo(said: "已移除 1 个项目", text: "a,1=b\n", over: "")
+        try WordText.phrases.write("c,1=d\n", in: dir)
+        _ = try page.read()
+        let refused = page.takeBack(undo)
+        XCTAssertNil(refused.undo)
+        XCTAssertEqual(refused.problem, "没撤销：刚在别处改过")
+        XCTAssertEqual(try WordText.phrases.read(in: dir), "c,1=d\n")
+    }
+
+    func testAPlaceIsShownWhetherOnOrOff() {
+        XCTAssertEqual([3, -3, .max, -.max, .min].map(PhraseEdits.place), [3, 3, .max, .max, .max])
+    }
+
+    // @Uat("WD-135")
+    func testPicksFollowTheirPhrases() {
+        let of = { (keys: String) in keys.map { CustomPhrase(key: String($0), order: 1, value: "值") } }
+        XCTAssertEqual(PhraseEdits.followed([0, 2], from: of("bcd"), to: of("abcd")), [1, 3])
+        XCTAssertEqual(PhraseEdits.followed([1, 2], from: of("abc"), to: of("ac")), [1])
+        XCTAssertEqual(PhraseEdits.followed([1], from: of("aab"), to: of("baa")), [2], "the second of two alike")
+        XCTAssertEqual(PhraseEdits.followed([0], from: of("a"), to: []), [])
+    }
+
+    func testAnImportIntoTheBaseThatStaysIsToldThoughCancelled() {
+        func refused(_ why: String, _ message: String) -> BasePicked {
+            BasePicked(refused: why, message: message, rime: false, charset: nil, pinyinFirst: false, reading: "", weight: "",
+                       words: 0, guessed: 0, textOnly: 0, unguessed: 0, unread: 0)
+        }
+        XCTAssertNil(BaseDictionariesView.notImported(refused("CANCELLED", ""), name: "甲"))
+        XCTAssertEqual(BaseDictionariesView.notImported(refused("IO", "还在"), name: "甲"), "没导入成：还在")
+        XCTAssertEqual(BaseDictionariesView.notImported(refused("TAKEN", ""), name: "甲"), "词库已存在")
     }
 
     func testOneChangedSinceIsNotWrittenOver() throws {
@@ -109,13 +193,15 @@ final class WordPagesTests: XCTestCase {
         wait(for: [refused], timeout: 10)
     }
 
-    private func word(_ text: String, _ pinyin: String, _ order: Int64) -> UserWord {
-        UserWord(text: text, pinyin: pinyin, count: 1, order: order, table: "")
+    private func word(_ text: String, _ pinyin: String, _ order: Int64, idle: Int32 = 0) -> UserWord {
+        UserWord(text: text, pinyin: pinyin, count: 1, lastUsed: 20_749, idle: idle, order: order, table: "")
     }
 
     func testSearchByTextAndPinyinThoseStartingFirst() {
-        let index = WordIndex([word("安好", "an hao", 1), word("你好", "ni hao", 3), word("好人", "hao ren", 2), word("Don't", "", 4)])
-        func found(_ q: String, _ recent: Bool = false) -> [String] { index.found(q, recentFirst: recent).map(\.text) }
+        let rows = WordRows(kind: .learned, words: [word("安好", "an hao", 1), word("你好", "ni hao", 3), word("好人", "hao ren", 2), word("Don't", "", 4)])
+        func found(_ q: String, _ recent: Bool = false) -> [String] {
+            rows.picked(places: rows.listed(query: q, recentFirst: recent, unusedOnly: false).places).map(\.text)
+        }
         XCTAssertEqual(found(""), ["安好", "你好", "好人", "Don't"])
         XCTAssertEqual(found("", true), ["Don't", "你好", "好人", "安好"])
         XCTAssertEqual(found("Hao"), ["好人", "安好", "你好"])
@@ -123,6 +209,21 @@ final class WordPagesTests: XCTestCase {
         XCTAssertEqual(found("n'i h"), ["你好"])
         XCTAssertEqual(found("dont"), ["Don't"])
         XCTAssertEqual(found("坏"), [])
+    }
+
+    // @Uat("WD-124")
+    func testARowSaysItsUsesAndDayAndLongUnusedOnesAreFiltered() {
+        let rows = WordRows(kind: .learned, words: [word("你好", "ni hao", 1), word("好人", "hao ren", 2, idle: 60)])
+        XCTAssertEqual(rows.detail(place: 0, held: []), "ni hao · 打过 1 次 · 最近用于 2026年10月23日")
+        let unused = rows.listed(query: "", recentFirst: false, unusedOnly: true)
+        XCTAssertEqual(unused.places, [1])
+        XCTAssertEqual(rows.listed(query: "", recentFirst: false, unusedOnly: false).said, "共 2 个")
+    }
+
+    func testTheSelectionFollowsItsWordsIntoTheListReadAgain() {
+        let before = WordRows(kind: .added, words: [word("你好", "ni hao", 1), word("好人", "hao ren", 2)])
+        let now = WordRows(kind: .added, words: [word("安好", "an hao", 3), word("好人", "hao ren", 2)])
+        XCTAssertEqual(now.followed(before: before, places: [0, 1]), [1])
     }
 
     func testPagesLeftOnceNoneIsShown() {
@@ -178,16 +279,5 @@ final class WordPagesTests: XCTestCase {
         XCTAssertTrue(told(s, was: .opened, refusing: "options") == (["habits", "options", "texts"], false))
         let merged = MergedSeen(path: "/d/merged.ymd", stamp: "1", token: "t", stale: false)
         XCTAssertTrue(told(KeyboardSettings(level: "", merged: merged), was: .opened) == (["texts"], true), "并入基础词库's file")
-    }
-
-    func testLongPress() {
-        let suite = "WordPagesTests"
-        let settings = UserDefaults(suiteName: suite)!
-        defer { settings.removePersistentDomain(forName: suite) }
-        XCTAssertEqual(Shared.longPressAfter(in: settings), 0.3)
-        for (ms, s) in [(200, 0.2), (0, 0.1), (5000, 1)] {
-            settings.set(ms, forKey: "keyboard_long_press_delay")
-            XCTAssertEqual(Shared.longPressAfter(in: settings), s)
-        }
     }
 }

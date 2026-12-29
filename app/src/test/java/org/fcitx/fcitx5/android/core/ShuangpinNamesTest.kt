@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.core
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.SchemeMigration
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,9 +19,9 @@ import org.robolectric.annotation.Config
 class ShuangpinNamesTest {
 
     @Test
-    fun everySchemeOfferedOrDroppedIsNamed() {
+    fun everySchemeOfTheAppsIsNamed() {
         val context = RuntimeEnvironment.getApplication()
-        val unnamed = (EngineSettings.SCHEMES.keys + SchemeMigration.RETIRED).filter { ShuangpinNames.of(context, it) == null }
+        val unnamed = EngineSettings.SCHEMES.keys.filter { ShuangpinNames.of(context, it) == null }
         assertEquals(emptyList<String>(), unnamed)
     }
 }

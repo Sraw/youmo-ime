@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.net.Uri
+import android.os.Looper
 import android.text.SpannableString
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
@@ -16,6 +17,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import androidx.preference.TwoStatePreference
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -33,10 +35,12 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.shuangpinKeys
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
 import org.fcitx.fcitx5.android.ui.main.settings.PinyinCustomPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.UserWordsFragment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,6 +52,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.time.Duration
 import java.util.concurrent.CountDownLatch
 
 @RunWith(RobolectricTestRunner::class)
@@ -144,6 +149,20 @@ class WordsPagesUatTest : SettingsPageUat() {
         }
         assertRows(
             "failed: not undone, said so" to { undoSays(LearningResult.Failed, R.string.learning_undo_failed) },
+            "and offered again" to {
+                until("offered") { s(R.string.learning_undo) in shown() }
+                api.calls.clear()
+                view(s(R.string.learning_undo)).performClick()
+                until("asked again") { "learning(Undo(token=9))" in api.calls }
+            },
+            "let go of once no longer offered" to {
+                until("offered") { s(R.string.learning_undo) in shown() }
+                assertFalse(api.calls.toString(), "learning(UndoGone(token=9))" in api.calls)
+                until("gone") {
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+                    "learning(UndoGone(token=9))" in api.calls
+                }
+            },
             "no longer to be taken back: said so" to { undoSays(LearningResult.Unavailable, R.string.learning_undo_gone) },
         )
     }
@@ -177,6 +196,32 @@ class WordsPagesUatTest : SettingsPageUat() {
         until("recent first") { shown().indexOf("鲸喵屿") in 0 until shown().indexOf("汪小明") }
         open(SettingsRoute.UserWordList(UserWord.Kind.BLOCKED.name))
         until("blocked") { "是" in shown() }
+    }
+
+    @Test
+    @Uat("WD-124")
+    fun theLongUnusedAloneAreListedAndPicked() {
+        val today = (System.currentTimeMillis() / 86_400_000L).toInt()
+        fun learned(text: String, pinyin: String, lastUsed: Int, idle: Int) =
+            UserWord(text, pinyin, UserWord.Kind.LEARNED, count = 2f, lastUsed = lastUsed, idle = idle)
+        val old = learned("汪小明", "wang xiao ming", today - 90, 61)
+        words(old, learned("鲸喵屿", "jing miao yu", today, 0), learned("澜境花园", "lan jing hua yuan", UserWord.NEVER, UserWord.NEVER))
+        var removed = emptyList<UserWord>()
+        api.learned = { op ->
+            if (op is LearningOp.RemoveWords) { removed = op.words; api.userWords.removeAll(op.words.toSet()) }
+            LearningResult.Done()
+        }
+        open(SettingsRoute.UserWordList(UserWord.Kind.LEARNED.name))
+        until("listed") { "澜境花园" in shown() }
+        val menu = shadowOf(activity).optionsMenu
+        val unused = (0 until menu.size()).map { menu.getItem(it) }.first { it.title.toString() == s(R.string.learning_filter_unused) }
+        unused.javaClass.getMethod("invoke").invoke(unused)
+        until("one of three") { "汪小明" in shown() && "鲸喵屿" !in shown() && "澜境花园" !in shown() }
+        clickable(view("汪小明")).performLongClick()
+        idle()
+        deleteSelected().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        until("none left, of two") { s(R.string.learning_filter_unused_none, 2) in shown() }
+        assertEquals(listOf(old), removed)
     }
 
     private fun listedPage(what: LearningOp.Listed, items: List<ListedItem>) {
@@ -295,6 +340,27 @@ class WordsPagesUatTest : SettingsPageUat() {
         assertTrue(api.calls.toString(), "learning(RestoreCorrection(texts=[teh]))" in api.calls)
     }
 
+    @Test
+    @Uat("WD-133")
+    fun englishWordsForgottenAreTakenBack() {
+        val teh = UserWord("teh", "", UserWord.Kind.LEARNED, count = 3f, neverCorrected = true)
+        api.englishWords += teh
+        api.learned = { op ->
+            when (op) {
+                is LearningOp.ForgetEnglish -> { api.englishWords.removeAll { it.text in op.texts }; LearningResult.Done(9) }
+                is LearningOp.Undo -> { api.englishWords += teh; LearningResult.Done() }
+                else -> LearningResult.Done()
+            }
+        }
+        open(SettingsRoute.UserWordList(UserWord.Kind.LEARNED.name, english = true))
+        until("listed") { "teh" in shown() }
+        act("teh", R.string.forget_word)
+        until("forgotten") { "teh" !in shown() && activity.resources.getQuantityString(R.plurals.learning_removed, 1, 1) in shown() }
+        view(s(R.string.learning_undo)).performClick()
+        until("back") { "teh" in shown() }
+        assertTrue(api.calls.toString(), "learning(Undo(token=9))" in api.calls)
+    }
+
     private fun wordDialog(text: String, pinyin: String) {
         val d = dialog()
         val (t, p) = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<EditText>().toList()
@@ -323,11 +389,17 @@ class WordsPagesUatTest : SettingsPageUat() {
     }
 
     @Test
-    @Uat("WD-03")
+    @Uat("WD-03", "WD-127")
     fun aWordAddedByHandListedCountedEditedDeleted() {
         api.learned = { op ->
-            if (op is LearningOp.RemoveWords) api.userWords.removeAll(op.words.toSet())
-            LearningResult.Done()
+            when {
+                op is LearningOp.RemoveWords -> api.userWords.removeAll(op.words.toSet())
+                op is LearningOp.EditWord && op.pinyin.contains(' ') -> {
+                    api.userWords.remove(op.word)
+                    api.userWords += UserWord(op.text, op.pinyin, UserWord.Kind.ADDED)
+                }
+            }
+            if (op is LearningOp.EditWord && !op.pinyin.contains(' ')) LearningResult.Unavailable else LearningResult.Done()
         }
         assertEquals(activity.resources.getQuantityString(R.plurals.word_count, 0, 0), addedCount())
         open(SettingsRoute.UserWordList(UserWord.Kind.ADDED.name))
@@ -344,7 +416,14 @@ class WordsPagesUatTest : SettingsPageUat() {
         assertEquals(listOf("澜境花园", "lan jing hua yuan"), fields)
         wordDialog("澜境公园", "lan jing gong yuan")
         until("edited") { "澜境公园" in shown() && "澜境花园" !in shown() }
-        assertTrue(api.calls.toString(), "addUserWord(澜境公园, lan jing gong yuan)" in api.calls)
+        assertTrue(api.calls.toString(), api.calls.any { it.startsWith("learning(EditWord(") && "text=澜境公园, pinyin=lan jing gong yuan" in it })
+        act("澜境公园", R.string.edit)
+        wordDialog("澜境公园", "lan")
+        val pinyin = KeyboardHarness.all(dialog().window!!.decorView).filterIsInstance<EditText>().toList()[1]
+        assertEquals(s(R.string.word_pinyin_invalid), pinyin.error?.toString())
+        dialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        assertEquals(listOf("lan jing gong yuan"), api.userWords.map { it.pinyin })
         act("澜境公园", R.string.delete)
         until("deleted") { "澜境公园" !in shown() }
         assertTrue(api.userWords.toString(), api.userWords.isEmpty())
@@ -459,7 +538,7 @@ class WordsPagesUatTest : SettingsPageUat() {
     @Test
     @Uat("WD-37a")
     fun anImportFillsTheCustomPhrasesToTheirLimitAndSaysTheRest() {
-        val max = PinyinCustomPhraseFragment.MAX_PHRASES
+        val max = 5000
         // one with a digit is not a phrase's line, and the page would read none
         CustomPhraseManager.save((1 until max).map { PinyinCustomPhrase("k", 1, "词$it") })
         try {
@@ -477,6 +556,24 @@ class WordsPagesUatTest : SettingsPageUat() {
             val saved = phrasesSaved()
             assertEquals(max + 1, saved.size)
             assertTrue("zz,1=乙乙" in saved)
+        } finally {
+            CustomPhraseManager.save(emptyList())
+        }
+    }
+
+    // one turned off and then edited stays off, and no row is dragged: 候选位置 orders them
+    @Test
+    @Uat("WD-136")
+    fun aCustomPhraseTurnedOffStaysOffWhenEdited() {
+        val off = PinyinCustomPhrase("dz", 1, "北京市").copyEnabled(false)
+        CustomPhraseManager.save(listOf(off))
+        try {
+            tapPhrase("北京市")
+            phraseDialog(null, null, "上海市")
+            assertFalse(KeyboardHarness.all(activity.window.decorView).filterIsInstance<RecyclerView>().map { it.adapter }.filterIsInstance<DynamicListAdapter<*>>().single().enableOrder)
+            open(SettingsRoute.About)
+            until("saved") { "reloadEngine()" in api.calls }
+            assertEquals(listOf(PinyinCustomPhrase("dz", 1, "上海市").copyEnabled(false)), CustomPhraseManager.load().toList())
         } finally {
             CustomPhraseManager.save(emptyList())
         }

@@ -19,22 +19,18 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords.Problem
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
-import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import org.fcitx.fcitx5.android.ui.main.addEditDeleteMenu
@@ -52,48 +48,52 @@ import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.verticalLayout
 import splitties.views.setPaddingDp
 import timber.log.Timber
-import java.io.File
 import java.io.IOException
 import java.time.LocalDate
 
-/** Saved over the keyboard's meanwhile deletions as the page is left and reread as it returns, so an edit never restores them. */
-class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> {
+class CommonWordsFragment : Fragment(), HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
 
     private lateinit var ui: BaseDynamicListUi<CommonWords.Word>
 
-    // false till read, or when unreadable: nothing saved over it
-    private var readable = false
+    private val dialogs = PageDialogs(this)
 
-    // an import or export delivered before it ends waits on it
-    private var read: Job? = null
+    override val typed get() = dialogs.typed
 
-    // what the keyboard changed since is kept on save
-    private var loaded = CommonWords.EMPTY
+    private val kept = KeptList(
+        this, "common words", { ui },
+        // a later version's file is not shown, so as not to be saved over
+        load = { load().also { if (it.newer) throw IOException(appContext.getString(R.string.common_words_newer)) } },
+        rows = CommonWords::words,
+        saveOver = { base, words -> CommonWordsManager.saveOver(base, CommonWords.of(words)) },
+        refused = { if (it is CommonWordsManager.Newer) appContext.toast(R.string.common_words_newer) else appContext.toast(it) },
+    )
 
-    private var dirty = false
-
-    private var saving: Deferred<Boolean>? = null
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        dialogs.save(outState)
+    }
 
     private lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var exportLauncher: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dialogs.restore(savedInstanceState)
         importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { it?.let(::importWords) }
         exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(::exportWords) }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        readable = false
+        kept.forget()
         ui = object : BaseDynamicListUi<CommonWords.Word>(
             requireContext(),
             Mode.FreeAdd("", converter = { CommonWords.Word("", IntArray(0), emptyList()) }),
             emptyList(),
         ) {
             override fun updateFAB() {
-                if (readable) super.updateFAB() else fab.hide()
+                if (kept.readable) super.updateFAB() else fab.hide()
             }
 
             override fun showEntry(x: CommonWords.Word) = "${x.text} → ${x.replacements.joinToString("、")}"
@@ -113,7 +113,6 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
                 edit(title, entry, block)
             }
         }
-        ui.addOnItemChangedListener(this)
         ui.addTouchCallback()
         ui.setViewModel(viewModel)
         return ui.root
@@ -149,17 +148,16 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
             add(pinyinLayout, lParams(matchParent))
             add(replacementsLayout, lParams(matchParent))
         }
-        AlertDialog.Builder(ctx)
+        val dialog = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setView(layout)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
             .apply {
-                if (entry != null) setNeutralButton(R.string.delete) { _, _ ->
-                    rowOf(entry).takeIf { it >= 0 }?.let { ui.removeItem(it) }
-                }
+                if (entry != null) setNeutralButton(R.string.delete) { _, _ -> rowOf(entry).takeIf { it >= 0 }?.let { ui.removeItem(it) } }
             }
             .show()
+        dialogs.own(dialog, of = entry?.text)
             .onPositiveButtonClick onClick@{
                 val text = textField.str.trim()
                 val pinyin = pinyinField.str
@@ -237,24 +235,11 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        read = viewLifecycleOwner.lifecycleScope.launch {
-            val words = try {
-                // a later version's file is not shown, so as not to be saved over
-                withContext(Dispatchers.IO) { load() }.also { if (it.newer) throw IOException(getString(R.string.common_words_newer)) }
-            } catch (e: IOException) {
-                Timber.w(e, "common words")
-                requireContext().toast(e)
-                findNavController().popBackStack()
-                return@launch
+        kept.read {
+            dialogs.askAgain { of ->
+                val entry = ui.entries.firstOrNull { it.text == of }
+                edit(getString(if (entry == null) R.string.add else R.string.edit), entry) { ui.addItem(item = it) }
             }
-            loaded = words
-            // shown, not added: an add offered an undo that deleted the words read
-            ui.showAll(words.words)
-            dirty = false
-            readable = true
-            ui.updateFAB()
-            requireActivity().invalidateMenu()
-            viewModel.toolbarButton.value = if (ui.entries.isNotEmpty()) ButtonMode.EDIT else ButtonMode.NONE
         }
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
@@ -262,46 +247,37 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
             R.string.import_file to { importLauncher.launch("*/*") },
             R.string.export_file to { exportLauncher.launch("youmo-common-words-${LocalDate.now()}.txt") },
             R.string.delete_all to { deleteAll() },
-            enabled = { readable },
+            enabled = { kept.readable },
         )
     }
 
     @VisibleForTesting
     internal fun deleteAll() {
         if (ui.entries.isEmpty()) return
-        AlertDialog.Builder(requireContext())
-            .setMessage(getString(R.string.common_words_delete_all, ui.entries.size))
-            .setPositiveButton(R.string.delete_all) { _, _ -> ui.removeItems(0, ui.entries.size) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        dialogs.own(
+            AlertDialog.Builder(requireContext())
+                .setMessage(getString(R.string.common_words_delete_all, ui.entries.size))
+                .setPositiveButton(R.string.delete_all) { _, _ -> ui.removeItems(0, ui.entries.size) }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show(),
+        )
     }
 
     @VisibleForTesting
-    internal fun importWords(uri: Uri) {
-        val ctx = requireContext()
-        lifecycleScope.launch {
-            read?.join()
-            if (!readable) return@launch
-            ctx.showingFileErrors("common words import") {
-                val text = withContext(Dispatchers.IO) {
-                    importedText(ctx, ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
-                }
-                val asked = ArrayList<String>()
-                withContext(Dispatchers.Default) { CommonWords.parse(text) { asked += it; emptyMap() } }
-                val guessed = if (asked.isEmpty()) emptyMap() else try {
-                    viewModel.fcitx.runOnReady { pinyinsOf(asked) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                    // read without them: those lines said to lack their pinyin
-                    Timber.w(e, "common words: the import's pinyin")
-                    emptyMap()
-                }
-                val parsed = withContext(Dispatchers.Default) { CommonWords.parse(text) { guessed } }
-                val imported = CommonWords.of(ui.entries.toList()).importing(parsed.words)
-                confirmImport(parsed, imported)
-            }
+    internal fun importWords(uri: Uri) = kept.import(uri) { text ->
+        val asked = ArrayList<String>()
+        withContext(Dispatchers.Default) { CommonWords.parse(text) { asked += it; emptyMap() } }
+        val guessed = if (asked.isEmpty()) emptyMap() else try {
+            viewModel.fcitx.runOnReady { pinyinsOf(asked) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // read without them: those lines said to lack their pinyin
+            Timber.w(e, "common words: the import's pinyin")
+            emptyMap()
         }
+        val parsed = withContext(Dispatchers.Default) { CommonWords.parse(text) { guessed } }
+        confirmImport(parsed, CommonWords.of(ui.entries.toList()).importing(parsed.words))
     }
 
     private fun confirmImport(parsed: CommonWords.Read, imported: CommonWords.Imported) {
@@ -313,7 +289,7 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
             reasons.take(REASONS_SHOWN).forEach { append('\n').append(it) }
             if (reasons.size > REASONS_SHOWN) append("\n…")
         }
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.import_file)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -321,115 +297,34 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
                 requireContext().showingFileErrors("common words import") {
                     val now = CommonWords.of(ui.entries.toList()).importing(parsed.words)
                     if (now.added + now.updated == 0) return@setPositiveButton
-                    // shown whole: an add offered an undo that deleted the pre-import words too
-                    ui.showAll(now.words.words)
-                    dirty = true
+                    ui.changeAll(now.words.words, getString(R.string.common_words_import_done, now.added, now.updated)) {}
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(dialog)
     }
 
     @VisibleForTesting
-    internal fun exportWords(uri: Uri) {
-        val ctx = requireContext()
-        lifecycleScope.launch {
-            read?.join()
-            if (!readable) return@launch
-            val base = loaded
-            val mine = CommonWords.of(ui.entries.toList())
-            ctx.showingFileErrors("common words export") {
-                withContext(Dispatchers.IO) {
-                    // keeps the file's unread lines: an export moved to another phone loses none
-                    val words = CommonWords.merged(base, mine, base)
-                    val temp = File(ctx.cacheDir, "commonwords.export")
-                    try {
-                        CommonWordsManager.write(words, temp)
-                        ctx.contentResolver.openOutputStreamOrThrow(uri).use { out -> temp.inputStream().use { it.copyTo(out) } }
-                    } finally {
-                        temp.delete()
-                    }
-                }
-            }
-        }
-    }
-
-    override fun onItemAdded(idx: Int, item: CommonWords.Word) {
-        dirty = true
-    }
-
-    override fun onItemRemoved(idx: Int, item: CommonWords.Word) {
-        dirty = true
-    }
-
-    override fun onItemUpdated(idx: Int, old: CommonWords.Word, new: CommonWords.Word) {
-        dirty = true
-    }
-
-    override fun onItemRemovedBatch(indexed: List<Pair<Int, CommonWords.Word>>) {
-        dirty = true
-    }
-
-    override fun onItemAddedBatch(indexed: List<Pair<Int, CommonWords.Word>>) {
-        dirty = true
-    }
-
-    private fun save() {
-        if (!readable || !dirty) return
-        dirty = false
-        val words = CommonWords.of(ui.entries.toList())
-        val base = loaded
-        // outlives the page, whose scope leaving cancels; begun at once: a recreated page reads the file next
-        val saved = FcitxApplication.getInstance().coroutineScope.async(Dispatchers.Main.immediate) {
-            try {
-                loaded = withContext(Dispatchers.IO) { CommonWordsManager.saveOver(base, words) }
-                true
-            } catch (e: IOException) {
-                Timber.w(e, "common words")
-                if (e is CommonWordsManager.Newer) appContext.toast(R.string.common_words_newer) else appContext.toast(e)
-                dirty = true
-                false
-            }
-        }
-        saving = saved
-        val fcitx = viewModel.fcitx
-        fcitx.lifecycleScope.launch(Dispatchers.Main.immediate) {
-            fcitx.runOnReady<Unit> { if (saved.await()) reloadEngine() }
-        }
-    }
-
-    /** Shown only if the user changed nothing since: else the rows would restore what the keyboard deleted. */
-    private fun readAgain() {
-        if (!readable || dirty) return
-        val pending = saving
-        viewLifecycleOwner.lifecycleScope.launch {
-            pending?.await()
-            val now = try {
-                withContext(Dispatchers.IO) { load() }
-            } catch (e: IOException) {
-                Timber.w(e, "common words: read again")
-                return@launch
-            }
-            if (dirty || now.newer) return@launch
-            loaded = now
-            if (now.words != ui.entries) ui.showAll(now.words)
-        }
+    internal fun exportWords(uri: Uri) = kept.export(uri) { base, words, to ->
+        // keeps the file's unread lines: an export moved to another phone loses none
+        CommonWordsManager.export(CommonWords.merged(base, CommonWords.of(words), base), to)
     }
 
     override fun onStart() {
         super.onStart()
-        readAgain()
+        kept.readAgain()
     }
 
     override fun onStop() {
-        save()
+        kept.save { viewModel.fcitx }
         ui.exitMultiSelect()
         super.onStop()
     }
 
-    override fun onDestroy() {
-        ui.removeItemChangedListener()
-        super.onDestroy()
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     companion object : SearchablePage {

@@ -3,7 +3,7 @@
 | Where | What |
 |---|---|
 | `addon/src` | fcitx5's side: a thin C++ shell that turns fcitx5's keys, fields and candidate list into the calls of `door.h` and back. Compiled by GCC with libstdc++ against fcitx5 5.0.21, the oldest one supported: it loads in every newer one |
-| `addon/door` | Those calls, a Rust static library: the shared `Link` to the engine (150 ms a key, the breaker, the redial), X11's keys as the engine has them, which programs are terminals, whose a word is that was begun with no engine, what the engine may be told of the text before the cursor, and when to stop starting one |
+| `addon/door` | Those calls, a Rust static library: the shared `Link` to the engine (400 ms a key, 150 ms just after a miss, the breaker, the redial), X11's keys as the engine has them, which programs are terminals, whose a word is that was begun with no engine, what the engine may be told of the text before the cursor, and when to stop starting one |
 | `engine` | `youmo-engine`, the one process a user has: the shared `serve` on Linux's answers. The session's D-Bus starts it (`engine/data`) as the first shell asks, and has its name once its socket is there; one that cannot run ends with 1 or 2, says why on standard error and in `$XDG_RUNTIME_DIR/youmo/ended`, and after three that ended before they served a minute the addon starts no more and says so over the word being typed |
 | `common` | Where the user's folder is, the engine's name and why one ended, for all of them |
 

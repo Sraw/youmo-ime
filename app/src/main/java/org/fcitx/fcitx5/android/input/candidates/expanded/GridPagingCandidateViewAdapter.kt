@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.ReadingSpan
+import org.fcitx.fcitx5.android.utils.appContext
 import splitties.dimensions.dp
 import splitties.views.dsl.core.matchParent
 
@@ -35,14 +36,23 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     companion object {
         // 20f here is chosen randomly, since we only care about the ratio
         private const val TEXT_SIZE = 20f
+
+        // a page read in has every word before it asked again, in order: fewer kept than are listed would find none
+        private const val WIDTHS_KEPT = 4096
     }
 
     // the input view, and with it this adapter, is made anew when 候选字号 changes
     private val textSp = ThemeManager.prefs.candidateTextSize.getValue()
     private val textScale = textSp / CandidateBarHeight.DEFAULT_TEXT_SP.toFloat()
 
-    private val measuredWidths = object : LruCache<String, Float>(200) {
-        private val cachedPaint = Paint().apply { textSize = TEXT_SIZE }
+    // the words' own: a wide font measured as the system's is squeezed into its cell
+    private val drawnTypeface = SceneBar.typeface(theme, SceneBar.of(appContext, theme).plain)
+
+    private val measuredWidths = object : LruCache<String, Float>(WIDTHS_KEPT) {
+        private val cachedPaint = Paint().apply {
+            textSize = TEXT_SIZE
+            typeface = drawnTypeface
+        }
         private val cachedRect = Rect()
         override fun create(key: String): Float {
             cachedPaint.getTextBounds(key, 0, key.length, cachedRect)
@@ -50,7 +60,10 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
         }
     }
 
-    private val labelPaint = Paint().apply { textSize = TEXT_SIZE }
+    private val labelPaint = Paint().apply {
+        textSize = TEXT_SIZE
+        typeface = drawnTypeface
+    }
 
     fun measureWidth(position: Int): Float {
         // the span lookup reads ahead of what is shown: getItem would have Paging load for it
@@ -59,15 +72,19 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
         val label = SceneBar.label(bar?.labelStyle, position + offset).let { if (it.isEmpty()) 0f else labelPaint.measureText(it) / TEXT_SIZE * textScale }
         if (candidate.readings.isEmpty()) return label + measuredWidths[candidate.textWithComment()] * textScale
         val hint = EngineState.candidateReading.value == ReadingStyle.OFF
-        val key = listOf(hint, candidate.text, candidate.readings.joinToString("\u0001"), candidate.comment, candidate.spaceBetweenComment)
+        val key = listOf(hint, candidate.shown, candidate.readings.joinToString("\u0001"), candidate.comment, candidate.spaceBetweenComment)
             .joinToString("\u0000")
         return label + (annotatedWidths[key] ?: annotatedWidth(candidate, hint).also { annotatedWidths.put(key, it) })
     }
 
     // measured once each as the grid lays out again and again
-    private val annotatedWidths = LruCache<String, Float>(200)
+    private val annotatedWidths = LruCache<String, Float>(WIDTHS_KEPT)
 
-    private val readingPaint = TextPaint()
+    /** Words measured so far, one asked for again after it was dropped counted again. */
+    @VisibleForTesting
+    internal val wordsMeasured get() = measuredWidths.missCount() + annotatedWidths.missCount()
+
+    private val readingPaint = TextPaint().apply { typeface = drawnTypeface }
 
     // with no bar yet, the window's own [context]'s scenes where there is one, the app's where none (measuring)
     private fun barPercent(context: Context? = null): Double = bar?.heightPercent ?: context?.let(SceneBar::heightPercent) ?: SceneBar.heightPercent()
@@ -83,9 +100,9 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
             val fm = paint.fontMetrics
             val bar = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, RustBar.heightDp(textSp, ReadingStyle.OFF, barPercent()).toFloat(), metrics)
             val baseline = (bar - (fm.bottom - fm.top)) / 2 - fm.top
-            ReadingSpan.annotate(annotated, candidate.text, candidate.readings, 0, ReadingSpan.hintSize(paint, baseline, floor), baseline)
+            ReadingSpan.annotate(annotated, candidate.shown, candidate.readings, 0, ReadingSpan.hintSize(paint, baseline, floor), baseline)
         } else {
-            ReadingSpan.annotate(annotated, candidate.text, candidate.readings, 0, floor = floor)
+            ReadingSpan.annotate(annotated, candidate.shown, candidate.readings, 0, floor = floor)
         }
         if (candidate.comment.isNotBlank()) annotated.append(if (candidate.spaceBetweenComment) " " else "").append(candidate.comment)
         return Layout.getDesiredWidth(annotated, paint) / paint.textSize * textScale

@@ -126,11 +126,6 @@ pub fn push_code_point(out: &mut Text, c: u32) {
     }
 }
 
-/// `String.codePoints().toArray()`.
-pub fn code_point_array(s: &[u16]) -> Vec<u32> {
-    code_points(s).collect()
-}
-
 /// `String(codePoints, 0, n)`.
 pub fn from_code_points(cs: &[u32]) -> Text {
     let mut out = Text::with_capacity(cs.len());

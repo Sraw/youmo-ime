@@ -46,7 +46,7 @@ class GlideInput(
     private val strokes: () -> Boolean = { false },
     // a stroke or tone drawn, a two-finger swipe's command
     private val act: (KeyAction) -> Unit = {},
-    // 笔画筛选灵敏度
+    // 筛选灵敏度
     private val strokeLift: () -> StrokeLift = { AppPrefs.getInstance().keyboard.strokeLift.getValue() },
     // the key at a down never starts a stroke (只从没有下滑命令的键起笔)
     private val keyOnly: (x: Float, y: Float) -> Boolean = { _, _ -> false },

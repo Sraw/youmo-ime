@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.core
 
 import kotlinx.coroutines.flow.SharedFlow
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -25,8 +24,11 @@ import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 
-/** Every call is dispatched to the fcitx thread, so any coroutine may call. */
-interface HostApi : TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationApi, LexiconApi, LearningApi {
+/**
+ * What the host last said, kept by it: each is read where it lies, on any thread, with nothing dispatched or waited for
+ * ([HostConnection.cached][org.fcitx.fcitx5.android.daemon.HostConnection.cached]). Nothing that works or suspends goes here.
+ */
+interface HostCached {
 
     val eventFlow: SharedFlow<HostEvent>
 
@@ -42,6 +44,9 @@ interface HostApi : TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationAp
     /** Null while no host has said (none started, or stopped). */
     val punctuationCached: Map<String, String>?
 
+    /** What a Chinese input method's punctuation keys type, whichever is on or first (a settings page's keys); null as [punctuationCached]. */
+    val chinesePunctuationCached: Map<String, String>?
+
     val fullWidthCached: Boolean
 
     val clientPreeditCached: FormattedText
@@ -56,6 +61,10 @@ interface HostApi : TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationAp
 
     /** For the hardware keyboard's window; EMPTY once a bulk list was sent since. */
     val pagedCached: HostEvent.Paged
+}
+
+/** Every call is dispatched to the fcitx thread, so any coroutine may call. */
+interface HostApi : HostCached, TypingApi, InputMethodsApi, EngineSettingsApi, LexiconApi, LearningApi {
 
     suspend fun save()
 
@@ -105,6 +114,9 @@ interface TypingApi {
     suspend fun tapCode(position: Int)
 
     suspend fun triggerQuickPhrase()
+
+    /** What candidate [index] of the whole list says now, of variables; null for another. */
+    suspend fun candidateNow(index: Int): String?
 
     /** Null for ＋添加, or none shown. */
     suspend fun quickPhraseAt(index: Int): QuickPhraseBook.Found?
@@ -157,6 +169,9 @@ interface TypingApi {
     suspend fun offerGlide(glide: Glide): Boolean
 
     suspend fun tableKeys(im: String): Set<Char>
+
+    /** The keyboard a 码表 is typed on changed ([EngineState.tableBoard]): what its keys show, asked anew. */
+    suspend fun tableShown()
 }
 
 interface InputMethodsApi {
@@ -184,12 +199,6 @@ interface EngineSettingsApi {
 
     /** Only those given are set, so a page never writes back what another changed. */
     suspend fun setImOptions(im: String, values: Map<String, String>)
-}
-
-/** Read only: no page edits it any more. */
-interface PunctuationApi {
-
-    suspend fun punctuationMap(lang: String): List<PunctuationMapEntry>
 }
 
 interface LexiconApi {
@@ -257,13 +266,9 @@ interface LexiconApi {
     /** False if it does not read so. */
     suspend fun blockUserWord(text: String, pinyin: String): Boolean
 
-    suspend fun removeUserWords(words: List<UserWord>)
-
     suspend fun englishWords(): List<UserWord>
 
     suspend fun addEnglishWord(text: String): Boolean
-
-    suspend fun forgetEnglishWords(texts: List<String>)
 
     /** [lines] are read on fcitx's thread: give a local file, not a provider's stream, whose slowness would hold up the keyboard. */
     suspend fun importUserWords(lines: Sequence<String>, fileName: String): ImportLayer.Imported

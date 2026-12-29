@@ -39,9 +39,6 @@ class NineKeyLettersTest {
         assertEquals('2', keys.key('a'))
         assertEquals('5', keys.key('5'))
         assertEquals(listOf("22", "25"), keys.typings("ba"))
-        assertTrue(keys.sameKey('5', 'a'))
-        assertTrue(keys.sameKey('A', 'j'))
-        assertFalse(keys.sameKey('B', 'j'))
         assertEquals("l", keys.missing)
         assertEquals(emptyList<String>(), keys.typings("lai"))
     }
@@ -101,8 +98,6 @@ class NineKeyLettersTest {
         assertFalse(g14.isCode('2'))
         assertFalse(g14.isCode('b'))
         assertEquals("", g14.missing)
-        assertTrue(g14.sameKey(g14Code('b'), 'n'))
-        assertTrue(g14.sameKey('N', 'b'))
         // what cannot be read is shown and committed as its keys' first letters, never as a code
         assertEquals("ub", g14.asTyped(g14("ui bn")))
         assertEquals("ni'g", g14.asTyped("Ni'${g14("gh")}"))

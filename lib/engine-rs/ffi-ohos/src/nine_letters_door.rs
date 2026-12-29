@@ -2,50 +2,39 @@
 //! and the letters on no key, by the engine's `NineKeyLetters`.
 //! As ffi-ios's door of the same name.
 
+use std::collections::HashMap;
+use youmo_board::key_resolver::BesideOne;
+use youmo_board::key_slots;
 use youmo_engine::pinyin::NineKeyLetters;
 
-// 2–9, Android's `serialize`: as many keys, comma-separated
-const KEYS: usize = 8;
-
-fn read(text: &str) -> NineKeyLetters {
-    NineKeyLetters::parse(text)
-}
-
-fn keys(l: &NineKeyLetters) -> Vec<String> {
-    (b'2'..=b'9').map(|d| String::from_utf16_lossy(l.letters(u16::from(d)))).collect()
-}
-
-// Android's `serialize`: none where every key is a phone's
-fn kept(l: &NineKeyLetters) -> String {
-    if l == NineKeyLetters::standard() { String::new() } else { keys(l).join(",") }
-}
-
-// the letters of 2–9 as t9_letters has them: boards_door's nineLetters
 /// A phone's letters of 2–9.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn nine_letters_standard() -> Vec<String> {
-    keys(NineKeyLetters::standard())
+    NineKeyLetters::standard().phone_keys()
+}
+
+/// What 1 shows with nothing typed, with `key_lists` and `scroll_lists` as stored, marks as
+/// `punctuation` has them typed; empty: ,.?!.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn nine_one(punctuation: HashMap<String, String>, lists: String, scroll: String) -> Vec<String> {
+    key_slots::nine_one(
+        &lists,
+        punctuation.into_iter().collect(),
+        BesideOne { lists: scroll.into(), ..BesideOne::default() },
+    )
 }
 
 /// `t9_letters` [text] with key [digit]'s (the digit's character code) letters [typed]: a–z, each once, at most five; none typed, a phone's (the
 /// field's hint), not a key typing nothing.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn nine_letters_edited(text: String, digit: u32, typed: String) -> String {
-    let mut all = keys(&read(&text));
-    let Some(k) = u8::try_from(digit).ok().and_then(|d| d.checked_sub(b'2')).map(usize::from).filter(|k| *k < KEYS)
-    else {
-        return kept(&read(&text));
-    };
-    let mine = keys(&NineKeyLetters::of(&[typed.as_str()])).swap_remove(0);
-    all[k] = if mine.is_empty() { nine_letters_standard().swap_remove(k) } else { mine };
-    kept(&NineKeyLetters::of(&all.iter().map(String::as_str).collect::<Vec<_>>()))
+    NineKeyLetters::edited(&text, digit, &typed)
 }
 
 /// The letters a–z on no key of [text]'s: a pinyin with one cannot be typed.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn nine_letters_missing(text: String) -> String {
-    let all = keys(&read(&text)).concat();
-    ('a'..='z').filter(|c| !all.contains(*c)).collect()
+    NineKeyLetters::missing(&text)
 }
 
 #[cfg(test)]
@@ -54,6 +43,15 @@ mod tests {
 
     fn nine_letters(text: String) -> Vec<String> {
         crate::boards::nine_letters(&text)
+    }
+
+    #[test]
+    fn one_is_drawn_with_the_first_of_its_long_press() {
+        let marks = HashMap::from([(":".to_string(), "：".to_string())]);
+        assert_eq!(nine_one(marks, String::new(), String::new()).concat(), "：;~^");
+        assert_eq!(nine_one(HashMap::new(), String::new(), String::new()).concat(), ":;~^");
+        assert_eq!(nine_one(HashMap::new(), "@2\nt9/1\tset\t*\t@\t~".into(), String::new()).concat(), "@~");
+        assert!(nine_one(HashMap::new(), String::new(), "@1\nnine\tt|~".into()).is_empty());
     }
 
     #[test]

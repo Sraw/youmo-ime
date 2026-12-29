@@ -18,8 +18,14 @@ data class EngineSettings(
     /** 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off. */
     val shuangpinUnpairedSlips: Boolean = false,
     val fuzzy: Set<Fuzzy> = emptySet(),
+    /** 模糊音和精确的一起排: what a [fuzzy] pair reads ranks with the exact. */
+    val fuzzyEven: Boolean = false,
     /** Whether neighbour slips and common misspellings are read as meant. */
     val typos: Boolean = true,
+    /** Whether a key pressed twice, one left out and two neighbouring ones swapped are read as meant. */
+    val keyTwice: Boolean = false,
+    val keyMissed: Boolean = false,
+    val keysSwapped: Boolean = false,
     val prediction: Boolean = true,
     /** 空格上屏联想词: a space takes the first prediction shown, in pinyin and the tables. */
     val spacePicksPrediction: Boolean = false,
@@ -57,14 +63,17 @@ data class EngineSettings(
     val wubi98: Boolean = false,
     /** 符号候选. */
     val symbols: Boolean = false,
-    /** 辅助码's table, [AUX_OFF], [AUX_ZIRANMA] or [AUX_IMPORTED]. */
+    /** 辅助码's table, one of [AUX_CODES]. */
     val auxCode: String = AUX_OFF,
     /** Its letters' way, as [strokeMode]. */
     val auxMode: String = STROKE_HEAD,
+    /** 候选栏显示「形」, and a hardware keyboard's ` with it. */
+    val auxButton: Boolean = true,
+    /** 辅助码直接接着打: the last keys are the aux code too, without 形. */
+    val auxDirect: Boolean = false,
     /** The tones' way. */
     val toneMode: String = STROKE_PER_CHAR,
 ) {
-    val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
     companion object {
         const val SHUANGPIN_PROFILE = "ShuangpinProfile"
@@ -78,6 +87,7 @@ data class EngineSettings(
         const val CHAIZI = "Chaizi"
         const val BUILT_IN_PHRASES = "BuiltInPhrases"
         const val FUZZY = "Fuzzy"
+        const val FUZZY_EVEN = "FuzzyEven"
         const val MODEL_LEVEL = "ModelLevel"
         const val LATIN_WORDS = "LatinWords"
         const val ABBREVIATIONS = "Abbreviations"
@@ -90,8 +100,19 @@ data class EngineSettings(
         const val AUX_CODE = "AuxCode"
         const val AUX_OFF = "Off"
         const val AUX_ZIRANMA = "Ziranma"
+        const val AUX_MORAN = "Moran"
+        const val AUX_MOQI = "Moqi"
+        const val AUX_HEXING = "Hexing"
+        const val AUX_HUMA = "Huma"
+        const val AUX_WUBI86 = "Wubi86"
+        const val AUX_WUBI98 = "Wubi98"
         const val AUX_IMPORTED = "Imported"
+        val AUX_CODES = listOf(
+            AUX_OFF, AUX_ZIRANMA, AUX_MORAN, AUX_MOQI, AUX_HEXING, AUX_HUMA, AUX_WUBI86, AUX_WUBI98, AUX_IMPORTED,
+        )
         const val AUX_MODE = "AuxCodeMode"
+        const val AUX_BUTTON = "AuxCodeButton"
+        const val AUX_DIRECT = "AuxCodeDirect"
         const val TONE_MODE = "ToneMode"
 
         /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
@@ -109,6 +130,9 @@ data class EngineSettings(
 
         /** libime's key for its misspellings (gn for ng); here it turns slips on too. */
         const val TYPOS = "NG_GN"
+        const val KEY_TWICE = "KEY_TWICE"
+        const val KEY_MISSED = "KEY_MISSED"
+        const val KEYS_SWAPPED = "KEYS_SWAPPED"
 
         const val DEFAULT_PAGE_SIZE = 7
         val PAGE_SIZES = 3..10
@@ -119,7 +143,7 @@ data class EngineSettings(
         /** libime's and 0.4's default, which upgrades with none stored are pinned to ([SchemeMigration]); still this class's default, the app's is EngineOptions'. */
         const val ZIRANMA = "Ziranma"
 
-        /** The app's default (EngineOptions), and what a dropped scheme is read as ([SchemeMigration]). */
+        /** The app's default (EngineOptions), and what stands in for a user's scheme that does not read. */
         const val XIAOHE = "Xiaohe"
 
         const val MS = "MS"
@@ -130,7 +154,7 @@ data class EngineSettings(
         /** Not libime's either; typed on a keyboard of its own (ImKeyboards.ownKeyboard). */
         const val LUAN17 = "Luan17"
 
-        /** By libime's config names. */
+        /** The app's own, by libime's config names. */
         val SCHEMES: Map<String, ShuangpinScheme> = linkedMapOf(
             ZIRANMA to ShuangpinScheme.ZIRANMA,
             MS to ShuangpinScheme.MICROSOFT,
@@ -138,6 +162,15 @@ data class EngineSettings(
             SHOUDAO to ShuangpinScheme.SHOUDAO,
             LUAN17 to ShuangpinScheme.LUAN17,
         )
+
+        // scheme_file.rs's is_id: 现成的方案, 0.4's names among them, and an import's
+        private val READY_MADE = setOf("ABC", "PinyinJiajia", "Ziguang", "GB Standard", "Zhongwenzhixing", "Sogou")
+        private val OWN = Regex("own-[0-9a-f]{8}")
+
+        /** Whether [name] can be stored as 双拼's scheme: the app's own, or the id of one of the user's. */
+        fun isScheme(name: String): Boolean = name in SCHEMES || isOwnScheme(name)
+
+        fun isOwnScheme(name: String): Boolean = name in READY_MADE || OWN.matches(name)
     }
 }
 
@@ -162,6 +195,8 @@ data class TableSettings(
     val keyLabels: KeyLabels? = null,
     /** 顶字: a key that cannot go on commits the first candidate. */
     val topOnNext: Boolean? = null,
+    /** 整句连打: codes typed on end are a sentence. 五笔's and 五笔拼音's, each its own. */
+    val sentence: Boolean? = null,
 ) {
     companion object {
         const val AUTO_SELECT = "AutoSelect"
@@ -170,6 +205,7 @@ data class TableSettings(
 
         const val KEY_LABELS = "KeyLabels"
         const val TOP_ON_NEXT = "TopOnNext"
+        const val SENTENCE = "Sentence"
 
         /** [ORDER_POLICY] on (Fast orders by use too). */
         const val ORDER_BY_USE = "Freq"

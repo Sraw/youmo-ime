@@ -1,10 +1,9 @@
-//! Kotlin `Values.kt`: what a style's property values are, read.
+//! What a style's property values are, read.
 use super::colors::{ColorExpr, split_top};
 use super::shape_path::ShapePath;
 use crate::kt::trim;
 use crate::pat;
 
-/// Kotlin `Fill`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Fill {
     Solid(ColorExpr),
@@ -69,7 +68,6 @@ pub enum Shown {
     Icon(String),
 }
 
-/// Kotlin `Value`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
     OfShown(Shown),
@@ -193,24 +191,20 @@ pub fn properties() -> Vec<String> {
     p
 }
 
-/// Kotlin `Values.RESERVED`: later-version properties, read where well-formed and ignored with a warning.
-pub fn reserved(property: &str, raw: &str) -> Option<Option<Vec<ColorExpr>>> {
-    let len_or_percent = |s: &str| {
-        let one = |p: &str| pat::len(p) || pat::percent(p);
-        match s.split_once(' ') {
-            Some((a, b)) => one(a) && one(b),
-            None => one(s),
-        }
+/// Later versions' properties, ignored with a warning where well-formed.
+pub const RESERVED_NAMES: [&str; 4] = ["height", "width", "side-padding", "bottom-padding"];
+
+/// Some where [raw] is well-formed for [property], one of [RESERVED_NAMES].
+pub fn reserved(property: &str, raw: &str) -> Option<()> {
+    let one = |p: &str| pat::len(p) || pat::percent(p);
+    let ok = match (property, raw.split_once(' ')) {
+        ("width", _) => pat::len(raw),
+        (_, Some((a, b))) => one(a) && one(b),
+        _ => one(raw),
     };
-    let ok = match property {
-        "height" | "side-padding" | "bottom-padding" => len_or_percent(raw),
-        "width" => pat::len(raw),
-        _ => return None,
-    };
-    Some(ok.then(Vec::new))
+    ok.then_some(())
 }
 
-pub const RESERVED_NAMES: [&str; 4] = ["height", "width", "side-padding", "bottom-padding"];
 pub const KEYBOARD_SIZES: [&str; 3] = ["height", "side-padding", "bottom-padding"];
 const MIN_HEIGHT: f64 = 20.0;
 const MAX_HEIGHT: f64 = 90.0;
@@ -245,7 +239,6 @@ pub fn grip_size(property: &str, raw: &str) -> Option<f64> {
 pub const FOLLOW: &str = "follow";
 pub const NONE: &str = "none";
 
-/// Kotlin `Values.read`.
 pub fn read(property: &str, raw: &str) -> Option<Value> {
     match property {
         "fill" => fill(raw).map(Value::OfFill),
@@ -387,6 +380,14 @@ pub fn bar_height(raw: &str) -> Option<f64> {
     percent(raw).filter(|v| (MIN_BAR_HEIGHT..=MAX_BAR_HEIGHT).contains(v))
 }
 
+pub const MIN_TOOL_ICON: f64 = 80.0;
+pub const MAX_TOOL_ICON: f64 = 140.0;
+
+/// A toolbar button's icon, of the size the app draws it at.
+pub fn tool_icon(raw: &str) -> Option<f64> {
+    percent(raw).filter(|v| (MIN_TOOL_ICON..=MAX_TOOL_ICON).contains(v))
+}
+
 fn size(raw: &str) -> Option<Value> {
     if let Some(d) = raw.strip_suffix("sp")
         && pat::decimal(d, false)
@@ -488,7 +489,6 @@ pub fn stroke(raw: &str) -> Option<Border> {
     Some(Border { width, color: Some(ColorExpr::parse(c)?) })
 }
 
-/// Kotlin `Values.dp`.
 pub fn dp(raw: &str, max: f64, signed: bool) -> Option<f64> {
     if !pat::len(raw) {
         return None;
@@ -506,7 +506,6 @@ pub fn percent(raw: &str) -> Option<f64> {
     pat::percent(raw).then(|| raw[..raw.len() - 1].parse().ok()).flatten()
 }
 
-/// Kotlin `Values.fill`.
 pub fn fill(raw: &str) -> Option<Fill> {
     if let Some(c) = ColorExpr::parse(raw) {
         return Some(Fill::Solid(c));

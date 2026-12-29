@@ -1,4 +1,4 @@
-//! Kotlin keys/BuiltInLayoutLintTest: the built-in layouts leave every key's long press, swipe and corner to its name.
+//! The built-in layouts leave every key's long press, swipe and corner to its name.
 mod common;
 use common::{ok, src, test_data};
 use youmo_scene::keys::{FUNCTION, KeyId};
@@ -138,15 +138,14 @@ fn a_function_key_writes_no_long_press_nor_swipe() {
     assert_eq!(Vec::<String>::new(), wrong);
 }
 
-// qwerty's ; and *, and 注音's keys: a zhuyin face has no room for a corner
+// a table's ; and *, and 注音's keys: a zhuyin face has no room for a corner
 fn mark_off_kept(k: &Written) -> bool {
-    (k.file == "qwerty.xml" && k.role_in(&["semicolon", "star"]))
-        || ["zhuyin.xml", "zhuyin-nine.xml"].contains(&k.file.as_str())
+    k.role_in(&["semicolon", "star"]) || nine_code(k) || ["zhuyin.xml", "zhuyin-nine.xml"].contains(&k.file.as_str())
 }
 
 // the keys out of the keys' model: a panel's own way about, 手写's 注, a table's 拼 lookup, the bar's number row, the
 // number pad's operators and marks (the wide screen's pad's too), its side columns' marks, 表情搜索's letters, 展开候选's filters;
-// qwerty's ; and *
+// a table's ; and *
 fn unnamed_kept(k: &Written) -> bool {
     k.address()
         || k.file == "number-row.xml"
@@ -156,7 +155,13 @@ fn unnamed_kept(k: &Written) -> bool {
         || k.role_in(&["back", "lock", "reading", "lookup", "lookup-on"])
         || ["search", "emoji", "emoticon", "page-up", "page-down"].contains(&k.key.id.as_str())
         || ((k.file == "number.xml" || k.file == "wide-pad.xml") && !k.key.id.chars().any(char::is_alphanumeric))
-        || (k.file == "qwerty.xml" && k.role_in(&["semicolon", "star"]))
+        || k.role_in(&["semicolon", "star"])
+        || nine_code(k)
+}
+
+// 二笔's on the nine keys: codes, no punctuation keys
+fn nine_code(k: &Written) -> bool {
+    k.file == "nine.xml" && k.role_in(&["comma", "period"])
 }
 
 #[test]
@@ -190,4 +195,36 @@ fn every_name_is_one_key_id_knows() {
         }
     }
     assert_eq!(Vec::<String>::new(), wrong);
+}
+
+// a user's layout of a new built-in's id is drawn no more and its backup not restored: a user's id has no `_`
+#[test]
+fn a_new_built_in_layout_is_named_as_no_users_may_be() {
+    const SHIPPED: [&str; 19] = [
+        "emoji",
+        "emoji-search",
+        "emoticon",
+        "expanded-bottom",
+        "expanded-side",
+        "grouped-bottom",
+        "k14",
+        "k18",
+        "luan17",
+        "nine",
+        "number",
+        "number-row",
+        "qwerty",
+        "stroke",
+        "symbols",
+        "wide-columns",
+        "wide-pad",
+        "zhuyin",
+        "zhuyin-nine",
+    ];
+    let taken: Vec<_> = files()
+        .into_iter()
+        .map(|f| f.trim_end_matches(".xml").to_string())
+        .filter(|id| !id.contains('_') && !SHIPPED.contains(&id.as_str()))
+        .collect();
+    assert_eq!(taken, Vec::<String>::new(), "write its id with a `_`");
 }

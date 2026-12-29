@@ -6,6 +6,15 @@ protocol GestureField: AnyObject {
     var before: String? { get }
     var selected: String? { get }
     var after: String? { get }
+    var around: Around { get }
+    /// Whether it says that there is text at all.
+    var hasText: Bool { get }
+    /// How often the app has told of the field.
+    var news: UInt32 { get }
+    /// Its text is never read.
+    var password: Bool { get }
+    /// 完全访问: the pasteboard takes what it is given.
+    var copies: Bool { get }
     /// What is typed is on the bar; English's word is in the field.
     var typing: Bool { get }
     var english: Bool { get }
@@ -37,10 +46,14 @@ protocol GestureField: AnyObject {
     var numbers: Bool { get }
     /// 清除's Backspaces, and whether its text is kept for [restored].
     func cleared() -> (presses: Int, kept: Bool)
+    /// 清除 is to take [text], the whole field's, from after a cursor at its start: whether it is kept for [restored].
+    func clearedAfter(_ text: String) -> Bool
     /// ⌫'s swipe is to take [count] characters before the cursor, or the selection: kept for [restored].
     func swiped(_ count: Int) -> Bool
-    /// 恢复's text, or what was typed to be typed again ([retype]).
-    func restored() -> (text: String?, retype: Bool)
+    /// A run given up had taken the last [count] characters of [before] all the same: kept for [restored].
+    func took(_ count: Int, of before: String) -> Bool
+    /// 恢复's text and the move after it ([back]), or what was typed to be typed again ([retype]).
+    func restored() -> ClearsBack
     /// [restored]'s text in again.
     func putBack(_ text: String)
     /// On the notice strip; nil: gone.
@@ -69,10 +82,26 @@ final class FieldGestures {
     // a run of Backspaces going one at a time, and its number: what is left of one stopped goes nowhere
     private var run: (steps: BackspaceRun, done: (Bool) -> Void)?
     private var runs = 0
+    // a walk for what the proxy does not show, numbered as the runs; what is done with it, also where it is stopped
+    private var walking: ((WalkFound) -> Void)?
+    // the lines gone up or down since the finger came: the column they keep
+    private var column: Int32 = -1
     // ⌫ swiped: the field's text as the swipe began, and how many of its last characters go at the lift
     private var swipe: (before: String, selected: String, after: String, count: Int)?
+    // why ⌫'s swipe takes nothing, for the lift to say
+    private var stuck: String?
+    // a run is stopped by a move not the keyboard's: what it took is of a place left
+    private var elsewhere = false
     // the notice's, its middle left out where longer
     private static let said = 16
+
+    /// A web page puts a space after a line break its cut text begins with, one the field may not have: that start is left
+    /// out, as one cut a little later, or a ⌫ counted by it would take a character never shown. With nothing after it one of
+    /// the two is still sure.
+    static func sure(_ before: String?) -> String? {
+        guard let before, before.hasPrefix("\n ") else { return before }
+        return before.count > 2 ? String(before.dropFirst(2)) : "\n"
+    }
 
     init(_ field: GestureField) {
         self.field = field
@@ -81,6 +110,7 @@ final class FieldGestures {
     /// A finger on the space or ⌫, or off it: ⌫'s [deleteEnd] comes after that.
     func held(_ down: Bool) {
         // the proxy may not show the moves yet
+        column = -1
         if !down, slid { field.tell(before: blind == 0 && stale == nil && !waiting ? walk?.before : nil) }
         walk = nil
         stale = nil
@@ -97,10 +127,38 @@ final class FieldGestures {
     /// Another field, or the cursor moved not by the keyboard ([moved]: said there): a run of Backspaces still going
     /// deletes no more.
     func stop(moved: Bool = false) {
-        let r = run
+        let (r, w) = (run, walking)
         runs += 1
         run = nil
-        if moved { r?.done(false) }
+        walking = nil
+        guard moved else { return }
+        elsewhere = true
+        defer { elsewhere = false }
+        r?.done(false)
+        w?(WalkFound(done: false, text: "", presses: 0, column: -1))
+    }
+
+    // the cursor to where [walk] leads, a step for each of the app's answers, the keys pressed meanwhile after it
+    private func go(_ walk: FieldWalk, _ done: @escaping (WalkFound) -> Void) {
+        runs += 1
+        run = nil
+        walking = done
+        look(walk, runs)
+    }
+
+    private func look(_ walk: FieldWalk, _ id: Int) {
+        field.next { [weak self] in
+            guard let self, id == runs, let done = walking else { return }
+            switch walk.next(seen: field.around, news: field.news) {
+            case let .move(by):
+                look(walk, id)
+                field.move(by: Int(by))
+            case .wait: look(walk, id)
+            case let .done(found):
+                walking = nil
+                done(found)
+            }
+        }
     }
 
     /// [steps] characters right, left negative.
@@ -111,12 +169,38 @@ final class FieldGestures {
         }
         if !slid { field.drop() }
         slid = true
+        column = -1
         var units = 0
         for _ in 0..<abs(steps) {
             guard let u = step(right: steps > 0) else { break }
             units += u
         }
         if units != 0 { field.move(by: units) }
+    }
+
+    /// [lines] down, up negative, at the same column: a line is one to the next line break, where the app wraps it is not
+    /// told. From the first or last on to its edge with [edge] (a key's), else nowhere: a box of one line looks the same.
+    func moveLines(_ lines: Int, edge: Bool) {
+        if field.typing, !field.english { return }
+        field.drop()
+        slid = true
+        go(.lines(seen: field.around, news: field.news, lines: Int32(lines), column: column, edge: edge)) { [weak self] in
+            self?.moved($0)
+        }
+    }
+
+    /// The field's start or end, with what is typed gone in.
+    func edge(start: Bool) {
+        if field.typing { field.commitTyped() } else { field.drop() }
+        go(.edge(seen: field.around, news: field.news, start: start)) { [weak self] in self?.moved($0) }
+    }
+
+    private func moved(_ found: WalkFound) {
+        column = found.column
+        // what the slide goes on from is as the app told it, or else to be read again
+        stale = nil
+        walk = nil
+        field.tell(before: found.done ? field.before ?? "" : nil)
     }
 
     private var shown: (before: String, after: String) { (field.before ?? "", field.after ?? "") }
@@ -222,13 +306,40 @@ final class FieldGestures {
     }
 
     func deleteBegin() {
+        stuck = nil
         swipe = field.before.map { (before: $0, selected: field.selected ?? "", after: field.after ?? "", count: 0) }
     }
 
     /// A proxy selects nothing: what the lift would delete is said instead. [steps] left negative.
     func deleteMove(_ steps: Int) {
         guard var s = swipe else { return }
-        s.count = min(max(s.count - steps, 0), s.selected.isEmpty ? s.before.count : 1)
+        let wanted = max(s.count - steps, 0)
+        s.count = min(wanted, most(s))
+        if wanted == 0 { stuck = nil }
+        take(s)
+    }
+
+    // how much 撤销 could give back: not a picture, nor a selection not shown whole. A password's is not kept anyway
+    private func most(_ s: (before: String, selected: String, after: String, count: Int)) -> Int {
+        if field.password { return s.selected.isEmpty ? s.before.count : 1 }
+        if s.selected.isEmpty {
+            let most = Int(clearsReach(before: s.before))
+            stuck = most == 0 && !s.before.isEmpty ? "没有删除，光标前是图片或特殊内容" : nil
+            return most
+        }
+        let known = selectionKnown(selected: s.selected)
+        stuck = known ? nil : "没有删除，字都还在"
+        return known ? 1 : 0
+    }
+
+    /// The swipe's free end [lines] down, up negative, as far as the proxy showed them.
+    func deleteLines(_ lines: Int) {
+        guard var s = swipe, s.selected.isEmpty else { return }
+        s.count = min(Int(swipeLines(text: s.before, count: UInt32(s.count), lines: Int32(lines))), most(s))
+        take(s)
+    }
+
+    private func take(_ s: (before: String, selected: String, after: String, count: Int)) {
         swipe = s
         let text = s.selected.isEmpty ? String(s.before.suffix(s.count)) : s.selected
         let shown = text.count > Self.said ? "\(text.prefix(Self.said / 2))…\(text.suffix(Self.said / 2))" : text
@@ -242,7 +353,8 @@ final class FieldGestures {
     func deleteEnd() {
         guard let s = swipe else { return }
         swipe = nil
-        field.say(nil, restore: false)
+        field.say(stuck, restore: false)
+        stuck = nil
         // not what was said any more: nothing goes; the proxy may show more or less of the same text
         guard s.count > 0, (field.selected ?? "") == s.selected, let now = field.before, (field.after ?? "") == s.after,
               now == s.before || (now.hasSuffix(s.before.suffix(s.count)) && (now.hasSuffix(s.before) || s.before.hasSuffix(now)))
@@ -251,7 +363,7 @@ final class FieldGestures {
         _ = field.swiped(s.count)
         let left = s.selected.isEmpty ? String(now.dropLast(s.count)) : now
         erase(s.count, to: s.selected.isEmpty ? left : nil) { [weak self] reached in
-            if !reached { self?.field.forget() }
+            if !reached { _ = self?.keptOf(now) }
             self?.field.tell(before: reached ? left : nil)
         }
     }
@@ -261,24 +373,8 @@ final class FieldGestures {
         switch name {
         case "clear": clear()
         case "restore": restore()
-        case "copy", "cut":
-            guard let text = field.selected, !text.isEmpty else {
-                field.say("先选中文字", restore: false)
-                return
-            }
-            field.clipboard = text
-            // without 完全访问 nothing is kept there: the text stays in the field
-            guard field.clipboard == text else {
-                field.say(FullAccess.copying, restore: false)
-                return
-            }
-            guard name == "cut" else {
-                field.say("已复制", restore: false)
-                return
-            }
-            // pinyin is on the bar, the selection in the field: both stay theirs
-            if !field.typing || field.english { field.drop() }
-            field.backspace(1, clearing: false)
+        case "copy", "cut": takeOut(cut: name == "cut", selection: false)
+        case "copy_selected", "cut_selected": takeOut(cut: name == "cut_selected", selection: true)
         case "paste":
             guard let text = field.clipboard, !text.isEmpty else {
                 field.say("没有可粘贴的文字，或没开「允许完全访问」", restore: false)
@@ -291,6 +387,53 @@ final class FieldGestures {
         }
     }
 
+    /// 复制 and 剪切: the selection, with none the whole field, or nothing (the edit panel's, [selection] alone). The
+    /// pasteboard has the text before any of it goes from the field, and what is not known whole is left alone.
+    private func takeOut(cut: Bool, selection: Bool) {
+        guard !field.password else { return }
+        let failed = cut ? "没有剪切，字都还在" : "没有复制上"
+        if let text = field.selected, !text.isEmpty {
+            guard !text.contains("\u{FFFC}"), selectionKnown(selected: text) else { return field.say(failed, restore: false) }
+            guard copied(text, failed) else { return }
+            if cut {
+                // pinyin is on the bar, the selection in the field: both stay theirs
+                if !field.typing || field.english { field.drop() }
+                field.backspace(1, clearing: false)
+            }
+            return field.say(cut ? "已剪切" : "已复制", restore: false)
+        }
+        let none = cut ? "没有内容可以剪切" : "没有内容可以复制"
+        guard !selection else { return field.say(none, restore: false) }
+        guard field.copies else { return field.say(FullAccess.copying, restore: false) }
+        // as Android's afterPendingInput: what is typed goes in first
+        if field.typing { field.commitTyped() } else { field.drop() }
+        guard field.hasText else { return field.say(none, restore: false) }
+        go(.whole(seen: field.around, news: field.news, cut: cut)) { [weak self] found in
+            guard let self else { return }
+            guard found.done else {
+                field.tell(before: nil)
+                return field.say(failed, restore: false)
+            }
+            guard copied(found.text, failed) else { return field.tell(before: nil) }
+            if cut {
+                field.forget()
+                field.backspace(Int(found.presses), clearing: true)
+            }
+            field.tell(before: cut ? "" : field.before ?? "")
+            field.say(cut ? "已剪切" : "已复制", restore: false)
+        }
+    }
+
+    /// The pasteboard has [text]; where it has not, that is said, by [failed] or as 完全访问 is what it wants.
+    private func copied(_ text: String, _ failed: String) -> Bool {
+        field.clipboard = text
+        guard field.clipboard == text else {
+            field.say(field.copies ? failed : FullAccess.copying, restore: false)
+            return false
+        }
+        return true
+    }
+
     private func clear() {
         if field.typing {
             field.say("已清除", restore: field.clearTyped())
@@ -299,15 +442,48 @@ final class FieldGestures {
         field.drop()
         let selected = field.selected ?? ""
         let shown = field.before ?? ""
-        let left = selected.isEmpty ? "" : shown
+        if selected.isEmpty, shown.isEmpty { return clearAfter() }
         let cleared = field.cleared()
-        guard cleared.presses > 0 else { return }
+        guard cleared.presses > 0 else {
+            return field.say(selected.isEmpty ? "没有清除，光标前是图片或特殊内容" : "没有清除，字都还在", restore: false)
+        }
+        // up to a picture alone
+        let left = selected.isEmpty ? String(shown.dropLast(cleared.presses)) : shown
         // 恢复 only once all is gone: what is left would be there twice
-        erase(cleared.presses, to: selected.isEmpty ? "" : nil) { [weak self] reached in
+        erase(cleared.presses, to: selected.isEmpty ? left : nil) { [weak self] reached in
             guard let self else { return }
-            if !reached { field.forget() }
+            let kept = reached ? cleared.kept : keptOf(shown)
             field.tell(before: reached ? left : nil)
-            field.say(reached ? "已清除" : "没能全部清除", restore: reached && cleared.kept)
+            field.say(reached ? "已清除" : "没能全部清除", restore: kept)
+        }
+    }
+
+    // a run given up took some of [before], the text shown as it began: that much is kept, or nothing where it is not known
+    private func keptOf(_ before: String) -> Bool {
+        field.forget()
+        guard !elsewhere else { return false }
+        // nil: an empty field
+        let now = field.before ?? ""
+        // the proxy may show more before it by now
+        let left = now.isEmpty ? 0 : (0...before.count).reversed().first { now.hasSuffix(before.prefix($0)) } ?? 0
+        guard left < before.count, left > 0 || now.isEmpty else { return false }
+        return field.took(before.count - left, of: before)
+    }
+
+    // the cursor at the field's start: all after it, which is walked to
+    private func clearAfter() {
+        guard field.hasText, !field.password else { return }
+        go(.after(seen: field.around, news: field.news)) { [weak self] found in
+            guard let self else { return }
+            guard found.done else {
+                field.tell(before: nil)
+                return field.say("没有清除，字都还在", restore: false)
+            }
+            guard found.presses > 0 else { return }
+            field.backspace(Int(found.presses), clearing: true)
+            let kept = field.clearedAfter(found.text)
+            field.tell(before: "")
+            field.say("已清除", restore: kept)
         }
     }
 
@@ -315,7 +491,7 @@ final class FieldGestures {
     // (an @ of a chat, a number's spacing), or the presses counted would delete text before it, never shown. [done]:
     // whether the text before the cursor came to [to]; not called for a run stopped
     private func erase(_ times: Int, to: String?, done: @escaping (Bool) -> Void) {
-        let risky: (Character) -> Bool = { ["@", "\u{FFFC}", "\u{2005}"].contains($0) }
+        let risky: (Character) -> Bool = { ["@", "\u{2005}"].contains($0) }
         guard let to, let from = field.before, field.numbers || from.contains(where: risky) else {
             field.backspace(times, clearing: true)
             return done(true)
@@ -354,5 +530,8 @@ final class FieldGestures {
         }
         field.say(nil, restore: false)
         field.putBack(text)
+        guard back.back != 0 else { return }
+        field.move(by: Int(back.back))
+        field.tell(before: "")
     }
 }

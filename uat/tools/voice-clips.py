@@ -117,7 +117,7 @@ def room(n=3 * RATE):
 def fade(s, ms=50):
     """the room faded in and out at the clip's ends: a cleaner stimulus. Suspected, not shown, in VO-32's
     occasional 「你好。欢迎您」: offline its hard edges in more room gave 「欢迎」 15/32, faded 9/32, the clip
-    mic's floor around it 0/32 either way (specs/app.md, Quiet)"""
+    mic's floor around it 0/32 either way (specs/voice.md, Quiet)"""
     n = RATE * ms // 1000
     ramp = np.linspace(0, 1, n, dtype=np.float32)
     s = s.copy()

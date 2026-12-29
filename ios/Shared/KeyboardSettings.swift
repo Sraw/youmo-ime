@@ -11,6 +11,11 @@ enum SettingValues {
         return out
     }
 
+    /// [key]'s value as the keyboard has it: what is stored, else the table's default.
+    static func now(_ key: String, in settings: UserDefaults? = Shared.settings) -> SettingValue? {
+        settingRows(stored: stored(in: settings), facts: [])[key]?.value
+    }
+
     static func put(_ key: String, _ value: SettingValue, in settings: UserDefaults? = Shared.settings) {
         switch value {
         case .bool(let on): settings?.set(on, forKey: key)
@@ -49,26 +54,16 @@ extension Shared {
     /// 自动备份.
     static var autoBackup: Bool { settings?.object(forKey: autoBackupKey) as? Bool ?? true }
 
-    /// 按键时弹出显示字符.
-    static var bubbles: Bool { settings?.object(forKey: "popup_on_key_press") as? Bool ?? true }
-
     /// 中文键盘字母大小写, as the scene names it.
     static var letterCase: String {
         let set = settings?.string(forKey: "letter_case")?.lowercased() ?? ""
         return ["lower", "upper"].contains(set) ? set : "shift"
     }
-
-    /// 长按延迟, in seconds; one no page sets is kept to what a finger can do.
-    static var longPressAfter: Double { longPressAfter(in: settings) }
-
-    static func longPressAfter(in settings: UserDefaults?) -> Double {
-        let ms = settings?.object(forKey: "keyboard_long_press_delay") as? Int ?? 300
-        return Double(min(max(ms, 100), 1000)) / 1000
-    }
 }
 
-/// The word pages' texts in the App Group, each the engine's own format where a backup has it. The app alone
-/// writes them, whole; one that does not read is never written over.
+/// The word pages' texts in the App Group, each the engine's own format where a backup has it. The app
+/// writes them, whole, and the keyboard deletes from 自定义短语 and 常用词 (kept's `Lists`); one that does not read is never
+/// written over.
 enum WordText: String, CaseIterable {
     case phrases = "pinyin/customphrase"
     case commonWords = "pinyin/commonwords.txt"
@@ -163,6 +158,7 @@ struct KeyboardSettings: Equatable {
                 lastStamps[t] = stamp
             } catch {
                 Shared.log.error("\(t.rawValue, privacy: .public) not read: \((error as NSError).code)")
+                Journal.error("a setting not read", error)
             }
         }
         return lastTexts
@@ -185,6 +181,7 @@ struct KeyboardSettings: Equatable {
                 took = false
                 // what an error says may quote the user's own words
                 Shared.log.error("settings: \(what, privacy: .public) not taken: \(String(describing: error), privacy: .private)")
+                Journal.error("a setting not taken", error)
             }
         }
         // before anything typed is learned

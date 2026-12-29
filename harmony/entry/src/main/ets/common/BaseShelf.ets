@@ -5,13 +5,15 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   BaseDictionary, baseDictionaries, BaseMade, baseOwed, BasePicked, deleteBase, importBase, makeBase, prepareBase, turnBase
 } from 'libyoumo_ohos.so';
-import { BASE_DIR, BASE_MADE, Listed, PickedForBase } from './BaseDictionaries';
+import { BASE_DIR, BASE_MADE, Listed, NotCompiled, PickedForBase, wholeImport } from './BaseDictionaries';
 import { OpenPack } from './Packs';
 import { SettingsStore, Writer } from './Settings';
 import { withPack } from './SystemPacks';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+// how a picked file read into the cache begins, to be swept where the app ended before its question was answered
+export const BASE_TEMP = 'base-';
 
 function said(p: BasePicked): PickedForBase {
   return {
@@ -35,9 +37,9 @@ export class BaseShelf {
   private readonly context: common.Context;
   private readonly store: SettingsStore;
 
-  constructor(context: common.Context) {
+  constructor(context: common.Context, store: SettingsStore = SettingsStore.of(context, Writer.APP)) {
     this.context = context;
-    this.store = SettingsStore.of(context, Writer.APP);
+    this.store = store;
   }
 
   // the dictionaries' directory; undefined until the data directory is found
@@ -65,7 +67,7 @@ export class BaseShelf {
 
   // the picked file in fd read for the base into the cache; its lines' path with what was found
   prepare(fd: number, name: string): Promise<[string, PickedForBase]> {
-    const out = `${this.context.cacheDir}/base-${Date.now()}.txt`;
+    const out = `${this.context.cacheDir}/${BASE_TEMP}${Date.now()}.txt`;
     return this.pack<Promise<BasePicked>>((p: OpenPack) => prepareBase(fd, name, out, p.fd, p.offset, p.length))
       .then((found: BasePicked): [string, PickedForBase] => {
         if (found.outcome !== 'words') {
@@ -79,11 +81,9 @@ export class BaseShelf {
   import(lines: string, name: string, words: number): Promise<PickedForBase> {
     return inTurn(async () => {
       try {
-        const kept = await importBase(this.where(), lines, name, words);
-        if (kept.outcome === 'words') {
-          await this.compile();
-        }
-        return said(kept);
+        const dir = this.where();
+        return await wholeImport(async () => said(await importBase(dir, lines, name, words)), () => this.compile(),
+          () => deleteBase(dir, name));
       } finally {
         this.drop(lines);
       }
@@ -94,7 +94,7 @@ export class BaseShelf {
     return inTurn(async () => {
       const turned = await turnBase(this.where(), name, on);
       if (turned.outcome === 'words') {
-        await this.compile();
+        await this.compiled();
       }
       return said(turned);
     });
@@ -103,7 +103,7 @@ export class BaseShelf {
   delete(name: string): Promise<boolean> {
     return inTurn(async () => {
       const gone = await deleteBase(this.where(), name);
-      await this.compile();
+      await this.compiled();
       return gone;
     });
   }
@@ -114,7 +114,12 @@ export class BaseShelf {
   updateOwed(unasked: boolean, starts: () => void = () => {}): Promise<boolean> {
     return inTurn(async () => {
       if (!await this.compileOwed(unasked)) {
-        return false;
+        // a file damaged in place, as long as it was, only shows as it is opened whole: the page's to do, as the iPhone's
+        const mended = !unasked && (await this.make()).made;
+        if (mended) {
+          await this.store.put(BASE_MADE, Date.now());
+        }
+        return mended;
       }
       starts();
       await this.compile();
@@ -124,14 +129,25 @@ export class BaseShelf {
 
   private compileOwed(unasked: boolean): Promise<boolean> {
     const dir = this.where();
-    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
+    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, this.store.read().methods, unasked));
+  }
+
+  // after a change that is on the disk whether or not this ends well
+  private compiled(): Promise<BaseMade> {
+    return this.compile().catch((e: Error): BaseMade => {
+      throw new NotCompiled(e.message);
+    });
+  }
+
+  private make(): Promise<BaseMade> {
+    const dir = this.where();
+    return this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length, this.store.read().methods));
   }
 
   private async compile(): Promise<BaseMade> {
-    const dir = this.where();
     BaseShelf.compiling = true;
     try {
-      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length));
+      const made = await this.make();
       await this.store.put(BASE_MADE, Date.now());
       return made;
     } finally {

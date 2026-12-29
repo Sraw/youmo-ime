@@ -12,6 +12,7 @@
 //!   field's end, its cursor already there. Elsewhere it goes after the pair;
 //! - where this leaves a key nothing else to do, it is typed as it is; a word that changes waits for the field first
 //!   (`owed.rs`), and what ⌫ takes of such a word is no deletion 恢复 puts back.
+use crate::clears::units16;
 use youmo_board::cleared_text::ClearedText;
 use youmo_board::commit_check::CommitCheck;
 use youmo_board::editor::Editor;
@@ -25,11 +26,15 @@ mod pairs;
 #[path = "unwritten.rs"]
 mod unwritten;
 pub use pairs::Asks;
-pub use unwritten::{Away, aside_now};
+pub use unwritten::{Away, Since, aside_now};
 
 /// A field may tell several moves as one, so a place passed twice can stay predicted; moves are told at once, so after
 /// this only where the cursor stays is still the edits', not a user's move back to a place passed.
 const TOLD_WITHIN_MS: i64 = 1000;
+
+/// An app that selects in a field as it is focused has the cursor told first, the selection 18 to 55 ms after
+/// (measured): so long it is no user's.
+const BEGINS_WITHIN_MS: i64 = 300;
 
 /// For edits the field has told nothing of yet: HarmonyOS ends an app held up for 6 s (THREAD_BLOCK_6S).
 const HELD_UP_MS: i64 = 6000;
@@ -140,6 +145,11 @@ pub struct Editing {
     pub(crate) session: EditingSession<Writes>,
     /// Whether the field's cursor was read, or an edit made without it.
     placed: bool,
+    /// Where the cursor was read as the field began: an end of what it began with selected, which is told yet and is no
+    /// move that ends the code begun meanwhile.
+    begun_at: Option<i32>,
+    /// When the field first told its cursor.
+    first_told: Option<i64>,
     /// The last edit, or the last the field told after it ([Editing::told]).
     since: i64,
     told: bool,
@@ -158,6 +168,8 @@ pub struct Editing {
     /// What was written here just before the cursor, nothing between: the field read right after a write gives the
     /// text from before it.
     pub(crate) own: String,
+    /// The text before the cursor as last read, with what was written and deleted since, and the place it ends at.
+    near: Option<(i32, String)>,
     /// English's word being typed, the text just before the cursor.
     word: String,
     /// [Editing::word] is still what the field has, this to take its place.
@@ -193,6 +205,8 @@ impl Default for Editing {
             since: (session.clock)(),
             session,
             placed: false,
+            begun_at: None,
+            first_told: None,
             told: false,
             told_at: -1,
             back_there: false,
@@ -201,6 +215,7 @@ impl Default for Editing {
             deleted: i64::MIN / 2,
             peak: -1,
             own: String::new(),
+            near: None,
             word: String::new(),
             owed: None,
             selects: false,
@@ -233,18 +248,48 @@ impl Editing {
         self.session.selection.latest().end
     }
 
+    /// Text read before the cursor, by which `same_field` tells the field.
+    pub fn saw(&mut self, before: &str, cursor: i32) {
+        if self.settled() {
+            self.near = Some((cursor, before.into()));
+        }
+    }
+
     /// Another field, the cursor not known: the first it tells is no edit's, at 0 too.
     pub fn start(&mut self) {
         self.stop_swipes();
+        self.near = None;
         self.session.selection.reset_to(-1, -1);
         self.unheard = false;
         self.lost_place();
         self.unwritten.started();
     }
 
+    /// The app started input again in a field that says it is the one before: true where its cursor and the text before
+    /// it, as read, are where the writes made here left them, which another field like it (a form's) rarely has. An
+    /// empty field, or one held up, is another: in doubt nothing goes on. Its clears are never put back after it, as
+    /// Android's.
+    pub fn same_field(&mut self, read: Read) -> bool {
+        self.expire();
+        let at = self.session.selection.latest();
+        let Some(before) = read.before.filter(|b| !b.is_empty()) else { return false };
+        // where nothing is known to be there, a cursor in the same place tells nothing
+        let read_there = self.near.as_ref().filter(|n| n.0 == at.start).map(|n| &n.1);
+        let known = read_there.filter(|n| !n.is_empty()).unwrap_or(&self.own);
+        let ours = !known.is_empty() && known.chars().rev().zip(before.chars().rev()).all(|(a, b)| a == b);
+        let same = at.is_empty() && at.start > 0 && read.cursor == Some(at.start) && ours;
+        if same {
+            self.cleared.forget();
+            self.forget_pairs();
+        }
+        same
+    }
+
     fn lost_place(&mut self) {
         self.session.reset_composing_state();
         self.placed = false;
+        self.begun_at = None;
+        self.first_told = None;
         self.own.clear();
         self.word.clear();
         self.slide = None;
@@ -266,7 +311,19 @@ impl Editing {
             self.session.selection.reset_to(at, at);
             self.own.clear();
         }
+        let now = (self.session.clock)();
+        let begins = self.beginning(now) && (self.first_told.is_some() || told.start < 0);
+        self.begun_at = begins.then_some(at);
         self.placed = true;
+    }
+
+    fn beginning(&self, now: i64) -> bool {
+        self.first_told.is_none_or(|t| now - t <= BEGINS_WITHIN_MS)
+    }
+
+    /// Whether a code was begun with the cursor read and nothing told: there may be a selection.
+    pub(crate) fn blind(&self) -> bool {
+        self.begun_at.is_some() && self.first_told.is_none()
     }
 
     /// What the engine's reply deletes, as [reply](Self::reply) makes it: the field is then read first.
@@ -362,7 +419,7 @@ impl Editing {
     }
 
     // [before] ends in [word] and in what was written here of its last [n]; a field may write in capitals what is typed
-    fn ends(&self, before: &str, word: &str, n: i32) -> bool {
+    pub(crate) fn ends(&self, before: &str, word: &str, n: i32) -> bool {
         let before = before.to_lowercase();
         let from = self.own.char_indices().rev().take(n as usize).last().map_or(self.own.len(), |(i, _)| i);
         before.ends_with(&word.to_lowercase()) && before.ends_with(&self.own[from..].to_lowercase())
@@ -406,6 +463,10 @@ impl Editing {
 
     /// The selection, or the one character before the cursor.
     pub fn backspace(&mut self, before: Option<&str>) -> Vec<FieldEdit> {
+        let at = self.session.selection.latest();
+        if let Some(before) = before.filter(|b| !b.is_empty() && at.is_empty()) {
+            self.saw(before, at.start);
+        }
         self.begin();
         if self.session.selection.latest().is_empty() {
             self.delete_one(before);
@@ -472,12 +533,21 @@ impl Editing {
 
     /// The field tells its selection: true where the user or the app moved it, not an edit made here.
     pub fn moved(&mut self, begin: i32, end: i32) -> bool {
+        // first, as code_told goes by the edits still waited for
+        self.expire();
         let (begin, end) = match (begin == end).then(|| self.code_told(begin)).flatten() {
             Some(Some(before)) => (before, before),
             Some(None) => return false,
             None => (begin, end),
         };
-        self.expire();
+        let now = (self.session.clock)();
+        if !self.beginning(now) || self.begun_at.is_some_and(|at| at != begin && at != end) {
+            self.begun_at = None;
+        }
+        if begin != end && self.begun_at.take().is_some() && self.settled() && !self.code_in_field() {
+            self.session.selection.reset_to(begin.min(end), begin.max(end));
+        }
+        self.first_told.get_or_insert(now);
         self.since = (self.session.clock)();
         self.told = true;
         self.told_at = begin;
@@ -529,6 +599,7 @@ impl Editing {
         self.since = now;
         self.told = false;
         self.placed = true;
+        self.begun_at = None;
         if self.put.is_some() {
             self.forget_pairs();
         }
@@ -614,6 +685,18 @@ impl Editing {
         self.back_there = false;
         let mut made = std::mem::take(&mut self.session.editor.made);
         self.code_ends(&mut made);
+        if let Some((at, near)) = &mut self.near {
+            for e in &made {
+                match e.kind.as_str() {
+                    "insert" => {
+                        near.push_str(&e.text);
+                        *at += units16(&e.text);
+                    }
+                    "delete" => (0..e.count).for_each(|_| *at -= near.pop().map_or(1, |c| c.len_utf16() as i32)),
+                    _ => {}
+                }
+            }
+        }
         made
     }
 }
@@ -710,6 +793,59 @@ mod tests {
 
     fn said(edits: Vec<FieldEdit>) -> String {
         edits.iter().map(|e| format!("{} {}{}", e.kind, e.text, e.count)).collect::<Vec<_>>().join(", ")
+    }
+
+    // @Uat("LC-54")
+    #[test]
+    fn a_field_started_again_is_the_same_only_where_its_text_and_cursor_are_as_left() {
+        let typed = || {
+            let mut e = at(2);
+            e.write("你好");
+            assert!(!e.moved(4, 4));
+            e
+        };
+        let goes = |mut e: Editing, before: Option<&str>, cursor: Option<i32>| e.same_field(Read { before, cursor });
+        assert!(goes(typed(), Some("ab你好"), Some(4)));
+        // told nothing yet of the last write
+        let mut e = at(2);
+        e.write("你好");
+        assert!(goes(e, Some("ab你好"), Some(4)));
+        // another box: empty, its cursor elsewhere, other text as long, one that tells nothing
+        assert!(!goes(typed(), Some(""), Some(0)));
+        assert!(!goes(typed(), Some("ab你"), Some(3)));
+        assert!(!goes(typed(), Some("张三李四"), Some(4)));
+        assert!(!goes(typed(), None, Some(4)));
+        assert!(!goes(typed(), Some("ab你好"), None));
+        // nothing of its cursor known, or something selected
+        assert!(!goes(Editing::default(), Some("你"), Some(1)));
+        let mut e = typed();
+        e.moved(0, 4);
+        assert!(!goes(e, Some("ab你好"), Some(4)));
+        // more was written than is read
+        let mut e = at(0);
+        e.write("一二三四五六七八");
+        assert!(goes(e, Some("七八"), Some(8)));
+        // nothing written here: told by what was read, at the place it was read
+        let read = |places: &[(i32, &str)]| {
+            let mut e = at(4);
+            places.iter().for_each(|(at, text)| e.saw(text, *at));
+            e
+        };
+        assert!(goes(read(&[(4, "今天开会")]), Some("今天开会"), Some(4)));
+        assert!(!goes(read(&[(4, "今天开会")]), Some("张三李四"), Some(4)));
+        assert!(!goes(read(&[]), Some("今天开会"), Some(4)));
+        assert!(!goes(read(&[(3, "天开会")]), Some("今天开会"), Some(4)));
+        // ⌫, which reads before it
+        let erased = || {
+            let mut e = at(4);
+            e.backspace(Some("今天开会"));
+            e
+        };
+        assert!(goes(erased(), Some("今天开"), Some(3)));
+        assert!(!goes(erased(), Some("张三李"), Some(3)));
+        // it tells its cursor at the start: no move of the user's
+        let mut e = typed();
+        assert!(e.same_field(Read { before: Some("ab你好"), cursor: Some(4) }) && !e.moved(4, 4));
     }
 
     #[test]
@@ -844,6 +980,54 @@ mod tests {
         e.start();
         wr(&mut e, "你", 0, None);
         assert!(!e.moved(1, 1));
+    }
+
+    // @Uat("PR-149")
+    #[test]
+    fn what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move() {
+        let mut e = at(3);
+        // read at either end of it, and told twice
+        for end in [0, 4] {
+            e.start();
+            e.place(end);
+            assert!(!e.moved(0, 4) && !e.moved(0, 4));
+            // one made after is the user's
+            assert!(e.moved(0, 2));
+        }
+        // a tap before the field told any
+        e.start();
+        e.place(4);
+        assert!(e.moved(1, 1) && e.moved(1, 4));
+        // something was written there since
+        e.start();
+        e.place(4);
+        wr(&mut e, "你", 0, None);
+        assert!(e.moved(0, 4));
+    }
+
+    // @Uat("PR-149")
+    #[test]
+    fn what_an_app_selects_as_its_field_is_focused_is_no_move() {
+        for before in [true, false] {
+            let now = Rc::new(Cell::new(0));
+            let mut e = Editing::with_clock(now.clone());
+            // told where the cursor is, then what the app selected; the key before either or between
+            let began = |e: &mut Editing| {
+                e.start();
+                if before {
+                    e.moved(4, 4);
+                }
+                e.place(4);
+                assert!(!e.moved(4, 4));
+            };
+            began(&mut e);
+            now.set(now.get() + 50);
+            assert!(!e.moved(0, 4) && e.moved(0, 2), "{before}");
+            // later it is the user's
+            began(&mut e);
+            now.set(now.get() + BEGINS_WITHIN_MS + 1);
+            assert!(e.moved(0, 4), "{before}");
+        }
     }
 
     #[test]

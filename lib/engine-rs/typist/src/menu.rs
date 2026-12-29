@@ -2,6 +2,7 @@
 //! it did said with its undo. A long press's act goes through the host, as a key, so the bar shows what it changed.
 
 use crate::typist::{Reply, Typist, describe, in_host};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use youmo_board::candidate_menu::{self, Act, Line, NOT_DONE, Said};
 use youmo_engine::learn::Code;
@@ -20,7 +21,7 @@ use youmo_engine_ffi::{
 use youmo_host::key::KeySyms;
 
 /// A line of the menu: tapped, [Typist::menu_act] by [id] and [then] in the lines' place, none closing the menu. Not
-/// [enabled]: a line to read.
+/// [enabled]: a line to read. [listed]: it takes the word out of 自定义短语 or 常用词, which writes a file of the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MenuLine {
     pub id: i32,
@@ -28,6 +29,7 @@ pub struct MenuLine {
     pub enabled: bool,
     /// It gives a text for the clipboard ([MenuDone::copy]).
     pub copies: bool,
+    pub listed: bool,
     pub then: Vec<MenuLine>,
 }
 
@@ -77,7 +79,7 @@ pub(crate) const WORDS: [(&str, &str); 47] = [
     ("learning_unpin", "取消固定"),
     ("learning_demote", "往后排"),
     ("learning_undemote", "取消往后排"),
-    ("learning_delete_phrase", "从自定义词组中删除"),
+    ("learning_delete_phrase", "从自定义短语中删除"),
     ("learning_delete_common_word", "从常用词中删除"),
     ("learning_no_predict", "不再联想"),
     ("learning_why", "为什么排在这"),
@@ -110,7 +112,7 @@ pub(crate) const WORDS: [(&str, &str); 47] = [
     ("learning_done_unpin", "已取消固定「%1$s」"),
     ("learning_done_demote", "已把「%1$s」往后排"),
     ("learning_done_undemote", "已取消往后排「%1$s」"),
-    ("learning_done_delete_phrase", "已从自定义词组中删除「%1$s」"),
+    ("learning_done_delete_phrase", "已从自定义短语中删除「%1$s」"),
     ("learning_done_delete_common_word", "已从常用词中删除「%1$s」"),
     ("learning_done_no_predict", "不再联想「%1$s」"),
     ("learning_not_done", "候选已经变了，没做"),
@@ -130,6 +132,11 @@ pub const TABLES: [(&str, &str); 8] = [
     (im::ERBI, "二笔"),
     (im::STROKE, "笔画"),
 ];
+
+/// The table [im]'s name, [im] itself for one not known here.
+pub(crate) fn table_name(im: &str) -> String {
+    of(&TABLES, im).unwrap_or(im).to_string()
+}
 
 fn of<'a>(words: &[(&str, &'a str)], key: &str) -> Option<&'a str> {
     words.iter().find(|w| w.0 == key).map(|w| w.1)
@@ -164,7 +171,8 @@ fn menu_of(m: RsMenu) -> Menu {
             "UNPIN" => MenuItem::Unpin,
             "DEMOTE" => MenuItem::Demote,
             "UNDEMOTE" => MenuItem::Undemote,
-            // DELETE_PHRASE and DELETE_COMMON_WORD too: in the app's files, which this keyboard only reads
+            "DELETE_PHRASE" => MenuItem::DeletePhrase,
+            "DELETE_COMMON_WORD" => MenuItem::DeleteCommonWord,
             "NO_PREDICT" => MenuItem::NoPredict,
             "WHY" => MenuItem::Why,
             _ => return None,
@@ -301,12 +309,14 @@ impl Typist {
     fn numbered(&mut self, line: Line) -> MenuLine {
         let (id, label, enabled) = (self.menu.first + self.menu.acts.len() as i32, say(&line.label), line.enabled);
         let copies = matches!(line.act, Some(Act::Report(..)));
+        let listed = matches!(line.label.key, "learning_delete_phrase" | "learning_delete_common_word");
         self.menu.acts.push(line.act);
         MenuLine {
             id,
             label,
             enabled,
             copies,
+            listed,
             then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect(),
         }
     }
@@ -327,6 +337,9 @@ impl Typist {
             Some(Act::Phrase(_)) | None => return Ok(none),
         };
         let Some(op) = op_of(op) else { return Ok(none) };
+        if matches!(done.key, "learning_done_delete_phrase" | "learning_done_delete_common_word") {
+            return self.delete_listed(op, done);
+        }
         let refused = self.refused();
         let (result, reply) = self.learn(op)?;
         Ok(match result {
@@ -334,9 +347,25 @@ impl Typist {
             RsLearningResult::Text { text } if reports => {
                 MenuDone { reply, said: say(done), undo: NO_UNDO, copy: Some(text.lossy()) }
             }
-            _ if reports => MenuDone { reply, ..none },
             _ => MenuDone { reply, said: not_done(), ..none },
         })
+    }
+
+    // out of the user's own list, no undo; one not written stays in it
+    fn delete_listed(&mut self, op: RsLearningOp, done: &Said) -> Result<MenuDone, String> {
+        let refused = self.listener.lists_refused();
+        let unkept = self.listener.unkept.load(Ordering::Relaxed);
+        let (result, reply) = self.learn(op)?;
+        let said = if self.listener.lists_refused() > refused {
+            // said here, and of no learned word
+            self.listener.unkept.store(unkept, Ordering::Relaxed);
+            UNSAVED.to_string()
+        } else if matches!(result, RsLearningResult::Done { .. }) {
+            say(done)
+        } else {
+            say(&Said { key: NOT_DONE, ..Said::default() })
+        };
+        Ok(MenuDone { reply, said, undo: NO_UNDO, copy: None })
     }
 
     /// 撤销 of the act whose [MenuDone::undo] was [token].
@@ -371,5 +400,37 @@ impl Typist {
             reply = self.press(KeySyms::from_unicode(AGAIN), None)?;
         }
         Ok((result, reply))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // a new one stops the build here: a line the engine offers was once lost on the way, and nothing said so
+    #[test]
+    fn every_line_the_engine_offers_comes_through() {
+        let next = |m: MenuItem| match m {
+            MenuItem::Delete => Some(MenuItem::Block),
+            MenuItem::Block => Some(MenuItem::Pin),
+            MenuItem::Pin => Some(MenuItem::Unpin),
+            MenuItem::Unpin => Some(MenuItem::Demote),
+            MenuItem::Demote => Some(MenuItem::Undemote),
+            MenuItem::Undemote => Some(MenuItem::DeletePhrase),
+            MenuItem::DeletePhrase => Some(MenuItem::DeleteCommonWord),
+            MenuItem::DeleteCommonWord => Some(MenuItem::NoPredict),
+            MenuItem::NoPredict => Some(MenuItem::Why),
+            MenuItem::Why => None,
+        };
+        let items: Vec<_> = std::iter::successors(Some(MenuItem::Delete), |m| next(*m)).collect();
+        let menu = Menu {
+            text: u16s("字"),
+            kind: WordKind::Mine,
+            items: items.clone(),
+            why: None,
+            scope: BlockScope::Everywhere,
+        };
+        let RsLearningResult::Menu { menu } = LearningResult::Menu(menu).into() else { panic!("a menu") };
+        assert_eq!(menu_of(menu).items, items);
     }
 }

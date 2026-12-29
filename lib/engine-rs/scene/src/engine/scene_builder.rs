@@ -1,13 +1,15 @@
-//! Kotlin `SceneBuilder`: a layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
-use super::content::{Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
+//! A layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
+use super::bar_look;
+use super::content::{self, Content, DRAWN_TEXT, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
 use super::expand::{self, ExpandedKey, ExpandedRow, Item};
 use super::faces::{self, FaceGeometry};
 use super::measure::{IconSizes, TextMeasurer};
-use super::paint::Paint;
+use super::pads;
+use super::paint::{Bare, Inks, Paint};
 use super::place::{self, Placed};
-use super::{pads, popups};
+use super::popups::{self, FitWords};
 use crate::keys::scroll_defaults::{self, ScrollItem};
 use crate::keys::{scroll_lists, slot_defaults};
 use crate::kt::{OMap, oget};
@@ -21,6 +23,7 @@ use crate::scene::{KeyEffect, KeyNode, KeyState, MAX_PRESS_MS, MarkFate, Motion,
 use crate::shape::{Point, Rect, Shape, coerce_in, kmin};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascade, Cascades, KeyLook, TextLook, Values};
+use crate::theme::colors::Argb;
 use crate::theme::selector::{Set, Target};
 use crate::theme::values::Effect;
 use std::rc::Rc;
@@ -81,6 +84,9 @@ pub struct SceneBuilder<'a> {
     cascade: Rc<Cascade>,
     unflat: Rc<Cascade>,
     content: Content<'a>,
+    /// What is behind the keys whose faces the user's key style took away.
+    bare: Option<Vec<Argb>>,
+    inks: Inks,
 }
 
 impl<'a> SceneBuilder<'a> {
@@ -106,8 +112,12 @@ impl<'a> SceneBuilder<'a> {
         let mut unflat_scenes = scenes.clone();
         unflat_scenes.remove("flat");
         let themed = theme.icons.iter().map(|(k, _)| k.clone()).collect();
+        let cascade = cascades.of(&scenes);
         SceneBuilder {
-            cascade: cascades.of(&scenes),
+            bare: (env.key_style.as_ref().filter(|k| k.flat))
+                .map(|_| bar_look::bare_grounds(&cascade, &theme, env.pictures)),
+            inks: Inks::default(),
+            cascade,
             unflat: cascades.of(&unflat_scenes),
             content: Content::new(env, measurer, icons, themed),
             theme,
@@ -128,7 +138,14 @@ impl<'a> SceneBuilder<'a> {
     }
 
     fn paint(&self) -> Paint<'_> {
-        Paint { theme: &self.theme, density: self.env.density }
+        Paint { theme: &self.theme, density: self.env.density, bare: None }
+    }
+
+    /// [paint] of what is on a key in the state of [s].
+    fn paint_on(&self, s: &StateLooks) -> Paint<'_> {
+        let overlay = self.key_look(s).pressed_overlay().filter(|_| s.states.contains(&KeyState::Pressed));
+        let bare = self.bare.as_ref().map(|grounds| Bare { grounds, overlay, inks: &self.inks });
+        Paint { bare, ..self.paint() }
     }
 
     fn looks<'l>(&'l self, s: &'l StateLooks) -> Looks<'l> {
@@ -157,11 +174,29 @@ impl<'a> SceneBuilder<'a> {
 
     /// Never panics: an engine fault is a problem too, so a bad imported file cannot take the keyboard down.
     pub fn build(&self, layout: &Layout, fragments: &OMap<String, Fragment>) -> Parsed<Scene> {
-        safely("the scene could not be built", 0, || self.scene(layout, fragments))
+        safely("the scene could not be built", 0, || self.scene(layout, &self.expand(layout, fragments)))
+    }
+
+    /// [build] where [rows], the layout's as `expand::rows` has them for this env and no split side, are at hand.
+    pub fn build_of(
+        &self,
+        layout: &Layout,
+        fragments: &OMap<String, Fragment>,
+        rows: &Parsed<Vec<ExpandedRow>>,
+    ) -> Parsed<Scene> {
+        if self.env.split || padless(layout, self.env) || !self.env.marks.nine_one.is_empty() {
+            return self.build(layout, fragments);
+        }
+        safely("the scene could not be built", 0, || self.scene(layout, rows))
     }
 
     pub fn preview(&self, text: &str, key_width: f64, size: Option<f64>) -> Parsed<Scene> {
         self.safely("preview", |p| p.preview(text, key_width, size))
+    }
+
+    /// [preview] of words, made to fit by [fit]; [asked]: how many texts the measurer lacked so far.
+    pub fn preview_words(&self, text: &str, key_width: f64, fit: FitWords, asked: &dyn Fn() -> usize) -> Parsed<Scene> {
+        self.safely("preview", |p| p.preview_words(text, key_width, fit, asked))
     }
 
     pub fn popup_motion(&self, widget: &str) -> Parsed<Option<popups::PopupMotion>> {
@@ -207,25 +242,28 @@ impl<'a> SceneBuilder<'a> {
         safely(&format!("the {what} could not be built"), 0, || Parsed::ok(make(&self.popups())))
     }
 
-    fn scene(&self, layout: &Layout, fragments: &OMap<String, Fragment>) -> Parsed<Scene> {
+    fn scene(&self, layout: &Layout, rows: &Parsed<Vec<ExpandedRow>>) -> Parsed<Scene> {
         let env = self.env;
         let mut warnings = Problems::new();
         if padless(layout, env) {
             warnings.add(0, "a number pad with no pad= given: the full pad");
         }
         let placement = self.placement(layout);
-        let rows = match self.expand(layout, fragments) {
+        let rows = match rows {
             Parsed::Ok { value, .. } => value,
-            Parsed::Failed(p) => return Parsed::Failed(p),
+            Parsed::Failed(p) => return Parsed::Failed(p.clone()),
         };
         let board = self.board(placement);
-        let placed = match place::rows(&rows, layout.columns, layout.on_split, env, Some(board), &mut warnings, true) {
+        let placed = match place::rows(rows, layout.columns, layout.on_split, env, Some(board), &mut warnings, true) {
             Parsed::Ok { value, .. } => value,
             Parsed::Failed(p) => return Parsed::Failed(p),
         };
         let keyed: Vec<(&Placed, &ExpandedKey)> =
             placed.iter().filter_map(|p| if let Item::Key(k) = &p.item { Some((p, &**k)) } else { None }).collect();
         let styled: Vec<Styled> = keyed.iter().map(|(_, k)| self.styled(&layout.id, k)).collect();
+        let labels = keyed.iter().zip(&styled);
+        let labels = labels.map(|((_, k), s)| self.content.label_length(k, &self.looks(s.set(&s.states))));
+        self.content.most.set(content::share(&labels.collect::<Vec<_>>()));
         let shaped: Vec<Vec<(States, FaceGeometry)>> =
             keyed.iter().enumerate().map(|(i, (p, k))| self.shaped(p, k, &styled[i])).collect();
         let mut keys: Vec<Prepared> = keyed
@@ -234,7 +272,7 @@ impl<'a> SceneBuilder<'a> {
             .map(|(i, (p, k))| self.prepare(p, k, &styled[i], &shaped[i], Some(&mut warnings), &Vec::new()))
             .collect();
         let cells: Vec<Placed> =
-            match place::rows(&rows, layout.columns, layout.on_split, env, Some(board), &mut Problems::new(), false) {
+            match place::rows(rows, layout.columns, layout.on_split, env, Some(board), &mut Problems::new(), false) {
                 Parsed::Ok { value, .. } => value.into_iter().filter(|p| matches!(p.item, Item::Key(_))).collect(),
                 Parsed::Failed(p) => return Parsed::Failed(p),
             };
@@ -426,7 +464,19 @@ impl<'a> SceneBuilder<'a> {
         };
         let v = self.cascade.of(&t);
         let look = TextLook::new(&v, &self.theme);
-        let size = SCROLL_TEXT_DP * env.density;
+        let mut size = SCROLL_TEXT_DP * env.density;
+        // a preview's low row leaves a face lower than the text
+        if !vertical {
+            let on = self.cascade_for(Some(s.face)).of(&self.slot_target(
+                board,
+                s.id.as_deref(),
+                s.look.as_deref(),
+                &s.classes,
+            ));
+            let l = KeyLook { v: &on, theme: &self.theme };
+            let flat = env.flat && s.face != Face::Keep;
+            size = kmin(size, faces::of(cell, &l, s.face, s.look.is_some(), flat, env.density).content.height());
+        }
         let mut out = Vec::new();
         for (n, item) in items.iter().take(show.max(0) as usize).enumerate() {
             let n = n as f64;
@@ -462,14 +512,12 @@ impl<'a> SceneBuilder<'a> {
                     part: Part::Icon,
                 })
             }
-            ScrollItem::Text { .. } => {
+            ScrollItem::Text { .. } | ScrollItem::Variables(_) => {
                 let label =
                     scroll_lists::label(id, item, env.input.ime.as_deref(), &env.texts.punctuation).unwrap_or_default();
-                measure(self.measurer, &label, look, look.weight(), size).squeezed(b.width()).at(
-                    b.center_x(),
-                    b.center_y(),
-                    Part::Label,
-                )
+                measure(self.measurer, content::readable(&label, DRAWN_TEXT), look, look.weight(), size)
+                    .squeezed(b.width())
+                    .at(b.center_x(), b.center_y(), Part::Label)
             }
         }
     }
@@ -515,7 +563,7 @@ impl<'a> SceneBuilder<'a> {
             if sets.iter().any(|x: &StateLooks| x.states == s) {
                 continue;
             }
-            let whole = Target {
+            let mut target = Target {
                 board: Some(board.into()),
                 key: Some(key.key.id.clone()),
                 role: key.attrs.role.clone(),
@@ -524,8 +572,14 @@ impl<'a> SceneBuilder<'a> {
                 base: self.env.base.clone(),
                 ..Target::widget("key")
             };
-            let key_v = self.over(c.of(&whole));
-            let parts = PARTS.iter().map(|p| c.of(&Target { part: Some(p.xml().into()), ..whole.clone() })).collect();
+            let key_v = self.over(c.of(&target));
+            let parts = PARTS
+                .iter()
+                .map(|p| {
+                    target.part = Some(p.xml().into());
+                    c.of(&target)
+                })
+                .collect();
             sets.push(StateLooks { states: s, key: key_v, parts });
         }
         let own_sound = if self.theme.key_sounds.is_empty() {
@@ -550,7 +604,7 @@ impl<'a> SceneBuilder<'a> {
                 .into_iter()
                 .flat_map(|r| r.items)
                 .filter_map(|i| match i {
-                    expand::Item::Key(k) => Some(*k),
+                    expand::Item::Key(k) => Some(Rc::unwrap_or_clone(k)),
                     _ => None,
                 })
                 .collect(),
@@ -574,7 +628,7 @@ impl<'a> SceneBuilder<'a> {
         }
     }
 
-    /// Kotlin `blanks`: the keys of [roles] that some state set leaves with nothing on them, no label or icon shown and
+    /// The keys of [roles] that some state set leaves with nothing on them, no label or icon shown and
     /// no picture; [expanded] keeps each form's keys across calls, as the scene sets tried share them. Its key is the
     /// form alone: shared only between envs of one `input` and `shift` (the blank check's), which the expansion reads.
     pub fn blanks(
@@ -637,7 +691,7 @@ impl<'a> SceneBuilder<'a> {
         out
     }
 
-    /// Kotlin `keyClasses`: each key's own classes, for the theme editor.
+    /// Each key's own classes, for the theme editor.
     pub fn key_classes(&self, layout: &Layout, fragments: &OMap<String, Fragment>) -> OMap<String, Vec<String>> {
         self.expanded_keys(layout, fragments)
             .into_iter()
@@ -646,7 +700,7 @@ impl<'a> SceneBuilder<'a> {
             .collect()
     }
 
-    /// Kotlin `sources`: which style set each value of a key's part, for the theme editor.
+    /// Which style set each value of a key's part, for the theme editor.
     pub fn sources(
         &self,
         layout: &Layout,
@@ -669,7 +723,24 @@ impl<'a> SceneBuilder<'a> {
             Dock::Left => "left",
             Dock::Full => "full",
         });
+        let rows = expand::rows(layout, fragments, &expanding, side);
+        if self.env.marks.nine_one.is_empty() || !self.pictures_nine_ones_marks(layout, &rows) {
+            return rows;
+        }
+        let mut expanding = expanding;
+        expanding.marks.nine_one.clear();
         expand::rows(layout, fragments, &expanding, side)
+    }
+
+    // a theme that hides the label drew ，。？！ in its place, so that is what the key is to type
+    fn pictures_nine_ones_marks(&self, layout: &Layout, rows: &Parsed<Vec<ExpandedRow>>) -> bool {
+        let Parsed::Ok { value, .. } = rows else { return false };
+        value.iter().flat_map(|r| &r.items).any(|i| match i {
+            expand::Item::Key(k) if expand::shows_nine_ones_marks(&k.attrs) => {
+                self.styled(&layout.id, k).sets.first().is_some_and(|rest| self.looks(rest).label().hidden())
+            }
+            _ => false,
+        })
     }
 
     fn shaped(&self, placed: &Placed, key: &ExpandedKey, styled: &Styled) -> Vec<(States, FaceGeometry)> {
@@ -986,7 +1057,7 @@ impl<'a> SceneBuilder<'a> {
                 .of(key, &k.placed.cell, &g.content, &shown, Some(g), true, &Vec::new(), &every_refs)
                 .glyph
             {
-                Some(gl) => self.paint().content(&self.icons_for(key, &gl, &shown), &|p| (shown.of)(p)),
+                Some(gl) => self.paint_on(set).content(&self.icons_for(key, &gl, &shown), &|p| (shown.of)(p)),
                 None => Vec::new(),
             }
         };
@@ -1000,15 +1071,16 @@ impl<'a> SceneBuilder<'a> {
         for set in &styled.sets {
             let looks = self.looks(set);
             let look = self.key_look(set);
-            let mut ops = self.paint().face(k.geometry(&set.states), &look, set.states.contains(&KeyState::Pressed));
+            let paint = self.paint_on(set);
+            let mut ops = paint.face(k.geometry(&set.states), &look, set.states.contains(&KeyState::Pressed));
             if let Some(f) = look.sticker() {
                 ops.push(self.sticker(key, k, styled, set, f));
             }
             if let Some(g) = &s.glyph {
-                ops.extend(self.paint().content(&self.icons_for(key, g, &looks), &|p| (looks.of)(p)));
+                ops.extend(paint.content(&self.icons_for(key, g, &looks), &|p| (looks.of)(p)));
             }
             for m in s.marks.iter().flatten() {
-                ops.extend(self.paint().content(m, &|p| (looks.of)(p)));
+                ops.extend(paint.content(m, &|p| (looks.of)(p)));
             }
             if set.states.contains(&KeyState::Disabled) {
                 ops = ops.iter().map(|o| popups::faded(o, popups::DISABLED_ALPHA)).collect();
@@ -1153,7 +1225,6 @@ fn class_of(c: &KeyContent, cls: GlyphClass, index: usize) -> i32 {
     }
 }
 
-/// Kotlin `Env.scrollCategory`.
 pub fn scroll_category(env: &Env, kind: &str, list: Option<&str>) -> Option<String> {
     if kind != SCROLL && kind != scroll_lists::NINE_SIDE {
         return None;
@@ -1165,7 +1236,6 @@ pub fn scroll_category(env: &Env, kind: &str, list: Option<&str>) -> Option<Stri
     }
 }
 
-/// Kotlin `Env.scrollList`.
 pub fn scroll_list(env: &Env, id: &str) -> Vec<ScrollItem> {
     env.scroll_items.as_ref().and_then(|m| oget(m, id).cloned()).or_else(|| scroll_defaults::of(id)).unwrap_or_default()
 }

@@ -3,7 +3,8 @@
   "buildOption": {
     "arkOptions": {
       // hvigorfile.ts sets it for uat.py's build: that one's data can be cleared from outside (UatReset.ets)
-      "buildProfileFields": { "UAT": false }
+      // and what 关于 says of the build
+      "buildProfileFields": { "UAT": false, "GIT_HASH": "N/A", "COMMIT_TIME": 0, "DATA_RELEASES": "", "WORDS_RELEASES": "" }
     },
     "nativeLib": {
       // the Rust engine is built apart (tools/build-so.sh) and dropped into libs/; not stripped again here

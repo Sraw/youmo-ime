@@ -42,6 +42,11 @@ class EngineOptions {
         override fun read(value: String) = value.takeIf { it in names }
     }
 
+    /** 双拼's: the app's own, or the id of one of the user's. */
+    object Scheme : Kind {
+        override fun read(value: String) = value.takeIf(EngineSettings::isScheme)
+    }
+
     class Option(val key: String, val kind: Kind, val default: String)
 
     /**
@@ -53,7 +58,7 @@ class EngineOptions {
     }
 
     // each option written once and shared by the pages
-    private val shuangpin = Option(EngineSettings.SHUANGPIN_PROFILE, Names(EngineSettings.SCHEMES.keys.toList()), EngineSettings.XIAOHE)
+    private val shuangpin = Option(EngineSettings.SHUANGPIN_PROFILE, Scheme, EngineSettings.XIAOHE)
     private val pageSize = Option(EngineSettings.PAGE_SIZE, Number(EngineSettings.PAGE_SIZES), EngineSettings.DEFAULT_PAGE_SIZE.toString())
     private val prediction = Option(EngineSettings.PREDICTION, Flag, TRUE)
     private val spacePicks = Option(EngineSettings.SPACE_PICKS_PREDICTION, Flag, FALSE)
@@ -70,20 +75,26 @@ class EngineOptions {
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(EngineSettings.STROKE_SINGLES_RANGE), EngineSettings.DEFAULT_STROKE_SINGLES.toString())
     private val filterWays = Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR, EngineSettings.STROKE_ANY))
     private val strokeMode = Option(EngineSettings.STROKE_MODE, filterWays, EngineSettings.STROKE_HEAD)
-    private val auxCode = Option(EngineSettings.AUX_CODE, Names(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)), EngineSettings.AUX_OFF)
+    private val auxCode = Option(EngineSettings.AUX_CODE, Names(EngineSettings.AUX_CODES), EngineSettings.AUX_OFF)
     private val auxMode = Option(EngineSettings.AUX_MODE, filterWays, EngineSettings.STROKE_HEAD)
+    private val auxButton = Option(EngineSettings.AUX_BUTTON, Flag, TRUE)
+    private val auxDirect = Option(EngineSettings.AUX_DIRECT, Flag, FALSE)
     private val toneMode = Option(EngineSettings.TONE_MODE, filterWays, EngineSettings.STROKE_PER_CHAR)
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
     private val unpairedSlips = Option(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, Flag, FALSE)
     private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
     private val fuzzy = Group(
         EngineSettings.FUZZY,
-        listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) + FUZZY_KEYS.map { Option(it, Flag, FALSE) },
+        listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) +
+            (listOf(EngineSettings.KEY_TWICE, EngineSettings.KEY_MISSED, EngineSettings.KEYS_SWAPPED) + FUZZY_KEYS).map { Option(it, Flag, FALSE) },
     )
+
+    private val fuzzyEven = Option(EngineSettings.FUZZY_EVEN, Flag, FALSE)
 
     // libime table's keys; the engine orders by use alike for Freq and Fast
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
     private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
+    private val sentence = Option(TableSettings.SENTENCE, Flag, FALSE)
     private val hint = Option(TableSettings.HINT, Flag, TRUE)
     // 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by, and to tell whom it was off
     private val orderPolicy = Option(TableSettings.ORDER_POLICY, Names(listOf(NO_ORDER, "Freq", "Fast")), NO_ORDER)
@@ -93,8 +104,9 @@ class EngineOptions {
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
 
     // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
-    private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
-        val options = method.keyLabels?.let { tableOptions + keyLabels(it) } ?: tableOptions
+    private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (im, method) ->
+        val labels = listOfNotNull(method.keyLabels?.let(::keyLabels))
+        val options = tableOptions + labels + if (im in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN)) listOf(sentence) else emptyList()
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
     } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
@@ -102,7 +114,7 @@ class EngineOptions {
     internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, englishAutoSpace,
         candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode, auxMode, toneMode,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode, auxMode, auxButton, auxDirect, toneMode, fuzzyEven,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -129,8 +141,8 @@ class EngineOptions {
     /** `AndroidEngine::suggestsEnglish`. */
     val suggestsEnglish: Boolean get() = values.getValue(englishSuggest.key) == TRUE
 
-    /** Non-null: the config is to be written, and a dropped scheme told. */
-    var schemeMigrated: SchemeMigration.Outcome? = null
+    /** Non-null: the config is to be written. */
+    var schemeMigrated: String? = null
         private set
 
     /** As the addon does at start (not partial): what it does not say is the default. [upgrade]: from before 0.5, not yet settled. */
@@ -139,7 +151,7 @@ class EngineOptions {
         val tree = IniFile.read(text)
         load(tree, partial = false)
         schemeMigrated = SchemeMigration.settle(tree.find(shuangpin.key)?.value, upgrade)
-        schemeMigrated?.let { values[shuangpin.key] = it.name }
+        schemeMigrated?.let { values[shuangpin.key] = it }
     }
 
     // Configuration::load over entries
@@ -211,7 +223,11 @@ class EngineOptions {
             shuangpinKeysShown = flag(shuangpinKeysShown.key),
             shuangpinUnpairedSlips = flag(unpairedSlips.key),
             fuzzy = Fuzzy.entries.filterTo(HashSet()) { values["${fuzzy.key}/${it.name}"] == TRUE },
+            fuzzyEven = flag(fuzzyEven.key),
             typos = flag("${fuzzy.key}/${EngineSettings.TYPOS}"),
+            keyTwice = flag("${fuzzy.key}/${EngineSettings.KEY_TWICE}"),
+            keyMissed = flag("${fuzzy.key}/${EngineSettings.KEY_MISSED}"),
+            keysSwapped = flag("${fuzzy.key}/${EngineSettings.KEYS_SWAPPED}"),
             prediction = flag(prediction.key),
             spacePicksPrediction = flag(spacePicks.key),
             emoji = flag(emoji.key),
@@ -226,6 +242,7 @@ class EngineOptions {
                 group.key to TableSettings(
                     autoSelect = values["${group.key}/${autoSelect.key}"]?.let { it == TRUE },
                     topOnNext = values["${group.key}/${topOnNext.key}"]?.let { it == TRUE },
+                    sentence = values["${group.key}/${sentence.key}"]?.let { it == TRUE },
                     hint = values["${group.key}/${hint.key}"]?.let { it == TRUE },
                     orderByUse = values.getValue(path(group, orderPolicy)) != NO_ORDER,
                     keyLabels = values["${group.key}/${TableSettings.KEY_LABELS}"]?.let(KeyLabels::of),
@@ -238,6 +255,8 @@ class EngineOptions {
             strokeMode = values.getValue(strokeMode.key),
             auxCode = values.getValue(auxCode.key),
             auxMode = values.getValue(auxMode.key),
+            auxButton = flag(auxButton.key),
+            auxDirect = flag(auxDirect.key),
             toneMode = values.getValue(toneMode.key),
             wubi98 = values.getValue(wubiVersion.key) == EngineSettings.WUBI_98,
         )
@@ -298,7 +317,7 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, auxMode, toneMode, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, auxMode, auxButton, auxDirect, toneMode, fuzzyEven, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, symbols, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)
@@ -317,7 +336,7 @@ class EngineOptions {
         const val FALSE = "False"
         private const val NO_ORDER = "No"
 
-        // EngineFuzzyConfig's order after NG_GN
+        // EngineFuzzyConfig's order after 纠错's
         private val FUZZY_KEYS = listOf(
             "V_U", "AN_ANG", "EN_ENG", "IAN_IANG", "IN_ING", "U_OU", "UAN_UANG", "C_CH", "F_H", "L_N", "L_R", "S_SH", "Z_ZH",
         )

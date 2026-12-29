@@ -4,10 +4,15 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router as routing, uiObserver, window } from '@kit.ArkUI';
 import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
-import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
+import { GuideTurn } from '../common/Guide';
+import { CategoryAsk, HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
+import { openJournal } from '../common/Journal';
+import { kindOf } from '../common/OpenedKind';
+import { inGroup, linked, NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf } from '../common/OpenedFiles';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
 import { Restores } from '../common/Restores';
 import { SettingsStore, Writer } from '../common/Settings';
+import { GROUP } from '../common/SettingsFiles';
 import { asksUat, uatDo, uatLook, uatPage, uatTurn } from './UatReset';
 import { INSETS } from '../common/Look';
 
@@ -35,7 +40,8 @@ export default class EntryAbility extends UIAbility {
     this.first = uatPage(want, this.first);
     uatLook(want, this.context);
     this.asked(want);
-    SettingsStore.of(this.context, Writer.APP).migrate()
+    const store = SettingsStore.of(this.context, Writer.APP);
+    store.migrate().then(() => openJournal(store, false))
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: move: %{public}s', e.message));
     Restores.start(this.context);
   }
@@ -47,6 +53,20 @@ export default class EntryAbility extends UIAbility {
   }
 
   private asked(want: Want): void {
+    GuideTurn.opened(false);
+    const uri = openedUri(want.action, want.uri, this.context.abilityInfo.bundleName, pathOf, linked);
+    if (uri !== undefined) {
+      GuideTurn.opened(true);
+      this.context.getGroupDir(GROUP).catch(() => '').then((group: string) => {
+        if (inGroup(pathOf(uri), group ?? '')) {
+          return;
+        }
+        const page = pageFor(kindOf(uri));
+        OpenedFiles.give(page, uri);
+        this.page.want(page, new PanelAsk(undefined, undefined));
+      });
+      return;
+    }
     // the keyboard's asks alone: another app could put the user's clips up to share or on their pages. The system
     // fills the caller in; the keyboard is this app's, so its uid
     if (want.parameters?.['ohos.aafwk.param.callerUid'] !== process.uid) {
@@ -54,9 +74,11 @@ export default class EntryAbility extends UIAbility {
       return;
     }
     const page = want.parameters?.['page'];
+    GuideTurn.opened(KEYBOARD_PAGES.some((p: string) => p === page) || want.parameters?.['share'] !== undefined);
     this.page.want(KEYBOARD_PAGES.find((p: string) => p === page) ?? '', new PanelAsk(want.parameters?.['clip'],
       want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder'],
-      want.parameters?.['phrase'], want.parameters?.['key']));
+      want.parameters?.['phrase'], want.parameters?.['key'], want.parameters?.['note'],
+      want.parameters?.['list'], want.parameters?.['layout']));
     const share = want.parameters?.['share'];
     if (typeof share === 'number') {
       shareClip(this.context, share);
@@ -72,12 +94,24 @@ export default class EntryAbility extends UIAbility {
       const ui = stage.getMainWindowSync().getUIContext();
       const router = ui.getRouter();
       const top = router.getState().path + router.getState().name;
-      if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.phrase !== undefined) {
+      if (page === NOT_ONE) {
+        ui.getPromptAction().showToast({ message: '不是能导入的文件' });
+      } else if (OpenedFiles.waits(page) && page === HOME_PAGE) {
+        (top === page ? Promise.resolve() : router.pushUrl({ url: page }, routing.RouterMode.Single)).then(() => OpenedFiles.home())
+          .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
+      } else if (ask.clip !== undefined || ask.add || ask.folder !== undefined || ask.scroll !== undefined || ask.list !== undefined || ask.phrase !== undefined ||
+        OpenedFiles.waits(page)) {
         const to: routing.RouterOptions = { url: page, params: ask };
-        (takesPlace(top, TopPage.changed()) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
+        (takesPlace(top, TopPage.changed(), top === page && OpenedFiles.waits(page)) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
           hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);
           ui.getPromptAction().showToast({ message: '没能打开：先返回，关掉几个没存的编辑页' });
         });
+      } else if (page.includes('?')) {
+        const at = page.split('?');
+        const ask: CategoryAsk = { cat: at[1] };
+        if (top !== at[0] || (router.getState().params as CategoryAsk | undefined)?.cat !== ask.cat) {
+          router.pushUrl({ url: at[0], params: ask }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
+        }
       } else if (top !== page) {
         // the home page brought up from under the others, which stay as they are
         router.pushUrl({ url: page }, page === HOME_PAGE ? routing.RouterMode.Single : routing.RouterMode.Standard)
@@ -86,6 +120,11 @@ export default class EntryAbility extends UIAbility {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'page: %{public}s', (e as Error).message);
     }
+  }
+
+  // back at the front: a start by the keyboard or with a file has said so itself
+  onForeground(): void {
+    GuideTurn.due = true;
   }
 
   onWindowStageDestroy(): void {

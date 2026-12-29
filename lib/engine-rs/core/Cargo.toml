@@ -10,7 +10,12 @@ publish.workspace = true
 # no dependencies: files and clocks are reached through `platform`, whose std implementations a binding may replace
 [dependencies]
 
+[features]
+# the sessions driven by script, as the golden files record them: tests, `youmo-replay` and `youmo-eval` alone
+golden = []
+
 [dev-dependencies]
+youmo-engine = { path = ".", features = ["golden"] }
 miniz_oxide = "0.9"
 serde_json = "1"
 youmo-golden = { path = "../golden" }

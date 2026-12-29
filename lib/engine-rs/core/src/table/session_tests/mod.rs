@@ -4,9 +4,14 @@
 //! A table session over tables made here: what typing commits, shows and offers.
 
 use super::merged::Coded;
+use super::session_sentence::CUT;
 mod codes;
 mod following;
+mod grouped;
 mod learning;
+mod sentence;
+mod sentence_learning;
+mod sentence_pinyin;
 mod slips;
 
 use super::*;
@@ -32,7 +37,7 @@ const RULES: &str = "rule.e2=p11+p12+p21+p22\nrule.e3=p11+p21+p31+p32\nrule.a4=p
 type Dictionary = Rc<TableDictionary<'static>>;
 
 // [entries] as "code text", under 五笔's 组词规则
-fn dictionary(entries: &[&str]) -> Dictionary {
+pub(crate) fn dictionary(entries: &[&str]) -> Dictionary {
     made(&format!("header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\n{RULES}"), entries)
 }
 
@@ -293,7 +298,7 @@ fn kept() -> TableOptions {
 fn the_users_words_are_coded_by_the_rules_none_the_table_has_so() {
     let wubi = dictionary(&["wqiy 你", "vbg 好", "wqvb 你好", "trnt 我", "wu 们", "wuyy 门", "wqwu 你们"]);
     let words = ["你好", "我们", "们", "好你", "我们", "x你"].map(u16s);
-    let coded = CodedWords::new(&wubi, words.iter().map(|t| &t[..]));
+    let coded = CodedWords::new(&wubi, |put| words.iter().for_each(|t| put(t)));
     let pairs = |l: Vec<Coded>| l.iter().map(|(c, t)| (lossy(c), lossy(t))).collect::<Vec<_>>();
     assert_eq!(pairs(coded.words(&u16s("tr"))), [("trwu".into(), "我们".into())]);
     assert_eq!(pairs(coded.words(&u16s("vbw"))), [("vbwq".into(), "好你".into())]);

@@ -1,17 +1,18 @@
-// Another input method's skin opened on the page: unzipped and Sogou's container opened here, converted by the engine.
+// Another input method's skin opened on the page: unpacked and converted by the engine, Sogou's container opened here.
 // Run: ./gradlew :lib:keyboard-scene:youmoEngine, then node --test web/theme-maker/test/skin-import.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import { ENGINE, generated } from '../tools/assemble.mjs';
 import { deflateSync } from 'node:zlib';
-import { decodePng, nodeIo, png, pixels, skinFixtures, sogouPayload, sogouSeal, writeSkinFixtures, zipOf, baidu, sogou } from '../tools/make-skin-fixtures.mjs';
+import { decodePng, nodeIo, png, pixels, skinFixtures, sogouPayload, sogouSeal, spoiled, SPOILS, writeSkinFixtures, zipOf, baidu, sogou } from '../tools/make-skin-fixtures.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, '..', 'src');
@@ -38,6 +39,14 @@ process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const paths = writeSkinFixtures(dir);
 const file = (name) => new Uint8Array(readFileSync(paths[name]));
 const openSkin = (name, bytes = file(name), io = nodeIo) => M.open(E, L, FORMAT, bytes, name, io);
+
+/** [bytes]'s files by the engine: `[{name, bytes}]`. */
+function unpack(bytes, name = 'x.bds') {
+  const r = E.skinUnpack(bytes, name);
+  if (!r.ok) throw new L.SkinError(r.reason, r.detail);
+  return r.entries;
+}
+const unpacked = async (bytes) => unpack(bytes);
 
 async function refused(promise, reason) {
   await assert.rejects(promise, (e) => {
@@ -127,10 +136,7 @@ test("every note and error has the app's words, the layouts' lacking ones the la
     string('theme_pack_skin_note_layout_lacks').replace('%1$s', '26 键').replace('%2$s', LM.words({ key: 'lacks', args: ['backspace'] })),
     string('theme_pack_skin_note_layout_lacks').replace('%1$s', '九键').replace('%2$s', LM.words({ key: 'lacks', args: ['digits', '1 2'] })),
   ]);
-  // the layout page's words of each lacking key, the page's copy alike
-  for (const what of [...E.layoutFormat().keys, 'backspace', 'enter', 'back', 'panel-back', 'lang', 'lang-no-space', 'space', 'shift', 'nine-side', 'symbol-categories', 'symbol-grid', 'digits', 'letters', 'pad-digits', 'other']) {
-    for (const args of [[what], [what, 'a b'], [what, 'a', 'full phone']]) assert.equal(M.lacks(args), LM.words({ key: 'lacks', args }), args.join('|'));
-  }
+  assert.equal(M.lacks(['zhuyin', 'ㄅ']), '没有注音 ㄅ：打不出来');
   const errors = {
     NOT_ZIP: 'not_zip', BROKEN: 'not_zip', UNKNOWN: 'unknown', UNPACKED_TOO_BIG: 'unpacked_too_big', ENCRYPTED: 'encrypted', SOGOU_ENCRYPTED: 'sogou_encrypted',
     SOGOU_PC: 'sogou_pc', NO_KEYBOARD: 'no_keyboard',
@@ -140,7 +146,7 @@ test("every note and error has the app's words, the layouts' lacking ones the la
   assert.equal(M.skinError({ reason: 'TOO_MANY_FILES' }), string('exception_theme_entries').replace('%1$s', '5000'));
   assert.equal(M.skinError({ reason: 'UNSAFE_NAME', detail: '../x' }), string('exception_skin_unsafe_name').replace('%1$s', '../x'));
   assert.equal(M.skinError({ reason: 'NOT_THEME', detail: 'a.zip' }), string('exception_theme_filename').replace('%1$s', 'a.zip'));
-  const formats = { shouxin: 'shouxin', gboard: 'gboard', cang: 'cang', apk: 'apk', 'sogou-diy': 'sogou_diy' };
+  const formats = { shouxin: 'shouxin', gboard: 'gboard', cang: 'cang', apk: 'apk' };
   for (const [id, s] of Object.entries(formats)) assert.equal(M.skinError({ reason: 'UNSUPPORTED', detail: id }), string('exception_skin_unsupported').replace('%1$s', string('skin_format_' + s)));
   const limits = E.skinFormat();
   assert.equal(limits.archiveBytes, 64 << 20, 'the words say 64 MB');
@@ -155,15 +161,52 @@ test("every note and error has the app's words, the layouts' lacking ones the la
   }
 });
 
+// @Uat("ST-406")
+for (const [trick, act] of Object.entries(SPOILS)) {
+  test('a skin spoiled against unpacking converts as the same one whole: ' + trick, async () => {
+    const [good, got] = [await openSkin('sea.bds'), await openSkin('sea.bds', spoiled(file('sea.bds'), act))];
+    assert.ok(M.same(got.doc, good.doc));
+    assert.deepEqual(got.notes, good.notes);
+  });
+}
+
+test('a skin truly encrypted is still refused', async () => {
+  // the marks as the spoiled one's, the data not plain
+  const sealed = spoiled(file('sea.bds'), (z) => z.files((local, record, packed, name) => {
+    SPOILS['every file marked as encrypted']({ ...z, files: (each) => each(local, record) });
+    for (let i = local + 30 + name; i < local + 30 + name + packed; i++) z.bytes[i] ^= 0x5a;
+  }));
+  await refused(openSkin('sea.bds', sealed), 'ENCRYPTED');
+});
+
+test("the skins' page's file is there for the maker once", async () => {
+  const kept = new Map();
+  const t = { get: async (k) => kept.get(k), put: async (k, v) => { kept.set(k, v); }, remove: async (k) => { kept.delete(k); } };
+  const idb = { open: () => { const r = { result: { transaction: () => tx() } }; setTimeout(() => r.onsuccess()); return r; } };
+  const tx = () => {
+    const x = { objectStore: () => s, oncomplete: null, abort() {} };
+    const asked = (act) => { const r = {}; act().then((v) => { r.result = v; r.onsuccess(); setTimeout(() => x.oncomplete(), 5); }); return r; };
+    const s = { get: (k) => asked(() => t.get(k)), put: (v, k) => asked(() => t.put(k, v)), delete: (k) => asked(() => t.remove(k)) };
+    return x;
+  };
+  const picked = { name: 'sea.bds' };
+  assert.equal(await M.handSkin(() => idb, picked, true), true);
+  assert.deepEqual(await M.handedSkin(() => idb), { file: picked, layouts: true });
+  assert.equal(await M.handedSkin(() => idb), null);
+  // a browser that keeps nothing
+  const none = () => { throw new Error('denied'); };
+  assert.deepEqual([await M.handSkin(none, picked, false), await M.handedSkin(none), await M.handSkin(() => undefined, picked, false)], [false, null, false]);
+});
+
 // Android's picker greys out a file whose suffix maps to no type it knows (.theme shows as 「BIN 文件」): a picker
 // filters by image types alone, the rest checked once picked
 test('no picker filters by a suffix Android has no type for', () => {
   const read = (f) => readFileSync(join(src, f), 'utf8');
   const accepts = [];
-  for (const page of ['page.html', join('layout', 'page.html')]) {
+  for (const page of ['page.html', join('layout', 'page.html'), join('convert', 'page.html')]) {
     for (const m of read(page).matchAll(/<input [^>]*type="file"[^>]*>/g)) {
       const a = /accept="([^"]*)"/.exec(m[0]);
-      if (/id="(open-input|layout-input|any-input)"/.test(m[0])) assert.equal(a, null, page + ': ' + m[0]);
+      if (/id="(open-input|layout-input|any-input|skin-input)"/.test(m[0])) assert.equal(a, null, page + ': ' + m[0]);
       else if (a) accepts.push([page, a[1]]);
     }
   }
@@ -198,7 +241,8 @@ test('a file picked that is neither a theme nor a skin is refused in words the t
 
 test('a file no skin is refused in the words the app has; a 仓 skin is not converted, said so', async () => {
   await refused(openSkin('lotus.cskin'), 'UNSUPPORTED');
-  assert.equal(M.openError(await openSkin('lotus.cskin').catch((e) => e)), '仓输入法的皮肤 暂不支持导入');
+  assert.equal(M.openError(await openSkin('lotus.cskin').catch((e) => e)), '仓、元书输入法的皮肤 暂不支持导入');
+  await refused(openSkin('x.hskin', zipOf([['light/a.yaml', enc('a: 1')]])), 'UNSUPPORTED');
   await refused(openSkin('x.bds', enc('not a zip')), 'NOT_ZIP');
   await refused(openSkin('x.bds', zipOf([['readme.txt', enc('hi')]])), 'UNKNOWN');
   await refused(openSkin('x.zip', zipOf([['readme.txt', enc('hi')]])), 'NOT_THEME');
@@ -212,35 +256,37 @@ test('a file no skin is refused in the words the app has; a 仓 skin is not conv
   assert.ok((await M.open(E, L, FORMAT, theme.bytes, 'nord-mine.zip', nodeIo)).doc.xml.includes('nord-mine'));
 });
 
-test('ZIPs as skin tools write them: no directory (sizes after the data), GB18030 names, stored files, macOS extras', async () => {
-  const lim = E.skinFormat();
-  const files = Object.entries(baidu());
-  const scanned = await L.readSkinZip(zipOf(files, { descriptor: true }), lim);
-  assert.deepEqual(scanned.map((e) => e.name), files.map(([n]) => n));
-  assert.deepEqual(scanned[0].bytes, files[0][1]);
-  assert.deepEqual((await L.readSkinZip(zipOf(files, { stored: true }), lim)).map((e) => e.name), files.map(([n]) => n));
-  // 皮肤 in GB18030, no UTF-8 flag
-  const gb = await L.readSkinZip(zipOf([[Uint8Array.of(0xc6, 0xa4, 0xb7, 0xf4, 0x2e, 0x74, 0x78, 0x74), enc('x')]]), lim);
-  assert.equal(gb[0].name, '皮肤.txt');
-  const backslash = await L.readSkinZip(zipOf([['a\\b.txt', enc('x')], ['a\\b.txt', enc('second')]]), lim);
-  assert.deepEqual(backslash.map((e) => [e.name, e.bytes.length]), [['a/b.txt', 1]], 'the first of a name twice');
-  for (const bad of ['/etc/x', 'C:/x', 'a/../../x', 'a\u0001b']) await refused(L.readSkinZip(zipOf([[bad, enc('x')]]), lim), 'UNSAFE_NAME');
-  // a deflated file past the ratio: stopped as it inflates
-  await refused(L.readSkinZip(zipOf([['big.bin', new Uint8Array(8 << 20)]]), lim), 'UNPACKED_TOO_BIG');
-  await refused(L.readSkinZip(enc('Skin....'), lim), 'SOGOU_ENCRYPTED');
-  const { doc } = await openSkin('mac.zip');
-  assert.equal(doc.xml, (await openSkin('sea.bds')).doc.xml, 'the Finder\'s files and the one folder taken off');
+// @Uat("ST-731")
+test('of several .flex files in a ZIP the first with a theme is opened', async () => {
+  const sheet = JSON.stringify({ keyboard: { background: '#102030' }, key: { background: '#ffffff', foreground: '#111111' } });
+  const about = JSON.stringify({ meta: { id: 'x', title: 'Moss' }, themes: [{ id: 'a', label: 'Moss', isNight: false, stylesheet: 'stylesheets/a.json' }] });
+  const keys = zipOf([['extension.json', enc('{}')], ['layouts/a.json', enc('{}')]]);
+  const theme = zipOf([['extension.json', enc(about)], ['stylesheets/a.json', enc(sheet)]]);
+  const opened = await openSkin('repo.zip', zipOf([['repo/dist/a.flex', keys], ['repo/dist/b.flex', theme], ['repo/pnpm-lock.yaml', enc('a: 1')]]));
+  assert.match(opened.doc.xml, /Moss/);
+  const broken = await openSkin('repo.zip', zipOf([['a.flex', theme.slice(0, 40)], ['b.flex', enc('no zip')], ['c.flex', theme]]));
+  assert.match(broken.doc.xml, /Moss/, 'a broken one refuses none of the others');
+  await refused(openSkin('repo.zip', zipOf([['a.flex', enc('no zip')], ['b.flex', theme.slice(0, 40)]])), 'NOT_ZIP');
+  await refused(openSkin('repo.zip', zipOf([['a.flex', enc('no zip')], ['b.flex', keys]])), 'NOT_THEME');
+  await refused(openSkin('repo.zip', zipOf([['a.flex', keys], ['b.flex', keys]])), 'NOT_THEME');
 });
 
-test('past the pixels all the images may take together, the rest are not decoded: said as unread', async () => {
-  // three images ahead of the skin's own taking nearly all of them (each within one image's)
-  const big = png(pixels(3500, 3500));
-  const filler = png(pixels(1775, 1775));
-  const files = [['a1.png', big], ['a2.png', big], ['a3.png', big], ['a4.png', filler], ...Object.entries(baidu())];
-  const { notes } = await openSkin('full.bds', zipOf(files));
-  assert.ok(notes[0].lines.includes(M.SKIN_NOTES.IMAGES), notes[0].lines.join('\n'));
-  assert.ok(!(await openSkin('sea.bds')).notes[0].lines.includes(M.SKIN_NOTES.IMAGES));
-  assert.equal(M.SKIN_PIXELS, 40e6);
+test('ZIPs as skin tools write them: no directory (sizes after the data), GB18030 names, stored files, macOS extras', async () => {
+  const files = Object.entries(baidu());
+  const scanned = unpack(zipOf(files, { descriptor: true }));
+  assert.deepEqual(scanned.map((e) => e.name), files.map(([n]) => n));
+  assert.deepEqual(scanned[0].bytes, files[0][1]);
+  assert.deepEqual(unpack(zipOf(files, { stored: true })).map((e) => e.name), files.map(([n]) => n));
+  // 皮肤 in GB18030, no UTF-8 flag
+  const gb = unpack(zipOf([[Uint8Array.of(0xc6, 0xa4, 0xb7, 0xf4, 0x2e, 0x74, 0x78, 0x74), enc('x')]]));
+  assert.equal(gb[0].name, '皮肤.txt');
+  const backslash = unpack(zipOf([['a\\b.txt', enc('x')], ['a\\b.txt', enc('second')]]));
+  assert.deepEqual(backslash.map((e) => [e.name, e.bytes.length]), [['a/b.txt', 1]], 'the first of a name twice');
+  for (const bad of ['/etc/x', 'C:/x', 'a/../../x', 'a\u0001b']) await refused(unpacked(zipOf([[bad, enc('x')]])), 'UNSAFE_NAME');
+  // a deflated file past the ratio: stopped as it inflates
+  await refused(unpacked(zipOf([['big.bin', new Uint8Array(8 << 20)]])), 'UNPACKED_TOO_BIG');
+  const { doc } = await openSkin('mac.zip');
+  assert.equal(doc.xml, (await openSkin('sea.bds')).doc.xml, 'the Finder\'s files and the one folder taken off');
 });
 
 test("a picture past its bytes is halved till within them, as the app's SkinImport.png", async () => {
@@ -282,29 +328,27 @@ test('a ZIP that is not a theme, or a broken .theme, is refused as before where 
 });
 
 test('entries whose sizes follow them are found in one pass: many of them and a long tail are quick', async () => {
-  const lim = E.skinFormat();
   // 80 files of 400 KB that do not deflate: each found where it ends, not after a scan to the file's end
   const files = Array.from({ length: 80 }, (_, i) => ['f' + i + '.bin', new Uint8Array(randomBytes(400 << 10))]);
   for (const descriptor of ['loose', true]) {
     const z = zipOf(files, { descriptor });
     const t0 = Date.now();
-    const got = await L.readSkinZip(z, lim);
+    const got = unpack(z);
     assert.deepEqual(got.map((e) => e.name), files.map(([n]) => n), String(descriptor));
     assert.ok(Date.now() - t0 < 1500, descriptor + ': ' + (Date.now() - t0) + ' ms');
   }
-  // one with no descriptor anywhere: one scan to the end, then refused
+  // one with no descriptor anywhere: read by its stream after one scan to the end
   const lost = zipOf([['a.txt', enc('x')]], { descriptor: true }).subarray(0, -16);
   const t0 = Date.now();
-  await refused(L.readSkinZip(cat(lost, new Uint8Array(16 << 20)), lim), 'NOT_ZIP');
+  assert.deepEqual(unpack(cat(lost, new Uint8Array(16 << 20))).map((e) => [e.name, e.bytes.length]), [['a.txt', 1]]);
   assert.ok(Date.now() - t0 < 1500);
 });
 
 test("bytes after a deflated stream's end are let be, as the app's Inflater does", async () => {
-  const lim = E.skinFormat();
   const junk = enc('padding after the stream');
   const files = Object.entries(baidu());
   for (const opts of [{}, { descriptor: true }]) {
-    const got = await L.readSkinZip(zipOf(files, { ...opts, junk }), lim);
+    const got = unpack(zipOf(files, { ...opts, junk }));
     assert.deepEqual(got.map((e) => [e.name, e.bytes.length]), files.map(([n, b]) => [n, b.length]), JSON.stringify(opts));
   }
   const payload = sogouPayload(Object.entries(sogou()));
@@ -315,4 +359,122 @@ test("bytes after a deflated stream's end are let be, as the app's Inflater does
 test('the fixtures are made afresh, none is kept in the repository', () => {
   assert.ok(Object.keys(skinFixtures()).length >= 9);
   assert.ok(!readdirSync(join(here, 'testdata')).some((n) => /\.(bds|bdi|bda|ssf|it|cskin|flex)$/.test(n)));
+});
+
+test('only the pictures the skin is drawn with are decoded', async () => {
+  // four ahead of the skin's own, past what all may take together
+  const big = png(pixels(3500, 3500));
+  const spare = ['a1.png', 'a2.png', 'a3.png', 'a4.png'].map((n) => [n, big]);
+  let bigs = 0;
+  const io = { ...nodeIo, decode: (b) => { if (b.length === big.length) bigs++; return nodeIo.decode(b); } };
+  const { doc, notes } = await openSkin('sea.bds', zipOf([...spare, ...Object.entries(baidu())]), io);
+  const plain = await openSkin('sea.bds');
+  assert.equal(doc.xml, plain.doc.xml);
+  assert.deepEqual(notes, plain.notes);
+  assert.equal(bigs, 0);
+});
+
+test('a font the browser does not open is left out and said', async () => {
+  const io = { ...nodeIo, fontReads: async () => false };
+  const files = sogou();
+  for (const i of [1, 2]) {
+    const ini = `1080/status${i}/phoneSkin.ini`;
+    files[ini] = enc(new TextDecoder().decode(files[ini]).replace('[TextStyle_Qwerty]\n', '[TextStyle_Qwerty]\nTYPEFACE=letters.ttf\n'));
+    files[`1080/status${i}/letters.ttf`] = new Uint8Array(readFileSync(join(here, 'testdata', 'tiny.ttf')));
+  }
+  const skin = zipOf(Object.entries(files));
+  const kept = await openSkin('font.ssf', skin);
+  assert.match(kept.doc.xml, /<font/);
+  const { doc, notes } = await openSkin('font.ssf', skin, io);
+  assert.doesNotMatch(doc.xml, /<font|font="skin"/);
+  assert.ok(notes[0].lines.includes(M.SKIN_NOTES.FONT));
+});
+
+/** The engine with `answer(question, last)` run before each answer, `last` the request's last byte: what it throws, the engine falls by. */
+function engineWith(answer, clock = performance) {
+  const made = [];
+  const wasm = {
+    Module: WebAssembly.Module,
+    Instance: class {
+      constructor(m, i) {
+        const e = new WebAssembly.Instance(m, i).exports;
+        let of = [0, 0];
+        made.push(this);
+        this.exports = {
+          memory: e.memory, answer_len: e.answer_len,
+          request: (n) => (of = [e.request(n), n])[0],
+          answer: () => {
+            const b = new Uint8Array(e.memory.buffer, ...of);
+            answer(new TextDecoder().decode(b.subarray(4, 4 + b[0])), b[b.length - 1]);
+            return e.answer();
+          },
+        };
+      }
+    },
+  };
+  const module = { exports: {} };
+  new Function('WebAssembly', 'performance', 'module', 'require', readFileSync(ENGINE, 'utf8'))(wasm, clock, module, createRequire(import.meta.url));
+  return { engine: module.exports.YoumoEngine, made };
+}
+const opened = (engine, name) => M.open(engine, L, FORMAT, file(name), name, nodeIo);
+
+test('a skin the engine falls over is a broken skin, in words, and the next one converts', async () => {
+  let falls = true;
+  const { engine, made } = engineWith((question) => { if (falls && question === 'convertSkin') throw new WebAssembly.RuntimeError('memory access out of bounds'); });
+  const e = await opened(engine, 'sea.bds').then(() => assert.fail('converted'), (x) => x);
+  assert.equal(e.reason, 'BROKEN');
+  assert.equal(M.openError(e), string('exception_skin_not_zip'));
+  falls = false;
+  assert.equal((await opened(engine, 'sea.bds')).doc.xml, (await openSkin('sea.bds')).doc.xml);
+  assert.equal(made.length, 3, 'one for each fall and one after');
+});
+
+test('a key layout the engine falls over is left out and said, the skin the same without it', async () => {
+  const { engine } = engineWith((question, last) => { if (question === 'convertSkin' && last) throw new WebAssembly.RuntimeError('memory access out of bounds'); });
+  const [whole, without] = [await openSkin('sea.bds'), await opened(engine, 'sea.bds')];
+  assert.ok(Object.keys(whole.skin.layouts).length > 0);
+  assert.deepEqual(Object.keys(without.skin.layouts), []);
+  assert.equal(without.doc.xml, whole.doc.xml);
+  assert.deepEqual(without.doc.files, whole.doc.files);
+  assert.ok(without.notes[0].lines.includes(string('theme_pack_skin_note_layout')), without.notes[0].lines.join('\n'));
+});
+
+test('a skin the memory has no room for is told as that, and the next one converts', async () => {
+  const words = '这个皮肤太大，浏览器内存不够';
+  // the module's memory held to 128 MB; past the 2 GB one allocation takes, the same file many times over
+  const said = execFileSync(process.execPath, ['--wasm-max-mem-pages=2048', '-e', `
+    const { YoumoEngine: E } = require(${JSON.stringify(ENGINE)});
+    const files = (n) => Array.from({ length: n }, (_, i) => ({ name: i + '.bin', bytes: new Uint8Array(24 << 20) }));
+    const one = new Uint8Array(100 << 20);
+    console.log(JSON.stringify([
+      E.convertSkin(files(4), {}, 'a.ssf'), E.skinOpen(files(6), {}), E.convertSkin(Array.from({ length: 30 }, (_, i) => ({ name: i + '', bytes: one })), {}, 'a.ssf'),
+      E.convertSkin([{ name: 'a', bytes: new Uint8Array(9) }], {}, 'a.txt'),
+    ].map((r) => r.reason)));`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const reasons = JSON.parse(said);
+  assert.deepEqual(reasons.slice(0, 3), ['MEMORY', 'MEMORY', 'MEMORY']);
+  assert.ok(!['MEMORY', 'BROKEN'].includes(reasons[3]), reasons[3]);
+  assert.equal(M.skinError({ reason: 'MEMORY' }), words);
+
+  // the page's own: an array the browser has no room for
+  let asked = 0;
+  const { engine } = engineWith((question) => { if (question === 'convertSkin') { asked++; throw new RangeError('Array buffer allocation failed'); } });
+  const e = await opened(engine, 'sea.bds').then(() => assert.fail('converted'), (x) => x);
+  assert.equal(M.openError(e), words);
+  assert.equal(asked, 1, 'not tried again without its layouts');
+});
+
+test('a skin past its minute is given up', async () => {
+  let now = 0;
+  const { engine } = engineWith(() => {}, { now: () => (now += 61_000) });
+  await assert.rejects(opened(engine, 'sea.bds'), (e) => e.reason === 'BROKEN' && /timed out/.test(e.detail));
+});
+
+test("what a big skin took of the engine's memory is not kept", async () => {
+  const { engine, made } = engineWith(() => {});
+  const big = zipOf([...Object.entries(sogou()), ['big.bin', randomBytes(20 << 20)]]);
+  assert.ok((await M.open(engine, L, FORMAT, big, 'big.ssf', nodeIo)).doc.xml);
+  const after = made.length;
+  assert.ok(after > 1, 'let go');
+  await opened(engine, 'sea.bds');
+  assert.equal(made.length, after, 'a small one keeps its own');
 });

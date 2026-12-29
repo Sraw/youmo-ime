@@ -13,10 +13,13 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/12-voice.md's 语音先问再记 on the app's data: a name voice wrote, deleted and typed again by each way of typing, a common word or not. */
 class VoiceRememberUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private enum class Way { PINYIN_KEYS, WITH_MARK, NINE_KEYS, PEN }
 

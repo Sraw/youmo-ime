@@ -23,13 +23,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackDownloads
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.utils.openUrl
 import org.fcitx.fcitx5.android.utils.styledColor
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
@@ -50,7 +53,8 @@ class PackPageFragment : Fragment() {
         super.onCreate(savedInstanceState)
         picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isEmpty()) return@registerForActivityResult
-            if (!PackImports.start(requireContext(), uris)) requireContext().toast(R.string.pack_import_busy)
+            PackImports.busy()?.let { return@registerForActivityResult requireContext().toast(it) }
+            PackImports.start(requireContext(), uris)
         }
     }
 
@@ -68,7 +72,14 @@ class PackPageFragment : Fragment() {
             setText(R.string.guide_pack_pick)
             minHeight = ctx.dp(48)
             setOnClickListener {
-                if (PackImports.running.value != null) ctx.toast(R.string.pack_import_busy) else picker.launch(arrayOf("*/*"))
+                PackImports.busy()?.let(ctx::toast) ?: picker.launch(arrayOf("*/*"))
+            }
+        }
+        val downloads = if (BuildConfig.PLAY) emptyList() else PackDownloads.entries.map { from ->
+            MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                setText(from.label)
+                minHeight = ctx.dp(48)
+                setOnClickListener { ctx.openUrl(from.url) }
             }
         }
         progress = ctx.guideText()
@@ -78,7 +89,7 @@ class PackPageFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(ctx.dp(24), ctx.dp(24), ctx.dp(24), ctx.dp(24))
-            listOf(title, body, status, pick, progress, results, note).forEach { addView(it) }
+            (listOf(title, body, status) + downloads + listOf(pick, progress, results, note)).forEach { addView(it) }
         }
         return ScrollView(ctx).apply { addView(column) }
     }

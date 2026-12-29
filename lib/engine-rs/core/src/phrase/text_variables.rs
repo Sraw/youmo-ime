@@ -55,6 +55,38 @@ pub struct TextProblem {
     pub dropped: bool,
 }
 
+/// How often what a template types changes: what a timer that shows it goes by.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Rate {
+    /// No variable: never.
+    #[default]
+    Still,
+    Minute,
+    Second,
+}
+
+impl Rate {
+    /// From `ms`, the wall clock since the epoch, to the turn it next changes at; None never. A zone's offset is whole
+    /// minutes, so any zone's turns are these.
+    pub fn wait(self, ms: i64) -> Option<i64> {
+        let step = match self {
+            Rate::Still => return None,
+            Rate::Minute => 60_000,
+            Rate::Second => 1000,
+        };
+        Some(step - ms.rem_euclid(step))
+    }
+
+    /// Which turn it is by `clock` (yyyyMMddHHmmss): another one, another text. 0 for good where nothing changes.
+    pub fn moment(self, clock: i64) -> i64 {
+        match self {
+            Rate::Still => 0,
+            Rate::Minute => clock / 100,
+            Rate::Second => clock,
+        }
+    }
+}
+
 /// Date and time variables (`$name` / `${name}`, fcitx5-chinese-addons's names and the lunar ones; `$$` a `$`), filled
 /// in alike for dynamic phrases, long-press items and swipe texts (Android's `RustTextVariables`).
 pub struct TextVariables;
@@ -189,6 +221,16 @@ impl TextVariables {
         template.contains("$$") || Self::scan(template).iter().any(|p| matches!(p, Piece::Variable { .. }))
     }
 
+    /// How often what [template] types changes.
+    pub fn rate(template: &str) -> Rate {
+        let of = |p: &Piece| match p {
+            Piece::Variable { name, .. } if matches!(name.as_str(), "second" | "second_cn") => Rate::Second,
+            Piece::Variable { name, .. } if Self::VARIABLES.contains(&name.as_str()) => Rate::Minute,
+            _ => Rate::Still,
+        };
+        Self::scan(template).iter().map(of).max().unwrap_or_default()
+    }
+
     /// `scan`: splits [text] as libime reads it: `$$` a `$`; `${…}` to its `}`; `$` plus letter or `_` a name; any
     /// other `$` kept. `${lua:...}` is unknown here (no Lua addon).
     pub fn scan(text: &str) -> Vec<Piece> {
@@ -310,6 +352,26 @@ mod tests {
         ];
         assert_eq!(TextVariables::VARIABLES.map(|n| TextVariables::expand(&format!("${{{n}}}"), &now)), want);
         assert_eq!(TextVariables::chinese_number(31, true), "三十一");
+    }
+
+    #[test]
+    fn a_text_changes_as_often_as_its_quickest_variable() {
+        for (text, rate) in [
+            ("$fullhour:$minute:$second", Rate::Second),
+            ("${second_cn}秒", Rate::Second),
+            ("$fullhour:$minute", Rate::Minute),
+            ("$year", Rate::Minute),
+            ("$$second $yaer $5", Rate::Still),
+            ("", Rate::Still),
+        ] {
+            assert_eq!(TextVariables::rate(text), rate, "{text}");
+        }
+        // 09:05:30.250
+        let at = 1_790_000_730_250 - 1_790_000_730_250 % 60_000 + 30_250;
+        assert_eq!(Rate::Second.wait(at), Some(750));
+        assert_eq!(Rate::Minute.wait(at), Some(29_750));
+        assert_eq!(Rate::Second.wait(at + 750), Some(1000), "on the turn: the next one");
+        assert_eq!(Rate::Still.wait(at), None);
     }
 
     #[test]

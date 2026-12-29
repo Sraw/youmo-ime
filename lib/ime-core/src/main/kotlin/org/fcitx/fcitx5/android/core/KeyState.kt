@@ -20,6 +20,9 @@ enum class KeyState(bits: Int) {
     Meta(Bits.META),
     Virtual(Bits.VIRTUAL),
 
+    /** A swipe's or a long press's character, which a Chinese input method types as it is (the host's `KeyStates::PICKED`). */
+    Picked(1 shl 30),
+
     /** Key repetition. */
     Repeat(1 shl 31);
 

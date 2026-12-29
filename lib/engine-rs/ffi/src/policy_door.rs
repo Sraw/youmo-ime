@@ -1,6 +1,6 @@
 //! Which keyboard shows and what its keys mean in a field (the board crate's `im_keyboards`, `layout_switch`, `number_pad`,
-//! `sticky_numbers`, `multi_tap`, `auto_caps`, `field_track`, `pending_input`, `letter_keys`) for Android, through plain JNI
-//! on Kotlin's `KeyPolicyDoor`. Values cross packed in one String each way ([In], [Out]); nothing calls back.
+//! `sticky_numbers`, `multi_tap`, `auto_caps`, `field_track`, `pending_input`, `letter_keys`) and what is asked after a talk
+//! (`voice_ask`) for Android, through plain JNI on Kotlin's `KeyPolicyDoor`. Values cross packed in one String each way ([In], [Out]); nothing calls back.
 
 use jni_sys::{JNIEnv, jclass, jdoubleArray, jint, jlong, jobject, jstring};
 use std::cell::RefCell;
@@ -13,6 +13,7 @@ use youmo_board::field_track::{Field, FieldTrack};
 use youmo_board::handwriting::Writes;
 use youmo_board::im_keyboards::{self as im, Chosen, CustomChoice, ImKeyboard};
 use youmo_board::layout_switch::{LayoutSwitch, LettersLayout, Target};
+use youmo_board::letter_board::{LetterBoard, ones_marks};
 use youmo_board::letter_keys::{AddressKeys, semicolon_key, shift_separates};
 use youmo_board::multi_tap::MultiTap;
 use youmo_board::number_pad::{FieldPad, NumberPad};
@@ -22,6 +23,7 @@ use youmo_board::resized::{self, Start};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
 use youmo_board::typing::TypingClock;
+use youmo_board::voice_ask::{Now, Put, Said, VoiceAsk};
 
 use crate::bar_door;
 use crate::board_door::{string, units};
@@ -29,10 +31,13 @@ use crate::board_touch_door::{boxed, release};
 use crate::floating_door;
 use crate::jni_door::method;
 use crate::keys_door;
+use crate::layouts_door;
+use crate::letter_door;
 use crate::notice_door;
 use crate::panel_door;
 use crate::popup_door;
 use crate::scene_door;
+use crate::swipe_page_door;
 use crate::touch_door::{bind, guarded};
 
 /// Kotlin's `Packed`: each value its length (two units, -1 for none) and its text.
@@ -76,7 +81,7 @@ impl In<'_> {
         [Full, Keys18, Keys14, NineKeys, ZhuyinNine, ZhuyinFull, Custom][self.number() as usize]
     }
 
-    fn custom(&mut self) -> Option<CustomChoice> {
+    pub(crate) fn custom(&mut self) -> Option<CustomChoice> {
         let id = self.maybe()?;
         Some(CustomChoice {
             id,
@@ -85,22 +90,24 @@ impl In<'_> {
             based_on: self.maybe(),
             groups: self.texts(),
             drawn: self.flag(),
-            table_extras: self.flag(),
+            table_keys: self.text(),
             stamp: self.text(),
             pads: self.texts(),
         })
     }
 
-    fn customs(&mut self) -> Vec<CustomChoice> {
+    pub(crate) fn customs(&mut self) -> Vec<CustomChoice> {
         self.many(|i| i.custom().expect("a layout"))
     }
 
-    fn chosen(&mut self) -> Chosen {
+    pub(crate) fn chosen(&mut self) -> Chosen {
         Chosen {
             pinyin: self.keyboard(),
             shuangpin: self.keyboard(),
             english: self.keyboard(),
             table: self.keyboard(),
+            // one not in it is still on the tables' one
+            tables: self.many(|i| (i.text(), i.keyboard())),
             layouts: self.many(|i| (i.text(), i.text())),
             customs: self.texts().into_iter().zip(self.customs()).collect(),
         }
@@ -203,7 +210,8 @@ fn answer(op: jint, i: &mut In) -> Out {
         9 => o.all(im::in_use(&i.chosen(), &i.text()), |o, c| o.text(&c.id)),
         10 => {
             let scheme = i.text();
-            o.all(im::usable_by(&i.custom().expect("a layout"), &scheme), Out::text)
+            let layout = i.custom().expect("a layout");
+            o.all(im::SLOTS.into_iter().filter(|im| im::usable(im, &layout, &scheme)), Out::text)
         }
         11 => {
             let (im, scheme) = (i.text(), i.text());
@@ -224,7 +232,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             Resolution::None => 3,
         }),
         15 => o.flag(pending_input::types_as_is(&i.text(), true, |_| false)),
-        16 => o.flag(shift_separates(&i.text(), &i.text(), true)),
+        16 => o.flag(shift_separates(&i.text(), &i.text(), true, &i.text())),
         17 => o.flag(semicolon_key(&i.text(), &i.text())),
         18 => {
             let traits = EditorTraits { is_uri: i.flag(), is_email: i.flag(), ..EditorTraits::default() };
@@ -238,7 +246,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             let text = i.text().encode_utf16().collect::<Vec<_>>();
             o.flag(auto_pairs::types_as_key(&text)).flag(auto_pairs::is_pair(&text))
         }
-        20..40 => keys_door::answer(op, i),
+        20..40 | 550 => keys_door::answer(op, i),
         40..60 => bar_door::answer(op, i),
         60..80 => notice_door::answer(op, i),
         80..100 => popup_door::answer(op, i),
@@ -246,6 +254,13 @@ fn answer(op: jint, i: &mut In) -> Out {
         120..140 => scene_door::answer(op, i),
         520..530 => crate::board_touch_door::gestures_answer(op, i),
         530..540 => bar_door::zones_answer(op, i),
+        // RustVoiceAsk's, off the main thread too: nothing kept is read
+        540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
+        541..550 => layouts_door::answer(op, i),
+        551 => o.all(ones_marks(&i.text(), &i.texts(), &i.pairs()), |o, m| o.text(&m)),
+        1000 => crate::swipe_door::thresholds(i),
+        1010..=1018 => swipe_page_door::answer(op, i),
+        1019 => swipe_page_door::saved(i, None),
         _ => panel_door::answer(op, i),
     }
 }
@@ -268,6 +283,8 @@ enum Kept {
     Floating(floating_door::Kept),
     Panel(panel_door::Kept),
     Resize(resized::Kept),
+    Ask(VoiceAsk),
+    Board(Box<LetterBoard>),
 }
 
 impl Kept {
@@ -292,6 +309,8 @@ impl Kept {
             40..50 => Self::Popup(popup_door::Kept::new(kind, i)),
             50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
             70 => Self::Resize(resized::Kept::new(i.number())),
+            71 => Self::Ask(VoiceAsk::default()),
+            72 => Self::Board(Box::new(letter_door::new(i))),
             _ => Self::Panel(panel_door::Kept::new(kind, i)),
         }
     }
@@ -392,6 +411,17 @@ impl Kept {
             Self::Popup(p) => p.call(op, i),
             Self::Floating(f) => f.call(),
             Self::Panel(p) => p.call(op, i),
+            Self::Board(b) => letter_door::call(b, op, i),
+            // RustVoiceAsk's
+            Self::Ask(a) => match op {
+                0 => o.units(a.ended().as_deref()),
+                1 => o.units(a.landed(i.number() as i32, i.flag()).as_deref()),
+                _ => o.number(match a.put_in(&i.units().unwrap_or_default()) {
+                    Put::Nothing => 0,
+                    Put::Report => 1,
+                    Put::End => 2,
+                }),
+            },
             // RustResizeKept's
             Self::Resize(k) => match op {
                 0 => {
@@ -410,6 +440,26 @@ impl Kept {
             },
         }
     }
+}
+
+// RustVoiceAsk's calls in numbers alone
+fn asked(ask: &mut VoiceAsk, op: jint, a: i64, b: i64) -> i64 {
+    let bit = |n: u32| b >> n & 1 == 1;
+    let now = Now { on: bit(0), sensitive: bit(1), started: bit(2) };
+    let said = |s: Option<Said>| s.map_or(-1, |s| s as i64);
+    match op {
+        0 => ask.began(),
+        1 => return ask.posting().into(),
+        2 => return ask.talk().into(),
+        3 => ask.voicing(b != 0, a as i32),
+        4 => return ask.told(now).into(),
+        5 => return ask.window().into(),
+        6 => return ask.replied(a as i32, bit(3), bit(4), now).into(),
+        7 => return said(ask.says(a as i32, bit(3), bit(4), bit(5), now)),
+        8 => return said(Some(Said::after(a != 0, b != 0))),
+        _ => ask.reset(),
+    }
+    0
 }
 
 /// # Safety
@@ -464,6 +514,7 @@ unsafe extern "system" fn tell(
             Kept::Notice(notice) => notice.tell(op, a, b),
             Kept::Popup(popup) => popup.tell(op, a),
             Kept::Floating(floating) => floating.tell(op, a, b, c),
+            Kept::Ask(ask) => asked(ask, op, a, b),
             _ => 0,
         })
     }

@@ -3,7 +3,14 @@
 use crate::panics::calm;
 use std::any::Any;
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Arc;
+use youmo_board::finger_menu::cells;
+use youmo_board::motion::Settings;
+use youmo_board::popup_layout::preview_left;
+use youmo_board::popup_motion::{self, Move, Popup};
+use youmo_board::preview_label;
+use youmo_board::theme_boards::{self, ThemeBoards};
 use youmo_scene::engine::measure::TextMetrics;
 use youmo_scene::shape::Rect;
 use youmo_scene::theme::Argb;
@@ -168,6 +175,18 @@ pub fn scene_svg(text: String) -> Option<SceneSvg> {
 #[derive(uniffi::Object)]
 pub struct SceneLayout(pub(crate) LayoutText);
 
+/// The app's board [name] with its panel's place, the candidates' or the emoji's; nil for a board with none.
+#[uniffi::export]
+pub fn panel_layout(name: String) -> Option<Arc<SceneLayout>> {
+    calm(|| None, || theme_boards::panel(&name).map(|l| Arc::new(SceneLayout(l))))
+}
+
+/// The layout the theme in [dir] brings of the board [name] (`theme_boards`); nil where the app's is drawn.
+#[uniffi::export]
+pub fn theme_board_layout(dir: String, name: String) -> Option<Arc<SceneLayout>> {
+    calm(|| None, || ThemeBoards::of(Path::new(&dir)).layout(&name).map(|l| Arc::new(SceneLayout(l))))
+}
+
 #[uniffi::export]
 impl SceneLayout {
     #[uniffi::constructor]
@@ -177,13 +196,15 @@ impl SceneLayout {
 
     /// Its keys' corners as the env's `marks` with the user's `key_swipes` and `key_lists` ([lists]) at [clock]
     /// (yyyyMMddHHmmss), [punctuation] mapping those typed as keys; [on]: up, down, left, right as they take effect
-    /// (none drawn for a way off), [positions] their `swipe_*_position` values in that order; none for a layout not read.
+    /// (none drawn for a way off), [positions] their `swipe_*_position` values in that order, [letter_corners] a
+    /// table's names or roots on the keys; none for a layout not read.
     pub fn marks(
         &self,
         punctuation: HashMap<String, String>,
         swipes: String,
         lists: String,
         clock: i64,
+        letter_corners: bool,
         on: Vec<bool>,
         positions: Vec<String>,
     ) -> Option<String> {
@@ -198,6 +219,7 @@ impl SceneLayout {
                     &swipes,
                     &lists,
                     clock,
+                    letter_corners,
                     (is(0), is(1)),
                     done,
                 )?;
@@ -206,22 +228,41 @@ impl SceneLayout {
         )
     }
 
-    /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
-    pub fn key_lists(&self, caps: bool) -> Vec<KeyList> {
+    /// The characters its keys are set to press ([on] as [marks]'), for [table_extra] and 微软's `;`.
+    pub fn pressed(&self, swipes: String, lists: String, on: Vec<bool>) -> String {
+        calm(String::new, || {
+            let on = std::array::from_fn(|w| on.get(w).copied().unwrap_or(false));
+            youmo_board::key_slots::pressed(&self.0, &swipes, &lists, on)
+        })
+    }
+
+    /// The variables texts drawn on its keys, [on] as [marks]'.
+    pub fn drawn_templates(&self, swipes: String, lists: String, on: Vec<bool>) -> Vec<String> {
         calm(Vec::new, || {
-            wire::key_lists(&self.0, caps)
+            let on = std::array::from_fn(|w| on.get(w).copied().unwrap_or(false));
+            youmo_board::key_slots::drawn_templates(&self.0, &swipes, &lists, on)
+        })
+    }
+
+    /// Its named keys' built-in long-press lists, the letters' as [caps] has them, `;` pressed where
+    /// a [semicolon] scheme's board is [split]; none for a layout not read.
+    pub fn key_lists(&self, caps: bool, semicolon: bool, split: bool) -> Vec<KeyList> {
+        calm(Vec::new, || {
+            wire::key_lists_of(&self.0, caps, semicolon, split)
                 .into_iter()
                 .map(|(name, l)| {
                     let items = l.items();
                     let first =
                         l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
                     KeyList {
+                        centred: youmo_scene::keys::nine_one::is(&youmo_scene::keys::KeyId::of(&name)),
                         name,
                         commits: items.iter().map(|i| commit_of(&i.commit)).collect(),
                         items: items.into_iter().map(|i| i.text).collect(),
                         row: l.row.len() as i32,
                         first,
                         focus: l.focus,
+                        templates: Vec::new(),
                     }
                 })
                 .collect()
@@ -243,8 +284,7 @@ fn with_sides(
     use youmo_scene::keys::default_marks;
     use youmo_scene::rules::key_marks::{self, PLACES_DEFAULT};
     let slots = SwipeSlots::parse(swipes);
-    let texts: youmo_scene::kt::OMap<_, _> =
-        youmo_board::key_slots::NAMES.map(|(c, name)| (c, name.to_string())).into();
+    let texts = youmo_board::shortcut::KeyCommand::marks();
     let now = || youmo_board::key_slots::now_of(clock);
     let mut sides = youmo_scene::kt::OMap::new();
     let mut user = Vec::new();
@@ -304,6 +344,12 @@ pub struct KeyList {
     pub row: i32,
     pub first: i32,
     pub focus: i32,
+    /// By item, the text of variables it was filled in from, empty: none. Empty where no item has any.
+    #[uniffi(default = [])]
+    pub templates: Vec<String>,
+    /// Its popup is [centred](crate::touch_door::PopupKeys::centred).
+    #[uniffi(default = false)]
+    pub centred: bool,
 }
 
 /// How a list's item is typed, as Swift reads it.
@@ -372,7 +418,7 @@ fn said(payload: &(dyn Any + Send)) -> String {
     }
 }
 
-/// The scene of [layout] in [theme] for [env] (EnvJson's) as bytes, the encoding Android's SceneBytes reads: tag 0
+/// The scene of [layout] in [theme] for [env] (env_json's) as bytes, the encoding Android's SceneBytes reads: tag 0
 /// and the scene, 1 and the problems that refused it, 2 and the texts [measurer] is to be told before asking again.
 #[uniffi::export]
 pub fn scene_build(
@@ -396,6 +442,96 @@ pub fn scene_preview(
     size: Option<f64>,
 ) -> Vec<u8> {
     wire::popup(&theme.0, &env, &measurer.0, PopupAsk::Preview { text, key_width, size }, &said)
+}
+
+/// [scene_preview] of what a swipe or a long press gives: words fitted (`preview_label`), a character large.
+#[uniffi::export]
+pub fn scene_preview_words(
+    theme: Arc<SceneTheme>,
+    env: String,
+    measurer: Arc<SceneMeasurer>,
+    text: String,
+    key_width: f64,
+) -> Vec<u8> {
+    wire::popup(&theme.0, &env, &measurer.0, preview_label::ask(text, key_width), &said)
+}
+
+/// A popup coming (faded in, from [scale] of its size and [rise_dp] below its place) or going (faded out alone).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct PopupMove {
+    pub ms: i32,
+    pub scale: f32,
+    pub rise_dp: f32,
+    /// A cubic Bézier's two points.
+    pub curve: Vec<f32>,
+}
+
+impl From<Move> for PopupMove {
+    fn from(m: Move) -> Self {
+        PopupMove { ms: m.ms, scale: m.scale, rise_dp: m.rise_dp, curve: m.curve.to_vec() }
+    }
+}
+
+/// None: at once.
+#[derive(uniffi::Record, Clone, Debug, Default, PartialEq)]
+pub struct PopupMoves {
+    pub coming: Option<PopupMove>,
+    pub going: Option<PopupMove>,
+}
+
+/// How [widget] (`preview`, one [since_ms] after the last; `popup`, `menu`) comes and goes (the board's `popup_motion`):
+/// the theme's way where [themes] lets it play, else the app's own unless [still].
+#[uniffi::export]
+pub fn popup_moves(
+    theme: Arc<SceneTheme>,
+    env: String,
+    widget: String,
+    since_ms: i64,
+    themes: bool,
+    still: bool,
+) -> PopupMoves {
+    calm(PopupMoves::default, || {
+        let Some(popup) = Popup::of(&widget) else { return PopupMoves::default() };
+        let motion = themes.then(|| wire::popup_motion(&theme.0, &env, &widget, &said)).flatten();
+        let settings = Settings { disabled: still, ..Settings::default() };
+        let m = popup_motion::shown(popup, motion.as_ref(), since_ms, &settings);
+        PopupMoves { coming: m.coming.map(Into::into), going: m.going.map(Into::into) }
+    })
+}
+
+/// A key's bubble shown [since_ms] ago whose key lifts: how long it stays still, 0 for gone now.
+#[uniffi::export]
+pub fn bubble_stays(since_ms: i64) -> i64 {
+    preview_left(since_ms).unwrap_or(0)
+}
+
+/// A menu's cells' width, height and text size (2: numbers), each cell its label and what it does (`finger_menu::cell`).
+#[uniffi::export]
+pub fn scene_menu_keys(
+    theme: Arc<SceneTheme>,
+    env: String,
+    measurer: Arc<SceneMeasurer>,
+    labels: Vec<String>,
+    commits: Vec<String>,
+) -> Vec<u8> {
+    wire::popup(&theme.0, &env, &measurer.0, PopupAsk::MenuKeys { cells: cells(labels, &commits) }, &said)
+}
+
+/// A menu's cells in one row, as [scene_menu_keys] measured them: [order] the labels' indices, the [disabled] faded.
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn scene_menu(
+    theme: Arc<SceneTheme>,
+    env: String,
+    measurer: Arc<SceneMeasurer>,
+    labels: Vec<String>,
+    commits: Vec<String>,
+    order: Vec<i32>,
+    selected: i32,
+    disabled: Vec<i32>,
+) -> Vec<u8> {
+    let ask = PopupAsk::Menu { cells: cells(labels, &commits), order, selected, disabled };
+    wire::popup(&theme.0, &env, &measurer.0, ask, &said)
 }
 
 /// A long press's keys' width, height and text size (2: numbers) for [labels] in [columns], within [room] px.
@@ -511,15 +647,29 @@ mod tests {
     #[test]
     fn the_letters_keys_have_their_long_press_lists() {
         let l = SceneLayout::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
-        let lists = l.key_lists(false);
+        let lists = l.key_lists(false, false, false);
         let q = lists.iter().find(|k| k.name == "full/q").expect("q's list");
         assert!(!q.items.is_empty());
         assert_eq!(q.items.len(), q.commits.len());
+        // 微软's ing has no key in halves: L's list presses it
+        let ing = |split| {
+            let l = l.key_lists(false, true, split).into_iter().find(|k| k.name == "full/l").expect("l's list");
+            l.commits[l.items.iter().position(|i| i == ";").expect("its ;")].clone()
+        };
+        assert_eq!(("key", "action:shortcut:press_u003b"), (&*ing(false), &*ing(true)));
         let two = || vec![true, true, false, false];
-        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, two(), vec![]).unwrap();
+        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, false, two(), vec![]).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");
         let chinese = l
-            .marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), String::new(), 0, two(), vec![])
+            .marks(
+                HashMap::from([("?".to_string(), "？".to_string())]),
+                String::new(),
+                String::new(),
+                0,
+                false,
+                two(),
+                vec![],
+            )
             .unwrap();
         assert!(chinese.contains("\"full/v:up\": {\"symbol\": \"？\"}"), "{chinese}");
         assert!(!marks.contains(":left") && marks.contains("\"leftOn\": false"), "{marks}");
@@ -533,7 +683,8 @@ mod tests {
         slots.set_way("full/q", Way::Left, SwipeSlot::text("左".into(), false, None));
         let swipes = slots.serialize();
         let at = vec!["TopLeft".to_string(), "Left".to_string(), "Right".to_string(), "Top".to_string()];
-        let marks = l.marks(HashMap::new(), swipes, String::new(), 0, vec![true, false, true, true], at).unwrap();
+        let marks =
+            l.marks(HashMap::new(), swipes, String::new(), 0, false, vec![true, false, true, true], at).unwrap();
         assert!(marks.contains("\"full/q:left\": {\"text\": \"左\""), "{marks}");
         assert!(marks.contains("\"full/q:right\": {}") && !marks.contains("fn/space:left"), "{marks}");
         assert!(marks.contains("\"user\": [\"full/q:left\"]"), "{marks}");
@@ -679,7 +830,7 @@ mod tests {
     }
 }
 
-/// A theme's `@im=` and `@field=` scenes for the input method in use and the field (EnvJson's `typed`), as Android's
+/// A theme's `@im=` and `@field=` scenes for the input method in use and the field (env_json's `typed`), as Android's
 /// keyboard has them: a table's name and every 双拼 scheme too, where `input.ime` says only the keyboard's kind.
 #[uniffi::export]
 pub fn scene_typed(unique_name: String, field: Option<String>) -> Vec<String> {

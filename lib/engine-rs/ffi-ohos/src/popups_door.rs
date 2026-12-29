@@ -2,6 +2,7 @@
 
 use napi_derive_ohos::napi;
 use youmo_board::auto_caps::{AutoCaps, Caps};
+use youmo_board::hold::SpaceHold;
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
@@ -32,6 +33,8 @@ pub struct PopupKeys {
 
 #[napi]
 impl PopupKeys {
+    /// `pencil`: with the pencil that edits the list, where it has room; `centred`: the same keys left to right on every
+    /// screen (a KeyList's).
     #[napi(constructor, catch_unwind)]
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -43,15 +46,25 @@ impl PopupKeys {
         lift: i32,
         outer: PopupFrame,
         trigger: PopupFrame,
+        pencil: bool,
+        centred: bool,
     ) -> Self {
         let list = Listed { count: count as usize, row: row as usize, first, focus: focus as usize };
         let trigger = trigger.into();
-        PopupKeys { inner: KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger), trigger }
+        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger);
+        let inner = inner.pencil(pencil).centred(centred);
+        PopupKeys { inner, trigger }
     }
 
     #[napi(catch_unwind)]
     pub fn columns(&self) -> u32 {
         self.inner.columns() as u32
+    }
+
+    /// What its keys share, for the engine to size them; null where the page is empty.
+    #[napi(catch_unwind)]
+    pub fn room(&self) -> Option<i32> {
+        self.inner.room()
     }
 
     #[napi(catch_unwind)]
@@ -95,7 +108,7 @@ impl PopupOpen {
         self.0.top
     }
 
-    /// Each row's items by column, -1 for none; the bottom one first.
+    /// Each row's items by column, -1 for none; the bottom one first, the pencil's ([popup_pencil] alone) last.
     #[napi(catch_unwind)]
     pub fn rows(&self) -> Vec<Vec<i32>> {
         self.0.rows().to_vec()
@@ -122,9 +135,32 @@ impl PopupOpen {
     /// What to announce of it, [labels] its items'.
     #[napi(catch_unwind)]
     pub fn said(&self, labels: Vec<String>) -> String {
-        let on = self.0.selected.and_then(|i| labels.get(i as usize));
-        youmo_board::a11y_words::popup_said(on.map(String::as_str), self.0.picked().is_some())
+        self.0.said(&labels)
     }
+}
+
+/// The pencil among [PopupOpen]'s items.
+#[napi(catch_unwind)]
+pub fn popup_pencil() -> i32 {
+    youmo_scene::engine::popups::EDIT
+}
+
+/// Whether the lists stored are a later version's, which nothing may change.
+#[napi(catch_unwind)]
+pub fn key_lists_newer(lists: String) -> bool {
+    youmo_board::key_lists::KeyLists::newer(&lists)
+}
+
+/// What a screen reader offers the pencil by on its key.
+#[napi(catch_unwind)]
+pub fn popup_pencil_words() -> String {
+    youmo_scene::engine::popups::EDIT_SAID.into()
+}
+
+/// [edits_list](youmo_board::shortcut_pages::edits_list).
+#[napi(catch_unwind)]
+pub fn edits_list(name: String, tabbed: bool) -> bool {
+    youmo_board::shortcut_pages::edits_list(&name, tabbed)
 }
 
 /// Shift as a field's capitals turn it on and off; `none`, `once` or `lock`.
@@ -170,10 +206,16 @@ pub fn caps_wanted(mode: i32, before: String) -> bool {
     crate::caps::wanted_at(mode, &before)
 }
 
+/// [crate::newline::sends].
+#[napi(catch_unwind)]
+pub fn return_sends(pattern: i32, app: String, placeholder: String) -> Option<i32> {
+    crate::newline::sends(pattern, &app, &placeholder)
+}
+
 /// Long-press Return's 换行 and the clipboard's ⏎: [crate::newline::by].
 #[napi(catch_unwind)]
-pub fn newline_by(pattern: i32, return_is_newline: bool, sends: bool) -> String {
-    crate::newline::by(pattern, return_is_newline, sends).into()
+pub fn newline_by(pattern: i32, return_is_newline: bool, sends: bool, terminal: bool) -> String {
+    crate::newline::by(pattern, return_is_newline, sends, terminal).into()
 }
 
 #[napi(object)]
@@ -183,10 +225,22 @@ pub struct MethodMenu {
     pub current: Option<i32>,
 }
 
+/// What holding the space does now, of `space_long_press_behavior` as stored; null where the hold is not taken.
+#[napi(catch_unwind)]
+pub fn space_held(stored: String, talks: bool) -> Option<String> {
+    SpaceHold::of(&stored).taken(talks).map(|h| h.key().into())
+}
+
 /// 选输入法's cells, at most `fit` with 更多… after them, the finger on `toward` (where 🌐 goes now).
 #[napi(catch_unwind)]
 pub fn method_menu(enabled: Vec<String>, current: String, fit: i32, toward: Option<String>) -> MethodMenu {
     let menu = youmo_board::finger_menu::InputMethodMenu::of(&enabled, &current, fit.max(0) as usize)
         .toward(toward.as_deref());
     MethodMenu { methods: menu.methods, start: menu.start as i32, current: menu.current.map(|c| c as i32) }
+}
+
+/// [crate::newline::terminal].
+#[napi(catch_unwind)]
+pub fn field_is_terminal(pattern: i32, app: String, placeholder: String) -> bool {
+    crate::newline::terminal(pattern, &app, &placeholder)
 }

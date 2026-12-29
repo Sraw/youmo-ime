@@ -4,10 +4,9 @@
  */
 package org.fcitx.fcitx5.android.input.shortcut
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.scene.SceneData
-import org.fcitx.fcitx5.android.scene.Parsed
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -34,8 +33,8 @@ class KeyShortcutPagesTest {
             .replace(Regex("<key id=\"r2c4\"[^>]*/>\\s*<key id=\"r2c5\"[^>]*/>"), "<key id=\"hjk\" label=\"HJK\" letters=\"hjk\" shortcut=\"my-k17/hjk\"/>")
             .replace("</keyboard>", "<row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"my-k17/ha\"/><key id=\"x\" icon=\"emoji\" a11y=\"a11y_key_emoji\" send=\"commit:x\" shortcut=\"my-k17/x\"/>" +
                 "<key id=\"q2\" label=\"q\" send=\"q\" shortcut=\"g18/q\"/><key id=\"sp\" role=\"space\" shortcut=\"space\"/></row>\n</keyboard>")
-        val layout = LayoutReader.layout(text).let { it as? Parsed.Ok ?: error(it.toString()) }.value
-        val bottom = (LayoutReader.fragment(SceneData.read("grouped-bottom.xml")) as Parsed.Ok).value
+        val layout = TestScenes.layout(text)
+        val bottom = TestScenes.fragment(SceneData.read("grouped-bottom.xml"))
         val page = KeyShortcutPages.of("my-k17", "我的 17 键", layout, mapOf("grouped-bottom" to bottom))
         assertEquals("layout:my-k17", page.form)
         assertEquals("my-k17", page.layout)
@@ -56,8 +55,7 @@ class KeyShortcutPagesTest {
         assertEquals(other, KeyShortcutPages.sharedWith(page, "my-k17/hjk", KeyShortcutPages.all(listOf(page, other))))
         assertEquals(page, KeyShortcutPages.sharedWith(KeyShortcutPages.Grouped18, "g18/we", pages))
         // a group key of the app's name drawn with letters of its own: labelled by them, not as 18 键's tab has it
-        val drawn = KeyShortcutPages.of("my-k17", "我的 17 键", LayoutReader.layout(text.replace("letters=\"we\"", "letters=\"ew\"").replace("label=\"{group:we}\"", "label=\"{group:ew}\""))
-            .let { it as? Parsed.Ok ?: error(it.toString()) }.value, mapOf("grouped-bottom" to bottom))
+        val drawn = KeyShortcutPages.of("my-k17", "我的 17 键", TestScenes.layout(text.replace("letters=\"we\"", "letters=\"ew\"").replace("label=\"{group:we}\"", "label=\"{group:ew}\"")), mapOf("grouped-bottom" to bottom))
         assertEquals(KeyShortcutPages.Key("EW", "g18/we"), drawn.rows[0].single { it.name == "g18/we" })
         assertEquals("WE", page.rows[0].single { it.name == "g18/we" }.label)
     }
@@ -66,9 +64,9 @@ class KeyShortcutPagesTest {
     @Test
     fun luan17sTabIsItsOwnKeysByTheirInitials() {
         val text = SceneData.read("luan17.xml")
-        val bottom = (LayoutReader.fragment(SceneData.read("grouped-bottom.xml")) as Parsed.Ok).value
+        val bottom = TestScenes.fragment(SceneData.read("grouped-bottom.xml"))
         for (source in listOf(text, text.replace("label=\"HP\"", "label=\"HP&#10;a ia ua\""))) {
-            val layout = LayoutReader.layout(source).let { it as? Parsed.Ok ?: error(it.toString()) }.value
+            val layout = TestScenes.layout(source)
             val page = KeyShortcutPages.of("luan17", "乱序17", layout, mapOf("grouped-bottom" to bottom))
             assertEquals(listOf("HP", "Sh", "Zh", "B", "X", "MS"), page.rows[0].map { it.label })
             assertEquals("hszbxmldywjncqgft".map { "luan17/$it" }, page.names)
@@ -79,7 +77,7 @@ class KeyShortcutPagesTest {
     @Test
     @Uat("TBL-69")
     fun strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt() {
-        val layout = LayoutReader.layout(SceneData.read("stroke.xml")).let { it as? Parsed.Ok ?: error(it.toString()) }.value
+        val layout = TestScenes.layout(SceneData.read("stroke.xml"))
         val page = KeyShortcutPages.of("stroke", "笔画", layout, emptyMap())
         assertEquals(listOf(listOf("一", "丨", "丿"), listOf("丶", "乛", "*"), listOf("、", "，", "。", "0")), page.rows.map { r -> r.map { it.label } })
         assertEquals((1..9).map { "stroke/$it" } + "stroke/0", page.names)

@@ -9,7 +9,8 @@ use youmo_engine::learn::habits::LogHabits;
 use youmo_engine::learn::{LearnRecord, Take};
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::NineKeyLetters;
-use youmo_engine::session::{Action, Context, HandedBack, Session};
+use youmo_engine::session::{Action, Context, Session};
+use youmo_engine::table::{HandedBack, LookUpSession};
 use youmo_engine::text::{Text, lossy, u16s};
 
 fn letters() -> (Learner, Typist) {
@@ -59,7 +60,9 @@ fn a_commit_follows_the_word_before_it() {
     s.first();
     assert_eq!(l.whole().1, "你");
     // (the field's text, sent as a message, the word the next commit follows)
-    for (text, cleared, prev) in [("我點", false, "点"), ("你好", true, ""), ("你好，", false, "")] {
+    for (text, cleared, prev) in
+        [("我點", false, "点"), ("你好", true, ""), ("你好，", false, ""), ("你好 ", false, "你好")]
+    {
         s.context(Context { cleared, ..Context::of(u16s(text)) });
         s.keys("zai");
         s.first();
@@ -84,29 +87,30 @@ fn a_message_sent_is_no_word_before_though_the_field_still_ends_with_it() {
     assert_eq!(l.whole().1, "");
 }
 
-/// The end of the text of a field told as cleared is no start of a word either, that a commit then completes.
+/// The end of a text a computer read in the field is no start of a word either, that a commit then completes; a phone's
+/// field told as cleared had it typed there.
 #[test]
-fn a_message_sent_begins_no_word_that_the_next_commit_ends() {
-    for (cleared, prev) in [(false, "你好"), (true, "好")] {
+fn a_text_read_begins_no_word_that_the_next_commit_ends() {
+    for (cleared, read_to, prev) in [(false, 0, "你好"), (true, 0, "你好"), (true, 1, "好")] {
         let (l, mut s) = letters();
-        s.context(Context { cleared, ..Context::of(u16s("你")) });
+        s.context(Context { cleared, read_to, ..Context::of(u16s("你")) });
         s.keys("hao");
         s.first();
         s.keys("zai");
         s.first();
-        assert_eq!(l.whole().1, prev, "cleared {cleared}");
+        assert_eq!(l.whole().1, prev, "cleared {cleared}, read to {read_to}");
     }
 }
 
 /// As a table's lookup tells it: 你 was there, 好 was typed since.
 #[test]
 fn of_a_text_partly_cleared_only_the_rest_is_a_word_before() {
-    for (cleared_to, prev) in [(0, "你好"), (1, "好")] {
+    for (read_to, prev) in [(0, "你好"), (1, "好")] {
         let (l, mut s) = letters();
-        s.context(Context { cleared_to, host: true, ..Context::of(u16s("你好")) });
+        s.context(Context { read_to, host: true, ..Context::of(u16s("你好")) });
         s.keys("zai");
         s.first();
-        assert_eq!(l.whole().1, prev, "{cleared_to}");
+        assert_eq!(l.whole().1, prev, "{read_to}");
     }
 }
 
@@ -290,7 +294,7 @@ fn a_phrase_taken_learns_nothing_and_the_word_after_it_still_counts_as_first() {
 #[test]
 fn a_fault_of_the_record_loses_no_commit() {
     let l = Learner::new(few_words());
-    l.log.lock().unwrap().appended = Some(Box::new(|_, _| panic!("a fault")));
+    l.log.lock().unwrap().appended = Some(Box::new(|_| panic!("a fault")));
     let told: Arc<Mutex<Vec<String>>> = Arc::default();
     let to = told.clone();
     let habits = LogHabits::new(l.log.clone(), Arc::new(move |e| to.lock().unwrap().push(e.to_string())));
@@ -328,17 +332,18 @@ fn a_prediction_taken_is_filed_under_the_word_before() {
 }
 
 #[test]
-fn a_prediction_taken_after_a_cleared_text_is_not_filed_under_a_word_it_began() {
-    for (cleared, filed) in [(false, vec!["pred:你好|你好|吗|D|3"]), (true, vec!["pred:好|好|吗|D|3"])] {
+fn a_prediction_taken_after_a_text_read_is_not_filed_under_a_word_it_began() {
+    let whole = "pred:你好|你好|吗|D|3";
+    for (cleared, read_to, filed) in [(false, 0, whole), (true, 0, whole), (true, 1, "pred:好|好|吗|D|3")] {
         let words = [("你", -4.0, "ni"), ("好", -4.0, "hao"), ("你好", -2.0, "ni hao"), ("吗", -3.0, "ma")];
         let l = Learner::new(lexicon(&words, &[("好", "吗", -0.5)]));
         let mut s = l.letters(|p| p.prediction = true);
-        s.context(Context { cleared, ..Context::of(u16s("你")) });
+        s.context(Context { cleared, read_to, ..Context::of(u16s("你")) });
         s.keys("hao");
         let after = s.take("好");
-        assert_eq!(strings(&after.candidates)[0], "吗", "cleared {cleared}");
+        assert_eq!(strings(&after.candidates)[0], "吗", "cleared {cleared}, read to {read_to}");
         s.first();
-        assert_eq!(l.rows(), filed, "cleared {cleared}");
+        assert_eq!(l.rows(), [filed], "cleared {cleared}, read to {read_to}");
     }
 }
 

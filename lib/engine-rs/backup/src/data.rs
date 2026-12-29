@@ -1,17 +1,20 @@
 //! The backup's JSON items as this phone takes them: the settings it has, the input methods it offers, the favorites.
 //! Read straight into what they hold, as the manifest is.
 
-use crate::inspect::{SkipReason, StandIn};
+use crate::inspect::{Platform, SkipReason, StandIn};
 use crate::limits::{ENTRIES, SMALL_BYTES};
 use crate::manifest::Few;
 use serde::Deserialize;
 use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use serde_json::json;
+use serde_json::{Value as Json, json};
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
-use youmo_engine::runtime::im;
+use youmo_board::clip_folders::merged;
+use youmo_board::renamed_keys;
+use youmo_engine::runtime::im::{self, ENGLISH, INSTALLED};
+use youmo_host::quickphrase_book::files::clip_folder;
 use youmo_settings::schema::{
-    COMPUTERS, Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
+    COMPUTERS, Check, Kind, LONG_TEXT_MAX, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
 };
 
 /// The `v` of input-methods.json and favorites.json.
@@ -126,15 +129,14 @@ struct SettingsFile {
 }
 
 /// The version of a theme (has light, has dark) the setting `key` is given by `asked` (`#light`, `#dark` or ""), as
-/// every app writes it: "" for a theme of one. None where it has not that one.
+/// every app writes it: "" for a theme of one, which is shown whichever is asked. None for any other word asked.
 pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -> Option<&'static str> {
     match (asked, light && dark) {
         // one its theme had alone, the other added since
         ("", true) => Some(if key == "light_mode_theme" { "#light" } else { "#dark" }),
         ("#light", true) => Some("#light"),
         ("#dark", true) => Some("#dark"),
-        ("", false) => Some(""),
-        (_, false) => (if asked == "#light" { light } else { dark }).then_some(""),
+        (_, false) => Some(""),
         _ => None,
     }
 }
@@ -159,6 +161,43 @@ fn never_saved(d: &SettingDef, v: &Value, platform: &str, from: (&str, u64)) -> 
     }
 }
 
+const TABLE_KEYBOARDS: [&str; 5] =
+    ["wubi_keyboard", "cangjie_keyboard", "ziranma_keyboard", "erbi_keyboard", "wubipinyin_keyboard"];
+
+/// A backup that says what the tables are typed on says it of each: a table it has no keyboard of its own for (none in
+/// one of 0.8.0) is on the tables' one there, whatever this phone had chosen for it.
+pub(crate) fn settle_tables(values: &mut BTreeMap<&'static str, Value>) {
+    if !values.contains_key("table_keyboard_layout") && !TABLE_KEYBOARDS.iter().any(|k| values.contains_key(k)) {
+        return;
+    }
+    for key in TABLE_KEYBOARDS {
+        values.entry(key).or_insert_with(|| Value::Text(String::new()));
+    }
+}
+
+/// A theme a backup names without its `_kept` is one an app before 0.8.1 chose, whatever this phone's own was; the
+/// `_kept` of one not restored would be taken for this phone's own theme's. One named with no version is of one alone, and
+/// follows the system should it get two.
+pub(crate) fn settle_themes(values: &mut BTreeMap<&'static str, Value>) {
+    for (key, kept) in [
+        ("light_mode_theme", "light_mode_theme_kept"),
+        ("dark_mode_theme", "dark_mode_theme_kept"),
+        ("normal_mode_theme", "normal_mode_theme_kept"),
+    ] {
+        match values.get(key) {
+            Some(Value::Text(t)) if t.ends_with("#light") || t.ends_with("#dark") => {
+                values.entry(kept).or_insert(Value::Bool(false));
+            }
+            Some(_) => {
+                values.insert(kept, Value::Bool(false));
+            }
+            None => {
+                values.remove(kept);
+            }
+        }
+    }
+}
+
 fn computer(platform: &str) -> bool {
     COMPUTERS.contains(&platform)
 }
@@ -179,6 +218,31 @@ pub(crate) fn settings(
     theme: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<(BTreeMap<&'static str, Value>, Left), SkipReason> {
     read_settings(bytes, defs, platform, Some(from), theme)
+}
+
+/// The changed keys of 乱序17 and 笔画, as the backup of `from` means them: Android's of before those had keys of their own
+/// typed with the 26 and the nine keys' and has them copied; no other platform ever copied them, so theirs is marked and
+/// Android's next start copies nothing. [to]: the platform that stores them, the writer of a backup at an export.
+pub(crate) fn settle_keys(values: &mut BTreeMap<&'static str, Value>, from: &str, to: Platform) {
+    type Turn = fn(&str) -> Option<String>;
+    let android = from == Platform::Android.name();
+    let lists: Turn = if android { renamed_keys::lists_copied } else { renamed_keys::lists_as_they_are };
+    let swipes: Turn = if android { renamed_keys::swipes_copied } else { renamed_keys::swipes_as_they_are };
+    for (key, turn) in [("key_lists", lists), ("key_swipes", swipes)] {
+        if let Some(Value::Text(t)) = values.get_mut(key)
+            // past it a backup's reader takes no setting; Android's store has no such limit, and its start would copy a
+            // text left without the marks, which is longer still
+            && let Some(new) = turn(t).filter(|n| to == Platform::Android || n.len() <= LONG_TEXT_MAX)
+        {
+            *t = new;
+        }
+    }
+}
+
+/// A settings.json's text setting as it is there; None for one not there or a file that does not read.
+pub(crate) fn text_of(bytes: &[u8], key: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+    Some(v.get("values")?.get(key)?.as_str()?.to_owned())
 }
 
 /// The phone's own settings as a backup has them, each it gives none of at its default. `theme`: a theme setting's
@@ -206,6 +270,8 @@ pub(crate) fn own_settings(
 // offered; */OfferWords: the tables and strokes learn their words unasked)
 pub const RETIRED: &[&str] = &[
     "stroke_page_hint_shown",
+    "scheme_retired_told",
+    "scheme_retired_unseen",
     "calculation_replaces_sum",
     "Wubi/OfferWords",
     "Cangjie/OfferWords",
@@ -301,6 +367,14 @@ pub(crate) fn quick_phrase_state_json(off: &[&str], used: Option<&str>) -> Strin
     format!("{}\n", serde_json::Value::Object(o))
 }
 
+/// Those a restore leaves in use: the backup's, then the phone's others: none the user put there is taken away. A phone's
+/// list still as installed nobody chose, and it gives way to one that types Chinese.
+pub fn merged_input_methods(backup: Vec<String>, phone: Vec<String>) -> Vec<String> {
+    let phone = if phone == INSTALLED && backup.iter().any(|i| i != ENGLISH) { Vec::new() } else { phone };
+    let mut seen = HashSet::new();
+    backup.into_iter().chain(phone).filter(|i| seen.insert(i.clone())).collect()
+}
+
 #[derive(Deserialize)]
 struct InputMethodsFile {
     enabled: Few<String>,
@@ -311,7 +385,7 @@ struct InputMethodsFile {
     hints_off: bool,
 }
 
-/// The input methods in use, in their order, and all a phone has.
+/// The input methods in use, in their order, and all a phone has: `offered` is for 0.8.0, which reads no file without it.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct InputMethods {
     pub enabled: Vec<String>,
@@ -359,17 +433,13 @@ impl InputMethods {
         }
     }
 
-    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are. A desktop
-    /// keeps its own that type Chinese where none of these does.
+    /// [merged_input_methods]; a desktop's own that type Chinese come first where none of these does.
     pub(crate) fn merged(self, phone: InputMethods) -> InputMethods {
         let (own, none) = (self.stand_in() == Some(StandIn::Own), self.enabled.is_empty());
-        let kept: Vec<String> = phone.enabled.iter().filter(|i| own && (none || chinese(i))).cloned().collect();
-        let offered: HashSet<String> = self.offered.into_iter().collect();
-        let own = phone.enabled.iter().filter(|i| !offered.contains(*i)).cloned();
+        let mut enabled: Vec<String> = phone.enabled.iter().filter(|i| own && (none || chinese(i))).cloned().collect();
+        enabled.extend(merged_input_methods(self.enabled, phone.enabled));
         let mut seen = HashSet::new();
-        let mut enabled: Vec<String> = kept.into_iter().chain(self.enabled).chain(own).collect();
         enabled.retain(|i| seen.insert(i.clone()));
-        let enabled = if enabled.is_empty() { phone.enabled } else { enabled };
         InputMethods { enabled, offered: phone.offered, all: self.all, hints_off: phone.hints_off }
     }
 
@@ -410,6 +480,12 @@ struct FavoritesFile {
 }
 
 #[derive(Deserialize)]
+struct FoldersFile {
+    #[serde(default)]
+    folders: Vec<Json>,
+}
+
+#[derive(Deserialize)]
 struct FavoriteItem {
     #[serde(rename = "text")]
     _text: String,
@@ -424,35 +500,62 @@ pub struct Favorite {
     pub time: i64,
     /// marked so by the app it was copied in: in no backup
     pub sensitive: bool,
+    /// the user's own folder it is in, "" for none
+    pub folder: String,
 }
 
-/// The favorites.json of those not sensitive, each text once, the latest first; how many it has, and of how many: past
-/// what a reader takes the oldest are left out.
-pub(crate) fn favorites_json(mut all: Vec<Favorite>) -> (String, u64, u64) {
+/// The favorites.json of the user's `folders` and of those not sensitive, each text once, the latest first; how many it has,
+/// and of how many: past what a reader takes the oldest are left out. The folders have the room the favourites leave. `v`
+/// stays 1 with folders: 0.8.0 passes over them.
+pub(crate) fn favorites_json(folders: &[String], mut all: Vec<Favorite>) -> (String, u64, u64) {
     let hidden: HashSet<String> = all.iter().filter(|f| f.sensitive).map(|f| f.text.clone()).collect();
     all.retain(|f| !hidden.contains(&f.text));
     all.sort_by(|a, b| (b.time, &a.text).cmp(&(a.time, &b.text)));
     let mut seen = HashSet::new();
     all.retain(|f| seen.insert(f.text.clone()));
-    let mut items: Vec<String> = Vec::new();
     let mut bytes = 64;
+    let mut fits = |text: &str| {
+        let with = bytes + text.len() as u64 + 1;
+        let fits = with <= SMALL_BYTES;
+        if fits {
+            bytes = with;
+        }
+        fits
+    };
+    let mut items: Vec<Json> = Vec::new();
     for f in &all {
-        let item = json!({"text": f.text, "time": f.time}).to_string();
-        bytes += item.len() as u64 + 1;
-        if bytes > SMALL_BYTES || items.len() as u64 + 1 == ENTRIES {
+        let item = json!({"text": f.text, "time": f.time});
+        if items.len() as u64 + 1 == ENTRIES || !fits(&item.to_string()) {
             break;
         }
         items.push(item);
     }
+    let mut names = merged(&[], folders);
+    names.retain(|f| fits(&json!(f).to_string()));
+    let named: HashSet<&str> = names.iter().map(String::as_str).collect();
+    for (item, f) in items.iter_mut().zip(&all) {
+        if named.contains(f.folder.as_str()) && fits(&format!("\"folder\":{}", json!(f.folder))) {
+            item["folder"] = json!(f.folder);
+        }
+    }
+    let folders = if names.is_empty() { String::new() } else { format!("\"folders\":{},", json!(names)) };
+    let items: Vec<String> = items.iter().map(Json::to_string).collect();
     let n = items.len() as u64;
-    (format!("{{\"v\":{DATA_V},\"items\":[{}]}}\n", items.join(",")), n, all.len() as u64)
+    (format!("{{\"v\":{DATA_V},{folders}\"items\":[{}]}}\n", items.join(",")), n, all.len() as u64)
 }
 
-/// How many a favorites.json has.
+/// How many a favorites.json has; of one of folders alone, how many of those: it is told what the restore brings.
 pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
     version(bytes, DATA_V)?;
     let FavoritesFile { items: Few(items) } = body(bytes)?;
-    items.map(|i| i.len() as u64).ok_or(SkipReason::BadItem)
+    match items.map(|i| i.len() as u64).ok_or(SkipReason::BadItem)? {
+        // folders that do not read are none, as in the restore
+        0 => Ok(serde_json::from_slice(bytes).map_or(0, |FoldersFile { folders }| {
+            let names: Vec<String> = folders.iter().filter_map(|f| clip_folder(f.as_str()?).ok()).collect();
+            merged(&[], &names).len() as u64
+        })),
+        n => Ok(n),
+    }
 }
 
 #[cfg(test)]
@@ -468,6 +571,47 @@ mod tests {
 
     fn one(key: &str, value: &str) -> (String, Vec<(SkipReason, String)>) {
         take(&format!("{{\"v\":1,\"values\":{{\"{key}\":{value}}}}}"), "android").unwrap()
+    }
+
+    // @Uat("PR-153")
+    #[test]
+    fn a_list_as_installed_gives_way_to_the_backups() {
+        let v = |s: &[&str]| -> Vec<String> { s.iter().map(|s| s.to_string()).collect() };
+        let merged = |backup: &[&str], phone: &[String]| merged_input_methods(v(backup), phone.to_vec());
+        let new = v(&[im::PINYIN, im::ENGLISH]);
+        let first = merged(&[im::WUBI, im::ENGLISH], &new);
+        assert_eq!(first, [im::WUBI, im::ENGLISH]);
+        assert_eq!(merged(&[im::WUBI, im::ENGLISH], &first), first, "the same file again");
+        assert_eq!(merged(&[im::STROKE], &first), [im::STROKE, im::WUBI, im::ENGLISH], "another");
+        assert_eq!(merged(&[], &new), new);
+        assert_eq!(merged(&[im::ENGLISH], &new), [im::ENGLISH, im::PINYIN], "no Chinese left of the backup's");
+        // changed: another order, one more, one less
+        for phone in [&[im::ENGLISH, im::PINYIN][..], &[im::PINYIN, im::ENGLISH, im::STROKE], &[im::PINYIN]] {
+            assert_eq!(merged(&[im::WUBI], &v(phone)), [&[im::WUBI], phone].concat());
+        }
+    }
+
+    // each crate names the schemes itself: the settings' table stands without the engine
+    #[test]
+    fn a_scheme_is_a_setting_where_it_is_one_to_the_engine() {
+        use youmo_engine::pinyin::scheme_file::{is_id, ready_made};
+        use youmo_engine::runtime::settings::SCHEMES;
+        let ids = SCHEMES.iter().map(|(n, _)| *n).chain(ready_made().map(|(id, _)| id));
+        let odd = [
+            "own-3f9a1c07",
+            "own-3F9A1C07",
+            "own-3f9a1c0",
+            "own-3f9a1c077",
+            "own-",
+            "",
+            "xiaohe",
+            "../a",
+            "own-3f9a1c0g",
+        ];
+        for s in ids.chain(odd) {
+            let known = SCHEMES.iter().any(|(n, _)| *n == s) || is_id(s);
+            assert_eq!(Check::Scheme.takes(s), known, "{s}");
+        }
     }
 
     #[test]
@@ -487,7 +631,9 @@ mod tests {
                 }
                 Kind::Float { min, max } => bad.extend([(min - 1.0).to_string(), (max + 1.0).to_string()]),
                 Kind::Text(TextRule::Free) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(4097))]),
-                Kind::Text(TextRule::Long) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(16385))]),
+                Kind::Text(TextRule::Long) => {
+                    bad.extend(["1".into(), format!("\"{}\"", "x".repeat(LONG_TEXT_MAX + 1))])
+                }
                 Kind::Text(_) | Kind::Choice(_) => bad.extend(["1".into(), "\"No Such\"".into()]),
             }
             for b in bad {
@@ -518,6 +664,92 @@ mod tests {
         }
     }
 
+    // @Uat("ST-83")
+    #[test]
+    fn a_theme_an_older_backup_names_follows_the_system_as_it_did() {
+        let kept = |json: &str| {
+            let json = format!(r#"{{"v":1,"values":{{{json}}}}}"#);
+            let (mut v, left) =
+                settings(json.as_bytes(), &schema(), "ohos", ("android", 1), &|_, t| Some(t.into())).unwrap();
+            assert!(left.is_empty(), "{left:?}");
+            settle_themes(&mut v);
+            v.get("normal_mode_theme_kept").cloned()
+        };
+        assert_eq!(kept(r#""normal_mode_theme":"user:mine#dark""#), Some(Value::Bool(false)), "over this phone's own");
+        let now = r#""normal_mode_theme":"user:mine#dark","normal_mode_theme_kept":true"#;
+        assert_eq!(kept(now), Some(Value::Bool(true)));
+        let of_one = r#""normal_mode_theme":"user:mine","normal_mode_theme_kept":true"#;
+        assert_eq!(kept(of_one), Some(Value::Bool(false)), "the theme's one version is no choice");
+        assert_eq!(kept(r#""normal_mode_theme_kept":true"#), None, "its theme is not there: this phone's stays");
+    }
+
+    #[test]
+    fn a_backup_says_of_every_table_what_it_is_typed_on() {
+        let tables = im::TABLES.map(|t| format!("{}_keyboard", t.trim_start_matches("engine-")));
+        assert_eq!(TABLE_KEYBOARDS.map(String::from), tables, "every table there is");
+        let all = |old: &str, own: &str| {
+            let json = format!(r#"{{"v":1,"values":{{{old}{own}}}}}"#);
+            let (mut v, _) =
+                settings(json.as_bytes(), &schema(), "android", ("android", 1), &|_, t| Some(t.into())).unwrap();
+            settle_tables(&mut v);
+            TABLE_KEYBOARDS.map(|k| match v.get(k) {
+                Some(Value::Text(t)) => t.clone(),
+                _ => "unset".into(),
+            })
+        };
+        // 0.8.0's: each table on the tables' one, whatever it was here
+        assert_eq!(all(r#""table_keyboard_layout":"abc""#, ""), ["", "", "", "", ""]);
+        assert_eq!(all("", r#""english_auto_caps":true"#), ["unset"; 5], "it says nothing of them");
+        let own = r#""wubi_keyboard":"Keys14","erbi_keyboard":"Keys99""#;
+        assert_eq!(all("", own), ["Keys14", "", "", "Keys99", ""], "a later version's is kept");
+        assert_eq!(all(r#""table_keyboard_layout":"abc","#, own), ["Keys14", "", "", "Keys99", ""]);
+    }
+
+    // @Uat("ST-599")
+    #[test]
+    fn a_backup_of_an_older_version_leaves_the_new_corrections_off() {
+        let new = ["Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"];
+        let on = r#"{"v":1,"values":{"Fuzzy/NG_GN":false,"Fuzzy/KEY_TWICE":true,"Fuzzy/KEYS_SWAPPED":true}}"#;
+        for platform in ["android", IOS, OHOS] {
+            let (values, left) = take(r#"{"v":1,"values":{"Fuzzy/NG_GN":false}}"#, platform).unwrap();
+            assert!(left.is_empty() && values.contains(r#""Fuzzy/NG_GN":false"#), "{platform}: {values}");
+            assert!(!new.iter().any(|k| values.contains(k)), "{values}");
+            let (values, left) = take(on, platform).unwrap();
+            assert!(left.is_empty(), "{platform}: {left:?}");
+            assert!(
+                values.contains(r#""Fuzzy/KEYS_SWAPPED":true,"Fuzzy/KEY_TWICE":true,"Fuzzy/NG_GN":false"#),
+                "{values}"
+            );
+        }
+        // 0.8.0's own table lacks them
+        let was: Vec<SettingDef> = schema().iter().filter(|d| !new.contains(&d.key)).cloned().collect();
+        let (values, left) = read_settings(on.as_bytes(), &was, "android", None, &|_, _| None).unwrap();
+        assert_eq!(values.into_iter().collect::<Vec<_>>(), [("Fuzzy/NG_GN", Value::Bool(false))]);
+        assert_eq!(
+            left,
+            [(SkipReason::UnknownSetting, new[0].to_owned()), (SkipReason::UnknownSetting, new[2].to_owned())]
+        );
+    }
+
+    // @Uat("PR-148")
+    #[test]
+    fn a_backup_carries_the_two_ways_into_the_aux_code() {
+        let ways = ["AuxCodeButton", "AuxCodeDirect"];
+        let on = r#"{"v":1,"values":{"AuxCode":"Ziranma","AuxCodeButton":false,"AuxCodeDirect":true}}"#;
+        for platform in ["android", IOS, OHOS] {
+            let (values, left) = take(on, platform).unwrap();
+            assert!(left.is_empty(), "{platform}: {left:?}");
+            assert!(values.contains(r#""AuxCodeButton":false,"AuxCodeDirect":true"#), "{values}");
+            let (values, left) = take(r#"{"v":1,"values":{"AuxCode":"Ziranma"}}"#, platform).unwrap();
+            assert!(left.is_empty() && !ways.iter().any(|k| values.contains(k)), "{platform}: {values}");
+        }
+        // 0.8.0's own table lacks them
+        let was: Vec<SettingDef> = schema().iter().filter(|d| !ways.contains(&d.key)).cloned().collect();
+        let (values, left) = read_settings(on.as_bytes(), &was, "android", None, &|_, _| None).unwrap();
+        assert_eq!(values.into_iter().collect::<Vec<_>>(), [("AuxCode", Value::Text("Ziranma".into()))]);
+        assert_eq!(left, ways.map(|k| (SkipReason::UnknownSetting, k.to_owned())));
+    }
+
     // the phone moves the old firsts by it, restored before the learning (Learner::old_order)
     // @Uat("TBL-103")
     #[test]
@@ -539,7 +771,8 @@ mod tests {
             "dark_mode_theme":"pixel#dark","calculation_replaces_sum":true,"clipboard_clear_urls":false}}"#;
         let (values, left) = take(json, IOS).unwrap();
         assert_eq!(
-            values, "{\"v\":1,\"values\":{\"dark_mode_theme\":\"pixel#dark\",\"floating_portrait_x\":0.3}}\n",
+            values,
+            "{\"v\":1,\"values\":{\"clipboard_clear_urls\":false,\"dark_mode_theme\":\"pixel#dark\",\"floating_portrait_x\":0.3}}\n",
             "an install's own record is never restored"
         );
         let left: Vec<_> = left.iter().map(|(r, k)| (*r, k.as_str())).collect();
@@ -550,7 +783,6 @@ mod tests {
                 (SkipReason::UnknownSetting, "keyboard_height_level"),
                 (SkipReason::SettingHidden, "handwriting_pause"),
                 (SkipReason::ThemeMissing, "light_mode_theme"),
-                (SkipReason::SettingHidden, "clipboard_clear_urls"),
             ]
         );
         let there = take(json, OHOS).unwrap().0;
@@ -715,8 +947,9 @@ mod tests {
         assert_eq!(favorites(br#"{"v":2}"#), Err(SkipReason::NewerItem));
     }
 
+    // @Uat("PR-153")
     #[test]
-    fn input_methods_are_the_backups_then_the_phones_its_writer_lacked() {
+    fn input_methods_are_the_backups_then_the_phones_others() {
         let ims = |enabled: &[&str], offered: &[&str]| InputMethods {
             enabled: enabled.iter().map(|s| s.to_string()).collect(),
             offered: offered.iter().map(|s| s.to_string()).collect(),
@@ -725,19 +958,29 @@ mod tests {
         };
         let here = ["pinyin", "wubi98", "stroke", "en"];
         for (backup, offered, phone, merged) in [
-            // the backup's order; one the writer had off is off here
-            (&["en", "pinyin"][..], &["pinyin", "en", "stroke"][..], &["pinyin", "stroke"][..], &["en", "pinyin"][..]),
-            // the phone's own, its writer had none of
+            // the backup's order; one the writer had and did not use stays
+            (
+                &["en", "pinyin"][..],
+                &["pinyin", "en", "stroke"][..],
+                &["pinyin", "stroke"][..],
+                &["en", "pinyin", "stroke"][..],
+            ),
+            // the phone's others in theirs
             (&["pinyin"], &["pinyin"], &["wubi98", "pinyin", "en"], &["pinyin", "wubi98", "en"]),
             // one the phone has not
             (&["cangjie", "en", "en"], &["cangjie", "en"], &["en"], &["en"]),
-            // none left: the phone's stay
+            // none left: the phone's as they are
             (&["cangjie"], &["cangjie", "en", "pinyin"], &["pinyin", "en"], &["pinyin", "en"]),
+            (&[], &["pinyin", "en"], &["stroke", "en"], &["stroke", "en"]),
         ] {
             let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
             let left = b.only(&here.map(str::to_owned), false);
             assert_eq!(left.len(), usize::from(backup.contains(&"cangjie")));
             assert_eq!(b.merged(ims(phone, &here)), ims(merged, &here));
+            // the same file again
+            let mut b = ims(backup, offered);
+            b.only(&here.map(str::to_owned), false);
+            assert_eq!(b.merged(ims(merged, &here)), ims(merged, &here));
             // a desktop is told what there was, too, and no phone is, whatever a backup says
             let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
             b.only(&here.map(str::to_owned), true);
@@ -790,8 +1033,8 @@ mod tests {
         let phones = list("engine-pinyin engine-t9 engine-stroke engine-shuangpin engine-wubi keyboard-us");
         for (phone, desktop, after, stands) in [
             ("engine-t9 keyboard-us", "engine-pinyin keyboard-us", "engine-pinyin keyboard-us", Some(StandIn::Pinyin)),
-            ("engine-stroke engine-t9", "engine-wubi", "engine-pinyin", Some(StandIn::Pinyin)),
-            ("engine-t9 engine-shuangpin", "engine-pinyin", "engine-shuangpin", None),
+            ("engine-stroke engine-t9", "engine-wubi", "engine-pinyin engine-wubi", Some(StandIn::Pinyin)),
+            ("engine-t9 engine-shuangpin", "engine-pinyin", "engine-shuangpin engine-pinyin", None),
             ("engine-stroke keyboard-us", "engine-wubi keyboard-us", "engine-wubi keyboard-us", Some(StandIn::Own)),
             ("engine-stroke", "engine-pinyin keyboard-us", "engine-pinyin keyboard-us", Some(StandIn::Own)),
             ("engine-stroke keyboard-us", "keyboard-us", "keyboard-us", Some(StandIn::Own)),

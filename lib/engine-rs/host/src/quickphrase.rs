@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use youmo_engine::phrase::{Now, Rate, TextVariables};
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::text::{Text, u16s};
 
@@ -30,6 +31,8 @@ pub struct QuickPhraseHooks {
     /// Not with the habits off (借手机): a notebook is private.
     pub with_mine: bool,
     pub now: Box<dyn Fn() -> i64 + Send>,
+    /// [`Self::now`] in the user's zone, for an entry's variables.
+    pub calendar: Box<dyn Fn() -> Now + Send>,
 }
 
 /// `QuickPhraseHooks.NONE`.
@@ -42,6 +45,7 @@ impl Default for QuickPhraseHooks {
             now: Box::new(|| {
                 std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
             }),
+            calendar: Box::new(|| Now::new(2026, 1, 1, 0, 0, 0)),
         }
     }
 }
@@ -225,6 +229,7 @@ impl QuickPhrase {
     fn update_ui(&mut self, ic: &mut InputContext, kept: Option<TempCandidateList>, out: &mut Vec<TempEvent>) {
         let book = (self.book)();
         let with_mine = self.hooks.with_mine;
+        let now = (self.hooks.calendar)();
         let s = state(ic);
         let empty = s.buffer.is_empty();
         // its last entry was deleted
@@ -240,7 +245,8 @@ impl QuickPhrase {
         s.list = if found.is_empty() {
             None
         } else {
-            let words = found.iter().map(|f| f.as_ref().map_or_else(|| self.add_candidate(), candidate)).collect();
+            let words =
+                found.iter().map(|f| f.as_ref().map_or_else(|| self.add_candidate(), |f| candidate(f, &now))).collect();
             let mut list =
                 TempCandidateList::new(words, temp_keys::PAGE_SIZE, selection_labels(), LayoutHint::NotSet, true);
             if list.total_size() > 0 && !empty {
@@ -353,13 +359,22 @@ fn keep(list: &mut TempCandidateList, old: &TempCandidateList) {
     }
 }
 
-fn candidate(f: &Found) -> TempCandidate {
+fn candidate(f: &Found, now: &Now) -> TempCandidate {
     if !f.mine {
         return TempCandidate::new(u16s(&f.content), TempComment::Text(u16s(&f.key)), true, false);
     }
     // as is, so no traditional; its note tells `#wz` 百度 from `#wz` 新浪
     let note = if f.note.is_empty() { &f.key } else { &f.note };
-    TempCandidate::new(u16s(&excerpt::of(&f.content, excerpt::WIDTH)), TempComment::Text(u16s(note)), true, true)
+    let text = u16s(&excerpt::of(&f.typed(now), excerpt::WIDTH));
+    let template = Some(&f.content).filter(|t| f.variables && TextVariables::rate(t) != Rate::Still).cloned();
+    TempCandidate::new(text, TempComment::Text(u16s(note)), true, true).of(template)
+}
+
+impl QuickPhrase {
+    /// An entry of variables, `content`, as the list shows it now.
+    pub fn listed(&self, content: &str) -> Text {
+        u16s(&excerpt::of(&TextVariables::expand(content, &(self.hooks.calendar)()), excerpt::WIDTH))
+    }
 }
 
 impl TempMode for QuickPhrase {
@@ -518,7 +533,7 @@ impl TempMode for QuickPhrase {
                 self.reset(ic, out);
             }
             Some(f) => {
-                out.push(TempEvent::CommitAsIs(u16s(&f.content)));
+                out.push(TempEvent::CommitAsIs(u16s(&f.typed(&(self.hooks.calendar)()))));
                 // a password field's use is not kept: nothing typed in one leaves a trace
                 if !ic.has(Capability::PASSWORD_OR_SENSITIVE) {
                     let at = (self.hooks.now)();

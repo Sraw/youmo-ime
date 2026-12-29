@@ -28,7 +28,6 @@ use youmo_engine::pinyin::{LatinWords, NineKeyLetters, syllables};
 use youmo_engine::platform::{StdFiles, UserFiles};
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{EngineAssets, Lazy, MemoryBlobs, MergedFiles, files};
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::keyboard::{GLIDE, event};
 use youmo_engine::runtime::latin_sync::UserLatin;
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
@@ -126,11 +125,21 @@ pub fn pinyin() -> Pinyin {
 
 /// A code table of [entries] (code, text) on [keys], codes of at most [length].
 pub fn table(keys: &str, length: usize, rules: &[(&str, &str)], entries: &[(&str, &str)]) -> Vec<u8> {
+    let rules: Vec<(String, &str)> = rules.iter().map(|(k, v)| (format!("rule.{k}"), *v)).collect();
+    table_of(keys, length, &rules, entries)
+}
+
+/// 五笔拼音's: the codes after `@` are pinyin.
+pub fn wubi_pinyin(entries: &[(&str, &str)]) -> Vec<u8> {
+    table_of("abcdefghijklmnopqrstuvwxy", 4, &[("header.拼音".to_string(), "@")], entries)
+}
+
+fn table_of(keys: &str, length: usize, more: &[(String, &str)], entries: &[(&str, &str)]) -> Vec<u8> {
     let mut sorted = entries.to_vec();
     sorted.sort_by(|a, b| a.0.cmp(b.0));
     let mut out = Writer::new(CodeTable::KIND, CodeTable::VERSION);
     let mut meta = vec![("header.键码".to_string(), keys.to_string()), ("header.码长".into(), length.to_string())];
-    meta.extend(rules.iter().map(|(k, v)| (format!("rule.{k}"), v.to_string())));
+    meta.extend(more.iter().map(|(k, v)| (k.clone(), v.to_string())));
     out.meta(section::META, &meta).unwrap();
     out.strings(section::CODE_OFFSETS, section::CODE_CHARS, sorted.iter().map(|e| e.0));
     out.strings(section::TEXT_OFFSETS, section::TEXT_CHARS, sorted.iter().map(|e| e.1));
@@ -336,7 +345,6 @@ impl World {
             self.now.clone(),
             Clock::shared(),
             Arc::new(told),
-            Box::new(NoSeams),
         )
         .started(self.start.take());
         engines.set_settings(self.settings.clone());

@@ -17,6 +17,8 @@ pub struct NineKeyLetters {
     pub separator: Option<u16>,
     // the record's tag where it is not the letters (双拼 on nine keys)
     filed_as: Option<String>,
+    // each key's code in a record where it is not [codes]' (a table's)
+    filed_codes: Option<Vec<u16>>,
     // each key's letters as rows, where a tap falls; None: one row each
     rows: Option<Vec<Vec<Vec<u16>>>>,
     /// Private-use codes, not nine-key digits: shown as letters.
@@ -41,6 +43,15 @@ const TYPINGS: usize = 64;
 // 2-D place: x + 2·(1 + row of PLACE_ROWS); 1-D: x alone
 const PLACE_ROWS: i32 = 9;
 const PLACE_SPAN: f32 = 2.0;
+
+// how a tap on a layout's own groups weighs a key's letters: nothing until this much farther (dp) from a letter's part of
+// the key than the key's middle is, so one who aims at the middle is not misread; then so much (log10) a dp, up to
+// [LEAN]
+const DEAD_DP: f32 = 21.0;
+const LEAN_PER_DP: f32 = 0.3;
+const LEAN: f32 = 3.0;
+/// A key of a tap told without its size
+pub const KEY_DP: (f32, f32) = (60.0, 56.0);
 
 const FIRST_PRIVATE_CODE: u16 = 0xF8C0;
 const FIRST_G14_CODE: u16 = 0xF8DA;
@@ -137,7 +148,7 @@ pub fn against_rows(index: usize, x: f32, y: f32, rows: &[Vec<u16>]) -> f32 {
 impl NineKeyLetters {
     fn new(keys: Vec<Vec<u16>>, codes: Vec<u16>, separator: Option<u16>) -> Self {
         let is_grouped = codes != utf16(DIGITS);
-        NineKeyLetters { keys, codes, separator, filed_as: None, rows: None, is_grouped }
+        NineKeyLetters { keys, codes, separator, filed_as: None, filed_codes: None, rows: None, is_grouped }
     }
 
     fn grouped(first: u16, keys: &[&str]) -> Self {
@@ -222,6 +233,29 @@ impl NineKeyLetters {
         if keys.len() == STANDARD_KEYS.len() { Self::of(&keys) } else { Self::standard().clone() }
     }
 
+    /// Its letters of 2–9.
+    pub fn phone_keys(&self) -> Vec<String> {
+        (b'2'..=b'9').map(|d| String::from_utf16_lossy(self.letters(u16::from(d)))).collect()
+    }
+
+    /// `t9_letters` [text] with key [digit]'s (its character code) letters [typed]: a–z, each once, at most five; none
+    /// typed, a phone's (the field's hint), not a key typing nothing. None where every key is a phone's.
+    pub fn edited(text: &str, digit: u32, typed: &str) -> String {
+        let mut all = Self::parse(text).phone_keys();
+        if let Some(k) = digit.checked_sub(u32::from(b'2')).map(|k| k as usize).filter(|k| *k < all.len()) {
+            let mine = Self::of(&[typed]).phone_keys().swap_remove(0);
+            all[k] = if mine.is_empty() { STANDARD_KEYS[k].into() } else { mine };
+        }
+        let made = Self::of(&all.iter().map(String::as_str).collect::<Vec<_>>());
+        if &made == Self::standard() { String::new() } else { made.phone_keys().join(",") }
+    }
+
+    /// The letters a–z on no key of [text]'s: a pinyin with one cannot be typed.
+    pub fn missing(text: &str) -> String {
+        let all = Self::parse(text).phone_keys().concat();
+        ('a'..='z').filter(|c| !all.contains(*c)).collect()
+    }
+
     /// From [keys], 2's first, each normalized (a–z, lower case, each once, at most five); missing keys as on a
     /// phone.
     pub fn of(keys: &[&str]) -> Self {
@@ -270,9 +304,39 @@ impl NineKeyLetters {
         out
     }
 
+    /// These keys as a table types on them. 双拼's 18 keys have 微软's `;` beside L, which to a table is a key of its own
+    /// if any; those and a layout's own 18 without it are the same keys, so one record's.
+    pub fn for_table(&self) -> Self {
+        let shared = Self::g18();
+        let semicolon = u16::from(b';');
+        let plain: Vec<Vec<u16>> =
+            shared.keys.iter().map(|k| k.iter().copied().filter(|&c| c != semicolon).collect()).collect();
+        let mut out = self.clone();
+        if self == shared {
+            out.keys = plain;
+            out.rows = None;
+            out.filed_as = Some(shared.tag());
+        } else if self.keys.len() == plain.len() {
+            let at: Option<Vec<u16>> =
+                self.keys.iter().map(|k| plain.iter().position(|p| p == k).map(|i| shared.codes[i])).collect();
+            // each of them once
+            let whole = |codes: &Vec<u16>| shared.codes.iter().all(|c| codes.contains(c));
+            if let Some(codes) = at.filter(whole) {
+                out.filed_as = Some(shared.tag());
+                out.filed_codes = Some(codes);
+            }
+        }
+        out
+    }
+
     /// Whether [groups] make a keyboard of their own (`Groups.problem` finds none).
     pub fn fits(groups: &[&str]) -> bool {
         shape_fits(&groups.iter().map(|g| utf16(g)).collect::<Vec<_>>())
+    }
+
+    /// Whether these are a layout's own groups ([custom](Self::custom)), not the app's.
+    pub fn is_own(&self) -> bool {
+        self.codes.first() == Some(&FIRST_CUSTOM_CODE)
     }
 
     /// Zhuyin keys with their own codes: no separator.
@@ -318,6 +382,33 @@ impl NineKeyLetters {
         against_rows(index, x, if y.is_nan() { HALF } else { y }, &cells)
     }
 
+    /// How far a tap at [place] on [code], [size] dp, is from each letter's part of the key, in dp.
+    pub fn away(&self, code: u16, place: f32, (w, h): (f32, f32)) -> Vec<f32> {
+        let (x, y) = (place_x(place), place_y(place));
+        let y = if y.is_nan() { HALF } else { y };
+        let rows = self.rows_of(code);
+        // from a part [i] of [n] along a side
+        let from = |at: f32, i: usize, n: usize| max0((at * n as f32 - i as f32 - HALF).abs() - HALF) / n as f32;
+        let each = |(r, row): (usize, &Vec<u16>)| {
+            let dy = from(y, r, rows.len()) * h;
+            (0..row.len()).map(|i| (from(x, i, row.len()) * w).hypot(dy)).collect::<Vec<_>>()
+        };
+        rows.iter().enumerate().flat_map(each).collect()
+    }
+
+    /// How far a tap at [place] on [key], (width, height) dp in size, goes against each of its letters (log10); empty where
+    /// no place weighs them. [stacked]: a layout puts the letters one over another.
+    pub fn weighed(&self, key: u16, place: f32, (w, h): (f32, f32), stacked: bool) -> Vec<f32> {
+        if place.is_nan() || !self.weighs(key) {
+            return Vec::new();
+        }
+        // a place of one number runs along the letters: down a key a layout stacks
+        let size = if stacked && place_y(place).is_nan() { (h, w) } else { (w, h) };
+        let middle = self.away(key, self::place(HALF, HALF), size);
+        let tapped = self.away(key, place, size);
+        tapped.iter().zip(&middle).map(|(t, m)| (LEAN_PER_DP * (t - m - DEAD_DP)).clamp(0.0, LEAN)).collect()
+    }
+
     /// `sameKey`: whether [c] is on the key [key] stands for: a code's letters, or the group of a letter typed as
     /// itself.
     pub fn same_key(&self, key: u16, c: u16) -> bool {
@@ -332,6 +423,12 @@ impl NineKeyLetters {
         self.codes.contains(&c)
     }
 
+    /// Whether every letter is on a key, and `;` where asked: what a 双拼 scheme types.
+    pub fn types_all(&self, semicolon: bool) -> bool {
+        let on = |c: u8| self.keys.iter().any(|k| k.contains(&u16::from(c)));
+        (b'a'..=b'z').all(on) && (!semicolon || on(b';'))
+    }
+
     pub fn keys_of(&self, c: u16) -> Vec<u16> {
         self.keys.iter().zip(&self.codes).filter(|(k, _)| k.contains(&c)).map(|(_, &code)| code).collect()
     }
@@ -342,6 +439,16 @@ impl NineKeyLetters {
             return c;
         }
         self.keys.iter().position(|k| k.contains(&c)).map_or(c, |k| self.codes[k])
+    }
+
+    /// [code] in a record by [tag](Self::tag): the nine keys' digits as the same groups' of a layout's own.
+    pub fn filed_code(&self, code: u16) -> u16 {
+        let Some(at) = self.codes.iter().position(|&c| c == code) else { return code };
+        match &self.filed_codes {
+            Some(filed) => filed[at],
+            None if self.is_grouped => code,
+            None => FIRST_CUSTOM_CODE + at as u16,
+        }
     }
 
     /// Codes as their key's first letter, 拆字 as U, the rest lower case. Nine-key digits stay digits.
@@ -360,12 +467,16 @@ impl NineKeyLetters {
 
     /// Each way [spelling] is typed, at most 64; none if a letter is on no key.
     pub fn typings(&self, spelling: &[u16]) -> Vec<Vec<u16>> {
-        let mut out: Vec<Vec<u16>> = vec![Vec::new()];
+        let mut out: Vec<Vec<u16>> = vec![Vec::with_capacity(spelling.len())];
         for &c in spelling {
-            let on = self.keys_of(c);
-            if on.is_empty() {
-                return Vec::new();
-            }
+            let mut keys = self.keys.iter().zip(&self.codes).filter(|(k, _)| k.contains(&c)).map(|(_, &code)| code);
+            let Some(first) = keys.next() else { return Vec::new() };
+            let Some(second) = keys.next() else {
+                // the usual keyboards have a letter on one key: in place, as every part's spelling is typed
+                out.iter_mut().for_each(|t| t.push(first));
+                continue;
+            };
+            let on: Vec<u16> = [first, second].into_iter().chain(keys).collect();
             let mut next = Vec::new();
             'all: for typed in &out {
                 for &k in &on {

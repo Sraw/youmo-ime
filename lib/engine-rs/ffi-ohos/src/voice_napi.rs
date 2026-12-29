@@ -10,6 +10,7 @@ use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function};
 use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnValue};
 use napi_ohos::{Env, Result, Task};
+use youmo_board::voice_ask::Now;
 use youmo_engine_ffi::RsVoiceSet;
 use youmo_typist::typist::{Level, Typist};
 use youmo_voice::end::{self, FieldTraits};
@@ -20,6 +21,7 @@ use youmo_voice::run::{Engine as VoiceEngine, Failure, RunConfig, Taken};
 use crate::ohos::{Engine, borrowed, failed, hilog};
 use crate::packs::{Stopped, Watch};
 use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
+use crate::voice_ask_door::VoiceAskNow;
 use crate::voice_models::{PackLoader, SileroOdds};
 use crate::voice_room::{Measuring, ROOM, Unmeasured};
 
@@ -193,7 +195,7 @@ pub fn voice_field_left(partly: bool) -> String {
 /// What of a talk's text is not in a field left with the preview shown.
 #[napi(catch_unwind)]
 pub fn voice_rest_of(text: String, shown: String) -> String {
-    crate::voice::rest_of(&text, &shown)
+    youmo_voice::taken::rest_of(&text, &shown)
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
@@ -206,7 +208,40 @@ pub fn voice_stamp(root: String) -> String {
 #[napi(catch_unwind)]
 pub fn voice_replacing(fd: i32, offset: i64, root: String) -> Result<String> {
     let file = borrowed(fd)?;
-    Ok(pack::replacing(youmo_pack::built::checker(), file, offset.max(0) as u64, Path::new(&root)).unwrap_or_default())
+    let at = offset.max(0) as u64;
+    Ok(pack::replacing(youmo_pack::built::checker(), this_phone, file, at, Path::new(&root)).unwrap_or_default())
+}
+
+// what the import of a pack asks of the phone: nothing for one every phone runs
+fn this_phone(engine: &str) -> Option<youmo_pack::shelf::Reason> {
+    if engine != youmo_pack::built::FUN {
+        return None;
+    }
+    let missing = crate::voice_models::cpu_missing();
+    // unread, the pack is let in: said, or the gate would be off with nobody knowing
+    let memory = crate::device_door::memory(Path::new("/")).unwrap_or_else(|| {
+        hilog(Level::Warn, "memory", "/proc/meminfo does not read");
+        u64::MAX
+    });
+    youmo_pack::built::engine_refusal(engine, missing, memory)
+}
+
+/// Which pack [fd] has, by its signed manifest: text, voice, or empty for no pack of ours; [fd] the caller's to close.
+#[napi(catch_unwind)]
+pub fn pack_kind(fd: i32, root: String) -> Result<String> {
+    let kind = pack::kind(youmo_pack::built::checker(), borrowed(fd)?, Path::new(&root));
+    Ok(kind.map(|k| k.id().to_string()).unwrap_or_default())
+}
+
+/// [pack::estimate] for [device]'s calibration kept at [calibration].
+#[napi(catch_unwind)]
+pub fn voice_estimate(root: String, calibration: String, device: String) -> String {
+    let state = pack::state(youmo_pack::built::checker(), Path::new(&root));
+    pack::estimate(&state, &calibrations(calibration, device)).into()
+}
+
+fn calibrations(path: String, device: String) -> Calibrations {
+    Calibrations { path: path.into(), device, threads: crate::voice_models::THREADS }
 }
 
 /// The generations an import replaced, once no keyboard is to open them again.
@@ -256,6 +291,7 @@ impl Task for VoiceImportRun {
             let root = Path::new(&self.root);
             pack::import_watched(
                 youmo_pack::built::checker,
+                this_phone,
                 file,
                 self.offset,
                 self.length,
@@ -428,6 +464,8 @@ pub struct VoiceTalk {
     pub writing: String,
     pub habits: bool,
     pub hold: f64,
+    /// 悬浮语音键盘's: pressed, not known yet to be a tap ([Voice::goes_on]).
+    pub pressed: Option<bool>,
 }
 
 /// A voice pack imported: its version, or 0 and [said] why not.
@@ -452,7 +490,8 @@ impl Task for VoiceImporting {
     fn compute(&mut self) -> Result<VoiceImported> {
         let Some(file) = self.file.take() else { return Err(failed("imported already".into())) };
         let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            pack::import(youmo_pack::built::checker, file, self.offset, self.length, Path::new(&self.root), self.free)
+            let root = Path::new(&self.root);
+            pack::import(youmo_pack::built::checker, this_phone, file, self.offset, self.length, root, self.free)
         }))
         .map_err(|_| failed("the import panicked".into()))?;
         Ok(match made {
@@ -672,13 +711,14 @@ pub struct Voice {
 #[napi]
 impl Voice {
     /// [silero]: the HAP's VAD model; [notice] is called, on this thread, when [turn] may have something; Fun-ASR's
-    /// calibration kept in the file at [calibration] for [device].
+    /// calibration kept in the file at [calibration] for [device], taken over from [before], an earlier version's place.
     #[napi(constructor, catch_unwind)]
     pub fn new(
         silero: ArrayBuffer,
         notice: Function<'_, (), UnknownReturnValue>,
         calibration: Option<String>,
         device: Option<String>,
+        before: Option<String>,
     ) -> Result<Self> {
         let notice = notice.build_threadsafe_function::<()>().weak::<true>().build()?;
         let notify = Arc::new(move || {
@@ -690,11 +730,11 @@ impl Voice {
         let loader = Arc::new(PackLoader { silero: silero.to_vec() });
         let mut inner = voice::Voice::new(loader, notify, &ROOM);
         if let Some(path) = calibration {
-            inner = inner.with_calibrations(Calibrations {
-                path: path.into(),
-                device: device.unwrap_or_default(),
-                threads: crate::voice_models::THREADS,
-            });
+            let kept = calibrations(path, device.unwrap_or_default());
+            if let Some(before) = before {
+                kept.take_over(Path::new(&before));
+            }
+            inner = inner.with_calibrations(kept);
         }
         Ok(Voice { inner, set: None, chars: HashMap::new(), noted: None, note: String::new() })
     }
@@ -729,9 +769,10 @@ impl Voice {
         };
         let package = (!field.package.is_empty()).then_some(field.package.as_str());
         let hold = (talk.hold > 0.0).then_some(talk.hold as f32);
+        let pressed = talk.pressed == Some(true);
         let config = RunConfig {
             // `VoiceHoldSession`: what is held is typed at the lift
-            as_it_goes: composes && hold.is_none(),
+            as_it_goes: composes && hold.is_none() && !pressed,
             composes,
             end_mark: voice::end_mark(&talk.end_mark),
             field: end::field(&traits, package),
@@ -748,7 +789,7 @@ impl Voice {
             }
             _ => String::new(),
         };
-        let start = Start { pack, config, words, writing, hold };
+        let start = Start { pack, config, words, writing, hold, pressed };
         self.set = None;
         self.inner.begin(start).map_err(|e| failed(e.to_string()))?;
         Ok(true)
@@ -783,7 +824,7 @@ impl Voice {
         self.note.clone()
     }
 
-    /// What ended or stopped the talk: mic, mask, outside, hidden, inputEnded, interrupted; for a held one lift (the
+    /// What ended or stopped the talk: mic, mask, outside, hidden, inputEnded, interrupted, quiet; for a held one lift (the
     /// finger up) or again (a press after it).
     #[napi(catch_unwind)]
     pub fn press(&mut self, press: String) {
@@ -794,6 +835,7 @@ impl Voice {
             "hidden" => Press::Hidden,
             "inputEnded" => Press::InputEnded,
             "interrupted" => Press::Interrupted,
+            "quiet" => Press::Quiet,
             "lift" => Press::Lift,
             "dropped" => Press::Dropped,
             "again" => Press::Again,
@@ -820,10 +862,22 @@ impl Voice {
         self.inner.taken(t);
     }
 
+    /// thermal.getLevel and power.getPowerMode as they are now, below 0 where they could not be read.
+    #[napi(catch_unwind)]
+    pub fn heat(&self, level: i32, power_mode: i32) {
+        self.inner.heat(level, power_mode);
+    }
+
     /// The field now: another one, a password, or what composes there not the talk's own.
     #[napi(catch_unwind)]
     pub fn field(&self, same_field: bool, password: bool, owns_composing: bool) {
         self.inner.field(same_field, password, owns_composing);
+    }
+
+    /// The press was a tap: what is settled is typed as it is said from here.
+    #[napi(catch_unwind)]
+    pub fn goes_on(&self) {
+        self.inner.goes_on();
     }
 
     /// Slid away or the keyboard gone: nothing typed.
@@ -837,11 +891,18 @@ impl Voice {
         self.inner.talking()
     }
 
+    /// How far the talk's thread has got: the same looked at again and again, it hangs in a model's call and would never
+    /// end the talk by itself.
+    #[napi(catch_unwind)]
+    pub fn beats(&self) -> u32 {
+        self.inner.beats()
+    }
+
     /// The field about to be let go (inputStop): the talk told to type what shows, and its turns up to that commit
     /// waited for here, a while at most, so they are written before the field goes (`VoiceSession.typeNow`). One turn
     /// "dropped" alone: the talk went with the field (held in the cancel zone), nothing of it typed.
     #[napi(catch_unwind)]
-    pub fn leave(&mut self, engine: Option<&Engine>) -> Vec<VoiceTurn> {
+    pub fn leave(&mut self, engine: Option<&Engine>, now: VoiceAskNow) -> Vec<VoiceTurn> {
         if self.inner.leave() {
             return vec![VoiceTurn {
                 kind: "dropped".into(),
@@ -850,10 +911,11 @@ impl Voice {
                 level: 0.0,
             }];
         }
+        let now = now.into();
         let end = std::time::Instant::now() + LEAVE_WAIT;
         let mut out = Vec::new();
         loop {
-            let turns = self.turn(engine);
+            let turns = self.turns(engine, now);
             let done = turns.iter().any(|t| t.kind == "commit" || t.kind == "end");
             out.extend(turns);
             if done || !self.inner.talking() || std::time::Instant::now() >= end {
@@ -901,17 +963,24 @@ impl Voice {
         self.inner.clip(samples).map_err(|e| failed(e.to_string()))
     }
 
-    /// What to do now, the talk's questions answered by [engine]'s language meanwhile.
+    /// What to do now, the talk's questions answered by [engine]'s language meanwhile; what was said handed to it only
+    /// where the field asks [now].
     #[napi(catch_unwind)]
-    pub fn turn(&mut self, engine: Option<&Engine>) -> Vec<VoiceTurn> {
+    pub fn turn(&mut self, engine: Option<&Engine>, now: VoiceAskNow) -> Vec<VoiceTurn> {
+        self.turns(engine, now.into())
+    }
+}
+
+impl Voice {
+    fn turns(&mut self, engine: Option<&Engine>, now: Now) -> Vec<VoiceTurn> {
         let typist = engine.map(|e| &e.typist);
         let set = &mut self.set;
-        let turns = self.inner.turn(&mut |ask| answer(typist, set, ask));
+        let turns = self.inner.turn(&mut |ask| answer(typist, set, ask, now));
         turns.into_iter().map(VoiceTurn::from).collect()
     }
 }
 
-fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, ask: &Ask) -> Answer {
+fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, ask: &Ask, now: Now) -> Answer {
     let Some(t) = typist else { return Answer::None };
     match ask {
         Ask::Boundaries(texts) => Answer::Boundaries(t.voice_boundaries(texts)),
@@ -926,7 +995,7 @@ fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, a
         }
         Ask::Alike(text) => Answer::Alike(t.voice_alike(text)),
         Ask::Stretches(texts) => {
-            t.voice_stretches(texts);
+            t.voice_stretches(texts, now);
             Answer::None
         }
     }

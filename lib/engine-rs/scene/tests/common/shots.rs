@@ -1,25 +1,42 @@
-//! Kotlin `Shots` (SnapshotTest.kt): the snapshot shots, their environments as Forms.kt and Fixtures.kt make them.
+//! The snapshot shots, their environments as Forms.kt and Fixtures.kt make them.
 use super::{forms, qwerty_readings, test_data};
 use std::rc::Rc;
 use youmo_scene::engine::env::{Env, Shift};
 use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::engine::measure::{FixedMeasurer, Material};
+use youmo_scene::engine::scene_builder::SceneBuilder;
 use youmo_scene::keys::scroll_defaults;
 use youmo_scene::kt::OMap;
-use youmo_scene::scene::KeyState;
+use youmo_scene::scene::{KeyState, Scene};
 use youmo_scene::theme::Theme;
 
-/// A shot: its name, board, environment and theme.
-pub type Shot = (&'static str, &'static str, Env, Rc<Theme>);
-
-pub fn theme(file: &str) -> Rc<Theme> {
-    Rc::new(youmo_scene::theme::reader::theme_plain(&test_data(file)).or_null().expect("reads"))
+/// A theme as facade/shots.json names it: a file of the test data, styles and fonts added.
+#[derive(Clone)]
+pub struct Source {
+    pub file: &'static str,
+    pub styles: Vec<String>,
+    pub fonts: &'static str,
 }
 
-pub fn styled(styles: &[&str], fonts: &str) -> Rc<Theme> {
-    let t = test_data("material-light.xml")
-        .replace("</colors>", &format!("</colors>{fonts}"))
-        .replace("</theme>", &format!("{}\n</theme>", styles.join("\n")));
-    Rc::new(youmo_scene::theme::reader::theme_plain(&t).or_null().expect("reads"))
+impl Source {
+    pub fn read(&self) -> Rc<Theme> {
+        let mut t = test_data(self.file).replace("</colors>", &format!("</colors>{}", self.fonts));
+        if !self.styles.is_empty() {
+            t = t.replace("</theme>", &format!("{}\n</theme>", self.styles.join("\n")));
+        }
+        Rc::new(youmo_scene::theme::reader::theme_plain(&t).or_null().expect("reads"))
+    }
+}
+
+/// A shot: its name, board, environment and theme.
+pub type Shot = (&'static str, &'static str, Env, Source);
+
+pub fn theme(file: &'static str) -> Source {
+    Source { file, styles: Vec::new(), fonts: "" }
+}
+
+pub fn styled(styles: &[&str], fonts: &'static str) -> Source {
+    Source { styles: styles.iter().map(|s| s.to_string()).collect(), fonts, ..theme("material-light.xml") }
 }
 
 pub fn block() -> Env {
@@ -32,7 +49,6 @@ fn on(board: &str, f: impl Fn(&mut Env)) -> Env {
     e
 }
 
-/// Kotlin `Shots.states`.
 pub fn states() -> Vec<Shot> {
     let light = theme("material-light.xml");
     let dark = theme("material-dark.xml");
@@ -158,19 +174,12 @@ pub fn states() -> Vec<Shot> {
             light.clone(),
         ),
         (
-            "expanded-bottom-table",
-            "expanded-bottom",
-            on("expanded-bottom", |e| {
-                e.input.composing = true;
-                e.input.filter_strokes = true;
-            }),
-            light.clone(),
-        ),
-        (
             "expanded-bottom-stroke",
             "expanded-bottom",
             on("expanded-bottom", |e| {
                 e.input.composing = true;
+                e.input.filter_strokes = true;
+                e.input.filter_tones = true;
                 e.input.filter_singles = true;
             }),
             light.clone(),
@@ -189,7 +198,6 @@ pub fn states() -> Vec<Shot> {
     ]
 }
 
-/// Kotlin `Shots.looks`.
 pub fn looks() -> Vec<Shot> {
     let b = forms::env("qwerty", &block());
     let with = |f: &dyn Fn(&mut Env)| {
@@ -274,7 +282,6 @@ pub fn looks() -> Vec<Shot> {
     ]
 }
 
-/// Kotlin `Shots.shapes`.
 pub fn shapes() -> Vec<Shot> {
     let b = forms::env("qwerty", &block());
     let path = "path(M0 .15 Q0 0 .15 0 C.4 .05 .6 .05 .85 0 Q1 0 1 .15 V.85 Q1 1 .85 1 H.15 Q0 1 0 .85 Z)";
@@ -306,7 +313,6 @@ pub fn shapes() -> Vec<Shot> {
     ]
 }
 
-/// Kotlin `Forms.boards`.
 pub const BOARDS: [&str; 13] = [
     "qwerty",
     "nine",
@@ -323,17 +329,86 @@ pub const BOARDS: [&str; 13] = [
     "number-row",
 ];
 
-/// Kotlin `Shots.drawn`: every board in every form, then the states', the looks' and the shapes' shots.
-pub fn drawn() -> Vec<(String, &'static str, Env, Rc<Theme>)> {
-    let light = theme("material-light.xml");
+/// Every board in every form, then the states', the looks' and the shapes' shots.
+pub fn drawn() -> Vec<(String, &'static str, Env, Source)> {
+    let forms = BOARDS.into_iter().flat_map(|board| {
+        let shot = move |(form, env): (&str, Env)| {
+            (format!("{board}-{form}"), board, forms::env(board, &env), theme("material-light.xml"))
+        };
+        forms::all().into_iter().map(shot)
+    });
+    let more = states().into_iter().chain(looks()).chain(shapes());
+    forms.chain(more.map(|(n, b, e, t)| (n.to_string(), b, e, t))).collect()
+}
+
+/// The shots with a snapshot: of every board but the first, three forms.
+pub fn all() -> Vec<(String, &'static str, Env, Source)> {
+    let mut of_forms = BOARDS.len() * forms::all().len();
+    let held = |(name, board, ..): &(String, &str, Env, Source)| {
+        let form = of_forms > 0;
+        of_forms = of_forms.saturating_sub(1);
+        !form || *board == "qwerty" || ["block", "split", "landscape"].iter().any(|f| *name == format!("{board}-{f}"))
+    };
+    let mut all = drawn();
+    all.retain(held);
+    all
+}
+
+/// The popups' shots: name, ask, environment and theme.
+pub fn popups() -> Vec<(String, &'static str, Env, Source)> {
     let mut out = Vec::new();
-    for board in BOARDS {
-        for (form, env) in forms::all() {
-            out.push((format!("{board}-{form}"), board, forms::env(board, &env), light.clone()));
+    for form in ["block", "flat", "floating"] {
+        for ask in ["preview-symbol", "preview-words", "keys", "menu-icons", "menu-words"] {
+            out.push((format!("popup-{ask}-{form}"), ask, forms::form(form), theme("material-light.xml")));
         }
     }
-    for (n, b, e, t) in states().into_iter().chain(looks()).chain(shapes()) {
-        out.push((n.to_string(), b, e, t));
+    for (name, style) in [
+        ("preview-bubble", r#"<style select="preview" shape="bubble"/>"#),
+        ("preview-bubble-large-up", r#"<style select="preview" shape="bubble" size="130%" offset="-6dp"/>"#),
+        (
+            "preview-path",
+            r#"<style select="preview" shape="path(M0 0 H1 V.6 L.6 .6 L.5 .75 L.4 .6 L0 .6 Z)" inner-shadow="0 2dp 2dp #30000000"/>"#,
+        ),
+        ("keys-selected-border", r##"<style select="popup:selected" radius="8dp" border="1dp #ff1565c0"/>"##),
+    ] {
+        let ask = if name.starts_with("keys") { "keys" } else { "preview-symbol" };
+        out.push((format!("popup-{name}-block"), ask, block(), styled(&[style], "")));
     }
     out
+}
+
+pub fn builder<'a>(env: &'a Env, theme: &Rc<Theme>) -> SceneBuilder<'a> {
+    SceneBuilder::new(theme.clone(), env, &FixedMeasurer, &Material, None)
+}
+
+/// The popup [popups] asks for by [name].
+pub fn popup(name: &str, env: &Env, theme: &Rc<Theme>) -> Scene {
+    use youmo_scene::engine::popups::{self, MenuCell};
+    let b = builder(env, theme);
+    let p = b.popups();
+    let d = env.density;
+    let letters: Vec<String> = ["a", "b", "c", "d", "e", "f", "g"].iter().map(|s| s.to_string()).collect();
+    let edit: Vec<MenuCell> = ["select-all", "cut", "copy", "paste", "undo"]
+        .iter()
+        .map(|s| MenuCell { label: s.to_string(), icon: Some(s.to_string()) })
+        .collect();
+    let reading: Vec<MenuCell> =
+        ["关", "拼音", "注音符号"].iter().map(|s| MenuCell { label: s.to_string(), icon: None }).collect();
+    match name {
+        "preview-symbol" => p.preview("g", 36.0 * d, None),
+        "preview-words" => p.preview("快速输入", 36.0 * d, Some(p.words_size().0)),
+        "keys" => {
+            let keys = p.popup_keys(
+                &letters,
+                4,
+                Some(env.width),
+                popups::px(popups::KEY_MIN_WIDTH_DP, d),
+                popups::px(popups::KEY_HEIGHT_DP, d),
+            );
+            p.popup(&letters, &[vec![2, 0, 1, 3], vec![6, 4, 5, -1]], keys, 0)
+        }
+        "menu-icons" => p.menu(&edit, &[0, 1, 2, 3, 4], 2, &[4]),
+        "menu-words" => p.menu(&reading, &[1, 0, 2], 0, &[]),
+        _ => panic!("no ask {name}"),
+    }
 }

@@ -99,49 +99,50 @@ pub struct GridPlace {
     pub divided: bool,
 }
 
-/// The expanded page's cells, [ems] each word's width in its text size.
+/// The expanded page's cells.
 #[napi]
-pub struct CandidateGrid(Grid);
+pub struct CandidateGrid {
+    bar: Bar,
+    width: i32,
+    columns: usize,
+    grid: Grid,
+}
 
 #[napi]
 impl CandidateGrid {
     #[napi(constructor, catch_unwind)]
-    pub fn new(
-        width: i32,
-        landscape: bool,
-        density: f64,
-        look: SceneBarLook,
-        ems: Vec<f64>,
-        text: Option<BarText>,
-    ) -> Self {
+    pub fn new(width: i32, landscape: bool, density: f64, look: SceneBarLook, text: Option<BarText>) -> Self {
         let bar: Bar = bar::bar(width, density, &look, &text.unwrap_or_default(), false, false);
-        let ems: Vec<f32> = ems.into_iter().map(|e| e as f32).collect();
-        CandidateGrid(Grid::of(&bar, width, expanded::columns(landscape), &ems))
+        let columns = expanded::columns(landscape);
+        let grid = Grid::of(&bar, width, columns, &[]);
+        CandidateGrid { bar, width, columns, grid }
     }
 
-    /// From the [from]th cell on.
+    /// The words from the [from]th on, the first of a row, laid out and answered: [ems] each one's width in its text size.
     #[napi(catch_unwind)]
-    pub fn places(&self, from: u32) -> Vec<GridPlace> {
+    pub fn go_on(&mut self, from: u32, ems: Vec<f64>) -> Vec<GridPlace> {
+        let ems: Vec<f32> = ems.into_iter().map(|e| e as f32).collect();
+        self.grid.go_on(from as usize, Grid::of(&self.bar, self.width, self.columns, &ems));
         let place = |c: &expanded::Cell| GridPlace {
             left: c.span.0,
             width: c.span.1 - c.span.0,
             row: c.row as u32,
             divided: c.divided,
         };
-        self.0.cells.iter().skip(from as usize).map(place).collect()
+        self.grid.cells.iter().skip(from as usize).map(place).collect()
     }
 
     /// Whether the page keys, up and down, do something in a view [height] px tall scrolled by [scrolled].
     #[napi(catch_unwind)]
     pub fn pages(&self, scrolled: i32, height: i32) -> Vec<bool> {
-        let (up, down) = self.0.pages(scrolled, height);
+        let (up, down) = self.grid.pages(scrolled, height);
         vec![up, down]
     }
 
     /// Where the page key scrolls to.
     #[napi(catch_unwind)]
     pub fn paged(&self, down: bool, scrolled: i32, height: i32) -> i32 {
-        self.0.paged(down, scrolled, height)
+        self.grid.paged(down, scrolled, height)
     }
 }
 
@@ -149,6 +150,13 @@ impl CandidateGrid {
 #[napi(catch_unwind)]
 pub fn grid_width(page: i32) -> i32 {
     expanded::list_width(page)
+}
+
+/// The px of a bar button's icon drawn [dp] vp at 100%: [percent] of it, no more than a slot [cell] px wide in a row [row]
+/// px high holds.
+#[napi(catch_unwind)]
+pub fn bar_icon_side(dp: f64, percent: f64, cell: i32, row: i32, density: f64) -> i32 {
+    youmo_scene::engine::bar_look::icon_side(dp, percent, cell, row, density)
 }
 
 /// The expanded page's bar under the list and keys, the list's rows [row] px high.
@@ -270,6 +278,12 @@ pub fn keyboard_room(
 pub fn key_style(border: String, across: String, up_down: String, radius: String) -> Option<String> {
     youmo_scene::engine::key_style_choice::over(&border, &across, &up_down, &radius)
         .map(|k| youmo_scene::engine::key_style_choice::json(&k))
+}
+
+/// `wire::window_scenes`, [key_style] as keyStyle gives it: what the bar's look is asked with.
+#[napi(catch_unwind)]
+pub fn window_scenes(landscape: bool, compact: bool, key_style: Option<String>) -> Vec<String> {
+    youmo_scene::wire::window_scenes(landscape, compact, key_style.as_deref())
 }
 
 /// Px of the window: where a notice ends, how many lines its words may take, and its least height.

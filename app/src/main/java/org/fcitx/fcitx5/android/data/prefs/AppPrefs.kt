@@ -18,14 +18,11 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi.Levels.Level
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.input.address.AddressLists
-import org.fcitx.fcitx5.android.engine.rs.RustBarRules
-import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesMode
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesOrientation
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
-import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
@@ -37,22 +34,16 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.OfferedLayouts
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetSpotStore
-import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.input.keyboard.LetterCaseChoice
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
-import org.fcitx.fcitx5.android.input.keyboard.SwipeLayers
-import org.fcitx.fcitx5.android.input.keyboard.SwipeLayersChoice
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.VoiceEndMark
 import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.keys.KeyLists
-import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
-import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
-import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipePlacesRow
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeWaysRow
 import org.fcitx.fcitx5.android.utils.appContext
@@ -113,7 +104,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /**
          * See [org.fcitx.fcitx5.android.input.shortcut.SwipeSlots] for the format: every key's 上滑 and 下滑
-         * the user set (060-swipe-slots); 0.5's `key_shortcuts` and 滑动 move here ([dropRetired]).
+         * the user set; 0.5's `key_shortcuts` and 滑动 move here ([dropRetired]).
          */
         val keySwipes = string(KEY_SWIPES, "")
 
@@ -122,9 +113,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /**
          * Every key's long press the user set, of every keyboard ([org.fcitx.fcitx5.android.input.keys.KeyLists],
-         * `@2` first; 060-keys-unify §2, 060-row-unlock §1.2): 0.5's [POPUP_OVERRIDES] and [T9_SYMBOLS] moved here
-         * once ([dropRetired]), those kept as they were for a downgrade (§4.4), no longer settings of this version. A plain setting, never `hidden`: a backup's
-         * would be reset after its import and the old ones migrated again (m2). 全部恢复默认 writes [KeyLists.HEADER], the
+         * `@2` first): 0.5's [POPUP_OVERRIDES] and [T9_SYMBOLS] moved here
+         * once ([dropRetired]), those kept as they were for a downgrade, no longer settings of this version. A plain setting, never `hidden`: a backup's
+         * would be reset after its import and the old ones migrated again. 全部恢复默认 writes [KeyLists.HEADER], the
          * default, never removes it: the old ones would come back at the next start. Whether to migrate is read from what
          * is stored ([storedKeyLists]), never through this, which reads the default where nothing is.
          */
@@ -162,7 +153,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val punctuationReset061 = bool("punctuation_reset_061", false)
 
         /**
-         * Whether the toolbar's 手写 is on (061-handwriting-toolbar §3.4, the user's Q1): the letters written on
+         * Whether the toolbar's 手写 is on: the letters written on
          * in every input method that writes (HandwritingMode), till the button is tapped again; kept across
          * keyboards, input methods and restarts. On for a user whose first input method was 0.6.0's 手写
          * (KotlinHost.retireHandwriting).
@@ -198,19 +189,10 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val zhuyinTraditionalTold = bool("zhuyin_traditional_told", false)
 
         /**
-         * What the theme packs' boards made layouts of the user's at an upgrade or a restore tell (ThemeLayoutsToList,
-         * 061-custom-layout §11: which are chosen now), as said; empty, nothing to say. Kept till it is said on the keyboard.
+         * What the theme packs' boards made layouts of the user's at an upgrade or a restore tell (ThemeLayoutsToList:
+         * which are chosen now), as said; empty, nothing to say. Kept till it is said on the keyboard.
          */
         val themeLayoutsUnseen = string("theme_layouts_unseen", "")
-
-        /**
-         * Whether the user saw that the 双拼 scheme they had is one 0.5 dropped, now 小鹤 (KotlinHost):
-         * once, though the config could not be written back. Not a 0.4 backup's, so one restored is told again.
-         */
-        val schemeRetiredTold = bool("scheme_retired_told", false)
-
-        /** The dropped scheme ([schemeRetiredTold]) still to be told, by its config name, till it is seen; empty, none. */
-        val schemeRetiredUnseen = string("scheme_retired_unseen", "")
 
         /**
          * Whether 双拼's scheme was settled for 0.5 on this install (KotlinHost): a new install's at its
@@ -231,7 +213,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /**
          * The floating keyboard's place and width (dp) the user dragged and resized it to, 竖屏 and 横屏 each its own
-         * (061-floating-resize §2.6; FloatingStore). Negative: never kept, the old place and the default width then.
+         * (FloatingStore). Negative: never kept, the old place and the default width then.
          */
         val floatingPortraitX = float("floating_portrait_x", -1f)
         val floatingPortraitY = float("floating_portrait_y", -1f)
@@ -240,11 +222,24 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val floatingPortraitWidthDp = float("floating_portrait_width_dp", -1f)
         val floatingLandscapeWidthDp = float("floating_landscape_width_dp", -1f)
 
+        /** 悬浮语音键盘 open, in the ordinary keyboard's stead wherever it fits; this phone's alone, not in a backup. */
+        val voiceBoardOn = bool("voice_board_on", false)
+
+        /** Its four slots, as `voice_board::with_slot` writes them; empty, the defaults. */
+        val voiceBoardSlots = string("voice_board_slots", "")
+        val voiceBoardUndo = bool("voice_board_undo", true)
+
+        /** As the floating keyboard's; negative: never dragged. */
+        val voiceBoardPortraitX = float("voice_board_portrait_x", -1f)
+        val voiceBoardPortraitY = float("voice_board_portrait_y", -1f)
+        val voiceBoardLandscapeX = float("voice_board_landscape_x", -1f)
+        val voiceBoardLandscapeY = float("voice_board_landscape_y", -1f)
+
         /** U-106's switch, at the lexicon page's top beside 用我的输入习惯 (UserWordsFragment): a backup of the learning every few typing days. */
         val learningAutoBackup = bool("learning.auto_backup", true)
 
         /**
-         * 语音先问再记's switch, the lexicon page's third (061-voice-learn-from-edits.md, Q4): a word of
+         * 语音先问再记's switch, the lexicon page's third: a word of
          * voice's deleted and typed again, read the same, asked about (「让语音记住『徐婧』？」).
          */
         val voiceAskRemember = bool("learning.voice_ask_remember", true)
@@ -253,7 +248,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val voiceAskShown = int("learning.voice_ask_shown", 0)
         val voiceAskTaken = int("learning.voice_ask_taken", 0)
 
-        /** 「把整个词删掉重打，语音才能记住」 said, once (Q3). */
+        /** 「把整个词删掉重打，语音才能记住」 said, once. */
         val voiceAskHintShown = bool("learning.voice_ask_hint_shown", false)
 
         /**
@@ -286,7 +281,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
     inner class Advanced : ManagedPreferenceCategory(R.string.advanced, sharedPreferences) {
         val disableAnimation = switch(R.string.disable_animation, "disable_animation", false)
 
-        /** 键盘动效 (060-render-p3 A1): a theme's keys move as it says (KeyMotionSwitch); off, they are drawn as a theme without motion. */
+        /** 键盘动效: a theme's keys move as it says (KeyMotionSwitch); off, they are drawn as a theme without motion. */
         val keyboardMotion = switch(R.string.keyboard_motion, "keyboard_motion", true, R.string.keyboard_motion_summary)
     }
 
@@ -322,7 +317,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 listOf(Level(R.string.level_short, 200), Level(R.string.level_medium, 300), Level(R.string.level_long, 450))
             )
         }
-        /** 上滑 on every key (060-swipe-slots): off, a swipe up is a character key's tap, a function key as it was. */
+        /** 上滑 on every key: off, a swipe up is a character key's tap, a function key as it was. */
         val swipeUp = hidden { switch(R.string.swipe_up, SWIPE_UP, true) }
         /** 下滑 on every key. */
         val swipeDown = hidden { switch(R.string.swipe_down, SWIPE_DOWN, true) }
@@ -418,18 +413,22 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val shuangpinKeyboard = stringLike(SHUANGPIN_KEYBOARD, ManagedPreference.enumCodec<ShuangpinKeyboard>(), ShuangpinKeyboard.Full)
 
-        /** Shown on the English page and in ⋯'s 键盘: the 26 keys for everyone, upgrades too (I1 Q3), or the nine keys. */
+        /** Shown on the English page and in ⋯'s 键盘: the 26 keys for everyone, upgrades too, or the nine keys. */
         val englishKeyboard = stringLike(ENGLISH_KEYBOARD, ManagedPreference.enumCodec<EnglishKeyboard>(), EnglishKeyboard.Full)
 
         /**
-         * The layout of the user's each input method chose where its keyboard is [ImKeyboard.CUSTOM], by its id
-         * (061-custom-layout §5.2): pinyin's, 双拼's, English's; and the tables' one ("": the full keyboard, Q6). Left
-         * as they are where the file stops reading (§4.4: its base drawn meanwhile); set anew as it is deleted.
+         * The layout of the user's each input method chose where its keyboard is [ImKeyboard.CUSTOM], by its id:
+         * pinyin's, 双拼's, English's; and the tables' one ("": the full keyboard), kept for those never chosen for by themselves. Left
+         * as they are where the file stops reading (its base drawn meanwhile); set anew as it is deleted.
          */
         val pinyinKeyboardLayout = string(PINYIN_KEYBOARD_LAYOUT, "")
         val shuangpinKeyboardLayout = string(SHUANGPIN_KEYBOARD_LAYOUT, "")
         val englishKeyboardLayout = string(ENGLISH_KEYBOARD_LAYOUT, "")
         val tableKeyboardLayout = string(TABLE_KEYBOARD_LAYOUT, "")
+
+        /** Each table's own keyboard, then its own layout ("": never chosen, [tableKeyboardLayout] says it), by its input method. */
+        val eachTableKeyboard = InputMethodCatalog.TABLES.keys.zip(TABLE_KEYBOARDS.map { string(it, "") }).toMap()
+        val eachTableKeyboardLayout = InputMethodCatalog.TABLES.keys.zip(TABLE_KEYBOARDS.map { string("${it}_layout", "") }).toMap()
 
         /**
          * Which of the user's layouts each input method's keyboard choice lists ([OfferedLayouts]; "": never stored). Here, not in
@@ -438,7 +437,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val keyboardLayoutsOffered = string(KEYBOARD_LAYOUTS_OFFERED, "")
 
         // as stored, null where it is not (or is another type): getValue would write its default back
-        private fun storedOffered(): String? = runCatching { this@AppPrefs.sharedPreferences.getString(KEYBOARD_LAYOUTS_OFFERED, null) }.getOrNull()
+        internal fun storedOffered(): String? = runCatching { this@AppPrefs.sharedPreferences.getString(KEYBOARD_LAYOUTS_OFFERED, null) }.getOrNull()
 
         /** Where none is stored (not migrated yet, a later version's): each input method's current one alone. */
         fun offeredLayouts(chosen: ImKeyboards.Chosen = imKeyboards { null }): OfferedLayouts = OfferedLayouts.read(storedOffered(), chosen)
@@ -446,17 +445,12 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** On the main thread alone: read, changed and written whole. */
         fun setOfferedLayouts(offered: OfferedLayouts) {
             val text = offered.serialize()
-            if (text != storedOffered()) keyboardLayoutsOffered.setValue(text)
-        }
-
-        /** Before any change is stored: at the first start of this version, and the first after an older backup's restore. */
-        fun migrateOfferedLayouts() {
-            if (storedOffered().isNullOrEmpty()) setOfferedLayouts(offeredLayouts())
+            if (text != storedOffered().orEmpty()) keyboardLayoutsOffered.setValue(text)
         }
 
         /**
          * The number keyboard's and the symbol panel's layout of the user's, by its id ("": the app's), one for every input
-         * method (061-custom-layout §7, §8, L5: 外观 → 布局). Left as they are where the file stops reading (the app's drawn
+         * method (外观 → 布局). Left as they are where the file stops reading (the app's drawn
          * meanwhile); set back to the app's as it is deleted.
          */
         val numberKeyboardLayout = string(NUMBER_KEYBOARD_LAYOUT, "")
@@ -475,12 +469,13 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         fun drawnPanelLayout(panel: PanelLayouts.Panel, custom: (String) -> CustomChoice? = CustomKeyboards::choice): CustomChoice? =
             panelLayout(panel).getValue().takeIf { it.isNotEmpty() }?.let { id -> PanelLayouts.drawn(panel, runCatching { custom(id) }.getOrNull()) }
 
-        // [slot]'s ([ImKeyboards.slot]) layout of the user's
+        // [slot]'s ([ImKeyboards.SLOTS], ImKeyboards.TABLE) layout of the user's
         private fun layoutPref(slot: String) = when (slot) {
             InputMethodCatalog.PINYIN -> pinyinKeyboardLayout
             InputMethodCatalog.SHUANGPIN -> shuangpinKeyboardLayout
             InputMethodCatalog.ENGLISH -> englishKeyboardLayout
-            else -> tableKeyboardLayout
+            ImKeyboards.TABLE -> tableKeyboardLayout
+            else -> eachTableKeyboardLayout.getValue(slot)
         }
 
         /**
@@ -489,15 +484,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          * read again where it changed).
          */
         fun imKeyboards(custom: (String) -> CustomChoice? = CustomKeyboards::choice): ImKeyboards.Chosen {
-            val layouts = ImKeyboards.SLOTS.associateWith { layoutPref(it).getValue() }.filterValues { it.isNotEmpty() }
+            val layouts = (ImKeyboards.SLOTS + ImKeyboards.TABLE).associateWith { layoutPref(it).getValue() }.filterValues { it.isNotEmpty() }
             val chosen = ImKeyboards.Chosen(
                 pinyinKeyboard.getValue().keyboard,
                 shuangpinKeyboard.getValue().keyboard,
                 englishKeyboard.getValue().keyboard,
                 if (ImKeyboards.TABLE in layouts) ImKeyboard.CUSTOM else ImKeyboard.FULL,
+                eachTableKeyboard.mapNotNull { (im, k) -> TableKeyboard.stored(k.getValue())?.let { im to it } }.toMap(),
                 layouts,
             )
-            val used = ImKeyboards.SLOTS.mapNotNull { slot -> layouts[slot]?.takeIf { slot == ImKeyboards.TABLE || chosen.of(slot) == ImKeyboard.CUSTOM } }.toSet()
+            val used = layouts.filterKeys { chosen.of(it) == ImKeyboard.CUSTOM }.values.toSet()
             // one that throws as it is read is one that does not read: its base drawn, never the keyboard (and the IME) gone
             return chosen.copy(customs = used.mapNotNull { id -> runCatching { custom(id) }.getOrNull()?.let { id to it } }.toMap())
         }
@@ -505,18 +501,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** [im]'s keyboard set to [keyboard], one it offers (ImKeyboards.choices); [layout] the id of the user's layout where it is [ImKeyboard.CUSTOM]. */
         fun setImKeyboard(im: String, keyboard: ImKeyboard, layout: String? = null) {
             if (keyboard == ImKeyboard.CUSTOM) {
-                val slot = ImKeyboards.slot(im)
                 // read before the change: where none is stored yet, the one it replaces stays listed
                 val offered = offeredLayouts()
-                layoutPref(slot).setValue(requireNotNull(layout))
-                setOfferedLayouts(offered.with(slot, layout))
+                layoutPref(im).setValue(requireNotNull(layout))
+                setOfferedLayouts(offered.with(im, layout))
             }
             when {
                 im == InputMethodCatalog.PINYIN -> pinyinKeyboard.setValue(PinyinKeyboard.of(keyboard))
                 im == InputMethodCatalog.SHUANGPIN -> shuangpinKeyboard.setValue(ShuangpinKeyboard.of(keyboard))
                 im == InputMethodCatalog.ENGLISH -> englishKeyboard.setValue(EnglishKeyboard.of(keyboard))
-                // the tables' one choice: the full keyboard, or the layout of the user's set above
-                InputMethodCatalog.hasTableKeys(im) && keyboard != ImKeyboard.CUSTOM -> tableKeyboardLayout.setValue("")
+                InputMethodCatalog.hasTableKeys(im) -> eachTableKeyboard.getValue(im).setValue(TableKeyboard.of(keyboard).name)
             }
         }
 
@@ -526,8 +520,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /**
          * Shown on the page of what every input method shares (InputMethodSettings.SHARED), one list
          * for what a finger drawn across the keys does ([KeyDrawing], GlideInput): a word glided across
-         * its keys in every input method that glides (InputMethodCatalog.glides), a stroke drawn while
-         * pinyin is typed that filters its candidates (笔画筛选, InputMethodCatalog.filtersByStrokes),
+         * its keys in every input method that glides (InputMethodCatalog.glides), a stroke or tone drawn
+         * while Chinese is typed that filters its candidates (笔画/声调筛选, InputMethodCatalog.filtersByStrokes),
          * or nothing. Off till chosen: a fast tap may glide. 0.5's two switches move over ([dropRetired]);
          * 0.6.0's 键盘手写 is the toolbar's 手写 now ([migrateKeyHandwriting]).
          */
@@ -644,7 +638,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** 贴底 or 自己调 chosen ([keyboardBottomFlush]). */
         val bottomFlush: Boolean get() = keyboardBottomFlush.getValue() == 1
 
-        // 跟随主题 of each of the three (060-render-p3 T5): the theme's size where it gives one, else
+        // 跟随主题 of each of the three: the theme's size where it gives one, else
         // the numbers above, which 跟随主题 puts back to their defaults. The default, for 0.6.0's own;
         // an upgrade's are ThemePrefs.migrateSizeFollow's (a size set kept, not following)
         val keyboardHeightFollowTheme = hidden {
@@ -735,7 +729,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "sound_on_keypress",
             InputFeedbackMode.FollowingSystem
         )
-        // 按键音音色 (060-theme-sounds-icons §1.4): which sound, apart from whether one plays; the theme's
+        // 按键音音色: which sound, apart from whether one plays; the theme's
         // where it has one, so a theme without sounds sounds as before
         val keySoundSource = enumList(
             R.string.key_sound_source,
@@ -835,7 +829,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
     /**
      * Waits for the settings written so far to be on disk: a setting's write (apply) is written later on another thread,
      * and a commit, even of nothing, is written after them. Not on the main thread. For what copies the settings' files
-     * over (a restore) after a write of another thread (R26 F8423).
+     * over (a restore) after a write of another thread.
      */
     fun awaitWritten() {
         store().edit(commit = true) {}
@@ -869,66 +863,54 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             }
         }
 
-    // the keyboard's long press menu changes them with no settings page stopping after to sync
-    @Keep
-    private val scrollListsFollowed = ManagedPreference.OnChangeListener<String> { _, value ->
-        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(SCROLL_LISTS, value) }
+    // what a direct boot reads, but the keys' long press lists ([syncToDeviceEncryptedStorage])
+    private val readLocked by lazy {
+        val internals = listOf(
+            internal.verboseLog,
+            internal.editorInfoInspector,
+            // every key's swipe: a password may be typed with it before the first unlock (its long press apart)
+            internal.keySwipes,
+            internal.twoFingerGestures,
+            // the bar is there before the first unlock too
+            internal.toolbarButtons,
+            internal.toolbarExpandButton,
+            internal.toolbarEvenSpacing,
+            // the nine keys' and the number pad's column, there before the first unlock too
+            internal.scrollLists,
+            // the pet stands there before the first unlock too
+            internal.petActions,
+            internal.petSpots,
+            advanced.disableAnimation,
+            advanced.keyboardMotion,
+        )
+        internals.associateBy { it.key } + listOf(keyboard, candidates, clipboard).flatMap { it.managedPreferences.entries }.associate { it.key to it.value }
     }
 
-    // a pet dragged on the keyboard, likewise
     @Keep
-    private val petSpotsFollowed = ManagedPreference.OnChangeListener<String> { _, value ->
-        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(PET_SPOTS, value) }
+    private val changedUnlocked = ManagedPreferenceProvider.OnChangeListener { key ->
+        val changed = readLocked[key] ?: return@OnChangeListener
+        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { changed.putValueTo(this) }
     }
 
     /**
-     * Unlocked: the device-protected copies of [Internal.scrollLists] and [Internal.petSpots] kept as they are changed on
-     * the keyboard, for a restart before the next unlock. [Internal.petActions] needs none: only its settings card
-     * writes it, synced as that page stops or its undo runs.
+     * Unlocked: the device-protected copies kept as the settings change, for a restart before the next unlock: the
+     * keyboard changes some (its own choice, the bar's buttons, a column's list, a pet's place) with no settings page
+     * stopping after to sync.
      */
     fun followKeyboardEditsInDeviceEncryptedStorage() {
-        internal.scrollLists.registerOnChangeListener(scrollListsFollowed)
-        internal.petSpots.registerOnChangeListener(petSpotsFollowed)
+        listOf(internal, advanced, keyboard, candidates, clipboard).forEach { it.registerOnChangeListener(changedUnlocked) }
     }
 
     fun syncToDeviceEncryptedStorage() {
         val ctx = appContext.createDeviceProtectedStorageContext()
         val sp = PreferenceManager.getDefaultSharedPreferences(ctx)
         sp.edit {
-            listOf(
-                internal.verboseLog,
-                internal.editorInfoInspector,
-                // every key's swipe: a password may be typed with it before the first unlock (its long press below)
-                internal.keySwipes,
-                internal.twoFingerGestures,
-                // the bar is there before the first unlock too
-                internal.toolbarButtons,
-                internal.toolbarExpandButton,
-                internal.toolbarEvenSpacing,
-                // the nine keys' and the number pad's column, there before the first unlock too
-                internal.scrollLists,
-                // the pet stands there before the first unlock too
-                internal.petActions,
-                internal.petSpots,
-                advanced.disableAnimation,
-                advanced.keyboardMotion,
-            ).forEach {
-                it.putValueTo(this@edit)
-            }
-            listOf(
-                keyboard,
-                candidates,
-                clipboard
-            ).forEach { category ->
-                category.managedPreferences.forEach {
-                    it.value.putValueTo(this@edit)
-                }
-            }
+            readLocked.values.forEach { it.putValueTo(this@edit) }
             // every key's long press as stored, never the `@2` the setting reads where none is, which would hide the old
             // ones there for good. None stored (a 0.5 or beta backup imported, or 撤销 putting that back, not migrated till
             // the next start): the three old ones copied as they are, so a direct boot migrates them in memory
             // (KeyListsCache) as this side does, never left with neither (an earlier sync dropped the old ones there).
-            // Stored: the old ones dropped there (060-s6-review L5: no direct boot reads them past that). Not synced at a
+            // Stored: the old ones dropped there (no direct boot reads them past that). Not synced at a
             // backup's import, whose settings file is copied over AppPrefs' (UserDataManager): migrated and synced at the start after
             val lists = storedKeyLists()
             if (lists == null) {
@@ -944,33 +926,10 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
     }
 
-    /**
-     * The settings no version reads any more removed, as a 0.4 install or a backup of one has them,
-     * and 标点位置 stored where 快捷键图标位置 is moved ([settleMarkPositions]): at every start, a
-     * backup restored (an import) being read at the next.
-     */
-    fun dropRetired() {
-        // gone with the old drawing (060-render-p2 S8): 0.6's betas' switch of the redraw, vivo's touch routing to
-        // the key views (the scene's keys always take their touches so), and 扩大按键触摸区 (the engine always
-        // gives a key its cell to the edge); voice_polish, the voice's 整理 switch, gone with it always on; and
-        // last_candidate_reading, the 注音 style 0.6.0's handwriting pad's 注 key turned back on, gone with the pad;
-        // calculation_replaces_sum, gone with the bar offering both of a sum's results; a stored one, of any type, read
-        // by nothing
-        val stale = RETIRED.filter(sharedPreferences::contains)
-        if (stale.isNotEmpty()) sharedPreferences.edit { stale.forEach(::remove) }
-        migrateSwipe()
-        migrateSwipeSlots()
-        migrateKeyDrawing()
-        migrateKeyHandwriting()
-        offerHandwriting()
-        settleMarkPositions()
-        migrateKeyLists()
-        // after: a new install's key_lists is written by the migration, and the mark must be in it
-        copyOnce(RenamedKeys::luan17)
-        copyOnce(RenamedKeys::stroke)
-        copyOnce(RenamedKeys::strokeZero)
-        keyboard.migrateOfferedLayouts()
-    }
+    internal val migration = PrefsMigration(this, sharedPreferences)
+
+    /** [PrefsMigration.run], at every start unlocked. */
+    fun dropRetired() = migration.run()
 
     /** `key_lists` as stored, null where it is not (or is another type): read so, nothing written back. */
     fun storedKeyLists(): String? = runCatching { sharedPreferences.getString(KEY_LISTS, null) }.getOrNull()
@@ -980,175 +939,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     /** An old long press as stored, null where it is not (or is another type): read so, nothing written back. */
     fun storedOldLongPress(key: String): String? = runCatching { sharedPreferences.getString(key, null) }.getOrNull()
-
-    /**
-     * 0.5's long presses ([POPUP_OVERRIDES], [T9_SYMBOLS]; beta2's [KEY_POPUPS] no longer read) as [Internal.keyLists]
-     * (060-keys-unify §4.3), through `@1` to `@2` (060-row-unlock §5, its rows by the user's 按键字母):
-     * run while it is neither `@2` nor later (never stored, a 0.5 or beta backup restored), once. A stored `@1` (a beta's) is not
-     * kept: rebuilt from 0.5's as if none were stored. A later version's (`@4`) left as it is. The old ones kept as
-     * they are, for a downgrade (§4.4).
-     */
-    private fun migrateKeyLists() {
-        val sp = sharedPreferences
-        // stored as another type (a bad backup): read as unset, never a crash at every start
-        fun storedString(key: String) = runCatching { sp.getString(key, null) }.getOrNull()
-        if (!KeyLists.needsMigration(storedKeyLists())) return
-        // not migrated: as they are till a start that can
-        val moved = KeyListsCache.migrated(KeyListsCache.Old(storedString(POPUP_OVERRIDES), storedString(T9_SYMBOLS)), storedString(T9_LETTERS)) ?: return
-        moved.lost.forEach { Timber.i("long press not kept: %s", it) }
-        sp.edit { putString(KEY_LISTS, moved.text) }
-    }
-
-    private fun copyOnce(copy: (String?, String?) -> Pair<String?, String?>) {
-        val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, null) }.getOrNull()
-        val (lists, slots) = copy(storedKeyLists(), swipes)
-        if (lists == null && slots == null) return
-        sharedPreferences.edit {
-            lists?.let { putString(KEY_LISTS, it) }
-            // none stored: 0.5's swipes wait for a start that can migrate them, and one stored would drop them there
-            slots?.takeIf { sharedPreferences.contains(KEY_SWIPES) }?.let { putString(KEY_SWIPES, it) }
-        }
-    }
-
-    /**
-     * 上滑图标位置 stored in 下滑图标位置's place, which the settings page never stores (an import, a
-     * backup), stored as the keyboard reads it ([KeyMarks.settled]): 滑动图标位置's page shows where it is drawn.
-     */
-    private fun settleMarkPositions() {
-        val up = keyboard.swipeUpPosition.getValue()
-        val settled = settledUp(up, keyboard.swipeDownPosition.getValue())
-        if (settled != up) keyboard.swipeUpPosition.setValue(settled)
-    }
-
-    /**
-     * 0.5's 滑动 ([SWIPE_LAYERS]), the shortcuts set (`key_shortcuts`), 标点位置 and 快捷键图标位置 as
-     * 0.6's slots, 上滑 and 下滑 and their places: what a swipe did on every key it
-     * does after. Run while any of the old ones is stored (a 0.5 backup restored too) or the slots never
-     * were; the old ones removed. 滑动 never set: 0.5's default on an upgrade ([PID] stored: a start ran
-     * before), the new one on a new install, stored without the library: at the next start it would pass for an upgrade.
-     */
-    private fun migrateSwipeSlots() {
-        val sp = sharedPreferences
-        val old = OLD_SWIPE.any(sp::contains)
-        if (!old && sp.contains(KEY_SWIPES)) return
-        if (!old && !sp.contains(PID)) {
-            sp.edit { putString(KEY_SWIPES, SwipeSlots.Default.serialize()) }
-            return
-        }
-        // each read as unset where it is stored as another type (a bad backup): never a crash at every start
-        fun storedString(key: String) = runCatching { sp.getString(key, null) }.getOrNull()
-        fun storedPosition(key: String, default: KeyMarkPosition) =
-            storedString(key)?.let { v -> KeyMarkPosition.entries.firstOrNull { it.name == v } }?.at ?: default.at
-        val layers = storedString(SWIPE_LAYERS)?.let { v -> SwipeLayersChoice.entries.firstOrNull { it.name == v } }?.layers
-        // the library not loaded, or its code panicked: the old ones wait for a start that can
-        val moved = runCatching {
-            RustKeySettings.swipes(
-                layers,
-                upgraded = sp.contains(PID),
-                shortcuts = storedString(KEY_SHORTCUTS).orEmpty(),
-                symbolAt = storedPosition(PUNCTUATION_POSITION, KeyMarkPosition.TopRight),
-                shortcutAt = storedPosition(SHORTCUT_MARK_POSITION, KeyMarkPosition.TopLeft),
-            )
-        }.onFailure { Timber.e(it, "the old swipes not migrated") }.getOrNull() ?: return
-        // a 0.6 setting already there (set, then a 0.5 backup's old ones merged in by hand) is the user's newer
-        val keep = sp.contains(KEY_SWIPES)
-        sp.edit {
-            if (!keep) {
-                putString(KEY_SWIPES, moved.slots)
-                // one stored was set while the old ones waited: the user's newer
-                if (!moved.up && !sp.contains(SWIPE_UP)) putBoolean(SWIPE_UP, false)
-                if (!moved.down && !sp.contains(SWIPE_DOWN)) putBoolean(SWIPE_DOWN, false)
-                if (moved.upAt != KeyMarks.At.TopRight && !sp.contains(SWIPE_UP_POSITION)) putString(SWIPE_UP_POSITION, KeyMarkPosition.of(moved.upAt).name)
-                if (moved.downAt != KeyMarks.At.TopLeft && !sp.contains(SWIPE_DOWN_POSITION)) putString(SWIPE_DOWN_POSITION, KeyMarkPosition.of(moved.downAt).name)
-            }
-            OLD_SWIPE.forEach(::remove)
-        }
-    }
-
-    /**
-     * 0.5's 划动输入标点符号及数字 as 滑动 ([SwipeLayers.fromLegacy]): the symbol the way it was, the
-     * shortcuts the other, off both off. A 滑动 set already is kept, the old one dropped all the same.
-     */
-    private fun migrateSwipe() {
-        if (!sharedPreferences.contains(SWIPE_SYMBOL_BEHAVIOR)) return
-        // stored as another type (a bad backup, edited by hand): read as unset, never a crash at every start
-        val legacy = runCatching { sharedPreferences.getString(SWIPE_SYMBOL_BEHAVIOR, null) }.getOrNull()
-        sharedPreferences.edit {
-            if (!sharedPreferences.contains(SWIPE_LAYERS)) {
-                putString(SWIPE_LAYERS, SwipeLayersChoice.of(SwipeLayers.fromLegacy(legacy)).name)
-            }
-            remove(SWIPE_SYMBOL_BEHAVIOR)
-        }
-    }
-
-    /**
-     * 0.5's two switches 滑行输入 and 笔画筛选 as 在键上划: glide if it was on, else the stroke filter if
-     * that was, else off. Both on (the page never stored that: a backup, edited by hand) reads as glide, the
-     * older and wider of the two. One set already is kept, the old two dropped all the same.
-     */
-    private fun migrateKeyDrawing() {
-        if (!sharedPreferences.contains(GLIDE_TYPING) && !sharedPreferences.contains(STROKE_FILTER)) return
-        // stored as another type: read as off, never a crash at every start
-        fun on(key: String) = runCatching { sharedPreferences.getBoolean(key, false) }.getOrDefault(false)
-        sharedPreferences.edit {
-            if (!sharedPreferences.contains(KEY_DRAWING)) {
-                val drawing = when {
-                    on(GLIDE_TYPING) -> KeyDrawing.Glide
-                    on(STROKE_FILTER) -> KeyDrawing.StrokeFilter
-                    else -> KeyDrawing.Off
-                }
-                putString(KEY_DRAWING, drawing.name)
-            }
-            remove(GLIDE_TYPING)
-            remove(STROKE_FILTER)
-        }
-    }
-
-    /**
-     * 0.6.0's 在键上划 = 键盘手写 as 关, the toolbar's 手写 pinned for it (061-handwriting-toolbar §6.2): not turned
-     * on, as one that wrote on the keys only now and then would find the letters not typing. The stored name is
-     * read as it is, not through [KeyDrawing], which no longer has it. Told once ([Internal.keyHandwritingUnseen]).
-     */
-    private fun migrateKeyHandwriting() {
-        val stored = runCatching { sharedPreferences.getString(KEY_DRAWING, null) }.getOrNull()
-        if (stored != OLD_KEY_HANDWRITING) return
-        sharedPreferences.edit {
-            putString(KEY_DRAWING, KeyDrawing.Off.name)
-            putBoolean(internal.keyHandwritingUnseen.key, true)
-        }
-        pinHandwriting()
-    }
-
-    /**
-     * The toolbar's 手写 shown first at the bar's right, where the user arranged the bar ([Internal.toolbarButtons]
-     * stored); one never arranged has it so already (the crate's default).
-     */
-    fun pinHandwriting() {
-        val stored = internal.toolbarButtons.getValue()
-        if (stored.isEmpty()) return
-        // the library's code panicked: left as it is rather than a crash at every start
-        runCatching { RustBarRules.withHandwritingPinned(stored) }.onSuccess(internal.toolbarButtons::setValue)
-    }
-
-    /**
-     * The toolbar's 手写 shown at the bar's right after 表情 where the user arranged the bar before it was there to
-     * choose (RustBarRules.handwritingNeverOffered): at every start, a 0.6.0 backup restored too; one the user took
-     * off since is left so.
-     */
-    private fun offerHandwriting() {
-        val stored = internal.toolbarButtons.getValue()
-        val firstLook = !internal.toolbarHandwritingLooked.getValue()
-        // the list's own answer: asking would load the library on the main thread at every start
-        val answered = stored.isEmpty() || (!firstLook && stored.split(',').any { it.removePrefix(HIDDEN_BUTTON) == ToolbarButton.Handwriting.key })
-        if (!answered) {
-            // unanswered (no library, or its code panicked), the first look is kept for a start that has it
-            val offered = runCatching {
-                RustBarRules.handwritingNeverOffered(stored, firstLook)?.let { never -> if (never) RustBarRules.withHandwritingOffered(stored) else stored }
-            }.onFailure { Timber.w(it, "handwriting not offered on the toolbar") }.getOrNull() ?: return
-            if (offered != stored) internal.toolbarButtons.setValue(offered)
-        }
-        if (firstLook) internal.toolbarHandwritingLooked.setValue(true)
-    }
 
     /**
      * At the start after an import of the user's data: the punctuation mark it brings is the backup's, saying nothing of
@@ -1174,6 +964,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val SHUANGPIN_KEYBOARD_LAYOUT = "shuangpin_keyboard_layout"
         const val ENGLISH_KEYBOARD_LAYOUT = "english_keyboard_layout"
         const val TABLE_KEYBOARD_LAYOUT = "table_keyboard_layout"
+        private val TABLE_KEYBOARDS = listOf("wubi_keyboard", "cangjie_keyboard", "ziranma_keyboard", "erbi_keyboard", "wubipinyin_keyboard")
         const val NUMBER_KEYBOARD_LAYOUT = "number_keyboard_layout"
         const val SYMBOLS_PANEL_LAYOUT = "symbols_panel_layout"
         const val KEYBOARD_LAYOUTS_OFFERED = "keyboard_layouts_offered"
@@ -1182,22 +973,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val FILTER_TONE = "Tone"
         const val FILTER_STROKE = "Stroke"
 
-        // 0.4's: English on the nine keys while 九键's 中/英 had brought it there, gone with the key (I1)
-        private const val ENGLISH_ON_NINE_KEYS = "english_on_nine_keys"
-        private val RETIRED = listOf(
-            ENGLISH_ON_NINE_KEYS, "canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "last_candidate_reading",
-            "rust_engine", "rust_engine_off_by_panics", "stroke_page_hint_shown", "swipe_guard_hint_shown",
-            "calculation_replaces_sum",
-        )
 
-        // before an unticked button's name in [Internal.toolbarButtons]
-        private const val HIDDEN_BUTTON = "-"
-
-        // 0.5's swipe setting, and 0.5.1's that took its place
-        private const val SWIPE_SYMBOL_BEHAVIOR = "swipe_symbol_behavior"
-        const val SWIPE_LAYERS = "swipe_layers"
-
-        // 0.6's swipe slots (060-swipe-slots), and the 0.5 settings they took the place of
+        // 0.6's swipe slots, and the 0.5 settings they took the place of
         const val KEY_SWIPES = "key_swipes"
         const val TWO_FINGER_GESTURES = "on;up=none;down=panel;left=filter_kind;right=filter_kind"
         const val SWIPE_UP = "swipe_up"
@@ -1213,13 +990,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // rows of the eight above, stored nowhere themselves
         const val SWIPE_WAYS = "swipe_ways"
         const val SWIPE_MARK_PLACES = "swipe_mark_places"
-        private const val KEY_SHORTCUTS = "key_shortcuts"
-        private const val PUNCTUATION_POSITION = "punctuation_position"
-        private const val SHORTCUT_MARK_POSITION = "shortcut_mark_position"
-        private val OLD_SWIPE = listOf(SWIPE_LAYERS, KEY_SHORTCUTS, PUNCTUATION_POSITION, SHORTCUT_MARK_POSITION)
-        private const val PID = "pid"
+        const val PID = "pid"
 
-        // 0.6's long presses of every key (060-keys-unify), and 0.5's and the betas' they are made of
+        // 0.6's long presses of every key, and 0.5's and the betas' they are made of
         const val KEY_LISTS = "key_lists"
         const val SCROLL_LISTS = "scroll_lists"
         const val PET_ACTIONS = "pet_actions"
@@ -1232,15 +1005,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val T9_LETTERS = "t9_letters"
 
         const val ENGLISH_AUTO_CAPS = "english_auto_caps"
-        // 0.5's two switches, and 0.6's one list that took their place
-        private const val GLIDE_TYPING = "glide_typing"
-        private const val STROKE_FILTER = "stroke_filter"
         const val KEY_DRAWING = "key_drawing"
         const val STROKE_LIFT = "stroke_lift"
         const val STROKE_PLAIN_KEYS = "stroke_plain_keys"
-
-        // 0.6.0's 在键上划 = 键盘手写, now the toolbar's 手写 (migrateKeyHandwriting)
-        private const val OLD_KEY_HANDWRITING = "Handwriting"
 
         const val AUTO_PAIRS = "auto_pairs"
         const val ENTER_SENDS = "enter_sends"
@@ -1281,7 +1048,7 @@ enum class PinyinKeyboard(override val stringRes: Int, val keyboard: ImKeyboard)
     ZhuyinNine(R.string.keyboard_zhuyin_nine, ImKeyboard.ZHUYIN_NINE),
     ZhuyinFull(R.string.keyboard_zhuyin_full, ImKeyboard.ZHUYIN_FULL),
 
-    // a layout of the user's: which one, pinyinKeyboardLayout (061-custom-layout §5.2)
+    // a layout of the user's: which one, pinyinKeyboardLayout
     Custom(R.string.keyboard_custom, ImKeyboard.CUSTOM);
 
     companion object {
@@ -1304,6 +1071,24 @@ enum class ShuangpinKeyboard(override val stringRes: Int, val keyboard: ImKeyboa
     }
 }
 
+/** A 码表's on-screen keyboard ([ImKeyboard]), "" where never chosen. Kept by name: never rename one. */
+enum class TableKeyboard(override val stringRes: Int, val keyboard: ImKeyboard) : ManagedPreferenceEnum {
+    Full(R.string.pinyin_keyboard_full, ImKeyboard.FULL),
+    Keys18(R.string.keyboard_18, ImKeyboard.KEYS18),
+    Keys14(R.string.pinyin_keyboard_14, ImKeyboard.KEYS14),
+    NineKeys(R.string.keyboard_nine, ImKeyboard.NINE_KEYS),
+
+    // a layout of the user's: which one, eachTableKeyboardLayout
+    Custom(R.string.keyboard_custom, ImKeyboard.CUSTOM);
+
+    companion object {
+        fun of(keyboard: ImKeyboard) = entries.first { it.keyboard == keyboard }
+
+        /** What is stored; one this version does not know is the full keyboard, null for never chosen. */
+        fun stored(name: String): ImKeyboard? = if (name.isEmpty()) null else entries.firstOrNull { it.name == name }?.keyboard ?: ImKeyboard.FULL
+    }
+}
+
 /** English's on-screen keyboard ([ImKeyboard]): the 26 keys or the nine keys. Kept by name: never rename one. */
 enum class EnglishKeyboard(override val stringRes: Int, val keyboard: ImKeyboard) : ManagedPreferenceEnum {
     Full(R.string.pinyin_keyboard_full, ImKeyboard.FULL),
@@ -1316,7 +1101,3 @@ enum class EnglishKeyboard(override val stringRes: Int, val keyboard: ImKeyboard
         fun of(keyboard: ImKeyboard) = entries.first { it.keyboard == keyboard }
     }
 }
-
-// where the up mark is drawn with the down one's at [down]: moved off it if it is there (KeyMarks.settled)
-private fun settledUp(up: KeyMarkPosition, down: KeyMarkPosition) =
-    KeyMarkPosition.of(KeyMarks.settled(up.at, down.at).symbol)

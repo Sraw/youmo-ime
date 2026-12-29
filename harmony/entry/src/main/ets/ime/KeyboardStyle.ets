@@ -1,14 +1,14 @@
 // 分体, 悬浮键盘 and 单手模式 as Android's (KeyboardStyles, FloatingController, InputView's side buttons and WideSidePlacing):
 // board's keyboard_style over the settings, each shape its own; floating, the panel FLG_FLOATING at the size
 // floating::size gives, where its strip drags it; one-handed, the keys at a side; split, the letters in halves (the
-// scene's) and the other keys docked at a side, a large screen's side area beside them (split_keyboard's places).
+// scene's) and the other keys docked at a side, the side area beside them (split_keyboard's places).
 import { inputMethodEngine } from '@kit.IMEKit';
 import { curves, display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { DragStep, FloatingDragDoor, FloatingResize, FloatSize, FloatSpot, floatingGrowsDown, floatingKeptSpot, floatingPlace,
+import { boardSplits, DragStep, FloatingDragDoor, FloatingResize, FloatSize, FloatSpot, floatingGrowsDown, floatingKeptSpot, floatingPlace,
   floatingRoom, floatingShrink, floatingSize, floatingSpot, floatingUnderFinger, HandPlace, keyboardStyleShown, keyboardStyleToggled, oneHandedPlace, SceneTheme,
   screenLandscape, SplitPlace, splitPlace, StoredStyle, WindowLook } from 'libyoumo_ohos.so';
-import { ONE_HANDED_SIDE, SPLIT_DOCK, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
+import { BOARD_STYLES, ONE_HANDED_SIDE, SPLIT_DOCK, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { TouchGuide } from './Speech';
@@ -18,7 +18,6 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 export const FLOATING = 'FLOATING';
 export const ONE_HANDED = 'ONE_HANDED';
-export const SPLIT = 'SPLIT';
 // FloatingHandle.HEIGHT_DP and DOCK_WIDTH_DP
 export const STRIP_DP = 24;
 export const STRIP_BUTTON_DP = 56;
@@ -38,14 +37,26 @@ const MOTION_MS = 150;
 const FRAME_MS = 16;
 const ENDS_MOST = 3;
 
+/** 悬浮语音键盘 in the keyboard's place: a size and a spot of its own, nothing to dock to. */
+export interface SmallBoard {
+  /** Width and height for a screen [wide] vp. */
+  sizeVp(wide: number): number[];
+  /** px; [room] its width and height, beginning at [top] of the screen. */
+  spot(landscape: boolean, size: number[], room: number[], top: number, density: number): FloatSpot;
+  keep(landscape: boolean, spot: FloatSpot): void;
+}
+
 @ObservedV2
 export class KeyboardStyle {
+  @Trace small: SmallBoard | undefined = undefined;
   @Trace floating: boolean = false;
   // where the scene puts the keys, as its env names it: full, left or right
   @Trace dock: string = 'full';
-  // 分体: the letters split in halves, the other keys docked at a side (split)
+  // the letter keyboard in use splits: the letters in halves, the other keys docked at a side (split)
   @Trace splits: boolean = false;
-  // the docked keys' place and a large screen's side area, in vp; undefined where the keys take the whole width
+  // the style and each board's own, as last settled
+  @Trace settled: string = '';
+  // the docked keys' place and the side area, in vp; undefined where the keys take the whole width
   @Trace split: SplitPlace | undefined = undefined;
   // the keyboard's whole width in vp, which one-handed narrows
   @Trace wide: number = 0;
@@ -120,7 +131,7 @@ export class KeyboardStyle {
   }
 
   // as Android's KeyboardArea.landscape: turned, or an unfolded foldable upright as wide
-  private landscape(): boolean {
+  landscape(): boolean {
     const vp = this.screenVp();
     return screenLandscape(vp[0], vp[1]);
   }
@@ -143,8 +154,19 @@ export class KeyboardStyle {
     return keyboardStyleShown(s.style, s.under, landscape, this.screenVp()[0]);
   }
 
+  /** Whether the letter keyboard of layout id [board] splits now (KeyboardStyles.splits). */
+  splitsFor(board: string): boolean {
+    const landscape = this.landscape();
+    return boardSplits(this.stored(landscape), landscape, this.screenVp()[0], Typing.styleSettings().text(BOARD_STYLES), board);
+  }
+
   /** The toolbar's or ⋯'s 悬浮键盘 ([to] FLOATING) or 单手模式 (ONE_HANDED). */
   toggle(to: string): void {
+    // the ordinary keyboard under it, for when it is back
+    if (this.small !== undefined) {
+      this.toggleNow(to);
+      return;
+    }
     if (to === ONE_HANDED) {
       this.handFrom = this.handBounds();
     }
@@ -169,14 +191,14 @@ export class KeyboardStyle {
 
   /**
    * Split: where the keys go for [window] shown (KeyboardActs.splitWindow; [lettersLast] the letters under the expanded
-   * candidates, [narrow] a narrow keyboard of keys), as Android's InputView.placement and WideSidePlacing; none else.
+   * candidates, [narrow] a narrow keyboard of keys, [board] the letter keyboard in use), as
+   * Android's InputView.placement and WideSidePlacing; none else.
    */
-  placeSplit(window: string, lettersLast: boolean, narrow: boolean): void {
-    // the display read only where the keys split: most never do, and this runs at every scene's build
-    const vp = !this.splits || this.floating || this.wide <= 0 ? undefined : this.screenVp();
-    const p = vp === undefined ? undefined :
+  placeSplit(window: string, lettersLast: boolean, narrow: boolean, board: string): void {
+    this.splits = this.small === undefined && this.splitsFor(board);
+    const p = !this.splits || this.wide <= 0 ? undefined :
       splitPlace(Typing.styleSettings().dock(), Typing.styleSettings().wideSide, window, lettersLast, narrow,
-        Math.floor(this.wide + 1e-6), vp[0], vp[1]) ?? undefined;
+        Math.floor(this.wide + 1e-6), PANEL_ROOM.underLeft, PANEL_ROOM.underRight) ?? undefined;
     const was = this.split;
     if (p === undefined ? was !== undefined : was === undefined || JSON.stringify(p) !== JSON.stringify(was)) {
       this.split = p;
@@ -243,9 +265,10 @@ export class KeyboardStyle {
   async settle(panel: inputMethodEngine.Panel): Promise<void> {
     this.panel = panel;
     const shown = this.shown();
-    const floating = shown === FLOATING;
-    this.dock = shown !== ONE_HANDED ? 'full' : Typing.styleSettings().side() === 'Left' ? 'left' : 'right';
-    this.splits = shown === SPLIT;
+    const small = this.small !== undefined;
+    const floating = shown === FLOATING || small;
+    this.dock = shown !== ONE_HANDED || small ? 'full' : Typing.styleSettings().side() === 'Left' ? 'left' : 'right';
+    this.settled = `${shown} ${small} ${this.landscape()} ${Typing.styleSettings().text(BOARD_STYLES)}`;
     const handFrom = this.handFrom;
     this.handFrom = [];
     if (handFrom.length > 0 && !floating) {
@@ -302,6 +325,10 @@ export class KeyboardStyle {
       return;
     }
     const screen = this.screen();
+    if (this.small !== undefined) {
+      this.placeSmall(this.small, screen);
+      return;
+    }
     const keys = this.floatKeys();
     const kept = Typing.styleSettings();
     const size = this.sizeOf(screen, kept.number(keys[0]));
@@ -336,6 +363,25 @@ export class KeyboardStyle {
       this.show(w, h, at.x, room[0] + at.y);
     }
     this.showGrowth();
+  }
+
+  private placeSmall(small: SmallBoard, screen: display.Display): void {
+    this.textScale = 1;
+    this.resize = 1;
+    this.grabbed = [];
+    this.opening = [];
+    const size = small.sizeVp(this.screenVp()[0]).map((vp: number) => Math.round(vp * screen.densityPixels));
+    const room = this.room(screen);
+    const at = floatingPlace(small.spot(this.landscape(), size, [screen.width, room[1]], room[0], screen.densityPixels), size[0], size[1],
+      screen.width, room[1]);
+    this.show(size[0], size[1], at.x, room[0] + at.y);
+  }
+
+  /** Where [small] is. */
+  smallSpot(): FloatSpot {
+    const screen = this.screen();
+    const room = this.room(screen);
+    return floatingSpot(this.at[0], this.at[1] - room[0], this.size[0], this.size[1], screen.width, room[1]);
   }
 
   // the keyboard w by h at x, y. The panel is the screen's width, from the band over the keyboard to the docking zone's
@@ -393,7 +439,7 @@ export class KeyboardStyle {
 
   /** The strip over the bar, floating or docked: none else. */
   stripAt(top: boolean): boolean {
-    return (this.floating || this.dockedHandle) && this.handleTop === top;
+    return this.small === undefined && (this.floating || this.dockedHandle) && this.handleTop === top;
   }
 
   /** The bar right under the code row in the keyboard: floating, that row is outside the frame; a docked strip on top is
@@ -564,7 +610,7 @@ export class KeyboardStyle {
     this.dragFrom = [vp2px(x), vp2px(y)];
     const step: DragStep = door.moved(this.at[0] + dx, this.at[1] - room[0], dy, this.size[0], this.size[1], screen.width, room[1], !this.handleTop);
     this.growsDown = step.growsDown;
-    if (step.inZone !== this.inZone) {
+    if (this.small === undefined && step.inZone !== this.inZone) {
       this.inZone = step.inZone;
       if (step.inZone) {
         KeyFeedback.tick();
@@ -578,6 +624,8 @@ export class KeyboardStyle {
    * the system took, or a second finger, never docks: the zone is just over the gesture bar.
    */
   dragEnd(lifted: boolean): void {
+    // let go before the panel floats: place() is not to go on with a drag nothing ends
+    this.grabHeld = false;
     if (this.dragFrom.length === 0) {
       return;
     }
@@ -593,6 +641,12 @@ export class KeyboardStyle {
   }
 
   private keepSpot(): void {
+    if (this.small !== undefined) {
+      this.small.keep(this.landscape(), this.smallSpot());
+      // back out of the zone it does not dock in
+      this.place();
+      return;
+    }
     const screen = this.screen();
     const room = this.room(screen);
     const spot: FloatSpot = floatingSpot(this.at[0], this.at[1] - room[0], this.size[0], this.size[1], screen.width, room[1]);

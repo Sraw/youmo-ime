@@ -35,6 +35,15 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
         return h
     }
 
+    /** The keyboard's process anew on the same home, as after a restart; not started. */
+    fun reopened(): KeyboardHarness {
+        h.close()
+        fcitx.stop()
+        fcitx = startedHost(TinyEngine(home), firstRun = false)
+        h = keyboardOn(fcitx, fcitx)
+        return h
+    }
+
     /** The letters typed, without the spaces between syllables. */
     val preedit get() = fcitx.inputPanelCached.preedit.toString().replace(" ", "")
 

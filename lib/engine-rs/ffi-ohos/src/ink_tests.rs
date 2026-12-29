@@ -292,6 +292,42 @@ fn a_run_outlasting_its_field_types_nothing_in_the_next() {
     assert_eq!(d.ink.turn(), None);
 }
 
+// @Uat("LC-54")
+#[test]
+fn the_same_field_restarted_keeps_the_ink_and_what_it_reads() {
+    let mut d = Desk::new("ink-restart");
+    // the engine's input ends between the two, as the shell ends it
+    fn restart(d: &mut Desk) {
+        let back = d.ink.go_on(&mut d.typist, true);
+        d.field.extend(back.map(|r| r.commit));
+        let ended = d.typist.end_input().unwrap();
+        d.field.push_str(&ended.commit);
+        d.ink.followed(&d.typist);
+        d.typist.reset().unwrap();
+        let again = d.ink.told_again(&mut d.typist, true);
+        d.field.extend(again.map(|r| r.commit));
+        d.ink.followed(&d.typist);
+    }
+    d.stroke(0);
+    d.notice();
+    let read = d.shown();
+    assert!(!read.is_empty());
+    for _ in 0..2 {
+        restart(&mut d);
+        assert!(d.ink.written() && d.field.is_empty(), "typed {}", d.field);
+        assert_eq!(d.shown(), read);
+    }
+    // a read still going, and a key behind it, are the field's still
+    let open = d.gate();
+    d.stroke(100);
+    d.press(2);
+    restart(&mut d);
+    open.send(()).unwrap();
+    d.notice();
+    assert_eq!((d.done.len(), d.field.chars().count()), (1, 1), "typed {}", d.field);
+    assert!(!d.ink.written());
+}
+
 #[test]
 fn what_cannot_load_is_told_once_and_tried_again_with_another_pack() {
     let mut d = Desk::new("ink-broken");
@@ -740,7 +776,7 @@ impl Typed {
                 self.ink.restart();
                 let r = self.typist.reset().unwrap();
                 self.field.clear();
-                self.typist.field("", true, self.learning).unwrap();
+                self.typist.field("", None, false, true, self.learning).unwrap();
                 self.does(r, None);
             }
             "learn" => self.learning = f[1] == "1",

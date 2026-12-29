@@ -11,10 +11,10 @@ data class Problem(val line: Int, val message: String) {
 
 /**
  * What reading or building gave: the value, or why there is none. Never thrown: a user's theme or
- * layout is data, and the theme maker shows every problem at once, with its line.
+ * layout is data, and every problem is shown at once, with its line.
  */
 sealed interface Parsed<out T> {
-    /** [warnings]: what was read but is ignored (a name of a later version: ThemeReader's reserved ones), each with its line. */
+    /** [warnings]: what was read but is ignored (a name of a later version), each with its line. */
     data class Ok<out T>(val value: T, val warnings: List<Problem> = emptyList()) : Parsed<T>
 
     data class Failed(val problems: List<Problem>) : Parsed<Nothing> {
@@ -29,36 +29,4 @@ sealed interface Parsed<out T> {
 
     /** The warnings, none where it failed. */
     fun warnings(): List<Problem> = (this as? Ok)?.warnings.orEmpty()
-}
-
-/** The value of this, or what [onFailure] makes of the problems (a test's `error`, a caller's fallback). */
-inline fun <T> Parsed<T>.getOr(onFailure: (List<Problem>) -> T): T = when (this) {
-    is Parsed.Ok -> value
-    is Parsed.Failed -> onFailure(problems)
-}
-
-/** Collects problems while reading, so one pass reports them all. */
-class Problems {
-    private val list = ArrayList<Problem>()
-    private val warned = ArrayList<Problem>()
-
-    val all: List<Problem> get() = list
-
-    fun isEmpty(): Boolean = list.isEmpty()
-
-    fun add(line: Int, message: String) {
-        list += Problem(line, message)
-    }
-
-    /** Something read and ignored: not a reason to refuse the file, shown with it. */
-    fun warn(line: Int, message: String) {
-        warned += Problem(line, message)
-    }
-
-    fun addAll(problems: List<Problem>) {
-        list += problems
-    }
-
-    /** [value] when nothing went wrong, else the problems. */
-    fun <T> result(value: () -> T): Parsed<T> = if (list.isEmpty()) Parsed.Ok(value(), warned.toList()) else Parsed.Failed(list.toList())
 }

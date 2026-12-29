@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
@@ -25,6 +26,8 @@ import java.time.format.DateTimeFormatter
 
 /** uat/06-pinyin.md: full pinyin, each case from B0 (a fresh install, the 普通文本 field focused, empty). */
 class PinyinUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("PY-01")
@@ -153,11 +156,16 @@ class PinyinUatTest {
 
     @Test
     @Uat("PY-11")
-    fun aChatsBoxSentStillGivesTheWordsBefore() = with(EngineReplay()) {
+    fun aChatsBoxSentGivesNoWordsBefore() = with(EngineReplay()) {
         type("zuotianwanshangxialeyichang")
         space()
         expectText("昨天晚上下了一场")
         sent()
+        type("daxue")
+        expectFirst("大学")
+        backspace(5)
+        type("zuotianwanshangxialeyichang")
+        space()
         type("daxue")
         expectFirst("大雪")
     }
@@ -168,6 +176,35 @@ class PinyinUatTest {
         type("womenyiqiqugongyuan")
         space()
         expectText("我们一起去公园")
+    }
+
+    @Test
+    @Uat("PY-432")
+    fun aSpaceAfterChineseRanksAsAComma() {
+        fun after(text: String) = with(EngineReplay()) {
+            focus(text)
+            type("daxue")
+            candidates.first()
+        }
+        assertEquals("大雪", after("昨天晚上下了一场"))
+        for (mark in listOf("，", " ", "  ", "\u3000", "\u00a0")) assertEquals("after \"$mark\"", "大学", after("昨天晚上下了一场$mark"))
+    }
+
+    @Test
+    @Uat("PY-433")
+    fun aSpaceTypedRanksWhatFollowsAsACommaTypedDoes() {
+        fun after(keys: HostReplay.() -> Unit) = with(HostReplay()) {
+            type("zuotianwanshangxialeyichang")
+            space()
+            keys()
+            type("daxue")
+            candidates.first() to text
+        }
+        val written = "昨天晚上下了一场"
+        assertEquals("大雪" to written, after { })
+        assertEquals("大学" to "$written ", after { space() })
+        assertEquals("大学" to "$written，", after { type(",") })
+        assertEquals("大雪" to written, after { space(); backspace() })
     }
 
     @Test
@@ -291,7 +328,7 @@ class PinyinUatTest {
         val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪", "激情", "偷拍")
         // nor, though together.tsv has some of their pairs back, a word of coarse.txt, whole or made with the word before it
         // (艹 itself, put in, is the user's)
-        val lines = File("../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt").readLines()
+        val lines = File("../engine-rs/core/src/runtime/coarse.txt").readLines()
             .filter { it.isNotBlank() && it[0] != '#' }
         val (whole, anywhere) = lines.partition { it.startsWith("= ") }
         // coarse only as a whole candidate: not offered itself, though it may be made with the word before

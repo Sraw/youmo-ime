@@ -7,10 +7,8 @@ package org.fcitx.fcitx5.android.input.keyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.scene.keys.DefaultMarks
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant.Form
-import org.fcitx.fcitx5.android.scene.layout.Layout
 
 /** The input method's language is none of it: every one's lists are pinyin's. */
 object KeyboardVariants {
@@ -20,18 +18,14 @@ object KeyboardVariants {
         NineKeyLetters.NINE_SP.letters(NineKeyLetters.NINE_SP.codes[d - '2']).lowercase()
     }
 
-    /** [nineLetters]: a user's t9_letters, else the language's. */
-    fun of(layout: Layout, im: String, scheme: ShuangpinScheme, nineLetters: Map<Char, String>? = null, shape: String = layout.id): KeyboardVariant =
-        // the app's and a pack's layouts by their own ids, whatever based-on= a pack writes; a layout of the user's by
-        // its own family's board (a grouped one on qwerty is k18's), not its based-on=
-        of(DefaultMarks.variantOf(layout, shape).form, im, scheme, nineLetters)
-
-    fun of(form: Form, im: String, scheme: ShuangpinScheme, nineLetters: Map<Char, String>? = null): KeyboardVariant {
+    /** [nineLetters]: a user's t9_letters, else the language's; [split]: the letters are in halves. */
+    fun of(form: Form, im: String, scheme: ShuangpinScheme, nineLetters: Map<Char, String>? = null, split: Boolean = false): KeyboardVariant {
         val shuangpin = isShuangpin(form, im)
         return KeyboardVariant(
             form = form,
             nineLetters = nineLetters ?: if (shuangpin) SHUANGPIN_NINE else KeyboardVariant.STANDARD_NINE,
             semicolon = shuangpin && scheme.types(';'),
+            splitSemicolon = split && shuangpin && scheme.types(';'),
         )
     }
 

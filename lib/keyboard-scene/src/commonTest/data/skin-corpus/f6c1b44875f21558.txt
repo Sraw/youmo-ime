@@ -29,7 +29,7 @@ image	l-key-p.png	98	148	2097152	false	14185e7502f13da5
 image	l-key-function-n.png	98	148	2097152	false	fb2576ead0328df5
 image	l-key-enter-n.png	98	148	2097152	false	b58bf1e32c9e1ba5
 image	l-qwerty-q-n.png	98	148	2097152	false	69aa5176e8a629a5
-layout	qwerty	7983
+layout	qwerty	8062
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -112,8 +112,8 @@ layout	qwerty	7983
     <key id="star" when="table-extra=star" label="*" role="star" send="*" mark="false" split="after" width="1"/>
   </row>
   <row split="halves">
-    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.4"/>
-    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.4"/>
+    <key id="shift" when="!table !composing, table !table-lookup !composing, table !table-lookup !table-extra" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.4"/>
+    <key id="apostrophe" when="composing !table, composing table-extra=apostrophe" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.4"/>
     <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.4"/>
     <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.4"/>
     <gap width="0.1"/>
@@ -189,7 +189,7 @@ layout	qwerty	7983
   </row>
 </keyboard>
 
-xml	4541
+xml	4789
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="light" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.0" preview="preview.png"/>
@@ -236,6 +236,8 @@ xml	4541
   <style select="key.function:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="key.enter" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="key[role=lang]:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="qwerty/q" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="qwerty/q:pressed" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
@@ -265,7 +267,7 @@ xml	4541
   </sounds>
 </theme>
 
-xmlWithLayouts	4541
+xmlWithLayouts	4789
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="light" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.3" preview="preview.png"/>
@@ -312,6 +314,8 @@ xmlWithLayouts	4541
   <style select="key.function:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="key.enter" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="key[role=lang]:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="qwerty/q" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="qwerty/q:pressed" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>

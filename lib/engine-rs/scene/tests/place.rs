@@ -1,4 +1,4 @@
-//! Kotlin PlaceTest: where each key of a board goes, and what it takes of the touches.
+//! Where each key of a board goes, and what it takes of the touches.
 mod common;
 use common::*;
 use youmo_scene::engine::env::Env;
@@ -150,8 +150,14 @@ fn indents_gaps_heights_and_overflow() {
     near(360.0, key(&s, "c").bounds.width(), "three fills share the row");
     assert_eq!(None, at(&s, 900.0, 600.0), "the gap at the row's end is not a key's");
     let over = layout(&board("10", r#"<row><key id="a" label="a" width="6"/><key id="b" label="b" width="6"/></row>"#));
-    let p = built(&env, &over).problems().to_vec();
-    assert!(p.len() == 1 && p[0].message.contains("12 units wide"), "{p:?}");
+    let s = scene_of(&env, &over, &material_light());
+    near(540.0, key(&s, "a").bounds.width(), "squeezed to the board");
+    assert_eq!(1080.0, key(&s, "b").bounds.right);
+    assert!(s.warnings.len() == 1 && s.warnings[0].message.contains("12 units wide"), "{:?}", s.warnings);
+    let inset = layout(&board("10", r#"<row indent="4" end-indent="1"><key id="a" label="a" width="15"/></row>"#));
+    let s = scene_of(&env, &inset, &material_light());
+    let a = key(&s, "a").bounds;
+    assert_eq!((216.0, 1026.0), (a.left, a.right), "indents as well");
 }
 
 #[test]
@@ -191,6 +197,23 @@ fn split_halves_five_keys_each_g_and_v_on_both() {
     assert_eq!(None, at(&s, e.width / 2.0, 10.0), "the room between the halves takes no touch");
     span(0.0, 1.2 * letter, key(&s, "symbols").bounds, "symbols");
     assert_eq!(Some("space"), at(&s, e.width / 2.0, e.height - 1.0));
+}
+
+// k14's 100 columns: a row not halved is as much narrower as ten letters are, not squeezed back over the board's width
+#[test]
+fn a_five_key_row_scales_whatever_the_columns() {
+    let e = landscape();
+    let own = test_data("k14.xml")
+        .replace("id=\"k14\"", "id=\"mine\" on-split=\"split\"")
+        .replace("<row>", "<row split=\"halves\">")
+        .replace("<include src=\"grouped-bottom\"/>", "");
+    let s = scene_of(&e, &layout(&own), &material_light());
+    let by = Sizes::new(914).letter * 10.0;
+    near(0.6, by, "ten letters");
+    let left = e.width * (1.0 - by) / 2.0;
+    span(left, e.width * 0.2 * by, key(&s, "r1c1").bounds, "r1c1");
+    edge(e.width - left, key(&s, "r1c5").bounds.right, "r1c5");
+    span(left, e.width * 0.15 * by, key(&s, "apostrophe").bounds, "分词");
 }
 
 #[test]
@@ -246,9 +269,10 @@ fn a_halves_row_of_other_than_nine_or_ten_keys_is_scaled() {
     let e = landscape();
     let s = scene_of(&e, &l, &material_light());
     assert!(s.warnings.len() == 1 && s.warnings[0].message.contains("not 9 or 10"), "{:?}", s.warnings);
-    let letter = e.width * Sizes::new(914).letter;
+    // the row as wide as ten letters, eight keys of it
+    let wide = e.width * Sizes::new(914).letter * 10.0 / 8.0;
     for (i, k) in s.keys.iter().enumerate() {
-        span(e.width / 2.0 + (i as f64 - 4.0) * letter, letter, k.bounds, &k.id);
+        span(e.width / 2.0 + (i as f64 - 4.0) * wide, wide, k.bounds, &k.id);
     }
     near(e.width / 2.0, (key(&s, "k4").bounds.right + key(&s, "k5").bounds.left) / 2.0, "middle");
 }

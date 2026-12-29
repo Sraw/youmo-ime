@@ -7,30 +7,21 @@ enum InputMethod {
     /// Pinyin's nine keys as the engine names them: not in the user's list.
     static let nine = "engine-t9"
 
-    /// Android's im_* names, in its order.
-    static let all: [(id: String, name: String)] = [
-        (pinyin, "拼音"), (shuangpin, "双拼"), (wubi, "五笔"), ("engine-cangjie", "仓颉"), ("engine-ziranma", "自然码"),
-        ("engine-erbi", "二笔"), (wubiPinyin, "五笔拼音"), (stroke, "笔画"), (english, "英文"),
-    ]
+    static let all = methodTable()
 
     /// The user's list, in order, as a JSON list of names.
     static let listKey = "input_methods"
     private static let installed = [pinyin, english]
 
     static func name(_ id: String) -> String { all.first { $0.id == id }?.name ?? id }
+    static func about(_ id: String) -> String? { all.first { $0.id == id }?.about }
 
-    /// What each is, a line under its name in 添加 (Android's im_*_about).
-    static let abouts: [String: String] = Dictionary(uniqueKeysWithValues: [
-        (pinyin, "全拼、简拼，整句出字；可换九键、14 键、18 键"),
-        (shuangpin, "一个字两个键（小鹤、自然码、微软、首道、乱序17），整句出字"),
-        (wubi, "字形码，86 版或 98 版"),
-        ("engine-cangjie", "字形码"),
-        ("engine-ziranma", "码表式的自然码：每个字按双拼加字形码，按码表出字，没有整句"),
-        ("engine-erbi", "字形码"),
-        (wubiPinyin, "五笔编码和全拼混着打"),
-        (stroke, "按横竖撇点折打字，不会拼音也能用"),
-        (english, "一次打一个词，有单词提示和改正"),
-    ])
+    /// The keyboard in use and the others to change to; none where there is no other.
+    static func keyboardLine(_ choices: [(value: String, name: String)], now: String) -> String? {
+        guard choices.count > 1, let used = choices.first(where: { $0.value == now }) else { return nil }
+        let others = choices.filter { $0.value != now }.map(\.name).joined(separator: "、")
+        return "\(used.name)，可换\(others.first?.isASCII == true ? " " : "")\(others)"
+    }
 
     /// 🌐 after a pause back to the one used before (the keyboard's Typing reads it).
     static let quickSwitchKey = "quick_switch_input_methods"

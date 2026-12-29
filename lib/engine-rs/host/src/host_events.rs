@@ -20,6 +20,15 @@ pub struct CandidateEntry {
     pub text: Text,
     pub comment: Text,
     pub readings: Vec<Text>,
+    /// Of variables: what it says now. `text` names it to a pick, whatever it says by then.
+    pub now: Option<CandidateNow>,
+}
+
+/// What a candidate of variables says at the moment asked, and the variables text it is filled in from.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CandidateNow {
+    pub text: Text,
+    pub template: String,
 }
 
 /// Host state that belongs in a config file, told as it changes.
@@ -58,6 +67,8 @@ pub enum HostEvent {
     Paged {
         candidates: Vec<CandidateEntry>,
         cursor_index: i32,
+        /// As [Candidates](Self::Candidates)'s, of [cursor_index].
+        lead_in: i64,
         has_prev: bool,
         has_next: bool,
         layout_hint: LayoutHint,

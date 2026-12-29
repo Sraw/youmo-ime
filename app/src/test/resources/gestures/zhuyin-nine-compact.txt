@@ -1,16 +1,16 @@
 lang long press: []
 lang long press: [] field hello world, again|18,18
-r1c1 said: ˉ
+r1c1 said: First tone
 r1c1 pressed: [ˉ]
 r1c1 tap: [sendKey(sym=17761372, states=536870912, code=0, up=false)] field hello world, again|18,18
 r1c1 swiping: [˙]
-r1c1 up: [sendKey(sym=17761376, states=536870912, code=0, up=false)] field hello world, again|18,18
+r1c1 up: [sendKey(sym=17761376, states=1610612736, code=0, up=false)] field hello world, again|18,18
 r1c1 down: [] field hello world, again|18,18
 r1c1 left: [] field hello world, again|18,18
 r1c1 right: [] field hello world, again|18,18
 r1c1 nudged: [sendKey(sym=17761372, states=536870912, code=0, up=false)] field hello world, again|18,18
 r1c1 long press: [˙]
-r1c1 long press: [sendKey(sym=17761376, states=536870912, code=0, up=false)] field hello world, again|18,18
+r1c1 long press: [sendKey(sym=17761376, states=1610612736, code=0, up=false)] field hello world, again|18,18
 r1c2 said: ㄅㄉㄚ
 r1c2 pressed: [ㄅㄉㄚ]
 r1c2 tap: [sendKey(sym=17761360, states=536870912, code=0, up=false)] field hello world, again|18,18
@@ -21,7 +21,7 @@ r1c2 left: [] field hello world, again|18,18
 r1c2 right: [] field hello world, again|18,18
 r1c2 nudged: [sendKey(sym=17761360, states=536870912, code=0, up=false)] field hello world, again|18,18
 r1c2 long press: [ㄚ, ㄅ, ㄉ]
-r1c2 long press: [sendKey(sym=17761377, states=536870912, code=0, up=false)] field hello world, again|18,18
+r1c2 long press: [sendKey(sym=17761377, states=1610612736, code=0, up=false)] field hello world, again|18,18
 r1c3 said: ㄍㄐㄞ
 r1c3 pressed: [ㄍㄐㄞ]
 r1c3 tap: [sendKey(sym=17761361, states=536870912, code=0, up=false)] field hello world, again|18,18
@@ -32,7 +32,7 @@ r1c3 left: [] field hello world, again|18,18
 r1c3 right: [] field hello world, again|18,18
 r1c3 nudged: [sendKey(sym=17761361, states=536870912, code=0, up=false)] field hello world, again|18,18
 r1c3 long press: [ㄞ, ㄍ, ㄐ]
-r1c3 long press: [sendKey(sym=17761385, states=536870912, code=0, up=false)] field hello world, again|18,18
+r1c3 long press: [sendKey(sym=17761385, states=1610612736, code=0, up=false)] field hello world, again|18,18
 r1c4 said: ㄓㄗㄢㄦ
 r1c4 pressed: [ㄓㄗㄢㄦ]
 r1c4 tap: [sendKey(sym=17761362, states=536870912, code=0, up=false)] field hello world, again|18,18
@@ -43,7 +43,7 @@ r1c4 left: [] field hello world, again|18,18
 r1c4 right: [] field hello world, again|18,18
 r1c4 nudged: [sendKey(sym=17761362, states=536870912, code=0, up=false)] field hello world, again|18,18
 r1c4 long press: [ㄢ, ㄓ, ㄗ, ㄦ]
-r1c4 long press: [sendKey(sym=17761391, states=536870912, code=0, up=false)] field hello world, again|18,18
+r1c4 long press: [sendKey(sym=17761391, states=1610612736, code=0, up=false)] field hello world, again|18,18
 backspace said: Backspace
 backspace pressed: []
 backspace tap: [sendKey(sym=65288, states=536870912, code=0, up=false)] field hello world, again|18,18
@@ -53,7 +53,7 @@ backspace down: [] field |0,0
 backspace left: [] field |0,0
 backspace right: [] field |0,0
 backspace nudged: [] field |0,0
-r2c1 said: ˊ
+r2c1 said: Second tone
 r2c1 pressed: [ˊ]
 r2c1 tap: [sendKey(sym=17761373, states=536870912, code=0, up=false)] field |0,0
 r2c1 swiping: [ˊ]
@@ -74,7 +74,7 @@ r2c2 left: [] field |0,0
 r2c2 right: [] field |0,0
 r2c2 nudged: [sendKey(sym=17761363, states=536870912, code=0, up=false)] field |0,0
 r2c2 long press: [ㄛ, ㄆ, ㄊ]
-r2c2 long press: [sendKey(sym=17761378, states=536870912, code=0, up=false)] field |0,0
+r2c2 long press: [sendKey(sym=17761378, states=1610612736, code=0, up=false)] field |0,0
 r2c3 said: ㄎㄑㄟ
 r2c3 pressed: [ㄎㄑㄟ]
 r2c3 tap: [sendKey(sym=17761364, states=536870912, code=0, up=false)] field |0,0
@@ -85,7 +85,7 @@ r2c3 left: [] field |0,0
 r2c3 right: [] field |0,0
 r2c3 nudged: [sendKey(sym=17761364, states=536870912, code=0, up=false)] field |0,0
 r2c3 long press: [ㄟ, ㄎ, ㄑ]
-r2c3 long press: [sendKey(sym=17761386, states=536870912, code=0, up=false)] field |0,0
+r2c3 long press: [sendKey(sym=17761386, states=1610612736, code=0, up=false)] field |0,0
 r2c4 said: ㄔㄘㄣㄧ
 r2c4 pressed: [ㄔㄘㄣㄧ]
 r2c4 tap: [sendKey(sym=17761365, states=536870912, code=0, up=false)] field |0,0
@@ -96,7 +96,7 @@ r2c4 left: [] field |0,0
 r2c4 right: [] field |0,0
 r2c4 nudged: [sendKey(sym=17761365, states=536870912, code=0, up=false)] field |0,0
 r2c4 long press: [ㄣ, ㄔ, ㄘ, ㄧ]
-r2c4 long press: [sendKey(sym=17761392, states=536870912, code=0, up=false)] field |0,0
+r2c4 long press: [sendKey(sym=17761392, states=1610612736, code=0, up=false)] field |0,0
 r2c5 said: ?
 r2c5 pressed: [?]
 r2c5 tap: [sendKey(key=?, states=536870912, code=0, up=false)] field |0,0
@@ -107,8 +107,8 @@ r2c5 left: [] field |0,0
 r2c5 right: [] field |0,0
 r2c5 nudged: [sendKey(key=?, states=536870912, code=0, up=false)] field |0,0
 r2c5 long press: [‽, ¿]
-r2c5 long press: [sendKey(key=¿, states=536870912, code=0, up=false)] field |0,0
-r3c1 said: ˇ
+r2c5 long press: [sendKey(key=¿, states=1610612736, code=0, up=false)] field |0,0
+r3c1 said: Third tone
 r3c1 pressed: [ˇ]
 r3c1 tap: [sendKey(sym=17761374, states=536870912, code=0, up=false)] field |0,0
 r3c1 swiping: [ˇ]
@@ -129,7 +129,7 @@ r3c2 left: [] field |0,0
 r3c2 right: [] field |0,0
 r3c2 nudged: [sendKey(sym=17761366, states=536870912, code=0, up=false)] field |0,0
 r3c2 long press: [ㄜ, ㄇ, ㄋ]
-r3c2 long press: [sendKey(sym=17761379, states=536870912, code=0, up=false)] field |0,0
+r3c2 long press: [sendKey(sym=17761379, states=1610612736, code=0, up=false)] field |0,0
 r3c3 said: ㄏㄒㄠㄡ
 r3c3 pressed: [ㄏㄒㄠㄡ]
 r3c3 tap: [sendKey(sym=17761367, states=536870912, code=0, up=false)] field |0,0
@@ -140,7 +140,7 @@ r3c3 left: [] field |0,0
 r3c3 right: [] field |0,0
 r3c3 nudged: [sendKey(sym=17761367, states=536870912, code=0, up=false)] field |0,0
 r3c3 long press: [ㄠ, ㄏ, ㄒ, ㄡ]
-r3c3 long press: [sendKey(sym=17761387, states=536870912, code=0, up=false)] field |0,0
+r3c3 long press: [sendKey(sym=17761387, states=1610612736, code=0, up=false)] field |0,0
 r3c4 said: ㄕㄙㄤㄨ
 r3c4 pressed: [ㄕㄙㄤㄨ]
 r3c4 tap: [sendKey(sym=17761368, states=536870912, code=0, up=false)] field |0,0
@@ -151,7 +151,7 @@ r3c4 left: [] field |0,0
 r3c4 right: [] field |0,0
 r3c4 nudged: [sendKey(sym=17761368, states=536870912, code=0, up=false)] field |0,0
 r3c4 long press: [ㄤ, ㄕ, ㄙ, ㄨ]
-r3c4 long press: [sendKey(sym=17761393, states=536870912, code=0, up=false)] field |0,0
+r3c4 long press: [sendKey(sym=17761393, states=1610612736, code=0, up=false)] field |0,0
 r3c5 said: !
 r3c5 pressed: [!]
 r3c5 tap: [sendKey(key=!, states=536870912, code=0, up=false)] field |0,0
@@ -162,8 +162,8 @@ r3c5 left: [] field |0,0
 r3c5 right: [] field |0,0
 r3c5 nudged: [sendKey(key=!, states=536870912, code=0, up=false)] field |0,0
 r3c5 long press: [¡]
-r3c5 long press: [sendKey(key=¡, states=536870912, code=0, up=false)] field |0,0
-r4c1 said: ˋ
+r3c5 long press: [sendKey(key=¡, states=1610612736, code=0, up=false)] field |0,0
+r4c1 said: Fourth tone
 r4c1 pressed: [ˋ]
 r4c1 tap: [sendKey(sym=17761375, states=536870912, code=0, up=false)] field |0,0
 r4c1 swiping: [ˋ]
@@ -184,7 +184,7 @@ r4c2 left: [] field |0,0
 r4c2 right: [] field |0,0
 r4c2 nudged: [sendKey(sym=17761369, states=536870912, code=0, up=false)] field |0,0
 r4c2 long press: [ㄝ, ㄈ, ㄌ]
-r4c2 long press: [sendKey(sym=17761380, states=536870912, code=0, up=false)] field |0,0
+r4c2 long press: [sendKey(sym=17761380, states=1610612736, code=0, up=false)] field |0,0
 r4c3 said: ㄖㄥㄩ
 r4c3 pressed: [ㄖㄥㄩ]
 r4c3 tap: [sendKey(sym=17761370, states=536870912, code=0, up=false)] field |0,0
@@ -195,7 +195,7 @@ r4c3 left: [] field |0,0
 r4c3 right: [] field |0,0
 r4c3 nudged: [sendKey(sym=17761370, states=536870912, code=0, up=false)] field |0,0
 r4c3 long press: [ㄩ, ㄖ, ㄥ]
-r4c3 long press: [sendKey(sym=17761394, states=536870912, code=0, up=false)] field |0,0
+r4c3 long press: [sendKey(sym=17761394, states=1610612736, code=0, up=false)] field |0,0
 r4c4 said: ,
 r4c4 pressed: []
 r4c4 tap: [sendKey(sym=44, states=536870912, code=0, up=false)] field |0,0
@@ -206,7 +206,7 @@ r4c4 left: [] field |0,0
 r4c4 right: [] field |0,0
 r4c4 nudged: [sendKey(sym=44, states=536870912, code=0, up=false)] field |0,0
 r4c4 long press: [~, (, ", ', ), ;, !, ., ?, :]
-r4c4 long press: [sendKey(key=., states=536870912, code=52, up=false)] field |0,0
+r4c4 long press: [sendKey(key=., states=1610612736, code=52, up=false)] field |0,0
 r4c5 said: ~
 r4c5 pressed: [~]
 r4c5 tap: [sendKey(key=~, states=536870912, code=0, up=false)] field |0,0
@@ -228,7 +228,7 @@ comma left: [] field |0,0
 comma right: [] field |0,0
 comma nudged: [sendKey(key=,, states=536870912, code=51, up=false)] field |0,0
 comma long press: [~, (, ", ', ), ;, !, ., ?, :]
-comma long press: [sendKey(key=., states=536870912, code=52, up=false)] field |0,0
+comma long press: [sendKey(key=., states=1610612736, code=52, up=false)] field |0,0
 space said: Space, Pinyin
 space pressed: []
 space tap: [sendKey(sym=32, states=536870912, code=0, up=false)] field |0,0
@@ -250,7 +250,7 @@ period left: [] field |0,0
 period right: [] field |0,0
 period nudged: [sendKey(key=., states=536870912, code=52, up=false)] field |0,0
 period long press: [&, $, _, %, ^, ;, !, ,, ?, :]
-period long press: [sendKey(key=,, states=536870912, code=51, up=false)] field |0,0
+period long press: [sendKey(key=,, states=1610612736, code=51, up=false)] field |0,0
 enter said: Done
 enter pressed: []
 enter tap: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
@@ -261,5 +261,5 @@ enter left: [] field |0,0
 enter right: [] field |0,0
 enter nudged: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
 enter long press: []
-enter long press: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
+enter long press: [sendKey(sym=65293, states=1610612736, code=0, up=false)] field |0,0
 backspace held: [sendKey(sym=65288, states=536870912, code=0, up=false)]

@@ -1,4 +1,4 @@
-//! Kotlin layout/ScrollCheckTest: the scroll column as the checker holds it, and the number board it took the marks keys of.
+//! The scroll column as the checker holds it, and the number board it took the marks keys of.
 mod common;
 use common::{src, test_data};
 use youmo_scene::layout::check::{self, Finding, Report, Sources};
@@ -52,7 +52,6 @@ fn number062() -> String {
     test_data("layout-check/number-062.xml").replacen("id=\"number\"", "id=\"my-number\" based-on=\"number\"", 1)
 }
 
-/// Kotlin's `replace(Regex("<start[^>]*/>"), with)`.
 fn replace_tags(text: &str, start: &str, with: &str) -> String {
     let mut out = String::new();
     let mut rest = text;
@@ -84,6 +83,7 @@ fn a_board_made_from_062s_number_board_is_checked_as_then() {
 }
 
 // what the pad lacks, its keys and the column's list there by default counted
+// @Uat("ST-225")
 #[test]
 fn a_scroll_column_holds_what_a_pad_lacks() {
     let every = every();

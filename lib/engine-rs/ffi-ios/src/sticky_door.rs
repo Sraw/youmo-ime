@@ -23,6 +23,7 @@ struct Kept {
     seen: HashSet<String>,
     // the document and the kind of the field started last
     last: Option<(String, String)>,
+    same: bool,
 }
 
 #[uniffi::export]
@@ -30,6 +31,12 @@ impl StickyPad {
     #[uniffi::constructor]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// The field started last is the one before it again, the keyboard hidden between or not: its scroll columns stay
+    /// where they were.
+    pub fn same_field(&self) -> bool {
+        self.of(false, |k| k.same)
     }
 
     pub fn locked(&self) -> bool {
@@ -48,6 +55,7 @@ impl StickyPad {
             k.seen.extend(document.clone());
             let now = document.map(|d| (d, kind));
             let same = now.is_some() && now == k.last;
+            k.same = same;
             k.last = now;
             let field = Field { package: Some(k.app.to_string()), ..Field::default() };
             k.rule.field_started(plain, own_pad, field, same, false)
@@ -106,6 +114,22 @@ mod tests {
         assert!(!p.locked());
         p.hidden();
         assert!(!start(&p, "c"));
+    }
+
+    #[test]
+    fn the_same_field_is_told_past_hiding_and_not_past_another() {
+        let p = StickyPad::new();
+        let same = |document: Option<&str>, kind: &str| {
+            p.field_started(true, false, document.map(Into::into), kind.into());
+            p.same_field()
+        };
+        assert!(!same(Some("a"), "text"), "a new process's first");
+        p.hidden();
+        assert!(same(Some("a"), "text"));
+        assert!(!same(Some("a"), "email"), "a page's other field");
+        assert!(!same(Some("b"), "text"));
+        assert!(!same(Some("a"), "text"), "come back to past another");
+        assert!(!same(None, "text") && !same(None, "text"), "a field that does not say");
     }
 
     #[test]

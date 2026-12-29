@@ -13,6 +13,7 @@ object SearchKeywords {
 
     internal val TABLE: List<Pair<List<String>, Int>> = listOf(
         listOf("value:key_drawing=StrokeFilter") to R.array.kw_stroke_filter,
+        listOf("pref:stroke_lift") to R.array.kw_stroke_lift,
         listOf("cmd:stroke") to R.array.kw_stroke_commands,
         listOf("pref:StrokeSingles") to R.array.kw_stroke_singles,
         listOf("pref:ShuangpinKeysShown") to R.array.kw_shuangpin_keys_shown,
@@ -21,6 +22,8 @@ object SearchKeywords {
         listOf("value:key_drawing=Glide") to R.array.kw_glide,
         listOf("page:RareChars") to R.array.kw_rare_chars,
         listOf("pref:Fuzzy") to R.array.kw_fuzzy,
+        listOf("pref:AuxCodeDirect") to R.array.kw_aux_direct,
+        listOf("pref:FuzzyEven") to R.array.kw_fuzzy_even,
         listOf("pref:haptic_on_keypress") to R.array.kw_haptic,
         listOf("pref:sound_on_keypress") to R.array.kw_key_sound,
         listOf("pref:keyboard_height_level") to R.array.kw_keyboard_height,
@@ -47,7 +50,7 @@ object SearchKeywords {
         listOf("pref:candidate_text_size") to R.array.kw_candidate_size,
         listOf("pref:candidate_first_block") to R.array.kw_candidate_first_block,
         listOf("pref:candidate_bar_count") to R.array.kw_candidate_bar_count,
-        listOf("pref:Fuzzy/NG_GN") to R.array.kw_typos,
+        listOf("pref:Corrections") to R.array.kw_corrections,
         listOf("pref:ModelLevel", "pref:device_processor") to R.array.kw_model_level,
         listOf("pref:code_row_style") to R.array.kw_code_row,
         listOf("pref:toolbar_fills_code_row") to R.array.kw_toolbar_fills,

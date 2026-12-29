@@ -3,9 +3,8 @@
 
 //! The sentence models' int8 products in SIMD, as [`MatrixKernel`]s for the Rust engine: NEON and SDOT, ported from
 //! youmo-matrix's C++ (the app's till v0.7.3), and on x86-64 SSE4.1, AVX2 and VNNI. The int8 products are integers,
-//! exact in any order, so every loop gives [`Scalar`]'s bits; the float `times` sums in the scalar kernel's lane order
-//! with no fused multiply-add. A binding passes [`Simd::best`] (or the CPU profile's choice) to
-//! `SentenceModel::load_with`.
+//! exact in any order, so every loop gives [`Scalar`]'s bits. A binding passes [`Simd::best`] (or the CPU profile's
+//! choice) to `SentenceModel::load_with`.
 //!
 //! [`Scalar`]: youmo_engine::rerank::kernel::Scalar
 
@@ -18,8 +17,7 @@ mod x64;
 
 use youmo_engine::rerank::kernel::{self, MatrixKernel};
 
-/// The integer loop of [`MatrixKernel::times_many_q8`]; the first three as the app names them. The float products
-/// do not depend on it: NEON's on every arm64 CPU, the scalar loop elsewhere.
+/// The integer loop of [`MatrixKernel::times_many_q8`]; the first three as the app names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     /// The int8 scalar loop as the compiler vectorises it: any CPU.
@@ -219,33 +217,6 @@ fn size(a: usize, b: usize) -> usize {
 }
 
 impl MatrixKernel for Simd {
-    fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
-        self.times_many(q, scales, rows, columns, x, 1, y);
-    }
-
-    fn times_many(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
-        let q = &q[..size(rows, columns)];
-        let x = &x[..size(m, columns)];
-        let y = &mut y[..size(m, rows)];
-        let scales = &scales[..rows];
-        #[cfg(target_arch = "aarch64")]
-        {
-            // SAFETY: the slices are the sizes it reads; NEON is in every arm64 CPU
-            unsafe { neon::times_many(q, columns, x, m, rows, y) };
-            for v in 0..m {
-                for (y, &s) in y[v * rows..(v + 1) * rows].iter_mut().zip(scales) {
-                    *y *= s;
-                }
-            }
-        }
-        #[cfg(not(target_arch = "aarch64"))]
-        {
-            for v in 0..m {
-                kernel::Scalar.times(q, scales, rows, columns, &x[v * columns..], &mut y[v * rows..]);
-            }
-        }
-    }
-
     fn times_many_q8(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
         let dots = |q: &[u8], columns, xq: &[i8], m, rows, dots: &mut [i32]| {
             self.dots_q8(q, columns, xq, m, rows, dots);

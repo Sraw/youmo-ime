@@ -13,6 +13,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
@@ -36,6 +37,35 @@ class ProjectExtensionsTest {
 
     private fun assumeUnset(vararg env: String) {
         for (name in env) assumeTrue("$name is set", System.getenv(name).isNullOrBlank())
+    }
+
+    /** the crates youmo-engine-ffi is built from, by the paths in their Cargo.toml (not the dev-dependencies) */
+    private fun engineCrates(root: File): Set<File> {
+        val found = linkedSetOf<File>()
+        fun add(crate: File) {
+            if (!found.add(crate)) return
+            val built = crate.resolve("Cargo.toml").readText().split(Regex("(?m)^(?=\\[)")).filter { !it.startsWith("[dev-dependencies") }.joinToString("")
+            for (path in Regex("""path = "(\.\./[^"]+)"""").findAll(built)) add(crate.resolve(path.groupValues[1]).canonicalFile)
+        }
+        add(root.resolve("lib/engine-rs/ffi").canonicalFile)
+        return found
+    }
+
+    @Test
+    fun theEngineIsBuiltAgainForAnyFileItIsBuiltFrom() {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { it.resolve("lib/engine-rs").isDirectory }.canonicalFile
+        val listed = ProjectBuilder.builder().withProjectDir(root).withGradleUserHomeDir(folder.newFolder()).build().engineSources().files
+        val crates = engineCrates(root)
+        assertTrue(crates.toString(), crates.map { it.name }.containsAll(listOf("voice", "core", "zip")))
+        val built = crates.flatMap { crate ->
+            val sources = crate.resolve("src").walk().filter { it.isFile }.toList()
+            // what a test reads is not in the library
+            val read = sources.filter { it.extension == "rs" && "test" !in it.path.substringAfter("/src/") }.flatMap { source ->
+                Regex("""include_(?:str|bytes)!\("([^"]+)"\)""").findAll(source.readText().substringBefore("\n#[cfg(test)]\nmod ")).map { source.parentFile.resolve(it.groupValues[1]).canonicalFile }
+            }
+            sources + read + listOf("Cargo.toml", "build.rs").map(crate::resolve).filter { it.isFile }
+        }
+        assertEquals(emptyList<File>(), built.filter { it !in listed })
     }
 
     @Test

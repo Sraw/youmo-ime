@@ -1,7 +1,7 @@
 #!/bin/sh
 # What must hold of a release's HAP, of its text pack's HSP, or of an .app, which is one HAP and that HSP: app.json5's version, a
 # release build and no test's (none of uat.py's pages, no pack or recording in the HAP), its libraries stripped, the pack whole,
-# signed with the release key and of this build's version (pack-check.py), and no path of this machine anywhere in it. Every miss is
+# signed with the release key and of this build's version (pack-check.py), no key of Sogou's skins (check-sealed.sh), and no path of this machine anywhere in it. Every miss is
 # said, then exit 1. build-hap.sh runs it on a release, release.sh on the .app.
 # release-check.sh [--signed] <file.hap|file.hsp|file.app>...   --signed: an .app signed too, with a release profile of this bundle
 # DEVECO as for build-hap.sh.
@@ -121,6 +121,7 @@ print(p["type"], p["bundle-info"]["bundle-name"])' "$dir/profile.json")"
     *.hsp) hsp "$file" "$(basename "$file")" ;;
     *) hap "$file" "$(basename "$file")" ;;
   esac
+  "$here/../../tools/check-sealed.sh" out "$file" >"$dir/said" 2>&1 || miss "$(cat "$dir/said")"
 done
 ! grep -rqsE --include='BuildProfile.ets' 'UAT *= *true' "$here/../entry/build/default/generated" ||
   miss "entry/build: BuildProfile.UAT is true"

@@ -2,6 +2,11 @@
 // its UTF-8 length then bytes, a list as its count then items, an optional as 0 or 1 then the value.
 class Writer {
   constructor() {
+    this.parts = [];
+    this.fresh();
+  }
+
+  fresh() {
     this.bytes = new Uint8Array(4096);
     this.view = new DataView(this.bytes.buffer);
     this.at = 0;
@@ -20,12 +25,25 @@ class Writer {
   i32(v) { this.room(4); this.view.setInt32(this.at, v, true); this.at += 4; return this; }
   f64(v) { this.room(8); this.view.setFloat64(this.at, v, true); this.at += 8; return this; }
   blob(b) { this.i32(b.length); return this.raw(b); }
-  raw(b) { this.room(b.length); this.bytes.set(b, this.at); this.at += b.length; return this; }
+  raw(b) {
+    if (b.length > 65536) {
+      // a skin's pictures are tens of megabytes: the caller's own bytes, copied once, into the module
+      this.parts = [...this.written(), b];
+      this.fresh();
+      return this;
+    }
+    this.room(b.length);
+    this.bytes.set(b, this.at);
+    this.at += b.length;
+    return this;
+  }
+
   text(s) { return this.blob(UTF8.encode(s)); }
   opt(v, write) { this.bool(v != null); if (v != null) write(v); return this; }
   list(items, write) { this.i32(items.length); items.forEach(write); return this; }
   map(entries) { return this.list(entries, ([k, v]) => this.text(k).text(v)); }
-  done() { return this.bytes.slice(0, this.at); }
+  /** What was written, in pieces one after another. */
+  written() { return [...this.parts, this.bytes.subarray(0, this.at)]; }
 }
 
 const UTF8 = new TextEncoder();

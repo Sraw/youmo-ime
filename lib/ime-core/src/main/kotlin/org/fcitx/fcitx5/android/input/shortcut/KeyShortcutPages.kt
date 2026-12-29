@@ -23,8 +23,10 @@ object KeyShortcutPages {
 
     data class Key(val label: String, val name: String)
 
-    /** [form]: a [KeyShortcutPreset] constant, [KeyShortcuts.FUNCTION], or `layout:<id>`; a short row [leftAligned] or centred. */
-    data class Page(val form: String, val rows: List<List<Key>>, val leftAligned: Boolean = false, val title: String? = null) {
+    /** [form]: a [KeyShortcutPreset] constant, [KeyShortcuts.FUNCTION], or `layout:<id>`; a short row [leftAligned] or centred; [letters]: a letters layout of the user's. */
+    data class Page(
+        val form: String, val rows: List<List<Key>>, val leftAligned: Boolean = false, val title: String? = null, val letters: Boolean = false,
+    ) {
         val names: List<String> get() = rows.flatten().filterNot(::elsewhere).map { it.name }
 
         /** Null for the app's. */
@@ -120,7 +122,7 @@ object KeyShortcutPages {
                 (listOf(a) + k.variants.filter { it.attrs.shortcut != null }.map { it.attrs.over(a) }).map { it to (k.letters != null) }
             }.mapNotNull { (a, group) -> a.shortcut?.takeIf { !KeyId.of(it).isFunction && seen.add(it) }?.let { Key(shown(it, a, group, chinese), it) } }
         }
-        return Page(LAYOUT + id, keys.filter { it.isNotEmpty() }, title = name)
+        return Page(LAYOUT + id, keys.filter { it.isNotEmpty() }, title = name, letters = layout.family == "letters")
     }
 
     private fun shown(name: String, a: KeyAttrs, group: Boolean, chinese: Boolean): String {
@@ -145,7 +147,7 @@ object KeyShortcutPages {
     }
 
     // `{group:xy}`, `{case:a}`
-    private val CAPITALS = setOf("group", "case")
+    private val CAPITALS = setOf("group", "case", Text.SP_KEYS)
 
     // `{punct:,}` on 笔画's tab alone: its ， and 。 are keys of its own, a user layout's keep the label they had
     private val CHINESE = mapOf("," to "，", "." to "。", "?" to "？", "!" to "！")
@@ -153,6 +155,15 @@ object KeyShortcutPages {
     /** The tab it is shared with (the function keys' none). */
     fun sharedWith(page: Page, name: String, pages: List<Page>): Page? =
         pages.firstOrNull { it.form != page.form && it.form != KeyShortcuts.FUNCTION && name in it.names }
+
+    /** Where the key [name] is edited, as opened from the keyboard: the tab of the [layout] it was held on first, else the first that has it. */
+    fun placeOf(pages: List<Page>, name: String, layout: String?): Pair<Page, Key>? {
+        val id = KeyId.of(name)
+        fun at(page: Page) = page.rows.flatten().firstOrNull {
+            if (page.form == KeyShortcuts.FUNCTION) id.isFunction && it.label == id.key else !page.elsewhere(it) && it.name == id.name
+        }?.let { page to it }
+        return pages.firstOrNull { layout != null && it.layout == layout }?.let(::at) ?: pages.firstNotNullOfOrNull(::at)
+    }
 
     /** Keys its tab outlines: a slot set or a user long press; a function key counts once for its two ways. */
     fun edited(page: Page, slots: SwipeSlots, lists: KeyLists): Int = if (page.form == KeyShortcuts.FUNCTION) {

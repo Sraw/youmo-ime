@@ -7,21 +7,24 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.keyboard.MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
-import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /** uat/03-t9.md, each case from B0-九键; English fed the nine keys' characters as T9Keyboard sends them. */
 class NineKeysUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.nine(digits: String) {
         digits.forEach { key(EngineReplay.symOf(Keyboard.nineKey(it, upper = false))) }
@@ -222,9 +225,9 @@ class NineKeysUatTest {
         assertTrue("fengh $part", "奉化" in part.take(3))
     }
 
-    /** The digit keys under 连按 at [timeout] ms, read as T9Keyboard.resolve does on the replay's [HostReplay.uptimeMillis]. */
+    /** The digit keys under 连按 at [timeout] ms, read as the letter board does on the replay's [HostReplay.uptimeMillis]. */
     private class Presses(val replay: HostReplay, timeout: Long = 600) {
-        private val tap = MultiTap(timeout)
+        private val tap = RustMultiTap(timeout)
 
         private fun press(digit: Char) {
             val letter = tap.press(digit, NineKeyLetters.STANDARD.letters(digit), replay.uptimeMillis())
@@ -383,7 +386,7 @@ class NineKeysUatTest {
     @Uat("T9-74")
     fun lettersGlidedStillReadTheFuzzyPairsOn() {
         for (s in listOf(inIng, EngineSettings())) with(EngineReplay(settings(s), im = InputMethodCatalog.PINYIN)) {
-            glide("jingyu", GlideLayout.nineKeys())
+            glide("jingyu", GlideLayouts.NINE_KEYS)
             assertEquals("glided ${s.fuzzy}: ${candidates.take(FIRST)}", s.fuzzy.isNotEmpty(), "淋浴" in candidates.take(FIRST))
         }
     }
@@ -412,6 +415,30 @@ class NineKeysUatTest {
             syllable("lv")
             type(EngineReplay.nineKeys("74264"))
             assertEquals("lv taken ${s.fuzzy}: ${candidates.take(FIRST)}", s.fuzzy.isNotEmpty(), "路上" in candidates.take(FIRST))
+        }
+    }
+
+    @Test
+    @Uat("T9-120")
+    fun aZTakenReadsZhToo() {
+        fun k14(s: String) = NineKeyLetters.G14.typings(s).first()
+        fun k18(s: String) = NineKeyLetters.G18.typings(s).first().map { String(Character.toChars(Keyboard.pinyin18Key(it))) }.joinToString("")
+        val rows = listOf(
+            Triple(EngineReplay.nineKeys("9"), "z", EngineReplay.nineKeys("4")) to "中国",
+            Triple(k14("z"), "z", k14("g")) to "中国",
+            Triple(k18("z"), "z", k18("g")) to "中国",
+            Triple(k14("s"), "s", k14("j")) to "时间",
+        )
+        for ((keys, word) in rows) with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
+            val (first, taken, next) = keys
+            type(first)
+            syllable(taken)
+            type(next)
+            expectFirst(word)
+        }
+        with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
+            type(EngineReplay.nineKeys("94"))
+            assertTrue("94 is a syllable: ${candidates.take(FIRST)}", "中国" !in candidates.take(FIRST))
         }
     }
 

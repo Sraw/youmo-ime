@@ -34,18 +34,23 @@ mod pinyin;
 #[path = "../../../dict/src/text.rs"]
 mod text;
 
+mod aux_direct;
 mod faults;
+mod filters;
+mod grouped_tables;
 mod indexing;
 mod keyboards;
 mod keys;
 mod latin;
 mod luan17_bar;
+mod own_schemes;
 mod partial_picks;
 mod picking;
 mod rare;
 mod readings;
 mod shared;
 mod shuangpin;
+mod stroke_words;
 mod strokes;
 mod tables;
 mod typing;

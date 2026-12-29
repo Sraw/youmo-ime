@@ -6,35 +6,40 @@
 use super::aside_blocks;
 use super::coarse_candidates::{CoarseCandidates, word_text};
 use super::commit_recorder::{self, CommitRecorder, Env};
+use super::direct_aux::{Direct, DirectParts};
 use super::habit_order::HabitOrder;
 use super::long_placing::Shown;
 use super::marked::{Before, Fixed, Mark};
-use super::nine_keys::NineKeys;
+use super::nine_keys::{Given, NineKeys};
 use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, semicolon_read, separates, u_alone};
 use super::predictions::{ModelWords, Parts, Predictions};
+use super::space_picks::SpacePicks;
 use super::stood::Stood;
 use super::{
-    Action, BlockScope, ById, Cand, Choice, Clock, Context, HandedBack, Offer, Offers, Pager, Session, Snapshot, Why,
-    offer_rules,
+    Action, BlockScope, ById, Cand, Choice, Clock, Context, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
-    CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, Extensions, ExtensionsSource, LayerPrior,
-    ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous,
+    Candidate, CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, Extensions, ExtensionsSource,
+    LayerPrior, ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous,
+    spaces_as_commas,
 };
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
 use crate::phrase::{CommonWordBook, CustomPhrases, PartsLookup, PhraseBook, Spelling};
+use crate::pinyin::flags::SWAP_OUT;
 use crate::pinyin::{
-    CHAIZI, Keyed, NineKeyLetters, Pin, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys, is_separator,
+    CHAIZI, Keyed, Meant, NineKeyLetters, Pin, SEPARATOR, Segmenter, Slip, SyllableGraph, Touch, Typed, ZhuyinKeys,
+    is_separator,
 };
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
-use crate::text::{Text, is_letter, lossy, u16s};
+use crate::table::{HandedBack, LookUpSession};
+use crate::text::{Text, code_point_count, is_letter, lossy, u16s, without_last};
 use crate::user::{Entry, HabitCounts, LearningUse, UserModel, UserScorer};
 use crate::util::LinkedMap;
 use std::cell::{Cell, OnceCell, RefCell};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
@@ -47,9 +52,6 @@ pub const LETTER_SAID: &str = "字母 ";
 /// `PinyinSession.DEFAULT_PAGE_SIZE`.
 pub const DEFAULT_PAGE_SIZE: usize = 5;
 
-// predictions shown less than this: a space is a space (two quick spaces after a pick add no unseen word)
-const SPACE_PICK_AFTER_MS: i64 = 300;
-
 // as long as the text the context is read from, so a match is not chance
 const OVERLAP: usize = 24;
 
@@ -57,13 +59,13 @@ const OVERLAP: usize = 24;
 const RECENT: usize = 128;
 
 /// `recentTail`: the last [RECENT] units of [text], not starting inside a pair.
-pub fn recent_tail(text: &[u16]) -> Text {
+pub fn recent_tail(text: &[u16]) -> &[u16] {
     if text.len() <= RECENT {
-        return text.to_vec();
+        return text;
     }
     let from = text.len() - RECENT;
     let from = if (0xDC00..0xE000).contains(&text[from]) { from + 1 } else { from };
-    text[from..].to_vec()
+    &text[from..]
 }
 
 /// `readTail`: the last [RECENT] code points of [text], the sentence models' tokens.
@@ -104,24 +106,10 @@ impl<'d> Keys<'d> {
         }
     }
 
-    /// [segment](Self::segment) with what was taken off the bar over its keys.
-    pub fn segment_pinned(
-        &self,
-        input: &[u16],
-        taps: Option<&[f32]>,
-        touches: Option<&[Option<Touch>]>,
-        pins: &[Pin],
-    ) -> SyllableGraph {
+    pub fn segment(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
         match self {
-            Keys::Pinned(k) => k.segment_pinned(input, touches, pins),
-            _ => self.segment(input, taps, touches),
-        }
-    }
-
-    pub fn segment(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph {
-        match self {
-            Keys::Plain(s) => s.segment_touched(input, taps, touches),
-            Keys::Keyed(k) | Keys::Pinned(k) => k.segment_touched(input, taps, touches),
+            Keys::Plain(s) => s.segment_typed(input, typed),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.segment_typed(input, typed),
         }
     }
 
@@ -146,7 +134,7 @@ impl<'d> Keys<'d> {
         }
     }
 
-    pub(super) fn spells_full_pinyin(&self) -> bool {
+    pub(crate) fn spells_full_pinyin(&self) -> bool {
         match self {
             Keys::Plain(s) => s.spells_full_pinyin(),
             Keys::Keyed(k) | Keys::Pinned(k) => k.spells_full_pinyin(),
@@ -157,6 +145,13 @@ impl<'d> Keys<'d> {
         match self {
             Keys::Plain(s) => s.typed_as(syllable),
             Keys::Keyed(k) | Keys::Pinned(k) => k.typed_as(syllable),
+        }
+    }
+
+    pub(super) fn first_key_letters(&self, keys: &[u16], shown: &[u16]) -> Option<usize> {
+        match self {
+            Keys::Plain(s) => s.first_key_letters(keys, shown),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.first_key_letters(keys, shown),
         }
     }
 
@@ -205,7 +200,11 @@ pub type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
 
 // the counts learning goes into, the log, and the changes heard and not yet applied
 /// Each change heard, with the state it left when a later record has changed that since.
-type Heard = Vec<(Changes, Option<LearnState>)>;
+#[derive(Default)]
+struct Heard {
+    changes: Vec<(Changes, Option<LearnState>)>,
+    copied: usize,
+}
 type Learned = (HabitCounts, Arc<Mutex<LearnLog>>, Arc<Mutex<Heard>>);
 
 /// What a [PinyinSession] reads and with what settings: `PinyinSession`'s parameters, with the segmenter's
@@ -242,6 +241,8 @@ pub struct PinyinParts<'d> {
     pub use_: LearningUse,
     pub learn_to: LearnTo,
     pub reranker: Option<Box<dyn SentencePicker + 'd>>,
+    /// 辅助码直接接着打; None: the last keys are pinyin alone.
+    pub direct: Option<DirectParts<'d>>,
     /// The look-ahead the engine's decoders share (`extensions`), asked with the user's counts version; None: the
     /// decoder's own.
     pub extensions: Option<SharedExtensions<'d>>,
@@ -294,6 +295,7 @@ impl<'d> PinyinParts<'d> {
             use_: LearningUse::DEFAULT,
             learn_to: LearnTo::default(),
             reranker: None,
+            direct: None,
             extensions: None,
             char_readings: None,
         }
@@ -321,16 +323,24 @@ impl<'d> UserSide<'d> {
             let mut l = crate::learn::habits::lock(&log);
             counts.attach(&mut model, l.state());
             let to = changes.clone();
-            l.listener = Some(Box::new(move |c: &Changes| crate::learn::habits::lock(&to).push((c.clone(), None))));
+            l.listener =
+                Some(Box::new(move |c: &Changes| crate::learn::habits::lock(&to).changes.push((c.clone(), None))));
             // Kotlin's listener counts each change against the state as it left it, not as later records do
             let at = changes.clone();
             l.changing = Some(Box::new(move |state: &LearnState| {
-                if let Some((_, left @ None)) = crate::learn::habits::lock(&at).last_mut() {
+                let mut heard = crate::learn::habits::lock(&at);
+                if let Some((_, left @ None)) = heard.changes.last_mut() {
                     *left = Some(state.clone());
+                    heard.copied += 1;
                 }
             }));
         }
         UserSide { model, learned: Some((counts, log, changes)) }
+    }
+
+    /// How often the whole state was copied, for a change not applied before the next was written.
+    pub fn states_copied(&self) -> usize {
+        self.learned.as_ref().map_or(0, |(_, _, heard)| crate::learn::habits::lock(heard).copied)
     }
 
     /// `HabitCounts.settle`: the counts a new typing day changed, remade.
@@ -344,7 +354,7 @@ impl<'d> UserSide<'d> {
     /// The changes heard since, applied in turn, each against the state it left.
     pub fn sync(&mut self) {
         let Some((counts, log, changes)) = self.learned.as_mut() else { return };
-        let pending: Heard = std::mem::take(&mut *crate::learn::habits::lock(changes));
+        let pending = std::mem::take(&mut crate::learn::habits::lock(changes).changes);
         if pending.is_empty() {
             return;
         }
@@ -362,6 +372,8 @@ pub(super) struct Piece {
     pub end: usize,
     pub entries: Option<Vec<Entry>>,
     pub learned: Option<Pick>,
+    /// Its last key and the next, put in this order for it: they go back with it, if still there.
+    pub swapped: Option<[u16; 2]>,
 }
 
 /// A piece picked gone back to: it and the pieces after it, with the input and keys after it, set aside while the
@@ -402,6 +414,17 @@ pub(super) fn with_decoder<'d, T>(
     state: &mut Option<DecoderState>,
     f: impl FnOnce(&mut Decoder) -> T,
 ) -> T {
+    with_decoder_fitting(p, user, state, None, f)
+}
+
+/// [with_decoder] with which characters a word over the last key may end in.
+pub(super) fn with_decoder_fitting<'d, T>(
+    p: &PinyinParts<'d>,
+    user: Option<&UserModel<'d>>,
+    state: &mut Option<DecoderState>,
+    fits: Option<&dyn Fn(u32) -> bool>,
+    f: impl FnOnce(&mut Decoder) -> T,
+) -> T {
     let scorers = Scorers::new(&p.data.model, user, p.use_);
     let prior = p.prior.as_ref().map(|v| {
         let extra = user.map(|u| u as &dyn PackLayers);
@@ -422,6 +445,7 @@ pub(super) fn with_decoder<'d, T>(
     parts.whole = p.use_.whole(user.is_some()).and(zero);
     parts.uncounted = p.use_.uncounted(user.is_some()).and(zero);
     parts.tone_allows = p.tone_allows.as_deref();
+    parts.last_fits = fits;
     let asked = p.extensions.as_ref().map(|get| Asked { get, counts: user.map_or(0, |u| u.counts_version) });
     parts.extensions = asked.as_ref().map(|a| a as &dyn ExtensionsSource);
     let mut decoder = match state.take() {
@@ -475,6 +499,8 @@ pub struct PinyinSession<'d> {
     last_entry: Option<Entry>,
     recent: Text,
     context_learnable: bool,
+    // [recent] ends in what the app typed itself: a context told is read anew, though the text is the same
+    ranked_only: bool,
     pub(super) last_read: Read,
     pub(super) recorder: CommitRecorder,
     pub(super) nine_keys: Option<NineKeys>,
@@ -484,11 +510,11 @@ pub struct PinyinSession<'d> {
     pub(super) pager: Pager,
     pub(super) predicting: bool,
     learning: bool,
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     pub(super) longs: RefCell<LinkedMap<ById, Shown>>,
     pub(super) shows: RefCell<Shows>,
     pub(super) owned: Owned,
+    pub(super) direct: Option<Box<Direct>>,
 }
 
 impl<'d> PinyinSession<'d> {
@@ -501,6 +527,7 @@ impl<'d> PinyinSession<'d> {
         }
         let words = TextWords::new(&data.model, p.index, ModelScores(&data.model));
         let page_size = p.page_size as i32;
+        let space = SpacePicks::new(p.space_picks_prediction);
         PinyinSession {
             words,
             user,
@@ -519,6 +546,7 @@ impl<'d> PinyinSession<'d> {
             last_entry: None,
             recent: Text::new(),
             context_learnable: true,
+            ranked_only: false,
             last_read: Read::default(),
             recorder,
             nine_keys: p.segmenter.bar().map(|k| NineKeys::new(k.letters())),
@@ -528,11 +556,11 @@ impl<'d> PinyinSession<'d> {
             pager: Pager::new(page_size),
             predicting: false,
             learning: true,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             longs: RefCell::new(LinkedMap::new()),
             shows: RefCell::new(Shows::default()),
             owned: Owned::default(),
+            direct: p.direct.is_some().then(Box::default),
             p,
         }
     }
@@ -597,7 +625,7 @@ impl<'d> PinyinSession<'d> {
             let is_added = |t: &[u16]| ho.borrow_mut().is_added(p.index, user, &*p.added_words, t);
             let is_word = |t: &[u16]| is_added(t) || p.index.find(t) != NO_WORD;
             let split = |t: &[u16]| words.boundaries(t);
-            let segment = |t: &[u16]| p.segmenter.segment(t, None, None);
+            let segment = |t: &[u16]| p.segmenter.segment(t, &Typed::default());
             let env = Env { user, is_word: &is_word, is_added: &is_added, split: &split, segment: Some(&segment) };
             f(&mut self.recorder, &env)
         };
@@ -617,7 +645,7 @@ impl<'d> PinyinSession<'d> {
         self.recording(|r, _| r.followed(text, learning));
         let mut before = self.recent.clone();
         before.extend_from_slice(text);
-        let mut learn_text = self.recorder.learnable_text();
+        let mut learn_text = self.recorder.text.clone();
         learn_text.extend_from_slice(text);
         self.take_text(&before, false, &learn_text)
     }
@@ -655,7 +683,7 @@ impl<'d> PinyinSession<'d> {
 
     /// For tests: the keys pressed for what is typed, in order.
     pub fn keys_pressed(&self) -> Text {
-        let all = |k: &super::PressedKeys| k.keys(0, k.length(), &std::collections::BTreeMap::new());
+        let all = |k: &super::PressedKeys| k.keys(0, k.length(), &Meant::new());
         let mut keys = all(&self.recorder.pressed);
         self.held.iter().for_each(|h| keys.extend(all(&h.pressed)));
         keys
@@ -665,6 +693,17 @@ impl<'d> PinyinSession<'d> {
     pub fn keys_match_input(&self) -> bool {
         self.recorder.pressed.length() == self.input.len()
             && self.held.as_ref().is_none_or(|h| h.pressed.length() == h.input.len())
+    }
+
+    /// For tests: the syllables taken off the bar and standing, in their order, each and whether no letter goes on from
+    /// its own.
+    pub fn syllables_taken(&self) -> Vec<(String, bool)> {
+        self.nine_keys.as_ref().map_or_else(Vec::new, |n| n.standing(&self.input, &self.recorder.pressed))
+    }
+
+    /// For tests: the pieces picked, not what leads a syllable listed.
+    pub fn pieces_picked(&self) -> usize {
+        self.pieces.len() - usize::from(self.mark().is_some_and(|m| m.leads()))
     }
 
     /// For tests: words the code row has walked the graph for.
@@ -682,23 +721,18 @@ impl<'d> PinyinSession<'d> {
         self.decoder = None;
     }
 
-    fn space_takes(&self) -> i32 {
-        if !self.predicting {
-            return -1;
+    // the prediction a space takes: the first with a letter in it
+    fn space_takes(&self) -> Option<i32> {
+        if !(self.space.open() && self.predicting && self.input.is_empty()) {
+            return None;
         }
-        self.last_read
-            .candidates
-            .iter()
-            .position(|c| u16s(&c.text).iter().any(|&u| is_letter(u as u32)))
-            .map_or(-1, |i| i as i32)
+        let word = |c: &Cand| u16s(&c.text).iter().any(|&u| is_letter(u as u32));
+        self.last_read.candidates.iter().position(word).map(|i| i as i32)
     }
 
-    fn space_picks_now(&self) -> bool {
-        self.p.space_picks_prediction
-            && self.predicting
-            && self.input.is_empty()
-            && !self.space_picked
-            && self.space_takes() >= 0
+    // the predictions shown, read only for 空格上屏联想词
+    fn round(&self) -> Option<Vec<String>> {
+        (self.space.on() && self.predicting).then(|| self.texts())
     }
 
     fn texts(&self) -> Vec<String> {
@@ -714,6 +748,9 @@ impl<'d> PinyinSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         let moves = matches!(action, Action::Cursor(_) | Action::Step(_) | Action::Tap(_));
+        if moves && self.direct.is_some() {
+            return self.moved_in_row(action);
+        }
         // the keyboard counts presses unaware of a tap on the preedit: the next press is a press of its own
         let after_move = self.cursor_moved;
         self.cursor_moved = moves;
@@ -722,6 +759,30 @@ impl<'d> PinyinSession<'d> {
             return self.letter(*letter, *again, cursor, *glided);
         }
         self.act(action)
+    }
+
+    // the cursor within the row reads every key as pinyin, at its end again as either
+    fn moved_in_row(&mut self, action: &Action) -> Snapshot {
+        self.cursor_moved = true;
+        let to = match action {
+            Action::Cursor(at) | Action::Tap(at) => self.plain_place(*at),
+            _ => {
+                self.plain_place(0);
+                None
+            }
+        };
+        let s = match to {
+            Some(to) => {
+                self.put_back_read();
+                self.moved(to)
+            }
+            None => self.act(action),
+        };
+        if self.predicting || self.held.is_some() || self.input.is_empty() || self.cursor < self.input.len() {
+            return s;
+        }
+        self.read();
+        self.snapshot(Text::new(), s.handled)
     }
 
     pub(super) fn act(&mut self, action: &Action) -> Snapshot {
@@ -765,7 +826,7 @@ impl<'d> PinyinSession<'d> {
             Action::Context(c) => {
                 let learning = self.learning;
                 self.recording(|r, _| r.told(c, learning));
-                self.take_context(&c.before, c.cleared, c.cleared_to)
+                self.take_context(&c.before, c.cleared, c.read_to)
             }
             Action::Cursor(at) => {
                 let at = (*at).max(0) as usize;
@@ -901,9 +962,11 @@ impl<'d> PinyinSession<'d> {
         };
         if types {
             let h = self.held.take().expect("a piece gone back to");
-            self.pieces.extend(h.pieces.into_iter().next());
             self.input.extend(h.input);
             self.recorder.pressed.append(h.pressed);
+            let mut pieces = h.pieces.into_iter();
+            self.pieces.extend(pieces.next());
+            pieces.for_each(|p| self.swap_back(&p));
             self.cursor = end;
         }
         types
@@ -919,16 +982,19 @@ impl<'d> PinyinSession<'d> {
         at
     }
 
-    fn take_context(&mut self, before: &[u16], cleared: bool, cleared_to: usize) -> Snapshot {
+    fn take_context(&mut self, before: &[u16], cleared: bool, read_to: usize) -> Snapshot {
         // the text still ends with what was committed here: the words the user picked say more than the model's reading
         let r = &self.recent;
-        let same = !r.is_empty() && (before.ends_with(r) || before.len() >= OVERLAP && r.ends_with(before));
+        let same = !self.ranked_only
+            && !self.context.is_empty()
+            && !r.is_empty()
+            && (before.ends_with(r) || before.len() >= OVERLAP && r.ends_with(before));
         // a cleared field (a chat's message sent) leaves no word before what comes next
-        if !cleared && cleared_to == 0 && self.learning && same {
+        if !cleared && read_to == 0 && self.learning && same {
             self.clear();
             return self.snapshot(Text::new(), true);
         }
-        self.take_text(before, cleared, &before[cleared_to..])
+        self.take_text(before, cleared, &before[read_to..])
     }
 
     /// `takeText`: [before], the app's text, as what the input to come follows.
@@ -938,12 +1004,10 @@ impl<'d> PinyinSession<'d> {
         let learning = self.learning;
         self.recording(|r, _| r.follow_text(learn_text, cleared, learning));
         self.clear();
-        // kept no longer than the input and not at all without learning; text ending in no word is no reranker context
+        // kept no longer than the input and not at all without learning
         if self.learning {
-            self.context = self.words.last_two(before);
-            if !self.context.is_empty() {
-                self.recent = read_tail(before);
-            }
+            self.context = self.words.last_two(&spaces_as_commas(before));
+            self.recent = read_tail(before);
         }
         self.prewarm();
         self.snapshot(Text::new(), true)
@@ -958,13 +1022,17 @@ impl<'d> PinyinSession<'d> {
 
     fn type_key(&mut self, typed: u16, glided: bool, at: f32, touch: Option<Touch>) -> Snapshot {
         // a space that takes a prediction was picked before this ([Self::apply]): in their first moments it is a space
-        if self.ends_input(typed) || typed == b' ' as u16 && self.space_picks_now() {
+        if self.ends_input(typed) || typed == b' ' as u16 && self.space_takes().is_some() {
             return self.leave();
         }
         let from = self.read_from();
         let Some(key) = self.key_put_in(typed, from, self.cursor) else {
             return self.snapshot(Text::new(), true);
         };
+        // before one drawn as a space, a 分词 is that one
+        if key == SEPARATOR && self.nine_keys.as_ref().is_some_and(|n| n.unseen_at(self.cursor)) {
+            self.cursor += 1;
+        }
         // the unseen separator after a syllable taken, pressed for: the user's from now on, so it shows
         let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
         if key == SEPARATOR
@@ -984,9 +1052,31 @@ impl<'d> PinyinSession<'d> {
         {
             return self.snapshot(Text::new(), true);
         }
+        if ZhuyinKeys::tone_of(key) == 0 {
+            self.past_taken();
+        }
         self.insert(&[key], glided, at, touch);
         self.read();
         self.snapshot(Text::new(), true)
+    }
+
+    // the cursor right after a taken syllable's letters goes past a separator of its own: with a key there instead they
+    // would be open to those of the next taken
+    fn past_taken(&mut self) {
+        let n = self.nine_keys.as_ref();
+        match n.and_then(|n| n.ends_at(&self.input, self.cursor, &self.recorder.pressed)) {
+            Some(true) => self.cursor += 1,
+            Some(false) => {
+                self.insert(&[SEPARATOR], false, f32::NAN, None);
+                self.own_deleted(self.cursor - 1);
+            }
+            None => {}
+        }
+    }
+
+    // [NineKeys::own_deleted]
+    fn own_deleted(&mut self, at: usize) -> bool {
+        self.nine_keys.as_mut().is_some_and(|n| n.own_deleted(&self.input, at, &self.recorder.pressed))
     }
 
     // what [typed] puts in at [cursor], the input read from [from]; None for nothing. On the nine keys 1 is 分词; on
@@ -1046,6 +1136,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn letter(&mut self, c: u16, again: bool, run_from: usize, glided: bool) -> Snapshot {
+        self.past_taken();
         let length = self.input.len();
         let at = match (self.nine_keys.as_mut(), self.p.segmenter.keyed()) {
             (Some(n), Some(k)) => {
@@ -1063,16 +1154,17 @@ impl<'d> PinyinSession<'d> {
     fn backspace(&mut self) -> Snapshot {
         if self.input.is_empty() {
             // what was committed here is context only as far as it is left
-            let learn_text = commit_recorder::without_last(&self.recorder.text);
+            let learn_text = without_last(&self.recorder.text);
             self.recording(|r, _| r.backspace());
             if self.recent.is_empty() {
                 self.drop_context();
                 self.clear();
                 self.recorder.text = learn_text;
             } else {
-                let before = commit_recorder::without_last(&self.recent);
-                let cleared = self.recorder.cleared;
+                let before = without_last(&self.recent);
+                let (cleared, ranked_only) = (self.recorder.cleared, self.ranked_only);
                 self.take_text(&before, cleared, &learn_text);
+                self.ranked_only = ranked_only;
             }
             return self.snapshot(Text::new(), false);
         }
@@ -1081,10 +1173,11 @@ impl<'d> PinyinSession<'d> {
             self.cursor = self.input.len();
             self.input.extend(h.input);
             self.recorder.pressed.append(h.pressed);
+            h.pieces.iter().for_each(|p| self.swap_back(p));
             self.read();
             return self.snapshot(Text::new(), true);
         }
-        if self.cursor == self.read_from() && self.pieces.pop().is_some() {
+        if self.cursor == self.read_from() && self.pop_piece() {
             self.read();
             return self.snapshot(Text::new(), true);
         }
@@ -1093,21 +1186,37 @@ impl<'d> PinyinSession<'d> {
             self.read();
             return self.taken_back(shown);
         }
-        let given = if self.cursor == self.input.len() {
-            self.nine_keys.as_mut().and_then(|n| n.give_back(&mut self.input, &mut self.recorder.pressed))
-        } else {
-            None
-        };
-        if let Some((given, had, keys)) = given {
-            while self.pieces.last().is_some_and(|p| p.end > given) {
-                self.pieces.pop();
+        let (from, cursor) = (self.read_from(), self.cursor);
+        // a piece picked over the reading that would be given back goes first, alone
+        let last = self.nine_keys.as_mut().and_then(|n| n.last_start(&self.input, cursor, &self.recorder.pressed));
+        if last.is_some_and(|at| self.pieces.last().is_some_and(|p| p.end > at)) {
+            self.pop_piece();
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
+        let given = self
+            .nine_keys
+            .as_mut()
+            .and_then(|n| n.give_back(&mut self.input, from, cursor, &mut self.recorder.pressed));
+        if let Some(Given { at, had, keys, swapped }) = given {
+            self.fix_log.clear();
+            self.fixes_edited(at, had, keys, false);
+            self.stood_replaced(at, had, keys, false);
+            // past it, the cursor stays by what it was after
+            self.cursor = cursor.max(at + had) - had + keys;
+            // one held after it keeps its keys
+            if swapped && !self.fixes.iter().any(|f| f.at == at + keys) {
+                self.swap_keys(at + keys - 1);
             }
-            self.fixes_edited(given, had, keys, false);
-            self.stood_replaced(given, had, keys);
-            self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {
                 return self.snapshot(Text::new(), true);
+            }
+            let last = self.cursor - 1;
+            if self.input[last] == SEPARATOR && self.own_deleted(last) {
+                self.fix_log.clear();
+                self.read();
+                return self.taken_back(shown);
             }
             let letters = self.letters().cloned();
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
@@ -1122,8 +1231,12 @@ impl<'d> PinyinSession<'d> {
                 self.edited(self.cursor, 1, 0, false);
                 self.input.remove(self.cursor);
             }
+            // a tone deleted between two syllables taken
+            if self.input.get(self.cursor).is_some_and(|&n| n != SEPARATOR) {
+                self.past_taken();
+            }
             while self.pieces.last().is_some_and(|p| p.end > self.cursor || p.end >= self.input.len()) {
-                self.pieces.pop();
+                self.pop_piece();
             }
         }
         self.read();
@@ -1148,13 +1261,6 @@ impl<'d> PinyinSession<'d> {
         }
         if self.mark().is_some() {
             return self.take_marked(index, of);
-        }
-        let rest = self.input.len() - self.read_from();
-        {
-            let read = &self.last_read;
-            let aside = |c: &Cand| read.shown_aside(c);
-            let n = self.nine_keys.as_ref().expect("nine keys");
-            self.recorder.taking(n, read.offered.as_deref().unwrap_or(&read.candidates), rest, &aside);
         }
         self.note_stood(self.stands());
         // a piece gone back to is read anew with all after it; not read here: a stale syllable takes nothing
@@ -1188,6 +1294,9 @@ impl<'d> PinyinSession<'d> {
         if let Some(h) = self.last_read.aside.get(&c.text) {
             return h.clone();
         }
+        if let Some(code) = self.last_read.direct.as_ref().and_then(|d| d.code(c)) {
+            return lossy(code);
+        }
         // 双拼's keys are no reading to compare
         if self.p.spell {
             return String::new();
@@ -1212,21 +1321,36 @@ impl<'d> PinyinSession<'d> {
             };
             return self.commit(&u16s(&c.text), &words);
         }
+        let c = self.filled_now(c);
         if self.mark().is_some() {
             return self.pick_marked(&c);
         }
+        if let Some(picked) = self.pick_direct(&c) {
+            return picked;
+        }
+        let (over, swapped) = self.as_shown(&c);
+        // the word goes on into the next syllable: its keys put in order to part them
+        if let Some(at) = swapped {
+            self.swap_keys(at);
+            // the aux reading may have the same text, over the keys after it too
+            self.read_plain();
+            if let Some(picked) = self.pick_text(&c.text, over.end) {
+                if let Some(p) = self.pieces.last_mut().filter(|p| p.end == at + 1) {
+                    p.swapped = Some([self.input[at], self.input[at + 1]]);
+                }
+                return picked;
+            }
+            self.swap_keys(at);
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
         if let Some(h) = self.held.take() {
-            return self.picked_again(&c, h);
+            return self.picked_again(&c, &over, h);
         }
         let entries = if self.user.is_none() { None } else { self.entries(&c, None) };
-        let learned = self.pick_of(&c);
-        self.pieces.push(Piece {
-            text: u16s(&c.text),
-            words: c.words.clone(),
-            end: self.read_from() + c.end,
-            entries,
-            learned,
-        });
+        let learned = self.pick_of(&c, &over);
+        let end = self.read_from() + over.end;
+        self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned, swapped: None });
         if self.pieces.last().is_some_and(|p| p.end < self.input.len()) {
             self.read();
             return self.snapshot(Text::new(), true);
@@ -1243,23 +1367,130 @@ impl<'d> PinyinSession<'d> {
         self.commit(&text, &words)
     }
 
+    /// The variables text [c] was filled in from: a custom phrase, or a built-in one beside a word.
+    fn template_of(&self, c: &Cand) -> Option<String> {
+        if self.predicting || !c.words.contains(&NO_WORD) || self.last_read.common.contains_key(&c.text) {
+            return None;
+        }
+        match self.last_read.placed.get(&c.text) {
+            Some(p) => p.template().map(str::to_string),
+            None => self.p.clock.template(&c.text),
+        }
+    }
+
+    // [c] saying what it says now, still the phrase to what asks of its text
+    fn filled_now(&mut self, c: Cand) -> Cand {
+        let Some(text) = self.template_of(&c).and_then(|t| self.p.clock.typed(&t)).filter(|t| *t != c.text) else {
+            return c;
+        };
+        if let Some(p) = self.last_read.placed.get(&c.text).cloned() {
+            self.last_read.placed.insert(text.clone(), p);
+        } else if let Some(h) = self.last_read.aside.get(&c.text).cloned() {
+            self.last_read.aside.insert(text.clone(), h);
+        }
+        Rc::new(Candidate { text, ..(*c).clone() })
+    }
+
+    // [c] over all the keys the sentence shown reads its syllables by, a reading ending before a key pressed twice, left
+    // out or swapped being the one listed; and where its last key stands after the next syllable's
+    fn as_shown(&self, c: &Cand) -> (Cand, Option<usize>) {
+        let read = &self.last_read;
+        let (Some(best), Some(decoded)) = (&read.best, &read.decoded) else { return (c.clone(), None) };
+        let graph = &decoded.graph;
+        if !graph.has_slips() {
+            return (c.clone(), None);
+        }
+        let mut shown: Vec<(i32, usize)> = Vec::new();
+        for r in self.readings(best, graph).unwrap_or_default() {
+            shown.extend(r.syllables.iter().copied().zip(r.edges));
+        }
+        let ending = |ends: Vec<usize>| {
+            let end = *ends.last().expect("a word");
+            Rc::new(Candidate { text: c.text.clone(), end, score: c.score, words: c.words.clone(), ends })
+        };
+        let fixed = |&(s, e): &(i32, usize)| graph.fix(e, s).is_some();
+        if let Some(own) = self.readings(c, graph) {
+            let syllables: Vec<i32> = own.iter().flat_map(|r| r.syllables.iter().copied()).collect();
+            let same = shown.get(..syllables.len()).filter(|s| s.iter().map(|&(s, _)| s).eq(syllables.iter().copied()));
+            if let Some(same) = same.filter(|s| s.iter().any(fixed) && graph.to(s[s.len() - 1].1) > c.end) {
+                let (last, e) = same[same.len() - 1];
+                let ends = own.iter().scan(0, |n, r| {
+                    *n += r.syllables.len();
+                    Some(graph.to(same[*n - 1].1))
+                });
+                let out = graph.fix(e, last).filter(|f| f & SWAP_OUT != 0);
+                return (ending(ends.collect()), out.map(|_| self.read_from() + graph.to(e) - 1));
+            }
+        }
+        // another reading of the same keys goes over the second press too
+        let over = shown.iter().find(|&&(s, e)| {
+            let keys = graph.edge_text(e).len();
+            graph.slip(e, s) == Some((keys - 1, Slip::Twice)) && graph.from(e) + keys == c.end + 1
+        });
+        let Some(&(_, e)) = over else { return (c.clone(), None) };
+        let mut ends = c.ends.clone();
+        *ends.last_mut().expect("a word") = graph.to(e);
+        (ending(ends), None)
+    }
+
+    /// The keys at [at] and the next put the other way round, as they are read.
+    pub(super) fn swap_keys(&mut self, at: usize) {
+        self.input.swap(at, at + 1);
+        self.recorder.pressed.swap(at);
+    }
+
+    // the last piece picked taken back, its keys as they were pressed
+    fn pop_piece(&mut self) -> bool {
+        let Some(p) = self.pieces.pop() else { return false };
+        self.swap_back(&p);
+        true
+    }
+
+    fn swap_back(&mut self, p: &Piece) {
+        let Some(keys) = p.swapped else { return };
+        let (at, to) = (p.end - 1, p.end + 1);
+        // a syllable may have been taken over the second
+        if self.input.get(at..to) == Some(&keys[..]) && self.recorder.pressed.by_hand(at, to) == [true; 2] {
+            self.swap_keys(at);
+        }
+    }
+
+    /// The candidate [text] of the input read again, over [end] of it at least, picked; None if there is none.
+    pub(super) fn pick_text(&mut self, text: &str, end: usize) -> Option<Snapshot> {
+        loop {
+            let n = self.last_read.candidates.len();
+            if let Some(i) = self.last_read.candidates.iter().position(|x| x.text == text && x.end >= end) {
+                return Some(self.pick(i as i32));
+            }
+            self.read_until(n + 1, false);
+            if self.last_read.candidates.len() == n {
+                return None;
+            }
+        }
+    }
+
     // a piece gone back to picked again: one as long keeps the pieces after it, a shorter one leaves their keys to read
-    fn picked_again(&mut self, c: &Cand, h: Held) -> Snapshot {
-        let end = self.read_from() + c.end;
+    fn picked_again(&mut self, c: &Cand, over: &Cand, h: Held) -> Snapshot {
+        let end = self.read_from() + over.end;
         let mut after = h.pieces.into_iter();
         let was = after.next().expect("the piece gone back to");
+        let mut dropped = None;
         if was.end == end && lossy(&was.text) == c.text {
             self.pieces.push(was);
         } else {
             let entries = if self.user.is_none() { None } else { self.entries(c, None) };
-            let learned = self.pick_of(c);
-            self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned });
+            let learned = self.pick_of(c, over);
+            let swapped = was.swapped.filter(|_| was.end == end);
+            self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned, swapped });
+            dropped = swapped.is_none().then_some(was);
         }
         let whole = end == self.input.len();
         self.input.extend(h.input);
         self.recorder.pressed.append(h.pressed);
         if whole {
             self.pieces.extend(after);
+        } else {
+            dropped.into_iter().chain(after).for_each(|p| self.swap_back(&p));
         }
         self.cursor = self.input.len();
         self.read();
@@ -1268,7 +1499,7 @@ impl<'d> PinyinSession<'d> {
 
     /// The level whose end is [c]'s, by its code.
     fn level_code(&self, c: &Cand) -> Option<crate::learn::Code> {
-        let decoded = self.last_read.decoded.as_ref()?;
+        let decoded = self.decoded_for(c)?;
         decoded.levels.iter().find(|l| l.end == c.end).map(|l| l.code.clone())
     }
 
@@ -1307,19 +1538,19 @@ impl<'d> PinyinSession<'d> {
         &self,
         c: &Cand,
         graph: Option<&SyllableGraph>,
-        read: &(Option<Vec<Entry>>, BTreeMap<usize, u16>),
+        read: &(Option<Vec<Entry>>, Meant),
     ) -> crate::learn::Code {
         let words = read.0.as_deref().map(commit_recorder::words).unwrap_or_default();
         super::habit_order::code(&self.ctx(), graph, self.read_from(), c.end, &words, &read.1)
     }
 
     fn pinned_here(&self, c: &Cand) -> Option<crate::learn::Words> {
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         self.pinned_on(c, decoded.as_ref().map(|d| d.graph.as_ref()))
     }
 
     // one lookup for the menu, why and [place_demoted], which ranks a [graph] not yet the last read's
-    fn pinned_on(&self, c: &Cand, graph: Option<&SyllableGraph>) -> Option<crate::learn::Words> {
+    pub(super) fn pinned_on(&self, c: &Cand, graph: Option<&SyllableGraph>) -> Option<crate::learn::Words> {
         if !self.recorder.learns() {
             return None;
         }
@@ -1328,12 +1559,12 @@ impl<'d> PinyinSession<'d> {
     }
 
     // 往后排's code: the keys pressed, as the levels rank pins
-    fn demote_code(&self, c: &Cand, graph: Option<&SyllableGraph>) -> crate::learn::Code {
-        super::habit_order::code(&self.ctx(), graph, self.read_from(), c.end, &[], &BTreeMap::new())
+    pub(super) fn demote_code(&self, c: &Cand, graph: Option<&SyllableGraph>) -> crate::learn::Code {
+        super::habit_order::code(&self.ctx(), graph, self.read_from(), c.end, &[], &Meant::new())
     }
 
     /// The demotion [c] is under; None for none. Its reading walked only where its keys hold one.
-    fn demotion_of(
+    pub(super) fn demotion_of(
         &self,
         c: &Cand,
         graph: Option<&SyllableGraph>,
@@ -1360,7 +1591,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn demotion(&self, c: &Cand) -> Option<crate::learn::Words> {
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         let graph = decoded.as_ref().map(|d| d.graph.as_ref());
         self.demotion_of(c, graph, &self.demote_code(c, graph))
     }
@@ -1375,12 +1606,12 @@ impl<'d> PinyinSession<'d> {
                 return self.snapshot(Text::new(), true);
             }
             let read = self.entries_and_slips(&c);
-            let decoded = self.last_read.decoded.clone();
+            let decoded = self.decoded_for(&c);
             let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &read);
             self.recording(|r, _| r.demote(&u16s(&c.text), true, || (code, read.0)));
         } else {
             let Some(words) = self.demotion(&c) else { return self.snapshot(Text::new(), true) };
-            let decoded = self.last_read.decoded.clone();
+            let decoded = self.decoded_for(&c);
             let code = self.demote_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()));
             self.recording(|r, _| r.habits.demote(&code, &words.text, &words.reading, false));
         }
@@ -1395,6 +1626,7 @@ impl<'d> PinyinSession<'d> {
         list: Vec<Cand>,
         held: &[Cand],
         kept: &dyn Fn(&Cand) -> bool,
+        asked: super::coarse_candidates::Asked,
         graph: &SyllableGraph,
         placed: &HashMap<String, crate::phrase::Phrase>,
     ) -> (Vec<Cand>, std::collections::HashSet<ById>, usize) {
@@ -1421,7 +1653,7 @@ impl<'d> PinyinSession<'d> {
         let on_page = &list[..self.p.page_size.min(list.len().saturating_sub(held.len()))];
         let low = Cell::new(0);
         let stays_past = |c: &Cand| {
-            let is = !super::holds(on_page, c) && !coarse.held(std::slice::from_ref(c), 1, kept).is_empty();
+            let is = !super::holds(on_page, c) && !coarse.held(asked, std::slice::from_ref(c), 1, kept).is_empty();
             low.set(low.get() + usize::from(is));
             is
         };
@@ -1435,7 +1667,7 @@ impl<'d> PinyinSession<'d> {
         };
         // pins are the user's say, recorded wherever made
         let read = self.entries_and_slips(&c);
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(&c);
         let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &read);
         self.recording(|r, _| r.pin(&u16s(&c.text), true, || (code, read.0)));
         // a pinned word is one typed: the decoder's collected words are read again, as unpin's and forget's
@@ -1453,7 +1685,7 @@ impl<'d> PinyinSession<'d> {
         if self.predicting {
             return self.snapshot(Text::new(), true);
         }
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(&c);
         let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &self.entries_and_slips(&c));
         self.recording(|r, _| r.pin(&pinned.text, false, || (code, None)));
         self.reset_decoder();
@@ -1485,6 +1717,9 @@ impl<'d> PinyinSession<'d> {
         let p = &self.p;
         let user = self.user.as_ref().map(|u| &u.model);
         with_decoder(p, user, &mut self.decoder, |d| d.reset());
+        if let Some(d) = self.direct.as_mut() {
+            d.reset_decoder();
+        }
     }
 
     fn again(&mut self) -> Snapshot {
@@ -1559,7 +1794,7 @@ impl<'d> PinyinSession<'d> {
         if let Some(s) = self.longs.borrow().get(&ById(c.clone())) {
             return Some(vec![s.entry.clone()]);
         }
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         let graph = graph.or(decoded.as_ref().map(|d| d.graph.as_ref()))?;
         let r = self.readings(c, graph)?;
         Some(
@@ -1571,19 +1806,15 @@ impl<'d> PinyinSession<'d> {
     }
 
     // [entries] and slips off one walk: each walked them, a trie walk a word, at every pin and pick
-    pub(super) fn entries_and_slips(&self, c: &Cand) -> (Option<Vec<Entry>>, BTreeMap<usize, u16>) {
-        let decoded = self.last_read.decoded.clone();
+    pub(super) fn entries_and_slips(&self, c: &Cand) -> (Option<Vec<Entry>>, Meant) {
+        let decoded = self.decoded_for(c);
         self.entries_and_slips_on(c, decoded.as_ref().map(|d| d.graph.as_ref()))
     }
 
-    pub(super) fn entries_and_slips_on(
-        &self,
-        c: &Cand,
-        graph: Option<&SyllableGraph>,
-    ) -> (Option<Vec<Entry>>, BTreeMap<usize, u16>) {
-        let Some(graph) = graph.filter(|_| !self.predicting) else { return (self.entries(c, graph), BTreeMap::new()) };
+    pub(super) fn entries_and_slips_on(&self, c: &Cand, graph: Option<&SyllableGraph>) -> (Option<Vec<Entry>>, Meant) {
+        let Some(graph) = graph.filter(|_| !self.predicting) else { return (self.entries(c, graph), Meant::new()) };
         if let Some(s) = self.longs.borrow().get(&ById(c.clone())) {
-            return (Some(vec![s.entry.clone()]), BTreeMap::new());
+            return (Some(vec![s.entry.clone()]), Meant::new());
         }
         let r = self.readings(c, graph);
         let entries = r.as_ref().map(|r| {
@@ -1652,8 +1883,9 @@ impl<'d> PinyinSession<'d> {
         self.nine_keys = nine_keys;
     }
 
-    // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing
-    fn pick_of(&mut self, c: &Cand) -> Option<Pick> {
+    // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing. [over]: [c] as
+    // [as_shown](Self::as_shown)
+    fn pick_of(&mut self, c: &Cand, over: &Cand) -> Option<Pick> {
         if !self.learning || !self.recorder.learns() {
             return None;
         }
@@ -1662,7 +1894,7 @@ impl<'d> PinyinSession<'d> {
         if self.unlearned(c) && !graph.as_ref().is_some_and(|g| g.phrase_over(g.start, c.end).is_some()) {
             return None;
         }
-        let (entries, mut slips) = self.entries_and_slips(c);
+        let (entries, mut slips) = self.entries_and_slips(over);
         let mut words = entries.as_deref().map(commit_recorder::words);
         let mut in_parts = false;
         if words.is_none()
@@ -1673,15 +1905,16 @@ impl<'d> PinyinSession<'d> {
             (read, slips) = self.words_in_parts(c, g);
             words = Some(read);
         }
+        let from = self.read_from();
         let read = &self.last_read;
         let aside = |x: &Cand| read.shown_aside(x);
         let text = |w: i32| self.text(w);
-        let from = self.read_from();
         let rest = self.input.len() - from;
         let taken = self.nine_keys.as_ref().is_some_and(|n| n.any_taken());
         let own = read.ranks.get(&ById(c.clone())).is_some_and(|r| r.original);
         self.recorder.pick(
             c,
+            &over.ends,
             from,
             rest,
             words,
@@ -1690,7 +1923,6 @@ impl<'d> PinyinSession<'d> {
             &text,
             &|x| self.stood_first(x),
             taken,
-            self.pieces.is_empty(),
             own,
             slips,
             in_parts,
@@ -1698,7 +1930,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     // [entries_and_slips] of a sentence with a character no reading of its syllable gives: that one with none
-    fn words_in_parts(&self, c: &Cand, graph: &SyllableGraph) -> (Vec<Word>, BTreeMap<usize, u16>) {
+    fn words_in_parts(&self, c: &Cand, graph: &SyllableGraph) -> (Vec<Word>, Meant) {
         let (mut words, mut readings) = (Vec::new(), Vec::new());
         let mut from = graph.start;
         for (&word, &to) in c.words.iter().zip(&c.ends) {
@@ -1792,7 +2024,7 @@ impl<'d> PinyinSession<'d> {
             reference: Text::new(),
             shown: None,
             own: false,
-            slips: BTreeMap::new(),
+            slips: Meant::new(),
             in_parts: false,
         };
         self.record((!keys_back).then_some(pick));
@@ -1805,9 +2037,13 @@ impl<'d> PinyinSession<'d> {
 
     fn commit(&mut self, text: &[u16], words: &[i32]) -> Snapshot {
         let mut context = self.context.clone();
+        if context.is_empty() {
+            self.recent.clear();
+        }
         context.extend_from_slice(words);
         self.context = context[context.len().saturating_sub(2)..].to_vec();
         self.context_learnable = false;
+        self.ranked_only = false;
         self.recent = if self.learning {
             let mut all = self.recent.clone();
             all.extend_from_slice(text);
@@ -1891,6 +2127,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn drop_context(&mut self) {
+        self.ranked_only = false;
         self.context.clear();
         self.last_entry = None;
         self.recent.clear();
@@ -1903,6 +2140,7 @@ impl<'d> PinyinSession<'d> {
         self.last_read = Read::default();
         // what another input method learned since would not reach the scores the decoder keeps key to key
         self.reset_decoder();
+        self.end_direct();
         if let Some(n) = self.nine_keys.as_mut() {
             n.clear();
         }
@@ -1917,28 +2155,21 @@ impl<'d> PinyinSession<'d> {
         self.predicting = false;
     }
 
+    // what the sentence models read on from; [recent] stays as the app has it, to be known by
     pub(super) fn text_before(&self) -> Text {
-        let mut t = if self.learning { self.recent.clone() } else { Text::new() };
+        // text ending in no word is no reranker context
+        let known = self.learning && !self.context.is_empty();
+        let mut t = if known { self.recent.clone() } else { Text::new() };
         t.extend(self.picked_text());
-        t
+        spaces_as_commas(&t).into_owned()
     }
 
     // the model's pick put first of its part: the first [with] of [sentences], those with the user's words (enforce),
     // or the rest; neither crosses into the other
-    pub(super) fn rerank(&mut self, mut sentences: Vec<Cand>, with: usize) -> Vec<Cand> {
+    pub(super) fn rerank(&mut self, sentences: Vec<Cand>, with: usize) -> Vec<Cand> {
         let before = self.text_before();
-        let Some(r) = self.p.reranker.as_mut() else { return sentences };
-        if sentences.len() < 2 {
-            return sentences;
-        }
-        // one pick a key, over the decoder's order (the large model's count and its agreeing with the first go by it)
-        let texts: Vec<Text> = sentences.iter().map(|c| u16s(&c.text)).collect();
-        let scores: Vec<f32> = sentences.iter().map(|c| c.score).collect();
-        let picked = r.pick(&before, &texts, &scores);
-        let to = if picked < with { 0 } else { with };
-        let c = sentences.remove(picked);
-        sentences.insert(to, c);
-        sentences
+        let after = self.read_after();
+        reranked(self.p.reranker.as_mut(), &before, &after, sentences, with)
     }
 
     pub(super) fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
@@ -2033,41 +2264,50 @@ fn after_chaizi_u(chaizi: &dyn PartsLookup, input: &[u16], from: usize, c: &Cand
         && (if c.words.len() == 1 { c.words[0] } else { NO_WORD }) == NO_WORD
 }
 
+/// [PinyinSession::rerank] by [picker].
+pub(super) fn reranked(
+    picker: Option<&mut Box<dyn SentencePicker + '_>>,
+    before: &[u16],
+    after: &[u16],
+    mut sentences: Vec<Cand>,
+    with: usize,
+) -> Vec<Cand> {
+    let Some(r) = picker.filter(|_| sentences.len() > 1) else { return sentences };
+    // one pick a key, over the decoder's order (the large model's count and its agreeing with the first go by it)
+    let texts: Vec<Text> = sentences.iter().map(|c| [u16s(&c.text), after.to_vec()].concat()).collect();
+    let scores: Vec<f32> = sentences.iter().map(|c| c.score).collect();
+    let picked = r.pick(before, &texts, &scores);
+    let to = if picked < with { 0 } else { with };
+    let c = sentences.remove(picked);
+    sentences.insert(to, c);
+    sentences
+}
+
 impl Session for PinyinSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
-        // read only for 空格上屏联想词
-        let spp = self.p.space_picks_prediction;
-        let was = (spp && self.predicting).then(|| self.texts());
+        let was = self.round();
         let at = self.p.clock.uptime.get();
-        let space = matches!(action, Action::Key { char, .. } if *char == b' ' as u16);
-        let picks = space && self.space_picks_now() && at - self.predictions_at >= SPACE_PICK_AFTER_MS;
-        let s = if picks {
-            self.recording(|r, _| r.settle());
-            let i = self.space_takes();
-            self.pick(i)
-        } else {
+        let picks = self.space.takes(action, at).then(|| self.space_takes()).flatten();
+        let s = match picks {
+            Some(i) => {
+                self.recording(|r, _| r.settle());
+                self.pick(i)
+            }
             // still picked while the space after a pick is applied: its endsInput must not read it
-            self.applied(action)
+            None => self.applied(action),
         };
         // the field's report of the pick's commit is no new step: the next space is still a space
         if !matches!(action, Action::Context(_)) {
-            self.space_picked = picks;
+            self.space.applied(picks.is_some());
         }
-        // each new round of predictions, a tapped one's next too: a space right after it is still a space
-        if spp && self.predicting && Some(self.texts()) != was {
-            self.predictions_at = at;
-        }
-        if !(spp && self.predicting) {
+        let now = self.round();
+        if now.is_none() {
             return s;
         }
-        let now = self.space_picks_now();
-        Snapshot {
-            space_picks: if now { self.space_takes() } else { -1 },
-            space_marks: true,
-            space_picks_in: if now { 0.max(self.predictions_at + SPACE_PICK_AFTER_MS - at) } else { 0 },
-            ..s
-        }
+        // a tapped one's next too: a space right after it is still a space
+        self.space.round(&was, now, at);
+        self.space.marked(s, self.space_takes(), at)
     }
 
     fn ends_input(&self, c: u16) -> bool {
@@ -2079,7 +2319,7 @@ impl Session for PinyinSession<'_> {
         let reads_key = self.p.segmenter.reads(c) && (!self.input.is_empty() || ZhuyinKeys::tone_of(c) == 0);
         let one_separates = self.nine_keys.as_ref().is_some_and(|n| n.one_separates);
         let space = b' ' as u16;
-        c == space && self.space_picks_now()
+        c == space && self.space_takes().is_some()
             || reads_key
             || c == CHAIZI && self.input.is_empty() && self.p.chaizi.key() == c
             || !self.input.is_empty() && separates(c, one_separates)
@@ -2183,6 +2423,31 @@ impl Session for PinyinSession<'_> {
             .then(|| self.picked_text())
     }
 
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        let Some(code) = self.last_read.direct.as_ref().and_then(|d| d.code_shown(text, hint)) else {
+            return Vec::new();
+        };
+        let mut over = vec![Text::new(); code_point_count(text)];
+        over.pop();
+        over.push(code.clone());
+        over
+    }
+
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.direct.as_mut()?.by_key = on;
+        if self.predicting || self.input.is_empty() || self.held.is_some() {
+            return None;
+        }
+        self.sync();
+        self.read();
+        Some(self.snapshot(Text::new(), true))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.sync();
+        self.template_of(&self.at(index)?)
+    }
+
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
         None
     }
@@ -2206,7 +2471,15 @@ impl Session for PinyinSession<'_> {
         self.drop_context();
     }
 
-    // a key the app took (an arrow, Enter) moved the cursor or changed the text with no Context following
+    fn before_cursor(&self) -> Text {
+        self.recent.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.take_text(before, true, &[]);
+        self.ranked_only = true;
+    }
+
     fn last_commit(&self) -> Option<Commit> {
         self.recorder.last_recorded.clone()
     }
@@ -2223,7 +2496,9 @@ impl Session for PinyinSession<'_> {
     fn piece_held(&self) -> Option<usize> {
         self.held.as_ref().filter(|h| h.mark.is_none()).map(|_| self.pieces.len())
     }
+}
 
+impl LookUpSession for PinyinSession<'_> {
     fn hand_back(&mut self) -> HandedBack {
         self.put_back_read();
         self.sync();

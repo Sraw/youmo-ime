@@ -7,14 +7,14 @@ mod drawn;
 pub mod guard;
 mod import;
 mod layouts;
-pub mod names;
+pub use youmo_skin_zip::names;
 pub mod png;
 pub mod said;
 pub mod skins;
 mod store;
 pub mod trial;
 
-pub use chosen::{BUILT_IN, BuiltIn, Shown, Slots, built_in, named, picked, shown};
+pub use chosen::{BUILT_IN, BuiltIn, Shown, Slots, built_in, kept, named, picked, shown};
 pub use drawn::{Copy, DRAWN, Drawn, ToDraw, copy_name, drawn, may_try, ready, refusal, refuse, to_draw, tried};
 pub use import::{Import, Opened, Refused, open, open_here};
 pub use layouts::{Layouts, MAX_USER_LAYOUTS, Made};
@@ -35,13 +35,24 @@ pub trait Codec {
 
     fn font_reads(&self, file: &Path) -> bool;
 
+    /// Whether the user has let the import go: a skin's conversion ends at its next picture.
+    fn let_go(&self) -> bool {
+        false
+    }
+
     /// Not premultiplied; none for what is no image, or one past `most` pixels (told by its header, before decoding).
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels>;
 
     /// AES-256-CBC with PKCS#7 by `skin::files::SOGOU_KEY` and `SOGOU_IV`; none where the padding is wrong, or from a
     /// codec without the cipher (the iPhone's, which the workspace's `--all-features` builds with this on).
     #[cfg(feature = "sealed-skins")]
-    fn unseal(&self, _sealed: &[u8]) -> Option<Vec<u8>> {
+    fn unseal(&self, _sealed: &[u8]) -> Option<Box<dyn std::io::Read + '_>> {
         None
+    }
+
+    /// How large the files of a sealed skin may be: a phone low on memory takes less than the limit.
+    #[cfg(feature = "sealed-skins")]
+    fn most_unsealed(&self) -> i32 {
+        i32::MAX
     }
 }

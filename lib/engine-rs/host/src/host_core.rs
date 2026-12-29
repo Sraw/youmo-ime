@@ -17,13 +17,13 @@ use crate::chinese_modules::{ChineseModules, ModuleFiles};
 use crate::chttrans::CurrentIm;
 use crate::engine_options::EngineOptions;
 use crate::formatted_text::{FormattedText, TextFormatFlag};
-use crate::host_events::{CandidateEntry, HostEvent, Persist};
+use crate::host_events::{CandidateEntry, CandidateNow, HostEvent, Persist};
 use crate::input_context::{Capability, InputContext};
 use crate::input_contexts::{DEFAULT_CAPACITY, InputContexts, Switch, SwitchReason};
 use crate::key::{ForwardKeyEvent, InvokeAction, InvokeActionEvent, Key, KeyEvent, KeyStates, KeySyms, UNICODE};
 use crate::key_pipeline::{KeyPipeline, KeyStages};
 use crate::key_router::{
-    EngineCandidateList, EngineWord, HostStrings, KeyRouter, PunctuationMarks, RouterHost, RouterOptions, Typed,
+    self, EngineCandidateList, EngineWord, HostStrings, KeyRouter, PunctuationMarks, RouterHost, RouterOptions, Typed,
     is_chinese,
 };
 use crate::module_configs;
@@ -38,25 +38,11 @@ pub const INFO_MILLIS: i64 = 1000;
 pub const GROUP_INFO_DELAY: i64 = 30;
 const BULK_FIRST: i32 = 16;
 
-/// `InputMethodCatalog.LISTED`: name, label, language.
-const LISTED: [(&str, &str, &str); 9] = [
-    (im::PINYIN, "拼", "zh_CN"),
-    (im::SHUANGPIN, "双", "zh_CN"),
-    (im::WUBI, "五", "zh_CN"),
-    (im::CANGJIE, "倉", "zh_CN"),
-    (im::ZIRANMA, "自", "zh_CN"),
-    (im::ERBI, "二", "zh_CN"),
-    (im::WUBI_PINYIN, "五", "zh_CN"),
-    (im::STROKE, "笔", "zh_CN"),
-    (im::ENGLISH, "En", "en"),
-];
-
-fn listed(name: &str) -> Option<&'static (&'static str, &'static str, &'static str)> {
-    LISTED.iter().find(|l| l.0 == name)
-}
-
 fn current_im(name: &str) -> CurrentIm<'_> {
-    CurrentIm { name: Some(name), language: listed(name).map(|l| l.2) }
+    CurrentIm {
+        name: Some(name),
+        language: im::listed(name).map(|l| if key_router::is_chinese(l.id) { "zh_CN" } else { "en" }),
+    }
 }
 
 /// What the host core is made with besides the engine and the modules.
@@ -76,7 +62,7 @@ pub struct HostSetup {
 impl HostSetup {
     /// What the engines list, as [Self::new] takes it.
     pub fn available() -> Vec<String> {
-        LISTED.iter().map(|l| l.0.to_string()).collect()
+        im::LISTED.iter().map(|l| l.id.to_string()).collect()
     }
 
     pub fn new(profile: Profile) -> Self {
@@ -123,7 +109,7 @@ struct Overlay {
 #[derive(Clone, Debug)]
 enum Word {
     Engine(EngineWord),
-    Temp { owner: TempOwner, index: usize, text: Text, comment: Text, as_is: bool },
+    Temp { owner: TempOwner, index: usize, text: Text, comment: Text, as_is: bool, template: Option<String> },
 }
 
 impl Word {
@@ -143,6 +129,13 @@ impl Word {
 
     fn as_is(&self) -> bool {
         matches!(self, Word::Temp { as_is: true, .. })
+    }
+
+    fn template(&self) -> Option<&String> {
+        match self {
+            Word::Engine(w) => w.template.as_ref(),
+            Word::Temp { template, .. } => template.as_ref(),
+        }
     }
 
     fn readings(&self) -> &[Text] {
@@ -317,7 +310,7 @@ pub struct HostCore<'e> {
     auto_level: ModelLevel,
     /// 0 the bulk list, else the hardware keyboard's paged window (`setCandidatePagingMode`).
     pub paging_mode: i32,
-    scheme: Option<&'static str>,
+    scheme: Option<String>,
     reading: Option<ReadingStyle>,
     /// The layout's own grouped keys (`EngineBridge.syncOwnKeys`), into the settings and the temp modes.
     own_keys: Option<Vec<String>>,
@@ -515,17 +508,12 @@ impl<'e> HostCore<'e> {
                 if has_focus {
                     return;
                 }
-                // another app bound before the focused one unbound: its cleared panel goes nowhere, so send this one's
-                let replaced = h.contexts.focused();
-                if let Some(r) = replaced {
-                    h.focus_out_ic(r);
+                if let Some(replaced) = h.contexts.focused() {
+                    h.focus_out_ic(replaced);
                 }
                 h.contexts.focus(uid, true);
                 h.activate_input_method(uid);
                 h.focus_in(uid);
-                if replaced.is_some() {
-                    h.update_panel(uid);
-                }
             } else if has_focus {
                 h.focus_out_ic(uid);
             }
@@ -539,6 +527,12 @@ impl<'e> HostCore<'e> {
     }
 
     fn focus_out_ic(&mut self, uid: i32) {
+        // now: once its time is up the context may no longer be the active one, and its empty panel goes nowhere
+        self.hide_input_method_info(uid);
+        // another app bound before this one is left: this one's cleared panel goes nowhere either, so send that one's
+        if let Some(active) = self.contexts.active().filter(|&a| a != uid) {
+            self.update_panel(active);
+        }
         self.contexts.focus(uid, false);
         let Some(ic) = self.contexts.get(uid) else { return };
         if !ic.has(Capability::CLIENT_UNFOCUS_COMMIT) {
@@ -578,7 +572,16 @@ impl<'e> HostCore<'e> {
             self.s.hand_back(key, release, timestamp);
             return false;
         }
+        let picked = key.states & KeyStates::PICKED != 0 && !release;
+        let key = Key::new(key.sym, key.states & !KeyStates::PICKED);
+        // a temp mode reads it as any other key
+        let picked = picked && !self.in_temp_mode(uid) && self.with_router(uid, |r, _, im, _| r.types_picked(im, key));
+        // a prediction is not what is typed
+        if picked && !self.with_router(uid, |_, ic, _, _| KeyRouter::predicting(ic)) {
+            self.commit_first();
+        }
         let mut e = KeyEvent::new(key, release, is_virtual, timestamp, payload);
+        e.picked = picked;
         self.dispatch(uid, &mut e);
         e.accepted()
     }
@@ -650,7 +653,10 @@ impl<'e> HostCore<'e> {
             let ic = h.contexts.get_mut(uid).expect("active");
             ic.preedit_enabled = false;
             let mut out = Vec::new();
-            h.s.modules.as_mut().expect("checked").quick_phrase.start(ic, &mut out);
+            let m = h.s.modules.as_mut().expect("checked");
+            // the keys go to the first one open, whichever shows
+            temp_mode_manager::reset(&mut m.temp_modes(), ic, &mut out);
+            m.quick_phrase.start(ic, &mut out);
             h.temp_told(uid, out);
         })
     }
@@ -728,8 +734,13 @@ impl<'e> HostCore<'e> {
         self.event(|h| {
             let Some(uid) = h.contexts.active() else { return };
             let Some(m) = h.s.modules.as_mut() else { return };
-            let mut out = Vec::new();
-            m.unicode.start(h.contexts.get_mut(uid).expect("active"), &mut out);
+            let ic = h.contexts.get_mut(uid).expect("active");
+            let (mut out, mut shown) = (Vec::new(), Vec::new());
+            // quick input ended only where this one opens: its table may be missing
+            if m.unicode.start(ic, &mut shown) && m.quick_phrase.is_active(ic) {
+                m.quick_phrase.reset(ic, &mut out);
+            }
+            out.extend(shown);
             h.temp_told(uid, out);
         })
     }
@@ -759,15 +770,15 @@ impl<'e> HostCore<'e> {
             page_size: options.page_size_value(),
             english_suggest: options.suggests_english(),
             hardware_english: self.desk_english.is_some(),
+            chaizi: options.chaizi(),
         };
         let mut settings = options.to_settings(self.auto_level);
         settings.own_keys = self.own_keys.clone();
         settings.english_sentence_caps = self.sentence_caps;
         settings.english_desk = self.desk_english.is_some();
         settings.english_desk_autocorrect = self.desk_english == Some(true);
-        let scheme = settings.scheme_name();
-        let scheme_changed = self.scheme.is_some_and(|s| s != scheme);
-        self.scheme = Some(scheme);
+        let scheme_changed = self.scheme.as_ref().is_some_and(|s| *s != settings.shuangpin);
+        self.scheme = Some(settings.shuangpin.clone());
         let reading_changed = self.reading.is_some_and(|r| r != settings.candidate_reading);
         self.reading = Some(settings.candidate_reading);
         self.send_settings(settings);
@@ -852,6 +863,25 @@ impl<'e> HostCore<'e> {
         self.event(|h| {
             let Some(uid) = h.focused_active() else { return };
             h.with_router(uid, |r, ic, im, sv| r.reset(ic, im, drop, sv));
+            KeyStages::reset(h, uid);
+        })
+    }
+
+    /// The cursor left where it was: [reset](Self::reset), but with nothing typed the engine is not reset, which would
+    /// have it take the field's text for another's. The host's own state (temp modes, quotes) starts anew all the same.
+    pub fn cursor_left(&mut self) {
+        let typed = |h: &mut Self| {
+            let uid = h.focused_active()?;
+            let ic = h.contexts.get_mut(uid)?;
+            let idle = ic.panel.preedit.is_empty() && (ic.panel.candidate_list.is_none() || KeyRouter::predicting(ic));
+            Some(!idle)
+        };
+        if typed(self) != Some(false) {
+            return self.reset(true);
+        }
+        self.event(|h| {
+            let Some(uid) = h.focused_active() else { return };
+            h.with_router(uid, |r, ic, im, sv| r.drop_predictions(ic, im, sv));
             KeyStages::reset(h, uid);
         })
     }
@@ -949,6 +979,25 @@ impl<'e> HostCore<'e> {
             }
         }
         self.entries(uid, &words)
+    }
+
+    /// What candidate `index` says now, of variables; none for another.
+    pub fn candidate_now(&mut self, index: i32) -> Option<Text> {
+        let uid = self.contexts.active()?;
+        let word = self.candidate_at(uid, index)?;
+        self.word_now(uid, word)
+    }
+
+    /// As [Self::candidate_now], `index` as [Self::candidates] counts whatever is paged.
+    pub fn candidate_of_all_now(&mut self, index: i32) -> Option<Text> {
+        let uid = self.contexts.active()?;
+        let word = self.of_all(uid, index)?;
+        self.word_now(uid, word)
+    }
+
+    fn word_now(&mut self, uid: i32, word: Word) -> Option<Text> {
+        word.template()?;
+        self.entries(uid, &[(Text::new(), word)]).pop()?.now.map(|now| now.text)
     }
 
     /// `getCandidateAction`: `(id, label)`s.
@@ -1115,6 +1164,11 @@ impl<'e> HostCore<'e> {
         m.punctuation.keys_with(self.contexts.group.input_methods.first().is_some_and(|i| is_chinese(i)))
     }
 
+    /// What each punctuation key types under a Chinese input method, whichever the group's first is: the settings' keys.
+    pub fn chinese_punctuation_keys(&self) -> Vec<(Text, Text)> {
+        self.s.modules.as_ref().map_or_else(Vec::new, |m| m.punctuation.keys_with(true))
+    }
+
     /// `currentIme`.
     pub fn current_input_method(&self) -> String {
         match self.contexts.active() {
@@ -1201,7 +1255,7 @@ impl<'e> HostCore<'e> {
     /// `Instance::activateInputMethod`.
     fn activate_input_method(&mut self, uid: i32) {
         let im = self.contexts.input_method_of(uid);
-        let chinese = listed(&im).is_some_and(|l| l.2 == "zh_CN");
+        let chinese = key_router::is_chinese(&im);
         if let Some(m) = self.s.modules.as_mut() {
             let mut told = Vec::new();
             m.activated(uid, chinese, &mut told);
@@ -1219,7 +1273,7 @@ impl<'e> HostCore<'e> {
             return;
         }
         let im = self.contexts.input_method_of(uid);
-        let display = listed(&im).map_or(im.clone(), |l| l.1.to_string());
+        let display = im::listed(&im).map_or(im.clone(), |l| l.label.to_string());
         let Some(ic) = self.contexts.get_mut(uid) else { return };
         let serial = ic.serial;
         ic.panel.overlay_message = display.clone();
@@ -1344,7 +1398,8 @@ impl<'e> HostCore<'e> {
             }
             (list.candidate(index), list.global(index))
         };
-        Some(Word::Temp { owner, index: global as usize, text: c.text.clone(), comment: c.comment(), as_is: c.as_is })
+        let (text, template) = (c.text.clone(), c.template.clone());
+        Some(Word::Temp { owner, index: global as usize, text, comment: c.comment(), as_is: c.as_is, template })
     }
 
     fn of_all(&mut self, uid: i32, index: i32) -> Option<Word> {
@@ -1428,7 +1483,7 @@ impl<'e> HostCore<'e> {
         match word {
             Word::Engine(w) => self.with_router(uid, |r, ic, _, sv| r.pick(ic, w, sv)),
             Word::Temp { owner: TempOwner::Punctuation, index, .. } => {
-                self.with_router(uid, |r, ic, _, sv| r.select_punctuation(ic, *index, sv))
+                self.with_router(uid, |r, ic, im, sv| r.select_punctuation(ic, im, *index, sv))
             }
             Word::Temp { owner, index, .. } => {
                 let Some(m) = self.s.modules.as_mut() else { return };
@@ -1476,7 +1531,19 @@ impl<'e> HostCore<'e> {
                 let readings = if w.readings().len() == points { w.readings().to_vec() } else { Vec::new() };
                 let label = if label.is_empty() { Text::new() } else { self.s.filter_text(uid, &im, label) };
                 let comment = self.s.filter_text(uid, &im, w.comment());
-                CandidateEntry { label, text, comment, readings }
+                let now = w.template().map(|t| {
+                    let text = match w {
+                        Word::Engine(_) => {
+                            let filled = self.s.engine.filled(t).map(|f| u16s(&f));
+                            filled.map_or_else(|| text.clone(), |f| self.s.filter_text(uid, &im, &f))
+                        }
+                        Word::Temp { .. } => {
+                            self.s.modules.as_ref().map_or_else(|| text.clone(), |m| m.quick_phrase.listed(t))
+                        }
+                    };
+                    CandidateNow { text, template: t.clone() }
+                });
+                CandidateEntry { label, text, comment, readings, now }
             })
             .collect();
         if ahead {
@@ -1497,6 +1564,7 @@ impl<'e> HostCore<'e> {
                 self.s.events.push(HostEvent::Paged {
                     candidates: Vec::new(),
                     cursor_index: -1,
+                    lead_in: 0,
                     has_prev: false,
                     has_next: false,
                     layout_hint: LayoutHint::NotSet,
@@ -1508,10 +1576,17 @@ impl<'e> HostCore<'e> {
                 (0..size).filter_map(|i| self.on_page(uid, i as i32).map(|w| (self.label(uid, i), w))).collect();
             let page = self.entries(uid, &words);
             let pageable = self.pageable(uid, list);
-            let (cursor_index, layout_hint) = self.cursor_and_hint(uid, list);
+            let (cursor_index, lead_in, layout_hint) = self.cursor_and_hint(uid, list);
             let has_prev = pageable && self.has_prev(uid, list);
             let has_next = pageable && self.has_next(uid, list);
-            self.s.events.push(HostEvent::Paged { candidates: page, cursor_index, has_prev, has_next, layout_hint });
+            self.s.events.push(HostEvent::Paged {
+                candidates: page,
+                cursor_index,
+                lead_in,
+                has_prev,
+                has_next,
+                layout_hint,
+            });
             return;
         }
         let Some(list) = list else {
@@ -1553,14 +1628,16 @@ impl<'e> HostCore<'e> {
         self.s.events.push(HostEvent::Candidates { total, candidates, predicting, lead, lead_in });
     }
 
-    fn cursor_and_hint(&self, uid: i32, list: PanelList) -> (i32, LayoutHint) {
-        let Some(ic) = self.contexts.get(uid) else { return (-1, LayoutHint::NotSet) };
+    // the page's highlighted one, in how many ms it is, and how the page is laid out
+    fn cursor_and_hint(&self, uid: i32, list: PanelList) -> (i32, i64, LayoutHint) {
+        let none = (-1, 0, LayoutHint::NotSet);
+        let Some(ic) = self.contexts.get(uid) else { return none };
         match list {
-            PanelList::Engine => {
-                (ic.property_if_made::<EngineCandidateList>().map_or(-1, |l| l.cursor_index()), LayoutHint::NotSet)
-            }
+            PanelList::Engine => ic
+                .property_if_made::<EngineCandidateList>()
+                .map_or(none, |l| (l.cursor_index(), l.lead_in, LayoutHint::NotSet)),
             PanelList::Temp(owner) => {
-                self.s.temp_list(ic, owner).map_or((-1, LayoutHint::NotSet), |l| (l.cursor_index(), l.layout_hint))
+                self.s.temp_list(ic, owner).map_or(none, |l| (l.cursor_index(), 0, l.layout_hint))
             }
         }
     }
@@ -1624,6 +1701,13 @@ impl KeyStages for HostCore<'_> {
     }
 
     fn key_result(&mut self, uid: i32, e: &KeyEvent) {
+        if self.router.take_passed() {
+            let wide = self.s.modules.as_ref().and_then(|m| m.full_width.key_hook(&m.status_area, uid, e.key(), false));
+            let half = char::from_u32(KeySyms::to_unicode(e.key().sym) as u32).filter(|_| !e.accepted());
+            if let Some(text) = wide.or(half.map(|c| c.encode_utf16(&mut [0; 2]).to_vec())) {
+                self.with_router(uid, |r, ic, im, sv| r.app_typed(ic, im, &text, sv));
+            }
+        }
         let Some(m) = self.s.modules.as_mut() else { return };
         let mut told = Vec::new();
         m.punctuation.key_result(uid, e.key(), e.release, e.accepted(), &mut told);

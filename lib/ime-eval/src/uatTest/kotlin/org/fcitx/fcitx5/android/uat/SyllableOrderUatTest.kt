@@ -10,10 +10,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/03-t9.md and uat/06-pinyin.md: the syllable bar the code line's first, then longer first, on the nine, 14 and 18 keys. */
 class SyllableOrderUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private class Bar(val why: String, val keys: String, val preedit: String, val bar: List<String>)
 

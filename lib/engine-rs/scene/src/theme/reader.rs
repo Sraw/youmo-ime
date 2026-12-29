@@ -1,4 +1,4 @@
-//! Kotlin `ThemeReader`: a theme file read and checked, theme-4.xsd's rules plus what an import checks beyond them.
+//! A theme file read and checked, theme-4.xsd's rules plus what an import checks beyond them.
 use super::colors::{Argb, ColorExpr};
 use super::features;
 use super::model::{KeySound, Meta, Picture, Style, SystemColors, Theme};
@@ -16,9 +16,9 @@ use std::rc::Rc;
 
 pub const NAMESPACE: &str = "https://youmo-ime/theme/4";
 pub const MAX_STYLES: usize = 1000;
-/// A pack's, Kotlin's `LookTheme.MAX_STYLES`: an App theme's single keys each with a face of their own, written as 4.0.
+/// A pack's, `LookTheme.MAX_STYLES` in the app: an App theme's single keys each with a face of their own, written as 4.0.
 pub const PACK_MAX_STYLES: usize = 4100;
-/// A theme's selectors over all of its styles, Kotlin's `ThemeReader.MAX_SELECTORS`: each is asked of every key drawn.
+/// A theme's selectors over all of its styles, each is asked of every key drawn.
 pub const MAX_SELECTORS: usize = 20_000;
 const MAX_FONTS: usize = 4;
 const MAX_ICONS: usize = 200;
@@ -91,7 +91,6 @@ fn preview_ok(s: &str) -> bool {
         && it.all(|c| !bad(c))
 }
 
-/// Kotlin `ThemeReader.theme(source, …)`.
 pub fn theme(source: &str, system: &SystemColors, app_version: Option<&str>, max_styles: usize) -> Parsed<Theme> {
     match xml::parse(source, false) {
         Parsed::Failed(p) => Parsed::Failed(p),
@@ -112,7 +111,7 @@ pub(super) fn distinct<T: Clone + Eq + Hash>(v: impl IntoIterator<Item = T>) -> 
     v.into_iter().filter(|x| seen.insert(x.clone())).collect()
 }
 
-/// Kotlin `ThemeReader.theme(root, …)`: a theme comes from anywhere, so whatever goes wrong reading it is a problem.
+/// A theme comes from anywhere, so whatever goes wrong reading it is a problem.
 pub fn theme_of(
     root: &XmlElement,
     system: &SystemColors,
@@ -708,7 +707,7 @@ fn style(
             oput(&mut values, prop, v);
         }
     }
-    reserved += sizes_and_reserved(el, &mut a, colors, sels, &mut values);
+    reserved += sizes_and_reserved(el, &mut a, sels, &mut values);
     reserved += features::old_sticker(&mut values, el.line, a.problems);
     a.done();
     if selectors.is_some() {
@@ -735,7 +734,6 @@ fn style(
 fn sizes_and_reserved(
     el: &XmlElement,
     a: &mut Attributes<'_>,
-    colors: &HashSet<&str>,
     sels: &[Selector],
     values: &mut OMap<String, Value>,
 ) -> i32 {
@@ -753,16 +751,29 @@ fn sizes_and_reserved(
             oput(values, "height".into(), Value::Percent(h));
         }
     }
+    let mut ignored = 0;
+    let tools = !sels.is_empty() && sels.iter().all(|s| s.widget == "toolbar" || s.tool().is_some());
+    if tools && el.get("height").is_some() {
+        // up to 0.8.0 any height= here was taken with a warning: a theme written then still imports
+        match a.string("height").as_deref().and_then(values::tool_icon) {
+            Some(h) => oput(values, "height".into(), Value::Percent(h)),
+            None => {
+                let (least, most) = (values::MIN_TOOL_ICON as i32, values::MAX_TOOL_ICON as i32);
+                a.warn(format!("height= on the toolbar is {least}%–{most}%, ignored"));
+                ignored = 1;
+            }
+        }
+    }
     let skip: &[&str] = if keyboards {
         &values::KEYBOARD_SIZES
     } else if handles {
         &values::HANDLE_SIZES
-    } else if bars {
+    } else if bars || tools {
         &["height"]
     } else {
         &[]
     };
-    sized + reserved_props(el, a, colors, skip)
+    sized + ignored + reserved_props(el, a, skip)
 }
 
 fn grip(el: &XmlElement, a: &mut Attributes<'_>, values: &mut OMap<String, Value>) {
@@ -800,9 +811,6 @@ fn frame(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: &mut Pro
 
 // a later version's, or an input method the app lacks (misspelt, a missing table)
 fn selector_warnings(el: &XmlElement, p: &mut Problems, sels: &[Selector]) {
-    for r in distinct(sels.iter().filter_map(Selector::reserved)) {
-        p.warn(el.line, ignored(&r));
-    }
     let ims = distinct(
         sels.iter()
             .flat_map(|s| s.scenes.iter())
@@ -931,6 +939,7 @@ fn unread(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: &mut Pr
     unread_by_window(sels, &props, line, p);
     unread_by_panel(sels, &props, line, p);
     unread_by_bar(sels, values, line, p);
+    unread_by_tools(sels, &props, line, p);
     // a panel's native view takes a colour; a picture or image fill is the scene's alone (PanelLooks.fill)
     if let Some(Value::OfFill(f)) = oget(values, "fill")
         && !matches!(f, Fill::Solid(_))
@@ -1114,7 +1123,7 @@ fn bar_reads_of(widget: &str) -> Vec<&'static str> {
         "candidate" => vec!["fill", "radius", "inset", "padding", "gap", "color", "font", "weight", "label-style"],
         "candidates-divider" | "candidates-panel" => vec!["fill"],
         "preedit" => vec!["color", "underline", "cursor-color"],
-        "toolbar" => vec!["fill", "radius", "icon-color"],
+        "toolbar" => vec!["fill", "radius", "icon-color", "height"],
         _ => panic!("no bar reads for {widget}"),
     }
 }
@@ -1134,14 +1143,20 @@ fn unread_by_bar(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: 
         }
     }
     // the bar is one over every window form (never floating, split or one-handed): such a selector never matches
-    let unplaced = distinct(sels.iter().filter(|s| selector::BAR_WIDGETS.contains(&s.widget.as_str())).flat_map(|s| {
-        s.scenes
-            .iter()
-            .filter(|x| ["floating", "split", "one-handed"].contains(&x.as_str()))
-            .map(move |x| format!("@{x} {}", s.widget))
-    }));
-    for it in unplaced {
+    let on_bar = |s: &&Selector| selector::BAR_WIDGETS.contains(&s.widget.as_str()) || s.tool().is_some();
+    let bars_in = |never: &dyn Fn(&str) -> bool| {
+        distinct(sels.iter().filter(on_bar).flat_map(|s| {
+            let on = s.tool().map_or_else(|| s.widget.clone(), |b| format!("toolbar/{b}"));
+            let mut scenes: Vec<&String> = s.scenes.iter().filter(|x| never(x)).collect();
+            scenes.sort();
+            scenes.into_iter().map(|x| format!("@{x} {on}")).collect::<Vec<_>>()
+        }))
+    };
+    for it in bars_in(&|x| ["floating", "split", "one-handed"].contains(&x)) {
         p.warn(line, format!("{it} never matches: the bar is the same over a floating, split or one-handed keyboard"));
+    }
+    for it in bars_in(&|x| x.contains('=')) {
+        p.warn(line, format!("{it} never matches: the bar is the same for every input method, field and layout"));
     }
     let mut seen: Vec<(String, Set, Option<String>)> = Vec::new();
     for s in sels.iter().filter(|s| selector::BAR_WIDGETS.contains(&s.widget.as_str())) {
@@ -1182,6 +1197,22 @@ fn unread_by_bar(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: 
                 line,
                 "fill= on bar is a colour or picture(…): a gradient or an image is not drawn there, none drawn",
             );
+        }
+    }
+}
+
+// one button of the bar: its icon's size alone, the same lit, pressed and at rest
+fn unread_by_tools(sels: &[Selector], props: &[&str], line: i32, p: &mut Problems) {
+    let tools = sels.iter().filter_map(|s| Some((s.tool()?, s)));
+    let (known, unknown): (Vec<_>, Vec<_>) = tools.partition(|(name, _)| icons::BAR.contains(name));
+    for (name, _) in unknown {
+        p.warn(line, format!("toolbar/{name} is no button of the toolbar: it does nothing"));
+    }
+    for (name, s) in known {
+        let bare = s.states.is_empty() && s.part.is_none() && s.classes.is_empty() && s.roles.is_empty();
+        let said = if bare { "it reads height" } else { "it reads nothing but as toolbar/<button>, in no state" };
+        for prop in props.iter().filter(|x| !bare || **x != "height") {
+            p.warn(line, format!("{prop}= on toolbar/{name}{} does nothing: {said}", states_text(&s.states)));
         }
     }
 }
@@ -1279,20 +1310,13 @@ fn sizes(el: &XmlElement, a: &mut Attributes<'_>, sels: &[Selector], values: &mu
     ignored_n
 }
 
-fn reserved_props(el: &XmlElement, a: &mut Attributes<'_>, colors: &HashSet<&str>, skip: &[&str]) -> i32 {
+fn reserved_props(el: &XmlElement, a: &mut Attributes<'_>, skip: &[&str]) -> i32 {
     let given: Vec<&str> =
         values::RESERVED_NAMES.iter().copied().filter(|x| el.get(x).is_some() && !skip.contains(x)).collect();
     for prop in &given {
-        let Some(list) = a.value(prop, &format!("a value of {prop}"), |raw| values::reserved(prop, raw).flatten())
-        else {
-            continue;
-        };
-        for r in list.iter().flat_map(ColorExpr::refs) {
-            if !colors.contains(r.as_str()) {
-                a.problem(format!("@{r} is no colour"));
-            }
+        if a.value(prop, &format!("a value of {prop}"), |raw| values::reserved(prop, raw)).is_some() {
+            a.problems.warn(el.line, ignored(&format!("{prop}=")));
         }
-        a.problems.warn(el.line, ignored(&format!("{prop}=")));
     }
     given.len() as i32
 }

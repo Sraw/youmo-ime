@@ -259,6 +259,40 @@ export class StickerOp extends Op {
 // youmo-scene's KeyState::ALL order
 const PRESSED = 0;
 
+// anti-aliasing, a border, a letter's overhang
+const REACH_LEAST = 24;
+
+// what the theme placed or cut past the key's bounds
+function boxOf(op: Op): Box | undefined {
+  return op instanceof FillOp || op instanceof GradientOp || op instanceof NineSliceOp || op instanceof StrokeOp ||
+    op instanceof RippleOp ? op.shape.bounds : op instanceof StickerOp || op instanceof IconOp ? op.box : undefined;
+}
+
+/** How far past [bounds] (px) [ops] draw: their shadows, whose blur is gone within twice its radius, and what is larger
+ *  than the key. */
+export function reachOf(bounds: Box, ops: Op[]): number {
+  let far = REACH_LEAST;
+  for (const op of ops) {
+    if (op instanceof ShadowOp) {
+      const s = op as ShadowOp;
+      const b = s.shape.bounds;
+      const out = Math.max(bounds.left - b.left, bounds.top - b.top, b.right - bounds.right, b.bottom - bounds.bottom);
+      far = Math.max(far, out + 2 * s.blur + 2);
+    } else if (op instanceof TextOp) {
+      const s = (op as TextOp).shadow;
+      if (s !== undefined) {
+        far = Math.max(far, Math.hypot(s.dx, s.dy) + 2 * s.blur + 2);
+      }
+    } else {
+      const b = boxOf(op);
+      if (b !== undefined) {
+        far = Math.max(far, REACH_LEAST + Math.max(bounds.left - b.left, bounds.top - b.top, b.right - bounds.right, b.bottom - bounds.bottom));
+      }
+    }
+  }
+  return Math.ceil(far);
+}
+
 export class KeyNode {
   id: string = '';
   copy: number = 0;
@@ -291,6 +325,29 @@ export class KeyNode {
   effect: KeyEffect | undefined = undefined;
   // the theme's press motion, where it has one
   press: PressMotion | undefined = undefined;
+
+  private far: number | undefined = undefined;
+  private within: Box | undefined = undefined;
+
+  /** Where any of its faces is drawn, on whole px: a clip through a pixel would leave a seam. */
+  drawnIn(): Box {
+    const far = this.reach();
+    const b = this.bounds;
+    this.within ??= new Box(Math.floor(b.left) - far, Math.floor(b.top) - far, Math.ceil(b.right) + far, Math.ceil(b.bottom) + far);
+    return this.within;
+  }
+
+  /** How far past [bounds] any of its faces is drawn (px): [reachOf]. */
+  reach(): number {
+    if (this.far === undefined) {
+      let far = REACH_LEAST;
+      this.faces.forEach((ops: Op[]) => {
+        far = Math.max(far, reachOf(this.bounds, ops));
+      });
+      this.far = far;
+    }
+    return this.far;
+  }
 
   /** The face drawn for the key's states, pressed or not. */
   ops(pressed: boolean): Op[] {
@@ -339,6 +396,8 @@ export class SlotNode {
   // a scroll slot's list and how many of its items are in view at once
   list: string | undefined = undefined;
   show: number = 0;
+  // a scroll slot's items go side by side, scrolled left and right
+  across: boolean = false;
 
   // a list over it shows its items here, not in the keys' gap around it, as Android's ScrollColumn padded by the gap:
   // its fills (the look's face and depth), else its border line, else the slot inset by the gap [keys] are inset by
@@ -774,7 +833,7 @@ export class SceneBytes {
       this.f64();
     }
     s.list = this.optStr();
-    this.u8(); // direction
+    s.across = this.u8() === 1;
     s.show = this.i32();
     return s;
   }

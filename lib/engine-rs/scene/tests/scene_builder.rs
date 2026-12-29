@@ -1,4 +1,4 @@
-//! Kotlin SceneBuilderTest: what SceneBuilder works out beyond the steps' own tests: defaults the app may leave out,
+//! What SceneBuilder works out beyond the steps' own tests: defaults the app may leave out,
 //! the side a board docks to, never a panic. Its profiler phases (`Phases`) are not ported: the Rust engine has none.
 mod common;
 use common::*;
@@ -83,7 +83,7 @@ fn key_classes_are_the_layouts_own() {
 // every snapshot's scene, in turn, through one theme's cascades, the same text as made alone
 #[test]
 fn kept_cascades_make_the_same_scenes() {
-    let dark = common::shots::theme("material-dark.xml");
+    let dark = common::shots::theme("material-dark.xml").read();
     for theme in [material_light(), dark.clone()] {
         let kept = Cascades::new(theme.clone());
         for (name, board, env, _) in common::shots::drawn() {
@@ -165,6 +165,7 @@ fn get<'a>(k: &'a [KeyNode], id: &str) -> &'a KeyNode {
 }
 
 // round 3: read as theme 3.0 read them, the space with the input method's name, a label spelt only on a group key
+// @Uat("KB-92")
 #[test]
 fn keys_are_read_as_they_were() {
     let block = forms::block();

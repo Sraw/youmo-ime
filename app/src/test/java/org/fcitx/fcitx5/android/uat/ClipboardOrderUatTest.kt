@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.TextView
 import androidx.paging.PagingSource
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -16,6 +15,7 @@ import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.inLandscape
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -40,7 +40,7 @@ class ClipboardOrderUatTest {
 
     private fun s(id: Int) = h.service.getString(id)
 
-    private fun order(favorites: Boolean = false) = runBlocking {
+    private fun order(favorites: Boolean = false) = onClipboard {
         ClipboardManager.coroutineContext.job.children.forEach { it.join() }
         val source = if (favorites) ClipboardManager.favoriteEntries() else ClipboardManager.recentEntries()
         val page = source.load(PagingSource.LoadParams.Refresh(null, 50, false))
@@ -120,7 +120,7 @@ class ClipboardOrderUatTest {
         // the bar's suggestion of 丁 under 甲, as a paste from before the switch went off would leave it
         h.copied("丁")
         h.after(1000)
-        runBlocking { ClipboardManager.used(listOf(ids.getValue("甲"))) }
+        onClipboard { ClipboardManager.used(listOf(ids.getValue("甲"))) }
         h.start()
         h.tap(suggestion("丁"))
         assertEquals("丁", h.field.text.toString())
@@ -141,7 +141,7 @@ class ClipboardOrderUatTest {
         h.after(1000)
         h.copied("丙")
         h.after(1000)
-        runBlocking { ClipboardManager.used(listOf(ids.getValue("乙"))) }
+        onClipboard { ClipboardManager.used(listOf(ids.getValue("乙"))) }
         h.start()
         h.tap(suggestion("丙"))
         assertEquals("丙", h.field.text.toString())

@@ -41,7 +41,7 @@ sealed class LearningOp {
         override fun at(index: Int, text: String) = copy(index = index, text = text)
     }
 
-    /** 取消固定, also 从自定义词组中删除: the candidate's kind tells the engine which. */
+    /** 取消固定, also 从自定义短语中删除: the candidate's kind tells the engine which. */
     data class Unpin(override val index: Int, override val text: String) : OnCandidate() {
         override fun at(index: Int, text: String) = copy(index = index, text = text)
     }
@@ -63,6 +63,9 @@ sealed class LearningOp {
 
     /** The chip's 撤销 of [LearningResult.Done.undo]. */
     data class Undo(val token: Long) : LearningOp()
+
+    /** That undo is no longer offered: what it would take back need not be held. */
+    data class UndoGone(val token: Long) : LearningOp()
 
     /** 「用我的输入习惯」 on or off: sessions are rebuilt. */
     data class UseHabits(val on: Boolean) : LearningOp()
@@ -91,6 +94,15 @@ sealed class LearningOp {
 
     /** 一起删掉 on the lexicon page: added words deleted, learned ones forgotten, blocked ones shown again; undoable. */
     data class RemoveWords(val words: List<UserWord>) : LearningOp()
+
+    /** English words forgotten: uses, pairs, whether added or never corrected; undoable. */
+    data class ForgetEnglish(val texts: List<String>) : LearningOp()
+
+    /**
+     * 编辑 of a listed [word]: [LearningResult.Unavailable] where [text] [pinyin] does not read, [LearningResult.Failed] where
+     * the disk refused it; either way the word is as it was.
+     */
+    data class EditWord(val word: UserWord, val text: String, val pinyin: String) : LearningOp()
 
     /** 恢复 English correction of [texts], uses kept. */
     data class RestoreCorrection(val texts: List<String>) : LearningOp()

@@ -27,7 +27,6 @@ use youmo_engine::rerank::SentenceModel;
 use youmo_engine::rerank::kernel::MatrixKernel;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::{Blobs, EngineAssets, Lazy, Mappings, MergedFiles, files};
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::latin_sync::UserLatin;
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::runtime::lexicon::Additions;
@@ -591,13 +590,18 @@ pub fn open(files: Files, pinyin: PinyinFile, made: Made) -> L3 {
             latin: LatinWords::of(&data.dictionary),
         }
     });
+    let unread = made.on_error.clone();
     let l2b = L2b::new(l2, |o| {
         let (data, index) = (o.borrow_owner().pinyin.borrow_dependent(), &o.borrow_dependent().index);
         let stroke = o.borrow_owner().stroke.as_deref();
+        let read = |b| {
+            let table = CodeTable::open(b, false).map_err(|e| e.to_string())?;
+            Strokes::new(table, char_score(data, index))
+        };
         Scored {
-            strokes: stroke
-                .and_then(|b| CodeTable::open(b, false).ok())
-                .and_then(|t| Strokes::new(t, char_score(data, index)).ok()),
+            strokes: stroke.and_then(|b| {
+                read(b).inspect_err(|e| unread(std::io::Error::other(format!("{}: {e}", files::STROKE_DATA)))).ok()
+            }),
             words: Shelf::words_of(data, index),
         }
     });
@@ -626,7 +630,6 @@ pub fn open(files: Files, pinyin: PinyinFile, made: Made) -> L3 {
             made.learn_clock,
             made.clock,
             made.on_error,
-            Box::new(NoSeams),
         )
         .started(made.start);
         Live { engines }

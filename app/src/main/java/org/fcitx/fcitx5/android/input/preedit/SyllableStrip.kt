@@ -102,7 +102,7 @@ class SyllableStrip(context: Context, private val theme: Theme) : HorizontalScro
 
     internal fun show(state: EngineState.SyllableState) {
         // the grouped session answers as its input method (the router's), the full keyboard's never has syllables
-        val grouped = state.im == InputMethodCatalog.PINYIN || state.im == InputMethodCatalog.SHUANGPIN
+        val grouped = state.im == InputMethodCatalog.PINYIN || state.im == InputMethodCatalog.SHUANGPIN || InputMethodCatalog.hasTableKeys(state.im)
         val labels = if (grouped && state.composing && !owned) state.syllables else emptyList()
         this.state = state
         // every input method's state comes here: hidden and staying so, nothing to cancel or redraw

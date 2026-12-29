@@ -1,4 +1,4 @@
-//! `BaiduNames.kt`: Baidu's names for keys, shared by its classic skins (a key's `CENTER=` action) and `.bda`
+//! Baidu's names for keys, shared by its classic skins (a key's `CENTER=` action) and `.bda`
 //! (`KEY_<action>[_S<state>][_<variant>]`): a letter, a punctuation mark, or a function code `F<n>`.
 
 use super::look::SkinAction;
@@ -13,10 +13,28 @@ pub enum Kind {
     Enter,
     Backspace,
     Shift,
+    Lang,
+    Comma,
+    Period,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] = [Kind::Letter, Kind::Function, Kind::Space, Kind::Enter, Kind::Backspace, Kind::Shift];
+    pub const ALL: [Kind; 9] = [
+        Kind::Letter,
+        Kind::Function,
+        Kind::Space,
+        Kind::Enter,
+        Kind::Backspace,
+        Kind::Shift,
+        Kind::Lang,
+        Kind::Comma,
+        Kind::Period,
+    ];
+
+    /// A function key to the app too: left to that style where the two are one. Its 中/英 key is a letter key's to it.
+    pub fn function(self) -> bool {
+        matches!(self, Kind::Backspace | Kind::Shift | Kind::Comma | Kind::Period)
+    }
 
     pub fn selector(self) -> &'static str {
         match self {
@@ -26,6 +44,9 @@ impl Kind {
             Kind::Enter => "key.enter",
             Kind::Backspace => "key[role=backspace]",
             Kind::Shift => "key[role=shift]",
+            Kind::Lang => "key[role=lang]",
+            Kind::Comma => "key[role=comma]",
+            Kind::Period => "key[role=period]",
         }
     }
 }
@@ -38,13 +59,19 @@ pub struct Key {
     pub variant: Option<String>,
 }
 
-const KINDS: [(&str, Kind); 6] = [
+const KINDS: [(&str, Kind); 12] = [
     ("F38", Kind::Space),
     ("F39", Kind::Enter),
     ("F75", Kind::Enter),
     ("F36", Kind::Backspace),
     ("F10", Kind::Shift),
     ("F11", Kind::Shift),
+    ("F15", Kind::Lang),
+    ("F16", Kind::Lang),
+    ("，", Kind::Comma),
+    (",", Kind::Comma),
+    ("。", Kind::Period),
+    (".", Kind::Period),
 ];
 
 // the layouts' roles and key ids a code stands for

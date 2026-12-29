@@ -14,14 +14,16 @@ impl Manager {
         let dir = at.home.learning();
         let now = seen(&dir.join(IMPORTED));
         let count = self.aux_count.clone();
+        // the tables the text pack here has not
+        let lacking = at.desk.as_ref().map(|d| d.typist().aux_codes_lacking()).unwrap_or_default();
         let (then, chars) = *count.lock().unwrap_or_else(PoisonError::into_inner);
         if now == then {
-            return Answered::Now(json!({"chars": chars}));
+            return Answered::Now(json!({"chars": chars, "lacking": lacking}));
         }
         Answered::Later(Box::new(move || {
             let chars = aux_code::imported(&dir).0;
             *count.lock().unwrap_or_else(PoisonError::into_inner) = (now, chars);
-            json!({"chars": chars})
+            json!({"chars": chars, "lacking": lacking})
         }))
     }
 

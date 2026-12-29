@@ -298,3 +298,6 @@ private fun KeyFill.mapFile(f: (String) -> String) =
 
 private fun KeyPressed.mapFile(f: (String) -> String) =
     if (this is KeyPressed.Image) KeyPressed.Image(slice.copy(file = f(slice.file))) else this
+
+/** A theme file 3.0 as read: its name, whether it is dark, its look. */
+data class ThemeLookFile(val name: String, val dark: Boolean, val look: ThemeLook)

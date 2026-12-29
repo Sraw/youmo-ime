@@ -87,6 +87,19 @@ pub struct RsReplacing {
     pub older: bool,
 }
 
+/// [youmo_pack::built::engine_refusal] by its name (CPU, MEMORY, RUNTIME); null: this phone runs [engine].
+#[cfg_attr(feature = "binding", uniffi::export)]
+pub fn pack_engine_refusal(engine: String, cpu_missing: Option<u32>, memory: u64) -> Option<String> {
+    youmo_pack::built::engine_refusal(&engine, cpu_missing, memory).map(|r| {
+        match r {
+            Reason::Cpu => "CPU",
+            Reason::Memory => "MEMORY",
+            Reason::Runtime => "RUNTIME",
+        }
+        .to_string()
+    })
+}
+
 /// What the app answers the shelf.
 #[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait PackPorts: Send + Sync {
