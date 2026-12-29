@@ -68,6 +68,7 @@ class KotlinHostTest {
         home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
         // AppPrefs outlives a case's sandbox, with the last one's first run done
         AppPrefs.getInstance().internal.firstRun.setValue(true)
+        AppPrefs.getInstance().keyboard.englishAutoCaps.run { setValue(defaultValue) }
         start()
     }
 

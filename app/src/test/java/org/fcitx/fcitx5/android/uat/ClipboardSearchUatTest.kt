@@ -316,7 +316,6 @@ class ClipboardSearchUatTest {
     private fun menuItems(entry: View): List<String> {
         entry.performLongClick()
         h.idle()
-        h.menuUp()
         return h.menuTitles().also { h.inputView.dismissMenu() }
     }
 
@@ -524,7 +523,6 @@ class ClipboardSearchUatTest {
         fun openAfter(leave: () -> Unit): Boolean {
             result("公园").performLongClick()
             h.idle()
-            h.menuUp()
             val menu = h.menuPopup()!!
             assertTrue("open", menu.isShowing)
             leave()

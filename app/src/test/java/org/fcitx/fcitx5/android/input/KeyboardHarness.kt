@@ -26,6 +26,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import android.widget.AbsListView
 import android.widget.EditText
 import android.widget.ListPopupWindow
 import android.widget.PopupWindow
@@ -448,6 +449,7 @@ class KeyboardHarness(
             while (!looper.isIdle) {
                 check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
                 looper.runOneTask()
+                popupSeen()
             }
             if (!readsAwaited || !HandwritingRecognition.sharedBusy) break
             check(System.currentTimeMillis() < end) { "the handwriting recognizer's reads not in after $WAIT_MS ms" }
@@ -608,6 +610,7 @@ class KeyboardHarness(
             if (looper.isIdle && (next == 0L || next > end)) break
             check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
             looper.runOneTask()
+            popupSeen()
         }
         looper.idleFor(java.time.Duration.ofMillis(maxOf(0L, end - SystemClock.uptimeMillis())))
         selectionDelivered()
@@ -743,27 +746,29 @@ class KeyboardHarness(
     /** Picked as a tap does, by title. */
     fun menuPick(title: String) {
         val open = menuPopup() ?: error("no menu for $title")
-        menuUp()
         val titles = menuTitles()
         check(open.performItemClick(titles.indexOf(title))) { "no $title in $titles" }
         idle()
         relayout()
     }
 
-    /** The popup up last is a menu, never taken for a notice. */
-    fun menuUp() {
-        shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow?.let { menus += it }
-    }
-
+    /** The notice up, a menu over it or not. */
     fun notice(): PopupWindow? {
-        val latest = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow
-        // a menu shown over a notice is the latest popup, the notice still up under it
-        if (latest != null && latest !in menus) lastNotice = latest
+        popupSeen()
         return lastNotice?.takeIf { it.isShowing }
     }
 
     private var lastNotice: PopupWindow? = null
-    private val menus = mutableSetOf<PopupWindow>()
+    private var lastPopup: PopupWindow? = null
+
+    // looked at after each task: only the latest popup is kept, and a menu may come over a notice before a case asks for it
+    private fun popupSeen() {
+        val latest = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow ?: return
+        if (latest === lastPopup) return
+        lastPopup = latest
+        // a menu is the one with a list
+        if (all(latest.contentView).none { it is AbsListView }) lastNotice = latest
+    }
 
     /** Its rows faded in, not the one it replaced. */
     fun noticeTexts(): List<String> {

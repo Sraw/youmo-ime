@@ -328,13 +328,14 @@ class ClipFoldersUatTest {
         waitForCards(TOMORROW)
         into(TOMORROW, R.string.clipboard_move_to, "家")
         h.waitFor("gone from 工作") { h.relayout(); h.entry(TOMORROW) == null }
+        said("已移到「家」")
         assertTrue("still 工作", chip("工作").isSelected)
         h.tap(chip("家"))
         waitForCards(TOMORROW, LINK)
         long(h.entry(TOMORROW)!!)
         h.menuPick(s(R.string.clipboard_unfavorite))
         waitForCards(LINK)
-        // told after the cards change: the notice before it has no undo
+        // told after the cards change
         said("已取消收藏")
         undo()
         waitForCards(TOMORROW, LINK)
