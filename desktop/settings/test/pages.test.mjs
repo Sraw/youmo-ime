@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress } from '../ui/pages/bases.js';
+import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { told } from '../ui/pages/common.js';
 import { keys, leave } from '../ui/pages/keys.js';
@@ -88,6 +89,12 @@ test('a dictionary read is told of as on the phones, and one listed by its state
   assert.match(aboutBase({ ...row, missing: 'unreadable' }), /文件损坏，并入了 7 个词/);
   assert.match(aboutBase({ ...row, words: 0, missing: 'unreadable' }), /读不了/);
   assert.match(aboutBase({ ...row, missing: 'unconverted' }), /磁盘空间/);
+});
+
+test('the pairs that turn the page are the setting\'s', () => {
+  const schema = readFileSync(new URL('../../../lib/engine-rs/settings/export/settings/schema.json', import.meta.url), 'utf8');
+  const def = JSON.parse(schema.match(/^\{"key":"desk_page_keys".*\}/m)[0]);
+  assert.deepEqual(Object.keys(PAIRS), def.values ?? def.choices ?? def.names);
 });
 
 test('every step of an import and every refusal of a file has its words', () => {

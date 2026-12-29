@@ -1026,3 +1026,22 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：设置 → 备份与恢复，恢复它；在记事本里打 `kemiaotangpu`；看「用户词库 → 基础词库」；点「撤销上次恢复」，再打一次。
 - **预期**：恢复后不用做别的，过一会儿候选里有「氪喵糖铺」，「基础词库」里列着它；撤销后都没有了。
 - **Rust**：youmo-desk 的 `manage::tests::a_restored_backups_dictionaries_are_compiled_and_typed`。
+
+### HK-W117 [P1] Windows：↑ ↓ Tab 移动候选的高亮
+- **前提**：B0-Windows；拼音，记事本开着。
+- **操作**：
+  1. 打 `shi`，按 `↓`、`Tab`、`↑`、`Shift+Tab`；一直按 `↓` 过了这一页最后一个，再按 `↑`；停在第三个，按空格。
+  2. 打 `shi`，移到第三个，按 `,`；再打 `shi`，移到第二个，按回车。
+  3. 选过的词移到高亮上，按 `Shift+Delete`。
+  4. 没在打字时按 `↑` `↓` `Tab`。
+- **预期**：1 高亮跟着走，`Shift+Tab` 不切中英；过了最后一个翻到下一页第一个，`↑` 回到上一页最后一个；空格上屏高亮的那个。2 上屏第三个加「，」；回车上屏 `shi`。3 忘掉的是高亮的那个。4 归记事本：移动光标、打出 Tab。
+- **Rust**：youmo-desk 的 `tests::arrows_and_tab_move_the_highlight_through_the_pages_and_space_picks_it`、`tests::what_ends_the_word_puts_in_the_highlighted_one`、`tests::shift_delete_forgets_the_candidate_the_highlight_was_moved_to`；手机的实体键盘不变：`tests::a_phones_hardware_keyboard_has_none_of_a_desktops_keys_over_the_candidates`。
+
+### HK-W118 [P1] Windows：`;` `'` 选第二、三个，翻页键能加一对
+- **前提**：B0-Windows；启用拼音、双拼、五笔。
+- **操作**：
+  1. 拼音打 `shi` 按 `;`；打 `xi` 按 `'` 再打 `an`。五笔打 `g`，分别按 `;`、`'`。
+  2. 双拼方案选微软，打 `y;`；再打 `ui` 按 `;`。
+  3. 设置 → 快捷键，**翻页键** 选「- = [ ]」，打 `shi` 按 `]`、`[`；没在打字时按 `[`。换成「- = , .」再试一遍。
+- **预期**：1 `;` 上屏第二个；拼音里 `'` 是隔音符，出「西安」；五笔 `'` 上屏第三个。2 `y;` 是 ying；`ui;` 上屏第一个加「；」。3 默认「- =」时 `[` `]` `,` `.` 都是标点；选了以后打字时翻页，没在打字时照样打标点。
+- **Rust**：youmo-desk 的 `tests::semicolon_and_quote_pick_the_second_and_third_where_they_are_no_code`、`tests::the_pair_of_keys_set_turns_the_page_and_none_does_until_then`；页面 `desktop/settings/test/pages.test.mjs`。

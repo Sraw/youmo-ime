@@ -785,7 +785,10 @@ function itself 7–300 ns.
   program with no field held has the marks of that program, a terminal's or not, and not of the field held last. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
-  the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,
+  the system's here; Shift+Space with nothing typed turns full width; and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
+  move the highlight, `;` `'` pick the second and third and `desk_page_keys`' pair turns the page, each only where the session does not
+  read the key as code (`Engines::reads_next`). The highlight is the desk's own, over the engine's page: a mark or a code that puts in the
+  first candidate puts in that one. Each of these, and the host's own Ctrl+.,
   Ctrl+Shift+F and the two Unicode keys, is matched by the key's virtual-key code (`wire`'s `Key::vk`; the US layout's for
   a text service that tells none), not the character, and is the user's to set (`bindings.rs`, the Windows-only setting
   `desk_shortcuts`): the key set for one of the host's is told to it as the key the host knows it by (a French keyboard's

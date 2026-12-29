@@ -2095,3 +2095,183 @@ fn what_was_read_before_the_cursor_is_in_nothing_the_engine_keeps() {
     };
     assert_eq!((learned(&once), learned(&again)), (3, 3));
 }
+
+const TAB: (i32, i32) = (KeySyms::TAB, 0);
+const SHIFT_TAB: (i32, i32) = (KeySyms::TAB, KeyStates::SHIFT);
+
+// as a keyboard sends one held with Shift too
+fn plain(r: &mut Room, (sym, states): (i32, i32)) -> Shown {
+    if states == KeyStates::SHIFT {
+        r.press(1, SHIFTS[0], 0, false);
+    }
+    let s = r.press(1, sym, states, false);
+    if states == KeyStates::SHIFT {
+        r.press(1, SHIFTS[0], KeyStates::SHIFT, true);
+    }
+    r.press(1, sym, 0, true);
+    s
+}
+
+#[test]
+fn arrows_and_tab_move_the_highlight_through_the_pages_and_space_picks_it() {
+    let (up, down) = ((KeySyms::UP, 0), (KeySyms::DOWN, 0));
+    let mut r = Room::new("highlight");
+    r.shown(1, told(1, false, false));
+    let first = r.typed(1, "shi");
+    assert_eq!((first.highlighted, first.candidates.len()), (Some(0), 5));
+    let at = |r: &mut Room, key| {
+        let s = plain(r, key);
+        assert!(s.taken && s.commit.is_empty() && s.preedit == "shi", "{s:?}");
+        s.highlighted.unwrap()
+    };
+    assert_eq!(at(&mut r, up), 0, "nothing before the first");
+    assert_eq!([down, TAB, up, down, SHIFT_TAB].map(|k| at(&mut r, k)), [1, 2, 1, 2, 1]);
+    assert!(r.desk.chinese(), "Shift+Tab is no tap of Shift");
+    assert_eq!([down; 3].map(|k| at(&mut r, k)), [2, 3, 4]);
+    // past the last is the next page's first, and back
+    let next = plain(&mut r, down);
+    assert!(next.has_previous && next.highlighted == Some(0) && next.candidates != first.candidates, "{next:?}");
+    let back = plain(&mut r, up);
+    assert_eq!((&back.candidates, back.highlighted), (&first.candidates, Some(4)));
+    assert_eq!(r.tap(1, KeySyms::SPACE).commit, first.candidates[4].text);
+    // a list told anew begins at its first
+    r.typed(1, "sh");
+    plain(&mut r, down);
+    assert_eq!(r.typed(1, "i").highlighted, Some(0));
+    r.tap(1, KeySyms::ESCAPE);
+    r.tap(1, KeySyms::ESCAPE);
+    // with nothing typed they are the program's
+    for key in [up, down, TAB, SHIFT_TAB] {
+        assert!(!plain(&mut r, key).taken, "{key:?}");
+    }
+}
+
+#[test]
+fn what_ends_the_word_puts_in_the_highlighted_one() {
+    let mut r = Room::new("highlight-ends");
+    r.shown(1, told(1, false, false));
+    let third = |r: &mut Room, method: &str, code: &str| {
+        r.desk.typist.set_method(method, false).unwrap();
+        let word = r.typed(1, code).candidates[2].text.clone();
+        plain(r, TAB);
+        plain(r, TAB);
+        word
+    };
+    for key in [',', '*'] {
+        let word = third(&mut r, im::PINYIN, "shi");
+        let s = r.tap(1, key as i32);
+        let mark = if key == ',' { "，" } else { "*" };
+        assert_eq!((s.commit, s.taken), (format!("{word}{mark}"), true));
+    }
+    // a digit and the letters as typed are as before
+    let first = r.typed(1, "shi").candidates[0].text.clone();
+    plain(&mut r, TAB);
+    assert_eq!(r.tap(1, '1' as i32).commit, first);
+    r.typed(1, "shi");
+    plain(&mut r, TAB);
+    assert_eq!(r.tap(1, KeySyms::RETURN).commit, "shi");
+}
+
+#[test]
+fn shift_delete_forgets_the_candidate_the_highlight_was_moved_to() {
+    let mut r = Room::new("highlight-forget");
+    r.shown(1, told(1, false, false));
+    let word = r.typed(1, "shi").candidates[1].text.clone();
+    r.tap(1, '2' as i32);
+    let s = r.typed(1, "shi");
+    let at = s.candidates.iter().position(|c| c.text == word).unwrap();
+    // what was picked last may be first
+    let moved = if at == 0 {
+        plain(&mut r, TAB);
+        let none = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false);
+        assert!(none.taken && none.tip.is_empty(), "the first is not the one highlighted: {none:?}");
+        r.press(1, KeySyms::DELETE, KeyStates::SHIFT, true);
+        plain(&mut r, SHIFT_TAB)
+    } else {
+        (0..at).map(|_| plain(&mut r, TAB)).last().unwrap()
+    };
+    assert_eq!(moved.highlighted, Some(at as u32));
+    let done = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false);
+    assert_eq!(done.tip, format!("已忘掉「{word}」学到的"));
+}
+
+#[test]
+fn semicolon_and_quote_pick_the_second_and_third_where_they_are_no_code() {
+    let mut r = Room::new("second-third");
+    r.shown(1, told(1, false, false));
+    let picks = |r: &mut Room, code: &str, key: char| {
+        let all = r.typed(1, code).candidates;
+        let s = r.tap(1, key as i32);
+        let at = all.iter().position(|c| c.text == s.commit);
+        r.tap(1, KeySyms::ESCAPE);
+        (at, s.commit, s.preedit)
+    };
+    let methods = |r: &mut Room, method: &str, options: &[(&str, &str)]| {
+        let mut all: Vec<_> = options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        all.push(("PageSize".into(), "5".into()));
+        r.desk.typist.set_options("HIGH", &all).unwrap();
+        r.desk.typist.set_method(method, false).unwrap();
+    };
+    methods(&mut r, im::PINYIN, &[]);
+    assert_eq!(picks(&mut r, "shi", ';').0, Some(1));
+    // between two syllables
+    assert_eq!(picks(&mut r, "xi", '\'').2, "xi'");
+    methods(&mut r, im::SHUANGPIN, &[("ShuangpinProfile", "Xiaohe")]);
+    assert_eq!(picks(&mut r, "ui", ';').0, Some(1));
+    // 微软: `y;` is ying, and after a whole syllable it is a mark, as before
+    methods(&mut r, im::SHUANGPIN, &[("ShuangpinProfile", "MS")]);
+    assert_eq!(picks(&mut r, "y", ';').2, "y;");
+    let (at, commit, _) = picks(&mut r, "ui", ';');
+    assert!(at.is_none() && commit.ends_with('；'), "{commit}");
+    // tables have neither in their codes
+    methods(&mut r, "engine-wubi", &[]);
+    let lists = |r: &mut Room, code: char| {
+        let all = r.typed(1, &code.to_string()).candidates.len();
+        r.tap(1, KeySyms::ESCAPE);
+        all
+    };
+    let code = ('a'..='y').find(|c| lists(&mut r, *c) >= 3).unwrap().to_string();
+    assert_eq!([';', '\''].map(|k| picks(&mut r, &code, k).0), [Some(1), Some(2)]);
+}
+
+#[test]
+fn the_pair_of_keys_set_turns_the_page_and_none_does_until_then() {
+    let mut r = Room::new("page-keys");
+    for (set, back, on, marks) in
+        [("None", '[', ']', true), ("Brackets", '[', ']', false), ("CommaPeriod", ',', '.', false)]
+    {
+        r.desk.set(settings(&format!(r#"{{"PageSize": 5, "desk_page_keys": "{set}"}}"#))).unwrap();
+        r.tap(1, KeySyms::ESCAPE);
+        let first = r.typed(1, "shi");
+        let next = r.tap(1, on as i32);
+        if marks {
+            assert!(next.preedit.is_empty() || !next.commit.is_empty(), "{next:?}");
+            continue;
+        }
+        assert!(next.taken && next.has_previous && next.commit.is_empty(), "{set}: {next:?}");
+        assert_eq!(r.tap(1, back as i32).candidates, first.candidates);
+        let same = r.tap(1, back as i32);
+        assert_eq!((same.candidates, same.commit.as_str(), same.taken), (first.candidates, "", true));
+        r.tap(1, KeySyms::ESCAPE);
+        // with nothing typed they are marks
+        assert!(!r.tap(1, back as i32).commit.contains(back), "{set}");
+        r.tap(1, KeySyms::ESCAPE);
+    }
+}
+
+#[test]
+fn a_phones_hardware_keyboard_has_none_of_a_desktops_keys_over_the_candidates() {
+    let mut r = Room::new("phones-keys");
+    r.desk.which = Shortcuts::All;
+    r.desk.set(settings(r#"{"desk_page_keys": "Brackets"}"#)).unwrap();
+    // `]` leaves its marks to pick from
+    for (key, ends) in [(KeySyms::DOWN, false), (KeySyms::TAB, false), (';' as i32, true), (']' as i32, true)] {
+        let first = r.typed(1, "shi");
+        let s = r.tap(1, key);
+        let went = s.commit.starts_with(first.candidates[0].text.as_str());
+        assert_eq!((went, s.commit.is_empty()), (ends, !ends), "{key:#x}: {s:?}");
+        assert!(s.highlighted.unwrap_or(0) == 0 && !s.has_previous, "{key:#x}: {s:?}");
+        r.tap(1, KeySyms::ESCAPE);
+        r.tap(1, KeySyms::ESCAPE);
+    }
+}

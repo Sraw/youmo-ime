@@ -1,18 +1,23 @@
 // 快捷键: a computer's keyboard is the only one, so not 「实体键盘」 as on the phones.
-import { button, h, section, toast } from '../dom.js';
+import { button, choice, h, row, section, toast } from '../dom.js';
 import { t } from '../text.js';
 import { ACTS, names, pressed, put, read, write } from '../shortcuts.js';
 import { switchRow } from './methods.js';
 
 // the ones no one sets: Windows' own, and the keys of the candidates
-const KEYS = () => [
+const KEYS = (pair) => [
   [['Ctrl', t('space')], 'key_mode_system'],
   [['`'], 'key_aux'],
-  [['-', '=', 'PgUp', 'PgDn'], 'key_page', ' '],
+  [['↑', '↓', 'Tab'], 'key_highlight', ' '],
+  [[';', "'"], 'key_second', ' '],
+  [['-', '=', ...pair, 'PgUp', 'PgDn'], 'key_page', ' '],
   [['←', '→'], 'key_folder', ' '],
 ];
 
 const SETTING = 'desk_shortcuts';
+
+/** The pairs that may turn the page beside - and =, by `desk_page_keys`. */
+export const PAIRS = { None: [], Brackets: ['[', ']'], CommaPeriod: [',', '.'] };
 // the act whose new key is being pressed, and the listener waiting for it
 let recording = null;
 
@@ -75,13 +80,16 @@ export async function keys(app) {
   const set = read(app.is(SETTING));
   return [
     h('h1', {}, t('shortcuts')),
-    section(null, switchRow(app, 'hardware_switch_shortcuts', 'shortcuts_shift')),
+    section(null, switchRow(app, 'hardware_switch_shortcuts', 'shortcuts_shift'),
+      row({ title: t('page_keys') },
+        choice(t('page_keys'), Object.entries(PAIRS).map(([value, pair]) => [value, ['-', '=', ...pair].join(' ')]),
+          app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v })))),
     section(t('keys_set'),
       ACTS.map((act) => settable(app, set, act)),
       h('div', { class: 'row' }, h('div', { class: 'what summary' }, t('keys_set_summary')),
         h('div', { class: 'ends' }, write(set) !== '' && button(t('keys_all_default'), () => app.set({ [SETTING]: '' }))))),
     section(t('keys_list'),
       on && line([['Shift'], 'key_mode']),
-      KEYS().map(line)),
+      KEYS(PAIRS[app.is('desk_page_keys')] ?? []).map(line)),
   ];
 }

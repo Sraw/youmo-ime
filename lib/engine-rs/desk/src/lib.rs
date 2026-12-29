@@ -49,8 +49,8 @@ const TOUCH: [&str; 2] = [im::T9, im::STROKE];
 pub enum Shortcuts {
     /// Shift tapped, Ctrl+Space, Ctrl+Shift.
     All,
-    /// Shift tapped alone; and a desktop's own: Ctrl+Shift+; for quick input, Shift+Space for full width, and
-    /// Shift+Delete for the highlighted candidate.
+    /// Shift tapped alone; and a desktop's own: Ctrl+Shift+; for quick input, Shift+Space for full width,
+    /// Shift+Delete for the highlighted candidate, and the candidates' keys ([Desk::on_list]).
     Shift,
 }
 
@@ -121,6 +121,8 @@ pub struct Desk {
     order_asked: bool,
     // what the engine knows of the text before the cursor
     stands: Stands,
+    // the candidate the highlight was moved to, on the list of that number ([Typist::lists])
+    moved: (u64, usize),
 }
 
 impl Desk {
@@ -153,6 +155,7 @@ impl Desk {
             unkept_told: false,
             order_asked: false,
             stands: Stands::default(),
+            moved: (0, 0),
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -524,6 +527,7 @@ impl Desk {
         let mut shown = Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown };
         shown.vertical = self.settings.vertical.unwrap_or(shown.vertical);
         shown.aux.extend(self.tabs());
+        shown.highlighted = shown.highlighted.map(|first| self.lit().map_or(first, |at| at as u32));
         shown.card = self.card.as_ref().map(|c| Box::new(c.card.clone()));
         let shows = !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty());
         shown.look = (shows || shown.card.is_some()).then(|| Box::new(self.look.clone()));
@@ -762,14 +766,84 @@ impl Desk {
         if let Some(next) = self.turns_folder(key) {
             return self.typist.turn_quick_folder(next).map(|r| shown(r, true));
         }
+        if let Some(shown) = self.on_list(key)? {
+            self.keys.down(NO_PRESS, self.settings.switching);
+            return Ok(shown);
+        }
         if self.picks_unseen(key) {
             // a digit picks only from a list the user sees: the word goes in as typed, and the digit after it
             let r = self.typist.commit_first(self.learns())?;
             return Ok(typed_after(shown(r, false), key));
         }
         let would = self.would_take(key);
+        let picked = self.ends_with(key)?;
         let out = self.press(key)?;
-        Ok(if would { typed_after(out, key) } else { out })
+        let mut out = if would { typed_after(out, key) } else { out };
+        out.commit.insert_str(0, &picked);
+        Ok(out)
+    }
+
+    // the place the highlight was moved to, where that list is still on show
+    fn lit(&self) -> Option<usize> {
+        Some(self.moved.1).filter(|at| *at > 0 && self.moved.0 == self.typist.lists())
+    }
+
+    // A desktop's keys over the candidates of what is typed, none where the key is of the code: ↑ ↓ and Tab move the
+    // highlight, from a page to the next, Space picks it, ; and ' pick the second and the third, and the pair the user
+    // set turns the page.
+    fn on_list(&mut self, key: &Key) -> Result<Option<Shown>, String> {
+        let plain = key.states & (COMMANDS | KeyStates::SHIFT) == 0;
+        if key.up || key.states & COMMANDS != 0 || self.which != Shortcuts::Shift || !self.mode() {
+            return Ok(None);
+        }
+        // the keypad's own marks are none of these
+        let c = u8::try_from(key.sym).map_or('\0', char::from);
+        let Some((code, _)) = self.typist.reads_next(c)? else { return Ok(None) };
+        let now = self.typist.shown_now();
+        let (at, last) = (self.lit().unwrap_or(0), now.candidates.len() - 1);
+        let turns = self.settings.page_keys.filter(|_| !code);
+        let on = match key.sym {
+            KeySyms::DOWN if plain => true,
+            KeySyms::UP if plain => false,
+            KeySyms::TAB => plain,
+            KeySyms::ISO_LEFT_TAB => false,
+            KeySyms::SPACE if at > 0 => return self.pick(at).map(Some),
+            _ => {
+                return match c {
+                    ';' if !code && last >= 1 => self.pick(1).map(Some),
+                    '\'' if !code && last >= 2 => self.pick(2).map(Some),
+                    c if turns.is_some_and(|(back, on)| c == back || c == on) => {
+                        self.typist.turn_page(turns.is_some_and(|t| c == t.1)).map(|r| Some(shown(r, true)))
+                    }
+                    _ => Ok(None),
+                };
+            }
+        };
+        let to = match on {
+            true if at < last => at + 1,
+            false if at > 0 => at - 1,
+            true if now.has_next_page => {
+                self.typist.turn_page(true)?;
+                0
+            }
+            false if now.has_previous_page => self.typist.turn_page(false)?.candidates.len().saturating_sub(1),
+            _ => at,
+        };
+        self.moved = (self.typist.lists(), to);
+        Ok(Some(taken(self.now())))
+    }
+
+    fn pick(&mut self, at: usize) -> Result<Shown, String> {
+        let text = self.typist.shown_now().candidates.get(at).cloned().unwrap_or_default();
+        self.typist.pick(at as i32, &text, self.learns()).map(|r| shown(r, true))
+    }
+
+    // The highlighted candidate put in where `key` ends what is typed: the engine would put in the first.
+    fn ends_with(&mut self, key: &Key) -> Result<String, String> {
+        let Some(at) = self.lit().filter(|_| !key.up && key.states & COMMANDS == 0) else { return Ok(String::new()) };
+        let mark = typed(key.sym).filter(|c| !" 0123456789-=".contains(*c));
+        let ends = mark.map(|c| self.typist.reads_next(c)).transpose()?.flatten().is_some_and(|(_, ends)| ends);
+        if ends { self.pick(at).map(|s| s.commit) } else { Ok(String::new()) }
     }
 
     // Whether the key would make a code as long as it gets longer. A mark ends one in pinyin, and may be part of a table's.
@@ -842,7 +916,8 @@ impl Desk {
     }
 
     fn forget(&mut self) -> Result<Shown, String> {
-        let done = self.typist.forget_highlighted(self.learns())?;
+        let at = self.lit().map_or_else(|| self.typist.shown_now().page_cursor, |at| at as i32);
+        let done = self.typist.forget_at(at, self.learns())?;
         Ok(done.map_or_else(|| taken(self.now()), |d| Shown { tip: d.said, ..shown(d.reply, true) }))
     }
 
